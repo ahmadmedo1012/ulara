@@ -140,6 +140,7 @@ jobs:
           # workflow; the qa base keeps QA codes disjoint from release ones.
           ULARA_BUILD_CHANNEL: 'qa'
           ULARA_VERSION_CODE: ${{ github.run_number }}
+        run: scripts/build-android-local.sh
 
       - name: Verify the QA artifact + signature
         run: |
