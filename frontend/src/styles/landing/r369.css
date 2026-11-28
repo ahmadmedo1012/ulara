@@ -2740,7 +2740,21 @@ html:not([data-theme='dark']) .w369-footer {
 }
 .w369-dot[data-on='true']::after { background: var(--gold-ink); }
 
-.w369-slide-screen { display: grid; place-items: center; }
+.w369-slide-screen { display: grid; place-items: center; position: relative; isolation: isolate; }
+.w369-slide-screen > .w369-phone-main { position: relative; z-index: 1; }
+/* the fan: previous and next screens sit behind the live one, tilted and dimmed */
+.w369-phone-ghost {
+  position: absolute;
+  inset-block-start: 50%;
+  z-index: 0;
+  inline-size: min(300px, 64%);
+  opacity: 0.62;
+  pointer-events: none;
+  translate: 0 -50%;
+}
+.w369-phone-ghost[data-side='-1'] { inset-inline-start: -15%; rotate: -11deg; scale: 0.9; }
+.w369-phone-ghost[data-side='1'] { inset-inline-end: -15%; rotate: 11deg; scale: 0.9; }
+@media (max-width: 767px) { .w369-phone-ghost { display: none; } }
 .w369-mini-ui { padding-block-end: var(--sp-2); }
 
 /* four quiet bars: the screen's "chart", drawn from the same rule set */

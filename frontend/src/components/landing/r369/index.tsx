@@ -1590,7 +1590,19 @@ export function CarouselBand() {
           </ul>
         </div>
         <div className="w369-slide-screen" data-screen={slide.screen} aria-hidden="true">
-          <div className="w369-phone">
+          {/* the neighbours peek out behind, tilted: the reference's fan of screens */}
+          {([-1, 1] as const).map((d) => {
+            const nb = SLIDES[(i + d + total) % total] ?? FIRST_SLIDE;
+            return (
+              <div key={d} className="w369-phone w369-phone-ghost" data-side={d}>
+                <div className="w369-phone-screen">
+                  <div className="w369-mini-head"><b>{nb.title}</b></div>
+                  <MiniScreen screen={nb.screen} />
+                </div>
+              </div>
+            );
+          })}
+          <div className="w369-phone w369-phone-main">
             <div className="w369-phone-screen">
               <div className="w369-mini-head"><b>{slide.title}</b><span>نموذج توضيحي</span></div>
               <MiniScreen screen={slide.screen} />
