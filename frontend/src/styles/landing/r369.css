@@ -3584,3 +3584,24 @@ html:not([data-theme='dark']) .w369-footer {
   .w369-hero-facts { margin-block-start: var(--sp-3); }
   .w369-hero-facts li { padding-block: var(--sp-2); }
 }
+
+/* ── r369 phone scroll: scroll-written state lands instantly ───────────
+ * The step visuals (goal fill and ticks, task rows, wallet pip, reward and
+ * level cards, matrix bars, stage dots) are re-written as the page scrolls.
+ * A transition on each would restart per step and keep the main thread
+ * animating through the fling, so on phones they simply take the value.
+ * The measured fling cost is native style work, not script. */
+@media (max-width: 760px), (pointer: coarse) {
+  html .w369-goal-fill,
+  html .w369-goal-tick,
+  html .w369-task,
+  html .w369-roll-strip,
+  html .w369-roll-strip > span,
+  html .w369-wallet-pip,
+  html .w369-reward,
+  html .w369-level,
+  html .w369-matrix-bar i,
+  html .w369-srail-dots i {
+    transition: none;
+  }
+}
