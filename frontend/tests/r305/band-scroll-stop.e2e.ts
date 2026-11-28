@@ -51,6 +51,10 @@ for (const vp of [{ name: '1440x900', width: 1440, height: 900 }, { name: '390x8
       ]);
       expect(snap).toEqual(['none', 'none']);
       if (vp.width >= 1024) {
+        /* the 1.75s splash hold and the route mark own the viewport; a wheel
+         * sent under them is (correctly) not a page scroll — the one CI flake */
+        await page.locator('[data-fullscreen-layer="splash"]').waitFor({ state: 'detached', timeout: 8_000 });
+        await page.waitForTimeout(400);
         await page.mouse.move(vp.width / 2, vp.height / 2);
         const y0 = await page.evaluate(() => scrollY);
         await page.mouse.wheel(0, 300);
