@@ -120,4 +120,18 @@ sanctioned one lives in `lib/format.ts`).
 **Gates**: fast lane PASS (jest 1552/1552 — +2 new cases · bundle 7.51/7.50).
 
 ## 04 — contrast audit (the palette, measured not asserted)
+**Instrument.** `src/design/contrast.test.ts` computes WCAG 2.1 relative
+luminance from the GENERATED tokens (the same values the app paints) and
+asserts the pairs the UI actually renders — text tiers on bg/surface/
+surfaceHover, label ink on accent/primary/hover fills, **chip text on every
+status tint** (light rides `deep`, dark rides `ink` — the Badge contract,
+which `surfaces.tsx` already honoured with a comment but nothing enforced),
+danger-on-red, and the icon tier's 3:1 floor. Mutation-checked: setting
+`textMuted` to the retired `#A99B82` turns it red in 4 ms.
 
+**One honest near-miss pinned, not hidden:** canon gold ink `#A8620A` is
+4.75:1 on a card (`surface`) but **4.41:1 on the cream ground** — the
+shared JSON's comment claims "4.6:1 on paper". Gold text in the app is
+painted on cards; on paper it is an icon/fill tier (Stars/Medals). The suite
+asserts the card pair at AA and records the paper number (>4.2, documented)
+rather than pretending it passes.
