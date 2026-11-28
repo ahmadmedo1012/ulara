@@ -49,11 +49,13 @@ import {
   StarJar,
   StarsBand,
   revealAllNow,
+  useAmbientPause,
 } from '../components/landing/r369';
 import '../styles/landing/r369.css';
 
 export default function LandingPage() {
   useThemeSync();
+  useAmbientPause();
 
   /* r369 — the reveal can never hide content for a reader who did not
    * scroll into it: printing and a mid-page deep link both reveal. */

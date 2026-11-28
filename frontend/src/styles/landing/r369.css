@@ -626,6 +626,13 @@
 
 .w369-marquee-run svg { color: var(--gold-ink); }
 
+/* off-screen ambient loops pause (set by useAmbientPause): an infinite loop
+ * that nobody sees still costs a main-thread frame during a phone fling */
+.w369-marquee-track[data-ambient='off'],
+.ui-glyph-flicker[data-ambient='off'] .ui-glyph-accent {
+  animation-play-state: paused;
+}
+
 @keyframes w369-marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }

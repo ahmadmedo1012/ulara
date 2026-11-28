@@ -144,6 +144,25 @@ export function revealAllNow() {
   });
 }
 
+/**
+ * Ambient loops (the marquee, the flame flicker) only run while on screen.
+ * An infinite keyframe loop off screen still wakes the main thread every
+ * frame, which is measurable jank during a phone fling. One observer flips
+ * `data-ambient` and the CSS pauses the loop (animation-play-state).
+ */
+export function useAmbientPause() {
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        (e.target as HTMLElement).dataset.ambient = e.isIntersecting ? 'on' : 'off';
+      });
+    }, { rootMargin: '120px 0px' });
+    document.querySelectorAll('.w369-marquee-track, .ui-glyph-flicker').forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, []);
+}
+
 /* ─────────────────────────── scroll engine ───────────────────────── */
 
 /**
