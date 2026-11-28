@@ -562,7 +562,7 @@
 }
 
 /* R323 §A2 — loader orchestration surfaces (append-only · task 1-b)
-   ─────────────────────────────────────────────────────────────────── */
+   ───────────────────────────────────────────────────────────────────
    Splash (.mdk-splash) · RouteProgress (.mdk-route-progress) ·
    SlowServerCard (.mdk-slow-server) — the three components of the ONE
    loading surface. (The R323 brand mark styles itself inside
@@ -573,7 +573,7 @@
    signal. Radius 0 · no shadows · no gradients · transform-only
    motion. Appended OUTSIDE @layer base so the loader family is the
    strongest voice in the cascade (it must cover everything).
-   ═════════════════════════════════════════════════════════════════════ */
+   ─────────────────────────────────────────────────────────────────── */
 
 /* ── Splash — the boot layer (z: --z-splash, the topmost seat) ─────── */
 .mdk-splash {
