@@ -210,9 +210,17 @@ async function waitForStripsSettled(page: Page): Promise<void> {
  *  transition really replayed for THIS navigation. */
 async function assertStripsRetreated(page: Page): Promise<void> {
   const vh = page.viewportSize()?.height ?? 800;
+  /* Poll to the rest state: after history back a lingering finished
+   * pt-open from the previous route can satisfy the settle poll while the
+   * new close leg is still at transform 0 (the one CI flake). The strips
+   * must still END off-screen, so wait for that, with the same bounds. */
+  await expect
+    .poll(async () => {
+      const s = await readStrips(page);
+      return matrixY(s.beforeTransform) <= -vh / 2 && matrixY(s.afterTransform) >= vh / 2;
+    }, { timeout: 6_000, message: `r353: the strips never came to rest off-screen (want ::before ≤ -${vh / 2}px, ::after ≥ ${vh / 2}px)` })
+    .toBe(true);
   const strips = await readStrips(page);
-  // Off-screen: |ty| beyond half the viewport (strip height 50.2%vh ×
-  // 101% ≈ 50.7%vh), top strip UP, bottom strip DOWN.
   const tyBefore = matrixY(strips.beforeTransform);
   const tyAfter = matrixY(strips.afterTransform);
   expect(tyBefore, `::before transform at rest (want ≤ -${vh / 2}px): ${strips.beforeTransform}`).toBeLessThanOrEqual(-vh / 2);
