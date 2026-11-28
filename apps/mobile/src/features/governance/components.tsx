@@ -35,7 +35,7 @@ import { StatLine, Avatar } from "@/components/ui/data";
 import { CountUp, RingProgress } from "@/motion";
 import { fonts } from "@/design/fonts";
 import { type as typeScale } from "@/design/tokens";
-import { latn } from "@/lib/format";
+import { fullDate, latn } from "@/lib/format";
 
 /* ══════════════════════ Counted Arabic plurals ═══════════════════ */
 
@@ -934,7 +934,14 @@ export function auditDayLabel(iso?: string | null, now?: Date): string {
   const days = Math.round((startOf(ref) - startOf(d)) / 86_400_000);
   if (days === 0) return "اليوم";
   if (days === 1) return "أمس";
-  return d.toLocaleDateString("ar-LY", { day: "numeric", month: "long", year: "numeric" });
+  // r371: was `d.toLocaleDateString("ar-LY", …)` — a raw Intl call on the
+  // Hermes runtime. The app's ONE date door (lib/format) exists because
+  // that call can throw or, worse, format with Arabic-Indic digits
+  // depending on the engine/locale (the CONTRACTS rule: dates via
+  // fullDate/dateTime, Latin digits). fullDate carries the lazy
+  // formatter, the ar-LY-u-nu-latn → ar → en-US fallback chain, and the
+  // digit normalization.
+  return fullDate(iso);
 }
 
 /** Groups audit rows into day sections (newest first), preserving order. */

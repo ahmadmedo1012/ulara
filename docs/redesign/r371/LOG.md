@@ -99,3 +99,25 @@ already carried these values) · fast lane green (typecheck · lint 0 errors ·
 jest 1550/1550 · both exports · bundle 7.51/7.50 of 8.00 MB) · no test
 asserted the retired hexes (`Logo.test.tsx` asserts fills do NOT contain
 `#2540D9` — still true).
+## 03 — the one date door, enforced (a real Intl leak)
+
+**Found by audit** (`grep -rn 'toLocaleString|Intl.NumberFormat|toLocaleDateString'`):
+`src/features/governance/components.tsx` `auditDayLabel()` formatted older
+audit days with a RAW `d.toLocaleDateString("ar-LY", …)`. That is the exact
+call class `src/lib/format.ts` was built to contain: on Hermes it can throw
+(R326's white-screen) and, when it does not, `ar-LY` defaults to
+Arabic-Indic digits — so the audit log would print ٢٠٢٦ while every other
+date in the app prints 2026 (CONTRACTS: dates via `fullDate/dateTime`,
+Latin digits by default).
+
+**Fix.** `return fullDate(iso)` — the guarded, cached, fallback-chained
+formatter (ar-LY-u-nu-latn → ar → en-US) with digit normalization.
+**Guard.** two cases in `components.test.tsx`: today/أمس stay words, older
+days are formatted and contain NO ٠-٩; null/invalid → «بدون تاريخ».
+Re-audited: that was the only raw Intl call in `src`+`app` (the single
+sanctioned one lives in `lib/format.ts`).
+
+**Gates**: fast lane PASS (jest 1552/1552 — +2 new cases · bundle 7.51/7.50).
+
+## 04 — contrast audit (the palette, measured not asserted)
+
