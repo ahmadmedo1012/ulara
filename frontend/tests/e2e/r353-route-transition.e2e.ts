@@ -193,7 +193,12 @@ async function waitForStripsSettled(page: Page): Promise<void> {
   await expect
     .poll(async () => {
       const anims = await ptAnimations(page);
-      return anims.length === 0 ? false : anims.every((a) => a.state === 'finished');
+      /* The OPEN leg must itself be present and finished. "Every pt-* is
+       * finished" alone is also true in the instant between the close leg
+       * ending and the open leg being created (CI saw the strips still at
+       * transform 0 then: the one r353 flake), so settle on the open leg. */
+      const open = anims.filter((a) => a.name.startsWith('pt-open'));
+      return open.length > 0 && anims.every((a) => a.state === 'finished');
     }, {
       timeout: 8_000,
       message: 'r353: the strip animations never finished — the page may stay covered',
