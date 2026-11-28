@@ -8,8 +8,10 @@
 # the contract: it must be green before anything reaches main.
 #
 # Usage:
-#   bash scripts/verify.sh              # full set (what CI runs, ~8 min)
-#   bash scripts/verify.sh --fast       # tsc + vitest + bundle gate only (~4 min)
+#   bash scripts/verify.sh              # full set (what CI runs)
+#   bash scripts/verify.sh --fast       # tsc + vitest + bundle + stylelint/CSS
+#                                       # ratchet + logo + axe a11y (~9 min on 2
+#                                       # cores; the a11y matrix is 24 cells)
 #   bash scripts/verify.sh --specs r305-shell-ds   # e2e scope (file stem)
 #
 # Exit 0 = all green. Any failure prints the failing gate's tail.
