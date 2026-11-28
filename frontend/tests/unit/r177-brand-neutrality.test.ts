@@ -296,17 +296,11 @@ describe('r183 — brand-identity closure (the surfaces r177 missed)', () => {
     expect(splash).toContain("import { Logo } from '../brand'");
     expect(splash).toContain('<Logo variant="mark"');
     const favicon = read('public/favicon.svg');
-    // r188: the mark is the khatam star (copper→gold) — the retired
-    // blue/violet shield gradient and the ZU crest colors are gone.
-    // derived from the ulara shield mark palette — NOT the ZU crest palette
-    // R323 override: A1 replaced the copper→gold ramp with the paper/ink
-    // system — the favicon is hairline ink + one solid royal point; the
-    // 2026 «Parchment & Royal» takeover re-valued the pair (#1A1713 ink ·
-    // #2540D9 royal — was #262019 · #C43E16); copper/gold hexes stay
-    // BANNED from the favicon (r323-brand-system gate (c) pins this too).
-    expect(favicon).toContain('#1A1713');
-    // r369 round 2: the cornerstone is the indigo ink #1E1A3C (royal #2540D9 retired from the mark in 3b98f3b; this pin lagged)
+    // the official logo kit: the favicon is the kit icon (ink ground #1E1A3C,
+    // paper U, one gold star #F29A1F); copper/gold-ramp hexes and the retired
+    // shield/crest colours stay BANNED (r323-brand-system gate (c) pins this too).
     expect(favicon).toContain('#1E1A3C');
+    expect(favicon).toContain('#F29A1F');
     expect(favicon).not.toContain('#B57438');
     expect(favicon).not.toContain('#E9B44C');
     expect(favicon).not.toContain('#0E3F6C');

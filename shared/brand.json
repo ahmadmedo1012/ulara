@@ -1,5 +1,5 @@
 {
-  "$doc": "ULARA Omega takeover — the ONE source of truth for the product name and its identity primitives. The owner's takeover directive opened the old Gate A: the product surface NOW consumes this file. Regen: node scripts/brand/ulara-kit.mjs · verify: node --test scripts/brand/ulara-kit.test.mjs. Name rules (test-enforced): name_ar is the logo form WITH damma — the damma-less spelling is forbidden anywhere in the kit; name_en is the running-text form — all-caps ULARA is allowed ONLY inside logo lockups; colours are the ULARA «Parchment & Royal» palette (the 2026 owner-approved takeover), pinned to shared/design-tokens.json color.brand.",
+  "$doc": "ULARA — the ONE source of truth for the product name and its identity primitives. Name rules: name_ar is the logo form WITH damma (the damma-less spelling is forbidden anywhere in the kit); name_en is the running-text form (all-caps ULARA only inside logo lockups). Colours are the official logo kit palette (cream paper, indigo ink, one amber gold), pinned to shared/design-tokens.json color.brand. The official SVG kit lives in shared/brand/ulara/.",
   "name_ar": "أُلارا",
   "name_en": "Ulara",
   "slug": "ulara",
@@ -10,9 +10,9 @@
   "npm_scope": "@ulara",
   "env_prefix": "ULARA_",
   "colors": {
-    "$doc": "The only three brand colours — the ULARA «Parchment & Royal» palette (paper #F5F1E8 · ink #1A1713 · royal #2540D9), pinned to shared/design-tokens.json color.brand (the 2026 takeover re-valued the trio from «Parchment & Sienna»: ink #262019 → #1A1713, sienna #C43E16 → royal #2540D9); the generator cross-checks this trio against design-tokens.json on every run.",
-    "paper": "#F5F1E8",
-    "ink": "#1A1713",
-    "accent": "#2540D9"
+    "$doc": "The three brand colours of the official logo kit: paper #FBF6EC, ink #1E1A3C, gold #F29A1F (dark variants: ink #EFE9FF, gold #F7B34A, ground #14122B).",
+    "paper": "#FBF6EC",
+    "ink": "#1E1A3C",
+    "accent": "#F29A1F"
   }
 }

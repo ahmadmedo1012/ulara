@@ -54,23 +54,22 @@ function need(re, name, cast = (x) => x) {
 }
 
 const VESSEL = need(/MARK_VESSEL_PATH = '([^']+)'/, "MARK_VESSEL_PATH", (g) => g[0]);
-const KEY = need(/MARK_CORNERSTONE = \{ x: (\d+), y: (\d+), size: (\d+) \}/, "MARK_CORNERSTONE", (g) => g.map(Number));
+const STAR_D = need(/MARK_STAR_PATH =\s*'([^']+)'/, "MARK_STAR_PATH", (g) => g[0]);
+const VESSEL_W = need(/MARK_VESSEL_STROKE = (\d+)/, "MARK_VESSEL_STROKE", (g) => Number(g[0]));
+const STAR = need(/MARK_STAR = \{ x: ([\d.]+), y: ([\d.]+), rotate: (-?\d+), stroke: (\d+) \}/, "MARK_STAR", (g) => g.map(Number));
 
-/* Same numbers as the root script's light splash asset (its asset table:
- * "splash-icon.png": markSvg({ stroke: STROKE_COMPONENT, box: 0.8 })). */
-const STROKE_COMPONENT = 1.5; // mark.ts: hairline at the 32-grid design size
+/* Same numbers as the root script's light splash asset (box 0.8, 1024). */
 const BOX = 0.8; // the mark occupies 80% of the canvas, centred
 const CANVAS = 1024;
-const PAPER_INK = "#F7F1E6"; // r369: ds.dark.text (tokens.generated.ts) — the paper rung on the ink field
-const ACCENT_DARK = "#A8A2E6"; // r369: the cornerstone rides the dark --accent (mobile tokens.generated.ts), mirroring the web mark's var(--accent) seat
+const PAPER_INK = "#EFE9FF"; // the kit's dark variant: ink rung on the night ground
+const GOLD_DARK = "#F7B34A"; // the kit's dark gold
 
-const vb = 32 / BOX;
-const off = +((vb - 32) / 2).toFixed(4);
+const vb = 64 / BOX;
+const off = +((vb - 64) / 2).toFixed(4);
 const svg =
   `<svg xmlns="http://www.w3.org/2000/svg" width="${CANVAS}" height="${CANVAS}" viewBox="${-off} ${-off} ${vb} ${vb}">` +
-  `<g fill="none" stroke="${PAPER_INK}" stroke-width="${STROKE_COMPONENT}" stroke-linecap="round" stroke-linejoin="round">` +
-  `<path d="${VESSEL}"/></g>` +
-  `<rect x="${KEY[0]}" y="${KEY[1]}" width="${KEY[2]}" height="${KEY[2]}" fill="${ACCENT_DARK}"/></svg>`;
+  `<path d="${VESSEL}" fill="none" stroke="${PAPER_INK}" stroke-width="${VESSEL_W}" stroke-linecap="round" stroke-linejoin="round"/>` +
+  `<path d="${STAR_D}" transform="translate(${STAR[0]} ${STAR[1]}) rotate(${STAR[2]})" fill="${GOLD_DARK}" stroke="${GOLD_DARK}" stroke-width="${STAR[3]}" stroke-linejoin="round"/></svg>`;
 
 /* sharp resolves from apps/mobile's devDependencies (same rule as the root script). */
 const require_ = createRequire(join(MOBILE, "package.json"));
@@ -94,5 +93,5 @@ if (process.argv.includes("--check")) {
   }
 } else {
   writeFileSync(OUT, png);
-  console.log(`build-splash-dark: written ${OUT} (${png.length} bytes) — paper-ink vessel on transparent, indigo cornerstone.`);
+  console.log(`build-splash-dark: written ${OUT} (${png.length} bytes) — dark-variant U + gold star on transparent.`);
 }

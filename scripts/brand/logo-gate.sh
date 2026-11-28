@@ -2,9 +2,9 @@
 # logo-gate.sh — logo-gate v2 (the ULARA total takeover, spec §3).
 #
 # The U-vessel is the ONE mark: a single ink stroke
-# (MARK_VESSEL_PATH 'M9 7L9 19Q9 27 16 27Q23 27 23 19L23 7' — M/L/Q
-# commands only, round caps/joins) + the sienna 4×4 cornerstone at
-# (21,3), authored once per platform in frontend/src/brand/mark.ts with
+# (MARK_VESSEL_PATH 'M15 13V36Q15 52 32 52Q49 52 49 36V32' — M/V/Q
+# commands only, round caps/joins, from the official logo kit) + the one
+# gold star at (50.5,14.5), authored once per platform in frontend/src/brand/mark.ts with
 # generated twins and documented re-staters. The RETIRED ARCH is gone
 # for good: its sweep signature must appear in ZERO files.
 #
@@ -28,9 +28,6 @@
 #                                     the RN port is the ONE mobile renderer)
 #   · frontend/tests/**               the pin tests (r323-brand-system.test.ts)
 #   · scripts/brand/build-app-icons.mjs     the shared-mark/icon builder
-#   · scripts/brand/ulara-kit.mjs    the owner-approved staged-geometry kit
-#                                     that AUTHORS the vessel (the spec §0
-#                                     source the constants port faithfully)
 #   · shared/brand/**                 the ONE shared svg + the kit outputs
 #   · frontend/public/brand/** + frontend/public/favicon.svg
 #                                     the generated twins (brand-assets.mjs)
@@ -71,7 +68,7 @@ fi
 
 # ── 2. the U-vessel path signature — sanctioned seats only ───────────────
 step "the U-vessel path signature outside the sanctioned seats"
-VESSEL='M9 7L9 19Q9 27 16 27Q23 27 23 19L23 7'
+VESSEL='M15 13V36Q15 52 32 52Q49 52 49 36V32'
 VESSELViol=$(
   grep -rlF "$VESSEL" \
     --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.js' \
@@ -83,7 +80,6 @@ VESSELViol=$(
     | grep -v '^frontend/tests/' \
     | grep -v '^apps/mobile/src/brand/' \
     | grep -v '^scripts/brand/build-app-icons.mjs$' \
-    | grep -v '^scripts/brand/ulara-kit.mjs$' \
     | grep -v '^shared/brand/' \
     | grep -v '^frontend/public/brand/' \
     | grep -v '^frontend/public/favicon.svg$' \
@@ -99,7 +95,7 @@ fi
 # ── 3. the MARK_* constant import discipline ─────────────────────────────
 step "MARK_* constant consumers outside the brand system"
 CONSTViol=$(
-  grep -rlE 'MARK_VESSEL_PATH|MARK_CORNERSTONE|MARK_VIEWBOX|MARK_INK|MARK_GRID_POINTS' \
+  grep -rlE 'MARK_VESSEL_PATH|MARK_VESSEL_STROKE|MARK_STAR_PATH|MARK_STAR|MARK_COLORS|MARK_VIEWBOX|MARK_INK' \
     --include='*.ts' --include='*.tsx' \
     frontend/src apps/mobile/src apps/mobile/app 2>/dev/null \
   | grep -v '^frontend/src/brand/' \

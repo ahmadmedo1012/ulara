@@ -45,12 +45,13 @@ import { render } from '@testing-library/react';
 import { Logo } from '../../src/brand';
 import { LOCKUP } from '../../src/brand/lockups';
 import {
-  MARK_CORNERSTONE,
-  MARK_GRID_POINTS,
+  MARK_COLORS,
   MARK_INK,
+  MARK_STAR,
+  MARK_STAR_PATH,
   MARK_VESSEL_PATH,
+  MARK_VESSEL_STROKE,
   MARK_VIEWBOX,
-  markStrokePx,
 } from '../../src/brand/mark';
 import { WORDMARK_AR } from '../../src/brand/wordmark.generated';
 
@@ -215,18 +216,9 @@ describe('R323 gate (b) — the StarMark/BrandMark import graph is frozen', () =
 /* ════════════════════════════════════════════════════════════════════
  * the regenerated assets (gate c) + geometry sync
  * ════════════════════════════════════════════════════════════════════ */
-/* The vessel's cornerstone rect exactly as the static twins serialize
- * it (brand-assets.mjs markGroup). */
-/* r369 slice 06 RE-KEY: the cornerstone is the indigo ink #1E1A3C now —
- * royal #2540D9 is the retired identity (slice 04 re-keyed the shared
- * mark + mobile assets; this sweep brought the web's ulara-mark.svg +
- * favicon.svg to the same seat). The Logo tone='royal' literal slot,
- * the print royal seat, the --c-royal palette family and chartTheme
- * keep their royal literals deliberately — see the r369 LEDGER's
- * royal-remnants audit line. */
-const CORNERSTONE_369 = '#1E1A3C';
-const cornerRect = (fill: string) =>
-  `<rect x="${MARK_CORNERSTONE.x}" y="${MARK_CORNERSTONE.y}" width="${MARK_CORNERSTONE.size}" height="${MARK_CORNERSTONE.size}" fill="${fill}"/>`;
+/* The official logo kit: the U-vessel is ONE round stroke (width 10 on the
+ * 64-grid) and the gold star sits at (50.5, 14.5), tilted -10 degrees. */
+const STAR_FRAGMENT = `transform="translate(${MARK_STAR.x} ${MARK_STAR.y}) rotate(${MARK_STAR.rotate})"`;
 
 describe('R323 gate (c) — favicon + brand twins are the ULARA system', () => {
   const favicon = read('public/favicon.svg');
@@ -242,32 +234,36 @@ describe('R323 gate (c) — favicon + brand twins are the ULARA system', () => {
     }
   });
 
-  it('favicon.svg: the 32-grid U-vessel, round caps/joins, the 2.25 favicon ratio, one royal cornerstone', () => {
+  it('favicon.svg: the kit icon: ink ground, paper U, one gold star', () => {
     expect(favicon).toContain(`viewBox="${MARK_VIEWBOX}"`);
     expect(favicon).toContain(MARK_VESSEL_PATH);
     expect(favicon).toContain('stroke-linecap="round"');
     expect(favicon).toContain('stroke-linejoin="round"');
-    expect(favicon).toContain('stroke-width="2.25"');
-    expect(favicon).toContain(cornerRect(CORNERSTONE_369));
-    /* the vessel is ONE continuous stroke — never mitered */
+    expect(favicon).toContain(`fill="${MARK_COLORS.ink}"`);
+    expect(favicon).toContain(`stroke="${MARK_COLORS.paper}"`);
+    expect(favicon).toContain(MARK_STAR_PATH);
+    expect(favicon).toContain(STAR_FRAGMENT);
+    expect(favicon).toContain(`fill="${MARK_COLORS.gold}"`);
+    /* the vessel is ONE continuous stroke, never mitered */
     expect(favicon).not.toMatch(/stroke-linejoin="miter"/);
   });
 
-  it('ulara-mark.svg: same geometry, round joins, the royal cornerstone, twin of the shared canonical mark', () => {
+  it('ulara-mark.svg: same geometry, round joins, the gold star, twin of the shared canonical mark', () => {
     expect(ularaMark).toContain(`viewBox="${MARK_VIEWBOX}"`);
     expect(ularaMark).toContain(MARK_VESSEL_PATH);
     expect(ularaMark).toContain('stroke-linecap="round"');
     expect(ularaMark).toContain('stroke-linejoin="round"');
-    expect(ularaMark).toContain('stroke-width="1.5"');
-    expect(ularaMark).toContain(cornerRect(CORNERSTONE_369));
+    expect(ularaMark).toContain(`stroke-width="${MARK_VESSEL_STROKE}"`);
+    expect(ularaMark).toContain(`stroke="${MARK_COLORS.ink}"`);
+    expect(ularaMark).toContain(MARK_STAR_PATH);
+    expect(ularaMark).toContain(STAR_FRAGMENT);
+    expect(ularaMark).toContain(`fill="${MARK_COLORS.gold}"`);
     expect(ularaMark).toContain('<title>أُلارا</title>');
-    /* geometry parity with the SHARED canonical mark (the compact RN/
-     * kit form scripts/brand/build-app-icons.mjs writes — same numbers,
-     * different serialization: the vessel + the cornerstone must be
-     * identically stated). */
+    /* the shared canonical mark (RN/kit) states the same vessel + star */
     const shared = repoRead('shared/brand/mark.svg');
     expect(shared).toContain(MARK_VESSEL_PATH);
-    expect(shared).toContain(cornerRect(CORNERSTONE_369));
+    expect(shared).toContain(MARK_STAR_PATH);
+    expect(shared).toContain(STAR_FRAGMENT);
   });
 
   it('every public/brand/*.svg is gradient-free and copper-free', () => {
@@ -284,50 +280,47 @@ describe('R323 gate (c) — favicon + brand twins are the ULARA system', () => {
   it('the static lockup twin is pinned to the component composition (lockups.ts)', () => {
     const lockupSvg = read('public/brand/lockup.svg');
     expect(lockupSvg).toContain(`viewBox="0 0 ${LOCKUP.w} ${LOCKUP.h}"`);
-    expect(lockupSvg).toContain(`translate(${LOCKUP.mark.x} 0)`);
+    expect(lockupSvg).toContain(`translate(${LOCKUP.mark.x} ${LOCKUP.mark.y})`);
     /* RTL: the mark sits to the RIGHT of the wordmark ink */
     expect(LOCKUP.mark.x).toBeGreaterThan(LOCKUP.ar.x);
   });
 
-  it('mark.ts states the pinned geometry (the r323 generator twin was deleted in the wave-2 purge)', () => {
+  it('mark.ts states the pinned geometry (the kit numbers, stated once)', () => {
     const mark = read('src/brand/mark.ts');
     for (const fact of [
       `MARK_VESSEL_PATH = '${MARK_VESSEL_PATH}'`,
-      `MARK_CORNERSTONE = { x: ${MARK_CORNERSTONE.x}, y: ${MARK_CORNERSTONE.y}, size: ${MARK_CORNERSTONE.size} }`,
+      `MARK_VESSEL_STROKE = ${MARK_VESSEL_STROKE}`,
+      `MARK_STAR_PATH =\n  '${MARK_STAR_PATH}'`,
+      `MARK_STAR = { x: ${MARK_STAR.x}, y: ${MARK_STAR.y}, rotate: ${MARK_STAR.rotate}, stroke: ${MARK_STAR.stroke} }`,
       `MARK_INK = { x: ${MARK_INK.x}, y: ${MARK_INK.y}, w: ${MARK_INK.w}, h: ${MARK_INK.h} }`,
       `MARK_VIEWBOX = '${MARK_VIEWBOX}'`,
-      `MARK_GRID_POINTS: readonly (readonly [number, number])[] = [`,
     ]) {
       expect(mark, `mark.ts missing ${fact}`).toContain(fact);
     }
-    /* the grid anchors are exactly the construction's judged points */
-    expect(MARK_GRID_POINTS).toHaveLength(9);
-    expect(MARK_GRID_POINTS).toContainEqual([MARK_CORNERSTONE.x, MARK_CORNERSTONE.y]);
-    expect(MARK_GRID_POINTS).toContainEqual([MARK_CORNERSTONE.x + MARK_CORNERSTONE.size, MARK_CORNERSTONE.y + MARK_CORNERSTONE.size]);
+    /* the kit palette: ink, gold, paper + the dark twins */
+    expect(MARK_COLORS).toEqual({
+      ink: '#1E1A3C',
+      inkDark: '#EFE9FF',
+      gold: '#F29A1F',
+      goldDark: '#F7B34A',
+      paper: '#FBF6EC',
+    });
+    /* the vessel is M/V/Q only (no arcs, no cusp joins) */
+    expect(MARK_VESSEL_PATH).toMatch(/^[MVQ0-9 .-]+$/);
   });
 
-  it('the generated wordmark is the ULARA sheet — أُلارا shaped WITH the damma', () => {
+  it('the generated wordmark is the ULARA sheet: أُلارا outlined WITH the damma', () => {
     const gen = read('src/brand/wordmark.generated.ts');
-    expect(gen).toContain('scripts/r323/wordmark-build-r323.mjs');
-    expect(gen).toContain('GENERATED FILE');
-    /* the damma contract is documented at the seat (the damma-less
-     * form is forbidden brand-wide) */
-    expect(gen).toContain('(U+064F — mandatory)');
-    expect(WORDMARK_AR.ink.h).toBe(100);
+    expect(gen).toContain('official logo kit');
+    expect(gen).toContain('damma included');
+    expect(WORDMARK_AR.ink.h).toBeGreaterThan(1000);
     expect(WORDMARK_AR.ink.w).toBeGreaterThan(0);
-    /* a real shaped sheet, not a stub: the unioned outline data is
-     * substantial and the sheet carries its own viewBox */
+    /* a real outlined sheet, not a stub */
     expect(WORDMARK_AR.d.length).toBeGreaterThan(1000);
-    expect(WORDMARK_AR.viewBox).toBe('0 0 94.99 112.00');
-    /* the shaper (scripts/r323/wordmark-build-r323.mjs) was deleted in
-     * the wave-2 purge; the damma contract stays pinned by the sheet
-     * assertions above and the brand tests below. */
+    expect(read('public/brand/wordmark.svg')).toContain('viewBox="37 -1298 1488 1571"');
   });
 });
 
-/* ════════════════════════════════════════════════════════════════════
- * the RN port (gate d) — apps/mobile/src/brand is the SAME geometry
- * ═══════════════════════════════════════════════════════════════════ */
 describe('R323 gate (d) — the RN port is the same geometry (byte-identical twins)', () => {
   it('apps/mobile/src/brand/mark.ts is the byte-identical twin of the web seat', () => {
     expect(repoRead('apps/mobile/src/brand/mark.ts')).toBe(read('src/brand/mark.ts'));
@@ -351,33 +344,41 @@ describe('R323 contract — <Logo> (frontend/src/brand)', () => {
     expect(svg?.getAttribute('role')).toBe('img');
     expect(svg?.getAttribute('aria-label')).toBe('أُلارا');
     expect(svg?.querySelector('title')?.textContent).toBe('أُلارا');
-    /* the vessel is one continuous ROUND-joined stroke; the wordmark
-     * sheet keeps its miter-joined drafting outline */
-    expect(svg?.querySelector('[stroke-linejoin="round"]')).not.toBeNull();
-    expect(svg?.querySelector('[stroke-linejoin="miter"]')).not.toBeNull();
-    /* auto tone: the ink rides currentColor, the cornerstone rides var(--accent) */
-    expect(svg?.querySelector('[fill="var(--accent)"]')).not.toBeNull();
+    /* the vessel is one continuous ROUND-joined stroke */
+    const vessel = svg?.querySelector(`path[d="${MARK_VESSEL_PATH}"]`);
+    expect(vessel?.getAttribute('stroke-linejoin')).toBe('round');
+    expect(vessel?.getAttribute('stroke-linecap')).toBe('round');
+    expect(vessel?.getAttribute('stroke-width')).toBe(String(MARK_VESSEL_STROKE));
+    /* auto tone: the stem rides currentColor, the star rides var(--gold) */
+    expect(vessel?.getAttribute('stroke')).toBe('currentColor');
+    expect(svg?.querySelector('[fill="var(--gold, #F29A1F)"]')).not.toBeNull();
     expect(svg?.innerHTML).not.toContain('#B57438');
   });
 
-  it('tones: royal/paper/ink swap BOTH slots to the literal colour', () => {
-    const sienna = render(React.createElement(Logo, { tone: 'royal' })).container;
-    expect(sienna.querySelector('[fill="var(--accent)"]')).toBeNull();
-    expect(sienna.querySelector('[fill="#2540D9"]')).not.toBeNull();
-    expect(sienna.querySelector('[stroke="#2540D9"]')).not.toBeNull();
+  it('tones: ink/paper/mono swap the slots to the literal colour', () => {
+    const ink = render(React.createElement(Logo, { tone: 'ink' })).container;
+    expect(ink.querySelector(`[stroke="${MARK_COLORS.ink}"]`)).not.toBeNull();
+    expect(ink.querySelector(`[fill="${MARK_COLORS.gold}"]`)).not.toBeNull();
+    expect(ink.querySelector('[fill="var(--gold, #F29A1F)"]')).toBeNull();
 
     const paper = render(React.createElement(Logo, { tone: 'paper' })).container;
-    expect(paper.querySelector('[stroke="#F5F1E8"]')).not.toBeNull();
-    expect(paper.querySelector('[fill="var(--accent)"]')).toBeNull();
+    expect(paper.querySelector(`[stroke="${MARK_COLORS.paper}"]`)).not.toBeNull();
+    expect(paper.querySelector(`[fill="${MARK_COLORS.goldDark}"]`)).not.toBeNull();
 
-    const ink = render(React.createElement(Logo, { tone: 'ink' })).container;
-    expect(ink.querySelector('[stroke="#1A1713"]')).not.toBeNull();
+    const mono = render(React.createElement(Logo, { tone: 'mono' })).container;
+    expect(mono.querySelector('[fill="currentColor"]')).not.toBeNull();
+    expect(mono.querySelector(`[fill="${MARK_COLORS.gold}"]`)).toBeNull();
+
+    /* the retired royal spelling now aliases ink (the star keeps its gold) */
+    const royal = render(React.createElement(Logo, { tone: 'royal' })).container;
+    expect(royal.querySelector('[fill="#2540D9"]')).toBeNull();
+    expect(royal.querySelector(`[stroke="${MARK_COLORS.ink}"]`)).not.toBeNull();
   });
 
   it('variants: mark is square; wordmark scales from the ink metrics; stacked is vertical', () => {
     const mark = render(React.createElement(Logo, { variant: 'mark', size: 20 })).container;
     const markSvg = mark.querySelector('svg');
-    expect(markSvg?.getAttribute('viewBox')).toBe('0 0 32 32');
+    expect(markSvg?.getAttribute('viewBox')).toBe(MARK_VIEWBOX);
     expect(markSvg?.getAttribute('width')).toBe('20');
 
     const word = render(React.createElement(Logo, { variant: 'wordmark', size: 30 })).container;
@@ -391,7 +392,7 @@ describe('R323 contract — <Logo> (frontend/src/brand)', () => {
     expect(Number(stackedSvg?.getAttribute('height'))).toBeGreaterThan(32);
   });
 
-  it('animated: injects the keyframes + reduced-motion opt-out, cornerstone LAST (750ms)', () => {
+  it('animated: the U draws, the star pops LAST (650ms), reduced motion opts out', () => {
     const still = render(React.createElement(Logo, { variant: 'mark' })).container;
     expect(still.querySelector('style')).toBeNull();
 
@@ -399,36 +400,21 @@ describe('R323 contract — <Logo> (frontend/src/brand)', () => {
     const style = moving.querySelector('style')?.textContent ?? '';
     expect(style).toContain('@keyframes');
     expect(style).toContain('prefers-reduced-motion');
-    /* the cornerstone pops LAST: its inline style carries the 750ms
-     * delay (the vessel draws at 0ms; the stone waits for it) */
-    const stone = moving.querySelector('[fill="var(--accent)"]');
-    expect(stone).not.toBeNull();
-    const stoneStyle = stone?.getAttribute('style') ?? '';
-    expect(stoneStyle).toContain('animation');
-    expect(stoneStyle).toContain('750ms');
+    expect(style).toContain('stroke-dashoffset');
+    const vessel = moving.querySelector(`path[d="${MARK_VESSEL_PATH}"]`);
+    expect(vessel?.getAttribute('style') ?? '').toContain('animation');
+    /* the star's wrapper carries the delayed pop; the vessel draws at 0ms */
+    const starWrap = moving.querySelector('g[style*="animation"]');
+    expect(starWrap).not.toBeNull();
+    expect(starWrap?.getAttribute('style') ?? '').toContain('650ms');
+    /* not live: no breathing loop */
+    expect(style).not.toContain('infinite');
   });
 
-  it('R324/X11 — the optical-size ramp tapers the hairline below 32px', () => {
-    /* the ramp itself: 1.5 @32, favicon ratio @16, 0.9 floor */
-    expect(markStrokePx(32)).toBe(1.5);
-    expect(markStrokePx(88)).toBe(1.5); /* ≥32 unchanged */
-    expect(markStrokePx(16)).toBe(1.125); /* = favicon 2.25 × 16/32 */
-    expect(markStrokePx(26)).toBeCloseTo(1.359, 3);
-    expect(markStrokePx(24)).toBeCloseTo(1.313, 3);
-    expect(markStrokePx(22)).toBeCloseTo(1.266, 3);
-    expect(markStrokePx(14)).toBeCloseTo(1.078, 3);
-    expect(markStrokePx(12)).toBeCloseTo(1.031, 3);
-    expect(markStrokePx(8)).toBeCloseTo(0.938, 3);
-    expect(markStrokePx(6)).toBe(0.9); /* the sub-pixel floor (<6.4px) */
-
-    /* rendered for real: the 12px EdgeTab seat carries the tapered
-     * stroke, the 32px design seat stays 1.5 */
-    const tiny = render(React.createElement(Logo, { variant: 'mark', size: 12 })).container;
-    const tinyG = tiny.querySelector('g[stroke]');
-    expect(Number(tinyG?.getAttribute('stroke-width'))).toBeCloseTo(1.031, 3);
-
-    const design = render(React.createElement(Logo, { variant: 'mark', size: 32 })).container;
-    const designG = design.querySelector('g[stroke]');
-    expect(Number(designG?.getAttribute('stroke-width'))).toBe(1.5);
+  it('live: the star keeps breathing after the draw (loading screens)', () => {
+    const live = render(React.createElement(Logo, { variant: 'mark', live: true })).container;
+    const starWrap = live.querySelector('g[style*="animation"]');
+    expect(starWrap?.getAttribute('style') ?? '').toContain('infinite');
+    expect(live.querySelector('style')?.textContent ?? '').toContain('prefers-reduced-motion');
   });
 });

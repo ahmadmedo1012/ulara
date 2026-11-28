@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * build-og.mjs — r359 A2: the 1200×630 Open-Graph image, derived from
- * the grammar (hero elevation + mono sheet captions on paper).
+ * build-og.mjs — r359 A2: the 1200×630 Open-Graph image, the official
+ * kit lockup + descriptor on the cream ground.
  *
  * Renders via chromium (the shared playwright seat) at exact pixels.
  * Output: frontend/public/og/ulara-og-1200x630.png (+ .webp).
@@ -19,53 +19,26 @@ const ROOT = join(__dirname, '..', '..');
 const { chromium } = createRequire(join(ROOT, 'frontend', 'package.json'))('playwright');
 const OUT_DIR = join(ROOT, 'frontend', 'public', 'og');
 
-const hero = readFileSync(join(ROOT, 'shared', 'art', 'svg', 'hero-elevation.svg'), 'utf8');
-const plan = readFileSync(join(ROOT, 'shared', 'art', 'svg', 'plan-lecture-hall.svg'), 'utf8');
-// The wordmark vessel rides the CANONICAL brand twin (shared/brand/
-// mark.svg — generated from frontend/src/brand/mark.ts geometry), never
-// a hand-copied path: the logo single-source law (scripts/brand/
-// logo-gate.sh). The ink is re-seated to the r359 measured ink via CSS
-// (presentation attributes lose to CSS — geometry stays single-source).
-const mark = readFileSync(join(ROOT, 'shared', 'brand', 'mark.svg'), 'utf8');
+// The social card is the official kit lockup on the cream ground, with the
+// product descriptor. The lockup rides the committed brand twin
+// (frontend/public/brand/lockup.svg), never a hand-copied path.
+const lockup = readFileSync(join(ROOT, 'frontend', 'public', 'brand', 'lockup.svg'), 'utf8');
 
 const html = `<!doctype html><meta charset="utf-8">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
-  body {
-    background: #F3F2EC;
-    font-family: ui-monospace, 'Geist Mono', monospace;
-    color: #282828;
-    position: relative;
-  }
-  .hero { position: absolute; left: 40px; top: 26px; width: 800px; }
-  .hero svg { width: 100%; display: block; }
-  .plan { position: absolute; right: 40px; top: 190px; width: 300px; }
-  .plan svg { width: 100%; display: block; }
-  .wordmark { position: absolute; left: 44px; top: 470px; display: flex; align-items: center; gap: 14px; }
-  .u { width: 44px; height: 44px; }
-  .u svg { width: 100%; height: 100%; display: block; }
-  .u svg g { stroke: #282828; }
-  .ar { font-family: sans-serif; font-size: 40px; font-weight: 700; letter-spacing: 0; }
-  .en { font-size: 13px; letter-spacing: 3px; color: #62625F; margin-top: 4px; }
-  .sig { position: absolute; left: 44px; top: 560px; display: flex; gap: 10px; align-items: center; }
-  .sq { width: 12px; height: 12px; background: #2540D9; }
-  .cap { font-size: 12px; letter-spacing: 2px; color: #282828; }
-  .coord { position: absolute; right: 44px; bottom: 18px; font-size: 11px; color: #62625F; letter-spacing: 1px; }
-  .frame { position: absolute; inset: 16px; border: 1px solid #B3B3AF; }
+  body { background: #FBF6EC; color: #1E1A3C; font-family: 'Baloo Bhaijaan 2', 'Readex Pro', sans-serif; position: relative; }
+  .lock { position: absolute; left: 50%; top: 90px; width: 560px; transform: translateX(-50%); }
+  .lock svg { width: 100%; height: auto; display: block; }
+  .desc { position: absolute; left: 0; right: 0; top: 400px; text-align: center; font-size: 40px; font-weight: 600; }
+  .en { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-family: ui-monospace, monospace; font-size: 18px; letter-spacing: 6px; color: #5b5675; }
+  .rule { position: absolute; left: 50%; top: 560px; width: 56px; height: 4px; margin-left: -28px; background: #F29A1F; border-radius: 2px; }
 </style>
-<div class="frame"></div>
-<div class="hero">${hero}</div>
-<div class="plan">${plan}</div>
-<div class="wordmark">
-  <div class="u">${mark}</div>
-  <div>
-    <div class="ar">أُلارا</div>
-    <div class="en">ULARA — UNIVERSITY OS</div>
-  </div>
-</div>
-<div class="sig"><span class="sq"></span><span class="cap">LECTURES · MASTERY · EXAMS · RESEARCH</span></div>
-<div class="coord">X:1200PX / Y:630PX · A-101</div>
+<div class="lock">${lockup}</div>
+<div class="desc" dir="rtl">نظام تشغيل الجامعة</div>
+<div class="en">ULARA — UNIVERSITY OS</div>
+<div class="rule"></div>
 <script>document.fonts.ready.then(() => setTimeout(() => window.__done = true, 200));</script>
 `;
 
@@ -92,6 +65,7 @@ while q >= 40:
     if os.path.getsize(dst) < 60000: break
     q -= 10
 print('webp at q', q)
+im.save('${join(ROOT, 'frontend', 'public', 'brand', 'ulara-og.jpg')}', 'JPEG', quality=88)
 `], { stdio: ['ignore', 'inherit', 'inherit'] });
 
 console.log('build-og: frontend/public/og/ulara-og-1200x630.{png,webp}');

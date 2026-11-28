@@ -30,21 +30,23 @@ import type React from 'react';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Logo } from '../brand';
 import {
-  MARK_CORNERSTONE,
-  MARK_GRID_POINTS,
+  MARK_COLORS,
+  MARK_STAR,
+  MARK_STAR_PATH,
   MARK_VESSEL_PATH,
+  MARK_VESSEL_STROKE,
   MARK_VIEWBOX,
 } from '../brand/mark';
 import '../styles/shared/brand.css';
 
-/* the grid the construction is judged on: hairlines every 2 units,
- * lattice intersections the mark's anchors snap to. */
-const GRID_LINES = Array.from({ length: 17 }, (_, i) => i * 2);
+/* the grid the construction is judged on: hairlines every 4 units on the
+ * 64-unit mark grid; the anchors below are the points the mark is built on. */
+const GRID_LINES = Array.from({ length: 17 }, (_, i) => i * 4);
 const LABELLED: ReadonlyArray<readonly [number, number, string]> = [
-  [9, 7, '(9,7)'],
-  [23, 7, '(23,7)'],
-  [16, 27, '(16,27)'],
-  [21, 3, '(21,3)'],
+  [15, 13, '(15,13)'],
+  [32, 52, '(32,52)'],
+  [49, 32, '(49,32)'],
+  [50.5, 14.5, '(50.5,14.5)'],
 ];
 
 function ConstructionPlate(): React.JSX.Element {
@@ -52,50 +54,43 @@ function ConstructionPlate(): React.JSX.Element {
     <figure className="r323b-plate">
       <svg
         className="r323b-grid-svg"
-        viewBox="0 0 32 32"
+        viewBox="0 0 64 64"
         role="img"
-        aria-label="لوحة الإنشاء: الإناء على شبكة 32 وحدة"
+        aria-label="لوحة الإنشاء: الشعار على شبكة 64 وحدة"
         focusable="false"
         style={{ display: 'block' }}
       >
-        {/* the 32-unit grid, hairline every 2 units */}
-        <g stroke="var(--rule)" strokeWidth="0.12">
+        {/* the 64-unit grid, a hairline every 4 units */}
+        <g stroke="var(--rule)" strokeWidth="0.2">
           {GRID_LINES.map((v) => (
-            <line key={`v${v}`} x1={v} y1={0} x2={v} y2={32} />
+            <line key={`v${v}`} x1={v} y1={0} x2={v} y2={64} />
           ))}
           {GRID_LINES.map((v) => (
-            <line key={`h${v}`} x1={0} y1={v} x2={32} y2={v} />
+            <line key={`h${v}`} x1={0} y1={v} x2={64} y2={v} />
           ))}
         </g>
-        {/* the cornerstone's seat — the crosshair through its centre
-            (23,5): the stone rides the right stem's top (21..25, 3..7) */}
-        <g stroke="var(--rule-strong)" strokeWidth="0.14">
-          <line x1={MARK_CORNERSTONE.x - 2} y1={MARK_CORNERSTONE.y + 2} x2={MARK_CORNERSTONE.x + 6} y2={MARK_CORNERSTONE.y + 2} />
-          <line x1={MARK_CORNERSTONE.x + 2} y1={MARK_CORNERSTONE.y - 2} x2={MARK_CORNERSTONE.x + 2} y2={MARK_CORNERSTONE.y + 6} />
+        {/* the star's seat: the crosshair through its centre */}
+        <g stroke="var(--rule-strong)" strokeWidth="0.25">
+          <line x1={MARK_STAR.x - 13} y1={MARK_STAR.y} x2={MARK_STAR.x + 13} y2={MARK_STAR.y} />
+          <line x1={MARK_STAR.x} y1={MARK_STAR.y - 13} x2={MARK_STAR.x} y2={MARK_STAR.y + 13} />
         </g>
-        {/* the mark itself — the same constants <Logo> renders (one
-            continuous stroke, ROUND caps and joins) */}
-        <g fill="none" stroke="var(--text-strong)" strokeWidth="0.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d={MARK_VESSEL_PATH} />
+        {/* the mark itself: the same constants <Logo> renders (one round
+            stroke, one star) */}
+        <path d={MARK_VESSEL_PATH} fill="none" stroke="var(--text-strong)" strokeWidth={MARK_VESSEL_STROKE} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+        <g transform={`translate(${MARK_STAR.x} ${MARK_STAR.y}) rotate(${MARK_STAR.rotate})`}>
+          <path d={MARK_STAR_PATH} fill="var(--gold)" stroke="var(--gold)" strokeWidth={MARK_STAR.stroke} strokeLinejoin="round" />
         </g>
-        <rect x={MARK_CORNERSTONE.x} y={MARK_CORNERSTONE.y} width={MARK_CORNERSTONE.size} height={MARK_CORNERSTONE.size} fill="var(--accent)" />
-        {/* the anchors, pinned as dots */}
-        <g fill="var(--text-muted)">
-          {MARK_GRID_POINTS.map(([gx, gy]) => (
-            <circle key={`${gx}-${gy}`} cx={gx} cy={gy} r="0.5" />
-          ))}
-        </g>
-        {/* coordinate labels (mono; Latin digits — LTR inside the plate) */}
-        <g fill="var(--text-muted)" style={{ fontSize: '1.7px', fontFamily: 'var(--font-mono)' }}>
+        {/* coordinate labels (mono; Latin digits, LTR inside the plate) */}
+        <g fill="var(--text-muted)" style={{ fontSize: '3px', fontFamily: 'var(--font-mono)' }}>
           {LABELLED.map(([gx, gy, label]) => (
-            <text key={label} x={gx + 0.7} y={gy - 0.9}>
+            <text key={label} x={gx + 1.4} y={gy - 1.8}>
               {label}
             </text>
           ))}
         </g>
       </svg>
       <figcaption>
-        MARK_VIEWBOX «{MARK_VIEWBOX}» · الشعرة 1.5px غير قياسية · وصلات round · حجر الأساس على قمّة الساق اليمنى (21,3)
+        MARK_VIEWBOX «{MARK_VIEWBOX}» · ضربة واحدة بعرض {MARK_VESSEL_STROKE} · وصلات round · نجمة واحدة ذهبية مائلة {Math.abs(MARK_STAR.rotate)}° عند ({MARK_STAR.x},{MARK_STAR.y})
       </figcaption>
     </figure>
   );
@@ -125,16 +120,16 @@ const VARIANT_ROWS: ReadonlyArray<readonly [string, React.JSX.Element, string]> 
 ];
 
 const TONE_ROWS: ReadonlyArray<readonly [string, string, React.JSX.Element]> = [
-  ['auto', 'currentColor + var(--accent) — أي أرضية نظام', <Logo key="t1" variant="lockup" size={28} />],
+  ['auto', 'currentColor للساق والكلمة + var(--gold) للنجمة — أي أرضية نظام', <Logo key="t1" variant="lockup" size={28} />],
   ['ink', 'حبر صريح على ورق/صور فاتحة', <Logo key="t2" variant="lockup" size={28} tone="ink" />],
   ['paper', 'على الأرضيات الداكنة (صف دركي في الصفحة)', <Logo key="t3" variant="lockup" size={28} tone="paper" />],
-  ['royal', 'لوحة الإشارة الواحدة — استعمال نادر', <Logo key="t4" variant="mark" size={28} tone="royal" />],
+  ['mono', 'لون واحد (طباعة، ختم، نقش)', <Logo key="t4" variant="mark" size={28} tone="mono" />],
 ];
 
 const SWATCHES: ReadonlyArray<readonly [string, string, string, string]> = [
-  ['الورق · paper', 'r323b-chip-paper', '#F5F1E8', 'الأرضية (فاتح) + النسخ الساكنة'],
-  ['الحبر · ink', 'r323b-chip-ink', '#1A1713', 'الشعيرات والكلمة — يركب currentColor'],
-  ['الأزرق الملكي · royal', 'r323b-chip-sienna', '#2540D9', 'حجر الأساس — الإشارة الوحيدة · var(--accent)'],
+  ['الورق · paper', 'r323b-chip-paper', MARK_COLORS.paper, 'الأرضية (فاتح) + النسخ الساكنة'],
+  ['الحبر · ink', 'r323b-chip-ink', MARK_COLORS.ink, 'الساق والكلمة، يركب currentColor (داكن: #EFE9FF)'],
+  ['الذهبي · gold', 'r323b-chip-sienna', MARK_COLORS.gold, 'النجمة، الإشارة الوحيدة، var(--gold) (داكن: #F7B34A)'],
 ];
 
 export default function BrandPage(): React.JSX.Element {
@@ -146,11 +141,10 @@ export default function BrandPage(): React.JSX.Element {
         <h1>نظام العلامة</h1>
         <p className="r323b-mono">R323 · BRAND SYSTEM · /__brand</p>
         <p className="r323b-lead">
-          «الإناء المتّحد» — هوية واحدة بعد ست هويات متزاحة: حرف U مفتوح
-          من الأعلى — إناء، كتاب مفتوح، وعاء للمعرفة — يُرسم شعيرة حبر
-          واحدة موحّدة بوصلات round، وحجر ملكي واحد (بعد استيلاء «الرقّ
-          والملكي» 2026 على مقعد السيينا الأصلي) يجلس على
-          قمّة الساق اليمنى (21,3). المرجع المكتوب:{' '}
+          الشعار: حرف U مفتوح من الأعلى — إناء، كتاب مفتوح، وعاء للمعرفة —
+          يُرسم بضربة حبر واحدة سميكة بأطراف round، وتجلس فوق ساقه اليمنى
+          نجمة ذهبية واحدة مائلة. الألوان من الرموز: الحبر والذهبي، ويتبدلان
+          وحدهما في الوضع الداكن. المرجع المكتوب:{' '}
           <code>docs/redesign/r323/brand/BRAND.md</code>.
         </p>
       </header>
@@ -293,22 +287,22 @@ export default function BrandPage(): React.JSX.Element {
           <div>
             <span className="r323b-mono">DO · افعل</span>
             <ul className="r323b-do">
-              <li>ابدأ من الشبكة: كل مراسي الرمز تقاطعات (BRAND.md §2 — شبكة الـ32).</li>
-              <li>شعرة واحدة متّصلة بوصلات round — بلا ظل.</li>
-              <li>حجر ملكي واحد فوق قمّة الساق اليمنى (21,3).</li>
+              <li>ابدأ من الشبكة: شبكة الـ64 وحدة، والمراسي نقاط على الضربة.</li>
+              <li>ضربة واحدة متّصلة بأطراف ووصلات round — بلا ظل.</li>
+              <li>نجمة ذهبية واحدة فوق الساق اليمنى (50.5,14.5).</li>
               <li>الفراغ الأمان ½ ارتفاع الرمز؛ الحد الأدنى 16px / 88px.</li>
-              <li>currentColor + var(--accent) — والداكن يتكيف وحده.</li>
+              <li>currentColor + var(--gold) — والداكن يتكيف وحده.</li>
               <li>inline SVG فقط، مع title و data-logo على الجذر.</li>
             </ul>
           </div>
           <div>
             <span className="r323b-mono">DON'T · لا تفعل</span>
             <ul className="r323b-dont">
-              <li>لا تدرّج، لا توهّج، لا نحاسي/ذهبي، لا لون رابع.</li>
-              <li>لا وصلات miter ولا حدّ قاطع — الإناء ضربة واحدة بوصلات round.</li>
-              <li>لا تدوير أو ميل أو تغيير نسب الرمز.</li>
-              <li>لا حشو للإناء ولا «نسخة مصمتة».</li>
-              <li>لا تباعد أحرف على العربية (الكلمة متصلة كما نحجتها harfbuzz — والضمة إلزامية في أُلارا).</li>
+              <li>لا تدرّج، لا توهّج، لا ظل، لا لون ثالث غير الحبر والذهبي.</li>
+              <li>لا وصلات miter — الشعار ضربة واحدة بأطراف round.</li>
+              <li>لا تدوير للشعار ولا تغيير نسبه (ميل النجمة جزء من الرسم).</li>
+              <li>لا حشو للحرف U ولا نجمة بلون مختلف.</li>
+              <li>لا تباعد أحرف على العربية (الكلمة مخطّطة جاهزة، والضمة إلزامية في أُلارا).</li>
               <li>لا هويات قديمة (StarMark / BrandMark / نجم EdgeTab / لوحة الإقلاع) — قائمة R323-PENDING تبدّل في التكامل.</li>
             </ul>
           </div>
@@ -318,14 +312,14 @@ export default function BrandPage(): React.JSX.Element {
       {/* 8 · animation */}
       <section className="r323b-sec" aria-labelledby="r323b-anim">
         <h2 id="r323b-anim">
-          الرسم المتحرك <span className="r323b-mono">· ANIMATED — POINT LAST</span>
+          الرسم المتحرك <span className="r323b-mono">· ANIMATED — STAR LAST</span>
         </h2>
         <div className="r323b-anim">
           <Logo variant="lockup" size={44} animated />
         </div>
         <p>
-          <code>animated</code> يرسم الشعيرات 600–900ms — الحجر الملكي
-          آخر شيء يظهر. تحت <code>prefers-reduced-motion</code> لا يتحرك
+          <code>animated</code> يرسم الحرف U بضربة واحدة ثم تظهر النجمة بدورة قصيرة؛ و
+          <code>live</code> يضيف تنفّس النجمة لشاشات التحميل. تحت <code>prefers-reduced-motion</code> لا يتحرك
           شيء: الشعار كامل من اللحظة الأولى.
         </p>
       </section>

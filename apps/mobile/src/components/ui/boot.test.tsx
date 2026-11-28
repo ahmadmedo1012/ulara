@@ -103,11 +103,12 @@ describe("BootMark — canonical geometry (source contract, the CountUp pattern)
     // the barrel import of the sanctioned single-layer renderers
     expect(source).toContain('from "@/brand"');
     expect(source).toContain("MarkVesselLayer");
-    expect(source).toContain("MarkCornerstoneLayer");
+    expect(source).toContain("MarkStarLayer");
+    expect(source).toContain("AnimatedMarkVesselLayer");
     // the deep geometry module, the constants, and the stroke math stay
     // inside the brand system — a seat never touches them
     expect(source).not.toContain('from "@/brand/mark"');
-    expect(source).not.toContain("markStrokePx");
+    expect(source).not.toContain("MARK_VESSEL_PATH");
     // no raw svg primitives here either — the render is fully delegated
     expect(source).not.toContain('from "react-native-svg"');
   });
@@ -120,18 +121,18 @@ describe("BootMark — canonical geometry (source contract, the CountUp pattern)
     expect(source).not.toContain("two squares"); // …and its section header
   });
 
-  it("keeps the ds converging rhythm — the counter-phase loops and the reduced-motion static branch", () => {
-    // the same CYCLE/EASE pulse seats the hand-drawn figure rode
-    expect(source).toContain("usePulseLoop(1, 0.88, CYCLE, EASE, !reduced)");
-    expect(source).toContain("usePulseLoop(1, 1.09, CYCLE, EASE, !reduced)");
-    expect(source).toContain("usePulseLoop(1, 0.35, CYCLE, EASE, !reduced)");
+  it("is a live loader: the U draws, the star pops and breathes, reduced motion is static", () => {
+    expect(source).toContain("const DRAW_MS = 1100");
+    expect(source).toContain("AnimatedMarkVesselLayer");
+    expect(source).toContain("progress={draw}");
+    expect(source).toContain("breathScale");
     expect(source).toContain("if (reduced) {"); // the static render path survives
     expect(source).toContain("useReduceMotion()");
   });
 });
 
 describe("BootMark — render net (real svg subtree, the Logo pattern)", () => {
-  it("renders the canonical figure on the mark's own 32-grid canvas at the seat size", async () => {
+  it("renders the canonical figure on the mark's own 64-grid canvas at the seat size", async () => {
     const { toJSON } = await render(<BootMark size={SEAT} />);
     expect(toJSON()).not.toBeNull();
     // the mark's own canvas ('0 0 32 32') at the splash seat — twice
@@ -142,8 +143,8 @@ describe("BootMark — render net (real svg subtree, the Logo pattern)", () => {
     const canvases = collectNodes(toJSON(), (props) => props.vbWidth !== undefined);
     expect(canvases).toHaveLength(2);
     for (const c of canvases) {
-      expect(c.vbWidth).toBe(32);
-      expect(c.vbHeight).toBe(32);
+      expect(c.vbWidth).toBe(64);
+      expect(c.vbHeight).toBe(64);
       expect(c.width).toBe(SEAT);
       expect(c.height).toBe(SEAT);
     }
@@ -162,30 +163,27 @@ describe("BootMark — render net (real svg subtree, the Logo pattern)", () => {
     // src/brand/layers.test.tsx — the brand system owns the constants)
   });
 
-  it("themes through the live palette — ink vessel stroke, primary cornerstone fill", async () => {
+  it("themes through the live palette: ink U stroke, accent star fill", async () => {
     const { toJSON } = await render(<BootMark size={SEAT} />);
     expect(collectProp(toJSON(), "stroke")).toContainEqual(processed("#1E1A3C")); // r369 re-key: the light palette ink
     expect(collectProp(toJSON(), "fill")).toContainEqual(processed("#1E1A3C")); // r369 re-key: the cornerstone rides var(--accent) ≡ the indigo ink (the web's r369 seat collapses the same way)
   });
 
-  it("composes exactly one cornerstone rect — the solid accent 4×4", async () => {
+  it("composes exactly one star path, filled with the accent", async () => {
     const { toJSON } = await render(<BootMark size={64} />);
-    const stones = collectNodes(
-      toJSON(),
-      (props) => props.fill !== undefined && props.x !== undefined,
-    );
-    expect(stones).toHaveLength(1); // exactly one filled rect — the cornerstone
+    const stars = collectNodes(toJSON(), (props) => props.fill !== undefined && typeof props.d === "string" && props.strokeLinecap === undefined);
+    expect(stars).toHaveLength(1);
   });
 
   it("reduced motion renders the SAME canonical figure, statically (no loops started)", async () => {
     mockReduced.mockReturnValue(true);
     const { toJSON } = await render(<BootMark size={SEAT} />);
     // the same two-layer canvas figure, unanimated
-    expect(collectProp(toJSON(), "vbWidth")).toEqual([32, 32]);
+    expect(collectProp(toJSON(), "vbWidth")).toEqual([64, 64]);
     const inked = collectNodes(toJSON(), (props) => props.strokeLinecap !== undefined);
     expect(inked).toHaveLength(1);
     expect(
-      collectNodes(toJSON(), (props) => props.fill !== undefined && props.x !== undefined),
+      collectNodes(toJSON(), (props) => props.fill !== undefined && typeof props.d === "string" && props.strokeLinecap === undefined),
     ).toHaveLength(1);
   });
 });
@@ -195,7 +193,7 @@ describe("Boot — the full-screen seat", () => {
     const { getByText, toJSON } = await render(<Boot label="جارٍ التحميل…" />);
     expect(getByText("جارٍ التحميل…")).toBeTruthy();
     // the composed two-layer figure is present on the 32-grid canvas
-    expect(collectProp(toJSON(), "vbWidth")).toEqual([32, 32]);
+    expect(collectProp(toJSON(), "vbWidth")).toEqual([64, 64]);
     const inked = collectNodes(toJSON(), (props) => props.strokeLinecap !== undefined);
     expect(inked).toHaveLength(1);
   });

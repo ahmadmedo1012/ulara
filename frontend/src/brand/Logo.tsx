@@ -2,41 +2,43 @@
  * Logo.tsx — the ULARA <Logo> implementation (the public barrel ./index
  * re-exports it under the frozen contract).
  *
- * ONE logo for the whole product (the R323 brief retired the six
- * competing variants; the ULARA takeover re-seats the same system on
- * the U-vessel):
- *   · mark      — the 32-grid hairline U-vessel + the royal cornerstone
+ * ONE logo for the whole product, from the official kit:
+ *   · mark      — the 64-grid U-vessel (one round ink stroke) + the amber star
  *   · lockup    — horizontal, RTL: mark right, «أُلارا» left (default)
  *   · stacked   — mark / «أُلارا» / ULARA, the full vertical identity
- *   · wordmark  — the outlined word alone (size = its ink height)
+ *   · wordmark  — the outlined Arabic word alone (size = its ink height)
  *
- * Everything is inline SVG (no <img>), inherits currentColor, and the
- * royal cornerstone rides var(--accent) — the seat tokens.css re-keys
- * per theme (#2540D9 light · luminous royal #8AA0FF dark) — so the mark
- * themes without props. The root svg carries data-logo (the
- * loader-orchestrator tests count them) and role="img" + <title>.
+ * Everything is inline SVG (no <img>) and themes without props: the stem and
+ * the word ride currentColor, the star rides var(--gold). tokens re-key both
+ * per theme (light: ink #1E1A3C + gold #F29A1F, dark: #EFE9FF + #F7B34A —
+ * the kit's dark variant). The root svg carries data-logo (the loader tests
+ * count them) and role="img" + <title>.
  *
- * `animated` draws the construction in 600–900 ms — the hairline
- * vessel first, the royal cornerstone LAST (a base-visible CSS draw:
- * under prefers-reduced-motion the animation never applies and the logo
- * is simply there, complete).
+ * `animated` plays the construction once: the U draws as one stroke, then
+ * the star pops in with a short turn. `live` adds a slow breathing loop on
+ * the star for loading screens. Both are transform/opacity/stroke-offset
+ * only (no layout), and under prefers-reduced-motion nothing animates: the
+ * mark is simply there, complete.
  */
 import { useId } from 'react';
 import type React from 'react';
 import {
-  MARK_CORNERSTONE,
+  MARK_COLORS,
+  MARK_STAR,
+  MARK_STAR_PATH,
   MARK_VESSEL_PATH,
+  MARK_VESSEL_STROKE,
   MARK_VIEWBOX,
-  markStrokePx,
 } from './mark';
-import { LOCKUP, STACKED, WORDMARK_STROKE_SHEET } from './lockups';
+import { LOCKUP, STACKED, WORDMARK_VIEWBOX } from './lockups';
 import { WORDMARK_AR, WORDMARK_LATIN } from './wordmark.generated';
 
 export type LogoVariant = 'lockup' | 'mark' | 'wordmark' | 'stacked';
-/** 'royal' is the canonical brand tone (the 2026 palette); 'sienna' is
- *  its retired spelling, kept as an accepted alias so existing callers
- *  keep rendering the (re-valued) brand tone — one meaning, one colour. */
-export type LogoTone = 'auto' | 'ink' | 'paper' | 'royal' | 'sienna';
+/** 'auto' themes by tokens; 'ink' / 'paper' are literal settings for fixed
+ *  grounds; 'mono' is one colour (currentColor everywhere). 'royal' and
+ *  'sienna' are retired spellings kept as aliases of 'ink' (the star keeps
+ *  its gold) so older callers keep rendering. */
+export type LogoTone = 'auto' | 'ink' | 'paper' | 'mono' | 'royal' | 'sienna';
 
 export function Logo(props: {
   /** default 'lockup' (horizontal, RTL order: mark right, wordmark left) */
@@ -44,90 +46,107 @@ export function Logo(props: {
   /** mark height in px; lockup/stacked scale from it. In the 'wordmark'
    * variant it is the wordmark's ink height in px. */
   size?: number;
-  /** 'auto' = currentColor + var(--accent) for the royal cornerstone;
-   * 'ink'/'paper'/'royal' are literal one-colour settings for fixed
-   * backgrounds (paper #F5F1E8, ink #1A1713, royal #2540D9). */
+  /** 'auto' = currentColor stem/word + var(--gold) star */
   tone?: LogoTone;
   className?: string;
-  /** stroke-draw 600–900 ms, royal cornerstone LAST */
+  /** play the construction once: the U draws, the star pops in */
   animated?: boolean;
+  /** loading screens: the star keeps breathing after the draw (implies animated) */
+  live?: boolean;
 }): React.JSX.Element {
   const {
     variant = 'lockup',
     size = 32,
     tone = 'auto',
     className,
-    animated = false,
+    live = false,
   } = props;
+  const animated = props.animated || live;
 
-  /* the ink slot (strokes + wordmark) and the cornerstone slot, per
-   * tone: 'auto' inherits (currentColor + var(--accent)); 'ink'/
-   * 'paper'/'royal' pin BOTH slots to the literal brand colour for
-   * fixed grounds (documented in BRAND.md §tones). 'sienna' is the
-   * deprecated alias of 'royal' (same #2540D9 — the 2026 re-value). */
   const ink =
     tone === 'paper'
-      ? '#F5F1E8'
-      : tone === 'royal' || tone === 'sienna'
-        ? '#2540D9'
-        : tone === 'ink'
-          ? '#1A1713'
-          : 'currentColor';
-  const cornerstone = tone === 'auto' ? 'var(--accent)' : ink;
+      ? MARK_COLORS.paper
+      : tone === 'ink' || tone === 'royal' || tone === 'sienna'
+        ? MARK_COLORS.ink
+        : 'currentColor';
+  const star =
+    tone === 'auto'
+      ? `var(--gold, ${MARK_COLORS.gold})`
+      : tone === 'paper'
+        ? MARK_COLORS.goldDark
+        : tone === 'mono'
+          ? 'currentColor'
+          : MARK_COLORS.gold;
 
-  /* unique keyframe names per instance (multiple Logos per page) */
+  /* unique keyframe names per instance (several Logos per page) */
   const rawId = useId();
   const uid = rawId.replace(/[^a-zA-Z0-9]/g, '');
   const kfVessel = `ulaV${uid}`;
   const kfWord = `ulaW${uid}`;
-  const kfStone = `ulaS${uid}`;
+  const kfStar = `ulaS${uid}`;
+  const kfBreath = `ulaB${uid}`;
 
-  const draw = (name: string, durationVar: string, delay: number): React.CSSProperties | undefined =>
-    animated
-      ? { strokeDasharray: 1, animation: `${name} var(${durationVar}) var(--brand-draw-ease) ${delay}ms both` }
-      : undefined;
-  const pop = (): React.CSSProperties | undefined =>
-    animated ? { animation: `${kfStone} var(--motion-duration-brand-pop) var(--ease-linear) 750ms both` } : undefined;
+  const vesselStyle: React.CSSProperties | undefined = animated
+    ? { strokeDasharray: 1, animation: `${kfVessel} var(--motion-duration-brand-draw-mark, 700ms) var(--brand-draw-ease, ease-out) both` }
+    : undefined;
+  const starStyle: React.CSSProperties | undefined = animated
+    ? {
+        transformOrigin: '0px 0px',
+        animation: live
+          ? `${kfStar} var(--motion-duration-brand-pop, 450ms) var(--ease-linear, linear) 650ms both, ${kfBreath} 3200ms ease-in-out 1200ms infinite`
+          : `${kfStar} var(--motion-duration-brand-pop, 450ms) var(--ease-linear, linear) 650ms both`,
+      }
+    : undefined;
+  const wordStyle: React.CSSProperties | undefined = animated
+    ? { animation: `${kfWord} var(--motion-duration-brand-draw-word, 600ms) var(--brand-draw-ease, ease-out) 250ms both` }
+    : undefined;
 
   const styleTag = animated ? (
-    <style>{`@keyframes ${kfVessel}{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes ${kfWord}{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes ${kfStone}{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.ula-logo *{animation:none !important}}`}</style>
+    <style>{
+      `@keyframes ${kfVessel}{0%{stroke-dashoffset:1;opacity:0}4%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}` +
+      `@keyframes ${kfStar}{0%{opacity:0;transform:scale(0) rotate(-120deg)}60%{opacity:1;transform:scale(1.18) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}` +
+      `@keyframes ${kfBreath}{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.1) rotate(6deg)}}` +
+      `@keyframes ${kfWord}{from{opacity:0}to{opacity:1}}` +
+      '@media (prefers-reduced-motion:reduce){.ula-logo *{animation:none !important}}'
+    }</style>
   ) : null;
 
   /* ── the mark (shared by mark/lockup/stacked) ───────────────────────
-   * The hairline rides the optical-size ramp (X11): markStrokePx tapers
-   * the non-scaling stroke below the 32-grid design size so the small
-   * seats (12/14/16/22/24/26 px) keep the designed weight instead of
-   * bloating to 2.7× the ratio. The vessel draws as ONE continuous
-   * stroke — stems, bowl, stems — with ROUND caps and joins (the
-   * vessel is one gesture, never mitered), then the cornerstone pops
-   * LAST. */
+   * The U is ONE stroke with round caps and joins; the star is seated at
+   * (50.5, 14.5), tilted -10 degrees. The star's animation runs on its own
+   * wrapper so the seat transform stays declarative. */
   const markShape = (
-    <g stroke={ink} fill="none" strokeWidth={markStrokePx(size)} strokeLinecap="round" strokeLinejoin="round">
+    <>
       <path
         d={MARK_VESSEL_PATH}
         pathLength={1}
-        vectorEffect="non-scaling-stroke"
-        style={draw(kfVessel, '--motion-duration-brand-draw-mark', 0)}
+        fill="none"
+        stroke={ink}
+        strokeWidth={MARK_VESSEL_STROKE}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={vesselStyle}
       />
-      <rect x={MARK_CORNERSTONE.x} y={MARK_CORNERSTONE.y} width={MARK_CORNERSTONE.size} height={MARK_CORNERSTONE.size} fill={cornerstone} stroke="none" style={pop()} />
-    </g>
+      <g transform={`translate(${MARK_STAR.x} ${MARK_STAR.y})`}>
+        <g style={starStyle}>
+          <path
+            d={MARK_STAR_PATH}
+            transform={`rotate(${MARK_STAR.rotate})`}
+            fill={star}
+            stroke={star}
+            strokeWidth={MARK_STAR.stroke}
+            strokeLinejoin="round"
+          />
+        </g>
+      </g>
+    </>
   );
 
-  /* ── the wordmark sheet (stroke-only outlined connected letterforms) ─ */
-  const wordPath = (transform: string, name: string): React.JSX.Element => (
-    <path
-      d={WORDMARK_AR.d}
-      transform={transform}
-      fill="none"
-      stroke={ink}
-      strokeWidth={WORDMARK_STROKE_SHEET}
-      strokeLinejoin="miter"
-      pathLength={1}
-      style={draw(name, '--motion-duration-brand-draw-word', 200)}
-    />
+  const wordPath = (transform: string): React.JSX.Element => (
+    <path d={WORDMARK_AR.d} transform={transform || undefined} fill={ink} style={wordStyle} />
   );
   const latinPath = (transform: string): React.JSX.Element => (
-    <path d={WORDMARK_LATIN.d} transform={transform} fill={ink} stroke="none" />
+    <path d={WORDMARK_LATIN.d} transform={transform} fill={ink} />
   );
 
   /* ── variant canvases (size = mark height; wordmark: ink height) ──── */
@@ -142,28 +161,30 @@ export function Logo(props: {
     height = size;
     body = markShape;
   } else if (variant === 'wordmark') {
-    viewBox = WORDMARK_AR.viewBox;
+    viewBox = WORDMARK_VIEWBOX;
     width = +((size * WORDMARK_AR.ink.w) / WORDMARK_AR.ink.h).toFixed(2);
     height = size;
-    body = wordPath('', kfWord);
+    body = wordPath('');
   } else if (variant === 'stacked') {
+    /* the mark is 128 units tall on this canvas */
+    const k = size / (64 * STACKED.markScale);
     viewBox = STACKED.viewBox;
-    width = size;
-    height = +((size * STACKED.h) / 32).toFixed(2);
+    width = +(STACKED.w * k).toFixed(2);
+    height = +(STACKED.h * k).toFixed(2);
     body = (
       <>
-        <g transform={`translate(${STACKED.mark.x} ${STACKED.mark.y})`}>{markShape}</g>
-        {wordPath(`translate(${STACKED.ar.x} ${STACKED.ar.y}) scale(${STACKED.ar.scale})`, kfWord)}
+        <g transform={`translate(${STACKED.mark.x} ${STACKED.mark.y}) scale(${STACKED.markScale})`}>{markShape}</g>
+        {wordPath(`translate(${STACKED.ar.x} ${STACKED.ar.y}) scale(${STACKED.ar.scale})`)}
         {latinPath(`translate(${STACKED.latin.x} ${STACKED.latin.y}) scale(${STACKED.latin.scale})`)}
       </>
     );
   } else {
     viewBox = LOCKUP.viewBox;
-    width = +((size * LOCKUP.w) / 32).toFixed(2);
+    width = +((size * LOCKUP.w) / LOCKUP.h).toFixed(2);
     height = size;
     body = (
       <>
-        {wordPath(`translate(${LOCKUP.ar.x} ${LOCKUP.ar.y}) scale(${LOCKUP.ar.scale})`, kfWord)}
+        {wordPath(`translate(${LOCKUP.ar.x} ${LOCKUP.ar.y}) scale(${LOCKUP.ar.scale})`)}
         <g transform={`translate(${LOCKUP.mark.x} ${LOCKUP.mark.y})`}>{markShape}</g>
       </>
     );

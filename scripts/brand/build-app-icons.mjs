@@ -2,8 +2,8 @@
 /**
  * scripts/brand/build-app-icons.mjs — R327 B1 «الشعار الواحد».
  *
- * ONE canonical source: apps/mobile/src/brand/mark.ts (the 32-grid
- * ULARA U-vessel — the one ink stroke + the royal cornerstone).
+ * ONE canonical source: apps/mobile/src/brand/mark.ts (the 64-grid
+ * ULARA U-vessel + the gold star, from the official logo kit).
  * This script PARSES the
  * constants out of that file (loudly failing if its shape changes), builds
  * EVERY app asset from the same numbers, and byte-verifies the committed
@@ -35,6 +35,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MARK_TS = join(ROOT, "apps", "mobile", "src", "brand", "mark.ts");
 const IMG = join(ROOT, "apps", "mobile", "assets", "images");
 const SHARED_BRAND = join(ROOT, "shared", "brand");
+const WEB_BRAND = join(ROOT, "frontend", "public", "brand");
 
 /* ── 1. the canonical geometry — parsed from mark.ts (never restated) ── */
 
@@ -51,47 +52,49 @@ function need(re, name, cast = (x) => x) {
 
 const VIEWBOX = need(/MARK_VIEWBOX = '([^']+)'/, "MARK_VIEWBOX", (g) => g[0]);
 const VESSEL = need(/MARK_VESSEL_PATH = '([^']+)'/, "MARK_VESSEL_PATH", (g) => g[0]);
-const KEY = need(/MARK_CORNERSTONE = \{ x: (\d+), y: (\d+), size: (\d+) \}/, "MARK_CORNERSTONE", (g) => g.map(Number));
+const STAR_D = need(/MARK_STAR_PATH =\s*'([^']+)'/, "MARK_STAR_PATH", (g) => g[0]);
+const VESSEL_W = need(/MARK_VESSEL_STROKE = (\d+)/, "MARK_VESSEL_STROKE", (g) => Number(g[0]));
+const STAR = need(/MARK_STAR = \{ x: ([\d.]+), y: ([\d.]+), rotate: (-?\d+), stroke: (\d+) \}/, "MARK_STAR", (g) => g.map(Number));
 
-const STROKE_COMPONENT = 1.5; // mark.ts: hairline at the 32-grid design size
-const STROKE_FAVICON = 2.25;  // mark.ts: the sanctioned small-seat ratio
-
-/* ── 2. the one mark renderer (32-grid coordinates) ─────────────────── */
+/* ── 2. the one mark renderer (64-grid coordinates) ─────────────────── */
 
 /**
  * Render the canonical mark as an SVG string.
- * stroke — stroke width in 32-viewBox units (proportional).
- * ink/royal — colours; canvas — output px; box — fraction of the canvas
- * the full 32-grid box occupies; bg — background fill or null.
+ * ink/gold — colours; canvas — output px; box — fraction of the canvas
+ * the 64-grid box occupies (centred); bg — ground fill or null; strokeW
+ * overrides the vessel stroke (small seats use a heavier ratio).
  */
-function markSvg({ stroke, ink = "#1A1713", orange = "#1E1A3C", canvas = 1024, box = 1, bg = null }) {
-  // Build in the mark's own 32-unit space; the viewBox carries the box
-  // fraction (the mark occupies `box` of the canvas, centred) so the path
-  // commands stay literal — never re-scale path numbers by hand.
-  const vb = 32 / box; // total viewBox units across the canvas
-  const off = +((vb - 32) / 2).toFixed(4);
+function markSvg({ ink = "#1E1A3C", gold = "#F29A1F", canvas = 1024, box = 1, bg = null, strokeW = VESSEL_W }) {
+  const vb = 64 / box; // total viewBox units across the canvas
+  const off = +((vb - 64) / 2).toFixed(4);
   const bgRect = bg ? `<rect x="${-off}" y="${-off}" width="${vb}" height="${vb}" fill="${bg}"/>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas}" height="${canvas}" viewBox="${-off} ${-off} ${vb} ${vb}">${bgRect}<g fill="none" stroke="${ink}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"><path d="${VESSEL}"/></g><rect x="${KEY[0]}" y="${KEY[1]}" width="${KEY[2]}" height="${KEY[2]}" fill="${orange}"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas}" height="${canvas}" viewBox="${-off} ${-off} ${vb} ${vb}">${bgRect}<path d="${VESSEL}" fill="none" stroke="${ink}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round"/><path d="${STAR_D}" transform="translate(${STAR[0]} ${STAR[1]}) rotate(${STAR[2]})" fill="${gold}" stroke="${gold}" stroke-width="${STAR[3]}" stroke-linejoin="round"/></svg>`;
 }
 
 /* ── 3. the asset table (every number derived from the one source) ──── */
 
-/* r369: the paper ground is the cream --bg; the cornerstone is the
-   collapsed light --accent (tokens.generated.css: var(--neutral-900)). */
+/* the kit palette: ink #1E1A3C, gold #F29A1F, paper #FBF6EC; the app icon
+   is the kit icon (ink ground, paper U, gold star). */
 const PAPER = "#FBF6EC";
+const INK = "#1E1A3C";
+const ICON = { ink: PAPER, bg: INK };
 const ASSETS = {
-  // App icon — punchy favicon-ratio strokes on paper.
-  "icon.png": { svg: () => markSvg({ stroke: STROKE_FAVICON, bg: PAPER, box: 0.74 }) },
+  // App icon — the kit icon: paper U + gold star on the ink ground.
+  "icon.png": { dir: IMG, svg: () => markSvg({ ...ICON, box: 0.75 }) },
   // Android adaptive — foreground inside the ~55% safe zone, transparent.
-  "adaptive-foreground.png": { svg: () => markSvg({ stroke: STROKE_FAVICON, box: 0.55 }) },
-  "adaptive-background.png": { svg: () => markSvg({ stroke: STROKE_FAVICON, ink: "#FFFFFF", orange: "#FFFFFF", bg: PAPER }) },
-  "adaptive-monochrome.png": { svg: () => markSvg({ stroke: STROKE_FAVICON, ink: "#FFFFFF", orange: "#FFFFFF", box: 0.55 }) },
-  // Splash — the hairline construction exactly as the in-app <Logo>.
-  "splash-icon.png": { svg: () => markSvg({ stroke: STROKE_COMPONENT, box: 0.8 }) },
-  // Web favicon 48 — paper bg, favicon ratio.
-  "favicon.png": { svg: () => markSvg({ stroke: STROKE_FAVICON, bg: PAPER, box: 0.86, canvas: 48 }) },
+  "adaptive-foreground.png": { dir: IMG, svg: () => markSvg({ ink: PAPER, box: 0.55 }) },
+  "adaptive-background.png": { dir: IMG, svg: () => markSvg({ ink: INK, gold: INK, bg: INK, box: 0.01 }) },
+  "adaptive-monochrome.png": { dir: IMG, svg: () => markSvg({ ink: "#FFFFFF", gold: "#FFFFFF", box: 0.55 }) },
+  // Splash — the mark on the transparent ground (ink U + gold star).
+  "splash-icon.png": { dir: IMG, svg: () => markSvg({ box: 0.8 }) },
+  // Web favicon 48 — the kit icon at small size.
+  "favicon.png": { dir: IMG, svg: () => markSvg({ ...ICON, box: 0.84, canvas: 48, strokeW: 11 }) },
   // Android status-bar silhouette (white-only, transparent).
-  "notification-icon.png": { svg: () => markSvg({ stroke: STROKE_FAVICON, ink: "#FFFFFF", orange: "#FFFFFF", box: 0.8, canvas: 96 }) },
+  "notification-icon.png": { dir: IMG, svg: () => markSvg({ ink: "#FFFFFF", gold: "#FFFFFF", box: 0.8, canvas: 96, strokeW: 11 }) },
+  // Web: the apple-touch + PWA icons (the kit icon, full-bleed ink ground).
+  "icon-180.png": { dir: WEB_BRAND, svg: () => markSvg({ ...ICON, box: 0.75, canvas: 180 }) },
+  "icon-192.png": { dir: WEB_BRAND, svg: () => markSvg({ ...ICON, box: 0.75, canvas: 192 }) },
+  "icon-512.png": { dir: WEB_BRAND, svg: () => markSvg({ ...ICON, box: 0.75, canvas: 512 }) },
 };
 
 /* ── 4. modes ────────────────────────────────────────────────────────── */
@@ -132,14 +135,14 @@ const report = (name, ok, note) => {
 console.log(`build-app-icons (${MODE}) — source: apps/mobile/src/brand/mark.ts`);
 
 // The ONE SVG — canonical, committed, byte-checked (viewBox = mark's own).
-const oneSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="${VIEWBOX}"><g fill="none" stroke="#1A1713" stroke-width="${STROKE_COMPONENT}" stroke-linecap="round" stroke-linejoin="round"><path d="${VESSEL}"/></g><rect x="${KEY[0]}" y="${KEY[1]}" width="${KEY[2]}" height="${KEY[2]}" fill="#1E1A3C"/></svg>`;
+const oneSvg = readFileSync(join(WEB_BRAND, "ulara-mark.svg"), "utf8").trimEnd();
 
 if (MODE === "png") {
   writeFileSync(join(SHARED_BRAND, "mark.svg"), oneSvg + "\n");
   report("shared/brand/mark.svg", true, "written");
-  for (const [name, { svg }] of Object.entries(ASSETS)) {
+  for (const [name, { svg, dir }] of Object.entries(ASSETS)) {
     const png = await rasterize(svg());
-    writeFileSync(join(IMG, name), png);
+    writeFileSync(join(dir, name), png);
     report(name, true, `written (${png.length} bytes, sha ${sha(png)})`);
   }
   process.exit(drift ? 1 : 0);
@@ -155,9 +158,9 @@ try {
 report("shared/brand/mark.svg", committedOneSvg === oneSvg + "\n", committedOneSvg === oneSvg + "\n" ? "byte-identical" : "DRIFT — run: npm run icons");
 
 if (MODE === "dry") {
-  for (const name of Object.keys(ASSETS)) {
+  for (const [name, { dir }] of Object.entries(ASSETS)) {
     try {
-      const b = readFileSync(join(IMG, name));
+      const b = readFileSync(join(dir, name));
       console.log(`  · ${name} — committed ${b.length} bytes (sha ${sha(b)}) — run with --png to regenerate from mark.ts`);
     } catch {
       console.log(`  · ${name} — MISSING`);
@@ -168,11 +171,11 @@ if (MODE === "dry") {
 }
 
 // check — regenerate in memory and byte-compare every committed asset
-for (const [name, { svg }] of Object.entries(ASSETS)) {
+for (const [name, { svg, dir }] of Object.entries(ASSETS)) {
   const png = await rasterize(svg());
   let committed = null;
   try {
-    committed = readFileSync(join(IMG, name));
+    committed = readFileSync(join(dir, name));
   } catch {
     report(name, false, "committed file MISSING");
     continue;

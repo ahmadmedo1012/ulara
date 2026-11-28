@@ -1,43 +1,39 @@
 /**
- * Logo.tsx — the R326 M0.4 RN port of the <Logo>
- * (frontend/src/brand/Logo.tsx — the web implementation of record).
+ * Logo.tsx: the RN port of the <Logo>
+ * (frontend/src/brand/Logo.tsx, the web implementation of record).
  *
  * The GEOMETRY is shared byte-identical (mark.ts · lockups.ts ·
- * wordmark.generated.ts are verbatim copies — enforced by
+ * wordmark.generated.ts are verbatim copies, enforced by
  * `npm run tokens:check`), and the variant math below mirrors the web
- * implementation line for line: lockup (RTL: mark right, «أُلارا» left) ·
- * mark · wordmark · stacked (mark / «أُلارا» / ULARA).
+ * implementation: lockup (RTL: mark right, «أُلارا» left) · mark ·
+ * wordmark · stacked (mark / «أُلارا» / ULARA).
  *
- * The mark is the U-vessel (mark.ts): ONE round-capped ink stroke
- * `MARK_VESSEL_PATH` + the sienna `MARK_CORNERSTONE` square seated at the
- * right stem's top — never the retired arch, never miter joins.
+ * The mark is the official kit's U (mark.ts): ONE round-capped stroke
+ * `MARK_VESSEL_PATH` plus the one gold `MARK_STAR_PATH` star seated on the
+ * right stem. Round caps and joins throughout.
  *
- * Two documented platform differences:
- *  · react-native-svg has no vector-effect:non-scaling-stroke — the
- *    mark's hairline reproduces the web's optical ramp (R324 X11) by
- *    scaling the strokeWidth in viewBox units: markStrokePx(size) ×
- *    32/size renders the exact same screen-px stroke at every size.
- *  · no CSS keyframes on RN — the web's stroke-draw `animated` prop is
- *    web-only for now (M2.2 may bring it via Reanimated).
+ * Animation lives in the Boot loader (components/ui/boot.tsx), which
+ * drives the two MarkLayers; <Logo> itself is static.
  */
 import type { ReactNode } from "react";
-import Svg, { G, Path, Rect } from "react-native-svg";
+import Svg, { G, Path } from "react-native-svg";
 import { useTheme } from "../design/theme";
 import {
+  MARK_COLORS,
+  MARK_STAR,
+  MARK_STAR_PATH,
   MARK_VESSEL_PATH,
-  MARK_CORNERSTONE,
+  MARK_VESSEL_STROKE,
   MARK_VIEWBOX,
-  markStrokePx,
 } from "./mark";
-import { LOCKUP, STACKED, WORDMARK_STROKE_SHEET } from "./lockups";
+import { LOCKUP, STACKED, WORDMARK_VIEWBOX } from "./lockups";
 import { WORDMARK_AR, WORDMARK_LATIN } from "./wordmark.generated";
 
 export type LogoVariant = "lockup" | "mark" | "wordmark" | "stacked";
-/** 2026 «Parchment & Royal»: 'royal' is the canonical brand tone (the
- * re-valued accent — #2540D9); 'orange' and 'sienna' are its retired
- * spellings, kept as accepted aliases so both platforms (and existing
- * callers) speak the SAME tone vocabulary — one meaning, one colour. */
-export type LogoTone = "auto" | "ink" | "paper" | "royal" | "orange" | "sienna";
+/** 'auto' follows the live palette; 'ink'/'paper' are literal settings for
+ * fixed grounds; 'mono' is one colour. 'royal', 'orange' and 'sienna' are
+ * retired spellings kept as aliases of 'ink' (the star keeps its gold). */
+export type LogoTone = "auto" | "ink" | "paper" | "mono" | "royal" | "orange" | "sienna";
 
 export function Logo({
   variant = "lockup",
@@ -59,49 +55,46 @@ export function Logo({
   const { palette } = useTheme();
   const ink =
     tone === "paper"
-      ? "#F5F1E8"
-      : tone === "royal" || tone === "orange" || tone === "sienna"
-        ? "#2540D9"
-        : tone === "ink"
-          ? "#1A1713"
-          : palette.text;
-  const cornerstone = tone === "auto" ? palette.accent : ink;
-
-  /* the web's non-scaling hairline, reproduced in viewBox units (X11):
-   * at size 32 → 1.5 units ≈ 1.5px; at size 16 the taper keeps the same
-   * rendered px weight the web's vector-effect guarantees. The vessel is
-   * ONE continuous stroke — round caps and joins throughout. */
-  const markStrokeUnits = +((markStrokePx(size) * 32) / size).toFixed(3);
+      ? MARK_COLORS.paper
+      : tone === "ink" || tone === "royal" || tone === "orange" || tone === "sienna"
+        ? MARK_COLORS.ink
+        : palette.text;
+  const star =
+    tone === "auto"
+      ? palette.accent
+      : tone === "paper"
+        ? MARK_COLORS.goldDark
+        : tone === "mono"
+          ? ink
+          : MARK_COLORS.gold;
 
   /* ── the mark (shared by mark/lockup/stacked) ─────────────────────── */
   const markShape = (
-    <G stroke={ink} fill="none" strokeWidth={markStrokeUnits} strokeLinejoin="round" strokeLinecap="round">
-      <Path d={MARK_VESSEL_PATH} />
-
-      <Rect
-        x={MARK_CORNERSTONE.x}
-        y={MARK_CORNERSTONE.y}
-        width={MARK_CORNERSTONE.size}
-        height={MARK_CORNERSTONE.size}
-        fill={cornerstone}
-        stroke="none"
+    <>
+      <Path
+        d={MARK_VESSEL_PATH}
+        fill="none"
+        stroke={ink}
+        strokeWidth={MARK_VESSEL_STROKE}
+        strokeLinejoin="round"
+        strokeLinecap="round"
       />
-    </G>
+      <Path
+        d={MARK_STAR_PATH}
+        transform={`translate(${MARK_STAR.x} ${MARK_STAR.y}) rotate(${MARK_STAR.rotate})`}
+        fill={star}
+        stroke={star}
+        strokeWidth={MARK_STAR.stroke}
+        strokeLinejoin="round"
+      />
+    </>
   );
 
-  /* ── the wordmark sheet (stroke-only outlined connected letterforms) ─ */
   const wordPath = (transform: string) => (
-    <Path
-      d={WORDMARK_AR.d}
-      transform={transform}
-      fill="none"
-      stroke={ink}
-      strokeWidth={WORDMARK_STROKE_SHEET}
-      strokeLinejoin="miter"
-    />
+    <Path d={WORDMARK_AR.d} transform={transform || undefined} fill={ink} />
   );
   const latinPath = (transform: string) => (
-    <Path d={WORDMARK_LATIN.d} transform={transform} fill={ink} stroke="none" />
+    <Path d={WORDMARK_LATIN.d} transform={transform} fill={ink} />
   );
 
   /* ── variant canvases (size = mark height; wordmark: ink height) ──── */
@@ -116,24 +109,28 @@ export function Logo({
     height = size;
     body = markShape;
   } else if (variant === "wordmark") {
-    viewBox = WORDMARK_AR.viewBox;
+    viewBox = WORDMARK_VIEWBOX;
     width = +((size * WORDMARK_AR.ink.w) / WORDMARK_AR.ink.h).toFixed(2);
     height = size;
     body = wordPath("");
   } else if (variant === "stacked") {
     viewBox = STACKED.viewBox;
-    width = size;
-    height = +((size * STACKED.h) / 32).toFixed(2);
+    /* the mark is 64 * markScale units tall on this canvas */
+    {
+      const k = size / (64 * STACKED.markScale);
+      width = +(STACKED.w * k).toFixed(2);
+      height = +(STACKED.h * k).toFixed(2);
+    }
     body = (
       <G>
-        <G transform={`translate(${STACKED.mark.x} ${STACKED.mark.y})`}>{markShape}</G>
+        <G transform={`translate(${STACKED.mark.x} ${STACKED.mark.y}) scale(${STACKED.markScale})`}>{markShape}</G>
         {wordPath(`translate(${STACKED.ar.x} ${STACKED.ar.y}) scale(${STACKED.ar.scale})`)}
         {latinPath(`translate(${STACKED.latin.x} ${STACKED.latin.y}) scale(${STACKED.latin.scale})`)}
       </G>
     );
   } else {
     viewBox = LOCKUP.viewBox;
-    width = +((size * LOCKUP.w) / 32).toFixed(2);
+    width = +((size * LOCKUP.w) / LOCKUP.h).toFixed(2);
     height = size;
     body = (
       <G>

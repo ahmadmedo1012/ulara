@@ -3,9 +3,8 @@
  *
  * Portrait plates (390×520) in the same drafting grammar: one big
  * drawn motif per step, bracketed index, mono progress readout, ONE
- * royal accent. splash-mark-motion draws the ULARA mark as a
- * construction sheet (the mark geometry itself is reproduced
- * faithfully, never altered — logo gate stays green).
+ * accent. splash-mark-motion draws the ULARA mark (the official kit
+ * geometry, reproduced faithfully and never altered).
  */
 import type { ArtBuilder, ArtDoc, ArtNode } from '../grammar';
 import {
@@ -110,30 +109,25 @@ function onboarding4(): ArtDoc {
 
 function splashMark(): ArtDoc {
   const nodes: ArtNode[] = [];
-  const cx = 240, cy = 252, S = 12; // mark at 12× on the 480 sheet
-  // construction furniture (the logo construction sheet)
+  const S = 5; // the 64-grid mark at 5x on the 480 sheet (320 wide)
+  const ox = 240 - 32 * S, oy = 236 - 32 * S;
+  const mx = (v: number): number => +(ox + v * S).toFixed(2);
+  const my = (v: number): number => +(oy + v * S).toFixed(2);
+  // construction furniture
   nodes.push(dashRule(60, 84, 420, 84));
   nodes.push(dashRule(60, 420, 420, 420));
-  nodes.push(label(60, 74, 'GRID 8PX · CAP ROUND · W 1.5@32', {}));
-  // the mark, redrawn faithfully at scale (U arc + royal square)
-  // the U arc in mark coords: (9,7) → (9,19) Q(9,27)(16,27) Q(23,27)(23,19) → (23,7)
-  const mx = (v: number): number => cx - 16 * S + v * S;
-  const my = (v: number): number => cy - 14.5 * S + v * S;
+  nodes.push(label(60, 74, 'GRID 64 · STROKE 10 · CAP ROUND', {}));
+  // the U: one round stroke (the official kit geometry, scaled)
   nodes.push(path(
-    `M${mx(9)} ${my(7)}L${mx(9)} ${my(19)}Q${mx(9)} ${my(27)} ${mx(16)} ${my(27)}Q${mx(23)} ${my(27)} ${mx(23)} ${my(19)}L${mx(23)} ${my(7)}`,
-    { fill: 'none', stroke: C.ink, 'stroke-width': 1.5 * S * 0.42, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-a': 'draw' },
+    `M${mx(15)} ${my(13)}L${mx(15)} ${my(36)}Q${mx(15)} ${my(52)} ${mx(32)} ${my(52)}Q${mx(49)} ${my(52)} ${mx(49)} ${my(36)}L${mx(49)} ${my(32)}`,
+    { fill: 'none', stroke: C.ink, 'stroke-width': 10 * S, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-a': 'draw' },
   ));
-  // the royal cornerstone (21,3,4×4)
-  nodes.push(rect(mx(21), my(3), 4 * S, 4 * S, { fill: C.sig, stroke: 'none', 'data-a': 'pulse' }));
-  // construction circles + centers for the arc quadrants
-  nodes.push(circ(mx(9), my(19), 8 * S, { fill: 'none', stroke: C.hair, 'stroke-width': W.hair, 'stroke-dasharray': '4 4' }));
-  nodes.push(circ(mx(23), my(19), 8 * S, { fill: 'none', stroke: C.hair, 'stroke-width': W.hair, 'stroke-dasharray': '4 4' }));
-  nodes.push(circ(mx(9), my(19), 2.4, { fill: C.ink, stroke: 'none' }));
-  nodes.push(circ(mx(23), my(19), 2.4, { fill: C.ink, stroke: 'none' }));
-  // dimension callouts to the square
-  nodes.push(line(mx(23), my(3), mx(29), my(-4), { stroke: C.sig, 'stroke-width': W.fine }));
-  nodes.push(rect(mx(29), my(-11), 96, 20, { fill: C.sig, stroke: 'none' }));
-  nodes.push(label(mx(29) + 48, my(2.5), 'STONE 4×4', { fill: 'var(--r359-paper)', 'text-anchor': 'middle' }));
+  // the one gold star at (50.5, 14.5), tilted -10 degrees
+  const star = 'M0.00 -11.50 L3.23 -4.45 L10.94 -3.55 L5.23 1.70 L6.76 9.30 L0.00 5.50 L-6.76 9.30 L-5.23 1.70 L-10.94 -3.55 L-3.23 -4.45Z';
+  nodes.push(path(star, {
+    transform: `translate(${mx(50.5)} ${my(14.5)}) rotate(-10) scale(${S})`,
+    fill: C.sig, stroke: C.sig, 'stroke-width': 3, 'stroke-linejoin': 'round', 'data-a': 'pulse',
+  }));
   // base rule
   nodes.push(line(96, 420, 384, 420, { stroke: C.ink, 'stroke-width': W.med }));
   nodes.push(label(96, 444, 'ULARA / SPLASH — أُلارا', { fill: C.ink }));

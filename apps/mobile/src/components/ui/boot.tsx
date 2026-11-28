@@ -38,7 +38,12 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { MarkCornerstoneLayer, MarkVesselLayer } from "@/brand";
+import {
+  AnimatedMarkVesselLayer,
+  MARK_STAR_CENTER,
+  MarkStarLayer,
+  MarkVesselLayer,
+} from "@/brand";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
 import { dsEase } from "@/design/tokens.generated";
@@ -48,7 +53,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Button } from "./pressables";
 
 const EASE = Easing.bezier(dsEase[0], dsEase[1], dsEase[2], dsEase[3]);
-const CYCLE = 520;
 
 /* ── core-Animated helpers ──────────────────────────────────────────── */
 
@@ -112,61 +116,116 @@ function useDelayedPulseLoop(
   return v;
 }
 
-/* ── BootMark — the vessel + the cornerstone, converging ────────────── */
+/* ── BootMark: the U draws, the star pops and breathes ─────────────── */
 
 /**
- * The canonical ULAra mark as a live loader — rendered through the brand
- * system's own MarkLayers exports (MarkVesselLayer + MarkCornerstoneLayer,
- * the same constants <Logo variant="mark"> renders and the native
- * splash/app icons are generated from; the logo-gate law: geometry lives
- * in the brand system, seats consume components): the ink vessel eases in
- * while the royal cornerstone counter-scales out and breathes —
- * «الإناء يمتلئ» — one loader vocabulary, one mark. `size` 120 = the
- * splash icon size → the IDENTICAL figure at the same seat, so the
- * splash → app handoff is a pure cross-fade (the hand-drawn two-squares
- * figure this replaces visibly MORPHED at the handoff — the same
- * competing-construction defect class retired from the web footer in
- * acef177).
+ * The canonical ULARA mark as a live loader, rendered through the brand
+ * system's own MarkLayers (the same geometry <Logo variant="mark"> and the
+ * native splash/app icons are generated from): the U draws as ONE stroke,
+ * the gold star pops in with a short turn once the U is nearly closed and
+ * then breathes while loading continues. After a hold the U un-draws and
+ * the cycle repeats, so a long load always shows motion. `size` 120 = the
+ * splash icon size, so the settled figure is IDENTICAL to the static
+ * splash at the same seat and the splash to app handoff is a cross-fade.
+ * Reduced motion: the static, complete mark.
  */
+const DRAW_MS = 1100;
+const HOLD_MS = 1500;
+const UNDRAW_MS = 520;
+
 export function BootMark({ size = 120 }: { size?: number }) {
   const p = usePalette();
   const reduced = useReduceMotion();
 
-  // counter-phase: the ink vessel eases in while the stone eases out
-  const vesselScale = usePulseLoop(1, 0.88, CYCLE, EASE, !reduced);
-  const stoneScale = usePulseLoop(1, 1.09, CYCLE, EASE, !reduced);
-  const stoneOpacity = usePulseLoop(1, 0.35, CYCLE, EASE, !reduced);
+  /* draw progress 0..1 (JS driver: stroke-dashoffset is not a native
+     style) and the star's breathing (native driver: transform only) */
+  const draw = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  const breath = useRef(new Animated.Value(0)).current;
 
-  // both layers share the mark's own canvas — stacked, they compose the
-  // exact figure <Logo variant="mark"> renders (same brand source).
+  useEffect(() => {
+    if (reduced) {
+      draw.setValue(1);
+      return undefined;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(draw, { toValue: 1, duration: DRAW_MS, easing: EASE, useNativeDriver: false }),
+        Animated.delay(HOLD_MS),
+        Animated.timing(draw, { toValue: 0, duration: UNDRAW_MS, easing: EASE, useNativeDriver: false }),
+      ]),
+    );
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(breath, { toValue: 1, duration: 1300, easing: EASE, useNativeDriver: true }),
+        Animated.timing(breath, { toValue: 0, duration: 1300, easing: EASE, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    pulse.start();
+    return () => {
+      loop.stop();
+      pulse.stop();
+    };
+  }, [draw, breath, reduced]);
+
   const seat = { position: "absolute" as const, width: size, height: size };
-
-  /* the vessel — the brand system's own single-layer render (the same
-     optical hairline and stroke math <Logo> rides, authored in-brand) */
   const vessel = <MarkVesselLayer size={size} color={p.text} />;
-
-  /* the cornerstone — the brand system's own single-layer render (the
-     solid royal 4×4 at the right stem's top) */
-  const cornerstone = <MarkCornerstoneLayer size={size} color={p.accent} />;
+  const star = <MarkStarLayer size={size} color={p.accent} />;
 
   if (reduced) {
     return (
       <View style={{ width: size, height: size }}>
         <View style={seat}>{vessel}</View>
-        <View style={seat}>{cornerstone}</View>
+        <View style={seat}>{star}</View>
       </View>
     );
   }
 
+  /* the star pops over the last quarter of the draw, about its own centre */
+  const dx = (MARK_STAR_CENTER.fx - 0.5) * size;
+  const dy = (MARK_STAR_CENTER.fy - 0.5) * size;
+  const starOpacity = draw.interpolate({ inputRange: [0, 0.75, 1], outputRange: [0, 0, 1] });
+  const popScale = draw.interpolate({ inputRange: [0, 0.75, 1], outputRange: [0.4, 0.4, 1] });
+  const popTurn = draw.interpolate({ inputRange: [0, 0.75, 1], outputRange: ["-90deg", "-90deg", "0deg"] });
+  const breathScale = breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
+
   return (
     <View style={{ width: size, height: size }}>
-      <Animated.View style={[seat, { transform: [{ scale: vesselScale }] }]}>
-        {vessel}
-      </Animated.View>
+      <View style={seat}>
+        <AnimatedMarkVesselLayer size={size} color={p.text} progress={draw} />
+      </View>
       <Animated.View
-        style={[seat, { transform: [{ scale: stoneScale }] }, { opacity: stoneOpacity }]}
+        style={[
+          seat,
+          {
+            opacity: starOpacity,
+            transform: [
+              { translateX: dx },
+              { translateY: dy },
+              { scale: popScale },
+              { rotate: popTurn },
+              { translateX: -dx },
+              { translateY: -dy },
+            ],
+          },
+        ]}
       >
-        {cornerstone}
+        <Animated.View
+          style={[
+            seat,
+            {
+              transform: [
+                { translateX: dx },
+                { translateY: dy },
+                { scale: breathScale },
+                { translateX: -dx },
+                { translateY: -dy },
+              ],
+            },
+          ]}
+        >
+          {star}
+        </Animated.View>
       </Animated.View>
     </View>
   );

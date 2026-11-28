@@ -2,10 +2,10 @@
  * layers.test.tsx — R341 (lead): the MarkLayers exact-geometry pins.
  *
  * The brand system's single-layer renderers (MarkVesselLayer /
- * MarkCornerstoneLayer — the sanctioned way for animated seats like the
+ * MarkStarLayer — the sanctioned way for animated seats like the
  * Boot loader to render the mark with per-layer animation) must render
  * EXACTLY the canonical geometry <Logo variant="mark"> renders — the
- * same shared constants, the same X11 optical-hairline stroke math.
+ * same shared constants, the same stroke width.
  *
  * This file lives INSIDE the brand system, where consuming the geometry
  * constants is legal (logo-gate §3); the exact-constant pins belong
@@ -14,11 +14,12 @@
 import { describe, expect, it } from "@jest/globals";
 import { render } from "@testing-library/react-native";
 import {
-  MARK_CORNERSTONE,
+  MARK_STAR,
+  MARK_STAR_PATH,
   MARK_VESSEL_PATH,
-  markStrokePx,
+  MARK_VESSEL_STROKE,
 } from "./mark";
-import { MarkVesselLayer, MarkCornerstoneLayer } from "./layers";
+import { MarkVesselLayer, MarkStarLayer, MARK_VESSEL_LENGTH } from "./layers";
 
 /** A toJSON() node. */
 type JsonNode = string | null | { props?: Record<string, unknown>; children?: unknown[] };
@@ -59,43 +60,45 @@ function collectNodes(
   return out;
 }
 
-describe("MarkVesselLayer — the canonical vessel, exactly", () => {
+describe("MarkVesselLayer: the canonical U, exactly", () => {
   it("renders EXACTLY the shared vessel path on the mark's own viewBox", async () => {
-    const { toJSON } = await render(<MarkVesselLayer size={120} color="#262019" />);
+    const { toJSON } = await render(<MarkVesselLayer size={120} color="#1E1A3C" />);
     expect(collectProp(toJSON(), "d")).toEqual([MARK_VESSEL_PATH]);
-    expect(collectProp(toJSON(), "vbWidth")).toEqual([32]);
-    expect(collectProp(toJSON(), "vbHeight")).toEqual([32]);
+    expect(collectProp(toJSON(), "vbWidth")).toEqual([64]);
+    expect(collectProp(toJSON(), "vbHeight")).toEqual([64]);
   });
 
-  it("rides <Logo>'s exact X11 optical-hairline stroke math", async () => {
+  it("rides the kit stroke width at every size (viewBox units scale with the canvas)", async () => {
     for (const size of [16, 26, 64, 120]) {
-      const { toJSON } = await render(<MarkVesselLayer size={size} color="#262019" />);
-      expect(collectProp(toJSON(), "strokeWidth")).toEqual([
-        +((markStrokePx(size) * 32) / size).toFixed(3),
-      ]);
+      const { toJSON } = await render(<MarkVesselLayer size={size} color="#1E1A3C" />);
+      expect(collectProp(toJSON(), "strokeWidth")).toEqual([MARK_VESSEL_STROKE]);
     }
   });
 
   it("is ONE round-capped, round-joined stroke in the given ink", async () => {
-    const { toJSON } = await render(<MarkVesselLayer size={120} color="#262019" />);
+    const { toJSON } = await render(<MarkVesselLayer size={120} color="#1E1A3C" />);
     const inked = collectNodes(toJSON(), (props) => props.strokeLinecap !== undefined);
     expect(inked).toHaveLength(1);
     expect(inked[0].strokeLinecap).toBe(1); // round (react-native-svg numeric)
     expect(inked[0].strokeLinejoin).toBe(1); // round
     expect(inked[0].fill).toBe(null); // "none" serializes as null in the test tree
   });
+
+  it("drawn < 1 dashes the stroke by the measured path length; drawn = 1 has no dash", async () => {
+    const full = await render(<MarkVesselLayer size={120} color="#1E1A3C" />);
+    expect(collectProp(full.toJSON(), "strokeDashoffset")).toEqual([]);
+    const half = await render(<MarkVesselLayer size={120} color="#1E1A3C" drawn={0.5} />);
+    expect(collectProp(half.toJSON(), "strokeDashoffset")).toEqual([MARK_VESSEL_LENGTH / 2]);
+  });
 });
 
-describe("MarkCornerstoneLayer — the canonical cornerstone, exactly", () => {
-  it("renders EXACTLY the shared 4×4 rect at its canonical seat", async () => {
-    const { toJSON } = await render(<MarkCornerstoneLayer size={120} color="#2540D9" />);
-    const stones = collectNodes(
-      toJSON(),
-      (props) => props.x === MARK_CORNERSTONE.x && props.y === MARK_CORNERSTONE.y,
-    );
-    expect(stones).toHaveLength(1);
-    expect(stones[0].width).toBe(MARK_CORNERSTONE.size);
-    expect(stones[0].height).toBe(MARK_CORNERSTONE.size);
-    expect(stones[0].stroke).toBe(null); // "none" serializes as null in the test tree
+describe("MarkStarLayer: the canonical gold star, exactly", () => {
+  it("renders EXACTLY the shared star path at its canonical seat and tilt", async () => {
+    const { toJSON } = await render(<MarkStarLayer size={120} color="#F29A1F" />);
+    expect(collectProp(toJSON(), "d")).toEqual([MARK_STAR_PATH]);
+    const stars = collectNodes(toJSON(), (props) => props.d === MARK_STAR_PATH);
+    expect(stars).toHaveLength(1);
+    expect(stars[0].strokeWidth).toBe(MARK_STAR.stroke);
+    expect(stars[0].strokeLinejoin).toBe(1); // round
   });
 });

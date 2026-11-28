@@ -14,7 +14,7 @@ import { describe, expect, it } from "@jest/globals";
 import { render } from "@testing-library/react-native";
 import { Logo } from "./Logo";
 import { LOCKUP } from "./lockups";
-import { markStrokePx } from "./mark";
+import { MARK_COLORS, MARK_VESSEL_STROKE } from "./mark";
 
 /** A toJSON() node (string | null | { props, children }). */
 type JsonNode = string | null | { props?: Record<string, unknown>; children?: unknown[] };
@@ -54,7 +54,7 @@ describe("Logo (the R326 M0.4 RN port)", () => {
 
   it("lockup width derives from the mark height (the web's LOCKUP canvas math)", async () => {
     const size = 40;
-    const expected = +((size * LOCKUP.w) / 32).toFixed(2);
+    const expected = +((size * LOCKUP.w) / LOCKUP.h).toFixed(2);
     const { getByTestId, toJSON } = await render(
       <Logo variant="lockup" size={size} testID="logo" />,
     );
@@ -64,29 +64,30 @@ describe("Logo (the R326 M0.4 RN port)", () => {
     expect(widths).toContain(expected);
   });
 
-  it("mark stroke reproduces the web's non-scaling hairline (X11 ramp, viewBox units)", async () => {
-    // at the 32-grid design size the stroke IS the design weight 1.5;
-    // at 16 it tapers (markStrokePx) and scales by 32/size in units.
-    const at32 = await render(<Logo variant="mark" size={32} />);
-    expect(collectProp(at32.toJSON(), "strokeWidth")).toContain(markStrokePx(32));
-
-    const at16 = await render(<Logo variant="mark" size={16} />);
-    expect(collectProp(at16.toJSON(), "strokeWidth")).toContain(
-      +((markStrokePx(16) * 32) / 16).toFixed(3),
-    );
+  it("mark stroke is the kit width in viewBox units at every size", async () => {
+    for (const size of [16, 32, 64]) {
+      const tree = await render(<Logo variant="mark" size={size} />);
+      expect(collectProp(tree.toJSON(), "strokeWidth")).toContain(MARK_VESSEL_STROKE);
+    }
   });
 
-  it("auto tone rides the live palette (light default: the ink · the primary cornerstone)", async () => {
+  it("auto tone rides the live palette (light default: the ink U, the accent star)", async () => {
     const { toJSON } = await render(<Logo variant="mark" size={32} />);
-    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed("#1E1A3C")); // r369 re-key: the light palette ink
-    expect(collectProp(toJSON(), "fill")).toContainEqual(processed("#1E1A3C")); // r369 re-key: the cornerstone rides var(--accent) ≡ the indigo ink (the web's r369 seat collapses the same way)
+    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed(MARK_COLORS.ink));
+    expect(collectProp(toJSON(), "fill")).toContainEqual(processed("#1E1A3C"));
   });
 
-  it("tone=ink pins BOTH slots to the brand ink (fixed-ground recipe)", async () => {
+  it("tone=ink pins the U to the kit ink and the star to the kit gold", async () => {
     const { toJSON } = await render(<Logo variant="mark" size={32} tone="ink" />);
-    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed("#1A1713"));
+    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed(MARK_COLORS.ink));
     const fills = collectProp(toJSON(), "fill");
-    expect(fills).toContainEqual(processed("#1A1713")); // the cornerstone rides the ink too
+    expect(fills).toContainEqual(processed(MARK_COLORS.gold));
     expect(fills).not.toContainEqual(processed("#2540D9"));
+  });
+
+  it("tone=paper uses the kit's dark gold on the paper U", async () => {
+    const { toJSON } = await render(<Logo variant="mark" size={32} tone="paper" />);
+    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed(MARK_COLORS.paper));
+    expect(collectProp(toJSON(), "fill")).toContainEqual(processed(MARK_COLORS.goldDark));
   });
 });
