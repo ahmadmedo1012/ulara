@@ -2754,7 +2754,11 @@ html:not([data-theme='dark']) .w369-footer {
 }
 .w369-phone-ghost[data-side='-1'] { inset-inline-start: -15%; rotate: -11deg; scale: 0.9; }
 .w369-phone-ghost[data-side='1'] { inset-inline-end: -15%; rotate: 11deg; scale: 0.9; }
-@media (max-width: 767px) { .w369-phone-ghost { display: none; } }
+@media (max-width: 767px) {
+  .w369-phone-ghost { inline-size: 56%; opacity: 0.5; }
+  .w369-phone-ghost[data-side='-1'] { inset-inline-start: -22%; }
+  .w369-phone-ghost[data-side='1'] { inset-inline-end: -22%; }
+}
 .w369-mini-ui { padding-block-end: var(--sp-2); }
 
 /* four quiet bars: the screen's "chart", drawn from the same rule set */
