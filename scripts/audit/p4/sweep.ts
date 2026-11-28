@@ -498,6 +498,17 @@ const pageMetricsSrc = (curWidth: number): string => `(function () {
          focused and its only audience is keyboard users (Tab, not
          tap) — measuring it as a tap target is a category error. */
       if (el.closest('.skip-link')) continue;
+      /* r369 — the WCAG 2.5.8 INLINE exception: a link whose box is a true
+         inline run inside a sentence is exempt (its size is the line box of
+         the prose around it; growing it would break the paragraph). Only
+         sentence-embedded inline links qualify — the host block must carry
+         prose beyond the link's own text. Standalone inline-flex pills and
+         nav controls stay measured. */
+      if (el.tagName === 'A' && el.parentElement) {
+        const host = el.parentElement;
+        const prose = (host.textContent || '').replace(el.textContent || '', '').trim();
+        if (getComputedStyle(el).display === 'inline' && prose.length >= 12) continue;
+      }
       const target = el instanceof HTMLInputElement && ['checkbox', 'radio'].includes(el.type)
         ? el.closest('label') ?? el : el;
       const rect = target.getBoundingClientRect();
@@ -540,14 +551,24 @@ const pageMetricsSrc = (curWidth: number): string => `(function () {
       const el = n.parentElement;
       const t = (n.textContent || '').trim();
       if (!el || !t || el.closest('script,style,noscript,[hidden],[aria-hidden="true"],.visually-hidden,.sr-only')) continue;
+      /* the policy-sanctioned spellings, stripped before the census so the
+         inventory keeps pointing at defects and not at the house style:
+         «٪» directly after a LATIN digit is the documented spelling (commit
+         1c6b4e81: «٪ kept after Latin digits») — including the split case,
+         the sign in its own element beside the number — and the Arabic
+         conjunction «و» binds to a following number with no space («و72»). */
+      const policy =
+        /^[٪٬٫\\s]+$/.test(t) && /[0-9]\\s*[٪٬٫]/.test(el.parentElement?.textContent || '')
+          ? ''
+          : t.replace(/(\\d)٪/g, '$1').replace(/و(?=\\d)/g, '');
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden') continue;
       if (/\\b(NaN|undefined|null|Infinity)\\b|\\[object |NaN%|%NaN/.test(t)) bad.push(t.slice(0, 40));
       if (/[0-9]/.test(t) && /[\\u0660-\\u0669\\u06F0-\\u06F9]/.test(t)) mixed.push(t.slice(0, 40));
-      if (/[\\u066A\\u066B\\u066C]/.test(t)) seps.push(t.slice(0, 40));
+      if (/[\\u066A\\u066B\\u066C]/.test(policy)) seps.push(t.slice(0, 40));
       for (const m of t.matchAll(/(\\d+(?:\\.\\d+)?)\\s?%/g)) if (Number(m[1]) > 100) over.push(m[0]);
       if (/(^|[^\\d.])[-\\u2212]0(?![\\d.])/.test(t) && /[0-9]/.test(t) && !/[A-Za-z]-0/.test(t)) over.push('neg-zero:' + t.slice(0, 24));
-      if (/\\d[\\u0621-\\u064A]|[\\u0621-\\u064A]\\d/.test(t) && !el.closest('code,pre,bdi')) glued.push(t.slice(0, 40));
+      if (/\\d[\\u0621-\\u064A]|[\\u0621-\\u064A]\\d/.test(policy) && !el.closest('code,pre,bdi')) glued.push(t.slice(0, 40));
     }
     if (bad.length) issues.push({ type: 'NUMBER_ANOMALY', severity: 'P1', message: 'broken value printed', samples: bad.slice(0, 5) });
     if (mixed.length) issues.push({ type: 'NUMBER_MIXED_DIGITS', severity: 'P2', count: mixed.length, samples: mixed.slice(0, 4) });

@@ -484,3 +484,119 @@ Home, /support/, /privacy/, /guides/reward-chart-for-kids/, /tools/reward-chart/
 - Tests: stale r3xx/r305 pins re-keyed to r369 selectors; retirements limited to subjects absent in src (r319 drawer [01] index counter, r354 roles accordion). r305 image audit now waits for img.complete (4d05643a).
 - Mobile: workflows mobile.yml, android-apk.yml, build-ios-sidestore.yml run only on main or dispatch, so the branch has no mobile CI; local gates clean (tsc, contract-check, jest 1528).
 - Open: Size gate rule 2 (docs/ size, owner decision); page height still about half the reference.
+
+- Open: Size gate rule 2 (docs/ size, owner decision); page height still about half the reference.
+
+## Scroll-stage batch — the split stage, the brand kit, the drawn grounds (Nov 28) — 85 commits
+
+The ledger catches up with the branch: this entry covers `b9f6a7a3..509dea01`
+(the reference-match batch above was the last one written) and records what
+the code does, measured on the built app rather than read from the plan.
+
+- **The split stage (desktop)** — 2d0fa7a2, f28aeba1, abbbeb8c, 0dc242eb,
+  17593bf0, b390747e, aaedff74. From 1200px wide and 720px tall (880 for the
+  tall level band), and only under `prefers-reduced-motion: no-preference`,
+  the telling bands become two-column stages over a shared `220svh` runway
+  (`0.72fr / 1.28fr`): the headline seats while its subject flows past (story
+  list, hand-off steps, showcase carousel, principles, roles), or both halves
+  seat and the band's own travel drives the scene (wallet, week, level path).
+  Headlines scale up toward the display size on 1200+ (aaedff74). Everything
+  narrow, short or motion-reduced keeps the stacked flow — no content is ever
+  trapped behind a pin.
+- **Drawn grounds** — b2db383a (funnel · card stack · concentric rings · dot
+  constellation, tint tokens only, decorative, motion-gated), 94553dd7 and
+  0eace65d (mask seats use the ink and text tokens), 4d2dd3eb (the hero's
+  full-bleed peach-to-lavender wash from tokens, no horizontal overflow).
+- **Choreography + performance** — f8f3e1dc (the rail tracks the page
+  directly, no per-frame transition restart), b7641d4c (off-screen ambient
+  loops pause on one observer), 1b8af6c1 (phone scroll-written step visuals
+  take their value instantly).
+- **Phone menu** — 6ac33b8b (one shared `useMobileMenu` hook for the landing
+  and the public pages), 7a023c81 (opens in view at any scroll, smooth drop;
+  the logo holds its beat and replays on every route change, the typed entry
+  text retired; e2e added).
+- **The brand kit** — 2bdf154a, 01bec4f6. The official kit (`shared/brand/ulara`:
+  mark, mono, dark, lockup, stacked, icon, favicon) replaced every old mark;
+  `frontend/src/brand/Logo.tsx` and `apps/mobile/src/brand/` are the one
+  renderer per platform (logo gate keeps it that way); web loaders play the
+  live mark (U fills, star pops and breathes), mobile boots on the same mark,
+  and the transactional email header carries its PNG lockup.
+- **Contrast burn-down across the public surface** — ef8c62e7 (outline button
+  label, university fact values), e0263353, bee9c5c9, 847ad28f (danger/ember
+  inks over their washes), 2d77cb54 (linked KPI focus ring), b3c94ed8 (KPI
+  figures never break from their unit), 5a0e512a + 67f3dc13 (shell chips and
+  ruler labels read Arabic), c0f09eb1 (the floating section index clears the
+  footer), cb686a18 (legal/about bars step down to the card-title rung),
+  fc198865 (the phone hero rhythm sits half above the fold), 911ad1a0, and
+  this batch's own two cures (below).
+- **r370 hardening, merged** — 95e1e28e + 64c2a579 (zod 4, react-router 7,
+  axios dropped), e160a59d (raw-body copy gated, socket budgets, idempotent
+  submits), 7055a52a (the query abort signal reaches the DB layer),
+  99a4c4e6 + a46af96d (paged `/me/results` with a summary mode; windowed
+  `/me/calendar`), c683c53f (three plan-proven indexes), 36dbc8d6 (load
+  harness), 9024d0c7 (the route-authorization surface pinned as a number),
+  9381c8f2 (timezone pins hold in any zone), c37aaf87 (the browser is
+  measured, not just the server), e1918e1e (late work counts as handed in;
+  one query for last absences), 39be5c6e (no raw emails in the auth logs),
+  f99918c2 + 785a1aa5 + 24027b11 (mobile versionCode gate, restorable caches,
+  secret-free PR lane), d12d5899 (the dead-code ratchet measures the real
+  graph), 4075ade8 (docs size cap 64→110 MB with a 40 MB per-round ceiling —
+  this CLOSES the long-open size-gate rule 2 — and the jscpd pin restored),
+  76346639 + 6a08ad8b + 6ea84ba4 (AGENTS and CONTRIBUTING mirror the ceilings
+  by reference instead of restating stale numbers).
+- **Flakes cured at the cause** — 509dea01 (the strip was read between the
+  close and open legs), da98b089, db927edc (band card-seat waits for fonts and
+  first layout), 114e8c9f (college hover cursor polled), 9fafcafe (14 stale
+  pins re-keyed with the subject verified in src), df79be05 + 7be6d86b + 614a1c5b
+  (the a11y gate and the ai-assistant axe scan wait on the real ready signal).
+
+### This batch's defect pass (P4 PUBLIC lane, measured)
+
+The slice (28 cells) had been green for weeks, but it only ever looked at the
+landing, one page per role and `/institution`. The FULL PUBLIC lane (24 routes
+× 390/768/1440 × light/dark = 144 cells) found **34 P1** the matrix had never
+seen: 30 axe contrast nodes on ten public pages and 4 small-tap findings on
+`/auth`.
+
+- **One root cause for the 30**: `.p369-article-num` — the article-index mark
+  on /about, /app, /capabilities, /contact and the five legal sheets — painted
+  `--gold-ink` (`#a8620a`) at 15px bold on the cream paper: **4.41:1**, a
+  hair under AA (axe serious, light cells only). Cured with the landing's own
+  precedent (88% gold-ink toward the ink) → **5.19:1**; the dark cells were
+  already clean.
+- **/`auth` touch floor**: the password toggle was 36×36 and the demo-hint
+  close 37×44 — both now 44×44 (the close box needed `flex: none`: the hint
+  head is a flex row and shrank it back to 36).
+- **Instrument honesty, not just paint**: the number census now strips the
+  documented spellings before counting (commit 1c6b4e81: «٪ kept after Latin
+  digits» — including the split case where the sign is its own element — and
+  the Arabic conjunction `و` binding to a number), and the tap detector
+  applies the WCAG 2.5.8 inline exemption to sentence links while standalone
+  pills stay measured. Slice P2 fell **40 → 28** (residual = the documented
+  radius/shadow inventory only).
+- **Coverage, so it cannot regress silently**: the a11y gate matrix grew from
+  three routes to six — `/about`, `/app` and `/legal/privacy` are the three
+  distinct inner layouts (article band, T5 cards, legal sheet); `/capabilities`,
+  `/contact` and the other sheets share their components and ride the sweep's
+  full PUBLIC lane. All 24 gate cells read **0 serious / 0 critical**.
+
+### Verified at this entry (measured on the current tree)
+
+- `npm run typecheck` clean · vitest **247 files / 3018 tests** green.
+- build clean · bundle **859.0 KB gz total (≤878)** · entry **49.9 (≤92)** ·
+  pdf **95.7 (≤110)** · stylelint ratchet held (61 important, 52 raw z-index,
+  24 raw hex) · logo gate PASS · colors and raw-css `--strict` PASS.
+- a11y gate (expanded matrix): **24 cells, 0 serious / 0 critical**, none above
+  the floor.
+- P4 slice: **28 cells, 0 P0 / 0 P1**; P4 PUBLIC lane after the fixes:
+  **72 light cells, 0 P0 / 0 P1** (from 17 P1-equivalent).
+- Landing geometry, measured on the production build: **19,199px** at 1440×900
+  and **25,995px** at 390×844, 12 sections, one `h1`, `dir="rtl"`, no
+  horizontal overflow, one `#story` id (the duplicate was resolved upstream —
+  the pre-pull local tweak for it is superseded).
+- impeccable detector: **0 findings** on the changed sheet and on `/`, `/about`
+  and `/auth`.
+
+Still open (design calls, not defects): the landing is 19.2k tall against the
+reference's 25.5k; the reference's inner-page page-by-page comparison is done
+for the families that exist, not claimed for the rest.
