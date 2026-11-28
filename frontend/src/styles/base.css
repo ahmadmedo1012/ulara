@@ -561,11 +561,8 @@
   }
 }
 
-
-
-/* ═════════════════════════════════════════════════════════════════════
-   R323 §A2 — loader orchestration surfaces (append-only · task 1-b)
-   ═════════════════════════════════════════════════════════════════════
+/* R323 §A2 — loader orchestration surfaces (append-only · task 1-b)
+   ─────────────────────────────────────────────────────────────────── */
    Splash (.mdk-splash) · RouteProgress (.mdk-route-progress) ·
    SlowServerCard (.mdk-slow-server) — the three components of the ONE
    loading surface. (The R323 brand mark styles itself inside

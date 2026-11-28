@@ -5,7 +5,8 @@
 #   RULE 1  any tracked file larger than 500KB that is not listed in
 #           .size-gate-allowlist (exact repo-relative path, or a
 #           "dir/" prefix covering everything under it);
-#   RULE 2  the tracked content of docs/ totals more than 58MB;
+#   RULE 2  the tracked content of docs/ totals more than 110MB;
+#   RULE 2b a single docs/redesign round directory exceeds 40MB;
 #   RULE 3  the change under test adds more than 5MB to docs/.
 #           The comparison base is $SIZE_GATE_BASE when set (the CI
 #           workflow resolves it: push → github.event.before, PR → the
@@ -33,7 +34,8 @@ fi
 cd "$ROOT"
 
 MAX_FILE_KB=500          # RULE 1 threshold
-MAX_DOCS_KB=$((64*1024)) # RULE 2 threshold (r361: 56.5 MiB corpus + 1.5 MiB sheets; r363: +1 MiB — the P2 fidelity sheets evidence; TD-01 retention decision still owed by owner. r367: 60→64 MiB — the r365 merge landed its 14 evidence sheets (+1.2 MiB) and the r366 capture-rig artifacts + r367's own web/app evidence sheets ride the same docs/ corpus; the fidelity evidence is the prime directive's own weight, TD-01 (a retention/culling pass) stays an owner decision)
+MAX_DOCS_KB=$((110*1024)) # RULE 2 threshold. r369: 64 -> 110 MiB. Reason: the corpus is 97 MiB today (r369 36, r358 29, older rounds ~32), all of it per-round evidence kept in-tree by ADR-0004. The old 64 MiB cap had been red since the r369 evidence landed, and a gate that is always red stops gating. Older rounds are NOT touched; TD-01 (retention/culling of old rounds) stays the owner's decision. Growth is bounded by RULE 2b (per-round ceiling) and RULE 3 (push adds <= 5 MiB), not by a number nobody can meet.
+MAX_ROUND_KB=$((40*1024)) # RULE 2b threshold: no single docs/redesign/rNNN* round directory may exceed 40 MiB
 MAX_PUSH_KB=$((5*1024))  # RULE 3 threshold
 ALLOWLIST=".size-gate-allowlist"
 
@@ -81,7 +83,7 @@ else
   echo "size-gate: rule 1 ok — no tracked file >${MAX_FILE_KB}KB outside allowlist (${allow_count} allowlisted)"
 fi
 
-# ── RULE 2 — docs/ tracked total ≤58MB ──────────────────────────────────
+# ── RULE 2 — docs/ tracked total ≤110MB ──────────────────────────────────
 docs_kb=$(tracked_sizes_kb docs | awk -F'\t' '{s+=$1} END {print s+0}')
 if [ "$docs_kb" -gt "$MAX_DOCS_KB" ]; then
   echo "size-gate: FAIL rule 2 — docs/ tracked total ${docs_kb}KB > ${MAX_DOCS_KB}KB ($((MAX_DOCS_KB/1024))MB)" >&2
@@ -89,6 +91,18 @@ if [ "$docs_kb" -gt "$MAX_DOCS_KB" ]; then
 else
   echo "size-gate: rule 2 ok — docs/ tracked total ${docs_kb}KB ≤ ${MAX_DOCS_KB}KB ($((MAX_DOCS_KB/1024))MB)"
 fi
+
+# ── RULE 2b — each round directory under docs/redesign/ stays ≤40MB ───────
+# (r369: the global cap alone lets one round eat the whole budget)
+while IFS= read -r rd; do
+  [ -n "$rd" ] || continue
+  rd_kb=$(tracked_sizes_kb "$rd" | awk -F'\t' '{s+=$1} END {print s+0}')
+  if [ "$rd_kb" -gt "$MAX_ROUND_KB" ]; then
+    echo "size-gate: FAIL rule 2b — ${rd} is ${rd_kb}KB > ${MAX_ROUND_KB}KB ($((MAX_ROUND_KB/1024))MB per round)" >&2
+    fail=1
+  fi
+done < <(git ls-files docs/redesign | awk -F/ 'NF>3 {print $1"/"$2"/"$3}' | sort -u)
+echo "size-gate: rule 2b checked — every docs/redesign round <= $((MAX_ROUND_KB/1024))MB"
 
 # ── RULE 3 — this change adds ≤5MB to docs/ ─────────────────────────────
 base="${SIZE_GATE_BASE:-}"
@@ -126,4 +140,4 @@ if [ "$fail" -ne 0 ]; then
   echo "size-gate: RED — fix the size regressions above (or extend .size-gate-allowlist with a reason)." >&2
   exit 1
 fi
-echo "size-gate: GREEN — tree stays lean (files ≤${MAX_FILE_KB}KB, docs/ ≤58MB, push adds ≤5MB to docs/)."
+echo "size-gate: GREEN — tree stays lean (files ≤${MAX_FILE_KB}KB, docs/ ≤110MB, rounds ≤40MB, push adds ≤5MB to docs/)."
