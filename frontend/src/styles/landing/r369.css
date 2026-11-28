@@ -3428,6 +3428,10 @@ html:not([data-theme='dark']) .w369-footer {
   }
   :is(#story, #progress, #rewards).w369-band .w369-band-head .w369-h2 { font-size: clamp(2.6rem, 4.6vw, 4.6rem); }
   :is(#story, #progress, #rewards).w369-band .w369-band-body { min-block-size: 220svh; }
+  /* the reference holds this scene for ~3.4 screens (2754px at 810) where the
+     shared stage runway gave 2.4; the wallet's beat gets the longer hold */
+  #progress.w369-band > .w369-band-head,
+  #progress.w369-band .w369-band-body { min-block-size: 300svh; }
   :is(#story, #progress, #rewards).w369-band .w369-band-body > :only-child {
     position: sticky;
     inset-block-start: calc(var(--sp-11) + var(--sp-4));
