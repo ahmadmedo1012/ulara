@@ -679,8 +679,8 @@ async function main() {
       byLane.set(r.role, list);
     }
     lanes = (args.lane ? [args.lane] : [...LANES]).map((lane) => ({ lane, routes: byLane.get(lane) ?? [] }));
-    // --only also narrows the full plan (debug one route, as in slice mode)
-    if (args.only) lanes = lanes.map((l) => ({ ...l, routes: l.routes.filter((r) => r.route === args.only) }));
+    // --only also narrows the full plan (debug one route or a comma list, as in slice mode)
+    if (args.only) lanes = lanes.map((l) => ({ ...l, routes: l.routes.filter((r) => args.only!.split(',').includes(r.route)) }));
     lanes = lanes.filter((l) => l.routes.length > 0);
     if (lanes.length === 0) fail('the requested lane(s) hold no derived routes', 2);
   }
