@@ -304,7 +304,31 @@
   padding: var(--sp-4) var(--w369-gutter) var(--sp-6);
   border-block-start: 1px solid var(--border);
   background: var(--surface);
+  /* out of flow: opening it must not grow the sticky header (that pushed the
+   * whole page down 580px and the scroll position jumped on open and close) */
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  max-block-size: calc(100svh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform-origin: top center;
 }
+
+/* the smooth drop: opacity + transform only (compositor-cheap) */
+.w369-mobile-menu[data-state='open'] { animation: w369-menu-in var(--motion-duration-short) var(--ease-out) both; }
+.w369-mobile-menu[data-state='closing'] { animation: w369-menu-out var(--motion-duration-micro) var(--ease-out) both; pointer-events: none; }
+@keyframes w369-menu-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes w369-menu-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .w369-mobile-menu[data-state] { animation: none; }
+}
+
+/* the scroll lock puts overflow:hidden on html AND body; on the landing that
+ * makes body a scroll container and the sticky header sticks to it (it scrolled
+ * away with the page, taking the open menu off-screen). html alone holds the
+ * window scroller, so body stays visible and the header stays pinned. */
+html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 
 .w369-mobile-link {
   min-block-size: 46px;
@@ -1460,14 +1484,6 @@ html:not([data-theme='dark']) .w369-footer {
   block-size: 132px;
   display: grid;
   place-items: center;
-}
-
-.w369-pre-word {
-  font-family: var(--font-display);
-  font-weight: var(--fw-black);
-  font-size: var(--fs-h2);
-  margin: 0;
-  color: var(--text);
 }
 
 /* ── reduced motion: everything resolves to its end state ─────────── */

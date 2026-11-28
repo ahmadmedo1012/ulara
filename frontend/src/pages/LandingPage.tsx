@@ -30,6 +30,7 @@ import { useEffect, useState } from 'react';
 import { useThemeSync } from '../components/layout/ThemeToggle';
 import { useAuthStore } from '../stores/auth.store';
 import { shouldPlayIntro, introEnvironment } from '../lib/motion/introGate';
+import { loaderOrchestrator } from '../lib/loaderOrchestrator';
 import {
   CarouselBand,
   CtaBand,
@@ -113,6 +114,8 @@ export default function LandingPage() {
         typeof window !== 'undefined' &&
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      /* the boot Splash already plays the mark's full beat: never a second one */
+      if (loaderOrchestrator.getSnapshot().fullscreen === 'splash') return false;
       return shouldPlayIntro(
         typeof sessionStorage !== 'undefined' ? sessionStorage : null,
         reduced,

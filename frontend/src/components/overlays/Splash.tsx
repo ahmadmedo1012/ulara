@@ -33,24 +33,45 @@ import { loaderOrchestrator, useLoaderState } from '../../lib/loaderOrchestrator
 /** ≤250 ms exit contract; --t-fast resolves 200 ms from tokens.css. */
 const EXIT_FALLBACK_MS = 240;
 
+/** The loading mark's beat (the U fills, the star pops) lands at ~1.6 s of
+ *  its 3.4 s loop: the splash never leaves before it, so it is never a
+ *  flash-and-gone. Reduced motion and the hermetic e2e opt-out skip it. */
+export const SPLASH_MIN_VISIBLE_MS = 1750;
+
+function minVisibleMs(reduced: boolean): number {
+  if (reduced) return 0;
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('ulara-intro-skip') === '1') return 0;
+  } catch {
+    /* privacy mode: keep the beat */
+  }
+  return SPLASH_MIN_VISIBLE_MS;
+}
+
 export function Splash() {
   const snap = useLoaderState();
   const [exiting, setExiting] = useState(false);
   const exitedRef = useRef(false);
+  const mountedAtRef = useRef(0);
+  if (mountedAtRef.current === 0) mountedAtRef.current = Date.now();
 
   const active = snap.fullscreen === 'splash';
   const shouldExit = active && (snap.phase === 'ready' || snap.skipRequested);
 
   useEffect(() => {
     if (!shouldExit || exitedRef.current) return undefined;
-    setExiting(true);
+    const wait = Math.max(0, minVisibleMs(snap.reducedMotion) - (Date.now() - mountedAtRef.current));
     const ms = snap.reducedMotion ? 0 : EXIT_FALLBACK_MS;
-    const timer = window.setTimeout(() => {
-      if (exitedRef.current) return; // StrictMode / re-run guard
-      exitedRef.current = true;
-      loaderOrchestrator.splashExited();
-    }, ms);
-    return () => window.clearTimeout(timer);
+    let timer = 0;
+    const begin = window.setTimeout(() => {
+      setExiting(true);
+      timer = window.setTimeout(() => {
+        if (exitedRef.current) return; // StrictMode / re-run guard
+        exitedRef.current = true;
+        loaderOrchestrator.splashExited();
+      }, ms);
+    }, wait);
+    return () => { window.clearTimeout(begin); window.clearTimeout(timer); };
   }, [shouldExit, snap.reducedMotion]);
 
   /* The layer renders NOTHING when its seat is not held — so two

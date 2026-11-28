@@ -25,6 +25,7 @@ import { HydrationSplash } from './components/HydrationSplash';
  * active — the mount is permanent and side-effect-free. */
 import { Splash } from './components/overlays/Splash';
 import { RouteProgress } from './components/overlays/RouteProgress';
+import { RouteMark } from './components/overlays/RouteMark';
 import { SlowServerCard } from './components/overlays/SlowServerCard';
 import { loaderOrchestrator, useLoaderState } from './lib/loaderOrchestrator';
 import { subscribeServerWake } from './lib/serverWake';
@@ -1011,6 +1012,7 @@ export default function App() {
         <BootOrchestration />
         <Splash />
         <RouteProgress />
+        <RouteMark />
         <SlowServerCard />
         <ToastStack />
         {/* R311 §1.3 — router-aware: yields on '/' (the landing's square

@@ -377,13 +377,23 @@ const NAV_LINKS: readonly NavLink[] = [
 
 export function LandingNav() {
   const [open, setOpen] = useState(false);
+  /* the menu stays mounted through its close animation (open → closing → gone) */
+  const [mounted, setMounted] = useState(false);
   const active = useActiveStage();
   const burgerRef = useRef<HTMLButtonElement | null>(null);
+  const closeTimer = useRef(0);
+  const toggle = useCallback((next: boolean) => {
+    window.clearTimeout(closeTimer.current);
+    setOpen(next);
+    if (next) setMounted(true);
+    else closeTimer.current = window.setTimeout(() => setMounted(false), 220);
+  }, []);
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
   const close = useCallback(() => {
-    setOpen(false);
+    toggle(false);
     // the a11y contract: focus returns to the control that opened it
     burgerRef.current?.focus();
-  }, []);
+  }, [toggle]);
   /* the open menu owns the scroll: the page never moves behind it
    * (the shared ref-counted lock, so a nested overlay cannot drop it). */
   useEffect(() => {
@@ -425,18 +435,18 @@ export function LandingNav() {
           aria-expanded={open}
           aria-controls="w369-mobile-menu"
           aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => toggle(!open)}
         >
           <Glyph name={open ? 'close' : 'menu'} size={22} />
         </button>
       </div>
 
-      {open && (
-        <div className="w369-mobile-menu" id="w369-mobile-menu">
+      {mounted && (
+        <div className="w369-mobile-menu" id="w369-mobile-menu" data-state={open ? 'open' : 'closing'}>
           {[...NAV_LINKS, ...MOBILE_EXTRA].map((l) => (
             l.external
-              ? <Link key={l.href} to={l.href} className="w369-mobile-link" onClick={() => setOpen(false)}>{l.label}</Link>
-              : <a key={l.href} href={l.href} className="w369-mobile-link" onClick={() => setOpen(false)}>{l.label}</a>
+              ? <Link key={l.href} to={l.href} className="w369-mobile-link" onClick={() => toggle(false)}>{l.label}</Link>
+              : <a key={l.href} href={l.href} className="w369-mobile-link" onClick={() => toggle(false)}>{l.label}</a>
           ))}
           <div
             className="w369-mobile-theme"
@@ -447,10 +457,10 @@ export function LandingNav() {
             <ThemeToggle />
           </div>
           <div className="w369-mobile-cta">
-            <Link to={ROUTES.authRegister} className="w369-btn w369-btn-primary" onClick={() => setOpen(false)}>
+            <Link to={ROUTES.authRegister} className="w369-btn w369-btn-primary" onClick={() => toggle(false)}>
               أنشئ حسابك
             </Link>
-            <Link to={ROUTES.auth} className="w369-btn w369-btn-ghost" onClick={() => setOpen(false)}>
+            <Link to={ROUTES.auth} className="w369-btn w369-btn-ghost" onClick={() => toggle(false)}>
               تسجيل الدخول
             </Link>
           </div>
@@ -1891,8 +1901,8 @@ export function Preloader({ onDone }: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const finish = useCallback(() => { setLeaving(true); }, []);
   useEffect(() => {
-    const t1 = window.setTimeout(finish, 620);
-    const t2 = window.setTimeout(onDone, 1020);
+    const t1 = window.setTimeout(finish, 1750);
+    const t2 = window.setTimeout(onDone, 2150);
     return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
   }, [finish, onDone]);
   return (
@@ -1902,7 +1912,6 @@ export function Preloader({ onDone }: { onDone: () => void }) {
             splash fills (the U first, the gold star last, then it breathes). */}
         <Logo variant="mark" size={72} live />
       </div>
-      <p className="w369-pre-word">أُلارا</p>
     </div>
   );
 }

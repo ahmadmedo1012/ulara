@@ -19,7 +19,7 @@
  * same one; nothing was deleted or relaxed.
  */
 import { describe, expect, it, beforeAll } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync } from 'node:fs';
@@ -165,7 +165,7 @@ describe('landing funnel — rendered guest DOM (r164b → r369)', () => {
     expect(container.querySelectorAll('.w369-cta-actions .w369-btn-primary')).toHaveLength(1);
   });
 
-  it('the mobile menu is a both-way funnel: ONE register primary + a login ghost', () => {
+  it('the mobile menu is a both-way funnel: ONE register primary + a login ghost', async () => {
     const { container } = renderLanding();
 
     fireEvent.click(screen.getByRole('button', { name: 'فتح القائمة' }));
@@ -181,7 +181,9 @@ describe('landing funnel — rendered guest DOM (r164b → r369)', () => {
 
     // …and it closes again (the menu's own click-to-close contract).
     fireEvent.click(screen.getByRole('button', { name: 'إغلاق القائمة' }));
-    expect(container.querySelector('.w369-mobile-menu')).toBeNull();
+    // it plays its short close animation, then unmounts
+    expect(container.querySelector('.w369-mobile-menu')?.getAttribute('data-state')).toBe('closing');
+    await waitFor(() => expect(container.querySelector('.w369-mobile-menu')).toBeNull());
   });
 });
 
