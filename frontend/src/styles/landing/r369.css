@@ -611,7 +611,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
     padding-block: var(--sp-9) var(--sp-10);
   }
   .w369-hero-copy { min-inline-size: 0; }
-  .w369-phone { rotate: 0deg; }
+  .w369-phone { rotate: -2.5deg; }
 }
 
 /* ── marquee ──────────────────────────────────────────────────────── */
