@@ -80,15 +80,18 @@ test.describe('band subject card holds in the stage (tall desktop)', () => {
       // first (a late font swap above the band moves every offset by pixels)
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(600);
-      const geo = await page.evaluate((bandId) => {
-        const body = document.querySelector(`#${bandId} .w369-band-body`) as HTMLElement;
+      const readGeo = (bandId: string) => page.evaluate((bid) => {
+        const body = document.querySelector(`#${bid} .w369-band-body`) as HTMLElement;
         const card = body.firstElementChild as HTMLElement;
         return { top0: body.getBoundingClientRect().top + scrollY, bodyH: body.offsetHeight, cardH: card.offsetHeight, seat: parseFloat(getComputedStyle(card).top) };
-      }, id);
-      // travel = bodyH - cardH; sample the card at 25%, 50% and 75% of it
-      const travel = geo.bodyH - geo.cardH;
-      expect(travel, `#${id} pin travel ${travel}px`).toBeGreaterThanOrEqual(300);
+      }, bandId);
+      const geo0 = await readGeo(id);
+      expect(geo0.bodyH - geo0.cardH, `#${id} pin travel ${geo0.bodyH - geo0.cardH}px`).toBeGreaterThanOrEqual(300);
       for (const f of [0.25, 0.5, 0.75]) {
+        // geometry is re-read for EVERY sample: a late font/layout pass on a
+        // loaded CI box moved the one-shot offsets by pixels (the flake)
+        const geo = await readGeo(id);
+        const travel = geo.bodyH - geo.cardH;
         const y = geo.top0 - geo.seat + travel * f;
         await page.evaluate((yy) => scrollTo({ top: yy, behavior: 'instant' }), y);
         await page.waitForTimeout(700);
