@@ -1623,8 +1623,10 @@ html:not([data-theme='dark']) .w369-footer {
   inline-size: 100%;
   transform-origin: var(--w369-rail-origin, 100% 50%);
   background: var(--gold);
-  /* scale only: the rail never reflows and never triggers layout */
-  transition: transform var(--motion-duration-micro) var(--ease-linear);
+  /* scale only: the rail never reflows and never triggers layout. No
+   * transition: the value is written once per scroll frame, so a transition
+   * would restart 60 times a second and keep a main-thread animation alive
+   * for the whole scroll (measured: one transition start per frame). */
 }
 
 /* ── r369 round 2 — the scene wash ───────────────────────────────────
