@@ -3432,6 +3432,9 @@ html:not([data-theme='dark']) .w369-footer {
      shared stage runway gave 2.4; the wallet's beat gets the longer hold */
   #progress.w369-band > .w369-band-head,
   #progress.w369-band .w369-band-body { min-block-size: 300svh; }
+  /* the reward cards hold for 2592px in the reference (3.2 screens) */
+  #rewards.w369-band > .w369-band-head,
+  #rewards.w369-band .w369-band-body { min-block-size: 280svh; }
   :is(#story, #progress, #rewards).w369-band .w369-band-body > :only-child {
     position: sticky;
     inset-block-start: calc(var(--sp-11) + var(--sp-4));
