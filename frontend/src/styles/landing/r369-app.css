@@ -216,6 +216,15 @@
  * primary CTA at 390 and stands alone as a target (the sweep's last
  * SMALL_TAP_TARGETS), so it keeps the 44px floor inside the table. */
 @media (max-width: 640px) {
+  /* …and below 640 the table itself has collapsed into labelled CARDS
+     (the sg-table fallback), so "in-table" no longer means "dense data
+     row": every row action there is a standalone target and takes the
+     44px floor. The P4 STUDENT sweep flagged four routes (settings,
+     downloads, jobs, library) still measuring 36px. */
+  .has-shell table .btn.sm {
+    min-height: 44px;
+    padding-block: 8px;
+  }
   .has-shell table .btn.sm.courses-row-go--now {
     min-height: 44px;
     padding-block: 10px;

@@ -56,7 +56,7 @@ Verification — the ONE local gate set (run before every push):
 
 ```bash
 bash scripts/verify.sh                       # full set = what CI runs (~8 min)
-bash scripts/verify.sh --fast                # tsc + vitest + bundle + stylelint/CSS-ratchet gate (~4 min)
+bash scripts/verify.sh --fast                # tsc + vitest + bundle + stylelint/CSS-ratchet + logo + axe a11y (~9 min)
 # (the retired --sections/--specs conformance scoping flags died with the phantom
 # conformance instrument — R342-final)
 bash scripts/verify.sh --specs r305-shell-ds   # scope e2e by spec file stem

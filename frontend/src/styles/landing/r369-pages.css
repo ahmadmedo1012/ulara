@@ -192,7 +192,11 @@
   block-size: 40px;
   border-radius: 50%;
   border: 1.5px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  color: var(--gold-ink);
+  /* 88% gold-ink toward the ink — the plain gold-ink reads 4.41:1 on the
+     cream paper at this 15px bold size (axe serious on ten public pages:
+     /about, /app, /capabilities, /contact and the five legal sheets);
+     5.19:1 at this mix. Same cure as the landing kickers (r369.css:149). */
+  color: color-mix(in srgb, var(--gold-ink) 88%, var(--text));
   font-size: var(--fs-chrome);
   font-weight: var(--fw-bold);
 }
@@ -666,11 +670,12 @@
 }
 .p369 .auth-input[aria-invalid="true"] { border-color: var(--coral); }
 .p369 .auth-input-wrap { position: relative; }
-.p369 .auth-input-wrap.has-toggle .auth-input { padding-inline-end: 48px; }
+.p369 .auth-input-wrap.has-toggle .auth-input { padding-inline-end: 52px; }
 .p369 .auth-input-toggle {
-  position: absolute; inset-inline-end: 6px; inset-block: 0; margin-block: auto;
+  position: absolute; inset-inline-end: 4px; inset-block: 0; margin-block: auto;
   display: inline-flex; align-items: center; justify-content: center;
-  inline-size: 36px; block-size: 36px;
+  /* 44×44 touch floor (was a 36px box — P4 sweep P1 on /auth at 390) */
+  inline-size: 44px; block-size: 44px;
   background: none; border: 0; border-radius: var(--r-md);
   color: var(--text-secondary); cursor: pointer;
 }
@@ -714,7 +719,13 @@
   display: grid; gap: var(--sp-3);
 }
 .p369 .auth-demo-hint-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-weight: var(--fw-semibold); }
-.p369 .auth-demo-hint-close { background: none; border: 0; cursor: pointer; color: var(--text-secondary); padding: 4px; }
+.p369 .auth-demo-hint-close {
+  background: none; border: 0; cursor: pointer; color: var(--text-secondary);
+  /* 44×44 touch floor (the 4px-padded mark measured 37×44 — P4 sweep P1) */
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none; /* the hint head is a flex row — without this the 44px box shrinks to 36 */
+  inline-size: 44px; block-size: 44px; padding: 0; margin-inline-start: auto;
+}
 .p369 .auth-demo-hint-body { color: var(--text-secondary); font-size: var(--fs-sm); margin: 0; }
 .p369 .auth-demo-hint-reopen {
   border: 1px dashed var(--border-strong); border-radius: var(--r-full);

@@ -20,7 +20,11 @@
  * Matrix for this cycle (CLI-overridable):
  *   pages      / (landing) · /auth (canonical login) · /404 (the
  *              designed not-found sheet; the `*` catch-all renders the
- *              same NotFoundPage component)
+ *              same NotFoundPage component) · /about (article band) ·
+ *              /app (T5 cards) · /legal/privacy (legal sheet) — the
+ *              three inner public layouts, added r369 after the contrast
+ *              audit found the article-index mark failing on ten public
+ *              pages this matrix could not see
  *   themes     light + dark — forced via the app's own mechanism
  *              (`<html data-theme>` + data-theme-swapping freeze, the
  *              footer-overlap.mjs proven pass; the zustand store only
@@ -94,7 +98,13 @@ const arg = (name, fallback) => {
   return i >= 0 && argv[i + 1] ? argv[i + 1] : fallback;
 };
 const has = (name) => argv.includes(`--${name}`);
-const PAGES = arg('pages', '/,/auth,/404').split(',').map((p) => p.trim()).filter(Boolean);
+/* r369: the public inner surface joined the matrix — the contrast audit
+ * found the article-index mark failing on ten public pages while this gate
+ * only watched three routes. The added three cover the three DISTINCT inner
+ * layouts (article band · T5 cards · legal sheet); /capabilities, /contact
+ * and the other legal sheets share the article band's components and ride
+ * the sweep's full PUBLIC lane. */
+const PAGES = arg('pages', '/,/auth,/404,/about,/app,/legal/privacy').split(',').map((p) => p.trim()).filter(Boolean);
 const THEMES = arg('themes', 'light,dark').split(',').map((t) => t.trim()).filter(Boolean);
 const VIEWPORTS = arg('viewports', '390x844,1280x800')
   .split(',').map((v) => {
@@ -119,6 +129,10 @@ const ROUTE_READY = {
   '/': 'main#main',
   '/auth': '.auth-card',     // the r369 auth card (AuthPage.tsx; .auth-shell retired)
   '/404': '.p369-t5',        // NotFoundPage r369 PublicShell root (.nf-shell retired; also the `*` catch-all)
+  /* the public inner pages mount PublicShell (.p369-nav is its always-on nav) */
+  '/about': '.p369-nav',
+  '/app': '.p369-nav',
+  '/legal/privacy': '.p369-nav',
 };
 
 mkdirSync(OUT, { recursive: true });

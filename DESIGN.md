@@ -126,6 +126,17 @@ counts the reader's own journey down the page (6 bands = 6 stars) — it
 describes the PAGE, never product data. Honest copy rule: the mockup is
 labelled a demonstration, and no product statistic is invented.
 
+**The split stage (desktop).** From 1200px wide and 720px tall (880 for
+the tall level band), and only while motion is allowed, the telling bands
+become two-column stages over a shared `220svh` runway: the headline
+seats while its subject flows past (story list, hand-off steps, showcase
+carousel, principles and roles), or both halves seat together and the
+band's own travel drives its scene (wallet, week, level path). Every other
+case — narrow, short, reduced motion — keeps the stacked flow, so no
+content is ever trapped behind a pin. Each stage sits on its own drawn
+ground: a funnel, a card stack, concentric rings, a dot constellation,
+painted from the tint tokens with no raster and no motion of their own.
+
 **The mascot** — «نجّوم», an original star character
 (`components/landing/r369/Mascot.tsx`), six poses (`hello`, `cheer`,
 `think`, `rest`, `wave`, `sleep`), token colours only, decorative by
@@ -177,6 +188,15 @@ tier-inked paints, and the press spring on Button. Brand assets (app
 icon, adaptive set, splash, favicon, the mark) carry the indigo
 cornerstone `#1E1A3C` on cream `#FBF6EC` in every target.
 
+**The mark.** The official kit lives in `shared/brand/ulara/` (mark, mono
+mark, dark mark, lockup, dark lockup, stacked, dark stacked, icon,
+favicon); `scripts/brand/build-app-icons.mjs` derives the PNG/app-icon/OG
+targets, and `frontend/src/brand/Logo.tsx` + `apps/mobile/src/brand/` are
+the ONE renderer per platform (the logo gate keeps it that way). Web
+loaders play the live mark — the U fills, the star pops and breathes — the
+mark holds its beat and replays on every route change, mobile boots on the
+same mark, and the transactional email header carries its PNG lockup.
+
 ## 10. What this section retires (do not resurrect)
 
 Radius 0 · shadow-less depth · the hairline/registration frame · the
@@ -185,9 +205,6 @@ mono-bracket index voice · the drafting/isometric/blueprint art systems
 pinned journey scene) · the grain film · the royal-only signal · the
 reference-site parity program. The old landing tree and its sheets are
 deleted in the r369 cleanup batch.
-
----
-> instructions.
 
 ---
 

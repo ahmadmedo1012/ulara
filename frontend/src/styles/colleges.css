@@ -1252,3 +1252,30 @@ a.comp-card {
     box-shadow: none;
   }
 }
+
+/* ── THE TRAIL LINE (r369 defect pass) ───────────────────────────────
+   The row's trailing badges (status · deadline · entries · prize) ride
+   the meta line on a wide screen. A phone cannot share that line with
+   the clamped description: the trail takes its own line under the
+   title and wraps inside it, instead of overflowing onto the prose —
+   the P4 STUDENT sweep's one P0 (text-on-text, 155px², at 390). */
+.cp-trail {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+}
+@media (max-width: 767px) {
+  .pf-row-line:has(> .pf-row-trailing > .cp-trail) {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+  .pf-row-line:has(> .pf-row-trailing > .cp-trail) > .pf-row-main {
+    flex: 1 1 100%;
+  }
+  .pf-row-line:has(> .pf-row-trailing > .cp-trail) > .pf-row-trailing {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+}
