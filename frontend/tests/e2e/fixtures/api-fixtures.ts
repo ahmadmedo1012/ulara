@@ -1526,8 +1526,10 @@ export const QUALITY_ALERTS = {
  * Same law: shapes verbatim from the source hooks, honest values. */
 
 export const ME_GAPS = [
-  { conceptId: 'cpt_e2e_1', conceptName: 'البرمجة الديناميكية', courseId: 'crs_e2e_algorithms', courseName: 'مقدمة في الخوارزميات', courseColor: '#7c3aed', level: 1, recommendedLectureId: 'lec_e2e_greedy', recommendedLectureTitle: 'الخوارزميات الجشعة' },
-  { conceptId: 'cpt_e2e_2', conceptName: 'التطبيع في قواعد البيانات', courseId: 'crs_e2e_db', courseName: 'قواعد البيانات', courseColor: '#0f766e', level: 2, recommendedLectureId: null, recommendedLectureTitle: null },
+  /* the gap filter is level < 0.6 (learning.routes) — a gap fixture above
+     it is a contradiction, and level*100 printed «100%»/«200%». */
+  { conceptId: 'cpt_e2e_1', conceptName: 'البرمجة الديناميكية', courseId: 'crs_e2e_algorithms', courseName: 'مقدمة في الخوارزميات', courseColor: '#7c3aed', level: 0.35, recommendedLectureId: 'lec_e2e_greedy', recommendedLectureTitle: 'الخوارزميات الجشعة' },
+  { conceptId: 'cpt_e2e_2', conceptName: 'التطبيع في قواعد البيانات', courseId: 'crs_e2e_db', courseName: 'قواعد البيانات', courseColor: '#0f766e', level: 0.52, recommendedLectureId: null, recommendedLectureTitle: null },
 ];
 
 export const ME_RESULTS = {
@@ -1907,8 +1909,11 @@ export const ME_MATRIX = [
     themeColor: '#7c3aed',
     offeringId: OFFERING_ID,
     concepts: [
-      { id: 'cpt_e2e_1', name: 'تحليل التعقيد', level: 3, attempts: 4 },
-      { id: 'cpt_e2e_2', name: 'الخوارزميات الجشعة', level: 2, attempts: 3 },
+      /* level is a 0..1 mastery fraction (backend: correct/attempts,
+         clamped) — NOT a 0..4 tier. The old 3/2/0 fixtures made the page
+         print «300%» and «200%», which the P4 number census caught. */
+      { id: 'cpt_e2e_1', name: 'تحليل التعقيد', level: 0.75, attempts: 4 },
+      { id: 'cpt_e2e_2', name: 'الخوارزميات الجشعة', level: 0.5, attempts: 3 },
       { id: 'cpt_e2e_3', name: 'البرمجة الديناميكية', level: 0, attempts: 1 },
     ],
   },
