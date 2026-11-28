@@ -116,7 +116,11 @@ const config: ExpoConfig = {
   userInterfaceStyle: "automatic",
   description: "أُلارا — نظام تشغيل الجامعة (تطبيق الجوال الرسمي)",
   backgroundColor: "#FBF6EC", // r369: cream --bg
-  primaryColor: "#2540D9",
+  // r371: the launcher/adaptive-icon tint is the canon brand PRIMARY
+  // (deep indigo, shared/design-tokens.json brand.primary). It was
+  // #2540D9 — the retired royal signal every r369 seat replaced; royal
+  // survives only as the info/link colour now.
+  primaryColor: "#1E1A3C",
   ios: {
     bundleIdentifier: "ly.ulara.app",
     supportsTablet: true,
@@ -190,12 +194,13 @@ const config: ExpoConfig = {
     ],
     ["expo-secure-store", {}],
     // R327 C3 — the push notification icon (the brand's white silhouette)
-    // + the royal accent for the Android status-bar tint (2026).
+    // + the brand-primary accent Android tints that icon with (r371:
+    // #1E1A3C, the canon primary — the retired #2540D9 royal is gone).
     [
       "expo-notifications",
       {
         icon: "./assets/images/notification-icon.png",
-        color: "#2540D9",
+        color: "#1E1A3C",
       },
     ],
     // R340 T-M5 (LR-001) — expo-navigation-bar for Android gesture-handle

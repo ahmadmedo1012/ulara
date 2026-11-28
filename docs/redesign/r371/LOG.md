@@ -72,3 +72,30 @@ grammar (`scripts/art/build-native.mjs` PALETTE + `check-art-colors.sh`
 allow-list, web `illustrations.css --r359-*`) still paints the retired
 graphite/royal world and the gate's allow-list forbids the r369 palette —
 re-keying it is a web+art change with its own gate, out of the mobile seat.
+## 02 — the identity drift, closed
+
+**Changed (no visual redesign, no token change — the tokens were already
+right):**
+- `apps/mobile/app.config.ts`: `primaryColor` `#2540D9` → `#1E1A3C`; the
+  `expo-notifications` Android tint `#2540D9` → `#1E1A3C`. Both are the
+  generated `brand.primary` (shared JSON), i.e. the launcher tint and the
+  notification glyph now paint the canon indigo instead of a colour the
+  design system retired to "info/link only".
+- `docs/mobile.md` §1 + §3: the identity paragraph and the semantic-layer
+  row now state the r369 canon (cream/indigo/one amber signal, the radius
+  ladder, royal = info/link only) — the old text told the next engineer
+  the accent is royal blue, which is exactly how the drift spread.
+- `apps/mobile/src/design/tokens.ts` header + `semantic.ts` seat comments:
+  same re-key (`radius 0`/`one royal signal`/`text-safe = #2540D9` → the
+  indigo/amber/soft-ladder truth the values already carried).
+- `apps/mobile/docs/CONTRACTS.md` rule 12: "Radius 0" → "the r369 radius
+  ladder" (xs 8 … 3xl 36, from the generated tokens, never a raw number),
+  keeping "no shadows, no gradients" binding. The old rule contradicted
+  the tokens the app has shipped since r369 and would have been cited to
+  un-round cards in a review.
+
+**Gates**: `tokens:check` PASS (generated files untouched — the source
+already carried these values) · fast lane green (typecheck · lint 0 errors ·
+jest 1550/1550 · both exports · bundle 7.51/7.50 of 8.00 MB) · no test
+asserted the retired hexes (`Logo.test.tsx` asserts fills do NOT contain
+`#2540D9` — still true).
