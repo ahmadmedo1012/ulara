@@ -3669,10 +3669,20 @@ html:not([data-theme='dark']) .w369-footer {
     mask-image: radial-gradient(circle at 50% 46%, var(--text) 0 55%, transparent 78%);
     -webkit-mask-image: radial-gradient(circle at 50% 46%, var(--text) 0 55%, transparent 78%);
   }
-  /* constellation: points of light, fading at the edges */
-  #levels.w369-band .w369-band-body::before {
-    background: radial-gradient(circle, color-mix(in srgb, var(--gold) 85%, transparent) 0 3px, transparent 3.5px) 0 0 / var(--sp-10) var(--sp-10);
-    mask-image: radial-gradient(ellipse at 50% 46%, var(--text) 0 45%, transparent 80%);
-    -webkit-mask-image: radial-gradient(ellipse at 50% 46%, var(--text) 0 45%, transparent 80%);
+  /* constellation: points of light on the pinned stage (the card below it is
+   * opaque, so a shape behind the body never showed), fading at the edges */
+  #levels.w369-band .w369-band-body::before { content: none; }
+  #levels.w369-band .w369-band-stage { isolation: isolate; }
+  #levels.w369-band .w369-band-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--gold) 90%, transparent) 0 2.5px, transparent 3px) 0 0 / var(--sp-10) var(--sp-10),
+      radial-gradient(circle, color-mix(in srgb, var(--gold) 45%, transparent) 0 1.5px, transparent 2px) calc(var(--sp-10) / 2) calc(var(--sp-10) / 2) / var(--sp-10) var(--sp-10);
+    mask-image: radial-gradient(ellipse at 50% 50%, var(--text) 0 38%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 50%, var(--text) 0 38%, transparent 78%);
   }
 }
