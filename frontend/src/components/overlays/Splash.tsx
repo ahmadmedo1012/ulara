@@ -12,8 +12,10 @@
  *  · paper ground — the theme-aware page token `var(--bg)` (tokens.css
  *    §3: --bg IS the page ground / paper; the no-flash theme script in
  *    index.html has already pinned data-theme before this paints).
- *  · ONE mark: <Logo variant="mark" size={96} tone="auto" animated /> —
- *    the stroke-drawing khatam (600–900 ms, the orange point last). The
+ *  · ONE mark: <Logo variant="mark" size={96} tone="auto" live /> —
+ *    the loading mark: the U fills as one stroke, the gold star pops in
+ *    and breathes, then it eases out and repeats. Reduced motion: the
+ *    static, filled mark. The
  *    real R323 Logo (frontend/src/brand/Logo.tsx) carries `data-logo`
  *    on its root svg itself — the overlap audit counts it there.
  *  · The root carries data-fullscreen-layer="splash".
@@ -67,7 +69,7 @@ export function Splash() {
         variant="mark"
         size={96}
         tone="auto"
-        animated={!snap.reducedMotion}
+        live={!snap.reducedMotion}
         className="mdk-splash-logo"
       />
     </div>

@@ -10,7 +10,7 @@ import { Logo } from '../brand';
 export function HydrationSplash() {
   return (
     <div className="hydration-splash" role="status" aria-label="جارٍ التحميل">
-      <Logo variant="mark" size={48} />
+      <Logo variant="mark" size={56} live />
     </div>
   );
 }

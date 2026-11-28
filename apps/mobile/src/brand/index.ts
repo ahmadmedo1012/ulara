@@ -22,6 +22,6 @@ export {
   MarkVesselLayer,
   AnimatedMarkVesselLayer,
   MarkStarLayer,
-  MARK_STAR_CENTER,
+  STAR_CENTER_FRACTION,
 } from "./layers";
 

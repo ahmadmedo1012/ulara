@@ -1899,9 +1899,8 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     <div className="w369-pre" data-leaving={leaving ? 'true' : 'false'} aria-hidden="true">
       <div className="w369-pre-burst">
         {/* r369 loader unification: the same animated mark the app's boot
-            splash draws (hairline vessel first, cornerstone last), not a
-            star burst. */}
-        <Logo variant="mark" size={72} animated />
+            splash fills (the U first, the gold star last, then it breathes). */}
+        <Logo variant="mark" size={72} live />
       </div>
       <p className="w369-pre-word">أُلارا</p>
     </div>

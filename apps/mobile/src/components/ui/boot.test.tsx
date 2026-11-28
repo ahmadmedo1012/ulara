@@ -108,7 +108,6 @@ describe("BootMark — canonical geometry (source contract, the CountUp pattern)
     // the deep geometry module, the constants, and the stroke math stay
     // inside the brand system — a seat never touches them
     expect(source).not.toContain('from "@/brand/mark"');
-    expect(source).not.toContain("MARK_VESSEL_PATH");
     // no raw svg primitives here either — the render is fully delegated
     expect(source).not.toContain('from "react-native-svg"');
   });

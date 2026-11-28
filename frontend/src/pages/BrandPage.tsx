@@ -317,6 +317,9 @@ export default function BrandPage(): React.JSX.Element {
         <div className="r323b-anim">
           <Logo variant="lockup" size={44} animated />
         </div>
+        <div className="r323b-anim" data-testid="brand-live">
+          <Logo variant="mark" size={96} live />
+        </div>
         <p>
           <code>animated</code> يرسم الحرف U بضربة واحدة ثم تظهر النجمة بدورة قصيرة؛ و
           <code>live</code> يضيف تنفّس النجمة لشاشات التحميل. تحت <code>prefers-reduced-motion</code> لا يتحرك

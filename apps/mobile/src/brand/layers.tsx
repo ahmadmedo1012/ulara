@@ -113,7 +113,7 @@ export function MarkStarLayer({ size, color }: { size: number; color: string }) 
 
 /** Star centre as fractions of the layer's canvas, for transform-origin
  * maths in animated seats. */
-export const MARK_STAR_CENTER = {
+export const STAR_CENTER_FRACTION = {
   fx: MARK_STAR.x / 64,
   fy: MARK_STAR.y / 64,
 } as const;

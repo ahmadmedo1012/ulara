@@ -15,10 +15,12 @@
  * count them) and role="img" + <title>.
  *
  * `animated` plays the construction once: the U draws as one stroke, then
- * the star pops in with a short turn. `live` adds a slow breathing loop on
- * the star for loading screens. Both are transform/opacity/stroke-offset
- * only (no layout), and under prefers-reduced-motion nothing animates: the
- * mark is simply there, complete.
+ * the star pops in with a short turn. `live` is the loading mark: the same
+ * construction on a loop. The U fills as one stroke, the star pops in and
+ * breathes while the mark holds, then both ease out and it starts again.
+ * Both are transform/opacity/stroke-offset only (no layout), and under
+ * prefers-reduced-motion nothing animates: the mark is simply there,
+ * complete and filled.
  */
 import { useId } from 'react';
 import type React from 'react';
@@ -84,28 +86,35 @@ export function Logo(props: {
   const kfVessel = `ulaV${uid}`;
   const kfWord = `ulaW${uid}`;
   const kfStar = `ulaS${uid}`;
-  const kfBreath = `ulaB${uid}`;
 
-  const vesselStyle: React.CSSProperties | undefined = animated
-    ? { strokeDasharray: 1, animation: `${kfVessel} var(--motion-duration-brand-draw-mark, 700ms) var(--brand-draw-ease, ease-out) both` }
+  const loopAnim = `var(--motion-duration-brand-loop) var(--brand-draw-ease) infinite both`;
+  const vesselStyle: React.CSSProperties | undefined = live
+    ? { strokeDasharray: 1, animation: `${kfVessel} ${loopAnim}` }
+    : animated
+    ? { strokeDasharray: 1, animation: `${kfVessel} var(--motion-duration-brand-draw-mark) var(--brand-draw-ease) both` }
     : undefined;
-  const starStyle: React.CSSProperties | undefined = animated
-    ? {
-        transformOrigin: '0px 0px',
-        animation: live
-          ? `${kfStar} var(--motion-duration-brand-pop, 450ms) var(--ease-linear, linear) 650ms both, ${kfBreath} 3200ms ease-in-out 1200ms infinite`
-          : `${kfStar} var(--motion-duration-brand-pop, 450ms) var(--ease-linear, linear) 650ms both`,
-      }
-    : undefined;
-  const wordStyle: React.CSSProperties | undefined = animated
-    ? { animation: `${kfWord} var(--motion-duration-brand-draw-word, 600ms) var(--brand-draw-ease, ease-out) 250ms both` }
+  const starStyle: React.CSSProperties | undefined = live
+    ? { transformOrigin: '0px 0px', animation: `${kfStar} ${loopAnim}` }
+    : animated
+      ? {
+          transformOrigin: '0px 0px',
+          animation: `${kfStar} var(--motion-duration-brand-pop) var(--ease-linear) 650ms both`,
+        }
+      : undefined;
+  const wordStyle: React.CSSProperties | undefined = animated && !live
+    ? { animation: `${kfWord} var(--motion-duration-brand-draw-word) var(--brand-draw-ease) 250ms both` }
     : undefined;
 
+  const vesselFrames = live
+    ? `@keyframes ${kfVessel}{0%{stroke-dashoffset:1.07;opacity:1}38%{stroke-dashoffset:0;opacity:1}82%{stroke-dashoffset:0;opacity:1}94%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1.07;opacity:0}}`
+    : `@keyframes ${kfVessel}{0%{stroke-dashoffset:1.07;opacity:1}100%{stroke-dashoffset:0;opacity:1}}`;
+  const starFrames = live
+    ? `@keyframes ${kfStar}{0%,30%{opacity:0;transform:scale(0.2) rotate(-120deg)}41%{opacity:1;transform:scale(1.18) rotate(8deg)}47%{opacity:1;transform:scale(1) rotate(0)}60%{transform:scale(1.1) rotate(6deg)}74%{transform:scale(1) rotate(0)}84%{opacity:1;transform:scale(1) rotate(0)}94%{opacity:0;transform:scale(0.6) rotate(0)}100%{opacity:0;transform:scale(0.2) rotate(-120deg)}}`
+    : `@keyframes ${kfStar}{0%{opacity:0;transform:scale(0) rotate(-120deg)}60%{opacity:1;transform:scale(1.18) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}`;
   const styleTag = animated ? (
     <style>{
-      `@keyframes ${kfVessel}{0%{stroke-dashoffset:1;opacity:0}4%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}` +
-      `@keyframes ${kfStar}{0%{opacity:0;transform:scale(0) rotate(-120deg)}60%{opacity:1;transform:scale(1.18) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}` +
-      `@keyframes ${kfBreath}{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.1) rotate(6deg)}}` +
+      vesselFrames +
+      starFrames +
       `@keyframes ${kfWord}{from{opacity:0}to{opacity:1}}` +
       '@media (prefers-reduced-motion:reduce){.ula-logo *{animation:none !important}}'
     }</style>

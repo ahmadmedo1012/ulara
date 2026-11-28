@@ -310,6 +310,7 @@
     --motion-duration-brand-draw-mark: 700ms; /* the vessel draws first */
     --motion-duration-brand-draw-word: 600ms; /* the wordmark follows */
     --motion-duration-brand-pop:        150ms; /* the cornerstone pops */
+    --motion-duration-brand-loop:      3400ms; /* the loading mark: fill, hold, ease out, repeat */
     --brand-draw-ease:                  cubic-bezier(0.6, 0, 0.2, 1);
 
     /* R329 (gate:clean, resolving 4-A11 P1-3): the `all` rung is

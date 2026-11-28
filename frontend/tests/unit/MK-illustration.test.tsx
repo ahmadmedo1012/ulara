@@ -62,7 +62,12 @@ describe('<BrandLoader>', () => {
     render(<BrandLoader label="جارٍ تحميل لوحتك…" />);
     const node = screen.getByRole('status');
     expect(node).toHaveAttribute('aria-label', 'جارٍ تحميل لوحتك…');
-    expect(node.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    /* the visual run (the live logo + the counter) sits inside an aria-hidden frame */
+    const frame = node.querySelector('.mk-loader-frame');
+    expect(frame?.getAttribute('aria-hidden')).toBe('true');
+    expect(frame?.querySelector('svg[data-logo="mark"]')).not.toBeNull();
+    /* live: the star loops */
+    expect(frame?.querySelector('g[style*="infinite"]')).not.toBeNull();
   });
 
   it('defaults to 32px and honours an explicit size', () => {

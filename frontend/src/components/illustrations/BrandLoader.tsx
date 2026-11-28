@@ -16,12 +16,9 @@
  *     already owns the single status announcement (e.g. the shell's
  *     ServerWakePill): the mark renders fully aria-hidden with no
  *     role — the caller's outer live region is the only voice.
- *   - r313 reference-loader grammar (the reference's loading instrument,
- *     reduced to an indeterminate mark): a 1px guide track
- *     (#B3B3AF via --grid-line) carrying TWO 1px signal segments
- *     gliding in opposite directions (the loading-progress
- *     item-top/item-bot pair), with a Geist Mono elapsed counter
- *     (MM:SS, tabular, the reference's #C43E16 counter ink) beneath.
+ *   - the loading mark is the brand's live logo (the U fills, the gold
+ *     star pops and breathes, then it repeats) with a Geist Mono elapsed
+ *     counter (MM:SS, tabular) beneath.
  *     The counter measures REAL elapsed time — the honest
  *     indeterminate counterpart of the reference's asset-gated
  *     percentage; it never fabricates progress. Everything visual is
@@ -35,6 +32,7 @@
  *     the band spans size × 3 and the counter rides beneath it.
  */
 import { useEffect, useState, type CSSProperties } from 'react';
+import { Logo } from '../../brand/Logo';
 import '../../styles/illustrations.css';
 
 export interface BrandLoaderProps {
@@ -87,27 +85,12 @@ export function BrandLoader({ label, size = 32, decorative = false, className }:
       {/* The instrument frame — every visual run is decoration; the
           Arabic label (or the owning surface) is the only voice. */}
       <span className="mk-loader-frame" aria-hidden="true">
-        {/* The 1px band: guide track + the two gliding signal items
-            (viewBox units — the sweep scales with the rendered width).
-            allow-emoji: bespoke loading mark (mk-ill state-graphics
-            kit) — not UI iconography. */}
-        <svg
-          viewBox="0 0 96 4"
-          width="100%"
-          height="4"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          focusable="false"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {/* the quiet track — the reference's #B3B3AF guide grey */}
-          <rect x="0" y="1.5" width="96" height="1" fill="var(--grid-line)" />
-          {/* the leading signal item — glides with the reading flow */}
-          <rect className="mk-loader-item mk-loader-item--lead" x="-30" y="1.5" width="30" height="1" fill="var(--accent)" />
-          {/* the trailing item — half a phase behind, against the flow
-              (the reference's dual-direction marquee pair) */}
-          <rect className="mk-loader-item mk-loader-item--trail" x="-10" y="1.5" width="10" height="1" fill="var(--accent)" />
-        </svg>
+        {/* The live mark: the U fills as one stroke, the gold star pops
+            and breathes, then it repeats (the brand's loading mark).
+            Static and filled under prefers-reduced-motion. */}
+        <span className="mk-loader-mark">
+          <Logo variant="mark" size={size} live />
+        </span>
         {/* the mono counter — the reference's instrument voice
             (Geist Mono, tabular, signal ink); LTR digits never
             bidi-flip inside the RTL page. */}

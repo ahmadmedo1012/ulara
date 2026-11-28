@@ -60,7 +60,7 @@ export function SlowServerCard({ onRetry, rotateMs = ROTATE_MS }: SlowServerCard
   return (
     <div className="mdk-slow-server" data-fullscreen-layer="slow-server" role="status" aria-live="polite">
       <div className="mdk-slow-server-card">
-        <Logo variant="mark" size={40} tone="auto" className="mdk-slow-server-logo" />
+        <Logo variant="mark" size={40} tone="auto" live className="mdk-slow-server-logo" />
         <p className="mdk-slow-server-line">{STATUS_LINES[lineIndex] ?? STATUS_LINES[0]}</p>
         <button
           type="button"

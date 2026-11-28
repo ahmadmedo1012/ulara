@@ -42,11 +42,17 @@ describe('renderEmailShell (the brand RTL shell)', () => {
   it('is RTL, table-based, inline-styled, image-free, gradient-free', () => {
     const html = renderEmailShell({ title: 'عنوان', bodyHtml: '<p>نص</p>', ctaLabel: 'زر', ctaUrl: 'https://x.ly' });
     expect(html).toContain('dir="rtl"');
-    expect(html).toContain('#F5F1E8');
-    expect(html).toContain('#2540D9');
+    expect(html).toContain('#FBF6EC');
+    expect(html).toContain('#1E1A3C');
     expect(html).not.toContain('<style');
     expect(html).not.toContain('<img');
     expect(html.toLowerCase()).not.toContain('linear-gradient');
+  });
+
+  it('carries the official logo lockup (hosted PNG) in the header when the app origin is known', () => {
+    const html = renderEmailShell({ title: 'عنوان', bodyHtml: '<p>نص</p>', baseUrl: 'https://ulara.ly/' });
+    expect(html).toContain('<img src="https://ulara.ly/brand/email-lockup.png"');
+    expect(html).toContain('alt="أُلارا"');
   });
 
   it('omits the CTA row when no url is given', () => {

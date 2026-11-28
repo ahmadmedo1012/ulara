@@ -40,7 +40,7 @@ import {
 } from "react-native";
 import {
   AnimatedMarkVesselLayer,
-  MARK_STAR_CENTER,
+  STAR_CENTER_FRACTION,
   MarkStarLayer,
   MarkVesselLayer,
 } from "@/brand";
@@ -182,8 +182,8 @@ export function BootMark({ size = 120 }: { size?: number }) {
   }
 
   /* the star pops over the last quarter of the draw, about its own centre */
-  const dx = (MARK_STAR_CENTER.fx - 0.5) * size;
-  const dy = (MARK_STAR_CENTER.fy - 0.5) * size;
+  const dx = (STAR_CENTER_FRACTION.fx - 0.5) * size;
+  const dy = (STAR_CENTER_FRACTION.fy - 0.5) * size;
   const starOpacity = draw.interpolate({ inputRange: [0, 0.75, 1], outputRange: [0, 0, 1] });
   const popScale = draw.interpolate({ inputRange: [0, 0.75, 1], outputRange: [0.4, 0.4, 1] });
   const popTurn = draw.interpolate({ inputRange: [0, 0.75, 1], outputRange: ["-90deg", "-90deg", "0deg"] });
