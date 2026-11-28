@@ -559,11 +559,11 @@ const pageMetricsSrc = (curWidth: number): string => `(function () {
          «٪» directly after a LATIN digit is the documented spelling (commit
          1c6b4e81: «٪ kept after Latin digits») — including the split case,
          the sign in its own element beside the number — and the Arabic
-         conjunction «و» binds to a following number with no space («و72»). */
+         conjunction «و» standing alone (start or after a space) binds to a following number with no space («و72»); a و ending a longer word does not qualify. */
       const policy =
         /^[٪٬٫\\s]+$/.test(t) && /[0-9]\\s*[٪٬٫]/.test(el.parentElement?.textContent || '')
           ? ''
-          : t.replace(/(\\d)٪/g, '$1').replace(/و(?=\\d)/g, '');
+          : t.replace(/(\\d)٪/g, '$1').replace(/(^|\\s)و(?=\\d)/g, '$1');
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden') continue;
       if (/\\b(NaN|undefined|null|Infinity)\\b|\\[object |NaN%|%NaN/.test(t)) bad.push(t.slice(0, 40));
@@ -679,6 +679,8 @@ async function main() {
       byLane.set(r.role, list);
     }
     lanes = (args.lane ? [args.lane] : [...LANES]).map((lane) => ({ lane, routes: byLane.get(lane) ?? [] }));
+    // --only also narrows the full plan (debug one route, as in slice mode)
+    if (args.only) lanes = lanes.map((l) => ({ ...l, routes: l.routes.filter((r) => r.route === args.only) }));
     lanes = lanes.filter((l) => l.routes.length > 0);
     if (lanes.length === 0) fail('the requested lane(s) hold no derived routes', 2);
   }
