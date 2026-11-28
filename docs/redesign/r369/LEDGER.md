@@ -600,3 +600,33 @@ seen: 30 axe contrast nodes on ten public pages and 4 small-tap findings on
 Still open (design calls, not defects): the landing is 19.2k tall against the
 reference's 25.5k; the reference's inner-page page-by-page comparison is done
 for the families that exist, not claimed for the rest.
+
+### The six-lane sweep (the authed product, measured)
+
+With the public surface clean, the same instrument ran the five authenticated
+lanes at 390/1440 light: PUBLIC 72 · STUDENT 82 · TEACHER 42 · ADMIN 66 ·
+QUALITY 20 · OWNER 28 = **310 cells**. It found 1 P0 + 6 P1, all fixed in
+place:
+
+- `/competitions` @390 (STUDENT lane): the row's trailing badges overflowed
+  onto the clamped description (155px² of ink-on-ink). `.cp-trail` is now a
+  wrapping inline-flex run and, below 768, the meta takes the full row width
+  with the trail on its own line under the title.
+- `/settings` + `/student/{downloads,jobs,library}` @390: `.btn.sm` measured
+  36px inside tables. Below 640 the sg-table fallback turns every row into a
+  labelled CARD, so the dense in-table register no longer applies — row
+  actions take the 44px floor there.
+- `/student/matrix` printed «300%» and «200%»: the e2e corpus carried mastery
+  as a 0..4 tier while the API sends a 0..1 fraction (the backend clamps
+  correct/attempts). ME_MATRIX → 0.75/0.5/0, ME_GAPS → 0.35/0.52 (a gap is
+  `level < 0.6` by definition).
+- `/teacher/profile` mixed «٤» with «212» on one line — the corpus note now
+  speaks one numeral register.
+- `/owner/feedback` printed a raw crash string. An error inbox legitimately
+  PRINTS diagnostics, so the message carries `data-diagnostic` and the
+  census reads past marked transcripts instead of calling the transcript a
+  broken value.
+
+After the fixes every lane reads **0 P0 / 0 P1** (310 cells); the residual P2
+is the documented radius/shadow inventory.
+

@@ -2074,7 +2074,9 @@ export const TEACHER_FULL_PROFILE = {
   publications: [{ title: 'جدولة المهام في الأنظمة الموزّعة', venue: 'مجلة الهندسة', year: 2023, url: undefined }],
   awards: [],
   profileImageUrl: null,
-  officeLocation: 'مبنى ٤ — مكتب 212',
+  /* one numeral register per string — the corpus speaks Latin digits
+     elsewhere (the P4 number census flags Arabic+Latin mixes). */
+  officeLocation: 'مبنى 4 — مكتب 212',
   officeHours: 'الأحد والثلاثاء ١٠–١٢',
   websiteUrl: null,
   subjectKeywords: ['خوارزميات', 'هندسة برمجيات'],

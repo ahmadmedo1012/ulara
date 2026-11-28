@@ -152,7 +152,10 @@ function ClientErrorCard({ row }: { row: ClientErrorRow }) {
           {row.appVersion ? ` · إصدار ${row.appVersion}` : ''} · {formatDate(row.createdAt, { day: 'numeric', month: 'short' })}
         </span>
       </div>
-      <p className="fb-row-note" dir="auto">{row.message}</p>
+      {/* the crash message is a DIAGNOSTIC transcript — a real error string
+          ("Cannot read properties of undefined…") belongs on this surface,
+          so the number census reads past it (data-diagnostic). */}
+      <p className="fb-row-note" dir="auto" data-diagnostic>{row.message}</p>
       <div className="fb-status-actions">
         <button type="button" className="btn ghost sm" onClick={() => setShowStack((v) => !v)}>
           {showStack ? 'إخفاء التفاصيل' : 'التفاصيل'}

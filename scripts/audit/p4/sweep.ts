@@ -550,7 +550,10 @@ const pageMetricsSrc = (curWidth: number): string => `(function () {
       const n = tw.currentNode;
       const el = n.parentElement;
       const t = (n.textContent || '').trim();
-      if (!el || !t || el.closest('script,style,noscript,[hidden],[aria-hidden="true"],.visually-hidden,.sr-only')) continue;
+      /* [data-diagnostic] marks a transcript that legitimately PRINTS raw
+         runtime text (the owner inbox's crash messages) — the census reads
+         past it rather than calling the diagnostic a defect. */
+      if (!el || !t || el.closest('script,style,noscript,[hidden],[aria-hidden="true"],.visually-hidden,.sr-only,[data-diagnostic]')) continue;
       /* the policy-sanctioned spellings, stripped before the census so the
          inventory keeps pointing at defects and not at the house style:
          «٪» directly after a LATIN digit is the documented spelling (commit
