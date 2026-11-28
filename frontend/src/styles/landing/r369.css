@@ -3605,3 +3605,58 @@ html:not([data-theme='dark']) .w369-footer {
     transition: none;
   }
 }
+
+
+/* ── drawn backdrop shapes (the reference's per-band object staging) ──
+ * Behind each pinned subject a large drawn shape sits on the band's own
+ * wash: a funnel (stars), a card stack (progress), concentric rings
+ * (rewards), a dot constellation (levels). Built from the tint tokens, no
+ * motion of its own (the sticky seat carries it), and purely decorative. */
+@media (min-width: 1200px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  :is(#stars, #progress, #rewards, #levels).w369-band .w369-band-body {
+    position: relative;
+    isolation: isolate;
+  }
+  :is(#stars, #progress, #rewards, #levels).w369-band .w369-band-body::before {
+    content: '';
+    position: sticky;
+    inset-block-start: var(--sp-9);
+    display: block;
+    block-size: 78svh;
+    margin-block-end: -78svh;
+    z-index: -1;
+    pointer-events: none;
+    inline-size: 100%;
+    max-inline-size: 46rem;
+    margin-inline: auto;
+  }
+  /* funnel: stars pour into one point */
+  #stars.w369-band .w369-band-body::before {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 30%, transparent), color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 6%, transparent));
+    clip-path: polygon(2% 6%, 98% 6%, 64% 94%, 36% 94%);
+  }
+  /* card stack: three offset sheets */
+  #progress.w369-band .w369-band-body::before {
+    inline-size: 74%;
+    block-size: 58svh;
+    margin-block-end: -58svh;
+    margin-block-start: var(--sp-6);
+    border-radius: var(--r-xl);
+    background: color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 22%, var(--bg));
+    box-shadow:
+      var(--sp-5) var(--sp-5) 0 calc(var(--sp-1) * -1) color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 16%, var(--bg)),
+      var(--sp-9) var(--sp-9) 0 calc(var(--sp-2) * -1) color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 10%, var(--bg));
+  }
+  /* rings: a streak radiates from the flame */
+  #rewards.w369-band .w369-band-body::before {
+    background: repeating-radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 34%, transparent) 0 2px, transparent 2px var(--sp-9));
+    mask-image: radial-gradient(circle at 50% 46%, #000 0 55%, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 0 55%, transparent 78%);
+  }
+  /* constellation: points of light, fading at the edges */
+  #levels.w369-band .w369-band-body::before {
+    background: radial-gradient(circle, color-mix(in srgb, var(--gold) 85%, transparent) 0 3px, transparent 3.5px) 0 0 / var(--sp-10) var(--sp-10);
+    mask-image: radial-gradient(ellipse at 50% 46%, #000 0 45%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #000 0 45%, transparent 80%);
+  }
+}
