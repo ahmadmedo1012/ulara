@@ -36,7 +36,7 @@ const EXIT_FALLBACK_MS = 240;
 /** The loading mark's beat (the U fills, the star pops) lands at ~1.6 s of
  *  its 3.4 s loop: the splash never leaves before it, so it is never a
  *  flash-and-gone. Reduced motion and the hermetic e2e opt-out skip it. */
-export const SPLASH_MIN_VISIBLE_MS = 1750;
+const SPLASH_MIN_VISIBLE_MS = 1750;
 
 function minVisibleMs(reduced: boolean): number {
   if (reduced) return 0;

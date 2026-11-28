@@ -31,6 +31,7 @@ import { Glyph, type GlyphName } from '../../icons';
 import { ROUTES } from '../../../lib/routes';
 import { ThemeToggle } from '../../layout/ThemeToggle';
 import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
+import { useMobileMenu } from './useMobileMenu';
 import { Logo } from '../../../brand';
 
 /* ─────────────────────────── motion helpers ─────────────────────────── */
@@ -376,24 +377,8 @@ const NAV_LINKS: readonly NavLink[] = [
 ];
 
 export function LandingNav() {
-  const [open, setOpen] = useState(false);
-  /* the menu stays mounted through its close animation (open → closing → gone) */
-  const [mounted, setMounted] = useState(false);
+  const { open, mounted, toggle, burgerRef, state } = useMobileMenu();
   const active = useActiveStage();
-  const burgerRef = useRef<HTMLButtonElement | null>(null);
-  const closeTimer = useRef(0);
-  const toggle = useCallback((next: boolean) => {
-    window.clearTimeout(closeTimer.current);
-    setOpen(next);
-    if (next) setMounted(true);
-    else closeTimer.current = window.setTimeout(() => setMounted(false), 220);
-  }, []);
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
-  const close = useCallback(() => {
-    toggle(false);
-    // the a11y contract: focus returns to the control that opened it
-    burgerRef.current?.focus();
-  }, [toggle]);
   /* the open menu owns the scroll: the page never moves behind it
    * (the shared ref-counted lock, so a nested overlay cannot drop it). */
   useEffect(() => {
@@ -401,11 +386,6 @@ export function LandingNav() {
     acquireScrollLock('landing-mobile-menu');
     return () => releaseScrollLock('landing-mobile-menu');
   }, [open]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [close]);
   return (
     <header className="w369-nav">
       <ScrollRail />
@@ -442,7 +422,7 @@ export function LandingNav() {
       </div>
 
       {mounted && (
-        <div className="w369-mobile-menu" id="w369-mobile-menu" data-state={open ? 'open' : 'closing'}>
+        <div className="w369-mobile-menu" id="w369-mobile-menu" data-state={state}>
           {[...NAV_LINKS, ...MOBILE_EXTRA].map((l) => (
             l.external
               ? <Link key={l.href} to={l.href} className="w369-mobile-link" onClick={() => toggle(false)}>{l.label}</Link>

@@ -6,7 +6,7 @@
  * same footer, the same skip link, the same theme control. The landing
  * keeps its own stage navigator; these pages get the public register.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Glyph } from '../../../icons';
 import { Logo } from '../../../../brand';
@@ -18,6 +18,7 @@ import { Footer } from '..';
    every inner page — the kit sheet then adds the T1–T5 blocks. */
 import '../../../../styles/landing/r369.css';
 import '../../../../styles/landing/r369-pages.css';
+import { useMobileMenu } from '../useMobileMenu';
 
 
 const PAGE_LINKS = [
@@ -30,17 +31,7 @@ const PAGE_LINKS = [
 ] as const;
 
 function PublicNav() {
-  const [open, setOpen] = useState(false);
-  const burgerRef = useRef<HTMLButtonElement | null>(null);
-  const close = useCallback(() => {
-    setOpen(false);
-    burgerRef.current?.focus();
-  }, []);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [close]);
+  const { open, mounted, toggle, burgerRef, state } = useMobileMenu();
   return (
     <header className="w369-nav p369-nav">
       <div className="w369-nav-inner">
@@ -71,20 +62,20 @@ function PublicNav() {
           aria-expanded={open}
           aria-controls="p369-mobile-menu"
           aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => toggle(!open)}
         >
           <Glyph name={open ? 'close' : 'menu'} size={22} />
         </button>
       </div>
 
-      {open && (
-        <div className="w369-mobile-menu" id="p369-mobile-menu">
+      {mounted && (
+        <div className="w369-mobile-menu" id="p369-mobile-menu" data-state={state}>
           <Link to={ROUTES.root} className="w369-mobile-link">الصفحة الرئيسية</Link>
           {PAGE_LINKS.map((l) => (
-            <Link key={l.to} to={l.to} className="w369-mobile-link" onClick={() => setOpen(false)}>{l.label}</Link>
+            <Link key={l.to} to={l.to} className="w369-mobile-link" onClick={() => toggle(false)}>{l.label}</Link>
           ))}
-          <Link to="/about" className="w369-mobile-link" onClick={() => setOpen(false)}>عن أُلارا</Link>
-          <Link to="/contact" className="w369-mobile-link" onClick={() => setOpen(false)}>التواصل</Link>
+          <Link to="/about" className="w369-mobile-link" onClick={() => toggle(false)}>عن أُلارا</Link>
+          <Link to="/contact" className="w369-mobile-link" onClick={() => toggle(false)}>التواصل</Link>
           <div
             className="w369-mobile-theme"
             onClick={(e) => e.stopPropagation()}
@@ -94,10 +85,10 @@ function PublicNav() {
             <ThemeToggle />
           </div>
           <div className="w369-mobile-cta">
-            <Link to={ROUTES.authRegister} className="w369-btn w369-btn-primary" onClick={() => setOpen(false)}>
+            <Link to={ROUTES.authRegister} className="w369-btn w369-btn-primary" onClick={() => toggle(false)}>
               أنشئ حسابك
             </Link>
-            <Link to={ROUTES.auth} className="w369-btn w369-btn-ghost" onClick={() => setOpen(false)}>
+            <Link to={ROUTES.auth} className="w369-btn w369-btn-ghost" onClick={() => toggle(false)}>
               تسجيل الدخول
             </Link>
           </div>

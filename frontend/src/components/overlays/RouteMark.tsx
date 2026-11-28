@@ -14,7 +14,7 @@ import { useLocation } from 'react-router-dom';
 import { Logo } from '../../brand/Logo';
 import { getSnapshot } from '../../lib/loaderOrchestrator';
 
-export const ROUTE_MARK_VISIBLE_MS = 900;
+const ROUTE_MARK_VISIBLE_MS = 900;
 const FADE_MS = 240;
 
 function allowed(): boolean {
