@@ -1,0 +1,74 @@
+# r371 — MOBILE SPECIALIST · LOG
+
+One short entry per part: what changed → gates → commit. Round docs:
+`docs/mobile.md` (Arabic platform doc) · `apps/mobile/docs/CONTRACTS.md`
+(hard rules) · `apps/mobile/README.md` (recipes).
+
+Branch: `r371/mobile-app` (cut from `origin/r369/new-identity` @ d91604c4).
+
+## 01 — the fast lane, locally
+
+**Problem.** `mobile.yml` triggers on `main` push / PR / dispatch only. On a
+working branch (`r369/…`, `r371/…`) the Lane A job never runs, so a red
+typecheck, a broken export or a bundle-budget breach is invisible until
+after merge. Measured on the cut: `npm run typecheck` failed on two modules
+(`@expo-google-fonts/baloo-bhaijaan-2`, `expo-audio`) because the local
+`node_modules` predated the r369 dependency changes — nobody had run the
+mobile gates on this tree.
+
+**Fix.** `apps/mobile/scripts/fast-lane.sh` = the `mobile-gates` job, step
+for step (typecheck · `expo lint --max-warnings 999` · contract-check ·
+tokens:check + app-icon/splash byte checks · `api:types` regen + git diff ·
+`npm test -- --ci` · `expo export` android+ios · the 8 MB/platform budget
+with the same per-platform chunk measurement). One PASS/FAIL line per gate,
+full log per gate in `/tmp/fast-lane-<gate>.log`, non-zero exit only when a
+gate failed. `--tests` runs jest alone.
+
+**Two local-vs-CI traps it now encodes** (both measured here):
+- `expo lint` runs eslint with `--cache=true --cache-location=.expo/cache/eslint`.
+  A cache written while `node_modules` was mid-install replays stale
+  `import/no-unresolved` errors forever (7 phantom errors on
+  `src/design/fonts.ts` — same file lints clean alone). The script clears
+  that cache first; a CI runner is always cold.
+- The workflow sums `_expo/static/js/<platform>/*`: an export racing a
+  second export into the same directory doubles the measurement
+  (14.95 MB seen = two .hbc chunks). Sequential runs, fresh dirs.
+
+**Measured (clean tree, deps reinstalled with `npm ci`):**
+typecheck PASS · lint 0 errors / 73 warnings · contract-check PASS ·
+tokens:check PASS · api-types no drift · jest 59 suites / 1550 tests PASS ·
+export android PASS · export ios PASS · **bundle android 7.50 MB / 8.00 ·
+ios 7.50 MB / 8.00** (7.87 MB decimal, 94 % of the budget — see item 14).
+
+**One flake seen, and why it is not the gate's:** in 5 full jest runs, 1 failed
+(`bulk-import` "Test suite failed to run" — a timing animation re-entered
+after the module registry reset, `Easing.default` undefined). The red run
+overlapped a concurrent `expo export` on this 2-CPU box; jest alone is
+3/3 green (1550/1550 each) and the lane's own run is green. Logged, not
+papered over: the render net mounts 112 routes with real RN animated
+timers, so it is load-sensitive. Do not run the lane beside a second
+export/build on this machine.
+
+## drift found while reading the identity docs (evidence, not opinion)
+
+`shared/design-tokens.json` is the r369 canon (cream `#FBF6EC` · indigo
+`#1E1A3C` · amber `#F29A1F` · soft radius ladder), and
+`apps/mobile/src/design/tokens.generated.ts` MATCHES it (`accent:
+#1E1A3C`, `gold: #F29A1F`, `radius.xs 8 … 3xl 36`). The drift is around
+the tokens:
+
+| where | says | truth |
+|---|---|---|
+| `docs/mobile.md` §1 | «ورق/حبر/أزرق ملكي … `accent` = `#2540D9`» | the r369 warm canon; royal survives only as info/link |
+| `docs/mobile.md` §3 | «الإشارة = الأزرق الملكي `#2540D9`» | `accent = #1E1A3C`, amber is the reward signal |
+| `apps/mobile/app.config.ts` | `primaryColor` + notification `color` = `#2540D9` | canon indigo `#1E1A3C` |
+| `src/design/tokens.ts` header | «radius 0, one royal signal» | soft radius ladder, indigo accent + amber signal |
+| `src/design/semantic.ts` comments | «THE royal — light #2540D9» | values already come from `ds` (indigo); comments lag |
+| `apps/mobile/docs/CONTRACTS.md` rule 12 | «radius 0 / no shadows» | r369 radius ladder is canon; no-shadow + no-gradient still binds |
+
+Fixed in part 02 (config + docs + comments only — the tokens themselves
+need no change). NOT touched, logged for the brand lane: the r359 art
+grammar (`scripts/art/build-native.mjs` PALETTE + `check-art-colors.sh`
+allow-list, web `illustrations.css --r359-*`) still paints the retired
+graphite/royal world and the gate's allow-list forbids the r369 palette —
+re-keying it is a web+art change with its own gate, out of the mobile seat.
