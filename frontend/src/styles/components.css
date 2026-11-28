@@ -767,6 +767,31 @@
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  ALERT ROW                                                     ║
      ╚═══════════════════════════════════════════════════════════════╝ */
+  /* r369 dashboards: the row anatomy was unstyled (icon stacked above
+     the text). Leading marker, then the body column; hairline between
+     rows, no card of its own. Logical properties, tokens only. */
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    padding-block: var(--sp-3);
+    border-block-end: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
+    min-inline-size: 0;
+  }
+  .alert:last-child { border-block-end: 0; }
+  .alert-dot {
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    margin-block-start: var(--sp-2);
+    border-radius: var(--r-full);
+    background: var(--text-muted);
+  }
+  .alert-body { flex: 1; min-inline-size: 0; }
+  .alert-title { font-weight: var(--fw-semibold); color: var(--text-strong); }
+  .alert-desc { color: var(--text-muted); margin-block-start: var(--sp-0-5); }
+  .alert-time { color: var(--text-muted); margin-block-start: var(--sp-1); font-size: var(--fs-sm); }
+
   /* r148 (AUDIT-2 L4): .alert:hover كان يضيء صف تنبيه ساكنًا — الحذف. */
   .alert.red    .alert-dot { background: var(--danger); }
   /* 5-D1 (A11 P2-4): --warning #D6A330 on the white .alert card
