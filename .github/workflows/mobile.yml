@@ -76,7 +76,7 @@ on:
       # fingerprint moves, so an ordinary JS push on a branch never
       # queues an hour-long Gradle build (the r342 lane contract holds).
       - 'r369/**'
-      - 'r37/**'
+      - 'r37*/**'
     paths:
       - 'apps/mobile/**'
       - 'shared/**'
