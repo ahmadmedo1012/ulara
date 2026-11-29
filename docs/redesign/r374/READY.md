@@ -43,7 +43,7 @@ Agent: local (web). Remote agent owns mobile / backend / CI / branch ops.
 | `tsc -b` (frontend) | clean |
 | `npm run build -w frontend` | pass |
 | bundle gate | **852.0 KB gz total ≤ 878** · entry 50.8 ≤ 92 · pdf 95.4 ≤ 110 |
-| frontend vitest | 3045/3046 pass; the one failure (`r369-icons.test.ts` pinning `icon:'trophy'`) was re-pinned to the new intent and re-run green (9/9) |
+| frontend vitest | **3046/3046 pass, 253 files** (the one failure — `r369-icons.test.ts` pinning `icon:'trophy'` — was re-pinned to the new intent, then the FULL suite was re-run green) |
 | numbers.test.ts | 25/25 |
 | sound-quiet-routes.test.ts | 7/7 |
 | overlap audit | 0 on the 5 pages listed above; see residual below |
