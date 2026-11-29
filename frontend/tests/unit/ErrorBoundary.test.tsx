@@ -17,7 +17,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
-import { ErrorBoundary, RouteErrorBoundary } from '../../src/components/ErrorBoundary';
+import { ErrorBoundary, RouteErrorBoundary, isChunkLoadError } from '../../src/components/ErrorBoundary';
 
 // JSX namespace for renderInRouter's parameter type (verbatimModuleSyntax).
 import type React from 'react';
@@ -138,3 +138,38 @@ describe('RouteErrorBoundary — recovery on navigation (no reload)', () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 });
+
+/* r371 — an offline navigation to a route whose chunk was never loaded
+ * fails on a CSS preload first, and Vite's phrasing («Unable to preload
+ * CSS for …») is not a browser dynamic-import message: it fell through to
+ * the generic crash copy, telling an offline reader the app was broken.
+ * Measured live at 390×844 on the production build. */
+function ChunkThrower(): never {
+  throw new Error('Unable to preload CSS for /assets/CollegePages-BYZJ_zWZ.css');
+}
+
+describe('r371 — a chunk-load failure is diagnosed as a network miss', () => {
+  const renderInRouter = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
+
+  it('isChunkLoadError knows every browser phrasing plus Vite’s preload rejection', () => {
+    expect(isChunkLoadError(new Error('Failed to fetch dynamically imported module: /a.js'))).toBe(true);
+    expect(isChunkLoadError(new Error('Importing a module script failed.'))).toBe(true);
+    expect(isChunkLoadError(new Error('error loading dynamically imported module'))).toBe(true);
+    expect(isChunkLoadError(new Error('Unable to preload CSS for /assets/x.css'))).toBe(true);
+    // ordinary render bugs must NOT be excused as a chunk miss
+    expect(isChunkLoadError(new TypeError("Cannot read properties of undefined (reading 'entries')"))).toBe(false);
+    expect(isChunkLoadError(null)).toBe(false);
+    expect(isChunkLoadError({})).toBe(false);
+  });
+
+  it('a Vite CSS-preload rejection renders the section-load surface, never the generic crash', () => {
+    renderInRouter(
+      <ErrorBoundary>
+        <ChunkThrower />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'تعذّر تحميل هذا القسم' })).toBeInTheDocument();
+    expect(screen.queryByText('حدث خطأ غير متوقّع')).toBeNull();
+  });
+});
+

@@ -25,9 +25,17 @@
  * Updates: a new SW activates immediately (skipWaiting) + tells the
  * clients (CONTENTS_UPDATED) so the app can toast «نسخة جديدة».
  */
-const VERSION = 'ulara-2';
+const VERSION = 'ulara-3';
 const STATIC_CACHE = `ulara-static-${VERSION}`;
 const ASSET_CACHE = `ulara-assets-${VERSION}`;
+/* r371 — the app SHELL, one entry, refreshed on every online navigation.
+ * offline.html promises «الصفحات التي زرتها للتوّ قد تعمل من الذاكرة»; the
+ * pilot only ever served the dead-end offline card, so the promise was
+ * unkept. The shell is the SPA's index.html — no student data in it (that
+ * is /api/**, still never touched) — so an offline boot gets the real app,
+ * whose own error/empty states render per screen. */
+const SHELL_CACHE = `ulara-shell-${VERSION}`;
+const SHELL_KEY = '/__ulara_shell__';
 
 /** Cap for the hashed-build-assets cache. A full build emits ~120
  *  chunk files; a visitor touches a fraction of them. 120 keeps a
@@ -48,14 +56,27 @@ const STATIC_FILES = ['/favicon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()),
+    caches
+      .open(STATIC_CACHE)
+      .then((c) => c.addAll(PRECACHE))
+      // r371 — seed the shell from the install-time document so the very
+      // first offline navigation already boots the app (the first load
+      // itself is not SW-controlled, so there is no navigation to learn
+      // it from). Best-effort: a failure here must not block the install.
+      .then(() =>
+        caches
+          .open(SHELL_CACHE)
+          .then((shell) => shell.add('/'))
+          .catch(() => undefined),
+      )
+      .then(() => self.skipWaiting()),
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([STATIC_CACHE, ASSET_CACHE]);
+      const keep = new Set([STATIC_CACHE, ASSET_CACHE, SHELL_CACHE]);
       for (const name of await caches.keys()) {
         if (!keep.has(name)) await caches.delete(name);
       }
@@ -107,13 +128,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigations: network-first, offline shell as the honest fallback.
+  // Navigations: network-first; every online hit refreshes the one shell
+  // entry, so an offline boot gets the CURRENT chunk graph. Offline order:
+  // the shell (the real app, per-screen error states) → the offline card.
   if (req.mode === 'navigate') {
     event.respondWith(
       (async () => {
         try {
-          return await fetch(req);
+          const res = await fetch(req);
+          if (res.ok && (res.headers.get('content-type') ?? '').includes('text/html')) {
+            const shell = await caches.open(SHELL_CACHE);
+            await shell.put(SHELL_KEY, res.clone());
+          }
+          return res;
         } catch {
+          const shell = await caches.open(SHELL_CACHE);
+          const cached = await shell.match(SHELL_KEY);
+          if (cached) return cached;
           const cache = await caches.open(STATIC_CACHE);
           return (await cache.match('/offline.html')) ?? new Response('offline', { status: 503 });
         }

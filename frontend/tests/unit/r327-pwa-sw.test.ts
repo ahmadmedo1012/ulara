@@ -7,8 +7,11 @@
  * the offline-shell navigation fallback all working under
  * context.setOffline(true)).
  *
- *   1. Navigations: network-first, /offline.html as the fallback —
- *      never a cached stale page (student data must not lie).
+ *   1. Navigations: network-first. Offline the fallback order is the
+ *      app SHELL (index.html — no data in it) then /offline.html, so a
+ *      just-visited app boots instead of hitting the dead-end card the
+ *      card's own copy («قد تعمل من الذاكرة») already promised. Student
+ *      DATA still never comes from a cache (rule 2).
  *   2. /api/** is NEVER intercepted — freshness belongs to React
  *      Query, not the cache.
  *   3. Cache-first belt: /assets/* (Vite content-hashed, immutable)
@@ -34,13 +37,28 @@ const read = (p: string) => readFileSync(path.join(FRONTEND, p), 'utf8');
 describe('r327 E2 — the honest pilot service worker contract', () => {
   const sw = read('public/sw.js');
 
-  it('navigations stay network-first with the offline shell as the fallback', () => {
+  it('navigations stay network-first', () => {
     expect(sw).toContain("req.mode === 'navigate'");
     expect(sw).toContain("fetch(req)");
-    // the fallback reads the offline shell from the STATIC cache —
-    // never a cached copy of the page itself
-    expect(sw).toContain("cache.match('/offline.html')");
     expect(sw).toContain("new Response('offline', { status: 503 })");
+  });
+
+  it('the shell cache is versioned, purged with the others, and refreshed on every online navigation', () => {
+    expect(sw).toContain('const SHELL_CACHE = `ulara-shell-${VERSION}`');
+    expect(sw).toContain('const keep = new Set([STATIC_CACHE, ASSET_CACHE, SHELL_CACHE])');
+    // only a real HTML document is ever stored as the shell — an API
+    // envelope or a JSON error must never become the offline document
+    expect(sw).toContain("(res.headers.get('content-type') ?? '').includes('text/html')");
+    expect(sw).toContain('shell.put(SHELL_KEY, res.clone())');
+  });
+
+  it('offline navigation serves the shell before the offline card (r371)', () => {
+    const catchBranch = sw.slice(sw.indexOf('} catch {'));
+    expect(catchBranch).toContain('shell.match(SHELL_KEY)');
+    expect(catchBranch).toContain("cache.match('/offline.html')");
+    expect(catchBranch.indexOf('shell.match(SHELL_KEY)')).toBeLessThan(
+      catchBranch.indexOf("cache.match('/offline.html')"),
+    );
   });
 
   it('API responses are never intercepted (freshness belongs to the app layer)', () => {

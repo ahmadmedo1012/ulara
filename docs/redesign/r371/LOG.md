@@ -209,3 +209,34 @@ RESIDUAL: `gate:css-coverage` hardcodes `/home/z/ulara-lab`; ran it with
 `CSS_COVERAGE_FULL` and no dev server → it needs `dev:web` on :5173, so the
 sweep itself was not run locally (CI's design-gates job owns it; this change
 adds no selector).
+## 07 — offline is no longer a dead end (the PWA shell cache)
+
+**Measured (Playwright, production build, 390×844, `context.setOffline(true)`):**
+the pilot SW answered EVERY offline navigation with `offline.html`. The card's
+own copy promises «الصفحات التي زرتها للتوّ قد تعمل من الذاكرة المؤقتة» — a
+promise the worker did not keep, because navigations were network-first with
+only the card as fallback.
+
+**Decided**: cache the **shell** (`index.html` — the SPA document, which holds
+no student data; `/api/**` is still never intercepted, so no answer can go
+stale). One entry, `ulara-shell-<VERSION>`, refreshed by every online
+navigation and seeded at install so the very first offline boot works too.
+
+**Before → after (offline, same session warm):**
+
+| route | before | after |
+|---|---|---|
+| `/login` | offline card | **the real login form** («مرحبا بعودتك») |
+| `/colleges` (never visited) | offline card | honest «انقطع الاتصال بالشبكة» section surface |
+| `/` | offline card | the app boots; lazy sections state their offline need |
+
+**Second finding, fixed in the same pass**: that `/colleges` case first crashed
+into «حدث خطأ غير متوقّع — تعطّل عرض هذه الصفحة بسبب خلل غير متوقّع» (measured),
+because Vite fails a CSS chunk before the JS one and throws «Unable to preload
+CSS for …» — a phrasing `isChunkLoadError` did not know, so a plain network
+miss was reported as a broken app. The detector now knows it (exported + unit-
+tested; the generic copy is a lie we no longer tell offline users).
+
+**Gates**: `r327-pwa-sw` 10/10 (contract re-pinned: network-first, shell →
+card, API untouched, shell stores `text/html` only) · `ErrorBoundary` 8/8 ·
+`npm run build -w frontend` green · bundle within ceilings.
