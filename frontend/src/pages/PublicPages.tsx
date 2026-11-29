@@ -11,7 +11,7 @@
  * register form IS the channel today, stated plainly.
  */
 import { Link } from 'react-router-dom';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Glyph } from '../components/icons';
 import {
   LegalCell,
@@ -242,6 +242,35 @@ export function HelpPage() {
   const showPilotAccounts =
     import.meta.env.DEV || import.meta.env.VITE_PILOT_HELP_ACCOUNTS === '1';
   const faqList = faqs(showPilotAccounts);
+
+  /* r376 R4 — FAQPage structured data, derived from what the sheet ACTUALLY
+   * renders (the same nine questions, the same answers, including the
+   * credential-free production variants). Reading the mounted DOM keeps one
+   * source of truth: no second copy of the copy to drift, and nothing can be
+   * published to a crawler that a visitor does not see. */
+  useEffect(() => {
+    const questions = Array.from(document.querySelectorAll('.p369-faq-item')).map((item) => ({
+      '@type': 'Question',
+      name: (item.querySelector('.p369-faq-q-text')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: (item.querySelector('.p369-faq-a')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      },
+    })).filter((q) => q.name.length > 0 && q.acceptedAnswer.text.length > 0);
+    if (questions.length === 0) return undefined;
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.dataset.faq = 'help';
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: questions,
+    });
+    document.head.appendChild(script);
+    return () => {
+      script.remove();
+    };
+  }, [faqList]);
 
   /* r369 slice B — the help sheet rides the warm world: PublicShell
    * chrome, the kit's PageHead, then the FAQ as world cards. The R333

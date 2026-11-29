@@ -3,6 +3,7 @@ import { LIVE_CAPABILITIES, LIVE_COUNT, VISION_STATUS } from '../../data/landing
 import { Glyph } from '../../components/icons';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 import { Em, PageHead, ArticleSection } from '../../components/landing/r369/pages/sections';
+import { useLegalMeta } from '../legal/LegalSheet';
 
 /** /capabilities — «السجلّ» (R313 · WP-A1 · r369 slice B).
  *
@@ -21,6 +22,15 @@ import { Em, PageHead, ArticleSection } from '../../components/landing/r369/page
  * stays as the system states it.
  */
 export function CapabilitiesPage() {
+  /* r376 R4 — a public page answers a crawler with its own title,
+   * description and canonical (the SPA inherits index.html's landing set
+   * otherwise). */
+  useLegalMeta({
+    title: 'سجلّ القدرات — ما يعمل اليوم',
+    path: '/capabilities',
+    description:
+      'سجلّ صادق لقدرات أُلارا: ما يعمل اليوم، وما هو محاكاة، وما هو قيد التطوير — بلا تجميل ولا وعود.',
+  });
   return (
     <PublicShell>
       <div className="lg p369-t1">

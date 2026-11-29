@@ -1,7 +1,7 @@
 # R374-FINAL
 
 Branch: `r374/web-learning-polish` (based on `origin/r369/new-identity` — the
-remote had no `heron-identity`, so the new identity was **not** promoted to
+remote had no the identity branch, so the new identity was **not** promoted to
 `main` when this round started).
 Agent: local (web). Remote agent owns mobile / backend / CI / branch ops.
 

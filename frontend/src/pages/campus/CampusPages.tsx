@@ -3,6 +3,7 @@ import { PRODUCT_CAPTURES } from '../../data/product-media';
 import { ProductFrame } from '../../components/landing/ProductFrame';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 import { Em, PageHead, BandSection } from '../../components/landing/r369/pages/sections';
+import { useLegalMeta } from '../legal/LegalSheet';
 
 /**
  * /campus — «بيئة العمل الرقمية» (Phase Ω · r369 slice B).
@@ -21,6 +22,12 @@ import { Em, PageHead, BandSection } from '../../components/landing/r369/pages/s
  * links from the pre-R313 sheet keep resolving.
  */
 export function CampusLifePage() {
+  useLegalMeta({
+    title: 'الحياة الجامعية',
+    path: '/campus',
+    description:
+      'الحياة الجامعية في أُلارا: الأنشطة والمساحات والخدمات الطلابية كما تعرضها المنصّة اليوم.',
+  });
   return (
     <PublicShell>
       <div className="p369-t4">

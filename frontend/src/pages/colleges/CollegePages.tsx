@@ -8,6 +8,7 @@ import {
  X, ChevronRight, ChevronDown, ChevronUp, ArrowUpDown,
 } from 'lucide-react';
 import { useInstitutionScope } from '../../stores/auth.store';
+import { useLegalMeta } from '../legal/LegalSheet';
 import { withInstitutionScope } from '../../lib/queryClient';
 import { Icon } from '../../components/Icon';
 import { EmojiIcon } from '../../components/EmojiIcon';
@@ -257,6 +258,15 @@ export function CollegesIndexPage() {
   // visitors keep the shell's own resolution (NAV_TITLES carries
   // /colleges — same label, one source in nav.ts).
   useDocTitle(isGuest ? 'الكليات' : null);
+  /* r376 R4 — the guest index also answers a crawler with its own
+   * description; the title stays useDocTitle's (the shell's NAV_TITLES
+   * owns the label for signed-in roles). */
+  useLegalMeta({
+    title: 'الكليات',
+    path: '/colleges',
+    description:
+      'دليل كليات أُلارا وأقسامها وبرامجها — من داخل المؤسسة، ببيانات المنصّة لا ببطاقات دعائية.',
+  });
   const inst = useInstitutionScope(); // r180: scoped key
   const q = useQuery({
     queryKey: withInstitutionScope(['colleges'], inst),

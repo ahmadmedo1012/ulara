@@ -152,9 +152,10 @@ export function GamificationPage() {
         }
       />
 
-      {/* R359 — the KPI band: XP / LEVEL / RANK as INK numerals (the
-          color law — gamification values never ride colored orbs or
-          tinted badges). The tier + distance-to-next survive as the
+      {/* R359 — the KPI band as INK numerals (the color law — progress
+          values never ride colored orbs or tinted badges). r376: the
+          captions speak the mastery vocabulary (نقاط الإتقان · المحطة ·
+          الإنجازات) instead of the retired XP/LEVEL/BADGES game labels. The tier + distance-to-next survive as the
           LEVEL cell's delta; the honest error notes ride the deltas'
           tone register; the retry verbs stay one tap away below. */}
       <KpiBand
@@ -170,8 +171,8 @@ export function GamificationPage() {
           },
           {
             index: '02',
-            caption: 'LEVEL',
-            label: 'مستوى التطوير الذاتي',
+            caption: 'المحطة',
+            label: 'محطة مسار الإتقان',
             value: me?.level ? me.level.level : 0,
             empty: !me?.level,
             delta: training.isError
@@ -183,8 +184,8 @@ export function GamificationPage() {
           },
           {
             index: '03',
-            caption: 'BADGES',
-            label: 'الشارات الموثّقة',
+            caption: 'الإنجازات',
+            label: 'الإنجازات الموثّقة',
             value: me?.badgeCount ?? 0,
             empty: !me,
           },

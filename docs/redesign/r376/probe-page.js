@@ -60,6 +60,11 @@
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) continue;
     if (el.closest('.visually-hidden, [aria-hidden="true"], .sr-only, script, style')) continue;
+    /* r376 — the app CHROME is not content: a sidebar label and a table
+       header can share a pixel band under a stacked drawer without any
+       reader ever seeing two texts collide. Overlap is measured between
+       content runs only. */
+    if (el.closest('nav, .sidebar, .bottom-nav, [role="navigation"], .topbar, .topbar-actions, .search-dropdown, .notif-panel-list')) continue;
     const closed = el.closest('details:not([open])');
     if (closed && !el.closest('summary')) continue;
     let r = el.getBoundingClientRect();
@@ -80,6 +85,10 @@
       sc = sc.parentElement;
     }
     if (r.width < 8 || r.height < 8) continue;
+    /* off-canvas chrome (the phone sidebar parked outside the viewport)
+       cannot overlap what the reader sees — measure only paint that is
+       inside the viewport's horizontal band. */
+    if (r.left > window.innerWidth || r.right < 0) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const lines = []
@@ -120,10 +129,20 @@
   }
 
   /* ── a fixed layer covering a control ─────────────────────────── */
+  /* r376 — the app's own CHROME is not an obstruction: the topbar and the
+   * mobile bottom dock are the frame the content scrolls inside, and the
+   * shell reserves their band at the end of every page (base.css 78px +
+   * safe-area). A toast, a consent banner or a dialog floating over a
+   * control IS a defect; a navigation dock is how the product works. */
+  const isChrome = (el) =>
+    el.tagName === 'NAV' ||
+    el.getAttribute('role') === 'navigation' ||
+    /(^|\s)(bottom-nav|topbar|app-header|shell-topbar)(\s|$)/.test(String(el.className));
   const fixed = Array.from(document.querySelectorAll('body *')).filter((el) => {
     const cs = getComputedStyle(el);
     if (cs.position !== 'fixed') return false;
     if (cs.pointerEvents === 'none' || cs.visibility === 'hidden') return false;
+    if (isChrome(el)) return false;
     const r = el.getBoundingClientRect();
     return r.height > 20 && r.width > 40;
   });

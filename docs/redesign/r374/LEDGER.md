@@ -1,6 +1,6 @@
 # r374 — LEDGER (local agent · web learning polish)
 
-Base: `origin/r369/new-identity` (no `heron-identity` on the remote → the new
+Base: `origin/r369/new-identity` (no the identity branch on the remote → the new
 identity was **not** promoted to main at session start).
 Branch: `r374/web-learning-polish`. Ownership: `frontend/**`, web copy,
 `docs/redesign/r374/**`, `DESIGN.md` (web). Mobile/backend/CI = the remote agent.

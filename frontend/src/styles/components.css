@@ -1508,7 +1508,10 @@
     max-inline-size: 160px;
     max-block-size: 160px;
   }
-  .state-title { font-family: var(--font-display); font-size: var(--type-headline-size-sm); color: var(--text); font-weight: var(--type-headline-weight); }
+  /* r376 R2 — the title is a real <h2> (an error/empty page is still a
+     page: a screen reader must find its heading). The margin reset keeps
+     the previous div's rhythm exactly. */
+  .state-title { margin: 0; font-family: var(--font-display); font-size: var(--type-headline-size-sm); color: var(--text); font-weight: var(--type-headline-weight); }
   .state-desc  { font-size: var(--type-label-size); color: var(--text-muted); max-inline-size: 42ch; }
   /* R319 (C2-G2 · §C3): the HATCHED CELL — EmptyState's opt-in
      variant="hatch" register. The drawing sheet marks an unfilled
@@ -3641,4 +3644,12 @@
     padding-block: 0.5rem;
     margin-block: -0.5rem;
   }
+}
+
+/* r376 R2 — the 44px floors above live inside @media (max-width: 767px), so
+   a desktop pointer got a 13×40 reaction target. A control's tap floor is
+   not a breakpoint's business: it holds at every width. */
+.post-action {
+  min-block-size: var(--touch-floor, 44px);
+  min-inline-size: var(--touch-floor, 44px);
 }

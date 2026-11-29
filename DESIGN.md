@@ -47,6 +47,60 @@
 
 ---
 
+# r376 — «منصّة كاملة، مقيسة» · THE MEASURE AMENDMENT (current)
+
+> The r369 identity and the r374 voice stand. r376 adds **how the product
+> is judged**: one command that measures the whole web instead of a
+> screenshot review, and the laws that measurement exposed.
+
+## The sweep — the acceptance instrument
+
+`node docs/redesign/r376/sweep.mjs --matrix=full` runs every route in
+`frontend/src/App.tsx` × its guarding role (public, student, teacher,
+admin, quality, owner, institution) × viewport (320/360/390/768/1024/1440/1920)
+× theme, with the hermetic e2e fixtures (`installMockApi`/`seedSession`) —
+no backend, no account. Per cell it records: horizontal overflow,
+text-over-text, a control under a fixed layer, targets below 24px (WCAG
+2.2 AA) and 44px (the round-1 floor), icon-only controls with no name,
+axe WCAG-AA violations, console/page errors, failed requests, CLS, font
+readiness, the heading outline, and the numeral census.
+
+- **P0** — overflow, text-over-text, a control under a floating layer, a
+  crash string, a page error, an axe *critical*.
+- **P1** — a target below 24px, an unnamed icon control, CLS > 0.1, axe
+  *serious*, a console error, a failed request, a page with no headings.
+- **P2** — the 44px floor, mixed numerals, %-sign oddities, a second h1,
+  a fixture gap.
+
+**The app's own chrome is not an obstruction.** The topbar and the mobile
+bottom dock are the frame; every page reserves their band at the end
+(`base.css` 78px + safe-area). A toast, consent banner or dialog over a
+control is a P0; a navigation dock is not.
+
+## Links: 44px is for CONTROLS, not words in a sentence
+
+The r359 «painted 44px tap floor» on inline legal links (14px padding +
+−14px margin) painted a box taller than a text line: two links that
+wrapped onto consecutive lines at 320 overlapped each other's hit area.
+WCAG 2.5.8 exempts inline targets; the floor now applies to block
+controls only, and an inline link keeps the text box's own edge.
+
+## Catalogue specimens are contained
+
+`/__design` exhibits layers, so its specimens live in their own stage
+(`.r323d-stack-stage`) instead of floating over the page, and the sheet
+grammar clips horizontally (`.r323d-section { overflow-x: clip }`) — the
+corner registers and dimension lines are drawn past their frame by
+design, and in RTL they widened the document.
+
+## The tone is now a gate
+
+`node docs/redesign/r376/copy-lint.mjs` (also a vitest test) fails on the
+banned game vocabulary of the r374 voice law, on Arabic-Indic digits
+beside Latin ones, and on two or more exclamation marks in one string.
+Classification tokens (`w369-streak-head`) are selectors, not copy, and
+are exempt; the line checklist lives in the script's header.
+
 # r369 — «عالم أُلارا الدافئ» · the visual canon (still binding)
 
 > **This section is the authority. Everything below it is era history**
@@ -224,8 +278,10 @@ only after an opted-in play.
 The app consumes the same `shared/design-tokens.json` through
 `tokens.generated.ts` — same cream/indigo/amber canon, Baloo display
 heads, 22px tiles, pill buttons, the duotone glyph set byte-identical
-to the web's `glyphs.ts`, `LevelBadge` geometry byte-identical with
-tier-inked paints, and the press spring on Button. Brand assets (app
+to the web's `glyphs.ts`, and the press spring on Button. (r376 corrects
+this line's r369 claim: `LevelBadge` is no longer a tier-inked badge —
+since r374 it is an academic progress RING with a phase glyph, and the
+mobile copy of the component was not rebuilt in the same round.) Brand assets (app
 icon, adaptive set, splash, favicon, the mark) carry the indigo
 cornerstone `#1E1A3C` on cream `#FBF6EC` in every target.
 

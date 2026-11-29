@@ -262,9 +262,13 @@ describe('R305 gamification — the level statement is the ONE deep band', () =>
 
     // The three facts ride the band: XP / LEVEL / RANK (ink numerals).
     const labels = Array.from(container.querySelectorAll('.sg-kpi-label')).map((l) => l.textContent);
-    expect(labels).toEqual(['نقاط الإنجاز', 'مستوى التطوير الذاتي', 'الشارات الموثّقة']); // r369 tone: cohort rank retired (no student-vs-student ranking)
+    /* r376 — the labels follow the same mastery vocabulary as the captions
+       (a «محطة» on «مسار الإتقان», not a game level or a metal badge). */
+    expect(labels).toEqual(['نقاط الإنجاز', 'محطة مسار الإتقان', 'الإنجازات الموثّقة']); // r369 tone: cohort rank retired (no student-vs-student ranking)
     const captions = Array.from(container.querySelectorAll('.sg-kpi-top .sg-label')).map((l) => l.textContent);
-    expect(captions).toEqual(['XP', 'LEVEL', 'BADGES']);
+    /* r376 — the r374 voice law retires the XP / LEVEL / BADGES game labels;
+       the same three facts now read in the mastery vocabulary. */
+    expect(captions).toEqual(['نقاط الإتقان', 'المحطة', 'الإنجازات']);
 
     // The two lists are framed sheet sections with the same titles.
     // r374 re-voice: the mastery path «مسار الإتقان» joins as the FIRST
@@ -283,7 +287,7 @@ describe('R305 gamification — the level statement is the ONE deep band', () =>
     // me = null → the LEVEL cell renders the honest «—» + the honest
     // delta note (never a fabricated tier).
     const cells = Array.from(container.querySelectorAll('.sg-kpi'));
-    const levelCell = cells.find((c) => c.querySelector('.sg-label')?.textContent === 'LEVEL');
+    const levelCell = cells.find((c) => c.querySelector('.sg-label')?.textContent === 'المحطة');
     expect(levelCell).toBeDefined();
     expect(levelCell!.querySelector('.sg-kpi-value')!.textContent).toBe('—');
     expect(levelCell!.textContent).toContain('لم يبدأ المسار بعد');

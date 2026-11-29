@@ -4,6 +4,7 @@ import {
   Sparkles, ArrowLeft, ChevronRight, Bell,
 } from 'lucide-react';
 import { Card, Badge } from '../../components/primitives';
+import { useLegalMeta } from '../legal/LegalSheet';
 /* r266 (4E — اتجاه Superlist): جدار بطاقات KPI يصير شريط أرقام هادئ،
    وشبكات المفاهيم تصير قوائم صفوف بتفصيل على الصف. G النهائية:
    الإطار والترويسة على عقد patterns (PageFrame/PageHeader) وأسلوب
@@ -78,6 +79,12 @@ function ConceptChip({ concept, variant }: { concept: VisionConcept; variant: 'r
 }
 
 export function VisionGalleryPage() {
+  useLegalMeta({
+    title: 'مساحات الابتكار',
+    path: '/vision',
+    description:
+      'ابتكارات قادمة في أُلارا: ما هو قيد التطوير الآن وما حالته — معلن كحالة لا كوعد.',
+  });
   const grouped = {
     beta: VISION_CONCEPTS.filter((c) => c.status === 'beta'),
     prototype: VISION_CONCEPTS.filter((c) => c.status === 'prototype'),

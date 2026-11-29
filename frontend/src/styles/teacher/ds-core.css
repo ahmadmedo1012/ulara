@@ -1429,3 +1429,32 @@
 }
 
 /* [end r365 (7-c)] */
+
+/* r376 R2 — the academic identity card's verified mark. The chip had NO
+   rule at all: an unstyled inline span inside the h2, whose 14px icon and
+   label landed on the meta row below at 1440 (the /teacher/profile
+   text-over-text finding). It is now a small inline-flex token chip that
+   sits on the name's own line and wraps with it. */
+.teacher-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+}
+.teacher-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+}
+
+/* r376 R2 — the join link's floor was inside @media (max-width: 640px); on a
+   desktop it measured 76×20. Same control, same floor, every width. */
+.live-session-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-floor, 44px);
+  min-inline-size: var(--touch-floor, 44px);
+}

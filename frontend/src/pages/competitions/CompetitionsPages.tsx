@@ -8,6 +8,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { Card, Badge, UserAvatar, FormField } from '../../components/primitives';
+import { useLegalMeta } from '../legal/LegalSheet';
 /* r263 (4E — اتجاه Superlist): العِدّاد يتقاعد لشريط أرقام هادئ، والشبكة
    تصير قائمة صفوف (RowList/RowItem) بتفصيل على الصف، والتصفية شريط
    FilterBar موحّد (عقد Agent S). */
@@ -103,6 +104,12 @@ function formatDeadline(iso: string): string {
 /* ───────────────────────── Index page ───────────────────────── */
 
 export function CompetitionsIndexPage() {
+  useLegalMeta({
+    title: 'المسابقات',
+    path: '/competitions',
+    description:
+      'مسابقات أُلارا الأكاديمية: القائمة، حالة كل مسابقة، والتقديم — من داخل المنصّة لا من صفحة خارجية.',
+  });
   const q = useCompetitions();
   const perms = useMyPermissions();
   /* Status filter is URL-synced (?status=OPEN…) — a filtered view is

@@ -36,7 +36,7 @@ import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 
 import { installMockApi, seedSession } from '../../../frontend/tests/e2e/fixtures/mock-transport.ts';
 import { LECTURE_ID, OFFERING_ID, ROLE_USERS } from '../../../frontend/tests/e2e/fixtures/api-fixtures.ts';
@@ -56,11 +56,17 @@ const flag = (name: string, fallback?: string) => {
 };
 const matrix = flag('matrix', 'full')!;
 const onlyRoute = flag('route');
+/** `--route=/a,/b` sweeps a comma-separated subset (a class fix touches a
+ * handful of routes; re-running the whole matrix for them wastes minutes). */
+const onlyRoutes = onlyRoute ? onlyRoute.split(',').map((r) => r.trim()).filter(Boolean) : null;
 const onlyRole = flag('role');
 const outPath = resolve(repoRoot, flag('out', 'docs/redesign/r376/sweep-report.json')!);
 const listOnly = argv.includes('--list');
 const workers = Math.max(1, Number(flag('workers', String(Math.min(6, Math.max(2, availableParallelism() - 1))))));
 const quiet = argv.includes('--quiet');
+/* r376 R6 — the same smoke matrix on the other two engines. Chromium is
+ * the default; webkit is the iPhone truth, firefox the third. */
+const engine = (flag('browser', 'chromium') ?? 'chromium') as 'chromium' | 'webkit' | 'firefox';
 
 /* ── the route universe: derived, never guessed ─────────────────── */
 
@@ -139,7 +145,7 @@ const SMOKE_ROUTES = [
 
 let cells: { route: string; raw: string; role: CellRole; width: number; dark: boolean }[] = [];
 for (const { path, role } of routes) {
-  if (onlyRoute && path !== onlyRoute) continue;
+  if (onlyRoutes && !onlyRoutes.includes(path) && !onlyRoutes.includes(resolvePath(path))) continue;
   if (onlyRole && role !== onlyRole) continue;
   if (matrix === 'smoke' && !SMOKE_ROUTES.includes(path)) continue;
   if (matrix === 'public' && role !== 'guest') continue;
@@ -149,7 +155,7 @@ for (const { path, role } of routes) {
     for (const dark of themes) cells.push({ route: resolvePath(path), raw: path, role, width, dark });
   }
 }
-if (onlyRoute) cells = cells.filter((c) => c.route === onlyRoute || c.raw === onlyRoute);
+if (onlyRoutes) cells = cells.filter((c) => onlyRoutes.includes(c.route) || onlyRoutes.includes(c.raw));
 
 if (listOnly) {
   const byRole = new Map<string, number>();
@@ -240,9 +246,11 @@ type CellResult = {
 };
 
 async function runShard(shard: Cell[], label: number): Promise<CellResult[]> {
-  const browser = await chromium.launch(
-    process.env.PW_CHROME_CHANNEL === 'bundled' ? {} : { channel: 'chrome' },
-  );
+  const launcher = engine === 'webkit' ? webkit : engine === 'firefox' ? firefox : chromium;
+  const browser =
+    engine === 'chromium'
+      ? await chromium.launch(process.env.PW_CHROME_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+      : await launcher.launch();
   const contexts = new Map<string, import('playwright').BrowserContext>();
   const results: CellResult[] = [];
 
