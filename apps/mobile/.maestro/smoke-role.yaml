@@ -55,6 +55,24 @@ appId: ly.ulara.app
 - launchApp:
     appId: ly.ulara.app
     clearState: true
+# r373 — the DEV-CLIENT lane (android-smoke-prebuilt): after a clear
+# state the debug build stops at the Expo «Development Build» launcher
+# and never reaches Metro (run 46253684206 forensics: the launcher
+# hierarchy on all five roles). Connect it to the host Metro (adb
+# reverse maps the device's 8081) with the dev-client deep link, first
+# bundle compile can take a minute. The release lane has no launcher,
+# so the `when` guard leaves it untouched.
+- runFlow:
+    when:
+      visible: "Development Build"
+    commands:
+      - openLink: "ulara://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"
+      - tapOn:
+          text: "Continue"
+          optional: true
+      - extendedWaitUntil:
+          visible: "ابدأ الآن"
+          timeout: 240000
 # System hardening (runs 43354154702 + 43361391615's forensics): the
 # emulator's LAUNCHER can ANR during the cold-start transition and its
 # dialog covers the app — AFTER a fixed optional tap evaluated. The
