@@ -105,7 +105,10 @@ describe('r369 §S1 — the landing speaks the language', () => {
     }
     expect(landing).toContain("icon: 'medal'");
     expect(landing).toContain("icon: 'certificate'");
-    expect(landing).toContain("icon: 'trophy'");
+    /* r374: the achievement standing card drew a TROPHY — a game cue. It now
+     * speaks the same chart glyph as the progress band, because what it shows
+     * is a course standing computed from mastery points, not a prize. */
+    expect(landing).not.toContain("icon: 'trophy'");
     // the progress band is the chart, not a star
     expect(landing).toContain('icon="leaderboard"');
   });

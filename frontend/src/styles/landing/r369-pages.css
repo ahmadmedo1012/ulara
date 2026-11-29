@@ -783,3 +783,11 @@
   padding-block-end: clamp(40px, 5vw, 80px);
 }
 .p369 .auth-bottom strong { color: var(--text); }
+
+/* ── r374 S4 — the guest CTA pair is a primary door, not a table action ──
+ * .guest-join-row rides the app's compact .btn.sm (36px), which is right in
+ * dense tables and wrong for the header's two primary doors on a public
+ * page. 44px floor, scoped to this row. */
+.guest-join-row .btn {
+  min-block-size: 44px;
+}

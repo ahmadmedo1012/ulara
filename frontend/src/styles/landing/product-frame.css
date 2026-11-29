@@ -449,3 +449,42 @@
     min-inline-size: 0;
   }
 }
+
+/* ── r374 S4 — the caption row gets a real layout ────────────────────
+ * The .prf-caption* classes shipped with no rules of their own: the title,
+ * the caption line and the «بيانات العرض التجريبية» chip were bare inline
+ * spans, so at wide widths their line boxes intersected and the overlap
+ * audit (correctly) read text over text. A two-column flex with a real gap
+ * gives each part its own box and keeps the chip on the caption's edge. */
+.prf-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-4);
+  margin-block-start: var(--sp-3);
+  min-inline-size: 0;
+}
+.prf-caption-body {
+  display: grid;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+}
+.prf-caption-title {
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+.prf-caption-line {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: max(var(--lh-snug), 1.35em);
+  overflow-wrap: anywhere;
+}
+.prf-caption-demo {
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  padding: var(--sp-1) var(--sp-2);
+  white-space: nowrap;
+}

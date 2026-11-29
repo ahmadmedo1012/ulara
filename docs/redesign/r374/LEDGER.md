@@ -102,3 +102,38 @@ Not done (logged): the authenticated role pages were not censused — they need
 a live backend + account, and the backend/DB is the remote agent's zone this
 round. `frontend/scripts/report-route-js.mjs` + this census are the ready
 instruments for that run.
+
+## S4 — text overlap + clipping
+
+- **Audit run per route** (the r369 rig only ran `/`): `/capabilities` clean;
+  `/colleges` 16 findings; `/campus` 68; `/about` 2; `/legal/privacy` clean;
+  `/help` 84; `/__design` 28.
+- **`.prf-caption` had no CSS at all** — title, line and the
+  «بيانات العرض التجريبية» chip were bare inline spans whose line boxes
+  intersected. A real flex layout (gap, wrap, `overflow-wrap: anywhere`,
+  token-only values) cleared all 68 on `/campus`.
+- **`.guest-join-row .btn` 36→44px** (the guest header's two primary doors
+  rode the compact table size): `/colleges` 16 → 0. Same for the public
+  mobile menu's CTAs.
+- **Re-run: 0 findings on `/`, `/capabilities`, `/colleges`, `/campus`,
+  `/legal/privacy`** (7 widths × 2 themes).
+- **Residual, measured, not hidden**: `/help` 84 (only after its lazily
+  mounted demo-accounts panel is in the DOM — it then intersects the FAQ);
+  `/__design` 28 (the stack demo's banner covers the demo modal's close);
+  `/about` 2 at 320 (two inline legal links). All three are in READY.md.
+
+## S5 — patterns + organisation
+
+- `/__design` verified as the live catalogue: 19 sections — buttons, fields,
+  badges, cards, tables, progress, tabs, **states (loading/empty/error/403)**,
+  avatars, **page headers**, alerts, layers, toasts, charts, `.pat-*`,
+  role identities, bottom stack, sheet rules, workspace furniture. Both themes,
+  RTL.
+- Design gates green after every edit this round: `check-colors --strict`,
+  `check-raw-css --strict`, `check-motion-tokens`, `check-icons`,
+  `check-csp-hash`, `tokens:build --check`, `zero-trace`.
+- Bundle: **852.0 KB gz (≤878)**, entry 50.8 (≤92), pdf 95.4 (≤110) — no
+  ceiling raised.
+- **Not done**: the dedupe sweep (jscpd/knip) — `scripts/deadcode/**` is
+  lead-only per AGENTS.md, and a safe consolidation needs the lead's ratchet
+  to move. Logged in READY.md §residual.

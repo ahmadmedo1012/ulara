@@ -2145,6 +2145,13 @@ html:not([data-theme='dark']) .w369-footer {
 /* r374 S4 — the 44px floor used to render at 43.99 on fractional layouts
  * (the overlap audit reads the bounding box and caught it at 768). A 46px
  * floor keeps the real hit height above WCAG 2.5.8 at every zoom. */
+/* r374 S4 — the public mobile menu is a TOUCH surface: its CTAs ride the
+ * app's compact .btn.sm (36px), which is right in dense tables and wrong
+ * under a thumb. 44px floor here only, scoped to the public shell. */
+.w369-mobile-cta .btn {
+  min-block-size: 44px;
+}
+
 .w369-btn-small {
   min-block-size: 46px;
   padding-inline: var(--sp-4);
