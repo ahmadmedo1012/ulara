@@ -95,6 +95,38 @@ export function formatPct1(val: number | string | null | undefined): string {
   return formatNum(clean, { maximumFractionDigits: 1 });
 }
 
+/**
+ * r374 S3 — percent from a 0..1 FRACTION.
+ *
+ * The platform's percentage bugs were not formatting bugs, they were UNIT
+ * bugs: half the surfaces hold a fraction (0.62) and half hold a value
+ * (62), so `formatPct1` on a fraction renders «0.6٪» and on a value renders
+ * «62». This helper makes the fraction path explicit — it multiplies once,
+ * rounds once, strips float noise, and appends the Arabic percent sign
+ * (the house spelling: the sign FOLLOWS the number, «62٪»).
+ *
+ * Out-of-range input is clamped rather than printed: a NaN/undefined/∞ from
+ * an API must never reach the screen, and 1.02 (a rounding artifact from a
+ * progress bar) must read «100٪», not «102٪».
+ */
+export function formatPercent(fraction: number | null | undefined, digits = 0): string {
+  if (fraction == null || !Number.isFinite(fraction)) return '';
+  const pct = Math.min(100, Math.max(0, fraction * 100));
+  return `${formatNum(pct, { maximumFractionDigits: digits, minimumFractionDigits: 0 })}٪`;
+}
+
+/**
+ * bidi isolation for a number inside an Arabic sentence.
+ *
+ * Latin digits inside RTL prose can reorder around punctuation («62٪ من
+ * الطلّاب» is fine, «-3» or «1.5 / 5» is not). Wrapping the numeral — never
+ * the sentence — in U+2068 FSI … U+2069 PDI lets the bidi algorithm treat it
+ * as one unit. Callers render `{bidi(n)}`; tests assert the markers.
+ */
+export function bidi(value: string): string {
+  return `\u2068${value}\u2069`;
+}
+
 export function formatDate(
   date: Date | string | number,
   options?: Intl.DateTimeFormatOptions

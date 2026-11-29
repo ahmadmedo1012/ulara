@@ -28,9 +28,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  bidi,
   formatInt,
   formatNum,
   formatPct1,
+  formatPercent,
   formatDate,
   formatTime,
   toWestern,
@@ -147,5 +149,43 @@ describe('formatDate / formatTime (same file, Latin-digit pins)', () => {
   it('both return "" for invalid dates instead of throwing', () => {
     expect(formatDate('not-a-date')).toBe('');
     expect(formatTime('not-a-date')).toBe('');
+  });
+});
+
+describe('formatPercent (r374 S3 — fractions, not values)', () => {
+  it('turns a 0..1 fraction into the house percent spelling', () => {
+    expect(formatPercent(0.62)).toBe('62٪');
+    expect(formatPercent(0)).toBe('0٪');
+    expect(formatPercent(1)).toBe('100٪');
+  });
+
+  it('rounds once and strips float noise', () => {
+    expect(formatPercent(0.6180339887)).toBe('62٪');
+    expect(formatPercent(0.6180339887, 1)).toBe('61.8٪');
+    expect(formatPercent(3 * 0.14)).toBe('42٪');
+  });
+
+  it('uses Latin digits and the Arabic sign after the number', () => {
+    expect(formatPercent(0.85)).toMatch(/^[0-9]+٫?[0-9]*٪$/);
+    expect(formatPercent(0.85)).not.toMatch(/[٠-٩]/);
+  });
+
+  it('clamps out-of-range input instead of printing it', () => {
+    expect(formatPercent(1.02)).toBe('100٪');
+    expect(formatPercent(-0.2)).toBe('0٪');
+  });
+
+  it('renders nothing for missing or non-finite input (never NaN)', () => {
+    expect(formatPercent(null)).toBe('');
+    expect(formatPercent(undefined)).toBe('');
+    expect(formatPercent(Number.NaN)).toBe('');
+    expect(formatPercent(Number.POSITIVE_INFINITY)).toBe('');
+  });
+});
+
+describe('bidi (r374 S3 — isolate the numeral, not the sentence)', () => {
+  it('wraps the value in FSI/PDI only', () => {
+    expect(bidi('62٪')).toBe('\u206862٪\u2069');
+    expect(bidi('-3')).not.toMatch(/[\u2066\u2067\u206a\u206b\u206c\u206d\u206e]/);
   });
 });

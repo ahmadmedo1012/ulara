@@ -32,6 +32,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Glyph, type GlyphName } from '../../icons';
 import { ROUTES } from '../../../lib/routes';
+import { bidi, formatPercent } from '../../../utils/numbers';
 import { ThemeToggle } from '../../layout/ThemeToggle';
 import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
 import { useMobileMenu } from './useMobileMenu';
@@ -1091,15 +1092,18 @@ export function ProgressBand() {
           <ul>
             {MASTERY_ROWS.map((r) => {
               /* the bars answer the same number as the counter: nothing
-               * here is a separate figure the page made up */
-              const pct = Math.min(100, Math.round((value / TOTAL) * r.scale));
+               * here is a separate figure the page made up. r374 S3 — the
+               * percent is built by the ONE formatter from a 0..1 fraction
+               * and bidi-isolated, so the sign never jumps across the
+               * number in RTL. */
+              const pct = Math.min(1, (value / TOTAL) * (r.scale / 100));
               return (
                 <li key={r.label} data-tone={r.tone}>
                   <span className="w369-matrix-course">{r.label}</span>
                   <span className="w369-matrix-bar" aria-hidden="true">
-                    <i style={{ transform: `scaleX(${pct / 100})` }} />
+                    <i style={{ transform: `scaleX(${pct})` }} />
                   </span>
-                  <b className="w369-matrix-pct">{pct}٪</b>
+                  <b className="w369-matrix-pct">{bidi(formatPercent(pct))}</b>
                 </li>
               );
             })}

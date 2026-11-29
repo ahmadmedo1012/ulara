@@ -72,3 +72,33 @@ sections with real heights and text and zero console errors.
 Not done (logged): keyboard-open form layouts on the app pages were not
 exercised on a real device this session; the sheet/menu body-lock path was
 read (it uses the shared ref-counted lock) but not re-tested on hardware.
+
+## S3 — numerals
+
+- **The policy already existed and is now enforced by an instrument.**
+  `utils/numbers.ts` is the one formatter (Latin digits, Western separators,
+  `ar-LY-u-nu-latn`, `formatNum/formatInt/formatPct1/formatDate/formatTime`).
+  r374 adds the two shapes that were missing, not a second module:
+  · `formatPercent(fraction, digits=0)` — the UNIT bug behind «0.6٪»: takes a
+    0..1 fraction, multiplies once, clamps 0..100, and refuses NaN/∞/null by
+    returning `''` (a crash string can never reach the DOM through it);
+  · `bidi(value)` — FSI/PDI around the numeral only, so «62٪» and «-3» keep
+    their order inside RTL prose.
+  Applied in the landing's mastery matrix (identical rendered output to
+  before: the percent now comes from a fraction through the formatter).
+- **Tests**: `tests/unit/numbers.test.ts` grew a `formatPercent` block
+  (fraction→%, rounding, Latin digits, the Arabic sign AFTER the number,
+  clamping, NaN/∞/null → '') and a `bidi` block (FSI/PDI only, no other
+  isolates). 25 tests green, `tsc -b` clean.
+- **Census instrument**: `docs/redesign/r374/census-numbers.mjs` walks every
+  public page at 390 and 1440 and fails on crash strings, `-0`, mixed
+  Arabic-Indic + Latin digits in one element, doubled percent signs, and a
+  percent sign with no number. It reads each text node's PARENT element,
+  because React renders `{n}٪` as two nodes (the first run's only "finding"
+  was exactly that false positive — fixed in the instrument, not hidden).
+  Result: `NUMERAL CENSUS: clean on every public page at 390 and 1440`.
+
+Not done (logged): the authenticated role pages were not censused — they need
+a live backend + account, and the backend/DB is the remote agent's zone this
+round. `frontend/scripts/report-route-js.mjs` + this census are the ready
+instruments for that run.
