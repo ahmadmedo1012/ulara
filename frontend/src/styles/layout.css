@@ -233,7 +233,9 @@
        raw-14px sites consolidated. (Sidebar user names stay at
        --fs-sm: the canon wording covers nav links / footer columns /
        form labels / status boxes / timestamps — not user names.) */
-    font-size: var(--fs-chrome);
+    /* the rail is a fixed 264px, the chrome token grows to 17px past 1440:
+       cap the label at its 1440 size so long names never ellipsize */
+    font-size: min(var(--fs-chrome), 15px);
     /* R319 (c1-A · B1) — the PAIRED-STATE TOKEN CONTRACT: every state
        of this row (hover / press / on) flips --_bg, --_fg and --_icon-fg
        TOGETHER, and the base routes all three paints through them. The
