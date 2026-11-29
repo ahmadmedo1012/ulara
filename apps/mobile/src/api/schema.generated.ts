@@ -17235,8 +17235,8 @@ export interface paths {
         get: {
             parameters: {
                 query: {
-                    from: string;
-                    to: string;
+                    from: unknown;
+                    to: unknown;
                 };
                 header?: never;
                 path?: never;
@@ -22554,8 +22554,8 @@ export interface paths {
                     entityType?: string;
                     entityId?: string;
                     actorId?: string;
-                    from?: string;
-                    to?: string;
+                    from?: unknown;
+                    to?: unknown;
                 };
                 header?: never;
                 path?: never;
@@ -29426,16 +29426,18 @@ export interface components {
             notes?: string;
         };
         r352AcademiccredentialAwardSchema: {
+            /** Format: cuid */
             learnerProfileId?: string;
+            /** Format: cuid */
             studentProfileId?: string;
             credentialTypeCode: string;
+            /** Format: cuid */
             programId?: string;
+            /** Format: cuid */
             programEnrollmentId?: string;
             decisionNumber?: string;
-            /** Format: date-time */
-            decisionDate?: string;
-            /** Format: date-time */
-            conferredAt?: string;
+            decisionDate?: unknown;
+            conferredAt?: unknown;
             serialNumber?: string;
             notes?: string;
         };
@@ -29446,15 +29448,16 @@ export interface components {
             fullNameAr: string;
             fullNameEn?: string;
             gender?: string;
-            /** Format: date-time */
-            birthDate?: string;
+            birthDate?: unknown;
             nationality?: string;
             nationalId?: string;
             /** Format: email */
             email?: string;
             phone?: string;
             address?: string;
+            /** Format: cuid */
             orgUnitId?: string;
+            /** Format: cuid */
             userId?: string;
             notes?: string;
         };
@@ -29462,43 +29465,46 @@ export interface components {
             fullNameAr?: string;
             fullNameEn?: string;
             gender?: string;
-            /** Format: date-time */
-            birthDate?: string;
+            birthDate?: unknown;
             nationality?: string;
             nationalId?: string;
             /** Format: email */
             email?: string;
             phone?: string;
             address?: string;
+            /** Format: cuid */
             orgUnitId?: string;
+            /** Format: cuid */
             userId?: string;
             notes?: string;
             /** @enum {string} */
             status?: "ACTIVE" | "SUSPENDED" | "GRADUATED" | "WITHDRAWN" | "TRANSFERRED";
         };
         r352AcademicprogramEnrollmentCreateSchema: {
+            /** Format: cuid */
             learnerProfileId?: string;
+            /** Format: cuid */
             studentProfileId?: string;
+            /** Format: cuid */
             programId: string;
+            /** Format: cuid */
             programVersionId?: string;
-            /** Format: date-time */
-            expectedCompletionAt?: string;
+            expectedCompletionAt?: unknown;
         };
         r352AcademicprogramEnrollmentStatusSchema: {
             /** @enum {string} */
             status: "CANDIDATE" | "ACTIVE" | "ON_LEAVE" | "WITHDRAWN" | "SUSPENDED" | "COMPLETED" | "GRADUATED";
-            /** Format: date-time */
-            completionAt?: string;
+            completionAt?: unknown;
             gpa?: number;
         };
         r352AcademicprogramVersionUpdateSchema: {
             /** @enum {string} */
             status?: "DRAFT" | "APPROVED" | "ACTIVE" | "RETIRED";
-            /** Format: date-time */
-            effectiveFrom?: string;
+            effectiveFrom?: unknown;
             approvalRef?: string;
         };
         r352AcademicprogramCourseCreateSchema: {
+            /** Format: cuid */
             courseId: string;
             termNo?: number;
             /** @enum {string} */
@@ -29511,6 +29517,7 @@ export interface components {
             nameEn?: string;
             /** @enum {string} */
             kind: "ACADEMIC" | "TECHNICAL" | "PROFESSIONAL" | "VOCATIONAL_TRAINING" | "BASIC_FORMATION";
+            /** Format: cuid */
             orgUnitId?: string;
             credentialTypeCode?: string;
             approvalRef?: string;
@@ -29542,41 +29549,41 @@ export interface components {
         };
         r352AcademicprogramVersionCreateSchema: {
             label: string;
-            /** Format: date-time */
-            effectiveFrom?: string;
+            effectiveFrom?: unknown;
             approvalRef?: string;
         };
         r352AcademictermCreateSchema: {
             code: string;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt?: string;
+            startsAt: unknown;
+            endsAt?: unknown;
             isCurrent?: boolean;
         };
         r352AcademicplacementCreateSchema: {
+            /** Format: cuid */
             learnerProfileId?: string;
+            /** Format: cuid */
             studentProfileId?: string;
+            /** Format: cuid */
             programEnrollmentId?: string;
+            /** Format: cuid */
             hostOrgUnitId?: string;
             externalHost?: string;
+            /** Format: cuid */
             supervisorPersonId?: string;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt?: string;
+            startsAt: unknown;
+            endsAt?: unknown;
         };
         r352AcademicplacementUpdateSchema: {
             /** @enum {string} */
             status?: "PLANNED" | "ACTIVE" | "COMPLETED" | "CANCELLED" | "TERMINATED";
-            /** Format: date-time */
-            endsAt?: string;
+            endsAt?: unknown;
             evaluationSummary?: string;
             evaluationScore?: number;
         };
         catalogdepartmentCreateSchema: {
             name: string;
             nameEn?: string;
+            /** Format: cuid */
             facultyId: string;
         };
         catalogfacultyCreateSchema: {
@@ -29585,29 +29592,24 @@ export interface components {
             iconEmoji?: string;
             city: string;
         };
-        teacherassignPositionSchema: ({
-            /** @enum {string} */
+        teacherassignPositionSchema: {
+            /** @constant */
             position: "DEAN";
+            /** Format: cuid */
             positionFacultyId: string;
-        } & {
-            [key: string]: unknown;
-        }) | ({
-            /** @enum {string} */
+        } | {
+            /** @constant */
             position: "ASSOCIATE_DEAN";
+            /** Format: cuid */
             positionFacultyId: string;
-        } & {
-            [key: string]: unknown;
-        }) | ({
-            /** @enum {string} */
+        } | {
+            /** @constant */
             position: "DEPARTMENT_HEAD";
+            /** Format: cuid */
             positionDepartmentId: string;
-        } & {
-            [key: string]: unknown;
-        }) | ({
+        } | {
             position: null;
-        } & {
-            [key: string]: unknown;
-        });
+        };
         teacherverifyTeacherSchema: {
             verified: boolean;
             notes?: string;
@@ -29622,8 +29624,6 @@ export interface components {
             userId?: string;
             /** @default false */
             includeSubtree: boolean;
-        } & {
-            [key: string]: unknown;
         };
         permissionssetOverrideSchema: {
             /** @enum {string} */
@@ -29634,6 +29634,7 @@ export interface components {
         permissionssetRoleSchema: {
             /** @enum {string} */
             role: "STUDENT" | "TEACHER" | "ADMIN" | "QUALITY" | "OWNER";
+            /** Format: cuid */
             departmentId?: string;
             specialty?: string;
         };
@@ -29641,6 +29642,7 @@ export interface components {
             scopeFacultyId: string | null;
         };
         r352UnitCapabilitiesunitCapabilityGrantCreateSchema: {
+            /** Format: cuid */
             institutionId: string;
             orgUnitId?: string | null;
             /** @enum {string} */
@@ -29648,6 +29650,7 @@ export interface components {
             reason?: string;
         };
         aichatSchema: {
+            /** Format: cuid */
             conversationId?: string;
             message: string;
         };
@@ -29658,14 +29661,14 @@ export interface components {
         socialcreateAnnouncementSchema: {
             /** @enum {string} */
             scope: "PLATFORM" | "FACULTY" | "DEPARTMENT" | "OFFERING";
+            /** Format: cuid */
             scopeId?: string;
             title: string;
             body: string;
             /** @default false */
             pinned: boolean;
             iconEmoji?: string;
-            /** Format: date-time */
-            expiresAt?: string;
+            expiresAt?: unknown;
         };
         authchangePasswordSchema: {
             currentPassword: string;
@@ -29689,7 +29692,9 @@ export interface components {
             /** @enum {string} */
             role: "STUDENT" | "TEACHER";
             institutionId: string;
+            /** Format: cuid */
             facultyId?: string;
+            /** Format: cuid */
             departmentId?: string;
             universityId?: string;
             year?: number;
@@ -29743,8 +29748,7 @@ export interface components {
             description: string;
             category: string;
             prize?: string;
-            /** Format: date-time */
-            deadline: string;
+            deadline: unknown;
             iconEmoji?: string;
             themeColor?: string;
         };
@@ -29759,18 +29763,18 @@ export interface components {
         r352ComplianceaccreditationCreateSchema: {
             /** @enum {string} */
             scopeType?: "INSTITUTION" | "ORGANIZATIONAL_UNIT" | "PROGRAM";
+            /** Format: cuid */
             orgUnitId?: string;
+            /** Format: cuid */
             programId?: string;
             /** @enum {string} */
             type: "INSTITUTIONAL" | "PROGRAM";
             authorityCode: string;
             decisionNumber?: string;
-            /** Format: date-time */
-            decisionDate?: string;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
+            decisionDate?: unknown;
+            effectiveFrom?: unknown;
+            effectiveTo?: unknown;
+            /** Format: cuid */
             criteriaSetId?: string;
             reportRef?: string;
             notes?: string;
@@ -29779,25 +29783,22 @@ export interface components {
             /** @enum {string} */
             status?: "PENDING" | "IN_REVIEW" | "GRANTED" | "CONDITIONAL" | "RENEWED" | "SUSPENDED" | "REVOKED" | "EXPIRED" | "WITHDRAWN";
             decisionNumber?: string;
-            /** Format: date-time */
-            decisionDate?: string;
-            /** Format: date-time */
-            effectiveFrom?: string;
-            /** Format: date-time */
-            effectiveTo?: string;
+            decisionDate?: unknown;
+            effectiveFrom?: unknown;
+            effectiveTo?: unknown;
             reportRef?: string;
             notes?: string;
         };
         r352CompliancecorrectiveActionUpdateSchema: {
             /** @enum {string} */
             status?: "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "VERIFIED" | "CANCELLED";
-            /** Format: date-time */
-            completedAt?: string;
+            completedAt?: unknown;
             verificationRef?: string;
         };
         r352ComplianceevidenceCreateSchema: {
             /** @enum {string} */
             ownerType: "ExternalAccreditation" | "CorrectiveActionPlan" | "InternalSelfAssessment" | "RegulatoryInspection" | "OperationalLicense";
+            /** Format: cuid */
             ownerId: string;
             titleAr: string;
             binaryObjectId?: string;
@@ -29810,41 +29811,41 @@ export interface components {
             severity: "MINOR" | "MAJOR" | "CRITICAL";
             titleAr: string;
             description?: string;
+            /** Format: cuid */
             inspectionId?: string;
+            /** Format: cuid */
             externalAccreditationId?: string;
+            /** Format: cuid */
             orgUnitId?: string;
+            /** Format: cuid */
             programId?: string;
             legalReference?: string;
-            /** Format: date-time */
-            dueDate?: string;
+            dueDate?: unknown;
         };
         r352CompliancefindingUpdateSchema: {
             /** @enum {string} */
             status?: "OPEN" | "ACKNOWLEDGED" | "IN_REMEDIATION" | "RESOLVED" | "DISPUTED" | "CLOSED";
-            /** Format: date-time */
-            dueDate?: string;
+            dueDate?: unknown;
             description?: string;
         };
         r352CompliancecorrectiveActionCreateSchema: {
             planText: string;
+            /** Format: cuid */
             ownerPersonId?: string;
-            /** Format: date-time */
-            targetDate?: string;
+            targetDate?: unknown;
         };
         r352ComplianceinspectionCreateSchema: {
             authorityCode: string;
             /** @enum {string} */
             kind: "MINISTRY" | "REGULATOR" | "SAFETY" | "TECHNICAL" | "OTHER";
+            /** Format: cuid */
             orgUnitId?: string;
-            /** Format: date-time */
-            scheduledAt?: string;
+            scheduledAt?: unknown;
             reportRef?: string;
         };
         r352ComplianceinspectionUpdateSchema: {
-            /** Format: date-time */
-            scheduledAt?: string;
-            /** Format: date-time */
-            conductedAt?: string;
+            scheduledAt?: unknown;
+            conductedAt?: unknown;
             /** @enum {string} */
             status?: "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
             summary?: string;
@@ -29857,12 +29858,12 @@ export interface components {
             licenseNumber?: string;
             /** @enum {string} */
             scopeType?: "INSTITUTION" | "ORGANIZATIONAL_UNIT" | "PROGRAM";
+            /** Format: cuid */
             orgUnitId?: string;
+            /** Format: cuid */
             programId?: string;
-            /** Format: date-time */
-            issuedAt?: string;
-            /** Format: date-time */
-            expiresAt?: string;
+            issuedAt?: unknown;
+            expiresAt?: unknown;
             conditions?: string;
             documentRef?: string;
         };
@@ -29870,17 +29871,18 @@ export interface components {
             /** @enum {string} */
             status?: "PENDING" | "ACTIVE" | "RENEWED" | "SUSPENDED" | "REVOKED" | "EXPIRED";
             licenseNumber?: string;
-            /** Format: date-time */
-            issuedAt?: string;
-            /** Format: date-time */
-            expiresAt?: string;
+            issuedAt?: unknown;
+            expiresAt?: unknown;
             conditions?: string;
             documentRef?: string;
         };
         r352ComplianceselfAssessmentCreateSchema: {
             periodLabel: string;
+            /** Format: cuid */
             orgUnitId?: string;
+            /** Format: cuid */
             programId?: string;
+            /** Format: cuid */
             criteriaSetId?: string;
             summary?: string;
         };
@@ -29890,18 +29892,19 @@ export interface components {
             summary?: string;
         };
         r352ComplianceselfAssessmentItemUpsertSchema: {
+            /** Format: cuid */
             criteriaItemId: string;
             /** @enum {string} */
             rating?: "COMPLIANT" | "PARTIALLY_COMPLIANT" | "NON_COMPLIANT" | "NOT_ASSESSED" | "NOT_APPLICABLE";
             responseAr?: string;
             evidenceRefs?: string;
             findingsAr?: string;
+            /** Format: cuid */
             assessorPersonId?: string;
         };
         r352ComplianceselfAssessmentCorrectiveActionSchema: {
             planText: string;
-            /** Format: date-time */
-            targetDate?: string;
+            targetDate?: unknown;
         };
         coursescreateCourseSchema: {
             code: string;
@@ -29912,6 +29915,7 @@ export interface components {
             credits: number;
             iconEmoji?: string;
             themeColor?: string;
+            /** Format: cuid */
             departmentId: string;
             institutionId?: string;
         };
@@ -29924,21 +29928,22 @@ export interface components {
             credits: number;
             iconEmoji?: string;
             themeColor?: string;
+            /** Format: cuid */
             departmentId?: string;
             institutionId?: string;
         };
         enrollmentsenrollSchema: {
+            /** Format: cuid */
             studentId: string;
+            /** Format: cuid */
             offeringId: string;
         };
         socialcreateEventSchema: {
             title: string;
             description: string;
             location: string;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
+            startsAt: unknown;
+            endsAt: unknown;
             /** @default 100 */
             capacity: number;
             iconEmoji?: string;
@@ -29950,18 +29955,22 @@ export interface components {
         };
         examsmanualGradeSchema: {
             answers: {
+                /** Format: cuid */
                 answerId: string;
                 isCorrect: boolean;
                 feedback?: string;
             }[];
         };
         examssubmitAnswerSchema: {
+            /** Format: cuid */
             questionId: string;
             answerText?: string;
             choiceIndex?: number;
         };
         examscreateTemplateSchema: {
+            /** Format: cuid */
             offeringId?: string;
+            /** Format: cuid */
             facultyId?: string;
             title: string;
             /**
@@ -29977,10 +29986,8 @@ export interface components {
             /** @default true */
             randomized: boolean;
             questionIds: string[];
-            /** Format: date-time */
-            openAt?: string;
-            /** Format: date-time */
-            closeAt?: string;
+            openAt?: unknown;
+            closeAt?: unknown;
         };
         examsupdateTemplateSchema: {
             title?: string;
@@ -29988,8 +29995,8 @@ export interface components {
             durationMin?: number;
             passingScore?: number;
             randomized?: boolean;
-            openAt?: string | null;
-            closeAt?: string | null;
+            openAt?: unknown | null;
+            closeAt?: unknown | null;
         };
         examsmoderateSchema: {
             approve: boolean;
@@ -30000,12 +30007,10 @@ export interface components {
             kind: "BUG" | "IDEA";
             note: string;
             route?: string;
-            console?: ({
+            console?: {
                 t: number;
                 text: string;
-            } & {
-                [key: string]: unknown;
-            })[];
+            }[];
             screenshot?: string;
         };
         feedbackpatchBody: {
@@ -30020,8 +30025,7 @@ export interface components {
             orderNo?: number;
         };
         r352CouncilscouncilMembershipEndSchema: {
-            /** Format: date-time */
-            endDate: string;
+            endDate: unknown;
             reason?: string;
         };
         r352CouncilscouncilCreateSchema: {
@@ -30029,24 +30033,24 @@ export interface components {
             nameEn?: string;
             /** @enum {string} */
             type: "UNIVERSITY_COUNCIL" | "FACULTY_COUNCIL" | "DEPARTMENT_COUNCIL" | "SCIENTIFIC_COUNCIL" | "INSTITUTE_COUNCIL" | "DISCIPLINARY_COUNCIL" | "STANDING_COMMITTEE" | "OTHER";
+            /** Format: cuid */
             orgUnitId?: string;
             code?: string;
             legalBasis?: string;
             charterRef?: string;
-            /** Format: date-time */
-            establishedAt?: string;
+            establishedAt?: unknown;
         };
         r352CouncilscouncilUpdateSchema: {
             nameAr?: string;
             nameEn?: string;
             /** @enum {string} */
             type?: "UNIVERSITY_COUNCIL" | "FACULTY_COUNCIL" | "DEPARTMENT_COUNCIL" | "SCIENTIFIC_COUNCIL" | "INSTITUTE_COUNCIL" | "DISCIPLINARY_COUNCIL" | "STANDING_COMMITTEE" | "OTHER";
+            /** Format: cuid */
             orgUnitId?: string;
             code?: string;
             legalBasis?: string;
             charterRef?: string;
-            /** Format: date-time */
-            establishedAt?: string;
+            establishedAt?: unknown;
             /** @enum {string} */
             status?: "ACTIVE" | "DISSOLVED" | "CANCELLED";
         };
@@ -30055,29 +30059,27 @@ export interface components {
             binaryObjectId?: string;
             fileUrl?: string;
             kind?: string;
+            /** Format: cuid */
             meetingId?: string;
             notes?: string;
         };
         r352CouncilsmeetingCreateSchema: {
-            /** Format: date-time */
-            scheduledAt: string;
+            scheduledAt: unknown;
             location?: string;
             seqNumber?: number;
             agendaSummary?: string;
         };
         r352CouncilscouncilMembershipCreateSchema: {
+            /** Format: cuid */
             personId: string;
             /** @enum {string} */
             role: "CHAIR" | "DEPUTY_CHAIR" | "SECRETARY" | "MEMBER" | "OBSERVER";
-            /** Format: date-time */
-            startDate: string;
-            /** Format: date-time */
-            endDate?: string;
+            startDate: unknown;
+            endDate?: unknown;
             decisionRef?: string;
         };
         r352CouncilsmeetingUpdateSchema: {
-            /** Format: date-time */
-            scheduledAt?: string;
+            scheduledAt?: unknown;
             location?: string | null;
             /** @enum {string} */
             status?: "SCHEDULED" | "HELD" | "CANCELLED";
@@ -30091,6 +30093,7 @@ export interface components {
         };
         r352CouncilsattendanceBulkSchema: {
             records: {
+                /** Format: cuid */
                 personId: string;
                 /** @enum {string} */
                 status: "PRESENT" | "ABSENT" | "EXCUSED" | "LATE";
@@ -30105,42 +30108,42 @@ export interface components {
             contentAr: string;
         };
         r352CouncilsminutesApproveSchema: {
+            /** Format: cuid */
             approvedByPersonId: string;
         };
         r352CouncilsminutesSignSchema: {
+            /** Format: cuid */
             signedByPersonId: string;
         };
         r352CouncilsresolutionCreateSchema: {
+            /** Format: cuid */
             agendaItemId?: string;
             number?: string;
             /** @enum {string} */
             kind: "RESOLUTION" | "RECOMMENDATION" | "FOLLOW_UP_ACTION";
             textAr: string;
-            /** Format: date-time */
-            dueDate?: string;
+            dueDate?: unknown;
+            /** Format: cuid */
             ownerPersonId?: string;
         };
         r352CouncilsresolutionUpdateSchema: {
             /** @enum {string} */
             status?: "DRAFT" | "APPROVED" | "REJECTED" | "IMPLEMENTED" | "ARCHIVED";
-            /** Format: date-time */
-            approvedAt?: string;
-            /** Format: date-time */
-            completedAt?: string;
+            approvedAt?: unknown;
+            completedAt?: unknown;
             completionRef?: string;
         };
         r352AppointmentsappointmentCreateSchema: {
+            /** Format: cuid */
             personId: string;
             positionCode: string;
+            /** Format: cuid */
             orgUnitId?: string;
             appointedByAuthority?: string;
             decisionNumber?: string;
-            /** Format: date-time */
-            decisionDate?: string;
-            /** Format: date-time */
-            startDate: string;
-            /** Format: date-time */
-            endDate?: string;
+            decisionDate?: unknown;
+            startDate: unknown;
+            endDate?: unknown;
             termMonths?: number;
             acting?: boolean;
             notes?: string;
@@ -30149,8 +30152,7 @@ export interface components {
             notes?: string;
         };
         r352AppointmentsappointmentEndSchema: {
-            /** Format: date-time */
-            endDate: string;
+            endDate: unknown;
             notes?: string;
         };
         r352AuditauditListSchema: {
@@ -30163,26 +30165,22 @@ export interface components {
             entityType?: string;
             entityId?: string;
             actorId?: string;
-            /** Format: date-time */
-            from?: string;
-            /** Format: date-time */
-            to?: string;
-        } & {
-            [key: string]: unknown;
+            from?: unknown;
+            to?: unknown;
         };
         r352OrgUnitsorgUnitCreateSchema: {
             nameAr: string;
             nameEn?: string;
             type: string;
             code?: string;
+            /** Format: cuid */
             parentId?: string;
             sortOrder?: number;
             location?: string;
             /** Format: email */
             contactEmail?: string;
             contactPhone?: string;
-            /** Format: date-time */
-            establishedAt?: string;
+            establishedAt?: unknown;
             city?: string;
         };
         r352OrgUnitsorgUnitUpdateSchema: {
@@ -30199,8 +30197,7 @@ export interface components {
         r352OrgUnitsorgUnitStatusSchema: {
             /** @enum {string} */
             status: "ACTIVE" | "INACTIVE" | "DISSOLVED";
-            /** Format: date-time */
-            dissolvedAt?: string;
+            dissolvedAt?: unknown;
         };
         r352PeoplepersonCreateSchema: {
             fullNameAr: string;
@@ -30208,10 +30205,11 @@ export interface components {
             /** @enum {string} */
             category: "ACADEMIC_STAFF" | "TEACHING_ASSISTANT" | "TRAINER" | "ASSISTANT_TRAINER" | "TEACHER" | "TECHNICAL_GUIDE" | "ADMINISTRATIVE_STAFF" | "TECHNICIAN" | "PROFESSIONAL" | "OTHER";
             staffNumber?: string;
+            /** Format: cuid */
             userId?: string;
+            /** Format: cuid */
             primaryOrgUnitId?: string;
-            /** Format: date-time */
-            hiredAt?: string;
+            hiredAt?: unknown;
             /** Format: email */
             email?: string;
             phone?: string;
@@ -30223,10 +30221,11 @@ export interface components {
             /** @enum {string} */
             category?: "ACADEMIC_STAFF" | "TEACHING_ASSISTANT" | "TRAINER" | "ASSISTANT_TRAINER" | "TEACHER" | "TECHNICAL_GUIDE" | "ADMINISTRATIVE_STAFF" | "TECHNICIAN" | "PROFESSIONAL" | "OTHER";
             staffNumber?: string;
+            /** Format: cuid */
             userId?: string;
+            /** Format: cuid */
             primaryOrgUnitId?: string;
-            /** Format: date-time */
-            hiredAt?: string;
+            hiredAt?: unknown;
             /** Format: email */
             email?: string;
             phone?: string;
@@ -30235,8 +30234,7 @@ export interface components {
         r352PeoplepersonStatusSchema: {
             /** @enum {string} */
             status: "ACTIVE" | "ON_LEAVE" | "SUSPENDED" | "ENDED";
-            /** Format: date-time */
-            endedAt?: string;
+            endedAt?: unknown;
         };
         invitecreateBody: {
             /** @enum {string} */
@@ -30246,13 +30244,9 @@ export interface components {
             facultyId?: string;
             expiresInDays: number;
             maxUses: number;
-        } & {
-            [key: string]: unknown;
         };
         inviteInlineSchema: {
             code: string;
-        } & {
-            [key: string]: unknown;
         };
         curriculumupdateLectureBodySchema: {
             title?: string;
@@ -30263,8 +30257,6 @@ export interface components {
         };
         curriculumtranscriptBodySchema: {
             content: string;
-        } & {
-            [key: string]: unknown;
         };
         learningwatchSchema: {
             watchedSec: number;
@@ -30292,6 +30284,7 @@ export interface components {
             answerIndex: number;
         };
         catalogborrowBookSchema: {
+            /** Format: cuid */
             bookId: string;
         };
         livecreateSessionBody: {
@@ -30299,22 +30292,18 @@ export interface components {
             title: string;
             description?: string;
             topic?: string;
-            /** Format: date-time */
-            scheduledAt: string;
+            scheduledAt: unknown;
             /** Format: uri */
             joinUrl?: string;
-        } & {
-            [key: string]: unknown;
         };
         livelifecycleBody: {
             /** @enum {string} */
             action: "START" | "END" | "CANCEL";
             /** Format: uri */
             recordingUrl?: string;
-        } & {
-            [key: string]: unknown;
         };
         studentDashboardcreateLabSessionSchema: {
+            /** Format: cuid */
             labId: string;
             experimentName: string;
         };
@@ -30337,6 +30326,7 @@ export interface components {
         learningcreatePaperSchema: {
             title: string;
             abstract?: string;
+            /** Format: cuid */
             offeringId?: string;
             fileUrl?: string;
         };
@@ -30345,35 +30335,35 @@ export interface components {
             officeLocation?: string | null;
             officeHours?: string | null;
             websiteUrl?: string | null;
-            publications?: ({
+            publications?: {
                 title: string;
                 venue?: string;
                 year: number;
                 url?: string;
-            } & {
-                [key: string]: unknown;
-            })[];
-            awards?: ({
+            }[];
+            awards?: {
                 title: string;
                 year: number;
                 issuer?: string;
-            } & {
-                [key: string]: unknown;
-            })[];
+            }[];
         };
         routerthemePutBodySchema: {
             /** @enum {string} */
             themePreference: "LIGHT" | "DARK" | "SYSTEM";
         };
         mesendMessageSchema: {
+            /** Format: cuid */
             toUserId: string;
             body: string;
         };
         memarkMessagesReadSchema: {
+            /** Format: cuid */
             fromUserId?: string;
         };
         offeringsofferingCreateSchema: {
+            /** Format: cuid */
             courseId: string;
+            /** Format: cuid */
             teacherId: string;
             term: string;
             room?: string | null;
@@ -30385,15 +30375,15 @@ export interface components {
             description?: string;
             /** @enum {string} */
             type: "HOMEWORK" | "QUIZ" | "PROJECT" | "EXAM";
-            /** Format: date-time */
-            dueAt: string;
+            dueAt: unknown;
             /** @default 10 */
             weight: number;
             /** @default 100 */
             maxScore: number;
         };
         offeringsgradesUpsertSchema: {
-            grades: ({
+            grades: {
+                /** Format: cuid */
                 studentId: string;
                 /** @enum {string} */
                 kind: "HOMEWORK" | "QUIZ_1" | "QUIZ_2" | "MIDTERM" | "PROJECT" | "FINAL";
@@ -30403,9 +30393,7 @@ export interface components {
                 /** @default 10 */
                 weight: number;
                 feedback?: string;
-            } & {
-                [key: string]: unknown;
-            })[];
+            }[];
         };
         offeringsmaterialCreateSchema: {
             name: string;
@@ -30431,17 +30419,19 @@ export interface components {
             nameAr: string;
             nameEn?: string;
             code?: string;
+            /** Format: cuid */
             facilityId?: string;
+            /** Format: cuid */
             orgUnitId?: string;
             category?: string;
             serialNumber?: string;
-            /** Format: date-time */
-            acquiredAt?: string;
+            acquiredAt?: unknown;
             value?: number;
             /** @enum {string} */
             condition?: "NEW" | "GOOD" | "FAIR" | "POOR" | "BROKEN";
             /** @enum {string} */
             status?: "IN_SERVICE" | "UNDER_MAINTENANCE" | "OUT_OF_SERVICE" | "DECOMMISSIONED" | "LOST";
+            /** Format: cuid */
             responsiblePersonId?: string;
             notes?: string;
         };
@@ -30449,22 +30439,26 @@ export interface components {
             nameAr?: string;
             nameEn?: string;
             code?: string;
+            /** Format: cuid */
             facilityId?: string;
+            /** Format: cuid */
             orgUnitId?: string;
             category?: string;
             serialNumber?: string;
-            /** Format: date-time */
-            acquiredAt?: string;
+            acquiredAt?: unknown;
             value?: number;
             /** @enum {string} */
             condition?: "NEW" | "GOOD" | "FAIR" | "POOR" | "BROKEN";
             /** @enum {string} */
             status?: "IN_SERVICE" | "UNDER_MAINTENANCE" | "OUT_OF_SERVICE" | "DECOMMISSIONED" | "LOST";
+            /** Format: cuid */
             responsiblePersonId?: string;
             notes?: string;
         };
         r352OperationsequipmentProgramLinkSchema: {
+            /** Format: cuid */
             programId: string;
+            /** Format: cuid */
             criteriaItemId?: string;
         };
         r352OperationsfacilityCreateSchema: {
@@ -30473,6 +30467,7 @@ export interface components {
             /** @enum {string} */
             type: "LABORATORY" | "WORKSHOP" | "CLASSROOM" | "PRACTICAL_TRAINING_FACILITY" | "LECTURE_HALL" | "OTHER";
             code?: string;
+            /** Format: cuid */
             orgUnitId?: string;
             building?: string;
             room?: string;
@@ -30492,12 +30487,12 @@ export interface components {
             status?: "ACTIVE" | "UNDER_MAINTENANCE" | "CLOSED" | "DECOMMISSIONED";
         };
         r352OperationsreservationCreateSchema: {
+            /** Format: cuid */
             facilityId: string;
             purpose: string;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
+            startsAt: unknown;
+            endsAt: unknown;
+            /** Format: cuid */
             orgUnitId?: string;
         };
         r352OperationsreservationUpdateSchema: {
@@ -30512,33 +30507,34 @@ export interface components {
             severity?: "MINOR" | "MAJOR" | "CRITICAL";
             titleAr: string;
             description?: string;
+            /** Format: cuid */
             facilityId?: string;
+            /** Format: cuid */
             equipmentId?: string;
-            /** Format: date-time */
-            occurredAt: string;
+            occurredAt: unknown;
         };
         r352OperationssafetyIncidentUpdateSchema: {
             status?: string;
             resolutionNotes?: string;
-            /** Format: date-time */
-            resolvedAt?: string;
+            resolvedAt?: unknown;
         };
         r352OperationsworkOrderCreateSchema: {
             titleAr: string;
             /** @enum {string} */
             kind: "PREVENTIVE" | "CORRECTIVE" | "SAFETY_INSPECTION" | "INSTALLATION" | "OTHER";
+            /** Format: cuid */
             facilityId?: string;
+            /** Format: cuid */
             equipmentId?: string;
             description?: string;
-            /** Format: date-time */
-            scheduledDate?: string;
+            scheduledDate?: unknown;
+            /** Format: cuid */
             assignedPersonId?: string;
         };
         r352OperationsworkOrderUpdateSchema: {
             /** @enum {string} */
             status?: "OPEN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
-            /** Format: date-time */
-            completedAt?: string;
+            completedAt?: unknown;
             cost?: number;
             notes?: string;
         };
@@ -30573,8 +30569,8 @@ export interface components {
             ownership?: "PUBLIC" | "PRIVATE" | "OPEN" | "MIXED" | "INTERNATIONAL" | "OTHER";
             supervisingAuthorityCode?: string;
             establishmentDecisionNumber?: string;
-            /** Format: date-time */
-            establishmentDecisionDate?: string;
+            establishmentDecisionDate?: unknown;
+            /** Format: cuid */
             parentInstitutionId?: string;
         };
         ownerupsertSettingSchema: {
@@ -30584,6 +30580,7 @@ export interface components {
         ownerchangeRoleSchema: {
             /** @enum {string} */
             role: "STUDENT" | "TEACHER" | "ADMIN" | "QUALITY" | "OWNER";
+            /** Format: cuid */
             departmentId?: string;
             specialty?: string;
         };
@@ -30601,6 +30598,7 @@ export interface components {
             kind: "like" | "save";
         };
         examscreateQuestionSchema: {
+            /** Format: cuid */
             categoryId: string;
             /** @enum {string} */
             type: "MCQ" | "TRUE_FALSE" | "SHORT" | "ESSAY";
@@ -30621,26 +30619,28 @@ export interface components {
             /** @enum {string} */
             type: "PUBLICATION" | "PATENT" | "PROTOTYPE" | "APPLIED_PRODUCT" | "TECHNICAL_REPORT";
             title: string;
+            /** Format: cuid */
             projectId?: string;
+            /** Format: cuid */
             personId?: string;
             referenceUrl?: string;
             doi?: string;
-            /** Format: date-time */
-            publishedAt?: string;
+            publishedAt?: unknown;
             notes?: string;
+            /** Format: cuid */
             researchPaperId?: string;
         };
         r352ResearchresearchProjectCreateSchema: {
             titleAr: string;
             titleEn?: string;
             code?: string;
+            /** Format: cuid */
             orgUnitId?: string;
             field?: string;
+            /** Format: cuid */
             principalInvestigatorId?: string;
-            /** Format: date-time */
-            startsAt?: string;
-            /** Format: date-time */
-            endsAt?: string;
+            startsAt?: unknown;
+            endsAt?: unknown;
             fundingSource?: string;
             budget?: number;
             ethicsApprovalRef?: string;
@@ -30653,13 +30653,13 @@ export interface components {
             titleEn?: string | null;
             field?: string | null;
             principalInvestigatorId?: string | null;
-            /** Format: date-time */
-            endsAt?: string;
+            endsAt?: unknown;
             fundingSource?: string | null;
             budget?: number;
             notes?: string | null;
         };
         r352ResearchresearchMemberCreateSchema: {
+            /** Format: cuid */
             personId: string;
             /** @enum {string} */
             role: "PRINCIPAL_INVESTIGATOR" | "CO_INVESTIGATOR" | "RESEARCHER" | "RESEARCH_ASSISTANT" | "COLLABORATOR" | "TECHNICIAN";
@@ -30683,17 +30683,15 @@ export interface components {
             feedback?: string;
         };
         teacherrecordAttSchema: {
-            /** Format: date-time */
-            date: string;
+            date: unknown;
             topic?: string;
-            records: ({
+            records: {
+                /** Format: cuid */
                 studentId: string;
                 /** @enum {string} */
                 status: "PRESENT" | "LATE" | "ABSENT" | "EXCUSED";
                 notes?: string;
-            } & {
-                [key: string]: unknown;
-            })[];
+            }[];
         };
         trainingcompleteLessonSchema: {
             quizAnswer?: string;
@@ -30707,8 +30705,6 @@ export interface components {
         usersbulkImportBodySchema: {
             csv: string;
             institutionId?: string;
-        } & {
-            [key: string]: unknown;
         };
     };
     responses: never;

@@ -41,6 +41,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { toJSONSchema as zodNativeToJsonSchema } from 'zod';
 
 // ── Offline seatbelt ─────────────────────────────────────────────
 // env.ts exits the process when DATABASE_URL / JWT secrets are absent
@@ -315,6 +316,18 @@ function authFrom(src: string, decl: DeclInfo, fileSrc: string): 'required' | 'o
 const jsonSchemaWarnings: string[] = [];
 
 function zodToJsonSchema(schema: any, depth = 0): JsonSchema {
+  // zod 4 schemas carry `_zod` and ship their own converter; the walker
+  // below only understands the zod 3 `_def.typeName` shape.
+  if (schema && typeof schema === 'object' && schema._zod) {
+    try {
+      const native = zodNativeToJsonSchema(schema, { io: 'input', unrepresentable: 'any', target: 'draft-2020-12' }) as JsonSchema;
+      delete (native as Record<string, unknown>).$schema;
+      return native;
+    } catch (err) {
+      jsonSchemaWarnings.push(`zodToJsonSchema: native conversion failed (${String(err)})`);
+      return {};
+    }
+  }
   if (!schema || typeof schema !== 'object' || !schema._def) {
     jsonSchemaWarnings.push(`zodToJsonSchema: not a zod schema (${String(schema)})`);
     return {};

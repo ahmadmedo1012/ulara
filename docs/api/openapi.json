@@ -293,9 +293,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -303,10 +304,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -323,7 +324,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -331,7 +334,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -339,7 +344,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -571,9 +578,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -581,10 +589,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -628,7 +636,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           }
         ]
@@ -906,9 +916,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -916,10 +927,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -936,7 +947,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -944,7 +957,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -952,7 +967,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -1456,9 +1473,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -1466,10 +1484,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -1516,7 +1534,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           }
         ]
@@ -2001,9 +2021,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -2011,10 +2032,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -2046,7 +2067,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -2054,7 +2077,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           }
         ]
@@ -2271,9 +2296,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -2281,10 +2307,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -2301,7 +2327,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -2654,9 +2682,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -2664,10 +2693,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -2684,6 +2713,7 @@
             "in": "query",
             "required": false,
             "schema": {
+              "type": "string",
               "enum": [
                 "UPLOADED",
                 "SCANNING",
@@ -2691,8 +2721,7 @@
                 "CHECKS_FAILED",
                 "GRADED",
                 "PUBLISHED"
-              ],
-              "type": "string"
+              ]
             }
           }
         ]
@@ -2891,9 +2920,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -2901,10 +2931,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 50,
-              "default": 20
+              "maximum": 50
             }
           },
           {
@@ -2921,7 +2951,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           }
         ]
@@ -3339,9 +3371,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -3349,10 +3382,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 200,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 200,
-              "default": 200
+              "maximum": 200
             }
           },
           {
@@ -3369,14 +3402,14 @@
             "in": "query",
             "required": false,
             "schema": {
+              "type": "string",
               "enum": [
                 "STUDENT",
                 "TEACHER",
                 "ADMIN",
                 "QUALITY",
                 "OWNER"
-              ],
-              "type": "string"
+              ]
             }
           }
         ]
@@ -6482,9 +6515,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -6492,10 +6526,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -6527,13 +6561,13 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": "no",
               "type": "string",
               "enum": [
                 "no",
                 "yes",
                 "all"
-              ],
-              "default": "no"
+              ]
             }
           }
         ]
@@ -7462,9 +7496,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -7472,10 +7507,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -7805,9 +7840,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -7815,10 +7851,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -7844,7 +7880,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           }
         ]
@@ -7988,9 +8026,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -7998,10 +8037,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -8329,9 +8368,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -8339,10 +8379,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -8582,9 +8622,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -8592,10 +8633,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -8851,9 +8892,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -8861,10 +8903,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -9334,9 +9376,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -9344,10 +9387,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -9364,7 +9407,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -11409,9 +11454,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -11419,10 +11465,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -12172,9 +12218,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -12182,10 +12229,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -12576,9 +12623,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -12586,10 +12634,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -13921,9 +13969,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -13931,10 +13980,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -13965,7 +14014,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -13973,7 +14024,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -13981,7 +14034,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           }
         ]
@@ -14407,9 +14462,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -14417,10 +14473,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -14460,7 +14516,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           }
         ]
@@ -14874,9 +14932,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -14884,10 +14943,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -14938,7 +14997,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           }
         ]
@@ -15811,9 +15872,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -15821,10 +15883,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -16988,9 +17050,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -16998,10 +17061,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -17559,19 +17622,13 @@
             "name": "from",
             "in": "query",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
+            "schema": {}
           },
           {
             "name": "to",
             "in": "query",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
+            "schema": {}
           }
         ]
       }
@@ -19021,12 +19078,12 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": "full",
               "type": "string",
               "enum": [
                 "full",
                 "summary"
-              ],
-              "default": "full"
+              ]
             }
           },
           {
@@ -19034,10 +19091,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "minimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -19599,9 +19656,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -19609,10 +19667,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -19901,9 +19959,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -19911,10 +19970,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -20134,9 +20193,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -20144,10 +20204,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -20355,9 +20415,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -20365,10 +20426,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 200,
-              "default": 20
+              "maximum": 200
             }
           },
           {
@@ -21194,10 +21255,8 @@
             "in": "query",
             "required": true,
             "schema": {
-              "enum": [
-                "PDF"
-              ],
-              "type": "string"
+              "type": "string",
+              "const": "PDF"
             }
           }
         ]
@@ -21489,9 +21548,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -21499,10 +21559,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -21534,7 +21594,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           }
         ]
@@ -21887,9 +21949,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -21897,10 +21960,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -22217,9 +22280,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -22227,10 +22291,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -22247,7 +22311,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -22479,9 +22545,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -22489,10 +22556,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -22518,7 +22585,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           }
         ]
@@ -22735,9 +22804,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -22745,10 +22815,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -22779,7 +22849,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -22787,7 +22859,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           }
         ]
@@ -23004,9 +23078,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -23014,10 +23089,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -23073,19 +23148,13 @@
             "name": "from",
             "in": "query",
             "required": false,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
+            "schema": {}
           },
           {
             "name": "to",
             "in": "query",
             "required": false,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
+            "schema": {}
           }
         ]
       }
@@ -24475,9 +24544,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -24485,10 +24555,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 200,
-              "default": 20
+              "maximum": 200
             }
           },
           {
@@ -24505,14 +24575,14 @@
             "in": "query",
             "required": false,
             "schema": {
+              "type": "string",
               "enum": [
                 "STUDENT",
                 "TEACHER",
                 "ADMIN",
                 "QUALITY",
                 "OWNER"
-              ],
-              "type": "string"
+              ]
             }
           },
           {
@@ -24804,9 +24874,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -24814,10 +24885,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -25796,9 +25867,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -25806,10 +25878,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -25826,7 +25898,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
             }
           },
           {
@@ -25985,9 +26059,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -25995,10 +26070,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -28822,9 +28897,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 1,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1
+              "maximum": 9007199254740991
             }
           },
           {
@@ -28832,10 +28908,10 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "maximum": 100,
-              "default": 20
+              "maximum": 100
             }
           },
           {
@@ -28852,14 +28928,14 @@
             "in": "query",
             "required": false,
             "schema": {
+              "type": "string",
               "enum": [
                 "STUDENT",
                 "TEACHER",
                 "ADMIN",
                 "QUALITY",
                 "OWNER"
-              ],
-              "type": "string"
+              ]
             }
           }
         ]
@@ -29399,14 +29475,14 @@
             "in": "query",
             "required": false,
             "schema": {
+              "type": "string",
               "enum": [
                 "STUDENT",
                 "TEACHER",
                 "ADMIN",
                 "QUALITY",
                 "OWNER"
-              ],
-              "type": "string"
+              ]
             }
           },
           {
@@ -29414,12 +29490,12 @@
             "in": "query",
             "required": false,
             "schema": {
+              "default": "csv",
               "type": "string",
               "enum": [
                 "csv",
                 "json"
-              ],
-              "default": "csv"
+              ]
             }
           }
         ]
@@ -29559,10 +29635,14 @@
         "type": "object",
         "properties": {
           "learnerProfileId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "studentProfileId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "credentialTypeCode": {
             "type": "string",
@@ -29570,23 +29650,21 @@
             "maxLength": 64
           },
           "programId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "programEnrollmentId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "decisionNumber": {
             "type": "string",
             "maxLength": 120
           },
-          "decisionDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "conferredAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "decisionDate": {},
+          "conferredAt": {},
           "serialNumber": {
             "type": "string",
             "minLength": 1,
@@ -29631,10 +29709,7 @@
             "type": "string",
             "maxLength": 30
           },
-          "birthDate": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "birthDate": {},
           "nationality": {
             "type": "string",
             "maxLength": 80
@@ -29645,8 +29720,9 @@
           },
           "email": {
             "type": "string",
+            "maxLength": 200,
             "format": "email",
-            "maxLength": 200
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
           },
           "phone": {
             "type": "string",
@@ -29657,10 +29733,14 @@
             "maxLength": 300
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "userId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "notes": {
             "type": "string",
@@ -29669,8 +29749,8 @@
         },
         "required": [
           "category",
-          "fullNameAr",
-          "learnerNumber"
+          "learnerNumber",
+          "fullNameAr"
         ],
         "additionalProperties": false,
         "x-source-ident": "r352-academic.routes.ts#learnerCreateSchema"
@@ -29691,10 +29771,7 @@
             "type": "string",
             "maxLength": 30
           },
-          "birthDate": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "birthDate": {},
           "nationality": {
             "type": "string",
             "maxLength": 80
@@ -29705,8 +29782,9 @@
           },
           "email": {
             "type": "string",
+            "maxLength": 200,
             "format": "email",
-            "maxLength": 200
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
           },
           "phone": {
             "type": "string",
@@ -29717,10 +29795,14 @@
             "maxLength": 300
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "userId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "notes": {
             "type": "string",
@@ -29744,21 +29826,26 @@
         "type": "object",
         "properties": {
           "learnerProfileId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "studentProfileId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "programId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "programVersionId": {
-            "type": "string"
-          },
-          "expectedCompletionAt": {
             "type": "string",
-            "format": "date-time"
-          }
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
+          },
+          "expectedCompletionAt": {}
         },
         "required": [
           "programId"
@@ -29781,10 +29868,7 @@
               "GRADUATED"
             ]
           },
-          "completionAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "completionAt": {},
           "gpa": {
             "type": "number",
             "minimum": 0,
@@ -29809,10 +29893,7 @@
               "RETIRED"
             ]
           },
-          "effectiveFrom": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "effectiveFrom": {},
           "approvalRef": {
             "type": "string",
             "maxLength": 200
@@ -29825,7 +29906,9 @@
         "type": "object",
         "properties": {
           "courseId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "termNo": {
             "type": "integer",
@@ -29882,7 +29965,9 @@
             ]
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "credentialTypeCode": {
             "type": "string",
@@ -29905,17 +29990,23 @@
           },
           "admissionRequirements": {
             "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
             "additionalProperties": {}
           },
           "progressionRules": {
             "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
             "additionalProperties": {}
           }
         },
         "required": [
           "code",
-          "kind",
-          "nameAr"
+          "nameAr",
+          "kind"
         ],
         "additionalProperties": false,
         "x-source-ident": "r352-academic.routes.ts#programCreateSchema"
@@ -29942,7 +30033,9 @@
           "orgUnitId": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "format": "cuid",
+                "pattern": "^[cC][0-9a-z]{6,}$"
               },
               {
                 "type": "null"
@@ -30008,10 +30101,16 @@
           },
           "admissionRequirements": {
             "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
             "additionalProperties": {}
           },
           "progressionRules": {
             "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
             "additionalProperties": {}
           }
         },
@@ -30026,10 +30125,7 @@
             "minLength": 1,
             "maxLength": 64
           },
-          "effectiveFrom": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "effectiveFrom": {},
           "approvalRef": {
             "type": "string",
             "maxLength": 200
@@ -30049,14 +30145,8 @@
             "minLength": 2,
             "maxLength": 40
           },
-          "startsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "startsAt": {},
+          "endsAt": {},
           "isCurrent": {
             "type": "boolean"
           }
@@ -30072,32 +30162,36 @@
         "type": "object",
         "properties": {
           "learnerProfileId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "studentProfileId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "programEnrollmentId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "hostOrgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "externalHost": {
             "type": "string",
             "maxLength": 300
           },
           "supervisorPersonId": {
-            "type": "string"
-          },
-          "startsAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
-          "endsAt": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "startsAt": {},
+          "endsAt": {}
         },
         "required": [
           "startsAt"
@@ -30118,10 +30212,7 @@
               "TERMINATED"
             ]
           },
-          "endsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "endsAt": {},
           "evaluationSummary": {
             "type": "string",
             "maxLength": 4000
@@ -30148,12 +30239,14 @@
             "maxLength": 200
           },
           "facultyId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "required": [
-          "facultyId",
-          "name"
+          "name",
+          "facultyId"
         ],
         "additionalProperties": false,
         "x-source-ident": "catalog.routes.ts#departmentCreateSchema"
@@ -30181,70 +30274,67 @@
           }
         },
         "required": [
-          "city",
-          "name"
+          "name",
+          "city"
         ],
         "additionalProperties": false,
         "x-source-ident": "catalog.routes.ts#facultyCreateSchema"
       },
       "teacherassignPositionSchema": {
-        "anyOf": [
+        "oneOf": [
           {
             "type": "object",
             "properties": {
               "position": {
-                "enum": [
-                  "DEAN"
-                ],
-                "type": "string"
+                "type": "string",
+                "const": "DEAN"
               },
               "positionFacultyId": {
-                "type": "string"
+                "type": "string",
+                "format": "cuid",
+                "pattern": "^[cC][0-9a-z]{6,}$"
               }
             },
             "required": [
               "position",
               "positionFacultyId"
-            ],
-            "additionalProperties": true
+            ]
           },
           {
             "type": "object",
             "properties": {
               "position": {
-                "enum": [
-                  "ASSOCIATE_DEAN"
-                ],
-                "type": "string"
+                "type": "string",
+                "const": "ASSOCIATE_DEAN"
               },
               "positionFacultyId": {
-                "type": "string"
+                "type": "string",
+                "format": "cuid",
+                "pattern": "^[cC][0-9a-z]{6,}$"
               }
             },
             "required": [
               "position",
               "positionFacultyId"
-            ],
-            "additionalProperties": true
+            ]
           },
           {
             "type": "object",
             "properties": {
               "position": {
-                "enum": [
-                  "DEPARTMENT_HEAD"
-                ],
-                "type": "string"
+                "type": "string",
+                "const": "DEPARTMENT_HEAD"
               },
               "positionDepartmentId": {
-                "type": "string"
+                "type": "string",
+                "format": "cuid",
+                "pattern": "^[cC][0-9a-z]{6,}$"
               }
             },
             "required": [
               "position",
               "positionDepartmentId"
-            ],
-            "additionalProperties": true
+            ]
           },
           {
             "type": "object",
@@ -30255,8 +30345,7 @@
             },
             "required": [
               "position"
-            ],
-            "additionalProperties": true
+            ]
           }
         ],
         "x-source-ident": "teacher.routes.ts#assignPositionSchema"
@@ -30282,15 +30371,16 @@
         "type": "object",
         "properties": {
           "page": {
+            "default": 1,
             "type": "integer",
             "exclusiveMinimum": 0,
-            "default": 1
+            "maximum": 9007199254740991
           },
           "limit": {
+            "default": 20,
             "type": "integer",
             "exclusiveMinimum": 0,
-            "maximum": 100,
-            "default": 20
+            "maximum": 100
           },
           "q": {
             "type": "string",
@@ -30305,17 +30395,17 @@
             "minLength": 1
           },
           "includeSubtree": {
-            "type": "boolean",
-            "default": false
+            "default": false,
+            "type": "boolean"
           }
         },
-        "additionalProperties": true,
         "x-source-ident": "r352-unit-capabilities.routes.ts#paginationSchemaExtended"
       },
       "permissionssetOverrideSchema": {
         "type": "object",
         "properties": {
           "capability": {
+            "type": "string",
             "enum": [
               "RESEARCH_GRADE_OWN",
               "RESEARCH_GRADE_ANY",
@@ -30346,17 +30436,12 @@
               "RESEARCH_PROJECTS_MANAGE",
               "UNIT_CAPABILITIES_ASSIGN",
               "AUDIT_BROWSE"
-            ],
-            "type": "string"
+            ]
           },
           "grant": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
+            "type": [
+              "boolean",
+              "null"
             ]
           },
           "reason": {
@@ -30375,17 +30460,19 @@
         "type": "object",
         "properties": {
           "role": {
+            "type": "string",
             "enum": [
               "STUDENT",
               "TEACHER",
               "ADMIN",
               "QUALITY",
               "OWNER"
-            ],
-            "type": "string"
+            ]
           },
           "departmentId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "specialty": {
             "type": "string",
@@ -30405,7 +30492,9 @@
           "scopeFacultyId": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "format": "cuid",
+                "pattern": "^[cC][0-9a-z]{6,}$"
               },
               {
                 "type": "null"
@@ -30423,12 +30512,16 @@
         "type": "object",
         "properties": {
           "institutionId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "orgUnitId": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "format": "cuid",
+                "pattern": "^[cC][0-9a-z]{6,}$"
               },
               {
                 "type": "null"
@@ -30474,8 +30567,8 @@
           }
         },
         "required": [
-          "capability",
-          "institutionId"
+          "institutionId",
+          "capability"
         ],
         "additionalProperties": false,
         "x-source-ident": "r352-unit-capabilities.routes.ts#unitCapabilityGrantCreateSchema"
@@ -30484,7 +30577,9 @@
         "type": "object",
         "properties": {
           "conversationId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "message": {
             "type": "string",
@@ -30509,14 +30604,12 @@
           "rating": {
             "anyOf": [
               {
-                "enum": [
-                  1
-                ]
+                "type": "number",
+                "const": 1
               },
               {
-                "enum": [
-                  -1
-                ]
+                "type": "number",
+                "const": -1
               }
             ]
           }
@@ -30532,16 +30625,18 @@
         "type": "object",
         "properties": {
           "scope": {
+            "type": "string",
             "enum": [
               "PLATFORM",
               "FACULTY",
               "DEPARTMENT",
               "OFFERING"
-            ],
-            "type": "string"
+            ]
           },
           "scopeId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "title": {
             "type": "string",
@@ -30554,22 +30649,19 @@
             "maxLength": 4000
           },
           "pinned": {
-            "type": "boolean",
-            "default": false
+            "default": false,
+            "type": "boolean"
           },
           "iconEmoji": {
             "type": "string",
             "maxLength": 8
           },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "expiresAt": {}
         },
         "required": [
-          "body",
           "scope",
-          "title"
+          "title",
+          "body"
         ],
         "additionalProperties": false,
         "x-source-ident": "social.routes.ts#createAnnouncementSchema"
@@ -30600,8 +30692,9 @@
         "properties": {
           "email": {
             "type": "string",
+            "maxLength": 120,
             "format": "email",
-            "maxLength": 120
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
           }
         },
         "required": [
@@ -30641,8 +30734,9 @@
         "properties": {
           "email": {
             "type": "string",
+            "maxLength": 120,
             "format": "email",
-            "maxLength": 120
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
           },
           "password": {
             "type": "string",
@@ -30671,10 +30765,14 @@
             "minLength": 1
           },
           "facultyId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "departmentId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "universityId": {
             "type": "string",
@@ -30708,11 +30806,11 @@
         },
         "required": [
           "email",
-          "firstName",
-          "institutionId",
-          "lastName",
           "password",
-          "role"
+          "firstName",
+          "lastName",
+          "role",
+          "institutionId"
         ],
         "additionalProperties": false,
         "x-source-ident": "auth.routes.ts#registerSchema"
@@ -30732,8 +30830,8 @@
           }
         },
         "required": [
-          "password",
-          "token"
+          "token",
+          "password"
         ],
         "additionalProperties": false,
         "x-source-ident": "auth.routes.ts#resetPasswordSchema"
@@ -30820,18 +30918,19 @@
             "maxLength": 1000
           },
           "options": {
+            "minItems": 2,
+            "maxItems": 6,
             "type": "array",
             "items": {
               "type": "string",
               "minLength": 1,
               "maxLength": 300
-            },
-            "minItems": 2,
-            "maxItems": 6
+            }
           },
           "correctIndex": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "conceptId": {
             "anyOf": [
@@ -30891,12 +30990,12 @@
             "maxLength": 40
           },
           "breadcrumbs": {
+            "maxItems": 30,
             "type": "array",
             "items": {
               "type": "string",
               "maxLength": 200
-            },
-            "maxItems": 30
+            }
           },
           "appVersion": {
             "type": "string",
@@ -30965,10 +31064,7 @@
             "type": "string",
             "maxLength": 200
           },
-          "deadline": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "deadline": {},
           "iconEmoji": {
             "type": "string",
             "maxLength": 8
@@ -30979,10 +31075,10 @@
           }
         },
         "required": [
-          "category",
-          "deadline",
+          "title",
           "description",
-          "title"
+          "category",
+          "deadline"
         ],
         "additionalProperties": false,
         "x-source-ident": "social.routes.ts#createCompSchema"
@@ -31006,8 +31102,8 @@
           }
         },
         "required": [
-          "body",
-          "title"
+          "title",
+          "body"
         ],
         "additionalProperties": false,
         "x-source-ident": "social.routes.ts#enterCompSchema"
@@ -31046,10 +31142,14 @@
             ]
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "programId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "type": {
             "type": "string",
@@ -31067,20 +31167,13 @@
             "type": "string",
             "maxLength": 120
           },
-          "decisionDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "effectiveFrom": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "effectiveTo": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "decisionDate": {},
+          "effectiveFrom": {},
+          "effectiveTo": {},
           "criteriaSetId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "reportRef": {
             "type": "string",
@@ -31092,8 +31185,8 @@
           }
         },
         "required": [
-          "authorityCode",
-          "type"
+          "type",
+          "authorityCode"
         ],
         "additionalProperties": false,
         "x-source-ident": "r352-compliance.routes.ts#accreditationCreateSchema"
@@ -31119,18 +31212,9 @@
             "type": "string",
             "maxLength": 120
           },
-          "decisionDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "effectiveFrom": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "effectiveTo": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "decisionDate": {},
+          "effectiveFrom": {},
+          "effectiveTo": {},
           "reportRef": {
             "type": "string",
             "maxLength": 300
@@ -31156,10 +31240,7 @@
               "CANCELLED"
             ]
           },
-          "completedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "completedAt": {},
           "verificationRef": {
             "type": "string",
             "maxLength": 300
@@ -31182,7 +31263,9 @@
             ]
           },
           "ownerId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "titleAr": {
             "type": "string",
@@ -31207,8 +31290,8 @@
           }
         },
         "required": [
-          "ownerId",
           "ownerType",
+          "ownerId",
           "titleAr"
         ],
         "additionalProperties": false,
@@ -31235,25 +31318,30 @@
             "maxLength": 8000
           },
           "inspectionId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "externalAccreditationId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "programId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "legalReference": {
             "type": "string",
             "maxLength": 200
           },
-          "dueDate": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "dueDate": {}
         },
         "required": [
           "severity",
@@ -31276,10 +31364,7 @@
               "CLOSED"
             ]
           },
-          "dueDate": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "dueDate": {},
           "description": {
             "type": "string",
             "maxLength": 8000
@@ -31297,12 +31382,11 @@
             "maxLength": 8000
           },
           "ownerPersonId": {
-            "type": "string"
-          },
-          "targetDate": {
             "type": "string",
-            "format": "date-time"
-          }
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
+          },
+          "targetDate": {}
         },
         "required": [
           "planText"
@@ -31329,12 +31413,11 @@
             ]
           },
           "orgUnitId": {
-            "type": "string"
-          },
-          "scheduledAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
+          "scheduledAt": {},
           "reportRef": {
             "type": "string",
             "maxLength": 300
@@ -31350,14 +31433,8 @@
       "r352ComplianceinspectionUpdateSchema": {
         "type": "object",
         "properties": {
-          "scheduledAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "conductedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "scheduledAt": {},
+          "conductedAt": {},
           "status": {
             "type": "string",
             "enum": [
@@ -31409,19 +31486,17 @@
             ]
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "programId": {
-            "type": "string"
-          },
-          "issuedAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "issuedAt": {},
+          "expiresAt": {},
           "conditions": {
             "type": "string",
             "maxLength": 4000
@@ -31432,8 +31507,8 @@
           }
         },
         "required": [
-          "authorityCode",
-          "kind"
+          "kind",
+          "authorityCode"
         ],
         "additionalProperties": false,
         "x-source-ident": "r352-compliance.routes.ts#licenseCreateSchema"
@@ -31456,14 +31531,8 @@
             "type": "string",
             "maxLength": 120
           },
-          "issuedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "issuedAt": {},
+          "expiresAt": {},
           "conditions": {
             "type": "string",
             "maxLength": 4000
@@ -31485,13 +31554,19 @@
             "maxLength": 100
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "programId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "criteriaSetId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "summary": {
             "type": "string",
@@ -31529,7 +31604,9 @@
         "type": "object",
         "properties": {
           "criteriaItemId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "rating": {
             "type": "string",
@@ -31554,7 +31631,9 @@
             "maxLength": 8000
           },
           "assessorPersonId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "required": [
@@ -31571,10 +31650,7 @@
             "minLength": 1,
             "maxLength": 8000
           },
-          "targetDate": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "targetDate": {}
         },
         "required": [
           "planText"
@@ -31604,10 +31680,10 @@
             "maxLength": 2000
           },
           "credits": {
+            "default": 3,
             "type": "integer",
             "minimum": 1,
-            "maximum": 10,
-            "default": 3
+            "maximum": 10
           },
           "iconEmoji": {
             "type": "string",
@@ -31618,7 +31694,9 @@
             "maxLength": 20
           },
           "departmentId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "institutionId": {
             "type": "string",
@@ -31627,8 +31705,8 @@
         },
         "required": [
           "code",
-          "departmentId",
-          "name"
+          "name",
+          "departmentId"
         ],
         "additionalProperties": false,
         "x-source-ident": "courses.routes.ts#createCourseSchema"
@@ -31655,10 +31733,10 @@
             "maxLength": 2000
           },
           "credits": {
+            "default": 3,
             "type": "integer",
             "minimum": 1,
-            "maximum": 10,
-            "default": 3
+            "maximum": 10
           },
           "iconEmoji": {
             "type": "string",
@@ -31669,7 +31747,9 @@
             "maxLength": 20
           },
           "departmentId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "institutionId": {
             "type": "string",
@@ -31683,15 +31763,19 @@
         "type": "object",
         "properties": {
           "studentId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "offeringId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "required": [
-          "offeringId",
-          "studentId"
+          "studentId",
+          "offeringId"
         ],
         "additionalProperties": false,
         "x-source-ident": "enrollments.routes.ts#enrollSchema"
@@ -31713,19 +31797,13 @@
             "type": "string",
             "maxLength": 200
           },
-          "startsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "startsAt": {},
+          "endsAt": {},
           "capacity": {
+            "default": 100,
             "type": "integer",
             "minimum": 1,
-            "maximum": 10000,
-            "default": 100
+            "maximum": 10000
           },
           "iconEmoji": {
             "type": "string",
@@ -31737,11 +31815,11 @@
           }
         },
         "required": [
+          "title",
           "description",
-          "endsAt",
           "location",
           "startsAt",
-          "title"
+          "endsAt"
         ],
         "additionalProperties": false,
         "x-source-ident": "social.routes.ts#createEventSchema"
@@ -31750,12 +31828,12 @@
         "type": "object",
         "properties": {
           "status": {
+            "type": "string",
             "enum": [
               "GOING",
               "MAYBE",
               "NO"
-            ],
-            "type": "string"
+            ]
           }
         },
         "required": [
@@ -31768,12 +31846,15 @@
         "type": "object",
         "properties": {
           "answers": {
+            "maxItems": 60,
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "answerId": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "cuid",
+                  "pattern": "^[cC][0-9a-z]{6,}$"
                 },
                 "isCorrect": {
                   "type": "boolean"
@@ -31788,8 +31869,7 @@
                 "isCorrect"
               ],
               "additionalProperties": false
-            },
-            "maxItems": 60
+            }
           }
         },
         "required": [
@@ -31802,7 +31882,9 @@
         "type": "object",
         "properties": {
           "questionId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "answerText": {
             "type": "string",
@@ -31824,10 +31906,14 @@
         "type": "object",
         "properties": {
           "offeringId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "facultyId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "title": {
             "type": "string",
@@ -31835,55 +31921,51 @@
             "maxLength": 200
           },
           "kind": {
+            "default": "QUIZ",
+            "type": "string",
             "enum": [
               "QUIZ",
               "MIDTERM",
               "FINAL",
               "PRACTICE"
-            ],
-            "type": "string",
-            "default": "QUIZ"
+            ]
           },
           "description": {
             "type": "string",
             "maxLength": 2000
           },
           "durationMin": {
+            "default": 45,
             "type": "integer",
             "minimum": 5,
-            "maximum": 480,
-            "default": 45
+            "maximum": 480
           },
           "passingScore": {
+            "default": 50,
             "type": "integer",
             "minimum": 0,
-            "maximum": 100,
-            "default": 50
+            "maximum": 100
           },
           "randomized": {
-            "type": "boolean",
-            "default": true
+            "default": true,
+            "type": "boolean"
           },
           "questionIds": {
+            "minItems": 1,
+            "maxItems": 60,
             "type": "array",
             "items": {
-              "type": "string"
-            },
-            "minItems": 1,
-            "maxItems": 60
+              "type": "string",
+              "format": "cuid",
+              "pattern": "^[cC][0-9a-z]{6,}$"
+            }
           },
-          "openAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "closeAt": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "openAt": {},
+          "closeAt": {}
         },
         "required": [
-          "questionIds",
-          "title"
+          "title",
+          "questionIds"
         ],
         "additionalProperties": false,
         "x-source-ident": "exams.routes.ts#createTemplateSchema"
@@ -31922,10 +32004,7 @@
           },
           "openAt": {
             "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
+              {},
               {
                 "type": "null"
               }
@@ -31933,10 +32012,7 @@
           },
           "closeAt": {
             "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
+              {},
               {
                 "type": "null"
               }
@@ -31983,13 +32059,15 @@
             "maxLength": 300
           },
           "console": {
+            "maxItems": 20,
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "t": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 0,
+                  "maximum": 9007199254740991
                 },
                 "text": {
                   "type": "string",
@@ -31999,10 +32077,8 @@
               "required": [
                 "t",
                 "text"
-              ],
-              "additionalProperties": true
-            },
-            "maxItems": 20
+              ]
+            }
           },
           "screenshot": {
             "type": "string"
@@ -32074,10 +32150,7 @@
       "r352CouncilscouncilMembershipEndSchema": {
         "type": "object",
         "properties": {
-          "endDate": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "endDate": {},
           "reason": {
             "type": "string",
             "maxLength": 2000
@@ -32115,7 +32188,9 @@
             ]
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "code": {
             "type": "string",
@@ -32130,10 +32205,7 @@
             "type": "string",
             "maxLength": 200
           },
-          "establishedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "establishedAt": {}
         },
         "required": [
           "nameAr",
@@ -32168,7 +32240,9 @@
             ]
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "code": {
             "type": "string",
@@ -32183,10 +32257,7 @@
             "type": "string",
             "maxLength": 200
           },
-          "establishedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "establishedAt": {},
           "status": {
             "type": "string",
             "enum": [
@@ -32220,7 +32291,9 @@
             "maxLength": 64
           },
           "meetingId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "notes": {
             "type": "string",
@@ -32236,10 +32309,7 @@
       "r352CouncilsmeetingCreateSchema": {
         "type": "object",
         "properties": {
-          "scheduledAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "scheduledAt": {},
           "location": {
             "type": "string",
             "maxLength": 200
@@ -32264,7 +32334,9 @@
         "type": "object",
         "properties": {
           "personId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "role": {
             "type": "string",
@@ -32276,14 +32348,8 @@
               "OBSERVER"
             ]
           },
-          "startDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endDate": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "startDate": {},
+          "endDate": {},
           "decisionRef": {
             "type": "string",
             "maxLength": 200
@@ -32300,10 +32366,7 @@
       "r352CouncilsmeetingUpdateSchema": {
         "type": "object",
         "properties": {
-          "scheduledAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "scheduledAt": {},
           "location": {
             "anyOf": [
               {
@@ -32378,12 +32441,16 @@
         "type": "object",
         "properties": {
           "records": {
+            "minItems": 1,
+            "maxItems": 200,
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "personId": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "cuid",
+                  "pattern": "^[cC][0-9a-z]{6,}$"
                 },
                 "status": {
                   "type": "string",
@@ -32395,12 +32462,12 @@
                   ]
                 },
                 "attendeeKind": {
+                  "default": "MEMBER",
                   "type": "string",
                   "enum": [
                     "MEMBER",
                     "GUEST"
-                  ],
-                  "default": "MEMBER"
+                  ]
                 }
               },
               "required": [
@@ -32408,9 +32475,7 @@
                 "status"
               ],
               "additionalProperties": false
-            },
-            "minItems": 1,
-            "maxItems": 200
+            }
           }
         },
         "required": [
@@ -32438,7 +32503,9 @@
         "type": "object",
         "properties": {
           "approvedByPersonId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "required": [
@@ -32451,7 +32518,9 @@
         "type": "object",
         "properties": {
           "signedByPersonId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "required": [
@@ -32464,7 +32533,9 @@
         "type": "object",
         "properties": {
           "agendaItemId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "number": {
             "type": "string",
@@ -32483,12 +32554,11 @@
             "minLength": 1,
             "maxLength": 8000
           },
-          "dueDate": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "dueDate": {},
           "ownerPersonId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "required": [
@@ -32511,14 +32581,8 @@
               "ARCHIVED"
             ]
           },
-          "approvedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "completedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "approvedAt": {},
+          "completedAt": {},
           "completionRef": {
             "type": "string",
             "maxLength": 200
@@ -32531,7 +32595,9 @@
         "type": "object",
         "properties": {
           "personId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "positionCode": {
             "type": "string",
@@ -32539,7 +32605,9 @@
             "maxLength": 64
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "appointedByAuthority": {
             "type": "string",
@@ -32549,18 +32617,9 @@
             "type": "string",
             "maxLength": 120
           },
-          "decisionDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "startDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endDate": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "decisionDate": {},
+          "startDate": {},
+          "endDate": {},
           "termMonths": {
             "type": "integer",
             "minimum": 1,
@@ -32596,10 +32655,7 @@
       "r352AppointmentsappointmentEndSchema": {
         "type": "object",
         "properties": {
-          "endDate": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "endDate": {},
           "notes": {
             "type": "string",
             "maxLength": 2000
@@ -32615,15 +32671,16 @@
         "type": "object",
         "properties": {
           "page": {
+            "default": 1,
             "type": "integer",
             "exclusiveMinimum": 0,
-            "default": 1
+            "maximum": 9007199254740991
           },
           "limit": {
+            "default": 20,
             "type": "integer",
             "exclusiveMinimum": 0,
-            "maximum": 100,
-            "default": 20
+            "maximum": 100
           },
           "q": {
             "type": "string",
@@ -32649,16 +32706,9 @@
             "minLength": 1,
             "maxLength": 120
           },
-          "from": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "to": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "from": {},
+          "to": {}
         },
-        "additionalProperties": true,
         "x-source-ident": "r352-audit.routes.ts#auditListSchema"
       },
       "r352OrgUnitsorgUnitCreateSchema": {
@@ -32684,7 +32734,9 @@
             "maxLength": 64
           },
           "parentId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "sortOrder": {
             "type": "integer",
@@ -32697,17 +32749,15 @@
           },
           "contactEmail": {
             "type": "string",
+            "maxLength": 200,
             "format": "email",
-            "maxLength": 200
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
           },
           "contactPhone": {
             "type": "string",
             "maxLength": 40
           },
-          "establishedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "establishedAt": {},
           "city": {
             "type": "string",
             "minLength": 1,
@@ -32755,7 +32805,9 @@
           "parentId": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "format": "cuid",
+                "pattern": "^[cC][0-9a-z]{6,}$"
               },
               {
                 "type": "null"
@@ -32782,8 +32834,9 @@
             "anyOf": [
               {
                 "type": "string",
+                "maxLength": 200,
                 "format": "email",
-                "maxLength": 200
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
               },
               {
                 "type": "null"
@@ -32821,10 +32874,7 @@
               "DISSOLVED"
             ]
           },
-          "dissolvedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "dissolvedAt": {}
         },
         "required": [
           "status"
@@ -32865,19 +32915,21 @@
             "maxLength": 64
           },
           "userId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "primaryOrgUnitId": {
-            "type": "string"
-          },
-          "hiredAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
+          "hiredAt": {},
           "email": {
             "type": "string",
+            "maxLength": 200,
             "format": "email",
-            "maxLength": 200
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
           },
           "phone": {
             "type": "string",
@@ -32889,8 +32941,8 @@
           }
         },
         "required": [
-          "category",
-          "fullNameAr"
+          "fullNameAr",
+          "category"
         ],
         "additionalProperties": false,
         "x-source-ident": "r352-people.routes.ts#personCreateSchema"
@@ -32928,19 +32980,21 @@
             "maxLength": 64
           },
           "userId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "primaryOrgUnitId": {
-            "type": "string"
-          },
-          "hiredAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
+          "hiredAt": {},
           "email": {
             "type": "string",
+            "maxLength": 200,
             "format": "email",
-            "maxLength": 200
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
           },
           "phone": {
             "type": "string",
@@ -32966,10 +33020,7 @@
               "ENDED"
             ]
           },
-          "endedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "endedAt": {}
         },
         "required": [
           "status"
@@ -33011,11 +33062,10 @@
           }
         },
         "required": [
+          "role",
           "expiresInDays",
-          "maxUses",
-          "role"
+          "maxUses"
         ],
-        "additionalProperties": true,
         "x-source-ident": "invite.routes.ts#createBody"
       },
       "inviteInlineSchema": {
@@ -33030,7 +33080,6 @@
         "required": [
           "code"
         ],
-        "additionalProperties": true,
         "x-source-ident": "invite.routes.ts#InlineSchema"
       },
       "curriculumupdateLectureBodySchema": {
@@ -33075,7 +33124,6 @@
         "required": [
           "content"
         ],
-        "additionalProperties": true,
         "x-source-ident": "curriculum.routes.ts#transcriptBodySchema"
       },
       "learningwatchSchema": {
@@ -33096,8 +33144,8 @@
           }
         },
         "required": [
-          "totalSec",
-          "watchedSec"
+          "watchedSec",
+          "totalSec"
         ],
         "additionalProperties": false,
         "x-source-ident": "learning.routes.ts#watchSchema"
@@ -33127,9 +33175,9 @@
           }
         },
         "required": [
-          "endSec",
+          "title",
           "startSec",
-          "title"
+          "endSec"
         ],
         "additionalProperties": false,
         "x-source-ident": "curriculum.routes.ts#createChapterBodySchema"
@@ -33138,14 +33186,14 @@
         "type": "object",
         "properties": {
           "ids": {
+            "minItems": 1,
+            "maxItems": 500,
             "type": "array",
             "items": {
               "type": "string",
               "minLength": 1,
               "maxLength": 64
-            },
-            "minItems": 1,
-            "maxItems": 500
+            }
           }
         },
         "required": [
@@ -33168,18 +33216,19 @@
             "maxLength": 1000
           },
           "options": {
+            "minItems": 2,
+            "maxItems": 6,
             "type": "array",
             "items": {
               "type": "string",
               "minLength": 1,
               "maxLength": 300
-            },
-            "minItems": 2,
-            "maxItems": 6
+            }
           },
           "correctIndex": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "conceptId": {
             "type": "string",
@@ -33192,10 +33241,10 @@
           }
         },
         "required": [
-          "correctIndex",
-          "options",
+          "triggerSec",
           "question",
-          "triggerSec"
+          "options",
+          "correctIndex"
         ],
         "additionalProperties": false,
         "x-source-ident": "curriculum.routes.ts#createCheckpointBodySchema"
@@ -33205,7 +33254,8 @@
         "properties": {
           "answerIndex": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -33218,7 +33268,9 @@
         "type": "object",
         "properties": {
           "bookId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "required": [
@@ -33247,22 +33299,18 @@
             "type": "string",
             "maxLength": 200
           },
-          "scheduledAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "scheduledAt": {},
           "joinUrl": {
             "type": "string",
-            "format": "uri",
-            "maxLength": 500
+            "maxLength": 500,
+            "format": "uri"
           }
         },
         "required": [
           "offeringId",
-          "scheduledAt",
-          "title"
+          "title",
+          "scheduledAt"
         ],
-        "additionalProperties": true,
         "x-source-ident": "live.routes.ts#createSessionBody"
       },
       "livelifecycleBody": {
@@ -33278,21 +33326,22 @@
           },
           "recordingUrl": {
             "type": "string",
-            "format": "uri",
-            "maxLength": 500
+            "maxLength": 500,
+            "format": "uri"
           }
         },
         "required": [
           "action"
         ],
-        "additionalProperties": true,
         "x-source-ident": "live.routes.ts#lifecycleBody"
       },
       "studentDashboardcreateLabSessionSchema": {
         "type": "object",
         "properties": {
           "labId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "experimentName": {
             "type": "string",
@@ -33301,8 +33350,8 @@
           }
         },
         "required": [
-          "experimentName",
-          "labId"
+          "labId",
+          "experimentName"
         ],
         "additionalProperties": false,
         "x-source-ident": "student-dashboard.routes.ts#createLabSessionSchema"
@@ -33384,7 +33433,9 @@
             "maxLength": 4000
           },
           "offeringId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "fileUrl": {
             "type": "string",
@@ -33445,6 +33496,7 @@
             ]
           },
           "publications": {
+            "maxItems": 50,
             "type": "array",
             "items": {
               "type": "object",
@@ -33460,7 +33512,8 @@
                 },
                 "year": {
                   "type": "integer",
-                  "minimum": 1950
+                  "minimum": 1950,
+                  "maximum": 9007199254740991
                 },
                 "url": {
                   "type": "string",
@@ -33470,12 +33523,11 @@
               "required": [
                 "title",
                 "year"
-              ],
-              "additionalProperties": true
-            },
-            "maxItems": 50
+              ]
+            }
           },
           "awards": {
+            "maxItems": 30,
             "type": "array",
             "items": {
               "type": "object",
@@ -33487,7 +33539,8 @@
                 },
                 "year": {
                   "type": "integer",
-                  "minimum": 1950
+                  "minimum": 1950,
+                  "maximum": 9007199254740991
                 },
                 "issuer": {
                   "type": "string",
@@ -33497,10 +33550,8 @@
               "required": [
                 "title",
                 "year"
-              ],
-              "additionalProperties": true
-            },
-            "maxItems": 30
+              ]
+            }
           }
         },
         "additionalProperties": false,
@@ -33510,12 +33561,12 @@
         "type": "object",
         "properties": {
           "themePreference": {
+            "type": "string",
             "enum": [
               "LIGHT",
               "DARK",
               "SYSTEM"
-            ],
-            "type": "string"
+            ]
           }
         },
         "required": [
@@ -33528,7 +33579,9 @@
         "type": "object",
         "properties": {
           "toUserId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "body": {
             "type": "string",
@@ -33537,8 +33590,8 @@
           }
         },
         "required": [
-          "body",
-          "toUserId"
+          "toUserId",
+          "body"
         ],
         "additionalProperties": false,
         "x-source-ident": "me.routes.ts#sendMessageSchema"
@@ -33547,7 +33600,9 @@
         "type": "object",
         "properties": {
           "fromUserId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "additionalProperties": false,
@@ -33557,10 +33612,14 @@
         "type": "object",
         "properties": {
           "courseId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "teacherId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "term": {
             "type": "string",
@@ -33579,10 +33638,10 @@
             ]
           },
           "capacity": {
+            "default": 40,
             "type": "integer",
             "exclusiveMinimum": 0,
-            "maximum": 10000,
-            "default": 40
+            "maximum": 10000
           }
         },
         "required": [
@@ -33606,34 +33665,32 @@
             "maxLength": 4000
           },
           "type": {
+            "type": "string",
             "enum": [
               "HOMEWORK",
               "QUIZ",
               "PROJECT",
               "EXAM"
-            ],
-            "type": "string"
+            ]
           },
-          "dueAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "dueAt": {},
           "weight": {
+            "default": 10,
             "type": "integer",
             "minimum": 0,
-            "maximum": 100,
-            "default": 10
+            "maximum": 100
           },
           "maxScore": {
+            "default": 100,
             "type": "integer",
             "exclusiveMinimum": 0,
-            "default": 100
+            "maximum": 9007199254740991
           }
         },
         "required": [
-          "dueAt",
           "title",
-          "type"
+          "type",
+          "dueAt"
         ],
         "additionalProperties": false,
         "x-source-ident": "offerings.routes.ts#assignmentCreateSchema"
@@ -33642,14 +33699,19 @@
         "type": "object",
         "properties": {
           "grades": {
+            "minItems": 1,
+            "maxItems": 200,
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "studentId": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "cuid",
+                  "pattern": "^[cC][0-9a-z]{6,}$"
                 },
                 "kind": {
+                  "type": "string",
                   "enum": [
                     "HOMEWORK",
                     "QUIZ_1",
@@ -33657,8 +33719,7 @@
                     "MIDTERM",
                     "PROJECT",
                     "FINAL"
-                  ],
-                  "type": "string"
+                  ]
                 },
                 "score": {
                   "type": "number",
@@ -33666,15 +33727,16 @@
                   "maximum": 100
                 },
                 "maxScore": {
+                  "default": 100,
                   "type": "integer",
                   "exclusiveMinimum": 0,
-                  "default": 100
+                  "maximum": 9007199254740991
                 },
                 "weight": {
+                  "default": 10,
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 100,
-                  "default": 10
+                  "maximum": 100
                 },
                 "feedback": {
                   "type": "string",
@@ -33682,14 +33744,11 @@
                 }
               },
               "required": [
+                "studentId",
                 "kind",
-                "score",
-                "studentId"
-              ],
-              "additionalProperties": true
-            },
-            "minItems": 1,
-            "maxItems": 200
+                "score"
+              ]
+            }
           }
         },
         "required": [
@@ -33711,6 +33770,7 @@
             "maxLength": 2000
           },
           "type": {
+            "type": "string",
             "enum": [
               "PDF",
               "PPT",
@@ -33719,13 +33779,13 @@
               "ZIP",
               "IMAGE",
               "OTHER"
-            ],
-            "type": "string"
+            ]
           },
           "sizeBytes": {
+            "default": 0,
             "type": "integer",
             "minimum": 0,
-            "default": 0
+            "maximum": 9007199254740991
           },
           "url": {
             "type": "string",
@@ -33808,10 +33868,14 @@
             "maxLength": 64
           },
           "facilityId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "category": {
             "type": "string",
@@ -33821,10 +33885,7 @@
             "type": "string",
             "maxLength": 120
           },
-          "acquiredAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "acquiredAt": {},
           "value": {
             "type": "number",
             "minimum": 0,
@@ -33851,7 +33912,9 @@
             ]
           },
           "responsiblePersonId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "notes": {
             "type": "string",
@@ -33882,10 +33945,14 @@
             "maxLength": 64
           },
           "facilityId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "category": {
             "type": "string",
@@ -33895,10 +33962,7 @@
             "type": "string",
             "maxLength": 120
           },
-          "acquiredAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "acquiredAt": {},
           "value": {
             "type": "number",
             "minimum": 0,
@@ -33925,7 +33989,9 @@
             ]
           },
           "responsiblePersonId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "notes": {
             "type": "string",
@@ -33939,10 +34005,14 @@
         "type": "object",
         "properties": {
           "programId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "criteriaItemId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "required": [
@@ -33980,7 +34050,9 @@
             "maxLength": 64
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "building": {
             "type": "string",
@@ -34041,7 +34113,9 @@
           "orgUnitId": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "format": "cuid",
+                "pattern": "^[cC][0-9a-z]{6,}$"
               },
               {
                 "type": "null"
@@ -34110,30 +34184,28 @@
         "type": "object",
         "properties": {
           "facilityId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "purpose": {
             "type": "string",
             "minLength": 1,
             "maxLength": 400
           },
-          "startsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "startsAt": {},
+          "endsAt": {},
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "required": [
-          "endsAt",
           "facilityId",
           "purpose",
-          "startsAt"
+          "startsAt",
+          "endsAt"
         ],
         "additionalProperties": false,
         "x-source-ident": "r352-operations.routes.ts#reservationCreateSchema"
@@ -34187,20 +34259,21 @@
             "maxLength": 8000
           },
           "facilityId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "equipmentId": {
-            "type": "string"
-          },
-          "occurredAt": {
             "type": "string",
-            "format": "date-time"
-          }
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
+          },
+          "occurredAt": {}
         },
         "required": [
           "kind",
-          "occurredAt",
-          "titleAr"
+          "titleAr",
+          "occurredAt"
         ],
         "additionalProperties": false,
         "x-source-ident": "r352-operations.routes.ts#safetyIncidentCreateSchema"
@@ -34216,10 +34289,7 @@
             "type": "string",
             "maxLength": 4000
           },
-          "resolvedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "resolvedAt": {}
         },
         "additionalProperties": false,
         "x-source-ident": "r352-operations.routes.ts#safetyIncidentUpdateSchema"
@@ -34243,26 +34313,29 @@
             ]
           },
           "facilityId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "equipmentId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "description": {
             "type": "string",
             "maxLength": 4000
           },
-          "scheduledDate": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "scheduledDate": {},
           "assignedPersonId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "required": [
-          "kind",
-          "titleAr"
+          "titleAr",
+          "kind"
         ],
         "additionalProperties": false,
         "x-source-ident": "r352-operations.routes.ts#workOrderCreateSchema"
@@ -34279,10 +34352,7 @@
               "CANCELLED"
             ]
           },
-          "completedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "completedAt": {},
           "cost": {
             "type": "number",
             "minimum": 0,
@@ -34369,8 +34439,9 @@
           },
           "email": {
             "type": "string",
+            "maxLength": 120,
             "format": "email",
-            "maxLength": 120
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
           },
           "firstName": {
             "type": "string",
@@ -34389,8 +34460,8 @@
           }
         },
         "required": [
-          "email",
-          "mode"
+          "mode",
+          "email"
         ],
         "additionalProperties": false,
         "x-source-ident": "institution.routes.ts#provisionAdminSchema"
@@ -34430,12 +34501,11 @@
             "type": "string",
             "maxLength": 120
           },
-          "establishmentDecisionDate": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "establishmentDecisionDate": {},
           "parentInstitutionId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "additionalProperties": false,
@@ -34463,17 +34533,19 @@
         "type": "object",
         "properties": {
           "role": {
+            "type": "string",
             "enum": [
               "STUDENT",
               "TEACHER",
               "ADMIN",
               "QUALITY",
               "OWNER"
-            ],
-            "type": "string"
+            ]
           },
           "departmentId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "specialty": {
             "type": "string",
@@ -34509,14 +34581,14 @@
             "maxLength": 2000
           },
           "hashtags": {
+            "default": [],
+            "maxItems": 10,
             "type": "array",
             "items": {
               "type": "string",
               "minLength": 1,
               "maxLength": 40
-            },
-            "maxItems": 10,
-            "default": []
+            }
           },
           "imageUrl": {
             "type": "string",
@@ -34550,16 +34622,18 @@
         "type": "object",
         "properties": {
           "categoryId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "type": {
+            "type": "string",
             "enum": [
               "MCQ",
               "TRUE_FALSE",
               "SHORT",
               "ESSAY"
-            ],
-            "type": "string"
+            ]
           },
           "prompt": {
             "type": "string",
@@ -34567,56 +34641,50 @@
             "maxLength": 2000
           },
           "choices": {
+            "minItems": 2,
+            "maxItems": 20,
             "type": "array",
             "items": {
               "type": "string",
               "maxLength": 500
-            },
-            "minItems": 2,
-            "maxItems": 20
+            }
           },
           "correctAnswer": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "boolean"
-              }
+            "type": [
+              "string",
+              "number",
+              "boolean"
             ]
           },
           "difficulty": {
+            "default": "MEDIUM",
+            "type": "string",
             "enum": [
               "EASY",
               "MEDIUM",
               "HARD"
-            ],
-            "type": "string",
-            "default": "MEDIUM"
+            ]
           },
           "points": {
+            "default": 1,
             "type": "integer",
             "minimum": 1,
-            "maximum": 20,
-            "default": 1
+            "maximum": 20
           },
           "tags": {
+            "default": [],
+            "maxItems": 8,
             "type": "array",
             "items": {
               "type": "string",
               "maxLength": 40
-            },
-            "maxItems": 8,
-            "default": []
+            }
           }
         },
         "required": [
           "categoryId",
-          "prompt",
-          "type"
+          "type",
+          "prompt"
         ],
         "additionalProperties": false,
         "x-source-ident": "exams.routes.ts#createQuestionSchema"
@@ -34640,10 +34708,14 @@
             "maxLength": 400
           },
           "projectId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "personId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "referenceUrl": {
             "type": "string",
@@ -34653,21 +34725,20 @@
             "type": "string",
             "maxLength": 120
           },
-          "publishedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "publishedAt": {},
           "notes": {
             "type": "string",
             "maxLength": 2000
           },
           "researchPaperId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           }
         },
         "required": [
-          "title",
-          "type"
+          "type",
+          "title"
         ],
         "additionalProperties": false,
         "x-source-ident": "r352-research.routes.ts#researchOutputCreateSchema"
@@ -34690,23 +34761,21 @@
             "maxLength": 64
           },
           "orgUnitId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "field": {
             "type": "string",
             "maxLength": 200
           },
           "principalInvestigatorId": {
-            "type": "string"
-          },
-          "startsAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
-          "endsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "startsAt": {},
+          "endsAt": {},
           "fundingSource": {
             "type": "string",
             "maxLength": 200
@@ -34774,17 +34843,16 @@
           "principalInvestigatorId": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "format": "cuid",
+                "pattern": "^[cC][0-9a-z]{6,}$"
               },
               {
                 "type": "null"
               }
             ]
           },
-          "endsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "endsAt": {},
           "fundingSource": {
             "anyOf": [
               {
@@ -34820,7 +34888,9 @@
         "type": "object",
         "properties": {
           "personId": {
-            "type": "string"
+            "type": "string",
+            "format": "cuid",
+            "pattern": "^[cC][0-9a-z]{6,}$"
           },
           "role": {
             "type": "string",
@@ -34865,8 +34935,8 @@
           }
         },
         "required": [
-          "comment",
-          "page"
+          "page",
+          "comment"
         ],
         "additionalProperties": false,
         "x-source-ident": "learning.routes.ts#annotationCreateSchema"
@@ -34930,30 +35000,31 @@
       "teacherrecordAttSchema": {
         "type": "object",
         "properties": {
-          "date": {
-            "type": "string",
-            "format": "date-time"
-          },
+          "date": {},
           "topic": {
             "type": "string",
             "maxLength": 200
           },
           "records": {
+            "minItems": 1,
+            "maxItems": 500,
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "studentId": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "cuid",
+                  "pattern": "^[cC][0-9a-z]{6,}$"
                 },
                 "status": {
+                  "type": "string",
                   "enum": [
                     "PRESENT",
                     "LATE",
                     "ABSENT",
                     "EXCUSED"
-                  ],
-                  "type": "string"
+                  ]
                 },
                 "notes": {
                   "type": "string",
@@ -34961,13 +35032,10 @@
                 }
               },
               "required": [
-                "status",
-                "studentId"
-              ],
-              "additionalProperties": true
-            },
-            "minItems": 1,
-            "maxItems": 500
+                "studentId",
+                "status"
+              ]
+            }
           }
         },
         "required": [
@@ -35029,14 +35097,13 @@
         "required": [
           "csv"
         ],
-        "additionalProperties": true,
         "x-source-ident": "users.routes.ts#bulkImportBodySchema"
       }
     }
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-11-28T00:36:52.562Z",
+    "generatedAt": "2026-11-29T22:06:54.665Z",
     "operationCount": 391,
     "pathCount": 318,
     "contractSnapshotCovered": 13,
