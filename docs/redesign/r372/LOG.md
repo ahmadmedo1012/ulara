@@ -77,3 +77,54 @@ carries the merged r369 tip 8981f903). Pushed to
   script ownership): the local-build script should refuse to build
   when the var is unset, defaulting silently to production is a trap.
 * Re-verification: item 05.
+
+## 07 — CountUp drew BLANK on device (found + fixed + proven)
+
+* **Found** (five-role sweep): every CountUp seat rendered an EMPTY
+  cell — the OWNER dashboard's four MetricTiles blank while its hero
+  (a CountUp at larger size... also blank) — versus plain-Text numbers
+  on the same screens rendering fine (TEACHER: ring "84%", StatLine
+  "1", dash "—").
+* **Root cause**: the R334 native branch — the reanimated UI-thread
+  TextInput `text` trick — never lands on RN 0.88 Fabric (New
+  Architecture). `null` seats correctly rendered «—», so the bug hid
+  behind honest empty states; the API returned real numbers (32/5/9/
+  217, verified by curl).
+* **Fix**: the web branch's sanctioned mirror (useAnimatedReaction +
+  runOnJS → state, plain Text face) is now the ONE path; R336 G worklet
+  discipline preserved (formatFace worklet, data-only face). Net:
+  retired-branch source assertions. Mobile suite 2010/2010.
+* **Proven on device** (`evidence/09-countup-fix/`): OWNER-COUNTUP-DASH
+  shows 32/5/9/217 byte-matching the payload (before: the 09:05 empty
+  sweep capture); TEACHER hero renders 31.
+
+## 08 — the fresh-boot submit chain killed the app (instrument fix)
+
+* pressKey Enter with the IME mid-close degenerates to BACK (its own
+  r367 comment warned) — BACK on the login root FINISHES the activity
+  (device trace: task CLOSE numActivities=0). Both OWNER legs died
+  here. `shots-role.yaml`: Enter retired; hideKeyboard owns the IME
+  first; verify-owner-countup.yaml documents the bounce-resilient
+  second-launch (the persisted session hydrates onto the role home).
+
+## 09 — the Arabic-Indic numerals face (verified on device)
+
+* Settings → الأرقام → «٠١٢٣ عربية-هندية» flips the dashboard to
+  Arabic-Indic digits (٣٠% ring, ١٠٠%, «١ من ٣١ على دفعتك») —
+  `evidence/08-numerals/`. Agenda times stay Latin BY RULE (BidiText,
+  review-2 P0-1 · T-50: boundary Latin runs must stay put). Instrument
+  notes: the deep-link path to /settings races the auth gate at cold
+  start (bounced to welcome twice); the Segmented option only matches
+  its FULL composed text «٠١٢٣ عربية-هندية».
+
+## 10 — offline → reconnect (verified on device)
+
+* Airplane ON with cached data: the dashboard serves the persisted
+  cache with NO false banner (the r362 P1 false-banner cure) —
+  `evidence/10-offline/OFFLINE-DASH.png`.
+* Airplane ON, uncached route: the honest «لا يوجد اتصال بالشبكة»
+  snackbar rides the bottom edge with a dismiss (OFFLINE-NOCACHE.png —
+  the flow's optional assert missed it because the rig text was
+  «أنت غير متصل», a different seat; the app's own text is the truth).
+* Airplane OFF: the dashboard reasserts its data
+  (RECONNECTED-DASH.png).
