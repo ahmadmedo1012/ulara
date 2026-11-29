@@ -187,6 +187,10 @@
        .ln-hero-scroll pattern in landing.css. */
     left: 50%;
     transform: translateX(-50%) translateY(-150%);
+    /* a fixed box at left:50% only gets half the viewport to shrink into, so
+       the label wrapped to two lines on a phone: size to the text instead */
+    inline-size: max-content;
+    max-inline-size: calc(100vw - var(--sp-8));
     background: var(--accent);
     /* R342-11: the tokens' documented coral-fill label pair —
        --warm-ink measures 4.69:1 on the light coral fill and 5.64:1
