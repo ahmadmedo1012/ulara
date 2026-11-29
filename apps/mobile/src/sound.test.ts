@@ -49,6 +49,7 @@ beforeEach(() => {
   storageSet.mockReset();
   storageGet.mockResolvedValue(null);
   storageSet.mockResolvedValue(undefined);
+  __soundInternals.forceEnabled(true); // logic tests run with the gate open; the default is pinned below
   installClock();
   __soundInternals.setPlatform("ios");
 });
@@ -58,7 +59,16 @@ afterEach(() => {
 });
 
 describe("sound — the toggle gate", () => {
-  it("plays while enabled (the optimistic default)", () => {
+  it("is OFF by default (r375): nothing plays until the user turns it on", () => {
+    __soundInternals.reset();
+    __soundInternals.setPlatform("ios");
+    const rec = installEngine();
+    sound.notify("success");
+    expect(rec.kinds).toEqual([]);
+    expect(sound.isEnabled()).toBe(false);
+  });
+
+  it("plays while enabled", () => {
     const rec = installEngine();
     sound.notify("success");
     expect(rec.kinds).toEqual(["success"]);

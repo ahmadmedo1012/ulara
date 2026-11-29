@@ -83,7 +83,7 @@ const ANDROID_NOTIFY_IMPACT: Record<HapticNotification, HapticImpact> = {
 
 /* ── module state (single instance; tests reset via __hapticsInternals) ── */
 
-let enabled = true; // optimistic default: ON until storage says otherwise
+let enabled = false; // r375: OFF by default — a stored "1" (the user turned it on) is the only way to ON
 let explicitSet = false; // a setEnabled() beat an in-flight hydrate read
 let hydratePromise: Promise<void> | null = null;
 let lastFireAt = Number.NEGATIVE_INFINITY;
@@ -127,7 +127,7 @@ export function hydrate(): Promise<void> {
       const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
       // setEnabled() won the race — its own write is already in storage.
       if (explicitSet) return;
-      enabled = stored !== "0";
+      enabled = stored === "1";
     })();
   }
   return hydratePromise;
@@ -164,7 +164,7 @@ export const haptics = {
     explicitSet = true;
     enabled = v;
     // Repo pattern (session.ts): fire-and-forget; a storage failure must
-    // never break the flow that toggled — worst case it re-defaults ON.
+    // never break the flow that toggled — worst case it re-defaults OFF.
     AsyncStorage.setItem(STORAGE_KEY, v ? "1" : "0").catch(() => undefined);
   },
 
@@ -185,6 +185,10 @@ export type HapticsApi = typeof haptics;
  * be pinned deterministically without fake timers or Platform mutation.
  */
 export const __hapticsInternals = {
+  /** Test seam: flip the gate without touching storage or the race flag. */
+  forceEnabled(v: boolean): void {
+    enabled = v;
+  },
   setClock(fn: () => number): void {
     clock = fn;
   },
@@ -193,7 +197,7 @@ export const __hapticsInternals = {
   },
   /** Restore first-import state: gate, race flag, throttle window, seams. */
   reset(): void {
-    enabled = true;
+    enabled = false;
     explicitSet = false;
     hydratePromise = null;
     lastFireAt = Number.NEGATIVE_INFINITY;
