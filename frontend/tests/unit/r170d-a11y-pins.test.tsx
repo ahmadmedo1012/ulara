@@ -186,7 +186,9 @@ describe('r170d → r188 — landing burger keyboard contract (Escape + aria-exp
     // R331 register: the flat real-route seat register + the ledger row.
     // r369 re-pin: the public register moved to the story seats + the real
     // destinations. The DESTINATIONS are the contract (the labels are copy).
-    for (const name of ['الحكاية', 'المستويات', 'الأدوار', 'الكليات', 'الحرم الجامعي', 'المسابقات', 'التطبيق']) {
+    // r374 re-voice: «الحكاية/المستويات» → «المنهج / مسار الإتقان» — the
+    // section names a university would use, not a story ladder.
+    for (const name of ['المنهج', 'مسار الإتقان', 'الأدوار', 'الكليات', 'الحرم الجامعي', 'المسابقات', 'التطبيق']) {
       expect(items.some((a) => (a.textContent || '').includes(name))).toBe(true);
     }
     const hrefs = items.map((a) => a.getAttribute('href'));

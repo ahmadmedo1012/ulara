@@ -13,7 +13,41 @@
 
 ---
 
-# r369 — «عالم أُلارا الدافئ» · THE CURRENT CANON
+# r374 — «منصّة جامعية هادئة» · THE VOICE AMENDMENT (current)
+
+> **The r369 visual identity stands** — cream paper, indigo ink, one
+> amber signal, the Baloo/IBM Plex Arabic pair, 22px cards, the duotone
+> glyph set, both themes. r374 refines what the product **says** and how
+> it **moves**. It does not repaint the identity.
+
+## The voice rule — warm academic, not playful game
+
+أُلارا منصّة تعليمية جدّية ودافئة. صوتها **أكاديمي هادئ**، لا صوت لعبة:
+
+- **الوحدات** — كل رقم له وحدة دراسية معروفة: نقطة إتقان، محطة، ساعة،
+  درجة. لا «نجوم» ولا «مكافآت» ولا «مستويات» بالمعنى اللعبي على أي سطح
+  من أسطح المنتج.
+- **التسمية** — المهامّ → **المهامّ الدراسية**؛ النقاط → **نقاط الإتقان**؛
+  السلّم/المستويات ١–٢٠ → **مسار الإتقان** (أربع مراحل أكاديمية × خمس
+  محطات)؛ المكافآت → **الإنجازات والشهادات**؛ السلسلة → **انتظام الدراسة**.
+  ولا تظهر كلمات mission / quest / unlock / win / rank / XP في نصّ
+  المستخدم (حقول الـAPI تبقى كما هي — التغيير في العرض وحده).
+- **ما يُحتفل به** — إقرار واحد هادئ عند إنجاز حقيقي فقط (تسليم واجب،
+  اجتياز اختبار، إصدار شهادة): سطر ‎+N‎ يصعد ويتلاشى. لا كونفيتي على فعل
+  روتيني، ولا احتفال على فتح صفحة.
+- **الشارات** — حلقة تقدّم أكاديمية (رسم واحد للعشرين محطة) لا وسام
+  كرتوني؛ القوس يقرأ الموضع في المسار، والرمز يقرأ المرحلة.
+- **الشخصية** — تُحصر في حالات الفراغ والخطأ، ولا تظهر في شاشات العمل
+  (تقييم، رصد، اختبار).
+- **الحركة** — في شاشات العمل: وصول بلا تجاوز (بلا bounce/overshoot)؛
+  الصفحة العامة وحدها يجوز أن تحتفظ بإيقاع أخفّ.
+- **الصوت** — مطفأ افتراضيًّا، وممنوع كليًّا في شاشات الاختبار والواجب.
+- **الصدق** — لا شهادات ولا تقييمات ولا عدّادات مُختلقة؛ كل رقم من
+  مصدر حقيقي، وكل نموذج موسوم «نموذج توضيحي».
+
+---
+
+# r369 — «عالم أُلارا الدافئ» · the visual canon (still binding)
 
 > **This section is the authority. Everything below it is era history**
 > (the r306 drawing sheet, the R313 reference-parity canon, R322–R361
@@ -26,8 +60,9 @@
 
 ## 1. The system in one paragraph
 
-A warm, playful, star-driven learning journey. **Cream paper**, **deep
-indigo ink**, and exactly ONE warm **amber signal** spent on rewards —
+A warm, credible learning platform. **Cream paper**, **deep
+indigo ink**, and exactly ONE warm **amber signal** spent on the
+academic record —
 stars, XP, achievement, celebration. Soft cards with a 22px radius and a
 coloured double shadow; pill actions (999px) with the secondary door
 carrying a 1.5px INSET outline instead of a fill. No hairline grids, no
@@ -119,12 +154,16 @@ per-page override.
 `pages/LandingPage.tsx` + `components/landing/r369/*` +
 `styles/landing/r369.css`. Bands: nav → **01** hero (huge h1 with one
 amber word + a composed phone mockup of the real product) → marquee →
-**02** tasks become stars → **03** stars become progress → **04**
-progress becomes rewards → **05** rewards become habits → **06** the
-20-level ladder → roles → FAQ → CTA with the mascot → footer. A star jar
-counts the reader's own journey down the page (6 bands = 6 stars) — it
+**02** the argument that every recorded piece of work becomes mastery
+points → **03** points become course progress and the mastery matrix →
+**04** accumulation becomes recorded achievements and the course
+certificate (earned at a threshold, never bought) → **05** study rhythm,
+measured calmly → **06** **مسار الإتقان** — four academic phases, twenty
+stations → roles → FAQ → CTA → footer. A section index counts the
+reader's own position in the page (6 bands) on the same live region — it
 describes the PAGE, never product data. Honest copy rule: the mockup is
-labelled a demonstration, and no product statistic is invented.
+labelled a demonstration, no product statistic, rating or testimonial is
+invented, and every demo number is a fixed demonstration figure.
 
 **The split stage (desktop).** From 1200px wide and 720px tall (880 for
 the tall level band), and only while motion is allowed, the telling bands
@@ -137,10 +176,11 @@ content is ever trapped behind a pin. Each stage sits on its own drawn
 ground: a funnel, a card stack, concentric rings, a dot constellation,
 painted from the tint tokens with no raster and no motion of their own.
 
-**The mascot** — «نجّوم», an original star character
-(`components/landing/r369/Mascot.tsx`), six poses (`hello`, `cheer`,
-`think`, `rest`, `wave`, `sleep`), token colours only, decorative by
-default.
+**No mascot on the landing.** The r369 «نجّوم» star character
+(`components/landing/r369/Mascot.tsx`) is **not shipped** — the file does
+not exist in the tree and no band renders a character. The landing speaks
+through the product's own screens; empty and error states are the only
+places a supporting illustration is allowed (§7).
 
 ## 6. The authenticated world
 
@@ -148,21 +188,22 @@ The shell and role pages ride the same tokens through `world.css` (§4):
 22px cards on the soft shadow, pill actions, calm app type ladder. The
 gamification seats speak the reward grammar in exactly one unit —
 **نقطة إتقان** (mastery point): stars and the jar are the LANDING's
-story device; inside the product the unit is the point. `LevelBadge`
-carries the 20-level ladder's tier mark (1-4 leaf, 5-9 sky, 10-14
-violet, 15-19 amber, 20 gold) with rays 3→7, a halo from tier 2 and a
-tick at tier 3; the level names and derivation are always disclosed
-(«التصنيف مشتق من مستواك»), never implied as server truth. Empty
-states stay honest — zero is rendered as zero.
+story device; inside the product the unit is the point. The mastery path
+(`مسار الإتقان`) is twenty academic stations in four phases — التأسيس،
+التمكّن، التوسّع، الإتقان — and `LevelBadge` draws each one as a sober
+**progress ring** (r374: a static ring, an arc for the station's position,
+a core weight per phase; no rays, no halo, no cartoon badge). The station
+names and derivation are always disclosed («التصنيف مشتق من مستواك»),
+never implied as server truth. Empty states stay honest — zero is
+rendered as zero.
 
-## 7. The mascot's one in-product seat
+## 7. Illustration's one in-product seat
 
-نجّوم lives on the public story by default. Its ONE product seat is
-**empty states** (gamification «لا إنجازات بعد» think, notifications
-rest) — a friendly presence where there is nothing to grade. It never
-appears in grading, recording or assessment flows. Idle motion is a
-3.6s bob plus a blink inside a 6s ambient loop, both dead under
-reduced motion.
+Supporting illustration lives only in **empty and error states**
+(gamification «لا إنجازات بعد», notifications rest) — a calm presence
+where there is nothing to grade. It never appears in grading, recording
+or assessment flows, and never as a character on a work screen (r374).
+Any idle motion it carries is dead under reduced motion.
 
 ## 8. Effects and sound
 

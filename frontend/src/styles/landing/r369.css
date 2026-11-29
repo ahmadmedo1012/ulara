@@ -2557,6 +2557,9 @@ html:not([data-theme='dark']) .w369-footer {
 .w369-badge-svg[data-tier='violet'] { color: var(--c-lavender-ink); }
 .w369-badge-svg[data-tier='amber'] { color: var(--gold-ink); }
 .w369-badge-ring { fill: color-mix(in srgb, currentColor 12%, transparent); stroke: currentColor; stroke-width: 1.6; }
+/* r374 — the mastery emblem reads as a progress ring: the arc is the
+   station's position in the path, drawn from the same tier ink. */
+.w369-badge-arc { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .w369-badge-halo { fill: none; stroke: currentColor; stroke-width: 0.8; stroke-dasharray: 3 4; opacity: 0.55; }
 .w369-badge-core { fill: currentColor; }
 .w369-badge-tick { fill: none; stroke: var(--surface); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

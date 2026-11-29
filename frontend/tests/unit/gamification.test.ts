@@ -15,12 +15,14 @@ import {
 } from '../../src/lib/gamification';
 
 describe('TIER_LABEL (folded from MorePages + TrainingPages)', () => {
-  it('holds the exact Arabic tier names', () => {
+  /* r374 re-voice: the API tier enum is unchanged; the DISPLAY now reads
+     the four academic phases of the mastery path instead of metal ranks. */
+  it('holds the exact Arabic phase names', () => {
     expect(TIER_LABEL).toEqual({
-      BRONZE: 'برونزي',
-      SILVER: 'فضي',
-      GOLD: 'ذهبي',
-      PLATINUM: 'بلاتيني',
+      BRONZE: 'التأسيس',
+      SILVER: 'التمكّن',
+      GOLD: 'التوسّع',
+      PLATINUM: 'الإتقان',
     });
   });
 });
@@ -52,12 +54,14 @@ describe('RARITY_COLOR (folded from TrainingPages)', () => {
 });
 
 describe('RARITY_LABEL (folded from TrainingPages)', () => {
-  it('holds the exact Arabic rarity names for every BadgeRarity key', () => {
+  /* r374 re-voice: collectible-card vocabulary (شائع/نادر/ملحمي/أسطوري)
+     became achievement SCOPE. The API enum is untouched. */
+  it('holds the exact Arabic scope names for every BadgeRarity key', () => {
     expect(RARITY_LABEL).toEqual({
-      COMMON: 'شائع',
-      RARE: 'نادر',
-      EPIC: 'ملحمي',
-      LEGENDARY: 'أسطوري',
+      COMMON: 'أساسي',
+      RARE: 'مميّز',
+      EPIC: 'متقدّم',
+      LEGENDARY: 'استثنائي',
     });
     expect(Object.keys(RARITY_LABEL).sort()).toEqual(['COMMON', 'EPIC', 'LEGENDARY', 'RARE']);
   });

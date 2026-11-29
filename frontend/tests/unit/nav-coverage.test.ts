@@ -78,7 +78,7 @@ describe('nav.ts — no orphan routes (4-A14 P1-1)', () => {
     // /achievements keeps «الإنجازات والشهادات» — the XP and skills
     // surfaces must not share the «إنجازات/شهادات» wording.
     expect(studentLabels).toContain('الإنجازات والشهادات');
-    expect(studentLabels).toContain('النقاط والمستويات');
+    expect(studentLabels).toContain('مسار الإتقان');
     expect(studentLabels).toContain('مهاراتي');
     expect(studentLabels.filter((l) => l.startsWith('الإنجازات'))).toHaveLength(1);
   });

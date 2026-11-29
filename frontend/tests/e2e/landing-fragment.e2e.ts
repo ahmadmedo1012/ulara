@@ -6,7 +6,7 @@ test('a cold section link and a subsequent section link reach their visible targ
   await page.goto('/#roles');
   await expect(page.locator('#roles')).toBeInViewport();
   await page.locator('.w369-nav-burger').click();
-  await page.locator('.w369-mobile-menu').getByRole('link', { name: 'الحكاية' }).click();
+  await page.locator('.w369-mobile-menu').getByRole('link', { name: 'المنهج' }).click();
   await expect(page).toHaveURL(/\/#story$/);
   await expect(page.locator('#story')).toBeInViewport();
 });

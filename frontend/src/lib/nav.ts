@@ -99,7 +99,7 @@ export const STUDENT_NAV: NavGroup[] = [
     items: [
       { to: ROUTES.training, icon: GraduationCap, label: 'التطوير الذاتي' },
       { to: ROUTES.achievements, icon: Award, label: 'الإنجازات والشهادات' },
-      { to: ROUTES.studentGamification, icon: Medal, label: 'النقاط والمستويات' },
+      { to: ROUTES.studentGamification, icon: Medal, label: 'مسار الإتقان' },
       { to: ROUTES.studentSkills, icon: BadgeCheck, label: 'مهاراتي' },
       { to: ROUTES.studentMooc, icon: Globe, label: 'دورات خارجية' },
       { to: ROUTES.studentWebinars, icon: Video, label: 'الندوات وورش العمل' },

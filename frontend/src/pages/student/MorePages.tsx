@@ -236,8 +236,8 @@ export function GamificationPage() {
           no streak row renders; the gap rides the LEDGER. */}
       <SheetSection
         index="01"
-        title="سلّم المستويات"
-        desc="عشرون مستوى من «بذرة» إلى «المعلّم» — تُفتح بنقاط التطوير الذاتي."
+        title="مسار الإتقان"
+        desc="أربع مراحل أكاديمية وعشرون محطة، من القراءة إلى التخرّج — تُقرأ من نقاط التطوير الذاتي المسجَّلة."
       >
         {(() => {
           /* The real level, clamped to the ladder's twenty rungs — a
@@ -254,7 +254,7 @@ export function GamificationPage() {
                 <SheetEmpty
                   code="ERROR"
                   title="تعذّر تحميل المستوى"
-                  desc="لم نستطع قراءة مستواك الحالي — السلّم يظهر كاملاً دون تحديد."
+                  desc="لم نستطع قراءة مستواك الحالي — المسار يظهر كاملاً دون تحديد."
                   action={<button type="button" className="btn ghost sm" onClick={() => training.refetch()}>إعادة المحاولة</button>}
                 />
               )}
@@ -266,7 +266,7 @@ export function GamificationPage() {
               <div className="g369-progress">
                 <div className="g369-progress-read">
                   <span className="g369-progress-name">
-                    {name ? `المستوى ${formatNum(real)} — ${name}` : 'لم يبدأ المسار بعد'}
+                    {name ? `المحطة ${formatNum(real)} — ${name}` : 'لم يبدأ المسار بعد'}
                   </span>
                   {group && me?.level && (
                     <span className="g369-progress-tier">
@@ -279,21 +279,21 @@ export function GamificationPage() {
                     <ProgressBar
                       value={pct}
                       color="var(--gold)"
-                      ariaLabel={`التقدم نحو المستوى ${formatNum(real + 1)}`}
-                      label={`${formatNum(pct)}٪ من الطريق إلى المستوى ${formatNum(real + 1)}`}
+                      ariaLabel={`التقدّم نحو المحطة ${formatNum(real + 1)}`}
+                      label={`${formatNum(pct)}٪ من الطريق إلى المحطة ${formatNum(real + 1)}`}
                       showValue={false}
                     />
                     <p className="g369-progress-note">
                       {me.level.toNext > 0 && real < 20
-                        ? `متبقّي ${pointsAr(me.level.toNext)} لتفتح «${LEVEL_NAMES[real]}» — المستوى ${formatNum(real + 1)}.`
-                        : 'بلغت أعلى السلّم — إتقان موثّق.'}
+                        ? `متبقّي ${pointsAr(me.level.toNext)} لتصل «${LEVEL_NAMES[real]}» — المحطة ${formatNum(real + 1)}.`
+                        : 'بلغت آخر محطة في المسار — إتقان موثّق.'}
                     </p>
                   </>
                 )}
               </div>
             );
           })()}
-          <ol className="g369-ladder" aria-label="سلّم المستويات العشرون">
+          <ol className="g369-ladder" aria-label="مسار الإتقان — عشرون محطة">
             {LEVEL_NAMES.map((n, i) => {
               const rung = i + 1;
               return (
@@ -351,9 +351,10 @@ export function GamificationPage() {
                   leading={<span className="achievement-icon" aria-hidden><Icon icon={BadgeCheck} size={16} /></span>}
                   title={a.achievement.name}
                   meta={a.achievement.description}
-                  /* R359: the earned XP is an INK mono numeral — the
-                     gold seat stays on the medal glyph alone. */
-                  trailing={<span className="sg-label"><bdi dir="ltr">+{a.achievement.xp} XP</bdi></span>}
+                  /* R359: the earned points are an INK mono numeral — the
+                     gold seat stays on the medal glyph alone. r374: the
+                     unit reads «نقطة تطوير», not the game abbreviation XP. */
+                  trailing={<span className="sg-label"><bdi dir="ltr">+{a.achievement.xp}</bdi> نقطة تطوير</span>}
                 />
               ))}
             </RowList>
@@ -390,7 +391,7 @@ export function SkillsPage() {
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6):
            «التطوير الذاتي» is where skills GROW (the tracks),
-           «النقاط والمستويات» is the growth family's scoreboard. */
+           «مسار الإتقان» is the growth family's progress record. */
         actions={(
           <>
             <Link to="/training" className="btn primary sm">
@@ -399,7 +400,7 @@ export function SkillsPage() {
             </Link>
             <Link to="/student/gamification" className="btn ghost sm">
               <Icon icon={Medal} size={13} />
-              النقاط والمستويات
+              مسار الإتقان
             </Link>
           </>
         )}

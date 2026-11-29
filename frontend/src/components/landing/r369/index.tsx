@@ -1,24 +1,27 @@
 /**
- * r369 «عالم أُلارا الدافئ» — the public landing surface.
+ * r374 «منصّة جامعية هادئة» — the public landing surface.
  *
- * ONE composition, one idea per band, told as a numbered story:
- *   01 المهمّة      hero — the product itself in a phone, + the promise
- *   02 تصير نجومًا   assignments → stars (XP), with a live counter
- *   03 تصير تقدّمًا   stars → course & mastery progress
- *   04 يصير مكافآت   progress → badges, certificates, standing
- *   05 تصير عادات    rewards → streaks and a study routine
- *   06 معًا          student · teacher · admin, then the closing CTA
+ * ONE composition, one idea per band, told as a numbered argument about
+ * the academic record — not a game loop:
+ *   01 المهمّة        hero — the product itself in a phone, + the promise
+ *   02 المنهج         every recorded piece of work → mastery points
+ *   03 التقدّم        mastery points → course progress and the matrix
+ *   04 التوثيق        accumulation → recorded achievements, standing,
+ *                     the course certificate (earned, never bought)
+ *   05 الانتظام       a calm measure of study rhythm, no punishment
+ *   06 المسار         the mastery path (۴ academic phases, 20 stations)
+ *   07 معًا           student · teacher · admin, then the closing CTA
  *
  * Contracts kept from the previous landing (business, not decoration):
  * · the funnel — exactly 5 primary CTAs → /auth/register (nav, mobile
  *   menu, hero, finale, footer) and exactly 5 login affordances → /auth;
- * · honest copy — no invented product statistics anywhere. Every number
- *   this page animates describes THE PAGE (how many stars you collected
- *   reading it) or a count of things the platform really ships; the
- *   phone mockup is labelled as a demonstration;
+ * · honest copy — no invented product statistics, ratings or testimonials
+ *   anywhere. Every number this page animates describes THE PAGE (how many
+ *   sections you have read) or a count of things the platform really
+ *   ships; the phone mockup is labelled as a demonstration;
  * · accessibility — one h1, landmarks, 44px targets, keyboard-operable
- *   FAQ (native details/summary), polite live region for the star jar,
- *   decorative mascot hidden from the tree;
+ *   FAQ (native details/summary), a polite live region for the section
+ *   index, decorative emblems hidden from the tree;
  * · reduced motion — every reveal and count-up resolves instantly.
  *
  * The old drawing-sheet tree (sections/*, journey/*, hero/*) is retired
@@ -292,13 +295,13 @@ function ScrollRail() {
 /* ─────────────────────────── star jar (scroll) ───────────────────────── */
 
 /**
- * The reader's position in the argument, not a reward: the index counts
- * the numbered sections behind you. It describes THIS PAGE only, which is
- * why it is safe to show — it makes no claim about the product.
+ * The reader's position in the argument, not a reward: the index counts the
+ * numbered sections behind you. It describes THIS PAGE only, which is why
+ * it is safe to show — it makes no claim about the product.
  */
 const JAR_TOTAL = 6;
 
-function StarJar() {
+function SectionIndex() {
   /* Continuous, not a one-shot trigger: the jar fills as you actually
    * read, and it empties again if you go back up — the number is your
    * position in the story, never a claim about the product. */
@@ -307,10 +310,10 @@ function StarJar() {
   /* the index names the section you are IN, so it starts at 1, not 0 */
   const at = Math.max(1, n);
   const full = n >= JAR_TOTAL;
-  /* the finale closes the loop: it says how many stars YOU collected on
-   * the way down. A window event, not a context — one number, one hop. */
+  /* the finale closes the loop: it says how many sections YOU read on the
+   * way down. A window event, not a context — one number, one hop. */
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent('ulara:stars', { detail: n }));
+    window.dispatchEvent(new CustomEvent('ulara:sections', { detail: n }));
   }, [n]);
   /* the footer owns the bottom edge: once it scrolls into view the
    * floating index steps aside instead of sitting on the legal row.
@@ -361,16 +364,16 @@ const MOBILE_EXTRA: readonly NavLink[] = [
    scroll. Labels are each band's subject, so the bar reads as the story
    you are inside. */
 const STAGES = [
-  { id: 'story', label: 'الإنجاز' },
-  { id: 'stars', label: 'الإتقان' },
-  { id: 'progress', label: 'التقدّم' },
-  { id: 'rewards', label: 'الاعتماد' },
-  { id: 'levels', label: 'السلّم' },
+  { id: 'story', label: 'المنهج' },
+  { id: 'stars', label: 'التقدّم' },
+  { id: 'progress', label: 'التوثيق' },
+  { id: 'rewards', label: 'الانتظام' },
+  { id: 'levels', label: 'المسار' },
 ] as const;
 
 const NAV_LINKS: readonly NavLink[] = [
-  { href: '#story', label: 'الحكاية' },
-  { href: '#levels', label: 'المستويات' },
+  { href: '#story', label: 'المنهج' },
+  { href: '#levels', label: 'مسار الإتقان' },
   { href: '#roles', label: 'الأدوار' },
   { href: ROUTES.capabilities, label: 'القدرات', external: true },
   { href: ROUTES.colleges, label: 'الكليات', external: true },
@@ -395,7 +398,7 @@ export function LandingNav() {
           <span className="w369-brand-word">أُلارا</span>
         </Link>
 
-        <nav className="w369-nav-links" aria-label="مراحل القصة">
+        <nav className="w369-nav-links" aria-label="أقسام المنصّة">
           <StageNav active={active} />
         </nav>
 
@@ -466,10 +469,10 @@ const HERO_ROWS = [
  * and the reader can step them by hand or close at any point.
  */
 const TOUR_BEATS = [
-  { icon: 'assignment' as const, title: 'تنجز مهمّة', body: 'واجب، محاضرة، اختبار — كلٌّ منها يظهر في يومك.' },
-  { icon: 'target' as const, title: 'تُسجَّل النقطة', body: 'يُسجَّل الإنجاز فتظهر نقاطه فورًا في رصيدك.' },
-  { icon: 'leaderboard' as const, title: 'يظهر التقدّم', body: 'نقاط الإتقان تُسجَّل في شريط تقدّم المقرّر ومصفوفة الإتقان.' },
-  { icon: 'medal' as const, title: 'يُوثَّق الإنجاز', body: 'عند بلوغ العتبة تُسجَّل الشارة في سجلّ الطالب.' },
+  { icon: 'assignment' as const, title: 'تنجز المهمة الدراسية', body: 'واجب، محاضرة، اختبار — كلٌّ منها يظهر في يومك.' },
+  { icon: 'target' as const, title: 'يُسجَّل الإنجاز', body: 'يُقيَّم العمل ويُسجَّل في سجلّك الأكاديمي فور تسليمه.' },
+  { icon: 'leaderboard' as const, title: 'يظهر التقدّم', body: 'نقاط الإتقان تظهر في شريط تقدّم المقرّر ومصفوفة الإتقان.' },
+  { icon: 'certificate' as const, title: 'يُوثَّق الإتقان', body: 'عند إكمال المقرّر تُصدر الشهادة وتُحفظ في سجلّك.' },
 ];
 
 function TourDialog({ onClose }: { onClose: () => void }) {
@@ -593,7 +596,10 @@ export function Hero() {
             doors in the page itself, and the dialog is a layer, not a sixth */}
         {tour && <TourDialog onClose={() => setTour(false)} />}
         <ul className="w369-hero-facts">
-          <li><Glyph name="target" size={16} /> نقاط إتقان من الإنجاز المسجَّل</li>
+          <li><Glyph name="book" size={16} /> المقرّرات والمحاضرات</li>
+          <li><Glyph name="assignment" size={16} /> الواجبات والاختبارات</li>
+          <li><Glyph name="target" size={16} /> الدرجات ومصفوفة الإتقان</li>
+          <li><Glyph name="calendar" size={16} /> الجدول والجلسات المباشرة</li>
         </ul>
       </div>
 
@@ -668,7 +674,7 @@ export function Marquee() {
         {[0, 1].map((dup) => (
           <ul className="w369-marquee-run" key={dup}>
             {MARQUEE.map((m) => (
-              <li key={m}><Glyph name="star" size={14} />{m}</li>
+              <li key={m}><Glyph name="check" size={14} />{m}</li>
             ))}
           </ul>
         ))}
@@ -1102,12 +1108,14 @@ export function ProgressBand() {
   );
 }
 
-/* ── 04 rewards: costs, an 18-star fill, and the unlocked state ── */
+/* ── 04 documentation: recorded emblems, their thresholds, the issued
+      certificate. Earned by the record — never purchased, never granted
+      by hand (r374: the old "rewards with a star cost" read as a shop). ── */
 
-const REWARDS = [
-  { id: 'r1', icon: 'medal', title: 'شارة الإنجاز', cost: 6, body: 'تُفتح عند إتمام هدف حقيقي — أول واجب، أول أسبوع كامل، أول إتقان.' },
-  { id: 'r2', icon: 'trophy', title: 'لوحة تقدّم المقرّر', cost: 12, body: 'موضعك بين زملائك في المقرّر، محسوبًا من نقاط الإتقان لا من الحظّ.' },
-  { id: 'r3', icon: 'certificate', title: 'شهادة المقرّر', cost: 18, body: 'شهادة عند إكمال المقرّر، جاهزة للتنزيل وموثّقة داخل حسابك.' },
+const EMBLEMS = [
+  { id: 'r1', icon: 'medal', title: 'شارة الإنجاز', at: 6, body: 'تُسجَّل عند أول واجب مُسلَّم وأول أسبوع دراسة كامل — إنجاز موثّق في سجلّك.' },
+  { id: 'r2', icon: 'leaderboard', title: 'لوحة تقدّم المقرّر', at: 12, body: 'موضعك في المقرّر محسوبًا من نقاط الإتقان المسجَّلة وحدها، لا من نشاط الصفحة.' },
+  { id: 'r3', icon: 'certificate', title: 'شهادة المقرّر', at: 18, body: 'تُصدر عند إكمال المقرّر، جاهزة للتنزيل وموثّقة داخل حسابك الأكاديمي.' },
 ] as const;
 
 const WALLET_MAX = 18;
@@ -1144,27 +1152,27 @@ function useScrub(id: string, max: number, onStep: (n: number) => void) {
   }, [id, max, onStep]);
 }
 
-export function RewardsBand() {
+export function EmblemsBand() {
   const [wallet, setWallet] = useState(0);
   useScrub('progress', WALLET_MAX, setWallet);
-  const opened = REWARDS.filter((r) => wallet >= r.cost).length;
+  const opened = EMBLEMS.filter((r) => wallet >= r.at).length;
   return (
     <Band
       n="04" jar="04" tint="coral" icon="medal" id="progress" stage="2" rail={{ count: WALLET_MAX, on: wallet, unit: 'نقطة' }}
       kicker="من التقدّم إلى التوثيق"
       title={<>والتقدّم؟<br /><span className="w369-em">يُوثَّق</span></>}
-      body="عندما يتراكم الإتقان تصبح له علامات موثّقة: شارة إنجاز، وموضع في لوحة تقدّم المقرّر، وشهادة عند إكماله. الأخيرة تُفتح عند 18 نقطة."
+      body="عندما يتراكم الإتقان تصبح له علامات موثّقة: شارة إنجاز مسجَّلة، وموضع في لوحة تقدّم المقرّر، وشهادة عند إكماله. لا تُشترى ولا تُمنح يدويًّا — تُفتح عند عتباتها."
     >
       <div className="w369-wallet" data-opened={String(opened)}>
         <div className="w369-wallet-head">
-          <span className="w369-chip w369-chip-amber"><Glyph name="target" size={14} />رصيد النقاط</span>
+          <span className="w369-chip w369-chip-amber"><Glyph name="target" size={14} />الإتقان الموثَّق</span>
           <span className="w369-wallet-num"><b>{wallet}</b> / {WALLET_MAX}</span>
           <button
             type="button"
             className="w369-btn w369-btn-small"
             onClick={() => setWallet((n) => (n >= WALLET_MAX ? 0 : n + 1))}
           >
-            {wallet >= WALLET_MAX ? 'صفّر الرصيد' : 'أضف نقطة'}
+            {wallet >= WALLET_MAX ? 'أعد العرض' : 'سجّل نقطة (عرض)'}
           </button>
         </div>
         <span className="w369-wallet-track" aria-hidden="true">
@@ -1173,16 +1181,16 @@ export function RewardsBand() {
           ))}
         </span>
         <ul className="w369-reward-grid">
-          {REWARDS.map((r) => {
-            const open = wallet >= r.cost;
+          {EMBLEMS.map((r) => {
+            const open = wallet >= r.at;
             return (
               <li key={r.id} className="w369-reward" data-open={open ? 'true' : 'false'}>
                 <span className="w369-reward-ico"><Glyph name={r.icon} size={22} /></span>
                 <h3 className="w369-h3">{r.title}</h3>
                 <p className="w369-body">{r.body}</p>
-                <span className="w369-reward-cost">{r.cost} نقطة</span>
+                <span className="w369-reward-cost">عند {r.at} نقطة إتقان</span>
                 <span className="w369-reward-state">
-                  {open ? <><Glyph name="check" size={14} />مفتوحة</> : <>تحتاج {r.cost - wallet} نقطة أخرى</>}
+                  {open ? <><Glyph name="check" size={14} />مُوثَّقة</> : <>{r.at - wallet} نقطة متبقّية</>}
                 </span>
               </li>
             );
@@ -1200,7 +1208,8 @@ export function RewardsBand() {
   );
 }
 
-/* ── 05 rewards become habits (Sat → Fri, the Gulf week) ── */
+/* ── 05 study rhythm (Sat → Fri, the Gulf week) — a calm measure of
+      continuity, never a pressure counter ── */
 
 const WEEK = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 const WEEK_ON = 5;
@@ -1216,13 +1225,13 @@ export function HabitsBand() {
       n="05" jar="05" tint="sky" icon="flame" id="rewards" stage="3" rail={{ count: WEEK.length, on, unit: 'أيام' }}
       kicker="من التوثيق إلى الانتظام"
       title={<>والانتظام<br /><span className="w369-em">لا الضغط</span></>}
-      body="سلسلة النشاط ليست عدّادًا للضغط، بل قياسًا هادئًا للاستمرار. أُلارا تحفظ وتيرتك، وتتوقّف بلا عقوبة إن انقطع يوم، وتُظهر الصورة الأسبوعية كما هي."
+      body="انتظام الدراسة ليس عدّادًا للضغط، بل قياسًا هادئًا للاستمرار. أُلارا تحفظ وتيرتك، وتتوقّف بلا عقوبة إن انقطع يوم، وتُظهر الصورة الأسبوعية كما هي."
     >
       <div className="w369-streak">
         <div className="w369-streak-head">
-          <span className="w369-streak-flame"><Glyph name="flame" size={22} className="ui-glyph-flicker" /></span>
+          <span className="w369-streak-flame"><Glyph name="calendar" size={22} /></span>
           <div>
-            <b>سلسلة النشاط — هذا الأسبوع</b>
+            <b>انتظام الدراسة — هذا الأسبوع</b>
             <span>خمسة أيام من سبعة، كما تُحسب في المنصّة.</span>
           </div>
           <span className="w369-streak-total"><b>{on}</b><span> أيام</span></span>
@@ -1231,7 +1240,7 @@ export function HabitsBand() {
           {WEEK.map((d, i) => (
             <li key={d} data-on={i < on ? 'true' : 'false'}>
               <span className="w369-streak-dot">
-                {i < on ? <Glyph name="star" size={16} /> : <span className="w369-streak-empty" />}
+                {i < on ? <Glyph name="check" size={16} /> : <span className="w369-streak-empty" />}
               </span>
               <span className="w369-streak-day">{d}</span>
             </li>
@@ -1250,93 +1259,91 @@ export function HabitsBand() {
   );
 }
 
-/* ── 06 the 20-level ladder, each level with its own drawing ── */
+/* ── 06 the mastery path: four academic phases, twenty stations ──
+ *
+ * r374: the r369 "20-level ladder" (بذرة … المعلّم, one badge per rung)
+ * was the page's strongest game cue. The same progression now reads as an
+ * academic path — four named phases, five stations each, every station a
+ * study competency a student can recognise — and the emblem is a sober
+ * progress ring instead of a drawn badge. */
 
-const LEVELS = [
-  'بذرة', 'برعمة', 'خطوة', 'طريق', 'مصباح', 'فجر', 'شمس', 'مدار', 'قمر', 'نجم',
-  'كوكبة', 'سماء', 'قوس', 'منارة', 'برج', 'قلعة', 'أفق', 'قمّة', 'تاج', 'المعلّم',
-];
+const STATIONS = [
+  /* التأسيس */
+  'القراءة', 'التلخيص', 'المراجعة', 'التدريب', 'التقويم الذاتي',
+  /* التمكّن */
+  'التطبيق', 'التحليل', 'المقارنة', 'الاستدلال', 'البرهان',
+  /* التوسّع */
+  'التركيب', 'النقد', 'البحث', 'التوثيق', 'العرض',
+  /* الإتقان */
+  'الإشراف', 'التدريس', 'المساهمة', 'الاعتماد', 'التخرّج',
+] as const;
+
+const PHASES = ['التأسيس', 'التمكّن', 'التوسّع', 'الإتقان'] as const;
 
 /**
- * Twenty distinct badges, drawn from one rule instead of twenty files:
- * the ring's rays grow every five levels, the inner mark changes tier,
- * and the ink moves from leaf → sky → violet → amber → coral. Original
- * geometry, generated — no borrowed badges.
+ * One emblem, drawn from one rule: a static ring, an arc that reads the
+ * station's position in the path, and a core whose weight marks the
+ * phase. No rays, no halo, no stars — a progress ring, which is what the
+ * thing actually is.
  */
-function LevelBadge({ level, size = 40 }: { level: number; size?: number }) {
-  const tier = Math.floor(level / 5);            // 0..3
-  const rays = 3 + (level % 5);                  // 3..7
-  /* rays are ticks OUTSIDE the ring: r 18 → 21.5. They mark the level's
-   * place in its tier without drawing a wheel across the badge. */
-  const rail = Array.from({ length: rays }).map((_, i) => {
-    const a = (Math.PI * 2 * i) / rays - Math.PI / 2;
-    return (
-      <line
-        key={i}
-        x1={24 + Math.cos(a) * 18.4}
-        y1={24 + Math.sin(a) * 18.4}
-        x2={24 + Math.cos(a) * 21.6}
-        y2={24 + Math.sin(a) * 21.6}
-      />
-    );
-  });
+function MasteryEmblem({ step, size = 40 }: { step: number; size?: number }) {
+  const phase = Math.min(3, Math.floor(step / 5));
   const marks = ['leaf', 'sky', 'violet', 'amber'] as const;
+  const r = 15.5;
+  const circumference = 2 * Math.PI * r;
+  const filled = ((step + 1) / STATIONS.length) * circumference;
   return (
     <svg
       className="w369-badge-svg" width={size} height={size} viewBox="0 0 48 48"
-      data-tier={marks[tier]} aria-hidden="true" focusable="false"
+      data-tier={marks[phase]} aria-hidden="true" focusable="false"
     >
-      {rail}
-      <circle cx="24" cy="24" r="14.5" className="w369-badge-ring" />
-      <circle cx="24" cy="24" r="10.5" className="w369-badge-inner" />
-      {tier >= 2 && <circle cx="24" cy="24" r="20" className="w369-badge-halo" />}
-      <circle cx="24" cy="24" r={tier === 0 ? 3.4 : tier === 1 ? 4.2 : tier === 2 ? 5 : 5.6} className="w369-badge-core" />
-      {tier === 3 && <path d="M18 24.5 22.5 29 31 19.5" className="w369-badge-tick" />}
+      <circle cx="24" cy="24" r={r} className="w369-badge-ring" />
+      <circle
+        cx="24" cy="24" r={r} className="w369-badge-arc"
+        transform="rotate(-90 24 24)"
+        strokeDasharray={`${filled} ${circumference}`}
+      />
+      <circle cx="24" cy="24" r={phase === 0 ? 2.6 : phase === 1 ? 3.2 : phase === 2 ? 3.8 : 4.4} className="w369-badge-core" />
+      {phase === 3 && <path d="M18 24.5 22.5 29 31 19.5" className="w369-badge-tick" />}
     </svg>
   );
 }
 
-export function LevelsBand() {
+export function MasteryPathBand() {
   const [picked, setPicked] = useState(0);
-  useScrub('levels', LEVELS.length - 1, setPicked);
-  const name = LEVELS[picked];
+  useScrub('levels', STATIONS.length - 1, setPicked);
+  const name = STATIONS[picked];
+  const phase = Math.floor(picked / 5);
   return (
     <Band
-      n="06" jar="06" tint="leaf" icon="admin" id="levels" stage="4" scene="night" rail={{ count: LEVELS.length, on: picked + 1, unit: 'مستوى' }}
-      kicker="سلّم الإتقان — عشرون مستوى"
-      title={<>سلّمٌ من<br /><span className="w369-em">عشرين مستوى</span></>}
-      body="من «بذرة» إلى «المعلّم»: تدرّج إتقان بأسماء عربية أصيلة، ولكل مستوى شارة مرسومة له وحده. اختر مستوى لترى تعريفه."
+      n="06" jar="06" tint="leaf" icon="admin" id="levels" stage="4" scene="night" rail={{ count: STATIONS.length, on: picked + 1, unit: 'محطة' }}
+      kicker="مسار الإتقان — أربع مراحل"
+      title={<>مسارٌ من<br /><span className="w369-em">عشرين محطة</span></>}
+      body="من القراءة إلى التخرّج: أربع مراحل أكاديمية، وفي كل مرحلة خمس محطات. لكل محطة تعريف واضح، ولا تُقرأ إلا من الإتقان المسجَّل."
     >
       <div className="w369-levels">
         <div className="w369-levels-head">
-          <span className="w369-chip w369-chip-amber"><Glyph name="star" size={14} />المستوى {picked + 1} من 20</span>
-          <span className="w369-fine">أسماء السلّم وشاراته من تصميم أُلارا، وتُمنح حسب نقاط الإتقان.</span>
+          <span className="w369-chip w369-chip-amber"><Glyph name="compass" size={14} />المحطة {picked + 1} من {STATIONS.length}</span>
+          <span className="w369-fine">مراحل المسار ومحطاته من تصميم أُلارا، ولا تُمنح إلا بالإتقان المسجَّل.</span>
         </div>
         <div className="w369-levels-stage">
-          <span className="w369-levels-big" aria-hidden="true"><LevelBadge level={picked} size={132} /></span>
+          <span className="w369-levels-big" aria-hidden="true"><MasteryEmblem step={picked} size={132} /></span>
           <div className="w369-levels-read">
             <b className="w369-levels-name">{name}</b>
-            <span className="w369-levels-idx">المستوى {picked + 1} / 20</span>
-            <span className="w369-levels-tier">
-              {['بذور', 'مسارات', 'منائر', 'قمم'][Math.floor(picked / 5)]}
-            </span>
+            <span className="w369-levels-idx">المحطة {picked + 1} / {STATIONS.length}</span>
+            <span className="w369-levels-tier">{PHASES[phase]}</span>
           </div>
         </div>
         <ul className="w369-tiers">
-          {[
-            { name: 'بذور', range: '1–5' },
-            { name: 'مسارات', range: '6–10' },
-            { name: 'منائر', range: '11–15' },
-            { name: 'قمم', range: '16–20' },
-          ].map((t, i) => (
-            <li key={t.name} data-on={Math.floor(picked / 5) === i ? 'true' : 'false'}>
-              <b>{t.name}</b>
-              <span>{t.range}</span>
+          {PHASES.map((p, i) => (
+            <li key={p} data-on={phase === i ? 'true' : 'false'}>
+              <b>{p}</b>
+              <span>{`${i * 5 + 1}–${i * 5 + 5}`}</span>
             </li>
           ))}
         </ul>
-        <ol className="w369-levels-grid">
-          {LEVELS.map((n, i) => (
+        <ol className="w369-levels-grid" aria-label="مسار الإتقان — عشرون محطة">
+          {STATIONS.map((n, i) => (
             <li key={n}>
               <button
                 type="button"
@@ -1345,7 +1352,7 @@ export function LevelsBand() {
                 aria-pressed={i === picked}
                 onClick={() => setPicked(i)}
               >
-                <span className="w369-level-badge"><LevelBadge level={i} size={30} /></span>
+                <span className="w369-level-badge"><MasteryEmblem step={i} size={30} /></span>
                 <span className="w369-level-idx">{i + 1}</span>
                 <span className="w369-level-name">{n}</span>
               </button>
@@ -1468,13 +1475,13 @@ export function ShowcaseBand() {
 
 /* ── 08 the showcase: seven real surfaces, one at a time ── */
 
-const FIRST_SLIDE = { title: 'لوحة الطالب', body: 'المهامّ ونقاط الإتقان والتقدّم في شاشة واحدة.', screen: 'dashboard' };
+const FIRST_SLIDE = { title: 'لوحة الطالب', body: 'المهامّ الدراسية ونقاط الإتقان والتقدّم في شاشة واحدة.', screen: 'dashboard' };
 const SLIDES = [
   FIRST_SLIDE,
   { title: 'قائمة اليوم', body: 'ما يجب أن يُنجز الآن، مرتّبًا بالأولوية.', screen: 'today' },
   { title: 'مصفوفة الإتقان', body: 'ما أتقنته وما يحتاج مراجعة، بمقرّر.', screen: 'mastery' },
   { title: 'لوحة تقدّم المقرّر', body: 'تقدّم الصفّ بنقاط الإتقان، يراه عضو الهيئة ويتابعه.', screen: 'leaderboard' },
-  { title: 'سلّم المستويات', body: 'عشرون مستوى وشارة لكل واحد.', screen: 'levels' },
+  { title: 'مسار الإتقان', body: 'أربع مراحل أكاديمية وعشرون محطة.', screen: 'levels' },
   { title: 'مساحة عضو الهيئة', body: 'الصفّ كاملًا في شاشة، والمتابعة بخطوة.', screen: 'teacher' },
   { title: 'لوحة الجودة', body: 'مؤشّرات البرنامج والمقرّر في مكان واحد.', screen: 'quality' },
 ] as const;
@@ -1508,8 +1515,8 @@ function MiniScreen({ screen }: { screen: string }) {
       rows: [['نورة الحربي', '42'], ['سلمان القحطاني', '38'], ['سارة العتيبي', '34']],
     },
     levels: {
-      head: 'سلّم الإتقان', meta: 'المستوى 7 من 20',
-      rows: [['فجر', 'مُكتمل'], ['شمس', 'الحالي'], ['مدار', 'مقفل']],
+      head: 'مسار الإتقان', meta: 'المرحلة 2 من 4',
+      rows: [['التحليل', 'مُتقَن'], ['المقارنة', 'الحالية'], ['الاستدلال', 'لاحقة']],
     },
     teacher: {
       head: 'متابعة الصفّ', meta: 'الأدب الحديث',
@@ -1517,7 +1524,7 @@ function MiniScreen({ screen }: { screen: string }) {
     },
     quality: {
       head: 'مؤشّرات البرنامج', meta: 'الفصل الأول',
-      rows: [['نسبة الاكتمال', '86٪'], ['رضا الطلّاب', '4.2 / 5'], ['مقرّرات تحت المراجعة', '2']],
+      rows: [['نسبة إكمال المقرّرات', '86٪'], ['تقارير جاهزة للاعتماد', '12'], ['مقرّرات تحت المراجعة', '2']],
     },
   };
   const view = views[screen] ?? DEFAULT_VIEW;
@@ -1774,8 +1781,8 @@ export function CtaBand() {
   const [read, setRead] = useState(0);
   useEffect(() => {
     const on = (e: Event) => setRead((e as CustomEvent<number>).detail ?? 0);
-    window.addEventListener('ulara:stars', on as EventListener);
-    return () => window.removeEventListener('ulara:stars', on as EventListener);
+    window.addEventListener('ulara:sections', on as EventListener);
+    return () => window.removeEventListener('ulara:sections', on as EventListener);
   }, []);
   return (
     <section className="w369-cta" data-jar="06" data-scene="night" data-theme="dark">
@@ -1909,4 +1916,4 @@ export function Preloader({ onDone }: { onDone: () => void }) {
 }
 
 /* re-exported for the page composer */
-export { StarJar, JAR_TOTAL };
+export { SectionIndex, JAR_TOTAL };

@@ -143,7 +143,7 @@ describe('AppShell — document.title per route (15-g P2-3)', () => {
       ['/admin/alerts', 'الإشعارات · أُلارا'],
       ['/student/ar', 'تجارب AR/VR · أُلارا'],
       // nav.ts-canonical labels after the orphan surfacing (A14 P3-2)
-      ['/student/gamification', 'النقاط والمستويات · أُلارا'],
+      ['/student/gamification', 'مسار الإتقان · أُلارا'],
       ['/student/skills', 'مهاراتي · أُلارا'],
     ];
     for (const [path, expected] of cases) {

@@ -1,16 +1,16 @@
 /**
- * LandingPage — «عالم أُلارا الدافئ» (r369).
+ * LandingPage — «منصّة جامعية هادئة» (r374, refined from r369).
  *
- * The public surface is ONE numbered story, composed here from the
+ * The public surface is ONE numbered argument, composed here from the
  * components/landing/r369 band set:
  *
- *   nav → hero 01 → marquee → 02 stars → 03 progress → 04 rewards →
- *   05 habits → 06 levels → roles → faq → cta → footer
+ *   nav → hero 01 → marquee → 02 المنهج → 03 التقدّم → 04 التوثيق →
+ *   05 الانتظام → 06 مسار الإتقان → roles → faq → cta → footer
  *
  * What the page still owns (unchanged contracts):
  * · the guest gate — authenticated visitors are redirected to their
  *   role's dashboard, never shown the landing;
- * · the entrance gate — a short star-burst plays once per session
+ * · the entrance gate — a short brand beat plays once per session
  *   (sessionStorage flag via lib/motion/introGate), is skipped under
  *   reduced motion / save-data, and the e2e fixtures skip it with
  *   sessionStorage['ulara-intro-skip'] = '1';
@@ -34,20 +34,20 @@ import { loaderOrchestrator } from '../lib/loaderOrchestrator';
 import {
   CarouselBand,
   CtaBand,
+  EmblemsBand,
   FaqBand,
   Footer,
   HabitsBand,
   Hero,
   LandingNav,
-  LevelsBand,
   Marquee,
+  MasteryPathBand,
   Preloader,
   PrinciplesBand,
   ProgressBand,
-  RewardsBand,
+  SectionIndex,
   ShowcaseBand,
   RolesBand,
-  StarJar,
   StarsBand,
   revealAllNow,
   useAmbientPause,
@@ -183,9 +183,9 @@ export default function LandingPage() {
         <div className="w369-story">
           <StarsBand />
           <ProgressBand />
-          <RewardsBand />
+          <EmblemsBand />
           <HabitsBand />
-          <LevelsBand />
+          <MasteryPathBand />
           <ShowcaseBand />
           <CarouselBand />
         </div>
@@ -196,7 +196,7 @@ export default function LandingPage() {
       </main>
 
       <Footer year={year} />
-      <StarJar />
+      <SectionIndex />
     </div>
   );
 }

@@ -14,12 +14,20 @@ import type { BadgeRarity, Tier } from '../hooks/useResources';
  * --tier-color / --rarity custom properties.
  */
 
-/** Arabic tier names for the self-development points economy. */
+/**
+ * Arabic phase names for the self-development points economy.
+ *
+ * r374: were the metal-rank names (برونزي/فضي/ذهبي/بلاتيني) — a game
+ * ladder. The API field stays `tier` (contract untouched); the DISPLAY
+ * reads as the four academic phases of the mastery path, so the same
+ * value tells a student where they are in their study, not what medal
+ * they hold.
+ */
 export const TIER_LABEL: Record<Tier, string> = {
-  BRONZE: 'برونزي',
-  SILVER: 'فضي',
-  GOLD: 'ذهبي',
-  PLATINUM: 'بلاتيني',
+  BRONZE: 'التأسيس',
+  SILVER: 'التمكّن',
+  GOLD: 'التوسّع',
+  PLATINUM: 'الإتقان',
 };
 
 /**
@@ -46,13 +54,18 @@ export const RARITY_COLOR: Record<BadgeRarity, string> = {
   LEGENDARY: '#D4A537',
 };
 
-/** Arabic badge-rarity names shown on achievement tiles.
- * EPIC/LEGENDARY corrected per 15-j P2-8: LEGENDARY conventionally
- * translates أسطوري, while the old LEGENDARY label «فريد» read as
- * "unique" — EPIC takes ملحمي so the top tier keeps its name. */
+/**
+ * Arabic scope names shown on achievement tiles.
+ *
+ * r374: «شائع/نادر/ملحمي/أسطوري» is collectible-card vocabulary — a
+ * university does not call a student's recorded achievement «legendary».
+ * The API enum (COMMON…LEGENDARY) is unchanged; the display reads as the
+ * scope of the achievement: an ordinary course achievement through an
+ * exceptional one.
+ */
 export const RARITY_LABEL: Record<BadgeRarity, string> = {
-  COMMON: 'شائع',
-  RARE: 'نادر',
-  EPIC: 'ملحمي',
-  LEGENDARY: 'أسطوري',
+  COMMON: 'أساسي',
+  RARE: 'مميّز',
+  EPIC: 'متقدّم',
+  LEGENDARY: 'استثنائي',
 };
