@@ -68,7 +68,10 @@ export function ensurePushRuntime(): void {
     void Notifications.setNotificationChannelAsync(CHANNEL_ALERTS, {
       name: "الإشعارات",
       importance: AndroidImportance.HIGH,
-      sound: "default",
+      // no `sound` key on purpose: expo-notifications (58.x, Android
+      // AndroidXNotificationsChannelManager) treats an absent key as the
+      // system default sound, while the literal "default" is looked up as a
+      // custom resource and logs "Custom sound 'default' not found".
       bypassDnd: false,
     }).catch(() => undefined);
   }

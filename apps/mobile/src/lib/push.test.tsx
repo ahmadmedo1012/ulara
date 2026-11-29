@@ -53,6 +53,9 @@ describe("push client (r359 A4)", () => {
     expect(Notifications.setNotificationHandler).toHaveBeenCalledTimes(1);
     if (Platform.OS === "android") {
       expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledTimes(1);
+      // r375: no literal "default" sound (it is looked up as a custom resource and logs an error)
+      const cfg = (Notifications.setNotificationChannelAsync as jest.Mock).mock.calls[0]?.[1];
+      expect(cfg).not.toHaveProperty("sound");
     }
   });
 
