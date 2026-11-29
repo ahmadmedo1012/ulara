@@ -109,7 +109,6 @@ export default function OwnerDashboard() {
             <MetricHero
               label="إجمالي مستخدمي المنصّة"
               value={s.totalUsers ?? null}
-              hint={countAr(s.totalUsers ?? 0, ["حساب واحد", "حسابان", "حسابات", "حساباً"])}
             />
             <View style={{ flexDirection: "row", gap: 8 }}>
               <MetricTile label="الطلاب" value={s.students ?? null} />

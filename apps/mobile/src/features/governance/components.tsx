@@ -848,7 +848,7 @@ export function MetricHero({
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: p.border,
         padding: sp[16],
-        minHeight: 132,
+        minHeight: hasProgress || hint ? 132 : 96,
         flexDirection: "row",
         alignItems: "center",
         gap: sp[12],
