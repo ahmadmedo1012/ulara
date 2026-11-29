@@ -3405,6 +3405,11 @@ html:not([data-theme='dark']) .w369-footer {
     position: sticky;
     inset-block-start: calc(var(--sp-11) + var(--sp-4));
   }
+  /* the reveal only fades here: a body that slides in 40px would carry the
+   * seated card off its seat until the reveal lands (the old flaky sample) */
+  :is(#progress, #rewards, #levels).w369-band .w369-band-body[data-reveal='pending'] {
+    transform: none;
+  }
 }
 @media (min-width: 1024px) and (min-height: 900px) and (prefers-reduced-motion: no-preference) {
   /* the level path is the tallest card: seat it right under the bar so it
