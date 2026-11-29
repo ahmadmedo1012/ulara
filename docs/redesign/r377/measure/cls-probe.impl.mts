@@ -126,14 +126,16 @@ const CLS_INIT = `
         const raw = entry.sources || [];
         for (const s of raw) {
           let name = '(anon)';
+          let text = '';
           try {
             const n = s.node;
             if (n && n.nodeName) name = n.nodeName.toLowerCase() + ((typeof n.className === 'string' && n.className) ? '.' + n.className.trim().split(/\\s+/).join('.') : '');
+            if (n && n.nodeName === '#text') text = (n.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 48);
           } catch (_) {}
           let prev = null, cur = null;
           try { if (s.previousRect) prev = { t: Math.round(s.previousRect.y), b: Math.round(s.previousRect.bottom), h: Math.round(s.previousRect.height), w: Math.round(s.previousRect.width) }; } catch (_) {}
           try { if (s.currentRect) cur = { t: Math.round(s.currentRect.y), b: Math.round(s.currentRect.bottom), h: Math.round(s.currentRect.height), w: Math.round(s.currentRect.width) }; } catch (_) {}
-          srcs.push({ name: name.slice(0, 100), prev, cur });
+          srcs.push({ name: name.slice(0, 100), text, prev, cur });
         }
         window.__r377.shifts.push({ t: Math.round(entry.startTime), value: entry.value, sources: srcs.slice(0, 4) });
       }
@@ -164,8 +166,26 @@ const CLS_INIT = `
 })();
 `;
 
+/* A document-start <style> needs the parser first: on this Chromium
+ * document.documentElement is NULL while init scripts run, so a
+ * direct append throws and the sheet never lands (r377 forensics,
+ * measured: reserveAlive was False on every cell and every earlier
+ * sim measured nothing — those files are no-injection variance
+ * samples, NOT reservation proofs). Wait for <html> to be inserted,
+ * adopt into <head> with an observer, so the sheet survives the
+ * boot it is meant to steady. */
 const RESERVE_INIT = reserveCss !== null
-  ? `(function () { try { var st = document.createElement('style'); st.setAttribute('data-r377-reserve', '1'); st.textContent = ${JSON.stringify(reserveCss)}; document.documentElement.prepend(st); } catch (_) {} })();`
+  ? `(function () { try {
+    var st = document.createElement('style');
+    st.setAttribute('data-r377-reserve', '1');
+    st.textContent = ${JSON.stringify(reserveCss)};
+    var place = function () {
+      if (st.isConnected || !document.documentElement) return;
+      (document.head || document.documentElement).appendChild(st);
+    };
+    new MutationObserver(place).observe(document, { childList: true, subtree: true });
+    place();
+  } catch (_) {} })();`
   : null;
 
 const scrollWalk = async (page: import('playwright').Page) => {
@@ -231,15 +251,29 @@ for (const raw of rawRoutes) {
         loadError = String(err).slice(0, 160);
       }
 
-      const probe = await page.evaluate(`(() => ({
+      const probe = await page.evaluate(`(() => {
+        const q = (sel) => { const el = document.querySelector(sel); return el ? Math.round(el.getBoundingClientRect().height) : null; };
+        const footer = document.querySelector('footer');
+        const main = document.querySelector('main');
+        return {
         cls: window.__r377 ? Number(window.__r377.cls.toFixed(4)) : null,
         shifts: (window.__r377 ? window.__r377.shifts : []).map((s) => ({ t: s.t, value: Number(s.value.toFixed(4)), sources: s.sources })).sort((a, b) => b.value - a.value).slice(0, 8),
         skeleton: window.__r377 ? window.__r377.skeleton : null,
+        resolved: {
+          pageH: q('.page'),
+          collegePageH: q('.page.college-detail'),
+          coursePageH: q('.r319s-page'),
+          stripH: q('.course-continue'),
+          progressValue: (document.querySelector('.course-hero-progress-value') || {}).textContent || null,
+          footer: footer ? { h: Math.round(footer.getBoundingClientRect().height), cls: (typeof footer.className === 'string' ? footer.className : '').slice(0, 60) } : null,
+          mainSC: main ? main.scrollHeight : null,
+          scrollingElement: document.scrollingElement ? document.scrollingElement.tagName.toLowerCase() : null,
+        },
         scrollHeight: document.documentElement.scrollHeight,
         overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
         fontsOk: document.fonts && document.fonts.status === 'loaded',
         h1: (document.querySelector('h1') || {}).textContent || '',
-      }))()`) as Record<string, unknown>;
+      }; })()`) as Record<string, unknown>;
 
       cells.push({
         route,
@@ -258,10 +292,12 @@ for (const raw of rawRoutes) {
         fontsOk: probe.fontsOk,
         h1: String(probe.h1).slice(0, 80),
         skeleton: probe.skeleton,
+        resolved: probe.resolved,
         shifts: probe.shifts,
         consoleErrors: [...new Set(consoleErrors)].slice(0, 5),
         apiGaps: [...new Set(apiGaps)].slice(0, 5),
         reserveCssApplied: RESERVE_INIT !== null,
+        reserveAlive: (await page.evaluate(`!!document.querySelector('style[data-r377-reserve]')`)) as unknown,
       });
       if (!quiet) {
         console.log(`${label} ${role}/${route} @${vp.width}x${vp.height} run${run} → CLS ${probe.cls} · skeleton=${(probe.skeleton as { h?: number | null } | null)?.h ?? 'n/a'}px · h=${probe.scrollHeight}px${loadError ? ' · LOAD-ERROR' : ''}`);

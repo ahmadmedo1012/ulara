@@ -1,0 +1,338 @@
+{
+ "round": "r376",
+ "generatedAt": "2026-11-29T18:21:24.306Z",
+ "base": "http://127.0.0.1:5311",
+ "matrix": "public",
+ "durationMs": 25335,
+ "cells": 14,
+ "totals": {
+  "P0": 0,
+  "P1": 0,
+  "P2": 14
+ },
+ "byRole": {
+  "guest": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 14,
+   "cells": 14
+  }
+ },
+ "byClass": {
+  "bounced": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 14
+  }
+ },
+ "results": [
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 5167,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 5167,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 360,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 4057,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 360,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 4057,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 3826,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 3826,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 3381,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 3381,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 1024,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 2907,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 1024,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 2907,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 2959,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 2959,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 1920,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 3079,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/vision",
+   "role": "guest",
+   "width": 1920,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/auth",
+   "bounced": true,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "bounced",
+     "detail": "→ /auth"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 3079,
+    "headings": 3,
+    "h1": "مرحبا بعودتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  }
+ ]
+}

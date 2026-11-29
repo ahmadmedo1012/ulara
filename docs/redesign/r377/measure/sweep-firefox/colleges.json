@@ -1,0 +1,248 @@
+{
+ "round": "r376",
+ "generatedAt": "2026-11-29T18:18:17.452Z",
+ "base": "http://127.0.0.1:5311",
+ "matrix": "public",
+ "durationMs": 24652,
+ "cells": 14,
+ "totals": {
+  "P0": 0,
+  "P1": 0,
+  "P2": 0
+ },
+ "byRole": {
+  "guest": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 0,
+   "cells": 14
+  }
+ },
+ "byClass": {},
+ "results": [
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3512,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3512,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 360,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3300,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 360,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3300,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3249,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3249,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3125,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3125,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 1024,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2813,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 1024,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2813,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2977,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2977,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 1920,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3001,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges",
+   "role": "guest",
+   "width": 1920,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3001,
+    "headings": 5,
+    "h1": "مؤسستك، كلياتك… على أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  }
+ ]
+}

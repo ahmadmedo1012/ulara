@@ -1,0 +1,946 @@
+{
+ "round": "r377",
+ "instrument": "cls-probe",
+ "label": "after-sim-ib",
+ "generatedAt": "2026-11-29T18:04:56.603Z",
+ "base": "http://127.0.0.1:5311",
+ "browser": "chromium",
+ "theme": "light",
+ "viewportSpec": "390x844,768x1024",
+ "runsPerCell": 3,
+ "durationMs": 8121,
+ "cells": [
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "390x844",
+   "theme": "light",
+   "run": 1,
+   "label": "after-sim-ib",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0246,
+   "overflow": 0,
+   "scrollHeight": 844,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 217,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 154,
+    "goneAt": 221
+   },
+   "resolved": {
+    "pageH": null,
+    "collegePageH": null,
+    "coursePageH": 1932,
+    "stripH": 217,
+    "progressValue": "50%",
+    "footer": null,
+    "mainSC": 844,
+    "scrollingElement": "html"
+   },
+   "shifts": [
+    {
+     "t": 155,
+     "value": 0.0118,
+     "sources": [
+      {
+       "name": "html",
+       "text": "",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 390
+       }
+      }
+     ]
+    },
+    {
+     "t": 59,
+     "value": 0.0115,
+     "sources": [
+      {
+       "name": "html",
+       "text": "",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       }
+      }
+     ]
+    },
+    {
+     "t": 224,
+     "value": 0.0006,
+     "sources": [
+      {
+       "name": "#text",
+       "text": "%",
+       "prev": {
+        "t": 346,
+        "b": 367,
+        "h": 21,
+        "w": 39
+       },
+       "cur": {
+        "t": 346,
+        "b": 367,
+        "h": 21,
+        "w": 115
+       }
+      }
+     ]
+    },
+    {
+     "t": 265,
+     "value": 0.0006,
+     "sources": [
+      {
+       "name": "#text",
+       "text": "%",
+       "prev": {
+        "t": 345,
+        "b": 366,
+        "h": 21,
+        "w": 115
+       },
+       "cur": {
+        "t": 345,
+        "b": 366,
+        "h": 21,
+        "w": 39
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": true,
+   "reserveAlive": true
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "390x844",
+   "theme": "light",
+   "run": 2,
+   "label": "after-sim-ib",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0817,
+   "overflow": 0,
+   "scrollHeight": 844,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 217,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 139,
+    "goneAt": 188
+   },
+   "resolved": {
+    "pageH": null,
+    "collegePageH": null,
+    "coursePageH": 1932,
+    "stripH": 217,
+    "progressValue": "50%",
+    "footer": null,
+    "mainSC": 844,
+    "scrollingElement": "html"
+   },
+   "shifts": [
+    {
+     "t": 201,
+     "value": 0.0292,
+     "sources": [
+      {
+       "name": "a.btn.primary",
+       "text": "",
+       "prev": {
+        "t": 413,
+        "b": 513,
+        "h": 100,
+        "w": 261
+       },
+       "cur": {
+        "t": 430,
+        "b": 530,
+        "h": 100,
+        "w": 261
+       }
+      },
+      {
+       "name": "div.course-hero-progress-note.text-sm.text-muted",
+       "text": "",
+       "prev": {
+        "t": 394,
+        "b": 415,
+        "h": 21,
+        "w": 309
+       },
+       "cur": {
+        "t": 410,
+        "b": 432,
+        "h": 21,
+        "w": 309
+       }
+      },
+      {
+       "name": "span.course-hero-progress-value.font-mono",
+       "text": "",
+       "prev": {
+        "t": 343,
+        "b": 370,
+        "h": 26,
+        "w": 39
+       },
+       "cur": {
+        "t": 352,
+        "b": 378,
+        "h": 26,
+        "w": 240
+       }
+      },
+      {
+       "name": "div.progress",
+       "text": "",
+       "prev": {
+        "t": 378,
+        "b": 386,
+        "h": 8,
+        "w": 308
+       },
+       "cur": {
+        "t": 394,
+        "b": 402,
+        "h": 8,
+        "w": 308
+       }
+      }
+     ]
+    },
+    {
+     "t": 216,
+     "value": 0.0291,
+     "sources": [
+      {
+       "name": "a.btn.primary",
+       "text": "",
+       "prev": {
+        "t": 429,
+        "b": 529,
+        "h": 100,
+        "w": 261
+       },
+       "cur": {
+        "t": 413,
+        "b": 513,
+        "h": 100,
+        "w": 261
+       }
+      },
+      {
+       "name": "div.course-hero-progress-note.text-sm.text-muted",
+       "text": "",
+       "prev": {
+        "t": 410,
+        "b": 431,
+        "h": 21,
+        "w": 309
+       },
+       "cur": {
+        "t": 393,
+        "b": 415,
+        "h": 21,
+        "w": 309
+       }
+      },
+      {
+       "name": "span.course-hero-progress-value.font-mono",
+       "text": "",
+       "prev": {
+        "t": 351,
+        "b": 378,
+        "h": 26,
+        "w": 240
+       },
+       "cur": {
+        "t": 343,
+        "b": 369,
+        "h": 26,
+        "w": 39
+       }
+      },
+      {
+       "name": "div.progress",
+       "text": "",
+       "prev": {
+        "t": 394,
+        "b": 402,
+        "h": 8,
+        "w": 308
+       },
+       "cur": {
+        "t": 377,
+        "b": 385,
+        "h": 8,
+        "w": 308
+       }
+      }
+     ]
+    },
+    {
+     "t": 134,
+     "value": 0.0118,
+     "sources": [
+      {
+       "name": "html",
+       "text": "",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 390
+       }
+      }
+     ]
+    },
+    {
+     "t": 32,
+     "value": 0.0115,
+     "sources": [
+      {
+       "name": "html",
+       "text": "",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": true,
+   "reserveAlive": true
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "390x844",
+   "theme": "light",
+   "run": 3,
+   "label": "after-sim-ib",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0677,
+   "overflow": 0,
+   "scrollHeight": 844,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 217,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 133,
+    "goneAt": 175
+   },
+   "resolved": {
+    "pageH": null,
+    "collegePageH": null,
+    "coursePageH": 1932,
+    "stripH": 217,
+    "progressValue": "50%",
+    "footer": null,
+    "mainSC": 844,
+    "scrollingElement": "html"
+   },
+   "shifts": [
+    {
+     "t": 200,
+     "value": 0.028,
+     "sources": [
+      {
+       "name": "a.btn.primary",
+       "text": "",
+       "prev": {
+        "t": 430,
+        "b": 530,
+        "h": 100,
+        "w": 261
+       },
+       "cur": {
+        "t": 413,
+        "b": 513,
+        "h": 100,
+        "w": 261
+       }
+      },
+      {
+       "name": "div.course-hero-progress-note.text-sm.text-muted",
+       "text": "",
+       "prev": {
+        "t": 410,
+        "b": 432,
+        "h": 21,
+        "w": 309
+       },
+       "cur": {
+        "t": 394,
+        "b": 415,
+        "h": 21,
+        "w": 309
+       }
+      },
+      {
+       "name": "span.course-hero-progress-value.font-mono",
+       "text": "",
+       "prev": {
+        "t": 352,
+        "b": 378,
+        "h": 26,
+        "w": 221
+       },
+       "cur": {
+        "t": 343,
+        "b": 370,
+        "h": 26,
+        "w": 39
+       }
+      },
+      {
+       "name": "div.progress",
+       "text": "",
+       "prev": {
+        "t": 394,
+        "b": 402,
+        "h": 8,
+        "w": 308
+       },
+       "cur": {
+        "t": 378,
+        "b": 386,
+        "h": 8,
+        "w": 308
+       }
+      }
+     ]
+    },
+    {
+     "t": 187,
+     "value": 0.0279,
+     "sources": [
+      {
+       "name": "a.btn.primary",
+       "text": "",
+       "prev": {
+        "t": 414,
+        "b": 514,
+        "h": 100,
+        "w": 261
+       },
+       "cur": {
+        "t": 430,
+        "b": 530,
+        "h": 100,
+        "w": 261
+       }
+      },
+      {
+       "name": "div.course-hero-progress-note.text-sm.text-muted",
+       "text": "",
+       "prev": {
+        "t": 394,
+        "b": 416,
+        "h": 21,
+        "w": 309
+       },
+       "cur": {
+        "t": 411,
+        "b": 432,
+        "h": 21,
+        "w": 309
+       }
+      },
+      {
+       "name": "span.course-hero-progress-value.font-mono",
+       "text": "",
+       "prev": {
+        "t": 344,
+        "b": 370,
+        "h": 26,
+        "w": 39
+       },
+       "cur": {
+        "t": 352,
+        "b": 378,
+        "h": 26,
+        "w": 221
+       }
+      },
+      {
+       "name": "div.progress",
+       "text": "",
+       "prev": {
+        "t": 378,
+        "b": 386,
+        "h": 8,
+        "w": 308
+       },
+       "cur": {
+        "t": 395,
+        "b": 403,
+        "h": 8,
+        "w": 308
+       }
+      }
+     ]
+    },
+    {
+     "t": 132,
+     "value": 0.0118,
+     "sources": [
+      {
+       "name": "html",
+       "text": "",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 390
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": true,
+   "reserveAlive": true
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "768x1024",
+   "theme": "light",
+   "run": 1,
+   "label": "after-sim-ib",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.02,
+   "overflow": 0,
+   "scrollHeight": 1024,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 132,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 137,
+    "goneAt": 191
+   },
+   "resolved": {
+    "pageH": null,
+    "collegePageH": null,
+    "coursePageH": 1297,
+    "stripH": 132,
+    "progressValue": "50%",
+    "footer": null,
+    "mainSC": 1024,
+    "scrollingElement": "html"
+   },
+   "shifts": [
+    {
+     "t": 132,
+     "value": 0.0098,
+     "sources": [
+      {
+       "name": "html",
+       "text": "",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 47,
+     "value": 0.0096,
+     "sources": [
+      {
+       "name": "html",
+       "text": "",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       }
+      }
+     ]
+    },
+    {
+     "t": 197,
+     "value": 0.0003,
+     "sources": [
+      {
+       "name": "#text",
+       "text": "%",
+       "prev": {
+        "t": 326,
+        "b": 347,
+        "h": 21,
+        "w": 39
+       },
+       "cur": {
+        "t": 326,
+        "b": 347,
+        "h": 21,
+        "w": 134
+       }
+      }
+     ]
+    },
+    {
+     "t": 234,
+     "value": 0.0003,
+     "sources": [
+      {
+       "name": "#text",
+       "text": "%",
+       "prev": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 134
+       },
+       "cur": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 39
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": true,
+   "reserveAlive": true
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "768x1024",
+   "theme": "light",
+   "run": 2,
+   "label": "after-sim-ib",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0216,
+   "overflow": 0,
+   "scrollHeight": 1024,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 132,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 137,
+    "goneAt": 194
+   },
+   "resolved": {
+    "pageH": null,
+    "collegePageH": null,
+    "coursePageH": 1297,
+    "stripH": 132,
+    "progressValue": "50%",
+    "footer": null,
+    "mainSC": 1024,
+    "scrollingElement": "html"
+   },
+   "shifts": [
+    {
+     "t": 130,
+     "value": 0.0098,
+     "sources": [
+      {
+       "name": "html",
+       "text": "",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 50,
+     "value": 0.0096,
+     "sources": [
+      {
+       "name": "html",
+       "text": "",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       }
+      }
+     ]
+    },
+    {
+     "t": 200,
+     "value": 0.0011,
+     "sources": [
+      {
+       "name": "#text",
+       "text": "%",
+       "prev": {
+        "t": 326,
+        "b": 347,
+        "h": 21,
+        "w": 39
+       },
+       "cur": {
+        "t": 326,
+        "b": 347,
+        "h": 21,
+        "w": 230
+       }
+      }
+     ]
+    },
+    {
+     "t": 209,
+     "value": 0.0011,
+     "sources": [
+      {
+       "name": "#text",
+       "text": "%",
+       "prev": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 230
+       },
+       "cur": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 39
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": true,
+   "reserveAlive": true
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "768x1024",
+   "theme": "light",
+   "run": 3,
+   "label": "after-sim-ib",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0194,
+   "overflow": 0,
+   "scrollHeight": 1024,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 132,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 138,
+    "goneAt": 200
+   },
+   "resolved": {
+    "pageH": null,
+    "collegePageH": null,
+    "coursePageH": 1297,
+    "stripH": 132,
+    "progressValue": "50%",
+    "footer": null,
+    "mainSC": 1024,
+    "scrollingElement": "html"
+   },
+   "shifts": [
+    {
+     "t": 142,
+     "value": 0.0098,
+     "sources": [
+      {
+       "name": "html",
+       "text": "",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 54,
+     "value": 0.0096,
+     "sources": [
+      {
+       "name": "html",
+       "text": "",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       }
+      }
+     ]
+    },
+    {
+     "t": 206,
+     "value": 0,
+     "sources": [
+      {
+       "name": "#text",
+       "text": "%",
+       "prev": {
+        "t": 326,
+        "b": 347,
+        "h": 21,
+        "w": 39
+       },
+       "cur": {
+        "t": 326,
+        "b": 347,
+        "h": 21,
+        "w": 38
+       }
+      }
+     ]
+    },
+    {
+     "t": 228,
+     "value": 0,
+     "sources": [
+      {
+       "name": "#text",
+       "text": "%",
+       "prev": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 38
+       },
+       "cur": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 39
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": true,
+   "reserveAlive": true
+  }
+ ]
+}

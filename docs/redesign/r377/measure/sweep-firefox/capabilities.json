@@ -1,0 +1,248 @@
+{
+ "round": "r376",
+ "generatedAt": "2026-11-29T18:18:42.388Z",
+ "base": "http://127.0.0.1:5311",
+ "matrix": "public",
+ "durationMs": 24289,
+ "cells": 14,
+ "totals": {
+  "P0": 0,
+  "P1": 0,
+  "P2": 0
+ },
+ "byRole": {
+  "guest": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 0,
+   "cells": 14
+  }
+ },
+ "byClass": {},
+ "results": [
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 5016,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 5016,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 360,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 4500,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 360,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 4500,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 4373,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 4373,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3294,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3294,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 1024,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2841,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 1024,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2841,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3139,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3139,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 1920,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3308,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 1920,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3308,
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0,
+    "fontsOk": true
+   }
+  }
+ ]
+}

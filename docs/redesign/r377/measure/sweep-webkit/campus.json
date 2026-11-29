@@ -1,0 +1,248 @@
+{
+ "round": "r376",
+ "generatedAt": "2026-11-29T18:12:41.900Z",
+ "base": "http://127.0.0.1:5311",
+ "matrix": "public",
+ "durationMs": 25524,
+ "cells": 14,
+ "totals": {
+  "P0": 0,
+  "P1": 0,
+  "P2": 0
+ },
+ "byRole": {
+  "guest": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 0,
+   "cells": 14
+  }
+ },
+ "byClass": {},
+ "results": [
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 6729,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 6729,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 360,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 6519,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 360,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 6519,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 6521,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 6521,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 4910,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 4910,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 1024,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 5066,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 1024,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 5066,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 5200,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 5200,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 1920,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 5286,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/campus",
+   "role": "guest",
+   "width": 1920,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/campus",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 5286,
+    "headings": 4,
+    "h1": "لا حرمَ جامعيًّا — بيئة تُبنى من بياناتك",
+    "cls": 0,
+    "fontsOk": true
+   }
+  }
+ ]
+}
