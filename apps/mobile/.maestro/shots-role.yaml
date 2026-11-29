@@ -56,10 +56,13 @@ appId: ly.ulara.app
 - tapOn:
     text: "دخول"
     optional: true
-- pressKey:
-    key: Enter     # the field is `key`, not `text` (run 45919731339's
-                   # parse forensics: 'Config Field Required: key')
-    optional: true
+# r372 — the pressKey Enter leg is RETIRED from the chain: with the IME
+# mid-close (the fresh-boot ImeTracker animation-cancel race) Enter
+# degenerates to BACK exactly as its own comment warned — and BACK on
+# the login root FINISHES the activity (device evidence: task CLOSE
+# numActivities=0 at 09:56:50, both OWNER legs of the r372 sweeps died
+# here). hideKeyboard first instead: it closes the IME deterministically
+# so the settled-form path below owns the submit.
 - hideKeyboard:
     optional: true
 - scrollUntilVisible:

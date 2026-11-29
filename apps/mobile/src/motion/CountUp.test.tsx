@@ -1,18 +1,23 @@
 /**
  * R334 2-a — CountUp net (RNTL).
  *
- * jest runs on the native platform branch (Platform.OS === "ios" under
- * jest-expo): the reanimated mock evaluates useAnimatedProps once with the
- * shared value at rest (0), so the serialized TextInput carries the FIRST
- * FRAME ("0") while the a11y label carries the FINAL value — the exact
- * contract: sighted users see the count, screen-reader users get the result
- * instantly. Reduced motion renders the final value synchronously.
+ * r372 — ONE render path (the face mirror): the derived string rides
+ * useAnimatedReaction + runOnJS into state, rendered as a plain Text.
+ * The UI-thread TextInput branch is BANNED IN SOURCE (it rendered BLANK
+ * on Fabric device builds — r372 item 07: every KPI cell on the device
+ * dashboards empty while plain-Text numbers beside them rendered). The
+ * source-level assertion below keeps it retired.
  *
- * HONESTY: jest + mocks — UI-thread frame fidelity is not observable here.
+ * jest runs under the reanimated mock: the reaction may not fire, so the
+ * mirrored face keeps its seed ("0") — the a11y label still carries the
+ * FINAL value — the exact contract: screen-reader users get the result
+ * instantly, sighted users watch the count. Reduced motion renders the
+ * final value synchronously.
+ *
+ * HONESTY: jest + mocks — runOnJS frame fidelity is not observable here.
  */
 import { describe, expect, it, beforeEach } from "@jest/globals";
 import { render, screen } from "@testing-library/react-native";
-import { Platform } from "react-native";
 import { readFileSync } from "node:fs";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { CountUp } from "./CountUp";
@@ -43,15 +48,20 @@ describe("CountUp", () => {
     expect(source).toMatch(/"worklet";/);
   });
 
+  it("r372 — the Fabric-blank TextInput branch is retired from source", () => {
+    const source = readFileSync(new URL("./CountUp.tsx", import.meta.url), "utf8");
+    expect(source).not.toContain("AnimatedTextInput");
+    expect(source).not.toContain("useAnimatedProps");
+    expect(source).not.toContain("defaultValue");
+  });
+
   it("mounts the animated-counter branch with the final value as its a11y name", async () => {
     await render(<CountUp value={42} testID="count" />);
     const el = screen.getByTestId("count");
     // a11y never sits through the count — the label is the FINAL value
     expect(el.props.accessibilityLabel).toBe("42");
-    // native branch: the first frame renders formatter(0)
-    if (Platform.OS !== "web") {
-      expect(el.props.defaultValue).toBe("0");
-    }
+    // the face rides a plain Text now (the TextInput branch is retired)
+    expect(el.props.defaultValue).toBeUndefined();
   });
 
   it("reduced motion renders the final value instantly, as plain text", async () => {

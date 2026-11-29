@@ -89,10 +89,17 @@ function RnArtBase({ build, className, title, theme }: RnArtProps): React.JSX.El
     <Svg
       viewBox={`0 0 ${doc.w} ${doc.h}`}
       width="100%"
-      height={undefined}
+      /* r372 — device fix: with width="100%" and height undefined,
+       * react-native-svg's own auto-'100%' rule never fires (it needs
+       * BOTH undefined), so the native SvgView collapsed to height 0
+       * inside every flex seat — every generated plate drew BLANK on
+       * the emulator (the onboarding tour was four empty cream
+       * rectangles, screenshot evidence r372 item 03). The plate
+       * carries its own viewBox ratio, so the aspectRatio style gives
+       * the view its real height at any width. */
+      style={className ? undefined : { alignSelf: 'stretch', aspectRatio: doc.w / doc.h }}
       accessibilityLabel={t}
       accessibilityRole="image"
-      style={className ? undefined : { alignSelf: 'stretch' }}
     >
       {doc.nodes.map((n, i) => renderNode(n, i, pal))}
     </Svg>

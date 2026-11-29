@@ -1,0 +1,65 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# check-numerals.yaml — r372: flip the app's numeral face to Arabic-Indic
+# (settings → الأرقام → ١٢٣) and land on the student dashboard so the
+# numerals sweep captures REAL Arabic-Indic digits on device.
+# ENV: EMAIL, PASSWORD.
+# ═══════════════════════════════════════════════════════════════════════════
+appId: ly.ulara.app
+name: "r372 — numerals: الأرقام → ١٢٣"
+---
+- launchApp:
+    appId: ly.ulara.app
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "ابدأ الآن"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    text: "ابدأ الآن"
+- extendedWaitUntil:
+    visible:
+      text: "تسجيل الدخول"
+    timeout: 20000
+- tapOn:
+    id: "login-email"
+- inputText: "${EMAIL}"
+- tapOn:
+    id: "login-password"
+- inputText: "${PASSWORD}"
+- hideKeyboard
+- tapOn: "دخول"
+- extendedWaitUntil:
+    visible: "حسابي"
+    timeout: 45000
+# r372 — the deep-link path (ulara://settings) races the auth gate at
+# cold start and bounced to the welcome root twice; the UI path is the
+# deterministic one with a settle wait (the row texts appear in the a11y
+# tree only after the list hydrates).
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn: "حسابي"
+- extendedWaitUntil:
+    visible:
+      text: "المعلومات الأكاديمية"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "الإعدادات"
+    direction: DOWN
+    timeout: 30000
+- tapOn: "الإعدادات"
+- extendedWaitUntil:
+    visible:
+      text: "الأرقام"
+    timeout: 30000
+# the option's text is the FULL composed string «٠١٢٣ عربية-هندية»
+# (a bare «عربية-هندية» substring never matched — Maestro needs the
+# exact composed text of the Segmented option).
+- tapOn: "٠١٢٣ عربية-هندية"
+- takeScreenshot: NUMERALS-AR-SETTINGS

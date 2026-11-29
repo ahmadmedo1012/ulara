@@ -81,6 +81,28 @@ ok "node $(node --version)"
 }
 ok "dependencies installed"
 
+# ── 0a2. API base (r372 guard — the production trap) ───────────────────
+# API_BASE (apps/mobile/src/api/client.ts) falls back to
+# https://ulara.vercel.app/api/v1 when EXPO_PUBLIC_API_BASE_URL is unset.
+# A silent production-pointing APK ships a REAL DEVICE against the live
+# platform (r372 item 04: the flow logged into production and showed
+# TWO institutions the local db doesn't have). Local builds must bake
+# the intended base explicitly — set it, or pass ALLOW_PROD_API=1 to
+# own the choice.
+if [[ -z "${EXPO_PUBLIC_API_BASE_URL:-}" ]]; then
+  if [[ "${ALLOW_PROD_API:-}" == "1" ]]; then
+    warn "EXPO_PUBLIC_API_BASE_URL unset — baking PRODUCTION (ALLOW_PROD_API=1)"
+  elif [[ "${CI:-}" == "true" ]]; then
+    # the android-apk QA/release lanes ship the production-pointing APK
+    # DELIBERATELY (the platform's real device audience) — exempt.
+    ok "CI lane — baking PRODUCTION api (deliberate, no EXPO_PUBLIC_API_BASE_URL)"
+  else
+    die "EXPO_PUBLIC_API_BASE_URL unset — the APK would silently point at\n  the PRODUCTION api (r372 item 04). Export it (e.g.\n  http://10.0.2.2:4000/api/v1 for an emulator against a local backend),\n  or set ALLOW_PROD_API=1 to accept production deliberately."
+  fi
+else
+  ok "API base: $EXPO_PUBLIC_API_BASE_URL"
+fi
+
 # ── 0b. JDK 17+ ────────────────────────────────────────────────────────
 say "JDK (requirement: 17 or newer — Expo SDK 58 / Gradle 9)"
 JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/java}"
