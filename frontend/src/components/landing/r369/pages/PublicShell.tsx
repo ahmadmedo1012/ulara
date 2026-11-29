@@ -13,6 +13,7 @@ import { Logo } from '../../../../brand';
 import { ROUTES } from '../../../../lib/routes';
 import { ThemeToggle, useThemeSync } from '../../../layout/ThemeToggle';
 import { Footer } from '..';
+import { ScrollSpine } from '../../../layout/ScrollSpine';
 /* the shell speaks the landing's grammar (w369-nav, w369-btn,
    w369-em, w369-h2, w369-footer…), so the landing sheet must load on
    every inner page — the kit sheet then adds the T1–T5 blocks. */
@@ -113,6 +114,11 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     <div className="w369 p369">
       <a href="#main" className="skip-link w369-skip">تخطَّ إلى المحتوى</a>
       <PublicNav />
+      {/* r378 WP1 (D04): the shared scroll spine — the landing's
+          reading-progress grammar (rail + numbered section index) on
+          every public page with three or more named sections. The
+          window is the scroller here; the chip fades over the footer. */}
+      <ScrollSpine variant="public" mode="sections" />
       <main id="main" tabIndex={-1} className="p369-main">
         {children}
       </main>

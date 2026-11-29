@@ -2851,51 +2851,12 @@
 
 
   /* ── Scroll progress indicator ────────────────────────────────── */
-  .scroll-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    /* R359 final — flat signal fill: the route-progress strip is ONE
-       colour (the no-gradient law; the accent→strong wash retired). */
-    background: var(--accent);
-    transform-origin: left;
-    transform: scaleX(0);
-    /* r155d (integrity F4): was raw 1000 — above the toast(500)/lightbox
-       (600) rungs with no justification. The bar is a fixed 3px strip at
-       the viewport's top edge: it only needs to clear the topbar chrome
-       (sticky at --z-dropdown: 100, base.css) — the popover rung (200)
-       is the lowest documented step strictly above that chrome, and
-       sheets/modals/toasts/lightboxes (300+) still paint over it. */
-    z-index: var(--z-popover);
-    /* r127-F1 motion-gate fix: constant-speed scroll-linked motion —
-       `linear` spelled via the token (tokens.css: --ease-linear is the
-       only legal spelling of `linear` outside the token files). */
-    transition: transform var(--t-fast) var(--ease-linear);
-  }
+  /* (r378 WP1: the .scroll-progress bar RETIRED with its component —
+     ScrollSpine (styles/shell/scroll-spine.css) owns the seat now:
+     same top-edge line, same accent, same --z-popover rung, plus the
+     numbered section index; the RTL mirror moved with it. The r134
+     measured fix (origin under [dir=rtl]) survives in the new sheet.) */
 
-  /* P4-22: Landing-specific scroll progress — subtle ink gradient, no accent.
-     The hero is the only place where a colored bar would compete with
-     the narrative. Use cream-dim at low opacity for a quiet presence. */
-  /* (r155d dead-selector sweep: the .landing .scroll-progress variant
-     deleted — zero consumers: LandingPage renders its own
-     .landing-progress ribbon (landing.css §15) and the AppShell's
-     ScrollProgress never mounts inside .landing. The [dir="rtl"]
-     twin below went with it.) */
-
-  /* r134 (audit R134-W1-M P1): RTL fill direction. The bar is a physical
-     left-anchored scaleX — under [dir="rtl"] it grew left→right, against
-     the reading direction. Mirror both the origin (scalex now grows from
-     the right edge) and the gradient (270deg) so the leading edge keeps
-     the accent end and the fill reads right→left. */
-  [dir="rtl"] .scroll-progress {
-    transform-origin: right;
-  }
-  /* (r155d dead-selector sweep: the [dir="rtl"] .landing .scroll-progress
-     twin deleted with its base above — the landing variant no longer
-     exists; the RTL comment's "covers the landing variant too" sentence
-     retired with it.) */
 
 }
 

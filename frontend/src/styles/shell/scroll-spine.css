@@ -1,0 +1,179 @@
+/* ════════════════════════════════════════════════════════════════════
+   scroll-spine.css — r378 WP1 (D04): the shared reading-progress spine.
+
+   The landing's mastery-path grammar (the owner's model) generalised to
+   every long surface: a 2px signal rail at the viewport's top edge and
+   a numbered index chip («القسم N من M») at the bottom inline-start
+   corner. Anatomy borrowed from the landing's own seats:
+
+     · the rail — .w369-rail's contract: scale only, no transition (a
+       transition would restart once per scroll frame and keep a
+       main-thread animation alive for the whole scroll);
+     · the chip — .w369-jar's contract: fixed, surface + border +
+       shadow-pop, tabular numerals, fades (opacity only) over the
+       footer so it never sits on the legal row;
+     · the RTL fill — .scroll-progress's contract: the physical
+       left-anchored scaleX is mirrored under [dir="rtl"] so the line
+       grows from the reading start.
+
+   Everything is position: fixed (CLS 0 by construction) and
+   pointer-events: none (an indicator, not a control — zero 44px-target
+   debt). Values are token-only (check-colors/check-raw-css strict).
+   ════════════════════════════════════════════════════════════════════ */
+
+.ula-spine {
+  /* The root owns NO box: it must never become an in-flow grid child of
+     .has-shell — the shell's scroll architecture (layout.css wave 7-b)
+     is a ONE-ROW grid (minmax(0,1fr)) where every extra in-flow child
+     would create an implicit row, grow .main past 100dvh and hand the
+     scroll back to the document (measured: .main 1358px inside a 900px
+     shell — .content never scrolled). display:contents leaves only the
+     fixed, out-of-flow rail and chip — zero grid tracks, zero layout
+     shift, the shell contract intact. */
+  display: contents;
+}
+
+/* ── the rail ─────────────────────────────────────────────────────── */
+
+.ula-spine-rail {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  /* the rail clears the sticky chrome (topbar sits at --z-dropdown
+     100, the public nav at --z-nav 200): the popover rung is the
+     lowest documented step strictly above both. */
+  z-index: var(--z-popover);
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+}
+
+.ula-spine-rail-fill {
+  display: block;
+  block-size: 100%;
+  inline-size: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  /* the platform signal (the retired .scroll-progress seat's colour —
+     one signal line, one colour, the no-gradient law). */
+  background: var(--accent);
+  /* scale only: the rail never reflows and never triggers layout. No
+     transition: the value is written once per scroll frame. */
+}
+
+/* RTL fill direction: the physical left-anchored scaleX grows the
+   wrong way under [dir="rtl"] — mirror the origin so the line grows
+   from the reading start (r134's measured fix, same seat). */
+[dir='rtl'] .ula-spine-rail-fill {
+  transform-origin: right;
+}
+
+/* ── the index chip ───────────────────────────────────────────────── */
+
+.ula-spine-chip {
+  position: fixed;
+  inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+  inset-inline-start: var(--sp-4);
+  z-index: var(--z-nav);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-inline: var(--sp-4);
+  padding-block: var(--sp-2);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  max-inline-size: min(60vw, 34rem);
+  pointer-events: none;
+  transition: opacity var(--t-base) var(--ease-out);
+}
+
+/* over the footer the chip would sit on the legal row: it fades out
+   (opacity only, through the motion tokens — RM kills the transition,
+   the fade itself is instant). */
+.ula-spine-chip[data-at-footer='true'] {
+  opacity: 0;
+}
+
+.ula-spine-chip[data-full='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.ula-spine-chip-text {
+  white-space: nowrap;
+}
+
+.ula-spine-chip-text b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ula-spine-chip-track {
+  display: inline-flex;
+  gap: var(--sp-1);
+}
+
+.ula-spine-chip-pip {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: var(--r-full);
+  background: var(--border-strong);
+  transition: background-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease);
+}
+
+.ula-spine-chip-pip[data-on='true'] {
+  background: var(--accent);
+  transform: scale(1.25);
+}
+
+.ula-spine-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+/* phones: the label is the first thing to go — the number and the pips
+   already say where you are, and the chip must never crowd a 360px
+   screen (the landing hides its jar here for that reason; the spine
+   keeps a compact, cornered, pointer-transparent chip instead). */
+@media (max-width: 700px) {
+  .ula-spine-chip-label {
+    display: none;
+  }
+  .ula-spine-chip {
+    max-inline-size: 60vw;
+    gap: var(--sp-2);
+    padding-inline: var(--sp-3);
+  }
+}
+
+/* ── the shell variant (role pages) ────────────────────────────────── */
+
+/* the app shell's phone dock (the fixed bottom-nav band) owns the
+   bottom 78px of the viewport: the chip rides above it, aligned with
+   the dock's own top edge (polish v22 §F's measured band). */
+.ula-spine--shell .ula-spine-chip {
+  inset-block-end: calc(var(--sp-3) + 78px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 921px) {
+  .ula-spine--shell .ula-spine-chip {
+    inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ── reduced motion: nothing moves but the values ──────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .ula-spine-chip,
+  .ula-spine-chip-pip {
+    transition: none;
+  }
+}

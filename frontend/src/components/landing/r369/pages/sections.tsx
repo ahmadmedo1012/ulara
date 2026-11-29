@@ -69,15 +69,19 @@ export interface Door {
 export function ArticleSection({
   n,
   title,
+  id,
   children,
 }: {
   n: string;
   title: ReactNode;
+  /** r378 WP1: the seat id the shared ScrollSpine indexes — every
+   * named public section is a step of the page's story. */
+  id?: string;
   children: ReactNode;
 }) {
   const ref = useReveal<HTMLElement>();
   return (
-    <section className="p369-article-sec" ref={ref}>
+    <section className="p369-article-sec" id={id} ref={ref}>
       <h2 className="p369-article-head">
         <span className="p369-article-num" aria-hidden="true">{n}</span>
         {title}
@@ -95,6 +99,7 @@ export function BandSection({
   title,
   body,
   tint,
+  id,
   children,
 }: {
   n: string;
@@ -103,11 +108,13 @@ export function BandSection({
   title: ReactNode;
   body?: ReactNode;
   tint?: string;
+  /** r378 WP1: the seat id the shared ScrollSpine indexes. */
+  id?: string;
   children?: ReactNode;
 }) {
   const ref = useReveal<HTMLDivElement>();
   return (
-    <section className="w369-band p369-band" data-tint={tint}>
+    <section className="w369-band p369-band" id={id} data-tint={tint}>
       <div className="w369-band-head">
         <span className="w369-band-num" aria-hidden="true">{n}</span>
         <p className="w369-band-kicker"><Glyph name={icon} size={15} />{kicker}</p>

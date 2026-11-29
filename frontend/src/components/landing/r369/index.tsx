@@ -37,13 +37,14 @@ import { ThemeToggle } from '../../layout/ThemeToggle';
 import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
 import { useMobileMenu } from './useMobileMenu';
 import { Logo } from '../../../brand';
+/* r378 WP1 (D04): the scroll engine (progress rail / active stage) is
+ * the product's shared `layout/scrollEngine` — extracted verbatim from
+ * this file so every long surface reuses the landing's physics instead
+ * of duplicating it. The presentation (ScrollRail / StageNav /
+ * SectionIndex) stays here: this page keeps its own grammar. */
+import { prefersReduced, useActiveSection, useRailFill, useScrollProgress } from '../../layout/scrollEngine';
 
 /* ─────────────────────────── motion helpers ─────────────────────────── */
-
-const prefersReduced = () =>
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Reveal-on-enter. Returns a ref + the boolean; RM resolves true. */
 function useInView<T extends HTMLElement>(rootMargin = '-12% 0px') {
@@ -170,65 +171,26 @@ export function useAmbientPause() {
 
 /* ─────────────────────────── scroll engine ───────────────────────── */
 
-/**
- * ONE scroll reader for the page: passive listener, rAF-throttled, reads
- * a single number (0 → 1). Everything scroll-linked on this surface
- * subscribes to it — no element polls layout, no scroll listener inside
- * an animation loop, no `will-change` left behind.
- */
-function useScrollProgress(steps = 0) {
-  const [p, setP] = useState(0);
-  useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const raw = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      /* r369 phone-smoothness: consumers that show a STEP (the section
-       * index) subscribe to the quantised value, so React re-renders only
-       * when the step changes, not on every scroll frame. */
-      setP(steps > 0 ? Math.round(raw * steps) / steps : raw);
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
-    read();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [steps]);
-  return p;
-}
+/* r378 WP1 (D04): useScrollProgress / useActiveSection (the landing's
+ * useActiveStage) / the rail writer now live in
+ * `components/layout/scrollEngine.ts` — the ONE engine for the landing,
+ * the public pages' ScrollSpine and the app shell. Extracted verbatim;
+ * the landing's DOM output is unchanged. */
 
 /**
- * Which stage is on screen: the last band whose top has crossed the
- * middle of the viewport. One passive rAF listener for the whole bar —
- * five links never each own a scroll handler.
+ * Which stage is on screen — the landing's seat of the shared engine's
+ * active-section observer: the last band whose top has crossed the
+ * middle of the viewport (the [data-stage] nodes, in document order).
+ * The node list is read once per mount (the original r369 contract), so
+ * the observer is created exactly once per page.
  */
 function useActiveStage() {
-  const [active, setActive] = useState(0);
+  const [nodes, setNodes] = useState<HTMLElement[]>([]);
   useEffect(() => {
-    const nodes = [...document.querySelectorAll<HTMLElement>('[data-stage]')];
-    if (!nodes.length) return undefined;
-    /* r369 phone-smoothness: no scroll listener and no per-frame
-     * getBoundingClientRect. A thin observation line sits at 45% of the
-     * viewport; the band that crosses it is the active one. The browser
-     * reports crossings off the main thread's layout path. */
-    if (typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) setActive(Math.max(0, nodes.indexOf(en.target as HTMLElement)));
-        });
-      },
-      { rootMargin: '-45% 0px -54.9% 0px', threshold: 0 },
-    );
-    nodes.forEach((n) => io.observe(n));
-    return () => io.disconnect();
+    setNodes([...document.querySelectorAll<HTMLElement>('[data-stage]')]);
   }, []);
-  return active;
+  const select = useCallback(() => nodes, [nodes]);
+  return useActiveSection(select);
 }
 
 /** The stage pill: travels to the active item (measured, not guessed). */
@@ -265,30 +227,13 @@ function StageNav({ active }: { active: number }) {
 /** The slim progress rail: one 2px line in the signal colour. */
 function ScrollRail() {
   /* r369 phone-smoothness: the rail writes its transform straight to the
-   * DOM from one passive rAF listener. It never goes through React state,
-   * so a scroll frame costs no render at all. */
-  const fill = useRef<HTMLSpanElement | null>(null);
-  useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      if (fill.current) fill.current.style.transform = `scaleX(${p})`;
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
-    read();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
+   * DOM from one passive rAF listener (the shared engine's useRailFill).
+   * It never goes through React state, so a scroll frame costs no
+   * render at all. */
+  const attachFill = useRailFill(null);
   return (
     <div className="w369-rail" aria-hidden="true">
-      <span className="w369-rail-fill" ref={fill} />
+      <span className="w369-rail-fill" ref={attachFill} />
     </div>
   );
 }

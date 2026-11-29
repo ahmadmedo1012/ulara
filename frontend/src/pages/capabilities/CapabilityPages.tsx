@@ -48,7 +48,7 @@ export function CapabilitiesPage() {
           )}
         />
 
-        <ArticleSection n="01" title="ما يعمل اليوم">
+        <ArticleSection n="01" title="ما يعمل اليوم" id="cap-live">
           <ol className="p369-cap-list">
             {LIVE_CAPABILITIES.map((cap, i) => (
               <li key={cap} className="p369-cap-row">
@@ -61,7 +61,7 @@ export function CapabilitiesPage() {
           <p className="p369-cap-foot lg-mono" dir="ltr">[{String(LIVE_COUNT).padStart(2, '0')}] live capabilities · source: system feature state</p>
         </ArticleSection>
 
-        <ArticleSection n="02" title="إلى أين — نحو تعليمٍ يعرف كلَّ طالب">
+        <ArticleSection n="02" title="إلى أين — نحو تعليمٍ يعرف كلَّ طالب" id="cap-next">
           <p>
             منظومة تتذكّر ما شاهده وما أخطأ فيه —
             ثم تقترح الخطوة التالية. كل حالة أدناه كما هي في النظام اليوم.
@@ -81,7 +81,7 @@ export function CapabilitiesPage() {
           </ul>
         </ArticleSection>
 
-        <ArticleSection n="03" title={<>مساحة العمل التجريبية — <Em>وكلياتك تُبنى بعد انضمامك</Em></>}>
+        <ArticleSection n="03" title={<>مساحة العمل التجريبية — <Em>وكلياتك تُبنى بعد انضمامك</Em></>} id="cap-demo">
           <p>موسومة بوضوح، لا تشبه جامعة — والبنية الكاملة تُبنى من بيانات مؤسستك.</p>
           <dl className="p369-rail" aria-label="بيانات السجلّ">
             <div className="p369-rail-row">

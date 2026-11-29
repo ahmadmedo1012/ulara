@@ -72,7 +72,7 @@ import { PageSkeleton } from '../primitives/States';
 import { useAuthStore } from '../../stores/auth.store';
 import { useRoleAccent } from '../../hooks/useRoleAccent';
 import { useThemeProfileSync } from '../../hooks/useThemeProfileSync';
-import { ScrollProgress } from './ScrollProgress';
+import { ScrollSpine } from './ScrollSpine';
 import { useOnboardingState } from '../../hooks/useOnboardingState';
 import { OnboardingFlow } from '../onboarding/OnboardingFlow';
 // r323 B3.6 — the pilot's ears (the floating «أبلغ عن مشكلة / اقتراح»).
@@ -497,13 +497,17 @@ export function AppShell({ children }: { children?: ReactNode }) {
         {/* R359 (A3): the coordinate readout — reads the .content
             scroller (the app's one scroll container), desktop only. */}
         <CoordReadout />
+        {/* r378 WP1 (D04): the shared scroll spine replaces the retired
+            ScrollProgress bar — same seat (a signal line over the sticky
+            topbar), the landing's engine (layout/scrollEngine), plus the
+            numbered section index on long pages. Reads `.content`; the
+            chip rides above the phone dock (shell variant). */}
+        <ScrollSpine variant="shell" mode="scroll" targetRef={contentRef} />
         <Sidebar />
         <main className="main" id="main" tabIndex={-1}>
-          <ScrollProgress />
-          {/* r350 (B1): the topbar no longer renders the page title — the
-              PageHeader h1 is the one visible title (topbar × h1 measured
-              duplicated on every role). resolveTitle() still owns
-              document.title below. */}
+          {/* r378 WP1: ScrollProgress retired — the ScrollSpine above
+              owns the progress line for the .content scroller (one
+              rAF-throttled listener, DOM-direct fill). */}
           <Topbar scrolled={scrolled} onOpenCommandPalette={openPalette} />
           {/* WCAG 2.1.1 / axe scrollable-region-focusable: `.content` is
               the app's ONLY scroll container (body never scrolls — see

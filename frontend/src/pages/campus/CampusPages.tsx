@@ -45,10 +45,12 @@ export function CampusLifePage() {
           )}
         />
 
-        <section id="campus-life" aria-label="لقطات من واجهات المنصّة">
+        <section id="campus-life" aria-label="لقطة اللوحة الرئيسية من واجهات المنصّة">
           <div className="p369-captures-lead">
             <ProductFrame capture={PRODUCT_CAPTURES[0]} variant="lead" />
           </div>
+        </section>
+        <section id="campus-surfaces" aria-label="لقطات من أسطح المنصّة">
           <div className="p369-captures-grid">
             <ProductFrame capture={PRODUCT_CAPTURES[2]} variant="std" />
             <ProductFrame capture={PRODUCT_CAPTURES[3]} variant="std" />
@@ -65,6 +67,7 @@ export function CampusLifePage() {
           icon="users"
           kicker="لكل دور واجهته"
           title="أدوار المنصّة"
+          id="campus-roles"
           body="الطالب والأستاذ والمسجل وضمان الجودة ومالك المنصّة — كلٌّ يعمل في بيئته داخل مؤسسته، وبعزل كامل بين المؤسسات."
         >
           <p className="w369-body">
