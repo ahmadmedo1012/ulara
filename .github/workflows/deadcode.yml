@@ -36,4 +36,19 @@ jobs:
       - name: Install pinned analyzers
         run: npm install -g knip@5.88.1 jscpd@5.4.2 dependency-cruiser@18.7.2 typescript@5.7.2
       - name: Dead-code ratchet (knip + jscpd + dependency-cruiser vs baseline)
+        # TD-03 (r371): the ratchet is counts, not identities. The SAME
+        # run also keeps the raw analyzer inventories (knip json +
+        # dependency-cruiser json via DEADCODE_KEEP_DIR) and one upload
+        # publishes them, so every count in baseline.json can be
+        # enumerated without re-running the tools. check.sh's own
+        # failure (exit 1) still fails this step — the upload rides
+        # `always()` so a red ratchet still leaves its evidence.
         run: bash scripts/deadcode/check.sh
+        env:
+          DEADCODE_KEEP_DIR: /tmp/deadcode-inventories
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: deadcode-inventories
+          path: /tmp/deadcode-inventories
+          if-no-files-found: ignore

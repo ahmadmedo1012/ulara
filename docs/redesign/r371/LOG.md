@@ -306,3 +306,30 @@ exactly where a phone is most alone (installing, offline).
 **Gates**: typecheck (both sides + tests) 0 · build ✓ · bundle 859.0 KB gz
 (≤ 878) · tokens:check · colors --strict · motion · icons · csp-hash ·
 raw-css --strict · stylelint 0 errors · vitest 101/101 on the touched files.
+## 11 — repo health: the two deferred debt rows that CI could carry (TD-06, TD-03)
+
+The full-suite proof ran first (nothing sits on a red base): **frontend
+3026/3026 (248 files) · backend 2312 passed | 19 skipped · EXIT=0** on this
+exact tree; size gate GREEN (docs/ 99.3 MB ≤ 110 MB, rule 3 +917 KB ≤ 5 MB).
+
+* **TD-06 (closed)** — the repo had no automated secret scanner. A `secrets`
+  job in `ci.yml` (before lint): gitleaks-action **v2.3.9 pinned by SHA**
+  `ff98106e4c7b2bc287b24eaf42907196329070c7` (resolved from the tag via the
+  GitHub API — never a floating major), `fetch-depth: 0` so the FULL history
+  is scanned, least-privilege token (report-only; any finding still fails
+  the job). 11 jobs → 12.
+* **TD-03 (closed)** — the dead-code ratchet is counts, not identities.
+  `scripts/deadcode/check.sh` now honours `DEADCODE_KEEP_DIR` (copies the
+  raw knip + dependency-cruiser JSON inventories before the tempdir trap
+  cleans up; default behaviour unchanged), and `deadcode.yml`'s SAME run
+  sets it and uploads `deadcode-inventories` (artifact, `if: always()`).
+  Every number in `baseline.json` is now enumerable without re-running
+  the tools. jscpd stays the stdout count the ratchet reads — its reporter
+  config was not silently re-plumbed.
+
+Both rows in `TECH_DEBT.md` updated in the same change (closed, with the
+mechanism recorded). Both workflows re-parsed (yaml.safe_load) —
+`ci.yml` jobs: zero-trace, secrets, lint, … · `deadcode.yml` 6 steps.
+
+**Gates**: full suite green (above) · workflows parse OK · check.sh
+`bash -n` clean + the keep-copy logic smoke-tested.

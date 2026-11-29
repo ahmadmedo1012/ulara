@@ -45,6 +45,25 @@ jobs:
           fetch-depth: 0
       - run: bash scripts/brand/zero-trace.sh
 
+  secrets:
+    # TD-06 closed (r371): the repo had NO automated secret scanner.
+    # One pinned action, before the code jobs: gitleaks v2.3.9 (SHA
+    # ff98106e4c7b2bc287b24eaf42907196329070c7, resolved from the tag
+    # itself — never a floating major). fetch-depth: 0 so the full
+    # history is in the scan. Report-only token: the job still fails on
+    # any finding (exit 1); blocking/commenting extras need a PAT the
+    # repo does not carry by design.
+    name: Secrets (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   lint:
     name: Lint (eslint, src trees)
     runs-on: ubuntu-24.04

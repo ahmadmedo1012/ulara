@@ -13,7 +13,17 @@ DEADCODE_DIR="$ROOT/scripts/deadcode"
 BASELINE="$DEADCODE_DIR/baseline.json"
 UPDATE="${1:-}"
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+# TD-03 (r371): CI can keep the raw machine-readable inventories (knip json,
+# dependency-cruiser json, jscpd json report) by exporting DEADCODE_KEEP_DIR.
+# Default behaviour is unchanged: tempdir cleaned, nothing left behind.
+cleanup_tmp() {
+  if [ -n "${DEADCODE_KEEP_DIR:-}" ] && [ -d "$TMP" ]; then
+    mkdir -p "$DEADCODE_KEEP_DIR"
+    cp -f "$TMP"/knip.json "$TMP"/dc.json "$DEADCODE_KEEP_DIR/" 2>/dev/null || true
+  fi
+  rm -rf "$TMP"
+}
+trap cleanup_tmp EXIT
 
 # --- tool resolution: PATH first (CI installs pinned versions), then this box's temp prefix ---
 BIN_DIR=""
