@@ -1,0 +1,91 @@
+# web-quality.yml: the web surface's own quality gate. Runs only when the
+# web surface (or the gate scripts themselves) change.
+#
+#   · copy-lint      tone and numeral law over frontend/src (static, seconds)
+#   · browser checks public metadata, numeral census over every public page,
+#                    overlap audit at 7 widths x 2 themes. All three attach to
+#                    ONE production preview and run in parallel.
+#
+# Every step exits non-zero on any finding. Nothing here is allowlisted.
+name: Web quality
+
+on:
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - 'shared/design-tokens.json'
+      - 'DESIGN.md'
+      - 'docs/redesign/r369/audit.mjs'
+      - 'docs/redesign/r374/census-numbers.mjs'
+      - 'docs/redesign/r376/**'
+      - '.github/workflows/web-quality.yml'
+  push:
+    branches: [main, 'r378/**']
+    paths:
+      - 'frontend/**'
+      - 'shared/design-tokens.json'
+      - 'DESIGN.md'
+      - 'docs/redesign/r369/audit.mjs'
+      - 'docs/redesign/r374/census-numbers.mjs'
+      - 'docs/redesign/r376/**'
+      - '.github/workflows/web-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+  PW_CHROME_CHANNEL: bundled
+
+jobs:
+  copy-lint:
+    name: Copy lint (strict)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: node docs/redesign/r376/copy-lint.mjs --strict
+
+  browser-checks:
+    name: Metadata, numerals, overlap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      - run: npm ci
+      - run: npm --prefix frontend run build
+      - name: Install chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Serve the production build
+        working-directory: frontend
+        run: |
+          npx vite preview --port 4173 --strictPort > /tmp/preview.log 2>&1 &
+          echo "PREVIEW_PID=$!" >> "$GITHUB_ENV"
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+      - name: Run the three browser checks in parallel
+        run: |
+          fail=0
+          node docs/redesign/r376/check-meta.mjs http://127.0.0.1:4173 > /tmp/meta.log 2>&1 & p1=$!
+          node docs/redesign/r374/census-numbers.mjs http://127.0.0.1:4173 > /tmp/census.log 2>&1 & p2=$!
+          node docs/redesign/r369/audit.mjs http://127.0.0.1:4173/ > /tmp/audit.log 2>&1 & p3=$!
+          wait $p1 || { echo "::error::metadata check failed"; fail=1; }
+          wait $p2 || { echo "::error::numeral census failed"; fail=1; }
+          wait $p3 || { echo "::error::overlap audit failed"; fail=1; }
+          for f in meta census audit; do echo "== $f"; tail -40 /tmp/$f.log; done
+          exit $fail
+      - name: Stop the preview server
+        if: always()
+        run: kill "$PREVIEW_PID" || true
