@@ -1,6 +1,6 @@
 # READY — r376
 
-**R376-FINAL**
+**R376-FINAL** — head `577f63cf`
 
 Branch: `r374/web-learning-polish` (round 1's branch: the remote never
 integrated it — `git merge-base --is-ancestor origin/r374/... origin/r369/...`
