@@ -775,7 +775,7 @@ export function AchievementsPage() {
           انضبط على تركيب العائلة الواحد. */}
       <PageHeader
         title="الإنجازات"
-        description="رحلتك في التطوير الذاتي — نقاطك، أوسمتك، شهاداتك، وترتيبك بين الزملاء."
+        description="رحلتك في التطوير الذاتي — نقاطك، إنجازاتك، شهاداتك، وترتيبك بين الزملاء."
         tabs={
           /* Tabs — manual role/aria annotation (the tabs carry icons, which the
               shared Tabs primitive's string-only labels don't support yet).
@@ -829,7 +829,7 @@ export function AchievementsPage() {
               {
                 index: '02',
                 caption: 'ACHIEVEMENTS',
-                label: 'الأوسمة المحقّقة',
+                label: 'الإنجازات المحقّقة',
                 value: me.badgeCount,
                 delta: badgesQ.data ? `من ${countAr(badgesQ.data.length, ['إنجاز واحد', 'إنجازين', 'إنجازات', 'إنجازاً'])}` : undefined,
               },
@@ -851,13 +851,13 @@ export function AchievementsPage() {
             <BadgeGridSkeleton />
           ) : badgesQ.isError ? (
             <Card>
-              <ErrorState message="تعذَّر تحميل الأوسمة" error={badgesQ.error} onRetry={() => badgesQ.refetch()} />
+              <ErrorState message="تعذَّر تحميل الإنجازات" error={badgesQ.error} onRetry={() => badgesQ.refetch()} />
             </Card>
           ) : !badgesQ.data?.length ? (
             /* R319 (c3-S2): the empty shelf is the sheet's reserved-but-
                empty region — the hatched EmptyCell (same copy + action). */
             <EmptyCell
-              label="لا توجد أوسمة بعد"
+              label="لا توجد إنجازات بعد"
               note="ابدأ بدروس التطوير الذاتي لتحقق أول إنجاز."
               action={<Link to="/training" className="btn primary sm">تصفح المسارات</Link>}
             />

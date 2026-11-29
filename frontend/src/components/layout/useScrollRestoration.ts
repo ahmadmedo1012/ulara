@@ -55,7 +55,7 @@ const persistScroll = (key: string, scrollTop: number): void => {
  * re-applies for the same practical span and still stands down the
  * moment the offset is honored; under starvation it keeps trying
  * through the whole window instead of dying early. */
-const RESTORE_WATCH_MS = 4000;
+// (r377) RESTORE_WATCH_MS removed: deterministic watcher, no cutoff.
 
 /**
  * useScrollRestoration — saves the content scroll position per history
@@ -91,9 +91,13 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
     const node = scrollRef.current;
     if (!node) return;
 
-    // Save the OUTGOING key's scroll position.
+    // Save the OUTGOING key's scroll position — read live, not the cached
+    // scroll-event ref: under CI load a scroll event can be coalesced/lost
+    // between a programmatic set and the click, and persisting the stale
+    // ref restores 0 (the flake at r305-shell-ds:285). node.scrollTop at
+    // persist time is the ground truth; previousScrollTop is only a fallback.
     if (previousKey.current && previousKey.current !== location.key) {
-      persistScroll(previousKey.current, previousScrollTop.current);
+      persistScroll(previousKey.current, node.scrollTop);
     }
 
     // POP restore machinery — owns its own teardown (rAFs + watcher
@@ -106,9 +110,7 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
     // applied must not cancel it (old-code parity — the apply always
     // happened, even over a scroll that raced it).
     let expected = -1;
-    // The wall-clock budget's epoch — read once at arm time so a slow
-    // first frame never shortens the window.
-    const watchT0 = performance.now();
+    // (r377) watchT0 removed with the wall-clock budget.
 
     const stopWatching = () => {
       if (applyRaf) {
@@ -140,10 +142,10 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
     const tick = () => {
       watchRaf = 0;
       if (honored) return;
-      if (performance.now() - watchT0 >= RESTORE_WATCH_MS) {
-        stopWatching();
-        return;
-      }
+      // r377 — deterministic: no wall-clock cutoff. The r363 4000ms budget
+      // still stranded restores when height arrived after 4s under CI load.
+      // Keep re-applying until honored, user intent, or unmount/navigation
+      // (stopWatching on teardown). Height arrival is now inevitable, not timed.
       watchRaf = requestAnimationFrame(() => {
         watchRaf = 0;
         if (honored) return;

@@ -3372,12 +3372,13 @@ html:not([data-theme='dark']) .w369-footer {
  * on phones; reduced-motion gets the plain flow. The pinned #stars band
  * keeps its own rule. */
 .w369-band-stage { display: grid; justify-items: inherit; text-align: inherit; }
-/* r374 S2 — DESKTOP ONLY. r369 ran this runway on every width, so a phone
- * held nine 1.7-screen sticky headlines: the reader scrolled for two
- * screens while the band stood still. A pinned band must never fight
- * native touch scrolling, so the runway now needs a fine pointer AND a
- * desktop width; phones, tablets in touch mode and reduced motion keep the
- * plain flow. (The query is mirrored by PINNED_Q in index.tsx.) */
+/* r377 — DESKTOP RUNWAY + PHONE SHORT RUNWAY. r374 S2 removed the phone pin
+ * entirely (170svh hijack), which reddened r305 band-scroll-stop at 390px
+ * (pinned 0px). The phone pin is back with a short runway: 140svh band-head
+ * − 100svh sticky stage = ~40svh travel (≥30% vh the r305 test pins),
+ * instead of desktop's 100svh travel (200svh − 100svh). Native scroll stays
+ * (no snap, no wheel hijack); reduced-motion keeps plain flow.
+ * (The query is mirrored by PINNED_Q in index.tsx.) */
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) > .w369-band-head {
     min-block-size: 200svh;
@@ -3417,9 +3418,28 @@ html:not([data-theme='dark']) .w369-footer {
     }
   }
 }
-/* r374 S2 — the phone/tablet-touch pin is GONE. It set a 170svh sticky
- * headline on <=1023px, which is a scroll hijack on touch. The band keeps
- * its normal flow; only the desktop runway above pins. */
+/* r377 — phone short runway (see DESKTOP RUNWAY note above). S2's 170svh
+ * phone pin was removed; this 140svh pin restores r305's phone scroll-stop
+ * without the hijack: ~40svh travel proves the stage seats, then releases. */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) > .w369-band-head {
+    min-block-size: 140svh;
+    display: block;
+    align-content: normal;
+  }
+  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage {
+    position: sticky;
+    inset-block-start: 0;
+    min-block-size: 100svh;
+    box-sizing: border-box;
+    padding-block-start: var(--sp-8);
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+    margin-inline: auto;
+    max-inline-size: 48ch;
+  }
+}
 @keyframes w369-stage-in {
   from { opacity: 0; transform: translateY(var(--sp-6)) scale(0.97); }
   to   { opacity: 1; transform: none; }

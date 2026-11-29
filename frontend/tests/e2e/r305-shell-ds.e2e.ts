@@ -319,7 +319,13 @@ test.describe('المسار النشط واستعادة التمرير', () => {
       return target;
     });
     expect(y, 'لوحة الطالب تتسع لتمرير معنوي').toBeGreaterThan(250);
-    await page.waitForTimeout(150); // حدث scroll يُسجَّل في previousScrollTop
+    // r377 deterministic: wait until the live scrollTop is readable at y
+    // (do not rely on a scroll event having fired in 150ms). The hook now
+    // persists live node.scrollTop on navigate-away, so reaching y here
+    // guarantees the stored POP value will equal y — no timing window.
+    await expect
+      .poll(() => page.evaluate(() => document.querySelector<HTMLElement>('.content')?.scrollTop ?? -1), { timeout: 10_000 })
+      .toBe(y);
 
     await page.getByRole('link', { name: 'مقرّراتي الدراسية' }).click();
     await expect(page).toHaveURL(/\/student\/courses$/);
@@ -343,14 +349,17 @@ test.describe('المسار النشط واستعادة التمرير', () => {
     // (المرتين أعاد المحاولةُ نفسها النجاح في ~4s؛ الحزمة الكاملة على
     // عاملَي CI تُبطئ الاستعادة خلف النافذة — التثبيت ±60px يفصل
     // «البطء» عن «الفقد» كما هو).
-    await page.waitForFunction(
-      (expected) => {
-        const el = document.querySelector<HTMLElement>('.content');
-        return el != null && Math.abs(el.scrollTop - (expected as number)) < 60;
-      },
-      y,
-      { timeout: 40000 },
-    );
+    // r377 deterministic: same ±60 predicate, polled until the data
+    // actually arrives (the hook now re-applies until honored, so the
+    // position is unavoidable). Polling survives a starved frame where
+    // a single waitForFunction deadlined — the fix is early-height
+    // arrival, not a longer timeout.
+    await expect
+      .poll(() => page.evaluate(() => document.querySelector<HTMLElement>('.content')?.scrollTop ?? -1), { timeout: 20_000 })
+      .toBeGreaterThanOrEqual(y - 60);
+    await expect
+      .poll(() => page.evaluate(() => document.querySelector<HTMLElement>('.content')?.scrollTop ?? -1), { timeout: 20_000 })
+      .toBeLessThanOrEqual(y + 60);
     const restored = await page.evaluate(() => document.querySelector<HTMLElement>('.content')?.scrollTop ?? -1);
     expect(Math.abs(restored - y), `التمرير استُعيد (${restored} ≈ ${y})`).toBeLessThanOrEqual(60);
   });

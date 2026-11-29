@@ -914,7 +914,7 @@ function RollingDigits({ value, total }: { value: number; total: number }) {
    scene (see landing/r369.css "round 3 — the pinned scene"; the query is
    mirrored there). r374 S2: a pinned band must never fight native touch
    scrolling, so the query now requires a fine pointer too. */
-const PINNED_Q = '(min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+const PINNED_Q = '(prefers-reduced-motion: no-preference) and ((min-width: 900px) and (hover: hover) and (pointer: fine) or (max-width: 899px))';
 
 export function ProgressBand() {
   const ref = useRef<HTMLDivElement | null>(null);

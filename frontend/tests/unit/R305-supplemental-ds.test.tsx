@@ -329,7 +329,7 @@ describe('R305 achievements — the KPI strip wears the deep register around the
     expect(band).not.toBeNull();
     expect(band!.getAttribute('aria-label')).toBe('مؤشرات');
     const labels = Array.from(band!.querySelectorAll('.sg-kpi-label')).map((l) => l.textContent);
-    expect(labels).toEqual(['مجموع النقاط', 'الأوسمة المحقّقة', 'الشهادات']);
+    expect(labels).toEqual(['مجموع النقاط', 'الإنجازات المحقّقة', 'الشهادات']);
     expect(band!.querySelectorAll('.sg-kpi-value')).toHaveLength(3);
     // The numerals are the REAL payload values (320 / 2 / 1).
     const values = Array.from(band!.querySelectorAll('.sg-kpi-value')).map((l) => l.textContent);
@@ -344,7 +344,7 @@ describe('R305 achievements — the KPI strip wears the deep register around the
     // me = null → the strip renders nothing (no fabricated zeros).
     expect(container.querySelector('.r305a-strip')).toBeNull();
     // The badges tab keeps its honest empty state.
-    expect(screen.getByText('لا توجد أوسمة بعد')).toBeInTheDocument();
+    expect(screen.getByText('لا توجد إنجازات بعد')).toBeInTheDocument();
   });
 });
 

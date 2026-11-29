@@ -93,10 +93,10 @@ test.describe('الطالب المسجَّل — أسطح الهيكل', () => {
     await expect(page.locator('[aria-label="ملخّص إنجازاتك"]')).toBeVisible();
   });
 
-  test('/achievements داخل الهيكل: تبويب الأوسمة ووسام حقيقي', async ({ page }) => {
+  test('/achievements داخل الهيكل: تبويب الإنجازات وإنجاز حقيقي', async ({ page }) => {
     await page.goto('/achievements');
     await expect(page.getByRole('heading', { level: 1, name: 'الإنجازات' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'الأوسمة' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'الإنجازات' })).toBeVisible();
     await expect(page.getByText('الخطوة الأولى')).toBeVisible();
     await expect(page.locator('[aria-label="ملخّص نقاطك"]')).toBeVisible();
   });

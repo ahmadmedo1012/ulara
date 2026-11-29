@@ -82,8 +82,8 @@ test('F12 · student walks a training track and reads badge + points on the lead
 
     // الأوسمة: the milestone badge (badge-first-step fires on the first
     // lesson completion; earlier runs keep it standing).
-    await page.getByRole('tab', { name: 'الأوسمة' }).click();
-    const badges = page.getByRole('tabpanel', { name: 'الأوسمة' });
+    await page.getByRole('tab', { name: 'الإنجازات' }).click();
+    const badges = page.getByRole('tabpanel', { name: 'الإنجازات' });
     await expect(badges.locator('.badge-tile').first()).toBeVisible({ timeout: 30_000 });
 
     // الترتيب: the student's row on the points leaderboard.
