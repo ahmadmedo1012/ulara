@@ -913,6 +913,8 @@
     background: transparent;
     border: 1px solid var(--border-strong);
     border-radius: var(--r-md);
+    /* a long placeholder ends in an ellipsis, not a hard clip at the hint */
+    text-overflow: ellipsis;
   }
   /* End padding reserves the overlay zone. Bare (LibraryPage) keeps a
      tight end; the clear button and the ⌘K/Ctrl+K hint — mutually
