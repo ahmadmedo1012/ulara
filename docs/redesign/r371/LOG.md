@@ -398,3 +398,16 @@ asserts the mount ordering (`idempotencyMiddleware()` before
 
 **Gates**: tsc 0 · fresh audit capture PASS (1.4 m) · drift clean (72) ·
 full-suite green earlier on the same tree.
+## 15 — the debt ledger tells the truth (TD-02, TD-08 recorded closed)
+
+Both rows were resolved by the merged r370 rounds, not by this session's
+code: TD-02 = the consumers were WIRE via `import.meta.glob` + knip's
+declared entry (the honest unused-file count is 1, `paperStatus.ts`,
+deleted) — recorded with the measured baseline (1/18/215/242/0).
+TD-08 = zod 4.6.7 + react-router 7.18.7 + axios gone, `npm audit
+--omit=dev` = **0 findings** on both workspaces (measured today), full
+suite green on the same tree. Recorded closed with the mechanism, never
+silently.
+
+Post-change sanity: guest e2e slice (marquee direction + guest-landing)
+**4/4 passed**.
