@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 import { pdfWorkerBackport } from './pdf-worker-backport';
 import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'node:path';
+/* r378 WP2 (D02): the /app sheet's release facts (APK size, sha256,
+   version) baked in at build time from the release assets. */
+import { apkRelease } from './apk-release-plugin';
 
 // r360 F1 — the async stylesheet seat. The landing's boot plate is the
 // designed parse-time first frame (an opaque fixed cover with its own
@@ -42,6 +45,7 @@ export default defineConfig({
     react(),
     asyncStylesheet(),
     pdfWorkerBackport(),
+    apkRelease(),
     ...(enableBundleReport
       ? [visualizer({ filename: 'dist/bundle-report.html', template: 'sunburst', gzipSize: true })]
       : []),

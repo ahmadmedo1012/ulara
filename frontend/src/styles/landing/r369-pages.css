@@ -485,6 +485,47 @@
   border: 1px solid var(--w369-line, var(--border));
 }
 
+/* ── the /app install steps + the long mono runs (r378 WP2 · D02) ── */
+.lg-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--sp-3);
+}
+.lg-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  min-block-size: 44px;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border-radius: var(--r-md);
+}
+.lg-step-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  min-block-size: 32px;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent-ink);
+  font-weight: var(--fw-semibold);
+}
+.lg-step-text {
+  color: var(--text-secondary);
+  line-height: var(--lh-loose);
+  padding-block: var(--sp-1);
+}
+/* the 64-hex SHA-256 run: mono, LTR, and allowed to break anywhere —
+   the fingerprint is never clipped by the value column. */
+.p369-rail-sha {
+  overflow-wrap: anywhere;
+  font-size: var(--fs-xs);
+}
+
 /* ── the /campus capture bands (T4) ── */
 .p369-captures-lead {
   margin-block-end: var(--sp-5);

@@ -65,7 +65,10 @@ function visibleText(el: HTMLElement | null): string {
   return (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
-export interface SpineSection {
+/* (not exported: the spine's own shapes stay private — the deadcode
+ * ratchet counts exported-but-never-imported types, and nothing
+ * outside this file needs them) */
+interface SpineSection {
   el: HTMLElement;
   id: string;
   label: string;
@@ -108,7 +111,8 @@ function collectSections(scope: ParentNode): SpineSection[] {
   }));
 }
 
-export interface ScrollSpineProps {
+/* (not exported — same ratchet note) */
+interface ScrollSpineProps {
   /** The scroller this spine reads. Omit = the window (public pages). */
   targetRef?: RefObject<HTMLElement | null>;
   /** Below this many named sections the index chip stays hidden. */

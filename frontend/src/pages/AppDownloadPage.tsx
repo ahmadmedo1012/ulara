@@ -5,11 +5,19 @@ import { apiBaseURL } from '../lib/api';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
 import { LegalCell, LegalSectionBar } from './legal/LegalSheet';
+import { formatNum } from '../utils/numbers';
+import { APK_RELEASE_META } from '../data/apk-release.generated';
 /* r369 slice B — the distribution sheet rides the warm world:
  * PublicShell chrome, the kit's PageHead, circled-number section bars
  * and world-card cells (the lg document family). Every URL, live-status
  * behaviour, honesty marker and word is UNCHANGED from the r341/r350
- * sheet; the pf and ap drafting grammar is retired. */
+ * sheet; the pf and ap drafting grammar is retired.
+ * r378 WP2 (D02): the sheet now carries the release's OWN facts —
+ * exact APK size + sha256 (read from the release assets at build time),
+ * the live version from /api/v1/status, numbered install steps, the
+ * releases-page fallback and a QR for the DIRECT APK URL. Nothing is
+ * invented: a value the build could not read renders «—», and the
+ * releases page stays the durable source of truth. */
 
 /**
  * /app — «تطبيق أُلارا: التنزيل والتحديث» (R327 D1 · M0.8).
@@ -21,11 +29,12 @@ import { LegalCell, LegalSectionBar } from './legal/LegalSheet';
  *   · the APK link is the DIRECT-CHANNEL artifact — one URL that always
  *     serves the newest Android build, with a stable signature so new
  *     installs upgrade in place;
- *   · iOS: «قيد الاستعدادات» — the honest user-facing seat (nothing to
+ *   · the file facts (size, sha256, version) come from the release
+ *     itself — baked in at build time, refreshed with every deploy;
+ *   · iOS: «قيد الاستعدارات» — the honest user-facing seat (nothing to
  *     install today; we announce when it ships);
- *   · Android users install a new signed build from this page;
- *   · the minimum-version floor is read LIVE from /api/v1/status — the
- *     same endpoint the app's blocking gate consumes (M0.7).
+ *   · the version floor is read LIVE from /api/v1/status — the same
+ *     endpoint the app's blocking gate consumes (M0.7).
  *
  * This URL is already wired in the wild: the backend serves it as
  * `updateUrl` in /api/v1/status, so the app's «يلزم تحديث التطبيق»
@@ -40,13 +49,19 @@ const ANDROID_APK_URL =
   'https://github.com/ahmadmedo1012/ulara/releases/latest/download/ulara.apk';
 const BUILDS_PAGE_URL =
   'https://github.com/ahmadmedo1012/ulara/releases';
-const APP_VERSION = '1.0.0';
 
 interface StatusShape {
   ok: boolean;
   buildId?: string | null;
   minAppVersion?: string | null;
+  latestAppVersion?: string | null;
   updateUrl?: string | null;
+}
+
+/** Exact bytes → «112.4 ميغابايت» — Latin digits, one decimal, the one
+ * number formatter (no space before the unit's word, Arabic joins it). */
+function formatApkSize(bytes: number): string {
+  return `${formatNum(bytes / 1_000_000, { maximumFractionDigits: 1 })} ميغابايت`;
 }
 
 export function AppDownloadPage() {
@@ -73,6 +88,12 @@ export function AppDownloadPage() {
     return () => ctrl.abort();
   }, []);
 
+  /* The version seat: /status's own latestAppVersion when the server
+   * publishes it (D15's single source), else the build-time release
+   * value — labelled as such, never guessed. */
+  const liveVersion = statusState === 'ok' ? status?.latestAppVersion ?? null : null;
+  const shownVersion = liveVersion ?? APK_RELEASE_META.version;
+
   return (
     <PublicShell>
       <div className="lg p369-t1">
@@ -81,7 +102,7 @@ export function AppDownloadPage() {
           icon="download"
           kicker="وثيقة التوزيع"
           title={<>تطبيق <Em>أُلارا</Em> — التنزيل والتحديث</>}
-          lead="تنزيل أندرويد المباشر، حالة iOS، وكيف تصل التحديثات — قراءة حيّة من الخادم."
+          lead="تنزيل أندرويد المباشر مع حجم الملف وبصمته وإصداره، خطوات التثبيت، حالة iOS، وكيف تصل التحديثات."
           actions={(
             <>
               <a className="w369-btn w369-btn-primary" href={ANDROID_APK_URL} dir="ltr">تنزيل APK</a>
@@ -91,79 +112,138 @@ export function AppDownloadPage() {
         />
 
           <section aria-labelledby="app-android">
-            <LegalSectionBar index={1} title="تنزيل أندرويد (APK)" id="app-android" />
+            <LegalSectionBar index={1} title="تنزيل أندرويد (APK) — حقائق الملف" id="app-android" />
             <LegalCell>
               <p className="lg-p">
-                الإصدار <span className="lg-mono" dir="ltr">{APP_VERSION}</span> — أحدث بناء موقّع
-                تلقائيًا من أحدث شيفرة؛ اسمح بـ«التثبيت من مصادر غير معروفة» أول مرة، وصفحة
-                الإصدارات هي المرجع الدائم.
+                أحدث بناء موقّع تلقائيًا من أحدث شيفرة — نفس الرابط دائمًا،
+                والتوقيع ثابت فتُثبَّت التحديثات فوق النسخة السابقة مباشرة.
               </p>
+              <dl className="p369-rail" aria-label="حقائق ملف التنزيل">
+                <div className="p369-rail-row">
+                  <dt className="p369-rail-label">الإصدار</dt>
+                  <dd className="p369-rail-value">
+                    {shownVersion ? (
+                      <span className="lg-mono" dir="ltr">v{shownVersion}</span>
+                    ) : '—'}
+                    {liveVersion ? null : shownVersion ? (
+                      <span className="lg-pending"> — من آخر بناء عند نشر هذه الصفحة</span>
+                    ) : (
+                      <span className="lg-pending"> — تعذّر قراءته الآن؛ صفحة الإصدارات أدناه هي المرجع</span>
+                    )}
+                  </dd>
+                </div>
+                <div className="p369-rail-row">
+                  <dt className="p369-rail-label">حجم الملف</dt>
+                  <dd className="p369-rail-value">
+                    {APK_RELEASE_META.sizeBytes ? (
+                      <>
+                        {formatApkSize(APK_RELEASE_META.sizeBytes)}{' '}
+                        <span className="lg-mono" dir="ltr">({formatNum(APK_RELEASE_META.sizeBytes)} bytes)</span>
+                      </>
+                    ) : '—'}
+                  </dd>
+                </div>
+                <div className="p369-rail-row">
+                  <dt className="p369-rail-label">بصمة الملف SHA-256</dt>
+                  <dd className="p369-rail-value">
+                    {APK_RELEASE_META.sha256 ? (
+                      <bdi className="lg-mono p369-rail-sha" dir="ltr">{APK_RELEASE_META.sha256}</bdi>
+                    ) : '—'}
+                    {APK_RELEASE_META.sha256 ? (
+                      <span className="lg-pending"> — من ملف SHA256SUMS المرفق بالإصدار</span>
+                    ) : null}
+                  </dd>
+                </div>
+              </dl>
               <p className="lg-p lg-actions">
                 <a className="btn primary sm" href={ANDROID_APK_URL} dir="ltr">
                   تنزيل APK
                 </a>
                 <a className="btn ghost sm" href={BUILDS_PAGE_URL} target="_blank" rel="noreferrer" dir="ltr">
-                  صفحة الإصدارات
+                  صفحة الإصدارات (المرجع الدائم)
                 </a>
               </p>
             </LegalCell>
           </section>
 
-          <section aria-labelledby="app-ios">
-            <LegalSectionBar index={2} title="نسخة iPhone وiPad" id="app-ios" />
+          <section aria-labelledby="app-install">
+            <LegalSectionBar index={2} title="خطوات التثبيت على أندرويد" id="app-install" />
             <LegalCell>
-              <p className="lg-p">
-                نسخة iOS قيد الاستعدادات — سنبّلغك عند توفرها. تطبيق أندرويد
-                متاح الآن للتنزيل المباشر، وكل حسابك وبياناتك واحد في النسختين.
-              </p>
+              <ol className="lg-steps">
+                <li className="lg-step">
+                  <span className="lg-step-num lg-mono" dir="ltr" aria-hidden="true">1</span>
+                  <span className="lg-step-text">نزّل ملف <bdi className="lg-mono" dir="ltr">ulara.apk</bdi> من الزر أعلاه.</span>
+                </li>
+                <li className="lg-step">
+                  <span className="lg-step-num lg-mono" dir="ltr" aria-hidden="true">2</span>
+                  <span className="lg-step-text">افتح الملف من شريط الإشعارات أو من مجلد «التنزيلات».</span>
+                </li>
+                <li className="lg-step">
+                  <span className="lg-step-num lg-mono" dir="ltr" aria-hidden="true">3</span>
+                  <span className="lg-step-text">اسمح بـ«التثبيت من مصادر غير معروفة» حين يسألك النظام أول مرة — مرة واحدة فقط.</span>
+                </li>
+                <li className="lg-step">
+                  <span className="lg-step-num lg-mono" dir="ltr" aria-hidden="true">4</span>
+                  <span className="lg-step-text">أكمل التثبيت؛ عند التحديث لاحقًا ثبّت النسخة الجديدة فوق القديمة وتبقى بياناتك كما هي.</span>
+                </li>
+              </ol>
             </LegalCell>
           </section>
 
           <section aria-labelledby="app-qr">
-            <LegalSectionBar index={3} title="رمز QR — افتح هذه الصفحة من جوالك" id="app-qr" />
+            <LegalSectionBar index={3} title="رمز QR — الرابط المباشر للملف" id="app-qr" />
             <LegalCell>
               <div className="lg-qr">
                 <img
-                  /* R355 (raster-art elimination + retired-identity purge):
-                   * the r349 honest-PNG fix kept a BINARY asset that —
-                   * decoded — still pointed at a stale pre-rebrand
-                   * deployment URL (unreachable, and embedding retired
-                   * identity bytes inside the module matrix where the
-                   * text-scanned zero-trace gate can never see them).
-                   * The code is now a TRUE single-path SVG (7.4 KB,
+                  /* r378 WP2 (D02): the QR now encodes the DIRECT APK
+                   * URL (the rolling «latest» download) — a phone camera
+                   * starts the download without typing. Same construction
+                   * as the page QR (R355): TRUE single-path SVG,
                    * crispEdges, fixed white scan plate + the approved
-                   * ink) encoding THIS page's canonical production URL;
-                   * the vector identity is pinned by the r349 belt. */
-                  src="/media/app/qr-app-page.svg"
-                  alt="رمز QR يؤدي إلى صفحة تنزيل تطبيق أُلارا"
+                   * ink; regenerated by scripts/generate-apk-qr.mjs. */
+                  src="/media/app/qr-apk.svg"
+                  alt="رمز QR يؤدي إلى رابط تنزيل حزمة أندرويد المباشر"
                   width={168}
                   height={168}
                   loading="lazy"
                 />
                 <p className="lg-p lg-p-note">
-                  امسح الرمز بكاميرا هاتفك — تُفتح هذه الصفحة نفسها على الجوال، بلا خدمة خارجية.
+                  امسح الرمز بكاميرا هاتفك — يبدأ تنزيل ملف APK مباشرة من صفحة الإصدارات، بلا وسيط.
+                  لفتح هذه الصفحة نفسها على الجوال، استخدم الرابط المطبوع في تذييلها.
                 </p>
               </div>
             </LegalCell>
           </section>
 
-          <section aria-labelledby="app-updates">
-            <LegalSectionBar index={4} title="كيف أحدّث التطبيق؟" id="app-updates" />
+          <section aria-labelledby="app-ios">
+            <LegalSectionBar index={4} title="نسخة iPhone وiPad" id="app-ios" />
             <LegalCell>
               <p className="lg-p">
-                على أندرويد، نزّل النسخة الجديدة من هذه الصفحة وثبّتها فوق نسختك الحالية للاحتفاظ ببياناتك.
+                نسخة iOS قيد الاستعدارات — سنبّلغك عند توفرها. تطبيق أندرويد
+                متاح الآن للتنزيل المباشر، وكل حسابك وبياناتك واحد في النسختين.
+              </p>
+            </LegalCell>
+          </section>
+
+          <section aria-labelledby="app-updates">
+            <LegalSectionBar index={5} title="كيف أحدّث التطبيق؟" id="app-updates" />
+            <LegalCell>
+              <p className="lg-p">
+                على أندرويد، نزّل النسخة الجديدة من هذه الصفحة وثبّتها فوق نسختك الحالية للاحتفاظ ببياناتك —
+                الحجم والبصمة أعلاه يحدّثان مع كل نشر لهذه الصفحة.
               </p>
             </LegalCell>
           </section>
 
           <section aria-labelledby="app-min-version">
-            <LegalSectionBar index={5} title="الحد الأدنى للإصدار — قراءة حيّة" id="app-min-version" />
+            <LegalSectionBar index={6} title="الحد الأدنى للإصدار — قراءة حيّة" id="app-min-version" />
             <LegalCell>
               {statusState === 'loading' ? (
                 <p className="lg-p">جارٍ قراءة حالة الخادم…</p>
               ) : statusState === 'error' ? (
                 <p className="lg-p">
                   تعذّر قراءة الحالة الآن — الخادم المجاني قد يكون نائمًا؛ حدّث الصفحة بعد لحظات.
+                  كل حقائق الملف أعلاه صحيحة كما نُشرت مع هذه الصفحة.
                 </p>
               ) : (
                 <>
@@ -195,7 +275,7 @@ export function AppDownloadPage() {
           </section>
 
           <section aria-labelledby="app-requirements">
-            <LegalSectionBar index={6} title="المتطلبات والدعم" id="app-requirements" />
+            <LegalSectionBar index={7} title="المتطلبات والدعم" id="app-requirements" />
             <LegalCell>
               <p className="lg-p">
                 أندرويد <bdi className="lg-mono" dir="ltr">8.0+</bdi> و<bdi className="lg-mono" dir="ltr">iOS 15+</bdi> — عربية بالكامل، بالوضعين الفاتح والداكن. للبلاغ عن

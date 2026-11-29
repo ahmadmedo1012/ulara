@@ -170,7 +170,7 @@ import {
 
 /* ── envelope helpers (the real backend's shapes) ──────────────── */
 
-function ok(data: unknown): Record<string, unknown> {
+export function ok(data: unknown): Record<string, unknown> {
   return { data };
 }
 
