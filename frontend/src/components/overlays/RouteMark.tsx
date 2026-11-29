@@ -7,17 +7,21 @@
  * events and costs one SVG plus an opacity transition. Not shown under
  * reduced motion, nor under the hermetic e2e opt-out (sessionStorage
  * `ulara-intro-skip`), nor while the boot Splash still owns the screen.
+ *
+ * It belongs to the public pages only: a signed-in session never plays it,
+ * so moving around the app (dashboards, courses, settings) stays instant.
  */
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { Logo } from '../../brand/Logo';
-import { getSnapshot } from '../../lib/loaderOrchestrator';
+import { getSnapshot, isPersistedAuthenticated } from '../../lib/loaderOrchestrator';
 
 const ROUTE_MARK_VISIBLE_MS = 900;
 const FADE_MS = 240;
 
-function allowed(): boolean {
+export function routeMarkAllowed(): boolean {
+  if (isPersistedAuthenticated()) return false;
   try {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
     if (sessionStorage.getItem('ulara-intro-skip') === '1') return false;
@@ -36,7 +40,7 @@ export function RouteMark() {
   useEffect(() => {
     if (last.current === pathname) return undefined;
     last.current = pathname;
-    if (!allowed() || getSnapshot().fullscreen === 'splash') return undefined;
+    if (!routeMarkAllowed() || getSnapshot().fullscreen === 'splash') return undefined;
     setRun((n) => n + 1);
     setPhase('on');
     const t1 = window.setTimeout(() => setPhase('out'), ROUTE_MARK_VISIBLE_MS);
