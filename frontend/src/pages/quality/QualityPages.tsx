@@ -754,8 +754,8 @@ export function QualityCoursesPage() {
           older payload carries no meta — and the current window). */}
       <KpiBand
         items={[
-          { index: '01', caption: 'COURSES', label: 'إجمالي المقرّرات', value: total ?? courses?.length ?? 0, empty: c.isPending },
-          { index: '02', caption: 'SHOWN', label: 'مقرّرات معروضة حالياً', value: courses?.length ?? 0, empty: c.isPending },
+          { index: '01', caption: 'COURSES', label: 'إجمالي المقرّرات', value: total ?? courses?.length ?? 0, empty: c.isPending || c.isError },
+          { index: '02', caption: 'SHOWN', label: 'مقرّرات معروضة حالياً', value: courses?.length ?? 0, empty: c.isPending || c.isError },
         ]}
       />
 

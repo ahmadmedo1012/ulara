@@ -469,28 +469,28 @@ export default function LibraryPage() {
       caption: 'PAPERS',
       label: 'بحوث منشورة',
       value: research.data?.length ?? 0,
-      empty: research.isPending,
+      empty: research.isPending || research.isError,
     },
     {
       index: '02',
       caption: 'AUTHORS',
       label: 'مؤلفون طلابيون',
       value: research.data ? new Set(research.data.map((p) => p.student.id)).size : 0,
-      empty: research.isPending,
+      empty: research.isPending || research.isError,
     },
     {
       index: '03',
       caption: 'AVG GRADE',
       label: 'متوسط التقييم',
       value: researchAvg ?? '—',
-      empty: research.isPending || !researchAvg,
+      empty: research.isPending || research.isError || !researchAvg,
     },
     {
       index: '04',
       caption: 'THIS YEAR',
       label: 'منشورة هذا العام',
       value: research.data ? research.data.filter((p) => p.publishedAt && new Date(p.publishedAt).getFullYear() >= new Date().getFullYear()).length : 0,
-      empty: research.isPending,
+      empty: research.isPending || research.isError,
     },
   ];
 
