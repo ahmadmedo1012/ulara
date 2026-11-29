@@ -91,13 +91,15 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
     const node = scrollRef.current;
     if (!node) return;
 
-    // Save the OUTGOING key's scroll position — read live, not the cached
-    // scroll-event ref: under CI load a scroll event can be coalesced/lost
-    // between a programmatic set and the click, and persisting the stale
-    // ref restores 0 (the flake at r305-shell-ds:285). node.scrollTop at
-    // persist time is the ground truth; previousScrollTop is only a fallback.
+    // Save the OUTGOING key's scroll position from the last scroll
+    // event, NOT live node.scrollTop: React commits the new route DOM
+    // before this effect runs, and the browser clamps scrollTop to the
+    // shorter page's max instantly — reading live persists the clamped
+    // value (measured 257 at r305-shell-ds:285, failing ≥540 on every
+    // CI attempt). The scroll-event value (previousScrollTop) is the
+    // position the user actually reached (600), set before the click.
     if (previousKey.current && previousKey.current !== location.key) {
-      persistScroll(previousKey.current, node.scrollTop);
+      persistScroll(previousKey.current, previousScrollTop.current);
     }
 
     // POP restore machinery — owns its own teardown (rAFs + watcher

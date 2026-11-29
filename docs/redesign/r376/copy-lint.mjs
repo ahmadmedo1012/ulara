@@ -126,7 +126,11 @@ for (const file of files) {
      * what a reader sees. The rule below skips a hyphen/underscore token
      * with no Arabic in it, so the Latin vocabulary check still catches
      * «Mission complete» while ignoring the class-name corpus. */
-    const identifierish = !/[\u0621-\u065F]/.test(chunk.text) && /[-_]/.test(chunk.text);
+    const hasArabic = Array.from(chunk.text).some((c) => {
+      const n = c.codePointAt(0) ?? 0;
+      return n >= 0x0621 && n <= 0x065f;
+    });
+    const identifierish = !hasArabic && (chunk.text.includes('-') || chunk.text.includes('_'));
 
     for (const rule of BANNED) {
       if (identifierish && /\b\(|xP|XP|Rank|Badge|mission|quest|unlock|streak/.test(rule.term)) continue;
