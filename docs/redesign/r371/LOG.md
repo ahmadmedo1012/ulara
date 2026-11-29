@@ -135,3 +135,39 @@ shared JSON's comment claims "4.6:1 on paper". Gold text in the app is
 painted on cards; on paper it is an icon/fill tier (Stars/Medals). The suite
 asserts the card pair at AA and records the paper number (>4.2, documented)
 rather than pretending it passes.
+## 05 — the authed poisoned net (a gap in the crash coverage, closed)
+
+**Measured gap.** `poisoned-net` walks all 112 routes with the session
+SIGNED OUT, so authed branches never fetch → never fail → never render an
+error state. `role-session` covers those branches but only for the five role
+HOMES. Result: ~107 screens had never rendered with a session *and* a broken
+API — the exact class of the owner's post-login white screen.
+
+**Added** `src/test/authed-net.test.tsx`: 133 routes × {500, empty-list} =
+**266 cases**, each mounted with a signed-in session whose role matches the
+route's URL group (`teacher/` → TEACHER … default STUDENT), then asserted:
+no throw, and **no machine text in the tree** (`undefined`, `NaN`,
+`[object Object]`, `Cannot read propert…`, `TypeError`, `INTERNAL ERROR`,
+a `5xx:` code). 266/266 green on the current tree — the screens are
+better than their coverage was.
+
+**Second finding — the jest flake is a real leak.** The intermittent
+"Cannot read properties of undefined (reading 'default') at easeInOut /
+Test suite failed to run" was reproduced in the full suite (2 of 7 runs),
+and the mechanism is now known: the worklets jest mock implements
+`requestAnimationFrame` as `setTimeout(cb, 0)`
+(`react-native-worklets/src/runLoop/uiRuntime/mockedRequestAnimationFrame`),
+so a frame queued by an unmounting screen fires **after** owl jest tears the
+file down, re-entering a reset module registry where RN's `Easing` has no
+default. Fix in `src/test/setup.ts` (test-only, zero product code): the
+frame scheduler is wrapped and every outstanding frame is cleared in a
+global `afterEach` (runs after RTL's auto-cleanup, so unmount-queued frames
+are caught). Verified **3/3 full runs green, 1830/1830 tests, exit 0**.
+
+**Wart, logged not hidden:** run ALONE the authed net does not exit —
+`--detectOpenHandles` reports nothing; bisected to the
+`student/(tabs)/dashboard` cases (student/ · (tabs)/ · dashboard; every
+other group exits clean). The gate runs all suites and exits in ~11 s.
+`--forceExit` was NOT added (that would hide the next real leak).
+
+**Gates**: fast lane PASS · jest 1830/1830 · bundle 7.51/7.50 MB.
