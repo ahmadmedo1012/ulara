@@ -474,7 +474,10 @@ a.pf-row-link {
 .pf-split-detail {
   position: sticky;
   top: 0;
-  max-block-size: calc(100vh - var(--topbar-h) - var(--sp-6));
+  /* r374 S2 — dvh, not vh: on iOS/Android the address bar is part of
+     ​100vh, so the sticky detail pane overhung the visible area and its
+     last rows sat under the browser chrome. dvh follows the real viewport. */
+  max-block-size: calc(100dvh - var(--topbar-h) - var(--sp-6));
   overflow-y: auto;
   min-inline-size: 0;
 }

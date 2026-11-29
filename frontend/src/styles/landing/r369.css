@@ -612,6 +612,20 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   }
   .w369-hero-copy { min-inline-size: 0; }
   .w369-phone { rotate: -2.5deg; }
+  /* r374 S4 — the scroll cue was absolutely pinned to the hero's bottom
+   * edge, which on the stacked phone layout landed it ON TOP of the art
+   * note («عرض توضيحي للواجهة»). In flow it sits between the copy and the
+   * phone, which is also the order a thumb scrolls through. */
+  /* specificity beat: the base .w369-hero-cue rule sits LATER in this
+   * sheet (a media block adds no specificity), so the stacked override
+   * has to out-rank it with the hero ancestor. */
+  .w369-hero .w369-hero-cue {
+    position: static;
+    inset: auto;
+    translate: none;
+    margin-block: var(--sp-2) 0;
+    justify-self: start;
+  }
 }
 
 /* ── marquee ──────────────────────────────────────────────────────── */
@@ -1860,7 +1874,7 @@ html:not([data-theme='dark']) .w369-footer {
  * with the page. Desktop only, and only when motion is allowed (the
  * query is mirrored in index.tsx PINNED_Q); on phones and under
  * reduced-motion the band stays the normal flow it was. */
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   #stars.w369-band {
     min-block-size: 190svh;
     align-items: start;
@@ -2128,8 +2142,11 @@ html:not([data-theme='dark']) .w369-footer {
 
 /* ── shared card + small action ───────────────────────────────────── */
 
+/* r374 S4 — the 44px floor used to render at 43.99 on fractional layouts
+ * (the overlap audit reads the bounding box and caught it at 768). A 46px
+ * floor keeps the real hit height above WCAG 2.5.8 at every zoom. */
 .w369-btn-small {
-  min-block-size: 44px;
+  min-block-size: 46px;
   padding-inline: var(--sp-4);
   font-size: var(--fs-sm);
   background: var(--surface-2);
@@ -3348,7 +3365,13 @@ html:not([data-theme='dark']) .w369-footer {
  * on phones; reduced-motion gets the plain flow. The pinned #stars band
  * keeps its own rule. */
 .w369-band-stage { display: grid; justify-items: inherit; text-align: inherit; }
-@media (prefers-reduced-motion: no-preference) {
+/* r374 S2 — DESKTOP ONLY. r369 ran this runway on every width, so a phone
+ * held nine 1.7-screen sticky headlines: the reader scrolled for two
+ * screens while the band stood still. A pinned band must never fight
+ * native touch scrolling, so the runway now needs a fine pointer AND a
+ * desktop width; phones, tablets in touch mode and reduced motion keep the
+ * plain flow. (The query is mirrored by PINNED_Q in index.tsx.) */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) > .w369-band-head {
     min-block-size: 200svh;
     display: block;
@@ -3387,9 +3410,9 @@ html:not([data-theme='dark']) .w369-footer {
     }
   }
 }
-@media (prefers-reduced-motion: no-preference) and (max-width: 1023px) {
-  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) > .w369-band-head { min-block-size: 170svh; }
-}
+/* r374 S2 — the phone/tablet-touch pin is GONE. It set a 170svh sticky
+ * headline on <=1023px, which is a scroll hijack on touch. The band keeps
+ * its normal flow; only the desktop runway above pins. */
 @keyframes w369-stage-in {
   from { opacity: 0; transform: translateY(var(--sp-6)) scale(0.97); }
   to   { opacity: 1; transform: none; }

@@ -38,3 +38,37 @@ Branch: `r374/web-learning-polish`. Ownership: `frontend/**`, web copy,
 - S3 numeral policy (one formatter, census over the capture corpus).
 - S4 overlap/clipping audit at 7 widths × 2 themes × every public page.
 - S5 pattern consolidation + `/__design` catalogue.
+
+## S2 — phone scroll
+
+- **Root cause found by measurement, not by eye**: the r369 headline runway
+  (`min-block-size: 200svh` + a `position: sticky` one-viewport stage) was
+  guarded only by `prefers-reduced-motion`, and a second rule *re-pinned it at
+  170svh on ≤1023px*. On a 390px phone that held NINE bands of 1.7 screens
+  each — the reader scrolled for two screens while the band stood still.
+  Now: `(min-width: 900px) and (hover: hover) and (pointer: fine)` — desktop
+  with a fine pointer only. The same guard went onto the `#stars` pinned scene
+  and onto `PINNED_Q` in `index.tsx`, which mirrors that query for the counter.
+  Measured: 390px document **26 245px → 16 969px**, every band stage
+  `static`; 768px the same; 1440px keeps its pins (verified `sticky`), and no
+  stepped scroll lands on a blank viewport at either width.
+- **`100vh` → `100dvh`** for the sticky detail pane (`patterns.css`), so the
+  last rows are not hidden behind mobile browser chrome.
+- **Hero cue collision**, found by the overlap audit: «تابع الأقسام» was
+  absolutely pinned to the hero's bottom edge and sat ON TOP of the art note
+  at 320/360/390 in both themes. It is now in flow on the stacked layout
+  (specificity has to beat the later base rule — noted in the sheet).
+- **44px target**: the small button measured 43.99 at 768 (a sub-pixel flap at
+  the audit's `< 44` boundary); the floor is now 46px.
+- **Audit after:** `OVERLAP AUDIT: clean at every width, both themes —
+  0 finding(s)` (7 widths × 2 themes).
+
+Evidence: `evidence/s2-phone-before.webp` / `s2-phone-after.webp` (full page),
+`s2-phone-scroll-*.webp` (the stepped fling frames), `s2-desktop-after.webp`.
+Note: the full-page phone capture shows a blank tail — that is Chromium's
+tile budget on a 34 000px image, not the page: the live probe reports all 12
+sections with real heights and text and zero console errors.
+
+Not done (logged): keyboard-open form layouts on the app pages were not
+exercised on a real device this session; the sheet/menu body-lock path was
+read (it uses the shared ref-counted lock) but not re-tested on hardware.
