@@ -128,3 +128,48 @@ carries the merged r369 tip 8981f903). Pushed to
   «أنت غير متصل», a different seat; the app's own text is the truth).
 * Airplane OFF: the dashboard reasserts its data
   (RECONNECTED-DASH.png).
+
+## 11 — performance, motion, and the OS behaviors (measured)
+
+* **Cold boot** (build4, local API, warm emulator, `am start -W` ×3):
+  413 / 591 / 623 ms (median 591) — `evidence/03-art-fix/
+  cold-start-local.txt`. The item-01 cold-boot numbers (2347/1661/1890)
+  were taken on the FIRST boot after install (cold emulator + dexopt);
+  the warm-device figure is the honest steady state.
+* **Scroll frames** (`dumpsys gfxinfo`, software-rendered emulator —
+  the ceiling): courses 508 frames / 2.95% janky, p50 16ms; dashboard
+  178 frames / 11.24% janky, p50 16ms, p95 42ms — the tail carries the
+  stagger animations on section reveal; re-measure on a physical
+  device = RESIDUAL. `evidence/11-perf/gfxinfo-scroll.txt`.
+* **Back navigation**: /student/courses → BACK → tab-root dashboard →
+  BACK → launcher (standard stack).
+* **OS font scale 1.3**: the dashboard reflows without clipping
+  (`evidence/12-fontscale/`) — the r362 P4 line-height discipline
+  holds at scale.
+* **Safe areas / keyboard**: the tab bar respects the gesture inset
+  across every capture; the login form scrolls its inputs above the
+  IME (hideKeyboard interactions + the login captures).
+* **Notifications** (on-device half proven): channel «الإشعارات»
+  importance HIGH, POST_NOTIFICATIONS granted, FCM receive wired —
+  `evidence/11-perf/notifications-state.txt`. End-to-end push
+  delivery needs the production expo-push credentials = RESIDUAL.
+
+## 12 — round tally
+
+* Confirmed defects fixed with before/after device evidence: 3 —
+  (1) the generated art plates blank on device (generator-level
+  aspectRatio fix, item 03), (2) CountUp blank on Fabric (item 07),
+  (3) the local-build production-API trap (item 04 + the fails-loud
+  guard). Plus instrument fixes: the deeplink-sweep stdin loss (the
+  whole five-role sweep was one-shot), the submit chain's Enter→BACK
+  app-kill (item 08), the stale dual-membership tour leg (item 03).
+* Verified-intended (recorded, NOT changed): light as the default
+  theme (the recorded cross-platform rationale), Latin times inside
+  bidi sublines (review-2 P0-1), no false offline banner over cached
+  data (r362 P1).
+* Screens captured: 90 light (five roles) + 39 dark + tour 4 + picker
+  + numerals + offline 3 + font-scale — ~140 on-device captures under
+  `evidence/`.
+* Owner-adjacent residuals: physical-device frame re-measure, e2e
+  push delivery, iOS side (webkit/sidestore lanes untouched this
+  round).
