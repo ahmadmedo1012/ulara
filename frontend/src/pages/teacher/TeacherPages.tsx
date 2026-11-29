@@ -858,7 +858,7 @@ export function GradesPage() {
             caption: 'ENROLLED',
             label: 'طلاب المقرّر',
             value: roster.length,
-            empty: stuQ.isPending || !effectiveOfferingId,
+            empty: stuQ.isPending || stuQ.isError || !effectiveOfferingId,
           },
           {
             index: '02',
@@ -866,7 +866,7 @@ export function GradesPage() {
             label: 'متوسّط الدرجات',
             value: avgMean,
             unit: '٪',
-            empty: stuQ.isPending || rosterEmpty,
+            empty: stuQ.isPending || stuQ.isError || rosterEmpty,
           },
           {
             index: '03',
@@ -874,14 +874,14 @@ export function GradesPage() {
             label: 'متوسّط الحضور',
             value: attMean,
             unit: '٪',
-            empty: stuQ.isPending || rosterEmpty,
+            empty: stuQ.isPending || stuQ.isError || rosterEmpty,
           },
           {
             index: '04',
             caption: 'PASSING',
             label: 'الناجحون (50 فأعلى)',
             value: passingCount,
-            empty: stuQ.isPending || rosterEmpty,
+            empty: stuQ.isPending || stuQ.isError || rosterEmpty,
           },
         ]}
       />
@@ -1883,14 +1883,14 @@ export function StudentsListPage() {
             caption: 'ENROLLED',
             label: 'طلاب المقرّر',
             value: students.length,
-            empty: stuQ.isPending || !effectiveOfferingId,
+            empty: stuQ.isPending || stuQ.isError || !effectiveOfferingId,
           },
           {
             index: '02',
             caption: 'FLAGGED',
             label: 'بحاجة متابعة (في خطر أو حرج)',
             value: flaggedCount,
-            empty: stuQ.isPending || !effectiveOfferingId,
+            empty: stuQ.isPending || stuQ.isError || !effectiveOfferingId,
           },
         ]}
       />
@@ -2515,21 +2515,21 @@ export function AssignmentsPage() {
             caption: 'PENDING',
             label: 'تسليمات بانتظار درجتك',
             value: pending.length,
-            empty: pendingQ.isPending,
+            empty: pendingQ.isPending || pendingQ.isError,
           },
           {
             index: '02',
             caption: 'ASSIGNMENTS',
             label: 'واجبات واختبارات منشورة',
             value: q.data?.length ?? 0,
-            empty: q.isPending,
+            empty: q.isPending || q.isError,
           },
           {
             index: '03',
             caption: 'SUBMISSIONS',
             label: 'إجمالي التسليمات المستلمة',
             value: (q.data ?? []).reduce((sum, a) => sum + a.submissions, 0),
-            empty: q.isPending,
+            empty: q.isPending || q.isError,
           },
         ]}
       />
