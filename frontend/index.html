@@ -21,13 +21,20 @@
     <style>html{min-height:100%}</style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- R320 §D (PAGES-GAP P2-8): the web-app identity — the manifest
-         (أُلارا · ar · rtl · standalone · the paper ground #F2F1EC) with
-         the maskable PNG icons rendered from the one brand mark, and
+         (أُلارا · ar · rtl · standalone · the cream ground #FBF6EC, r371)
+         with the maskable PNG icons rendered from the one brand mark, and
          the apple-touch-icon seat (iOS ignores the manifest's icons
          and reads this link directly; 180 is its exact recommendation
-         for the current devices). -->
+         for the current devices).
+         r371 — the iOS standalone trio: without apple-mobile-web-app-capable
+         a home-screen icon reopens in Safari with its chrome; the title is
+         the label iOS prints under the icon, and the status-bar style stays
+         default so the clock reads on the cream ground. -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="/brand/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="أُلارا" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="theme-color" content="#14122B" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#FBF6EC" media="(prefers-color-scheme: light)" />
     <meta name="description" content="أُلارا — نظام تشغيل الجامعة: منظومة لإدارة المؤسّسة الأكاديمية والتعلّم والبحث — كليات وأقسام ومقرّرات ومحاضرات واختبارات ومصفوفة إتقان وبحوث" />

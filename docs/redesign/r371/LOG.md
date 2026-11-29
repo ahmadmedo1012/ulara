@@ -283,3 +283,26 @@ keeps every future screen honest.
 
 **Gates**: fast lane PASS · jest 1965/1965 (63 suites, 12.5 s) · typecheck/
 lint/contract/tokens/api-types/export/budget green.
+## 10 — the install/offline surfaces speak the r369 canon (the web half)
+
+Item 07 made the offline *behaviour* real (the SW shell). But the offline
+**page** itself still wore the retired royal/paper plate (`#F2F1EC` /
+`#282828` / royal accent / radius 0), the manifest announced the old ground,
+and iOS standalone opened in Safari with its chrome — three identity leaks
+exactly where a phone is most alone (installing, offline).
+
+* `public/offline.html` — rebuilt on the r369 canon: cream `--bg #FBF6EC`,
+  indigo ink `#1E1A3C`, 18px `--r-lg` card, both themes via the real token
+  pair, Readex Pro (system fallback — fonts may not be cached), viewport-fit
+  + theme-color metas. Captured at 390×844 light+dark and verified.
+* `manifest.webmanifest` — `theme_color`/`background_color` → `#FBF6EC`.
+* `index.html` — the iOS standalone trio (`apple-mobile-web-app-capable`,
+  `-title`, status-bar default) so a home-screen icon opens full-screen.
+* Guard: `tests/unit/r371-pwa-identity.test.ts` (manifest ground = the first
+  frame's cream; the offline plate's ground/ink/radius; the standalone trio).
+  The two stale pins (`r327-pwa-sw`, `legal-pages`) re-keyed in the same
+  change with comments — assertions kept, subjects moved.
+
+**Gates**: typecheck (both sides + tests) 0 · build ✓ · bundle 859.0 KB gz
+(≤ 878) · tokens:check · colors --strict · motion · icons · csp-hash ·
+raw-css --strict · stylelint 0 errors · vitest 101/101 on the touched files.
