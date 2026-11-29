@@ -106,7 +106,7 @@ export default function GamificationScreen() {
           <T variant="h4" weight="bold">
             مسار الإتقان
           </T>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: sp[8] }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: sp[4] }}>
             {Array.from({ length: LEVEL_STATIONS }, (_, i) => {
               const rung = i + 1;
               const current = Math.min(Math.max(level ?? 0, 0), 20);
