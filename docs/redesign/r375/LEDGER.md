@@ -6,3 +6,7 @@
 - Mobile workflow green with the emulator smoke on all five roles (`a1f45cdd`).
 - Promotion: main = `a1f45cdd`, old main kept on the archive branch (the `-identity` branch that is not r369/new-identity) (`770b5896`), see PROMOTION.md.
 - NEXT: integrate the web round when `docs/redesign/r376/READY.md` is clean on CI (r305 at 390 and the size gate), then C mobile, D backend, E CI, F releases.
+- C1 `3027c8ff`: mastery-path voice in the app (stations, phases, achievements; rank names retired).
+- C2: haptics and interface sound default to off; a stored "1" is the only way on (unit tests pin it).
+- C numerals: one formatter already exists (`lib/format.ts` `formatNumber`, `latn`, `num`, with tests); the audit of Arabic strings with counts found them all routed through it. Nothing to add.
+- C jank: not changed on a guess. REAL-DEVICE-PLAN.md holds the measurement protocol and the keep/revert rule.
