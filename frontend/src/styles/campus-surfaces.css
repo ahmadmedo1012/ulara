@@ -1,0 +1,366 @@
+/* ════════════════════════════════════════════════════════════════════
+   campus-surfaces.css — r378 WP3 (D03): /campus's four product seats,
+   rendered live from the platform's tokens (no images).
+
+   Replaces the flat mock panels (ProductFrame + stale /media/product
+   webp renders): the seats are the REAL grammar — primitives
+   (ProgressBar/Pill) on the public sheet's tokens — so they can never
+   drift from the product, hold no empty paper at 390px, and every
+   number is derived from the same fraction as its bar by construction.
+
+   Token-only values (check-colors / check-raw-css strict). The bars
+   ride the primitives' own .progress grammar (components.css).
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── the seat shell ─────────────────────────────────────────────── */
+
+.cs-seat {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  align-content: start;
+}
+
+.cs-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 44px;
+}
+
+.cs-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--gold) 16%, var(--surface));
+  color: var(--gold-ink);
+}
+
+.cs-head-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.cs-head-link {
+  margin-inline-start: auto;
+  font-size: var(--fs-xs);
+  color: var(--accent-ink);
+  border-block-end: 1px solid var(--rule-strong);
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ── the stats strip (dashboard) ─────────────────────────────────── */
+
+.cs-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+}
+
+.cs-stat {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+}
+
+.cs-stat dt {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.cs-stat dd {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.cs-stat-v {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-stat-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* ── today's rows (dashboard) ────────────────────────────────────── */
+
+.cs-today {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.cs-today-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+}
+
+.cs-today-icon {
+  display: inline-flex;
+  flex: none;
+  inline-size: 30px;
+  block-size: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--text-muted) 12%, var(--bg));
+  color: var(--text-secondary);
+}
+
+.cs-today-row[data-tone='amber'] .cs-today-icon { background: color-mix(in srgb, var(--gold) 18%, var(--bg)); color: var(--gold-ink); }
+.cs-today-row[data-tone='sky'] .cs-today-icon { background: color-mix(in srgb, var(--brand-purple) 16%, var(--bg)); color: var(--brand-purple-ink); }
+.cs-today-row[data-tone='rose'] .cs-today-icon { background: color-mix(in srgb, var(--danger) 14%, var(--bg)); color: var(--danger-ink); }
+
+.cs-today-title {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+
+.cs-today-meta {
+  margin-inline-start: auto;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  text-align: end;
+}
+
+/* ── the ONE fraction row: label + bar + value, one source ──────── */
+
+.cs-frac {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr auto;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.cs-frac[data-dense='true'] {
+  grid-template-columns: 1fr auto;
+}
+
+.cs-frac-label {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* the dense variant's label is a screen-reader-only seat (the book row
+ * already names itself) — ordered after the base selector */
+.cs-frac[data-dense='true'] .cs-frac-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cs-frac .progress {
+  /* the primitive's own grammar; this seat only tunes the margins */
+  margin: 0;
+}
+
+.cs-frac-value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  unicode-bidi: isolate;
+}
+
+/* ── the library seat ───────────────────────────────────────────── */
+
+.cs-search {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-full);
+}
+
+.cs-search-glyph { display: inline-flex; color: var(--text-muted); }
+
+.cs-search-text {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.cs-books {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.cs-book {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+}
+
+.cs-book-title {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+
+.cs-book-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* ── the player seat ────────────────────────────────────────────── */
+
+.cs-player {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: 44px;
+}
+
+.cs-time {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.cs-player-track {
+  flex: 1;
+  block-size: 6px;
+  border-radius: var(--r-full);
+  background: var(--rule);
+  overflow: hidden;
+  display: block;
+}
+
+.cs-player-knob {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--r-full);
+  background: var(--accent);
+}
+
+.cs-player-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sp-3);
+}
+
+.cs-mini-card {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+}
+
+.cs-mini-card[data-ok='true'] {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--rule));
+}
+
+.cs-mini-k {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.cs-mini-v {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-mini-note {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+.cs-quote {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-loose);
+  color: var(--text-secondary);
+  padding-inline-start: var(--sp-3);
+  border-inline-start: 2px solid var(--gold);
+}
+
+/* ── the matrix seat ────────────────────────────────────────────── */
+
+.cs-matrix {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.cs-mx-row {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.cs-mx-name {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+
+.cs-rec {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-loose);
+  color: var(--text-secondary);
+  padding: var(--sp-3);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--rule));
+  border-radius: var(--r-md);
+}
+
+/* ── the page's seat layout (replaces the captures grid) ────────── */
+
+.cs-lead {
+  margin-block-end: var(--sp-5);
+}
+
+.cs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--sp-4);
+  align-items: start;
+}

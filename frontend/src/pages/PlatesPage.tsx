@@ -15,9 +15,11 @@
  * no animation — the plate class pins `prefers-reduced-motion` via a
  * no-JS-motion style guard).
  *
- * Scene ids match `src/data/product-media.ts` PRODUCT_CAPTURES +
- * the Roles EXTRA_CAPTURES ladder + the three `src/assets/product`
- * consumers (Product.tsx / WhyScene.tsx).
+ * r378 WP3 (D03): the public /media/product ladder renders are RETIRED
+ * (/campus renders the surfaces live); this stage still owns the three
+ * `src/assets/product` editorial seats (ai-tutor / exam-active /
+ * lecture-checkpoint — Product.tsx / WhyScene.tsx) that
+ * scripts/art/render-plates.mjs regenerates.
  */
 
 /* ── the plate stage ────────────────────────────────────────────────────────
@@ -171,6 +173,12 @@ function PlateScene({ id, title, children }: { id: string; title: string; childr
 }
 
 /* ── the shared fragment seats ────────────────────────────────────────────── */
+/* r378 WP3 (D03): the unit bug fixed at the source — ProgressBar takes a
+ * 0..100 value (its readout and fill are that scale), but three seats fed
+ * it raw 0..1 fractions, so the rendered captures carried «0.7%» beside
+ * the caller's «78%» and «0.2%» beside «20%» (the register's D03
+ * evidence, measured in the shipped webp renders). All seats now pass the
+ * percentage; /campus renders the fragments live instead of pictures. */
 
 function FragmentDashboard() {
   return (
@@ -187,7 +195,7 @@ function FragmentDashboard() {
         <MetricCard label="مفاهيم مُتقَنّة" value="41" change="+6 هذا الأسبوع" color="green" />
         <MetricCard label="فجوات التعلّم" value="3" change="راجعها قبل الاختبار" color="amber" />
       </div>
-      <ProgressBar value={0.72} label="تقدّم الفصل" />
+      <ProgressBar value={72} label="تقدّم الفصل" />
     </div>
   );
 }
@@ -254,7 +262,7 @@ function FragmentMatrix() {
         {concepts.map(([name, pct]) => (
           <div className="plate-mxrow" role="listitem" key={name}>
             <span className="plate-mxlabel">{name}</span>
-            <ProgressBar value={pct / 100} label={name} />
+            <ProgressBar value={pct} label={name} />
             <span className="plate-mono plate-mxval">{pct}%</span>
           </div>
         ))}
@@ -373,7 +381,7 @@ function FragmentQuality() {
           </div>
         ))}
       </div>
-      <ProgressBar value={0.91} label="متوسّط الحضور هذا الفصل" />
+      <ProgressBar value={91} label="متوسّط الحضور هذا الفصل" />
       <StatLine
         items={[
           { label: 'اختبارات معتمدة', value: '42' },

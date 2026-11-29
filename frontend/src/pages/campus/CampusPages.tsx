@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
-import { PRODUCT_CAPTURES } from '../../data/product-media';
-import { ProductFrame } from '../../components/landing/ProductFrame';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 import { Em, PageHead, BandSection } from '../../components/landing/r369/pages/sections';
+import { DashboardSeat, LibrarySeat, PlayerSeat, MatrixSeat } from '../../components/campus/SurfaceShowcase';
 import { useLegalMeta } from '../legal/LegalSheet';
 
 /**
@@ -12,14 +11,18 @@ import { useLegalMeta } from '../legal/LegalSheet';
  * University Operating System — no campus, no university photography,
  * no institutional references. What lives here is the platform's OWN
  * environment, honestly:
- *   · real product captures of the running surfaces (the labeled demo
- *     workspace «مساحة عمل أُلارا التجريبية» — every frame carries the
- *     demo-data disclosure);
+ *   · the four product seats rendered LIVE from the platform's own
+ *     primitives and tokens (r378 WP3 · D03 — the flat mock panels and
+ *     their contradictory figures are gone: every bar and its number
+ *     derive from ONE 0..1 fraction by construction);
+ *   · every seat carries the labeled demo-workspace disclosure
+ *     («مساحة عمل أُلارا التجريبية») — demo data, clearly marked;
  *   · the honest statement that every institution's environment is
  *     built from its own data after onboarding.
- * r369: the sheet rides PublicShell + the kit (T4 showcase); the guest
- * drafting chrome is retired. The #campus-life anchor stays so deep
- * links from the pre-R313 sheet keep resolving.
+ * r369: the sheet rides PublicShell + the kit (T4 showcase). The
+ * #campus-life anchor stays so deep links from the pre-R313 sheet keep
+ * resolving; r378 adds #campus-surfaces and #campus-roles for the
+ * scroll spine.
  */
 export function CampusLifePage() {
   useLegalMeta({
@@ -36,7 +39,7 @@ export function CampusLifePage() {
           icon="campus"
           kicker="بيئة العمل الرقمية"
           title={<>لا حرمَ جامعيًّا — <Em>بيئة تُبنى من بياناتك</Em></>}
-          lead="أُلارا منصّة مستقلة متعددة المستأجرين: لا جامعة ولا حرم ولا صور جامعات. ما تراه هنا لقطات حقيقية من واجهات المنصّة نفسها — وبيئة مؤسستك تكتمل من بياناتها بعد انضمامها."
+          lead="أُلارا منصّة مستقلة متعددة المستأجرين: لا جامعة ولا حرم ولا صور جامعات. ما تراه هنا واجهات المنصّة نفسها مرسومة حيّة من مكوّناتها — وبيئة مؤسستك تكتمل من بياناتها بعد انضمامها."
           actions={(
             <>
               <Link to="/colleges" className="w369-btn w369-btn-primary">كيف تُبنى الكليات</Link>
@@ -45,20 +48,21 @@ export function CampusLifePage() {
           )}
         />
 
-        <section id="campus-life" aria-label="لقطة اللوحة الرئيسية من واجهات المنصّة">
-          <div className="p369-captures-lead">
-            <ProductFrame capture={PRODUCT_CAPTURES[0]} variant="lead" />
+        <section id="campus-life" aria-label="لوحة الطالب — من واجهات المنصّة">
+          <div className="cs-lead">
+            <DashboardSeat />
           </div>
         </section>
-        <section id="campus-surfaces" aria-label="لقطات من أسطح المنصّة">
-          <div className="p369-captures-grid">
-            <ProductFrame capture={PRODUCT_CAPTURES[2]} variant="std" />
-            <ProductFrame capture={PRODUCT_CAPTURES[3]} variant="std" />
-            <ProductFrame capture={PRODUCT_CAPTURES[1]} variant="std" />
+        <section id="campus-surfaces" aria-label="أسطح المنصّة: المكتبة والمحاضرة والمصفوفة">
+          <div className="cs-grid">
+            <LibrarySeat />
+            <PlayerSeat />
+            <MatrixSeat />
           </div>
           <p className="p369-captures-foot">
-            كل إطار هنا لقطة من المنصّة تعمل فعلاً — ببيانات مساحة العرض التجريبية الموسومة بوضوح.
-            لا جامعة في هذه الصور ولا انتماء: أُلارا مستقلّة، وبيئة كل مؤسسة تُبنى من بياناتها.
+            كل مقعد هنا مرسوم من مكوّنات المنصّة نفسها — ببيانات مساحة العرض التجريبية الموسومة بوضوح
+            («مساحة عمل أُلارا التجريبية»). لا جامعة في هذه الواجهات ولا انتماء: أُلارا مستقلّة،
+            وبيئة كل مؤسسة تُبنى من بياناتها.
           </p>
         </section>
 
