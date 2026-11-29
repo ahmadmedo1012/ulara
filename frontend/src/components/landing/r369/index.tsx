@@ -1163,6 +1163,7 @@ export function EmblemsBand() {
       continuity, never a pressure counter ── */
 
 const WEEK = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+const WEEK_SHORT = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'];
 const WEEK_ON = 5;
 
 export function HabitsBand() {
@@ -1193,7 +1194,10 @@ export function HabitsBand() {
               <span className="w369-streak-dot">
                 {i < on ? <Glyph name="check" size={16} /> : <span className="w369-streak-empty" />}
               </span>
-              <span className="w369-streak-day">{d}</span>
+              <span className="w369-streak-day">
+                <span className="w369-streak-day-full">{d}</span>
+                <span className="w369-streak-day-short" aria-hidden="true">{WEEK_SHORT[i]}</span>
+              </span>
             </li>
           ))}
         </ul>

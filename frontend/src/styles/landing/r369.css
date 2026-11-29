@@ -1065,6 +1065,30 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   text-align: center;
 }
 
+/* The seven weekday labels share one row: at phone widths the full names
+   (الأربعاء, الثلاثاء) are wider than a column, so a short form takes over
+   and the full name stays for assistive tech and wide screens. */
+.w369-streak-day-short { display: none; }
+
+@media (max-width: 480px) {
+  .w369-streak-days { gap: var(--sp-1); }
+  .w369-streak-days li { padding-inline: 0; }
+  .w369-streak-day-full {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .w369-streak-day-short {
+    display: inline;
+    font-size: 11px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+}
+
 /* ── 06 levels ────────────────────────────────────────────────────── */
 
 .w369-levels {

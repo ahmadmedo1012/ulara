@@ -69,7 +69,10 @@
     border-radius: var(--r-full);
     min-block-size: 44px;
     padding-inline: var(--sp-6);
-    padding-block: var(--sp-2-5);
+    /* the base recipe fixes block-size (40/48px) and centres the label: a
+       10px block padding left less inner height than the 18px label's line
+       box at 1920 and clipped it under overflow:hidden */
+    padding-block: 0;
     font-weight: var(--fw-semibold);
     box-shadow: var(--shadow-card);
     transition:

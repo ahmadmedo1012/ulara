@@ -637,7 +637,11 @@
 .owner-timeline-body {
   flex: 1;
   min-inline-size: 0;
+  /* a long machine identifier (an unmapped action code, an email) wraps
+     inside the body instead of running under the time column */
+  overflow-wrap: anywhere;
 }
+.owner-timeline-body bdi { overflow-wrap: anywhere; }
 
 .owner-timeline-title {
   font-weight: var(--fw-semibold);
