@@ -1,0 +1,42 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# ci-visual-r373.yaml — the r373 CI visual-smoke journey (student first).
+# The bash driver (scripts/ci-visual-r373.sh) runs this, then interleave
+# adb steps (airplane toggles) and the uiautomator+pixel guards.
+# ENV: EMAIL, PASSWORD.
+# ═══════════════════════════════════════════════════════════════════════════
+appId: ly.ulara.app
+name: "r373 CI visual smoke — student: boot → login → dashboard"
+---
+- launchApp:
+    appId: ly.ulara.app
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "ابدأ الآن"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    text: "ابدأ الآن"
+- extendedWaitUntil:
+    visible:
+      text: "تسجيل الدخول"
+    timeout: 20000
+- tapOn:
+    id: "login-email"
+- inputText: "${EMAIL}"
+- tapOn:
+    id: "login-password"
+- inputText: "${PASSWORD}"
+- hideKeyboard
+- tapOn: "دخول"
+# the fresh-boot IME bounce (r372 item 08): a second launch re-forges the
+# task — the persisted session hydrates onto the role home.
+- launchApp:
+    appId: ly.ulara.app
+- extendedWaitUntil:
+    visible:
+      text: "أرقامك هذا الفصل"
+    timeout: 60000
