@@ -29,7 +29,7 @@
  */
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getToken, setToken } from "@/lib/tokenStorage";
+import { getToken, getTokenPatient, setToken } from "@/lib/tokenStorage";
 import { apiWithCookieCapture, post, registerAuthBridge, get as apiGet } from "@/api/client";
 import { queryClient } from "@/lib/queryClient";
 import { queryCachePersister } from "@/lib/resilience/persistence";
@@ -185,7 +185,16 @@ export const useSession = create<SessionState>((set, get) => ({
         set({ isHydrated: true });
         return;
       }
-      const [accessToken, refreshCookie, userJson, instId] = bounded;
+      const [accessToken, firstCookie, userJson, instId] = bounded;
+      // A stored profile with no readable refresh credential is the
+      // signature of a transient Keystore/Keychain miss, not a logout:
+      // re-read patiently before the first 401 can end the session.
+      const refreshCookie =
+        firstCookie || !userJson ? firstCookie : await getTokenPatient(KEY_REFRESH, 3, 300);
+      if (versionAtStart !== sessionWriteVersion) {
+        set({ isHydrated: true });
+        return;
+      }
       const user = userJson ? (JSON.parse(userJson) as AuthUser) : null;
       set({
         accessToken,

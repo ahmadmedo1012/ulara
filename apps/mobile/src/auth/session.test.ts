@@ -78,8 +78,8 @@ describe("R336 A1 — setSession commits the refresh cookie into state", () => {
     expect(useSession.getState().accessToken).toBe("fresh-at");
     // STORAGE — the half that always worked:
     await flushSessionPersistence();
-    expect(jest.mocked(SecureStore.setItemAsync)).toHaveBeenCalledWith("ula-mobile-refresh-cookie", "cookie-from-login");
-    expect(jest.mocked(SecureStore.setItemAsync)).toHaveBeenCalledWith("ula-mobile-access-token", "fresh-at");
+    expect(jest.mocked(SecureStore.setItemAsync)).toHaveBeenCalledWith("ula-mobile-refresh-cookie", "cookie-from-login", expect.anything());
+    expect(jest.mocked(SecureStore.setItemAsync)).toHaveBeenCalledWith("ula-mobile-access-token", "fresh-at", expect.anything());
   });
 
   it("a second login (re-login without logout) replaces the previous account's cookie", async () => {
