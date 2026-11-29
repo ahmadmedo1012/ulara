@@ -1,0 +1,43 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# verify-owner-countup.yaml — r372: OWNER login + the CountUp-fixed
+# dashboard, resilient to the fresh-boot IME bounce (the login transaction
+# completes and the session persists; a second launchApp re-fores the
+# task and hydrates straight onto the role home).
+# ═══════════════════════════════════════════════════════════════════════════
+appId: ly.ulara.app
+name: "r372 — owner: login → dashboard (bounce-resilient)"
+---
+- launchApp:
+    appId: ly.ulara.app
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "ابدأ الآن"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    text: "ابدأ الآن"
+- extendedWaitUntil:
+    visible:
+      text: "تسجيل الدخول"
+    timeout: 20000
+- tapOn:
+    id: "login-email"
+- inputText: "owner@test.ly"
+- tapOn:
+    id: "login-password"
+- inputText: "12345678"
+- hideKeyboard
+- tapOn: "دخول"
+# the fresh-boot bounce re-forging: a second launch brings the task
+# forward — the persisted session hydrates onto the role home.
+- launchApp:
+    appId: ly.ulara.app
+- extendedWaitUntil:
+    visible:
+      text: "لوحة التحكم"
+    timeout: 60000
+- takeScreenshot: OWNER-COUNTUP-DASH
