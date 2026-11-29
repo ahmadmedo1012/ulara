@@ -67,12 +67,21 @@ appId: ly.ulara.app
       visible: "Development Build"
     commands:
       - openLink: "ulara://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"
-      - tapOn:
-          text: "Continue"
-          optional: true
+      # the first bundle compile + device fetch is slow on the runner;
+      # wait for EITHER the app's CTA or the dev-client's first-run
+      # developer-menu sheet (run 46259879075 forensics: «Go home»,
+      # «Close», «Reload» — the sheet covers the app until closed).
+      - extendedWaitUntil:
+          visible: "ابدأ الآن|Go home"
+          timeout: 300000
+      - runFlow:
+          when:
+            visible: "Go home"
+          commands:
+            - tapOn: "Close"
       - extendedWaitUntil:
           visible: "ابدأ الآن"
-          timeout: 240000
+          timeout: 120000
 # System hardening (runs 43354154702 + 43361391615's forensics): the
 # emulator's LAUNCHER can ANR during the cold-start transition and its
 # dialog covers the app — AFTER a fixed optional tap evaluated. The
