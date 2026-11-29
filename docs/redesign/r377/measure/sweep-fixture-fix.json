@@ -1,0 +1,997 @@
+{
+ "round": "r376",
+ "generatedAt": "2026-11-29T17:34:23.278Z",
+ "base": "http://127.0.0.1:5311",
+ "matrix": "full",
+ "durationMs": 17371,
+ "cells": 46,
+ "totals": {
+  "P0": 0,
+  "P1": 4,
+  "P2": 32
+ },
+ "byRole": {
+  "STUDENT": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 12,
+   "cells": 16
+  },
+  "TEACHER": {
+   "P0": 0,
+   "P1": 4,
+   "P2": 8,
+   "cells": 8
+  },
+  "ADMIN": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 4,
+   "cells": 8
+  },
+  "guest": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 8,
+   "cells": 14
+  }
+ },
+ "byClass": {
+  "target-44": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 32
+  },
+  "cls": {
+   "P0": 0,
+   "P1": 4,
+   "P2": 0
+  }
+ },
+ "results": [
+  {
+   "route": "/training/intro",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/training/intro",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 2,
+    "h1": "المقدمة",
+    "cls": 0.0233,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/training/intro",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى المسارا 740×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 2,
+    "h1": "المقدمة",
+    "cls": 0.0235,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro/lesson/1",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/training/intro/lesson/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 1,
+    "h1": "مرحباً بمسار الإتقان",
+    "cls": 0.0234,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro/lesson/1",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/training/intro/lesson/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "1,240 نقطة إتقان — 150×36"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى المقدمة 1092×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 900,
+    "headings": 1,
+    "h1": "مرحباً بمسار الإتقان",
+    "cls": 0.0143,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/teacher/exams/1",
+   "role": "TEACHER",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/teacher/exams/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى بنك الأ 740×40"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "تصحيح 97×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 4,
+    "h1": "اختبار قصير — الوحدة الرابعة",
+    "cls": 0.0524,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/admin/permissions/1",
+   "role": "ADMIN",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/admin/permissions/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 8,
+    "h1": "سالم القرضابي",
+    "cls": 0.0118,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/admin/permissions/1",
+   "role": "ADMIN",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/admin/permissions/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى الأساتذ 1092×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 900,
+    "headings": 8,
+    "h1": "سالم القرضابي",
+    "cls": 0.0143,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 360,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2290,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0132,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 1024,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكليات 96×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1514,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0093,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 1920,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكليات 96×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1506,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0011,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/training/intro",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 2,
+    "h1": "المقدمة",
+    "cls": 0.0233,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/training/intro",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "1,240 نقطة إتقان — 150×36"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى المسارا 1092×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 900,
+    "headings": 2,
+    "h1": "المقدمة",
+    "cls": 0.0144,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro/lesson/1",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/training/intro/lesson/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 1,
+    "h1": "مرحباً بمسار الإتقان",
+    "cls": 0.0234,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/teacher/exams/1",
+   "role": "TEACHER",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/teacher/exams/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P1",
+     "klass": "cls",
+     "detail": "0.1225"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 4,
+    "h1": "اختبار قصير — الوحدة الرابعة",
+    "cls": 0.1225,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/teacher/exams/1",
+   "role": "TEACHER",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/teacher/exams/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى بنك الأ 740×40"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "تصحيح 97×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 4,
+    "h1": "اختبار قصير — الوحدة الرابعة",
+    "cls": 0.0524,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/admin/permissions/1",
+   "role": "ADMIN",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/admin/permissions/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 8,
+    "h1": "سالم القرضابي",
+    "cls": 0.0234,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/admin/permissions/1",
+   "role": "ADMIN",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/admin/permissions/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى الأساتذ 1092×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 900,
+    "headings": 8,
+    "h1": "سالم القرضابي",
+    "cls": 0.0143,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2242,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0014,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 1024,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكليات 96×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1514,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0093,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/training/intro",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 2,
+    "h1": "المقدمة",
+    "cls": 0.0234,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/training/intro",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "1,240 نقطة إتقان — 150×36"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى المسارا 1092×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 900,
+    "headings": 2,
+    "h1": "المقدمة",
+    "cls": 0.0143,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro/lesson/1",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/training/intro/lesson/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى المقدمة 740×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 1,
+    "h1": "مرحباً بمسار الإتقان",
+    "cls": 0.0235,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/teacher/exams/1",
+   "role": "TEACHER",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/teacher/exams/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P1",
+     "klass": "cls",
+     "detail": "0.1225"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 4,
+    "h1": "اختبار قصير — الوحدة الرابعة",
+    "cls": 0.1225,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/teacher/exams/1",
+   "role": "TEACHER",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/teacher/exams/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى بنك الأ 1092×40"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "تصحيح 97×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 900,
+    "headings": 4,
+    "h1": "اختبار قصير — الوحدة الرابعة",
+    "cls": 0.0144,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/admin/permissions/1",
+   "role": "ADMIN",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/admin/permissions/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 8,
+    "h1": "سالم القرضابي",
+    "cls": 0.0238,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2418,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0233,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2242,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0118,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكليات 96×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1482,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0017,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/training/intro",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 2,
+    "h1": "المقدمة",
+    "cls": 0.0238,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro/lesson/1",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/training/intro/lesson/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 1,
+    "h1": "مرحباً بمسار الإتقان",
+    "cls": 0.0233,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro/lesson/1",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/training/intro/lesson/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى المقدمة 740×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 1,
+    "h1": "مرحباً بمسار الإتقان",
+    "cls": 0.0235,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/teacher/exams/1",
+   "role": "TEACHER",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/teacher/exams/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P1",
+     "klass": "cls",
+     "detail": "0.1008"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 4,
+    "h1": "اختبار قصير — الوحدة الرابعة",
+    "cls": 0.1008,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/teacher/exams/1",
+   "role": "TEACHER",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/teacher/exams/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى بنك الأ 1092×40"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "تصحيح 97×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 900,
+    "headings": 4,
+    "h1": "اختبار قصير — الوحدة الرابعة",
+    "cls": 0.0074,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/admin/permissions/1",
+   "role": "ADMIN",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/admin/permissions/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى الأساتذ 740×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 8,
+    "h1": "سالم القرضابي",
+    "cls": 0.0118,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2418,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0118,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكليات 96×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 2044,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكليات 96×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1482,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0017,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/training/intro",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى المسارا 740×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 2,
+    "h1": "المقدمة",
+    "cls": 0.0235,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro/lesson/1",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/training/intro/lesson/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 1,
+    "h1": "مرحباً بمسار الإتقان",
+    "cls": 0.0233,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/training/intro/lesson/1",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/training/intro/lesson/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "1,240 نقطة إتقان — 150×36"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى المقدمة 1092×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 900,
+    "headings": 1,
+    "h1": "مرحباً بمسار الإتقان",
+    "cls": 0.0143,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/teacher/exams/1",
+   "role": "TEACHER",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/teacher/exams/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P1",
+     "klass": "cls",
+     "detail": "0.1008"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 4,
+    "h1": "اختبار قصير — الوحدة الرابعة",
+    "cls": 0.1008,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/admin/permissions/1",
+   "role": "ADMIN",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/admin/permissions/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 8,
+    "h1": "سالم القرضابي",
+    "cls": 0.0233,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/admin/permissions/1",
+   "role": "ADMIN",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/admin/permissions/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "العودة إلى الأساتذ 740×40"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "headings": 8,
+    "h1": "سالم القرضابي",
+    "cls": 0.0235,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 360,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2290,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكليات 96×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 2044,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0048,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/colleges/1",
+   "role": "guest",
+   "width": 1920,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكليات 96×36"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1506,
+    "headings": 4,
+    "h1": "كلية الهندسة",
+    "cls": 0.0011,
+    "fontsOk": true
+   }
+  }
+ ]
+}

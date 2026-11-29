@@ -1,0 +1,2087 @@
+{
+ "round": "r377",
+ "instrument": "cls-probe",
+ "label": "before",
+ "generatedAt": "2026-11-29T14:08:38.226Z",
+ "base": "http://127.0.0.1:5311",
+ "browser": "chromium",
+ "theme": "light",
+ "viewportSpec": "390x844,768x1024,1440x900",
+ "runsPerCell": 3,
+ "durationMs": 38390,
+ "cells": [
+  {
+   "route": "/colleges/1",
+   "raw": "/colleges/:id",
+   "role": "guest",
+   "viewport": "390x844",
+   "theme": "light",
+   "run": 1,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.2683,
+   "overflow": 0,
+   "scrollHeight": 1701,
+   "fontsOk": true,
+   "h1": "",
+   "skeleton": {
+    "h": 1018,
+    "cls": "page",
+    "seenAt": 710,
+    "goneAt": 1894
+   },
+   "shifts": [
+    {
+     "t": 1888,
+     "value": 0.2449,
+     "sources": [
+      {
+       "name": "footer.w369-footer",
+       "prev": {
+        "t": 0,
+        "b": 0,
+        "h": 0,
+        "w": 0
+       },
+       "cur": {
+        "t": 591,
+        "b": 844,
+        "h": 253,
+        "w": 390
+       }
+      }
+     ]
+    },
+    {
+     "t": 430,
+     "value": 0.0118,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 390
+       }
+      }
+     ]
+    },
+    {
+     "t": 368,
+     "value": 0.0115,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 501 (Not Implemented)"
+   ],
+   "apiGaps": [
+    "501 /api/v1/colleges/1"
+   ],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/colleges/1",
+   "raw": "/colleges/:id",
+   "role": "guest",
+   "viewport": "390x844",
+   "theme": "light",
+   "run": 2,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.2686,
+   "overflow": 0,
+   "scrollHeight": 1701,
+   "fontsOk": true,
+   "h1": "",
+   "skeleton": {
+    "h": 1018,
+    "cls": "page",
+    "seenAt": 855,
+    "goneAt": 1912
+   },
+   "shifts": [
+    {
+     "t": 1932,
+     "value": 0.2449,
+     "sources": [
+      {
+       "name": "footer.w369-footer",
+       "prev": {
+        "t": 0,
+        "b": 0,
+        "h": 0,
+        "w": 0
+       },
+       "cur": {
+        "t": 591,
+        "b": 844,
+        "h": 253,
+        "w": 390
+       }
+      }
+     ]
+    },
+    {
+     "t": 349,
+     "value": 0.0118,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 390
+       }
+      }
+     ]
+    },
+    {
+     "t": 286,
+     "value": 0.0115,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       }
+      }
+     ]
+    },
+    {
+     "t": 1980,
+     "value": 0.0002,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 253,
+        "b": 288,
+        "h": 35,
+        "w": 203
+       },
+       "cur": {
+        "t": 248,
+        "b": 283,
+        "h": 35,
+        "w": 187
+       }
+      },
+      {
+       "name": "h2.state-title",
+       "prev": {
+        "t": 248,
+        "b": 282,
+        "h": 34,
+        "w": 203
+       },
+       "cur": {
+        "t": 247,
+        "b": 283,
+        "h": 36,
+        "w": 187
+       }
+      }
+     ]
+    },
+    {
+     "t": 1992,
+     "value": 0.0001,
+     "sources": [
+      {
+       "name": "h2.state-title",
+       "prev": {
+        "t": 247,
+        "b": 283,
+        "h": 36,
+        "w": 187
+       },
+       "cur": {
+        "t": 247,
+        "b": 283,
+        "h": 36,
+        "w": 180
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 501 (Not Implemented)"
+   ],
+   "apiGaps": [
+    "501 /api/v1/colleges/1"
+   ],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/colleges/1",
+   "raw": "/colleges/:id",
+   "role": "guest",
+   "viewport": "390x844",
+   "theme": "light",
+   "run": 3,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.2686,
+   "overflow": 0,
+   "scrollHeight": 1701,
+   "fontsOk": true,
+   "h1": "",
+   "skeleton": {
+    "h": 1018,
+    "cls": "page",
+    "seenAt": 789,
+    "goneAt": 1821
+   },
+   "shifts": [
+    {
+     "t": 1840,
+     "value": 0.2449,
+     "sources": [
+      {
+       "name": "footer.w369-footer",
+       "prev": {
+        "t": 0,
+        "b": 0,
+        "h": 0,
+        "w": 0
+       },
+       "cur": {
+        "t": 591,
+        "b": 844,
+        "h": 253,
+        "w": 390
+       }
+      }
+     ]
+    },
+    {
+     "t": 348,
+     "value": 0.0118,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 390
+       }
+      }
+     ]
+    },
+    {
+     "t": 233,
+     "value": 0.0115,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       }
+      }
+     ]
+    },
+    {
+     "t": 1863,
+     "value": 0.0003,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 253,
+        "b": 288,
+        "h": 35,
+        "w": 203
+       },
+       "cur": {
+        "t": 248,
+        "b": 283,
+        "h": 35,
+        "w": 180
+       }
+      },
+      {
+       "name": "h2.state-title",
+       "prev": {
+        "t": 248,
+        "b": 282,
+        "h": 34,
+        "w": 203
+       },
+       "cur": {
+        "t": 247,
+        "b": 283,
+        "h": 36,
+        "w": 180
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 501 (Not Implemented)"
+   ],
+   "apiGaps": [
+    "501 /api/v1/colleges/1"
+   ],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/colleges/1",
+   "raw": "/colleges/:id",
+   "role": "guest",
+   "viewport": "768x1024",
+   "theme": "light",
+   "run": 1,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.2344,
+   "overflow": 0,
+   "scrollHeight": 1712,
+   "fontsOk": false,
+   "h1": "",
+   "skeleton": {
+    "h": 1082,
+    "cls": "page",
+    "seenAt": 778,
+    "goneAt": 1901
+   },
+   "shifts": [
+    {
+     "t": 1898,
+     "value": 0.215,
+     "sources": [
+      {
+       "name": "footer.w369-footer",
+       "prev": {
+        "t": 0,
+        "b": 0,
+        "h": 0,
+        "w": 0
+       },
+       "cur": {
+        "t": 683,
+        "b": 1024,
+        "h": 341,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 345,
+     "value": 0.0098,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 202,
+     "value": 0.0096,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 501 (Not Implemented)"
+   ],
+   "apiGaps": [
+    "501 /api/v1/colleges/1"
+   ],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/colleges/1",
+   "raw": "/colleges/:id",
+   "role": "guest",
+   "viewport": "768x1024",
+   "theme": "light",
+   "run": 2,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.2249,
+   "overflow": 0,
+   "scrollHeight": 1712,
+   "fontsOk": true,
+   "h1": "",
+   "skeleton": {
+    "h": 1082,
+    "cls": "page",
+    "seenAt": 425,
+    "goneAt": 1477
+   },
+   "shifts": [
+    {
+     "t": 1487,
+     "value": 0.215,
+     "sources": [
+      {
+       "name": "footer.w369-footer",
+       "prev": {
+        "t": 0,
+        "b": 0,
+        "h": 0,
+        "w": 0
+       },
+       "cur": {
+        "t": 683,
+        "b": 1024,
+        "h": 341,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 211,
+     "value": 0.0098,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 1515,
+     "value": 0.0001,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 301,
+        "b": 336,
+        "h": 35,
+        "w": 203
+       },
+       "cur": {
+        "t": 296,
+        "b": 331,
+        "h": 35,
+        "w": 180
+       }
+      },
+      {
+       "name": "h2.state-title",
+       "prev": {
+        "t": 296,
+        "b": 330,
+        "h": 34,
+        "w": 203
+       },
+       "cur": {
+        "t": 295,
+        "b": 331,
+        "h": 36,
+        "w": 180
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 501 (Not Implemented)"
+   ],
+   "apiGaps": [
+    "501 /api/v1/colleges/1"
+   ],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/colleges/1",
+   "raw": "/colleges/:id",
+   "role": "guest",
+   "viewport": "768x1024",
+   "theme": "light",
+   "run": 3,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.2345,
+   "overflow": 0,
+   "scrollHeight": 1712,
+   "fontsOk": true,
+   "h1": "",
+   "skeleton": {
+    "h": 1082,
+    "cls": "page",
+    "seenAt": 657,
+    "goneAt": 1715
+   },
+   "shifts": [
+    {
+     "t": 1741,
+     "value": 0.215,
+     "sources": [
+      {
+       "name": "footer.w369-footer",
+       "prev": {
+        "t": 0,
+        "b": 0,
+        "h": 0,
+        "w": 0
+       },
+       "cur": {
+        "t": 683,
+        "b": 1024,
+        "h": 341,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 315,
+     "value": 0.0098,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 214,
+     "value": 0.0096,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       }
+      }
+     ]
+    },
+    {
+     "t": 1836,
+     "value": 0.0001,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 301,
+        "b": 336,
+        "h": 35,
+        "w": 203
+       },
+       "cur": {
+        "t": 296,
+        "b": 331,
+        "h": 35,
+        "w": 180
+       }
+      },
+      {
+       "name": "h2.state-title",
+       "prev": {
+        "t": 296,
+        "b": 330,
+        "h": 34,
+        "w": 203
+       },
+       "cur": {
+        "t": 295,
+        "b": 331,
+        "h": 36,
+        "w": 180
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 501 (Not Implemented)"
+   ],
+   "apiGaps": [
+    "501 /api/v1/colleges/1"
+   ],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/colleges/1",
+   "raw": "/colleges/:id",
+   "role": "guest",
+   "viewport": "1440x900",
+   "theme": "light",
+   "run": 1,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.1013,
+   "overflow": 0,
+   "scrollHeight": 1072,
+   "fontsOk": false,
+   "h1": "",
+   "skeleton": {
+    "h": 860,
+    "cls": "page",
+    "seenAt": 931,
+    "goneAt": 2024
+   },
+   "shifts": [
+    {
+     "t": 2084,
+     "value": 0.0874,
+     "sources": [
+      {
+       "name": "footer.w369-footer",
+       "prev": {
+        "t": 0,
+        "b": 0,
+        "h": 0,
+        "w": 0
+       },
+       "cur": {
+        "t": 617,
+        "b": 900,
+        "h": 283,
+        "w": 1440
+       }
+      }
+     ]
+    },
+    {
+     "t": 360,
+     "value": 0.0069,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       },
+       "cur": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       }
+      }
+     ]
+    },
+    {
+     "t": 454,
+     "value": 0.0069,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       },
+       "cur": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1440
+       }
+      }
+     ]
+    },
+    {
+     "t": 998,
+     "value": 0,
+     "sources": [
+      {
+       "name": "nav.w369-nav-links.p369-nav-links",
+       "prev": {
+        "t": 16,
+        "b": 60,
+        "h": 44,
+        "w": 355
+       },
+       "cur": {
+        "t": 16,
+        "b": 60,
+        "h": 44,
+        "w": 356
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 501 (Not Implemented)"
+   ],
+   "apiGaps": [
+    "501 /api/v1/colleges/1"
+   ],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/colleges/1",
+   "raw": "/colleges/:id",
+   "role": "guest",
+   "viewport": "1440x900",
+   "theme": "light",
+   "run": 2,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0017,
+   "overflow": 0,
+   "scrollHeight": 1072,
+   "fontsOk": false,
+   "h1": "",
+   "skeleton": {
+    "h": 860,
+    "cls": "page",
+    "seenAt": 601,
+    "goneAt": 1769
+   },
+   "shifts": [
+    {
+     "t": 603,
+     "value": 0.0017,
+     "sources": [
+      {
+       "name": "a.w369-btn.w369-btn-primary",
+       "prev": {
+        "t": 0,
+        "b": 99,
+        "h": 99,
+        "w": 206
+       },
+       "cur": {
+        "t": 0,
+        "b": 99,
+        "h": 99,
+        "w": 219
+       }
+      },
+      {
+       "name": "nav.w369-nav-links.p369-nav-links",
+       "prev": {
+        "t": 16,
+        "b": 60,
+        "h": 44,
+        "w": 320
+       },
+       "cur": {
+        "t": 16,
+        "b": 60,
+        "h": 44,
+        "w": 356
+       }
+      },
+      {
+       "name": "div.theme-toggle",
+       "prev": {
+        "t": 12,
+        "b": 64,
+        "h": 52,
+        "w": 140
+       },
+       "cur": {
+        "t": 12,
+        "b": 64,
+        "h": 52,
+        "w": 140
+       }
+      },
+      {
+       "name": "a.w369-btn.w369-btn-ghost.w369-nav-login",
+       "prev": {
+        "t": 15,
+        "b": 61,
+        "h": 46,
+        "w": 138
+       },
+       "cur": {
+        "t": 15,
+        "b": 61,
+        "h": 46,
+        "w": 149
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 501 (Not Implemented)"
+   ],
+   "apiGaps": [
+    "501 /api/v1/colleges/1"
+   ],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/colleges/1",
+   "raw": "/colleges/:id",
+   "role": "guest",
+   "viewport": "1440x900",
+   "theme": "light",
+   "run": 3,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/colleges/1",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.1013,
+   "overflow": 0,
+   "scrollHeight": 1072,
+   "fontsOk": false,
+   "h1": "",
+   "skeleton": {
+    "h": 860,
+    "cls": "page",
+    "seenAt": 744,
+    "goneAt": 1828
+   },
+   "shifts": [
+    {
+     "t": 1822,
+     "value": 0.0874,
+     "sources": [
+      {
+       "name": "footer.w369-footer",
+       "prev": {
+        "t": 0,
+        "b": 0,
+        "h": 0,
+        "w": 0
+       },
+       "cur": {
+        "t": 617,
+        "b": 900,
+        "h": 283,
+        "w": 1440
+       }
+      }
+     ]
+    },
+    {
+     "t": 246,
+     "value": 0.0069,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       },
+       "cur": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       }
+      }
+     ]
+    },
+    {
+     "t": 376,
+     "value": 0.0069,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       },
+       "cur": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1440
+       }
+      }
+     ]
+    },
+    {
+     "t": 793,
+     "value": 0,
+     "sources": [
+      {
+       "name": "nav.w369-nav-links.p369-nav-links",
+       "prev": {
+        "t": 16,
+        "b": 60,
+        "h": 44,
+        "w": 355
+       },
+       "cur": {
+        "t": 16,
+        "b": 60,
+        "h": 44,
+        "w": 356
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 501 (Not Implemented)"
+   ],
+   "apiGaps": [
+    "501 /api/v1/colleges/1"
+   ],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "390x844",
+   "theme": "light",
+   "run": 1,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0236,
+   "overflow": 0,
+   "scrollHeight": 844,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 76,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 977,
+    "goneAt": 1501
+   },
+   "shifts": [
+    {
+     "t": 957,
+     "value": 0.0118,
+     "sources": [
+      {
+       "name": "html",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 390
+       }
+      }
+     ]
+    },
+    {
+     "t": 160,
+     "value": 0.0115,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       }
+      }
+     ]
+    },
+    {
+     "t": 1507,
+     "value": 0.0001,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 344,
+        "b": 365,
+        "h": 21,
+        "w": 20
+       },
+       "cur": {
+        "t": 344,
+        "b": 365,
+        "h": 21,
+        "w": 96
+       }
+      }
+     ]
+    },
+    {
+     "t": 1535,
+     "value": 0.0001,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 344,
+        "b": 365,
+        "h": 21,
+        "w": 96
+       },
+       "cur": {
+        "t": 344,
+        "b": 365,
+        "h": 21,
+        "w": 29
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "390x844",
+   "theme": "light",
+   "run": 2,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.012,
+   "overflow": 0,
+   "scrollHeight": 844,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 76,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 635,
+    "goneAt": 974
+   },
+   "shifts": [
+    {
+     "t": 626,
+     "value": 0.0118,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 390
+       }
+      }
+     ]
+    },
+    {
+     "t": 1075,
+     "value": 0.0001,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 344,
+        "b": 365,
+        "h": 21,
+        "w": 96
+       },
+       "cur": {
+        "t": 344,
+        "b": 365,
+        "h": 21,
+        "w": 29
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "390x844",
+   "theme": "light",
+   "run": 3,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0236,
+   "overflow": 0,
+   "scrollHeight": 844,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 848,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 1299,
+    "goneAt": 1686
+   },
+   "shifts": [
+    {
+     "t": 1292,
+     "value": 0.0118,
+     "sources": [
+      {
+       "name": "html",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 390
+       }
+      }
+     ]
+    },
+    {
+     "t": 476,
+     "value": 0.0115,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       },
+       "cur": {
+        "t": 0,
+        "b": 844,
+        "h": 844,
+        "w": 380
+       }
+      }
+     ]
+    },
+    {
+     "t": 1703,
+     "value": 0.0001,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 344,
+        "b": 365,
+        "h": 21,
+        "w": 20
+       },
+       "cur": {
+        "t": 344,
+        "b": 365,
+        "h": 21,
+        "w": 96
+       }
+      }
+     ]
+    },
+    {
+     "t": 1721,
+     "value": 0.0001,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 344,
+        "b": 365,
+        "h": 21,
+        "w": 96
+       },
+       "cur": {
+        "t": 344,
+        "b": 365,
+        "h": 21,
+        "w": 29
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "768x1024",
+   "theme": "light",
+   "run": 1,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.022,
+   "overflow": 0,
+   "scrollHeight": 1024,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 76,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 494,
+    "goneAt": 649
+   },
+   "shifts": [
+    {
+     "t": 484,
+     "value": 0.0098,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 181,
+     "value": 0.0096,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       }
+      }
+     ]
+    },
+    {
+     "t": 664,
+     "value": 0.0013,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 324,
+        "b": 345,
+        "h": 21,
+        "w": 20
+       },
+       "cur": {
+        "t": 324,
+        "b": 345,
+        "h": 21,
+        "w": 240
+       }
+      }
+     ]
+    },
+    {
+     "t": 673,
+     "value": 0.0013,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 324,
+        "b": 345,
+        "h": 21,
+        "w": 240
+       },
+       "cur": {
+        "t": 324,
+        "b": 345,
+        "h": 21,
+        "w": 29
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "768x1024",
+   "theme": "light",
+   "run": 2,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0217,
+   "overflow": 0,
+   "scrollHeight": 1024,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 76,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 220,
+    "goneAt": 310
+   },
+   "shifts": [
+    {
+     "t": 210,
+     "value": 0.0098,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 49,
+     "value": 0.0096,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       }
+      }
+     ]
+    },
+    {
+     "t": 323,
+     "value": 0.0012,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 20
+       },
+       "cur": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 230
+       }
+      }
+     ]
+    },
+    {
+     "t": 355,
+     "value": 0.001,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 324,
+        "b": 345,
+        "h": 21,
+        "w": 221
+       },
+       "cur": {
+        "t": 324,
+        "b": 345,
+        "h": 21,
+        "w": 29
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "768x1024",
+   "theme": "light",
+   "run": 3,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0218,
+   "overflow": 0,
+   "scrollHeight": 1024,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 76,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 169,
+    "goneAt": 253
+   },
+   "shifts": [
+    {
+     "t": 170,
+     "value": 0.0098,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 768
+       }
+      }
+     ]
+    },
+    {
+     "t": 46,
+     "value": 0.0096,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       },
+       "cur": {
+        "t": 0,
+        "b": 1024,
+        "h": 1024,
+        "w": 758
+       }
+      }
+     ]
+    },
+    {
+     "t": 265,
+     "value": 0.0012,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 20
+       },
+       "cur": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 230
+       }
+      }
+     ]
+    },
+    {
+     "t": 282,
+     "value": 0.0012,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 230
+       },
+       "cur": {
+        "t": 325,
+        "b": 346,
+        "h": 21,
+        "w": 29
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "1440x900",
+   "theme": "light",
+   "run": 1,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0145,
+   "overflow": 0,
+   "scrollHeight": 900,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 77,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 145,
+    "goneAt": 209
+   },
+   "shifts": [
+    {
+     "t": 52,
+     "value": 0.0069,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       },
+       "cur": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       }
+      }
+     ]
+    },
+    {
+     "t": 139,
+     "value": 0.0069,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       },
+       "cur": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1440
+       }
+      }
+     ]
+    },
+    {
+     "t": 205,
+     "value": 0.0005,
+     "sources": [
+      {
+       "name": "div.sidebar-footer",
+       "prev": {
+        "t": 771,
+        "b": 888,
+        "h": 117,
+        "w": 239
+       },
+       "cur": {
+        "t": 744,
+        "b": 888,
+        "h": 144,
+        "w": 239
+       }
+      }
+     ]
+    },
+    {
+     "t": 213,
+     "value": 0.0001,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 363,
+        "b": 385,
+        "h": 22,
+        "w": 20
+       },
+       "cur": {
+        "t": 363,
+        "b": 385,
+        "h": 22,
+        "w": 99
+       }
+      }
+     ]
+    },
+    {
+     "t": 262,
+     "value": 0.0001,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 362,
+        "b": 384,
+        "h": 22,
+        "w": 99
+       },
+       "cur": {
+        "t": 362,
+        "b": 384,
+        "h": 22,
+        "w": 30
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "1440x900",
+   "theme": "light",
+   "run": 2,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0154,
+   "overflow": 0,
+   "scrollHeight": 900,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 77,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 155,
+    "goneAt": 215
+   },
+   "shifts": [
+    {
+     "t": 33,
+     "value": 0.0069,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       },
+       "cur": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       }
+      }
+     ]
+    },
+    {
+     "t": 149,
+     "value": 0.0069,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       },
+       "cur": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1440
+       }
+      }
+     ]
+    },
+    {
+     "t": 210,
+     "value": 0.0005,
+     "sources": [
+      {
+       "name": "div.sidebar-footer",
+       "prev": {
+        "t": 771,
+        "b": 888,
+        "h": 117,
+        "w": 239
+       },
+       "cur": {
+        "t": 744,
+        "b": 888,
+        "h": 144,
+        "w": 239
+       }
+      }
+     ]
+    },
+    {
+     "t": 222,
+     "value": 0.0005,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 363,
+        "b": 385,
+        "h": 22,
+        "w": 20
+       },
+       "cur": {
+        "t": 363,
+        "b": 385,
+        "h": 22,
+        "w": 228
+       }
+      }
+     ]
+    },
+    {
+     "t": 234,
+     "value": 0.0005,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 362,
+        "b": 384,
+        "h": 22,
+        "w": 228
+       },
+       "cur": {
+        "t": 362,
+        "b": 384,
+        "h": 22,
+        "w": 30
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": false
+  },
+  {
+   "route": "/student/courses/offr_e2e_algorithms",
+   "raw": "/student/courses/:offeringId",
+   "role": "STUDENT",
+   "viewport": "1440x900",
+   "theme": "light",
+   "run": 3,
+   "label": "before",
+   "finalUrl": "http://127.0.0.1:5311/student/courses/offr_e2e_algorithms",
+   "bounced": false,
+   "loadError": "",
+   "cls": 0.0144,
+   "overflow": 0,
+   "scrollHeight": 900,
+   "fontsOk": true,
+   "h1": "مقدمة في الخوارزميات",
+   "skeleton": {
+    "h": 77,
+    "cls": "course-continue r305s-next r305c-continue flex flex-wrap items-center justify-between gap-4",
+    "seenAt": 148,
+    "goneAt": 215
+   },
+   "shifts": [
+    {
+     "t": 54,
+     "value": 0.0069,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       },
+       "cur": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       }
+      }
+     ]
+    },
+    {
+     "t": 149,
+     "value": 0.0069,
+     "sources": [
+      {
+       "name": "div.ula-boot-plate.is-done",
+       "prev": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1430
+       },
+       "cur": {
+        "t": 0,
+        "b": 900,
+        "h": 900,
+        "w": 1440
+       }
+      }
+     ]
+    },
+    {
+     "t": 211,
+     "value": 0.0005,
+     "sources": [
+      {
+       "name": "div.sidebar-footer",
+       "prev": {
+        "t": 771,
+        "b": 888,
+        "h": 117,
+        "w": 239
+       },
+       "cur": {
+        "t": 744,
+        "b": 888,
+        "h": 144,
+        "w": 239
+       }
+      }
+     ]
+    },
+    {
+     "t": 222,
+     "value": 0,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 363,
+        "b": 385,
+        "h": 22,
+        "w": 20
+       },
+       "cur": {
+        "t": 363,
+        "b": 385,
+        "h": 22,
+        "w": 60
+       }
+      }
+     ]
+    },
+    {
+     "t": 269,
+     "value": 0,
+     "sources": [
+      {
+       "name": "#text",
+       "prev": {
+        "t": 362,
+        "b": 384,
+        "h": 22,
+        "w": 60
+       },
+       "cur": {
+        "t": 362,
+        "b": 384,
+        "h": 22,
+        "w": 30
+       }
+      }
+     ]
+    }
+   ],
+   "consoleErrors": [],
+   "apiGaps": [],
+   "reserveCssApplied": false
+  }
+ ]
+}

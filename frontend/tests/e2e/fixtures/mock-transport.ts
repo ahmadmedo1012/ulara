@@ -500,6 +500,37 @@ export function standardRoutes(): MockRouteDef[] {
      * what the journey pins) — the ai-assistant spec installs its own
      * stateful handler, exactly like every other mutating journey. */
     /* ── end AI fixtures (A3) ────────────────────────────────── */
+    /* ── r377 A (quality-measure): the sweep-param fixtures ────
+     * The r376 whole-product sweep resolves routes.ts/App.tsx :params
+     * through its PARAMS table (sweep.impl.mts): slug=intro, id=1,
+     * templateId=1, lessonId=1. Four endpoints the corpus did not
+     * model answered loud 501s on five routes (/training/intro,
+     * /training/intro/lesson/1, /teacher/exams/1,
+     * /admin/permissions/1, /colleges/1) — 46 console-error cells in
+     * the r376 report. These literal-id routes close the gap the same
+     * way the existing corpus does (tpl_e2e_quiz4, clg_e2e_eng,
+     * usr_e2e_teacher): one coherent payload per id the sweep asks
+     * for. NOTE the study-plan sibling above and the eng college
+     * above — these mirror their shapes; the lesson id IS '1'
+     * because the lesson page finds its lesson inside the track
+     * detail by id (TrainingPages.tsx). Placed AFTER the specific
+     * routes so nothing shadows (esp. /colleges/leaderboard). */
+    { method: 'GET', path: '/training/tracks/intro', json: ok({
+      id: 'track_intro', slug: 'intro', title: 'المقدمة', summary: 'تهيئة مسار الإتقان وأدوات الدراسة الأولى',
+      category: 'ONBOARDING', level: 'BEGINNER', estMinutes: 10, pointsAward: 20, enrolled: true, isCompleted: false,
+      lessons: [{ id: '1', order: 1, title: 'مرحباً بمسار الإتقان', contentMarkdown: 'حدّد أولويات هذا الأسبوع وابدأ بأول محطة.',
+        estMinutes: 10, pointsAward: 20, isCompleted: false }],
+    }) },
+    { method: 'GET', path: '/exams/templates/1', json: ok({ ...(MODERATION_TEMPLATES.tpl_e2e_quiz4 as Record<string, unknown>), id: '1' }) },
+    { method: 'GET', path: '/admin/users/1/permissions', json: ok({
+      user: { ...ADMIN_USER, id: '1', scopeFaculty: null }, overrides: [],
+      effective: myPermissions('ADMIN').capabilities, roleDefaults: myPermissions('ADMIN').roleDefaults,
+    }) },
+    { method: 'GET', path: '/colleges/1', json: ok({
+      id: '1', name: 'كلية الهندسة', nameEn: 'Engineering', city: 'افتراضي',
+      stats: { departmentCount: 3, studentCount: 420, teacherCount: 28, courseCount: 12 },
+      departments: [], leadership: [], topStudents: [], announcements: [], upcomingEvents: [], upcomingLive: [], activeCompetitions: [],
+    }) },
   ];
 }
 
