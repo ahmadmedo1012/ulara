@@ -36,13 +36,14 @@
     font-weight: 600;
     text-decoration: none;
     border-block-end: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-    /* r359 A1 §C — the painted 44px tap floor (the layout rhythm never
-       moves). The r360 merge drops the pre-r359 padding-block-end
-       underline offset: the r359 shorthand already won the cascade, so
-       the rendered box is unchanged (14px both sides, the underline
-       rides the floor's edge). */
-    padding-block: 14px; /* spacing-gate: allow — the painted 44px tap floor: the sp-3/sp-4 half-step, rhythm-safe */
-    margin-block: -14px; /* spacing-gate: allow — the tap floor's offsetting bleed, keeps the rhythm */
+    /* r376 R1 — the r359 painted 44px tap floor is gone from INLINE links.
+       Its +/-14px padding/margin bleed painted a box taller than a text
+       line, so two legal links that wrapped onto consecutive lines at 320
+       overlapped each other's hit area (the owner's /about finding, 2).
+       WCAG 2.5.8 exempts targets inside a sentence, and the underline now
+       sits on the text box's own edge — the rhythm is untouched. */
+    padding-block: 0;
+    margin-block: 0;
   }
 
   /* ══ 2 · THE LIST — the policy sheet's ruled prose ═══════════════ */

@@ -171,6 +171,9 @@ function BottomStackDemo(): React.JSX.Element {
         </Button>
         <span className="r323d-readout" dir="ltr">total {total}px</span>
       </div>
+      {/* r376 R1 — the specimen is contained: a fixed banner at the
+          viewport bottom covered the modal demo's close button. */}
+      <div className="r323d-stack-stage">
       {banner && (
         <div ref={bannerRef} className="r323d-stackdemo-banner">
           <span>لافتة الموافقة — المقعد الأساسي للكومة (offset 0).</span>
@@ -188,6 +191,7 @@ function BottomStackDemo(): React.JSX.Element {
           أبلغ
         </button>
       )}
+      </div>
     </div>
   );
 }

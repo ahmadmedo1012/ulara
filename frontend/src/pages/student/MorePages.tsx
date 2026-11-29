@@ -161,7 +161,7 @@ export function GamificationPage() {
         items={[
           {
             index: '01',
-            caption: 'XP',
+            caption: 'نقاط الإتقان',
             label: 'نقاط الإنجاز',
             value: xp ?? 0,
             empty: xp === null,

@@ -34,6 +34,11 @@
   inset: 0;
   pointer-events: none;
   z-index: 399; /* below --z-modal/--z-toast, above --z-sheet and content */
+  /* r376 R1 — a transformed descendant of a fixed layer still feeds the
+     document's scrollable overflow. The readout parks itself at -10000px
+     when hidden, so /__design measured +25px of phantom width after a
+     scroll walk. `clip` keeps every decorative child inside the layer. */
+  overflow: clip;
 }
 
 /* ── dot (anchor is positioned by JS translate3d every frame) ─────── */

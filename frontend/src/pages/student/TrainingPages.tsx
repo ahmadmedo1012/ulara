@@ -152,11 +152,11 @@ export default function TrainingCatalogPage() {
             },
             {
               index: '02',
-              caption: 'BADGES',
-              label: 'الأوسمة',
+              caption: 'ACHIEVEMENTS',
+              label: 'الإنجازات',
               value: me.badgeCount,
               delta: badgesQ.data
-                ? `من ${countAr(badgesQ.data.length, ['وسام واحد', 'وسامين', 'أوسمة', 'وساماً'])} في المنصة`
+                ? `من ${countAr(badgesQ.data.length, ['إنجاز واحد', 'إنجازين', 'إنجازات', 'إنجازاً'])} في المنصة`
                 : 'في مسارات التطوير الذاتي',
             },
             {
@@ -588,7 +588,7 @@ export function TrainingLessonPage() {
       if (res.newlyCompleted) {
         setFeedback({
           ok: true,
-          msg: `أحسنت! حصلت على ${pointsAr(res.pointsAwarded)}.`,
+          msg: `تمّ — حصلت على ${pointsAr(res.pointsAwarded)}.`,
           reward: {
             points: res.pointsAwarded,
             level: res.level.level,
@@ -674,7 +674,7 @@ export function TrainingLessonPage() {
                         color: `color-mix(in srgb, ${TIER_COLOR[feedback.reward.tier]} 60%, var(--text))`,
                       }}
                     >
-                      المستوى <bdi>{feedback.reward.level}</bdi>
+                      المحطة <bdi>{feedback.reward.level}</bdi>
                     </span>
                   </>
                 )}
@@ -726,7 +726,7 @@ export function TrainingLessonPage() {
 /* ═══════════════ Achievements ═══════════════ */
 type AchTab = 'badges' | 'certs' | 'leaderboard';
 const ACH_TABS: Array<{ key: AchTab; label: string; icon: typeof Award }> = [
-  { key: 'badges', label: 'الأوسمة', icon: Award },
+  { key: 'badges', label: 'الإنجازات', icon: Award },
   { key: 'certs', label: 'الشهادات', icon: Medal },
   { key: 'leaderboard', label: 'الترتيب', icon: Crown },
 ];
@@ -828,10 +828,10 @@ export function AchievementsPage() {
               },
               {
                 index: '02',
-                caption: 'BADGES',
+                caption: 'ACHIEVEMENTS',
                 label: 'الأوسمة المحقّقة',
                 value: me.badgeCount,
-                delta: badgesQ.data ? `من ${countAr(badgesQ.data.length, ['وسام واحد', 'وسامين', 'أوسمة', 'وساماً'])}` : undefined,
+                delta: badgesQ.data ? `من ${countAr(badgesQ.data.length, ['إنجاز واحد', 'إنجازين', 'إنجازات', 'إنجازاً'])}` : undefined,
               },
               {
                 index: '03',
@@ -858,7 +858,7 @@ export function AchievementsPage() {
                empty region — the hatched EmptyCell (same copy + action). */
             <EmptyCell
               label="لا توجد أوسمة بعد"
-              note="ابدأ بدروس التطوير الذاتي لتحصد أول وسام."
+              note="ابدأ بدروس التطوير الذاتي لتحقق أول إنجاز."
               action={<Link to="/training" className="btn primary sm">تصفح المسارات</Link>}
             />
           ) : (

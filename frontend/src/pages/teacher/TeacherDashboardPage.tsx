@@ -466,7 +466,7 @@ export function TeacherDashboardPage() {
           empty={
             <EmptyState
               icon={CheckCircle2}
-              title="لا متطلبات الآن — أحسنت!"
+              title="لا متطلبات الآن."
               action={
                 <Link to="/teacher/intelligence" className="btn outline sm">
                   <Icon icon={Users} size={13} />

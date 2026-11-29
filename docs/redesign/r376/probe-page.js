@@ -1,0 +1,186 @@
+/**
+ * r376 sweep — the in-page probe. Plain JS, called as `(${src})(width)`.
+ *
+ * It returns, for one rendered page:
+ *   overflow          px of horizontal document overflow
+ *   scrollHeight      document height (the phone-length metric)
+ *   textOverText[]    two visible text runs whose LINE boxes intersect
+ *   covered[]         a control under a fixed layer (nav/toast/banner)
+ *   small24[]         a target below WCAG 2.2 AA (24px)
+ *   small44[]         a target below the round-1 floor (44px)
+ *   unnamedIcon[]     an icon-only control with no accessible name
+ *   crash[]           NaN / undefined / [object Object] reaching the DOM
+ *   mixedNumerals[]   Arabic-Indic and Latin digits in one string
+ *   percentOdd[]      %٪ doubled, orphan ٪, or «-0»
+ *   headings, h1[]    the outline, so a page with none is visible
+ *   fontsOk           document.fonts.status === 'loaded'
+ *   cls               cumulative layout shift (hadRecentInput excluded)
+ *
+ * Ported from docs/redesign/r369/audit-authed.mjs (the r369 instruments are
+ * the authority on what "overlap" means: leaf text LINE boxes clipped to
+ * their scrollport, fixed layers only for the covering check, WCAG 2.5.8's
+ * inline-text exemption for target size).
+ */
+(function r376Probe(width) {
+  const out = {
+    overflow: 0,
+    scrollHeight: 0,
+    textOverText: [],
+    covered: [],
+    small24: [],
+    small44: [],
+    unnamedIcon: [],
+    crash: [],
+    mixedNumerals: [],
+    percentOdd: [],
+    headings: 0,
+    h1: [],
+    fontsOk: true,
+    cls: 0,
+  };
+  out.cls = Number((window.__r376cls || 0).toFixed(4));
+  out.scrollHeight = document.documentElement.scrollHeight;
+  out.overflow = Math.max(0, document.documentElement.scrollWidth - width);
+
+  const area = (a, b) =>
+    Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+    Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
+  /* ── text nodes, clipped to their scrollport, as LINE boxes ───── */
+  const text = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let guard = 0;
+  while (walker.nextNode() && guard < 2500) {
+    guard += 1;
+    const node = walker.currentNode;
+    const t = (node.textContent || '').trim();
+    if (t.length < 3) continue;
+    const el = node.parentElement;
+    if (!el) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) continue;
+    if (el.closest('.visually-hidden, [aria-hidden="true"], .sr-only, script, style')) continue;
+    const closed = el.closest('details:not([open])');
+    if (closed && !el.closest('summary')) continue;
+    let r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) continue;
+    let sc = el.parentElement;
+    while (sc) {
+      const ov = getComputedStyle(sc).overflowY;
+      if (ov === 'auto' || ov === 'scroll') {
+        const sr = sc.getBoundingClientRect();
+        r = new DOMRect(
+          Math.max(r.left, sr.left),
+          Math.max(r.top, sr.top),
+          Math.max(0, Math.min(r.right, sr.right) - Math.max(r.left, sr.left)),
+          Math.max(0, Math.min(r.bottom, sr.bottom) - Math.max(r.top, sr.top)),
+        );
+        break;
+      }
+      sc = sc.parentElement;
+    }
+    if (r.width < 8 || r.height < 8) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const lines = []
+      .concat(Array.from(range.getClientRects()))
+      .filter((q) => q.width >= 2 && q.height >= 2)
+      .map(
+        (q) =>
+          new DOMRect(
+            Math.max(q.left, r.left),
+            Math.max(q.top, r.top),
+            Math.max(0, Math.min(q.right, r.right) - Math.max(q.left, r.left)),
+            Math.max(0, Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top)),
+          ),
+      );
+    text.push({ el: el, r: r, lines: lines, t: t.slice(0, 28) });
+  }
+
+  for (let i = 0; i < text.length && out.textOverText.length < 6; i += 1) {
+    const a = text[i];
+    if (a.r.bottom < 0 || a.r.top > window.innerHeight * 4) continue;
+    for (let j = i + 1; j < text.length; j += 1) {
+      const b = text[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      if (b.r.bottom < 0 || b.r.top > window.innerHeight * 4) continue;
+      let hit = false;
+      for (const la of a.lines) {
+        for (const lb of b.lines) {
+          const ov = area(la, lb);
+          const min = Math.min(la.width * la.height, lb.width * lb.height);
+          if (min > 0 && ov / min > 0.35) hit = true;
+        }
+      }
+      if (hit) {
+        out.textOverText.push(a.t + ' ∩ ' + b.t);
+        break;
+      }
+    }
+  }
+
+  /* ── a fixed layer covering a control ─────────────────────────── */
+  const fixed = Array.from(document.querySelectorAll('body *')).filter((el) => {
+    const cs = getComputedStyle(el);
+    if (cs.position !== 'fixed') return false;
+    if (cs.pointerEvents === 'none' || cs.visibility === 'hidden') return false;
+    const r = el.getBoundingClientRect();
+    return r.height > 20 && r.width > 40;
+  });
+  const controls = Array.from(document.querySelectorAll('a, button, [role="button"]'));
+  for (const layer of fixed) {
+    const lr = layer.getBoundingClientRect();
+    for (const ctl of controls) {
+      if (layer.contains(ctl) || ctl.contains(layer)) continue;
+      const cr = ctl.getBoundingClientRect();
+      if (cr.width === 0 || cr.height === 0) continue;
+      if (cr.bottom < 0 || cr.top > window.innerHeight) continue;
+      if (area(lr, cr) / (cr.width * cr.height) > 0.25) {
+        out.covered.push(
+          String(ctl.textContent || ctl.className)
+            .trim()
+            .slice(0, 20) + ' under ' + String(layer.className).slice(0, 26),
+        );
+      }
+    }
+  }
+
+  /* ── target size (WCAG 2.2 AA 24px; round-1 floor 44px as P2) ─── */
+  for (const ctl of controls) {
+    const r = ctl.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    const cs = getComputedStyle(ctl);
+    if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+    if (ctl.closest('p, li, .visually-hidden, [aria-hidden="true"]')) continue;
+    const label = (ctl.getAttribute('aria-label') || ctl.textContent || '').trim();
+    if (!label && !ctl.querySelector('svg,img')) continue;
+    if (!label) out.unnamedIcon.push(String(ctl.className).slice(0, 30) || ctl.tagName);
+    const inline = cs.display === 'inline' && ctl.closest('p, li, td');
+    if (inline) continue;
+    const name = label.slice(0, 18) || ctl.tagName;
+    if (r.height < 24 || r.width < 24) out.small24.push(name + ' ' + Math.round(r.width) + '×' + Math.round(r.height));
+    else if (r.height < 44 || (r.width < 44 && !label)) out.small44.push(name + ' ' + Math.round(r.width) + '×' + Math.round(r.height));
+  }
+
+  /* ── headings + numerals ──────────────────────────────────────── */
+  out.headings = document.querySelectorAll('h1,h2,h3,h4,h5,h6').length;
+  out.h1 = Array.from(document.querySelectorAll('h1')).map((h) => (h.textContent || '').trim().slice(0, 40));
+
+  const ARABIC_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/;
+  const LATIN_DIGIT = /[0-9]/;
+  const CRASH = /\b(NaN|Infinity|undefined|\[object Object\])\b/;
+  const seenText = new Set();
+  for (const item of text) {
+    const t = (item.el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!t || seenText.has(t) || t.length > 160) continue;
+    seenText.add(t);
+    if (CRASH.test(t)) out.crash.push(t.slice(0, 60));
+    if (ARABIC_DIGITS.test(t) && LATIN_DIGIT.test(t)) out.mixedNumerals.push(t.slice(0, 60));
+    if (/٪٪|٪%|%٪/.test(t) || /(^|\s)٪/.test(t) || /(^|[^\d])-0(\s|$|٪|%)/.test(t)) {
+      out.percentOdd.push(t.slice(0, 60));
+    }
+  }
+
+  out.fontsOk = document.fonts.status === 'loaded';
+  return out;
+})

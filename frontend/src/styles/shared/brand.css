@@ -50,6 +50,11 @@
     letter-spacing: 0; /* Arabic NEVER letter-spaced */
     color: var(--text-strong);
   }
+  /* r376 R1 — a long code token (`r323-brand-system.test.ts`) is one
+     unbreakable word: at 320 it ran 43px past the LEFT edge (the /__brand
+     overflow finding). Break it only when the line truly runs out. */
+  .r323b-page code { overflow-wrap: anywhere; }
+
   .r323b-page h1 { font-size: clamp(26px, 4vw, 34px); /* type-gate: allow — the /__brand specimen sheet exhibits the literal rung as data */ margin: var(--sp-2) 0 var(--sp-1); }
   .r323b-page h2 {
     font-size: clamp(19px, 2.6vw, 24px); /* type-gate: allow — the /__brand specimen sheet exhibits the literal rung as data */

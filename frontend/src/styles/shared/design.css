@@ -217,6 +217,38 @@
   font-family: var(--font-mono); font-size: var(--fs-mono-sm);
   color: var(--text-muted);
 }
+/* r376 R1 — the pile exhibit lives in its OWN stage. It used to be
+   position:fixed at the viewport bottom, which is right for a product
+   banner and wrong for a catalogue specimen: it floated over the modal
+   demo and hid the dialog's close button (28 audit findings). The stage
+   gives the layers a containing block, so the specimen still shows the
+   pile without ever covering another section of /__design. */
+/* r376 R1 — the specimen sheet never paints outside its own column. The
+   corner registers / dimension lines in §18–19 are positioned past the
+   frame's edge and, in RTL, pushed the document 26px left (the /__design
+   overflow at 768/1024 that only appeared AFTER a scroll walk had
+   revealed those sections). Clipping X only; Y must stay visible. */
+.r323d-section {
+  overflow-x: clip;
+}
+
+.r323d-stack-stage {
+  /* the parent is a column flex box with align-items:start — without an
+     explicit basis the stage collapsed to 2px and the absolutely placed
+     fab escaped the viewport (the /__design 768/1024 overflow). */
+  flex: 0 0 auto;
+  inline-size: 100%;
+  position: relative;
+  min-block-size: var(--sp-13);
+  margin-block-start: var(--sp-4);
+  border: 1px dashed var(--app-line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.r323d-stack-stage .r323d-stackdemo-banner,
+.r323d-stack-stage .r323d-stackdemo-fab {
+  position: absolute;
+}
 .r323d-stackdemo-banner {
   position: fixed; inset-inline: 0;
   inset-block-end: var(--app-bottom-stack, 0px);

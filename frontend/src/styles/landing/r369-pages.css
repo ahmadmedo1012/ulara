@@ -749,7 +749,11 @@
 .p369 .auth-demo-row-index { display: none; }
 .p369 .auth-demo-row-job { grid-column: 1; font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
 .p369 .auth-demo-row-creds { grid-column: 1; display: grid; text-align: start; min-inline-size: auto; }
-.p369 .auth-demo-cred { font-size: var(--fs-chrome); color: var(--text-secondary); word-break: keep-all; white-space: nowrap; }
+/* r376 R1 — the credential may WRAP. At 320 the nowrap address grew past
+   its minmax(0,1fr) column and painted over the «دخول سريع» button (the
+   /auth overlap the r374 sweep could not reproduce without the panel
+   open). `anywhere` only breaks when the column truly runs out. */
+.p369 .auth-demo-cred { font-size: var(--fs-chrome); color: var(--text-secondary); overflow-wrap: anywhere; }
 .p369 .auth-demo-fill {
   border: 1px solid var(--border); border-radius: var(--r-full);
   background: var(--surface); color: var(--text); cursor: pointer;

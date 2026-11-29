@@ -299,7 +299,7 @@ export default function MatrixPage() {
             <div className="sg-pad-in">
               {/* R319 (c3-S1): the no-gaps state is the hatched EmptyCell. */}
               <EmptyCell
-                label="لا فجوات حالياً — أحسنت!"
+                label="لا فجوات حالياً."
                 note="استمر بحضور المحاضرات والإجابة على نقاط التفاعل."
               />
             </div>

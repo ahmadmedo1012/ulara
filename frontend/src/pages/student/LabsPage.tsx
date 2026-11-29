@@ -407,7 +407,7 @@ function LabRunner({ lab, onExit }: { lab: VirtualLab; onExit: () => void }) {
           <div className="state-icon state-icon-success">
             <Icon icon={CheckCircle2} size={28} />
           </div>
-          <div className="text-2xl font-bold" style={{ color: 'var(--text)', marginTop: 'var(--sp-3)' }}>أحسنت!</div>
+          <div className="text-2xl font-bold" style={{ color: 'var(--text)', marginTop: 'var(--sp-3)' }}>أكملت التجربة.</div>
           <div className="text-sm text-muted" style={{ maxWidth: 460, marginTop: 'var(--sp-2)' }}>
             أكملت «<bdi>{exp.title}</bdi>» بنجاح — أُحتسبت في إحصائيّاتك.
           </div>
