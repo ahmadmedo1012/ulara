@@ -13,8 +13,11 @@
  *   · dark ink #F6F8FA → #F6F6EE (the web's R324 X22 warm-paper override)
  *   · dark rule #5C5C5A → #4A4A48 (the web's night hairline tier)
  *
- * Paper grounds, graphite ink, hairlines, radius 0, one royal signal (2026).
- * Zero shadows; emphasis comes from ink weight, hairlines, and the accent.
+ * r369 warm world: cream paper grounds, deep indigo ink, one warm amber
+ * signal, a soft radius ladder (`radius` in ./tokens.generated). Zero
+ * shadows and zero gradients; emphasis comes from ink weight, hairlines,
+ * tinted surfaces, and the accent. (The "graphite ink / radius 0 / one
+ * royal signal" header this replaces described the retired 2026 sheet.)
  */
 import {
   ds as dsData,

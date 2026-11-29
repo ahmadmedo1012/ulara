@@ -35,6 +35,7 @@ import {
   UserAvatar,
   alertCategoryLabel,
   auditActionLabel,
+  auditDayLabel,
   avatarUrlOf,
   difficultyLabel,
   feedbackKindLabel,
@@ -137,5 +138,24 @@ describe("R334 governance kit — UserAvatar fallback contract", () => {
   it("no URL → initials circle only (the roster default)", async () => {
     const { getByText } = await render(<UserAvatar initials="أم" />);
     expect(getByText("أم")).toBeTruthy();
+  });
+});
+
+describe("r371 — audit day labels ride the one date door (Latin digits)", () => {
+  const NOW = new Date(2026, 4, 20, 12, 0, 0);
+
+  it("today / yesterday are words, older days are formatted dates", () => {
+    expect(auditDayLabel(new Date(2026, 4, 20, 9).toISOString(), NOW)).toBe("اليوم");
+    expect(auditDayLabel(new Date(2026, 4, 19, 23).toISOString(), NOW)).toBe("أمس");
+    const older = auditDayLabel(new Date(2026, 3, 2, 8).toISOString(), NOW);
+    expect(older).not.toBe("اليوم");
+    expect(older).not.toBe("أمس");
+    // the contract: Western digits only, whatever the device locale is.
+    expect(older).not.toMatch(/[٠-٩]/);
+  });
+
+  it("empty / invalid input is an explicit absence label, never a crash", () => {
+    expect(auditDayLabel(null, NOW)).toBe("بدون تاريخ");
+    expect(auditDayLabel("not-a-date", NOW)).toBe("بدون تاريخ");
   });
 });

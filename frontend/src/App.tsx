@@ -49,7 +49,14 @@ import { destroyGuestLenis, getLenis, initGuestLenis } from './lib/motion/sheetL
    becomes its own chunk at build time, so the initial load
    only ships the shell + the first page the user lands on.
    ─────────────────────────────────────────────────────────── */
-const LandingPage = lazy(() => import('./pages/LandingPage'));
+/* r371 — the landing is EAGER again: its JS is 1.8KB gz (its CSS already
+ * rides the entry graph), and the lazy boundary cost the LCP a full
+ * dependency round-trip AFTER the entry executed — the r370 instrument
+ * measured the hero's lead painting ~600ms after DCL on throttled 4G
+ * while /auth (eager graph) painted its text at DCL+0. The landing is
+ * the most-visited route; paying 1.8KB of the entry ceiling (50→52 of
+ * 92) to delete the second wait is the documented trade. */
+import LandingPage from './pages/LandingPage';
 /* r152j (A7): NotFoundPage used to be the ONE static route import —
    violating this file's own lazy contract and dragging the
    Illustration + the whole 10-scene registry into the entry chunk

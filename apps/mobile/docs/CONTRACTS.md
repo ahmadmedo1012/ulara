@@ -34,7 +34,13 @@ inside your own `src/features/<area>/components.tsx`.
     documented brand constants. Status mapping: PRESENT=mint, LATE=yellow, ABSENT=rose, EXCUSED=sky;
     notifications URGENT=rose, ACADEMIC=sky, SOCIAL=lavender, SYSTEM=grey (use `toneForNotificationType`).
 11. **Icons:** `lucide-react-native` ONLY (import { X } from "lucide-react-native"), size 18–22 for rows.
-12. **Radius 0. No shadows. No gradients.** Square corners everywhere; `radius.full` only for avatars/circles.
+12. **The r369 radius ladder. No shadows. No gradients.** Corners come from
+    `radius` in `src/design/tokens.generated.ts` (xs 8 · sm 10 · md 14 ·
+    lg 18 · xl 22 · 2xl 28 · 3xl 36 · full) — never a raw number, never 0
+    ("radius 0" was the retired 2026 sheet; r371 re-keyed this rule to the
+    generated ladder, which is the canonical source and drift-gated by
+    `npm run tokens:check`). Elevation = one surface step + a hairline;
+    shadows and gradients stay banned.
 13. **Fonts:** use `<T variant weight>` from `@/components/ui/text` — never set fontFamily manually except
     through the provided components. Mono drafting labels via `MonoLabel`.
 14. **Deep links:** routes mirror web paths (e.g. `/student/courses/:id`, `/teacher/exams/:templateId`).

@@ -26,16 +26,22 @@ import { Icon } from './Icon';
 /** Detects a failed dynamic-import (lazy chunk) error across the
  * browser phrasings — Chromium «Failed to fetch dynamically imported
  * module», Firefox «Importing a module script failed», Safari «error
- * loading dynamically imported module». Exported for App.tsx's
- * retrying lazy loader (5-C3, A9 P2-3). */
-function isChunkLoadError(error: unknown): boolean {
+ * loading dynamically imported module» — plus Vite's own preload
+ * rejection «Unable to preload CSS for …» (r371: an offline navigation
+ * to an uncached route first trips a CSS chunk, and that phrasing fell
+ * through to the generic «حدث خطأ غير متوقّع» crash copy, misdiagnosing
+ * a plain network miss). Exported for App.tsx's retrying lazy loader
+ * (5-C3, A9 P2-3). */
+export function isChunkLoadError(error: unknown): boolean {
   const msg = (error as { message?: unknown } | null | undefined)?.message;
   if (typeof msg !== 'string') return false;
   const m = msg.toLowerCase();
   return (
     m.includes('failed to fetch dynamically imported module') ||
     m.includes('importing a module script failed') ||
-    m.includes('error loading dynamically imported module')
+    m.includes('error loading dynamically imported module') ||
+    m.includes('unable to preload css') ||
+    m.includes('unable to preload')
   );
 }
 

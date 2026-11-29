@@ -17,7 +17,10 @@
  *     paper UI encodes ~20-50KB at q88)
  *
  * Outputs:
- *   frontend/public/media/product/<id>-{720,1280}.webp  (8 ids × 2)
+ *   frontend/public/media/product/<id>-{720,1280}.webp  (the 4 ids
+ *     PRODUCT_CAPTURES consumes — r371/TD-04 pruned the 4 role plates
+ *     no consumer reads; add an id back here + to product-media.ts when
+ *     a page returns to it)
  *   frontend/src/assets/product/{ai-tutor,exam-active,lecture-checkpoint}.webp (720 seats)
  *
  * `--check`: re-render every plate to /tmp and byte-compare against the
@@ -37,9 +40,12 @@ const URL_BASE = arg("url", "http://localhost:5173");
 const CHECK = process.argv.includes("--check");
 const ONLY = arg("only", null);
 
+/* r371/TD-04 — only the ids product-media.ts references; the four role
+ * plates (teacher/admin/owner/quality) had zero consumers and their webp
+ * pairs were deleted from public/. Regenerate = render, never keep dead
+ * bytes on the public path. */
 const LADDER_IDS = [
   "student-dashboard", "student-library", "student-lecture-player", "student-matrix",
-  "teacher-dashboard", "admin-dashboard", "owner-dashboard", "quality-dashboard",
 ];
 const ASSET_IDS = ["ai-tutor", "exam-active", "lecture-checkpoint"];
 

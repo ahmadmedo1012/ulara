@@ -14,6 +14,7 @@ import {
   loadGovernanceTarget,
 } from '../../lib/governance.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
+import { idempotencyMiddleware } from '../middleware/idempotency.js';
 
 const router = Router();
 router.use(authMiddleware);
@@ -296,7 +297,18 @@ const enrollSchema = z
   .strict();
 
 // Admin enrolls a student into an offering.
-router.post('/', requireRole(Role.ADMIN, Role.OWNER), validate(enrollSchema), async (req, res, next) => {
+// r371 — the last of the r370-named writes without the Idempotency-Key
+// contract: a retry after a lost 201 hits @@unique([studentId, offeringId])
+// and answers CONFLICT, though the enrolment exists. With a key the replay
+// returns the first response verbatim (no header = unchanged behaviour).
+// POST /exams/templates/:id/start needs no key: a live attempt is RESUMED
+// inside its transaction, so the retry is safe by construction.
+router.post(
+  '/',
+  idempotencyMiddleware(),
+  requireRole(Role.ADMIN, Role.OWNER),
+  validate(enrollSchema),
+  async (req, res, next) => {
   try {
     const { studentId, offeringId } = req.body as z.infer<typeof enrollSchema>;
     /* r179 (phase-5): an ADMIN caller MUST hold a DB-verified institution

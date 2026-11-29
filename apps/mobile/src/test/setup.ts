@@ -344,3 +344,44 @@ jest.mock("@gorhom/bottom-sheet", () => {
   };
 });
 
+
+/* ── r371 — no animation frame outlives its test ─────────────────────────
+   RN under jest schedules every animation tick through
+   `requestAnimationFrame`, which react-native-worklets' mock implements as
+   `setTimeout(cb, 0)` (src/runLoop/uiRuntime/mockedRequestAnimationFrame).
+   A frame queued by an unmounted screen can therefore fire AFTER jest has
+   torn the test file down; the animation then re-enters a reset module
+   registry, `require('../Easing').default` is undefined and the failure
+   lands as "Test suite failed to run — TypeError: Cannot read properties of
+   undefined (reading 'default') at easeInOut" on a RANDOM suite. Measured
+   here: 2 of 7 full runs red while jest alone ran green 3/3 — the runs that
+   failed overlapped a second 2-CPU-heavy job.
+
+   Test-only guard, zero product code: wrap the frame scheduler and clear
+   every outstanding frame after each test (this hook runs AFTER RTL's
+   auto-cleanup unmount, so frames queued by that unmount are caught too).
+   ───────────────────────────────────────────────────────────────────── */
+const pendingFrames = new Set<number>();
+let framesTracked = false;
+
+function trackAnimationFrames(): void {
+  if (framesTracked) return;
+  const base = globalThis.requestAnimationFrame;
+  if (typeof base !== "function") return;
+  framesTracked = true;
+  globalThis.requestAnimationFrame = ((cb: (t: number) => void) => {
+    const id = base((timestamp: number) => {
+      pendingFrames.delete(id);
+      cb(timestamp);
+    });
+    pendingFrames.add(id);
+    return id;
+  }) as typeof globalThis.requestAnimationFrame;
+}
+
+beforeEach(trackAnimationFrames);
+afterEach(() => {
+  for (const id of pendingFrames) clearTimeout(id as unknown as ReturnType<typeof setTimeout>);
+  pendingFrames.clear();
+});
+

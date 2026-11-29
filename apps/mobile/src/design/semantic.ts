@@ -66,13 +66,14 @@ export interface SemanticColors {
   /** Tertiary ink — metadata, timestamps. */
   textTertiary: string;
   /**
-   * THE royal — the single accent seat (light #2540D9 · dark #8AA0FF).
-   * The blue clears AA as text itself (light 6.62:1 · dark 6.56:1), so
-   * `accentInk` ≡ `accent` now (the sienna era's raw/ink split retired).
-   * One accented element per screen.
+   * THE accent seat — r369 canon: deep indigo (light #1E1A3C · dark
+   * #F7F1E6, both 14:1-class on their ground). Royal #2540D9/#8AA0FF is
+   * the INFO/LINK colour now, never the brand action (see
+   * shared/design-tokens.json). One accented element per screen; the
+   * amber `gold` seat is the reward signal, not a second accent.
    */
   accent: string;
-  /** Text-safe accent (AA) — ≡ accent (light #2540D9 · dark #8AA0FF). */
+  /** Text-safe accent (AA) — ≡ accent (indigo light · cream dark). */
   accentInk: string;
   /** Tinted accent ground — soft washes behind the accent moment
    *  (light #E4E9FF · dark #2A2F4A — never the light value in dark). */
