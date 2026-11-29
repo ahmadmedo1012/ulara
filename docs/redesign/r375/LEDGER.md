@@ -1,0 +1,8 @@
+# r375 ledger (remote lane)
+
+- r373 merged into r369 (`4b163eb5`), branch glob typo fixed (`ba0f3d36`).
+- `.maestro/smoke-role.yaml`: dev-client launcher connects to Metro by deep link (`41417a33`); the first-run developer menu is dismissed (`a9cea751`); the dev LogBox toast is dismissed before tab taps (`a1f45cdd`).
+- `mobile.yml`: the prebuilt smoke job runs when the native build is skipped (`4169fa27`).
+- Mobile workflow green with the emulator smoke on all five roles (`a1f45cdd`).
+- Promotion: main = `a1f45cdd`, old main kept on the archive branch (the `-identity` branch that is not r369/new-identity) (`770b5896`), see PROMOTION.md.
+- NEXT: integrate the web round when `docs/redesign/r376/READY.md` is clean on CI (r305 at 390 and the size gate), then C mobile, D backend, E CI, F releases.
