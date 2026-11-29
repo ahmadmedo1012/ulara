@@ -39,7 +39,9 @@ fi
 while IFS='|' read -r NAME ROUTE; do
   [ -z "${NAME:-}" ] && continue
   case "$NAME" in \#*) continue ;; esac
-  adb shell am start -W -a android.intent.action.VIEW -d "ulara://$ROUTE" >/dev/null 2>&1
+  # r372 — adb consumes the loop's stdin (the route list) unless it is
+  # closed: the sweep stopped after the FIRST route. </dev/null fixes it.
+  adb shell am start -W -a android.intent.action.VIEW -d "ulara://$ROUTE" >/dev/null 2>&1 </dev/null
   sleep "$WAIT"
   adb exec-out screencap -p > "$DIR/$NAME.png" 2>/dev/null
   echo "captured $ROLE/$NAME ($ROUTE)"
@@ -47,7 +49,7 @@ done < "$LIST"
 if [ -n "$DETAILS" ]; then
   printf '%s' "$DETAILS" | while IFS='|' read -r NAME ROUTE; do
     [ -z "${NAME:-}" ] && continue
-    adb shell am start -W -a android.intent.action.VIEW -d "ulara://$ROUTE" >/dev/null 2>&1
+    adb shell am start -W -a android.intent.action.VIEW -d "ulara://$ROUTE" >/dev/null 2>&1 </dev/null
     sleep "$WAIT"
     adb exec-out screencap -p > "$DIR/$NAME.png" 2>/dev/null
     echo "captured $ROLE/$NAME ($ROUTE)"
