@@ -375,3 +375,26 @@ asserts the mount ordering (`idempotencyMiddleware()` before
 `requireRole(ADMIN, OWNER)`) — 12/12.
 
 **Gates**: backend tsc 0 · resilience suite 12/12.
+## 14 — the dead public bytes go (TD-04) + the scripts tree gets its index (TD-07)
+
+* **TD-04 (closed)** — `product-media.ts` + CampusPages consume exactly 4
+  capture ids; the 8 role-plate webp (teacher/admin/owner/quality ×
+  720/1280) had zero consumers. Deleted, their `manifest.json` product
+  rows pruned (8 → 4), and `render-plates.mjs`'s `LADDER_IDS` aligned so
+  a regeneration can never resurrect dead bytes (`--check` stays honest).
+  Baseline untouched: the CI-equivalent capture (vite preview + mock
+  transport + `AUDIT_BASELINE_SLICE=1`) ran fresh and **drift is clean
+  across 72 captures**. (Method note: my first capture used the config's
+  dev-server fallback + the full 618-cell sweep — its 7.28 MB DEV-mode
+  transfer is an instrument artifact, not a tree fact; the CI-parity run
+  is the verdict.)
+* **TD-07 (closed)** — `scripts/README.md` gains "the rest of the tree":
+  operational/lifecycle, generators, instruments, data & fixtures — one
+  row per script with its invoker, plus the closing rule: a script absent
+  from both tables is a deletion candidate.
+* **TD-09 (recorded closed by earlier rounds)** — `npm run lint` measured
+  clean (0/0) and r180's create-once seed re-architecture is the documented
+  production-guard replacement.
+
+**Gates**: tsc 0 · fresh audit capture PASS (1.4 m) · drift clean (72) ·
+full-suite green earlier on the same tree.
