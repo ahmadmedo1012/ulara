@@ -1522,6 +1522,7 @@ html:not([data-theme='dark']) .w369-footer {
   position: fixed;
   inset-block-start: var(--sp-2);
   inset-inline-start: var(--sp-2);
+  left: auto; /* base .skip-link parks at left:50%; with the logical start this stretched the pill across the nav */
   z-index: var(--z-cursor);
   padding-inline: var(--sp-4);
   padding-block: var(--sp-2);
