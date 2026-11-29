@@ -171,3 +171,41 @@ other group exits clean). The gate runs all suites and exits in ~11 s.
 `--forceExit` was NOT added (that would hide the next real leak).
 
 **Gates**: fast lane PASS · jest 1830/1830 · bundle 7.51/7.50 MB.
+## 06 — the phone layer, measured at 390×844 (the tiny-type decision)
+
+**Instrument** (throwaway Playwright over the real `frontend/dist`, iPhone 13
+device profile, 390×844): per route — computed font-size of every element
+with its own text, every interactive element's rect vs 44px, horizontal
+overflow, LCP.
+
+**Before → after** (`/`, `/login`, `/colleges`):
+
+| metric | before | after |
+|---|---|---|
+| text nodes < 10px on /colleges | 10 (min **5.45px**) | **6**, all Latin drafting spec cells at 9.5px |
+| card head «بيانات العرض» | 6.55px | **12.5px** |
+| card rows (the slab's only content) | 5.95px | **12px** |
+| plan title | 10.4px | 12px |
+| tap targets < 44px (all three routes) | 0 | 0 |
+| horizontal page scroll | 390 = vw | 390 = vw |
+
+**Cause**: the root is fluid (`html { font-size: 2.5445vw }` under 768px →
+9.92px at 390), so the 0.55–0.66rem drafting meta that reads as ghosted spec
+on a desk resolves to 5.5–6.5px on a phone — the numbers above are computed
+styles, not guesses. **Decision**: the card head/rows are content, not
+decoration → a real floor; the SCALE/DATE/REV spec cells stay textured
+(9.5px) but stop being specks. Desktop bands untouched (`max(rem, px)`
+only bites under the fluid root). `frontend/src/styles/landing/art-v2.css`,
+5 declarations in one `@media (max-width: 767px)` block, existing
+selectors only → **zero new selectors**, so the css-coverage gate's dead-
+candidate set cannot grow.
+
+**Gates**: stylelint 0 errors/73 warnings · `check-raw-css.sh --strict` PASS
+(type/radius/spacing every literal documented) · css-counts unchanged
+(61 important/55 z/24 hex — my block adds none) · bundle **858.9 KB gz**
+(ceiling 878, entry 50.0 ≤ 92, pdf 95.7 ≤ 110) · `r312-guest-reveal` e2e
+4/4 (the colleges sweep still settles) · `npm run build -w frontend` green.
+RESIDUAL: `gate:css-coverage` hardcodes `/home/z/ulara-lab`; ran it with
+`CSS_COVERAGE_FULL` and no dev server → it needs `dev:web` on :5173, so the
+sweep itself was not run locally (CI's design-gates job owns it; this change
+adds no selector).
