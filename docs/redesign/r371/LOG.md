@@ -354,3 +354,24 @@ executed the browser still paid one full dependency round-trip for a
 
 **Gates**: tsc 0 · build ✓ · bundle 857.9 KB gz (≤ 878, entry 50.5 ≤ 92) ·
 App-routes + landing-funnel 31/31.
+## 13 — the enrolment write joins the Idempotency-Key contract (the r370 tail)
+
+r370 mounted the middleware on the two submission writes and named the
+rest with reasons. This closes the last *repairable* one and records why
+the other is not a defect:
+
+* **`POST /enrollments`** — an admin retry after a lost 201 answered
+  CONFLICT (`@@unique([studentId, offeringId])` → P2002) while the
+  enrolment existed. Now behind `idempotencyMiddleware()` before the role
+  gate: with a key the replay returns the first response verbatim, without
+  a header the behaviour is byte-identical.
+* **`POST /exams/templates/:id/start`** — deliberately NOT mounted: its
+  transaction RESUMES a live attempt (same attemptId on retry), so a
+  network retry is already safe by construction. Recorded in the route
+  comment; no header contract needed.
+
+Guard: a source pin in `resilience-r370.test.ts` (the established style)
+asserts the mount ordering (`idempotencyMiddleware()` before
+`requireRole(ADMIN, OWNER)`) — 12/12.
+
+**Gates**: backend tsc 0 · resilience suite 12/12.

@@ -106,6 +106,17 @@ describe('idempotency on the submission writes', () => {
     expect(submissionsSource).toMatch(submit);
     expect(submissionsSource).toMatch(grade);
   });
+
+  // r371 — the last of the r370-named writes: an admin enrolment retry
+  // after a lost 201 hit @@unique([studentId, offeringId]) and answered
+  // CONFLICT though the enrolment exists. Exam START stays key-free on
+  // purpose: its transaction RESUMES a live attempt, so the retry is
+  // safe by construction — that is pinned in the exam suites.
+  it('mounts the middleware on the admin enrolment write, before the role gate', () => {
+    const enrollmentsSource = read('src/http/routes/enrollments.routes.ts');
+    const enroll = /router\.post\(\s*'\/',\s*idempotencyMiddleware\(\),\s*requireRole\(Role\.ADMIN, Role\.OWNER\)/;
+    expect(enrollmentsSource).toMatch(enroll);
+  });
 });
 
 // ── the live app still parses bodies after the gate ──────────────────
