@@ -65,7 +65,18 @@ name: Mobile
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      # r373 — the working branches validate on THEIR OWN pushes: a
+      # mobile change on a r369*/r37* branch used to get ZERO CI until it
+      # landed (the r370 safe-branch check fixed only pull_requests). The
+      # push lane below runs the SAME job set as a main push — fast gates
+      # (typecheck · jest · export · bundle) + the prebuilt Android smoke
+      # — and the native-build lane STILL only queues when the native
+      # fingerprint moves, so an ordinary JS push on a branch never
+      # queues an hour-long Gradle build (the r342 lane contract holds).
+      - 'r369/**'
+      - 'r37/**'
     paths:
       - 'apps/mobile/**'
       - 'shared/**'
