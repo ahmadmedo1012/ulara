@@ -893,7 +893,7 @@ a.pf-stat:hover { background: var(--surface-2); }
     padding: var(--sp-2) var(--sp-3);
   }
   .teacher-overview .sg-kpi-top, .teacher-overview .sg-kpi-delta { grid-column: 1 / -1; }
-  .teacher-overview .sg-kpi-value { font-size: var(--fs-h2); }
+  .teacher-overview .sg-kpi-value { font-size: var(--fs-metric-md); }
   .r319s-page .dash-section:has(.r319s-term) + section { margin-block-start: calc(-1 * var(--sp-2)); }
 }
 
