@@ -67,13 +67,22 @@ appId: ly.ulara.app
       visible: "Development Build"
     commands:
       - openLink: "ulara://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"
-      # the first bundle compile + device fetch is slow on the runner;
-      # wait for EITHER the app's CTA or the dev-client's first-run
-      # developer-menu sheet (run 46259879075 forensics: «Go home»,
-      # «Close», «Reload» — the sheet covers the app until closed).
+      # the first bundle compile + device fetch is slow on the runner.
+      # The dev client then shows a first-run developer-menu intro
+      # («Continue»), then its tools sheet («Go home» / «Close»), both
+      # covering the app (runs 46259879075 + 46264797758 forensics).
+      # Wait for the app OR the intro, then dismiss whichever is up.
+      - extendedWaitUntil:
+          visible: "ابدأ الآن|Continue|Go home"
+          timeout: 300000
+      - runFlow:
+          when:
+            visible: "Continue"
+          commands:
+            - tapOn: "Continue"
       - extendedWaitUntil:
           visible: "ابدأ الآن|Go home"
-          timeout: 300000
+          timeout: 60000
       - runFlow:
           when:
             visible: "Go home"
