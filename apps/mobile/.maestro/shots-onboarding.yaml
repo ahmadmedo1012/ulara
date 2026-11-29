@@ -67,16 +67,11 @@ appId: ly.ulara.app
 - takeScreenshot: ONBOARDING-4
 - tapOn:
     text: "ابدأ الآن"              # the completion CTA (server-stamps + / → role home)
-# The student fixture has TWO memberships — the boot rule routes to
-# /select-institution after the tour. Pick the primary workspace.
-- extendedWaitUntil:
-    visible:
-      text: "اختيار المؤسّسة"        # app/select-institution.tsx — PageHeader title
-    timeout: 20000
-- takeScreenshot: SELECT-INSTITUTION
-- tapOn:
-    text: "مساحة عمل أُلارا التجريبية"
-# The student dashboard landed (the tour's completion destination).
+# r372 item 03 — the student fixture now carries ONE membership (the
+# labeled demo workspace was pruned by the r371 seed cleanup), so the
+# boot rule routes STRAIGHT to the role dashboard after the tour — the
+# /select-institution stop (dual membership) no longer fires for this
+# fixture. The instrument asserts the completion destination itself.
 - extendedWaitUntil:
     visible:
       text: "أرقامك هذا الفصل"
