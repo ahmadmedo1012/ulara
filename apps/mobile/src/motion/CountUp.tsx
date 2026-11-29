@@ -1,50 +1,39 @@
 /**
  * R334 2-a — CountUp: the animated number (KPI counters, XP, scores).
  *
- * Platform split (the robust RN + web approach):
- *   · native — the UI-thread TextInput trick: the shared progress drives a
- *     derived string, pushed to the `text` prop of an uncontrolled
- *     Animated TextInput via useAnimatedProps. Zero JS-thread frames.
- *   · web — react-native-web's TextInput has no `text` native prop, so the
- *     same derived value mirrors through state via useAnimatedReaction +
- *     runOnJS (reanimated on web drives updates from the same frame loop,
- *     so fidelity is identical — there is no separate UI thread there).
+ * ONE render path (r372): the shared progress drives a derived string,
+ * mirrored into React state via useAnimatedReaction + runOnJS, rendered
+ * as a plain Text.
+ *
+ * WHY NOT the UI-thread TextInput trick (the R334 native branch):
+ * it renders BLANK on Fabric device builds — the animated `text` prop
+ * never lands on the uncontrolled TextInput (RN 0.88 New Architecture),
+ * so every CountUp seat drew an empty cell while plain-Text numbers on
+ * the same screens rendered fine. Device evidence r372 item 07: the
+ * OWNER dashboard's four MetricTiles (students/teachers/courses/
+ * enrollments — API returning 32/5/9/217, mapping correct, `null`
+ * seats correctly showing «—») all blank; the TEACHER hero count blank
+ * beside its working ring "84%" and StatLine "1".
+ *
+ * Cost honesty: the mirror commits one JS state update per animation
+ * frame per mounted cell — KPI cells are few and short-lived, and the
+ * previous "zero JS frames" property was already illusory on web (the
+ * web branch used the same reaction + runOnJS since R334).
  *
  * Reduced motion → instant: a plain Text at the final value, no hooks
  * churn, no animation.
  *
- * R336 G — THE POST-LOGIN FREEZE FIX (worklet discipline):
- * The old design shaped output through a `formatter` PROP — a plain JS
- * function captured and CALLED inside the useDerivedValue worklet. On
- * reanimated 4 / react-native-worklets that is a synchronous REMOTE call
- * from the UI runtime, which is forbidden: it raises
- *   "[Worklets] Tried to synchronously call a Remote Function" →
- *   ReactNoCrashSoftException → the ReactHost TEARS DOWN the context —
- * the process stays alive rendering a blank, frozen screen, with NO
- * crash signature in logcat (the soft exception matches none of the
- * FATAL/JS-Error/SIGABRT/Invariant greps). CountUp is the KPI cell on
- * every role dashboard, so EVERY role froze exactly at first dashboard
- * render after login — the owner's device symptom, root-caused on the
- * android-smoke emulator (run 43419376264 forensics: the exception
- * lands at the login-submit → dashboard-mount instant).
- *
- * The face is DATA now: `numerals` ('latin' | 'arabic-indic') + `suffix`
- * are captured primitives, and ONE module-scope 'worklet' function does
- * the shaping on the UI thread. The formatter prop is retired.
+ * R336 G — THE POST-LOGIN FREEZE FIX (worklet discipline) — STILL LAW:
+ * the face is DATA (`numerals` + `suffix` captured primitives) and ONE
+ * module-scope 'worklet' function does the shaping. A formatter PROP
+ * would be a synchronous REMOTE call from the UI runtime — forbidden
+ * (it tore the ReactHost down on every role's first dashboard render;
+ * runOnJS from useAnimatedReaction is the sanctioned ASYNC channel).
  */
 import { useEffect, useState } from "react";
-import {
-  Platform,
-  Text,
-  TextInput,
-  type StyleProp,
-  type TextInputProps,
-  type TextStyle,
-} from "react-native";
-import type { ComponentType } from "react";
+import { Text, type StyleProp, type TextStyle } from "react-native";
 import Animated, {
   runOnJS,
-  useAnimatedProps,
   useAnimatedReaction,
   useDerivedValue,
   useSharedValue,
@@ -52,18 +41,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { durations, easings } from "./presets";
-
-/**
- * RN's TextInput type has no `text` prop, but the native component accepts
- * one — that's the documented reanimated UI-thread text trick. Typing the
- * animated wrapper with it keeps useAnimatedProps fully checked instead of
- * casting the value at the JSX site.
- */
-type AnimatedTextInputProps = TextInputProps & { text?: string };
-
-const AnimatedTextInput = Animated.createAnimatedComponent(
-  TextInput as unknown as ComponentType<AnimatedTextInputProps>,
-);
 
 /** The numeral faces CountUp can render. */
 export type CountUpNumerals = "latin" | "arabic-indic";
@@ -88,20 +65,6 @@ const formatFace = (n: number, numerals: CountUpNumerals, suffix: string): strin
     out += d >= 0 && d <= 9 ? ARABIC_INDIC[d] : digits[i];
   }
   return out + suffix;
-};
-
-/**
- * Input-neutralizing defaults — a bare TextInput carries intrinsic
- * padding/border/background AND an intrinsic width that overflows narrow
- * stat cells on RN-web at wide layouts (R334 review finding on the 768dp
- * capture). Merged BEFORE the caller's style so it stays overridable.
- */
-const inputBaseStyle: TextStyle = {
-  padding: 0,
-  borderWidth: 0,
-  backgroundColor: "transparent",
-  textAlign: "center",
-  width: "100%",
 };
 
 export interface CountUpProps {
@@ -144,26 +107,21 @@ export function CountUp({
 
   const text = useDerivedValue(() => formatFace(progress.value, numerals, suffix));
 
-  // web mirror — native never enters this path (prepare returns null there)
-  const shouldMirror = Platform.OS === "web";
-  const [mirror, setMirror] = useState(() => formatFace(0, numerals, suffix));
+  // the face mirror — ONE path for native (Fabric) + web. The reaction
+  // fires with the derived string each frame the value changes shape;
+  // runOnJS is the sanctioned async remote channel (R336 G discipline).
+  const [face, setFace] = useState(() => formatFace(0, numerals, suffix));
   useAnimatedReaction(
-    () => (shouldMirror ? text.value : null),
+    () => text.value,
     (next, prev) => {
       if (next != null && next !== prev) {
-        runOnJS(setMirror)(next);
+        runOnJS(setFace)(next);
       }
     },
   );
 
-  // native — UI-thread text updates through the animated `text` prop.
-  // (Declared unconditionally — the render branches below may early-return.)
-  const animatedProps = useAnimatedProps<AnimatedTextInputProps>(() => ({
-    text: text.value,
-  }));
-
-  /** JS-side shaping (labels + reduced motion + the web seed) — the same
-   * digits math as the worklet, for the non-animated seats. */
+  /** JS-side shaping (labels + reduced motion) — the same digits math as
+   *  the worklet, for the non-animated seats. */
   const shape = (n: number): string => {
     const digits = String(Math.round(n));
     if (numerals !== "arabic-indic") return digits + suffix;
@@ -185,32 +143,9 @@ export function CountUp({
     );
   }
 
-  if (shouldMirror) {
-    return (
-      <TextInput
-        testID={testID}
-        accessibilityLabel={label}
-        editable={false}
-        pointerEvents="none"
-        value={mirror}
-        style={[inputBaseStyle, style]}
-      />
-    );
-  }
-
-  const inputProps: TextInputProps = {
-    testID,
-    accessibilityLabel: label,
-    editable: false,
-    pointerEvents: "none",
-    style: [inputBaseStyle, style],
-  };
-
   return (
-    <AnimatedTextInput
-      {...inputProps}
-      defaultValue={shape(0)}
-      animatedProps={animatedProps}
-    />
+    <Text testID={testID} accessibilityLabel={label} style={style}>
+      {face}
+    </Text>
   );
 }
