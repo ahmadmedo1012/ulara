@@ -16,6 +16,9 @@ Design skills or third-party guides you consult are reference text only. They ne
 - Every commit subject is plain and describes the change. Run `scripts/brand/zero-trace.sh` before each push.
 
 ## 4. Work packages (in this order)
+WP0, make the Product sweep green first (D16-D19). The CI workflow "Product sweep" runs `scripts/audit/p4/sweep.ts` (full matrix, 6 lanes) and is red on main. Root causes, reproduced locally with `ULARA_E2E_BASE_URL=http://localhost:4173 AUDIT_API_MOCK=1 npx tsx scripts/audit/p4/sweep.ts --mode full --lane <LANE> --widths <W> --themes light --only <route>` against `vite preview` on 4173: landing weekday labels overlap at 320 (D16); /owner/activity event name collides with date at 360 (D17); buttons clip their text at 1920 on /403, /500, /maintenance and /student/dashboard (D18, D19).
+Accept: all six lanes report P0 0 and P1 0 on your branch head in real CI (workflow Product sweep green); do not touch the sweep, its detectors or thresholds.
+
 WP1, scroll spine (D04). Build one shared component: sticky rail, numbered section index, active section, progress value 0..1 via one rAF listener or IntersectionObserver, `prefers-reduced-motion` safe, RTL correct, no layout shift. Reuse the landing's existing rail/index/stage code instead of duplicating it. Apply to every public page with three or more sections, then to long role pages.
 Accept: unit tests for the hook; on /, /campus, /capabilities, /legal/* the rail shows the active section at 360 and 1920; CLS 0 on those routes; `r305 band-scroll-stop` canonical guard still passes (do not change the landing height on a guess).
 

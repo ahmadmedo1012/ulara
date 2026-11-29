@@ -23,5 +23,11 @@ Device claims are marked UNVERIFIED where no real device was used.
 | D14 | P2 | M | backend | openapi document not regenerated | Generator degraded the doc locally (r375 step D) | M: regenerate in CI where the toolchain is complete. |
 | D15 | P2 | M | releases | App version is "1.0.0" in the download page and /status has latestAppVersion null | /api/v1/status | M: publish the real version in /status so the page and the app version gate read the same value. |
 
-Counts: P0 2 (D01, D02), P1 7 (D03-D08, D13), P2 6 (D09-D12, D14, D15). Lane M: 4 items (D01, D13, D14, D15). Lane W: 11 items.
-Open until a real device and the owner's full list arrive; the owner said more defects exist and asked the agents to find them.
+| D16 | P0 | W | / (landing), 320 px | Weekday labels overlap: "الخميس" x "الجمعة" ink-on-ink, area 207 px2, ratio 0.39 (span.w369-streak-day pair). Fails Product sweep (PUBLIC lane) on main f72b66cc. | Reproduced locally: `npx tsx scripts/audit/p4/sweep.ts --mode full --lane PUBLIC --widths 320 --themes light --only /` | W: make the day labels fit at 320 (abbreviate or wrap), rename the retired-voice class. |
+| D17 | P0 | W | /owner/activity, 360 px | Event name "USER_ROLE_CHANGED" collides with the date "15/03/2026" (bdi x span.owner-timeline-time), area 130 px2, ratio 0.72. Fails the OWNER lane. | Reproduced locally with `--lane OWNER --widths 360 --only /owner/activity` | W: stack or wrap the timeline row at narrow widths; show a human label, not the raw code. |
+| D18 | P1 | W | /403, /500, /maintenance, 1920 px | Buttons clip their own text: a.btn hides y-overflow (heights 122-227 px). 14 P1 cells in the PUBLIC lane. | Reproduced locally `--lane PUBLIC --widths 1920 --only /403` | W: fix the button height rule at wide screens. |
+| D19 | P1 | W | /student/dashboard, 1920 px | "متابعة" button clips (a.btn.accent, y-overflow 125>125). 2 cells in the STUDENT lane. | Reproduced locally | W: same button rule as D18. |
+| D20 | P1 | M | CI | Secrets scan (gitleaks) fails on main f72b66cc: false positive in a comment at docs/redesign/r376/copy-lint.mjs line 124 (commit 7aac305e, rule generic-api-key). The next push scans only new commits, so it clears itself; the old commit stays in history. | CI run 46298643047 job Secrets | M: confirm green on next push; if it recurs, fix with an exact-fingerprint review, not a rule change. |
+
+Counts: P0 4 (D01, D02, D16, D17), P1 10 (D03-D08, D13, D18-D20), P2 6 (D09-D12, D14, D15). Lane M: 5 (D01, D13, D14, D15, D20). Lane W: 15.
+Product sweep (scripts/audit/p4/sweep.ts) is red on main for D16-D19 only; the r376 sweep reported P0 0 because it uses different detectors.
