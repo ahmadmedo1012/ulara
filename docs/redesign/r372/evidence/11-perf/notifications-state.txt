@@ -1,0 +1,13 @@
+r372 — the notification stack on device (adb dumpsys):
+
+* The channel is registered: NotificationChannel mId='alerts',
+  mName=«الإشعارات», mImportance=4 (HIGH) — the app's
+  setNotificationChannelAsync ran on this fresh install.
+* POST_NOTIFICATIONS runtime permission: granted=true.
+* The FCM receive permission (com.google.android.c2dm.permission.RECEIVE)
+  is declared — the push registration path is wired (lib/push.tsx).
+
+A full end-to-end push delivery needs the production expo-push
+credentials + a server-sent push — not exercisable against the local
+backend; recorded as RESIDUAL (owner/lead scope), the on-device half
+(channel + permission + receive permission) is proven.
