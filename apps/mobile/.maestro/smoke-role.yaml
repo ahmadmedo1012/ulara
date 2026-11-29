@@ -181,6 +181,15 @@ appId: ly.ulara.app
 
 # 4 ── tab visit 1 (labels: src/components/shell/roleTabs.ts ROLE_TABS;
 #      screen headings: the (tabs) screens below)
+# r373 — dev builds raise a LogBox error toast («expo-notifications:
+# Custom sound 'default' not found…», run 46267885259 forensics) that
+# sits over the tab bar; dismiss it (its X, bottom-left) before a tab tap.
+- runFlow:
+    when:
+      visible: ".*expo-notifications.*"
+    commands:
+      - tapOn:
+          point: "8%,92%"
 - tapOn:
     text: "${ROLE == 'STUDENT' ? 'مقرراتي' : ROLE == 'TEACHER' ? 'الجدول' : ROLE == 'ADMIN' ? 'الكلّيات' : ROLE == 'QUALITY' ? 'المقررات' : 'المستخدمون'}"
 - extendedWaitUntil:
@@ -189,6 +198,15 @@ appId: ly.ulara.app
     timeout: 25000
 
 # 5 ── tab visit 2
+# r373 — dev builds raise a LogBox error toast («expo-notifications:
+# Custom sound 'default' not found…», run 46267885259 forensics) that
+# sits over the tab bar; dismiss it (its X, bottom-left) before a tab tap.
+- runFlow:
+    when:
+      visible: ".*expo-notifications.*"
+    commands:
+      - tapOn:
+          point: "8%,92%"
 - tapOn:
     text: "${ROLE == 'STUDENT' ? 'المساعد' : ROLE == 'TEACHER' ? 'الطلاب' : ROLE == 'ADMIN' ? 'الطلاب' : ROLE == 'QUALITY' ? 'المناهج' : 'الحيّ'}"
 - extendedWaitUntil:
@@ -201,6 +219,15 @@ appId: ly.ulara.app
 #      TOP-OF-SCREEN text (assertVisible does not scroll): the STUDENT
 #      profile's PageHeader kicker and the TEACHER profile's PageHeader
 #      title (their logout button lives further down the same screen).
+# r373 — dev builds raise a LogBox error toast («expo-notifications:
+# Custom sound 'default' not found…», run 46267885259 forensics) that
+# sits over the tab bar; dismiss it (its X, bottom-left) before a tab tap.
+- runFlow:
+    when:
+      visible: ".*expo-notifications.*"
+    commands:
+      - tapOn:
+          point: "8%,92%"
 - tapOn:
     text: "${ROLE == 'STUDENT' ? 'حسابي' : ROLE == 'TEACHER' ? 'حسابي' : ROLE == 'ADMIN' ? 'التقارير' : ROLE == 'QUALITY' ? 'التقارير' : 'الحوكمة'}"
 - extendedWaitUntil:
