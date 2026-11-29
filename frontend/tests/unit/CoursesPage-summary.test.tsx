@@ -38,16 +38,17 @@ const studentCss = readFileSync(path.join(STYLES_DIR, 'student.css'), 'utf-8');
 const mocks = vi.hoisted(() => ({
   enrollments: [] as unknown[],
   enrollmentsPending: false,
+  enrollmentsError: false,
   dashboard: { agenda: { assignments: [] } },
   lectures: [] as unknown[],
 }));
 
 vi.mock('../../src/hooks/useResources', () => ({
   useMyEnrollments: () => ({
-    data: mocks.enrollmentsPending ? undefined : mocks.enrollments,
+    data: mocks.enrollmentsPending || mocks.enrollmentsError ? undefined : mocks.enrollments,
     isPending: mocks.enrollmentsPending,
-    isError: false,
-    error: null,
+    isError: mocks.enrollmentsError,
+    error: mocks.enrollmentsError ? new Error('boom') : null,
     refetch: vi.fn(),
   }),
   useStudentDashboard: () => ({
@@ -92,6 +93,7 @@ beforeEach(() => {
     enrollment('c', 15),  // قيد التقدّم + بحاجة إلى اهتمام
   ];
   mocks.enrollmentsPending = false;
+  mocks.enrollmentsError = false;
   mocks.dashboard = { agenda: { assignments: [] } };
   mocks.lectures = [];
 });
@@ -221,5 +223,17 @@ describe('student.css — the .courses-summary recipe (r173a)', () => {
   it('consumes the AA muted ink for the line (no new colors)', () => {
     expect(studentCss).toMatch(/\.courses-summary\s*\{[^}]*color:\s*var\(--text-muted\)/s);
     expect(studentCss).toMatch(/\.courses-summary bdi\s*\{[^}]*font-family:\s*var\(--font-mono\)/s);
+  });
+});
+
+describe('StudentCoursesPage — failed load (r369)', () => {
+  it('the band shows the honest «—» cells, never four fabricated zeros', () => {
+    mocks.enrollmentsError = true;
+    const { container } = renderPage();
+    const emptyCells = container.querySelectorAll('.sg-kpi[data-empty="true"]');
+    expect(emptyCells.length).toBe(4);
+    for (const cell of Array.from(emptyCells)) {
+      expect(cell.querySelector('.sg-kpi-value')?.textContent).toBe('—');
+    }
   });
 });

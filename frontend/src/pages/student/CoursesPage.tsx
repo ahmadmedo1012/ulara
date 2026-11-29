@@ -224,7 +224,7 @@ export default function StudentCoursesPage() {
       {/* R359 (final sweep) — the KPI band: the same counts object the
           old one-line summary read (total · done · active · attention),
           now in the dimension-string register. Every numeral derives
-          from the live enrollments payload; pending renders the honest
+          from the live enrollments payload; pending or failed renders the honest
           «—» empty cell (the band is its own loading mirror). */}
       <KpiBand
         items={[
@@ -233,28 +233,28 @@ export default function StudentCoursesPage() {
             caption: 'ENROLLED',
             label: 'مقرّرات مسجَّلة هذا الفصل',
             value: data?.length ?? 0,
-            empty: isPending,
+            empty: isPending || isError,
           },
           {
             index: '02',
             caption: 'COMPLETED',
             label: 'مكتملة',
             value: counts.done,
-            empty: isPending,
+            empty: isPending || isError,
           },
           {
             index: '03',
             caption: 'IN PROGRESS',
             label: 'قيد التقدّم',
             value: counts.active,
-            empty: isPending,
+            empty: isPending || isError,
           },
           {
             index: '04',
             caption: 'STALLED',
             label: 'بحاجة إلى اهتمام',
             value: counts.attention,
-            empty: isPending,
+            empty: isPending || isError,
           },
         ]}
       />
