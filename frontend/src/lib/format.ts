@@ -24,8 +24,8 @@ import { formatDate, formatTime } from '../utils/numbers';
 export function countAr(n: number, forms: [string, string, string, string]): string {
   if (n === 1) return forms[0];
   if (n === 2) return forms[1];
-  if (n >= 3 && n <= 10) return `${n} ${forms[2]}`;
-  return `${n} ${forms[3]}`;
+  if (n >= 3 && n <= 10) return `${n.toLocaleString('en-US')} ${forms[2]}`;
+  return `${n.toLocaleString('en-US')} ${forms[3]}`;
 }
 
 /**

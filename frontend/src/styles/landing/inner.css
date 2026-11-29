@@ -116,4 +116,9 @@
    rung needs ≥44px so the label/value pair keeps its baseline). */
 .w11-quick .admin-stat-row {
   min-block-size: 44px;
+  /* label at one end, value at the other, never flush against each other */
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
 }
