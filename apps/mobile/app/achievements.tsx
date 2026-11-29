@@ -34,10 +34,10 @@ type Tab = "badges" | "certs" | "leaderboard";
 
 /** Badge rarity → Arabic label (web lib/gamification RARITY_LABEL, verbatim). */
 const RARITY_LABEL: Record<string, string> = {
-  COMMON: "شائع",
-  RARE: "نادر",
-  EPIC: "ملحمي",
-  LEGENDARY: "أسطوري",
+  COMMON: "أساسي",
+  RARE: "مميّز",
+  EPIC: "متقدّم",
+  LEGENDARY: "استثنائي",
 };
 
 /** Certificate status → Arabic (unknown statuses never leak raw enums). */
@@ -77,12 +77,12 @@ export default function Achievements() {
     <Screen scroll>
       <StackHeader title="الإنجازات" kicker="التطوير الذاتي" />
       <T variant="body" color="secondary">
-        رحلتك في التطوير الذاتي — نقاطك، أوسمتك، شهاداتك، وترتيبك بين الزملاء.
+        رحلتك في التطوير الذاتي — نقاطك، إنجازاتك، شهاداتك، وترتيبك بين الزملاء.
       </T>
 
       <Segmented
         options={[
-          { id: "badges", label: "الأوسمة" },
+          { id: "badges", label: "الإنجازات" },
           { id: "certs", label: "الشهادات" },
           { id: "leaderboard", label: "المتصدرون" },
         ]}
@@ -98,14 +98,14 @@ export default function Achievements() {
           <SkeletonList rows={6} rowHeight={90} />
         ) : badges.isError ? (
           isUnauthError(badges.error) ? (
-            <SignInPrompt message="أوسمتك وإنجازاتك تحتاج حسابًا — سجّل الدخول لعرضها." />
+            <SignInPrompt message="إنجازاتك تحتاج حسابًا — سجّل الدخول لعرضها." />
           ) : (
             <ErrorState message={humanizeError(badges.error)} onRetry={() => badges.refetch()} />
           )
         ) : (badges.data ?? []).length === 0 ? (
           <EmptyState
-            title="لا توجد أوسمة بعد"
-            message="ابدأ بدروس التطوير الذاتي لتحصد أول وسام."
+            title="لا توجد إنجازات بعد"
+            message="ابدأ بدروس التطوير الذاتي لتسجّل أول إنجاز."
             icon={<Award size={20} color={p.textMuted} />}
             actionLabel="تصفّح المسارات"
             onAction={() => router.push("/training" as never)}

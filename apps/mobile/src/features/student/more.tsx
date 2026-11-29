@@ -184,10 +184,10 @@ export const LIVE_STATUS: Record<string, { label: string; tone: StatusToneName }
 
 /* ── Gamification ─────────────────────────────────────────────────── */
 export const TIER_LABEL: Record<string, string> = {
-  BRONZE: "برونزي",
-  SILVER: "فضي",
-  GOLD: "ذهبي",
-  PLATINUM: "بلاتيني",
+  BRONZE: "التأسيس",
+  SILVER: "التمكّن",
+  GOLD: "التوسّع",
+  PLATINUM: "الإتقان",
 };
 
 /**
@@ -211,10 +211,10 @@ export const RARITY_TONE: Record<string, StatusToneName> = {
 };
 
 export const RARITY_LABEL: Record<string, string> = {
-  COMMON: "شائع",
-  RARE: "نادر",
-  EPIC: "ملحمي",
-  LEGENDARY: "أسطوري",
+  COMMON: "أساسي",
+  RARE: "مميّز",
+  EPIC: "متقدّم",
+  LEGENDARY: "استثنائي",
 };
 
 /* ── Tiny presentational bits ─────────────────────────────────────── */

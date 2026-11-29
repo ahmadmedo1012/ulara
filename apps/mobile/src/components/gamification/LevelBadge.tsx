@@ -12,12 +12,15 @@ import { useTheme } from "@/design/theme";
  * leaf → mint ink, sky → sky ink, violet → lavender ink, amber → goldInk.
  */
 
-export const LEVEL_NAMES = [
-  "بذرة", "برعمة", "خطوة", "طريق", "مصباح", "فجر", "شمس", "مدار", "قمر", "نجم",
-  "كوكبة", "سماء", "قوس", "منارة", "برج", "قلعة", "أفق", "قمّة", "تاج", "المعلّم",
-] as const;
+/**
+ * r375 — the mastery path, not a game ladder: twenty numbered stations in
+ * four academic phases (the web's r374 voice). The API `level` field is
+ * unchanged; only its display changed (the twenty rank names «بذرة» …
+ * «المعلّم» are retired).
+ */
+export const LEVEL_STATIONS = 20;
 
-export const LEVEL_TIER_GROUPS = ["بذور", "مسارات", "منائر", "قمم"] as const;
+export const LEVEL_TIER_GROUPS = ["التأسيس", "التمكّن", "التوسّع", "الإتقان"] as const;
 
 export function LevelBadge({
   level,

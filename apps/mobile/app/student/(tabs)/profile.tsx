@@ -89,7 +89,7 @@ const MENU_GROUPS: { title: string; items: { icon: LucideIcon; label: string; to
       { icon: ClipboardCheck, label: "النتائج", to: "/student/results" },
       { icon: ScrollText, label: "بحوثي", to: "/student/research" },
       { icon: Gauge, label: "مهاراتي", to: "/student/skills" },
-      { icon: Medal, label: "نقاطي وأوسمتي", to: "/student/gamification" },
+      { icon: Medal, label: "نقاطي وإنجازاتي", to: "/student/gamification" },
       { icon: Trophy, label: "الإنجازات", to: "/achievements" },
     ],
   },
@@ -283,7 +283,7 @@ export default function StudentProfile() {
             </View>
             <View style={{ flexDirection: "row", gap: sp[8] }}>
               <KpiCard label="نقاط الإنجاز" value={student.totalXp} suffix="نقاط" />
-              <KpiCard label="المستوى" value={student.level} />
+              <KpiCard label="المحطة" value={student.level} />
             </View>
             <Card>
               <StatLine label="الكلية" value={student.faculty?.name ?? "—"} />

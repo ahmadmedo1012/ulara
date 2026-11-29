@@ -176,6 +176,20 @@ jobs:
           echo "fingerprint=$FP" >> "$GITHUB_OUTPUT"
           echo "## Lane dispatch" >> "$GITHUB_STEP_SUMMARY"
           echo "native fingerprint: \`$FP\`" >> "$GITHUB_STEP_SUMMARY"
+      # r375 — Actions caches are scoped to the ref that wrote them: a
+      # dev-client artifact cached by a feature branch is invisible to
+      # main, so the first main push after a promotion found NO prebuilt
+      # and the smoke correctly BLOCKED (run 46271481009). Look the
+      # fingerprint up; a MISS on a push queues the native build (which
+      # then writes the cache for this ref) instead of leaving the smoke
+      # permanently blocked. Lookup only: nothing is restored here.
+      - name: Is a prebuilt dev-client cached for this fingerprint? (lookup only)
+        id: pcache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: prebuilt
+          key: mobile-devclient-v1-${{ steps.fp.outputs.fingerprint }}
+          lookup-only: true
       # Push only: did native-affecting inputs move (HEAD~1..HEAD)?
       # Dispatch: the owner pressed a build button — that IS native
       # intent for the build lanes (lane decides which jobs consume it).
@@ -212,6 +226,8 @@ jobs:
           NAT='${{ steps.native.outputs.changed }}'
           DEVCLIENT=false
           if [ "$LANE" = "push" ] && [ "$NAT" = "true" ]; then DEVCLIENT=true; fi
+          # r375: a push with NO cached prebuilt for this fingerprint builds it
+          if [ "$LANE" = "push" ] && [ '${{ steps.pcache.outputs.cache-hit }}' != 'true' ]; then DEVCLIENT=true; fi
           if [ "$LANE" = "native-build" ] || [ "$LANE" = "full" ]; then DEVCLIENT=true; fi
           echo "devclient=$DEVCLIENT" >> "$GITHUB_OUTPUT"
           {

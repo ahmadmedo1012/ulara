@@ -81,7 +81,7 @@ function SkillCard({
           * in the small accent dot only. The accent no longer floods
           * every card's meta line. */}
         <View
-          accessibilityLabel={`المستوى ${latn(lvl)} من ${latn(5)}`}
+          accessibilityLabel={`المحطة ${latn(lvl)} من ${latn(5)}`}
           style={{
             flexDirection: "row",
             alignItems: "center",
@@ -96,7 +96,7 @@ function SkillCard({
         >
           <View style={{ width: 6, height: 6, backgroundColor: p.accent }} />
           <T variant="sm" weight="medium" style={{ color: p.textSecondary }}>
-            {`المستوى ${latn(lvl)} / ${latn(5)}`}
+            {`المحطة ${latn(lvl)} / ${latn(5)}`}
           </T>
         </View>
       </View>

@@ -51,7 +51,7 @@ const COOLDOWN_MS: Record<SoundKind, number> = {
 
 /* ── module state (single instance; tests reset via __soundInternals) ── */
 
-let enabled = true; // optimistic default: ON until storage says otherwise
+let enabled = false; // r375: OFF by default — a stored "1" (the user turned it on) is the only way to ON
 let explicitSet = false; // a setEnabled() beat an in-flight hydrate read
 let hydratePromise: Promise<void> | null = null;
 let lastFireAt = Number.NEGATIVE_INFINITY;
@@ -174,7 +174,7 @@ export function hydrate(): Promise<void> {
       const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
       // setEnabled() won the race — its own write is already in storage.
       if (explicitSet) return;
-      enabled = stored !== "0";
+      enabled = stored === "1";
     })();
   }
   return hydratePromise;
@@ -196,7 +196,7 @@ export const sound = {
     explicitSet = true;
     enabled = v;
     // Repo pattern (session.ts): fire-and-forget; a storage failure must
-    // never break the flow that toggled — worst case it re-defaults ON.
+    // never break the flow that toggled — worst case it re-defaults OFF.
     AsyncStorage.setItem(STORAGE_KEY, v ? "1" : "0").catch(() => undefined);
   },
 
@@ -216,6 +216,10 @@ export type SoundApi = typeof sound;
  * reset. NOTHING here is used by app code.
  */
 export const __soundInternals = {
+  /** Test seam: flip the gate without touching storage or the race flag. */
+  forceEnabled(v: boolean): void {
+    enabled = v;
+  },
   setClock(fn: () => number): void {
     clock = fn;
   },
@@ -226,7 +230,7 @@ export const __soundInternals = {
     engine = e;
   },
   reset(): void {
-    enabled = true;
+    enabled = false;
     explicitSet = false;
     hydratePromise = null;
     lastFireAt = Number.NEGATIVE_INFINITY;
