@@ -9,7 +9,7 @@ import { trainingApi } from "@/api/training";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
 import { ds, radius, sp, tierColors } from "@/design/tokens";
-import { LevelBadge, LEVEL_NAMES } from "@/components/gamification/LevelBadge";
+import { LevelBadge, LEVEL_STATIONS, LEVEL_TIER_GROUPS } from "@/components/gamification/LevelBadge";
 import { T } from "@/components/ui/text";
 import { Badge, Card, Hairline } from "@/components/ui/surfaces";
 import { Avatar, LedgerRow, RowList } from "@/components/ui/data";
@@ -28,7 +28,7 @@ import {
 import { PushFrame } from "@/features/student/components";
 
 /**
- * /student/gamification — نقاطي وأوسمتي (web GamificationPage parity).
+ * /student/gamification — نقاطي وإنجازاتي (web GamificationPage parity).
  * r369 slice 04: the metallic tier orb retires (the web retired it in
  * R359) — the level statement rides the r369 generated badge, and the
  * 20-rung ladder joins below it, both driven ONLY by the real
@@ -63,7 +63,7 @@ export default function GamificationScreen() {
   const tier = tierForLevel(level);
 
   return (
-    <PushFrame title="نقاطي وأوسمتي" kicker="الإنجازات والنقاط">
+    <PushFrame title="نقاطي وإنجازاتي" kicker="الإنجازات والنقاط">
       <SectionNote>تقدّمك ومستواك مقارنة بزملائك في المنصة.</SectionNote>
 
       {profile.isLoading ? (
@@ -76,15 +76,15 @@ export default function GamificationScreen() {
             {/* r369: the generated badge replaces the metallic orb — the
                 level's own rung geometry (rays 3→7, tier marks), never a
                 tinted circle. */}
-            <View accessibilityLabel={`المستوى ${num(level ?? null)} — تصنيف ${TIER_LABEL[tier]}`}>
+            <View accessibilityLabel={`المحطة ${num(level ?? null)} — مرحلة ${TIER_LABEL[tier]}`}>
               <LevelBadge level={Math.min(Math.max(level ?? 1, 1), 20) - 1} size={72} locked={level == null} />
             </View>
             <View style={{ flex: 1, gap: sp[4] }}>
               <T variant="sm" color="muted">
-                مستوى التقدّم
+                مسار الإتقان
               </T>
               <T variant="h4" weight="bold">
-                {`${TIER_LABEL[tier]} · المستوى ${num(level ?? null)}`}
+                {`${TIER_LABEL[tier]} · المحطة ${num(level ?? null)}`}
               </T>
               <T variant="body" color="secondary">
                 {totalXp != null ? pointsAr(totalXp) : "لم تُسجَّل نقاط بعد"}
@@ -93,7 +93,7 @@ export default function GamificationScreen() {
           </View>
           <Hairline />
           <T variant="xs" color="faint">
-            التصنيف مشتق من مستواك: برونزي حتى المستوى 2، فضي حتى 4، ذهبي حتى 6، بلاتيني من المستوى 7.
+            المرحلة مشتقة من محطتك: التأسيس حتى المحطة 2، التمكّن حتى 4، التوسّع حتى 6، الإتقان من المحطة 7.
           </T>
         </Card>
       )}
@@ -104,18 +104,18 @@ export default function GamificationScreen() {
       {!profile.isLoading && !profile.isError && (
         <View style={{ gap: sp[6] }}>
           <T variant="h4" weight="bold">
-            سلّم المستويات
+            مسار الإتقان
           </T>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: sp[8] }}>
-            {LEVEL_NAMES.map((n, i) => {
+            {Array.from({ length: LEVEL_STATIONS }, (_, i) => {
               const rung = i + 1;
               const current = Math.min(Math.max(level ?? 0, 0), 20);
               const earned = rung <= current;
               const isCurrent = rung === current;
               return (
                 <View
-                  key={n}
-                  accessibilityLabel={`المستوى ${latn(rung)} — ${n}${isCurrent ? " — مستواك الحالي" : earned ? " — مفتوح" : " — مغلق"}`}
+                  key={i}
+                  accessibilityLabel={`المحطة ${latn(rung)} — مرحلة ${LEVEL_TIER_GROUPS[Math.floor(i / 5)]}${isCurrent ? " — محطتك الحالية" : earned ? " — مكتملة" : " — لم تُفتح بعد"}`}
                   style={{
                     width: "18%",
                     alignItems: "center",
@@ -127,14 +127,14 @@ export default function GamificationScreen() {
                 >
                   <LevelBadge level={i} size={34} locked={!earned} />
                   <T variant="xs" color={isCurrent ? "accentInk" : earned ? "secondary" : "faint"} weight={isCurrent ? "bold" : "regular"}>
-                    {n}
+                    {latn(rung)}
                   </T>
                 </View>
               );
             })}
           </View>
           <T variant="xs" color="faint">
-            عشرون مستوى من «بذرة» إلى «المعلّم» — تُفتح بنقاط التطوير الذاتي.
+            عشرون محطة في أربع مراحل: التأسيس، التمكّن، التوسّع، الإتقان — تُفتح بنقاط التطوير الذاتي.
           </T>
         </View>
       )}
@@ -177,7 +177,7 @@ export default function GamificationScreen() {
                       {`${l.firstName} ${l.lastName}`}
                     </T>
                     <T variant="xs" color="muted">
-                      {`المستوى ${latn(l.level)}`}
+                      {`المحطة ${latn(l.level)}`}
                     </T>
                   </View>
                   {/* M9 — the XP column is DATA, inked like the web's
@@ -194,7 +194,7 @@ export default function GamificationScreen() {
 
       <View style={{ gap: sp[6] }}>
         <T variant="h4" weight="bold">
-          أوسمتي
+          إنجازاتي
         </T>
         {badges.isLoading ? (
           <SkeletonList rows={3} rowHeight={64} />
@@ -202,8 +202,8 @@ export default function GamificationScreen() {
           <ErrorState message={humanizeError(badges.error)} onRetry={() => badges.refetch()} compact />
         ) : (badges.data ?? []).length === 0 ? (
           <EmptyState
-            title="لا أوسمة بعد"
-            message="أكمل دروساً ومسارات في التطوير الذاتي لتفتح أول وسام."
+            title="لا إنجازات بعد"
+            message="أكمل دروساً ومسارات في التطوير الذاتي لتسجّل أول إنجاز."
           />
         ) : (
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: sp[8] }}>
@@ -223,7 +223,7 @@ export default function GamificationScreen() {
                   </T>
                 ) : null}
                 <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
-                  <Badge label={RARITY_LABEL[b.rarity] ?? "تصنيف خاص"} tone={RARITY_TONE[b.rarity] ?? "grey"} />
+                  <Badge label={RARITY_LABEL[b.rarity] ?? "نطاق خاص"} tone={RARITY_TONE[b.rarity] ?? "grey"} />
                   {b.earnedAt ? (
                     <T variant="xs" color="faint">
                       {`مُنح ${new Date(b.earnedAt).getFullYear() > 1970 ? latn(new Date(b.earnedAt).getFullYear()) : ""}`}
@@ -236,7 +236,7 @@ export default function GamificationScreen() {
         )}
         {(badges.data ?? []).length > 0 ? (
           <T variant="xs" color="faint">
-            {countAr((badges.data ?? []).length, ["وسم واحد", "وسمان", "أوسمة", "وسماً"])}
+            {countAr((badges.data ?? []).length, ["إنجاز واحد", "إنجازان", "إنجازات", "إنجازاً"])}
           </T>
         ) : null}
       </View>
