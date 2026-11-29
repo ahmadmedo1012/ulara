@@ -465,9 +465,18 @@ jobs:
   android-smoke-prebuilt:
     name: Android smoke (prebuilt dev-client · Metro JS · five-role journey)
     needs: [mobile-gates, detect, native-build-devclient]
+    # r373 — a SKIPPED native build (JS-only push, smoke-prebuilt dispatch)
+    # used to skip this job too (a skipped need fails the implicit
+    # success() gate), so the smoke could not run on the very lanes
+    # built to run it. always() + explicit results: gates must pass and
+    # the native build must have either succeeded or been skipped.
     if: >-
-      needs.detect.outputs.lane == 'push' ||
-      needs.detect.outputs.lane == 'smoke-prebuilt'
+      always() &&
+      needs.mobile-gates.result == 'success' &&
+      (needs.native-build-devclient.result == 'success' ||
+       needs.native-build-devclient.result == 'skipped') &&
+      (needs.detect.outputs.lane == 'push' ||
+       needs.detect.outputs.lane == 'smoke-prebuilt')
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
