@@ -387,7 +387,7 @@ export const OWNER_NAV: NavGroup[] = [
   {
     label: 'المراقبة والتحليل',
     items: [
-      { to: ROUTES.ownerAi, icon: Bot, label: 'مركز الذكاء الاصطناعي', badge: { text: 'AI', tone: 'gold' } },
+      { to: ROUTES.ownerAi, icon: Bot, label: 'الذكاء الاصطناعي', badge: { text: 'AI', tone: 'gold' } },
       /* r165d (D2): صندوق الإشعارات الشخصي للمالك — وجهة الجرس الكاملة
          (Topbar alertsPath). صفحة AlertsPage المشتركة نفسها بتسمية
          «الإشعارات» التي يحملها كل دور؛ بند التنقّل هذا هو مدخل العنوان
