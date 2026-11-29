@@ -9,6 +9,7 @@ import { AppError } from '../../lib/errors.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
 import { attendancePctFromStatusCounts } from '../../lib/risk.js';
 import { tripoliDayDow } from '../../lib/dates.js';
+import { pctToFraction } from '../../lib/units.js';
 
 /**
  * Student dashboard aggregate — Phase 7.
@@ -776,6 +777,7 @@ router.get('/me/lab-sessions', async (req, res, next) => {
           id: s.id,
           experimentName: s.experimentName,
           progressPct: s.progressPct,
+          progressFraction: pctToFraction(s.progressPct),
           score: s.score ? Number(s.score.toString()) : null,
           startedAt: s.startedAt,
           completedAt: s.completedAt,
@@ -1404,6 +1406,7 @@ router.get('/me/dashboard', async (req, res, next) => {
         kpi: {
           courseCount,
           attendancePct,
+          attendanceFraction: pctToFraction(attendancePct),
           pendingAssignmentsCount,
           totalXp: profile.totalXp,
           rank,
@@ -1414,9 +1417,11 @@ router.get('/me/dashboard', async (req, res, next) => {
           startsAt: term.startsAt,
           endsAt: term.endsAt,
           progressPct: termProgressPct,
+          progressFraction: pctToFraction(termProgressPct),
         },
         progress: {
           avgEnrollmentProgressPct: avgProgressPct,
+          avgEnrollmentProgressFraction: pctToFraction(avgProgressPct),
         },
         agenda: {
           classes: todayClasses,
