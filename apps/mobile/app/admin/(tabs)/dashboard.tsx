@@ -108,7 +108,7 @@ export default function AdminDashboard() {
             </View>
             <View style={{ flexDirection: "row", gap: 8 }}>
               <MetricTile label="الشُّعب" value={s.totalOfferings ?? null} />
-              <MetricTile label="الكلّيات والأقسام" value={(s.totalFaculties ?? 0) + (s.totalDepartments ?? 0)} />
+              <MetricTile label="الكلّيات والأقسام" value={s.totalFaculties == null && s.totalDepartments == null ? null : (s.totalFaculties ?? 0) + (s.totalDepartments ?? 0)} />
             </View>
           </Animated.View>
         ) : null}

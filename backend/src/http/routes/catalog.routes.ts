@@ -713,7 +713,7 @@ router.get('/admin/stats', requireRole(Role.ADMIN, Role.OWNER), async (req, res,
     if (req.user!.role !== Role.OWNER && !statsInstitution) {
       throw institutionContextRequiredError();
     }
-    const [totalStudents, totalTeachers, totalCourses, totalEnrollments] = await Promise.all([
+    const [totalStudents, totalTeachers, totalCourses, totalEnrollments, totalOfferings, totalFaculties, totalDepartments] = await Promise.all([
       statsInstitution
         ? prisma.user.count({
             where: { role: Role.STUDENT, memberships: { some: { institutionId: statsInstitution, isActive: true } } },
@@ -732,8 +732,27 @@ router.get('/admin/stats', requireRole(Role.ADMIN, Role.OWNER), async (req, res,
             where: { offering: { course: { institutionId: statsInstitution } } },
           })
         : prisma.enrollment.count(),
+      statsInstitution
+        ? prisma.courseOffering.count({ where: { course: { institutionId: statsInstitution } } })
+        : prisma.courseOffering.count(),
+      statsInstitution
+        ? prisma.faculty.count({ where: { institutionId: statsInstitution } })
+        : prisma.faculty.count(),
+      statsInstitution
+        ? prisma.department.count({ where: { faculty: { institutionId: statsInstitution } } })
+        : prisma.department.count(),
     ]);
-    res.json({ data: { totalStudents, totalTeachers, totalCourses, totalEnrollments } });
+    res.json({
+      data: {
+        totalStudents,
+        totalTeachers,
+        totalCourses,
+        totalEnrollments,
+        totalOfferings,
+        totalFaculties,
+        totalDepartments,
+      },
+    });
   } catch (e) {
     next(e);
   }
