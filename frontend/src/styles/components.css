@@ -2998,6 +2998,13 @@
     color: var(--text);
   }
   .ledger-what { font-size: var(--type-body-size); min-inline-size: 0; }
+  /* the subtitle is its own line under the title, not run-on text */
+  .ledger-what small {
+    display: block;
+    margin-block-start: var(--sp-1);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
 
   /* ── 3 · The stat strip — the typographic KPI replacement ───────
      label (mono) over value (metric role) over trend note. No icon
