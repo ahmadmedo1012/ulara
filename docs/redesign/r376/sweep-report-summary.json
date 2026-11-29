@@ -1,38 +1,38 @@
 {
  "round": "r376",
- "generatedAt": "2026-11-29T13:22:35.301Z",
+ "generatedAt": "2026-11-29T18:04:30.736Z",
  "base": "http://127.0.0.1:4173",
  "matrix": "full",
- "durationMs": 412758,
+ "durationMs": 371077,
  "cells": 1344,
  "totals": {
   "P0": 0,
-  "P1": 95,
-  "P2": 578
+  "P1": 10,
+  "P2": 494
  },
  "byRole": {
   "guest": {
    "P0": 0,
-   "P1": 30,
-   "P2": 163,
+   "P1": 7,
+   "P2": 140,
    "cells": 448
   },
   "STUDENT": {
    "P0": 0,
-   "P1": 33,
-   "P2": 175,
+   "P1": 0,
+   "P2": 142,
    "cells": 272
   },
   "TEACHER": {
    "P0": 0,
-   "P1": 16,
-   "P2": 112,
+   "P1": 3,
+   "P2": 100,
    "cells": 168
   },
   "ADMIN": {
    "P0": 0,
-   "P1": 16,
-   "P2": 64,
+   "P1": 0,
+   "P2": 48,
    "cells": 264
   },
   "QUALITY": {
@@ -57,48 +57,28 @@
   "target-44": {
    "P0": 0,
    "P1": 0,
-   "P2": 404
-  },
-  "no-headings": {
-   "P0": 0,
-   "P1": 32,
-   "P2": 0
-  },
-  "api-gap": {
-   "P0": 0,
-   "P1": 0,
-   "P2": 46
-  },
-  "console-error": {
-   "P0": 0,
-   "P1": 46,
-   "P2": 0
+   "P2": 370
   },
   "percent": {
    "P0": 0,
    "P1": 0,
    "P2": 32
   },
+  "cls": {
+   "P0": 0,
+   "P1": 3,
+   "P2": 0
+  },
   "bounced": {
    "P0": 0,
    "P1": 0,
    "P2": 78
   },
-  "cls": {
-   "P0": 0,
-   "P1": 10,
-   "P2": 0
-  },
   "axe": {
    "P0": 0,
    "P1": 7,
    "P2": 0
-  },
-  "fonts": {
-   "P0": 0,
-   "P1": 0,
-   "P2": 4
   }
  },
- "note": "Summary only — full per-cell detail in sweep-report.full.json.gz (compressed artifact, git-ignored pattern would stay 41KB). Self-describing totals for gate; original file was 528KB > 500KB RULE 1."
+ "note": "Summary only — full per-cell detail in sweep-report.full.json.gz. Self-describing totals for gate; original file was 506KB > 500KB RULE 1 again after the r377 full sweep."
 }
