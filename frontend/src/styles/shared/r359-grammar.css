@@ -165,6 +165,11 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--sg-kpi-min, 148px), 1fr));
 }
+/* five cells on a tablet: four columns left one cell alone on a second row;
+   three columns give a 3 + 2 rhythm instead */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .sg-kpis:has(> :nth-child(5):last-child) { grid-template-columns: repeat(3, 1fr); }
+}
 .sg-kpi {
   position: relative;
   display: flex;
