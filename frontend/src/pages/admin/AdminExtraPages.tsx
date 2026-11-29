@@ -252,21 +252,21 @@ export function AdminStudentsPage() {
             caption: 'TOTAL',
             label: 'إجمالي الطلاب المسجَّلين',
             value: studentsQ.data?.meta.total ?? 0,
-            empty: studentsQ.isPending,
+            empty: studentsQ.isPending || studentsQ.isError,
           },
           {
             index: '02',
             caption: 'FACULTIES',
             label: 'كلّيّات متاحة للتصفية',
             value: facQ.data?.length ?? 0,
-            empty: facQ.isPending,
+            empty: facQ.isPending || facQ.isError,
           },
           {
             index: '03',
             caption: 'RESULTS',
             label: 'نتائج الاستعلام الحالي',
             value: studentsQ.data?.data.length ?? 0,
-            empty: studentsQ.isPending,
+            empty: studentsQ.isPending || studentsQ.isError,
           },
         ]}
       />
@@ -573,10 +573,10 @@ export function AdminDigitalPage() {
        * TableSkeleton that flashed before the 2-col sheet resolved. */}
       <KpiBand
         items={[
-          { index: '01', caption: 'ACCOUNTS', label: 'إجمالي الحسابات', value: q.data?.totalUsers ?? 0, empty: q.isPending },
-          { index: '02', caption: 'ACTIVE', label: 'حسابات نشطة', value: q.data?.activeUsers ?? 0, empty: q.isPending },
-          { index: '03', caption: 'ADOPTION', label: 'نسبة التبنّي', value: q.data?.adoptionPct ?? 0, unit: '%', empty: q.isPending },
-          { index: '04', caption: 'MATERIALS', label: 'ملفات تعليمية مرفوعة', value: q.data?.materialsUploaded ?? 0, empty: q.isPending },
+          { index: '01', caption: 'ACCOUNTS', label: 'إجمالي الحسابات', value: q.data?.totalUsers ?? 0, empty: q.isPending || q.isError },
+          { index: '02', caption: 'ACTIVE', label: 'حسابات نشطة', value: q.data?.activeUsers ?? 0, empty: q.isPending || q.isError },
+          { index: '03', caption: 'ADOPTION', label: 'نسبة التبنّي', value: q.data?.adoptionPct ?? 0, unit: '%', empty: q.isPending || q.isError },
+          { index: '04', caption: 'MATERIALS', label: 'ملفات تعليمية مرفوعة', value: q.data?.materialsUploaded ?? 0, empty: q.isPending || q.isError },
         ]}
       />
 

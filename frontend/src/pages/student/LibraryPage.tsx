@@ -720,21 +720,21 @@ export default function LibraryPage() {
                 caption: 'LOANS',
                 label: 'استعارات نشطة',
                 value: openLoans.length,
-                empty: loans.isPending,
+                empty: loans.isPending || loans.isError,
               },
               {
                 index: '02',
                 caption: 'DUE SOON',
                 label: 'تنتهي قريباً',
                 value: dueSoon,
-                empty: loans.isPending,
+                empty: loans.isPending || loans.isError,
               },
               {
                 index: '03',
                 caption: 'OVERDUE',
                 label: 'متأخرة الإرجاع',
                 value: overdueLoans,
-                empty: loans.isPending,
+                empty: loans.isPending || loans.isError,
               },
             ]}
           />

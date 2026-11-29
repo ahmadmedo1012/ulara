@@ -1835,9 +1835,9 @@ export function AdminCoursesPage() {
           The old capped-page aggregates stay retired (5-A8 P2-1). */}
       <KpiBand
         items={[
-          { index: '01', caption: 'COURSES', label: 'إجمالي المقرّرات', value: meta?.total ?? 0, empty: coursesQ.isPending },
-          { index: '02', caption: 'FACULTIES', label: 'كلّيّات متاحة للتصفية', value: facQ.data?.length ?? 0, empty: facQ.isPending },
-          { index: '03', caption: 'RESULTS', label: 'نتائج الاستعلام الحالي', value: courses?.length ?? 0, empty: coursesQ.isPending },
+          { index: '01', caption: 'COURSES', label: 'إجمالي المقرّرات', value: meta?.total ?? 0, empty: coursesQ.isPending || coursesQ.isError },
+          { index: '02', caption: 'FACULTIES', label: 'كلّيّات متاحة للتصفية', value: facQ.data?.length ?? 0, empty: facQ.isPending || facQ.isError },
+          { index: '03', caption: 'RESULTS', label: 'نتائج الاستعلام الحالي', value: courses?.length ?? 0, empty: coursesQ.isPending || coursesQ.isError },
         ]}
       />
 
