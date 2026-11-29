@@ -263,3 +263,23 @@ Also pins that unmounting with a pending reset leaves nothing to fire.
 
 **Gates**: fast lane PASS · jest 1832/1832 · typecheck/lint/contract/tokens/
 api-types/export/budget all green.
+## 09 — the label net (TalkBack half of the a11y pass)
+
+Probe first, gate second. A throwaway walk of all 133 routes measured the
+rendered tree for interactive nodes (button / link / switch / accessible
+pressable) that carry neither an `accessibilityLabel` nor real text inside:
+**0 offenders** — the DS components pass their labels through. So there was
+nothing to fix, and the value is the guard: `src/test/a11y-labels.test.tsx`
+keeps every future screen honest.
+
+* **Cost**: 133 route renders, 2.4 s (the probe's 19 s was its own
+  `console.log` serialisation, not rendering).
+* **Mutation-checked**: dropping `accessibilityLabel` from `IconButton`
+  turns 2 icon-only screens red (student/ai, teacher/ai). Dropping a label
+  from a row that still renders its title stays green — correct, the text is
+  the name.
+* **Residual** (device/OS scope, not measurable here): focus order, the
+  announcement order inside a screen, and the TalkBack voice itself.
+
+**Gates**: fast lane PASS · jest 1965/1965 (63 suites, 12.5 s) · typecheck/
+lint/contract/tokens/api-types/export/budget green.
