@@ -70,10 +70,61 @@ const COMPONENTS: Array<[string, React.ComponentType<{ theme?: 'light' | 'dark' 
 
 describe('r359 art library (RN)', () => {
   for (const [key, Cmp] of COMPONENTS) {
-    it(`renders ${key} in light + dark`, () => {
-      // the crash net: import-time + render-time failures throw here
-      expect(() => render(<Cmp theme="light" />)).not.toThrow();
-      expect(() => render(<Cmp theme="dark" />)).not.toThrow();
+    it(`renders ${key} in light + dark`, async () => {
+      // the crash net: import-time + render-time failures reject here
+      // (RNTL 14 render() is async — awaiting also keeps the tree alive for
+      // the sibling aspect-ratio net below instead of unmounting it)
+      await expect(render(<Cmp theme="light" />)).resolves.toBeTruthy();
+      await expect(render(<Cmp theme="dark" />)).resolves.toBeTruthy();
     });
   }
 });
+
+/**
+ * r372 — the blank-plate regression net.
+ *
+ * On device the generated plates rendered as EMPTY CREAM rectangles:
+ * `RnArt` passed `width="100%"` with `height={undefined}`, and
+ * react-native-svg 15 only auto-fills 100% when BOTH dimensions are
+ * undefined — so the SvgView took height 0 inside its flex seat and the
+ * whole plate vanished (the unit net above stayed green because it only
+ * checked "renders without throwing").
+ *
+ * The plate must therefore carry its own aspect ratio: every generated
+ * component's <Svg> has a viewBox AND a style.aspectRatio equal to that
+ * viewBox's w/h. That single assertion fails for the pre-fix template
+ * (aspectRatio absent → height unresolved → invisible on device).
+ */
+function svgNodes(node: unknown, out: Array<Record<string, unknown>> = []): Array<Record<string, unknown>> {
+  if (!node || typeof node !== 'object') return out;
+  if (Array.isArray(node)) {
+    for (const c of node) svgNodes(c, out);
+    return out;
+  }
+  const n = node as { props?: Record<string, unknown>; children?: unknown[] };
+  if (n.props && typeof n.props.vbWidth === 'number') out.push(n.props);
+  for (const c of n.children ?? []) svgNodes(c, out);
+  return out;
+}
+
+describe('r372 art plates resolve their own height', () => {
+  for (const [key, Cmp] of COMPONENTS) {
+    it(`${key}: Svg carries viewBox + the matching aspectRatio style`, async () => {
+      const view = await render(<Cmp theme="light" />);
+      const svgs = svgNodes(view.toJSON());
+      expect(svgs.length).toBeGreaterThan(0);
+      for (const props of svgs) {
+        const w = props.vbWidth as number;
+        const h = props.vbHeight as number;
+        expect(w).toBeGreaterThan(0);
+        expect(h).toBeGreaterThan(0);
+        const style = [props.style].flat(3).reduce<Record<string, unknown>>(
+          (acc, s) => (s && typeof s === 'object' ? { ...acc, ...(s as object) } : acc),
+          {},
+        );
+        expect(style.aspectRatio).toBeCloseTo(w / h, 6);
+      }
+    });
+  }
+});
+
