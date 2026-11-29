@@ -11,11 +11,14 @@
  * opted-in play, and flipping the toggle on preloads nothing until a
  * real event fires.
  *
- * Seats (wired honestly, nowhere else):
- *   · tap       — .btn presses inside the product shell (AppShell's
- *                 delegated listener).
+ * Seats as the code actually ships them (r374 corrected this list — the
+ * AppShell delegated "tap" listener this comment claimed never existed):
  *   · confirm   — success toasts (toast.ts's success path).
- *   · milestone — <Celebrate/> firing on a recorded achievement.
+ *   · confirm   — flipping the Settings «الصوت» toggle on.
+ *   · tap / milestone — no seat today.
+ *
+ * r374: exam and assignment screens are SILENT regardless of preference
+ * or system state (QUIET_ROUTE below).
  */
 
 export type SoundName = 'tap' | 'confirm' | 'milestone';
@@ -55,6 +58,22 @@ export function setSoundEnabled(on: boolean): void {
   }
 }
 
+/**
+ * r374 — work screens are SILENT by contract.
+ *
+ * The sound set is a garnish for ordinary navigation (a settings toggle, a
+ * success toast). An exam or an assignment is not ordinary navigation: a
+ * chime while a student is writing is interference, and the owner's rule is
+ * that sounds are disabled entirely there — independently of the user's
+ * preference and of the system settings.
+ */
+const QUIET_ROUTE = /(^|\/)(exams?|exam-authoring|assignments?|submissions?|quizzes|quiz)(\/|$)/i;
+
+function onWorkScreen(): boolean {
+  if (typeof window === 'undefined') return true;
+  return QUIET_ROUTE.test(window.location.pathname);
+}
+
 function mutedBySystem(): boolean {
   if (typeof window === 'undefined') return true;
   try {
@@ -76,6 +95,8 @@ function mutedBySystem(): boolean {
 export function playSound(name: SoundName): void {
   if (typeof window === 'undefined') return;
   if (!getSoundEnabled()) return;
+  /* exam / assignment surfaces are silent whatever the preference says */
+  if (onWorkScreen()) return;
   if (mutedBySystem()) return;
   try {
     const player = players[name] ?? new Audio(SOURCES[name]);
