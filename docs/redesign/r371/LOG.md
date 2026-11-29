@@ -333,3 +333,24 @@ mechanism recorded). Both workflows re-parsed (yaml.safe_load) —
 
 **Gates**: full suite green (above) · workflows parse OK · check.sh
 `bash -n` clean + the keep-copy logic smoke-tested.
+## 12 — the landing's LCP loses its second round-trip
+
+The r370 instrument's finding still stood ("an LCP element that paints
+before hydration is the single biggest landing perf win"). Measured fresh
+on this tree (`tools/probes/lcp-elem-probe.mjs`, committed): the LCP
+element is the hero lead `P.w369-lead`, and the cause was NOT the reveal
+engine — the landing page itself rode a lazy boundary, so after the entry
+executed the browser still paid one full dependency round-trip for a
+1.8KB chunk (throttled: LCP ~600ms after DCL; requests 20).
+
+* Fix: `LandingPage` imported eagerly in `App.tsx` (+1.8KB gz entry —
+  50.0 → 50.5 of the 92 ceiling; the chunk disappears from the request
+  graph). Its CSS already rode the entry graph, so nothing else moved.
+* Measured (slow4G + 4× CPU, 390×844, 5 cold runs, browser's own
+  PerformanceObserver): LCP **1964 → 1844 ms** median, requests **20 →
+  13**; unthrottled LCP **132 ms**. /auth unchanged (2148 ms — its slower
+  DCL is its own eager graph, untouched).
+* The lazy-boundary contract comment in App.tsx updated in place.
+
+**Gates**: tsc 0 · build ✓ · bundle 857.9 KB gz (≤ 878, entry 50.5 ≤ 92) ·
+App-routes + landing-funnel 31/31.
