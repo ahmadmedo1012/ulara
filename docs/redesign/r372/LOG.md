@@ -50,3 +50,30 @@ carries the merged r369 tip 8981f903). Pushed to
   cleanup), so the boot rule routes straight to the role dashboard.
   The flow asserts the completion destination itself now.
 * Re-verification with the rebuilt APK: item 04.
+
+## 04 — the API-base trap: build3 baked the PRODUCTION API (found + fixed)
+
+* **Found**: after the art-fix rebuild (build3), the tour flow ran
+  twice and BOTH times landed on «اختيار المؤسّسة» showing TWO
+  institutions for the student — while the local DB + a direct curl to
+  `POST /auth/login` showed ONE membership and an owed tour. The
+  contradiction was the fingerprint: the app was talking to
+  **`https://ulara.vercel.app/api/v1`** — production. Evidence:
+  `evidence/04-api-base/picker-production-data.png`.
+* **Root cause**: `API_BASE` (`src/api/client.ts`) falls back to
+  production when `EXPO_PUBLIC_API_BASE_URL` is unset, and
+  `scripts/build-android-local.sh` does not enforce/warn about it —
+  my build3 shell exported only the keystore vars, so the release APK
+  silently shipped pointing at production.
+* **Impact audit (read-only)**: the two flow runs logged in on
+  production and viewed the picker — no destructive flow completed
+  (the tour assert failed BEFORE any write; the 07:14 tour completion
+  had stamped the LOCAL db, re-checked). Production login attempts
+  with the seeded test account are recorded here as an honest
+  incident; no writes beyond the auth session occurred.
+* **Fix**: build4 launched with
+  `EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:4000/api/v1` explicitly
+  exported. Follow-up recorded for the lead (not landed by me —
+  script ownership): the local-build script should refuse to build
+  when the var is unset, defaulting silently to production is a trap.
+* Re-verification: item 05.
