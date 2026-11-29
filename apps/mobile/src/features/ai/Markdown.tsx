@@ -12,7 +12,7 @@
  * component rides beside it.
  */
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import Copy from "lucide-react-native/icons/copy";
 import { useSemanticTheme } from "@/design/theme";
@@ -83,10 +83,25 @@ export function splitCodeFences(source: string): Segment[] {
 function CodeBlock({ text, lang }: { text: string; lang?: string }) {
   const { colors, hairlines } = useSemanticTheme();
   const [copied, setCopied] = useState(false);
+  /* r371 — the "copied" badge timer used to outlive the block: a second
+   * copy re-armed a second timer (the first one then cleared the badge
+   * early), and an unmount left a pending timer behind. One ref, cleared
+   * on re-arm and on unmount. */
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+    },
+    [],
+  );
   const copy = () => {
     copyTextWithToast(text);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => {
+      resetTimer.current = null;
+      setCopied(false);
+    }, 1500);
   };
   return (
     <View

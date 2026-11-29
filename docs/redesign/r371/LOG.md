@@ -240,3 +240,26 @@ tested; the generic copy is a lie we no longer tell offline users).
 **Gates**: `r327-pwa-sw` 10/10 (contract re-pinned: network-first, shell →
 card, API untouched, shell stores `text/html` only) · `ErrorBoundary` 8/8 ·
 `npm run build -w frontend` green · bundle within ceilings.
+## 08 — timers that outlived their screen
+
+Static sweep of `apps/mobile` (32 `setTimeout` sites, 1 `TODO`, 1 console call):
+two were not owned by the screen.
+
+1. `src/features/ai/Markdown.tsx` — the code-copy badge armed a fresh 1.5 s
+   timer on every tap (the first then cleared the badge early on the second
+   tap) and never cleared it on unmount. Now one ref, cleared on re-arm and
+   on unmount (same class as the r371 frame leak).
+2. `app/auth/reset-password.tsx` — the success screen's auto-return ran
+   `setTimeout(() => router.replace('/auth/login'), 2600)` with no owner: a
+   back press inside that window was overridden by a redirect from a screen
+   the reader had already left. The timer now lives in a ref cleared on
+   unmount.
+
+**Guard**: `src/test/markdown-copy-timer.test.tsx` — behavioural, not a timer
+count: tap, 600 ms later tap again, then the badge must still be «تم النسخ»
+at t=1600 (a stacked timer would have cleared it) and «نسخ الكود» at t=2200.
+Mutation-checked: deleting the `clearTimeout` re-arm line turns it red.
+Also pins that unmounting with a pending reset leaves nothing to fire.
+
+**Gates**: fast lane PASS · jest 1832/1832 · typecheck/lint/contract/tokens/
+api-types/export/budget all green.

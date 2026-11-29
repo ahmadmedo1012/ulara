@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { z } from "zod";
@@ -24,6 +24,14 @@ export default function ResetPassword() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /* r371 — the success screen's auto-return timer, cleared on unmount. */
+  const redirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (redirectTimer.current) clearTimeout(redirectTimer.current);
+    },
+    [],
+  );
   const form = useFormValidation({
     schema: z.object({ password: ar.password(12, 72), confirm: ar.required("أدخل تأكيد كلمة المرور.") }),
   });
@@ -56,7 +64,13 @@ export default function ResetPassword() {
       await post("/auth/reset-password", { token, password });
       haptics.notify("success");
       setDone(true);
-      setTimeout(() => router.replace("/auth/login"), 2600);
+      /* r371 — the auto-return timer is owned by the screen: leaving it
+       * (the back press the success card invites) must cancel it, or the
+       * router yanks the reader to /auth/login from wherever they went. */
+      redirectTimer.current = setTimeout(() => {
+        redirectTimer.current = null;
+        router.replace("/auth/login");
+      }, 2600);
     } catch (err) {
       const human = humanizeError(err);
       // Specific Arabic API copy passes through; the generic bucket gets
