@@ -178,6 +178,10 @@ appId: ly.ulara.app
     visible:
       text: "${ROLE == 'STUDENT' ? 'أرقامك هذا الفصل' : ROLE == 'TEACHER' ? 'لوحة الأستاذ' : ROLE == 'ADMIN' ? 'لوحة إدارة المؤسسة' : ROLE == 'QUALITY' ? 'لوحة الجودة' : 'لوحة التحكم'}"
     timeout: 45000
+# D13 evidence: one screenshot of the role's dashboard, uploaded with the
+# forensics artifact (DASH-<ROLE>.png) so overlap and crowding are
+# reviewed from the real app, per role, on every run.
+- takeScreenshot: DASH-${ROLE}
 
 # 4 ── tab visit 1 (labels: src/components/shell/roleTabs.ts ROLE_TABS;
 #      screen headings: the (tabs) screens below)
@@ -196,6 +200,7 @@ appId: ly.ulara.app
     visible:
       text: "${ROLE == 'STUDENT' ? 'مقرّراتي الدراسية' : ROLE == 'TEACHER' ? 'جدول المحاضرات' : ROLE == 'ADMIN' ? 'الكلّيّات والأقسام' : ROLE == 'QUALITY' ? 'جودة المقرّرات' : 'إدارة المستخدمين'}"
     timeout: 25000
+- takeScreenshot: TAB1-${ROLE}
 
 # 5 ── tab visit 2
 # r373 — dev builds raise a LogBox error toast («expo-notifications:

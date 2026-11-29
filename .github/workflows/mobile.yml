@@ -726,6 +726,8 @@ jobs:
             metro-summary.txt
             maestro-debug
             maestro-debug.txt
+            DASH-*.png
+            TAB1-*.png
             prebuilt/MANIFEST.txt
           if-no-files-found: error
           retention-days: 14
