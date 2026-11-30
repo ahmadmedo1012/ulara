@@ -71,3 +71,44 @@ eas-cli whoami` → "Not logged in"); needs owner/lead to export EXPO_TOKEN
   (D15 untouched, not re-set).
 - Gates: tsc --noEmit PASS; vitest 113 files / 2319 tests PASS
   (19 skipped by design), DATABASE_URL unset.
+
+## D13 (mobile overlap) — EVIDENCE REVIEWED, no code change
+- The register's duplicated-number finding is ALREADY FIXED pre-resume:
+  commit `b6c11b71` (in HEAD) — "owner hero no longer repeats its own
+  number; hero without a hint or ring is shorter". Grep confirms the
+  current code cannot produce "42 حساباً" on any dashboard (only
+  bulk-import uses that word).
+- Pulled the CI forensics artifact `android-smoke-prebuilt-forensics`
+  (run 46308990424, headSha 66e67daa — CONTAINS b6c11b71). Verified in
+  the actual PNGs (DASH-ADMIN/OWNER/STUDENT/TEACHER/QUALITY): NO overlap
+  on any role dashboard; OWNER hero shows a single "42"; the duplicated
+  number is gone. The "large empty block" reads as the intentional 96dp
+  hero slab with content centered by line boxes (font ink sits slightly
+  high inside the line boxes — cosmetic, no crowding). Not changed:
+  the register forbids layout fixes on a guess.
+- Fresh confirmation: Mobile CI runs are queued for this session's
+  pushes (46330840962 → 46331231567 → backend-batch run); pull their
+  forensics once green and re-check the hero crop.
+
+## Releases prep — VERIFIED (no code change)
+- Version pair live: /status `latestAppVersion: 1.0.0` re-verified
+  AFTER the backend batch (buildId 8d445cfd, fresh deploy); app
+  `version: ULARA_APP_VERSION || 1.0.0` + versionCode seam in
+  `app.config.ts` unchanged (correct per r359 A4).
+- `docs/api/openapi.json` FRESH: last schema.prisma change (c683c53f,
+  2026-11-28) predates the regen a2fb6266 (2026-11-30 00:07, 391 ops).
+  Mobile `npm run api:types` re-run: ZERO drift in
+  `src/api/schema.generated.ts` (git status clean). D14 verified closed.
+- APK/IPA/ledger lanes are automated (android-apk / build-ios-sidestore /
+  mobile-builds-ledger, rolling tags) — nothing to prep by hand.
+
+## Expo project (HANDOFF lead→B) — BLOCKED, exact unblock
+- `npx eas-cli@latest whoami` → "Not logged in"; no EXPO_TOKEN /
+  GITHUB_TOKEN etc. in this session env. Cannot create the project.
+- Unblock (owner/lead): export EXPO_TOKEN (expo.dev access token), then
+  from apps/mobile: `npx eas-cli@latest init --account ahmadmedo1012
+  --non-interactive` (NEVER EAS build/submit/update per HANDOFF), copy
+  the projectId into the existing seam (`extra.pushProjectId` /
+  `EXPO_PUBLIC_PUSH_PROJECT_ID` in app.config.ts — do NOT change the
+  seam), register push, test ticket → receipt → tap deep-link, and
+  document the owner-only FCM/APNs steps in `apps/mobile/docs/`.
