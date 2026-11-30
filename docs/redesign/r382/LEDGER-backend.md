@@ -104,7 +104,28 @@ tz hazard found. Schema/migration/openapi drift since `c2736469` = **zero**
 (`git diff` empty) — the round is additive-only by absence of any migration
 (B1 EXPLAIN needed no index). Production DB was not touched (no credentials
 in this session; Neon backup branch from r380 stands per SERVICES-r382).
+Round-2 verification (sub-agent B, 2026-11-30, local :5434 seed copy):
+seed vs production fake-data visibility — `ulara-demo` + `ulara-demo-2`
+are the only demo-slug institutions; all 12 `@test.ly` users live inside
+them, **0 outside** (Membership anti-join returned empty); total users 42
+(matches the 0-orphan count). Seed guards: established-DB zero-writes
+(>=1 user -> skip) with `ULARA_SEED_FORCE=1` as the only demo-reset path
+(`backend/prisma/seed.ts` r183 guard); seed body non-destructive per r145.
+TZ end-to-end: backend `backend/src/lib/dates.ts` is the single source
+(`AUDIENCE_TZ='Africa/Tripoli'`; data calendar = UTC day-keys, audience
+labels = `tripoliDayKey/Dow` via Intl — no `+2` hardcodes); mobile
+`apps/mobile/src/lib/format.ts` `const TZ = "Africa/Tripoli"` (single TZ
+const for all formatters). Local evidence: `dates.test.ts` **10/10 pass**
+(data + audience calendar boundary cases); display path never uses
+`utcDayKey`, attendance writes stay on the data calendar
+(`student-dashboard.routes.ts:1358`, `teacher.routes.ts` only).
+No defect found -> no B6 code change.
+
 
 ## NEXT (owed to owner / lead)
 
-(pending)
+- B1 p99 target (≥30% at c=20) still open: needs a quiet-box re-measure;
+  statement cut measured (21→17), p99 not claimed.
+- B4/B5 real-phone D01 proof + post-fix visual proof of the 200% ring fix
+  (next rebuilt bundle) + tablet-A VD matrix cell.
+- Push go-live owner steps (`PUSH-OWNER-STEPS.md`) remain owner-run.
