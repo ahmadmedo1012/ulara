@@ -26,9 +26,20 @@
 - HANDOFF.md mirrored verbatim from main checkout (3 lead→B lines now: Expo
   project, mobile `npm audit` batch; lead→A stylelint line is mirrored only).
 
-NEXT: D01 finish — wire `exportSessionDiagnosticsJson()` into the report surface
-((modals)/report.tsx or Settings [04]) + `docs/redesign/r379/D01-DEVICE-CHECKLIST.md`
-(owner 10-min real-phone pass); then Expo project + push seam; mobile `npm audit`
-fix batch (sharp→0.35.6) in its own commit; backend hardening (verify /status
+NEXT: Expo project + push seam (HANDOFF lead→B); mobile `npm audit` fix
+batch (sharp→0.35.6) in its own commit; backend hardening (verify /status
 returns LATEST_APP_VERSION=1.0.0 after any backend change); releases prep.
-## D01 checkpoint (2026-11-30) — DONE
+
+## D01 finish (2026-11-30) — DONE (code + checklist)
+- Pushed instrument checkpoint: commit `38baf3cf` on origin/main
+  (7 files, +690/−23) — jest: sessionDiagnostics 11/11, api/client
+  13/13, auth/session* 13/13; tsc 0 errors; eslint 0 errors/1 warning.
+- Settings ([04] الدعم) export row «سجل الجلسة (تشخيص)» wired in
+  `app/settings.tsx` (Share2 icon, busy guard, `expo-sharing` +
+  `expo-file-system` `new File(Paths.cache, …).write(json)` — the same
+  pattern as `app/document/[filename].tsx` + `src/api/pdf.ts`).
+- `docs/redesign/r379/D01-DEVICE-CHECKLIST.md` — the owner 10-minute
+  real-phone pass (6 legs, per-leg expected reason codes, pass
+  criteria, privacy grep).
+- Gates for the finish: tsc PASS, jest 4 suites/37 tests PASS,
+  eslint settings.tsx + sessionDiagnostics.ts CLEAN.

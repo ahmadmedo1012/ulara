@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Switch, View } from "react-native";
 import Fingerprint from "lucide-react-native/icons/fingerprint-pattern";
 import Flag from "lucide-react-native/icons/flag";
 import Hash from "lucide-react-native/icons/hash";
+import Share2 from "lucide-react-native/icons/share-2";
 import Moon from "lucide-react-native/icons/moon";
 import Vibrate from "lucide-react-native/icons/vibrate";
 import Volume2 from "lucide-react-native/icons/volume-2";
@@ -29,6 +30,9 @@ import { authenticate, biometricAvailable, getBiometricLockEnabled, setBiometric
 import { humanizeError } from "@/lib/errors";
 import type { SessionResponse } from "@/api/types";
 import Constants from "expo-constants";
+import * as Sharing from "expo-sharing";
+import { File, Paths } from "expo-file-system";
+import { exportSessionDiagnosticsJson } from "@/lib/sessionDiagnostics";
 import { pressFeedback } from "@/motion";
 
 /** /settings — the SHARED settings surface (every role). R341 M3: the
@@ -109,6 +113,10 @@ export default function Settings() {
   const [busy, setBusy] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  /* r379 D01 — the owner device pass exports the session-diagnostics
+     JSON (reason codes + statuses + booleans only — the instrument in
+     src/lib/sessionDiagnostics). Busy guard: one share in flight. */
+  const [diagBusy, setDiagBusy] = useState(false);
 
   /* R327 C3 — the biometric app-lock seat: the row only exists when the
    * device has hardware AND an enrolled biometric (web: never). Enabling
@@ -157,6 +165,30 @@ export default function Settings() {
   const changeNumerals = (next: string) => {
     haptics.selection();
     setNumerals(next as typeof numerals);
+  };
+
+  /* r379 D01 — export the session-diagnostics ring (privacy-safe JSON:
+     reason codes, statuses, booleans — never tokens/emails) through the
+     OS share sheet so the owner device pass can send the evidence. One
+     share at a time; every failure is humanized, never a bare stack. */
+  const shareSessionDiagnostics = async () => {
+    if (diagBusy) return;
+    setDiagBusy(true);
+    haptics.selection();
+    try {
+      const json = await exportSessionDiagnosticsJson();
+      const file = new File(Paths.cache, `ula-session-diagnostics-${Date.now()}.json`);
+      await file.write(json);
+      await Sharing.shareAsync(file.uri, {
+        mimeType: "application/json",
+        dialogTitle: "سجل الجلسة (تشخيص)",
+      });
+    } catch (e) {
+      haptics.notify("error");
+      toast.error(humanizeError(e), "تعذّر تصدير السجل");
+    } finally {
+      setDiagBusy(false);
+    }
   };
 
   /* r359 A4 — notification preferences: fetch on mount (60s stale, the
@@ -401,12 +433,12 @@ export default function Settings() {
         {/* [04] الدعم — R331 A-App-Shell: the report loop entry for EVERY
             role (student & teacher carry it in their Profile menus;
             admin/quality/owner reach it here). Replaces the removed
-            floating feedback FAB. */}
+            floating feedback FAB. r379 D01 adds the diagnostics export
+            row beneath it (same ledger, same 48px rhythm). */}
         <View style={{ gap: sp[8] }}>
           <GroupHeader index={4} title="الدعم" />
           <RowList>
             <LedgerRow
-              last
               onPress={() => {
                 haptics.selection();
                 router.push("/report");
@@ -417,6 +449,20 @@ export default function Settings() {
                 <Flag size={20} color={p.textMuted} />
                 <T variant="body" weight="medium" style={{ flex: 1 }}>
                   الإبلاغ عن مشكلة
+                </T>
+              </View>
+            </LedgerRow>
+            <LedgerRow
+              last
+              onPress={() => {
+                void shareSessionDiagnostics();
+              }}
+              accessibilityLabel="تصدير سجل الجلسة التشخيصي"
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
+                <Share2 size={20} color={p.textMuted} />
+                <T variant="body" weight="medium" style={{ flex: 1 }}>
+                  {diagBusy ? "جارٍ التجهيز…" : "سجل الجلسة (تشخيص)"}
                 </T>
               </View>
             </LedgerRow>
