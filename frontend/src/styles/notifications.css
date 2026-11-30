@@ -792,6 +792,13 @@
   padding-block-start: var(--sp-0-5);
 }
 .np-tail .btn { flex-shrink: 0; }
+/* r381: at ≤ 400px the trailing «تعليم كمقروء» control squeezed the body
+   column to ~51px (P4 sweep TEXT_CLIPPED, 10 findings across 5 roles at
+   320px). The control drops under the text instead of beside it. */
+@media (max-width: 400px) {
+  .np-row { grid-template-columns: auto minmax(0, 1fr); }
+  .np-tail { grid-column: 2; padding-block-start: 0; }
+}
 .np-read-mark {
   inline-size: var(--sp-7);
   block-size: var(--sp-7);
