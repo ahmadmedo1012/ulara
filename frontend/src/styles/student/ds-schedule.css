@@ -226,3 +226,10 @@
   font-size: var(--fs-metric-lg);
   line-height: 1;
 }
+/* r380 — unlayered (patterns.css's accent-ink tone rules are unlayered and
+   beat @layer): the signal KPI on the deep band mixes the accent toward the
+   band's own fg pole, theme-proof. Was 2.37:1 on the dark theme's paper band
+   (axe 4.14 color-contrast, /student/results). */
+.r305s-band--deep .pf-stat.signal .pf-stat-value {
+  color: color-mix(in srgb, var(--accent) 45%, var(--neutral-0));
+}

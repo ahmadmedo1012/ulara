@@ -100,6 +100,23 @@
      Band-safe mix: 5.32:1 paper pole / 8.36:1 ink pole (see the
      foundation .r305s-eyebrow note — same recipe). */
 
+  /* r380 — the band bodies were purged while the masthead still rides
+     them: .r305rp-band--deep painted no ground, so the light meta ink
+     landed on page cream (1.69:1 light / 2.62:1 dark, axe 4.14). Same
+     ink/paper inversion as the student foundation (.r305s-band--deep). */
+  .r305rp-band {
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+  }
+  .r305rp-band--deep {
+    background: var(--neutral-900);
+    color: var(--neutral-0);
+    border-color: transparent;
+    --text: var(--neutral-0);
+    --text-muted: color-mix(in srgb, var(--neutral-0) 72%, var(--neutral-900));
+    --text-secondary: color-mix(in srgb, var(--neutral-0) 85%, var(--neutral-900));
+  }
   /* ══ §4 · Metadata + status chips ═════════════════════════════════
      One chip anatomy: quiet well, 13px floor, 44px-safe when
      interactive. Tone variants color ONLY their dot/ink from semantic

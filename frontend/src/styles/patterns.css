@@ -5247,7 +5247,7 @@ a.list-row:active {
 .tpg-att-stat,
 .tpg-dist-row { transition: opacity var(--t-fast) var(--ease); }
 .tpg-att-stat.is-dim,
-.tpg-dist-row.is-dim { opacity: 0.55; }
+.tpg-dist-row.is-dim { opacity: 0.9; /* r380: 0.55 failed axe 4.14 color-contrast (2.3:1 light); 0.9 keeps the dim cue */ }
 @media (max-width: 480px) {
   .tpg-att-summary { gap: var(--sp-2) var(--sp-4); }
 }

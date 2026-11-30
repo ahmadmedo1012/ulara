@@ -127,6 +127,14 @@
   /* KPI values inside a deep band ride the mono metric register (the
      r197 mono contract — numerals are the technical voice). */
   .r305s-band--deep .pf-stat-value { font-family: var(--font-mono); }
+  /* r380 — the neutral .badge rides --surface-3 (page-ground cream) with
+     the band's inverted --text-secondary: 1.06:1 light / 1.23:1 dark (axe
+     4.14 color-contrast on /student/lectures/:id). Re-seat the well on the
+     band's own pole: fg mixed 14% into the band ground, text at --text. */
+  .r305s-band--deep .badge:not(.green):not(.amber):not(.red):not(.purple):not(.brand):not(.gold) {
+    background: color-mix(in srgb, var(--neutral-0) 14%, var(--neutral-900));
+    color: var(--neutral-0);
+  }
   /* P2.6 — the eyebrow rode the raw --neutral-500 rung, which is tuned
      for the PAGE ground. On the inverted pole it washes out: 1.87:1 on
      the dark theme's paper band (2.85:1 on the light theme's ink band —
