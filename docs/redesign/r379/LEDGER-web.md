@@ -3,9 +3,40 @@
 Base: `origin/main bc527159` (verified at start).
 Worklist order: D05 → D06–D12 → WP5 crowding → Quality → Hygiene.
 
-NEXT: D09 touch targets (44px), then D11 h1, D12 bouncing routes. D08 landed (below).
+NEXT: D11 h1, then D12 bouncing routes. D09 landed (below).
 
 ## Landed
+
+- **D09 touch targets (44px)** — `SHA: b22f3064` · files (all
+  `frontend/src/styles/`): `world.css` (`.btn.sm/.btn.small` min
+  36→44 — the override that re-compacted the global 44 recipe;
+  `.filter-pill` min 44 on the chip rule — the teacher sort pills
+  were 31px there on pages that never load training.css),
+  `landing/r369-app.css` (in-table `.btn.sm` 36→44 — the dense-row
+  register is retired, row actions are standalone targets),
+  `components.css` (pagination 32→44; the DataSheet row-link
+  hit-area idiom lifted to all widths at padding sp-3 — sp-3 is
+  what actually carries a 25px row link over 44),
+  `colleges.css` (leaderboard-sort: the idiom as padding sp-3 +
+  delta margin — header row optically untouched),
+  `player.css` (vpc-btn 40→44), `ai.css` (quick-chip 31→44),
+  `training.css` (filter-pill + back-link floors), `landing/`
+  `r369-shell.css` (topbar-xp 36→44 — the r347 topbar cluster
+  law's last short seat), `shared/r359-grammar.css` (clickable
+  DataSheet rows: td padding sp-2-5 — the 42px row-button).
+  Measured (evidence `docs/redesign/r379/evidence/`, probe =
+  the sweep's own rule, 288 role×route×width cells, rest-state
+  1500ms dwell): 108 → 1 (the clickable `tr`), and the row-padding
+  rule took that cell to 0 as well (verify run — exact routes,
+  both widths: `d09-inventory-verify.json`, 0 sub-44). So 108 →
+  0 with small24 0 throughout. Dwell note: at the sweep's 600ms
+  dwell an entrance animation (scale ~0.84 mid-flight) fakes
+  sub-44 boxes (the «إعادة المحاولة» retry read 37px at 600ms
+  and its rest 44px; `d09-scale.mts`) — the register remedy is
+  about boxes. Census map in the commit message.
+  Gates: `tsc -b` 0 · `npm run lint` 0 · vitest 3091/3091 · build
+  0 · bundle 860.2 KB PASS · tokens/colors/raw/icons/motion/csp
+  PASS · stylelint-gate GREEN · zero-trace PASS · deadcode GREEN.
 
 - **D08 thin routes (17)** — `SHA: 24ebf388` · files: product —
   `frontend/src/pages/teacher/TeacherPages.tsx` (day heads span→h2)

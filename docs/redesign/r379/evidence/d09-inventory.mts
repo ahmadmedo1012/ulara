@@ -93,7 +93,13 @@ const FOCUS: [string, 'guest' | keyof typeof ROLE_USERS][] = [
   ['/teacher/schedule', 'TEACHER'], ['/institution/access', 'ADMIN'],
   ['/institution/people/person_1', 'ADMIN'], ['/training/intro/lesson/1', 'STUDENT'],
 ];
-const ROUTES = full ? universe() : FOCUS;
+const routeArg = process.argv.find((a) => a.startsWith('--route='))?.slice(8);
+const ROUTES = routeArg
+  ? routeArg.split(',').map((s) => {
+      const [path, role] = s.split(':') as [string, 'guest' | keyof typeof ROLE_USERS];
+      return [path, role] as [string, 'guest' | keyof typeof ROLE_USERS];
+    })
+  : full ? universe() : FOCUS;
 
 const SMALL_JS = `(function () {
   const controls = Array.from(document.querySelectorAll('a, button, [role="button"]'));
