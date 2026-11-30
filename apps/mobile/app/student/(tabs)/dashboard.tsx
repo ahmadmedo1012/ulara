@@ -179,7 +179,7 @@ export default function StudentDashboard() {
                     progress={(step.progressPct ?? 0) / 100}
                     accessibilityLabel={`تقدّم المحاضرة ${pct(step.progressPct)}`}
                   >
-                    <T variant="xs" weight="bold">
+                    <T variant="xs" weight="bold" adjustsFontSizeToFit numberOfLines={1}>
                       {fmt(pct(step.progressPct))}
                     </T>
                   </RingProgress>
@@ -225,7 +225,7 @@ export default function StudentDashboard() {
                     : `نسبة الحضور ${pct(kpi.attendancePct)}`
                 }
               >
-                <T variant="sm" weight="bold">
+                <T variant="sm" weight="bold" adjustsFontSizeToFit numberOfLines={1}>
                   {kpi.attendancePct === null ? "—" : fmt(pct(kpi.attendancePct))}
                 </T>
               </RingProgress>
