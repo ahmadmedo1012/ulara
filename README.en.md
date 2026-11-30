@@ -45,7 +45,7 @@ cron).
 
 | Item | State |
 |---|---|
-| Core features, all five roles | **Shipped** — 2,977 frontend + 1,955 backend unit tests green (measured on the final tree, CI run 44650411057) + 103 DB integration tests + 28 e2e journeys |
+| Core features, all five roles | **Shipped** — 3,098 frontend + 2,367 backend unit tests green (measured on the tree, CI run 46493602013) |
 | Design system | Documented in `DESIGN.md` — parity gate 190/190 green |
 | AI assistant | **Mastery-aware chat with per-response engine attribution** — runs the in-process local engine by default (zero external calls); an OpenAI-compatible/OpenRouter provider activates only when `AI_PROVIDER`/`AI_API_KEY` are set in the deployment (the current production deployment has them unset → local engine; `/api/v1/ai/config` reports the live truth). The plagiarism scan stays a deterministic simulation, openly labeled; honesty and limits: `docs/architecture.md` §8 |
 | English i18n | Not implemented. Real E2E (28 Playwright journeys) and PDF file uploads (durable postgres storage, r175) **are shipped** — full list in `docs/testing.md` and `docs/architecture.md` §8 |
@@ -106,7 +106,7 @@ environment).
 ```bash
 npm run lint                          # ESLint — 0 errors
 npm run typecheck                     # tsc — src + tests, both sides (no DB)
-npm test                              # 2,977 FE + 1,955 BE (measured on the final tree, CI run 44650411057; no DB; incl. 7 live S3 tests against s3rver) — npm run test:integration adds 103 DB tests on a local disposable database (14 cross-institution r179 isolation tests + 2 seed repeat-safety r182 tests among them)
+npm test                              # 3,098 FE + 2,367 BE (measured, CI run 46493602013; no DB) — npm run test:integration adds DB tests on a local disposable database
 node scripts/verify-parity-export.mjs # design-parity gate 190/190
 bash scripts/check-csp-hash.sh        # CSP pin drift guard (now in CI)
 # (validate:colleges retired with the fixed college catalogue in Phase Ω)
