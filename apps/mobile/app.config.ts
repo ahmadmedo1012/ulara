@@ -85,22 +85,25 @@ const withLoopbackCleartext: ConfigPlugin = (config) => {
   return cfg;
 };
 
-/* ── r359 A4 — the Expo push project seam ────────────────────────────
+/* ── r359 A4 → r379 — the Expo push project seam ───────────────────
  *
  * EAS Build/Update/Submit services are RETIRED from this repo (owner
  * contract, r359): native builds ship from GitHub Actions, JS updates ship
  * as NEW BUILDS (the /status latest-version check in src/lib/updates.tsx
  * + the /app download channel). What still legitimately needs an Expo
  * account is the PUSH service: expo-notifications mints push tokens
- * against an Expo project id. No such project exists yet, so the id below
- * is the zero placeholder and src/lib/push.tsx fails soft (registration
- * surfaces stay honest about it). When the owner registers an Expo
- * project for push: set EXPO_PUBLIC_PUSH_PROJECT_ID at build time — every
- * push surface follows this single seam. It is NOT an EAS Build/Update
- * dependency; nothing here talks to EAS services.
+ * against an Expo project id. The project EXISTS since r379
+ * (@rh2011s-team/ulara, id below — verified via Expo GraphQL app.byId);
+ * the id below is its real default and src/lib/push.tsx fails soft ONLY
+ * when the id is cleared back to the zero placeholder (ad-hoc QA builds
+ * without notification intent). Override at build time with
+ * EXPO_PUBLIC_PUSH_PROJECT_ID if the Expo account ever moves — every
+ * push surface follows this single seam (extra.eas.projectId and
+ * extra.pushProjectId ride the same value). It is NOT an EAS Build/
+ * Update dependency; nothing here talks to EAS services.
  */
 const PUSH_PROJECT_ID =
-  process.env.EXPO_PUBLIC_PUSH_PROJECT_ID ?? "00000000-0000-0000-0000-000000000000";
+  process.env.EXPO_PUBLIC_PUSH_PROJECT_ID ?? "c2576eda-ad39-456e-824d-168a8312b211";
 
 const config: ExpoConfig = {
   name: "أُلارا",
@@ -248,9 +251,13 @@ const config: ExpoConfig = {
     // production API at all times so a bare clone works out of the box.
     apiBaseUrl:
       process.env.EXPO_PUBLIC_API_BASE_URL ?? "https://ulara.vercel.app/api/v1",
-    // The Expo push project seam (see the r359 block at the top of this
-    // file). Zero placeholder until the owner registers a push project;
-    // src/lib/push.tsx treats it as "push unavailable", never an error.
+    // The Expo push project seam (see the r359→r379 block at the top of
+    // this file) — the real @rh2011s-team/ulara project id since r379,
+    // env-overridable. src/lib/push.tsx treats the zero placeholder as
+    // "push unavailable", never an error.
+    eas: {
+      projectId: PUSH_PROJECT_ID,
+    },
     pushProjectId: PUSH_PROJECT_ID,
   },
 };
