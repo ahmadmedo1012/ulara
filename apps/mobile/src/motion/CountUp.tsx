@@ -40,6 +40,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
+import { usePalette } from "@/design/theme";
 import { durations, easings } from "./presets";
 
 /** The numeral faces CountUp can render. */
@@ -95,7 +96,14 @@ export function CountUp({
   testID,
 }: CountUpProps) {
   const reduced = useReduceMotion();
+  const p = usePalette();
   const progress = useSharedValue(0);
+
+  // r382 dark-cell fix: the house ink is the default (light #1E1A3C · dark
+  // #F7F1E6); an explicit style.color always wins. Without this every
+  // CountUp seat rendered RN's default black — invisible on dark cards
+  // (emulator-5554: student stats band black-on-navy in dark mode).
+  const inkStyle = [{ color: p.text }, style] as const;
 
   useEffect(() => {
     if (reduced) {
@@ -137,14 +145,14 @@ export function CountUp({
   if (reduced) {
     // reduced motion → the final value, immediately
     return (
-      <Text testID={testID} accessibilityLabel={label} style={style}>
+      <Text testID={testID} accessibilityLabel={label} style={inkStyle}>
         {shape(value)}
       </Text>
     );
   }
 
   return (
-    <Text testID={testID} accessibilityLabel={label} style={style}>
+    <Text testID={testID} accessibilityLabel={label} style={inkStyle}>
       {face}
     </Text>
   );
