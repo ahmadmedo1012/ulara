@@ -26,9 +26,11 @@
 - HANDOFF.md mirrored verbatim from main checkout (3 lead→B lines now: Expo
   project, mobile `npm audit` batch; lead→A stylelint line is mirrored only).
 
-NEXT: Expo project + push seam (HANDOFF lead→B); mobile `npm audit` fix
-batch (sharp→0.35.6) in its own commit; backend hardening (verify /status
-returns LATEST_APP_VERSION=1.0.0 after any backend change); releases prep.
+NEXT: Expo project + push seam (HANDOFF lead→B) — BLOCKED: no EXPO_TOKEN in
+this session env (resume env lost the original brief's credentials); needs
+owner/lead to export EXPO_TOKEN (or run `eas init` themselves). Then:
+backend patch/minor upgrades + hardening (verify /status still 1.0.0 after);
+releases prep.
 
 ## D01 finish (2026-11-30) — DONE (code + checklist)
 - Pushed instrument checkpoint: commit `38baf3cf` on origin/main
@@ -43,3 +45,16 @@ returns LATEST_APP_VERSION=1.0.0 after any backend change); releases prep.
   criteria, privacy grep).
 - Gates for the finish: tsc PASS, jest 4 suites/37 tests PASS,
   eslint settings.tsx + sessionDiagnostics.ts CLEAN.
+
+## Mobile audit batch (HANDOFF lead→B) — DONE
+- `npm audit fix --omit=dev` + sharp `^0.34.5` → `^0.35.6` (with the
+  `allowScripts` key bumped `sharp@0.34.5` → `sharp@0.35.6` so its
+  postinstall stays allowed; verified `require('sharp')` loads 0.35.6).
+- Audit: BEFORE 27 prod vulns (24 moderate, 3 high) → AFTER 0 high,
+  20 moderate on the --omit=dev view (27 moderate on the full view
+  incl. dev). Residuals all need `--force`/upstream: @expo/fingerprint
+  via minimatch (expo SDK-58 pin), jest + typescript-eslint chains via
+  glob/minimatch. Pre-existing note: `@parcel/watcher` + `unrs-resolver`
+  install scripts stay blocked by the repo `allowScripts` list.
+- Gates: tsc --noEmit PASS; full jest 64 suites / 2022 tests PASS
+  (19.2s). Batch = apps/mobile/package.json + package-lock.json only.
