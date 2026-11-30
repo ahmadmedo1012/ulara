@@ -3,7 +3,7 @@
 Base: `origin/main bc527159` (verified at start).
 Worklist order: D05 → D06–D12 → WP5 crowding → Quality → Hygiene.
 
-NEXT: WP5 crowding pass (baseline sweep running), then Quality, Hygiene. D11 + D12 landed (below).
+NEXT: none blocking. D05–D12 CLOSED. WP5 measured (see `CLOSEOUT.md`): phone 0/33 crowded in the ADMIN lane; 28 crowded cells are 1440-wide data tables by design. Quality items (Lighthouse, visual-regression baselines, font subsetting, webkit/firefox) carried — not measured, no numbers claimed.
 
 ## Landed
 
