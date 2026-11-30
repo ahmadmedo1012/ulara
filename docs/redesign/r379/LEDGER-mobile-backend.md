@@ -226,3 +226,7 @@ verified or explicitly waived by lead.
   No lane-B file was ever at risk.
 
 NEXT: emulator legs for 0af4a339 → owner steps above (unchanged).
+  Polling snapshot (01:50Z): Mobile gates SUCCESS (favicon fix proven),
+  Native build in_progress since 01:34Z, release-APK smoke SKIP,
+  prebuilt smoke not yet created — pull forensics once the run lands.
+  Run: 46334915091 (head 0af4a339).
