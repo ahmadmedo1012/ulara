@@ -3,9 +3,41 @@
 Base: `origin/main bc527159` (verified at start).
 Worklist order: D05 → D06–D12 → WP5 crowding → Quality → Hygiene.
 
-NEXT: D11 h1, then D12 bouncing routes. D09 landed (below).
+NEXT: WP5 crowding pass (baseline sweep running), then Quality, Hygiene. D11 + D12 landed (below).
 
 ## Landed
+
+- **D11 one h1 + D12 bouncing routes** — `SHA: 2a93833c` · files:
+  `frontend/src/components/patterns/PageHeader.tsx` (optional
+  `headingLevel: 1|2`, default 1 — the patterns h1 is untouched
+  on every real page) + `frontend/src/pages/DesignPage.tsx`
+  (§10 specimen passes 2; the pf-page-title voice is class-based
+  so the demo looks byte-identical). `/__design` was ONE route with
+  multi-h1 on 14 cells («نظام مكوّنات أولارا» + the §10 specimen
+  «مقررات الفصل»): re-sweep (`r376-d11-after.json`, 14 cells)
+  reads headings 31, single h1 «نظام مكوّنات أولارا», multi-h1 0.
+  D12: every bounce decided by reading the guard (no product
+  behavior changes, both plausible remedies rejected):
+  `/vision`, `/vision/intro`, `/document/sample.pdf`,
+  `/competitions`, `/competitions/1` are INTENTIONAL auth gates —
+  ProtectedRoute carries `state.from` and AuthPage resumes the
+  guest exactly there (`readFromPath`), so the guest link set
+  (footer · public shell · phone menu; the r170d destination
+  pins) is functional; `/admin/analysis` is the documented
+  5-B4 legacy redirect (nav item already removed, zero live
+  links). App.tsx locks the decisions with comments at both rows.
+  Small companion fix: `world.css` `button.pill` min 44 (the
+  interactive Pill primitive — same scope as .filter-pill;
+  span pills keep chip height). The D09 inventory probe was
+  widened to scroll (below-fold controls were blind) and the
+  scrolling re-census is running for the full-page delta.
+  Pre-existing main-red (flagged to lead): r323 copper PENDING
+  (`AnnotationsPanel.tsx:50`, tracked) + 2 GlobalSearch chord
+  focus tests — all 3 fail on clean `d72ce6ac` too. Cleared 397
+  untracked tsc-emit `.js` shadows this build left in the
+  worktree (generated, nothing tracked).
+  Gates: `tsc -b` 0 · `lint` 0 · build 0 · bundle 860.3 KB PASS
+  · vitest 3088/3091 (3 pre-existing above) · stylelint 0e.
 
 - **D09 touch targets (44px)** — `SHA: b22f3064` · files (all
   `frontend/src/styles/`): `world.css` (`.btn.sm/.btn.small` min
