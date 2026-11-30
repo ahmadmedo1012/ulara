@@ -41,23 +41,35 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Lighthouse CI (collect + assert, retry on collector flake)
+      # r382 owner rule: retry ONLY collector faults (NO_NAVSTART / trace
+      # crash). Budget/score failures assert outside the retry loop and
+      # fail the job immediately — never retried until green.
+      - name: Lighthouse collect (retry on collector fault only)
         shell: bash
         run: |
           set -u
           code=1
           for attempt in 1 2 3; do
-            echo "── LHCI attempt $attempt/3 ──"
-            if npx --yes @lhci/cli@0.16.1 autorun --config=lighthouserc.json --upload.target=filesystem --upload.outputDir=.lighthouseci; then
+            echo "── LHCI collect attempt $attempt/3 ──"
+            if npx --yes @lhci/cli@0.16.1 collect --config=lighthouserc.json; then
               code=0
               break
             fi
-            echo "attempt $attempt failed (exit holds); sleeping 15s before retry"
+            echo "collect attempt $attempt failed (collector fault); sleeping 15s"
             sleep 15
           done
           echo "reports in .lighthouseci:"
           ls -la .lighthouseci/ 2>/dev/null || true
           exit "$code"
+      - name: Lighthouse assert (budget failures fail immediately)
+        shell: bash
+        run: |
+          set -u
+          if [ ! -d .lighthouseci ] || ! ls .lighthouseci/*.json >/dev/null 2>&1; then
+            echo "no reports collected — failing (upload would too)"
+            exit 1
+          fi
+          npx --yes @lhci/cli@0.16.1 assert --config=lighthouserc.json
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
