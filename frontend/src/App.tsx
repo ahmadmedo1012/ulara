@@ -899,6 +899,30 @@ function ScrollResetOnPush() {
   return null;
 }
 
+/* r380 (Lighthouse SEO on /auth) — per-route canonical.
+ *
+ * index.html ships one canonical for the landing's SEO seat; every SPA
+ * route inherited it, so /auth declared itself a duplicate of the
+ * homepage ("Points to the domain's root URL"). This seat makes the
+ * link self-referential for the route actually displayed and restores
+ * the shipped value on unmount. Legal sheets own their own canonical
+ * (pages/legal/LegalSheet.tsx) and mount inside the tree, so their
+ * effect lands after this one and keeps winning on their routes. */
+export function RouteCanonical() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) return;
+    const shipped = link.href;
+    const path = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+    link.href = `${window.location.origin}${path}`;
+    return () => {
+      link.href = shipped;
+    };
+  }, [pathname]);
+  return null;
+}
+
 /* R311 §1.3 — ONE pointer owner per route. The landing ('/') mounts
  * its own measured square instrument (SheetCursor: 9px square +
  * velocity trail + square reticle, suppressed inside data-cursor="none"
@@ -1013,6 +1037,8 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <ScrollResetOnPush />
+        {/* r380 — keeps the shipped canonical self-referential per route. */}
+        <RouteCanonical />
         {/* R313 4-b — route-aware guest engine mount (must sit INSIDE
             the router: it reads the location, like ScrollResetOnPush). */}
         <GuestLenisMount />

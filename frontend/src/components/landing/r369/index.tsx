@@ -1820,7 +1820,14 @@ export function Footer({ year }: { year: number }) {
         </div>
         {FOOTER_COLS.map((c) => (
           <nav key={c.title} className="w369-footer-col" aria-label={c.title}>
-            <h3 className="w369-footer-title">{c.title}</h3>
+            {/* r380 (Lighthouse a11y on /auth): these column titles sat
+                at h3 under the page's h1 — a skipped level, so
+                `heading-order` failed. They are not document headings:
+                the <nav> already carries the accessible name
+                (aria-label={c.title}), so they render as a styled <p>
+                instead of promoting a phantom h2 that the legal-page
+                heading contracts count. */}
+            <p className="w369-footer-title">{c.title}</p>
             <ul>
               {c.links.map((l) => (
                 <li key={l.to}><Link to={l.to} className="w369-footer-link">{l.label}</Link></li>
