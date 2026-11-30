@@ -370,6 +370,11 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
 
         {user && (
           <div className="topbar-user">
+            {/* r380 (axe `label-content-name-mismatch`): the rule wants the
+                element's rendered text inside its accessible name as one
+                unbroken run — the initials cell abuts the name span, so the
+                name repeats them joined and keeps the «ملف المستخدم» verb
+                the shell has always announced. */}
             <button
               type="button"
               ref={userMenuTriggerRef}
@@ -377,12 +382,8 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
               onClick={() => setMenuOpen((v) => !v)}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
+              aria-label={`ملف المستخدم: ${initials}${user.firstName}`}
             >
-              {/* r380 (axe `label-content-name-mismatch`): the trigger's
-                  accessible name is its own visible text (initials +
-                  first name); the «ملف المستخدم» verb is a hidden prefix
-                  rather than an aria-label that replaced that text. */}
-              <span className="sr-only">ملف المستخدم: </span>
               {/* 21-c (A12 P1-2, spillover): was a hand-rolled .avatar
                   span — white initials on the un-gated DB avatarColor
                   (3.21:1 on #4F8EF7, the audit's measured topbar pair).
@@ -391,7 +392,9 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
                   ink-cell grammar (mono initials on paper + hairline,
                   radius 0), same as the sidebar. The prop stays on the
                   primitive for callers that still pass one. */}
-              <UserAvatar initials={initials} size={30} />
+              <span aria-hidden="true">
+                <UserAvatar initials={initials} size={30} />
+              </span>
               <span className="topbar-user-name hide-on-mobile">
                 {user.firstName}
               </span>

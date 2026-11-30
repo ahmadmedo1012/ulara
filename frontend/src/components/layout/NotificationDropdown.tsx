@@ -134,13 +134,13 @@ export function NotificationDropdown({ alertsPath }: { alertsPath: string }) {
 
   return (
     <div className="notif-dropdown">
+      {/* r380 (axe `label-content-name-mismatch`): the badge digit is
+          visible text inside the button, so the accessible name repeats
+          it — otherwise the name contradicted the number on screen. */}
       <button
         ref={bellRef}
         type="button"
         className="topbar-notif"
-        /* r380 (axe `label-content-name-mismatch`): the badge digit is
-           visible text inside the button, so the accessible name repeats
-           it — otherwise the name contradicted the number on screen. */
         aria-label={
           unread > 0
             ? `${arUnit(unread, 'إشعار غير مقروء', 'إشعاران غير مقروءان', 'إشعارات غير مقروءة')} — ${unread > 99 ? '99+' : unread}`
