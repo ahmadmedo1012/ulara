@@ -27,6 +27,15 @@ on:
       - 'shared/**'
       - 'vercel.json'
       - '.github/workflows/deploy.yml'
+      # r380: Vercel's free plan caps deployments per day (100). Changes
+      # that cannot alter the shipped web/API bundle do not deploy:
+      # tests, test configs, docs. Measured in LEDGER-close.md.
+      - '!frontend/tests/**'
+      - '!backend/tests/**'
+      - '!frontend/playwright.config.ts'
+      - '!frontend/vitest.config.ts'
+      - '!backend/vitest*.config.ts'
+      - '!**/*.md'
   workflow_dispatch:
 
 permissions:
