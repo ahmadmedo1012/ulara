@@ -152,6 +152,12 @@ const schema = z
     // is fully configured on the Expo dashboard (FCM/APNs credentials);
     // registration routes are always on, only the send path is gated.
     PUSH_ENABLED: z.coerce.boolean().default(false),
+    // ── r379 — optional Expo push authentication ── expo-server-sdk
+    // sends anonymously when unset (rate-limited). Setting
+    // EXPO_ACCESS_TOKEN (expo.dev → Account → Access Tokens) enables
+    // authenticated sends + push security on the @rh2011s-team/ulara
+    // project. Optional by design: never fail boot without it.
+    EXPO_ACCESS_TOKEN: z.string().trim().min(16).optional(),
     AI_MODELS: z
       .string()
       .trim()

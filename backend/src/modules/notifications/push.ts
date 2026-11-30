@@ -31,6 +31,19 @@ import type { NotificationType } from '@prisma/client';
 import type { NotificationPayload } from './core.js';
 import { resolvePreferences, pushAllowedForType } from './preferences.js';
 
+/**
+ * r379 — the Expo client factory. Authenticated when
+ * EXPO_ACCESS_TOKEN is set (expo.dev → Account → Access Tokens),
+ * anonymous + rate-limited when unset (`new Expo()` sends without an
+ * Authorization header — the SDK's own anonymous-send contract).
+ * Both the fan-out and the receipt check construct through here so auth
+ * can never drift between the send path and the settle path.
+ */
+async function createExpoClient(): Promise<InstanceType<typeof import('expo-server-sdk').Expo>> {
+  const { Expo } = await import('expo-server-sdk');
+  return env.EXPO_ACCESS_TOKEN ? new Expo({ accessToken: env.EXPO_ACCESS_TOKEN }) : new Expo();
+}
+
 /** Message shape for expo-server-sdk's classic push API. */
 interface PushMessage {
   to: string;
@@ -68,8 +81,7 @@ export async function fanOutPush(
     });
     if (devices.length === 0) return;
 
-    const { Expo } = await import('expo-server-sdk');
-    const expo = new Expo();
+    const expo = await createExpoClient();
 
     const messages: PushMessage[] = devices.map((d) => ({
       to: d.expoToken,
@@ -170,8 +182,7 @@ export async function checkPendingReceipts(
   const out = { checked: 0, delivered: 0, sent: 0, failed: 0, prunedDevices: 0 };
   if (pending.length === 0) return out;
 
-  const { Expo } = await import('expo-server-sdk');
-  const expo = new Expo();
+  const expo = await createExpoClient();
   const ids = pending.map((r) => r.ticketId).filter((t): t is string => Boolean(t));
   const receiptMap = new Map<string, { status: string; message?: string; details?: { error?: string } }>();
   for (const chunk of expo.chunkPushNotificationReceiptIds(ids)) {

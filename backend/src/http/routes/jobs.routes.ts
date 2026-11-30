@@ -16,12 +16,23 @@
  * RETIRED — the shared production database dropped the
  * SyncRun/UniversityFact tables upstream, so every nightly run of
  * that sub-job failed against a missing table (P2021, swallowed by the
- * never-reject contract). The daily job set is now ONE DB job, the
+ * never-reject contract). The daily job set was ONE DB job, the
  * SAME one the in-process scheduler runs daily:
  *   1. runLoginEventRetentionSweep — LoginEvent telemetry pruning.
- * It is idempotent and never rejects by contract; the route always
- * answers with an honest per-job summary (200 — job failures are part
- * of the payload, not transport errors).
+ * r379 (push end-to-end): the serverless twin gains the push
+ * housekeeping the in-process scheduler also runs — settle PENDING
+ * Expo delivery receipts (checkPendingReceipts, 24 h window) and
+ * prune stale push devices (sweepStaleDevices, 180 d) + old receipts
+ * (30 d). Without this the receipt evidence trail and the device
+ * table would never settle on Vercel, where the setInterval ticker
+ * never runs (no long-lived process). Cadence note: the in-process
+ * ticker settles receipts every 5 minutes; the platform cron settles
+ * them DAILY — dead tokens are additionally pruned ON SIGHT at fan-out
+ * time (ticket DeviceNotRegistered), so the daily receipt cadence is
+ * evidence-only and never load-bearing for correctness.
+ * Every job is idempotent and never rejects by contract; the route
+ * always answers with an honest per-job summary (200 — job failures
+ * are part of the payload, not transport errors).
  *
  * PLUS (the 2026-11-12 login rescue): when ULARA_TEST_ACCOUNTS=1 — the
  * same switch the backend boot path reads (backend/src/index.ts) — the
@@ -39,6 +50,7 @@ import { env } from '../../env.js';
 import { logger } from '../../logger.js';
 import { prisma } from '../../db.js';
 import { runLoginEventRetentionSweep } from '../../scheduler.js';
+import { checkPendingReceipts, sweepStaleDevices } from '../../modules/notifications/push.js';
 import { AppError } from '../../lib/errors.js';
 
 const router = Router();
@@ -129,20 +141,40 @@ router.get('/daily', cronAuthMiddleware as import('express').RequestHandler, asy
   try {
     const startedAt = Date.now();
     // r342 t13: the sync sub-job was retired (the SyncRun table it wrote
-    // no longer exists upstream); the retention sweep is the sole DB job.
-    // The remaining pair still never rejects by contract — a failing
-    // sweep reports { ran: false, reason: 'error' } inside the summary
-    // while the route answers 200 (the route family's honest-summary
-    // contract).
-    const [retention, testAccounts] = await Promise.all([
+    // no longer exists upstream). r379: the serverless twin of the
+    // in-process push housekeeping joins the daily set (receipts +
+    // stale-device sweep). Every job still never rejects by contract —
+    // a failing job reports { ran: false, reason: 'error' } inside the
+    // summary while the route answers 200 (the route family's
+    // honest-summary contract).
+    const [retention, testAccounts, receipts, staleDevices] = await Promise.all([
       runLoginEventRetentionSweep('cron'),
       runTestAccountsEnsure('cron'),
+      // Receipt-chunk failures are caught inside checkPendingReceipts;
+      // outer Prisma errors are caught by the wrapper below, which owns
+      // the route's never-reject shape.
+      checkPendingReceipts(prisma).then(
+        (out) => ({ ran: true as const, out }),
+        (err: unknown) => {
+          logger.warn({ err }, '[jobs/daily] push receipt check failed');
+          return { ran: false as const, reason: 'error' as const };
+        },
+      ),
+      sweepStaleDevices(prisma).then(
+        (out) => ({ ran: true as const, out }),
+        (err: unknown) => {
+          logger.warn({ err }, '[jobs/daily] stale-device sweep failed');
+          return { ran: false as const, reason: 'error' as const };
+        },
+      ),
     ]);
     const summary = {
       ranAt: new Date().toISOString(),
       durationMs: Date.now() - startedAt,
       retention: { ran: retention.ran, reason: retention.ran ? undefined : retention.reason },
       testAccounts,
+      receipts: receipts.ran ? receipts.out : { ran: false as const, reason: 'error' as const },
+      staleDevices: staleDevices.ran ? staleDevices.out : { ran: false as const, reason: 'error' as const },
     };
     logger.info(summary, '[jobs/daily] scheduled jobs completed');
     res.json({ data: summary });
