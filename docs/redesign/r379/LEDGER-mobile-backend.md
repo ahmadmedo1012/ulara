@@ -208,3 +208,21 @@ pull once green, measured-only fixes) → owner steps: Neon org_id/branch
 (EXPLAIN+indexes+autocannon) · Vercel quota window · FCM/APNs +
 `PUSH_ENABLED` + real-device push leg. B lane done when matrix is
 verified or explicitly waived by lead.
+
+## Mobile gates — favicon drift fixed (2026-11-30)
+- Mobile run 46334349110 (483d682c) FAILED at `tokens:check`: `favicon.png`
+  committed 53aa1916 vs regen 29c54f (installed check reproduced
+  locally). Proven PRE-EXISTING: favicon+mark byte-identical
+  011a1196..HEAD; lane-B commits never touched them. Emulator legs
+  (Native build + android-smoke) skipped behind the failed gate.
+- Fix `0af4a339 fix(r379): regen favicon from mark`: ONLY `favicon.png`
+  changed (regen by the gate's own instruction; all other assets
+  byte-identical). Re-verified: tokens:check PASS · tsc PASS ·
+  push 10/10 PASS. Pushed 0e2168b3→0af4a339; Mobile re-fired for the
+  emulator legs (polling — forensics pulled once android-smoke lands).
+- Worktree note: an exploratory `git stash pop` briefly touched
+  frontend landing files — fully reverted to HEAD, peer stash kept
+  intact (`stash@{0}` untouched, backup in /tmp/wsB-peer-backup).
+  No lane-B file was ever at risk.
+
+NEXT: emulator legs for 0af4a339 → owner steps above (unchanged).
