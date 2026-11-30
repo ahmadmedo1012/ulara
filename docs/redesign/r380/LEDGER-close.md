@@ -28,7 +28,6 @@ Every line carries a SHA, run id or measured number.
 ## NEXT
 
 - Neon branch copy for the load test and FK indexes: needs the Neon token (not held). The load test ran against embedded Postgres instead (`evidence/load-test.md`).
-- `Permissions-Policy` header: owner confirmation.
 - Re-run Deploy (Vercel) by dispatch once the quota resets.
 
 ## Owner-only

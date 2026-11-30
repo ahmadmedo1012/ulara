@@ -102,4 +102,4 @@ explained rather than chased.
 | pinned actions | 13 workflows | every `uses:` is a 40-char SHA. |
 | response headers | `https://ulara.vercel.app/` | CSP, HSTS (1y, includeSubDomains), `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`, COOP `same-origin` present; **`Permissions-Policy` absent**. |
 
-NEXT: add a `Permissions-Policy` header in `vercel.json` once the owner confirms no camera/microphone/geolocation use is planned (changing a production header is not done blind). Dependabot alerts and CodeQL stay owner decisions.
+`Permissions-Policy` added in `vercel.json` (r380 follow-up, by the lead's instruction). Grep of `frontend/src` shows the app uses only clipboard write, fullscreen and picture-in-picture, all on its own origin; camera, microphone, geolocation, payment, usb, bluetooth, serial, hid, midi and display-capture are denied. Pinned by `backend/tests/modules/deploy-ops.test.ts`. Dependabot alerts and CodeQL stay owner decisions.

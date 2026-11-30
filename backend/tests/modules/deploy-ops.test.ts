@@ -82,6 +82,31 @@ describe('vercel.json deployment invariants (the platform manifest)', () => {
   it('runtime clock stays UTC (attendance day-key model — dates.ts declares the contract)', () => {
     expect(datesSource).toContain('runtime clock is UTC');
   });
+
+  it('ships a restrictive Permissions-Policy: sensors/capture off, only the features the app uses stay on for self', () => {
+    const manifest = JSON.parse(vercelSource) as {
+      headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    };
+    const all = manifest.headers.find((h) => h.source === '/(.*)');
+    const value = all?.headers.find((h) => h.key === 'Permissions-Policy')?.value ?? '';
+    expect(value).not.toBe('');
+    const directives = new Map(
+      value.split(',').map((d) => {
+        const [name, ...rest] = d.trim().split('=');
+        return [name, rest.join('=')] as const;
+      }),
+    );
+    // Never used by the web app (grep of frontend/src): denied for every origin.
+    for (const off of ['camera', 'microphone', 'geolocation', 'payment', 'usb', 'bluetooth', 'serial', 'hid', 'midi', 'display-capture']) {
+      expect(directives.get(off), off).toBe('()');
+    }
+    // Used by the app on its own origin: clipboard write (copy code/answer), fullscreen + PiP (players, PDF viewer).
+    for (const on of ['clipboard-write', 'fullscreen', 'picture-in-picture']) {
+      expect(directives.get(on), on).toBe('(self)');
+    }
+    // Nothing is opened to every origin.
+    expect(value).not.toContain('*');
+  });
 });
 
 // ─── Post-deploy smoke script ─────────────────────────────────────
