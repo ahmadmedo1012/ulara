@@ -125,6 +125,14 @@ describe('F4 · the settings register speaks the REAL preference endpoint', () =
       expect(screen.getByText('الاجتماعي')).toBeInTheDocument();
       expect(screen.getByText('الملخّص الأسبوعي بالبريد')).toBeInTheDocument();
     });
+    // r382 (react-query 5.63+ schedules the fetch a beat later): the
+    // labels render while the prefs query is still pending and the
+    // toggles are disabled until data lands. Wait for the data-loaded
+    // state (enabled toggle) before asserting server state — without
+    // it the row's aria-pressed is the pre-data default.
+    await waitFor(() => {
+      expect((screen.getByRole('button', { name: 'العاجل — مفعّل' }) as HTMLButtonElement).disabled).toBe(false);
+    });
     // the row's state derives from the payload: pushSocial=false → موقوف
     const social = screen.getByRole('button', { name: 'الاجتماعي — موقوف' });
     expect(social).toHaveAttribute('aria-pressed', 'false');
@@ -157,7 +165,12 @@ describe('F4 · the settings register speaks the REAL preference endpoint', () =
     };
 
     render(withProviders(<SettingsPage />));
-    await waitFor(() => screen.getByRole('button', { name: 'الاجتماعي — موقوف' }));
+    // Wait for the data-loaded (enabled) toggle, not just its label:
+    // the label renders while pending and the button is disabled, so
+    // clicking it would be a no-op (r382 react-query scheduling note).
+    await waitFor(() => {
+      expect((screen.getByRole('button', { name: 'الاجتماعي — موقوف' }) as HTMLButtonElement).disabled).toBe(false);
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'الاجتماعي — موقوف' }));
     // the optimistic flip answers instantly and SURVIVES the settle

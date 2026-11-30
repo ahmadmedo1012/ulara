@@ -55,16 +55,26 @@ updates:
       #   @tanstack/react-query 5.108.x regresses 2 r360-F4 unit tests.
       - dependency-name: argon2
         versions: ['0.45.x']
-      #   @tanstack/react-query: every release above 5.62.7 fails the 2
-      #   r360-F4 settings-register unit tests (bisected 5.70/5.80/5.90/
-      #   5.100/5.107.2, clean tree) — blocked from 5.63.0 up.
-      - dependency-name: '@tanstack/react-query'
-        versions: ['>=5.63.0']
+      #   @tanstack/react-query: ROOT-CAUSED r382 (the pin hid a test
+      #   race, not an app bug — r360-F4 clicked a toggle while it
+      #   was still disabled pre-data; 5.63+ schedules the fetch a
+      #   beat later). Bumped to 5.108.4 with the full frontend
+      #   suite green (3098/3098) and the two tests awaiting the
+      #   enabled toggle. Evidence: docs/redesign/r382/DEPENDENCIES-r382.md.
+      #   (No ignore — future versions are proposable again.)
       #   Majors rejected r380 (own migration plan needed): express-rate-limit 8
       #   (limiter behaviour), typescript 7 (deadcode gate pins 5.7.2).
+      #   r382 adds vite 8 + vitest 5 (the npm-audit fix path for the
+      #   dev-toolchain advisories): adoption needs @vitejs/plugin-react
+      #   ≥5 + a full build/E2E pass — a dedicated toolchain round, not
+      #   this one. Ignored by exact major until that round lands.
       - dependency-name: express-rate-limit
         update-types: ['version-update:semver-major']
       - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      - dependency-name: vite
+        update-types: ['version-update:semver-major']
+      - dependency-name: vitest
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: npm
