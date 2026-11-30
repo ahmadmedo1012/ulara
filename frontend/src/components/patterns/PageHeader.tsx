@@ -27,6 +27,7 @@ export type PageBreadcrumb = {
 
 export function PageHeader({
   title,
+  headingLevel = 1,
   description,
   eyebrow,
   meta,
@@ -37,6 +38,11 @@ export function PageHeader({
 }: {
   /** Page title — rendered as the route's single semantic h1. */
   title: string;
+  /** Title heading tag (default 1). Specimen surfaces that demonstrate
+   *  the header INSIDE an already-titled page (/__design §10) pass 2
+   *  so the demo never becomes the page's second h1 (D11 r379). The
+   *  pf-page-title voice is class-based, so the look is unchanged. */
+  headingLevel?: 1 | 2;
   description?: ReactNode;
   /** Small pre-title line (13px, accent-ink). A real classification, never decoration. */
   eyebrow?: string;
@@ -88,7 +94,11 @@ export function PageHeader({
               {eyebrow}
             </p>
           )}
-          <h1 className="pf-page-title">{title}</h1>
+          {headingLevel === 2 ? (
+            <h2 className="pf-page-title">{title}</h2>
+          ) : (
+            <h1 className="pf-page-title">{title}</h1>
+          )}
           {description !== undefined && <p className="pf-page-desc">{description}</p>}
           {meta !== undefined && <div className="pf-page-meta">{meta}</div>}
         </div>

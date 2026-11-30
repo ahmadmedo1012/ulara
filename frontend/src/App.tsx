@@ -595,6 +595,10 @@ export function AppRoutes() {
             <Route path={ROUTES.adminCommunity} element={<CommunityPage />} />
             <Route path={ROUTES.adminFaculties} element={<AdminFacultiesPage />} />
             <Route path={ROUTES.adminCourses} element={<AdminCoursesPage />} />
+            {/* D12 (r379): /admin/analysis is INTENTIONAL — a legacy
+                bookmark-compat redirect to /admin/reports?trend=table
+                (see AdminAnalysisPage's 5-B4 note). No links point
+                here; the sweep's ADMIN bounce is that redirect. */}
             <Route path="/admin/analysis" element={<AdminAnalysisPage />} />
             <Route path={ROUTES.adminDigital} element={<AdminDigitalPage />} />
             <Route path={ROUTES.adminReports} element={<AdminReportsPage />} />
@@ -818,7 +822,15 @@ export function AppRoutes() {
           )}
         />
 
-        {/* Vision (any authenticated role) */}
+        {/* Vision (any authenticated role)
+            D12 (r379): the GUEST bounce on /vision, /vision/intro
+            (/vision/:slug), /document/:filename and /competitions* is
+            INTENTIONAL — ProtectedRoute gates every one of them and
+            carries state.from, so a guest resumes exactly there after
+            login (AuthPage's readFromPath). The r376 sweep's
+            "bounced" tally names them expected, not defect; guest
+            links to /competitions (footer, public shell, phone menu)
+            are deliberate signed-in entry points. */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
             <Route path={ROUTES.vision} element={<VisionGalleryPage />} />

@@ -649,6 +649,11 @@ export default function DesignPage(): React.JSX.Element {
           <PatternsPageHeader
             eyebrow="مسجل الطالب"
             title="مقررات الفصل"
+            /* D11 (r379): the specimen lives INSIDE an already-titled
+               page — the demo header renders h2 so the catalogue
+               keeps its single page h1. Exact look (class-based
+               voice), honest outline. */
+            headingLevel={2}
             description="قائمة مسجلك لهذا الفصل — تُحدَّث عند كل تعديل خطة."
             meta="الفصل الخامس · 6 مقررات · 17 ائتمانًا"
             breadcrumbs={[

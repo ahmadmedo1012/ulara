@@ -1,0 +1,917 @@
+{
+ "round": "r376",
+ "generatedAt": "2026-11-30T03:17:44.446Z",
+ "base": "http://127.0.0.1:4173",
+ "matrix": "full",
+ "durationMs": 13359,
+ "cells": 14,
+ "totals": {
+  "P0": 0,
+  "P1": 0,
+  "P2": 24
+ },
+ "byRole": {
+  "guest": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 24,
+   "cells": 14
+  }
+ },
+ "byClass": {
+  "target-44": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 16
+  },
+  "crowded": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 8
+  }
+ },
+ "densityByRole": {
+  "guest": {
+   "crowded": [
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 1440,
+     "theme": "light",
+     "container": "document",
+     "screens": 12.16,
+     "elementsPerScreen": 136,
+     "textBlocksPerViewport": 32.5,
+     "minGapPx": 25,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 32.5/viewport ≥ 22",
+      "elements 136.2/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 1440,
+     "theme": "dark",
+     "container": "document",
+     "screens": 12.16,
+     "elementsPerScreen": 136,
+     "textBlocksPerViewport": 32.5,
+     "minGapPx": 25,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 32.5/viewport ≥ 22",
+      "elements 136.2/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 1920,
+     "theme": "light",
+     "container": "document",
+     "screens": 12.56,
+     "elementsPerScreen": 132,
+     "textBlocksPerViewport": 31.4,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 31.4/viewport ≥ 22",
+      "elements 131.9/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 1920,
+     "theme": "dark",
+     "container": "document",
+     "screens": 12.56,
+     "elementsPerScreen": 132,
+     "textBlocksPerViewport": 31.4,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 31.4/viewport ≥ 22",
+      "elements 131.9/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 1024,
+     "theme": "dark",
+     "container": "document",
+     "screens": 11.89,
+     "elementsPerScreen": 136,
+     "textBlocksPerViewport": 29.8,
+     "minGapPx": 28,
+     "textBlocksFirstScreen": 26,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 29.8/viewport ≥ 22",
+      "elements 135.9/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 1024,
+     "theme": "light",
+     "container": "document",
+     "screens": 11.89,
+     "elementsPerScreen": 136,
+     "textBlocksPerViewport": 29.8,
+     "minGapPx": 28,
+     "textBlocksFirstScreen": 26,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 29.8/viewport ≥ 22",
+      "elements 135.9/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 768,
+     "theme": "light",
+     "container": "document",
+     "screens": 15.34,
+     "elementsPerScreen": 108,
+     "textBlocksPerViewport": 25.7,
+     "minGapPx": 25,
+     "textBlocksFirstScreen": 22,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 25.7/viewport ≥ 22",
+      "elements 108.0/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 768,
+     "theme": "dark",
+     "container": "document",
+     "screens": 15.34,
+     "elementsPerScreen": 108,
+     "textBlocksPerViewport": 25.7,
+     "minGapPx": 25,
+     "textBlocksFirstScreen": 22,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 25.7/viewport ≥ 22",
+      "elements 108.0/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 360,
+     "theme": "dark",
+     "container": "document",
+     "screens": 27.78,
+     "elementsPerScreen": 60,
+     "textBlocksPerViewport": 14.2,
+     "minGapPx": 25,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 360,
+     "theme": "light",
+     "container": "document",
+     "screens": 27.78,
+     "elementsPerScreen": 60,
+     "textBlocksPerViewport": 14.2,
+     "minGapPx": 25,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    }
+   ],
+   "empty": [
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 320,
+     "theme": "light",
+     "container": "document",
+     "screens": 28.48,
+     "elementsPerScreen": 58,
+     "textBlocksPerViewport": 13.8,
+     "minGapPx": 26,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 320,
+     "theme": "dark",
+     "container": "document",
+     "screens": 28.48,
+     "elementsPerScreen": 58,
+     "textBlocksPerViewport": 13.8,
+     "minGapPx": 26,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 390,
+     "theme": "light",
+     "container": "document",
+     "screens": 27.83,
+     "elementsPerScreen": 59,
+     "textBlocksPerViewport": 14.2,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 390,
+     "theme": "dark",
+     "container": "document",
+     "screens": 27.83,
+     "elementsPerScreen": 59,
+     "textBlocksPerViewport": 14.2,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 360,
+     "theme": "dark",
+     "container": "document",
+     "screens": 27.78,
+     "elementsPerScreen": 60,
+     "textBlocksPerViewport": 14.2,
+     "minGapPx": 25,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 360,
+     "theme": "light",
+     "container": "document",
+     "screens": 27.78,
+     "elementsPerScreen": 60,
+     "textBlocksPerViewport": 14.2,
+     "minGapPx": 25,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 768,
+     "theme": "light",
+     "container": "document",
+     "screens": 15.34,
+     "elementsPerScreen": 108,
+     "textBlocksPerViewport": 25.7,
+     "minGapPx": 25,
+     "textBlocksFirstScreen": 22,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 25.7/viewport ≥ 22",
+      "elements 108.0/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 768,
+     "theme": "dark",
+     "container": "document",
+     "screens": 15.34,
+     "elementsPerScreen": 108,
+     "textBlocksPerViewport": 25.7,
+     "minGapPx": 25,
+     "textBlocksFirstScreen": 22,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 25.7/viewport ≥ 22",
+      "elements 108.0/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 1024,
+     "theme": "dark",
+     "container": "document",
+     "screens": 11.89,
+     "elementsPerScreen": 136,
+     "textBlocksPerViewport": 29.8,
+     "minGapPx": 28,
+     "textBlocksFirstScreen": 26,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 29.8/viewport ≥ 22",
+      "elements 135.9/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__design",
+     "role": "guest",
+     "width": 1024,
+     "theme": "light",
+     "container": "document",
+     "screens": 11.89,
+     "elementsPerScreen": 136,
+     "textBlocksPerViewport": 29.8,
+     "minGapPx": 28,
+     "textBlocksFirstScreen": 26,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 29.8/viewport ≥ 22",
+      "elements 135.9/screen ≥ 70"
+     ]
+    }
+   ]
+  }
+ },
+ "results": [
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 24033,
+    "container": "document",
+    "docScrollHeight": 24033,
+    "containerScrollHeight": 24033,
+    "containerClientHeight": 844,
+    "screens": 28.48,
+    "elementCountTotal": 1638,
+    "textBlockCountTotal": 392,
+    "elementsPerScreen": 58,
+    "textBlocksPerViewport": 13.8,
+    "minGapPx": 26,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0.0004,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 360,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 23446,
+    "container": "document",
+    "docScrollHeight": 23446,
+    "containerScrollHeight": 23446,
+    "containerClientHeight": 844,
+    "screens": 27.78,
+    "elementCountTotal": 1654,
+    "textBlockCountTotal": 395,
+    "elementsPerScreen": 60,
+    "textBlocksPerViewport": 14.2,
+    "minGapPx": 25,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0.0238,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكل 51×27"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "ملزقات12 88×27"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 25.7/viewport ≥ 22; elements 108.0/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 12944,
+    "container": "document",
+    "docScrollHeight": 12944,
+    "containerScrollHeight": 12944,
+    "containerClientHeight": 844,
+    "screens": 15.34,
+    "elementCountTotal": 1656,
+    "textBlockCountTotal": 395,
+    "elementsPerScreen": 108,
+    "textBlocksPerViewport": 25.7,
+    "minGapPx": 25,
+    "textBlocksFirstScreen": 22,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 25.7/viewport ≥ 22",
+     "elements 108.0/screen ≥ 70"
+    ],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 1024,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكل 51×27"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "ملزقات12 88×27"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 29.8/viewport ≥ 22; elements 135.9/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 10702,
+    "container": "document",
+    "docScrollHeight": 10702,
+    "containerScrollHeight": 10702,
+    "containerClientHeight": 900,
+    "screens": 11.89,
+    "elementCountTotal": 1616,
+    "textBlockCountTotal": 354,
+    "elementsPerScreen": 136,
+    "textBlocksPerViewport": 29.8,
+    "minGapPx": 28,
+    "textBlocksFirstScreen": 26,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 29.8/viewport ≥ 22",
+     "elements 135.9/screen ≥ 70"
+    ],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 1920,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكل 51×27"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "ملزقات12 91×28"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 31.4/viewport ≥ 22; elements 131.9/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 11303,
+    "container": "document",
+    "docScrollHeight": 11303,
+    "containerScrollHeight": 11303,
+    "containerClientHeight": 900,
+    "screens": 12.56,
+    "elementCountTotal": 1657,
+    "textBlockCountTotal": 395,
+    "elementsPerScreen": 132,
+    "textBlocksPerViewport": 31.4,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 28,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 31.4/viewport ≥ 22",
+     "elements 131.9/screen ≥ 70"
+    ],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0.0104,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 24033,
+    "container": "document",
+    "docScrollHeight": 24033,
+    "containerScrollHeight": 24033,
+    "containerClientHeight": 844,
+    "screens": 28.48,
+    "elementCountTotal": 1638,
+    "textBlockCountTotal": 392,
+    "elementsPerScreen": 58,
+    "textBlocksPerViewport": 13.8,
+    "minGapPx": 26,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0.0004,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 23485,
+    "container": "document",
+    "docScrollHeight": 23485,
+    "containerScrollHeight": 23485,
+    "containerClientHeight": 844,
+    "screens": 27.83,
+    "elementCountTotal": 1654,
+    "textBlockCountTotal": 395,
+    "elementsPerScreen": 59,
+    "textBlocksPerViewport": 14.2,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0.0005,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكل 51×27"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "ملزقات12 88×27"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 25.7/viewport ≥ 22; elements 108.0/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 12944,
+    "container": "document",
+    "docScrollHeight": 12944,
+    "containerScrollHeight": 12944,
+    "containerClientHeight": 844,
+    "screens": 15.34,
+    "elementCountTotal": 1656,
+    "textBlockCountTotal": 395,
+    "elementsPerScreen": 108,
+    "textBlocksPerViewport": 25.7,
+    "minGapPx": 25,
+    "textBlocksFirstScreen": 22,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 25.7/viewport ≥ 22",
+     "elements 108.0/screen ≥ 70"
+    ],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكل 51×27"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "ملزقات12 88×27"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 32.5/viewport ≥ 22; elements 136.2/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 10941,
+    "container": "document",
+    "docScrollHeight": 10941,
+    "containerScrollHeight": 10941,
+    "containerClientHeight": 900,
+    "screens": 12.16,
+    "elementCountTotal": 1656,
+    "textBlockCountTotal": 395,
+    "elementsPerScreen": 136,
+    "textBlocksPerViewport": 32.5,
+    "minGapPx": 25,
+    "textBlocksFirstScreen": 28,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 32.5/viewport ≥ 22",
+     "elements 136.2/screen ≥ 70"
+    ],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 1920,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكل 51×27"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "ملزقات12 91×28"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 31.4/viewport ≥ 22; elements 131.9/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 11303,
+    "container": "document",
+    "docScrollHeight": 11303,
+    "containerScrollHeight": 11303,
+    "containerClientHeight": 900,
+    "screens": 12.56,
+    "elementCountTotal": 1657,
+    "textBlockCountTotal": 395,
+    "elementsPerScreen": 132,
+    "textBlocksPerViewport": 31.4,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 28,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 31.4/viewport ≥ 22",
+     "elements 131.9/screen ≥ 70"
+    ],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0.0104,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 360,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 23446,
+    "container": "document",
+    "docScrollHeight": 23446,
+    "containerScrollHeight": 23446,
+    "containerClientHeight": 844,
+    "screens": 27.78,
+    "elementCountTotal": 1654,
+    "textBlockCountTotal": 395,
+    "elementsPerScreen": 60,
+    "textBlocksPerViewport": 14.2,
+    "minGapPx": 25,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0.0004,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 23485,
+    "container": "document",
+    "docScrollHeight": 23485,
+    "containerScrollHeight": 23485,
+    "containerClientHeight": 844,
+    "screens": 27.83,
+    "elementCountTotal": 1654,
+    "textBlockCountTotal": 395,
+    "elementsPerScreen": 59,
+    "textBlocksPerViewport": 14.2,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0.0123,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 1024,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكل 51×27"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "ملزقات12 88×27"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 29.8/viewport ≥ 22; elements 135.9/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 10702,
+    "container": "document",
+    "docScrollHeight": 10702,
+    "containerScrollHeight": 10702,
+    "containerClientHeight": 900,
+    "screens": 11.89,
+    "elementCountTotal": 1616,
+    "textBlockCountTotal": 354,
+    "elementsPerScreen": 136,
+    "textBlocksPerViewport": 29.8,
+    "minGapPx": 28,
+    "textBlocksFirstScreen": 26,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 29.8/viewport ≥ 22",
+     "elements 135.9/screen ≥ 70"
+    ],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0.0078,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__design",
+   "role": "guest",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__design",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "الكل 51×27"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "ملزقات12 88×27"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 32.5/viewport ≥ 22; elements 136.2/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 10941,
+    "container": "document",
+    "docScrollHeight": 10941,
+    "containerScrollHeight": 10941,
+    "containerClientHeight": 900,
+    "screens": 12.16,
+    "elementCountTotal": 1656,
+    "textBlockCountTotal": 395,
+    "elementsPerScreen": 136,
+    "textBlocksPerViewport": 32.5,
+    "minGapPx": 25,
+    "textBlocksFirstScreen": 28,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 32.5/viewport ≥ 22",
+     "elements 136.2/screen ≥ 70"
+    ],
+    "headings": 31,
+    "h1": "نظام مكونات أُلارا",
+    "cls": 0.0069,
+    "fontsOk": true
+   }
+  }
+ ]
+}

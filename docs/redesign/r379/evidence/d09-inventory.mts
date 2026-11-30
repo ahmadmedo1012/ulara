@@ -101,10 +101,20 @@ const ROUTES = routeArg
     })
   : full ? universe() : FOCUS;
 
+const SCROLL_JS = `(function () {
+  const step = Math.max(300, Math.round(window.innerHeight / 2));
+  for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+    window.scrollTo(0, y);
+  }
+  window.scrollTo(0, document.documentElement.scrollHeight);
+  return true;
+})()`;
+
 const SMALL_JS = `(function () {
   const controls = Array.from(document.querySelectorAll('a, button, [role="button"]'));
   const out = [];
   for (const ctl of controls) {
+    ctl.scrollIntoView({ block: 'center' });
     const r = ctl.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
     const cs = getComputedStyle(ctl);
@@ -115,7 +125,6 @@ const SMALL_JS = `(function () {
     if (!label && !ctl.querySelector('svg,img')) continue;
     const inline = cs.display === 'inline' && ctl.closest('p, li, td');
     if (inline) continue;
-    if (r.bottom < 0 || r.top > window.innerHeight) continue;
     const hBad = r.height < 44;
     const wBad = r.width < 44 && !label;
     const small24 = r.height < 24 || r.width < 24;
@@ -146,6 +155,8 @@ for (const [route, role] of ROUTES) {
     const page = await ctx.newPage();
     await page.goto(`${base}${route}`, { waitUntil: 'networkidle', timeout: 30_000 });
     await page.waitForTimeout(1500); /* D09: entrance animations (scale ~0.84 mid-flight) otherwise fake a sub-44 box */
+    await page.evaluate(SCROLL_JS);
+    await page.waitForTimeout(250); /* let scrolled-into-view content paint */
     const items = (await page.evaluate(SMALL_JS)) as unknown[];
     all.push({ route, role, width, count: (items as unknown[]).length, items });
     console.log(`${role}/${route} @${width}: ${(items as unknown[]).length} sub-44`);

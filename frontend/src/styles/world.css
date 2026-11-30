@@ -209,6 +209,14 @@
   .filter-pill {
     min-block-size: var(--touch-floor, 44px);
   }
+  /* D09 (r379) second census: the primitives Pill renders as a BUTTON
+     only when interactive (Pill.ts `onClick`); a button.pill is
+     therefore always an interactive chip — the specimen pills measured
+     27px from the chip padding alone. Same floor, same scope (span
+     pills keep their chip height). */
+  button.pill {
+    min-block-size: var(--touch-floor, 44px);
+  }
 
   /* the achievement chip rides the amber signal + its glow — the ONE
      reward voice in the product. */
