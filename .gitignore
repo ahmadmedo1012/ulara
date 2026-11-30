@@ -192,3 +192,6 @@ docs/design/css-coverage.json
 
 # harness scratch (agent session state, never commit)
 .mimosa/
+
+# downloaded CI artifacts (never commit)
+android-smoke-prebuilt-forensics/
