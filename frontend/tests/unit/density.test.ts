@@ -23,39 +23,46 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  CROWD_ELEMENTS_PER_SCREEN,
+  CROWD_TEXT_BLOCKS_PER_VIEWPORT,
   computeDensity,
   findContentScope,
   findScrollContainer,
   minGapFromRects,
   rankByCrowding,
   resolveContainerGeometry,
+  type ContainerGeometry,
+  type DensityInput,
+  type DensityMetrics,
+  type ScrollContainerKind,
 } from '../../src/lib/density';
 
 describe('resolveContainerGeometry — the container rule', () => {
   it('reads the shell when a .content is mounted (role pages)', () => {
-    const g = resolveContainerGeometry({
+    const g: ContainerGeometry = resolveContainerGeometry({
       hasShell: true,
       shellScrollHeight: 4200,
       shellClientHeight: 840,
       docScrollHeight: 844,
       docClientHeight: 844,
     });
-    expect(g.kind).toBe('content');
+    const kind: ScrollContainerKind = g.kind;
+    expect(kind).toBe('content');
     expect(g.scrollHeight).toBe(4200);
     expect(g.screens).toBe(5);
     expect(g.docScrollHeight).toBe(844);
   });
 
   it('reads the document on guest pages (no shell)', () => {
-    const g = resolveContainerGeometry({
+    const doc: ContainerGeometry = resolveContainerGeometry({
       hasShell: false,
       shellScrollHeight: 0,
       shellClientHeight: 0,
       docScrollHeight: 6519,
       docClientHeight: 844,
     });
-    expect(g.kind).toBe('document');
-    expect(g.screens).toBeCloseTo(7.73, 1);
+    expect(doc.kind).toBe('document');
+    expect(doc.screens).toBeCloseTo(7.73, 1);
   });
 
   it('falls back to the document when the shell has no height yet', () => {
@@ -116,7 +123,11 @@ describe('findScrollContainer / findContentScope', () => {
 });
 
 describe('computeDensity — thresholds', () => {
-  const calm = {
+  /* The canon thresholds, imported (not copied): a pin that drifts from
+   * src/lib/density.ts fails here instead of silently re-tuning. The
+   * interface/type imports below are the same canon — knip sees every
+   * density export consumed by this entry (no zero-importer exports). */
+  const calm: DensityInput = {
     elementCountTotal: 40,
     textBlockCountTotal: 12,
     scrollHeight: 1688,
@@ -124,6 +135,41 @@ describe('computeDensity — thresholds', () => {
     minGapPx: 12,
     textBlocksFirstScreen: 6,
   };
+
+  it('pins the canon threshold values (22 text / 70 elements)', () => {
+    expect(CROWD_TEXT_BLOCKS_PER_VIEWPORT).toBe(22);
+    expect(CROWD_ELEMENTS_PER_SCREEN).toBe(70);
+  });
+
+  it('flags exactly at the canon thresholds and stays calm just below', () => {
+    // 2 screens: threshold counts are the per-screen canon doubled.
+    const atText: DensityInput = {
+      ...calm,
+      textBlockCountTotal: CROWD_TEXT_BLOCKS_PER_VIEWPORT * 2,
+    };
+    const belowText: DensityInput = {
+      ...calm,
+      textBlockCountTotal: CROWD_TEXT_BLOCKS_PER_VIEWPORT * 2 - 1,
+    };
+    const atElements: DensityInput = {
+      ...calm,
+      elementCountTotal: CROWD_ELEMENTS_PER_SCREEN * 2,
+    };
+    const belowElements: DensityInput = {
+      ...calm,
+      elementCountTotal: CROWD_ELEMENTS_PER_SCREEN * 2 - 1,
+    };
+    const mAtText: DensityMetrics = computeDensity(atText);
+    const mBelowText: DensityMetrics = computeDensity(belowText);
+    const mAtElements: DensityMetrics = computeDensity(atElements);
+    const mBelowElements: DensityMetrics = computeDensity(belowElements);
+    expect(mAtText.textBlocksPerViewport).toBe(CROWD_TEXT_BLOCKS_PER_VIEWPORT);
+    expect(mAtText.crowded).toBe(true);
+    expect(mBelowText.crowded).toBe(false);
+    expect(mAtElements.elementsPerScreen).toBe(CROWD_ELEMENTS_PER_SCREEN);
+    expect(mAtElements.crowded).toBe(true);
+    expect(mBelowElements.crowded).toBe(false);
+  });
 
   it('does not flag a calm two-screen page', () => {
     const m = computeDensity(calm);

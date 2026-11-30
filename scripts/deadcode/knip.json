@@ -11,6 +11,9 @@
     "tests/motion/**/*.ts",
     "src/components/illustrations/r359/*.tsx"
   ],
+  "ignoreDependencies": [
+    "stylelint"
+  ],
   "ignore": [
     "postcss.config.cjs",
     "public/sw.js",
