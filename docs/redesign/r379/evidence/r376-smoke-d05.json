@@ -1,0 +1,988 @@
+{
+ "round": "r376",
+ "generatedAt": "2026-11-30T00:54:00.343Z",
+ "base": "http://127.0.0.1:4173",
+ "matrix": "smoke",
+ "durationMs": 7091,
+ "cells": 14,
+ "totals": {
+  "P0": 0,
+  "P1": 0,
+  "P2": 12
+ },
+ "byRole": {
+  "guest": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 2,
+   "cells": 6
+  },
+  "TEACHER": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 2,
+   "cells": 2
+  },
+  "STUDENT": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 7,
+   "cells": 4
+  },
+  "ADMIN": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 1,
+   "cells": 2
+  }
+ },
+ "byClass": {
+  "fonts": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 2
+  },
+  "target-44": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 5
+  },
+  "crowded": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 5
+  }
+ },
+ "densityByRole": {
+  "guest": {
+   "crowded": [
+    {
+     "route": "/capabilities",
+     "role": "guest",
+     "width": 1440,
+     "theme": "light",
+     "container": "document",
+     "screens": 3.49,
+     "elementsPerScreen": 29,
+     "textBlocksPerViewport": 13.5,
+     "minGapPx": 57,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/help",
+     "role": "guest",
+     "width": 1440,
+     "theme": "light",
+     "container": "document",
+     "screens": 2.5,
+     "elementsPerScreen": 39,
+     "textBlocksPerViewport": 11.6,
+     "minGapPx": 4,
+     "textBlocksFirstScreen": 11,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/",
+     "role": "guest",
+     "width": 1440,
+     "theme": "light",
+     "container": "document",
+     "screens": 22.73,
+     "elementsPerScreen": 44,
+     "textBlocksPerViewport": 9.3,
+     "minGapPx": 3,
+     "textBlocksFirstScreen": 27,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/capabilities",
+     "role": "guest",
+     "width": 390,
+     "theme": "light",
+     "container": "document",
+     "screens": 5.18,
+     "elementsPerScreen": 19,
+     "textBlocksPerViewport": 8.7,
+     "minGapPx": 16,
+     "textBlocksFirstScreen": 9,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/",
+     "role": "guest",
+     "width": 390,
+     "theme": "light",
+     "container": "document",
+     "screens": 28.79,
+     "elementsPerScreen": 36,
+     "textBlocksPerViewport": 7.8,
+     "minGapPx": 13,
+     "textBlocksFirstScreen": 17,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/help",
+     "role": "guest",
+     "width": 390,
+     "theme": "light",
+     "container": "document",
+     "screens": 3.51,
+     "elementsPerScreen": 28,
+     "textBlocksPerViewport": 7.7,
+     "minGapPx": 12,
+     "textBlocksFirstScreen": 9,
+     "crowded": false,
+     "crowdedReasons": []
+    }
+   ],
+   "empty": [
+    {
+     "route": "/help",
+     "role": "guest",
+     "width": 390,
+     "theme": "light",
+     "container": "document",
+     "screens": 3.51,
+     "elementsPerScreen": 28,
+     "textBlocksPerViewport": 7.7,
+     "minGapPx": 12,
+     "textBlocksFirstScreen": 9,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/",
+     "role": "guest",
+     "width": 390,
+     "theme": "light",
+     "container": "document",
+     "screens": 28.79,
+     "elementsPerScreen": 36,
+     "textBlocksPerViewport": 7.8,
+     "minGapPx": 13,
+     "textBlocksFirstScreen": 17,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/capabilities",
+     "role": "guest",
+     "width": 390,
+     "theme": "light",
+     "container": "document",
+     "screens": 5.18,
+     "elementsPerScreen": 19,
+     "textBlocksPerViewport": 8.7,
+     "minGapPx": 16,
+     "textBlocksFirstScreen": 9,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/",
+     "role": "guest",
+     "width": 1440,
+     "theme": "light",
+     "container": "document",
+     "screens": 22.73,
+     "elementsPerScreen": 44,
+     "textBlocksPerViewport": 9.3,
+     "minGapPx": 3,
+     "textBlocksFirstScreen": 27,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/help",
+     "role": "guest",
+     "width": 1440,
+     "theme": "light",
+     "container": "document",
+     "screens": 2.5,
+     "elementsPerScreen": 39,
+     "textBlocksPerViewport": 11.6,
+     "minGapPx": 4,
+     "textBlocksFirstScreen": 11,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/capabilities",
+     "role": "guest",
+     "width": 1440,
+     "theme": "light",
+     "container": "document",
+     "screens": 3.49,
+     "elementsPerScreen": 29,
+     "textBlocksPerViewport": 13.5,
+     "minGapPx": 57,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    }
+   ]
+  },
+  "TEACHER": {
+   "crowded": [
+    {
+     "route": "/teacher/assignments",
+     "role": "TEACHER",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.03,
+     "elementsPerScreen": 103,
+     "textBlocksPerViewport": 34,
+     "minGapPx": 1,
+     "textBlocksFirstScreen": 34,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 34.0/viewport ≥ 22",
+      "elements 102.9/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/teacher/assignments",
+     "role": "TEACHER",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.12,
+     "elementsPerScreen": 48,
+     "textBlocksPerViewport": 16,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 19,
+     "crowded": false,
+     "crowdedReasons": []
+    }
+   ],
+   "empty": [
+    {
+     "route": "/teacher/assignments",
+     "role": "TEACHER",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.12,
+     "elementsPerScreen": 48,
+     "textBlocksPerViewport": 16,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 19,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/teacher/assignments",
+     "role": "TEACHER",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.03,
+     "elementsPerScreen": 103,
+     "textBlocksPerViewport": 34,
+     "minGapPx": 1,
+     "textBlocksFirstScreen": 34,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 34.0/viewport ≥ 22",
+      "elements 102.9/screen ≥ 70"
+     ]
+    }
+   ]
+  },
+  "STUDENT": {
+   "crowded": [
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1,
+     "elementsPerScreen": 106,
+     "textBlocksPerViewport": 31,
+     "minGapPx": 17,
+     "textBlocksFirstScreen": 30,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 31.0/viewport ≥ 22",
+      "elements 106.0/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/dashboard",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.54,
+     "elementsPerScreen": 168,
+     "textBlocksPerViewport": 17.5,
+     "minGapPx": 1,
+     "textBlocksFirstScreen": 26,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 167.5/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.78,
+     "elementsPerScreen": 57,
+     "textBlocksPerViewport": 14,
+     "minGapPx": 4,
+     "textBlocksFirstScreen": 19,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/student/dashboard",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.33,
+     "elementsPerScreen": 109,
+     "textBlocksPerViewport": 9,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 20,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 109.4/screen ≥ 70"
+     ]
+    }
+   ],
+   "empty": [
+    {
+     "route": "/student/dashboard",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.33,
+     "elementsPerScreen": 109,
+     "textBlocksPerViewport": 9,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 20,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 109.4/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.78,
+     "elementsPerScreen": 57,
+     "textBlocksPerViewport": 14,
+     "minGapPx": 4,
+     "textBlocksFirstScreen": 19,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/student/dashboard",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.54,
+     "elementsPerScreen": 168,
+     "textBlocksPerViewport": 17.5,
+     "minGapPx": 1,
+     "textBlocksFirstScreen": 26,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 167.5/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1,
+     "elementsPerScreen": 106,
+     "textBlocksPerViewport": 31,
+     "minGapPx": 17,
+     "textBlocksFirstScreen": 30,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 31.0/viewport ≥ 22",
+      "elements 106.0/screen ≥ 70"
+     ]
+    }
+   ]
+  },
+  "ADMIN": {
+   "crowded": [
+    {
+     "route": "/admin/dashboard",
+     "role": "ADMIN",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.17,
+     "elementsPerScreen": 115,
+     "textBlocksPerViewport": 25.6,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 29,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 25.6/viewport ≥ 22",
+      "elements 114.5/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/admin/dashboard",
+     "role": "ADMIN",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.18,
+     "elementsPerScreen": 61,
+     "textBlocksPerViewport": 9.6,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 20,
+     "crowded": false,
+     "crowdedReasons": []
+    }
+   ],
+   "empty": [
+    {
+     "route": "/admin/dashboard",
+     "role": "ADMIN",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.18,
+     "elementsPerScreen": 61,
+     "textBlocksPerViewport": 9.6,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 20,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/admin/dashboard",
+     "role": "ADMIN",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.17,
+     "elementsPerScreen": 115,
+     "textBlocksPerViewport": 25.6,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 29,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 25.6/viewport ≥ 22",
+      "elements 114.5/screen ≥ 70"
+     ]
+    }
+   ]
+  }
+ },
+ "results": [
+  {
+   "route": "/",
+   "role": "guest",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 24297,
+    "container": "document",
+    "docScrollHeight": 24297,
+    "containerScrollHeight": 24297,
+    "containerClientHeight": 844,
+    "screens": 28.79,
+    "elementCountTotal": 1045,
+    "textBlockCountTotal": 224,
+    "elementsPerScreen": 36,
+    "textBlocksPerViewport": 7.8,
+    "minGapPx": 13,
+    "textBlocksFirstScreen": 17,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 25,
+    "h1": "جامعةٌ تعملفي نظام واحد",
+    "cls": 0.0242,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/teacher/assignments",
+   "role": "TEACHER",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/teacher/assignments",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 1507,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1507,
+    "containerClientHeight": 710,
+    "screens": 2.12,
+    "elementCountTotal": 102,
+    "textBlockCountTotal": 34,
+    "elementsPerScreen": 48,
+    "textBlocksPerViewport": 16,
+    "minGapPx": 5,
+    "textBlocksFirstScreen": 19,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 3,
+    "h1": "الواجبات والاختبارات",
+    "cls": 0.0286,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/help",
+   "role": "guest",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/help",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "fonts",
+     "detail": "document.fonts.status !== loaded"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 2960,
+    "container": "document",
+    "docScrollHeight": 2960,
+    "containerScrollHeight": 2960,
+    "containerClientHeight": 844,
+    "screens": 3.51,
+    "elementCountTotal": 98,
+    "textBlockCountTotal": 27,
+    "elementsPerScreen": 28,
+    "textBlocksPerViewport": 7.7,
+    "minGapPx": 12,
+    "textBlocksFirstScreen": 9,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 12,
+    "h1": "المساعدة والأسئلة الشائعة",
+    "cls": 0.0234,
+    "fontsOk": false
+   }
+  },
+  {
+   "route": "/",
+   "role": "guest",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 20459,
+    "container": "document",
+    "docScrollHeight": 20459,
+    "containerScrollHeight": 20459,
+    "containerClientHeight": 900,
+    "screens": 22.73,
+    "elementCountTotal": 989,
+    "textBlockCountTotal": 211,
+    "elementsPerScreen": 44,
+    "textBlocksPerViewport": 9.3,
+    "minGapPx": 3,
+    "textBlocksFirstScreen": 27,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 25,
+    "h1": "جامعةٌ تعملفي نظام واحد",
+    "cls": 0.0029,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/teacher/assignments",
+   "role": "TEACHER",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/teacher/assignments",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "تصحيح 99×36"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 34.0/viewport ≥ 22; elements 102.9/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 866,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 866,
+    "containerClientHeight": 844,
+    "screens": 1.03,
+    "elementCountTotal": 106,
+    "textBlockCountTotal": 35,
+    "elementsPerScreen": 103,
+    "textBlocksPerViewport": 34,
+    "minGapPx": 1,
+    "textBlocksFirstScreen": 34,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 34.0/viewport ≥ 22",
+     "elements 102.9/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الواجبات والاختبارات",
+    "cls": 0.0149,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/help",
+   "role": "guest",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/help",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "fonts",
+     "detail": "document.fonts.status !== loaded"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 2248,
+    "container": "document",
+    "docScrollHeight": 2248,
+    "containerScrollHeight": 2248,
+    "containerClientHeight": 900,
+    "screens": 2.5,
+    "elementCountTotal": 98,
+    "textBlockCountTotal": 29,
+    "elementsPerScreen": 39,
+    "textBlocksPerViewport": 11.6,
+    "minGapPx": 4,
+    "textBlocksFirstScreen": 11,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 12,
+    "h1": "المساعدة والأسئلة الشائعة",
+    "cls": 0,
+    "fontsOk": false
+   }
+  },
+  {
+   "route": "/student/dashboard",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/student/dashboard",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 109.4/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1653,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1653,
+    "containerClientHeight": 710,
+    "screens": 2.33,
+    "elementCountTotal": 255,
+    "textBlockCountTotal": 21,
+    "elementsPerScreen": 109,
+    "textBlocksPerViewport": 9,
+    "minGapPx": 2,
+    "textBlocksFirstScreen": 20,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 109.4/screen ≥ 70"
+    ],
+    "headings": 5,
+    "h1": "لوحة التحكم",
+    "cls": 0.0497,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/admin/dashboard",
+   "role": "ADMIN",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/admin/dashboard",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 1546,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1546,
+    "containerClientHeight": 710,
+    "screens": 2.18,
+    "elementCountTotal": 134,
+    "textBlockCountTotal": 21,
+    "elementsPerScreen": 61,
+    "textBlocksPerViewport": 9.6,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 20,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 5,
+    "h1": "لوحة إدارة المؤسسة",
+    "cls": 0.0522,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/dashboard",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/student/dashboard",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "1,240 نقطة إتقان — 150×36"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 167.5/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1303,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 1303,
+    "containerClientHeight": 844,
+    "screens": 1.54,
+    "elementCountTotal": 258,
+    "textBlockCountTotal": 27,
+    "elementsPerScreen": 168,
+    "textBlocksPerViewport": 17.5,
+    "minGapPx": 1,
+    "textBlocksFirstScreen": 26,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 167.5/screen ≥ 70"
+    ],
+    "headings": 5,
+    "h1": "لوحة التحكم",
+    "cls": 0.0276,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/admin/dashboard",
+   "role": "ADMIN",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/admin/dashboard",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 25.6/viewport ≥ 22; elements 114.5/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 990,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 990,
+    "containerClientHeight": 844,
+    "screens": 1.17,
+    "elementCountTotal": 134,
+    "textBlockCountTotal": 30,
+    "elementsPerScreen": 115,
+    "textBlocksPerViewport": 25.6,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 29,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 25.6/viewport ≥ 22",
+     "elements 114.5/screen ≥ 70"
+    ],
+    "headings": 5,
+    "h1": "لوحة إدارة المؤسسة",
+    "cls": 0.0143,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/courses",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/student/courses",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 1267,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1267,
+    "containerClientHeight": 710,
+    "screens": 1.78,
+    "elementCountTotal": 102,
+    "textBlockCountTotal": 25,
+    "elementsPerScreen": 57,
+    "textBlocksPerViewport": 14,
+    "minGapPx": 4,
+    "textBlocksFirstScreen": 19,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 3,
+    "h1": "مقرّراتي الدراسية",
+    "cls": 0.0238,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 4373,
+    "container": "document",
+    "docScrollHeight": 4373,
+    "containerScrollHeight": 4373,
+    "containerClientHeight": 844,
+    "screens": 5.18,
+    "elementCountTotal": 101,
+    "textBlockCountTotal": 45,
+    "elementsPerScreen": 19,
+    "textBlocksPerViewport": 8.7,
+    "minGapPx": 16,
+    "textBlocksFirstScreen": 9,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0.0095,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/courses",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/student/courses",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "1,240 نقطة إتقان — 150×36"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "مقدمة في الخوارزمي 232×25"
+    },
+    {
+     "level": "P2",
+     "klass": "target-44",
+     "detail": "تابع 76×36"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 31.0/viewport ≥ 22; elements 106.0/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 844,
+    "containerClientHeight": 844,
+    "screens": 1,
+    "elementCountTotal": 106,
+    "textBlockCountTotal": 31,
+    "elementsPerScreen": 106,
+    "textBlocksPerViewport": 31,
+    "minGapPx": 17,
+    "textBlocksFirstScreen": 30,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 31.0/viewport ≥ 22",
+     "elements 106.0/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "مقرّراتي الدراسية",
+    "cls": 0.0178,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/capabilities",
+   "role": "guest",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/capabilities",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 3139,
+    "container": "document",
+    "docScrollHeight": 3139,
+    "containerScrollHeight": 3139,
+    "containerClientHeight": 900,
+    "screens": 3.49,
+    "elementCountTotal": 101,
+    "textBlockCountTotal": 47,
+    "elementsPerScreen": 29,
+    "textBlocksPerViewport": 13.5,
+    "minGapPx": 57,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 6,
+    "h1": "قدرات موثَّقة، لا ادّعاءات",
+    "cls": 0.0001,
+    "fontsOk": true
+   }
+  }
+ ]
+}

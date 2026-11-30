@@ -39,7 +39,10 @@
  * axe bundle missing). Every lane's catalog lands as
  * `defects-<lane>.json` (+ a `defects-summary.md` for the run) in
  * --report <dir> (default docs/redesign/p4/evidence — the CI artifact
- * path).
+ * path). D05 (r379) adds a `DENSITY_CROWDING` P2 inventory probe per
+ * cell (the real scroller: .content in role shells) and a
+ * `density-<lane>.json` per lane with every route's per-screen numbers
+ * plus its most-crowded / emptiest ends.
  *
  * SERVING CONTRACT — attach, never boot: the sweep honors
  * ULARA_E2E_BASE_URL (default http://localhost:4173) and drives an
@@ -71,6 +74,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ROUTES } from '../../../frontend/src/lib/routes';
+import { computeDensity, rankByCrowding, resolveContainerGeometry } from '../../../frontend/src/lib/density';
 import { installMockApi, seedSession } from '../../../frontend/tests/e2e/fixtures/mock-transport';
 import { ROLE_USERS } from '../../../frontend/tests/e2e/fixtures/api-fixtures';
 
@@ -135,6 +139,39 @@ interface CollectResult {
   collisions: Collision[];
   clipped: ClippedRead[];
   overflow: number;
+}
+
+/** D05 density probe result — raw counts; the crowded decision is made
+ * Node-side via frontend/src/lib/density.ts (single source of truth). */
+interface DensityProbeResult {
+  hasShell: boolean;
+  shellScrollHeight: number;
+  shellClientHeight: number;
+  docScrollHeight: number;
+  docClientHeight: number;
+  elementCountTotal: number;
+  textBlockCountTotal: number;
+  minGapPx: number | null;
+  textBlocksFirstScreen: number;
+}
+
+/** One row of `density-<lane>.json` — a single (route × width × theme) cell. */
+interface DensityRow {
+  lane: string;
+  role: string;
+  route: string;
+  width: number;
+  theme: string;
+  container: string;
+  screens: number;
+  elementCountTotal: number;
+  textBlockCountTotal: number;
+  elementsPerScreen: number;
+  textBlocksPerViewport: number;
+  minGapPx: number | null;
+  textBlocksFirstScreen: number;
+  crowded: boolean;
+  crowdedReasons: string[];
 }
 
 /* ── args ──────────────────────────────────────────────────────────── */
@@ -643,6 +680,81 @@ const pageMetricsSrc = (curWidth: number): string => `(function () {
   return issues;
 })();`;
 
+/* ── in-page probe 3: D05 density (raw counts; the crowded decision is
+ * Node-side via frontend/src/lib/density.ts — the in-page half only
+ * measures, so the thresholds cannot drift between the two sweeps) ── */
+
+const DENSITY_SRC = `(() => {
+  const shellEl = document.querySelector('.has-shell .content') || document.querySelector('.content');
+  const hasShell = Boolean(shellEl);
+  const shellScrollHeight = shellEl ? shellEl.scrollHeight : 0;
+  const shellClientHeight = shellEl ? shellEl.clientHeight : 0;
+  const docScrollHeight = document.documentElement.scrollHeight;
+  const docClientHeight = window.innerHeight;
+  const scopeEl = document.querySelector('.content-inner') || document.querySelector('main') || document.body;
+  let elementCountTotal = 0;
+  if (scopeEl) {
+    for (const eEl of Array.from(scopeEl.querySelectorAll('*'))) {
+      const r = eEl.getBoundingClientRect();
+      if (r.width < 8 || r.height < 8) continue;
+      const cs = getComputedStyle(eEl);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+      if (eEl.closest('script, style, noscript, template, [hidden]')) continue;
+      elementCountTotal += 1;
+    }
+  }
+  const parents = new Set();
+  const first = [];
+  if (scopeEl) {
+    const walker = document.createTreeWalker(scopeEl, NodeFilter.SHOW_TEXT);
+    let guard = 0;
+    while (walker.nextNode() && guard < 2500) {
+      guard += 1;
+      const t = ((walker.currentNode.textContent || '').trim());
+      if (t.length < 3) continue;
+      const el = walker.currentNode.parentElement;
+      if (!el || parents.has(el)) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+      if (el.closest('.visually-hidden, [aria-hidden="true"], .sr-only, script, style')) continue;
+      if (el.closest('nav, .sidebar, .bottom-nav, [role="navigation"], .topbar, .topbar-actions')) continue;
+      // Ink unions, not box rects: stacked list rows read gap 0 by box
+      // (adjacent li boxes) while the real text-to-text spacing is the
+      // rows' padding. The minGap is measured between the unions of a
+      // block's (unclipped) text lines.
+      const range = document.createRange();
+      range.selectNodeContents(walker.currentNode);
+      const rawLines = Array.from(range.getClientRects()).filter((q) => q.width >= 2 && q.height >= 2);
+      if (rawLines.length === 0) continue;
+      parents.add(el);
+      let inkTop = Infinity, inkBottom = -Infinity;
+      for (const q of rawLines) { if (q.top < inkTop) inkTop = q.top; if (q.bottom > inkBottom) inkBottom = q.bottom; }
+      if (inkBottom - inkTop < 2) continue;
+      if (inkBottom > 0 && inkTop < window.innerHeight) first.push({ top: inkTop, bottom: inkBottom });
+    }
+  }
+  first.sort((a, b) => a.top - b.top);
+  // Cursor walk (mirrors density.ts minGapFromRects): only non-negative
+  // gaps count — a text parent nested inside a block is not an air gap.
+  let minGapPx = null;
+  if (first.length >= 2) {
+    let best = Infinity;
+    let cursor = -Infinity;
+    for (const r of first) {
+      const g = r.top - cursor;
+      if (cursor !== -Infinity && g >= 0 && g < best) best = g;
+      if (r.bottom > cursor) cursor = r.bottom;
+    }
+    minGapPx = best === Infinity ? null : Math.round(best);
+  }
+  return {
+    hasShell, shellScrollHeight, shellClientHeight,
+    docScrollHeight, docClientHeight,
+    elementCountTotal, textBlockCountTotal: parents.size,
+    minGapPx, textBlocksFirstScreen: first.length,
+  };
+})()`;
+
 /* ── the sweep ─────────────────────────────────────────────────────── */
 
 async function main() {
@@ -717,6 +829,7 @@ async function main() {
 
   for (const { lane, routes } of lanes) {
     const findings: Finding[] = [];
+    const densityRows: DensityRow[] = [];
     let cells = 0;
     for (const routeDef of routes) {
       for (const width of args.widths) {
@@ -812,6 +925,50 @@ async function main() {
               push(issue.type, issue.severity, bits.join(' · ') || issue.type, issue.count !== undefined ? { count: issue.count, samples: issue.samples } : {});
             }
 
+            // 2b. D05 density — the REAL scroller (.content in role
+            //     shells). Raw counts in-page, the crowded decision
+            //     Node-side (density.ts). Runs BEFORE axe for the same
+            //     artifact reason as pageMetrics. P2 inventory only.
+            try {
+              const densRaw = (await page.evaluate(DENSITY_SRC)) as DensityProbeResult;
+              const geo = resolveContainerGeometry({
+                hasShell: densRaw.hasShell,
+                shellScrollHeight: densRaw.shellScrollHeight,
+                shellClientHeight: densRaw.shellClientHeight,
+                docScrollHeight: densRaw.docScrollHeight,
+                docClientHeight: densRaw.docClientHeight,
+              });
+              const dens = computeDensity({
+                elementCountTotal: densRaw.elementCountTotal,
+                textBlockCountTotal: densRaw.textBlockCountTotal,
+                scrollHeight: geo.scrollHeight,
+                clientHeight: geo.clientHeight,
+                minGapPx: densRaw.minGapPx,
+                textBlocksFirstScreen: densRaw.textBlocksFirstScreen,
+              });
+              densityRows.push({
+                lane, role: routeDef.role, route: routeDef.route, width, theme,
+                container: geo.kind, screens: geo.screens,
+                elementCountTotal: densRaw.elementCountTotal,
+                textBlockCountTotal: densRaw.textBlockCountTotal,
+                elementsPerScreen: dens.elementsPerScreen,
+                textBlocksPerViewport: dens.textBlocksPerViewport,
+                minGapPx: dens.minGapPx,
+                textBlocksFirstScreen: dens.textBlocksFirstScreen,
+                crowded: dens.crowded,
+                crowdedReasons: dens.crowdedReasons,
+              });
+              if (dens.crowded) {
+                push(
+                  'DENSITY_CROWDING', 'P2',
+                  `${geo.kind}: ${dens.textBlocksPerViewport} text/viewport · ${dens.elementsPerScreen} elements/screen · gap ${dens.minGapPx ?? '–'}px (${dens.crowdedReasons.join('; ')})`,
+                  { container: geo.kind, screens: geo.screens, elementsPerScreen: dens.elementsPerScreen, textBlocksPerViewport: dens.textBlocksPerViewport, minGapPx: dens.minGapPx, crowdedReasons: dens.crowdedReasons },
+                );
+              }
+            } catch (error) {
+              push('INSTRUMENT_ERROR', 'P1', `density: ${String(error).slice(0, 140)}`);
+            }
+
             // 3. axe serious/critical (r358 floor, 20s race).
             try {
               await page.evaluate(axeScript);
@@ -891,6 +1048,22 @@ async function main() {
     const p0 = findings.filter((f) => f.severity === 'P0').length;
     const p1 = findings.filter((f) => f.severity === 'P1').length;
     console.log(`[lane ${lane}] ${cells} cells — ${findings.length} finding(s): P0 ${p0} · P1 ${p1} · P2 ${findings.length - p0 - p1} → ${catalogPath}`);
+    // D05 — the per-lane crowding inventory: every cell's per-screen
+    // numbers plus the lane's most crowded / emptiest ends.
+    const ranked = rankByCrowding(densityRows);
+    const densityPath = join(args.reportDir, `density-${lane}.json`);
+    writeFileSync(densityPath, JSON.stringify({
+      generatedAt: new Date().toISOString(),
+      base: BASE,
+      mode: args.mode,
+      lane,
+      cells: densityRows.length,
+      crowded: densityRows.filter((r) => r.crowded).length,
+      mostCrowded: ranked.crowded,
+      emptiest: ranked.empty,
+      rows: densityRows,
+    }, null, 1));
+    console.log(`[lane ${lane}] density: ${densityRows.length} row(s), ${densityRows.filter((r) => r.crowded).length} crowded → ${densityPath}`);
     allFindings.push(...findings);
   }
 
@@ -903,6 +1076,7 @@ async function main() {
   }, {});
   const p0 = allFindings.filter((f) => f.severity === 'P0');
   const p1 = allFindings.filter((f) => f.severity === 'P1');
+  const crowded = allFindings.filter((f) => f.detector === 'DENSITY_CROWDING');
   mkdirSync(args.reportDir, { recursive: true });
   const summary = [
     `# P4 sweep — ${args.mode}`,
@@ -911,6 +1085,8 @@ async function main() {
     `**Cells:** ${cellsOk} · **Findings:** ${allFindings.length} — P0 ${p0.length} · P1 ${p1.length} · P2 ${allFindings.length - p0.length - p1.length}`,
     '',
     `**By detector:** ${JSON.stringify(byDetector)}`,
+    '',
+    `**Density (D05):** ${crowded.length} crowded cell(s) — per-lane numbers in \`density-<lane>.json\`.`,
     '',
     '## P0',
     p0.map((f) => `- [${f.lane}/${f.role}] ${f.route} @${f.width}/${f.theme}: ${f.detector} — ${f.detail}`).join('\n') || '_none_',

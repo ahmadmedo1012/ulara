@@ -15,6 +15,26 @@
  *   headings, h1[]    the outline, so a page with none is visible
  *   fontsOk           document.fonts.status === 'loaded'
  *   cls               cumulative layout shift (hadRecentInput excluded)
+ *   container         'content' (the role shell's inner .content scroller)
+ *                     or 'document' (guest pages) — D05/r379: role pages
+ *                     scroll inside .content, never the document, so the
+ *                     document height is viewport height there and blind
+ *   scrollHeight      the CONTAINER's height (the phone-length metric)
+ *   docScrollHeight   the document's own height, kept for audit
+ *   containerClientHeight / screens
+ *   elementCountTotal / textBlockCountTotal
+ *                     visible content elements / distinct text-parent
+ *                     blocks in the content scope (.content-inner, else
+ *                     main, else body)
+ *   elementsPerScreen / textBlocksPerViewport
+ *                     those totals averaged over max(1, screens)
+ *   minGapPx          tightest inter-block gap in the first screen
+ *                     (null when <2 blocks there), textBlocksFirstScreen
+ *   crowded/crowdedReasons
+ *                     the D05 lens — thresholds mirror frontend/src/lib/
+ *                     density.ts (22 text / 70 elements; minGapPx is a
+ *                     reported triage number, not a verdict). P2
+ *                     inventory, never a gate.
  *
  * Ported from docs/redesign/r369/audit-authed.mjs (the r369 instruments are
  * the authority on what "overlap" means: leaf text LINE boxes clipped to
@@ -25,6 +45,19 @@
   const out = {
     overflow: 0,
     scrollHeight: 0,
+    docScrollHeight: 0,
+    container: 'document',
+    containerScrollHeight: 0,
+    containerClientHeight: 0,
+    screens: 1,
+    elementCountTotal: 0,
+    textBlockCountTotal: 0,
+    elementsPerScreen: 0,
+    textBlocksPerViewport: 0,
+    minGapPx: null,
+    textBlocksFirstScreen: 0,
+    crowded: false,
+    crowdedReasons: [],
     textOverText: [],
     covered: [],
     small24: [],
@@ -39,7 +72,26 @@
     cls: 0,
   };
   out.cls = Number((window.__r376cls || 0).toFixed(4));
-  out.scrollHeight = document.documentElement.scrollHeight;
+  /* D05 (r379): the real scroller. AppShell bounds .has-shell to 100dvh so
+     .content is the page for signed-in roles; guest pages scroll the
+     document. Reading the document height on a role page returns the
+     viewport, so every crowding metric was blind. The choice mirrors
+     frontend/src/lib/density.ts resolveContainerGeometry. */
+  var shellEl = document.querySelector('.has-shell .content') || document.querySelector('.content');
+  out.docScrollHeight = document.documentElement.scrollHeight;
+  if (shellEl && shellEl.scrollHeight > 0 && shellEl.clientHeight > 0) {
+    out.container = 'content';
+    out.containerScrollHeight = shellEl.scrollHeight;
+    out.containerClientHeight = shellEl.clientHeight;
+  } else {
+    out.container = 'document';
+    out.containerScrollHeight = out.docScrollHeight;
+    out.containerClientHeight = window.innerHeight;
+  }
+  out.scrollHeight = out.containerScrollHeight;
+  var screensRaw = out.containerScrollHeight / Math.max(1, out.containerClientHeight);
+  out.screens = Math.round(screensRaw * 100) / 100;
+  var screensEff = Math.max(1, out.screens);
   out.overflow = Math.max(0, document.documentElement.scrollWidth - width);
 
   const area = (a, b) =>
@@ -91,19 +143,18 @@
     if (r.left > window.innerWidth || r.right < 0) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
-    const lines = []
-      .concat(Array.from(range.getClientRects()))
-      .filter((q) => q.width >= 2 && q.height >= 2)
-      .map(
-        (q) =>
-          new DOMRect(
-            Math.max(q.left, r.left),
-            Math.max(q.top, r.top),
-            Math.max(0, Math.min(q.right, r.right) - Math.max(q.left, r.left)),
-            Math.max(0, Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top)),
-          ),
-      );
-    text.push({ el: el, r: r, lines: lines, t: t.slice(0, 28) });
+    const rawLines = Array.from(range.getClientRects()).filter((q) => q.width >= 2 && q.height >= 2);
+    const lines = rawLines.map(
+      (q) =>
+        new DOMRect(
+          Math.max(q.left, r.left),
+          Math.max(q.top, r.top),
+          Math.max(0, Math.min(q.right, r.right) - Math.max(q.left, r.left)),
+          Math.max(0, Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top)),
+        ),
+    );
+    /* rawLines (unclipped) feed the D05 density ink-gap below. */
+    text.push({ el: el, r: r, lines: lines, rawLines: rawLines, t: t.slice(0, 28) });
   }
 
   for (let i = 0; i < text.length && out.textOverText.length < 6; i += 1) {
@@ -199,6 +250,76 @@
       out.percentOdd.push(t.slice(0, 60));
     }
   }
+
+  /* ── D05 density:visible content elements + text blocks per screen.
+     Scope is .content-inner (else main, else body) so sidebar/topbar/dock
+     never inflate a page's numbers. Thresholds mirror
+     frontend/src/lib/density.ts (CROWD_* constants). P2 lens only. */
+  var scopeEl = document.querySelector('.content-inner') || document.querySelector('main') || document.body;
+  var elCount = 0;
+  if (scopeEl) {
+    var cand = Array.from(scopeEl.querySelectorAll('*'));
+    for (var ei = 0; ei < cand.length; ei += 1) {
+      var eEl = cand[ei];
+      var er = eEl.getBoundingClientRect();
+      if (er.width < 8 || er.height < 8) continue;
+      var ecs = getComputedStyle(eEl);
+      if (ecs.display === 'none' || ecs.visibility === 'hidden' || Number(ecs.opacity) === 0) continue;
+      if (eEl.closest('script, style, noscript, template, [hidden]')) continue;
+      elCount += 1;
+    }
+  }
+  /* Ink unions, not box rects: the gap between stacked LIST rows reads
+     0 by box (adjacent li boxes) but the real text-to-text spacing is the
+     rows' padding. The union of a block's (unclipped) text lines is the
+     air a reader actually sees. */
+  var blockParents = new Set();
+  var firstRects = [];
+  var vh = window.innerHeight;
+  for (var bi = 0; bi < text.length; bi += 1) {
+    var bEl = text[bi].el;
+    if (blockParents.has(bEl)) continue;
+    blockParents.add(bEl);
+    var inkTop = Infinity;
+    var inkBottom = -Infinity;
+    for (var li2 = 0; li2 < text[bi].rawLines.length; li2 += 1) {
+      if (text[bi].rawLines[li2].top < inkTop) inkTop = text[bi].rawLines[li2].top;
+      if (text[bi].rawLines[li2].bottom > inkBottom) inkBottom = text[bi].rawLines[li2].bottom;
+    }
+    if (inkBottom === -Infinity) continue;
+    if (inkBottom - inkTop < 2) continue;
+    if (inkBottom > 0 && inkTop < vh) firstRects.push({ top: inkTop, bottom: inkBottom });
+  }
+  out.elementCountTotal = elCount;
+  out.textBlockCountTotal = blockParents.size;
+  firstRects.sort(function (a, b) { return a.top - b.top; });
+  out.textBlocksFirstScreen = firstRects.length;
+  /* Cursor walk (mirrors density.ts minGapFromRects): only non-negative
+     gaps count — a text parent nested inside a block is not an air gap. */
+  if (firstRects.length >= 2) {
+    var best = Infinity;
+    var cursor = -Infinity;
+    for (var gi = 0; gi < firstRects.length; gi += 1) {
+      var gap = firstRects[gi].top - cursor;
+      if (cursor !== -Infinity && gap >= 0 && gap < best) best = gap;
+      if (firstRects[gi].bottom > cursor) cursor = firstRects[gi].bottom;
+    }
+    out.minGapPx = best === Infinity ? null : Math.round(best);
+  } else {
+    out.minGapPx = null;
+  }
+  var epsRaw = elCount / screensEff;
+  var tbpRaw = blockParents.size / screensEff;
+  out.elementsPerScreen = Math.round(epsRaw);
+  out.textBlocksPerViewport = Math.round(tbpRaw * 10) / 10;
+  /* minGapPx is a reported triage number only (KPI number-over-label
+     stacks read 0px by design); crowded means the averages (mirror
+     frontend/src/lib/density.ts). */
+  var reasons = [];
+  if (tbpRaw >= 22) reasons.push('text ' + tbpRaw.toFixed(1) + '/viewport ≥ 22');
+  if (epsRaw >= 70) reasons.push('elements ' + epsRaw.toFixed(1) + '/screen ≥ 70');
+  out.crowded = reasons.length > 0;
+  out.crowdedReasons = reasons;
 
   out.fontsOk = document.fonts.status === 'loaded';
   return out;

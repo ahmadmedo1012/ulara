@@ -6,3 +6,25 @@
 - [lead→B] apps/mobile `npm audit` (measured 2026-11-30): 27 prod vulnerabilities (24 moderate, 3 high — sharp libvips/libheif/librsvg CVEs, expo's nested zod <4.6.6). Run `npm audit fix` (sharp→0.35.6) in apps/mobile, re-run audit, typecheck + jest, commit in its own batch. Root/frontend/backend audits are clean (0 vulnerabilities).
 - [lead→A] Dependency patch/minor batch (frontend lane): `npm outdated -w frontend` shows minors available (e.g. axe-core 4.10.3→4.14.1, jsdom 26→31 shelve as major, lucide-react 0.469→1.84 shelve as major). Upgrade only patch/minor (stay on React 18 + Vite 5 + vitest 2 majors unless a major is trivially safe with full gates). Each batch: tsc + vitest + vite build + bundle + zero-trace. Do not raise the bundle ceiling.
 - [lead→B] Same for backend (patch/minor only; stay on current Prisma major) + the mobile audit fix already noted above.
+
+## A (WEB lane) — requests + landed (appended on the D05 rebase; lead lines above untouched)
+
+- `A>WANT: wire the upgraded product sweep into CI` — the r379 D05
+  upgrade adds scroll-container density metrics to
+  `scripts/audit/p4/sweep.ts` (P2 `DENSITY_CROWDING` inventory +
+  a `density-<lane>.json` per lane in the report dir). P2s ride the
+  catalog and do not gate (exit semantics unchanged: 0 clean / 1 any
+  P0-P1 / 2 infra). Lead to wire the product-sweep lane/workflow to
+  run the new probe and upload `density-*.json` with the defects
+  catalogs. Web lane will not touch `.github/workflows/**`.
+  Local proof (vite preview :4173): ADMIN lane 66 cells (light) —
+  P0 0 · P1 0 · 28 crowded, exit 0.
+- `A>WANT: render-plates list prune` (carried): `scripts/art/render-plates.mjs`
+  still lists the four retired product-capture ids. Lead to prune
+  (scripts/ is outside this lane).
+- `A>WANT: deadcode baseline re-pin` (carried from WP3): lead-owned.
+- **D05 landed** (WEB lane): scroll-container density live in all four
+  instruments; shared arithmetic `frontend/src/lib/density.ts` (19 pins);
+  evidence `docs/redesign/r379/evidence/`; decisions (ink-union gaps,
+  gap-as-triage-number) in `LEDGER-web.md`.
+- Next (WEB lane): D06–D12.

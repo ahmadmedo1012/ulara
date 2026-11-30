@@ -30,6 +30,12 @@
  *
  * Exit code 1 when a P0 is found, 0 otherwise (P1s are reported, not
  * fatal, so the runner can triple as the commit-time smoke gate).
+ *
+ * D05 (r379): the probe measures the REAL scroller (.content in role
+ * shells, the document on guest pages) and reports density per screen
+ * (elements per screen, text blocks per viewport, tightest gap). Crowded
+ * cells ride a P2 `crowded` finding; the report carries `densityByRole`
+ * with the most-crowded and emptiest routes per role.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -40,6 +46,7 @@ import { chromium, firefox, webkit } from 'playwright';
 
 import { installMockApi, seedSession } from '../../../frontend/tests/e2e/fixtures/mock-transport.ts';
 import { LECTURE_ID, OFFERING_ID, ROLE_USERS } from '../../../frontend/tests/e2e/fixtures/api-fixtures.ts';
+import { rankByCrowding } from '../../../frontend/src/lib/density.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../..');
@@ -206,6 +213,19 @@ const INIT_SRC = readFileSync(resolve(here, 'init-page.js'), 'utf8');
 type ProbeResult = {
   overflow: number;
   scrollHeight: number;
+  docScrollHeight: number;
+  container: string;
+  containerScrollHeight: number;
+  containerClientHeight: number;
+  screens: number;
+  elementCountTotal: number;
+  textBlockCountTotal: number;
+  elementsPerScreen: number;
+  textBlocksPerViewport: number;
+  minGapPx: number | null;
+  textBlocksFirstScreen: number;
+  crowded: boolean;
+  crowdedReasons: string[];
   textOverText: string[];
   covered: string[];
   small24: string[];
@@ -221,13 +241,23 @@ type ProbeResult = {
 };
 
 const scrollWalk = async (page: import('playwright').Page) => {
-  /* string evaluations: a compiled arrow would carry the `__name` helper */
-  const h = (await page.evaluate('document.documentElement.scrollHeight')) as number;
+  /* string evaluations: a compiled arrow would carry the `__name` helper.
+   * D05 (r379): walk the REAL scroller. Role shells scroll .content
+   * (window.scrollTo never moves it, so lazy reveals and Intersection-
+   * Observer bands below the fold never fire); guest pages scroll the
+   * window. The container is picked the same way probe-page.js picks it. */
+  const h = (await page.evaluate(
+    '(document.querySelector(".has-shell .content") || document.querySelector(".content") || document.documentElement).scrollHeight',
+  )) as number;
   for (let y = 0; y < h; y += 800) {
-    await page.evaluate(`window.scrollTo({ top: ${y}, behavior: 'instant' })`);
+    await page.evaluate(
+      `(function () { var el = document.querySelector('.has-shell .content') || document.querySelector('.content'); if (el) el.scrollTop = ${y}; else window.scrollTo(0, ${y}); })()`,
+    );
     await page.waitForTimeout(30);
   }
-  await page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
+  await page.evaluate(
+    "(function () { var el = document.querySelector('.has-shell .content') || document.querySelector('.content'); if (el) el.scrollTop = 0; else window.scrollTo(0, 0); })()",
+  );
   await page.waitForTimeout(200);
 };
 
@@ -242,7 +272,7 @@ type CellResult = {
   finalUrl: string;
   bounced: boolean;
   findings: Finding[];
-  metrics: Record<string, number | string | boolean | string[]>;
+  metrics: Record<string, number | string | boolean | string[] | null>;
 };
 
 async function runShard(shard: Cell[], label: number): Promise<CellResult[]> {
@@ -345,6 +375,10 @@ async function runShard(shard: Cell[], label: number): Promise<CellResult[]> {
       if (!probe.fontsOk) findings.push({ level: 'P2', klass: 'fonts', detail: 'document.fonts.status !== loaded' });
       if (probe.headings === 0) findings.push({ level: 'P1', klass: 'no-headings', detail: 'no h1–h6 on the page' });
       if (probe.h1.length > 1) findings.push({ level: 'P2', klass: 'multi-h1', detail: probe.h1.join(' | ') });
+      /* D05 density lens — P2 inventory, never gates (exit stays P0-only). */
+      if (probe.crowded) {
+        findings.push({ level: 'P2', klass: 'crowded', detail: probe.crowdedReasons.join('; ') || 'crowded' });
+      }
     }
 
     for (const e of [...new Set(pageErrors)].slice(0, 3)) findings.push({ level: 'P0', klass: 'page-error', detail: e });
@@ -367,6 +401,19 @@ async function runShard(shard: Cell[], label: number): Promise<CellResult[]> {
       metrics: probe
         ? {
             scrollHeight: probe.scrollHeight,
+            container: probe.container,
+            docScrollHeight: probe.docScrollHeight,
+            containerScrollHeight: probe.containerScrollHeight,
+            containerClientHeight: probe.containerClientHeight,
+            screens: probe.screens,
+            elementCountTotal: probe.elementCountTotal,
+            textBlockCountTotal: probe.textBlockCountTotal,
+            elementsPerScreen: probe.elementsPerScreen,
+            textBlocksPerViewport: probe.textBlocksPerViewport,
+            minGapPx: probe.minGapPx,
+            textBlocksFirstScreen: probe.textBlocksFirstScreen,
+            crowded: probe.crowded,
+            crowdedReasons: probe.crowdedReasons,
             headings: probe.headings,
             h1: probe.h1[0] ?? '',
             cls: probe.cls,
@@ -395,6 +442,32 @@ console.log(`r376 sweep — ${cells.length} cells · ${workers} workers · ${app
 
 const all = (await Promise.all(shards.map((shard, i) => runShard(shard, i)))).flat();
 
+/* D05 — the per-route crowding report: most crowded + emptiest routes per
+ * role (WP5's worklist needs the two ends with exact numbers). Rows are
+ * (route × width × theme) cells, ranked by text blocks per viewport. */
+const densityRows = all
+  .filter((c) => typeof c.metrics.textBlocksPerViewport === 'number')
+  .map((c) => ({
+    route: c.route,
+    role: c.role,
+    width: c.width,
+    theme: c.theme,
+    container: String(c.metrics.container ?? 'document'),
+    screens: Number(c.metrics.screens ?? 1),
+    elementsPerScreen: Number(c.metrics.elementsPerScreen ?? 0),
+    textBlocksPerViewport: Number(c.metrics.textBlocksPerViewport ?? 0),
+    minGapPx: c.metrics.minGapPx === null || c.metrics.minGapPx === undefined ? null : Number(c.metrics.minGapPx),
+    textBlocksFirstScreen: Number(c.metrics.textBlocksFirstScreen ?? 0),
+    crowded: c.metrics.crowded === true,
+    crowdedReasons: Array.isArray(c.metrics.crowdedReasons)
+      ? (c.metrics.crowdedReasons as unknown as string[])
+      : [],
+  }));
+const densityByRole: Record<string, ReturnType<typeof rankByCrowding<(typeof densityRows)[number]>>> = {};
+for (const role of new Set(densityRows.map((r) => r.role))) {
+  densityByRole[role] = rankByCrowding(densityRows.filter((r) => r.role === role));
+}
+
 const totals = { P0: 0, P1: 0, P2: 0 };
 const byRole: Record<string, { P0: number; P1: number; P2: number; cells: number }> = {};
 const byClass: Record<string, { P0: number; P1: number; P2: number }> = {};
@@ -419,6 +492,7 @@ const report = {
   totals,
   byRole,
   byClass,
+  densityByRole,
   results: all,
 };
 writeFileSync(outPath, JSON.stringify(report, null, 1));
@@ -433,6 +507,20 @@ for (const [k, v] of Object.entries(byClass).sort((a, b) => b[1].P0 + b[1].P1 - 
   console.log(`    ${k.padEnd(16)} P0 ${v.P0}  P1 ${v.P1}  P2 ${v.P2}`);
 }
 console.log(`report → ${outPath}`);
+console.log('  density (densest / emptiest per role):');
+for (const [role, bands] of Object.entries(densityByRole).sort()) {
+  const c = bands.crowded[0];
+  const e = bands.empty[0];
+  if (!c || !e) continue;
+  /* The ranking ends (densest / emptiest by text per viewport) — an end
+   * is not a crowded flag; the flag rides each row's `crowded` field. */
+  console.log(
+    `    ${role.padEnd(10)} densest ${c.route} @${c.width}/${c.theme}: ${c.textBlocksPerViewport} text, ${c.elementsPerScreen} elements (${c.screens} screens, gap ${c.minGapPx ?? '–'}, crowded=${c.crowded})`,
+  );
+  console.log(
+    `    ${role.padEnd(10)} emptiest ${e.route} @${e.width}/${e.theme}: ${e.textBlocksPerViewport} text, ${e.elementsPerScreen} elements (${e.screens} screens, crowded=${e.crowded})`,
+  );
+}
 
 /* the worst offenders, so a failing run is actionable without opening JSON */
 const worst = all

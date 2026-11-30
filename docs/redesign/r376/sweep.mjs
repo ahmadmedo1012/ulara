@@ -7,6 +7,11 @@
  * truth the Playwright suite uses. Node cannot import those without a
  * type-stripping loader, and the repo already ships `tsx` as a root dev
  * dependency, so this shim spawns it instead of duplicating the fixtures.
+ *
+ * D05 (r379): the implementation measures the real scroll container
+ * (.content in role shells) and writes per-role density rankings
+ * (`densityByRole`) plus a P2 `crowded` finding per crowded cell into the
+ * JSON report (--out, default sweep-report.json).
  */
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
