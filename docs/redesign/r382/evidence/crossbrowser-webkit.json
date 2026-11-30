@@ -1,0 +1,162 @@
+[
+ {
+  "engine": "webkit",
+  "width": 390,
+  "role": "PUBLIC",
+  "route": "/",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 390,
+  "role": "PUBLIC",
+  "route": "/about",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 390,
+  "role": "PUBLIC",
+  "route": "/help",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 390,
+  "role": "PUBLIC",
+  "route": "/auth",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 390,
+  "role": "STUDENT",
+  "route": "/student/dashboard",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 390,
+  "role": "STUDENT",
+  "route": "/student/courses",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 390,
+  "role": "STUDENT",
+  "route": "/student/results",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 390,
+  "role": "TEACHER",
+  "route": "/teacher/dashboard",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 390,
+  "role": "TEACHER",
+  "route": "/teacher/attendance",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 390,
+  "role": "ADMIN",
+  "route": "/admin/dashboard",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 1280,
+  "role": "PUBLIC",
+  "route": "/",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 1280,
+  "role": "PUBLIC",
+  "route": "/about",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 1280,
+  "role": "PUBLIC",
+  "route": "/help",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 1280,
+  "role": "PUBLIC",
+  "route": "/auth",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 1280,
+  "role": "STUDENT",
+  "route": "/student/dashboard",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 1280,
+  "role": "STUDENT",
+  "route": "/student/courses",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 1280,
+  "role": "STUDENT",
+  "route": "/student/results",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 1280,
+  "role": "TEACHER",
+  "route": "/teacher/dashboard",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 1280,
+  "role": "TEACHER",
+  "route": "/teacher/attendance",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "engine": "webkit",
+  "width": 1280,
+  "role": "ADMIN",
+  "route": "/admin/dashboard",
+  "ok": true,
+  "note": ""
+ }
+]
