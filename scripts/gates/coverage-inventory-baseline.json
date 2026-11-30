@@ -1,8 +1,8 @@
 {
   "_comment": "REVIEW inventory baseline (not line coverage). Re-pin only with a measured reason in the commit message.",
-  "measuredAt": "2026-11-30T18:45:56.553Z",
+  "measuredAt": "2026-11-30T19:36:40.684Z",
   "pagesTotal": 89,
-  "pagesWithoutDirectTestImport": 25,
+  "pagesWithoutDirectTestImport": 23,
   "missingTestImport": [
     "frontend/src/pages/AppDownloadPage.tsx",
     "frontend/src/pages/PlatesPage.tsx",
@@ -12,8 +12,6 @@
     "frontend/src/pages/institutional/CouncilsPage.tsx",
     "frontend/src/pages/institutional/FacilitiesPage.tsx",
     "frontend/src/pages/institutional/LicensesPage.tsx",
-    "frontend/src/pages/institutional/OverviewPage.tsx",
-    "frontend/src/pages/institutional/PeoplePage.tsx",
     "frontend/src/pages/institutional/PositionsPage.tsx",
     "frontend/src/pages/institutional/ProgramDetailPage.tsx",
     "frontend/src/pages/institutional/ProgramsPage.tsx",
