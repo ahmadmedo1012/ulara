@@ -90,3 +90,16 @@ explained rather than chased.
 - No secret was written to the repository, a commit, a ledger or a log excerpt.
   Session credentials lived in `/tmp/ulara-r380.env` (mode 600) and are not part
   of the tree.
+
+## Supply-chain tooling pass (30 Nov, measured)
+
+| tool | scope | result |
+|---|---|---|
+| `gitleaks 8.21.2` | full history, 870 commits | 9 hits, all triaged as false positives: test fixtures (`RESEND_WEBHOOK_SECRET` mock in r359 tests, sigv4 test constants, `bulk-import.ts` password alphabet), a CSS class token in `copy-lint.mjs`, a ledger line, and two JWT-shaped blobs inside archived reference HTML. No real credential found. |
+| `osv-scanner 1.9.2` | `package-lock.json` + `apps/mobile/package-lock.json` | root: vitest 2.1.9 / tinypool 1.1.1 / vite 5.4.21 / esbuild 0.21.5 (dev toolchain), s3rver → busboy → dicer 0.3.0 + fast-xml-parser 3.21.1 (local storage emulator only); mobile: glob and minimatch moderates (build tooling). Same set as the npm audit triage above, nothing new on a runtime path. |
+| `semgrep` (p/javascript, p/typescript, p/nodejs) | `backend/src`, `frontend/src`, `apps/mobile/src`, 749 files | 0 findings; 6 parse errors on TypeScript `abstract?:` keys in `apps/mobile/src/api/*.ts` (parser limitation, not a finding). |
+| workflow permissions | 13 workflows | 12 declare `permissions:`; `mobile-soak.yml` had none — now `contents: read`. |
+| pinned actions | 13 workflows | every `uses:` is a 40-char SHA. |
+| response headers | `https://ulara.vercel.app/` | CSP, HSTS (1y, includeSubDomains), `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`, COOP `same-origin` present; **`Permissions-Policy` absent**. |
+
+NEXT: add a `Permissions-Policy` header in `vercel.json` once the owner confirms no camera/microphone/geolocation use is planned (changing a production header is not done blind). Dependabot alerts and CodeQL stay owner decisions.

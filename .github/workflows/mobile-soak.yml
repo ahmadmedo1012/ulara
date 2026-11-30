@@ -22,6 +22,9 @@ name: Mobile soak
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: mobile-soak
   cancel-in-progress: false
