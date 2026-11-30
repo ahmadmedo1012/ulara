@@ -1168,8 +1168,10 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-1);
-    min-block-size: 32px;
-    min-inline-size: 32px;
+    /* D09 (r379): the 44px floor at every pointer (was 32 on fine
+       pointers — the ≤640 rule below now agrees). */
+    min-block-size: var(--touch-floor, 44px);
+    min-inline-size: var(--touch-floor, 44px);
     padding-inline: var(--sp-2);
     border: 1px solid var(--rule);
     border-radius: var(--r-sm);
@@ -3636,14 +3638,18 @@
     min-inline-size: 44px;
   }
 
-  /* the DataSheet row links — the transparent hit-area idiom (the
-     ledger's visual density is untouched; the touch box grows) */
-  td .text-link,
-  .sg-cell a,
-  a.sg-cell-title {
-    padding-block: 0.5rem;
-    margin-block: -0.5rem;
-  }
+}
+
+/* the DataSheet row links — the transparent hit-area idiom (the
+   ledger's visual density is untouched; the touch box grows).
+   D09 (r379): lifted out of the ≤767 band — the floor holds at every
+   width, and padding-block sp-3 (not 0.5rem) is what actually carries
+   a 25px row link over 44. */
+td .text-link,
+.sg-cell a,
+a.sg-cell-title {
+  padding-block: var(--sp-3);
+  margin-block: calc(var(--sp-3) * -1);
 }
 
 /* r376 R2 — the 44px floors above live inside @media (max-width: 767px), so

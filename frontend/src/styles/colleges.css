@@ -693,7 +693,13 @@ a.comp-card {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-2);
+  /* D09 (r379): the 44px floor via the transparent hit-area idiom
+     (the r360 mobile precedent): padding-block sp-3 lifts the box
+     over 44, and margin-block compensates exactly the padding delta
+     (sp-3 − sp-1 = 8px per side) so the header row's optical height
+     stays word-for-word. */
+  padding: var(--sp-3) var(--sp-2);
+  margin-block: calc(var(--sp-1) - var(--sp-3));
   margin-inline: calc(var(--sp-2) * -1);
   border: none;
   background: none;

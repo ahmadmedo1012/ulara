@@ -56,7 +56,10 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-1-5); /* r149 (R3-A2 #1): النصف-درجة الموثقة */
-    min-block-size: 36px;
+    /* D09 (r379): the 44px floor at every pointer (was 36 on fine
+       pointers — the register's target-44 inventory). The ≤640 and
+       coarse rules below now agree with the base. */
+    min-block-size: var(--touch-floor, 44px);
     padding-inline: var(--sp-4);
     border-radius: var(--r-full);
     border: 1px solid var(--rule);
@@ -113,7 +116,9 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-1);
-    min-block-size: 40px;
+    /* D09 (r379): the 44px floor at every pointer (was 40 on fine
+       pointers). The negative inline-start seat is untouched. */
+    min-block-size: var(--touch-floor, 44px);
     padding: var(--sp-2) var(--sp-3);
     /* negative inline-start so the label optically aligns with the
        page edge while the padding keeps the hit area */

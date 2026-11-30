@@ -1,0 +1,695 @@
+[
+ {
+  "route": "/__design",
+  "role": "guest",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/__design",
+  "role": "guest",
+  "width": 1440,
+  "count": 2,
+  "items": [
+   {
+    "tag": "button",
+    "cls": "btn.sm",
+    "text": "فاتح",
+    "w": 60,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "6px 16px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "btn.sm",
+    "text": "داكن",
+    "w": 60,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "6px 16px"
+    }
+   }
+  ]
+ },
+ {
+  "route": "/colleges/leaderboard",
+  "role": "guest",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/colleges/leaderboard",
+  "role": "guest",
+  "width": 1440,
+  "count": 7,
+  "items": [
+   {
+    "tag": "a",
+    "cls": "btn.ghost.sm",
+    "text": "الكليات",
+    "w": 96,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "6px 16px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "leaderboard-sort",
+    "text": "ترتيب حسب إجمالي نقاط ال",
+    "w": 139,
+    "h": 29,
+    "small24": false,
+    "cs": {
+     "display": "inline-flex",
+     "fontSize": "13px",
+     "padding": "4px 8px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "leaderboard-sort",
+    "text": "ترتيب حسب المعدّل العام",
+    "w": 99,
+    "h": 29,
+    "small24": false,
+    "cs": {
+     "display": "inline-flex",
+     "fontSize": "13px",
+     "padding": "4px 8px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "leaderboard-sort",
+    "text": "ترتيب حسب الأبحاث المنشو",
+    "w": 125,
+    "h": 29,
+    "small24": false,
+    "cs": {
+     "display": "inline-flex",
+     "fontSize": "13px",
+     "padding": "4px 8px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "leaderboard-sort",
+    "text": "ترتيب حسب محاولات الاختب",
+    "w": 135,
+    "h": 29,
+    "small24": false,
+    "cs": {
+     "display": "inline-flex",
+     "fontSize": "13px",
+     "padding": "4px 8px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "leaderboard-sort",
+    "text": "ترتيب حسب جلسات المعامل",
+    "w": 119,
+    "h": 29,
+    "small24": false,
+    "cs": {
+     "display": "inline-flex",
+     "fontSize": "13px",
+     "padding": "4px 8px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "leaderboard-sort",
+    "text": "ترتيب حسب تسجيلات مكتملة",
+    "w": 124,
+    "h": 29,
+    "small24": false,
+    "cs": {
+     "display": "inline-flex",
+     "fontSize": "13px",
+     "padding": "4px 8px"
+    }
+   }
+  ]
+ },
+ {
+  "route": "/admin/students",
+  "role": "ADMIN",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/admin/students",
+  "role": "ADMIN",
+  "width": 1440,
+  "count": 5,
+  "items": [
+   {
+    "tag": "button",
+    "cls": "btn.ghost.sm",
+    "text": "تسجيلات أحمد الزاوي",
+    "w": 107,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "inline-flex",
+     "fontSize": "13px",
+     "padding": "4px 16px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "btn.ghost.sm",
+    "text": "تسجيلات مروة البراني",
+    "w": 107,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "inline-flex",
+     "fontSize": "13px",
+     "padding": "4px 16px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "",
+    "text": "الصفحة السابقة",
+    "w": 75,
+    "h": 32,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "0px 8px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "",
+    "text": "الصفحة 1",
+    "w": 32,
+    "h": 32,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "0px 8px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "",
+    "text": "الصفحة التالية",
+    "w": 67,
+    "h": 32,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "0px 8px"
+    }
+   }
+  ]
+ },
+ {
+  "route": "/quality/curriculum",
+  "role": "QUALITY",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/quality/curriculum",
+  "role": "QUALITY",
+  "width": 1440,
+  "count": 4,
+  "items": [
+   {
+    "tag": "button",
+    "cls": "filter-pill",
+    "text": "الكل1",
+    "w": 64,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "2px 12px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "filter-pill",
+    "text": "مكتمل1",
+    "w": 78,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "2px 12px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "filter-pill",
+    "text": "جزئي0",
+    "w": 71,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "2px 12px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "filter-pill",
+    "text": "متأخر0",
+    "w": 74,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "2px 12px"
+    }
+   }
+  ]
+ },
+ {
+  "route": "/quality/alerts",
+  "role": "QUALITY",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/quality/alerts",
+  "role": "QUALITY",
+  "width": 1440,
+  "count": 4,
+  "items": [
+   {
+    "tag": "button",
+    "cls": "filter-pill.on",
+    "text": "الكل4",
+    "w": 66,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "2px 12px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "filter-pill",
+    "text": "حرج1",
+    "w": 64,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "2px 12px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "filter-pill",
+    "text": "تحذير2",
+    "w": 72,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "2px 12px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "filter-pill",
+    "text": "معلومة1",
+    "w": 82,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "2px 12px"
+    }
+   }
+  ]
+ },
+ {
+  "route": "/owner/users",
+  "role": "OWNER",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/owner/users",
+  "role": "OWNER",
+  "width": 1440,
+  "count": 3,
+  "items": [
+   {
+    "tag": "button",
+    "cls": "",
+    "text": "الصفحة السابقة",
+    "w": 75,
+    "h": 32,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "0px 8px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "",
+    "text": "الصفحة 1",
+    "w": 32,
+    "h": 32,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "0px 8px"
+    }
+   },
+   {
+    "tag": "button",
+    "cls": "",
+    "text": "الصفحة التالية",
+    "w": 67,
+    "h": 32,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "0px 8px"
+    }
+   }
+  ]
+ },
+ {
+  "route": "/owner/activity",
+  "role": "OWNER",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/owner/activity",
+  "role": "OWNER",
+  "width": 1440,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/teacher/intelligence",
+  "role": "TEACHER",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/teacher/intelligence",
+  "role": "TEACHER",
+  "width": 1440,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/",
+  "role": "guest",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/",
+  "role": "guest",
+  "width": 1440,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/student/dashboard",
+  "role": "STUDENT",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/student/dashboard",
+  "role": "STUDENT",
+  "width": 1440,
+  "count": 1,
+  "items": [
+   {
+    "tag": "button",
+    "cls": "topbar-xp",
+    "text": "1,240 نقطة إتقان — افتح ",
+    "w": 150,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "0px 12px"
+    }
+   }
+  ]
+ },
+ {
+  "route": "/teacher/dashboard",
+  "role": "TEACHER",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/teacher/dashboard",
+  "role": "TEACHER",
+  "width": 1440,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/admin/dashboard",
+  "role": "ADMIN",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/admin/dashboard",
+  "role": "ADMIN",
+  "width": 1440,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/quality/dashboard",
+  "role": "QUALITY",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/quality/dashboard",
+  "role": "QUALITY",
+  "width": 1440,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/owner/dashboard",
+  "role": "OWNER",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/owner/dashboard",
+  "role": "OWNER",
+  "width": 1440,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/achievements",
+  "role": "STUDENT",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/achievements",
+  "role": "STUDENT",
+  "width": 1440,
+  "count": 1,
+  "items": [
+   {
+    "tag": "button",
+    "cls": "topbar-xp",
+    "text": "1,240 نقطة إتقان — افتح ",
+    "w": 150,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "0px 12px"
+    }
+   }
+  ]
+ },
+ {
+  "route": "/student/online-exams/1",
+  "role": "STUDENT",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/student/online-exams/1",
+  "role": "STUDENT",
+  "width": 1440,
+  "count": 2,
+  "items": [
+   {
+    "tag": "button",
+    "cls": "topbar-xp",
+    "text": "1,240 نقطة إتقان — افتح ",
+    "w": 150,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "0px 12px"
+    }
+   },
+   {
+    "tag": "a",
+    "cls": "back-link",
+    "text": "العودة إلى الاختبارات",
+    "w": 1092,
+    "h": 40,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "8px 12px"
+    }
+   }
+  ]
+ },
+ {
+  "route": "/teacher/schedule",
+  "role": "TEACHER",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/teacher/schedule",
+  "role": "TEACHER",
+  "width": 1440,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/institution/access",
+  "role": "ADMIN",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/institution/access",
+  "role": "ADMIN",
+  "width": 1440,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/institution/people/person_1",
+  "role": "ADMIN",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/institution/people/person_1",
+  "role": "ADMIN",
+  "width": 1440,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/training/intro/lesson/1",
+  "role": "STUDENT",
+  "width": 390,
+  "count": 0,
+  "items": []
+ },
+ {
+  "route": "/training/intro/lesson/1",
+  "role": "STUDENT",
+  "width": 1440,
+  "count": 2,
+  "items": [
+   {
+    "tag": "button",
+    "cls": "topbar-xp",
+    "text": "1,240 نقطة إتقان — افتح ",
+    "w": 150,
+    "h": 36,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "0px 12px"
+    }
+   },
+   {
+    "tag": "a",
+    "cls": "back-link",
+    "text": "العودة إلى المقدمة",
+    "w": 1092,
+    "h": 40,
+    "small24": false,
+    "cs": {
+     "display": "flex",
+     "fontSize": "13px",
+     "padding": "8px 12px"
+    }
+   }
+  ]
+ }
+]

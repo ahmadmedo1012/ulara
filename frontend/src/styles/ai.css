@@ -170,6 +170,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
+  /* D09 (r379): the 44px floor at every pointer (the coarse/≤767 block
+     below now agrees with the base). */
+  min-block-size: var(--touch-floor, 44px);
   padding: var(--sp-1) var(--sp-3);
   border: 1px solid var(--surface-border);
   background: var(--surface);

@@ -249,8 +249,10 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    inline-size: 40px;                            /* ≥40px hit target */
-    block-size: 40px;
+    /* D09 (r379): the 44px floor at every pointer (was 40 on desktop).
+       The 20px icon and transparent rest ground are unchanged. */
+    inline-size: var(--touch-floor, 44px);
+    block-size: var(--touch-floor, 44px);
     padding: 0;
     border: 0;
     /* R313 (WP-E): square controls — the reference's radius-0 canon. */

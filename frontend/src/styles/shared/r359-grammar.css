@@ -338,6 +338,14 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
   white-space: nowrap;
 }
 .sg-table tbody tr { transition: background-color var(--t-micro) var(--ease); }
+/* D09 (r379): a clickable row (rowTo/onRowClick) IS the target — the
+   whole row is a 44px floor (measured 42px: td padding sp-2 + one
+   line of text). Only clickable rows grow (+4px); plain rows keep
+   the dense register. */
+.sg-table tbody tr[data-clickable] td,
+.sg-table tbody tr[data-clickable] th {
+  padding-block: var(--sp-2-5);
+}
 .sg-table tbody tr:hover { background: var(--surface-2); }
 .sg-table tbody tr[data-clickable='true'] { cursor: pointer; }
 .sg-table tbody tr:last-child td,

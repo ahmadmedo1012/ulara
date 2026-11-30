@@ -143,11 +143,13 @@
     padding-inline: 0;
   }
 
-  /* small controls — one rung down, never below the 44px touch floor at
-     phone widths (the r360 F3 law). */
+  /* small controls — the 44px touch floor (D09 r379): the 36px desktop
+     rung hid the compact buttons from the fine-pointer floor. The
+     components.css .btn.sm recipe already carries min 44 globally; this
+     campaign sheet now agrees (padding keeps its one-rung voice). */
   .btn.sm,
   .btn.small {
-    min-block-size: 36px;
+    min-block-size: var(--touch-floor, 44px);
     padding-inline: var(--sp-4);
     padding-block: var(--sp-1-5);
   }
@@ -199,6 +201,13 @@
     padding-inline: var(--sp-3);
     padding-block: var(--sp-0-5);
     font-weight: var(--fw-semibold);
+  }
+  /* D09 (r379): the interactive filter-pill carries the 44px floor even
+     on pages whose own sheet never loads the training.css min-block
+     (the teacher sort pills measured 31px from this chip padding
+     alone). The non-interactive chips above keep their chip height. */
+  .filter-pill {
+    min-block-size: var(--touch-floor, 44px);
   }
 
   /* the achievement chip rides the amber signal + its glow — the ONE
