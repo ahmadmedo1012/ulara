@@ -46,6 +46,7 @@ OS share sheet. Send each JSON to the owner with the leg number.
 | `session_expired_unknown` | Legacy callers only — should NEVER appear in current builds. |
 | `refresh_transient_network/abort/5xx/429/bad_body/other` | Could not answer — session KEPT (logout_prevented). |
 | `refresh_ladder_exhausted` | Retry ladder done, session still kept, awaiting foreground/regain. |
+| `refresh_ladder_step` | One entry per retry-ladder step (telemetry; informational only). |
 | `hydrate_restored` | Cold start restored profile + cookie. |
 | `hydrate_cookie_recovered` | Cold start's patient read recovered the cookie. |
 | `hydrate_cookie_missing` | Profile present but no cookie — anomaly (telemetry). |

@@ -69,7 +69,21 @@ Evidence: `evidence/b1-{profile,load}-after.json` + `b1-after.md`.
 
 ## B4 — D01 device diagnostics + emulator soak (beyond code)
 
-(pending)
+- Read `docs/redesign/r379/D01-DEVICE-CHECKLIST.md` against the build:
+  the 22-code `SessionReason` taxonomy in
+  `apps/mobile/src/lib/sessionDiagnostics.ts`, the single
+  `SESSION_LOGOUT` record point (`auth/session.ts clearSession`), and
+  the settings export row (`apps/mobile/app/settings.tsx` [04] الدعم →
+  «سجل الجلسة (تشخيص)» → OS share sheet) all match; every leg's
+  expected code is emitted by the current session/client paths; the
+  `session_expired_unknown` fallback fires only as the type-level
+  fallback (all live `onSessionExpired` sites pass explicit reasons),
+  so "should NEVER appear" stays accurate; app version `1.0.0` matches.
+- ONE doc drift fixed (`docs/r379/D01-DEVICE-CHECKLIST.md`): added the
+  missing `refresh_ladder_step` row to the decoder (per-step telemetry
+  the export contains; owner grepping for `@` still finds nothing).
+- Real-phone proof remains owner-owed (D01 legs + OWNER-inbox
+  `SESSION_KEPT` after leg 4).
 
 ## B5 — mobile UI (emulator matrix, honest parity)
 
