@@ -1,8 +1,15 @@
 # r379 — CLOSEOUT (lead verification, 2026-11-30)
 
-HEAD at verification: `823f10cc` (origin/main). Production serves the same code:
-`GET /api/v1/status` → `buildId: 823f10cc5362`, `latestAppVersion: "1.0.0"`,
-`db.ok: true`. No branch or tag was touched (the archived identity branch
+FINAL HEAD: `210cdaa1` (origin/main). Production serves the same code:
+`GET /api/v1/status` → `buildId: 210cdaa19b63`, `latestAppVersion: "1.0.0"`,
+`db.ok: true` (2026-11-30T08:14Z).
+
+CI on `210cdaa1`: **all green** — CI, Product sweep, Web quality, Size gate,
+deadcode, Deploy (Vercel), Deploy smoke. The first closeout push (`b78d5e10`)
+was red on two counts, both fixed forward in `210cdaa1`: the last two r319
+E2E specs still asserted Latin `%` (D10 ships `٪`; 17/17 now green), and this
+doc named the archived identity branch (zero-trace); it is now referred to
+only as «the archived identity branch». No branch or tag was touched (the archived identity branch
 and the `latest` / `sidestore-latest` / `builds-ledger` / `v1.0.0` /
 `r369-final-pre-promotion` tags all remain untouched).
 
@@ -64,6 +71,7 @@ planning record (128 KB, no build consumer, negligible against the cap).
 - backend vitest (`DATABASE_URL` unset) → **114 files / 2,337 tests passed**
 - `npm run build -w frontend` → 0; bundle gate **855.5 KB gz total / 52.3 entry / 95.4 pdf** (PASS)
 - stylelint gate, deadcode ratchet, size gate, zero-trace, design gates, tokens:check → PASS
+- the two r319 E2E specs re-pointed to `٪` → 17/17 pass locally
 
 ## Not closed (honest)
 - Real-device D01 run (owner, 10-minute checklist) and real push delivery
