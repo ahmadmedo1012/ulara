@@ -1218,6 +1218,15 @@ router.get('/me/dashboard', async (req, res, next) => {
 
     const offeringIds = enrollments.map((e) => e.offering.id);
     const courseCount = enrollments.length;
+    // r382: course name/code for every fan-out row is read from the
+    // enrollment rows above (assignment/live/template offerings are all a
+    // subset of them) instead of nested relation selects — each nest cost a
+    // separate Prisma relation query (assignment 3 stmts→1, live 3→1,
+    // template 3→1). The flat rows are re-shaped to the exact nested wire
+    // shape below, so the response is byte-identical.
+    const courseByOffering = new Map<string, { name: string; code: string }>(
+      enrollments.map((e) => [e.offering.id, { name: e.offering.course.name, code: e.offering.course.code }]),
+    );
     // Independent reads share a single fan-out after enrollment/profile scope resolves.
     // Exam attempts remain below because they depend on the selected templates.
     const pendingWhere = pendingAssignmentsWhere(offeringIds, userId, now, horizon);
@@ -1243,7 +1252,6 @@ router.get('/me/dashboard', async (req, res, next) => {
             // (POST /offerings/:offeringId/assignments/:id/submit) without
             // the per-offering assignment useQueries round-trips.
             offeringId: true,
-            offering: { select: { course: { select: { name: true, code: true } } } },
           },
         }),
         prisma.assignment.count({ where: pendingWhere }),
@@ -1258,7 +1266,6 @@ router.get('/me/dashboard', async (req, res, next) => {
         take: 4,
         select: {
           id: true, title: true, scheduledAt: true, status: true, offeringId: true,
-          offering: { select: { course: { select: { name: true, code: true } } } },
         },
       }),
       prisma.examTemplate.findMany({
@@ -1280,7 +1287,7 @@ router.get('/me/dashboard', async (req, res, next) => {
         orderBy: { createdAt: 'desc' },
         select: {
           id: true, title: true, kind: true, openAt: true, closeAt: true,
-          offering: { select: { course: { select: { name: true, code: true } } } },
+          offeringId: true, facultyId: true,
           faculty: { select: { name: true } },
         },
       }),
@@ -1337,8 +1344,8 @@ router.get('/me/dashboard', async (req, res, next) => {
         kind: t.kind,
         openAt: t.openAt,
         closeAt: t.closeAt,
-        courseName: t.offering?.course.name ?? null,
-        courseCode: t.offering?.course.code ?? null,
+        courseName: t.offeringId ? courseByOffering.get(t.offeringId)?.name ?? null : null,
+        courseCode: t.offeringId ? courseByOffering.get(t.offeringId)?.code ?? null : null,
         facultyName: t.faculty?.name ?? null,
         finished: finishedExamTemplateIds.has(t.id),
       })),
@@ -1387,6 +1394,14 @@ router.get('/me/dashboard', async (req, res, next) => {
     const elapsedMs = Math.max(0, Math.min(termTotalMs, now.getTime() - term.startsAt.getTime()));
     const termProgressPct = termTotalMs > 0 ? Math.round((elapsedMs / termTotalMs) * 100) : 0;
 
+    // r382: live rows were fetched flat (see fan-out); restore the exact
+    // nested wire shape `{ id, title, scheduledAt, status, offeringId,
+    // offering: { course: { name, code } } }` the old nested select produced.
+    const liveRows = upcomingLive.map((row) => ({
+      ...row,
+      offering: { course: courseByOffering.get(row.offeringId) ?? { name: null, code: null } },
+    }));
+
     res.json({
       data: {
         profile: {
@@ -1425,10 +1440,10 @@ router.get('/me/dashboard', async (req, res, next) => {
             title: a.title,
             type: a.type,
             dueAt: a.dueAt,
-            courseName: a.offering.course.name,
-            courseCode: a.offering.course.code,
+            courseName: courseByOffering.get(a.offeringId)?.name ?? null,
+            courseCode: courseByOffering.get(a.offeringId)?.code ?? null,
           })),
-          live: upcomingLive,
+          live: liveRows,
           // r164-c: the fourth agenda bucket — still-actable exams with a
           // milestone inside the week (additive; see selectAgendaExams).
           exams: agendaExamRows,

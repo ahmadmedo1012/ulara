@@ -1,0 +1,20 @@
+[
+  {
+    "run": 1,
+    "note": "during a 4.4-load spike (emulator + other agents on the box)",
+    "student": { "rps": 586, "p50": 26, "p97_5": 78, "p99": 101, "max": 144 },
+    "teacher": { "rps": 523, "p50": 37, "p97_5": 48, "p99": 49, "max": 70 }
+  },
+  {
+    "run": 2,
+    "student": { "rps": 741, "p50": 26, "p97_5": 30, "p99": 32, "max": 44 },
+    "teacher": { "rps": 539, "p50": 36, "p97_5": 41, "p99": 47, "max": 48 }
+  },
+  {
+    "run": 3,
+    "box_load_avg": "6.29 then 9.13 (16 vCPUs, emulator + parallel agents)",
+    "run_detail": "two runs, see run 3a (p99 32) and run 3b (p99 33)",
+    "student": { "rps": 743, "p50": 26, "p97_5": 30, "p99": 32.5, "max": 44 },
+    "teacher": { "rps": 543, "p50": 36, "p97_5": 41, "p99": 45, "max": 48 }
+  }
+]
