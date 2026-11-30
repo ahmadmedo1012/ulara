@@ -51,7 +51,7 @@ vi.mock('../../src/db.js', () => ({
 
 import { createApp } from '../../src/app.js';
 import { prisma } from '../../src/db.js';
-import { signAccessToken, signRefreshToken } from '../../src/lib/jwt.js';
+import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../../src/lib/jwt.js';
 import {
   createSessionForToken,
   hashRefreshToken,
@@ -135,6 +135,28 @@ describe('hashRefreshToken', () => {
       // some accidental fast-hash drift.
       'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb',
     );
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// refresh mint uniqueness — one hash per mint, even within one second
+// ─────────────────────────────────────────────────────────────────────
+// r382 measured defect: the payload is only { sub, ver, type } with a
+// 1-second-granularity iat, so two mints for one user+version inside the
+// same second were BYTE-IDENTICAL → equal session hashes →
+// createSessionForToken P2002 (28 occurrences in the live backend log)
+// and two logged-in devices sharing one ledger row.
+describe('signRefreshToken — mint uniqueness (r382)', () => {
+  it('two same-instant mints for one user+version are never byte-identical', () => {
+    expect(signRefreshToken('user-1', 4)).not.toBe(signRefreshToken('user-1', 4));
+  });
+
+  it('both mints still verify with the pinned shape', () => {
+    const a = signRefreshToken('user-1', 4);
+    const b = signRefreshToken('user-1', 4);
+    expect(verifyRefreshToken(a)).toMatchObject({ sub: 'user-1', ver: 4, type: 'refresh' });
+    expect(verifyRefreshToken(b)).toMatchObject({ sub: 'user-1', ver: 4, type: 'refresh' });
+    expect(hashRefreshToken(a)).not.toBe(hashRefreshToken(b));
   });
 });
 

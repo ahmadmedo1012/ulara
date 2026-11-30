@@ -1,4 +1,5 @@
 import jwt, { type SignOptions } from 'jsonwebtoken';
+import { randomUUID } from 'node:crypto';
 import { env } from '../env.js';
 import { Role } from '@prisma/client';
 
@@ -21,6 +22,13 @@ export interface RefreshTokenPayload {
   sub: string;
   ver: number;
   type: 'refresh';
+  /**
+   * r382: mint uniqueness (see signRefreshToken). Optional in the
+   * interface because verifyRefreshToken strips it — consumers only
+   * ever see {sub, ver, type}; the claim exists on the wire so every
+   * minted string (and its session-table hash) is a distinct token.
+   */
+  jti?: string;
 }
 
 // Pin the algorithm on BOTH sides. Sign defaults to HS256 for string
@@ -49,7 +57,13 @@ export const signAccessToken = (userId: string, role: Role, institutionId: strin
 
 export const signRefreshToken = (userId: string, tokenVersion: number) =>
   jwt.sign(
-    { sub: userId, ver: tokenVersion, type: 'refresh' } satisfies RefreshTokenPayload,
+    // r382: `jti` makes every mint unique within the same second (the
+    // rest of the payload is only {sub, ver, type} with 1-second iat,
+    // so same-second double logins were byte-identical → equal session
+    // hashes → createSessionForToken P2002 and two devices sharing one
+    // ledger row). verifyRefreshToken strips extras, so consumers never
+    // see the claim — only the minted string (and its hash) changes.
+    { sub: userId, ver: tokenVersion, type: 'refresh', jti: randomUUID() } satisfies RefreshTokenPayload,
     env.JWT_REFRESH_SECRET,
     refreshOpts,
   );
