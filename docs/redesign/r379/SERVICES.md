@@ -94,3 +94,15 @@ was behind at 89d6d41b; fast-forwarded to bc527159 before any work).
 - `app.config.ts` still carries the zero placeholder; `eas init` could not
   auto-write to the dynamic config. Wiring the id into `extra.eas.projectId`
   (or the `pushProjectId` seam, La qilish B) is the Lane B step (HANDOFF).
+
+## Vercel quota (2026-11-30, urgent-ish)
+- Hobby-team `api-deployments-free-per-day` quota EXHAUSTED during the r379
+  push storm (self-inflicted + dependabot-branch previews). ERROR
+  deployments exist (dependabot branches included); production itself is
+  SAFE: still serving READY `a0062d8d` (`/status` ok,
+  `latestAppVersion 1.0.0`, `buildId a0062d8d348c`).
+- Quota window = daily (UTC midnight). Do NOT fire manual redeploys until
+  reset; wait for the window, then redeploy HEAD once.
+- Owner options (dashboard): Project `ulara` → Settings → Git → ignore
+  dependabot branch deployments / preview deployments; or pause
+  Dependabot updates until the storm passes. (In-app changes can hold off.)
