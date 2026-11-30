@@ -1,0 +1,68 @@
+[
+ {
+  "name": "GET /status",
+  "rps": 42989,
+  "p50": 0,
+  "p97_5": 1,
+  "p99": 2,
+  "max": 15,
+  "ok2xx": 20000,
+  "non2xx": 323901,
+  "errors": 0
+ },
+ {
+  "name": "GET /courses",
+  "rps": 6381,
+  "p50": 0,
+  "p97_5": 8,
+  "p99": 10,
+  "max": 21,
+  "ok2xx": 20000,
+  "non2xx": 31040,
+  "errors": 0
+ },
+ {
+  "name": "GET /me/dashboard (student)",
+  "rps": 716,
+  "p50": 27,
+  "p97_5": 30,
+  "p99": 32,
+  "max": 42,
+  "ok2xx": 5725,
+  "non2xx": 0,
+  "errors": 0
+ },
+ {
+  "name": "GET /me/results (student)",
+  "rps": 1046,
+  "p50": 18,
+  "p97_5": 25,
+  "p99": 27,
+  "max": 65,
+  "ok2xx": 8364,
+  "non2xx": 0,
+  "errors": 0
+ },
+ {
+  "name": "GET /me/notifications",
+  "rps": 6927,
+  "p50": 0,
+  "p97_5": 8,
+  "p99": 8,
+  "max": 50,
+  "ok2xx": 20000,
+  "non2xx": 35408,
+  "errors": 0
+ },
+ {
+  "name": "GET /teacher dashboard",
+  "rps": 534,
+  "p50": 37,
+  "p97_5": 41,
+  "p99": 43,
+  "max": 53,
+  "ok2xx": 4271,
+  "non2xx": 0,
+  "errors": 0
+ }
+]
