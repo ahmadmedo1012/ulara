@@ -83,6 +83,14 @@ describe('vercel.json deployment invariants (the platform manifest)', () => {
     expect(datesSource).toContain('runtime clock is UTC');
   });
 
+  it('limits framing and native form submissions to same-origin on both serving surfaces', () => {
+    expect(vercelSource).toContain("frame-ancestors 'self'");
+    expect(vercelSource).toContain("form-action 'self'");
+    const app = readFileSync(new URL('../../src/app.ts', import.meta.url), 'utf8');
+    expect(app).toContain("'frame-ancestors': [\"'self'\"]");
+    expect(app).toContain("'form-action': [\"'self'\"]");
+  });
+
   it('ships a restrictive Permissions-Policy: sensors/capture off, only the features the app uses stay on for self', () => {
     const manifest = JSON.parse(vercelSource) as {
       headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;

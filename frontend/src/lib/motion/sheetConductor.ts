@@ -141,4 +141,3 @@ if (typeof window !== 'undefined') {
     },
   };
 }
-

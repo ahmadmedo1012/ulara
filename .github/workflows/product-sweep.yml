@@ -68,6 +68,27 @@ env:
   AUDIT_API_MOCK: '1'
 
 jobs:
+  ux-scope:
+    name: Detect UX-affecting push
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    outputs:
+      web: ${{ steps.scope.outputs.web }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        shell: bash
+        run: |
+          if git diff --name-only "$BEFORE_SHA" HEAD | grep -Eq '^(frontend/(src/|public/|index.html|vite.config)|scripts/audit/p4/|.github/workflows/product-sweep.yml)'; then
+            echo 'web=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'web=false' >> "$GITHUB_OUTPUT"
+          fi
+
   # ── 1. the PR slice: 7 routes × 390/1440 × light/dark = 28 cells ──────
   sweep-slice:
     if: >
@@ -178,9 +199,12 @@ jobs:
     # r363: the four probes shipped (probe-keyboard · probe-zoom ·
     # probe-reduced-motion · probe-throttle); the responsive-semantics
     # probe is the remaining P4 item and stays unwired.
+    needs: [ux-scope]
     if: >
+      always() && (
+      (github.event_name == 'push' && needs.ux-scope.outputs.web == 'true') ||
       github.event_name == 'schedule' ||
-      (github.event_name == 'workflow_dispatch' && inputs.mode == 'ux')
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'ux'))
     name: Product sweep (ux probes)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -210,6 +234,7 @@ jobs:
       - name: forced-colors — focus indicators survive, no unnamed controls
         run: ULARA_E2E_BASE_URL=http://localhost:4173 AUDIT_API_MOCK=1 npx tsx scripts/audit/p4/probe-forced-colors.ts --report docs/redesign/p4/evidence
       - name: Slow-3G + CPU 4× — landing + /auth + one role page
+        if: github.event_name != 'push'
         run: ULARA_E2E_BASE_URL=http://localhost:4173 npx tsx scripts/audit/p4/probe-throttle.ts --report docs/redesign/p4/evidence
       - name: Stop the preview server
         if: always()

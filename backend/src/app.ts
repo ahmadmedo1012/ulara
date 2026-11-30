@@ -173,8 +173,7 @@ export function createApp() {
     helmet({
       contentSecurityPolicy: {
         // useDefaults: false → the policy below is the COMPLETE policy
-        // (helmet's own defaults — upgrade-insecure-requests, form-action,
-        // frame-ancestors, script-src-attr — are intentionally opted out
+        // (helmet's other defaults are intentionally opted out
         // of so the emitted header matches D7 verbatim and stays
         // smoke-testable).
         useDefaults: false,
@@ -192,6 +191,8 @@ export function createApp() {
           'worker-src': ["'self'", 'blob:'],
           'object-src': ["'none'"],
           'base-uri': ["'self'"],
+          'frame-ancestors': ["'self'"],
+          'form-action': ["'self'"],
           /* Phase Ω (identity purity): the official-university video
              embeds (youtube-nocookie, mounted after a click via the
              retired VideoCard) are gone with the real-university media

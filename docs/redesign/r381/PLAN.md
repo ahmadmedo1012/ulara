@@ -50,3 +50,11 @@ Hard rules: main never red, no gate weakening, additive migrations only, zero-tr
   were existing r325 flow fixture consumers missing from knip's entry set.
 - Items 1/2: run 46476059092 passed but artifact upload omitted the hidden directory.
   The uploader now opts into hidden files; reports must be recollected after push.
+
+- Item 4: keyboard, zoom, reduced-motion and forced-colors now path-filtered on push.
+  Local probes: keyboard journeys clean, zoom 8 cells clean, forced-colors 6 cells clean,
+  reduced-motion 2 cells with 0 gate findings. Slow-3G remains weekly/dispatch only:
+  landing paint 12,547ms exceeds the unchanged 12,000ms gate. Do not enable this
+  on push until the performance item resolves; no existing gate is weakened.
+- Item 7: frame-ancestors and form-action self added to both serving surfaces;
+  inline React style props prevent removal of unsafe-inline without further work.
