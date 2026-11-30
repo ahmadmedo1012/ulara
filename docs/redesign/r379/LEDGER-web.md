@@ -3,9 +3,28 @@
 Base: `origin/main bc527159` (verified at start).
 Worklist order: D05 → D06–D12 → WP5 crowding → Quality → Hygiene.
 
-NEXT: D07–D09 + D11–D12 (D06 + D10 landed, below).
+NEXT: D08–D09 + D11–D12 (D06 + D07 + D10 landed, below).
 
 ## Landed
+
+- **D07 /__plates dark contrast** — `SHA: (this commit)` ·
+  files: `frontend/src/styles/plates.css` (extended the existing
+  token-flatten op rule from tone rows to ALL `.metric` cards),
+  `docs/redesign/r379/evidence/r376-plates-after-d07.json`.
+  Measured root cause (axe localized): the untoned metric card's
+  `.metric-change` had no color rule at all — it inherited the dark
+  stage's charcoal ink (#14122b) onto the card's themed dark surface
+  (#1e1b3d) at 1.11:1. Previous rounds' flattening (`--text-muted`
+  on green/amber rows) never covered the default tone. `--text-muted`
+  is AA in both themes — a token-pair fix, not a product-surface
+  exclusion. Evidence (r376 sweep, 14 cells): axe P1 7→0, all
+  widths dark; page P0 0 · P1 0 (residual P2 = specimen density,
+  expected on a dev capture sheet).
+  Decided against exclusion: /__plates is already journeyed by the
+  product sweep (its role=guest guest cells count it), so the honest
+  route is the code fix — token pair repaired at the exact source.
+  Gates: tsc 0 · eslint 0 · build 0 · bundle 860.1 KB PASS ·
+  design gates PASS · stylelint GREEN · zero-trace PASS.
 
 - **D06 CLS reserve on /teacher/exams/1** — `SHA: (this commit)` ·
   files: `frontend/src/pages/teacher/ExamAuthorPages.tsx`

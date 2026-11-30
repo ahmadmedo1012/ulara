@@ -239,8 +239,13 @@
 .plate .plate-stage .metric.amber { border-color: var(--neutral-300); }
 .plate .plate-stage .metric.green .metric-value,
 .plate .plate-stage .metric.amber .metric-value { color: inherit; }
-.plate .plate-stage .metric.green .metric-change,
-.plate .plate-stage .metric.amber .metric-change { color: var(--text-muted); }
+/* r379 D07: the flatten rule must cover the DEFAULT tone too. An
+   untoned metric inherits the stage color — in the dark theme the
+   stage is a light paper (#f7f1e6) whose ink (#14122b) renders on the
+   card's themed dark surface (#1e1b3d) at 1.11:1 (axe color-contrast,
+   all 7 dark widths of /__plates). var(--text-muted) is AA in both
+   themes (the tone rows already proved it on this stage). */
+.plate .plate-stage .metric .metric-change { color: var(--text-muted); }
 
 /* R344 C-sheet final re-review: the plate's ON pills speak the outline
  * voice (the accent as a hairline signal — the filled interactive block

@@ -1,0 +1,792 @@
+{
+ "round": "r376",
+ "generatedAt": "2026-11-30T01:48:59.251Z",
+ "base": "http://127.0.0.1:4173",
+ "matrix": "full",
+ "durationMs": 9361,
+ "cells": 14,
+ "totals": {
+  "P0": 0,
+  "P1": 0,
+  "P2": 6
+ },
+ "byRole": {
+  "guest": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 6,
+   "cells": 14
+  }
+ },
+ "byClass": {
+  "crowded": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 6
+  }
+ },
+ "densityByRole": {
+  "guest": {
+   "crowded": [
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 1920,
+     "theme": "light",
+     "container": "document",
+     "screens": 10.61,
+     "elementsPerScreen": 127,
+     "textBlocksPerViewport": 25.4,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 25.4/viewport ≥ 22",
+      "elements 126.7/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 1920,
+     "theme": "dark",
+     "container": "document",
+     "screens": 10.61,
+     "elementsPerScreen": 127,
+     "textBlocksPerViewport": 25.4,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 25.4/viewport ≥ 22",
+      "elements 126.7/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 1440,
+     "theme": "light",
+     "container": "document",
+     "screens": 14.27,
+     "elementsPerScreen": 104,
+     "textBlocksPerViewport": 20,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 104.5/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 1440,
+     "theme": "dark",
+     "container": "document",
+     "screens": 14.27,
+     "elementsPerScreen": 104,
+     "textBlocksPerViewport": 20,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 104.5/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 1024,
+     "theme": "light",
+     "container": "document",
+     "screens": 18.05,
+     "elementsPerScreen": 84,
+     "textBlocksPerViewport": 15.8,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 84.0/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 1024,
+     "theme": "dark",
+     "container": "document",
+     "screens": 18.05,
+     "elementsPerScreen": 84,
+     "textBlocksPerViewport": 15.8,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 84.0/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 768,
+     "theme": "light",
+     "container": "document",
+     "screens": 39.27,
+     "elementsPerScreen": 50,
+     "textBlocksPerViewport": 10.2,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 25,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 768,
+     "theme": "dark",
+     "container": "document",
+     "screens": 39.27,
+     "elementsPerScreen": 50,
+     "textBlocksPerViewport": 10.2,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 25,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 360,
+     "theme": "light",
+     "container": "document",
+     "screens": 22.45,
+     "elementsPerScreen": 49,
+     "textBlocksPerViewport": 8.6,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 360,
+     "theme": "dark",
+     "container": "document",
+     "screens": 22.45,
+     "elementsPerScreen": 49,
+     "textBlocksPerViewport": 8.6,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    }
+   ],
+   "empty": [
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 320,
+     "theme": "light",
+     "container": "document",
+     "screens": 20.84,
+     "elementsPerScreen": 47,
+     "textBlocksPerViewport": 8.5,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 320,
+     "theme": "dark",
+     "container": "document",
+     "screens": 20.84,
+     "elementsPerScreen": 47,
+     "textBlocksPerViewport": 8.5,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 390,
+     "theme": "light",
+     "container": "document",
+     "screens": 23.61,
+     "elementsPerScreen": 49,
+     "textBlocksPerViewport": 8.5,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 390,
+     "theme": "dark",
+     "container": "document",
+     "screens": 23.61,
+     "elementsPerScreen": 49,
+     "textBlocksPerViewport": 8.5,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 360,
+     "theme": "light",
+     "container": "document",
+     "screens": 22.45,
+     "elementsPerScreen": 49,
+     "textBlocksPerViewport": 8.6,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 360,
+     "theme": "dark",
+     "container": "document",
+     "screens": 22.45,
+     "elementsPerScreen": 49,
+     "textBlocksPerViewport": 8.6,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 768,
+     "theme": "light",
+     "container": "document",
+     "screens": 39.27,
+     "elementsPerScreen": 50,
+     "textBlocksPerViewport": 10.2,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 25,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 768,
+     "theme": "dark",
+     "container": "document",
+     "screens": 39.27,
+     "elementsPerScreen": 50,
+     "textBlocksPerViewport": 10.2,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 25,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 1024,
+     "theme": "light",
+     "container": "document",
+     "screens": 18.05,
+     "elementsPerScreen": 84,
+     "textBlocksPerViewport": 15.8,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 84.0/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/__plates",
+     "role": "guest",
+     "width": 1024,
+     "theme": "dark",
+     "container": "document",
+     "screens": 18.05,
+     "elementsPerScreen": 84,
+     "textBlocksPerViewport": 15.8,
+     "minGapPx": 24,
+     "textBlocksFirstScreen": 28,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 84.0/screen ≥ 70"
+     ]
+    }
+   ]
+  }
+ },
+ "results": [
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 17586,
+    "container": "document",
+    "docScrollHeight": 17586,
+    "containerScrollHeight": 17586,
+    "containerClientHeight": 844,
+    "screens": 20.84,
+    "elementCountTotal": 986,
+    "textBlockCountTotal": 177,
+    "elementsPerScreen": 47,
+    "textBlocksPerViewport": 8.5,
+    "minGapPx": 5,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0234,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 33146,
+    "container": "document",
+    "docScrollHeight": 33146,
+    "containerScrollHeight": 33146,
+    "containerClientHeight": 844,
+    "screens": 39.27,
+    "elementCountTotal": 1963,
+    "textBlockCountTotal": 400,
+    "elementsPerScreen": 50,
+    "textBlocksPerViewport": 10.2,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 25,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0095,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 1920,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 25.4/viewport ≥ 22; elements 126.7/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 9547,
+    "container": "document",
+    "docScrollHeight": 9547,
+    "containerScrollHeight": 9547,
+    "containerClientHeight": 900,
+    "screens": 10.61,
+    "elementCountTotal": 1344,
+    "textBlockCountTotal": 270,
+    "elementsPerScreen": 127,
+    "textBlocksPerViewport": 25.4,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 28,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 25.4/viewport ≥ 22",
+     "elements 126.7/screen ≥ 70"
+    ],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0104,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 17586,
+    "container": "document",
+    "docScrollHeight": 17586,
+    "containerScrollHeight": 17586,
+    "containerClientHeight": 844,
+    "screens": 20.84,
+    "elementCountTotal": 986,
+    "textBlockCountTotal": 177,
+    "elementsPerScreen": 47,
+    "textBlocksPerViewport": 8.5,
+    "minGapPx": 5,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0234,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 33146,
+    "container": "document",
+    "docScrollHeight": 33146,
+    "containerScrollHeight": 33146,
+    "containerClientHeight": 844,
+    "screens": 39.27,
+    "elementCountTotal": 1963,
+    "textBlockCountTotal": 400,
+    "elementsPerScreen": 50,
+    "textBlocksPerViewport": 10.2,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 25,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0001,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 1920,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 25.4/viewport ≥ 22; elements 126.7/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 9547,
+    "container": "document",
+    "docScrollHeight": 9547,
+    "containerScrollHeight": 9547,
+    "containerClientHeight": 900,
+    "screens": 10.61,
+    "elementCountTotal": 1344,
+    "textBlockCountTotal": 270,
+    "elementsPerScreen": 127,
+    "textBlocksPerViewport": 25.4,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 28,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 25.4/viewport ≥ 22",
+     "elements 126.7/screen ≥ 70"
+    ],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0104,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 360,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 18948,
+    "container": "document",
+    "docScrollHeight": 18948,
+    "containerScrollHeight": 18948,
+    "containerClientHeight": 844,
+    "screens": 22.45,
+    "elementCountTotal": 1102,
+    "textBlockCountTotal": 193,
+    "elementsPerScreen": 49,
+    "textBlocksPerViewport": 8.6,
+    "minGapPx": 5,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0234,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 1024,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 84.0/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 16243,
+    "container": "document",
+    "docScrollHeight": 16243,
+    "containerScrollHeight": 16243,
+    "containerClientHeight": 900,
+    "screens": 18.05,
+    "elementCountTotal": 1517,
+    "textBlockCountTotal": 286,
+    "elementsPerScreen": 84,
+    "textBlocksPerViewport": 15.8,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 28,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 84.0/screen ≥ 70"
+    ],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0079,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 360,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 18948,
+    "container": "document",
+    "docScrollHeight": 18948,
+    "containerScrollHeight": 18948,
+    "containerClientHeight": 844,
+    "screens": 22.45,
+    "elementCountTotal": 1102,
+    "textBlockCountTotal": 193,
+    "elementsPerScreen": 49,
+    "textBlocksPerViewport": 8.6,
+    "minGapPx": 5,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0001,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 1024,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 84.0/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 16243,
+    "container": "document",
+    "docScrollHeight": 16243,
+    "containerScrollHeight": 16243,
+    "containerClientHeight": 900,
+    "screens": 18.05,
+    "elementCountTotal": 1517,
+    "textBlockCountTotal": 286,
+    "elementsPerScreen": 84,
+    "textBlocksPerViewport": 15.8,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 28,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 84.0/screen ≥ 70"
+    ],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 19926,
+    "container": "document",
+    "docScrollHeight": 19926,
+    "containerScrollHeight": 19926,
+    "containerClientHeight": 844,
+    "screens": 23.61,
+    "elementCountTotal": 1167,
+    "textBlockCountTotal": 200,
+    "elementsPerScreen": 49,
+    "textBlocksPerViewport": 8.5,
+    "minGapPx": 5,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0095,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 104.5/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 12839,
+    "container": "document",
+    "docScrollHeight": 12839,
+    "containerScrollHeight": 12839,
+    "containerClientHeight": 900,
+    "screens": 14.27,
+    "elementCountTotal": 1491,
+    "textBlockCountTotal": 286,
+    "elementsPerScreen": 104,
+    "textBlocksPerViewport": 20,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 28,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 104.5/screen ≥ 70"
+    ],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 19926,
+    "container": "document",
+    "docScrollHeight": 19926,
+    "containerScrollHeight": 19926,
+    "containerClientHeight": 844,
+    "screens": 23.61,
+    "elementCountTotal": 1167,
+    "textBlockCountTotal": 200,
+    "elementsPerScreen": 49,
+    "textBlocksPerViewport": 8.5,
+    "minGapPx": 5,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0119,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/__plates",
+   "role": "guest",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:4173/__plates",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 104.5/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 12839,
+    "container": "document",
+    "docScrollHeight": 12839,
+    "containerScrollHeight": 12839,
+    "containerClientHeight": 900,
+    "screens": 14.27,
+    "elementCountTotal": 1491,
+    "textBlockCountTotal": 286,
+    "elementsPerScreen": 104,
+    "textBlocksPerViewport": 20,
+    "minGapPx": 24,
+    "textBlocksFirstScreen": 28,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 104.5/screen ≥ 70"
+    ],
+    "headings": 1,
+    "h1": "لوحات المنتج ومكتبة الرسوم",
+    "cls": 0.0139,
+    "fontsOk": true
+   }
+  }
+ ]
+}
