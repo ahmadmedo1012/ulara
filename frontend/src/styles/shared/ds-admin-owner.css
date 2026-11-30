@@ -628,7 +628,14 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
 
 /* Error entries (system page) — one change: the faint divider. The
    danger-ink message, tabular timestamp and mono stack well are
-   canonical owner.css (mono stays OFF the ar-LY timestamp per 22-b). */
+   canonical owner.css (mono stays OFF the ar-LY timestamp per 22-b).
+   The disclosure head (.owner-error-entry-head) is otherwise
+   unstyled — a bare 42px button box. D09 (r379) gives it the
+   44px floor (the scrolling census found it 2px short at /owner/
+   system); nothing else about the row changes. */
+.r305ao .owner-error-entry-head {
+  min-block-size: var(--touch-floor, 44px);
+}
 
 /* Activity timeline — the spine stays owner.css's tinted accent
    hairline; rows gain only the hover-gated quiet step. Title/meta/id

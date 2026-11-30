@@ -439,6 +439,16 @@
     .faculty-chip-row { display: flex; align-items: center; min-block-size: var(--touch-floor, 44px); }
   }
 
+  /* D09 (r379) second census: the faculty-chip row floor was
+     ≤640-only; at desktop these full-width rows measured 40px.
+     The floor holds at every width now (the device idiom is
+     44 everywhere — same as the ≤640 scope already had). */
+  .faculty-chip-row {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--touch-floor, 44px);
+  }
+
   /* ═══ Matrix — the heatmap filter signature ═══ */
 
   /* Count chip inside the shared .filter-pill (training.css owns the
