@@ -25,7 +25,32 @@ Evidence: `evidence/b1-{profile,load}-after.json` + `b1-after.md`.
 
 ## B2 — authorization / input / rate limits / refresh / error shapes
 
-(pending)
+- Contracts re-run: `r380-authz-matrix` **22/22** + `r380-authz-inventory`
+  **5/5** (exit 0, twice — pre/post fixes).
+- **Defect A (measured, fixed `a22e5d85`): same-second refresh-token
+  collisions.** `signRefreshToken` signed only `{sub, ver, type}` (1s iat), so
+  two mints in one second were byte-identical → equal session hashes →
+  `createSessionForToken` P2002 ×28 in the live backend log + two logged-in
+  devices sharing one ledger row (violates the module's own "one row per
+  logged-in device" invariant). TDD red→green in `auth-sessions.test.ts`
+  (2 new); fix adds `jti` (randomUUID) to the signed payload — verify strips
+  extras, all consumers hash the raw string, zero shape change.
+- **Defect B (measured, fixed `3b71d6e8`): no throttle on exam start.**
+  `POST /exams/templates/:id/start` had no route limiter — 25 rapid starts
+  against the live dev backend all reached the handler (25×404, 0×429).
+  Fixed with the `createRouteLimiter()` factory default (20 req/60 s per
+  user, the AI-chat/upload posture); TDD red→green in
+  `exams-start-limiter.test.ts` (429 + `TOO_MANY_REQUESTS` envelope at #21);
+  live re-verified: 20×404 + 5×429.
+- **Audited, no defect:** input validation / error shapes (live:
+  malformed JSON → 400 `BAD_REQUEST`; bad bodies → 400 `VALIDATION_ERROR`
+  with fieldErrors; error-handler Prisma mapping pinned by
+  `error-handler-prisma.test.ts` 10/10, `rate-limit-envelope` +
+  `study-rooms` + `exams-grade-submit` 24/24); DB timeouts — transient
+  P1017/P1001/P1002 retried via `withRetry`, every other Prisma error
+  lands as the Arabic `INTERNAL` envelope (no leak, no fake alerts);
+  refresh reuse detection (revoked-row replay → family kill + atomic bump
+  + 401) pinned by `auth-sessions` 32/32 and `auth-rotation`.
 
 ## B3 — push e2e (code-complete, delivery owner-blocked)
 
