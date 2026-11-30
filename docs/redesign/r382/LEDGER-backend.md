@@ -54,7 +54,18 @@ Evidence: `evidence/b1-{profile,load}-after.json` + `b1-after.md`.
 
 ## B3 — push e2e (code-complete, delivery owner-blocked)
 
-(pending)
+- Read the seam end-to-end (fan-out, receipt settling, stale sweep,
+  registration routes, scheduler + cron wiring). PUSH_ENABLED default
+  `false` confirmed (`env.ts:154`); no EAS, no real send.
+- New mocked-Expo suite `tests/modules/r382-push-fanout.test.ts` **5/5**:
+  fan-out prunes DeviceNotRegistered devices on sight; receipts are
+  written per ticket (ok→PENDING linked, error→ERROR); non-dead errors
+  never prune; `checkPendingReceipts` polls **only ok tickets**
+  (null-ticketId rows never polled/counted, age out at 24h). Existing
+  `r359-ops-core` (settle/sweep) + `r326-client-errors-push`
+  (registration) re-green, 32/32.
+- `docs/redesign/r382/PUSH-OWNER-STEPS.md` written (5 owner steps,
+  rollback = unset PUSH_ENABLED).
 
 ## B4 — D01 device diagnostics + emulator soak (beyond code)
 
