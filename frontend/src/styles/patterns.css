@@ -4357,8 +4357,14 @@ a.list-row:active {
     border-block-end: 1px solid var(--rule);
   }
   .tpg-day-title {
+    /* D08 (r379): the day head became an h2 — reset the UA heading
+       defaults (margin, display font, snug line-height) so the class
+       keeps the established body-size section-label visual verbatim. */
+    margin: 0;
+    font-family: inherit;
     font-weight: var(--fw-semibold);
     font-size: var(--type-body-size);
+    line-height: inherit;
     color: var(--text);
   }
 

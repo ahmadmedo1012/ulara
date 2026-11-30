@@ -1169,6 +1169,10 @@ export function ExamTakerPage() {
             <h1 className="oex-result-title">
               {expired ? 'انتهت مدة هذه المحاولة' : 'لقد أكملت هذا الاختبار مسبقاً'}
             </h1>
+            {/* D08 (r379): the verdict is a named region (h2) — these
+                done/result moments settled at h1 only. sr-only: the
+                h1 carries the visible verdict word. */}
+            <h2 className="sr-only">نتيجة الاختبار</h2>
             {expired ? (
               <>
                 <p className="oex-result-note">انتهى وقت المحاولة دون تسليم — لا تُحتسب لها نتيجة ولا يمكن إعادتها.</p>
@@ -1291,6 +1295,10 @@ export function ExamTakerPage() {
                 </p>
               )}
             </header>
+            {/* D08 (r379): the cover facts (duration / questions /
+                passing / window) are a named region — sr-only h2; the dl
+                itself stays the visual. */}
+            <h2 className="sr-only">تفاصيل الاختبار</h2>
             {listedExam ? (
               <dl className="oex-cover-meta">
                 <div className="oex-cover-cell">
@@ -1407,6 +1415,7 @@ export function ExamTakerPage() {
             <h1 className="oex-result-title">
               {awaitingManual ? 'تم تسليم اختبارك' : result.passed ? 'اجتزت الاختبار' : 'الاختبار انتهى'}
             </h1>
+            <h2 className="sr-only">نتيجة الاختبار</h2>
             {/* The authored moment — the grade reveal: the real score
                 lands as the visual anchor (same exam-grade language as
                 the student results card; one-shot rise + state ring). */}

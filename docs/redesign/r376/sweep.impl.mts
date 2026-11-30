@@ -133,8 +133,37 @@ const PARAMS: Record<string, string> = {
   slug: 'intro',
   filename: 'sample.pdf',
 };
-const resolvePath = (path: string) =>
-  path.replace(/:(\w+)/g, (_, key: string) => PARAMS[key] ?? '1');
+/* D08 (r379): the institution detail routes share ONE param name
+ * (:id) for five different entities — secrets the name-keyed PARAMS
+ * map cannot distinguish (people/:id needs person_1, programs/:id
+ * needs prog_1, …). The mock transport serves ONLY these fixture
+ * IDs and answers a loud 501 for anything else (by design), so a
+ * generic '1' landed every detail cell on its error state. Resolve
+ * by the preceding path segment — the r293 MOCK_PARAM_DEFAULTS
+ * precedent, narrowed to institution detail seats. */
+const INSTITUTION_DETAIL_IDS: Record<string, string> = {
+  people: 'person_1',
+  appointments: 'appt_1',
+  councils: 'council_1',
+  programs: 'prog_1',
+  facilities: 'fac_1',
+  research: 'res_proj_1',
+};
+const resolvePath = (path: string): string => {
+  const segs = path.split('/');
+  return segs
+    .map((seg, i) => {
+      if (!seg.startsWith(':')) return seg;
+      if (path.startsWith('/institution/')) {
+        const prev = segs[i - 1] ?? '';
+        if (prev === 'meetings') return 'meeting_1';
+        const mapped = INSTITUTION_DETAIL_IDS[prev];
+        if (mapped) return mapped;
+      }
+      return PARAMS[seg.slice(1)] ?? '1';
+    })
+    .join('/');
+};
 
 /* ── the matrix ────────────────────────────────────────────────── */
 
@@ -295,8 +324,17 @@ async function runShard(shard: Cell[], label: number): Promise<CellResult[]> {
       colorScheme: dark ? 'dark' : 'light',
     });
     const user = role === 'guest' ? null : ROLE_USERS[role];
-    await installMockApi(ctx, { sessionUser: user as never });
-    await seedSession(ctx, user as never, { theme: dark ? 'dark' : 'light' });
+    /* D08 (r379): the institution workspace renders its no-context sheet
+     * (h1 only) unless the session carries an institution membership —
+     * the fixture had neither, so every /institution/* cell measured the
+     * context-required state instead of the real pages (h1 + h2
+     * sections). ADMIN sweeps those routes (roleFor) and a real ADMIN
+     * session always has a membership, so the ADMIN context selects one.
+     * The mock serves /auth/me with the same context (mock-transport's
+     * selectedInstitution flag owns both sides). */
+    const selectedInstitution = role === 'ADMIN';
+    await installMockApi(ctx, { sessionUser: user as never, selectedInstitution });
+    await seedSession(ctx, user as never, { theme: dark ? 'dark' : 'light', selectedInstitution });
     await ctx.addInitScript({ content: INIT_SRC });
     contexts.set(key, ctx);
     return ctx;

@@ -261,13 +261,18 @@ export function TeacherSchedulePage() {
           {days.map((d) => (
             <section key={d.dow} className="tpg-day" data-today={d.dow === todayDow ? 'true' : undefined} aria-label={WEEKDAY_NAMES_AR[d.dow]}>
               <div className="tpg-day-head">
-                <span className="tpg-day-title">
+                {/* D08 (r379): the day name is the section's heading (h2) —
+                    it was a span, so the page settled at h1 only. The
+                    class carries the established visual (font resets the
+                    h2 UA defaults there); the [nn] index stays the mono
+                    gutter, aria-hidden. */}
+                <h2 className="tpg-day-title">
                   {/* P-G3b — the [nn] weekday index: Libyan week,
                       الأحد = [01]; mono gutter voice, aria-hidden (the
                       day name is the section's accessible name). */}
                   <span className="tpg-day-index" dir="ltr" aria-hidden="true">[{String(d.dow + 1).padStart(2, '0')}]</span>
                   {WEEKDAY_NAMES_AR[d.dow]}
-                </span>
+                </h2>
                 <span className="tpg-day-aux">
                   {/* R305 DS: today is THE ember signal of the page —
                       the marker chip rides the ember tone. */}

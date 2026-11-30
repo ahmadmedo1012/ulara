@@ -345,4 +345,16 @@
   .lesson-summary {
     margin-block-end: var(--sp-3);
   }
+
+  /* D08 (r379): the checkpoint eyebrow rides an h2 — reset the UA
+     heading defaults (margin, display font, snug line-height) so the
+     unstyled div's look survives verbatim (block, body text, normal
+     weight, body line-height). */
+  .lesson-quiz-eyebrow {
+    margin: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
 }

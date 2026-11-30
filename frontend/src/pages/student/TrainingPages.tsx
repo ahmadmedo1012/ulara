@@ -623,6 +623,10 @@ export function TrainingLessonPage() {
         <h1 className="lesson-title">{lesson.title}</h1>
         {lesson.summary && <p className="text-sm text-muted lesson-summary">{lesson.summary}</p>}
 
+        {/* D08 (r379): the lesson body is a named region (h2) — the page
+            settled at h1 only. sr-only: the lesson title already names it
+            visually. */}
+        <h2 className="sr-only">محتوى الدرس</h2>
         <div className="lesson-content">
           {lesson.contentMarkdown.split(/\n+/).map((para, i) => (
             <p key={i}>{para}</p>
@@ -631,10 +635,14 @@ export function TrainingLessonPage() {
 
         {lesson.quizQuestion && (
           <div className="lesson-quiz" style={{ ['--track-accent' as never]: accent }}>
-            <div className="lesson-quiz-eyebrow">
+            {/* D08 (r379): the checkpoint is a real section — its label is
+                an h2 now (was a div). The .lesson-quiz-eyebrow rule in
+                training.css resets the h2 UA defaults to the exact
+                pre-change look. */}
+            <h2 className="lesson-quiz-eyebrow">
               <Icon icon={Target} size={12} />
               سؤال التحقق
-            </div>
+            </h2>
             <div className="lesson-quiz-q" id={`${lesson.id}-quiz-q`}>{lesson.quizQuestion}</div>
             {/* 22-c (A4 P2-4): the graded answer field was placeholder-
                 only — an unnamed control for screen readers. Labelled by
@@ -812,6 +820,10 @@ export function AchievementsPage() {
         </Card>
       ) : me?.level ? (
         <section className="r305a-strip" aria-label="ملخّص نقاطك">
+          {/* D08 (r379): every named section carries an h2 — the strip
+              was named only by aria-label, so heading navigation skipped
+              it. sr-only: the visible label already reads as the strip. */}
+          <h2 className="sr-only">ملخّص نقاطك</h2>
           {/* R359 (A3 · W2-a) — the achievements band joins the KpiBand
               register (the training overview's twin conversion). The gold
               DISCIPLINE keeps --gold on the achievement anatomy (tier
@@ -847,6 +859,9 @@ export function AchievementsPage() {
 
       {tab === 'badges' && (
         <div role="tabpanel" id="ach-panel-badges" aria-labelledby="ach-tab-badges">
+          {/* D08 (r379): the panel region names itself (the tab is the
+              control; the h2 is the region's heading). */}
+          <h2 className="sr-only">إنجازاتك</h2>
           {badgesQ.isPending ? (
             <BadgeGridSkeleton />
           ) : badgesQ.isError ? (
@@ -886,6 +901,8 @@ export function AchievementsPage() {
 
       {tab === 'certs' && (
         <div role="tabpanel" id="ach-panel-certs" aria-labelledby="ach-tab-certs">
+          {/* D08 (r379): same panel-heading rule as the badges panel. */}
+          <h2 className="sr-only">شهاداتك</h2>
           {certsQ.isPending ? (
             <div className="grid-2" aria-busy="true" aria-live="polite">
               <CardSkeleton lines={3} />
