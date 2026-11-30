@@ -189,7 +189,7 @@ describe('AiAssistantPage — pending-state honesty (r164g)', () => {
     expect(screen.getByLabelText('اكتب سؤالك للمساعد')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'إرسال' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'جديدة' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'فتح محادثة: عنوان أول محادثة' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /فتح محادثة: عنوان أول محادثة/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'حذف محادثة: عنوان أول محادثة' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'أسوأ فجواتي' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'ما المفاهيم التي أحتاج إلى مراجعتها؟' })).toBeDisabled();
@@ -223,7 +223,7 @@ describe('AiAssistantPage — conversation management (r164g)', () => {
     mocks.fetchMessages.mockImplementationOnce(
       () => new Promise<AiMessageRow[]>((res) => { resolveRows = res; }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'فتح محادثة: عنوان أول محادثة' }));
+    fireEvent.click(screen.getByRole('button', { name: /فتح محادثة: عنوان أول محادثة/ }));
     await waitFor(() => expect(screen.queryByText(/أحلّل إتقانك محليًّا/)).toBeNull());
     resolveRows(ROWS);
 
@@ -248,7 +248,7 @@ describe('AiAssistantPage — conversation management (r164g)', () => {
       .mockResolvedValueOnce(ROWS);
     ({ container } = renderPage());
 
-    fireEvent.click(screen.getByRole('button', { name: 'فتح محادثة: عنوان أول محادثة' }));
+    fireEvent.click(screen.getByRole('button', { name: /فتح محادثة: عنوان أول محادثة/ }));
     expect(await screen.findByText('انقطع الاتصال بالخادم')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'أعد الفتح' })).toBeInTheDocument();
     // The welcome bubble is untouched — the chat is not dead.
@@ -263,7 +263,7 @@ describe('AiAssistantPage — conversation management (r164g)', () => {
     mocks.conversations = { data: [CONV1], isPending: false, isError: false, refetch: () => undefined };
     mocks.fetchMessages.mockResolvedValueOnce(ROWS);
     ({ container } = renderPage());
-    fireEvent.click(screen.getByRole('button', { name: 'فتح محادثة: عنوان أول محادثة' }));
+    fireEvent.click(screen.getByRole('button', { name: /فتح محادثة: عنوان أول محادثة/ }));
     await screen.findByText('سؤال قديم');
 
     fireEvent.click(screen.getByRole('button', { name: 'جديدة' }));
@@ -300,7 +300,7 @@ describe('AiAssistantPage — conversation management (r164g)', () => {
     mocks.conversations = { data: [CONV1, CONV2], isPending: false, isError: false, refetch: () => undefined };
     mocks.fetchMessages.mockResolvedValue(ROWS);
     ({ container } = renderPage());
-    fireEvent.click(screen.getByRole('button', { name: 'فتح محادثة: عنوان أول محادثة' }));
+    fireEvent.click(screen.getByRole('button', { name: /فتح محادثة: عنوان أول محادثة/ }));
     await screen.findByText('سؤال قديم');
 
     // Delete an UNRELATED conversation first: the open transcript stays.

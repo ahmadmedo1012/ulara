@@ -377,8 +377,12 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
               onClick={() => setMenuOpen((v) => !v)}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
-              aria-label="ملف المستخدم"
             >
+              {/* r380 (axe `label-content-name-mismatch`): the trigger's
+                  accessible name is its own visible text (initials +
+                  first name); the «ملف المستخدم» verb is a hidden prefix
+                  rather than an aria-label that replaced that text. */}
+              <span className="sr-only">ملف المستخدم: </span>
               {/* 21-c (A12 P1-2, spillover): was a hand-rolled .avatar
                   span — white initials on the un-gated DB avatarColor
                   (3.21:1 on #4F8EF7, the audit's measured topbar pair).

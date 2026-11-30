@@ -61,8 +61,12 @@ export function AiGaps({ gaps, busy, onAsk }: AiGapsProps) {
             className="ai-gap-card"
             onClick={() => onAsk(g.conceptName)}
             disabled={busy}
-            aria-label={`اسأل المساعد عن مفهوم ${g.conceptName}`}
           >
+            {/* r380 (axe `label-content-name-mismatch`): the card's own
+                text — course and percentage included — names it; the
+                verb rides a visually-hidden prefix instead of an
+                aria-label that contradicted that text. */}
+            <span className="sr-only">اسأل المساعد عن: </span>
             <div className="ai-gap-head">
               <Icon icon={AlertCircle} size={14} className="ai-gap-warn" />
               <span className="text-xxs text-subtle">{g.courseName}</span>

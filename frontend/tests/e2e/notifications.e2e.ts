@@ -14,8 +14,9 @@ test.describe('الإشعارات', () => {
   test('الجرس يعرض عدّاد غير المقروء واللوحة تعرض الصفوف وتستقر في /alerts', async ({ page }) => {
     await page.goto('/student/dashboard');
 
-    /* العدّاد قبل الفتح — arUnit(2, …) → «إشعاران غير مقروءان» */
-    const bell = page.getByRole('button', { name: 'إشعاران غير مقروءان' });
+    /* العدّاد قبل الفتح — arUnit(2, …) → «إشعاران غير مقروءان»؛ والاسم
+       يحمل رقم الشارة أيضًا (r380: axe label-content-name-mismatch). */
+    const bell = page.getByRole('button', { name: /إشعاران غير مقروءان/ });
     await expect(bell).toBeVisible();
     await expect(page.locator('.topbar-notif-badge')).toHaveText('2');
 

@@ -430,7 +430,7 @@ describe('Topbar — user menu (15-g P2-9 header placement)', () => {
       useAuthStore.setState({ user: STUDENT });
     });
     renderTopbar();
-    const trigger = screen.getByRole('button', { name: 'ملف المستخدم' });
+    const trigger = screen.getByRole('button', { name: /ملف المستخدم/ });
     expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
     fireEvent.click(trigger);
     const menu = screen.getByRole('menu', { name: 'قائمة حساب المستخدم' });

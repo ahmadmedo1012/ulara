@@ -85,7 +85,7 @@ describe('NotificationDropdown — bell a11y (r164-j)', () => {
     state.unread = 2;
     renderBell();
     // arUnit(2) → dual form
-    expect(screen.getByRole('button', { name: 'إشعاران غير مقروءان' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /إشعاران غير مقروءان/ })).toBeInTheDocument();
   });
 
   it('zero unread names the bell «الإشعارات»', () => {

@@ -165,12 +165,16 @@ export function AiMessage({
             </div>
           )}
           {m.role === 'bot' && !greetingOnly && !m.streaming && m.text.trim().length > 0 && (
+            /* r380 (axe 4.14 `label-content-name-mismatch`): a control
+               whose accessible name omits its own visible text is a
+               violation — so «تم النسخ» names the copied state and the
+               regenerate button is named by its visible «إعادة توليد». */
             <div className="ai-msg-actions">
               <button
                 type="button"
                 className="ai-msg-action"
                 onClick={() => onCopy(i, m.text)}
-                aria-label="نسخ الردّ"
+                aria-label={copied ? 'تم النسخ' : 'نسخ الردّ'}
                 title="نسخ الردّ"
               >
                 <Icon icon={copied ? Check : Copy} size={13} />
@@ -205,7 +209,7 @@ export function AiMessage({
                   type="button"
                   className="ai-msg-action"
                   onClick={() => onRegenerate(i)}
-                  aria-label="إعادة توليد الردّ"
+                  aria-label="إعادة توليد"
                   title="إعادة توليد الردّ"
                   disabled={busy}
                 >

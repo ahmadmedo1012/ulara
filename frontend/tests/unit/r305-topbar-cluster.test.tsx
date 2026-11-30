@@ -265,7 +265,7 @@ describe('User menu — theme item flips the mode and closes the menu', () => {
     useAuthStore.setState({ user: userWithRole('STUDENT') });
     renderShell(<Topbar />);
 
-    const trigger = screen.getByRole('button', { name: 'ملف المستخدم' });
+    const trigger = screen.getByRole('button', { name: /ملف المستخدم/ });
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
@@ -280,7 +280,7 @@ describe('User menu — theme item flips the mode and closes the menu', () => {
     useThemeStore.setState({ mode: 'dark' });
     renderShell(<Topbar />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'ملف المستخدم' }));
+    fireEvent.click(screen.getByRole('button', { name: /ملف المستخدم/ }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'الوضع الفاتح' }));
 
     expect(useThemeStore.getState().mode).toBe('light');
@@ -293,7 +293,7 @@ describe('NotificationDropdown — bell badge reflects the server unread truth',
     state.unread = 3;
     renderShell(<NotificationDropdown alertsPath="/student/alerts" />);
 
-    const bell = screen.getByRole('button', { name: '3 إشعارات غير مقروءة' });
+    const bell = screen.getByRole('button', { name: /3 إشعارات غير مقروءة/ });
     const badge = bell.querySelector('.topbar-notif-badge');
     expect(badge).not.toBeNull();
     expect(badge!.textContent).toBe('3');

@@ -17,6 +17,7 @@ outside the web/backend lanes, all service work). Base: `d9755370`.
 | 8 | Vercel: production branch, deployment at HEAD, 24 env names, domain, headers, `/api/v1/status` | `SERVICES.md` |
 | 9 | Resend + GitHub alerts/scans/protection status (refusals recorded verbatim) | `SERVICES.md` |
 | 10 | `npm audit` on four trees with per-finding triage | `SECURITY.md` |
+| 11 | a11y: axe 4.14 `label-content-name-mismatch` fixed at four controls (bell name carries its badge digit; user trigger, AI gap card, conversation row, copy + regenerate named by their visible text) | `ai-assistant.e2e.ts` 5/5, `notifications.e2e.ts` 2/2, full suites 3 094 + 2 337 |
 
 ## Not done in this lane (and why)
 

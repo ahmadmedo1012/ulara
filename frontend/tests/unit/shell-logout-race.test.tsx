@@ -120,7 +120,7 @@ function renderShell() {
 async function clickLogoutAndAwaitLanding() {
   // r351 A2 (Q1a): open the user menu first — the logout item lives in
   // the topbar dropdown (the sidebar seat is retired).
-  const trigger = screen.getByRole('button', { name: 'ملف المستخدم' });
+  const trigger = screen.getByRole('button', { name: /ملف المستخدم/ });
   fireEvent.click(trigger);
   const logout = screen.getByRole('menuitem', { name: 'تسجيل الخروج' });
   const clickIndex = frames.length;
