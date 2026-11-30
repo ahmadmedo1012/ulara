@@ -3,9 +3,47 @@
 Base: `origin/main bc527159` (verified at start).
 Worklist order: D05 → D06–D12 → WP5 crowding → Quality → Hygiene.
 
-NEXT: D08 thin routes (17), then D09 touch targets, D11 h1, D12 bouncing routes. Landed so far: deadcode fix-forward + D05/D06/D07/D10 + carry-overs (below).
+NEXT: D09 touch targets (44px), then D11 h1, D12 bouncing routes. D08 landed (below).
 
 ## Landed
+
+- **D08 thin routes (17)** — `SHA: 24ebf388` · files: product —
+  `frontend/src/pages/teacher/TeacherPages.tsx` (day heads span→h2)
+  + `frontend/src/styles/patterns.css` (`.tpg-day-title` resets the
+  h2 UA defaults to the verbatim look),
+  `frontend/src/pages/student/TrainingPages.tsx` (sr-only h2:
+  «ملخّص نقاطك» strip, «إنجازاتك» + «شهاداتك» panels — leaderboard
+  already had its Card h2; lesson «محتوى الدرس» + checkpoint label
+  div→h2) + `frontend/src/styles/training.css` (eyebrow reset rule),
+  `frontend/src/pages/exams/OnlineExamsPages.tsx` (cover sr-only h2
+  «تفاصيل الاختبار» over the facts dl + result moments sr-only h2
+  «نتيجة الاختبار»; answering branch already had SectionBar h2);
+  instrument — `docs/redesign/r376/sweep.impl.mts` (ADMIN seeds
+  `selectedInstitution`; institution `:id` resolves per entity to
+  the fixture IDs `person_1/appt_1/council_1/prog_1/fac_1/
+  res_proj_1/meeting_1`).
+  Measured diagnosis (evidence `r376-d08-before.json`, 146 cells):
+  the 9 `/institution/*` routes were NOT thin in product — the sweep
+  measured the no-membership sheet (PageHeader h1 only) because the
+  fixture never selected an institution, and detail cells with a
+  generic `1` hit the mock's loud 501 (also by design). With the
+  fixture honest, `/institution/access` settles to h1 + 4 h2 live
+  (diag: `d08-diag.mts`), and the re-run (`r376-d08-after.json`)
+  reads h=2–8 real structure on all nine (`/institution` 3,
+  people 4, appointments 2, access 5, councils 5, meetings 6,
+  programs 3, facilities 8, research 3) with P0 0 P1 0 across all
+  146 cells. Product routes: schedule 1→4, achievements 1→3,
+  lesson 1→2, exam-taker cover 1→2; before/after density is
+  byte-identical on the four touched routes (elements/text/screens
+  equal @390 — the promotions and sr-only h2s are visually inert).
+  Error sheets `/500` `/403` `/maintenance` stay h=1 BY DESIGN
+  (single-task documentation per the register: one message + one
+  way home — ErrorSheetPage grammar, `/404` reaches h=3 only via
+  the public shell; no fake headings added to an error sheet).
+  Gates: `tsc -b` 0 · `npm run lint` 0 · vitest 189/189 affected ·
+  build 0 · bundle 860.2 KB PASS · tokens/design/zero-trace PASS ·
+  stylelint-gate GREEN · copy-lint 0 · check-meta 0 · deadcode
+  ratchet green (10 at baseline, 0 regressed).
 
 - **deadcode fix-forward** — `SHA: 8d74c50a` · files:
   `frontend/tests/unit/density.test.ts` (imports the canon —
