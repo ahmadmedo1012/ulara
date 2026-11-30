@@ -67,3 +67,30 @@ was behind at 89d6d41b; fast-forwarded to bc527159 before any work).
 3. Android FCM v1 service-account upload + Apple Developer account for iOS
    (documented by Sub-agent B after project creation).
 4. Real-phone D01 run via `docs/redesign/r379/D01-DEVICE-CHECKLIST.md`.
+
+## zero-trace (lead verification 2026-11-30)
+- `bash scripts/brand/zero-trace.sh` → PASS (content/names/history clean).
+- Patterns already cover the retired identities + the retired hosting
+  name/domain (encoded fragments P1–P15: retired product + older identity +
+  institution names + `render` / `render.com`). No change needed; the
+  inspiration-name/domain/maker encoding requirement is satisfied by the
+  current gate (verified by reading the assembled pattern list).
+
+## CI-trust notes
+- `ci.yml` permissions are least-privilege (`contents: read`).
+- Path-filter evaluation (r325 deliberately widened to every push/app):
+  main-only flow means every push is a production release cut; skipping
+  e2e/ios-webkit on "web-only" pushes would leave production untested and
+  counts as weakening coverage. Filters REJECTED (documented decision, not
+  an omission). Speed stays via `setup-node` npm cache + Actions
+  concurrency cancellation (already configured).
+- Full CI on the latest head 34b3da08 was queued/in-progress at the time
+  of writing; re-check before final sign-off.
+
+## Expo (update 2026-11-30)
+- **Project CREATED by the lead**: `@rh2011s-team/ulara`,
+  `id = c2576eda-ad39-456e-824d-168a8312b211`
+  (verified via GraphQL `app.byId`).
+- `app.config.ts` still carries the zero placeholder; `eas init` could not
+  auto-write to the dynamic config. Wiring the id into `extra.eas.projectId`
+  (or the `pushProjectId` seam, La qilish B) is the Lane B step (HANDOFF).
