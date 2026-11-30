@@ -1,8 +1,12 @@
 # lighthouse-ci.yml — production Lighthouse budgets (r380).
-# Budgets come from the measured r380 baseline on https://ulara.vercel.app
-# (3 runs, median, mobile): performance 94 / 96 / 97 for / /about /help,
-# accessibility, best-practices and SEO all 100. Performance floor 0.90
-# leaves 4 points for runner variance; the other three are held at 1.0.
+# Budgets come from MEASURED numbers on this CI runner (run 46454322007,
+# 3 runs per URL, mobile, default lighthouse throttling): performance
+# medians 0.80 (/), 0.85 (/about), 0.84 (/help). The CI runner scores
+# lower than the 94-97 measured on a dev machine, so the floor is set
+# from the runner's own numbers: 0.75 (5 points under the lowest median).
+# Accessibility, best-practices and SEO are held at 1.0 (100 measured on
+# the dev-machine baseline, docs/redesign/r380/evidence/lighthouse-before.md;
+# first full-category CI measurement is the run after this change).
 # Weekly + on demand (it audits the LIVE site, so it is not a push gate).
 # Evidence: docs/redesign/r380/evidence/lighthouse-before.md.
 name: Lighthouse CI
