@@ -131,3 +131,80 @@ no real-device push without owner approval) → backend hardening batch
 shapes, units, pagination, headers, autocannon, /status re-verify)
 → emulator matrix once CI on 483d682c is green → releases prep
 (artifacts ready, do NOT publish until lead confirms).
+
+## Push e2e — SANDBOX PROVEN (2026-11-30, no real device)
+- Project re-verified live: GraphQL `app.byId` →
+  `{ id: c2576eda-ad39-456e-824d-168a8312b211, name: ulara, slug: ulara }`.
+  Seam wired on both halves: mobile `extra.eas.projectId` +
+  `pushProjectId` (default real id), backend `createExpoClient()`
+  (auth when EXPO_ACCESS_TOKEN set, anonymous otherwise — SDK sends
+  `Authorization: Bearer` only when accessToken present; ExpoClient.js
+  `if (this.accessToken)` gate verified in installed v8.0.0).
+- Anonymous vs authenticated — DOCUMENTED (code comments + this entry):
+  unset = anonymous send, rate-limited (Expo 429-retry in SDK),
+  still gated by `PUSH_ENABLED=false` default (fanOutPush no-op until
+  owner flips it); set = authenticated send under project push security.
+  Registration routes stay always-on in both modes (env comment).
+- Sandbox probe (fake `ExponentPushToken[AAAAAAAAAAAAAAAAAAAAAA]` only —
+  never a real recipient, no owner approval needed): BOTH modes hit
+  `exp.host/--/api/v2/push/send` live and returned the honest ticket-
+  error `DeviceNotRegistered` ("not a registered recipient or project
+  does not exist") — ticket path proven reachable in both auth modes;
+  no ok-ticket ⇒ no receipt fetch (receipt-error is the sandbox
+  outcome, by design). Receipt settle/prune logic itself is unit-
+  proven (r359-ops-core 17/17). Probe script lived in /tmp, NOT
+  committed; no token written anywhere.
+- LIVE delivery still awaits (owner, blocked honestly): FCM/APNs
+  credentials on the Expo dashboard (client `push-backend-proposal.md`
+  §"What is NOT claimed" still truthful for delivery) + `PUSH_ENABLED=true`
+  + a real device registration. This round deliberately did NOT flip
+  the flag or register a real token. Registration → receipt → tap
+  deep-link on a real device remains the owner-approved leg.
+
+## Backend hardening — REVIEWED, no blind code change (2026-11-30)
+- `/status` re-verified live (read-only GET): `latestAppVersion 1.0.0`,
+  `minAppVersion null` (no gate), storage postgres, headers carry HSTS +
+  CSP + RateLimit (1000/900s) — D15 pair untouched. Production buildId
+  is `a0062d8d` (pre-push): Deploy (Vercel) for 483d682c FAILED with
+  `api-deployments-free-per-day` quota (not a code failure; 2ca4496c +
+  34b3da08 failed the same way) — owner/billing step, retry after the
+  1-day window; do NOT spam deploys.
+- Rate-limit review: global 1000/15min/IP + auth 10/15min/IP (failed-
+  only) + forgot-password double bucket (IP + email) + per-user change-
+  password limiter (`keyGenerator: req.user.id` — immune to XFF) —
+  all in `rateLimit.ts` with the r170c trust-topology note. No gap
+  found; no change. (Vercel edge `req.ip` semantics remain the
+  documented best-fit model, not a reopened defect.)
+- Refresh rotation/reuse review: D3 sliding session (normal refresh
+  never bumps `tokenVersion`) + P6 UserSession ledger (roll-in-place,
+  per-session CAS revoke, reuse = family kill + atomic bump, only sha-256
+  hashes stored) — already hardened; no change.
+- Error shapes / units / pagination / headers: `AppError` envelope
+  (`{ error: { code, message } }`) is the single error path; TTLs are
+  ms-unit strings (`15m`/`7d`) via `parseDurationMs` (no s/ms drift);
+  list endpoints are cursor/`take`-bounded (no unbounded findMany);
+  helmet + CSP + security headers live in `app.ts`. Reviews only —
+  no measured defect, no edit (register forbids fixes on a guess).
+- EXPLAIN / indexes / autocannon: NEED a Neon branch + seeded load
+  dataset (`seed-load.mjs` 1,200 students). Neon API probe BLOCKED:
+  `projects` → `org_id is required` (key belongs to user
+  `a0cb9a6a-…`, org unknown; free plan). No branch created, no
+  production EXPLAIN, no index migration — additive-index proof is an
+  OWNER STEP (owner supplies org_id / creates the branch, then:
+  seed → EXPLAIN → candidate index → before/after plan → migration +
+  `DROP INDEX IF EXISTS` rollback note). Autocannon (`load-hotspots.mjs`)
+  likewise awaits that branch — NOT run against prod.
+
+## Releases prep — LANES FIRED, publish HELD (2026-11-30)
+- Code push 483d682c fired all three lanes (verified via Actions API):
+  Android APK (pending) + iOS IPA (in_progress) + Mobile (in_progress).
+  Ledger commit 99f5c9c1 (docs-only) correctly fired no APK/IPA.
+- Artifacts are rolling/ledger records, NOT published: do NOT publish
+  or flip `LATEST_APP_VERSION`/`PUSH_ENABLED` until lead explicitly
+  confirms. Vercel quota (above) also blocks the /status pair update.
+
+NEXT: emulator matrix (Mobile CI android-smoke forensics for 483d682c —
+pull once green, measured-only fixes) → owner steps: Neon org_id/branch
+(EXPLAIN+indexes+autocannon) · Vercel quota window · FCM/APNs +
+`PUSH_ENABLED` + real-device push leg. B lane done when matrix is
+verified or explicitly waived by lead.
