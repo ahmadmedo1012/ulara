@@ -55,8 +55,17 @@ updates:
       #   @tanstack/react-query 5.108.x regresses 2 r360-F4 unit tests.
       - dependency-name: argon2
         versions: ['0.45.x']
+      #   @tanstack/react-query: every release above 5.62.7 fails the 2
+      #   r360-F4 settings-register unit tests (bisected 5.70/5.80/5.90/
+      #   5.100/5.107.2, clean tree) — blocked from 5.63.0 up.
       - dependency-name: '@tanstack/react-query'
-        versions: ['5.108.x']
+        versions: ['>=5.63.0']
+      #   Majors rejected r380 (own migration plan needed): express-rate-limit 8
+      #   (limiter behaviour), typescript 7 (deadcode gate pins 5.7.2).
+      - dependency-name: express-rate-limit
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: npm
     directory: /apps/mobile
@@ -72,6 +81,11 @@ updates:
           - '*'
         update-types:
           - patch
+    ignore:
+      # r380: Mobile CI red on the 4.8.0 branch (run 46386340687); native
+      # module — prove on a device build before adopting.
+      - dependency-name: react-native-reanimated
+        versions: ['4.8.0']
 
   - package-ecosystem: github-actions
     directory: /

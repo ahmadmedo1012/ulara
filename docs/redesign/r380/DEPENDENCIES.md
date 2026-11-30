@@ -76,3 +76,17 @@ one-line revert of that file, not a rollback of the round.
 `dependabot/github_actions/github-actions-a1fd9dbc0a` (applied), and the ones
 consciously rejected above — deleting them is what lets Dependabot re-open a
 fresh, rebased PR next cycle. The archived identity branch and every tag stay untouched.
+
+## Dependabot round 2 (PRs 71-76, 30 Nov)
+
+| PR | Decision | Evidence |
+|---|---|---|
+| 71 argon2 0.41.1 → 0.44.0 | **adopted** | backend tsc clean, auth-rotation + auth-test-accounts tests 56/56, native `hash`/`verify` round-trip true |
+| 71 react-query 5.62.7 → 5.107.2 | **rejected** | F4 unit tests fail (2/11) on 5.70, 5.80, 5.90, 5.100, 5.107.2; pass 11/11 on a clean 5.62.7 tree. Blocked >=5.63.0 in dependabot.yml |
+| 74 mobile-patch (20 Expo SDK-58 patch bumps incl. react 19.3.1) | **adopted** | apps/mobile tsc clean, jest 64 suites / 2022 tests pass. JS is shared with the next APK build; no EAS build run this round |
+| 76 keyboard-controller 1.22.7 → 1.24.0 | **adopted** | same gates; Mobile CI green on the PR branch |
+| 75 reanimated 4.7.1 → 4.8.0 | **rejected** | Mobile CI red on its branch (run 46386340687); ignored in dependabot.yml |
+| 72 express-rate-limit 7.4.1 → 8.7.5 | **rejected** | major, limiter behaviour; ignored |
+| 73 typescript 5.7.2 → 7.0.2 | **rejected** | major; the deadcode gate pins 5.7.2; ignored |
+
+NEXT: re-baseline nothing; mobile native bumps are proven on the next APK build/soak.
