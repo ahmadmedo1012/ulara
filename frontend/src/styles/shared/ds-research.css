@@ -114,8 +114,6 @@
     color: var(--neutral-0);
     border-color: transparent;
     --text: var(--neutral-0);
-    --text-muted: color-mix(in srgb, var(--neutral-0) 72%, var(--neutral-900));
-    --text-secondary: color-mix(in srgb, var(--neutral-0) 85%, var(--neutral-900));
   }
   /* ══ §4 · Metadata + status chips ═════════════════════════════════
      One chip anatomy: quiet well, 13px floor, 44px-safe when
