@@ -27,10 +27,10 @@
   project, mobile `npm audit` batch; lead→A stylelint line is mirrored only).
 
 NEXT: Expo project + push seam (HANDOFF lead→B) — BLOCKED: no EXPO_TOKEN in
-this session env (resume env lost the original brief's credentials); needs
-owner/lead to export EXPO_TOKEN (or run `eas init` themselves). Then:
-backend patch/minor upgrades + hardening (verify /status still 1.0.0 after);
-releases prep.
+this session env (resume env lost the original brief's credentials; `npx
+eas-cli whoami` → "Not logged in"); needs owner/lead to export EXPO_TOKEN
+(or run `eas init` themselves). Then: backend hardening + releases prep
+(see below for what remains of the brief).
 
 ## D01 finish (2026-11-30) — DONE (code + checklist)
 - Pushed instrument checkpoint: commit `38baf3cf` on origin/main
@@ -58,3 +58,16 @@ releases prep.
   install scripts stay blocked by the repo `allowScripts` list.
 - Gates: tsc --noEmit PASS; full jest 64 suites / 2022 tests PASS
   (19.2s). Batch = apps/mobile/package.json + package-lock.json only.
+
+## Backend patch batch (HANDOFF lead→B) — DONE
+- @types/node 26.6.6 → 26.6.11 (exact pin), pdf-parse ^1.1.1 → ^1.1.4.
+  Everything else in `npm outdated` is a MAJOR (Prisma 7/8, Express 5,
+  pino 10, vitest 5, argon2 minor) → out of scope per HANDOFF.
+- Backend audit: PROD = 0 vulns (matches lead's measured 0).
+  Full tree = 10 (2 critical, 4 high, 4 moderate), ALL in dev-only
+  tooling (vitest 2.x chain → vitest 5.1.2 major; s3rver; vite) —
+  no patch/minor fix exists; reported honestly, not touched.
+- /status re-verified live after the batch: `"latestAppVersion":"1.0.0"`
+  (D15 untouched, not re-set).
+- Gates: tsc --noEmit PASS; vitest 113 files / 2319 tests PASS
+  (19 skipped by design), DATABASE_URL unset.
