@@ -2395,7 +2395,19 @@ function AuthorActions({ template }: { template: ExamTemplateDetail }) {
     }
   };
 
-  if (!editable && !cloneable) return null;
+  if (!editable && !cloneable) {
+    /* r379 D06 — CLS reserve: while permissions pend, the strip is
+       indeterminate; a viewer whose gates could pass sees it mount
+       ~20ms after the template body and push the page down 56px (the
+       measured 0.0938 shift at 320/390). Reserve the strip's 44px
+       footprint until the answer lands. A viewer whose gates cannot
+       pass gets no reservation — a strip that can never appear must
+       not reserve (today's null stays). */
+    if (!perms.data && (canEditTemplate(template, user) || canCloneTemplate(template, user, false))) {
+      return <div className="exa-detail-actions" aria-hidden="true" data-reserve />;
+    }
+    return null;
+  }
 
   return (
     <>

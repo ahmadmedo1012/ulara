@@ -3,9 +3,31 @@
 Base: `origin/main bc527159` (verified at start).
 Worklist order: D05 → D06–D12 → WP5 crowding → Quality → Hygiene.
 
-NEXT: D06–D09 + D11–D12 (D10 landed, below).
+NEXT: D07–D09 + D11–D12 (D06 + D10 landed, below).
 
 ## Landed
+
+- **D06 CLS reserve on /teacher/exams/1** — `SHA: (this commit)` ·
+  files: `frontend/src/pages/teacher/ExamAuthorPages.tsx`
+  (AuthorActions: while `perms.data` pend AND the status/viewer gates
+  could pass, render the REAL `.exa-detail-actions` container as an
+  aria-hidden 44px reserve; otherwise today's null — a strip that can
+  never appear must not reserve), `frontend/src/styles/teacher/
+  ds-core.css` (reserve rule: `min-block-size` + `flex: 0 0 100%`
+  ≤700px so it reserves the wrapped second row the strip lands in),
+  `docs/redesign/r379/evidence/r376-cls-after-d06.json`.
+  Diagnosis (frame-poll instrumented, before trusting the register's
+  "late block"): the skeleton swap is node-clean (no shift); the
+  0.0938 shift was the AuthorActions strip mounting ~20ms after the
+  template body when permissions resolved (header 222→278px,
+  KPI 434→490 @320/390). A first skeleton-pad reserve was measured a
+  no-op (identical sweep values) and removed in the same batch.
+  Evidence (r376 sweep, 8 cells): max CLS 0.0524 @768 (was 0.1225
+  @320, 0.1008 @390) — all ≤0.1 in light+dark; exit P0 0 · P1 0.
+  Gates: tsc 0 · eslint 0 · vitest 3089/3089 · build 0 · bundle
+  860.2 KB PASS · design gates PASS · zero-trace PASS · stylelint
+  GREEN.
+
 
 - **D10 one percent formatter** — `SHA: (this commit)` · files:
   `frontend/src/utils/numbers.ts` (`formatPctValue` added: the ONE

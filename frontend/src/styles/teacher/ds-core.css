@@ -1156,6 +1156,24 @@
   gap: var(--sp-2);
   flex: none;
 }
+/* r379 D06 — the pending-permissions reserve (AuthorActions, above):
+   the strip's measured footprint (44 px, the buttons' sm budget) is
+   held while its content mounts, so the body never shifts down.
+   Empty only while indeterminate — inert once permitted (the flex
+   row's height is then the buttons' own). */
+.hr-scope .exa-detail-actions[data-reserve] {
+  min-block-size: var(--touch-floor, 44px);
+}
+/* Narrow widths the real strip wraps below the heading (its own
+   flex row); an empty inline-end item would sit on row 1 and reserve
+   nothing — force the reserve onto that same second row so the real
+   strip mounts into its own footprint (390 measured; at 320 it is
+   the same row the strip lands in). */
+@media (max-width: 700px) {
+  .hr-scope .exa-detail-actions[data-reserve] {
+    flex: 0 0 100%;
+  }
+}
 /* The quality note bar — a soft semantic well, never a raw stripe. */
 .hr-scope .exa-note {
   display: flex;
