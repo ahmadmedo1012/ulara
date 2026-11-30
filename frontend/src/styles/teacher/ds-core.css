@@ -774,7 +774,7 @@
   color: var(--text-muted);
   white-space: nowrap;
 }
-.td-hero-next--live .td-hero-next-label { color: var(--hr-ember); }
+.td-hero-next--live .td-hero-next-label { color: color-mix(in srgb, var(--hr-ember) 50%, var(--text)); } /* r380: raw ember failed axe color-contrast (2.42:1 light) */
 .td-hero-next-course {
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
