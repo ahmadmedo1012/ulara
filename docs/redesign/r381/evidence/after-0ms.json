@@ -1,0 +1,23 @@
+[
+  {
+    "name": "student dashboard",
+    "statements": 21,
+    "median_ms": 49,
+    "p95_ms": 70.4,
+    "p99_ms": 72.5
+  },
+  {
+    "name": "teacher dashboard",
+    "statements": 26,
+    "median_ms": 54.3,
+    "p95_ms": 83.4,
+    "p99_ms": 93.6
+  },
+  {
+    "name": "student results",
+    "statements": 7,
+    "median_ms": 31,
+    "p95_ms": 46.2,
+    "p99_ms": 48.3
+  }
+]

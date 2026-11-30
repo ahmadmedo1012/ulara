@@ -1218,16 +1218,86 @@ router.get('/me/dashboard', async (req, res, next) => {
 
     const offeringIds = enrollments.map((e) => e.offering.id);
     const courseCount = enrollments.length;
+    // Independent reads share a single fan-out after enrollment/profile scope resolves.
+    // Exam attempts remain below because they depend on the selected templates.
+    const pendingWhere = pendingAssignmentsWhere(offeringIds, userId, now, horizon);
+    const [lectureCounts, attByStatus, [upcomingAssignments, pendingAssignmentsCount], upcomingLive, upcomingExamTemplates, [peersAhead, cohortSize]] = await Promise.all([
+      prisma.lecture.groupBy({
+        by: ['offeringId'],
+        where: { offeringId: { in: offeringIds } },
+        _count: { _all: true },
+      }),
+      prisma.attendanceRecord.groupBy({
+        by: ['status'],
+        where: { studentId: userId },
+        _count: { status: true },
+      }),
+      Promise.all([
+        prisma.assignment.findMany({
+          where: pendingWhere,
+          orderBy: { dueAt: 'asc' },
+          take: 6,
+          select: {
+            id: true, title: true, type: true, dueAt: true,
+            // offeringId lets the frontend submit directly
+            // (POST /offerings/:offeringId/assignments/:id/submit) without
+            // the per-offering assignment useQueries round-trips.
+            offeringId: true,
+            offering: { select: { course: { select: { name: true, code: true } } } },
+          },
+        }),
+        prisma.assignment.count({ where: pendingWhere }),
+      ]),
+      prisma.liveSession.findMany({
+        where: {
+          offeringId: { in: offeringIds },
+          scheduledAt: { gte: now, lte: horizon },
+          status: { in: ['SCHEDULED', 'LIVE'] },
+        },
+        orderBy: { scheduledAt: 'asc' },
+        take: 4,
+        select: {
+          id: true, title: true, scheduledAt: true, status: true, offeringId: true,
+          offering: { select: { course: { select: { name: true, code: true } } } },
+        },
+      }),
+      prisma.examTemplate.findMany({
+        where: {
+          status: 'PUBLISHED',
+          AND: [
+            {
+              OR: [
+                { offeringId: { in: offeringIds } },
+                ...(profile.facultyId ? [{ facultyId: profile.facultyId }] : []),
+              ],
+            },
+            // Window still actable at all — a closeAt in the past is the
+            // start route's «أغلق باب التسليم» refusal; closeAt null = no
+            // deadline (the selector below drops those: no event).
+            { OR: [{ closeAt: null }, { closeAt: { gte: now } }] },
+          ],
+        },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true, title: true, kind: true, openAt: true, closeAt: true,
+          offering: { select: { course: { select: { name: true, code: true } } } },
+          faculty: { select: { name: true } },
+        },
+      }),
+      Promise.all([
+        prisma.studentProfile.count({
+          where: { facultyId: profile.facultyId, totalXp: { gt: profile.totalXp } },
+        }),
+        prisma.studentProfile.count({ where: { facultyId: profile.facultyId } }),
+      ]),
+    ]);
+
     // Progress truth (premium-polish P0-2): the average must only span
     // offerings that actually have lectures — an offering with nothing to
     // watch can never progress, so including it turns «متوسط تقدّمك» into
     // a number permanently dragged toward zero no matter how much the
     // student watches (the frozen-seed era hid this by lying 60% flat).
-    const lectureCounts = await prisma.lecture.groupBy({
-      by: ['offeringId'],
-      where: { offeringId: { in: offeringIds } },
-      _count: { _all: true },
-    });
+
     const lectureCountByOffering = new Map(
       lectureCounts.map((r) => [r.offeringId, r._count._all]),
     );
@@ -1239,82 +1309,11 @@ router.get('/me/dashboard', async (req, res, next) => {
       : 0;
 
     // ── Attendance % (whole-history; one groupBy per status) ──
-    const attByStatus = await prisma.attendanceRecord.groupBy({
-      by: ['status'],
-      where: { studentId: userId },
-      _count: { status: true },
-    });
+
     const attendancePct = attendancePctFromStatusCounts(
       attByStatus.map((g) => ({ status: g.status, count: g._count.status })),
     );
 
-    // ── Pending assignments — due within the week, not yet submitted ──
-    // One predicate feeds BOTH the agenda list (take: 6) and the uncapped
-    // KPI count — the count used to be `list.length`, so a student with 9
-    // assignments due this week saw "6" on the KPI card (audit 11-d P1-8).
-    // Exclude assignments the student has already handed in — LATE
-    // included (r370): late work IS delivered work.
-    const pendingWhere = pendingAssignmentsWhere(offeringIds, userId, now, horizon);
-    const [upcomingAssignments, pendingAssignmentsCount] = await Promise.all([
-      prisma.assignment.findMany({
-        where: pendingWhere,
-        orderBy: { dueAt: 'asc' },
-        take: 6,
-        select: {
-          id: true, title: true, type: true, dueAt: true,
-          // offeringId lets the frontend submit directly
-          // (POST /offerings/:offeringId/assignments/:id/submit) without
-          // the per-offering assignment useQueries round-trips.
-          offeringId: true,
-          offering: { select: { course: { select: { name: true, code: true } } } },
-        },
-      }),
-      prisma.assignment.count({ where: pendingWhere }),
-    ]);
-
-    // ── Upcoming live sessions for enrolled offerings ─────────
-    const upcomingLive = await prisma.liveSession.findMany({
-      where: {
-        offeringId: { in: offeringIds },
-        scheduledAt: { gte: now, lte: horizon },
-        status: { in: ['SCHEDULED', 'LIVE'] },
-      },
-      orderBy: { scheduledAt: 'asc' },
-      take: 4,
-      select: {
-        id: true, title: true, scheduledAt: true, status: true, offeringId: true,
-        offering: { select: { course: { select: { name: true, code: true } } } },
-      },
-    });
-
-    // ── r164-c: upcoming exams (agenda bucket #4) ────────────
-    // Candidate set = the /exams/me scoping (PUBLISHED templates for the
-    // student's enrolled offerings OR their faculty), coarse-prefiltered
-    // to "not yet closed". The precise week-window + attemptability
-    // decision is selectAgendaExams above (pure, unit-tested).
-    const upcomingExamTemplates = await prisma.examTemplate.findMany({
-      where: {
-        status: 'PUBLISHED',
-        AND: [
-          {
-            OR: [
-              { offeringId: { in: offeringIds } },
-              ...(profile.facultyId ? [{ facultyId: profile.facultyId }] : []),
-            ],
-          },
-          // Window still actable at all — a closeAt in the past is the
-          // start route's «أغلق باب التسليم» refusal; closeAt null = no
-          // deadline (the selector below drops those: no event).
-          { OR: [{ closeAt: null }, { closeAt: { gte: now } }] },
-        ],
-      },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true, title: true, kind: true, openAt: true, closeAt: true,
-        offering: { select: { course: { select: { name: true, code: true } } } },
-        faculty: { select: { name: true } },
-      },
-    });
     // The student's attempts on those templates — folded to the
     // "finished" flag (SUBMITTED / GRADED always; EXPIRED for
     // non-PRACTICE kinds — see AgendaExamCandidate.finished).
@@ -1380,12 +1379,7 @@ router.get('/me/dashboard', async (req, res, next) => {
     // Two indexed counts instead of loading every profile in the faculty
     // to filter in JS (audit 11-d P1-11). Same semantics as before:
     // rank = number of peers strictly ahead + 1.
-    const [peersAhead, cohortSize] = await Promise.all([
-      prisma.studentProfile.count({
-        where: { facultyId: profile.facultyId, totalXp: { gt: profile.totalXp } },
-      }),
-      prisma.studentProfile.count({ where: { facultyId: profile.facultyId } }),
-    ]);
+
     const rank = peersAhead + 1;
 
     // ── Term progress fraction ────────────────────────────────
