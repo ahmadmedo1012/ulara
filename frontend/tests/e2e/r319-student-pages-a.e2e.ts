@@ -119,7 +119,7 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
 
     const lecBar = page.getByRole('table', { name: 'محاضرات المقرر' }).getByRole('meter');
     await expect(lecBar).toHaveCount(2);
-    await expect(lecBar.locator('.r319s-coursebar-pct')).toHaveText(['100%', '62%']);
+    await expect(lecBar.locator('.r319s-coursebar-pct')).toHaveText(['100٪', '62٪']);
 
     // The assignment row's due chip — the mono register.
     await expect(page.locator('.r319s-chip').first()).toHaveText(/^(متأخر|اليوم|غدًا|بعد يومين|بعد \d+ أيام|موعد)$/);
@@ -158,7 +158,7 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
     // The per-course mastery CourseBar — (0.9 + 0.5 + 0.2) / 3 → 53%.
     const mastery = page.locator('.r319sp-matrix-bar .r319s-coursebar');
     await expect(mastery).toHaveCount(1);
-    await expect(mastery.locator('.r319s-coursebar-pct')).toHaveText('53%');
+    await expect(mastery.locator('.r319s-coursebar-pct')).toHaveText('53٪');
     expect(await mastery.getAttribute('role')).toBe('meter');
 
     // The matrix course block (the card class sample) computes radius 0.

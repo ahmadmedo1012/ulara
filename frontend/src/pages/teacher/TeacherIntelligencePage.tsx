@@ -41,7 +41,7 @@ import '../../styles/teacher/ds-core.css'; // R305 DS: §0 primitives + §E tax-
  * done daily-work pages speak (TeacherPages.tsx:54), so the
  * intelligence surfaces' section heads read on the numeral axis too. */
 import '../../styles/landing/inner.css';
-import { formatPct1 } from '../../utils/numbers';
+import { formatPctValue } from '../../utils/numbers';
 
 /* The shared risk vocabulary (the dashboard mirrors these exact
  * strings — never reword). The chip tones are the reference §0 status
@@ -174,7 +174,7 @@ export default function TeacherIntelligencePage() {
                     </div>
                   </div>
                   <div className="risk-row-score">
-                    <div className="risk-row-pct"><bdi>{formatPct1(r.riskScore)}%</bdi></div>
+                    <div className="risk-row-pct"><bdi>{formatPctValue(r.riskScore)}</bdi></div>
                     <span className="sg-flag" data-tone={RISK_FLAG_TONE[r.riskLevel]}>{RISK_LABEL[r.riskLevel]}</span>
                   </div>
                 </div>
@@ -702,9 +702,9 @@ function StudentRow({ student, dimmed }: { student: TeacherStudentRow; dimmed: b
         <div className="risk-row-name">{student.name}</div>
         <div className="risk-row-meta">
           <bdi className="font-mono text-xxs">{student.universityId}</bdi>
-          <span><Icon icon={ClipboardCheck} size={11} /> حضور <bdi>{formatPct1(student.attendancePct)}%</bdi></span>
-          <span><Icon icon={BarChart3} size={11} /> درجة <bdi>{formatPct1(student.avgGrade)}%</bdi></span>
-          <span><Icon icon={BookOpen} size={11} /> متابعة <bdi>{formatPct1(student.watchPct)}%</bdi></span>
+          <span><Icon icon={ClipboardCheck} size={11} /> حضور <bdi>{formatPctValue(student.attendancePct)}</bdi></span>
+          <span><Icon icon={BarChart3} size={11} /> درجة <bdi>{formatPctValue(student.avgGrade)}</bdi></span>
+          <span><Icon icon={BookOpen} size={11} /> متابعة <bdi>{formatPctValue(student.watchPct)}</bdi></span>
         </div>
         {student.signals.length > 0 && (
           <div className="risk-row-meta" style={{ marginBlockStart: 'var(--sp-1)' }}>
@@ -716,7 +716,7 @@ function StudentRow({ student, dimmed }: { student: TeacherStudentRow; dimmed: b
         </div>
       </div>
       <div className="risk-row-score">
-        <div className="risk-row-pct"><bdi>{formatPct1(student.riskScore)}%</bdi></div>
+        <div className="risk-row-pct"><bdi>{formatPctValue(student.riskScore)}</bdi></div>
         <span className="sg-flag" data-tone={RISK_FLAG_TONE[student.riskLevel]}>{RISK_LABEL[student.riskLevel]}</span>
       </div>
     </div>

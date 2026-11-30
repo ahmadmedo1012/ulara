@@ -211,7 +211,7 @@ describe('R305 matrix — cell statuses ride the shared chip register', () => {
       expect(chip.textContent!.trim().length).toBeGreaterThan(1);
     }
     // The tabular % rides the meta row beside the chip.
-    expect(container.querySelector('.matrix-cell .matrix-meta-pct')?.textContent).toBe('95%');
+    expect(container.querySelector('.matrix-cell .matrix-meta-pct')?.textContent).toBe('95٪');
   });
 
   it('the r164d gap-cell link contract and the cell aria contract survive the re-skin', () => {

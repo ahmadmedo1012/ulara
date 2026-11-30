@@ -18,7 +18,7 @@ import { EmojiIcon } from '../../components/EmojiIcon';
 import { useMyAchievements, useMySkills, useStudentResults, useMyEnrollments, useNotificationsFeed, useMarkNotifRead, useMarkAllNotifsRead, notifDeepLink, useArExperiences, useStudentMaterials, useFaculties, useCurrentInstitutionSlug, useStudentDashboard, useTrainingMe, submissionStatusAr, type StudentMaterial } from '../../hooks/useResources';
 import { materialHref } from '../../lib/materialHref';
 import { usePostsFeed } from '../../components/community/usePostsFeed';
-import { formatNum, formatPct1 } from '../../utils/numbers';
+import { formatNum, formatPctValue } from '../../utils/numbers';
 import { useAuthStore, type InstitutionSummary } from '../../stores/auth.store';
 import { cartesianOptions, chartAnimation, chartColors, useChartThemeKey } from '../../lib/chartTheme';
 import { arUnit, countAr, timeAgoAr, WEEKDAY_NAMES_AR, formatDateTimeAr } from '../../lib/format';
@@ -423,17 +423,15 @@ export function SkillsPage() {
             index: '02',
             caption: 'TOP',
             label: 'أعلى إتقان',
-            value: topSkill ? formatPct1(topSkill.progressPct) : '—',
-            unit: topSkill ? '%' : undefined,
+            value: topSkill ? formatPctValue(topSkill.progressPct) : '—',
           },
           {
             index: '03',
             caption: 'MEAN',
             label: 'متوسط الإتقان',
             value: skills.data?.length
-              ? formatPct1(skills.data.reduce((n, x) => n + x.progressPct, 0) / skills.data.length)
+              ? formatPctValue(skills.data.reduce((n, x) => n + x.progressPct, 0) / skills.data.length)
               : '—',
-            unit: skills.data?.length ? '%' : undefined,
           },
         ]}
       />
@@ -485,12 +483,12 @@ export function SkillsPage() {
                 the results bar chart further down the file). */}
             <ChartFrame
               ariaLabel="خريطة مهاراتك التقنية — مستوى الإتقان لكل مهارة"
-              summary={topSkill ? `أعلى إتقان: ${topSkill.skill.name} — ${formatPct1(topSkill.progressPct)}%` : undefined}
+              summary={topSkill ? `أعلى إتقان: ${topSkill.skill.name} — ${formatPctValue(topSkill.progressPct)}` : undefined}
               height={300}
               table={{
                 caption: 'مستوى الإتقان لكل مهارة',
                 columns: ['المهارة', 'مستوى الإتقان'],
-                rows: skills.data.map((s) => [s.skill.name, `${formatPct1(s.progressPct)}%`]),
+                rows: skills.data.map((s) => [s.skill.name, `${formatPctValue(s.progressPct)}`]),
               }}
             >
               <Radar
@@ -1204,14 +1202,14 @@ export function ResultsPage() {
         items={[
           {
             label: 'أعلى درجة',
-            value: headline.highest ? <bdi>{formatPct1(headline.highest.gradePct)}%</bdi> : '—',
+            value: headline.highest ? <bdi>{formatPctValue(headline.highest.gradePct)}</bdi> : '—',
             empty: !headline.highest,
             hint: headline.highest?.courseName ?? 'لا توجد درجات بعد',
             tone: headline.highest ? bandTone(headline.highest.gradePct) : 'neutral',
           },
           {
             label: 'المتوسّط',
-            value: headline.avgGradePct !== null ? <bdi>{formatPct1(headline.avgGradePct)}%</bdi> : '—',
+            value: headline.avgGradePct !== null ? <bdi>{formatPctValue(headline.avgGradePct)}</bdi> : '—',
             empty: headline.avgGradePct === null,
             hint: headline.courseCount > 0
               ? `عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
@@ -1220,7 +1218,7 @@ export function ResultsPage() {
           },
           {
             label: 'أدنى درجة',
-            value: headline.lowest ? <bdi>{formatPct1(headline.lowest.gradePct)}%</bdi> : '—',
+            value: headline.lowest ? <bdi>{formatPctValue(headline.lowest.gradePct)}</bdi> : '—',
             empty: !headline.lowest,
             hint: headline.lowest?.courseName ?? '—',
             tone: headline.lowest ? bandTone(headline.lowest.gradePct) : 'neutral',
@@ -1252,14 +1250,14 @@ export function ResultsPage() {
             ariaLabel="درجاتك حسب المقرّر بالنسبة المئوية"
             summary={
               headline.avgGradePct !== null
-                ? `متوسّط درجاتك ${formatPct1(headline.avgGradePct)}% عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
+                ? `متوسّط درجاتك ${formatPctValue(headline.avgGradePct)} عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
                 : 'لم تُسجَّل درجات بعد.'
             }
             height={Math.max(180, courses.length * 32)}
             table={{
               caption: 'درجاتك حسب المقرّر بالنسبة المئوية',
               columns: ['المقرّر', 'الدرجة'],
-              rows: courses.map((r) => [r.courseName, `${formatPct1(r.gradePct)}%`]),
+              rows: courses.map((r) => [r.courseName, `${formatPctValue(r.gradePct)}`]),
             }}
           >
             {/* Horizontal bars — Arabic course names read at full width on
@@ -1428,8 +1426,8 @@ export function ResultsPage() {
                     title={
                       <span className="flex items-center gap-2 flex-wrap">
                         {a.grade != null && a.maxScore != null
-                          ? <>{a.title} — <bdi className="font-mono">{a.grade} / {a.maxScore}</bdi> <span className="text-xs text-subtle">(<bdi>{formatPct1(a.gradePct)}%</bdi>)</span></>
-                          : <>{a.title} — <bdi>{formatPct1(a.gradePct)}%</bdi></>}
+                          ? <>{a.title} — <bdi className="font-mono">{a.grade} / {a.maxScore}</bdi> <span className="text-xs text-subtle">(<bdi>{formatPctValue(a.gradePct)}</bdi>)</span></>
+                          : <>{a.title} — <bdi>{formatPctValue(a.gradePct)}</bdi></>}
                         <Badge color={band.color}>{band.label}</Badge>
                       </span>
                     }

@@ -15,6 +15,8 @@
  * `pct` clamps to [0,100] so a poisoned payload can never draw a
  * 150%-wide fill or a negative width.
  */
+import { formatPctValue } from '../../utils/numbers';
+
 export function CourseBar({
   code,
   pct,
@@ -43,7 +45,7 @@ export function CourseBar({
         <span className="r319s-coursebar-fill" style={{ inlineSize: `${v}%` }} />
         <span className="r319s-coursebar-tick" style={{ insetInlineStart: `${v}%` }} />
       </span>
-      <bdi className="r319s-mono r319s-coursebar-pct" dir="ltr">{Math.round(v)}%</bdi>
+      <bdi className="r319s-mono r319s-coursebar-pct" dir="ltr">{formatPctValue(v, 0)}</bdi>
     </span>
   );
 }

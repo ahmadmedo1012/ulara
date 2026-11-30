@@ -78,10 +78,10 @@ describe('R319 · RulerGauge — the semester week math (W09/15)', () => {
     const meter = container.querySelector('[role="meter"]');
     expect(meter?.getAttribute('aria-valuetext')).toBe('أسبوع 9 من 15 · 60%');
     expect(meter?.getAttribute('aria-valuenow')).toBe('60');
-    expect(container.querySelector('.r319s-ruler-pct')?.textContent).toBe('60%');
+    expect(container.querySelector('.r319s-ruler-pct')?.textContent).toBe('60٪');
     /* r351 A2 (Q3): the prose caption retired — the % + W head carry
        the whole reading. */
-    expect(container.querySelector('.r319s-ruler-meta')?.textContent).toContain('60%');
+    expect(container.querySelector('.r319s-ruler-meta')?.textContent).toContain('60٪');
   });
 
   it('clamps honestly: before the term → W01, past the end → the last week, degenerate → a 1-week ruler', () => {
@@ -95,7 +95,7 @@ describe('R319 · RulerGauge — the semester week math (W09/15)', () => {
     const { container } = render(
       <RulerGauge startsAt={STARTS} endsAt={ENDS} progressPct={150} now={NOW} />,
     );
-    expect(container.querySelector('.r319s-ruler-pct')?.textContent).toBe('100%');
+    expect(container.querySelector('.r319s-ruler-pct')?.textContent).toBe('100٪');
     expect(container.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('100');
   });
 });
@@ -108,7 +108,7 @@ describe('R319 · CourseBar — the per-course hairline with the end-tick', () =
     expect(container.querySelector('.r319s-coursebar-tick')?.getAttribute('style')).toContain('62%');
     expect(container.querySelector('.r319s-coursebar-fill')?.getAttribute('style')).toContain('62%');
     expect(container.querySelector('.r319s-coursebar-code')?.textContent).toBe('CS-201');
-    expect(container.querySelector('.r319s-coursebar-pct')?.textContent).toBe('62%');
+    expect(container.querySelector('.r319s-coursebar-pct')?.textContent).toBe('62٪');
     expect(container.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('62');
   });
 

@@ -19,7 +19,7 @@ import { Icon } from '../../components/Icon';
 import { useMatrix, useGaps } from '../../hooks/useResources';
 import { courseIcon, courseTint } from '../../lib/courseMeta';
 import { countAr } from '../../lib/format';
-import { formatInt } from '../../utils/numbers';
+import { formatInt, formatPctValue } from '../../utils/numbers';
 /* ── r305-c (schedule family) imports — the only region agent 2-c edits above the components ── */
 import '../../styles/student/ds-core.css';
 import '../../styles/student/ds-schedule.css';
@@ -312,7 +312,7 @@ export default function MatrixPage() {
                   key={g.conceptId}
                   leading={<Icon icon={AlertCircle} size={16} style={{ color: 'var(--warning-ink)' }} />}
                   title={g.conceptName}
-                  meta={<>{g.courseName} · <Num className="font-mono">{formatInt(Math.round(g.level * 100))}%</Num> الآن</>}
+                  meta={<>{g.courseName} · <Num className="font-mono">{formatPctValue(g.level * 100, 0)}</Num> الآن</>}
                   to={g.recommendedLectureId ? `/student/lectures/${g.recommendedLectureId}` : undefined}
                   trailing={g.recommendedLectureId
                     ? <span className="btn outline sm pf-chip"><Icon icon={Play} size={13} />سدّ الفجوة</span>
@@ -480,7 +480,7 @@ export default function MatrixPage() {
                       {c.concepts.map((k) => {
                         const cls = levelClass(k.level, k.attempts);
                         const dimmed = filter !== 'all' && cls !== filter;
-                        const pctText = k.attempts > 0 ? `${formatInt(Math.round(k.level * 100))}%` : '—';
+                        const pctText = k.attempts > 0 ? formatPctValue(k.level * 100, 0) : '—';
                         const statusText = levelLabel(k.level, k.attempts);
                         const cellAria = `${k.name} — ${statusText}${k.attempts > 0 ? ` (${pctText})` : ''}`;
                         const titleBase = `${k.name} — ${statusText}${k.attempts > 0 ? ` (${pctText})` : ''}`;

@@ -56,7 +56,7 @@ import {
 import { ASSIGNMENT_KIND_LABEL, MATERIAL_TYPE_LABEL, gradeBand, GRADE_BANDS } from '../../lib/courseMeta';
 import { validatePdfFile, pdfUploadErrorMessage } from '../../lib/pdfUpload';
 import ResearchReviewPage from './ResearchReviewPage';
-import { formatDate, formatNum, formatPct1 } from '../../utils/numbers';
+import { formatDate, formatNum, formatPct1, formatPctValue } from '../../utils/numbers';
 import '../../styles/teacher/ds-core.css'; // R305 DS: §0 hr- primitives + §A tqd- deltas (mounted via .hr-scope)
 /* R341 D8 — the [nn] section-index register (.w11-idx, inner.css §W11):
  * the same gutter grammar the teacher dashboard's Card titles and the
@@ -800,13 +800,13 @@ export function GradesPage() {
       key: 'avg',
       label: 'متوسّط الدرجات',
       numeric: true,
-      render: (s) => <bdi>{formatPct1(s.avgGrade)}%</bdi>,
+      render: (s) => <bdi>{formatPctValue(s.avgGrade)}</bdi>,
     },
     {
       key: 'att',
       label: 'الحضور',
       numeric: true,
-      render: (s) => <bdi>{formatPct1(s.attendancePct)}%</bdi>,
+      render: (s) => <bdi>{formatPctValue(s.attendancePct)}</bdi>,
     },
     {
       key: 'band',
@@ -1527,7 +1527,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
                   <ProgressBar
                     value={progress}
                     showValue={false}
-                    label={`جارٍ رفع الملف… ${progress}%`}
+                    label={`جارٍ رفع الملف… ${formatPctValue(progress, 0)}`}
                     color="var(--accent)"
                   />
                 </div>
@@ -1822,13 +1822,13 @@ export function StudentsListPage() {
       key: 'att',
       label: 'الحضور',
       numeric: true,
-      render: (s) => <bdi>{formatPct1(s.attendancePct)}%</bdi>,
+      render: (s) => <bdi>{formatPctValue(s.attendancePct)}</bdi>,
     },
     {
       key: 'avg',
       label: 'المتوسّط',
       numeric: true,
-      render: (s) => <bdi>{formatPct1(s.avgGrade)}%</bdi>,
+      render: (s) => <bdi>{formatPctValue(s.avgGrade)}</bdi>,
     },
     {
       key: 'band',
@@ -2130,7 +2130,7 @@ export function PerformancePage() {
                   <div key={band.key} className={`tpg-dist-row${pct === 0 ? ' is-dim' : ''}`}>
                     <div className="tpg-dist-head">
                       <span className="tpg-dist-label">{band.label} (<bdi>{band.range}</bdi>)</span>
-                      <bdi className="tpg-dist-value">{formatPct1(pct)}%</bdi>
+                      <bdi className="tpg-dist-value">{formatPctValue(pct)}</bdi>
                     </div>
                     <ProgressBar
                       value={pct}
@@ -2478,7 +2478,7 @@ export function AssignmentsPage() {
         const ratioTone: 'green' | 'amber' | 'red' | undefined = days > 0
           ? (ratio > 0.5 ? 'green' : undefined)
           : (ratio > 0.5 ? 'green' : ratio > 0.25 ? 'amber' : 'red');
-        return <Badge color={ratioTone}>{Math.round(ratio * 100)}%</Badge>;
+        return <Badge color={ratioTone}>{formatPctValue(ratio * 100, 0)}</Badge>;
       },
     },
   ];

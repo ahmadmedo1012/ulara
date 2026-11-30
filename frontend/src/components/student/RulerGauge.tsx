@@ -23,6 +23,7 @@
  * term (end ≤ start / unparseable) degrades to a single-week ruler
  * rather than NaN.
  */
+import { formatPctValue } from '../../utils/numbers';
 
 const DAY_MS = 86_400_000;
 
@@ -117,7 +118,7 @@ export function RulerGauge({
         </span>
       </div>
       <span className="r319s-ruler-meta">
-        <bdi className="r319s-mono r319s-ruler-pct" dir="ltr">{Math.round(pct)}%</bdi>
+        <bdi className="r319s-mono r319s-ruler-pct" dir="ltr">{formatPctValue(pct, 0)}</bdi>
         {/* r351 A2 (Q3): the % + the W nn/nn mono head carry the whole
             reading; the prose caption retired. */}
       </span>

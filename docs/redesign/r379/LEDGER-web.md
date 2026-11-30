@@ -3,9 +3,37 @@
 Base: `origin/main bc527159` (verified at start).
 Worklist order: D05 → D06–D12 → WP5 crowding → Quality → Hygiene.
 
-NEXT: D06–D12 (carry-over batch landed, below).
+NEXT: D06–D09 + D11–D12 (D10 landed, below).
 
 ## Landed
+
+- **D10 one percent formatter** — `SHA: (this commit)` · files:
+  `frontend/src/utils/numbers.ts` (`formatPctValue` added: the ONE
+  value-scale formatter — house spelling «78.4٪», Latin digits, no
+  space, same clamp/round core as `formatPercent` via shared
+  `pctText`); unit pins in `tests/unit/numbers.test.ts`;
+  `frontend/src/lib/format.ts` (`formatPct` DELETED — the dual-glyph
+  drift source); `Sheet.tsx` KpiCell (percent units join TIGHT —
+  both «%» and «٪» — killing the orphan-sign «78.4 ٪» at the
+  primitive); `primitives/index.tsx` ProgressBar (now the one
+  formatter); CourseBar/RulerGauge + all visible `{x}%` sites
+  migrated (25 files: pdf, ai, curriculum, motion, student, owner,
+  quality, teacher, exams, institutional, plates, scan, library);
+  aria speech keeps the Latin "%" token (screen-reader spoken token,
+  not a visual-format defect).
+  Evidence: r376 sweep `/teacher/dashboard` + `/teacher/grades`
+  16 cells: P0 0 · P1 0, `percentOdd` class GONE (was 32 findings on
+  these routes); check-meta 0 findings.
+  Tests: glyph pins updated to the house spelling with identical
+  numeric values (R305 su. 4 files, ResultsPage-timeline 2,
+  TeacherPages band 1, materials-upload 2, r305a7-pdf 1,
+  student-family-final 1, CoursesPage-summary 1, OwnerPages 1,
+  QualityPages-rosters 3, e2e r319 4 specs incl. `.r319s-coursebar-pct`
+  ['100٪','62٪'] + '53%'+'45%').
+  Gates: `tsc -b` 0 · `eslint` 0 · full vitest (3,089; 11 glyph pins
+  fixed post-pass, 85/85 affected files green) · build 0 ·
+  bundle 860.3 KB PASS · tokens/design/zero-trace PASS ·
+  stylelint-gate GREEN · copy-lint 0.
 
 - **Review carry-overs** — `SHA: (this commit)` · files:
   `frontend/src/styles/shared/design.css` (duplicate `.r323d-section`

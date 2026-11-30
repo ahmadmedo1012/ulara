@@ -158,17 +158,13 @@ export function formatMmSs(sec: number): string {
 }
 
 /**
- * Percentage display — r148 (VLM-C VC-1/VC-2): a raw API float
- * (3 * 1.4 = 4.199999999999999) reached the papers table verbatim.
- * Percentages are user-facing data on many surfaces; every render
- * rounds to one decimal and strips float noise. Bilingual-safe: the
- * digits stay latn (platform numeric convention) with the Latin %
- * added by the caller so chips keep their own glyph.
+ * r379 D10 — the percent contract lives in `utils/numbers`
+ * (`formatPercent` / `formatPctValue`, the ONE formatter family). This
+ * module keeps no percent formatter of its own: the old bare-number
+ * `formatPct` returned digits and let every caller append its own glyph,
+ * which is how the spaced «78.4 ٪» drift shipped. Removed; callers use
+ * `formatPctValue` (house spelling, no space, Latin digits).
  */
-export function formatPct(value: number | null | undefined): string | null {
-  if (value == null || Number.isNaN(value)) return null;
-  return String(Math.round(value * 10) / 10);
-}
 
 /**
  * Arabic-script detection — the 15-j P0-1 guard. An API/JS message is

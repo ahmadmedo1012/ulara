@@ -222,7 +222,7 @@ describe('r299 — the matrix priority gaps ride the RowList anatomy', () => {
     expect(rowLink?.textContent).toContain('سدّ الفجوة');
     // the row carries the concept + the honest current level.
     expect(rowLink?.textContent).toContain('التحكم بالازدحام');
-    expect(rowLink?.textContent).toContain('45%');
+    expect(rowLink?.textContent).toContain('45٪');
   });
 
   it('a gap with no recommendation stays an honest non-link row with «لا توصية»', () => {

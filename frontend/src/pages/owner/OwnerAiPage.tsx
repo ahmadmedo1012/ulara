@@ -31,7 +31,7 @@ import { cartesianOptions, chartColors, useChartThemeKey } from '../../lib/chart
 import { useOwnerAiMetrics, type AiMetrics } from '../../hooks/useOwner';
 import { useAiConfig, useAiServiceStatus, useAiConnectionCheck } from '../../hooks/useResources';
 import { useReducedMotion } from '../../components/motion';
-import { formatNum } from '../../utils/numbers';
+import { formatNum, formatPctValue } from '../../utils/numbers';
 import { Icon } from '../../components/Icon';
 import { PlugZap, RefreshCw } from 'lucide-react';
 
@@ -87,7 +87,7 @@ function FeatureDetailSheet({
             <span className="owner-share-track" aria-hidden>
               <span className="owner-share-fill" style={{ inlineSize: `${share}%` }} />
             </span>
-            <bdi className="owner-num">{Math.round(share)}%</bdi>
+            <bdi className="owner-num">{formatPctValue(share, 0)}</bdi>
           </span>
         );
       },
@@ -310,7 +310,7 @@ export function OwnerAiPage() {
                 index: '03',
                 caption: 'SUCCESS',
                 label: 'معدّل النجاح',
-                value: `${Math.round(data.successRate)}%`,
+                value: formatPctValue(data.successRate, 0),
                 delta: data.successRate >= 90 ? 'تشغيل مستقرّ' : 'راجع الأعطال الأخيرة',
                 deltaTone: data.successRate >= 90 ? 'positive' : 'danger',
               },

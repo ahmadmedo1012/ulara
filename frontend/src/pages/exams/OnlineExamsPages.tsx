@@ -13,6 +13,7 @@ import {
   FileText, Hourglass, CalendarClock, ArrowLeft, Check,
   ListChecks, Info, BarChart3, Compass,
 } from 'lucide-react';
+import { formatPctValue } from '../../utils/numbers';
 import { Badge } from '../../components/primitives';
 import { StatStrip } from '../../components/primitives/Ledger';
 /* R321 B1a — the sheet-system kit: the frame + the patterns masthead
@@ -490,7 +491,7 @@ function ExamCard({ exam, canStart, actNow }: { exam: MyExam; canStart: boolean;
           {/* 22-c counted nouns — «N سؤال» broke the glossary for
               2 (سؤالان) and 3–10 (أسئلة); countAr speaks the forms. */}
           <span><Icon icon={ClipboardCheck} size={12} /> {countAr(exam.questionCount, ['سؤال', 'سؤالان', 'أسئلة', 'سؤالاً'])}</span>
-          <span>درجة النجاح <bdi className="font-mono">≥ {exam.passingScore}%</bdi></span>
+          <span>درجة النجاح <bdi className="font-mono">≥ {formatPctValue(exam.passingScore, 0)}</bdi></span>
           {/* 15-h P1-5 — an open-window exam carries its close deadline
               so the student knows how long they really have. */}
           {ws === 'open' && exam.closeAt && (
@@ -1304,7 +1305,7 @@ export function ExamTakerPage() {
                 </div>
                 <div className="oex-cover-cell">
                   <dt>درجة الاجتياز</dt>
-                  <dd>≥ <bdi className="font-mono">{listedExam.passingScore}%</bdi></dd>
+                  <dd>≥ <bdi className="font-mono">{formatPctValue(listedExam.passingScore, 0)}</bdi></dd>
                 </div>
                 <div className="oex-cover-cell">
                   <dt>نافذة التسليم</dt>

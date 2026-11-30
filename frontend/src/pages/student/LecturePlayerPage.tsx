@@ -31,7 +31,7 @@ import { useAuthStore } from '../../stores/auth.store';
 import { useIsNarrowLayout } from '../../hooks/useIsNarrowLayout';
 import { apiBaseURL } from '../../lib/api';
 import { countAr, formatMmSs } from '../../lib/format';
-import { formatInt } from '../../utils/numbers';
+import { formatInt, formatPctValue } from '../../utils/numbers';
 /* R305-A5 (the reference): the shared student vocabulary + this family's sheet.
  * The video/progress/checkpoint logic is untouched — this pass only
  * refines the surfaces around it. */
@@ -739,7 +739,7 @@ export default function LecturePlayerPage() {
           <div className="lecture-progress flex flex-col gap-2">
             <div className="lecture-progress-head flex items-center justify-between gap-2">
               <span className="text-sm text-muted">تقدّم المشاهدة</span>
-              <span className="lecture-progress-value font-mono">{watchPct}%</span>
+              <span className="lecture-progress-value font-mono">{formatPctValue(watchPct, 0)}</span>
             </div>
             <div
               className="lecture-progress-track"

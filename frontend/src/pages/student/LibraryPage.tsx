@@ -18,9 +18,9 @@ import {
   type ResearchSearchHit, type Book, type MyLoan,
 } from '../../hooks/useResources';
 import { courseTint } from '../../lib/courseMeta';
-import { countAr, formatPct, apiErrorMessage, formatDateAr } from '../../lib/format';
+import { countAr, apiErrorMessage, formatDateAr } from '../../lib/format';
 import { toast } from '../../lib/toast';
-import { formatDate, formatInt, formatNum } from '../../utils/numbers';
+import { formatDate, formatInt, formatNum, formatPctValue } from '../../utils/numbers';
 import {
   PageFrame, PageHeader, RowList, RowItem, FilterBar,
 } from '../../components/patterns';
@@ -1098,10 +1098,10 @@ function ResearchHitRow({ paper, hit }: {
 
         <div className="rs-row-meta">
           {paper.plagiarismPct != null && (
-            <span>انتحال: <bdi className="font-mono">{formatPct(paper.plagiarismPct)}%</bdi></span>
+            <span>انتحال: <bdi className="font-mono">{formatPctValue(paper.plagiarismPct)}</bdi></span>
           )}
           {paper.aiContentPct != null && (
-            <span>ذكاء اصطناعي: <bdi className="font-mono">{formatPct(paper.aiContentPct)}%</bdi></span>
+            <span>ذكاء اصطناعي: <bdi className="font-mono">{formatPctValue(paper.aiContentPct)}</bdi></span>
           )}
           {(paper.plagiarismPct != null || paper.aiContentPct != null) && (
             <span>محاكاة</span>

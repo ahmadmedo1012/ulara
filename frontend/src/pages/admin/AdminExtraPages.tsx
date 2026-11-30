@@ -575,7 +575,7 @@ export function AdminDigitalPage() {
         items={[
           { index: '01', caption: 'ACCOUNTS', label: 'إجمالي الحسابات', value: q.data?.totalUsers ?? 0, empty: q.isPending || q.isError },
           { index: '02', caption: 'ACTIVE', label: 'حسابات نشطة', value: q.data?.activeUsers ?? 0, empty: q.isPending || q.isError },
-          { index: '03', caption: 'ADOPTION', label: 'نسبة التبنّي', value: q.data?.adoptionPct ?? 0, unit: '%', empty: q.isPending || q.isError },
+          { index: '03', caption: 'ADOPTION', label: 'نسبة التبنّي', value: q.data?.adoptionPct ?? 0, unit: '٪', empty: q.isPending || q.isError },
           { index: '04', caption: 'MATERIALS', label: 'ملفات تعليمية مرفوعة', value: q.data?.materialsUploaded ?? 0, empty: q.isPending || q.isError },
         ]}
       />

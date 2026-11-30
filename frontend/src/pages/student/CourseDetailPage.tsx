@@ -27,7 +27,7 @@ import { useOfferingFull, selectNextLecture, pendingCheckpoints } from '../../ho
 import { useEntityPageTitle } from '../../components/layout/AppShell';
 import { materialHref } from '../../lib/materialHref';
 import { countAr, formatDateAr, WEEKDAY_NAMES_AR } from '../../lib/format';
-import { formatInt } from '../../utils/numbers';
+import { formatInt, formatPctValue } from '../../utils/numbers';
 import { courseTint, ASSIGNMENT_KIND_LABEL, MATERIAL_TYPE_LABEL, type AssignmentKind, type MaterialType } from '../../lib/courseMeta';
 /* R305-A5 (the reference): the shared student vocabulary + this family's sheet. */
 import '../../styles/student/ds-core.css';
@@ -292,7 +292,7 @@ export default function CourseDetailPage() {
       key: 'weight',
       label: 'الوزن',
       numeric: true,
-      render: (a) => <>{formatInt(a.weight)}%</>,
+      render: (a) => <>{formatPctValue(a.weight, 0)}</>,
     },
     {
       key: 'due',
@@ -352,7 +352,7 @@ export default function CourseDetailPage() {
           </p>
           <div className="course-hero-progress-head flex items-center justify-between gap-2">
             <span className="course-hero-progress-label text-sm text-muted">تقدّمك في المنهج</span>
-            <span className="course-hero-progress-value font-mono">{progressValue}%</span>
+            <span className="course-hero-progress-value font-mono">{formatPctValue(progressValue, 0)}</span>
           </div>
           <ProgressBar value={lecProgress} color={tint} showValue={false} ariaLabel="نسبة إكمال محاضرات المقرر" />
           <div className="course-hero-progress-note text-sm text-muted">

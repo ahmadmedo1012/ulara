@@ -44,8 +44,8 @@ import {
 /* T-24: pageList + TablePaginationFooter live in their own leaf module
  * now (was AdminGovernancePages ↔ AdminPages cycle — deadcode baseline). */
 import { TablePaginationFooter, PAPER_UNIT } from './TablePaginationFooter';
-import { countAr, formatPct, formatRelativeArShort } from '../../lib/format';
-import { formatNum } from '../../utils/numbers';
+import { countAr, formatRelativeArShort } from '../../lib/format';
+import { formatNum, formatPctValue } from '../../utils/numbers';
 // R320 §B (c1-RENAME): the ADMIN dashboard's title/breadcrumb root is
 // «لوحة إدارة المؤسسة» — consumed from the ONE shared role-label source
 // (lib/roleLabels.ts + backend twin), never a literal that can drift.
@@ -1256,7 +1256,7 @@ export function AdminReportsPage() {
       render: (p) => (
         /* r148 (VLM-C VC-1): تنسيق دفاعي — عشري JS الخام (4.1999…)
          * وصل الجدول حرفيًا من حاصل ضرب عائم في الواجهة الخلفية. */
-        p.plagiarismPct != null ? <bdi>{formatPct(p.plagiarismPct)}%</bdi> : '—'
+        p.plagiarismPct != null ? <bdi>{formatPctValue(p.plagiarismPct)}</bdi> : '—'
       ),
     },
     {

@@ -27,6 +27,7 @@
  * paper ground, the hairline frame, and the fragment inset with the
  * sheet's own margins. The data-plate id is the render-plates key. */
 import { StatLine } from '../components/patterns';
+import { formatPctValue } from '../utils/numbers';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { AlertRow, Badge, MetricCard, Pill, ProgressBar } from '../components/primitives';
 import { ART_KEYS } from '@shared/art/manifest';
@@ -263,7 +264,7 @@ function FragmentMatrix() {
           <div className="plate-mxrow" role="listitem" key={name}>
             <span className="plate-mxlabel">{name}</span>
             <ProgressBar value={pct} label={name} />
-            <span className="plate-mono plate-mxval">{pct}%</span>
+            <span className="plate-mono plate-mxval">{formatPctValue(pct)}</span>
           </div>
         ))}
       </div>

@@ -108,11 +108,36 @@ export function formatPct1(val: number | string | null | undefined): string {
  * Out-of-range input is clamped rather than printed: a NaN/undefined/∞ from
  * an API must never reach the screen, and 1.02 (a rounding artifact from a
  * progress bar) must read «100٪», not «102٪».
+ *
+ * r379 D10 — this + `formatPctValue` below are the ONE percent formatter
+ * family (one rounding/clamping core, `pctText`): «62٪» — Latin digits, no
+ * space, the sign tight after the number. Every visible percent in the
+ * product renders through this family (ProgressBar included); aria speech
+ * keeps the Latin "%" token (screen readers speak it). The bare-number
+ * `formatPct1` stays only for callers that still need the numeral alone
+ * (tests + a few internal comparisons) — it never renders a percent
+ * on its own anymore.
  */
+function pctText(pct: number, digits: number): string {
+  const clean = Math.min(100, Math.max(0, pct));
+  return `${formatNum(clean, { maximumFractionDigits: digits, minimumFractionDigits: 0 })}٪`;
+}
+
 export function formatPercent(fraction: number | null | undefined, digits = 0): string {
   if (fraction == null || !Number.isFinite(fraction)) return '';
-  const pct = Math.min(100, Math.max(0, fraction * 100));
-  return `${formatNum(pct, { maximumFractionDigits: digits, minimumFractionDigits: 0 })}٪`;
+  return pctText(fraction * 100, digits);
+}
+
+/**
+ * r379 D10 — the value-scale twin of `formatPercent` (the data is already
+ * 0–100, no multiplication). Same house spelling, same clamps, same
+ * no-space Latin-digit contract: 78.4 → «78.4٪», 1.02 → «100٪».
+ * `digits` defaults to 1 (the `formatPct1` precision); pass 0 where the
+ * surface always showed whole percents (meter readouts).
+ */
+export function formatPctValue(value: number | null | undefined, digits = 1): string {
+  if (value == null || !Number.isFinite(value)) return '';
+  return pctText(value, digits);
 }
 
 /**

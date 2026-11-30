@@ -160,8 +160,10 @@ const DELTA_TONE: Record<KpiTone, string | undefined> = {
 };
 
 function KpiCell({ item }: { item: KpiItem }) {
-  /* '%' joins tight (80%); real-word units keep the space (6 مقرر). */
-  const unitSep = item.unit === '%' ? '' : ' ';
+  /* r379 D10: percent units join tight (80٪ / 80%); real-word units keep
+     the space (6 مقرر). A space before ٪ is the orphan-sign defect the
+     r376 sweep flags — it must never come back. */
+  const unitSep = item.unit === '%' || item.unit === '٪' ? '' : ' ';
   const valueNode =
     typeof item.value === 'number' ? (
       <>

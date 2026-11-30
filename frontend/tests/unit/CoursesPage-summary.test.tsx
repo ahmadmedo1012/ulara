@@ -210,7 +210,7 @@ describe('StudentCoursesPage — a 0% course shows the progress affordance (r173
     expect(bars[1]!.getAttribute('aria-valuenow')).toBe('62');
     // The mono % readouts — the row's data voice (one per bar).
     const pcts = bars.map((b) => b.querySelector('.r319s-coursebar-pct')?.textContent);
-    expect(pcts).toEqual(['0%', '62%']);
+    expect(pcts).toEqual(['0٪', '62٪']);
     // The end-tick sits at the exact value on both rows (0% and 62%).
     const ticks = bars.map((b) => b.querySelector<HTMLElement>('.r319s-coursebar-tick')?.style.insetInlineStart);
     expect(ticks).toEqual(['0%', '62%']);

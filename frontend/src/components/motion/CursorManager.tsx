@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { formatPctValue } from '../../utils/numbers';
 import { useReducedMotion } from './useReducedMotion';
 import {
   desktopCursorAllowed,
@@ -197,7 +198,7 @@ export function CursorManager({ suspended = false }: CursorManagerProps): JSX.El
         if (readout) {
           const vw = window.innerWidth || 1;
           const vh = window.innerHeight || 1;
-          readout.textContent = `${Math.round((cx / vw) * 100)}% · ${Math.round((cy / vh) * 100)}%`;
+          readout.textContent = `${formatPctValue((cx / vw) * 100, 0)} · ${formatPctValue((cy / vh) * 100, 0)}`;
         }
       }
 

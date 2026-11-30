@@ -217,7 +217,7 @@ describe('ResultsPage — آخر الواجبات المقيَّمة (score + fe
     // rides the KPI strip + the chart's sr-only table, so both are
     // matched as sets.
     expect(screen.getByText('8 / 10')).toBeTruthy();
-    expect(screen.getAllByText('80%').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('80٪').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/واجب تحليل الخوارزميات/)).toBeTruthy();
     // …the teacher's feedback, inline…
     expect(screen.getByText(/ملاحظة الأستاذ: راجع الحالة الحدّية الثالثة\./)).toBeTruthy();
@@ -276,7 +276,7 @@ describe('ResultsPage — legacy payload degradation', () => {
     // integration: the title span also carries the r164-a band chip,
     // so match the row span then pin its full text).
     const legacyRow = screen.getByText(/واجب قديم/).closest('span');
-    expect(legacyRow?.textContent).toContain('70%');
+    expect(legacyRow?.textContent).toContain('70٪');
     expect(legacyRow?.textContent).toContain('جيّد');
     expect(screen.queryByText(/ملاحظة الأستاذ/)).toBeNull();
   });

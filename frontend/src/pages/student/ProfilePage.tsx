@@ -34,7 +34,7 @@ import '../../styles/student/ds-supplemental.css';
  * their pinned registers). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
-import { formatNum } from '../../utils/numbers';
+import { formatNum, formatPctValue } from '../../utils/numbers';
 import { countAr } from '../../lib/format';
 /* R319 C1-C — visible-text hygiene on data-field values (§B2): the
    same sanitizer the dashboard header rides — placeholder test names
@@ -241,7 +241,7 @@ export default function ProfilePage() {
                 (.r305p-hero-meter-value) so contrast holds in both
                 themes, and the BAR keeps the base tokens (graphic,
                 redundant with the % above it). */}
-            <span className="r305p-hero-meter-value">{completeness}%</span>
+            <span className="r305p-hero-meter-value">{formatPctValue(completeness, 0)}</span>
           </div>
           <ProgressBar
             value={completeness}

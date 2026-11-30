@@ -9,7 +9,7 @@ import { useAuthStore } from '../../stores/auth.store';
 import { toast } from '../../lib/toast';
 import { countAr } from '../../lib/format';
 import { normalizeArabicSearch } from '../../lib/search';
-import { formatInt } from '../../utils/numbers';
+import { formatInt, formatPctValue } from '../../utils/numbers';
 import { classifyPdfLoadError } from './loadError';
 import { applySearchMarks, scanPageItems } from './searchFold';
 // pdfjs-dist v4 ships ESM; only three exports are used here
@@ -926,7 +926,7 @@ export default function PdfViewer({ src, title, fill = true, controlRef, onPageC
     }
   }, [src, isDownloading]);
 
-  const scaleLabel = scale === 'fit-width' ? 'ملاءمة' : `${Math.round(scale * 100)}%`;
+  const scaleLabel = scale === 'fit-width' ? 'ملاءمة' : formatPctValue(scale * 100, 0);
   const numPages = doc?.numPages ?? 1;
 
   /* r305-a7 — honest byte progress from pdf.js's loading events:
@@ -936,7 +936,7 @@ export default function PdfViewer({ src, title, fill = true, controlRef, onPageC
       ? Math.min(100, Math.round((progress.loaded / progress.total) * 100))
       : null;
   const progressLabel = !progress || progress.loaded <= 0 ? null : progressPct !== null
-    ? `جارٍ تحميل المستند… ${formatInt(progressPct)}%`
+    ? `جارٍ تحميل المستند… ${formatPctValue(progressPct, 0)}`
     : `جارٍ تحميل المستند… ${formatInt(Math.floor(progress.loaded / 1024))} كيلوبايت`;
   /* Total occurrences across all hit pages (the per-page counts the
      walk reports) — rendered as its own chip, separate from the

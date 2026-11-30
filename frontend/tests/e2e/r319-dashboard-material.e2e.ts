@@ -71,7 +71,7 @@ for (const theme of THEMES) {
       await expect(ruler.locator('.r319s-ruler-tick')).toHaveCount(16);
       // The API's percentage as quiet mono meta (replaces the old
       // «X% من الفصل مضى» prose line).
-      await expect(ruler.locator('.r319s-ruler-meta')).toContainText('45%');
+      await expect(ruler.locator('.r319s-ruler-meta')).toContainText('45٪');
       // r351 A2 (Q3): the prose caption retired — the % + W head
       // carry the whole reading.
       // The meter contract for assistive tech.

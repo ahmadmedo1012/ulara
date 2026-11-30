@@ -258,7 +258,7 @@ describe('PdfViewer — honest load progress tied to pdf.js events', () => {
     // before that chain lands races the no-op optional call.
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     await act(async () => { task.onProgress?.({ loaded: 45, total: 100 }); });
-    expect(await screen.findByText('جارٍ تحميل المستند… 45%')).toBeInTheDocument();
+    expect(await screen.findByText('جارٍ تحميل المستند… 45٪')).toBeInTheDocument();
 
     // Unknown total → the transferred-KiB register (platform numerals).
     await act(async () => { task.onProgress?.({ loaded: 2048, total: 0 }); });

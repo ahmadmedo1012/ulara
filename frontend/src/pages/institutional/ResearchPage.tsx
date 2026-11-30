@@ -13,6 +13,7 @@ import {
   InstSection, InstStates, InstSelect, type InstColumn,
   type InstField, type InstFormValues,
 } from './scaffold';
+import { formatPctValue } from '../../utils/numbers';
 import { KpiBand } from '../../components/patterns';
 import {
   useMyCapabilities, useOrgUnitTree, usePeople, useResearchOutputs, useResearchProject, useResearchProjects, useInstActions } from '../../hooks/institutional/queries';
@@ -369,7 +370,7 @@ export function InstitutionResearchDetailPage() {
                     label: `${RESEARCH_MEMBER_ROLE_LABELS[m.role]} — ${m.person?.fullNameAr ?? m.personId}`,
                     value: (
                       <span className="inst-actions">
-                        {m.allocationPct != null && <span className="inst-tree-kind">تفرغ {m.allocationPct}%</span>}
+                        {m.allocationPct != null && <span className="inst-tree-kind">تفرغ {formatPctValue(m.allocationPct)}</span>}
                         <span className="inst-tree-kind">من {formatDate(m.joinedAt)}</span>
                         {canManage && (
                           <button type="button" className="btn ghost sm" aria-label="إزالة العضو" disabled={busy} onClick={() => removeMember(m.personId)}>

@@ -160,7 +160,7 @@ beforeEach(() => {
 describe('OwnerAiPage — KPI rounding (6A10-3)', () => {
   it('rounds successRate and avgLatencyMs to whole numbers (97.4→97, 812.6→813)', async () => {
     renderPage(<OwnerAiPage />);
-    expect(await screen.findByText('97%')).toBeInTheDocument();
+    expect(await screen.findByText('97٪')).toBeInTheDocument();
     expect(screen.getByText('813ms')).toBeInTheDocument();
     // The tenth-precision raw values never render.
     expect(screen.queryByText('97.4%')).toBeNull();

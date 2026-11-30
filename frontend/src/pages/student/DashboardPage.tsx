@@ -31,7 +31,7 @@ import {
 } from '../../hooks/useResources';
 import { EXAM_KIND_LABEL, courseIcon, courseTint } from '../../lib/courseMeta';
 import { countAr } from '../../lib/format';
-import { formatInt, formatNum, formatDate, formatTime } from '../../utils/numbers';
+import { formatInt, formatNum, formatDate, formatTime, formatPctValue } from '../../utils/numbers';
 /* R319 C1-C — the visible-text hygiene layer (§B2 seed leaks + §E-10):
    no raw revision codes, no placeholder test names, ONE numeral system
    (Latin), real ar-LY dates, <bdi> on every mixed run. */
@@ -417,7 +417,7 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
         <div className="dash-resume-main">
           <span className="dash-resume-eyebrow r305s-eyebrow">{focus.started ? 'تابع' : 'الخطوة التالية'}</span>
           <span className="dash-resume-course-name">{focus.title}</span>
-          <span className="dash-resume-lecture">مسار التطوير الذاتي · {focus.started ? <>أنجزت <Num>{formatInt(focus.progressPct)}%</Num> من دروسه</> : 'سجّلت فيه ولم تبدأه بعد'}</span>
+          <span className="dash-resume-lecture">مسار التطوير الذاتي · {focus.started ? <>أنجزت <Num>{formatPctValue(focus.progressPct, 0)}</Num> من دروسه</> : 'سجّلت فيه ولم تبدأه بعد'}</span>
           {/* P2.5 — the same drafting ruler on the training arm (0 stays
               the honest empty register for an unstarted track). */}
           <div className="dash-resume-progress">
@@ -760,7 +760,7 @@ export default function StudentDashboardPage() {
     {
       label: 'نسبة الحضور',
       value: d.kpi.attendancePct !== null ? <CountIn value={d.kpi.attendancePct} /> : '—',
-      unit: '%',
+      unit: '٪',
       delta: d.kpi.attendancePct !== null
         ? d.kpi.attendancePct >= 80 ? 'فوق الحد' : d.kpi.attendancePct >= 60 ? 'قريب من الحد' : 'تحت الحد'
         : 'لا سجلات',
@@ -784,7 +784,7 @@ export default function StudentDashboardPage() {
     {
       label: 'إنجاز المقرّرات',
       value: d.kpi.courseCount > 0 ? <CountIn value={courseProgressPct} /> : '—',
-      unit: '%',
+      unit: '٪',
       delta: d.kpi.courseCount > 0
         ? countAr(d.kpi.courseCount, ['مقرّر نشط واحد', 'مقرّران نشطان', 'مقرّرات نشطة', 'مقررًا نشطًا'])
         : 'لا مقرّرات',
@@ -1006,7 +1006,7 @@ export default function StudentDashboardPage() {
                       to={`/student/lectures/${g.recommendedLectureId}`}
                       leading={<Icon icon={AlertCircle} size={16} className="text-warning-ink" />}
                       title={g.conceptName}
-                      meta={<>{g.courseName} · <Num className="dash-gap-pct">{formatInt(Math.round(g.level * 100))}%</Num></>}
+                      meta={<>{g.courseName} · <Num className="dash-gap-pct">{formatPctValue(g.level * 100, 0)}</Num></>}
                       trailing={
                         <span className="dash-gap-side">
                           <MasteryCells
@@ -1022,7 +1022,7 @@ export default function StudentDashboardPage() {
                       key={g.conceptId}
                       leading={<Icon icon={AlertCircle} size={16} className="text-warning-ink" />}
                       title={g.conceptName}
-                      meta={<>{g.courseName} · <Num className="dash-gap-pct">{formatInt(Math.round(g.level * 100))}%</Num></>}
+                      meta={<>{g.courseName} · <Num className="dash-gap-pct">{formatPctValue(g.level * 100, 0)}</Num></>}
                       trailing={
                         <span className="dash-gap-side">
                           {/* P2.5 — the concept's mastery as the 0–4 cell

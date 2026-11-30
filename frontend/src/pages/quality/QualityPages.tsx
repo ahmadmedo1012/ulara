@@ -33,7 +33,7 @@ import { Icon } from '../../components/Icon';
 import { api, unwrap } from '../../lib/api';
 import { formatRelativeArShort, WEEKDAY_NAMES_AR, countAr } from '../../lib/format';
 import '../../styles/training.css'; // .filter-pill family (D11 css split, 12-15)
-import { formatDate, formatNum, formatPct1 } from '../../utils/numbers';
+import { formatDate, formatNum, formatPctValue } from '../../utils/numbers';
 // R304: the teacher & quality family sheet (tq-/tpg-/qlt-/exa-/oex-/cur-)
 // — the quality sector's qlt-* rules consolidated there, and the roster
 // toolbar migrated OFF the borrowed .admin-students-* chrome onto the
@@ -502,7 +502,7 @@ export function QualityDashboardPage() {
               caption: 'ATTENDANCE',
               label: 'معدل الحضور',
               value: Math.round(attendance.presentRate),
-              unit: '%',
+              unit: '٪',
               delta: countAr(attendance.total, ['سجل واحد', 'سجلان', 'سجلات', 'سجلاً']),
               deltaTone: attendance.presentRate >= 75 ? 'positive' : attendance.presentRate >= 60 ? 'neutral' : 'danger',
               to: '/quality/courses?metric=attendance',
@@ -511,7 +511,7 @@ export function QualityDashboardPage() {
               index: '05',
               caption: 'RESEARCH',
               label: 'بحوث مكتملة',
-              value: `${Math.round(paperProgress)}%`,
+              value: formatPctValue(paperProgress, 0),
               delta: paperTotal > 0 ? `${formatNum(paperDone)} من ${formatNum(paperTotal)} بحثًا` : 'لا بحوث بعد',
             },
           ]}
@@ -628,7 +628,7 @@ export function QualityDashboardPage() {
               <div className="flex-col gap-4">
                 <ProgressBar value={attendance.presentRate} label="حضور" ariaLabel="نسبة الحضور" color="var(--success)" />
                 <p className="text-sm text-muted">
-                  تأخير <bdi>{Math.round(attendance.lateRate)}%</bdi> · غياب <bdi>{Math.round(attendance.absentRate)}%</bdi>
+                  تأخير <bdi>{formatPctValue(attendance.lateRate, 0)}</bdi> · غياب <bdi>{formatPctValue(attendance.absentRate, 0)}</bdi>
                 </p>
                 <p className="text-xs text-subtle">
                   كل السجلات تقريباً بوضع واحد؛ يظهر المخطط الدائريّ فور تنوّع حالات الحضور.
@@ -906,13 +906,13 @@ export function QualityCoursesPage() {
                         <td className="tbl-num" data-label={metricLabel}>
                           {mv == null
                             ? <span className="hr-chip">لا بيانات</span>
-                            : <span className="hr-chip" data-tone={completionChipTone(mv)}><bdi>{Math.round(mv)}%</bdi></span>}
+                            : <span className="hr-chip" data-tone={completionChipTone(mv)}><bdi>{formatPctValue(mv, 0)}</bdi></span>}
                         </td>
                       )}
                       <td data-label="اكتمال المحتوى">
                         {score === 0
                           ? <span className="hr-chip">لا محتوى بعد</span>
-                          : <span className="hr-chip" data-tone={tone}><bdi>{score}%</bdi></span>}
+                          : <span className="hr-chip" data-tone={tone}><bdi>{formatPctValue(score, 0)}</bdi></span>}
                       </td>
                     </tr>
                   );
@@ -1261,7 +1261,7 @@ export function QualityProfessorsPage() {
                     <td data-label="الالتزام">
                       <div className="q-compliance">
                         <ProgressBar value={t.compliance} showValue={false} ariaLabel={`التزام د. ${t.firstName} ${t.lastName}`} />
-                        <span className="hr-chip" data-tone={compTone}><bdi>{formatPct1(t.compliance)}%</bdi></span>
+                        <span className="hr-chip" data-tone={compTone}><bdi>{formatPctValue(t.compliance)}</bdi></span>
                       </div>
                     </td>
                   </tr>
@@ -1370,7 +1370,7 @@ export function QualityEngagementPage() {
             caption: 'ATTENDANCE',
             label: 'معدل الحضور',
             value: Math.round(attendance.presentRate),
-            unit: '%',
+            unit: '٪',
             delta: countAr(attendance.total, ['سجل واحد', 'سجلان', 'سجلات', 'سجلاً']),
             deltaTone: attendance.presentRate >= 75 ? 'positive' : attendance.presentRate >= 60 ? 'neutral' : 'danger',
             to: '/quality/courses?metric=attendance',
@@ -1380,7 +1380,7 @@ export function QualityEngagementPage() {
             caption: 'COMPLETION',
             label: 'إكمال المحاضرات',
             value: Math.round(videos.completionRate),
-            unit: '%',
+            unit: '٪',
             delta: countAr(videos.completedLectures, ['محاضرة مكتملة', 'محاضرتان مكتملتان', 'محاضرات مكتملة', 'محاضرة مكتملة']),
             to: '/quality/courses?metric=completion',
           },
@@ -1389,7 +1389,7 @@ export function QualityEngagementPage() {
             caption: 'ENROLLMENT',
             label: 'معدل التسجيل',
             value: Math.round(enrollmentRate),
-            unit: '%',
+            unit: '٪',
             delta: countAr(d.enrollments, ['تسجيل واحد', 'تسجيلان', 'تسجيلات', 'تسجيلاً']),
           },
           {
@@ -1654,7 +1654,7 @@ export function QualityCurriculumPage() {
                       <>
                         <div className="q-dept-stat">
                           <span>{countAr(d.courses.length, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}</span>
-                          <span>متوسط الاكتمال <bdi>{deptAvg}%</bdi></span>
+                          <span>متوسط الاكتمال <bdi>{formatPctValue(deptAvg, 0)}</bdi></span>
                         </div>
                         {/* 4C-b: the heatmap retires for oversight ROWS —
                             identity leading (name + mono code), the honest
@@ -1692,7 +1692,7 @@ export function QualityCurriculumPage() {
                                   </div>
                                 </div>
                                 <div className="qlt-course-side">
-                                  <span className="qlt-course-pct"><bdi>{formatPct1(completion)}%</bdi></span>
+                                  <span className="qlt-course-pct"><bdi>{formatPctValue(completion)}</bdi></span>
                                   <span className="hr-chip" data-tone={lvl === 'strong' ? 'ok' : lvl === 'weak' ? 'warn' : 'danger'}>
                                     {LEVEL_LABEL[lvl]}
                                   </span>

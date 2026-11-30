@@ -15,6 +15,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CircleStop, FileVideo, Link2, UploadCloud } from 'lucide-react';
+import { formatPctValue } from '../../utils/numbers';
 import { uploadLectureVideo, validateVideoFile } from '../../lib/videoUpload';
 
 export type VideoSourceMode = 'url' | 'upload';
@@ -149,7 +150,7 @@ export function VideoUploadField({
                 />
               </div>
               <span className="vid-up-pct">
-                {pct}%{partLabel ? ` · ${partLabel}` : ''}
+                {formatPctValue(pct, 0)}{partLabel ? ` · ${partLabel}` : ''}
               </span>
               <button
                 type="button"

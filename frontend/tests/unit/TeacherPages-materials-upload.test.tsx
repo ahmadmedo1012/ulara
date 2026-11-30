@@ -133,11 +133,11 @@ describe('MaterialFormModal (file mode) — determinate progress (r164-h)', () =
     // In flight → the bar renders at 0% until bytes report back.
     mocks.uploadMaterial.isPending = true;
     rerender(<MemoryRouter><MaterialsPage /></MemoryRouter>);
-    expect(screen.getByText('جارٍ رفع الملف… 0%')).toBeInTheDocument();
+    expect(screen.getByText('جارٍ رفع الملف… 0٪')).toBeInTheDocument();
 
     // A progress event drives the bar — real bytes, not a fake spinner.
     act(() => payload.onUploadProgress?.(50));
-    expect(screen.getByText('جارٍ رفع الملف… 50%')).toBeInTheDocument();
+    expect(screen.getByText('جارٍ رفع الملف… 50٪')).toBeInTheDocument();
   });
 });
 

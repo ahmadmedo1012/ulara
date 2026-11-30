@@ -8,7 +8,7 @@ import { Plus } from 'lucide-react';
 import { PageFrame, PageHeader } from '../../components/patterns';
 import { api, unwrap } from '../../lib/api';
 import { toast } from '../../lib/toast';
-import { formatDate, formatPct1 } from '../../utils/numbers';
+import { formatDate, formatPctValue } from '../../utils/numbers';
 
 import { serverError, StatusFlag,
   InstFilters, InstFormDialog, InstPagedTable, InstSection, InstSelect,
@@ -132,7 +132,7 @@ export function InstitutionTrainingPage() {
     { head: 'الحالة', cell: (p) => <StatusFlag value={p.status} labels={PLACEMENT_STATUS_LABELS} /> },
     {
       head: 'التقييم', mobileHidden: true, numeric: true,
-      cell: (p) => (p.evaluationScore != null ? `${formatPct1(p.evaluationScore)}%` : '—'),
+      cell: (p) => (p.evaluationScore != null ? `${formatPctValue(p.evaluationScore)}` : '—'),
     },
     {
       head: 'إجراءات', mobileHidden: true,

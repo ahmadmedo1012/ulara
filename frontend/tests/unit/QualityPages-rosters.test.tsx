@@ -171,7 +171,7 @@ describe('QualityCoursesPage — mobile collapse + honest completion (A8 P1-1, P
     expect(screen.getByText('لا محتوى بعد')).toBeInTheDocument();
     expect(screen.queryByText('0%')).toBeNull();
     // The rich offering keeps its colored percentage.
-    expect(screen.getByText('100%')).toBeInTheDocument();
+    expect(screen.getByText('100٪')).toBeInTheDocument();
   });
 });
 
@@ -213,7 +213,7 @@ describe('QualityCoursesPage — ?metric= drill-down (5-B4, 5-A8 §5 row 11)', (
 
     // 100% for the counted offering (metric + completion columns); an
     // honest neutral «لا بيانات» for the null one (never a fake 0/100%).
-    expect(screen.getAllByText('100%').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('100٪').length).toBeGreaterThan(0);
     expect(screen.getByText('لا بيانات')).toBeInTheDocument();
 
     // The reset affordance returns to the full roster (no metric param).

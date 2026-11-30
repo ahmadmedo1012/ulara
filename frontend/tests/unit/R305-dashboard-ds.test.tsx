@@ -332,7 +332,7 @@ describe('R305 — the chip register on statuses', () => {
     // (the same real payload: level 0.35 → 35%, western digits from
     // formatInt, never reformatted by the page).
     const pct = container.querySelector('.dash-gap-pct');
-    expect(pct?.textContent).toBe('35%');
+    expect(pct?.textContent).toBe('35٪');
   });
 });
 

@@ -1,6 +1,6 @@
 import { ShieldCheck, Bot as BotIcon, Info } from 'lucide-react';
 import { Icon } from '../Icon';
-import { formatPct } from '../../lib/format';
+import { formatPctValue } from '../../utils/numbers';
 
 /**
  * ScanResults — the plagiarism/AI-check presentation (r199, 4B family).
@@ -82,14 +82,14 @@ function Cell({
       ) : (
         <>
           <span className={`rs-scan-value is-${tier}`}>
-            <bdi>{formatPct(pct) ?? '—'}%</bdi>
+            <bdi>{formatPctValue(pct) || '—'}</bdi>
           </span>
           <Meter pct={pct ?? 0} tier={tier} threshold={threshold} />
           <span className="rs-scan-note">
             {tier === 'ok' ? (
-              <>{TIER_NOTE[tier]} (أقل من {threshold}%)</>
+              <>{TIER_NOTE[tier]} (أقل من {formatPctValue(threshold, 0)})</>
             ) : (
-              <>{TIER_NOTE[tier]} {threshold}%</>
+              <>{TIER_NOTE[tier]} {formatPctValue(threshold, 0)}</>
             )}
           </span>
         </>

@@ -69,6 +69,7 @@ import { useAuthStore } from '../../stores/auth.store';
 import type { AppRole } from '../../stores/auth.store';
 import { toast } from '../../lib/toast';
 import { countAr, formatDateTimeAr, formatRelativeArShort } from '../../lib/format';
+import { formatPctValue } from '../../utils/numbers';
 import { api, unwrap } from '../../lib/api';
 import {
   useMyPermissions, useQuestionBank, useQuestionCategories, useExamTemplates,
@@ -2317,7 +2318,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
                 {countAr(template.durationMin, ['دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة'])}
               </DetailLine>
               <DetailLine label="درجة النجاح">
-                <bdi>{template.passingScore}%</bdi>
+                <bdi>{formatPctValue(template.passingScore, 0)}</bdi>
               </DetailLine>
               <DetailLine label="ترتيب الأسئلة">
                 {template.randomized ? 'عشوائي لكل طالب' : 'ثابت بترتيب الإنشاء'}

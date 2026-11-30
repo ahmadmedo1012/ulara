@@ -1101,7 +1101,10 @@ describe('GradesPage + StudentsListPage — one student, one band chip (22-a / A
     // 84 → the shared «جيّد جدّاً» band (not the old students-page
     // «متفوّق»), with the % unit the attendance column always had.
     expect(screen.getByText('جيّد جدّاً')).toBeInTheDocument();
-    expect(screen.getByText('84%')).toBeInTheDocument();
+    /* r379 D10: the KPI band and the table now share the ONE formatter
+       («84٪» in both) — the old distinct spellings («84 ٪» vs «84%»)
+       are gone, so the pin uses getAllByText. */
+    expect(screen.getAllByText('84٪').length).toBeGreaterThan(0);
     unmount();
 
     render(
@@ -1110,7 +1113,7 @@ describe('GradesPage + StudentsListPage — one student, one band chip (22-a / A
       </MemoryRouter>,
     );
     expect(screen.getByText('جيّد جدّاً')).toBeInTheDocument();
-    expect(screen.getByText('84%')).toBeInTheDocument();
+    expect(screen.getByText('84٪')).toBeInTheDocument();
     // The column is «التقدير» like the grades table — the old
     // «الحالة» header named a vocabulary that no longer exists.
     expect(screen.getByRole('columnheader', { name: 'التقدير' })).toBeInTheDocument();
@@ -1569,7 +1572,7 @@ describe('AssignmentsPage — the ratio badge keys off the deadline (E / 3-a)', 
       </MemoryRouter>,
     );
 
-    const ratio = screen.getByText('25%');
+    const ratio = screen.getByText('25٪');
     expect(ratio).toHaveClass('badge');
     // NEUTRAL: no tone class rides the badge (Badge with no color).
     expect(ratio.classList.contains('red')).toBe(false);
@@ -1589,8 +1592,8 @@ describe('AssignmentsPage — the ratio badge keys off the deadline (E / 3-a)', 
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('25%')).toHaveClass('red');   // overdue + low uptake → strict red
-    expect(screen.getByText('50%')).toHaveClass('amber'); // due today counts as urgent
-    expect(screen.getByText('75%')).toHaveClass('green'); // future + healthy → green either way
+    expect(screen.getByText('25٪')).toHaveClass('red');   // overdue + low uptake → strict red
+    expect(screen.getByText('50٪')).toHaveClass('amber'); // due today counts as urgent
+    expect(screen.getByText('75٪')).toHaveClass('green'); // future + healthy → green either way
   });
 });

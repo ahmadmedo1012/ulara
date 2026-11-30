@@ -225,7 +225,7 @@ describe('R305 profile — the identity hero is the page’s ONE deep band', () 
     const meter = band!.querySelector('.r305p-hero-meter');
     expect(meter).not.toBeNull();
     expect(meter!.querySelector('.r305p-hero-meter-head')!.textContent).toContain('اكتمال الملف');
-    expect(meter!.querySelector('.r305p-hero-meter-value')!.textContent).toBe('70%');
+    expect(meter!.querySelector('.r305p-hero-meter-value')!.textContent).toBe('70٪');
     expect(meter!.querySelector('.progress')).not.toBeNull();
   });
 

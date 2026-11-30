@@ -21,7 +21,7 @@ import { ChartFrame } from '../../components/charts/ChartFrame';
 import { cartesianOptions, chartColors, valueLabels, useChartThemeKey } from '../../lib/chartTheme';
 import { useOwnerEducation } from '../../hooks/useOwner';
 import { useReducedMotion } from '../../components/motion';
-import { formatNum } from '../../utils/numbers';
+import { formatNum, formatPctValue } from '../../utils/numbers';
 /* r299: the strip's shape-matched skeleton — the owner family's shared
  * helper (this page's local EduStripSkeleton twin died with it). */
 import { StatStripSkeleton } from '../../components/owner/StripSkeletons';
@@ -307,7 +307,7 @@ export function OwnerEducationPage() {
         ) : (
           <ChartFrame
             ariaLabel="مخطط خطّي لاتّجاه نسبة الحضور الشهريّة على مدى آخر ستة أشهر"
-            summary={`أعلى نسبة حضور مسجَّلة ${trendMax}%.`}
+            summary={`أعلى نسبة حضور مسجَّلة ${formatPctValue(trendMax)}.`}
             table={{
               caption: 'اتّجاه الحضور الشهري',
               columns: ['الشهر', 'نسبة الحضور %'],

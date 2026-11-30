@@ -33,6 +33,7 @@ import {
   formatNum,
   formatPct1,
   formatPercent,
+  formatPctValue,
   formatDate,
   formatTime,
   toWestern,
@@ -180,6 +181,36 @@ describe('formatPercent (r374 S3 — fractions, not values)', () => {
     expect(formatPercent(undefined)).toBe('');
     expect(formatPercent(Number.NaN)).toBe('');
     expect(formatPercent(Number.POSITIVE_INFINITY)).toBe('');
+  });
+});
+
+describe('formatPctValue (r379 D10 — the value-scale twin)', () => {
+  it('renders the house spelling: Latin digits, Arabic sign, no space', () => {
+    expect(formatPctValue(78.4)).toBe('78.4٪');
+    expect(formatPctValue(62)).toBe('62٪');
+    expect(formatPctValue(0)).toBe('0٪');
+    expect(formatPctValue(100)).toBe('100٪');
+    expect(formatPctValue(78.4)).not.toMatch(/\s/);
+    expect(formatPctValue(78.4)).not.toMatch(/[٠-٩]/);
+  });
+
+  it('shares the one core: rounds once, strips float noise', () => {
+    expect(formatPctValue(61.80339887)).toBe('61.8٪');
+    expect(formatPctValue(42)).toBe('42٪');
+    expect(formatPctValue(78.400000001)).toBe('78.4٪');
+    expect(formatPctValue(61.8, 0)).toBe('62٪');
+  });
+
+  it('clamps out-of-range instead of printing it', () => {
+    expect(formatPctValue(102)).toBe('100٪');
+    expect(formatPctValue(-4)).toBe('0٪');
+  });
+
+  it('renders nothing for missing or non-finite input (never NaN)', () => {
+    expect(formatPctValue(null)).toBe('');
+    expect(formatPctValue(undefined)).toBe('');
+    expect(formatPctValue(Number.NaN)).toBe('');
+    expect(formatPctValue(Number.POSITIVE_INFINITY)).toBe('');
   });
 });
 

@@ -58,7 +58,7 @@ test.describe('R319 — سطر التسريب في لوحة الطالب (leak-p
      * same datum as the instrument's quiet mono meta (§B2). The pin
      * follows the datum to its new home. */
     const rulerMeta = page.locator('.r319s-ruler-meta').first();
-    await expect(rulerMeta).toContainText('45%');
+    await expect(rulerMeta).toContainText('45٪');
     // r351 A2 (Q3): the prose caption retired — the % carries it.
 
     const text = await meta.innerText();

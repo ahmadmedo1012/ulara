@@ -6,6 +6,7 @@
  * the percentage rides dir="ltr" so the bidi algorithm can never
  * split «42%» into «%200»-style debris inside the RTL row.
  */
+import { formatPctValue } from '../../utils/numbers';
 import { AlertCircle } from 'lucide-react';
 import { Icon } from '../Icon';
 import { Skeleton } from '../primitives/States';
@@ -68,7 +69,7 @@ export function AiGaps({ gaps, busy, onAsk }: AiGapsProps) {
               {/* dir="ltr": the digits+percent stay one visual unit —
                   the bare «NN%» inside an RTL row could otherwise
                   shatter into mirrored debris. */}
-              <span className="ai-gap-pct" dir="ltr">{Math.round(g.level * 100)}%</span>
+              <span className="ai-gap-pct" dir="ltr">{formatPctValue(g.level * 100, 0)}</span>
             </div>
             <div className="ai-gap-name">{g.conceptName}</div>
           </button>

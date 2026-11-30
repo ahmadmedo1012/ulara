@@ -4,7 +4,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowLeft } from 'lucide-react';
 import { Icon } from '../Icon';
-import { formatPct1 } from '../../utils/numbers';
+import { formatPctValue } from '../../utils/numbers';
 
 /* ─── Primitive inventory (refreshed 5-C4 per audit A10 P3-8 — the
    wave-13-16 list had gone stale; cf. the sibling note in
@@ -274,7 +274,7 @@ export function ProgressBar({
                % readout and shipped to the screen as raw text — it moved
                here, into a real comment slot. */
             <span className="font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
-              {formatPct1(v)}%
+              {formatPctValue(v)}
             </span>
           )}
         </div>
