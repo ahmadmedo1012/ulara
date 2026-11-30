@@ -101,7 +101,12 @@ interface ThrottleRoute {
 }
 
 const PLAN: ThrottleRoute[] = [
-  { route: '/', role: 'PUBLIC', titleSel: 'h1.hro-title', what: 'hero title' },
+  /* r382 A1: the landing hero is h1.w369-h1 since r369 retired the old
+     drawing-sheet tree (the hro-title selector was stale — the probe
+     waited the full budget for an element that no longer exists and
+     reported the expiry as a paint time: 12,422ms measured locally).
+     The 12,000ms gate is UNCHANGED; the selector now names the real h1. */
+  { route: '/', role: 'PUBLIC', titleSel: 'h1.w369-h1', what: 'hero title' },
   { route: '/auth', role: 'PUBLIC', titleSel: 'h1.auth-form-title', what: 'auth form title' },
   { route: '/student/courses', role: 'STUDENT', titleSel: 'h1.pf-page-title', what: 'page title' },
 ];
@@ -125,6 +130,7 @@ interface RouteRec {
   paintMs: number | null;
   paintBudgetMs: number;
   painted: boolean;
+  noMatch: boolean;
   consoleErrors: string[];
   missingFixtures: string[];
   blank: boolean;
@@ -136,7 +142,7 @@ async function runRoute(browser: Browser, def: ThrottleRoute, args: Args): Promi
   const rec: RouteRec = {
     route: def.route, ok: false, navOk: false,
     titleSel: def.titleSel, paintMs: null, paintBudgetMs: args.paintBudgetMs,
-    painted: false, consoleErrors: [], missingFixtures: [],
+    painted: false, noMatch: false, consoleErrors: [], missingFixtures: [],
     blank: false, banner: null, findings: [],
   };
   const ctx = await newSeededContext(browser, { role: def.role, width: 390 });
@@ -175,10 +181,22 @@ async function runRoute(browser: Browser, def: ThrottleRoute, args: Args): Promi
     rec.painted = painted;
     rec.navOk = true;
     if (!painted) {
-      rec.findings.push({
-        route: def.route, detector: 'PAINT_TIMEOUT', severity: 'P0', gate: true,
-        detail: `the ${def.what} (${def.titleSel}) did not paint within ${args.paintBudgetMs}ms under slow-3G + CPU ${args.cpu}× (measured ${rec.paintMs}ms)`,
-      });
+      /* r382 A1 hardening: a title selector that matches ZERO elements
+         in the DOM is a stale probe selector (infra, exit 2) — never
+         report the budget expiry as a paint measurement. */
+      const domCount = await page.locator(def.titleSel).count().catch(() => 1);
+      if (domCount === 0) {
+        rec.noMatch = true;
+        rec.findings.push({
+          route: def.route, detector: 'STALE_SELECTOR', severity: 'P0', gate: true,
+          detail: `the ${def.what} selector (${def.titleSel}) matched 0 elements in the DOM — stale probe selector (infra), not a paint defect`,
+        });
+      } else {
+        rec.findings.push({
+          route: def.route, detector: 'PAINT_TIMEOUT', severity: 'P0', gate: true,
+          detail: `the ${def.what} (${def.titleSel}) did not paint within ${args.paintBudgetMs}ms under slow-3G + CPU ${args.cpu}× (measured ${rec.paintMs}ms)`,
+        });
+      }
     } else if (rec.paintMs > args.paintBudgetMs) {
       rec.findings.push({
         route: def.route, detector: 'PAINT_TIMEOUT', severity: 'P0', gate: true,
@@ -266,6 +284,7 @@ async function main() {
   console.log(`[3G] paints: ${routes.map((r) => `${r.route}=${r.paintMs !== null ? r.paintMs + 'ms' : 'n/a'}`).join(' · ')}`);
   console.log(`[3G] ${routes.length} cells — ${gateFindings.length} gate finding(s) → ${catalogPath}`);
 
+  if (routes.some((r) => r.noMatch)) fail('title selector matched zero elements — stale probe selector (infra, exit 2), not a paint defect', 2);
   if (navDeaths >= routes.length && routes.length > 0) fail('every route failed to navigate — serving or transport infra', 2);
   process.exit(gateFindings.length === 0 ? 0 : 1);
 }
