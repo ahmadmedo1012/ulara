@@ -102,13 +102,32 @@ eas-cli whoami` → "Not logged in"); needs owner/lead to export EXPO_TOKEN
 - APK/IPA/ledger lanes are automated (android-apk / build-ios-sidestore /
   mobile-builds-ledger, rolling tags) — nothing to prep by hand.
 
-## Expo project (HANDOFF lead→B) — BLOCKED, exact unblock
-- `npx eas-cli@latest whoami` → "Not logged in"; no EXPO_TOKEN /
-  GITHUB_TOKEN etc. in this session env. Cannot create the project.
-- Unblock (owner/lead): export EXPO_TOKEN (expo.dev access token), then
-  from apps/mobile: `npx eas-cli@latest init --account ahmadmedo1012
-  --non-interactive` (NEVER EAS build/submit/update per HANDOFF), copy
-  the projectId into the existing seam (`extra.pushProjectId` /
-  `EXPO_PUBLIC_PUSH_PROJECT_ID` in app.config.ts — do NOT change the
-  seam), register push, test ticket → receipt → tap deep-link, and
-  document the owner-only FCM/APNs steps in `apps/mobile/docs/`.
+## Expo project — UNBLOCKED + WIRED (r379 round 2)
+- Lead→B resolved the block: project `@rh2011s-team/ulara` EXISTS
+  (id `c2576eda-ad39-456e-824d-168a8312b211`, verified via GraphQL),
+  EXPO_TOKEN re-stated in the round-2 brief. The prior BLOCKED note above is superseded.
+- Landed + pushed (rebase onto origin/main incl. 2ca4496c + b8deb33f +
+  cd729541, clean no-conflict, `git push origin HEAD:main` cd729541→483d682c):
+  - `21fa02cc feat(r379): push seam — real Expo projectId` —
+    `apps/mobile/app.config.ts` defaults `EXPO_PUBLIC_PUSH_PROJECT_ID`
+    to the real id (env override still wins); `extra.eas.projectId`
+    added alongside `extra.pushProjectId` (seam shape unchanged).
+  - `483d682c feat(r379): backend push — EXPO_ACCESS_TOKEN + daily` —
+    `backend/src/env.ts` EXPO_ACCESS_TOKEN (optional, min 16, never
+    fails boot); `push.ts` `createExpoClient()` single construction
+    (fixes dead-env gap — token was declared but never passed to
+    `new Expo()`); `jobs.routes GET /daily` gains the serverless twin
+    of the in-process tickers (receipts 24h + stale sweep 180d/30d,
+    never-reject honest-summary preserved).
+- Gates: mobile tsc PASS · push 10/10 PASS · backend tsc PASS ·
+  vitest jobs-cron-auth + r359-ops-core + r326-push 40/40 PASS
+  (DATABASE_URL unset) · eslint backend 3 files + mobile app.config
+  CLEAN · openapi regen = timestamp-only (391 ops, zero structural
+  drift — reverted, not committed) · mobile api:types ZERO drift.
+
+NEXT: push e2e (sandbox first, anonymous vs EXPO_ACCESS_TOKEN documented;
+no real-device push without owner approval) → backend hardening batch
+(EXPLAIN/indexes-if-additive, rate-limit, refresh rotation, error
+shapes, units, pagination, headers, autocannon, /status re-verify)
+→ emulator matrix once CI on 483d682c is green → releases prep
+(artifacts ready, do NOT publish until lead confirms).
