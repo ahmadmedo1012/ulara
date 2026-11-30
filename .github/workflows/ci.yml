@@ -360,6 +360,9 @@ jobs:
       # r147 removed the literal duplicate step a merge had left behind.
       - run: bash scripts/check-csp-hash.sh
       - run: node scripts/verify-parity-export.mjs
+      # r382 L3 — REVIEW inventory (not line coverage): pages without a
+      # direct test import + mobile parity statuses vs baseline.
+      - run: node scripts/gates/coverage-inventory.mjs
       # r149 (R3-A8): بوابة الألوان الساكنة — جرد تقرير أولًا، ثم r150a
       # فرز الـ 269 مخالفة إلى tokens/color-mix + تعليقات سماح موثقة،
       # فصار الجرد صفرًا — البوابة الآن صارمة (--strict) كما خططت r149.

@@ -1,0 +1,41 @@
+{
+  "_comment": "REVIEW inventory baseline (not line coverage). Re-pin only with a measured reason in the commit message.",
+  "measuredAt": "2026-11-30T18:45:56.553Z",
+  "pagesTotal": 89,
+  "pagesWithoutDirectTestImport": 25,
+  "missingTestImport": [
+    "frontend/src/pages/AppDownloadPage.tsx",
+    "frontend/src/pages/PlatesPage.tsx",
+    "frontend/src/pages/admin/TablePaginationFooter.tsx",
+    "frontend/src/pages/institutional/AccessPage.tsx",
+    "frontend/src/pages/institutional/CouncilDetailPage.tsx",
+    "frontend/src/pages/institutional/CouncilsPage.tsx",
+    "frontend/src/pages/institutional/FacilitiesPage.tsx",
+    "frontend/src/pages/institutional/LicensesPage.tsx",
+    "frontend/src/pages/institutional/OverviewPage.tsx",
+    "frontend/src/pages/institutional/PeoplePage.tsx",
+    "frontend/src/pages/institutional/PositionsPage.tsx",
+    "frontend/src/pages/institutional/ProgramDetailPage.tsx",
+    "frontend/src/pages/institutional/ProgramsPage.tsx",
+    "frontend/src/pages/institutional/QualityPage.tsx",
+    "frontend/src/pages/institutional/ResearchPage.tsx",
+    "frontend/src/pages/institutional/StudentsPage.tsx",
+    "frontend/src/pages/institutional/TrainingPage.tsx",
+    "frontend/src/pages/legal/LegalSheet.tsx",
+    "frontend/src/pages/owner/FeedbackInboxPage.tsx",
+    "frontend/src/pages/owner/OwnerPages.tsx",
+    "frontend/src/pages/student/CampusMapPage.tsx",
+    "frontend/src/pages/student/CatalogPage.tsx",
+    "frontend/src/pages/student/LivePage.tsx",
+    "frontend/src/pages/student/MoocPage.tsx",
+    "frontend/src/pages/teacher/TeacherLabsPage.tsx"
+  ],
+  "parity": {
+    "implemented": 119,
+    "devicePending": 2,
+    "unsupported": 3,
+    "simulated": 4,
+    "externalConfig": 1
+  },
+  "parityRows": 129
+}
