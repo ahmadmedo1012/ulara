@@ -2,9 +2,9 @@
 
 HEAD at verification: `823f10cc` (origin/main). Production serves the same code:
 `GET /api/v1/status` → `buildId: 823f10cc5362`, `latestAppVersion: "1.0.0"`,
-`db.ok: true`. No branch or tag was touched (`heron-identity` and
-`latest` / `sidestore-latest` / `builds-ledger` / `v1.0.0` /
-`r369-final-pre-promotion` untouched).
+`db.ok: true`. No branch or tag was touched (the archived identity branch
+and the `latest` / `sidestore-latest` / `builds-ledger` / `v1.0.0` /
+`r369-final-pre-promotion` tags all remain untouched).
 
 ## Defect register (r378) — status
 

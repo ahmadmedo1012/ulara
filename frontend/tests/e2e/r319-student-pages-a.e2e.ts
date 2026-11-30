@@ -95,7 +95,7 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
     const bars2 = page.locator('.r319s-coursebar');
     await expect(bars2).toHaveCount(2);
     const pcts = await bars2.locator('.r319s-coursebar-pct').allTextContents();
-    expect(pcts).toEqual(['62%', '100%']);
+    expect(pcts).toEqual(['62٪', '100٪']);
     expect(await bars2.first().getAttribute('role')).toBe('meter');
 
     // The upcoming assignment's due state — the mono chip register.

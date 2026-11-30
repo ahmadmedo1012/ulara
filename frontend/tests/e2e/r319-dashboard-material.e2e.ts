@@ -94,7 +94,7 @@ for (const theme of THEMES) {
       await expect(bars.filter({ hasText: 'CS-310' })).toHaveCount(1);
       await expect(bars.locator('.r319s-coursebar-tick')).toHaveCount(2);
       const pcts = (await bars.locator('.r319s-coursebar-pct').allTextContents()).sort();
-      expect(pcts).toEqual(['100%', '62%']);
+      expect(pcts).toEqual(['100٪', '62٪']);
       // The meter contract.
       const meters = await bars.evaluateAll((els) => els.map((el) => el.getAttribute('role')));
       expect(meters.every((r) => r === 'meter')).toBe(true);
