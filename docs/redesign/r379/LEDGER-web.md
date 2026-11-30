@@ -3,9 +3,27 @@
 Base: `origin/main bc527159` (verified at start).
 Worklist order: D05 → D06–D12 → WP5 crowding → Quality → Hygiene.
 
-NEXT: D08–D09 + D11–D12 (D06 + D07 + D10 landed, below).
+NEXT: D08 thin routes (17), then D09 touch targets, D11 h1, D12 bouncing routes. Landed so far: deadcode fix-forward + D05/D06/D07/D10 + carry-overs (below).
 
 ## Landed
+
+- **deadcode fix-forward** — `SHA: 8d74c50a` · files:
+  `frontend/tests/unit/density.test.ts` (imports the canon —
+  `CROWD_TEXT_BLOCKS_PER_VIEWPORT`, `CROWD_ELEMENTS_PER_SCREEN` +
+  `ScrollContainerKind`/`ContainerGeometry`/`DensityInput`/
+  `DensityMetrics` from `../../src/lib/density` — with typed fixtures
+  and exact-at-vs-just-below threshold assertions; 19→21 pins),
+  `scripts/deadcode/knip.json` (`ignoreDependencies: ["stylelint"]` —
+  the binary-only devDep behind `lint:css`, declared used per the
+  HANDOFF; `baseline.json` untouched). Main was RED: knip
+  unusedExports 18→20, unusedExportedTypes 212→216,
+  unusedDevDependencies 1→2. `CROWD_MIN_GAP_PX` in the brief/HANDOFF
+  does not exist — min-gap is report-only by design (see density.ts),
+  and no export was invented to chase it.
+  Gates: `bash scripts/deadcode/check.sh` → ratchet green (10 at
+  baseline, 0 regressed) · density 21/21 · `tsc -b` 0 · eslint 0 ·
+  build 0 · bundle 860.1 KB PASS · tokens/design/zero-trace PASS ·
+  stylelint-gate GREEN · copy-lint 0 · check-meta 0.
 
 - **D07 /__plates dark contrast** — `SHA: (this commit)` ·
   files: `frontend/src/styles/plates.css` (extended the existing
