@@ -8,7 +8,13 @@
       ],
       "numberOfRuns": 3,
       "settings": {
-        "formFactor": "mobile"
+        "formFactor": "mobile",
+        "chromeFlags": [
+          "--no-sandbox",
+          "--disable-dev-shm-usage",
+          "--disable-gpu",
+          "--disable-software-rasterizer"
+        ]
       }
     },
     "assert": {

@@ -9,6 +9,15 @@
 # first full-category CI measurement is the run after this change).
 # Weekly + on demand (it audits the LIVE site, so it is not a push gate).
 # Evidence: docs/redesign/r380/evidence/lighthouse-before.md.
+# r382 (run 46481267129): a single navigation run flaked NO_NAVSTART
+# (LHTraceProcessor, HeadlessChrome/158) and aborted the whole 9-run
+# autorun — no scores, empty artifact. Two defences, both measured:
+# (1) chrome flags in lighthouserc.json (--disable-dev-shm-usage:
+# GitHub runners ship a small /dev/shm, the classic trace-crash
+# cause; --no-sandbox/--disable-gpu for headless stability);
+# (2) the autorun retries up to 3 attempts before failing, and the
+# report upload is `if-no-files-found: error` so an empty artifact
+# can never pass silently. Floor stays 0.75 until valid reports land.
 name: Lighthouse CI
 
 on:
@@ -32,13 +41,29 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Lighthouse CI (collect + assert)
-        run: npx --yes @lhci/cli@0.16.1 autorun --config=lighthouserc.json --upload.target=filesystem --upload.outputDir=.lighthouseci
+      - name: Lighthouse CI (collect + assert, retry on collector flake)
+        shell: bash
+        run: |
+          set -u
+          code=1
+          for attempt in 1 2 3; do
+            echo "── LHCI attempt $attempt/3 ──"
+            if npx --yes @lhci/cli@0.16.1 autorun --config=lighthouserc.json --upload.target=filesystem --upload.outputDir=.lighthouseci; then
+              code=0
+              break
+            fi
+            echo "attempt $attempt failed (exit holds); sleeping 15s before retry"
+            sleep 15
+          done
+          echo "reports in .lighthouseci:"
+          ls -la .lighthouseci/ 2>/dev/null || true
+          exit "$code"
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           include-hidden-files: true
+          if-no-files-found: error
           name: lighthouse-reports
           path: .lighthouseci/
           retention-days: 14
