@@ -234,7 +234,11 @@ jobs:
       - name: forced-colors — focus indicators survive, no unnamed controls
         run: ULARA_E2E_BASE_URL=http://localhost:4173 AUDIT_API_MOCK=1 npx tsx scripts/audit/p4/probe-forced-colors.ts --report docs/redesign/p4/evidence
       - name: Slow-3G + CPU 4× — landing + /auth + one role page
-        if: github.event_name != 'push'
+        # r382 A1: the landing "12.5s" was a stale selector expiring
+        # (h1.hro-title retired with the old hero; real paint 5.88s
+        # vs the unchanged 12,000ms budget, margin ~51%). The probe
+        # now exits infra (2) on a zero-match selector instead of
+        # reporting expiry as paint, so it is safe as a push gate.
         run: ULARA_E2E_BASE_URL=http://localhost:4173 npx tsx scripts/audit/p4/probe-throttle.ts --report docs/redesign/p4/evidence
       - name: Stop the preview server
         if: always()
