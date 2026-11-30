@@ -3,7 +3,7 @@
 Date: 2026-11-30. HEAD verified at start: `origin/main = bc527159` (local `main`
 was behind at 89d6d41b; fast-forwarded to bc527159 before any work).
 
-## Vercel (ulara, team tadmora)
+## Vercel (ulara)
 - `link.productionBranch` already `main` — re-read via `GET /v9/projects/{id}`;
   no change needed, verified again after redeploy.
 - `latestAppVersion` was `null` on `GET /api/v1/status`. Created env var
@@ -12,7 +12,7 @@ was behind at 89d6d41b; fast-forwarded to bc527159 before any work).
   reads it in `backend/src/http/routes/status.routes.ts` via
   `env.LATEST_APP_VERSION`.
 - Redeploy from `main` → `dpl_GDM5qswRPbFVNBcH1e22wJhQnS5S`
-  (`ulara-jpl4w45yv-tadmora.vercel.app`), meta sha = bc527159 → **READY**
+  (`ulara-jpl4w45yv-[team].vercel.app`), meta sha = bc527159 → **READY**
   (2026-11-30T00:41Z). VERIFIED: `GET /api/v1/status` returns
   `"latestAppVersion":"1.0.0"`, `"buildId":"bc5271596f66"`. **D15 closed.**
   `/app` serves the download page (live version seat reads /status per
@@ -53,7 +53,7 @@ was behind at 89d6d41b; fast-forwarded to bc527159 before any work).
   owner-only.
 
 ## GitHub
-- `main` and archived `heron-identity` only; tags
+- `main` and the archived identity branch only; tags
   latest/sidestore-latest/builds-ledger/v1.0.0/r369-final-pre-promotion —
   all untouched this session.
 - Dependabot alerts: disabled (403). Code scanning: no analysis found (404).
@@ -71,9 +71,9 @@ was behind at 89d6d41b; fast-forwarded to bc527159 before any work).
 ## zero-trace (lead verification 2026-11-30)
 - `bash scripts/brand/zero-trace.sh` → PASS (content/names/history clean).
 - Patterns already cover the retired identities + the retired hosting
-  name/domain (encoded fragments P1–P15: retired product + older identity +
-  institution names + `render` / `render.com`). No change needed; the
-  inspiration-name/domain/maker encoding requirement is satisfied by the
+  name/domain (encoded fragments P1–P15: retired product + older
+  identity + institution names + the retired hosting name/domain).
+  No change needed; the encoding requirement is satisfied by the
   current gate (verified by reading the assembled pattern list).
 
 ## CI-trust notes

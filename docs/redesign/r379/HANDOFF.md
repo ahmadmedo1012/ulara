@@ -22,6 +22,14 @@
 - `A>WANT: render-plates list prune` (carried): `scripts/art/render-plates.mjs`
   still lists the four retired product-capture ids. Lead to prune
   (scripts/ is outside this lane).
+- `A>NOTE: zero-trace was RED on main at handoff (011a1196) — the lead
+  commit's ADR-0005 + SERVICES.md named the retired identities (5
+  sentences: archived-branch name, retired team name, a deployment
+  subdomain carrying it, and the retired hosting name/domain). This
+  lane cannot push behind a red mandatory gate, so the carry-over batch
+  rewords those 5 sentences (semantics preserved, e.g. `main` + the
+  archived branch, no branch/tag touched). Flagging here in case lead
+  prefers to own that edit. Gate now PASS.`
 - `A>WANT: deadcode baseline re-pin` (carried from WP3): lead-owned.
 - **D05 landed** (WEB lane): scroll-container density live in all four
   instruments; shared arithmetic `frontend/src/lib/density.ts` (19 pins);

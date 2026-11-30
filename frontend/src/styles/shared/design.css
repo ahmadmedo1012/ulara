@@ -34,7 +34,12 @@
 
 /* ── sections: the [nn] index-row grammar ── */
 .r323d-main { display: flex; flex-direction: column; gap: var(--sp-8); padding-block-start: var(--sp-7); }
-.r323d-section { border-top: 1px solid var(--border); padding-block-start: var(--sp-4); }
+/* r376 R1 — the specimen sheet never paints outside its own column. The
+   corner registers / dimension lines in §18–19 are positioned past the
+   frame's edge and, in RTL, pushed the document 26px left (the /__design
+   overflow at 768/1024 that only appeared AFTER a scroll walk had
+   revealed those sections). Clipping X only; Y must stay visible. */
+.r323d-section { border-top: 1px solid var(--border); padding-block-start: var(--sp-4); overflow-x: clip; }
 .r323d-idx-row { display: flex; align-items: baseline; gap: var(--sp-2-5); flex-wrap: wrap; }
 .r323d-idx {
   font-family: var(--font-mono, ui-monospace, monospace);
@@ -223,14 +228,6 @@
    demo and hid the dialog's close button (28 audit findings). The stage
    gives the layers a containing block, so the specimen still shows the
    pile without ever covering another section of /__design. */
-/* r376 R1 — the specimen sheet never paints outside its own column. The
-   corner registers / dimension lines in §18–19 are positioned past the
-   frame's edge and, in RTL, pushed the document 26px left (the /__design
-   overflow at 768/1024 that only appeared AFTER a scroll walk had
-   revealed those sections). Clipping X only; Y must stay visible. */
-.r323d-section {
-  overflow-x: clip;
-}
 
 .r323d-stack-stage {
   /* the parent is a column flex box with align-items:start — without an

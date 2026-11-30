@@ -3,9 +3,37 @@
 Base: `origin/main bc527159` (verified at start).
 Worklist order: D05 → D06–D12 → WP5 crowding → Quality → Hygiene.
 
-NEXT: D06–D12 (D05 landed, below).
+NEXT: D06–D12 (carry-over batch landed, below).
 
 ## Landed
+
+- **Review carry-overs** — `SHA: (this commit)` · files:
+  `frontend/src/styles/shared/design.css` (duplicate `.r323d-section`
+  merged: `overflow-x: clip` folded into the first block, second block
+  deleted, its comment kept; stylelintErrors 1→0),
+  `frontend/package.json` (+ root `package-lock.json`) — `stylelint` pinned
+  exact `16.26.1` (version `npx -y stylelint@16 --version` resolves today),
+  `lint:css` now the local binary (behavior identical, same
+  `.stylelintrc.json`), `docs/adr/ADR-0005-r379-decisions.md` +
+  `docs/redesign/r379/SERVICES.md` (lead-commit trace reword: retired
+  names removed from 5 sentences — zero-trace RED on main was theirs,
+  not this lane's; no branch/tag touched, see HANDOFF note).
+  - density pins: already at `frontend/tests/unit/density.test.ts`
+    since the D05 landing (no `src/lib/density.test.ts` exists) —
+    re-proven now: `TZ=UTC npx vitest run tests/unit/density.test.ts`
+    → 19/19 collected and green (lead's review note predates the
+    landed path).
+  - Gates: `tsc -b` 0 · `eslint` 0 · `npm run build -w frontend` 0 ·
+    `check-bundle-size` 860.0 KB gz PASS · `tokens:check` PASS ·
+    `zero-trace` PASS (after the 2-doc reword) · colors/raw-css PASS ·
+    stylelint-gate GREEN (errors 0 = baseline; counts
+    importantDeclarations 532→61, rawZIndex 72→53, rawHex 25→24 —
+    lead re-pins `scripts/gates/stylelint-baseline.json`, untouched
+    here) · density 19/19 · copy-lint 387 files 0 · check-meta 0
+    findings · r376 sweep touched cell `/__design` (guest,
+    7 widths × 2 themes = 14 cells): P0 0 · P1 0 (P2s are the standing
+    D09 target-44 / D11 multi-h1 inventory + 8 crowded, handled in the
+    D06–D12 batch; no overflow/clip regression from the merge).
 
 - **D05 sweep upgrade** — `SHA: (هذا الـ commit)` · files:
   `frontend/src/lib/density.ts` (new: container geometry, density
