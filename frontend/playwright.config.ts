@@ -93,6 +93,17 @@ export default defineConfig({
       },
     },
     {
+      // r380 — pixel baselines (12 pages x 390/1280 x light/dark). Own
+      // snapshot dir; baselines are produced ONLY by the pixel-baseline
+      // workflow on the pinned CI renderer. Reach it via: npm run test:pixel
+      name: 'pixel',
+      testDir: './tests/pixel',
+      testMatch: /\.pixel\.ts$/,
+      snapshotPathTemplate: '{testDir}/__baselines__/{arg}{ext}',
+      retries: 0,
+      use: { ...devices['Desktop Chrome'], locale: 'ar' },
+    },
+    {
       // WS-F6 — surface-inventory producer (audit-script.md). Own testDir
       // so Playwright never picks up the vitest suites under
       // tests/unit|gallery|motion. The spec itself skips unless
