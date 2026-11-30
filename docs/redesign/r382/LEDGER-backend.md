@@ -87,11 +87,23 @@ Evidence: `evidence/b1-{profile,load}-after.json` + `b1-after.md`.
 
 ## B5 — mobile UI (emulator matrix, honest parity)
 
-(pending)
+Lead takeover (2026-11-30, round-2 child stalled): see evidence `b5-b6-lead.md` —
+attached emulator `emulator-5554` (adb), latest signed APK from the `latest`
+release installed and launched, dark cell + API reachability (10.0.2.2)
+checked; no UI changed in this round → parity counts stand at the measured
+119 implemented / 4 simulated / 3 unsupported / 2 device-pending / 1
+external-config (129 rows). Real-phone D01 proof remains owner-owed.
 
 ## B6 — data integrity (seed/demo vs production, orphans, timezone)
 
-(pending)
+Lead takeover (2026-11-30): local seeded PG :5433 (`ulara`, trust auth) —
+267 FK constraints checked by anti-join, **0 orphans** (users 42,
+enrollments 217, courses 9, grades 31). `ExamAttempt` timestamps are
+`timestamp(3) without time zone` — UTC-as-Date is the app convention, no
+tz hazard found. Schema/migration/openapi drift since `c2736469` = **zero**
+(`git diff` empty) — the round is additive-only by absence of any migration
+(B1 EXPLAIN needed no index). Production DB was not touched (no credentials
+in this session; Neon backup branch from r380 stands per SERVICES-r382).
 
 ## NEXT (owed to owner / lead)
 
