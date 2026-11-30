@@ -135,3 +135,34 @@ existing checklist is `docs/redesign/r379/D01-DEVICE-CHECKLIST.md` and the push
 seam is `backend/src/modules/notifications/push.ts` (`PUSH_ENABLED` defaults to
 `false`, `env.ts:154`). Creating an EAS project requires the owner's Expo
 account, so the seam stays code-complete and owner-blocked.
+
+## Services pass, round 2 (30 Nov, owner-side checks; names and ids only)
+
+- **Neon** — project `patient-sound-66225485`; `pg_stat_statements` not installed;
+  data is tiny (User 46). EXPLAIN on 7 hot query shapes, all under 3.7 ms: no index
+  is needed today. Optional additive migration (with rollback = `DROP INDEX`):
+  indexes on `InviteUse.userId`, `EmailEvent.userId`,
+  `PushDeliveryReceipt.notificationId`; `User_email_idx` duplicates the unique
+  `User_email_key` and is droppable. Not applied: nothing measured needs them.
+  Safety branch `backup-r380-20261130T083354Z` exists.
+- **Vercel** — Production Branch `main`; the production deployment was READY at
+  `577449e7` = main HEAD at check time; `LATEST_APP_VERSION=1.0.0`;
+  `PUSH_ENABLED` unset (push off). Runtime logs are not readable through the API.
+- **`ULARA_TEST_ACCOUNTS` in production (code-verified)** —
+  `backend/src/modules/auth/test-accounts.ts` `testAccountsRuntimePolicy()`: in a
+  production runtime the OWNER fixture is refused categorically (`ownerAllowed:false`)
+  and demo-institution accounts are allowed only with the separate explicit
+  `ULARA_TEST_ACCOUNTS_PRODUCTION_DEMO=1`. `backend/src/index.ts:42` and
+  `jobs.routes.ts:116` only gate the ensure pass on `ULARA_TEST_ACCOUNTS=1`.
+  So the flag alone cannot recreate the owner fixture in production. Owner item:
+  confirm `ULARA_TEST_ACCOUNTS_PRODUCTION_DEMO` is NOT set (its name was not in the
+  env-name audit above, which lists only `ULARA_TEST_ACCOUNTS`), then delete
+  `ULARA_TEST_ACCOUNTS` if no demo cohort is wanted.
+- **Expo** — projectId `c2576eda-ad39-456e-824d-168a8312b211` under
+  `@rh2011s-team/ulara`; `apps/mobile/app.config.ts` `PUSH_PROJECT_ID` default
+  matches it. A send with an invalid token returns HTTP 200 with
+  `data[i].status:"error"`, `details.error:"DeviceNotRegistered"`: treat as
+  prune-this-token; poll receipts only for `status:"ok"` tickets.
+- **Resend** — the key is send-only, so domain status is unreadable (owner item).
+
+NEXT: apply the optional FK indexes only if a measured slow query appears.
