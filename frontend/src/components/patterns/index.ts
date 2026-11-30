@@ -30,8 +30,6 @@ export {
   SheetSection,
   KpiBand,
   DataSheet,
-  CalloutTag,
-  CoordReadout,
   SheetEmpty,
   MonoLabel,
 } from './Sheet';

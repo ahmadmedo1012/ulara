@@ -38,3 +38,15 @@ Order is by value: measured user-visible gap first, then risk, then debt.
 5. Pushes are batched. Vercel free plan: 100 deploys per day; `ignoreCommand` and the deploy path filter skip test and docs-only pushes.
 
 Hard rules: main never red, no gate weakening, additive migrations only, zero-trace, no secrets.
+
+## Batch 2 progress
+
+- Item 3: independent dashboard reads parallelized. c=1 at simulated +8ms RTT median
+  171.8 to 131.7 ms. Query count remains 21. The c=20 p99 target is still open:
+  512 to 524 ms in this run, with unchanged teacher route varying 521 to 651 ms.
+  See `evidence/dashboard.md`; no production p99 improvement is claimed.
+- Item 6: unusedExports 18 to 0, unusedFiles 1 to 0, unusedDevDependencies 1 to 0,
+  unusedExportedTypes 212 to 210. Duplication remains 242. Seven export findings
+  were existing r325 flow fixture consumers missing from knip's entry set.
+- Items 1/2: run 46476059092 passed but artifact upload omitted the hidden directory.
+  The uploader now opts into hidden files; reports must be recollected after push.

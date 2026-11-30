@@ -1878,4 +1878,4 @@ export function Preloader({ onDone }: { onDone: () => void }) {
 }
 
 /* re-exported for the page composer */
-export { SectionIndex, JAR_TOTAL };
+export { SectionIndex };

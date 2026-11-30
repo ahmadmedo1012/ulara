@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Reveal } from '../motion/Reveal';
 import { CountIn } from '../motion/CountIn';
-import { formatInt } from '../../utils/numbers';
 import { RegCross } from './RegCross';
 import { DuotoneScene } from '../landing/plates/DuotoneScene';
 
@@ -21,7 +20,6 @@ import { DuotoneScene } from '../landing/plates/DuotoneScene';
                     numerals, count-in, deltas in the ONE signal).
      DataSheet      the dense hairline table (mono numerics, sticky
                     mono head, labelled cards ≤640px).
-     CalloutTag     the royal square pin + label (annotation marker).
      CoordReadout   the live mono X/Y scroll instrument.
      SheetEmpty     the hairline placeholder frame (empty/error).
 
@@ -498,4 +496,4 @@ export function MonoLabel({ children }: { children: ReactNode }) {
 
 /* ── helpers ──────────────────────────────────────────────────────── */
 
-export { formatInt };
+
