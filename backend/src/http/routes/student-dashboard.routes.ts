@@ -1218,12 +1218,13 @@ router.get('/me/dashboard', async (req, res, next) => {
 
     const offeringIds = enrollments.map((e) => e.offering.id);
     const courseCount = enrollments.length;
-    // r382: course name/code for every fan-out row is read from the
-    // enrollment rows above (assignment/live/template offerings are all a
-    // subset of them) instead of nested relation selects — each nest cost a
+    // r382: course name/code for the assignments/live rows is read from the
+    // enrollment rows above (those legs are scoped to the enrolled
+    // offeringIds) instead of nested relation selects — each nest cost a
     // separate Prisma relation query (assignment 3 stmts→1, live 3→1,
     // template 3→1). The flat rows are re-shaped to the exact nested wire
-    // shape below, so the response is byte-identical.
+    // shape below, so the response is byte-identical. Exam templates can
+    // additionally be faculty-wide (see the fill below the fan-out).
     const courseByOffering = new Map<string, { name: string; code: string }>(
       enrollments.map((e) => [e.offering.id, { name: e.offering.course.name, code: e.offering.course.code }]),
     );
@@ -1335,6 +1336,26 @@ router.get('/me/dashboard', async (req, res, next) => {
     for (const a of myExamAttempts) {
       if (examAttemptFinished(a.status, templateKindById.get(a.templateId) ?? '')) {
         finishedExamTemplateIds.add(a.templateId);
+      }
+    }
+    // r382 follow-up: the template leg also returns FACULTY templates
+    // (facultyId) whose offering the student is not enrolled in — those
+    // have no row in the enrollment-derived courseByOffering. Fill exactly
+    // those offerings with ONE batched read (same fields the old nested
+    // select returned; nothing new is visible — the templates are already
+    // published + faculty-scoped). Null/unknown offeringIds stay null.
+    const missingCourseOfferingIds = [...new Set(
+      upcomingExamTemplates
+        .map((t) => t.offeringId)
+        .filter((id): id is string => id != null && !courseByOffering.has(id)),
+    )];
+    if (missingCourseOfferingIds.length) {
+      const extraOfferings = await prisma.courseOffering.findMany({
+        where: { id: { in: missingCourseOfferingIds } },
+        select: { id: true, course: { select: { name: true, code: true } } },
+      });
+      for (const o of extraOfferings) {
+        courseByOffering.set(o.id, { name: o.course.name, code: o.course.code });
       }
     }
     const agendaExamRows = selectAgendaExams(
