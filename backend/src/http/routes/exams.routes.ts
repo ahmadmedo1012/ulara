@@ -5,6 +5,7 @@ import type { ExamAttempt, ExamAnswer } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
+import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { requireCapability } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
@@ -1103,7 +1104,12 @@ router.get('/exams/me', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/exams/templates/:id/start', requireRole(Role.STUDENT), async (req, res, next) => {
+// r382: per-user route limiter — a resume/reconnect burst fires one
+// (template+questions fetch + FOR UPDATE tx) per call; the factory
+// default (20 req/60 s per user) sits far above honest flapping (a few
+// resumes per reconnect) while cutting the burst economics. Measured
+// pre-fix: 25 consecutive starts → 25 handler hits, zero 429s.
+router.post('/exams/templates/:id/start', requireRole(Role.STUDENT), createRouteLimiter(), async (req, res, next) => {
   try {
     const userId = req.user!.id;
     const template = await prisma.examTemplate.findUnique({
