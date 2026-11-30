@@ -1,0 +1,32 @@
+# lighthouse-ci.yml — production Lighthouse budgets (r380).
+# Budgets come from the measured r380 baseline on https://ulara.vercel.app
+# (3 runs, median, mobile): performance 94 / 96 / 97 for / /about /help,
+# accessibility, best-practices and SEO all 100. Performance floor 0.90
+# leaves 4 points for runner variance; the other three are held at 1.0.
+# Weekly + on demand (it audits the LIVE site, so it is not a push gate).
+# Evidence: docs/redesign/r380/evidence/lighthouse-before.md.
+name: Lighthouse CI
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 1'
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  lighthouse:
+    name: Lighthouse budgets (/, /about, /help)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Lighthouse CI (collect + assert)
+        run: npx --yes @lhci/cli@0.16.1 autorun --config=lighthouserc.json
