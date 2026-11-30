@@ -31,6 +31,7 @@ import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getToken, getTokenPatient, setToken } from "@/lib/tokenStorage";
 import { apiWithCookieCapture, post, registerAuthBridge, get as apiGet } from "@/api/client";
+import { recordSessionDiagnostic } from "@/lib/sessionDiagnostics";
 import { queryClient } from "@/lib/queryClient";
 import { queryCachePersister } from "@/lib/resilience/persistence";
 import type { AuthUser, SessionResponse } from "@/api/types";
@@ -57,7 +58,9 @@ export interface SessionState {
   hydrate: () => Promise<void>;
   setSession: (user: AuthUser, accessToken: string, refreshCookie?: string | null) => void;
   applyUser: (user: AuthUser) => void;
-  clearSession: () => Promise<void>;
+  /** r379 D01 — the reason code travels to the diagnostic ring; the
+   *  default (unknown) keeps every legacy caller working. */
+  clearSession: (reason?: string) => Promise<void>;
   login: (email: string, password: string) => Promise<AuthUser>;
   register: (payload: RegisterPayload) => Promise<AuthUser>;
   selectInstitution: (institutionId: string) => Promise<AuthUser>;
@@ -175,6 +178,9 @@ export const useSession = create<SessionState>((set, get) => ({
       if (!bounded) {
         // Storage hung: degrade to guest (isHydrated so the router can
         // act) rather than freeze. The user re-authenticates.
+        // r379 D01 — recorded: the boot that landed guest proves nothing
+        // about the stored session; the reason survives for the device pass.
+        recordSessionDiagnostic("hydrate", "hydrate_storage_hang", { source: "hydrate" });
         set({ isHydrated: true });
         return;
       }
@@ -182,6 +188,7 @@ export const useSession = create<SessionState>((set, get) => ({
       // (deep-link → login at cold start): the fresh session WINS —
       // never clobber it with the stale pre-login snapshot.
       if (versionAtStart !== sessionWriteVersion) {
+        recordSessionDiagnostic("hydrate", "hydrate_stale_snapshot", { source: "hydrate" });
         set({ isHydrated: true });
         return;
       }
@@ -192,10 +199,41 @@ export const useSession = create<SessionState>((set, get) => ({
       const refreshCookie =
         firstCookie || !userJson ? firstCookie : await getTokenPatient(KEY_REFRESH, 3, 300);
       if (versionAtStart !== sessionWriteVersion) {
+        recordSessionDiagnostic("hydrate", "hydrate_stale_snapshot", { source: "hydrate" });
         set({ isHydrated: true });
         return;
       }
       const user = userJson ? (JSON.parse(userJson) as AuthUser) : null;
+      // r379 D01 — exactly one hydrate verdict per cold start.
+      if (!user) {
+        recordSessionDiagnostic("hydrate", "hydrate_no_session", {
+          source: "hydrate",
+          hasProfile: false,
+          hasAccess: Boolean(accessToken),
+          hasCookie: Boolean(refreshCookie),
+        });
+      } else if (firstCookie) {
+        recordSessionDiagnostic("hydrate", "hydrate_restored", {
+          source: "hydrate",
+          hasProfile: true,
+          hasAccess: Boolean(accessToken),
+          hasCookie: true,
+        });
+      } else if (refreshCookie) {
+        recordSessionDiagnostic("hydrate", "hydrate_cookie_recovered", {
+          source: "hydrate",
+          hasProfile: true,
+          hasAccess: Boolean(accessToken),
+          hasCookie: true,
+        });
+      } else {
+        recordSessionDiagnostic("hydrate", "hydrate_cookie_missing", {
+          source: "hydrate",
+          hasProfile: true,
+          hasAccess: Boolean(accessToken),
+          hasCookie: false,
+        });
+      }
       set({
         accessToken,
         refreshCookie,
@@ -204,6 +242,7 @@ export const useSession = create<SessionState>((set, get) => ({
         isHydrated: true,
       });
     } catch {
+      recordSessionDiagnostic("hydrate", "hydrate_no_session", { source: "hydrate" });
       set({ isHydrated: true });
     }
   },
@@ -233,7 +272,19 @@ export const useSession = create<SessionState>((set, get) => ({
     set({ user, activeInstitutionId });
   },
 
-  clearSession: async () => {
+  clearSession: async (reason) => {
+    // r379 D01 — the ONE SESSION_LOGOUT record point: every logout path
+    // (explicit user logout, refresh refusal from any of the three
+    // client sites) funnels through here, so the diagnostic has a
+    // single owner and a single truth. Recorded BEFORE the purge so the
+    // booleans describe the session that ended.
+    const s0 = get();
+    recordSessionDiagnostic("logout", reason ?? "session_expired_unknown", {
+      source: reason === "user_initiated" ? "user" : "api",
+      hasProfile: Boolean(s0.user),
+      hasAccess: Boolean(s0.accessToken),
+      hasCookie: Boolean(s0.refreshCookie),
+    });
     sessionWriteVersion++;
     // §5: logout/expiry is a session boundary — cached server state
     // (memory + persisted) dies with the session.
@@ -292,7 +343,7 @@ export const useSession = create<SessionState>((set, get) => ({
     } catch {
       // Best-effort server revoke; local clear still runs (mirrors web).
     }
-    await get().clearSession();
+    await get().clearSession("user_initiated");
   },
 
   me: async () => {
@@ -308,8 +359,8 @@ registerAuthBridge({
   onSessionUpdate: ({ user, accessToken, refreshCookie }) => {
     useSession.getState().setSession(user as AuthUser, accessToken, refreshCookie ?? undefined);
   },
-  onSessionExpired: () => {
-    useSession.getState().clearSession();
+  onSessionExpired: (reason) => {
+    useSession.getState().clearSession(reason ?? "session_expired_unknown");
   },
 });
 

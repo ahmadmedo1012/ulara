@@ -33,13 +33,13 @@ export function useSessionRecovery(): void {
   // every render that happens to be reachable.
   useEffect(() => {
     if (!reachable) return;
-    void retrySessionRefresh();
+    void retrySessionRefresh("netinfo");
   }, [reachable]);
 
   // Foreground: a suspended app's timers do not run.
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
-      if (state === "active") void retrySessionRefresh();
+      if (state === "active") void retrySessionRefresh("foreground");
     });
     return () => sub.remove();
   }, []);

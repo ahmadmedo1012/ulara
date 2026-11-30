@@ -17,6 +17,13 @@ import { AppNotification, PageMeta, Paginated } from "./types";
 // lib/resilience/serverLine). A probe is a synthetic request; the app's
 // own traffic is the honest instrument for «the server is unreachable».
 import { reportServerSignal } from "@/lib/resilience/serverLine";
+// r379 D01 — structured session diagnostics (reason codes, never secrets).
+import {
+  recordSessionDiagnostic,
+  reasonForRefreshError,
+  reasonForRefreshStatus,
+  type SessionReason,
+} from "@/lib/sessionDiagnostics";
 
 export const API_BASE =
   (process.env.EXPO_PUBLIC_API_BASE_URL as string | undefined) ||
@@ -51,7 +58,10 @@ export interface ApiAuthBridge {
   getAccessToken(): string | null;
   getRefreshCookie(): string | null;
   onSessionUpdate(payload: { user: unknown; accessToken: string; refreshCookie?: string | null }): void;
-  onSessionExpired(): void;
+  /** r379 D01 — the reason code travels with the expiry so the session
+   *  layer can record exactly WHICH logout path fired. Optional: old
+   *  callers without a reason still expire (unknown reason). */
+  onSessionExpired(reason?: string): void;
 }
 
 let authBridge: ApiAuthBridge | null = null;
@@ -178,7 +188,9 @@ const REFRESH_TIMEOUT_MS = 15_000;
  *     refresh on its own (plus on foreground / NetInfo regain via
  *     `retrySessionRefresh`).
  */
-export type RefreshOutcome = { ok: true } | { ok: false; definitive: boolean };
+export type RefreshOutcome =
+  | { ok: true }
+  | { ok: false; definitive: boolean; reason: SessionReason; status?: number };
 
 /** The only statuses that mean «this refresh token is not valid». */
 function isDefinitiveRefreshRefusal(status: number): boolean {
@@ -193,15 +205,18 @@ function isDefinitiveRefreshRefusal(status: number): boolean {
  */
 let sessionUnverified = false;
 
-async function tryRefresh(): Promise<RefreshOutcome> {
+async function tryRefresh(source?: string): Promise<RefreshOutcome> {
   const bridge = authBridge;
-  if (!bridge) return { ok: false, definitive: false };
+  if (!bridge) return { ok: false, definitive: false, reason: "refresh_transient_other" };
   if (!refreshInFlight) {
     refreshInFlight = (async (): Promise<RefreshOutcome> => {
       const cookie = bridge.getRefreshCookie();
       // No cookie at all: there is no credential to renew with. This is
       // the one non-HTTP definitive answer.
-      if (!cookie) return { ok: false, definitive: true };
+      if (!cookie) {
+        recordSessionDiagnostic("refresh", "refresh_no_cookie", { source: source ?? "unknown" });
+        return { ok: false, definitive: true, reason: "refresh_no_cookie" };
+      }
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), REFRESH_TIMEOUT_MS);
       try {
@@ -217,7 +232,9 @@ async function tryRefresh(): Promise<RefreshOutcome> {
           // 401/403 = the endpoint refused the token (definitive).
           // 5xx/429/anything else = the endpoint could not answer
           // (transient) — the session survives.
-          return { ok: false, definitive: isDefinitiveRefreshRefusal(res.status) };
+          const reason = reasonForRefreshStatus(res.status);
+          recordSessionDiagnostic("refresh", reason, { status: res.status, source: source ?? "unknown" });
+          return { ok: false, definitive: isDefinitiveRefreshRefusal(res.status), reason, status: res.status };
         }
         const data = await parseEnvelope<{ user: unknown; accessToken: string }>(res);
         const newCookie = extractRefreshCookie(res);
@@ -225,11 +242,15 @@ async function tryRefresh(): Promise<RefreshOutcome> {
         // is the fallback only when the response carried none (a
         // proxy stripping Set-Cookie must not strand the next refresh).
         bridge.onSessionUpdate({ user: data.user, accessToken: data.accessToken, refreshCookie: newCookie ?? cookie });
+        recordSessionDiagnostic("refresh", "refresh_verified", { source: source ?? "unknown" });
         return { ok: true };
-      } catch {
+      } catch (err) {
         // Offline, DNS, TLS, abort, bad body — never proof about the token.
         reportServerSignal("unreachable");
-        return { ok: false, definitive: false };
+        const isBadBody = err instanceof ApiError && err.code === "BAD_JSON";
+        const reason: SessionReason = isBadBody ? "refresh_transient_bad_body" : reasonForRefreshError(err);
+        recordSessionDiagnostic("refresh", reason, { source: source ?? "unknown" });
+        return { ok: false, definitive: false, reason };
       } finally {
         clearTimeout(timer);
         refreshInFlight = null;
@@ -259,11 +280,20 @@ function clearSessionRefreshRetry(): void {
 function scheduleSessionRefreshRetry(): void {
   if (retryTimer !== null) return; // one in flight is enough
   const delay = retryLadder[retryStep];
-  if (delay === undefined) return; // ladder exhausted — leave it to the caller
+  if (delay === undefined) {
+    // r379 D01 — the ladder ran out: the session is STILL kept (never
+    // ended on a transient), but the outcome is recorded so the owner's
+    // device pass can distinguish "kept, ladder done" from "kept,
+    // ladder still running". The session stays unverified; foreground /
+    // regain still re-arms it.
+    recordSessionDiagnostic("logout_prevented", "refresh_ladder_exhausted", { source: "ladder" });
+    return;
+  }
   retryTimer = setTimeout(async () => {
     retryTimer = null;
     retryStep += 1;
-    const outcome = await tryRefresh();
+    recordSessionDiagnostic("refresh", "refresh_ladder_step", { source: "ladder", retryStep });
+    const outcome = await tryRefresh("ladder");
     if (outcome.ok) {
       sessionUnverified = false;
       retryStep = 0;
@@ -272,7 +302,7 @@ function scheduleSessionRefreshRetry(): void {
     if (outcome.definitive) {
       sessionUnverified = false;
       retryStep = 0;
-      authBridge?.onSessionExpired();
+      authBridge?.onSessionExpired("refresh_ladder_definitive");
       return;
     }
     scheduleSessionRefreshRetry();
@@ -288,18 +318,18 @@ function scheduleSessionRefreshRetry(): void {
  * the session is freshly verified. Cheap and idempotent: safe to call
  * from every AppState `active` and every connectivity regain.
  */
-export async function retrySessionRefresh(): Promise<boolean> {
+export async function retrySessionRefresh(source?: string): Promise<boolean> {
   const bridge = authBridge;
   if (!bridge || !sessionUnverified) return false;
   clearSessionRefreshRetry();
-  const outcome = await tryRefresh();
+  const outcome = await tryRefresh(source ?? "recovery");
   if (outcome.ok) {
     sessionUnverified = false;
     return true;
   }
   if (outcome.definitive) {
     sessionUnverified = false;
-    bridge.onSessionExpired();
+    bridge.onSessionExpired("refresh_recovery_definitive");
     return false;
   }
   scheduleSessionRefreshRetry();
@@ -335,7 +365,7 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
     });
     reportServerSignal("reachable");
     if (res.status === 401 && !_isRetry && !path.startsWith("/auth/")) {
-      const outcome = await tryRefresh();
+      const outcome = await tryRefresh("api_401");
       if (outcome.ok) {
         sessionUnverified = false;
         clearSessionRefreshRetry();
@@ -343,16 +373,24 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
       }
       if (outcome.definitive) {
         // The server refused the credential — the session is really over.
+        // r379 D01 — the reason reaches the session layer so exactly one
+        // SESSION_LOGOUT event (with this code) is recorded at clear.
         sessionUnverified = false;
         clearSessionRefreshRetry();
-        authBridge?.onSessionExpired();
+        authBridge?.onSessionExpired(outcome.reason);
         throw new ApiError("UNAUTHENTICATED", "انتهت صلاحية الجلسة — سجّل الدخول من جديد", 401);
       }
       // r362 P1 — TRANSIENT: the session is KEPT. Never call
       // onSessionExpired here: a flaky link is not a logout. Surface a
       // recoverable error and let the backoff ladder (plus foreground /
       // NetInfo regain) re-attempt the refresh without user action.
+      // r379 D01 — the kept session is itself evidence (SESSION_KEPT
+      // telemetry → OWNER inbox): the device pass proves survival.
       sessionUnverified = true;
+      recordSessionDiagnostic("logout_prevented", outcome.reason, {
+        status: outcome.status,
+        source: "api_401",
+      });
       scheduleSessionRefreshRetry();
       throw new ApiError(
         "SESSION_UNVERIFIED",
