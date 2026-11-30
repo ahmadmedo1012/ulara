@@ -1,8 +1,10 @@
 # r369 Spec Kit: the remaining rounds of «عالم أُلارا الدافئ»
 
-Status: PLANNED, awaiting the owner's start signal. Nothing here is
-implemented by this tree. Branch: `r369/new-identity` at `4382dd8`.
-No merge, no push to main, no deploy until the owner says go.
+Status: SHIPPED — the new identity is `main` (promoted after owner approval;
+see `docs/redesign/r375/PROMOTION.md`). This tree remains the planning record
+the shipped build was executed against; live truth lives in
+`frontend/src/styles/tokens/tokens.css` + `shared/design-tokens.json`.
+Previous line: PLANNED, awaiting the owner's start signal — superseded.
 
 This tree is the complete planning set for the work the r369 LEDGER
 lists as NEXT (slices B through G), drawn after a full study of the

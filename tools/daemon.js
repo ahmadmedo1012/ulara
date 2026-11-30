@@ -9,16 +9,17 @@ if (!name || !cmd) {
   process.exit(1);
 }
 
-const logPath = `/home/z/ulara/${name}.log`;
+const daemonDir = process.env.DAEMON_DIR || process.cwd();
+const logPath = `${daemonDir}/${name}.log`;
 const out = fs.openSync(logPath, 'a');
 const err = fs.openSync(logPath, 'a');
 
 const child = spawn(cmd, args, {
-  cwd: process.env.DAEMON_CWD || '/home/z/ulara',
+  cwd: process.env.DAEMON_CWD || daemonDir,
   detached: true,
   stdio: ['ignore', out, err],
   env: process.env,
 });
 child.unref();
-fs.writeFileSync(`/home/z/ulara/${name}.pid`, String(child.pid));
+fs.writeFileSync(`${daemonDir}/${name}.pid`, String(child.pid));
 console.log(`daemon ${name} pid=${child.pid} log=${logPath}`);

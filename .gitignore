@@ -189,3 +189,6 @@ apps/mobile/*.orig
 # directory was revived by docs/design/README.md — the output itself is
 # a local measurement, never committed).
 docs/design/css-coverage.json
+
+# harness scratch (agent session state, never commit)
+.mimosa/

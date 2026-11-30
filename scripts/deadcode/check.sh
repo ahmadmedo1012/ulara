@@ -28,7 +28,9 @@ trap cleanup_tmp EXIT
 # --- tool resolution: PATH first (CI installs pinned versions), then this box's temp prefix ---
 BIN_DIR=""
 if ! (command -v knip >/dev/null 2>&1 && command -v jscpd >/dev/null 2>&1 && command -v depcruise >/dev/null 2>&1); then
-  if [ -x /home/z/.t22-tools/node_modules/.bin/knip ]; then
+  if [ -x "$HOME/.t22-tools/node_modules/.bin/knip" ]; then
+    BIN_DIR="$HOME/.t22-tools/node_modules/.bin"
+  elif [ -x /home/z/.t22-tools/node_modules/.bin/knip ]; then
     BIN_DIR="/home/z/.t22-tools/node_modules/.bin"
   else
     echo "deadcode: analyzers missing. Install: npm i -g knip@5.88.1 jscpd@5.4.2 dependency-cruiser@18.7.2 typescript@5.7.2" >&2

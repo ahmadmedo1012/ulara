@@ -13,6 +13,11 @@
 # repository settings.
 version: 2
 updates:
+  # NOTE (r379): the root npm-workspaces entry below covers frontend + backend
+  # too — their deps resolve through the root package-lock.json (npm
+  # workspaces). Separate /frontend and /backend entries would open duplicate
+  # PRs for the same lockfile, so the four trees are configured as: /,
+  # /apps/mobile (own lockfile), github-actions.
   - package-ecosystem: npm
     directory: /
     schedule:
