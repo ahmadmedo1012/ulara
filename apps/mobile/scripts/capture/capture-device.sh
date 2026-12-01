@@ -36,6 +36,13 @@ adb shell am start -W -n ly.ulara.app/.MainActivity > "shots/$DEVICE/warm-start-
 # the PUBLIC sweep — logged out (auth facade, about, colleges, legal…)
 bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE" || true
 
+# r383: reanimated `entering=` content (the tour's title/body in
+# onboarding.tsx) freezes at opacity 0 while animator_duration_scale is 0
+# — restore it before the journeys so post-login screens actually render
+# (the settle/install/PUBLIC phases above keep the scale-0 stability that
+# lane D's forensics needed; window/transition stay 0).
+adb shell settings put global animator_duration_scale 1
+
 # the first-run tour shots — completes the tour server-side so no later
 # login journey in this leg sees it again
 # r383: this flow includes the leg's first login — if it fails, every
