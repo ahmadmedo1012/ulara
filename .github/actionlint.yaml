@@ -1,0 +1,5 @@
+# actionlint config (r384). macos-26 is a real GitHub-hosted image that older
+# actionlint releases do not know yet; declare it so the linter stays at zero findings.
+self-hosted-runner:
+  labels:
+    - macos-26
