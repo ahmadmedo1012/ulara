@@ -16,7 +16,7 @@
  *  EmptyState rooms for the true-empty sections.
  */
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -522,6 +522,39 @@ export default function TeacherDashboard() {
 /** One horizontal View bar (SVG-free trend line, latn value labels). */
 function TrendBar({ label, value, color }: { label: string; value: number | null; color: string }) {
   const p = usePalette();
+  const { fontScale } = useWindowDimensions();
+  const bar = (
+    <View style={{ flex: 1, height: 8, backgroundColor: p.border, overflow: "hidden" }}>
+      <View
+        style={{
+          height: 8,
+          width: value === null ? 0 : `${Math.min(100, Math.max(0, value))}%`,
+          backgroundColor: color,
+        }}
+      />
+    </View>
+  );
+  const valueText = (
+    <T variant="xs" color="muted">
+      {value === null ? "—" : pct(value)}
+    </T>
+  );
+  /* r383 big text: the label's fixed 92dp column forces «متوسط الأداء»
+     into a 3-line sliver at 200% and starves the bar. Stack: full-width
+     label, then the bar + value line. Below 1.5 the row is byte-identical. */
+  if (fontScale >= 1.5) {
+    return (
+      <View style={{ gap: 2 }}>
+        <T variant="xs" color="muted">
+          {label}
+        </T>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
+          {bar}
+          {valueText}
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
       <View style={{ width: 92 }}>
@@ -529,18 +562,8 @@ function TrendBar({ label, value, color }: { label: string; value: number | null
           {label}
         </T>
       </View>
-      <View style={{ flex: 1, height: 8, backgroundColor: p.border, overflow: "hidden" }}>
-        <View
-          style={{
-            height: 8,
-            width: value === null ? 0 : `${Math.min(100, Math.max(0, value))}%`,
-            backgroundColor: color,
-          }}
-        />
-      </View>
-      <T variant="xs" color="muted">
-        {value === null ? "—" : pct(value)}
-      </T>
+      {bar}
+      {valueText}
     </View>
   );
 }
