@@ -78,6 +78,29 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
       });
       return;
     }
+    // r380 — DB timeouts are infrastructure state, not application bugs:
+    //   P2024 = timed out fetching a connection from the pool
+    //   P1008 = operation timed out
+    // Both are transient under load. Answer the typed 503 both clients
+    // already retry (query-cache backoff, silent auth retry) instead of an
+    // opaque 500 — and keep one throttled OWNER alert so saturation is
+    // visible. Deliberately NOT retried inside withRetry: a storm of
+    // pool-timeout retries would deepen the saturation it is reacting to.
+    if (err.code === 'P2024' || err.code === 'P1008') {
+      logger.warn({ err }, 'Database timeout');
+      void raiseOperationalAlert(prisma, {
+        severity: 'warning',
+        code: 'DB_TIMEOUT',
+        message: 'Database operation timed out — pool saturated or database slow',
+      });
+      res.status(503).json({
+        error: {
+          code: 'DB_UNAVAILABLE',
+          message: 'قاعدة البيانات مشغولة — أعد المحاولة بعد لحظات',
+        },
+      });
+      return;
+    }
   }
   // Middleware-generated client rejects (body-parser & http-errors).
   // express.json() / express.urlencoded() fail malformed or oversized

@@ -184,6 +184,37 @@ describe('errorHandler — 5xx OperationalAlert feed', () => {
   });
 });
 
+describe('errorHandler — DB timeout mapping (r380)', () => {
+  it.each(['P2024', 'P1008'])(
+    'maps %s to the typed 503 DB_UNAVAILABLE the clients already retry',
+    async (code) => {
+      const res = makeRes();
+      errorHandler(prismaError(code), makeReq(), res, next);
+      await flushMicrotasks();
+
+      expect(res.status).toHaveBeenCalledWith(503);
+      expect(res.json).toHaveBeenCalledWith({
+        error: {
+          code: 'DB_UNAVAILABLE',
+          message: 'قاعدة البيانات مشغولة — أعد المحاولة بعد لحظات',
+        },
+      });
+      expect(prisma.operationalAlert.create).toHaveBeenCalledTimes(1);
+      expect(prisma.operationalAlert.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ severity: 'warning', title: 'DB_TIMEOUT' }),
+      });
+    },
+  );
+
+  it('does not alert for a non-timeout known error (P2002 stays a 4xx)', async () => {
+    const res = makeRes();
+    errorHandler(prismaError('P2002', { target: ['User', 'email'] }), makeReq(), res, next);
+    await flushMicrotasks();
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(prisma.operationalAlert.create).not.toHaveBeenCalled();
+  });
+});
+
 describe('errorHandler — dispatch hardening', () => {
   it('delegates to the express default handler when headers are already sent', async () => {
     const res = makeRes(true);
