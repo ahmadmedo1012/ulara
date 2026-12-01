@@ -12,7 +12,7 @@
  * imported, never duplicated.
  */
 import { useState, type ReactNode } from "react";
-import { RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from "react-native";
+import { RefreshControl, ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import { router } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { teacherApi } from "@/api/teacher";
@@ -23,7 +23,7 @@ import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { sp, type StatusToneName } from "@/design/tokens";
 import { Screen, SectionBar } from "@/components/ui/screen";
-import { T } from "@/components/ui/text";
+import { T, wrapLineLimit } from "@/components/ui/text";
 import { Button } from "@/components/ui/pressables";
 import { Sheet } from "@/components/ui/surfaces";
 import { Field } from "@/components/ui/fields";
@@ -220,6 +220,10 @@ export function GapList({
   fallbackToMatrix?: boolean;
   emptyNote?: string;
 }) {
+  /* r383 — at OS text ≥ 150 % the concept name and its course line wrap
+   * to two lines instead of ellipsizing (identity information, not
+   * decoration): the seat grows, the glyphs never shrink. */
+  const { fontScale } = useWindowDimensions();
   const rows = gaps.slice(0, max ?? gaps.length);
   if (rows.length === 0) {
     return (
@@ -251,10 +255,10 @@ export function GapList({
                   : undefined
             }
           >
-            <T variant="body" weight="bold" numberOfLines={1}>
+            <T variant="body" weight="bold" numberOfLines={wrapLineLimit(fontScale, 1)}>
               {g.conceptName}
             </T>
-            <T variant="sm" color="muted" numberOfLines={1}>
+            <T variant="sm" color="muted" numberOfLines={wrapLineLimit(fontScale, 1)}>
               {meta}
             </T>
             <ProgressBar ratio={g.level} label={`مستوى الإتقان ${pct(g.level * 100)}`} />

@@ -9,7 +9,7 @@
  * (tabs)/students and students/[offeringId], and small chip rows.
  */
 import { useCallback, useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/api/client";
 import { teacherApi, type RosterStudent, type TeacherOffering } from "@/api/teacher";
@@ -19,7 +19,7 @@ import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
 import { usePalette } from "@/design/theme";
 import { sp, type StatusToneName } from "@/design/tokens";
-import { T } from "@/components/ui/text";
+import { T, wrapLineLimit } from "@/components/ui/text";
 import { Badge } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
 import { SearchBar, Segmented, SelectField } from "@/components/ui/fields";
@@ -328,6 +328,9 @@ export function RosterRow({
 }) {
   const risk = riskInfo(entry.risk);
   const band = entry.gradePct !== null ? gradeBand(entry.gradePct) : null;
+  /* r383 — at OS text ≥ 150 % the name wraps to two lines instead of
+   * ellipsizing: the seat grows, the glyphs never shrink. */
+  const { fontScale } = useWindowDimensions();
   return (
     <LedgerRow onPress={onPress} last={last} accessibilityLabel={`الطالب ${entry.name} — الحضور ${pctOrDash(entry.attendancePct)}، الدرجات ${pctOrDash(entry.gradePct)}`}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
@@ -339,7 +342,7 @@ export function RosterRow({
         <View style={{ flex: 1, gap: 2 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
             <View style={{ flex: 1 }}>
-              <T variant="body" weight="medium" numberOfLines={1}>
+              <T variant="body" weight="medium" numberOfLines={wrapLineLimit(fontScale, 1)}>
                 {entry.name}
               </T>
             </View>

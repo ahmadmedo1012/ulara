@@ -12,7 +12,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { render } from "@testing-library/react-native";
 import { Text } from "react-native";
-import { BidiText, isolateLatinRuns } from "./text";
+import { BidiText, isolateLatinRuns, wrapLineLimit } from "./text";
 
 type JsonNode = string | null | { props?: Record<string, unknown>; children?: unknown[] };
 
@@ -67,6 +67,25 @@ describe("isolateLatinRuns", () => {
   it("leaves digit-only runs inline (no strong direction)", () => {
     const out = isolateLatinRuns("المحاضرة 12 · 10:30–11:45");
     expect(islandElements(out)).toBe(0);
+  });
+});
+
+describe("wrapLineLimit (r383)", () => {
+  it("returns the caller's limit unchanged below fontScale 1.5", () => {
+    expect(wrapLineLimit(1, 1)).toBe(1);
+    expect(wrapLineLimit(1.49, 1)).toBe(1);
+    expect(wrapLineLimit(1.2, 3)).toBe(3);
+  });
+
+  it("doubles the limit at fontScale ≥ 1.5: the seat grows, glyphs never shrink", () => {
+    expect(wrapLineLimit(1.5, 1)).toBe(2);
+    expect(wrapLineLimit(2, 1)).toBe(2);
+    expect(wrapLineLimit(2, 2)).toBe(4);
+  });
+
+  it("passes degenerate inputs through untouched", () => {
+    expect(wrapLineLimit(Number.NaN, 1)).toBe(1);
+    expect(wrapLineLimit(2, 0)).toBe(0);
   });
 });
 

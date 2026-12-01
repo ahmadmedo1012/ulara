@@ -85,6 +85,19 @@ export function scaleLineHeight(base: TextStyle, fontScale: number): TextStyle {
   };
 }
 
+/* r383 — a single-line list seat at fontScale ≥ 1.5 wraps instead of
+ * truncating: the seat grows, the glyphs never shrink
+ * («الحل ليس التصغير أبدًا»). A roster name or a concept title is
+ * identity information — ellipsizing it at 200 % loses the very thing
+ * the row exists to show, so the line limit doubles (1 → 2) and the
+ * LedgerRow (minHeight, no fixed height) grows with it. Below 1.5 the
+ * caller's limit returns UNCHANGED — the designed rows are untouched
+ * at normal size. Pure + test-pinned, same contract as scaleLineHeight. */
+export function wrapLineLimit(fontScale: number, base: number): number {
+  if (!Number.isFinite(fontScale) || fontScale < 1.5 || base <= 0) return base;
+  return base * 2;
+}
+
 export function T({ variant = "body", color = "text", weight, align, style, ...rest }: TProps) {
   const p = usePalette();
   const tones = useStatusTones();
