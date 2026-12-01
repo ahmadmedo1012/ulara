@@ -21,11 +21,15 @@
 | [roadmap.md](roadmap.md) | ما تبقّى (بنود قليلة مرتّبة) |
 | [api/openapi.json](api/openapi.json) | عقد الـAPI المولّد من الشيفرة (`npm run api:openapi`) — مولَّد، لا يُحرَّر يدويًا |
 | [ops/LEDGER.md](ops/LEDGER.md) | سجل التقدّم الوحيد للمالك — إضافة فقط، لا يُلمس |
-| [redesign/r367/](redesign/r367/) | آخر جولة مسجّلة — «المُنهي»: دمج r365/r366، إقفال أحمر CI، الأداء والوصولية، أوراق الهاتف والإقلاع، التقرير العربي للمالك ([REPORT.ar.md](redesign/r367/REPORT.ar.md))؛ سجل الملكية الدائم: [redesign/r342/OWNERSHIP.md](redesign/r342/OWNERSHIP.md) |
+| [spec-kit/SUMMARY.md](spec-kit/SUMMARY.md) | ملخّص شجرة `specs/` المتقاعدة (تخطيط r369)؛ النصّ الكامل في تاريخ git |
+| [engineering/](engineering/) | مراجعات هندسية: CI/CD، سجل المهارات، البنية |
+| [design/](design/) | مدخل التصميم؛ مصدر الحقيقة البصري: `DESIGN.md` في الجذر + `frontend/src/styles/tokens/tokens.css` |
+| [redesign/r384/](redesign/r384/) | الجولة الحالية: دمج الفروع والتبعيات وتنظيم المستودع — `DEPENDENCIES.md` (خطة التبعيات والقياسات) و`LEDGER.md` و`FINAL.md` عند الإقفال؛ سجل الملكية الدائم: [redesign/r342/OWNERSHIP.md](redesign/r342/OWNERSHIP.md) |
+| [redesign/r383/](redesign/r383/) | آخر جولة بصرية («المظهر أولًا»): النص الكبير و200%، الألوان القسرية، مساحات اللمس |
+| [redesign/r367/](redesign/r367/) | جولة «المُنهي» (r367): دمج r365/r366، إقفال أحمر CI، التقرير العربي للمالك ([REPORT.ar.md](redesign/r367/REPORT.ar.md)) |
 | [redesign/r363–r366/](redesign/) | جولات القيادة السابقة (الصلابة · الموقع العام · المنتج بعد الدخول · الموبايل) — محتواها على `main` وسجلاتها هنا |
 | [redesign/p4/](redesign/p4/) | أدلة المسح الشامل للمنتج (r363): كتالوجات عيوب كل مسار `defects-<lane>.json` + `defects-summary.md` — تُكتب آليًا من `product-sweep.yml` وتُرفع artifacts |
 | [redesign/r352/](redesign/r352/) | برنامج المؤسسة (خلفية + واجهة) — `HANDOFF.md` في كل مسار |
-| [redesign/p4/](redesign/p4/) | أدلة المسح الشامل للمنتج (r363): كتالوجات عيوب كل مسار `defects-<lane>.json` + `defects-summary.md` — تُكتب آليًا من `product-sweep.yml` وتُرفع artifacts |
 
 ## مسارات قراءة مقترحة
 
@@ -34,3 +38,10 @@
   `DESIGN.md` (النظام البصري) ← `scripts/README.md` (بوابات ما قبل الدفع).
 - **أدير أو أنشر:** `deployment.md` ← `runbook.md` ← `ops/LEDGER.md`.
 - **أعمل على الجوال:** `mobile.md` ← `testing.md` (قسم android-smoke).
+
+## سياسة الاحتفاظ بأدلّة الجولات
+
+- الأدلّة تحت `redesign/<round>/evidence/**`؛ بوابة الحجم `scripts/gates/size-gate.sh` تحدّد سقف `docs/` وسقف الجولة الواحدة (المقاس الحالي يُسجَّل في رسالة آخر إعادة ضبط للسقف).
+- تُحفظ الصور بصيغة WebP؛ لقطات الخطوط الدقيقة (r358/r359) تُحفظ بلا فقد (lossless).
+- لا تُعاد ترميز اللقطات التي تعتمدها السجلات كإثبات بكسلي دقيق أو خطّ أساس، ولا تلك التي تقرؤها نصوص برمجية.
+- جولات r383 فما بعد خارج إعادة الترميز حتى تُقفَل.
