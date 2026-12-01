@@ -54,6 +54,17 @@ export interface RingProgressProps {
   duration?: number;
   /** centered inside the ring (e.g. a percentage label). */
   children?: ReactNode;
+  /* r382 — percentage-label breathing room. Opt-in (default off): insets
+     the centered label container toward the inscribed circle (0.14 × size per
+     side) so an `adjustsFontSizeToFit` label shrinks to fit INSIDE the
+     stroke instead of filling the full diameter. Text-level padding does
+     NOT constrain Android's autosize measure (measured on emulator-5554
+     @ font_scale 2.0: padded digits still spanned the ring), so the pad
+     must live on the container. NumberOfLines stays 1 at the label seats:
+     Android wraps "30%" after the digits and the second line overflows
+     the fixed ring box (the % vanished from the capture). Default off
+     keeps every other ring (results 120, teacher 84, courses) untouched. */
+  labelInset?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   /** screen-reader name (user-facing — العربية). */
@@ -69,6 +80,7 @@ export function RingProgress({
   indeterminate = false,
   duration = durations.slow,
   children,
+  labelInset = false,
   style,
   testID,
   accessibilityLabel,
@@ -160,7 +172,20 @@ export function RingProgress({
         </Svg>
       </Animated.View>
       {children != null ? (
-        <View style={styles.center} pointerEvents="none">
+        /* r382 labelInset: proportional inset (inscribed circle of the
+           ring) so autosize labels fit inside the stroke. 0.14 × size per
+           side: for a 44 ring → 32dp box, for 64 → 46dp. 0.18 (first
+           attempt) contained but shrank the labels to micro size; 0.10
+           kisses. Disabled by default — other rings untouched. */
+        <View
+          style={[
+            styles.center,
+            labelInset
+              ? { paddingHorizontal: Math.round(size * 0.14), paddingVertical: Math.round(size * 0.14) }
+              : null,
+          ]}
+          pointerEvents="none"
+        >
           {children}
         </View>
       ) : null}

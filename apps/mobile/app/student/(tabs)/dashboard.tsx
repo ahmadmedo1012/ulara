@@ -126,6 +126,9 @@ export default function StudentDashboard() {
       alertsPath="/student/alerts"
       refreshing={refreshing}
       onRefresh={onRefresh}
+      /* Tablet (r382): cap the content column so cards/rows do not
+         full-bleed-stretch — inert on phones (100% < cap there). */
+      contentContainerStyle={{ maxWidth: 640, alignSelf: "center", width: "100%" }}
     >
 
         {/* «الخطوة التالية» — the ONE orange-accented element */}
@@ -176,10 +179,12 @@ export default function StudentDashboard() {
                     size={44}
                     thickness={4}
                     color={p.primary}
+                    /* r382: inscribed-circle breathing room for the % label */
+                    labelInset
                     progress={(step.progressPct ?? 0) / 100}
                     accessibilityLabel={`تقدّم المحاضرة ${pct(step.progressPct)}`}
                   >
-                    <T variant="xs" weight="bold" adjustsFontSizeToFit numberOfLines={1}>
+                    <T variant="xs" weight="bold" adjustsFontSizeToFit numberOfLines={1} align="center">
                       {fmt(pct(step.progressPct))}
                     </T>
                   </RingProgress>
@@ -218,6 +223,8 @@ export default function StudentDashboard() {
                 size={64}
                 thickness={5}
                 color={p.primary}
+                /* r382: inscribed-circle breathing room for the % label */
+                labelInset
                 progress={(kpi.attendancePct ?? 0) / 100}
                 accessibilityLabel={
                   kpi.attendancePct === null
@@ -225,7 +232,7 @@ export default function StudentDashboard() {
                     : `نسبة الحضور ${pct(kpi.attendancePct)}`
                 }
               >
-                <T variant="sm" weight="bold" adjustsFontSizeToFit numberOfLines={1}>
+                <T variant="sm" weight="bold" adjustsFontSizeToFit numberOfLines={1} align="center">
                   {kpi.attendancePct === null ? "—" : fmt(pct(kpi.attendancePct))}
                 </T>
               </RingProgress>
@@ -256,7 +263,7 @@ export default function StudentDashboard() {
                       accessibilityLabel={s.a11y}
                       style={{ fontSize: 20, fontWeight: "700" }}
                     />
-                    <T variant="xs" color="muted" align="center" numberOfLines={1}>
+                    <T variant="xs" color="muted" align="center" numberOfLines={2}>
                       {s.label}
                     </T>
                   </View>
@@ -295,7 +302,7 @@ export default function StudentDashboard() {
               }}
             >
               <a.icon size={20} color={p.text} />
-              <T variant="xs" weight="medium" numberOfLines={1}>
+              <T variant="xs" weight="medium" numberOfLines={2} align="center">
                 {a.label}
               </T>
             </PressableScale>

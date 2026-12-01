@@ -68,7 +68,30 @@ Live rejection paths against own :4901 server:
 
 No behavior change; no failing test found.
 
-## 4–5. Mobile layout + OpenAPI drift → see LEDGER leads after tasks 4–5.
+## 4. Mobile layout (release build of THIS tree, emulator-5554)
+
+Build: `scripts/build-android-local.sh` (ALLOW_DEBUG_KEYSTORE=1, APK
+112,412,626 B, `EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:4901/api/v1` →
+own backend). Login `student@test.ly` + institution pick; BEFORE shots =
+`evidence/postfix/{font200,tablet,light-1x}.webp`.
+
+(a) RING LABELS — tried text-padding + numberOfLines=2 first: FAILED
+proving (Android ignores Text padding in the autosize measure; wrapped
+`%` vanished) → reverted. Landed: opt-in `labelInset` on `RingProgress`
+(container inset 0.14 × size/side; 0.18 shrank to micro, 0.10 kisses —
+both measured). Seats: dashboard 44 + 64, MetricHero 64 (numberOfLines
+stays 1). AFTER `after-200.webp`: "30%" + "100%" complete, inside the
+stroke, breathing room on all sides (crops verified). `after-1x.webp`:
+clean at 1x, no fontSize-scale change.
+
+(b) 2-LINE LABELS — stats band `numberOfLines=2` + quick tiles
+`numberOfLines=2` + center. AFTER (same `after-200.webp` + scrolled
+`after-200-scroll.webp`): stats labels wrap (نقاط/الخبرة، تكليفات/
+معلّقة); quick tiles wrap (الاختبارات، التكاليف) — full labels, no `…`
+seats: behind
+          `AppTopBar` / tab-bar shell (other screens) — still full-bleed.
+- 44-ring "30%" at 200% is small by geometry (legible, complete, not
+  kissing) — enlarging the ring is a design change, out of scope.
 
 ## NEXT (flagged, not changed)
 
