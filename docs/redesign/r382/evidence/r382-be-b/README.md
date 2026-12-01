@@ -99,3 +99,11 @@ seats: behind
   dashboard with 500. Consider degrading to null course labels (dashboard
   200) — product decision, needs its own round; pin locks current 500.
 - B1 p99 ≥30% target: still open, needs quiet-box c=20 re-measure.
+
+## 5. OpenAPI drift — NO regen committed
+
+`npm run api:openapi` (exit 0, 318 paths / 154 schemas / 391 ops) vs the
+committed `docs/api/openapi.json`: fresh output differs by ONE line —
+`x-generator.generatedAt` timestamp only (`2026-11-29T22:06:54.665Z` →
+`2026-12-01T01:53:26.227Z`). Signature-only; no semantic drift → regen
+reverted (`git checkout`), committed file untouched.
