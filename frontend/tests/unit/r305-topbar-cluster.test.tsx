@@ -379,3 +379,34 @@ describe('Topbar title block — group-context kicker + scope chips (r305)', () 
     expect(document.querySelector('.topbar-kicker')!.textContent).toBe(kickerLabel);
   });
 });
+
+/* ── 6. r382 — Label in Name: the rendered run is part of the name ──
+ * axe's `label-content-name-mismatch` tokenises the RENDERED text and
+ * requires it as a contiguous run inside the accessible name. The
+ * initials cell and the name span used to abut with no whitespace, so
+ * axe saw one token («أزأحمد»); on the phone band (name span hidden)
+ * only «أز» stayed rendered and the joined name had no such token.
+ * The explicit space in the markup + the spaced aria-label are the
+ * contract below — not cosmetics: delete either and the rule returns.
+ */
+describe('User trigger — the accessible name carries the visible run', () => {
+  it('desktop run «initials + first name» is word-for-word in the name', () => {
+    useAuthStore.setState({ user: userWithRole('STUDENT') });
+    renderShell(<Topbar />);
+
+    const trigger = screen.getByRole('button', { name: /ملف المستخدم/ });
+    expect(trigger.textContent!.replace(/\s+/g, ' ').trim()).toBe('جا جرس');
+    expect(trigger).toHaveAccessibleName('ملف المستخدم: جا جرس');
+  });
+
+  it('a long Arabic first name keeps the same visible run in the name', () => {
+    useAuthStore.setState({
+      user: { ...userWithRole('TEACHER'), firstName: 'عبد الرحمن', avatarInitials: 'عر' },
+    });
+    renderShell(<Topbar />);
+
+    const trigger = screen.getByRole('button', { name: /ملف المستخدم/ });
+    expect(trigger.textContent!.replace(/\s+/g, ' ').trim()).toBe('عر عبد الرحمن');
+    expect(trigger).toHaveAccessibleName('ملف المستخدم: عر عبد الرحمن');
+  });
+});

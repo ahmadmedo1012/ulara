@@ -163,6 +163,20 @@
   inset-block-end: calc(var(--sp-3) + 78px + env(safe-area-inset-bottom, 0px));
 }
 
+/* Phones (and the whole dock band): the chip is decorative — aria-hidden,
+   pointer-events:none — and it floats OVER role-page content, not in a
+   gutter. At 320/390 it covered the schedule day heads, dates and slot
+   codes on /student/dashboard; the same geometry recurs at 844 landscape
+   and any page long enough to earn a chip below 921. The dock already
+   owns this band and the 2px rail still carries the reading position, so
+   the shell chip leaves with the dock band. Never applies to the public
+   variant (.ula-spine--shell only), which keeps its own corner chip. */
+@media (max-width: 920px) {
+  .ula-spine--shell .ula-spine-chip {
+    display: none;
+  }
+}
+
 @media (min-width: 921px) {
   .ula-spine--shell .ula-spine-chip {
     inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));

@@ -370,11 +370,15 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
 
         {user && (
           <div className="topbar-user">
-            {/* r380 (axe `label-content-name-mismatch`): the rule wants the
-                element's rendered text inside its accessible name as one
-                unbroken run — the initials cell abuts the name span, so the
-                name repeats them joined and keeps the «ملف المستخدم» verb
-                the shell has always announced. */}
+            {/* r380/r382 (axe `label-content-name-mismatch`): the rule
+                tokenises the RENDERED text and demands it as a contiguous
+                run inside the accessible name. The initials cell and the
+                name span abut with no whitespace in the DOM, which axe reads
+                as ONE token («أزأحمد») — on the phone band (name hidden)
+                only «أز» stays rendered, and the joined name has no such
+                token. The explicit space below is load-bearing, not
+                cosmetic: it makes the visible run «أز أحمد» word-for-word
+                present at desktop AND «أز» a standalone token on phones. */}
             <button
               type="button"
               ref={userMenuTriggerRef}
@@ -382,7 +386,7 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
               onClick={() => setMenuOpen((v) => !v)}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
-              aria-label={`ملف المستخدم: ${initials}${user.firstName}`}
+              aria-label={`ملف المستخدم: ${initials} ${user.firstName}`}
             >
               {/* 21-c (A12 P1-2, spillover): was a hand-rolled .avatar
                   span — white initials on the un-gated DB avatarColor
@@ -394,7 +398,7 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
                   primitive for callers that still pass one. */}
               <span aria-hidden="true">
                 <UserAvatar initials={initials} size={30} />
-              </span>
+              </span>{' '}
               <span className="topbar-user-name hide-on-mobile">
                 {user.firstName}
               </span>
