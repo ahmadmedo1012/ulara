@@ -53,7 +53,7 @@ ARCHViol=$(
     --include='*.cjs' --include='*.jsx' --include='*.svg' --include='*.html' \
     --include='*.css' --include='*.json' --include='*.webmanifest' \
     --include='*.xml' --include='*.sh' --include='*.py' \
-    frontend apps scripts shared tools api specs 2>/dev/null \
+    frontend apps scripts shared tools api 2>/dev/null \
   | grep -v 'node_modules' \
     | grep -v '^frontend/dist/' \
     | grep -v '^scripts/brand/logo-gate.sh$' \

@@ -7,7 +7,7 @@
 // the CLI. Test trees are deliberately OUT for now
 // (TODO(r134): fold frontend/tests + backend/tests in once their
 // fixture anys and setup imports are triaged); the historical audits/
-// and specs/ docs are not code.
+// and docs are not code.
 //
 // Rule posture: typescript-eslint `recommended` (untyped — the four
 // `typecheck` scripts already own type-level enforcement) + the two

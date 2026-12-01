@@ -22,7 +22,6 @@ scripts/*
 .github
 .githooks
 .eas
-specs
 tools
 *.har
 *.md
