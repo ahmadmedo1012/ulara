@@ -40,6 +40,16 @@ on:
         options:
           - quick
           - full
+      # r383: the iOS leg points EXPO_PUBLIC_API_BASE_URL at the LIVE API
+      # (https://ulara.vercel.app) — it stays OFF until it has a leg-local
+      # backend or the owner explicitly opts in here at dispatch time.
+      include_ios:
+        description: 'run the iOS leg (points at the LIVE api until it has a leg-local backend)'
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
   # workflow_dispatch needs the file on the DEFAULT branch to be
   # dispatchable from a branch ref — on this working branch the rig rides
   # scoped pushes instead (any touch of the rig itself or the capture
@@ -307,6 +317,9 @@ jobs:
   # ── ios-capture: the simulator rig on macos-26 ───────────────────────
   ios-capture:
     name: iOS simulator capture
+    # r383: off by default — the leg talks to the LIVE API; dispatch with
+    # include_ios=true only when the owner opts in (see the input above).
+    if: ${{ inputs.include_ios == 'true' }}
     runs-on: macos-26
     timeout-minutes: 100
     env:
