@@ -166,6 +166,10 @@ function RnArtBase({ build, className, title, theme }: RnArtProps): React.JSX.El
                 fontFamily: fonts.body,
                 color: o.fill,
                 includeFontPadding: false,
+                /* wrap content (default column stretch would pull the
+                   box to the wrapper's end edge and the RTL glyphs with
+                   it): the label's box starts at the plate's x. */
+                alignSelf: 'flex-start',
                 /* every Arabic label in the scenes rides the default
                    (start) anchor: the box's left edge at x. */
                 ...(o.anchor === 'end' ? { right: (doc.w - o.x) * scale } : { left: o.x * scale }),

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { I18nManager, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Screen } from "@/components/ui/screen";
@@ -136,25 +136,21 @@ export default function OnboardingScreen() {
       </View>
       <Hairline />
 
-      {/* r383: wide seats lay art LEFT, copy RIGHT (the RTL reading
-       * start) in both layout directions — the row direction is picked
-       * from I18nManager so the physical order is deterministic. The
-       * copy carries NO explicit textAlign: "auto" follows the Arabic
-       * glyphs to the start (physical right) edge on every platform,
-       * where Android resolves hard left/right against locale gravity
+      {/* r383: wide seats put the copy at the READING START (physical
+       * right on RTL runtimes) and the art after it — reading order in
+       * the JSX, a plain row: Yoga's own direction does the placement
+       * (the capture emulator's JS I18nManager.isRTL disagrees with its
+       * Yoga direction, so keying on the flag misplaces the columns).
+       * The copy carries NO explicit textAlign: "auto" follows the
+       * Arabic glyphs to the start edge on every platform, where
+       * Android resolves hard left/right against locale gravity
        * (capture 46695133046: title flipped left, kicker right). */}
-      <Animated.View
-        testID="onboarding-page"
-        entering={pageEntrance}
-        style={[
-          styles.page,
-          wide && (I18nManager.isRTL ? styles.pageWideRtl : styles.pageWide),
-        ]}
-        key={page}
-      >
-        <View testID="onboarding-art-seat" style={[styles.artSeat, wide && styles.seatWide]}>
-          <OnboardingArt index={screen.art} maxHeight={artMaxHeight} />
-        </View>
+      <Animated.View testID="onboarding-page" entering={pageEntrance} style={[styles.page, wide && styles.pageWide]} key={page}>
+        {wide ? null : (
+          <View testID="onboarding-art-seat" style={styles.artSeat}>
+            <OnboardingArt index={screen.art} maxHeight={artMaxHeight} />
+          </View>
+        )}
         <View testID="onboarding-copy-seat" style={[styles.copySeat, wide && styles.copySeatWide]}>
           <MonoLabel style={styles.copyLine}>{screen.kicker}</MonoLabel>
           <T variant="h1" weight="semibold" style={styles.title}>
@@ -164,6 +160,11 @@ export default function OnboardingScreen() {
             {screen.body}
           </T>
         </View>
+        {wide ? (
+          <View testID="onboarding-art-seat" style={[styles.artSeat, styles.seatWide]}>
+            <OnboardingArt index={screen.art} maxHeight={artMaxHeight} />
+          </View>
+        ) : null}
       </Animated.View>
 
       {/* screen 3 carries the notification priming — the value-shown
@@ -218,7 +219,6 @@ const styles = StyleSheet.create({
   progressSeg: { flex: 1, height: 2 },
   page: { flex: 1, paddingHorizontal: 24, paddingTop: 16 },
   pageWide: { flexDirection: "row", alignItems: "center", gap: 32 },
-  pageWideRtl: { flexDirection: "row-reverse", alignItems: "center", gap: 32 },
   copyLine: { textAlign: "auto", alignSelf: "stretch" },
   seatWide: { flex: 1, minHeight: 0 },
   copySeatWide: { flex: 1, justifyContent: "center" },
