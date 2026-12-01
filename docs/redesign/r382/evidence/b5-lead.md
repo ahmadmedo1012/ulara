@@ -11,9 +11,9 @@ GPA, rank 1/31).
 
 | Cell | Result |
 |---|---|
-| Light home | clean — greeting, next-step card, stats band, quick actions, tab bar (`b5-light-home.png`) |
-| Dark settings (in-app «التفضيلات» → «المظهر» → «داكن») | renders fully in deep navy: theme segment, numerals, haptics, sections (`b5-dark-settings.png`) |
-| Dark home | **DEFECT**: stats band digits (2340 / 0 / 6) rendered RN-default black on the dark card — unreadable (`b5-dark-home-defect.png`) |
+| Light home | clean — greeting, next-step card, stats band, quick actions, tab bar (`b5-light-home.webp`) |
+| Dark settings (in-app «التفضيلات» → «المظهر» → «داكن») | renders fully in deep navy: theme segment, numerals, haptics, sections (`b5-dark-settings.webp`) |
+| Dark home | **DEFECT**: stats band digits (2340 / 0 / 6) rendered RN-default black on the dark card — unreadable (`b5-dark-home-defect.webp`) |
 | System-wide `cmd uimode night` | app stays in its persisted `ula-mobile-theme` pref (useColorScheme + store) — the in-app toggle is the supported path |
 
 ## Root cause + fix

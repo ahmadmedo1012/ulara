@@ -59,7 +59,7 @@ carries the merged r369 tip 8981f903). Pushed to
   `POST /auth/login` showed ONE membership and an owed tour. The
   contradiction was the fingerprint: the app was talking to
   **`https://ulara.vercel.app/api/v1`** — production. Evidence:
-  `evidence/04-api-base/picker-production-data.png`.
+  `evidence/04-api-base/picker-production-data.webp`.
 * **Root cause**: `API_BASE` (`src/api/client.ts`) falls back to
   production when `EXPO_PUBLIC_API_BASE_URL` is unset, and
   `scripts/build-android-local.sh` does not enforce/warn about it —

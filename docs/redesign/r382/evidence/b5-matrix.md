@@ -5,10 +5,10 @@ rebuilt this round — code fixes apply to the next build; see note).
 
 | Condition | Result | Evidence |
 |-----------|--------|----------|
-| Full phone (1080x2400 @420dpi) | clean — greeting, next-step card, stats band, quick actions, tab bar all render, no clipping | `b5-student-home-portrait.png` |
-| Small phone (480x960 @213dpi via `wm size`/`wm density`) | clean on re-run — same layout, no clipping. First cold boot hit an ANR under a box CPU burst; retry in calm box rendered immediately (transient, not a layout defect) | `b5-small-phone.png` |
-| 200% font (`font_scale 2.0`) | **defect found**: the ring percentage labels (`100%`, `31%`) overflowed the fixed-size `RingProgress` circles and were clipped by the ring stroke; KPI labels ellipsized | `b5-font200-before.png` |
-| Landscape forced | clean — no clipping | `b5-landscape.png` |
+| Full phone (1080x2400 @420dpi) | clean — greeting, next-step card, stats band, quick actions, tab bar all render, no clipping | `b5-student-home-portrait.webp` |
+| Small phone (480x960 @213dpi via `wm size`/`wm density`) | clean on re-run — same layout, no clipping. First cold boot hit an ANR under a box CPU burst; retry in calm box rendered immediately (transient, not a layout defect) | `b5-small-phone.webp` |
+| 200% font (`font_scale 2.0`) | **defect found**: the ring percentage labels (`100%`, `31%`) overflowed the fixed-size `RingProgress` circles and were clipped by the ring stroke; KPI labels ellipsized | `b5-font200-before.webp` |
+| Landscape forced | clean — no clipping | `b5-landscape.webp` |
 | Tablet size | not run (single phone emulator; needs a tablet AVD) | NEXT |
 
 ## Fix (commit `fix(r382)` below; next build carries it)

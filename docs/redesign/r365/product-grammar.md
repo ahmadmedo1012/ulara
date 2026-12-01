@@ -7,7 +7,7 @@ only — no name, no domain, no agency anywhere.
 
 Evidence base for this note:
 - A genuine product-dashboard capture (1920×916) surfaced from the vendor's own public
-  documentation (`docs/redesign/r365/evidence/ref-product-dashboard.png`, local copy;
+  documentation (`docs/redesign/r365/evidence/ref-product-dashboard.webp`, local copy;
   live crawling is blocked by the edge wall — recorded honestly in the ledger).
 - The r350 corpus (`docs/redesign/r350/reference/*`): measured tokens, mono/ink/hairline
   system, blueprint-sheet aesthetic.

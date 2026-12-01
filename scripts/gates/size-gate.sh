@@ -34,7 +34,7 @@ fi
 cd "$ROOT"
 
 MAX_FILE_KB=500          # RULE 1 threshold
-MAX_DOCS_KB=$((110*1024)) # RULE 2 threshold. r369: 64 -> 110 MiB. Reason: the corpus is 97 MiB today (r369 36, r358 29, older rounds ~32), all of it per-round evidence kept in-tree by ADR-0004. The old 64 MiB cap had been red since the r369 evidence landed, and a gate that is always red stops gating. Older rounds are NOT touched; TD-01 (retention/culling of old rounds) stays the owner's decision. Growth is bounded by RULE 2b (per-round ceiling) and RULE 3 (push adds <= 5 MiB), not by a number nobody can meet.
+MAX_DOCS_KB=$((100*1024)) # RULE 2 threshold. r369: 64 -> 110 MiB; r384: 110 -> 100 MiB after the evidence WebP conversion shrank the corpus from 110 MiB to 91 MiB (406 profitably-converting evidence images, lossless kept for r358/r359 art and the r369 pixel-exact proofs). Headroom is 8.9 MiB, above RULE 3's 5 MiB per-push allowance. All of it per-round evidence kept in-tree by ADR-0004. Older rounds are NOT culled; TD-01 (retention/culling of old rounds) stays the owner's decision. Growth is bounded by RULE 2b (per-round ceiling) and RULE 3 (push adds <= 5 MiB).
 MAX_ROUND_KB=$((40*1024)) # RULE 2b threshold: no single docs/redesign/rNNN* round directory may exceed 40 MiB
 MAX_PUSH_KB=$((5*1024))  # RULE 3 threshold
 ALLOWLIST=".size-gate-allowlist"
