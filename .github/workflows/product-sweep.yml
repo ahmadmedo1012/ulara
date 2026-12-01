@@ -70,6 +70,7 @@ env:
 jobs:
   ux-scope:
     name: Detect UX-affecting push
+    timeout-minutes: 10
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     outputs:

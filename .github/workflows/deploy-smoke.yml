@@ -355,6 +355,7 @@ jobs:
 
   open-issue-on-failure:
     name: Open an issue on failure
+    timeout-minutes: 10
     needs: [smoke, smoke-isolated]
     if: failure()
     runs-on: ubuntu-24.04

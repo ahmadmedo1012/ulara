@@ -17,6 +17,8 @@ on:
       - 'frontend/public/**'
       - 'frontend/index.html'
       - 'frontend/vite.config.ts'
+      - 'frontend/package.json'
+      - 'package-lock.json'
       - 'frontend/tests/pixel/**'
       - 'frontend/tests/e2e/fixtures/**'
       - '.github/workflows/pixel-check.yml'
@@ -26,12 +28,18 @@ on:
       - 'frontend/public/**'
       - 'frontend/index.html'
       - 'frontend/vite.config.ts'
+      - 'frontend/package.json'
+      - 'package-lock.json'
       - 'frontend/tests/pixel/**'
       - 'frontend/tests/e2e/fixtures/**'
       - '.github/workflows/pixel-check.yml'
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   NODE_VERSION: '22'
