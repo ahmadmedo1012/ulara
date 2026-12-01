@@ -170,13 +170,16 @@ export default function StudentDashboard() {
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[12] }}>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <T variant="bodyLg" weight="bold" numberOfLines={1}>
+                  {/* r383 big text: two lines before truncation — the grown
+                      ring (88 at 200%) leaves less width, and one ellipsized
+                      line of a lecture title is not readable content. */}
+                  <T variant="bodyLg" weight="bold" numberOfLines={bigText ? 2 : 1}>
                     {step.title}
                   </T>
                   {/* BidiText — agenda sublines mix times/rooms/Latin
                       course vocabulary; boundary Latin runs must stay put
                       (review-2 P0-1 · T-50). */}
-                  <BidiText variant="sm" color="secondary" numberOfLines={1}>
+                  <BidiText variant="sm" color="secondary" numberOfLines={bigText ? 2 : 1}>
                     {step.subline}
                   </BidiText>
                 </View>
@@ -210,7 +213,7 @@ export default function StudentDashboard() {
         <Animated.View entering={entering(2)}>
           <SectionBar index={1} title="أرقامك هذا الفصل" />
           {dash.isLoading ? (
-            <Card style={{ flexDirection: "row", alignItems: "center", gap: sp[12] }}>
+            <Card style={bigText ? { alignItems: "center", gap: sp[12] } : { flexDirection: "row", alignItems: "center", gap: sp[12] }}>
               <Skeleton width={64} height={64} radius={32} />
               <View style={{ flex: 1, gap: sp[8] }}>
                 <SkeletonText lines={3} />
@@ -224,7 +227,11 @@ export default function StudentDashboard() {
               compact
             />
           ) : !d || !kpi ? null : (
-            <Card style={{ flexDirection: "row", alignItems: "center", gap: sp[12] }}>
+            /* r383 big text: the attendance ring grows to 128dp at 200%,
+               which would squeeze the CountUp trio to ~40dp cells — stack
+               instead: ring centered on its own line, trio row full width
+               below (the trio's own flexBasis 30% + flexWrap unchanged). */
+            <Card style={bigText ? { alignItems: "center", gap: sp[12] } : { flexDirection: "row", alignItems: "center", gap: sp[12] }}>
               <RingProgress
                 size={64}
                 thickness={5}
