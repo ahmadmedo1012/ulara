@@ -9,12 +9,12 @@ ring-label shrink `75bd56bb` + CountUp ink default `eba97d05`) —
 
 | Cell | Verdict |
 |---|---|
-| Light 1x home | clean — rings 31%/100% fully inside; stats band readable (`postfix/light-1x.png`) |
-| Font 200% | rings CONTAINED + readable: 31% inside; 100% inside but the `0`s kiss the stroke (minor). Band/quick labels truncate (…intelligible). NOT tiny. (`postfix/font200.png`) |
-| Dark 1x home | **CountUp digits now cream + readable** (2340/0/6, fixed from black-on-navy); rings clean; no dark-on-dark anywhere (`postfix/dark-home.png`) |
-| Landscape | clean, no clipping (`postfix/landscape.png`) |
-| Tablet (2560×1600 @213dpi) | no clipping; content full-width stretched (hero text far right, ring far left — aesthetic density note, not a break); empty-agenda copy visible (`postfix/tablet.png`) |
-| Offline (wifi+data off) | cached data renders + «تعذر الاتصال بالشبكة» retry toast above the tab bar (brown toast, retry icon visible) (`postfix/tablet.png` copy) |
+| Light 1x home | clean — rings 31%/100% fully inside; stats band readable (`postfix/light-1x.webp`) |
+| Font 200% | rings CONTAINED + readable: 31% inside; 100% inside but the `0`s kiss the stroke (minor). Band/quick labels truncate (…intelligible). NOT tiny. (`postfix/font200.webp`) |
+| Dark 1x home | **CountUp digits now cream + readable** (2340/0/6, fixed from black-on-navy); rings clean; no dark-on-dark anywhere (`postfix/dark-home.webp`) |
+| Landscape | clean, no clipping (`postfix/landscape.webp`) |
+| Tablet (2560×1600 @213dpi) | no clipping; content full-width stretched (hero text far right, ring far left — aesthetic density note, not a break); empty-agenda copy visible (`postfix/tablet.webp`) |
+| Offline (wifi+data off) | cached data renders + «تعذر الاتصال بالشبكة» retry toast above the tab bar (brown toast, retry icon visible) (`postfix/tablet.webp` copy) |
 
 ## Honest leftovers (do not claim fixed)
 
