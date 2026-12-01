@@ -327,7 +327,10 @@ describe('r176f §E-01 — ListSkeleton/TableSkeleton anatomy pins (non-dashboar
       expect(bars[2]?.style.height).toBe('10px'); // sub line
       expect(bars[3]?.style.width).toBe('40px');
       // The real .list-row padding (sp-3/sp-4), not the old sp-2.
-      expect(row).toHaveStyle({ padding: 'var(--sp-3) var(--sp-4)' });
+      // jsdom >= 27's CSS engine expands var()-bearing shorthands into
+      // longhands with unreadable values, breaking jest-dom's toHaveStyle
+      // parse; the direct readback pins the exact same declaration.
+      expect(row.style.padding).toBe('var(--sp-3) var(--sp-4)');
     }
   });
 

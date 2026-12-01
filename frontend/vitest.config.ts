@@ -15,7 +15,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: ['./tests/setup.ts'],
+    setupFiles: ['./tests/setup-animationevent.ts', './tests/setup.ts'],
     // R318 §A1 + §B: cycle-defect suites live next to their source under
     // src/__tests__/<round>/ — {ts,tsx} component tests (WordReveal and
     // friends) and plain .mjs gate-lib math suites (scripts/r318 at the

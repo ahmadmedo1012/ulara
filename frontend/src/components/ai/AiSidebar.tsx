@@ -113,7 +113,7 @@ export function AiSidebar({
                     {/* r380 (axe `label-content-name-mismatch`): the row's
                         visible title + date name it; an aria-label that
                         dropped the date contradicted them. */}
-                    <span className="sr-only">فتح محادثة: </span>
+                    <span className="sr-only">فتح محادثة:</span>{' '}
                     {current && <span className="ai-current-dot" aria-hidden />}
                     <span className="list-row-title ai-conv-title">{title}</span>
                     <span className="list-row-sub">{formatRelativeAr(c.createdAt)}</span>
