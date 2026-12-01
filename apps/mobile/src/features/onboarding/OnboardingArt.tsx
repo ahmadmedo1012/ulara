@@ -9,9 +9,21 @@
  * OnboardingArt({ index }: { index: 1 | 2 | 3 | 4 }) — is preserved
  * here as a thin feature-level adapter, so onboarding.tsx keeps its
  * shape while rendering the real A2 illustrations with the live theme.
+ *
+ * r383: optional maxHeight. The plates size themselves width-first
+ * (RnArt width="100%" + aspectRatio), so on wide/landscape seats the
+ * width-driven height overflowed the flex seat and drew OVER the copy
+ * (capture 46655162250, pixel_tablet ONBOARDING-1). The adapter caps
+ * the wrapper WIDTH to maxHeight × aspect, so the plate keeps its
+ * aspect and never exceeds maxHeight — scaled down, never clipped,
+ * never shrunk in text («الحل ليس التصغير أبدًا» applies to copy, not
+ * to decorative art).
  */
+import { useMemo } from "react";
+import { View } from "react-native";
 import { useTheme } from "@/design/theme";
 import { Onboarding1, Onboarding2, Onboarding3, Onboarding4 } from "@/components/art";
+import { sceneFor } from "@/components/art/shared/scenes/onboarding";
 
 const ART_BY_INDEX = {
   1: Onboarding1,
@@ -20,8 +32,28 @@ const ART_BY_INDEX = {
   4: Onboarding4,
 } as const;
 
-export function OnboardingArt({ index }: { index: 1 | 2 | 3 | 4 }): React.ReactElement {
+export function OnboardingArt({
+  index,
+  maxHeight,
+}: {
+  index: 1 | 2 | 3 | 4;
+  maxHeight?: number;
+}): React.ReactElement {
   const { name } = useTheme();
   const Art = ART_BY_INDEX[index] ?? Onboarding1;
-  return <Art theme={name} />;
+  const aspect = useMemo(() => {
+    const doc = sceneFor(`onboarding-${index}`)();
+    return doc.w / doc.h;
+  }, [index]);
+  return (
+    <View
+      style={{
+        width: "100%",
+        maxWidth: maxHeight != null ? maxHeight * aspect : undefined,
+        alignSelf: "center",
+      }}
+    >
+      <Art theme={name} />
+    </View>
+  );
 }

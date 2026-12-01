@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Screen } from "@/components/ui/screen";
@@ -41,6 +41,13 @@ export default function OnboardingScreen() {
   const qc = useQueryClient();
   const { palette: p } = useTheme();
   const user = useSession((s) => s.user);
+  // r383: wide/landscape seats (tablet) lay art + copy side by side and
+  // cap the art at half the viewport height, so the copy never draws
+  // over the plate. Phones in portrait stay a stacked column; the cap
+  // does not bind there, so phone output is unchanged.
+  const { width: winW, height: winH } = useWindowDimensions();
+  const wide = winW > winH || winW >= 900;
+  const artMaxHeight = Math.round(winH * 0.5);
   const [page, setPage] = useState(0);
   const [pushState, setPushState] = useState<PushPermissionState | null>(null);
   const [enabling, setEnabling] = useState(false);
@@ -129,11 +136,11 @@ export default function OnboardingScreen() {
       </View>
       <Hairline />
 
-      <Animated.View testID="onboarding-page" entering={pageEntrance} style={styles.page} key={page}>
-        <View style={styles.artSeat}>
-          <OnboardingArt index={screen.art} />
+      <Animated.View testID="onboarding-page" entering={pageEntrance} style={[styles.page, wide && styles.pageWide]} key={page}>
+        <View testID="onboarding-art-seat" style={[styles.artSeat, wide && styles.seatWide]}>
+          <OnboardingArt index={screen.art} maxHeight={artMaxHeight} />
         </View>
-        <View style={styles.copySeat}>
+        <View testID="onboarding-copy-seat" style={[styles.copySeat, wide && styles.copySeatWide]}>
           <MonoLabel>{screen.kicker}</MonoLabel>
           <T variant="h1" weight="semibold" align="right" style={styles.title}>
             {screen.title}
@@ -195,6 +202,9 @@ const styles = StyleSheet.create({
   progressRow: { flexDirection: "row", gap: 6, paddingHorizontal: 20, paddingBottom: 10 },
   progressSeg: { flex: 1, height: 2 },
   page: { flex: 1, paddingHorizontal: 24, paddingTop: 16 },
+  pageWide: { flexDirection: "row", alignItems: "center", gap: 32 },
+  seatWide: { flex: 1, minHeight: 0 },
+  copySeatWide: { flex: 1, justifyContent: "center" },
   artSeat: { flex: 1.05, justifyContent: "center", minHeight: 120 },
   copySeat: { flex: 1, gap: 12, justifyContent: "flex-start" },
   title: { fontSize: 32, lineHeight: 42 },
