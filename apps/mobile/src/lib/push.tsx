@@ -16,10 +16,11 @@
  *    logout unregisters (a handed-over phone must not keep pushing).
  *
  * r359 A4 honesty rule: push needs an Expo push project id
- * (extra.pushProjectId). While it is the zero placeholder (no Expo
- * project registered yet — see app.config.ts) the client reports
- * «unavailable» instead of pretending: every surface degrades to the
- * REST inbox, which stays the surface of record.
+ * (extra.pushProjectId). The r379 build ships the real
+ * @rh2011s-team/ulara id as the default; only a build that clears it back
+ * to the zero placeholder reports «unavailable» instead of pretending:
+ * every surface then degrades to the REST inbox, which stays the surface
+ * of record.
  *
  * Everything is best-effort: a push failure NEVER touches the app's
  * core flows.

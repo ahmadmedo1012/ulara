@@ -1,7 +1,7 @@
 # Ulara Mobile — Feature & API Parity Matrix
 
 **App:** `apps/mobile` (Expo SDK 58 · RN 0.88.1 · expo-router · TypeScript strict)
-**API:** `https://ulara.vercel.app/api/v1` — deployed `buildId 74dd870c76d0` (= GitHub `74dd870`, Ω+1) at revalidation time (2026-11-11, Ω+2.0); deploys are Vercel-automatic from `main` (deploy.yml), so the deployed service tracks `main` closely — `GET /api/v1/status` carries the live `buildId` to check against.
+**API:** `https://ulara.vercel.app/api/v1` — deployed `buildId 515fa16ebc14` (read by `contract-check` on 2026-12-01 12:40Z; it tracks `main`, which has moved since by the two r380 backend commits). Deploys are Vercel-automatic from `main` (deploy.yml) — `GET /api/v1/status` carries the live `buildId` to check against.
 **Sources of truth:** `frontend/src/App.tsx` (113 web routes), `backend/src/app.ts` + `backend/src/http/routes/*` (real contract), `DESIGN.md` + `frontend/src/styles/tokens/tokens.css` (ds).
 
 **Status legend:**
@@ -38,7 +38,7 @@
 | Feedback loop («أبلغ عن مشكلة») | `/report` route from Profile/`/settings` (R331: FAB removed) | `POST /feedback` | ✅ (no screenshot/console tape on mobile — disclosed) |
 | Theme sync (light/dark/system) | settings | `PUT /me/theme` | ✅ |
 | Onboarding/milestones | welcome + role home | `POST /me/onboarding/complete` fired on first role-home | ✅ (4-frame tour & milestone scenes are web instruments, not ported) |
-| Remote push notifications | no dedicated route — client lives in `src/lib/push.tsx`; preference toggles in `app/settings.tsx` | `POST/GET/DELETE /me/push-devices`, `GET/PUT /me/notification-preferences`; server fan-out via `expo-server-sdk` (delivery receipts + per-user category preferences + stale-device pruning since r359 A4, gated by `PUSH_ENABLED`, default off) | 🔗 LIVE delivery only: the backend routes and the client are fully wired — value-shown permission ask, token registration + rotation listener, badge discipline, safe deep links, settings toggles. What remains is owner configuration: minting Expo push tokens requires an Expo push project id (`EXPO_PUBLIC_PUSH_PROJECT_ID` — zero placeholder until the owner registers one; server `PUSH_ENABLED` flag flips the fan-out on). See `docs/mobile.md` §7 + roadmap item 3 |
+| Remote push notifications | no dedicated route — client lives in `src/lib/push.tsx`; preference toggles in `app/settings.tsx` | `POST/GET/DELETE /me/push-devices`, `GET/PUT /me/notification-preferences`; server fan-out via `expo-server-sdk` (delivery receipts + per-user category preferences + stale-device pruning since r359 A4, gated by `PUSH_ENABLED`, default off) | 🔗 LIVE delivery only: the backend routes and the client are fully wired — value-shown permission ask, token registration + rotation listener, badge discipline, safe deep links, settings toggles. The Expo project id is real since r379 (`c2576eda-ad39-456e-824d-168a8312b211`, project `@rh2011s-team/ulara`; `EXPO_PUBLIC_PUSH_PROJECT_ID` overrides it). What remains is owner configuration: the Android FCM v1 key (and APNs once the Apple account exists) uploaded to Expo, plus `PUSH_ENABLED=true` / `EXPO_ACCESS_TOKEN` in Vercel. See `docs/redesign/r380/evidence/push-owner-steps.md` |
 
 ## 2. Student
 

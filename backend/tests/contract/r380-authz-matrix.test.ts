@@ -103,21 +103,20 @@ beforeEach(() => {
   vi.mocked(prisma.lecture.count).mockResolvedValue(0 as never);
   vi.mocked(prisma.user.findUnique).mockResolvedValue(null as never);
   vi.mocked(prisma.membership.findFirst).mockResolvedValue(null as never);
-  vi.mocked(prisma.$transaction).mockImplementation((async (fn: unknown) => {
-    const tx = {
-      submission: {
-        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
-        findUnique: vi.fn().mockResolvedValue({
-          id: 'sub-1',
-          grade: 80,
-          status: 'GRADED',
-          submittedAt: new Date(),
-        }),
-      },
-      notification: { create: vi.fn().mockResolvedValue({}) },
-    };
-    return (fn as (t: unknown) => Promise<unknown>)(tx);
-  }) as never);
+  const tx = {
+    submission: {
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      findUnique: vi.fn().mockResolvedValue({
+        id: 'sub-1',
+        grade: 80,
+        status: 'GRADED',
+        submittedAt: new Date(),
+      }),
+    },
+    notification: { create: vi.fn().mockResolvedValue({}) },
+  };
+  const transactionImpl = async (fn: (client: unknown) => Promise<unknown>) => fn(tx);
+  vi.mocked(prisma.$transaction).mockImplementation(transactionImpl as never);
 });
 
 const get = (path: string, tok: string) =>
