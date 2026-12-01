@@ -171,10 +171,11 @@ Measured, not asserted:
   `4ac2964e`; `npm run typecheck:tests -w backend` now exits 0 and the 31
   contract tests still pass.
 - `f555ac1a` / `07082c2e` / `50f91864` — **Product sweep (full — TEACHER)
-  fails with 14 P1 axe findings**. This is a frontend-lane failure present
-  before the backend commits (same conclusion on `50f91864`); not caused or
-  fixed here. `07082c2e` also shows a STUDENT sweep failure. Frontend owner
-  must triage `docs/redesign/p4/evidence/defects-TEACHER.json`.
+  fails**: 452 findings, **P1 14** (the sweep's AXE detector counted 14
+  violations). This is a frontend-lane failure present before the backend
+  commits (same conclusion on `50f91864`); not caused or fixed here.
+  `07082c2e` also shows a STUDENT sweep failure. Frontend owner must triage
+  `docs/redesign/p4/evidence/defects-TEACHER.json`.
 - Newer pushes cancel older in-progress runs (concurrency), so only the final
   SHA's run is a complete receipt; the final report quotes its run id.
 - `ed47fd30` — **Size gate failed**: tracked `docs/` was 112 669 KB against the

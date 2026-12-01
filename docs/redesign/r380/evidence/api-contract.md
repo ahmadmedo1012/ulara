@@ -48,10 +48,9 @@ unmatched consumed: 0
 ✔ contract-check: no drift — every consumed endpoint is registered by backend source
 ```
 
-The 390-vs-391 difference is the known counting difference between the
-contract-check's router walk and the OpenAPI generator's app-level walk (the
-generator sees one app-mounted route the router walk does not). It is
-pre-existing; unmatched is the number that matters and it is **0**.
+The 390-vs-391 difference is a counting difference between the two
+instruments' own output (the router walk vs the app-level generator); it is
+pre-existing. `unmatched: 0` is the operative gate.
 
 ## 4. DB-timeout behaviour — now a typed, retryable 503
 

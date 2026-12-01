@@ -133,12 +133,11 @@ A suspended tenant with 0 members is inert — `requireInstitution` admits only
 ## 7. Notifications
 
 - 309 rows, 41 distinct recipients, 16 read.
-- Link shapes: 299 in-app (`/…`), 10 empty. The 10 empty ones are seed
-  announcements (`SYSTEM`/`ACADEMIC`/`URGENT`/`SOCIAL` titles such as
-  «تم تحديث المكتبة الإلكترونية»). An empty link means “no deep link”, which
-  both clients already treat as “open the inbox”, so they do not break the tap
-  route. Not a defect; if the pilot wants every bell tappable, backfill those
-  10 rows with their destination — logged under `NEXT`.
+- Link shapes: 299 in-app (`/…`), 10 empty. The 10 empty rows read as seed
+  announcements (their titles: «تم تحديث المكتبة الإلكترونية», «ندوة دولية…»).
+  An empty link means “no deep link”, which both clients already treat as
+  “open the inbox”, so they do not break the tap route. If the pilot wants
+  every bell tappable, give those rows a destination — logged under `NEXT`.
 
 ## 8. Timezone (Africa/Tripoli)
 
