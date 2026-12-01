@@ -26,7 +26,7 @@
  *     stays in the field, send = retry.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
@@ -45,7 +45,7 @@ import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { fromNow, latn } from "@/lib/format";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
-import { T } from "@/components/ui/text";
+import { T, wrapLineLimit } from "@/components/ui/text";
 import { AppSheet, SheetTextInput } from "@/components/ui/sheet";
 import { Avatar, DataList, makeRow, usePagedList } from "@/components/ui/data";
 import { Button, IconButton } from "@/components/ui/pressables";
@@ -240,6 +240,10 @@ const ConversationRow = makeRow<
   { myId: string; onOpen: (c: Correspondent) => void }
 >(({ item: c, myId, onOpen }) => {
   const p = usePalette();
+  /* r383 — at OS text ≥ 150 % the correspondent name wraps to two lines
+   * instead of ellipsizing (identity, not preview): the seat grows, the
+   * glyphs never shrink. The message preview keeps its one line. */
+  const { fontScale } = useWindowDimensions();
   return (
     <Pressable
       accessibilityRole="button"
@@ -259,7 +263,7 @@ const ConversationRow = makeRow<
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
           <View style={{ flex: 1 }}>
-            <T variant="body" weight={c.unread > 0 ? "bold" : "medium"} numberOfLines={1}>
+            <T variant="body" weight={c.unread > 0 ? "bold" : "medium"} numberOfLines={wrapLineLimit(fontScale, 1)}>
               {c.name}
             </T>
           </View>

@@ -18,6 +18,7 @@ import {
   type ViewStyle,
   type TextInputProps,
   type ReturnKeyTypeOptions,
+  useWindowDimensions,
 } from "react-native";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import Eye from "lucide-react-native/icons/eye";
@@ -26,7 +27,7 @@ import Search from "lucide-react-native/icons/search";
 import X from "lucide-react-native/icons/x";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { radius, sp, touchFloor } from "@/design/tokens";
-import { T } from "./text";
+import { T, wrapLineLimit } from "./text";
 import { OptionSheet } from "./surfaces";
 import { InlineBusy } from "./boot";
 import { pressFeedback } from "@/motion";
@@ -501,6 +502,10 @@ export function Segmented({
   style?: StyleProp<ViewStyle>;
 }) {
   const p = usePalette();
+  /* r383 — at OS text ≥ 150 % a segment label wraps to two lines instead
+   * of clipping inside its pill: the control grows taller, the glyphs
+   * never shrink («الحل ليس التصغير أبدًا»). */
+  const { fontScale } = useWindowDimensions();
   return (
     <View
       style={[
@@ -533,7 +538,7 @@ export function Segmented({
               paddingHorizontal: sp[8],
             }, pressed && { opacity: pressFeedback.linkOpacity }]}
           >
-            <T variant="sm" weight="bold" style={{ color: active ? p.primaryFg : p.textSecondary }} numberOfLines={1}>
+            <T variant="sm" weight="bold" style={{ color: active ? p.primaryFg : p.textSecondary }} numberOfLines={wrapLineLimit(fontScale, 1)}>
               {o.label}
             </T>
           </Pressable>
@@ -564,6 +569,9 @@ export function ChipGroup({
   style?: StyleProp<ViewStyle>;
 }) {
   const p = usePalette();
+  /* r383 — same wrap rule as Segmented: chip labels never clip at
+   * OS text ≥ 150 %; the chip grows, the row wraps on. */
+  const { fontScale } = useWindowDimensions();
   return (
     <View style={[{ flexDirection: "row", flexWrap: "wrap", gap: sp[8] }, style]}>
       {options.map((o) => {
@@ -584,7 +592,7 @@ export function ChipGroup({
               backgroundColor: active ? p.primary : p.surface,
             }, pressed && { opacity: pressFeedback.linkOpacity }]}
           >
-            <T variant="sm" weight="bold" style={{ color: active ? p.primaryFg : p.textSecondary }} numberOfLines={1}>
+            <T variant="sm" weight="bold" style={{ color: active ? p.primaryFg : p.textSecondary }} numberOfLines={wrapLineLimit(fontScale, 1)}>
               {o.label}
             </T>
           </Pressable>

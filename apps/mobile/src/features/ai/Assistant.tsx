@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Platform, Pressable, Share, StyleSheet, TextInput, View } from "react-native";
+import { FlatList, Platform, Pressable, Share, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Animated from "react-native-reanimated";
 import { KeyboardAvoidingView, KeyboardToolbar } from "react-native-keyboard-controller";
@@ -21,7 +21,7 @@ import { aiApi } from "@/api/ai";
 import { usePalette, useSemanticTheme } from "@/design/theme";
 import { AppStatusBar } from "@/design/statusbar";
 import { radius, sp, type } from "@/design/tokens";
-import { T } from "@/components/ui/text";
+import { T, wrapLineLimit } from "@/components/ui/text";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { Button, IconButton } from "@/components/ui/pressables";
 import { ActionSheet, AppSheet, ConfirmSheet } from "@/components/ui/sheet";
@@ -645,6 +645,9 @@ function HistoryRow({
 }) {
   const { colors } = useSemanticTheme();
   const p = usePalette();
+  /* r383 — a session title is identity: at OS text ≥ 150 % it wraps to
+   * two lines instead of ellipsizing; the row grows, glyphs never shrink. */
+  const { fontScale } = useWindowDimensions();
   return (
     <Pressable
       accessibilityRole="button"
@@ -661,7 +664,7 @@ function HistoryRow({
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8], paddingVertical: sp[6] }}>
         {active ? <Check size={16} color={p.text} /> : null}
         <View style={{ flex: 1 }}>
-          <T variant="body" weight={active ? "bold" : "medium"} numberOfLines={1}>
+          <T variant="body" weight={active ? "bold" : "medium"} numberOfLines={wrapLineLimit(fontScale, 1)}>
             {title}
           </T>
         </View>
