@@ -38,9 +38,13 @@ bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE" || true
 
 # the first-run tour shots — completes the tour server-side so no later
 # login journey in this leg sees it again
+# r383: this flow includes the leg's first login — if it fails, every
+# later shot on this leg is suspect. Fatal, same gate as capture-combo.sh,
+# plus the backend LoginEvent proof before any shot is trusted.
 "$MAESTRO" test apps/mobile/.maestro/shots-onboarding.yaml \
     -e EMAIL=student@test.ly -e PASSWORD=12345678 \
-  || echo "::warning::onboarding shots failed ($DEVICE)"
+  || { echo "::error::onboarding flow failed (its login is the leg's first) — pre-login evidence only ($DEVICE)"; exit 1; }
+NODE_PATH=tools/node_modules node apps/mobile/scripts/capture/verify-login.js student@test.ly || exit 1
 
 case "$SET" in
   phone)

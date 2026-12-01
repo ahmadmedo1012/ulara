@@ -36,9 +36,17 @@ for ROLE in $(echo "$ROLES" | tr ',' ' '); do
   esac
   SHOT="$ROLE-$TAG"
   echo "── capture-combo $TAG: $ROLE ($EMAIL)"
+  # r383: the login journey is the GATE for this leg — if login or the
+  # role-home assertion failed, every shot below is a pre-login screen and
+  # the leg must fail loudly (run 46589277363 marked all legs SUCCESS with
+  # zero interior evidence because this used to be a warning).
   "$MAESTRO" test apps/mobile/.maestro/shots-role.yaml \
       -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" -e SHOT="$SHOT" \
-    || echo "::warning::login journey failed for $ROLE ($TAG) — the sweep below may capture auth screens"
+    || { echo "::error::login journey failed for $ROLE ($TAG) — the shots from this leg are NOT interior evidence"; exit 1; }
+  # r383: a shot is only trustworthy when the backend actually RECORDED the
+  # login — require a successful LoginEvent row for this email on the leg's
+  # own seeded backend before the deeplink sweep (and its shots) can run.
+  NODE_PATH=tools/node_modules node apps/mobile/scripts/capture/verify-login.js "$EMAIL" || exit 1
   bash apps/mobile/scripts/capture/capture-deeplinks.sh "$ROLE" "$TAG" || true
 done
 echo "capture-combo $TAG done"

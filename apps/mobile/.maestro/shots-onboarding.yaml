@@ -33,8 +33,14 @@ appId: ly.ulara.app
 - tapOn:
     id: "login-email"
 - inputText: "${EMAIL}"
-- tapOn:
-    id: "login-password"
+# r383: focus the password field through the form's OWN return-key chain
+# («التالي» → FormFieldsContext.focusNext). A direct tap on login-password
+# can silently keep focus in the email field (capture run 46589277363's
+# step-019 hierarchy: login-email held email+password, login-password
+# stayed empty, «هذا الحقل مطلوب» — and the leg's backend recorded zero
+# logins). The IME is freshly open here, inside the r372 comment's own
+# safe window for Enter.
+- pressKey: Enter
 - inputText: "${PASSWORD}"
 - tapOn:
     text: "دخول"                   # FormScreen submit (same grounding as smoke-role.yaml)
