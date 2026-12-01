@@ -2520,8 +2520,12 @@
     border-block-start: 1px solid var(--rule);
     z-index: var(--z-dropdown);
     /* r153h: 6px → --sp-1-5 (both slots). The bottom slot carries the
-       home-indicator safe area (the dock's own footer reserve). */
-    padding: var(--sp-1-5) max(var(--sp-2), env(safe-area-inset-left)) max(var(--sp-1-5), env(safe-area-inset-bottom));
+       home-indicator safe area (the dock's own footer reserve). Notch
+       insets are physical: each side clears its own env() — applying the
+       left inset to both sides over-pads the right in landscape. */
+    padding-block: var(--sp-1-5) max(var(--sp-1-5), env(safe-area-inset-bottom));
+    padding-inline-start: max(var(--sp-2), env(safe-area-inset-right));
+    padding-inline-end: max(var(--sp-2), env(safe-area-inset-left));
     grid-template-columns: repeat(5, 1fr);
     transition: transform var(--t-base) var(--ease);
   }

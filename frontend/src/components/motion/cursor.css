@@ -77,9 +77,11 @@
   left: 0;
   width: 28px;
   height: 28px;
-  /* A square registration frame marks interactive targets. */
+  /* A square registration frame marks interactive targets. Rest is
+     hidden by opacity (scale(0) would render it from nothing). */
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.95);
   transition:
     opacity var(--t-fast) var(--ease),
     transform var(--t-fast) var(--ease);

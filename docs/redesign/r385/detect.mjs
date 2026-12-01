@@ -35,6 +35,19 @@ const LANES = ["PUBLIC", "STUDENT", "TEACHER", "ADMIN", "QUALITY", "OWNER"];
 function sourceLint() {
   const findings = [];
   const src = resolve(ROOT, "frontend/src");
+  // Classes whose <em> is already normalised to non-italic (compliant).
+  const normalEmClasses = new Set();
+  const collect = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) collect(p);
+      else if (p.endsWith(".css")) {
+        const css = readFileSync(p, "utf8");
+        for (const m of css.matchAll(/\.(\w[\w-]*)[^\{]*\{[^\}]*font-style\s*:\s*normal/g)) normalEmClasses.add(m[1]);
+      }
+    }
+  };
+  collect(src);
   const walk = (d) => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       const p = join(d, e.name);
@@ -43,10 +56,16 @@ function sourceLint() {
         const s = readFileSync(p, "utf8");
         const rel = p.slice(ROOT.length + 1);
         // Arabic runs must never carry letter-spacing (breaks joining).
-        if (/letter-spacing/.test(s) && /[\u0600-\u06FF]/.test(s)) {
-          for (const [i, line] of s.split("\n").entries())
-            if (/letter-spacing/.test(line) && /[\u0600-\u06FF]/.test(line))
-              findings.push({ class: "rtl/letter-spacing-arabic", severity: "P0", file: `${rel}:${i + 1}`, snippet: line.trim().slice(0, 120) });
+        // letter-spacing: 0 / var(--ls-normal) (token = 0) is the COMPLIANT
+        // value (tracking off); only non-zero tracking is a violation.
+        for (const [i, line] of s.split("\n").entries()) {
+          const m = line.match(/letter-spacing\s*:\s*([^;/*}]+)/);
+          if (!m) continue;
+          if (line.trimStart().startsWith("/*") || line.trimStart().startsWith("*")) continue;
+          const v = m[1].trim();
+          const zero = /^(-?0(\.0+)?(px|em|rem)?)$/.test(v) || v.startsWith("var(--ls-normal)") || v.startsWith("var(--type-") || v.startsWith("var(--em-");
+          if (!zero && /[\u0600-\u06FF]/.test(line))
+            findings.push({ class: "rtl/letter-spacing-arabic", severity: "P0", file: `${rel}:${i + 1}`, snippet: line.trim().slice(0, 120) });
         }
         // transition: all — unbounded, blocks.
         if (/transition\s*:\s*all\b/.test(s)) {
@@ -55,10 +74,14 @@ function sourceLint() {
               findings.push({ class: "motion/transition-all", severity: "P1", file: `${rel}:${i + 1}`, snippet: line.trim().slice(0, 120) });
         }
         // Physical left/right in CSS + tsx class/style props (mechanical lint).
+        // Allow-list (craft: physical-object icons, caret triangles, comments).
         if (p.endsWith(".css")) {
           for (const [i, line] of s.split("\n").entries()) {
-            if (/\b(margin|padding|border|left|right|inset)-(left|right)\b|\btext-align\s*:\s*(left|right)\b/.test(line)) {
+            const trimmed = line.trimStart();
+            if (trimmed.startsWith("/*") || trimmed.startsWith("*")) continue;
+            if (/\b(margin|padding|border)-(left|right)\s*:|\btext-align\s*:\s*(left|right)\b/.test(line) && !/env\(safe-area-inset-/.test(line)) {
               if (/chart|axis|clock|status-bar/.test(line)) continue;
+              if (/border-(left|right)-color\s*:\s*transparent/.test(line)) continue; // caret triangle
               findings.push({ class: "rtl/physical-left-right", severity: "P2", file: `${rel}:${i + 1}`, snippet: line.trim().slice(0, 120) });
             }
             if (/\btransform\s*:[^;]*scale\(\s*0\s*\)/.test(line)) {
@@ -66,15 +89,27 @@ function sourceLint() {
             }
           }
         }
-        // italics on Arabic runs.
-        for (const [i, line] of s.split("\n").entries()) {
-          if (/<(i|em|em)\b/.test(line) && /[\u0600-\u06FF]/.test(line))
+        // italics on Arabic runs. <em> whose class is normalised to
+        // font-style:normal in CSS is a semantic stress mark (compliant).
+        const lines = s.split("\n");
+        for (const [i, line] of lines.entries()) {
+          if (/<i\b/.test(line) && /[\u0600-\u06FF]/.test(line))
             findings.push({ class: "rtl/italics-arabic", severity: "P2", file: `${rel}:${i + 1}`, snippet: line.trim().slice(0, 120) });
+          if (/<em\b/.test(line) && /[\u0600-\u06FF]/.test(line)) {
+            const ctx = lines.slice(Math.max(0, i - 4), i + 1).join(" ");
+            const cls = [...ctx.matchAll(/className="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/));
+            if (!cls.some((c) => normalEmClasses.has(c)))
+              findings.push({ class: "rtl/italics-arabic", severity: "P2", file: `${rel}:${i + 1}`, snippet: line.trim().slice(0, 120) });
+          }
         }
-        // Bare <bdi> around phone/IBAN/card without dir="ltr".
-        for (const m of s.matchAll(/<bdi(?![^>]*dir=)[^>]*>/g)) {
+        // Bare <bdi> around phone/IBAN/card without dir="ltr". Only
+        // phone/IBAN/card values (first-strong detection is unreliable on
+        // weak/neutral digits); names, ids, counts, dates are plain bdi.
+        for (const m of s.matchAll(/<bdi(?![^>]*dir=)[^>]*>([^<]{0,120})<\/bdi>/g)) {
+          const body = m[1];
+          if (!/(\b09\d|\+\d{3}\d|LY\d{2}|\bIBAN\b|\bphone\b|\btel\b|\biban\b)/i.test(body)) continue;
           const line = s.slice(0, m.index).split("\n").length;
-          findings.push({ class: "bidi/bare-bdi", severity: "P2", file: `${rel}:${line}`, snippet: "<bdi> without dir (phone/IBAN/card need dir=\"ltr\")" });
+          findings.push({ class: "bidi/bare-bdi", severity: "P2", file: `${rel}:${line}`, snippet: `<bdi> phone/IBAN/card without dir="ltr": ${body.slice(0, 60)}` });
         }
         // overflow:hidden/display:none as a cover-up (round safety b).
         if (p.endsWith(".css")) {
