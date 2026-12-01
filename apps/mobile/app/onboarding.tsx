@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { I18nManager, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Screen } from "@/components/ui/screen";
@@ -136,16 +136,31 @@ export default function OnboardingScreen() {
       </View>
       <Hairline />
 
-      <Animated.View testID="onboarding-page" entering={pageEntrance} style={[styles.page, wide && styles.pageWide]} key={page}>
+      {/* r383: wide seats lay art LEFT, copy RIGHT (the RTL reading
+       * start) in both layout directions — the row direction is picked
+       * from I18nManager so the physical order is deterministic. The
+       * copy carries NO explicit textAlign: "auto" follows the Arabic
+       * glyphs to the start (physical right) edge on every platform,
+       * where Android resolves hard left/right against locale gravity
+       * (capture 46695133046: title flipped left, kicker right). */}
+      <Animated.View
+        testID="onboarding-page"
+        entering={pageEntrance}
+        style={[
+          styles.page,
+          wide && (I18nManager.isRTL ? styles.pageWideRtl : styles.pageWide),
+        ]}
+        key={page}
+      >
         <View testID="onboarding-art-seat" style={[styles.artSeat, wide && styles.seatWide]}>
           <OnboardingArt index={screen.art} maxHeight={artMaxHeight} />
         </View>
         <View testID="onboarding-copy-seat" style={[styles.copySeat, wide && styles.copySeatWide]}>
-          <MonoLabel>{screen.kicker}</MonoLabel>
-          <T variant="h1" weight="semibold" align="right" style={styles.title}>
+          <MonoLabel style={styles.copyLine}>{screen.kicker}</MonoLabel>
+          <T variant="h1" weight="semibold" style={styles.title}>
             {screen.title}
           </T>
-          <T variant="bodyLg" color="secondary" align="right" style={styles.body}>
+          <T variant="bodyLg" color="secondary" style={styles.body}>
             {screen.body}
           </T>
         </View>
@@ -203,6 +218,8 @@ const styles = StyleSheet.create({
   progressSeg: { flex: 1, height: 2 },
   page: { flex: 1, paddingHorizontal: 24, paddingTop: 16 },
   pageWide: { flexDirection: "row", alignItems: "center", gap: 32 },
+  pageWideRtl: { flexDirection: "row-reverse", alignItems: "center", gap: 32 },
+  copyLine: { textAlign: "auto", alignSelf: "stretch" },
   seatWide: { flex: 1, minHeight: 0 },
   copySeatWide: { flex: 1, justifyContent: "center" },
   artSeat: { flex: 1.05, justifyContent: "center", minHeight: 120 },

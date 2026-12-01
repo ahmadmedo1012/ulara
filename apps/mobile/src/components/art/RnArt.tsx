@@ -4,9 +4,24 @@
  * Palette: concrete hex per theme (the web rides CSS custom
  * properties; native swaps them at render time).
  */
-import React, { memo, useMemo } from 'react';
+import React, { memo, useMemo, useState } from 'react';
+import { LayoutChangeEvent, Text, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Line, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import { fonts } from '@/design/fonts';
 import type { ArtBuilder, ArtDoc, ArtNode, ArtPlateProps } from './shared/grammar';
+
+/* Arabic script range — a label carrying ANY of these glyphs must ride the
+ * platform text engine, not SvgText. */
+const ARABIC = /[\u0600-\u06FF]/;
+
+interface OverlayLabel {
+  x: number;
+  y: number;
+  size: number;
+  fill: string;
+  s: string;
+  anchor: string;
+}
 
 interface Pal {
   ink: string;
@@ -85,24 +100,82 @@ function RnArtBase({ build, className, title, theme }: RnArtProps): React.JSX.El
   const doc: ArtDoc = useMemo(() => build(), [build]);
   const pal = theme === 'dark' ? PALETTE.dark : PALETTE.light;
   const t = title ?? doc.title;
+  const [boxW, setBoxW] = useState(0);
+
+  /* r383 — Arabic shaping: react-native-svg's SvgText positions glyphs
+   * individually on Android, which breaks Arabic joining and order
+   * (capture 46695133046, onboarding plate 2: «الفجوة تُرصد قبل
+   * الاختبار» rendered as disconnected letters). Top-level labels
+   * containing Arabic are lifted OUT of the SVG and drawn as real RN
+   * Text overlays at the same plate coordinates, so the platform text
+   * engine shapes them. Latin/mono labels stay inside the SVG,
+   * untouched. Shared scenes and the web renderer are unchanged. */
+  const overlays: OverlayLabel[] = [];
+  const svgNodes: ArtNode[] = [];
+  for (const n of doc.nodes) {
+    if (n.t === 'text' && typeof n.s === 'string' && ARABIC.test(n.s)) {
+      overlays.push({
+        x: Number(n.a?.x ?? 0),
+        y: Number(n.a?.y ?? 0),
+        size: Number(n.a?.['font-size'] ?? 12),
+        fill: String(color(n.a?.fill ?? 'var(--r359-ink)', pal)),
+        s: n.s,
+        anchor: String(n.a?.['text-anchor'] ?? 'start'),
+      });
+    } else {
+      svgNodes.push(n);
+    }
+  }
+  const scale = boxW > 0 ? boxW / doc.w : 0;
+
+  const onLayout = (e: LayoutChangeEvent): void => {
+    const w = e.nativeEvent.layout.width;
+    if (w !== boxW) setBoxW(w);
+  };
+
   return (
-    <Svg
-      viewBox={`0 0 ${doc.w} ${doc.h}`}
-      width="100%"
-      /* r372 — device fix: with width="100%" and height undefined,
-       * react-native-svg's own auto-'100%' rule never fires (it needs
-       * BOTH undefined), so the native SvgView collapsed to height 0
-       * inside every flex seat — every generated plate drew BLANK on
-       * the emulator (the onboarding tour was four empty cream
-       * rectangles, screenshot evidence r372 item 03). The plate
-       * carries its own viewBox ratio, so the aspectRatio style gives
-       * the view its real height at any width. */
-      style={className ? undefined : { alignSelf: 'stretch', aspectRatio: doc.w / doc.h }}
-      accessibilityLabel={t}
-      accessibilityRole="image"
-    >
-      {doc.nodes.map((n, i) => renderNode(n, i, pal))}
-    </Svg>
+    <View onLayout={onLayout}>
+      <Svg
+        viewBox={`0 0 ${doc.w} ${doc.h}`}
+        width="100%"
+        /* r372 — device fix: with width="100%" and height undefined,
+         * react-native-svg's own auto-'100%' rule never fires (it needs
+         * BOTH undefined), so the native SvgView collapsed to height 0
+         * inside every flex seat — every generated plate drew BLANK on
+         * the emulator (the onboarding tour was four empty cream
+         * rectangles, screenshot evidence r372 item 03). The plate
+         * carries its own viewBox ratio, so the aspectRatio style gives
+         * the view its real height at any width. */
+        style={className ? undefined : { alignSelf: 'stretch', aspectRatio: doc.w / doc.h }}
+        accessibilityLabel={t}
+        accessibilityRole="image"
+      >
+        {svgNodes.map((n, i) => renderNode(n, i, pal))}
+      </Svg>
+      {scale > 0
+        ? overlays.map((o, i) => (
+            <Text
+              key={i}
+              numberOfLines={1}
+              style={{
+                position: 'absolute',
+                /* SVG y is the baseline; RN positions by the box top. */
+                top: (o.y - o.size) * scale,
+                fontSize: o.size * scale,
+                lineHeight: o.size * 1.25 * scale,
+                fontFamily: fonts.body,
+                color: o.fill,
+                includeFontPadding: false,
+                /* every Arabic label in the scenes rides the default
+                   (start) anchor: the box's left edge at x. */
+                ...(o.anchor === 'end' ? { right: (doc.w - o.x) * scale } : { left: o.x * scale }),
+              }}
+            >
+              {o.s}
+            </Text>
+          ))
+        : null}
+    </View>
   );
 }
 

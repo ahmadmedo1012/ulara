@@ -65,6 +65,15 @@ describe("onboarding tour — wide/landscape layout (r383)", () => {
     expect(artProps.at(-1)?.maxHeight).toBe(400);
   });
 
+  it("the copy block carries no hard textAlign (auto follows the Arabic glyphs)", async () => {
+    mockUWD.mockReturnValue({ width: 1280, height: 800, scale: 2, fontScale: 1 });
+    const { getByText } = await renderScreen();
+    const kicker = getByText("أُلارا — نظام تشغيل الجامعة");
+    const title = getByText("أهلًا بك");
+    expect(flat(kicker).textAlign ?? "auto").toBe("auto");
+    expect(flat(title).textAlign).toBeUndefined();
+  });
+
   it("phone portrait: stacked column, cap present but far above the phone art height", async () => {
     mockUWD.mockReturnValue({ width: 360, height: 800, scale: 3, fontScale: 1 });
     const { getByTestId } = await renderScreen();
