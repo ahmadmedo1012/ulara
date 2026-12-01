@@ -920,7 +920,17 @@
      tight end; the clear button and the ⌘K/Ctrl+K hint — mutually
      exclusive, marked via .has-clear / .has-shortcut on the wrapper —
      each get their own run-out. */
-  .topbar-search.has-shortcut input { padding-inline-end: calc(var(--sp-9) + var(--sp-4)); }
+  .topbar-search.has-shortcut input {
+    /* r383 — the reservation must scale with the user's text, not just
+       the ladder: under text-only zoom (Firefox «zoom text only») the
+       ⌘K/Ctrl+K hint chip grows with the type rungs while a fixed px
+       reserve stays flat, and the chip ends up painting over the
+       field's text (measured 2026-12-01: chip 106px wide vs 64px
+       reserve at 2x tokens). The 4em leg is exactly the px reserve at
+       the 16px floor — normal rendering is byte-identical — and
+       outgrows the chip (≈4.1em of the field's font) once text scales. */
+    padding-inline-end: max(calc(var(--sp-9) + var(--sp-4)), 4em);
+  }
   @media (hover: hover) and (pointer: fine) {
     .topbar-search input:hover { border-color: var(--state-card-hover-border); }
   }
