@@ -3,7 +3,7 @@
   "framework": "vite",
   "installCommand": "npm ci",
   "buildCommand": "bash scripts/vercel-build.sh",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- backend frontend api shared vercel.json ':!frontend/tests' ':!backend/tests' ':!frontend/playwright.config.ts' ':!frontend/vitest.config.ts' ':!*.md'",
+  "git": { "deploymentEnabled": false },
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/index.ts": {
