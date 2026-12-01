@@ -423,9 +423,24 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 .w369-float span { display: grid; gap: var(--sp-1); }
 .w369-float b { font-weight: 700; }
 .w369-float em { font-style: normal; font-size: 0.8em; color: var(--ink-soft, var(--ink)); opacity: 0.75; }
-.w369-float-a { inset-block-start: 36%; inset-inline-end: -14%; }
-.w369-float-b { inset-block-end: 4%; inset-inline-end: -14%; }
-@media (max-width: 760px) { .w369-float { display: none; } }
+/* the straddle lives in the two-column composition only. Measured, the
+   floats crossed the viewport's inline-end edge at 761–1024 viewports:
+   -14% of the art track threw a 40–47px overhang against a 30–41px
+   gutter margin (clipped by the page's own overflow-x:clip, so no
+   scrollbar — measured at 1024: art track ~375px, overhang ~52px
+   against a 41px gutter).
+   At 1440/1920 the centering margin had hidden it. Two corrections:
+   -8% keeps the phone-edge overlap (~135px of the card on the phone
+   at 1440, 166px at 1024) with ≥8px of viewport margin everywhere
+   the two columns exist — and in the stacked ≤900px composition the
+   straddle never existed (the centered phone's side margins take no
+   189px card without covering the demo screen), so the cards retire
+   at the hero's own stacking breakpoint instead of riding it
+   detached. (The ≤760px threshold this replaces let the floats paint
+   detached through the whole 761–900 stacked range.) */
+.w369-float-a { inset-block-start: 36%; inset-inline-end: -8%; }
+.w369-float-b { inset-block-end: 4%; inset-inline-end: -8%; }
+@media (max-width: 900px) { .w369-float { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .w369-float { animation: w369-float-in var(--t-slow) var(--ease-spring) 400ms both; }
   @keyframes w369-float-in { from { opacity: 0; transform: translateY(var(--sp-5)); } }
