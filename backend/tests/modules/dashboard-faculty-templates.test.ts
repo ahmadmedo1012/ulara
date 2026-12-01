@@ -149,7 +149,7 @@ it('duplicate faculty offeringIds dedupe into a single batched fill', async () =
   expect(byId.get('tpl-b')).toMatchObject({ courseName: 'الذكاء الاصطناعي', courseCode: 'AI101' });
   // exactly ONE fill statement, asking for the id once
   expect(vi.mocked(prisma.courseOffering.findMany)).toHaveBeenCalledTimes(1);
-  const arg = vi.mocked(prisma.courseOffering.findMany).mock.calls[0][0] as {
+  const arg = vi.mocked(prisma.courseOffering.findMany).mock.calls[0]![0] as {
     where: { id: { in: string[] } };
   };
   expect(arg.where.id.in).toEqual(['off-faculty']);
