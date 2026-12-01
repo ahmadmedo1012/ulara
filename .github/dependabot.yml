@@ -52,9 +52,9 @@ updates:
       # get proposed. Evidence: docs/redesign/r380/DEPENDENCIES.md.
       #   argon2 0.45.x drops the `Options` export and types hash() as
       #   Buffer → 9 backend tsc errors (password hashing untouched).
+      #   RESOLVED r384-E1: adopted 0.45.2 with the type-surface fix
+      #   (HashOptions; ba219f33) — the ignore is lifted.
       #   @tanstack/react-query 5.108.x regresses 2 r360-F4 unit tests.
-      - dependency-name: argon2
-        versions: ['0.45.x']
       #   @tanstack/react-query: ROOT-CAUSED r382 (the pin hid a test
       #   race, not an app bug — r360-F4 clicked a toggle while it
       #   was still disabled pre-data; 5.63+ schedules the fetch a
@@ -72,6 +72,10 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+      # r384: lucide-react 1.x renames icon exports (breaking); adoption is
+      # a planned codemod round, not a Dependabot PR. Rejected #82.
+      - dependency-name: lucide-react
+        versions: ['1.x']
       - dependency-name: vite
         update-types: ['version-update:semver-major']
       - dependency-name: vitest
@@ -96,6 +100,14 @@ updates:
       # module — prove on a device build before adopting.
       - dependency-name: react-native-reanimated
         versions: ['4.8.0']
+      # r384: worklets 0.14 targets reanimated 5; this line pins reanimated
+      # 4.7.x with worklets 0.13.x in lockstep. Rejected #79.
+      - dependency-name: react-native-worklets
+        versions: ['>=0.14.0']
+      # r384: TypeScript 7 is not adopted for apps/mobile (Expo/Metro
+      # toolchain pinned to ts 6). Rejected #80.
+      - dependency-name: typescript
+        versions: ['>=7.0.0']
 
   - package-ecosystem: github-actions
     directory: /
