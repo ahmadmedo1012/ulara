@@ -58,13 +58,15 @@ export default function StudentDashboard() {
   const scope = useInstitutionScope();
   const user = useSession((s) => s.user);
   const p = usePalette();
-  const { formatNumber: fmt, numerals } = useNumerals();
   const { fontScale } = useWindowDimensions();
-  /* r383 big text: at ≥150% four quick-action tiles in one row leave ~80dp
-     each — a single long Arabic word («الاختبارات») no longer fits and
-     breaks mid-word. Wrap the row into a 2×2 grid instead: wider seats,
-     word-boundary lines, nothing shrinks («الحل ليس التصغير أبدًا»). */
+  /* r383 — quick-tile reflow: at ≥1.25× the single Arabic labels outgrow a
+     4-up tile (~74dp) and the row becomes a 2×2 grid so every whole word keeps
+     its own line (no mid-word break, no hyphenation, no shrinking). */
+  const largeTiles = fontScale >= 1.25;
+  /* r383 big text: at ≥150% other seats (heading, stat trio stacking) adapt
+     layout rather than shrinking. */
   const bigText = fontScale >= 1.5;
+  const { formatNumber: fmt, numerals } = useNumerals();
 
   const dash = useQuery({
     queryKey: ["me", "dashboard", scope],
@@ -299,8 +301,21 @@ export default function StudentDashboard() {
           ) : null}
         </Animated.View>
 
-        {/* Quick actions — PressableScale tiles */}
-        <Animated.View entering={entering(3)} style={{ flexDirection: "row", gap: sp[8], ...(bigText ? { flexWrap: "wrap" as const } : null) }}>
+        {/* Quick actions — PressableScale tiles. At normal text size: 4-up row
+            (unchanged). At large font scale (≥1.25×) the single Arabic words
+            outgrow a 4-up tile (~74dp) and RN would snap-break them mid-word —
+            no hyphenation shim exists (and none is added). The row reflows to
+            a 2×2 grid instead: each tile ~47% basis ⇒ >150dp per tile at
+            360dp widths, so every whole word keeps its own line. Plain 1×
+            phones never see the second row. */}
+        <Animated.View
+          entering={entering(3)}
+          style={{
+            flexDirection: "row",
+            flexWrap: largeTiles ? "wrap" : "nowrap",
+            gap: sp[8],
+          }}
+        >
           {QUICK_ACTIONS.map((a) => (
             <PressableScale
               key={a.href}
@@ -311,7 +326,7 @@ export default function StudentDashboard() {
                 router.push(a.href as never);
               }}
               style={{
-                ...(bigText ? { flexBasis: "47%" as const, flexGrow: 1 } : { flex: 1 }),
+                ...(largeTiles ? { flexBasis: "47%" as const, flexGrow: 1 } : { flex: 1 }),
                 minHeight: 72,
                 alignItems: "center",
                 justifyContent: "center",
