@@ -193,17 +193,37 @@ function useActiveStage() {
   return useActiveSection(select);
 }
 
-/** The stage pill: travels to the active item (measured, not guessed). */
+/** The stage pill: travels to the active item (measured, not guessed).
+ *  RTL verdict (r385 L2 measured): the physical measure (offsetLeft) +
+ *  physical travel (left:0 + translate) are direction-agnostic and land
+ *  exactly in RTL — the pill is the anchor links' own offset, not a
+ *  guessed fraction. What was broken was staleness: the measure ran
+ *  once per active-change, so the cold-load font swap (Baloo/Readex
+ *  widening the labels) left the pill 23px off its item, and a window
+ *  resize never re-measured at all. The observer + fonts.ready
+ *  re-measure closes both; setting the vars never resizes the list
+ *  (the pill is absolute), so there is no observer loop. */
 function StageNav({ active }: { active: number }) {
   const ref = useRef<HTMLUListElement | null>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    const items = el.querySelectorAll<HTMLElement>('.w369-stage-item');
-    const cur = items[active];
-    if (!cur) return;
-    el.style.setProperty('--stage-x', `${cur.offsetLeft}px`);
-    el.style.setProperty('--stage-w', `${cur.offsetWidth}px`);
+    if (!el) return undefined;
+    const measure = () => {
+      if (el.offsetWidth === 0) return; // hidden (≤900: the bar hides)
+      const items = el.querySelectorAll<HTMLElement>('.w369-stage-item');
+      const cur = items[active];
+      if (!cur) return;
+      el.style.setProperty('--stage-x', `${cur.offsetLeft}px`);
+      el.style.setProperty('--stage-w', `${cur.offsetWidth}px`);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    const fonts = typeof document !== 'undefined' && document.fonts?.ready
+      ? document.fonts.ready.then(() => measure())
+      : null;
+    void fonts;
+    return () => ro?.disconnect();
   }, [active]);
   return (
     <ul className="w369-stage" ref={ref}>

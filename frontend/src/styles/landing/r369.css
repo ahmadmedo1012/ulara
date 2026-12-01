@@ -1981,7 +1981,9 @@ html:not([data-theme='dark']) .w369-footer {
   background: color-mix(in srgb, var(--gold) 20%, transparent);
   /* transform-only: the pill never reflows, the label does not shift */
   pointer-events: none;
- transition: transform var(--t-base) var(--ease);
+  /* the moving property IS translate (set by StageNav) — transition it,
+     or the pill snaps between stages instead of travelling. */
+  transition: translate var(--t-base) var(--ease);
 }
 
 .w369-stage-item {
