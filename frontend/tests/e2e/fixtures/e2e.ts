@@ -86,7 +86,7 @@ export const test = base.extend<E2eOptions>({
      `test.use({ reducedMotion: 'reduce' })` rides the built-in directly
      and the context fixture destructures it unchanged. */
   context: async (
-    { browser, e2eRole, apiOverrides, themeSeed, viewport, locale, colorScheme, reducedMotion },
+    { browser, e2eRole, apiOverrides, themeSeed, viewport, locale, colorScheme, reducedMotion, forcedColors },
     use,
   ) => {
     // Landmine guard (r165h): Playwright's option plumbing treats a
@@ -110,6 +110,10 @@ export const test = base.extend<E2eOptions>({
       // for reduced motion silently ran without the emulation
       // (matchMedia stayed false and the 0.01ms belts never armed).
       reducedMotion: reducedMotion as 'reduce' | 'no-preference' | null | undefined,
+      /* r383: forward the built-in forced-colors option too (Windows High
+         Contrast belts) — same r305-A4 contract as reducedMotion above;
+         without this the emulation silently never arms. */
+      forcedColors: forcedColors as 'active' | 'none' | null | undefined,
       // Deterministic wall clock for new Date().getHours() (greeting)
       // and date formatting (ar-LY) — runner TZ can vary.
       timezoneId: 'UTC',
