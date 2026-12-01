@@ -227,6 +227,12 @@
   display: grid;
   gap: var(--sp-3);
   margin: 0;
+  /* the dl is a grid item of the cell: without this its minimum is the
+     widest row's content (the 64-hex SHA-256 run), so at 280–390 it
+     paints as a 362px box spilling off the viewport's inline-end edge
+     while the cell stays 200–310px. 0 lets the track size it and the
+     value column wrap inside (state-coverage «long strings» edge). */
+  min-inline-size: 0;
 }
 
 .p369-rail-row {
@@ -239,10 +245,47 @@
   background: var(--surface);
   border-radius: var(--r-md);
   box-shadow: var(--shadow-card);
+  /* the rows are grid items of the dl: without this each one keeps its
+     content minimum (362px — the unbroken SHA-256 run) and spills past
+     the clamped dl, painting off-viewport at 280–390 even though the
+     value column below is free to shrink. */
+  min-inline-size: 0;
 }
 
 .p369-rail-label { color: var(--text-muted); font-size: var(--fs-chrome); }
-.p369-rail-value { color: var(--text); font-weight: var(--fw-semibold); margin: 0; }
+
+/* the rail's honesty notes ride the .lg-pending chip (patterns.css:
+   inline-block + nowrap, designed for the one-line `[يُستكمل قبل الإطلاق]`
+   marker). Inside a value column that must wrap, a nowrap pill cannot
+   break (measured 233–266px off-viewport at 280) — in the rail it is
+   prose again, so it wraps like the Arabic around it. */
+.p369-rail-value .lg-pending {
+  display: inline;
+  white-space: normal;
+  /* prose, not chips: the rail's parentheticals («— من آخر بناء…») broke
+     into pill fragments once they could wrap; the honesty chip keeps its
+     voice on the sheets it marks, the rail keeps a sentence. */
+  border: 0;
+  padding: 0;
+}
+
+/* below 340px the side-by-side starves the value column (47px at 280 —
+   the SHA-256 wraps into an 8-line tower). The label rides above the
+   value instead; desktop keeps the measured side-by-side. */
+@media (max-width: 340px) {
+  .p369-rail-row { flex-direction: column; align-items: stretch; }
+}
+.p369-rail-value {
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  margin: 0;
+  /* the flex minimum is content-sized by default: the SHA-256 value would
+     hold the row (and the whole dl) at its min-content (259px, unbroken)
+     and push the rail off-viewport at 280–390. 0 lets the column shrink
+     so `.p369-rail-sha`'s overflow-wrap:anywhere can actually break the
+     fingerprint across lines. */
+  min-inline-size: 0;
+}
 
 .p369-t3-grid {
   display: grid;
