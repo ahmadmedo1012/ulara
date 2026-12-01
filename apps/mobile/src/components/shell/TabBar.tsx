@@ -165,7 +165,18 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
           the slots thumb-hostile wide. Inert on phones (100% < cap). The
           dot measures THIS row's width, so slot math stays exact. */}
       <View
-        style={{ flexDirection: "row", alignSelf: "center", width: "100%", maxWidth: 640 }}
+        style={{
+          flexDirection: "row",
+          /* r383 — tablet parity with the screens: the tab content caps to the
+             same 640 column the dashboard/screen bodies cap to, centered on
+             wide screens. On phones (width < 640) the cap never engages and
+             the row is pixel-identical to before. The outer bar (top hairline
+             + surface + bottom inset) stays full-width by design — shell
+             chrome, not content. */
+          maxWidth: 640,
+          alignSelf: "center",
+          width: "100%",
+        }}
         onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
       >
         {entries.map(({ route, tab, index }) => (
