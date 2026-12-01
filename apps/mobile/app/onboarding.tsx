@@ -13,7 +13,7 @@ import { post } from "@/api/client";
 import { haptics } from "@/haptics";
 import { requestAndRegisterPush, type PushPermissionState } from "@/lib/push";
 import Animated from "react-native-reanimated";
-import { fadeIn } from "@/motion/entrance";
+import { fadeIn, useEntrance } from "@/motion/entrance";
 import { useTheme } from "@/design/theme";
 import { pressFeedback } from "@/motion";
 
@@ -46,6 +46,13 @@ export default function OnboardingScreen() {
   const [enabling, setEnabling] = useState(false);
   const [completing, setCompleting] = useState(false);
 
+  // r383: the entrance goes through the GATE (reduce-motion + the
+  // emulator entrance gate) — a raw entering={fadeIn(...)} strands the
+  // whole page at opacity 0 for users with Android "Remove animations"
+  // and on emulators (capture run 46626958461: the tour ran with a blank
+  // first screen). Every other screen already routes through
+  // useStaggerEntrance/useEntrance; this was the only bypass.
+  const pageEntrance = useEntrance(() => fadeIn({ duration: 260 }));
   const screens = useMemo(() => onboardingScreens(user?.role ?? "STUDENT"), [user?.role]);
   const screen = screens[page]!;
   const isLast = page === ONBOARDING_SCREEN_COUNT - 1;
@@ -122,7 +129,7 @@ export default function OnboardingScreen() {
       </View>
       <Hairline />
 
-      <Animated.View entering={fadeIn({ duration: 260 })} style={styles.page} key={page}>
+      <Animated.View testID="onboarding-page" entering={pageEntrance} style={styles.page} key={page}>
         <View style={styles.artSeat}>
           <OnboardingArt index={screen.art} />
         </View>
