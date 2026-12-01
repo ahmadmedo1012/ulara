@@ -104,6 +104,22 @@ them through `npm test` (TZ=UTC), never bare `npx vitest`.
 والـ CI يفرضها على كل PR. | All gates green before every push; CI enforces
 them on every PR.
 
+## فحوص CI على كل PR | CI checks per PR
+
+مقروءة من `.github/workflows/*.yml` (16 ملفًا). قائمة «الفحوص المطلوبة» في حماية الفرع قرار للمالك ولا تُضبط من الملفات؛ هذا الجدول هو ما يعمل فعلًا.
+
+| workflow | يعمل على PR عند | يفحص |
+|---|---|---|
+| `ci.yml` (CI) | كل PR | zero-trace، gitleaks، eslint، tsc، بناء، اختبارات الواجهة والخلفية، تكامل DB، e2e (وWebKit)، بوابات التصميم، surface drift |
+| `size-gate.yml` | كل PR | حجم الملفات ≤ 500KB، `docs/` ≤ السقف، الجولة ≤ 40MB، الدفعة ≤ 5MB |
+| `deadcode.yml` | كل PR | knip + jscpd + dependency-cruiser مقابل خط الأساس |
+| `web-quality.yml` | تغيّر `frontend/**` أو التوكنات أو `DESIGN.md` | فحص النصوص الصارم؛ metadata والأرقام والتداخل |
+| `pixel-check.yml` | تغيّر `frontend/src|public|index.html|vite.config.ts` أو التبعيات | 48 خط أساس بكسلي |
+| `mobile.yml` | تغيّر `apps/mobile/**` أو `shared/**` | المسار السريع: typecheck، expo lint، jest، export، ميزانية الحزمة (دون أسرار ولا محاكي) |
+| `product-sweep.yml` | كل PR (ويُحدَّد النطاق بـ `ux-scope`) | مسح المنتج |
+
+يدويًا أو مجدولًا فقط: `android-apk`، `build-ios-sidestore`، `mobile-soak`، `mobile-capture-r366`، `mobile-builds-ledger`، `lighthouse-ci`، `pixel-baseline`، `deploy`، `deploy-smoke`.
+
 ## الفروع والـ PR | Branch & PR flow
 
 1. فرع لكل عمل (`r339/<task>` لجولات البرنامج، أو `feat/…`/`fix/…`)
