@@ -1,0 +1,12 @@
+// r384: markdownlint-cli2 config for the LIVE docs (root, docs/*.md, adr, architecture, engineering, spec-kit, apps/mobile). Round archives under docs/redesign/** are history and are not linted. Noisy style rules are off on purpose; the ratchet is: this set stays at 0 issues.
+{
+  "config": {
+    "default": true,
+    "MD013": false, "MD060": false, "MD033": false, "MD041": false, "MD024": false,
+    "MD036": false, "MD025": false, "MD040": false, "MD034": false, "MD026": false,
+    "MD029": false, "MD032": false, "MD031": false, "MD022": false, "MD007": false,
+    "MD009": false, "MD012": false, "MD047": false, "MD058": false, "MD051": false, "MD004": false
+  },
+  "globs": ["*.md", "docs/*.md", "docs/adr/*.md", "docs/architecture/*.md", "docs/engineering/*.md", "docs/spec-kit/*.md", "apps/mobile/*.md"],
+  "ignores": ["node_modules/**", "docs/redesign/**"]
+}

@@ -114,7 +114,7 @@ them on every PR.
 | `size-gate.yml` | كل PR | حجم الملفات ≤ 500KB، `docs/` ≤ السقف، الجولة ≤ 40MB، الدفعة ≤ 5MB |
 | `deadcode.yml` | كل PR | knip + jscpd + dependency-cruiser مقابل خط الأساس |
 | `web-quality.yml` | تغيّر `frontend/**` أو التوكنات أو `DESIGN.md` | فحص النصوص الصارم؛ metadata والأرقام والتداخل |
-| `pixel-check.yml` | تغيّر `frontend/src|public|index.html|vite.config.ts` أو التبعيات | 48 خط أساس بكسلي |
+| `pixel-check.yml` | تغيّر `frontend/src\|public\|index.html\|vite.config.ts` أو التبعيات | 48 خط أساس بكسلي |
 | `mobile.yml` | تغيّر `apps/mobile/**` أو `shared/**` | المسار السريع: typecheck، expo lint، jest، export، ميزانية الحزمة (دون أسرار ولا محاكي) |
 | `product-sweep.yml` | كل PR (ويُحدَّد النطاق بـ `ux-scope`) | مسح المنتج |
 

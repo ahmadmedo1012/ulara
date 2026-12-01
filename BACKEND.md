@@ -599,7 +599,7 @@ STUDENT code scoped to their SE301 offering (`maxUses` 3, 7 d) →
 **201**; public validate → **200** `مقرر SE301 — هندسة البرمجيات`
 (role mismatch → **400** «هذا الكود مخصص لنوع حساب آخر.»); three
 throwaway students register with the code → **201 each**, and throwaway
-#1's `GET /enrollments/me` shows the scoped offering **active**; the
+student #1's `GET /enrollments/me` shows the scoped offering **active**; the
 teacher's `GET /invites` shows `usedCount 3/3`; a 4th registration with
 the same code → **400** «استُنفد هذا الكود (بلغ أقصى عدد للاستخدام).»
 Throwaways registered under the demo‑cohort pilot domain (recorded
