@@ -184,19 +184,26 @@ export default function StudentDashboard() {
                   </BidiText>
                 </View>
                 {step.kind === "lecture" && (step.progressPct ?? 0) > 0 ? (
-                  <RingProgress
-                    size={44}
-                    thickness={4}
-                    color={p.primary}
-                    /* r382: inscribed-circle breathing room for the % label */
-                    labelInset
-                    progress={(step.progressPct ?? 0) / 100}
-                    accessibilityLabel={`تقدّم المحاضرة ${pct(step.progressPct)}`}
-                  >
-                    <T variant="xs" weight="bold" adjustsFontSizeToFit numberOfLines={1} align="center">
+                  /* r383 — r382 residual upgrade: the percent rides UNDER the
+                     ring as a caption, never inside it. Inside a 44 ring the
+                     label can only fit a 200% font by autosize-shrinking
+                     (measured micro in r382 — “the solution is never
+                     shrinking”). The caption keeps the full token size at every
+                     scale (xs 11sp → 22sp rendered at 2x), carries no
+                     adjustsFontSizeToFit, and stays a real screen-reader-
+                     readable Text. */
+                  <View style={{ alignItems: "center", gap: sp[4] }}>
+                    <RingProgress
+                      size={44}
+                      thickness={4}
+                      color={p.primary}
+                      progress={(step.progressPct ?? 0) / 100}
+                      accessibilityLabel={`تقدّم المحاضرة ${pct(step.progressPct)}`}
+                    />
+                    <T variant="xs" weight="bold" numberOfLines={1} align="center" testID="hero-ring-caption">
                       {fmt(pct(step.progressPct))}
                     </T>
-                  </RingProgress>
+                  </View>
                 ) : null}
               </View>
               <Button
@@ -230,25 +237,26 @@ export default function StudentDashboard() {
             /* r383 big text: the attendance ring grows to 128dp at 200%,
                which would squeeze the CountUp trio to ~40dp cells — stack
                instead: ring centered on its own line, trio row full width
-               below (the trio's own flexBasis 30% + flexWrap unchanged). */
+               below (the trio's own flexBasis 30% + flexWrap unchanged).
+               r383 — percent rides UNDER the ring as a caption (never
+               inside: 200% can only fit by shrinking). */
             <Card style={bigText ? { alignItems: "center", gap: sp[12] } : { flexDirection: "row", alignItems: "center", gap: sp[12] }}>
-              <RingProgress
-                size={64}
-                thickness={5}
-                color={p.primary}
-                /* r382: inscribed-circle breathing room for the % label */
-                labelInset
-                progress={(kpi.attendancePct ?? 0) / 100}
-                accessibilityLabel={
-                  kpi.attendancePct === null
-                    ? "لا بيانات حضور بعد"
-                    : `نسبة الحضور ${pct(kpi.attendancePct)}`
-                }
-              >
-                <T variant="sm" weight="bold" adjustsFontSizeToFit numberOfLines={1} align="center">
+              <View style={{ alignItems: "center", gap: sp[4] }}>
+                <RingProgress
+                  size={64}
+                  thickness={5}
+                  color={p.primary}
+                  progress={(kpi.attendancePct ?? 0) / 100}
+                  accessibilityLabel={
+                    kpi.attendancePct === null
+                      ? "لا بيانات حضور بعد"
+                      : `نسبة الحضور ${pct(kpi.attendancePct)}`
+                  }
+                />
+                <T variant="sm" weight="bold" numberOfLines={1} align="center" testID="stats-ring-caption">
                   {kpi.attendancePct === null ? "—" : fmt(pct(kpi.attendancePct))}
                 </T>
-              </RingProgress>
+              </View>
               <View
                 style={{
                   flex: 1,
