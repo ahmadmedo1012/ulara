@@ -5,7 +5,7 @@
  * inline in the router).
  *
  * DB-free with a mocked Prisma client. Pins the contract from
- * specs/012-design-graphics-uplift/contracts/onboarding-milestone.md:
+ * retired spec 012-design-graphics-uplift/contracts/onboarding-milestone.md:
  *   - first completion writes the timestamp AND exactly one audit row
  *     (in the same transaction, via a conditional updateMany)
  *   - repeat calls return the EXISTING timestamp and write nothing

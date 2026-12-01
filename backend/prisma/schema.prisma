@@ -418,7 +418,7 @@ model User {
   scopeFacultyId           String?
   scopeFaculty             Faculty?        @relation("FacultyScopedAdmins", fields: [scopeFacultyId], references: [id])
   // 012-design-graphics-uplift — presentation preferences (no PII).
-  // See specs/012-design-graphics-uplift/data-model.md.
+  // See retired spec 012-design-graphics-uplift/data-model.md.
   themePreference          ThemePreference @default(SYSTEM)
   themePreferenceUpdatedAt DateTime        @default(now())
   onboardingCompletedAt    DateTime?

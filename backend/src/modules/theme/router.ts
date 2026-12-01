@@ -1,9 +1,9 @@
 /**
  * Theme module — `GET/PUT /api/v1/me/theme`.
  *
- * Implements T021..T022 of specs/012-design-graphics-uplift/tasks.md.
+ * Implements T021..T022 of retired spec 012-design-graphics-uplift/tasks.md.
  *
- * Contract: specs/012-design-graphics-uplift/contracts/theme-state.md.
+ * Contract: retired spec 012-design-graphics-uplift/contracts/theme-state.md.
  *
  * - GET returns the user's stored preference + tiebreak timestamp.
  * - PUT validates the enum, atomically updates both columns, writes

@@ -6,7 +6,7 @@
  * normalization. The same algorithm is mirrored at
  * `frontend/src/lib/search.ts` for client-side highlighting.
  *
- * See specs/011-platform-completeness-uplift/contracts/search.md.
+ * See retired spec 011-platform-completeness-uplift/contracts/search.md.
  */
 
 const ARABIC_DIACRITICS = /[ً-ْٰۖ-ۭ]/g; // ً ٌ ٍ َ ُ ِ ّ ْ ٰ ...

@@ -1,9 +1,9 @@
 /**
  * Onboarding module — `POST /api/v1/me/onboarding/complete`.
  *
- * Implements T125 of specs/012-design-graphics-uplift/tasks.md.
+ * Implements T125 of retired spec 012-design-graphics-uplift/tasks.md.
  *
- * Contract: specs/012-design-graphics-uplift/contracts/onboarding-milestone.md.
+ * Contract: retired spec 012-design-graphics-uplift/contracts/onboarding-milestone.md.
  *
  * Behaviour (delegated to ./service.ts — the logic is unit-tested
  * there without a server):

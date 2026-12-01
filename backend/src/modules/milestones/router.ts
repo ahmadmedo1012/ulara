@@ -1,9 +1,9 @@
 /**
  * Milestones module — `POST /api/v1/me/milestones/:id/fire`.
  *
- * Implements T129 of specs/012-design-graphics-uplift/tasks.md.
+ * Implements T129 of retired spec 012-design-graphics-uplift/tasks.md.
  *
- * Contract: specs/012-design-graphics-uplift/contracts/onboarding-milestone.md.
+ * Contract: retired spec 012-design-graphics-uplift/contracts/onboarding-milestone.md.
  *
  * Server-to-server use only. Service hooks call `fireMilestone()`
  * directly (in-process, see ./service.ts) — this HTTP endpoint

@@ -3,7 +3,7 @@
  * `backend/src/modules/milestones/router.ts`.
  *
  * Verifies the regex matches exactly the three milestone shapes
- * documented in specs/012-design-graphics-uplift/contracts/onboarding-milestone.md
+ * documented in retired spec 012-design-graphics-uplift/contracts/onboarding-milestone.md
  * and rejects every other input.
  */
 import { describe, expect, it } from 'vitest';

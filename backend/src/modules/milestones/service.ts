@@ -8,7 +8,7 @@
  * array_append + NOT (= ANY ...)), but skips the HTTP boundary so
  * services don't need to spin up a fetch client.
  *
- * Contract: specs/012-design-graphics-uplift/contracts/onboarding-milestone.md.
+ * Contract: retired spec 012-design-graphics-uplift/contracts/onboarding-milestone.md.
  *
  * Returns:
  *   { fired: true,  firedMilestones }  → id was newly appended

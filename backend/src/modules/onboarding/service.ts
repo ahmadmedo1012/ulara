@@ -5,7 +5,7 @@
  * unit-testable without a server (the router was previously the only
  * home of this logic — audit 11-a test-gap #5).
  *
- * Contract (specs/012-design-graphics-uplift/contracts/onboarding-milestone.md):
+ * Contract (retired spec 012-design-graphics-uplift/contracts/onboarding-milestone.md):
  *  - Idempotent. If `onboardingCompletedAt` is already set, return the
  *    existing timestamp WITHOUT overwriting (the first-completion
  *    timestamp is the audit-relevant one) and WITHOUT a second

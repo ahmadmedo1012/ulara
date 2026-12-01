@@ -112,7 +112,7 @@ export function trackHitHref(role: Role, slug: string): string | null {
  *  - TEACHER: only the offerings they teach
  *  - ADMIN/QUALITY/OWNER: everything (oversight)
  *
- * Arabic-aware matching (per specs/011 …/contracts/search.md, read-time half):
+ * Arabic-aware matching (per retired spec 011 …/contracts/search.md, read-time half):
  * the incoming q is normalized with the canonical `normalizeArabicSearch`
  * foldings (diacritics/tatweel stripped, alif/hamza variants folded, ة→ه,
  * ى→ي, case-folded), the DB candidates are fetched with raw `contains`
