@@ -18,6 +18,7 @@ test.use({ e2eRole: 'OWNER', viewport: { width: 320, height: 800 } });
 
 test('الزرّ الملتفّ عند 320 لا يقصّ تسميته وزرّ السطر الواحد يبقى على سجلّه', async ({ page }) => {
   await page.goto('/owner/institutions');
+  await page.waitForLoadState('networkidle');
   const wrapped = page.getByRole('button', { name: 'تعيين مسجل عام' }).first();
   await expect(wrapped).toBeVisible();
 
@@ -44,4 +45,19 @@ test('الزرّ الملتفّ عند 320 لا يقصّ تسميته وزرّ �
   /* 3: زرّ السطر الواحد على أرضية 44px (sm داخل الجدول) بلا دلتا بكسل */
   expect(m.oneLineClip).toBeLessThanOrEqual(1);
   expect(m.oneLineH).toBe(44);
+});
+
+/* batch7 amendment guard: the one-line lg CTA keeps its 48px register at
+ * ≤420 — the polish.css overrides-layer 44px floor must not pull it down
+ * («متابعة» on /student/dashboard measured 48→44 before the exemption). */
+test.describe('سجلّ lg عند الهواتف', () => {
+  test.use({ e2eRole: 'STUDENT', viewport: { width: 390, height: 844 } });
+  test('زرّ lg ذو السطر الواحد يحافظ على سجلّ 48px عند 390', async ({ page }) => {
+    await page.goto('/student/dashboard');
+    await page.waitForLoadState('networkidle');
+    const lg = page.locator('.dash-resume-cta .btn.lg, .stu-hero-side .btn.lg').first();
+    await expect(lg).toBeVisible();
+    const h = (await lg.boundingBox())!.height;
+    expect(h, 'one-line .btn.lg register').toBe(48);
+  });
 });

@@ -901,6 +901,14 @@
   @media (max-width: 640px) {
     .btn { min-block-size: 44px; }
     .btn.sm { min-block-size: 44px; }
+    /* r383 (batch7 amendment): batch7 made the ≤420px lg button
+       content-sized (block-size:auto in the components layer) — this
+       overrides-layer 44px floor then pulled the one-line lg CTA down
+       from its 48px register («متابعة» on /student/dashboard measured
+       48→44 @320/390). The lg register keeps its 48px floor HERE,
+       where the rule wins; only wrapped labels grow above it.
+       No-op at 421–640px (block-size is still fixed 48px there). */
+    .btn.lg:not(.icon-btn) { min-block-size: 48px; }
     .bottom-nav-item { min-block-size: 52px; padding-block: var(--sp-2); }
   }
 
