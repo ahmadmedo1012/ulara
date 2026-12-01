@@ -1,0 +1,87 @@
+{
+ "data": {
+  "profile": {
+   "year": 3,
+   "gpa": 3.4,
+   "totalXp": 2340,
+   "level": 7,
+   "facultyName": "كلية علوم الحاسوب",
+   "departmentName": "علوم الحاسوب"
+  },
+  "kpi": {
+   "courseCount": 6,
+   "attendancePct": 100,
+   "attendanceFraction": 1,
+   "pendingAssignmentsCount": 1,
+   "totalXp": 2340,
+   "rank": 1,
+   "cohortSize": 31
+  },
+  "term": {
+   "code": "2026-FALL",
+   "startsAt": "2026-09-09T22:00:00.000Z",
+   "endsAt": "2027-01-14T22:00:00.000Z",
+   "progressPct": 65,
+   "progressFraction": 0.65
+  },
+  "progress": {
+   "avgEnrollmentProgressPct": 6,
+   "avgEnrollmentProgressFraction": 0.06
+  },
+  "agenda": {
+   "classes": [],
+   "assignments": [
+    {
+     "id": "cmx3m9wql0038sh69sumex7si",
+     "offeringId": "cmx3m9wp10028sh692mr84vgh",
+     "title": "مشروع UML للتصميم",
+     "type": "PROJECT",
+     "dueAt": "2026-12-07T18:43:59.613Z",
+     "courseName": "هندسة البرمجيات",
+     "courseCode": "SE301"
+    }
+   ],
+   "live": [
+    {
+     "id": "cmx407i8700054836g84w9yre",
+     "title": "R382-MEASURE live",
+     "scheduledAt": "2026-12-01T03:14:02.079Z",
+     "status": "SCHEDULED",
+     "offeringId": "cmx3m9wp10028sh692mr84vgh",
+     "offering": {
+      "course": {
+       "name": "هندسة البرمجيات",
+       "code": "SE301"
+      }
+     }
+    }
+   ],
+   "exams": [
+    {
+     "id": "cmx407i7y00014836m0ap3u7p",
+     "title": "R382-MEASURE enrolled exam",
+     "kind": "QUIZ",
+     "openAt": "2026-12-01T00:14:02.079Z",
+     "closeAt": "2026-12-02T01:14:02.079Z",
+     "whenAt": "2026-12-02T01:14:02.079Z",
+     "phase": "closes",
+     "courseName": "هندسة البرمجيات",
+     "courseCode": "SE301",
+     "facultyName": null
+    },
+    {
+     "id": "cmx407i8400034836fj66ucqg",
+     "title": "R382-MEASURE faculty exam",
+     "kind": "QUIZ",
+     "openAt": "2026-12-01T00:14:02.079Z",
+     "closeAt": "2026-12-02T01:14:02.079Z",
+     "whenAt": "2026-12-02T01:14:02.079Z",
+     "phase": "closes",
+     "courseName": "قواعد البيانات",
+     "courseCode": "DB302",
+     "facultyName": "كلية علوم الحاسوب"
+    }
+   ]
+  }
+ }
+}
