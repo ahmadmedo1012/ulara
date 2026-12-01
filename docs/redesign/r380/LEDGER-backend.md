@@ -9,6 +9,7 @@ on a disposable Neon clone (`r380-load-20261130T113919Z`), deleted at the end.
 
 | # | commit | what | proof |
 |---|---|---|---|
+| 5 | `bf50b3c0` | Backend lane ledger (this file) | measured numbers + NEXT |
 | 4 | `4ac2964e` | Authz suite now passes the **tests** tsconfig; push docs corrected to the real Expo project id | `typecheck:tests` exit 0; 31 contract tests pass; `evidence/push-owner-steps.md` |
 | 3 | `65dde11a` | Prisma pool/operation timeouts (`P2024`/`P1008`) → **503 `DB_UNAVAILABLE`** + throttled `DB_TIMEOUT` owner alert; API-contract evidence | 13/13 in `error-handler-prisma.test.ts` (+3); `evidence/api-contract.md` |
 | 2 | `2258861b` | Push fan-out/receipt behaviour tests; load + EXPLAIN evidence; data-integrity survey | 10/10 `r380-push-fanout.test.ts`; `evidence/load.md`; `evidence/data-integrity.md` |
@@ -175,3 +176,13 @@ Measured, not asserted:
   must triage `docs/redesign/p4/evidence/defects-TEACHER.json`.
 - Newer pushes cancel older in-progress runs (concurrency), so only the final
   SHA's run is a complete receipt; the final report quotes its run id.
+
+## Neon branch lifecycle (measured)
+
+| step | measurement |
+|---|---|
+| create branch from `main` | accepted; endpoint present in the create response |
+| endpoint ready | first poll `active` (~3 s) |
+| `prisma migrate deploy` | 3 s; 9 migrations found; no pending |
+| load + EXPLAIN + integrity window | ~35 min |
+| delete branch | HTTP **200**; 12:49:31Z → 12:49:32Z (**1 s**); its endpoint `ep-orange-lab-b9ht6dyf` count is now **0**; `main` + pre-existing backups remain |
