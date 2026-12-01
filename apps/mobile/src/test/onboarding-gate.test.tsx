@@ -3,7 +3,9 @@
  * the blank-tour defect: a raw entering={fadeIn(...)} bypassed
  * useReduceMotion + the emulator gate, stranding the whole page at
  * opacity 0 for users with Android "Remove animations" and on emulators
- * — capture run 46626958461's leg artifacts). Under the reanimated jest
+ * — capture run 46626958461's leg artifacts). Lives in src/test/ (NEVER in
+ * app/: the render net and expo-router treat every app/*.tsx as a route).
+ * Under the reanimated jest
  * mock the content always renders, so the pins here are the WIRING: the
  * page container's `entering` prop is undefined exactly when the gate is
  * active, and the first screen's copy is always in the tree.
@@ -13,7 +15,7 @@ import { render } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
-import OnboardingScreen from "./onboarding";
+import OnboardingScreen from "../../app/onboarding";
 
 jest.mock("@/hooks/useReduceMotion", () => ({
   useReduceMotion: jest.fn(() => false),
