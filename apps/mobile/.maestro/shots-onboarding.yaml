@@ -73,11 +73,17 @@ appId: ly.ulara.app
 - takeScreenshot: ONBOARDING-4
 - tapOn:
     text: "ابدأ الآن"              # the completion CTA (server-stamps + / → role home)
-# r372 item 03 — the student fixture now carries ONE membership (the
-# labeled demo workspace was pruned by the r371 seed cleanup), so the
-# boot rule routes STRAIGHT to the role dashboard after the tour — the
-# /select-institution stop (dual membership) no longer fires for this
-# fixture. The instrument asserts the completion destination itself.
+# The student fixture carries TWO memberships (ulara-demo + ulara-demo-2 —
+# the multi-tenant proof tenant is load-bearing, backend/prisma/seed.ts),
+# so the boot rule stops at /select-institution first. Pick the primary
+# workspace (optional: single-membership fixtures skip straight through).
+# Same step the five-role journey runs (shots-role.yaml). The r372 note
+# that used to sit here claimed one membership — stale since the second
+# workspace's student membership returned; capture run 46638141041's
+# tablet leg died on the picker proving it.
+- tapOn:
+    text: "مساحة عمل أُلارا التجريبية"
+    optional: true
 - extendedWaitUntil:
     visible:
       text: "أرقامك هذا الفصل"
