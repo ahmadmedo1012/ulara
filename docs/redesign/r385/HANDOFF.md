@@ -12,13 +12,13 @@ REVERT-POINT: 99a2748c4140d760a59bd3060e7bb903aa31aab4
 
 ## Lanes (claimed — no two lanes on the same file)
 
-- L1 Foundations (primitives/tokens/global CSS): this thread (inline, round-robin — see note below).
-- L2 Public site (landing/nav/footer/about/help/contact/app/legal/colleges/campus/capabilities/vision/competitions/404/auth): this thread, after L1 primitives land.
-- L3 Student / L4 Teacher / L5 Admin+Quality+Owner+Institution: queued in this thread; student/teacher file groups disjoint from L2/L5.
-- L6 App shell & cross-cutting (rail/topbar/bottombar/More sheet/command palette/notifications/rail-scroll/lazy/error/theme/print): queued in this thread.
+- L1 Foundations (primitives/tokens/global CSS): this thread (integrator).
+- L2 Public site (landing/nav/footer/about/help/contact/app/legal/colleges/campus/capabilities/vision/competitions/404/auth): subagent `r385-l2`.
+- L3 Student / L4 Teacher: subagent `r385-l34`; L5 Admin+Quality+Owner+Institution: subagent `r385-l5` (file groups disjoint from L2).
+- L6 App shell & cross-cutting (rail/topbar/bottombar/More sheet/command palette/notifications/rail-scroll/lazy/error/theme/print): this thread.
 - L7 Verifier (detector matrix, WebKit/Firefox rotation, Lighthouse, a11y depth, reference craft comparison in `/tmp` only, critique scores): this thread runs `detect.mjs` every round; no edits to files owned by an active lane.
 
-Subagent note: the delegated-task tool is unavailable from this harness in this session (tool search returns no `delegate_task`/`orchestrator_capabilities`), so lanes run round-robin inline in this thread per the brief's fallback. Each lane still follows claim → fix → targeted check → commit → push → detect. The r383 mobile agent (r383-mob-b1) owns `apps/mobile/**` only — no overlap with this round's `frontend/**` scope; this thread never edits mobile.
+Subagent note: L2, L3+L4 and L5 run as app-owned subagents (one worktree per lane: `/home/rh2011/wt/r385-l2|l34|l5`, branch `wip/r385-l2|l34|l5`); this thread holds L1, L6 and the integrator seat. Every lane still follows claim → fix → targeted check → commit → push. The integrator merges lane branches to `main`, re-runs `detect.mjs`, and owns this ledger. Lane agents never edit `scripts/`, `.github/`, ceilings, baselines or another lane's files. The r383 mobile agent owns `apps/mobile/**` only — no overlap with this round's `frontend/**` scope; no lane edits mobile.
 
 ## Queue (first wave)
 
