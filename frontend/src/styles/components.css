@@ -261,7 +261,17 @@
    the base recipe keeps nowrap for desktop bar layouts; only ≤420px
    flips to normal wrapping. Icon-only buttons keep their shape. */
 @media (max-width: 420px) {
-  .btn:not(.icon-btn) { white-space: normal; }
+  /* r383 (E-06 follow-up): r176f let the label wrap but left the fixed
+     block-size (40/32/48px) with overflow:hidden — a wrapped Arabic
+     label clipped its second line («تعيين مسجل عام» on
+     /owner/institutions @320: clientHeight 42 vs scrollHeight 49, «عام»
+     visibly cut on touch AND on shrunken desktop windows). The wrap
+     allowance now owns the height too: content-sized buttons riding
+     the same 40/44/48px floors — one-line labels keep their exact
+     register (pixel-identical), only wrapped labels grow. */
+  .btn:not(.icon-btn) { white-space: normal; block-size: auto; min-block-size: 40px; }
+  .btn.sm:not(.icon-btn) { block-size: auto; min-block-size: 44px; }
+  .btn.lg:not(.icon-btn) { block-size: auto; min-block-size: 48px; }
 }
   /* ── R313 (D4): the fill-wipe layer ────────────────────────────
      A solid slab of --_btn-wipe parks one translation unit above the
