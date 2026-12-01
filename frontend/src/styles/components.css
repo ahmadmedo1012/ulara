@@ -1336,6 +1336,30 @@
     color: inherit;
     text-decoration: none;
   }
+
+  /* r383 (WCAG 2.5.8 hit area): the 13px native checkbox/radio glyph
+     keeps its look — the TARGET is its wrapping <label>. Every
+     label-wrapped native check/radio gets the 24px floor on precise
+     pointers and the 44px touch floor on coarse pointers. Floors sit
+     at/under boxes the shell already keeps (.exa-check, .oex-choice,
+     .inst-check, .list-row carry 44px), and .exa-choice-correct lives
+     in a ~40px choice row, so desktop paints identical pixels. The
+     /__design specimen (.r323d-inline) exhibits the raw rung as data
+     and stays untouched. */
+  label:has(> input:is([type='checkbox'], [type='radio'])):not(.r323d-inline) {
+    min-block-size: 24px;
+  }
+  .cur-opt-correct { display: inline-flex; align-items: center; gap: var(--sp-1); }
+  /* The pinned-announcement checkbox keeps ONE naming label (5-C4), so
+     that label is the compliant target: full-row 24/44px floors, glyph
+     untouched. */
+  .pin-check-label { display: flex; align-items: center; min-block-size: 24px; }
+  @media (pointer: coarse) {
+    label:has(> input:is([type='checkbox'], [type='radio'])):not(.r323d-inline) {
+      min-block-size: 44px;
+    }
+    .pin-check-label { min-block-size: 44px; }
+  }
   .list-row-body {
     display: flex;
     flex-direction: column;
