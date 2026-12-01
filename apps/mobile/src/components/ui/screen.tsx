@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import {
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
   type StyleProp,
   type ViewStyle,
@@ -120,16 +121,42 @@ export function PageHeader({
 /** SectionBar — mono-indexed section title: [01] العنوان. */
 export function SectionBar({ index, title, action }: { index: number | string; title: string; action?: ReactNode }) {
   const p = usePalette();
+  const { fontScale } = useWindowDimensions();
+  /* r383 big text: at ≥150% the one-row [NN] + title + action squeezes the
+     title into a word-per-line column between the index and the action.
+     Stack instead: the index (+ action at the far end) rides a first line,
+     the title takes the FULL width on its own line — the seat grows, the
+     glyphs never shrink («الحل ليس التصغير أبدًا»). At fontScale < 1.5 the
+     row layout is byte-identical to before. */
+  const stacked = fontScale >= 1.5;
+  const rule = {
+    paddingBottom: sp[6],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: p.border,
+  };
+  if (stacked) {
+    return (
+      <View style={[{ gap: 2 }, rule]}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
+          <MonoLabel>{`[${String(index).padStart(2, "0")}]`}</MonoLabel>
+          {action ? <View style={{ marginStart: "auto" }}>{action}</View> : null}
+        </View>
+        <T variant="h4" weight="bold">
+          {title}
+        </T>
+      </View>
+    );
+  }
   return (
     <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: sp[8],
-        paddingBottom: sp[6],
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: p.border,
-      }}
+      style={[
+        {
+          flexDirection: "row",
+          alignItems: "center",
+          gap: sp[8],
+        },
+        rule,
+      ]}
     >
       <MonoLabel>{`[${String(index).padStart(2, "0")}]`}</MonoLabel>
       <T variant="h4" weight="bold" style={{ flex: 1 }}>

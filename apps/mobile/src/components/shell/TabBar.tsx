@@ -160,8 +160,12 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
         slideStyle,
       ]}
     >
+      {/* r383 tablet: cap the tab row at the same 640 content column the
+          screens use, centered — a full-bleed row on a 768+ tablet spreads
+          the slots thumb-hostile wide. Inert on phones (100% < cap). The
+          dot measures THIS row's width, so slot math stays exact. */}
       <View
-        style={{ flexDirection: "row" }}
+        style={{ flexDirection: "row", alignSelf: "center", width: "100%", maxWidth: 640 }}
         onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
       >
         {entries.map(({ route, tab, index }) => (

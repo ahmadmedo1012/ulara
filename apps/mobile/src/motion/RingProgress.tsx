@@ -17,7 +17,7 @@
  * run their web builds — same component, no platform fork.
  */
 import { useEffect, type ReactNode } from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
   cancelAnimation,
   useAnimatedProps,
@@ -66,9 +66,27 @@ export interface RingProgressProps {
      keeps every other ring (results 120, teacher 84, courses) untouched. */
   labelInset?: boolean;
   style?: StyleProp<ViewStyle>;
+
   testID?: string;
   /** screen-reader name (user-facing — العربية). */
   accessibilityLabel?: string;
+}
+
+/**
+ * r383 — big-text growth for label-inset rings (pure, unit-tested). A
+ * label-inset ring's whole job is keeping its percentage READABLE, so the
+ * seat itself grows with the OS text scale (capped at 2x, the largest OS
+ * setting): the system doubles the glyphs, the ring doubles to receive
+ * them. Shrinking the text harder to keep a small seat would silently
+ * defeat the user's accessibility setting (r382 review: autofit traded the
+ * overlap for unreadably small digits — «الحل ليس التصغير أبدًا»). Rings
+ * without `labelInset` keep their seat: nothing inside them needs room. At
+ * fontScale 1 every geometry value is byte-identical to the pre-r383
+ * layout.
+ */
+export function labelInsetGrowth(fontScale: number): number {
+  if (!Number.isFinite(fontScale) || fontScale <= 1) return 1;
+  return Math.min(fontScale, 2);
 }
 
 export function RingProgress({
@@ -87,8 +105,14 @@ export function RingProgress({
 }: RingProgressProps) {
   const reduced = useReduceMotion();
   const { palette } = useTheme();
+  const { fontScale } = useWindowDimensions();
 
-  const radius = Math.max((size - thickness) / 2, 0);
+  // r383 — the effective seat: grown only for label-inset rings (above).
+  const seatScale = labelInset ? labelInsetGrowth(fontScale) : 1;
+  const seat = Math.round(size * seatScale);
+  const stroke = thickness * seatScale;
+
+  const radius = Math.max((seat - stroke) / 2, 0);
   const circumference = 2 * Math.PI * radius;
   const arcColor = color ?? palette.accent;
   const railColor = trackColor ?? palette.border;
@@ -106,10 +130,10 @@ export function RingProgress({
   }, [progress, duration, reduced, indeterminate, fill]);
 
   const circleProps = {
-    cx: size / 2,
-    cy: size / 2,
+    cx: seat / 2,
+    cy: seat / 2,
     r: radius,
-    strokeWidth: thickness,
+    strokeWidth: stroke,
     fill: "none",
   };
 
@@ -142,15 +166,15 @@ export function RingProgress({
       testID={testID}
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel ?? (indeterminate ? "جارٍ التحميل…" : undefined)}
-      style={[{ width: size, height: size }, style]}
+      style={[{ width: seat, height: seat }, style]}
     >
       <Animated.View style={[styles.fill, indeterminate && !reduced ? spinStyle : null]}>
-        <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <Svg width={seat} height={seat} viewBox={`0 0 ${seat} ${seat}`}>
           <Circle
             {...circleProps}
             stroke={railColor}
             // start the arc at 12 o'clock (svg circles start at 3)
-            transform={`rotate(-90 ${size / 2} ${size / 2})`}
+            transform={`rotate(-90 ${seat / 2} ${seat / 2})`}
           />
           {indeterminate ? (
             <Circle
@@ -158,7 +182,7 @@ export function RingProgress({
               stroke={arcColor}
               strokeDasharray={`${circumference}`}
               strokeDashoffset={indeterminateOffset}
-              transform={`rotate(-90 ${size / 2} ${size / 2})`}
+              transform={`rotate(-90 ${seat / 2} ${seat / 2})`}
             />
           ) : (
             <AnimatedCircle
@@ -166,7 +190,7 @@ export function RingProgress({
               stroke={arcColor}
               strokeDasharray={`${circumference}`}
               animatedProps={animatedProps}
-              transform={`rotate(-90 ${size / 2} ${size / 2})`}
+              transform={`rotate(-90 ${seat / 2} ${seat / 2})`}
             />
           )}
         </Svg>
@@ -181,7 +205,7 @@ export function RingProgress({
           style={[
             styles.center,
             labelInset
-              ? { paddingHorizontal: Math.round(size * 0.14), paddingVertical: Math.round(size * 0.14) }
+              ? { paddingHorizontal: Math.round(seat * 0.14), paddingVertical: Math.round(seat * 0.14) }
               : null,
           ]}
           pointerEvents="none"

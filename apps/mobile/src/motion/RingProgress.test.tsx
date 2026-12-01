@@ -9,16 +9,29 @@
  * through animatedProps, which the mock evaluates but the svg host does not
  * serialize — NOT observable here (HONESTY: jest + mocks, no device).
  */
-import { describe, expect, it, beforeEach } from "@jest/globals";
+import { describe, expect, it, beforeEach, afterEach } from "@jest/globals";
 import { render, screen } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { ds } from "@/design/tokens";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
-import { RingProgress } from "./RingProgress";
+import { RingProgress, labelInsetGrowth } from "./RingProgress";
 
 jest.mock("@/hooks/useReduceMotion", () => ({
   useReduceMotion: jest.fn(() => false),
 }));
+
+/* r383 — the ring reads the OS text scale through useWindowDimensions.
+   Mocked at the inner RN module (the react-native barrel re-exports its
+   default): fontScale 1 by default so every pre-r383 expectation above is
+   unchanged; the growth describe sets it per test. */
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: jest.fn(() => ({ fontScale: 1, width: 390, height: 844, scale: 3 })),
+}));
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const mockUWD = require("react-native/Libraries/Utilities/useWindowDimensions").default as jest.Mock;
+const setFontScale = (fontScale: number) =>
+  mockUWD.mockReturnValue({ fontScale, width: 390, height: 844, scale: 3 });
 
 const mockReduced = useReduceMotion as jest.Mock;
 
@@ -135,5 +148,83 @@ describe("RingProgress — custom colors", () => {
     const strokes = circles(toJSON()).map((c) => c.stroke);
     expect(strokes).toContainEqual(processed("#123456"));
     expect(strokes).toContainEqual(processed("#654321"));
+  });
+});
+
+describe("r383 — labelInset big-text growth", () => {
+  afterEach(() => {
+  setFontScale(1);
+});
+
+  it("labelInsetGrowth maps the OS text scale onto the seat, capped at 2x", () => {
+    expect(labelInsetGrowth(1)).toBe(1);
+    expect(labelInsetGrowth(0.85)).toBe(1); // below 1: never shrink
+    expect(labelInsetGrowth(1.3)).toBe(1.3);
+    expect(labelInsetGrowth(2)).toBe(2);
+    expect(labelInsetGrowth(3.5)).toBe(2); // capped at the largest OS setting
+    expect(labelInsetGrowth(Number.NaN)).toBe(1);
+    expect(labelInsetGrowth(Number.POSITIVE_INFINITY)).toBe(1);
+  });
+
+  it("grows the 44dp label seat to 88 at fontScale 2 — proportional geometry", async () => {
+    setFontScale(2);
+    const { toJSON } = await render(
+      <RingProgress progress={0.3} size={44} thickness={4} labelInset testID="ring">
+        <Text>30%</Text>
+      </RingProgress>,
+    );
+    // the container seat doubles
+    const seatStyle = StyleSheet.flatten(screen.getByTestId("ring").props.style);
+    expect(seatStyle.width).toBe(88);
+    expect(seatStyle.height).toBe(88);
+    // both circles: r = (88 - 8) / 2 = 40, centered at 44, stroke 8
+    const big = collectProps(toJSON() as JsonNode, (p) => p.r === 40);
+    expect(big).toHaveLength(2);
+    for (const c of big) {
+      expect(c.cx).toBe(44);
+      expect(c.cy).toBe(44);
+      expect(c.strokeWidth).toBe(8);
+    }
+    // the label inset follows the grown seat (0.14 × 88 = 12.32 → 12)
+    const insetBox = collectProps(toJSON() as JsonNode, (p) => p.pointerEvents === "none");
+    expect(insetBox).toHaveLength(1);
+    const insetStyle = StyleSheet.flatten(insetBox[0].style as object) as {
+      paddingHorizontal?: number;
+      paddingVertical?: number;
+    };
+    expect(insetStyle.paddingHorizontal).toBe(Math.round(88 * 0.14));
+    expect(insetStyle.paddingVertical).toBe(Math.round(88 * 0.14));
+  });
+
+  it("keeps the 44dp seat at fontScale 1 (byte-identical to pre-r383)", async () => {
+    setFontScale(1);
+    const { toJSON } = await render(
+      <RingProgress progress={0.3} size={44} thickness={4} labelInset testID="ring">
+        <Text>30%</Text>
+      </RingProgress>,
+    );
+    const seatStyle = StyleSheet.flatten(screen.getByTestId("ring").props.style);
+    expect(seatStyle.width).toBe(44);
+    expect(seatStyle.height).toBe(44);
+    const small = collectProps(toJSON() as JsonNode, (p) => p.r === 20);
+    expect(small).toHaveLength(2);
+    for (const c of small) {
+      expect(c.strokeWidth).toBe(4);
+    }
+  });
+
+  it("never grows a ring without labelInset (nothing inside it needs room)", async () => {
+    setFontScale(2);
+    const { toJSON } = await render(
+      <RingProgress progress={0.6} size={64} thickness={5} testID="ring" />,
+    );
+    const seatStyle = StyleSheet.flatten(screen.getByTestId("ring").props.style);
+    expect(seatStyle.width).toBe(64);
+    expect(seatStyle.height).toBe(64);
+    const ungrown = collectProps(toJSON() as JsonNode, (p) => p.r === (64 - 5) / 2);
+    expect(ungrown).toHaveLength(2);
+    for (const c of ungrown) {
+      expect(c.strokeWidth).toBe(5);
+    }
   });
 });

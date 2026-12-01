@@ -26,6 +26,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import React from "react";
+import { StyleSheet } from "react-native";
 import { render, fireEvent } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { RoleTabBar, indicatorOffset } from "@/components/shell/TabBar";
@@ -193,6 +194,22 @@ describe("RoleTabBar — one persistent bar per role", () => {
     expect(bar.queryAllByTestId("role-tab-bar")).toHaveLength(1);
     expect(bar.getByRole("tab", { name: "الإشعارات" }).props.accessibilityState.selected).toBe(true);
     expect(bar.getByRole("tab", { name: "الرئيسية" }).props.accessibilityState.selected).toBe(false);
+    await bar.unmount();
+  });
+
+  test("the tab row caps at the 640 content column on tablets, centered (r383)", async () => {
+    // The screens cap their content column at 640; a full-bleed tab row on
+    // a 768+ tablet spreads the slots thumb-hostile wide. The row — the
+    // direct parent of every tab Pressable — caps and centers; inert on
+    // phones (100% < cap).
+    const bar = await mountBar("STUDENT", 0);
+    const tab = bar.getByRole("tab", { name: "الرئيسية" });
+    expect(StyleSheet.flatten(tab.parent?.props.style)).toMatchObject({
+      flexDirection: "row",
+      alignSelf: "center",
+      width: "100%",
+      maxWidth: 640,
+    });
     await bar.unmount();
   });
 

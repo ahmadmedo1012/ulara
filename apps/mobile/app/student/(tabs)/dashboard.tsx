@@ -14,7 +14,7 @@
  * /me/onboarding/complete once per app run (web parity, errors ignored).
  */
 import { useEffect, useRef } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { router } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -59,6 +59,12 @@ export default function StudentDashboard() {
   const user = useSession((s) => s.user);
   const p = usePalette();
   const { formatNumber: fmt, numerals } = useNumerals();
+  const { fontScale } = useWindowDimensions();
+  /* r383 big text: at ≥150% four quick-action tiles in one row leave ~80dp
+     each — a single long Arabic word («الاختبارات») no longer fits and
+     breaks mid-word. Wrap the row into a 2×2 grid instead: wider seats,
+     word-boundary lines, nothing shrinks («الحل ليس التصغير أبدًا»). */
+  const bigText = fontScale >= 1.5;
 
   const dash = useQuery({
     queryKey: ["me", "dashboard", scope],
@@ -279,7 +285,7 @@ export default function StudentDashboard() {
         </Animated.View>
 
         {/* Quick actions — PressableScale tiles */}
-        <Animated.View entering={entering(3)} style={{ flexDirection: "row", gap: sp[8] }}>
+        <Animated.View entering={entering(3)} style={{ flexDirection: "row", gap: sp[8], ...(bigText ? { flexWrap: "wrap" as const } : null) }}>
           {QUICK_ACTIONS.map((a) => (
             <PressableScale
               key={a.href}
@@ -290,7 +296,7 @@ export default function StudentDashboard() {
                 router.push(a.href as never);
               }}
               style={{
-                flex: 1,
+                ...(bigText ? { flexBasis: "47%" as const, flexGrow: 1 } : { flex: 1 }),
                 minHeight: 72,
                 alignItems: "center",
                 justifyContent: "center",
