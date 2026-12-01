@@ -3220,6 +3220,26 @@
   .nav-item.on {
     forced-color-adjust: auto;
   }
+  /* r383 — the OTHER action systems (landing w369 CTAs, auth submit,
+     icon/pdf/vpc/calendar/art-library buttons) ride the forced palette
+     like everything else, so a fill-only control flattens into plain
+     text (verified 2026-12-01: the landing «أنشئ حسابك» and /auth
+     «تسجيل الدخول» primaries lost every visible boundary). A ButtonText
+     border restores the control seat in any user palette. */
+  .w369-btn,
+  .w369-tour-btn,
+  .auth-submit,
+  .icon-btn,
+  .pdf-btn,
+  .vpc-btn,
+  .cal-nav-btn,
+  .artlib-btn {
+    /* !important: the seat files load AFTER this sheet unlayered
+       (r369.css «LAST in the chain» zeroes .w369-btn's border), and a
+       forced-colors boundary is a hard readability floor, not a
+       themeable style — same status as the focus ring below. */
+    border: 1px solid ButtonText !important;
+  }
   :focus-visible {
     outline: 3px solid Highlight !important;
     outline-offset: 2px;
