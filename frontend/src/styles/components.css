@@ -1726,6 +1726,22 @@
      action-cluster convention .justify-end mirrors. */
   .modal-footer { padding: var(--sp-4) var(--sp-6); border-block-start: 1px solid var(--rule); display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); }
 
+  /* r383 (overlay audit): the modal family's own data-closing exits.
+     Modal.tsx wires onAnimationEnd('ulara-overlay-out') +
+     useDelayedUnmount exactly like the anchored siblings restored in
+     wave 13-17 below, but no rule ever consumed data-closing on this
+     family — the dialog vanished via the delayed-unmount safety net
+     instead of playing the documented scrim-fade + card-settle. The
+     keyframes already ship (ulara-overlay-out / ulara-modal-out in the
+     wave 7-a exit set); --motion-duration-short matches Sheet.tsx's
+     measured-exit note. */
+  .modal-overlay[data-closing="true"] {
+    animation: ulara-overlay-out var(--motion-duration-short) var(--motion-ease-decelerate) both;
+  }
+  .modal-overlay[data-closing="true"] .modal-card {
+    animation: ulara-modal-out var(--motion-duration-short) var(--motion-ease-decelerate) both;
+  }
+
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  SHEET — 012-design-graphics-uplift T061.                      ║
      ║  Slides in from a viewport edge. --elev-4 + --z-sheet +        ║
@@ -1738,6 +1754,105 @@
      consumer whose content exceeds the panel scrolls instead of being
      silently clipped by the panel's overflow: clip (the latent bug the
      audit filed against the old raw-children API). ── */
+
+  /* ── Sheet base grammar (r383 overlay-audit restore) — until now the
+     SHEET package shipped ONLY as these comments plus orphaned
+     keyframes (ulara-sheet-slide-…/out-…) and state rules (data-size,
+     data-dragging below): no rule ever styled .sheet-overlay,
+     .sheet-panel, .sheet-header/-body/-footer or .sheet-grabber, so
+     every Sheet consumer (/student/library «تصفية», /teacher research
+     review, the document viewer) rendered the primitive as
+     position:static page content appended to <body> — no scrim, no
+     docking, no elevation (live-measured at 320px: computed position
+     static, the open panel's top at the document-flow y of the page's
+     end, below the fold). Restored on the modal family's grammar
+     (solid --surface + hairline + --elev-4; NO backdrop blur — R313
+     D16) inside the documented contracts: --z-sheet 300 (the z-ladder
+     the T061 banner names), the --r-2xl leading edge, the BODY as the
+     ONE scrolling region, and the data-closing exits the orphaned
+     keyframes were written for (Sheet.tsx's onAnimationEnd waits on
+     'ulara-overlay-out'; useDelayedUnmount pins the mount until
+     then). ── */
+  .sheet-overlay {
+    position: fixed; inset: 0;
+    background: var(--overlay-veil);
+    display: flex;
+    z-index: var(--z-sheet, 300);
+    animation: ulara-fade var(--motion-duration-medium) var(--motion-ease-decelerate) both;
+  }
+  .sheet-overlay-end { justify-content: flex-end; }
+  .sheet-overlay-start { justify-content: flex-start; }
+  .sheet-overlay-bottom { flex-direction: column; justify-content: flex-end; }
+  .sheet-panel {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    box-shadow: var(--elev-4, var(--shadow-modal));
+    display: flex; flex-direction: column;
+    overflow: clip;
+    overscroll-behavior: contain;
+  }
+  .sheet-panel-end,
+  .sheet-panel-start {
+    inline-size: min(420px, 100%);
+    block-size: 100%;
+    animation: ulara-sheet-slide-end var(--motion-duration-medium) var(--motion-ease-decelerate) both;
+  }
+  /* The T061 leading edge: --r-2xl faces the page interior —
+     inline-start on an end-docked panel, inline-end on start-docked. */
+  .sheet-panel-end { border-start-start-radius: var(--r-2xl); border-end-start-radius: var(--r-2xl); }
+  .sheet-panel-start {
+    animation-name: ulara-sheet-slide-start;
+    border-start-end-radius: var(--r-2xl);
+    border-end-end-radius: var(--r-2xl);
+  }
+  .sheet-panel-bottom {
+    inline-size: 100%;
+    max-block-size: min(85dvh, 720px);
+    border-start-start-radius: var(--r-2xl);
+    border-start-end-radius: var(--r-2xl);
+    animation: ulara-sheet-slide-bottom var(--motion-duration-medium) var(--motion-ease-decelerate) both;
+  }
+  .sheet-grabber {
+    flex: none;
+    inline-size: 36px; block-size: 4px;
+    border-radius: var(--r-full);
+    background: var(--neutral-400);
+    margin-inline: auto;
+    margin-block-start: var(--sp-2);
+    touch-action: none; /* the drag-to-dismiss pointermove must not fight scroll */
+  }
+  .sheet-header {
+    flex: none;
+    display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+    padding: var(--sp-4) var(--sp-6);
+    border-block-end: 1px solid var(--rule);
+  }
+  .sheet-title { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
+  .sheet-body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow-y: auto; /* A10 P2-2: the BODY is the one scrolling region */
+    overflow-wrap: break-word; /* long unbroken strings wrap instead of clipping (r383 long-content probe) */
+    padding: var(--sp-4) var(--sp-6);
+  }
+  .sheet-footer {
+    flex: none;
+    padding: var(--sp-4) var(--sp-6);
+    border-block-start: 1px solid var(--rule);
+    display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2);
+  }
+  /* Exits — the data-closing contract the restored anchored siblings
+     (dropdown/popover/notification-panel, below) already ride; the
+     keyframes ship in the wave 7-a exit set (ulara-overlay-out) and
+     the sheet exit set (ulara-sheet-out-*). */
+  .sheet-overlay[data-closing="true"] {
+    animation: ulara-overlay-out var(--motion-duration-short) var(--motion-ease-decelerate) both;
+  }
+  .sheet-overlay[data-closing="true"] .sheet-panel-end { animation: ulara-sheet-out-end var(--motion-duration-short) var(--motion-ease-decelerate) both; }
+  .sheet-overlay[data-closing="true"] .sheet-panel-start { animation: ulara-sheet-out-start var(--motion-duration-short) var(--motion-ease-decelerate) both; }
+  .sheet-overlay[data-closing="true"] .sheet-panel-bottom { animation: ulara-sheet-out-bottom var(--motion-duration-short) var(--motion-ease-decelerate) both; }
   /* Drag affordance (bottom sheets) — visual only; the drag-to-dismiss
      gesture is wired in Sheet.tsx on this element. --neutral-400 is the
      palette's documented ≥3:1 non-text step (tokens.css) — a divider-tone
