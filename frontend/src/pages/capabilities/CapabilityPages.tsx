@@ -58,7 +58,7 @@ export function CapabilitiesPage() {
               </li>
             ))}
           </ol>
-          <p className="p369-cap-foot lg-mono" dir="ltr">[{String(LIVE_COUNT).padStart(2, '0')}] live capabilities · source: system feature state</p>
+          <p className="p369-cap-foot"><bdi dir="ltr">[{String(LIVE_COUNT).padStart(2, '0')}]</bdi> قدرات تعمل الآن · المصدر: حالة الميزات في النظام</p>
         </ArticleSection>
 
         <ArticleSection n="02" title="إلى أين — نحو تعليمٍ يعرف كلَّ طالب" id="cap-next">
