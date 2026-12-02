@@ -10,11 +10,15 @@ if (ri >= 0) for (let k = ri + 1; k < a.length && !a[k].startsWith('--'); k++) r
 if (!routes.length) routes.push('/');
 const pct = (arr, p) => { const s = [...arr].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : 0; };
 const br = await firefox.launch();
+const role = get('role', '');
+let mt = null, fx = null;
+if (role) { mt = await import('../../../frontend/tests/e2e/fixtures/mock-transport.ts'); fx = await import('../../../frontend/tests/e2e/fixtures/api-fixtures.ts'); }
 for (const route of routes) {
   const ctx = await br.newContext({ viewport: { width: 412, height: 915 } });
+  if (role) { const user = fx.ROLE_USERS[role]; await mt.seedSession(ctx, user, { theme: 'light' }); await mt.installMockApi(ctx, { sessionUser: user, routes: mt.standardRoutes() }); }
   const page = await ctx.newPage();
   await page.addInitScript(() => { try { sessionStorage.setItem('ulara-intro-skip', '1'); } catch {} window.__f = []; window.__run = false; let l = 0; const t = x => { if (window.__run && l) window.__f.push(x - l); l = x; requestAnimationFrame(t); }; requestAnimationFrame(t); });
-  await page.goto(base + route, { waitUntil: 'load' }); if (get('css', '')) await page.addStyleTag({ content: get('css', '') }); await page.waitForTimeout(3000);
+  await page.goto(base + route, { waitUntil: 'load' }); if (get('css', '')) await page.addStyleTag({ content: get('css', '') }); await page.waitForTimeout(+get('settle', 3000));
   await page.mouse.move(200, 500);
   await page.evaluate(() => { window.__f = []; window.__run = true; });
   for (let y = 0; y < px; y += 60) { await page.mouse.wheel(0, 60); await page.waitForTimeout(16); }
