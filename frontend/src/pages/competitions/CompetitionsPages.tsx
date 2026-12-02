@@ -172,7 +172,7 @@ export function CompetitionsIndexPage() {
           actions={
             canRun ? (
               <button type="button" className="btn primary" onClick={() => setCreating(true)}>
-                <Icon icon={Plus} size={14} />
+                <Icon icon={Plus} size={16} />
                 مسابقة جديدة
               </button>
             ) : undefined
@@ -229,7 +229,7 @@ export function CompetitionsIndexPage() {
             description=""
             action={canRun ? (
               <button type="button" className="btn primary sm" onClick={() => setCreating(true)}>
-                <Icon icon={Plus} size={14} />
+                <Icon icon={Plus} size={16} />
                 أنشئ أوّل مسابقة
               </button>
             ) : undefined}
@@ -379,7 +379,7 @@ export function CompetitionDetailPage() {
           middle-click / open-in-new-tab works, and the ghost sm idiom
           mirrors the colleges detail back. */}
       <Link to="/competitions" className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
-        <Icon icon={ChevronRight} size={14} />
+        <Icon icon={ChevronRight} size={16} />
         كل المسابقات
       </Link>
 
@@ -400,22 +400,22 @@ export function CompetitionDetailPage() {
           <h1 className="comp-hero-title">{c.title}</h1>
           <p className="comp-hero-desc">{c.description}</p>
           <div className="comp-hero-stats">
-            <div><Icon icon={Calendar} size={13} /> {formatDeadline(c.deadline)}</div>
+            <div><Icon icon={Calendar} size={16} /> {formatDeadline(c.deadline)}</div>
             {/* A8 §7.7: «0 مشترك» on a fresh contest reads dead — invite
                 while entries are possible, name the absence after. */}
             <div>
-              <Icon icon={Award} size={13} />{' '}
+              <Icon icon={Award} size={16} />{' '}
               {entries.length === 0
                 ? (canEnter ? 'كن أول المشاركين' : 'لا مشاركات')
                 : <><bdi>{entries.length}</bdi> مشترك</>}
             </div>
-            {c.prize && <div><Icon icon={Trophy} size={13} /> {c.prize}</div>}
+            {c.prize && <div><Icon icon={Trophy} size={16} /> {c.prize}</div>}
             <div className="text-subtle">نظَّمها {c.organizer.firstName} {c.organizer.lastName}</div>
           </div>
           <div className="comp-hero-actions">
             {canEnter && (
               <button type="button" className="btn primary" onClick={() => setEntering(true)}>
-                <Icon icon={Send} size={14} />
+                <Icon icon={Send} size={16} />
                 {myEntry ? 'تعديل مشاركتي' : 'شارك الآن'}
               </button>
             )}
@@ -426,7 +426,7 @@ export function CompetitionDetailPage() {
                 onClick={() => setConfirming('close')}
                 disabled={closer.isPending}
               >
-                <Icon icon={Lock} size={14} />
+                <Icon icon={Lock} size={16} />
                 {closer.isPending ? 'جارٍ الإغلاق…' : 'إغلاق المسابقة'}
               </button>
             )}
@@ -438,7 +438,7 @@ export function CompetitionDetailPage() {
                 disabled={judge.isPending || !someScored}
                 title={!someScored ? 'قَيِّم مشاركة واحدة على الأقلّ أوّلاً' : undefined}
               >
-                <Icon icon={Gavel} size={14} />
+                <Icon icon={Gavel} size={16} />
                 {judge.isPending ? 'جارٍ النشر…' : allScored ? 'إعلان النتائج' : 'إعلان النتائج (مشاركات بلا تقييم)'}
               </button>
             )}
@@ -447,7 +447,7 @@ export function CompetitionDetailPage() {
               they were completely silent before (audit 0-e P1-30). */}
           {(closer.isError || judge.isError) && (
             <div className="form-error" role="alert" style={{ marginBlockStart: 'var(--sp-3)' }}>
-              <Icon icon={AlertTriangle} size={14} />
+              <Icon icon={AlertTriangle} size={16} />
               <span className="form-error-msg">
                 {closer.isError ? 'تعذَّر إغلاق المسابقة.' : 'تعذَّر إعلان النتائج.'} تحقّق من اتصالك وحاول مرة أخرى.
               </span>
@@ -478,7 +478,7 @@ export function CompetitionDetailPage() {
             description={canEnter ? '' : 'انتهت مهلة التقديم.'}
             action={canEnter ? (
               <button type="button" className="btn primary sm" onClick={() => setEntering(true)}>
-                <Icon icon={Send} size={13} />
+                <Icon icon={Send} size={16} />
                 قدّم مشاركتك
               </button>
             ) : undefined}
@@ -653,7 +653,7 @@ function ScoreInput({
         />
         {score.isSuccess && currentScore !== null && (
           <span role="status" style={{ color: 'var(--success)', display: 'inline-flex', alignItems: 'center' }}>
-            <Icon icon={Check} size={14} />
+            <Icon icon={Check} size={16} />
             <span className="visually-hidden">تمّ حفظ التقييم</span>
           </span>
         )}
@@ -662,7 +662,7 @@ function ScoreInput({
           P1-30) — surface inline with a working retry. */}
       {score.isError && (
         <div className="form-error" id={`${inputId}-err`} role="alert" style={{ marginBlockStart: 'var(--sp-1-5)' /* r157: 6px → token */ }}>
-          <Icon icon={AlertTriangle} size={13} />
+          <Icon icon={AlertTriangle} size={16} />
           <span className="form-error-msg">تعذَّر حفظ التقييم.</span>
           <button type="button" className="btn ghost sm" onClick={save}>إعادة المحاولة</button>
         </div>
@@ -864,7 +864,7 @@ function EnterCompetitionModal({
         <div className="comp-modal-actions">
           <button type="button" className="btn ghost" onClick={requestClose} disabled={enter.isPending}>إلغاء</button>
           <button type="submit" className="btn primary" disabled={enter.isPending}>
-            <Icon icon={Send} size={14} />
+            <Icon icon={Send} size={16} />
             {enter.isPending ? 'جارٍ الإرسال…' : existing ? 'حفظ التعديلات' : 'إرسال'}
           </button>
         </div>
