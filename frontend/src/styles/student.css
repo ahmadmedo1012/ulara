@@ -1062,6 +1062,10 @@
     gap: var(--sp-2);
     margin-inline-start: auto;
   }
+  /* linked row carries two buttons: give them their own line so the
+     text column keeps its width */
+  .profile-link-row.linked .profile-link-actions { flex-basis: 100%; }
+  .profile-link-edit > :last-child { flex-basis: 100%; }
   .profile-link-edit {
     display: flex;
     flex-wrap: wrap;
