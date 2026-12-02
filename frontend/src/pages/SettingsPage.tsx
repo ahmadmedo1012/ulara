@@ -80,7 +80,7 @@ function NotificationSettingsSection() {
             disabled={markAll.isPending}
             data-loading={markAll.isPending ? 'true' : undefined}
           >
-            <Icon icon={BellRing} size={14} aria-hidden />
+            <Icon icon={BellRing} size={16} aria-hidden />
             تعليم الكل كمقروء
           </button>
         ) : undefined
@@ -155,7 +155,7 @@ function NotificationSettingsSection() {
                   disabled={unregister.isPending && unregister.variables === d.id}
                   aria-label={`إلغاء تسجيل جهاز ${DEVICE_PLATFORM_AR[d.platform]}`}
                 >
-                  <Icon icon={Trash2} size={14} aria-hidden />
+                  <Icon icon={Trash2} size={16} aria-hidden />
                   إلغاء التسجيل
                 </button>
               ),

@@ -199,19 +199,19 @@ export default function CommunityPage() {
             </Link>
             {tab === 'announcements' && canAnnounce && (
               <button type="button" className="btn primary" onClick={() => setCreatingAnnouncement(true)}>
-                <Icon icon={Plus} size={14} />
+                <Icon icon={Plus} size={16} />
                 إعلان جديد
               </button>
             )}
             {tab === 'events' && canRunEvents && (
               <button type="button" className="btn primary" onClick={() => setCreatingEvent(true)}>
-                <Icon icon={Plus} size={14} />
+                <Icon icon={Plus} size={16} />
                 فعاليّة جديدة
               </button>
             )}
             {tab === 'rooms' && canCreateRoom && (
               <button type="button" className="btn primary" onClick={() => setCreatingRoom(true)}>
-                <Icon icon={Plus} size={14} />
+                <Icon icon={Plus} size={16} />
                 إنشاء غرفة
               </button>
             )}
@@ -235,7 +235,7 @@ export default function CommunityPage() {
                 className={`tab${tab === t.key ? ' on' : ''}`}
                 onClick={() => setTab(t.key)}
               >
-                <Icon icon={t.icon} size={13} /> {t.label}
+                <Icon icon={t.icon} size={16} /> {t.label}
               </button>
             ))}
           </div>
@@ -673,7 +673,7 @@ function ComposerModalActions({ requestClose, pending, pendingLabel, submitLabel
     <div className="comp-modal-actions">
       <button type="button" className="btn ghost" onClick={requestClose} disabled={pending}>إلغاء</button>
       <button type="submit" className="btn primary" disabled={pending}>
-        <Icon icon={Send} size={14} />
+        <Icon icon={Send} size={16} />
         {pending ? pendingLabel : submitLabel}
       </button>
     </div>

@@ -230,7 +230,7 @@ export default function DocumentViewerPage() {
         <PageFrame width="full">
           <header className="doc-reader-head">
             <Link to={back} className="back-link document-viewer-back">
-              <Icon icon={ChevronRight} size={14} />
+              <Icon icon={ChevronRight} size={16} />
               {backLabel}
             </Link>
             <h1 className="doc-reader-title">{title ?? 'مستند'}</h1>
@@ -268,7 +268,7 @@ export default function DocumentViewerPage() {
           the document resolves — context, not chrome. */}
       <header className="doc-reader-head">
         <Link to={back} className="back-link document-viewer-back">
-          <Icon icon={ChevronRight} size={14} />
+          <Icon icon={ChevronRight} size={16} />
           {backLabel}
         </Link>
         <h1 className="doc-reader-title">{title ?? 'مستند'}</h1>

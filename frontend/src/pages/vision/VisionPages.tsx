@@ -218,7 +218,7 @@ export function VisionDetailPage() {
           colleges detail / leaderboard idiom, CollegePages ~:600/:1015);
           the old ChevronLeft pointed «forward» in RTL. */}
       <Link to="/vision" className="btn ghost sm vision-back">
-        <Icon icon={ChevronRight} size={13} />
+        <Icon icon={ChevronRight} size={16} />
         العودة إلى الابتكارات
       </Link>
 
@@ -272,7 +272,7 @@ export function VisionDetailPage() {
             {concept.features.map((f, i) => (
               <div key={i} className="list-row">
                 <span className="text-accent">
-                  <Icon icon={Sparkles} size={14} />
+                  <Icon icon={Sparkles} size={16} />
                 </span>
                 <div className="list-row-body">
                   <div className="text-sm vision-feature">{f}</div>
@@ -334,7 +334,7 @@ export function VisionDetailPage() {
             </div>
           </div>
           <button type="button" className="btn outline" disabled>
-            <Icon icon={Bell} size={13} />
+            <Icon icon={Bell} size={16} />
             قريباً
           </button>
         </div>
@@ -351,14 +351,14 @@ export function VisionDetailPage() {
               <>
                 {prev ? (
                   <Link to={`/vision/${prev.slug}`} className="btn ghost sm">
-                    <Icon icon={ArrowLeft} size={13} className="vision-icon-back" />
+                    <Icon icon={ArrowLeft} size={16} className="vision-icon-back" />
                     {prev.title}
                   </Link>
                 ) : <span />}
                 {next ? (
                   <Link to={`/vision/${next.slug}`} className="btn ghost sm">
                     {next.title}
-                    <Icon icon={ArrowLeft} size={13} />
+                    <Icon icon={ArrowLeft} size={16} />
                   </Link>
                 ) : null}
               </>
