@@ -703,7 +703,7 @@ function MyTemplatesSection({ onBuild }: { onBuild: () => void }) {
            * (the D8 family law — the ONE ember action per view, the
            * materials/assignments create-button seat). */}
           <Button variant="accent" className="hr-cta" onClick={onBuild}>
-            <Icon icon={Plus} size={14} /> قالب اختبار جديد
+            <Icon icon={Plus} size={16} /> قالب اختبار جديد
           </Button>
         </>
       )}
@@ -719,7 +719,7 @@ function MyTemplatesSection({ onBuild }: { onBuild: () => void }) {
           description="ابدأ ببناء قالب من أسئلة البنك المعتمدة، ثم أرسله لمراجعة الجودة ونشره لطلابك."
           action={
             <Button variant="primary" onClick={onBuild}>
-              <Icon icon={Plus} size={14} /> قالب اختبار جديد
+              <Icon icon={Plus} size={16} /> قالب اختبار جديد
             </Button>
           }
         />
@@ -964,7 +964,7 @@ function QuestionBankSection() {
       title="بنك الأسئلة المعتمدة"
       aside={
         <Button variant="accent" className="hr-cta" onClick={() => setCreating(true)}>
-          <Icon icon={Plus} size={14} /> سؤال جديد
+          <Icon icon={Plus} size={16} /> سؤال جديد
         </Button>
       }
     >
@@ -981,7 +981,7 @@ function QuestionBankSection() {
         aria-label="تصفية بنك الأسئلة"
       >
         <div className="exa-search">
-          <span className="exa-search-icon"><Icon icon={Search} size={15} /></span>
+          <span className="exa-search-icon"><Icon icon={Search} size={16} /></span>
           <input
             type="text"
             className="input exa-search-input"
@@ -1042,14 +1042,14 @@ function QuestionBankSection() {
           action={
             !filtered ? (
               <Button variant="primary" onClick={() => setCreating(true)}>
-                <Icon icon={Plus} size={14} /> سؤال جديد
+                <Icon icon={Plus} size={16} /> سؤال جديد
               </Button>
             ) : (
               /* r148 (AUDIT-2 L7): الحالة الفارغة المُصفّاة كانت بلا مخرج —
                  الأسطح الشقيقة (admin/students، owner/users) توفر مسح
                  البحث والفلاتر. نفس النمط. */
               <Button variant="ghost" onClick={() => { setQ(''); setDebouncedQ(''); setCategoryId(''); setType(''); setDifficulty(''); }}>
-                <Icon icon={X} size={13} /> مسح البحث والتصفية
+                <Icon icon={X} size={16} /> مسح البحث والتصفية
               </Button>
             )
           }
@@ -1149,7 +1149,7 @@ function QuestionBankRow({
             {question.tags.length > 0 && <span>الوسوم: {question.tags.join('، ')}</span>}
           </div>
           <p className="exa-immutable" role="note">
-            <Icon icon={Lock} size={13} />
+            <Icon icon={Lock} size={16} />
             <span>
               الأسئلة المعتمدة ثابتة — لا تُعدَّل بعد الاعتماد. أنشئ سؤالاً جديداً لصياغة معدَّلة.
             </span>
@@ -1260,7 +1260,7 @@ function CreateQuestionModal({ onClose }: { onClose: () => void }) {
       <div className="modal-body">
         {done ? (
           <div className="form-feedback ok" role="status">
-            <Icon icon={CheckCircle2} size={15} />
+            <Icon icon={CheckCircle2} size={16} />
             <span className="flex-1">
               أُرسل السؤال إلى مراجعة الجودة — سيظهر في البنك ويصبح متاحاً للقوالب بعد الاعتماد.
             </span>
@@ -1649,7 +1649,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
       <div className="modal-body">
         {done ? (
           <div className="form-feedback ok" role="status">
-            <Icon icon={CheckCircle2} size={15} />
+            <Icon icon={CheckCircle2} size={16} />
             <span className="flex-1">
               أُرسل القالب إلى مراجعة الجودة — بعد الاعتماد يصبح زر النشر متاحاً في قوالبك.
             </span>
@@ -1969,7 +1969,7 @@ function QuestionPicker({
             the toolbar chrome because the picker already lives inside
             the boxed «أسئلة القالب» section. */}
         <div className="topbar-search">
-          <span className="topbar-search-icon"><Icon icon={Search} size={13} /></span>
+          <span className="topbar-search-icon"><Icon icon={Search} size={16} /></span>
           <input
             type="text"
             placeholder="ابحث…"
@@ -2153,7 +2153,7 @@ export function ExamTemplateDetailPage() {
     <div className="hr-scope">
       <div className="page">
         <Link to="/teacher/exams" className="back-link">
-          <Icon icon={ChevronRight} size={14} />
+          <Icon icon={ChevronRight} size={16} />
           العودة إلى بنك الأسئلة والاختبارات
         </Link>
         {q.isPending ? (
@@ -2224,7 +2224,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
 
       {(template.status === 'REJECTED' || template.status === 'PENDING_REVIEW') && template.moderationNote && (
         <p className="exa-note" role="note">
-          <Icon icon={Info} size={14} />
+          <Icon icon={Info} size={16} />
           <span>ملاحظة الجودة: {template.moderationNote}</span>
         </p>
       )}
@@ -2531,7 +2531,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
       <div className="modal-body">
         {saved ? (
           <div className="form-feedback ok" role="status">
-            <Icon icon={CheckCircle2} size={15} />
+            <Icon icon={CheckCircle2} size={16} />
             <span className="flex-1">
               {resetNotice
                 ? 'حُفظ التعديل — القالب الآن بانتظار مراجعة الجودة.'
@@ -2653,7 +2653,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
 
             {resetNotice && (
               <p className="text-sm text-muted exa-note-line" role="note">
-                <Icon icon={Info} size={14} />
+                <Icon icon={Info} size={16} />
                 <span>{resetNotice}</span>
               </p>
             )}
@@ -3024,7 +3024,7 @@ function GradeAttemptModal({
       <div className="modal-body">
         {done ? (
           <div className="form-feedback ok" role="status">
-            <Icon icon={CheckCircle2} size={15} />
+            <Icon icon={CheckCircle2} size={16} />
             <span className="flex-1">
               اعتُمدت الدرجة النهائية: <bdi className="font-mono">{done.score} / {done.maxScore}</bdi> — سترى
               المحاولة في القائمة بحالة «{ATTEMPT_STATUS_LABEL.GRADED}».
@@ -3050,7 +3050,7 @@ function GradeAttemptModal({
                 className="text-sm text-muted exa-note-line"
                 role="note"
               >
-                <Icon icon={Info} size={14} />
+                <Icon icon={Info} size={16} />
                 <span>
                   لا إجابات معلّقة في هذه المحاولة (أسئلتها المقالية تركت بلا إجابة) — حفظ التصحيح يعتدّ بالدرجة
                   الآلية كما هي ويُنهي المحاولة.
@@ -3186,7 +3186,7 @@ function QuestionModerationActions({ questionId, isApproved }: { questionId: str
       )}
       {failed && (
         <div className="form-error" role="alert">
-          <Icon icon={AlertTriangle} size={14} />
+          <Icon icon={AlertTriangle} size={16} />
           <span className="form-error-msg">{apiErrorMessage(failed.error, 'تعذَّر تنفيذ القرار — حاول مرة أخرى.')}</span>
           <button type="button" className="btn ghost sm" onClick={() => void run(failed.approve)}>
             إعادة المحاولة
@@ -3244,7 +3244,7 @@ function TemplateModerationPanel({ template }: { template: ExamTemplateDetail })
               disabled={acting !== null}
               onClick={() => void run(true)}
             >
-              <Icon icon={CheckCircle2} size={13} /> {acting === true ? 'جارٍ الاعتماد…' : 'اعتماد القالب'}
+              <Icon icon={CheckCircle2} size={16} /> {acting === true ? 'جارٍ الاعتماد…' : 'اعتماد القالب'}
             </Button>
             <Button
               variant="danger"
@@ -3252,7 +3252,7 @@ function TemplateModerationPanel({ template }: { template: ExamTemplateDetail })
               disabled={acting !== null}
               onClick={() => void run(false)}
             >
-              <Icon icon={AlertTriangle} size={13} /> {acting === false ? 'جارٍ الرفض…' : 'رفض القالب'}
+              <Icon icon={AlertTriangle} size={16} /> {acting === false ? 'جارٍ الرفض…' : 'رفض القالب'}
             </Button>
           </div>
         </>
@@ -3263,7 +3263,7 @@ function TemplateModerationPanel({ template }: { template: ExamTemplateDetail })
       )}
       {failed && (
         <div className="form-error tq-feedback" role="alert">
-          <Icon icon={AlertTriangle} size={14} />
+          <Icon icon={AlertTriangle} size={16} />
           <span className="form-error-msg">{apiErrorMessage(failed.error, 'تعذَّر تنفيذ القرار — تحقّق من اتصالك وحاول مرة أخرى.')}</span>
           <button type="button" className="btn ghost sm" onClick={() => void run(failed.approve)}>
             إعادة المحاولة

@@ -232,15 +232,15 @@ export default function TeacherProfilePage() {
            * per view, the same seat the daily-work pages' create/edit
            * verbs hold), keeping the .hr-cta emphasis cap. */
           <button type="button" className="btn accent hr-cta" onClick={startEdit}>
-            <Icon icon={Edit3} size={14} /> تعديل البيانات الشخصية
+            <Icon icon={Edit3} size={16} /> تعديل البيانات الشخصية
           </button>
         ) : (
           <div className="flex gap-2">
             <button type="button" className="btn ghost" onClick={cancelEdit} disabled={update.isPending}>
-              <Icon icon={X} size={14} /> إلغاء
+              <Icon icon={X} size={16} /> إلغاء
             </button>
             <button type="button" className="btn accent hr-cta" onClick={() => void saveEdit()} disabled={update.isPending}>
-              <Icon icon={Save} size={14} /> {update.isPending ? 'جارٍ الحفظ…' : 'حفظ'}
+              <Icon icon={Save} size={16} /> {update.isPending ? 'جارٍ الحفظ…' : 'حفظ'}
             </button>
           </div>
         )}
@@ -252,7 +252,7 @@ export default function TeacherProfilePage() {
           className={`form-feedback${saveError ? ' fail' : ' ok'}`}
           role={saveError ? 'alert' : 'status'}
         >
-          <Icon icon={saveError ? AlertCircle : ShieldCheck} size={14} />
+          <Icon icon={saveError ? AlertCircle : ShieldCheck} size={16} />
           <span className="flex-1">
             {saveError ?? 'تمّ حفظ تعديلات ملفك الأكاديمي.'}
           </span>
@@ -280,7 +280,7 @@ export default function TeacherProfilePage() {
               د. {profile.name}
               {profile.verifiedAt && (
                 <span className="teacher-verified" title={`موثَّق منذ ${formatDate(profile.verifiedAt)}`}>
-                  <Icon icon={ShieldCheck} size={14} /> موثَّق
+                  <Icon icon={ShieldCheck} size={16} /> موثَّق
                 </span>
               )}
             </h2>
@@ -377,7 +377,7 @@ export default function TeacherProfilePage() {
             <div className="flex-col gap-2">
               {profile.officeLocation ? (
                 <div className="kv-row">
-                  <Icon icon={MapPin} size={13} className="text-subtle" />
+                  <Icon icon={MapPin} size={16} className="text-subtle" />
                   <span>{profile.officeLocation}</span>
                 </div>
               ) : (
@@ -385,7 +385,7 @@ export default function TeacherProfilePage() {
               )}
               {profile.officeHours ? (
                 <div className="kv-row">
-                  <Icon icon={Clock} size={13} className="text-subtle" />
+                  <Icon icon={Clock} size={16} className="text-subtle" />
                   <span>{profile.officeHours}</span>
                 </div>
               ) : (
@@ -448,7 +448,7 @@ export default function TeacherProfilePage() {
             <div className="flex-col gap-2">
               {profile.certifications.map((c, i) => (
                 <div key={i} className="cert-row">
-                  <Icon icon={GraduationCap} size={14} style={{ color: 'var(--accent-ink)' }} />
+                  <Icon icon={GraduationCap} size={16} style={{ color: 'var(--accent-ink)' }} />
                   <div className="flex-1">
                     <div className="cert-row-title">{c.title}</div>
                     <div className="text-xxs text-subtle">{c.issuer} · <bdi>{c.year}</bdi></div>
@@ -526,7 +526,7 @@ export default function TeacherProfilePage() {
           <div className="flex-col gap-2">
             {profile.awards.map((a, i) => (
               <div key={i} className="cert-row">
-                <Icon icon={Award} size={14} style={{ color: 'var(--gold-ink)' }} />
+                <Icon icon={Award} size={16} style={{ color: 'var(--gold-ink)' }} />
                 <div className="flex-1">
                   <div className="cert-row-title">{a.title}</div>
                   <div className="text-xxs text-subtle">
@@ -605,7 +605,7 @@ function CourseRow({ course: c }: {
           <span>{countAr(c.credits, ['وحدة واحدة', 'وحدتان', 'وحدات', 'وحدة'])}</span>
         </span>
       </span>
-      <Icon icon={ChevronLeft} size={14} className="tq-row-chevron" />
+      <Icon icon={ChevronLeft} size={16} className="tq-row-chevron" />
     </Link>
   );
 }

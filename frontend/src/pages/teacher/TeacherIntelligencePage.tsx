@@ -109,7 +109,7 @@ export default function TeacherIntelligencePage() {
          * topbar «اسأل AI» hides ≤920px, so without it the first
          * viewport at 390 carries no primary action at all). */}
         <Link to="/teacher/messages" className="btn accent sm hr-cta">
-          <Icon icon={MessageSquare} size={13} /> تواصل مع الطلاب
+          <Icon icon={MessageSquare} size={16} /> تواصل مع الطلاب
         </Link>
       </header>
 
@@ -319,7 +319,7 @@ function OfferingRow({ offering }: { offering: TeacherOffering }) {
           )}
         </span>
       </span>
-      <Icon icon={ChevronLeft} size={14} className="tq-row-chevron" />
+      <Icon icon={ChevronLeft} size={16} className="tq-row-chevron" />
     </Link>
   );
 }
@@ -397,7 +397,7 @@ export function TeacherOfferingDetailPage() {
       <div className="hr-scope">
       <div className="page">
         <Link to="/teacher/intelligence" className="back-link">
-          <Icon icon={ChevronRight} size={14} />
+          <Icon icon={ChevronRight} size={16} />
           العودة إلى كل مقرّراتي
         </Link>
         <header className="page-header">
@@ -419,7 +419,7 @@ export function TeacherOfferingDetailPage() {
       <div className="hr-scope">
       <div className="page">
         <Link to="/teacher/intelligence" className="back-link">
-          <Icon icon={ChevronRight} size={14} />
+          <Icon icon={ChevronRight} size={16} />
           العودة إلى كل مقرّراتي
         </Link>
         <header className="page-header">
@@ -447,7 +447,7 @@ export function TeacherOfferingDetailPage() {
     <div className="hr-scope">
     <div className="page">
       <Link to="/teacher/intelligence" className="back-link">
-        <Icon icon={ChevronRight} size={14} />
+        <Icon icon={ChevronRight} size={16} />
         العودة إلى كل مقرّراتي
       </Link>
 
@@ -486,7 +486,7 @@ export function TeacherOfferingDetailPage() {
               to={`/teacher/grades?offering=${offering.id}`}
               className="btn accent sm hr-cta"
             >
-              <Icon icon={ClipboardCheck} size={13} /> إدخال درجات المقرّر
+              <Icon icon={ClipboardCheck} size={16} /> إدخال درجات المقرّر
             </Link>
           </div>
         </div>
@@ -624,7 +624,7 @@ export function TeacherOfferingDetailPage() {
               disabled={suggest.isPending}
             >
               {suggest.isPending ? 'جارٍ الاقتراح…' : suggest.data ? 'إعادة الاقتراح' : 'اقتراح هيكل المنهج'}
-              <Icon icon={Sparkles} size={13} />
+              <Icon icon={Sparkles} size={16} />
             </button>
           }
         >

@@ -435,7 +435,7 @@ export function TeacherDashboardPage() {
         <FilterBar
           filters={
             <div className="flex items-center gap-2" role="group" aria-label="تصفية التيار">
-              <Icon icon={Filter} size={14} className="text-subtle" />
+              <Icon icon={Filter} size={16} className="text-subtle" />
               <span className="text-xs text-subtle">تصفية:</span>
               {FILTER_OPTIONS.map((o) => (
                 <button
@@ -453,7 +453,7 @@ export function TeacherDashboardPage() {
           }
           trailing={
             <Link to="/teacher/alerts" className="btn ghost sm">
-              <Icon icon={Bell} size={13} />
+              <Icon icon={Bell} size={16} />
               الإشعارات
             </Link>
           }
@@ -469,7 +469,7 @@ export function TeacherDashboardPage() {
               title="لا متطلبات الآن."
               action={
                 <Link to="/teacher/intelligence" className="btn outline sm">
-                  <Icon icon={Users} size={13} />
+                  <Icon icon={Users} size={16} />
                   استعرض أداء مقرّراتك
                 </Link>
               }
@@ -550,7 +550,7 @@ function FeedRow({ item }: { item: TeacherDashboard['feed'][number] }) {
       }
       trailing={
         <Link to={item.actionTo} className={KIND_ACTION_CLASS[item.kind]}>
-          <Icon icon={Icon_} size={13} />
+          <Icon icon={Icon_} size={16} />
           {KIND_ACTION[item.kind]}
         </Link>
       }
@@ -579,7 +579,7 @@ function PendingGradingQueue({ entries }: { entries: TeacherDashboard['pendingGr
           /* R305 DS: the ONE ember-flavored primary action of the
            * home — the queue is the day's first decision surface. */
           <Link to="/teacher/assignments" className="btn primary sm hr-cta">
-            <Icon icon={ClipboardCheck} size={13} /> ابدأ التصحيح
+            <Icon icon={ClipboardCheck} size={16} /> ابدأ التصحيح
           </Link>
         ) : undefined}
       />
@@ -648,7 +648,7 @@ function TodayLectures() {
         description={WEEKDAY_NAMES_AR[todayDow]}
         actions={
           <Link to="/teacher/schedule" className="btn ghost sm">
-            <Icon icon={Calendar} size={13} /> الجدول الأسبوعيّ
+            <Icon icon={Calendar} size={16} /> الجدول الأسبوعيّ
           </Link>
         }
       />

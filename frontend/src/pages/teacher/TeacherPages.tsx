@@ -574,7 +574,7 @@ export function AttendancePage() {
         </div>
         {dateError && (
           <div id="att-date-error" className="form-feedback fail tpg-feedback" role="alert">
-            <Icon icon={AlertTriangle} size={14} />
+            <Icon icon={AlertTriangle} size={16} />
             <span className="flex-1">{dateError}</span>
           </div>
         )}
@@ -710,7 +710,7 @@ export function AttendancePage() {
           )}
           {record.isError && (
             <div className="form-feedback fail tpg-feedback" role="alert">
-              <Icon icon={AlertTriangle} size={14} />
+              <Icon icon={AlertTriangle} size={16} />
               <span className="flex-1">
                 {apiErrorMessage(record.error, 'تعذَّر حفظ سجلّ الحضور.')} أعد المحاولة بالضغط على «حفظ السجلّ».
               </span>
@@ -718,7 +718,7 @@ export function AttendancePage() {
           )}
           {record.isSuccess && (
             <div className="form-feedback ok tpg-feedback" role="status">
-              <Icon icon={CheckCircle2} size={14} />
+              <Icon icon={CheckCircle2} size={16} />
               <span>تمّ حفظ سجلّ الحضور لهذا التاريخ.</span>
             </div>
           )}
@@ -1265,13 +1265,13 @@ function SemesterGradeEntry({
 
         {formError && (
           <div className="form-feedback fail" role="alert" style={{ marginBlockStart: 'var(--sp-3)' }}>
-            <Icon icon={AlertTriangle} size={14} />
+            <Icon icon={AlertTriangle} size={16} />
             <span className="flex-1">{formError}</span>
           </div>
         )}
         {upsert.isError && (
           <div className="form-feedback fail" role="alert" style={{ marginBlockStart: 'var(--sp-3)' }}>
-            <Icon icon={AlertTriangle} size={14} />
+            <Icon icon={AlertTriangle} size={16} />
             <span className="flex-1">
               {apiErrorMessage(upsert.error, 'تعذَّر حفظ الدرجات — حاول مرة أخرى.')}
             </span>
@@ -1279,7 +1279,7 @@ function SemesterGradeEntry({
         )}
         {upsert.isSuccess && (
           <div className="form-feedback ok" role="status" style={{ marginBlockStart: 'var(--sp-3)' }}>
-            <Icon icon={CheckCircle2} size={14} />
+            <Icon icon={CheckCircle2} size={16} />
             <span>تمّ حفظ الدرجات المسجَّلة في هذا النوع.</span>
           </div>
         )}
@@ -1511,7 +1511,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
               </FormField>
               {file && (
                 <div className="upload-file-field">
-                  <Icon icon={FileText} size={14} className="text-muted" />
+                  <Icon icon={FileText} size={16} className="text-muted" />
                   <span className="upload-file-name" title={file.name}><bdi>{file.name}</bdi></span>
                   <button
                     type="button"
@@ -1519,7 +1519,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
                     onClick={removeFile}
                     disabled={pending}
                   >
-                    <Icon icon={X} size={14} />
+                    <Icon icon={X} size={16} />
                     إزالة الملف
                   </button>
                 </div>
@@ -1598,7 +1598,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
                re-runs the SAME submit path instead of forcing the
                teacher to re-pick everything. */
             <div className="form-feedback fail" role="alert" style={{ marginBlockStart: 'var(--sp-2)' }}>
-              <Icon icon={X} size={14} />
+              <Icon icon={X} size={16} />
               <span className="flex-1">
                 {/* r327 Y8: the file mode rides the shared upload-error
                     mapper — a 413 renders the numbered size-cap copy
@@ -1655,7 +1655,7 @@ export function MaterialsPage() {
         return (
           <span className="sg-cell-stack">
             <a href={m.url} target="_blank" rel="noreferrer" className="text-link sg-cell-title">
-              <Icon icon={TypeIcon} size={13} className="text-subtle" /> <bdi>{m.name}</bdi>
+              <Icon icon={TypeIcon} size={16} className="text-subtle" /> <bdi>{m.name}</bdi>
             </a>
             <span className="sg-cell-sub">{m.course.name}</span>
           </span>
@@ -1714,7 +1714,7 @@ export function MaterialsPage() {
            * R341 D8 re-keyed to the accent register (the
            * pattern-library primary voice). */
           <button type="button" className="btn accent hr-cta" onClick={() => setAdding(true)}>
-            <Icon icon={Upload} size={15} /> إضافة مادة
+            <Icon icon={Upload} size={16} /> إضافة مادة
           </button>
         )}
       />
@@ -2505,7 +2505,7 @@ export function AssignmentsPage() {
            * re-keyed to the accent register (the pattern-library
            * primary voice; the ember ring stays). */
           <button type="button" className="btn accent hr-cta" onClick={() => setCreating(true)}>
-            <Icon icon={ClipboardList} size={15} /> واجب جديد
+            <Icon icon={ClipboardList} size={16} /> واجب جديد
           </button>
         )}
       />
@@ -2728,7 +2728,7 @@ function NeedsReviewCard({
       noLabel: true,
       render: (p) => (
         <button type="button" className="btn primary sm" onClick={() => onGrade(p)}>
-          <Icon icon={ClipboardCheck} size={14} /> تصحيح
+          <Icon icon={ClipboardCheck} size={16} /> تصحيح
         </button>
       ),
     },
@@ -2832,14 +2832,14 @@ function SubmissionFileLink({ fileUrl, assignmentTitle }: { fileUrl: string; ass
         to={`/document/${encodeURIComponent(fileUrl.split('/').pop() ?? '')}?title=${encodeURIComponent(assignmentTitle)}&back=${encodeURIComponent('/teacher/assignments')}`}
         className="btn outline sm"
       >
-        <Icon icon={FileText} size={13} />
+        <Icon icon={FileText} size={16} />
         فتح الملف في العارض
       </Link>
     );
   }
   return (
     <a href={fileUrl} target="_blank" rel="noreferrer" className="btn outline sm">
-      <Icon icon={ExternalLink} size={13} />
+      <Icon icon={ExternalLink} size={16} />
       فتح الملف الخارجي
     </a>
   );
@@ -2955,7 +2955,7 @@ function GradeSubmissionModal({
           {(target.textAnswer != null && target.textAnswer !== '') || target.fileUrl != null ? (
             <div className="grade-answer">
               <div className="grade-answer-head">
-                <Icon icon={FileText} size={13} />
+                <Icon icon={FileText} size={16} />
                 <span>إجابة الطالب</span>
               </div>
               {target.textAnswer != null && target.textAnswer !== '' && (
@@ -2969,7 +2969,7 @@ function GradeSubmissionModal({
 
           {done ? (
             <div className="form-feedback ok" role="status">
-              <Icon icon={CheckCircle2} size={15} />
+              <Icon icon={CheckCircle2} size={16} />
               <span className="flex-1">تمّ حفظ الدرجة وسيصل الطالب إشعار بالنتيجة.</span>
             </div>
           ) : (
@@ -3026,7 +3026,7 @@ function GradeSubmissionModal({
           {done ? (
             nextTarget && (
               <button type="button" className="btn primary" onClick={onNext} ref={nextBtnRef}>
-                <Icon icon={Send} size={13} /> تقييم التالي
+                <Icon icon={Send} size={16} /> تقييم التالي
               </button>
             )
           ) : (

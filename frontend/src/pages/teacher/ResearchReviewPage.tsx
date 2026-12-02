@@ -354,7 +354,7 @@ export default function ResearchReviewPage() {
                 className="hr-cta"
                 onClick={() => attemptSelect(passed[0]!)}
               >
-                <Icon icon={ClipboardCheck} size={14} />
+                <Icon icon={ClipboardCheck} size={16} />
                 مراجعة أقدم بحث
               </Button>
             ) : undefined
@@ -463,7 +463,7 @@ export default function ResearchReviewPage() {
                   {workspace ?? (
                     <div className="r305rp-empty">
                       <span className="r305rp-eyebrow">
-                        <Icon icon={ClipboardCheck} size={13} /> لوحة المراجعة
+                        <Icon icon={ClipboardCheck} size={16} /> لوحة المراجعة
                       </span>
                       <p className="r305rp-rev-empty-title">اختر بحثاً من القائمة</p>
                       {/* r351 A2 (Q3): trimmed to the short what-appears
@@ -774,7 +774,7 @@ function ReviewWorkspace({
                   <span className="r305rp-eyebrow">الآن</span>
                   <StatusChip status={paper.status} />
                 </div>
-                <Icon icon={ArrowLeft} size={14} className="r305rp-rev-decision-arrow" />
+                <Icon icon={ArrowLeft} size={16} className="r305rp-rev-decision-arrow" />
                 <div className="r305rp-rev-decision-state">
                   <span className="r305rp-eyebrow">{next.afterLabel}</span>
                   <span className={`r305rp-chip r305rp-chip--${next.tone}`}>
@@ -804,7 +804,7 @@ function ReviewWorkspace({
                   variant="primary"
                   loading={gradePending}
                   disabled={busy}
-                  leadingIcon={<Icon icon={CheckCircle2} size={14} />}
+                  leadingIcon={<Icon icon={CheckCircle2} size={16} />}
                 >
                   تأكيد التقييم
                 </Button>
@@ -816,7 +816,7 @@ function ReviewWorkspace({
                     loading={publishPending}
                     disabled={busy}
                     onClick={onPublish}
-                    leadingIcon={<Icon icon={Sparkles} size={14} />}
+                    leadingIcon={<Icon icon={Sparkles} size={16} />}
                   >
                     نشر في المكتبة
                   </Button>
@@ -824,7 +824,7 @@ function ReviewWorkspace({
               )}
               {readerPath && (
                 <RouterLink to={readerPath} className="btn outline">
-                  <Icon icon={MessageSquare} size={13} />
+                  <Icon icon={MessageSquare} size={16} />
                   قراءة البحث وكتابة ملاحظات
                 </RouterLink>
               )}
@@ -833,7 +833,7 @@ function ReviewWorkspace({
 
           {(gradeError || publishError) && (
             <div className="form-feedback fail" role="alert">
-              <Icon icon={X} size={14} />
+              <Icon icon={X} size={16} />
               <span className="flex-1">{gradeError ?? publishError}</span>
               {(gradeErrorCode ?? publishErrorCode) && (
                 <bdi className="font-mono r305rp-rev-err-code">{gradeErrorCode ?? publishErrorCode}</bdi>
@@ -861,7 +861,7 @@ function ReviewNotes({ paperId }: { paperId: string }) {
     <section className="rs-work-section" aria-label="ملاحظات على البحث">
       <div className="r305rp-kicker">
         <h4 className="r305rp-kicker-title">
-          <Icon icon={StickyNote} size={13} /> ملاحظات على البحث ({annotations.data?.length ?? 0})
+          <Icon icon={StickyNote} size={16} /> ملاحظات على البحث ({annotations.data?.length ?? 0})
         </h4>
       </div>
       {annotations.isPending && (
@@ -887,7 +887,7 @@ function ReviewNotes({ paperId }: { paperId: string }) {
           {rows.map((a, i) => (
             <div key={a.id} className={`annotation-row${i === 0 ? ' is-newest' : ''}`} role="listitem">
               <span className="annotation-row-icon" aria-hidden>
-                <Icon icon={StickyNote} size={13} />
+                <Icon icon={StickyNote} size={16} />
               </span>
               <div className="flex-1">
                 <div className="text-sm">{a.comment}</div>
@@ -973,7 +973,7 @@ function MyPublications() {
             description=""
             action={
               <RouterLink to="/teacher/profile" className="btn outline sm">
-                <Icon icon={FileText} size={13} />
+                <Icon icon={FileText} size={16} />
                 تحديث الملف الأكاديمي
               </RouterLink>
             }

@@ -127,7 +127,7 @@ export default function TeacherLabsPage() {
          * surfaced at page level so the first viewport at 390 keeps a
          * primary action (the topbar «اسأل AI» hides ≤920px). */}
         <Link to="/student/labs" className="btn accent sm hr-cta">
-          <Icon icon={ExternalLink} size={13} /> معاينة كطالب
+          <Icon icon={ExternalLink} size={16} /> معاينة كطالب
         </Link>
       </header>
 

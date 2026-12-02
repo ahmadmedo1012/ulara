@@ -178,7 +178,7 @@ export default function TeacherLivePage() {
           className="hr-cta"
           onClick={() => (showForm ? requestClose() : setShowForm(true))}
         >
-          <Icon icon={Plus} size={14} /> {showForm ? 'إغلاق النموذج' : 'جلسة جديدة'}
+          <Icon icon={Plus} size={16} /> {showForm ? 'إغلاق النموذج' : 'جلسة جديدة'}
         </Button>
       </header>
 
@@ -244,7 +244,7 @@ export default function TeacherLivePage() {
               <form onSubmit={onSubmit} className="flex-col gap-3">
                 {offerings.isError && (
                   <div className="form-feedback fail" role="alert">
-                    <Icon icon={AlertCircle} size={14} />
+                    <Icon icon={AlertCircle} size={16} />
                     <span className="flex-1">تعذَّر تحميل مقرّراتك — اختر المقرر بعد إعادة المحاولة.</span>
                     <button type="button" className="btn ghost sm" onClick={() => offerings.refetch()}>
                       <Icon icon={RefreshCw} size={12} /> إعادة المحاولة
@@ -342,7 +342,7 @@ export default function TeacherLivePage() {
                     below the buttons hid them (audit 0-e P2-48). */}
                 {createError && (
                   <div className="form-feedback fail" role="alert">
-                    <Icon icon={AlertCircle} size={14} />
+                    <Icon icon={AlertCircle} size={16} />
                     <span className="flex-1">تعذَّر جدولة الجلسة: {createError}</span>
                   </div>
                 )}
@@ -369,7 +369,7 @@ export default function TeacherLivePage() {
           {/* A failed start/end/cancel surfaces here with a working retry. */}
           {cycle.isError && (
             <div className="form-feedback fail" role="alert">
-              <Icon icon={AlertCircle} size={14} />
+              <Icon icon={AlertCircle} size={16} />
               <span className="flex-1">
                 {apiErrorMessage(cycle.error, 'تعذَّر تحديث حالة الجلسة.')}
               </span>
