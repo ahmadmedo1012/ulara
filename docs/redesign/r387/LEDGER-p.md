@@ -358,3 +358,23 @@ a curl warm-up before the first run fixed it.
   4. /institution/quality: two unlabeled role="search" landmarks (landmark-unique) ->
      InstFilters gains ariaLabel; catalog group title h4 -> h3 (heading-order under h2
      section titles).
+
+## Firefox sweep (gecko instrument: rAF sampler + wheel, NO CDP throttle, no touch) on final main
+- scroll-perf-gecko.mjs gained --role/--settle/--stub/--click/--exam-start (mock transport).
+- Relative scroll check (wheel, no throttle - absolute numbers are NOT comparable to the
+  chromium 4x runs; the ordering is the signal): /help 17.4, /auth 17.4, /app 33.5 (gt50 0),
+  /student/dashboard 17.5, /student/courses 17.3, course page 17.6, lecture 17.5,
+  /student/messages 17.5 (100-msg stub), exam runner 17.3 (stubbed, runner open),
+  /teacher/dashboard 17.4, /admin/students 17.5, /colleges/leaderboard 17.6 (80-row stub),
+  /owner/ai 17.4 - gt50/1000 <= 0.25 everywhere except the landing.
+- /owner/ai shows NO residual in Firefox (p95 17.4 vs chromium 33.4-50) - consistent with
+  the chromium attribution (software-raster composite of the chart-card stack, headless-only).
+- Landing: p95 83.1, gt50/1000 9.6 - matches the pre-existing headless-Firefox landing
+  record (83-99, r387 early runs); unchanged, wheel-driven, no throttle.
+- Clipping eyes (fx-shot.mjs, viewport shots top+mid): / /app /student/dashboard
+  /student/courses/offr_e2e_algorithms x 390/1440 x light - no clipping, seam, overflow or
+  missing-section defect (sheets /tmp/fx-shots/sheet-390.png, sheet-1440.png).
+- Honest not-run in Firefox: dark theme and 768/2560 eyes; touch emulation and CPU
+  throttle (no CDP); More-sheet drawer; clip-audit.mts is chromium-bound (custom
+  executablePath) so the Firefox clip pass is eyes-only. WebKit: still blocked
+  (missing system libs, recorded).
