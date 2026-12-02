@@ -97,6 +97,12 @@
     if (el.closest('[aria-hidden="true"][data-ca-skip], defs, clipPath, mask, pattern, symbol')) continue;
     const chain = clipChain(el);
     if (chain.length === 0) continue;
+    // out-of-scroll-viewport: when an ancestor scroll container clips the element on its scroll axis,
+    // the paint is clipped THERE (intentional scrolling) — comparing the element against further-out
+    // clippers (e.g. nav.sidebar around .sidebar-nav) double-counts intentional scroll clipping.
+    let scrollClipped = false;
+    for (const a of chain) { const c = clipRect(a); if ((c.scrollY && (r.bottom > c.B + EPS || r.top < c.T - EPS)) || (c.scrollX && (r.right > c.R + EPS || r.left < c.L - EPS))) { scrollClipped = true; break; } }
+    if (scrollClipped) continue;
     const reach = shadowReach(el, cs); const ring = ringReach(el, cs);
     const hasPaintExtras = reach.l + reach.r + reach.t + reach.b + ring > 0;
     for (const a of chain) {
