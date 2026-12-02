@@ -39,7 +39,14 @@ export function normalizeRequestId(raw: unknown): string | null {
 
 /** Path only, control characters removed, bounded. Never the query. */
 export function sanitizeLogPath(path: string): string {
-  const cleaned = path.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, REQUEST_PATH_MAX_LENGTH);
+  // Explicit code-point filter (no control-character regex — the repo's
+  // lint rule forbids one, and a suppression would be the wrong fix).
+  let cleaned = '';
+  for (const ch of path) {
+    const code = ch.charCodeAt(0);
+    if (code > 0x1f && code !== 0x7f) cleaned += ch;
+  }
+  cleaned = cleaned.slice(0, REQUEST_PATH_MAX_LENGTH);
   return cleaned.length > 0 ? cleaned : '/';
 }
 
