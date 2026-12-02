@@ -1765,6 +1765,33 @@
      action-cluster convention .justify-end mirrors. */
   .modal-footer { padding: var(--sp-4) var(--sp-6); border-block-start: 1px solid var(--rule); display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); }
 
+  /* r387 H58: the dialog slots .modal-header / .modal-title / .modal-body
+     had no base rules (21 dialogs rendered title and body flush to the
+     card edge). Re-seated on the canonical rhythm: header 20/24 with the
+     section hairline, body 24 and the scrolling region. */
+  .modal-header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    padding: var(--sp-5) var(--sp-6);
+    border-block-end: 1px solid var(--rule);
+  }
+  .modal-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-headline-size-sm);
+    font-weight: var(--type-headline-weight);
+    color: var(--text);
+  }
+  .modal-body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    padding: var(--sp-6);
+  }
+
   /* r383 (overlay audit): the modal family's own data-closing exits.
      Modal.tsx wires onAnimationEnd('ulara-overlay-out') +
      useDelayedUnmount exactly like the anchored siblings restored in
