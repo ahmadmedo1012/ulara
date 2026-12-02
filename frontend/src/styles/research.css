@@ -57,6 +57,29 @@
   color: var(--text-muted); font-size: var(--fs-sm);
 }
 
+.rs-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 44px;
+  padding-inline: var(--sp-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.rs-filter-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .rs-filter-chip:hover { border-color: var(--border-strong); }
+}
+.rs-count {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
 /* ─── 1c · Library tabs (r387 H14) — icon · label · count read as one
    flex run with the family gap; the count is the honest secondary
    figure (mono, muted) and inherits nothing from the selected ink. ─── */
@@ -246,6 +269,30 @@
    The library's search-first surface: full-width rows, matched term
    highlighted in the signal's soft ground + ink tier (AA in both
    themes), snippet keeps the Arabic body rhythm. */
+.rs-row-snippet {
+  margin: 0;
+  color: var(--text);
+  line-height: var(--lh-normal);
+}
+.rs-hit-row mark {
+  padding-inline: var(--sp-1);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.rs-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.rs-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
 
 /* ─── 5. Library surfaces ─────────────────────────────────────────── */
 /* Section heading inside a tabpanel — one level under the page h1. */
