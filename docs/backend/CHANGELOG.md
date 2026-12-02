@@ -10,12 +10,13 @@
 | `9a96153e` | feat | تقليم يومي لصفوف `IdempotencyRecord` المنتهية (دفعات 5k، سقف 200 دفعة/يوم) |
 | `79087551` | feat | تقليم يومي لرموز الاستعادة/التحقق المنتهية والجلسات المبطلة >30 يوماً + ترحيل فهارس `0010` |
 | `40025d72` | fix | إزالة `localhost` من أصل CORS الافتراضي في الإنتاج (التطوير والإعداد الصريح كما هما) |
-| (r388) | fix | سجل كتم البريد في webhook يستخدم `emailLogRef` (تجزئة) بدل العنوان الخام |
+| (r388) | fix | سجل كتم البريد في webhook وسجل إسقاط البريد (`none`) يستخدمان `emailLogRef` بدل العنوان الخام |
+| (r388) | feat | كشف `X-Request-Id` لعميل CORS المسموح عبر `Access-Control-Expose-Headers` |
 | (هذا الالتزام) | docs | `docs/backend/*`: الخريطة، المعمارية، العقود، الأمن، الأداء، التشغيل، الناقص، النهائي |
 
 ## الاختبارات المضافة
 
-- `tests/http/request-context.test.ts` (7): الترويسة، القيم غير الآمنة، no-store، السجل.
+- `tests/http/request-context.test.ts` (8): الترويسة، القيم غير الآمنة، no-store، السجل، كشفها عبر CORS.
 - `tests/modules/scheduler-idempotency.test.ts` (6): التقليم والدفعات والسقف ودورة المؤقّت.
 - `tests/modules/scheduler-auth-retention.test.ts` (4): الحدود الزمنية والجلسات المبطلة.
 - `tests/modules/env-cors.test.ts` (4): افتراضيات CORS لكل بيئة.

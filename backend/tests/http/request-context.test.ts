@@ -103,6 +103,16 @@ describe('requestContext — the running app', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
   });
 
+  it('(d2) exposes X-Request-Id to an allowed cross-origin client', async () => {
+    const res = await fetch(`${baseUrl}/api/v1/ping`, {
+      headers: { origin: 'http://localhost:5173' },
+    });
+    expect(res.headers.get('access-control-allow-origin')).toBe('http://localhost:5173');
+    expect((res.headers.get('access-control-expose-headers') ?? '').toLowerCase()).toContain(
+      'x-request-id',
+    );
+  });
+
   it('(e) logs the finish line with the id, query-free path, status and duration', async () => {
     vi.mocked(logger.warn).mockClear();
     const res = await fetch(`${baseUrl}/api/ghost?secret=should-not-be-logged`, {

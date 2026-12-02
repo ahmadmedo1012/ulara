@@ -222,6 +222,10 @@ export function createApp() {
         else cb(null, false);
       },
       credentials: true,
+      // r388 — let an allowed cross-origin client read the correlation id
+      // (same-origin clients can read it without this; the mobile app does
+      // not use CORS at all).
+      exposedHeaders: ['X-Request-Id'],
     }),
   );
   // Response compression (D10) — mounted before every body-producing

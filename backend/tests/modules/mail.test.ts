@@ -14,6 +14,7 @@ import {
   sendMail,
   type MailConfig,
 } from '../../src/lib/mail.js';
+import { logger } from '../../src/logger.js';
 
 const S3: MailConfig = {
   provider: 'resend',
@@ -81,6 +82,7 @@ describe('renderResetEmail / renderInviteEmail', () => {
 describe('sendMail — provider shapes and honest modes', () => {
   it('none-mode drops with NO fetch (logged, false)', async () => {
     const fetchMock = vi.fn();
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
     const ok = await sendMail(
       { provider: 'none', from: 'a@b.ly' },
       { to: 's@x.ly', subject: 's', html: '<p/>', text: 't' },
@@ -88,6 +90,13 @@ describe('sendMail — provider shapes and honest modes', () => {
     );
     expect(ok).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
+    // r388 — the drop line carries the pseudonymous ref, never the address.
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ emailRef: expect.stringMatching(/^email:sha256:[0-9a-f]{12}$/) }),
+      'mail: provider not configured — message dropped (honest off)',
+    );
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('s@x.ly');
+    warn.mockRestore();
   });
 
   it('resend: POST to the JSON API with bearer + from/to/subject/html/text', async () => {

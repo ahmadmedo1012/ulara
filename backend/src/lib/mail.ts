@@ -19,6 +19,7 @@
  */
 import { logger } from '../logger.js';
 import { env } from '../env.js';
+import { emailLogRef } from './privacy.js';
 
 /** The process-wide mail config, resolved once from env (tests inject
  *  their own MailConfig into sendMail directly). */
@@ -71,7 +72,12 @@ export function resolveMailConfig(source: {
  */
 export async function sendMail(cfg: MailConfig, message: MailMessage, fetchImpl: typeof fetch = fetch): Promise<boolean> {
   if (cfg.provider === 'none' || !cfg.apiKey) {
-    logger.warn({ to: message.to, subject: message.subject, provider: cfg.provider }, 'mail: provider not configured — message dropped (honest off)');
+    // r388 — no raw recipient in the log stream; the digest keeps
+    // correlation with the auth/webhook lines without storing PII.
+    logger.warn(
+      { emailRef: emailLogRef(message.to), subject: message.subject, provider: cfg.provider },
+      'mail: provider not configured — message dropped (honest off)',
+    );
     return false;
   }
   try {
