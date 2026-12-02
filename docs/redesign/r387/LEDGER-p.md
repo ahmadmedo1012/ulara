@@ -378,3 +378,21 @@ a curl warm-up before the first run fixed it.
   throttle (no CDP); More-sheet drawer; clip-audit.mts is chromium-bound (custom
   executablePath) so the Firefox clip pass is eyes-only. WebKit: still blocked
   (missing system libs, recorded).
+
+## Firefox landing p95 83 attribution - headless software raster, NO PATCH
+- Interleaved A/B on final main (gecko, wheel, px 4000, arms x2 each):
+  choreography kill (.w369-band-stage > * animation:none) FLAT (p50 49.8/50.2 vs
+  50.1/50.2; gt50 7.75-9.5 both sides); unpin (band-head min-block-size 0 + stage
+  static) FLAT (83.5/83.2 vs 83.8/67.3); ALL animations/transitions paused FLAT.
+  Band-background kill (r369 gradient grounds -> plain --bg): p50 50->33.4 x2,
+  gt50 8.75->3.75/4.0 x2.
+- Attribution: per-frame re-rasterization of the layered r369 gradient grounds under
+  headless software raster. NOT scroll JS (all-JS-motion arms flat), NOT the pin,
+  NOT the view-timeline choreography (Firefox 159 supports view()/scroll() - probed).
+  Matches the brief's software-raster caveat and the /owner/ai cross-browser check
+  (gecko p95 17.4 there). A real fix would mean deleting the designed gradient
+  grounds - not a one-cause scroll defect. Recorded, no patch.
+## Firefox eyes round 2 - dark + 768 + 2560 (fx-shot.mjs, now committed)
+- 4 routes x (390 dark, 1440 dark, 768 light+dark, 2560 light+dark) top+mid:
+  no clipping, seams, overflow, or composition break at any combo (sheets
+  /tmp/fx-shots/sheet-390-dark.png, sheet-1440-dark.png, sheet-768.png, sheet-2560.png).
