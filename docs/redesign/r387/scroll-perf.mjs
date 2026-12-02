@@ -78,6 +78,8 @@ for (const dn of devNames) for (const route of routes) {
     const qs = Array.from({ length: 30 }, (_, i) => ({ id: 'q' + i, type: 'MCQ', prompt: 'سؤال رقم ' + (i + 1) + ': ما الخيار الصحيح في هذه الحالة الدراسية؟', choices: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'], points: 2 }));
     await ctx.route('**/api/v1/exams/templates/*/start', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { attemptId: 'att_perf', expiresAt: new Date(Date.now() + 3600e3).toISOString(), durationMin: 60, title: 'اختبار قياس الأداء', questions: qs } }) }));
   }
+  // --stub 'GLOB=/path/body.json' answers matching API calls with that JSON body (seeded long lists)
+  if (get('stub', '')) { const [glob, file] = get('stub', '').split('='); const body = fs.readFileSync(file, 'utf8'); await ctx.route(glob, r => r.fulfill({ status: 200, contentType: 'application/json', body })); }
   await ctx.addInitScript(() => { try { sessionStorage.setItem('ulara-intro-skip', '1'); } catch {} });
   const page = await ctx.newPage();
   await page.addInitScript(init);
