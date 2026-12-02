@@ -11,6 +11,8 @@
  *        --widths csv (default 390,1440) --themes csv (default light,dark)
  *        --out dir (default /tmp/r387-shots) --viewport (viewport-only shot
  *        instead of full-page) --settle ms (default 1200)
+ *        --sets csv clean,stress (default clean) — stress swaps the mock
+ *        route table for stressRoutes(); filenames gain a -stress suffix
  *        --seats (viewport-true sweep: scroll in viewport steps and shoot
  *        every seat; fires reveals naturally and stays truthful through
  *        pinned scroll stages where fullPage mis-renders)
@@ -21,7 +23,8 @@ import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { installMockApi, seedSession } from '../../../frontend/tests/e2e/fixtures/mock-transport';
+import { installMockApi, seedSession, standardRoutes } from '../../../frontend/tests/e2e/fixtures/mock-transport';
+import { stressRoutes } from '../../../frontend/tests/e2e/fixtures/stress-fixtures';
 import { ROLE_USERS } from '../../../frontend/tests/e2e/fixtures/api-fixtures';
 
 /** Same mapping as scripts/audit/p4/sweep.ts roleFor (r358). */
@@ -50,6 +53,7 @@ const OUT = arg('out', '/tmp/r387-shots');
 const SEATS = has('seats');
 const FULL = !has('viewport') && !SEATS;
 const SETTLE = Number(arg('settle', '1200'));
+const SETS = arg('sets', 'clean').split(',');
 
 const lane = arg('lane').toUpperCase();
 let routes: { route: string; role: string }[];
@@ -66,6 +70,8 @@ const slug = (r: string) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/
   for (const { route, role } of routes) {
     for (const width of WIDTHS) {
       for (const theme of THEMES) {
+       for (const set of SETS) {
+        const stress = set === 'stress';
         const ctx = await browser.newContext({
           viewport: { width, height: width < 500 ? 844 : 900 },
           colorScheme: theme as 'light' | 'dark',
@@ -82,7 +88,11 @@ const slug = (r: string) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/
         });
         const user = role === 'PUBLIC' ? null : ROLE_USERS[role as keyof typeof ROLE_USERS] ?? null;
         await seedSession(ctx, user, { theme, selectedInstitution: role === 'ADMIN' });
-        await installMockApi(ctx, { sessionUser: user, selectedInstitution: role === 'ADMIN' });
+        await installMockApi(ctx, {
+          sessionUser: user,
+          selectedInstitution: role === 'ADMIN',
+          routes: stress ? stressRoutes() : standardRoutes(),
+        });
         const page = await ctx.newPage();
         const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 120)));
@@ -117,27 +127,28 @@ const slug = (r: string) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/
           for (let i = 0; i < n; i++) {
             await page.evaluate(`window.scrollTo(0, ${i * vh})`);
             await page.waitForTimeout(350);
-            const file = `${slug(route)}-${width}-${theme}-seat-${String(i).padStart(2, '0')}.png`;
+            const file = `${slug(route)}-${width}-${theme}${stress ? '-stress' : ''}-seat-${String(i).padStart(2, '0')}.png`;
             await page.screenshot({ path: join(OUT, file) });
           }
           manifest.push({
-            route, width, theme, seats: n,
+            route, width, theme, set, seats: n,
             title: await page.title(),
             scrollHeight: total,
             pageErrors: errors,
           });
         } else {
-          const file = `${slug(route)}-${width}-${theme}.png`;
+          const file = `${slug(route)}-${width}-${theme}${stress ? '-stress' : ''}.png`;
           await page.screenshot({ path: join(OUT, file), fullPage: FULL });
           manifest.push({
-            route, width, theme, file,
+            route, width, theme, set, file,
             title: await page.title(),
             scrollHeight: await page.evaluate('document.documentElement.scrollHeight'),
             pageErrors: errors,
           });
         }
         await ctx.close();
-        process.stdout.write(`[shot] ${route} @${width}/${theme}\n`);
+        process.stdout.write(`[shot] ${route} @${width}/${theme}/${set}\n`);
+       }
       }
     }
   }
