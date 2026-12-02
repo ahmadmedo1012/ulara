@@ -6,8 +6,8 @@
 
 | المقياس | قبل | بعد |
 |---|---|---|
-| اختبارات backend ناجحة | 2374 | **2395** (+21) |
-| ملفات اختبار ناجحة | 120 | **124** |
+| اختبارات backend ناجحة | 2374 | **2396** (+22) |
+| ملفات اختبار ناجحة | 120 | **125** |
 | اختبارات متخطّاة | 19 | 19 |
 | `tsc --noEmit` (src) | 9 أخطاء بسبب تثبيت محلي قديم لـ argon2 (0.41.1 مقابل 0.45.2 في القفل) | **0** بعد `npm install` من القفل |
 | `tsc --noEmit -p tsconfig.test.json` | 0 (مع نفس التثبيت القديم) | **0** |
@@ -25,13 +25,14 @@
 2. **أمان**: إغلاق ثغرة cross-spawn الحرجة، وإخراج `localhost` من أصل CORS الإنتاجي.
 3. **قاعدة البيانات**: تقليم يومي لـ idempotency والرموز المنتهية والجلسات المبطلة،
    مع ترحيل فهارس إضافي `0010`.
-4. **توثيق**: `docs/backend/{MAP,ARCHITECTURE,CONTRACTS,SECURITY-FINDINGS,PERF,OPERATIONS,NOT-DONE,CHANGELOG}.md`.
-5. **اختبارات**: 21 اختباراً جديداً تغطي كل ما سبق.
+4. **خصوصية السجلات**: سجل كتم البريد في webhook لم يعد يحتوي العنوان الخام.
+5. **توثيق**: `docs/backend/{MAP,ARCHITECTURE,CONTRACTS,SECURITY-FINDINGS,PERF,OPERATIONS,NOT-DONE,CHANGELOG}.md`.
+6. **اختبارات**: 22 اختباراً جديداً تغطي كل ما سبق.
 
 ## البوابات على رأس الفرع
 
 - `npx tsc --noEmit` ✅ · `tsc -p tsconfig.test.json` ✅
-- `npx vitest run` ✅ 2395/2395 (19 متخطّاة مقصودة)
+- `npx vitest run` ✅ 2396/2396 (19 متخطّاة مقصودة)
 - `npx eslint backend/src` ✅ · `npx prisma validate` ✅
 - `npm audit --omit=dev` ✅ 0
 - **لم يُشغَّل**: `tests/integration`، `prisma migrate deploy`، `EXPLAIN ANALYZE`، Playwright/e2e

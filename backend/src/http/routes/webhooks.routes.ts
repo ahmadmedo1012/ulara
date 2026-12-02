@@ -25,6 +25,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { prisma } from '../../db.js';
 import { env } from '../../env.js';
 import { logger } from '../../logger.js';
+import { emailLogRef } from '../../lib/privacy.js';
 
 const router = Router();
 
@@ -134,7 +135,10 @@ router.post('/resend', (req: Request, res: Response, next: NextFunction) => {
           where: { id: user.id },
           data: classified.suppress === 'bounced' ? { emailBouncedAt: new Date() } : { emailComplainedAt: new Date() },
         });
-        logger.warn({ email, type: event.type }, 'webhook: email suppressed (bounce/complaint)');
+        // r388 — never log the raw address: the same pseudonymous digest
+        // the auth paths use keeps two lines correlatable without storing
+        // personal data in the log stream.
+        logger.warn({ emailRef: emailLogRef(email), type: event.type }, 'webhook: email suppressed (bounce/complaint)');
       }
     } catch (err) {
       logger.error({ err, type: event.type }, 'webhook: event recording failed');
