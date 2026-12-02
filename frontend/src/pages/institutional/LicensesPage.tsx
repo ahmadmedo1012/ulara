@@ -318,9 +318,9 @@ export function InstitutionLicensesPage() {
         description="التراخيص الفنية وأذون المزاولة وقرارات الإنشاء، وزيارات التفتيش الخارجية، والملاحظات بدرجات خطورتها، وخطط المعالجة بمسؤوليها ومواعيدها."
         meta={canManage ? (
           <span className="inst-actions">
-            <button type="button" className="btn ghost sm" onClick={() => setInspOpen(true)}><Icon icon={Plus} size={14} /> تفتيش</button>
-            <button type="button" className="btn ghost sm" onClick={() => setFindOpen(true)}><Icon icon={Plus} size={14} /> ملاحظة</button>
-            <button type="button" className="btn primary sm" onClick={() => setLicOpen(true)}><Icon icon={Plus} size={14} /> ترخيص</button>
+            <button type="button" className="btn ghost sm" onClick={() => setInspOpen(true)}><Icon icon={Plus} size={16} /> تفتيش</button>
+            <button type="button" className="btn ghost sm" onClick={() => setFindOpen(true)}><Icon icon={Plus} size={16} /> ملاحظة</button>
+            <button type="button" className="btn primary sm" onClick={() => setLicOpen(true)}><Icon icon={Plus} size={16} /> ترخيص</button>
           </span>
         ) : null}
       />

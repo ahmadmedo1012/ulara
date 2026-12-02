@@ -227,7 +227,7 @@ export function InstitutionCouncilDetailPage() {
               description="الرئيس ونائبه وأمين المجلس والأعضاء والمراقبون — بمراجع قرارات التشكيل ومدد العضوية."
               actions={canManage ? (
                 <button type="button" className="btn primary sm" onClick={() => setMemberOpen(true)}>
-                  <Icon icon={Plus} size={14} /> إضافة عضو
+                  <Icon icon={Plus} size={16} /> إضافة عضو
                 </button>
               ) : null}
             >
@@ -262,7 +262,7 @@ export function InstitutionCouncilDetailPage() {
               title="الاجتماعات"
               actions={canManage ? (
                 <button type="button" className="btn primary sm" onClick={() => setMeetingOpen(true)}>
-                  <Icon icon={Plus} size={14} /> جدولة اجتماع
+                  <Icon icon={Plus} size={16} /> جدولة اجتماع
                 </button>
               ) : null}
             >
@@ -582,7 +582,7 @@ export function InstitutionMeetingDetailPage() {
                     </button>
                   )}
                   <button type="button" className="btn ghost sm" onClick={() => setAgendaOpen(true)}>
-                    <Icon icon={Plus} size={14} /> بند جديد
+                    <Icon icon={Plus} size={16} /> بند جديد
                   </button>
                 </span>
               )}
@@ -704,7 +704,7 @@ export function InstitutionMeetingDetailPage() {
               description="قرارات المجلس وتوصياته وإجراءات المتابعة — بحالاتها (مسودة ← معتمد ← منفَّذ)."
               actions={canManage && (
                 <button type="button" className="btn ghost sm" onClick={() => setResolutionOpen(true)}>
-                  <Icon icon={Plus} size={14} /> قرار جديد
+                  <Icon icon={Plus} size={16} /> قرار جديد
                 </button>
               )}
             >

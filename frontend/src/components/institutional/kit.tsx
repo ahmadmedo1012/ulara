@@ -339,7 +339,7 @@ export function InstFilters({
     <div className="inst-filters" role="search">
       {onSearch && (
         <div className="inst-search">
-          <Icon icon={Search} size={14} />
+          <Icon icon={Search} size={16} />
           <input
             type="search"
             value={search ?? ''}
@@ -380,7 +380,7 @@ export function InstSelect({
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
       </select>
-      <Icon icon={ChevronDown} size={14} className="inst-select-caret" />
+      <Icon icon={ChevronDown} size={16} className="inst-select-caret" />
     </div>
   );
 }

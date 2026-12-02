@@ -230,7 +230,7 @@ export function InstitutionProgramDetailPage() {
       key: 'remove', label: 'إزالة', noLabel: true,
       render: (row: ProgramCourseRow) => (
         <button type="button" className="btn ghost sm" aria-label={`إزالة ${row.course?.name ?? ''}`} disabled={busy} onClick={() => removeCourse(row.courseId)}>
-          <Icon icon={Trash2} size={13} />
+          <Icon icon={Trash2} size={16} />
         </button>
       ),
     }] : []),
@@ -277,7 +277,7 @@ export function InstitutionProgramDetailPage() {
               description="إصدار واحد نشط لكل برنامج (قاعدة الخادم) — انتقالات: مسودة ← معتمدة ← سارية ← متقاعدة."
               actions={canManage && (
                 <button type="button" className="btn primary sm" onClick={() => setVersionOpen(true)}>
-                  <Icon icon={Plus} size={14} /> إصدار جديد
+                  <Icon icon={Plus} size={16} /> إصدار جديد
                 </button>
               )}
             >
@@ -308,7 +308,7 @@ export function InstitutionProgramDetailPage() {
                 description="ربط المقررات القائمة بالخطة — المقرر نفسه يُدار من إدارة المقررات."
                 actions={canManage && (
                   <button type="button" className="btn primary sm" onClick={() => { void loadCourseOptions(); setCourseOpen(true); }}>
-                    <Icon icon={Plus} size={14} /> ربط مقرر
+                    <Icon icon={Plus} size={16} /> ربط مقرر
                   </button>
                 )}
               >

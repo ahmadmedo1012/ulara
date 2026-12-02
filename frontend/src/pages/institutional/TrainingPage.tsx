@@ -150,7 +150,7 @@ export function InstitutionTrainingPage() {
         description="تدريبات العمل الميدانية والورشية لدى وحدات المؤسسة أو جهات خارجية — بالإشراف والتقييم وتوثيق الكفاءات."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => { void loadLearners(); setOpen(true); }}>
-            <Icon icon={Plus} size={14} /> تدريب جديد
+            <Icon icon={Plus} size={16} /> تدريب جديد
           </button>
         ) : null}
       />

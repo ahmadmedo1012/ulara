@@ -276,12 +276,12 @@ export function InstitutionQualityPage() {
           <span className="inst-actions">
             {canInternal && (
               <button type="button" className="btn primary sm" onClick={() => setSaOpen(true)}>
-                <Icon icon={Plus} size={14} /> تقييم ذاتي
+                <Icon icon={Plus} size={16} /> تقييم ذاتي
               </button>
             )}
             {canExternal && (
               <button type="button" className="btn ghost sm" onClick={() => setAccOpen(true)}>
-                <Icon icon={Plus} size={14} /> سجل اعتماد
+                <Icon icon={Plus} size={16} /> سجل اعتماد
               </button>
             )}
           </span>
@@ -430,7 +430,7 @@ export function InstitutionQualityPage() {
         description="مستندات مرتبطة بسجلات الجودة والاعتماد (بيانات وصفية + مراجع)."
         actions={canExternal || canInternal ? (
           <button type="button" className="btn ghost sm" onClick={() => setEvidenceOpen(true)}>
-            <Icon icon={Plus} size={14} /> إضافة مستند
+            <Icon icon={Plus} size={16} /> إضافة مستند
           </button>
         ) : null}
       >

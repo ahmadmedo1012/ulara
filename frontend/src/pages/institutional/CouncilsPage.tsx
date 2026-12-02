@@ -182,7 +182,7 @@ export function InstitutionCouncilsPage() {
         description="مجالس الجامعة والكليات والأقسام والمجالس العلمية ومجالس التأديب واللجان الدائمة — بالنصاب، والاجتماعات، والمحاضر، والقرارات، والمتابعة."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setFormOpen(true)}>
-            <Icon icon={Plus} size={14} /> مجلس جديد
+            <Icon icon={Plus} size={16} /> مجلس جديد
           </button>
         ) : null}
       />

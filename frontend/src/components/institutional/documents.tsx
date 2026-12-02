@@ -66,7 +66,7 @@ function DocumentDownload({ doc }: { doc: CouncilDocument }) {
       disabled={busy}
       aria-label={`تنزيل ${doc.titleAr}`}
     >
-      {busy ? <span className="spinner" aria-hidden="true" /> : <Icon icon={Download} size={13} />}
+      {busy ? <span className="spinner" aria-hidden="true" /> : <Icon icon={Download} size={16} />}
       تنزيل PDF
     </button>
   );
@@ -102,7 +102,7 @@ export function GovernanceDocuments({
             <tr key={d.id}>
               <td data-label="المستند">
                 <span className="inst-actions">
-                  <Icon icon={FileText} size={14} aria-hidden />
+                  <Icon icon={FileText} size={16} aria-hidden />
                   <span className="tbl-strong">{d.titleAr}</span>
                 </span>
                 {d.notes && <span className="inst-tree-kind">{d.notes}</span>}
@@ -256,7 +256,7 @@ export function GovernanceUploadForm({
       {error && <p className="inst-form-error" role="alert">{error}</p>}
       <div className="inst-dialog-actions">
         <button type="button" className="btn primary sm" disabled={busy} onClick={() => void submit()}>
-          {busy ? <span className="spinner" aria-hidden="true" /> : <Icon icon={Upload} size={14} />}
+          {busy ? <span className="spinner" aria-hidden="true" /> : <Icon icon={Upload} size={16} />}
           رفع وإرفاق بالمجلس
         </button>
       </div>

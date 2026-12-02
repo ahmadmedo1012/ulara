@@ -194,7 +194,7 @@ export function InstitutionPositionsPage() {
         description="دليل المناصب القانونية وتعيين شاغليها — المسمى الرسمي، نطاق الوحدة، جهة التعيين، ومرجع القرار. المسمى المؤسسي مستقل عن الرتبة الأكاديمية ودور المنصة."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setFormOpen(true)}>
-            <Icon icon={Plus} size={14} /> تعيين جديد
+            <Icon icon={Plus} size={16} /> تعيين جديد
           </button>
         ) : null}
       />

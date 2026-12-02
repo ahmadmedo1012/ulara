@@ -298,17 +298,17 @@ export function InstitutionStudentsPage() {
           <span className="inst-actions">
             {canManagePrograms && (
               <button type="button" className="btn ghost sm" onClick={() => setEnrollOpen(true)}>
-                <Icon icon={Plus} size={14} /> تسجيل بالبرنامج
+                <Icon icon={Plus} size={16} /> تسجيل بالبرنامج
               </button>
             )}
             {canManageCredentials && (
               <button type="button" className="btn primary sm" onClick={() => setAwardOpen(true)}>
-                <Icon icon={Plus} size={14} /> منح شهادة
+                <Icon icon={Plus} size={16} /> منح شهادة
               </button>
             )}
             {canManagePeople && (
               <button type="button" className="btn ghost sm" onClick={() => setIntakeOpen(true)}>
-                <Icon icon={Plus} size={14} /> متعلم جديد
+                <Icon icon={Plus} size={16} /> متعلم جديد
               </button>
             )}
           </span>

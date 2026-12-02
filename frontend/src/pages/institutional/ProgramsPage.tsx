@@ -131,7 +131,7 @@ export function InstitutionProgramsPage() {
           <span className="inst-actions">
             <button type="button" className="btn ghost sm" onClick={() => setTermOpen(true)}>فصل دراسي</button>
             <button type="button" className="btn primary sm" onClick={() => setProgramOpen(true)}>
-              <Icon icon={Plus} size={14} /> برنامج جديد
+              <Icon icon={Plus} size={16} /> برنامج جديد
             </button>
           </span>
         ) : null}

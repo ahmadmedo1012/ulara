@@ -120,7 +120,7 @@ export function InstitutionAccessPage() {
         description="من يملك ماذا ولماذا — دور المنصة، العضوية المؤسسية، منح النطاق، والقدرات الفعّالة كما تحسبها الخدمة. التعيين الوظيفي ليس مصدر صلاحية."
         meta={canAssign ? (
           <button type="button" className="btn primary sm" onClick={() => setGrantOpen(true)}>
-            <Icon icon={Plus} size={14} /> منح صلاحية
+            <Icon icon={Plus} size={16} /> منح صلاحية
           </button>
         ) : null}
       />

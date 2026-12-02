@@ -155,7 +155,7 @@ export function InstitutionFacilitiesPage() {
         description="المنشآت المادية — معامل وورش وقاعات تدريب عملي — وأجهزتها ومعداتها، وأوامر الصيانة، والحجوزات، وسجلات السلامة. مستقلة عن المعامل الافتراضية في منصة التعلم."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setFacOpen(true)}>
-            <Icon icon={Plus} size={14} /> منشأة جديدة
+            <Icon icon={Plus} size={16} /> منشأة جديدة
           </button>
         ) : null}
       />
@@ -217,7 +217,7 @@ export function InstitutionFacilitiesPage() {
         description="جرد الأصول وحالتها الفنية ومسؤوليها — وربطها بالبرامج التي تخدمها من صفحة تفاصيل المنشأة."
         actions={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setEqOpen(true)}>
-            <Icon icon={Plus} size={14} /> جهاز جديد
+            <Icon icon={Plus} size={16} /> جهاز جديد
           </button>
         ) : null}
       >
@@ -506,7 +506,7 @@ export function InstitutionFacilityDetailPage() {
               description="الصيانة الوقائية والتصحيحية وتفتيش السلامة والتركيب."
               actions={canManage ? (
                 <button type="button" className="btn ghost sm" onClick={() => setWoOpen(true)}>
-                  <Icon icon={Plus} size={14} /> أمر عمل
+                  <Icon icon={Plus} size={16} /> أمر عمل
                 </button>
               ) : null}
             >
@@ -532,7 +532,7 @@ export function InstitutionFacilityDetailPage() {
               title="الحجوزات"
               actions={
                 <button type="button" className="btn ghost sm" onClick={() => setResOpen(true)}>
-                  <Icon icon={Plus} size={14} /> طلب حجز
+                  <Icon icon={Plus} size={16} /> طلب حجز
                 </button>
               }
             >
@@ -565,7 +565,7 @@ export function InstitutionFacilityDetailPage() {
               title="سجلات السلامة والحوادث"
               actions={canManage ? (
                 <button type="button" className="btn ghost sm" onClick={() => setIncidentOpen(true)}>
-                  <Icon icon={Plus} size={14} /> تسجيل حدث
+                  <Icon icon={Plus} size={16} /> تسجيل حدث
                 </button>
               ) : null}
             >

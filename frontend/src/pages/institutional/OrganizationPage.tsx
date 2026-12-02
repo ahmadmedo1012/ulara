@@ -71,7 +71,7 @@ function TreeNode({
             aria-expanded={open}
             onClick={() => setOpen(!open)}
           >
-            <Icon icon={ChevronLeft} size={14} />
+            <Icon icon={ChevronLeft} size={16} />
           </button>
         ) : (
           <span className="inst-tree-toggle" aria-hidden="true" style={{ visibility: 'hidden' }} />
@@ -89,10 +89,10 @@ function TreeNode({
         {canManage && (
           <>
             <button type="button" className="btn ghost sm" aria-label={`تعديل ${node.nameAr}`} onClick={() => onEdit(node)}>
-              <Icon icon={Pencil} size={13} />
+              <Icon icon={Pencil} size={16} />
             </button>
             <button type="button" className="btn ghost sm" aria-label={`إضافة وحدة تحت ${node.nameAr}`} onClick={() => onAddChild(node.id)}>
-              <Icon icon={Plus} size={13} />
+              <Icon icon={Plus} size={16} />
             </button>
           </>
         )}
@@ -274,7 +274,7 @@ export function InstitutionOrganizationPage() {
       cell: (u) => canManage ? (
         <span className="inst-actions">
           <button type="button" className="btn ghost sm" aria-label={`تعديل ${u.nameAr}`} onClick={() => openEdit(u)}>
-            <Icon icon={Pencil} size={13} />
+            <Icon icon={Pencil} size={16} />
           </button>
           <button type="button" className="btn ghost sm" onClick={() => { setStatusTarget(u); setStatusDialogOpen(false); }}>
             تغيير الحالة
@@ -321,7 +321,7 @@ export function InstitutionOrganizationPage() {
                 className="inst-tab"
                 onClick={() => setView('tree')}
               >
-                <Icon icon={Network} size={14} /> شجرة
+                <Icon icon={Network} size={16} /> شجرة
               </button>
               <button
                 type="button"
@@ -333,12 +333,12 @@ export function InstitutionOrganizationPage() {
                 className="inst-tab"
                 onClick={() => setView('list')}
               >
-                <Icon icon={List} size={14} /> قائمة
+                <Icon icon={List} size={16} /> قائمة
               </button>
             </div>
             {canManage && (
               <button type="button" className="btn primary sm" onClick={() => openCreate()}>
-                <Icon icon={Plus} size={14} /> وحدة جديدة
+                <Icon icon={Plus} size={16} /> وحدة جديدة
               </button>
             )}
           </span>
@@ -451,7 +451,7 @@ export function InstitutionOrganizationPage() {
                 تغيير الحالة
               </button>
               <button type="button" className="btn ghost sm" onClick={() => openCreate(detail.unit.id)}>
-                <Icon icon={Plus} size={13} /> وحدة تابعة
+                <Icon icon={Plus} size={16} /> وحدة تابعة
               </button>
             </span>
           ) : null}

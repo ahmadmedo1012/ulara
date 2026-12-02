@@ -165,8 +165,8 @@ export function InstitutionResearchPage() {
         description="مشاريع مراكز ووحدات البحث وفرقها (الباحث الرئيس والأعضاء ونسب التفرغ)، ومخرجاتها من منشورات وبراءات ونماذج أولية — إلى جانب دورة بحوث المنصة القائمة لا بديلًا عنها."
         meta={canManage ? (
           <span className="inst-actions">
-            <button type="button" className="btn ghost sm" onClick={() => setOutOpen(true)}><Icon icon={Plus} size={14} /> مخرج بحثي</button>
-            <button type="button" className="btn primary sm" onClick={() => setProjOpen(true)}><Icon icon={Plus} size={14} /> مشروع بحثي</button>
+            <button type="button" className="btn ghost sm" onClick={() => setOutOpen(true)}><Icon icon={Plus} size={16} /> مخرج بحثي</button>
+            <button type="button" className="btn primary sm" onClick={() => setProjOpen(true)}><Icon icon={Plus} size={16} /> مشروع بحثي</button>
           </span>
         ) : null}
       />
@@ -358,7 +358,7 @@ export function InstitutionResearchDetailPage() {
               title="فريق البحث"
               actions={canManage && (
                 <button type="button" className="btn primary sm" onClick={() => setMemberOpen(true)}>
-                  <Icon icon={Plus} size={14} /> عضو فريق
+                  <Icon icon={Plus} size={16} /> عضو فريق
                 </button>
               )}
             >
@@ -374,7 +374,7 @@ export function InstitutionResearchDetailPage() {
                         <span className="inst-tree-kind">من {formatDate(m.joinedAt)}</span>
                         {canManage && (
                           <button type="button" className="btn ghost sm" aria-label="إزالة العضو" disabled={busy} onClick={() => removeMember(m.personId)}>
-                            <Icon icon={Trash2} size={13} />
+                            <Icon icon={Trash2} size={16} />
                           </button>
                         )}
                       </span>
