@@ -110,8 +110,8 @@ describe('r183-B5 [A10 P2] — owner institution-detail pagination arrows match 
 
   it('MessagesInbox keeps the convention this page now follows (the anchor stays put)', () => {
     const inbox = stripComments(read('src/components/messages/MessagesInbox.tsx'));
-    expect(inbox).toContain('<Icon icon={ChevronRight} size={14} /> السابق');
-    expect(inbox).toContain('التالي <Icon icon={ChevronLeft} size={14} />');
+    expect(inbox).toContain('<Icon icon={ChevronRight} size={16} /> السابق');
+    expect(inbox).toContain('التالي <Icon icon={ChevronLeft} size={16} />');
   });
 });
 
