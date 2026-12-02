@@ -576,7 +576,7 @@ export function VideoPlayerChrome({
             ))}
             {/* R313 (WP-E): the head is the 8×8 square handle — center
                 offset is half its box (was −6px on the old 12px knob). */}
-            <span className="vpc-head" style={{ insetInlineStart: `calc(${playedPct}% - 4px)` }} />
+            <span className="vpc-head" style={{ insetInlineStart: `clamp(0px, calc(${playedPct}% - 4px), calc(100% - 8px))` }} />
           </span>
         </div>
 
