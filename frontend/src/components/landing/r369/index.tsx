@@ -575,6 +575,7 @@ export function Hero() {
       </a>
 
       <div className="w369-hero-art" ref={artRef}>
+        <div className="w369-phone-stage">
         <div className="w369-phone" aria-hidden="false" role="img"
              aria-label="عرض توضيحي لشاشة الطالب في أُلارا: قائمة واجبات ومحاضرات مع شريط تقدّم">
           <div className="w369-phone-top">
@@ -619,6 +620,7 @@ export function Hero() {
         <div className="w369-float w369-float-b" aria-hidden="true">
           <Glyph name="live" size={16} />
           <span><b>محاضرة 10:00</b><em>الحضور يُسجَّل تلقائيًا</em></span>
+        </div>
         </div>
         <p className="w369-art-note">عرض توضيحي للواجهة — لا يعرض بيانات طالب حقيقي.</p>
       </div>

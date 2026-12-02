@@ -406,6 +406,22 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   position: relative;
 }
 
+/* r385 (overlap fix): the phone + the two floats form ONE positioned
+ * stage so the floats' vertical anchors resolve against the PHONE's
+ * height — not the art grid, whose height also swallowed the demo
+ * caption below. Before this wrapper, `.w369-float-b`'s
+ * `inset-block-end: 4%` measured against phone+caption, dropping the
+ * card 20px INTO the caption and clipping «بيانات» mid-word (measured:
+ * card 634–713 vs caption 693–736). The caption stays a sibling BELOW
+ * the stage — never under a float. Full-width so the float cards keep
+ * their exact inline-end −8% straddle against the phone edge. */
+.w369-phone-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  inline-size: 100%;
+}
+
 /* P3 layered cards: real-content floats overlapping the phone edge.
  * Entry uses the spring ease; reduced motion shows them in place. */
 .w369-float {
