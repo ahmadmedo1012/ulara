@@ -94,7 +94,8 @@ describe('R349 · the ghost families stay restored (§TABLE)', () => {
     expect(css).toMatch(/\.table\.tbl-stack thead\s*\{\s*display:\s*none/);
     expect(css).toMatch(/\.table\.tbl-stack tr\s*\{[^}]*border:\s*1px solid var\(--rule\)/);
     // the data-label ::before carries the column name on each field line
-    expect(css).toMatch(/\.table\.tbl-stack td\[data-label\]::before\s*\{[^}]*content:\s*attr\(data-label\)/);
+    // the recipe may share its rule with extra selectors (r386 dedupe: leaderboard cells ride the same declaration block)
+    expect(css).toMatch(/\.table\.tbl-stack td\[data-label\]::before(?:\s*,\s*[^{]+?)?\s*\{[^}]*content:\s*attr\(data-label\)/);
   });
 
   it('the sticky opt-in is capped ≥641 only (no phone nested-scroll trap)', () => {
