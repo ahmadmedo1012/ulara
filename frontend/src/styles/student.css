@@ -293,6 +293,63 @@
   .cal-dot[data-kind='assignment'] { background: var(--gold-ink); }
   .cal-dot[data-kind='exam']      { background: var(--danger-ink); }
   .cal-dot[data-kind='live']      { background: var(--chart-5); }
+  .cal-detail-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .cal-event-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-block-size: var(--touch-floor, 44px);
+    padding: var(--sp-3) var(--sp-4);
+    border-block-start: 1px solid var(--rule);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .cal-event-row:hover { background: var(--surface-2); }
+  .cal-event-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--sp-7);
+    block-size: var(--sp-7);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    color: var(--accent-ink);
+  }
+  .cal-event-icon[data-kind='assignment'] { color: var(--gold-ink); }
+  .cal-event-icon[data-kind='exam']       { color: var(--danger-ink); }
+  .cal-event-icon[data-kind='live']       { color: var(--chart-5); }
+  .cal-event-time {
+    flex: none;
+    min-inline-size: calc(var(--sp-8) + var(--sp-2));
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .cal-event-title {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-2);
+    min-inline-size: 0;
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+  }
+  .cal-event-phase {
+    padding: 0 var(--sp-2);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-full);
+    font-size: var(--fs-xs);
+    font-weight: normal;
+    color: var(--text-muted);
+  }
+  .cal-event-chevron {
+    flex: none;
+    color: var(--text-faint);
+  }
 
   .cal-dow-row {
     display: grid;
