@@ -1792,6 +1792,45 @@
     padding: var(--sp-6);
   }
 
+  /* r387 H62: first-run tour (.onboarding-flow) — the card, skip row,
+     frame, copy, actions and dot strip had no rules: the headline ran at
+     display size, the skip link sat unpadded on the card edge. */
+  .onboarding-flow { padding: var(--sp-5) var(--sp-6) var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-3); overflow: auto; }
+  .onboarding-flow-skip-row { display: flex; justify-content: flex-end; }
+  .onboarding-flow-skip {
+    min-block-size: 44px;
+    padding: var(--sp-2) var(--sp-3);
+    background: transparent;
+    border: 0;
+    border-radius: var(--r-sm);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .onboarding-flow-frame { display: flex; flex-direction: column; gap: var(--sp-4); }
+  .onboarding-flow-illustration { display: flex; justify-content: center; }
+  .onboarding-flow-illustration > svg { max-inline-size: 100%; block-size: auto; }
+  .onboarding-flow-copy { display: flex; flex-direction: column; gap: var(--sp-2); }
+  .onboarding-flow-headline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-headline-size-sm);
+    font-weight: var(--type-headline-weight);
+    color: var(--text);
+  }
+  .onboarding-flow-body { margin: 0; color: var(--text-muted); }
+  .onboarding-flow-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+  .onboarding-flow-dots { display: flex; justify-content: center; gap: var(--sp-2); }
+  .onboarding-flow-dot {
+    inline-size: var(--sp-2);
+    block-size: var(--sp-2);
+    border-radius: var(--r-full);
+    background: var(--rule);
+    transition: background var(--motion-duration-short) var(--ease);
+  }
+  .onboarding-flow-dot.is-done { background: var(--accent-soft); }
+  .onboarding-flow-dot.is-active { inline-size: var(--sp-5); background: var(--accent); }
+
   /* r387 H61: faculty directory card anatomy (admin faculties console +
      owner institution detail) — the whole slot set had no rules, so the
      name, titles and counts ran together on one text line. */
