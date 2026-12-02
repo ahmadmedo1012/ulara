@@ -11,3 +11,8 @@
 - Tried and dropped (no measured gain): ScrollSpine window-progress hook disabled when an element scroller is live.
 NEXT: other student/teacher/admin routes with long settle, 6x run, WebKit/Firefox, landing onscroll forced layout (~15ms, intermittent), useScrollRestoration scrollTop read self-time (~260ms/8 swipes in CPU profile, forced layout attribution unproven).
 - Tried and dropped (A/B interleaved, landing, 6x, 2500px/s, 2 runs each): IntersectionObserver-gated useScrub. base 20/31 frames>20ms per 1000px, longtasks 4/5; gated 28/29, longtasks 8/10. No gain.
+- Measured (4x unless noted): onscroll ~15-25ms forced layout on landing was the probe itself (fixed). Real remaining landing forced layout: useScrub `tick` (rAF) 17-22ms at 6x.
+- 6x shell before/after (interleaved, /student/dashboard, base d490e5f vs +P3/P4/P5): frames>20ms per 1000px 64.2/64.7 -> 48.6/45.7; longtasks 6/5 (203/147ms max) -> 1/0 (62/0ms max).
+- /colleges/leaderboard 2.14, /student/exams short scroll fine, /student/online-exams/exm_e2e_quiz3 intro does not scroll (0px at 412x915). Runner after start and sheets/dialogs: NOT measured.
+- WebKit cannot launch here (libgtk-4, libevent-2.1, libgstcodecparsers-1.0, libavif.so.13 missing). Firefox: landing p50 50.7ms, /help 16.7ms.
+NEXT: shared read-first ticker for landing scrub/band reads (A/B), exam runner after start, sheets/dialogs scroll.
