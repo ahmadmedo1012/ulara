@@ -13,6 +13,7 @@
  *        instead of full-page) --settle ms (default 1200)
  *        --sets csv clean,stress (default clean) — stress swaps the mock
  *        route table for stressRoutes(); filenames gain a -stress suffix
+ *        --click tabName (click the first tab with that name before the shot)
  *        --seats (viewport-true sweep: scroll in viewport steps and shoot
  *        every seat; fires reveals naturally and stays truthful through
  *        pinned scroll stages where fullPage mis-renders)
@@ -54,6 +55,7 @@ const SEATS = has('seats');
 const FULL = !has('viewport') && !SEATS;
 const SETTLE = Number(arg('settle', '1200'));
 const SETS = arg('sets', 'clean').split(',');
+const CLICK = arg('click');
 
 const lane = arg('lane').toUpperCase();
 let routes: { route: string; role: string }[];
@@ -105,6 +107,10 @@ const slug = (r: string) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/
           undefined,
           { timeout: 8000 },
         ).catch(() => {});
+        if (CLICK) {
+          await page.getByRole('tab', { name: CLICK }).first().click({ timeout: 8000 }).catch(() => {});
+          await page.waitForTimeout(600);
+        }
         // Settle scroll-linked reveals BEFORE the shot: step through the
         // page so IntersectionObserver/scroll-timeline reveals run, then
         // return to top. Without this a fullPage capture reads unrevealed
