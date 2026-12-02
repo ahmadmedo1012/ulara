@@ -2128,6 +2128,8 @@ model PasswordResetToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  // r388 — retention sweep (expired rows are deleted daily).
+  @@index([expiresAt])
 }
 
 // ────────────────────────────────────────────────────────────────
@@ -2187,6 +2189,8 @@ model UserSession {
 
   @@index([userId, revokedAt])
   @@index([userId, lastUsedAt])
+  // r388 — retention sweep (revoked rows older than 30d are deleted).
+  @@index([revokedAt])
 }
 
 // ────────────────────────────────────────────────────────────────
@@ -4077,6 +4081,8 @@ model EmailVerifyToken {
   createdAt  DateTime  @default(now())
 
   @@index([userId])
+  // r388 — retention sweep (expired rows are deleted daily).
+  @@index([expiresAt])
 }
 
 /// Request-scoped idempotency (r359 A4) for side-effectful POSTs

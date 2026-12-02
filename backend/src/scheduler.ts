@@ -272,6 +272,65 @@ export async function pruneIdempotencyRecords(
   return { cutoff: now, deleted, batches, capped };
 }
 
+// ── r388 — auth artifact retention ──────────────────────────────────
+//
+// Three auth tables only ever grew: expired password-reset tokens,
+// expired email-verification tokens, and revoked session ledgers. None
+// of them is useful after its expiry (the raw secrets are never stored,
+// only sha-256 digests), and an attacker-inflatable `forgot-password`
+// bucket can mint reset rows without bound. The daily tick removes them.
+//
+// Revoked sessions keep a 30-day investigation window (the theft marker
+// `reusedAt` is only meaningful while a support ticket can still be
+// opened); live sessions are NEVER touched by this sweep.
+
+export const REVOKED_SESSION_RETENTION_DAYS = 30;
+
+interface AuthRetentionClient {
+  passwordResetToken: {
+    deleteMany(args: { where: { expiresAt: { lt: Date } } }): Promise<{ count: number }>;
+  };
+  emailVerifyToken: {
+    deleteMany(args: { where: { expiresAt: { lt: Date } } }): Promise<{ count: number }>;
+  };
+  userSession: {
+    deleteMany(args: { where: { revokedAt: { lt: Date } } }): Promise<{ count: number }>;
+  };
+}
+
+export interface PruneAuthArtifactsResult {
+  /** Reset/verify rows strictly older than this instant were eligible. */
+  cutoff: Date;
+  /** Sessions revoked strictly before this instant were eligible. */
+  revokedCutoff: Date;
+  resetTokensDeleted: number;
+  verifyTokensDeleted: number;
+  revokedSessionsDeleted: number;
+}
+
+/**
+ * Delete expired reset/verification tokens and long-revoked sessions.
+ * Sequential on purpose (three bounded deletes against one pool, no
+ * parallel pressure). Pure with respect to its inputs; throws only if
+ * the client fails — the scheduler call site owns the never-throw rule.
+ */
+export async function pruneAuthArtifacts(
+  client: AuthRetentionClient,
+  now: Date = new Date(),
+): Promise<PruneAuthArtifactsResult> {
+  const revokedCutoff = new Date(now.getTime() - REVOKED_SESSION_RETENTION_DAYS * ONE_DAY_MS);
+  const reset = await client.passwordResetToken.deleteMany({ where: { expiresAt: { lt: now } } });
+  const verify = await client.emailVerifyToken.deleteMany({ where: { expiresAt: { lt: now } } });
+  const sessions = await client.userSession.deleteMany({ where: { revokedAt: { lt: revokedCutoff } } });
+  return {
+    cutoff: now,
+    revokedCutoff,
+    resetTokensDeleted: reset.count,
+    verifyTokensDeleted: verify.count,
+    revokedSessionsDeleted: sessions.count,
+  };
+}
+
 // ── r359 A4 — the ops ticker (receipts every 5 min; the daily tick
 // gains the device sweep; the hourly tick gates the weekly digest) ──
 
@@ -329,6 +388,16 @@ export function startScheduler() {
       })
       .catch((err) => {
         logger.warn({ err }, '[scheduler] idempotency retention sweep failed');
+      });
+    // r388 — expired auth tokens + long-revoked sessions (best-effort).
+    void pruneAuthArtifacts(prisma)
+      .then((out) => {
+        if (out.resetTokensDeleted + out.verifyTokensDeleted + out.revokedSessionsDeleted > 0) {
+          logger.info({ ...out }, '[scheduler] auth artifact retention sweep complete');
+        }
+      })
+      .catch((err) => {
+        logger.warn({ err }, '[scheduler] auth artifact retention sweep failed');
       });
   }, ONE_DAY_MS);
 
