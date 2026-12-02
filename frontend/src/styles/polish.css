@@ -2526,7 +2526,15 @@
     padding-block: var(--sp-1-5) max(var(--sp-1-5), env(safe-area-inset-bottom));
     padding-inline-start: max(var(--sp-2), env(safe-area-inset-right));
     padding-inline-end: max(var(--sp-2), env(safe-area-inset-left));
-    grid-template-columns: repeat(5, 1fr);
+    /* r385 · L6 (bottom bar): `repeat(5, 1fr)` = `minmax(auto, 1fr)`, so the
+       auto floor let each cell track to its content width — at 280px (fold)
+       the long «الإشعارات» label ate 62px and squeezed «المزيد» to a 43px
+       tap target (detector P1: SMALL_TAP_TARGETS). `minmax(44px, 1fr)`
+       equalises the five cells (52.8px each at 280) and lifts every hit
+       target to ≥44px; the longest label ellipsizes (it already has
+       text-overflow: ellipsis) instead of starving a neighbour's touch
+       area. Equal columns at every width ≥ the 280 floor. */
+    grid-template-columns: repeat(5, minmax(44px, 1fr));
     transition: transform var(--t-base) var(--ease);
   }
   @media (max-width: 920px) {
