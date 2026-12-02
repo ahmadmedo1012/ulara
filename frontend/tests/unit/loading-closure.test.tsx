@@ -330,7 +330,7 @@ describe('r176f §E-01 — ListSkeleton/TableSkeleton anatomy pins (non-dashboar
       // jsdom >= 27's CSS engine expands var()-bearing shorthands into
       // longhands with unreadable values, breaking jest-dom's toHaveStyle
       // parse; the direct readback pins the exact same declaration.
-      expect(row.style.padding).toBe('var(--sp-3) var(--sp-4)');
+      expect((row as HTMLElement).style.padding).toBe('var(--sp-3) var(--sp-4)');
     }
   });
 
