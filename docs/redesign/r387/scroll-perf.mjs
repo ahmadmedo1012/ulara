@@ -1,0 +1,104 @@
+// scroll-perf.mjs: scroll smoothness instrument (r387 lane P).
+// usage: node scroll-perf.mjs --base http://127.0.0.1:4173 --routes / /about --cpu 4 --speed 1500 --out /tmp/sp.json
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const a = process.argv.slice(2);
+const get = (k, d) => { const i = a.indexOf('--' + k); return i < 0 ? d : a[i + 1]; };
+const base = get('base', 'http://127.0.0.1:4173');
+const cpu = +get('cpu', 4);
+const speed = +get('speed', 1500);
+const reps = +get('reps', 1);
+const out = get('out', '/tmp/scroll-perf.json');
+const ri = a.indexOf('--routes');
+const routes = [];
+if (ri >= 0) for (let k = ri + 1; k < a.length && !a[k].startsWith('--'); k++) routes.push(a[k]);
+if (!routes.length) routes.push('/');
+const devices = {
+  pixel7: { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true,
+    userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36' },
+  iphone13: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1' },
+};
+const devNames = get('device', 'pixel7').split(',');
+const init = () => {
+  window.__sp = { frames: [], long: [], loaf: [], cls: 0, scrollEvents: 0 };
+  try { new PerformanceObserver(l => l.getEntries().forEach(e => __sp.long.push({ d: e.duration, t: e.startTime }))).observe({ type: 'longtask', buffered: true }); } catch {}
+  try { new PerformanceObserver(l => l.getEntries().forEach(e => __sp.loaf.push({ d: e.duration, t: e.startTime,
+    scripts: (e.scripts || []).map(s => ({ d: s.duration, src: s.sourceURL, fn: s.sourceFunctionName, inv: s.invoker, type: s.invokerType, forced: s.forcedStyleAndLayoutDuration })) }))).observe({ type: 'long-animation-frame', buffered: true }); } catch {}
+  try { new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) __sp.cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch {}
+  addEventListener('scroll', () => { __sp.scrollEvents++; __sp.maxY = Math.max(__sp.maxY || 0, scrollY); }, { capture: true, passive: true });
+  window.__spRun = false; let last = 0;
+  const tick = t => { if (window.__spRun && last) __sp.frames.push(t - last); last = t; requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+};
+const pct = (arr, p) => { if (!arr.length) return 0; const s = [...arr].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+
+// NOTE: Input.synthesizeScrollGesture(touch) is a no-op in headless chromium here (scrollY stays 0,
+// verified on a trivial page), so touch scroll is driven by real Input.dispatchTouchEvent drags,
+// one 16 ms step per frame, in swipes that fit the viewport. dir -1 = content moves up (scroll down).
+async function swipe(cdp, page, dir, dist, speed, vh) {
+  const stepPx = Math.max(1, Math.round(speed * 0.016));
+  const span = Math.round(vh * 0.6);
+  let left = dist;
+  while (left > 0) {
+    const len = Math.min(span, left);
+    const y0 = dir === -1 ? Math.round(vh * 0.85) : Math.round(vh * 0.85) - len;
+    let moved = 0;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: y0 }] });
+    while (moved < len) {
+      moved = Math.min(len, moved + stepPx);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: y0 + dir * moved }] });
+      await page.waitForTimeout(16);
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    left -= len;
+  }
+}
+const browser = await chromium.launch();
+const results = [];
+for (const dn of devNames) for (const route of routes) {
+  const ctx = await browser.newContext(devices[dn]);
+  const page = await ctx.newPage();
+  await page.addInitScript(init);
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
+  await page.goto(base + route, { waitUntil: 'load' }).catch(() => {});
+  if (get('css', '')) await page.addStyleTag({ content: get('css', '') });
+  await page.waitForTimeout(2500);
+  const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  const vh = devices[dn].viewport.height;
+  await cdp.send('Tracing.start', { transferMode: 'ReturnAsStream', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline.frame', 'v8.execute', 'blink.user_timing', 'loading'] } });
+  await page.evaluate(() => { __sp.frames = []; __sp.long = []; __sp.loaf = []; __sp.cls = 0; __sp.scrollEvents = 0; __spRun = true; });
+  const t0 = Date.now();
+  let scrolled = 0;
+  for (let r = 0; r < reps; r++) {
+    for (const dir of [-1, 1]) /* -1 = scroll down, +1 = back up */ {
+      const dist = Math.max(0, Math.min(total - 40, +get('maxpx', 6000)));
+      await swipe(cdp, page, dir, dist, speed, vh);
+      scrolled += dist;
+    }
+  }
+  const secs = (Date.now() - t0) / 1000;
+  const m = await page.evaluate(() => { __spRun = false; return __sp; });
+  const done = new Promise(res => cdp.once('Tracing.tracingComplete', res));
+  await cdp.send('Tracing.end');
+  const { stream } = await done;
+  let raw = ''; for (;;) { const c = await cdp.send('IO.read', { handle: stream }); raw += c.data; if (c.eof) break; }
+  let ev = []; try { ev = JSON.parse(raw).traceEvents ?? JSON.parse(raw); } catch {}
+  const cat = { Scripting: 0, Rendering: 0, Layout: 0, Paint: 0, Composite: 0 };
+  const map = { FunctionCall: 'Scripting', EvaluateScript: 'Scripting', 'v8.callFunction': 'Scripting', UpdateLayoutTree: 'Rendering', RecalculateStyles: 'Rendering', Layout: 'Layout', Paint: 'Paint', PrePaint: 'Paint', Layerize: 'Composite', 'Commit': 'Composite', CompositeLayers: 'Composite' };
+  let layouts = 0, forced = 0;
+  for (const e of ev) { if (e.ph === 'X' && map[e.name]) cat[map[e.name]] += e.dur / 1000; if (e.name === 'Layout' && e.ph === 'X') layouts++; if (e.name === 'UpdateLayoutTree' && e.args?.beginData?.stackTrace) forced++; }
+  const f = m.frames, per = scrolled / 1000 || 1;
+  const gt = n => f.filter(x => x > n).length;
+  const scripts = m.loaf.flatMap(l => l.scripts).sort((x, y) => y.d - x.d).slice(0, 8);
+  results.push({ device: dn, route, cpu, speed, scrolledPx: scrolled, secs: +secs.toFixed(1), frames: f.length,
+    p50: +pct(f, .5).toFixed(1), p95: +pct(f, .95).toFixed(1), p99: +pct(f, .99).toFixed(1),
+    gt20_per1000: +(gt(20) / per).toFixed(2), gt33_per1000: +(gt(33) / per).toFixed(2), gt50_per1000: +(gt(50) / per).toFixed(2),
+    longtasks: m.long.length, longtaskMax: Math.max(0, ...m.long.map(l => l.d)), loaf: m.loaf.length, cls: +m.cls.toFixed(3),
+    scrollEvents: m.scrollEvents, maxY: m.maxY ?? 0, totalPx: total, mainMsPerSec: Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, +(v / secs).toFixed(0)])), layouts, topScripts: scripts });
+  console.log(JSON.stringify(results.at(-1)));
+  await ctx.close();
+}
+fs.writeFileSync(out, JSON.stringify(results, null, 2));
+await browser.close();
