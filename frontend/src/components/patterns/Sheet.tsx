@@ -416,9 +416,16 @@ export function CoordReadout() {
     const scroller =
       (document.querySelector<HTMLElement>('.has-shell .content') as HTMLElement | null) ??
       (document.querySelector<HTMLElement>('.content') as HTMLElement | null);
+    /* r387 P2 (exam-runner scroll p95): the readout is display:none at
+     * <=920px (shared/r359-grammar.css) but the rAF read still fired a
+     * setPos per scroll frame there — ~260 hidden commits per 3000px
+     * scroll (A/B --commits, phone profile, 4x CPU). Track only while
+     * the instrument can actually render. */
+    const mq = window.matchMedia('(max-width: 920px)');
     let queued = false;
     const read = () => {
       queued = false;
+      if (mq.matches) return; // hidden — nothing to show, skip the commit
       const x = Math.round(scroller?.scrollLeft ?? window.scrollX ?? 0);
       const y = Math.round(scroller?.scrollTop ?? window.scrollY ?? 0);
       setPos((p) => (p.x === x && p.y === y ? p : { x, y }));
