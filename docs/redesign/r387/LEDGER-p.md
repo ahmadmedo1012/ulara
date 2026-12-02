@@ -338,3 +338,23 @@ a curl warm-up before the first run fixed it.
   on either build in the current box state. Within gt50 budget; p95 one vsync step
   over 24, same class as the landing verdict.
 - / (landing): p95 33.4, gt50/1000 0.25, longtasks 0, CLS 0 - unchanged verdict.
+
+## axe sweep (axe-core 4.14.1, all route families x 390/1440 x light/dark, mock transport)
+- Harness: axe-sweep.mjs (untracked; same context/theme seeding as capture.ts + PAGE_EMPTY
+  guard after the dead-server false-positive: identical document-title/html-has-lang/
+  landmark-one-main/page-has-heading-one on every page = axe ran on an empty document).
+- CLEAN x4 each: / /about /help /app /auth /colleges/leaderboard /student/dashboard
+  /student/courses /student/messages /student/online-exams (runner open, 30-MCQ stub)
+  /owner/ai /owner/system /owner/dashboard /admin/students.
+- 4 real violations found and FIXED (verified CLEAN x4 after each fix; tsc + parity
+  201/201 + colors + raw-css + motion-tokens PASS):
+  1. Course page landmark-unique: Sheet region "محاضرات المقرر" duplicated the section's
+     landmark -> caption "قائمة محاضرات المقرر" (matches the assignments convention);
+     r319 e2e selector updated.
+  2. Video rate button label-content-name-mismatch (serious): aria-label "سرعة التشغيل"
+     vs visible "1×" -> name now includes the visible rate.
+  3. KPI band aria-allowed-role: <Link role="listitem"> dropped link semantics -> band is
+     role="group", cells keep native roles (Sheet.tsx, shared).
+  4. /institution/quality: two unlabeled role="search" landmarks (landmark-unique) ->
+     InstFilters gains ariaLabel; catalog group title h4 -> h3 (heading-order under h2
+     section titles).
