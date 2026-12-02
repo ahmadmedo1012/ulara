@@ -761,7 +761,7 @@
 .np-title {
   margin: 0;
   font-size: var(--fs-body);
-  line-height: var(--lh-snug);
+  line-height: var(--lh-base);
   color: var(--text-secondary);
   font-weight: var(--fw-regular);
 }

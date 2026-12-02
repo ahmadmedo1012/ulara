@@ -380,7 +380,7 @@ html[dir='rtl'] .sg-table tbody tr:hover .sg-row-go { transform: translateX(3px)
   min-inline-size: 0;
   vertical-align: middle;
 }
-.sg-cell-title { color: var(--text); font-weight: var(--fw-medium); }
+.sg-cell-title { color: var(--text); font-weight: var(--fw-medium); line-height: var(--lh-base); }
 .sg-cell-sub {
   color: var(--text-muted);
   font-size: var(--fs-xs);
@@ -888,7 +888,7 @@ a.pf-stat:hover { background: var(--surface-2); }
 
 
 /* Dashboard readouts stay subordinate to the next action. */
-.admin-priorities .ledger-title { font-size: var(--fs-body); }
+.admin-priorities .ledger-title { font-size: var(--fs-body); line-height: var(--lh-base); }
 .owner-live-status:has(.owner-live-meta-cell) { flex-wrap: wrap; }
 .owner-live-status .owner-live-meta:has(.owner-live-meta-cell) {
   display: inline-flex;

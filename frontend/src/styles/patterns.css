@@ -418,7 +418,7 @@ a.pf-row-link {
   font-size: var(--fs-body);
   font-weight: 600;
   color: var(--text);
-  line-height: var(--lh-snug);
+  line-height: var(--lh-base);
 }
 .pf-row-meta {
   font-size: var(--fs-sm);
@@ -723,7 +723,7 @@ a.pf-row-link {
   color: var(--text);
   font-size: var(--fs-body);
   font-weight: 600;
-  line-height: var(--lh-snug);
+  line-height: var(--lh-base);
   text-decoration: none;
   border-radius: var(--r-sm);
   /* r351 A2 (Q6): the anchor fills the row's 44px target — the audit
@@ -1130,7 +1130,7 @@ a.pf-row-link {
     margin-block-end: 0;
     font-size: 1.66rem; /* ≈20px @1200-capped sheet — the reference's in-row 20px/700 label */ /* type-gate: allow — the reference's measured 20px in-row form-label seat on the rem-capped sheet, not a --fs rung (dom-judge auth-label-1) */
     font-weight: var(--fw-semibold);
-    line-height: var(--lh-snug);
+    line-height: var(--lh-base);
     letter-spacing: 0;
     /* R321 §A8 — the in-row label never wraps (the email row's label
        rode two lines beside its control at 1440; the grid track above
@@ -1948,7 +1948,7 @@ a.pf-row-link {
   .role-card-title {
     font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
-    line-height: var(--lh-snug);
+    line-height: var(--lh-base);
   }
   .role-card-sub {
     font-size: var(--fs-sm);

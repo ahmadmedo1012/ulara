@@ -188,6 +188,7 @@
 
 .w369-btn-lg {
   font-size: var(--fs-body);
+  line-height: var(--lh-base);
   min-block-size: 54px;
   padding-inline: var(--sp-8);
 }
@@ -546,7 +547,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   font-weight: var(--fw-bold);
   font-size: var(--fs-body);
   margin: 0;
-  line-height: 1.25;
+  line-height: var(--lh-base);
 }
 
 .w369-phone-sub {

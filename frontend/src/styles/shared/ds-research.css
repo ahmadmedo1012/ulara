@@ -310,7 +310,7 @@
     font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
     color: var(--text-strong);
-    line-height: var(--lh-snug);
+    line-height: var(--lh-base);
     overflow-wrap: anywhere;
   }
   .r305rp .r305rp-rev-row--on .r305rp-rev-row-title { color: var(--accent-ink); }
