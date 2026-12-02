@@ -307,11 +307,11 @@ export default function OnlineExamsPage() {
           actions={(
             <>
               <Link to="/student/results" className="btn primary sm">
-                <Icon icon={BarChart3} size={13} />
+                <Icon icon={BarChart3} size={16} />
                 النتائج والتقييمات
               </Link>
               <Link to="/student/matrix" className="btn ghost sm">
-                <Icon icon={Compass} size={13} />
+                <Icon icon={Compass} size={16} />
                 المصفوفة التعليمية
               </Link>
             </>
@@ -561,7 +561,7 @@ function ExamCard({ exam, canStart, actNow }: { exam: MyExam; canStart: boolean;
       {canStart ? (
         <span className={actNow ? 'btn accent sm oex-row-cta' : 'oex-row-action'} aria-hidden>
           {exam.myAttempt?.status === 'IN_PROGRESS' ? 'متابعة' : 'ابدأ'}
-          <Icon icon={ChevronLeft} size={14} />
+          <Icon icon={ChevronLeft} size={16} />
         </span>
       ) : showResultLink ? (
         <span className="oex-row-action">
@@ -575,7 +575,7 @@ function ExamCard({ exam, canStart, actNow }: { exam: MyExam; canStart: boolean;
             result story to show; its truth is fully told by the chip
             above, and the link would promise what never lands. */}
           <Link to={`/student/online-exams/${exam.id}`} className="btn ghost sm">
-            <Icon icon={ArrowLeft} size={13} />
+            <Icon icon={ArrowLeft} size={16} />
             عرض النتيجة
           </Link>
         </span>
@@ -684,7 +684,7 @@ function ExamReviewSection({ attemptId }: { attemptId: string }) {
         aria-controls={listId}
         onClick={() => setOpen((o) => !o)}
       >
-        <Icon icon={ChevronDown} size={14} className={open ? 'oex-review-chevron is-open' : 'oex-review-chevron'} />
+        <Icon icon={ChevronDown} size={16} className={open ? 'oex-review-chevron is-open' : 'oex-review-chevron'} />
         مراجعة الأسئلة
       </button>
       {open && (
@@ -1146,7 +1146,7 @@ export function ExamTakerPage() {
       <div className="r321x-page r321x-taker">
         <PageFrame width="default">
           <Link to="/student/online-exams" className="back-link">
-            <Icon icon={ChevronRight} size={14} />
+            <Icon icon={ChevronRight} size={16} />
             العودة إلى الاختبارات
           </Link>
           {/* R321 B1b — the done moment joins the sheet paper (the Card
@@ -1224,7 +1224,7 @@ export function ExamTakerPage() {
               </div>
             ) : examsQ.isError ? (
               <div className="form-error" role="alert">
-                <Icon icon={AlertTriangle} size={14} />
+                <Icon icon={AlertTriangle} size={16} />
                 <span className="form-error-msg">تعذَّر جلب نتيجتك — تحقّق من اتصالك.</span>
                 <button type="button" className="btn ghost sm" onClick={() => void examsQ.refetch()}>إعادة المحاولة</button>
               </div>
@@ -1260,7 +1260,7 @@ export function ExamTakerPage() {
       <div className="r321x-page r321x-taker">
         <PageFrame width="default">
           <Link to="/student/online-exams" className="back-link">
-            <Icon icon={ChevronRight} size={14} />
+            <Icon icon={ChevronRight} size={16} />
             العودة إلى الاختبارات
           </Link>
           <Reveal as="section" className="oex-cover" aria-labelledby="oex-cover-title">
@@ -1349,7 +1349,7 @@ export function ExamTakerPage() {
             <footer className="oex-cover-actions">
               {startError && (
                 <div className="form-error oex-begin-error" role="alert">
-                  <Icon icon={AlertTriangle} size={14} />
+                  <Icon icon={AlertTriangle} size={16} />
                   <span className="form-error-msg">{startError}</span>
                 </div>
               )}
@@ -1378,7 +1378,7 @@ export function ExamTakerPage() {
               </button>
               {win === 'open' && listedExam && !start.isPending && !examsQ.isPending && (
                 <span className="oex-cover-hint" data-state="open">
-                  <Icon icon={Clock} size={13} />
+                  <Icon icon={Clock} size={16} />
                   <bdi className="font-mono">{listedExam.durationMin}:00</bdi> عدّاد ينطلق مع البدء
                 </span>
               )}
@@ -1399,7 +1399,7 @@ export function ExamTakerPage() {
       <div className="r321x-page r321x-taker">
         <PageFrame width="default">
           <Link to="/student/online-exams" className="back-link">
-            <Icon icon={ChevronRight} size={14} />
+            <Icon icon={ChevronRight} size={16} />
             العودة إلى الاختبارات
           </Link>
           {/* R321 B1b — the result moment joins the sheet paper (the
@@ -1490,7 +1490,7 @@ export function ExamTakerPage() {
           an accidental full-page reload). */}
       {submitError && (
         <Link to="/student/online-exams" className="back-link">
-          <Icon icon={ChevronRight} size={14} />
+          <Icon icon={ChevronRight} size={16} />
           العودة إلى الاختبارات
         </Link>
       )}
@@ -1517,7 +1517,7 @@ export function ExamTakerPage() {
             never hides an earlier failure. */}
         {failedNumbers.length > 0 && (
           <span className="oex-save-warn" role="status">
-            <Icon icon={AlertTriangle} size={13} />
+            <Icon icon={AlertTriangle} size={16} />
             {failedNumbers.length === 1
               ? `تعذَّر حفظ إجابة السؤال ${failedNumbers[0]} — أعد الإجابة عليه`
               : `تعذَّر حفظ إجابات الأسئلة ${failedNumbers.slice(0, 3).join(' و')}${failedNumbers.length > 3 ? ' وأخرى' : ''} — أعد الإجابة عليها`}
@@ -1531,7 +1531,7 @@ export function ExamTakerPage() {
           role="timer"
           aria-label={`الوقت المتبقي: ${countAr(m, ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'])} و${countAr(s, ['ثانية', 'ثانيتين', 'ثوانٍ', 'ثانية'])}`}
         >
-          <Icon icon={Clock} size={14} />
+          <Icon icon={Clock} size={16} />
           <span className="font-mono" dir="ltr">{m.toString().padStart(2, '0')}:{s.toString().padStart(2, '0')}</span>
         </div>
         {/* 5-A6 P2-2 — the question map: one dot per question, answered /
@@ -1652,7 +1652,7 @@ export function ExamTakerPage() {
                             the radio's accessible name stays the choice
                             text alone). */}
                         <span className="oex-choice-check" aria-hidden="true">
-                          <Icon icon={Check} size={13} />
+                          <Icon icon={Check} size={16} />
                         </span>
                         <span className="oex-choice-text">{c}</span>
                       </label>
@@ -1721,7 +1721,7 @@ export function ExamTakerPage() {
       <div className="oex-submit-bar">
         {submitError && (
           <div className="form-error" role="alert">
-            <Icon icon={AlertTriangle} size={14} />
+            <Icon icon={AlertTriangle} size={16} />
             <span className="form-error-msg">{submitError}</span>
           </div>
         )}
@@ -1833,7 +1833,7 @@ function TemplateQuestionsPreview({ templateId }: { templateId: string }) {
   return (
     <div className="oex-mod-preview">
       <div className="oex-mod-preview-head">
-        <Icon icon={ListChecks} size={13} />
+        <Icon icon={ListChecks} size={16} />
         <span className="text-xs text-muted">
           أسئلة القالب —{' '}
           {tplQ.isPending
@@ -1847,7 +1847,7 @@ function TemplateQuestionsPreview({ templateId }: { templateId: string }) {
         <ListSkeleton rows={3} />
       ) : tplQ.isError ? (
         <div className="form-error" role="alert">
-          <Icon icon={AlertTriangle} size={14} />
+          <Icon icon={AlertTriangle} size={16} />
           <span className="form-error-msg">
             {apiErrorMessage(tplQ.error, 'تعذَّر تحميل أسئلة القالب — راجع الأسئلة قبل القرار.')}
           </span>
@@ -2165,7 +2165,7 @@ export function ExamModerationPage() {
                           onClick={() => void runModeration(item.id, true)}
                           disabled={rowPending}
                         >
-                          <Icon icon={CheckCircle2} size={13} />
+                          <Icon icon={CheckCircle2} size={16} />
                           {rowPending && acting?.approve ? 'جارٍ الاعتماد…' : 'اعتماد'}
                         </button>
                         <button
@@ -2174,13 +2174,13 @@ export function ExamModerationPage() {
                           onClick={() => setConfirmingReject(item.id)}
                           disabled={rowPending}
                         >
-                          <Icon icon={AlertTriangle} size={13} />
+                          <Icon icon={AlertTriangle} size={16} />
                           {rowPending && !acting?.approve ? 'جارٍ الرفض…' : 'رفض'}
                         </button>
                       </div>
                       {actionError?.id === item.id && (
                         <div className="form-error oex-mod-error" role="alert">
-                          <Icon icon={AlertTriangle} size={14} />
+                          <Icon icon={AlertTriangle} size={16} />
                           <span className="form-error-msg">{actionError.message}</span>
                           <button
                             type="button"
