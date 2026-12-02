@@ -70,6 +70,9 @@ const slug = (r: string) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/
           viewport: { width, height: width < 500 ? 844 : 900 },
           colorScheme: theme as 'light' | 'dark',
           extraHTTPHeaders: { 'Accept-Language': 'ar' },
+          // --touch: emulate a coarse-pointer device (matches @media (pointer: coarse),
+          // e.g. the r387 nav that swaps per-frame backdrop-blur for a solid veil).
+          ...(has('touch') ? { hasTouch: true, isMobile: width < 500 } : {}),
         });
         await ctx.addInitScript(() => {
           try {
