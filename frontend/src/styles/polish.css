@@ -481,6 +481,14 @@
        translucent mix + backdrop blur are retired (the reference has
        no glass anywhere; the hairline alone separates chrome). */
     background: var(--surface);
+    /* r387 P: base.css still carried a 16px blur on this sticky bar
+       behind a SOLID --surface fill (nothing to see through, so the blur
+       painted nothing visible) and the compositor re-blurred it every
+       scrolled frame. Measured /student/dashboard, Pixel 7 profile, 4x
+       CPU: frames >20ms per 1000px 36-42 -> 13 with it removed. Same
+       decision as the R313 D16 line above, now actually in force. */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     border-block-end: 1px solid var(--rule);
     z-index: var(--z-dropdown);
     /* SWITCH from grid to flex. Grid + auto-placement was producing huge
