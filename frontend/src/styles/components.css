@@ -1792,6 +1792,17 @@
     padding: var(--sp-6);
   }
 
+  /* r387 H63: lecture transcript field (.tr-field) — label, button row,
+     status chips, divider and error lines had no rules: the row ran
+     chips into buttons with no gap and errors read as body text. */
+  .tr-field { display: flex; flex-direction: column; gap: var(--sp-2); }
+  .tr-field-label { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text); }
+  .tr-field-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+  .tr-field-sep { inline-size: 1px; block-size: var(--sp-5); background: var(--rule); }
+  .tr-field-status { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-sm); color: var(--text-muted); }
+  .tr-field-ok { color: var(--success-ink); }
+  .tr-field-error { margin: 0; font-size: var(--fs-sm); color: var(--danger-ink); }
+
   /* r387 H62: first-run tour (.onboarding-flow) — the card, skip row,
      frame, copy, actions and dot strip had no rules: the headline ran at
      display size, the skip link sat unpadded on the card edge. */
