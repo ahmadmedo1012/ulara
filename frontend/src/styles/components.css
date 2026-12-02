@@ -1743,7 +1743,7 @@
     background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: var(--r-xl);
-    box-shadow: var(--elev-4, var(--shadow-modal));
+    box-shadow: var(--shadow-overlay);
     inline-size: min(560px, 100%);
     max-block-size: calc(100dvh - var(--sp-9));
     overflow: clip;
@@ -1826,7 +1826,7 @@
     position: relative;
     background: var(--surface);
     border: 1px solid var(--rule);
-    box-shadow: var(--elev-4, var(--shadow-modal));
+    box-shadow: var(--shadow-overlay);
     display: flex; flex-direction: column;
     overflow: clip;
     overscroll-behavior: contain;
@@ -2152,7 +2152,7 @@
     background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: var(--r-2xl);
-    box-shadow: var(--elev-5, var(--shadow-modal));
+    box-shadow: var(--shadow-overlay);
     inline-size: min(640px, 100%);
     max-block-size: calc(76dvh);
     overflow: clip;

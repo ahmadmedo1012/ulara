@@ -206,7 +206,7 @@
     font-weight: var(--fw-semibold);
     /* T3-F4 — was var(--elev-3)/var(--ease-spring-soft) (the polish
        private token island); canonical 012 tokens: --elev-3 + --ease-spring. */
-    box-shadow: var(--elev-3);
+    box-shadow: var(--shadow-overlay);
     z-index: var(--z-toast);
     transition: transform var(--motion-duration-medium) var(--ease-spring);
   }

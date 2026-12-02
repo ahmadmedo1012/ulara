@@ -446,7 +446,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  box-shadow: var(--elev-3);
+  box-shadow: var(--shadow-overlay);
   color: var(--ink);
 }
 .w369-float span { display: grid; gap: var(--sp-1); }
