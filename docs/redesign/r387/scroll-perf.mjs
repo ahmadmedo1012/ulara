@@ -26,7 +26,7 @@ const init = () => {
   try { new PerformanceObserver(l => l.getEntries().forEach(e => __sp.loaf.push({ d: e.duration, t: e.startTime,
     scripts: (e.scripts || []).map(s => ({ d: s.duration, src: s.sourceURL, fn: s.sourceFunctionName, inv: s.invoker, type: s.invokerType, forced: s.forcedStyleAndLayoutDuration })) }))).observe({ type: 'long-animation-frame', buffered: true }); } catch {}
   try { new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) __sp.cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch {}
-  addEventListener('scroll', () => { __sp.scrollEvents++; __sp.maxY = Math.max(__sp.maxY || 0, scrollY); }, { capture: true, passive: true });
+  addEventListener('scroll', e => { __sp.scrollEvents++; const t = e.target; __sp.maxY = Math.max(__sp.maxY || 0, scrollY, t && t.scrollTop || 0); }, { capture: true, passive: true });
   window.__spRun = false; let last = 0;
   const tick = t => { if (window.__spRun && last) __sp.frames.push(t - last); last = t; requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
@@ -58,14 +58,30 @@ const browser = await chromium.launch();
 const results = [];
 for (const dn of devNames) for (const route of routes) {
   const ctx = await browser.newContext(devices[dn]);
+  // --role STUDENT|TEACHER|ADMIN|QUALITY|OWNER seats a session over the e2e mock transport
+  // (needs tsx: `npx tsx docs/redesign/r387/scroll-perf.mjs ...` from the repo root).
+  const role = get('role', '');
+  if (role) {
+    const mt = await import('../../../frontend/tests/e2e/fixtures/mock-transport.ts');
+    const fx = await import('../../../frontend/tests/e2e/fixtures/api-fixtures.ts');
+    const user = fx.ROLE_USERS[role];
+    await mt.seedSession(ctx, user, { theme: 'light', selectedInstitution: role === 'ADMIN' });
+    await mt.installMockApi(ctx, { sessionUser: user, selectedInstitution: role === 'ADMIN', routes: mt.standardRoutes() });
+  }
+  await ctx.addInitScript(() => { try { sessionStorage.setItem('ulara-intro-skip', '1'); } catch {} });
   const page = await ctx.newPage();
   await page.addInitScript(init);
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   await page.goto(base + route, { waitUntil: 'load' }).catch(() => {});
   if (get('css', '')) await page.addStyleTag({ content: get('css', '') });
-  await page.waitForTimeout(2500);
-  const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  await page.waitForTimeout(+get('settle', 2500));
+  // app routes scroll inside .content (window is pinned): measure that scroller when it is the scrollable one
+  const total = await page.evaluate(() => {
+    const sc = document.querySelector('.content');
+    const win = document.documentElement.scrollHeight - innerHeight;
+    return sc && sc.scrollHeight - sc.clientHeight > win ? sc.scrollHeight - sc.clientHeight : win;
+  });
   const vh = devices[dn].viewport.height;
   await cdp.send('Tracing.start', { transferMode: 'ReturnAsStream', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline.frame', 'v8.execute', 'blink.user_timing', 'loading'] } });
   await page.evaluate(() => { __sp.frames = []; __sp.long = []; __sp.loaf = []; __sp.cls = 0; __sp.scrollEvents = 0; __spRun = true; });
