@@ -16,9 +16,12 @@ if (role) { mt = await import('../../../frontend/tests/e2e/fixtures/mock-transpo
 for (const route of routes) {
   const ctx = await br.newContext({ viewport: { width: 412, height: 915 } });
   if (role) { const user = fx.ROLE_USERS[role]; await mt.seedSession(ctx, user, { theme: 'light' }); await mt.installMockApi(ctx, { sessionUser: user, routes: mt.standardRoutes() }); }
+  if (get('stub', '')) { const [glob, file] = get('stub', '').split('='); const body = (await import('node:fs')).readFileSync(file, 'utf8'); await ctx.route(glob, r => r.fulfill({ status: 200, contentType: 'application/json', body })); }
   const page = await ctx.newPage();
   await page.addInitScript(() => { try { sessionStorage.setItem('ulara-intro-skip', '1'); } catch {} window.__f = []; window.__run = false; let l = 0; const t = x => { if (window.__run && l) window.__f.push(x - l); l = x; requestAnimationFrame(t); }; requestAnimationFrame(t); });
   await page.goto(base + route, { waitUntil: 'load' }); if (get('css', '')) await page.addStyleTag({ content: get('css', '') }); await page.waitForTimeout(+get('settle', 3000));
+  if (get('exam-start', '')) { const qs = Array.from({ length: 30 }, (_, i) => ({ id: 'q' + i, type: 'MCQ', prompt: 'سؤال رقم ' + (i + 1), choices: ['أ', 'ب', 'ج', 'د'], points: 2 })); await ctx.route('**/api/v1/exams/templates/*/start', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { attemptId: 'att_perf', expiresAt: new Date(Date.now() + 3600e3).toISOString(), durationMin: 60, title: 'اختبار', questions: qs } }) })); }
+  if (get('click', '')) { await page.click(get('click', '')).catch(() => {}); await page.waitForTimeout(1500); }
   await page.mouse.move(200, 500);
   await page.evaluate(() => { window.__f = []; window.__run = true; });
   for (let y = 0; y < px; y += 60) { await page.mouse.wheel(0, 60); await page.waitForTimeout(16); }
