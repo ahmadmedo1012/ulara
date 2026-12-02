@@ -1021,6 +1021,20 @@
      AdminReports `.trend-row` (paper pipeline bars) and the pages
      layer won globally, silently re-densifying the admin rows.
      Same recipe, collision-free name. */
+  .trend-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .trend-item {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding-block: var(--sp-2);
+  }
+  .trend-item + .trend-item { border-block-start: 1px solid var(--rule); }
   .trend-rank {
     flex-shrink: 0;
     min-inline-size: 18px;
