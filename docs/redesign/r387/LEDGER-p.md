@@ -16,3 +16,6 @@ NEXT: other student/teacher/admin routes with long settle, 6x run, WebKit/Firefo
 - /colleges/leaderboard 2.14, /student/exams short scroll fine, /student/online-exams/exm_e2e_quiz3 intro does not scroll (0px at 412x915). Runner after start and sheets/dialogs: NOT measured.
 - WebKit cannot launch here (libgtk-4, libevent-2.1, libgstcodecparsers-1.0, libavif.so.13 missing). Firefox: landing p50 50.7ms, /help 16.7ms.
 NEXT: shared read-first ticker for landing scrub/band reads (A/B), exam runner after start, sheets/dialogs scroll.
+- Trace (invalidationTracking, landing, 10 swipes): top style invalidations are the rail-fill inline transform write from scrollEngine `read` (269), band-body Animation (258), marquee track (123), paintRoad inline style (81, also Layout of road halo/dot circles 81 each).
+- Tried and dropped: rail fill via `animation-timeline: scroll(root)` (no per-frame JS write). Interleaved A/B, landing, 6x, 2500px/s, 3 runs each: current 4.8/5.7/4.5 frames>20ms per 1000px, native 8.5/13.3/8.8 (Scripting ms/s 89-95 -> 72-86). Worse in frames; not shipped.
+NEXT: paintRoad (road band) writes per frame cause SVG Layout; try batching it; exam runner after start; sheets/dialogs.
