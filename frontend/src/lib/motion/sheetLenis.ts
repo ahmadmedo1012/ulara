@@ -97,11 +97,22 @@ let unsubFrame: (() => void) | null = null;
 let offLenisScroll: (() => void) | null = null;
 let idleTimer = 0;
 
+/* r387 (P: touch-gate widening): `(pointer: coarse)` alone misses the
+ * touch hardware whose PRIMARY pointer is fine — iPadOS Safari in its
+ * default desktop-class mode and touchscreen laptops. With syncTouch on,
+ * those devices got the JS-driven touch scroll r369 killed for phones.
+ * `(any-pointer: coarse)` catches every coarse pointer present, primary
+ * or not. Tradeoff (accepted by the owner via main): a touchscreen
+ * laptop loses the wheel/trackpad glide too — native scroll is never
+ * choppy, and the complaint being fixed is choppy touch scroll. */
 function coarsePointer(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return false;
   }
-  return window.matchMedia('(pointer: coarse)').matches;
+  return (
+    window.matchMedia('(pointer: coarse)').matches ||
+    window.matchMedia('(any-pointer: coarse)').matches
+  );
 }
 
 function reducedMotion(): boolean {
