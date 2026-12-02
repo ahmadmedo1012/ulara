@@ -196,11 +196,11 @@ function KpiCell({ item }: { item: KpiItem }) {
     </>
   );
   return item.to !== undefined ? (
-    <Link to={item.to} role="listitem" className="sg-kpi" data-empty={item.empty ? 'true' : undefined} data-size={item.xl ? 'xl' : undefined}>
+    <Link to={item.to} className="sg-kpi" data-empty={item.empty ? 'true' : undefined} data-size={item.xl ? 'xl' : undefined}>
       {body}
     </Link>
   ) : (
-    <div role="listitem" className="sg-kpi" data-empty={item.empty ? 'true' : undefined} data-size={item.xl ? 'xl' : undefined}>
+    <div className="sg-kpi" data-empty={item.empty ? 'true' : undefined} data-size={item.xl ? 'xl' : undefined}>
       {body}
     </div>
   );
@@ -209,7 +209,7 @@ function KpiCell({ item }: { item: KpiItem }) {
 export function KpiBand({ items, className, label = 'مؤشرات' }: { items: KpiItem[]; className?: string; label?: string }) {
   if (items.length === 0) return null;
   return (
-    <div className={`sg-kpis${className ? ` ${className}` : ''}`} role="list" aria-label={label}>
+    <div className={`sg-kpis${className ? ` ${className}` : ''}`} role="group" aria-label={label}>
       {items.map((item, i) => (
         <KpiCell item={item} key={`${item.label}-${i}`} />
       ))}
