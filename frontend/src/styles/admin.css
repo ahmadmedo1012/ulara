@@ -287,6 +287,26 @@
   gap: var(--sp-2);
 }
 
+/* r387 H66: the capability row (.perm-row) inside a .govx-group — the row
+   frame, info stack, key line, state flag and action cluster had no rules:
+   title, key, flag and buttons stacked bare with no row boundary. */
+.perm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+}
+.perm-row-info { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); min-inline-size: 0; flex: 1 1 calc(var(--sp-8) * 5); }
+.perm-row-title { font-weight: var(--fw-semibold); color: var(--text); }
+.perm-row-key { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); overflow-wrap: anywhere; }
+.perm-row-state { display: flex; align-items: center; gap: var(--sp-2); }
+.perm-row-actions { display: flex; align-items: center; gap: var(--sp-2); flex: none; }
+
 /* ── The SplitView row-select plate (.govx-row-select) ─────────────
    The patterns RowItem contract has no selection prop, so selection
    rides a REAL <button> in the title slot stretched over the whole
