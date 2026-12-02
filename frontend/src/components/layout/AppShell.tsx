@@ -337,7 +337,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
      `SHEET S-01 · …` identity lines: coordinates/revision tags are
      not content. */
   const contentRef = useRef<HTMLDivElement>(null);
-  const [scrolled, setScrolled] = useState(false);
 
   /* 15-g P2-3: SPA navigations never touched document.title — the
      static <title> from index.html lived forever, so screen-reader
@@ -387,7 +386,12 @@ export function AppShell({ children }: { children?: ReactNode }) {
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        setScrolled(el.scrollTop > 4);
+        /* r387 P: a DOM class toggle, not React state. The state version
+         * re-rendered the whole shell on the first scrolled frame (a 60-80ms
+         * task at 4x CPU on /student/dashboard; removing the update took
+         * long tasks per run from 2 to 0). The class is the same one Topbar
+         * rendered. */
+        document.querySelector('.topbar')?.classList.toggle('scrolled', el.scrollTop > 4);
       });
     };
     el.addEventListener('scroll', onScroll, { passive: true });
@@ -402,7 +406,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   // forward navigation restores the previous position; PUSH/REPLACE
   // scrolls to top.
   useEffect(() => {
-    setScrolled(false);
+    document.querySelector('.topbar')?.classList.remove('scrolled');
   }, [location.pathname]);
 
   /* ── Focus rescue after navigation (5-B5, A4 §7) ──────────────────
@@ -508,7 +512,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           {/* r378 WP1: ScrollProgress retired — the ScrollSpine above
               owns the progress line for the .content scroller (one
               rAF-throttled listener, DOM-direct fill). */}
-          <Topbar scrolled={scrolled} onOpenCommandPalette={openPalette} />
+          <Topbar onOpenCommandPalette={openPalette} />
           {/* WCAG 2.1.1 / axe scrollable-region-focusable: `.content` is
               the app's ONLY scroll container (body never scrolls — see
               layout.css's note on the .content listeners), so keyboard
