@@ -18,6 +18,53 @@
    code, date…) — the pattern renders .pf-row-meta as a plain block, so
    this rule gives the runs the family's meta spacing. Scoped to my
    pages: only they load this sheet. */
+.pf-row-meta > * + * { margin-inline-start: var(--sp-2); }
+
+/* ─── 1b · Library toolbar + search well (r387 H14) — the .rs-* block
+   finally carries the A1 recipe its ds-research note documents: the
+   well is the sunken surface-2 ground with r-sm corners and a hairline
+   that deepens on hover (guarded) and on focus-within; the glyph seats
+   INSIDE the field (inline-start), the clear verb mirrors it, and the
+   filter + honest count ride the side row below. ─── */
+.rs-toolbar { display: flex; flex-direction: column; gap: var(--sp-2); }
+.rs-search { position: relative; }
+.rs-search-icon {
+  position: absolute; inset-inline-start: var(--sp-3); inset-block: 0;
+  display: inline-flex; align-items: center;
+  color: var(--text-muted); pointer-events: none;
+}
+.rs-search input {
+  inline-size: 100%; block-size: 48px;
+  padding-inline: 44px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rs-search:hover input { border-color: var(--border-strong); }
+}
+.rs-search:focus-within input { border-color: var(--accent); outline: none; }
+.rs-search-clear {
+  position: absolute; inset-inline-end: var(--sp-2); inset-block: 0;
+  margin-block: auto; inline-size: 36px; block-size: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: var(--r-sm);
+  color: var(--text-muted); cursor: pointer;
+}
+.rs-toolbar-side {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3);
+  color: var(--text-muted); font-size: var(--fs-sm);
+}
+
+/* ─── 1c · Library tabs (r387 H14) — icon · label · count read as one
+   flex run with the family gap; the count is the honest secondary
+   figure (mono, muted) and inherits nothing from the selected ink. ─── */
+.lib-tabs .tab { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.lib-tabs .tab-count {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs); color: var(--text-muted);
+}
 
 @media (max-width: 640px) {
   /* Thumb floor: row-body actions stretch full-width and clear 44px. */
