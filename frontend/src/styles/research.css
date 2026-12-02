@@ -35,7 +35,7 @@
 }
 .rs-search input {
   inline-size: 100%; block-size: 48px;
-  padding-inline: 44px;
+  padding-inline: calc(var(--sp-8) + var(--sp-1));
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
