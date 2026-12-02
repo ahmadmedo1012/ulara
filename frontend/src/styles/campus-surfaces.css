@@ -16,6 +16,7 @@
 
 .cs-seat {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* clamp the single column to the card: an auto column grows to the widest child's max-content and overflows the card at narrow widths (r387) */
   gap: var(--sp-4);
   padding: var(--sp-5);
   background: var(--surface);
