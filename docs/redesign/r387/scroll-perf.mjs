@@ -24,9 +24,10 @@ const init = () => {
   window.__sp = { frames: [], long: [], loaf: [], cls: 0, scrollEvents: 0 };
   try { new PerformanceObserver(l => l.getEntries().forEach(e => __sp.long.push({ d: e.duration, t: e.startTime }))).observe({ type: 'longtask', buffered: true }); } catch {}
   try { new PerformanceObserver(l => l.getEntries().forEach(e => __sp.loaf.push({ d: e.duration, t: e.startTime,
-    scripts: (e.scripts || []).map(s => ({ d: s.duration, src: s.sourceURL, fn: s.sourceFunctionName, inv: s.invoker, type: s.invokerType, forced: s.forcedStyleAndLayoutDuration })) }))).observe({ type: 'long-animation-frame', buffered: true }); } catch {}
+    scripts: (e.scripts || []).map(s => ({ d: s.duration, src: s.sourceURL, fn: s.sourceFunctionName, inv: s.invoker, type: s.invokerType, forced: s.forcedStyleAndLayoutDuration, pos: s.sourceCharPosition })) }))).observe({ type: 'long-animation-frame', buffered: true }); } catch {}
   try { new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) __sp.cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch {}
-  addEventListener('scroll', e => { __sp.scrollEvents++; const t = e.target; __sp.maxY = Math.max(__sp.maxY || 0, scrollY, t && t.scrollTop || 0); }, { capture: true, passive: true });
+  // count only: reading scrollY/scrollTop in a scroll handler forces layout and would skew the numbers (r387 P: the ~15-25ms 'onscroll forced layout' seen earlier was this probe)
+  addEventListener('scroll', () => { __sp.scrollEvents++; }, { capture: true, passive: true });
   window.__spRun = false; let last = 0;
   const tick = t => { if (window.__spRun && last) __sp.frames.push(t - last); last = t; requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
@@ -51,6 +52,7 @@ async function swipe(cdp, page, dir, dist, speed, vh) {
       await page.waitForTimeout(16);
     }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.evaluate(() => { const sc = document.querySelector('.content'); __sp.maxY = Math.max(__sp.maxY || 0, scrollY, sc ? sc.scrollTop : 0); });
     left -= len;
   }
 }
