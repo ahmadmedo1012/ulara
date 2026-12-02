@@ -1,6 +1,8 @@
 /* clip-audit in-page probe (r387 lane C). Plain JS source evaluated as a string. */
 (() => {
-  const VW = document.documentElement.clientWidth;
+  // the visible width excludes any classic scrollbar of a viewport-sized scroller (html/body/#root/main/.content)
+  let SBW = 0; for (const e of [document.documentElement, document.body, document.getElementById('root'), document.querySelector('main')]) { if (!e) continue; const r0 = e.getBoundingClientRect(); if (r0.width >= innerWidth - 20 && e.offsetWidth - e.clientWidth > SBW && getComputedStyle(e).overflowY !== 'visible') SBW = e.offsetWidth - e.clientWidth; }
+  const VW = document.documentElement.clientWidth - SBW;
   const VH = window.innerHeight;
   const EPS = 0.75;
   const out = [];
