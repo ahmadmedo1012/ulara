@@ -96,16 +96,25 @@ function stressUsers(n: number) {
 /**
  * standardRoutes() with the data-heavy endpoints overridden by stress data.
  * Everything else (auth, permissions, small lookups) is reused unchanged.
+ *
+ * Shape contract (r387 V-lane audit): each override must match the CLEAN
+ * route's envelope byte-for-byte — /colleges/leaderboard and /enrollments/me
+ * serve ok(...) (data-wrapped), while /notifications and /admin/users serve
+ * the RAW paginated body ({data, meta} — their hooks read axios res.data
+ * verbatim, so an ok() wrap double-nests and the feed errors into
+ * skeletons). The empty-courses override targets /enrollments/me — the
+ * endpoint useMyEnrollments actually reads; no /student/courses mock route
+ * exists, so an override keyed on it silently no-ops.
  */
 export function stressRoutes(): MockRouteDef[] {
   const override: Record<string, () => unknown> = {
-    '/colleges/leaderboard': stressLeaderboard,
-    '/notifications': () => stressNotifications(200), // 200-row density wall
-    '/admin/users': () => stressUsers(200),
-    '/student/courses': () => ({ data: [], meta: { page: 1, total: 0, totalPages: 0 } }), // empty state
+    '/colleges/leaderboard': () => ok(stressLeaderboard()),
+    '/notifications': () => stressNotifications(200), // 200-row density wall, raw {data, meta}
+    '/admin/users': () => stressUsers(200), // raw {data, meta} like ADMIN_USERS_PAGE
+    '/enrollments/me': () => ok([]), // empty state — useMyEnrollments' real endpoint
   };
   return standardRoutes().map((r) => {
     const mk = Object.entries(override).find(([k]) => r.path === k || r.path.endsWith(k))?.[1];
-    return mk ? { ...r, json: ok(mk()) } : r;
+    return mk ? { ...r, json: mk() } : r;
   });
 }
