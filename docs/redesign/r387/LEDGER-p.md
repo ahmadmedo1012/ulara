@@ -5,4 +5,8 @@
 - P3 shell: Topbar `.scrolled` toggled by DOM class, not AppShell state (/student/dashboard 4x CPU, longtasks per run 2 (80ms) -> 0, one run 50ms).
 - Measured fine (4x, Pixel 7, short pages): /about /help /colleges /auth p95 16.8ms, 0 longtasks; /admin/users p95 16.7ms.
 - Instrument note: CDP synthesizeScrollGesture(touch) is a no-op in headless chromium; scroll-perf drives dispatchTouchEvent.
-NEXT: remaining student routes (frames>20ms still ~35/1000px after P3, cause unattributed), 6x run, WebKit/Firefox, intermittent landing onscroll forced layout (~15ms).
+
+- P4 shell topbar: leftover backdrop blur (base.css) removed behind solid --surface (/student/dashboard 4x: frames>20ms/1000px 36-42 -> 18-29).
+- P5 topbar notif badge pulse: infinite -> 3 beats (after the beats end, same route: 3.5, 16.8, 4.6 vs 36-42 originally; with infinite pulse 15/7 vs 33/17 when disabled).
+- Tried and dropped (no measured gain): ScrollSpine window-progress hook disabled when an element scroller is live.
+NEXT: other student/teacher/admin routes with long settle, 6x run, WebKit/Firefox, landing onscroll forced layout (~15ms, intermittent), useScrollRestoration scrollTop read self-time (~260ms/8 swipes in CPU profile, forced layout attribution unproven).
