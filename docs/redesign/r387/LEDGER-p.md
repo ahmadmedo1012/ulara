@@ -24,3 +24,37 @@ NEXT: paintRoad (road band) writes per frame cause SVG Layout; try batching it; 
 NEXT: exam runner after start (needs click-through in the instrument), dialogs other than the drawer.
 - Exam runner after start (stubbed 30-MCQ attempt via --exam-start, 11121px tall, 4x, 1500px/s): 33.6-47 frames>20ms per 1000px, p95 50, 7-9 long tasks 40-138ms (React scheduler), Scripting 247-270 ms/s. Rejected as the cause by interleaved A/B (no-op'd, runner 3000px scroll): setCurrentQid in OnlineExamsPages (43.3 vs 44.2-47), the useScrollRestoration scrollTop read (39.2 vs 40.0). CPU profile top self time: useElementScrollProgress `read` 353ms and restoration `onScroll` 324ms (forced layout on a tall tree), then React render. Invalidation trace: rail-fill inline write 268, oex-qmap-dot transitions 163+163, notif badge pulse 122+70.
 NEXT: runner cause unattributed; try the runner with the ScrollSpine element progress disabled (A/B), then retest final main after integrator push.
+
+## Final section (lane P, measured; Pixel 7 profile, 4x CPU, mock sessions, interleaved A/B, 1-core box so every number is a range of 2-3 runs)
+
+Budget lines: p95 frame delta <= 24 ms; <= 2 frames > 50 ms per 1000 px. p95 is a coarse step statistic (16.7 / 33.3 / 50), so it flips with one or two janky frames near 5%. Static control page (19185 px, no JS): p95 16.7-16.8, so 33.3 is not a harness floor. Frames are collected only after settle and click, during the scroll.
+
+### Proven fixes (all merged or sent as patches)
+| Fix | Before -> after |
+| --- | --- |
+| Landing nav backdrop-filter removed on coarse pointers | frames >20 ms per 1000 px 6.2-8.3 -> 2.8-4.2 |
+| Landing auth/register chunk warm-up on idle tasks | 96-116 ms long task -> 0 |
+| AppShell topbar `.scrolled` as DOM class, not React state | /student/dashboard long tasks 2 x 60-80 ms -> 0-1 |
+| Topbar blur removed, notif badge pulse 3 beats | /student/dashboard 36-42 -> 3.5-16.8 slow frames |
+| 6x shell A/B (base d490e5f vs current) | p95 64.2/64.7 -> 48.6/45.7; long tasks 6/5 (max 203/147 ms) -> 1/0 |
+| Drawer scroll (.sidebar-nav) | 27.6/28.9 -> 3.6/3.6 slow frames |
+| Exam runner question cells memoized | Scripting 186-187 -> 146-158 ms/s (-20%); long tasks 3/0 -> 0/0 |
+| Owner live pulse and health dots pause while scrolling (.is-scrolling) | /owner/dashboard slow frames 18.8, 24.1, 15.9 -> 2.5, 1.2, 6.9; Rendering 159 -> 34 ms/s |
+| Empty-state icon wiggle pauses while scrolling | /institution/quality slow frames 6.3 -> 4.0; Rendering 79 -> 49 ms/s |
+
+### Tested and dropped (no gain above noise)
+- useScrub gated by IntersectionObserver; rail fill via animation-timeline: scroll() (worse, 8.5-13.3 vs 4.5-5.7 slow frames); ScrollSpine window hook off when an element scroller is live.
+- Landing useScrub scrollY read in the scroll event instead of the rAF tick (6x: 11.8/5.0 vs 5.7/5.3); no forced layout entry in LoAF in any run.
+- Exam runner: setCurrentQid IntersectionObserver state off; useScrollRestoration scrollTop read off; ScrollSpine off; CoordReadout off; all three scrollEngine readers off (20 vs 29 slow frames in one set, not reproduced in the quiet state); grain/frame/backdrop hidden (Paint ms/s unchanged, 118-124 vs 124); sticky .oex-bar made static; card/choice shadows and transitions off.
+- /owner/ai reveal-rise: duration 150 ms, will-change opacity/transform (21.6/23.6 base vs 19.9/23.2 and 22.8/14.1).
+- /owner/dashboard heartbeat: will-change and contain: layout paint style on the dots (25.7/38.0 and 36.8/42.1 vs base 34.3).
+- WebKit: cannot launch here (missing libgtk-4.so.1, libevent-2.1.so.7, libgstcodecparsers-1.0.so.0, libavif.so.13). Firefox relative run (wheel, no throttle): landing p95 83-99 ms, 16.6 slow frames; /about 5.0; /help 0.2; CSS A/B on landing found no single cause.
+
+### Open: exam runner p95
+Runner (30-MCQ stubbed attempt, 11121 px): quiet box p95 16.8 / 33.3, slow frames 3.7-7.2 per 1000 px, gt50 0-0.33, no long tasks, Scripting 102-109 ms/s; noisy box p95 50, 42-45 slow frames. Per-commit counts (--commits): 296 commits in a 12.6 s scroll; ScrollSpine and CoordReadout re-render 257x, ExamTakerPage 27x. Trace categories (ms/s): Scripting 102, Rendering 37, Layout 6, Paint 106, Composite 70; the control page is 4/0/0/4/0. Candidates tested and not proven are listed above. Native paint and composite exceed scripting on the runner; no single cause isolated.
+
+### Route sweep (main + patches, p95 / slow frames per 1000 px; gt50 <= 2 on every row)
+- Teacher, admin, quality, owner, institution, student routes: 16.7-16.8 p95 on all rows except repeat-noise rows (/admin/dashboard, /teacher/community, /student/calendar, /student/skills all fell to <= 6.8 on repeat).
+- Open above 5 slow frames: /owner/ai 24-29 (reveal-rise partial, animations-off 6.6-9.5), /owner/governance 16-28 (reveal-rise only animation), /institution/quality 4-9 (wiggle patch above).
+- Desktop 1440 x 900: / 13.4 (12.5 with --anims; only infinite loop is w369-marquee-rtl; marquee off 15.6 -> 9.3 slow frames over 2 pairs, scroller is the window so the .content pause class does not reach it; not patched), /colleges 14.2 first run, 4.4 on repeat, /about 5.3-5.7, /auth 0.5, /competitions 0.8, /colleges/leaderboard 0.
+- Not measurable with this harness: /student/catalog and /student/messages (totalPx 0 with mock data).
