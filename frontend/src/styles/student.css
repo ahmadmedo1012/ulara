@@ -895,6 +895,26 @@
      beside a 44px remove target (the touch floor; .btn.sm alone renders
      below it). Shared by the student upload modal and the teacher
      material modal's file mode. */
+  .upload-file-field {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding-inline: var(--sp-3);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+  }
+  .upload-file-name {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+  }
+  .upload-file-remove {
+    flex: none;
+    min-block-size: var(--touch-floor, 44px);
+  }
   /* ── Process explainer tiles ── */
   /* ═══ Library — research cards, search-stagger, skeletons ═══ */
   /* ── r186: typographic book jackets ─────────────────────────────
