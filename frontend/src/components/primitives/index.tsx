@@ -85,7 +85,7 @@ export function Card({
           <div className="card-title-block">
             {title && (
               <div className="card-title">
-                {icon && <Icon icon={icon} size={14} className="card-title-icon" />}
+                {icon && <Icon icon={icon} size={16} className="card-title-icon" />}
                 {TitleTag ? (
                   <TitleTag className="card-title-text">{title}</TitleTag>
                 ) : (
@@ -162,7 +162,7 @@ export function MetricCard({
         color: 'var(--accent-ink, var(--accent))',
       }}
     >
-      <Icon icon={ArrowLeft} size={14} />
+      <Icon icon={ArrowLeft} size={16} />
     </span>
   );
   const body = (
@@ -569,7 +569,7 @@ export function Pill({
   const cls = `pill${on ? ' on' : ''}`;
   const content = (
     <>
-      {icon && <Icon icon={icon} size={13} />}
+      {icon && <Icon icon={icon} size={16} />}
       {children}
       {trailing}
     </>

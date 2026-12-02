@@ -85,7 +85,7 @@ export function ChangePasswordCard() {
     <Card>
       {done && (
         <div className="form-feedback ok" role="status" style={{ marginBlockEnd: 'var(--sp-3)' }}>
-          <Icon icon={CheckCircle2} size={14} />
+          <Icon icon={CheckCircle2} size={16} />
           <span className="flex-1">
             تمّ تغيير كلمة المرور بنجاح — بقيت جلستك الحالية مفتوحة، وقد تحتاج بقية الأجهزة إلى تسجيل الدخول مجددًا.
           </span>
@@ -93,7 +93,7 @@ export function ChangePasswordCard() {
       )}
       {serverMessage && (
         <div className="form-feedback fail" role="alert" style={{ marginBlockEnd: 'var(--sp-3)' }}>
-          <Icon icon={AlertCircle} size={14} />
+          <Icon icon={AlertCircle} size={16} />
           <span className="flex-1">{serverMessage}</span>
         </div>
       )}

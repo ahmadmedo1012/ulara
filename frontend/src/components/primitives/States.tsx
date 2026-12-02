@@ -191,7 +191,7 @@ export function ErrorState({
         {onRetry && (
           <div style={{ marginTop: 'var(--sp-3)' }}>
             <button type="button" className="btn primary sm" onClick={onRetry}>
-              <Icon icon={RefreshCw} size={13} />
+              <Icon icon={RefreshCw} size={16} />
               إعادة المحاولة
             </button>
           </div>
@@ -227,7 +227,7 @@ export function ErrorState({
       {onRetry && (
         <div style={{ marginTop: 'var(--sp-3)' }}>
           <button type="button" className="btn primary sm" onClick={onRetry}>
-            <Icon icon={RefreshCw} size={13} />
+            <Icon icon={RefreshCw} size={16} />
             إعادة المحاولة
           </button>
         </div>
@@ -267,7 +267,7 @@ export function PermissionDeniedState({
       {onBack && (
         <div style={{ marginTop: 'var(--sp-3)' }}>
           <button type="button" className="btn primary sm" onClick={onBack}>
-            <Icon icon={ArrowRight} size={13} />
+            <Icon icon={ArrowRight} size={16} />
             العودة للوحة التحكم
           </button>
         </div>

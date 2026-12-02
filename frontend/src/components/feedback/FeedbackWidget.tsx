@@ -139,7 +139,7 @@ export function FeedbackWidget() {
                   data-active={kind === 'BUG'}
                   onClick={() => setKind('BUG')}
                 >
-                  <Icon icon={Bug} size={14} /> مشكلة
+                  <Icon icon={Bug} size={16} /> مشكلة
                 </button>
                 <button
                   type="button"
@@ -149,7 +149,7 @@ export function FeedbackWidget() {
                   data-active={kind === 'IDEA'}
                   onClick={() => setKind('IDEA')}
                 >
-                  <Icon icon={Lightbulb} size={14} /> اقتراح
+                  <Icon icon={Lightbulb} size={16} /> اقتراح
                 </button>
               </div>
 
@@ -174,7 +174,7 @@ export function FeedbackWidget() {
                   onChange={(e) => void pickShot(e.target.files?.[0])}
                 />
                 <button type="button" className="btn ghost sm" onClick={() => fileRef.current?.click()}>
-                  <Icon icon={ImageIcon} size={13} /> إرفاق لقطة شاشة (اختياري)
+                  <Icon icon={ImageIcon} size={16} /> إرفاق لقطة شاشة (اختياري)
                 </button>
                 {shotName && (
                   <span className="fb-shot-name">

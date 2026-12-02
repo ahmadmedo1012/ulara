@@ -113,7 +113,7 @@ export function Toast({
         aria-label={closeLabel}
         onClick={onClose}
       >
-        <Icon icon={X} size={14} />
+        <Icon icon={X} size={16} />
       </button>
     </div>,
     document.body,
@@ -289,7 +289,7 @@ function ToastCard({ item }: { item: ToastItem }) {
         aria-label="إغلاق"
         onClick={() => dismiss(item.id)}
       >
-        <Icon icon={X} size={14} />
+        <Icon icon={X} size={16} />
       </button>
     </div>
   );
