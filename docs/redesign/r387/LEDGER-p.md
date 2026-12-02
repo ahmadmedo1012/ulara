@@ -97,3 +97,140 @@ Isolated: sticky 33.3/7.0 vs static 16.8/1.83 vs fixed 16.8/2.17 (interleaved re
 - combo2: 33.3/5.5 [11019] ; base9: 33.4/23.2 ; combo2b: 16.8/3.83 [11019]
 - Composite 9-8, Paint 46-52 in both combo arms. p95 straddles the 16.8/33.3 step at slow ≈ 4-5/1000px: on the boundary, not yet proven. CSS display:none removes spine paint/composite but NOT the 262 CoordReadout/ScrollSpine commits — the source fix (quantize steps=0 path / skip hidden CoordReadout) should cut Scripting ~40-60ms/s more.
 - Next: source-patch (a) scrollEngine useElementScrollProgress quantization for steps=0, (b) CoordReadout skip-render when hidden, (c) oex-submit-bar fixed dock with padding compensation, (d) qmap-dot transitions scoped off during scroll (.is-scrolling). Rebuild dist, interleaved A/B each, then combined, ≥3 repeats of the decisive pair.
+
+## Combined-fix A/B (lane-p5 commits 2bc73ab..399c5f6 vs clean main 4eca76f build)
+Interleaved, no CSS overrides, exam runner phone 4x CPU. [totalPx,p95,gt20/1000,gt50/1000,LT,Scripting,Paint,Composite]
+- B5 [11121,50,41.83,1.5,4,224,134,106] / C5 [11121,16.8,1.5,0,0,55,28,4]
+- B6 [11121,50,41.17,2,3,223,138,111] / C6 [11121,16.8,0.83,0,0,54,27,5]
+- B7 [11121,50,41.17,2.33,3,228,127,108] / C7 [11121,16.8,1.67,0,0,53,27,6]
+Budget p95 ≤24, ≤2 frames >50/1000px: MET (16.8, 0 frames >50). typecheck (tsc -b) exit 0. Fixed-dock visuals verified by probe (bar rect y=775 = vh-78-62) and screenshots at 390 light/dark mid+end and 1440 light/dark end; crops sent to main for the integrator. Patches 0001-0004 (/tmp/patches17) sent to main 22:17.
+NOTE: vite preview outDir needs --emptyOutDir on rebuilds — stale hashed CSS survives otherwise (found: dist-c held old+new index CSS).
+
+## Task 2 start — /owner/ai baseline (main 4eca76f, phone, 4x CPU, settle 2500)
+[1245,66.7,76.76,12.03,9,221,35,37] — totalPx only 1245 (short page: per-1000px stats noisy).
+animsDuring: reveal-rise @ section.sg-section 259 samples (+59 pad-none variant) — reveal-rise animations fire through the whole scroll (IO-staggered section entrances), each fill-both held. pt-open/page-enter/topbar-in counts are fill-both-finished noise (the sampler counts finished fills).
+Tried in earlier phases (unproven): 150ms duration, will-change opacity/transform.
+
+## Task 2 — /owner/ai attribution (22:28)
+Baseline (patched dist-c, phone, 4x CPU, settle 2500): [1155,66.6,72-76,7.5-13.9,8-12,159-165,36-39,38-45]; p50 33.3, p99 100.1, cls 0.014, longtaskMax 576. totalPx ~1155 (short page; p95 ≈ 2nd-worst frame — coarse).
+Reveal-rise DISPROVEN as the cost: R1-off ([data-reveal] animation/opacity/transform killed) 50.1/75.1 vs base 66.6/76.2 — slow-frame share unchanged; R2 distance-0 no change.
+Attribution: (a) TanStack Query notifyManager setTimeout callback 538-576ms @4x with forced 119-124ms (query-Cux6u9oC.js pos 22490; trigger unnamed — suspects: 15s owner refetchInterval / page mutation); (b) Chart.js animator rAF loop during scroll (charts chunk _refresh/_update, repeated 51/27/21ms samples, _running never clears; page has react-chartjs-2 Bar+Line, mount animation may overlap the scroll); (c) (program) 6153ms CPU-profile native time vs ~286ms/s attributed — partially unattributed. React commits during scroll ≈ 14 (P1/P2 hold). Charts off arm (.recharts-wrapper display:none): no change (66.6/73) — chart.js DOM hidden does not stop the JS animator; raster not the cost. nofx arm (backdrop-filter/filter/box-shadow off): no change (66.6/70.9).
+
+## Task 2 — /owner/ai: reduced-motion variant + chart-grid arms (22:32)
+New harness flags: topScripts now carry loaf startTime t; --rm 1 emulates prefers-reduced-motion.
+- The 582-610ms "query notify" long task lands at t≈3.7s (≈1s into the scroll), SAME loaf as the first chart.js animator tick: it is the charts' FIRST animated mount/update after the lazy chunks + data arrive (chart.js canvas setup + 124ms forced layout inside the notify callback). Under --rm (chartAnimation()→false) the task VANISHES: longtasks 14→1-2, longtaskMax 582→56, slow frames ~72→57-64, p95 66.7→50. Chart.js animator rAF re-arms through the whole scroll without --rm (samples at t=3.7, 6.8, 6.9, 7.0s).
+- .owner-ai-chart-grid{display:none}: NO effect (66.6/62.7, 66.7/74.3) — chart DOM removal doesn't stop the JS animator and isn't the residual cost.
+- Residual after --rm: p50 33.3/p95 50 — every frame ~33ms with only ~285ms/s attributed in trace buckets; ~70% of frame time is untraced native work (raster/GPU on the 1-core box?). NOT reveals, NOT backdrop-filter/filters/shadows, NOT the chart DOM.
+Open: the residual 33ms p50 needs a real trace (CDP Tracing with raster/devtools categories) — the LoAF/category map can't see it. Fix candidates for the proven part: chart.js animation gate tied to scroll-in-progress, or deferring chart mount past first scroll; the 582ms task is a budget "scroll-handler long task" violation regardless.
+
+## P5 — /owner/ai residual: sheet-grain mix-blend-mode (2026-12-02 ~22:55)
+
+Attribution (new --trace flag, toplevel/cc/gpu/viz cats, dist-dev): viz-thread
+`SoftwareRenderer::DoDrawQuad` ~650 ms/s (9.4 s run) vs main-thread buckets
+~285 ms/s — the "untraced native ~70%" was full-viewport software re-blend of
+the fixed grain film (`mix-blend-mode: multiply`).
+
+Arm isolation (dist-c, 3 pairs each): `*{background-image:none}` p95 66.6->50
+(3/3); `.topbar{backdrop-filter:none}` no change (3/3);
+`.sheet-grain{mix-blend-mode:normal}` p95 ->50 (3/3). Live-page census found
+exactly two background-image elements: .sheet-grain (390x844) + a 24x16
+sidebar swatch.
+
+Fix 92f0e7e: multiply baked into the film's background stack
+(bg-color var(--bg) + tiles + background-blend-mode: multiply,normal) —
+backdrop is only the shell's opaque paper, so pixel-identical except the 1px
+0.4-alpha dots under the noise; rasterizes once, cached. r319 gate props kept.
+
+Patch A/B (dist-c vs dist-d, /owner/ai, 4x CPU, phone, 3 clean pairs; d2/d4
+discarded totalPx=181): p95 66.8/66.7/66.7 -> 50.1/50.1/50.0;
+gt50 14.8/11.2/10.8 -> 5.8/5.4/2.7; longtasks 9/10/9 -> 5/4/0.
+
+Residual p95 50 = Chart.js mount/animator share (reduced-motion arm earlier:
+66.7->50; causes stack). Open: chart animation variant; visual eye crops.
+
+## P6 — /student/messages rail Composite: quantised rail writes (2026-12-02 ~23:15)
+
+Attribution (CDP --trace, dist-e, 100-row stub): Layerize ~116 ms/s inside
+RunPaintLifecyclePhase ~137 ms/s, driven by useRailFill's unquantised scaleX
+write per rAF scroll frame (spine off -> 1-6; known from phase 1).
+
+Fix 2ff42f3: quantise to 64 steps + unchanged-step guard in useRailFill.
+Line kept (constraint): mid scaleX 0.469 (=30/64 at 7000/14935), end scaleX(1),
+top-strip crops identical to baseline.
+
+A/B (dist-e vs dist-g, /student/messages, 3 clean pairs; e3 discarded
+totalPx=102): Composite 126/109/112 -> 13/13/12; p95 33.3/16.8/33.3 ->
+16.8/16.8/16.8; gt50 0.33 -> 0; longtasks 2/2/1 -> 0. Budget met.
+
+Gates: tsc PASS, parity 201/201, colors PASS, raw-css PASS, motion PASS.
+
+## Stacking check (2026-12-02 ~23:01, dist-e, /owner/ai, 3 pairs)
+P5 alone p95 50/50; P5 + --rm arm (chart animation off): p50 16.7, p95
+33.4/33.4/33.4, gt50 0, longtasks 1. Causes stack 66.7 -> 50 -> 33.4.
+Shippable chart-side variant still open: gate chartAnimation() on
+.content.is-scrolling so a mid-scroll 30s-refetch update renders instantly.
+
+## /owner/ai residual hunt (2026-12-02 ~23:30, dist-e = main-2ef144dc + lane)
+
+P7 FAILED (reverted): chartAnimation() gated on .content.is-scrolling +
+OwnerAiPage options rebuilt on data. 3 clean pairs p95 50->50, gt50 no
+separation. Charts are static mid-scroll; the gate never fires in-window.
+
+--anims during scroll: reveal-rise @ section.sg-section active ~constantly
+(232/80 sample ticks + 53 on the pad-none variant) — sections reveal as they
+enter the viewport. Also pt-open-top/bot, page-enter, ulara-badge-in,
+ulara-topbar-in report playState 'running' through the whole scroll
+(fill-both/delay family — suspects for held compositor cost, not yet armed).
+
+Reveal-instant arm (`section.sg-section{animation:none!important;opacity:1;
+transform:none}` — scoped to dodge the pt-strip trap): 3 clean pairs,
+gt50/1000px 7.1/6.2/4.1 -> 3.7/3.1/2.9; p95 66.6->50 once, flat twice
+(p95 coarse at totalPx ~1200). PARTIAL. Source fix proposal pending parent:
+reveals resolve instantly while .is-scrolling.
+
+Batch-13 rebase: P5 CSS already on main (84372ed dropped to the --trace
+hunk = P5b); integrator's P3 carries the 84px reserve (2266ff5 skipped).
+Flake note: baseline runs on cold preview starts died with totalPx=193 4x;
+a curl warm-up before the first run fixed it.
+
+## P8 (built, delivered) + pt-strip/page-enter arm (weak)
+- P8 reveal-instant while .is-scrolling: PARTIAL per owner's condition. /owner/ai 4 pairs p95 flat 50->50 x4; gt50/1000 sum 17.7 -> 13.9 (~21%). /owner/system 2 pairs: no regression (p95 33.2/33.3 -> 16.8/33.4, gt50 0/0 -> 0.95/0.95). Eyes 390/1440 x light/dark: no pop. Gates 4/4 PASS. Commit aa4b20d, queued batch 15.
+- P5b rebased on eac0f35a (batch 14) -> 8cf85f0, three-way clean; message rewritten to instrument-only. Gates 4/4 PASS (parity now 201/201 on main).
+- pt-strip + page-enter arm (/owner/ai, 4 clean pairs; B3/B4 discarded totalPx=193):
+  arm = .page.r305ao{animation:none} + pt strips forced to held to-state (translateY(-101%)/(101%)).
+  p95: 50->33.4, 50->50, 50->50, 50.1->50 (moved 1/4).
+  gt50/1000: 1.64/4.11/4.44/5.32 -> 2.47/2.47/2.47/2.22 (sum 15.5 -> 9.6, ~38%, but pair 1 went backwards).
+  longtasks: 2/6/6/5 -> 2/2/3/4 (sum 19 -> 11).
+  VERDICT: weak partial, same class as P7 - do NOT build. The fill-both/delay family holds
+  some main-thread cost during scroll but p95 does not move; not a one-cause patch.
+
+## Route-family coverage: leaderboard PASS, More-sheet PASS
+- /colleges/leaderboard, guest, 80-row stub (--stub, 23542px page), 4x CPU, 3 runs:
+  p95 16.8/16.8/16.8, gt50/1000 0/0/0, gt20/1000 2.2-4.0, longtasks 0, CLS 0. WITHIN BUDGET. No fix.
+- More-sheet drawer (.sidebar-nav, 275px scroll, role OWNER, phone):
+  over /owner/ai behind: uniform p50 33.3/p95 33.4-50 - every frame 2 vsyncs.
+  Arms ALL FLAT: scrim off, will-change promotion, icons off, radius off (p95 33.4 each).
+  Attribution: same drawer over /owner/system behind: p50 16.7, p95 16.8, gt20/1000 0.
+  The elevation is the /owner/ai quad stack re-composited per frame under software raster
+  (viz DoDrawQuad 1134ms/run on the trace) - the known /owner/ai residual that P5 (merged)
+  and P8 (partial, merged) already address, NOT a drawer defect.
+  The drawer scroll itself is WITHIN BUDGET. No patch.
+- Harness: scroll-perf.mjs already had --click/--scroller (sheets) and --stub (seeded lists);
+  no instrument changes needed.
+
+## 6x before/after: d490e5f vs current lane (instrument: CURRENT scroll-perf.mjs for both)
+- METHOD FIX: d490e5f's own scroll-perf.mjs has no --role/--stub support and its scroll
+  probe reads scrollY in a scroll handler (the skew it later fixed) - runs used the CURRENT
+  instrument against both builds. Base app routes need settle 5000 + double curl-warm at 6x.
+- /owner/ai: NOT COMPARABLE - the page is a different build at d490e5f (2829px guest-era vs
+  1167px now). Reported as not comparable, not a result.
+- Landing (public, same page), 6x, 2500px/s, 3 base + 2 lane: p95 50 flat both (coarse step);
+  gt20/1000 base 33.2/20.3/26.2 vs lane 20.8/21.3 (mild gain); gt50 ~2 both. No regression.
+- /student/messages rail (100-msg stub), 6x, 2 pairs: p95 66.7/66.6 -> 33.3/33.3;
+  gt50/1000 11.8/10.7 -> 0.58/0.08; gt20/1000 58.2/58.9 -> 10.1/11.5; longtasks 43/29 -> 4/0;
+  Composite ms/s 128/126 -> 17/19; Scripting 214/218 -> 104/107. (Heights 13455 vs 14935 -
+  page evolved; same real page, 100 rows.)
+- Exam runner (/student/online-exams/t_perf, --exam-start 30 MCQ, .oex-begin-actions click),
+  6x, 2 pairs: p95 100/100 -> 16.8/16.8; gt50/1000 22.2/20.5 -> 0.17/0; gt20/1000 69.2/69.0
+  -> 3.7/3.0; longtasks 88/80 -> 0/0; Scripting 278/282 -> 68/68; Composite 119/104 -> 6/5.
+  BUDGET MET AT 6x on the runner (p95 <= 24, <=2 frames >50/1000px, 0 scroll-handler longtasks).
