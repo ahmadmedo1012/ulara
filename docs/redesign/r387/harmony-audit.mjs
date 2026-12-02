@@ -140,7 +140,7 @@ async function main() {
     gapPairs: top(agg.S.gap).length, durations: top(agg.M.duration).length, easings: top(agg.M.easing).length,
     offTokenColours: findings.offToken.length, pureBWLeaks: findings.pureBW.length, coolHueColours: findings.warmCool.length, nearDuplicateSeats: findings.seatDupes.length,
   };
-  report.sets_ = { fontSize: top(agg.T.fontSize), fontFamily: top(agg.T.fontFamily), radius: top(agg.S.radius), shadow: top(agg.S.shadow), ctrlH: top(agg.S.ctrlH), iconBox: top(agg.S.iconBox), iconStroke: top(agg.S.iconStroke), borderWidth: top(agg.S.borderWidth), duration: top(agg.M.duration), easing: top(agg.M.easing) };
+  report.sets_ = { fontSize: top(agg.T.fontSize), lineHeight: top(agg.T.lineHeight), fontFamily: top(agg.T.fontFamily), radius: top(agg.S.radius), shadow: top(agg.S.shadow), ctrlH: top(agg.S.ctrlH), iconBox: top(agg.S.iconBox), iconStroke: top(agg.S.iconStroke), borderWidth: top(agg.S.borderWidth), duration: top(agg.M.duration), easing: top(agg.M.easing) };
   report.motionTokens = motionTokens; report.findings = findings; report.perRoute = perRoute;
   writeFileSync(join(OUT, 'harmony.json'), JSON.stringify(report, null, 2));
   const md = ['# harmony-audit', '', '```json', JSON.stringify(report.counts, null, 2), '```', '',
