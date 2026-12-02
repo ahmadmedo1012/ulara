@@ -36,7 +36,19 @@
   @media (max-width: 1024px) {
     .grid-2-1, .grid-1-2 { grid-template-columns: 1fr; }
   }
+  /* r387 H68: the equal-column grid helpers had no rules — .grid-2,
+     .grid-3, .grid-1-2 and the auto-fill tiles computed display:block, so
+     their cards stacked full width at every size. Restored with tokens. */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: var(--sp-6); }
+  .grid-auto-200 { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--sp-8) * 5), 1fr)); gap: var(--sp-4); }
+  .grid-auto-260 { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--sp-8) * 6.5), 1fr)); gap: var(--sp-4); }
+  @media (max-width: 1024px) {
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 640px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; gap: var(--sp-3); }
   }
   /* 23-b (A8 P3-9) — retired into the container band above: every live
      .grid-4 consumer is a compact KPI strip, and the 2×2 floor now
