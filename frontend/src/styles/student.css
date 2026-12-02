@@ -1218,6 +1218,79 @@
   }
   /* ═══ Social feed (MorePages SocialPage) — composer + like
      feedback + derived trending list. ═══ */
+  .social-composer {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: auto;
+    min-block-size: calc(var(--sp-8) + var(--sp-7));
+    padding-block: var(--sp-3);
+    resize: vertical;
+    line-height: var(--lh-base);
+  }
+  .social-compose-error,
+  .post-like-fail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--danger);
+    border-radius: var(--r-md);
+    background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+    color: var(--danger-ink);
+    font-size: var(--fs-sm);
+  }
+  .social-compose-error span,
+  .post-like-fail span { flex: 1; min-inline-size: 0; }
+  .post {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  .post-header {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  .post-author {
+    font-weight: var(--fw-semibold);
+    color: var(--text);
+  }
+  .post-time {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+  .post-body {
+    color: var(--text);
+    line-height: var(--lh-base);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .post-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .post-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-1);
+    padding-inline: var(--sp-2);
+    border: 0;
+    border-radius: var(--r-full);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .post-action.on { color: var(--danger-ink); }
+  .post-action.on svg { fill: currentColor; }
+  .post-action:disabled { cursor: progress; }
+  .post-count { display: inline-block; }
+  .post-count.pop { animation: social-count-pop var(--motion-duration-short) var(--ease); }
   /* reaction burst — plays ONLY when the .pop class rides in on the
      reacted counter (on-interaction, never idle) */
   /* trending rows — derived from the loaded feed (never hardcoded) */
