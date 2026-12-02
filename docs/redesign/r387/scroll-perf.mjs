@@ -72,6 +72,11 @@ for (const dn of devNames) for (const route of routes) {
     await mt.seedSession(ctx, user, { theme: 'light', selectedInstitution: role === 'ADMIN' });
     await mt.installMockApi(ctx, { sessionUser: user, selectedInstitution: role === 'ADMIN', routes: mt.standardRoutes() });
   }
+  if (get('exam-start', '')) {
+    // --exam-start: stub POST .../exams/templates/<id>/start with a 30-question MCQ attempt so the runner has real height
+    const qs = Array.from({ length: 30 }, (_, i) => ({ id: 'q' + i, type: 'MCQ', prompt: 'سؤال رقم ' + (i + 1) + ': ما الخيار الصحيح في هذه الحالة الدراسية؟', choices: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'], points: 2 }));
+    await ctx.route('**/api/v1/exams/templates/*/start', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { attemptId: 'att_perf', expiresAt: new Date(Date.now() + 3600e3).toISOString(), durationMin: 60, title: 'اختبار قياس الأداء', questions: qs } }) }));
+  }
   await ctx.addInitScript(() => { try { sessionStorage.setItem('ulara-intro-skip', '1'); } catch {} });
   const page = await ctx.newPage();
   await page.addInitScript(init);
