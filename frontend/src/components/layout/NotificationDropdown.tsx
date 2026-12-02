@@ -237,7 +237,7 @@ function NotificationPanelContent({
       <div className="notif-panel-actions">
         {unread > 0 && (
           <button type="button" className="notif-panel-action" onClick={onMarkAll} disabled={markAllRead.isPending}>
-            <Icon icon={Check} size={12} />
+            <Icon icon={Check} size={16} />
             <span>تعليم الكل كمقروء</span>
           </button>
         )}
@@ -338,7 +338,7 @@ function NotificationPanelContent({
             onClick={() => markAllRead.mutate()}
             disabled={markAllRead.isPending}
           >
-            <Icon icon={Check} size={12} />
+            <Icon icon={Check} size={16} />
             <span>إعادة المحاولة</span>
           </button>
         </div>
@@ -349,7 +349,7 @@ function NotificationPanelContent({
         className="notif-panel-viewall"
       >
         <span>عرض جميع الإشعارات</span>
-        <Icon icon={ChevronLeft} size={12} />
+        <Icon icon={ChevronLeft} size={16} />
       </Link>
     </footer>
     </>

@@ -354,7 +354,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
             onClick={(e) => { e.preventDefault(); setQuery(''); inputRef.current?.focus(); }}
             aria-label="مسح"
           >
-            <Icon icon={X} size={12} />
+            <Icon icon={X} size={16} />
           </button>
         )}
         {!query && (
@@ -435,7 +435,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
                     <span className="search-row-body">
                       <span className="search-row-title" title={item.label}>{item.label}</span>
                     </span>
-                    <Icon icon={ArrowLeft} size={12} className="search-row-arrow" />
+                    <Icon icon={ArrowLeft} size={16} className="search-row-arrow" />
                   </button>
                 );
               })}
@@ -506,7 +506,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
                         <span className="search-row-title" title={hit.title}>{hit.title}</span>
                         <span className="search-row-sub">{hit.subtitle}</span>
                       </span>
-                      <Icon icon={ArrowLeft} size={12} className="search-row-arrow" />
+                      <Icon icon={ArrowLeft} size={16} className="search-row-arrow" />
                     </button>
                   );
                 })}
@@ -798,7 +798,7 @@ export function CommandPaletteBody({ onClose }: { onClose: () => void }) {
         <span className="search-row-body">
           <span className="search-row-title" title={action.label}>{action.label}</span>
         </span>
-        <Icon icon={CornerDownLeft} size={12} className="search-row-arrow" />
+        <Icon icon={CornerDownLeft} size={16} className="search-row-arrow" />
       </button>
     );
   };
@@ -897,7 +897,7 @@ export function CommandPaletteBody({ onClose }: { onClose: () => void }) {
                       <span className="search-row-title" title={hit.title}>{hit.title}</span>
                       <span className="search-row-sub">{hit.subtitle}</span>
                     </span>
-                    <Icon icon={ArrowLeft} size={12} className="search-row-arrow" />
+                    <Icon icon={ArrowLeft} size={16} className="search-row-arrow" />
                   </button>
                 );
               })}
