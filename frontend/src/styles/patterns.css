@@ -3040,6 +3040,18 @@ a.pf-row-link {
     color: var(--accent-strong);
   }
 
+  /* r387 P2 (exam-runner scroll p95): the current-question ring moves
+     as the student scrolls (the IO tracker), and each move fired the
+     color/border-color transition on the dots — the ONLY transitions
+     running during a paper scroll (transitionrun probe), repainting
+     the sticky bar for ~150ms per crossing (A/B, phone, 4x CPU: Paint
+     145→60 ms/s, frames >20ms per 1000px 33→14-18 with transitions
+     off). While the scroller moves (.is-scrolling, the AppShell's
+     ambient-pause seat) the ring SNAPS instead of fading — the fade
+     returns when the scroll settles, so the at-rest interaction is
+     unchanged. */
+  .is-scrolling .oex-qmap-dot { transition: none; }
+
   /* Save-failed — the warning-chip pairing (.oex-save-warn family). */
   .oex-qmap-dot.failed {
     background: var(--danger-soft);
@@ -3298,21 +3310,46 @@ a.pf-row-link {
 
   @media (max-width: 920px) {
     .oex-submit-bar {
-      position: sticky;
-      /* r363 P4: `bottom: 0` at every phone/table band. The shell's
-         ≤920px `.content` dock-band margin (base.css) now ends the
-         scroller's visible box AT the fixed bottom-nav's top edge, and
-         a sticky element pins against its containing block ∩ that
-         scrollport — so 0 docks the bar a hairline above the nav on
-         the whole ≤920px band. (The old `calc(72px + safe + --sp-2)`
-         offset lifted the pin ABOVE the viewport bottom to clear the
-         undocked dock — it would now float the bar ~74px off the dock
-         with a dead band under it.) */
-      bottom: 0;
+      /* r387 P2 (exam-runner scroll p95): the bottom-STICKY pin forced
+         Chromium onto the main-thread scroll path for the whole paper
+         (isolated A/B, phone, 4x CPU, bar visible: sticky 33.3ms p95 /
+         7.0 frames >20ms per 1000px vs static 16.8/1.83 vs fixed
+         16.8/2.17; CPU profile shows the cost as native (program)
+         scroll work, no JS fn >300ms). FIXED to the same edge instead:
+         the shell's .content dock-band margin (base.css, 78px measured
+         dock + safe-area) ends the scroller's box AT the dock's top
+         edge, so bottom = that reserve docks the bar a hairline above
+         the nav exactly where the sticky pin put it. */
+      position: fixed;
+      bottom: calc(78px + env(safe-area-inset-bottom)); /* spacing-gate: allow — the r350 B1 measured fixed-dock band, same instrument value as base.css .content dock-band margin */
+      inset-inline: var(--page-gutter-mobile);
       z-index: 20;
+      margin-block-start: 0;
       padding: var(--sp-2) var(--sp-3);
       /* R313 (WP-F · D16): flat docked bar — hairline frame, no shadow. */
     }
+
+    /* The bar left the flow: reserve its band (measured 102px = bar
+       ≈82 + its old margin-block-start sp-5, via scroll-length delta
+       11121→11019 on the 3000px probe) so the paper's last row still
+       scrolls fully clear of the fixed bar. */
+    .r321x-taker .pf-page { padding-block-end: 102px; } /* spacing-gate: allow — measured fixed-bar band reserve (r387 P2) */
+
+    /* The fixed dock needs the VIEWPORT as its containing block, but
+       polish.css's page-enter (`.content-inner > * { animation:
+       page-enter … both }`) holds an identity `translateY(0)` on the
+       page root forever — a containing block that TRAPS fixed
+       descendants in the page box (probe after settle: computed
+       transform matrix(1,0,0,1,0,0); the bar pinned 78px above the
+       PAPER's bottom edge, y=7176, instead of the viewport's — the
+       same trap patterns.css §8 documents for the colleges funnel,
+       whose answer is a body portal). The fill's documented purpose
+       is the BACKWARDS from-state pin before the first frame; the
+       forward hold (opacity 1, translateY(0)) equals the base styles,
+       so dropping it on this page is visually inert and the 160ms
+       enter plays unchanged. Scoped to the taker: every other page
+       keeps the global contract. */
+    .content-inner > .r321x-taker { animation-fill-mode: backwards; }
   }
 
   /* ≤640px: same pin line as 641–920 — the dock-band margin owns the
@@ -3320,7 +3357,6 @@ a.pf-row-link {
      (the retired notifications.css scroller-pad idiom is documented at
      its own seat). */
   @media (max-width: 640px) {
-    .oex-submit-bar { bottom: 0; }
     .oex-qmap { flex-wrap: nowrap; overflow-x: auto; }
     .oex-qmap-dot { min-inline-size: 44px; min-block-size: 44px; }
   }
