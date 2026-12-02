@@ -1571,6 +1571,20 @@
     background: var(--surface-2);
     color: var(--text-muted);
   }
+  /* the hatched cell — 45deg hairline hatch in a framed square, the
+     drafting register of an unfilled region (EmptyState variant="hatch") */
+  .state-hatch-cell {
+    inline-size: calc(var(--sp-8) + var(--sp-6));
+    block-size: calc(var(--sp-8) + var(--sp-6));
+    border: 1px solid var(--rule);
+    background: repeating-linear-gradient(45deg, var(--rule) 0 1px, transparent 1px var(--sp-2));
+  }
+  .state-hatch-label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-faint);
+  }
 
   /* r304 fold (ex «final-visual-system»): every loading placeholder
      carries the r-sm micro corner — the shimmer grammar's own geometry,
