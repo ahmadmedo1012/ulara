@@ -183,6 +183,14 @@
      law as the hero ink) */
   mix-blend-mode: multiply;
 }
+/* dark theme — the plan's inks are baked into the SVG (dark walls on a
+   transparent sheet), so multiply onto the dark paper erases them. Invert
+   the ink to a light line, turn the hue back so the royal callouts stay
+   blue, and screen it onto the sheet (same seat as .duo-img above). */
+[data-theme="dark"] .plan-plate-art {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9);
+  mix-blend-mode: screen;
+}
 .plan-titlebar {
   display: flex;
   align-items: center;
