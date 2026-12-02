@@ -192,8 +192,15 @@ export function ScrollSpine({
 
   /* quantised progress: the chip re-renders only when the step moves */
   const total = sections.length;
-  const progressWindow = useScrollProgress(indexed ? total : 0);
-  const progressElement = useElementScrollProgress(target, indexed ? total : 0);
+  /* r387 P2 (exam-runner scroll p95): when the spine is NOT indexed the
+     chip is hidden (showChip = indexed && span >= minSpan), so progress
+     has no visible consumer — yet steps=0 passed RAW progress through,
+     re-rendering ScrollSpine on every rAF scroll frame (A/B --commits:
+     262 ScrollSpine commits per 3000px scroll, phone profile, 4x CPU).
+     steps=1 collapses the unused stream to the 0/1 boundary crossings
+     without touching the indexed chip's per-section quantisation. */
+  const progressWindow = useScrollProgress(indexed ? total : 1);
+  const progressElement = useElementScrollProgress(target, indexed ? total : 1);
   const progress = target ? progressElement : progressWindow;
   /* the counted sections behind the reader (the jar's contract: starts
    * at 1, ends at the last section only when the page is fully read) */
