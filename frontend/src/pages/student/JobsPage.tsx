@@ -190,11 +190,11 @@ export default function JobsPage() {
         actions={(
           <>
             <JobsHeaderAction to="/student/skills" className="btn primary sm">
-              <Icon icon={BadgeCheck} size={13} />
+              <Icon icon={BadgeCheck} size={16} />
               مهاراتي
             </JobsHeaderAction>
             <JobsHeaderAction to="/training" className="btn ghost sm">
-              <Icon icon={GraduationCap} size={13} />
+              <Icon icon={GraduationCap} size={16} />
               التطوير الذاتي
             </JobsHeaderAction>
           </>

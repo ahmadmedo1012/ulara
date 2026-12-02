@@ -188,11 +188,11 @@ export default function MatrixPage() {
              from (the header's own description) — navigation-only. */
           <>
             <Link to="/student/ai" className="btn primary sm">
-              <Icon icon={Bot} size={13} />
+              <Icon icon={Bot} size={16} />
               المساعد الذكي
             </Link>
             <Link to="/student/online-exams" className="btn ghost sm">
-              <Icon icon={ClipboardCheck} size={13} />
+              <Icon icon={ClipboardCheck} size={16} />
               الاختبارات الإلكترونية
             </Link>
             <Badge color="brand" icon={Sparkles}>تتبّع المعرفة</Badge>
@@ -315,7 +315,7 @@ export default function MatrixPage() {
                   meta={<>{g.courseName} · <Num className="font-mono">{formatPctValue(g.level * 100, 0)}</Num> الآن</>}
                   to={g.recommendedLectureId ? `/student/lectures/${g.recommendedLectureId}` : undefined}
                   trailing={g.recommendedLectureId
-                    ? <span className="btn outline sm pf-chip"><Icon icon={Play} size={13} />سدّ الفجوة</span>
+                    ? <span className="btn outline sm pf-chip"><Icon icon={Play} size={16} />سدّ الفجوة</span>
                     : <Badge>لا توصية</Badge>}
                 />
               ))}
@@ -457,7 +457,7 @@ export default function MatrixPage() {
                       </div>
                       <Link to={`/student/courses/${c.offeringId}`} className="btn ghost sm">
                         افتح المقرّر
-                        <Icon icon={ArrowLeft} size={13} />
+                        <Icon icon={ArrowLeft} size={16} />
                       </Link>
                     </div>
 

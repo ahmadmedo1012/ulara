@@ -74,11 +74,11 @@ export default function PaymentPage() {
         actions={(
           <>
             <Link to="/student/university" className="btn primary sm">
-              <Icon icon={Building2} size={13} />
+              <Icon icon={Building2} size={16} />
               الجامعة التجريبية
             </Link>
             <Link to="/student/map" className="btn ghost sm">
-              <Icon icon={MapPin} size={13} />
+              <Icon icon={MapPin} size={16} />
               دليل الحرم الجامعيّ
             </Link>
           </>
@@ -94,7 +94,7 @@ export default function PaymentPage() {
         </div>
         {profile.isError && (
           <div className="fact-error" role="status">
-            <Icon icon={Info} size={13} />
+            <Icon icon={Info} size={16} />
             <span>تعذّر تحميل بياناتك الدراسية من الخادم.</span>
             <button type="button" className="btn ghost sm" onClick={() => profile.refetch()}>
               إعادة المحاولة
@@ -193,7 +193,7 @@ export default function PaymentPage() {
           الإعلانات الرسميّة الخاصّة بالرسوم والمواعيد تُنشر على لوحة المجتمع الجامعيّ.
         </p>
         <Link to="/community" className="btn primary sm">
-          <Icon icon={ArrowLeft} size={13} />
+          <Icon icon={ArrowLeft} size={16} />
           فتح المجتمع الجامعيّ
         </Link>
       </SheetSection>

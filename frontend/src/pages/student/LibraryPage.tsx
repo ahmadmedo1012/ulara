@@ -322,7 +322,7 @@ function ReturnLoanButton({ loan }: { loan: MyLoan }) {
       aria-disabled={returnLoan.isPending || undefined}
       aria-label={`إرجاع ${loan.book.title}`}
     >
-      <Icon icon={Undo2} size={13} />
+      <Icon icon={Undo2} size={16} />
       {returnLoan.isPending ? 'جارٍ الإرجاع…' : 'إرجاع'}
     </button>
   );
@@ -526,7 +526,7 @@ export default function LibraryPage() {
           className={tab === t.key ? 'tab on' : 'tab'}
           onClick={() => setTab(t.key)}
         >
-          <Icon icon={t.icon} size={14} />
+          <Icon icon={t.icon} size={16} />
           {t.label}
           {t.key === 'research' && (
             <span className="tab-count">{research.data?.length ?? '—'}</span>
@@ -655,11 +655,11 @@ export default function LibraryPage() {
         actions={(
           <>
             <Link to="/student/research" className="btn primary sm">
-              <Icon icon={BookMarked} size={13} />
+              <Icon icon={BookMarked} size={16} />
               بحوثي العلمية
             </Link>
             <Link to="/student/downloads" className="btn ghost sm">
-              <Icon icon={Download} size={13} />
+              <Icon icon={Download} size={16} />
               مركز التحميلات
             </Link>
           </>
@@ -694,7 +694,7 @@ export default function LibraryPage() {
               onClick={() => setQ('')}
               aria-label="مسح البحث"
             >
-              <Icon icon={X} size={14} />
+              <Icon icon={X} size={16} />
             </button>
           )}
         </div>
@@ -797,7 +797,7 @@ export default function LibraryPage() {
                 aria-haspopup="dialog"
                 aria-expanded={filterSheetOpen}
               >
-                <Icon icon={SlidersHorizontal} size={14} />
+                <Icon icon={SlidersHorizontal} size={16} />
                 تصفية{cat !== 'all' ? ` · ${categoryLabel(cat)}` : ''}
               </button>
             ) : (
@@ -915,7 +915,7 @@ export default function LibraryPage() {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   aria-label="الصفحة السابقة"
                 >
-                  <Icon icon={ChevronRight} size={14} /> السابق
+                  <Icon icon={ChevronRight} size={16} /> السابق
                 </button>
                 <button
                   type="button"
@@ -924,7 +924,7 @@ export default function LibraryPage() {
                   onClick={() => setPage((p) => Math.min(booksTotalPages, p + 1))}
                   aria-label="الصفحة التالية"
                 >
-                  التالي <Icon icon={ChevronLeft} size={14} />
+                  التالي <Icon icon={ChevronLeft} size={16} />
                 </button>
               </div>
             </div>
@@ -1118,7 +1118,7 @@ function ResearchHitRow({ paper, hit }: {
               to={paperReaderPath(paper.fileUrl, paper.title, '/student/library?tab=research', paper.id)}
               className="btn primary sm"
             >
-              <Icon icon={FileText} size={13} />
+              <Icon icon={FileText} size={16} />
               اقرأ البحث كاملاً
             </Link>
           </div>

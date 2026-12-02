@@ -518,7 +518,7 @@ export function SubmitAssignmentModal({
             }}
           >
             <div className="flex items-center gap-2 font-semibold text-sm">
-              <Icon icon={late ? AlertTriangle : CheckCircle2} size={15} />
+              <Icon icon={late ? AlertTriangle : CheckCircle2} size={16} />
               {late ? 'تمّ التسليم — بعد الموعد النهائي' : 'تمّ التسليم بنجاح'}
             </div>
             <p className="text-xs" style={{ color: 'var(--text-muted)', lineHeight: 'var(--lh-base)' }}>

@@ -168,11 +168,11 @@ export default function LabsPage() {
             actions={(
               <>
                 <Link to="/student/ar" className="btn primary sm">
-                  <Icon icon={Box} size={13} />
+                  <Icon icon={Box} size={16} />
                   تجارب AR/VR
                 </Link>
                 <Link to="/student/live" className="btn ghost sm">
-                  <Icon icon={Radio} size={13} />
+                  <Icon icon={Radio} size={16} />
                   البث المباشر
                 </Link>
               </>
@@ -285,7 +285,7 @@ export default function LabsPage() {
                         onClick={() => setActiveLab(l)}
                         disabled={!hasExperiment}
                       >
-                        <Icon icon={Play} size={13} />
+                        <Icon icon={Play} size={16} />
                         {hasExperiment ? 'ابدأ تجربة' : 'قريباً'}
                       </button>
                     </div>
@@ -417,7 +417,7 @@ function LabRunner({ lab, onExit }: { lab: VirtualLab; onExit: () => void }) {
           </div>
           <div className="flex gap-2" style={{ marginTop: 'var(--sp-5)' }}>
             <button type="button" className="btn" onClick={onExit}>
-              <Icon icon={ChevronRight} size={13} />
+              <Icon icon={ChevronRight} size={16} />
               العودة للمعامل
             </button>
             <button type="button" className="btn primary" onClick={() => { setDone(false); setStepIndex(0); setTerminalLines([]); }}>
@@ -444,7 +444,7 @@ function LabRunner({ lab, onExit }: { lab: VirtualLab; onExit: () => void }) {
           </div>
           <div className="flex gap-2" style={{ marginTop: 'var(--sp-5)' }}>
             <button type="button" className="btn" onClick={onExit}>
-              <Icon icon={ChevronRight} size={13} />
+              <Icon icon={ChevronRight} size={16} />
               العودة للمعامل
             </button>
             <button
@@ -453,7 +453,7 @@ function LabRunner({ lab, onExit }: { lab: VirtualLab; onExit: () => void }) {
               onClick={() => completeSession.reset()}
               disabled={completeSession.isPending}
             >
-              <Icon icon={Play} size={13} />
+              <Icon icon={Play} size={16} />
               إعادة المحاولة
             </button>
           </div>
@@ -465,7 +465,7 @@ function LabRunner({ lab, onExit }: { lab: VirtualLab; onExit: () => void }) {
   return (
     <>
       <button type="button" className="btn ghost sm" onClick={onExit} style={{ alignSelf: 'flex-start' }}>
-        <Icon icon={ChevronRight} size={13} />
+        <Icon icon={ChevronRight} size={16} />
         العودة للمعامل
       </button>
 
@@ -529,7 +529,7 @@ function LabRunner({ lab, onExit }: { lab: VirtualLab; onExit: () => void }) {
           <div className="flex gap-2" style={{ marginTop: 'var(--sp-4)' }}>
             {!running && terminalLines.length === 0 && (
               <button type="button" className="btn primary" onClick={runStep}>
-                <Icon icon={Play} size={13} /> تشغيل الخطوة
+                <Icon icon={Play} size={16} /> تشغيل الخطوة
               </button>
             )}
             {!running && terminalLines.length > 0 && (
@@ -537,7 +537,7 @@ function LabRunner({ lab, onExit }: { lab: VirtualLab; onExit: () => void }) {
                 {completeSession.isPending
                   ? 'جارٍ التسجيل…'
                   : stepIndex < exp.steps.length - 1 ? 'الخطوة التالية' : 'إنهاء التجربة'}
-                <Icon icon={ChevronLeft} size={13} />
+                <Icon icon={ChevronLeft} size={16} />
               </button>
             )}
           </div>
@@ -552,7 +552,7 @@ function LabRunner({ lab, onExit }: { lab: VirtualLab; onExit: () => void }) {
                 aria-current={i === stepIndex ? 'step' : undefined}
               >
                 <div className="step-num">
-                  {i < stepIndex ? <Icon icon={Check} size={14} aria-hidden /> : i + 1}
+                  {i < stepIndex ? <Icon icon={Check} size={16} aria-hidden /> : i + 1}
                 </div>
                 <div className="step-body">
                   <div className="step-title">{s.title}</div>

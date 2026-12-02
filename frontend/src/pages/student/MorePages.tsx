@@ -138,11 +138,11 @@ export function GamificationPage() {
              law; the gold seat stays on medal glyphs alone). */
           <>
             <Link to="/achievements" className="btn primary sm">
-              <Icon icon={BadgeCheck} size={13} />
+              <Icon icon={BadgeCheck} size={16} />
               الإنجازات والشهادات
             </Link>
             <Link to="/student/skills" className="btn ghost sm">
-              <Icon icon={BadgeCheck} size={13} />
+              <Icon icon={BadgeCheck} size={16} />
               مهاراتي
             </Link>
             {xp !== null && (
@@ -396,11 +396,11 @@ export function SkillsPage() {
         actions={(
           <>
             <Link to="/training" className="btn primary sm">
-              <Icon icon={GraduationCap} size={13} />
+              <Icon icon={GraduationCap} size={16} />
               التطوير الذاتي
             </Link>
             <Link to="/student/gamification" className="btn ghost sm">
-              <Icon icon={Medal} size={13} />
+              <Icon icon={Medal} size={16} />
               مسار الإتقان
             </Link>
           </>
@@ -629,7 +629,7 @@ export function AlertsPage() {
                   onClick={() => markAllRead.mutate()}
                   disabled={markAllRead.isPending}
                 >
-                  <Icon icon={Check} size={13} />
+                  <Icon icon={Check} size={16} />
                   {markAllRead.isPending ? 'جارٍ التعليم…' : 'تعليم الكل كمقروء'}
                 </button>
               </>
@@ -677,7 +677,7 @@ export function AlertsPage() {
           وتسكن مباشرة تحت الترويسة التي يقع فيها الفعل. */}
       {markAllRead.isError && (
         <div className="form-feedback fail" role="alert">
-          <Icon icon={X} size={14} />
+          <Icon icon={X} size={16} />
           <span className="flex-1">تعذَّر تعليم الإشعارات كمقروءة — تحقّق من اتصالك ثم أعد المحاولة.</span>
           <button
             type="button"
@@ -763,7 +763,7 @@ export function AlertsPage() {
               return (
                 <div key={n.id} className={`np-row${unread ? ' unread' : ''}`}>
                   <span className={`np-well ${NP_TONE_CLASS[toneFor(n.type)]}`} aria-hidden>
-                    <Icon icon={iconFor(n.type)} size={15} />
+                    <Icon icon={iconFor(n.type)} size={16} />
                   </span>
                   <div className="np-body">
                     <p className="np-title">
@@ -788,12 +788,12 @@ export function AlertsPage() {
                         disabled={rowPending}
                         aria-label={`تعليم «${n.title}» كمقروء`}
                       >
-                        <Icon icon={Check} size={13} />
+                        <Icon icon={Check} size={16} />
                         {rowPending ? 'جارٍ التعليم…' : 'تعليم كمقروء'}
                       </button>
                     ) : (
                       <span className="np-read-mark" title="مقروء" aria-hidden>
-                        <Icon icon={Check} size={13} />
+                        <Icon icon={Check} size={16} />
                       </span>
                     )}
                   </div>
@@ -946,11 +946,11 @@ export function SchedulePage() {
         actions={(
           <div className="flex items-center gap-2 flex-wrap">
             <Link to="/student/calendar" className="btn accent sm">
-              <Icon icon={CalendarDays} size={13} />
+              <Icon icon={CalendarDays} size={16} />
               تقويم الشهر
             </Link>
             <Link to="/student/courses" className="btn ghost sm">
-              <Icon icon={BookOpen} size={13} />
+              <Icon icon={BookOpen} size={16} />
               مقرّراتي
             </Link>
           </div>
@@ -1170,11 +1170,11 @@ export function ResultsPage() {
         actions={(
           <div className="flex items-center gap-2 flex-wrap">
             <Link to="/student/online-exams" className="btn accent sm">
-              <Icon icon={Activity} size={13} />
+              <Icon icon={Activity} size={16} />
               الاختبارات
             </Link>
             <Link to="/student/courses" className="btn ghost sm">
-              <Icon icon={BookOpen} size={13} />
+              <Icon icon={BookOpen} size={16} />
               مقرّراتي
             </Link>
           </div>
@@ -1337,7 +1337,7 @@ export function ResultsPage() {
                      العبرة بالحالة قبل أي شارة (amber = سلّم في وقته،
                      red = سلّم متأخرًا). */
                   <span className={`np-well ${p.late ? 'danger' : 'warning'}`} aria-hidden>
-                    <Icon icon={Hourglass} size={15} />
+                    <Icon icon={Hourglass} size={16} />
                   </span>
                 }
                 title={p.title}
@@ -1358,7 +1358,7 @@ export function ResultsPage() {
                         className="btn ghost sm"
                         title="الرجوع إلى سياق المقرّر حيث يظهر هذا التكليف"
                       >
-                        <Icon icon={ArrowLeft} size={13} />
+                        <Icon icon={ArrowLeft} size={16} />
                         المقرّر
                       </Link>
                     )}
@@ -1451,7 +1451,7 @@ export function ResultsPage() {
                         className="btn ghost sm"
                         title="الرجوع إلى سياق المقرّر حيث يظهر هذا التكليف"
                       >
-                        <Icon icon={ArrowLeft} size={13} />
+                        <Icon icon={ArrowLeft} size={16} />
                         المقرّر
                       </Link>
                     )}
@@ -1492,11 +1492,11 @@ export function ArVrPage() {
         actions={(
           <>
             <Link to="/student/labs" className="btn primary sm">
-              <Icon icon={FlaskConical} size={13} />
+              <Icon icon={FlaskConical} size={16} />
               المعامل الافتراضية
             </Link>
             <Link to="/student/live" className="btn ghost sm">
-              <Icon icon={Radio} size={13} />
+              <Icon icon={Radio} size={16} />
               البث المباشر
             </Link>
           </>
@@ -1624,7 +1624,7 @@ export function SocialPage() {
                 </div>
                 {createPost.isError && (
                   <div className="social-compose-error" role="alert">
-                    <Icon icon={AlertTriangle} size={14} aria-hidden />
+                    <Icon icon={AlertTriangle} size={16} aria-hidden />
                     <span>تعذّر نشر المنشور — نصّك ما زال محفوظاً بالأعلى.</span>
                     <button type="button" className="btn ghost sm" onClick={publish}>
                       إعادة المحاولة
@@ -1739,7 +1739,7 @@ export function SocialPage() {
                       aria-label={reacted ? 'إزالة الإعجاب' : 'أعجبني بهذا المنشور'}
                       disabled={likeInFlight(p.id)}
                     >
-                      <Icon icon={Heart} size={13} aria-hidden />
+                      <Icon icon={Heart} size={16} aria-hidden />
                       <span className={`post-count${burstId === p.id ? ' pop' : ''}`}>
                         {formatNum(displayed)}
                       </span>
@@ -1836,14 +1836,14 @@ function MaterialAction({ material }: { material: StudentMaterial }) {
   if (target.kind === 'viewer') {
     return (
       <Link to={target.to} className="btn ghost sm">
-        <Icon icon={BookOpen} size={13} /> فتح
+        <Icon icon={BookOpen} size={16} /> فتح
       </Link>
     );
   }
   if (target.kind === 'external') {
     return (
       <a href={target.href} target="_blank" rel="noreferrer" className="btn ghost sm">
-        <Icon icon={Download} size={13} /> تحميل
+        <Icon icon={Download} size={16} /> تحميل
       </a>
     );
   }
@@ -1937,11 +1937,11 @@ export function DownloadsPage() {
         actions={(
           <>
             <button type="button" className="btn accent sm" onClick={() => navigate('/student/courses')}>
-              <Icon icon={BookOpen} size={13} />
+              <Icon icon={BookOpen} size={16} />
               مقرّراتي الدراسية
             </button>
             <button type="button" className="btn ghost sm" onClick={() => navigate('/student/library')}>
-              <Icon icon={Library} size={13} />
+              <Icon icon={Library} size={16} />
               المكتبة الإلكترونية
             </button>
           </>
@@ -2065,11 +2065,11 @@ export function UniversityInfoPage() {
           actions={(
             <>
               <Link to="/student/map" className="btn primary sm">
-                <Icon icon={MapPin} size={13} />
+                <Icon icon={MapPin} size={16} />
                 دليل كليات المؤسّسة
               </Link>
               <Link to="/student/payment" className="btn ghost sm">
-                <Icon icon={Wallet} size={13} />
+                <Icon icon={Wallet} size={16} />
                 الشؤون الماليّة
               </Link>
             </>
@@ -2181,11 +2181,11 @@ export function UniversityInfoPage() {
         actions={(
           <>
             <Link to="/student/map" className="btn primary sm">
-              <Icon icon={MapPin} size={13} />
+              <Icon icon={MapPin} size={16} />
               دليل كليات المؤسّسة
             </Link>
             <Link to="/student/payment" className="btn ghost sm">
-              <Icon icon={Wallet} size={13} />
+              <Icon icon={Wallet} size={16} />
               الشؤون الماليّة
             </Link>
           </>
@@ -2344,7 +2344,7 @@ export function UniversityInfoPage() {
             'تعزيز دور الجامعة في خدمة المجتمع',
           ].map((g) => (
             <div key={g} className="r305u-row">
-              <Icon icon={CheckCircle2} size={14} style={{ color: 'var(--success)', flexShrink: 0 }} />
+              <Icon icon={CheckCircle2} size={16} style={{ color: 'var(--success)', flexShrink: 0 }} />
               <span className="text-sm r305u-row-main">{g}</span>
             </div>
           ))}

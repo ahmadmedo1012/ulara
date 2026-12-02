@@ -1013,7 +1013,7 @@ export default function StudentDashboardPage() {
                             mastery={g.level}
                             ariaLabel={`إتقان ${g.conceptName}: ${formatInt(Math.round(g.level * 100))}%`}
                           />
-                          <span className="btn outline sm pf-chip"><Icon icon={Play} size={13} />سدّ الفجوة</span>
+                          <span className="btn outline sm pf-chip"><Icon icon={Play} size={16} />سدّ الفجوة</span>
                         </span>
                       }
                     />
@@ -1094,7 +1094,7 @@ export default function StudentDashboardPage() {
           <span className="dash-ai-body">
             <b>المساعد الذكي</b>
           </span>
-          <Icon icon={ArrowLeft} size={14} />
+          <Icon icon={ArrowLeft} size={16} />
         </Link>
       </section>
 

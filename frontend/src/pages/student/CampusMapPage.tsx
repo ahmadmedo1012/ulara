@@ -75,11 +75,11 @@ export default function CampusMapPage() {
         actions={(
           <>
             <Link to="/student/university" className="btn primary sm">
-              <Icon icon={Building2} size={13} />
+              <Icon icon={Building2} size={16} />
               بطاقة المؤسّسة
             </Link>
             <Link to="/student/downloads" className="btn ghost sm">
-              <Icon icon={Download} size={13} />
+              <Icon icon={Download} size={16} />
               مركز التحميلات
             </Link>
           </>
@@ -187,7 +187,7 @@ export default function CampusMapPage() {
         </div>
 
         <div className="campus-map-note">
-          <Icon icon={Info} size={14} style={{ flexShrink: 0, marginBlockStart: 'var(--sp-0-5)' }} />
+          <Icon icon={Info} size={16} style={{ flexShrink: 0, marginBlockStart: 'var(--sp-0-5)' }} />
           <span>
             بيانات التواصل أعلاه بيانات عرض تجريبية بادية الصناعة — كل مؤسسة تحمل بياناتها الحقيقية
             بعد انضمامها.
@@ -199,7 +199,7 @@ export default function CampusMapPage() {
           cross-link rides the copper rail instead. */}
       <div className="r305s-next r305p-rail">
         <Link to="/student/university" className="btn primary sm">
-          <Icon icon={ArrowLeft} size={13} />
+          <Icon icon={ArrowLeft} size={16} />
           بطاقة المؤسّسة الكاملة
         </Link>
       </div>

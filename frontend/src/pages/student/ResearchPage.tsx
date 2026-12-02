@@ -192,11 +192,11 @@ export default function StudentResearchPage() {
         actions={(
           <>
             <RouterLink to="/student/library" className="btn primary sm">
-              <Icon icon={BookMarked} size={13} />
+              <Icon icon={BookMarked} size={16} />
               المكتبة الإلكترونية
             </RouterLink>
             <RouterLink to="/student/courses" className="btn ghost sm">
-              <Icon icon={FileText} size={13} />
+              <Icon icon={FileText} size={16} />
               مقرّراتي الدراسية
             </RouterLink>
           </>
@@ -220,7 +220,7 @@ export default function StudentResearchPage() {
                 </div>
               </div>
               <button type="button" className="btn primary" onClick={openFreshUpload}>
-                <Icon icon={Upload} size={14} />
+                <Icon icon={Upload} size={16} />
                 رفع بحث جديد
               </button>
             </section>
@@ -397,7 +397,7 @@ function EmptyUpload({ onOpen }: { onOpen: () => void }) {
       illustration="empty-research"
       action={
         <button type="button" className="btn primary" onClick={onOpen}>
-          <Icon icon={Upload} size={14} />
+          <Icon icon={Upload} size={16} />
           رفع بحث جديد
         </button>
       }
@@ -454,7 +454,7 @@ function PaperRow({
             carry their action on the same line. */}
         <div className="r305rp-next r305rp-res-next">
           <span className="r305rp-eyebrow">
-            <Icon icon={isScanning && paper.status !== 'CHECKS_FAILED' ? ScanSearch : Sparkles} size={13} />
+            <Icon icon={isScanning && paper.status !== 'CHECKS_FAILED' ? ScanSearch : Sparkles} size={16} />
             {next.k}
           </span>
           <span className="r305rp-res-next-hint">{next.hint}</span>
@@ -465,7 +465,7 @@ function PaperRow({
                   the button mid-flight, a state jump with no pending
                   voice and no double-fire guard). */}
               <button type="button" className="btn outline" onClick={onScan} disabled={isScanning} aria-disabled={isScanning || undefined}>
-                <Icon icon={ScanSearch} size={14} />
+                <Icon icon={ScanSearch} size={16} />
                 {isScanning ? 'جارٍ بدء الفحص…' : 'ابدأ الفحص الآن'}
               </button>
             </div>
@@ -473,7 +473,7 @@ function PaperRow({
           {paper.status === 'CHECKS_FAILED' && (
             <div className="rs-row-actions">
               <button type="button" className="btn outline" onClick={onResubmit}>
-                <Icon icon={Upload} size={13} />
+                <Icon icon={Upload} size={16} />
                 رفع نسخة جديدة
               </button>
             </div>
@@ -491,7 +491,7 @@ function PaperRow({
         {(paper.status === 'GRADED' || paper.status === 'PUBLISHED') && paper.grade != null && (
           <div className="rs-row-grade">
             <div className="rs-row-grade-head">
-              <Icon icon={CheckCircle2} size={14} />
+              <Icon icon={CheckCircle2} size={16} />
               {/* R305-A7: the reviewer identity is the API's OWN data
                   (paper.reviewer) — shown when present, omitted when the
                   server sends none (nothing invented). */}
@@ -509,7 +509,7 @@ function PaperRow({
         {paper.status === 'CHECKS_FAILED' && (
           <div className="rs-row-alert" role="alert">
             <div className="rs-row-alert-title">
-              <Icon icon={AlertCircle} size={14} />
+              <Icon icon={AlertCircle} size={16} />
               تجاوز البحث الحدود التجريبية المسموح بها (محاكاة)
             </div>
           </div>
@@ -517,7 +517,7 @@ function PaperRow({
 
         {paper.status === 'PUBLISHED' && (
           <p className="rs-row-published" style={{ margin: 0 }}>
-            <Icon icon={Sparkles} size={13} />
+            <Icon icon={Sparkles} size={16} />
             تم نشر هذا البحث في مكتبة الجامعة.
           </p>
         )}
@@ -525,7 +525,7 @@ function PaperRow({
         {(paper.status === 'GRADED' || paper.status === 'PUBLISHED') && readerPath && (
           <div className="rs-row-actions">
             <RouterLink to={readerPath} className="btn outline">
-              <Icon icon={MessageSquare} size={13} />
+              <Icon icon={MessageSquare} size={16} />
               مراجعة البحث مع ملاحظات الأستاذ
             </RouterLink>
           </div>
@@ -747,7 +747,7 @@ function UploadModal({
         {file && (
           <>
             <div className="upload-file-field">
-              <Icon icon={FileText} size={14} className="text-muted" />
+              <Icon icon={FileText} size={16} className="text-muted" />
               <span className="upload-file-name" title={file.name}><bdi>{file.name}</bdi></span>
               <button
                 type="button"
@@ -755,7 +755,7 @@ function UploadModal({
                 onClick={removeFile}
                 disabled={isPending}
               >
-                <Icon icon={X} size={14} />
+                <Icon icon={X} size={16} />
                 إزالة الملف
               </button>
             </div>
@@ -764,7 +764,7 @@ function UploadModal({
                 re-uploading. */}
             {file === stagedFile && (
               <p className="text-sm text-subtle" role="note" style={{ marginBlockStart: 'calc(-1 * var(--sp-1))' }}>
-                <Icon icon={CheckCircle2} size={13} />{' '}
+                <Icon icon={CheckCircle2} size={16} />{' '}
                 الملف مرفوع بالفعل — إعادة المحاولة ستعيد استخدامه دون رفعه من جديد.
               </p>
             )}
@@ -806,7 +806,7 @@ function UploadModal({
           aria-disabled={isPending || undefined}
           onClick={submit}
         >
-          <Icon icon={Upload} size={14} />
+          <Icon icon={Upload} size={16} />
           {filePending ? 'جارٍ رفع الملف…' : isPending ? 'جارٍ الرفع…' : 'رفع البحث'}
         </button>
       </div>

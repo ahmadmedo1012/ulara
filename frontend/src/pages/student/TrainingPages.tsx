@@ -222,7 +222,7 @@ export default function TrainingCatalogPage() {
         aside={(
           <Link to="/achievements" className="btn ghost sm">
             عرض الإنجازات
-            <Icon icon={ChevronLeft} size={14} />
+            <Icon icon={ChevronLeft} size={16} />
           </Link>
         )}
         pad="none"
@@ -343,7 +343,7 @@ export function TrainingTrackPage() {
     return (
       <PageFrame>
         <Link to="/training" className="back-link">
-          <Icon icon={ChevronRight} size={14} />
+          <Icon icon={ChevronRight} size={16} />
           العودة إلى المسارات
         </Link>
         <ErrorState message="تعذَّر تحميل المسار" error={trackQ.error} onRetry={() => trackQ.refetch()} />
@@ -386,7 +386,7 @@ export function TrainingTrackPage() {
   return (
     <PageFrame>
       <Link to="/training" className="back-link">
-        <Icon icon={ChevronRight} size={14} />
+        <Icon icon={ChevronRight} size={16} />
         العودة إلى المسارات
       </Link>
 
@@ -422,7 +422,7 @@ export function TrainingTrackPage() {
           {enroll.isPending
             ? 'جارٍ البدء…'
             : !track.enrolled ? 'ابدأ المسار' : track.isCompleted ? 'مراجعة الدروس' : 'استكمل الدراسة'}
-          {!enroll.isPending && <Icon icon={ChevronLeft} size={14} />}
+          {!enroll.isPending && <Icon icon={ChevronLeft} size={16} />}
         </button>
       </div>
 
@@ -539,7 +539,7 @@ export function TrainingLessonPage() {
     return (
       <PageFrame>
         <Link to="/training" className="back-link">
-          <Icon icon={ChevronRight} size={14} />
+          <Icon icon={ChevronRight} size={16} />
           العودة إلى المسارات
         </Link>
         <ErrorState message="تعذَّر تحميل الدرس" error={trackQ.error} onRetry={() => trackQ.refetch()} />
@@ -608,7 +608,7 @@ export function TrainingLessonPage() {
   return (
     <PageFrame>
       <Link to={`/training/${track.slug}`} className="back-link">
-        <Icon icon={ChevronRight} size={14} />
+        <Icon icon={ChevronRight} size={16} />
         {/* r183-B6 (A4 P3-6): the back-link family's unified grammar —
             «العودة إلى X» (this was the bare-title variant). */}
         العودة إلى {track.title}
@@ -722,7 +722,7 @@ export function TrainingLessonPage() {
               onClick={() => navigate(`/training/${track.slug}/lesson/${next.id}`)}
             >
               الدرس التالي
-              <Icon icon={ChevronLeft} size={14} />
+              <Icon icon={ChevronLeft} size={16} />
             </button>
           )}
         </div>
@@ -801,7 +801,7 @@ export function AchievementsPage() {
                 className={`tab${tab === t.key ? ' on' : ''}`}
                 onClick={() => setTab(t.key)}
               >
-                <Icon icon={t.icon} size={13} /> {t.label}
+                <Icon icon={t.icon} size={16} /> {t.label}
               </button>
             ))}
           </div>

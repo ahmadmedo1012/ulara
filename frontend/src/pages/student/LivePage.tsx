@@ -125,11 +125,11 @@ export default function LivePage() {
           <>
             {headerStatus}
             <Link to="/student/webinars" className="btn primary sm">
-              <Icon icon={Video} size={13} />
+              <Icon icon={Video} size={16} />
               الندوات وورش العمل
             </Link>
             <Link to="/student/labs" className="btn ghost sm">
-              <Icon icon={FlaskConical} size={13} />
+              <Icon icon={FlaskConical} size={16} />
               المعامل الافتراضية
             </Link>
           </>

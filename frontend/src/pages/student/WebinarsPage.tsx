@@ -151,7 +151,7 @@ export default function WebinarsPage() {
                     /* The ONE pulse on the page — LIVE rows only */
                     <span className="webinar-live-dot" aria-hidden />
                   ) : (
-                    <span className="webinar-row-icon" aria-hidden><Icon icon={Clock} size={14} /></span>
+                    <span className="webinar-row-icon" aria-hidden><Icon icon={Clock} size={16} /></span>
                   )}
                   <div className="webinar-row-body">
                     <div className="webinar-row-title" title={s.title}>{s.title}</div>
@@ -204,7 +204,7 @@ export default function WebinarsPage() {
               زر «سأحضر» للتأكيد.
             </p>
             <Link to="/community" className="btn primary sm">
-              <Icon icon={ArrowLeft} size={13} />
+              <Icon icon={ArrowLeft} size={16} />
               فتح المجتمع
             </Link>
           </div>
@@ -217,7 +217,7 @@ export default function WebinarsPage() {
               جلسات البثّ المباشر الخاصّة بمقرّراتك مع التسجيلات بعد الجلسة.
             </p>
             <Link to="/student/live" className="btn primary sm">
-              <Icon icon={ArrowLeft} size={13} />
+              <Icon icon={ArrowLeft} size={16} />
               فتح صفحة البثّ
             </Link>
           </div>

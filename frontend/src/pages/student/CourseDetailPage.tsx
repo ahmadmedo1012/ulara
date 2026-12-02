@@ -173,7 +173,7 @@ export default function CourseDetailPage() {
       <div className="r319s-page">
       <PageFrame width="default">
         <Link to="/student/courses" className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
-          <Icon icon={ChevronRight} size={13} />
+          <Icon icon={ChevronRight} size={16} />
           العودة إلى مقرراتي
         </Link>
         <ErrorState error={error} onRetry={() => refetch()} />
@@ -366,11 +366,11 @@ export default function CourseDetailPage() {
         {nextLec ? (
           <div className="course-continue-next flex flex-col items-start gap-1">
             <Link to={`/student/lectures/${nextLec.id}`} className="btn primary" title={nextLec.title}>
-              <Icon icon={Play} size={13} />
+              <Icon icon={Play} size={16} />
               التالي: المحاضرة <bdi>{nextLec.ordinal}</bdi>
               {/* ChevronLeft = the RTL forward direction (matches
                   the player's next-lecture button). */}
-              <Icon icon={ChevronLeft} size={13} />
+              <Icon icon={ChevronLeft} size={16} />
             </Link>
             <div
               className="course-hero-progress-note text-sm text-muted"
@@ -388,7 +388,7 @@ export default function CourseDetailPage() {
           /* R359 (colour law): the done badge joins the flat hairline
              flag register — words + tone ink, no tinted pill. */
           <span className="sg-flag" data-tone="positive">
-            <Icon icon={CheckCircle2} size={13} aria-hidden="true" />
+            <Icon icon={CheckCircle2} size={16} aria-hidden="true" />
             أنهيت محاضرات المقرّر
           </span>
         ) : null}

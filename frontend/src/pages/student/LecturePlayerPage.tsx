@@ -401,7 +401,7 @@ export default function LecturePlayerPage() {
       <div className="r321p-page">
       <PageFrame width="default">
         <Link to="/student/courses" className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
-          <Icon icon={ChevronRight} size={13} />
+          <Icon icon={ChevronRight} size={16} />
           العودة إلى مقرراتي
         </Link>
         <ErrorState error={error} onRetry={() => refetch()} />
@@ -550,7 +550,7 @@ export default function LecturePlayerPage() {
       <Link to={`/student/courses/${data.offering.id}`} className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
         {/* ChevronRight = the RTL back direction (mirrors auth-back-home
             and DocumentViewerPage); ChevronLeft pointed "forward". */}
-        <Icon icon={ChevronRight} size={13} />
+        <Icon icon={ChevronRight} size={16} />
         {data.offering.course.name}
       </Link>
 
@@ -725,7 +725,7 @@ export default function LecturePlayerPage() {
               className="btn ghost sm stu-panel-jump"
               onClick={jumpToContents}
             >
-              <Icon icon={ListVideo} size={13} />
+              <Icon icon={ListVideo} size={16} />
               الفصول ونقاط التفاعل
             </button>
           )}
@@ -826,7 +826,7 @@ export default function LecturePlayerPage() {
                 className="btn primary sm"
                 onClick={() => openCheckpoint(firstUnansweredCheckpoint)}
               >
-                <Icon icon={AlertCircle} size={13} />
+                <Icon icon={AlertCircle} size={16} />
                 إلى نقطة التفاعل التالية
               </button>
             </div>
@@ -854,18 +854,18 @@ export default function LecturePlayerPage() {
               }}
             >
               <span className="flex items-center gap-2">
-                <Icon icon={CheckCircle2} size={14} />
+                <Icon icon={CheckCircle2} size={16} />
                 أنهيت هذه المحاضرة{checkpointsTotal > 0 ? ' — ونقاط تفاعلها كلّها مُجابة' : ''}.
               </span>
               {nextLec ? (
                 <Link to={`/student/lectures/${nextLec.id}`} className="btn sm">
                   المحاضرة التالية · <bdi>{nextLec.ordinal}</bdi>
-                  <Icon icon={ChevronLeft} size={13} />
+                  <Icon icon={ChevronLeft} size={16} />
                 </Link>
               ) : (
                 <Link to={`/student/courses/${data.offering.id}`} className="btn sm">
                   عُد إلى المقرّر
-                  <Icon icon={ChevronLeft} size={13} />
+                  <Icon icon={ChevronLeft} size={16} />
                 </Link>
               )}
             </div>
@@ -877,12 +877,12 @@ export default function LecturePlayerPage() {
           <nav className="lecture-nav flex flex-wrap items-center justify-between gap-2" aria-label="التنقّل بين محاضرات المقرّر">
             {prevLec ? (
               <Link to={`/student/lectures/${prevLec.id}`} className="btn ghost">
-                <Icon icon={ChevronRight} size={14} />
+                <Icon icon={ChevronRight} size={16} />
                 المحاضرة السابقة
               </Link>
             ) : (
               <button type="button" className="btn ghost" disabled aria-disabled="true">
-                <Icon icon={ChevronRight} size={14} />
+                <Icon icon={ChevronRight} size={16} />
                 المحاضرة السابقة
               </button>
             )}
@@ -893,17 +893,17 @@ export default function LecturePlayerPage() {
                 onAnimationEnd={() => setPulseNext(false)}
               >
                 المحاضرة التالية · <bdi>{nextLec.ordinal}</bdi>
-                <Icon icon={ChevronLeft} size={14} />
+                <Icon icon={ChevronLeft} size={16} />
               </Link>
             ) : siblingsLoading ? (
               <button type="button" className="btn primary lecture-nav-next" disabled aria-disabled="true">
                 المحاضرة التالية
-                <Icon icon={ChevronLeft} size={14} />
+                <Icon icon={ChevronLeft} size={16} />
               </button>
             ) : (
               <Link to={`/student/courses/${data.offering.id}`} className="btn primary lecture-nav-next">
                 عُد إلى المقرّر
-                <Icon icon={ChevronLeft} size={14} />
+                <Icon icon={ChevronLeft} size={16} />
               </Link>
             )}
           </nav>
@@ -983,7 +983,7 @@ export default function LecturePlayerPage() {
                           aria-hidden
                           style={{ color: answered ? 'var(--success-ink)' : 'var(--warning-ink)' }}
                         >
-                          <Icon icon={answered ? CheckCircle2 : AlertCircle} size={14} />
+                          <Icon icon={answered ? CheckCircle2 : AlertCircle} size={16} />
                         </span>
                       </button>
                     );
@@ -1030,7 +1030,7 @@ export default function LecturePlayerPage() {
                           style={isWatched ? { color: 'var(--success-ink)' } : undefined}
                         >
                           {isWatched ? (
-                            <Icon icon={CheckCircle2} size={14} />
+                            <Icon icon={CheckCircle2} size={16} />
                           ) : isActive ? (
                             <Icon icon={Play} size={12} />
                           ) : null}
@@ -1192,7 +1192,7 @@ export default function LecturePlayerPage() {
           {revealResult && (
             <div className={`checkpoint-result ${revealResult.correct ? 'correct' : 'incorrect'}`} role="status">
               <div className="flex items-center gap-2">
-                <Icon icon={revealResult.correct ? CheckCircle2 : XCircle} size={14} />
+                <Icon icon={revealResult.correct ? CheckCircle2 : XCircle} size={16} />
                 <strong>{revealResult.correct ? 'إجابة صحيحة!' : 'ليست الإجابة الصحيحة.'}</strong>
               </div>
               {revealResult.explanation && (

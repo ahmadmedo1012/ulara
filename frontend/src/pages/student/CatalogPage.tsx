@@ -192,7 +192,7 @@ export default function CatalogPage() {
           (the SubmitAssignmentModal done-banner grammar, R305: the
           .r305c-note anatomy lives in the family sheet, tokens only). */}
       <div role="note" className="r305c-note">
-        <span><Icon icon={Info} size={15} /></span>
+        <span><Icon icon={Info} size={16} /></span>
         <span>التسجيل في المقرّرات يتم عبر مكتب المسجل العام — تواصل مع مؤسستك.</span>
       </div>
 
@@ -220,7 +220,7 @@ export default function CatalogPage() {
         {/* The sheet's own toolbar — the LibraryPage GlobalSearch
             grammar: aria-label, × clear while the field carries text. */}
         <div className={`topbar-search${q ? ' has-clear' : ''}`} style={{ maxWidth: 360, marginBlockEnd: 'var(--sp-4)' }}>
-          <span className="topbar-search-icon"><Icon icon={Search} size={14} /></span>
+          <span className="topbar-search-icon"><Icon icon={Search} size={16} /></span>
           <input
             type="text"
             placeholder="ابحث باسم المقرّر أو رمزه…"
@@ -293,7 +293,7 @@ export default function CatalogPage() {
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     aria-label="الصفحة السابقة"
                   >
-                    <Icon icon={ChevronRight} size={14} /> السابق
+                    <Icon icon={ChevronRight} size={16} /> السابق
                   </button>
                   <button
                     type="button"
@@ -302,7 +302,7 @@ export default function CatalogPage() {
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     aria-label="الصفحة التالية"
                   >
-                    التالي <Icon icon={ChevronLeft} size={14} />
+                    التالي <Icon icon={ChevronLeft} size={16} />
                   </button>
                 </div>
               </div>

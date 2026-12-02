@@ -196,11 +196,11 @@ export default function ProfilePage() {
         actions={(
           <>
             <Link to="/achievements" className="btn primary sm">
-              <Icon icon={Trophy} size={13} />
+              <Icon icon={Trophy} size={16} />
               الإنجازات والشهادات
             </Link>
             <Link to="/settings" className="btn ghost sm">
-              <Icon icon={UserCog} size={13} />
+              <Icon icon={UserCog} size={16} />
               إعدادات الحساب
             </Link>
           </>
@@ -338,7 +338,7 @@ export default function ProfilePage() {
           </div>
           {profile.isError && (
             <div className="fact-error" role="status">
-              <Icon icon={AlertCircle} size={13} />
+              <Icon icon={AlertCircle} size={16} />
               <span>تعذّر تحميل بياناتك الدراسية من الخادم — الحقول أعلاه تُعرض “—” حتّى يعود الاتصال.</span>
               <button type="button" className="btn ghost sm" onClick={() => profile.refetch()}>
                 إعادة المحاولة
@@ -397,7 +397,7 @@ export default function ProfilePage() {
                         )}
                         {savedKey === l.key && (
                           <span className="profile-link-saved" role="status">
-                            <Icon icon={CheckCircle2} size={13} />
+                            <Icon icon={CheckCircle2} size={16} />
                             تم الحفظ في متصفّحك
                           </span>
                         )}
