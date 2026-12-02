@@ -247,7 +247,7 @@ function NotificationPanelContent({
           onClick={onClose}
           aria-label="إغلاق"
         >
-          <Icon icon={X} size={14} />
+          <Icon icon={X} size={16} />
         </button>
       </div>
     </header>
@@ -280,7 +280,7 @@ function NotificationPanelContent({
           <div className="notif-empty-icon"><Icon icon={AlertTriangle} size={20} /></div>
           <p className="notif-empty-text">تعذّر تحميل الإشعارات</p>
           <button type="button" className="btn ghost sm" onClick={() => void listQ.refetch()}>
-            <Icon icon={RefreshCw} size={13} />
+            <Icon icon={RefreshCw} size={16} />
             <span>إعادة المحاولة</span>
           </button>
         </div>
@@ -306,7 +306,7 @@ function NotificationPanelContent({
               onClick={() => onItemClick(n)}
             >
               <span className="notif-item-icon">
-                <Icon icon={IconCmp} size={14} />
+                <Icon icon={IconCmp} size={16} />
               </span>
               <span className="notif-item-body">
                 <span className="notif-item-title">{n.title}</span>
@@ -330,7 +330,7 @@ function NotificationPanelContent({
           re-fires the bulk POST without losing panel state. */}
       {markAllRead.isError && (
         <div className="form-feedback fail" role="alert" style={{ margin: 'var(--sp-3) var(--sp-4)' }}>
-          <Icon icon={X} size={14} />
+          <Icon icon={X} size={16} />
           <span className="flex-1">تعذَّر تعليم الإشعارات كمقروءة — تحقّق من اتصالك ثم أعد المحاولة.</span>
           <button
             type="button"

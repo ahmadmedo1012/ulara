@@ -88,7 +88,7 @@ function StudentXpChip() {
   if (totalXp === undefined) {
     return (
       <span className="topbar-xp topbar-xp-loading" aria-hidden="true">
-        <Icon icon={Sparkles} size={14} />
+        <Icon icon={Sparkles} size={16} />
         …
       </span>
     );
@@ -102,7 +102,7 @@ function StudentXpChip() {
       title={`رصيدك: ${label} — افتح صفحة الإنجازات`}
       aria-label={`${label} — افتح صفحة الإنجازات`}
     >
-      <Icon icon={Sparkles} size={14} />
+      <Icon icon={Sparkles} size={16} />
       {label}
     </button>
   );
@@ -166,7 +166,7 @@ function InstitutionChip() {
   if (memberships.length <= 1) {
     return (
       <span className="topbar-scope" title={`المؤسسة الحالية: ${currentInstitution!.name}`}>
-        <Icon icon={Building2} size={13} />
+        <Icon icon={Building2} size={16} />
         {currentInstitution!.name}
       </span>
     );
@@ -197,7 +197,7 @@ function InstitutionChip() {
            carry the unread-urgency signal, the settled chip must not. */
         data-context-lost={contextLost ? 'true' : undefined}
       >
-        <Icon icon={Building2} size={14} />
+        <Icon icon={Building2} size={16} />
         <span className="hide-on-mobile">
           {contextLost ? 'اختر مؤسستك' : currentInstitution!.name}
         </span>
@@ -218,7 +218,7 @@ function InstitutionChip() {
               disabled={isCurrent || selectInstitution.isPending}
               onSelect={() => switchMembership(membership)}
             >
-              <Icon icon={Building2} size={14} />
+              <Icon icon={Building2} size={16} />
               <span className="topbar-inst-name">{membership.name}</span>
               <span className="topbar-inst-role">{ROLE_LABELS[membership.role] ?? membership.role}</span>
             </DropdownItem>
@@ -434,7 +434,7 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
             >
               {profilePath && (
                 <DropdownItem onSelect={() => { setMenuOpen(false); navigate(profilePath); }}>
-                  <Icon icon={UserIcon} size={14} />
+                  <Icon icon={UserIcon} size={16} />
                   ملفي الشخصي
                 </DropdownItem>
               )}
@@ -442,14 +442,14 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
                   open (aria-expanded stuck true) while the sibling
                   items closed — match their behavior. */}
               <DropdownItem onSelect={() => { setMenuOpen(false); setThemeMode(resolved === 'dark' ? 'light' : 'dark'); }}>
-                <Icon icon={resolved === 'dark' ? Sun : Moon} size={14} />
+                <Icon icon={resolved === 'dark' ? Sun : Moon} size={16} />
                 {resolved === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
               </DropdownItem>
               {/* r351 A2 (Q1f): the feedback seat — the floating FAB is
                   retired; the sheet opens from here and from the ⌘K
                   palette (feedbackSeat.ts owns the channel). */}
               <DropdownItem onSelect={() => { setMenuOpen(false); openFeedback(); }}>
-                <Icon icon={MessageSquarePlus} size={14} />
+                <Icon icon={MessageSquarePlus} size={16} />
                 أبلغ عن مشكلة
               </DropdownItem>
               <DropdownSeparator />
@@ -467,7 +467,7 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
                 disabled={logoutM.isPending}
                 onSelect={() => { setMenuOpen(false); logoutM.mutate(undefined, { onSettled: () => navigate('/auth', { replace: true }) }); }}>
                 <span className="topbar-user-logout" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)', color: 'var(--c-rose-deep)' }}>
-                  <Icon icon={LogOut} size={14} />
+                  <Icon icon={LogOut} size={16} />
                   تسجيل الخروج
                 </span>
               </DropdownItem>

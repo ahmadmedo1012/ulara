@@ -330,7 +330,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
         className={`topbar-search${query ? ' has-clear' : ' has-shortcut'}`}
         onClick={() => setOpen(true)}
       >
-        <span className="topbar-search-icon"><Icon icon={Search} size={14} /></span>
+        <span className="topbar-search-icon"><Icon icon={Search} size={16} /></span>
         <input
           ref={inputRef}
           type="text"
@@ -793,7 +793,7 @@ export function CommandPaletteBody({ onClose }: { onClose: () => void }) {
         onClick={() => action.run()}
       >
         <span className="search-row-icon cmd-row-icon">
-          <Icon icon={action.icon} size={15} />
+          <Icon icon={action.icon} size={16} />
         </span>
         <span className="search-row-body">
           <span className="search-row-title" title={action.label}>{action.label}</span>

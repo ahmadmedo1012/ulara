@@ -274,7 +274,7 @@ export function Sidebar() {
             aria-label={sidebarCollapsed ? 'توسعة القائمة' : 'طيّ القائمة'}
             title={sidebarCollapsed ? 'توسعة القائمة (Ctrl+B)' : 'طيّ القائمة (Ctrl+B)'}
           >
-            <Icon icon={sidebarCollapsed ? ChevronsLeft : ChevronsRight} size={14} />
+            <Icon icon={sidebarCollapsed ? ChevronsLeft : ChevronsRight} size={16} />
           </button>
           {/* Mobile: explicit close button (always visible inside drawer) */}
           <button
@@ -485,7 +485,7 @@ export function Sidebar() {
                 onClick={() => startOnboarding({ replay: true })}
                 aria-label="إعادة عرض الجولة"
               >
-                <Icon icon={Compass} size={14} />
+                <Icon icon={Compass} size={16} />
               </button>
             </Tooltip>
           ) : (
@@ -496,7 +496,7 @@ export function Sidebar() {
             title="إعادة عرض الجولة"
             aria-label="إعادة عرض الجولة"
           >
-            <Icon icon={Compass} size={14} />
+            <Icon icon={Compass} size={16} />
             <span>عرض الجولة</span>
           </button>
           )}
