@@ -732,6 +732,11 @@
     --shadow-lg: var(--shadow-pop);
     --shadow-xl: var(--shadow-modal);
     --shadow-2xl: var(--shadow-modal);
+    /* r387 H — the three elevation tiers (+ --shadow-signal accent). Render-neutral:
+       each tier points at the rung it already is. New code uses these names only. */
+    --shadow-subtle: var(--elev-1);
+    --shadow-raised: var(--shadow-card);
+    --shadow-overlay: var(--shadow-pop);
     --shadow-mockup: 0 32px 80px -28px color-mix(in srgb, var(--black) 34%, transparent);
     /* r369 — the ONE reward-shadow: a soft amber glow under the star/pill
        surfaces (the brief's «soft coloured shadow»). */
@@ -909,6 +914,11 @@
     --shadow-lg: var(--shadow-pop);
     --shadow-xl: var(--shadow-modal);
     --shadow-2xl: var(--shadow-modal);
+    /* r387 H — the three elevation tiers (+ --shadow-signal accent). Render-neutral:
+       each tier points at the rung it already is. New code uses these names only. */
+    --shadow-subtle: var(--elev-1);
+    --shadow-raised: var(--shadow-card);
+    --shadow-overlay: var(--shadow-pop);
     --shadow-mockup: 0 32px 80px -28px color-mix(in srgb, var(--black) 70%, transparent);
     --shadow-signal: 0 12px 30px -10px color-mix(in srgb, var(--gold) 42%, transparent);
 
