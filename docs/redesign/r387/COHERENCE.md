@@ -108,6 +108,8 @@ eyes-first per patch): patch 25 (13px -> --lh-base): bottom nav ~4px taller at 3
 (accepted). patch 27 (16.56px -> --lh-base): /auth /login /register +13px, /colleges
 +37px at 1440 / +38px at 390, / home 390 +7px (accepted).
 
+Patch 28 (32px line-height step to `--lh-snug`: h3 base, `.pf-section-title`, `.vision-h2`, brand word, landing numerals). Side effects recorded: home 390 -43px, step-n cards -8 to -13px, wallet/slide rows -4 to -13px; `--fs-h3` is 20px at 390 and 32px at 1440, so the 20px h3 at 390 moves too. Not verified: landing numerals in dark (line-height is theme-independent).
+
 ## NOT done (owner decision or out of lane)
 - Icon ties 18 (24 uses), 22 (9 uses): equidistant between 16/20/24 steps, untouched.
 - Control height 46px (`.w369-arrow`, `r369.css:2805`): equidistant between 44 and 48, untouched.
