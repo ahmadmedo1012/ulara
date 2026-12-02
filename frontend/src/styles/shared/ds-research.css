@@ -756,6 +756,37 @@
   }
 
   /* ── D7 · the sidebar — conversations + suggestions as lists ────── */
+  .r305rp .ai-conv-row {
+    flex-wrap: nowrap;
+    padding-inline: var(--sp-3);
+  }
+  .r305rp .ai-conv-open {
+    position: relative;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .r305rp .ai-conv-open .ai-current-dot {
+    position: absolute;
+    inset-inline-start: calc(var(--sp-3) * -1);
+    inset-block-start: var(--sp-2);
+  }
+  .r305rp .ai-conv-title {
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+  }
+  .r305rp .ai-conv-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    flex: none;
+  }
 
   /* ── D8 · mobile — thumb reach, no horizontal overflow ──────────── */
   @media (max-width: 760px) {
