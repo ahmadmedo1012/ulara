@@ -1343,14 +1343,14 @@ a.comp-card {
   min-inline-size: 0;
 }
 @media (max-width: 767px) {
-  .pf-row-line:has(> .pf-row-trailing > .cp-trail) {
+  .pf-row-line:has(> .pf-row-trailing > :is(.cp-trail, .cp-rsvp)) {
     flex-wrap: wrap;
     row-gap: var(--sp-2);
   }
-  .pf-row-line:has(> .pf-row-trailing > .cp-trail) > .pf-row-main {
+  .pf-row-line:has(> .pf-row-trailing > :is(.cp-trail, .cp-rsvp)) > .pf-row-main {
     flex: 1 1 100%;
   }
-  .pf-row-line:has(> .pf-row-trailing > .cp-trail) > .pf-row-trailing {
+  .pf-row-line:has(> .pf-row-trailing > :is(.cp-trail, .cp-rsvp)) > .pf-row-trailing {
     flex-basis: 100%;
     margin-inline-start: 0;
   }
