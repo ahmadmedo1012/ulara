@@ -750,6 +750,36 @@
   .lib-book-detail-row { display: flex; align-items: baseline; gap: var(--sp-3); }
   .lib-book-detail-k { flex: 0 0 calc(var(--sp-8) * 3); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text-muted); }
   .lib-book-detail-v { flex: 1 1 auto; min-inline-size: 0; color: var(--text); }
+  /* r387 H69: thumb-card (Catalog, Mooc, Labs) — the card frame, image
+     well, body, title, sub, meta row and the Mooc meta line had no rules:
+     each card read as bare lines with the icon floating above. */
+  .thumb-card {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    overflow: clip;
+  }
+  .thumb-card-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    block-size: calc(var(--sp-8) * 2);
+    background: color-mix(in srgb, var(--course-tint, var(--accent)) 10%, var(--surface-2));
+    color: var(--course-tint, var(--accent-ink));
+  }
+  .thumb-card-image > span { display: inline-flex; }
+  .thumb-card-body { display: flex; flex-direction: column; gap: var(--sp-2); flex: 1 1 auto; padding: var(--sp-4); min-inline-size: 0; }
+  .thumb-card-title { font-weight: var(--fw-semibold); color: var(--text); overflow-wrap: anywhere; }
+  .thumb-card-sub { font-size: var(--fs-sm); color: var(--text-muted); }
+  .thumb-card-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--text-muted); }
+  .thumb-card-count { color: var(--text-muted); }
+  .mooc-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-sm); color: var(--text-muted); }
+  .mooc-card-meta > span { display: inline-flex; align-items: center; gap: var(--sp-1); }
+  .mooc-cta { margin-block-start: var(--sp-3); }
   /* destination tiles (was inline-styled) */
   /* r152i (A3): 680→640 — joins the dominant phone band (nothing else
      uses 680; nearest ladder rungs are 640/768). */
