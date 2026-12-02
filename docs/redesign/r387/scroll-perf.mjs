@@ -14,6 +14,7 @@ const routes = [];
 if (ri >= 0) for (let k = ri + 1; k < a.length && !a[k].startsWith('--'); k++) routes.push(a[k]);
 if (!routes.length) routes.push('/');
 const devices = {
+  desktop1440: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: true },
   pixel7: { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true,
     userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36' },
   iphone13: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
