@@ -115,18 +115,21 @@ async function main() {
   const report = { generated: new Date().toISOString(), widths: WIDTHS, sets: SETS };
   const findings = { offToken: [], pureBW: [], warmCool: [], seatDupes: [] };
   for (const theme of ['light', 'dark']) {
-    const sl = Object.entries(seats[theme] || {}).map(([n, c]) => { const p = parseRgb(c); return p && p.a === 1 ? { n, c, lab: oklab(p.rgb) } : null; }).filter(Boolean);
+    // seats of BOTH themes count: dark surfaces (preloader, phone mock) legitimately sit inside light pages
+    const sl = [...Object.entries(seats.dark || {}), ...Object.entries(seats.light || {})].map(([n, c]) => { const p = parseRgb(c); return p && p.a === 1 ? { n, c, lab: oklab(p.rgb) } : null; }).filter(Boolean);
     const uniq = new Map(); for (const s of sl) { const k = s.c; (uniq.get(k) || uniq.set(k, []).get(k)).push(s.n); }
     const seatList = [...uniq.entries()].map(([c, names]) => ({ c, names, lab: oklab(parseRgb(c).rgb) }));
-    for (let i = 0; i < seatList.length; i++) for (let j = i + 1; j < seatList.length; j++) { const d = dE(seatList[i].lab, seatList[j].lab); if (d > 0 && d < 3) findings.seatDupes.push({ theme, a: seatList[i].names[0], b: seatList[j].names[0], dE: +d.toFixed(2) }); }
+    const own = Object.values(seats[theme] || {}).map(parseRgb).filter(p => p && p.a === 1); const ownNames = {}; for (const [n, c] of Object.entries(seats[theme] || {})) (ownNames[c] ??= []).push(n);
+    const ownList = Object.keys(ownNames).map(c => ({ c, names: ownNames[c], lab: oklab(parseRgb(c).rgb) })).filter(x => parseRgb(x.c).a === 1);
+    for (let i = 0; i < ownList.length; i++) for (let j = i + 1; j < ownList.length; j++) { const d = dE(ownList[i].lab, ownList[j].lab); if (d > 0 && d < 3) findings.seatDupes.push({ theme, a: ownList[i].names[0], b: ownList[j].names[0], dE: +d.toFixed(2) }); }
     const used = agg.C['@' + theme] || {};
     for (const [k, n] of Object.entries(used)) {
       const [kind, css] = k.split('|'); const p = parseRgb(css); if (!p) continue;
       const lab = oklab(p.rgb); const {h, c} = hueC(lab);
       let best = { d: 1e9, n: '' }; for (const s of seatList) { const d = dE(lab, s.lab); if (d < best.d) best = { d, n: s.names[0] }; }
       if (best.d > 3 && p.a > 0.02) findings.offToken.push({ theme, kind, css, count: n, nearestSeat: best.n, dE: +best.d.toFixed(1) });
-      if (kind !== 'shadow' && p.a >= 0.5 && ((p.rgb.every(v => v === 0)) || p.rgb.every(v => v === 255))) findings.pureBW.push({ theme, kind, css, count: n });
-      if (kind !== 'shadow' && c > 0.03 && h > 190 && h < 300) findings.warmCool.push({ theme, kind, css, hue: Math.round(h), chroma: +c.toFixed(3), count: n });
+      if (kind !== 'shadow' && p.a >= 0.5 && ((p.rgb.every(v => v === 0)) || p.rgb.every(v => v === 255))) findings.pureBW.push({ theme, kind, css, count: n, tokenSeat: seatList.some(s => s.c === css && s.names.some(x => /^--(white|black)$/.test(x))) });
+      if (kind !== 'shadow' && c > 0.03 && h > 190 && h < 265) findings.warmCool.push({ theme, kind, css, hue: Math.round(h), chroma: +c.toFixed(3), count: n });
     }
   }
   for (const f of ['offToken', 'pureBW', 'warmCool']) findings[f].sort((a, b) => b.count - a.count);
@@ -142,8 +145,8 @@ async function main() {
   writeFileSync(join(OUT, 'harmony.json'), JSON.stringify(report, null, 2));
   const md = ['# harmony-audit', '', '```json', JSON.stringify(report.counts, null, 2), '```', '',
     '## off-token colours (top 25)', ...findings.offToken.slice(0, 25).map(f => `- ${f.theme} ${f.kind} ${f.css} x${f.count} -> ${f.nearestSeat} dE ${f.dE}`),
-    '', '## pure black/white', ...findings.pureBW.slice(0, 25).map(f => `- ${f.theme} ${f.kind} ${f.css} x${f.count}`),
-    '', '## cool-hue (190-300deg) non-shadow colours', ...findings.warmCool.slice(0, 25).map(f => `- ${f.theme} ${f.kind} ${f.css} hue ${f.hue} x${f.count}`),
+    '', '## pure black/white', ...findings.pureBW.slice(0, 25).map(f => `- ${f.theme} ${f.kind} ${f.css} x${f.count}${f.tokenSeat ? ' (= --white/--black seat)' : ''}`),
+    '', '## cool-hue (190-265deg, indigo ink at ~285 excluded) non-shadow colours', ...findings.warmCool.slice(0, 25).map(f => `- ${f.theme} ${f.kind} ${f.css} hue ${f.hue} x${f.count}`),
     '', '## near-duplicate seats (dE<3)', ...findings.seatDupes.slice(0, 40).map(f => `- ${f.theme} ${f.a} ~ ${f.b} dE ${f.dE}`)].join('\n');
   writeFileSync(join(OUT, 'harmony.md'), md);
   console.log(JSON.stringify(report.counts));

@@ -36,3 +36,24 @@ Note: font-size counts are fluid-resolved (the fluid ladder yields different px 
 Pixel diff vs before (28 frames, reduced motion): 0 px changed on 12 frames; the other 16 change <= 284 px each (corner pixels of 80 formerly-10px elements).
 
 NEXT: classify control heights >48 (buttons that are cards) vs real controls; map off-token list to seats.
+
+
+## AFTER (patches 1-5 + instrument corrections, same command, clean+stress, 390+1440)
+| metric | before | after |
+|---|---|---|
+| distinct font-size (resolved) | 34 | 32 |
+| radius | 8 | 7 |
+| box-shadow strings | 14 | 13 |
+| off-token colours | 26 | 4 |
+| cool-hue (190-265 deg) colours | 78 | 11 |
+
+Instrument corrections (not product changes): (1) seats of BOTH themes count as token
+seats (dark surfaces sit inside light pages: preloader, phone mock); the 26 -> 4 drop is
+this, not a code change. (2) the cool flag excludes the indigo ink (hue ~285); the 11 left
+are the `--c-sky-*` seat family (hue 237-252), a token set, not leaks.
+Remaining 4 off-token = 2 colours (#0f766e, #6d28d9) on teacher-dashboard avatars: user
+data (`avatarColor` from the fixture/DB), not a code colour.
+Pure black/white (7): all equal the `--white`/`--black` seats; `rgb(0,0,0)` svg fill x64 per
+theme = SVG default fill on stroke-only shapes (to trace per component, not changed).
+Near-duplicate seats (dE < 3, within a theme) = 54: mostly the pastel `*-bg` tint family
+and neutral steps 0/50/100 (dE 0.45-2.95). No merge made: names are the mobile contract.
