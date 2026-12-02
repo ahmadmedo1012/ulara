@@ -383,7 +383,18 @@ export function AppShell({ children }: { children?: ReactNode }) {
     const el = contentRef.current;
     if (!el) return;
     let raf = 0;
+    /* r387 P: `.is-scrolling` on the scroller while it moves (and 160ms
+     * after); the ambient infinite loops (owner live pulse / health dots)
+     * pause under it, so style work for them is off the scroll frames and
+     * they resume from the same phase. Toggled only on start/stop. */
+    let scrollingTimer = 0;
+    const markScrolling = () => {
+      if (!el.classList.contains('is-scrolling')) el.classList.add('is-scrolling');
+      window.clearTimeout(scrollingTimer);
+      scrollingTimer = window.setTimeout(() => el.classList.remove('is-scrolling'), 160);
+    };
     const onScroll = () => {
+      markScrolling();
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         /* r387 P: a DOM class toggle, not React state. The state version
@@ -398,6 +409,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
     return () => {
       el.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(raf);
+      window.clearTimeout(scrollingTimer);
+      el.classList.remove('is-scrolling');
     };
   }, []);
 

@@ -346,6 +346,17 @@
   pointer-events: none;
 }
 
+/* r387 P: the ambient loops hold still while the shell scroller moves
+   (AppShell toggles .is-scrolling on it); paused, not reset, so they
+   resume from the same phase. Reduced motion is unchanged (no
+   animation to pause there). */
+.is-scrolling .owner-health-dot.green,
+.is-scrolling .owner-health-dot.green::after,
+.is-scrolling .owner-live-pulse,
+.is-scrolling .owner-live-pulse::after {
+  animation-play-state: paused;
+}
+
 @keyframes ulara-heartbeat {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.06); }
