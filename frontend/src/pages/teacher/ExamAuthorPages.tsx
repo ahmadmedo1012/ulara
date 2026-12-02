@@ -354,7 +354,7 @@ const EXAM_STATUS_FLAG_TONE: Record<ExamStatusFE, 'signal' | 'positive' | 'dange
 function TemplateStatusBadge({ status }: { status: ExamStatusFE }) {
   return (
     <span className="sg-flag" data-tone={EXAM_STATUS_FLAG_TONE[status]}>
-      <Icon icon={EXAM_STATUS_ICON[status]} size={11} />
+      <Icon icon={EXAM_STATUS_ICON[status]} size={16} />
       {EXAM_STATUS_LABEL[status]}
     </span>
   );
@@ -867,7 +867,7 @@ function PublishButton({
           disabled
           aria-describedby="publish-gate-reason"
         >
-          <Icon icon={Send} size={12} /> نشر
+          <Icon icon={Send} size={16} /> نشر
         </Button>
         <span
           id="publish-gate-reason"
@@ -892,7 +892,7 @@ function PublishButton({
            row, where publishing is exactly what is available. */
         title="النشر يعرض الاختبار للطلاب حسب نطاقه ولا يمكن التراجع عنه"
       >
-        <Icon icon={Send} size={12} /> نشر
+        <Icon icon={Send} size={16} /> نشر
       </Button>
       {publish.isError && (
         <span role="alert" className="text-xs exa-error-line exa-error-center">
@@ -1535,7 +1535,7 @@ function ChoicesEditor({
                 aria-label={`إزالة الخيار ${index + 1}`}
                 title={draft.choices.length <= 2 ? 'خياران على الأقل' : undefined}
               >
-                <Icon icon={Trash2} size={12} />
+                <Icon icon={Trash2} size={16} />
               </button>
             )}
           </div>
@@ -1563,7 +1563,7 @@ function ChoicesEditor({
             disabled={draft.choices.length >= 20}
             onClick={() => patch({ choices: [...draft.choices, ''] })}
           >
-            <Icon icon={Plus} size={12} /> إضافة خيار
+            <Icon icon={Plus} size={16} /> إضافة خيار
           </Button>
         </div>
       )}
@@ -2207,7 +2207,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
               <Badge color="purple">{KIND_LABEL[template.kind]}</Badge>
               <TemplateStatusBadge status={template.status} />
               {template.offering ? (
-                <span><Icon icon={BookOpen} size={12} /> {template.offering.course.name} · <bdi>{template.offering.course.code}</bdi></span>
+                <span><Icon icon={BookOpen} size={16} /> {template.offering.course.name} · <bdi>{template.offering.course.code}</bdi></span>
               ) : template.faculty ? (
                 <span>كلّيّة {template.faculty.name}</span>
               ) : (
@@ -2418,7 +2418,7 @@ function AuthorActions({ template }: { template: ExamTemplateDetail }) {
            * template, edit-then-resubmit is the author's live verb; clone
            * and the gated publish stay quiet ghost/primary tier). */
           <Button variant="accent" size="sm" className="hr-cta" onClick={() => setEditing(true)}>
-            <Icon icon={Pencil} size={12} /> تعديل
+            <Icon icon={Pencil} size={16} /> تعديل
           </Button>
         )}
         {cloneable && (
@@ -2430,7 +2430,7 @@ function AuthorActions({ template }: { template: ExamTemplateDetail }) {
             onClick={() => void onClone()}
             title="نسخة كاملة من القالب بأسئلته — تُرسل إلى مراجعة الجودة"
           >
-            <Icon icon={Copy} size={12} /> {clone.isPending ? 'جارٍ الاستنساخ…' : 'استنساخ'}
+            <Icon icon={Copy} size={16} /> {clone.isPending ? 'جارٍ الاستنساخ…' : 'استنساخ'}
           </Button>
         )}
         <PublishButton template={template} authorId={template.authorId} explainGate />
@@ -2778,7 +2778,7 @@ function AttemptsSection({ template }: { template: ExamTemplateDetail }) {
       render: (a) =>
         a.status === 'SUBMITTED' ? (
           <Button variant="primary" size="sm" onClick={() => setGrading(a)}>
-            <Icon icon={ClipboardCheck} size={12} /> تصحيح
+            <Icon icon={ClipboardCheck} size={16} /> تصحيح
           </Button>
         ) : null,
     },
@@ -3140,12 +3140,12 @@ function TemplateQuestionRow({
             it is not for; null renders nothing (never a fake key). */}
         {key && (
           <p className="exa-key">
-            <Icon icon={CheckCircle2} size={11} /> {key}
+            <Icon icon={CheckCircle2} size={16} /> {key}
           </p>
         )}
         {!q.isApproved && q.moderationNote && (
           <p className="exa-row-note">
-            <Icon icon={Info} size={11} /> {q.moderationNote}
+            <Icon icon={Info} size={16} /> {q.moderationNote}
           </p>
         )}
       </div>
