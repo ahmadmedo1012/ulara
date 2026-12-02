@@ -856,3 +856,93 @@
 @media (max-width: 640px) {
   .doc-reader-head .document-viewer-back { min-block-size: var(--touch-floor, 44px); }
 }
+
+/* r387 H76 — the reader's load-progress line and the selection note bar
+   (the .r305pdf-* families shipped with no rules). */
+@layer pages {
+  .r305pdf-progress {
+    position: absolute;
+    inset-inline: var(--sp-4);
+    inset-block-end: var(--sp-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .r305pdf-progress-label {
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    color: var(--text-muted);
+  }
+  .r305pdf-progress-track {
+    display: block;
+    block-size: var(--sp-1);
+    overflow: hidden;
+    border-radius: var(--r-full);
+    background: var(--rule);
+  }
+  .r305pdf-progress-fill {
+    display: block;
+    block-size: 100%;
+    inline-size: 100%;
+    background: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform var(--motion-duration-short) var(--ease);
+  }
+  [dir="rtl"] .r305pdf-progress-fill { transform-origin: right center; }
+
+  /* the bar wraps onto its own line below the paper and sticks to the
+     viewport's bottom edge while the paper is on screen */
+  .pdf-canvas-wrap:has(> .r305pdf-selbar) { flex-wrap: wrap; }
+  .r305pdf-selbar {
+    position: sticky;
+    inset-block-end: var(--sp-3);
+    z-index: 2;
+    order: 2;
+    flex: 0 0 auto;
+    align-self: flex-end;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    max-inline-size: 100%;
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .r305pdf-selbar-quote {
+    flex: 1;
+    min-inline-size: 0;
+    max-inline-size: calc(var(--sp-8) * 6);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .r305pdf-selbar-btn,
+  .r305pdf-selbar-dismiss {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    min-block-size: var(--touch-floor, 44px);
+    border: 0;
+    border-radius: var(--r-md);
+    cursor: pointer;
+    font: inherit;
+  }
+  .r305pdf-selbar-btn {
+    padding-inline: var(--sp-4);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-weight: var(--fw-semibold);
+  }
+  .r305pdf-selbar-dismiss {
+    min-inline-size: var(--touch-floor, 44px);
+    background: transparent;
+    color: var(--text-muted);
+  }
+}
