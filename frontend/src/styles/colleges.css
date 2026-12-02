@@ -771,6 +771,17 @@ a.comp-card {
   white-space: nowrap;
   position: relative;
 }
+/* r386 — quantity numerals, not mono. Geist Mono renders the thousands
+   comma at full character width, so «128,400» read as «128 , 400» and
+   «3.42» as «3 . 42» — a visible rough edge on every grouped number.
+   Tabular numerals on the proportional sans keep the columns aligned
+   (tnum) with a tight separator, matching the house .metric-value
+   treatment so every quantity in the product reads the same. Codes,
+   times and IDs keep .font-mono (a different category). */
+.leaderboard-value {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
 .leaderboard-cell.rank-1 .leaderboard-value {
   color: var(--text);
   font-weight: var(--fw-bold);

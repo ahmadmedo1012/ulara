@@ -1101,7 +1101,7 @@ export function CollegesLeaderboardPage() {
                           data-label={m.label}
                           className={`leaderboard-cell${columnAlive && rank === 1 ? ' rank-1' : ''}${columnAlive ? '' : ' is-dead'}`}
                         >
-                          <span className="leaderboard-value font-mono">{m.format(value)}</span>
+                          <span className="leaderboard-value">{m.format(value)}</span>
                           {/* lucide Medal (A8 P3-1) — the icon language the
                               page already speaks; suppressed on all-zero
                               columns AND on zero-valued cells (P3-2: no
