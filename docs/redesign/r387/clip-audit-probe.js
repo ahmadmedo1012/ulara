@@ -2,7 +2,14 @@
 (() => {
   // the visible width excludes any classic scrollbar of a viewport-sized scroller (html/body/#root/main/.content)
   let SBW = 0; for (const e of [document.documentElement, document.body, document.getElementById('root'), document.querySelector('main')]) { if (!e) continue; const r0 = e.getBoundingClientRect(); if (r0.width >= innerWidth - 20 && e.offsetWidth - e.clientWidth > SBW && getComputedStyle(e).overflowY !== 'visible') SBW = e.offsetWidth - e.clientWidth; }
-  const VW = document.documentElement.clientWidth - SBW;
+  // Content canvas: what a full-bleed element can actually span. A reserved scrollbar gutter
+  // (scrollbar-gutter: stable) narrows it WITHOUT showing in documentElement.clientWidth, so derive
+  // the canvas edges from the widest root containers (body/#root) and fall back to clientWidth - SBW.
+  const CW = document.documentElement.clientWidth - SBW;
+  const rootRects = [document.body, document.getElementById('root')].filter(Boolean).map((e) => e.getBoundingClientRect()).filter((r) => r.width >= CW - 40);
+  const CV_L = rootRects.length ? Math.min(...rootRects.map((r) => r.left)) : 0;
+  const CV_R = rootRects.length ? Math.max(...rootRects.map((r) => r.right)) : CW;
+  const VW = CV_R - CV_L;
   const VH = window.innerHeight;
   const EPS = 0.75;
   const out = [];
@@ -250,16 +257,16 @@
     }
     if ((hasImg || hasCol) && secLike(el) && r.width >= VW * 0.5) {
       bgAreas.push({ el, r, cs, hasCol });
-      if (r.width < VW - 1.5 && r.left <= 1 && !(cs.position === 'fixed')) {
+      if (r.width < VW - 1.5 && r.left <= CV_L + 1 && !(cs.position === 'fixed')) {
         // starts at left edge but ends short of right edge
         const p = el.parentElement; const pr = p ? R(p) : null;
-        add('BG_ENDS_SHORT', el, `bg ${hasImg ? 'image/gradient' : 'colour'} section ends at x=${Math.round(r.right)} but viewport is ${VW}px (${(VW - r.right).toFixed(1)}px empty at the right edge)`, VW - r.right, { parentW: pr ? Math.round(pr.width) : null });
-      } else if (r.width < VW - 1.5 && r.right >= VW - 1) {
-        add('BG_ENDS_SHORT', el, `bg section starts at x=${Math.round(r.left)} not at the left edge (${r.left.toFixed(1)}px empty)`, r.left, {});
+        add('BG_ENDS_SHORT', el, `bg ${hasImg ? 'image/gradient' : 'colour'} section ends at x=${Math.round(r.right)} but viewport is ${Math.round(CV_R)}px (${(CV_R - r.right).toFixed(1)}px empty at the right edge)`, CV_R - r.right, { parentW: pr ? Math.round(pr.width) : null });
+      } else if (r.width < VW - 1.5 && r.right >= CV_R - 1) {
+        add('BG_ENDS_SHORT', el, `bg section starts at x=${Math.round(r.left)} not at the left edge (${(r.left - CV_L).toFixed(1)}px empty)`, r.left - CV_L, {});
       }
     }
     if (/sticky|fixed/.test(cs.position) && r.top <= 1 && r.width > VW * 0.6 && (hasCol || hasImg)) {
-      if (r.left > 1.5 || r.right < VW - 1.5) add('STICKY_BG_NOT_FULL', el, `${cs.position} bar bg spans x=${Math.round(r.left)}..${Math.round(r.right)} of viewport ${VW}`, Math.max(r.left, VW - r.right));
+      if (r.left > CV_L + 1.5 || r.right < CV_R - 1.5) add('STICKY_BG_NOT_FULL', el, `${cs.position} bar bg spans x=${Math.round(r.left)}..${Math.round(r.right)} of viewport ${Math.round(CV_L)}..${Math.round(CV_R)}`, Math.max(r.left - CV_L, CV_R - r.right));
     }
   }
   // hairline gaps / fractional seams between adjacent full-width coloured siblings
