@@ -100,8 +100,8 @@ describe('r183-B5 [A9 P2] — OwnerContentPage swatches resolve from the live de
 describe('r183-B5 [A10 P2] — owner institution-detail pagination arrows match MessagesInbox', () => {
   it('«السابق» points right (ChevronRight) and «التالي» points left (ChevronLeft) — no scaleX mirror', () => {
     const page = stripComments(read('src/pages/owner/OwnerInstitutionDetailPage.tsx'));
-    expect(page).toContain('<Icon icon={ChevronRight} size={13} />\n                    السابق');
-    expect(page).toContain('التالي\n                    <Icon icon={ChevronLeft} size={13} />');
+    expect(page).toContain('<Icon icon={ChevronRight} size={16} />\n                    السابق');
+    expect(page).toContain('التالي\n                    <Icon icon={ChevronLeft} size={16} />');
     // The old inverted pair: an ArrowLeft «السابق» + a mirrored «التالي».
     expect(page).not.toContain('scaleX(-1)');
     // The page imports the chevrons it renders.
