@@ -133,7 +133,7 @@ export default function TeacherIntelligencePage() {
              * other Latin fragment on teacher surfaces. R359: the AI
              * affordance rides the royal signal flag — the one warm
              * accent on this panel. */}
-            <span className="sg-flag" data-tone="signal"><Icon icon={Brain} size={11} /> <bdi>AI</bdi></span>
+            <span className="sg-flag" data-tone="signal"><Icon icon={Brain} size={16} /> <bdi>AI</bdi></span>
           </>
         )}
       >
@@ -170,7 +170,7 @@ export default function TeacherIntelligencePage() {
                       {r.signals.map((s) => <span key={s} className="sg-flag" data-tone="warning">{s}</span>)}
                     </div>
                     <div className="risk-row-suggestion">
-                      <Icon icon={Lightbulb} size={11} style={{ color: 'var(--gold-ink)' }} /> {r.suggestion}
+                      <Icon icon={Lightbulb} size={16} style={{ color: 'var(--gold-ink)' }} /> {r.suggestion}
                     </div>
                   </div>
                   <div className="risk-row-score">
@@ -311,11 +311,11 @@ function OfferingRow({ offering }: { offering: TeacherOffering }) {
         <span className="tq-row-meta">
           {/* P2-1/P2-4 (5-A7): countAr(0) renders the broken «0 محاضرة» —
               each zero case gets its own honest «لا …» copy. */}
-          <span><Icon icon={Users} size={12} /> {offering._count.enrollments === 0 ? 'لا طلاب' : countAr(offering._count.enrollments, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
-          <span><Icon icon={BookOpen} size={12} /> {offering._count.lectures === 0 ? 'لا محاضرات' : countAr(offering._count.lectures, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}</span>
-          <span><Icon icon={ClipboardCheck} size={12} /> {offering._count.assignments === 0 ? 'لا واجبات' : countAr(offering._count.assignments, ['واجب واحد', 'واجبان', 'واجبات', 'واجباً'])}</span>
+          <span><Icon icon={Users} size={16} /> {offering._count.enrollments === 0 ? 'لا طلاب' : countAr(offering._count.enrollments, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
+          <span><Icon icon={BookOpen} size={16} /> {offering._count.lectures === 0 ? 'لا محاضرات' : countAr(offering._count.lectures, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}</span>
+          <span><Icon icon={ClipboardCheck} size={16} /> {offering._count.assignments === 0 ? 'لا واجبات' : countAr(offering._count.assignments, ['واجب واحد', 'واجبان', 'واجبات', 'واجباً'])}</span>
           {offering._count.examTemplates > 0 && (
-            <span><Icon icon={Sparkles} size={12} /> {countAr(offering._count.examTemplates, ['اختبار واحد', 'اختباران', 'اختبارات', 'اختباراً'])}</span>
+            <span><Icon icon={Sparkles} size={16} /> {countAr(offering._count.examTemplates, ['اختبار واحد', 'اختباران', 'اختبارات', 'اختباراً'])}</span>
           )}
         </span>
       </span>
@@ -469,7 +469,7 @@ export function TeacherOfferingDetailPage() {
             {/* P2-1 (5-A7): countAr(0) renders the broken «0 طالباً» — the
                 zero case names the reality (same copy as OfferingCard). */}
             <Badge>
-              <Icon icon={Users} size={11} />{' '}
+              <Icon icon={Users} size={16} />{' '}
               {offering._count.enrollments === 0
                 ? 'لا طلاب'
                 : countAr(offering._count.enrollments, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}
@@ -632,7 +632,7 @@ export function TeacherOfferingDetailPage() {
             <div className="inline-retry" role="alert" style={{ marginBlockEnd: 'var(--sp-3)' }}>
               <span className="text-sm text-muted">تعذَّر اقتراح هيكل المنهج.</span>
               <button type="button" className="btn ghost sm" onClick={onSuggest}>
-                <Icon icon={RefreshCw} size={12} /> إعادة المحاولة
+                <Icon icon={RefreshCw} size={16} /> إعادة المحاولة
               </button>
             </div>
           )}
@@ -665,7 +665,7 @@ export function TeacherOfferingDetailPage() {
                     </div>
                     <ul className="curriculum-topics">
                       {ch.topics.map((t) => (
-                        <li key={t}><Icon icon={ArrowUpRight} size={11} style={{ color: accentInk }} /> {t}</li>
+                        <li key={t}><Icon icon={ArrowUpRight} size={16} style={{ color: accentInk }} /> {t}</li>
                       ))}
                     </ul>
                   </div>
@@ -702,9 +702,9 @@ function StudentRow({ student, dimmed }: { student: TeacherStudentRow; dimmed: b
         <div className="risk-row-name">{student.name}</div>
         <div className="risk-row-meta">
           <bdi className="font-mono text-xxs">{student.universityId}</bdi>
-          <span><Icon icon={ClipboardCheck} size={11} /> حضور <bdi>{formatPctValue(student.attendancePct)}</bdi></span>
-          <span><Icon icon={BarChart3} size={11} /> درجة <bdi>{formatPctValue(student.avgGrade)}</bdi></span>
-          <span><Icon icon={BookOpen} size={11} /> متابعة <bdi>{formatPctValue(student.watchPct)}</bdi></span>
+          <span><Icon icon={ClipboardCheck} size={16} /> حضور <bdi>{formatPctValue(student.attendancePct)}</bdi></span>
+          <span><Icon icon={BarChart3} size={16} /> درجة <bdi>{formatPctValue(student.avgGrade)}</bdi></span>
+          <span><Icon icon={BookOpen} size={16} /> متابعة <bdi>{formatPctValue(student.watchPct)}</bdi></span>
         </div>
         {student.signals.length > 0 && (
           <div className="risk-row-meta" style={{ marginBlockStart: 'var(--sp-1)' }}>
@@ -712,7 +712,7 @@ function StudentRow({ student, dimmed }: { student: TeacherStudentRow; dimmed: b
           </div>
         )}
         <div className="risk-row-suggestion">
-          <Icon icon={Lightbulb} size={11} style={{ color: 'var(--gold-ink)' }} /> {student.suggestion}
+          <Icon icon={Lightbulb} size={16} style={{ color: 'var(--gold-ink)' }} /> {student.suggestion}
         </div>
       </div>
       <div className="risk-row-score">
