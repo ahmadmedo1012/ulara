@@ -830,6 +830,29 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
  * CSV paste seat, the per-line verdict table (hairline, mono verdicts),
  * and the one-time temp-password sheet. Tokens only, dark-correct. */
 
+/* r387 H59: the stage shell and its slots had no rules (lede at body size,
+ * summary spans stacked, buttons without gap). */
+.bimp {
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-block-size: 0;
+  overflow: auto;
+}
+.bimp-lede { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.bimp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.bimp-file { font-size: var(--fs-xs); color: var(--text-muted); overflow-wrap: anywhere; }
+.bimp-area { inline-size: 100%; resize: vertical; font-family: var(--font-mono); }
+.bimp-area::placeholder { font-family: var(--font-sans); }
+.bimp-error { margin: 0; font-size: var(--fs-sm); color: var(--danger-ink); }
+.bimp-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
+.bimp-summary { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-weight: var(--fw-semibold); }
+.bimp-summary > span { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.bimp-bad { color: var(--danger-ink); }
+.bimp-verdict { font-weight: var(--fw-semibold); }
+.bimp-pass { font-family: var(--font-mono); }
+
 .bimp-table-wrap {
   border: 1px solid var(--rule);
   max-block-size: 320px;
