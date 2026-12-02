@@ -3508,17 +3508,17 @@ html:not([data-theme='dark']) .w369-footer {
     :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) > .w369-band-head {
       view-timeline: --w369-run block;
     }
-    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage > * {
+    /* stage children ride the head's named timeline; every stage in the
+     * markup lives under one of those bands, and #stars (its own pinned
+     * scene) is reset below - same coverage as the long-form selectors. */
+    .w369-band-stage > * {
       animation: w369-stage-in var(--ease-linear) both;
       animation-timeline: --w369-run;
       animation-range: cover 10% cover 40%;
     }
-    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage > .w369-h2 {
-      animation-range: cover 30% cover 50%;
-    }
-    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage > .w369-body {
-      animation-range: cover 45% cover 75%;
-    }
+    .w369-band-stage > .w369-h2 { animation-range: cover 30% cover 50%; }
+    .w369-band-stage > .w369-body { animation-range: cover 45% cover 75%; }
+    #stars .w369-band-stage > * { animation: none; }
   }
 }
 @keyframes w369-stage-in {
