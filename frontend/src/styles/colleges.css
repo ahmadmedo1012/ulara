@@ -951,14 +951,6 @@ a.comp-card {
     padding-block-end: var(--sp-3);
     border-block-end: 1px solid var(--rule);
   }
-  .leaderboard-table.tbl-stack td.leaderboard-cell::before {
-    content: attr(data-label);
-    display: block;
-    font-family: var(--font-mono);
-    font-size: var(--fs-xxs);
-    color: var(--text-faint);
-    padding-block-end: var(--sp-0-5);
-  }
   /* the sorted metric leads the grid and reads stronger — the card's
      one focal number, the rest stay quiet labelled facts. */
   .leaderboard-table.tbl-stack td.leaderboard-cell[data-sort-active] { order: -1; }
@@ -1361,30 +1353,5 @@ a.comp-card {
   .pf-row-line:has(> .pf-row-trailing > .cp-trail) > .pf-row-trailing {
     flex-basis: 100%;
     margin-inline-start: 0;
-  }
-}
-
-/* ══ UNLAYERED TAIL — r386 A · the KPI cell reads as ONE unit ════════
-   r359-grammar isolates .sg-kpi-value/.sg-kpi-delta in an LTR box
-   (correct numeral rendering) but its text-align:start then parked
-   the numeral and the delta at the cell's LEFT edge while the label
-   (RTL) sat at the RIGHT — a left/right/left zigzag across each cell
-   with a wide void in the middle. `end` inside the isolated LTR box
-   IS the RTL start edge, so the whole cell aligns to the reading
-   edge (the documented intent: "the Arabic label under"); numeral
-   bidi is untouched. Unlayered to outrank r359-grammar's unlayered
-   grammar at any load order (the ds-schedule tail precedent). */
-.sg-kpis .sg-kpi-value,
-.sg-kpis .sg-kpi-delta { text-align: end; }
-@media (max-width: 640px) {
-  /* the shared phone grid (1fr auto) would strand the right-aligned
-     value far from its label — the stacked unit is the one consistent
-     phone composition (what every non-teacher cell already renders). */
-  .sg-kpis.teacher-overview .sg-kpi {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--sp-1);
-    padding: var(--sp-2) var(--sp-3);
   }
 }

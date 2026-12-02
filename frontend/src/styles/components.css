@@ -1146,7 +1146,8 @@
       text-align: start;
       border-block-end: 0;
     }
-    .table.tbl-stack td[data-label]::before {
+    .table.tbl-stack td[data-label]::before,
+    .leaderboard-table.tbl-stack td.leaderboard-cell::before {
       content: attr(data-label);
       display: block;
       font-family: var(--font-mono);
