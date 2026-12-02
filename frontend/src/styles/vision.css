@@ -20,7 +20,7 @@
     color: var(--text);
     /* (r148 AUDIT-4 C2): لا letter-spacing سالب على العربية —
        تظل القاعدة المُصفّرة من h1–h6 سارية. */
-    line-height: 1.3;
+    line-height: var(--lh-snug);
     margin: 0 0 var(--sp-4);
   }
 

@@ -271,7 +271,7 @@
   font-family: var(--font-display);
   font-weight: var(--fw-black);
   font-size: var(--fs-h3);
-  line-height: 1;
+  line-height: var(--lh-snug);
 }
 
 .w369-nav-links {
@@ -805,6 +805,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   font-family: var(--font-display);
   font-weight: var(--fw-black);
   font-size: var(--fs-h3);
+  line-height: var(--lh-snug);
   margin-block-end: var(--sp-5);
   box-shadow: var(--shadow-card);
 }
@@ -2545,6 +2546,7 @@ html:not([data-theme='dark']) .w369-footer {
   font-weight: var(--fw-black);
   font-size: var(--fs-h3);
   color: var(--text);
+  line-height: var(--lh-snug);
   font-variant-numeric: tabular-nums;
   margin-inline-start: auto;
 }
@@ -2696,6 +2698,7 @@ html:not([data-theme='dark']) .w369-footer {
   font-family: var(--font-display);
   font-weight: var(--fw-black);
   font-size: var(--fs-h3);
+  line-height: var(--lh-snug);
   color: var(--gold-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -2797,6 +2800,7 @@ html:not([data-theme='dark']) .w369-footer {
   font-family: var(--font-display);
   font-weight: var(--fw-black);
   font-size: var(--fs-h3);
+  line-height: var(--lh-snug);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }

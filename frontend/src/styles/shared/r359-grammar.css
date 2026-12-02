@@ -702,7 +702,7 @@ a.pf-stat:hover { background: var(--surface-2); }
   font-family: var(--font-display);
   font-size: var(--fs-app-h2);
   font-weight: var(--fw-semibold);
-  line-height: 1.15;
+  line-height: var(--lh-snug);
 }
 .sg-section .pf-section-title { font-size: var(--fs-app-h3); }
 
