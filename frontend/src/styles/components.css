@@ -1467,6 +1467,33 @@
   /* Long answers scroll inside the well instead of stretching the
      modal past the viewport (max-block-size keeps the score field in
      view while the teacher reads). */
+  .grade-answer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    margin-block-end: var(--sp-4);
+    padding: var(--sp-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .grade-answer-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    color: var(--text-muted);
+  }
+  .grade-answer-text {
+    margin: 0;
+    max-block-size: calc(var(--sp-8) * 5);
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: var(--lh-base);
+  }
 
   /* 5-B6 messages craft (A7 «messages 7.5»): the read-only log clamps
      each body to one line — 30 rows of arbitrary prose otherwise rag
