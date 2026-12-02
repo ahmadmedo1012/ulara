@@ -335,7 +335,7 @@ export function InstitutionQualityPage() {
           </p>
         )}
         <div className="sg-pad-in">
-        <InstFilters>
+        <InstFilters ariaLabel="تصفية سجل التقييم الذاتي">
           <InstSelect
             ariaLabel="تصفية بحالة التقييم الذاتي"
             anyLabel="كل الحالات"
@@ -363,7 +363,7 @@ export function InstitutionQualityPage() {
         pad="none"
       >
         <div className="sg-pad-in">
-        <InstFilters>
+        <InstFilters ariaLabel="تصفية سجل الاعتمادات">
           <InstSelect
             ariaLabel="تصفية بنوع الاعتماد"
             anyLabel="كل الأنواع"
@@ -403,7 +403,7 @@ export function InstitutionQualityPage() {
         >
           {(criteriaSetsQuery.data ?? []).map((set) => (
             <div key={set.id} className="inst-catalog-group">
-              <h4 className="inst-catalog-group-title">{set.nameAr} — إصدار {set.version}</h4>
+              <h3 className="inst-catalog-group-title">{set.nameAr} — إصدار {set.version}</h3>
               <DetailList
                 items={[
                   { label: 'ينطبق على', value: set.appliesTo === 'INSTITUTIONAL' ? 'المؤسسة' : 'البرامج' },

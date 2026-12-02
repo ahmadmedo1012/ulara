@@ -328,15 +328,17 @@ export function DetailList({ items }: {
 /* ── the search + select filter bar ─────────────────────────────── */
 
 export function InstFilters({
-  search, onSearch, children, trailing,
+  search, onSearch, children, trailing, ariaLabel,
 }: {
   search?: string;
   onSearch?: (v: string) => void;
   children?: ReactNode;
   trailing?: ReactNode;
+  /** Names the search landmark — required when a page renders more than one. */
+  ariaLabel?: string;
 }) {
   return (
-    <div className="inst-filters" role="search">
+    <div className="inst-filters" role="search" aria-label={ariaLabel}>
       {onSearch && (
         <div className="inst-search">
           <Icon icon={Search} size={16} />
