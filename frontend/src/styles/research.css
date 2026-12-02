@@ -161,6 +161,75 @@
 /* ─── 3. Scan results — the declared-simulation presentation ────────
    Two honest cells (value + threshold note + meter). The meter is a
    4px track with the threshold ticked; the fill is the value's tier. */
+
+.rs-scan {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+.rs-scan-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--rule);
+}
+.rs-scan-head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.rs-scan-value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-h3);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-snug);
+  color: var(--text);
+}
+.rs-scan-value.is-ok { color: var(--success-ink); }
+.rs-scan-value.is-warn { color: var(--warning-ink); }
+.rs-scan-value.is-bad { color: var(--danger-ink); }
+.rs-scan-meter {
+  position: relative;
+  block-size: var(--sp-1);
+  background: var(--rule);
+}
+.rs-scan-meter-fill {
+  block-size: 100%;
+  background: var(--success-ink);
+}
+.rs-scan-meter-fill.is-warn { background: var(--warning-ink); }
+.rs-scan-meter-fill.is-bad { background: var(--danger); }
+.rs-scan-meter-tick {
+  position: absolute;
+  inset-block: calc(var(--sp-1) * -1);
+  inline-size: 2px;
+  background: var(--text);
+}
+.rs-scan-note {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.rs-scan-sim {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.rs-scan-sim-tag {
+  padding-inline: var(--sp-2);
+  border: 1px solid var(--rule);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+@media (max-width: 640px) {
+  .rs-scan { grid-template-columns: minmax(0, 1fr); }
+}
 /* The honesty tag — a small chip so «محاكاة» reads as a label, not
    prose; same grammar as the badge family (soft ground + ink tier).
    R313 (WP-E · D16): square chip — hairline frame, 0 radius. */
