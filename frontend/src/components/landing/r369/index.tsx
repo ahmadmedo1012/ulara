@@ -877,6 +877,55 @@ function RollingDigits({ value, total }: { value: number; total: number }) {
   );
 }
 
+/* r383 phone-smoothness — scroll-driven React state, coalesced on touch.
+ * Measured (prod build, 6x CPU throttle, 390px, region-split frames):
+ * the scroll-scrub bands cost 2-6x the frames of identical pinned bands
+ * without scrubs, and the whole excess was React re-renders — freezing
+ * the step setStates took the scrub region from p50 29-36ms with 83-138
+ * long frames down to p50 16.9ms with 13, level with the plain pinned
+ * bands. So on COARSE POINTERS the scroll-driven step updates coalesce
+ * while the finger/fling is moving: only the newest step is kept and it
+ * lands 150ms after the scroll pauses (immediately when not scrolling).
+ * The continuous in-between motion is carried by the compositor (the
+ * view-timeline stage builds and the rail fill), so the pin never looks
+ * frozen while React stays off the per-frame path. Fine pointers keep
+ * the live per-frame counter they always had. */
+function makeScrollAwareApplier<T>(apply: (v: T) => void) {
+  let pending: T | null = null;
+  let timer = 0;
+  let scrolling = false;
+  const flush = () => {
+    timer = 0;
+    if (pending !== null) {
+      const v = pending;
+      pending = null;
+      apply(v);
+    }
+  };
+  const onScroll = () => {
+    scrolling = true;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => { scrolling = false; flush(); }, 150);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  return {
+    request(v: T) {
+      pending = v;
+      if (!scrolling && !timer) flush();
+    },
+    dispose() { window.removeEventListener('scroll', onScroll); window.clearTimeout(timer); },
+  };
+}
+
+type StepApplier<T> = { request: (v: T) => void; dispose: () => void };
+/** Coalescing applier on coarse pointers, direct apply elsewhere. */
+function makeStepApplier<T>(apply: (v: T) => void): StepApplier<T> {
+  if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) {
+    return makeScrollAwareApplier(apply);
+  }
+  return { request: apply, dispose() {} };
+}
+
 /* desktop + fine pointer + motion allowed: the stars band becomes a pinned
    scene (see landing/r369.css "round 3 — the pinned scene"; the query is
    mirrored there). r374 S2: a pinned band must never fight native touch
@@ -909,29 +958,40 @@ export function ProgressBand() {
     const el = ref.current;
     if (!el) return undefined;
     let raf = 0;
-    const read = () => {
-      raf = 0;
-      const sec = el.closest('section');
+    /* r383 phone-smoothness: geometry is CACHED and re-measured only on
+     * observe-entry and resize — the per-frame scroll path is pure
+     * arithmetic on scrollY (no getBoundingClientRect, no layout walk),
+     * so a scroll frame costs no layout work on weak phone CPUs. */
+    const sec = el.closest('section');
+    const stepApplier = makeStepApplier((n: number) => setByScroll(n));
+    let geo: { top: number; span: number; pinned: boolean } | null = null;
+    const measure = () => {
       const pinned = !!sec && window.matchMedia(PINNED_Q).matches;
-      let p: number;
       if (pinned && sec) {
-        /* r369 round 3 — the pinned scene: the band is ~2 screens tall
-         * and its card stays seated while the page scrolls past, so the
-         * counter reads the band's own travel (0 when its top reaches the
-         * bar, 30 when its bottom leaves). */
         const b = sec.getBoundingClientRect();
-        const travel = Math.max(1, b.height - window.innerHeight);
-        p = Math.min(1, Math.max(0, -b.top / travel));
+        geo = { top: b.top + window.scrollY, span: Math.max(1, b.height - window.innerHeight), pinned: true };
       } else {
         const box = el.getBoundingClientRect();
-        const span = window.innerHeight + box.height;
-        p = Math.min(1, Math.max(0, (window.innerHeight - box.top) / span));
+        geo = { top: box.top + window.scrollY, span: window.innerHeight + box.height, pinned: false };
       }
+    };
+    const read = () => {
+      raf = 0;
+      if (!geo) measure();
+      const g = geo!;
+      /* pinned: the band's own travel (0 when its top reaches the bar, 30
+       * when its bottom leaves). unpinned: the card's travel through the
+       * viewport. Both are linear in scrollY off the cached geometry. */
+      const p = g.pinned
+        ? Math.min(1, Math.max(0, (window.scrollY - g.top) / g.span))
+        : Math.min(1, Math.max(0, (window.innerHeight - (g.top - window.scrollY)) / g.span));
       scrollF.current = p * TOTAL;
       paintRoad();
-      setByScroll(Math.round(p * TOTAL));
+      stepApplier.request(Math.round(p * TOTAL));
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
+    const onResize = () => { measure(); onScroll(); };
+    measure();
     read();
     /* r369 phone-smoothness: the scroll listener is attached only while
      * the band is on screen (an observer toggles it), so the other
@@ -941,22 +1001,23 @@ export function ProgressBand() {
       if (listening) return;
       listening = true;
       window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
     };
     const off = () => {
       if (!listening) return;
       listening = false;
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
     const host = el.closest('section') ?? el;
     const io = typeof IntersectionObserver === 'undefined'
       ? null
-      : new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { on(); onScroll(); } else off(); }, { rootMargin: '100px 0px' });
+      : new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { measure(); on(); onScroll(); } else off(); }, { rootMargin: '100px 0px' });
     if (io) io.observe(host); else on();
     return () => {
       io?.disconnect();
       off();
+      stepApplier.dispose();
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
@@ -1100,26 +1161,37 @@ function useScrub(id: string, max: number, onStep: (n: number) => void) {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    /* r383 phone-smoothness: geometry cached on mount + resize — the
+     * per-frame path is arithmetic on scrollY, no rect reads, no layout. */
     let raf = 0;
     let last = -1;
-    const tick = () => {
-      raf = 0;
+    const stepApplier = makeStepApplier(onStep);
+    let geo: { top: number; span: number } | null = null;
+    const measure = () => {
       const el = document.getElementById(id);
       if (!el) return;
       const r = el.getBoundingClientRect();
+      geo = { top: r.top + window.scrollY, span: Math.max(1, r.height - window.innerHeight * 0.5) };
+    };
+    const tick = () => {
+      raf = 0;
+      if (!geo) measure();
+      if (!geo) return;
       const vh = window.innerHeight;
-      const span = r.height - vh * 0.5;
-      const p = Math.min(1, Math.max(0, (vh * 0.55 - r.top) / Math.max(1, span)));
+      const p = Math.min(1, Math.max(0, (vh * 0.55 - (geo.top - window.scrollY)) / geo.span));
       const step = Math.round(p * max);
-      if (step !== last) { last = step; onStep(step); }
+      if (step !== last) { last = step; stepApplier.request(step); }
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const onResize = () => { measure(); on(); };
     window.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    measure();
     on();
     return () => {
       window.removeEventListener('scroll', on);
-      window.removeEventListener('resize', on);
+      window.removeEventListener('resize', onResize);
+      stepApplier.dispose();
       if (raf) cancelAnimationFrame(raf);
     };
   }, [id, max, onStep]);

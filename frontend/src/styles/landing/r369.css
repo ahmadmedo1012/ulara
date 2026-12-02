@@ -3496,6 +3496,30 @@ html:not([data-theme='dark']) .w369-footer {
     margin-inline: auto;
     max-inline-size: 48ch;
   }
+  @supports (animation-timeline: view()) {
+    /* r383 phone-smoothness: the pin must never LOOK frozen. The phone
+     * runway covers 240svh of scroll (140svh head + 100svh viewport);
+     * the stage is seated across cover ~42%–58%. The children's build
+     * ranges are staggered across that whole span — kicker/number during
+     * the approach, the headline into the first half of the pin, the
+     * sentence from mid-pin to after release — so at every scroll offset
+     * of the pin at least one element is visibly moving. Compositor-only
+     * (opacity/translate/scale, one view-timeline, no JS, no layout). */
+    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) > .w369-band-head {
+      view-timeline: --w369-run block;
+    }
+    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage > * {
+      animation: w369-stage-in var(--ease-linear) both;
+      animation-timeline: --w369-run;
+      animation-range: cover 10% cover 40%;
+    }
+    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage > .w369-h2 {
+      animation-range: cover 30% cover 50%;
+    }
+    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage > .w369-body {
+      animation-range: cover 45% cover 75%;
+    }
+  }
 }
 @keyframes w369-stage-in {
   from { opacity: 0; transform: translateY(var(--sp-6)) scale(0.97); }
