@@ -19,3 +19,6 @@ NEXT: shared read-first ticker for landing scrub/band reads (A/B), exam runner a
 - Trace (invalidationTracking, landing, 10 swipes): top style invalidations are the rail-fill inline transform write from scrollEngine `read` (269), band-body Animation (258), marquee track (123), paintRoad inline style (81, also Layout of road halo/dot circles 81 each).
 - Tried and dropped: rail fill via `animation-timeline: scroll(root)` (no per-frame JS write). Interleaved A/B, landing, 6x, 2500px/s, 3 runs each: current 4.8/5.7/4.5 frames>20ms per 1000px, native 8.5/13.3/8.8 (Scripting ms/s 89-95 -> 72-86). Worse in frames; not shipped.
 NEXT: paintRoad (road band) writes per frame cause SVG Layout; try batching it; exam runner after start; sheets/dialogs.
+- Drawer scroll (More opens .sidebar-nav, 456px of travel), /student/dashboard 4x, interleaved: base d490e5f frames>20ms per 1000px 27.6/28.9 (p95 33.4) -> current 3.6/3.6 (p95 16.8). scroll-perf.mjs gained --click and --scroller.
+- paintRoad (--p custom property on the road) causes per-frame SVG Layout in the road band while on screen; not changed (needs a transform-based redesign of the road, no measured frame cost isolated).
+NEXT: exam runner after start (needs click-through in the instrument), dialogs other than the drawer.

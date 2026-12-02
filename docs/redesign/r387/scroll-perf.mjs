@@ -37,22 +37,24 @@ const pct = (arr, p) => { if (!arr.length) return 0; const s = [...arr].sort((x,
 // NOTE: Input.synthesizeScrollGesture(touch) is a no-op in headless chromium here (scrollY stays 0,
 // verified on a trivial page), so touch scroll is driven by real Input.dispatchTouchEvent drags,
 // one 16 ms step per frame, in swipes that fit the viewport. dir -1 = content moves up (scroll down).
-async function swipe(cdp, page, dir, dist, speed, vh) {
+async function swipe(cdp, page, dir, dist, speed, vh, box) {
+  const bx = box ? Math.round(box.x + box.width / 2) : 200;
+  const by = box ? Math.round(box.y) : 0;
   const stepPx = Math.max(1, Math.round(speed * 0.016));
   const span = Math.round(vh * 0.6);
   let left = dist;
   while (left > 0) {
     const len = Math.min(span, left);
-    const y0 = dir === -1 ? Math.round(vh * 0.85) : Math.round(vh * 0.85) - len;
+    const y0 = by + (dir === -1 ? Math.round(vh * 0.85) : Math.round(vh * 0.85) - len);
     let moved = 0;
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: y0 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: bx, y: y0 }] });
     while (moved < len) {
       moved = Math.min(len, moved + stepPx);
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: y0 + dir * moved }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: bx, y: y0 + dir * moved }] });
       await page.waitForTimeout(16);
     }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await page.evaluate(() => { const sc = document.querySelector('.content'); __sp.maxY = Math.max(__sp.maxY || 0, scrollY, sc ? sc.scrollTop : 0); });
+    await page.evaluate((sel) => { const sc = document.querySelector(sel); __sp.maxY = Math.max(__sp.maxY || 0, scrollY, sc ? sc.scrollTop : 0); }, get('scroller', '.content'));
     left -= len;
   }
 }
@@ -79,11 +81,15 @@ for (const dn of devNames) for (const route of routes) {
   if (get('css', '')) await page.addStyleTag({ content: get('css', '') });
   await page.waitForTimeout(+get('settle', 2500));
   // app routes scroll inside .content (window is pinned): measure that scroller when it is the scrollable one
-  const total = await page.evaluate(() => {
-    const sc = document.querySelector('.content');
+  // --click SELECTOR opens a sheet/drawer first; --scroller SELECTOR names the element scrolled inside it
+  if (get('click', '')) { await page.click(get('click', '')).catch(() => {}); await page.waitForTimeout(1200); }
+  const scrollerSel = get('scroller', '.content');
+  const scBox = get('scroller', '') ? await page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }, scrollerSel) : null;
+  const total = await page.evaluate((sel) => {
+    const sc = document.querySelector(sel);
     const win = document.documentElement.scrollHeight - innerHeight;
     return sc && sc.scrollHeight - sc.clientHeight > win ? sc.scrollHeight - sc.clientHeight : win;
-  });
+  }, scrollerSel);
   const vh = devices[dn].viewport.height;
   await cdp.send('Tracing.start', { transferMode: 'ReturnAsStream', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline.frame', 'v8.execute', 'blink.user_timing', 'loading'] } });
   await page.evaluate(() => { __sp.frames = []; __sp.long = []; __sp.loaf = []; __sp.cls = 0; __sp.scrollEvents = 0; __spRun = true; });
@@ -92,7 +98,7 @@ for (const dn of devNames) for (const route of routes) {
   for (let r = 0; r < reps; r++) {
     for (const dir of [-1, 1]) /* -1 = scroll down, +1 = back up */ {
       const dist = Math.max(0, Math.min(total - 40, +get('maxpx', 6000)));
-      await swipe(cdp, page, dir, dist, speed, vh);
+      await swipe(cdp, page, dir, dist, speed, scBox ? scBox.height : vh, scBox);
       scrolled += dist;
     }
   }
