@@ -102,6 +102,12 @@ tab strip +3px at 1440 and document viewer header +2px at 1440 (patch 22).
 The dominant pair per step is the token pair; the other variants are per-component overrides.
 Not collapsed: each change moves text blocks, so it needs its own eyes-first sweep.
 
+Line-height collapse side effects recorded (page-height deltas vs pre-collapse captures,
+eyes-first per patch): patch 25 (13px -> --lh-base): bottom nav ~4px taller at 390
+(accepted). patch 26 (15px -> --lh-normal): /auth and /login -88px at 1440, -126px at 390
+(accepted). patch 27 (16.56px -> --lh-base): /auth /login /register +13px, /colleges
++37px at 1440 / +38px at 390, / home 390 +7px (accepted).
+
 ## NOT done (owner decision or out of lane)
 - Icon ties 18 (24 uses), 22 (9 uses): equidistant between 16/20/24 steps, untouched.
 - Control height 46px (`.w369-arrow`, `r369.css:2805`): equidistant between 44 and 48, untouched.
