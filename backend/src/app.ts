@@ -14,6 +14,7 @@ import { compression } from './lib/compression.js';
 import { buildIdFromEnv } from './lib/build-id.js';
 
 import { errorHandler } from './http/middleware/errorHandler.js';
+import { requestContext } from './http/middleware/requestContext.js';
 import { createRouteLimiter, globalRateLimiter } from './http/middleware/rateLimit.js';
 
 import authRoutes from './http/routes/auth.routes.js';
@@ -168,6 +169,11 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+
+  // r388 — correlation id + structured access log + API no-store. Mounted
+  // FIRST so every response (including helmet/CORS/body-parser rejects)
+  // carries X-Request-Id and every API response is non-cacheable.
+  app.use(requestContext);
 
   app.use(
     helmet({

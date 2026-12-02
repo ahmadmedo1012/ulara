@@ -12,6 +12,8 @@ declare global {
        * trust this claim alone.
        */
       user?: { id: string; role: Role; institutionId: string | null };
+      /** r388 — correlation id attached by `requestContext` (also echoed as X-Request-Id). */
+      requestId?: string;
       /** Attached by `requireInstitution` (DB-resolved, ACTIVE membership). */
       membership?: Membership & { institution: Institution };
       /** Attached by `requireInstitution` (membership.institution). */
