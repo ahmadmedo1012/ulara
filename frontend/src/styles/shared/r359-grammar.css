@@ -616,7 +616,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0.02em; }
 }
 .pf-page-desc {
   font-size: var(--fs-body-lg);
-  line-height: 1.55;
+  line-height: var(--lh-snug);
   color: var(--text-secondary);
   max-inline-size: 64ch;
 }

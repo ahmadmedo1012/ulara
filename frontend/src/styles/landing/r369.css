@@ -116,7 +116,7 @@
 
 .w369-lead {
   font-size: var(--fs-body-lg);
-  line-height: var(--lh-base);
+  line-height: var(--lh-snug);
   color: var(--text-secondary);
   max-inline-size: 46ch;
   margin: var(--sp-6) 0 0;

@@ -788,7 +788,7 @@
 .p369 .auth-submit::before { content: none; }
 .p369 .auth-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-card-h); }
 .p369 .auth-roll { display: grid; overflow: hidden; }
-.p369 .auth-roll-line { grid-area: 1 / 1; transition: transform var(--t-fast) var(--ease-out); }
+.p369 .auth-roll-line { grid-area: 1 / 1; line-height: var(--lh-snug); transition: transform var(--t-fast) var(--ease-out); }
 .p369 .auth-roll-line + .auth-roll-line { transform: translateY(110%); }
 .p369 .auth-submit:hover:not(:disabled) .auth-roll-line:first-child { transform: translateY(-110%); }
 .p369 .auth-submit:hover:not(:disabled) .auth-roll-line + .auth-roll-line { transform: translateY(0); }
