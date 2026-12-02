@@ -192,7 +192,7 @@ export default function TrainingCatalogPage() {
                 aria-pressed={filter === 'all'}
                 onClick={() => setFilter('all')}
               >
-                <Icon icon={Sparkles} size={12} />
+                <Icon icon={Sparkles} size={16} />
                 كل المسارات ({formatNum(tracks.length)})
               </button>
               {categoriesPresent.map((c) => (
