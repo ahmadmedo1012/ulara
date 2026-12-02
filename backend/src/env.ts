@@ -243,21 +243,32 @@ if (!parsed.success) {
 
 const isProd = parsed.data.NODE_ENV === 'production';
 
-/** CORS allow-list fallback — production is same-origin, so this mostly serves local Vite dev. */
-const DEFAULT_CORS_ORIGINS = ['https://ulara.vercel.app', 'http://localhost:5173'];
+/**
+ * CORS allow-list fallback. Production is same-origin (the SPA is served
+ * by this very Express app), so its default must NOT include a developer
+ * origin. r388: the pre-existing default carried `http://localhost:5173`
+ * into production too — harmless remotely (a browser on the user's own
+ * machine is not an attacker) but a needless credentialed allow-list
+ * entry. Local dev keeps it; production defaults to its canonical origin
+ * only, and any other origin must be named explicitly in CORS_ORIGINS.
+ */
+const PRODUCTION_CORS_ORIGINS = ['https://ulara.vercel.app'];
+const DEVELOPMENT_CORS_ORIGINS = [...PRODUCTION_CORS_ORIGINS, 'http://localhost:5173', 'http://127.0.0.1:5173'];
 
 /**
  * Parse CORS_ORIGINS (comma-separated) into a normalized allow-list.
  * Trailing slashes are stripped because the Origin header never has
  * one ("https://x.com/" would silently never match "https://x.com").
+ * Exported for tests (r388).
  */
-function parseCorsOrigins(raw: string | undefined): string[] {
-  if (!raw) return DEFAULT_CORS_ORIGINS;
+export function parseCorsOrigins(raw: string | undefined, isProduction: boolean): string[] {
+  const defaults = isProduction ? PRODUCTION_CORS_ORIGINS : DEVELOPMENT_CORS_ORIGINS;
+  if (!raw) return defaults;
   const origins = raw
     .split(',')
     .map((entry) => entry.trim().replace(/\/+$/, ''))
     .filter((entry) => entry.length > 0);
-  return origins.length > 0 ? origins : DEFAULT_CORS_ORIGINS;
+  return origins.length > 0 ? origins : defaults;
 }
 
 export const env = {
@@ -268,7 +279,7 @@ export const env = {
   cookieSecure: isProd,
   // CORS allow-list — env-driven (CORS_ORIGINS), hardcoded default kept
   // for backward compatibility (11-a P2-11).
-  corsOrigins: parseCorsOrigins(parsed.data.CORS_ORIGINS),
+  corsOrigins: parseCorsOrigins(parsed.data.CORS_ORIGINS, isProd),
   jwtAccessTtl: parsed.data.JWT_ACCESS_TTL ?? '15m',
   jwtRefreshTtl: parsed.data.JWT_REFRESH_TTL ?? '7d',
 };
