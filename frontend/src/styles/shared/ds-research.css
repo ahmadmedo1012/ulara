@@ -720,6 +720,38 @@
   }
 
   /* ── D6 · the gaps strip — quiet panels over the hairline head ──── */
+  .r305rp .ai-gap-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--surface-2);
+    border: 1px solid var(--surface-border);
+    color: var(--text-strong);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .r305rp .ai-gap-card:disabled { cursor: default; opacity: 0.6; }
+  .r305rp .ai-gap-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .r305rp .ai-gap-warn { color: var(--warning-ink); flex: none; }
+  .r305rp .ai-gap-pct {
+    margin-inline-start: auto;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-sm);
+    color: var(--warning-ink);
+  }
+  .r305rp .ai-gap-name {
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-base);
+  }
   @media (hover: hover) and (pointer: fine) {
   }
 
