@@ -266,7 +266,7 @@ function CheckpointFormModal({
                       aria-label={`إزالة الخيار ${index + 1}`}
                       title={options.fields.length <= MIN_CHECKPOINT_OPTIONS ? 'خياران على الأقل' : undefined}
                     >
-                      <Icon icon={Trash2} size={12} />
+                      <Icon icon={Trash2} size={16} />
                     </button>
                   </div>
                 );
@@ -284,7 +284,7 @@ function CheckpointFormModal({
                 disabled={options.fields.length >= MAX_CHECKPOINT_OPTIONS}
                 onClick={() => options.append({ value: '' })}
               >
-                <Icon icon={Plus} size={12} /> إضافة خيار
+                <Icon icon={Plus} size={16} /> إضافة خيار
               </button>
             </div>
             {isEdit && (
@@ -360,10 +360,10 @@ export function CheckpointList({
           <span className="text-xs text-muted cur-row-count">
             {/* 5-B6 (A7 P2-4) family grammar — the raw «N خيارات» was
              * broken Arabic for 1 and 2 (counted nouns via countAr). */}
-            <Icon icon={CircleHelp} size={11} /> {countAr(checkpoint.options?.length ?? 0, ['خيار واحد', 'خياران', 'خيارات', 'خياراً'])}
+            <Icon icon={CircleHelp} size={16} /> {countAr(checkpoint.options?.length ?? 0, ['خيار واحد', 'خياران', 'خيارات', 'خياراً'])}
           </span>
           <button type="button" className="btn ghost sm" onClick={() => setEditing(checkpoint)} aria-label={`تعديل السؤال عند ${formatSec(checkpoint.triggerSec)}`}>
-            <Icon icon={Pencil} size={12} />
+            <Icon icon={Pencil} size={16} />
           </button>
           <button
             type="button"
@@ -371,14 +371,14 @@ export function CheckpointList({
             onClick={() => setDeleting(checkpoint)}
             aria-label={`حذف السؤال عند ${formatSec(checkpoint.triggerSec)}`}
           >
-            <Icon icon={Trash2} size={12} />
+            <Icon icon={Trash2} size={16} />
           </button>
         </div>
       ))}
 
       <div>
         <button type="button" className="btn ghost sm" onClick={() => setAdding(true)}>
-          <Icon icon={Plus} size={12} /> إضافة سؤال تفاعلي
+          <Icon icon={Plus} size={16} /> إضافة سؤال تفاعلي
         </button>
       </div>
 

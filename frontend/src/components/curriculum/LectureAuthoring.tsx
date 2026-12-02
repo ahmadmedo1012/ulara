@@ -273,7 +273,7 @@ export function LectureAuthoringList({
                 aria-label={`انقل ${lecture.title} لأعلى القائمة`}
                 title="انقل لأعلى"
               >
-                <Icon icon={ChevronUp} size={12} />
+                <Icon icon={ChevronUp} size={16} />
               </button>
               <button
                 type="button"
@@ -283,7 +283,7 @@ export function LectureAuthoringList({
                 aria-label={`انقل ${lecture.title} لأسفل القائمة`}
                 title="انقل لأسفل"
               >
-                <Icon icon={ChevronDown} size={12} />
+                <Icon icon={ChevronDown} size={16} />
               </button>
             </div>
             <button
@@ -298,11 +298,11 @@ export function LectureAuthoringList({
                   {lecture.title}
                 </span>
                 <span className="text-xs text-muted cur-lec-meta">
-                  <span><Icon icon={Clock} size={11} /> {lecture.durationSec > 0 ? formatSec(lecture.durationSec) : 'مدة غير محددة'}</span>
+                  <span><Icon icon={Clock} size={16} /> {lecture.durationSec > 0 ? formatSec(lecture.durationSec) : 'مدة غير محددة'}</span>
                   {/* 5-B6 (A7 P2-4): counted nouns — «3 فصل» was raw;
                       the zero case names the reality instead of «0 فصل». */}
-                  <span><Icon icon={ListVideo} size={11} /> {(lecture._count?.chapters ?? 0) > 0 ? countAr(lecture._count!.chapters, ['فصل واحد', 'فصلان', 'فصول', 'فصلاً']) : 'لا فصول'}</span>
-                  <span><Icon icon={CircleHelp} size={11} /> {(lecture._count?.checkpoints ?? 0) > 0 ? countAr(lecture._count!.checkpoints, ['سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالاً']) : 'لا أسئلة'}</span>
+                  <span><Icon icon={ListVideo} size={16} /> {(lecture._count?.chapters ?? 0) > 0 ? countAr(lecture._count!.chapters, ['فصل واحد', 'فصلان', 'فصول', 'فصلاً']) : 'لا فصول'}</span>
+                  <span><Icon icon={CircleHelp} size={16} /> {(lecture._count?.checkpoints ?? 0) > 0 ? countAr(lecture._count!.checkpoints, ['سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالاً']) : 'لا أسئلة'}</span>
                 </span>
               </span>
             </button>
@@ -318,10 +318,10 @@ export function LectureAuthoringList({
                 aria-label={`فتح فيديو ${lecture.title}`}
                 title="فتح الفيديو"
               >
-                <Icon icon={ExternalLink} size={12} />
+                <Icon icon={ExternalLink} size={16} />
               </a>
               <button type="button" className="btn ghost sm" onClick={() => onEdit(lecture)}>
-                <Icon icon={Pencil} size={12} /> تعديل
+                <Icon icon={Pencil} size={16} /> تعديل
               </button>
               <button
                 type="button"
@@ -329,7 +329,7 @@ export function LectureAuthoringList({
                 onClick={() => setDeleting(lecture)}
                 aria-label={`حذف ${lecture.title}`}
               >
-                <Icon icon={Trash2} size={12} />
+                <Icon icon={Trash2} size={16} />
               </button>
             </div>
           </div>

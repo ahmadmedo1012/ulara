@@ -274,7 +274,7 @@ export function ChapterList({
               aria-label={`انقل ${chapter.title} لأعلى القائمة`}
               title="انقل لأعلى"
             >
-              <Icon icon={ChevronUp} size={12} />
+              <Icon icon={ChevronUp} size={16} />
             </button>
             <button
               type="button"
@@ -284,7 +284,7 @@ export function ChapterList({
               aria-label={`انقل ${chapter.title} لأسفل القائمة`}
               title="انقل لأسفل"
             >
-              <Icon icon={ChevronDown} size={12} />
+              <Icon icon={ChevronDown} size={16} />
             </button>
           </div>
           <span dir="ltr" className="font-mono text-xs cur-row-time">
@@ -295,7 +295,7 @@ export function ChapterList({
           </span>
           {chapter.concept && <Badge>{chapter.concept.name}</Badge>}
           <button type="button" className="btn ghost sm" onClick={() => setEditing(chapter)} aria-label={`تعديل ${chapter.title}`}>
-            <Icon icon={Pencil} size={12} />
+            <Icon icon={Pencil} size={16} />
           </button>
           <button
             type="button"
@@ -303,7 +303,7 @@ export function ChapterList({
             onClick={() => setDeleting(chapter)}
             aria-label={`حذف ${chapter.title}`}
           >
-            <Icon icon={Trash2} size={12} />
+            <Icon icon={Trash2} size={16} />
           </button>
         </div>
         );
@@ -311,7 +311,7 @@ export function ChapterList({
 
       <div>
         <button type="button" className="btn ghost sm" onClick={() => setAdding(true)}>
-          <Icon icon={Plus} size={12} /> إضافة فصل
+          <Icon icon={Plus} size={16} /> إضافة فصل
         </button>
       </div>
 
