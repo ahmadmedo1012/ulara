@@ -12,7 +12,7 @@ loop. Brief: owner's r387 order (2026-12-02 14:30 Libya). Start head: `8af53fe4`
   the main agent; lead reviews, runs the targeted gates (tsc -b via
   `npm --prefix frontend run typecheck`, affected vitest, `vite build`,
   jscpd=242, zero-trace), commits with the lane prefix, pushes FF.
-- No worker pushes, no force-push, no history rewrite. `heron-identity`, the
+- No worker pushes, no force-push, no history rewrite. the retired-identity branch, the
   five tags, releases: never touched. No EAS. `apps/mobile/**`, `backend/**`,
   `.github/workflows/**`: out of every lane's edit scope — route needs below.
 - Generated files (`*.generated.ts`, `design-tokens.build.*`, lockfiles) are
@@ -44,7 +44,7 @@ loop. Brief: owner's r387 order (2026-12-02 14:30 Libya). Start head: `8af53fe4`
 
 ## Status (rolling)
 
-- [x] r383 closed on main (`8af53fe4`); remote = main + heron-identity only.
+- [x] r383 closed on main (`8af53fe4`); remote = main + the retired-identity branch only.
 - [x] Lanes claimed; workers P/C/H started by main (2026-12-02 14:32).
 - [ ] Instruments 3.1/3.2/3.3 built and first full runs (background).
 - [ ] Eyes-first loop V1–V4 (two consecutive empty passes per route).
