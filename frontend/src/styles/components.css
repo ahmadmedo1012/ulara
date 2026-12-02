@@ -1792,6 +1792,57 @@
     padding: var(--sp-6);
   }
 
+  /* r387 H61: faculty directory card anatomy (admin faculties console +
+     owner institution detail) — the whole slot set had no rules, so the
+     name, titles and counts ran together on one text line. */
+  .admin-faculty-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    padding: var(--sp-4);
+  }
+  .admin-faculty-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-block-size: 44px;
+  }
+  .admin-faculty-icon {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--sp-8);
+    block-size: var(--sp-8);
+    border-radius: var(--r-md);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .admin-faculty-body { flex: 1; min-inline-size: 0; }
+  .admin-faculty-titles { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
+  .admin-faculty-name { font-weight: var(--fw-semibold); }
+  .admin-faculty-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-3);
+    margin-block-start: var(--sp-1);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .admin-faculty-depts {
+    margin-block-start: var(--sp-3);
+    padding-block-start: var(--sp-2);
+    border-block-start: 1px solid var(--rule);
+  }
+  .admin-faculty-dept {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--sp-1) var(--sp-3);
+    padding-block: var(--sp-2);
+  }
+  .admin-faculty-dept-name { font-weight: var(--fw-semibold); }
+  .admin-faculty-dept-meta { font-size: var(--fs-sm); color: var(--text-muted); }
+
   /* r383 (overlay audit): the modal family's own data-closing exits.
      Modal.tsx wires onAnimationEnd('ulara-overlay-out') +
      useDelayedUnmount exactly like the anchored siblings restored in
