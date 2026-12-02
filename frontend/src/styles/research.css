@@ -79,6 +79,70 @@
    stopped. Labels sit under their dots, so the geometry is identical
    at every width. */
 
+.rs-pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rs-pipeline > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+  text-align: center;
+}
+/* rail segment: previous dot's centre to this one, behind the dots */
+.rs-pipeline > li:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--sp-5) / 2 - 1px);
+  inset-inline-start: -50%;
+  inline-size: 100%;
+  block-size: 2px;
+  background: var(--rule);
+}
+.rs-pipeline > li.is-done::before,
+.rs-pipeline > li.is-current::before { background: var(--accent); }
+.rs-pipeline > li.is-failed::before { background: var(--danger); }
+.rs-pipe-dot {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sp-5);
+  block-size: var(--sp-5);
+  border: 2px solid var(--rule);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--surface);
+}
+.is-done > .rs-pipe-dot { background: var(--accent); border-color: var(--accent); }
+.is-current > .rs-pipe-dot { border-color: var(--accent); background: var(--surface); }
+.is-failed > .rs-pipe-dot { background: var(--danger); border-color: var(--danger); }
+.is-pulse > .rs-pipe-dot { animation: rs-pipe-pulse var(--motion-duration-stat) var(--motion-ease-standard) infinite; }
+.rs-pipe-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+}
+.is-done > .rs-pipe-label,
+.is-current > .rs-pipe-label { color: var(--text); }
+.is-failed > .rs-pipe-label { color: var(--danger-ink); }
+.rs-pipe-when {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-regular);
+  color: var(--text-muted);
+}
+
 /* The live-scan pulse — one calm opacity breath on the CURRENT dot,
    killed wholesale by the platform reduced-motion belt (motion.css). */
 @keyframes rs-pipe-pulse {
