@@ -1,0 +1,1900 @@
+{
+  "generated": "2026-12-02T12:38:23.654Z",
+  "widths": [
+    390,
+    1440
+  ],
+  "sets": [
+    "clean",
+    "stress"
+  ],
+  "counts": {
+    "fontSize": 34,
+    "lineHeightPairs": 72,
+    "fontWeight": 6,
+    "fontFamily": 3,
+    "radius": 8,
+    "borderWidth": 3,
+    "shadow": 14,
+    "ctrlHeights": 9,
+    "iconBoxes": 18,
+    "iconStroke": 5,
+    "gapPairs": 21,
+    "durations": 12,
+    "easings": 3,
+    "offTokenColours": 26,
+    "pureBWLeaks": 7,
+    "coolHueColours": 78,
+    "nearDuplicateSeats": 54
+  },
+  "sets_": {
+    "fontSize": [
+      [
+        "13px",
+        3651
+      ],
+      [
+        "15px",
+        1072
+      ],
+      [
+        "16px",
+        703
+      ],
+      [
+        "16.56px",
+        675
+      ],
+      [
+        "11px",
+        236
+      ],
+      [
+        "38px",
+        165
+      ],
+      [
+        "32px",
+        96
+      ],
+      [
+        "13.8931px",
+        92
+      ],
+      [
+        "11.67px",
+        91
+      ],
+      [
+        "20px",
+        80
+      ],
+      [
+        "64px",
+        80
+      ],
+      [
+        "108px",
+        80
+      ],
+      [
+        "31.7557px",
+        76
+      ],
+      [
+        "11.9084px",
+        76
+      ],
+      [
+        "38.3333px",
+        56
+      ],
+      [
+        "22px",
+        54
+      ],
+      [
+        "17px",
+        52
+      ],
+      [
+        "21.6px",
+        50
+      ],
+      [
+        "12px",
+        48
+      ],
+      [
+        "36px",
+        44
+      ],
+      [
+        "24px",
+        40
+      ],
+      [
+        "46.08px",
+        22
+      ],
+      [
+        "28px",
+        20
+      ],
+      [
+        "20.16px",
+        19
+      ],
+      [
+        "18px",
+        16
+      ],
+      [
+        "50px",
+        16
+      ],
+      [
+        "34px",
+        8
+      ],
+      [
+        "42px",
+        8
+      ],
+      [
+        "100px",
+        8
+      ],
+      [
+        "13.248px",
+        8
+      ],
+      [
+        "84.96px",
+        8
+      ],
+      [
+        "83.52px",
+        8
+      ],
+      [
+        "26.88px",
+        4
+      ],
+      [
+        "45.36px",
+        4
+      ]
+    ],
+    "fontFamily": [
+      [
+        "Readex Pro",
+        5828
+      ],
+      [
+        "Baloo Bhaijaan 2",
+        1002
+      ],
+      [
+        "Geist Mono",
+        836
+      ]
+    ],
+    "radius": [
+      [
+        "9999px",
+        2559
+      ],
+      [
+        "14px",
+        1045
+      ],
+      [
+        "8px",
+        561
+      ],
+      [
+        "22px",
+        326
+      ],
+      [
+        "10px",
+        323
+      ],
+      [
+        "18px",
+        210
+      ],
+      [
+        "28px",
+        128
+      ],
+      [
+        "36px",
+        56
+      ]
+    ],
+    "shadow": [
+      [
+        "color(srgb 0 0 0 / 0.07) 0px 2px 10px -2px, color(srgb 0 0 0 / 0.1) 0px 10px 28px -14px",
+        306
+      ],
+      [
+        "color(srgb 0 0 0 / 0.34) 0px 2px 10px -2px, color(srgb 0 0 0 / 0.4) 0px 10px 28px -14px",
+        142
+      ],
+      [
+        "rgb(227, 216, 194) 0px 0px 0px 1px inset",
+        92
+      ],
+      [
+        "rgb(66, 60, 110) 0px 0px 0px 1px inset",
+        92
+      ],
+      [
+        "rgb(95, 88, 144) 0px 0px 0px 1.5px inset",
+        88
+      ],
+      [
+        "rgb(201, 188, 163) 0px 0px 0px 1.5px inset",
+        81
+      ],
+      [
+        "color(srgb 0 0 0 / 0.16) 0px 6px 18px -4px",
+        56
+      ],
+      [
+        "color(srgb 0 0 0 / 0.08) 0px 1px 2px 0px",
+        40
+      ],
+      [
+        "color(srgb 0 0 0 / 0.3) 0px 24px 64px -20px, color(srgb 0 0 0 / 0.12) 0px 2px 10px -2px",
+        24
+      ],
+      [
+        "color(srgb 0 0 0 / 0.64) 0px 24px 64px -20px, color(srgb 0 0 0 / 0.38) 0px 2px 10px -2px",
+        24
+      ],
+      [
+        "rgb(227, 216, 194) 0px 0px 0px 1.5px inset",
+        12
+      ],
+      [
+        "rgb(66, 60, 110) 0px 0px 0px 1.5px inset",
+        12
+      ],
+      [
+        "color(srgb 0 0 0 / 0.18) 0px 10px 30px -8px, color(srgb 0 0 0 / 0.08) 0px 2px 8px -2px",
+        2
+      ],
+      [
+        "color(srgb 0 0 0 / 0.52) 0px 10px 30px -8px, color(srgb 0 0 0 / 0.34) 0px 2px 8px -2px",
+        2
+      ]
+    ],
+    "ctrlH": [
+      [
+        "44",
+        612
+      ],
+      [
+        "95",
+        156
+      ],
+      [
+        "46",
+        32
+      ],
+      [
+        "65",
+        24
+      ],
+      [
+        "71",
+        20
+      ],
+      [
+        "108",
+        12
+      ],
+      [
+        "55",
+        8
+      ],
+      [
+        "70",
+        8
+      ],
+      [
+        "116",
+        4
+      ]
+    ],
+    "iconBox": [
+      [
+        "17x17",
+        788
+      ],
+      [
+        "14x14",
+        392
+      ],
+      [
+        "18x18",
+        329
+      ],
+      [
+        "16x16",
+        243
+      ],
+      [
+        "20x20",
+        220
+      ],
+      [
+        "30x30",
+        160
+      ],
+      [
+        "15x15",
+        116
+      ],
+      [
+        "13x13",
+        96
+      ],
+      [
+        "22x22",
+        55
+      ],
+      [
+        "24x24",
+        48
+      ],
+      [
+        "10x10",
+        24
+      ],
+      [
+        "12x12",
+        20
+      ],
+      [
+        "36x36",
+        16
+      ],
+      [
+        "23x23",
+        8
+      ],
+      [
+        "21x21",
+        8
+      ],
+      [
+        "11x11",
+        5
+      ],
+      [
+        "19x19",
+        4
+      ],
+      [
+        "9x9",
+        3
+      ]
+    ],
+    "iconStroke": [
+      [
+        "1.8px",
+        1407
+      ],
+      [
+        "2",
+        896
+      ],
+      [
+        "1px",
+        160
+      ],
+      [
+        "10",
+        64
+      ],
+      [
+        "2px",
+        8
+      ]
+    ],
+    "borderWidth": [
+      [
+        "1px",
+        8637
+      ],
+      [
+        "2px",
+        108
+      ],
+      [
+        "3px",
+        48
+      ]
+    ],
+    "duration": [
+      [
+        "transition|0.22s",
+        6190
+      ],
+      [
+        "transition|0.12s",
+        1719
+      ],
+      [
+        "transition|0.38s",
+        1156
+      ],
+      [
+        "animation|1.2s",
+        77
+      ],
+      [
+        "animation|0.38s",
+        75
+      ],
+      [
+        "animation|2.4s",
+        65
+      ],
+      [
+        "animation|0.52s",
+        64
+      ],
+      [
+        "animation|0.32s",
+        60
+      ],
+      [
+        "transition|1.6s",
+        40
+      ],
+      [
+        "transition|0.52s",
+        24
+      ],
+      [
+        "animation|6s",
+        8
+      ],
+      [
+        "animation|0.22s",
+        8
+      ]
+    ],
+    "easing": [
+      [
+        "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        5282
+      ],
+      [
+        "cubic-bezier(0.22, 1, 0.36, 1)",
+        4119
+      ],
+      [
+        "linear",
+        317
+      ]
+    ]
+  },
+  "motionTokens": {
+    "--t-micro": ".12s",
+    "--t-fast": ".22s",
+    "--t-base": ".38s",
+    "--t-slow": ".52s",
+    "--t-slower": ".7s",
+    "--t-cinema": ".7s",
+    "--t-sheet-exit": ".24s",
+    "--t-guest-reveal": ".52s",
+    "--motion-duration-brand-draw-mark": ".7s",
+    "--motion-duration-brand-draw-word": ".6s",
+    "--motion-duration-brand-pop": ".15s",
+    "--motion-duration-brand-loop": "3.4s",
+    "--motion-duration-micro": ".12s",
+    "--motion-duration-short": ".22s",
+    "--motion-duration-medium": ".38s",
+    "--motion-duration-long": ".52s",
+    "--motion-duration-page": ".22s",
+    "--motion-duration-reveal": ".38s",
+    "--motion-duration-card": "1.6s",
+    "--motion-duration-stat": ".7s",
+    "--motion-duration-skeleton": "1.2s",
+    "--motion-duration-scene-reveal": "2.2s",
+    "--motion-duration-sheet-exit": ".24s",
+    "--motion-duration-guest-reveal": ".52s",
+    "--motion-duration-ambient-pulse": "1.6s",
+    "--motion-duration-ambient": "2.4s",
+    "--motion-duration-ambient-slow": "3.6s",
+    "--motion-duration-ambient-drift": "6s",
+    "--motion-duration-ambient-scene": "22s",
+    "--motion-stagger-step": "60ms",
+    "--app-t-hover": ".12s",
+    "--app-t-page": ".32s"
+  },
+  "findings": {
+    "offToken": [
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(194, 189, 218)",
+        "count": 100,
+        "nearestSeat": "--preloader-exit-ground",
+        "dE": 6.5
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(247, 201, 126)",
+        "count": 52,
+        "nearestSeat": "--neutral-200",
+        "dE": 7.9
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(140, 199, 236)",
+        "count": 40,
+        "nearestSeat": "--preloader-exit-ground",
+        "dE": 9.2
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(180, 155, 245)",
+        "count": 40,
+        "nearestSeat": "--preloader-exit-ground",
+        "dE": 13.6
+      },
+      {
+        "theme": "light",
+        "kind": "border",
+        "css": "rgb(66, 60, 110)",
+        "count": 32,
+        "nearestSeat": "--c-lavender-deep",
+        "dE": 6
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(247, 201, 126)",
+        "count": 24,
+        "nearestSeat": "--neutral-200",
+        "dE": 7.9
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(247, 201, 126)",
+        "count": 24,
+        "nearestSeat": "--neutral-200",
+        "dE": 7.9
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(211, 206, 228)",
+        "count": 20,
+        "nearestSeat": "--accent-soft",
+        "dE": 5.7
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(140, 199, 236)",
+        "count": 20,
+        "nearestSeat": "--preloader-exit-ground",
+        "dE": 9.2
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(180, 155, 245)",
+        "count": 20,
+        "nearestSeat": "--preloader-exit-ground",
+        "dE": 13.6
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(38, 34, 81)",
+        "count": 16,
+        "nearestSeat": "--neutral-800",
+        "dE": 3.5
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(211, 206, 228)",
+        "count": 12,
+        "nearestSeat": "--accent-soft",
+        "dE": 5.7
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(20, 18, 43)",
+        "count": 8,
+        "nearestSeat": "--neutral-900",
+        "dE": 4.5
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(220, 238, 187)",
+        "count": 4,
+        "nearestSeat": "--c-sand-bg",
+        "dE": 4.2
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(38, 48, 28)",
+        "count": 4,
+        "nearestSeat": "--grid-ink",
+        "dE": 4.1
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(247, 179, 74)",
+        "count": 4,
+        "nearestSeat": "--gold",
+        "dE": 6
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(247, 179, 74)",
+        "count": 4,
+        "nearestSeat": "--gold",
+        "dE": 6
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(20, 18, 43)",
+        "count": 4,
+        "nearestSeat": "--neutral-900",
+        "dE": 4.5
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(211, 206, 228)",
+        "count": 4,
+        "nearestSeat": "--accent-soft",
+        "dE": 5.7
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(20, 18, 43)",
+        "count": 4,
+        "nearestSeat": "--neutral-900",
+        "dE": 4.5
+      },
+      {
+        "theme": "light",
+        "kind": "shadow",
+        "css": "rgb(95, 88, 144)",
+        "count": 4,
+        "nearestSeat": "--chart-7",
+        "dE": 9.1
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(15, 118, 110)",
+        "count": 4,
+        "nearestSeat": "--c-mint-ink",
+        "dE": 4.9
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(109, 40, 217)",
+        "count": 4,
+        "nearestSeat": "--c-lavender-ink",
+        "dE": 9.9
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(15, 118, 110)",
+        "count": 4,
+        "nearestSeat": "--neutral-300",
+        "dE": 13.7
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(154, 52, 18)",
+        "count": 4,
+        "nearestSeat": "--neutral-300",
+        "dE": 19.2
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(109, 40, 217)",
+        "count": 4,
+        "nearestSeat": "--neutral-300",
+        "dE": 15.3
+      }
+    ],
+    "pureBW": [
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(255, 255, 255)",
+        "count": 446
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(0, 0, 0)",
+        "count": 64
+      },
+      {
+        "theme": "dark",
+        "kind": "svgfill",
+        "css": "rgb(0, 0, 0)",
+        "count": 64
+      },
+      {
+        "theme": "light",
+        "kind": "border",
+        "css": "rgb(255, 255, 255)",
+        "count": 44
+      },
+      {
+        "theme": "dark",
+        "kind": "text",
+        "css": "rgb(255, 255, 255)",
+        "count": 34
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(255, 255, 255)",
+        "count": 12
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(255, 255, 255)",
+        "count": 4
+      }
+    ],
+    "warmCool": [
+      {
+        "theme": "dark",
+        "kind": "border",
+        "css": "rgb(66, 60, 110)",
+        "hue": 287,
+        "chroma": 0.083,
+        "count": 2358
+      },
+      {
+        "theme": "dark",
+        "kind": "svgstroke",
+        "css": "rgb(194, 189, 218)",
+        "hue": 293,
+        "chroma": 0.041,
+        "count": 1806
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(30, 26, 60)",
+        "hue": 286,
+        "chroma": 0.063,
+        "count": 1397
+      },
+      {
+        "theme": "dark",
+        "kind": "text",
+        "css": "rgb(211, 206, 228)",
+        "hue": 296,
+        "chroma": 0.031,
+        "count": 1112
+      },
+      {
+        "theme": "dark",
+        "kind": "text",
+        "css": "rgb(194, 189, 218)",
+        "hue": 293,
+        "chroma": 0.041,
+        "count": 819
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(30, 26, 60)",
+        "hue": 286,
+        "chroma": 0.063,
+        "count": 573
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(30, 27, 61)",
+        "hue": 285,
+        "chroma": 0.063,
+        "count": 547
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(38, 34, 81)",
+        "hue": 284,
+        "chroma": 0.083,
+        "count": 334
+      },
+      {
+        "theme": "dark",
+        "kind": "border",
+        "css": "rgb(95, 88, 144)",
+        "hue": 288,
+        "chroma": 0.088,
+        "count": 320
+      },
+      {
+        "theme": "dark",
+        "kind": "svgstroke",
+        "css": "rgb(239, 233, 255)",
+        "hue": 298,
+        "chroma": 0.03,
+        "count": 248
+      },
+      {
+        "theme": "dark",
+        "kind": "svgstroke",
+        "css": "rgb(211, 206, 228)",
+        "hue": 296,
+        "chroma": 0.031,
+        "count": 182
+      },
+      {
+        "theme": "light",
+        "kind": "border",
+        "css": "rgb(30, 26, 60)",
+        "hue": 286,
+        "chroma": 0.063,
+        "count": 124
+      },
+      {
+        "theme": "dark",
+        "kind": "border",
+        "css": "rgb(239, 233, 255)",
+        "hue": 298,
+        "chroma": 0.03,
+        "count": 124
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(20, 18, 43)",
+        "hue": 285,
+        "chroma": 0.049,
+        "count": 118
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(30, 26, 60)",
+        "hue": 286,
+        "chroma": 0.063,
+        "count": 116
+      },
+      {
+        "theme": "dark",
+        "kind": "gradient",
+        "css": "rgb(46, 41, 96)",
+        "hue": 284,
+        "chroma": 0.094,
+        "count": 106
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(239, 233, 255)",
+        "hue": 298,
+        "chroma": 0.03,
+        "count": 105
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(194, 189, 218)",
+        "hue": 293,
+        "chroma": 0.041,
+        "count": 100
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(30, 27, 61)",
+        "hue": 285,
+        "chroma": 0.063,
+        "count": 92
+      },
+      {
+        "theme": "dark",
+        "kind": "text",
+        "css": "rgb(239, 233, 255)",
+        "hue": 298,
+        "chroma": 0.03,
+        "count": 89
+      },
+      {
+        "theme": "dark",
+        "kind": "svgfill",
+        "css": "rgb(194, 189, 218)",
+        "hue": 293,
+        "chroma": 0.041,
+        "count": 76
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(95, 88, 144)",
+        "hue": 288,
+        "chroma": 0.088,
+        "count": 76
+      },
+      {
+        "theme": "dark",
+        "kind": "svgstroke",
+        "css": "rgb(20, 18, 43)",
+        "hue": 285,
+        "chroma": 0.049,
+        "count": 75
+      },
+      {
+        "theme": "dark",
+        "kind": "text",
+        "css": "rgb(20, 18, 43)",
+        "hue": 285,
+        "chroma": 0.049,
+        "count": 73
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(46, 41, 96)",
+        "hue": 284,
+        "chroma": 0.094,
+        "count": 73
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(30, 26, 60)",
+        "hue": 286,
+        "chroma": 0.063,
+        "count": 60
+      },
+      {
+        "theme": "dark",
+        "kind": "svgfill",
+        "css": "rgb(239, 233, 255)",
+        "hue": 298,
+        "chroma": 0.03,
+        "count": 52
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(239, 233, 255)",
+        "hue": 298,
+        "chroma": 0.03,
+        "count": 48
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(42, 37, 82)",
+        "hue": 286,
+        "chroma": 0.079,
+        "count": 48
+      },
+      {
+        "theme": "dark",
+        "kind": "border",
+        "css": "rgb(30, 27, 61)",
+        "hue": 285,
+        "chroma": 0.063,
+        "count": 48
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(140, 199, 236)",
+        "hue": 237,
+        "chroma": 0.08,
+        "count": 40
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(180, 155, 245)",
+        "hue": 296,
+        "chroma": 0.129,
+        "count": 40
+      },
+      {
+        "theme": "dark",
+        "kind": "svgstroke",
+        "css": "rgb(140, 199, 236)",
+        "hue": 237,
+        "chroma": 0.08,
+        "count": 40
+      },
+      {
+        "theme": "dark",
+        "kind": "svgstroke",
+        "css": "rgb(180, 155, 245)",
+        "hue": 296,
+        "chroma": 0.129,
+        "count": 40
+      },
+      {
+        "theme": "light",
+        "kind": "border",
+        "css": "rgb(66, 60, 110)",
+        "hue": 287,
+        "chroma": 0.083,
+        "count": 32
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(239, 233, 255)",
+        "hue": 298,
+        "chroma": 0.03,
+        "count": 24
+      },
+      {
+        "theme": "dark",
+        "kind": "svgstroke",
+        "css": "rgb(30, 27, 61)",
+        "hue": 285,
+        "chroma": 0.063,
+        "count": 24
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(61, 42, 128)",
+        "hue": 288,
+        "chroma": 0.138,
+        "count": 20
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(211, 206, 228)",
+        "hue": 296,
+        "chroma": 0.031,
+        "count": 20
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(140, 199, 236)",
+        "hue": 237,
+        "chroma": 0.08,
+        "count": 20
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(180, 155, 245)",
+        "hue": 296,
+        "chroma": 0.129,
+        "count": 20
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(30, 27, 61)",
+        "hue": 285,
+        "chroma": 0.063,
+        "count": 20
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(51, 44, 92)",
+        "hue": 288,
+        "chroma": 0.083,
+        "count": 20
+      },
+      {
+        "theme": "dark",
+        "kind": "svgstroke",
+        "css": "rgb(222, 210, 255)",
+        "hue": 297,
+        "chroma": 0.062,
+        "count": 20
+      },
+      {
+        "theme": "dark",
+        "kind": "svgfill",
+        "css": "rgb(211, 206, 228)",
+        "hue": 296,
+        "chroma": 0.031,
+        "count": 20
+      },
+      {
+        "theme": "dark",
+        "kind": "svgfill",
+        "css": "rgb(140, 199, 236)",
+        "hue": 237,
+        "chroma": 0.08,
+        "count": 20
+      },
+      {
+        "theme": "dark",
+        "kind": "svgfill",
+        "css": "rgb(180, 155, 245)",
+        "hue": 296,
+        "chroma": 0.129,
+        "count": 20
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(20, 72, 107)",
+        "hue": 243,
+        "chroma": 0.08,
+        "count": 16
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(38, 34, 81)",
+        "hue": 284,
+        "chroma": 0.083,
+        "count": 16
+      },
+      {
+        "theme": "dark",
+        "kind": "svgstroke",
+        "css": "rgb(198, 228, 248)",
+        "hue": 237,
+        "chroma": 0.042,
+        "count": 16
+      },
+      {
+        "theme": "dark",
+        "kind": "text",
+        "css": "rgb(179, 173, 201)",
+        "hue": 295,
+        "chroma": 0.04,
+        "count": 16
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(211, 206, 228)",
+        "hue": 296,
+        "chroma": 0.031,
+        "count": 12
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(66, 60, 110)",
+        "hue": 287,
+        "chroma": 0.083,
+        "count": 12
+      },
+      {
+        "theme": "dark",
+        "kind": "gradient",
+        "css": "rgb(239, 233, 255)",
+        "hue": 298,
+        "chroma": 0.03,
+        "count": 12
+      },
+      {
+        "theme": "light",
+        "kind": "gradient",
+        "css": "rgb(30, 26, 60)",
+        "hue": 286,
+        "chroma": 0.063,
+        "count": 10
+      },
+      {
+        "theme": "light",
+        "kind": "svgstroke",
+        "css": "rgb(20, 18, 43)",
+        "hue": 285,
+        "chroma": 0.049,
+        "count": 8
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(42, 35, 80)",
+        "hue": 288,
+        "chroma": 0.079,
+        "count": 8
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(29, 48, 69)",
+        "hue": 252,
+        "chroma": 0.046,
+        "count": 8
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(61, 42, 128)",
+        "hue": 288,
+        "chroma": 0.138,
+        "count": 4
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(20, 72, 107)",
+        "hue": 243,
+        "chroma": 0.08,
+        "count": 4
+      },
+      {
+        "theme": "light",
+        "kind": "gradient",
+        "css": "rgb(124, 92, 224)",
+        "hue": 290,
+        "chroma": 0.192,
+        "count": 4
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(61, 42, 128)",
+        "hue": 288,
+        "chroma": 0.138,
+        "count": 4
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(20, 72, 107)",
+        "hue": 243,
+        "chroma": 0.08,
+        "count": 4
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(20, 18, 43)",
+        "hue": 285,
+        "chroma": 0.049,
+        "count": 4
+      },
+      {
+        "theme": "light",
+        "kind": "svgfill",
+        "css": "rgb(211, 206, 228)",
+        "hue": 296,
+        "chroma": 0.031,
+        "count": 4
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(20, 18, 43)",
+        "hue": 285,
+        "chroma": 0.049,
+        "count": 4
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(239, 233, 255)",
+        "hue": 298,
+        "chroma": 0.03,
+        "count": 4
+      },
+      {
+        "theme": "light",
+        "kind": "text",
+        "css": "rgb(239, 233, 255)",
+        "hue": 298,
+        "chroma": 0.03,
+        "count": 4
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(109, 40, 217)",
+        "hue": 293,
+        "chroma": 0.241,
+        "count": 4
+      },
+      {
+        "theme": "light",
+        "kind": "bg",
+        "css": "rgb(124, 92, 224)",
+        "hue": 290,
+        "chroma": 0.192,
+        "count": 4
+      },
+      {
+        "theme": "dark",
+        "kind": "svgfill",
+        "css": "rgb(222, 210, 255)",
+        "hue": 297,
+        "chroma": 0.062,
+        "count": 4
+      },
+      {
+        "theme": "dark",
+        "kind": "svgfill",
+        "css": "rgb(198, 228, 248)",
+        "hue": 237,
+        "chroma": 0.042,
+        "count": 4
+      },
+      {
+        "theme": "dark",
+        "kind": "gradient",
+        "css": "rgb(180, 155, 245)",
+        "hue": 296,
+        "chroma": 0.129,
+        "count": 4
+      },
+      {
+        "theme": "dark",
+        "kind": "text",
+        "css": "rgb(222, 210, 255)",
+        "hue": 297,
+        "chroma": 0.062,
+        "count": 4
+      },
+      {
+        "theme": "dark",
+        "kind": "text",
+        "css": "rgb(198, 228, 248)",
+        "hue": 237,
+        "chroma": 0.042,
+        "count": 4
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(109, 40, 217)",
+        "hue": 293,
+        "chroma": 0.241,
+        "count": 4
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(180, 155, 245)",
+        "hue": 296,
+        "chroma": 0.129,
+        "count": 4
+      },
+      {
+        "theme": "dark",
+        "kind": "bg",
+        "css": "rgb(179, 173, 201)",
+        "hue": 295,
+        "chroma": 0.04,
+        "count": 1
+      }
+    ],
+    "seatDupes": [
+      {
+        "theme": "light",
+        "a": "--neutral-0",
+        "b": "--neutral-50",
+        "dE": 2.94
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-50",
+        "b": "--neutral-100",
+        "dE": 2.65
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-100",
+        "b": "--c-peach-bg",
+        "dE": 2.37
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-100",
+        "b": "--c-yellow-bg",
+        "dE": 1.7
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-100",
+        "b": "--c-rose-bg",
+        "dE": 2.68
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-100",
+        "b": "--c-sand-bg",
+        "dE": 2.27
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-100",
+        "b": "--c-grey-bg",
+        "dE": 1.26
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-150",
+        "b": "--c-peach-bg",
+        "dE": 2.83
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-150",
+        "b": "--c-rose-bg",
+        "dE": 2.95
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-150",
+        "b": "--c-grey-bg",
+        "dE": 2.75
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-150",
+        "b": "--grid-line-paper",
+        "dE": 2.38
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-500",
+        "b": "--c-grey-ink",
+        "dE": 1.11
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-500",
+        "b": "--text-muted",
+        "dE": 1.2
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-500",
+        "b": "--text-faint",
+        "dE": 0.61
+      },
+      {
+        "theme": "light",
+        "a": "--neutral-800",
+        "b": "--c-grey-deep",
+        "dE": 2.59
+      },
+      {
+        "theme": "light",
+        "a": "--c-lavender-bg",
+        "b": "--c-sky-bg",
+        "dE": 2.5
+      },
+      {
+        "theme": "light",
+        "a": "--c-lavender-bg",
+        "b": "--c-royal-bg",
+        "dE": 1.31
+      },
+      {
+        "theme": "light",
+        "a": "--c-lavender-bg",
+        "b": "--accent-soft",
+        "dE": 1.88
+      },
+      {
+        "theme": "light",
+        "a": "--c-mint-bg",
+        "b": "--c-sky-bg",
+        "dE": 2.74
+      },
+      {
+        "theme": "light",
+        "a": "--c-mint-bg",
+        "b": "--c-sand-bg",
+        "dE": 2.55
+      },
+      {
+        "theme": "light",
+        "a": "--c-mint-bg",
+        "b": "--c-grey-bg",
+        "dE": 2.56
+      },
+      {
+        "theme": "light",
+        "a": "--c-sky-bg",
+        "b": "--c-grey-bg",
+        "dE": 2.95
+      },
+      {
+        "theme": "light",
+        "a": "--c-sky-bg",
+        "b": "--c-royal-bg",
+        "dE": 1.79
+      },
+      {
+        "theme": "light",
+        "a": "--c-sky-bg",
+        "b": "--accent-soft",
+        "dE": 2.55
+      },
+      {
+        "theme": "light",
+        "a": "--c-peach-bg",
+        "b": "--c-rose-bg",
+        "dE": 0.45
+      },
+      {
+        "theme": "light",
+        "a": "--c-peach-bg",
+        "b": "--c-grey-bg",
+        "dE": 2.26
+      },
+      {
+        "theme": "light",
+        "a": "--c-yellow-bg",
+        "b": "--c-sand-bg",
+        "dE": 2.38
+      },
+      {
+        "theme": "light",
+        "a": "--c-yellow-bg",
+        "b": "--c-grey-bg",
+        "dE": 2.9
+      },
+      {
+        "theme": "light",
+        "a": "--c-yellow-ink",
+        "b": "--chart-6",
+        "dE": 1.31
+      },
+      {
+        "theme": "light",
+        "a": "--c-rose-bg",
+        "b": "--c-grey-bg",
+        "dE": 2.36
+      },
+      {
+        "theme": "light",
+        "a": "--c-sand-bg",
+        "b": "--c-grey-bg",
+        "dE": 2.73
+      },
+      {
+        "theme": "light",
+        "a": "--c-grey-ink",
+        "b": "--text-muted",
+        "dE": 1.7
+      },
+      {
+        "theme": "light",
+        "a": "--c-grey-ink",
+        "b": "--text-faint",
+        "dE": 1.28
+      },
+      {
+        "theme": "light",
+        "a": "--c-royal-bg",
+        "b": "--accent-soft",
+        "dE": 2.23
+      },
+      {
+        "theme": "light",
+        "a": "--text-muted",
+        "b": "--text-faint",
+        "dE": 1.76
+      },
+      {
+        "theme": "dark",
+        "a": "--neutral-100",
+        "b": "--c-lavender-bg",
+        "dE": 0.85
+      },
+      {
+        "theme": "dark",
+        "a": "--neutral-100",
+        "b": "--c-grey-bg",
+        "dE": 1.85
+      },
+      {
+        "theme": "dark",
+        "a": "--neutral-100",
+        "b": "--c-royal-bg",
+        "dE": 2.64
+      },
+      {
+        "theme": "dark",
+        "a": "--neutral-100",
+        "b": "--accent-soft",
+        "dE": 1.2
+      },
+      {
+        "theme": "dark",
+        "a": "--neutral-150",
+        "b": "--c-grey-bg",
+        "dE": 2.92
+      },
+      {
+        "theme": "dark",
+        "a": "--neutral-150",
+        "b": "--c-royal-bg",
+        "dE": 2.73
+      },
+      {
+        "theme": "dark",
+        "a": "--neutral-150",
+        "b": "--accent-soft",
+        "dE": 2.77
+      },
+      {
+        "theme": "dark",
+        "a": "--neutral-700",
+        "b": "--c-grey-deep",
+        "dE": 2.92
+      },
+      {
+        "theme": "dark",
+        "a": "--neutral-800",
+        "b": "--accent",
+        "dE": 2.12
+      },
+      {
+        "theme": "dark",
+        "a": "--c-lavender-bg",
+        "b": "--c-grey-bg",
+        "dE": 1.22
+      },
+      {
+        "theme": "dark",
+        "a": "--c-lavender-bg",
+        "b": "--c-royal-bg",
+        "dE": 2.41
+      },
+      {
+        "theme": "dark",
+        "a": "--c-lavender-bg",
+        "b": "--accent-soft",
+        "dE": 0.64
+      },
+      {
+        "theme": "dark",
+        "a": "--c-peach-bg",
+        "b": "--c-rose-bg",
+        "dE": 0.64
+      },
+      {
+        "theme": "dark",
+        "a": "--c-yellow-ink",
+        "b": "--gold-ink",
+        "dE": 1.88
+      },
+      {
+        "theme": "dark",
+        "a": "--c-yellow-ink",
+        "b": "--chart-6",
+        "dE": 2.18
+      },
+      {
+        "theme": "dark",
+        "a": "--c-grey-bg",
+        "b": "--c-royal-bg",
+        "dE": 1.52
+      },
+      {
+        "theme": "dark",
+        "a": "--c-grey-bg",
+        "b": "--accent-soft",
+        "dE": 0.78
+      },
+      {
+        "theme": "dark",
+        "a": "--c-grey-ink",
+        "b": "--text-faint",
+        "dE": 1.87
+      },
+      {
+        "theme": "dark",
+        "a": "--c-royal-bg",
+        "b": "--accent-soft",
+        "dE": 1.85
+      }
+    ]
+  },
+  "perRoute": {
+    "clean|/|390|light": {
+      "colours": 103
+    },
+    "clean|/|390|dark": {
+      "colours": 77
+    },
+    "clean|/|1440|light": {
+      "colours": 105
+    },
+    "clean|/|1440|dark": {
+      "colours": 79
+    },
+    "clean|/student/courses|390|light": {
+      "colours": 33
+    },
+    "clean|/student/courses|390|dark": {
+      "colours": 34
+    },
+    "clean|/student/courses|1440|light": {
+      "colours": 37
+    },
+    "clean|/student/courses|1440|dark": {
+      "colours": 38
+    },
+    "clean|/teacher/dashboard|390|light": {
+      "colours": 42
+    },
+    "clean|/teacher/dashboard|390|dark": {
+      "colours": 41
+    },
+    "clean|/teacher/dashboard|1440|light": {
+      "colours": 43
+    },
+    "clean|/teacher/dashboard|1440|dark": {
+      "colours": 42
+    },
+    "clean|/admin/dashboard|390|light": {
+      "colours": 29
+    },
+    "clean|/admin/dashboard|390|dark": {
+      "colours": 32
+    },
+    "clean|/admin/dashboard|1440|light": {
+      "colours": 31
+    },
+    "clean|/admin/dashboard|1440|dark": {
+      "colours": 34
+    },
+    "clean|/quality/dashboard|390|light": {
+      "colours": 38
+    },
+    "clean|/quality/dashboard|390|dark": {
+      "colours": 39
+    },
+    "clean|/quality/dashboard|1440|light": {
+      "colours": 41
+    },
+    "clean|/quality/dashboard|1440|dark": {
+      "colours": 42
+    },
+    "clean|/owner/dashboard|390|light": {
+      "colours": 41
+    },
+    "clean|/owner/dashboard|390|dark": {
+      "colours": 41
+    },
+    "clean|/owner/dashboard|1440|light": {
+      "colours": 28
+    },
+    "clean|/owner/dashboard|1440|dark": {
+      "colours": 42
+    },
+    "clean|/institution|390|light": {
+      "colours": 32
+    },
+    "clean|/institution|390|dark": {
+      "colours": 32
+    },
+    "clean|/institution|1440|light": {
+      "colours": 35
+    },
+    "clean|/institution|1440|dark": {
+      "colours": 30
+    },
+    "stress|/|390|light": {
+      "colours": 103
+    },
+    "stress|/|390|dark": {
+      "colours": 77
+    },
+    "stress|/|1440|light": {
+      "colours": 104
+    },
+    "stress|/|1440|dark": {
+      "colours": 78
+    },
+    "stress|/student/courses|390|light": {
+      "colours": 32
+    },
+    "stress|/student/courses|390|dark": {
+      "colours": 33
+    },
+    "stress|/student/courses|1440|light": {
+      "colours": 36
+    },
+    "stress|/student/courses|1440|dark": {
+      "colours": 37
+    },
+    "stress|/teacher/dashboard|390|light": {
+      "colours": 41
+    },
+    "stress|/teacher/dashboard|390|dark": {
+      "colours": 40
+    },
+    "stress|/teacher/dashboard|1440|light": {
+      "colours": 42
+    },
+    "stress|/teacher/dashboard|1440|dark": {
+      "colours": 41
+    },
+    "stress|/admin/dashboard|390|light": {
+      "colours": 28
+    },
+    "stress|/admin/dashboard|390|dark": {
+      "colours": 31
+    },
+    "stress|/admin/dashboard|1440|light": {
+      "colours": 32
+    },
+    "stress|/admin/dashboard|1440|dark": {
+      "colours": 33
+    },
+    "stress|/quality/dashboard|390|light": {
+      "colours": 37
+    },
+    "stress|/quality/dashboard|390|dark": {
+      "colours": 38
+    },
+    "stress|/quality/dashboard|1440|light": {
+      "colours": 40
+    },
+    "stress|/quality/dashboard|1440|dark": {
+      "colours": 41
+    },
+    "stress|/owner/dashboard|390|light": {
+      "colours": 40
+    },
+    "stress|/owner/dashboard|390|dark": {
+      "colours": 31
+    },
+    "stress|/owner/dashboard|1440|light": {
+      "colours": 41
+    },
+    "stress|/owner/dashboard|1440|dark": {
+      "colours": 41
+    },
+    "stress|/institution|390|light": {
+      "colours": 30
+    },
+    "stress|/institution|390|dark": {
+      "colours": 30
+    },
+    "stress|/institution|1440|light": {
+      "colours": 33
+    },
+    "stress|/institution|1440|dark": {
+      "colours": 33
+    }
+  }
+}
