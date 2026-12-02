@@ -117,7 +117,7 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
     const heads = await expectSheetSections(page, [['01', 'مؤشرات المقرّر'], ['02', 'المحاضرات'], ['03', 'المواد المرفقة'], ['04', 'الجدول الأسبوعي'], ['05', 'الواجبات']]);
     await expect(heads.nth(1).locator('.r319s-count')).toBeVisible();
 
-    const lecBar = page.getByRole('table', { name: 'محاضرات المقرر' }).getByRole('meter');
+    const lecBar = page.getByRole('table', { name: 'قائمة محاضرات المقرر' }).getByRole('meter');
     await expect(lecBar).toHaveCount(2);
     await expect(lecBar.locator('.r319s-coursebar-pct')).toHaveText(['100٪', '62٪']);
 

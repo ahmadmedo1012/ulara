@@ -502,7 +502,7 @@ export default function CourseDetailPage() {
                 </div>
               ) : (
                 <DataSheet
-                  caption="محاضرات المقرر"
+                  caption="قائمة محاضرات المقرر"
                   columns={lectureColumns}
                   rows={filteredLectures}
                   /* the «تابع من هنا» row spends the ONE royal pin —
