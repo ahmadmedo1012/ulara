@@ -109,23 +109,42 @@ const slug = (r: string) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/
         // page so IntersectionObserver/scroll-timeline reveals run, then
         // return to top. Without this a fullPage capture reads unrevealed
         // sections as empty bands (false positives in the eyes pass).
+        // App-shell routes scroll INSIDE .content (layout.css wave 7-b),
+        // not the window — step that scroller when it is the scrollable one.
         await page.evaluate(`(async () => {
-          const step = Math.max(400, Math.floor(window.innerHeight * 0.7));
-          for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
-            window.scrollTo(0, y);
+          const sc = document.querySelector('.content');
+          const useEl = sc && sc.scrollHeight > sc.clientHeight + 100
+            && document.documentElement.scrollHeight <= window.innerHeight + 100;
+          const view = useEl ? sc.clientHeight : window.innerHeight;
+          const total = useEl ? sc.scrollHeight : document.documentElement.scrollHeight;
+          const step = Math.max(400, Math.floor(view * 0.7));
+          for (let y = 0; y <= total; y += step) {
+            if (useEl) sc.scrollTop = y; else window.scrollTo(0, y);
             await new Promise((r) => setTimeout(r, 90));
           }
-          window.scrollTo(0, 0);
+          if (useEl) sc.scrollTop = 0; else window.scrollTo(0, 0);
         })()`);
         await page.waitForTimeout(SETTLE);
         if (SEATS) {
           // Viewport-true seat sweep: scroll in viewport steps, shoot each
           // seat as a visitor would see it. Reveals fire on the way down.
-          const vh = width < 500 ? 844 : 900;
-          const total = await page.evaluate('document.documentElement.scrollHeight');
-          const n = Math.max(1, Math.ceil(total / vh));
+          // Shell routes: .content is the real scroller (window is pinned
+          // to 100dvh); step its scrollTop instead of the window.
+          const seatInfo = await page.evaluate(`(() => {
+            const sc = document.querySelector('.content');
+            if (sc && sc.scrollHeight > sc.clientHeight + 100
+                && document.documentElement.scrollHeight <= window.innerHeight + 100) {
+              return { shell: true, total: sc.scrollHeight, view: sc.clientHeight };
+            }
+            return { shell: false, total: document.documentElement.scrollHeight, view: window.innerHeight };
+          })()`);
+          const n = Math.max(1, Math.ceil(seatInfo.total / (seatInfo.view as number)));
           for (let i = 0; i < n; i++) {
-            await page.evaluate(`window.scrollTo(0, ${i * vh})`);
+            if (seatInfo.shell) {
+              await page.evaluate(`document.querySelector('.content').scrollTop = ${i * (seatInfo.view as number)}`);
+            } else {
+              await page.evaluate(`window.scrollTo(0, ${i * (seatInfo.view as number)})`);
+            }
             await page.waitForTimeout(350);
             const file = `${slug(route)}-${width}-${theme}${stress ? '-stress' : ''}-seat-${String(i).padStart(2, '0')}.png`;
             await page.screenshot({ path: join(OUT, file) });
@@ -133,7 +152,7 @@ const slug = (r: string) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/
           manifest.push({
             route, width, theme, set, seats: n,
             title: await page.title(),
-            scrollHeight: total,
+            scrollHeight: seatInfo.total,
             pageErrors: errors,
           });
         } else {
