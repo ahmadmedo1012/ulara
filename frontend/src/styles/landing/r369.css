@@ -227,6 +227,19 @@
   border-block-end: 1px solid var(--border);
 }
 
+/* r387 P: a sticky bar re-blurs everything under it on every scrolled
+ * frame. Measured (Pixel 7 profile, 4x CPU, landing, 3000px down+up):
+ * frames >20ms per 1000px 6.2-8.3 -> 1.2-3.7 without it. On touch
+ * devices the bar is a near-solid paper veil instead: same hairline,
+ * same position, no per-frame blur. */
+@media (pointer: coarse) {
+  .w369-nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
+  }
+}
+
 .w369-nav-inner {
   display: flex;
   align-items: center;
