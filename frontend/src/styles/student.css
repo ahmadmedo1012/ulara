@@ -729,6 +729,27 @@
   .webinar-row-title { font-weight: var(--fw-semibold); color: var(--text); overflow-wrap: anywhere; }
   .webinar-row-sub { font-size: var(--fs-sm); color: var(--text-muted); }
   @media (max-width: 480px) { .webinar-row { flex-wrap: wrap; } .webinar-row-body { flex-basis: calc(100% - var(--sp-8)); } }
+  /* r387 H65: library book row (LibraryPage) — the jacket chip, its glyph
+     slot, the trailing availability+borrow cluster and the expanded detail
+     list had no rules: the detail ran key and value together. */
+  .lib-book-cover {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: var(--sp-8);
+    block-size: var(--sp-8);
+    border-radius: var(--r-md);
+    border: 1px solid var(--rule);
+    border-inline-start: 3px solid var(--book-tint, var(--rule));
+    color: var(--book-tint, var(--text-muted));
+  }
+  .lib-cover-mark { display: inline-flex; }
+  .rs-book-tail { display: inline-flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-end; }
+  .lib-book-detail { display: flex; flex-direction: column; gap: var(--sp-2); padding-block: var(--sp-3); }
+  .lib-book-detail-row { display: flex; align-items: baseline; gap: var(--sp-3); }
+  .lib-book-detail-k { flex: 0 0 calc(var(--sp-8) * 3); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text-muted); }
+  .lib-book-detail-v { flex: 1 1 auto; min-inline-size: 0; color: var(--text); }
   /* destination tiles (was inline-styled) */
   /* r152i (A3): 680→640 — joins the dominant phone band (nothing else
      uses 680; nearest ladder rungs are 640/768). */
