@@ -5341,3 +5341,96 @@ a.list-row:active {
 .r321x-page .oex-review-q,
 .r321x-page .oex-timer,
 .r321x-page .oex-save-warn { border-radius: 0; }
+
+/* r387 V3: the lecture video-source picker (VideoUploadField) shipped with
+   no styles at all, so the tab row stacked icon over label and the hint ran
+   into the next field in the add-lecture modal. Two-cell hairline tab row,
+   a dashed pick well, and hint/error lines on the shared spacing steps. */
+.vid-up { display: flex; flex-direction: column; gap: var(--sp-2); }
+.vid-up-tabs {
+  display: flex; gap: var(--sp-1); padding: var(--sp-1);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-full);
+  inline-size: fit-content;
+}
+.vid-up-tabs button {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  padding-block: var(--sp-1-5, var(--sp-2)); padding-inline: var(--sp-4);
+  border: 0; border-radius: var(--r-full); background: transparent;
+  color: var(--text-muted); font: inherit; font-size: var(--fs-sm); cursor: pointer;
+  white-space: nowrap;
+}
+.vid-up-tabs button.is-active {
+  background: var(--surface); color: var(--text); font-weight: var(--fw-semibold);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.vid-up-body { display: flex; flex-direction: column; gap: var(--sp-2); }
+.vid-up-pick {
+  display: inline-flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-4); min-block-size: 48px;
+  border: 1px dashed var(--border-strong); border-radius: var(--r-sm);
+  background: var(--surface-2); color: var(--text-muted);
+  font: inherit; font-size: var(--fs-sm); text-align: start; cursor: pointer;
+}
+.vid-up-progress { display: flex; align-items: center; gap: var(--sp-3); }
+.vid-up-meter { flex: 1; block-size: var(--sp-1-5, var(--sp-2)); border-radius: var(--r-full); background: var(--surface-2); overflow: hidden; }
+.vid-up-meter-fill {
+  block-size: 100%; background: var(--accent); transform-origin: left center;
+  transform: scaleX(var(--fill-scale, 0));
+}
+[dir="rtl"] .vid-up-meter-fill { transform-origin: right center; }
+.vid-up-pct { font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.vid-up-stop, .vid-up-again {
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  border: 0; background: transparent; color: var(--accent); font: inherit; font-size: var(--fs-sm); cursor: pointer;
+}
+.vid-up-done { display: flex; align-items: center; gap: var(--sp-2); margin: 0; font-size: var(--fs-sm); color: var(--success-ink); }
+.vid-up-hint, .vid-up-error { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); line-height: var(--lh-snug); }
+.vid-up-error { color: var(--danger-ink); }
+
+/* r387 V3: the curriculum authoring surface (cur-*) — the section comment
+   above documents these rules but the declarations were never in the
+   sheet, so the lecture row's meta icons stacked one per line and the
+   modal fields had no rhythm. Tokens only. */
+.cur-form { display: flex; flex-direction: column; gap: var(--sp-4); }
+.cur-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+@media (max-width: 480px) { .cur-grid-2 { grid-template-columns: 1fr; } }
+
+.cur-list { display: flex; flex-direction: column; gap: var(--sp-2); }
+.cur-lec-row, .cur-row {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3);
+  padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.cur-lec-row[data-selected] { border-color: var(--accent); }
+.cur-lec-select {
+  display: flex; align-items: center; gap: var(--sp-3); flex: 1 1 0; min-inline-size: 0;
+  padding: 0; border: 0; background: transparent; color: inherit; font: inherit;
+  text-align: start; cursor: pointer;
+}
+.cur-lec-main { display: flex; flex-direction: column; gap: var(--sp-1); min-inline-size: 0; }
+.cur-lec-meta { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
+.cur-lec-meta > span { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.cur-lec-actions { display: inline-flex; align-items: center; gap: var(--sp-2); }
+@media (max-width: 640px) { .cur-lec-actions { inline-size: 100%; justify-content: flex-end; } }
+.cur-row-time { color: var(--text-muted); white-space: nowrap; }
+.cur-row-title { flex: 1 1 var(--sp-13); min-inline-size: 0; }
+.cur-row-count { color: var(--text-muted); }
+.cur-row-danger { color: var(--danger-ink); }
+
+.cur-structure {
+  display: flex; flex-direction: column; gap: var(--sp-4);
+  margin-block-start: var(--sp-4); padding-block-start: var(--sp-4);
+  border-block-start: 1px solid var(--border);
+}
+.cur-structure-head { display: flex; align-items: center; gap: var(--sp-3); }
+.cur-structure-title { font-weight: var(--fw-semibold); }
+.cur-structure-body { display: flex; flex-direction: column; gap: var(--sp-5); }
+.cur-sec-label { margin-block-end: var(--sp-2); }
+
+.cur-options { display: flex; flex-direction: column; gap: var(--sp-2); }
+.cur-options-label { font-weight: var(--fw-semibold); color: var(--text-secondary); }
+.cur-options-rows { display: flex; flex-direction: column; gap: var(--sp-2); }
+.cur-opt-row { display: flex; align-items: flex-start; gap: var(--sp-3); }
+.cur-opt-correct { display: inline-flex; align-items: center; gap: var(--sp-1); padding-block-start: var(--sp-3); white-space: nowrap; }
+.cur-opt-field { flex: 1 1 0; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.cur-opt-error { color: var(--danger-ink); }
