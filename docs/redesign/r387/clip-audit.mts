@@ -44,8 +44,12 @@ function chromiumExe(): string | undefined {
 const listing = execSync('npx tsx scripts/audit/p4/sweep.ts --full --list', { cwd: ROOT, encoding: 'utf8' });
 const plan: { role: string; route: string }[] = [];
 for (const line of listing.split('\n')) { const m = line.match(/^\s+\[(\w+)\] (\S+)/); if (m) plan.push({ role: m[1]!, route: m[2]! }); }
-const routes = plan.filter((p) => (!only || p.route.includes(only)) && (!laneArg || p.role === laneArg));
-console.log(`[CLIP] ${routes.length} routes × ${widths.length} widths × ${themes.length} themes × ${sets.length} sets @ ${BASE}`);
+const routesAll = plan.filter((p) => (!only || p.route.includes(only)) && (!laneArg || p.role === laneArg));
+// --skip N --take M: deterministic slice of the route list (chunked/resumable runs; merge clip-findings.json afterwards)
+const skip = Number(arg('skip', '0'));
+const take = Number(arg('take', '0'));
+const routes = take > 0 ? routesAll.slice(skip, skip + take) : routesAll.slice(skip);
+console.log(`[CLIP] ${routes.length} routes (of ${routesAll.length}, skip ${skip}) × ${widths.length} widths × ${themes.length} themes × ${sets.length} sets @ ${BASE}`);
 
 interface F { type: string; el: string; id: string | null; detail: string; px: number; rect: number[]; low?: boolean; [k: string]: unknown }
 const rows: (F & { route: string; role: string; width: number; theme: string; set: string; shot?: string })[] = [];
