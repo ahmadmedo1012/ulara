@@ -21,7 +21,7 @@ import { KpiCard, LedgerRow, ProgressBar, RowList } from "@/components/ui/data";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { CountUp, RingProgress } from "@/motion";
 import { humanizeError } from "@/lib/errors";
-import { latn, num, pct } from "@/lib/format";
+import { frac, latn, num, pct } from "@/lib/format";
 import { countAr } from "@/features/student/more";
 import { PushFrame, gradeKindLabel, normalizeResults } from "@/features/student/components";
 
@@ -183,7 +183,7 @@ export default function ResultsScreen() {
                           </T>
                           <T variant="body" weight="bold">
                             {b.score !== null && b.maxScore !== null
-                              ? `${latn(b.score)} / ${latn(b.maxScore)}`
+                              ? frac(b.score, b.maxScore)
                               : "—"}
                           </T>
                         </View>

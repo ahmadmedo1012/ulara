@@ -192,7 +192,7 @@ export default function TrainingTrack() {
           <T variant="sm" color="muted">
             {isCompleted
               ? "هذا المسار مكتمل — سجلّ الإتمام جاهز في صفحة الإنجازات."
-              : `${latn(completedCount)} / ${lessonsAr(lessons.length)} مكتمل`}
+              : `${latn(completedCount)} من ${lessonsAr(lessons.length)} مكتمل`}
           </T>
         </Card>
       ) : null}

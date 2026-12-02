@@ -11,7 +11,7 @@ import { toast } from "@/components/ui/toast";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
 import { humanizeError } from "@/lib/errors";
-import { latn } from "@/lib/format";
+import { frac, latn } from "@/lib/format";
 import { usePlacementsPaged, useMyCapabilities, useUpdatePlacement } from "@/features/institutional/queries";
 import type { TrainingPlacement } from "@/api/institutional";
 import { PLACEMENT_STATUS_LABELS, labelOf, toneOf } from "@/features/institutional/labels";
@@ -74,7 +74,7 @@ function PlacementRow({ row, canEvaluate }: { row: TrainingPlacement; canEvaluat
         {row.evaluationScore != null || row.evaluationSummary ? (
           <View style={{ gap: 2 }}>
             {row.evaluationScore != null ? (
-              <T variant="sm" color="muted">التقييم: {latn(row.evaluationScore)} / 100</T>
+              <T variant="sm" color="muted">التقييم: {frac(row.evaluationScore, 100)}</T>
             ) : null}
             {row.evaluationSummary ? (
               <T variant="xs" color="faint" numberOfLines={3}>{row.evaluationSummary}</T>
@@ -138,7 +138,7 @@ const PlacementReadRow = makeRow<TrainingPlacement>(({ item }) => {
         {item.evaluationScore != null || item.evaluationSummary ? (
           <View style={{ gap: 2 }}>
             {item.evaluationScore != null ? (
-              <T variant="sm" color="muted">التقييم: {latn(item.evaluationScore)} / 100</T>
+              <T variant="sm" color="muted">التقييم: {frac(item.evaluationScore, 100)}</T>
             ) : null}
             {item.evaluationSummary ? (
               <T variant="xs" color="faint" numberOfLines={3}>{item.evaluationSummary}</T>

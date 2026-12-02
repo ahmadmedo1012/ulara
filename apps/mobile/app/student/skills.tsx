@@ -9,7 +9,7 @@ import { T } from "@/components/ui/text";
 import { Card } from "@/components/ui/surfaces";
 import { ProgressBar } from "@/components/ui/data";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
-import { clamp01, latn } from "@/lib/format";
+import { clamp01, frac, latn } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
 import { SectionNote, countAr } from "@/features/student/more";
 import { PushFrame } from "@/features/student/components";
@@ -96,7 +96,7 @@ function SkillCard({
         >
           <View style={{ width: 6, height: 6, backgroundColor: p.accent }} />
           <T variant="sm" weight="medium" style={{ color: p.textSecondary }}>
-            {`المحطة ${latn(lvl)} / ${latn(5)}`}
+            {`المحطة ${frac(lvl, 5)}`}
           </T>
         </View>
       </View>

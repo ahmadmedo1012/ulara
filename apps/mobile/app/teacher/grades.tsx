@@ -20,7 +20,7 @@ import { teacherApi } from "@/api/teacher";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
-import { latn, pct } from "@/lib/format";
+import { frac, latn, pct } from "@/lib/format";
 import { sp } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Screen, SectionBar } from "@/components/ui/screen";
@@ -315,7 +315,7 @@ export default function Grades() {
                   </View>
                   {focusStored && !focusDirty ? (
                     <T variant="xs" color="muted">
-                      المسجَّلة: {focusStored.score !== null ? `${latn(focusStored.score)} / ${latn(focusStored.maxScore ?? 0)}` : "—"}
+                      المسجَّلة: {focusStored.score !== null ? frac(focusStored.score, focusStored.maxScore ?? 0) : "—"}
                       {focusStored.feedback ? ` · «${focusStored.feedback}»` : ""}
                     </T>
                   ) : null}
@@ -417,7 +417,7 @@ const GradesRow = makeRow<
         </View>
         {stored && stored.score !== null ? (
           <T variant="sm" weight="bold">
-            {latn(stored.score)} / {latn(stored.maxScore ?? 0)}
+            {frac(stored.score, stored.maxScore ?? 0)}
           </T>
         ) : null}
         <T variant="body" weight="bold">

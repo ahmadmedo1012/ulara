@@ -340,7 +340,11 @@ export const VISION_CONCEPTS: VisionConcept[] = [
       "تخطيط البنية التحتية",
     ],
     metrics: [
-      { label: "مباني ممسوحة", value: "0 / 29" },
+      // R386 — the pair rides LRM bounds (U+200E): a bare «0 / 29» is two
+      // number runs and an RTL paragraph swaps their visual order
+      // (rendered «29 / 0» on device). Same isolation the web gets from
+      // its <bdi> wrapper around this value.
+      { label: "مباني ممسوحة", value: "\u200E0 / 29\u200E" },
       { label: "تقنية", value: "Unreal" },
       { label: "المرحلة", value: "بحث أوّليّ" },
     ],

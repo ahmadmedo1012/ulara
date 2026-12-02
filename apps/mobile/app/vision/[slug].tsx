@@ -6,7 +6,7 @@ import Bell from "lucide-react-native/icons/bell";
 import Sparkles from "lucide-react-native/icons/sparkles";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
-import { latn } from "@/lib/format";
+import { frac } from "@/lib/format";
 import { Screen } from "@/components/ui/screen";
 import { T, MonoLabel } from "@/components/ui/text";
 import { Badge, Card } from "@/components/ui/surfaces";
@@ -163,7 +163,7 @@ export default function VisionDetail() {
       </View>
 
       <T variant="xs" color="faint" style={{ textAlign: "center" }}>
-        {`${latn(idx + 1)} / ${latn(VISION_CONCEPTS.length)} — مفاهيم استكشافية، ليست ميزات مطلقة.`}
+        {`${frac(idx + 1, VISION_CONCEPTS.length)} — مفاهيم استكشافية، ليست ميزات مطلقة.`}
       </T>
     </Screen>
   );

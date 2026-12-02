@@ -201,6 +201,24 @@ export function pct(n: number | null | undefined, fallback = "—"): string {
   return shown(`${latn(Math.round(n))}%`);
 }
 
+/**
+ * R386 — a spaced numeric pair («88 / 100») is TWO number runs; inside an
+ * RTL paragraph the bidi algorithm swaps their visual order (device
+ * evidence on Android + Chromium: score 88/100 rendered «100 / 88», the
+ * skill chip 3/5 rendered «5 / 3»). `frac()` pins the pair with LRM
+ * (U+200E) boundary marks — the mobile analogue of the web's <bdi>
+ * wrappers — without touching the surrounding Arabic run. Honors the
+ * numerals preference exactly like num().
+ */
+export function frac(
+  a: number | string | null | undefined,
+  b: number | string | null | undefined,
+): string {
+  const left = a === null || a === undefined || a === "" ? "—" : toLatinDigits(String(a));
+  const right = b === null || b === undefined || b === "" ? "—" : toLatinDigits(String(b));
+  return shown(`\u200E${left} / ${right}\u200E`);
+}
+
 const AR_DATE_OPTS: DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
 const AR_DATE_SHORT_OPTS: DateTimeFormatOptions = { day: "numeric", month: "short" };
 const AR_TIME_OPTS: DateTimeFormatOptions = { hour: "numeric", minute: "2-digit", hour12: true };

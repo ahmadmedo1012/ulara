@@ -15,7 +15,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { examsApi } from "@/api/exams";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
-import { dateTime, latn } from "@/lib/format";
+import { dateTime, frac, latn } from "@/lib/format";
 import { sp } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Screen, SectionBar } from "@/components/ui/screen";
@@ -360,7 +360,7 @@ export default function ExamTemplateDetail() {
                   </T>
                 </View>
                 <T variant="body" weight="bold">
-                  {a.score === null ? "—" : `${latn(a.score)} / ${latn(a.maxScore)}`}
+                  {a.score === null ? "—" : frac(a.score, a.maxScore)}
                 </T>
                 <StatusBadge status={a.status} map={ATTEMPT_STATUS_MAP} />
               </View>
@@ -484,7 +484,7 @@ export default function ExamTemplateDetail() {
           <View style={{ gap: sp[10] }}>
             <T variant="sm" color="muted">
               {t.title} · الحالة: {ATTEMPT_STATUS_MAP[grading.status]?.label ?? grading.status}
-              {grading.score !== null ? ` · الدرجة الآلية حتى الآن: ${latn(grading.score)} / ${latn(grading.maxScore)}` : ""}
+              {grading.score !== null ? ` · الدرجة الآلية حتى الآن: ${frac(grading.score, grading.maxScore)}` : ""}
             </T>
             {(grading.pendingAnswers ?? []).length === 0 ? (
               <T variant="sm" color="muted">
