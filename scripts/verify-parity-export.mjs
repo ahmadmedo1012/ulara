@@ -279,7 +279,7 @@ const maps = {
 const CHECKS = [
   // ── :root primitives — radius ladder (R313: collapsed to 0) ──
   ['root', '--r-xs', '8px', 'r369 re-key (was the R313/r305 pin): radius rung 1 — 0 (R313 override: 2px → 0px (owner decision — ds parity; the reference measures radius 0 on 2770/2774 surfaces))'],
-  ['root', '--r-sm', '10px', 'r369 re-key (was the R313/r305 pin): radius rung 2 — 0 (R313 override: 4px → 0px (owner decision))'],
+  ['root', '--r-sm', '8px', 'r387 re-key (was 10px): radius rung merge — --r-sm := --r-xs, one 8px small rung'],
   ['root', '--r-md', '14px', 'r369 re-key (was the R313/r305 pin): radius rung 3 — 0 (R313 override: 6px → 0px (owner decision))'],
   ['root', '--r-lg', '18px', 'r369 re-key (was the R313/r305 pin): radius rung 4 — 0 (R313 override: 8px → 0px (owner decision))'],
   ['root', '--r-xl', '22px', 'r369 re-key (was the R313/r305 pin): radius rung 5 — 0 (R313 override: 12px → 0px (owner decision))'],
@@ -365,7 +365,7 @@ const CHECKS = [
   ['root', '--fs-display-xl', 'clamp(48px,7vw,106px)', 'r369 re-key (was the R313/r305 pin): R313: the +0.8rem h-ladder continuation (66.67px @1440)'],
   ['root', '--fs-body', 'clamp(16px,1.15vw,18px)', 'r369 re-key (was the R313/r305 pin): R313 override: 16px → max(13px,1.6rem) (owner decision — ds txt-16 13.33px @1440, Arabic-floored)'],
   ['root', '--fs-body-lg', 'clamp(18px,1.4vw,22px)', 'r369 re-key (was the R313/r305 pin): R313 override: 18px → max(13px,1.8rem) (owner decision — the lead step, Arabic-floored)'],
-  ['root', '--fs-mono-md', 'max(11.67px,1.4rem)', 'R313 ds txt-14 mono micro-label — R325 Y4 re-pin: the 11.67px mono rung'],
+  ['root', '--fs-mono-md', 'max(11px,1.2rem)', 'r387 re-key (was max(11.67px,1.4rem)): mono micro rungs merged, --fs-mono-md := --fs-mono-sm'],
   ['root', '--fs-mono-sm', 'max(11px,1.2rem)', 'R313 ds txt-12 — R325 Y4 re-pin: the 11px floor (mono ≥11 per §R324)'],
   ['root', '--fs-mono-xs', 'max(11px,1rem)', 'R313 ds txt-10 — R325 Y4 re-pin: the 11px floor'],
   ['root', '--ls-display-tight', '-0.02em', 'R313: the reference\'s Latin display tracking (−0.93px on the 46.67px h1); Arabic stays 0'],

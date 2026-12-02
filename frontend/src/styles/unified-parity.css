@@ -83,7 +83,7 @@
     /* ─── Radius — Notion-soft, 7 rungs + full ────────────────────── */
     /* R313 override: radius ladder collapsed to 0 (owner decision — the reference parity) */
     --r-xs: 8px;
-    --r-sm: 10px;
+    --r-sm: 8px;
     --r-md: 14px;
     --r-lg: 18px;
     --r-xl: 22px;
@@ -147,7 +147,7 @@
 
     /* R313 — mono micro-label sizes (r325 Y4 — 11px floors, mirrors
        tokens.css: the mono rung is 11–12 per §R324) */
-    --fs-mono-md: max(11.67px, 1.4rem); /* 11.67px @1440 — the reference txt-14 */
+    --fs-mono-md: max(11px, 1.2rem); /* r387: merged into the one mono micro rung */
     --fs-mono-sm: max(11px, 1.2rem);    /* 11px floor (was 10px) — the reference txt-12 */
     --fs-mono-xs: max(11px, 1rem);      /* 11px floor (was 8.33px) — the reference txt-10 */
 
