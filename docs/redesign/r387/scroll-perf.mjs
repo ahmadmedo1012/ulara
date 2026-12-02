@@ -104,6 +104,7 @@ for (const dn of devNames) for (const route of routes) {
   if (get('click', '')) { await page.click(get('click', '')).catch(() => {}); await page.waitForTimeout(1200); }
   // --anims: list the running CSS animations/transitions after settle (name, target selector, count, iterations)
   const anims = get('anims', '') ? await page.evaluate(() => { const out = {}; for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; const sel = t ? (t.tagName.toLowerCase() + (t.className && typeof t.className === 'string' ? '.' + t.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) : '?'; const nm = a.animationName || a.transitionProperty || a.constructor.name; const it = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming().iterations : '?'; const k = nm + ' @ ' + sel + ' it=' + it + ' ' + a.playState; out[k] = (out[k] || 0) + 1; } return Object.entries(out).sort((x, y) => y[1] - x[1]).slice(0, 20); }) : undefined;
+  if (get('anims', '')) await page.evaluate(() => { window.__animSeen = {}; setInterval(() => { if (!window.__spRun) return; for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; const sel = t ? t.tagName.toLowerCase() + (typeof t.className === 'string' && t.className ? '.' + t.className.trim().split(/\\s+/).slice(0, 2).join('.') : '') : '?'; const k = (a.animationName || a.transitionProperty || '?') + ' @ ' + sel + (a.animationName ? '' : ' (transition)'); window.__animSeen[k] = (window.__animSeen[k] || 0) + 1; } }, 100); });
   const scrollerSel = get('scroller', '.content');
   const scBox = get('scroller', '') ? await page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }, scrollerSel) : null;
   const total = await page.evaluate((sel) => {
@@ -126,6 +127,7 @@ for (const dn of devNames) for (const route of routes) {
   }
   const secs = (Date.now() - t0) / 1000;
   const m = await page.evaluate(() => { __spRun = false; return __sp; });
+  const animsDuring = get('anims', '') ? await page.evaluate(() => Object.entries(window.__animSeen).sort((a, b) => b[1] - a[1]).slice(0, 20)) : undefined;
   const commits = get('commits', '') ? await page.evaluate(() => ({ n: window.__commits.n, first: window.__commits.first, top: Object.entries(window.__commits.names).sort((a, b) => b[1] - a[1]).slice(0, 45) })) : undefined;
   let profileTop;
   if (get('profile', '')) {
@@ -152,7 +154,7 @@ for (const dn of devNames) for (const route of routes) {
     p50: +pct(f, .5).toFixed(1), p95: +pct(f, .95).toFixed(1), p99: +pct(f, .99).toFixed(1),
     gt20_per1000: +(gt(20) / per).toFixed(2), gt33_per1000: +(gt(33) / per).toFixed(2), gt50_per1000: +(gt(50) / per).toFixed(2),
     longtasks: m.long.length, longtaskMax: Math.max(0, ...m.long.map(l => l.d)), loaf: m.loaf.length, cls: +m.cls.toFixed(3),
-    scrollEvents: m.scrollEvents, maxY: m.maxY ?? 0, totalPx: total, mainMsPerSec: Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, +(v / secs).toFixed(0)])), layouts, topScripts: scripts, commits, profileTop, anims });
+    scrollEvents: m.scrollEvents, maxY: m.maxY ?? 0, totalPx: total, mainMsPerSec: Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, +(v / secs).toFixed(0)])), layouts, topScripts: scripts, commits, profileTop, anims, animsDuring });
   console.log(JSON.stringify(results.at(-1)));
   await ctx.close();
 }
