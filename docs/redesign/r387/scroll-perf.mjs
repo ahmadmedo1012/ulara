@@ -111,6 +111,7 @@ for (const dn of devNames) for (const route of routes) {
   }, scrollerSel);
   const vh = devices[dn].viewport.height;
   await cdp.send('Tracing.start', { transferMode: 'ReturnAsStream', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline.frame', 'v8.execute', 'blink.user_timing', 'loading'] } });
+  if (get('profile', '')) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
   await page.evaluate(() => { __sp.frames = []; __sp.long = []; __sp.loaf = []; __sp.cls = 0; __sp.scrollEvents = 0; __spRun = true; });
   const t0 = Date.now();
   let scrolled = 0;
@@ -124,6 +125,15 @@ for (const dn of devNames) for (const route of routes) {
   const secs = (Date.now() - t0) / 1000;
   const m = await page.evaluate(() => { __spRun = false; return __sp; });
   const commits = get('commits', '') ? await page.evaluate(() => ({ n: window.__commits.n, first: window.__commits.first, top: Object.entries(window.__commits.names).sort((a, b) => b[1] - a[1]).slice(0, 45) })) : undefined;
+  let profileTop;
+  if (get('profile', '')) {
+    const { profile: pr } = await cdp.send('Profiler.stop');
+    const self = new Map(); const byId = new Map(pr.nodes.map(n => [n.id, n]));
+    pr.samples.forEach((id, i) => { self.set(id, (self.get(id) || 0) + (pr.timeDeltas[i] || 0)); });
+    const agg = {};
+    for (const [id, us] of self) { const n = byId.get(id); const cf = n.callFrame; const k = (cf.functionName || '(anon)') + ' ' + cf.url.split('/').pop() + ':' + cf.lineNumber; agg[k] = (agg[k] || 0) + us / 1000; }
+    profileTop = Object.entries(agg).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => [k, +v.toFixed(0)]);
+  }
   const done = new Promise(res => cdp.once('Tracing.tracingComplete', res));
   await cdp.send('Tracing.end');
   const { stream } = await done;
@@ -140,7 +150,7 @@ for (const dn of devNames) for (const route of routes) {
     p50: +pct(f, .5).toFixed(1), p95: +pct(f, .95).toFixed(1), p99: +pct(f, .99).toFixed(1),
     gt20_per1000: +(gt(20) / per).toFixed(2), gt33_per1000: +(gt(33) / per).toFixed(2), gt50_per1000: +(gt(50) / per).toFixed(2),
     longtasks: m.long.length, longtaskMax: Math.max(0, ...m.long.map(l => l.d)), loaf: m.loaf.length, cls: +m.cls.toFixed(3),
-    scrollEvents: m.scrollEvents, maxY: m.maxY ?? 0, totalPx: total, mainMsPerSec: Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, +(v / secs).toFixed(0)])), layouts, topScripts: scripts, commits });
+    scrollEvents: m.scrollEvents, maxY: m.maxY ?? 0, totalPx: total, mainMsPerSec: Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, +(v / secs).toFixed(0)])), layouts, topScripts: scripts, commits, profileTop });
   console.log(JSON.stringify(results.at(-1)));
   await ctx.close();
 }
