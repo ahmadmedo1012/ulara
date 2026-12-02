@@ -225,7 +225,7 @@ export function Badge({
   const cls = ['badge', color].filter(Boolean).join(' ');
   return (
     <span className={cls}>
-      {icon && <Icon icon={icon} size={11} strokeWidth={2} />}
+      {icon && <Icon icon={icon} size={16} strokeWidth={2} />}
       {children}
     </span>
   );

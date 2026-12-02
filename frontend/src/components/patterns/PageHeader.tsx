@@ -75,7 +75,7 @@ export function PageHeader({
                   )}
                   {!last && (
                     <span className="pf-crumb-sep" aria-hidden="true">
-                      <Icon icon={ChevronLeft} size={12} />
+                      <Icon icon={ChevronLeft} size={16} />
                     </span>
                   )}
                 </li>
