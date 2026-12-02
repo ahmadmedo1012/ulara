@@ -3321,7 +3321,7 @@ a.pf-row-link {
          edge, so bottom = that reserve docks the bar a hairline above
          the nav exactly where the sticky pin put it. */
       position: fixed;
-      bottom: calc(78px + env(safe-area-inset-bottom)); /* spacing-gate: allow — the r350 B1 measured fixed-dock band, same instrument value as base.css .content dock-band margin */
+      bottom: calc(84px + env(safe-area-inset-bottom)); /* spacing-gate: allow — the r350 B1 measured fixed-dock band, same instrument value as base.css .content dock-band margin */
       inset-inline: var(--page-gutter-mobile);
       z-index: 20;
       margin-block-start: 0;
@@ -3333,7 +3333,7 @@ a.pf-row-link {
        ≈82 + its old margin-block-start sp-5, via scroll-length delta
        11121→11019 on the 3000px probe) so the paper's last row still
        scrolls fully clear of the fixed bar. */
-    .r321x-taker .pf-page { padding-block-end: 102px; } /* spacing-gate: allow — measured fixed-bar band reserve (r387 P2) */
+    .r321x-taker .pf-page { padding-block-end: 118px; } /* spacing-gate: allow — measured fixed-bar band reserve (r387 P2; bar wraps to 95px at 390, 118px keeps ~23px daylight) */
 
     /* The fixed dock needs the VIEWPORT as its containing block, but
        polish.css's page-enter (`.content-inner > * { animation:
