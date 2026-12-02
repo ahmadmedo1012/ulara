@@ -28,6 +28,11 @@ Note: font-size counts are fluid-resolved (the fluid ladder yields different px 
 | near-duplicate colour seats (dE < 3) | 54 | 0 |
 
 ## AFTER
-Pending (patches follow; each is measured with the same command).
+| step | radius distinct (clean, 390+1440) |
+|---|---|
+| before | 8 |
+| patch 2: --r-sm := --r-xs (10px -> 8px, web only) | 7 |
+
+Pixel diff vs before (28 frames, reduced motion): 0 px changed on 12 frames; the other 16 change <= 284 px each (corner pixels of 80 formerly-10px elements).
 
 NEXT: classify control heights >48 (buttons that are cards) vs real controls; map off-token list to seats.

@@ -141,6 +141,9 @@
     --st-r-default: var(--r-sm); --st-r-lg: var(--r-md);
     --st-r-xl: var(--r-lg);      --st-r-2xl: var(--r-xl);
     --st-r-full: var(--r-full);
+    /* r387 H — radius merge 8px+10px (web only; mobile keeps the shared seat):
+       the two rungs read as one corner, 8px is the more used (census 122 vs 80). */
+    --r-sm: var(--r-xs);
 
     /* ─── Type — bold + warm, Arabic-friendly (r305: UNCHANGED — the
        re-key touches colors/radii/motion only; the reference's BT
