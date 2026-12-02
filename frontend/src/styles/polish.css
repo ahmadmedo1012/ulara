@@ -2083,6 +2083,9 @@
     96%   { transform: rotate(6deg); }
     98%   { transform: rotate(-3deg); }
   }
+  /* r387 P: holds still while the shell scroller moves (AppShell
+     toggles .is-scrolling); paused, not reset. */
+  .is-scrolling .state.state-empty .state-icon { animation-play-state: paused; }
 
 
   /* ╔═══════════════════════════════════════════════════════════════╗
