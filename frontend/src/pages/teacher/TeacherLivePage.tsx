@@ -247,7 +247,7 @@ export default function TeacherLivePage() {
                     <Icon icon={AlertCircle} size={16} />
                     <span className="flex-1">تعذَّر تحميل مقرّراتك — اختر المقرر بعد إعادة المحاولة.</span>
                     <button type="button" className="btn ghost sm" onClick={() => offerings.refetch()}>
-                      <Icon icon={RefreshCw} size={12} /> إعادة المحاولة
+                      <Icon icon={RefreshCw} size={16} /> إعادة المحاولة
                     </button>
                   </div>
                 )}
@@ -374,7 +374,7 @@ export default function TeacherLivePage() {
                 {apiErrorMessage(cycle.error, 'تعذَّر تحديث حالة الجلسة.')}
               </span>
               <button type="button" className="btn ghost sm" onClick={retryCycle} disabled={cycle.isPending}>
-                <Icon icon={RefreshCw} size={12} /> إعادة المحاولة
+                <Icon icon={RefreshCw} size={16} /> إعادة المحاولة
               </button>
             </div>
           )}
@@ -498,7 +498,7 @@ function SessionRow({
           {s.topic ? ` · ${s.topic}` : ''}
         </div>
         <div className="text-xxs text-subtle">
-          <Icon icon={Clock} size={10} />{' '}
+          <Icon icon={Clock} size={16} />{' '}
           <bdi>
             {formatDate(s.scheduledAt, {
               day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
@@ -529,12 +529,12 @@ function SessionRow({
       <div className="run-row-actions">
         {onStart && (
           <Button variant="primary" size="sm" loading={busy} onClick={onStart} title="بدء البث">
-            <Icon icon={Play} size={12} /> بدء
+            <Icon icon={Play} size={16} /> بدء
           </Button>
         )}
         {onEnd && (
           <Button size="sm" loading={busy} onClick={onEnd} title="إنهاء البث">
-            <Icon icon={Square} size={12} /> إنهاء
+            <Icon icon={Square} size={16} /> إنهاء
           </Button>
         )}
         {onCancel && (
@@ -546,7 +546,7 @@ function SessionRow({
             title="إلغاء الجلسة"
             aria-label="إلغاء الجلسة"
           >
-            <Icon icon={X} size={12} />
+            <Icon icon={X} size={16} />
           </Button>
         )}
       </div>
