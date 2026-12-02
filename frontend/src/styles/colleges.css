@@ -896,10 +896,77 @@ a.comp-card {
   }
 }
 
-/* A8 P2-5: the leaderboard joins the shared .tbl-stack collapse — on
-   phones the 720px floor would still force the stacked cards wide. */
+/* r386 A — the phone sort bar (hidden on desktop, where the thead
+   buttons own sorting; visible ≤640 where the cards hide the thead). */
+.leaderboard-sortbar { display: none; }
+
+/* A8 P2-5 → r386 A: the real .tbl-stack collapse. The shared recipe
+   keys on `.table.tbl-stack` (components.css) and this table is
+   `.leaderboard-table`, so phones got the 720px table scroll-clipped
+   in a well instead of cards. The card grammar is the shared recipe's
+   own (hairline card per row, mono label above the tabular value) —
+   composed here as a 2-up metric grid with the identity head spanning
+   the card and the SORTED metric leading it. */
 @media (max-width: 640px) {
-  .leaderboard-table.tbl-stack { min-width: 0; }
+  .leaderboard-sortbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-block-end: var(--sp-4);
+  }
+  .leaderboard-sortbar .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-block-size: var(--touch-floor, 44px);
+    padding-inline: var(--sp-3);
+  }
+  .leaderboard-table.tbl-stack {
+    min-width: 0;
+    display: block;
+  }
+  .leaderboard-table.tbl-stack thead { display: none; }
+  .leaderboard-table.tbl-stack tbody { display: block; }
+  .leaderboard-table.tbl-stack tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-3) var(--sp-4);
+    padding: var(--sp-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-sm);
+  }
+  .leaderboard-table.tbl-stack tr + tr { margin-block-start: var(--sp-3); }
+  .leaderboard-table.tbl-stack tbody td {
+    display: block;
+    padding: 0;
+    border-block-end: 0;
+    white-space: normal;
+  }
+  /* the identity head spans the card and leads it: rank chip + emoji +
+     name + meta BEFORE any number (the card's subject is the college) */
+  .leaderboard-table.tbl-stack td.leaderboard-college {
+    order: -2;
+    grid-column: 1 / -1;
+    inline-size: auto;
+    padding-block-end: var(--sp-3);
+    border-block-end: 1px solid var(--rule);
+  }
+  .leaderboard-table.tbl-stack td.leaderboard-cell::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xxs);
+    color: var(--text-faint);
+    padding-block-end: var(--sp-0-5);
+  }
+  /* the sorted metric leads the grid and reads stronger — the card's
+     one focal number, the rest stay quiet labelled facts. */
+  .leaderboard-table.tbl-stack td.leaderboard-cell[data-sort-active] { order: -1; }
+  .leaderboard-table.tbl-stack td.leaderboard-cell[data-sort-active] .leaderboard-value {
+    font-size: var(--fs-body-lg);
+    font-weight: var(--fw-semibold);
+    color: var(--text);
+  }
   .leaderboard-table.tbl-stack .leaderboard-college-link { align-items: flex-start; }
 }
 

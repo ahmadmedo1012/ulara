@@ -1013,6 +1013,24 @@ export function CollegesLeaderboardPage() {
 
       {q.data && q.data.colleges.length > 0 && !(allZero && isGuest) && (
         <Card title="لوحة المتصدّرين" icon={Trophy}>
+          {/* r386 A — the phone sort bar. The stacked card view hides the
+              thead (its sort buttons live in the 720px table), so phones
+              sort through the same state as one tappable chip row: the
+              active metric first in every card, the others labelled. */}
+          <div className="leaderboard-sortbar" role="group" aria-label="ترتيب اللوحة حسب المقياس">
+            {METRICS.map((m) => (
+              <button
+                type="button"
+                key={m.key}
+                className={`pill${sort.key === m.key ? ' on' : ''}`}
+                aria-pressed={sort.key === m.key}
+                onClick={() => toggleSort(m.key)}
+              >
+                <Icon icon={m.icon} size={12} />
+                {m.label}
+              </button>
+            ))}
+          </div>
           <div className="leaderboard-table-wrap">
             {/* tbl-stack (A8 P2-5): collapses to labelled cards on phones
                 — the 720px min-width table used to scroll 398px sideways
@@ -1076,12 +1094,17 @@ export function CollegesLeaderboardPage() {
                         <div>
                           <div className="leaderboard-college-name">{c.name}</div>
                           <div className="leaderboard-college-meta">
-                            {(!isGuest || c.studentCount > 0) && (
-                              <> · {countedGroupedAr(c.studentCount, 'طالب واحد', 'طالبان', 'طلاب', 'طالباً')}</>
-                            )}
-                            {(!isGuest || c.teacherCount > 0) && (
-                              <> · {countedGroupedAr(c.teacherCount, 'أستاذ واحد', 'أستاذان', 'أساتذة', 'أستاذاً')}</>
-                            )}
+                            {/* r386 A: joined, never prepended — the old
+                                `<> · {…}</>` fragments left a dangling
+                                leading separator at the meta line's start. */}
+                            {[
+                              ...((!isGuest || c.studentCount > 0)
+                                ? [countedGroupedAr(c.studentCount, 'طالب واحد', 'طالبان', 'طلاب', 'طالباً')]
+                                : []),
+                              ...((!isGuest || c.teacherCount > 0)
+                                ? [countedGroupedAr(c.teacherCount, 'أستاذ واحد', 'أستاذان', 'أساتذة', 'أستاذاً')]
+                                : []),
+                            ].join(' · ')}
                           </div>
                         </div>
                       </Link>
@@ -1099,6 +1122,7 @@ export function CollegesLeaderboardPage() {
                         <td
                           key={m.key}
                           data-label={m.label}
+                          data-sort-active={m.key === sort.key ? '' : undefined}
                           className={`leaderboard-cell${columnAlive && rank === 1 ? ' rank-1' : ''}${columnAlive ? '' : ' is-dead'}`}
                         >
                           <span className="leaderboard-value">{m.format(value)}</span>
