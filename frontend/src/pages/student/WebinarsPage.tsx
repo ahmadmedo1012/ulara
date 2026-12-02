@@ -169,11 +169,11 @@ export default function WebinarsPage() {
                           rel="noreferrer"
                           className="btn primary sm"
                         >
-                          <Icon icon={ExternalLink} size={12} /> انضمام
+                          <Icon icon={ExternalLink} size={16} /> انضمام
                         </a>
                       ) : (
                         <Link to="/student/live" className="btn primary sm">
-                          <Icon icon={Video} size={12} /> انضمام
+                          <Icon icon={Video} size={16} /> انضمام
                         </Link>
                       )}
                     </>

@@ -94,9 +94,9 @@ function MoocCard({ m, index }: { m: MoocCourse; index: number }) {
         <div className="thumb-card-sub" title={m.organization}>{m.organization}</div>
 
         <div className="mooc-card-meta">
-          <span><Icon icon={Clock} size={12} aria-hidden /> <bdi>{m.durationHours}س</bdi></span>
-          <span><Icon icon={Star} size={12} strokeWidth={2.2} aria-hidden /> <bdi>{m.rating}</bdi></span>
-          <span><Icon icon={Users2} size={12} aria-hidden /> <bdi>{formatNum(m.enrolled)}</bdi></span>
+          <span><Icon icon={Clock} size={16} aria-hidden /> <bdi>{m.durationHours}س</bdi></span>
+          <span><Icon icon={Star} size={16} strokeWidth={2.2} aria-hidden /> <bdi>{m.rating}</bdi></span>
+          <span><Icon icon={Users2} size={16} aria-hidden /> <bdi>{formatNum(m.enrolled)}</bdi></span>
         </div>
 
         {/* R359 — the level/certificate states ride the flat hairline
@@ -104,7 +104,7 @@ function MoocCard({ m, index }: { m: MoocCourse; index: number }) {
         <div className="flex items-center justify-between" style={{ marginTop: 'var(--sp-2)' }}>
           <span className="sg-flag">{levelLabel(m.level)}</span>
           {m.hasCertificate && (
-            <span className="sg-flag"><Icon icon={Award} size={11} aria-hidden /> شهادة</span>
+            <span className="sg-flag"><Icon icon={Award} size={16} aria-hidden /> شهادة</span>
           )}
         </div>
 

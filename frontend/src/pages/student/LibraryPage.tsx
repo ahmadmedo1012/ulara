@@ -182,7 +182,7 @@ function BookRow({ book }: { book: Book }) {
           <span>{categoryLabel(book.category)}</span>
           {book.rating != null && (
             <span className="flex items-center gap-1 font-mono">
-              <Icon icon={Star} size={11} strokeWidth={2.2} />
+              <Icon icon={Star} size={16} strokeWidth={2.2} />
               <bdi>{book.rating}</bdi>
             </span>
           )}
@@ -559,9 +559,9 @@ export default function LibraryPage() {
       onClick={() => setCat('all')}
       aria-label={`إزالة تصفية ${categoryLabel(cat)}`}
     >
-      <Icon icon={SlidersHorizontal} size={12} />
+      <Icon icon={SlidersHorizontal} size={16} />
       {categoryLabel(cat)}
-      <Icon icon={X} size={12} />
+      <Icon icon={X} size={16} />
     </button>
   );
 
@@ -1107,7 +1107,7 @@ function ResearchHitRow({ paper, hit }: {
             <span>محاكاة</span>
           )}
           <span style={{ marginInlineStart: 'auto', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
-            <Icon icon={ShieldCheck} size={11} strokeWidth={2} />
+            <Icon icon={ShieldCheck} size={16} strokeWidth={2} />
             تم التحقق من النشر
           </span>
         </div>
