@@ -42,7 +42,7 @@ export function PageHead({
   return (
     <header className="p369-head">
       <span className="w369-band-num" aria-hidden="true">{n}</span>
-      <p className="w369-band-kicker"><Glyph name={icon} size={15} />{kicker}</p>
+      <p className="w369-band-kicker"><Glyph name={icon} size={16} />{kicker}</p>
       <h1 className="w369-h2 p369-h1">{title}</h1>
       {lead ? <p className="w369-lead">{lead}</p> : null}
       {actions ? <div className="p369-head-actions">{actions}</div> : null}
@@ -117,7 +117,7 @@ export function BandSection({
     <section className="w369-band p369-band" id={id} data-tint={tint}>
       <div className="w369-band-head">
         <span className="w369-band-num" aria-hidden="true">{n}</span>
-        <p className="w369-band-kicker"><Glyph name={icon} size={15} />{kicker}</p>
+        <p className="w369-band-kicker"><Glyph name={icon} size={16} />{kicker}</p>
         <h2 className="w369-h2">{title}</h2>
         {body ? <p className="w369-body">{body}</p> : null}
       </div>

@@ -12,7 +12,7 @@ const WIDTHS = arg('--widths', '390,1440').split(',').map(Number);
 const ROUTES = [['/', 'PUBLIC', 'landing'], ['/student/courses', 'STUDENT', 'student-courses'], ['/teacher/dashboard', 'TEACHER', 'teacher'], ['/admin/dashboard', 'ADMIN', 'admin'], ['/quality/dashboard', 'QUALITY', 'quality'], ['/owner/dashboard', 'OWNER', 'owner'], ['/institution', 'ADMIN', 'institution']];
 mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch();
-for (const [route, role, name] of ROUTES) for (const w of WIDTHS) for (const theme of ['light', 'dark']) {
+const ONLY = arg('--only', ''); for (const [route, role, name] of ROUTES.filter((r) => !ONLY || r[2] === ONLY)) for (const w of WIDTHS) for (const theme of ['light', 'dark']) {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
   const p = await ctx.newPage();
   await p.addInitScript(() => { try { sessionStorage.setItem('ulara-intro-skip', '1'); } catch {} });
@@ -20,7 +20,7 @@ for (const [route, role, name] of ROUTES) for (const w of WIDTHS) for (const the
   await seedSession(ctx, u, { theme, selectedInstitution: role === 'ADMIN' });
   await installMockApi(ctx, { sessionUser: u, selectedInstitution: role === 'ADMIN' });
   try { await p.goto(BASE + route, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500);
-    await p.screenshot({ path: join(OUT, `${name}-${w}-${theme}.png`), fullPage: false }); } catch (e) { console.error(name, w, theme, e.message); }
+    await p.screenshot({ path: join(OUT, `${name}-${w}-${theme}.png`), fullPage: process.argv.includes('--full') }); } catch (e) { console.error(name, w, theme, e.message); }
   await ctx.close();
 }
 await b.close();

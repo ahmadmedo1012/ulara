@@ -467,7 +467,7 @@ function TourDialog({ onClose }: { onClose: () => void }) {
           <Glyph name="close" size={20} />
         </button>
         <p className="w369-eyebrow">
-          <Glyph name="sparkle" size={15} /> جولة 30 ثانية · نموذج توضيحي
+          <Glyph name="sparkle" size={16} /> جولة 30 ثانية · نموذج توضيحي
         </p>
         <div className="w369-tour-stage" key={beat}>
           <span className="w369-tour-icon" data-tone={beat}>
@@ -642,7 +642,7 @@ export function Marquee() {
         {[0, 1].map((dup) => (
           <ul className="w369-marquee-run" key={dup}>
             {MARQUEE.map((m) => (
-              <li key={m}><Glyph name="check" size={14} />{m}</li>
+              <li key={m}><Glyph name="check" size={16} />{m}</li>
             ))}
           </ul>
         ))}
@@ -681,7 +681,7 @@ function Band({ n, kicker, title, body, tint, icon, children, jar, id, stage, sc
       <div className="w369-band-head">
         <div className="w369-band-stage">
           <span className="w369-band-num" aria-hidden="true">{n}</span>
-          <p className="w369-band-kicker"><Glyph name={icon} size={15} />{kicker}</p>
+          <p className="w369-band-kicker"><Glyph name={icon} size={16} />{kicker}</p>
           <h2 className="w369-h2">{title}</h2>
           <p className="w369-body">{body}</p>
           {rail && (
@@ -765,14 +765,14 @@ export function StarsBand() {
         <div className="w369-today-head">
           <div>
             <span className="w369-chip w369-chip-amber">
-              <Glyph name="calendar" size={14} />اليوم
+              <Glyph name="calendar" size={16} />اليوم
             </span>
             <p className="w369-today-count">
               <b aria-live="polite">{count}</b>
               <span> من {TODAY_TASKS.length} مهامّ</span>
             </p>
             <p className="w369-today-earn" data-on={collected > 0 ? 'true' : 'false'}>
-              <Glyph name="target" size={14} />+{collected} نقطة إتقان اليوم
+              <Glyph name="target" size={16} />+{collected} نقطة إتقان اليوم
             </p>
           </div>
           <div className="w369-goal" data-met={goalMet ? 'true' : 'false'}>
@@ -1057,7 +1057,7 @@ export function ProgressBand() {
     >
       <div className="w369-meter" ref={ref} data-step={String(PROGRESS_STEPS.indexOf(step))}>
         <div className="w369-meter-head">
-          <span className="w369-chip"><Glyph name="target" size={14} />مصفوفة الإتقان</span>
+          <span className="w369-chip"><Glyph name="target" size={16} />مصفوفة الإتقان</span>
           <span className="w369-chip w369-chip-soft">نموذج توضيحي</span>
         </div>
         <div className="w369-meter-body">
@@ -1070,7 +1070,7 @@ export function ProgressBand() {
               className="w369-btn w369-btn-small"
               onClick={() => setExtra((n) => (n >= TOTAL ? 0 : n + 1))}
             >
-              <Glyph name="target" size={14} />
+              <Glyph name="target" size={16} />
               {extra >= TOTAL ? 'أعد من البداية' : 'أضف نقطة'}
             </button>
           </div>
@@ -1210,7 +1210,7 @@ export function EmblemsBand() {
     >
       <div className="w369-wallet" data-opened={String(opened)}>
         <div className="w369-wallet-head">
-          <span className="w369-chip w369-chip-amber"><Glyph name="target" size={14} />الإتقان الموثَّق</span>
+          <span className="w369-chip w369-chip-amber"><Glyph name="target" size={16} />الإتقان الموثَّق</span>
           <span className="w369-wallet-num"><b>{wallet}</b> / {WALLET_MAX}</span>
           <button
             type="button"
@@ -1235,7 +1235,7 @@ export function EmblemsBand() {
                 <p className="w369-body">{r.body}</p>
                 <span className="w369-reward-cost">عند {r.at} نقطة إتقان</span>
                 <span className="w369-reward-state">
-                  {open ? <><Glyph name="check" size={14} />مُوثَّقة</> : <>{r.at - wallet} نقطة متبقّية</>}
+                  {open ? <><Glyph name="check" size={16} />مُوثَّقة</> : <>{r.at - wallet} نقطة متبقّية</>}
                 </span>
               </li>
             );
@@ -1299,9 +1299,9 @@ export function HabitsBand() {
           تُحسب من النشاط المسجَّل فقط، وتتوقّف عند الغياب بلا عقوبة ولا تصفير مُفاجئ.
         </p>
         <ul className="w369-rules">
-          <li><Glyph name="check" size={14} />تُقرأ من السجل الأكاديمي، لا من إدخال يدوي.</li>
-          <li><Glyph name="check" size={14} />العطلة الرسمية لا تُحتسب يومًا فائتًا.</li>
-          <li><Glyph name="check" size={14} />لا إشعارات ليلية ولا ضغط سلوكي: تقرير أسبوعي واحد.</li>
+          <li><Glyph name="check" size={16} />تُقرأ من السجل الأكاديمي، لا من إدخال يدوي.</li>
+          <li><Glyph name="check" size={16} />العطلة الرسمية لا تُحتسب يومًا فائتًا.</li>
+          <li><Glyph name="check" size={16} />لا إشعارات ليلية ولا ضغط سلوكي: تقرير أسبوعي واحد.</li>
         </ul>
       </div>
     </Band>
@@ -1372,7 +1372,7 @@ export function MasteryPathBand() {
     >
       <div className="w369-levels">
         <div className="w369-levels-head">
-          <span className="w369-chip w369-chip-amber"><Glyph name="compass" size={14} />المحطة {picked + 1} من {STATIONS.length}</span>
+          <span className="w369-chip w369-chip-amber"><Glyph name="compass" size={16} />المحطة {picked + 1} من {STATIONS.length}</span>
           <span className="w369-fine">مراحل المسار ومحطاته من تصميم أُلارا، ولا تُمنح إلا بالإتقان المسجَّل.</span>
         </div>
         <div className="w369-levels-stage">
@@ -1429,7 +1429,7 @@ export function ShowcaseBand() {
     <section className="w369-handoff" id="handoff">
       <header className="w369-band-head">
         <div className="w369-band-stage">
-          <p className="w369-band-kicker"><Glyph name="users" size={15} />كيف ينتقل الإنجاز بين الأدوار</p>
+          <p className="w369-band-kicker"><Glyph name="users" size={16} />كيف ينتقل الإنجاز بين الأدوار</p>
           <h2 className="w369-h2">خطوةٌ من الطالب،<br /><span className="w369-em">تصل إلى الإدارة</span></h2>
           <p className="w369-body">
             أربع خطوات لا أكثر: يُنجز الطالب، فتُحتسب نقاط الإتقان، فيراها عضو الهيئة، فتعتمدها الإدارة.
@@ -1486,9 +1486,9 @@ export function ShowcaseBand() {
                 disabled={role === 'student' || approval === 'approved'}
                 onClick={() => setApproval(approval === 'idle' ? 'sent' : 'approved')}
               >
-                {approval === 'idle' && <><Glyph name="check" size={14} />أرسل طلب اعتماد</>}
+                {approval === 'idle' && <><Glyph name="check" size={16} />أرسل طلب اعتماد</>}
                 {approval === 'sent' && <>بانتظار الإدارة…</>}
-                {approval === 'approved' && <><Glyph name="check" size={14} />معتمد</>}
+                {approval === 'approved' && <><Glyph name="check" size={16} />معتمد</>}
               </button>
               <p className="w369-mini-note" role="status">
                 {approval === 'approved'
@@ -1604,7 +1604,7 @@ export function CarouselBand() {
     <section className="w369-show" id="showcase">
       <header className="w369-band-head">
         <div className="w369-band-stage">
-          <p className="w369-band-kicker"><Glyph name="compass" size={15} />من داخل المنصّة</p>
+          <p className="w369-band-kicker"><Glyph name="compass" size={16} />من داخل المنصّة</p>
           <h2 className="w369-h2">سبع شاشات،<br /><span className="w369-em">لغة واحدة</span></h2>
         </div>
       </header>
@@ -1690,7 +1690,7 @@ export function PrinciplesBand() {
     <section className="w369-principles" id="principles">
       <header className="w369-band-head">
         <div className="w369-band-stage">
-          <p className="w369-band-kicker"><Glyph name="shield" size={15} />عن المنصّة</p>
+          <p className="w369-band-kicker"><Glyph name="shield" size={16} />عن المنصّة</p>
           <h2 className="w369-h2">أربع نقاط<br /><span className="w369-em">عن البيانات والأدوار</span></h2>
         </div>
       </header>
@@ -1721,7 +1721,7 @@ export function PrinciplesBand() {
             <b>{a.title}</b>
             <span>{a.body}</span>
             <Link to={a.to} className="w369-link">
-              اعرف أكثر <Glyph name="arrowLeft" size={14} className="ui-glyph-nudge" />
+              اعرف أكثر <Glyph name="arrowLeft" size={16} className="ui-glyph-nudge" />
             </Link>
           </li>
         ))}
@@ -1743,7 +1743,7 @@ export function RolesBand() {
     <section className="w369-roles" id="roles" data-jar="06">
       <header className="w369-band-head">
         <div className="w369-band-stage">
-          <p className="w369-band-kicker"><Glyph name="users" size={15} />معًا</p>
+          <p className="w369-band-kicker"><Glyph name="users" size={16} />معًا</p>
           <h2 className="w369-h2">طالبٌ يتعلّم، عضو هيئةٍ يتابع،<br /><span className="w369-em">وإدارةٌ ترى الصورة</span></h2>
           <p className="w369-body">
             الفكرة نفسها تتكرّر في كل دور: عملٌ صغير، يراه صاحبه، ويُبنى عليه. من مهامّ الطالب
@@ -1758,7 +1758,7 @@ export function RolesBand() {
             <h3 className="w369-h3">{r.title}</h3>
             <p className="w369-body">{r.body}</p>
             <Link to={ROUTES.capabilities} className="w369-link">
-              ما الذي يستطيعه؟ <Glyph name="arrowLeft" size={15} className="ui-glyph-nudge" />
+              ما الذي يستطيعه؟ <Glyph name="arrowLeft" size={16} className="ui-glyph-nudge" />
             </Link>
           </li>
         ))}
@@ -1805,7 +1805,7 @@ export function FaqBand() {
     <section className="w369-faq" id="faq">
       <div className="w369-faq-head">
         <div>
-          <p className="w369-band-kicker"><Glyph name="sparkle" size={15} />أسئلة شائعة</p>
+          <p className="w369-band-kicker"><Glyph name="sparkle" size={16} />أسئلة شائعة</p>
           <h2 className="w369-h2">قبل أن تبدأ</h2>
         </div>
       </div>
@@ -1837,7 +1837,7 @@ export function CtaBand() {
     <section className="w369-cta" data-jar="06" data-scene="night" data-theme="dark">
       <div className="w369-cta-inner">
         <p className="w369-cta-tally" data-full={read >= JAR_TOTAL ? 'true' : 'false'}>
-          <Glyph name="compass" size={15} />
+          <Glyph name="compass" size={16} />
           قرأت <b>{read}</b> من {JAR_TOTAL} أقسام — والتفاصيل كلها في المنصّة
         </p>
         <h2 className="w369-h1 w369-cta-title">
