@@ -355,7 +355,7 @@ export function CollegesIndexPage() {
             search={{ value: state.query, onChange: setQuery, placeholder: 'ابحث عن كلّيّة…' }}
             trailing={hasActiveFilters ? (
               <button type="button" className="gallery-clear" onClick={clear}>
-                <Icon icon={X} size={14} />
+                <Icon icon={X} size={16} />
                 <span>إعادة تعيين</span>
               </button>
             ) : undefined}
@@ -374,7 +374,7 @@ export function CollegesIndexPage() {
               description=""
               action={
                 <button type="button" className="btn primary" onClick={clear}>
-                  <Icon icon={X} size={14} />
+                  <Icon icon={X} size={16} />
                   مسح الفلترة
                 </button>
               }
@@ -406,7 +406,7 @@ export function CollegesIndexPage() {
                       const display = v === null || v === undefined ? '—' : formatNum(v as number);
                       return (
                         <span key={label} className="college-stat-chip">
-                          <Icon icon={icon} size={13} />
+                          <Icon icon={icon} size={16} />
                           <strong>{display}</strong>
                           <span>{label}</span>
                         </span>
@@ -467,7 +467,7 @@ export function CollegesIndexPage() {
 
           <div className="leaderboard-cta">
             <Link to="/colleges/leaderboard" className="btn primary">
-              <Icon icon={Medal} size={14} />
+              <Icon icon={Medal} size={16} />
               منافسة الكلّيّات
             </Link>
           </div>
@@ -567,7 +567,7 @@ export function CollegeDetailPage() {
           without a back affordance — copies the CourseDetail idiom
           (ghost button, ChevronRight = the RTL back direction). */}
       <Link to="/colleges" className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
-        <Icon icon={ChevronRight} size={13} />
+        <Icon icon={ChevronRight} size={16} />
         الكليات
       </Link>
       {/* Hero / masthead — the API emoji chip is the default treatment
@@ -649,7 +649,7 @@ export function CollegeDetailPage() {
               {c.departments.map((d) => (
                 <li key={d.id} className="dept-row">
                   <div className="dept-row-name">
-                    <Icon icon={Building2} size={14} />
+                    <Icon icon={Building2} size={16} />
                     {d.name}
                   </div>
                   <div className="dept-row-counts">
@@ -834,7 +834,7 @@ export function CollegeDetailPage() {
                 {comp.prize && <div className="comp-prize">الجائزة: {comp.prize}</div>}
               </div>
               <span className="comp-go" aria-hidden>
-                <Icon icon={ArrowLeft} size={14} />
+                <Icon icon={ArrowLeft} size={16} />
               </span>
             </Link>
           ))}
@@ -954,7 +954,7 @@ export function CollegesLeaderboardPage() {
           one-way — the gallery CTA brought you here and the ONLY link
           out was the landing. Same ghost idiom as the detail page. */}
       <Link to="/colleges" className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
-        <Icon icon={ChevronRight} size={13} />
+        <Icon icon={ChevronRight} size={16} />
         الكليات
       </Link>
       {/* G: ترويسة patterns — نفس عقد بقية العائلة (المجتمع/المسابقات/
@@ -1004,7 +1004,7 @@ export function CollegesLeaderboardPage() {
           </div>
           <div className="leaderboard-zero-actions">
             <Link to="/colleges" className="btn ghost">
-              <Icon icon={Users} size={14} />
+              <Icon icon={Users} size={16} />
               تصفّح الكلّيّات
             </Link>
           </div>
@@ -1055,7 +1055,7 @@ export function CollegesLeaderboardPage() {
                           aria-label={`ترتيب حسب ${m.label}${active ? (sort.dir === -1 ? ' — تنازليّ' : ' — تصاعديّ') : ''}`}
                         >
                           <span className="leaderboard-th">
-                            <Icon icon={m.icon} size={13} />
+                            <Icon icon={m.icon} size={16} />
                             <span>{m.label}</span>
                           </span>
                           <Icon
@@ -1132,7 +1132,7 @@ export function CollegesLeaderboardPage() {
                               “rank of nothing”). */}
                           {earnsMedal && (
                             <span className="leaderboard-medal" role="img" aria-label={`الترتيب ${rank}`}>
-                              <Icon icon={Medal} size={14} className={`medal-${rank}`} />
+                              <Icon icon={Medal} size={16} className={`medal-${rank}`} />
                             </span>
                           )}
                         </td>
