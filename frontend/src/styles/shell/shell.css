@@ -407,6 +407,7 @@ html[dir="rtl"][data-theme="dark"][data-sidebar-collapsed] .topbar {
 .topbar-kicker {
   font-family: var(--font-sans);
   font-size: var(--fs-xxs);
+  line-height: var(--lh-base);
   font-weight: var(--fw-medium);
   color: var(--text-secondary);
   border-inline-end: 1px solid var(--rule);

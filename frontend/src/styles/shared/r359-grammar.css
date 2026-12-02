@@ -138,7 +138,7 @@
 .sg-desc {
   margin: var(--sp-1) 0 0;
   font-size: var(--fs-xs);
-  line-height: 1.6;
+  line-height: var(--lh-base);
   color: var(--text-secondary);
   max-inline-size: 62ch;
 }
@@ -207,7 +207,7 @@
 .sg-kpi-label {
   font-size: var(--fs-sm);
   color: var(--text-secondary);
-  line-height: 1.4;
+  line-height: var(--lh-base);
 }
 .sg-kpi-delta {
   font-family: var(--font-mono);
@@ -384,6 +384,7 @@ html[dir='rtl'] .sg-table tbody tr:hover .sg-row-go { transform: translateX(3px)
 .sg-cell-sub {
   color: var(--text-muted);
   font-size: var(--fs-xs);
+  line-height: var(--lh-base);
   font-family: var(--font-mono);
   letter-spacing: 0.01em;
   overflow: hidden;
@@ -477,7 +478,7 @@ html[dir='rtl'] .sg-table tbody tr:hover .sg-row-go { transform: translateX(3px)
   padding: 1px var(--sp-2);
   border: 1px solid var(--border-strong);
   font-size: var(--fs-xs);
-  line-height: 1.5;
+  line-height: var(--lh-base);
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -659,7 +660,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0.02em; }
 .pf-stat-label {
   order: 2;
   font-size: var(--fs-sm);
-  line-height: 1.4;
+  line-height: var(--lh-base);
   color: var(--text-secondary);
 }
 .pf-stat-value {
@@ -785,7 +786,7 @@ a.pf-stat:hover { background: var(--surface-2); }
 .stat-label {
   order: 2;
   font-size: var(--fs-sm);
-  line-height: 1.4;
+  line-height: var(--lh-base);
   color: var(--text-secondary);
 }
 .stat-value {

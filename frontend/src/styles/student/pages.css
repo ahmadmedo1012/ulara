@@ -221,7 +221,7 @@
     font-family: inherit;
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
-    line-height: 1.3;
+    line-height: var(--lh-base);
     letter-spacing: 0;
     color: var(--text-secondary);
     white-space: nowrap;
@@ -259,7 +259,7 @@
   }
   .r319s-weekcell-name {
     font-size: var(--fs-sm); /* the 13px Arabic floor — never below */
-    line-height: 1.25;
+    line-height: var(--lh-base);
     color: var(--text-secondary);
   }
   .r319s-weekcell-date {

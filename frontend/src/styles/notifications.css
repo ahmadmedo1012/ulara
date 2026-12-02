@@ -408,7 +408,7 @@
   /* 5-C2 (A3 P2-5): was 1.0 — Arabic descenders (ج/ي/ك tails) crowded
      at 1.0 single-line; 1.3 gives the labels real descender room
      (bar grows ~3px, well inside the 80px content clearance). */
-  line-height: 1.3;
+  line-height: var(--lh-base);
   /* Tabular-nums via font feature is on globally; ensures any number
      in the label aligns. */
 }

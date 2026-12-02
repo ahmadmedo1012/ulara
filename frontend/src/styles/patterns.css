@@ -1120,7 +1120,7 @@ a.pf-row-link {
     font-size: var(--fs-sm);
     font-weight: var(--fw-medium);
     font-variant-numeric: tabular-nums;
-    line-height: var(--lh-snug);
+    line-height: var(--lh-base);
     color: var(--text-faint);
   }
 
@@ -1666,7 +1666,7 @@ a.pf-row-link {
   .auth-consent {
     text-align: center;
     font-size: var(--fs-sm);
-    line-height: 1.8;
+    line-height: var(--lh-base);
     color: var(--text-muted);
     margin: 0;
     margin-block-start: var(--sp-2);

@@ -1165,7 +1165,7 @@
     font-weight: var(--fw-semibold);
     padding: var(--sp-1) var(--sp-2-5);
     border-radius: var(--r-full);
-    line-height: 1.4;
+    line-height: var(--lh-base);
     background: var(--surface-3);
     color: var(--text-secondary);
     white-space: nowrap;

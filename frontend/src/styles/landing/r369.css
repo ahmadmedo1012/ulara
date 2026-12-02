@@ -1693,7 +1693,7 @@ html:not([data-theme='dark']) .w369-footer {
 .w369-footer-note {
   max-inline-size: 46ch;
   font-size: var(--fs-sm);
-  line-height: 1.7;
+  line-height: var(--lh-base);
   color: var(--text-secondary);
 }
 

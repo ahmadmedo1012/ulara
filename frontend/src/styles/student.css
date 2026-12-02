@@ -722,7 +722,7 @@
   .webinar-dest-desc {
     margin: 0 0 var(--sp-3) 0;
     font-size: var(--type-label-size);
-    line-height: var(--lh-loose);
+    line-height: var(--lh-base);
     color: var(--text-muted);
   }
 
