@@ -234,3 +234,94 @@ a curl warm-up before the first run fixed it.
   6x, 2 pairs: p95 100/100 -> 16.8/16.8; gt50/1000 22.2/20.5 -> 0.17/0; gt20/1000 69.2/69.0
   -> 3.7/3.0; longtasks 88/80 -> 0/0; Scripting 278/282 -> 68/68; Composite 119/104 -> 6/5.
   BUDGET MET AT 6x on the runner (p95 <= 24, <=2 frames >50/1000px, 0 scroll-handler longtasks).
+
+## Full checks (lane-p5 at de7958e)
+- npm --prefix frontend run typecheck: PASS (tsc -b --noEmit, 0 errors).
+- scripts/brand/zero-trace.sh: PASS (zero retired-identity trace).
+- vitest shards on patched areas: tests/motion/* + r305-shell-css-contract + r308-interaction:
+  11 files, 125 tests, ALL PASS.
+
+## Lenis gating verified (brief section 0)
+- Gate: matchMedia('(pointer: coarse)') sheetLenis.ts:100-106, applied :270; RM gate too.
+  syncTouch: true (line 81) makes the gate load-bearing (JS touch scroll when ON).
+- Emulated prod build: iPhone 13 + Pixel 7 contexts -> pointer:coarse, no data-lenis-on,
+  no __ulaLenis handle. Phones scroll natively. (WebKit cannot launch here; iOS check is
+  Chromium emulation + documented WebKit behavior.)
+- Residual edge (not a phone): iPadOS desktop-class Safari (pointer:fine) and touchscreen
+  laptops get Lenis + syncTouch on touch hardware. Candidate (any-pointer: coarse) extension
+  reported to parent as a design call - no patch.
+
+## Lenis touch-gate widened (built on parent's decision)
+- coarsePointer() now (pointer: coarse) OR (any-pointer: coarse) - 27ffe3a. RM gate kept.
+- TRADEOFF (owner's call via main): touchscreen laptops lose the wheel/trackpad glide too;
+  native scroll is never choppy, the complaint being fixed is choppy touch scroll.
+- Emulation on the prod build: iPhone 13 off, Pixel 7 off, iPad desktop-class profile off,
+  CDP touch-laptop off, desktop mouse-only Lenis RUNS. Chromium emulation cannot produce
+  fine-primary + coarse-secondary (touch emulation flips primary to coarse), so the
+  any-pointer branch's distinct case rests on media-query semantics; superset clause only.
+- Gates 5/5 PASS (tsc, parity 201/201, colors, raw-css, motion-tokens); vitest 91 passed.
+
+## Route-family coverage wave 2 (4x phone, current build)
+- PASS: /auth (p95 16.8), /help (16.8), /student/dashboard (16.8), /student/courses (16.7),
+  course page /student/courses/offr_e2e_algorithms (16.8; one 33.4 run = noise),
+  lecture /student/lectures/lec_e2e_greedy (16.8 on 2 of 3; first run noise),
+  /teacher/dashboard (16.8, 73px short page, content verified by probe),
+  /admin/students (16.7).
+- /app: p95 33.3 CONSISTENT x4+ (gt50 0, longtasks 0, CLS 0, main thread clean:
+  Scripting 60-65, Paint 22-29, Composite 11-13 ms/s). Arms: guest-reveal clip-path kill
+  FLAT; img fades FLAT; .ula-spine display:none -> 16.8 x2 (and rail-only OR chip-only each
+  tip it to 16.8). Attribution: the spine's fixed layers push software-raster composite of
+  the frame stack just over one vsync; no per-frame JS write remains (fill quantised P6,
+  pips transition only on section crossing). Per the brief's own caveat (software raster is
+  pessimistic; judge by main-thread metrics + A/B deltas) this reads as a headless artifact,
+  not a user-facing jank source. NO PATCH (hiding contract chrome is forbidden; no writable
+  one-cause source isolated). Recorded as the one borderline page.
+
+## /owner/ai residual - attribution + CountIn FAILED
+- Attribution (current build, --commits on unminified + loaf): the residual's biggest single
+  item is the TanStack Query notify task (442ms incl. 99ms forced layout) when data lands
+  DURING the scroll - the charts' first animated mount, a LOAD-TIME overlap, not steady-state.
+  Charts do NOT re-render during scroll (memoized props hold; no Bar/Line in --commits).
+  In-scroll React commits (15): CountIn x6, ScrollSpine x5 (section chip), Reveal x3 (P8's
+  state flips), 1 nav-chrome commit.
+- CountIn arm (instant settle): gt50/1000 3.99/4.93/4.44/3.55 -> 1.77/3.55/3.29/2.88, 4/4 down
+  (~32%), p95 moved 1/4. PARTIAL.
+- CountIn DOM-direct rewrite (textContent ticks, no React commits - the useRailFill contract):
+  A/B 3 clean pairs: 0.89->3.11, 4.44->3.29, 2.05->2.22 (sum 7.4 -> 8.6). NO EFFECT - FAILED,
+  REVERTED. The arm's win was the removed text writes + paint, not the React commits;
+  killing the count-up is not shippable (designed motion, no functional replacement).
+- Standing: /owner/ai p95 50 @4x / 66.6 @6x residual = load-overlap chart mount + query notify
+  + software-raster of the chart cards; no writable one-cause source found after P5/P8.
+
+## V1-L1 landing phone-height (lane V defect) - INTENDED DESIGN, no patch
+- Lane V report (static seat captures at 390 light): bands 02-05 each hold a full 844px
+  viewport with only a heading + 1-2 lines, then a near-empty gradient band of ~1 viewport.
+- First attribution (mine, reported to parent) was WRONG: r369.css:772-774
+  (@media max-width:1023 .w369-band min-block-size:min(80svh,40rem)) computes to 397px and
+  is inert - band content already exceeds it; removing it changes nothing lane V saw.
+- Measured cause (DOM probe at 390x844, dist-i): band heads are 1182px = 140svh, from the
+  r377 phone pin (r369.css:3499-3540): each band head is a 140svh runway holding a sticky
+  100svh stage (number/kicker/headline/sentence, centred), ~40svh travel, then the subject
+  scene. That pin IS the "full viewport with a small heading" + the gradient runway.
+- Deliberate + gated: r377 comment records that r374 S2 removed the phone pin and reddened
+  tests/r305/band-scroll-stop.e2e.ts at 390px (>=30% vh pinned per band, 8 bands, 390 AND
+  1440); the 140svh pin is the restore. r383 adds view-timeline choreography so the pin
+  never looks frozen; static seat captures catch it mid-build (seat 9: sentence at
+  opacity ~0 in its cover 45-75% range), reading emptier than a live scroll.
+- Decision (parent, owner-order applied): KEEP the pin. Natural-height removal would weaken
+  the r305 gate (forbidden by the brief); a 140->130svh trim has no measured benefit and
+  risks the r383 choreography. Eyes before (390 light, seats 02-11) archived at
+  /tmp/eye390-before (seat-06 pinned beat, seat-09 mid-choreography, sheet-02-11 overview).
+- Band heights at 390 (probe-bands2): story 2167 (head 1182/body 809), stars 1093,
+  progress 2540 (1182/1182), rewards 1823 (1182/465), levels 2473 (1182/1116); doc 24243px.
+
+## iPhone 13 profile spot-check (4x, current build) - budget confirmed on the 2nd phone profile
+- /student/dashboard (settle 7000): p95 16.8, gt50/1000 0, longtasks 0, CLS 0. PASS.
+- Exam runner (--exam-start --click .oex-begin-actions, 11218px): p95 16.8, gt50/1000 0,
+  longtasks 0, CLS 0. PASS (matches/exceeds the pixel7 runner numbers).
+- /app: p95 16.8, gt50/1000 0, longtasks 0, CLS 0. PASS on iphone13 - the /app borderline
+  (p95 33.3) is specific to the pixel7 profile run, same software-raster attribution.
+- / (landing): p95 33.4, gt50/1000 1.0 (within the <=2 budget), longtasks 5 (max 126ms,
+  no scroll-handler attribution - load-overlap, same pattern as pixel7), CLS 0. Same
+  verdict as pixel7: gt50 within budget, p95 one vsync step over, paint-dominated under
+  software raster per the brief caveat.

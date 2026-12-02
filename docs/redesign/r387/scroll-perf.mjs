@@ -1,5 +1,6 @@
 // scroll-perf.mjs: scroll smoothness instrument (r387 lane P).
 // usage: node scroll-perf.mjs --base http://127.0.0.1:4173 --routes / /about --cpu 4 --speed 1500 --out /tmp/sp.json
+// --layers 1 adds layer count + memory estimate (upper bound: Chromium tiles contents, so real backing is smaller).
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 const a = process.argv.slice(2);
@@ -62,7 +63,8 @@ async function swipe(cdp, page, dir, dist, speed, vh, box) {
 const browser = await chromium.launch();
 const results = [];
 for (const dn of devNames) for (const route of routes) {
-  const ctx = await browser.newContext(devices[dn]);
+  // --rm 1: emulate prefers-reduced-motion (variant arm: gates chartAnimation() to false, reveals to instant fades)
+  const ctx = await browser.newContext({ ...devices[dn], ...(get('rm', '') ? { reducedMotion: 'reduce' } : {}) });
   // --role STUDENT|TEACHER|ADMIN|QUALITY|OWNER seats a session over the e2e mock transport
   // (needs tsx: `npx tsx docs/redesign/r387/scroll-perf.mjs ...` from the repo root).
   const role = get('role', '');
@@ -110,12 +112,26 @@ for (const dn of devNames) for (const route of routes) {
   });
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
+  // --layers: layer count + memory estimate via CDP LayerTree (r387 §3.1 LayerTree gap).
+  // Memory estimate = sum of layer width*height x dsf^2 x RGBA 4 bytes on the last snapshot
+  // (pessimistic upper bound: Chromium tiles large layers instead of backing them whole).
+  // NOTE: enable must come AFTER navigation - in this headless build the domain's enabled
+  // state does not survive page load (enable-then-goto emits zero layerTreeDidChange).
+  const layerSnaps = [];
+  const layersOn = !!get('layers', '');
   await page.goto(base + route, { waitUntil: 'load' }).catch(() => {});
   if (get('css', '')) await page.addStyleTag({ content: get('css', '') });
   await page.waitForTimeout(+get('settle', 2500));
   // app routes scroll inside .content (window is pinned): measure that scroller when it is the scrollable one
   // --click SELECTOR opens a sheet/drawer first; --scroller SELECTOR names the element scrolled inside it
   if (get('click', '')) { await page.click(get('click', '')).catch(() => {}); await page.waitForTimeout(1200); }
+  if (layersOn) {
+    await cdp.send('LayerTree.enable');
+    cdp.on('LayerTree.layerTreeDidChange', (e) => { if (e.layers) layerSnaps.push(e.layers); });
+    // kick one change so the first full snapshot arrives even before the scroll passes
+    await page.evaluate(() => { scrollTo(0, scrollY + 1); scrollTo(0, scrollY - 1); });
+    await page.waitForTimeout(300);
+  }
   // --anims: list the running CSS animations/transitions after settle (name, target selector, count, iterations)
   const anims = get('anims', '') ? await page.evaluate(() => { const out = {}; for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; const sel = t ? (t.tagName.toLowerCase() + (t.className && typeof t.className === 'string' ? '.' + t.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) : '?'; const nm = a.animationName || a.transitionProperty || a.constructor.name; const it = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming().iterations : '?'; const k = nm + ' @ ' + sel + ' it=' + it + ' ' + a.playState; out[k] = (out[k] || 0) + 1; } return Object.entries(out).sort((x, y) => y[1] - x[1]).slice(0, 20); }) : undefined;
   if (get('anims', '')) await page.evaluate(() => { window.__animSeen = {}; setInterval(() => { if (!window.__spRun) return; for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; const sel = t ? t.tagName.toLowerCase() + (typeof t.className === 'string' && t.className ? '.' + t.className.trim().split(/\\s+/).slice(0, 2).join('.') : '') : '?'; const k = (a.animationName || a.transitionProperty || '?') + ' @ ' + sel + (a.animationName ? '' : ' (transition)'); window.__animSeen[k] = (window.__animSeen[k] || 0) + 1; } }, 100); });
@@ -155,6 +171,20 @@ for (const dn of devNames) for (const route of routes) {
     for (const [id, us] of self) { const n = byId.get(id); const cf = n.callFrame; const k = (cf.functionName || '(anon)') + ' ' + cf.url.split('/').pop() + ':' + cf.lineNumber; agg[k] = (agg[k] || 0) + us / 1000; }
     profileTop = Object.entries(agg).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => [k, +v.toFixed(0)]);
   }
+  let layers;
+  if (layersOn) {
+    const last = layerSnaps.at(-1) || [];
+    const areaOf = (l) => Math.round((l.width || 0) * (l.height || 0));
+    const dsf = devices[dn].deviceScaleFactor || 1;
+    const totalArea = last.reduce((s, l) => s + areaOf(l), 0);
+    const top = [];
+    for (const l of [...last].sort((x, y) => areaOf(y) - areaOf(x)).slice(0, 6)) {
+      let reasons = [];
+      try { const r = await cdp.send('LayerTree.compositingReasons', { layerId: l.layerId }); reasons = r.compositingReasons || []; } catch {}
+      top.push({ w: Math.round(l.width || 0), h: Math.round(l.height || 0), kpx: Math.round(areaOf(l) / 1000), reasons: reasons.slice(0, 3) });
+    }
+    layers = { count: last.length, maxCount: Math.max(0, ...layerSnaps.map(s => s.length)), totalAreaKpx: Math.round(totalArea / 1000), estMemMB: +(totalArea * dsf * dsf * 4 / 1e6).toFixed(1), snaps: layerSnaps.length, top };
+  }
   const done = new Promise(res => cdp.once('Tracing.tracingComplete', res));
   await cdp.send('Tracing.end');
   const { stream } = await done;
@@ -172,12 +202,12 @@ for (const dn of devNames) for (const route of routes) {
   }
   const f = m.frames, per = scrolled / 1000 || 1;
   const gt = n => f.filter(x => x > n).length;
-  const scripts = m.loaf.flatMap(l => l.scripts).sort((x, y) => y.d - x.d).slice(0, 8);
+  const scripts = m.loaf.flatMap(l => l.scripts.map(s => ({ ...s, t: l.t }))).sort((x, y) => y.d - x.d).slice(0, 8);
   results.push({ device: dn, route, cpu, speed, scrolledPx: scrolled, secs: +secs.toFixed(1), frames: f.length,
     p50: +pct(f, .5).toFixed(1), p95: +pct(f, .95).toFixed(1), p99: +pct(f, .99).toFixed(1),
     gt20_per1000: +(gt(20) / per).toFixed(2), gt33_per1000: +(gt(33) / per).toFixed(2), gt50_per1000: +(gt(50) / per).toFixed(2),
     longtasks: m.long.length, longtaskMax: Math.max(0, ...m.long.map(l => l.d)), loaf: m.loaf.length, cls: +m.cls.toFixed(3),
-    scrollEvents: m.scrollEvents, maxY: m.maxY ?? 0, totalPx: total, mainMsPerSec: Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, +(v / secs).toFixed(0)])), layouts, topScripts: scripts, commits, transitions, profileTop, anims, animsDuring, traceAgg });
+    scrollEvents: m.scrollEvents, maxY: m.maxY ?? 0, totalPx: total, mainMsPerSec: Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, +(v / secs).toFixed(0)])), layouts, topScripts: scripts, commits, transitions, profileTop, anims, animsDuring, traceAgg, layers });
   console.log(JSON.stringify(results.at(-1)));
   await ctx.close();
 }
