@@ -146,7 +146,7 @@ export default function AnnotationsPanel({ paperId, currentPage, numPages, onJum
         </div>
         {canAnnotate && !composing && (
           <button type="button" className="btn primary sm" onClick={startCompose}>
-            <Icon icon={Plus} size={13} />
+            <Icon icon={Plus} size={16} />
             إضافة ملاحظة
           </button>
         )}

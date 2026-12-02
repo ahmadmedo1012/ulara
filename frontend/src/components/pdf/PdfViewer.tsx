@@ -1041,7 +1041,7 @@ export default function PdfViewer({ src, title, fill = true, controlRef, onPageC
       {/* Search bar */}
       {searchOpen && (
         <div className="pdf-searchbar" role="search">
-          <Icon icon={Search} size={14} className="pdf-searchbar-icon" />
+          <Icon icon={Search} size={16} className="pdf-searchbar-icon" />
           <input
             type="text"
             value={searchTerm}
@@ -1076,16 +1076,16 @@ export default function PdfViewer({ src, title, fill = true, controlRef, onPageC
             </span>
           )}
           <button type="button" className="pdf-btn sm" onClick={prevHit} disabled={!searchHits.length} aria-label="النتيجة السابقة">
-            <Icon icon={ChevronRight} size={14} />
+            <Icon icon={ChevronRight} size={16} />
           </button>
           <button type="button" className="pdf-btn sm" onClick={nextHit} disabled={!searchHits.length} aria-label="النتيجة التالية">
-            <Icon icon={ChevronLeft} size={14} />
+            <Icon icon={ChevronLeft} size={16} />
           </button>
           <button type="button" className="pdf-btn sm pdf-search-go" onClick={runSearch}>
             بحث
           </button>
           <button type="button" className="pdf-btn sm" onClick={closeSearch} aria-label="إغلاق البحث">
-            <Icon icon={X} size={14} />
+            <Icon icon={X} size={16} />
           </button>
         </div>
       )}
@@ -1176,7 +1176,7 @@ export default function PdfViewer({ src, title, fill = true, controlRef, onPageC
               onMouseDown={(e) => e.preventDefault()}
               onClick={annotateSelection}
             >
-              <Icon icon={MessageSquare} size={13} />
+              <Icon icon={MessageSquare} size={16} />
               ملاحظة على التحديد
             </button>
             <button
@@ -1186,7 +1186,7 @@ export default function PdfViewer({ src, title, fill = true, controlRef, onPageC
               aria-label="تجاهل التحديد"
               title="تجاهل التحديد"
             >
-              <Icon icon={X} size={14} />
+              <Icon icon={X} size={16} />
             </button>
           </div>
         )}

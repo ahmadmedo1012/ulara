@@ -72,7 +72,7 @@ export function CurriculumAuthoringPanel({
           className="btn primary sm"
           onClick={() => setAdding(true)}
         >
-          <Icon icon={Plus} size={13} /> محاضرة جديدة
+          <Icon icon={Plus} size={16} /> محاضرة جديدة
         </button>
       }
     >

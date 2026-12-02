@@ -75,7 +75,7 @@ export function AuthoringModal({
           aria-label="إغلاق"
           disabled={pending}
         >
-          <Icon icon={X} size={14} />
+          <Icon icon={X} size={16} />
         </button>
       </header>
       <div

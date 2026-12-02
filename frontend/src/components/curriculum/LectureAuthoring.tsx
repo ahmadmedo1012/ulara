@@ -443,13 +443,13 @@ function TranscriptField({ lectureId, existingUrl }: { lectureId: string; existi
           disabled={busy}
           onClick={() => inputRef.current?.click()}
         >
-          <Icon icon={Captions} size={14} />
+          <Icon icon={Captions} size={16} />
           {existingUrl ? 'استبدال النص' : 'رفع ملف النص'}
         </button>
         {busy && <span className="tr-field-status">جارٍ الحفظ…</span>}
         {done && !busy && (
           <span className="tr-field-status tr-field-ok">
-            محفوظ <Icon icon={Check} size={14} />
+            محفوظ <Icon icon={Check} size={16} />
           </span>
         )}
         {existingUrl && !done && !busy && <span className="tr-field-status">ملف موجود</span>}
@@ -462,7 +462,7 @@ function TranscriptField({ lectureId, existingUrl }: { lectureId: string; existi
           disabled={stt === 'QUEUED' || stt === 'RUNNING'}
           onClick={() => void generate()}
         >
-          <Icon icon={Wand2} size={14} />
+          <Icon icon={Wand2} size={16} />
           توليد تلقائي
         </button>
         {(stt === 'QUEUED' || stt === 'RUNNING') && (
@@ -470,7 +470,7 @@ function TranscriptField({ lectureId, existingUrl }: { lectureId: string; existi
         )}
         {stt === 'DONE' && (
           <span className="tr-field-status tr-field-ok">
-            مولّد <Icon icon={Check} size={14} />
+            مولّد <Icon icon={Check} size={16} />
           </span>
         )}
         <input
