@@ -171,6 +171,36 @@
    the count; each loan carries a due meter (the 14-day loan window is
    the honest scale — the fill is the time REMAINING, red past zero). */
 
+/* Due meter: a 4px track, the fill is the time left; past due the fill is
+   empty, so the track itself turns red (nothing left, honestly). */
+.rs-loan-due {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+}
+.rs-loan-due-track {
+  display: block;
+  block-size: var(--sp-1);
+  background: var(--rule);
+  overflow: hidden;
+}
+.rs-loan-due-track:has(.is-bad) {
+  background: color-mix(in srgb, var(--danger) 55%, var(--surface));
+}
+.rs-loan-due-fill {
+  display: block;
+  block-size: 100%;
+  background: var(--accent);
+}
+.rs-loan-due-fill.is-warn { background: var(--warning-ink); }
+.rs-loan-due-fill.is-bad { background: var(--danger); }
+.rs-loan-due-text {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  min-inline-size: 0;
+}
+
 /* ─── 6d. Document rows — the research archive ──────────────────────
    The row title IS the way in: a linked title with the accent hover
    makes «open the document» the row's primary affordance, before the
