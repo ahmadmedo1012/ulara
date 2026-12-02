@@ -1364,4 +1364,17 @@ a.comp-card {
     flex-basis: 100%;
     margin-inline-start: 0;
   }
+  /* community announcements: pinned + scope badges ride their own line
+     under the title instead of squeezing it to one word per line */
+  .r321c-page .pf-row-line:has(> .pf-row-trailing > .badge) {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+  .r321c-page .pf-row-line:has(> .pf-row-trailing > .badge) > .pf-row-main {
+    flex: 1 1 100%;
+  }
+  .r321c-page .pf-row-line:has(> .pf-row-trailing > .badge) > .pf-row-trailing {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
 }
