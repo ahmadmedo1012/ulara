@@ -699,6 +699,16 @@
   /* ── D4 · the pending row — dots + a truthful status line ──────── */
 
   /* ── D5 · the composer — one accent rail, one send ──────────────── */
+  .r305rp .r305ai-input-rail {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--sp-2);
+  }
+  .r305rp .r305ai-input-rail .chat-input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+  .r305rp .r305ai-input-rail .chat-send { flex: none; }
   @media (hover: hover) and (pointer: fine) {
   }
 
