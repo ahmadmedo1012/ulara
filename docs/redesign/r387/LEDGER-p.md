@@ -61,3 +61,39 @@ Runner (30-MCQ stubbed attempt, 11121 px): quiet box p95 16.8 / 33.3, slow frame
 
 ### /student/messages (seeded 100 rows), tested and not proven
 Commits: only CoordReadout and ScrollSpine re-render (272 of 273). ScrollSpine off: Composite 110 -> 1-6 ms/s, Scripting 216 -> 150-155; CoordReadout off: Composite unchanged (100-113). Rail hidden: Composite 103 -> 2, slow frames 8.5 -> 1.2 (n=1). No effect: chip hidden, will-change on the fill, contain: strict or a forced layer on the rail. Compositor-driven fill (scroll-timeline on .content): Composite 2-4 but slow frames 11.5 and 50 vs base 4.5 and 3.5 in the same session (worse). Composite ms/s does not predict slow frames here (quiet-box base 3.5-4.5). No patch.
+
+## r387 P lane — exam-runner bisect (lane-p5, 2026-12-02 21:30-22:00 UTC+2)
+
+Harness: scroll-perf.mjs, STUDENT, /student/online-exams/exm_e2e_quiz3, exam-start, cpu 4, speed 1500, maxpx 3000, dist-b = minified main 4eca76f. Row = [totalPx,p95,gt20/1000px,gt50/1000,LT,Scripting,Paint,Composite]. All arms gated on totalPx 11121 (fixed-dock arms 11019-11313, noted). Box noisy: base slow frames 22-34 across the session; only interleaved arms compared.
+
+### Stage table (hide one subtree, --css visibility:hidden)
+- base ×8: p95 33.4 (one 50), slow 22-34, Paint ~141-148, Composite ~103-121
+- S4 all (.oex-sec,.oex-bar,.oex-submit-bar) hidden ×2: 16.8, slow 2.0 — P95 FIXED (bisect endpoint only)
+- S1 .oex-sec hidden: 33.4/21, Composite 104→51 → question list holds ~50 Composite
+- S2 .oex-bar hidden: 33.4/18.8, Paint 141→52 → bar holds ~90 Paint
+- S3 .oex-submit-bar hidden alone: 33.4/26.2 — masked by 1+2
+- S6 .oex-qmap hidden: 33.4/19.7, Paint 52 → qmap = the bar's whole paint cost
+- S7 .oex-time-rail hidden / shell chrome hidden / qmap overflow-x removed / bar translateZ(0) / bar will-change: no effect
+- only-submit (qmap+sec+timerail hidden, submit sticky): 33.3/6.7-7.0 ×3
+- only-timerail (qmap+sec+submit hidden): 16.8/2.2-2.5 ×2 → P95 FIXED
+
+### Cause 1 — qmap dot transitions (Paint)
+transitionrun probe (new --transitions flag in scroll-perf.mjs): during scroll ONLY dot transitions fire — border-color+color on button.oex-qmap-dot and .current, 16 events each (the IO current-question ring moving). `.oex-qmap-dot{transition:none}`: Paint 145→60-65, slow 33→14-18. p95 stays 33.4.
+
+### Cause 2 — per-frame React renders (Scripting/commits)
+--commits (unminified build): 262 commits per scroll: CoordReadout 262 + ScrollSpine 262 (useElementScrollProgress steps=0 on non-indexed pages → setP every rAF frame). ExamTakerPage 29 (Clock 1/s). CoordReadout is display:none ≤920px but still re-renders per frame.
+
+### Cause 3 — .oex-submit-bar bottom-sticky (native main-thread scroll path)
+Isolated: sticky 33.3/7.0 vs static 16.8/1.83 vs fixed 16.8/2.17 (interleaved repeat sticky 33.3/7). CPU profile on sticky arm: (program) 7213ms, no JS fn >300ms → native scroll work, not React. Fixed-dock keeps the UX; needs +102px bottom padding compensation (totalPx 11019 vs 11121).
+
+### INVALID arm discovery
+`*{animation:none}` "passes" (16.8/3.5 ×2) are ARTIFACTS: motion.css:587-624 documents that .page-transition-inner::before/::after with no animation revert to translateY(0) = an opaque full-viewport var(--bg) cover (z 240). The page scrolls under an opaque sheet; content painting is culled. Same caveat poisons any `animation:none`-on-strips arm. Valid passes so far: S4 hiding (bisect only), submit-bar static/fixed (isolated).
+
+### Open
+- Full-page combined fix not yet proven. Arms that each fix their own metric (dots-notrans → Paint 60; spine/coords display:none → Composite 9; submit fixed → 16.8 isolated) have not been combined into one interleaved full-page A/B.
+- noanim4 (dots off+spine/coords hidden+pulse off): 33.3/6.5-7.7 — slow frames down 4x, p95 still 33.3 (threshold needs ≲4/1000px). Residual unidentified; transitionrun probe shows nothing else firing; suspect noise or per-frame commits.
+
+### Combined arm (dots transition:none + submit fixed dock + .ula-spine display:none), interleaved
+- combo2: 33.3/5.5 [11019] ; base9: 33.4/23.2 ; combo2b: 16.8/3.83 [11019]
+- Composite 9-8, Paint 46-52 in both combo arms. p95 straddles the 16.8/33.3 step at slow ≈ 4-5/1000px: on the boundary, not yet proven. CSS display:none removes spine paint/composite but NOT the 262 CoordReadout/ScrollSpine commits — the source fix (quantize steps=0 path / skip hidden CoordReadout) should cut Scripting ~40-60ms/s more.
+- Next: source-patch (a) scrollEngine useElementScrollProgress quantization for steps=0, (b) CoordReadout skip-render when hidden, (c) oex-submit-bar fixed dock with padding compensation, (d) qmap-dot transitions scoped off during scroll (.is-scrolling). Rebuild dist, interleaved A/B each, then combined, ≥3 repeats of the decisive pair.

@@ -97,6 +97,17 @@ for (const dn of devNames) for (const route of routes) {
           if (f.alternate && (f.flags & 1) && (f.tag === 0 || f.tag === 1 || f.tag === 11 || f.tag === 14 || f.tag === 15)) { const n = nm(f.type) || 'anon'; { let a = f.return; while (a && !(a.alternate && (a.flags & 1) && [0, 1, 11, 14, 15].includes(a.tag))) a = a.return; const pn = a ? (nm(a.type) || 'anon') : 'ROOT'; if (pn === 'ROOT' || true) { const key = n + ' <- nearest working ancestor ' + pn; if (pn === 'ROOT') c.first[n] = (c.first[n] || 0) + 1; } } c.names[n] = (c.names[n] || 0) + 1; } }
       } };
   });
+  // --transitions: count transitionrun events (property @ target selector) while scrolling
+  if (get('transitions', '')) await page.addInitScript(() => {
+    window.__transSeen = {};
+    document.addEventListener('transitionrun', (e) => {
+      if (!window.__spRun) return;
+      const t = e.target;
+      const sel = t ? t.tagName.toLowerCase() + (typeof t.className === 'string' && t.className ? '.' + t.className.trim().split(/\s+/).slice(0, 2).join('.') : '') : '?';
+      const k = e.propertyName + ' @ ' + sel;
+      window.__transSeen[k] = (window.__transSeen[k] || 0) + 1;
+    }, true);
+  });
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   await page.goto(base + route, { waitUntil: 'load' }).catch(() => {});
@@ -132,6 +143,7 @@ for (const dn of devNames) for (const route of routes) {
   const m = await page.evaluate(() => { __spRun = false; return __sp; });
   const animsDuring = get('anims', '') ? await page.evaluate(() => Object.entries(window.__animSeen).sort((a, b) => b[1] - a[1]).slice(0, 20)) : undefined;
   const commits = get('commits', '') ? await page.evaluate(() => ({ n: window.__commits.n, first: window.__commits.first, top: Object.entries(window.__commits.names).sort((a, b) => b[1] - a[1]).slice(0, 45) })) : undefined;
+  const transitions = get('transitions', '') ? await page.evaluate(() => Object.entries(window.__transSeen).sort((a, b) => b[1] - a[1]).slice(0, 25)) : undefined;
   let profileTop;
   if (get('profile', '')) {
     const { profile: pr } = await cdp.send('Profiler.stop');
@@ -157,7 +169,7 @@ for (const dn of devNames) for (const route of routes) {
     p50: +pct(f, .5).toFixed(1), p95: +pct(f, .95).toFixed(1), p99: +pct(f, .99).toFixed(1),
     gt20_per1000: +(gt(20) / per).toFixed(2), gt33_per1000: +(gt(33) / per).toFixed(2), gt50_per1000: +(gt(50) / per).toFixed(2),
     longtasks: m.long.length, longtaskMax: Math.max(0, ...m.long.map(l => l.d)), loaf: m.loaf.length, cls: +m.cls.toFixed(3),
-    scrollEvents: m.scrollEvents, maxY: m.maxY ?? 0, totalPx: total, mainMsPerSec: Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, +(v / secs).toFixed(0)])), layouts, topScripts: scripts, commits, profileTop, anims, animsDuring });
+    scrollEvents: m.scrollEvents, maxY: m.maxY ?? 0, totalPx: total, mainMsPerSec: Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, +(v / secs).toFixed(0)])), layouts, topScripts: scripts, commits, transitions, profileTop, anims, animsDuring });
   console.log(JSON.stringify(results.at(-1)));
   await ctx.close();
 }
