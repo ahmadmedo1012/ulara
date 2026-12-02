@@ -703,6 +703,32 @@
     0% { opacity: 1; }
     70%, 100% { opacity: 0.4; }
   }
+  /* r387 H64: webinar feed row (.webinar-row) — the row, icon slot, body
+     and live dot had no rules: rows stacked as bare text, the live dot
+     was invisible. Live rows take the accent hairline on the start edge. */
+  .webinar-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-md);
+  }
+  .webinar-row.live { border-inline-start: 3px solid var(--danger); }
+  .webinar-row-icon { display: inline-flex; flex: none; color: var(--text-faint); }
+  .webinar-live-dot {
+    flex: none;
+    inline-size: var(--sp-2);
+    block-size: var(--sp-2);
+    border-radius: var(--r-full);
+    background: var(--danger);
+    animation: webinar-live-pulse var(--motion-duration-skeleton) var(--ease) infinite alternate;
+  }
+  .webinar-row-body { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+  .webinar-row-title { font-weight: var(--fw-semibold); color: var(--text); overflow-wrap: anywhere; }
+  .webinar-row-sub { font-size: var(--fs-sm); color: var(--text-muted); }
+  @media (max-width: 480px) { .webinar-row { flex-wrap: wrap; } .webinar-row-body { flex-basis: calc(100% - var(--sp-8)); } }
   /* destination tiles (was inline-styled) */
   /* r152i (A3): 680→640 — joins the dominant phone band (nothing else
      uses 680; nearest ladder rungs are 640/768). */
@@ -767,6 +793,7 @@
        base.css's canonical belt still wins the cross-layer
        !important race for durations/delays — animation-name:none here
        is what actually freezes the pieces. */
+    .webinar-live-dot { animation-name: none; }
   }
 
   /* ── §research — ResearchPage · LibraryPage · LivePage · LabsPage (wave 4-c) ── */
