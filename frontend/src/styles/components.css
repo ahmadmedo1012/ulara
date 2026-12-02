@@ -2493,6 +2493,16 @@
     flex-wrap: wrap;
     gap: var(--sp-1);
   }
+  /* phones: the text column keeps a readable basis (flex:1 alone is a 0
+     basis and starved to ~60px beside the icon, chip and actions), so the
+     status chip and the actions wrap onto the next line */
+  @media (max-width: 640px) {
+    .run-row > .flex-1 {
+      flex: 1 1 calc(var(--sp-8) * 4);
+      min-inline-size: 0;
+    }
+    .run-row-actions { margin-inline-start: auto; }
+  }
 
   /* ── Teacher rows — selectable list buttons (AdminGovernance) ───── */
   @media (hover: hover) and (pointer: fine) {
