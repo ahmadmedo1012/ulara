@@ -6,7 +6,7 @@
  *                                  with D5 resume for IN_PROGRESS attempts)
  *   /quality/exam-moderation      quality moderation queue
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ClipboardCheck, Clock, CheckCircle2, AlertTriangle, ChevronRight, ChevronDown, ChevronLeft,
@@ -705,6 +705,124 @@ function ExamReviewSection({ attemptId }: { attemptId: string }) {
 }
 
 /* ═══════════════ Student exam taker ═══════════════ */
+type ExamQuestionCellProps = {
+  q: StartedAttempt['questions'][number];
+  index: number;
+  total: number;
+  answer: { choiceIndex?: number; answerText?: string } | undefined;
+  saving: boolean;
+  overCap: boolean;
+  saveState: 'failed' | 'saving' | 'saved' | null;
+  onChoiceChange: (qid: string, idx: number) => void;
+  onTextChange: (qid: string, text: string) => void;
+  onTextBlur: (qid: string) => void;
+};
+
+/* r387 P: one question cell, memoized on its own props. */
+const ExamQuestionCell = memo(function ExamQuestionCell({ q, index: i, total, answer, saving, overCap, saveState, onChoiceChange, onTextChange, onTextBlur }: ExamQuestionCellProps) {
+  return (
+    <div key={q.id} id={`exam-q-${q.id}`} className="oex-q" tabIndex={-1}>
+      <div className="oex-q-card">
+        {/* 15-g P1-5 — the prompt is the accessible name of both
+            answer fields: number + prompt ids are referenced by the
+            textarea (aria-labelledby) and the choice group
+            (role=radiogroup), so a screen reader never meets an
+            unnamed graded input. */}
+        <div className="r305s-eyebrow" id={`exam-q-${q.id}-num`}>
+          {/* 22-c counted nouns — نقطة/نقطتان/N نقاط (the
+              نقطة/نقاط ternary broke 2 and never had an 11+
+              form; same grammar as the moderation rows). */}
+          السؤال <bdi>{i + 1}</bdi> من <bdi>{total}</bdi> · {countAr(q.points, ['نقطة', 'نقطتان', 'نقاط', 'نقطة'])}
+        </div>
+        <div className="oex-prompt" id={`exam-q-${q.id}-prompt`}>{q.prompt}</div>
+        {(q.type === 'MCQ' || q.type === 'TRUE_FALSE') && q.choices && (
+          <div
+            className="oex-q-choices"
+            role="radiogroup"
+            aria-labelledby={`exam-q-${q.id}-num exam-q-${q.id}-prompt`}
+          >
+            {q.choices.map((c, idx) => (
+              <label
+                key={idx}
+                className={`oex-choice${answer?.choiceIndex === idx ? ' selected' : ''}`}
+              >
+                {/* Locked while this question's save is in flight
+                    (15-e P1-2) — the same honesty as the lecture
+                    checkpoint options; the .oex-choice:has(
+                    input:disabled) state ships with the sheet. */}
+                <input
+                  type="radio"
+                  name={q.id}
+                  checked={answer?.choiceIndex === idx}
+                  onChange={() => onChoiceChange(q.id, idx)}
+                  disabled={saving}
+                />
+                {/* The selected-state check — the accent-tinted row
+                    plus this filled check is the ONE signal moment
+                    of the answering surface (Lucide, aria-inert —
+                    the radio's accessible name stays the choice
+                    text alone). */}
+                <span className="oex-choice-check" aria-hidden="true">
+                  <Icon icon={Check} size={16} />
+                </span>
+                <span className="oex-choice-text">{c}</span>
+              </label>
+            ))}
+          </div>
+        )}
+        {(q.type === 'SHORT' || q.type === 'ESSAY') && (
+          <>
+            <textarea
+              className="input oex-answer-field"
+              rows={q.type === 'ESSAY' ? 6 : 2}
+              placeholder="اكتب إجابتك هنا…"
+              aria-labelledby={`exam-q-${q.id}-num exam-q-${q.id}-prompt`}
+              value={answer?.answerText ?? ''}
+              onChange={(e) => onTextChange(q.id, e.target.value)}
+              onBlur={() => onTextBlur(q.id)}
+              /* r176e (D-01): the backend's answerText bound
+                 (z.string().max(4000), exams.routes.ts) mirrored
+                 on the control — an uncapped paste used to fail
+                 saves with the misleading «تعذَّر الحفظ» chip and
+                 could ride Promise.allSettled into a submit that
+                 silently dropped the essay. The same mirror every
+                 twin textarea in the codebase carries. */
+              maxLength={4000}
+            />
+            {(answer?.answerText ?? '').length > 3600 && (
+              /* r313: the N/4000 run is a mono counter — Latin
+                 digits, tabular instrument voice (dir-neutral). */
+              <p className="text-xxs text-subtle oex-char-count font-mono">
+                {(answer?.answerText ?? '').length}/4000
+              </p>
+            )}
+          </>
+        )}
+        {saveState && (
+          <div className="oex-q-foot">
+            <span
+              className="sg-flag"
+              data-tone={saveState === 'failed' ? 'danger' : saveState === 'saved' ? 'positive' : undefined}
+            >
+              <Icon
+                icon={saveState === 'failed' ? AlertTriangle : saveState === 'saving' ? Clock : CheckCircle2}
+                size={12}
+              />
+              {saveState === 'failed'
+                ? overCap
+                  ? 'الإجابة أطول من الحد (4000 حرفًا) — اختصرها ليُحفظ'
+                  : 'تعذَّر الحفظ'
+                : saveState === 'saving'
+                  ? 'جارٍ الحفظ…'
+                  : 'محفوظة'}
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+});
+
 export function ExamTakerPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -1102,6 +1220,15 @@ export function ExamTakerPage() {
     if (!attempt) return;
     runAnswerSave(qid, { answerText: answers[qid]?.answerText ?? '' });
   };
+
+  /* r387 P: stable handler identities so the memoized question cells below
+   * skip re-rendering on every parent tick (the 1 Hz timer and the
+   * current-question tracker re-rendered all 30 cells x 4 choices each time). */
+  const handlersRef = useRef({ onChoiceChange, onTextChange, onTextBlur });
+  handlersRef.current = { onChoiceChange, onTextChange, onTextBlur };
+  const stableChoice = useCallback((qid: string, idx: number) => handlersRef.current.onChoiceChange(qid, idx), []);
+  const stableText = useCallback((qid: string, text: string) => handlersRef.current.onTextChange(qid, text), []);
+  const stableBlur = useCallback((qid: string) => handlersRef.current.onTextBlur(qid), []);
 
   // A question counts as answered with a picked choice or non-blank
   // text — drives the bar subline, the question map dots, the sticky
@@ -1595,122 +1722,21 @@ export function ExamTakerPage() {
         )}
         {attempt.questions.length > 0 && (
         <div className="oex-qlist">
-        {attempt.questions.map((q, i) => {
-          /* 5-A6 P2-3 — the save-state chip at the question footer: the
-              positive signal pairs the existing failure chip (failed →
-              danger, in-flight → muted, server-confirmed → success). */
-          const saveState = failedQids.has(q.id)
-            ? 'failed'
-            : savingQids.has(q.id)
-              ? 'saving'
-              : savedQids.has(q.id)
-                ? 'saved'
-                : null;
-          /* 5-A6 P2-2 — the wrapper is the map's jump target: id +
-             programmatic focus (tabIndex -1 keeps it out of tab order;
-             scroll-margin clears the sticky bar). */
-          return (
-            <div key={q.id} id={`exam-q-${q.id}`} className="oex-q" tabIndex={-1}>
-              <div className="oex-q-card">
-                {/* 15-g P1-5 — the prompt is the accessible name of both
-                    answer fields: number + prompt ids are referenced by the
-                    textarea (aria-labelledby) and the choice group
-                    (role=radiogroup), so a screen reader never meets an
-                    unnamed graded input. */}
-                <div className="r305s-eyebrow" id={`exam-q-${q.id}-num`}>
-                  {/* 22-c counted nouns — نقطة/نقطتان/N نقاط (the
-                      نقطة/نقاط ternary broke 2 and never had an 11+
-                      form; same grammar as the moderation rows). */}
-                  السؤال <bdi>{i + 1}</bdi> من <bdi>{attempt.questions.length}</bdi> · {countAr(q.points, ['نقطة', 'نقطتان', 'نقاط', 'نقطة'])}
-                </div>
-                <div className="oex-prompt" id={`exam-q-${q.id}-prompt`}>{q.prompt}</div>
-                {(q.type === 'MCQ' || q.type === 'TRUE_FALSE') && q.choices && (
-                  <div
-                    className="oex-q-choices"
-                    role="radiogroup"
-                    aria-labelledby={`exam-q-${q.id}-num exam-q-${q.id}-prompt`}
-                  >
-                    {q.choices.map((c, idx) => (
-                      <label
-                        key={idx}
-                        className={`oex-choice${answers[q.id]?.choiceIndex === idx ? ' selected' : ''}`}
-                      >
-                        {/* Locked while this question's save is in flight
-                            (15-e P1-2) — the same honesty as the lecture
-                            checkpoint options; the .oex-choice:has(
-                            input:disabled) state ships with the sheet. */}
-                        <input
-                          type="radio"
-                          name={q.id}
-                          checked={answers[q.id]?.choiceIndex === idx}
-                          onChange={() => onChoiceChange(q.id, idx)}
-                          disabled={savingQids.has(q.id)}
-                        />
-                        {/* The selected-state check — the accent-tinted row
-                            plus this filled check is the ONE signal moment
-                            of the answering surface (Lucide, aria-inert —
-                            the radio's accessible name stays the choice
-                            text alone). */}
-                        <span className="oex-choice-check" aria-hidden="true">
-                          <Icon icon={Check} size={16} />
-                        </span>
-                        <span className="oex-choice-text">{c}</span>
-                      </label>
-                    ))}
-                  </div>
-                )}
-                {(q.type === 'SHORT' || q.type === 'ESSAY') && (
-                  <>
-                    <textarea
-                      className="input oex-answer-field"
-                      rows={q.type === 'ESSAY' ? 6 : 2}
-                      placeholder="اكتب إجابتك هنا…"
-                      aria-labelledby={`exam-q-${q.id}-num exam-q-${q.id}-prompt`}
-                      value={answers[q.id]?.answerText ?? ''}
-                      onChange={(e) => onTextChange(q.id, e.target.value)}
-                      onBlur={() => onTextBlur(q.id)}
-                      /* r176e (D-01): the backend's answerText bound
-                         (z.string().max(4000), exams.routes.ts) mirrored
-                         on the control — an uncapped paste used to fail
-                         saves with the misleading «تعذَّر الحفظ» chip and
-                         could ride Promise.allSettled into a submit that
-                         silently dropped the essay. The same mirror every
-                         twin textarea in the codebase carries. */
-                      maxLength={4000}
-                    />
-                    {(answers[q.id]?.answerText ?? '').length > 3600 && (
-                      /* r313: the N/4000 run is a mono counter — Latin
-                         digits, tabular instrument voice (dir-neutral). */
-                      <p className="text-xxs text-subtle oex-char-count font-mono">
-                        {(answers[q.id]?.answerText ?? '').length}/4000
-                      </p>
-                    )}
-                  </>
-                )}
-                {saveState && (
-                  <div className="oex-q-foot">
-                    <span
-                      className="sg-flag"
-                      data-tone={saveState === 'failed' ? 'danger' : saveState === 'saved' ? 'positive' : undefined}
-                    >
-                      <Icon
-                        icon={saveState === 'failed' ? AlertTriangle : saveState === 'saving' ? Clock : CheckCircle2}
-                        size={12}
-                      />
-                      {saveState === 'failed'
-                        ? overCapQids.has(q.id)
-                          ? 'الإجابة أطول من الحد (4000 حرفًا) — اختصرها ليُحفظ'
-                          : 'تعذَّر الحفظ'
-                        : saveState === 'saving'
-                          ? 'جارٍ الحفظ…'
-                          : 'محفوظة'}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
+        {attempt.questions.map((q, i) => (
+          <ExamQuestionCell
+            key={q.id}
+            q={q}
+            index={i}
+            total={attempt.questions.length}
+            answer={answers[q.id]}
+            saving={savingQids.has(q.id)}
+            overCap={overCapQids.has(q.id)}
+            saveState={failedQids.has(q.id) ? 'failed' : savingQids.has(q.id) ? 'saving' : savedQids.has(q.id) ? 'saved' : null}
+            onChoiceChange={stableChoice}
+            onTextChange={stableText}
+            onTextBlur={stableBlur}
+          />
+        ))}
         </div>
         )}
       </section>

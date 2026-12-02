@@ -80,6 +80,20 @@ for (const dn of devNames) for (const route of routes) {
   await ctx.addInitScript(() => { try { sessionStorage.setItem('ulara-intro-skip', '1'); } catch {} });
   const page = await ctx.newPage();
   await page.addInitScript(init);
+  // --commits: count React commits and which components performed work while scrolling (use an unminified build for names)
+  if (get('commits', '')) await page.addInitScript(() => {
+    const c = window.__commits = { n: 0, names: {}, first: {} };
+    const nm = (t) => t && (t.displayName || t.name || (t.render && (t.render.displayName || t.render.name)) || (t.type && nm(t.type))) || null;
+    window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { renderers: new Map(), supportsFiber: true, inject() { return 1; }, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {}, checkDCE() {},
+      onCommitFiberRoot(_id, root) {
+        if (!window.__spRun) return;
+        c.n++;
+        let k = 0;
+        const st = [root.current.child];
+        while (st.length) { const f = st.pop(); if (!f) continue; if (f.sibling) st.push(f.sibling); if (f.child && (!f.alternate || f.child !== f.alternate.child)) st.push(f.child);
+          if (f.alternate && (f.flags & 1) && (f.tag === 0 || f.tag === 1 || f.tag === 11 || f.tag === 14 || f.tag === 15)) { const n = nm(f.type) || 'anon'; { let a = f.return; while (a && !(a.alternate && (a.flags & 1) && [0, 1, 11, 14, 15].includes(a.tag))) a = a.return; const pn = a ? (nm(a.type) || 'anon') : 'ROOT'; if (pn === 'ROOT' || true) { const key = n + ' <- nearest working ancestor ' + pn; if (pn === 'ROOT') c.first[n] = (c.first[n] || 0) + 1; } } c.names[n] = (c.names[n] || 0) + 1; } }
+      } };
+  });
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   await page.goto(base + route, { waitUntil: 'load' }).catch(() => {});
@@ -109,6 +123,7 @@ for (const dn of devNames) for (const route of routes) {
   }
   const secs = (Date.now() - t0) / 1000;
   const m = await page.evaluate(() => { __spRun = false; return __sp; });
+  const commits = get('commits', '') ? await page.evaluate(() => ({ n: window.__commits.n, first: window.__commits.first, top: Object.entries(window.__commits.names).sort((a, b) => b[1] - a[1]).slice(0, 45) })) : undefined;
   const done = new Promise(res => cdp.once('Tracing.tracingComplete', res));
   await cdp.send('Tracing.end');
   const { stream } = await done;
@@ -125,7 +140,7 @@ for (const dn of devNames) for (const route of routes) {
     p50: +pct(f, .5).toFixed(1), p95: +pct(f, .95).toFixed(1), p99: +pct(f, .99).toFixed(1),
     gt20_per1000: +(gt(20) / per).toFixed(2), gt33_per1000: +(gt(33) / per).toFixed(2), gt50_per1000: +(gt(50) / per).toFixed(2),
     longtasks: m.long.length, longtaskMax: Math.max(0, ...m.long.map(l => l.d)), loaf: m.loaf.length, cls: +m.cls.toFixed(3),
-    scrollEvents: m.scrollEvents, maxY: m.maxY ?? 0, totalPx: total, mainMsPerSec: Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, +(v / secs).toFixed(0)])), layouts, topScripts: scripts });
+    scrollEvents: m.scrollEvents, maxY: m.maxY ?? 0, totalPx: total, mainMsPerSec: Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, +(v / secs).toFixed(0)])), layouts, topScripts: scripts, commits });
   console.log(JSON.stringify(results.at(-1)));
   await ctx.close();
 }
