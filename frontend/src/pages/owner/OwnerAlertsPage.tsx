@@ -247,7 +247,7 @@ export function OwnerAlertsPage() {
                       onClick={() => setResolveTarget(alert)}
                       disabled={resolving}
                     >
-                      <Icon icon={CheckCircle2} size={13} />
+                      <Icon icon={CheckCircle2} size={16} />
                       {resolving ? 'جارٍ الحلّ…' : 'حلّ التنبيه'}
                     </button>
                   </div>

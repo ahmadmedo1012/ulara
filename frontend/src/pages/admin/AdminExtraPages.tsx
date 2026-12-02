@@ -201,7 +201,7 @@ export function AdminStudentsPage() {
           onClick={() => setEnrollmentStudent(s)}
           aria-label={`تسجيلات ${s.firstName} ${s.lastName}`}
         >
-          <Icon icon={GraduationCap} size={13} />
+          <Icon icon={GraduationCap} size={16} />
           تسجيلات
         </button>
       ),
@@ -228,7 +228,7 @@ export function AdminStudentsPage() {
           /* R342-09: the roster's ONE standing action rides the accent
            * register — the bulk import is the registrar's primary verb. */
           <button type="button" className="btn accent sm" onClick={() => setBulkImportOpen(true)}>
-            <Icon icon={Download} size={14} />
+            <Icon icon={Download} size={16} />
             استيراد طلاب من ملف
           </button>
         )}
@@ -291,7 +291,7 @@ export function AdminStudentsPage() {
             </select>
             {facQ.isError && (
               <button type="button" className="btn ghost sm" onClick={() => facQ.refetch()}>
-                <Icon icon={RefreshCw} size={13} />
+                <Icon icon={RefreshCw} size={16} />
                 إعادة تحميل الكلّيّات
               </button>
             )}
@@ -324,7 +324,7 @@ export function AdminStudentsPage() {
               description=""
               action={hasActiveFilters ? (
                 <button type="button" className="btn ghost sm" onClick={clearSearch}>
-                  <Icon icon={X} size={13} />
+                  <Icon icon={X} size={16} />
                   مسح البحث
                 </button>
               ) : undefined}
@@ -419,7 +419,7 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
           ) : (
             enrollments.data.map((e) => (
               <div key={e.id} className="flex items-center gap-2" style={{ padding: 'var(--sp-2)', background: 'var(--surface-2)', borderRadius: 'var(--r-sm)' }}>
-                <Icon icon={BookOpen} size={14} className="text-muted" />
+                <Icon icon={BookOpen} size={16} className="text-muted" />
                 <div className="flex-1">
                   <div className="text-sm">{e.offering.course.name} (<bdi className="font-mono">{e.offering.course.code}</bdi>)</div>
                   <div className="text-xxs text-subtle">{e.offering.term} · {e.offering.teacher.firstName} {e.offering.teacher.lastName}</div>
@@ -430,7 +430,7 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
                   onClick={() => setConfirmingDrop({ enrollmentId: e.id, courseName: e.offering.course.name })}
                   disabled={busy}
                 >
-                  <Icon icon={UserMinus} size={13} />
+                  <Icon icon={UserMinus} size={16} />
                   {/* Per-row pending via drop.variables — only the row
                       whose drop is in flight reads «جارٍ الإلغاء…». */}
                   {drop.isPending && drop.variables?.enrollmentId === e.id ? 'جارٍ الإلغاء…' : 'إلغاء التسجيل'}
@@ -475,14 +475,14 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
                 onClick={() => void handleEnroll()}
                 disabled={!selectedOffering || busy}
               >
-                <Icon icon={GraduationCap} size={14} />
+                <Icon icon={GraduationCap} size={16} />
                 {enroll.isPending ? 'جارٍ التسجيل…' : 'تسجيل'}
               </button>
             </>
           )}
           {error && (
             <p role="alert" className="text-sm" style={{ color: 'var(--danger)' }}>
-              <Icon icon={AlertCircle} size={13} /> {error}
+              <Icon icon={AlertCircle} size={16} /> {error}
             </p>
           )}
         </div>
@@ -560,7 +560,7 @@ export function AdminDigitalPage() {
            * names its ONE honest next surface — the institutional reports
            * are the adoption view's analytical sibling. */
           <Link to="/admin/reports" className="btn accent sm">
-            <Icon icon={FileText} size={13} />
+            <Icon icon={FileText} size={16} />
             التقارير المؤسسية
           </Link>
         )}
@@ -768,15 +768,15 @@ export function AdminSettingsPage() {
                 بقية الأزرار (التصدير/البثّ/فحص الصحّة) ما تزال ملك لوحة
                 المالك — التعليقة صادقة بشأنها. */}
             <button type="button" className="btn ghost sm" disabled>
-              <Icon icon={Download} size={14} />
+              <Icon icon={Download} size={16} />
               تصدير سجلّ النشاط
             </button>
             <button type="button" className="btn ghost sm" disabled>
-              <Icon icon={Mail} size={14} />
+              <Icon icon={Mail} size={16} />
               بثّ إعلان عامّ
             </button>
             <button type="button" className="btn ghost sm" disabled>
-              <Icon icon={Radio} size={14} />
+              <Icon icon={Radio} size={16} />
               فحص الصحّة العامّة
             </button>
           </div>

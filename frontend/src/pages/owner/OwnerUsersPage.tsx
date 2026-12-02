@@ -358,7 +358,7 @@ export function OwnerUsersPage() {
                 data-loading={exportBusy ? 'true' : undefined}
                 title="ملف CSV بترميز يفتح العربية صحيحة في Excel"
               >
-                <Icon icon={Download} size={14} aria-hidden />
+                <Icon icon={Download} size={16} aria-hidden />
                 تصدير CSV{roleFilter !== 'ALL' ? ` — ${filterItems.find((i) => i.value === roleFilter)?.label ?? ''}` : ''}
               </button>
             </>
@@ -482,7 +482,7 @@ export function OwnerUsersPage() {
               description=""
               action={hasActiveFilters ? (
                 <button type="button" className="btn ghost sm" onClick={clearFilters}>
-                  <Icon icon={X} size={13} />
+                  <Icon icon={X} size={16} />
                   مسح البحث والفلاتر
                 </button>
               ) : undefined}
@@ -616,7 +616,7 @@ export function OwnerUsersPage() {
                       disabled={page <= 1}
                       aria-label="الصفحة السابقة"
                     >
-                      <Icon icon={ChevronRight} size={14} aria-hidden />
+                      <Icon icon={ChevronRight} size={16} aria-hidden />
                       السابق
                     </button>
                     {pageList(page, totalPages).map((item, i) =>
@@ -641,7 +641,7 @@ export function OwnerUsersPage() {
                       aria-label="الصفحة التالية"
                     >
                       التالي
-                      <Icon icon={ChevronLeft} size={14} aria-hidden />
+                      <Icon icon={ChevronLeft} size={16} aria-hidden />
                     </button>
                   </div>
                 </div>

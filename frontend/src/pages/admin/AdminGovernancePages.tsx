@@ -341,7 +341,7 @@ export function AdminTeachersPage() {
         : 'ستظهر القائمة فور تسجيل أول أستاذ في النظام.'}
       action={isSearching ? (
         <button type="button" className="btn ghost sm" onClick={clearSearch}>
-          <Icon icon={X} size={13} />
+          <Icon icon={X} size={16} />
           مسح البحث
         </button>
       ) : undefined}
@@ -368,7 +368,7 @@ export function AdminTeachersPage() {
                    * this board's own loop. The phone band keeps a primary action
                    * in the first viewport (the admin topbar hides «اسأل AI»). */
                   <Link to="/admin/courses" className="btn accent sm">
-            <Icon icon={BookOpen} size={13} />
+            <Icon icon={BookOpen} size={16} />
             إدارة المقرّرات
           </Link>
         )}
@@ -551,7 +551,7 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
         )}
 
         <div className="gov-eligibility">
-          <Icon icon={Sparkles} size={14} />
+          <Icon icon={Sparkles} size={16} />
           <span>{data.eligibilityNote}</span>
         </div>
       </Card>
@@ -568,7 +568,7 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
                 {/* 5-D3 (5-D1 hand-off): the amber graphics tier — --gold
                     measured 2.13:1 on the light surface-2 row (dark was
                     fine but collapsed into the accent). */}
-                <Icon icon={Award} size={14} style={{ color: 'var(--chart-6)' }} />
+                <Icon icon={Award} size={16} style={{ color: 'var(--chart-6)' }} />
                 <div style={{ flex: 1 }}>
                   <div className="text-sm" style={{ fontWeight: 600 }}>{c.title}</div>
                   <div className="text-xxs text-subtle">{c.issuer} · <bdi className="font-mono">{c.year}</bdi></div>
@@ -612,7 +612,7 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
       </Card>
 
       <Link to={`/admin/permissions/${teacherId}`} className="btn ghost">
-        <Icon icon={ShieldCheck} size={13} /> إدارة الصلاحيات
+        <Icon icon={ShieldCheck} size={16} /> إدارة الصلاحيات
       </Link>
 
       {/* r251: the verify confirmation — names the privilege being
@@ -849,7 +849,7 @@ function ScopeAssignmentCard({
   return (
     <div className="gov-scope-card">
       <div className="gov-scope-head">
-        <Icon icon={Building2} size={14} style={{ color: 'var(--accent)' }} />
+        <Icon icon={Building2} size={16} style={{ color: 'var(--accent)' }} />
         <strong className="text-sm">نطاق صلاحيّة {roleLabel}</strong>
       </div>
       <p className="gov-scope-note">
@@ -1009,7 +1009,7 @@ export function AdminPermissionsPage() {
     return (
       <div className="page r305ao">
         <Link to="/admin/teachers" className="back-link">
-          <Icon icon={ChevronRight} size={14} /> العودة إلى الأساتذة
+          <Icon icon={ChevronRight} size={16} /> العودة إلى الأساتذة
         </Link>
         <Card>
           <ErrorState
@@ -1085,7 +1085,7 @@ export function AdminPermissionsPage() {
   return (
     <div className="page r305ao">
       <Link to="/admin/teachers" className="back-link">
-        <Icon icon={ChevronRight} size={14} /> العودة إلى الأساتذة
+        <Icon icon={ChevronRight} size={16} /> العودة إلى الأساتذة
       </Link>
 
       {/* r190-D3: the page finally owns a masthead — the editor used to

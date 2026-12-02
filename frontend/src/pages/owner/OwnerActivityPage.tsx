@@ -373,7 +373,7 @@ export function OwnerActivityPage() {
                   disabled={page <= 1}
                   aria-label="الصفحة السابقة"
                 >
-                  <Icon icon={ChevronRight} size={14} aria-hidden />
+                  <Icon icon={ChevronRight} size={16} aria-hidden />
                   السابق
                 </button>
                 {pageList(page, activity.data.meta.totalPages).map((item, i) =>
@@ -398,7 +398,7 @@ export function OwnerActivityPage() {
                   aria-label="الصفحة التالية"
                 >
                   التالي
-                  <Icon icon={ChevronLeft} size={14} aria-hidden />
+                  <Icon icon={ChevronLeft} size={16} aria-hidden />
                 </button>
               </div>
             </div>

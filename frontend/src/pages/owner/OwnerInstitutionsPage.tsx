@@ -161,7 +161,7 @@ function CreateInstitutionCard({
           />
         </FormField>
         <button type="submit" className="btn primary sm owner-inst-create-submit" disabled={!canSubmit} aria-busy={isPending}>
-          <Icon icon={Plus} size={13} />
+          <Icon icon={Plus} size={16} />
           {isPending ? 'جارٍ الإنشاء…' : 'إنشاء المؤسسة'}
         </button>
         {error != null && (
@@ -406,7 +406,7 @@ function ProvisionAdminModal({
             إلغاء
           </button>
           <button type="submit" className="btn primary" disabled={!canSubmit} aria-busy={isPending}>
-            <Icon icon={UserPlus} size={13} />
+            <Icon icon={UserPlus} size={16} />
             {isPending ? 'جارٍ التعيين…' : 'تعيين عضو إدارة المؤسسة'}
           </button>
         </div>
@@ -671,7 +671,7 @@ export function OwnerInstitutionsPage() {
             className="btn ghost sm"
             title={`فتح سياق «${institution.name}» وإعداد بنيتها الأكاديمية`}
           >
-            <Icon icon={ArrowLeft} size={13} />
+            <Icon icon={ArrowLeft} size={16} />
             فتح المؤسسة
           </Link>
           <button
@@ -681,7 +681,7 @@ export function OwnerInstitutionsPage() {
             disabled={mutationBusy}
             title={`تعيين مسجل عام لـ«${institution.name}»`}
           >
-            <Icon icon={ShieldCheck} size={13} />
+            <Icon icon={ShieldCheck} size={16} />
             تعيين مسجل عام
           </button>
           <button
@@ -694,7 +694,7 @@ export function OwnerInstitutionsPage() {
             onClick={() => onToggleStatus(institution)}
             disabled={mutationBusy}
           >
-            <Icon icon={institution.status === 'ACTIVE' ? Ban : RotateCcw} size={13} />
+            <Icon icon={institution.status === 'ACTIVE' ? Ban : RotateCcw} size={16} />
             {institution.status === 'ACTIVE' ? 'تعليق' : 'تنشيط'}
           </button>
         </span>

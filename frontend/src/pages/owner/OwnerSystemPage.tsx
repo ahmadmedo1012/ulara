@@ -493,7 +493,7 @@ export function OwnerSystemPage() {
                     {' · '}
                     {alert.title}
                   </span>
-                  <Icon icon={ChevronDown} size={14} className="owner-detail-chevron" aria-hidden />
+                  <Icon icon={ChevronDown} size={16} className="owner-detail-chevron" aria-hidden />
                 </button>
                 {expandedAlert === alert.id && (
                   <div className="owner-error-entry-stack">
@@ -560,7 +560,7 @@ export function OwnerSystemPage() {
                   onClick={handleSaveSettings}
                   disabled={savingSettings || updateSetting.isPending || Object.keys(editedSettings).length === 0}
                 >
-                  <Icon icon={CheckCircle2} size={14} />
+                  <Icon icon={CheckCircle2} size={16} />
                   {savingSettings ? 'جارٍ الحفظ…' : 'حفظ الإعدادات'}
                 </button>
               </div>

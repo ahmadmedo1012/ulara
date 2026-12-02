@@ -128,7 +128,7 @@ export function OwnerContentPage() {
           {/* r351 A2 (Q3): capabilities lead retired — the section title +
               CTA explain it; the composer page states its own scope. */}
           <Link to="/community" className="btn primary sm">
-            <Icon icon={ArrowLeft} size={13} />
+            <Icon icon={ArrowLeft} size={16} />
             فتح المجتمع الجامعيّ
           </Link>
         </SheetSection>
@@ -141,7 +141,7 @@ export function OwnerContentPage() {
             تُسجَّل الحالة وتُوثَّق في سجلّ النشاط، ولا تستهلكها أيّ بوابة تشغيل بعد.
           </p>
           <Link to="/owner/system" className="btn primary sm">
-            <Icon icon={ArrowLeft} size={13} />
+            <Icon icon={ArrowLeft} size={16} />
             فتح إعدادات النظام
           </Link>
         </SheetSection>
@@ -149,7 +149,7 @@ export function OwnerContentPage() {
 
       <SheetSection index="03" caption="BRAND IDENTITY" title="الهويّة البصريّة" className="owner-card-settle">
         <div className="owner-brand-notice">
-          <Icon icon={Info} size={14} />
+          <Icon icon={Info} size={16} />
           <span>
             {/* r351 A2 (Q3): dev-status notice trimmed to one sentence —
                 what's WIP (brand + homepage editing) + what's shown (the

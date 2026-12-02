@@ -554,7 +554,7 @@ export function QualityDashboardPage() {
                 )}
               </div>
               <Link to="/quality/alerts" className="btn ghost sm hr-cta" style={{ marginTop: 'var(--sp-3)' }}>
-                <Icon icon={ArrowLeft} size={13} />
+                <Icon icon={ArrowLeft} size={16} />
                 عرض كل التنبيهات
               </Link>
             </>
@@ -797,7 +797,7 @@ export function QualityCoursesPage() {
                   className="btn ghost sm"
                   onClick={() => setSearchParams({})}
                 >
-                  <Icon icon={X} size={13} />
+                  <Icon icon={X} size={16} />
                   عرض الجدول الكامل
                 </button>
               )}
@@ -811,7 +811,7 @@ export function QualityCoursesPage() {
               the one placement grammar. */}
           <div className="tq-toolbar hr-toolbar">
             <div className="tq-search">
-              <Icon icon={Search} size={14} />
+              <Icon icon={Search} size={16} />
               <input
                 type="search"
                 placeholder="ابحث بالاسم أو الكود…"
@@ -832,7 +832,7 @@ export function QualityCoursesPage() {
               description=""
               action={debouncedQ ? (
                 <button type="button" className="btn ghost sm" onClick={clearSearch}>
-                  <Icon icon={X} size={13} />
+                  <Icon icon={X} size={16} />
                   مسح البحث
                 </button>
               ) : undefined}
@@ -1123,7 +1123,7 @@ export function QualityProfessorsPage() {
             placement grammar; the pressed pill reads the ember. */}
         <div className="tq-toolbar hr-toolbar">
           <div className="tq-search">
-            <Icon icon={Search} size={14} />
+            <Icon icon={Search} size={16} />
             <input
               type="search"
               placeholder="ابحث باسم الأستاذ…"
@@ -1157,7 +1157,7 @@ export function QualityProfessorsPage() {
               description=""
               action={(
                 <button type="button" className="btn ghost sm" onClick={clearSearch}>
-                  <Icon icon={X} size={13} />
+                  <Icon icon={X} size={16} />
                   مسح البحث
                 </button>
               )}
@@ -1181,7 +1181,7 @@ export function QualityProfessorsPage() {
             {/* R305 DS (§D): the filter state rides the chip lexicon. */}
             <span className="hr-chip" data-tone="danger">مصفّى: التزام أقلّ من 50%</span>
             <button type="button" className="btn ghost sm" onClick={() => setLowOnly(false)}>
-              <Icon icon={X} size={13} />
+              <Icon icon={X} size={16} />
               عرض جميع الأساتذة
             </button>
           </div>
@@ -1256,7 +1256,7 @@ export function QualityProfessorsPage() {
                         one-decimal 0-5 scale (the KPI band's «من 5.0»
                         convention), and the response time reads as a
                         counted noun instead of the clipped «6س». */}
-                    <td className="tbl-num" data-label="رضا الطلاب" style={{ color: 'var(--gold-ink, var(--c-yellow-deep))' }}><Icon icon={Star} size={14} /> {formatNum(t.satisfaction, { maximumFractionDigits: 1 })}</td>
+                    <td className="tbl-num" data-label="رضا الطلاب" style={{ color: 'var(--gold-ink, var(--c-yellow-deep))' }}><Icon icon={Star} size={16} /> {formatNum(t.satisfaction, { maximumFractionDigits: 1 })}</td>
                     <td className="tbl-num" data-label="زمن الاستجابة">{countAr(t.responseHours, ['ساعة', 'ساعتين', 'ساعات', 'ساعة'])}</td>
                     <td data-label="الالتزام">
                       <div className="q-compliance">
@@ -1803,7 +1803,7 @@ export function QualityReportsPage() {
               <span className="qlt-link-row-body">
                 <span className="qlt-link-row-title">{item.title}</span>
               </span>
-              <Icon icon={ArrowLeft} size={14} className="qlt-link-row-chevron" />
+              <Icon icon={ArrowLeft} size={16} className="qlt-link-row-chevron" />
             </Link>
           ))}
         </div>

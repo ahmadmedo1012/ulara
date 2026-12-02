@@ -227,7 +227,7 @@ export default function FeedbackInboxPage() {
              * rides beside the refresh (ghost). */}
             <Link to="/owner/activity" className="btn accent sm">سجلّ النشاط</Link>
             <button type="button" className="btn ghost sm" onClick={() => void inbox.refetch()}>
-              <Icon icon={RefreshCw} size={13} /> تحديث
+              <Icon icon={RefreshCw} size={16} /> تحديث
             </button>
           </>
         }
@@ -334,7 +334,7 @@ export default function FeedbackInboxPage() {
             </button>
           ))}
           <button type="button" className="btn ghost sm" onClick={() => void errors.refetch()}>
-            <Icon icon={RefreshCw} size={13} /> تحديث
+            <Icon icon={RefreshCw} size={16} /> تحديث
           </button>
         </div>
 

@@ -73,7 +73,7 @@ export function TablePaginationFooter({
           disabled={page <= 1}
           aria-label="الصفحة السابقة"
         >
-          <Icon icon={ChevronRight} size={14} />
+          <Icon icon={ChevronRight} size={16} />
           السابق
         </button>
         {pageList(page, totalPages).map((item, i) =>
@@ -98,7 +98,7 @@ export function TablePaginationFooter({
           aria-label="الصفحة التالية"
         >
           التالي
-          <Icon icon={ChevronLeft} size={14} />
+          <Icon icon={ChevronLeft} size={16} />
         </button>
       </div>
     </div>

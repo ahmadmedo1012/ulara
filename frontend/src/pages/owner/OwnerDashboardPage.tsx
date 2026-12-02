@@ -615,19 +615,19 @@ export function OwnerDashboardPage() {
       <Card title={<>إجراءات سريعة</>} icon={ShieldCheck}>
         <div className="owner-action-bar">
           <Link to="/owner/realtime" className="btn primary">
-            <Icon icon={Radio} size={14} />
+            <Icon icon={Radio} size={16} />
             المراقبة الحيّة
           </Link>
           <Link to="/owner/users" className="btn ghost">
-            <Icon icon={Users} size={14} />
+            <Icon icon={Users} size={16} />
             إدارة المستخدمين
           </Link>
           <Link to="/owner/alerts" className="btn ghost">
-            <Icon icon={AlertTriangle} size={14} />
+            <Icon icon={AlertTriangle} size={16} />
             التنبيهات التشغيليّة
           </Link>
           <Link to="/owner/system" className="btn ghost">
-            <Icon icon={Settings} size={14} />
+            <Icon icon={Settings} size={16} />
             المزامنة وإعدادات النظام
           </Link>
         </div>

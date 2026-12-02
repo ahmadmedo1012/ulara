@@ -233,7 +233,7 @@ function OwnerFacultyCard({
           disabled={writesDisabled}
           title={writesDisabled ? 'التعديلات الأكاديمية متاحة للمؤسسات النشطة فقط' : `إضافة قسم إلى «${faculty.name}»`}
         >
-          <Icon icon={Plus} size={13} />
+          <Icon icon={Plus} size={16} />
           إضافة قسم
         </button>
       </div>
@@ -444,7 +444,7 @@ export function OwnerInstitutionDetailPage() {
             description="قد تكون حُذفت أو تغيّر معرّفها. عد إلى قائمة المؤسسات واخترها من هناك."
             action={(
               <Link to="/owner/institutions" className="btn primary sm">
-                <Icon icon={ArrowLeft} size={13} />
+                <Icon icon={ArrowLeft} size={16} />
                 العودة إلى المؤسسات
               </Link>
             )}
@@ -506,7 +506,7 @@ export function OwnerInstitutionDetailPage() {
           aria-label={`فتح شعبة لمقرّر ${c.name}`}
           title={suspended ? 'التعديلات الأكاديمية متاحة للمؤسسات النشطة فقط' : undefined}
         >
-          <Icon icon={Plus} size={13} />
+          <Icon icon={Plus} size={16} />
           فتح شعبة
         </button>
       ),
@@ -623,7 +623,7 @@ export function OwnerInstitutionDetailPage() {
               aria-label="إضافة كلّيّة جديدة إلى المؤسسة"
               title={suspended ? 'التعديلات الأكاديمية متاحة للمؤسسات النشطة فقط' : undefined}
             >
-              <Icon icon={Plus} size={14} />
+              <Icon icon={Plus} size={16} />
               إضافة كلّيّة
             </button>
           </>
@@ -659,7 +659,7 @@ export function OwnerInstitutionDetailPage() {
                   aria-controls="owner-empty-faculties"
                   onClick={() => setShowEmptyFaculties((v) => !v)}
                 >
-                  <Icon icon={ChevronDown} size={14} className="owner-detail-chevron" aria-hidden />
+                  <Icon icon={ChevronDown} size={16} className="owner-detail-chevron" aria-hidden />
                   <span>
                     {/* countAr prefixes the digit itself (lib/format) — the
                         forms carry only the nouns. */}
@@ -690,7 +690,7 @@ export function OwnerInstitutionDetailPage() {
                           disabled={suspended}
                           title={suspended ? 'التعديلات الأكاديمية متاحة للمؤسسات النشطة فقط' : `إضافة قسم إلى «${entry.faculty.name}»`}
                         >
-                          <Icon icon={Plus} size={13} />
+                          <Icon icon={Plus} size={16} />
                           إضافة قسم
                         </button>
                       </div>
@@ -731,7 +731,7 @@ export function OwnerInstitutionDetailPage() {
               aria-label="إضافة مقرّر جديد إلى المؤسسة"
               title={suspended ? 'التعديلات الأكاديمية متاحة للمؤسسات النشطة فقط' : undefined}
             >
-              <Icon icon={Plus} size={14} />
+              <Icon icon={Plus} size={16} />
               إضافة مقرّر
             </button>
           </>
@@ -777,7 +777,7 @@ export function OwnerInstitutionDetailPage() {
                     disabled={coursePage <= 1 || coursesQ.isFetching}
                     onClick={() => setCoursePage((p) => Math.max(1, p - 1))}
                   >
-                    <Icon icon={ChevronRight} size={13} />
+                    <Icon icon={ChevronRight} size={16} />
                     السابق
                   </button>
                   <button
@@ -787,7 +787,7 @@ export function OwnerInstitutionDetailPage() {
                     onClick={() => setCoursePage((p) => p + 1)}
                   >
                     التالي
-                    <Icon icon={ChevronLeft} size={13} />
+                    <Icon icon={ChevronLeft} size={16} />
                   </button>
                 </span>
               </div>

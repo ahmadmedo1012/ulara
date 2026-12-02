@@ -129,7 +129,7 @@ function Stat({
           style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' }}
         >
           {value}
-          <Icon icon={ArrowLeft} size={13} style={{ color: 'var(--accent-ink, var(--accent))' }} />
+          <Icon icon={ArrowLeft} size={16} style={{ color: 'var(--accent-ink, var(--accent))' }} />
         </span>
       </Link>
     );
@@ -340,7 +340,7 @@ export function AdminDashboardPage() {
                    * topbar hides «اسأل AI» entirely, so without it the first
                    * viewport at 390 carries no primary action at all). */
           <Link to="/admin/students" className="btn primary sm">
-            <Icon icon={GraduationCap} size={13} />
+            <Icon icon={GraduationCap} size={16} />
             سجلّ الطلاب
           </Link>
         )}
@@ -429,7 +429,7 @@ export function AdminDashboardPage() {
                 className="btn ghost sm"
                 style={{ alignSelf: 'flex-start' }}
               >
-                <Icon icon={ArrowLeft} size={13} />
+                <Icon icon={ArrowLeft} size={16} />
                 عرض طلاب الكلّيّة
               </Link>
             </div>
@@ -679,7 +679,7 @@ function FacultyRow({
           className="btn ghost sm"
           onClick={onAddDepartment}
         >
-          <Icon icon={Plus} size={13} />
+          <Icon icon={Plus} size={16} />
           إضافة قسم
         </button>
       </div>
@@ -829,7 +829,7 @@ export function AdminFacultiesPage() {
             onClick={openFacultyForm}
             aria-label="إضافة كلّيّة جديدة"
           >
-            <Icon icon={Plus} size={14} />
+            <Icon icon={Plus} size={16} />
             إضافة كلّيّة
           </button>
         )}
@@ -873,7 +873,7 @@ export function AdminFacultiesPage() {
           filters={(
             <>
               <div className="admin-students-search">
-                <Icon icon={Search} size={14} />
+                <Icon icon={Search} size={16} />
                 <input
                   type="search"
                   placeholder="ابحث باسم الكلّيّة أو القسم…"
@@ -919,7 +919,7 @@ export function AdminFacultiesPage() {
                   className="btn ghost sm"
                   onClick={() => { setQ(''); setCity(''); }}
                 >
-                  <Icon icon={X} size={13} />
+                  <Icon icon={X} size={16} />
                   مسح البحث والتصفيّة
                 </button>
               ) : undefined}
@@ -1280,7 +1280,7 @@ export function AdminReportsPage() {
                    * reads both). The phone band keeps a primary action in the
                    * first viewport (the admin topbar hides «اسأل AI»). */
                   <Link to="/admin/digital" className="btn accent sm">
-            <Icon icon={Activity} size={13} />
+            <Icon icon={Activity} size={16} />
             التحوّل الرقميّ
           </Link>
         )}
@@ -1502,7 +1502,7 @@ export function AdminReportsPage() {
                     description=""
                     action={status ? (
                       <button type="button" className="btn ghost sm" onClick={() => setStatusFilter(undefined)}>
-                        <Icon icon={X} size={13} />
+                        <Icon icon={X} size={16} />
                         عرض جميع الحالات
                       </button>
                     ) : undefined}
@@ -1767,7 +1767,7 @@ export function AdminCoursesPage() {
             onClick={() => openOfferingForm(c)}
             aria-label={`فتح شعبة لمقرّر ${c.name}`}
           >
-            <Icon icon={Plus} size={13} />
+            <Icon icon={Plus} size={16} />
             فتح شعبة
           </button>
           <button
@@ -1776,7 +1776,7 @@ export function AdminCoursesPage() {
             onClick={() => openEdit(c)}
             aria-label={`تعديل ${c.name}`}
           >
-            <Icon icon={ArrowLeft} size={13} />
+            <Icon icon={ArrowLeft} size={16} />
             تعديل
           </button>
           {/* R305-A8: the destructive verb stands apart — the
@@ -1791,7 +1791,7 @@ export function AdminCoursesPage() {
             onClick={() => remove(c)}
             aria-label={`حذف ${c.name}`}
           >
-            <Icon icon={Trash2} size={13} />
+            <Icon icon={Trash2} size={16} />
             حذف
           </button>
         </div>
@@ -1823,7 +1823,7 @@ export function AdminCoursesPage() {
             onClick={openCreate}
             aria-label="إضافة مقرّر جديد"
           >
-            <Icon icon={Plus} size={14} />
+            <Icon icon={Plus} size={16} />
             إضافة مقرّر
           </button>
         )}
@@ -1850,7 +1850,7 @@ export function AdminCoursesPage() {
         filters={(
           <>
             <div className="admin-students-search">
-              <Icon icon={Search} size={14} />
+              <Icon icon={Search} size={16} />
               <input
                 type="search"
                 placeholder="ابحث بالاسم أو الكود…"
@@ -1906,7 +1906,7 @@ export function AdminCoursesPage() {
                     description=""
                     action={hasFilters ? (
                       <button type="button" className="btn ghost sm" onClick={clearFilters}>
-                        <Icon icon={X} size={13} />
+                        <Icon icon={X} size={16} />
                         مسح البحث والفلتر
                       </button>
                     ) : undefined}

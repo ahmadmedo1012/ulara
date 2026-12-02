@@ -246,7 +246,7 @@ export function OwnerAiPage() {
                 onClick={() => connectionCheck.mutate()}
                 disabled={connectionCheck.isPending}
               >
-                <Icon icon={connectionCheck.isPending ? RefreshCw : PlugZap} size={13} />
+                <Icon icon={connectionCheck.isPending ? RefreshCw : PlugZap} size={16} />
                 {connectionCheck.isPending ? 'جارٍ الفحص…' : 'فحص الاتصال'}
               </button>
               {connectionCheck.data && (
