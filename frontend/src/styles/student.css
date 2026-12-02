@@ -1011,6 +1011,67 @@
      inline styles) + the save-feedback flash. ═══ */
   /* save feedback — the page's authored moment: a transient, polite
      confirmation that rises in and self-clears (TSX timer) */
+  /* ── r387 H60: lecture checkpoint dialog — the .checkpoint-* slots had
+     no rules (options ran inline, marks and text fused). ── */
+  .checkpoint-card {
+    padding: var(--sp-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    overflow: auto;
+  }
+  .checkpoint-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    align-self: flex-start;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    color: var(--accent-ink);
+  }
+  .checkpoint-question { font-weight: var(--fw-semibold); }
+  .checkpoint-options { display: flex; flex-direction: column; gap: var(--sp-2); }
+  .checkpoint-option {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding: var(--sp-2) var(--sp-4);
+    text-align: start;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-md);
+    cursor: pointer;
+  }
+  .checkpoint-option.picked { border-color: var(--accent); background: var(--accent-soft); }
+  .checkpoint-option.correct { border-color: var(--success-ink); background: var(--success-soft); }
+  .checkpoint-option.incorrect { border-color: var(--danger-ink); background: var(--danger-soft); }
+  .checkpoint-option:disabled { opacity: 1; cursor: default; }
+  .checkpoint-option:disabled:not(.picked):not(.correct):not(.incorrect) { color: var(--text-muted); }
+  .checkpoint-mark {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--sp-6);
+    block-size: var(--sp-6);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-sm);
+    font-size: var(--fs-xs);
+  }
+  .checkpoint-option-text { flex: 1; min-inline-size: 0; }
+  .checkpoint-option-icon { flex: none; }
+  .checkpoint-error { font-size: var(--fs-sm); color: var(--danger-ink); }
+  .checkpoint-result {
+    padding: var(--sp-3) var(--sp-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-md);
+  }
+  .checkpoint-result.correct { color: var(--success-ink); }
+  .checkpoint-result.incorrect { color: var(--danger-ink); }
+  .checkpoint-result-note { margin-block-start: var(--sp-1); font-size: var(--fs-sm); color: var(--text-muted); }
+  .checkpoint-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
   .profile-link-row {
     padding: var(--sp-3) var(--sp-4);
     border: 1px solid var(--rule);
