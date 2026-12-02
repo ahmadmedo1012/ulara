@@ -1011,6 +1011,68 @@
      inline styles) + the save-feedback flash. ═══ */
   /* save feedback — the page's authored moment: a transient, polite
      confirmation that rises in and self-clears (TSX timer) */
+  .profile-link-row {
+    padding: var(--sp-3) var(--sp-4);
+    border: 1px solid var(--rule);
+  }
+  .profile-link-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--sp-2) var(--sp-3);
+  }
+  .profile-link-icon {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--sp-6);
+    block-size: var(--sp-6);
+    color: var(--text-muted);
+  }
+  .profile-link-row.linked .profile-link-icon { color: var(--success-ink); }
+  .profile-link-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-2);
+  }
+  .profile-link-title { font-weight: var(--fw-semibold); }
+  .profile-link-saved {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    font-size: var(--fs-xs);
+    color: var(--success-ink);
+  }
+  .profile-link-desc {
+    margin-block-start: var(--sp-1);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .profile-link-value {
+    margin-block-start: var(--sp-1);
+    font-size: var(--fs-xs);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .profile-link-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-inline-start: auto;
+  }
+  .profile-link-edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--sp-3);
+    margin-block-start: var(--sp-3);
+  }
+  .profile-link-error {
+    font-size: var(--fs-xs);
+    color: var(--danger-ink);
+  }
   /* ═══ Social feed (MorePages SocialPage) — composer + like
      feedback + derived trending list. ═══ */
   /* reaction burst — plays ONLY when the .pop class rides in on the
