@@ -133,25 +133,42 @@ export default function LandingPage() {
   useEffect(() => {
     if (redirectHome || !import.meta.env.PROD) return undefined;
     let warmed = false;
+    let lastScrollAt = 0;
+    const onScrollSeen = () => { lastScrollAt = performance.now(); };
+    const idleRun = (fn: () => void) => {
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: 2000 });
+      else window.setTimeout(fn, 0);
+    };
+    /* r387 P: the two chunk evaluations (~100ms at 4x CPU, measured as
+     * the one long task of a landing scroll run, fn "warm") now run in
+     * separate idle tasks and never while the page is being scrolled. */
     const warm = () => {
       if (warmed) return;
+      if (performance.now() - lastScrollAt < 600) {
+        idle = window.setTimeout(warm, 600);
+        return;
+      }
       warmed = true;
-      void import('./AuthPage').catch(() => undefined);
-      void import('./RegisterPage').catch(() => undefined);
+      idleRun(() => {
+        void import('./AuthPage').catch(() => undefined);
+        idleRun(() => { void import('./RegisterPage').catch(() => undefined); });
+      });
     };
     const onIntent = (e: Event) => {
       const t = e.target as Element | null;
-      if (t?.closest?.('a[href*="/auth"]')) warm();
+      if (t?.closest?.('a[href*="/auth"]')) {
+        lastScrollAt = 0;
+        warm();
+      }
     };
     document.addEventListener('pointerdown', onIntent, { passive: true });
     document.addEventListener('focusin', onIntent);
-    const idle =
-      typeof window.requestIdleCallback === 'function'
-        ? window.setTimeout(warm, 15000)
-        : window.setTimeout(warm, 15000);
+    window.addEventListener('scroll', onScrollSeen, { passive: true });
+    let idle = window.setTimeout(warm, 15000);
     return () => {
       document.removeEventListener('pointerdown', onIntent);
       document.removeEventListener('focusin', onIntent);
+      window.removeEventListener('scroll', onScrollSeen);
       window.clearTimeout(idle);
     };
   }, [redirectHome]);
