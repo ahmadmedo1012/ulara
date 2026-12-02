@@ -1339,6 +1339,21 @@ a.comp-card {
   overflow: hidden;
 }
 
+/* one-line secondary text + inline icon/label pair (community + training rows;
+   community does not load training.css, so the two rules live here too) */
+.cp-clamp1 {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
 /* ── THE TRAIL LINE (r369 defect pass) ───────────────────────────────
    The row's trailing badges (status · deadline · entries · prize) ride
    the meta line on a wide screen. A phone cannot share that line with
