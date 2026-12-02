@@ -280,11 +280,11 @@ function TrackCard({ track }: { track: TrainingTrackCard }) {
             {CATEGORY_LABEL[track.category]} · {LEVEL_LABEL[track.level]} · {track.summary}
           </span>
           <span className="cp-meta-stats">
-            <span className="cp-inline"><Icon icon={Clock} size={12} /> {formatNum(track.estMinutes)} د</span>
-            <span className="cp-inline"><Icon icon={BookOpen} size={12} /> {countAr(track.totalLessons, ['درس واحد', 'درسان', 'دروس', 'درساً'])}</span>
+            <span className="cp-inline"><Icon icon={Clock} size={16} /> {formatNum(track.estMinutes)} د</span>
+            <span className="cp-inline"><Icon icon={BookOpen} size={16} /> {countAr(track.totalLessons, ['درس واحد', 'درسان', 'دروس', 'درساً'])}</span>
             {/* 5-D3: --gold measured 2.30:1 on the light card — the amber
                 graphics tier (chart-6) instead. */}
-            <span className="cp-inline"><Icon icon={Sparkles} size={12} style={{ color: 'var(--chart-6)' }} /> {pointsAr(track.pointsAward)}</span>
+            <span className="cp-inline"><Icon icon={Sparkles} size={16} style={{ color: 'var(--chart-6)' }} /> {pointsAr(track.pointsAward)}</span>
           </span>
         </span>
       }
@@ -404,9 +404,9 @@ export function TrainingTrackPage() {
           {track.titleEn && <div className="text-xs text-subtle"><bdi>{track.titleEn}</bdi></div>}
           <p className="track-hero-summary">{track.summary}</p>
           <div className="track-hero-meta">
-            <Badge><Icon icon={Clock} size={11} /> {countAr(track.estMinutes, ['دقيقة واحدة', 'دقيقتين', 'دقائق', 'دقيقة'])}</Badge>
-            <Badge><Icon icon={BookOpen} size={11} /> {countAr(track.lessons.length, ['درس واحد', 'درسان', 'دروس', 'درساً'])}</Badge>
-            <Badge color="gold"><Icon icon={Sparkles} size={11} /> {pointsAr(track.pointsAward)} عند الإكمال</Badge>
+            <Badge><Icon icon={Clock} size={16} /> {countAr(track.estMinutes, ['دقيقة واحدة', 'دقيقتين', 'دقائق', 'دقيقة'])}</Badge>
+            <Badge><Icon icon={BookOpen} size={16} /> {countAr(track.lessons.length, ['درس واحد', 'درسان', 'دروس', 'درساً'])}</Badge>
+            <Badge color="gold"><Icon icon={Sparkles} size={16} /> {pointsAr(track.pointsAward)} عند الإكمال</Badge>
             <Badge color="purple">{LEVEL_LABEL[track.level]}</Badge>
           </div>
         </div>
@@ -497,7 +497,7 @@ function LessonRow({
           {lesson.summary && <div className="lesson-row-sub">{lesson.summary}</div>}
         </div>
         <div className="lesson-row-meta">
-          <span className="text-xxs text-subtle"><Icon icon={Clock} size={10} /> {formatNum(lesson.estMinutes)} د</span>
+          <span className="text-xxs text-subtle"><Icon icon={Clock} size={16} /> {formatNum(lesson.estMinutes)} د</span>
         </div>
       </div>
     );
@@ -516,8 +516,8 @@ function LessonRow({
         {lesson.summary && <div className="lesson-row-sub">{lesson.summary}</div>}
       </div>
       <div className="lesson-row-meta">
-        <span className="text-xxs text-subtle"><Icon icon={Clock} size={10} /> {formatNum(lesson.estMinutes)} د</span>
-        {lesson.quizQuestion && <Badge color="amber"><Icon icon={Target} size={10} /> سؤال</Badge>}
+        <span className="text-xxs text-subtle"><Icon icon={Clock} size={16} /> {formatNum(lesson.estMinutes)} د</span>
+        {lesson.quizQuestion && <Badge color="amber"><Icon icon={Target} size={16} /> سؤال</Badge>}
       </div>
     </Link>
   );
@@ -618,7 +618,7 @@ export function TrainingLessonPage() {
         <div className="lesson-kicker">
           <span>الدرس <bdi>{lesson.order}</bdi> من <bdi>{track.lessons.length}</bdi></span>
           <span>·</span>
-          <span><Icon icon={Clock} size={10} /> {countAr(lesson.estMinutes, ['دقيقة واحدة', 'دقيقتين', 'دقائق', 'دقيقة'])}</span>
+          <span><Icon icon={Clock} size={16} /> {countAr(lesson.estMinutes, ['دقيقة واحدة', 'دقيقتين', 'دقائق', 'دقيقة'])}</span>
         </div>
         <h1 className="lesson-title">{lesson.title}</h1>
         {lesson.summary && <p className="text-sm text-muted lesson-summary">{lesson.summary}</p>}
@@ -640,7 +640,7 @@ export function TrainingLessonPage() {
                 training.css resets the h2 UA defaults to the exact
                 pre-change look. */}
             <h2 className="lesson-quiz-eyebrow">
-              <Icon icon={Target} size={12} />
+              <Icon icon={Target} size={16} />
               سؤال التحقق
             </h2>
             <div className="lesson-quiz-q" id={`${lesson.id}-quiz-q`}>{lesson.quizQuestion}</div>
@@ -673,7 +673,7 @@ export function TrainingLessonPage() {
                 {feedback.reward && feedback.reward.points > 0 && (
                   <>
                     <span className="reward-pill">
-                      <Icon icon={Sparkles} size={12} /> <bdi>+{formatNum(feedback.reward.points)}</bdi>
+                      <Icon icon={Sparkles} size={16} /> <bdi>+{formatNum(feedback.reward.points)}</bdi>
                     </span>
                     <span
                       className="reward-pill"
@@ -943,7 +943,7 @@ export function AchievementsPage() {
                       <div className="cert-title">{c.title}</div>
                       <div className="text-xs text-muted">{c.issuer}</div>
                       <div className="cert-meta">
-                        <Badge color="green"><Icon icon={CheckCircle2} size={11} /> مكتملة</Badge>
+                        <Badge color="green"><Icon icon={CheckCircle2} size={16} /> مكتملة</Badge>
                         {c.issuedAt && (
                           <Badge>{formatDate(c.issuedAt, { year: 'numeric', month: 'short', day: 'numeric' })}</Badge>
                         )}
@@ -998,7 +998,7 @@ export function AchievementsPage() {
                     <span className="leaderboard-name" title={r.name}>{r.name}</span>
                     <span className="leaderboard-tier"><bdi className="font-mono" dir="ltr">L{r.level.level}</bdi> · {TIER_LABEL[r.level.tier]}</span>
                     <span className="leaderboard-points">
-                      <Icon icon={Sparkles} size={12} /> <bdi>{formatNum(r.points)}</bdi>
+                      <Icon icon={Sparkles} size={16} /> <bdi>{formatNum(r.points)}</bdi>
                     </span>
                   </li>
                 ))}
