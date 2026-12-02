@@ -2528,6 +2528,64 @@
      Deleted whole (one seat per selector+context). */
 
   /* ── Reports trend legend (was an inline-styled LegendDot). ────── */
+  .trend-row {
+    display: grid;
+    grid-template-columns: calc(var(--sp-8) * 2) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--sp-3);
+    padding-block: var(--sp-2);
+  }
+  .trend-label {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .trend-bars {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+  /* The fill: --trend-scale (0..1) of the track, minus the seat the
+     value label needs after the bar's end. */
+  .trend-bar {
+    position: relative;
+    block-size: var(--sp-4);
+    min-inline-size: 2px;
+    inline-size: calc(var(--trend-scale, 0) * (100% - var(--sp-8)));
+  }
+  .trend-submitted { background: var(--accent); }
+  .trend-graded { background: var(--chart-6); }
+  .trend-published { background: var(--success); }
+  .trend-bar-val {
+    position: absolute;
+    inset-inline-start: 100%;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    padding-inline-start: var(--sp-2);
+    font-size: var(--fs-xs);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+  .trend-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-4);
+    padding-block-start: var(--sp-3);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+  .trend-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .trend-legend-dot {
+    flex: none;
+    inline-size: var(--sp-2);
+    block-size: var(--sp-2);
+    border-radius: var(--r-full);
+  }
 
   /* ── Course theme-color chip (AdminCourses name column; the color is
      per-row data and stays inline, the shape is the class). ───────── */
