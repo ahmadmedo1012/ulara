@@ -80,6 +80,27 @@
   color: var(--text-muted);
 }
 
+.rs-group + .rs-group { border-block-start: 1px solid var(--rule); }
+.rs-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-block-end: 1px solid var(--rule);
+}
+.rs-group-title {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+.rs-group-count {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
 /* ─── 1c · Library tabs (r387 H14) — icon · label · count read as one
    flex run with the family gap; the count is the honest secondary
    figure (mono, muted) and inherits nothing from the selected ink. ─── */
