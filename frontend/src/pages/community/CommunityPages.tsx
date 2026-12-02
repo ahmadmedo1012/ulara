@@ -65,7 +65,6 @@ import { StudyRoomsPanel, PostsFeedPanel, CreateStudyRoomModal } from '../../com
 import { roleLabel as sharedRoleLabel } from '../../lib/roleLabels';
 import type { AppRole } from '../../stores/auth.store';
 import '../../styles/colleges.css'; // borrowed .comp-modal-*/.comp-form-*/.event-meta (D14 css split, 13-17)
-import '../../styles/training.css'; // shared .cp-clamp1/.cp-inline/.cp-sec row families used by the community rows
 import { formatNum } from '../../utils/numbers';
 /* R319 (c3-S2): the sheet system — the §B2 anatomy every converted
  * page mounts (SectionBar/BarCount/EmptyCell + the family's unlayered
