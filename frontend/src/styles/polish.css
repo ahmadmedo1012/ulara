@@ -586,7 +586,12 @@
     border: 2px solid var(--surface);
     font-variant-numeric: tabular-nums;
     /* Calm pulse to draw attention without nagging */
-    animation: notif-bell-pulse var(--motion-duration-ambient) var(--ease-out) infinite;
+    /* r387 P: three beats, then still. An endless pulse keeps the
+       compositor and the sticky bar repainting on every frame of every
+       scroll (A/B, /student/dashboard, 4x CPU: frames >20ms per 1000px
+       15 and 7 without it vs 33 and 17 with it); the badge's danger
+       ground and collar carry the signal once the beats end. */
+    animation: notif-bell-pulse var(--motion-duration-ambient) var(--ease-out) 3;
   }
   /* R359 (A3 · the no-shadow law): the badge's danger-tinted attention
      glow is RETIRED — the danger ground + the 2px surface collar + the
