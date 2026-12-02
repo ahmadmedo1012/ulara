@@ -2485,13 +2485,13 @@
      status puck) deleted — zero TSX consumers; .run-row stays
      (TeacherLive renders it; the AdminSync consumer retired r342 t13). */
   /* Icon+text meta lines inside a run row: the global svg{display:block}
-     stacks Lucide glyphs above their text — flex the utility-styled
-     lines so the clock glyph sits inline with the date. */
-  .run-row :is(.text-xs, .text-xxs) {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--sp-1);
+     stacks Lucide glyphs above their text — the glyph goes inline-block
+     so it sits beside the date (a flex line split the text nodes and a
+     wrapped line began with a stray middle dot). */
+  .run-row :is(.text-xs, .text-xxs) svg {
+    display: inline-block;
+    vertical-align: middle;
+    margin-inline-end: var(--sp-1);
   }
   /* phones: the text column keeps a readable basis (flex:1 alone is a 0
      basis and starved to ~60px beside the icon, chip and actions), so the
