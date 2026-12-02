@@ -197,6 +197,81 @@ export async function runLoginEventRetentionSweep(label: string): Promise<Retent
   }
 }
 
+// ── r388 — expired IdempotencyRecord retention ──────────────────────
+//
+// `idempotencyMiddleware` persists one row per (user, route, key) for
+// 24h. Nothing pruned the table: every replayable POST permanently grew
+// it, so on a long-lived database it becomes an unbounded write-amplified
+// orphan. The daily tick now deletes rows whose `expiresAt` has passed,
+// in bounded batches (the `expiresAt` index backs the find). The result
+// is explicitly bounded — a huge backlog drains over successive days
+// instead of pinning one giant delete transaction.
+
+export const IDEMPOTENCY_PRUNE_BATCH_SIZE = 5_000;
+export const IDEMPOTENCY_PRUNE_MAX_BATCHES = 200;
+
+/** Minimal structural slice of the Prisma client (same pattern as the
+ * login-event retention above) — unit-testable without a database. */
+interface IdempotencyRetentionClient {
+  idempotencyRecord: {
+    findMany(args: {
+      where: { expiresAt: { lt: Date } };
+      select: { id: true };
+      take: number;
+    }): Promise<Array<{ id: string }>>;
+    deleteMany(args: { where: { id: { in: string[] } } }): Promise<{ count: number }>;
+  };
+}
+
+export interface PruneIdempotencyRecordsResult {
+  /** Rows strictly older than this instant were eligible for deletion. */
+  cutoff: Date;
+  /** Rows actually deleted by this sweep. */
+  deleted: number;
+  /** Number of find+delete batch statements executed. */
+  batches: number;
+  /** True when MAX_BATCHES was reached with rows still eligible. */
+  capped: boolean;
+}
+
+/**
+ * Delete IdempotencyRecord rows whose expiry has passed, in bounded
+ * batches. Pure with respect to its inputs (client + clock), exported for
+ * tests; throws only if the client itself fails (the scheduler call site
+ * owns the never-throw contract).
+ */
+export async function pruneIdempotencyRecords(
+  client: IdempotencyRetentionClient,
+  now: Date = new Date(),
+): Promise<PruneIdempotencyRecordsResult> {
+  let deleted = 0;
+  let batches = 0;
+  let capped = false;
+
+  while (true) {
+    const rows = await client.idempotencyRecord.findMany({
+      where: { expiresAt: { lt: now } },
+      select: { id: true },
+      take: IDEMPOTENCY_PRUNE_BATCH_SIZE,
+    });
+    if (rows.length === 0) break;
+
+    const res = await client.idempotencyRecord.deleteMany({
+      where: { id: { in: rows.map((r) => r.id) } },
+    });
+    deleted += res.count;
+    batches += 1;
+
+    if (rows.length < IDEMPOTENCY_PRUNE_BATCH_SIZE) break;
+    if (batches >= IDEMPOTENCY_PRUNE_MAX_BATCHES) {
+      capped = true;
+      break;
+    }
+  }
+
+  return { cutoff: now, deleted, batches, capped };
+}
+
 // ── r359 A4 — the ops ticker (receipts every 5 min; the daily tick
 // gains the device sweep; the hourly tick gates the weekly digest) ──
 
@@ -244,6 +319,17 @@ export function startScheduler() {
     void sweepStaleDevices(prisma).catch((err) => {
       logger.warn({ err }, '[scheduler] stale-device sweep failed');
     });
+    // r388 — expired idempotency rows. Best-effort: a failed prune must
+    // never take the ticker down; the next day retries.
+    void pruneIdempotencyRecords(prisma)
+      .then((out) => {
+        if (out.deleted > 0 || out.capped) {
+          logger.info({ ...out }, '[scheduler] idempotency retention sweep complete');
+        }
+      })
+      .catch((err) => {
+        logger.warn({ err }, '[scheduler] idempotency retention sweep failed');
+      });
   }, ONE_DAY_MS);
 
   // r359 A4 — the ops ticker: settle Expo push receipts every 5 minutes.
