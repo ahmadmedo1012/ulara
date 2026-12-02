@@ -1173,6 +1173,13 @@
   .hr-scope .exa-detail-actions[data-reserve] {
     flex: 0 0 100%;
   }
+  /* Same row, real strip: `flex: none` above keeps it at max-content, so
+     on a wrapped second row it never wraps internally — at 390 the gated
+     publish note (publish-gate-reason) overflowed and clipped mid-glyph.
+     Full row width lets the strip's own flex-wrap work. */
+  .hr-scope .exa-detail-actions {
+    flex: 0 0 100%;
+  }
 }
 /* The quality note bar — a soft semantic well, never a raw stripe. */
 .hr-scope .exa-note {
