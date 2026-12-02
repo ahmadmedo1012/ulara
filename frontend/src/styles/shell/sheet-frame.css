@@ -63,16 +63,32 @@
   inset: 0;
   z-index: 0; /* under the flowing content (§3), over the paper ground */
   pointer-events: none;
+  /* r387 P5 (scroll p95): element-level mix-blend-mode: multiply forced
+     the root compositing group to re-blend the FULL viewport on every
+     scroll frame under software raster (CDP trace: viz-thread
+     SoftwareRenderer::DoDrawQuad ~650 ms/s; interleaved A/B on
+     /owner/ai, phone profile, 4x CPU, 3 pairs: p95 66.7/66.6/66.6 ->
+     50/50.1/50 with the blend off). The film's only backdrop is the
+     shell's own opaque paper (.has-shell paints background: var(--bg),
+     layout.css), so the multiply is baked INTO the film's background
+     stack — background-color + the same two tiles with
+     background-blend-mode — which rasterizes ONCE and caches. Per-pixel
+     the multiply formula is identical where the film was transparent
+     (all but the micro-grid's 1px dots, whose 0.4-alpha overlap with
+     the noise shifts sub-pixel only); per-frame cost: zero. */
+  background-color: var(--bg);
   background-image: var(--ula-grain-image-light);
   background-size: var(--ula-grain-tile);
   background-repeat: repeat, repeat;
-  mix-blend-mode: multiply;
+  background-blend-mode: multiply, normal;
   opacity: 1;
 }
 
 html[data-theme='dark'] .sheet-grain {
   background-image: var(--ula-grain-image-dark);
-  mix-blend-mode: normal;
+  /* dark already blended normal (cheap); keep the film compositing
+     inside its own background stack for the same cached-raster win. */
+  background-blend-mode: normal, normal;
   opacity: 0.9;
 }
 
