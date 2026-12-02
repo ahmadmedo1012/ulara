@@ -417,7 +417,7 @@
        bottom-anchored bars (patterns.css .oex-submit-bar) pin against
        this same edge, which is why their `bottom` offsets read 0 now. */
     .content {
-      margin-block-end: calc(78px + env(safe-area-inset-bottom)); /* spacing-gate: allow — the fixed-dock band reserve, r350 B1 measured dock height + safe-area (same instrument as the content-inner pad) */
+      margin-block-end: calc(84px + env(safe-area-inset-bottom)); /* spacing-gate: allow — the fixed-dock band reserve, r350 B1 measured dock height + safe-area (same instrument as the content-inner pad) */
     }
     .content-inner {
       padding: var(--page-gutter-mobile);
@@ -429,7 +429,7 @@
          .content margin above reserving the dock band structurally,
          this pad is the LAST-ROW daylight only — kept so the scroll
          end never kisses the dock hairline.) */
-      padding-block-end: calc(78px + env(safe-area-inset-bottom) + var(--sp-4)); /* spacing-gate: allow — the measured fixed-dock height clearance, r350 B1 instrument value */
+      padding-block-end: calc(84px + env(safe-area-inset-bottom) + var(--sp-4)); /* spacing-gate: allow — the measured fixed-dock height clearance (dock 82.44px at 390 after the r387 line-height and icon steps; 84px clears it), r350 B1 instrument */
 
     }
     /* R325 P2.3: was a raw 60px — the phone band re-joins the token so
