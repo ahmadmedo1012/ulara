@@ -196,7 +196,7 @@ export function MessageComposeModal({
 
           {send.isError && (
             <div className="form-feedback fail" role="alert">
-              <Icon icon={X} size={14} />
+              <Icon icon={X} size={16} />
               <span className="flex-1">{sendErrorMessage(send.error)}</span>
             </div>
           )}
@@ -206,7 +206,7 @@ export function MessageComposeModal({
             إلغاء
           </button>
           <button type="submit" className="btn primary" disabled={send.isPending}>
-            {send.isPending ? 'جارٍ الإرسال…' : <><Icon icon={Send} size={13} /> إرسال الرسالة</>}
+            {send.isPending ? 'جارٍ الإرسال…' : <><Icon icon={Send} size={16} /> إرسال الرسالة</>}
           </button>
         </div>
       </form>

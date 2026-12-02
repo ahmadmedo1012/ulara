@@ -177,7 +177,7 @@ export function AiMessage({
                 aria-label={copied ? 'تم النسخ' : 'نسخ الردّ'}
                 title="نسخ الردّ"
               >
-                <Icon icon={copied ? Check : Copy} size={13} />
+                <Icon icon={copied ? Check : Copy} size={16} />
                 {copied && <span className="ai-msg-action-note">تم النسخ</span>}
               </button>
               {m.messageId && (
@@ -190,7 +190,7 @@ export function AiMessage({
                     aria-pressed={m.rating === 1 || undefined}
                     title="ردّ مفيد"
                   >
-                    <Icon icon={ThumbsUp} size={13} />
+                    <Icon icon={ThumbsUp} size={16} />
                   </button>
                   <button
                     type="button"
@@ -200,7 +200,7 @@ export function AiMessage({
                     aria-pressed={m.rating === -1 || undefined}
                     title="ليس ردًّا مفيدًا"
                   >
-                    <Icon icon={ThumbsDown} size={13} />
+                    <Icon icon={ThumbsDown} size={16} />
                   </button>
                 </>
               )}
@@ -213,7 +213,7 @@ export function AiMessage({
                   title="إعادة توليد الردّ"
                   disabled={busy}
                 >
-                  <Icon icon={RotateCcw} size={13} />
+                  <Icon icon={RotateCcw} size={16} />
                   إعادة توليد
                 </button>
               )}

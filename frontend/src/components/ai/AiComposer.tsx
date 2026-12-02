@@ -96,7 +96,7 @@ export function AiComposer({
             aria-label="إيقاف التوليد"
             title="إيقاف التوليد"
           >
-            <Icon icon={Square} size={14} />
+            <Icon icon={Square} size={16} />
           </button>
         ) : (
           <button
@@ -107,7 +107,7 @@ export function AiComposer({
             aria-disabled={busy || undefined}
             aria-label="إرسال"
           >
-            <Icon icon={Send} size={15} />
+            <Icon icon={Send} size={16} />
           </button>
         )}
       </div>

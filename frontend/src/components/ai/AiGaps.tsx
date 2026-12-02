@@ -68,7 +68,7 @@ export function AiGaps({ gaps, busy, onAsk }: AiGapsProps) {
                 aria-label that contradicted that text. */}
             <span className="sr-only">اسأل المساعد عن: </span>
             <div className="ai-gap-head">
-              <Icon icon={AlertCircle} size={14} className="ai-gap-warn" />
+              <Icon icon={AlertCircle} size={16} className="ai-gap-warn" />
               <span className="text-xxs text-subtle">{g.courseName}</span>
               {/* dir="ltr": the digits+percent stay one visual unit —
                   the bare «NN%» inside an RTL row could otherwise

@@ -59,7 +59,7 @@ export function AiSidebar({
       <div className="ai-side-head">
         <h2 className="ai-side-label">محادثاتك</h2>
         <button type="button" className="btn ghost sm" onClick={onNew} disabled={busy}>
-          <Icon icon={Plus} size={13} />
+          <Icon icon={Plus} size={16} />
           جديدة
         </button>
       </div>
@@ -82,7 +82,7 @@ export function AiSidebar({
             title="تعذَّر تحميل المحادثات"
             actions={
               <button type="button" className="btn ghost sm" onClick={refetch}>
-                <Icon icon={RefreshCw} size={13} />
+                <Icon icon={RefreshCw} size={16} />
                 إعادة المحاولة
               </button>
             }
@@ -128,7 +128,7 @@ export function AiSidebar({
                         aria-disabled={deletePending || undefined}
                         title="سيُحذف سجلّ هذه المحادثة نهائيًا"
                       >
-                        <Icon icon={Trash2} size={13} />
+                        <Icon icon={Trash2} size={16} />
                         تأكيد
                       </button>
                       <button
@@ -150,7 +150,7 @@ export function AiSidebar({
                         aria-label={`حذف محادثة: ${title}`}
                         title="حذف هذه المحادثة نهائيًا"
                       >
-                        <Icon icon={Trash2} size={13} />
+                        <Icon icon={Trash2} size={16} />
                       </button>
                     </div>
                   )}
@@ -172,7 +172,7 @@ export function AiSidebar({
               className="list-row"
               disabled={busy}
             >
-              <Icon icon={Sparkles} size={14} />
+              <Icon icon={Sparkles} size={16} />
               <span className="list-row-body text-sm ai-suggestion-text">{q}</span>
             </button>
           ))}

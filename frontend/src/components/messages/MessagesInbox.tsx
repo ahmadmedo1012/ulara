@@ -284,7 +284,7 @@ export function MessagesInbox({
              measured-hover contract reads). Behaviour + label + icon
              unchanged; byte-shared by the teacher inbox. */
           <button type="button" className="btn accent" onClick={() => setCompose({ preset: null })}>
-            <Icon icon={Send} size={14} /> رسالة جديدة
+            <Icon icon={Send} size={16} /> رسالة جديدة
           </button>
         )}
       />
@@ -315,13 +315,13 @@ export function MessagesInbox({
               onClick={() => markAll.mutate()}
               disabled={markAll.isPending}
             >
-              <Icon icon={MailOpen} size={13} /> {markAll.isPending ? 'جارٍ التعليم…' : 'تعليم الكل كمقروء'}
+              <Icon icon={MailOpen} size={16} /> {markAll.isPending ? 'جارٍ التعليم…' : 'تعليم الكل كمقروء'}
             </button>
           ) : undefined}
         />
         {markAll.isError && (
           <div className="form-feedback fail" role="alert" style={{ marginBlockEnd: 'var(--sp-3)' }}>
-            <Icon icon={X} size={14} />
+            <Icon icon={X} size={16} />
             <span className="flex-1">تعذَّر تعليم الرسائل كمقروءة — تحقّق من اتصالك ثم أعد المحاولة.</span>
             <button type="button" className="btn ghost sm" onClick={() => markAll.mutate()} disabled={markAll.isPending}>
               <Icon icon={MailOpen} size={12} /> إعادة المحاولة
@@ -405,7 +405,7 @@ export function MessagesInbox({
                               onClick={() => setCompose({ preset: replyPreset })}
                               aria-label={`ردّ على رسالة ${replyPreset?.name}`}
                             >
-                              <Icon icon={Reply} size={13} /> ردّ
+                              <Icon icon={Reply} size={16} /> ردّ
                             </button>
                           )}
                         </div>
@@ -435,7 +435,7 @@ export function MessagesInbox({
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     aria-label="الصفحة السابقة"
                   >
-                    <Icon icon={ChevronRight} size={14} /> السابق
+                    <Icon icon={ChevronRight} size={16} /> السابق
                   </button>
                   <button
                     type="button"
@@ -444,7 +444,7 @@ export function MessagesInbox({
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     aria-label="الصفحة التالية"
                   >
-                    التالي <Icon icon={ChevronLeft} size={14} />
+                    التالي <Icon icon={ChevronLeft} size={16} />
                   </button>
                 </div>
               </div>
