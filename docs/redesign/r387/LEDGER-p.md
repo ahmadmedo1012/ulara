@@ -325,3 +325,16 @@ a curl warm-up before the first run fixed it.
   no scroll-handler attribution - load-overlap, same pattern as pixel7), CLS 0. Same
   verdict as pixel7: gt50 within budget, p95 one vsync step over, paint-dominated under
   software raster per the brief caveat.
+
+## FINAL budget sweep on main HEAD 8154f08 (batch 18, 4x pixel7 unless noted) - NO REGRESSION
+- PASS: /auth 16.7, /help 16.7, /student/dashboard 16.8, /student/courses 16.8,
+  course page 16.8, lecture 16.7, exam runner 16.7 (gt50 0), /teacher/dashboard 16.8
+  (short page), /admin/students 16.7, /colleges/leaderboard 16.8 (80-row stub),
+  /student/messages 16.8 (100-msg stub), More-sheet drawer over /owner/system 16.8.
+- /app: p95 16.8 x2 CONSISTENT on final main - the wave-2 borderline (33.3 x4) does not
+  reproduce; gt50 0, longtasks 0, CLS 0. Now WITHIN BUDGET on pixel7 too.
+- /owner/ai: p95 33.4, gt50/1000 0.41-1.23 - interleaved A/B x2 vs the pre-batch-18
+  build is FLAT (33.4 x4 both sides); the recorded residual p95 50 does not reproduce
+  on either build in the current box state. Within gt50 budget; p95 one vsync step
+  over 24, same class as the landing verdict.
+- / (landing): p95 33.4, gt50/1000 0.25, longtasks 0, CLS 0 - unchanged verdict.
