@@ -208,7 +208,8 @@
        rungs now floor at 11px like --fs-body's 13px floor — the 8.33px
        «coords» register read 8.3px computed on every viewport, under
        the legibility rung the type census asserts. */
-    --fs-mono-md: max(11.67px, 1.4rem); /* 11.67px @1440 — the reference txt-14 (button labels) */
+    /* r387 H — mono-md merged into mono-sm (11.67 vs 11/11.91 rendered: one micro step). */
+    --fs-mono-md: var(--fs-mono-sm);
     --fs-mono-sm: max(11px, 1.2rem);    /* 11px floor @1440 (was 10px) — the reference txt-12 (loader %) */
     --fs-mono-xs: max(11px, 1rem);      /* 11px floor @1440 (was 8.33px) — the reference txt-10 (coords) */
 
