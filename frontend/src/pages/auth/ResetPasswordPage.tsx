@@ -111,7 +111,7 @@ export default function ResetPasswordPage() {
       <div className="p369-t5">
       <div className="auth-flowbar">
         <Link to="/auth" className="auth-back-home">
-          <Icon icon={ArrowLeft} size={14} />
+          <Icon icon={ArrowLeft} size={16} />
           العودة إلى تسجيل الدخول
         </Link>
       </div>
@@ -148,7 +148,7 @@ export default function ResetPasswordPage() {
                     [01] mono index every auth cell carries — the
                     terminal panel is the sheet's single content row). */}
                 <span className="auth-cell-index" dir="ltr" aria-hidden="true">[01]</span>
-                <Icon icon={AlertCircle} size={14} />
+                <Icon icon={AlertCircle} size={16} />
                 <span>{INVALID_TOKEN_TITLE} — اطلب رابطًا جديدًا.</span>
               </div>
               {/* R341/D1: .auth-primary-link names the state's primary
@@ -162,7 +162,7 @@ export default function ResetPasswordPage() {
                   <span className="auth-roll-line">اطلب رابطًا جديدًا</span>
                   <span className="auth-roll-line" aria-hidden="true">اطلب رابطًا جديدًا</span>
                 </span>
-                <Icon icon={ArrowLeft} size={14} />
+                <Icon icon={ArrowLeft} size={16} />
               </Link>
               {/* the honest second door: the dead link never unlocks a
                   session — back to the login sheet is the other way
@@ -245,7 +245,7 @@ export default function ResetPasswordPage() {
 
                 {resetPassword.isError && (
                   <div className="auth-error" role="alert">
-                    <Icon icon={AlertCircle} size={14} />
+                    <Icon icon={AlertCircle} size={16} />
                     <span>
                       {/* ONE generic refusal for every dead token — the
                           backend's Arabic message verbatim (D17-3); the
@@ -283,7 +283,7 @@ export default function ResetPasswordPage() {
                         <span className="auth-roll-line">حفظ كلمة المرور الجديدة</span>
                         <span className="auth-roll-line" aria-hidden="true">حفظ كلمة المرور الجديدة</span>
                       </span>
-                      <Icon icon={ArrowLeft} size={14} />
+                      <Icon icon={ArrowLeft} size={16} />
                     </>
                   )}
                 </button>

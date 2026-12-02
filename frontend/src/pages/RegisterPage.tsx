@@ -179,7 +179,7 @@ function RegisterErrorBanner({ error }: { error: unknown }) {
   const { serverMessage, isConflict } = authErrorView(error);
   return (
     <div className="auth-error" role="alert">
-      <Icon icon={AlertCircle} size={14} />
+      <Icon icon={AlertCircle} size={16} />
       <span>
         {serverMessage ?? GENERIC_REGISTER_ERROR}
         {isConflict && (
@@ -325,12 +325,12 @@ export default function RegisterPage() {
       <div className="auth-flowbar">
         {role ? (
           <button type="button" className="auth-back-home" onClick={backToRoles}>
-            <Icon icon={ArrowRight} size={14} />
+            <Icon icon={ArrowRight} size={16} />
             تغيير نوع الحساب
           </button>
         ) : (
           <Link to="/auth" className="auth-back-home">
-            <Icon icon={ArrowRight} size={14} />
+            <Icon icon={ArrowRight} size={16} />
             تسجيل الدخول
           </Link>
         )}
@@ -465,7 +465,7 @@ export default function RegisterPage() {
                 </div>
 
                 <div className="role-invitation-note" role="note">
-                  <Icon icon={LockIcon} size={13} />
+                  <Icon icon={LockIcon} size={16} />
                   <span>
                     المناصب القياديّة (عميد، رئيس قسم) والمسجل العام وضمان الجودة تُمنح بالتعيين، وليست
                     متاحة للتسجيل الذاتيّ. تواصل مع المسجل العام في جامعتك للحصول على الوصول.
@@ -698,7 +698,7 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
         )}
         {faculties.status === 'error' && (
           <div className="auth-error" role="alert">
-            <Icon icon={AlertCircle} size={14} />
+            <Icon icon={AlertCircle} size={16} />
             <span>تعذّر تحميل الكلّيّات — تحقّق من اتصالك بالشبكة.</span>
             <button type="button" className="auth-retry-link" onClick={faculties.retry}>
               إعادة المحاولة
@@ -877,7 +877,7 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
         )}
         {faculties.status === 'error' && (
           <div className="auth-error" role="alert">
-            <Icon icon={AlertCircle} size={14} />
+            <Icon icon={AlertCircle} size={16} />
             <span>تعذّر تحميل الكلّيّات — تحقّق من اتصالك بالشبكة.</span>
             <button type="button" className="auth-retry-link" onClick={faculties.retry}>
               إعادة المحاولة
@@ -913,7 +913,7 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
       </div>
 
       <div className="role-invitation-note" role="note">
-        <Icon icon={Building2} size={13} />
+        <Icon icon={Building2} size={16} />
         <span>
           المنصب القياديّ (عميد، رئيس قسم) يُحدَّد بقرار إداريّ بعد التحقّق من الملف الأكاديميّ.
         </span>
@@ -1041,7 +1041,7 @@ function InstitutionField({
       )}
       {institutions.status === 'error' && (
         <div className="auth-error" role="alert">
-          <Icon icon={AlertCircle} size={14} />
+          <Icon icon={AlertCircle} size={16} />
           <span>تعذّر تحميل المؤسسات — تحقّق من اتصالك بالشبكة.</span>
           <button type="button" className="auth-retry-link" onClick={institutions.retry}>
             إعادة المحاولة

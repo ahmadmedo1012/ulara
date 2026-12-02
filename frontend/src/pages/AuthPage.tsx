@@ -337,7 +337,7 @@ export default function AuthPage() {
 
               {selectInstitution.isError && (
                 <div className="auth-error" role="alert">
-                  <Icon icon={AlertCircle} size={14} />
+                  <Icon icon={AlertCircle} size={16} />
                   <span>
                     {/* D17-3: the backend's own Arabic message verbatim
                         (403 INSTITUTION_CONTEXT_INVALID «عضوية المؤسسة
@@ -489,7 +489,7 @@ export default function AuthPage() {
                   <div className="auth-cell-control">
                     {institutions.isError ? (
                       <div className="auth-error" role="alert">
-                        <Icon icon={AlertCircle} size={14} />
+                        <Icon icon={AlertCircle} size={16} />
                         <span>تعذّر تحميل المؤسسات — تحقّق من اتصالك بالشبكة.</span>
                         <button
                           type="button"
@@ -521,7 +521,7 @@ export default function AuthPage() {
 
             {login.isError && (
               <div className="auth-error" role="alert">
-                <Icon icon={AlertCircle} size={14} />
+                <Icon icon={AlertCircle} size={16} />
                 <span>
                   {/* A13 P2-1 first (the lockout copy must name the lockout);
                       then D17-3: the backend's own Arabic message verbatim;
@@ -579,7 +579,7 @@ export default function AuthPage() {
                     <span className="auth-roll-line">تسجيل الدخول</span>
                     <span className="auth-roll-line" aria-hidden="true">تسجيل الدخول</span>
                   </span>
-                  <Icon icon={ArrowLeft} size={14} />
+                  <Icon icon={ArrowLeft} size={16} />
                 </>
               )}
             </button>
@@ -600,7 +600,7 @@ export default function AuthPage() {
                 className="auth-demo-hint-reopen"
                 onClick={() => setDemoHintOpen(true)}
               >
-                <Icon icon={FlaskConical} size={14} />
+                <Icon icon={FlaskConical} size={16} />
                 <span>الحسابات التجريبية</span>
               </button>
             )}
@@ -608,7 +608,7 @@ export default function AuthPage() {
             {SHOW_TEST_ACCOUNTS && demoHintOpen && (
               <div className="auth-demo-hint">
                 <div className="auth-demo-hint-head">
-                  <Icon icon={FlaskConical} size={14} />
+                  <Icon icon={FlaskConical} size={16} />
                   <span>حسابات تجريبية — دخول مباشر بلمسة</span>
                   <button
                     type="button"
@@ -616,7 +616,7 @@ export default function AuthPage() {
                     onClick={() => setDemoHintOpen(false)}
                     aria-label="إخفاء لوحة الحسابات التجريبية"
                   >
-                    <Icon icon={X} size={14} />
+                    <Icon icon={X} size={16} />
                   </button>
                 </div>
                 <p className="auth-demo-hint-body">

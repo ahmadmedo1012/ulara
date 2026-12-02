@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
       <div className="p369-t5">
       <div className="auth-flowbar">
         <Link to="/auth" className="auth-back-home">
-          <Icon icon={ArrowLeft} size={14} />
+          <Icon icon={ArrowLeft} size={16} />
           العودة إلى تسجيل الدخول
         </Link>
       </div>
@@ -175,7 +175,7 @@ export default function ForgotPasswordPage() {
 
             {requestReset.isError && (
               <div className="auth-error" role="alert">
-                <Icon icon={AlertCircle} size={14} />
+                <Icon icon={AlertCircle} size={16} />
                 <span>
                   {/* D17-3: the backend's own Arabic message verbatim — the
                       429 limiter envelopes included; the generic line only
@@ -210,7 +210,7 @@ export default function ForgotPasswordPage() {
                     <span className="auth-roll-line">إرسال رابط الاستعادة</span>
                     <span className="auth-roll-line" aria-hidden="true">إرسال رابط الاستعادة</span>
                   </span>
-                  <Icon icon={ArrowLeft} size={14} />
+                  <Icon icon={ArrowLeft} size={16} />
                 </>
               )}
             </button>
