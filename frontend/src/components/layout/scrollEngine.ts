@@ -135,6 +135,14 @@ export function useRailFill(target: HTMLElement | null): (node: HTMLElement | nu
   useEffect(() => {
     if (!node) return undefined;
     let raf = 0;
+    /* r387 P6 (rail Composite): an UNQUANTISED scaleX write every rAF
+       scroll frame is a style mutation per frame, and each mutation
+       re-runs the compositor's layerization pass (CDP --trace on
+       /student/messages: Layerize ~116 ms/s; spine off -> ~1-6).
+       Quantise to 64 steps (~6px of line at 390) and skip the write
+       when the step is unchanged: the line still lands exact at rest,
+       but most scroll frames write nothing. */
+    let last = -1;
     const read = () => {
       raf = 0;
       const p = target
@@ -144,7 +152,10 @@ export function useRailFill(target: HTMLElement | null): (node: HTMLElement | nu
             document.documentElement.scrollHeight,
             window.innerHeight,
           );
-      node.style.transform = `scaleX(${p})`;
+      const q = Math.round(p * 64) / 64;
+      if (q === last) return;
+      last = q;
+      node.style.transform = `scaleX(${q})`;
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
     read();
