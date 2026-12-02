@@ -3177,11 +3177,11 @@ function QuestionModerationActions({ questionId, isApproved }: { questionId: str
     <div className="exa-mod-actions-col">
       {isApproved ? (
         <Button variant="ghost" size="sm" loading={moderateQ.isPending} onClick={() => void run(false)}>
-          <Icon icon={Ban} size={12} /> {moderateQ.isPending ? 'جارٍ الإيقاف…' : 'إيقاف السؤال'}
+          <Icon icon={Ban} size={16} /> {moderateQ.isPending ? 'جارٍ الإيقاف…' : 'إيقاف السؤال'}
         </Button>
       ) : (
         <Button variant="ghost" size="sm" loading={moderateQ.isPending} onClick={() => void run(true)}>
-          <Icon icon={BadgeCheck} size={12} /> {moderateQ.isPending ? 'جارٍ الاعتماد…' : 'اعتماد السؤال'}
+          <Icon icon={BadgeCheck} size={16} /> {moderateQ.isPending ? 'جارٍ الاعتماد…' : 'اعتماد السؤال'}
         </Button>
       )}
       {failed && (
