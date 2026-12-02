@@ -380,15 +380,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* two-line secondary description (competitions + community rows) */
-  .cp-clamp2 {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    min-inline-size: 0;
-    overflow: hidden;
-  }
   .cp-meta-col {
     display: flex;
     flex-direction: column;

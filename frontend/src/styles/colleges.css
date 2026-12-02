@@ -1329,6 +1329,16 @@ a.comp-card {
   }
 }
 
+/* two-line secondary description (competitions + community rows) */
+.cp-clamp2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
 /* ── THE TRAIL LINE (r369 defect pass) ───────────────────────────────
    The row's trailing badges (status · deadline · entries · prize) ride
    the meta line on a wide screen. A phone cannot share that line with
