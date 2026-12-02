@@ -632,7 +632,7 @@ export function VideoPlayerChrome({
               onClick={() => setMenuOpen((o) => !o)}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
-              aria-label="سرعة التشغيل"
+              aria-label={`سرعة التشغيل ${rateLabel}`}
               title="سرعة التشغيل"
             >
               <span dir="ltr">{rateLabel}</span>
