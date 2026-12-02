@@ -445,7 +445,7 @@ function CompetitionCard({ competition: c }: { competition: CompetitionRow }) {
               exhaustive: open countdown / closed / judged / ended (OPEN
               but past deadline — awaiting the organizer's close). */}
           {isOpen ? (
-            <Badge color="green"><Icon icon={Clock} size={11} /> {daysLabel}</Badge>
+            <Badge color="green"><Icon icon={Clock} size={16} /> {daysLabel}</Badge>
           ) : c.status === 'CLOSED' ? (
             <Badge color="amber">مغلقة</Badge>
           ) : c.status === 'JUDGED' ? (
@@ -457,13 +457,13 @@ function CompetitionCard({ competition: c }: { competition: CompetitionRow }) {
               graphics tier (chart-6) instead. */}
           {c.prize && (
             <span className="cp-inline">
-              <Icon icon={Sparkles} size={12} style={{ color: 'var(--chart-6)' }} /> {c.prize}
+              <Icon icon={Sparkles} size={16} style={{ color: 'var(--chart-6)' }} /> {c.prize}
             </span>
           )}
           {/* A8 §7.7: a zero here reads as a dead competition — while
               entries are still possible the honest line is an invitation. */}
           <span className="cp-inline">
-            <Icon icon={Users} size={12} />
+            <Icon icon={Users} size={16} />
             {c._count.entries === 0
               ? (isOpen ? 'كن أول المشاركين' : 'لا مشاركات')
               : c._count.entries === 1 ? 'مشترك واحد' : arUnit(c._count.entries, 'مشترك', 'مشتركان', 'مشتركين')}
@@ -516,16 +516,16 @@ function EventCard({ event: e }: { event: CampusEventRow }) {
       title={e.title}
       meta={
         <span className="event-meta">
-          <span><Icon icon={CalendarDays} size={11} /> {fmtDateVal(start)}</span>
-          <span><Icon icon={Clock} size={11} /> {fmtTimeVal(start)} – {fmtTimeVal(end)}</span>
-          <span><Icon icon={MapPin} size={11} /> {e.location}</span>
+          <span><Icon icon={CalendarDays} size={16} /> {fmtDateVal(start)}</span>
+          <span><Icon icon={Clock} size={16} /> {fmtTimeVal(start)} – {fmtTimeVal(end)}</span>
+          <span><Icon icon={MapPin} size={16} /> {e.location}</span>
           {/* 5-B1: the count is GOING-only — «لن أحضر» declines never
               occupied a seat; the tooltip states exactly what the pair
               measures. */}
           <span title="الحضور المؤكّدون من إجمالي السعة">
             {/* r305 (2-c): عقد الأرقام — formatNum حصرًا (السعة حتى
                 10,000 تصل مجمّعة «1,000» لا خامًا). */}
-            <Icon icon={Users} size={11} /> <bdi>{formatNum(e._count.rsvps)} / {formatNum(e.capacity)}</bdi>
+            <Icon icon={Users} size={16} /> <bdi>{formatNum(e._count.rsvps)} / {formatNum(e.capacity)}</bdi>
           </span>
         </span>
       }
@@ -561,7 +561,7 @@ function EventRsvpControls({ mine, failed, rsvpPending, rsvpTo }: {
         disabled={rsvpPending}
         onClick={() => rsvpTo('GOING')}
       >
-        <Icon icon={CheckCircle2} size={12} /> سأحضر
+        <Icon icon={CheckCircle2} size={16} /> سأحضر
       </button>
       <button
         type="button"
@@ -583,7 +583,7 @@ function EventRsvpControls({ mine, failed, rsvpPending, rsvpTo }: {
       </button>
       {failed && (
         <span className="event-rsvp-fail" role="alert">
-          <Icon icon={AlertTriangle} size={12} aria-hidden /> تعذّر تسجيل ردّك
+          <Icon icon={AlertTriangle} size={16} aria-hidden /> تعذّر تسجيل ردّك
         </span>
       )}
     </span>
