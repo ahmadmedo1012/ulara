@@ -25,7 +25,7 @@
   min-block-size: 44px;
   padding-inline: var(--sp-3);
   border-radius: var(--r-full);
-  font-size: var(--fs-chrome);
+  font-size: var(--fs-chrome); line-height: var(--lh-normal);
   font-weight: var(--fw-semibold);
   color: var(--text-secondary);
   text-decoration: none;
@@ -197,7 +197,7 @@
      /about, /app, /capabilities, /contact and the five legal sheets);
      5.19:1 at this mix. Same cure as the landing kickers (r369.css:149). */
   color: color-mix(in srgb, var(--gold-ink) 88%, var(--text));
-  font-size: var(--fs-chrome);
+  font-size: var(--fs-chrome); line-height: var(--lh-normal);
   font-weight: var(--fw-bold);
 }
 
@@ -252,7 +252,7 @@
   min-inline-size: 0;
 }
 
-.p369-rail-label { color: var(--text-muted); font-size: var(--fs-chrome); }
+.p369-rail-label { color: var(--text-muted); font-size: var(--fs-chrome); line-height: var(--lh-normal); }
 
 /* the rail's honesty notes ride the .lg-pending chip (patterns.css:
    inline-block + nowrap, designed for the one-line `[يُستكمل قبل الإطلاق]`
@@ -717,7 +717,7 @@
 
 .p369 .auth-form-header { display: grid; gap: var(--sp-2); text-align: start; }
 .p369 .auth-meta {
-  color: var(--gold-ink); font-size: var(--fs-chrome);
+  color: var(--gold-ink); font-size: var(--fs-chrome); line-height: var(--lh-normal);
   font-weight: var(--fw-semibold); letter-spacing: .04em;
 }
 .p369 .auth-form-title {
@@ -837,11 +837,11 @@
    its minmax(0,1fr) column and painted over the «دخول سريع» button (the
    /auth overlap the r374 sweep could not reproduce without the panel
    open). `anywhere` only breaks when the column truly runs out. */
-.p369 .auth-demo-cred { font-size: var(--fs-chrome); color: var(--text-secondary); overflow-wrap: anywhere; }
+.p369 .auth-demo-cred { font-size: var(--fs-chrome); line-height: var(--lh-normal); color: var(--text-secondary); overflow-wrap: anywhere; }
 .p369 .auth-demo-fill {
   border: 1px solid var(--border); border-radius: var(--r-full);
   background: var(--surface); color: var(--text); cursor: pointer;
-  padding: 6px 12px; font: inherit; font-size: var(--fs-chrome); font-weight: var(--fw-semibold);
+  padding: 6px 12px; font: inherit; font-size: var(--fs-chrome); line-height: var(--lh-normal); font-weight: var(--fw-semibold);
 }
 .p369 .auth-demo-fill:hover { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .p369 .auth-demo-row .auth-demo-fill { grid-column: 2; grid-row: 1 / span 2; margin-inline-start: 0; }
@@ -859,7 +859,7 @@
   transition: box-shadow var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
 }
 .p369 .role-card:hover { box-shadow: var(--shadow-card); transform: translateY(-1px); }
-.p369 .role-card-index { color: var(--gold-ink); font-size: var(--fs-chrome); }
+.p369 .role-card-index { color: var(--gold-ink); font-size: var(--fs-chrome); line-height: var(--lh-normal); }
 
 .p369 .auth-steps { display: flex; gap: var(--sp-2); justify-content: center; }
 .p369 .auth-step-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--border-strong); }

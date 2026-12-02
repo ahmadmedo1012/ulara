@@ -142,7 +142,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  font-size: var(--fs-chrome);
+  font-size: var(--fs-chrome); line-height: var(--lh-normal);
   font-weight: var(--fw-semibold);
   /* 88% gold-ink toward the ink: the tinted bands (#showcase, #roles) read
      the plain gold-ink at 4.41:1 (axe serious at 390); this clears 4.5 */
@@ -154,7 +154,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  font-size: var(--fs-chrome);
+  font-size: var(--fs-chrome); line-height: var(--lh-normal);
   font-weight: var(--fw-semibold);
   color: var(--accent);
   text-decoration: none;
@@ -172,7 +172,7 @@
   font-family: var(--font-sans);
   font-size: var(--fs-chrome);
   font-weight: var(--fw-semibold);
-  line-height: 1.2;
+  line-height: var(--lh-normal);
   min-block-size: 46px;
   padding-inline: var(--sp-6);
   padding-block: var(--sp-2);
