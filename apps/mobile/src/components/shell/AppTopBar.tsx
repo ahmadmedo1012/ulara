@@ -109,10 +109,14 @@ export function AppTopBar({
           أُلارا
         </T>
       )}
+      {/* r383 R2 touch targets: the 44 box is 4dp under the 48dp Android
+          guide in BOTH dims — hitSlop 4 lifts the effective area to 52dp
+          without redesigning the chrome (the Button seat uses hitSlop 6). */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="البحث"
         onPress={() => router.push("/search")}
+        hitSlop={4}
         style={({ pressed }) => [{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
       >
         <Search size={20} color={p.text} />
@@ -121,6 +125,7 @@ export function AppTopBar({
         accessibilityRole="button"
         accessibilityLabel={unread > 0 ? `الإشعارات — ${latn(unread)} غير مقروءة` : "الإشعارات"}
         onPress={() => router.push(alertsPath as never)}
+        hitSlop={4}
         style={({ pressed }) => [{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
       >
         <View>
@@ -187,10 +192,12 @@ export function StackHeader({
         minHeight: 52,
       }}
     >
+      {/* r383 R2 touch targets: hitSlop 4 → 52dp effective (see above). */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="رجوع"
         onPress={() => (onBack ? onBack() : router.back())}
+        hitSlop={4}
         style={({ pressed }) => [{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
       >
         <ArrowRight size={22} color={p.text} />
