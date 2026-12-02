@@ -408,7 +408,7 @@ export function Sidebar() {
                         is a dedicated child, not a pseudo-element). */}
                     <span className="nav-fill" aria-hidden />
                     <span className="nav-icon">
-                      <Icon icon={item.icon} size={17} />
+                      <Icon icon={item.icon} size={16} />
                     </span>
                     <span className="nav-label">{item.label}</span>
                     {item.badge && (
