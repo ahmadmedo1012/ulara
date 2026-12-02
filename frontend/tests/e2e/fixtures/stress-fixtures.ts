@@ -40,7 +40,7 @@ export const STRESS = {
 } as const;
 
 /** Cycle through the pathological display strings. */
-const disp = (i: number): string => [STRESS.longName, STRESS.mixed, STRESS.veryLongWord][i % 3];
+const disp = (i: number): string => [STRESS.longName, STRESS.mixed, STRESS.veryLongWord][i % 3]!;
 
 /** Leaderboard: real shape, pathological names + 12-digit quantities. */
 function stressLeaderboard() {
@@ -78,7 +78,7 @@ function stressNotifications(n: number) {
 
 /** Admin users: real shape, long names + long emails + missing avatars. */
 function stressUsers(n: number) {
-  const base = ADMIN_USERS_PAGE.data[0];
+  const base = ADMIN_USERS_PAGE.data[0]!;
   return {
     data: Array.from({ length: n }, (_, i) => ({
       ...base,
