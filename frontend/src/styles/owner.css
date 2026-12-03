@@ -909,6 +909,7 @@
   .owner-value-tick,
   .owner-alert-card,
   .owner-share-fill,
+  .owner-meter .progress-fill,
   .owner-timeline-item {
     animation: none;
   }
@@ -1141,6 +1142,27 @@
    the value rides transform, so later value changes keep the
    .progress-fill transform transition) and the transform-origin tracks
    the reading direction. Staggered via --meter-i, capped 8. */
+
+/* r387 (lane H): the Education workload stack + its meter wrapper were
+   never written (zero rules at every commit; the ds sheet lists
+   .owner-meter/.owner-workload as covered). The stack is a column of
+   ProgressBar rows at the page's list rhythm; the wrapper carries the
+   grow-in onto the ProgressBar's own fill. */
+.owner-workload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.owner-meter .progress-fill {
+  animation-name: owner-meter-in;
+  animation-duration: var(--motion-duration-medium);
+  animation-timing-function: var(--motion-ease-decelerate);
+  animation-fill-mode: backwards;
+  animation-delay: calc(
+    var(--motion-stagger-step) * min(var(--meter-i, 0), var(--motion-stagger-cap))
+  );
+}
 
 @keyframes owner-meter-in {
   from { transform: scaleX(0); }
