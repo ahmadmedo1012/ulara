@@ -166,7 +166,7 @@ export default function TeacherIntelligencePage() {
                   <div className="flex-1">
                     <div className="risk-row-name">{r.name}</div>
                     <div className="risk-row-meta">
-                      <span>{r.courseIcon} {r.courseName}</span>
+                      <span><EmojiIcon emoji={r.courseIcon} size={16} /> {r.courseName}</span>
                       {r.signals.map((s) => <span key={s} className="sg-flag" data-tone="warning">{s}</span>)}
                     </div>
                     <div className="risk-row-suggestion">
