@@ -1,0 +1,75 @@
+# r389 FINAL — «الإتقان الرسومي» (graphics mastery)
+
+> STATUS: **IN PROGRESS** — this is the living tracker. It becomes the final
+> record at milestone M6 (after lanes A/B land and the second comparison round).
+> Rows marked `PENDING` have no measured after-value yet and are never guessed.
+
+- Round branch: `r389/graphics-mastery` (integrated to `main` incrementally, FF only).
+- Head SHA at last integration: see `git log origin/main -1`.
+- Identity (unchanged): warm paper `#FBF6EC`-family · indigo ink `#1E1A3C` ·
+  amber `#F29A1F` · royal `#2540D9`/`#8AA0FF` (info/links only) · Baloo Bhaijaan 2 +
+  Readex Pro · 22px radii · pill buttons · 58-glyph duotone icons · academic calm.
+- Originality: see `docs/redesign/r389/ORIGINALITY.md` (every signature
+  shape/pattern is original ULARA construction; zero-trace green).
+
+## 12-dimension comparison (before / after vs the reference)
+
+Scores 1–5 (1 weak … 5 excellent). **Before** = the phase-1 study judgement.
+**After** = measured on the final production build at 390 + 1440, both themes,
+reconciled with a blind second reader — filled at M6, never guessed here.
+
+| # | dimension | ref | ULARA before | ULARA after |
+|---:|---|---:|---:|---|
+| 1 | Colour & tonal system | 4 | 4 | PENDING |
+| 2 | Typography as graphic | 4 | 4 | PENDING |
+| 3 | Shape language & geometry | 4 | 3 | PENDING |
+| 4 | Backgrounds, gradients & atmosphere | 5 | 3 | PENDING |
+| 5 | Pattern / texture / surface | 3 | 2 | PENDING |
+| 6 | Illustration & imagery treatment | 4 | 3 | PENDING |
+| 7 | Iconography & glyph system | 4 | 3 | PENDING |
+| 8 | Data visualization & infographics | 5 | 2 | PENDING |
+| 9 | Motion & graphic choreography | 4 | 3 | PENDING |
+| 10 | Composition, rhythm & whitespace | 4 | 4 | PENDING |
+| 11 | Dark mode & theme parity | 4 | 3 | PENDING |
+| 12 | Responsive/asset quality & performance | 3 | 3 | PENDING |
+
+DoD target: ULARA ≥ the reference on EVERY dimension, and strictly better (≥ +1)
+on at least 8 of the 12.
+
+## Instrument numbers (before / after)
+
+### Consistency census — `docs/redesign/r387/harmony-audit.mjs` (390 + 1440, clean)
+
+| metric | before | DoD target | after |
+|---|---:|---:|---|
+| radii (distinct) | 7 | ≤ 5 | PENDING |
+| shadows (distinct) | 13 | ≤ 3 + accent | PENDING |
+| icon boxes | 13 | ∈ {16,20,24,32} | PENDING |
+| icon stroke weights | 5 | 1 family | PENDING |
+| durations | 11 | from tokens | PENDING |
+| easings | 3 | from tokens | PENDING |
+| off-token colours | 4 | 0 | PENDING |
+| pure black/white leaks | 7 | 0 | PENDING |
+| near-duplicate seats | 54 | ↓ | PENDING |
+
+### Other instruments
+- `clip-audit` (both fixture sets, 7 desktop + phone widths): PENDING.
+- `scroll-perf` (graphics long tasks > 50 ms at 4× CPU throttle): PENDING.
+- axe (0 serious/critical): PENDING.
+- bundle (gz, `scripts/check-bundle-size.mjs`): **868.1 / 878 KB** at M1 integration — PASS.
+
+## Milestones
+- [x] M1 — system tokens + primitives (`--pattern-*`, `--grad-*`, shape/divider/
+      atmosphere seats), `/__design` §15b specimen, ULARA Graphic System spec,
+      ORIGINALITY note. Integrated to `main`.
+- [ ] M2 — landing complete (lane A, in flight).
+- [ ] M3 — public pages + auth + OG/social/app icons (lane A).
+- [ ] M4 — icons + charts + state art + role-page graphics (lane B, in flight).
+- [ ] M5 — shell + dark parity + mobile art/tokens parity (lane B).
+- [ ] M6 — performance/craft/lock-in (baselines, `/__design`, DESIGN.md) + the
+      second comparison round + blind re-score → this file finalized.
+
+## NOT-done list (honest)
+Currently empty items are recorded as `PENDING` above — they are not done yet and
+will be either completed with measured evidence by M6 or listed here with an
+external blocker (never "ran out of time").
