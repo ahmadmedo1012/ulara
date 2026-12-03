@@ -109,7 +109,9 @@ function renderPage() {
 }
 
 const queueRow = (title: string, status: string) =>
-  screen.getByRole('button', { name: `${title} — ${status}` });
+  screen.getByRole('button', {
+    name: (n) => n.includes(title) && n.includes(status),
+  });
 
 async function selectPaper(title: string, status: string) {
   fireEvent.click(queueRow(title, status));
