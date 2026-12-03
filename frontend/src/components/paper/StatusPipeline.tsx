@@ -113,7 +113,7 @@ export function StatusPipeline({ status, paper }: { status: PaperStatus; paper?:
             aria-current={s.state === 'current' ? 'step' : undefined}
           >
             <span className="rs-pipe-dot" aria-hidden="true">
-              {glyph && <Icon icon={glyph} size={12} strokeWidth={2.4} />}
+              {glyph && <Icon icon={glyph} size={16} strokeWidth={2.4} />}
             </span>
             <span className="rs-pipe-label">
               {s.label}
