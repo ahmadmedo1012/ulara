@@ -3967,6 +3967,55 @@
 
 .fb-meta { margin: 0; font-size: 0.75rem; /* type-gate: allow — reviewed authored literal (r-round sheet) */ line-height: 1.6; color: var(--text-muted); }
 .fb-actions { display: flex; justify-content: flex-end; gap: var(--sp-2); }
+/* r387 H140: the four slots the sheet's markup carries but the sheet
+   never styled — the attached-shot pill + its remove control, the
+   inline error, and the sent state. */
+.fb-shot-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  overflow-wrap: anywhere;
+}
+.fb-shot-x {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: calc(var(--sp-5) * 2 + var(--sp-1));
+  min-block-size: calc(var(--sp-5) * 2 + var(--sp-1));
+  margin-block: calc(var(--sp-3) * -1);
+  margin-inline-end: calc(var(--sp-3) * -1);
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.fb-error {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--danger-ink);
+}
+.fb-done {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--success) 8%, var(--surface-1));
+}
+.fb-done > svg { color: var(--success-ink); }
+.fb-done > p {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--text);
+}
 
 /* ── the registrar/owner inbox (the feedback page seat) ────────── */
 /* R341 D11 (the R131-F12 -ink pattern): the raw tone fills measured
