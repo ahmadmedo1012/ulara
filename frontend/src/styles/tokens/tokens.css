@@ -1581,6 +1581,7 @@
  *   dialog 400 · cookie bar 450 · toast 500 · cursor/effects 600
  */
 :root {
+  --z-behind: -1; /* decorative ground layers inside an isolated parent */
   --z-content: 0;
   --z-raised: 10;
   --z-header: 90; /* R323: the free rung under --z-dropdown (100) */

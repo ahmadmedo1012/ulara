@@ -87,7 +87,7 @@
 .nav-item .nav-fill {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: var(--z-behind);
   background: var(--app-ink);
   transform: scaleX(0);
   /* The sweep grows from the SEAM edge — inline-start, where the tick

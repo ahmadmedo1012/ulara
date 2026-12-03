@@ -61,7 +61,7 @@
 .sheet-grain {
   position: fixed;
   inset: 0;
-  z-index: 0; /* under the flowing content (§3), over the paper ground */
+  z-index: var(--z-content); /* under the flowing content (§3), over the paper ground */
   pointer-events: none;
   /* r387 P5 (scroll p95): element-level mix-blend-mode: multiply forced
      the root compositing group to re-blend the FULL viewport on every
@@ -106,7 +106,7 @@ html[data-theme='dark'] .sheet-grain {
   --frame-inset: 7px; /* the reference's measured frame constant — not a spacing rung */
   position: fixed;
   inset: var(--frame-inset);
-  z-index: 150;
+  z-index: calc(var(--z-sticky) + 50);
   pointer-events: none;
   border: 1px solid var(--border-strong);
 }
@@ -135,7 +135,7 @@ html[data-theme='dark'] .sheet-grain {
    GuestSheetChrome containment lesson). */
 .has-shell > .main {
   position: relative;
-  z-index: 1;
+  z-index: calc(var(--z-content) + 1);
 }
 
 /* ═══ 4 · THE PAGE TITLE BAR — the sheet's identity line ═════════════

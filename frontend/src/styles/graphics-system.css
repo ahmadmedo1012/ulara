@@ -98,7 +98,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: var(--z-behind);
   pointer-events: none;
   background: var(--grad-hero-warm);
   opacity: 0.92;
@@ -161,7 +161,7 @@
   background: color-mix(in oklch, var(--gold) 12%, transparent);
   filter: blur(26px);
   pointer-events: none;
-  z-index: 0;
+  z-index: var(--z-content);
 }
 .gfx-blob[data-tone='lavender'] { background: color-mix(in oklch, var(--c-lavender-ink) 12%, transparent); }
 .gfx-blob[data-tone='royal'] { background: color-mix(in oklch, var(--accent) 10%, transparent); }
@@ -221,7 +221,7 @@
   position: absolute;
   inset-block: 0;
   inset-inline: calc(50% - 50vw);
-  z-index: -1;
+  z-index: var(--z-behind);
   pointer-events: none;
   background-image: var(--gfx-seam-rule), var(--gfx-seam), var(--gfx-band-pattern);
   background-size: 100% 1px, var(--sp-12) var(--shape-divider-h), var(--gfx-band-pattern-size);
@@ -239,7 +239,7 @@
   inset-inline-end: clamp(var(--sp-7), 7vw, var(--sp-14));
   inline-size: clamp(var(--sp-13), 26vw, var(--sp-16));
   block-size: clamp(var(--sp-13), 26vw, var(--sp-16));
-  z-index: -1;
+  z-index: var(--z-behind);
   pointer-events: none;
   border-radius: var(--shape-blob-b);
   background: var(--glow-amber);
@@ -252,7 +252,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: var(--z-behind);
   pointer-events: none;
   background-image: var(--pattern-arabesque);
   background-size: var(--pattern-size-arabesque);
