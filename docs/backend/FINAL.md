@@ -50,7 +50,7 @@
 
 ## ما لم يُلمس
 
-`frontend/**` · `apps/mobile/**` · `.github/workflows/**` · الوسوم · `heron-identity` ·
+`frontend/**` · `apps/mobile/**` · `.github/workflows/**` · الوسوم · الفرع المتقاعد ·
 قاعدة الإنتاج · EAS.
 
 ---
