@@ -1318,7 +1318,9 @@
      new collision-free name. (r342 t13: the AdminSync surface — and
      with it the colliding .fact-row family — retired; the rename
      stays, collision history and all.) ═══ */
+  .fact-tile { display: flex; flex-direction: column; gap: var(--sp-1); min-inline-size: 0; }
   /* inline variant — leading icon + label/value column (ProfilePage) */
+  .fact-tile--field { flex-direction: row; align-items: flex-start; gap: var(--sp-2); }
   /* quiet supplementary-data failure note (audit 0-d P2: never a
      silent dash — but not a full alarm either; the page still works) */
   .fact-error {
