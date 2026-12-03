@@ -100,6 +100,36 @@
    ring tokens (ruling #13 — polish v22's universal [tabindex] selector
    already covers this element; the explicit rule guards against
    selector drift). */
+/* r387 (lane H): the BASE track rule the comment above describes was
+   never written (zero rules at every commit — only the .on/:active
+   thumb variants below existed). Geometry straight from the comment:
+   44×44 hit box, the 40×22 painted switch inset 11px/2px (::before),
+   off = --surface-3, on = the signal accent (the copper-era hex the
+   thumb comment names retired with the accent seat). */
+.owner-toggle-track {
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.owner-toggle-track::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 11px;
+  inset-inline-start: 2px;
+  inline-size: 40px;
+  block-size: 22px;
+  /* R313 (WP-F · D16): circular primitive — var(--r-full). */
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  transition: background-color var(--motion-duration-short) var(--ease);
+}
+.owner-toggle-track.on::before { background: var(--accent); }
+.owner-toggle-track.disabled { cursor: not-allowed; }
 .owner-toggle-thumb {
   inline-size: 16px;
   block-size: 16px;
@@ -139,6 +169,40 @@
    translateX دون تعارض (لا تحتاج معرفة حالة on/off). */
 .owner-toggle-track:not(.disabled):active .owner-toggle-thumb {
   scale: 0.88;
+}
+
+/* r387 (lane H): the toggle ROW + label half of the switch was never
+   written anywhere (audit: zero rules at every commit; the track/thumb
+   above were the whole family). Without the row the switch rendered
+   display:block — the painted track overlapped the section head and
+   every flag's label/desc stacked full-width (OwnerSystemPage flags).
+   Row = track beside its text, label takes the stretch; the text
+   voices mirror the family row register (sm medium label over the xs
+   muted desc, both on the 13px floor). */
+.owner-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-block: var(--sp-2);
+}
+.owner-toggle-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  cursor: pointer;
+}
+.owner-toggle-label-text {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  line-height: var(--lh-snug);
+}
+.owner-toggle-label-desc {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: var(--lh-base);
 }
 
 /* ── Confirm Dialog (inside the shared <Modal> primitive) ──── */
