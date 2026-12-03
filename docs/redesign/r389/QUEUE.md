@@ -2,8 +2,8 @@
 
 | # | item | owner | status |
 |---|---|---|---|
-| Q0 | Phase-1 study matrix (12 dimensions, /tmp only) | lead | DOING |
-| Q1 | Graphic-system tokens (--pattern-*, --grad-*, shape tokens, ramps) | lead | TODO |
+| Q0 | Phase-1 study matrix (12 dimensions, /tmp only) | lead | DONE (initial pass) |
+| Q1 | Graphic-system seats (atmosphere/pattern/shape/divider) | lead | DONE (M1) |
 | Q2 | Landing sections A-lane slices (per §7 order) | A | TODO |
 | Q3 | Public pages + auth | A | TODO |
 | Q4 | Icon system + charts + state art | B | TODO |
