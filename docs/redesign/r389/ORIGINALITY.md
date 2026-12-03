@@ -68,3 +68,12 @@ exact `--sp-12` × `--shape-divider-h` tile, then one pattern per tint (violet/l
 wave, coral hatch, sky paper). All are repeating-gradient constructions on the existing tokens;
 nothing traced. The band ground moved from a column-width box background into the full-bleed
 `::before` stack so no side seam shows.
+
+## Hero depth planes (S2)
+
+`.w369-phone-stage::before` is an arch plate built from `--shape-arch-corner` (a per-corner
+`50% 64%` pair on the logical start corners, so it mirrors under RTL) with the house plate radius
+below, tinted by the lavender/peach ramp and ringed by a 1px token hairline; `::after` is the
+`--pattern-dot` lattice under a radial mask. Both sit behind the phone demo only. The earlier
+`--shape-arch` 8-value tuple stays for reference but is not valid on a single corner property, so
+`.gfx-shape-arch` now uses the pair.
