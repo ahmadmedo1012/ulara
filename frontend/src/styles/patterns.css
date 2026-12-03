@@ -5280,6 +5280,33 @@ a.list-row:active {
    anatomy instead of reaching into another family's sheet. Same
    anatomy — surface-2 pill, focus halo, 16px iOS-zoom floor input. */
 
+/* r387 (lane H, V3-Q2): the §6.1 rules were documented above but never
+   written — the magnifier floated bare above the UA-styled input on
+   /quality/courses + /quality/professors. Anatomy copied verbatim from
+   the named source (admin.css .admin-students-toolbar/-search as it
+   stands today: R313 retired the halo for the accent signal border).
+   Placement stays on .hr-toolbar (ds-core.css:916) — .tq-toolbar
+   itself needs no rule. */
+.tq-search {
+  position: relative;
+  flex: 1 1 240px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 36px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  color: var(--text-muted);
+}
+.tq-search:focus-within {
+  border-color: var(--accent);
+}
+/* The input's bare-reset seats UNLAYERED in the tail (see the
+   V3-Q2 section there): @layer pages can never beat world.css's
+   overrides-layer input recipe. */
+
 /* ─── 6.2 · Sortable roster headers (students + grades read tables) ─
    The header button keeps the columnheader's accessible name; the
    order glyph is aria-hidden decoration. An active th carries
@@ -5495,3 +5522,32 @@ a.list-row:active {
 .cur-opt-correct { display: inline-flex; align-items: center; gap: var(--sp-1); padding-block-start: var(--sp-3); white-space: nowrap; }
 .cur-opt-field { flex: 1 1 0; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
 .cur-opt-error { color: var(--danger-ink); }
+
+/* ═══ UNLAYERED TAIL — the tq-search input bare-reset (r387 V3-Q2) ════
+   Same cascade reasoning as the masthead re-seat above: world.css's
+   overrides-layer fields recipe (input:not([type=checkbox])… — white
+   --surface ground, 1.5px border, 44px floor) beats ANY layered rule
+   regardless of specificity, and §6.1's pill only reads as ONE object
+   when the input inside is bare (the admin-students-search pill gets
+   the same escape from its lazily-loaded unlayered sheet). The pill
+   wrapper rules stay in §6.1 (@layer pages) — only the reset needs
+   the unlayered seat. The focus signal lives on the wrapper's
+   :focus-within border (R313: hairline only, no halo). */
+.tq-search-input {
+  flex: 1 1 auto;
+  font-family: inherit;
+  font-size: 16px; /* type-gate: allow — iOS-zoom floor (Safari zooms <16px inputs on focus; fix 21-c) */
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  height: auto;
+  min-block-size: 0;
+  padding: 0;
+}
+.tq-search-input:focus {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
