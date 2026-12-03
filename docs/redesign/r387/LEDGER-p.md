@@ -396,3 +396,20 @@ a curl warm-up before the first run fixed it.
 - 4 routes x (390 dark, 1440 dark, 768 light+dark, 2560 light+dark) top+mid:
   no clipping, seams, overflow, or composition break at any combo (sheets
   /tmp/fx-shots/sheet-390-dark.png, sheet-1440-dark.png, sheet-768.png, sheet-2560.png).
+
+## Cross-check lane (batch H86-H97, head c306017) - 1 pre-existing violation fixed
+- axe on changed families 390/1440 x light/dark: /student/messages /student/profile
+  /student/community /student/colleges /colleges/leaderboard /teacher/profile
+  /owner/ai - CLEAN x4 EXCEPT /teacher/profile aria-allowed-role (minor) x1:
+  CourseRow is a <Link role="listitem"> inside .tq-rows role="list" - link semantics
+  dropped (same class as the KPI band fix). Pre-existing since cb9363f (r383); H88
+  touched icon sizes only (verified: zero role changes in f03e8b6). Page was outside
+  the original 17-family sweep.
+- FIX (KpiBand pattern): .tq-rows role="list" -> role="group"; Link keeps its native
+  role (role="listitem" removed). Verified CLEAN x4 after fix. Gates: tsc, parity
+  201/201, colors, raw-css, motion-tokens PASS.
+- Budget sweep on c306017 (4x pixel7): every family within reference except box-state
+  noise on short pages this window: /app 33.2-33.3 x3, /student/courses 33.3,
+  lecture 33.3, leaderboard 33.3 - each FLAT in interleaved A/B vs a52e7ec
+  (/app 33.3 x2 both; courses 16.8 x2 both; lecture 16.8/33.3 vs 33.3/16.8;
+  leaderboard 33.3 vs 33.2). gt50 <= 0.33 everywhere; budgets hold. NO REGRESSION.

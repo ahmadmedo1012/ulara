@@ -562,7 +562,7 @@ export default function TeacherProfilePage() {
           /* r241 (Superlist): the current courses are a LIST — one row
               per offering with the tinted icon well, code·term kicker,
               honest counts, and the deep-dive one tap away. */
-          <div className="tq-rows" role="list">
+          <div className="tq-rows" role="group">
             {profile.courses.map((c) => (
               <CourseRow key={c.offeringId} course={c} />
             ))}
@@ -591,7 +591,6 @@ function CourseRow({ course: c }: {
     <Link
       to={`/teacher/intelligence/${c.offeringId}`}
       className="tq-row"
-      role="listitem"
       style={{ ['--tq-accent' as never]: c.themeColor ?? 'var(--accent)' }}
     >
       <span className="tq-row-icon">
