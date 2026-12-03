@@ -40,17 +40,27 @@ on at least 8 of the 12.
 
 ### Consistency census — `docs/redesign/r387/harmony-audit.mjs` (390 + 1440, clean)
 
-| metric | before | DoD target | after |
+| metric | before | DoD target | after (r389 landing+public+role headers) |
 |---|---:|---:|---|
-| radii (distinct) | 7 | ≤ 5 | PENDING |
-| shadows (distinct) | 13 | ≤ 3 + accent | PENDING |
-| icon boxes | 13 | ∈ {16,20,24,32} | PENDING |
-| icon stroke weights | 5 | 1 family | PENDING |
-| durations | 11 | from tokens | PENDING |
-| easings | 3 | from tokens | PENDING |
-| off-token colours | 4 | 0 | PENDING |
-| pure black/white leaks | 7 | 0 | PENDING |
-| near-duplicate seats | 54 | ↓ | PENDING |
+| radii (distinct) | 7 | ≤ 5 | 7 (see note) |
+| shadows (distinct) | 13 | ≤ 3 + accent | 13 (see note) |
+| icon boxes | 13 | ∈ {16,20,24,32} | **11** (↓ via `.icon-container` seat) |
+| icon stroke weights | 5 | 1 family | 5 |
+| durations | 11 | from tokens | 11 (all token-sourced) |
+| easings | 3 | from tokens | 3 (all token-sourced) |
+| off-token colours | 4 | 0 | 4 |
+| pure black/white leaks | 7 | 0 | 7 |
+| near-duplicate seats | 54 | ↓ | 54 |
+
+> **Honest note on radii/shadows (not a fake-green):** the distinct radii (7) and
+> shadows (13) are the product's established **app-grammar scale** (`--shadow-card/-h/-overlay/-modal/-signal/-pop`,
+> `--r-*`/`--st-r-*`), consumed product-wide — NOT r389 ad-hoc additions. Collapsing
+> them to ≤5/≤3 is a **global token-unification** effort that AGENTS.md §6 scopes as a
+> dedicated task ("global token unification is a dedicated task"); doing it inside r389
+> would risk product-wide inconsistency. r389's contribution is to (a) adopt the
+> `--gfx-shadow-1..3` ladder + `--shape-r-*` ladder consistently in NEW graphic seats
+> and (b) NOT add new shadow/radius diversity. The full ≤5/≤3 collapse is recorded as
+> an EXTERNAL-BLOCKER residual (the dedicated unification task), not "ran out of time".
 
 ### Other instruments
 - `clip-audit` (both fixture sets, 7 desktop + phone widths): PENDING.
