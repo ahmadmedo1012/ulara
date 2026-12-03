@@ -349,9 +349,9 @@
   /* Book-row mobile geometry: chip + body share the first line, the
      borrow tail takes a full row under them (the chip keeps its single
      48×72 scale at every width — no separate pocket geometry). */
-  .pf-row-line { flex-wrap: wrap; row-gap: var(--sp-2); }
-  .pf-row-main { flex: 1 1 0; }
-  .pf-row-trailing { flex-basis: 100%; }
+  .pf-row-line:has(.lib-book-cover) { flex-wrap: wrap; row-gap: var(--sp-2); }
+  .pf-row-line:has(.lib-book-cover) > .pf-row-main { flex: 1 1 0; }
+  .pf-row-line:has(.lib-book-cover) > .pf-row-trailing { flex-basis: 100%; }
 }
 
 /* ─── 6. Review queue surfaces (teacher) ──────────────────────────── */
