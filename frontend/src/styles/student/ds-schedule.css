@@ -124,7 +124,8 @@
   /* r387 H155 — the course head had no rules: icon / title / button
      stacked as blocks (icon tile a full-width bar). Head = flex row, icon
      = 36px tile (matches the loading skeleton). */
-  .matrix-course-head { display: flex; align-items: center; gap: var(--sp-3); }
+  .matrix-course-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+  .matrix-course-head > .flex-1 { flex: 1 1 50%; min-inline-size: 0; }
   .matrix-course-icon {
     display: grid; place-items: center; flex: none;
     inline-size: 36px; block-size: 36px;
@@ -162,7 +163,9 @@
 
   /* Course blocks: hairline frame, no elevation story. The old lift +
      glow hover belongs to surfaces you ACT on; the matrix is a map. */
-  .matrix-course { border-color: var(--surface-divider); border-radius: var(--r-md); }
+  .matrix-course {
+    padding: var(--sp-4); border: 1px solid var(--surface-divider); border-radius: var(--r-md);
+  }
   @media (hover: hover) and (pointer: fine) {
     .matrix-course:hover {
       transform: none;
