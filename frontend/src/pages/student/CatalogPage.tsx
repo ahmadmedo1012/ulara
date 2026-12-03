@@ -235,7 +235,7 @@ export default function CatalogPage() {
               onClick={() => setQ('')}
               aria-label="مسح البحث"
             >
-              <Icon icon={X} size={12} />
+              <Icon icon={X} size={16} />
             </button>
           )}
         </div>

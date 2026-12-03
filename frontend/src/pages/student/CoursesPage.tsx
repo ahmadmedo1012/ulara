@@ -206,7 +206,7 @@ export default function StudentCoursesPage() {
           }
         >
           {e.progressPct > 0 ? 'تابع' : 'ابدأ'}
-          <Icon icon={ArrowLeft} size={12} />
+          <Icon icon={ArrowLeft} size={16} />
         </Link>
       ),
     },
@@ -381,7 +381,7 @@ export default function StudentCoursesPage() {
                           className="btn outline sm"
                           onClick={() => setSubmitTarget({ assignment: a, offeringId: a.offeringId })}
                         >
-                          <Icon icon={Send} size={12} /> تسليم
+                          <Icon icon={Send} size={16} /> تسليم
                         </button>
                       )}
                     </>

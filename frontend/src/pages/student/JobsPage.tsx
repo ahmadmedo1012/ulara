@@ -145,7 +145,7 @@ export default function JobsPage() {
       label: 'الموقع',
       render: (j) => (
         <span className="flex items-center gap-1">
-          <Icon icon={MapPin} size={12} aria-hidden /> {j.location}
+          <Icon icon={MapPin} size={16} aria-hidden /> {j.location}
         </span>
       ),
     },

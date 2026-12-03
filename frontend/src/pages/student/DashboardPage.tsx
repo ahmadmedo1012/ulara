@@ -478,7 +478,7 @@ function DashCourseRow({ e }: { e: MyEnrollment }) {
           />
           <span className="btn ghost sm courses-row-go">
             {e.progressPct > 0 ? 'تابع' : 'ابدأ'}
-            <Icon icon={ArrowLeft} size={12} />
+            <Icon icon={ArrowLeft} size={16} />
           </span>
         </span>
       }

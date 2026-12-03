@@ -1032,7 +1032,7 @@ export default function LecturePlayerPage() {
                           {isWatched ? (
                             <Icon icon={CheckCircle2} size={16} />
                           ) : isActive ? (
-                            <Icon icon={Play} size={12} />
+                            <Icon icon={Play} size={16} />
                           ) : null}
                         </span>
                       </button>
@@ -1147,7 +1147,7 @@ export default function LecturePlayerPage() {
       >
         <div className="checkpoint-card">
           <div className="checkpoint-eyebrow">
-            <Icon icon={Sparkles} size={12} />
+            <Icon icon={Sparkles} size={16} />
             نقطة تفاعل
           </div>
           <div className="checkpoint-question">{activeCheckpoint?.question}</div>
