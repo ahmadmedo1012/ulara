@@ -1054,6 +1054,88 @@
   from { opacity: 0; transform: translateY(8px); }
 }
 
+/* ── System page: error entries, settings rows (r387, lane H) ──────
+   Documented by ds-admin-owner.css's own § comment ("the danger-ink
+   message, tabular timestamp and mono stack well are canonical
+   owner.css; mono stays OFF the ar-LY timestamp per 22-b") but never
+   written anywhere (zero rules at every commit — the scoped sheet
+   only carries the head's 44px floor). The head is a real disclosure
+   button (22-b): timestamp + message + the rotating chevron (the
+   activity feed's .owner-detail-toggle language). */
+.owner-error-entry {
+  border-block-start: 1px solid var(--surface-divider);
+  padding-block: var(--sp-2);
+}
+.owner-error-entry-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  inline-size: 100%;
+  padding: var(--sp-2) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.owner-error-entry-head .timestamp {
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.owner-error-entry-head .message {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: var(--fs-sm);
+  color: var(--danger-ink);
+  line-height: var(--lh-snug);
+}
+.owner-error-entry-head svg { flex: none; }
+.owner-error-entry-stack {
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  line-height: var(--lh-base);
+}
+.owner-stack-field { margin-block-end: var(--sp-1); }
+.owner-stack-field strong { color: var(--text); font-weight: var(--fw-semibold); }
+.owner-error-entry-stack pre {
+  margin: var(--sp-2) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  overflow-x: auto;
+}
+
+/* Platform settings: mono key + its value field on one row; the save
+   action closes the group at the inline end. */
+.owner-kv-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.owner-kv-row code {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+.owner-kv-row input { flex: 1 1 auto; min-inline-size: 0; }
+.owner-save-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--sp-3);
+}
+.owner-list-pad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
 /* ── Touch floors + narrow viewports (craft floor: ≥44px) ──── */
 /* (r151d: the four .btn/.btn.sm bang pins retired — polish's ≤640
    overrides block owns those floors. The .pill / spacer / swatch
