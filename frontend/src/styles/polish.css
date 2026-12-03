@@ -2691,6 +2691,19 @@
       block-size: auto;
       grid-template-rows: auto;
     }
+    /* r387 V-PRINT: the sidebar is display:none on paper, but .main kept
+       grid-column:2 (base.css), so the 1fr track was empty and .main fell
+       into an implicit 96px column: A4 PDFs came out near-blank. */
+    .has-shell > .main {
+      grid-column: 1;
+    }
+    /* The route-open curtains (motion.css) are fixed paper-colour strips.
+       Paged media repeats fixed boxes on every sheet and paints them
+       over the flow, so they wiped the whole page. Not part of paper. */
+    .page-transition-inner::before,
+    .page-transition-inner::after {
+      display: none;
+    }
     .content {
       overflow: visible;
     }
