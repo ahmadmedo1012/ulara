@@ -1045,13 +1045,174 @@
     to   { opacity: 1; }
   }
 
+  /* r387 H136: the Labs runner rules the comments above promise (the
+     hero band, the console, the stepper and the done chip had none, so
+     the console printed as bare text on the page). */
+  .lab-hero {
+    --lab-tint: var(--lab-accent, var(--accent));
+    padding: var(--sp-5);
+    background: color-mix(in srgb, var(--lab-tint) 8%, var(--surface-1));
+    border: 1px solid color-mix(in srgb, var(--lab-tint) 30%, var(--border));
+    border-radius: var(--r-lg);
+  }
+  .lab-hero-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-3);
+    margin-block-end: var(--sp-3);
+  }
+  .lab-hero-title {
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-snug);
+    color: var(--text-strong);
+  }
+  .lab-done-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-4);
+    border-radius: var(--r-full);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--success-ink);
+    background: color-mix(in srgb, var(--success) 14%, var(--surface-1));
+  }
+  .terminal {
+    overflow: hidden;
+    color: var(--text-on-dark);
+    background-color: var(--warm-ink);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      color-mix(in srgb, var(--text-on-dark) 3%, transparent) 2px 3px
+    );
+    border: 1px solid color-mix(in srgb, var(--text-on-dark) 16%, var(--warm-ink));
+    border-radius: var(--r-md);
+  }
+  .terminal-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-2) var(--sp-3);
+    background: color-mix(in srgb, var(--text-on-dark) 6%, transparent);
+    border-block-end: 1px solid color-mix(in srgb, var(--text-on-dark) 14%, transparent);
+  }
+  .terminal-dots {
+    display: flex;
+    gap: var(--sp-2);
+  }
+  .terminal-dot {
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: var(--r-full);
+    background: var(--text-faint);
+  }
+  .terminal-dot.r { background: var(--danger); }
+  .terminal-dot.y { background: var(--warning); }
+  .terminal-dot.g { background: var(--success); }
+  .terminal-title {
+    margin-inline-start: auto;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: color-mix(in srgb, var(--text-on-dark) 72%, transparent);
+  }
+  .terminal-body {
+    min-block-size: calc(var(--sp-4) * 10);
+    max-block-size: calc(var(--sp-4) * 22);
+    overflow-y: auto;
+    padding: var(--sp-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-base);
+  }
+  .terminal-body:focus-visible { outline-offset: -2px; }
+  .terminal-line {
+    unicode-bidi: plaintext;
+    text-align: start;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    animation: terminal-line-in var(--motion-duration-micro) var(--ease) both;
+  }
+  .terminal-prompt { color: color-mix(in srgb, var(--success) 40%, var(--text-on-dark)); }
+  .terminal-info { color: color-mix(in srgb, var(--info) 40%, var(--text-on-dark)); }
+  .terminal-hint {
+    padding: var(--sp-4) 0;
+    text-align: center;
+    color: color-mix(in srgb, var(--text-on-dark) 66%, transparent);
+  }
+  .terminal-cursor {
+    display: inline-block;
+    inline-size: 0.6ch;
+    block-size: 1em;
+    margin-inline-start: var(--sp-1);
+    vertical-align: text-bottom;
+    background: currentColor;
+    animation: terminal-blink var(--motion-duration-skeleton) steps(1, end) infinite;
+  }
+
   /* ── Stepper — done / current / upcoming with an RTL-correct spine ── */
   /* vertical spine segment on the well axis — inset-inline-start keeps
      it on the inline-start edge in RTL; hidden on the last step */
   /* current step — accent-soft wash + accent hairline (the shared
      selected-control language, not a stripe) */
+  .steps {
+    display: grid;
+    gap: var(--sp-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+  }
+  .step.on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .step-num {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--sp-4) * 2);
+    block-size: calc(var(--sp-4) * 2);
+    border-radius: var(--r-full);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--text-muted);
+    background: var(--surface-2);
+  }
+  .step.on .step-num {
+    color: var(--text-on-accent);
+    background: var(--accent);
+  }
+  .step.done .step-num {
+    color: var(--success-ink);
+    background: color-mix(in srgb, var(--success) 16%, var(--surface-1));
+  }
+  .step-title {
+    font-weight: var(--fw-semibold);
+    color: var(--text-strong);
+  }
+  .step-desc {
+    margin-block-start: var(--sp-1);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
   /* ── Keyframe off-switches (guardrail #6 — infinite animations MUST
      die under reduced motion, not strobe at 0.01ms) ── */
+  @media (prefers-reduced-motion: reduce) {
+    .terminal-cursor,
+    .terminal-line { animation: none; }
+  }
 
   /* ── Phone tuning (44px touch floor for small controls) ── */
 
