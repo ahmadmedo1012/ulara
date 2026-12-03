@@ -1136,6 +1136,57 @@
   gap: var(--sp-2);
 }
 
+/* ── Institution detail: the empty-faculties rollup (r387, lane H) ──
+   r254's contract in the TSX: one quiet disclosure row names the
+   count; expanding lists the bare rows (name · city · duplicate
+   annotation) each with its add-dept affordance. Zero rules at every
+   commit — the tail rendered as bare stacked text. */
+.owner-empty-rollup {
+  margin-block-start: var(--sp-3);
+  border-block-start: 1px solid var(--surface-divider);
+  padding-block-start: var(--sp-2);
+}
+.owner-empty-rollup-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  inline-size: 100%;
+  padding: var(--sp-2) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  text-align: start;
+  cursor: pointer;
+}
+.owner-empty-rollup-head svg { flex: none; }
+.owner-empty-rollup-body {
+  display: flex;
+  flex-direction: column;
+  padding-block-start: var(--sp-1);
+}
+.owner-empty-rollup-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-1-5);
+}
+.owner-empty-rollup-row + .owner-empty-rollup-row {
+  border-block-start: 1px solid var(--surface-divider);
+}
+.owner-empty-rollup-name {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+.owner-empty-rollup-meta {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
 /* ── Touch floors + narrow viewports (craft floor: ≥44px) ──── */
 /* (r151d: the four .btn/.btn.sm bang pins retired — polish's ≤640
    overrides block owns those floors. The .pill / spacer / swatch
