@@ -96,6 +96,7 @@ export function VisionGalleryPage() {
   const total = VISION_CONCEPTS.length;
 
   return (
+    <div className="vision-page">
     <PageFrame>
       {/* r262 family grammar (G): patterns PageHeader — the same header
           contract every recomposed index rides (community/competitions/
@@ -185,6 +186,7 @@ export function VisionGalleryPage() {
         </>
       )}
     </PageFrame>
+    </div>
   );
 }
 
@@ -213,6 +215,7 @@ export function VisionDetailPage() {
   if (!concept) return <Navigate to="/vision" replace />;
 
   return (
+    <div className="vision-page">
     <PageFrame>
       {/* Back — ChevronRight is the RTL back direction (mirrors the
           colleges detail / leaderboard idiom, CollegePages ~:600/:1015);
@@ -367,5 +370,6 @@ export function VisionDetailPage() {
         </div>
       </Card>
     </PageFrame>
+    </div>
   );
 }
