@@ -908,6 +908,7 @@
   .owner-live-tick,
   .owner-value-tick,
   .owner-alert-card,
+  .owner-share-fill,
   .owner-timeline-item {
     animation: none;
   }
@@ -935,7 +936,19 @@
    repetition on the pages that migrated to the .table system: mono
    stack + tabular numerals so columns stay optically aligned. Status
    variants read through the -ink tokens (WCAG-pinned, guardrail #3).
-   (The legacy .owner-table family's td.num lives in wave 6-a above.) */
+   (The legacy .owner-table family's td.num lives in wave 6-a above.)
+   r387 (lane H): the BASE .owner-num rule this comment describes was
+   never written — only the two status variants below landed (rg +
+   git log -S: zero base rules at every commit; ds-admin-owner.css's
+   «already ships the exact grammar — no restatement» note cites a
+   rule that did not exist). Consumers: the AI share percent, the AI
+   provider card's identifier paragraphs, the users directory email.
+   Mono = identifiers/metrics per r299's 1A rule. */
+
+.owner-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
 
 .owner-num-success { color: var(--success-ink); }
 
@@ -1133,7 +1146,47 @@
   from { transform: scaleX(0); }
 }
 
-/* in-table token-share meter (AI page) — the same grow language */
+/* in-table token-share meter (AI page) — the same grow language.
+   r387 (lane H): the meter was never written (zero rules at every
+   commit; the ds sheet's «Meters & share bars» note — fill keeps the
+   accent guarantee, track is canonical surface-3 — documents exactly
+   this anatomy). The twin is the canonical ProgressBar (components.css):
+   8px (= --sp-2) surface-3 track on --r-full, accent fill, the
+   transform-origin tracking the reading direction. The value rides
+   the inline inlineSize %, so the keyframe grows the fill out of its
+   inline-start edge on load; staggered via --meter-i where the caller
+   sets it (the AI table does not — delay 0). */
+.owner-share {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  inline-size: 100%;
+}
+
+.owner-share-track {
+  flex: 1 1 auto;
+  min-inline-size: var(--sp-8);
+  block-size: var(--sp-2);
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.owner-share-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left center;
+  animation: owner-meter-in var(--motion-duration-medium) var(--motion-ease-decelerate) backwards;
+  animation-delay: calc(
+    var(--motion-stagger-step) * min(var(--meter-i, 0), var(--motion-stagger-cap))
+  );
+}
+
+[dir='rtl'] .owner-share-fill {
+  transform-origin: right center;
+}
 
 /* ── Content page: de-inlined identity card ────────────────── */
 
