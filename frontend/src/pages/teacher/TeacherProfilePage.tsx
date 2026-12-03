@@ -258,7 +258,7 @@ export default function TeacherProfilePage() {
           </span>
           {saveError && (
             <button type="button" className="btn ghost sm" onClick={() => void saveEdit()} disabled={update.isPending}>
-              <Icon icon={Save} size={12} /> إعادة المحاولة
+              <Icon icon={Save} size={16} /> إعادة المحاولة
             </button>
           )}
         </div>
@@ -492,7 +492,7 @@ export default function TeacherProfilePage() {
                 </div>
                 {p.url && (
                   <a href={p.url} target="_blank" rel="noreferrer" className="btn ghost sm">
-                    عرض <Icon icon={ChevronLeft} size={12} />
+                    عرض <Icon icon={ChevronLeft} size={16} />
                   </a>
                 )}
               </div>
@@ -601,7 +601,7 @@ function CourseRow({ course: c }: {
         <span className="tq-row-kicker"><bdi>{c.code}</bdi> · {c.term}</span>
         <span className="tq-row-title" title={c.name}>{c.name}</span>
         <span className="tq-row-meta">
-          <span><Icon icon={Users2} size={12} /> {countAr(c.enrolled, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
+          <span><Icon icon={Users2} size={16} /> {countAr(c.enrolled, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}</span>
           <span>{countAr(c.credits, ['وحدة واحدة', 'وحدتان', 'وحدات', 'وحدة'])}</span>
         </span>
       </span>
