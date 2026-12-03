@@ -55,7 +55,7 @@ import '../../styles/illustrations/empty-state-art.css';
 
 export type EmptyStateArtKind = 'empty' | 'error' | 'offline';
 
-export type EmptyStateArtProps = {
+type EmptyStateArtProps = {
   /** which composition to mount */
   kind: EmptyStateArtKind;
   /** promote the scene to role="img" with this accessible name */

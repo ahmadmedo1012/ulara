@@ -24,6 +24,13 @@ describe('EmptyState', () => {
     expect(document.querySelector('[data-mk-ill="empty-notifications"]')).not.toBeNull();
   });
 
+  it('mounts the house EmptyStateArt composition for art-* names', () => {
+    render(<EmptyState illustration="art-empty" title="nothing" />);
+    expect(document.querySelector('.state-icon')).toBeNull();
+    expect(document.querySelector('.state-illustration .empty-state-art')).not.toBeNull();
+    expect(document.querySelector('.state-illustration')).toHaveAttribute('aria-hidden');
+  });
+
   it('the kit piece block is decorative (aria-hidden)', () => {
     render(<EmptyState illustration="empty-notifications" title="x" />);
     const block = document.querySelector('.state-illustration');
@@ -58,13 +65,14 @@ describe('ErrorState', () => {
     render(<ErrorState message="error" error={new Error('Network Error')} />);
     expect(document.querySelector('.state-icon')).toBeNull();
     expect(document.querySelector('.state-illustration')).not.toBeNull();
-    expect(document.querySelector('[data-mk-ill="offline"]')).not.toBeNull();
+    expect(document.querySelector('.state-illustration .empty-state-art')).not.toBeNull();
+    expect(document.querySelector('[data-mk-ill]')).toBeNull();
   });
 
   it('renders the kit error-generic piece for an API-answered failure when no illustration is given', () => {
     const error = { response: { status: 500, data: { error: { message: 'boom' } } } };
     render(<ErrorState message="error" error={error} />);
-    expect(document.querySelector('[data-mk-ill="error-generic"]')).not.toBeNull();
+    expect(document.querySelector('.state-illustration .empty-state-art')).not.toBeNull();
   });
 
   it('renders the caller-overridden kit piece when illustration is set', () => {

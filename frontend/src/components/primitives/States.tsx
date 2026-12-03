@@ -4,6 +4,7 @@ import { Icon } from '../Icon';
 import { Illustration as MkIllustration } from '../illustrations/Illustration';
 import type { MkIllustrationName } from '../illustrations/names';
 import { BrandLoader } from '../illustrations/BrandLoader';
+import { EmptyStateArt, type EmptyStateArtKind } from '../illustrations/EmptyStateArt';
 import { apiErrorDetail, apiErrorCode, isArabicText } from '../../lib/format';
 
 /* r280 (Agent Z wiring wave): the EmptyState/ErrorState `illustration`
@@ -19,6 +20,24 @@ import { apiErrorDetail, apiErrorCode, isArabicText } from '../../lib/format';
 // r151c: 'page' | 'card' retired — no call site ever passed them (default
 // is inline, one minimal consumer), and their .state.state-* CSS rules
 // were dead weight deleted in the same sweep. Re-add both halves together.
+/* r389 Q5: the state-art seat. `illustration` takes a kit piece name OR
+ * one of the three house compositions (`art-empty|art-error|art-offline`,
+ * EmptyStateArt, the mascot scenes). One prop, one well, two families. */
+type StateArtName = `art-${EmptyStateArtKind}`;
+type StateIllustration = MkIllustrationName | StateArtName;
+
+function StateIllustrationBlock({ name }: { name: StateIllustration }) {
+  return (
+    <div className="state-illustration" aria-hidden>
+      {name.startsWith('art-') ? (
+        <EmptyStateArt kind={name.slice(4) as EmptyStateArtKind} />
+      ) : (
+        <MkIllustration name={name as MkIllustrationName} />
+      )}
+    </div>
+  );
+}
+
 type LoadingVariant = 'inline' | 'minimal';
 
 export function LoadingState({
@@ -65,7 +84,7 @@ export function EmptyState({
    * piece replaces the icon block; when unset, the existing icon
    * path renders. Kit names only (`components/illustrations/names`).
    */
-  illustration?: MkIllustrationName;
+  illustration?: StateIllustration;
   title?: string;
   description?: string;
   action?: React.ReactNode;
@@ -96,9 +115,7 @@ export function EmptyState({
   return (
     <div className="state state-empty" role="status">
       {illustration ? (
-        <div className="state-illustration" aria-hidden>
-          <MkIllustration name={illustration} />
-        </div>
+        <StateIllustrationBlock name={illustration} />
       ) : (
         <div className="state-icon"><Icon icon={icon} size={20} /></div>
       )}
@@ -142,7 +159,7 @@ export function ErrorState({
    * When unset, the branch-picked kit piece renders (error-generic /
    * offline); when set, the caller's piece wins.
    */
-  illustration?: MkIllustrationName;
+  illustration?: StateIllustration;
   error?: unknown;
   /**
    * Retry affordance. Rendered by the generic branch and — as of
@@ -203,19 +220,15 @@ export function ErrorState({
   return (
     <div className="state state-error" role="alert">
       {illustration ? (
-        <div className="state-illustration" aria-hidden>
-          <MkIllustration name={illustration} />
-        </div>
+        <StateIllustrationBlock name={illustration} />
       ) : (
-        /* r280: no caller piece → the kit's branch pieces. A network
-           fault (the server never answered) reads as `offline`; an
-           API-answered failure reads as the generic broken-connection
-           scene. The pieces replace the 5-D1 danger well with calmer
+        /* r280/r389: no caller piece → the house branch compositions
+           (EmptyStateArt). A network fault (the server never answered)
+           reads as `offline`; an API-answered failure reads as `error`.
+           They replace the 5-D1 danger well with calmer
            ink/signal family grammar; the danger-tone icon well stays
            for callers that pass their own Lucide `icon` context. */
-        <div className="state-illustration" aria-hidden>
-          <MkIllustration name={apiAnswered ? 'error-generic' : 'offline'} />
-        </div>
+        <StateIllustrationBlock name={apiAnswered ? 'art-error' : 'art-offline'} />
       )}
       <h2 className="state-title">{message}</h2>
       <div className="state-desc">
