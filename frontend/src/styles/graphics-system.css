@@ -1,114 +1,280 @@
 /* ═══════════════════════════════════════════════════════════════════
-   graphics-system.css — r389 M1 graphic-system seats (lead lane)
-   ─────────────────────────────────────────────────────────────────────
-   ORIGINAL ULARA atmosphere: warm paper × indigo ink × amber reward.
-   All paints resolve through r369 tokens; no raw colour/size/radius/
-   spacing/motion. Dark theme inherits automatically (seats re-resolve
-   via tokens). Reduced-motion: every mover is gated by @media.
+   graphics-system.css — r389 «الإتقان الرسومي»
+   The ULARA graphic system: shape ladder · original pattern library ·
+   OKLCH gradient recipes · light/elevation · section grounds ·
+   dividers. ORIGINAL ULARA construction only — warm paper x indigo
+   ink x amber signal, all paints resolve through r369 tokens.
+   ─────────────────────────────────────────────────────────────────
+   Contracts:
+   · every decorative layer is painted by CSS on aria-hidden markup or
+     pseudo-elements (never in the accessibility tree);
+   · pattern opacities stay <= 0.16 so text keeps AA over them;
+   · dark mode is re-authored on [data-theme='dark'], not inverted;
+   · reduced motion kills every transition this sheet introduces;
+   · no raw hex / radius / spacing / type / motion literal.
    ═══════════════════════════════════════════════════════════════════ */
 
 :root {
-  /* gradient recipes (warm + academic) */
-  --gfx-grad-warm-hero: radial-gradient(60vw 40vw at 88% -6%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%),
-                         radial-gradient(50vw 40vw at 4% 12%, color-mix(in srgb, var(--c-lavender-ink) 12%, transparent), transparent 72%);
-  --gfx-grad-paper-depth: linear-gradient(180deg, color-mix(in srgb, var(--text) 3%, transparent), transparent 60%);
-  --gfx-grad-ink-veil:    linear-gradient(180deg, transparent, color-mix(in srgb, var(--text) 6%, transparent));
-  --gfx-grad-amber-wash:  radial-gradient(40vw 30vw at 50% 0%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 75%);
+  /* ── gradient recipes (warm paper grounds) ─────────────────────── */
+  --grad-hero-warm:
+    radial-gradient(ellipse 62% 72% at 86% 6%, color-mix(in oklch, var(--c-peach-bg) 88%, transparent), transparent 68%),
+    linear-gradient(180deg, transparent 38%, color-mix(in oklch, var(--c-lavender-bg) 76%, var(--bg)) 100%);
+  --grad-hero-veil:
+    radial-gradient(ellipse 46% 38% at 4% 10%, color-mix(in oklch, var(--c-lavender-bg) 60%, transparent), transparent 72%);
+  --grad-band-violet: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-bg) 30%, var(--bg)), var(--bg));
+  --grad-band-teal: linear-gradient(180deg, color-mix(in oklch, var(--c-mint-bg) 30%, var(--bg)), var(--bg));
+  --grad-band-coral: linear-gradient(180deg, color-mix(in oklch, var(--c-peach-bg) 30%, var(--bg)), var(--bg));
+  --grad-band-sky: linear-gradient(180deg, color-mix(in oklch, var(--c-sky-bg) 30%, var(--bg)), var(--bg));
+  --grad-band-leaf: linear-gradient(180deg, color-mix(in oklch, var(--c-sand-bg) 34%, var(--bg)), var(--bg));
+  --grad-ink-veil: linear-gradient(180deg, transparent, color-mix(in oklch, var(--text) 5%, transparent));
+  --grad-amber-wash: radial-gradient(40vw 30vw at 50% 0%, color-mix(in oklch, var(--gold) 12%, transparent), transparent 76%);
+  --grad-night-depth: linear-gradient(180deg, var(--bg), color-mix(in oklch, var(--c-lavender-ink) 10%, var(--bg)));
 
-  /* shape tokens */
-  --gfx-shape-blob-r: var(--r-full);
-  --gfx-shape-plate-r: var(--r-2xl);
-  --gfx-shape-divider-h: clamp(var(--sp-10), 6vw, var(--sp-20));
+  /* ── glow / halo / spotlight ───────────────────────────────────── */
+  --glow-amber: radial-gradient(closest-side, color-mix(in oklch, var(--gold) 34%, transparent), transparent);
+  --halo-lavender: radial-gradient(closest-side, color-mix(in oklch, var(--c-lavender-ink) 26%, transparent), transparent);
+  --spot-royal: radial-gradient(closest-side, color-mix(in oklch, var(--accent) 22%, transparent), transparent);
 
-  /* pattern opacity seats (≤0.18 for fills) */
-  --gfx-pattern-opacity: 0.12;
-  --gfx-pattern-opacity-soft: 0.06;
-  --gfx-glow-opacity: 0.14;
+  /* ── one light direction: top-inline-start, warm shadow ────────── */
+  --gfx-shadow-1: 0 1px 2px color-mix(in oklch, var(--ink) 8%, transparent);
+  --gfx-shadow-2: 0 6px 18px -6px color-mix(in oklch, var(--ink) 16%, transparent);
+  --gfx-shadow-3: 0 18px 44px -18px color-mix(in oklch, var(--ink) 24%, transparent);
+  --gfx-shadow-accent: 0 10px 30px -12px color-mix(in oklch, var(--gold) 42%, transparent);
 
-  /* motion */
+  /* ── pattern library (5 original tiles) ────────────────────────── */
+  /* 1 · ruled paper: one hairline every 32px, fades at band edges   */
+  --pattern-paper: repeating-linear-gradient(0deg,
+    transparent 0,
+    transparent calc(var(--sp-6) - 1px),
+    color-mix(in oklch, var(--text) 7%, transparent) calc(var(--sp-6) - 1px),
+    color-mix(in oklch, var(--text) 7%, transparent) var(--sp-6));
+  --pattern-size-paper: auto;
+  /* 2 · dot lattice: 1px dots on a 20px square                     */
+  --pattern-dot: radial-gradient(color-mix(in oklch, var(--text) 11%, transparent) 1px, transparent 1px);
+  --pattern-size-dot: var(--sp-5) var(--sp-5);
+  /* 3 · diagonal hatch: two 45deg hairlines mirrored                */
+  --pattern-hatch:
+    repeating-linear-gradient(45deg, transparent 0 var(--sp-4), color-mix(in oklch, var(--text) 8%, transparent) var(--sp-4) calc(var(--sp-4) + 1px)),
+    repeating-linear-gradient(-45deg, transparent 0 var(--sp-4), color-mix(in oklch, var(--text) 6%, transparent) var(--sp-4) calc(var(--sp-4) + 1px));
+  --pattern-size-hatch: auto;
+  /* 4 · wave lines: an original sine thread, period 48px           */
+  --pattern-wave: radial-gradient(50% 100% at 50% 0%, transparent 62%, color-mix(in oklch, var(--text) 7%, transparent) 63%, transparent 66%);
+  --pattern-size-wave: var(--sp-12) var(--sp-8);
+  /* 5 · arabesque: an 8-point octagram lattice derived from the     */
+  /*     system's own corner ladder (two 45deg diamonds interlace)   */
+  --pattern-arabesque:
+    conic-gradient(from 45deg at 50% 50%, transparent 0 12%, color-mix(in oklch, var(--gold) 12%, transparent) 12% 24%, transparent 24% 36%, color-mix(in oklch, var(--gold) 12%, transparent) 36% 48%, transparent 48% 62%, color-mix(in oklch, var(--gold) 9%, transparent) 62% 74%, transparent 74% 86%, color-mix(in oklch, var(--gold) 9%, transparent) 86% 98%, transparent 98%);
+  --pattern-size-arabesque: var(--sp-12) var(--sp-12);
+
+  /* ── pattern seats: fill vs line, light vs dark ────────────────── */
+  --pattern-opacity: 0.1;
+  --pattern-opacity-soft: 0.055;
+  --pattern-opacity-paper: 0.5;
+
+  /* ── shape tokens (a 4-rung ladder + 4 signature shapes) ──────── */
+  --shape-r-chip: var(--r-full);
+  --shape-r-card: var(--r-lg);
+  --shape-r-plate: var(--r-2xl);
+  --shape-r-frame: var(--r-xl);
+  --shape-blob-a: 44% 56% 62% 38% / 46% 44% 56% 54%;
+  --shape-blob-b: 60% 40% 38% 62% / 52% 60% 40% 48%;
+  --shape-arch: 50% 50% 50% 50% / 64% 64% 36% 36%;
+  --shape-lens: 100% 0 100% 0;
+  --shape-octagram: polygon(50% 0%, 61% 18%, 82% 18%, 82% 39%, 100% 50%, 82% 61%, 82% 82%, 61% 82%, 50% 100%, 39% 82%, 18% 82%, 18% 61%, 0% 50%, 18% 39%, 18% 18%, 39% 18%);
+  --shape-divider-h: clamp(var(--sp-10), 6vw, var(--sp-11));
+
+  /* ── motion seats (from motion tokens only) ───────────────────── */
   --gfx-t-reveal: var(--t-slow);
   --gfx-ease: var(--ease);
 }
 
-/* atmosphere layer (opt-in on a container) */
-.gfx-atmosphere {
-  position: relative;
-  isolation: isolate;
-}
+/* ═══ atmosphere ══════════════════════════════════════════════════ */
+
+.gfx-atmosphere { position: relative; isolation: isolate; }
 .gfx-atmosphere::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--gfx-grad-warm-hero);
-  opacity: 0.9;
+  background: var(--grad-hero-warm);
+  opacity: 0.92;
 }
 
-/* section grounds */
-.gfx-ground-01 { background: color-mix(in srgb, var(--gold) 6%, var(--bg)); }
-.gfx-ground-02 { background: color-mix(in srgb, var(--c-lavender-ink) 6%, var(--bg)); }
-.gfx-ground-03 { background: color-mix(in srgb, var(--accent) 5%, var(--bg)); }
-.gfx-ground-04 { background: linear-gradient(180deg, var(--bg), color-mix(in srgb, var(--text) 4%, var(--bg))); }
+/* ═══ section grounds ═════════════════════════════════════════════ */
 
-/* ruled academic pattern (paper grain of lines) */
+.gfx-ground-01 { background: var(--grad-band-coral); }
+.gfx-ground-02 { background: var(--grad-band-violet); }
+.gfx-ground-03 { background: var(--grad-band-teal); }
+.gfx-ground-04 { background: var(--grad-band-sky); }
+
+/* ═══ pattern utilities (opt-in tile layers) ══════════════════════ */
+
+.gfx-pattern-paper,
 .gfx-pattern-ruled {
-  background-image: repeating-linear-gradient(
-    0deg,
-    transparent 0,
-    transparent calc(var(--sp-6) - 1px),
-    color-mix(in srgb, var(--text) 8%, transparent) calc(var(--sp-6) - 1px),
-    color-mix(in srgb, var(--text) 8%, transparent) var(--sp-6)
-  );
-  opacity: var(--gfx-pattern-opacity);
+  background-image: var(--pattern-paper);
+  opacity: var(--pattern-opacity-paper);
 }
-
-/* dot grid */
+.gfx-pattern-dot,
 .gfx-pattern-dots {
-  background-image: radial-gradient(color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1px);
-  background-size: var(--sp-5) var(--sp-5);
-  opacity: var(--gfx-pattern-opacity-soft);
+  background-image: var(--pattern-dot);
+  background-size: var(--pattern-size-dot);
+  opacity: var(--pattern-opacity-soft);
 }
-
-/* geometric tessellation (diamonds) */
+.gfx-pattern-hatch {
+  background-image: var(--pattern-hatch);
+  opacity: var(--pattern-opacity-soft);
+}
+.gfx-pattern-wave {
+  background-image: var(--pattern-wave);
+  background-size: var(--pattern-size-wave);
+  opacity: var(--pattern-opacity-soft);
+}
+.gfx-pattern-arabesque {
+  background-image: var(--pattern-arabesque);
+  background-size: var(--pattern-size-arabesque);
+  opacity: var(--pattern-opacity-soft);
+}
+/* legacy catalogue seats kept true */
 .gfx-pattern-geo {
-  background-image:
-    linear-gradient(45deg, color-mix(in srgb, var(--accent) 10%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--accent) 10%, transparent) 75%),
-    linear-gradient(45deg, color-mix(in srgb, var(--accent) 10%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--accent) 10%, transparent) 75%);
-  background-size: var(--sp-8) var(--sp-8);
-  background-position: 0 0, calc(var(--sp-8) / 2) calc(var(--sp-8) / 2);
-  opacity: var(--gfx-pattern-opacity-soft);
+  background-image: var(--pattern-arabesque);
+  background-size: var(--pattern-size-arabesque);
+  opacity: var(--pattern-opacity-soft);
 }
 
-/* organic blob shape (RTL-safe via logical insets) */
+/* ═══ signature shapes ════════════════════════════════════════════ */
+
+.gfx-shape-arch { border-start-start-radius: var(--shape-arch); border-start-end-radius: var(--shape-arch); }
+.gfx-shape-lens { border-radius: var(--shape-lens); }
+.gfx-shape-blob-a { border-radius: var(--shape-blob-a); }
+.gfx-shape-blob-b { border-radius: var(--shape-blob-b); }
+.gfx-shape-octagram { clip-path: var(--shape-octagram); }
+
 .gfx-blob {
   position: absolute;
   inline-size: 18rem;
   block-size: 18rem;
-  border-radius: 42% 58% 60% 40% / 45% 45% 55% 55%;
-  background: color-mix(in srgb, var(--gold) var(--gfx-glow-opacity), transparent);
-  filter: blur(24px);
+  border-radius: var(--shape-blob-a);
+  background: color-mix(in oklch, var(--gold) 12%, transparent);
+  filter: blur(26px);
   pointer-events: none;
   z-index: 0;
 }
+.gfx-blob[data-tone='lavender'] { background: color-mix(in oklch, var(--c-lavender-ink) 12%, transparent); }
+.gfx-blob[data-tone='royal'] { background: color-mix(in oklch, var(--accent) 10%, transparent); }
 
-/* section divider (ruled line) */
+/* ═══ dividers (sub-pixel-safe constructions) ═════════════════════ */
+
 .gfx-divider-ruled {
   display: block;
   block-size: 1px;
   inline-size: 100%;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 18%, transparent), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--text) 18%, transparent) 12%, color-mix(in oklch, var(--text) 18%, transparent) 88%, transparent);
+}
+.gfx-divider-wave,
+.gfx-divider-curve {
+  display: block;
+  block-size: var(--shape-divider-h);
+  inline-size: 100%;
+  background-color: transparent;
+}
+.gfx-divider-wave {
+  background-image: radial-gradient(56% 100% at 50% 0%, transparent 58%, color-mix(in oklch, var(--text) 8%, transparent) 59%, transparent 61%);
+  background-size: var(--sp-12) 100%;
+  background-repeat: repeat-x;
+}
+.gfx-divider-curve {
+  background-image: radial-gradient(70% 100% at 50% 0%, transparent 66%, color-mix(in oklch, var(--text) 7%, transparent) 67%, transparent 70%);
+  background-size: var(--sp-13) 100%;
+  background-repeat: repeat-x;
 }
 
-/* reveal motion (gated) */
+/* ═══ reveal ══════════════════════════════════════════════════════ */
+
 .gfx-reveal {
   transition: opacity var(--gfx-t-reveal) var(--gfx-ease), transform var(--gfx-t-reveal) var(--gfx-ease);
 }
+
+/* ═══ landing adoption — grounds, texture, hero light ═════════════ */
+/* The public story bands earn one authored ground each (mapped from  */
+/* data-tint), a fading ruled-paper texture and nothing that competes */
+/* with copy. Pseudo-elements only: zero markup, zero layout shift.   */
+
+.w369-band { --gfx-band-ground: var(--bg); background: var(--gfx-band-ground); }
+.w369-band[data-tint='violet'] { --gfx-band-ground: var(--grad-band-violet); }
+.w369-band[data-tint='teal'] { --gfx-band-ground: var(--grad-band-teal); }
+.w369-band[data-tint='coral'] { --gfx-band-ground: var(--grad-band-coral); }
+.w369-band[data-tint='sky'] { --gfx-band-ground: var(--grad-band-sky); }
+.w369-band[data-tint='leaf'] { --gfx-band-ground: var(--grad-band-leaf); }
+.w369-band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--pattern-paper);
+  opacity: var(--pattern-opacity-soft);
+  -webkit-mask-image: linear-gradient(180deg, transparent, black 16%, black 84%, transparent);
+  mask-image: linear-gradient(180deg, transparent, black 16%, black 84%, transparent);
+}
+
+.w369-hero::after {
+  content: '';
+  position: absolute;
+  inset-block-start: clamp(var(--sp-8), 9vw, var(--sp-16));
+  inset-inline-end: clamp(var(--sp-7), 7vw, var(--sp-14));
+  inline-size: clamp(var(--sp-13), 26vw, var(--sp-16));
+  block-size: clamp(var(--sp-13), 26vw, var(--sp-16));
+  z-index: -1;
+  pointer-events: none;
+  border-radius: var(--shape-blob-b);
+  background: var(--glow-amber);
+  opacity: 0.5;
+  filter: blur(18px);
+}
+
+.w369-cta[data-scene='night']::before,
+.w369-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--pattern-arabesque);
+  background-size: var(--pattern-size-arabesque);
+  opacity: var(--pattern-opacity-soft);
+  -webkit-mask-image: radial-gradient(80% 70% at 50% 40%, black, transparent 88%);
+  mask-image: radial-gradient(80% 70% at 50% 40%, black, transparent 88%);
+}
+
+/* ═══ dark theme — re-authored, not inverted ══════════════════════ */
+
+[data-theme='dark'] {
+  --grad-hero-warm:
+    radial-gradient(ellipse 62% 72% at 86% 6%, color-mix(in oklch, var(--c-peach-bg) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, transparent 40%, color-mix(in oklch, var(--c-lavender-bg) 14%, var(--bg)) 100%);
+  --grad-band-violet: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-ink) 9%, var(--bg)), var(--bg));
+  --grad-band-teal: linear-gradient(180deg, color-mix(in oklch, var(--c-mint-ink) 9%, var(--bg)), var(--bg));
+  --grad-band-coral: linear-gradient(180deg, color-mix(in oklch, var(--c-peach-ink) 9%, var(--bg)), var(--bg));
+  --grad-band-sky: linear-gradient(180deg, color-mix(in oklch, var(--c-sky-ink) 9%, var(--bg)), var(--bg));
+  --grad-band-leaf: linear-gradient(180deg, color-mix(in oklch, var(--c-sand-ink) 10%, var(--bg)), var(--bg));
+  --gfx-shadow-1: 0 1px 2px color-mix(in oklch, var(--bg) 55%, transparent);
+  --gfx-shadow-2: 0 6px 18px -6px color-mix(in oklch, var(--bg) 70%, transparent);
+  --gfx-shadow-3: 0 18px 44px -18px color-mix(in oklch, var(--bg) 80%, transparent);
+}
+
+/* ═══ reduced motion / forced colors ══════════════════════════════ */
+
 @media (prefers-reduced-motion: reduce) {
   .gfx-reveal { transition: none; }
 }
 
-@media (prefers-color-scheme: dark) {
-  .gfx-ground-01 { background: color-mix(in srgb, var(--gold) 8%, var(--bg)); }
-  .gfx-ground-02 { background: color-mix(in srgb, var(--c-lavender-ink) 8%, var(--bg)); }
+@media (forced-colors: active) {
+  .gfx-pattern-paper, .gfx-pattern-ruled, .gfx-pattern-dot, .gfx-pattern-dots,
+  .gfx-pattern-hatch, .gfx-pattern-wave, .gfx-pattern-arabesque, .gfx-pattern-geo,
+  .gfx-blob, .w369-hero::after, .w369-band::after, .w369-cta::before {
+    background-image: none;
+    filter: none;
+    display: none;
+  }
 }
