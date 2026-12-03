@@ -860,6 +860,23 @@
 .inv-note { display: flex; align-items: center; gap: var(--sp-1-5); font-size: var(--fs-xs); /* r341 D8 type-rung fix: same 0.75rem-on-fluid-root bug as .inv-field above */ color: var(--text-secondary); margin: var(--sp-2-5) 0 0; }
 
 @media (max-width: 640px) {
+  .inv-field select,
+  .inv-field input { min-block-size: 44px; }
+}
+.inv-list { display: grid; margin-block-start: var(--sp-3); }
+.inv-row {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  padding-block: var(--sp-2-5);
+  border-block-start: 1px solid var(--border);
+}
+.inv-code { font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text); }
+.inv-meta { flex: 1 1 12rem; min-inline-size: 0; font-size: var(--fs-xs); color: var(--text-secondary); overflow-wrap: anywhere; }
+.inv-actions { display: inline-flex; gap: var(--sp-1); margin-inline-start: auto; }
+.inv-dead { font-weight: var(--fw-semibold); color: var(--danger); }
+.inv-error { margin: var(--sp-2-5) 0 0; font-size: var(--fs-sm); color: var(--danger); }
+
+@media (max-width: 640px) {
   .live-session-link {
     display: inline-flex;
     align-items: center;
