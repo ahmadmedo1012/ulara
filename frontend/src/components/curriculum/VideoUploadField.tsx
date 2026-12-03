@@ -91,7 +91,7 @@ export function VideoUploadField({
           className={mode === 'upload' ? 'is-active' : undefined}
           onClick={() => onModeChange('upload')}
         >
-          <UploadCloud size={15} aria-hidden="true" />
+          <UploadCloud size={16} aria-hidden="true" />
           رفع ملف
         </button>
         <button
@@ -101,7 +101,7 @@ export function VideoUploadField({
           className={mode === 'url' ? 'is-active' : undefined}
           onClick={() => onModeChange('url')}
         >
-          <Link2 size={15} aria-hidden="true" />
+          <Link2 size={16} aria-hidden="true" />
           رابط
         </button>
       </div>
@@ -165,7 +165,7 @@ export function VideoUploadField({
           )}
           {done && !busy && (
             <p className="vid-up-done" role="status">
-              <FileVideo size={15} aria-hidden="true" />
+              <FileVideo size={16} aria-hidden="true" />
               تم رفع الفيديو — سيُحفظ مع المحاضرة
               {' '}
               <button type="button" className="vid-up-again" onClick={() => inputRef.current?.click()}>
