@@ -32,6 +32,34 @@
     color: var(--text-strong);
     font-family: var(--font-sans);
     direction: rtl;
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* r389A · Q8 graphic adoption — the /__brand sheet wears the graphic
+     system quietly: the amber signal wash (--grad-amber-wash — the
+     brand's own light) + the ruled-paper tile (.gfx-pattern-paper's
+     --pattern-paper at the paper seat) behind the sheet column. The
+     specimens themselves stay on --surface/--bg so colour evaluation is
+     never tinted. Pseudo-elements only: zero layout shift, never in the
+     accessibility tree. */
+  .r323b-page::before,
+  .r323b-page::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(50% - 50vw);
+    z-index: var(--z-behind);
+    pointer-events: none;
+  }
+  .r323b-page::before { background: var(--grad-amber-wash); }
+  .r323b-page::after {
+    background-image: var(--pattern-paper);
+    opacity: var(--pattern-opacity-paper);
+  }
+  @media (forced-colors: active) {
+    .r323b-page::before,
+    .r323b-page::after { background: none; }
   }
 
   /* mono micro-label (the instrument voice) */
@@ -72,6 +100,8 @@
     border: 1px solid var(--rule);
     padding: clamp(16px, 3vw, 32px); /* spacing-gate: allow — the /__brand specimen sheet exhibits the literal rung as data */
     background: var(--surface);
+    /* r389A · the light ladder (one light direction) */
+    box-shadow: var(--gfx-shadow-2);
     display: grid;
     gap: var(--sp-6);
     justify-items: center;
