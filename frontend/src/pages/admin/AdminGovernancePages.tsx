@@ -500,7 +500,7 @@ function TeacherProfileCard({ teacherId }: { teacherId: string }) {
          * register the roster's status column speaks): tone on the
          * hairline square, the honest Arabic word as the body. */
         data.teacher.verified
-          ? <span className="sg-flag" data-tone="positive"><Icon icon={CheckCircle2} size={11} /> موثَّق</span>
+          ? <span className="sg-flag" data-tone="positive"><Icon icon={CheckCircle2} size={16} /> موثَّق</span>
           : <button
               type="button"
               className="btn primary sm"
