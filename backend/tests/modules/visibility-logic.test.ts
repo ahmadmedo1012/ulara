@@ -21,12 +21,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { LiveSessionStatus, Role } from '@prisma/client';
+// The live state machine lives in the pure module layer (single source of
+// truth); the route layer used to hold a second, shadowed copy.
 import {
   LIVE_SESSION_TRANSITIONS,
   liveTransitionConflictMessage,
   nextLiveSessionStatus,
   type LiveSessionAction,
-} from '../../src/http/routes/teacher-profile.routes';
+} from '../../src/modules/live/core';
 import { offeringVisibilityFilter } from '../../src/http/routes/courses.routes';
 import {
   courseHitHref,

@@ -69,3 +69,40 @@ describe('live/core — the join window + attendance bucket', () => {
     expect(attendanceDayBucket(new Date('2026-11-01T00:00:00.000Z'))).toBe('2026-11-01');
   });
 });
+
+/**
+ * r389 — the action→next table must never drift from the from→to guard.
+ * Both live state machines are exported (the route uses the action one,
+ * the join/lifecycle tests use the pair one), so a hand edit to one row
+ * must fail here instead of shipping an inconsistency.
+ */
+import { LIVE_SESSION_TRANSITIONS, nextLiveSessionStatus, liveTransitionConflictMessage } from '../../src/modules/live/core.js';
+
+describe('live/core — the two state machines agree', () => {
+  const STATUSES = ['SCHEDULED', 'LIVE', 'ENDED', 'CANCELLED'] as const;
+  const ACTIONS = ['START', 'END', 'CANCEL'] as const;
+  const TARGET = { START: 'LIVE', END: 'ENDED', CANCEL: 'CANCELLED' } as const;
+
+  it('nextLiveSessionStatus mirrors canTransition for the full 4×3 matrix', () => {
+    for (const status of STATUSES) {
+      for (const action of ACTIONS) {
+        const allowed = canTransition(status, TARGET[action]);
+        expect(nextLiveSessionStatus(status, action), `${status}:${action}`).toBe(
+          allowed ? TARGET[action] : null,
+        );
+      }
+    }
+  });
+
+  it('keeps the terminal rows empty and every legal row exactly one target', () => {
+    expect(LIVE_SESSION_TRANSITIONS.ENDED).toEqual({});
+    expect(LIVE_SESSION_TRANSITIONS.CANCELLED).toEqual({});
+    expect(LIVE_SESSION_TRANSITIONS.SCHEDULED).toEqual({ START: 'LIVE', CANCEL: 'CANCELLED' });
+    expect(LIVE_SESSION_TRANSITIONS.LIVE).toEqual({ END: 'ENDED', CANCEL: 'CANCELLED' });
+  });
+
+  it('states the Arabic 409 message with the action and status labels', () => {
+    expect(liveTransitionConflictMessage('SCHEDULED', 'END')).toBe('لا يمكن إنهاء جلسة مجدولة');
+    expect(liveTransitionConflictMessage('ENDED', 'START')).toBe('لا يمكن بدء جلسة منتهية');
+  });
+});

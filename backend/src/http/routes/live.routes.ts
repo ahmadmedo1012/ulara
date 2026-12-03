@@ -8,6 +8,8 @@ import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../validate.js';
 import { getEffectiveCapabilities, assertOfferingAccess, assertOwnsOffering } from '../../lib/permissions.js';
+import { assertOfferingInCallerInstitution } from '../../lib/profile-scoping.js';
+import { HTTPS_URL_PATTERN } from '../../lib/sanctioned-url.js';
 import { utcDayStart } from '../../lib/dates.js';
 // r323 B3.3 — a scheduled session tells its roster (degraded fire: the
 // schedule's two honest writes are already committed by the time this runs).
@@ -15,9 +17,9 @@ import { liveScheduledPayload } from '../../modules/notifications/core.js';
 import { notifyOfferingStudents } from '../../modules/notifications/fire.js';
 import {
   canJoin,
-  canTransition,
   defaultJoinUrlFor,
-  transitionError,
+  liveTransitionConflictMessage,
+  nextLiveSessionStatus,
   type LiveStatus,
 } from '../../modules/live/core.js';
 
@@ -52,19 +54,37 @@ import {
 
 const router = Router();
 
-const createSessionBody = z.object({
-  offeringId: z.string().min(6),
-  title: z.string().trim().min(2).max(200),
-  description: z.string().trim().max(2000).optional(),
-  topic: z.string().trim().max(200).optional(),
-  scheduledAt: z.coerce.date(),
-  joinUrl: z.string().trim().url().max(500).optional(),
-});
+/** A meeting/recording link is rendered as an <a href>: zod's `.url()`
+ * accepts `javascript:`/`data:` (r142 T1a-02), so the scheme is pinned
+ * here to https only. */
+const sessionUrlSchema = z
+  .string()
+  .trim()
+  .url()
+  .max(500)
+  .refine((v) => HTTPS_URL_PATTERN.test(v), { message: 'يجب أن يبدأ الرابط بـ https://' });
 
-const lifecycleBody = z.object({
-  action: z.enum(['START', 'END', 'CANCEL']),
-  recordingUrl: z.string().trim().url().max(500).optional(),
-});
+const createSessionBody = z
+  .object({
+    offeringId: z.string().min(6),
+    title: z.string().trim().min(2).max(200),
+    description: z.string().trim().max(2000).optional(),
+    topic: z.string().trim().max(200).optional(),
+    scheduledAt: z.coerce.date(),
+    joinUrl: sessionUrlSchema.optional(),
+  })
+  .strict();
+
+const lifecycleBody = z
+  .object({
+    action: z.enum(['START', 'END', 'CANCEL']),
+    recordingUrl: sessionUrlSchema.optional(),
+  })
+  .strict();
+
+// "Starts now" must survive client clock skew and the datetime picker's
+// minute resolution; anything further in the past is a mistyped date.
+const SCHEDULED_AT_PAST_GRACE_MS = 5 * 60 * 1000;
 
 const sessionInclude = {
   offering: { select: { id: true, course: { select: { name: true, code: true, iconEmoji: true, themeColor: true } } } },
@@ -83,6 +103,15 @@ function serialize(s: {
     startedAt: s.startedAt?.toISOString() ?? null,
     endedAt: s.endedAt?.toISOString() ?? null,
   };
+}
+
+/** Offering ownership + institution pin for the lifecycle write. Both
+ * guards are needed: `assertOwnsOffering` carries the ADMIN/QUALITY
+ * ownership bypass, and the institution pin keeps that bypass inside the
+ * caller's own institution (r179 phase-5). */
+async function assertOffersOwnership(offeringId: string, req: { user?: { id: string; role: Role; institutionId: string | null } }) {
+  await assertOwnsOffering(offeringId, req.user!.id, req.user!.role);
+  await assertOfferingInCallerInstitution(offeringId, req.user!, 'write');
 }
 
 /** The caller-scoped where: students → their ACTIVE enrollments;
@@ -120,6 +149,12 @@ router.post(
     try {
       const body = req.body as z.infer<typeof createSessionBody>;
       await assertOwnsOffering(body.offeringId, req.user!.id, req.user!.role);
+      // The ADMIN/QUALITY ownership bypass is institution-pinned: a
+      // foreign institution's offering must never accept this write.
+      await assertOfferingInCallerInstitution(body.offeringId, req.user!, 'write');
+      if (body.scheduledAt.getTime() < Date.now() - SCHEDULED_AT_PAST_GRACE_MS) {
+        throw AppError.badRequest('موعد الجلسة لا يمكن أن يكون في الماضي');
+      }
 
       const created = await prisma.liveSession.create({
         data: {
@@ -163,7 +198,7 @@ router.post(
       const body = req.body as z.infer<typeof lifecycleBody>;
       const session = await prisma.liveSession.findUnique({ where: { id } });
       if (!session) throw AppError.notFound('الحصة المباشرة غير موجودة');
-      await assertOwnsOffering(session.offeringId, req.user!.id, req.user!.role);
+      await assertOffersOwnership(session.offeringId, req);
 
       // the post-session recording attach rides the same endpoint
       if (body.recordingUrl !== undefined) {
@@ -176,18 +211,28 @@ router.post(
         return res.json({ data: serialize(updated) });
       }
 
-      const target: LiveStatus =
-        body.action === 'START' ? 'LIVE' : body.action === 'END' ? 'ENDED' : 'CANCELLED';
-      if (!canTransition(session.status as LiveStatus, target)) {
-        throw AppError.conflict(transitionError(session.status as LiveStatus, target));
+      const from = session.status as LiveStatus;
+      const target = nextLiveSessionStatus(from, body.action);
+      if (!target) throw AppError.conflict(liveTransitionConflictMessage(from, body.action));
+
+      // Conditional claim: the flip only applies while the row is still in
+      // the status we read, so a concurrent lifecycle action loses the race
+      // and 409s instead of double-flipping (a START landing after CANCEL
+      // used to resurrect a cancelled session).
+      const claim = await prisma.liveSession.updateMany({
+        where: { id, status: from },
+        data: {
+          status: target,
+          ...(body.action === 'START' ? { startedAt: session.startedAt ?? new Date() } : {}),
+          ...(body.action === 'END' ? { endedAt: new Date() } : {}),
+        },
+      });
+      if (claim.count === 0) {
+        throw AppError.conflict('تغيّرت حالة الجلسة — حدّث الصفحة ثم أعد المحاولة');
       }
-      const now = new Date();
-      const data =
-        target === 'LIVE' ? { status: target, startedAt: session.startedAt ?? now }
-        : target === 'ENDED' ? { status: target, endedAt: now }
-        : { status: target };
-      const updated = await prisma.liveSession.update({ where: { id }, data, include: sessionInclude });
-      logger.info({ sessionId: id, from: session.status, to: target }, 'live: lifecycle');
+      const updated = await prisma.liveSession.findUnique({ where: { id }, include: sessionInclude });
+      if (!updated) throw AppError.notFound('الحصة المباشرة غير موجودة');
+      logger.info({ sessionId: id, from, to: target }, 'live: lifecycle');
       return res.json({ data: serialize(updated) });
     } catch (e) { next(e); }
   },

@@ -39,6 +39,78 @@ export function canTransition(from: LiveStatus, to: LiveStatus): boolean {
   return TRANSITIONS[from]?.includes(to) ?? false;
 }
 
+/** The teacher-facing lifecycle actions (`POST /live/sessions/:id/lifecycle`). */
+export type LiveSessionAction = 'START' | 'END' | 'CANCEL';
+
+const ACTION_TARGET: Record<LiveSessionAction, LiveStatus> = {
+  START: 'LIVE',
+  END: 'ENDED',
+  CANCEL: 'CANCELLED',
+};
+
+/**
+ * action → next-status table, DERIVED from `TRANSITIONS` so the two live
+ * state machines (from→to and action→next) can never disagree. An empty
+ * row is a terminal status.
+ *
+ * Single source of truth: this used to live in
+ * `http/routes/teacher-profile.routes.ts` as a second, hand-maintained
+ * copy — the two routers both registered `/live/sessions`, so the copy
+ * that actually served requests was the one WITHOUT the guards. The
+ * table now has exactly one home, below the route layer.
+ */
+const STATUSES: LiveStatus[] = ['SCHEDULED', 'LIVE', 'ENDED', 'CANCELLED'];
+const ACTIONS = Object.keys(ACTION_TARGET) as LiveSessionAction[];
+
+export const LIVE_SESSION_TRANSITIONS: Record<
+  LiveStatus,
+  Partial<Record<LiveSessionAction, LiveStatus>>
+> = STATUSES.reduce(
+  (table, status) => {
+    table[status] = ACTIONS.reduce<Partial<Record<LiveSessionAction, LiveStatus>>>(
+      (row, action) => {
+        const target = ACTION_TARGET[action];
+        if (canTransition(status, target)) row[action] = target;
+        return row;
+      },
+      {},
+    );
+    return table;
+  },
+  {} as Record<LiveStatus, Partial<Record<LiveSessionAction, LiveStatus>>>,
+);
+
+/** The next status for `action` from `status`, or null when the move is
+ * illegal (terminal/backwards). */
+export function nextLiveSessionStatus(
+  status: LiveStatus,
+  action: LiveSessionAction,
+): LiveStatus | null {
+  return LIVE_SESSION_TRANSITIONS[status]?.[action] ?? null;
+}
+
+// Arabic labels for the teacher-facing conflict messages (the UI shows
+// server error text verbatim).
+const ACTION_LABEL: Record<LiveSessionAction, string> = {
+  START: 'بدء',
+  END: 'إنهاء',
+  CANCEL: 'إلغاء',
+};
+const STATUS_LABEL: Record<LiveStatus, string> = {
+  SCHEDULED: 'مجدولة',
+  LIVE: 'مباشرة',
+  ENDED: 'منتهية',
+  CANCELLED: 'ملغاة',
+};
+
+/** The 409 body for an illegal lifecycle move. */
+export function liveTransitionConflictMessage(
+  status: LiveStatus,
+  action: LiveSessionAction,
+): string {
+  return `لا يمكن ${ACTION_LABEL[action]} جلسة ${STATUS_LABEL[status]}`;
+}
+
 /** Arabic message for the illegal transition (the route maps to 409). */
 export function transitionError(from: LiveStatus, to: LiveStatus): string {
   const labels: Record<LiveStatus, string> = {
