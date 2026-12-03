@@ -209,6 +209,35 @@
      does NOT own (r151c survivor). */
   overflow-wrap: anywhere;
 }
+/* r387 H145: the r151c sweep deleted these three, claiming polish's
+   overrides layer re-specifies them. It does not (no rule anywhere),
+   so title, description and time all rendered at body size. */
+.notif-item-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  color: var(--text-strong);
+}
+.notif-item-desc {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-base);
+  color: var(--text-muted);
+}
+.notif-item-time {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.notif-item-icon {
+  flex: none;
+  inline-size: calc(var(--sp-4) * 2);
+  block-size: calc(var(--sp-4) * 2);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+}
+.notif-empty-illustration {
+  inline-size: calc(var(--sp-4) * 6);
+  block-size: calc(var(--sp-4) * 6);
+}
 
 .notif-panel-foot {
   border-top: 1px solid var(--border);
