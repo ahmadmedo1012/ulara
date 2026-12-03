@@ -337,7 +337,7 @@
      the accent with a 2px offset (the base.css universal outline stays
      the fallback belt; this only widens the offset so the ring clears
      the new rounded edges). */
-  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 3px solid var(--state-focus-ring-color);
     outline-offset: 2px;
     border-radius: var(--r-sm);

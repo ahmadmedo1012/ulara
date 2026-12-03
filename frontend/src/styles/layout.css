@@ -704,6 +704,13 @@
     /* A9 P1-2: pin height so the skeleton→real swap doesn't shift layout */
     min-block-size: 48px;
   }
+  /* Focus-rescue target (AppShell.tsx, tabindex=-1): a NON-interactive
+     title block that is only focused programmatically after an
+     orphaning redirect, so SR users get the page-change signal. The
+     focus is the signal, not a control: no ring (Topbar.tsx documents
+     "no focus ring on a -1 target"). Scoped to this one class so
+     roving-tabindex controls keep the system ring. */
+  .topbar-title:focus-visible { outline: none; }
   /* (r151c dead-twin sweep, R5-A1b declaration-level proof): this
      rule used to carry 9 declarations — polish.css's overrides-layer
      .topbar-scope re-specifies every one except font-family, so only
