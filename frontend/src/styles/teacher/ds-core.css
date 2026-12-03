@@ -414,6 +414,34 @@
 /* ── A9 · Performance distribution — the share numeral speaks ──────
    The per-band % is the row's datum: strong ink, tabular (mono stack
    comes from the R304 .tpg-dist-value). */
+/* r387 · V3-D1 (lane H): the documented ledger anatomy was never in
+   any sheet (4C-c: «label + range at the start, the tabular share at
+   the end, the bar as the quiet fill underneath») — the head rendered
+   as one glued string. The stack + the start/end head row below;
+   .tpg-dist-row/.is-dim stay in patterns.css (R304), the bar stays
+   the shared ProgressBar. */
+.hr-scope .tpg-dist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.hr-scope .tpg-dist-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.hr-scope .tpg-dist-label {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.hr-scope .tpg-dist-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold); /* r325 Y4 — 600, the weight law */
+  color: var(--text-strong);
+}
 
 /* ── A10 · Dialogs — press feedback reaches the modals ─────────────
    Grade/authoring dialogs mount their own .hr-scope inside the Modal
