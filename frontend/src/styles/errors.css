@@ -38,5 +38,64 @@
       transform: translateY(-1px);
     }
   }
+
+  /* r389A · Q3/Q8 graphic adoption — the routed error register
+     (/403 · /500 · /maintenance) wears the graphic system. One authored
+     family look: the .gfx-ground-01 page ground (--grad-band-coral —
+     warm care, never alarm), ONE pattern tile (.gfx-pattern-wave's sine
+     thread at the soft seat — the "short pause" mood), and the scene art
+     on the house arch plate (--shape-arch-corner + --shape-r-plate, the
+     hero depth-plane idiom) lifted on the light ladder (--gfx-shadow-2).
+     Decorative layers ride pseudo-elements only: zero markup, zero
+     layout shift, never in the accessibility tree. The mascot stays
+     inside the art itself (empty/error states only — identity law). */
+  .nf-shell.nf-sheet {
+    position: relative;
+    isolation: isolate;
+    background: var(--grad-band-coral);
+  }
+  .nf-shell.nf-sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-behind);
+    pointer-events: none;
+    background-image: var(--pattern-wave);
+    background-size: var(--pattern-size-wave);
+    opacity: var(--pattern-opacity-soft);
+  }
+
+  .nf-illustration {
+    position: relative;
+    isolation: isolate;
+  }
+  .nf-illustration::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(var(--sp-4) * -1) calc(var(--sp-2) * -1);
+    inset-inline: calc(var(--sp-4) * -1);
+    z-index: var(--z-behind);
+    pointer-events: none;
+    border-start-start-radius: var(--shape-arch-corner);
+    border-start-end-radius: var(--shape-arch-corner);
+    border-end-start-radius: var(--shape-r-plate);
+    border-end-end-radius: var(--shape-r-plate);
+    background: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-bg) 100%, transparent), color-mix(in oklch, var(--c-peach-bg) 55%, transparent));
+    box-shadow: var(--gfx-shadow-2);
+  }
+  /* dark is re-authored, not inverted: the ink tints of the same two
+     pastel tokens (the graphics-system phone-stage idiom) */
+  [data-theme='dark'] .nf-illustration::before {
+    background: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-ink) 22%, transparent), color-mix(in oklch, var(--c-peach-ink) 10%, transparent));
+    box-shadow: none;
+  }
+
+  @media (forced-colors: active) {
+    .nf-shell.nf-sheet::before,
+    .nf-illustration::before {
+      background: none;
+      box-shadow: none;
+    }
+  }
 }
 
