@@ -1,0 +1,26 @@
+# r389 — LEDGER-B (Sub-agent B: SYSTEM GRAPHICS lane)
+
+Branch `wip/r389-B` (worktree `ulara-wsB`). One line per push:
+`SHA — slice — files — NEXT: <next item>`
+
+- b799f963 — slice 1: duotone icon seats — `frontend/src/styles/system-graphics.css` (+ `main.tsx` import after `icons.css`) — NEXT: ULChart
+- cce10841 — slice 2: ULChart calm academic bar+trend chart — `frontend/src/components/charts/ULChart.tsx`, `frontend/src/components/charts/index.ts`, `frontend/src/styles/charts/ul-chart.css`, `scripts/check-icons.sh` (allowlist entry for the chart-class SVG, R189 precedent) — NEXT: EmptyStateArt
+- 27e5f6d9 — slice 3: EmptyStateArt state compositions — `frontend/src/components/illustrations/EmptyStateArt.tsx`, `frontend/src/styles/illustrations/empty-state-art.css` — NEXT: (B-lane queue) role-page headers/avatars/badges, shell graphics, dark-parity pass, mobile art parity
+
+## Notes for integration (lead)
+
+- `scripts/check-icons.sh` — one ALLOWED-regex entry added for
+  `frontend/src/components/charts/ULChart.tsx` (chart-class media, the
+  R189 `Ledger.tsx` precedent; comment in place). The illustrations
+  directory was already allowlisted (r280).
+- The task's gate line `npx vitest run src/lib` finds no files on the
+  current tree (vitest include = `tests/**` + `src/__tests__/**`; unit
+  specs live in `tests/unit`). Honest equivalent run:
+  `cd frontend && TZ=UTC npx vitest run tests/unit` → 247 files /
+  2981 tests green at every slice.
+- Mascot contract: the character (مِداد, the ink-drop scholar) is
+  drawn ONLY inside `EmptyStateArt` scenes — no other surface may
+  mount it (DESIGN.md «الشخصية» rule).
+- EmptyStateArt's `error` kind is an in-product empty/error STATE
+  composition, not the standalone 404 page art (that stays Sub-agent
+  A's lane) — no overlap.
