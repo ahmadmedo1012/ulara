@@ -58,6 +58,7 @@ import { validatePdfFile, pdfUploadErrorMessage } from '../../lib/pdfUpload';
 import ResearchReviewPage from './ResearchReviewPage';
 import { formatDate, formatNum, formatPct1, formatPctValue } from '../../utils/numbers';
 import '../../styles/teacher/ds-core.css'; // R305 DS: §0 hr- primitives + §A tqd- deltas (mounted via .hr-scope)
+import '../../styles/training.css'; // shared .filter-pill family (RosterSortControl sort pills on /teacher/grades + /students)
 /* R341 D8 — the [nn] section-index register (.w11-idx, inner.css §W11):
  * the same gutter grammar the teacher dashboard's Card titles and the
  * student SectionBar speak, so every daily-work section head reads on
