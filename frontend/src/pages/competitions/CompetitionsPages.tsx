@@ -266,13 +266,13 @@ export function CompetitionsIndexPage() {
                     <Badge color={STATUS_COLOR[c.status]}>{STATUS_LABEL[c.status]}</Badge>
                   )}
                   <span className="cp-inline">
-                    <Icon icon={Calendar} size={12} /> {formatDeadline(c.deadline)}
+                    <Icon icon={Calendar} size={16} /> {formatDeadline(c.deadline)}
                   </span>
                   {/* A8 §7.7: a bare «0 مشترك» reads as a dead contest —
                       an invitation while the door is open, the honest
                       absence after. */}
                   <span className="cp-inline">
-                    <Icon icon={Award} size={12} />{' '}
+                    <Icon icon={Award} size={16} />{' '}
                     {c._count.entries === 0
                       ? (submissionEnded(c) || c.status !== 'OPEN' ? 'لا مشاركات' : 'كن أول المشاركين')
                       : `${c._count.entries} مشترك`}
@@ -534,7 +534,7 @@ export function CompetitionDetailPage() {
                   )}
                   {e.fileUrl && isOrganizer && (
                     <a href={e.fileUrl} target="_blank" rel="noreferrer" className="comp-entry-file">
-                      <Icon icon={FileText} size={12} /> ملف مُرفَق
+                      <Icon icon={FileText} size={16} /> ملف مُرفَق
                     </a>
                   )}
                   {isOrganizer && c.status === 'CLOSED' && id && (
