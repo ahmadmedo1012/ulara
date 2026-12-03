@@ -21,7 +21,7 @@
  * honest LIVE pulse and the .live-row-icon wells keep their
  * student.css family untouched.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { ExternalLink, Clock, MonitorPlay, X, Video, FlaskConical } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -62,15 +62,23 @@ export default function LivePage() {
      the page»); the external-tab anchor stays as the fallback for
      browsers that refuse third-party iframes. */
   const [joined, setJoined] = useState<LiveSessionRow | null>(null);
+  const embedRef = useRef<HTMLElement>(null);
 
   const onJoin = (s: LiveSessionRow) => {
     join.mutate(s.id, {
       onSuccess: ({ session }) => {
         setJoined({ ...s, ...session });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       },
     });
   };
+
+  /* r387 (V-H144): the window.scrollTo that used to follow a join was a
+   * no-op — shell routes scroll inside .content (layout.css wave 7-b),
+   * so on mobile the freshly mounted room stayed above the viewport and
+   * joining looked dead. Bring the embed into view once it mounts. */
+  useEffect(() => {
+    if (joined) embedRef.current?.scrollIntoView({ block: 'start' });
+  }, [joined]);
 
   // `sessions` is undefined while pending AND on error — derive from a
   // settled list only, so an API failure can never render as "no sessions".
@@ -137,7 +145,7 @@ export default function LivePage() {
       />
 
       {joined && (
-        <section className="live-embed" aria-label={`جلسة مباشرة — ${joined.title}`}>
+        <section className="live-embed" ref={embedRef} aria-label={`جلسة مباشرة — ${joined.title}`}>
           <div className="live-embed-head">
             <span className="live-chip">
               <span className="live-dot" aria-hidden />
