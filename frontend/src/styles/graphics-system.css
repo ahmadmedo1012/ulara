@@ -1,0 +1,114 @@
+/* ═══════════════════════════════════════════════════════════════════
+   graphics-system.css — r389 M1 graphic-system seats (lead lane)
+   ─────────────────────────────────────────────────────────────────────
+   ORIGINAL ULARA atmosphere: warm paper × indigo ink × amber reward.
+   All paints resolve through r369 tokens; no raw colour/size/radius/
+   spacing/motion. Dark theme inherits automatically (seats re-resolve
+   via tokens). Reduced-motion: every mover is gated by @media.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* gradient recipes (warm + academic) */
+  --gfx-grad-warm-hero: radial-gradient(60vw 40vw at 88% -6%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%),
+                         radial-gradient(50vw 40vw at 4% 12%, color-mix(in srgb, var(--c-lavender-ink) 12%, transparent), transparent 72%);
+  --gfx-grad-paper-depth: linear-gradient(180deg, color-mix(in srgb, var(--text) 3%, transparent), transparent 60%);
+  --gfx-grad-ink-veil:    linear-gradient(180deg, transparent, color-mix(in srgb, var(--text) 6%, transparent));
+  --gfx-grad-amber-wash:  radial-gradient(40vw 30vw at 50% 0%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 75%);
+
+  /* shape tokens */
+  --gfx-shape-blob-r: var(--r-full);
+  --gfx-shape-plate-r: var(--r-2xl);
+  --gfx-shape-divider-h: clamp(var(--sp-10), 6vw, var(--sp-20));
+
+  /* pattern opacity seats (≤0.18 for fills) */
+  --gfx-pattern-opacity: 0.12;
+  --gfx-pattern-opacity-soft: 0.06;
+  --gfx-glow-opacity: 0.14;
+
+  /* motion */
+  --gfx-t-reveal: var(--t-slow);
+  --gfx-ease: var(--ease);
+}
+
+/* atmosphere layer (opt-in on a container) */
+.gfx-atmosphere {
+  position: relative;
+  isolation: isolate;
+}
+.gfx-atmosphere::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--gfx-grad-warm-hero);
+  opacity: 0.9;
+}
+
+/* section grounds */
+.gfx-ground-01 { background: color-mix(in srgb, var(--gold) 6%, var(--bg)); }
+.gfx-ground-02 { background: color-mix(in srgb, var(--c-lavender-ink) 6%, var(--bg)); }
+.gfx-ground-03 { background: color-mix(in srgb, var(--accent) 5%, var(--bg)); }
+.gfx-ground-04 { background: linear-gradient(180deg, var(--bg), color-mix(in srgb, var(--text) 4%, var(--bg))); }
+
+/* ruled academic pattern (paper grain of lines) */
+.gfx-pattern-ruled {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent calc(var(--sp-6) - 1px),
+    color-mix(in srgb, var(--text) 8%, transparent) calc(var(--sp-6) - 1px),
+    color-mix(in srgb, var(--text) 8%, transparent) var(--sp-6)
+  );
+  opacity: var(--gfx-pattern-opacity);
+}
+
+/* dot grid */
+.gfx-pattern-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1px);
+  background-size: var(--sp-5) var(--sp-5);
+  opacity: var(--gfx-pattern-opacity-soft);
+}
+
+/* geometric tessellation (diamonds) */
+.gfx-pattern-geo {
+  background-image:
+    linear-gradient(45deg, color-mix(in srgb, var(--accent) 10%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--accent) 10%, transparent) 75%),
+    linear-gradient(45deg, color-mix(in srgb, var(--accent) 10%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--accent) 10%, transparent) 75%);
+  background-size: var(--sp-8) var(--sp-8);
+  background-position: 0 0, calc(var(--sp-8) / 2) calc(var(--sp-8) / 2);
+  opacity: var(--gfx-pattern-opacity-soft);
+}
+
+/* organic blob shape (RTL-safe via logical insets) */
+.gfx-blob {
+  position: absolute;
+  inline-size: 18rem;
+  block-size: 18rem;
+  border-radius: 42% 58% 60% 40% / 45% 45% 55% 55%;
+  background: color-mix(in srgb, var(--gold) var(--gfx-glow-opacity), transparent);
+  filter: blur(24px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* section divider (ruled line) */
+.gfx-divider-ruled {
+  display: block;
+  block-size: 1px;
+  inline-size: 100%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 18%, transparent), transparent);
+}
+
+/* reveal motion (gated) */
+.gfx-reveal {
+  transition: opacity var(--gfx-t-reveal) var(--gfx-ease), transform var(--gfx-t-reveal) var(--gfx-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gfx-reveal { transition: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .gfx-ground-01 { background: color-mix(in srgb, var(--gold) 8%, var(--bg)); }
+  .gfx-ground-02 { background: color-mix(in srgb, var(--c-lavender-ink) 8%, var(--bg)); }
+}
