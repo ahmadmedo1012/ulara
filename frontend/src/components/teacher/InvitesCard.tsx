@@ -75,7 +75,7 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
           />
         </label>
         <button type="button" className="btn primary sm" onClick={mint} disabled={create.isPending}>
-          <Icon icon={Plus} size={13} /> {create.isPending ? 'جارٍ التوليد…' : 'ولّد كودًا'}
+          <Icon icon={Plus} size={16} /> {create.isPending ? 'جارٍ التوليد…' : 'ولّد كودًا'}
         </button>
       </div>
       {error && <p className="inv-error" role="alert">{error}</p>}
@@ -111,7 +111,7 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
                     }}
                     aria-label={`انسخ الكود ${inv.code}`}
                   >
-                    <Icon icon={copied === inv.id ? Check : Copy} size={13} />
+                    <Icon icon={copied === inv.id ? Check : Copy} size={16} />
                     {copied === inv.id ? 'نُسخ' : 'نسخ'}
                   </button>
                   <button
@@ -120,7 +120,7 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
                     onClick={() => revoke.mutate(inv.id)}
                     aria-label={`ألغِ الكود ${inv.code}`}
                   >
-                    <Icon icon={Trash2} size={13} /> إلغاء
+                    <Icon icon={Trash2} size={16} /> إلغاء
                   </button>
                 </span>
               </div>
@@ -129,7 +129,7 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
         </div>
       )}
       <p className="inv-note">
-        <Icon icon={Link2} size={12} /> يُدخل الطلاب الكود في صفحة إنشاء الحساب — تُسجَّل تلقائيًا في المقرّر.
+        <Icon icon={Link2} size={16} /> يُدخل الطلاب الكود في صفحة إنشاء الحساب — تُسجَّل تلقائيًا في المقرّر.
       </p>
     </Card>
   );
