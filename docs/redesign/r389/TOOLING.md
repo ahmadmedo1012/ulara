@@ -11,3 +11,6 @@
 | @lhci/cli | repo dep | Lighthouse budgets | repo scripts |
 | axe | repo dep | a11y | repo scripts |
 | stylelint | repo dep | CSS gate | `npm run lint:css -w frontend` |
+| ffmpeg/imagemagick | system | raster convert/crops if needed | `ffmpeg -version` |
+| chroma/culori (node) | TBD | OKLCH ramps | `node -e "require('culori')"` |
+| note | | /tmp/r389-ref holds benchmark captures (never committed) | `ls /tmp/r389-ref/shots/` |
