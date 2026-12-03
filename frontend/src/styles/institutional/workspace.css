@@ -878,3 +878,16 @@
   .inst-layout > * { min-inline-size: 0; }
   .inst-rail { margin-inline: 0; }
 }
+
+/* ── r387 V3-Q3 — the audit/list search field. The shell's unlayered
+ * field recipe (landing/r369-app.css §5, .has-shell input[type=search])
+ * outranks the layered .inst-search input reset, so the inner input
+ * drew its own 14px hairline box inside the .inst-search frame (a
+ * double border). One unlayered, higher-specificity reset restores the
+ * single frame. ─────────────────────────────────────────────────── */
+.has-shell .inst-search input[type="search"] {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0;
+  background: transparent;
+}
