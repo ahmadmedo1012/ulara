@@ -1,0 +1,67 @@
+/**
+ * r389 — EmptyStateArt, the state-illustration seat.
+ *
+ * Wrapper styles for components/illustrations/EmptyStateArt.tsx: the
+ * three original compositions (empty / error / offline) drawn in the
+ * house duotone language — indigo ink line work, warm paper, the ONE
+ * amber signal. Colours resolve var(--ill-*)/var(--accent)/var(--gold)
+ * inside the SVG; this sheet owns only the slot geometry, the label
+ * typography and the (mascot-only) ambient bob — still under
+ * prefers-reduced-motion.
+ */
+
+.empty-state-art {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.empty-state-art-scene {
+  inline-size: var(--sp-14);
+  block-size: var(--sp-14);
+}
+
+.empty-state-art--sm .empty-state-art-scene {
+  inline-size: var(--sp-12);
+  block-size: var(--sp-12);
+}
+
+.empty-state-art--lg .empty-state-art-scene {
+  inline-size: var(--sp-15);
+  block-size: var(--sp-15);
+}
+
+.empty-state-art-label {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* the mascot's calm ambient bob — the ONE motion in the state art,
+   and it lives only here (mascot only in empty/error states) */
+.empty-state-art-mascot {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: empty-state-art-bob var(--motion-duration-ambient)
+    var(--ease-out) infinite;
+}
+
+@keyframes empty-state-art-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-state-art-mascot {
+    animation: none;
+  }
+}
