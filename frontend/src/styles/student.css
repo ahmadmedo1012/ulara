@@ -1160,6 +1160,26 @@
   /* inline variant — leading icon + label/value column (ProfilePage) */
   /* quiet supplementary-data failure note (audit 0-d P2: never a
      silent dash — but not a full alarm either; the page still works) */
+  .fact-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-3);
+    margin-block-start: var(--sp-3);
+    padding: var(--sp-3);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border-radius: var(--r-md);
+  }
+  .fact-error > span { flex: 1 1 calc(var(--sp-4) * 12); min-inline-size: 0; }
+  /* r387 H138: the faculty row's glyph well — .faculty-chip-row has no
+     gap, so the emoji ran into the name. */
+  .faculty-chip-emoji {
+    display: inline-flex;
+    flex: none;
+    margin-inline-end: var(--sp-2);
+  }
   /* ═══ Payment — the fees-status panel + today's-steps checklist.
      Clarity over decoration: flat surface with subtle depth, no invented figures. ═══ */
   /* ═══ Profile — academic-link rows (extracted from ~40 lines of
