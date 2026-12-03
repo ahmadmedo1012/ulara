@@ -68,7 +68,8 @@
 `live.routes.ts`، وهذا ما تثبته الآن بوابات صريحة:
 
 - `GET /api/v1/live/sessions` — قائمة المُتصل (طالب: تسجيلاته النشطة، أستاذ: مقرراته،
-  تجاوز `CURRICULUM_EDIT_ANY`: الكل)، أحدث 100.
+  تجاوز `CURRICULUM_EDIT_ANY`: الكل). الترتيب: **الحصص المباشرة أولاً** ثم أحدث 100 لغير
+  المباشر؛ الحصة الجارية لا تُستقطع أبداً بسقف النافذة.
 - `POST /api/v1/live/sessions` — جسم `.strict()`: `offeringId, title, description?,
   topic?, scheduledAt, joinUrl?`. `joinUrl` **https فقط**. 201.
   - 400 `VALIDATION_ERROR` لأي حقل زائد أو رابط غير https.

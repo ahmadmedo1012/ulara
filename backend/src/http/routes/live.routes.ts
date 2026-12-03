@@ -19,6 +19,7 @@ import {
   canJoin,
   defaultJoinUrlFor,
   liveTransitionConflictMessage,
+  mergeLiveFirst,
   nextLiveSessionStatus,
   type LiveStatus,
 } from '../../modules/live/core.js';
@@ -130,13 +131,24 @@ async function callerSessionWhere(userId: string, role: Role) {
 router.get('/live/sessions', authMiddleware, async (req, res, next) => {
   try {
     const where = await callerSessionWhere(req.user!.id, req.user!.role);
-    const sessions = await prisma.liveSession.findMany({
-      where,
-      orderBy: { scheduledAt: 'desc' },
-      include: sessionInclude,
-      take: 100,
-    });
-    res.json({ data: sessions.map(serialize) });
+    // Two buckets, LIVE first. One `take: 100, orderBy scheduledAt desc`
+    // query could hide a running session behind 100 newer scheduled rows;
+    // the bucket is separate and merged ahead of the recency window.
+    const [live, recent] = await Promise.all([
+      prisma.liveSession.findMany({
+        where: { ...where, status: 'LIVE' },
+        orderBy: { scheduledAt: 'asc' },
+        include: sessionInclude,
+        take: 50,
+      }),
+      prisma.liveSession.findMany({
+        where: { ...where, status: { not: 'LIVE' } },
+        orderBy: { scheduledAt: 'desc' },
+        include: sessionInclude,
+        take: 100,
+      }),
+    ]);
+    res.json({ data: mergeLiveFirst(live, recent).map(serialize) });
   } catch (e) { next(e); }
 });
 

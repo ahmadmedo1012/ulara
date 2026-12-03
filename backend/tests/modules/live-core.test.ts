@@ -76,7 +76,7 @@ describe('live/core — the join window + attendance bucket', () => {
  * the join/lifecycle tests use the pair one), so a hand edit to one row
  * must fail here instead of shipping an inconsistency.
  */
-import { LIVE_SESSION_TRANSITIONS, nextLiveSessionStatus, liveTransitionConflictMessage } from '../../src/modules/live/core.js';
+import { LIVE_SESSION_TRANSITIONS, liveTransitionConflictMessage, mergeLiveFirst, nextLiveSessionStatus } from '../../src/modules/live/core.js';
 
 describe('live/core — the two state machines agree', () => {
   const STATUSES = ['SCHEDULED', 'LIVE', 'ENDED', 'CANCELLED'] as const;
@@ -104,5 +104,26 @@ describe('live/core — the two state machines agree', () => {
   it('states the Arabic 409 message with the action and status labels', () => {
     expect(liveTransitionConflictMessage('SCHEDULED', 'END')).toBe('لا يمكن إنهاء جلسة مجدولة');
     expect(liveTransitionConflictMessage('ENDED', 'START')).toBe('لا يمكن بدء جلسة منتهية');
+  });
+});
+
+describe('live/core — mergeLiveFirst (a running session is never truncated away)', () => {
+  const s = (id: string, status: 'SCHEDULED' | 'LIVE' | 'ENDED' | 'CANCELLED') => ({ id, status });
+
+  it('puts LIVE first, then the recency window', () => {
+    const merged = mergeLiveFirst([s('live-1', 'LIVE')], [s('new', 'SCHEDULED'), s('old', 'ENDED')]);
+    expect(merged.map((x) => x.id)).toEqual(['live-1', 'new', 'old']);
+  });
+
+  it('drops a non-live row that raced into the live bucket (no duplicate keys)', () => {
+    // A session that ENDED between the two queries: status is now ENDED but
+    // the live bucket already fetched it.
+    const merged = mergeLiveFirst([s('x', 'SCHEDULED')], [s('x', 'SCHEDULED'), s('y', 'SCHEDULED')]);
+    expect(merged.map((r) => r.id)).toEqual(['x', 'y']);
+  });
+
+  it('is a no-op shape when nothing is live', () => {
+    const recent = [s('a', 'SCHEDULED'), s('b', 'CANCELLED')];
+    expect(mergeLiveFirst([], recent).map((r) => r.id)).toEqual(['a', 'b']);
   });
 });

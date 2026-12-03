@@ -39,6 +39,28 @@ export function canTransition(from: LiveStatus, to: LiveStatus): boolean {
   return TRANSITIONS[from]?.includes(to) ?? false;
 }
 
+/**
+ * The caller's session list: a running session is the one thing that must
+ * never be truncated away. The single `take: 100, orderBy scheduledAt desc`
+ * query it replaces could drop a LIVE row behind 100 newer scheduled ones,
+ * so the route fetches the LIVE bucket unbounded-ish and this merges it
+ * FIRST, then the recent non-live rows.
+ *
+ * The dedupe is race insurance, not decoration: a row whose status flips
+ * between the two queries can appear in both buckets, and shipping it
+ * twice breaks React keys on the client.
+ */
+export function mergeLiveFirst<T extends { id: string; status: LiveStatus }>(
+  live: T[],
+  recent: T[],
+): T[] {
+  const seen = new Set(live.map((s) => s.id));
+  return [
+    ...live,
+    ...recent.filter((s) => s.status !== 'LIVE' && !seen.has(s.id)),
+  ];
+}
+
 /** The teacher-facing lifecycle actions (`POST /live/sessions/:id/lifecycle`). */
 export type LiveSessionAction = 'START' | 'END' | 'CANCEL';
 
