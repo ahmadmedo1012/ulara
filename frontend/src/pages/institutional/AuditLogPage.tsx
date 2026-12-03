@@ -163,8 +163,8 @@ export function InstitutionAuditLogPage() {
           isEmpty={rows.length === 0}
           empty={(
             <div className="inst-state">
-              <p className="inst-state-title">لا سجلات في هذا النطاق</p>
-              <p className="inst-state-desc">
+              <p className="state-title">لا سجلات في هذا النطاق</p>
+              <p className="state-desc">
                 {search || action
                   ? 'لا شيء يطابق تصفيتك — وسّعها أو امسحها.'
                   : 'السجل يبدأ من أول كتابة مؤسسية — الأحداث تتراكم هنا لحظة حدوثها.'}
