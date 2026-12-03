@@ -151,14 +151,14 @@ export default function LivePage() {
             </span>
             <div className="live-embed-actions">
               <a href={joined.joinUrl ?? '#'} target="_blank" rel="noreferrer" className="btn sm ghost">
-                <Icon icon={ExternalLink} size={12} /> نافذة مستقلة
+                <Icon icon={ExternalLink} size={16} /> نافذة مستقلة
               </a>
               <button
                 type="button"
                 className="btn sm"
                 onClick={() => setJoined(null)}
               >
-                <Icon icon={X} size={12} /> إنهاء العرض
+                <Icon icon={X} size={16} /> إنهاء العرض
               </button>
             </div>
           </div>
@@ -372,7 +372,7 @@ function StudentSessionRow({
             </>
           )}
           <span className="r305s-meta-sep" aria-hidden />
-          <Icon icon={Clock} size={11} />{' '}
+          <Icon icon={Clock} size={16} />{' '}
           <bdi>
             {formatDate(s.scheduledAt, {
               day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
@@ -415,12 +415,12 @@ function StudentSessionRow({
               disabled={joinPending}
               onClick={() => onJoin?.(s)}
             >
-              <Icon icon={MonitorPlay} size={12} /> انضمام
+              <Icon icon={MonitorPlay} size={16} /> انضمام
             </button>
           )}
           {ended && s.recordingUrl && (
             <a href={s.recordingUrl} target="_blank" rel="noreferrer" className="btn sm">
-              <Icon icon={ExternalLink} size={12} /> التسجيل
+              <Icon icon={ExternalLink} size={16} /> التسجيل
             </a>
           )}
         </>
