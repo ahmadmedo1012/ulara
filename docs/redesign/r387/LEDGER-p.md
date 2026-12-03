@@ -427,3 +427,19 @@ a curl warm-up before the first run fixed it.
   Verified CLEAN x4 after fix. Gates: tsc, parity 201/201, colors, raw-css,
   motion-tokens PASS. Only visual-capture e2e references the route (no label
   selectors).
+
+## Cross-check lane (batch V3-E1, head 77f3a2a) - 1 pre-existing violation fixed
+- axe on changed family /teacher/intelligence 390/1440 x light/dark: aria-allowed-role
+  (minor) x2 - OfferingRow is a <Link role="listitem"> inside .tq-rows role="list",
+  the same class as the /teacher/profile fix (055062b). Pre-existing: FLAT vs a52e7ec
+  (same violation x2). The 77f3a2a change itself (risk-row chip through EmojiIcon)
+  introduces no violation.
+- FIX (same pattern as 055062b): .tq-rows role="list" -> role="group"; Link keeps its
+  native role (role="listitem" removed). Verified CLEAN x4 after fix. Gates: tsc,
+  parity 201/201, colors, raw-css, motion-tokens PASS.
+- Budget sweep on 77f3a2a (4x pixel7): / 33.4 (gt50 0.17), /auth /help /app 16.8,
+  /student/dashboard 16.8, /student/courses 16.8, course detail 16.8, lecture 16.7,
+  exam runner 16.7, messages (100-stub) 16.8, leaderboard (80-stub) 16.8,
+  /teacher/dashboard 16.8, /teacher/intelligence 16.8, /admin/students 16.7,
+  /owner/ai 33.4 (gt50 0.82), /owner/system More-sheet 16.8 - all within reference.
+  NO REGRESSION.

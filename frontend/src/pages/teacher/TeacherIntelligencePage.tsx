@@ -218,7 +218,7 @@ export default function TeacherIntelligencePage() {
           /* r241 (Superlist): the catalog is a LIST — full-width rows with
            * hairline separators and the counts inline, not a uniform
            * card grid. Detail stays attached to the row (one tap). */
-          <div className="tq-rows" role="list">
+          <div className="tq-rows" role="group">
             {offerings.data.map((o) => (
               <OfferingRow key={o.id} offering={o} />
             ))}
@@ -299,7 +299,6 @@ function OfferingRow({ offering }: { offering: TeacherOffering }) {
     <Link
       to={`/teacher/intelligence/${offering.id}`}
       className="tq-row"
-      role="listitem"
       style={{ ['--tq-accent' as never]: accent }}
     >
       <span className="tq-row-icon">
