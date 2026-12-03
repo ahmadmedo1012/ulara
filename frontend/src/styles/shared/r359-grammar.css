@@ -214,8 +214,13 @@
   font-size: var(--fs-mono-sm);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
-  direction: ltr;
-  unicode-bidi: isolate;
+  /* r387 · V3-P1 (lane H): the LTR-isolated box scrambled Arabic deltas —
+     «2 من 3» rendered as «2 3 من». plaintext lets each delta follow its
+     own content: Arabic (or Arabic+digits) gets an RTL bidi paragraph,
+     pure-Latin deltas («+12%») fall back to the inherited direction and
+     keep their numeral order. The cell edge is held by text-align:start
+     in the unlayered tail (start == the RTL reading edge for both). */
+  unicode-bidi: plaintext;
 }
 .sg-kpi-delta[data-tone='signal'] { color: var(--accent); }
 .sg-kpi-delta[data-tone='positive'] { color: var(--success-ink); }
@@ -967,8 +972,11 @@ a.pf-stat:hover { background: var(--surface-2); }
    edge (the documented intent: "the Arabic label under"); numeral
    bidi is untouched. Unlayered to outrank r359-grammar's unlayered
    grammar at any load order (the ds-schedule tail precedent). */
-.sg-kpis .sg-kpi-value,
-.sg-kpis .sg-kpi-delta { text-align: end; }
+.sg-kpis .sg-kpi-value { text-align: end; }
+/* r387 · V3-P1: the delta is no longer an LTR box (see the .sg-kpi-delta
+   rule) — `end` would track each bidi paragraph and split the column
+   (Arabic left, Latin right). `start` is the reading edge for both. */
+.sg-kpis .sg-kpi-delta { text-align: start; }
 @media (max-width: 640px) {
   /* the shared phone grid (1fr auto) would strand the right-aligned
      value far from its label — the stacked unit is the one consistent
