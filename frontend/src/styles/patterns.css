@@ -431,6 +431,13 @@ a.pf-row-link {
   margin-inline-start: auto;
   flex-shrink: 0;
 }
+/* phones: a row's text column keeps a readable basis (auto-basis main
+   was squeezed to ~90px by a wide trailing cluster), so the cluster
+   wraps under the text instead of starving it */
+@media (max-width: 640px) {
+  .pf-row-line { flex-wrap: wrap; row-gap: var(--sp-2); }
+  .pf-row-main { flex: 1 1 calc(var(--sp-8) * 4); }
+}
 .pf-row-toggle {
   display: inline-flex;
   align-items: center;
