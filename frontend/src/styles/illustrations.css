@@ -81,6 +81,27 @@
     display: flex;
     justify-content: center;
     line-height: 0;
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* r389A · Q8 — the loader mark wears the system's amber halo
+     (--glow-amber on the --shape-blob-a silhouette) — the same first
+     light the preloader entrance paints around the drawing mark.
+     Pseudo-only decoration; forced-colors silences it. */
+  .mk-loader-mark::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--sp-2) * -1);
+    z-index: var(--z-behind);
+    pointer-events: none;
+    border-radius: var(--shape-blob-a);
+    background: var(--glow-amber);
+    filter: blur(10px);
+    opacity: 0.55;
+  }
+  @media (forced-colors: active) {
+    .mk-loader-mark::before { background: none; filter: none; }
   }
 
   .mk-loader-count {
