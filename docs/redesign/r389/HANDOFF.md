@@ -35,4 +35,5 @@ At each milestone M1–M6: rebase on origin/main → milestone gates green →
 - [x] Branch created from origin/main `b47f1658` (2026-12-03 02:35 Libya), pushed.
 - [x] Phase 1 study initial pass (12 dimensions, desktop+mobile hero+dark hero) — notes in `/tmp/r389-ref/STUDY.md` (not committed). Gaps: full mobile scroll, 2560/1440, reduced-motion, authenticated surfaces, asset-weight audit.
 - [x] PLAN.md + QUEUE.md + TOOLING.md + SKILLS-USED.md scaffolded.
-- [ ] M1 tokens/primitives … M6 lock-in.
+- [x] M1 graphic-system seats landed (lead) — r389 branch @ 60309db5
+- [ ] M2 landing wiring (A in flight) … M6 lock-in.
