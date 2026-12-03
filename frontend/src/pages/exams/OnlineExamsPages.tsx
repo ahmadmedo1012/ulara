@@ -487,15 +487,15 @@ function ExamCard({ exam, canStart, actNow }: { exam: MyExam; canStart: boolean;
         <span className="oex-row-title">{exam.title}</span>
         <span className="oex-row-kicker">{KIND_LABEL[exam.kind]} · {exam.courseName ?? exam.facultyName ?? 'موحد'}</span>
         <span className="oex-row-meta">
-          <span><Icon icon={Clock} size={12} /> <bdi className="font-mono">{exam.durationMin}</bdi> دقيقة</span>
+          <span><Icon icon={Clock} size={16} /> <bdi className="font-mono">{exam.durationMin}</bdi> دقيقة</span>
           {/* 22-c counted nouns — «N سؤال» broke the glossary for
               2 (سؤالان) and 3–10 (أسئلة); countAr speaks the forms. */}
-          <span><Icon icon={ClipboardCheck} size={12} /> {countAr(exam.questionCount, ['سؤال', 'سؤالان', 'أسئلة', 'سؤالاً'])}</span>
+          <span><Icon icon={ClipboardCheck} size={16} /> {countAr(exam.questionCount, ['سؤال', 'سؤالان', 'أسئلة', 'سؤالاً'])}</span>
           <span>درجة النجاح <bdi className="font-mono">≥ {formatPctValue(exam.passingScore, 0)}</bdi></span>
           {/* 15-h P1-5 — an open-window exam carries its close deadline
               so the student knows how long they really have. */}
           {ws === 'open' && exam.closeAt && (
-            <span><Icon icon={CalendarClock} size={12} /> يغلق {formatDateTimeAr(exam.closeAt)}</span>
+            <span><Icon icon={CalendarClock} size={16} /> يغلق {formatDateTimeAr(exam.closeAt)}</span>
           )}
         </span>
         {(exam.myAttempt?.status === 'IN_PROGRESS' || verdict || (exam.kind === 'PRACTICE' && ws === 'open' && exam.myAttempt && exam.myAttempt.status !== 'IN_PROGRESS') || (ws === 'upcoming' && exam.openAt) || ws === 'closed') && (
@@ -1931,12 +1931,12 @@ function ModerationQuestionRow({
             أجله؛ null لا يُعرض إطلاقاً (لا مفتاحاً مزيّفاً). */}
         {key && (
           <div className="oex-mod-key">
-            <Icon icon={CheckCircle2} size={11} /> {key}
+            <Icon icon={CheckCircle2} size={16} /> {key}
           </div>
         )}
         {!q.isApproved && q.moderationNote && (
           <div className="oex-mod-note">
-            <Icon icon={Info} size={11} /> {q.moderationNote}
+            <Icon icon={Info} size={16} /> {q.moderationNote}
           </div>
         )}
       </div>
