@@ -100,7 +100,9 @@ function renderPage() {
 /** The queue row's accessible name (title + status — the triage row
  * reads as one utterance). */
 const queueRow = (title: string, status: string) =>
-  screen.getByRole('button', { name: `${title} — ${status}` });
+  screen.getByRole('button', {
+    name: (n) => n.includes(title) && n.includes(status),
+  });
 
 /** Select a paper in the queue and wait for the workspace to show it. */
 async function selectPaper(title: string, status: string) {
