@@ -912,6 +912,12 @@
     animation: none;
   }
 
+  /* r387 (lane H): the detail-caret flip joins the off-switch (its
+     transition is declared with the .owner-detail-toggle rules). */
+  .owner-detail-chevron {
+    transition: none;
+  }
+
 }
 }
 
@@ -1017,7 +1023,18 @@
 
 /* ellipsis run between windowed page numbers (bounded pagination,
    audit 0-e P1-25); sized to sit on the .table-pagination-actions
-   button rhythm (36px desktop / 44px phones). */
+   button rhythm (36px desktop / 44px phones).
+   r387 (lane H): the rule this comment documents was never written —
+   zero rules at every commit (rg + git log -S). The button rhythm is
+   the 44px floor at every pointer now (D09, r379); the run sits on
+   the same floor. */
+.owner-page-gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--touch-floor, 44px);
+  padding-inline: var(--sp-2);
+}
 
 /* search icon tint (de-inlined from the TSX)
    (r299 dead-selector sweep: .owner-search-bar > svg died with the
@@ -1482,6 +1499,32 @@
 
 .owner-detail-toggle {
   min-block-size: var(--touch-floor, 44px);
+}
+
+/* r387 (lane H): the chevron half of the toggle language was never
+   written — zero rules at every commit (rg + git log -S; the sheet's
+   class-vocabulary comment lists .owner-detail-toggle/-chevron as
+   covered). The expanded state flips the caret; the platform caret
+   idiom (the faq carets) is a short transform flip. */
+.owner-detail-chevron {
+  transition: transform var(--motion-duration-micro) var(--motion-ease-standard);
+}
+
+.owner-detail-toggle[aria-expanded="true"] .owner-detail-chevron {
+  transform: rotate(180deg);
+}
+
+/* r387 (lane H): the TSX says «the LTR mono block owner.css already
+   ships (var(--font-mono))» — it never did (zero rules at every
+   commit; the JSON rendered in the page's prose face, indentation
+   collapsed). Twin: .owner-error-entry-stack pre above — mono, fs-xs,
+   horizontal scroll; `pre` keeps the authored JSON indentation. */
+.owner-meta-preview {
+  margin-block-start: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  white-space: pre;
+  overflow-x: auto;
 }
 
 /* ══ r365 (8-a) — the feedback inbox's row register ══════════════════
