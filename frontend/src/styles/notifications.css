@@ -823,3 +823,12 @@
     row-gap: var(--sp-2);
   }
 }
+
+
+/* r387 · V3-O1 (lane H): paired with the container allowance in polish.css —
+   at ≤430px the 2px cell cheeks are the difference between the 76px
+   «المستخدمون» label fitting its equal cell (78px at 390) and ellipsizing.
+   Block padding and the 44px+ target floor are untouched. */
+@media (max-width: 430px) {
+  .bottom-nav-item { padding-inline: 0; }
+}
