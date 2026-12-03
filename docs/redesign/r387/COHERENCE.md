@@ -155,3 +155,16 @@ Patch 28 (32px line-height step to `--lh-snug`: h3 base, `.pf-section-title`, `.
   0.8em of a 16px parent, below the 13px Arabic floor. Source not yet located.
 - `.w369-streak-day-short` 11px x7 on /: Arabic weekday letters below the 13px floor;
   single-letter abbreviations, deliberate register not yet verified against the brief.
+
+### Resolutions (H113, 2026-12-03)
+
+- 12.8px classless texts -> `.w369-float em { font-size: 0.8em }` (r369.css:455), decorative
+  hero floats rendering only >900px. Now `var(--fs-xxs)`: 13.248px -> 13px at 1440, heights
+  identical 20449 both themes, crops identical.
+- `.w369-streak-day-short` 11px -> `var(--fs-xxs)` (13px floor). At 13px the single
+  7-cell row cannot hold the longest label (خميس 40px; needs 7x44+6x4 = 332px vs the
+  strip's 214px @320 / 284px @390), so <=479px the strip wraps 4+3 (one added media
+  rule, `grid-template-columns: repeat(4, minmax(0,1fr))`). Measured per-label rect vs
+  cell rect after the fix: air >= 5.3px @320, >= 14px @390, >= 25px @479, light+dark,
+  ul scrollWidth == clientWidth everywhere; >=480 full names unchanged (air >= 18.8
+  @768). Eyed crops 320/360 light+dark: labels centered, nothing touching, no clip.

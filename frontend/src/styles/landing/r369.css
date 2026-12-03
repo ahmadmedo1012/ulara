@@ -452,7 +452,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 }
 .w369-float span { display: grid; gap: var(--sp-1); }
 .w369-float b { font-weight: 700; }
-.w369-float em { font-style: normal; font-size: 0.8em; color: var(--ink-soft, var(--ink)); opacity: 0.75; }
+.w369-float em { font-style: normal; font-size: var(--fs-xxs); color: var(--ink-soft, var(--ink)); opacity: 0.75; }
 /* the straddle lives in the two-column composition only. Measured, the
    floats crossed the viewport's inline-end edge at 761–1024 viewports:
    -14% of the art track threw a 40–47px overhang against a 30–41px
@@ -1129,7 +1129,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   }
   .w369-streak-day-short {
     display: inline;
-    font-size: 11px;
+    font-size: var(--fs-xxs);
     letter-spacing: 0;
     white-space: nowrap;
   }
@@ -3871,4 +3871,14 @@ html:not([data-theme='dark']) .w369-footer {
     mask-image: radial-gradient(ellipse at 50% 50%, var(--text) 0 38%, transparent 78%);
     -webkit-mask-image: radial-gradient(ellipse at 50% 50%, var(--text) 0 38%, transparent 78%);
   }
+}
+
+/* ≤479px the single 7-cell row cannot hold 13px Arabic labels: the longest
+   (خميس, 40px) needs a 44px cell and 7x44+6x4 = 332px exceeds the strip's
+   width the whole short-form range (214px @320, 284px @390). The strip
+   wraps to 4+3 so every label keeps air inside its pill; ≥480px the row
+   is wide enough for one 7-cell row. Measured: air ≥5.3px @320, ≥3.6 @390
+   before this rule, all positive after. */
+@media (max-width: 479px) {
+  .w369-streak-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
