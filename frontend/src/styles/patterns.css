@@ -5551,3 +5551,14 @@ a.list-row:active {
   border: 0;
   box-shadow: none;
 }
+/* r387: phones get the 44px tap floor on the roster search field
+   (the sweep's SMALL_TAP_TARGETS detector measured the bare input at 26px).
+   The pill grows with it by the 2px hairline so the frame stays whole. */
+@media (max-width: 767px) {
+  .tq-search {
+    min-block-size: 46px;
+  }
+  .tq-search-input {
+    min-block-size: 44px;
+  }
+}
