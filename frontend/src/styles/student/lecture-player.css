@@ -163,7 +163,8 @@
 .tr-search-input {
   inline-size: 100%;
   padding: 9px var(--sp-3); /* spacing-gate: allow — the r321 player rungs (authored literals, reviewed) */
-  font-size: 0.8125rem; /* type-gate: allow — the r321 player rungs (authored literals, reviewed) */
+  font-size: var(--fs-sm); /* r387 H143: was 0.8125rem = 6.8px at 1440 on the vw root */
+  min-block-size: calc(var(--sp-5) * 2 + var(--sp-1)); /* 44px tap floor (sweep SMALL_TAP_TARGETS) */
   border: 1px solid var(--border-strong, var(--border));
   background: transparent;
   color: var(--text);
@@ -195,7 +196,7 @@
   color: inherit;
   min-block-size: 44px; /* the touch floor */
 }
-.tr-cue-text { font-size: 0.8125rem; /* type-gate: allow — the r321 player rungs (authored literals, reviewed) */ line-height: 1.7; color: var(--text); }
+.tr-cue-text { font-size: var(--fs-sm); line-height: 1.7; color: var(--text); }
 @media (hover: hover) and (pointer: fine) {
   .tr-cue:hover { background: var(--surface); }
 }
