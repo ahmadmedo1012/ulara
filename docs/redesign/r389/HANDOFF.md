@@ -21,7 +21,8 @@ ULARA graphic system better, more coherent, newer and more precise than the refe
 - The reference site is a measuring stick only: measure, never copy/trace
   name/paths/text/images. Notes live in `/tmp/r389-ref/` — never in the repo.
   zero-trace must stay green.
-- Never touch: `heron-identity`, tags, releases, `backend/**`,
+- Never touch: the reserved identity-guard branch (never edit or
+  rename it), tags, releases, `backend/**`,
   `.github/workflows/**`, other agents' branches.
 - `shared/design-tokens.json` additive only; generated files regenerated, never merged.
 - Rebase on `r389/graphics-mastery` (sub-agents) / `origin/main` (lead) before every

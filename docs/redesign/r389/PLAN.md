@@ -19,7 +19,7 @@ Lead thread: study §5, PLAN/QUEUE, graphic-system tokens + primitives, integrat
 ## Hard rules (binding, from HANDOFF.md)
 - Identity stays: warm paper `#FBF6EC`, indigo ink `#1E1A3C`, amber `#F29A1F`, royal `#2540D9`/`#8AA0FF` info/links only; Baloo Bhaijaan 2 + Readex Pro; 22px radii; pill buttons; duotone icons; academic tone; mascot only in empty/error states.
 - The reference site is a measuring stick only: measure, never copy/trace name/paths/text/images. Notes live in /tmp — never in the repo. zero-trace must stay green.
-- Never touch: heron-identity, tags, releases, backend/**, .github/workflows/**, other agents' branches.
+- Never touch: the reserved identity-guard branch (never edit or rename it), tags, releases, backend/**, .github/workflows/**, other agents' branches.
 - shared/design-tokens.json additive only; generated files regenerated, never merged.
 - Rebase on r389/graphics-mastery (sub-agents) / origin/main (lead) before every milestone; push origin HEAD:main (FF only). Red production ⇒ fix-forward or revert in minutes.
 
