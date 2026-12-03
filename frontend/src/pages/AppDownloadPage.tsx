@@ -171,19 +171,19 @@ export function AppDownloadPage() {
             <LegalCell>
               <ol className="lg-steps">
                 <li className="lg-step">
-                  <span className="lg-step-num lg-mono" dir="ltr" aria-hidden="true">1</span>
+                  <span className="lg-step-num lg-mono gfx-shape-octagram" dir="ltr" aria-hidden="true">1</span>
                   <span className="lg-step-text">نزّل ملف <bdi className="lg-mono" dir="ltr">ulara.apk</bdi> من الزر أعلاه.</span>
                 </li>
                 <li className="lg-step">
-                  <span className="lg-step-num lg-mono" dir="ltr" aria-hidden="true">2</span>
+                  <span className="lg-step-num lg-mono gfx-shape-octagram" dir="ltr" aria-hidden="true">2</span>
                   <span className="lg-step-text">افتح الملف من شريط الإشعارات أو من مجلد «التنزيلات».</span>
                 </li>
                 <li className="lg-step">
-                  <span className="lg-step-num lg-mono" dir="ltr" aria-hidden="true">3</span>
+                  <span className="lg-step-num lg-mono gfx-shape-octagram" dir="ltr" aria-hidden="true">3</span>
                   <span className="lg-step-text">اسمح بـ«التثبيت من مصادر غير معروفة» حين يسألك النظام أول مرة — مرة واحدة فقط.</span>
                 </li>
                 <li className="lg-step">
-                  <span className="lg-step-num lg-mono" dir="ltr" aria-hidden="true">4</span>
+                  <span className="lg-step-num lg-mono gfx-shape-octagram" dir="ltr" aria-hidden="true">4</span>
                   <span className="lg-step-text">أكمل التثبيت؛ عند التحديث لاحقًا ثبّت النسخة الجديدة فوق القديمة وتبقى بياناتك كما هي.</span>
                 </li>
               </ol>
