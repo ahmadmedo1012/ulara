@@ -27,3 +27,51 @@
 - `prisma/migrations/0010_r388_retention_indexes/migration.sql` — فهارس إضافية فقط
   (`PasswordResetToken.expiresAt`, `EmailVerifyToken.expiresAt`, `UserSession.revokedAt`).
   لا حذف أعمدة/جداول، لا تغيير بيانات. لم تُطبَّق على أي قاعدة إنتاج.
+
+---
+
+## R389 — مسار مزدوج كان يحجب الحرّاس + حارس idempotency
+
+### العَرَض
+
+`live.routes.ts` و`teacher-profile.routes.ts` كانا يسجّلان معاً
+`GET/POST /live/sessions` و`POST /live/sessions/:id/lifecycle`. `app.ts` يركّب الأول،
+فالنسخة **المُخدَّمة** كانت بلا تثبيت مؤسسة، وبلا حارس تاريخ، وبلا شرط سباق، بمخططات
+غير `.strict()` و`.url()` يقبل `javascript:` — والنسخة المحصّنة كود ميت. مولّد OpenAPI
+كان يطبع تحذيرات التكرار الثلاثة ولم يقرأها أحد.
+
+### ما نُفِّذ
+
+- آلة حالة الحصص في مكان واحد: `modules/live/core.ts`
+  (`LIVE_SESSION_TRANSITIONS` **مشتقّة** من `canTransition`، فلا نسختان تتباعدان).
+  حُذفت النسخة المكرّرة (191 سطراً) من `teacher-profile.routes.ts` مع تنظيف استيراداتها.
+- المسار الوحيد استعاد الحرّاس: `assertOfferingInCallerInstitution(…, 'write')` على الإنشاء
+  ودورة الحياة، حارس «لا موعد في الماضي» (سماحية 5 دقائق)، ادّعاء شرطي
+  (`updateMany where status`) يجعل إجراءً متزامناً يخسر بـ409 بدل قلب مزدوج، `.strict()`،
+  وروابط `https://` فقط لـ`joinUrl`/`recordingUrl`.
+- `tests/contract/route-uniqueness.test.ts`: يمشي شجرة Express الفعلية ويُفشل عند أي
+  `METHOD /path` مسجَّل مرتين؛ ثبت أن لا مسار آخر مكرّر (391 عملية على 318 مساراً).
+- idempotency: حارس in-flight لكل (مستخدم، مسار، تجزئة مفتاح) — طلب مطابق أثناء التنفيذ
+  يُرَدّ 409 `IDEMPOTENCY_IN_PROGRESS` + `Retry-After: 1` بدل تنفيذ الأثر الجانبي مرتين.
+  يُحرَّر الحارس عند `finish`/`close`، فلا قفل دائم. (ذاكرة العملية — التوسّع الأفقي في NOT-DONE.)
+
+### الاختبارات المضافة
+
+- `tests/contract/route-uniqueness.test.ts` (3): لا تكرار، عقد الحصص لمورّد واحد، جدول غير فارغ.
+- `tests/modules/idempotency-in-flight.test.ts` (5): سباق مزدوج، تحرير الحارس، مفاتيح مختلفة،
+  مفتاح طويل، ومرور بلا هوية.
+- `tests/modules/live-core.test.ts` (+3): تطابق آلة الحالتين على مصفوفة 4×3، الصفوف الطرفية،
+  ورسالة 409 العربية.
+- `tests/modules/visibility-logic.test.ts`: نفس التوكيدات، مصدر الاستيراد صار الوحدة النقية.
+
+### الأثر على العقد (إضافي فقط)
+
+`additionalProperties: false` على مخططَي الحصة، رفض `javascript:`/`data:`/`http:` في
+روابط الحصة، و`x-generator.warnings: []`. لا حذف ولا إعادة تسمية لأي مسار أو حقل.
+
+### الماسحات على رأس R389
+
+`semgrep` (secrets + owasp-top-ten) على `backend/src`: 0. `gitleaks`: 7 إيجابيات كاذبة
+موثّقة بالملف:السطر في `SECURITY-FINDINGS.md`. `npm audit --omit=dev`: 0.
+`osv-scanner` على القفل: 20 ثغرة في 7 حزم — **كلها `dev`** (`vitest`/`vite`/`tinypool`/
+`esbuild`/`@vitest/mocker`/`fast-xml-parser`/`dicer`)، لا شيء في زمن التشغيل.

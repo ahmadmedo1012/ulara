@@ -61,3 +61,23 @@
 `POST /api/v1/ai/chat` يعيد `{ data: { conversationId, reply, engine, model, degraded?, notice?, citations } }`.
 `engine/model` يصفان ما أجاب فعلاً (لا الاسم المُهيَّأ)، وعند نفاد الحصة يأتي رد محلي
 موسوم مع `degraded: true` و`notice` عربي. القياس (زمن/رموز/نجاح) في `AiTelemetry`.
+
+## R389 — الحصص المباشرة: مسار واحد وعقد مشدَّد
+
+كان `/live/sessions` مسجّلاً في راوترين؛ العقد **الفعلي** (المُخدَّم) هو عقد
+`live.routes.ts`، وهذا ما تثبته الآن بوابات صريحة:
+
+- `GET /api/v1/live/sessions` — قائمة المُتصل (طالب: تسجيلاته النشطة، أستاذ: مقرراته،
+  تجاوز `CURRICULUM_EDIT_ANY`: الكل)، أحدث 100.
+- `POST /api/v1/live/sessions` — جسم `.strict()`: `offeringId, title, description?,
+  topic?, scheduledAt, joinUrl?`. `joinUrl` **https فقط**. 201.
+  - 400 `VALIDATION_ERROR` لأي حقل زائد أو رابط غير https.
+  - 403 لدور غير مؤهل أو مقرر مؤسسة أخرى (ADMIN/QUALITY)، 400 لموعد أقدم من 5 دقائق.
+- `POST /api/v1/live/sessions/:id/lifecycle` — `.strict()`: `action ∈ {START, END, CANCEL}`،
+  و`recordingUrl?` (https فقط، يُرفق على حصة `ENDED` فقط). 409 عند انتقال غير مسموح
+  أو خسارة سباق (`updateMany where status`).
+- `POST /api/v1/live/sessions/:id/join` — نافذة من 10 دقائق قبل البدء حتى `ENDED`،
+  تسجيل حضور idempotent.
+
+`x-generator.warnings` في `docs/api/openapi.json` صار `[]` (اختفت تحذيرات التكرار الثلاثة)،
+ولا حُذف أو أُعيد تسمية أي مسار/حقل.

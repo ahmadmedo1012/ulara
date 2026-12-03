@@ -33311,6 +33311,7 @@
           "title",
           "scheduledAt"
         ],
+        "additionalProperties": false,
         "x-source-ident": "live.routes.ts#createSessionBody"
       },
       "livelifecycleBody": {
@@ -33333,6 +33334,7 @@
         "required": [
           "action"
         ],
+        "additionalProperties": false,
         "x-source-ident": "live.routes.ts#lifecycleBody"
       },
       "studentDashboardcreateLabSessionSchema": {
@@ -35103,7 +35105,7 @@
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-11-29T22:06:54.665Z",
+    "generatedAt": "2026-12-03T00:11:20.777Z",
     "operationCount": 391,
     "pathCount": 318,
     "contractSnapshotCovered": 13,
@@ -35122,11 +35124,7 @@
       "GET /api/v1/teacher/dashboard",
       "GET /api/v1/teacher/me/offerings"
     ],
-    "warnings": [
-      "GET /api/v1/live/sessions: duplicate registration for GET /api/v1/live/sessions — kept the first",
-      "POST /api/v1/live/sessions: duplicate registration for POST /api/v1/live/sessions — kept the first",
-      "POST /api/v1/live/sessions/:id/lifecycle: duplicate registration for POST /api/v1/live/sessions/{id}/lifecycle — kept the first"
-    ],
+    "warnings": [],
     "securityHeuristic": "bearerAuth is attached when the route (or its router-level gate) uses authMiddleware; optionalAuthMiddleware and ungated routes are marked security:[]. Per-endpoint role/capability gates (requireRole/requireCapability) are NOT modelled — see the route sources."
   }
 }

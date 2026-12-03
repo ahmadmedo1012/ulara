@@ -52,3 +52,20 @@
 
 `frontend/**` · `apps/mobile/**` · `.github/workflows/**` · الوسوم · `heron-identity` ·
 قاعدة الإنتاج · EAS.
+
+---
+
+## ملحق R389
+
+| البند | القيمة |
+|---|---|
+| نوع الجولة | أمن + صحّة عقد + منع انحدار (لا ادعاء أداء) |
+| الثغرة الرئيسية | `/live/sessions` مسجّل في راوترين؛ المُخدَّم بلا حرّاس، والمحصّن كود ميت |
+| الإصلاح | مسار واحد + تثبيت مؤسسة + حارس تاريخ + ادّعاء شرطي + `.strict()` + https فقط |
+| إزالة تكرار | 191 سطراً من `teacher-profile.routes.ts`، آلة الحالة في `modules/live/core.ts` |
+| حارس جديد | `tests/contract/route-uniqueness.test.ts` (أي `METHOD /path` مكرّر = فشل) |
+| idempotency | حارس in-flight: 409 `IDEMPOTENCY_IN_PROGRESS` بدل تنفيذ مزدوج (نسخة واحدة) |
+| الاختبارات | 2408 ناجحاً + 19 متخطّى (كان 2397) |
+| البوابات | `tsc` (src+tests) 0 · `eslint backend/src` 0 · `vitest run` أخضر · `prisma validate` صالح · `npm audit --omit=dev` 0 |
+| OpenAPI | 391 عملية / 318 مساراً، `warnings: []` (اختفت الثلاثة) |
+| غير ممكن محلياً | قياس/تحقق قاعدة البيانات (لا PostgreSQL) — يبقى في `NOT-DONE.md` |
