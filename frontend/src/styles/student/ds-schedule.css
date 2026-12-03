@@ -121,6 +121,16 @@
      section re-skins the chrome: hairline-carried course blocks, chip
      statuses, and a quieter hover (data maps do not bounce). */
 
+  /* r387 H155 — the course head had no rules: icon / title / button
+     stacked as blocks (icon tile a full-width bar). Head = flex row, icon
+     = 36px tile (matches the loading skeleton). */
+  .matrix-course-head { display: flex; align-items: center; gap: var(--sp-3); }
+  .matrix-course-icon {
+    display: grid; place-items: center; flex: none;
+    inline-size: 36px; block-size: 36px;
+    border-radius: var(--r-md);
+  }
+
   /* Course blocks: hairline frame, no elevation story. The old lift +
      glow hover belongs to surfaces you ACT on; the matrix is a map. */
   .matrix-course { border-color: var(--surface-divider); border-radius: var(--r-md); }
