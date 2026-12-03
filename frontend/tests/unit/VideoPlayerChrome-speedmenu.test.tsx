@@ -34,7 +34,7 @@ function renderChrome() {
 
 /* Open the menu and mirror the real browser's focus-after-click. */
 function openMenu() {
-  const trigger = screen.getByRole('button', { name: 'سرعة التشغيل' });
+  const trigger = screen.getByRole('button', { name: /^سرعة التشغيل/ });
   fireEvent.click(trigger);
   trigger.focus();
   const menu = screen.getByRole('menu', { name: 'سرعة التشغيل' });
