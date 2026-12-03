@@ -31,6 +31,11 @@ function StateIllustrationBlock({ name }: { name: StateIllustration }) {
     <div className="state-illustration" aria-hidden>
       {name.startsWith('art-') ? (
         <EmptyStateArt kind={name.slice(4) as EmptyStateArtKind} />
+      ) : name === 'empty-list' ? (
+        /* the generic empty (47 call sites, every role) is the house
+           mascot scene; the specific pieces (search, courses,
+           notifications, library...) keep their kit art */
+        <EmptyStateArt kind="empty" />
       ) : (
         <MkIllustration name={name as MkIllustrationName} />
       )}

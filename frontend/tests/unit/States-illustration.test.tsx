@@ -31,6 +31,12 @@ describe('EmptyState', () => {
     expect(document.querySelector('.state-illustration')).toHaveAttribute('aria-hidden');
   });
 
+  it('the generic empty-list name mounts the house mascot scene, not a kit piece', () => {
+    render(<EmptyState illustration="empty-list" title="none" />);
+    expect(document.querySelector('.state-illustration .empty-state-art')).not.toBeNull();
+    expect(document.querySelector('[data-mk-ill="empty-list"]')).toBeNull();
+  });
+
   it('the kit piece block is decorative (aria-hidden)', () => {
     render(<EmptyState illustration="empty-notifications" title="x" />);
     const block = document.querySelector('.state-illustration');
