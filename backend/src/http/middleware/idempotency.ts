@@ -27,6 +27,31 @@ import { logger } from '../../logger.js';
 export const IDEMPOTENCY_RETENTION_HOURS = 24;
 export const IDEMPOTENCY_KEY_MAX = 128;
 
+/**
+ * r389 — in-flight claim.
+ *
+ * The lookup below only sees COMPLETED requests (the response is stored
+ * after the handler finishes), so two identical requests that arrive
+ * together both missed the lookup and both executed the side effect —
+ * the exact double-submit a double-click or a client retry produces.
+ * This process-local set closes that window: the second request is
+ * answered 409 `IDEMPOTENCY_IN_PROGRESS` (the client retries after a
+ * moment and replays the stored response) instead of running the
+ * handler again.
+ *
+ * Scope: ONE process. Horizontal scaling needs a shared claim (a
+ * pending row / optimistic unique insert) — tracked in NOT-DONE.md.
+ */
+const IN_PROGRESS = new Set<string>();
+
+/** Test hook — the set is module state. */
+export function resetIdempotencyInFlight(): void {
+  IN_PROGRESS.clear();
+}
+
+/** How long a rejected duplicate should wait before retrying (seconds). */
+export const IDEMPOTENCY_RETRY_AFTER_SECONDS = 1;
+
 /** Pure helpers (exported for tests). */
 export function hashIdempotencyKey(key: string): string {
   return createHash('sha256').update(key).digest('hex');
@@ -63,6 +88,9 @@ export function idempotencyMiddleware() {
     }
     const route = routeIdentity(req);
     const keyHash = hashIdempotencyKey(key);
+    // NUL separator: userId/route/keyHash are all non-empty and cannot
+    // contain it, so distinct triples can never collide on the flattened key.
+    const scopeKey = `${userId}\u0000${route}\u0000${keyHash}`;
 
     void (async () => {
       try {
@@ -77,6 +105,27 @@ export function idempotencyMiddleware() {
       } catch (err) {
         logger.warn({ err, route }, 'idempotency: lookup failed — passing through');
       }
+
+      // A duplicate that is still executing in THIS process: refuse it
+      // rather than run the side effect twice. The refusal is not stored
+      // (it is not an answer); the client retries and replays.
+      if (IN_PROGRESS.has(scopeKey)) {
+        res.setHeader('Retry-After', String(IDEMPOTENCY_RETRY_AFTER_SECONDS));
+        res.status(409).json({
+          error: {
+            code: 'IDEMPOTENCY_IN_PROGRESS',
+            message: 'طلب مطابق قيد التنفيذ — أعد المحاولة بعد لحظة.',
+            details: { retryAfterSeconds: IDEMPOTENCY_RETRY_AFTER_SECONDS },
+          },
+        });
+        return;
+      }
+      IN_PROGRESS.add(scopeKey);
+      const release = (): void => {
+        IN_PROGRESS.delete(scopeKey);
+      };
+      res.once('finish', release);
+      res.once('close', release);
 
       // Capture the response, then store it (only 2xx/4xx — a 5xx is
       // not an answer worth replaying; the client SHOULD retry).
