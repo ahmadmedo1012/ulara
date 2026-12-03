@@ -49,6 +49,10 @@ import './styles/layout.css';
 // classes are pf-prefixed, so the placement after layout.css is
 // collision-free. CONTRACT.md is the normative doc.
 import './styles/patterns.css';
+// r389 «الإتقان الرسومي» — the graphic-system seats (atmosphere/pattern/
+// shape/divider utilities, gfx-prefixed, collision-free). After patterns
+// so the atmosphere layer composes over the shared page pattern sheet.
+import './styles/graphics-system.css';
 import './styles/plates.css';
 import './styles/notifications.css';
 import './styles/student.css';
