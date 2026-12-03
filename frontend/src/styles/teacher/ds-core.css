@@ -1534,6 +1534,16 @@
 }
 .teacher-contact { margin-block-start: var(--sp-1); color: var(--text-secondary); }
 
+/* r387 H151 — teacher profile rows. .kv-row (office location / hours) had no
+   rule: icon and text stacked as blocks. .cert-row-title (certification,
+   publication, award titles) had none either: it read as body text. The .cert-row / .publication-row
+   chrome lives in training.css, which this page never loads (icon stacked
+   over the title). */
+.kv-row { display: flex; align-items: center; gap: var(--sp-2); min-inline-size: 0; }
+.cert-row,
+.publication-row { display: flex; align-items: flex-start; gap: var(--sp-3); }
+.cert-row-title { font-weight: var(--fw-semibold); color: var(--text); overflow-wrap: anywhere; }
+
 /* r376 R2 — the join link's floor was inside @media (max-width: 640px); on a
    desktop it measured 76×20. Same control, same floor, every width. */
 .live-session-link {
