@@ -2593,6 +2593,20 @@
      validation/mutation errors with. Shared by exams moderation +
      competitions forms; consumes the status ink tokens both themes. ── */
 
+  /* r387 (lane H): the field-level half of the pair was documented
+     above but never written (the .form-error/.form-error-msg banner
+     below is the submit-level half). Same voice as the retired
+     .auth-field-error (patterns.css, d8d769d3): the mono red
+     micro-label beside its row, danger INK (AA both themes), never
+     raw --danger. */
+  .form-field-error {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-snug);
+    color: var(--danger-ink);
+  }
+
   /* ── FormField primitive (21-b, A9 P2-4) — the shared label +
      control + hint/error row the primitives/Form.tsx FormField
      renders. The error copy reuses .form-field-error above (role=alert
