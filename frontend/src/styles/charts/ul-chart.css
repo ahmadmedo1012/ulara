@@ -1,0 +1,120 @@
+/**
+ * r389 — ULChart, the calm academic chart seat.
+ *
+ * One sheet for the ULARA-native data-viz component
+ * (components/charts/ULChart.tsx): paper card ground, indigo bars,
+ * the ONE amber highlight, hairline grid, Arabic axis labels.
+ * Every colour/size/duration value is a token — the design gates
+ * see zero literals. Dark parity rides the token cascade.
+ */
+
+.ul-chart {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border-faint);
+  border-radius: var(--r-xl);
+  padding: var(--sp-5);
+}
+
+.ul-chart-title {
+  margin: 0 0 var(--sp-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.ul-chart-svg {
+  display: block;
+  inline-size: 100%;
+  height: auto;
+}
+
+/* axis label + grid caption text (Arabic, calm muted tier) */
+.ul-chart-label {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  fill: var(--chart-text);
+}
+
+.ul-chart-value {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xxs);
+  font-weight: var(--fw-semibold);
+  fill: var(--chart-text);
+}
+
+.ul-chart-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+
+.ul-chart-axis {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+/* the bars — indigo ink; the highlighted one re-seats to amber.
+   Entrance: rise once, on the ambient register. */
+.ul-chart-bar {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ul-chart-rise var(--motion-duration-reveal) var(--ease-out) both;
+}
+
+.ul-chart-bar--highlight {
+  fill: var(--gold);
+}
+
+/* the trend thread — deep-amber ink over the same values.
+   Dash math runs in path-length units: the TSX path carries the
+   pathLength="1" attribute, so dasharray 1 == the whole line. */
+.ul-chart-line {
+  fill: none;
+  stroke: var(--gold-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ul-chart-ink var(--motion-duration-reveal)
+    var(--motion-ease-standard) both;
+}
+
+.ul-chart-caption {
+  margin: var(--sp-3) 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-muted);
+}
+
+@keyframes ul-chart-rise {
+  from {
+    transform: scaleY(0.04);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ul-chart-ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ul-chart-bar,
+  .ul-chart-line {
+    animation: none;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+}

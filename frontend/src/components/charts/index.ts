@@ -6,3 +6,5 @@
  */
 export { ChartFrame } from './ChartFrame';
 export type { ChartFrameProps, ChartTable } from './ChartFrame';
+export { ULChart } from './ULChart';
+export type { ULChartDatum, ULChartProps } from './ULChart';
