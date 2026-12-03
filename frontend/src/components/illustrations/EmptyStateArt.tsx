@@ -20,9 +20,15 @@
  *
  * Contract (the mk-ill rules, kept):
  * · colours ONLY via the kit's CSS custom-property bindings
- *   (var(--ill-*)/var(--accent)/var(--gold)/var(--neutral-100)) —
- *   light/dark/prefers-contrast adaptation is the token cascade; no
- *   theme listener, no raw colour anywhere.
+ * (var(--ill-*)/var(--accent)/var(--gold*)/var(--neutral-*)) —
+ * light/dark/prefers-contrast adaptation is the token cascade; no
+ * theme listener, no raw colour anywhere. Quiet structure (ghost
+ * rows, the slipped sheet) paints the ink at LOW ALPHA rather than a
+ * paper step — ink and paper invert together, so the echo reads in
+ * BOTH themes (a paper-step ghost row collapses onto the dark paper
+ * fill; r389 closes that parity gap here). Marks on gold surfaces
+ * use the achievement idiom (GOLD_SOFT ground + GOLD_INK marks) —
+ * that pair inverts together too.
  * · decorative BY DEFAULT (aria-hidden). Passing `title` promotes the
  *   scene to role="img" with that Arabic string as its name — a
  *   role="img" without a name is a contract violation, so `title` is
@@ -39,10 +45,11 @@ import type { ReactNode } from 'react';
 import {
   dotted,
   GOLD,
+  GOLD_INK,
+  GOLD_SOFT,
   ILL_PAPER,
   ILL_STROKE,
   IllSvg,
-  NEUTRAL_100,
 } from './pieces/shell';
 import '../../styles/illustrations/empty-state-art.css';
 
@@ -75,10 +82,14 @@ function Mascot(): ReactNode {
       {/* paper eyes */}
       <circle cx="-4" cy="-2" r="1.8" fill={ILL_PAPER} />
       <circle cx="4" cy="-2" r="1.8" fill={ILL_PAPER} />
-      {/* the amber sparkle it earned */}
+      {/* the amber sparkle it earned — outlined in the body's own ink
+          so it separates from the drop in both themes */}
       <path
         d="M9-16l1.1 2.9L13-12l-2.9 1.1L9-8l-1.1-2.9L5-12l2.9-1.1z"
         fill={GOLD}
+        stroke={ILL_STROKE}
+        strokeWidth="1"
+        strokeLinejoin="round"
       />
     </g>
   );
@@ -100,10 +111,11 @@ function EmptyScene({ mascot }: { mascot: boolean }): ReactNode {
         stroke={ILL_STROKE}
         strokeWidth="2"
       />
-      {/* ghost rows — the quiet structure */}
-      <rect x="72" y="52" width="56" height="10" fill={NEUTRAL_100} />
-      <rect x="64" y="74" width="72" height="10" fill={NEUTRAL_100} />
-      <rect x="72" y="96" width="56" height="10" fill={NEUTRAL_100} />
+      {/* ghost rows — the quiet structure (ink at low alpha: reads in
+          both themes, unlike a paper step) */}
+      <rect x="72" y="52" width="56" height="10" fill={ILL_STROKE} fillOpacity="0.16" />
+      <rect x="64" y="74" width="72" height="10" fill={ILL_STROKE} fillOpacity="0.16" />
+      <rect x="72" y="96" width="56" height="10" fill={ILL_STROKE} fillOpacity="0.16" />
       {/* the dotted slot where the first entry lands — the mascot stands in it */}
       <rect
         x="60"
@@ -133,10 +145,12 @@ function ErrorScene({ mascot }: { mascot: boolean }): ReactNode {
           <Mascot />
         </g>
       )}
-      {/* the slipped sheet behind — it slides out past the page's edge */}
+      {/* the slipped sheet behind — it slides out past the page's edge
+          (ink at low alpha, the same two-theme echo as the ghost rows) */}
       <path
         d="M74 62 156 54 160 152 78 160Z"
-        fill={NEUTRAL_100}
+        fill={ILL_STROKE}
+        fillOpacity="0.16"
         stroke={ILL_STROKE}
         strokeWidth="2"
       />
@@ -174,10 +188,20 @@ function ErrorScene({ mascot }: { mascot: boolean }): ReactNode {
         strokeWidth="2"
         strokeLinecap="round"
       />
-      {/* the amber alert tab with its ink exclamation */}
-      <rect x="66" y="56" width="26" height="15" fill={GOLD} />
-      <rect x="78" y="59" width="3" height="6" fill={ILL_STROKE} />
-      <rect x="78" y="67" width="3" height="2" fill={ILL_STROKE} />
+      {/* the amber alert tab — the achievement idiom (GOLD_SOFT ground
+          + GOLD_INK marks) so the exclamation reads on the tab in BOTH
+          themes */}
+      <rect
+        x="66"
+        y="56"
+        width="26"
+        height="15"
+        fill={GOLD_SOFT}
+        stroke={GOLD_INK}
+        strokeWidth="1.5"
+      />
+      <rect x="78" y="59" width="3" height="6" fill={GOLD_INK} />
+      <rect x="78" y="67" width="3" height="2" fill={GOLD_INK} />
     </>
   );
 }
@@ -204,9 +228,11 @@ function OfflineScene({ mascot }: { mascot: boolean }): ReactNode {
         fill="none"
         {...dotted(ILL_STROKE, '0.8')}
       />
+      {/* the deep-amber slash — a MEANINGFUL mark, so it takes the
+          legible amber tier (4.6:1 light · ~8:1 dark on the paper) */}
       <path
         d="M84 122l32-12"
-        stroke={GOLD}
+        stroke={GOLD_INK}
         strokeWidth="4"
         strokeLinecap="round"
       />

@@ -24,3 +24,4 @@ Branch `wip/r389-B` (worktree `ulara-wsB`). One line per push:
 - EmptyStateArt's `error` kind is an in-product empty/error STATE
   composition, not the standalone 404 page art (that stays Sub-agent
   A's lane) — no overlap.
+- (fix) — slice 3b: dark-parity audit of the three compositions (raster-verified light+dark) — `frontend/src/components/illustrations/EmptyStateArt.tsx`: ghost rows + slipped sheet now paint ink at 0.16 alpha (a paper-step row collapsed onto the dark paper fill), alert tab re-seated to the achievement idiom (GOLD_SOFT ground + GOLD_INK marks — ink-on-amber was ~1.3:1 in dark), the offline slash moved to the legible GOLD_INK tier (meaningful mark), mascot sparkle outlined in the body ink — NEXT: (B-lane queue) role-page headers/avatars/badges, shell graphics, dark-parity pass, mobile art parity
