@@ -24,7 +24,7 @@ export default function NotFoundPage() {
   usePageTitle('الصفحة غير موجودة');
   return (
     <PublicShell>
-      <div className="p369-t5">
+      <div className="p369-t5 p369-t5-err">
         <span className="sr-only">خطأ 404.</span>
         <div className="p369-notfound-ill" aria-hidden="true">
           <Illustration name="not-found" />
