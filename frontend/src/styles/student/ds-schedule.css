@@ -154,6 +154,12 @@
     .matrix-cells { grid-template-columns: minmax(0, 1fr); }
   }
 
+  /* r387 H158 — the status key had no rules: five stacked lines, dots
+     collapsed (empty inline spans). Wrapping row, 8px round dots. */
+  .matrix-legend { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; }
+  .matrix-legend-item { display: inline-block; font-size: var(--fs-sm); color: var(--text-secondary); }
+  .matrix-legend-dot { display: inline-block; vertical-align: middle; margin-inline-end: var(--sp-1-5); inline-size: var(--sp-2); block-size: var(--sp-2); border-radius: var(--r-full); }
+
   /* Course blocks: hairline frame, no elevation story. The old lift +
      glow hover belongs to surfaces you ACT on; the matrix is a map. */
   .matrix-course { border-color: var(--surface-divider); border-radius: var(--r-md); }
