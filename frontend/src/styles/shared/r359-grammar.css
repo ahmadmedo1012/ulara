@@ -364,9 +364,15 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
 /* the reference's row-action register: the LAST cell carries the
    inline-end arrow that slides in on hover (mechanical, 160ms) */
 .sg-table .sg-row-go {
+  /* inline-flex gives the span a real box: without it the base reset's
+     `svg { display: block; max-width: 100% }` clamps the block svg to
+     the 0-width inline span and the arrow never paints (r387 H100). */
+  display: inline-flex;
+  align-items: center;
   color: var(--text-secondary);
   transition: transform var(--t-micro) var(--ease), color var(--t-micro) var(--ease);
 }
+.sg-table .sg-row-go svg { max-width: none; }
 .sg-table tbody tr:hover .sg-row-go { color: var(--accent); transform: var(--sg-go-nudge, translateX(-3px)); }
 html[dir='rtl'] .sg-table tbody tr:hover .sg-row-go { transform: translateX(3px); }
 
