@@ -967,6 +967,78 @@
 
 /* ── Content page: de-inlined identity card ────────────────── */
 
+/* r387 (lane H): the content-page classes were documented here and in
+   the TSX but never written (zero rules at every commit). The two
+   keyframes below (owner-swatch-in / owner-card-rise) were orphaned —
+   shipped with no consumer. Recipes from this sheet's own comments:
+   the lead is the section's quiet reading voice; the brand notice is
+   the surface-2 well; swatches are hairline cards on a filling grid,
+   the chip keeps its hairline (the pale #a3c9ff stays readable on
+   cream), the hex rides mono as displayed DATA; the settle/rise are
+   the page's authored one-shot moments on the shared stagger grammar
+   (the .owner-row-in precedent above). */
+.owner-card-lead {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
+  line-height: var(--lh-base);
+}
+
+.owner-card-settle {
+  animation: owner-card-rise var(--motion-duration-medium) var(--motion-ease-decelerate) backwards;
+}
+
+.owner-brand-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  line-height: var(--lh-base);
+}
+.owner-brand-notice svg { flex: none; margin-block-start: var(--sp-0-5); }
+
+.owner-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--sp-3);
+}
+.owner-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  min-inline-size: 0;
+  animation: owner-swatch-in var(--motion-duration-medium) var(--motion-ease-decelerate) backwards;
+  animation-delay: calc(
+    var(--motion-stagger-step) * min(var(--swatch-i, 0), var(--motion-stagger-cap))
+  );
+}
+.owner-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.owner-swatch-chip {
+  inline-size: var(--sp-8);
+  block-size: var(--sp-8);
+  flex: none;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--rule);
+}
+.owner-swatch-hex {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
 /* Brand chip — the raw hex on it is displayed DATA (see the TSX
    docblock); the hairline keeps the pale chip (#a3c9ff) readable on
    cream. The one-shot settle is the page's authored moment. */
