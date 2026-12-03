@@ -1099,7 +1099,7 @@ export default function PdfViewer({ src, title, fill = true, controlRef, onPageC
         {thumbsOpen && doc && !loading && !error && (
           <PdfThumbnails doc={doc.pdf} page={page} onJump={setPage} />
         )}
-        <div className="pdf-canvas-wrap" ref={containerRef}>
+        <div className="pdf-canvas-wrap" ref={containerRef} tabIndex={0} role="region" aria-label="صفحات المستند">
         {loading && (
           <>
             <PdfPageSkeleton />
