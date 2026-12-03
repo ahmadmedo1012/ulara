@@ -644,7 +644,7 @@ export function OwnerInstitutionsPage() {
                       : onRestoreAdmin(institution, admin)
                   }
                 >
-                  <Icon icon={admin.isActive ? Ban : RotateCcw} size={12} />
+                  <Icon icon={admin.isActive ? Ban : RotateCcw} size={16} />
                   {admin.isActive ? 'إلغاء العضوية' : 'استعادة'}
                 </button>
               </li>

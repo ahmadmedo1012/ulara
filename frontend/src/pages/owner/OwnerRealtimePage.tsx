@@ -150,7 +150,7 @@ export function OwnerRealtimePage() {
                     if (alerts.isError) void alerts.refetch();
                   }}
                 >
-                  <Icon icon={RefreshCw} size={12} />
+                  <Icon icon={RefreshCw} size={16} />
                   إعادة المحاولة
                 </button>
               )}

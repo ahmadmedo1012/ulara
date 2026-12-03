@@ -210,7 +210,7 @@ export function OwnerAlertsPage() {
             description="كل أنظمة المنصّة تعمل بشكل طبيعيّ — تابع آخر العمليّات من سجلّ النشاط."
             action={(
               <Link to="/owner/activity" className="btn ghost sm">
-                <Icon icon={Activity} size={12} />
+                <Icon icon={Activity} size={16} />
                 استعراض سجلّ النشاط
               </Link>
             )}
@@ -262,7 +262,7 @@ export function OwnerAlertsPage() {
                         onClick={() => resolve(alert.id)}
                         disabled={resolveAlert.isPending}
                       >
-                        <Icon icon={RefreshCw} size={12} />
+                        <Icon icon={RefreshCw} size={16} />
                         إعادة المحاولة
                       </button>
                     </div>

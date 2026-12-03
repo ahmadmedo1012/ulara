@@ -223,7 +223,7 @@ export function OwnerSystemPage() {
               onClick={() => void sys.refetch()}
               disabled={sys.isFetching}
             >
-              <Icon icon={RefreshCw} size={12} />
+              <Icon icon={RefreshCw} size={16} />
               {sys.isFetching ? 'جارٍ التحديث…' : 'تحديث'}
             </button>
           </>

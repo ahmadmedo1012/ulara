@@ -406,7 +406,7 @@ export function OwnerDashboardPage() {
       <span className="status-text">تعذّر جلب حالة التنبيهات</span>
       <div className="owner-live-tools">
         <button type="button" className="btn ghost sm" onClick={() => alertsQuery.refetch()}>
-          <Icon icon={RefreshCw} size={12} />
+          <Icon icon={RefreshCw} size={16} />
           إعادة المحاولة
         </button>
       </div>

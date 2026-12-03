@@ -290,7 +290,7 @@ export function OwnerActivityPage() {
               description=""
               action={filter === 'all' && (
                 <button type="button" className="btn ghost sm" onClick={() => activity.refetch()}>
-                  <Icon icon={RefreshCw} size={12} />
+                  <Icon icon={RefreshCw} size={16} />
                   تحديث السجلّ
                 </button>
               )}
@@ -333,7 +333,7 @@ export function OwnerActivityPage() {
                         aria-expanded={expanded === event.id}
                         onClick={() => setExpanded(expanded === event.id ? null : event.id)}
                       >
-                        <Icon icon={ChevronDown} size={12} className="owner-detail-chevron" />
+                        <Icon icon={ChevronDown} size={16} className="owner-detail-chevron" />
                         {expanded === event.id ? 'إخفاء التفاصيل' : 'عرض التفاصيل'}
                       </button>
                     )}

@@ -308,7 +308,7 @@ export default function FeedbackInboxPage() {
         )}
 
         <p className="inv-note">
-          <Icon icon={MessageSquarePlus} size={12} /> الودجت العائم على كل شاشة مسجّل الدخول هو مصدر هذه التقارير.
+          <Icon icon={MessageSquarePlus} size={16} /> الودجت العائم على كل شاشة مسجّل الدخول هو مصدر هذه التقارير.
         </p>
       </SheetSection>
 
