@@ -498,8 +498,10 @@ describe('ResearchReviewPage — the margin-notes thread and the external link',
     render(page(<ResearchReviewPage />));
 
     // Desktop preselection needs matchMedia ≥921 — select explicitly
-    // (the queue row's accessible name is «title — status»).
-    fireEvent.click(screen.getByRole('button', { name: 'تحليل أداء قواعد البيانات الموزعة — بانتظار التقييم' }));
+    // (the queue row's accessible name is derived from its content: title + status).
+    fireEvent.click(screen.getByRole('button', {
+      name: (n) => n.includes('تحليل أداء قواعد البيانات الموزعة') && n.includes('بانتظار التقييم'),
+    }));
     await screen.findByRole('heading', { name: /ملاحظات على البحث/ });
 
     const notes = document.querySelector('.rs-work-notes');
