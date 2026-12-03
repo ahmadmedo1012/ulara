@@ -1363,13 +1363,6 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   overflow: hidden;
 }
 
-.w369-cta-mascot { animation: w369-bob var(--motion-duration-ambient) var(--ease-out) infinite; }
-
-@keyframes w369-bob {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-8px) rotate(3deg); }
-}
-
 .w369-cta-title { font-size: var(--fs-display-lg); }
 .w369-cta .w369-lead { margin-block-start: var(--sp-3); text-align: center; }
 
@@ -1573,8 +1566,7 @@ html:not([data-theme='dark']) .w369-footer {
 /* ── reduced motion: everything resolves to its end state ─────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .w369-marquee-track,
-  .w369-cta-mascot {
+  .w369-marquee-track {
     animation: none;
   }
   .w369-band-body[data-reveal='pending'] {
