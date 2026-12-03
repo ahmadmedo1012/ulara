@@ -409,7 +409,7 @@ function RosterSortControl({ sort, onCycle }: {
             {o.label}
             {active && (
               <span className="hr-sort-glyph" aria-hidden="true">
-                <Icon icon={sort!.dir === 'asc' ? ChevronUp : ChevronDown} size={12} />
+                <Icon icon={sort!.dir === 'asc' ? ChevronUp : ChevronDown} size={16} />
               </span>
             )}
           </button>
@@ -1615,7 +1615,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
                 onClick={() => void onSubmit()}
                 disabled={pending}
               >
-                <Icon icon={RefreshCw} size={12} /> إعادة المحاولة
+                <Icon icon={RefreshCw} size={16} /> إعادة المحاولة
               </button>
             </div>
           )}

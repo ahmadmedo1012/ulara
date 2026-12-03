@@ -256,8 +256,8 @@ function LabRow({ lab }: { lab: VirtualLab }) {
       </span>
       <span className="tq-row-actions">
         <Link to="/student/labs" className="btn ghost sm">
-          <Icon icon={ExternalLink} size={12} /> معاينة كطالب
-          <Icon icon={ChevronLeft} size={12} />
+          <Icon icon={ExternalLink} size={16} /> معاينة كطالب
+          <Icon icon={ChevronLeft} size={16} />
         </Link>
       </span>
     </div>
