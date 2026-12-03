@@ -59,3 +59,12 @@ gradient on an exact-size tile, so edges meet seamlessly from 280→2560px.
 content, names, or history). No verbatim third-party source file is used inside
 `frontend/` / `apps/` product code. Reference measurements and crops live ONLY in
 `/tmp/r389-ref/`, never committed.
+
+## Band seams and per-tint grounds (S1/S2, landing)
+
+`.w369-band::after` carries, edge to edge: a 1px ruled hairline (12%/88% fade), a repeat-x
+sine thread (`--gfx-seam-wave`, odd bands) or wide arc (`--gfx-seam-curve`, even bands) on an
+exact `--sp-12` × `--shape-divider-h` tile, then one pattern per tint (violet/leaf dot, teal
+wave, coral hatch, sky paper). All are repeating-gradient constructions on the existing tokens;
+nothing traced. The band ground moved from a column-width box background into the full-bleed
+`::before` stack so no side seam shows.

@@ -81,6 +81,9 @@
   --shape-arch: 50% 50% 50% 50% / 64% 64% 36% 36%;
   --shape-lens: 100% 0 100% 0;
   --shape-octagram: polygon(50% 0%, 61% 18%, 82% 18%, 82% 39%, 100% 50%, 82% 61%, 82% 82%, 61% 82%, 50% 100%, 39% 82%, 18% 82%, 18% 61%, 0% 50%, 18% 39%, 18% 18%, 39% 18%);
+  --gfx-seam-rule: linear-gradient(90deg, transparent, color-mix(in oklch, var(--text) 14%, transparent) 12%, color-mix(in oklch, var(--text) 14%, transparent) 88%, transparent);
+  --gfx-seam-wave: radial-gradient(56% 100% at 50% 0%, transparent 58%, color-mix(in oklch, var(--text) 9%, transparent) 59%, transparent 61%);
+  --gfx-seam-curve: radial-gradient(70% 100% at 50% 0%, transparent 66%, color-mix(in oklch, var(--text) 8%, transparent) 67%, transparent 70%);
   --shape-divider-h: clamp(var(--sp-10), 6vw, var(--sp-11));
 
   /* ── motion seats (from motion tokens only) ───────────────────── */
@@ -200,23 +203,34 @@
 /* data-tint), a fading ruled-paper texture and nothing that competes */
 /* with copy. Pseudo-elements only: zero markup, zero layout shift.   */
 
-.w369-band { --gfx-band-ground: var(--bg); background: var(--gfx-band-ground); }
-.w369-band[data-tint='violet'] { --gfx-band-ground: var(--grad-band-violet); }
-.w369-band[data-tint='teal'] { --gfx-band-ground: var(--grad-band-teal); }
-.w369-band[data-tint='coral'] { --gfx-band-ground: var(--grad-band-coral); }
-.w369-band[data-tint='sky'] { --gfx-band-ground: var(--grad-band-sky); }
-.w369-band[data-tint='leaf'] { --gfx-band-ground: var(--grad-band-leaf); }
+/* r389 S1/S2 · the band box is column-width, so a box background left a  */
+/* visible side seam against the full-bleed wash. The ground now rides the */
+/* full-bleed ::before stack (see r369.css) through --gfx-band-ground; the */
+/* ::after carries ONE pattern per tint plus the seam construction, both   */
+/* edge to edge, pseudo-only (no markup, no layout shift).                */
+
+.w369-band { --gfx-band-ground: var(--bg); --gfx-band-pattern: var(--pattern-paper); --gfx-band-pattern-size: var(--pattern-size-paper); --gfx-seam: var(--gfx-seam-wave); }
+.w369-band[data-tint='violet'] { --gfx-band-ground: var(--grad-band-violet); --gfx-band-pattern: var(--pattern-dot); --gfx-band-pattern-size: var(--pattern-size-dot); }
+.w369-band[data-tint='teal'] { --gfx-band-ground: var(--grad-band-teal); --gfx-band-pattern: var(--pattern-wave); --gfx-band-pattern-size: var(--pattern-size-wave); }
+.w369-band[data-tint='coral'] { --gfx-band-ground: var(--grad-band-coral); --gfx-band-pattern: var(--pattern-hatch); --gfx-band-pattern-size: var(--pattern-size-hatch); }
+.w369-band[data-tint='sky'] { --gfx-band-ground: var(--grad-band-sky); --gfx-band-pattern: var(--pattern-paper); --gfx-band-pattern-size: var(--pattern-size-paper); }
+.w369-band[data-tint='leaf'] { --gfx-band-ground: var(--grad-band-leaf); --gfx-band-pattern: var(--pattern-dot); --gfx-band-pattern-size: var(--pattern-size-dot); }
+.w369-band:nth-of-type(even) { --gfx-seam: var(--gfx-seam-curve); }
 .w369-band::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
   z-index: -1;
   pointer-events: none;
-  background-image: var(--pattern-paper);
-  opacity: var(--pattern-opacity-soft);
-  -webkit-mask-image: linear-gradient(180deg, transparent, black 16%, black 84%, transparent);
-  mask-image: linear-gradient(180deg, transparent, black 16%, black 84%, transparent);
+  background-image: var(--gfx-seam-rule), var(--gfx-seam), var(--gfx-band-pattern);
+  background-size: 100% 1px, var(--sp-12) var(--shape-divider-h), var(--gfx-band-pattern-size);
+  background-position: 0 0, 0 0, 0 0;
+  background-repeat: no-repeat, repeat-x, repeat;
 }
+/* the seam is drawn by ::after (full-bleed hairline + sine/arc thread), so the
+ * column-width 1px border the bands used to carry gives way to it */
+.w369-band + .w369-band { border-block-start: 0; }
 
 .w369-hero::after {
   content: '';
