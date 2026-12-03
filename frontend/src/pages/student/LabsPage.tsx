@@ -154,7 +154,7 @@ export default function LabsPage() {
     <PageFrame width="default">
       {!activeLab ? (
         <>
-          <PageHeader
+          <PageHeader icon={FlaskConical}
             eyebrow="طلاب الجامعة"
             title="المعامل الافتراضية"
             description={

@@ -8,7 +8,7 @@
  */
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Plus, UserPlus } from 'lucide-react';
 import { PageFrame, PageHeader, KpiBand } from '../../components/patterns';
 import { toast } from '../../lib/toast';
 import { formatDate } from '../../utils/numbers';
@@ -188,7 +188,7 @@ export function InstitutionPositionsPage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={UserPlus}
         title="المناصب والتعيينات"
         eyebrow="مساحة العمل المؤسسية"
         description="دليل المناصب القانونية وتعيين شاغليها — المسمى الرسمي، نطاق الوحدة، جهة التعيين، ومرجع القرار. المسمى المؤسسي مستقل عن الرتبة الأكاديمية ودور المنصة."
@@ -351,7 +351,7 @@ export function InstitutionAppointmentDetailPage() {
 
   return (
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={UserPlus}
         title={a ? (a.position?.titleAr ?? 'سجل تعيين') : 'سجل تعيين'}
         eyebrow="المناصب والتعيينات"
         description="السجل الكامل للتعيين — الحامل، المنصب القانوني، نطاق الوحدة، مراجع القرار، ومدة الشغل."

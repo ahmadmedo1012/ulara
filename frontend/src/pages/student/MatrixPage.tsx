@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Play, AlertCircle, Sparkles, ArrowLeft, Bot, ClipboardCheck,
+  Play, AlertCircle, Sparkles, ArrowLeft, Bot, ClipboardCheck, LayoutGrid
 } from 'lucide-react';
 import { Badge } from '../../components/primitives';
 import { ErrorState, Skeleton } from '../../components/primitives/States';
@@ -169,7 +169,7 @@ export default function MatrixPage() {
   return (
     <div className="r319s-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={LayoutGrid}
         eyebrow="طلاب الجامعة"
         title="المصفوفة التعليمية"
         description={

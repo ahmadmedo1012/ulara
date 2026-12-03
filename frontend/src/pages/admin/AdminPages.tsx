@@ -750,7 +750,7 @@ export function AdminFacultiesPage() {
   if (isPending) {
     return (
       <div className="page r305ao">
-        <PatternsPageHeader
+        <PatternsPageHeader icon={Building2}
           eyebrow="إدارة المؤسسة"
           title="الكلّيّات والأقسام"
           /* r351 A2 (Q3): header description retired — the roster explains itself. */
@@ -772,7 +772,7 @@ export function AdminFacultiesPage() {
   if (isError || !data) {
     return (
       <div className="page r305ao">
-        <PatternsPageHeader
+        <PatternsPageHeader icon={Building2}
           eyebrow="إدارة المؤسسة"
           title="الكلّيّات والأقسام"
           /* r351 A2 (Q3): header description retired — the roster explains itself. */
@@ -813,7 +813,7 @@ export function AdminFacultiesPage() {
 
   return (
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Building2}
         eyebrow="إدارة المؤسسة"
         title="الكلّيّات والأقسام"
         /* r351 A2 (Q3): header description retired — the roster explains itself. */
@@ -1170,7 +1170,7 @@ export function AdminReportsPage() {
   if (isPending) {
     return (
       <div className="page r305ao">
-        <PatternsPageHeader
+        <PatternsPageHeader icon={FileText}
           eyebrow="إدارة المؤسسة"
           title="التقارير المؤسسية"
           /* r351 A2 (Q3): header description retired — the KPI band explains the page. */
@@ -1191,7 +1191,7 @@ export function AdminReportsPage() {
   if (isError || !data) {
     return (
       <div className="page r305ao">
-        <PatternsPageHeader
+        <PatternsPageHeader icon={FileText}
           eyebrow="إدارة المؤسسة"
           title="التقارير المؤسسية"
           /* r351 A2 (Q3): header description retired — the KPI band explains the page. */
@@ -1269,7 +1269,7 @@ export function AdminReportsPage() {
 
   return (
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={FileText}
         eyebrow="إدارة المؤسسة"
         title="التقارير المؤسسية"
         /* r351 A2 (Q3): header description retired — the KPI band explains the page. */
@@ -1802,7 +1802,7 @@ export function AdminCoursesPage() {
 
   return (
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={BookOpen}
         eyebrow="إدارة المؤسسة"
         title="إدارة المقرّرات"
         /* r351 A2 (Q3): header description trimmed — the counted total

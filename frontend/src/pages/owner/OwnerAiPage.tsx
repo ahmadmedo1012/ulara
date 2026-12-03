@@ -174,7 +174,7 @@ export function OwnerAiPage() {
     /* r305-A8 «ds»: page-root marker — the scoped sheet keys every
        rule off .r305ao; the provider badge stays the r160 honest read. */
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Sparkles}
         title="مركز الذكاء الاصطناعيّ"
         eyebrow="مالك المنصّة"
         description="مراقبة استخدام وأداء خدمات الذكاء الاصطناعيّ"

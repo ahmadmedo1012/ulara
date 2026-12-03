@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   User, Mail, GraduationCap, BookOpen, Award, ExternalLink,
-  CheckCircle2, AlertCircle, Trophy, Hash, UserCog, type LucideIcon,
+  CheckCircle2, AlertCircle, Trophy, Hash, UserCog, type LucideIcon, UserRound
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ProgressBar, UserAvatar, Tabs } from '../../components/primitives';
@@ -184,7 +184,7 @@ export default function ProfilePage() {
   return (
     <div className="r319s-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={UserRound}
         eyebrow="طلاب الجامعة"
         title="ملفي الشخصي"
         description="معلوماتك الأكاديمية، حساباتك العلمية، وإنجازاتك في المنصة."

@@ -16,7 +16,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ShieldCheck, GraduationCap, Award, ChevronRight, CheckCircle2,
   AlertCircle, Sparkles, Briefcase, Building2, Users, Crown, BookOpen,
-  X,
+  X, Presentation, UserRound
 } from 'lucide-react';
 import { Card, UserAvatar, AlertRow, FormField } from '../../components/primitives';
 import { StatStrip } from '../../components/primitives/Ledger';
@@ -356,7 +356,7 @@ export function AdminTeachersPage() {
   return (
     <div className="r305ao">
     <PageFrame width="wide">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Presentation}
         eyebrow="إدارة المؤسسة"
         title="إدارة الأساتذة"
         description="توثيق الملفات الأكاديمية واقتراح المقرّرات الأنسب لكل أستاذ بناء على تخصصه ودرجته العلمية وشهاداته."
@@ -1095,7 +1095,7 @@ export function AdminPermissionsPage() {
           * meta line carries the role + email facts. R359 (A3): the
           * masthead joins the family header (eyebrow + the pf
           * register) — the ReactNode-title primitives twin retires. */}
-      <PatternsPageHeader
+      <PatternsPageHeader icon={UserRound}
         eyebrow="إدارة المؤسسة"
         title={`${data.user.firstName} ${data.user.lastName}`}
         description="إدارة صلاحيات هذا المستخدم: الدور الافتراضي، والاستثناءات اليدوية، والنطاق."

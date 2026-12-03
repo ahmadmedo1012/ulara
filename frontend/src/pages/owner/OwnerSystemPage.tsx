@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, RefreshCw, CheckCircle2, ChevronDown } from 'lucide-react';
+import { AlertTriangle, RefreshCw, CheckCircle2, ChevronDown, Server } from 'lucide-react';
 import { Badge, AlertRow } from '../../components/primitives';
 import { StatStrip } from '../../components/primitives/Ledger';
 /* R359 (W2-e): the console rides the sheet grammar — the patterns
@@ -193,7 +193,7 @@ export function OwnerSystemPage() {
        every rule off .r305ao (stack fields, error entries, meters,
        health rows all live under it). */
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Server}
         title="النظام والتشغيل"
         eyebrow="مالك المنصّة"
         /* R341 D11: the [07] nav-order gutter numeral (OWNER_NAV

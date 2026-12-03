@@ -12,6 +12,7 @@ import {
   InstStates, InstSelect, type InstColumn, type InstField,
   type InstFormValues,
 } from './scaffold';
+import { Wrench } from 'lucide-react';
 import { KpiBand } from '../../components/patterns';
 import {
   useEquipment, useFacilities, useFacility, useMyCapabilities,
@@ -149,7 +150,7 @@ export function InstitutionFacilitiesPage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={Wrench}
         title="المعامل والورش والموارد"
         eyebrow="مساحة العمل المؤسسية"
         description="المنشآت المادية — معامل وورش وقاعات تدريب عملي — وأجهزتها ومعداتها، وأوامر الصيانة، والحجوزات، وسجلات السلامة. مستقلة عن المعامل الافتراضية في منصة التعلم."
@@ -441,7 +442,7 @@ export function InstitutionFacilityDetailPage() {
 
   return (
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={Wrench}
         title={facility?.nameAr ?? 'تفاصيل المنشأة'}
         eyebrow="المعامل والموارد"
         description={facility ? FACILITY_TYPE_LABELS[facility.type] : undefined}

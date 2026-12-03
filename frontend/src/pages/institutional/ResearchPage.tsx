@@ -13,6 +13,7 @@ import {
   InstSection, InstStates, InstSelect, type InstColumn,
   type InstField, type InstFormValues,
 } from './scaffold';
+import { Microscope } from 'lucide-react';
 import { formatPctValue } from '../../utils/numbers';
 import { KpiBand } from '../../components/patterns';
 import {
@@ -159,7 +160,7 @@ export function InstitutionResearchPage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={Microscope}
         title="البحث العلمي المؤسسي"
         eyebrow="مساحة العمل المؤسسية"
         description="مشاريع مراكز ووحدات البحث وفرقها (الباحث الرئيس والأعضاء ونسب التفرغ)، ومخرجاتها من منشورات وبراءات ونماذج أولية — إلى جانب دورة بحوث المنصة القائمة لا بديلًا عنها."
@@ -315,7 +316,7 @@ export function InstitutionResearchDetailPage() {
 
   return (
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={Microscope}
         title={project?.titleAr ?? 'المشروع البحثي'}
         eyebrow="البحث العلمي المؤسسي"
         description={project ? `${project.field ?? ''}${project.orgUnit ? ` · ${project.orgUnit.nameAr}` : ''}` : undefined}

@@ -215,7 +215,7 @@ export default function StudentCoursesPage() {
   return (
     <div className="r319s-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={BookOpen}
         eyebrow="طلاب الجامعة"
         title="مقرّراتي الدراسية"
         description="جميع المقرّرات التي سجّلت فيها هذا الفصل، مع تقدّمك في كل واحد منها."

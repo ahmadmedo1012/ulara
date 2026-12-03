@@ -1,4 +1,4 @@
-import { CheckCircle2, Activity, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Activity, RefreshCw, Bell } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -147,7 +147,7 @@ export function OwnerAlertsPage() {
     /* r305-A8 «ds»: page-root marker — severity cards, tones and
        states all key off the scoped sheet's .r305ao selector. */
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Bell}
         title="التنبيهات التشغيليّة"
         eyebrow="مالك المنصّة"
         description="إدارة ومراقبة التنبيهات والحوادث التشغيليّة — مباشرة من سجلّ المنصّة."

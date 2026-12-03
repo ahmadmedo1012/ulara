@@ -19,6 +19,7 @@ import {
   InstFormDialog, InstSection, InstStates, type InstField,
   type InstFormValues,
 } from './scaffold';
+import { UsersRound } from 'lucide-react';
 import { StatusFlag } from '../../components/institutional/kit';
 import { DataSheet, SheetEmpty } from '../../components/patterns';
 import { formatInt } from '../../utils/numbers';
@@ -199,7 +200,7 @@ export function InstitutionCouncilDetailPage() {
 
   return (
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={UsersRound}
         title={council?.nameAr ?? 'تفاصيل المجلس'}
         eyebrow="المجالس واللجان"
         description={council ? COUNCIL_TYPE_LABELS[council.type] : undefined}
@@ -555,7 +556,7 @@ export function InstitutionMeetingDetailPage() {
 
   return (
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={UsersRound}
         title={`اجتماع ${council?.nameAr ?? 'المجلس'}${meeting?.meeting.seqNumber ? ` — رقم ${formatInt(meeting.meeting.seqNumber)}` : ''}`}
         eyebrow="المجالس واللجان"
         description={meeting ? `${formatDate(meeting.meeting.scheduledAt)}${meeting.meeting.location ? ` · ${meeting.meeting.location}` : ''}` : undefined}

@@ -286,7 +286,7 @@ export function InstitutionOrganizationPage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={Network}
         title="الهيكل التنظيمي"
         eyebrow="مساحة العمل المؤسسية"
         description="الهرم الفعلي لمؤسستك — كليات وأقسام علمية ومعاهد ومراكز بحثية وإدارات عامة ومكاتب وفروع ووحدات تدريب ومعامل وورش."

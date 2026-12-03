@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Info, Building2, Download } from 'lucide-react';
+import { ArrowLeft, Info, Building2, Download, Map } from 'lucide-react';
 /* R359 (A3) — the sheet grammar: the framed sections + the KPI band of
  * real directory counts replace the §B2 SectionBar register (the
  * roster exemplar's recomposition). The RowList directory rows keep
@@ -62,7 +62,7 @@ export default function CampusMapPage() {
      * the one display h1 at the inner rung. */
     <div className="r321m-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={Map}
         eyebrow="خدمات المؤسّسة"
         title="دليل كليات مؤسستك"
         description={

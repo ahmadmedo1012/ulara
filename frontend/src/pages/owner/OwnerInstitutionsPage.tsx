@@ -2,7 +2,7 @@ import { useState, type InputHTMLAttributes } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Plus, Landmark, ShieldCheck, Ban, RotateCcw, UserPlus,
-  ArrowLeft, AlertTriangle, Eye, EyeOff,
+  ArrowLeft, AlertTriangle, Eye, EyeOff, Building2
 } from 'lucide-react';
 import { FormField, AlertRow } from '../../components/primitives';
 import { ErrorState, EmptyState, TableSkeleton } from '../../components/primitives/States';
@@ -704,7 +704,7 @@ export function OwnerInstitutionsPage() {
 
   return (
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Building2}
         title="المؤسسات"
         eyebrow="مالك المنصّة"
         /* r351 A2 (Q3): header description retired — the register explains the page. */

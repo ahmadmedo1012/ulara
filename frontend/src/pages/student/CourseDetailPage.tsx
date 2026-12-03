@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   Play, FileText,
   CheckCircle2, ChevronLeft, ChevronRight, Presentation, Video, FileArchive, Image,
-  type LucideIcon,
+  type LucideIcon, NotebookText
 } from 'lucide-react';
 import { Badge, ProgressBar } from '../../components/primitives';
 import { ErrorState, Skeleton, ListSkeleton } from '../../components/primitives/States';
@@ -313,7 +313,7 @@ export default function CourseDetailPage() {
   return (
     <div className="r319s-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={NotebookText}
         eyebrow="طلاب الجامعة"
         title={data.course.name}
         breadcrumbs={[

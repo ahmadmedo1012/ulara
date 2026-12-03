@@ -6,7 +6,7 @@ import {
   Search, Library as LibraryIcon, BookOpen,
   Code, Network, Database, Bot, ShieldCheck, Star, FileText, X,
   SlidersHorizontal, Undo2, ChevronLeft, ChevronRight, Download, BookMarked,
-  type LucideIcon,
+  type LucideIcon, Library
 } from 'lucide-react';
 import { Pill, UserAvatar } from '../../components/primitives';
 import { ErrorState, EmptyState } from '../../components/primitives/States';
@@ -640,7 +640,7 @@ export default function LibraryPage() {
      * component anatomy + the masthead re-seat). */
     <div className="r305rp r319s-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={Library}
         eyebrow="طلاب الجامعة"
         title="المكتبة الإلكترونية"
         description={

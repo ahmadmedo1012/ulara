@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useInRouterContext, Link } from 'react-router-dom';
 import {
   MapPin,
-  BadgeCheck, GraduationCap,
+  BadgeCheck, GraduationCap, Briefcase
 } from 'lucide-react';
 /* R359 (A3) — the sheet grammar: the KPI band of real payload counts +
  * the DataSheet register (mono numerics, two-line cells, labelled
@@ -178,7 +178,7 @@ export default function JobsPage() {
   return (
     <div className="r319s-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={Briefcase}
         eyebrow="طلاب الجامعة"
         title="فرص العمل"
         description="وظائف وفرص تدريب تجريبية مفتوحة لطلاب وخرّيجي الجامعة (بيانات عرض)."

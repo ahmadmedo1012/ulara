@@ -394,7 +394,7 @@ export function OwnerInstitutionDetailPage() {
             the mono eyebrow + breadcrumbs (the naked .page-header h1
             broke the §1 header grammar); the h1 name + the two
             shape-matched card skeletons keep the loading mirror. */}
-        <PatternsPageHeader
+        <PatternsPageHeader icon={Building2}
           title="جارٍ تحميل المؤسسة…"
           eyebrow="المؤسسات"
           breadcrumbs={[{ label: 'كل المؤسسات', to: '/owner/institutions' }, { label: routeSlug ?? 'المؤسسة' }]}
@@ -412,7 +412,7 @@ export function OwnerInstitutionDetailPage() {
     return (
       <div className="page r305ao">
         {/* r365 (8-a): the error state rides the patterns PageHeader too. */}
-        <PatternsPageHeader
+        <PatternsPageHeader icon={Building2}
           title="المؤسسة"
           eyebrow="المؤسسات"
           breadcrumbs={[{ label: 'كل المؤسسات', to: '/owner/institutions' }, { label: routeSlug ?? 'المؤسسة' }]}
@@ -431,7 +431,7 @@ export function OwnerInstitutionDetailPage() {
         {/* r365 (8-a): the not-found state rides the patterns PageHeader —
             the old .page-subtitle line folds into the description slot
             (the pinned «slug» copy stays verbatim for the audit trail). */}
-        <PatternsPageHeader
+        <PatternsPageHeader icon={Building2}
           title="المؤسسة غير موجودة"
           eyebrow="المؤسسات"
           description={`لا توجد مؤسسة بمعرّف «${routeSlug}» على المنصّة.`}
@@ -539,7 +539,7 @@ export function OwnerInstitutionDetailPage() {
 
   return (
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Building2}
         title={institution.name}
         /* R341 D11: the [04] nav-order gutter numeral (the institutions
          * register's own index — this is its detail surface) + the
