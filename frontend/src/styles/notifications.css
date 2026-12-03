@@ -244,8 +244,17 @@
   background: var(--surface-2);
 }
 .notif-panel-viewall {
+  /* r387 H: the "polish twin owns these" claim below is false (no
+     .notif-panel-viewall rule exists outside this sheet), so the link
+     rendered as an inline <a> at body size, weight 400, the chevron
+     wrapped under the label (88px tall). Owned here again. */
+  display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-strong);
   /* (r157 dead-declaration sweep: gap 4px / font-size 13px /
      font-weight 600 deleted — polish.css's overrides-layer
      .notif-panel-viewall re-specifies all three (→ --sp-1/--fs-xs/
