@@ -2556,6 +2556,21 @@
   @media (max-width: 920px) {
     .bottom-nav { display: grid; }
   }
+  /* V3-O1 (lane H): «المستخدمون» needs 76px at the 11px/600 label floor —
+     equal 1fr tracks give each cell (viewport − 16px safe padding) / 5,
+     so it truncates below ~430px (76 vs 64px at 360, vs 70 at 390;
+     «الإشعارات» joins at 320). Type can't shrink (5-C2's legibility
+     floor) and the copy is fixed, so in this band the dock switches to
+     content-aware flex: each cell's flex-basis is its content (the 32px
+     icon box or the nowrap label, whichever is wider) and the leftover
+     width is distributed equally — the long label's slot gets the
+     allowance, cells never shrink below content (min-width: auto), and
+     no label truncates at any width. ≥431px keeps the equal-track grid,
+     whose smallest cell (82.8px at 431) already clears the 80px need. */
+  @media (max-width: 430px) {
+    .bottom-nav { display: flex; }
+    .bottom-nav-item { flex: 1 1 auto; }
+  }
   /* Reduced-transparency accommodation re-asserted (v20's non-important
      version would lose to the rule above now that polish owns the
      container): opaque ground whenever the user disables glass. The
