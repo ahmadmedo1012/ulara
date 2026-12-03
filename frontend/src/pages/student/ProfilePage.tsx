@@ -219,13 +219,13 @@ export default function ProfilePage() {
           <span className="r305s-eyebrow">الملف الشخصي</span>
           <div className="r305p-hero-name">{user.firstName} {user.lastName}</div>
           <div className="r305p-hero-mail">
-            <Icon icon={Mail} size={12} />
+            <Icon icon={Mail} size={16} />
             <bdi dir="ltr" className="font-mono">{user.email}</bdi>
             {profile.data ? (
               emailVerified ? (
-                <span className="sg-flag" data-tone="positive"><Icon icon={CheckCircle2} size={11} aria-hidden /> موثَّق</span>
+                <span className="sg-flag" data-tone="positive"><Icon icon={CheckCircle2} size={16} aria-hidden /> موثَّق</span>
               ) : (
-                <span className="sg-flag"><Icon icon={AlertCircle} size={11} aria-hidden /> البريد غير موثَّق</span>
+                <span className="sg-flag"><Icon icon={AlertCircle} size={16} aria-hidden /> البريد غير موثَّق</span>
               )
             ) : null}
           </div>
