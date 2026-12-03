@@ -24,7 +24,7 @@ import type { ChatMsg } from './chat';
 function RoleLabel({ who }: { who: 'bot' | 'user' }) {
   return (
     <span className="r305ai-role">
-      <Icon icon={who === 'bot' ? Bot : UserRound} size={12} />
+      <Icon icon={who === 'bot' ? Bot : UserRound} size={16} />
       {who === 'bot' ? 'المساعد' : 'أنت'}
     </span>
   );
@@ -142,7 +142,7 @@ export function AiMessage({
           )}
           {m.retryText && !busy && (
             <button type="button" className="chat-retry" onClick={() => onRetry(i)}>
-              <Icon icon={RefreshCw} size={12} />
+              <Icon icon={RefreshCw} size={16} />
               أعد الإرسال
             </button>
           )}
