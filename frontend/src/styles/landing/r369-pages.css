@@ -457,6 +457,36 @@
      the warm ground comes from the w369 shell, so the paint is
      neutralised here */
   background: transparent;
+  position: relative;
+  isolation: isolate;
+}
+
+/* r389A · Q3 graphic adoption — the legal family (the five policy sheets
+   + the data sheet) wears the graphic system's page-ground seat
+   (.gfx-ground-04's --grad-band-sky paint) and ONE pattern tile
+   (.gfx-pattern-paper's --pattern-paper ruled hairlines at the paper
+   opacity seat — a legal document reads on ruled paper). Pseudo-elements
+   of the existing sheet column, full-bleed past the reading measure:
+   zero markup, zero layout shift, never in the accessibility tree. Dark
+   re-authorship comes from the system sheet's [data-theme='dark'] seats. */
+.lg.p369-t1::before,
+.lg.p369-t1::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  z-index: var(--z-behind);
+  pointer-events: none;
+}
+.lg.p369-t1::before { background: var(--grad-band-sky); }
+.lg.p369-t1::after {
+  background-image: var(--pattern-paper);
+  opacity: var(--pattern-opacity-paper);
+}
+@media (forced-colors: active) {
+  .lg.p369-t1::before,
+  .lg.p369-t1::after { background: none; }
+  .lg.p369-t1 .lg-colophon { border-block-start: 1px solid; }
 }
 
 .lg.p369-t1 .lg-bar {
@@ -485,7 +515,8 @@
   background: var(--w369-card, var(--surface));
   border: 1px solid var(--w369-line, var(--border));
   border-radius: var(--r-2xl);
-  box-shadow: var(--shadow-card);
+  /* r389A · the graphic system's light ladder (one light direction) */
+  box-shadow: var(--gfx-shadow-2);
   padding: var(--sp-5) var(--sp-6);
   margin-block-end: var(--sp-4);
   transition: box-shadow var(--t-fast) var(--ease-out);
@@ -493,14 +524,19 @@
 
 @media (hover: hover) {
   .lg.p369-t1 .lg-cell:hover {
-    box-shadow: var(--shadow-card-h);
+    box-shadow: var(--gfx-shadow-2), var(--gfx-shadow-3);
   }
 }
 
 .lg.p369-t1 .lg-colophon {
   margin-block-start: var(--sp-10);
   padding-block-start: var(--sp-5);
-  border-block-start: 1px solid var(--w369-line, var(--border));
+  /* r389A · the divider seat — the .gfx-divider-ruled construction
+     (--gfx-seam-rule, hairline fading at both edges) replaces the hard
+     border; forced-colors restores a solid border above */
+  background-image: var(--gfx-seam-rule);
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
   text-align: center;
   display: grid;
   gap: var(--sp-2);
@@ -702,7 +738,40 @@
 .p369 .auth-flowbar-quiet { color: var(--text-secondary); font-size: var(--fs-sm); text-decoration: none; }
 .p369 .auth-flowbar-quiet:hover { color: var(--text); text-decoration: underline; }
 
-.p369 .auth-center { display: grid; justify-items: center; padding-block: clamp(24px, 4vw, 48px) clamp(40px, 5vw, 80px); }
+.p369 .auth-center {
+  display: grid; justify-items: center;
+  padding-block: clamp(24px, 4vw, 48px) clamp(40px, 5vw, 80px);
+  position: relative;
+  isolation: isolate;
+}
+
+/* r389A · Q3 graphic adoption — the T5 auth sheets (/auth, /auth/register,
+   /auth/forgot, /auth/reset) wear the graphic system's page-ground seat
+   (.gfx-ground-02's --grad-band-violet paint) and ONE pattern tile
+   (.gfx-pattern-arabesque's --pattern-arabesque at the soft opacity seat).
+   Both ride pseudo-elements of the existing ground box, full-bleed past the
+   560px column (the w369-band seam trick): zero markup, zero layout shift,
+   never in the accessibility tree. Dark re-authorship comes from the system
+   sheet's [data-theme='dark'] gradient seats — designed, not inverted. */
+.p369 .auth-center::before,
+.p369 .auth-center::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  z-index: var(--z-behind);
+  pointer-events: none;
+}
+.p369 .auth-center::before { background: var(--grad-band-violet); }
+.p369 .auth-center::after {
+  background-image: var(--pattern-arabesque);
+  background-size: var(--pattern-size-arabesque);
+  opacity: var(--pattern-opacity-soft);
+}
+@media (forced-colors: active) {
+  .p369 .auth-center::before,
+  .p369 .auth-center::after { background: none; }
+}
 
 .p369 .auth-card {
   inline-size: 100%; max-inline-size: 520px;
@@ -710,7 +779,9 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-2xl);
-  box-shadow: var(--shadow-card);
+  /* r389A · the graphic system's light ladder (one light direction:
+     top-inline-start, warm shadow) replaces the surface-local card shadow */
+  box-shadow: var(--gfx-shadow-2), var(--gfx-shadow-3);
   padding: clamp(24px, 4vw, 40px);
 }
 .p369 .auth-card--wide { max-inline-size: 720px; }
