@@ -1759,6 +1759,8 @@
      any component — only the --text-secondary token is consumed. */
   .text-subtle { color: var(--text-subtle); }
   /* Status text colors — text-safe -ink tokens (guardrail #3). */
+  .text-accent { color: var(--accent-ink); }
+  .text-warning-ink { color: var(--warning-ink); }
   /* Inline text link — used on bare <button>s that must read as links
      (e.g. the CollegesPopover retry). Native underline, not the v19
      animated ::after (that path targets anchors only). */
