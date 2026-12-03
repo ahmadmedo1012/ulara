@@ -1,4 +1,4 @@
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Radar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { StatStrip } from '../../components/primitives/Ledger';
 import { ErrorState } from '../../components/primitives/States';
@@ -74,7 +74,7 @@ export function OwnerRealtimePage() {
        (pending skeleton, initial-load error, live band): all render
        inside this div, so the scoped sheet reaches them all. */
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Radar}
         title="المراقبة الحيّة"
         eyebrow="مالك المنصّة"
         description="مراقبة العمليّات الحيّة للمنصّة في الوقت الفعليّ"

@@ -7,7 +7,8 @@ import {
   Send, FileText, X, CheckCircle2,
   ExternalLink, Presentation, Video, FileArchive,
   Image as ImageIcon, Paperclip,
-  ChevronUp, ChevronDown,
+  ChevronUp, ChevronDown, CalendarClock, UserCheck, BadgeCheck, FolderOpen, Users, LineChart,
+  type LucideIcon,
 } from 'lucide-react';
 import { useDiscardGuard } from '../../components/curriculum/AuthoringModal';
 import { InviteCodesCard } from '../../components/teacher/InvitesCard';
@@ -81,9 +82,17 @@ import '../../styles/landing/inner.css';
 
 /* r351 A2 (Q3): `subtitle` is optional — most seats keep only the h1
  * (the explanatory subtitle prose retired across the family). */
-function PageHeader({ title, subtitle, actions, brow }: { title: string; subtitle?: string; actions?: React.ReactNode; brow?: string }) {
+function PageHeader({ title, subtitle, actions, brow, icon }: { title: string; subtitle?: string; actions?: React.ReactNode; brow?: string; icon?: LucideIcon }) {
   return (
     <header className="page-header">
+      {/* r389 Q5 — the graphic-header seat: a decorative duotone glyph
+          (.page-glyph) as a DIRECT flex sibling of the title block;
+          omitted, the DOM stays byte-identical to the pinned contract. */}
+      {icon !== undefined && (
+        <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
+          <Icon icon={icon} size={24} />
+        </span>
+      )}
       <div className="page-title-block">
         {/* R305 DS: the workflow brow — a mono micro-label naming the
             daily-workflow area (a real classification, never decoration). */}
@@ -198,8 +207,8 @@ export function TeacherSchedulePage() {
   /* r148 (AUDIT-2 L8): سبينر صفحي مكان هيكل مطابق الشكل — القائمة
      النهائية جدول حصص أسبوعي؛ TableSkeleton يحافظ على الإيقاع. */
   /* r351 A2 (Q3): the header subtitle retired — the timetable explains itself. */
-  if (offsQ.isPending) return <div className="page"><PageHeader title="جدول المحاضرات" /><Card><TableSkeleton rows={5} cols={4} /></Card></div>;
-  if (offsQ.isError) return <div className="page"><PageHeader title="جدول المحاضرات" /><ErrorState error={offsQ.error} onRetry={() => offsQ.refetch()} /></div>;
+  if (offsQ.isPending) return <div className="page"><PageHeader icon={CalendarClock} title="جدول المحاضرات" /><Card><TableSkeleton rows={5} cols={4} /></Card></div>;
+  if (offsQ.isError) return <div className="page"><PageHeader icon={CalendarClock} title="جدول المحاضرات" /><ErrorState error={offsQ.error} onRetry={() => offsQ.refetch()} /></div>;
 
   // Group all schedule slots by dayOfWeek across the teacher's offerings.
   const offerings = offsQ.data ?? [];
@@ -229,7 +238,7 @@ export function TeacherSchedulePage() {
      * + the §A tqd- deltas; the .page layout root stays untouched. */
     <div className="hr-scope">
       <div className="page">
-      <PageHeader
+      <PageHeader icon={CalendarClock}
         title="جدول المحاضرات"
         /* r351 A2 (Q3): header subtitle retired — the timetable explains itself. */
         brow="عضو هيئة التدريس · الجدول"
@@ -462,7 +471,7 @@ export function AttendancePage() {
   if (offsQ.isPending) {
     return (
       <div className="page">
-        <PageHeader
+        <PageHeader icon={UserCheck}
           title="الحضور والغياب"
           subtitle="سجلّ واحد لكلّ تاريخ."
         />
@@ -474,7 +483,7 @@ export function AttendancePage() {
   if (offsQ.isError) {
     return (
       <div className="page">
-        <PageHeader
+        <PageHeader icon={UserCheck}
           title="الحضور والغياب"
           subtitle="سجلّ واحد لكلّ تاريخ."
         />
@@ -509,7 +518,7 @@ export function AttendancePage() {
     /* R305 DS: .hr-scope declares the ember tokens + §A tqd- deltas. */
     <div className="hr-scope">
     <div className="page">
-      <PageHeader
+      <PageHeader icon={UserCheck}
         title="الحضور والغياب"
         subtitle="سجلّ واحد لكلّ تاريخ."
         brow="عضو هيئة التدريس · الحضور"
@@ -770,7 +779,7 @@ export function GradesPage() {
     return (
       <div className="page">
         {/* r351 A2 (Q3): header subtitle retired — the table explains itself. */}
-        <PageHeader title="درجات الطلاب" />
+        <PageHeader icon={BadgeCheck} title="درجات الطلاب" />
         <KpiBandSkeleton cells={4} />
         <TableSkeleton rows={5} cols={5} />
       </div>
@@ -779,7 +788,7 @@ export function GradesPage() {
   if (offsQ.isError) {
     return (
       <div className="page">
-        <PageHeader title="درجات الطلاب" />
+        <PageHeader icon={BadgeCheck} title="درجات الطلاب" />
         <ErrorState error={offsQ.error} onRetry={() => void offsQ.refetch()} />
       </div>
     );
@@ -837,7 +846,7 @@ export function GradesPage() {
     /* R305 DS: .hr-scope declares the ember tokens + §A tqd- deltas. */
     <div className="hr-scope">
     <div className="page">
-      <PageHeader
+      <PageHeader icon={BadgeCheck}
         title="درجات الطلاب"
         /* r351 A2 (Q3): header subtitle retired — the table explains itself. */
         brow="عضو هيئة التدريس · الدرجات"
@@ -1703,7 +1712,7 @@ export function MaterialsPage() {
     /* R305 DS: .hr-scope declares the ember tokens + §A tqd- deltas. */
     <div className="hr-scope">
     <div className="page">
-      <PageHeader
+      <PageHeader icon={FolderOpen}
         title="الملفات التعليمية"
         /* r351 A2 (Q3): header subtitle retired — the rows explain
          * themselves (views/downloads counts are in the rows). */
@@ -1782,7 +1791,7 @@ export function StudentsListPage() {
     return (
       <div className="page">
         {/* r351 A2 (Q3): header subtitle retired — the roster explains itself. */}
-        <PageHeader title="قائمة الطلاب" />
+        <PageHeader icon={Users} title="قائمة الطلاب" />
         <KpiBandSkeleton cells={2} />
         <TableSkeleton rows={5} cols={6} />
       </div>
@@ -1791,7 +1800,7 @@ export function StudentsListPage() {
   if (offsQ.isError) {
     return (
       <div className="page">
-        <PageHeader title="قائمة الطلاب" />
+        <PageHeader icon={Users} title="قائمة الطلاب" />
         <ErrorState error={offsQ.error} onRetry={() => void offsQ.refetch()} />
       </div>
     );
@@ -1861,7 +1870,7 @@ export function StudentsListPage() {
     /* R305 DS: .hr-scope declares the ember tokens + §A tqd- deltas. */
     <div className="hr-scope">
     <div className="page">
-      <PageHeader
+      <PageHeader icon={Users}
         title="قائمة الطلاب"
         /* r351 A2 (Q3): header subtitle retired — the roster explains itself. */
         brow="عضو هيئة التدريس · الفصل"
@@ -2003,7 +2012,7 @@ export function PerformancePage() {
     return (
       <div className="page">
         {/* r351 A2 (Q3): header subtitle retired — the KPI band explains itself. */}
-        <PageHeader title="الأداء والتحليل" />
+        <PageHeader icon={LineChart} title="الأداء والتحليل" />
         <StatStripSkeleton />
         <CardSkeleton lines={5} />
       </div>
@@ -2012,7 +2021,7 @@ export function PerformancePage() {
   if (offsQ.isError) {
     return (
       <div className="page">
-        <PageHeader title="الأداء والتحليل" />
+        <PageHeader icon={LineChart} title="الأداء والتحليل" />
         <ErrorState error={offsQ.error} onRetry={() => void offsQ.refetch()} />
       </div>
     );
@@ -2027,7 +2036,7 @@ export function PerformancePage() {
     /* R305 DS: .hr-scope declares the ember tokens + §A tqd- deltas. */
     <div className="hr-scope">
     <div className="page">
-      <PageHeader
+      <PageHeader icon={LineChart}
         title="الأداء والتحليل"
         /* r351 A2 (Q3): header subtitle retired — the KPI band explains
          * itself (values are visibly roster-derived). */
@@ -2493,7 +2502,7 @@ export function AssignmentsPage() {
     /* R305 DS: .hr-scope declares the ember tokens + §A tqd- deltas. */
     <div className="hr-scope">
     <div className="page">
-      <PageHeader
+      <PageHeader icon={ClipboardList}
         title="الواجبات والاختبارات"
         /* r351 A2 (Q3): header subtitle retired — the two cards (queue +
          * list) explain the page. */

@@ -13,6 +13,7 @@ import {
   InstFormDialog, InstPagedTable, InstSection, InstStates,
   InstSelect, type InstColumn, type InstField, type InstFormValues,
 } from './scaffold';
+import { Compass } from 'lucide-react';
 import { StatusFlag } from '../../components/institutional/kit';
 import { KpiBand } from '../../components/patterns';
 import { formatInt } from '../../utils/numbers';
@@ -123,7 +124,7 @@ export function InstitutionProgramsPage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={Compass}
         title="البرامج والخطط الدراسية"
         eyebrow="مساحة العمل المؤسسية"
         description="البرامج الأكاديمية والتقنية والمهنية، وإصدارات الخطط الدراسية المعتمدة، والفصول الدراسية — المقررات تُدار في مقررات المنصة وترتبط بالخطة هنا."

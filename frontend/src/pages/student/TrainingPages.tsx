@@ -16,7 +16,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Sparkles, Award, Clock, CheckCircle2, Lock,
   ChevronLeft, ChevronRight, BookOpen, Target, Crown, Star, Medal,
-  AlertTriangle,
+  AlertTriangle, TrendingUp
 } from 'lucide-react';
 import { Card, Badge, ProgressBar, UserAvatar, AlertRow } from '../../components/primitives';
 /* r265 (4E — اتجاه Superlist): شبكة بطاقات المسارات تصير قائمة صفوف
@@ -119,7 +119,7 @@ export default function TrainingCatalogPage() {
 
   return (
     <PageFrame>
-      <PageHeader
+      <PageHeader icon={TrendingUp}
         eyebrow="طلاب الجامعة"
         title="التطوير الذاتي"
         description="مسارات تدريبية مصمَّمة بعناية لتناسب احتياجاتك الأكاديمية والمهنية. أكمل مساراً لتحصل على سجلّ إتمام موثَّق من المنصة."
@@ -781,7 +781,7 @@ export function AchievementsPage() {
           r262 — PageHeader tabs) بدل شريط عائم بين ملخّص النقاط
           واللوحات؛ نفس الشيفرة/العقد ARIA حرفيًا، الموضع وحده
           انضبط على تركيب العائلة الواحد. */}
-      <PageHeader
+      <PageHeader icon={Award}
         title="الإنجازات"
         description="رحلتك في التطوير الذاتي — نقاطك، إنجازاتك، شهاداتك، وترتيبك بين الزملاء."
         tabs={

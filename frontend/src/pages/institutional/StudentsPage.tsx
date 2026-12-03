@@ -18,6 +18,7 @@ import {
   InstPagedTable, InstSection, InstStates, InstSelect,
   type InstColumn, type InstField, type InstFormValues,
 } from './scaffold';
+import { GraduationCap } from 'lucide-react';
 import { StatusFlag } from '../../components/institutional/kit';
 import { KpiBand } from '../../components/patterns';
 import { useInstitutionScope } from '../../stores/auth.store';
@@ -290,7 +291,7 @@ export function InstitutionStudentsPage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={GraduationCap}
         title="الطلاب والمتدربون"
         eyebrow="مساحة العمل المؤسسية"
         description="التسجيل في البرامج ودورة التقدم (مرشح ← نشط ← مكتمل ← متخرج)، والشهادات القانونية (منحًا وسحبًا) — الطالب وفق قانون 21/2023 غير المتدرب، والملفات من ملفات منصتك القائمة."

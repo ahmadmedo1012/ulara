@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Info } from 'lucide-react';
+import { ArrowLeft, Info, Palette } from 'lucide-react';
 /* R304: the branding landing opens with the patterns PageHeader —
  * breadcrumbs back to the owner dashboard.
  * R359 (W2-e): the landing rides the sheet grammar — the two channel
@@ -111,7 +111,7 @@ export function OwnerContentPage() {
     /* r305-A8 «ds»: page-root marker — swatches, notices and card
        surfaces all key off the scoped sheet's .r305ao selector. */
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Palette}
         title="المحتوى والعلامة التجاريّة"
         eyebrow="مالك المنصّة"
         /* r351 A2 (Q3): header description retired — the cards name themselves. */

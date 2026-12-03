@@ -3,7 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Download, RefreshCw, Mail, X, Radio,
-  GraduationCap, UserMinus, AlertCircle, BookOpen, FileText,
+  GraduationCap, UserMinus, AlertCircle, BookOpen, FileText, Users, Cpu, Settings
 } from 'lucide-react';
 import { ErrorState, EmptyState, Skeleton } from '../../components/primitives/States';
 /* r253 (Phase B) → R359 final: the students roster speaks the sheet
@@ -216,7 +216,7 @@ export function AdminStudentsPage() {
   return (
     <div className="r305ao">
     <PageFrame width="default">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Users}
         eyebrow="إدارة المؤسسة"
         title="إدارة الطلاب"
         /* r351 A2 (Q3): header description retired — the roster explains itself. */
@@ -550,7 +550,7 @@ export function AdminDigitalPage() {
 
   return (
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Cpu}
         eyebrow="إدارة المؤسسة"
         title="التحوّل الرقميّ"
         /* r351 A2 (Q3): header description retired — the metric labels explain the page. */
@@ -680,7 +680,7 @@ export function AdminSettingsPage() {
 
   return (
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Settings}
         eyebrow="إدارة المؤسسة"
         title="إعدادات المنصّة"
         /* r351 A2 (Q3): header description trimmed to the one honest

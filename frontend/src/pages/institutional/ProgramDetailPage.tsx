@@ -6,7 +6,7 @@
  */
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Compass } from 'lucide-react';
 import { PageFrame, PageHeader, DataSheet, SheetEmpty, type DataSheetColumn } from '../../components/patterns';
 import { toast } from '../../lib/toast';
 import { formatDate, formatInt } from '../../utils/numbers';
@@ -238,7 +238,7 @@ export function InstitutionProgramDetailPage() {
 
   return (
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={Compass}
         title={program?.nameAr ?? 'تفاصيل البرنامج'}
         eyebrow="البرامج والخطط الدراسية"
         description={program ? (<>{PROGRAM_KIND_LABELS[program.kind]} · رمز <bdi>{program.code}</bdi></>) : undefined}

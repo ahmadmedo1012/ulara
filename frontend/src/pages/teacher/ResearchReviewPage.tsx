@@ -331,7 +331,7 @@ export default function ResearchReviewPage() {
   return (
     <div className="r305rp">
       <PageFrame width="default">
-        <PageHeader
+        <PageHeader icon={Microscope}
           title="البحث العلمي"
           /* R342-09 — the numeral gutter register (the R319 PageHeader
            * index seat) + the workflow classification eyebrow: the

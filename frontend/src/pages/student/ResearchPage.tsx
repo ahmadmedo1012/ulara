@@ -3,7 +3,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import {
   BookMarked, Upload, ScanSearch, X,
   CheckCircle2, AlertCircle, Sparkles, MessageSquare, FileText,
-  type LucideIcon,
+  type LucideIcon, Microscope
 } from 'lucide-react';
 import { FormField, ProgressBar } from '../../components/primitives';
 import { ErrorState, EmptyState } from '../../components/primitives/States';
@@ -172,7 +172,7 @@ export default function StudentResearchPage() {
      * component anatomy + the masthead re-seat). */
     <div className="r305rp r319s-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={Microscope}
         eyebrow="طلاب الجامعة"
         title="بحوثي العلمية"
         description={

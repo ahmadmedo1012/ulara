@@ -18,7 +18,7 @@
  * surface; 403/404/409 stay handled by the shared error states.
  */
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, KeyRound } from 'lucide-react';
 import { PageFrame, PageHeader, KpiBand } from '../../components/patterns';
 import { toast } from '../../lib/toast';
 import { formatDate } from '../../utils/numbers';
@@ -114,7 +114,7 @@ export function InstitutionAccessPage() {
 
   return (
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={KeyRound}
         title="الصلاحيات والأدوار"
         eyebrow="مساحة العمل المؤسسية"
         description="من يملك ماذا ولماذا — دور المنصة، العضوية المؤسسية، منح النطاق، والقدرات الفعّالة كما تحسبها الخدمة. التعيين الوظيفي ليس مصدر صلاحية."

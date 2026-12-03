@@ -11,7 +11,7 @@ import {
   FileText, ClipboardCheck, ListChecks,
   School, Star, ArrowLeft, X, BadgeCheck,
   CheckCircle2, Search, Eye,
-  type LucideIcon,
+  type LucideIcon, BookCheck, Bell
 } from 'lucide-react';
 import { useInstitutionScope } from '../../stores/auth.store';
 import { withInstitutionScope } from '../../lib/queryClient';
@@ -729,7 +729,7 @@ export function QualityCoursesPage() {
       <div className="hr-scope">
       {/* R341 t06: migrated onto the shared patterns PageHeader — the
           sector brow rides the eyebrow slot, [02] the index register. */}
-      <PageHeader
+      <PageHeader icon={BookCheck}
         eyebrow="قطاع ضمان الجودة"
         title="جودة المقرّرات"
         /* r351 A2 (Q3): the plain-view description retired — the roster
@@ -982,7 +982,7 @@ export function QualityProfessorsPage() {
         <div className="hr-scope">
         {/* R341 t06: migrated onto the shared patterns PageHeader — the
             sector brow rides the eyebrow slot, [03] the index register. */}
-        <PageHeader
+        <PageHeader icon={Star}
           eyebrow="قطاع ضمان الجودة"
           title="تقييم الأساتذة"
           /* r351 A2 (Q3): the metrics-listing description retired — the
@@ -1009,7 +1009,7 @@ export function QualityProfessorsPage() {
         <div className="hr-scope">
         {/* R341 t06: migrated onto the shared patterns PageHeader — the
             sector brow rides the eyebrow slot, [03] the index register. */}
-        <PageHeader
+        <PageHeader icon={Star}
           eyebrow="قطاع ضمان الجودة"
           title="تقييم الأساتذة"
           /* r351 A2 (Q3): the metrics-listing description retired — the
@@ -1038,7 +1038,7 @@ export function QualityProfessorsPage() {
           The estimated-metrics honesty note stays description-only
           (it needs the resolved payload, so pending/error keep the
           plain line — the per-state copy is unchanged). */}
-      <PageHeader
+      <PageHeader icon={Star}
         eyebrow="قطاع ضمان الجودة"
         title="تقييم الأساتذة"
         /* r351 A2 (Q3): the metrics-listing description retired — the
@@ -1291,7 +1291,7 @@ export function QualityEngagementPage() {
   const pageHeader = (
     /* R341 t06: migrated onto the shared patterns PageHeader — the
        sector brow rides the eyebrow slot, [04] the index register. */
-    <PageHeader
+    <PageHeader icon={Activity}
       eyebrow="قطاع ضمان الجودة"
       title="الانخراط والحضور"
       /* r351 A2 (Q3): header description retired — the KPI band explains the page. */
@@ -1505,7 +1505,7 @@ export function QualityCurriculumPage() {
        (05 stays the moderation board's own cover numeral, D7b's
        seat — kept in the comment register, the numeral itself never
        rendered here). */
-    <PageHeader
+    <PageHeader icon={ListChecks}
       eyebrow="قطاع ضمان الجودة"
       title="مراجعة المناهج"
       /* r351 A2 (Q3): header description retired — the tree explains itself. */
@@ -1764,7 +1764,7 @@ export function QualityReportsPage() {
       <div className="hr-scope">
       {/* R341 t06: migrated onto the shared patterns PageHeader — the
           sector brow rides the eyebrow slot, [07] the index register. */}
-      <PageHeader
+      <PageHeader icon={FileText}
         eyebrow="قطاع ضمان الجودة"
         title="تقارير الجودة"
         /* r351 A2 (Q3): header description retired — the link rows name
@@ -1851,7 +1851,7 @@ export function QualityAlertsPage() {
           The conditional critical-count chip stays in the actions slot
           (leading, before the read-only cue — the sector's one
           data-driven header signal). */}
-      <PageHeader
+      <PageHeader icon={Bell}
         eyebrow="قطاع ضمان الجودة"
         title="تنبيهات الجودة"
         /* r351 A2 (Q3): header description retired — the feed explains

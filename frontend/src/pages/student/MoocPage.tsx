@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   GraduationCap, Award, Users2, Clock, Star,
   Code, Database, Palette, Languages, Briefcase,
-  type LucideIcon,
+  type LucideIcon, Globe
 } from 'lucide-react';
 import { ErrorState, Skeleton } from '../../components/primitives/States';
 import { Icon } from '../../components/Icon';
@@ -159,7 +159,7 @@ export default function MoocPage() {
   return (
     <div className="r319s-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={Globe}
         eyebrow="طلاب الجامعة"
         title="دورات خارجية"
         description="دورات من منصّات تعليم عالمية وبرامج تدريبية معتمدة — التسجيل يتم على موقع المنصّة نفسها."

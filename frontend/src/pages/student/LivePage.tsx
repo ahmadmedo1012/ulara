@@ -23,7 +23,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ExternalLink, Clock, MonitorPlay, X, Video, FlaskConical } from 'lucide-react';
+import { ExternalLink, Clock, MonitorPlay, X, Video, FlaskConical, Radio } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorState } from '../../components/primitives/States';
 import { Icon } from '../../components/Icon';
@@ -119,7 +119,7 @@ export default function LivePage() {
   return (
     <div className="r321m-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={Radio}
         eyebrow="المعامل والتقنيات"
         title="البث المباشر"
         description="الجلسات الحيّة لمقرّراتك المسجَّلة — انضمّ للبثّ المباشر، وستجد التسجيلات هنا بعد انتهاء كل جلسة."

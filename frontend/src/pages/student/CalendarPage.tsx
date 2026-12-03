@@ -279,7 +279,7 @@ export default function StudentCalendarPage() {
     return (
       <div className="r319s-page">
       <PageFrame width="default">
-        <PageHeader eyebrow="طلاب الجامعة" title="التقويم الأكاديمي" description="جارٍ جمع مواعيدك…" />
+        <PageHeader icon={CalendarDays} eyebrow="طلاب الجامعة" title="التقويم الأكاديمي" description="جارٍ جمع مواعيدك…" />
         {/* R319 (c3-S2): the week strip — the page's genuine today/week
             context (the grid's today cell anchors on it). */}
         <WeekStrip />
@@ -307,7 +307,7 @@ export default function StudentCalendarPage() {
     return (
       <div className="r319s-page">
       <PageFrame width="default">
-        <PageHeader eyebrow="طلاب الجامعة" title="التقويم الأكاديمي" />
+        <PageHeader icon={CalendarDays} eyebrow="طلاب الجامعة" title="التقويم الأكاديمي" />
         <SheetSection index="01" caption="MONTH SHEET" title="مواعيد الشهر">
           <ErrorState
             message="تعذَّر تحميل التقويم الأكاديمي"
@@ -332,7 +332,7 @@ export default function StudentCalendarPage() {
   return (
     <div className="r319s-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={CalendarDays}
         eyebrow="طلاب الجامعة"
         title="التقويم الأكاديمي"
         description={

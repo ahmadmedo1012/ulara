@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, ChevronLeft, ChevronRight, X, AlertCircle, Download } from 'lucide-react';
+import { Users, ChevronLeft, ChevronRight, X, AlertCircle, Download, UserCog } from 'lucide-react';
 /* r252 (Phase B) → R359 (W2-e): the directory speaks the sheet
  * grammar — the KpiBand strip (honest numerals, the «الفئة الأكبر»
  * honesty claim riding the delta line) and the roster rides the
@@ -330,7 +330,7 @@ export function OwnerUsersPage() {
        className, so the grammar rides a root wrapper). */
     <div className="r305ao">
       <PageFrame width="default">
-        <PatternsPageHeader
+        <PatternsPageHeader icon={UserCog}
           title="إدارة المستخدمين"
           /* R359 (W2-e): the owner console's family eyebrow. */
           eyebrow="مالك المنصّة"

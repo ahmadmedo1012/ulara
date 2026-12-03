@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { School } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { Line } from 'react-chartjs-2';
@@ -104,7 +105,7 @@ export function OwnerEducationPage() {
       /* r305-A8: the marker rides EVERY branch — pending included —
          so the scoped sheet reaches the skeleton band too. */
       <div className="page r305ao" aria-busy="true">
-        <PatternsPageHeader
+        <PatternsPageHeader icon={School}
           eyebrow="مالك المنصّة"
           title="النظرة التعليميّة"
           /* r351 A2 (Q3): loading-status description retired — the
@@ -125,7 +126,7 @@ export function OwnerEducationPage() {
       /* r305-A8: the marker rides EVERY branch — the honest error
          state renders under the same scoped grammar. */
       <div className="page r305ao">
-        <PatternsPageHeader
+        <PatternsPageHeader icon={School}
           eyebrow="مالك المنصّة"
           title="النظرة التعليميّة"
           breadcrumbs={[{ label: 'لوحة المالك', to: '/owner/dashboard' }, { label: 'النظرة التعليميّة' }]}
@@ -174,7 +175,7 @@ export function OwnerEducationPage() {
     /* r305-A8 «ds»: page-root marker — meters (owner-workload),
        tables and chart containers all key off the scoped sheet. */
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={School}
         eyebrow="مالك المنصّة"
         title="النظرة التعليميّة"
         /* r351 A2 (Q3): header description retired — the KPI strip

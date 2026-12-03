@@ -62,7 +62,7 @@ export default function WebinarsPage() {
   return (
     <div className="r319s-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={Video}
         eyebrow="طلاب الجامعة"
         title="الندوات وورش العمل"
         description="جدول البثّ المباشر لمقرّراتك، وروابط سريعة إلى حيث تُنشر الفعاليّات الجامعيّة الرسميّة."

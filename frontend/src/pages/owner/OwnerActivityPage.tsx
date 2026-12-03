@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LogIn, FileText, UserCog, Server, AlertTriangle,
-  RefreshCw, ChevronDown, ChevronRight, ChevronLeft,
+  RefreshCw, ChevronDown, ChevronRight, ChevronLeft, Activity
 } from 'lucide-react';
 import { Tabs } from '../../components/primitives';
 import { ErrorState, EmptyState, Skeleton } from '../../components/primitives/States';
@@ -208,7 +208,7 @@ export function OwnerActivityPage() {
        className, so the grammar rides a root wrapper). */
     <div className="r305ao">
       <PageFrame width="default">
-        <PatternsPageHeader
+        <PatternsPageHeader icon={Activity}
           title="سجل النشاط والمراقبة"
           eyebrow="مالك المنصّة"
           /* r351 A2 (Q3): header description retired — the timeline is self-evident. */

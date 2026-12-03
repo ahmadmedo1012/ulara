@@ -61,7 +61,7 @@ export default function PaymentPage() {
   return (
     <div className="r319s-page">
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={Wallet}
         eyebrow="طلاب الجامعة"
         title="الشؤون الماليّة"
         description="حالة رسومك الجامعيّة وكيفيّة سدادها."

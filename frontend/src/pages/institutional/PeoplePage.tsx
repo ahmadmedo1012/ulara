@@ -13,6 +13,7 @@ import {
   InstSection, InstStates, InstSelect,
   type InstField, type InstFormValues,
 } from './scaffold';
+import { Users, User } from 'lucide-react';
 /* R359 (W2-e): the directory rides the sheet grammar — the KpiBand
  * facts, the framed PEOPLE register (the DataSheet with mono staff
  * numbers, cell-stack identity, flat sg-flag statuses) and the
@@ -161,7 +162,7 @@ export function InstitutionPeoplePage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={Users}
         title="الأفراد والكوادر"
         eyebrow="مساحة العمل المؤسسية"
         description="دليل الكادر التعليمي والوظيفي حسب الفئات القانونية — عضو هيئة التدريس، المعيد، المدرب، مساعد المدرب، المعلم، الموجه الفني، الموظف، الفني، المهني."
@@ -326,7 +327,7 @@ export function InstitutionPersonDetailPage() {
 
   return (
     <PageFrame width="default">
-      <PageHeader
+      <PageHeader icon={User}
         title={person?.fullNameAr ?? 'تفاصيل الفرد'}
         eyebrow="دليل الأفراد"
         description="المسؤوليات المؤسسية لهذا الفرد — منفصلة عن دوره في المنصة."

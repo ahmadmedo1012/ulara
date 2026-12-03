@@ -11,6 +11,7 @@ import {
   InstConfirm, InstFilters, InstFormDialog,
   InstSelect, type InstField, type InstFormValues,
 } from './scaffold';
+import { UsersRound } from 'lucide-react';
 /* R359 (W2-e): the governance register rides the sheet grammar — the
  * KpiBand facts + the framed COUNCILS register (the DataSheet with
  * flat sg-flag statuses, the council's own row linking to its file). */
@@ -176,7 +177,7 @@ export function InstitutionCouncilsPage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={UsersRound}
         title="المجالس واللجان"
         eyebrow="مساحة العمل المؤسسية"
         description="مجالس الجامعة والكليات والأقسام والمجالس العلمية ومجالس التأديب واللجان الدائمة — بالنصاب، والاجتماعات، والمحاضر، والقرارات، والمتابعة."

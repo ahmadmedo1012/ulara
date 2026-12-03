@@ -1,4 +1,5 @@
 import { Line, Doughnut } from 'react-chartjs-2';
+import { Scale } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -177,7 +178,7 @@ export function OwnerGovernancePage() {
     /* r305-A8 «ds»: page-root marker — stat strips, chart containers
        and tables all key off the scoped sheet's .r305ao selector. */
     <div className="page r305ao">
-      <PatternsPageHeader
+      <PatternsPageHeader icon={Scale}
         title="الحوكمة المتقدّمة"
         eyebrow="مالك المنصّة"
         description="تتبّع الصلاحيات والنموّ وتحليل تسجيلات الدخول"

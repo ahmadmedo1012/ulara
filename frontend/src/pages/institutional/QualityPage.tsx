@@ -17,6 +17,7 @@ import {
   InstPagedTable, InstSection, InstStates, InstSelect,
   type InstColumn, type InstField, type InstFormValues,
 } from './scaffold';
+import { Award } from 'lucide-react';
 import { KpiBand } from '../../components/patterns';
 import {
   useAccreditations, useAuthorities, useCriteriaSets,
@@ -268,7 +269,7 @@ export function InstitutionQualityPage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={Award}
         title="الجودة والاعتماد"
         eyebrow="مساحة العمل المؤسسية"
         description="ضمان الجودة الداخلي والتقييم الذاتي لمكتب جودة مؤسستك — منفصلان عن اعتماد الجهات الخارجية (المركز الوطني لضمان الجودة) وحزمة معاييره المعتمدة."

@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Search, X, BookOpen, Info, ChevronRight, ChevronLeft,
+  Search, X, BookOpen, Info, ChevronRight, ChevronLeft, BookMarked
 } from 'lucide-react';
 import { EmptyState, ErrorState, Skeleton } from '../../components/primitives/States';
 import { PageFrame, PageHeader } from '../../components/patterns';
@@ -171,7 +171,7 @@ export default function CatalogPage() {
           so), so the one primary action is the reciprocal of the
           courses page's «دليل المقرّرات» ghost: jump to the student's
           OWN enrolled courses. */}
-      <PageHeader
+      <PageHeader icon={BookMarked}
         title="دليل المقرّرات"
         eyebrow="مرجع للقراءة فقط"
         description={

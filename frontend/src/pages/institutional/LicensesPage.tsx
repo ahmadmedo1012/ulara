@@ -6,7 +6,7 @@
  * distinct from internal QA (the quality section).
  */
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, FileCheck } from 'lucide-react';
 import { PageFrame, PageHeader, KpiBand } from '../../components/patterns';
 import { toast } from '../../lib/toast';
 import { formatDate } from '../../utils/numbers';
@@ -312,7 +312,7 @@ export function InstitutionLicensesPage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={FileCheck}
         title="التراخيص والتفتيش"
         eyebrow="مساحة العمل المؤسسية"
         description="التراخيص الفنية وأذون المزاولة وقرارات الإنشاء، وزيارات التفتيش الخارجية، والملاحظات بدرجات خطورتها، وخطط المعالجة بمسؤوليها ومواعيدها."

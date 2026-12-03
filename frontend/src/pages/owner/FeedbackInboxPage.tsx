@@ -214,7 +214,7 @@ export default function FeedbackInboxPage() {
     /* r365 (8-a): the ds page-root marker joins the owner family — the
        KpiBand/SheetSection surfaces key off the scoped .r305ao sheet. */
     <div className="page r305ao">
-      <PageHeader
+      <PageHeader icon={Inbox}
         title="صندوق التغذية الراجعة"
         description="كل «أبلغ عن مشكلة / اقتراح» وصل من مستخدمي المنصّة — مع سياقه الكامل."
         eyebrow="المنصّة · التشغيل"

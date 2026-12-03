@@ -22,6 +22,7 @@
  *    kit).
  */
 import { useState } from 'react';
+import { ScrollText } from 'lucide-react';
 import { KpiBand, SheetSection, DataSheet, PageFrame, PageHeader, type DataSheetColumn } from '../../components/patterns';
 import { TablePaginationFooter } from '../admin/TablePaginationFooter';
 import { InstStates, InstFilters } from '../../components/institutional/kit';
@@ -90,7 +91,7 @@ export function InstitutionAuditLogPage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={ScrollText}
         title="سجل التدقيق"
         eyebrow="مساحة العمل المؤسسية"
         description="كل كتابة مؤسسية كما سجّلتها الخدمة لحظة حدوثها — للفاعل، وعلى المورد، ومن أي عنوان. للقراءة فقط: صلاحية التصفّح (AUDIT_BROWSE) من الدور أو المنحة."

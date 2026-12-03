@@ -4,7 +4,7 @@
  * host, supervisor, period, status, evaluation summary + score).
  */
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Briefcase } from 'lucide-react';
 import { PageFrame, PageHeader } from '../../components/patterns';
 import { api, unwrap } from '../../lib/api';
 import { toast } from '../../lib/toast';
@@ -144,7 +144,7 @@ export function InstitutionTrainingPage() {
 
   return (
     <PageFrame width="wide">
-      <PageHeader
+      <PageHeader icon={Briefcase}
         title="التدريب العملي والتطبيقي"
         eyebrow="مساحة العمل المؤسسية"
         description="تدريبات العمل الميدانية والورشية لدى وحدات المؤسسة أو جهات خارجية — بالإشراف والتقييم وتوثيق الكفاءات."
