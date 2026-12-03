@@ -693,7 +693,7 @@ export function CollegeDetailPage() {
                     <div className="student-rank-meta">{s.department.name} · السنة {s.year}</div>
                   </div>
                   <div className="student-rank-xp">
-                    <Icon icon={Award} size={12} />
+                    <Icon icon={Award} size={16} />
                     <strong>{formatNum(s.totalXp)}</strong>
                   </div>
                 </li>
@@ -753,8 +753,8 @@ export function CollegeDetailPage() {
                   <div className="event-body">
                     <div className="event-title">{e.title}</div>
                     <div className="event-meta">
-                      <span><Icon icon={MapPin} size={12} /> {e.location}</span>
-                      <span><Icon icon={Clock} size={12} /> {formatDateTimeAr(e.startsAt)}</span>
+                      <span><Icon icon={MapPin} size={16} /> {e.location}</span>
+                      <span><Icon icon={Clock} size={16} /> {formatDateTimeAr(e.startsAt)}</span>
                       {/* 5-B1: the count is GOING-only — a decline never
                           occupied a seat; the tooltip says exactly what the
                           pair measures. */}
@@ -1026,7 +1026,7 @@ export function CollegesLeaderboardPage() {
                 aria-pressed={sort.key === m.key}
                 onClick={() => toggleSort(m.key)}
               >
-                <Icon icon={m.icon} size={12} />
+                <Icon icon={m.icon} size={16} />
                 {m.label}
               </button>
             ))}
@@ -1060,7 +1060,7 @@ export function CollegesLeaderboardPage() {
                           </span>
                           <Icon
                             icon={active ? (sort.dir === -1 ? ChevronDown : ChevronUp) : ArrowUpDown}
-                            size={12}
+                            size={16}
                             className={active ? 'leaderboard-sort-on' : undefined}
                           />
                         </button>
