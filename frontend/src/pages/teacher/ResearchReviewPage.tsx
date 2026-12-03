@@ -671,7 +671,7 @@ function ReviewWorkspace({
             {paper.offering && (
               <>
                 <span className="r305rp-meta-sep" aria-hidden="true" />
-                <span>{paper.offering.course.name} (<bdi className="font-mono">{paper.offering.course.code}</bdi>)</span>
+                <span>{paper.offering.course.name} <bdi className="font-mono">({paper.offering.course.code})</bdi></span>
               </>
             )}
             <span className="r305rp-meta-sep" aria-hidden="true" />

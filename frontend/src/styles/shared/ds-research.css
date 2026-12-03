@@ -379,8 +379,12 @@
      rides the mobile Sheet PORTAL — every rule mirrors under
      body:has(.r305rp) per the §9 contract. */
   .r305rp .rs-review-work.r305rp-rev-work {
-    border-color: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    background: var(--surface);
     box-shadow: none;
+    position: sticky;
+    inset-block-start: var(--sp-4);
   }
   .r305rp .r305rp-rev-masthead,
   body:has(.r305rp) .r305rp-rev-masthead {
@@ -810,3 +814,179 @@
    The expandable body under a library row: a quiet definition grid.
    Keys ride the muted tier; values the secondary tier; bdi isolates
    the numerals. Scoped to the library sheet (.r305rp root). */
+
+/* ═══ r387 V3-R1 (lane H) — research review missing vocabulary ═══════
+   The audit's confirmed-zero-rule classes for the research review
+   family, in ONE section OUTSIDE the guarded §B range (the a7-teach
+   unit test pins every rule between its markers to .r305rp-rev-*).
+   Same selectors and declarations as the first cut — placement only.
+   The one edit INSIDE §B is declaration-level on the existing
+   .r305rp-rev-work block (border/radius/ground/sticky seat), which the
+   guarded-range test allows (the block names its rev prefix). */
+  .r305rp .r305rp-chip,
+  body:has(.r305rp) .r305rp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1-5);
+    padding: var(--sp-1) var(--sp-2-5);
+    border-radius: var(--r-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--surface-border);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .r305rp .r305rp-chip-dot,
+  body:has(.r305rp) .r305rp-chip-dot {
+    inline-size: var(--sp-1-5);
+    block-size: var(--sp-1-5);
+    border-radius: var(--r-full);
+    background: var(--text-faint);
+    flex: none;
+  }
+  .r305rp .r305rp-chip--accent  .r305rp-chip-dot, body:has(.r305rp) .r305rp-chip--accent  .r305rp-chip-dot { background: var(--accent); }
+  .r305rp .r305rp-chip--success .r305rp-chip-dot, body:has(.r305rp) .r305rp-chip--success .r305rp-chip-dot { background: var(--success); }
+  .r305rp .r305rp-chip--warning .r305rp-chip-dot, body:has(.r305rp) .r305rp-chip--warning .r305rp-chip-dot { background: var(--warning); }
+  .r305rp .r305rp-chip--danger  .r305rp-chip-dot, body:has(.r305rp) .r305rp-chip--danger  .r305rp-chip-dot { background: var(--danger); }
+  .r305rp .r305rp-chip--info    .r305rp-chip-dot, body:has(.r305rp) .r305rp-chip--info    .r305rp-chip-dot { background: var(--info); }
+  .r305rp .r305rp-chip--gold    .r305rp-chip-dot, body:has(.r305rp) .r305rp-chip--gold    .r305rp-chip-dot { background: var(--gold); }
+  .r305rp .r305rp-kicker,
+  body:has(.r305rp) .r305rp-kicker {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    margin-block-end: var(--sp-3);
+  }
+  .r305rp .r305rp-kicker-title,
+  body:has(.r305rp) .r305rp-kicker-title {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-body-lg);
+    font-weight: var(--fw-semibold); /* r325 Y4 — 600, the weight law */
+    color: var(--text-strong);
+    line-height: 1.3;
+  }
+  .r305rp .r305rp-kicker::after,
+  body:has(.r305rp) .r305rp-kicker::after {
+    content: "";
+    block-size: 1px;
+    flex: 1;
+    background: var(--surface-divider);
+  }
+  /* Inline metadata row — facts read as ONE wrapped line with hairline
+     separators (the r305s twin recipe); never a run-together string. */
+  .r305rp .r305rp-meta-row,
+  body:has(.r305rp) .r305rp-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-3);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .r305rp .r305rp-meta-row > *,
+  body:has(.r305rp) .r305rp-meta-row > * { min-inline-size: 0; }
+  /* Numeric/code units (course codes with their parens, IDs) never
+     break INSIDE — the row wraps between facts, never mid-code. */
+  .r305rp .r305rp-meta-row bdi,
+  body:has(.r305rp) .r305rp-meta-row bdi { white-space: nowrap; }
+  /* Metadata separators ride the divider color, not text opacity. */
+  .r305rp .r305rp-meta-sep,
+  body:has(.r305rp) .r305rp-meta-sep {
+    inline-size: 1px;
+    block-size: var(--sp-3);
+    background: var(--rule);
+    flex: none;
+  }
+
+  .r305rp .r305rp-empty,
+  body:has(.r305rp) .r305rp-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-6) var(--sp-4);
+    text-align: center;
+  }
+  /* The split — queue ledger (one-third) beside the sticky workspace
+     (two-thirds). Under the JS isNarrow(920) cut the workspace leaves
+     the page for the bottom Sheet (the deliberate tap), so the inline
+     panel is hidden and the queue fills the page. */
+  .r305rp .rs-review-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--sp-5);
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .r305rp .rs-review-split { display: block; }
+    .r305rp .rs-review-split .rs-review-work { display: none; }
+  }
+  /* The wait age reads in the meta register; ≥7 days turns danger ink
+     AND says «متأخر» in words — never color alone. */
+  .r305rp .rs-wait,
+  body:has(.r305rp) .rs-wait {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .r305rp .rs-wait.is-old,
+  body:has(.r305rp) .rs-wait.is-old {
+    color: var(--danger-ink);
+    font-weight: var(--fw-medium);
+  }
+
+  /* The workspace body — one column rhythm; the padding lives on the
+     DESKTOP panel route only (the mobile Sheet's own .sheet-body
+     already pads sp-4/sp-6 — no double frame). */
+  .r305rp .rs-review-sheet-body,
+  body:has(.r305rp) .rs-review-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+  }
+  .r305rp .rs-review-work .rs-review-sheet-body { padding: var(--sp-4); }
+  /* Work territories: a kicker heading over a hairline upper bound,
+     quiet padding between (the deep masthead band keeps its own frame). */
+  .r305rp .rs-work-section,
+  body:has(.r305rp) .rs-work-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding-block-start: var(--sp-4);
+    border-block-start: 1px solid var(--rule);
+  }
+  .r305rp .rs-review-sheet-body > .rs-work-section:first-of-type,
+  body:has(.r305rp) .rs-review-sheet-body > .rs-work-section:first-of-type {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+  /* The margin-notes thread — a real list, rows as icon + text. */
+  .r305rp .rs-work-notes,
+  body:has(.r305rp) .rs-work-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+  .r305rp .annotation-row,
+  body:has(.r305rp) .annotation-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-2);
+  }
+  .r305rp .annotation-row-icon,
+  body:has(.r305rp) .annotation-row-icon {
+    flex: none;
+    color: var(--text-faint);
+  }
+  /* ≤360 the framed chip no longer fits beside the title column —
+     it drops to its own line instead of squeezing the title into
+     mid-word breaks (the 320 sheet probe). */
+  @media (max-width: 360px) {
+    .r305rp .r305rp-rev-masthead,
+    body:has(.r305rp) .r305rp-rev-masthead { flex-wrap: wrap; }
+  }
