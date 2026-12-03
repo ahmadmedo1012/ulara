@@ -292,6 +292,17 @@
     gap: var(--sp-2);
   }
 
+  /* ── §9 · campus faculty skeleton row ─────────────────────────────
+     University info, pending state: [name bar] <spacer> [count bar].
+     No rule existed, so the row was a block: the spacer collapsed to
+     0px and both bars sat together at the start edge. */
+  .campus-skel-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-block-size: var(--sp-6);
+  }
+
   /* Reduced-motion belt: this sheet declares no animation of its own —
      the one hover shift above is a color step already guarded behind
      (hover:hover) and dies with the global RM belt. Explicit contract. */
