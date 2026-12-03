@@ -5288,17 +5288,17 @@ a.list-row:active {
    Placement stays on .hr-toolbar (ds-core.css:916) — .tq-toolbar
    itself needs no rule. */
 .tq-search {
-  position: relative;
-  flex: 1 1 240px;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-block-size: 36px;
-  padding: 0 var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  border: 1px solid var(--rule);
   color: var(--text-muted);
+  border: 1px solid var(--rule);
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+  padding: 0 var(--sp-3);
+  min-block-size: 36px;
+  gap: var(--sp-2);
+  align-items: center;
+  display: inline-flex;
+  flex: 1 1 240px;
+  position: relative;
 }
 .tq-search:focus-within {
   border-color: var(--accent);
@@ -5534,17 +5534,17 @@ a.list-row:active {
    the unlayered seat. The focus signal lives on the wrapper's
    :focus-within border (R313: hairline only, no halo). */
 .tq-search-input {
-  flex: 1 1 auto;
-  font-family: inherit;
-  font-size: 16px; /* type-gate: allow — iOS-zoom floor (Safari zooms <16px inputs on focus; fix 21-c) */
-  color: var(--text);
-  background: transparent;
-  border: 0;
-  outline: 0;
-  box-shadow: none;
-  height: auto;
-  min-block-size: 0;
   padding: 0;
+  min-block-size: 0;
+  height: auto;
+  box-shadow: none;
+  outline: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px; /* type-gate: allow — iOS-zoom floor (Safari zooms <16px inputs on focus; fix 21-c) */
+  font-family: inherit;
+  flex: 1 1 auto;
 }
 .tq-search-input:focus {
   background: transparent;

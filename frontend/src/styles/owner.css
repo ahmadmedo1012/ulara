@@ -1094,13 +1094,13 @@
 }
 .owner-error-entry-head svg { flex: none; }
 .owner-error-entry-stack {
-  padding: var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  border: 1px solid var(--rule);
-  font-size: var(--fs-sm);
-  color: var(--text-secondary);
   line-height: var(--lh-base);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  border: 1px solid var(--rule);
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
 }
 .owner-stack-field { margin-block-end: var(--sp-1); }
 .owner-stack-field strong { color: var(--text); font-weight: var(--fw-semibold); }

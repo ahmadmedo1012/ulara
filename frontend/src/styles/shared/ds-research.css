@@ -825,17 +825,17 @@
    guarded-range test allows (the block names its rev prefix). */
   .r305rp .r305rp-chip,
   body:has(.r305rp) .r305rp-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-1-5);
-    padding: var(--sp-1) var(--sp-2-5);
-    border-radius: var(--r-sm);
-    background: var(--surface-2);
-    border: 1px solid var(--surface-border);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-medium);
-    color: var(--text-secondary);
     line-height: 1.5;
+    color: var(--text-secondary);
+    font-weight: var(--fw-medium);
+    font-size: var(--fs-sm);
+    border: 1px solid var(--surface-border);
+    background: var(--surface-2);
+    border-radius: var(--r-sm);
+    padding: var(--sp-1) var(--sp-2-5);
+    gap: var(--sp-1-5);
+    align-items: center;
+    display: inline-flex;
   }
   .r305rp .r305rp-chip-dot,
   body:has(.r305rp) .r305rp-chip-dot {
@@ -880,13 +880,13 @@
      separators (the r305s twin recipe); never a run-together string. */
   .r305rp .r305rp-meta-row,
   body:has(.r305rp) .r305rp-meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-1) var(--sp-3);
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
     line-height: 1.5;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    gap: var(--sp-1) var(--sp-3);
+    align-items: center;
+    flex-wrap: wrap;
+    display: flex;
   }
   .r305rp .r305rp-meta-row > *,
   body:has(.r305rp) .r305rp-meta-row > * { min-inline-size: 0; }
