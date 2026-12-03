@@ -827,6 +827,42 @@ export default function DesignPage(): React.JSX.Element {
           </div>
         </Section>
 
+        <Section index="15b" title="النظام الرسومي — r389" note="gfx-* — جوّ/أنماط/أشكال/فواصل، أوريجينال أُلارا، طبقات رقيقة لا تُضعف AA">
+          <div className="r323d-grid">
+            <Cell label=".gfx-atmosphere — حقل الهواء">
+              <div className="gfx-atmosphere r323d-pat" aria-hidden="true" style={{minBlockSize: '5rem'}} />
+            </Cell>
+            <Cell label=".gfx-ground-01..04 — أراضي الأقسام">
+              <div aria-hidden="true" style={{display: 'grid', gap: 'var(--sp-2)'}}>
+                <div className="gfx-ground-01 r323d-pat" />
+                <div className="gfx-ground-02 r323d-pat" />
+                <div className="gfx-ground-03 r323d-pat" />
+                <div className="gfx-ground-04 r323d-pat" />
+              </div>
+            </Cell>
+            <Cell label=".gfx-pattern-ruled — خطوط مسطرة">
+              <div className="r323d-pat" aria-hidden="true" style={{position: 'relative', overflow: 'hidden'}}>
+                <div className="gfx-pattern-ruled" style={{position: 'absolute', inset: 0}} />
+              </div>
+            </Cell>
+            <Cell label=".gfx-pattern-dots — شبكة نقاط">
+              <div className="r323d-pat" aria-hidden="true" style={{position: 'relative', overflow: 'hidden'}}>
+                <div className="gfx-pattern-dots" style={{position: 'absolute', inset: 0}} />
+              </div>
+            </Cell>
+            <Cell label=".gfx-pattern-geo — تفصيل هندسي">
+              <div className="r323d-pat" aria-hidden="true" style={{position: 'relative', overflow: 'hidden'}}>
+                <div className="gfx-pattern-geo" style={{position: 'absolute', inset: 0}} />
+              </div>
+            </Cell>
+            <Cell label=".gfx-divider-ruled — فاصل شعري">
+              <div aria-hidden="true" style={{paddingBlock: 'var(--sp-4)'}}>
+                <span className="gfx-divider-ruled" />
+              </div>
+            </Cell>
+          </div>
+        </Section>
+
         <Section index="16" title="هويات الأدوار" note="§R325.m — نمط + رمز أحادي، المالك وحده الإشارة">
           <div className="r323d-grid">
             {ROLE_SEATS.map((r) => (
