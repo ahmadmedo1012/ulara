@@ -282,7 +282,7 @@ export default function AnnotationsPanel({ paperId, currentPage, numPages, onJum
                     title={`اذهب إلى الصفحة ${a.page}`}
                     aria-label={`الانتقال إلى الصفحة ${a.page}`}
                   >
-                    <Icon icon={ChevronLeft} size={12} />
+                    <Icon icon={ChevronLeft} size={16} />
                     <span className="font-mono">صفحة {a.page}</span>
                   </button>
                 </div>
@@ -296,7 +296,7 @@ export default function AnnotationsPanel({ paperId, currentPage, numPages, onJum
                     aria-disabled={deleteA.isPending || undefined}
                     aria-label="حذف الملاحظة"
                   >
-                    <Icon icon={Trash2} size={11} />
+                    <Icon icon={Trash2} size={16} />
                   </button>
                 )}
               </article>

@@ -1158,7 +1158,7 @@ export default function PdfViewer({ src, title, fill = true, controlRef, onPageC
             item, audit 0-f P3-38). Redundant for AT (nothing actionable) —
             hidden from it. */}
         <p className="pdf-touch-hint" aria-hidden="true">
-          <Icon icon={ZoomIn} size={12} />
+          <Icon icon={ZoomIn} size={16} />
           قرّب بإصبعين لعرض التفاصيل
         </p>
         {/* r305-a7 — selection → contextual note: a live text selection
