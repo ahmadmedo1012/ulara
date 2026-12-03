@@ -168,12 +168,16 @@
   font-weight: var(--fw-semibold);
   white-space: nowrap;
 }
+@keyframes live-dot-breathe {
+  0% { opacity: 1; }
+  70%, 100% { opacity: 0.4; }
+}
 .live-dot {
   flex: none;
   border-radius: var(--r-full);
   inline-size: var(--sp-2);
   block-size: var(--sp-2);
-  animation: webinar-live-pulse var(--motion-duration-skeleton) var(--ease) infinite alternate;
+  animation: live-dot-breathe var(--motion-duration-skeleton) var(--ease) infinite alternate;
   background: var(--danger);
 }
 @media (prefers-reduced-motion: reduce) {
