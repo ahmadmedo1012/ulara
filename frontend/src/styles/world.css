@@ -309,8 +309,9 @@
   }
 
   /* ── PROGRESS & METERS ───────────────────────────────────────────────
-     Every bar is a full pill track with a rounded fill. */
-  .progress,
+     Every bar is a full pill track with a rounded fill. .progress itself
+     is the labelled WRAPPER (head + track): pilling/clipping it cut the
+     label's first Arabic letter and curved the bar ends (r387 H157). */
   .progress-track,
   .meter,
   .bar-track {
@@ -318,7 +319,6 @@
     overflow: clip;
   }
 
-  .progress > *,
   .progress-fill,
   .meter-fill,
   .bar-fill {
