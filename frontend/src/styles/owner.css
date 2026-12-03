@@ -851,16 +851,69 @@
    NOT merge across @layer pages) and was silently overriding the
    timeline's authored entrance document-wide. */
 
-/* joined-date cell: "joined this week" dot + date on one line */
+/* joined-date cell: "joined this week" dot + date on one line.
+   r387 (lane H): the rule this comment documents was never written —
+   .owner-joined had zero rules at every commit (rg + git log -S
+   verified); the row stacked its marker and date as loose inline
+   runs. Twin: .owner-inst-metric's icon + figure line. */
+.owner-joined {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+}
 
 /* r299: the recent-join marker — a quiet STATIC dot. The old marker
    reused .owner-health-dot green, whose heartbeat pulses forever and
    whose grammar means "system health"; a join date never carried
-   that status. */
+   that status.
+   r387 (lane H): the dot rule itself was never written either — the
+   marker rendered as an empty zero-size span. Same 8px grade as the
+   health dot, minus the pulse. */
+.owner-joined-dot {
+  inline-size: var(--sp-2);
+  block-size: var(--sp-2);
+  /* R313 (WP-F · D16): circular primitive — var(--r-full). */
+  border-radius: var(--r-full);
+  background: var(--success);
+  flex-shrink: 0;
+}
 
 /* r299: the memberships chips row (was a utility class + inline-style
    pair that fought each other — .flex said display:flex, the inline
-   style said inline-flex). One class owns the anatomy now. */
+   style said inline-flex). One class owns the anatomy now.
+   r387 (lane H): that one class was never written — the chips fell
+   back to bare inline flow, touching edge-to-edge and breaking at
+   arbitrary points when the meta wrapped. */
+.owner-membership-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1-5);
+}
+
+/* r252: the role-filter pills ride one FilterBar rail — the wrapper
+   repeats the .pf-filterbar-filters slot's own anatomy (patterns.css)
+   so the pills keep their gaps and wrap as one group inside it.
+   r387 (lane H): zero rules at every commit; the pills touched
+   edge-to-edge (measured 0px between adjacent pills at 390). */
+.owner-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* r252: the users directory's inline-expansion actions row — joined
+   date, role picker, status toggle on one wrapping line; the
+   .owner-action-bar idiom (wave 6-a above). Controls keep the 44px
+   craft floor via .btn/.input. r387 (lane H): zero rules at every
+   commit; the row's children stacked as block boxes. */
+.owner-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
 
 /* ellipsis run between windowed page numbers (bounded pagination,
    audit 0-e P1-25); sized to sit on the .table-pagination-actions
