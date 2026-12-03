@@ -1544,6 +1544,14 @@
 .publication-row { display: flex; align-items: flex-start; gap: var(--sp-3); }
 .cert-row-title { font-weight: var(--fw-semibold); color: var(--text); overflow-wrap: anywhere; }
 
+/* r387 H152 — .form-row-3 (attendance SESSION, grade-entry head) had no rule:
+   three labelled fields stacked at full width on a desktop sheet. Three
+   columns on the desktop band, one column under the 920px shell collapse. */
+.form-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); align-items: start; }
+@media (max-width: 920px) {
+  .form-row-3 { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* r376 R2 — the join link's floor was inside @media (max-width: 640px); on a
    desktop it measured 76×20. Same control, same floor, every width. */
 .live-session-link {
