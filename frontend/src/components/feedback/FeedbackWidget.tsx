@@ -188,7 +188,7 @@ export function FeedbackWidget() {
                       }}
                       aria-label="إزالة اللقطة"
                     >
-                      <Icon icon={X} size={11} />
+                      <Icon icon={X} size={16} />
                     </button>
                   </span>
                 )}
