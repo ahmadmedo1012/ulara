@@ -120,3 +120,38 @@ Patch 28 (32px line-height step to `--lh-snug`: h3 base, `.pf-section-title`, `.
 - Line-height collapse (table above).
 - Near-duplicate seats (54): not merged, seat names are the mobile contract.
 - Exams/AI/pdf/curriculum modal sub-forms not opened in every state (see patch reports).
+
+## Lane H icon ledger (H106-H111, 2026-12-03)
+
+### Kept off-ladder (with evidence)
+
+1. **`.p369-status-k` glyph — stays 14px (H111).** /capabilities status rows at 390px:
+   the row is `flex-wrap: wrap; align-items: baseline` and `.p369-status-v` (flex: 1) is
+   squeezed, so value text already wraps one word per line. Bump 14 -> 16 widened the label
+   2px and every row wrapped one extra line: page height 4336 -> 4367 (+31px). Reverting
+   only this edit returned 4336; sibling `.p369-cap-check` 14 -> 16 is clean. Icon stays 14
+   until the row's flex budget is fixed (layout change, out of lane H scope).
+2. **OnlineExamsPages.tsx:1764 (14px) — not touched.** Inside the exam taker's submit
+   lead (`.oex-submit-lead`). Exam taker screens stay silent per lane rules.
+3. **DuotoneScene.tsx:67 caption arrow 14 -> 16 — dead render path.** Only caller
+   `patterns/Sheet.tsx:481` (`variant="strip"`) never passes caption/note, so the
+   figcaption never paints. Kept for source coherence; no frame exists to eye.
+
+### Font-size ladder spot census (computed styles, build 547028a6)
+
+| route | 390 light | 1440 light |
+|---|---|---|
+| / | 11x7, 12.8x2, 13x200, 15x5, 16x61, 18x1, 20x18, 22x11, display clamps | 13x206, 13.248x2, 15x5, 16.56x61, 20.16x2, 32x18, 36x11, display clamps |
+| /student/dashboard | 13x55, 15x44, 16x14, 18x2, 20x2, 28x1 | 13x55, 15x44, 16.56x14, 20.16x2, 32x2, 38x1 |
+| /capabilities (1440) | — | 13x29, 15x21, 16.56x9, 20.16x15, 32x3 |
+
+- 13px = --fs-sm/xs/xxs floor; 15px = --fs-chrome floor; 16px @390 = --fs-body floor;
+  16.56px @1440 = 1.15vw body-clamp midpoint; 20.16px = 1.4vw body-lg midpoint.
+  The 15/16/16.56 steps resolve exactly as designed. Display sizes are vw clamps.
+
+### Open candidates (flagged, not patched)
+
+- 12.8px classless text x2 on / ("نقطة إتقان في المقرّر", "الحضور يُسجَّل تلقائيًا"):
+  0.8em of a 16px parent, below the 13px Arabic floor. Source not yet located.
+- `.w369-streak-day-short` 11px x7 on /: Arabic weekday letters below the 13px floor;
+  single-letter abbreviations, deliberate register not yet verified against the brief.
