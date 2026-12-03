@@ -53,6 +53,15 @@ gradient on an exact-size tile, so edges meet seamlessly from 280→2560px.
   over the existing Lucide glyph set (Lucide is the sanctioned icon source via
   `Icon.tsx`); the duotone plate/ink logic is our own.
 
+## Band seams & hero depth planes (r389 S1/S2 additions)
+
+| token / seat | construction | why original |
+|---|---|---|
+| `--gfx-seam-rule` | 1px hairline with a 12%/88% horizontal fade (a `linear-gradient` stop set). | A fading rule defined by gradient stops, not a drawn line. |
+| `--gfx-seam-wave` / `--gfx-seam-curve` | `radial-gradient(56%/70% …)` arcs on an exact-pixel tile that meet edge-to-edge. | Section-edge seams generated from radial falloff maths — the same family as `--pattern-wave`, our own geometry. |
+| `--shape-arch-corner` | The arch reduced to a single logical corner pair (`50% 64%` h/v) so `border-start-*-radius` rounds correctly (the 8-value `--shape-arch` is kept as the full-tuple form). | A corrected parametric arch expressed as a per-corner radius — RTL-mirroring via logical properties. |
+| Hero depth planes (`.w369-hero` art layer) | An arch plate (`--shape-arch-corner` top + `--shape-r-plate` base) offset behind the phone demo, a full-bleed hairline, and a dot lattice (`--pattern-dot`) fading from the opposite corner. All `aria-hidden` pseudo-elements, dark re-authored, `forced-colors` kill-listed. | A layered depth composition (plate + rule + lattice) built from our own shape/pattern tokens — not a copied scene. |
+
 ## Enforcement
 
 `scripts/brand/zero-trace.sh` must stay green (no retired identity/brand trace in
