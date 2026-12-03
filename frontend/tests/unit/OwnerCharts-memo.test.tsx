@@ -243,31 +243,28 @@ describe('OwnerDashboardPage — the polling page (15 s realtime refetch)', () =
   });
 });
 
-describe('OwnerEducationPage — memoized Bar + Line props', () => {
-  it('passes the same data/options objects across unrelated re-renders', async () => {
+describe('OwnerEducationPage — ULChart faculties + memoized Line props', () => {
+  it('draws one ULChart bar per faculty and keeps the Line props stable across re-renders', async () => {
     const { rerender } = renderPage(<OwnerEducationPage />);
-    await screen.findByTestId('chart-bar');
     await screen.findByTestId('chart-line');
+    expect(chartProps.bar.length).toBe(0); // the faculties chart is the SVG ULChart now
+    const bars = document.querySelectorAll('.ul-chart-bar');
+    expect(bars.length).toBe((EDUCATION as { byFaculty: unknown[] }).byFaculty.length);
+    expect(document.querySelectorAll('.ul-chart-bar--highlight').length).toBe(1);
+    expect(document.querySelector('.ul-chart-line')).toBeNull(); // categories: no trend thread
 
-    const barCount = chartProps.bar.length;
     const lineCount = chartProps.line.length;
-    const barBefore = last(chartProps.bar);
     const lineBefore = last(chartProps.line);
-
     rerender(<OwnerEducationPage />);
-    await waitFor(() => expect(chartProps.bar.length).toBeGreaterThan(barCount));
     await waitFor(() => expect(chartProps.line.length).toBeGreaterThan(lineCount));
-
-    expect(last(chartProps.bar).data).toBe(barBefore.data);
-    expect(last(chartProps.bar).options).toBe(barBefore.options);
     expect(last(chartProps.line).data).toBe(lineBefore.data);
     expect(last(chartProps.line).options).toBe(lineBefore.options);
   });
 
-  it('rebuilds the chart data when the education payload changes', async () => {
+  it('adds a bar when the education payload gains a faculty', async () => {
     const { client } = renderPage(<OwnerEducationPage />);
-    await screen.findByTestId('chart-bar');
-    const before = last(chartProps.bar);
+    await screen.findByTestId('chart-line');
+    const before = document.querySelectorAll('.ul-chart-bar').length;
 
     await act(async () => {
       client.setQueryData(['owner', 'education'], {
@@ -276,8 +273,7 @@ describe('OwnerEducationPage — memoized Bar + Line props', () => {
       });
     });
 
-    await waitFor(() => expect(last(chartProps.bar).data).not.toBe(before.data));
-    expect(last(chartProps.bar).options).toBe(before.options);
+    await waitFor(() => expect(document.querySelectorAll('.ul-chart-bar').length).toBe(before + 1));
   });
 });
 

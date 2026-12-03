@@ -9,8 +9,9 @@
  * language (duotone ink + amber, no neon).
  *
  * Geometry contract:
- * · viewBox 0 0 560 300; the SVG scales fluidly (width 100%), the
- *   card pads it, so the component is responsive by construction.
+ * · the viewBox width tracks the figure's measured width (260-720), so
+ *   type stays 1:1 with the page from 320 to 1920; 560 is the
+ *   pre-measure default.
  * · RTL-aware axis: the reading order follows the document
  *   direction — in RTL the first datum lands on the RIGHT edge.
  *   Pass `dir="ltr"` to force left-to-right reading.
@@ -33,17 +34,17 @@
  * grid var(--chart-grid), text var(--chart-text) — light/dark
  * parity is the cascade's job, not this file's.
  */
-import type { ReactNode, SVGProps } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type SVGProps } from 'react';
 import { ChartFrame } from './ChartFrame';
 import '../../styles/charts/ul-chart.css';
 
-export type ULChartDatum = {
+type ULChartDatum = {
   label: string;
   value: number;
   highlight?: boolean;
 };
 
-export type ULChartProps = {
+type ULChartProps = {
   /** One datum per bar, in reading order (RTL-aware). */
   data: ULChartDatum[];
   /** The chart's accessible name AND its visible heading. */
@@ -53,15 +54,56 @@ export type ULChartProps = {
   /** Force the reading direction; defaults to the document's. */
   dir?: 'rtl' | 'ltr';
   className?: string;
+  /** Draw the calm moving-average thread (default true). Turn off when
+   * the bars are categories with no order (faculties, courses). */
+  trend?: boolean;
+  /** Print each bar's value above it (default false). */
+  values?: boolean;
+  /** Seat the chart inside a framed section: no card, no padding, the
+   * title stays for screen readers only (the section already names it). */
+  bare?: boolean;
 };
 
-/* the fixed drawing space — the SVG scales, the math doesn't breathe */
-const VB_W = 560;
-const VB_H = 300;
-const PAD_X = 44;
+/* axis labels are ellipsised to their band in the drawing only; the
+   full text lives in the sr data table */
+/* a first word every label shares ("كلية …") carries no information on
+   the axis: the drawing drops it, the sr table keeps it whole */
+function stripSharedLead(labels: string[]): string[] {
+  if (labels.length < 2) return labels;
+  const lead = labels[0]?.split(' ')[0] ?? '';
+  if (!lead || !labels.every((l) => l.startsWith(`${lead} `) && l.length > lead.length + 1)) return labels;
+  return labels.map((l) => l.slice(lead.length + 1));
+}
+
+/* greedy word wrap into at most two lines of `max` chars; the second
+   line is ellipsised when it still overflows */
+function wrap2(t: string, max: number): string[] {
+  if (t.length <= max) return [t];
+  const words = t.split(' ');
+  let first = '';
+  let i = 0;
+  while (i < words.length && `${first} ${words[i]}`.trim().length <= max) {
+    first = `${first} ${words[i]}`.trim();
+    i += 1;
+  }
+  if (!first) return [clipTo(t, max)];
+  return [first, clipTo(words.slice(i).join(' '), max)];
+}
+
+const clipTo = (t: string, max: number): string => (t.length > max ? `${t.slice(0, Math.max(max - 1, 1))}…` : t);
+
+/* the drawing space: the viewBox WIDTH follows the figure's measured
+   width (so type stays 1:1 with the page at 320 and at 1920), the
+   height follows from it. 560 is the pre-measure / SSR / jsdom width. */
+const VB_W_DEFAULT = 560;
+const VB_W_MIN = 260;
+const VB_W_MAX = 720;
+const PAD_X_WIDE = 44;
+const PAD_X_NARROW = 30; /* below 400px the axis captions tuck in */
 const PAD_TOP = 24;
 const PAD_BOTTOM = 44;
 const GRID_ROWS = 4;
+const vbHeight = (w: number): number => Math.round(Math.min(320, Math.max(220, w * 0.54)));
 
 /** Round the axis ceiling up to a calm 1/2/5 × 10^n rung. */
 function niceCeiling(max: number): number {
@@ -79,7 +121,26 @@ export function ULChart({
   caption,
   dir,
   className,
+  trend: showTrend = true,
+  values: showValues = false,
+  bare = false,
 }: ULChartProps): JSX.Element {
+  const figRef = useRef<HTMLElement | null>(null);
+  const [measured, setMeasured] = useState(VB_W_DEFAULT);
+  useEffect(() => {
+    const el = figRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => {
+      const cs = getComputedStyle(el);
+      const inner = el.clientWidth - parseFloat(cs.paddingInlineStart || '0') - parseFloat(cs.paddingInlineEnd || '0');
+      if (inner > 0) setMeasured(Math.round(Math.min(VB_W_MAX, Math.max(VB_W_MIN, inner))));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const VB_W = measured;
+  const VB_H = vbHeight(VB_W);
+  const PAD_X = VB_W < 400 ? PAD_X_NARROW : PAD_X_WIDE;
   const rtl = (dir ?? (typeof document === 'undefined' ? 'rtl' : document.documentElement.dir || 'rtl')) !== 'ltr';
 
   const max = niceCeiling(Math.max(...data.map((d) => d.value), 0));
@@ -90,13 +151,15 @@ export function ULChart({
   const radius = Math.min(6, barW / 4);
 
   /* reading order: RTL walks the axis right → left */
+  /* bar centres sit in the MIDDLE of their band, so a bar never
+     hangs past the plot edge over the axis captions */
   const xAt = (i: number): number => {
-    const t = data.length === 1 ? 0.5 : i / (data.length - 1 || 1);
-    const center = rtl ? VB_W - PAD_X - t * plotW : PAD_X + t * plotW;
-    return center;
+    const off = (i + 0.5) * bandW;
+    return rtl ? VB_W - PAD_X - off : PAD_X + off;
   };
   const yAt = (v: number): number => PAD_TOP + plotH * (1 - v / max);
 
+  const axisLabels = stripSharedLead(data.map((d) => d.label));
   const points = data.map((d, i) => ({ x: xAt(i), y: yAt(d.value) }));
 
   /* centred moving average — the calm trend thread (2-point at the
@@ -172,22 +235,41 @@ export function ULChart({
       })}
 
       {/* the calm trend thread over the same values */}
-      <path className="ul-chart-line" d={trendPath} pathLength={1} />
+      {showTrend && <path className="ul-chart-line" d={trendPath} pathLength={1} />}
+
+      {showValues && data.map((d, i) => {
+        const p = points[i];
+        if (!p) return null;
+        return (
+          <text
+            key={`val-${i}`}
+            className="ul-chart-value ul-chart-value--bar"
+            x={p.x}
+            y={yAt(d.value) - 6}
+            textAnchor="middle"
+          >
+            {d.value}
+          </text>
+        );
+      })}
 
       {/* Arabic axis labels */}
       {data.map((d, i) => {
         const p = points[i];
         if (!p) return null;
+        const lines = wrap2(axisLabels[i] ?? d.label, Math.max(Math.floor(bandW / 6.5), 5));
         return (
           <text
             key={`label-${i}`}
             className="ul-chart-label"
             x={p.x}
-            y={VB_H - 18}
+            y={VB_H - (lines.length > 1 ? 30 : 18)}
             textAnchor="middle"
             direction={rtl ? 'rtl' : 'ltr'}
           >
-            {d.label}
+            {lines.map((ln, k) => (
+              <tspan key={k} x={p.x} dy={k === 0 ? 0 : 15}>{ln}</tspan>
+            ))}
           </text>
         );
       })}
@@ -195,8 +277,8 @@ export function ULChart({
   );
 
   return (
-    <figure className={className ? `ul-chart ${className}` : 'ul-chart'}>
-      <h3 className="ul-chart-title">
+    <figure ref={figRef} className={['ul-chart', bare ? 'ul-chart--bare' : '', className ?? ''].filter(Boolean).join(' ')}>
+      <h3 className={bare ? 'ul-chart-title visually-hidden' : 'ul-chart-title'}>
         {title}
       </h3>
       <ChartFrame

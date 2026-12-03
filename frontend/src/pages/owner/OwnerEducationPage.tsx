@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { Bar, Line } from 'react-chartjs-2';
+import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS, CategoryScale, LinearScale, BarElement,
   PointElement, LineElement, Filler, Tooltip, Legend,
@@ -18,7 +18,8 @@ import {
   ErrorState, EmptyState, ChartSkeleton, TableSkeleton, ListSkeleton,
 } from '../../components/primitives/States';
 import { ChartFrame } from '../../components/charts/ChartFrame';
-import { cartesianOptions, chartColors, valueLabels, useChartThemeKey } from '../../lib/chartTheme';
+import { ULChart } from '../../components/charts';
+import { cartesianOptions, chartColors, useChartThemeKey } from '../../lib/chartTheme';
 import { useOwnerEducation } from '../../hooks/useOwner';
 import { useReducedMotion } from '../../components/motion';
 import { formatNum, formatPctValue } from '../../utils/numbers';
@@ -69,31 +70,6 @@ export function OwnerEducationPage() {
     void themeKey;
     return chartColors();
   }, [themeKey]);
-
-  const barData = useMemo(() => ({
-    labels: (edu?.byFaculty ?? []).map((f) => f.name),
-    datasets: [{
-      label: 'عدد المقررات',
-      data: (edu?.byFaculty ?? []).map((f) => f.courseCount),
-      backgroundColor: `color-mix(in srgb, ${c.accent} 60%, transparent)`,
-      borderColor: c.accent,
-      borderWidth: 1,
-      borderRadius: 4,
-    }],
-  }), [edu, c]);
-
-  const barOptions = useMemo(() => {
-    void themeKey;
-    void reducedMotion;
-    return { ...cartesianOptions({ horizontal: true }), indexAxis: 'y' as const };
-  }, [themeKey, reducedMotion]);
-
-  /* 22-b (4-A7 P3-2): bar-end value labels via the shared theme's
-   * valueLabels plugin (the admin pages' convention) — the reader no
-   * longer has to trace the axis for a count. Every bar carries a
-   * non-zero count since 22-b's API fold drops zero-course faculties
-   * (4-A7 P1-3), so no empty bar gets a meaningless "0". */
-  const barPlugins = useMemo(() => [valueLabels], []);
 
   const lineData = useMemo(() => ({
     labels: (edu?.attendanceTrend ?? []).map((t) => t.month),
@@ -160,6 +136,7 @@ export function OwnerEducationPage() {
   }
 
   const { totals, byFaculty = [], topCourses = [], workloadBuckets = { idle: 0, one: 0, two: 0, three: 0, fourPlus: 0 }, attendanceTrend = [] } = edu;
+  const topFaculty = byFaculty.length > 0 ? byFaculty.reduce((a, b) => (b.courseCount > a.courseCount ? b : a)) : null;
 
   const totalTeachers =
     workloadBuckets.idle +
@@ -169,7 +146,6 @@ export function OwnerEducationPage() {
     workloadBuckets.fourPlus;
   const pct = (n: number) => (totalTeachers > 0 ? Math.round((n / totalTeachers) * 100) : 0);
 
-  const barHeight = Math.max(220, byFaculty.length * 36);
 
   const trendHasData = attendanceTrend.some((t) => t.attendancePct !== null);
   const trendMax = attendanceTrend.length > 0
@@ -238,18 +214,14 @@ export function OwnerEducationPage() {
           /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
           <EmptyState illustration="empty-courses" title="لا مقرّرات بعد" description="" />
         ) : (
-          <ChartFrame
-            ariaLabel="مخطط أعمدة أفقي — عدد المقرّرات في كل كلّيّة"
-            summary={`${facultiesCountLabel(byFaculty.length)} بها مقرّرات؛ أكبرها ${byFaculty.reduce((a, b) => (b.courseCount > a.courseCount ? b : a)).name}.`}
-            table={{
-              caption: 'المقرّرات حسب الكلّيّة',
-              columns: ['الكلّيّة', 'عدد المقرّرات'],
-              rows: byFaculty.map((f) => [f.name, f.courseCount]),
-            }}
-            height={barHeight}
-          >
-            <Bar key={themeKey} data={barData} options={barOptions} plugins={barPlugins} />
-          </ChartFrame>
+          <ULChart
+            bare
+            trend={false}
+            values
+            title="المقرّرات حسب الكلّيّة"
+            caption={`${facultiesCountLabel(byFaculty.length)} بها مقرّرات؛ أكبرها ${topFaculty?.name ?? ''}.`}
+            data={byFaculty.map((f) => ({ label: f.name, value: f.courseCount, highlight: f === topFaculty }))}
+          />
         )}
       </SheetSection>
 

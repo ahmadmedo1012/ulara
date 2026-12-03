@@ -16,6 +16,19 @@
   padding: var(--sp-5);
 }
 
+.ul-chart--bare {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.ul-chart-value--bar {
+  text-anchor: middle;
+  fill: var(--text);
+}
+
 .ul-chart-title {
   margin: 0 0 var(--sp-4);
   font-family: var(--font-display);
@@ -27,6 +40,8 @@
 .ul-chart-svg {
   display: block;
   inline-size: 100%;
+  max-inline-size: calc(var(--sp-16) * 3); /* = the 720px drawing ceiling */
+  margin-inline: auto;
   height: auto;
 }
 
