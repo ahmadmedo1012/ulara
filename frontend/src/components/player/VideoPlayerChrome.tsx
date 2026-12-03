@@ -510,7 +510,7 @@ export function VideoPlayerChrome({
       {!started && !failed && !ended && (
         <div className="vpc-overlay">
           <button type="button" className="vpc-play-big" onClick={togglePlay} aria-label="تشغيل المحاضرة">
-            <Icon icon={Play} size={26} />
+            <Icon icon={Play} size={24} />
           </button>
         </div>
       )}
@@ -519,7 +519,7 @@ export function VideoPlayerChrome({
       {ended && !failed && (
         <div className="vpc-overlay">
           <button type="button" className="vpc-play-big" onClick={togglePlay} aria-label="إعادة التشغيل من البداية">
-            <Icon icon={RotateCcw} size={26} />
+            <Icon icon={RotateCcw} size={24} />
           </button>
         </div>
       )}
@@ -649,7 +649,7 @@ export function VideoPlayerChrome({
                     onClick={() => setVideoRate(r)}
                   >
                     <span dir="ltr">{r}×</span>
-                    {rate === r && <Icon icon={Check} size={14} />}
+                    {rate === r && <Icon icon={Check} size={16} />}
                   </button>
                 ))}
               </div>
