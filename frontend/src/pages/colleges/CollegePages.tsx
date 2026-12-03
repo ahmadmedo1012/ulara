@@ -284,6 +284,7 @@ export function CollegesIndexPage() {
   const hasActiveFilters = state.query.trim() !== '';
 
   return (
+    <div className="college-page">
     <PageFrame>
 
       {/* r264: ترويسة patterns هادئة. Phase Ω: /colleges هو صفحة عرض
@@ -474,6 +475,7 @@ export function CollegesIndexPage() {
         </>
       )}
     </PageFrame>
+    </div>
   );
 }
 
@@ -505,13 +507,13 @@ export function CollegeDetailPage() {
   useDocTitle(q.data?.name ?? null);
 
   if (q.isLoading) {
-    return <div className="page"><DetailSkeleton /></div>;
+    return <div className="page college-page"><DetailSkeleton /></div>;
   }
   if (q.isError || !q.data) {
     /* the guest fail-grace branch keeps the warm shell too — the chrome
      * is part of the page, not of the data. */
     return (
-      <div className="page">
+      <div className="page college-page">
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       </div>
     );
@@ -562,7 +564,7 @@ export function CollegeDetailPage() {
    * faculty; no synthetic identity is invented. */
 
   return (
-    <div className="page college-detail">
+    <div className="page college-page college-detail">
       {/* Back to the gallery (A14 P2-3): the one detail page in the app
           without a back affordance — copies the CourseDetail idiom
           (ghost button, ChevronRight = the RTL back direction). */}
@@ -949,7 +951,7 @@ export function CollegesLeaderboardPage() {
   }, [q.data, sort]);
 
   return (
-    <div className="page colleges-leaderboard">
+    <div className="page college-page colleges-leaderboard">
       {/* Gallery back-link (A12 P1-2): leaderboard ↔ gallery used to be
           one-way — the gallery CTA brought you here and the ONLY link
           out was the landing. Same ghost idiom as the detail page. */}
