@@ -235,6 +235,22 @@
  * column-width 1px border the bands used to carry gives way to it */
 .w369-band + .w369-band { border-block-start: 0; }
 
+/* r389 S3 · footer top seam — the closing divider where the paper meets
+ * the night footer. An edge-faded hairline (no hard cut), decorative,
+ * painted from --border (re-seated per theme inside the footer) so it
+ * reads in both themes. Pseudo-only, RTL-safe (logical inline). */
+.w369-footer { position: relative; }
+.w369-footer::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: calc(50% - 50vw);
+  block-size: 1px;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--border) 12%, var(--border) 88%, transparent);
+}
+
 .w369-hero::after {
   content: '';
   position: absolute;
@@ -332,6 +348,7 @@
   .gfx-pattern-paper, .gfx-pattern-ruled, .gfx-pattern-dot, .gfx-pattern-dots,
   .gfx-pattern-hatch, .gfx-pattern-wave, .gfx-pattern-arabesque, .gfx-pattern-geo,
   .gfx-blob, .w369-hero::after, .w369-band::after, .w369-cta::before,
+  .w369-footer::before,
   .w369-phone-stage::before, .w369-phone-stage::after {
     background-image: none;
     filter: none;
