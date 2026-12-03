@@ -672,9 +672,9 @@
 /* ── capability callouts (the why-you-lack-it note) ───────────── */
 
 .inst-cap-note {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
+  /* block, not flex: the note is running prose with inline <b> — as a
+   * flex row every text run and <b> became its own column (r387 V3-Q4) */
+  display: block;
   padding: var(--sp-3);
   border-radius: var(--r-sm);
   background: var(--surface-2);
