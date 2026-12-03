@@ -158,6 +158,27 @@
   padding: var(--sp-4, 16px); /* spacing-gate: allow — the r321 live-map rungs (authored literals, reviewed) */
   margin-block-end: var(--space-xl, 24px); /* spacing-gate: allow — the r321 live-map rungs (authored literals, reviewed) */
 }
+.live-chip {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--danger);
+  border-radius: var(--r-full);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.live-dot {
+  flex: none;
+  border-radius: var(--r-full);
+  inline-size: var(--sp-2);
+  block-size: var(--sp-2);
+  animation: webinar-live-pulse var(--motion-duration-skeleton) var(--ease) infinite alternate;
+  background: var(--danger);
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation-name: none; }
+}
 .live-embed-head {
   display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
   padding-block-end: var(--sp-3);

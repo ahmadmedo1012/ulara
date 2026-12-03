@@ -609,11 +609,8 @@
      ═══════════════════════════════════════════════════════════════ */
   /* (WS-D2 orphan sweep: the .notif-panel container override was dead —
      the NotificationPanel primitive owns the container surface.) */
-
-  /* Items get tighter padding + a subtle hairline between rows so the panel
-     reads as a stack rather than a wall of buttons */
-  @media (hover: hover) and (pointer: fine) {
-  }
+  /* Rows carry no hairline between them (.notif-item border: 0 reads clean);
+     the empty hover @media that once held it is gone. */
 
 
   /* Unread state — soft accent stripe on the inline-start edge */
