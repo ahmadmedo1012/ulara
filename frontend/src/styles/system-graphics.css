@@ -161,6 +161,34 @@
   margin-inline-end: auto;
 }
 
+/* ── .card — the graphic treatment (r389 Q5) ──────────────────────
+   Role-page cards (the shared Card primitive) adopt the lead's
+   graphic-system seats: the ladder card rung (--shape-r-card) and the
+   calm ink shadow (--gfx-shadow-1). Tokens only — the rung and the
+   shadow are the lead's graphics-system.css values, no raw literals.
+   --gfx-shadow-* already re-seats itself for [data-theme=dark], so ONE
+   rule covers both themes (dark designed, not inverted). Interactive
+   cards lift one shadow rung (--gfx-shadow-2) on hover/focus. This is
+   the r389 evolution of the r359 flat-plate: an ORIGINAL calm depth
+   language, not the reference's near-zero shadow policy. */
+
+.card {
+  border-radius: var(--shape-r-card);
+  box-shadow: var(--gfx-shadow-1);
+  transition: box-shadow var(--t-micro) var(--ease-out);
+}
+
+.card:hover,
+.card:focus-within {
+  box-shadow: var(--gfx-shadow-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
+
 /* ── dark parity — the tokens adapt; only the wash opacities are
    re-seated (the dark ground drinks more signal to read the same) ── */
 
