@@ -702,7 +702,40 @@
 .p369 .auth-flowbar-quiet { color: var(--text-secondary); font-size: var(--fs-sm); text-decoration: none; }
 .p369 .auth-flowbar-quiet:hover { color: var(--text); text-decoration: underline; }
 
-.p369 .auth-center { display: grid; justify-items: center; padding-block: clamp(24px, 4vw, 48px) clamp(40px, 5vw, 80px); }
+.p369 .auth-center {
+  display: grid; justify-items: center;
+  padding-block: clamp(24px, 4vw, 48px) clamp(40px, 5vw, 80px);
+  position: relative;
+  isolation: isolate;
+}
+
+/* r389A · Q3 graphic adoption — the T5 auth sheets (/auth, /auth/register,
+   /auth/forgot, /auth/reset) wear the graphic system's page-ground seat
+   (.gfx-ground-02's --grad-band-violet paint) and ONE pattern tile
+   (.gfx-pattern-arabesque's --pattern-arabesque at the soft opacity seat).
+   Both ride pseudo-elements of the existing ground box, full-bleed past the
+   560px column (the w369-band seam trick): zero markup, zero layout shift,
+   never in the accessibility tree. Dark re-authorship comes from the system
+   sheet's [data-theme='dark'] gradient seats — designed, not inverted. */
+.p369 .auth-center::before,
+.p369 .auth-center::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  z-index: var(--z-behind);
+  pointer-events: none;
+}
+.p369 .auth-center::before { background: var(--grad-band-violet); }
+.p369 .auth-center::after {
+  background-image: var(--pattern-arabesque);
+  background-size: var(--pattern-size-arabesque);
+  opacity: var(--pattern-opacity-soft);
+}
+@media (forced-colors: active) {
+  .p369 .auth-center::before,
+  .p369 .auth-center::after { background: none; }
+}
 
 .p369 .auth-card {
   inline-size: 100%; max-inline-size: 520px;
@@ -710,7 +743,9 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-2xl);
-  box-shadow: var(--shadow-card);
+  /* r389A · the graphic system's light ladder (one light direction:
+     top-inline-start, warm shadow) replaces the surface-local card shadow */
+  box-shadow: var(--gfx-shadow-2), var(--gfx-shadow-3);
   padding: clamp(24px, 4vw, 40px);
 }
 .p369 .auth-card--wide { max-inline-size: 720px; }
