@@ -582,29 +582,12 @@
 }
 
 .p369-notfound-ill::before {
-  content: '';
-  position: absolute;
+  /* arch plate = shared .gfx-arch-plate (graphics-system.css); seat offset only */
   inset-block: calc(var(--sp-3) * -1) calc(var(--sp-1) * -1);
-  inset-inline: calc(var(--sp-4) * -1);
-  z-index: var(--z-behind);
-  pointer-events: none;
-  border-start-start-radius: var(--shape-arch-corner);
-  border-start-end-radius: var(--shape-arch-corner);
-  border-end-start-radius: var(--shape-r-plate);
-  border-end-end-radius: var(--shape-r-plate);
-  background: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-bg) 100%, transparent), color-mix(in oklch, var(--c-peach-bg) 55%, transparent));
-  box-shadow: var(--gfx-shadow-2);
-}
-/* dark is re-authored, not inverted: the ink tints of the same two
-   pastel tokens (the graphics-system phone-stage idiom) */
-[data-theme='dark'] .p369-notfound-ill::before {
-  background: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-ink) 22%, transparent), color-mix(in oklch, var(--c-peach-ink) 10%, transparent));
-  box-shadow: none;
 }
 @media (forced-colors: active) {
   .p369-t5.p369-t5-err::before,
-  .p369-t5.p369-t5-err::after,
-  .p369-notfound-ill::before {
+  .p369-t5.p369-t5-err::after {
     background: none;
     box-shadow: none;
   }

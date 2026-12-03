@@ -69,30 +69,14 @@
     position: relative;
     isolation: isolate;
   }
+  /* the arch plate itself is the shared .gfx-arch-plate (graphics-system.css);
+     only this seat's block offset lives here */
   .nf-illustration::before {
-    content: '';
-    position: absolute;
     inset-block: calc(var(--sp-4) * -1) calc(var(--sp-2) * -1);
-    inset-inline: calc(var(--sp-4) * -1);
-    z-index: var(--z-behind);
-    pointer-events: none;
-    border-start-start-radius: var(--shape-arch-corner);
-    border-start-end-radius: var(--shape-arch-corner);
-    border-end-start-radius: var(--shape-r-plate);
-    border-end-end-radius: var(--shape-r-plate);
-    background: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-bg) 100%, transparent), color-mix(in oklch, var(--c-peach-bg) 55%, transparent));
-    box-shadow: var(--gfx-shadow-2);
-  }
-  /* dark is re-authored, not inverted: the ink tints of the same two
-     pastel tokens (the graphics-system phone-stage idiom) */
-  [data-theme='dark'] .nf-illustration::before {
-    background: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-ink) 22%, transparent), color-mix(in oklch, var(--c-peach-ink) 10%, transparent));
-    box-shadow: none;
   }
 
   @media (forced-colors: active) {
-    .nf-shell.nf-sheet::before,
-    .nf-illustration::before {
+    .nf-shell.nf-sheet::before {
       background: none;
       box-shadow: none;
     }

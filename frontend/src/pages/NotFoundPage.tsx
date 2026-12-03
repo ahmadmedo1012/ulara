@@ -26,7 +26,7 @@ export default function NotFoundPage() {
     <PublicShell>
       <div className="p369-t5 p369-t5-err">
         <span className="sr-only">خطأ 404.</span>
-        <div className="p369-notfound-ill" aria-hidden="true">
+        <div className="p369-notfound-ill gfx-arch-plate" aria-hidden="true">
           <Illustration name="not-found" />
         </div>
         <PageHead

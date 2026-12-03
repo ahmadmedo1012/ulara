@@ -62,7 +62,7 @@ export function ErrorSheetPage({
       <div className="auth-grain" aria-hidden="true" />
 
       <div className="nf-scene">
-        <div className="nf-illustration">
+        <div className="nf-illustration gfx-arch-plate">
           <Illustration name={illustration} />
         </div>
 
