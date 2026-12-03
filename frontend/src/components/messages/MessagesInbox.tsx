@@ -324,7 +324,7 @@ export function MessagesInbox({
             <Icon icon={X} size={16} />
             <span className="flex-1">تعذَّر تعليم الرسائل كمقروءة — تحقّق من اتصالك ثم أعد المحاولة.</span>
             <button type="button" className="btn ghost sm" onClick={() => markAll.mutate()} disabled={markAll.isPending}>
-              <Icon icon={MailOpen} size={12} /> إعادة المحاولة
+              <Icon icon={MailOpen} size={16} /> إعادة المحاولة
             </button>
           </div>
         )}
