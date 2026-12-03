@@ -146,7 +146,7 @@ export function GamificationPage() {
               مهاراتي
             </Link>
             {xp !== null && (
-              <span className="sg-flag"><Icon icon={BadgeCheck} size={11} aria-hidden /> {pointsAr(xp)}</span>
+              <span className="sg-flag"><Icon icon={BadgeCheck} size={16} aria-hidden /> {pointsAr(xp)}</span>
             )}
           </>
         }
@@ -685,7 +685,7 @@ export function AlertsPage() {
             onClick={() => markAllRead.mutate()}
             disabled={markAllRead.isPending}
           >
-            <Icon icon={Check} size={12} /> إعادة المحاولة
+            <Icon icon={Check} size={16} /> إعادة المحاولة
           </button>
         </div>
       )}
@@ -1749,7 +1749,7 @@ export function SocialPage() {
                   </div>
                   {failedLike?.id === p.id && (
                     <div className="post-like-fail" role="alert">
-                      <Icon icon={AlertTriangle} size={12} aria-hidden />
+                      <Icon icon={AlertTriangle} size={16} aria-hidden />
                       <span>{failedLike.mode === 'unlike' ? 'تعذّر إلغاء الإعجاب.' : 'تعذّر تسجيل الإعجاب.'}</span>
                       <button
                         type="button"
