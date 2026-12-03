@@ -18,7 +18,7 @@ ULARA graphic system better, more coherent, newer and more precise than the refe
 - Identity stays: warm paper `#FBF6EC`, indigo ink `#1E1A3C`, amber `#F29A1F`,
   royal `#2540D9`/`#8AA0FF` info/links only; Baloo Bhaijaan 2 + Readex Pro; 22px radii;
   pill buttons; duotone icons; academic tone; mascot only in empty/error states.
-- The reference site (sparkle) is a measuring stick only: measure, never copy/trace
+- The reference site is a measuring stick only: measure, never copy/trace
   name/paths/text/images. Notes live in `/tmp/r389-ref/` — never in the repo.
   zero-trace must stay green.
 - Never touch: `heron-identity`, tags, releases, `backend/**`,
@@ -33,6 +33,6 @@ At each milestone M1–M6: rebase on origin/main → milestone gates green →
 
 ## Status
 - [x] Branch created from origin/main `b47f1658` (2026-12-03 02:35 Libya), pushed.
-- [ ] Phase 1 study (12 dimensions × both sites × widths/themes).
-- [ ] PLAN.md + QUEUE.md + TOOLING.md + SKILLS-USED.md.
+- [x] Phase 1 study initial pass (12 dimensions, desktop+mobile hero+dark hero) — notes in `/tmp/r389-ref/STUDY.md` (not committed). Gaps: full mobile scroll, 2560/1440, reduced-motion, authenticated surfaces, asset-weight audit.
+- [x] PLAN.md + QUEUE.md + TOOLING.md + SKILLS-USED.md scaffolded.
 - [ ] M1 tokens/primitives … M6 lock-in.
