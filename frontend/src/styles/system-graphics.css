@@ -1,0 +1,162 @@
+/**
+ * r389 — the system-graphics layer (icon/glyph seats).
+ *
+ * Three composing utilities for icon presentations in product chrome,
+ * pages and cards. All colour flows through tokens (both themes), all
+ * geometry through the spacing/radius ladders, all motion through the
+ * motion register — the design gates see zero literals.
+ *
+ * · .icon-duo — the DUOTONE seat: the glyph paints the ink
+ *   (currentColor line work, Lucide via <Icon> or the private
+ *   <Glyph> set) while an amber signal WASH sits behind it via a
+ *   pseudo-element. The two tones are ink + the ONE amber reward
+ *   voice; no glyph ships its own palette (the r369 rule).
+ *   Modifiers:
+ *     .icon-duo--dot   — adds the amber signal DOT (inline-end corner)
+ *     .icon-duo--amber — re-seats the ink to the deep amber (reward
+ *                        semantics: the glyph itself is the signal)
+ *     .icon-duo--live  — the signal dot pulses (ambient register,
+ *                        killed under prefers-reduced-motion)
+ *   Wrap an <Icon> (or <Glyph>) in a span carrying these classes:
+ *     <span className="icon-duo icon-duo--dot">
+ *       <Icon icon={BookOpen} size={20} />
+ *     </span>
+ *
+ * · .icon-chip — the 22px chip behind an icon: paper-tint ground +
+ *   hairline. Sits on the same box as .icon-container (compose both).
+ *
+ * · .icon-container — the sizing box (sm/md/lg), centred content,
+ *   22px radius per the house card radius.
+ *
+ * Usage: `class="icon-container icon-container--md icon-chip icon-duo"`.
+ * The seat custom properties (--sg-*) are section-scoped hooks: a page
+ * may re-seat them to other TOKENS, never to literals.
+ */
+
+.icon-duo {
+  --sg-ink: var(--accent);
+  --sg-signal: var(--gold);
+  --sg-signal-ink: var(--gold-ink);
+  --sg-wash: color-mix(in srgb, var(--gold) 12%, transparent);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sg-ink);
+}
+
+/* the amber signal wash — a soft radial field behind the line work */
+.icon-duo::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--sp-1-5));
+  border-radius: var(--r-full);
+  background: radial-gradient(closest-side, var(--sg-wash), transparent 78%);
+  pointer-events: none;
+}
+
+/* reward semantics: the glyph itself is the signal */
+.icon-duo--amber {
+  --sg-ink: var(--sg-signal-ink);
+}
+
+/* the amber signal dot (badge corner, RTL-aware) */
+.icon-duo--dot::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: calc(-1 * var(--sp-0-5));
+  inset-block-end: calc(-1 * var(--sp-0-5));
+  inline-size: var(--sp-2-5);
+  block-size: var(--sp-2-5);
+  border-radius: var(--r-full);
+  background: var(--sg-signal);
+  pointer-events: none;
+}
+
+/* the dot can speak: a slow ambient pulse (killed under RM below) */
+.icon-duo--live::after {
+  animation: icon-duo-pulse var(--motion-duration-ambient-pulse)
+    var(--motion-ease-standard) infinite;
+}
+
+@keyframes icon-duo-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+
+/* ── .icon-chip — paper-tint ground + hairline, 22px radius ─────── */
+
+.icon-chip {
+  --sg-chip-bg: var(--surface-2);
+  --sg-chip-line: var(--rule);
+  background: var(--sg-chip-bg);
+  border: 1px solid var(--sg-chip-line);
+  border-radius: var(--r-xl);
+}
+
+/* interactive seat (the icon sits inside a control): hairline lifts */
+.icon-chip--action {
+  transition: border-color var(--t-micro) var(--ease-out),
+    background-color var(--t-micro) var(--ease-out);
+}
+
+.icon-chip--action:hover,
+.icon-chip--action:focus-visible {
+  --sg-chip-line: var(--rule-strong);
+}
+
+/* ── .icon-container — the centred sizing box, sm/md/lg ─────────── */
+
+.icon-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: var(--r-xl);
+}
+
+.icon-container--sm {
+  inline-size: var(--sp-7);
+  block-size: var(--sp-7);
+}
+
+.icon-container--md {
+  inline-size: var(--sp-8);
+  block-size: var(--sp-8);
+}
+
+.icon-container--lg {
+  inline-size: var(--sp-9);
+  block-size: var(--sp-9);
+}
+
+/* ── dark parity — the tokens adapt; only the wash opacities are
+   re-seated (the dark ground drinks more signal to read the same) ── */
+
+[data-theme='dark'] .icon-duo {
+  --sg-wash: color-mix(in srgb, var(--gold) 18%, transparent);
+}
+
+[data-theme='dark'] .icon-chip {
+  --sg-chip-bg: color-mix(in srgb, var(--neutral-0) 7%, transparent);
+  --sg-chip-line: var(--rule-strong);
+}
+
+/* ── reduced motion — the ambient pulse stops, the seat stays ───── */
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-duo--live::after {
+    animation: none;
+  }
+
+  .icon-chip--action {
+    transition: none;
+  }
+}

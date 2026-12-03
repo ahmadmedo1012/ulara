@@ -63,6 +63,9 @@ import './styles/polish.css';
 // It introduces no new component names — see the sheet header.
 import './styles/world.css';
 import './styles/icons.css';
+// r389 — the system-graphics seats (.icon-duo/.icon-chip/.icon-container):
+// composed on top of the glyph layer, no new component names.
+import './styles/system-graphics.css';
 // r304: the r301/r302 «final-visual-system.css» bolt-on is DELETED —
 // its declarations were folded back into their canonical layer homes
 // (layout.css for the sidebar/nav chrome, components.css for buttons/
