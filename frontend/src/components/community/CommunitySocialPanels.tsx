@@ -209,7 +209,7 @@ export function CreateStudyRoomModal({ onClose }: { onClose: () => void }) {
         <div className="comp-modal-actions">
           <button type="button" className="btn ghost" onClick={requestClose} disabled={create.isPending}>إلغاء</button>
           <button type="submit" className="btn primary" disabled={create.isPending}>
-            <Icon icon={Send} size={14} />
+            <Icon icon={Send} size={16} />
             {create.isPending ? 'جارٍ الإنشاء…' : 'إنشاء الغرفة'}
           </button>
         </div>
@@ -261,7 +261,7 @@ export function PostsFeedPanel() {
               </div>
               {createPost.isError && (
                 <div className="social-compose-error" role="alert">
-                  <Icon icon={AlertTriangle} size={14} aria-hidden />
+                  <Icon icon={AlertTriangle} size={16} aria-hidden />
                   <span>تعذّر نشر المنشور — نصّك ما زال محفوظاً بالأعلى.</span>
                   <button type="button" className="btn ghost sm" onClick={publish}>
                     إعادة المحاولة
@@ -368,7 +368,7 @@ export function PostsFeedPanel() {
                     aria-label={reacted ? 'إزالة الإعجاب' : 'أعجبني بهذا المنشور'}
                     disabled={likeInFlight(p.id)}
                   >
-                    <Icon icon={Heart} size={13} aria-hidden />
+                    <Icon icon={Heart} size={16} aria-hidden />
                     <span className={`post-count${burstId === p.id ? ' pop' : ''}`}>
                       {formatNum(displayed)}
                     </span>
