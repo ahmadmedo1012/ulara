@@ -460,6 +460,106 @@
    soft wash below. Hover was a border+shadow ghost card; elevation is
    now declared once (quiet border shift). */
 
+/* r387 (lane H): the BASE alert-card rule this section describes was
+   never written — only the .error variant below landed, referencing a
+   .critical twin that did not exist. Zero rules at every commit incl.
+   d8d769d3 (rg + git log -S; live probe at /owner/alerts: bare block,
+   0 padding/border/radius on card, header, title, time, message,
+   actions; the four cards rendered as one continuous run). Anatomy
+   per the wave 3-c note above: the 1px hairline, severity color on
+   the leading edge + the soft wash, hover = the one quiet border
+   shift. The entrance is pinned by the orphaned @keyframes
+   owner-alert-in (below) + the TSX --owner-alert-i stagger var +
+   the card's seat in the reduced-motion off-switch list — the same
+   stagger idiom as .owner-row-in above. The radius matches the
+   shape-matched skeleton (ds-admin-owner.css pins --r-md on it). */
+.owner-alert-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  margin-block-end: var(--sp-3);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  animation: owner-alert-in var(--motion-duration-medium) var(--motion-ease-decelerate) backwards;
+  animation-delay: calc(
+    var(--motion-stagger-step) * min(var(--owner-alert-i, 0), var(--motion-stagger-cap))
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .owner-alert-card:hover { border-color: var(--border-strong); }
+}
+
+/* severity keeps its color on the leading edge plus the soft wash
+   below; the severity → color map is ownerLabels (critical/error →
+   danger, warning → warning, info → the neutral brand tone). */
+.owner-alert-card.critical {
+  border-inline-start-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 3%, var(--surface-1));
+}
+
+.owner-alert-card.warning {
+  border-inline-start-color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 3%, var(--surface-1));
+}
+
+.owner-alert-card.info {
+  border-inline-start-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 3%, var(--surface-1));
+}
+
+/* the card head: severity + category badges, the title, and the
+   timestamp pushed to the far edge (the skeleton's flex:1 spacer is
+   the shape twin). r299: mono stays OFF the ar-LY stamp; the digits
+   keep tabular numerals. */
+.owner-alert-card-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.owner-alert-card .title {
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.owner-alert-card .time {
+  margin-inline-start: auto;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the shape-matched list skeleton (TSX: «a badge row, a title line
+   and a message line per card») mirrors the card box; the scoped
+   sheet adds the --r-md radius. */
+.owner-alert-skel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  margin-block-end: var(--sp-3);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+}
+
+.owner-alert-skel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* per-card resolve error (0-e P2-36): danger ink on the .inline-retry
+   row — the .form-field-error/.exa-error-line twin, bare (no wash):
+   the card is already the frame. */
+.owner-alert-error {
+  color: var(--danger-ink);
+  font-size: var(--fs-sm);
+}
+
 /* r299: severity 'error' — the second member of the critical pair
    (ownerLabels.isCriticalAlert) — had NO edge/wash rule, so the most
    urgent cards rendered neutral while their Badge said «خطأ» in red.
