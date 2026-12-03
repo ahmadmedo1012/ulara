@@ -160,6 +160,38 @@
 @media (max-width: 920px) {
   .doc-reader-side { inline-size: auto; }
 }
+
+/* The split surface. The sheet that should own it (research.css, per the
+   r199 note below) never carried it, so .doc-reader was a plain block: the
+   viewer grew to the paper's height, the page scrolled instead of the
+   canvas, and the side column fell under the document. A row that fills
+   the viewport-locked .pf-page; the main column is the only one that may
+   shrink, so the PdfViewer (fill) bounds its own canvas scroll. */
+.doc-reader {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--sp-3);
+  flex: 1 1 0;
+  min-block-size: 0;
+}
+.doc-reader-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+.doc-reader-side {
+  flex: 0 0 auto;
+  min-block-size: 0;
+}
+/* No paper id = no annotations panel: the column and its drag strip
+   must not reserve width for nothing. */
+.doc-reader-side:empty,
+.doc-side-resize:has(+ .doc-reader-side:empty) {
+  display: none;
+}
 /* ─── PDF Viewer ──────────────────────────────────────────
    Self-contained viewer chrome. Theme-aware via CSS vars.
    ────────────────────────────────────────────────────── */
