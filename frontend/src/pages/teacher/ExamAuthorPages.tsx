@@ -1124,7 +1124,7 @@ function QuestionBankRow({
               {countAr(question.points, ['نقطة واحدة', 'نقطتان', 'نقاط', 'نقطة'])}
             </span>
             <span className="flex gap-1 items-center">
-              <EmojiIcon emoji={question.category.iconEmoji ?? '📚'} size={13} />
+              <EmojiIcon emoji={question.category.iconEmoji ?? '📚'} size={16} />
               {question.category.title}
             </span>
           </span>

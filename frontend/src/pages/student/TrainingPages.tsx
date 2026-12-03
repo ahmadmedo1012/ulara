@@ -692,7 +692,7 @@ export function TrainingLessonPage() {
                     className="reward-pill badge-pop"
                     style={{ ['--badge-i' as never]: i }}
                   >
-                    <EmojiIcon emoji={b.iconEmoji} fallback={Award} size={12} />
+                    <EmojiIcon emoji={b.iconEmoji} fallback={Award} size={16} />
                     {b.title}
                   </span>
                 ))}
