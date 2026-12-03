@@ -707,15 +707,13 @@
   .r305rp .r305ai-input-rail .chat-input {
     flex: 1 1 auto;
     min-inline-size: 0;
+    field-sizing: content;
+    max-block-size: calc(var(--sp-8) * 4);
   }
   .r305rp .r305ai-input-rail .chat-send { flex: none; }
   /* The field grows with the text (field-sizing: content) up to a
      6-line ceiling, then scrolls; engines without field-sizing keep the
      one-row field that scrolls. */
-  .r305rp .r305ai-input-rail .chat-input {
-    field-sizing: content;
-    max-block-size: calc(var(--sp-8) * 4);
-  }
   @media (hover: hover) and (pointer: fine) {
   }
 

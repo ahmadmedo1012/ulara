@@ -355,13 +355,6 @@
      heading defaults (margin, display font, snug line-height) so the
      unstyled div's look survives verbatim (block, body text, normal
      weight, body line-height). */
-  .lesson-quiz-eyebrow {
-    margin: 0;
-    font-family: inherit;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit;
-  }
 
   /* ═══════════════════════════════════════════════════════════════
      r387 (H): the rule bodies of the track / lesson / reward / badge /
@@ -548,6 +541,9 @@
     gap: var(--sp-2);
   }
   .lesson-quiz-eyebrow {
+    margin: 0;
+    font-family: inherit;
+    line-height: inherit;
     display: flex;
     align-items: center;
     gap: var(--sp-1-5);

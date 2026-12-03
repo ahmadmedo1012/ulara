@@ -152,7 +152,11 @@
 /* The resizable geometry: the side column takes --doc-side-w (set from
    DocumentViewerPage state); the panel fills it. The default restores
    the shipped 320px when the variable is absent. */
-.doc-reader-side { inline-size: var(--doc-side-w, 320px); }
+.doc-reader-side {
+  inline-size: var(--doc-side-w, 320px);
+  flex: 0 0 auto;
+  min-block-size: 0;
+}
 .doc-reader-side .annotations-panel {
   inline-size: 100%;
   width: 100%;
@@ -180,10 +184,6 @@
   flex-direction: column;
   flex: 1 1 0;
   min-inline-size: 0;
-  min-block-size: 0;
-}
-.doc-reader-side {
-  flex: 0 0 auto;
   min-block-size: 0;
 }
 /* No paper id = no annotations panel: the column and its drag strip

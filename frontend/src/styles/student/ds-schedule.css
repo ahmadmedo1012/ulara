@@ -149,7 +149,7 @@
   .matrix-cell.lvl-weak { background: color-mix(in srgb, var(--warning) 12%, var(--surface)); }
   .matrix-cell.lvl-poor { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
   .matrix-name { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
-  .matrix-meta { display: flex; align-items: center; justify-content: space-between; }
+  .matrix-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-1-5); }
   .matrix-meta-pct { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-secondary); }
   @media (max-width: 640px) {
     .matrix-cells { grid-template-columns: minmax(0, 1fr); }
@@ -183,7 +183,6 @@
     background: transparent;
     border: 0;
   }
-  .matrix-meta { gap: var(--sp-1-5); }
 
   /* Mobile recomposition (student.css §matrix) gains meta-row rhythm:
      full-bleed hairline rows instead of floating tiles — the SAME
