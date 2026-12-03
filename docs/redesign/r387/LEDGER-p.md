@@ -413,3 +413,17 @@ a curl warm-up before the first run fixed it.
   lecture 33.3, leaderboard 33.3 - each FLAT in interleaved A/B vs a52e7ec
   (/app 33.3 x2 both; courses 16.8 x2 both; lecture 16.8/33.3 vs 33.3/16.8;
   leaderboard 33.3 vs 33.2). gt50 <= 0.33 everywhere; budgets hold. NO REGRESSION.
+
+## Cross-check lane (batch H98/H99, head 44f528c) - 1 more pre-existing violation fixed
+- axe on changed families 390/1440 x light/dark: /student/research /student/courses/
+  offr_e2e_algorithms /owner/dashboard CLEAN x4; /teacher/research
+  label-content-name-mismatch (serious) x1: the research-queue row button's aria-label
+  ("title - status") was narrower than its visible content (title + student + course
+  code + status chip). Pre-existing (last touches: 7c05c3c icons, cb9363f); H98 changed
+  ScanResults/StatusPipeline icon sizes only. Page entered the sweep via the H98 paper
+  components.
+- FIX: drop the redundant aria-label - the StatusChip already renders the status
+  visibly inside the button, so the content-derived name is complete and now matches.
+  Verified CLEAN x4 after fix. Gates: tsc, parity 201/201, colors, raw-css,
+  motion-tokens PASS. Only visual-capture e2e references the route (no label
+  selectors).

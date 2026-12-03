@@ -586,7 +586,6 @@ function QueueItem({ paper, selected, onSelect }: {
       className={`r305rp-rev-row${selected ? ' r305rp-rev-row--on' : ''}`}
       onClick={onSelect}
       aria-pressed={selected}
-      aria-label={`${paper.title} — ${STATUS_LABEL[paper.status]}`}
     >
       <UserAvatar initials={initials} color={paper.student.avatarColor ?? undefined} size={36} />
       <span className="r305rp-rev-row-main">
