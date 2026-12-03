@@ -64,7 +64,7 @@ export function DuotoneScene({
         <figcaption className="duo-cap">
           {caption && <span className="duo-cap-t fo-mono" dir="ltr">[{caption}]</span>}
           {note && <span className="duo-cap-note">{note}</span>}
-          <Icon icon={MoveDownLeft} size={14} aria-hidden="true" />
+          <Icon icon={MoveDownLeft} size={16} aria-hidden="true" />
         </figcaption>
       )}
     </figure>

@@ -108,7 +108,7 @@ export function DashboardSeat() {
       <ul className="cs-today">
         {d.today.map((t) => (
           <li className="cs-today-row" data-tone={t.tone} key={t.title}>
-            <span className="cs-today-icon" aria-hidden="true"><Glyph name={t.icon} size={15} /></span>
+            <span className="cs-today-icon" aria-hidden="true"><Glyph name={t.icon} size={16} /></span>
             <span className="cs-today-title">{t.title}</span>
             <span className="cs-today-meta">{t.meta}</span>
           </li>
@@ -125,7 +125,7 @@ export function LibrarySeat() {
     <div className="cs-seat">
       <SeatHead icon="book" title="المكتبة الإلكترونية" route="/student/library" routeLabel="السطح الحقيقي" />
       <div className="cs-search">
-        <span className="cs-search-glyph" aria-hidden="true"><Glyph name="search" size={14} /></span>
+        <span className="cs-search-glyph" aria-hidden="true"><Glyph name="search" size={16} /></span>
         <span className="cs-search-text">{l.query}</span>
         <Pill on>بحث</Pill>
       </div>

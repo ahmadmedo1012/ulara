@@ -789,7 +789,7 @@ export function StarsBand() {
                   data-hit={collected >= m ? 'true' : 'false'}
                   style={{ insetInlineStart: `${(m / WEEK_GOAL) * 100}%` }}
                 >
-                  <Glyph name="check" size={10} />
+                  <Glyph name="check" size={16} />
                 </span>
               ))}
             </span>

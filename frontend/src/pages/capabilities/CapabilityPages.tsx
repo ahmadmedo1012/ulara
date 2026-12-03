@@ -54,7 +54,7 @@ export function CapabilitiesPage() {
               <li key={cap} className="p369-cap-row">
                 <span className="p369-article-num" dir="ltr" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
                 <span className="p369-cap-text">{cap}</span>
-                <span className="p369-cap-check" aria-hidden><Glyph name="check" size={14} /></span>
+                <span className="p369-cap-check" aria-hidden><Glyph name="check" size={16} /></span>
               </li>
             ))}
           </ol>
