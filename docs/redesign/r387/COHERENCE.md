@@ -168,3 +168,13 @@ Patch 28 (32px line-height step to `--lh-snug`: h3 base, `.pf-section-title`, `.
   cell rect after the fix: air >= 5.3px @320, >= 14px @390, >= 25px @479, light+dark,
   ul scrollWidth == clientWidth everywhere; >=480 full names unchanged (air >= 18.8
   @768). Eyed crops 320/360 light+dark: labels centered, nothing touching, no clip.
+
+### Known limit: owner bottom-nav «المستخدمون» truncation at ≤360px (H114)
+
+Equal-track contract (B1b: five cells, ≤1px spread) is law and the label is 13px
+«المستخدمون» = 76px. Five equal cells each holding 76px need 5×76 = 380px of viewport;
+at 360px (72px cells) and 320px (64px) the label ellipsizes by 5px/13px. 390px is fixed
+(76/76 in 78px cells after the ≤430px padding allowance). Options weighed and rejected:
+(b) two-line wrap breaks the single word mid-glyph and grows the dock ~16px; (c) copy
+change excluded by the lane order; (d) unequal tracks break the test. Accepted: ellipsis
+at ≤360, Main's call 2026-12-03.
