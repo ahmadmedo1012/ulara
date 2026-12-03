@@ -681,6 +681,46 @@
   text-align: center;
 }
 
+/* r389A · Q3 graphic adoption — the campus sheet (T4 showcase) wears the
+   graphic system: the .gfx-ground-03 page ground (--grad-band-teal — the
+   digital-workspace wash) + ONE pattern tile (.gfx-pattern-dot's dot
+   lattice at the soft seat), full-bleed on pseudo-elements of the T4
+   column; the live showcase seats lift on the light ladder
+   (--gfx-shadow-2) and the captures foot closes on the .gfx-divider-ruled
+   seam (--gfx-seam-rule). Zero markup, zero layout shift, decorative
+   layers never in the accessibility tree. */
+.p369-t4 {
+  position: relative;
+  isolation: isolate;
+}
+.p369-t4::before,
+.p369-t4::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  z-index: var(--z-behind);
+  pointer-events: none;
+}
+.p369-t4::before { background: var(--grad-band-teal); }
+.p369-t4::after {
+  background-image: var(--pattern-dot);
+  background-size: var(--pattern-size-dot);
+  opacity: var(--pattern-opacity-soft);
+}
+.p369-t4 .cs-seat { box-shadow: var(--gfx-shadow-2); }
+.p369-t4 .p369-captures-foot {
+  padding-block-start: var(--sp-5);
+  background-image: var(--gfx-seam-rule);
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  .p369-t4::before,
+  .p369-t4::after { background: none; }
+  .p369-t4 .p369-captures-foot { border-block-start: 1px solid; }
+}
+
 /* ── the capabilities ledger (T1) ── */
 .p369-cap-list {
   list-style: none;
