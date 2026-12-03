@@ -411,12 +411,8 @@
     color: inherit;
     overflow-wrap: anywhere;
   }
-  /* Meta ink re-derives from the neutral ramp — legible on the
-     inverted ground in BOTH themes (same recipe as §3). */
-  .r305rp .r305rp-rev-masthead .r305rp-meta-row,
-  body:has(.r305rp) .r305rp-rev-masthead .r305rp-meta-row {
-    color: color-mix(in srgb, var(--neutral-0) 72%, var(--neutral-900));
-  }
+  /* Meta ink on the masthead band: see the unlayered rule beside the
+     base .r305rp-meta-row (it must out-rank that unlayered base). */
   .r305rp .r305rp-rev-masthead .r305rp-meta-sep,
   body:has(.r305rp) .r305rp-rev-masthead .r305rp-meta-sep {
     background: var(--neutral-500);
@@ -894,6 +890,17 @@
      break INSIDE — the row wraps between facts, never mid-code. */
   .r305rp .r305rp-meta-row bdi,
   body:has(.r305rp) .r305rp-meta-row bdi { white-space: nowrap; }
+  /* r387 (lane H): meta ink on the deep masthead band. Re-derives from
+     the neutral ramp (same recipe as §3) — legible on the inverted
+     ground in BOTH themes. It lives HERE, unlayered, because the base
+     .r305rp-meta-row color above is unlayered and an unlayered rule
+     beats ANY layered one regardless of specificity: the earlier
+     layered copy (V3-R1) never applied and the spans fell back to
+     --text-muted (2.71:1 light / 1.61:1 dark on the band, axe SERIOUS). */
+  .r305rp .r305rp-rev-masthead .r305rp-meta-row,
+  body:has(.r305rp) .r305rp-rev-masthead .r305rp-meta-row {
+    color: color-mix(in srgb, var(--neutral-0) 72%, var(--neutral-900));
+  }
   /* Metadata separators ride the divider color, not text opacity. */
   .r305rp .r305rp-meta-sep,
   body:has(.r305rp) .r305rp-meta-sep {
