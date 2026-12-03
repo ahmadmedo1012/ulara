@@ -41,6 +41,10 @@
     justify-content: center;
     flex-shrink: 0;
     border-radius: var(--r-md);
+    /* r389A · the house octagram (--shape-octagram): the chip is an
+       aria-hidden seal around a centered icon, so the star never clips
+       content */
+    clip-path: var(--shape-octagram);
     /* الصورة الرمزية بيضاء في السمتين — القيمة الحرفية الموثّقة
        الوحيدة (guardrail 4: لا توكن on-color). يُضبط التدرّج سطريًا
        في TSX لأنه من بيانات المفهوم. */
@@ -151,4 +155,40 @@
   /* السهم «السابق» يعكس وجهته (RTL: التقدّم يسارًا) — انعكاس اتجاه
      ثابت لا حركة (mirroring لا تقتله أحزمة الحركة المخفّفة). */
   .vision-icon-back { transform: scaleX(-1); }
+
+  /* ═══ r389A · Q3 graphic adoption — the vision sheets (hub · detail)
+     wear the graphic system ═══════════════════════════════════════
+     Page ground: the .gfx-ground-04 seat's --grad-band-sky wash. ONE
+     pattern tile: .gfx-pattern-arabesque (the octagram lattice — this
+     family's own «invention» motif) at the soft opacity seat. Both ride
+     pseudo-elements of the .vision-page root, full-bleed past the
+     column: zero layout shift, never in the accessibility tree. The
+     concept chips take the house octagram (--shape-octagram) — they are
+     aria-hidden seals around a centered icon, so the star never clips
+     content. No card shadows here: the r305 ruling keeps the vision
+     reading surface composed flat. */
+  .vision-page {
+    position: relative;
+    isolation: isolate;
+  }
+  .vision-page::before,
+  .vision-page::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(50% - 50vw);
+    z-index: var(--z-behind);
+    pointer-events: none;
+  }
+  .vision-page::before { background: var(--grad-band-sky); }
+  .vision-page::after {
+    background-image: var(--pattern-arabesque);
+    background-size: var(--pattern-size-arabesque);
+    opacity: var(--pattern-opacity-soft);
+  }
+  @media (forced-colors: active) {
+    .vision-page::before,
+    .vision-page::after { background: none; }
+    .vision-chip { clip-path: none; }
+  }
 }
