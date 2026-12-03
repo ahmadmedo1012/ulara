@@ -71,9 +71,9 @@ function StudyRoomCard({ room }: { room: StudyRoomRow }) {
         <span className="event-meta">
           {room.topic && <span className="cp-clamp1" title={room.topic}>{room.topic}</span>}
           <span>أنشأها {room.owner.firstName} {room.owner.lastName}</span>
-          <span><Icon icon={Users} size={11} /> {arUnit(room._count.members, 'عضو', 'عضوان', 'أعضاء')}</span>
+          <span><Icon icon={Users} size={16} /> {arUnit(room._count.members, 'عضو', 'عضوان', 'أعضاء')}</span>
           <span>
-            <Icon icon={CalendarDays} size={11} />{' '}
+            <Icon icon={CalendarDays} size={16} />{' '}
             <time dateTime={room.createdAt}>
               {formatDate(room.createdAt, { day: 'numeric', month: 'short', year: 'numeric' })}
             </time>
@@ -94,7 +94,7 @@ function StudyRoomCard({ room }: { room: StudyRoomRow }) {
               title={mine ? 'أنت مالك هذه الغرفة — لا يمكن مغادرتها' : undefined}
               aria-label={mine ? `مغادرة ${room.name} — أنت مالكها` : `مغادرة ${room.name}`}
             >
-              <Icon icon={UserMinus} size={12} />
+              <Icon icon={UserMinus} size={16} />
               {leavePending ? 'جارٍ المغادرة…' : 'مغادرة'}
             </button>
           </span>
@@ -107,7 +107,7 @@ function StudyRoomCard({ room }: { room: StudyRoomRow }) {
               disabled={joinPending}
               aria-label={`انضمام إلى ${room.name}`}
             >
-              <Icon icon={UserPlus} size={12} />
+              <Icon icon={UserPlus} size={16} />
               {joinPending ? 'جارٍ الانضمام…' : 'انضمام'}
             </button>
           </span>
@@ -378,7 +378,7 @@ export function PostsFeedPanel() {
                 </div>
                 {failedLike?.id === p.id && (
                   <div className="post-like-fail" role="alert">
-                    <Icon icon={AlertTriangle} size={12} aria-hidden />
+                    <Icon icon={AlertTriangle} size={16} aria-hidden />
                     <span>{failedLike.mode === 'unlike' ? 'تعذّر إلغاء الإعجاب.' : 'تعذّر تسجيل الإعجاب.'}</span>
                     <button
                       type="button"
