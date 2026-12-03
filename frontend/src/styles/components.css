@@ -3939,9 +3939,9 @@
    measured width); the sheet opens from the topbar user menu + the
    ⌘K palette (components/feedback/feedbackSeat.ts). Only the modal's
    own styles remain. ──────────────────────────────────────────── */
-.fb-sheet { display: grid; gap: 14px; /* spacing-gate: allow — reviewed authored literal (r-round sheet) */ min-inline-size: min(560px, 86vw); }
+.fb-sheet { display: grid; padding: var(--sp-5); /* r387 H141: the card carries no padding of its own */ gap: 14px; /* spacing-gate: allow — reviewed authored literal (r-round sheet) */ min-inline-size: min(560px, 86vw); }
 .fb-head { display: flex; align-items: center; justify-content: space-between; }
-.fb-title { margin: 0; font-size: 1.0625rem; /* type-gate: allow — reviewed authored literal (r-round sheet) */ font-weight: 700; }
+.fb-title { margin: 0; font-size: var(--fs-body); font-weight: 700; }
 .fb-close { background: none; border: 0; cursor: pointer; color: var(--text-secondary); padding: var(--sp-1); }
 
 .fb-body { display: grid; gap: var(--sp-3); }
@@ -3950,12 +3950,12 @@
   display: inline-flex; align-items: center; gap: var(--sp-1-5);
   min-block-size: 38px; padding: var(--sp-1-5) 14px; /* spacing-gate: allow — reviewed authored literal (r-round sheet) */
   border: 1px solid var(--border); background: transparent;
-  color: var(--text-secondary); font: inherit; font-size: 0.8125rem; /* type-gate: allow — reviewed authored literal (r-round sheet) */ font-weight: 600;
+  color: var(--text-secondary); font: inherit; font-size: var(--fs-sm); font-weight: 600;
   cursor: pointer; border-radius: var(--r-md);
 }
 .fb-kind[data-active='true'] { border-color: var(--ink); color: var(--text); background: color-mix(in srgb, var(--ink) 4%, transparent); }
 
-.fb-field { display: grid; gap: 5px; /* spacing-gate: allow — reviewed authored literal (r-round sheet) */ font-size: 0.8125rem; /* type-gate: allow — reviewed authored literal (r-round sheet) */ color: var(--text-secondary); }
+.fb-field { display: grid; gap: 5px; /* spacing-gate: allow — reviewed authored literal (r-round sheet) */ font-size: var(--fs-sm); color: var(--text-secondary); }
 .fb-textarea {
   min-block-size: 110px; padding: var(--sp-2-5) var(--sp-3); resize: vertical;
   border: 1px solid var(--border-strong, var(--border));
@@ -3965,7 +3965,7 @@
 
 .fb-shot-row { display: flex; align-items: center; gap: var(--sp-2-5); flex-wrap: wrap; }
 
-.fb-meta { margin: 0; font-size: 0.75rem; /* type-gate: allow — reviewed authored literal (r-round sheet) */ line-height: 1.6; color: var(--text-muted); }
+.fb-meta { margin: 0; font-size: var(--fs-xs); line-height: 1.6; color: var(--text-muted); }
 .fb-actions { display: flex; justify-content: flex-end; gap: var(--sp-2); }
 /* r387 H140: the four slots the sheet's markup carries but the sheet
    never styled — the attached-shot pill + its remove control, the
