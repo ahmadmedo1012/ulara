@@ -1083,3 +1083,40 @@ is hermetically skipped for the recording (the subject is scroll feel,
 not the entrance) and the window itself scrolls (the D6 owner
 decision). No scrolljacking anywhere: RM collapses everything to
 static, and an authenticated route never feels the engine.
+
+## R389 «الإتقان الرسومي» — the graphic system (shapes · patterns · grounds)
+
+The r389 round authors the ULARA **graphic system** — a single coherent
+vocabulary of shapes, patterns, gradients, light and dividers, all
+ORIGINAL ULARA construction (warm paper × indigo ink × amber signal),
+every paint resolving through r369 tokens. It is additive to the R324/R325
+app grammar and never replaces an identity seat. The single source of
+truth is `docs/redesign/r389/PLAN.md` §"ULARA Graphic System spec"; the
+live catalogue is `/__design` §15b; the implementation is
+`frontend/src/styles/graphics-system.css` (wired in `main.tsx` after
+`patterns.css`, so it may resolve app tokens but never override a
+component sheet).
+
+### §R389.a What the system owns
+- **Shape ladder** — 4 radii rungs (chip/card/frame/plate = the 22px house
+  radius) + 4 signature organic shapes (two blobs, an arch, a lens, an
+  octagram), each a token + `.gfx-shape-*` seat, RTL-aware.
+- **Pattern library** — 5 original tiles (`--pattern-paper|-dot|-hatch|-wave|-arabesque`),
+  each with tile dims, a documented opacity seat (≤0.16 over copy → AA holds),
+  a dark variant, and a `forced-colors` kill-switch.
+- **Gradient / light** — OKLCH-interpolated `--grad-*` recipes (hero, five
+  section bands, ink veil, amber wash, night depth), `--glow-*`/`--halo-*`/`--spot-*`
+  fields, and ≤3 elevation shadows + one accent — ONE light direction
+  (top-inline-start, warm), re-authored (not inverted) on dark.
+- **Dividers** — ≤3 sub-pixel-safe constructions (`.gfx-divider-ruled|-wave|-curve`)
+  on exact-size repeating tiles, seamless 280→2560px.
+
+### §R389.b Laws (binding, no exceptions)
+Decorative layers are `aria-hidden`/pseudo-elements and never drop text
+below AA; no text→image; SVG = single `viewBox`, `currentColor`/token fills,
+no hard-coded hex outside tokens; no raster where vector works; explicit
+dimensions (no CLS); shadows/rings never clipped; dark designed not inverted;
+RTL mirrors directional graphics only; every effect has a reduced-motion +
+forced-colors fallback; no `letter-spacing` on Arabic. The mascot (مِداد) lives
+ONLY in empty/error state art (`EmptyStateArt`); data graphics = `ULChart`;
+duotone icon seats = `.icon-duo`/`.icon-chip`/`.icon-container`.
