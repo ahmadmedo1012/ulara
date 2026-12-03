@@ -123,12 +123,24 @@
   gap: var(--sp-3);
   text-align: center;
   padding: var(--sp-8) var(--sp-5);
-  border-radius: var(--r-xl);
+  /* r389A · the graphic system's signature shape: the house arch
+     silhouette (--shape-arch-corner + --shape-r-plate — logical corners,
+     so it mirrors under RTL) replaces the flat xl radius */
+  border-start-start-radius: var(--shape-arch-corner);
+  border-start-end-radius: var(--shape-arch-corner);
+  border-end-start-radius: var(--shape-r-plate);
+  border-end-end-radius: var(--shape-r-plate);
   /* r359 final: the guest-sheet paper law — the product's surface-2
-     step band retires on the public page; flat warm paper on the
-     hairline (the landing's own band grammar). */
-  background: transparent;
-  border-block-start: 1px solid var(--border-strong);
+     step band retires on the public page. r389A: the landing's own band
+     grammar now paints paper-family washes, and the closing band follows
+     it — the amber signal wash (--grad-amber-wash) under the
+     .gfx-divider-ruled seam (--gfx-seam-rule) on the top edge, lifted on
+     the accent rung of the light ladder (--gfx-shadow-accent). */
+  background-image: var(--gfx-seam-rule), var(--grad-amber-wash);
+  background-size: 100% 1px, 100% 100%;
+  background-repeat: no-repeat, no-repeat;
+  background-position: top center, center;
+  box-shadow: var(--gfx-shadow-accent);
   margin-block-start: var(--sp-4);
 }
 .guest-cta-title {
@@ -178,6 +190,8 @@
 .college-detail .card,
 .college-detail .metric {
   border-inline-start: 1px solid var(--college-accent, var(--rule));
+  /* r389A · the light ladder (one light direction) */
+  box-shadow: var(--gfx-shadow-2);
 }
 
 /* Gallery-shaped skeleton (r305 re-anatomy): the gallery renders
@@ -1391,5 +1405,45 @@ a.comp-card {
   .r321c-page .pf-row-line:has(> .pf-row-trailing > .badge) > .pf-row-trailing {
     flex-basis: 100%;
     margin-inline-start: 0;
+  }
+}
+
+/* ═══ r389A · Q3 graphic adoption — the colleges sheets (index · detail ·
+   leaderboard) wear the graphic system ═══════════════════════════════
+   Page ground: the .gfx-ground-02 seat's --grad-band-violet wash.
+   ONE pattern tile: .gfx-pattern-hatch (the drafting diagonal — this
+   sheet's own architectural identity) at the soft opacity seat. Both
+   ride pseudo-elements of the page root (the .college-page hook), full-
+   bleed past the column: zero layout shift, never in the accessibility
+   tree. The closing guest CTA band carries the shape/shadow/divider
+   seats above; the detail cards lift on the light ladder. Dark comes
+   re-authored from the system sheet's [data-theme='dark'] seats. */
+
+.college-page {
+  position: relative;
+  isolation: isolate;
+}
+.college-page::before,
+.college-page::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  z-index: var(--z-behind);
+  pointer-events: none;
+}
+.college-page::before { background: var(--grad-band-violet); }
+.college-page::after {
+  background-image: var(--pattern-hatch);
+  opacity: var(--pattern-opacity-soft);
+}
+
+@media (forced-colors: active) {
+  .college-page::before,
+  .college-page::after { background: none; }
+  .guest-cta-band {
+    background: none;
+    box-shadow: none;
+    border-block-start: 1px solid;
   }
 }
