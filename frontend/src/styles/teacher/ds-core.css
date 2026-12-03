@@ -1520,6 +1520,20 @@
   color: var(--text-secondary);
 }
 
+/* r387 H150 — the academic identity card. .teacher-header / .teacher-meta /
+   .teacher-contact had no rule (the avatar stacked over the name) and
+   .teacher-name inherited the h2 display rung (d2, ~48px) on a card title. */
+.teacher-header { display: flex; align-items: flex-start; gap: var(--sp-4); }
+.teacher-name { font-size: var(--fs-h3); }
+.teacher-meta {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  margin-block-start: var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.teacher-contact { margin-block-start: var(--sp-1); color: var(--text-secondary); }
+
 /* r376 R2 — the join link's floor was inside @media (max-width: 640px); on a
    desktop it measured 76×20. Same control, same floor, every width. */
 .live-session-link {
