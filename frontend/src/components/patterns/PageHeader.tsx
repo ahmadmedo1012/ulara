@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Icon } from '../Icon';
 
 /**
@@ -35,6 +36,7 @@ export function PageHeader({
   breadcrumbs,
   tabs,
   index,
+  icon,
 }: {
   /** Page title — rendered as the route's single semantic h1. */
   title: string;
@@ -58,6 +60,13 @@ export function PageHeader({
   breadcrumbs?: PageBreadcrumb[];
   /** Tab strip under the header block — rendered as-is (consumer owns styling via .tabs). */
   tabs?: ReactNode;
+  /**
+   * r389 Q5 — the graphic-header seat: a decorative duotone glyph
+   * (`.page-glyph` + the .icon-container/.icon-chip/.icon-duo seats)
+   * rendered as the header-main's first flex child, beside the text
+   * stack. Optional; omitted, the DOM is unchanged.
+   */
+  icon?: LucideIcon;
 }) {
   return (
     <header className="pf-page-header">
@@ -85,6 +94,11 @@ export function PageHeader({
         </nav>
       )}
       <div className="pf-page-header-main">
+        {icon !== undefined && (
+          <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
+            <Icon icon={icon} size={24} />
+          </span>
+        )}
         <div className="pf-page-header-text">
           {eyebrow !== undefined && (
             <p className="pf-eyebrow">

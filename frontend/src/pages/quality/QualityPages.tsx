@@ -9,7 +9,7 @@ import {
 import {
   BookOpen, Activity,
   FileText, ClipboardCheck, ListChecks,
-  School, Star, ArrowLeft, X,
+  School, Star, ArrowLeft, X, BadgeCheck,
   CheckCircle2, Search, Eye,
   type LucideIcon,
 } from 'lucide-react';
@@ -351,6 +351,7 @@ export function QualityDashboardPage() {
     <PageHeader
       eyebrow="قطاع ضمان الجودة"
       title="لوحة الجودة"
+      icon={BadgeCheck}
             meta={
         <>
           {formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Building2, BookOpen, BarChart3, FileText, TrendingUp, ClipboardCheck, AlertTriangle, Search, X, ChevronDown, ArrowLeft, Plus, Trash2, GraduationCap, Activity } from 'lucide-react';
+import { Building2, BookOpen, BarChart3, FileText, TrendingUp, ClipboardCheck, AlertTriangle, Search, X, ChevronDown, ArrowLeft, Plus, Trash2, GraduationCap, Activity, ShieldCheck } from 'lucide-react';
 import { Card, Tabs, UserAvatar, AlertRow, FormField } from '../../components/primitives';
 import { StatStrip, LedgerPanel, LedgerRow } from '../../components/primitives/Ledger';
 /* R304 (workstream 4D): the admin family rides the shell patterns —
@@ -256,7 +256,7 @@ export function AdminDashboardPage() {
        so the pending → resolved handoff moves nothing. */
     return (
       <div className="page r305ao" aria-busy="true" aria-live="polite">
-        <PatternsPageHeader eyebrow="إدارة المؤسسة" title={roleDashboardLabel('ADMIN')} description="إحصائيات حيّة عن طلاب وأساتذة المنصّة." />
+        <PatternsPageHeader eyebrow="إدارة المؤسسة" title={roleDashboardLabel('ADMIN')} icon={ShieldCheck} description="إحصائيات حيّة عن طلاب وأساتذة المنصّة." />
         <StripSkeleton title="يحتاج انتباهك" subtitle="جارٍ التحقق من حالات تحتاج انتباهك…" />
         <div className="stat-strip" aria-busy="true">
           {[0, 1, 2, 3].map((i) => (
@@ -290,7 +290,7 @@ export function AdminDashboardPage() {
     // am I on?) before offering the retry.
     return (
       <div className="page r305ao">
-        <PatternsPageHeader eyebrow="إدارة المؤسسة" title={roleDashboardLabel('ADMIN')} description="إحصائيات حيّة عن طلاب وأساتذة المنصّة." />
+        <PatternsPageHeader eyebrow="إدارة المؤسسة" title={roleDashboardLabel('ADMIN')} icon={ShieldCheck} description="إحصائيات حيّة عن طلاب وأساتذة المنصّة." />
         {/* 5-b: the error register rides the hairline section frame (§2) —
          * the off-grammar Card wrapper retired. */}
         <SheetSection index="01" caption="STUDENT DISTRIBUTION" title="توزّع الطلاب حسب الكلّيّة">
@@ -328,6 +328,7 @@ export function AdminDashboardPage() {
       <PatternsPageHeader
         eyebrow="إدارة المؤسسة"
         title={roleDashboardLabel('ADMIN')}
+        icon={ShieldCheck}
         description="إحصائيات حيّة عن طلاب وأساتذة المنصّة."
         meta={<>{formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} · حساب لحظيّ</>}
         actions={(

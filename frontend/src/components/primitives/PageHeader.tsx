@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import { Icon } from '../Icon';
 
 /**
  * PageHeader — the ONE page-opening header of the app shell.
@@ -45,6 +47,7 @@ export function PageHeader({
   subtitle,
   meta,
   actions,
+  icon,
 }: {
   /** Page title — rendered as the route's single semantic h1. */
   title: ReactNode;
@@ -56,9 +59,22 @@ export function PageHeader({
   meta?: ReactNode;
   /** Optional header actions — rendered as a direct flex child, as-is. */
   actions?: ReactNode;
+  /**
+   * r389 Q5 — the graphic-header seat: a decorative duotone glyph
+   * (`.page-glyph` + the .icon-container/.icon-chip/.icon-duo seats)
+   * rendered as a DIRECT flex sibling of the title block. Optional;
+   * omitted, the DOM stays byte-identical to the pinned contract
+   * (header > title-block > h1 + p, actions direct).
+   */
+  icon?: LucideIcon;
 }) {
   return (
     <header className="page-header">
+      {icon !== undefined && (
+        <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
+          <Icon icon={icon} size={24} />
+        </span>
+      )}
       <div className="page-title-block">
         <h1 className="page-title">
           {title}

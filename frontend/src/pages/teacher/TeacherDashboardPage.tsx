@@ -4,7 +4,7 @@ import {
   Users,
   AlertTriangle, FileText, Bell,
   CheckCircle2, Filter, Activity, Microscope,
-  ClipboardCheck, Calendar,
+  ClipboardCheck, Calendar, Presentation,
   type LucideIcon,
 } from 'lucide-react';
 import { Card, UserAvatar } from '../../components/primitives';
@@ -228,7 +228,7 @@ export function TeacherDashboardPage() {
     return (
       <div className="hr-scope">
         <PageFrame aria-busy="true" aria-live="polite">
-          <PageHeader title="لوحة الأستاذ" description="جارٍ تحضير لوحتك…" />
+          <PageHeader title="لوحة الأستاذ" icon={Presentation} description="جارٍ تحضير لوحتك…" />
           <RowList loading aria-label="ملخص نشاط التدريس" />
           <RowList loading aria-label="طابور التصحيح" />
           <Card title="اتجاه الأداء والحضور">
@@ -242,7 +242,7 @@ export function TeacherDashboardPage() {
     return (
       <div className="hr-scope">
         <PageFrame>
-          <PageHeader title="لوحة الأستاذ" />
+          <PageHeader title="لوحة الأستاذ" icon={Presentation} />
           <ErrorState
             message="تعذَّر تحميل لوحة الأستاذ"
             error={dash.error}
@@ -276,6 +276,7 @@ export function TeacherDashboardPage() {
     <PageFrame>
       <PageHeader
         title="لوحة الأستاذ"
+        icon={Presentation}
         eyebrow="متابعات"
         meta={
           <>

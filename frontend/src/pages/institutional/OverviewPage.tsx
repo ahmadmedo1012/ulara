@@ -7,6 +7,7 @@
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { School } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { PageFrame, PageHeader, KpiBand } from '../../components/patterns';
 import { toast } from '../../lib/toast';
@@ -98,6 +99,7 @@ export function InstitutionOverviewPage() {
     <PageFrame width="default">
       <PageHeader
         title="نظرة عامة على المؤسسة"
+        icon={School}
         eyebrow="مساحة العمل المؤسسية"
         description="الهوية القانونية والتشغيلية لمؤسستك — منفصلة عن هوية منصّة أُلارا التعريفية."
         meta={inst ? <EnumChip value={inst.status} labels={INSTITUTION_STATUS_LABELS} /> : null}

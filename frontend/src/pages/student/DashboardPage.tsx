@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { Play, Eye, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Play, Eye, AlertCircle, ArrowLeft, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   ErrorState, EmptyState, ListSkeleton, Skeleton,
@@ -540,6 +540,11 @@ export default function StudentDashboardPage() {
         <PageFrame width="default">
           <header className="pf-page-header" aria-busy="true" aria-live="polite">
             <div className="pf-page-header-main">
+              {/* r389 Q5 — the graphic-header glyph renders identically in
+                  the mirror (static art, same footprint: the CLS pin). */}
+              <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
+                <Icon icon={GraduationCap} size={24} />
+              </span>
               <div className="pf-page-header-text">
                 <h1 className="pf-page-title">لوحة التحكم</h1>
                 <p className="pf-page-desc">جارٍ تحضير لوحتك…</p>
@@ -599,7 +604,7 @@ export default function StudentDashboardPage() {
     return (
       <div className="r319s-page">
         <PageFrame width="default">
-          <PageHeader title="لوحة التحكم" />
+          <PageHeader title="لوحة التحكم" icon={GraduationCap} />
           <ErrorState
             message="تعذَّر تحميل لوحة التحكّم"
             error={dash.error}
@@ -620,6 +625,7 @@ export default function StudentDashboardPage() {
         <PageFrame width="default">
           <PageHeader
             title="لوحة التحكم"
+            icon={GraduationCap}
             description="معاينة لوحة الطالب — يحتاج هذا العرض إلى ملف طالب فعليّ."
           />
           <div className="card">
@@ -815,6 +821,7 @@ export default function StudentDashboardPage() {
             shell's user menu; term dates live in the ruler's meta). */}
         <PageHeader
           title="لوحة التحكم"
+          icon={GraduationCap}
           description={studentName ? <>مرحباً، <bdi>{studentName}</bdi></> : undefined}
           meta={<bdi>{dateLine}</bdi>}
         />

@@ -137,6 +137,30 @@
   block-size: var(--sp-9);
 }
 
+/* ── .page-glyph — the role-page graphic HEADER seat (r389 Q5) ────
+   The duotone chip that leads a page header's title stack: one span
+   composing .icon-container .icon-container--lg .icon-chip .icon-duo.
+   Both PageHeader primitives render it as a DIRECT flex sibling of
+   the title block (the header's flex row does the layout — the
+   title-block's own h1+p contract stays byte-exact), so the seat's
+   job here is only alignment and air. Decorative (aria-hidden): the
+   h1 alone carries the page name. Usage:
+   <span className="page-glyph icon-container icon-container--lg
+   icon-chip icon-duo"><Icon icon={X} size={24} /></span> */
+
+.page-glyph {
+  align-self: flex-start;
+  margin-block-start: var(--sp-0-5);
+}
+
+/* keep the glyph hugging its text stack; the actions row stays pinned
+   to the header's trailing edge (space-between would spread three
+   children — the auto margin absorbs the free space first) */
+.page-glyph + .page-title-block,
+.page-glyph + .pf-page-header-text {
+  margin-inline-end: auto;
+}
+
 /* ── dark parity — the tokens adapt; only the wash opacities are
    re-seated (the dark ground drinks more signal to read the same) ── */
 

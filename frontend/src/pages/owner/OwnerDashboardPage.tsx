@@ -1,6 +1,6 @@
 import {
   Users, GraduationCap, ShieldCheck, FileWarning,
-  Clock, Radio, AlertTriangle, Settings, RefreshCw,
+  Clock, Radio, AlertTriangle, Settings, RefreshCw, Landmark,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -317,6 +317,7 @@ export function OwnerDashboardPage() {
       <OwnerFrame>
         <PatternsPageHeader
           title="لوحة التحكم الرئيسية"
+          icon={Landmark}
           /* R359 (W2-e): the owner console's family eyebrow — the console
            * pages name their owner (مالك المنصّة) above the h1. */
           eyebrow="مالك المنصّة"
@@ -358,6 +359,7 @@ export function OwnerDashboardPage() {
       <OwnerFrame>
         <PatternsPageHeader
           title="لوحة التحكم الرئيسية"
+          icon={Landmark}
           eyebrow="مالك المنصّة"
         />
         <ErrorState
@@ -440,6 +442,7 @@ export function OwnerDashboardPage() {
     <OwnerFrame>
       <PatternsPageHeader
         title="لوحة التحكم الرئيسية"
+        icon={Landmark}
         eyebrow="مالك المنصّة"
         /* R342-10: the [01] nav-order gutter numeral — the OWNER_NAV
          * register's first seat, the only page still missing its header
