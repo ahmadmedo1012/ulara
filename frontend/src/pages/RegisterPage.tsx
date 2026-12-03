@@ -354,7 +354,7 @@ export default function RegisterPage() {
               aria-current={role ? undefined : 'step'}
             >
               <span className="auth-step-dot" aria-hidden>
-                {role ? <Icon icon={Check} size={12} /> : '1'}
+                {role ? <Icon icon={Check} size={16} /> : '1'}
               </span>
               نوع الحساب
             </li>
@@ -592,7 +592,7 @@ function InviteCodeField({ index, error, hint, register }: {
       />
       {hint.kind !== 'idle' && hint.text !== '' && (
         <p className="auth-invite-hint" data-kind={hint.kind} role="status">
-          {hint.kind === 'bad' && <Icon icon={AlertCircle} size={12} />}
+          {hint.kind === 'bad' && <Icon icon={AlertCircle} size={16} />}
           {hint.text}
         </p>
       )}
