@@ -333,7 +333,7 @@ export function DataSheet<Row>({
                 {clickable && (
                   <td className="sg-no-label sg-num" aria-hidden="true">
                     <span className="sg-row-go">
-                      <ArrowLeft size={14} aria-hidden="true" />
+                      <ArrowLeft size={16} aria-hidden="true" />
                     </span>
                   </td>
                 )}
