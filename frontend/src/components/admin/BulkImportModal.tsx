@@ -150,11 +150,11 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
           </p>
           <div className="bimp-actions">
             <button type="button" className="btn ghost sm" onClick={() => downloadCsv('قالب-استيراد-الطلاب.csv', TEMPLATE_CSV)}>
-              <Download size={14} aria-hidden="true" />
+              <Download size={16} aria-hidden="true" />
               تحميل القالب
             </button>
             <button type="button" className="btn ghost sm" onClick={() => fileRef.current?.click()}>
-              <FileSpreadsheet size={14} aria-hidden="true" />
+              <FileSpreadsheet size={16} aria-hidden="true" />
               اختيار ملف
             </button>
             {fileName !== null && <span className="bimp-file">{fileName}</span>}
@@ -183,7 +183,7 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
           <div className="bimp-foot">
             <button type="button" className="btn ghost" onClick={onClose}>إلغاء</button>
             <button type="button" className="btn primary" disabled={busy || csv.trim() === ''} onClick={() => void runPreview()}>
-              <UploadCloud size={15} aria-hidden="true" />
+              <UploadCloud size={16} aria-hidden="true" />
               عرض النتائج قبل التنفيذ
             </button>
           </div>
@@ -193,9 +193,9 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
       {stage === 'preview' && preview !== null && (
         <div className="bimp">
           <div className="bimp-summary" role="status">
-            <span><CheckCircle2 size={14} aria-hidden="true" /> {okRows.length} صفاً صالحاً</span>
+            <span><CheckCircle2 size={16} aria-hidden="true" /> {okRows.length} صفاً صالحاً</span>
             <span className={errRows.length > 0 ? 'bimp-bad' : undefined}>
-              <AlertTriangle size={14} aria-hidden="true" /> {errRows.length} صفاً مرفوضاً
+              <AlertTriangle size={16} aria-hidden="true" /> {errRows.length} صفاً مرفوضاً
             </span>
           </div>
           <div className="bimp-table-wrap" tabIndex={0} role="region" aria-label="نتائج العرض المسبق">
@@ -243,7 +243,7 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
       {stage === 'done' && sheet !== null && (
         <div className="bimp">
           <div className="bimp-summary" role="status">
-            <span><CheckCircle2 size={14} aria-hidden="true" /> تم إنشاء {sheet.created} حساباً</span>
+            <span><CheckCircle2 size={16} aria-hidden="true" /> تم إنشاء {sheet.created} حساباً</span>
             {sheet.skipped > 0 && <span className="bimp-bad">{sheet.skipped} صفاً تجاوزناه (أخطاء العرض المسبق)</span>}
           </div>
           <p className="bimp-lede">
@@ -274,7 +274,7 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
           </div>
           <div className="bimp-foot">
             <button type="button" className="btn ghost" onClick={() => window.print()}>
-              <Printer size={14} aria-hidden="true" />
+              <Printer size={16} aria-hidden="true" />
               طباعة
             </button>
             <button
@@ -286,7 +286,7 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
                   sheet.sheet.map((s) => `${s.name},${s.email},${s.universityId},${s.tempPassword}`).join('\n'),
               )}
             >
-              <Download size={14} aria-hidden="true" />
+              <Download size={16} aria-hidden="true" />
               تنزيل الورقة
             </button>
           </div>
