@@ -1,6 +1,6 @@
 # r387 — FINAL (draft, lane H)
 
-> No `R387-FINAL` marker: the done conditions are not all met (see NOT done).
+> No final marker line: the done conditions are not all met (see NOT done).
 > Facts below come from `COHERENCE.md`, the lane H patch reports (H69–H115)
 > and Main's routing messages. Nothing here is estimated.
 
