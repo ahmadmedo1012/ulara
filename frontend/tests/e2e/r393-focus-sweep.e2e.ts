@@ -36,7 +36,7 @@ async function walkFocus(page: Page, topbarSel: string) {
       const idx = focusables.indexOf(el as HTMLElement);
       const next = focusables[Math.max(0, idx + 1) === idx ? idx + 1 : (idx < 0 ? 0 : idx + 1)] ?? focusables[i];
       if (!next) break;
-      next.focus({ focusVisible: true });
+      next.focus({ focusVisible: true } as FocusOptions & { focusVisible: boolean });
       const cs = getComputedStyle(next);
       const rect = next.getBoundingClientRect();
       const outlined = cs.outlineStyle !== 'none' ? parseFloat(cs.outlineWidth) || 0 : 0;
