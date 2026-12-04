@@ -150,6 +150,21 @@
     }
   }
 
+  /* ══ r393 (W4) — focus-not-obscured + forced-colors ═══════════════
+     WCAG 2.4.11/2.4.13: keyboard focus (and :target) must land clear
+     of the sticky chrome — the topbar band above, the phone dock and
+     safe-area below. scroll-padding seats the offset on BOTH scrollers
+     (the window, and the shell's .content — the real scroller since
+     r162's bounded-shell change). */
+  html,
+  .content {
+    scroll-padding-block-start: calc(var(--topbar-h) + var(--sp-4));
+    scroll-padding-block-end: calc(var(--sp-10) + env(safe-area-inset-bottom, 0px));
+  }
+  /* (the forced-colors seat lives UNLAYERED at the end of this sheet —
+     a base-LAYER copy would lose to the component layers' border-stripping
+     by cascade law; see the r393 W4 block at the file tail.) */
+
   /* R329 (gate:clean): `color` is split off the shared reset — the
      text-like controls (textarea/select + the typed inputs) carry
      `color: var(--text)` in components.css's the reference input recipe
@@ -792,4 +807,31 @@
 @keyframes mdk-route-mark-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .mdk-route-mark { display: none; }
+}
+
+/* ═══ r393 (W4) — forced-colors: the boundary restore ═══════════════
+   UNLAYERED on purpose: the layered component sheets strip borders and
+   carry affordances in box-shadow (both vanish in forced-colors mode,
+   leaving bare controls invisible). A base-LAYER rule would lose that
+   fight by construction — cascade law — so this block rides above the
+   layers: every control gets its system boundary back, the dead ones
+   go GrayText, and the universal ring switches to the system Highlight.
+   (@media forced-colors is a no-op outside that mode.) */
+@media (forced-colors: active) {
+  button,
+  [role='button'] {
+    border: 1px solid ButtonBorder;
+  }
+  button:disabled,
+  button[aria-disabled='true'] {
+    border-color: GrayText;
+  }
+  :where(
+    a, button, input, select, textarea, summary,
+    [tabindex]:not([tabindex='-1']),
+    [role='button'], [role='link'], [role='tab'], [role='menuitem']
+  ):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: var(--state-focus-ring-offset);
+  }
 }
