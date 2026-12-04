@@ -107,7 +107,7 @@ export default function ForgotPasswordPage() {
                     type="email"
                     dir="ltr"
                     className="input auth-input"
-                    placeholder="example@email.com"
+                    placeholder="name@university.ly"
                     inputMode="email"
                     autoComplete="email"
                     aria-invalid={!!form.formState.errors.email}

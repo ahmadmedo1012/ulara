@@ -647,7 +647,7 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
       </Field>
 
       <Field index="[03]" label="البريد الإلكتروني" error={form.formState.errors.email?.message} micro="EMAIL · 48PX">
-        <input className="input auth-input" type="email" dir="ltr" placeholder="example@email.com" autoComplete="email" {...form.register('email')} />
+        <input className="input auth-input" type="email" dir="ltr" placeholder="name@university.ly" autoComplete="email" {...form.register('email')} />
       </Field>
 
       <Field index="[04]" label="كلمة المرور (12 حرفًا على الأقل)" error={form.formState.errors.password?.message} micro="PASS · 48PX">
@@ -832,7 +832,7 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
       </Field>
 
       <Field index="[03]" label="البريد الجامعي" error={form.formState.errors.email?.message} micro="EMAIL · 48PX">
-        <input className="input auth-input" type="email" dir="ltr" placeholder="example@email.com" autoComplete="email" {...form.register('email')} />
+        <input className="input auth-input" type="email" dir="ltr" placeholder="name@university.ly" autoComplete="email" {...form.register('email')} />
       </Field>
 
       <Field index="[04]" label="كلمة المرور (12 حرفًا على الأقل)" error={form.formState.errors.password?.message} micro="PASS · 48PX">

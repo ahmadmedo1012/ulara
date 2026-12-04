@@ -402,7 +402,7 @@ export default function AuthPage() {
                     type="text"
                     dir="ltr"
                     className="input auth-input"
-                    placeholder="example@email.com"
+                    placeholder="name@university.ly"
                     autoComplete="username"
                     aria-invalid={!!loginForm.formState.errors.email}
                     aria-describedby={loginForm.formState.errors.email ? 'auth-email-error' : undefined}

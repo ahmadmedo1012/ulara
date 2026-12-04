@@ -74,7 +74,8 @@
   gap: var(--sp-1);
   padding: var(--sp-3);
   background: var(--bg);
-  border: 1px solid var(--rule);
+  /* r390 — un-boxed inside the seat (no box-in-box; tint groups). */
+  border: 0;
   border-radius: var(--r-md);
 }
 
@@ -120,7 +121,7 @@
   min-block-size: 44px;
   padding: var(--sp-2) var(--sp-3);
   background: var(--bg);
-  border: 1px solid var(--rule);
+  border: 0; /* r390 — un-boxed inside the seat */
   border-radius: var(--r-md);
 }
 
@@ -204,7 +205,7 @@
   min-block-size: 44px;
   padding: var(--sp-2) var(--sp-3);
   background: var(--bg);
-  border: 1px solid var(--rule);
+  border: 0; /* r390 — un-boxed inside the seat */
   border-radius: var(--r-full);
 }
 
@@ -229,7 +230,7 @@
   gap: var(--sp-2);
   padding: var(--sp-3);
   background: var(--bg);
-  border: 1px solid var(--rule);
+  border: 0; /* r390 — un-boxed inside the seat */
   border-radius: var(--r-md);
 }
 
@@ -287,12 +288,12 @@
   gap: var(--sp-1);
   padding: var(--sp-3);
   background: var(--bg);
-  border: 1px solid var(--rule);
+  border: 0; /* r390 — un-boxed inside the seat */
   border-radius: var(--r-md);
 }
 
 .cs-mini-card[data-ok='true'] {
-  border-color: color-mix(in srgb, var(--success) 45%, var(--rule));
+  background: color-mix(in srgb, var(--success) 10%, var(--bg));
 }
 
 .cs-mini-k {
@@ -349,7 +350,7 @@
   color: var(--text-secondary);
   padding: var(--sp-3);
   background: color-mix(in srgb, var(--accent) 8%, var(--bg));
-  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--rule));
+  border: 0; /* r390 — un-boxed inside the seat */
   border-radius: var(--r-md);
 }
 

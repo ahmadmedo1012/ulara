@@ -947,11 +947,13 @@
 .p369 .auth-submit:hover:not(:disabled) .auth-roll-line + .auth-roll-line { transform: translateY(0); }
 
 .p369 .auth-forgot-row { display: flex; justify-content: flex-end; }
-.p369 .auth-forgot { color: var(--gold-ink); font-size: var(--fs-sm); text-decoration: none; }
+.p369 .auth-forgot { color: var(--accent-ink); font-size: var(--fs-sm); text-decoration: none; } /* r390 — links ride royal (identity), not the amber signal */
 .p369 .auth-forgot:hover { text-decoration: underline; }
 
 .p369 .auth-demo-hint {
-  border: 1px solid var(--border); border-radius: var(--r-md);
+  /* r390 — un-boxed panel: the lavender tint groups it; the credential
+     pills inside stay pills (they are controls). */
+  border: 0; border-radius: var(--r-md);
   background: var(--c-lavender-bg); padding: var(--sp-4);
   display: grid; gap: var(--sp-3);
 }
@@ -992,11 +994,13 @@
    open). `anywhere` only breaks when the column truly runs out. */
 .p369 .auth-demo-cred { font-size: var(--fs-chrome); line-height: var(--lh-normal); color: var(--text-secondary); overflow-wrap: anywhere; }
 .p369 .auth-demo-fill {
-  border: 1px solid var(--border); border-radius: var(--r-full);
-  background: var(--surface); color: var(--text); cursor: pointer;
+  /* r390 — quiet row action (un-boxed): 12 bordered pills inside the
+     auth card were box-in-box; the action reads as text + hover tint. */
+  border: 0; border-radius: var(--r-full);
+  background: transparent; color: var(--text); cursor: pointer;
   padding: 6px 12px; font: inherit; font-size: var(--fs-chrome); line-height: var(--lh-normal); font-weight: var(--fw-semibold);
 }
-.p369 .auth-demo-fill:hover { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.p369 .auth-demo-fill:hover { background: var(--accent); color: var(--accent-fg); }
 .p369 .auth-demo-row .auth-demo-fill { grid-column: 2; grid-row: 1 / span 2; margin-inline-start: 0; }
 
 .p369 .auth-register-prompt { text-align: center; color: var(--text-secondary); font-size: var(--fs-body); margin: 0; }
@@ -1006,12 +1010,15 @@
 .p369 .role-card-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .p369 .role-card {
   display: grid; gap: var(--sp-1); text-align: start;
-  background: var(--surface); border: 1px solid var(--border);
+  /* r390 — un-boxed inside the auth card (no box-in-box); the choice
+     reads as a tinted row, its states deepen the tint. */
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  border: 0;
   border-radius: var(--r-md); padding: var(--sp-4);
   font: inherit; cursor: pointer;
-  transition: box-shadow var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+  transition: background-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
 }
-.p369 .role-card:hover { box-shadow: var(--shadow-card); transform: translateY(-1px); }
+.p369 .role-card:hover { background: color-mix(in srgb, var(--text) 6%, transparent); transform: translateY(-1px); }
 .p369 .role-card-index { color: var(--gold-ink); font-size: var(--fs-chrome); line-height: var(--lh-normal); }
 
 .p369 .auth-steps { display: flex; gap: var(--sp-2); justify-content: center; }

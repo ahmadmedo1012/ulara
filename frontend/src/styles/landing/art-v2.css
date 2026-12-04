@@ -111,10 +111,10 @@
   align-items: center;
   gap: 0.75rem;
   color: var(--duo-ink);
-  font-size: 0.72rem;
+  font-size: 1.35rem; /* r390 — legibility floor (fluid root 8.33px @1440) */
 }
 .duo-cap-note {
-  font-size: 0.85rem;
+  font-size: 1.5rem; /* r390 — legibility floor */
   color: color-mix(in srgb, var(--duo-ink) 72%, transparent);
 }
 
@@ -201,15 +201,15 @@
 }
 .plan-title {
   font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.01em;
+  font-size: 1.5rem; /* r390 — legibility floor */
+  letter-spacing: 0; /* Arabic title — no tracking (AGENTS §6) */
   color: var(--paper-ink);
 }
 .plan-spec {
   display: flex;
   align-items: stretch;
   gap: 0;
-  font-size: 0.62rem;
+  font-size: 1.45rem; /* r390 — legibility floor */
   color: var(--paper-ink-2);
   text-transform: uppercase;
 }
@@ -222,7 +222,7 @@
 }
 .plan-spec-cell b {
   font-weight: 500;
-  font-size: 0.55rem;
+  font-size: 1.35rem; /* r390 — legibility floor */
   /* r367 a11y pass — 55% rode 3.85:1 (axe serious, the gate's floor
      breach at phone/light); 72% measures 5.71:1 light / 7.97:1 dark —
      the AA floor holds on both arms without losing the ghosted-spec
@@ -255,8 +255,8 @@
 }
 .dark-card-head {
   display: block;
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
+  font-size: 1.35rem; /* r390 — legibility floor */
+  letter-spacing: 0; /* Arabic head — no tracking (AGENTS §6) */
   margin-block-end: 0.4rem;
   color: color-mix(in srgb, var(--paper) 88%, transparent);
 }
@@ -268,8 +268,8 @@
   gap: 0.28rem;
 }
 .dark-card-row {
-  font-size: 0.6rem;
-  letter-spacing: 0.04em;
+  font-size: 1.32rem; /* r390 — legibility floor */
+  letter-spacing: 0; /* Arabic rows — no tracking (AGENTS §6) */
   color: color-mix(in srgb, var(--paper) 72%, transparent);
   display: flex;
   align-items: center;
@@ -292,11 +292,8 @@
    cells stay textured but stop being specks. Desktop bands are untouched
    (rem already exceeds the floor above 768px). */
 @media (max-width: 767px) {
-  .plan-title { font-size: max(1.25rem, 12px); } /* type-gate: allow — phone legibility floor (was 10.4px) */
-  .plan-spec { font-size: max(0.95rem, 9.5px); } /* type-gate: allow — phone legibility floor (was 6.15px) */
-  .plan-spec-cell b { font-size: max(0.9rem, 9.5px); } /* type-gate: allow — phone legibility floor (was 5.45px) */
-  .dark-card-head { font-size: max(1.25rem, 12.5px); } /* type-gate: allow — phone legibility floor (was 6.55px) */
-  .dark-card-row { font-size: max(1.2rem, 12px); } /* type-gate: allow — phone legibility floor (was 5.95px) */
+  /* r390 — the floor moved into the base declarations (calibrated to the
+     fluid root: 8.33px @1440 / 9.9px @390), so this override is retired. */
 }
 
 /* the roles band's plan row — the use-case reveal strip */

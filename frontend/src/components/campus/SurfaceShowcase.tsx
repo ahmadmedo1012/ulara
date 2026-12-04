@@ -195,7 +195,7 @@ function SeatHead({ icon, title, route, routeLabel }: { icon: 'star' | 'book' | 
   return (
     <div className="cs-head">
       <span className="cs-head-icon" aria-hidden="true"><Glyph name={icon} size={16} /></span>
-      <h3 className="cs-head-title">{title}</h3>
+      <h2 className="cs-head-title">{title}</h2>
       <Link className="cs-head-link" to={route}>{routeLabel}</Link>
     </div>
   );

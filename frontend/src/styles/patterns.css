@@ -1983,9 +1983,11 @@ a.pf-row-link {
     align-items: flex-start;
     gap: var(--sp-2);
     padding: var(--sp-3) var(--sp-4); /* extra inline breathing room at 320–390px */
-    border: 1px solid var(--rule);
+    /* r390 — un-boxed inside the auth card (no box-in-box; oil-ui groups
+       by space/tint first, lines last). */
+    border: 0;
     border-radius: var(--r-sm); /* 0 — the r313 ladder */
-    background: transparent;
+    background: color-mix(in srgb, var(--text) 4%, transparent);
     font-size: var(--fs-sm);
     line-height: var(--lh-base);
     color: var(--text-muted);
