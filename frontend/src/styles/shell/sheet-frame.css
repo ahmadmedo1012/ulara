@@ -56,6 +56,20 @@
     url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22256%22%20height%3D%22256%22%20filterUnits%3D%22userSpaceOnUse%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.4%22%20numOctaves%3D%221%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220.0180%200%200%200%200.0100%200%200.0180%200%200%200.0100%200%200%200.0180%200%200.0100%200%200%200%200%201%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20filter%3D%22url%28%23f%29%22%2F%3E%3C%2Fsvg%3E'),
     url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23B3B3AF%22%20fill-opacity%3D%220.4%22%2F%3E%3C%2Fsvg%3E');
   --ula-grain-tile: 256px, 24px;
+  /* r392 (T4) — the shell atmosphere: one fixed warm wash riding the
+     grain film as the FIRST layer of the same background stack, so the
+     r387 cached-raster lesson still holds (one element, one raster).
+     Light: a peach glow from the top-inline-start — the ONE light
+     direction — with a faint violet counterweight at the opposite foot.
+     Dark re-authors on the ink tints (designed, not inverted). The
+     alphas stay at/below the pattern-opacity seat so every AA pair on
+     the film keeps its measured ratio. */
+  --ula-shell-atmo-light:
+    radial-gradient(52vw 44vh at 86% -6%, color-mix(in oklch, var(--c-peach-bg) 30%, transparent), transparent 72%),
+    radial-gradient(44vw 36vh at 8% 104%, color-mix(in oklch, var(--c-lavender-bg) 22%, transparent), transparent 70%);
+  --ula-shell-atmo-dark:
+    radial-gradient(52vw 44vh at 86% -6%, color-mix(in oklch, var(--c-peach-ink) 10%, transparent), transparent 72%),
+    radial-gradient(44vw 36vh at 8% 104%, color-mix(in oklch, var(--c-lavender-ink) 8%, transparent), transparent 70%);
 }
 
 .sheet-grain {
@@ -77,18 +91,20 @@
      (all but the micro-grid's 1px dots, whose 0.4-alpha overlap with
      the noise shifts sub-pixel only); per-frame cost: zero. */
   background-color: var(--bg);
-  background-image: var(--ula-grain-image-light);
-  background-size: var(--ula-grain-tile);
-  background-repeat: repeat, repeat;
-  background-blend-mode: multiply, normal;
+  background-image: var(--ula-shell-atmo-light), var(--ula-grain-image-light);
+  background-size: 100% 100%, var(--ula-grain-tile);
+  background-repeat: no-repeat, repeat, repeat;
+  background-blend-mode: normal, multiply, normal;
   opacity: 1;
 }
 
 html[data-theme='dark'] .sheet-grain {
-  background-image: var(--ula-grain-image-dark);
+  background-image: var(--ula-shell-atmo-dark), var(--ula-grain-image-dark);
+  background-size: 100% 100%, var(--ula-grain-tile);
+  background-repeat: no-repeat, repeat, repeat;
   /* dark already blended normal (cheap); keep the film compositing
      inside its own background stack for the same cached-raster win. */
-  background-blend-mode: normal, normal;
+  background-blend-mode: normal, normal, normal;
   opacity: 0.9;
 }
 
