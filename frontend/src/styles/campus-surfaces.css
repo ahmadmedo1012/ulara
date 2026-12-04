@@ -114,15 +114,22 @@
   gap: var(--sp-2);
 }
 
+/* r391 — the one "un-boxed seat" grammar, declared once: a row that sits
+ * inside a card wears no border and repeats its host's paper. */
+.cs-today-row,
+.cs-book,
+.cs-mini-card {
+  background: var(--bg);
+  border: 0; /* r390 — un-boxed inside the seat */
+  border-radius: var(--r-md);
+}
+
 .cs-today-row {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   min-block-size: 44px;
   padding: var(--sp-2) var(--sp-3);
-  background: var(--bg);
-  border: 0; /* r390 — un-boxed inside the seat */
-  border-radius: var(--r-md);
 }
 
 .cs-today-icon {
@@ -229,9 +236,6 @@
   display: grid;
   gap: var(--sp-2);
   padding: var(--sp-3);
-  background: var(--bg);
-  border: 0; /* r390 — un-boxed inside the seat */
-  border-radius: var(--r-md);
 }
 
 .cs-book-title {
@@ -287,9 +291,6 @@
   display: grid;
   gap: var(--sp-1);
   padding: var(--sp-3);
-  background: var(--bg);
-  border: 0; /* r390 — un-boxed inside the seat */
-  border-radius: var(--r-md);
 }
 
 .cs-mini-card[data-ok='true'] {
