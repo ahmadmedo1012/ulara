@@ -1628,3 +1628,15 @@
 [data-theme='dark'] {
   --border-strong: color-mix(in oklch, var(--neutral-400) 25%, var(--neutral-300));
 }
+
+/* ═══ r393 (W3) — the state-layer register ══════════════════════════
+   Material-style overlay opacities ON THE INK (not per-component
+   colours): hover washes the rest state, pressed deepens it. Selected
+   rides the designed --accent-soft seat (a colour choice, not an
+   opacity); loading/invalid keep their own designed seats. The base
+   layer's universal interaction default consumes these — every bare
+   control reads its feedback depth from ONE register. */
+:root {
+  --state-layer-hover: 5%;
+  --state-layer-pressed: 8%;
+}

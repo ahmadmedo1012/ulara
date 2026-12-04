@@ -131,11 +131,16 @@
   @media (hover: hover) and (pointer: fine) {
     button:hover:not(:disabled):not([aria-disabled='true']):not([data-press='off']),
     [role='button']:hover:not(:disabled):not([aria-disabled='true']):not([data-press='off']) {
-      background-color: color-mix(in oklch, var(--text) 5%, transparent);
+      /* r393 (W3): the wash depth rides the state-layer register — one
+         opacity seat for every bare control (was the literal 5%). */
+      background-color: color-mix(in oklch, var(--text) var(--state-layer-hover), transparent);
     }
   }
   button:active:not(:disabled):not([aria-disabled='true']):not([data-press='off']):not([data-loading='true']),
   [role='button']:active:not(:disabled):not([aria-disabled='true']):not([data-press='off']):not([data-loading='true']) {
+    /* r393 (W3): pressed deepens the wash (state-layer register) and
+       keeps the house press scale — feedback you can feel twice. */
+    background-color: color-mix(in oklch, var(--text) var(--state-layer-pressed), transparent);
     transform: scale(var(--press-scale));
   }
   @media (prefers-reduced-motion: reduce) {

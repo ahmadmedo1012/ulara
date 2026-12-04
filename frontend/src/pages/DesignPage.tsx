@@ -996,6 +996,81 @@ export default function DesignPage(): React.JSX.Element {
             </Cell>
           </div>
         </Section>
+
+        {/* r393 (W3) — the unified state grammar matrix: every control
+            family × its state seats, read against ONE register (the
+            state-layer tokens + the r392 universal default). Pointer
+            states (hover/pressed) live on the interactive cells — a
+            reader feels them; the matrix pins the non-pointer seats
+            (selected/disabled/loading/invalid) so the gate sees them. */}
+        <Section index="18" title="مصفوفة الحالات الموحّدة" note="r393 — عائلة × حالة على سجل واحد: طبقة التحويم 5% والضغط 8% من التوكنات · التحديد مقعد --accent-soft · التحميل/العجز بمقعديهما">
+          <div className="r323d-grid">
+            <Cell label="Button — ساكن · محمّل · معطّل">
+              <div className="r323d-row">
+                <Button variant="primary">حفظ</Button>
+                <Button variant="primary" data-loading="true">جارٍ الحفظ…</Button>
+                <Button variant="primary" disabled>محفوظ</Button>
+              </div>
+            </Cell>
+            <Cell label="Button ghost — ساكن · معطّل">
+              <div className="r323d-row">
+                <Button variant="ghost">فتح</Button>
+                <Button variant="ghost" disabled>مغلق</Button>
+              </div>
+            </Cell>
+            <Cell label="زر أيقونة — ساكن · معطّل (44px)">
+              <div className="r323d-row">
+                <button type="button" className="icon-btn" aria-label="تحديث">
+                  <Glyph name="star" size={20} />
+                </button>
+                <button type="button" className="icon-btn" aria-label="تحديث (معطّل)" disabled>
+                  <Glyph name="star" size={20} />
+                </button>
+              </div>
+            </Cell>
+            <Cell label="Pill — محدّدة · غير محدّدة">
+              <div className="r323d-row">
+                <Pill on onClick={() => {}}>الكل</Pill>
+                <Pill onClick={() => {}}>محاضرات</Pill>
+              </div>
+            </Cell>
+            <Cell label="Tabs — roving tabstop · الحالة المحدّدة (ضع التركيز بالTab)">
+              <Tabs
+                value={tab}
+                onChange={setTab}
+                items={[
+                  { value: 'a', label: 'المحاضرات' },
+                  { value: 'b', label: 'الواجبات' },
+                ]}
+              />
+            </Cell>
+            <Cell label="Input — ساكن · معطّل · خطأ تحقق">
+              <div className="r323d-stack">
+                <Input placeholder="ابحث…" aria-label="بحث تجريبي" />
+                <Input defaultValue="رقم ثابت" disabled aria-label="معطّل" />
+                <Input defaultValue="1234" aria-invalid="true" aria-label="غير صالح" />
+              </div>
+            </Cell>
+            <Cell label="checkbox · radio — محدّد · غير محدّد">
+              <div className="r323d-stack">
+                <label className="r323d-inline"><input type="checkbox" defaultChecked /> مُحدَّد</label>
+                <label className="r323d-inline"><input type="checkbox" /> غير محدَّد</label>
+                <label className="r323d-inline"><input type="radio" name="r323d-s" defaultChecked /> مُختار</label>
+                <label className="r323d-inline"><input type="radio" name="r323d-s" /> بديل</label>
+              </div>
+            </Cell>
+            <Cell label="سجل الطبقات (r393)">
+              <div className="r323d-stack">
+                <span className="r323d-p">
+                  التحويم: ‎--state-layer-hover (5%) · الضغط: ‎--state-layer-pressed (8%) —
+                  غسلة الحبر نفسها على كل مقعد عاري، والوصفية المصمَّمة تتقدم عليها
+                  كما هي. التركيز: حلقة ‎--focus-ring الواحدة (W4).
+                </span>
+                <span className="r323d-p" dir="ltr">tokens.css · base.css §universal-default</span>
+              </div>
+            </Cell>
+          </div>
+        </Section>
       </main>
 
       <footer className="r323d-foot">
