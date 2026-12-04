@@ -36,9 +36,13 @@
   --spot-royal: radial-gradient(closest-side, color-mix(in oklch, var(--accent) 22%, transparent), transparent);
 
   /* ── one light direction: top-inline-start, warm shadow ────────── */
-  --gfx-shadow-1: 0 1px 2px color-mix(in oklch, var(--ink) 8%, transparent);
-  --gfx-shadow-2: 0 6px 18px -6px color-mix(in oklch, var(--ink) 16%, transparent);
-  --gfx-shadow-3: 0 18px 44px -18px color-mix(in oklch, var(--ink) 24%, transparent);
+  /* r389A fix: the ink token is --text (there is no --ink rung — the
+     undefined var made all three shadow rungs invalid at computed-value
+     time, so every consumer painted NO shadow). Same tint math as the
+     pattern library's hairlines, which already key on var(--text). */
+  --gfx-shadow-1: 0 1px 2px color-mix(in oklch, var(--text) 8%, transparent);
+  --gfx-shadow-2: 0 6px 18px -6px color-mix(in oklch, var(--text) 16%, transparent);
+  --gfx-shadow-3: 0 18px 44px -18px color-mix(in oklch, var(--text) 24%, transparent);
   --gfx-shadow-accent: 0 10px 30px -12px color-mix(in oklch, var(--gold) 42%, transparent);
 
   /* ── pattern library (5 original tiles) ────────────────────────── */
