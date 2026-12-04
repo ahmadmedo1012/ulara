@@ -294,6 +294,7 @@ export function CollegesIndexPage() {
       <div className="inx-head">
         <PageHeader
           title="مؤسستك، كلياتك… على أُلارا"
+          icon={Building2}
           /* r351 A2 (Q3): the multi-tenancy explainer description trimmed
            * to the honest showcase note — the «كيف تُبنى» section below
            * carries the how. */
@@ -965,6 +966,7 @@ export function CollegesLeaderboardPage() {
       <div className="inx-head">
         <PageHeader
           title="منافسة الكلّيّات"
+          icon={Trophy}
           /* r351 A2 (Q3): header description retired — the metric columns
            * name themselves. */
           actions={isGuest ? <GuestJoinRow /> : undefined}

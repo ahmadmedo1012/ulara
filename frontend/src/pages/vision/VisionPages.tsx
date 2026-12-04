@@ -103,6 +103,7 @@ export function VisionGalleryPage() {
           colleges); the authored vision statement stays the h1. */}
       <PageHeader
         title="الابتكارات القادمة"
+        icon={Sparkles}
         /* r351 A2 (Q3): header description retired — the concept rows
          * carry their own subjects. */
       />

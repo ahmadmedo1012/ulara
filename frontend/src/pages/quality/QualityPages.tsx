@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Doughnut, Bar, Line } from 'react-chartjs-2';
+import { Doughnut, Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS, CategoryScale, LinearScale, PointElement,
   LineElement, BarElement, ArcElement, Filler, Tooltip, Legend,
@@ -25,7 +25,7 @@ import { PageHeader } from '../../components/patterns';
  * reference implementation of the authenticated product's new page
  * language (framed sections + the KPI band + the lateral split). */
 import { SheetSection, KpiBand } from '../../components/patterns';
-import { ChartFrame } from '../../components/charts';
+import { ChartFrame, ULChart } from '../../components/charts';
 import { cartesianOptions, radialOptions, chartColors, useChartThemeKey } from '../../lib/chartTheme';
 import { ErrorState, EmptyState, ChartSkeleton, ListSkeleton, TableSkeleton, Skeleton } from '../../components/primitives/States';
 import { useCompactRosterBand } from '../admin/AdminPages'; // R341 deadcode reconciliation — one definition (see the Professor Evaluation note)
@@ -1284,8 +1284,6 @@ export function QualityProfessorsPage() {
    ════════════════════════════════════════════════════════════════ */
 export function QualityEngagementPage() {
   const e = useEngagement();
-  // Remounts the chart canvas when the light/dark theme flips.
-  const themeKey = useChartThemeKey();
   // Page chrome stays up in every state — loading and error keep the
   // header (audit 0-e P2-39: siblings must not drop it mid-load).
   const pageHeader = (
@@ -1340,9 +1338,6 @@ export function QualityEngagementPage() {
     );
   }
   const d = e.data;
-  const cc = chartColors();
-  const opts = cartesianOptions();
-
   const enrollmentRate = d.totalStudents > 0 ? Math.min(100, (d.enrollments / d.totalStudents) * 100) : 0;
   // Empty weeklyActive (backend edge) must read as an honest dash,
   // never as NaN (audit 0-e P2-39).
@@ -1417,36 +1412,17 @@ export function QualityEngagementPage() {
           className="qlt-sec"
           aside={d.weeklyActiveEstimated ? <span className="text-sm text-muted">جلسات يومية · تقديرية</span> : undefined}
         >
-          <ChartFrame
-            ariaLabel="مخطط أعمدة للنشاط الأسبوعي — عدد الجلسات النشطة يومياً"
-            summary={
+          <ULChart
+            bare
+            values
+            title="النشاط الأسبوعي — عدد الجلسات النشطة يومياً"
+            caption={
               peak !== null
                 ? `ذروة النشاط ${countAr(peak, ['جلسة نشطة واحدة', 'جلستان نشطتان', 'جلسات نشطة', 'جلسة نشطة'])}.`
                 : 'لا بيانات نشاط لهذا الأسبوع.'
             }
-            table={{
-              caption: 'النشاط الأسبوعي — جلسات نشطة يومياً',
-              columns: ['اليوم', 'جلسات'],
-              rows: WEEKDAY_NAMES_AR.map((day, i) => [day, d.weeklyActive[i] ?? 0]),
-            }}
-            height={240}
-          >
-            <Bar
-              key={themeKey}
-              aria-hidden="true"
-              data={{
-                labels: WEEKDAY_NAMES_AR,
-                datasets: [{
-                  label: 'نشاط يومي',
-                  data: d.weeklyActive,
-                  backgroundColor: cc.accent,
-                  borderRadius: 6,
-                  borderSkipped: false,
-                }],
-              }}
-              options={opts}
-            />
-          </ChartFrame>
+            data={WEEKDAY_NAMES_AR.map((day, i) => ({ label: day, value: d.weeklyActive[i] ?? 0, highlight: peak !== null && (d.weeklyActive[i] ?? 0) === peak }))}
+          />
         </SheetSection>
 
         <SheetSection index="02" caption="VIEWING ANALYSIS" title="تحليل المشاهدة" className="qlt-sec">
