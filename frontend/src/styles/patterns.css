@@ -1718,9 +1718,10 @@ a.pf-row-link {
     font-size: var(--fs-sm);
     line-height: var(--lh-base);
     color: var(--warning-ink);
-    border: 1px solid var(--warning-ink);
+    /* r390 — un-boxed inside the auth card; the gold-soft ground groups. */
+    border: 0;
     border-radius: var(--r-sm); /* 0 — the r313 ladder */
-    background: transparent;
+    background: var(--gold-soft);
     padding: var(--sp-3) var(--sp-4);
     margin-block-start: var(--sp-2);
   }
@@ -1731,7 +1732,8 @@ a.pf-row-link {
     display: flex;
     flex-direction: column;
     gap: var(--sp-2);
-    border: 1px solid var(--rule);
+    /* r390 — un-boxed status block inside the auth card. */
+    border: 0;
     border-radius: var(--r-sm);
     padding: var(--sp-3) var(--sp-4);
     margin-block-start: var(--sp-2);
@@ -1756,8 +1758,10 @@ a.pf-row-link {
     display: flex;
     flex-direction: column;
     gap: var(--sp-2);
-    border: 1px dashed var(--border-strong);
+    /* r390 — un-boxed (test-mode reads from the mono head + tint). */
+    border: 0;
     border-radius: var(--r-sm);
+    background: color-mix(in srgb, var(--text) 4%, transparent);
     padding: var(--sp-3);
     margin-block-start: var(--sp-2);
   }
@@ -1794,11 +1798,12 @@ a.pf-row-link {
     min-inline-size: 0;
     font-family: var(--font-mono);
     font-size: var(--fs-sm);
-    line-height: var(--lh-snug);
+    line-height: max(var(--lh-snug), 1.35); /* r390 — Arabic/wrap floor */
     color: var(--accent-ink);
     background: transparent;
-    border: 1px solid var(--rule);
+    border: 0; /* r390 — un-boxed link (underline carries the affordance) */
     border-radius: var(--r-sm);
+    text-decoration: underline;
     padding: var(--sp-2) var(--sp-3);
     min-block-size: 44px; /* touch floor — unconditional */
     display: flex;

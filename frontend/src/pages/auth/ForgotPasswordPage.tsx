@@ -127,10 +127,14 @@ export default function ForgotPasswordPage() {
             </div>
 
             {/* The honest «no mail yet» note — BEFORE submit (the visitor
-                must know what asking will and will not do). */}
-            <div className="fp-mail-note" role="note">
-              {MAIL_NOT_CONFIGURED_NOTE}
-            </div>
+                must know what asking will and will not do). r390: once
+                `sent`, its own note below carries the caveat — rendering
+                both duplicated the paragraph in the sent state. */}
+            {!sent && (
+              <div className="fp-mail-note" role="note">
+                {MAIL_NOT_CONFIGURED_NOTE}
+              </div>
+            )}
 
             {sent && (
               <div className="fp-sent" role="status" aria-live="polite">
