@@ -32,3 +32,12 @@ A skill row with no output is a skill NOT used. Evidence lives in `REPORTS/`, `R
 | error-pages | oil-ui · shoot.mjs | /404 + /maintenance shoots | `REPORTS/error-pages-better-interface.md` | clean before/after (mascot only in error states) |
 | public-* | ui-ux-pro-max | design-system + ux queries (hero/CTA/touch/heading rules adopted; purple palette rejected) | `UIUXPRO-NOTES.md` | adopted table written |
 | home | better-interface (after) | re-run of every flagged domain post-fix | `REPORTS/home-better-interface.md` | see "After" section (reviewer round 1 pending) |
+
+## public pages — sweep slice (2026-12-04, container bootstrap)
+
+| skill | what was run | output | fixed because of it |
+|---|---|---|---|
+| `oil-ui` (`shoot.mjs`) | 12 public routes × desktop+mobile, `--wait 2200` | `EVIDENCE/public-sweep-2026-12-04.md`, shots in `/tmp/routes*`, `/tmp/fix*` | display leading 1.06→1.12, underline moved inside the line box, orphaned Arabic comma, and the public reading chip retired at ≤700 (it covered `/contact`'s first paragraph) |
+| `oil-motion-effect` | `motion_check.mjs` re-run on `/` | `MOTION-COVERAGE.md` | 6 findings → 3, each classified (1 accepted product story, 1 autofill false positive, 1 environment frame budget) |
+| `better-typography` | applied by hand to the wrapped display titles + Arabic comma behaviour | this file + sweep doc | the three typographic fixes above |
+| `ui-ux-pro-max` | consulted earlier for the family; no new query this slice | `UIUXPRO-NOTES.md` | — |
