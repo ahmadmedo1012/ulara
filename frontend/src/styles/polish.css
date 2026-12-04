@@ -719,8 +719,13 @@
      every content mount: route changes AND suspense resolves. The
      keyframes stay here (they are the page-enter contract's single
      definition). */
+  /* r392 (T2): the rise moves 4px → 8px — the page-transition travel
+     rung. 4px read as a blink at 220ms; 8px is the same language the
+     reference register speaks for page travel (arrive, don't jump),
+     still far below the reveal family's distances. Duration/easing
+     stay token-pinned (--motion-duration-short / --ease-out). */
   @keyframes page-enter {
-    from { opacity: 0; transform: translateY(4px); }
+    from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: translateY(0); }
   }
 
