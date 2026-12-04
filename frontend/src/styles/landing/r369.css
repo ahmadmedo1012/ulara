@@ -446,8 +446,8 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   padding: var(--sp-3) var(--sp-4);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-overlay);
+  border-radius: var(--shape-r-card);
+  box-shadow: var(--gfx-shadow-2);
   color: var(--ink);
 }
 .w369-float span { display: grid; gap: var(--sp-1); }
@@ -468,8 +468,14 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
    at the hero's own stacking breakpoint instead of riding it
    detached. (The ≤760px threshold this replaces let the floats paint
    detached through the whole 761–900 stacked range.) */
-.w369-float-a { inset-block-start: 36%; inset-inline-end: -8%; }
-.w369-float-b { inset-block-end: 4%; inset-inline-end: -8%; }
+/* r389A S3 (clip cure): at −8% the floats' SHADOW — not the card — crossed
+ * the page's own overflow-x:clip at 1024–1280 (clip-audit CUT_SHADOW, the
+ * shadow rungs only started painting after the r389A --gfx-shadow fix).
+ * −6% keeps the phone-edge straddle (the overlap on the phone GROWS) and
+ * adds ~8px of edge clearance, so the --gfx-shadow-2 extent (blur 18 −
+ * spread 6 = 12px) fits the measured ≥15px margin at every width. */
+.w369-float-a { inset-block-start: 36%; inset-inline-end: -6%; }
+.w369-float-b { inset-block-end: 4%; inset-inline-end: -6%; }
 @media (max-width: 900px) { .w369-float { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .w369-float { animation: w369-float-in var(--t-slow) var(--ease-spring) 400ms both; }
@@ -480,10 +486,14 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   /* the inspiration's phone is the second column's whole width (~430px
    * at 1440) with a dark bezel and a real notch — not a white card */
   inline-size: min(430px, 100%);
-  border-radius: var(--r-3xl);
+  /* r389A S3: the phone plate wears the shape/shadow ladders — the plate
+   * rung corner + --gfx-shadow-3 (its 26px shadow extent fits the measured
+   * edge margins where the app-grammar modal rung's 44px extent was cut by
+   * the page clip at 1024–1180; clip-audit CUT_SHADOW 8/9). */
+  border-radius: var(--shape-r-plate);
   background: var(--ink);
   border: 1px solid color-mix(in srgb, var(--ink) 70%, var(--ink));
-  box-shadow: var(--shadow-modal);
+  box-shadow: var(--gfx-shadow-3);
   padding: 10px;
   rotate: -1.5deg;
 }
@@ -501,7 +511,8 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 
 .w369-phone-screen {
   overflow: hidden;
-  border-radius: var(--r-2xl);
+  /* concentric with the bezel: plate 28 − the 10px bezel padding = card 18 */
+  border-radius: var(--shape-r-card);
   background: var(--bg);
   padding: var(--sp-4);
   display: grid;
@@ -1241,8 +1252,8 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 .w369-role {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-2xl);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--shape-r-plate);
+  box-shadow: var(--gfx-shadow-1);
   padding: var(--sp-7);
   display: grid;
   gap: var(--sp-2);
@@ -1291,8 +1302,8 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 .w369-faq-item {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--shape-r-card);
+  box-shadow: var(--gfx-shadow-1);
   padding-inline: var(--sp-5);
 }
 
@@ -1342,12 +1353,12 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   margin: var(--sp-11) auto;
   padding-block: clamp(var(--sp-11), 7vw, var(--sp-14));
   padding-inline: var(--w369-gutter);
-  border-radius: var(--r-3xl);
+  border-radius: var(--shape-r-plate);
   background:
     radial-gradient(70% 120% at 50% -10%, color-mix(in srgb, var(--gold) 28%, transparent), transparent 70%),
     var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-card-h);
+  box-shadow: var(--gfx-shadow-3);
   text-align: center;
 }
 
@@ -1355,7 +1366,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
  display: grid; justify-items: center; gap: var(--sp-3); 
   position: relative;
   border: 1px solid var(--border);
-  border-radius: var(--r-3xl);
+  border-radius: var(--shape-r-plate);
   padding: clamp(var(--sp-7), 6vw, var(--sp-13));
   background:
     radial-gradient(60% 80% at 50% 0%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%),
@@ -2731,7 +2742,7 @@ html:not([data-theme='dark']) .w369-footer {
   display: grid;
   gap: var(--sp-2);
   padding: var(--sp-5);
-  border-radius: var(--r-xl);
+  border-radius: var(--shape-r-frame);
   background: var(--surface);
   border: 1px solid var(--border);
 }
@@ -2771,7 +2782,7 @@ html:not([data-theme='dark']) .w369-footer {
   font-weight: var(--fw-semibold);
   cursor: pointer;
 }
-.w369-two-tab[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.w369-two-tab[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--gfx-shadow-1); }
 
 .w369-two-phones {
   position: relative;
@@ -2801,7 +2812,7 @@ html:not([data-theme='dark']) .w369-footer {
   justify-content: space-between;
   gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
+  border-radius: var(--shape-r-card);
   background: var(--surface-2);
   font-size: var(--fs-sm);
 }
@@ -2829,7 +2840,7 @@ html:not([data-theme='dark']) .w369-footer {
   align-items: center;
   gap: clamp(var(--sp-5), 4vw, var(--sp-11));
   margin-block-start: var(--sp-7);
-  border-radius: var(--r-2xl);
+  border-radius: var(--shape-r-plate);
   outline: none;
 }
 .w369-carousel:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
@@ -2936,7 +2947,7 @@ html:not([data-theme='dark']) .w369-footer {
   display: grid;
   gap: var(--sp-2);
   padding: var(--sp-5);
-  border-radius: var(--r-xl);
+  border-radius: var(--shape-r-frame);
   background: var(--surface);
   border: 1px solid var(--border);
 }
@@ -2974,7 +2985,7 @@ html:not([data-theme='dark']) .w369-footer {
   display: grid;
   gap: var(--sp-2);
   padding: var(--sp-5);
-  border-radius: var(--r-xl);
+  border-radius: var(--shape-r-frame);
   background: var(--surface);
   border: 1px solid var(--border);
 }
@@ -3065,7 +3076,7 @@ html:not([data-theme='dark']) .w369-footer {
 .w369-role:hover,
 .w369-source:hover {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-card-h);
+  box-shadow: var(--gfx-shadow-2);
   border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
 }
 
