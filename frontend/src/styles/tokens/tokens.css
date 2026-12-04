@@ -600,6 +600,8 @@
        above remain the documentation of record: #F5F1E8 ground ·
        #262019 charcoal ink · the reference's own technical greys. */
 
+
+
     /* The 9 section families (r305 re-key). Each has a soft tinted
        ground (band fill), a saturated "ink" for fills/UI accents, and a
        deep shade for text. The status triads adopt the computed r305
@@ -837,6 +839,8 @@
     /* R326 M0.4 — the night ramp moved to tokens.generated.css; the
        R324 X22 override (ink #F5F1E8, was #F6F8FA) is preserved there
        and the old spelling stays on the parity gate's FORBIDDEN list. */
+
+
 
     /* Night families: deep ember-tinted bgs + luminous inks. Contrast
        on --bg #262019 (engine-verified, r305): mint 8.08, yellow 9.28,
@@ -1602,4 +1606,25 @@
   --z-cursor: 600;
   --z-loader: 700; /* R323: the full-screen loading family seat */
   --z-splash: 800; /* R323: TOPMOST — the boot splash covers everything */
+}
+
+/* ═══ r393 (W2) — the contrast-craft re-keys ════════════════════════
+   Measured by the live-cascade audit (docs/redesign/r393/CONTRAST.md).
+   Literal re-keys are scoped PER THEME on purpose: the shared light
+   block's bare-:root half leaks into the night theme (measured live:
+   the night gold-ink fell to 3.53:1 when this rode `:root,`), so a
+   literal seat may only ride [data-theme]. The night gold-ink keeps
+   its generated #F7C97E (audit green). The strong hairlines take the
+   minimal OKLCH mixes that clear WCAG 1.4.11's 3:1 for the control
+   borders (the input recipe rides this seat):
+     light #C9BCA3 → #968A77 (3.14 on --bg · 3.38 on --surface)
+     dark  #5F5890 → #6A6397 (3.35 on --bg · 3.01 on --surface)
+   Generated seats stay untouched — mobile parity is additive-only. */
+:root:not([data-theme='dark']),
+[data-theme='light'] {
+  --gold-ink: #9f5a00; /* was #A8620A at 4.41/4.14 — now clears the 4.5 floor with margin */
+  --border-strong: color-mix(in oklch, var(--neutral-500) 55%, var(--neutral-300));
+}
+[data-theme='dark'] {
+  --border-strong: color-mix(in oklch, var(--neutral-400) 25%, var(--neutral-300));
 }

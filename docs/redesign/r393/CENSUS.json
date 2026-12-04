@@ -1,0 +1,1432 @@
+{
+ "fontSize": {
+  "distinct": 64,
+  "values": [
+   {
+    "value": "13px",
+    "count": 603,
+    "files": [
+     "academic-pages.css",
+     "admin.css",
+     "ai.css",
+     "brand.css",
+     "campus-surfaces.css",
+     "colleges.css",
+     "community.css",
+     "components.css",
+     "ds-admin-owner.css",
+     "ds-core.css",
+     "ds-courses.css",
+     "ds-research.css",
+     "ds-schedule.css",
+     "ds-supplemental.css",
+     "empty-state-art.css",
+     "illustrations.css",
+     "indicators.css",
+     "inner.css",
+     "layout.css",
+     "lecture-player.css",
+     "legal.css",
+     "map-live.css",
+     "notifications.css",
+     "owner.css",
+     "pages.css",
+     "patterns.css",
+     "pdf.css",
+     "plates.css",
+     "player.css",
+     "polish.css",
+     "r359-grammar.css",
+     "r369-app.css",
+     "r369-pages.css",
+     "r369-shell.css",
+     "r369.css",
+     "research.css",
+     "scroll-spine.css",
+     "settings.css",
+     "shared-design-system.css",
+     "sheet-frame.css",
+     "shell.css",
+     "student.css",
+     "training.css",
+     "ul-chart.css",
+     "unified-parity.css",
+     "vision.css",
+     "workspace.css"
+    ]
+   },
+   {
+    "value": "clamp(16px, 1.15vw, 18px)",
+    "count": 100,
+    "files": [
+     "admin.css",
+     "ai.css",
+     "base.css",
+     "campus-surfaces.css",
+     "colleges.css",
+     "components.css",
+     "ds-admin-owner.css",
+     "ds-core.css",
+     "ds-research.css",
+     "ds-supplemental.css",
+     "layout.css",
+     "legal.css",
+     "map-live.css",
+     "notifications.css",
+     "owner.css",
+     "pages.css",
+     "patterns.css",
+     "r359-grammar.css",
+     "r369-app.css",
+     "r369-pages.css",
+     "r369.css",
+     "student.css",
+     "training.css",
+     "ul-chart.css",
+     "unified-parity.css",
+     "vision.css",
+     "workspace.css"
+    ]
+   },
+   {
+    "value": "clamp(20px, 2.4vw, 32px)",
+    "count": 40,
+    "files": [
+     "base.css",
+     "campus-surfaces.css",
+     "colleges.css",
+     "components.css",
+     "ds-admin-owner.css",
+     "ds-core.css",
+     "ds-research.css",
+     "ds-supplemental.css",
+     "layout.css",
+     "patterns.css",
+     "pdf.css",
+     "r369.css",
+     "research.css",
+     "shared-design-system.css",
+     "student.css",
+     "training.css",
+     "unified-parity.css",
+     "vision.css"
+    ]
+   },
+   {
+    "value": "max(11px, 1.2rem)",
+    "count": 30,
+    "files": [
+     "chrome.css",
+     "design.css",
+     "ds-core.css",
+     "indicators.css",
+     "inner.css",
+     "pages.css",
+     "patterns.css",
+     "r359-grammar.css"
+    ]
+   },
+   {
+    "value": "clamp(32px, 5.9vw, 85px)",
+    "count": 16,
+    "files": [
+     "base.css",
+     "colleges.css",
+     "inner.css",
+     "legal.css",
+     "patterns.css",
+     "r369-pages.css",
+     "r369.css",
+     "shared-design-system.css",
+     "student.css",
+     "vision.css"
+    ]
+   },
+   {
+    "value": "clamp(15px, 1vw, 17px)",
+    "count": 15,
+    "files": [
+     "notifications.css",
+     "r369-pages.css",
+     "r369.css"
+    ]
+   },
+   {
+    "value": "clamp(18px, 1.4vw, 22px)",
+    "count": 12,
+    "files": [
+     "base.css",
+     "colleges.css",
+     "ds-core.css",
+     "ds-research.css",
+     "patterns.css",
+     "pdf.css",
+     "r359-grammar.css",
+     "r369-pages.css",
+     "r369.css"
+    ]
+   },
+   {
+    "value": "max(11px, 1rem)",
+    "count": 12,
+    "files": [
+     "ds-core.css",
+     "r359-grammar.css",
+     "workspace.css"
+    ]
+   },
+   {
+    "value": "16px",
+    "count": 10,
+    "files": [
+     "admin.css",
+     "patterns.css",
+     "plates.css",
+     "r369-pages.css",
+     "tokens.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "14px",
+    "count": 9,
+    "files": [
+     "plates.css"
+    ]
+   },
+   {
+    "value": "15px",
+    "count": 7,
+    "files": [
+     "brand.css",
+     "plates.css"
+    ]
+   },
+   {
+    "value": "clamp(34px, 7vw, 100px)",
+    "count": 6,
+    "files": [
+     "base.css",
+     "patterns.css",
+     "r369.css",
+     "shared-design-system.css"
+    ]
+   },
+   {
+    "value": "clamp(28px, 3.2vw, 48px)",
+    "count": 6,
+    "files": [
+     "base.css",
+     "map-live.css",
+     "pages.css",
+     "patterns.css",
+     "r359-grammar.css"
+    ]
+   },
+   {
+    "value": "clamp(22px, 2.9vw, 36px)",
+    "count": 6,
+    "files": [
+     "r369-pages.css",
+     "r369.css"
+    ]
+   },
+   {
+    "value": "3.2rem",
+    "count": 6,
+    "files": [
+     "community.css",
+     "lecture-player.css",
+     "map-live.css",
+     "pages.css",
+     "patterns.css"
+    ]
+   },
+   {
+    "value": "38px",
+    "count": 6,
+    "files": [
+     "ds-schedule.css",
+     "patterns.css",
+     "r359-grammar.css",
+     "shared-design-system.css"
+    ]
+   },
+   {
+    "value": "max(16px, 13px)",
+    "count": 5,
+    "files": [
+     "components.css",
+     "pdf.css"
+    ]
+   },
+   {
+    "value": "clamp(22px, 2.3vw, 32px)",
+    "count": 5,
+    "files": [
+     "ds-core.css",
+     "ds-dashboard.css",
+     "patterns.css",
+     "r359-grammar.css"
+    ]
+   },
+   {
+    "value": "24px",
+    "count": 4,
+    "files": [
+     "colleges.css",
+     "inner.css",
+     "r359-grammar.css",
+     "workspace.css"
+    ]
+   },
+   {
+    "value": "1.4rem",
+    "count": 4,
+    "files": [
+     "colleges.css"
+    ]
+   },
+   {
+    "value": "clamp(17px, 1.5vw, 23px)",
+    "count": 4,
+    "files": [
+     "r359-grammar.css",
+     "r369-app.css"
+    ]
+   },
+   {
+    "value": "clamp(2.6rem, 4.6vw, 4.6rem)",
+    "count": 4,
+    "files": [
+     "r369.css"
+    ]
+   },
+   {
+    "value": "max(13px, 13px)",
+    "count": 3,
+    "files": [
+     "admin.css",
+     "owner.css"
+    ]
+   },
+   {
+    "value": "18px",
+    "count": 3,
+    "files": [
+     "colleges.css",
+     "layout.css"
+    ]
+   },
+   {
+    "value": "1.35rem",
+    "count": 3,
+    "files": [
+     "art-v2.css"
+    ]
+   },
+   {
+    "value": "1.5rem",
+    "count": 3,
+    "files": [
+     "art-v2.css",
+     "design.css"
+    ]
+   },
+   {
+    "value": "11px",
+    "count": 3,
+    "files": [
+     "brand.css"
+    ]
+   },
+   {
+    "value": "0.875rem",
+    "count": 3,
+    "files": [
+     "design.css"
+    ]
+   },
+   {
+    "value": "3rem",
+    "count": 3,
+    "files": [
+     "community.css",
+     "lecture-player.css",
+     "map-live.css"
+    ]
+   },
+   {
+    "value": "48px",
+    "count": 2,
+    "files": [
+     "colleges.css",
+     "r359-grammar.css"
+    ]
+   },
+   {
+    "value": "22px",
+    "count": 2,
+    "files": [
+     "colleges.css",
+     "plates.css"
+    ]
+   },
+   {
+    "value": "max(16px, clamp(16px, 1.15vw, 18px))",
+    "count": 2,
+    "files": [
+     "components.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "inherit",
+    "count": 2,
+    "files": [
+     "colleges.css",
+     "design.css"
+    ]
+   },
+   {
+    "value": "clamp(28px, 4vw, 56px)",
+    "count": 2,
+    "files": [
+     "patterns.css",
+     "r369.css"
+    ]
+   },
+   {
+    "value": "4.4rem",
+    "count": 2,
+    "files": [
+     "pages.css",
+     "patterns.css"
+    ]
+   },
+   {
+    "value": "0.6875rem",
+    "count": 2,
+    "files": [
+     "design.css"
+    ]
+   },
+   {
+    "value": "3.78rem",
+    "count": 2,
+    "files": [
+     "community.css",
+     "lecture-player.css"
+    ]
+   },
+   {
+    "value": "0.5787037037vw",
+    "count": 2,
+    "files": [
+     "tokens.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "1.1990407674vw",
+    "count": 2,
+    "files": [
+     "tokens.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "2.5445292621vw",
+    "count": 2,
+    "files": [
+     "tokens.css",
+     "unified-parity.css"
+    ]
+   }
+  ]
+ },
+ "radius": {
+  "distinct": 21,
+  "values": [
+   {
+    "value": "9999px",
+    "count": 151,
+    "files": [
+     "ai.css",
+     "campus-surfaces.css",
+     "colleges.css",
+     "components.css",
+     "design.css",
+     "ds-core.css",
+     "ds-research.css",
+     "ds-schedule.css",
+     "indicators.css",
+     "map-live.css",
+     "notifications.css",
+     "owner.css",
+     "pages.css",
+     "patterns.css",
+     "pdf.css",
+     "polish.css",
+     "r369-app.css",
+     "r369-pages.css",
+     "r369-shell.css",
+     "r369.css",
+     "research.css",
+     "scroll-spine.css",
+     "shared-design-system.css",
+     "student.css",
+     "system-graphics.css",
+     "training.css",
+     "unified-parity.css",
+     "vision.css",
+     "workspace.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "14px",
+    "count": 150,
+    "files": [
+     "admin.css",
+     "ai.css",
+     "base.css",
+     "campus-surfaces.css",
+     "colleges.css",
+     "components.css",
+     "design.css",
+     "ds-admin-owner.css",
+     "ds-core.css",
+     "ds-courses.css",
+     "ds-research.css",
+     "ds-schedule.css",
+     "ds-supplemental.css",
+     "layout.css",
+     "lecture-player.css",
+     "notifications.css",
+     "owner.css",
+     "patterns.css",
+     "pdf.css",
+     "plates.css",
+     "player.css",
+     "polish.css",
+     "r359-grammar.css",
+     "r369-app.css",
+     "r369-pages.css",
+     "r369-shell.css",
+     "r369.css",
+     "shared-design-system.css",
+     "student.css",
+     "training.css",
+     "unified-parity.css",
+     "vision.css",
+     "workspace.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "8px",
+    "count": 148,
+    "files": [
+     "admin.css",
+     "ai.css",
+     "colleges.css",
+     "components.css",
+     "ds-admin-owner.css",
+     "ds-core.css",
+     "ds-research.css",
+     "ds-schedule.css",
+     "layout.css",
+     "legal.css",
+     "motion.css",
+     "notifications.css",
+     "owner.css",
+     "patterns.css",
+     "pdf.css",
+     "player.css",
+     "polish.css",
+     "r369.css",
+     "research.css",
+     "student.css",
+     "training.css",
+     "unified-parity.css",
+     "workspace.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "18px",
+    "count": 37,
+    "files": [
+     "campus-surfaces.css",
+     "colleges.css",
+     "components.css",
+     "ds-admin-owner.css",
+     "ds-core.css",
+     "ds-research.css",
+     "ds-supplemental.css",
+     "owner.css",
+     "patterns.css",
+     "pdf.css",
+     "r369-app.css",
+     "r369.css",
+     "shared-design-system.css",
+     "student.css",
+     "workspace.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "",
+    "count": 32,
+    "files": [
+     "colleges.css",
+     "graphics-system.css",
+     "illustrations.css",
+     "r369.css",
+     "system-graphics.css"
+    ]
+   },
+   {
+    "value": "22px",
+    "count": 28,
+    "files": [
+     "ai.css",
+     "components.css",
+     "patterns.css",
+     "r369-app.css",
+     "r369-shell.css",
+     "r369.css",
+     "shared-design-system.css",
+     "student.css",
+     "system-graphics.css",
+     "ul-chart.css",
+     "unified-parity.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "28px",
+    "count": 25,
+    "files": [
+     "ai.css",
+     "components.css",
+     "notifications.css",
+     "r369-pages.css",
+     "r369.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "inherit",
+    "count": 9,
+    "files": [
+     "components.css",
+     "owner.css",
+     "player.css",
+     "polish.css",
+     "shared-design-system.css",
+     "student.css"
+    ]
+   },
+   {
+    "value": "0",
+    "count": 7,
+    "files": [
+     "patterns.css",
+     "r369-app.css",
+     "r369.css",
+     "sheet-frame.css",
+     "ul-chart.css",
+     "workspace.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "50%",
+    "count": 6,
+    "files": [
+     "art-v2.css",
+     "r369-pages.css",
+     "r369-shell.css"
+    ]
+   },
+   {
+    "value": "var(--r-lg, 12px)",
+    "count": 4,
+    "files": [
+     "motion.css",
+     "r369-pages.css"
+    ]
+   },
+   {
+    "value": "var(--r-full, 9999px)",
+    "count": 3,
+    "files": [
+     "motion.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "var(--r-md, 10px)",
+    "count": 2,
+    "files": [
+     "shared-design-system.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "var(--radius-sm, 2px)",
+    "count": 1,
+    "files": [
+     "ai.css"
+    ]
+   },
+   {
+    "value": "2px 2px 0 0",
+    "count": 1,
+    "files": [
+     "components.css"
+    ]
+   },
+   {
+    "value": "var(--r-xl, 16px)",
+    "count": 1,
+    "files": [
+     "r369-pages.css"
+    ]
+   },
+   {
+    "value": "4px",
+    "count": 1,
+    "files": [
+     "motion.css"
+    ]
+   },
+   {
+    "value": "var(--r-md, 8px)",
+    "count": 1,
+    "files": [
+     "motion.css"
+    ]
+   },
+   {
+    "value": "2px",
+    "count": 1,
+    "files": [
+     "polish.css"
+    ]
+   },
+   {
+    "value": "var(--r-full, 999px)",
+    "count": 1,
+    "files": [
+     "student.css"
+    ]
+   },
+   {
+    "value": "36px",
+    "count": 1,
+    "files": [
+     "world.css"
+    ]
+   }
+  ]
+ },
+ "shadow": {
+  "distinct": 43,
+  "values": [
+   {
+    "value": "0 2px 10px -2px color-mix(in srgb , #000000 7% , transparent) , 0 10px 28px -14px color-mix(in srgb , #000000 10% , tran",
+    "count": 36,
+    "files": [
+     "components.css",
+     "r369-app.css",
+     "r369-pages.css",
+     "r369.css",
+     "shared-design-system.css",
+     "unified-parity.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "none",
+    "count": 35,
+    "files": [
+     "academic-pages.css",
+     "admin.css",
+     "colleges.css",
+     "components.css",
+     "ds-admin-owner.css",
+     "ds-dashboard.css",
+     "ds-research.css",
+     "ds-schedule.css",
+     "errors.css",
+     "graphics-system.css",
+     "layout.css",
+     "legal.css",
+     "patterns.css",
+     "plates.css",
+     "player.css",
+     "r369-pages.css",
+     "r369.css",
+     "shell.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "",
+    "count": 21,
+    "files": [
+     "brand.css",
+     "colleges.css",
+     "components.css",
+     "graphics-system.css",
+     "motion.css",
+     "r369-pages.css",
+     "r369.css",
+     "system-graphics.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "0 4px 14px -2px color-mix(in srgb , #000000 9% , transparent) , 0 18px 44px -18px color-mix(in srgb , #000000 14% , tran",
+    "count": 9,
+    "files": [
+     "r369-app.css",
+     "r369-pages.css",
+     "r369.css",
+     "unified-parity.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "0 10px 30px -8px color-mix(in srgb , #000000 18% , transparent) , 0 2px 8px -2px color-mix(in srgb , #000000 8% , transp",
+    "count": 8,
+    "files": [
+     "base.css",
+     "components.css",
+     "r369.css",
+     "scroll-spine.css",
+     "shared-design-system.css"
+    ]
+   },
+   {
+    "value": "0 2px 8px -1px color-mix(in srgb , #000000 12% , transparent)",
+    "count": 5,
+    "files": [
+     "components.css",
+     "notifications.css",
+     "polish.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "inset 0 0 0 1.5px rgba(0 , 0 , 0 , 0.60)",
+    "count": 4,
+    "files": [
+     "r369.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "inset 0 0 0 1px rgba(0 , 0 , 0 , 0.42)",
+    "count": 4,
+    "files": [
+     "r369.css"
+    ]
+   },
+   {
+    "value": "0 0 0 10px transparent",
+    "count": 2,
+    "files": [
+     "components.css"
+    ]
+   },
+   {
+    "value": "none !important",
+    "count": 2,
+    "files": [
+     "components.css",
+     "polish.css"
+    ]
+   },
+   {
+    "value": "0 24px 64px -20px color-mix(in srgb , #000000 30% , transparent) , 0 2px 10px -2px color-mix(in srgb , #000000 12% , tra",
+    "count": 2,
+    "files": [
+     "workspace.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": " , var(--gfx-shadow-3)",
+    "count": 2,
+    "files": [
+     "r369-pages.css"
+    ]
+   },
+   {
+    "value": "inset 0 0 0 1.5px #2540d9",
+    "count": 2,
+    "files": [
+     "r369.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "0 10px 26px -10px color-mix(in srgb , #a8750f 46% , transparent)",
+    "count": 2,
+    "files": [
+     "r369.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "0 1px 2px color-mix(in srgb , #000000 8% , transparent)",
+    "count": 2,
+    "files": [
+     "patterns.css"
+    ]
+   },
+   {
+    "value": "var(--elev-2 , 0 4px 14px -2px color-mix(in srgb , #000000 9% , transparent) , 0 18px 44px -18px color-mix(in srgb , #00",
+    "count": 1,
+    "files": [
+     "components.css"
+    ]
+   },
+   {
+    "value": "0 0 0 0 color-mix(in srgb , currentcolor 45% , transparent)",
+    "count": 1,
+    "files": [
+     "components.css"
+    ]
+   },
+   {
+    "value": "0 0 0 0 color-mix(in srgb , #2540d9 40% , transparent)",
+    "count": 1,
+    "files": [
+     "components.css"
+    ]
+   },
+   {
+    "value": "0 0 0 0",
+    "count": 1,
+    "files": [
+     "components.css"
+    ]
+   },
+   {
+    "value": "0 0 0 8px transparent",
+    "count": 1,
+    "files": [
+     "components.css"
+    ]
+   },
+   {
+    "value": "inset 0 0 0 1px color-mix(in srgb , #b57438 45% , transparent)",
+    "count": 1,
+    "files": [
+     "components.css"
+    ]
+   },
+   {
+    "value": "var(--elev-1 , 0 2px 10px -2px color-mix(in srgb , #000000 7% , transparent) , 0 10px 28px -14px color-mix(in srgb , #00",
+    "count": 1,
+    "files": [
+     "components.css"
+    ]
+   },
+   {
+    "value": "0 1px 2px color-mix(in srgb , #000000 3% , transparent) , 0 4px 16px -4px color-mix(in srgb , #2540d9 8% , transparent)",
+    "count": 1,
+    "files": [
+     "components.css"
+    ]
+   },
+   {
+    "value": "inset 0 0 0 1px color-mix(in oklch , #282828 7% , transparent)",
+    "count": 1,
+    "files": [
+     "graphics-system.css"
+    ]
+   },
+   {
+    "value": "4px 4px 0 0 color-mix(in srgb , #282828 28% , transparent)",
+    "count": 1,
+    "files": [
+     "art-v2.css"
+    ]
+   },
+   {
+    "value": "0 0 0 0 #f5ebd6",
+    "count": 1,
+    "files": [
+     "r369-app.css"
+    ]
+   },
+   {
+    "value": "0 0 0 16px transparent",
+    "count": 1,
+    "files": [
+     "r369-app.css"
+    ]
+   },
+   {
+    "value": "0 0 0 3px #e6e1f2",
+    "count": 1,
+    "files": [
+     "r369-pages.css"
+    ]
+   },
+   {
+    "value": "inset 0 0 0 1.5px rgba(0 , 0 , 0 , 0.42)",
+    "count": 1,
+    "files": [
+     "r369.css"
+    ]
+   },
+   {
+    "value": "0 0 0 3px #2540d9",
+    "count": 1,
+    "files": [
+     "r369.css"
+    ]
+   },
+   {
+    "value": "0 0 0 40px color-mix(in srgb , #b57438 5% , transparent) , 0 0 0 80px color-mix(in srgb , #b57438 3% , transparent)",
+    "count": 1,
+    "files": [
+     "r369.css"
+    ]
+   },
+   {
+    "value": "20px 20px 0 calc(4px * -1) color-mix(in srgb , var(--w369-tint-deep , #2540d9) 13% , transparent) , 48px 48px 0 calc(var",
+    "count": 1,
+    "files": [
+     "r369.css"
+    ]
+   },
+   {
+    "value": "0 0 0 2px color-mix(in srgb , #c62828 35% , transparent)",
+    "count": 1,
+    "files": [
+     "motion.css"
+    ]
+   },
+   {
+    "value": "inset 0 0 0 2px #2540d9",
+    "count": 1,
+    "files": [
+     "patterns.css"
+    ]
+   },
+   {
+    "value": "inset 0 0 0 1px rgba(0 , 0 , 0 , 0.60)",
+    "count": 1,
+    "files": [
+     "patterns.css"
+    ]
+   },
+   {
+    "value": "var(--shadow-card , 0 1px 2px rgba(0 , 0 , 0 , 0.04) , 0 4px 12px rgba(0 , 0 , 0 , 0.05))",
+    "count": 1,
+    "files": [
+     "shared-design-system.css"
+    ]
+   },
+   {
+    "value": "var(--shadow-card-h , 0 1px 2px rgba(0 , 0 , 0 , 0.04) , 0 6px 18px rgba(0 , 0 , 0 , 0.06))",
+    "count": 1,
+    "files": [
+     "shared-design-system.css"
+    ]
+   },
+   {
+    "value": "var(--shadow-card , 0 1px 2px rgba(0 , 0 , 0 , 0.04))",
+    "count": 1,
+    "files": [
+     "shared-design-system.css"
+    ]
+   },
+   {
+    "value": "var(--shadow-pop , 0 4px 8px rgba(0 , 0 , 0 , 0.06))",
+    "count": 1,
+    "files": [
+     "shared-design-system.css"
+    ]
+   },
+   {
+    "value": "0 1px 0 rgba(0 , 0 , 0 , 0.42) , 0 6px 16px -8px color-mix(in srgb , #282828 12% , transparent)",
+    "count": 1,
+    "files": [
+     "shared-design-system.css"
+    ]
+   }
+  ]
+ },
+ "controlH": {
+  "distinct": 21,
+  "values": [
+   {
+    "value": "44px",
+    "count": 181,
+    "files": [
+     "admin.css",
+     "ai.css",
+     "campus-surfaces.css",
+     "chrome.css",
+     "colleges.css",
+     "components.css",
+     "ds-admin-owner.css",
+     "ds-core.css",
+     "ds-schedule.css",
+     "inner.css",
+     "layout.css",
+     "lecture-player.css",
+     "notifications.css",
+     "owner.css",
+     "pages.css",
+     "patterns.css",
+     "pdf.css",
+     "player.css",
+     "polish.css",
+     "r359-grammar.css",
+     "r369-app.css",
+     "r369-pages.css",
+     "r369-shell.css",
+     "r369.css",
+     "research.css",
+     "settings.css",
+     "shared-design-system.css",
+     "student.css",
+     "training.css",
+     "unified-parity.css",
+     "workspace.css",
+     "world.css"
+    ]
+   },
+   {
+    "value": "48px",
+    "count": 23,
+    "files": [
+     "components.css",
+     "design.css",
+     "ds-supplemental.css",
+     "layout.css",
+     "notifications.css",
+     "pages.css",
+     "patterns.css",
+     "polish.css",
+     "r369-pages.css",
+     "r369.css",
+     "research.css",
+     "student.css",
+     "system-graphics.css",
+     "training.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "40px",
+    "count": 19,
+    "files": [
+     "components.css",
+     "ds-core.css",
+     "indicators.css",
+     "motion.css",
+     "notifications.css",
+     "owner.css",
+     "patterns.css",
+     "player.css",
+     "r369-pages.css",
+     "shared-design-system.css",
+     "student.css",
+     "system-graphics.css",
+     "training.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "32px",
+    "count": 18,
+    "files": [
+     "campus-surfaces.css",
+     "components.css",
+     "design.css",
+     "layout.css",
+     "notifications.css",
+     "pdf.css",
+     "polish.css",
+     "r369-pages.css",
+     "r369.css",
+     "student.css",
+     "system-graphics.css",
+     "training.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "36px",
+    "count": 17,
+    "files": [
+     "admin.css",
+     "colleges.css",
+     "ds-schedule.css",
+     "layout.css",
+     "owner.css",
+     "patterns.css",
+     "pdf.css",
+     "player.css",
+     "polish.css",
+     "research.css",
+     "student.css",
+     "vision.css"
+    ]
+   },
+   {
+    "value": "28px",
+    "count": 14,
+    "files": [
+     "colleges.css",
+     "indicators.css",
+     "layout.css",
+     "notifications.css",
+     "pdf.css",
+     "student.css"
+    ]
+   },
+   {
+    "value": "24px",
+    "count": 12,
+    "files": [
+     "ai.css",
+     "colleges.css",
+     "components.css",
+     "design.css",
+     "ds-supplemental.css",
+     "patterns.css",
+     "polish.css",
+     "student.css"
+    ]
+   },
+   {
+    "value": "56px",
+    "count": 10,
+    "files": [
+     "components.css",
+     "design.css",
+     "motion.css",
+     "pages.css",
+     "patterns.css",
+     "r369-pages.css"
+    ]
+   },
+   {
+    "value": "64px",
+    "count": 8,
+    "files": [
+     "colleges.css",
+     "pages.css",
+     "patterns.css",
+     "player.css",
+     "r369.css",
+     "student.css",
+     "vision.css"
+    ]
+   },
+   {
+    "value": "30px",
+    "count": 7,
+    "files": [
+     "campus-surfaces.css",
+     "colleges.css",
+     "layout.css",
+     "r369.css",
+     "training.css"
+    ]
+   },
+   {
+    "value": "72px",
+    "count": 7,
+    "files": [
+     "brand.css",
+     "colleges.css",
+     "design.css",
+     "indicators.css",
+     "pages.css"
+    ]
+   },
+   {
+    "value": "26px",
+    "count": 7,
+    "files": [
+     "components.css",
+     "indicators.css",
+     "notifications.css",
+     "r369.css",
+     "vision.css"
+    ]
+   },
+   {
+    "value": "38px",
+    "count": 6,
+    "files": [
+     "components.css",
+     "layout.css",
+     "r369.css",
+     "unified-parity.css"
+    ]
+   },
+   {
+    "value": "46px",
+    "count": 5,
+    "files": [
+     "patterns.css",
+     "r369.css"
+    ]
+   },
+   {
+    "value": "42px",
+    "count": 4,
+    "files": [
+     "r369.css",
+     "workspace.css"
+    ]
+   },
+   {
+    "value": "52px",
+    "count": 2,
+    "files": [
+     "polish.css",
+     "r369.css"
+    ]
+   },
+   {
+    "value": "54px",
+    "count": 1,
+    "files": [
+     "r369.css"
+    ]
+   },
+   {
+    "value": "62px",
+    "count": 1,
+    "files": [
+     "r369.css"
+    ]
+   },
+   {
+    "value": "50px",
+    "count": 1,
+    "files": [
+     "r369.css"
+    ]
+   },
+   {
+    "value": "60px",
+    "count": 1,
+    "files": [
+     "r369.css"
+    ]
+   },
+   {
+    "value": "34px",
+    "count": 1,
+    "files": [
+     "player.css"
+    ]
+   }
+  ]
+ },
+ "iconBox": {
+  "distinct": 9,
+  "values": [
+   {
+    "value": "40px",
+    "count": 9,
+    "files": [
+     "components.css",
+     "motion.css",
+     "patterns.css",
+     "student.css",
+     "system-graphics.css",
+     "training.css"
+    ]
+   },
+   {
+    "value": "32px",
+    "count": 8,
+    "files": [
+     "campus-surfaces.css",
+     "notifications.css",
+     "r369.css",
+     "student.css",
+     "system-graphics.css"
+    ]
+   },
+   {
+    "value": "36px",
+    "count": 5,
+    "files": [
+     "ds-schedule.css",
+     "layout.css",
+     "notifications.css",
+     "patterns.css",
+     "vision.css"
+    ]
+   },
+   {
+    "value": "20px",
+    "count": 3,
+    "files": [
+     "components.css",
+     "patterns.css",
+     "research.css"
+    ]
+   },
+   {
+    "value": "28px",
+    "count": 3,
+    "files": [
+     "indicators.css",
+     "layout.css",
+     "notifications.css"
+    ]
+   },
+   {
+    "value": "24px",
+    "count": 2,
+    "files": [
+     "student.css"
+    ]
+   },
+   {
+    "value": "16px",
+    "count": 1,
+    "files": [
+     "components.css"
+    ]
+   },
+   {
+    "value": "18px",
+    "count": 1,
+    "files": [
+     "pdf.css"
+    ]
+   },
+   {
+    "value": "12px",
+    "count": 1,
+    "files": [
+     "plates.css"
+    ]
+   }
+  ]
+ },
+ "_meta": {
+  "files": 67,
+  "varSeats": 426
+ }
+}
