@@ -22,6 +22,9 @@
   --w369-gutter: clamp(var(--sp-5), 4vw, var(--sp-13));
   --w369-max: 1240px;
   --w369-foot-ground: var(--text); /* round 2: footer ground seat (see footer) */
+  /* r389A S3: the page ground read BEFORE any subtree token flip — the
+   * CTA's dusk veil (see the night scene) needs the reader's real ground */
+  --w369-page-ground: var(--bg);
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
@@ -1291,6 +1294,24 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   grid-template-columns: 0.8fr 1.2fr;
   gap: clamp(var(--sp-7), 5vw, var(--sp-11));
   align-items: start;
+  /* isolate so the amber-wash atmosphere stays behind the FAQ only */
+  position: relative;
+  isolation: isolate;
+}
+/* r389A S3 · the FAQ's one atmosphere seat: the amber dawn wash — the
+ * light before the page crosses into the night finale. Pseudo-only,
+ * full-bleed, token recipe, forced-colors silent. */
+.w369-faq::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(var(--sp-6) * -1) 0;
+  inset-inline: calc(50% - 50vw);
+  z-index: var(--z-behind);
+  pointer-events: none;
+  background: var(--grad-amber-wash);
+}
+@media (forced-colors: active) {
+  .w369-faq::before { display: none; }
 }
 
 .w369-faq-head {
@@ -1357,6 +1378,12 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   margin: var(--sp-11) auto;
   padding-block: clamp(var(--sp-11), 7vw, var(--sp-14));
   padding-inline: var(--w369-gutter);
+  /* r389A S3: positioned + isolated so the night band's decorative layers
+   * (the arabesque seat's ::before at z-behind, the dusk veil at ::after)
+   * anchor to THIS band and paint over its starfield ground — before this,
+   * the static host sent the arabesque to the document top (a missing seat). */
+  position: relative;
+  isolation: isolate;
   border-radius: var(--shape-r-plate);
   background:
     radial-gradient(70% 120% at 50% -10%, color-mix(in srgb, var(--gold) 28%, transparent), transparent 70%),
@@ -1858,7 +1885,10 @@ html:not([data-theme='dark']) .w369-footer {
 
 /* the closing scene: the same night as the levels band, edge to edge,
  * so the page ends the way the reference does, on a dark arrival with the
- * one action. The card frame and its inner box give way to the ground. */
+ * one action. The card frame and its inner box give way to the ground.
+ * r389A S3 · night-depth: the ground's base ramp is the system's
+ * --grad-night-depth recipe (the lavender-ink depth), and the star field
+ * fades in through the dusk veil below instead of cutting hard. */
 .w369-cta[data-scene='night'] {
   inline-size: 100%;
   margin: var(--sp-11) 0 0;
@@ -1878,7 +1908,26 @@ html:not([data-theme='dark']) .w369-footer {
     radial-gradient(1.5px 1.5px at 93% 64%, color-mix(in srgb, var(--text) 60%, transparent), transparent),
     radial-gradient(70% 90% at 50% 0%, color-mix(in srgb, var(--c-lavender-deep) 34%, transparent), transparent 72%),
     radial-gradient(50% 60% at 50% 100%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 74%),
-    var(--bg);
+    var(--grad-night-depth);
+}
+/* r389A S3 · the dusk veil: the night ground fades in over its first
+ * stretch (the same arrival as the levels night scene) instead of cutting
+ * hard against the light FAQ above. The page ground is read BEFORE the
+ * band's own dark token flip — the footer's --w369-foot-ground pattern —
+ * so the veil colour is the reader's actual page ground in both themes.
+ * Decorative, full-bleed, static, forced-colors silent. */
+.w369-cta[data-scene='night']::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: calc(50% - 50vw);
+  block-size: clamp(var(--sp-11), 16vh, var(--sp-13));
+  z-index: var(--z-behind);
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--w369-page-ground, var(--bg)), transparent);
+}
+@media (forced-colors: active) {
+  .w369-cta[data-scene='night']::after { display: none; }
 }
 .w369-cta[data-scene='night'] .w369-cta-inner {
   border: 0;
@@ -3170,7 +3219,12 @@ html:not([data-theme='dark']) .w369-footer {
 .w369-cta-inner::before {
   content: '';
   position: absolute;
-  inset-block-start: -30%;
+  /* r389A S3 (night-depth cure): at −30% the ghost mark's ring and halos
+   * painted onto the LIGHT FAQ ground above the band (a stray arc — the
+   * night scene sets overflow: visible on the inner box). −sp-9 keeps the
+   * mark inside the night where it still breathes past the inner box, and
+   * a top fade melts what remains into the dusk veil. */
+  inset-block-start: calc(var(--sp-9) * -1);
   inset-inline-start: -6%;
   inline-size: 46%;
   aspect-ratio: 1;
@@ -3179,6 +3233,8 @@ html:not([data-theme='dark']) .w369-footer {
   box-shadow:
     0 0 0 40px color-mix(in srgb, var(--gold) 5%, transparent),
     0 0 0 80px color-mix(in srgb, var(--gold) 3%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 22%);
+  mask-image: linear-gradient(to bottom, transparent, black 22%);
   pointer-events: none;
 }
 .w369-cta-inner > * { position: relative; }

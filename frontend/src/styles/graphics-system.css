@@ -345,6 +345,12 @@
   --grad-band-coral: linear-gradient(180deg, color-mix(in oklch, var(--c-peach-ink) 9%, var(--bg)), var(--bg));
   --grad-band-sky: linear-gradient(180deg, color-mix(in oklch, var(--c-sky-ink) 9%, var(--bg)), var(--bg));
   --grad-band-leaf: linear-gradient(180deg, color-mix(in oklch, var(--c-sand-ink) 10%, var(--bg)), var(--bg));
+  /* r389A fix: the night-depth recipe must be re-DECLARED on the dark scope —
+   * a custom property computes at its declaring element, so the :root value
+   * substitutes the LIGHT --bg and inherits light into subtree-flipped night
+   * bands (the CTA ground painted cream). Same recipe; it now computes at the
+   * dark element and the tokens resolve to the night set. */
+  --grad-night-depth: linear-gradient(180deg, var(--bg), color-mix(in oklch, var(--c-lavender-ink) 10%, var(--bg)));
   --gfx-shadow-1: 0 1px 2px color-mix(in oklch, var(--bg) 55%, transparent);
   --gfx-shadow-2: 0 6px 18px -6px color-mix(in oklch, var(--bg) 70%, transparent);
   --gfx-shadow-3: 0 18px 44px -18px color-mix(in oklch, var(--bg) 80%, transparent);
