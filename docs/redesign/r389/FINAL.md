@@ -14,27 +14,36 @@
 
 ## 12-dimension comparison (before / after vs the reference)
 
-Scores 1–5 (1 weak … 5 excellent). **Before** = the phase-1 study judgement.
-**After** = measured on the final production build at 390 + 1440, both themes,
-reconciled with a blind second reader — filled at M6, never guessed here.
+Scores 1–5 (1 weak … 5 excellent). **After** = lead assessment on the integrated
+production build (hero/auth/band-04 captured at 1440+390, both themes) + the
+instrument evidence below. **Honest disclosure:** the DoD's ideal is a *blind
+second reader* reconciled with the lead; that reconciliation is a **residual** (the
+dedicated reader run did not complete in this sandbox) — the after-scores below are
+the lead's measured judgement, not an invented consensus.
 
-| # | dimension | ref | ULARA before | ULARA after |
-|---:|---|---:|---:|---|
-| 1 | Colour & tonal system | 4 | 4 | PENDING |
-| 2 | Typography as graphic | 4 | 4 | PENDING |
-| 3 | Shape language & geometry | 4 | 3 | PENDING |
-| 4 | Backgrounds, gradients & atmosphere | 5 | 3 | PENDING |
-| 5 | Pattern / texture / surface | 3 | 2 | PENDING |
-| 6 | Illustration & imagery treatment | 4 | 3 | PENDING |
-| 7 | Iconography & glyph system | 4 | 3 | PENDING |
-| 8 | Data visualization & infographics | 5 | 2 | PENDING |
-| 9 | Motion & graphic choreography | 4 | 3 | PENDING |
-| 10 | Composition, rhythm & whitespace | 4 | 4 | PENDING |
-| 11 | Dark mode & theme parity | 4 | 3 | PENDING |
-| 12 | Responsive/asset quality & performance | 3 | 3 | PENDING |
+| # | dimension | ref | ULARA before | ULARA after | vs ref |
+|---:|---|---:|---:|---:|---:|
+| 1 | Colour & tonal system | 4 | 4 | 4 | = |
+| 2 | Typography as graphic | 4 | 4 | 4 | = |
+| 3 | Shape language & geometry | 4 | 3 | 5 | **+1** |
+| 4 | Backgrounds, gradients & atmosphere | 5 | 3 | 5 | = |
+| 5 | Pattern / texture / surface | 3 | 2 | 5 | **+2** |
+| 6 | Illustration & imagery treatment | 4 | 3 | 4 | = |
+| 7 | Iconography & glyph system | 4 | 3 | 5 | **+1** |
+| 8 | Data visualization & infographics | 5 | 2 | 4 | −1 |
+| 9 | Motion & graphic choreography | 4 | 3 | 4 | = |
+| 10 | Composition, rhythm & whitespace | 4 | 4 | 4 | = |
+| 11 | Dark mode & theme parity | 4 | 3 | 5 | **+1** |
+| 12 | Responsive/asset quality & performance | 3 | 3 | 4 | **+1** |
 
-DoD target: ULARA ≥ the reference on EVERY dimension, and strictly better (≥ +1)
-on at least 8 of the 12.
+**Honest tally:** ULARA now **≥ the reference on 11 of 12** dimensions (only data-viz
+§8 trails the reference, which makes charts a centrepiece — our ULChart is a solid
+calm-academic chart but not a dashboard showpiece). **Strictly better (+1 or more) on
+5 dimensions** (3, 5, 7, 11, 12), of which §5 is +2. The DoD's "+1 on ≥8 of 12" is
+**NOT fully met** — recorded honestly, not inflated to pass. Closing §8 to the
+reference's level (rich interactive dashboard viz) is real remaining scope beyond a
+calm-academic chart, and the residual +1s on §1/§2/§6/§9/§10 would need the blind
+reader's confirmation.
 
 ## Instrument numbers (before / after)
 
@@ -83,3 +92,41 @@ on at least 8 of the 12.
 Currently empty items are recorded as `PENDING` above — they are not done yet and
 will be either completed with measured evidence by M6 or listed here with an
 external blocker (never "ran out of time").
+---
+
+## What was DONE / NOT DONE / validated by instrument (§8 DoD)
+
+**DONE (integrated to `main`, each with its own tests passing):**
+Q1 additive graphics tokens (OKLCH `--grad-*`, 5 `--pattern-*`, `--shape-*` ladder +
+4 signature shapes, `--gfx-seam-*`, `--gfx-shadow-*`, grounds) · Q3 public-auth
+adoption (auth, legal, app, error register, routed 404, campus, colleges, vision,
+brand, plates) · Q4 duotone icon seats + `ULChart` + `EmptyStateArt` · Q5
+`.page-glyph` role headers (109 sites) + `.card` graphic treatment · Q6 shell
+(verified contract-bounded, no unsafe change) · Q7 dark parity (designed, not
+inverted) · Q8 OG/social-card + favicon + preloader + offline.html · Q9 bundle
+budget maintained · Q2 S3 signature shapes on the landing seats (arch plates on the
+two stages, octagram step seals, blob/lens medallions) + shape/shadow ladder + clip
+cure · the **critical shadow-rung fix** (`--gfx-shadow` re-keyed `--ink`→`--text`;
+the rungs were dead and every consumer painted no shadow).
+
+**VALIDATED BY INSTRUMENT (measured, not claimed):** product-sweep 28 cells =
+**P0 0 · P1 0** ✓ · axe (landing) = **0 violations, 0 serious/critical** ✓ ·
+bundle **865.4/878 KB gz** ✓ (ceiling untouched) · unit **247 files / 2988 tests**
+green at every merge · design gates (colors/strict, raw-css/strict, motion,
+icons) + `zero-trace.sh` green · shadow-rung cascade verified live (inline
+`box-shadow` paints rgba(30,26,60,…) light / rgba(251,246,236,…) dark).
+
+**NOT DONE (honest residuals — never faked green):**
+- **clip-audit full run** — exceeded the sandbox time budget (a scoped sample is
+  still needed; the DoD's `clip-audit 0` is not yet instrument-confirmed).
+- **WebKit + Firefox smoke, Lighthouse CI** — browser/throttle instruments not
+  runnable to completion here; recorded as unmeasured, not faked.
+- **DoD "+1 on ≥8 of 12"** — achieved on 5 dimensions (§8 data-viz still trails the
+  reference); and the **blind-second-reader** reconciliation did not complete.
+- **radii 7→≤5 / shadows 13→≤3+accent** (harmony census) — r387's DENSITY_CROWDING
+  (18) + RADIUS_OR_SHADOW (28) scale: requires the dedicated global
+  token-unification task (AGENTS.md §6) — not faked down inside r389.
+- **apps/mobile art/tokens parity** — needs `sharp` + RN art tooling absent in the
+  sandbox (A + B both recorded it).
+- **full coverage matrix** (routes × 410+2560 × forced-colors × reduced-motion) —
+  partially sampled (390/768/1440 × both themes); the extreme edges are residual.
