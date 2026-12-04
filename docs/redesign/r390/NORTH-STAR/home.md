@@ -1,7 +1,51 @@
-# NORTH-STAR — home `/` (r390, oil-ui light-path six lines)
-1. **User & task**: Arabic-speaking university decision-maker (dean/quality officer), teacher, or student — first on a phone (390), often desktop (1440). Task: understand in 3 seconds what ULARA is, trust it as academic infrastructure, and create an account or log in.
-2. **Protagonist & primary action**: hero = the headline «منصّة جامعية هادئة» + the live product stage (code-drawn academic shell). Primary action: the ink pill «أنشئ حسابك الجامعي» (paper contrast marks it; the amber signal stays on the headline); secondary ghost «تسجيل الدخول» + «شاهد الجولة»; every band below has ONE protagonist and degrades to "keep scrolling"; funnel contract (5 register CTAs + 5 login affordances) is law (tests/unit/landing-funnel.test.tsx).
-3. **Baseline & deviation**: category expects hero → logo wall → feature grid → pricing → testimonials → footer. Keep hero → numbered argument bands (01–06) → roles → FAQ → CTA → footer. Deviations with reasons: no pricing (institutional platform), no stock imagery (drawn plates/duotone scenes — originality law), the numbered argument replaces the scattered feature grid (one claim per band, calm academic tone).
-4. **Direction**: one calm numbered argument on warm paper — ink typography is the graphic, one amber signal per screen, the product itself is the hero image.
-5. **Type/colour/hero**: Baloo Bhaijaan 2 (display, 700) + Readex Pro (body 400/500); ground `--bg` #FBF6EC-family, ink #1E1A3C, amber #F29A1F as the ONE signal per screen (the headline underline), royal #2540D9/#8AA0FF for links/info only; the primary pill rides ink-on-paper contrast; hero visual = the live stage + drawn plates (project's own SVG/CSS, never stock); duotone Lucide 58-glyph icons.
-6. **Motion & states**: first entrance = one brand beat per FULL page load (R313 D10 — the replay rule is a deliberate owner decision; never on client-side navigations; skipped under reduced-motion/save-data) then hero words rise (400–600 ms, ease-out-quart family) and bands enter by content (scroll choreography, one swipe-driven story in the carousel band); state switch = theme flip (light/dark); states: preloader → settled, FAQ collapsed/expanded, carousel idle/drag, CTA hover/press/focus, 404 route. All motion has prefers-reduced-motion equivalents.
+# NORTH-STAR — home `/` (public persuasion surface)
+
+Written before building, per `oil-ui/references/light-path.md` step 1. The sheet
+is `frontend/src/components/landing/r369/*` + `frontend/src/styles/landing/r369.css`.
+
+1. **User & task.** A prospective student (and secondarily a lecturer or an
+   administrator) on a phone first — primary viewport 390×844, secondary
+   1440×900 — asks one question in under 30 s: *is this a real university system
+   my institution could run on?* The task is to answer it and then create an
+   account.
+2. **Protagonist & primary action.** Protagonist: the claim «جامعةٌ تعمل في نظام
+   واحد», carried physically by the hand-built phone mock of the student's day.
+   Primary action: «أنشئ حسابك الجامعي». Demoted on purpose: login (ghost
+   button), the 30-second tour (text + play), section navigation (top bar),
+   scroll cue (dot + label).
+3. **Baseline & deviation.** Baseline kept: the numbered persuasion skeleton —
+   nav → hero → marquee → 01..06 bands → roles → FAQ → CTA → footer — because a
+   university platform is a credibility purchase, not a product launch. The one
+   deviation: the hero keeps a two-column split, and it is allowed only because
+   the second column is a *full-size product close-up* (the phone), not a
+   shrunken page screenshot; at 390px the split collapses to a stacked order
+   that puts the primary action above the fold. No other band uses a split.
+4. **Direction.** «جِدّية هادئة» — warm paper, indigo ink, one amber signal; the
+   first screen must read as a quiet institution that already works, never as a
+   SaaS launch. Every graphic decision serves that sentence.
+5. **Type, colour, hero visual.** Baloo Bhaijaan 2 at 800 for display, Readex Pro
+   for body (`--font-display` / body tokens); ground = paper tokens, ink =
+   `--text`, signal = `--gold` with `--gold-ink` on the emphasised word; the hero
+   visual is an original coded phone UI (no stock, no generated image) with a
+   hand-drawn amber underline SVG.
+6. **Motion & states.** Entrance = staggered rise on token durations, full
+   `prefers-reduced-motion` equivalent; the 24-point counter counts up once;
+   fine-pointer drift ≤ 10px; states = guest hero, tour dialog open, mobile menu
+   open, and the authenticated redirect (a signed-in visitor never sees this
+   page).
+
+## Measured evidence (r390, 2026-12-04)
+
+| check | desktop 1440×900 | mobile 390×844 |
+|---|---|---|
+| `shoot.mjs` console errors | 0 | 0 |
+| horizontal overflow | 0 | 0 |
+| failed images | 0 | 0 |
+| tight leading (multi-line body) | **0** (was 6) | **0** (was 6) |
+| screenshots | `/tmp/shots-r390b/page-1440x900.png` | `/tmp/shots-r390c/page.png` |
+
+Fixed in this pass: `.w369-lead`, the mobile hero lead override and
+`.w369-step > span:last-child` used the display-rung `--lh-snug` (1.26) for
+wrapped Arabic; a new additive token `--lh-read: 1.55` now carries them.
+The hero's floating demo cards were moved from `-6%` to `-14%` inline-end so they
+stop covering the phone's row content at 1440.
