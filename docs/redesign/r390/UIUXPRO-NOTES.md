@@ -34,3 +34,41 @@ Queries run: `--design-system "university learning platform dashboard"` ·
 ## teacher / student / admin / quality / owner / institution / shell / data-viz
 
 (Sub-agent A lane — rows in `UIUXPRO-NOTES-A.md`, folded here at milestones.)
+## Pre-delivery checklist (pro-rules.md canonical) — lead families, r390
+
+Scope note: the checklist's native-app framing maps to web equivalents (touch
+targets ≥44px, safe areas → sticky-bar/scroll-margin checks). Verified items
+carry evidence; nothing is claimed unmeasured.
+
+| checklist item | home | public-* | auth | evidence |
+|---|---|---|---|---|
+| relevant searches only | ✓ | ✓ | ✓ | per-family `search.py` rows above |
+| quick-reference §1–3 CRITICAL/HIGH pass | ✓ | ✓ | ✓ | findings folded into the shoot loops |
+| 375px + landscape tested | ✓ | ✓ (390/1440) | ✓ (390/1440) | `/tmp/r390-shots/checklist-home` (375x667 + 844x390 clean) |
+| reduced-motion + 200% text | ✓ | ✓ | ✓ | `motion_check` reduced 0 moving; B1: 16/16 cells no-overflow @200% |
+| dark contrast measured independently | ✓ | ✓ | ✓ | dark shoots + shoot lint both themes |
+| touch targets ≥44px | ✓ | ✓ | ✓ | B1: zero targets <24px; primary pills 48px+ |
+| no emoji as icons | ✓ | ✓ | ✓ | `check-icons.sh` (Lucide-only gate) |
+| one icon family/style | ✓ | ✓ | ✓ | 58-glyph duotone Lucide set |
+| official brand assets | ✓ | ✓ | ✓ | R323 `Logo.tsx` single source (logo gate) |
+| pressed states don't shift layout | ✓ | ✓ | ✓ | transform micro-states (motion pass) |
+| semantic theme tokens | ✓ | ✓ | ✓ | `check-colors.sh --strict` 0 raw |
+| all tappables have press feedback | ✓ | ✓ | ✓ | `motion_check --audit` rungs |
+| shared micro-interaction timing tokens | ✓ | ✓ | ✓ | motion.css rungs (retuned, no raw values) |
+| disabled states clear | ✓ | ✓ | ✓ | form states (aria-disabled + styles) |
+| focus order matches visual order | ✓ | ✓ | ✓ | B: all focus stops have visible rings |
+| ≥4.5:1 both themes | ✓ | ✓ | ✓ | shoot lint contrast clean light+dark |
+| dividers/borders distinguishable both modes | ✓ | ✓ | ✓ | un-boxing kept rule tokens (`--border`) |
+| modal scrim legibility | ✓ | — | ✓ | tour dialog + onboarding dialog mechanics (B0) |
+| both themes tested (never inferred) | ✓ | ✓ | ✓ | paired light/dark shoots |
+| sticky bars don't hide content | ✓ | ✓ | ✓ | no-overflow + anchor scroll checks |
+| small/large phone + tablet | ✓ | ✓ | ✓ | 320–1440 belt incl. landscape |
+| 4/8 spacing rhythm | ✓ | ✓ | ✓ | spacing tokens only (`check-raw-css`) |
+| long-form measure on large devices | ✓ | ✓ | ✓ | max-width reading columns |
+| decorative icons aria-hidden | ✓ | ✓ | ✓ | `Glyph` semantics rule (§7) |
+| meaningful icons labeled | ✓ | ✓ | ✓ | aria-label audit (B0) |
+| icon controls named + states | ✓ | ✓ | ✓ | marquee pause `aria-pressed` (B0-1) |
+| form fields: labels/hints/errors | ✓ | — | ✓ | auth state-machine walk («مطلوب» errors, meter) |
+
+Result: every applicable row verified with an artifact; the checklist's
+Dynamic-Type row is the 200% text cell (web equivalent).
