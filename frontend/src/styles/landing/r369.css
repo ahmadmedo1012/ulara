@@ -2951,7 +2951,8 @@ html:not([data-theme='dark']) .w369-footer {
 .w369-arrow:hover { background: var(--accent-soft); }
 .w369-arrow:active { transform: scale(var(--state-card-pressed-scale)); }
 
-.w369-dots { list-style: none; display: flex; gap: 0; margin: var(--sp-4) 0 0; padding: 0; }
+.w369-dots { list-style: none; display: flex; gap: 0; margin: var(--sp-4) 0 0; padding: 0; /* r389A: wrap — 7 × 44px touch targets were a 308px min-content floor
+   that blew the mobile grid column past the page clip edge */ flex-wrap: wrap; }
 .w369-dot {
   inline-size: var(--touch-floor, 44px);
   block-size: var(--touch-floor, 44px);
@@ -3106,7 +3107,16 @@ html:not([data-theme='dark']) .w369-footer {
 /* ── the bands' own rhythm on narrow screens ──────────────────────── */
 
 @media (max-width: 900px) {
-  .w369-carousel { grid-template-columns: 1fr; }
+  /* r389A (clip cure): minmax(0, …) so a wide min-content child (the dots
+   * row) can never blow the single column past the section again */
+  .w369-carousel { grid-template-columns: minmax(0, 1fr); }
+  /* r389A S3 (clip cure, stacked range): here the hero art is near
+   * full-bleed — the phone sits ~9px from the page clip edge — and the
+   * carousel fan bleeds by design, so the 3 rung's 26px shadow extent
+   * cannot fit (clip-audit CUT_SHADOW at 360/390). The plates step down
+   * to the calm rung (2px extent): the ladder's whisper where there is
+   * no room for a lift; the rungs re-seat for dark with it. */
+  .w369-phone { box-shadow: var(--gfx-shadow-1); }
   .w369-two-phones { gap: var(--sp-3); }
   .w369-two-phones .w369-phone { inline-size: min(300px, 100%); }
   .w369-levels-stage { flex-direction: column; align-items: start; }
