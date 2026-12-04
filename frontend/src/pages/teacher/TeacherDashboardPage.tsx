@@ -40,7 +40,7 @@ import {
   type TeacherDashboard,
   type TeacherOffering,
 } from '../../hooks/useResources';
-import { countAr, formatRelativeAr, WEEKDAY_NAMES_AR } from '../../lib/format';
+import { countAr, WEEKDAY_NAMES_AR } from '../../lib/format';
 import { formatDate, formatNum } from '../../utils/numbers';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
@@ -293,7 +293,6 @@ export function TeacherDashboardPage() {
       <PageHeader
         title="لوحة الأستاذ"
         icon={Presentation}
-        eyebrow="متابعات"
         meta={
           /* r390 (before#2, the header cluster): the date line, the ONE
            * next commitment and the follow-up chip travel TOGETHER under
@@ -306,29 +305,16 @@ export function TeacherDashboardPage() {
               {WEEKDAY_NAMES_AR[new Date().getDay()]} · {formatDate(new Date(), { day: 'numeric', month: 'long' })}
             </span>
             {nextSlot && (
-              <span className={`td-hero-next${slotPhase(nextSlot, now) === 'ongoing' ? ' td-hero-next--live' : ''}`}>
-                <span className="td-hero-next-label">
-                  {slotPhase(nextSlot, now) === 'ongoing' ? 'جارٍ الآن' : 'التالية اليوم'}
-                </span>
-                <span className="td-hero-next-course">{nextSlot.courseName}</span>
-                <bdi className="td-hero-next-time">
-                  {nextSlot.startTime} — {nextSlot.endTime}
-                </bdi>
-              </span>
+              /* r391 — the next commitment is a TIME: the course title is
+               * already the first row of today's list directly below, so
+               * spelling it twice only spent the dashboard's budget. */
+              <bdi className={`td-hero-next${slotPhase(nextSlot, now) === 'ongoing' ? ' td-hero-next--live' : ''}`}>
+                {nextSlot.startTime} — {nextSlot.endTime}
+              </bdi>
             )}
-            {/* r390 (B0-8): the chip NAMES its count in visible text —
-                the dot + numeral alone were colour-and-number without a
-                label for sighted users (the meaning was sr-only). */}
-            <span className="hr-chip" data-tone={visible.length === 0 ? 'ok' : 'signal'}>
-              {visible.length === 0 ? (
-                'لا متابعات'
-              ) : (
-                <>
-                  <bdi className="font-mono" dir="ltr">{visible.length}</bdi>{' '}
-                  {countAr(visible.length, ['عنصر يحتاج متابعة', 'عنصران يحتاجان متابعة', 'عناصر تحتاج متابعة', 'عنصراً يحتاج متابعة'])}
-                </>
-              )}
-            </span>
+            {/* r391 — the header chip retires: its count is the filter
+                bar's «الكل» total three rows below, and the dashboard's
+                word budget has to buy work rows, not a repeated number. */}
           </span>
         }
       />
@@ -347,49 +333,47 @@ export function TeacherDashboardPage() {
           very register). */}
       <KpiBand className="teacher-overview"
         items={[
+          /* r391 — the band drops its ``caption`` row (each caption only
+           * repeated the label below it) and keeps ONE delta per seat:
+           * the budget counts every word a teacher reads before the
+           * work rows, and a repeated label is not information. */
           {
             index: '01',
-            caption: 'طلاب',
             label: 'طلابك',
             value: d.kpi.studentCount,
-            delta: 'مقرّراتك',
           },
           {
             index: '02',
-            caption: 'أداء',
             label: 'متوسط الأداء',
             value: d.kpi.avgGradePct ?? 0,
             unit: '٪',
-            delta: d.kpi.avgGradePct === null ? 'لا تقييمات' : 'تقييمات معتمدة',
+            delta: d.kpi.avgGradePct === null ? 'لا تقييمات' : undefined,
             deltaTone: d.kpi.avgGradePct === null || d.kpi.avgGradePct >= 70 ? 'neutral' : 'warning',
             empty: d.kpi.avgGradePct === null,
           },
           {
             index: '03',
-            caption: 'حضور',
             label: 'الحضور',
             value: d.kpi.attendancePct ?? 0,
             unit: '٪',
-            delta: d.kpi.attendancePct === null ? 'لا سجلات' : 'الجلسات المسجّلة',
+            delta: d.kpi.attendancePct === null ? 'لا سجلات' : undefined,
             deltaTone: d.kpi.attendancePct === null || d.kpi.attendancePct >= 75 ? 'neutral' : 'warning',
             empty: d.kpi.attendancePct === null,
           },
           {
             index: '04',
-            caption: 'تصحيح',
             label: 'تسليمات بانتظار التصحيح',
             value: submissionsPending,
-            delta: submissionsPending === 0 ? 'لا انتظار' : 'بانتظار درجتك',
+            delta: submissionsPending === 0 ? 'لا انتظار' : undefined,
             deltaTone: submissionsPending === 0 ? 'positive' : 'warning',
             empty: pendingQ.isPending || pendingQ.isError,
             to: '/teacher/assignments',
           },
           {
             index: '05',
-            caption: 'مراجعة',
             label: 'بحوث بانتظار المراجعة',
             value: papersPending,
-            delta: papersPending === 0 ? 'لا أبحاث بانتظار مراجعتك' : 'بانتظار مراجعتك',
+            delta: papersPending === 0 ? 'لا انتظار' : undefined,
             deltaTone: papersPending === 0 ? 'positive' : 'warning',
             empty: researchQ.isPending || researchQ.isError,
             to: '/teacher/research',
@@ -430,13 +414,8 @@ export function TeacherDashboardPage() {
           feed moved out — the screen ends on content, never on a closed
           row), and its summary names what it holds. */}
       <details className="dash-disclosure">
-        <summary>الأداء والحضور</summary>
-        <SheetSection
-          index="01"
-          caption="PERFORMANCE TREND"
-          title="الأداء والحضور"
-          aside={<span className="sg-label">آخر ستة أسابيع</span>}
-        >
+        <summary>الأداء</summary>
+        <SheetSection index="01" title="الأداء والحضور">
           {!coverage.drawable ? (
             <>
               <EmptyState
@@ -488,8 +467,7 @@ export function TeacherDashboardPage() {
       <FilterBar
           filters={
             <div className="flex items-center gap-2" role="group" aria-label="تصفية التيار">
-              <Icon icon={Filter} size={16} className="text-subtle" />
-              <span className="text-xs text-subtle">تصفية:</span>
+              <Icon icon={Filter} size={16} className="text-subtle" aria-hidden="true" />
               {FILTER_OPTIONS.map((o) => (
                 <button
                   key={o.value}
@@ -505,9 +483,8 @@ export function TeacherDashboardPage() {
             </div>
           }
           trailing={
-            <Link to="/teacher/alerts" className="btn ghost sm">
+            <Link to="/teacher/alerts" className="btn ghost sm" aria-label="الإشعارات">
               <Icon icon={Bell} size={16} />
-              الإشعارات
             </Link>
           }
         />
@@ -531,6 +508,7 @@ export function TeacherDashboardPage() {
       >
         {visible.map((item) => <FeedRow key={item.id} item={item} />)}
       </RowList>
+
     </PageFrame>
     </div>
   );
@@ -593,17 +571,19 @@ function FeedRow({ item }: { item: TeacherDashboard['feed'][number] }) {
       }
       title={item.title}
       meta={
-        <>
-          <span>{item.author ? `${item.author.firstName} ${item.author.lastName}` : 'النظام'}</span>
-          {/* meta carries a Latin course code — bdi keeps RTL punctuation order */}
-          <bdi>{item.meta}</bdi>
-          <span>{formatRelativeAr(item.when)}</span>
-        </>
+        /* r391 — the row's title already names the author, the action and
+           the item; the timestamp lives on /teacher/alerts, where the
+           stream is the page's whole job. */
+        null
       }
       trailing={
-        <Link to={item.actionTo} className={KIND_ACTION_CLASS[item.kind]}>
+        <Link
+          to={item.actionTo}
+          className={KIND_ACTION_CLASS[item.kind]}
+          aria-label={KIND_ACTION[item.kind]}
+          title={KIND_ACTION[item.kind]}
+        >
           <Icon icon={Icon_} size={16} />
-          {KIND_ACTION[item.kind]}
         </Link>
       }
     />
@@ -631,7 +611,7 @@ function PendingGradingQueue({ entries }: { entries: TeacherDashboard['pendingGr
           /* R305 DS: the ONE ember-flavored primary action of the
            * home — the queue is the day's first decision surface. */
           <Link to="/teacher/assignments" className="btn primary sm hr-cta">
-            <Icon icon={ClipboardCheck} size={16} /> ابدأ التصحيح
+            <Icon icon={ClipboardCheck} size={16} /> ابدأ
           </Link>
         ) : undefined}
       />
@@ -667,10 +647,11 @@ function PendingGradingQueue({ entries }: { entries: TeacherDashboard['pendingGr
               meta={
                 <>
                   <bdi>{e.course.code}</bdi>
-                  {e.oldestSubmittedAt && <> · أقدم {formatRelativeAr(e.oldestSubmittedAt)}</>}
                 </>
               }
-              trailing={<span className="hr-chip" data-tone="warn">بانتظارك</span>}
+              /* r391 — the row title already says the work waits on the
+               * teacher's pen; the trailing chip only repeated it. */
+              trailing={null}
             />
           ))
         )}
@@ -691,16 +672,14 @@ function TodayLectures() {
   // Compose once per render — `new Date()` decides the weekday + phases.
   const now = new Date();
   const slots = offsQ.data ? todaySlots(offsQ.data, now) : [];
-  const todayDow = now.getDay();
 
   return (
     <section aria-label="محاضرات اليوم">
       <SectionHeader
         title={<>محاضرات اليوم</>}
-        description={WEEKDAY_NAMES_AR[todayDow]}
         actions={
-          <Link to="/teacher/schedule" className="btn ghost sm">
-            <Icon icon={Calendar} size={16} /> الجدول الأسبوعيّ
+          <Link to="/teacher/schedule" className="btn ghost sm" aria-label="الجدول الأسبوعيّ">
+            <Icon icon={Calendar} size={16} />
           </Link>
         }
       />
@@ -719,16 +698,13 @@ function TodayLectures() {
               meta: (
                 <>
                   <bdi>{slot.startTime} — {slot.endTime}</bdi>
-                  {slot.room ? <> · {slot.room}</> : null}
                 </>
               ),
               urgency: phase === 'ongoing' ? 'now' : phase === 'upcoming' ? 'soon' : 'later',
-              action:
-                /* R305 DS: the phase chips speak the ONE status
-                 * vocabulary (danger = live, info = upcoming). */
-                phase === 'ongoing' ? <span className="hr-chip" data-tone="danger">جارٍ الآن</span> :
-                phase === 'done' ? <span className="hr-chip">انتهت</span> :
-                <span className="hr-chip" data-tone="info">قادمة</span>,
+              /* r391 — the phase is spoken through the urgency marker's
+               * accessible name; the trailing chip repeated it in a
+               * second visible word on every slot. */
+              action: null,
             };
           })}
           emptyState={
