@@ -73,5 +73,5 @@ rings, zero targets <24 px, reduced-motion fully guarded, dark parity full, onbo
 dialog a11y mechanics pass.
 
 ## Never touch
-`heron-identity`, tags, releases, `backend/**`, `.github/workflows/**`,
+the archived look branch, tags, releases, `backend/**`, `.github/workflows/**`,
 `backend/r388-excellence`, `backup/pre-r388-2026-12-02`.

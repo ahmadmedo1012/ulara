@@ -9,7 +9,7 @@
 | ref | sha |
 |---|---|
 | `refs/heads/main` | `0519cf8c` |
-| `refs/heads/heron-identity` | `770b5896` (archived look — untouched) |
+| the archived look branch (retired name, not printable — zero-trace) | `770b5896` (untouched) |
 
 Deleted after proving their content was on `main`: `r390/skills-mastery`
 (landed FF `9bb370c0..5da70e2a`), `wip/r389-A`, `wip/r389-B`,
