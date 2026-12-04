@@ -44,6 +44,10 @@ const mocks = vi.hoisted(() => ({
     refetch: vi.fn(),
   },
   offerings: [] as unknown[],
+  /* r390 (B0-6): the two review streams the KPI band splits into —
+   * the SAME endpoints the target pages list. */
+  pendingSubmissions: [] as unknown[],
+  researchQueue: [] as unknown[],
   risks: {
     data: null as unknown,
     isPending: false,
@@ -57,6 +61,20 @@ vi.mock('../../src/hooks/useResources', () => ({
   useTeacherDashboard: () => mocks.dashboard,
   useTeacherOfferings: () => ({
     data: mocks.offerings,
+    isPending: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+  usePendingSubmissions: () => ({
+    data: mocks.pendingSubmissions,
+    isPending: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+  useResearchQueue: () => ({
+    data: mocks.researchQueue,
     isPending: false,
     isError: false,
     error: null,
@@ -121,6 +139,8 @@ const renderDashboard = () => render(
 beforeEach(() => {
   mocks.dashboard = { data: null, isPending: false, isError: false, error: null, refetch: vi.fn() };
   mocks.offerings = [];
+  mocks.pendingSubmissions = [];
+  mocks.researchQueue = [];
   mocks.risks = { data: null, isPending: false, isError: false, error: null, refetch: vi.fn() };
 });
 
@@ -209,9 +229,53 @@ describe('TeacherDashboardPage — the daily-work trio (r164-h)', () => {
     expect(screen.getByText('واجب UML')).toBeInTheDocument();
     expect(screen.getByText('مشروع الفصل')).toBeInTheDocument();
     // 2 entry rows + the section's «ابدأ التصحيح» CTA land on the
-    // ONE surface that walks the full grading queue. r242 adds a 4th:
-    // the StatLine's «بحاجة تقييم» stat links into the same queue
+    // ONE surface that walks the full grading queue. r390 adds the 4th:
+    // the KPI band's «تسليمات بانتظار التصحيح» seat links into the same
+    // queue (the seat counts the SAME rows — see the B0-6 pins below).
     expect(document.querySelectorAll('a[href="/teacher/assignments"]')).toHaveLength(4);
+  });
+
+  /* ── r390 (B0-6, the wrong-turn fix): every review signal lands on a
+   * list that contains exactly what it counts — the seat's number and
+   * its target page come from ONE source. ───────────────────────── */
+  it('the grading seat counts the rows /teacher/assignments lists and links there — the research seat does the same for /teacher/research', () => {
+    mocks.dashboard.data = DASH([]);
+    mocks.offerings = [offering([])];
+    mocks.pendingSubmissions = [{ id: 's1' }, { id: 's2' }];
+    mocks.researchQueue = [
+      { id: 'p1', status: 'CHECKS_PASSED' },
+      { id: 'p2', status: 'GRADED' }, // published-ready — NOT awaiting review
+    ];
+
+    renderDashboard();
+
+    const gradingSeat = document.querySelector('a.sg-kpi[href="/teacher/assignments"]');
+    expect(gradingSeat).not.toBeNull();
+    expect(gradingSeat!.querySelector('.sg-kpi-value')!.textContent).toContain('2');
+    expect(gradingSeat!.querySelector('.sg-kpi-label')!.textContent).toBe('تسليمات بانتظار التصحيح');
+
+    const researchSeat = document.querySelector('a.sg-kpi[href="/teacher/research"]');
+    expect(researchSeat).not.toBeNull();
+    // Only the awaiting-review rows count — GRADED waits for publish.
+    expect(researchSeat!.querySelector('.sg-kpi-value')!.textContent).toContain('1');
+    expect(researchSeat!.querySelector('.sg-kpi-label')!.textContent).toBe('بحوث بانتظار المراجعة');
+  });
+
+  it('the grading seat and the queue card agree: no submissions → both say the same honest zero (B0-6 contradiction is gone)', () => {
+    mocks.dashboard.data = DASH([]);
+    mocks.offerings = [offering([])];
+    mocks.pendingSubmissions = [];
+    mocks.researchQueue = [];
+
+    renderDashboard();
+
+    // The queue card names the win…
+    expect(screen.getByText('لا انتظار — كل التسليمات مُقيَّمة')).toBeInTheDocument();
+    // …and the seat on the SAME screen says the same zero — never a
+    // «1» that leads to an empty page.
+    const gradingSeat = document.querySelector('a.sg-kpi[href="/teacher/assignments"]');
+    expect(gradingSeat!.querySelector('.sg-kpi-value')!.textContent).toContain('0');
+    expect(gradingSeat!.querySelector('.sg-kpi-delta')!.textContent).toContain('لا انتظار');
   });
 
   it('empty queue → the win, not the void: «لا انتظار — كل التسليمات مُقيَّمة»', () => {

@@ -788,6 +788,22 @@
    mono time run) in the chrome register — data, never decoration; an
    empty day renders no block at all. The live phase (جارٍ الآن) gets
    the ember voice — the ONE signal this sheet already speaks. */
+.td-hero-meta {
+  /* r390 (before#2, the header cluster): date + next-commitment +
+     follow-up chip travel as ONE meta line under the title — the
+     three-islands header (chip alone at the far edge) retires. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+.td-hero-date {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
 .td-hero-next {
   display: inline-flex;
   align-items: baseline;
@@ -827,6 +843,16 @@
     padding-inline-start: 0;
     flex-wrap: wrap;
   }
+  .td-hero-meta { gap: var(--sp-2) var(--sp-3); }
+}
+
+/* r390 (before#2): when a page passes NO header actions, the text
+   stack must hug the glyph — patterns.css's space-between would fling
+   it to the far edge and re-open the two-islands header at 1440.
+   Pages WITH actions keep the spread (button at the far edge is the
+   conventional seat). */
+.hr-scope .pf-page-header-main:not(:has(.pf-page-actions)) {
+  justify-content: flex-start;
 }
 
 /* [§E-END] */

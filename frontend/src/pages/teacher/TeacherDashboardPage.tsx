@@ -35,6 +35,8 @@ import { cartesianOptions, chartColors, useChartThemeKey } from '../../lib/chart
 import {
   useTeacherDashboard,
   useTeacherOfferings,
+  usePendingSubmissions,
+  useResearchQueue,
   type TeacherDashboard,
   type TeacherOffering,
 } from '../../hooks/useResources';
@@ -197,6 +199,20 @@ export function TeacherDashboardPage() {
   // dedupes — one request), and the hook rides BEFORE the early returns
   // so the mirror frames keep one hook order.
   const offsQ = useTeacherOfferings();
+  /* r390 (B0-6, the wrong-turn fix): the review KPIs count the SAME
+   * rows their target pages list — the grading seat rides
+   * /teacher/me/pending-submissions (the exact queue /teacher/assignments
+   * walks) and the research seat rides /research/queue's awaiting-review
+   * rows (the tabs /teacher/research lists). Every signal now lands on a
+   * list that contains it; kpi.needsReview (submissions + papers, one
+   * mixed total) retires from the FE — its one link could only ever
+   * contain half of what it counted. */
+  const pendingQ = usePendingSubmissions();
+  const researchQ = useResearchQueue();
+  const submissionsPending = pendingQ.data?.length ?? 0;
+  const papersPending = (researchQ.data ?? []).filter(
+    (p) => p.status === 'CHECKS_PASSED' || p.status === 'CHECKS_FAILED',
+  ).length;
 
   const visible = useMemo(() => {
     const feed = dash.data?.feed ?? [];
@@ -279,17 +295,16 @@ export function TeacherDashboardPage() {
         icon={Presentation}
         eyebrow="متابعات"
         meta={
-          <>
-            {WEEKDAY_NAMES_AR[new Date().getDay()]} · {formatDate(new Date(), { day: 'numeric', month: 'long' })}
-          </>
-        }
-        actions={
-          /* r348 — the header's inline-end status strip (the dead-left-
-           * half fix, measured x=144..283 chip vs x=918 text at 1440):
-           * the ONE next commitment of today + the follow-up chip give
-           * the far half real data to hold. An empty day keeps the chip
-           * alone — nothing is fabricated. */
-          <>
+          /* r390 (before#2, the header cluster): the date line, the ONE
+           * next commitment and the follow-up chip travel TOGETHER under
+           * the title — one island, not three loose ones around the h1
+           * (the chip used to float alone at the far edge). The KPI band
+           * is then the first content row. An empty day keeps the date +
+           * chip alone — nothing is fabricated. */
+          <span className="td-hero-meta">
+            <span className="td-hero-date">
+              {WEEKDAY_NAMES_AR[new Date().getDay()]} · {formatDate(new Date(), { day: 'numeric', month: 'long' })}
+            </span>
             {nextSlot && (
               <span className={`td-hero-next${slotPhase(nextSlot, now) === 'ongoing' ? ' td-hero-next--live' : ''}`}>
                 <span className="td-hero-next-label">
@@ -301,31 +316,47 @@ export function TeacherDashboardPage() {
                 </bdi>
               </span>
             )}
+            {/* r390 (B0-8): the chip NAMES its count in visible text —
+                the dot + numeral alone were colour-and-number without a
+                label for sighted users (the meaning was sr-only). */}
             <span className="hr-chip" data-tone={visible.length === 0 ? 'ok' : 'signal'}>
-              <bdi className="font-mono" dir="ltr">{visible.length}</bdi>
-              <span className="sr-only">{countAr(visible.length, ['عنصر يحتاج متابعة', 'عنصران يحتاجان متابعة', 'عناصر تحتاج متابعة', 'عنصراً يحتاج متابعة'])}</span>
+              {visible.length === 0 ? (
+                'لا متابعات'
+              ) : (
+                <>
+                  <bdi className="font-mono" dir="ltr">{visible.length}</bdi>{' '}
+                  {countAr(visible.length, ['عنصر يحتاج متابعة', 'عنصران يحتاجان متابعة', 'عناصر تحتاج متابعة', 'عنصراً يحتاج متابعة'])}
+                </>
+              )}
             </span>
-          </>
+          </span>
         }
       />
 
       {/* R359 (A3 · W2-c) — the compact signal line joins the KpiBand
-          register: huge mono numerals, count-in, the honest-empty — for
-          the same four stats (tones semantic only: work waiting reads
-          warning, healthy numbers stay neutral; the Arabic ٪ keeps the
-          band's dimension strings distinct from any Latin-% reads). */}
+          register: huge mono numerals, count-in, the honest-empty (tones
+          semantic only: work waiting reads warning, healthy numbers stay
+          neutral; the Arabic ٪ keeps the band's dimension strings
+          distinct from any Latin-% reads).
+          r390 (B0-6 + B0-9): the review total SPLITS into its two real
+          streams — each seat counts exactly the rows its target page
+          lists («clicking the 1 lands on a list containing the 1»), and
+          the captions read the Arabic classification vocabulary (the
+          raw Latin enum captions — PENDING first — were locale leaks;
+          the r376 mastery band set the Arabic-caption precedent in this
+          very register). */}
       <KpiBand className="teacher-overview"
         items={[
           {
             index: '01',
-            caption: 'STUDENTS',
+            caption: 'طلاب',
             label: 'طلابك',
             value: d.kpi.studentCount,
             delta: 'مقرّراتك',
           },
           {
             index: '02',
-            caption: 'AVG',
+            caption: 'أداء',
             label: 'متوسط الأداء',
             value: d.kpi.avgGradePct ?? 0,
             unit: '٪',
@@ -335,7 +366,7 @@ export function TeacherDashboardPage() {
           },
           {
             index: '03',
-            caption: 'ATTENDANCE',
+            caption: 'حضور',
             label: 'الحضور',
             value: d.kpi.attendancePct ?? 0,
             unit: '٪',
@@ -345,12 +376,23 @@ export function TeacherDashboardPage() {
           },
           {
             index: '04',
-            caption: 'PENDING',
-            label: 'بحاجة تقييم',
-            value: d.kpi.needsReview,
-            delta: 'واجبات وبحوث',
-            deltaTone: d.kpi.needsReview === 0 ? 'positive' : 'warning',
+            caption: 'تصحيح',
+            label: 'تسليمات بانتظار التصحيح',
+            value: submissionsPending,
+            delta: submissionsPending === 0 ? 'لا انتظار' : 'بانتظار درجتك',
+            deltaTone: submissionsPending === 0 ? 'positive' : 'warning',
+            empty: pendingQ.isPending || pendingQ.isError,
             to: '/teacher/assignments',
+          },
+          {
+            index: '05',
+            caption: 'مراجعة',
+            label: 'بحوث بانتظار المراجعة',
+            value: papersPending,
+            delta: papersPending === 0 ? 'لا أبحاث بانتظار مراجعتك' : 'بانتظار مراجعتك',
+            deltaTone: papersPending === 0 ? 'positive' : 'warning',
+            empty: researchQ.isPending || researchQ.isError,
+            to: '/teacher/research',
           },
         ]}
       />
@@ -367,10 +409,12 @@ export function TeacherDashboardPage() {
               gutter grammar the student dashboard's SectionBar speaks. */}
           <PendingGradingQueue entries={d.pendingGrading} />
         </section>
-        <details className="dash-disclosure">
-          <summary>جدول المحاضرات</summary>
-          <TodayLectures />
-        </details>
+        {/* r390 (before#1, the dead rail): today's schedule is a work-
+            board ROW, not a collapsed disclosure — the closed <details>
+            reserved an empty rail beside the queue at 1440 and ended the
+            390 screen on a lone ◀ affordance. Only performance analytics
+            stays a disclosure (it may stay closed). */}
+        <TodayLectures />
       </div>
 
       {/* r351 A2 (Q3): the at-risk shortcuts section is RETIRED — its
@@ -381,9 +425,12 @@ export function TeacherDashboardPage() {
       {/* Performance + attendance trend — real 6-week data, wrapped for
           screen readers (aria-label + sr-only data table, audit 0-f).
           R359: the chart rides the [01] PERFORMANCE TREND frame (the
-          ChartFrame stays — the section is the paper around it). */}
+          ChartFrame stays — the section is the paper around it).
+          r390 (before#1): the disclosure now carries ONLY the chart (the
+          feed moved out — the screen ends on content, never on a closed
+          row), and its summary names what it holds. */}
       <details className="dash-disclosure">
-        <summary>الأداء والمتابعات</summary>
+        <summary>الأداء والحضور</summary>
         <SheetSection
           index="01"
           caption="PERFORMANCE TREND"
@@ -429,11 +476,16 @@ export function TeacherDashboardPage() {
             </ChartFrame>
           )}
         </SheetSection>
+      </details>
 
-        {/* Filter toolbar — the FilterBar pattern (r210): one calm row,
-            pills keep their aria-pressed state, the full-notifications
-            link rides the trailing slot. */}
-        <FilterBar
+      {/* r390 (before#1): the follow-up stream is CONTENT — it closes the
+          work board (the screen ends on rows, not on a disclosure), and
+          the header chip counts exactly these filtered rows. */}
+
+      {/* Filter toolbar — the FilterBar pattern (r210): one calm row,
+          pills keep their aria-pressed state, the full-notifications
+          link rides the trailing slot. */}
+      <FilterBar
           filters={
             <div className="flex items-center gap-2" role="group" aria-label="تصفية التيار">
               <Icon icon={Filter} size={16} className="text-subtle" />
@@ -460,26 +512,25 @@ export function TeacherDashboardPage() {
           }
         />
 
-        {/* The feed — the RowList grammar: one calm surface of rows, the
-            honest empty state names the win. */}
-        <RowList
-          aria-label="تيار المتابعة"
-          empty={
-            <EmptyState
-              icon={CheckCircle2}
-              title="لا متطلبات الآن."
-              action={
-                <Link to="/teacher/intelligence" className="btn outline sm">
-                  <Icon icon={Users} size={16} />
-                  استعرض أداء مقرّراتك
-                </Link>
-              }
-            />
-          }
-        >
-          {visible.map((item) => <FeedRow key={item.id} item={item} />)}
-        </RowList>
-      </details>
+      {/* The feed — the RowList grammar: one calm surface of rows, the
+          honest empty state names the win. */}
+      <RowList
+        aria-label="تيار المتابعة"
+        empty={
+          <EmptyState
+            icon={CheckCircle2}
+            title="لا متطلبات الآن."
+            action={
+              <Link to="/teacher/intelligence" className="btn outline sm">
+                <Icon icon={Users} size={16} />
+                استعرض أداء مقرّراتك
+              </Link>
+            }
+          />
+        }
+      >
+        {visible.map((item) => <FeedRow key={item.id} item={item} />)}
+      </RowList>
     </PageFrame>
     </div>
   );
