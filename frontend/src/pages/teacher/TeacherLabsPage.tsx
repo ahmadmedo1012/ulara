@@ -113,6 +113,9 @@ export default function TeacherLabsPage() {
     <div className="hr-scope">
     <div className="page page-labs">
       <header className="page-header">
+        <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
+          <Icon icon={FlaskConical} size={24} />
+        </span>
         <div className="page-title-block">
           <span className="hr-brow">عضو هيئة التدريس · التعلّم العملي</span>
           <h1 className="page-title">المعامل الافتراضية</h1>

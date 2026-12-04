@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, BellRing, Languages, LifeBuoy, Mail, MailCheck, MonitorSmartphone, Moon, Palette, Trash2, Volume2 } from 'lucide-react';
+import { Bell, BellRing, Languages, LifeBuoy, Mail, MailCheck, MonitorSmartphone, Moon, Palette, Settings, Trash2, Volume2 } from 'lucide-react';
 import { Card } from '../components/primitives';
 import { Icon } from '../components/Icon';
 import { getSoundEnabled, setSoundEnabled, playSound } from '../lib/sound';
@@ -425,6 +425,7 @@ export default function SettingsPage() {
         title="إعدادات الحساب"
         description="مظهرك وكلمة مرورك ومقاعد حسابك — في ورقة واحدة لكل الأدوار."
         eyebrow="الحساب"
+        icon={Settings}
       />
 
       {/* ── [01] المظهر ─────────────────────────────────────────── */}

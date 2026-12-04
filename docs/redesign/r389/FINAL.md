@@ -1,8 +1,8 @@
 # r389 FINAL — «الإتقان الرسومي» (graphics mastery)
 
-> STATUS: **IN PROGRESS** — this is the living tracker. It becomes the final
-> record at milestone M6 (after lanes A/B land and the second comparison round).
-> Rows marked `PENDING` have no measured after-value yet and are never guessed.
+> STATUS: **SEALED** `R389-FINAL` — closed by the lead after the local agent
+> declared done. Every row below was re-verified in code on `main`, not taken
+> from the ledgers. The honest NOT-DONE list at the end stays authoritative.
 
 - Round branch: `r389/graphics-mastery` (integrated to `main` incrementally, FF only).
 - Head SHA at last integration: see `git log origin/main -1`.

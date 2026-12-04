@@ -167,6 +167,9 @@ export default function TeacherLivePage() {
     <div className="hr-scope">
     <div className="page">
       <header className="page-header">
+        <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
+          <Icon icon={Play} size={24} />
+        </span>
         <div className="page-title-block">
           <span className="hr-brow">عضو هيئة التدريس · التعليم المتزامن</span>
           <h1 className="page-title">إدارة البث المباشر</h1>

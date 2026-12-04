@@ -623,6 +623,9 @@ export default function ExamAuthoringPage() {
     <div className="hr-scope">
       <div className="page">
         <header className="page-header">
+          <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
+            <Icon icon={FileQuestion} size={24} />
+          </span>
           <div className="page-title-block">
             {/* R305 DS — the workflow brow: the exam lifecycle opens
                 every authoring surface with its stage strip. */}
