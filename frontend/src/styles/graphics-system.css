@@ -16,16 +16,24 @@
 
 :root {
   /* ── gradient recipes (warm paper grounds) ─────────────────────── */
+  /* r392 (T3) — the SWELL grammar: every band ground opens and closes
+     on var(--bg). The tint climbs mid-band and returns before the
+     edge, so adjacent bands — and the chrome above any page ground —
+     meet on the same paper instead of stepping colours (the measured
+     seam: login-1280's cream/lavender cut; the landing's band-to-band
+     steps). Same mixes, same tokens — only the gradient geometry
+     changed, so every --grad-band consumer (colleges/errors/vision/
+     pages/auth) heals at once. Dark is re-authored below, not inverted. */
   --grad-hero-warm:
     radial-gradient(ellipse 62% 72% at 86% 6%, color-mix(in oklch, var(--c-peach-bg) 88%, transparent), transparent 68%),
-    linear-gradient(180deg, transparent 38%, color-mix(in oklch, var(--c-lavender-bg) 76%, var(--bg)) 100%);
+    linear-gradient(180deg, transparent 30%, color-mix(in oklch, var(--c-lavender-bg) 34%, var(--bg)) 58%, var(--bg) 100%);
   --grad-hero-veil:
     radial-gradient(ellipse 46% 38% at 4% 10%, color-mix(in oklch, var(--c-lavender-bg) 60%, transparent), transparent 72%);
-  --grad-band-violet: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-bg) 30%, var(--bg)), var(--bg));
-  --grad-band-teal: linear-gradient(180deg, color-mix(in oklch, var(--c-mint-bg) 30%, var(--bg)), var(--bg));
-  --grad-band-coral: linear-gradient(180deg, color-mix(in oklch, var(--c-peach-bg) 30%, var(--bg)), var(--bg));
-  --grad-band-sky: linear-gradient(180deg, color-mix(in oklch, var(--c-sky-bg) 30%, var(--bg)), var(--bg));
-  --grad-band-leaf: linear-gradient(180deg, color-mix(in oklch, var(--c-sand-bg) 34%, var(--bg)), var(--bg));
+  --grad-band-violet: linear-gradient(180deg, var(--bg) 0%, color-mix(in oklch, var(--c-lavender-bg) 30%, var(--bg)) 42%, var(--bg) 100%);
+  --grad-band-teal: linear-gradient(180deg, var(--bg) 0%, color-mix(in oklch, var(--c-mint-bg) 30%, var(--bg)) 42%, var(--bg) 100%);
+  --grad-band-coral: linear-gradient(180deg, var(--bg) 0%, color-mix(in oklch, var(--c-peach-bg) 30%, var(--bg)) 42%, var(--bg) 100%);
+  --grad-band-sky: linear-gradient(180deg, var(--bg) 0%, color-mix(in oklch, var(--c-sky-bg) 30%, var(--bg)) 42%, var(--bg) 100%);
+  --grad-band-leaf: linear-gradient(180deg, var(--bg) 0%, color-mix(in oklch, var(--c-sand-bg) 34%, var(--bg)) 42%, var(--bg) 100%);
   --grad-ink-veil: linear-gradient(180deg, transparent, color-mix(in oklch, var(--text) 5%, transparent));
   --grad-amber-wash: radial-gradient(40vw 30vw at 50% 0%, color-mix(in oklch, var(--gold) 12%, transparent), transparent 76%);
   --grad-night-depth: linear-gradient(180deg, var(--bg), color-mix(in oklch, var(--c-lavender-ink) 10%, var(--bg)));
@@ -74,6 +82,13 @@
   --pattern-opacity: 0.1;
   --pattern-opacity-soft: 0.055;
   --pattern-opacity-paper: 0.5;
+
+  /* ── band aura (r392 T3) — the soft focal glow that breathes into the
+     band's quiet middle, so an empty stretch reads as light on paper,
+     not dead flat colour. Resolves through the tint family's INK token,
+     so dark re-authors itself (the dark ink values are the night
+     pastels). Consumed by .w369-band::after under the seams. */
+  --gfx-band-aura: radial-gradient(56% 24% at 50% 40%, color-mix(in oklch, var(--text) 4%, transparent), transparent 74%);
 
   /* ── shape tokens (a 4-rung ladder + 4 signature shapes) ──────── */
   --shape-r-chip: var(--r-full);
@@ -225,11 +240,11 @@
 /* edge to edge, pseudo-only (no markup, no layout shift).                */
 
 .w369-band { --gfx-band-ground: var(--bg); --gfx-band-pattern: var(--pattern-paper); --gfx-band-pattern-size: var(--pattern-size-paper); --gfx-seam: var(--gfx-seam-wave); }
-.w369-band[data-tint='violet'] { --gfx-band-ground: var(--grad-band-violet); --gfx-band-pattern: var(--pattern-dot); --gfx-band-pattern-size: var(--pattern-size-dot); }
-.w369-band[data-tint='teal'] { --gfx-band-ground: var(--grad-band-teal); --gfx-band-pattern: var(--pattern-wave); --gfx-band-pattern-size: var(--pattern-size-wave); }
-.w369-band[data-tint='coral'] { --gfx-band-ground: var(--grad-band-coral); --gfx-band-pattern: var(--pattern-hatch); --gfx-band-pattern-size: var(--pattern-size-hatch); }
-.w369-band[data-tint='sky'] { --gfx-band-ground: var(--grad-band-sky); --gfx-band-pattern: var(--pattern-paper); --gfx-band-pattern-size: var(--pattern-size-paper); }
-.w369-band[data-tint='leaf'] { --gfx-band-ground: var(--grad-band-leaf); --gfx-band-pattern: var(--pattern-dot); --gfx-band-pattern-size: var(--pattern-size-dot); }
+.w369-band[data-tint='violet'] { --gfx-band-ground: var(--grad-band-violet); --gfx-band-pattern: var(--pattern-dot); --gfx-band-pattern-size: var(--pattern-size-dot); --gfx-band-aura: radial-gradient(56% 24% at 50% 40%, color-mix(in oklch, var(--c-lavender-ink) 7%, transparent), transparent 74%); }
+.w369-band[data-tint='teal'] { --gfx-band-ground: var(--grad-band-teal); --gfx-band-pattern: var(--pattern-wave); --gfx-band-pattern-size: var(--pattern-size-wave); --gfx-band-aura: radial-gradient(56% 24% at 50% 40%, color-mix(in oklch, var(--c-mint-ink) 7%, transparent), transparent 74%); }
+.w369-band[data-tint='coral'] { --gfx-band-ground: var(--grad-band-coral); --gfx-band-pattern: var(--pattern-hatch); --gfx-band-pattern-size: var(--pattern-size-hatch); --gfx-band-aura: radial-gradient(56% 24% at 50% 40%, color-mix(in oklch, var(--c-peach-ink) 7%, transparent), transparent 74%); }
+.w369-band[data-tint='sky'] { --gfx-band-ground: var(--grad-band-sky); --gfx-band-pattern: var(--pattern-paper); --gfx-band-pattern-size: var(--pattern-size-paper); --gfx-band-aura: radial-gradient(56% 24% at 50% 40%, color-mix(in oklch, var(--c-sky-ink) 7%, transparent), transparent 74%); }
+.w369-band[data-tint='leaf'] { --gfx-band-ground: var(--grad-band-leaf); --gfx-band-pattern: var(--pattern-dot); --gfx-band-pattern-size: var(--pattern-size-dot); --gfx-band-aura: radial-gradient(56% 24% at 50% 40%, color-mix(in oklch, var(--c-sand-ink) 7%, transparent), transparent 74%); }
 .w369-band:nth-of-type(even) { --gfx-seam: var(--gfx-seam-curve); }
 .w369-band::after {
   content: '';
@@ -238,10 +253,10 @@
   inset-inline: calc(50% - 50vw);
   z-index: var(--z-behind);
   pointer-events: none;
-  background-image: var(--gfx-seam-rule), var(--gfx-seam), var(--gfx-band-pattern);
-  background-size: 100% 1px, var(--sp-12) var(--shape-divider-h), var(--gfx-band-pattern-size);
-  background-position: 0 0, 0 0, 0 0;
-  background-repeat: no-repeat, repeat-x, repeat;
+  background-image: var(--gfx-seam-rule), var(--gfx-seam), var(--gfx-band-aura), var(--gfx-band-pattern);
+  background-size: 100% 1px, var(--sp-12) var(--shape-divider-h), 100% 100%, var(--gfx-band-pattern-size);
+  background-position: 0 0, 0 0, 0 0, 0 0;
+  background-repeat: no-repeat, repeat-x, no-repeat, repeat;
 }
 /* the seam is drawn by ::after (full-bleed hairline + sine/arc thread), so the
  * column-width 1px border the bands used to carry gives way to it */
@@ -339,12 +354,14 @@
 [data-theme='dark'] {
   --grad-hero-warm:
     radial-gradient(ellipse 62% 72% at 86% 6%, color-mix(in oklch, var(--c-peach-bg) 30%, transparent), transparent 70%),
-    linear-gradient(180deg, transparent 40%, color-mix(in oklch, var(--c-lavender-bg) 14%, var(--bg)) 100%);
-  --grad-band-violet: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-ink) 9%, var(--bg)), var(--bg));
-  --grad-band-teal: linear-gradient(180deg, color-mix(in oklch, var(--c-mint-ink) 9%, var(--bg)), var(--bg));
-  --grad-band-coral: linear-gradient(180deg, color-mix(in oklch, var(--c-peach-ink) 9%, var(--bg)), var(--bg));
-  --grad-band-sky: linear-gradient(180deg, color-mix(in oklch, var(--c-sky-ink) 9%, var(--bg)), var(--bg));
-  --grad-band-leaf: linear-gradient(180deg, color-mix(in oklch, var(--c-sand-ink) 10%, var(--bg)), var(--bg));
+    linear-gradient(180deg, transparent 32%, color-mix(in oklch, var(--c-lavender-bg) 12%, var(--bg)) 58%, var(--bg) 100%);
+  /* r392 (T3): the night band grounds join the swell grammar — same
+     ink mixes, re-seated mid-band so every edge lands on --bg. */
+  --grad-band-violet: linear-gradient(180deg, var(--bg) 0%, color-mix(in oklch, var(--c-lavender-ink) 9%, var(--bg)) 42%, var(--bg) 100%);
+  --grad-band-teal: linear-gradient(180deg, var(--bg) 0%, color-mix(in oklch, var(--c-mint-ink) 9%, var(--bg)) 42%, var(--bg) 100%);
+  --grad-band-coral: linear-gradient(180deg, var(--bg) 0%, color-mix(in oklch, var(--c-peach-ink) 9%, var(--bg)) 42%, var(--bg) 100%);
+  --grad-band-sky: linear-gradient(180deg, var(--bg) 0%, color-mix(in oklch, var(--c-sky-ink) 9%, var(--bg)) 42%, var(--bg) 100%);
+  --grad-band-leaf: linear-gradient(180deg, var(--bg) 0%, color-mix(in oklch, var(--c-sand-ink) 10%, var(--bg)) 42%, var(--bg) 100%);
   /* r389A fix: the night-depth recipe must be re-DECLARED on the dark scope —
    * a custom property computes at its declaring element, so the :root value
    * substitutes the LIGHT --bg and inherits light into subtree-flipped night

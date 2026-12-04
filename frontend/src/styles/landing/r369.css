@@ -3539,7 +3539,9 @@ html:not([data-theme='dark']) .w369-footer {
   mask-image: linear-gradient(to bottom, transparent, CanvasText 8%, CanvasText 90%, transparent);
   background: linear-gradient(to bottom,
     transparent 0%,
-    color-mix(in srgb, var(--w369-tint-bg, var(--bg)) 40%, var(--bg)) 40%,
+    /* r392 (T3): 40% → 46% — the swell now carries the head scene's tint
+       alone (the solid head base retired), so it earns one rung back */
+    color-mix(in srgb, var(--w369-tint-bg, var(--bg)) 46%, var(--bg)) 40%,
     var(--bg) 100%);
 }
 [data-theme='dark'] .w369-band:not([data-scene='night']):not(#stars)::before {
@@ -3559,11 +3561,19 @@ html:not([data-theme='dark']) .w369-footer {
 }
 
 /* ── r369 reference-match: two scenes per daylight band ──────────────
- * The headline is its own scene (full-bleed tint ground of its own) and
- * the subject is the second (the pastel ground below). One section, one
- * anchor, no copy moved: only the paint is split, so the nav ids, the
- * stage navigator and the reveal observers are untouched. Phones keep
- * the single natural-height column (the head ground is just shorter). */
+ * The headline is its own scene and the subject is the second. One
+ * section, one anchor, no copy moved: only the paint is split, so the
+ * nav ids, the stage navigator and the reveal observers are untouched.
+ * Phones keep the single natural-height column (the head ground is just
+ * shorter).
+ * r392 (T3) — the seam kill: the head ground's solid tint base rode the
+ * 50%-50vw bleed trick on a NON-centred split-stage column, so its edge
+ * landed mid-viewport (a hard vertical cut at ~x384 on #story/#progress/
+ * #rewards — the "choppy" finding). The continuous band ground
+ * (::before above, truly full-bleed on the centred band box and feathered
+ * 8%→90%) now carries the tint alone; the head keeps its scene identity
+ * as a self-fading deep radial glow centred on the headline — no base
+ * layer, no mask, no edge anywhere. */
 .w369-band:not([data-scene='night']):not(#stars) .w369-band-head { position: relative; }
 .w369-band:not([data-scene='night']):not(#stars) .w369-band-head::before {
   content: '';
@@ -3573,14 +3583,11 @@ html:not([data-theme='dark']) .w369-footer {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60% 70% at 50% 40%, color-mix(in srgb, var(--w369-tint-deep, var(--gold)) 14%, transparent), transparent 75%),
-    var(--w369-tint-bg, var(--bg));
-  mask-image: linear-gradient(to bottom, transparent, CanvasText 10%, CanvasText 82%, transparent);
+    radial-gradient(60% 70% at 50% 40%, color-mix(in srgb, var(--w369-tint-deep, var(--gold)) 16%, transparent), transparent 75%);
 }
 [data-theme='dark'] .w369-band:not([data-scene='night']):not(#stars) .w369-band-head::before {
   background:
-    radial-gradient(60% 70% at 50% 40%, color-mix(in srgb, var(--w369-tint-deep, var(--gold)) 30%, transparent), transparent 75%),
-    color-mix(in srgb, var(--w369-tint-deep, var(--bg)) 18%, var(--bg));
+    radial-gradient(60% 70% at 50% 40%, color-mix(in srgb, var(--w369-tint-deep, var(--gold)) 30%, transparent), transparent 75%);
 }
 
 /* ── r369 reference-match: the night band's two scenes ───────────────
@@ -4033,22 +4040,26 @@ html:not([data-theme='dark']) .w369-footer {
     max-inline-size: 46rem;
     margin-inline: auto;
   }
-  /* funnel: stars pour into one point */
+  /* funnel: stars pour into one point — r392: the melt grammar; the
+     wash rises from transparent so the drawn shape never lands on the
+     paper as a hard-edged slab (the recipe the band grounds speak) */
   #stars.w369-band .w369-band-body::before {
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 30%, transparent), color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 6%, transparent));
+    background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 26%, transparent) 30%, color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 6%, transparent) 100%);
     clip-path: polygon(2% 6%, 98% 6%, 64% 94%, 36% 94%);
   }
-  /* card stack: three offset sheets */
+  /* card stack: three offset sheets — r392: the sheets keep their
+     geometry; the fills go from solid slabs to vertical tints that
+     breathe (layered paper, not pasted blocks) */
   #progress.w369-band .w369-band-body::before {
     inline-size: 74%;
     block-size: 58svh;
     margin-block-end: -58svh;
     margin-block-start: var(--sp-6);
     border-radius: var(--r-xl);
-    background: color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 22%, var(--bg));
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 18%, transparent), color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 6%, transparent));
     box-shadow:
-      var(--sp-5) var(--sp-5) 0 calc(var(--sp-1) * -1) color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 16%, var(--bg)),
-      var(--sp-9) var(--sp-9) 0 calc(var(--sp-2) * -1) color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 10%, var(--bg));
+      var(--sp-5) var(--sp-5) 0 calc(var(--sp-1) * -1) color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 13%, transparent),
+      var(--sp-9) var(--sp-9) 0 calc(var(--sp-2) * -1) color-mix(in srgb, var(--w369-tint-deep, var(--accent)) 7%, transparent);
   }
   /* rings: a streak radiates from the flame */
   #rewards.w369-band .w369-band-body::before {
