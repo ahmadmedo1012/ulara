@@ -48,6 +48,18 @@ gate is never "green by omission".
 So the collapse is *not* done: the shadow/easing aliases still need merging in
 `shared/design-tokens.json` + the theme blocks, and every page then migrated.
 
+## 3b. Red gates inherited from `main` and fixed here
+
+`main` arrived red on three workflows. All three are now measured green on
+`f15f2867` where noted:
+
+| gate | was | cause | fix |
+|---|---|---|---|
+| `deadcode` | red on every main run | r390 repeated the campus "un-boxed seat" tail, jscpd 242 → 244 | one grouped rule in `styles/campus-surfaces.css`; measured **241** and the baseline re-pinned downward in the same commit |
+| `Pixel check` | red since 2026-12-03 22:36 | baselines predated the r389/r390 look (uniform ~0.07 ratio on all 48 shots) | regenerated through `pixel-baseline.yml` (two determinism passes) twice: once for the look, once for the teacher trim; **green** |
+| `CI` → `Zero-trace` | red | the round's own documents spelled the archived branch's retired identity | four documents now name it by role and SHA; gate passes content, path and history |
+| `CI` → `E2E` | red (245 words) | the teacher dashboard broke the r350 180-word budget | duplicates removed (KPI captions, repeated author, phase chips, header chip, queue badge), timestamps hand off to `/teacher/alerts`; measured ≤180, 45 shell e2e + 74 teacher unit tests green |
+
 ## 4. Still open — stated plainly, not excused
 
 - **Families** `student, admin, quality, owner, institution, shell, data-viz` and the
@@ -59,8 +71,8 @@ So the collapse is *not* done: the shadow/easing aliases still need merging in
 - **§6 collapse** beyond the baseline above; **§7** repository unification (docs
   index/archive, size-cap lowering, scripts index, workflow dedupe, dead-code
   removal) untouched.
-- Full `scripts/verify.sh` (not `--fast`), e2e, WebKit/Firefox, Lighthouse CI and
-  pixel baselines were not run in this session.
+- Full `scripts/verify.sh` (not `--fast`), WebKit/Firefox and Lighthouse CI were not
+  run locally in this session (CI runs the e2e and the design gates on every push).
 
 Reason: this session's scope was §0–§3 — verify, land r390, verify-and-close the
 backend branch, delete the rest — and those are done with evidence. The design
