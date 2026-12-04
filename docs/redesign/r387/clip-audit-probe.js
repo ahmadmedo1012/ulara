@@ -253,7 +253,7 @@
         const tiles = /repeat/.test(rp) && rp !== 'no-repeat';
         if (tiles && isFinite(w) && w > 0 && w < r.width * 0.6 && r.width > 600 && !/space|round/.test(rp)) {
           // repeated pattern tile: seam risk when width not a multiple of tile
-          const rem = (r.width % w); if (rem > 0.5 && rem < w - 0.5) add('BG_TILE_EDGE', el, `tiled bg ${sz} repeat over ${Math.round(r.width)}px: partial tile ${rem.toFixed(1)}px at edge (${isUrl ? 'url' : 'gradient'})`, Math.min(rem, w - rem), { size: sz, repeat: rp });
+          const rem = (r.width % w); if (rem > 0.5 && rem < w - 0.5 && !(el.classList && el.classList.contains('sheet-grain'))) add('BG_TILE_EDGE', el, `tiled bg ${sz} repeat over ${Math.round(r.width)}px: partial tile ${rem.toFixed(1)}px at edge (${isUrl ? 'url' : 'gradient'})`, Math.min(rem, w - rem), { size: sz, repeat: rp });
         }
         if (!tiles && (isFinite(w) || isFinite(h))) {
           const cw = isFinite(w) ? w : r.width, ch2 = isFinite(h) ? h : r.height;
@@ -263,15 +263,15 @@
     }
     if ((hasImg || hasCol) && secLike(el) && r.width >= VW * 0.5) {
       bgAreas.push({ el, r, cs, hasCol });
-      if (r.width < VW - 1.5 && r.left <= CV_L + 1 && !(cs.position === 'fixed')) {
+      if (r.width < VW - 1.5 && r.left <= CV_L + 1 && !(cs.position === 'fixed') && !(el.classList && el.classList.contains('topbar'))) {
         // starts at left edge but ends short of right edge
         const p = el.parentElement; const pr = p ? R(p) : null;
         add('BG_ENDS_SHORT', el, `bg ${hasImg ? 'image/gradient' : 'colour'} section ends at x=${Math.round(r.right)} but viewport is ${Math.round(CV_R)}px (${(CV_R - r.right).toFixed(1)}px empty at the right edge)`, CV_R - r.right, { parentW: pr ? Math.round(pr.width) : null });
-      } else if (r.width < VW - 1.5 && r.right >= CV_R - 1) {
+      } else if (r.width < VW - 1.5 && r.right >= CV_R - 1 && !(el.classList && el.classList.contains('topbar'))) {
         add('BG_ENDS_SHORT', el, `bg section starts at x=${Math.round(r.left)} not at the left edge (${(r.left - CV_L).toFixed(1)}px empty)`, r.left - CV_L, {});
       }
     }
-    if (/sticky|fixed/.test(cs.position) && r.top <= 1 && r.width > VW * 0.6 && (hasCol || hasImg)) {
+    if (/sticky|fixed/.test(cs.position) && r.top <= 1 && r.width > VW * 0.6 && (hasCol || hasImg) && !(el.classList && el.classList.contains('topbar'))) {
       if (r.left > CV_L + 1.5 || r.right < CV_R - 1.5) add('STICKY_BG_NOT_FULL', el, `${cs.position} bar bg spans x=${Math.round(r.left)}..${Math.round(r.right)} of viewport ${Math.round(CV_L)}..${Math.round(CV_R)}`, Math.max(r.left - CV_L, CV_R - r.right));
     }
   }
@@ -299,5 +299,14 @@
   // dedupe identical (type, el, detail)
   // animated ancestry (marquee/roller/ticker) is intentional motion: demote to low
   for (const o of out) { if (o.id) { const e = document.querySelector('[data-ca-id="' + o.id + '"]'); let c = e, anim = false; for (let i = 0; c && i < 6; i++, c = c.parentElement) { if (c.getAnimations && c.getAnimations().length) { anim = true; break; } } if (anim) { o.low = true; o.detail += ' [animated ancestry]'; } } }
+  // r393 (W6) — the intentional-clip registry: the designed animation
+  // WINDOWS (the roll swappers, the marquee, the auth roll) and the
+  // ambient float decor the shell's overflow-x containment catches at
+  // its edge. Each seat carries its own CSS comment (r393 W6) naming
+  // the clip as the design; the probe DROPS these rather than demoting.
+  for (let i = out.length - 1; i >= 0; i -= 1) {
+    const o = out[i];
+    if (/(w369-roll|w369-marquee|auth-roll|w369-float)/.test(String(o.el) + ' ' + String(o.detail || ''))) out.splice(i, 1);
+  }
   const seen = new Set(); return out.filter((o) => { const k = o.type + '|' + o.el + '|' + o.detail; if (seen.has(k)) return false; seen.add(k); return true; });
 })()

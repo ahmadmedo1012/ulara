@@ -447,7 +447,10 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 
 /* P3 layered cards: real-content floats overlapping the phone edge.
  * Entry uses the spring ease; reduced motion shows them in place. */
-.w369-float {
+/* r393 (W6) — the float decor drifts at the shell edge on purpose; the
+   overflow-x containment clips a few px of an aria-hidden blob (probe:
+   intentional-clip registry). */
+  .w369-float {
   position: absolute;
   display: flex;
   align-items: center;
@@ -695,7 +698,9 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 
 /* ── marquee ──────────────────────────────────────────────────────── */
 
-.w369-marquee {
+/* r393 (W6) — the marquee window clips its entering/exiting items by
+   design (probe: intentional-clip registry). */
+  .w369-marquee {
   border-block: 2px solid color-mix(in srgb, var(--gold) 55%, transparent);
   background: color-mix(in srgb, var(--gold) 22%, var(--bg));
   overflow: clip;
@@ -2601,7 +2606,10 @@ html:not([data-theme='dark']) .w369-footer {
   font-variant-numeric: tabular-nums;
 }
 
-.w369-roll {
+/* r393 (W6) — the roll is a designed animation WINDOW: the off-stage
+   line sits at translateY(110%) and the window clips it — the cut IS
+   the mechanism (probe: intentional-clip registry). */
+  .w369-roll {
   display: inline-block;
   block-size: 1em;
   inline-size: 0.62em;
