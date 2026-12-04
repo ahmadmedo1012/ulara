@@ -1464,7 +1464,7 @@ export function ShowcaseBand() {
           </button>
         </div>
 
-        <div className="w369-two-phones" data-role={role}>
+        <div className="w369-two-phones gfx-arch-plate" data-role={role}>
           <div className="w369-phone w369-phone-back" aria-hidden={role === 'student'}>
             <div className="w369-phone-screen">
               <div className="w369-mini-head">
@@ -1645,7 +1645,7 @@ export function CarouselBand() {
             ))}
           </ul>
         </div>
-        <div className="w369-slide-screen" data-screen={slide.screen} aria-hidden="true">
+        <div className="w369-slide-screen gfx-arch-plate" data-screen={slide.screen} aria-hidden="true">
           {/* the neighbours peek out behind, tilted: the reference's fan of screens */}
           {([-1, 1] as const).map((d) => {
             const nb = SLIDES[(i + d + total) % total] ?? FIRST_SLIDE;

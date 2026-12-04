@@ -87,6 +87,11 @@
    * shorthand tuple and is invalid on a single logical corner property */
   --shape-arch-corner: 50% 64%;
   --shape-lens: 100% 0 100% 0;
+  /* the lens as a per-corner value (h = v = 100%): like the arch pair above,
+   * the shorthand tuple is invalid on a single logical corner property — and
+   * the lens is diagonal-directional, so its rounded pair MUST ride logical
+   * corners to mirror under RTL (the shape system's RTL law). */
+  --shape-lens-corner: 100%;
   --shape-octagram: polygon(50% 0%, 61% 18%, 82% 18%, 82% 39%, 100% 50%, 82% 61%, 82% 82%, 61% 82%, 50% 100%, 39% 82%, 18% 82%, 18% 61%, 0% 50%, 18% 39%, 18% 18%, 39% 18%);
   --gfx-seam-rule: linear-gradient(90deg, transparent, color-mix(in oklch, var(--text) 14%, transparent) 12%, color-mix(in oklch, var(--text) 14%, transparent) 88%, transparent);
   --gfx-seam-wave: radial-gradient(56% 100% at 50% 0%, transparent 58%, color-mix(in oklch, var(--text) 9%, transparent) 59%, transparent 61%);
@@ -155,7 +160,10 @@
 /* ═══ signature shapes ════════════════════════════════════════════ */
 
 .gfx-shape-arch { border-start-start-radius: var(--shape-arch-corner); border-start-end-radius: var(--shape-arch-corner); }
-.gfx-shape-lens { border-radius: var(--shape-lens); }
+.gfx-shape-lens {
+  border-start-start-radius: var(--shape-lens-corner);
+  border-end-end-radius: var(--shape-lens-corner);
+}
 .gfx-shape-blob-a { border-radius: var(--shape-blob-a); }
 .gfx-shape-blob-b { border-radius: var(--shape-blob-b); }
 .gfx-shape-octagram { clip-path: var(--shape-octagram); }

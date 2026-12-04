@@ -13,7 +13,7 @@ with CSS primitives + token math, so it is reproducible, themeable and RTL-safe.
 |---|---|---|
 | `--shape-blob-a` / `--shape-blob-b` | 8-value `border-radius` (4 corner radii × 2 axes) forming a continuous-corner organic blob. Values chosen on the house corner ladder scale, not sampled from any source. | A blob is defined by a radius tuple, not a drawn outline — it scales to any box and re-flows under RTL without mirroring math. |
 | `--shape-arch` | Top-only arch via logical `border-start-start-radius` / `border-start-end-radius` set to the `50%/64%` arch tuple. | Logical properties make the arch RTL-correct automatically; the proportions are our own (64% rise). |
-| `--shape-lens` | The pointed-lens radius tuple `100% 0 100% 0` — two opposing full corners. | A pure geometry primitive (vesica-style) expressed as a radius, not a path. |
+| `--shape-lens` | The pointed-lens radius tuple `100% 0 100% 0` — two opposing full corners. The per-corner split `--shape-lens-corner: 100%` lets the seat ride logical corners (`border-start-start-radius` / `border-end-end-radius`), so the diagonal-directional pair mirrors under RTL instead of staying physical. | A pure geometry primitive (vesica-style) expressed as a radius, not a path; the RTL mirror is done with logical corner properties, not a duplicated rule. |
 | `--shape-octagram` | A 16-point `clip-path: polygon(...)` whose vertex percentages derive from the house corner ladder (45° interlace of two squares). | Constructed from the system's own corner geometry (an 8-point star from two 45°-rotated squares), not copied from any motif. |
 
 ## Pattern & texture library (5 original tiles, seamless by construction)
@@ -27,7 +27,6 @@ with CSS primitives + token math, so it is reproducible, themeable and RTL-safe.
 | `--pattern-arabesque` | `conic-gradient(from 45deg at 50% 50%, …)` — an 8-point octagram lattice whose 45° interlace is derived from the house corner ladder (same construction as `--shape-octagram`). | An arabesque-geometric motif derived from OUR OWN geometry, not lifted from any historical or third-party pattern. |
 
 ## Gradient / light / elevation (OKLCH, one light direction)
-
 - `--grad-*` recipes interpolate every stop through `color-mix(in oklch, …)` — no
   stop is a copied colour ramp; the hues are the ULARA ink/amber/paper tokens.
 - `--glow-amber` / `--halo-lavender` / `--spot-royal` are `radial-gradient(closest-side, …)`
@@ -86,3 +85,20 @@ below, tinted by the lavender/peach ramp and ringed by a 1px token hairline; `::
 `--pattern-dot` lattice under a radial mask. Both sit behind the phone demo only. The earlier
 `--shape-arch` 8-value tuple stays for reference but is not valid on a single corner property, so
 `.gfx-shape-arch` now uses the pair.
+
+## Landing S3 application (shape/shadow polish — showcase · carousel · principles · roles)
+
+- The two illustration stages (`.w369-two-phones`, `.w369-slide-screen`) stand on the shared
+  `.gfx-arch-plate` seat — the same original arch construction as the hero depth plane
+  (arch top corners + plate rung bottom, lavender→peach field re-authored on dark). The
+  carousel's tilted ghost fan deliberately stays outside the plate: the live screen stands in
+  the alcove, the neighbours peek around it.
+- The hand-off step ordinals (01–04) take the house **octagram seal** as a decorative
+  pseudo-element behind the digits (never a clip on the text box — numerals are never cut),
+  matching the app sheet's install-step seal family.
+- Principles/audiences medallions wear the signature **blob** (organic, non-directional,
+  alternating `blob-a`/`blob-b` across the grid); the roles medallions wear the **lens**
+  (diagonal-directional → logical corners → RTL-mirrored).
+- Every card/plate corner resolves through the `--shape-r-*` ladder; every elevation through
+  `--gfx-shadow-1..3` (one light direction; dark re-seats on the same tokens — designed, not
+  inverted).

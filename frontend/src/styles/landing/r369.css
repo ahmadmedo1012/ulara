@@ -1265,7 +1265,11 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   place-items: center;
   inline-size: 48px;
   block-size: 48px;
-  border-radius: var(--r-full);
+  /* r389A S3 · the signature lens (pointed leaf). It is diagonal-
+   * directional, so the rounded pair rides LOGICAL corners and mirrors
+   * under RTL — the shape system's RTL law (see --shape-lens-corner). */
+  border-start-start-radius: var(--shape-lens-corner);
+  border-end-end-radius: var(--shape-lens-corner);
   background: var(--accent-soft);
   color: var(--accent);
   margin-block-end: var(--sp-2);
@@ -2747,12 +2751,34 @@ html:not([data-theme='dark']) .w369-footer {
   border: 1px solid var(--border);
 }
 .w369-step-n {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  inline-size: 52px;
+  block-size: 52px;
   font-family: var(--font-display);
   font-weight: var(--fw-black);
   font-size: var(--fs-h3);
-  line-height: var(--lh-snug);
+  line-height: 1;
   color: var(--gold-ink);
   font-variant-numeric: tabular-nums;
+}
+/* r389A S3 · the ordinal seals take the house octagram — the same seal
+ * family as the app sheet's install-step seals. The star is a DECORATIVE
+ * pseudo behind the digits (never a clip on the text box: the numerals
+ * must never be cut), tinted from the amber ramp step over the card
+ * surface, silent under forced-colors. */
+.w369-step-n::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--shape-octagram);
+  background: color-mix(in srgb, var(--gold) 20%, var(--surface));
+}
+@media (forced-colors: active) {
+  .w369-step-n::before { display: none; }
 }
 .w369-step b { font-size: var(--fs-body); }
 .w369-step > span:last-child { font-size: var(--fs-sm); color: var(--text-secondary); line-height: var(--lh-snug); }
@@ -2786,6 +2812,8 @@ html:not([data-theme='dark']) .w369-footer {
 
 .w369-two-phones {
   position: relative;
+  /* isolate so the arch plate's z-behind layer stays inside the stage */
+  isolation: isolate;
   display: flex;
   align-items: start;
   justify-content: center;
@@ -2897,6 +2925,19 @@ html:not([data-theme='dark']) .w369-footer {
 
 .w369-slide-screen { display: grid; place-items: center; position: relative; isolation: isolate; }
 .w369-slide-screen > .w369-phone-main { position: relative; z-index: 1; }
+/* r389A S3 · the two illustration stages stand on the house arch plate
+ * (.gfx-arch-plate: arch top corners + plate rung bottom, the
+ * lavender→peach field re-authored on dark, forced-colors silent).
+ * The seats set only their own inset-block/inline here; the carousel's
+ * ghost fan stays OUTSIDE the plate — the live screen stands in the
+ * alcove, the neighbours peek around it. */
+.w369-two-phones.gfx-arch-plate::before {
+  inset-block: calc(var(--sp-3) * -1) calc(var(--sp-5) * -1);
+}
+.w369-slide-screen.gfx-arch-plate::before {
+  inset-block: calc(var(--sp-6) * -1) calc(var(--sp-4) * -1);
+  inset-inline: calc(var(--sp-8) * -1);
+}
 /* the fan: previous and next screens sit behind the live one, tilted and dimmed */
 .w369-phone-ghost {
   position: absolute;
@@ -2957,9 +2998,15 @@ html:not([data-theme='dark']) .w369-footer {
   place-items: center;
   inline-size: 38px;
   block-size: 38px;
-  border-radius: var(--r-md);
+  /* r389A S3 · the medallion wears the signature blob (organic,
+   * non-directional — no RTL mirror) */
+  border-radius: var(--shape-blob-a);
   background: color-mix(in srgb, var(--gold) 16%, var(--surface));
   color: var(--gold-ink);
+}
+.w369-principle:nth-child(even) .w369-principle-ico,
+.w369-audience:nth-child(even) .w369-audience-ico {
+  border-radius: var(--shape-blob-b);
 }
 
 .w369-trust {
