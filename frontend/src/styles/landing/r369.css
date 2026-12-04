@@ -119,7 +119,9 @@
 
 .w369-lead {
   font-size: var(--fs-body-lg);
-  line-height: var(--lh-snug);
+  /* r390 — AGENTS §6 Arabic floor max(dsLh, 1.35×fs): the 1.26 rung
+     clipped multi-line Arabic lead copy (shoot.mjs tightLeading ×1). */
+  line-height: max(var(--lh-snug), 1.35);
   color: var(--text-secondary);
   max-inline-size: 46ch;
   margin: var(--sp-6) 0 0;
@@ -2830,7 +2832,7 @@ html:not([data-theme='dark']) .w369-footer {
   .w369-step-n::before { display: none; }
 }
 .w369-step b { font-size: var(--fs-body); }
-.w369-step > span:last-child { font-size: var(--fs-sm); color: var(--text-secondary); line-height: var(--lh-snug); }
+.w369-step > span:last-child { font-size: var(--fs-sm); color: var(--text-secondary); line-height: max(var(--lh-snug), 1.35); /* r390 — Arabic floor */ }
 
 .w369-two { margin-block-start: var(--sp-7); }
 
@@ -3940,7 +3942,7 @@ html:not([data-theme='dark']) .w369-footer {
   .w369-hero-copy .w369-h1 { margin-block-end: var(--sp-3); }
   .w369-hero-copy .w369-lead {
     font-size: var(--fs-sm);
-    line-height: var(--lh-snug);
+    line-height: max(var(--lh-snug), 1.35); /* r390 — Arabic floor */
     margin-block-end: 0;
   }
   .w369-hero-actions {
