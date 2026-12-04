@@ -761,6 +761,9 @@ router.post(
 router.post(
   '/:id/reset-link',
   requireRole(Role.ADMIN, Role.OWNER),
+  // r393 B3: mints a live password-reset credential for another account —
+  // a per-actor bound limits abuse of a compromised admin session.
+  createRouteLimiter({ windowMs: 60_000, max: 10 }),
   async (req, res, next) => {
     try {
       const { mintResetTokenForUser } = await import('../../modules/auth/password-reset.service.js');

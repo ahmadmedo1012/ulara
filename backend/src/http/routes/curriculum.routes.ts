@@ -6,6 +6,7 @@ import { logger } from '../../logger.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../validate.js';
+import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { AppError } from '../../lib/errors.js';
 import {
   detectTranscriptFormat,
@@ -751,9 +752,14 @@ router.delete(
 
 const sttDebounceMs = 1500; // the status poll's friendliness floor (UI hint only)
 
+const sttGenerateLimiter = createRouteLimiter({ max: 6 });
+
 router.post(
   '/lectures/:id/transcript/generate',
   requireRole(Role.TEACHER, Role.ADMIN, Role.OWNER),
+  // r393 B3: each accepted call starts a paid external STT job — bound
+  // the per-user rate (the QUEUED/RUNNING guard only stops same-lecture repeats).
+  sttGenerateLimiter,
   async (req, res, next) => {
     try {
       const lectureId = req.params.id!;
