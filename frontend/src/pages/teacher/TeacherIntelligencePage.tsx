@@ -23,6 +23,7 @@ import { Badge, UserAvatar, Tabs } from '../../components/primitives';
 import { SheetSection, KpiBand } from '../../components/patterns';
 import { DetailSkeleton, ErrorState, EmptyState, ListSkeleton, Skeleton } from '../../components/primitives/States';
 import { Icon } from '../../components/Icon';
+import { PageGlyph } from '../../components/primitives/PageGlyph';
 import { EmojiIcon } from '../../components/EmojiIcon';
 import { CurriculumAuthoringPanel } from '../../components/curriculum';
 import { useAuthStore } from '../../stores/auth.store';
@@ -95,9 +96,7 @@ export default function TeacherIntelligencePage() {
     <div className="hr-scope">
     <div className="page">
       <header className="page-header">
-        <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
-          <Icon icon={Brain} size={24} />
-        </span>
+        <PageGlyph icon={Brain} />
         <div className="page-title-block">
           <span className="hr-brow">عضو هيئة التدريس · تحليل لحظي</span>
           <h1 className="page-title">الذكاء الأكاديمي</h1>
@@ -403,9 +402,7 @@ export function TeacherOfferingDetailPage() {
           العودة إلى كل مقرّراتي
         </Link>
         <header className="page-header">
-          <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
-            <Icon icon={Brain} size={24} />
-          </span>
+          <PageGlyph icon={Brain} />
           <div className="page-title-block">
             <h1 className="page-title">الذكاء الأكاديمي</h1>
           </div>
@@ -428,9 +425,7 @@ export function TeacherOfferingDetailPage() {
           العودة إلى كل مقرّراتي
         </Link>
         <header className="page-header">
-          <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
-            <Icon icon={Brain} size={24} />
-          </span>
+          <PageGlyph icon={Brain} />
           <div className="page-title-block">
             <h1 className="page-title">الذكاء الأكاديمي</h1>
           </div>

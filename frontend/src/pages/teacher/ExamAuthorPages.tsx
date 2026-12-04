@@ -60,6 +60,7 @@ import {
   PermissionDeniedState,
 } from '../../components/primitives/States';
 import { Icon } from '../../components/Icon';
+import { PageGlyph } from '../../components/primitives/PageGlyph';
 import { EmojiIcon } from '../../components/EmojiIcon';
 import { Modal } from '../../components/overlays/Modal';
 import { ConfirmDialog } from '../../components/owner/ConfirmDialog';
@@ -623,9 +624,7 @@ export default function ExamAuthoringPage() {
     <div className="hr-scope">
       <div className="page">
         <header className="page-header">
-          <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
-            <Icon icon={FileQuestion} size={24} />
-          </span>
+          <PageGlyph icon={FileQuestion} />
           <div className="page-title-block">
             {/* R305 DS — the workflow brow: the exam lifecycle opens
                 every authoring surface with its stage strip. */}

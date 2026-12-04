@@ -24,6 +24,7 @@ import { SheetSection, KpiBand } from '../../components/patterns';
 import { ErrorState, Skeleton, EmptyState } from '../../components/primitives/States';
 import { useDiscardGuard } from '../../components/curriculum/AuthoringModal';
 import { Icon } from '../../components/Icon';
+import { PageGlyph } from '../../components/primitives/PageGlyph';
 import { EmojiIcon } from '../../components/EmojiIcon';
 import '../../styles/owner.css'; // ConfirmDialog surfaces via the discard guard (D11 css split, 12-15)
 import '../../styles/student/map-live.css'; // .live-chip / .live-dot (shared with the student LivePage)
@@ -167,9 +168,7 @@ export default function TeacherLivePage() {
     <div className="hr-scope">
     <div className="page">
       <header className="page-header">
-        <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
-          <Icon icon={Play} size={24} />
-        </span>
+        <PageGlyph icon={Play} />
         <div className="page-title-block">
           <span className="hr-brow">عضو هيئة التدريس · التعليم المتزامن</span>
           <h1 className="page-title">إدارة البث المباشر</h1>
