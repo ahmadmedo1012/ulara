@@ -52,15 +52,15 @@ graded (verified at discrete scroll steps and frame probes, not a full video pas
 | B0-2 | amber chip contrast ≥ 4.5:1 | `span.w369-chip.w369-chip-amber` «اليوم» / «الإتقان الموثَّق»: **6.99:1** light (fg `rgb(107,71,8)` on `rgb(252,233,206)`), **6.33:1** dark — at 13 px/600. Same pair at 390/768/1440. Other small chips: soft chip 4.99:1 light / 9.59 dark, wallet-note chips 4.99:1, phone-stars 14.41 light / 10.08 dark, today-earn 6.10/9.06 — all ≥ 4.5. (Round-0 fail was 4.00:1.) | **PASS** |
 | B0-3 | lh floor `max(dsLh, 1.35×fs)` on multi-line body | The 6 originally flagged blocks pass: `p.w369-lead` hero **1.36** (27.2/20 px @1440) / **1.35** (17.55/13 @390), CTA lead 1.36/1.35, mockup spans ≥1.35. BUT 3 more multi-line body blocks remain at **1.26** (hero 2×2 feature cells, 13 px) and display h1 runs **1.02** (h2 1.12–1.16). shoot.mjs tightLeading lint = 0 (it scopes «正文» only). | **PARTIAL** |
 | B0-4 | section pill «القسم N من 6» matches the band numeral | Label↔numeral: **0 mismatches / 51** positions @1440, **1** boundary wobble / 65 @390 (scrollY 4180: label 3, band 04 centre), **0 / 52** @768 — the round-0 one-screen lag is gone. BUT the **dots** disagree with the label over most of the scroll (23–27 drifted positions per size; e.g. «القسم 6 من 6» + 2/6 pips) and the footer state flashes «القسم 2 من 6» beside the 6/6 tally. Acceptance said "label, dots and band number agree at every scroll position". | **PARTIAL** |
-| UX-5a | ratio chips «12 / 30» (and «18 / 18») render in correct order in RTL | `.w369-goal-num` «0 / 25»→«25 / 25» and `.w369-wallet-num` «0 / 18»→«18 / 18»: `<bdi dir="ltr">`, visual order correct at 390/768/1440. `.w369-float-a b` «12 / 30» **still bare `<b>`** (index.tsx:629) → visual «30 / 12» @1440 (the hero float card; hidden ≤768). `.w369-levels-idx` «المحطة 7 / 20» → «20 / 7» (crop `w369levels-1440-light.png`), `.w369-srail-read` same pattern. | **FAIL (2 of 5 spots fixed)** |
-| UX-5b | entrance leaves text fully legible quickly | Fresh load 390/1440: `div.mdk-splash` opaque paper (`rgb(251,246,236)`, z 800, full-screen) covers the hero **0→~1.98 s**, fades 250 ms → first legible ≈**2.25 s** (frames `entr-1440-t1200.png` shows the beat; `entr-1440-t2200.png` the reveal). The washed 40 %-legible reveal IS gone (h1/lead effective opacity 1.0 at reveal). B0-11 acceptance «≈1.2 s» not met on a full load. | **FAIL as written** (washed-reveal sub-item PASS) |
+| UX-5a | ratio chips «12 / 30» (and «18 / 18») render in correct order in RTL | `.w369-goal-num` «0 / 25»→«25 / 25» and `.w369-wallet-num` «0 / 18»→«18 / 18»: `<bdi dir="ltr">`, visual order correct at 390/768/1440. `.w369-float-a b` «12 / 30» **still bare `<b>`** (index.tsx:629) → visual «30 / 12» @1440 (the hero float card; hidden ≤768). `.w369-levels-idx` «المحطة 7 / 20» → «20 / 7» (crop `w369levels-1440-light.webp`), `.w369-srail-read` same pattern. | **FAIL (2 of 5 spots fixed)** |
+| UX-5b | entrance leaves text fully legible quickly | Fresh load 390/1440: `div.mdk-splash` opaque paper (`rgb(251,246,236)`, z 800, full-screen) covers the hero **0→~1.98 s**, fades 250 ms → first legible ≈**2.25 s** (frames `entr-1440-t1200.webp` shows the beat; `entr-1440-t2200.webp` the reveal). The washed 40 %-legible reveal IS gone (h1/lead effective opacity 1.0 at reveal). B0-11 acceptance «≈1.2 s» not met on a full load. | **FAIL as written** (washed-reveal sub-item PASS) |
 | UX-5c | demo rows clickable at rest | `button.w369-task` (700×69 @1440): after 1.5 s settle, click toggles `aria-pressed` true→false→true at 390 and 1440. (A click issued during the scroll choreography is still swallowed — same residual as round 0.) | **PASS at rest** |
 | B0-5 | box-in-box: hero demo (today/wallet) + levels stage | `.w369-task` rows now `border: 0; background: transparent` (states ride tints) — the 5-in-1 and 3-in-1 nested frames are gone. Remaining framed-in-framed pairs are UI atoms only (icon chips `w369-task-ico`, progress pips, tier chip inside the levels stage, badge-in-button) plus the device mockup's own screen rows. Wallet demo columns un-framed. | **PASS** (atoms/device art only) |
 | (bonus) | 200 % text zoom / overflow | `scrollWidth == clientWidth` at 320/390/768/1440 × light/dark × zoom 1/2 (16/16); zero interactive targets < 24 px; login/registration honest; funnel contract test `landing-funnel.test.tsx` 11/11. | PASS |
 
 ## 1. Three-second test & candidate check (done first)
 
-480 px thumb (`thumb-hero-480b.png`) and text-masked thumb (`thumb-masked-480.png`):
+480 px thumb (`thumb-hero-480b.webp`) and text-masked thumb (`thumb-masked-480.webp`):
 reads as a **2026 Arabic-first university-SaaS landing** — warm paper field, one huge
 Arabic display headline with the gold second line + amber hand-swash, a live product
 stage carrying academic data («الأحد · 24 نوفمبر», «نقطة إتقان اليوم»), one dark pill
@@ -101,8 +101,8 @@ one generic-SaaS-flavoured element on the screen.
 **问题 1 — MEDIUM (content consistency / bidi) — ratio chips still in three grammars.**
 Route `/`, RTL, all themes. Measured visual order (per-glyph Range reconstruction):
 `.w369-float-a b` logical «12 / 30» renders «30 / 12» (1440 hero float card, crop
-`hero-1440-light-settled.png`); `.w369-levels-idx` logical «المحطة 7 / 20» renders
-«المحطة 20 / 7» (crop `w369levels-1440-light.png`); `.w369-srail-read` same bare-`<b>`
+`hero-1440-light-settled.webp`); `.w369-levels-idx` logical «المحطة 7 / 20» renders
+«المحطة 20 / 7» (crop `w369levels-1440-light.webp`); `.w369-srail-read` same bare-`<b>`
 pattern (index.tsx:715). Meanwhile `.w369-goal-num` / `.w369-wallet-num` ride
 `<bdi dir="ltr">` and the band headers use «من» phrasing («المحطة 7 من 20»). Suspected
 cause: the B0-fix batch converted 2 of 5 instances (index.tsx:805, 1240) and missed
@@ -169,7 +169,7 @@ walk pass; reliable at rest). Target: queue or accept input during scrub.
 
 1. **Land `/`** (first-time context): brand beat 0→2.25 s (问题 3), then hero.
 2. **3-second comprehension**: headline «جامعة تعمل في نظام واحد» + product stage +
-   CTA read as "university platform, one system" ✓ (mobile shot `hero-390-light-settled.png`).
+   CTA read as "university platform, one system" ✓ (mobile shot `hero-390-light-settled.webp`).
 3. **Primary action**: «أنشئ حسابك الجامعي» is **above the fold without scrolling at
    390** (box 269×44 at y=259) and at 1440 (274×54) ✓. Funnel contract: `landing-funnel.test.tsx` 11/11 (5 register CTAs + 5 login affordances) ✓.
 4. **Tap CTA → `/auth/register`** ✓. Step 1 «من أنت؟» role picker ([01] طالب / [02]
@@ -207,7 +207,7 @@ Friction recorded:
 | D3 | Latin `[01]`/`[02]` bracket indices in Arabic role cards | `/auth/register` (walk) | minor voice deviation (B0-12 residual) |
 | — | Warm paper `rgb(251,246,236)`, ink `rgb(30,26,60)`, gold-ink headline second line + amber swash (the one signal), 22 px-family radii, pill buttons, duotone Lucide glyphs, academic calm (no game vocabulary), Arabic-first RTL | `/` | **compliant** |
 | — | Mascot only in empty/error states; honest demo copy («عرض توضيحي للواجهة — لا يعرض بيانات طالب حقيقي») | `/` | **compliant** (count in 问题 5) |
-| — | Dark parity: full — cream-on-navy headline, gold line retained, mockups re-toned (`dark-thumb-720.png`) | `/` | **compliant** |
+| — | Dark parity: full — cream-on-navy headline, gold line retained, mockups re-toned (`dark-thumb-720.webp`) | `/` | **compliant** |
 
 ## 保留 (don't sand these flat)
 

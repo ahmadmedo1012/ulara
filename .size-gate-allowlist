@@ -30,3 +30,12 @@ frontend/tests/audit/surface-baseline.json
 docs/redesign/r369/measure/desktop-full.png
 docs/redesign/r369/measure/phone-full.png
 docs/redesign/r369/evidence/r369-tablet.png
+
+# r391 — ui-ux-pro-max skill catalogs. Both are third-party dataset provenance
+# (font catalogue + the upstream icon set index) referenced by the skill's
+# catalog-summary.json / data-provenance.json, NOT loaded at runtime by
+# search.py (which reads the curated CSVs). They ship with the skill and are
+# kept verbatim so its licence/provenance record stays intact; gz-compressing
+# them would break the skill's own consistency checks.
+.agents/skills/ui-ux-pro-max/data/google-fonts.csv
+.agents/skills/ui-ux-pro-max/data/phosphor-icons-upstream.json
