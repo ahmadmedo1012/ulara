@@ -1,0 +1,283 @@
+[
+  {
+    "w": 390,
+    "step": "land",
+    "t": 3329,
+    "url": "http://localhost:5392/"
+  },
+  {
+    "w": 390,
+    "step": "funnel-census",
+    "registerCount": 5,
+    "loginCount": 4,
+    "register": [
+      "أنشئ حسابك → /auth/register",
+      "أنشئ حسابك الجامعي → /auth/register",
+      "لديك حساب؟ تسجيل الدخول → /auth",
+      "أنشئ حسابك الجامعي → /auth/register",
+      "أنشئ حسابك → /auth/register"
+    ],
+    "login": [
+      "تسجيل الدخول → /auth",
+      "لديك حساب؟ تسجيل الدخول → /auth",
+      "تسجيل الدخول → /auth",
+      "تسجيل الدخول → /auth"
+    ]
+  },
+  {
+    "w": 390,
+    "step": "hero-cta-found",
+    "visible": true,
+    "box": {
+      "x": 101,
+      "y": 259,
+      "w": 269,
+      "h": 44
+    }
+  },
+  {
+    "w": 390,
+    "step": "after-hero-cta",
+    "url": "http://localhost:5392/auth/register"
+  },
+  {
+    "w": 390,
+    "step": "register-form",
+    "inputs": [
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "فاتح",
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "داكن",
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "تلقائي",
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "فتح القائمة",
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "[01]طالبمقيَّد في كلّية جامعية",
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "[02]عضو هيئة تدريسأستاذ قسم",
+        "disabled": false
+      }
+    ],
+    "headings": [
+      "من أنت؟"
+    ],
+    "steps": [
+      "1نوع الحساب2البيانات",
+      "1نوع الحساب",
+      "1",
+      "2البيانات",
+      "2",
+      "(إنشاء حساب)من أنت؟اختر نوع ال"
+    ]
+  },
+  {
+    "w": 390,
+    "step": "role-picked",
+    "text": "[01]طالبمقيَّد في كل"
+  },
+  {
+    "w": 390,
+    "step": "submit-filled",
+    "url": "http://localhost:5392/auth/register",
+    "messages": [
+      "مطلوب",
+      "قوة كلمة المرور: قوية",
+      "مطلوب",
+      "اختر المؤسسة",
+      "اختر الكلّيّة",
+      "اختر القسم"
+    ]
+  },
+  {
+    "w": 390,
+    "step": "login-path",
+    "url": "http://localhost:5392/auth/register"
+  },
+  {
+    "w": 390,
+    "step": "login-wrong-password",
+    "url": "http://localhost:5392/auth/register",
+    "messages": [
+      "مطلوب",
+      "قوة كلمة المرور: قوية",
+      "مطلوب",
+      "اختر المؤسسة",
+      "اختر الكلّيّة",
+      "اختر القسم"
+    ]
+  },
+  {
+    "w": 390,
+    "step": "console-errors",
+    "errors": []
+  },
+  {
+    "w": 1440,
+    "step": "land",
+    "t": 3329,
+    "url": "http://localhost:5392/"
+  },
+  {
+    "w": 1440,
+    "step": "funnel-census",
+    "registerCount": 5,
+    "loginCount": 4,
+    "register": [
+      "أنشئ حسابك → /auth/register",
+      "أنشئ حسابك الجامعي → /auth/register",
+      "لديك حساب؟ تسجيل الدخول → /auth",
+      "أنشئ حسابك الجامعي → /auth/register",
+      "أنشئ حسابك → /auth/register"
+    ],
+    "login": [
+      "تسجيل الدخول → /auth",
+      "لديك حساب؟ تسجيل الدخول → /auth",
+      "تسجيل الدخول → /auth",
+      "تسجيل الدخول → /auth"
+    ]
+  },
+  {
+    "w": 1440,
+    "step": "hero-cta-found",
+    "visible": true,
+    "box": {
+      "x": 1066,
+      "y": 509,
+      "w": 274,
+      "h": 54
+    }
+  },
+  {
+    "w": 1440,
+    "step": "after-hero-cta",
+    "url": "http://localhost:5392/auth/register"
+  },
+  {
+    "w": 1440,
+    "step": "register-form",
+    "inputs": [
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "فاتح",
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "داكن",
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "تلقائي",
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "فتح القائمة",
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "[01]طالبمقيَّد في كلّية جامعية",
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "type": "button",
+        "name": "",
+        "ph": "",
+        "label": "[02]عضو هيئة تدريسأستاذ قسم",
+        "disabled": false
+      }
+    ],
+    "headings": [
+      "من أنت؟"
+    ],
+    "steps": [
+      "1نوع الحساب2البيانات",
+      "1نوع الحساب",
+      "1",
+      "2البيانات",
+      "2",
+      "(إنشاء حساب)من أنت؟اختر نوع ال"
+    ]
+  },
+  {
+    "w": 1440,
+    "step": "role-picked",
+    "text": "[01]طالبمقيَّد في كل"
+  },
+  {
+    "w": 1440,
+    "step": "submit-filled",
+    "url": "http://localhost:5392/auth/register",
+    "messages": [
+      "مطلوب",
+      "قوة كلمة المرور: قوية",
+      "مطلوب",
+      "اختر المؤسسة",
+      "اختر الكلّيّة",
+      "اختر القسم"
+    ]
+  },
+  {
+    "w": 1440,
+    "step": "login-path",
+    "url": "http://localhost:5392/auth"
+  },
+  {
+    "w": 1440,
+    "step": "console-errors",
+    "errors": []
+  }
+]

@@ -20,6 +20,31 @@ v1.23.0 @672ae44, ui-ux-pro-max v2.15.0 @eceaaca) — see
 
 ## Cross-lane requests
 
+### Defects from B (round 1)
+
+Round-1 scored review of home `/` (8/10) + fresh visitor→sign-up UX walk; full report
+`docs/redesign/r390/REVIEWS/ROUND1-home.md`, measured evidence in
+`docs/redesign/r390/EVIDENCE/B-round1/` (probe JSONs + crops). Re-verification of the
+round-0 fix list: B0-1 marquee pause **PASS**, B0-2 chip contrast **PASS** (4.00→6.99:1
+light / 6.33 dark), B0-5 box-in-box **PASS** (rows unboxed), B0-3 **PARTIAL**, B0-4
+**PARTIAL**, ratio-bidi item **FAIL (2 of 5 spots)**, entrance item **FAIL as written**.
+
+| # | Sev | Where (route · size · theme) | Defect | Suspected cause | Acceptance |
+|---|---|---|---|---|---|
+| B1-1 | MEDIUM | `/` · 1440 (hero float) + all sizes (levels band) · both | ratio chips in three grammars: `.w369-float-a b` «12 / 30» flips to «30 / 12» (index.tsx:629), `.w369-levels-idx` «المحطة 7 / 20» flips to «20 / 7» (:1409), `.w369-srail-read` «N / 20 محطة» (:715); goal/wallet were fixed with `<bdi dir="ltr">` and headers use «من» | B0 batch converted 2 of 5 instances | one convention (bdi or «من») on every slash ratio |
+| B1-2 | MEDIUM | `/` · 390/768/1440 · both | section pill dots contradict the label most of the scroll («القسم 6 من 6» + 2/6 pips @390/8740; «القسم 2 من 6» at footer beside the «قرأت 6 من 6» tally) | two sources in `w369-jar`: pips = `useScrollProgress`, label = `useActiveSection` (index.tsx:274–288) | dots + label + band numeral agree at every scrollY |
+| B1-3 | MEDIUM | `/` · all · both (full loads) | entrance: opaque `div.mdk-splash` 0→~1.98 s + 250 ms fade covers hero/CTA ≈2.25 s every full load (introGate R313 replay) while LandingPage.tsx documents «once per session»; B0-11's ≈1.2 s acceptance unmet | `SPLASH_MIN_VISIBLE_MS = 1750` + doc/code divergence | content legible ≤1.2 s (beat shortened or revealed under), and doc/code/acceptance tell one story |
+| B1-4 | LOW-MED | `/` · all · both | multi-line body lh floor still breached: 3 hero feature-grid cells 13 px at lh 1.26 (< 1.35×fs); display h1 lh 1.02 below DESIGN.md D1 1.05 | fix batch keyed on the shoot.mjs «正文» lint (scoped to body prose) | all multi-line Arabic body ≥ `max(dsLh, 1.35×fs)`; display ≥ DESIGN.md table |
+| B1-5 | LOW | `/` · all | demo disclaimers unchanged in total: 8 strings (hero 1, today band 2, handoff 1, show carousel 4) | per-slide captions + one band carrying chip+note | ≤1 honest caption per demo zone |
+| B1-6 | LOW | `/` · all | north-star mismatch: `NORTH-STAR/home.md` says «the amber pill «إنشاء حساب»» is the primary action; implemented CTAs are ink/cream pills, amber sits on headline + «قرأت 6» digit | north-star written as aspiration, implementation went ink-CTA | recolour the primary to the amber signal or amend the north-star (one story) |
+| B1-7 | LOW | `/auth`, `/auth/register` · all (UX-walk, outside home scope) | B0-12 not fully cleared: «نسيت كلمة المرور؟» renders amber `rgb(168,98,10)` (links = royal), English placeholder `example@email.com`, Latin `[01]`/`[02]` bracket indices in Arabic role cards | per-page copy without identity/numeral convention | royal link colour; Arabic placeholder; one numeral system |
+
+Score home **8/10** (round 0: 8). Verified clean on `/`: no horizontal overflow
+320–1440 @200 % zoom light+dark (16/16), zero targets <24 px, dark parity full,
+marquee pause control works (aria-pressed + real pause), task rows toggle at rest,
+login/registration errors honest («البريد الإلكتروني أو كلمة المرور غير صحيحة»),
+funnel contract `landing-funnel.test.tsx` 11/11.
+
 ### Defects from B (round 0)
 
 Baseline review of the pre-r390 tree (worktree `wip/r390-B`, measured evidence in

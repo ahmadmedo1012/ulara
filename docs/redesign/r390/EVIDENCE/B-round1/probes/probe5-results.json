@@ -1,0 +1,374 @@
+{
+  "pill768": [
+    {
+      "y": 0,
+      "at": "1",
+      "centerNum": null,
+      "pipsOn": 0
+    },
+    {
+      "y": 460,
+      "at": "1",
+      "centerNum": null,
+      "pipsOn": 0
+    },
+    {
+      "y": 920,
+      "at": "2",
+      "centerNum": "02",
+      "pipsOn": 0
+    },
+    {
+      "y": 1380,
+      "at": "2",
+      "centerNum": "02",
+      "pipsOn": 0
+    },
+    {
+      "y": 1840,
+      "at": "2",
+      "centerNum": "02",
+      "pipsOn": 0
+    },
+    {
+      "y": 2300,
+      "at": "2",
+      "centerNum": "02",
+      "pipsOn": 1
+    },
+    {
+      "y": 2760,
+      "at": "2",
+      "centerNum": "02",
+      "pipsOn": 1
+    },
+    {
+      "y": 3220,
+      "at": "3",
+      "centerNum": "03",
+      "pipsOn": 1
+    },
+    {
+      "y": 3680,
+      "at": "3",
+      "centerNum": "03",
+      "pipsOn": 1
+    },
+    {
+      "y": 4140,
+      "at": "3",
+      "centerNum": "03",
+      "pipsOn": 1
+    },
+    {
+      "y": 4600,
+      "at": "4",
+      "centerNum": "04",
+      "pipsOn": 1
+    },
+    {
+      "y": 5060,
+      "at": "4",
+      "centerNum": "04",
+      "pipsOn": 1
+    },
+    {
+      "y": 5520,
+      "at": "4",
+      "centerNum": "04",
+      "pipsOn": 1
+    },
+    {
+      "y": 5980,
+      "at": "4",
+      "centerNum": "04",
+      "pipsOn": 2
+    },
+    {
+      "y": 6440,
+      "at": "4",
+      "centerNum": "04",
+      "pipsOn": 2
+    },
+    {
+      "y": 6900,
+      "at": "5",
+      "centerNum": "05",
+      "pipsOn": 2
+    },
+    {
+      "y": 7360,
+      "at": "5",
+      "centerNum": "05",
+      "pipsOn": 2
+    },
+    {
+      "y": 7820,
+      "at": "5",
+      "centerNum": "05",
+      "pipsOn": 2
+    },
+    {
+      "y": 8280,
+      "at": "5",
+      "centerNum": "05",
+      "pipsOn": 2
+    },
+    {
+      "y": 8740,
+      "at": "6",
+      "centerNum": "06",
+      "pipsOn": 2
+    },
+    {
+      "y": 9200,
+      "at": "6",
+      "centerNum": "06",
+      "pipsOn": 2
+    },
+    {
+      "y": 9660,
+      "at": "6",
+      "centerNum": "06",
+      "pipsOn": 3
+    },
+    {
+      "y": 10120,
+      "at": "6",
+      "centerNum": "06",
+      "pipsOn": 3
+    },
+    {
+      "y": 10580,
+      "at": "6",
+      "centerNum": "06",
+      "pipsOn": 3
+    },
+    {
+      "y": 11040,
+      "at": "6",
+      "centerNum": "06",
+      "pipsOn": 3
+    },
+    {
+      "y": 11500,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 3
+    },
+    {
+      "y": 11960,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 3
+    },
+    {
+      "y": 12420,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 3
+    },
+    {
+      "y": 12880,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 3
+    },
+    {
+      "y": 13340,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 4
+    },
+    {
+      "y": 13800,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 4
+    },
+    {
+      "y": 14260,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 4
+    },
+    {
+      "y": 14720,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 4
+    },
+    {
+      "y": 15180,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 4
+    },
+    {
+      "y": 15640,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 4
+    },
+    {
+      "y": 16100,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 4
+    },
+    {
+      "y": 16560,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 4
+    },
+    {
+      "y": 17020,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 4
+    },
+    {
+      "y": 17480,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 5
+    },
+    {
+      "y": 17940,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 5
+    },
+    {
+      "y": 18400,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 5
+    },
+    {
+      "y": 18860,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 5
+    },
+    {
+      "y": 19320,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 5
+    },
+    {
+      "y": 19780,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 5
+    },
+    {
+      "y": 20240,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 5
+    },
+    {
+      "y": 20700,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 5
+    },
+    {
+      "y": 21160,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 6
+    },
+    {
+      "y": 21620,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 6
+    },
+    {
+      "y": 22080,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 6
+    },
+    {
+      "y": 22540,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 6
+    },
+    {
+      "y": 22811,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 6
+    },
+    {
+      "y": 22811,
+      "at": "6",
+      "centerNum": null,
+      "pipsOn": 6
+    }
+  ],
+  "ratio768": [
+    {
+      "sel": ".w369-float-a b",
+      "logical": "12 / 30",
+      "visual": null,
+      "note": "no painted rects"
+    },
+    {
+      "sel": ".w369-goal-num",
+      "logical": "25 / 25",
+      "visual": "25 / 25"
+    },
+    {
+      "sel": ".w369-wallet-num",
+      "logical": "18 / 18",
+      "visual": "18 / 18"
+    },
+    {
+      "sel": ".w369-levels-idx",
+      "logical": "المحطة 20 / 20",
+      "visual": "20 / 20 ةطحملا"
+    },
+    {
+      "sel": ".w369-srail-read",
+      "logical": "18 / 18 نقطة",
+      "visual": "18ةطقن 18 / "
+    }
+  ],
+  "login390": [
+    {
+      "step": "link",
+      "count": 1,
+      "visible": true,
+      "url": "http://localhost:5392/auth"
+    },
+    {
+      "step": "no-form",
+      "url": "http://localhost:5392/auth"
+    },
+    {
+      "step": "forgot-link",
+      "color": "rgb(168, 98, 10)",
+      "text": "نسيت كلمة المرور؟"
+    },
+    {
+      "step": "placeholders",
+      "ph": [
+        {
+          "type": "text",
+          "placeholder": "example@email.com"
+        },
+        {
+          "type": "password",
+          "placeholder": "••••••••"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2243 @@
+{
+  "boxinbox": [
+    {
+      "w": 390,
+      "theme": "light",
+      "root": ".w369-today",
+      "framedCount": 17,
+      "pairs": [
+        {
+          "outer": "DIV.w369-today",
+          "inner": "DIV.w369-today-head",
+          "innerText": "اليوم0 من 5 مهامّ+0 نقطة إتقان اليوم"
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today-head",
+          "inner": "SPAN.w369-chip.w369-chip-amber",
+          "innerText": "اليوم"
+        },
+        {
+          "outer": "DIV.w369-today-head",
+          "inner": "SPAN.w369-goal-track",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "theme": "light",
+      "root": ".w369-wallet",
+      "framedCount": 28,
+      "pairs": [
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-chip.w369-chip-amber",
+          "innerText": "الإتقان الموثَّق"
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "BUTTON.w369-btn.w369-btn-small",
+          "innerText": "سجّل نقطة (عرض)"
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "DIV.w369-wallet-note",
+          "innerText": "كيف تُحتسب؟واجب مُسلَّم · 3اختبار مُ"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "واجب مُسلَّم · 3"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "اختبار مُجتاز · 4"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "محاضرة محضورة · 2"
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "theme": "light",
+      "root": ".w369-levels-stage",
+      "framedCount": 2,
+      "pairs": [
+        {
+          "outer": "DIV.w369-levels-stage",
+          "inner": "SPAN.w369-levels-tier",
+          "innerText": "التأسيس"
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "theme": "light",
+      "root": ".w369-levels-grid",
+      "framedCount": 40,
+      "pairs": [
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "theme": "light",
+      "root": ".w369-phone-list",
+      "framedCount": 6,
+      "pairs": [
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "theme": "light",
+      "root": ".w369-phone",
+      "framedCount": 13,
+      "pairs": [
+        {
+          "outer": "DIV.w369-phone",
+          "inner": "SPAN.w369-phone-dot",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-phone",
+          "inner": "DIV.w369-phone-screen",
+          "innerText": "سالأحد · 24 نوفمبرسارة العتيبي · الأ"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "SPAN.w369-phone-avatar",
+          "innerText": "س"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "DIV.w369-phone-stars",
+          "innerText": "24 نقطة إتقان اليوم"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "واجب: تحليل النصّ الأدبييُسلَّم غدًا"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "محاضرة: مدخل إلى الإحصاءالأحد 9:00 ·"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "اختبار قصير: الجبر الخطّيبعد يومين ·"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "SPAN.w369-phone-bar",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-phone-stars",
+          "inner": "SPAN.w369-phone-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "theme": "dark",
+      "root": ".w369-today",
+      "framedCount": 17,
+      "pairs": [
+        {
+          "outer": "DIV.w369-today",
+          "inner": "DIV.w369-today-head",
+          "innerText": "اليوم0 من 5 مهامّ+0 نقطة إتقان اليوم"
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today-head",
+          "inner": "SPAN.w369-chip.w369-chip-amber",
+          "innerText": "اليوم"
+        },
+        {
+          "outer": "DIV.w369-today-head",
+          "inner": "SPAN.w369-goal-track",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "theme": "dark",
+      "root": ".w369-wallet",
+      "framedCount": 28,
+      "pairs": [
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-chip.w369-chip-amber",
+          "innerText": "الإتقان الموثَّق"
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "BUTTON.w369-btn.w369-btn-small",
+          "innerText": "سجّل نقطة (عرض)"
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "DIV.w369-wallet-note",
+          "innerText": "كيف تُحتسب؟واجب مُسلَّم · 3اختبار مُ"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "واجب مُسلَّم · 3"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "اختبار مُجتاز · 4"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "محاضرة محضورة · 2"
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "theme": "dark",
+      "root": ".w369-levels-stage",
+      "framedCount": 2,
+      "pairs": [
+        {
+          "outer": "DIV.w369-levels-stage",
+          "inner": "SPAN.w369-levels-tier",
+          "innerText": "التأسيس"
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "theme": "dark",
+      "root": ".w369-levels-grid",
+      "framedCount": 40,
+      "pairs": [
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "theme": "dark",
+      "root": ".w369-phone-list",
+      "framedCount": 6,
+      "pairs": [
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "theme": "dark",
+      "root": ".w369-phone",
+      "framedCount": 13,
+      "pairs": [
+        {
+          "outer": "DIV.w369-phone",
+          "inner": "SPAN.w369-phone-dot",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-phone",
+          "inner": "DIV.w369-phone-screen",
+          "innerText": "سالأحد · 24 نوفمبرسارة العتيبي · الأ"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "SPAN.w369-phone-avatar",
+          "innerText": "س"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "DIV.w369-phone-stars",
+          "innerText": "24 نقطة إتقان اليوم"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "واجب: تحليل النصّ الأدبييُسلَّم غدًا"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "محاضرة: مدخل إلى الإحصاءالأحد 9:00 ·"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "اختبار قصير: الجبر الخطّيبعد يومين ·"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "SPAN.w369-phone-bar",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-phone-stars",
+          "inner": "SPAN.w369-phone-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "light",
+      "root": ".w369-today",
+      "framedCount": 17,
+      "pairs": [
+        {
+          "outer": "DIV.w369-today",
+          "inner": "DIV.w369-today-head",
+          "innerText": "اليوم0 من 5 مهامّ+0 نقطة إتقان اليوم"
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today-head",
+          "inner": "SPAN.w369-chip.w369-chip-amber",
+          "innerText": "اليوم"
+        },
+        {
+          "outer": "DIV.w369-today-head",
+          "inner": "SPAN.w369-goal-track",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "light",
+      "root": ".w369-wallet",
+      "framedCount": 28,
+      "pairs": [
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-chip.w369-chip-amber",
+          "innerText": "الإتقان الموثَّق"
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "BUTTON.w369-btn.w369-btn-small",
+          "innerText": "سجّل نقطة (عرض)"
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "DIV.w369-wallet-note",
+          "innerText": "كيف تُحتسب؟واجب مُسلَّم · 3اختبار مُ"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "واجب مُسلَّم · 3"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "اختبار مُجتاز · 4"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "محاضرة محضورة · 2"
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "light",
+      "root": ".w369-levels-stage",
+      "framedCount": 2,
+      "pairs": [
+        {
+          "outer": "DIV.w369-levels-stage",
+          "inner": "SPAN.w369-levels-tier",
+          "innerText": "التأسيس"
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "light",
+      "root": ".w369-levels-grid",
+      "framedCount": 40,
+      "pairs": [
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "light",
+      "root": ".w369-phone-list",
+      "framedCount": 6,
+      "pairs": [
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "light",
+      "root": ".w369-phone",
+      "framedCount": 13,
+      "pairs": [
+        {
+          "outer": "DIV.w369-phone",
+          "inner": "SPAN.w369-phone-dot",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-phone",
+          "inner": "DIV.w369-phone-screen",
+          "innerText": "سالأحد · 24 نوفمبرسارة العتيبي · الأ"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "SPAN.w369-phone-avatar",
+          "innerText": "س"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "DIV.w369-phone-stars",
+          "innerText": "24 نقطة إتقان اليوم"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "واجب: تحليل النصّ الأدبييُسلَّم غدًا"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "محاضرة: مدخل إلى الإحصاءالأحد 9:00 ·"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "اختبار قصير: الجبر الخطّيبعد يومين ·"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "SPAN.w369-phone-bar",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-phone-stars",
+          "inner": "SPAN.w369-phone-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "dark",
+      "root": ".w369-today",
+      "framedCount": 17,
+      "pairs": [
+        {
+          "outer": "DIV.w369-today",
+          "inner": "DIV.w369-today-head",
+          "innerText": "اليوم0 من 5 مهامّ+0 نقطة إتقان اليوم"
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today",
+          "inner": "SPAN.w369-task-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-today-head",
+          "inner": "SPAN.w369-chip.w369-chip-amber",
+          "innerText": "اليوم"
+        },
+        {
+          "outer": "DIV.w369-today-head",
+          "inner": "SPAN.w369-goal-track",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        },
+        {
+          "outer": "SPAN.w369-goal-track",
+          "inner": "SPAN.w369-goal-tick",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "dark",
+      "root": ".w369-wallet",
+      "framedCount": 28,
+      "pairs": [
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-chip.w369-chip-amber",
+          "innerText": "الإتقان الموثَّق"
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "BUTTON.w369-btn.w369-btn-small",
+          "innerText": "سجّل نقطة (عرض)"
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-wallet-pip",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "SPAN.w369-reward-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-wallet",
+          "inner": "DIV.w369-wallet-note",
+          "innerText": "كيف تُحتسب؟واجب مُسلَّم · 3اختبار مُ"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "واجب مُسلَّم · 3"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "اختبار مُجتاز · 4"
+        },
+        {
+          "outer": "DIV.w369-wallet-note",
+          "inner": "SPAN.w369-wallet-note-chip",
+          "innerText": "محاضرة محضورة · 2"
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "dark",
+      "root": ".w369-levels-stage",
+      "framedCount": 2,
+      "pairs": [
+        {
+          "outer": "DIV.w369-levels-stage",
+          "inner": "SPAN.w369-levels-tier",
+          "innerText": "التأسيس"
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "dark",
+      "root": ".w369-levels-grid",
+      "framedCount": 40,
+      "pairs": [
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        },
+        {
+          "outer": "BUTTON.w369-level",
+          "inner": "SPAN.w369-level-badge",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "dark",
+      "root": ".w369-phone-list",
+      "framedCount": 6,
+      "pairs": [
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        }
+      ]
+    },
+    {
+      "w": 1440,
+      "theme": "dark",
+      "root": ".w369-phone",
+      "framedCount": 13,
+      "pairs": [
+        {
+          "outer": "DIV.w369-phone",
+          "inner": "SPAN.w369-phone-dot",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-phone",
+          "inner": "DIV.w369-phone-screen",
+          "innerText": "سالأحد · 24 نوفمبرسارة العتيبي · الأ"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "SPAN.w369-phone-avatar",
+          "innerText": "س"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "DIV.w369-phone-stars",
+          "innerText": "24 نقطة إتقان اليوم"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "واجب: تحليل النصّ الأدبييُسلَّم غدًا"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "محاضرة: مدخل إلى الإحصاءالأحد 9:00 ·"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "LI.w369-phone-row",
+          "innerText": "اختبار قصير: الجبر الخطّيبعد يومين ·"
+        },
+        {
+          "outer": "DIV.w369-phone-screen",
+          "inner": "SPAN.w369-phone-bar",
+          "innerText": ""
+        },
+        {
+          "outer": "DIV.w369-phone-stars",
+          "inner": "SPAN.w369-phone-ring",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        },
+        {
+          "outer": "LI.w369-phone-row",
+          "inner": "SPAN.w369-phone-ico",
+          "innerText": ""
+        }
+      ]
+    }
+  ],
+  "splash": [
+    {
+      "w": 1440,
+      "t": 705,
+      "splashEls": [
+        {
+          "cls": "mdk-splash",
+          "op": "1",
+          "disp": "flex",
+          "vis": "visible",
+          "z": "800",
+          "bg": "rgb(251, 246, 236)",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "cls": "[object SVGAnimatedString]",
+          "op": "1",
+          "disp": "block",
+          "vis": "visible",
+          "z": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "w": 96,
+          "h": 96
+        }
+      ],
+      "h1Cover": "DIV.mdk-splash",
+      "shot": "entr-1440-t400.png"
+    },
+    {
+      "w": 1440,
+      "t": 902,
+      "splashEls": [
+        {
+          "cls": "mdk-splash",
+          "op": "1",
+          "disp": "flex",
+          "vis": "visible",
+          "z": "800",
+          "bg": "rgb(251, 246, 236)",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "cls": "[object SVGAnimatedString]",
+          "op": "1",
+          "disp": "block",
+          "vis": "visible",
+          "z": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "w": 96,
+          "h": 96
+        }
+      ],
+      "h1Cover": "DIV.mdk-splash",
+      "shot": "entr-1440-t800.png"
+    },
+    {
+      "w": 1440,
+      "t": 1293,
+      "splashEls": [
+        {
+          "cls": "mdk-splash",
+          "op": "1",
+          "disp": "flex",
+          "vis": "visible",
+          "z": "800",
+          "bg": "rgb(251, 246, 236)",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "cls": "[object SVGAnimatedString]",
+          "op": "1",
+          "disp": "block",
+          "vis": "visible",
+          "z": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "w": 96,
+          "h": 96
+        }
+      ],
+      "h1Cover": "DIV.mdk-splash",
+      "shot": "entr-1440-t1200.png"
+    },
+    {
+      "w": 1440,
+      "t": 1637,
+      "splashEls": [
+        {
+          "cls": "mdk-splash",
+          "op": "1",
+          "disp": "flex",
+          "vis": "visible",
+          "z": "800",
+          "bg": "rgb(251, 246, 236)",
+          "w": 1440,
+          "h": 900
+        },
+        {
+          "cls": "[object SVGAnimatedString]",
+          "op": "1",
+          "disp": "block",
+          "vis": "visible",
+          "z": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "w": 96,
+          "h": 96
+        }
+      ],
+      "h1Cover": "DIV.mdk-splash",
+      "shot": "entr-1440-t1600.png"
+    },
+    {
+      "w": 1440,
+      "t": 2369,
+      "splashEls": [],
+      "h1Cover": "SPAN.w369-em",
+      "shot": "entr-1440-t2200.png"
+    },
+    {
+      "w": 1440,
+      "t": 3154,
+      "splashEls": [],
+      "h1Cover": "SPAN.w369-em",
+      "shot": "entr-1440-t3000.png"
+    },
+    {
+      "w": 390,
+      "t": 719,
+      "splashEls": [
+        {
+          "cls": "mdk-splash",
+          "op": "1",
+          "disp": "flex",
+          "vis": "visible",
+          "z": "800",
+          "bg": "rgb(251, 246, 236)",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "cls": "[object SVGAnimatedString]",
+          "op": "1",
+          "disp": "block",
+          "vis": "visible",
+          "z": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "w": 96,
+          "h": 96
+        }
+      ],
+      "h1Cover": "DIV.mdk-splash",
+      "shot": "entr-390-t400.png"
+    },
+    {
+      "w": 390,
+      "t": 885,
+      "splashEls": [
+        {
+          "cls": "mdk-splash",
+          "op": "1",
+          "disp": "flex",
+          "vis": "visible",
+          "z": "800",
+          "bg": "rgb(251, 246, 236)",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "cls": "[object SVGAnimatedString]",
+          "op": "1",
+          "disp": "block",
+          "vis": "visible",
+          "z": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "w": 96,
+          "h": 96
+        }
+      ],
+      "h1Cover": "DIV.mdk-splash",
+      "shot": "entr-390-t800.png"
+    },
+    {
+      "w": 390,
+      "t": 1285,
+      "splashEls": [
+        {
+          "cls": "mdk-splash",
+          "op": "1",
+          "disp": "flex",
+          "vis": "visible",
+          "z": "800",
+          "bg": "rgb(251, 246, 236)",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "cls": "[object SVGAnimatedString]",
+          "op": "1",
+          "disp": "block",
+          "vis": "visible",
+          "z": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "w": 96,
+          "h": 96
+        }
+      ],
+      "h1Cover": "DIV.mdk-splash",
+      "shot": "entr-390-t1200.png"
+    },
+    {
+      "w": 390,
+      "t": 1636,
+      "splashEls": [
+        {
+          "cls": "mdk-splash",
+          "op": "1",
+          "disp": "flex",
+          "vis": "visible",
+          "z": "800",
+          "bg": "rgb(251, 246, 236)",
+          "w": 390,
+          "h": 844
+        },
+        {
+          "cls": "[object SVGAnimatedString]",
+          "op": "1",
+          "disp": "block",
+          "vis": "visible",
+          "z": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "w": 96,
+          "h": 96
+        }
+      ],
+      "h1Cover": "DIV.mdk-splash",
+      "shot": "entr-390-t1600.png"
+    },
+    {
+      "w": 390,
+      "t": 2272,
+      "splashEls": [],
+      "h1Cover": "SPAN.w369-em",
+      "shot": "entr-390-t2200.png"
+    },
+    {
+      "w": 390,
+      "t": 3059,
+      "splashEls": [],
+      "h1Cover": "SPAN.w369-em",
+      "shot": "entr-390-t3000.png"
+    }
+  ],
+  "float": [
+    {
+      "w": 1440,
+      "sel": ".w369-float-a b",
+      "logical": "12 / 30",
+      "visual": "30 / 12",
+      "box": {
+        "w": 130,
+        "h": 27
+      }
+    },
+    {
+      "w": 1440,
+      "sel": ".w369-goal-num",
+      "logical": "0 / 25",
+      "visual": "0 / 25",
+      "box": {
+        "w": 320,
+        "h": 21
+      }
+    },
+    {
+      "w": 1440,
+      "sel": ".w369-wallet-num",
+      "logical": "0 / 18",
+      "visual": "0 / 18",
+      "box": {
+        "w": 80,
+        "h": 40
+      }
+    },
+    {
+      "w": 1440,
+      "sel": ".w369-wallet-note-chip",
+      "logical": "واجب مُسلَّم · 3",
+      "visual": "3 · ملَّسمُ بجاو",
+      "box": {
+        "w": 111,
+        "h": 31
+      }
+    },
+    {
+      "w": 390,
+      "sel": ".w369-float-a b",
+      "logical": "12 / 30",
+      "visual": null,
+      "note": "no painted rects (hidden?)"
+    },
+    {
+      "w": 390,
+      "sel": ".w369-goal-num",
+      "logical": "0 / 25",
+      "visual": "0 / 25",
+      "box": {
+        "w": 316,
+        "h": 21
+      }
+    },
+    {
+      "w": 390,
+      "sel": ".w369-wallet-num",
+      "logical": "0 / 18",
+      "visual": "0 / 18",
+      "box": {
+        "w": 51,
+        "h": 25
+      }
+    },
+    {
+      "w": 390,
+      "sel": ".w369-wallet-note-chip",
+      "logical": "واجب مُسلَّم · 3",
+      "visual": "3 · ملَّسمُ بجاو",
+      "box": {
+        "w": 111,
+        "h": 31
+      }
+    }
+  ],
+  "taskclick": [
+    {
+      "w": 1440,
+      "b1": "true",
+      "b2": "false",
+      "b3": "true",
+      "toggled": true
+    },
+    {
+      "w": 390,
+      "b1": "true",
+      "b2": "false",
+      "b3": "true",
+      "toggled": true
+    }
+  ],
+  "tally": [
+    {
+      "w": 1440,
+      "tally": "قرأت 6 من 6 أقسام — والتفاصيل كلها في المنصّة",
+      "jarText": "القسم 2 من 6",
+      "pipsOn": 6,
+      "jarFull": "true",
+      "ctaTallyFull": "true"
+    },
+    {
+      "w": 390,
+      "tally": "قرأت 6 من 6 أقسام — والتفاصيل كلها في المنصّة",
+      "jarText": "القسم 2 من 6",
+      "pipsOn": 6,
+      "jarFull": "true",
+      "ctaTallyFull": "true"
+    }
+  ],
+  "lead": [
+    {
+      "w": 1440,
+      "leads": [
+        {
+          "text": "المقرّرات والمحاضرات والتقييم والحضور ومؤشّرات الجودة في نظا",
+          "cls": "w369-lead",
+          "color": "rgb(110, 100, 85)",
+          "fs": "20.16px",
+          "lh": "27.216px",
+          "op": "1",
+          "box": {
+            "x": 788,
+            "y": 395,
+            "w": 552,
+            "h": 82
+          },
+          "chain": [
+            "P.w369-lead",
+            "DIV.w369-hero-copy",
+            "SECTION.w369-hero",
+            "MAIN.",
+            "DIV.w369",
+            "DIV.guest-reveal-inner"
+          ]
+        },
+        {
+          "text": "أنشئ حسابك الجامعي، وستجد مقرّراتك ومهامّك وتقدّمك جاهزة في ",
+          "cls": "w369-lead",
+          "color": "rgb(211, 206, 228)",
+          "fs": "20.16px",
+          "lh": "27.216px",
+          "op": "1",
+          "box": {
+            "x": 444,
+            "y": 19665,
+            "w": 552,
+            "h": 54
+          },
+          "chain": [
+            "P.w369-lead",
+            "DIV.w369-cta-inner",
+            "SECTION.w369-cta",
+            "MAIN.",
+            "DIV.w369",
+            "DIV.guest-reveal-inner"
+          ]
+        }
+      ]
+    },
+    {
+      "w": 390,
+      "leads": [
+        {
+          "text": "المقرّرات والمحاضرات والتقييم والحضور ومؤشّرات الجودة في نظا",
+          "cls": "w369-lead",
+          "color": "rgb(110, 100, 85)",
+          "fs": "13px",
+          "lh": "17.55px",
+          "op": "1",
+          "box": {
+            "x": 20,
+            "y": 190,
+            "w": 350,
+            "h": 53
+          },
+          "chain": [
+            "P.w369-lead",
+            "DIV.w369-hero-copy",
+            "SECTION.w369-hero",
+            "MAIN.",
+            "DIV.w369",
+            "DIV.guest-reveal-inner"
+          ]
+        },
+        {
+          "text": "أنشئ حسابك الجامعي، وستجد مقرّراتك ومهامّك وتقدّمك جاهزة في ",
+          "cls": "w369-lead",
+          "color": "rgb(211, 206, 228)",
+          "fs": "18px",
+          "lh": "24.3px",
+          "op": "1",
+          "box": {
+            "x": 52,
+            "y": 22969,
+            "w": 286,
+            "h": 73
+          },
+          "chain": [
+            "P.w369-lead",
+            "DIV.w369-cta-inner",
+            "SECTION.w369-cta",
+            "MAIN.",
+            "DIV.w369",
+            "DIV.guest-reveal-inner"
+          ]
+        }
+      ]
+    }
+  ]
+}
