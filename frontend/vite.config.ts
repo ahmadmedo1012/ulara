@@ -114,27 +114,15 @@ export default defineConfig({
         // ("Cannot access 'de' before initialization"). The static list only
         // pins the explicit packages we list; everything else stays in the
         // page chunks where Rollup can resolve init order on its own.
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom'],
-          query: ['@tanstack/react-query'],
-          charts: ['chart.js', 'react-chartjs-2'],
-          // R341 bundle trim: lucide-react's ~30 shared icons each split
-          // into a per-icon chunk (rollup's granular splitting for shared
-          // leaf modules), duplicating the 183-char ISC license banner +
-          // per-chunk bootstrap overhead ~30×. One vendor chunk carries
-          // the license once. Module graph is one-way (app → icons → the
-          // internal createElement helper), so the static-list TDZ risk
-          // documented above does not apply — verified by the r305 E2E
-          // suite after the change.
-          lucide: ['lucide-react'],
-          // NOTE: the v4 cinematic kit (gsap/@gsap/react/lenis/three/@react-three/fiber)
-          // was listed here without ever being added to frontend/package.json —
-          // Rollup treats manualChunks entries as entry modules, so their mere
-          // presence broke the production build on Render ("Could not resolve
-          // entry module gsap"). The «أطلس المعرفة» landing ships its own
-          // zero-dependency canvas/motion kit, so these chunks are removed.
-          // If a cinematic lib is ever adopted: add it to package.json FIRST,
-          // then re-add its chunk entry in the same commit.
+        // r384 (vite 8 / rolldown): manualChunks object form is gone; the
+        // same four named vendor chunks via codeSplitting groups.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router-dom|react-router|scheduler)[\\/]/, priority: 40 },
+            { name: 'query', test: /node_modules[\\/]@tanstack[\\/](react-query|query-core)[\\/]/, priority: 30 },
+            { name: 'charts', test: /node_modules[\\/](chart\.js|react-chartjs-2|@kurkle)[\\/]/, priority: 20 },
+            { name: 'lucide', test: /node_modules[\\/]lucide-react[\\/]/, priority: 10 },
+          ],
         },
       },
     },
