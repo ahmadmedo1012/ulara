@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const pg = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+await pg.goto('http://localhost:4173/', { waitUntil: 'load' });
+await pg.waitForTimeout(3500);
+await pg.evaluate(() => { const f = document.querySelector('footer'); if (f) f.scrollIntoView({block:'start'}); });
+await pg.waitForTimeout(800);
+await pg.screenshot({ path: '/tmp/r389-foot.png' });
+console.log('captured footer, seam present?', await pg.evaluate(() => { const f=document.querySelector('footer'); return f ? getComputedStyle(f,'::before').content : 'no footer'; }));
+await b.close();
