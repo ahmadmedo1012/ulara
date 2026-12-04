@@ -191,3 +191,15 @@
     transition: none;
   }
 }
+
+/* r390 — the PUBLIC variant's corner chip is the landing jar's twin, and the
+   landing retires that jar at ≤700 (r369: "the floating section index covered
+   cards and text on real phones"). Measured on /contact at 390: the chip sat on
+   top of the first article paragraph. The 2px rail still carries the reading
+   position, and public pages number their own sections, so the chip leaves on
+   phones only — desktop keeps it. */
+@media (max-width: 700px) {
+  .ula-spine--public .ula-spine-chip {
+    display: none;
+  }
+}
