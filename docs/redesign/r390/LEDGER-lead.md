@@ -1,0 +1,1 @@
+- 2026-12-04 lead slice 1: skills install (oil-ui 3f16d88 / jakubkrehel 672ae44 / ui-ux-pro-max eceaaca) + registry §6 + HOME lh-floor fix (shoot.mjs tightLeading ×6 → 0). NEXT: home better-interface baseline report → home full pass (motion, scroll narrative, reviewer ≥9).
