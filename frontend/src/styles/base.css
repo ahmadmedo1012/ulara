@@ -590,6 +590,12 @@
   /* --bg IS the paper: the theme-aware page ground (dark remaps it). */
   background: var(--bg);
   color: var(--text-strong);
+  /* r390 (B1-3) — section-scoped beat compression (§6, no global token
+     drift): the U-fill/star-pop beat lands at ~0.94s of a 2s loop (was
+     1.6s of the 3.4s art rung), so the blocking entrance drops 2.25s →
+     ~1.3s and the first screen keeps its ≤3s understand-and-act budget.
+     The global `--motion-duration-brand-loop` art rung stays 3400ms. */
+  --motion-duration-brand-loop: 2000ms;
 }
 /* The ≤250 ms exit: the component flips data-exiting, plays the fade,
    unmounts itself, then calls splashExited() to free the seat. */

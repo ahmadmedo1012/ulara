@@ -147,7 +147,7 @@ export default function ResetPasswordPage() {
                 {/* R341/D1 — the sheet's ruled-row numeral (the same
                     [01] mono index every auth cell carries — the
                     terminal panel is the sheet's single content row). */}
-                <span className="auth-cell-index" dir="ltr" aria-hidden="true">[01]</span>
+                <span className="auth-cell-index" aria-hidden="true">[٠١]</span>
                 <Icon icon={AlertCircle} size={16} />
                 <span>{INVALID_TOKEN_TITLE} — اطلب رابطًا جديدًا.</span>
               </div>
@@ -184,7 +184,7 @@ export default function ResetPasswordPage() {
               <form onSubmit={onSubmit} noValidate className="auth-form">
                 <div className="auth-cells">
                   <div className="auth-cell">
-                    <span className="auth-cell-index" dir="ltr" aria-hidden="true">[01]</span>
+                    <span className="auth-cell-index" aria-hidden="true">[٠١]</span>
                     <label htmlFor="reset-password" className="form-label">كلمة المرور الجديدة</label>
                     <div className="auth-cell-control">
                       <input
@@ -210,7 +210,7 @@ export default function ResetPasswordPage() {
                   </div>
 
                   <div className="auth-cell">
-                    <span className="auth-cell-index" dir="ltr" aria-hidden="true">[02]</span>
+                    <span className="auth-cell-index" aria-hidden="true">[٠٢]</span>
                     <label htmlFor="reset-confirm" className="form-label">تأكيد كلمة المرور</label>
                     <div className="auth-cell-control">
                       <input

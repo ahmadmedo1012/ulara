@@ -10,9 +10,11 @@
  * What the page still owns (unchanged contracts):
  * · the guest gate — authenticated visitors are redirected to their
  *   role's dashboard, never shown the landing;
- * · the entrance gate — a short brand beat plays once per session
- *   (sessionStorage flag via lib/motion/introGate), is skipped under
- *   reduced motion / save-data, and the e2e fixtures skip it with
+ * · the entrance gate — a short brand beat plays on every FULL page load
+ *   (R313 D10 owner decision — the replay rule is deliberate; the
+ *   document-lifetime flag in lib/motion/introGate only suppresses it
+ *   across client-side route navigations within one document), is skipped
+ *   under reduced motion / save-data, and the e2e fixtures skip it with
  *   sessionStorage['ulara-intro-skip'] = '1';
  * · the theme sync (light/dark/system) and the Arabic RTL shell;
  * · the funnel — 5 register CTAs + 5 login affordances, pinned by

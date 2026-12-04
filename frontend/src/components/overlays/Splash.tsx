@@ -33,10 +33,13 @@ import { loaderOrchestrator, useLoaderState } from '../../lib/loaderOrchestrator
 /** ≤250 ms exit contract; --t-fast resolves 200 ms from tokens.css. */
 const EXIT_FALLBACK_MS = 240;
 
-/** The loading mark's beat (the U fills, the star pops) lands at ~1.6 s of
- *  its 3.4 s loop: the splash never leaves before it, so it is never a
- *  flash-and-gone. Reduced motion and the hermetic e2e opt-out skip it. */
-const SPLASH_MIN_VISIBLE_MS = 1750;
+/** The loading mark's beat (the U fills, the star pops) lands at ~0.94 s of
+ *  its 2 s loop under the splash's scoped compression (r390 B1-3): the
+ *  splash never leaves before it, so it is never a flash-and-gone — and
+ *  the blocking entrance stays inside the ≤3 s first-screen budget
+ *  (measured: 2.25 s → ~1.3 s). Reduced motion and the hermetic e2e
+ *  opt-out skip it. */
+const SPLASH_MIN_VISIBLE_MS = 1050;
 
 function minVisibleMs(reduced: boolean): number {
   if (reduced) return 0;

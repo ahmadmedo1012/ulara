@@ -42,7 +42,7 @@ import { Logo } from '../../../brand';
  * this file so every long surface reuses the landing's physics instead
  * of duplicating it. The presentation (ScrollRail / StageNav /
  * SectionIndex) stays here: this page keeps its own grammar. */
-import { prefersReduced, useActiveSection, useRailFill, useScrollProgress } from '../../layout/scrollEngine';
+import { prefersReduced, useActiveSection, useRailFill } from '../../layout/scrollEngine';
 
 /* ─────────────────────────── motion helpers ─────────────────────────── */
 
@@ -268,14 +268,11 @@ function ScrollRail() {
 const JAR_TOTAL = 6;
 
 function SectionIndex() {
-  /* Continuous, not a one-shot trigger: the jar fills as you actually
-   * read, and it empties again if you go back up — the number is your
-   * position in the story, never a claim about the product. */
-  const progress = useScrollProgress(JAR_TOTAL);
-  const n = Math.min(JAR_TOTAL, Math.round(progress * JAR_TOTAL));
-  /* r390 (B0-4) — the visible number NAMES the section you are IN (it must
-     agree with the band's own numeral), so it rides the active-band
-     observer; the pips keep the continuous read-progress fill below. */
+  /* r390 (B1-2) — ONE source for the whole widget: the active band drives
+   * BOTH the visible number AND the pips (a station fills when you reach
+   * it and empties again if you go back up). Round 1 measured a drift
+   * between the progress-fed pips and the observer-fed label — two
+   * grammars on one control is a state contradiction. */
   const [nodes, setNodes] = useState<HTMLElement[]>([]);
   useEffect(() => {
     const hero = document.querySelector<HTMLElement>('.w369-hero');
@@ -286,15 +283,9 @@ function SectionIndex() {
   const active = useActiveSection(select);
   /* the index names the section you are IN, so it starts at 1, not 0 */
   const at = Math.min(JAR_TOTAL, Math.max(1, nodes.length ? active + 1 : 1));
-  const full = n >= JAR_TOTAL;
-  /* the finale closes the loop: it says how many sections YOU read on the
-   * way down. A window event, not a context — one number, one hop. */
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent('ulara:sections', { detail: n }));
-  }, [n]);
   /* the footer owns the bottom edge: once it scrolls into view the
-   * floating index steps aside instead of sitting on the legal row.
-   * One observer, no scroll handler. */
+   * floating index steps aside instead of sitting on the legal row —
+   * and reaching the footer means the story is read to the end. */
   const [atFooter, setAtFooter] = useState(false);
   useEffect(() => {
     const el = document.querySelector('.w369-footer');
@@ -303,6 +294,13 @@ function SectionIndex() {
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  const n = Math.min(JAR_TOTAL, atFooter ? JAR_TOTAL : at);
+  const full = n >= JAR_TOTAL;
+  /* the finale closes the loop: it says how many sections YOU read on the
+   * way down. A window event, not a context — one number, one hop. */
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('ulara:sections', { detail: n }));
+  }, [n]);
   return (
     <div className="w369-jar" data-full={full ? 'true' : 'false'} data-at-footer={atFooter ? 'true' : 'false'}>
       <span className="w369-jar-icon" aria-hidden="true"><Glyph name="compass" size={16} /></span>
@@ -626,14 +624,14 @@ export function Hero() {
         </div>
         <div className="w369-float w369-float-a" aria-hidden="true">
           <Glyph name="target" size={16} />
-          <span><b>12 / 30</b><em>نقطة إتقان في المقرّر</em></span>
+          <span><b><bdi dir="ltr">12 / 30</bdi></b><em>نقطة إتقان في المقرّر</em></span>
         </div>
         <div className="w369-float w369-float-b" aria-hidden="true">
           <Glyph name="live" size={16} />
           <span><b>محاضرة 10:00</b><em>الحضور يُسجَّل تلقائيًا</em></span>
         </div>
         </div>
-        <p className="w369-art-note">عرض توضيحي للواجهة — لا يعرض بيانات طالب حقيقي.</p>
+        <p className="w369-art-note">واجهة توضيحية — لا تعرض بيانات طالب حقيقية.</p>
       </div>
     </section>
   );
@@ -712,7 +710,7 @@ function Band({ n, kicker, title, body, tint, icon, children, jar, id, stage, sc
           <p className="w369-body">{body}</p>
           {rail && (
             <div className="w369-srail" aria-hidden="true">
-              <span className="w369-srail-read"><b>{rail.on}</b> / {rail.count} {rail.unit}</span>
+              <span className="w369-srail-read"><b><bdi dir="ltr">{rail.on} / {rail.count}</bdi></b> {rail.unit}</span>
               <span className="w369-srail-dots">
                 {Array.from({ length: rail.count }).map((_, i) => (
                   <i key={i} data-on={i < rail.on ? 'true' : 'false'} />
@@ -855,7 +853,7 @@ export function StarsBand() {
           })}
         </ul>
         <p className="w369-fine">
-          نموذج تفاعلي بمهامّ توضيحية، لا بيانات حساب. في المنصّة تُحتسب النقاط من الإنجاز المسجَّل وحده.
+          المهامّ والنقاط هنا إرشادية؛ في المنصّة تُحتسب النقاط من الإنجاز المسجَّل وحده.
         </p>
       </div>
     </Band>
@@ -1405,7 +1403,7 @@ export function MasteryPathBand() {
           <span className="w369-levels-big" aria-hidden="true"><MasteryEmblem step={picked} size={132} /></span>
           <div className="w369-levels-read">
             <b className="w369-levels-name">{name}</b>
-            <span className="w369-levels-idx">المحطة {picked + 1} / {STATIONS.length}</span>
+            <span className="w369-levels-idx">المحطة <bdi dir="ltr">{picked + 1} / {STATIONS.length}</bdi></span>
             <span className="w369-levels-tier">{PHASES[phase]}</span>
           </div>
         </div>
@@ -1539,7 +1537,7 @@ export function ShowcaseBand() {
               <div className="w369-mini-progress">
                 <span>تقدّم المقرّر</span><b>78٪</b>
               </div>
-              <p className="w369-mini-note">نموذج توضيحي لواجهة الطالب.</p>
+              <p className="w369-mini-note">نموذج توضيحي للواجهة.</p>
             </div>
           </div>
         </div>

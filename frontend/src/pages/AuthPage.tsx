@@ -392,7 +392,7 @@ export default function AuthPage() {
           <form onSubmit={onLogin} noValidate className="auth-form" ref={formRef}>
             <div className="auth-cells">
               <div className="auth-cell">
-                <span className="auth-cell-index" dir="ltr" aria-hidden="true">[01]</span>
+                <span className="auth-cell-index" aria-hidden="true">[٠١]</span>
                 <label htmlFor="auth-email" className="form-label">البريد الإلكتروني أو رقم القيد</label>
                 <div className="auth-cell-control">
                   {/* dir="ltr": accepts university IDs like 2024-CS-1234 —
@@ -402,7 +402,7 @@ export default function AuthPage() {
                     type="text"
                     dir="ltr"
                     className="input auth-input"
-                    placeholder="name@university.ly"
+                    placeholder="البريد الإلكتروني أو الرقم الجامعي"
                     autoComplete="username"
                     aria-invalid={!!loginForm.formState.errors.email}
                     aria-describedby={loginForm.formState.errors.email ? 'auth-email-error' : undefined}
@@ -423,7 +423,7 @@ export default function AuthPage() {
               </div>
 
               <div className="auth-cell">
-                <span className="auth-cell-index" dir="ltr" aria-hidden="true">[02]</span>
+                <span className="auth-cell-index" aria-hidden="true">[٠٢]</span>
                 <label htmlFor="auth-password" className="form-label">كلمة المرور</label>
                 <div className="auth-cell-control">
                   <div className="auth-input-wrap has-toggle">
@@ -484,7 +484,7 @@ export default function AuthPage() {
                   rides the next submit as institutionSlug. */}
               {ambiguity && (
                 <div className="auth-cell">
-                  <span className="auth-cell-index" dir="ltr" aria-hidden="true">[03]</span>
+                  <span className="auth-cell-index" aria-hidden="true">[٠٣]</span>
                   <label htmlFor="auth-ambiguity-institution" className="form-label">مؤسستك</label>
                   <div className="auth-cell-control">
                     {institutions.isError ? (

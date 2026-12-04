@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
           <form onSubmit={onSubmit} noValidate className="auth-form">
             <div className="auth-cells">
               <div className="auth-cell">
-                <span className="auth-cell-index" dir="ltr" aria-hidden="true">[01]</span>
+                <span className="auth-cell-index" aria-hidden="true">[٠١]</span>
                 <label htmlFor="forgot-email" className="form-label">البريد الإلكتروني</label>
                 <div className="auth-cell-control">
                   {/* dir="ltr": emails are Latin runs — the caret must not
@@ -107,7 +107,7 @@ export default function ForgotPasswordPage() {
                     type="email"
                     dir="ltr"
                     className="input auth-input"
-                    placeholder="name@university.ly"
+                    placeholder="بريدك الإلكتروني"
                     inputMode="email"
                     autoComplete="email"
                     aria-invalid={!!form.formState.errors.email}

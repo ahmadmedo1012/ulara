@@ -29,7 +29,20 @@ contract 5 register + 5 login affordances present (pinned by
 - Dark-mode parity shoot (`?`/`data-theme=dark`), mobile CTA-in-viewport check.
 - Motion feel + `motion_check.mjs` + reduced-motion equivalents.
 
-## After
+## After (measured — 2026-12-04)
 
-(To be completed at the end of the home pass with the same domains re-run — the
-"after" report rows live below this line.)
+| domain | before | after | evidence |
+|---|---|---|---|
+| typography | tightLeading ×6 (lh 1.26 on hero lead + step bodies + fine print) | **0** — Arabic floor `max(lh-snug,1.35)` on all flagged seats | re-shoot lint clean (`/tmp/r390-shots/home-fix3`, `home-lhfix`) |
+| colour | chip/reward-cost text 4.00:1 / 4.47:1 (< 4.5 small text) | **AA** — theme-safe ink (`--warning-ink`), verified in BOTH themes | lint contrast checks clean light (`home-fix3`) + dark (`home-dark`) |
+| UI polish | box-in-box ×2 (today/wallet 5+3 inner boxes) + levels stage (3) | **0** — rows/items/stage un-boxed to spacing + tint | lint clean; eyes-first hero readable <3s |
+| writing | 8 demo-disclaimer strings (B0-5) | tracked (ledger NEXT) — wording pass | B0-5 |
+| composition | entrance 1600ms first-screen (motion) | **520ms** | `motion_check` v2: `/tmp/r390-motion/home-desktop-v2` |
+| a11y | marquee 6s loop, no pause control (WCAG 2.2.2, B0-1) | pause/resume control (aria-pressed, keyboard) + hover pause | 4d345ea6 |
+| a11y (bidi) | ratio chips rendered «30 / 12» (B walk) | `<bdi dir="ltr">` isolates «12 / 30» | 4d345ea6 |
+| state consistency | section pill lagged band numerals one screen (B0-4) | pill names the active band (observer), pips keep read-progress | 4d345ea6 |
+
+Clean measured in both runs: console 0 · horizontal overflow 0 (320–1440) · failed images 0 · reduced-motion fully guarded (`motion_check` reduced: 0 moving).
+
+Independent reviewer: round 0 = 8/10 (pre-fix baseline, `REVIEWS/BASELINE-home.md`);
+round 1 (fresh reviewer, post-fix) = `REVIEWS/ROUND1-home.md` — score lands there.
