@@ -81,7 +81,7 @@ describe('ErrorBoundary — render contract', () => {
       </ErrorBoundary>,
     );
     expect(consoleSpy).toHaveBeenCalled();
-    const logged = consoleSpy.mock.calls.map((c) => String(c[0])).join('\n');
+    const logged = consoleSpy.mock.calls.map((c: unknown[]) => String(c[0])).join('\n');
     expect(logged).toContain('[ErrorBoundary]');
   });
 });
