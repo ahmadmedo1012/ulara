@@ -13,3 +13,4 @@ INTEGRATION M2/M3/M4 2026-12-04 — integrated A (Q3 auth/legal/app/error-regist
 Q9 BUNDLE (after Q3/Q5 adoption): total 873.5/878 KB gz (PASS, headroom 4.5KB) · entry 55.8/92 · pdf 95.7/110 — graphics added +5.4KB (charts JS; CSS is outside the JS gate). NOTE for A/B: headroom is thin — keep new graphics CSS/SVG (not heavy JS); do NOT raise the ceiling.
 
 LEAD EYES DARK 2026-12-04 01:05 — dark mode (data-theme=dark) hero + band 04 at 1440: deep-indigo ground + warm amber + cream text, strong contrast — re-authored (not inverted). Reward cards/wallet/band-head legible. Q7 dark-parity verified clean for the landing + bands.
+||||||| merged common ancestors

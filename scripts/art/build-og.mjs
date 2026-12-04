@@ -29,12 +29,27 @@ const html = `<!doctype html><meta charset="utf-8">
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body { background: #FBF6EC; color: #1E1A3C; font-family: 'Baloo Bhaijaan 2', 'Readex Pro', sans-serif; position: relative; }
+  /* r389A · the graphic system, standalone: the wash/dots are the
+     --grad-amber-wash + --pattern-dot constructions and the plate is
+     the phone-stage arch (--shape-arch), painted in the kit palette. */
+  .wash { position: absolute; inset: 0; background:
+    radial-gradient(46% 44% at 84% 2%, rgba(242, 154, 31, 0.16), transparent 72%),
+    radial-gradient(40% 42% at 4% 100%, rgba(236, 230, 250, 0.85), transparent 76%); }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(30, 26, 60, 0.10) 1.5px, transparent 1.5px); background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(76% 76% at 50% 42%, black, transparent 88%); mask-image: radial-gradient(76% 76% at 50% 42%, black, transparent 88%); }
+  .arch { position: absolute; left: 50%; top: 56px; width: 680px; height: 300px; transform: translateX(-50%);
+    border-radius: 300px 300px 32px 32px;
+    background: linear-gradient(180deg, #ECE6FA, rgba(252, 229, 222, 0.55));
+    box-shadow: inset 0 0 0 1px rgba(30, 26, 60, 0.07), 0 18px 44px -18px rgba(30, 26, 60, 0.18); }
   .lock { position: absolute; left: 50%; top: 90px; width: 560px; transform: translateX(-50%); }
   .lock svg { width: 100%; height: auto; display: block; }
   .desc { position: absolute; left: 0; right: 0; top: 400px; text-align: center; font-size: 40px; font-weight: 600; }
   .en { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-family: ui-monospace, monospace; font-size: 18px; letter-spacing: 6px; color: #5b5675; }
   .rule { position: absolute; left: 50%; top: 560px; width: 56px; height: 4px; margin-left: -28px; background: #F29A1F; border-radius: 2px; }
 </style>
+<div class="wash"></div>
+<div class="dots"></div>
+<div class="arch"></div>
 <div class="lock">${lockup}</div>
 <div class="desc" dir="rtl">نظام تشغيل الجامعة</div>
 <div class="en">ULARA — UNIVERSITY OS</div>

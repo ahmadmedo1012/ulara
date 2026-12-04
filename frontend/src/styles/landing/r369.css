@@ -1547,6 +1547,7 @@ html:not([data-theme='dark']) .w369-footer {
   align-content: center;
   gap: var(--sp-5);
   background: var(--bg);
+  isolation: isolate;
   transition: opacity var(--motion-duration-medium) var(--ease-out), visibility var(--motion-duration-medium) var(--ease-linear);
 }
 
@@ -1561,6 +1562,52 @@ html:not([data-theme='dark']) .w369-footer {
   block-size: 132px;
   display: grid;
   place-items: center;
+}
+
+/* r389A · Q8 graphic adoption — the entrance wears the graphic system's
+   first light: the hero-warm atmosphere wash (--grad-hero-warm) under a
+   masked arabesque lattice (--pattern-arabesque at the soft seat) and
+   the amber halo (--glow-amber, --shape-blob-a) around the drawing mark.
+   Pseudo-elements only: the overlay is aria-hidden and the page beneath
+   stays the single voice — zero markup, zero layout shift. Dark comes
+   re-authored from the system sheet's [data-theme='dark'] seats; reduced
+   motion has nothing to collapse here (the layers never move). */
+.w369-pre::before,
+.w369-pre::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+}
+.w369-pre::before { background: var(--grad-hero-warm); opacity: 0.92; }
+.w369-pre::after {
+  background-image: var(--pattern-arabesque);
+  background-size: var(--pattern-size-arabesque);
+  opacity: var(--pattern-opacity-soft);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 45%, black, transparent 82%);
+  mask-image: radial-gradient(70% 60% at 50% 45%, black, transparent 82%);
+}
+.w369-pre-burst::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--sp-6) * -1);
+  z-index: var(--z-behind);
+  pointer-events: none;
+  border-radius: var(--shape-blob-a);
+  background: var(--glow-amber);
+  filter: blur(18px);
+  opacity: 0.55;
+}
+@media (forced-colors: active) {
+  .w369-pre::before,
+  .w369-pre::after,
+  .w369-pre-burst::before {
+    background: none;
+    filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 
 /* ── reduced motion: everything resolves to its end state ─────────── */

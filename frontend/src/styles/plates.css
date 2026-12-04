@@ -18,6 +18,35 @@
   padding: var(--sp-9);
   background: var(--neutral-100);
   min-block-size: 100vh;
+  position: relative;
+  isolation: isolate;
+}
+
+/* r389A · Q8 graphic adoption — the plates lab's BENCH chrome wears the
+   graphic system: the .gfx-ground-02 seat's --grad-band-violet wash +
+   ONE pattern tile (.gfx-pattern-dot's dot lattice at the soft seat)
+   behind the bench. The capture stages (.plate-stage) keep their own
+   byte-stable neutral grounds and fixed geometry — the bench never tints
+   or resizes a capture (element-screenshot contract, render-plates.mjs).
+   Pseudo-elements only: zero layout shift, never in the a11y tree. */
+.plates-root::before,
+.plates-root::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  z-index: var(--z-behind);
+  pointer-events: none;
+}
+.plates-root::before { background: var(--grad-band-violet); }
+.plates-root::after {
+  background-image: var(--pattern-dot);
+  background-size: var(--pattern-size-dot);
+  opacity: var(--pattern-opacity-soft);
+}
+@media (forced-colors: active) {
+  .plates-root::before,
+  .plates-root::after { background: none; }
 }
 
 .plate {
