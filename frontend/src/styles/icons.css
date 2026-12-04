@@ -112,7 +112,9 @@
 /* ── the oval ping that says “saved” ────────────────────────────── */
 
 .ui-glyph-pop {
-  animation: ui-glyph-pop var(--motion-duration-card) var(--ease-out) 1;
+  /* r390 — feedback ping, not a drawn-art reveal: 320ms snap
+     (was riding the 1.6s art rung). */
+  animation: ui-glyph-pop var(--motion-duration-short) var(--ease-out) 1;
 }
 
 @keyframes ui-glyph-pop {

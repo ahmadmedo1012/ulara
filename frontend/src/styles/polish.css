@@ -1198,7 +1198,8 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .nav-item:hover .nav-icon {
-      transform: scale(1.08);
+      /* r390 — oil-motion-effect big-hover clamp: ≤1.03 (was 1.08). */
+      transform: scale(1.03);
     }
   }
 

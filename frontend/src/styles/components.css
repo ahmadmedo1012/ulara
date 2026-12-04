@@ -2883,8 +2883,11 @@
   .compact-kpi-delta[data-dir='up'] { color: var(--success-ink); }
   .compact-kpi-delta[data-dir='dn'] { color: var(--danger-ink); }
   @keyframes ulara-kpi-delta {
-    0%   { opacity: 0; transform: scale(0.4); }
-    55%  { opacity: 1; transform: scale(1.25); }
+    /* r390 — one-shot pulse, academic calm (was 0.4→1.25 overshoot;
+       oil-motion-effect: panels/cards start ~0.95, overshoot stays for
+       the one highest emotional moment only — this is a KPI chip). */
+    0%   { opacity: 0; transform: scale(0.7); }
+    55%  { opacity: 1; transform: scale(1.1); }
     100% { opacity: 1; transform: scale(1); }
   }
 
