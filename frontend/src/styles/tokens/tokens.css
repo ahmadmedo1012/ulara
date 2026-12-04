@@ -337,6 +337,12 @@
       opacity var(--t-base) var(--ease);
 
     /* ─── Interactive feedback ──────────────────────────────────────── */
+    /* r393 (W3) — the state-layer register: interaction-feedback depth
+       for every bare control (base.css's universal default consumes
+       both; Material-style ink washes, one register, no per-component
+       state colours). Lives beside --press-scale: the same tier. */
+    --state-layer-hover: 5%;
+    --state-layer-pressed: 8%;
     --press-scale: 0.97;
     /* One press register per surface: controls 0.97, cards 0.99 via
        --state-card-pressed-scale (below), the bottom-nav's deliberately
@@ -1636,7 +1642,3 @@
    opacity); loading/invalid keep their own designed seats. The base
    layer's universal interaction default consumes these — every bare
    control reads its feedback depth from ONE register. */
-:root {
-  --state-layer-hover: 5%;
-  --state-layer-pressed: 8%;
-}

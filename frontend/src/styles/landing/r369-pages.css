@@ -675,6 +675,11 @@
 .p369-t4 {
   position: relative;
   isolation: isolate;
+  /* r393 (W6) — shadow room: the campus seats' gfx-shadow-2 reach (~12px)
+     landed past the shell's overflow-x clip (CUT_SHADOW); the band carries
+     inline padding so the shadow paints inside the clip box — room, not a
+     tighter clip. /campus sits outside the 12-page pixel set. */
+  padding-inline: var(--sp-4);
 }
 .p369-t4::before,
 .p369-t4::after {
@@ -1041,10 +1046,3 @@
 .guest-join-row .btn {
   min-block-size: 44px;
 }
-
-/* r393 (W6) — shadow room: the campus seats' gfx-shadow-2 reach (~12px)
-   landed past the shell's overflow-x clip and got CUT_SHADOW'd by the
-   audit; the band now carries inline padding so the shadow paints
-   inside the clip box — room, not a tighter clip. /campus sits outside
-   the 12-page pixel set, so the baselines hold. */
-.p369-t4 { padding-inline: var(--sp-4); }

@@ -13,6 +13,55 @@
 
 ---
 
+
+# r393 — «الحرفة» · THE CRAFT AMENDMENT (current)
+
+> The r369 identity, the r374 voice and the r376 measure stand. r393
+> tightens the registers they already own — it adds no new colour, no
+> new shape, no new motion. Full measured evidence: docs/redesign/r393/.
+
+## The craft laws (as they now ship)
+
+- **Colour law** — every token pair the UI renders is measured LIVE in
+  the browser (docs/redesign/r393/CONTRAST.md): text ≥4.5:1, UI ≥3:1,
+  zero failing pairs; the two documented exemptions are the identity
+  amber (`--gold`, always label-paired) and the decorative hairline
+  (`--border`). `--gold-ink` re-keyed #A8620A→#9F5A00 (4.41→4.90);
+  `--border-strong` re-keyed to OKLCH mixes so CONTROL borders clear
+  3:1 (light #968A77 3.15/3.39 · dark #6A6397 3.34/3.00). Literal theme
+  re-keys ride `[data-theme]` scopes only — the shared light block's
+  bare `:root` half leaks into the night theme (measured: night gold
+  ink fell to 3.53 before the re-scope).
+- **State-layer law** — interaction feedback depth is ONE register:
+  `--state-layer-hover: 5%` · `--state-layer-pressed: 8%` (ink washes on
+  the universal bare-control default). Selected rides `--accent-soft`;
+  loading/invalid keep their designed seats. No component recipe
+  re-declares a state colour literal. Matrix: /__design §18.
+- **Focus law** — one token ring (2px + 2px offset, `--accent`, ≥3:1 on
+  both adjacent grounds), never clipped, never obscured: scroll-padding
+  seats focus/`:target` clear of the sticky topbar and the phone dock
+  (WCAG 2.4.11/2.4.13). Forced colors: every control keeps a system
+  ButtonBorder boundary (unlayered seat — a layered copy loses the
+  cascade fight by construction); the ring switches to Highlight.
+  Instrument: tests/e2e/r393-focus-sweep.e2e.ts (6 role dashboards).
+- **Elevation law** — three steps from the token seats: rest
+  `--shadow-card` · raised `--shadow-card-h` · overlay `--shadow-modal`;
+  the gfx ladder stays the graphics system's own. Shadows and focus
+  rings never clip (the campus seats got shadow room inside the shell
+  clip — room, not a tighter clip).
+- **Motion law** — durations/easings from the token ladder only; the
+  page-enter travel rung is 8px; no `transition: all` anywhere. View
+  Transitions evaluated and DECLINED with evidence (would need JS around
+  the router and compound with the pinned declarative r353/r312 system
+  — the exact compounding wave 7-b consolidated away).
+- **Clip law** — the clip-audit reads zero real findings (18-route
+  1280/light sweep): the probe's documented false positives live in the
+  probe (topbar spans the content column by design; the grain's
+  partial tile is invisible; the roll/marquee/float windows are
+  intentional clips, each commented at its CSS seat).
+
+---
+
 # r374 — «منصّة جامعية هادئة» · THE VOICE AMENDMENT (current)
 
 > **The r369 visual identity stands** — cream paper, indigo ink, one
