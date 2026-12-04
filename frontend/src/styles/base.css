@@ -103,8 +103,47 @@
     border: 0;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    /* r392 (T1): the interaction default — named properties only (never
+       `all`), the house register: state colour rides --t-fast ease-out,
+       the press transform rides --t-micro --ease like world.css's .btn.
+       Any component sheet that declares its own transition beats this
+       whole block (layers), so styled families keep their recipes. */
+    transition:
+      background-color var(--t-fast) var(--ease-out),
+      border-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out),
+      box-shadow var(--t-fast) var(--ease-out),
+      transform var(--t-micro) var(--ease);
   }
   button:disabled { cursor: not-allowed; opacity: var(--state-btn-disabled-opacity); }
+
+  /* ══ r392 (T1) — the universal press/hover default ═══════════════
+     Every pressable element answers the pointer, even when its own
+     sheet forgot to: a hairline ink wash on hover, the house press
+     scale on :active. The base layer loses to ANY component rule, so
+     the styled families (.btn, pills, nav seats, role-page controls)
+     keep their designed recipes untouched — this default exists for
+     the bare-button census whose sheets defined cursor alone.
+     Guards: disabled/aria-disabled never react, a loading button is
+     already busy, and drag/split thumbs opt out with [data-press='off'].
+     RM: colour feedback stays (it is not travel); the press scale
+     joins the world.css kill so nothing moves under reduced motion. */
+  @media (hover: hover) and (pointer: fine) {
+    button:hover:not(:disabled):not([aria-disabled='true']):not([data-press='off']),
+    [role='button']:hover:not(:disabled):not([aria-disabled='true']):not([data-press='off']) {
+      background-color: color-mix(in oklch, var(--text) 5%, transparent);
+    }
+  }
+  button:active:not(:disabled):not([aria-disabled='true']):not([data-press='off']):not([data-loading='true']),
+  [role='button']:active:not(:disabled):not([aria-disabled='true']):not([data-press='off']):not([data-loading='true']) {
+    transform: scale(var(--press-scale));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button:active:not(:disabled):not([aria-disabled='true']):not([data-press='off']),
+    [role='button']:active:not(:disabled):not([aria-disabled='true']):not([data-press='off']) {
+      transform: none;
+    }
+  }
 
   /* R329 (gate:clean): `color` is split off the shared reset — the
      text-like controls (textarea/select + the typed inputs) carry
