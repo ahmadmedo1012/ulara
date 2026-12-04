@@ -273,8 +273,19 @@ function SectionIndex() {
    * position in the story, never a claim about the product. */
   const progress = useScrollProgress(JAR_TOTAL);
   const n = Math.min(JAR_TOTAL, Math.round(progress * JAR_TOTAL));
+  /* r390 (B0-4) — the visible number NAMES the section you are IN (it must
+     agree with the band's own numeral), so it rides the active-band
+     observer; the pips keep the continuous read-progress fill below. */
+  const [nodes, setNodes] = useState<HTMLElement[]>([]);
+  useEffect(() => {
+    const hero = document.querySelector<HTMLElement>('.w369-hero');
+    const stages = [...document.querySelectorAll<HTMLElement>('[data-stage]')];
+    setNodes(hero ? [hero, ...stages] : stages);
+  }, []);
+  const select = useCallback(() => nodes, [nodes]);
+  const active = useActiveSection(select);
   /* the index names the section you are IN, so it starts at 1, not 0 */
-  const at = Math.max(1, n);
+  const at = Math.min(JAR_TOTAL, Math.max(1, nodes.length ? active + 1 : 1));
   const full = n >= JAR_TOTAL;
   /* the finale closes the loop: it says how many sections YOU read on the
    * way down. A window event, not a context — one number, one hop. */
@@ -636,17 +647,32 @@ const MARQUEE = [
 ];
 
 export function Marquee() {
+  /* r390 (B0-1) — WCAG 2.2.2: an auto-moving strip needs a real pause
+     control, not hover alone. The track stays aria-hidden (the features
+     are real content elsewhere; this strip is ambience); the control
+     lives outside the hidden region and carries its own name. */
+  const [paused, setPaused] = useState(false);
   return (
-    <div className="w369-marquee" aria-hidden="true">
-      <div className="w369-marquee-track">
-        {[0, 1].map((dup) => (
-          <ul className="w369-marquee-run" key={dup}>
-            {MARQUEE.map((m) => (
-              <li key={m}><Glyph name="check" size={16} />{m}</li>
-            ))}
-          </ul>
-        ))}
+    <div className="w369-marquee-wrap">
+      <div className="w369-marquee" aria-hidden="true" data-paused={paused ? 'true' : 'false'}>
+        <div className="w369-marquee-track">
+          {[0, 1].map((dup) => (
+            <ul className="w369-marquee-run" key={dup}>
+              {MARQUEE.map((m) => (
+                <li key={m}><Glyph name="check" size={16} />{m}</li>
+              ))}
+            </ul>
+          ))}
+        </div>
       </div>
+      <button
+        type="button"
+        className="w369-marquee-pause"
+        aria-pressed={paused}
+        onClick={() => setPaused((p) => !p)}
+      >
+        {paused ? 'متابعة الحركة' : 'إيقاف الحركة'}
+      </button>
     </div>
   );
 }
@@ -776,7 +802,7 @@ export function StarsBand() {
             </p>
           </div>
           <div className="w369-goal" data-met={goalMet ? 'true' : 'false'}>
-            <span className="w369-goal-num"><b>{collected}</b> / {WEEK_GOAL}</span>
+            <span className="w369-goal-num"><bdi dir="ltr"><b>{collected}</b> / {WEEK_GOAL}</bdi></span>
             <span className="w369-goal-track" aria-hidden="true">
               <span
                 className="w369-goal-fill"
@@ -1211,7 +1237,7 @@ export function EmblemsBand() {
       <div className="w369-wallet" data-opened={String(opened)}>
         <div className="w369-wallet-head">
           <span className="w369-chip w369-chip-amber"><Glyph name="target" size={16} />الإتقان الموثَّق</span>
-          <span className="w369-wallet-num"><b>{wallet}</b> / {WALLET_MAX}</span>
+          <span className="w369-wallet-num"><bdi dir="ltr"><b>{wallet}</b> / {WALLET_MAX}</bdi></span>
           <button
             type="button"
             className="w369-btn w369-btn-small"
