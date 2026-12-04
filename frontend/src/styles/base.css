@@ -626,8 +626,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  /* --bg IS the paper: the theme-aware page ground (dark remaps it). */
-  background: var(--bg);
+  /* --bg IS the paper: the theme-aware page ground (dark remaps it).
+     r392 (T5): the cover moment wears the warm world instead of a flat
+     plate — the hero veil's two glows behind the live mark (the same
+     atmosphere the shell grain rides). Images drop cleanly under
+     forced-colors; the opaque --bg cover seat itself is untouched. */
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60vw 44vh at 86% -4%, color-mix(in oklch, var(--c-peach-bg) 30%, transparent), transparent 72%),
+    radial-gradient(48vw 38vh at 8% 106%, color-mix(in oklch, var(--c-lavender-bg) 22%, transparent), transparent 70%);
   color: var(--text-strong);
   /* r390 (B1-3) — section-scoped beat compression (§6, no global token
      drift): the U-fill/star-pop beat lands at ~0.94s of a 2s loop (was
@@ -635,6 +642,12 @@
      ~1.3s and the first screen keeps its ≤3s understand-and-act budget.
      The global `--motion-duration-brand-loop` art rung stays 3400ms. */
   --motion-duration-brand-loop: 2000ms;
+}
+[data-theme='dark'] .mdk-splash {
+  /* dark is re-authored on the ink tints, not inverted (the r389 law). */
+  background-image:
+    radial-gradient(60vw 44vh at 86% -4%, color-mix(in oklch, var(--c-peach-ink) 10%, transparent), transparent 72%),
+    radial-gradient(48vw 38vh at 8% 106%, color-mix(in oklch, var(--c-lavender-ink) 8%, transparent), transparent 70%);
 }
 /* The ≤250 ms exit: the component flips data-exiting, plays the fade,
    unmounts itself, then calls splashExited() to free the seat. */
