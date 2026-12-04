@@ -77,3 +77,31 @@ scoped to this repository only; they never modify the global Hermes registry.
 3. Never version a skill into the repository that duplicates `AGENTS.md`.
 4. Record every adoption in this file with source, version/commit, and the
    security assessment.
+
+## 6. r390 adoption — the three skills (2026-12-04)
+
+Adopted under `.agents/skills/<name>/` (per §5: full source inspected before
+install, licences kept beside each skill, no network/update calls retained).
+Clones staged outside the repo in `/tmp/skill-src`; only skill files copied in.
+
+| Skill | Source | Version / commit | What it is for | Priority | Rejected / stripped parts |
+|---|---|---|---|---|---|
+| `oil-ui` | github.com/oil-oil/oil-ui | v0.34.11 @ `3f16d88` | Design workflow: light-path six-line north star per page family, direction/category dissection, `shoot.mjs` evidence loop (console errors, overflow, contrast, tiny text, readability checks), independent visual-review dispatch protocol, UX walkthrough. | direction + review authority under repo gates/AGENTS.md/tokens (law) and `DESIGN.md` (identity) | `check_update.sh/.py` (network) deleted; `oiloil-image.mjs` / `curate-media.mjs` image-gen & stock-fetch unused (ULARA visuals are drawn originals); `assets/readme` demo material not needed for product but kept as skill docs |
+| `oil-motion-effect` | github.com/oil-oil/oil-ui `skills/oil-motion-effect` | v0.34.11 @ `3f16d88` | Motion recipes + `motion_check.mjs` script health-check + frame-based feel judgement; pattern files per motion class (entrance/scroll/transition/feedback/form/card/data/navigation/text/ambient/delight); `prefers-reduced-motion` equivalence duty. | motion authority (same tier as oil-ui) | none (scripts are local-only) |
+| 16 `better-*` / procedure skills | github.com/jakubkrehel/skills | plugin v1.23.0 @ `672ae44` | `better-interface` ranked all-domain report per family; `better-typography/-colors/-layout/-ui/-motion/-accessibility/-writing` exact values per domain; `state-machine`, `break`, `variant`, `build-design`, `interface-review`, `explain-interface`, `afk`, `upskill` procedures. | exact-values authority under oil-ui direction | none; MIT licence kept at `.agents/skills/better-interface/LICENSE` (repo-wide) |
+| `ui-ux-pro-max` | github.com/nextlevelbuilder/ui-ux-pro-max-skill | v2.15.0 @ `eceaaca` | Searchable local database (`scripts/search.py` + CSV data): styles, palettes, font pairings, UX guidelines, RTL levels, chart types, GSAP presets, stacks. Consulted per family; never overrides tokens. | database to consult (lowest tier) | `gallery/`, `screenshots/`, `preview/`, `projects/` (~30 MB) not copied; its colour palettes/fonts are advisory only — ULARA tokens win |
+
+**Priority of authority (binding for r390):**
+
+1. repo gates + `AGENTS.md` + `shared/design-tokens.json` / `frontend/src/styles/tokens/tokens.css` (law)
+2. `DESIGN.md` identity
+3. `oil-ui` + `oil-motion-effect` (direction, motion, review)
+4. `jakubkrehel` skills (exact values per domain)
+5. `ui-ux-pro-max` (database to consult; never overrides tokens)
+
+Verified after install: 20 skills valid front-matter, `name` == folder, no
+duplicate names; `search.py --design-system` + `--rtl`/`--domain` runs;
+`shoot.mjs --help` runs and produces PNGs (system Chrome at
+`/usr/bin/google-chrome`); `motion_check.mjs` runs. Design gates
+(`check-colors --strict`, `check-icons`, zero-trace) re-run green after the
+install commit.
