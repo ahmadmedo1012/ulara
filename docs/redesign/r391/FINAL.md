@@ -1,6 +1,6 @@
 # r391 — FINAL: what landed, what is measured, what is still open
 
-`R391-FINAL` · head `0519cf8c` (r390 content live at `5da70e2a`) · 2026-12-04
+`R391-FINAL` · head `becc22c9` · 2026-12-04
 
 ## 1. Branches — closed
 
