@@ -233,6 +233,9 @@
     --lh-normal: 1.4;   /* r387 — the 15px chrome step (dominant at 1719 elements) */
     --lh-base: 1.65;
     --lh-loose: 1.85;
+    /* r390 — reading leading for multi-line Arabic body/lead copy: the
+       snug rung (1.26) is a display floor and crowds wrapped sentences. */
+    --lh-read: 1.55;
 
     --fw-regular: 400;
     --fw-medium: 500;
