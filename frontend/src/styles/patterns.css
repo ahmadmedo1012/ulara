@@ -1803,7 +1803,6 @@ a.pf-row-link {
     background: transparent;
     border: 0; /* r390 — un-boxed link (underline carries the affordance) */
     border-radius: var(--r-sm);
-    text-decoration: underline;
     padding: var(--sp-2) var(--sp-3);
     min-block-size: 44px; /* touch floor — unconditional */
     display: flex;
