@@ -137,7 +137,7 @@
 
 .w369-fine {
   font-size: var(--fs-sm);
-  line-height: var(--lh-snug);
+  line-height: max(var(--lh-snug), 1.35); /* r390 — Arabic floor */
   color: var(--text-muted);
   margin: var(--sp-4) 0 0;
 }
@@ -956,7 +956,10 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 }
 
 .w369-chip-amber {
-  color: var(--gold-ink);
+  /* r390 — theme-safe ink: gold-ink measured 4.00:1 on the 22% gold
+     chip ground (small text needs 4.5:1); --warning-ink is the
+     tokens' text-safe shade pair (light −deep / dark −ink). */
+  color: var(--warning-ink);
   background: color-mix(in srgb, var(--gold) 22%, var(--surface));
 }
 
@@ -1013,20 +1016,20 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 }
 
 .w369-reward {
-  background: var(--surface);
+  /* r390 — un-boxed (the wallet card is the box; items group by space). */
+  background: transparent;
   border-radius: var(--r-xl);
-  box-shadow: var(--shadow-card);
   display: grid;
   align-content: start;
   gap: var(--sp-2);
   padding: var(--sp-5);
-  border: 1.5px dashed var(--border-strong);
-  transition: border-color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+  border: 0;
+  transition: background-color var(--t-fast) var(--ease-out);
 }
 
 .w369-reward:hover {
-  box-shadow: var(--shadow-card-h);
-  transform: translateY(-3px);
+  /* r390 — un-boxed item: hover reads as tint, not a floating box. */
+  background: color-mix(in srgb, var(--text) 5%, transparent);
 }
 
 .w369-reward-ico {
@@ -2454,23 +2457,23 @@ html:not([data-theme='dark']) .w369-footer {
   inline-size: 100%;
   min-block-size: 64px;
   padding: var(--sp-3) var(--sp-4);
-  border: 1.5px solid var(--border);
+  /* r390 — oil-ui group-by-space-first: the today card is already a
+     box, so its rows unbox (no box-in-box); states ride tints. */
+  border: 0;
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: transparent;
   color: var(--text);
   font-family: var(--font-sans);
   text-align: start;
   cursor: pointer;
   transition:
-    border-color var(--t-micro) var(--ease-out),
     background-color var(--t-micro) var(--ease-out),
     transform var(--t-micro) var(--ease);
 }
-.w369-task:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.w369-task:hover { background: color-mix(in srgb, var(--text) 5%, transparent); transform: translateY(-1px); }
 .w369-task:active { transform: scale(var(--state-card-pressed-scale)); }
 .w369-task[data-done='true'] {
-  border-color: color-mix(in srgb, var(--gold) 60%, var(--border));
-  background: color-mix(in srgb, var(--gold) 10%, var(--surface));
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
 }
 
 .w369-task-ico {
@@ -2685,9 +2688,8 @@ html:not([data-theme='dark']) .w369-footer {
 }
 
 .w369-reward[data-open='true'] {
-  border-style: solid;
-  border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
-  background: color-mix(in srgb, var(--gold) 8%, var(--surface));
+  /* r390 — selection reads as tint, not a box-in-box. */
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
 }
 .w369-reward[data-open='true'] .w369-reward-ico { background: var(--gold); color: var(--accent-ink); }
 
@@ -2697,7 +2699,7 @@ html:not([data-theme='dark']) .w369-footer {
   gap: 4px;
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
-  color: var(--gold-ink);
+  color: var(--warning-ink); /* r390 — was gold-ink 4.47:1 (< 4.5 small text) */
   font-variant-numeric: tabular-nums;
 }
 .w369-reward-state {
@@ -3220,7 +3222,6 @@ html:not([data-theme='dark']) .w369-footer {
   .w369-principle:hover,
   .w369-audience:hover,
   .w369-step:hover,
-  .w369-reward:hover,
   .w369-role:hover,
   .w369-source:hover { transform: none; }
 }
