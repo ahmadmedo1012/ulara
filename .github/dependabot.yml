@@ -64,10 +64,7 @@ updates:
       #   (No ignore — future versions are proposable again.)
       #   Majors rejected r380 (own migration plan needed): express-rate-limit 8
       #   (limiter behaviour), typescript 7 (deadcode gate pins 5.7.2).
-      #   r382 adds vite 8 + vitest 5 (the npm-audit fix path for the
-      #   dev-toolchain advisories): adoption needs @vitejs/plugin-react
-      #   ≥5 + a full build/E2E pass — a dedicated toolchain round, not
-      #   this one. Ignored by exact major until that round lands.
+      #   vite 8 + vitest 5 ADOPTED r384 (toolchain round landed); no ignore.
       - dependency-name: express-rate-limit
         update-types: ['version-update:semver-major']
       - dependency-name: typescript
@@ -76,10 +73,6 @@ updates:
       # a planned codemod round, not a Dependabot PR. Rejected #82.
       - dependency-name: lucide-react
         versions: ['1.x']
-      - dependency-name: vite
-        update-types: ['version-update:semver-major']
-      - dependency-name: vitest
-        update-types: ['version-update:semver-major']
 
   - package-ecosystem: npm
     directory: /apps/mobile
