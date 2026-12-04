@@ -34,11 +34,14 @@ export function CapabilitiesPage() {
   return (
     <PublicShell>
       <div className="lg p369-t1">
+        {/* r390 — the Arabic comma rides INSIDE the emphasised span so the line
+            breaker cannot orphan it at the 1440 wrap (measured: it landed at the
+            far edge of the second line when it sat outside the inline-block). */}
         <PageHead
           n="05"
           icon="check"
           kicker="ما يعمل اليوم"
-          title={<>قدرات <Em>موثَّقة</Em>، لا ادّعاءات</>}
+          title={<>قدرات <Em>موثَّقة،</Em> لا ادّعاءات</>}
           lead="كل رقم يُحسب من حالة الميزات في النظام — يتغيّر مع التحديثات، لا مع الحملات."
           actions={(
             <>

@@ -85,9 +85,10 @@
 
 .w369-h2 {
   font-size: var(--fs-d2);
-  /* the measured section head is 85px at 0.94 leading; Arabic keeps 1.06
-   * so the shadda and the hamza above sit inside the line box. */
-  line-height: 1.06;
+  /* r390 — Arabic display keeps the token rung (1.12), not 1.06: at 1.06 the
+   * descenders of a first line met the ascenders of the second on every
+   * wrapped public-page title (capabilities/colleges measured 1440). */
+  line-height: var(--lh-tight);
   letter-spacing: 0;
 }
 
@@ -110,9 +111,12 @@
 .w369-underline {
   position: absolute;
   inset-inline: -2%;
-  inset-block-end: calc(var(--sp-2) * -1);
+  /* r390 — the stroke used to hang 8px BELOW the em box and landed inside the
+   * next line of a wrapped title; it now sits at the box bottom, inside the
+   * word's own padding seat. */
+  inset-block-end: 0;
   inline-size: 104%;
-  block-size: clamp(8px, 1.4vw, 16px);
+  block-size: clamp(6px, 1.1vw, 12px);
   pointer-events: none;
   opacity: 0.85;
 }
