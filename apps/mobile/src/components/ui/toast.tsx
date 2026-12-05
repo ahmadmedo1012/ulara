@@ -161,6 +161,7 @@ export function ToastHost() {
       {t && tone ? (
         <Pressable
           key={t.id}
+          accessibilityRole="alert"
           accessibilityLiveRegion="polite"
           accessibilityLabel={`${t.title ? `${t.title}. ` : ""}${t.message}`}
           onPress={hide}

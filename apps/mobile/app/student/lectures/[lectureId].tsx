@@ -1313,6 +1313,7 @@ function VideoStage({
       {/* Tap layer — always alive so a hidden chrome can be summoned */}
       <Pressable
         style={StyleSheet.absoluteFill}
+        accessibilityRole="button"
         accessibilityLabel="إظهار أو إخفاء أدوات التحكم"
         accessibilityHint="نقرتان على أحد جانبي الفيديو يرجع أو يتقدّم عشر ثوانٍ"
         onPress={(e) => handleTap(e.nativeEvent.locationX)}

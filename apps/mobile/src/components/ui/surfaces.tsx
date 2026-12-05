@@ -165,7 +165,7 @@ export function Sheet({
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
       >
-        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="إغلاق" />
+        <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق" />
         <View
           style={[
             styles.sheet,

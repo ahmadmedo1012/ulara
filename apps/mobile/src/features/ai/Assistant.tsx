@@ -742,7 +742,7 @@ function TurnBubble({
           </T>
         </View>
       ) : (
-        <Pressable onLongPress={onLongPress} delayLongPress={350} accessibilityLabel="رسالة">
+        <Pressable onLongPress={onLongPress} delayLongPress={350} accessibilityRole="text" accessibilityLabel="رسالة" accessibilityHint="اضغط مطولًا لخيارات الرسالة">
           <AssistantMarkdown
             source={turn.content}
             citations={turn.status === "done" ? citations : undefined}
