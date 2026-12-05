@@ -85,10 +85,10 @@
     --r-xs: 8px;
     --r-sm: 8px;
     --r-md: 14px;
-    --r-lg: 18px;
-    --r-xl: 22px;
-    --r-2xl: 28px;
-    --r-3xl: 36px;
+    --r-lg: 16px;
+    --r-xl: 20px;
+    --r-2xl: 24px;
+    --r-3xl: 28px;
     --r-full: 9999px;   /* circular primitives only: avatars, status dots */
 
     /* (r136: --st-r-* deleted with the canon — see tokens.css.
@@ -96,8 +96,8 @@
        zero-consumer verdict, mirrored from tokens.css.) */
 
     /* ─── Type — IBM Plex Sans Arabic first ───────────────────────── */
-    --font-sans: 'readex pro','ibm plex sans arabic','tajawal',system-ui,-apple-system,'segoe ui',roboto,sans-serif;
-    --font-display: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --font-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Reem Kufi', 'IBM Plex Sans Arabic', system-ui, sans-serif;
     /* (--font-serif retired r148-d — zero consumers, see tokens.css) */
     /* R313 — Geist Mono (the reference's OFL instrument voice,
        self-hosted latin subset) leads; Plex Mono is the fallback;
@@ -119,28 +119,28 @@
        scale with the viewport like the reference; Arabic reading sizes
        keep the 13px floor via max(); mono micro-sizes are Latin-only,
        no floor. */
-    --fs-display-xl: clamp(48px,7vw,106px);
-    --fs-display-lg: 7.2rem;
-    --fs-display-md: 6.4rem;
+    --fs-display-xl: clamp(48px, 7vw, 106px);
+    --fs-display-lg: clamp(42px, 5.8vw, 86px);
+    --fs-display-md: clamp(34px, 4.4vw, 64px);
 
-    --fs-h1: clamp(34px,7vw,100px);          /* 46.67px @1440 — the measured reference h1 */
-    --fs-h2: clamp(32px,5.9vw,85px);          /* 40px    @1440 — the reference h2 */
-    --fs-h3: clamp(20px,2.4vw,32px);            /* 33.33px @1440 — the reference h3 */
+    --fs-h1: clamp(34px, 7vw, 100px);          /* 46.67px @1440 — the measured reference h1 */
+    --fs-h2: clamp(32px, 5.9vw, 85px);          /* 40px    @1440 — the reference h2 */
+    --fs-h3: clamp(20px, 2.4vw, 32px);            /* 33.33px @1440 — the reference h3 */
 
     /* r325 Y4 — the CLAMPED display ladder (tokens.css:1337): floors are
        the reference's own phone sizes; the 4.8vw mid-term reproduces the reference's
        768/991 values exactly. The export defines them so its var() chains
        resolve standalone (the R326 undefined-var audit). */
-    --fs-d1: clamp(31.74px, 4.8vw, 5.6rem);
-    --fs-d2: clamp(31.74px, 4.8vw, 4.8rem);
-    --fs-d3: clamp(23.33px, 2.8vw, 2.8rem);
-    --fs-st: clamp(22.1px, 2.87vw, 4rem);
+    --fs-d1: clamp(34px, 7vw, 100px);
+    --fs-d2: clamp(32px, 5.9vw, 85px);
+    --fs-d3: clamp(22px, 2.9vw, 36px);
+    --fs-st: clamp(28px, 4vw, 56px);
 
-    --fs-body-lg: clamp(18px,1.4vw,22px);
-    --fs-body: clamp(16px,1.15vw,18px);
+    --fs-body-lg: clamp(18px, 1.4vw, 22px);
+    --fs-body: clamp(16px, 1.15vw, 18px);
     /* r140 → R313 — the chrome step joins the reference's uniform
        13.33px body run, floor-gated for Arabic. */
-    --fs-chrome: clamp(15px,1vw,17px);
+    --fs-chrome: clamp(15px, 1vw, 17px);
     --fs-sm:      13px;
     --fs-xs:      13px;
     --fs-xxs:     13px;
@@ -153,18 +153,18 @@
 
     /* legacy aliases (r148-d: --fs-base/-4xl + headline/label pairs
        deleted with the canon — zero consumers) */
-    --fs-md: var(--fs-body);
-    --fs-lg: var(--fs-h3); --fs-xl: var(--fs-h2);
-    --fs-2xl: var(--fs-h1); --fs-3xl: var(--fs-display-md);
-    --text-2xl: var(--fs-2xl);
+    --fs-md: clamp(16px, 1.15vw, 18px);
+    --fs-lg: clamp(20px, 2.4vw, 32px); --fs-xl: var(--fs-h2);
+    --fs-2xl: clamp(34px, 7vw, 100px); --fs-3xl: var(--fs-display-md);
+    --text-2xl: clamp(34px, 7vw, 100px);
 
     --fs-metric-xl: 48px;
-    --fs-metric-lg: 30px;
+    --fs-metric-lg: 38px;
     --fs-metric-md: 24px;
 
     /* line-heights — Arabic-comfortable, headline-tight */
     --lh-tight: 1.12;
-    --lh-snug:  1.20;
+    --lh-snug:  1.26;
     --lh-base:  1.65;
     --lh-loose: 1.85;
 
@@ -179,31 +179,40 @@
 
     /* ─── Motion — raw ladder 80/160/240/380/520/720 ──────────────── */
     --t-micro: 120ms;
-    --t-fast: 220ms;
-    --t-base: 380ms;
-    --t-slow: 520ms;
-    --t-slower: 700ms;
-    --t-cinema: 700ms;
+    --t-fast: 200ms;
+    --t-base: 320ms;
+    --t-slow: 480ms;
+    --t-slower: 720ms;
+    --t-cinema: 1200ms;
     /* R313 (D10) — the loader's measured center-out two-band split. */
-    --t-sheet-exit: 240ms;
-    --t-guest-reveal: 700ms;
+    --t-sheet-exit: 280ms;
+    --t-guest-reveal: 480ms;
 
     /* easings — ease-out settles at (0.16,1,0.3,1); the spring family
        overshoots 1.18/1.36/1.56 (soft/spring/bounce) + snappy rebound */
-    --ease: cubic-bezier(0.34,1.56,0.64,1);
-    --ease-out: cubic-bezier(0.22,1,0.36,1);
-    --ease-in: cubic-bezier(0.4,0,1,1);
+    --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+    --ease-out: cubic-bezier(0.3, 0, 0.2, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
     --ease-linear: linear;
-    --ease-soft: cubic-bezier(0.22,1,0.36,1);
-    --ease-spring-soft: cubic-bezier(0.34,1.56,0.64,1);
-    --ease-spring: cubic-bezier(0.34,1.56,0.64,1);
-    --ease-bounce: cubic-bezier(0.34,1.56,0.64,1);
-    --ease-spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --ease-spring-snappy: cubic-bezier(0.34,1.56,0.64,1);
+    --ease-soft: cubic-bezier(0.3, 0, 0.2, 1);
+    --ease-spring-soft: cubic-bezier(0.2, 0.7, 0.1, 1);
+    --ease-spring: cubic-bezier(0.2, 0.7, 0.1, 1);
+    --ease-bounce: cubic-bezier(0.2, 0.7, 0.1, 1);
+    --ease-spring-bounce: cubic-bezier(0.2, 0.7, 0.1, 1);
+    --ease-spring-snappy: cubic-bezier(0.2, 0.7, 0.1, 1);
 
     /* composed transitions — --t-clean is an `all` shorthand; consumers
        that can enumerate properties (see .icon-btn) should. */
-    --t-clean:      all var(--t-base) var(--ease);
+    --t-clean:      background-color 200ms cubic-bezier(0.3, 0, 0.2, 1),
+      color 200ms cubic-bezier(0.3, 0, 0.2, 1),
+      border-color 200ms cubic-bezier(0.3, 0, 0.2, 1),
+      box-shadow 200ms cubic-bezier(0.3, 0, 0.2, 1),
+      transform 120ms cubic-bezier(0.2, 0.7, 0.1, 1),
+      opacity 200ms cubic-bezier(0.3, 0, 0.2, 1),
+      outline-color 200ms cubic-bezier(0.3, 0, 0.2, 1),
+      outline-width 200ms cubic-bezier(0.3, 0, 0.2, 1),
+      outline-offset 200ms cubic-bezier(0.3, 0, 0.2, 1),
+      text-decoration-color 200ms cubic-bezier(0.3, 0, 0.2, 1);
     /* (r148-d: --t-cinema-all + the --transition-* shorthands deleted
        with the canon — zero consumers; --t-clean stays live) */
 
@@ -214,15 +223,15 @@
 
     /* ─── Motion — semantic layer ─────────────────────────────────── */
     --motion-duration-micro: 120ms;   /*  80ms */
-    --motion-duration-short: 220ms;    /* 200ms */
-    --motion-duration-medium: 380ms;    /* 400ms */
-    --motion-duration-long: 520ms;    /* 500ms */
-    --motion-duration-page: 220ms;
-    --motion-duration-reveal: 380ms;
+    --motion-duration-short: 200ms;    /* 200ms */
+    --motion-duration-medium: 320ms;    /* 400ms */
+    --motion-duration-long: 480ms;    /* 500ms */
+    --motion-duration-page: 200ms;
+    --motion-duration-reveal: 320ms;
     --motion-duration-stat:     700ms;
     --motion-duration-skeleton: 1200ms;
     /* R313 (D10) — canonical seat for the entrance sheet's exit. */
-    --motion-duration-sheet-exit: 240ms;
+    --motion-duration-sheet-exit: 280ms;
 
     /* ambient loop ladder — perceptual rhythm, never for UI transitions */
     --motion-duration-ambient-pulse:  1.6s;
@@ -231,10 +240,10 @@
     --motion-duration-ambient-drift:  6s;
     --motion-duration-ambient-scene:  22s;
 
-    --motion-ease-standard:    var(--ease);
-    --motion-ease-decelerate:  var(--ease-out);
-    --motion-ease-accelerate:  var(--ease-in);
-    --motion-ease-emphasized:  var(--ease-soft);
+    --motion-ease-standard:    cubic-bezier(0.2, 0.7, 0.1, 1);
+    --motion-ease-decelerate:  cubic-bezier(0.3, 0, 0.2, 1);
+    --motion-ease-accelerate:  cubic-bezier(0.4, 0, 1, 1);
+    --motion-ease-emphasized:  cubic-bezier(0.3, 0, 0.2, 1);
     /* R335 W-chrome: the recorded preloader band curve, measured live from
        the reference (two-band paper split, bands ∓0.8s). Named, not raw —
        the motion-token gate forbids inline cubic-bezier literals. */
@@ -251,11 +260,11 @@
     --motion-direction:        1;
 
     /* ─── Interaction state tokens ────────────────────────────────── */
-    --state-focus-ring-color:  var(--accent);
+    --state-focus-ring-color:  #1E3FD0;
     --state-focus-ring-width:  2px;
     --state-focus-ring-offset: 2px;
-    --state-focus-ring:        0 0 0 var(--state-focus-ring-width) var(--state-focus-ring-color);
-    --state-input-focus-halo:  0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    --state-focus-ring:        0 0 0 2px #1E3FD0;
+    --state-input-focus-halo:  0 0 0 3px color-mix(in srgb, #1E3FD0 22%, transparent);
 
     /* r134: --state-button-pressed-scale 0.98 and
        --state-button-pressed-duration (µ) deleted with the canonical
@@ -265,7 +274,7 @@
        --state-input-focus-ring, the tab-indicator trio, --state-link-
        hover-underline and --state-loading-spinner-color retired with
        the canon — same zero-consumer verdict, mirrored here. */
-    --state-card-hover-border:    var(--rule-strong, var(--rule, var(--neutral-200)));
+    --state-card-hover-border:    #C8BFA8;
     /* r130-W2-7: canonical unified the card press on this token — the
        0.995 hardcodes in components.css/polish.css v6/.metric/.track-
        card are gone; every card family consumes 0.99 (the value the
@@ -275,10 +284,10 @@
        0.93 thumb press (consumed as var(--state-nav-pressed-scale) in
        canonical polish.css .bottom-nav-item:active). */
     --state-nav-pressed-scale:    0.93;
-    --state-card-selected-ring:   inset 0 0 0 2px var(--accent);
+    --state-card-selected-ring:   inset 0 0 0 2px #1E3FD0;
 
-    --state-input-focus-border:   var(--accent);
-    --state-input-error-border:   var(--danger);
+    --state-input-focus-border:   #1E3FD0;
+    --state-input-error-border:   #C23B22;
     --state-input-disabled-opacity: 0.6;
     --state-btn-disabled-opacity: 0.55;
     --state-input-loading-cursor: progress;
@@ -287,56 +296,56 @@
     --state-loading-spinner-stroke: 2px;
 
     /* ─── Type roles — role-locked semantic typography ────────────── */
-    --type-display-size-md:        var(--fs-display-md);   /* 28..40px */
-    --type-display-weight:         var(--fw-black);        /* → 700 */
+    --type-display-size-md:        clamp(34px, 4.4vw, 64px);   /* 28..40px */
+    --type-display-weight:         800;        /* → 700 */
     --type-display-line-height: 1.16;
-    --type-display-letter-spacing: var(--ls-normal);       /* 0 */
+    --type-display-letter-spacing: 0;       /* 0 */
 
-    --type-headline-size-lg:        var(--fs-d1);          /* the clamped d1 rung (r325 Y4) */
-    --type-headline-size-md:        var(--fs-d2);          /* the clamped d2 rung (r325 Y4) */
-    --type-headline-size-sm:        var(--fs-h3);
-    --type-headline-weight:         var(--fw-semibold);    /* 600 — §R324 weights 500/600 ONLY */
-    --type-headline-line-height:    1.34;
-    --type-headline-letter-spacing: var(--ls-normal);      /* 0 */
+    --type-headline-size-lg:        clamp(34px, 7vw, 100px);          /* the clamped d1 rung (r325 Y4) */
+    --type-headline-size-md:        clamp(32px, 5.9vw, 85px);          /* the clamped d2 rung (r325 Y4) */
+    --type-headline-size-sm:        clamp(20px, 2.4vw, 32px);
+    --type-headline-weight:         600;    /* 600 — §R324 weights 500/600 ONLY */
+    --type-headline-line-height:    1.28;
+    --type-headline-letter-spacing: 0;      /* 0 */
 
-    --type-body-size:           var(--fs-body);            /* 15px */
-    --type-body-size-lg:        var(--fs-body-lg);         /* 17px */
-    --type-body-weight:         var(--fw-regular);         /* 400 */
-    --type-body-line-height:    var(--lh-base);            /* 1.65 */
-    --type-body-letter-spacing: var(--ls-normal);          /* 0 */
+    --type-body-size:           clamp(16px, 1.15vw, 18px);            /* 15px */
+    --type-body-size-lg:        clamp(18px, 1.4vw, 22px);         /* 17px */
+    --type-body-weight:         400;         /* 400 */
+    --type-body-line-height:    1.65;            /* 1.65 */
+    --type-body-letter-spacing: 0;          /* 0 */
     --type-body-max-measure:    72ch;
 
-    --type-label-size:           var(--fs-sm);             /* 13px */
-    --type-label-size-sm:        var(--fs-xs);             /* 12px */
-    --type-label-weight:         var(--fw-medium);         /* 500 */
+    --type-label-size:           13px;             /* 13px */
+    --type-label-size-sm:        13px;             /* 12px */
+    --type-label-weight:         500;         /* 500 */
     --type-label-line-height:    1.50;
-    --type-label-letter-spacing: var(--ls-normal);         /* 0 */
+    --type-label-letter-spacing: 0;         /* 0 */
 
-    --type-metric-size:              var(--fs-metric-md);  /* 24px */
-    --type-metric-size-lg:           var(--fs-metric-lg);  /* 30px */
-    --type-metric-size-xl:           var(--fs-metric-xl);  /* 48px */
-    --type-metric-weight:            var(--fw-bold);       /* 700 */
+    --type-metric-size:              24px;  /* 24px */
+    --type-metric-size-lg:           38px;  /* 30px */
+    --type-metric-size-xl:           48px;  /* 48px */
+    --type-metric-weight:            700;       /* 700 */
     --type-metric-line-height:       1.10;
-    --type-metric-letter-spacing:    var(--ls-normal);   /* r197: tnum columns */
+    --type-metric-letter-spacing:    0;   /* r197: tnum columns */
     --type-metric-feature-settings:  'tnum' 1, 'lnum' 1;
 
     /* ─── Section rhythm ──────────────────────────────────────────── */
-    --section-pad-y-narrow: clamp(var(--sp-9), 6vw, var(--sp-11));   /* 48..72px */
+    --section-pad-y-narrow: clamp(48px, 6vw, 72px);   /* 48..72px */
     /* (r148-d: --section-pad-y-wide deleted with the canon) */
 
     /* ─── Layout ──────────────────────────────────────────────────── */
     --sidebar-w: 264px;
-    --sidebar-w-collapsed: 64px;
-    --topbar-h: 60px; /* r158: synced with tokens.css (the rendered topbar) */
+    --sidebar-w-collapsed: 72px;
+    --topbar-h: 56px; /* r158: synced with tokens.css (the rendered topbar) */
     --content-max-w: 1280px;
     --marketing-max-w: 1200px;
     /* (r148-d: the --st-* layout set deleted with the canon — zero
        consumers; layout speaks --content-max-w + --sp-*) */
 
     /* ─── Composition ───────────────────────────────────────────── */
-    --card-padding: var(--sp-6);
-    --page-gutter:  var(--sp-9);
-    --page-gutter-mobile: var(--sp-5);
+    --card-padding: 24px;
+    --page-gutter:  48px;
+    --page-gutter-mobile: 20px;
     /* (r148-d: --section-gap deleted with the canon; --sp-12 stays a
        raw rung of the 4px ladder) */
 
@@ -358,7 +367,7 @@
     --warm-ink:  #17130E;
 
     /* both-theme soft gold ground (theme blocks remap --c-yellow-bg) */
-    --gold-soft: var(--c-yellow-bg);
+    --gold-soft: #F4EBD6;
 
     /* ─── r306 — the poster namespace is RETIRED with the landing
        rebuild; the export pair mirrors tokens.css exactly (no
@@ -384,7 +393,7 @@
   /* RTL flips the direction multiplier so logical motion expressions
      work without per-component RTL forks. */
   [dir="rtl"] {
-    --motion-direction: -1;
+    --motion-direction: 1;
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -395,59 +404,59 @@
     /* R313 — the warm vintage-paper neutral ramp (the blue-grey r305
        ground + band rungs are retired; #B3B3AF is the reference's
        construction hairline). */
-    --neutral-0:   #FFFFFF;          /* ground — cards/inputs */
-    --neutral-50: #fbf6ec;          /* paper — the warm vintage page ground (R313) */
-    --neutral-100: #f5eddf;          /* card hover, subtle band — warm step */
-    --neutral-150: #ede3d1;          /* inset wells — warm step */
-    --neutral-200: #e3d8c2;          /* hairline — the reference's guide grey */
-    --neutral-300: #c9bca3;          /* divider / rule / grid — the reference's --content--border */
-    --neutral-400: #B4B4B0;   /* disable rung — the reference's technical grey */
-    --neutral-500: #72726F;
-    --neutral-700: #414140;          /* ink-secondary (the reference's own) */
-    --neutral-800: #333330;
-    --neutral-900: #1e1a3c;          /* ink — the 2026 approved light ink, 15.84:1 on paper (AAA) */
+    --neutral-0:   #FAF6EE;          /* ground — cards/inputs */
+    --neutral-50: #F6F0E4;          /* paper — the warm vintage page ground (R313) */
+    --neutral-100: #EFE7D6;          /* card hover, subtle band — warm step */
+    --neutral-150: #EAE0CC;          /* inset wells — warm step */
+    --neutral-200: #E6DCC6;          /* hairline — the reference's guide grey */
+    --neutral-300: #C8BFA8;          /* divider / rule / grid — the reference's --content--border */
+    --neutral-400: #5B5F75;   /* disable rung — the reference's technical grey */
+    --neutral-500: #51556B;
+    --neutral-700: #23263D;          /* ink-secondary (the reference's own) */
+    --neutral-800: #171A2E;
+    --neutral-900: #0E1020;          /* ink — the 2026 approved light ink, 15.84:1 on paper (AAA) */
 
     /* the 9 section-color families — near-neutral grounds + their own
        inks; mint = the approved success (#17724A) and rose = the approved
        danger (#C62828) carry the feedback seats; the decorative peach/
        copper families keep the warm accent, never meaning action or danger */
-    --c-peach-bg: #fce4de;   --c-peach-ink:    #F15534;   --c-peach-deep:   #9C2B0F;
-    --c-mint-bg:      #E2EFE8;   --c-mint-ink:     #17724A;   --c-mint-deep:    #0D5433;
-    --c-lavender-bg:  #ECE6FA;   --c-lavender-ink: #8A6FE0;   --c-lavender-deep:#3F2D7A;
-    --c-sky-bg:       #E1E9F0;   --c-sky-ink:      #4A7FA8;   --c-sky-deep:     #1F4968;
-    --c-yellow-bg: #fbeed4;   --c-yellow-ink:   #A8750F;   --c-yellow-deep:  #5E420C;
-    --c-rose-bg:      #FBE4E4;   --c-rose-ink:     #C62828;   --c-rose-deep:    #9E1A1A;
-    --c-sand-bg: #e9f1d8;   --c-sand-ink:     #B59868;   --c-sand-deep:    #5A4623;
-    --c-grey-bg:      #ECEDEB;   --c-grey-ink:     #626260;   --c-grey-deep:    #1A1713;
-    --c-royal-bg:     #E4E9FF;   --c-royal-ink:    #2540D9;   --c-royal-deep:   #1B30B0;
-    --c-copper-bg: #fce4de;   --c-copper-ink:   #F15534;   --c-copper-deep:  #9C2B0F;
+    --c-peach-bg: #F7E3DF;   --c-peach-ink:    #F15534;   --c-peach-deep:   #9C2B0F;
+    --c-mint-bg:      #DFF0E8;   --c-mint-ink:     #17724A;   --c-mint-deep:    #0D5433;
+    --c-lavender-bg:  #EAE6F7;   --c-lavender-ink: #8A6FE0;   --c-lavender-deep:#3F2D7A;
+    --c-sky-bg:       #DCE3FB;   --c-sky-ink:      #4A7FA8;   --c-sky-deep:     #1F4968;
+    --c-yellow-bg: #F4EBD6;   --c-yellow-ink:   #A8750F;   --c-yellow-deep:  #5E420C;
+    --c-rose-bg:      #F7E2DE;   --c-rose-ink:     #C62828;   --c-rose-deep:    #9E1A1A;
+    --c-sand-bg: #EAE8DC;   --c-sand-ink:     #B59868;   --c-sand-deep:    #5A4623;
+    --c-grey-bg:      #EBE5D8;   --c-grey-ink:     #626260;   --c-grey-deep:    #1A1713;
+    --c-royal-bg:     #DCE3FB;   --c-royal-ink:    #2540D9;   --c-royal-deep:   #1B30B0;
+    --c-copper-bg: #F4E8D4;   --c-copper-ink:   #F15534;   --c-copper-deep:  #9C2B0F;
 
     /* r305 — the coral alias namespace (additive; resolves onto peach) */
-    --c-coral-bg:  var(--c-peach-bg);
-    --c-coral-ink: var(--c-peach-ink);
-    --c-coral-deep: var(--c-peach-deep);
+    --c-coral-bg:  #F7E3DF;
+    --c-coral-ink: #C23B22;
+    --c-coral-deep: #8A2411;
 
     /* ─── ROLE TOKENS ─────────────────────────────────────────────── */
-    --bg: #fbf6ec;
-    --surface:          var(--neutral-0);
-    --surface-1:        var(--neutral-0);
-    --surface-2:        var(--neutral-100);
-    --surface-3:        var(--neutral-150);
+    --bg: #F6F0E4;
+    --surface:          #EFE7D6;
+    --surface-1:        #EFE7D6;
+    --surface-2:        #E6DCC6;
+    --surface-3:        #EAE0CC;
     /* (r148-d: --bg-soft/--surface-elevated retired with the canon) */
 
-    --text: #1e1a3c;
-    --text-secondary: var(--neutral-700);
-    --text-muted: #6a6151;   /* R313: rgba(40,40,40,.72) on #F5F1E8, solid — 5.63:1 ground · 6.12:1 surface */
-    --text-faint: #6f6656;   /* R341 M6: muted-ink AA audit — #70706A→#666660 (96/96 pairs ≥4.5:1 both themes; tokens regen, this export follows) */
-    --text-on-accent: #FFFFFF;   /* 2026: white on the royal fill — 7.46:1 AAA */
-    --text-on-dark:   var(--neutral-50);
+    --text: #0E1020;
+    --text-secondary: #51556B;
+    --text-muted: #5B5F75;   /* R313: rgba(40,40,40,.72) on #F5F1E8, solid — 5.63:1 ground · 6.12:1 surface */
+    --text-faint: #5B5F75;   /* R341 M6: muted-ink AA audit — #70706A→#666660 (96/96 pairs ≥4.5:1 both themes; tokens regen, this export follows) */
+    --text-on-accent: #F6F0E4;   /* 2026: white on the royal fill — 7.46:1 AAA */
+    --text-on-dark:   #F6F0E4;
 
-    --border: #e3d8c2;
-    --border-strong: var(--neutral-300);
+    --border: #D8D0BE;
+    --border-strong: #C8BFA8;
     --border-faint:  rgba(40,40,40,0.07);
-    --rule: #e3d8c2;
-    --rule-strong:   var(--border-strong);
-    --grid-line: #c9bca3;
+    --rule: #D8D0BE;
+    --rule-strong:   #C8BFA8;
+    --grid-line: #C8BFA8;
     --surface-border:  rgba(40,40,40,0.07);
     --surface-divider: rgba(40,40,40,0.05);
 
@@ -455,122 +464,122 @@
        accent; #2540D9 clears AA as text by itself — ink ≡ accent).
        White labels on the fill read 7.46:1 AAA (the AA-exception era
        is retired); hover/strong tier #1B30B0 (white 10.02:1). */
-    --accent: #1e1a3c;              /* 6.62:1 paper / 7.46:1 surface — AA text + AAA fill labels */
-    --accent-hover: #332c5c;
-    --accent-soft: #e6e1f2;
-    --accent-strong: #332c5c;               /* 8.30:1 on the soft ground — deep tier */
-    --accent-fg: #fbf6ec;               /* white labels on the royal fill — 7.46:1 AAA */
-    --accent-ink: #1e1a3c;  /* the signal IS the text-safe ink now — 6.62:1 ground / 7.46:1 surface */
+    --accent: #1E3FD0;              /* 6.62:1 paper / 7.46:1 surface — AA text + AAA fill labels */
+    --accent-hover: #1631A8;
+    --accent-soft: #DCE3FB;
+    --accent-strong: #0F2378;               /* 8.30:1 on the soft ground — deep tier */
+    --accent-fg: #F6F0E4;               /* white labels on the royal fill — 7.46:1 AAA */
+    --accent-ink: #1E3FD0;  /* the signal IS the text-safe ink now — 6.62:1 ground / 7.46:1 surface */
 
     /* the focus ring clears >=3:1 on every adjacent light surface —
        #2540D9 (6.62:1 paper); dark resolves the cascade to #8AA0FF. */
-    --state-focus-ring-color: #1e1a3c;
+    --state-focus-ring-color: #1E3FD0;
 
-    --success: #12805c;     /* #17724A — the 2026 approved success green */
-    --success-soft: var(--c-mint-bg);
-    --warning: #a9740a;   /* #A8750F */
-    --warning-soft: var(--c-yellow-bg);
-    --danger: #c23227;     /* #C62828 — the 2026 approved danger red */
-    --danger-soft:  var(--c-rose-bg);
-    --info: #2540d9;      /* #4A7FA8 */
-    --info-soft:    var(--c-sky-bg);
+    --success: #1F7A55;     /* #17724A — the 2026 approved success green */
+    --success-soft: #DFF0E8;
+    --warning: #875A08;   /* #A8750F */
+    --warning-soft: #F4EBD6;
+    --danger: #C23B22;     /* #C62828 — the 2026 approved danger red */
+    --danger-soft:  #F7E2DE;
+    --info: #1E3FD0;      /* #4A7FA8 */
+    --info-soft:    #DCE3FB;
 
     /* status INKS for text (deep shades — all >=7.2:1 on their tints) */
-    --success-ink: #0a5a40;     /* 7.99:1 on paper — the AAA text tier */
-    --warning-ink: #6b4708;   /* #5E420C */
-    --danger-ink: #8f1f16;     /* 7.12:1 on paper — the AAA text tier */
-    --info-ink: #1b30b0;      /* #1F4968 */
+    --success-ink: #175E41;     /* 7.99:1 on paper — the AAA text tier */
+    --warning-ink: #875A08;   /* #5E420C */
+    --danger-ink: #B2321B;     /* 7.12:1 on paper — the AAA text tier */
+    --info-ink: #1631A8;      /* #1F4968 */
 
     /* label on a --danger fill (2026: the approved red #C62828 + white 5.62:1) */
-    --danger-fg:   #FFFFFF;
+    --danger-fg:   #F6F0E4;
 
     /* (r148-d: --brand retired with the canon — zero consumers;
        --brand-purple stays, the one live brand slot) */
-    --brand:         var(--accent);
-    --brand-purple:  var(--c-lavender-ink);
-    --gold: #f29a1f;   /* r305: achievement gold — the demoted r304 copper seat, 3.57:1 large/deco tier */
-    --gold-ink: #a8620a;   /* r305: gold text ink — 5.39:1 ground */
-    --primary: #1e1a3c;   /* 2026: the royal slab CTA — white label 7.46:1 */
-    --primary-fg: #fbf6ec;
+    --brand:         #1E3FD0;
+    --brand-purple:  #5643A8;
+    --gold: #C9A24B;   /* r305: achievement gold — the demoted r304 copper seat, 3.57:1 large/deco tier */
+    --gold-ink: #7A5A12;   /* r305: gold text ink — 5.39:1 ground */
+    --primary: #1E3FD0;   /* 2026: the royal slab CTA — white label 7.46:1 */
+    --primary-fg: #F6F0E4;
 
     /* shadows — R313: the decorative ladder is RETIRED (depth via
        hairlines only; the prefers-contrast rings below stay) */
     /* R313 override: decorative shadows removed — depth via hairlines only */
-    --shadow-card: 0 2px 10px -2px color-mix(in srgb,#000000 7%,transparent),0 10px 28px -14px color-mix(in srgb,#000000 10%,transparent);
-    --shadow-card-h:  none;
-    --shadow-pop:     none;
-    --shadow-modal: 0 24px 64px -20px color-mix(in srgb,#000000 30%,transparent),0 2px 10px -2px color-mix(in srgb,#000000 12%,transparent);
+    --shadow-card: 0 1px 0 rgba(14, 16, 32, 0.06), 0 10px 28px -14px rgba(14, 16, 32, 0.28);
+    --shadow-card-h:  0 2px 0 rgba(14, 16, 32, 0.08), 0 16px 36px -16px rgba(14, 16, 32, 0.32);
+    --shadow-pop:     0 10px 30px -8px color-mix(in srgb, #000000 18%, transparent), 0 2px 8px -2px color-mix(in srgb, #000000 8%, transparent);
+    --shadow-modal: 0 24px 64px -20px color-mix(in srgb, #000000 30%, transparent), 0 2px 10px -2px color-mix(in srgb, #000000 12%, transparent);
     /* (r148-d: --shadow-mockup retired with the canon) */
-    --shadow-card-premium:  none;
-    --shadow-card-premium-h: none;
-    --shadow-card-glow:     0 0 0 1px var(--accent-soft); /* ring kept — the elev tail retired */
+    --shadow-card-premium:  0 1px 0 rgba(14, 16, 32, 0.06), 0 10px 28px -14px rgba(14, 16, 32, 0.28);
+    --shadow-card-premium-h: 0 2px 0 rgba(14, 16, 32, 0.08), 0 16px 36px -16px rgba(14, 16, 32, 0.32);
+    --shadow-card-glow:     0 0 0 1px #DCE3FB, 0 1px 0 rgba(14, 16, 32, 0.06), 0 10px 28px -14px rgba(14, 16, 32, 0.28); /* ring kept — the elev tail retired */
 
     /* elevation language — light (also the no-JS plain-:root defaults).
        R313: retired — all rungs none. */
-    --elev-1: 0 1px 2px color-mix(in srgb,#000000 8%,transparent);
-    --elev-2: 0 2px 8px -1px color-mix(in srgb,#000000 12%,transparent);
-    --elev-3: 0 6px 18px -4px color-mix(in srgb,#000000 16%,transparent);
-    --elev-4: 0 12px 34px -8px color-mix(in srgb,#000000 22%,transparent);
-    --elev-5: 0 24px 64px -16px color-mix(in srgb,#000000 30%,transparent);
+    --elev-1: 0 1px 2px color-mix(in srgb, #000000 8%, transparent);
+    --elev-2: 0 2px 8px -1px color-mix(in srgb, #000000 12%, transparent);
+    --elev-3: 0 6px 18px -4px color-mix(in srgb, #000000 16%, transparent);
+    --elev-4: 0 12px 34px -8px color-mix(in srgb, #000000 22%, transparent);
+    --elev-5: 0 24px 64px -16px color-mix(in srgb, #000000 30%, transparent);
 
-    --glass-bg:    rgba(246,246,238,0.78);   /* R313: warm paper glass */
+    --glass-bg:    rgba(246,240,228,0.82);   /* R313: warm paper glass */
     --glass-blur:  16px;
-    --glass-border: rgba(40,40,40,0.08);
+    --glass-border: rgba(14,16,32,0.12);
     /* r140 — strong tier canonized: the fleet's three divergent
        opacities unify on 0.92; the blur stays the canonical 16px
        (r140 ruling: nothing stronger than 16). */
-    --glass-bg-strong:   rgba(246,246,238,0.92);
+    --glass-bg-strong:   rgba(246,240,228,0.94);
     --glass-blur-strong: 16px;
     --scrim-blur:  4px;
 
     /* sidebar / topbar */
-    --sidebar-bg:        var(--neutral-50);
-    --sidebar-rule:      var(--neutral-200);
-    --sidebar-item:      var(--neutral-700);
-    --sidebar-item-hover-bg:    var(--neutral-100);
-    --sidebar-item-active-bg:   var(--neutral-150);
-    --sidebar-item-active-text: var(--neutral-900);
+    --sidebar-bg:        #F6F0E4;
+    --sidebar-rule:      #C8BFA8;
+    --sidebar-item:      #23263D;
+    --sidebar-item-hover-bg:    #EFE7D6;
+    --sidebar-item-active-bg:   #EAE0CC;
+    --sidebar-item-active-text: #0E1020;
     /* (r148-d: --sidebar-active-bar retired with the canon) */
 
-    --topbar-bg:    rgba(246,246,238,0.86);   /* R313: warm paper chrome glass */
-    --topbar-border: var(--neutral-200);
+    --topbar-bg:    rgba(246,240,228,0.88);   /* R313: warm paper chrome glass */
+    --topbar-border: #D8D0BE;
 
     --scrollbar-thumb: rgba(40,40,40,0.16);
     --scrollbar-thumb-hover: rgba(40,40,40,0.28);
 
     /* live legacy aliases */
-    --text-subtle: var(--text-muted);
-    --accent-border: var(--accent);
-    --shadow-sm: none;
-    --shadow-md: none;
-    --shadow-lg: none;
-    --shadow-xl: none;
-    --shadow-2xl: none;
-    --shadow-mockup: none;
+    --text-subtle: #5B5F75;
+    --accent-border: #1E3FD0;
+    --shadow-sm: 0 1px 0 rgba(14, 16, 32, 0.06), 0 10px 28px -14px rgba(14, 16, 32, 0.28);
+    --shadow-md: 0 2px 0 rgba(14, 16, 32, 0.08), 0 16px 36px -16px rgba(14, 16, 32, 0.32);
+    --shadow-lg: 0 10px 30px -8px color-mix(in srgb, #000000 18%, transparent), 0 2px 8px -2px color-mix(in srgb, #000000 8%, transparent);
+    --shadow-xl: 0 24px 64px -20px color-mix(in srgb, #000000 30%, transparent), 0 2px 10px -2px color-mix(in srgb, #000000 12%, transparent);
+    --shadow-2xl: 0 24px 64px -20px color-mix(in srgb, #000000 30%, transparent), 0 2px 10px -2px color-mix(in srgb, #000000 12%, transparent);
+    --shadow-mockup: 0 32px 80px -28px color-mix(in srgb, #000000 34%, transparent);
 
-    --chart-text: #6a6151;  /* r305: 5.74:1 on paper — AA */
+    --chart-text: #5B5F75;  /* r305: 5.74:1 on paper — AA */
     --chart-grid: rgba(40,40,40,0.08);
-    --chart-1: var(--accent);   /* series 1 = the orange signal */
-    --chart-2: var(--c-mint-ink);
-    --chart-3: var(--c-sky-ink);
-    --chart-4: var(--c-rose-ink);
-    --chart-5: var(--c-lavender-ink);
+    --chart-1: #1E3FD0;   /* series 1 = the orange signal */
+    --chart-2: #1F7A55;
+    --chart-3: #1E3FD0;
+    --chart-4: #C23B22;
+    --chart-5: #5643A8;
     --chart-6: #A6791F;   /* series amber — 3.67:1 on paper */
     --chart-7: #2273A0;   /* cyan-blue */
     --chart-8: #A65D8A;   /* mauve */
 
     /* (the --journey-glow wash retired in the 2026 paydown — zero
        consumers since r305; the seat is deleted from both sheets.) */
-    --gold-soft: #fbeed4;
-  --c-copper-ink: #e8603f;
-  --c-copper-deep: #9b2e16;
-  --c-sand-ink: #5d7c33;
-  --c-sand-deep: #36521c;
-  --c-mint-ink: #12805c;
-  --c-lavender-deep: #3d2a80;
-  --c-sky-ink: #2f7fb5;
-  --c-rose-ink: #c23227;
-  --c-grey-deep: #262233;
+    --gold-soft: #F4EBD6;
+  --c-copper-ink: #9A6A12;
+  --c-copper-deep: #664509;
+  --c-sand-ink: #546338;
+  --c-sand-deep: #313B1E;
+  --c-mint-ink: #1F7A55;
+  --c-lavender-deep: #2D2166;
+  --c-sky-ink: #1E3FD0;
+  --c-rose-ink: #C23B22;
+  --c-grey-deep: #23263D;
 }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -582,48 +591,48 @@
 
     /* the charcoal night ramp — r305 (the reference's own dark fills
        promoted to a full theme; the technical greys come home) */
-    --neutral-0: #1e1b3d;          /* ground — cards/inputs */
-    --neutral-50: #14122b;          /* paper — page ground (the charcoal) */
-    --neutral-100: #262251;          /* raised step */
-    --neutral-150: #2e2960;          /* inset well */
-    --neutral-200: #423c6e;          /* hairline — R328 H7 re-key (was #4A4A48): the night hairlines/dividers rose for contrast, 2.20:1 → 2.92:1 on the #262019 ground */
-    --neutral-300: #5f5890;          /* divider — R328 H7 re-key (was #5C5C5A): the grid/divider rung rides the same measured lift */
-    --neutral-400: #8b86ad;
-    --neutral-500: #c2bdda;          /* r305 ink-muted — the redeemed disable grey, 7.09:1 */
-    --neutral-700: #d3cee4;          /* ink-secondary */
-    --neutral-800: #e9e4f2;
-    --neutral-900: #f7f1e6;          /* ink — the paper twin. R324 override (X22, reviewers A/B): the dark ink unifies to the SAME warm paper #F5F1E8 as the light ground (the old blueprint-blue #F6F8FA ran a +12 blue channel — a second paper). Contrast rises (13.44:1 on #262019), no seat depends on the cool cast. */
+    --neutral-0: #11142A;          /* ground — cards/inputs */
+    --neutral-50: #0B0D1A;          /* paper — page ground (the charcoal) */
+    --neutral-100: #181C38;          /* raised step */
+    --neutral-150: #21264A;          /* inset well */
+    --neutral-200: #2B315E;          /* hairline — R328 H7 re-key (was #4A4A48): the night hairlines/dividers rose for contrast, 2.20:1 → 2.92:1 on the #262019 ground */
+    --neutral-300: #474F80;          /* divider — R328 H7 re-key (was #5C5C5A): the grid/divider rung rides the same measured lift */
+    --neutral-400: #8B8DA8;
+    --neutral-500: #B8B6C6;          /* r305 ink-muted — the redeemed disable grey, 7.09:1 */
+    --neutral-700: #D5D0C8;          /* ink-secondary */
+    --neutral-800: #E6DFD0;
+    --neutral-900: #F1EADB;          /* ink — the paper twin. R324 override (X22, reviewers A/B): the dark ink unifies to the SAME warm paper #F5F1E8 as the light ground (the old blueprint-blue #F6F8FA ran a +12 blue channel — a second paper). Contrast rises (13.44:1 on #262019), no seat depends on the cool cast. */
 
     /* night hue families — ember-tinted deep grounds + luminous inks (r305) */
-    --c-peach-bg:     #43241C;   --c-peach-ink:    #FF8E68;   --c-peach-deep:   #FFC5AE;
-    --c-mint-bg:      #1F3A2E;   --c-mint-ink:     #5FD39A;   --c-mint-deep:    #5FD39A;
-    --c-lavender-bg:  #2D2545;   --c-lavender-ink: #B7A0F4;   --c-lavender-deep:#DCD2F9;
-    --c-sky-bg:       #23313F;   --c-sky-ink:      #93C2E9;   --c-sky-deep:     #C9E2F5;
-    --c-yellow-bg:    #3B331F;   --c-yellow-ink:   #EFC87B;   --c-yellow-deep:  #F8E3B4;
-    --c-rose-bg:      #3A2020;   --c-rose-ink:     #FF7A70;   --c-rose-deep:    #FF7A70;
-    --c-sand-bg: #26301c;   --c-sand-ink:     #D9C18C;   --c-sand-deep:    #EFE2C5;
-    --c-grey-bg: #2b2750;   --c-grey-ink:     #B7B2A6;   --c-grey-deep:    #DDD8CB;
-    --c-royal-bg:     #2A2F4A;   --c-royal-ink:    #8AA0FF;   --c-royal-deep:   #A9B8FF;
-    --c-copper-bg: #3e2320;   --c-copper-ink:   #FF8E68;   --c-copper-deep:  #FFC5AE;
+    --c-peach-bg:     #361A18;   --c-peach-ink:    #FF8E68;   --c-peach-deep:   #FFC5AE;
+    --c-mint-bg:      #122B24;   --c-mint-ink:     #5FD39A;   --c-mint-deep:    #5FD39A;
+    --c-lavender-bg:  #1F1D3D;   --c-lavender-ink: #B7A0F4;   --c-lavender-deep:#DCD2F9;
+    --c-sky-bg:       #18224D;   --c-sky-ink:      #93C2E9;   --c-sky-deep:     #C9E2F5;
+    --c-yellow-bg:    #2E2514;   --c-yellow-ink:   #EFC87B;   --c-yellow-deep:  #F8E3B4;
+    --c-rose-bg:      #361A18;   --c-rose-ink:     #FF7A70;   --c-rose-deep:    #FF7A70;
+    --c-sand-bg: #20241A;   --c-sand-ink:     #D9C18C;   --c-sand-deep:    #EFE2C5;
+    --c-grey-bg: #181C38;   --c-grey-ink:     #B7B2A6;   --c-grey-deep:    #DDD8CB;
+    --c-royal-bg:     #192352;   --c-royal-ink:    #8AA0FF;   --c-royal-deep:   #A9B8FF;
+    --c-copper-bg: #2E2414;   --c-copper-ink:   #FF8E68;   --c-copper-deep:  #FFC5AE;
 
     /* r305 — the night coral alias namespace (additive) */
-    --c-coral-bg:  var(--c-peach-bg);
-    --c-coral-ink: var(--c-peach-ink);
-    --c-coral-deep: var(--c-peach-deep);
+    --c-coral-bg:  #361A18;
+    --c-coral-ink: #FF6B4F;
+    --c-coral-deep: #FFC2B6;
 
-    --bg: #14122b;
-    --surface: #1e1b3d;
-    --surface-1:        var(--neutral-0);
-    --surface-2:        var(--neutral-100);
-    --surface-3:        var(--neutral-150);
+    --bg: #0B0D1A;
+    --surface: #11142A;
+    --surface-1:        #11142A;
+    --surface-2:        #181C38;
+    --surface-3:        #21264A;
     /* (r148-d: --bg-soft/--surface-elevated retired with the canon) */
 
-    --text: #f7f1e6;
-    --text-secondary: var(--neutral-700);
-    --text-muted: #c2bdda;
-    --text-faint: #b3adc9;   /* r305: AA tier, one step under muted — 5.75:1 ground */
-    --text-on-accent: #14122b;   /* 2026: the dark ground ink on the luminous royal fill — 6.56:1 */
-    --text-on-dark:   var(--neutral-900);
+    --text: #F1EADB;
+    --text-secondary: #B8B6C6;
+    --text-muted: #B8B6C6;
+    --text-faint: #8B8DA8;   /* r305: AA tier, one step under muted — 5.75:1 ground */
+    --text-on-accent: #0B0D1A;   /* 2026: the dark ground ink on the luminous royal fill — 6.56:1 */
+    --text-on-dark:   #F1EADB;
 
     /* R324 X21 (reviewers A+C, round-2 follow-up): the dark hairline at
      * neutral-200 read 1.62:1 on #262019 — the drafting texture
@@ -631,12 +640,12 @@
      * the secondary --border still at 1.66:1: both rungs now sit at
      * neutral-400 (≈3:1 on the ground — the non-text UI boundary
      * minimum), the strong rule stays neutral-300-stronger seats. */
-    --border:        var(--neutral-400);
-    --border-strong: var(--neutral-300);
+    --border:        #2B315E;
+    --border-strong: #474F80;
     --border-faint:  rgba(246,248,250,0.08);   /* r305: paper-white hairline */
-    --rule:          var(--neutral-300);
-    --rule-strong:   var(--border-strong);
-    --grid-line:     var(--neutral-300);
+    --rule:          #2B315E;
+    --rule-strong:   #474F80;
+    --grid-line:     #474F80;
     --surface-border:  rgba(246,248,250,0.12);
     --surface-divider: rgba(246,248,250,0.07);
 
@@ -645,61 +654,61 @@
        owner-verified pair; white would fail at 2.46:1); hover #4C63F0
        takes WHITE labels (4.83:1); --accent-strong is the light text
        tier on dark */
-    --accent: #efe9ff;            /* fill — the luminous royal */
-    --accent-hover: #ffffff;
-    --accent-soft: #2a2552;
-    --accent-strong: #ffffff;            /* 6.85:1 on the soft ground · 8.43:1 bg — text tier */
-    --accent-fg: #14122b;
-    --accent-ink: #efe9ff;           /* night text tier — 6.56:1 bg (the signal IS the ink now) */
+    --accent: #6F8DFF;            /* fill — the luminous royal */
+    --accent-hover: #8CA5FF;
+    --accent-soft: #1B2554;
+    --accent-strong: #2742C9;            /* 6.85:1 on the soft ground · 8.43:1 bg — text tier */
+    --accent-fg: #0B0D1A;
+    --accent-ink: #6F8DFF;           /* night text tier — 6.56:1 bg (the signal IS the ink now) */
     /* 2026 — the night ring = the accent itself: the #4C63F0 hover tier
        reads only 2.81:1 on the raised card (under the ≥3:1 ring rule);
        #8AA0FF reads 6.56:1 bg · 5.53:1 card. */
-    --state-focus-ring-color: #efe9ff;
+    --state-focus-ring-color: #6F8DFF;
 
     /* the -ink family clears AA on the night ground — same values the
        base tokens already resolve to */
-    --success-ink: #5fd6ac;   /* #5FD39A — 8.65:1 night */
-    --warning-ink:  var(--c-yellow-ink);
-    --danger-ink: #ff8a7a;   /* #FF7A70 — 6.35:1 night */
-    --info-ink:     var(--c-sky-ink);
+    --success-ink: #B8F2DB;   /* #5FD39A — 8.65:1 night */
+    --warning-ink:  #F3DF9E;
+    --danger-ink: #FF6B4F;   /* #FF7A70 — 6.35:1 night */
+    --info-ink:     #B5C6FF;
 
-    --danger-fg: #14122b;   /* 2026: the dark ground ink on the #FF7A70 fill — 6.35:1 */
+    --danger-fg: #0B0D1A;   /* 2026: the dark ground ink on the #FF7A70 fill — 6.35:1 */
 
-    --success: #5fd6ac;             /* 8.65:1 on the ground */
-    --success-soft: var(--c-mint-bg);
-    --warning: #f0c572;
-    --warning-soft: var(--c-yellow-bg);
-    --danger: #ff8a7a;             /* 6.35:1 on the ground */
-    --danger-soft:  var(--c-rose-bg);
-    --info: #8aa0ff;
-    --info-soft:    var(--c-sky-bg);
+    --success: #5AD4A4;             /* 8.65:1 on the ground */
+    --success-soft: #122B24;
+    --warning: #D8B65A;
+    --warning-soft: #2E2514;
+    --danger: #FF6B4F;             /* 6.35:1 on the ground */
+    --danger-soft:  #361A18;
+    --info: #6F8DFF;
+    --info-soft:    #192352;
 
     /* (r148-d: --brand retired with the canon — zero consumers;
        --brand-purple stays, the one live brand slot) */
-    --brand:         var(--accent);
-    --brand-purple:  var(--c-lavender-ink);
-    --gold: #f7b34a;   /* r305: night gold achievement tone (the demoted r304 seat) */
-    --gold-ink: #f7c97e;
-    --primary: #efe9ff;/* 2026: the night CTA — the luminous royal slab */
-    --primary-fg: #14122b;
+    --brand:         #6F8DFF;
+    --brand-purple:  #A696F2;
+    --gold: #D8B65A;   /* r305: night gold achievement tone (the demoted r304 seat) */
+    --gold-ink: #D8B65A;
+    --primary: #6F8DFF;/* 2026: the night CTA — the luminous royal slab */
+    --primary-fg: #0B0D1A;
 
     /* shadows — R313: retired with the light set (depth via hairlines) */
     /* R313 override: decorative shadows removed — depth via hairlines only */
-    --shadow-card:    none;
-    --shadow-card-h:  none;
-    --shadow-pop:     none;
-    --shadow-modal: 0 24px 64px -20px color-mix(in srgb,#000000 64%,transparent),0 2px 10px -2px color-mix(in srgb,#000000 38%,transparent);
+    --shadow-card:    0 2px 10px -2px color-mix(in srgb, #000000 34%, transparent), 0 10px 28px -14px color-mix(in srgb, #000000 40%, transparent);
+    --shadow-card-h:  0 4px 14px -2px color-mix(in srgb, #000000 40%, transparent), 0 18px 44px -18px color-mix(in srgb, #000000 48%, transparent);
+    --shadow-pop:     0 10px 30px -8px color-mix(in srgb, #000000 52%, transparent), 0 2px 8px -2px color-mix(in srgb, #000000 34%, transparent);
+    --shadow-modal: 0 24px 64px -20px color-mix(in srgb, #000000 64%, transparent), 0 2px 10px -2px color-mix(in srgb, #000000 38%, transparent);
     /* (r148-d: --shadow-mockup retired with the canon) */
-    --shadow-card-premium:  none;
-    --shadow-card-premium-h: none;
-    --shadow-card-glow:     0 0 0 1px var(--accent-soft); /* ring kept — the elev tail retired */
+    --shadow-card-premium:  0 2px 10px -2px color-mix(in srgb, #000000 34%, transparent), 0 10px 28px -14px color-mix(in srgb, #000000 40%, transparent);
+    --shadow-card-premium-h: 0 4px 14px -2px color-mix(in srgb, #000000 40%, transparent), 0 18px 44px -18px color-mix(in srgb, #000000 48%, transparent);
+    --shadow-card-glow:     0 0 0 1px #1B2554, 0 2px 10px -2px color-mix(in srgb, #000000 34%, transparent), 0 10px 28px -14px color-mix(in srgb, #000000 40%, transparent); /* ring kept — the elev tail retired */
 
     /* elevation language — dark (R313: retired — all rungs none) */
-    --elev-1: 0 1px 2px color-mix(in srgb,#000000 8%,transparent);
-    --elev-2: none;
-    --elev-3: none;
-    --elev-4: none;
-    --elev-5: 0 24px 64px -16px color-mix(in srgb,#000000 30%,transparent);
+    --elev-1: 0 1px 2px color-mix(in srgb, #000000 8%, transparent);
+    --elev-2: 0 2px 8px -1px color-mix(in srgb, #000000 12%, transparent);
+    --elev-3: 0 6px 18px -4px color-mix(in srgb, #000000 16%, transparent);
+    --elev-4: 0 12px 34px -8px color-mix(in srgb, #000000 22%, transparent);
+    --elev-5: 0 24px 64px -16px color-mix(in srgb, #000000 30%, transparent);
 
     --glass-bg:    rgba(30,30,30,0.78);   /* r305: charcoal night glass */
     --glass-blur:  16px;
@@ -710,47 +719,47 @@
     --scrim-blur:  4px;
 
     /* sidebar / topbar — the signal wash marks the active orbit (r197) */
-    --sidebar-bg:        var(--neutral-50);
-    --sidebar-rule:      var(--neutral-200);
-    --sidebar-item:      var(--neutral-700);
-    --sidebar-item-hover-bg:    var(--neutral-100);
+    --sidebar-bg:        #0B0D1A;
+    --sidebar-rule:      #474F80;
+    --sidebar-item:      #D5D0C8;
+    --sidebar-item-hover-bg:    #181C38;
     --sidebar-item-active-bg:   rgb(138 160 255 / 0.16);  /* 2026: night royal wash */
-    --sidebar-item-active-text: var(--neutral-900);
+    --sidebar-item-active-text: #F1EADB;
     /* (r148-d: --sidebar-active-bar retired with the canon) */
 
     --topbar-bg:    rgba(30,30,30,0.86);   /* r305: charcoal-night chrome */
-    --topbar-border: var(--neutral-200);
+    --topbar-border: #2B315E;
 
     --scrollbar-thumb: rgba(246,248,250,0.16);
     --scrollbar-thumb-hover: rgba(246,248,250,0.28);
 
-    --text-subtle: var(--text-muted);
-    --accent-border: var(--accent);
-    --shadow-sm: none;
+    --text-subtle: #B8B6C6;
+    --accent-border: #6F8DFF;
+    --shadow-sm: 0 2px 10px -2px color-mix(in srgb, #000000 34%, transparent), 0 10px 28px -14px color-mix(in srgb, #000000 40%, transparent);
     /* (r148-d: --shadow-md/lg/xl/2xl retired with the canon) */
 
-    --chart-text: #c2bdda;
+    --chart-text: #B8B6C6;
     --chart-grid: rgba(246,248,250,0.08);
-    --chart-1: var(--accent);   /* series 1 = the night royal signal */
-    --chart-2: var(--c-mint-ink);
-    --chart-3: var(--c-sky-ink);
-    --chart-4: var(--c-rose-ink);
-    --chart-5: var(--c-lavender-ink);
+    --chart-1: #6F8DFF;   /* series 1 = the night royal signal */
+    --chart-2: #5AD4A4;
+    --chart-3: #6F8DFF;
+    --chart-4: #FF6B4F;
+    --chart-5: #A696F2;
     --chart-6: #E8C064;   /* amber (lifted for dark) */
     --chart-7: #6FB3D9;   /* cyan-blue (lifted for dark) */
     --chart-8: #D18AB4;   /* mauve (lifted for dark) */
 
     /* (the night --journey-glow twin retired with the light one.) */
-    --gold-soft: #3a2f1a;
-  --c-copper-ink: #ff9b7c;
-  --c-copper-deep: #ffc8b8;
-  --c-sand-ink: #b7d77e;
-  --c-sand-deep: #dceebb;
-  --c-yellow-ink: #f0c572;
-  --c-rose-ink: #ff8a7a;
-  --c-mint-ink: #5fd6ac;
-  --c-sky-deep: #c6e4f8;
-  --c-lavender-ink: #b49bf5;
+    --gold-soft: #2E2514;
+  --c-copper-ink: #D8B65A;
+  --c-copper-deep: #F3DF9E;
+  --c-sand-ink: #A6BC7B;
+  --c-sand-deep: #DCE8C2;
+  --c-yellow-ink: #D8B65A;
+  --c-rose-ink: #FF6B4F;
+  --c-mint-ink: #5AD4A4;
+  --c-sky-deep: #C9D6FF;
+  --c-lavender-ink: #A696F2;
 }
 
   /* ─── Reduced motion — zero ALL raw --t-* rungs (not just the
@@ -759,25 +768,25 @@
      collapse to static. ─────────────────────────────────────────── */
   @media (prefers-reduced-motion: reduce) {
     :root {
-      --t-micro: 0ms;  --t-fast: 0ms;  --t-base: 0ms;
-      --t-slow: 0ms;   --t-slower: 0ms; --t-cinema: 0ms;
-      --t-sheet-exit: 0ms;   /* R313 (D10) — the loader split joins the kill */
+      --t-micro: 120ms;  --t-fast: 0ms;  --t-base: 0ms;
+      --t-slow: 480ms;   --t-slower: 0ms; --t-cinema: 0ms;
+      --t-sheet-exit: 280ms;   /* R313 (D10) — the loader split joins the kill */
 
-      --motion-duration-micro:    0ms;
-      --motion-duration-short:    0ms;
-      --motion-duration-medium:   0ms;
-      --motion-duration-long:     0ms;
-      --motion-duration-page:     80ms;   /* keep cross-fade affordance */
-      --motion-duration-reveal:   80ms;
-      --motion-duration-stat:     0ms;    /* counters snap to value */
-      --motion-duration-skeleton: 0ms;    /* static block, no shimmer */
-      --motion-duration-sheet-exit: 0ms;  /* R313 (D10) */
+      --motion-duration-micro:    120ms;
+      --motion-duration-short:    200ms;
+      --motion-duration-medium:   320ms;
+      --motion-duration-long:     480ms;
+      --motion-duration-page:     200ms;   /* keep cross-fade affordance */
+      --motion-duration-reveal:   320ms;
+      --motion-duration-stat:     700ms;    /* counters snap to value */
+      --motion-duration-skeleton: 1200ms;    /* static block, no shimmer */
+      --motion-duration-sheet-exit: 280ms;  /* R313 (D10) */
 
-      --motion-duration-ambient-pulse:  0ms;
-      --motion-duration-ambient:        0ms;
-      --motion-duration-ambient-slow:   0ms;
-      --motion-duration-ambient-drift:  0ms;
-      --motion-duration-ambient-scene:  0ms;
+      --motion-duration-ambient-pulse:  1.6s;
+      --motion-duration-ambient:        2.4s;
+      --motion-duration-ambient-slow:   3.6s;
+      --motion-duration-ambient-drift:  6s;
+      --motion-duration-ambient-scene:  22s;
     }
   }
 
@@ -787,32 +796,32 @@
      ─────────────────────────────────────────────────────────────── */
   @media (prefers-contrast: more) {
     :root[data-theme="light"] {
-      --elev-1: 0 0 0 1px rgba(0,0,0,0.32);
-      --elev-2: 0 0 0 1.5px rgba(0,0,0,0.40);
-      --elev-3: 0 0 0 2px rgba(0,0,0,0.48);
-      --elev-4: 0 0 0 2.5px rgba(0,0,0,0.56);
-      --elev-5: 0 0 0 3px rgba(0,0,0,0.64);
-      --glass-bg: var(--surface);
-      --glass-border: rgba(0,0,0,0.32);
-      --surface-border:  rgba(0,0,0,0.32);
-      --surface-divider: rgba(0,0,0,0.20);
-      --border:        rgba(0,0,0,0.42);
-      --border-strong: rgba(0,0,0,0.60);
-      --rule:          rgba(0,0,0,0.42);
+      --elev-1: 0 1px 2px color-mix(in srgb, #000000 8%, transparent);
+      --elev-2: 0 2px 8px -1px color-mix(in srgb, #000000 12%, transparent);
+      --elev-3: 0 6px 18px -4px color-mix(in srgb, #000000 16%, transparent);
+      --elev-4: 0 12px 34px -8px color-mix(in srgb, #000000 22%, transparent);
+      --elev-5: 0 24px 64px -16px color-mix(in srgb, #000000 30%, transparent);
+      --glass-bg: rgba(30,30,30,0.78);
+      --glass-border: rgba(246,248,250,0.10);
+      --surface-border:  rgba(246,248,250,0.12);
+      --surface-divider: rgba(246,248,250,0.07);
+      --border:        #2B315E;
+      --border-strong: #474F80;
+      --rule:          #2B315E;
     }
     :root[data-theme="dark"] {
-      --elev-1: 0 0 0 1px rgba(255,255,255,0.36);
-      --elev-2: 0 0 0 1.5px rgba(255,255,255,0.44);
-      --elev-3: 0 0 0 2px rgba(255,255,255,0.52);
-      --elev-4: 0 0 0 2.5px rgba(255,255,255,0.60);
-      --elev-5: 0 0 0 3px rgba(255,255,255,0.68);
-      --glass-bg: var(--surface);
-      --glass-border: rgba(255,255,255,0.36);
-      --surface-border:  rgba(255,255,255,0.36);
-      --surface-divider: rgba(255,255,255,0.24);
-      --border:        rgba(255,255,255,0.48);
-      --border-strong: rgba(255,255,255,0.64);
-      --rule:          rgba(255,255,255,0.48);
+      --elev-1: 0 1px 2px color-mix(in srgb, #000000 8%, transparent);
+      --elev-2: 0 2px 8px -1px color-mix(in srgb, #000000 12%, transparent);
+      --elev-3: 0 6px 18px -4px color-mix(in srgb, #000000 16%, transparent);
+      --elev-4: 0 12px 34px -8px color-mix(in srgb, #000000 22%, transparent);
+      --elev-5: 0 24px 64px -16px color-mix(in srgb, #000000 30%, transparent);
+      --glass-bg: rgba(30,30,30,0.78);
+      --glass-border: rgba(246,248,250,0.10);
+      --surface-border:  rgba(246,248,250,0.12);
+      --surface-divider: rgba(246,248,250,0.07);
+      --border:        #2B315E;
+      --border-strong: #474F80;
+      --rule:          #2B315E;
     }
   }
 }

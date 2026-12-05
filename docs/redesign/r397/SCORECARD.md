@@ -2,9 +2,9 @@
 
 | Metric | P0 Baseline (`aeb444dd`) | Target (r397) | Current | Status |
 |---|---|---|---|---|
-| `sweep.mjs --matrix=full` P0 | pending (P1-SWEEP) | **0** | — | pending |
-| `sweep.mjs --matrix=full` P1 | pending (P1-SWEEP) | **0** | — | pending |
-| `sweep.mjs --matrix=full` P2 | pending (P1-SWEEP) | **>= 70% reduction vs baseline** | — | pending |
+| `sweep.mjs --matrix=full` P0 | **0** (1344 cells) | **0** | 0 | pass |
+| `sweep.mjs --matrix=full` P1 | **31** (`target-24`: 16, `axe`: 14, `cls`: 1) | **0** | 31 | open |
+| `sweep.mjs --matrix=full` P2 | **394** (`crowded`: 302, `bounced`: 78, `fonts`: 14) | **<= 118 (>= 70% reduction)** | 394 | open |
 | `axe` serious / critical | 0 (a11y-gate public) | **0 serious/critical everywhere (AA)** | — | pending |
 | Lighthouse mobile Perf (`/`) | pending | **>= 90** (T0/T1 baseline) | — | pending |
 | Lighthouse mobile A11y | pending | **>= 98** | — | pending |

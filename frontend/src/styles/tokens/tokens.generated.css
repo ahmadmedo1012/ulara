@@ -39,51 +39,51 @@
     --r-xs: 8px;
     --r-sm: 10px;
     --r-md: 14px;
-    --r-lg: 18px;
-    --r-xl: 22px;
-    --r-2xl: 28px;
-    --r-3xl: 36px;
+    --r-lg: 16px;
+    --r-xl: 20px;
+    --r-2xl: 24px;
+    --r-3xl: 28px;
     --r-full: 9999px;
 
     /* ── Motion — the measured motion register (r305) ── */
     --t-micro: 120ms;
-    --t-fast: 220ms;
-    --t-base: 380ms;
-    --t-slow: 520ms;
-    --t-slower: 700ms;
-    --t-cinema: 700ms;
-    --t-sheet-exit: 240ms;
-    --t-guest-reveal: 520ms;
-    --ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --t-fast: 200ms;
+    --t-base: 320ms;
+    --t-slow: 480ms;
+    --t-slower: 720ms;
+    --t-cinema: 1200ms;
+    --t-sheet-exit: 280ms;
+    --t-guest-reveal: 480ms;
+    --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
   }
 
   /* LIGHT THEME — the ds blueprint paper */
   :root,
   [data-theme="light"] {
     /* The warm vintage-paper neutral ramp (light) */
-    --neutral-0: #FFFFFF;
-    --neutral-50: #FBF6EC;
-    --neutral-100: #F5EDDF;
-    --neutral-150: #EDE3D1;
-    --neutral-200: #E3D8C2;
-    --neutral-300: #C9BCA3;
-    --neutral-400: #A99B82;
-    --neutral-500: #6E6455;
-    --neutral-700: #463F35;
-    --neutral-800: #2A2540;
-    --neutral-900: #1E1A3C;
+    --neutral-0: #FAF6EE;
+    --neutral-50: #F6F0E4;
+    --neutral-100: #EFE7D6;
+    --neutral-150: #EAE0CC;
+    --neutral-200: #E6DCC6;
+    --neutral-300: #C8BFA8;
+    --neutral-400: #5B5F75;
+    --neutral-500: #51556B;
+    --neutral-700: #23263D;
+    --neutral-800: #171A2E;
+    --neutral-900: #0E1020;
 
     /* The 9 section families — soft ground · saturated ink · deep text */
-    --c-lavender-bg: #EDE6FB;  --c-lavender-ink: #7C5CE0;  --c-lavender-deep: #3D2A80;
-    --c-mint-bg: #DEF2EA;  --c-mint-ink: #12805C;  --c-mint-deep: #0A5A40;
-    --c-sky-bg: #DFEBF5;  --c-sky-ink: #2F7FB5;  --c-sky-deep: #14486B;
-    --c-peach-bg: #FCE4DE;  --c-peach-ink: #E8603F;  --c-peach-deep: #9B2E16;
-    --c-copper-bg: #FCE4DE;  --c-copper-ink: #E8603F;  --c-copper-deep: #9B2E16;
-    --c-yellow-bg: #FBEED4;  --c-yellow-ink: #A9740A;  --c-yellow-deep: #6B4708;
-    --c-rose-bg: #FBE3E0;  --c-rose-ink: #C23227;  --c-rose-deep: #8F1F16;
-    --c-sand-bg: #E9F1D8;  --c-sand-ink: #5D7C33;  --c-sand-deep: #36521C;
-    --c-grey-bg: #EFEBE4;  --c-grey-ink: #6A655C;  --c-grey-deep: #262233;
-    --c-royal-bg: #E4E9FF;  --c-royal-ink: #2540D9;  --c-royal-deep: #1B30B0;
+    --c-lavender-bg: #EAE6F7;  --c-lavender-ink: #5643A8;  --c-lavender-deep: #2D2166;
+    --c-mint-bg: #DFF0E8;  --c-mint-ink: #1F7A55;  --c-mint-deep: #135238;
+    --c-sky-bg: #DCE3FB;  --c-sky-ink: #1E3FD0;  --c-sky-deep: #0F2378;
+    --c-peach-bg: #F7E3DF;  --c-peach-ink: #C23B22;  --c-peach-deep: #8A2411;
+    --c-copper-bg: #F4E8D4;  --c-copper-ink: #9A6A12;  --c-copper-deep: #664509;
+    --c-yellow-bg: #F4EBD6;  --c-yellow-ink: #875A08;  --c-yellow-deep: #5E3D05;
+    --c-rose-bg: #F7E2DE;  --c-rose-ink: #C23B22;  --c-rose-deep: #B2321B;
+    --c-sand-bg: #EAE8DC;  --c-sand-ink: #546338;  --c-sand-deep: #313B1E;
+    --c-grey-bg: #EBE5D8;  --c-grey-ink: #5B5F75;  --c-grey-deep: #23263D;
+    --c-royal-bg: #DCE3FB;  --c-royal-ink: #1E3FD0;  --c-royal-deep: #1631A8;
 
     /* r305 — the coral alias namespace (resolves onto the peach seat) */
     --c-coral-bg: var(--c-peach-bg);
@@ -92,46 +92,46 @@
 
     /* Role tokens — components consume these */
     --bg: var(--neutral-50);
-    --surface: var(--neutral-0);
-    --surface-1: var(--neutral-0);
-    --surface-2: var(--neutral-100);
+    --surface: var(--neutral-100);
+    --surface-1: var(--neutral-100);
+    --surface-2: var(--neutral-200);
     --surface-3: var(--neutral-150);
     --bg-soft: var(--surface-2);
-    --surface-elevated: var(--surface-1);
+    --surface-elevated: var(--neutral-0);
     --text: var(--neutral-900);
     --text-strong: var(--neutral-900);
     --text-secondary: var(--neutral-500);
-    --text-muted: #6A6151;
-    --text-faint: #6F6656;
-    --text-on-accent: #FBF6EC;
+    --text-muted: var(--neutral-400);
+    --text-faint: var(--neutral-400);
+    --text-on-accent: var(--neutral-50);
     --text-on-dark: var(--neutral-50);
-    --border: var(--neutral-200);
+    --border: #D8D0BE;
     --border-strong: var(--neutral-300);
-    --rule: var(--neutral-200);
+    --rule: #D8D0BE;
     --rule-strong: var(--border-strong);
-    --accent: var(--neutral-900);
-    --accent-hover: #332C5C;
-    --accent-hover-fg: #FBF6EC;
-    --accent-soft: #E6E1F2;
-    --accent-strong: #332C5C;
-    --accent-fg: #FBF6EC;
-    --accent-ink: var(--neutral-900);
+    --accent: #1E3FD0;
+    --accent-hover: #1631A8;
+    --accent-hover-fg: var(--neutral-50);
+    --accent-soft: #DCE3FB;
+    --accent-strong: #0F2378;
+    --accent-fg: var(--neutral-50);
+    --accent-ink: #1E3FD0;
     --success: var(--c-mint-ink);
     --success-soft: var(--c-mint-bg);
-    --success-ink: var(--c-mint-deep);
-    --warning: var(--c-yellow-ink);
+    --success-ink: #175E41;
+    --warning: #875A08;
     --warning-soft: var(--c-yellow-bg);
-    --warning-ink: var(--c-yellow-deep);
-    --danger: #C23227;
+    --warning-ink: #875A08;
+    --danger: #C23B22;
     --danger-soft: var(--c-rose-bg);
-    --danger-ink: var(--c-rose-deep);
-    --danger-fg: #FFFFFF;
-    --info: var(--c-royal-ink);
-    --info-soft: var(--c-royal-bg);
-    --info-ink: var(--c-royal-deep);
+    --danger-ink: #B2321B;
+    --danger-fg: var(--neutral-50);
+    --info: #1E3FD0;
+    --info-soft: #DCE3FB;
+    --info-ink: #1631A8;
     --brand: var(--accent);
-    --gold: #F29A1F;
-    --gold-ink: #A8620A;
+    --gold: #C9A24B;
+    --gold-ink: #7A5A12;
     --primary: var(--accent);
     --primary-fg: var(--accent-fg);
   }
@@ -139,29 +139,29 @@
   /* DARK THEME — the charcoal night */
   [data-theme="dark"] {
     /* The warm vintage-paper neutral ramp (dark) */
-    --neutral-0: #1E1B3D;
-    --neutral-50: #14122B;
-    --neutral-100: #262251;
-    --neutral-150: #2E2960;
-    --neutral-200: #423C6E;
-    --neutral-300: #5F5890;
-    --neutral-400: #8B86AD;
-    --neutral-500: #C2BDDA;
-    --neutral-700: #D3CEE4;
-    --neutral-800: #E9E4F2;
-    --neutral-900: #F7F1E6;
+    --neutral-0: #11142A;
+    --neutral-50: #0B0D1A;
+    --neutral-100: #181C38;
+    --neutral-150: #21264A;
+    --neutral-200: #2B315E;
+    --neutral-300: #474F80;
+    --neutral-400: #8B8DA8;
+    --neutral-500: #B8B6C6;
+    --neutral-700: #D5D0C8;
+    --neutral-800: #E6DFD0;
+    --neutral-900: #F1EADB;
 
     /* The 9 section families — soft ground · saturated ink · deep text */
-    --c-lavender-bg: #2A2350;  --c-lavender-ink: #B49BF5;  --c-lavender-deep: #DED2FF;
-    --c-mint-bg: #16362E;  --c-mint-ink: #5FD6AC;  --c-mint-deep: #5FD6AC;
-    --c-sky-bg: #1D3045;  --c-sky-ink: #8CC7EC;  --c-sky-deep: #C6E4F8;
-    --c-peach-bg: #3E2320;  --c-peach-ink: #FF9B7C;  --c-peach-deep: #FFC8B8;
-    --c-copper-bg: #3E2320;  --c-copper-ink: #FF9B7C;  --c-copper-deep: #FFC8B8;
-    --c-yellow-bg: #3A2F1A;  --c-yellow-ink: #F0C572;  --c-yellow-deep: #F0C572;
-    --c-rose-bg: #3B2320;  --c-rose-ink: #FF8A7A;  --c-rose-deep: #FF8A7A;
-    --c-sand-bg: #26301C;  --c-sand-ink: #B7D77E;  --c-sand-deep: #DCEEBB;
-    --c-grey-bg: #2B2750;  --c-grey-ink: #B9B3CE;  --c-grey-deep: #DCD8EA;
-    --c-royal-bg: #252B54;  --c-royal-ink: #8AA0FF;  --c-royal-deep: #A9B8FF;
+    --c-lavender-bg: #1F1D3D;  --c-lavender-ink: #A696F2;  --c-lavender-deep: #DED6FF;
+    --c-mint-bg: #122B24;  --c-mint-ink: #5AD4A4;  --c-mint-deep: #B8F2DB;
+    --c-sky-bg: #18224D;  --c-sky-ink: #6F8DFF;  --c-sky-deep: #C9D6FF;
+    --c-peach-bg: #361A18;  --c-peach-ink: #FF6B4F;  --c-peach-deep: #FFC2B6;
+    --c-copper-bg: #2E2414;  --c-copper-ink: #D8B65A;  --c-copper-deep: #F3DF9E;
+    --c-yellow-bg: #2E2514;  --c-yellow-ink: #D8B65A;  --c-yellow-deep: #F3DF9E;
+    --c-rose-bg: #361A18;  --c-rose-ink: #FF6B4F;  --c-rose-deep: #FF9B87;
+    --c-sand-bg: #20241A;  --c-sand-ink: #A6BC7B;  --c-sand-deep: #DCE8C2;
+    --c-grey-bg: #181C38;  --c-grey-ink: #B8B6C6;  --c-grey-deep: #F1EADB;
+    --c-royal-bg: #192352;  --c-royal-ink: #6F8DFF;  --c-royal-deep: #B5C6FF;
 
     /* r305 — the coral alias namespace (resolves onto the peach seat) */
     --c-coral-bg: var(--c-peach-bg);
@@ -178,38 +178,38 @@
     --surface-elevated: var(--surface-2);
     --text: var(--neutral-900);
     --text-strong: var(--neutral-900);
-    --text-secondary: var(--neutral-700);
+    --text-secondary: var(--neutral-500);
     --text-muted: var(--neutral-500);
-    --text-faint: #B3ADC9;
-    --text-on-accent: #14122B;
+    --text-faint: var(--neutral-400);
+    --text-on-accent: var(--neutral-50);
     --text-on-dark: var(--neutral-900);
     --border: var(--neutral-200);
     --border-strong: var(--neutral-300);
     --rule: var(--neutral-200);
     --rule-strong: var(--border-strong);
-    --accent: #EFE9FF;
-    --accent-hover: #FFFFFF;
-    --accent-hover-fg: #14122B;
-    --accent-soft: #2A2552;
-    --accent-strong: #FFFFFF;
-    --accent-fg: #14122B;
-    --accent-ink: #EFE9FF;
+    --accent: #6F8DFF;
+    --accent-hover: #8CA5FF;
+    --accent-hover-fg: var(--neutral-50);
+    --accent-soft: #1B2554;
+    --accent-strong: #2742C9;
+    --accent-fg: var(--neutral-50);
+    --accent-ink: #6F8DFF;
     --success: var(--c-mint-ink);
     --success-soft: var(--c-mint-bg);
     --success-ink: var(--c-mint-deep);
     --warning: var(--c-yellow-ink);
     --warning-soft: var(--c-yellow-bg);
     --warning-ink: var(--c-yellow-deep);
-    --danger: #FF8A7A;
+    --danger: #FF6B4F;
     --danger-soft: var(--c-rose-bg);
-    --danger-ink: var(--c-rose-deep);
-    --danger-fg: #14122B;
-    --info: var(--c-royal-ink);
+    --danger-ink: #FF6B4F;
+    --danger-fg: var(--neutral-50);
+    --info: #6F8DFF;
     --info-soft: var(--c-royal-bg);
     --info-ink: var(--c-royal-deep);
     --brand: var(--accent);
-    --gold: #F7B34A;
-    --gold-ink: #F7C97E;
+    --gold: #D8B65A;
+    --gold-ink: #D8B65A;
     --primary: var(--accent);
     --primary-fg: var(--accent-fg);
   }

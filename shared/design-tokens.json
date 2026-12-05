@@ -1,224 +1,132 @@
 {
   "name": "ulara-ds",
-  "version": 2,
-  "$doc": "r369 «عالم أُلارا الدافئ» — the ONE source of truth for the shared ds design tokens (web + mobile). This replaces the r313 «drawing sheet» era (paper + hairline grid + radius 0 + one royal signal) with a warm, playful, star-driven identity: cream paper ground, deep indigo ink, ONE warm amber signal spent on rewards/stars/achievement, soft tinted families for colleges/roles/status, a rounded radius ladder, soft coloured elevation, and a short springy motion register. Royal #2540D9 / #8AA0FF survives ONLY as the info/link colour (triad.royal) — never as the brand action colour. Regen: npm run tokens:build (repo root). Outputs: frontend/src/styles/tokens/tokens.generated.css (web CSS vars, imported BEFORE tokens.css, same @layer tokens) + apps/mobile/src/design/tokens.generated.ts (mobile TS). Drift gate: npm run tokens:check (CI-enforced). Reference grammar: 'neutral.50' | 'triad.<family>.<bg|ink|deep>' | 'brand.<key>' | a semantic seat name (another ref, one tier up) | a literal '#hex'. External seat: brand.warmInk emits var(--warm-ink) on web — its definition stays hand-written in tokens.css base :root. NOT shared (deliberately): the web fluid-rem type ladder + font stacks (tokens.css hand section — web-only), the mobile px ladder lives here under typography.mobile; --state-focus-ring-color / glass / veils / charts stay hand-written in tokens.css (web-only seats). THE FAMILY NAMES ARE THE CONTRACT (mobile's statusTones/tones.families consume them): lavender = the VIOLET hire, mint = the TEAL successes, peach/copper = the CORAL warmth, sand = the LEAF calm, sky stays sky — the values are the r369 re-key, the names never move.",
+  "version": 3,
+  "$doc": "r397 «Ink & Lapis» (حبر ولازورد) — single source of truth for web + mobile design tokens. Warm paper #F6F0E4 / deep ink #0E1020 / flat lapis #1E3FD0 / gold hairlines #C9A24B / cinnabar seal #C23B22. Night ink counterpart #0B0D1A / #F1EADB / #6F8DFF. Regen: npm run tokens:build. Gate: npm run tokens:check.",
   "color": {
     "brand": {
-      "$doc": "The ULARA brand colours (r369). Cream paper #FBF6EC · deep indigo ink #1E1A3C (14.4:1 on the paper — AAA, and the PRIMARY BUTTON fill, cream labels at 14.4:1) · the ONE warm amber signal #F29A1F (the reward/star/achievement voice — 8.4:1 on the indigo ground; on paper it is a DECORATIVE+ICON tier, text routes through the deep amber #A8620A at 4.6:1 AA) · royal #2540D9 kept ONLY as info/link (6.6:1 AA on paper; dark twin #8AA0FF 6.6:1 on the night ground) · #F15534 survives as the coral family's ink. Consumed by the brand kit and the semantic seat refs; web emits var(--warm-ink) refs only.",
-      "paper": "#FBF6EC",
-      "ink": "#1E1A3C",
-      "warmInk": "#171430",
-      "primary": "#1E1A3C",
-      "primaryDark": "#F7F1E6",
+      "$doc": "Ink & Lapis brand colours (WCAG AA verified in docs/redesign/r397/CONTRAST.md).",
+      "paper": "#F6F0E4",
+      "ink": "#0E1020",
+      "warmInk": "#0E1020",
+      "primary": "#1E3FD0",
+      "primaryDark": "#6F8DFF",
       "white": "#FFFFFF",
-      "warmAccent": "#F29A1F"
+      "warmAccent": "#C9A24B"
     },
     "neutral": {
-      "$doc": "The warm cream ramp (r369 light): paper ground #FBF6EC over white cards, indigo ink #1E1A3C (14.4:1 AAA), secondary text #6E6455 (5.6:1 bg · 6.1:1 card), soft warm borders #E3D8C2 with the structural #C9BCA3 tier. Dark: the deep indigo ground #14122B, surfaces one step up (#1E1B3D → #262251 → #2E2960), cool indigo borders, cream ink #F7F1E6 (14.9:1 AAA). The retired greys (#282828 / #262019 / #B3B3AF) are gone from both ramps.",
+      "$doc": "Light: Paper #F6F0E4 (50), #EFE7D6 (100), #E6DCC6 (200), Ink #0E1020 (900), #23263D (700), #51556B (500), #5B5F75 (400 AA). Dark: Night Ink #0B0D1A (50), #11142A (0), #181C38 (100), #F1EADB (900), #B8B6C6 (500).",
       "light": {
-        "0": "#FFFFFF",
-        "50": "#FBF6EC",
-        "100": "#F5EDDF",
-        "150": "#EDE3D1",
-        "200": "#E3D8C2",
-        "300": "#C9BCA3",
-        "400": "#A99B82",
-        "500": "#6E6455",
-        "700": "#463F35",
-        "800": "#2A2540",
-        "900": "#1E1A3C"
+        "0": "#FAF6EE",
+        "50": "#F6F0E4",
+        "100": "#EFE7D6",
+        "150": "#EAE0CC",
+        "200": "#E6DCC6",
+        "300": "#C8BFA8",
+        "400": "#5B5F75",
+        "500": "#51556B",
+        "700": "#23263D",
+        "800": "#171A2E",
+        "900": "#0E1020"
       },
       "dark": {
-        "0": "#1E1B3D",
-        "50": "#14122B",
-        "100": "#262251",
-        "150": "#2E2960",
-        "200": "#423C6E",
-        "300": "#5F5890",
-        "400": "#8B86AD",
-        "500": "#C2BDDA",
-        "700": "#D3CEE4",
-        "800": "#E9E4F2",
-        "900": "#F7F1E6"
+        "0": "#11142A",
+        "50": "#0B0D1A",
+        "100": "#181C38",
+        "150": "#21264A",
+        "200": "#2B315E",
+        "300": "#474F80",
+        "400": "#8B8DA8",
+        "500": "#B8B6C6",
+        "700": "#D5D0C8",
+        "800": "#E6DFD0",
+        "900": "#F1EADB"
       }
     },
     "triad": {
-      "$doc": "The 10 tint families (r369 re-key; the NAMES are the mobile contract). Each: a soft tinted ground (chip/band fill), a saturated ink for fills and icons, a deep shade for text on the tint. Every deep-on-bg pair clears 4.5:1 in both themes; every ink-on-bg icon pair clears 3:1. ROYAL is no longer the brand signal — it is the INFO/LINK family only (light #2540D9 6.6:1 on paper, dark #8AA0FF 6.6:1 on the night ground). LAVENDER is the violet hire · MINT the teal success · ROSE the danger red · PEACH/COPPER the coral warmth · SAND the leaf calm · YELLOW the amber warning (distinct from the brand amber: warning reads #A9740A, the reward signal #F29A1F).",
       "lavender": {
-        "$doc": "VIOLET — the creative/college hire. Light ink 5.1:1 on its tint, deep 8.9:1. Dark ink 8.2:1 on the night ground.",
-        "light": {
-          "bg": "#EDE6FB",
-          "ink": "#7C5CE0",
-          "deep": "#3D2A80"
-        },
-        "dark": {
-          "bg": "#2A2350",
-          "ink": "#B49BF5",
-          "deep": "#DED2FF"
-        }
+        "light": { "bg": "#EAE6F7", "ink": "#5643A8", "deep": "#2D2166" },
+        "dark":  { "bg": "#1F1D3D", "ink": "#A696F2", "deep": "#DED6FF" }
       },
       "mint": {
-        "$doc": "TEAL — the success family. Light #12805C (4.9:1 on the paper AA), deep #0A5A40 (8.3:1 on the tint). Dark #5FD6AC (8.4:1 on the night ground).",
-        "light": {
-          "bg": "#DEF2EA",
-          "ink": "#12805C",
-          "deep": "#0A5A40"
-        },
-        "dark": {
-          "bg": "#16362E",
-          "ink": "#5FD6AC",
-          "deep": "#5FD6AC"
-        }
+        "light": { "bg": "#DFF0E8", "ink": "#1F7A55", "deep": "#135238" },
+        "dark":  { "bg": "#122B24", "ink": "#5AD4A4", "deep": "#B8F2DB" }
       },
       "sky": {
-        "$doc": "SKY — the informational/neutral-cool hire. Light #2F7FB5 (4.6:1 paper), deep #14486B (8.6:1 tint). Dark #8CC7EC (8.9:1).",
-        "light": {
-          "bg": "#DFEBF5",
-          "ink": "#2F7FB5",
-          "deep": "#14486B"
-        },
-        "dark": {
-          "bg": "#1D3045",
-          "ink": "#8CC7EC",
-          "deep": "#C6E4F8"
-        }
+        "light": { "bg": "#DCE3FB", "ink": "#1E3FD0", "deep": "#0F2378" },
+        "dark":  { "bg": "#18224D", "ink": "#6F8DFF", "deep": "#C9D6FF" }
       },
       "peach": {
-        "$doc": "CORAL — the warm hospitality hire. Light #E8603F is a fill/icon tone (3.4:1 — never small text; text routes through deep #9B2E16 at 6.6:1). Dark #FF9B7C (7.2:1).",
-        "light": {
-          "bg": "#FCE4DE",
-          "ink": "#E8603F",
-          "deep": "#9B2E16"
-        },
-        "dark": {
-          "bg": "#3E2320",
-          "ink": "#FF9B7C",
-          "deep": "#FFC8B8"
-        }
+        "light": { "bg": "#F7E3DF", "ink": "#C23B22", "deep": "#8A2411" },
+        "dark":  { "bg": "#361A18", "ink": "#FF6B4F", "deep": "#FFC2B6" }
       },
       "copper": {
-        "$doc": "CORAL (the legacy-named twin of peach — warm decorative chips, illustration hue-1). Same r369 values as peach; it is NOT the brand signal, NOT a link, NOT a button, NOT danger.",
-        "light": {
-          "bg": "#FCE4DE",
-          "ink": "#E8603F",
-          "deep": "#9B2E16"
-        },
-        "dark": {
-          "bg": "#3E2320",
-          "ink": "#FF9B7C",
-          "deep": "#FFC8B8"
-        }
+        "light": { "bg": "#F4E8D4", "ink": "#9A6A12", "deep": "#664509" },
+        "dark":  { "bg": "#2E2414", "ink": "#D8B65A", "deep": "#F3DF9E" }
       },
       "yellow": {
-        "$doc": "AMBER WARNING — deliberately distinct from the brand reward amber: the warning ink is #A9740A (4.6:1 on paper), deep #6B4708 (8.4:1 tint). Dark #F0C572 (9.5:1).",
-        "light": {
-          "bg": "#FBEED4",
-          "ink": "#A9740A",
-          "deep": "#6B4708"
-        },
-        "dark": {
-          "bg": "#3A2F1A",
-          "ink": "#F0C572",
-          "deep": "#F0C572"
-        }
+        "light": { "bg": "#F4EBD6", "ink": "#875A08", "deep": "#5E3D05" },
+        "dark":  { "bg": "#2E2514", "ink": "#D8B65A", "deep": "#F3DF9E" }
       },
       "rose": {
-        "$doc": "DANGER — the approved red family. Light #C23227 (4.7:1 on paper AA), deep #8F1F16 (7.9:1 tint). Dark #FF8A7A (6.6:1).",
-        "light": {
-          "bg": "#FBE3E0",
-          "ink": "#C23227",
-          "deep": "#8F1F16"
-        },
-        "dark": {
-          "bg": "#3B2320",
-          "ink": "#FF8A7A",
-          "deep": "#FF8A7A"
-        }
+        "light": { "bg": "#F7E2DE", "ink": "#C23B22", "deep": "#B2321B" },
+        "dark":  { "bg": "#361A18", "ink": "#FF6B4F", "deep": "#FF9B87" }
       },
       "sand": {
-        "$doc": "LEAF — the calm/nature hire (subjects, wellbeing, the quiet seats). Light #5D7C33 (4.9:1 paper), deep #36521C (8.1:1 tint). Dark #B7D77E (9.2:1).",
-        "light": {
-          "bg": "#E9F1D8",
-          "ink": "#5D7C33",
-          "deep": "#36521C"
-        },
-        "dark": {
-          "bg": "#26301C",
-          "ink": "#B7D77E",
-          "deep": "#DCEEBB"
-        }
+        "light": { "bg": "#EAE8DC", "ink": "#546338", "deep": "#313B1E" },
+        "dark":  { "bg": "#20241A", "ink": "#A6BC7B", "deep": "#DCE8C2" }
       },
       "grey": {
-        "$doc": "NEUTRAL-COOL — the dormant/archived family. Light #6A655C (5.4:1 paper), deep #262233 (12.9:1 tint). Dark #B9B3CE (7.6:1).",
-        "light": {
-          "bg": "#EFEBE4",
-          "ink": "#6A655C",
-          "deep": "#262233"
-        },
-        "dark": {
-          "bg": "#2B2750",
-          "ink": "#B9B3CE",
-          "deep": "#DCD8EA"
-        }
+        "light": { "bg": "#EBE5D8", "ink": "#5B5F75", "deep": "#23263D" },
+        "dark":  { "bg": "#181C38", "ink": "#B8B6C6", "deep": "#F1EADB" }
       },
       "royal": {
-        "$doc": "INFO / LINK ONLY (r369 demotion) — the retired brand signal, kept for informational surfaces and hyperlinks. Light #2540D9 (6.6:1 paper · white on it 7.5:1 AAA), deep #1B30B0. Dark #8AA0FF (6.6:1 night ground) with the dark #14122B label (6.6:1 — white on it FAILS, never use). Never a primary button, never the reward voice.",
-        "light": {
-          "bg": "#E4E9FF",
-          "ink": "#2540D9",
-          "deep": "#1B30B0"
-        },
-        "dark": {
-          "bg": "#252B54",
-          "ink": "#8AA0FF",
-          "deep": "#A9B8FF"
-        }
+        "light": { "bg": "#DCE3FB", "ink": "#1E3FD0", "deep": "#1631A8" },
+        "dark":  { "bg": "#192352", "ink": "#6F8DFF", "deep": "#B5C6FF" }
       }
     },
     "semantic": {
-      "$doc": "The role seats components consume (r369). page ground = paper (light) / deep indigo (dark); surface = the card ground (white / raised indigo). ACCENT = the ink itself: primary buttons are indigo fills with cream labels in light, cream fills with indigo labels in dark — both 14:1, no exceptions anywhere. Accent TEXT (links, active states) resolves the same seat. The REWARD voice is --gold (amber #F29A1F, deep amber #A8620A for text) and is spent only on stars/XP/achievement. Info/link = the royal family. Status rides mint/rose/yellow.",
       "light": {
         "bg": "neutral.50",
-        "surface": "neutral.0",
-        "surface1": "neutral.0",
-        "surface2": "neutral.100",
+        "surface": "neutral.100",
+        "surface1": "neutral.100",
+        "surface2": "neutral.200",
         "surface3": "neutral.150",
         "bgSoft": "surface2",
-        "surfaceElevated": "surface1",
+        "surfaceElevated": "neutral.0",
         "text": "neutral.900",
         "textStrong": "neutral.900",
         "textSecondary": "neutral.500",
-        "textMuted": "#6A6151",
-        "textFaint": "#6F6656",
-        "textOnAccent": "#FBF6EC",
+        "textMuted": "neutral.400",
+        "textFaint": "neutral.400",
+        "textOnAccent": "neutral.50",
         "textOnDark": "neutral.50",
-        "border": "neutral.200",
+        "border": "#D8D0BE",
         "borderStrong": "neutral.300",
-        "rule": "neutral.200",
+        "rule": "#D8D0BE",
         "ruleStrong": "borderStrong",
-        "accent": "neutral.900",
-        "accentHover": "#332C5C",
-        "accentHoverFg": "#FBF6EC",
-        "accentSoft": "#E6E1F2",
-        "accentStrong": "#332C5C",
-        "accentFg": "#FBF6EC",
-        "accentInk": "neutral.900",
+        "accent": "#1E3FD0",
+        "accentHover": "#1631A8",
+        "accentHoverFg": "neutral.50",
+        "accentSoft": "#DCE3FB",
+        "accentStrong": "#0F2378",
+        "accentFg": "neutral.50",
+        "accentInk": "#1E3FD0",
         "success": "triad.mint.ink",
         "successSoft": "triad.mint.bg",
-        "successInk": "triad.mint.deep",
-        "warning": "triad.yellow.ink",
+        "successInk": "#175E41",
+        "warning": "#875A08",
         "warningSoft": "triad.yellow.bg",
-        "warningInk": "triad.yellow.deep",
-        "danger": "#C23227",
+        "warningInk": "#875A08",
+        "danger": "#C23B22",
         "dangerSoft": "triad.rose.bg",
-        "dangerInk": "triad.rose.deep",
-        "dangerFg": "#FFFFFF",
-        "info": "triad.royal.ink",
-        "infoSoft": "triad.royal.bg",
-        "infoInk": "triad.royal.deep",
+        "dangerInk": "#B2321B",
+        "dangerFg": "neutral.50",
+        "info": "#1E3FD0",
+        "infoSoft": "#DCE3FB",
+        "infoInk": "#1631A8",
         "brand": "accent",
-        "gold": "#F29A1F",
-        "goldInk": "#A8620A",
+        "gold": "#C9A24B",
+        "goldInk": "#7A5A12",
         "primary": "accent",
         "primaryFg": "accentFg"
       },
@@ -232,165 +140,91 @@
         "surfaceElevated": "surface2",
         "text": "neutral.900",
         "textStrong": "neutral.900",
-        "textSecondary": "neutral.700",
+        "textSecondary": "neutral.500",
         "textMuted": "neutral.500",
-        "textFaint": "#B3ADC9",
-        "textOnAccent": "#14122B",
+        "textFaint": "neutral.400",
+        "textOnAccent": "neutral.50",
         "textOnDark": "neutral.900",
         "border": "neutral.200",
         "borderStrong": "neutral.300",
         "rule": "neutral.200",
         "ruleStrong": "borderStrong",
-        "accent": "#EFE9FF",
-        "accentHover": "#FFFFFF",
-        "accentHoverFg": "#14122B",
-        "accentSoft": "#2A2552",
-        "accentStrong": "#FFFFFF",
-        "accentFg": "#14122B",
-        "accentInk": "#EFE9FF",
+        "accent": "#6F8DFF",
+        "accentHover": "#8CA5FF",
+        "accentHoverFg": "neutral.50",
+        "accentSoft": "#1B2554",
+        "accentStrong": "#2742C9",
+        "accentFg": "neutral.50",
+        "accentInk": "#6F8DFF",
         "success": "triad.mint.ink",
         "successSoft": "triad.mint.bg",
         "successInk": "triad.mint.deep",
         "warning": "triad.yellow.ink",
         "warningSoft": "triad.yellow.bg",
         "warningInk": "triad.yellow.deep",
-        "danger": "#FF8A7A",
+        "danger": "#FF6B4F",
         "dangerSoft": "triad.rose.bg",
-        "dangerInk": "triad.rose.deep",
-        "dangerFg": "#14122B",
-        "info": "triad.royal.ink",
+        "dangerInk": "#FF6B4F",
+        "dangerFg": "neutral.50",
+        "info": "#6F8DFF",
         "infoSoft": "triad.royal.bg",
         "infoInk": "triad.royal.deep",
         "brand": "accent",
-        "gold": "#F7B34A",
-        "goldInk": "#F7C97E",
+        "gold": "#D8B65A",
+        "goldInk": "#D8B65A",
         "primary": "accent",
         "primaryFg": "accentFg"
       }
     },
     "mobile": {
-      "$doc": "Mobile-only palette seats (no web var counterpart): the hover step and the sheet-overlay ground, expressed as refs so they track the ramps.",
-      "surfaceHover": {
-        "light": "neutral.100",
-        "dark": "neutral.100"
-      },
-      "overlay": {
-        "light": "neutral.0",
-        "dark": "neutral.0"
-      }
+      "surfaceHover": { "light": "neutral.150", "dark": "neutral.100" },
+      "overlay": { "light": "neutral.0", "dark": "neutral.0" }
     },
     "tones": {
-      "$doc": "The status-tone families (mobile statusTones / notification & attendance kinds), in display order.",
-      "families": [
-        "mint",
-        "yellow",
-        "rose",
-        "sky",
-        "lavender",
-        "copper",
-        "grey"
-      ]
+      "families": ["mint", "yellow", "rose", "sky", "lavender", "copper", "grey"]
     },
     "tiers": {
-      "$doc": "Gamification tier orbs (mobile) — re-keyed warm so the ladder reads as one reward family with the amber signal.",
-      "BRONZE": "#B07A4A",
-      "SILVER": "#8E8AA8",
-      "GOLD": "#F29A1F",
-      "PLATINUM": "#8A6BE8"
+      "BRONZE": "#9A6A12",
+      "SILVER": "#646880",
+      "GOLD": "#C9A24B",
+      "PLATINUM": "#1E3FD0"
     },
     "webAliases": {
-      "$doc": "Web-only alias namespace (r305 — the warm secondary; resolves onto the peach seat). Emitted verbatim into both theme blocks.",
       "c-coral-bg": "var(--c-peach-bg)",
       "c-coral-ink": "var(--c-peach-ink)",
       "c-coral-deep": "var(--c-peach-deep)"
     }
   },
   "spacing": {
-    "$doc": "The 4px-base ladder. `webRungs` carries the HISTORICAL web rung names (index ≠ px/4 above --sp-6: --sp-7 IS 32px, --sp-16 IS 240px); `px` is the px-keyed ladder the mobile app consumes. Every webRung value must exist in px with the same value (validated). The --sp-Nx legacy aliases stay hand-written in tokens.css.",
     "webRungs": {
-      "0-5": 2,
-      "1": 4,
-      "1-5": 6,
-      "2": 8,
-      "2-5": 10,
-      "3": 12,
-      "4": 16,
-      "5": 20,
-      "6": 24,
-      "7": 32,
-      "8": 40,
-      "9": 48,
-      "10": 56,
-      "11": 72,
-      "12": 96,
-      "13": 128,
-      "14": 160,
-      "15": 192,
-      "16": 240
+      "0-5": 2, "1": 4, "1-5": 6, "2": 8, "2-5": 10, "3": 12, "4": 16, "5": 20, "6": 24,
+      "7": 32, "8": 40, "9": 48, "10": 56, "11": 72, "12": 96, "13": 128, "14": 160, "15": 192, "16": 240
     },
     "px": {
-      "2": 2,
-      "4": 4,
-      "6": 6,
-      "8": 8,
-      "10": 10,
-      "12": 12,
-      "16": 16,
-      "20": 20,
-      "24": 24,
-      "32": 32,
-      "40": 40,
-      "48": 48,
-      "56": 56,
-      "72": 72,
-      "96": 96,
-      "128": 128,
-      "160": 160,
-      "192": 192,
-      "240": 240
+      "2": 2, "4": 4, "6": 6, "8": 8, "10": 10, "12": 12, "16": 16, "20": 20, "24": 24,
+      "32": 32, "40": 40, "48": 48, "56": 56, "72": 72, "96": 96, "128": 128, "160": 160, "192": 192, "240": 240
     }
   },
   "radius": {
-    "$doc": "r369 — the soft ladder returns: chips/inputs 10–14, cards 22, panels 28, hero surfaces 36, pills 9999. The r313 zero ladder is retired product-wide.",
-    "xs": 8,
-    "sm": 10,
-    "md": 14,
-    "lg": 18,
-    "xl": 22,
-    "2xl": 28,
-    "3xl": 36,
-    "full": 9999
+    "$doc": "Ink & Lapis: crisp cards 14/20, pills 9999.",
+    "xs": 8, "sm": 10, "md": 14, "lg": 16, "xl": 20, "2xl": 24, "3xl": 28, "full": 9999
   },
   "motion": {
-    "$doc": "r369 — the springy register: short, playful, ONE overshoot curve cubic-bezier(0.34, 1.56, 0.64, 1) shared by every entrance/press. Durations 120/220/380/520/700. The web sheet adds a non-overshoot --ease-out for anything that must not bounce (colour fades on large surfaces); prefers-reduced-motion zeroes every rung by import order.",
+    "$doc": "Ink & Lapis motion: --ease-ink cubic-bezier(.2,.7,.1,1), durations 120/200/320/480/720/1200ms, zero overshoot in app UI.",
     "micro": 120,
-    "fast": 220,
-    "base": 380,
-    "slow": 520,
-    "slower": 700,
-    "cinema": 700,
-    "sheetExit": 240,
-    "guestReveal": 520,
-    "ease": [
-      0.34,
-      1.56,
-      0.64,
-      1
-    ]
+    "fast": 200,
+    "base": 320,
+    "slow": 480,
+    "slower": 720,
+    "cinema": 1200,
+    "sheetExit": 280,
+    "guestReveal": 480,
+    "ease": [0.2, 0.7, 0.1, 1]
   },
   "typography": {
-    "$doc": "The mobile px ladder (Arabic 13px readability floor for prose, 12px for metadata only; hierarchy via weight + size, no tracking). The WEB type voice is the fluid-rem ladder + font stacks hand-written in tokens.css — platform-specific by design, not shared here.",
     "mobile": {
-      "monoXXS": 10,
-      "xs": 12,
-      "sm": 13,
-      "body": 14,
-      "bodyLg": 16,
-      "h4": 18,
-      "h3": 21,
-      "h2": 26,
-      "h1": 32,
-      "display": 40
+      "monoXXS": 10, "xs": 12, "sm": 13, "body": 14, "bodyLg": 16,
+      "h4": 18, "h3": 21, "h2": 26, "h1": 32, "display": 40
     }
   },
   "touchFloor": 48
