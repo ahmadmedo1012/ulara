@@ -381,8 +381,11 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
   transition: transform var(--t-micro) var(--ease), color var(--t-micro) var(--ease);
 }
 .sg-table .sg-row-go svg { max-width: none; }
-.sg-table tbody tr:hover .sg-row-go { color: var(--accent); transform: var(--sg-go-nudge, translateX(-3px)); }
-html[dir='rtl'] .sg-table tbody tr:hover .sg-row-go { transform: translateX(3px); }
+/* WEB-TOUCH D03: hover-capable pointers only — on touch a tap leaves :hover stuck (lift / text roll / nudge stays after the finger leaves) */
+@media (hover: hover) {
+  .sg-table tbody tr:hover .sg-row-go { color: var(--accent); transform: var(--sg-go-nudge, translateX(-3px)); }
+  html[dir='rtl'] .sg-table tbody tr:hover .sg-row-go { transform: translateX(3px); }
+}
 
 /* ── cell anatomy helpers (R359 final): the two-line cell (primary +
    quiet sub-line — name/email, faculty/department) and the padded

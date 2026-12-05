@@ -127,10 +127,13 @@
   transition: transform var(--t-fast) var(--ease-out),
     box-shadow var(--t-fast) var(--ease-out);
 }
-.p369-door:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-card-h);
-  outline: 1.5px solid color-mix(in srgb, var(--gold) 45%, transparent);
+/* WEB-TOUCH D03: hover-capable pointers only — on touch a tap leaves :hover stuck (lift / text roll / nudge stays after the finger leaves) */
+@media (hover: hover) {
+  .p369-door:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-h);
+    outline: 1.5px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  }
 }
 
 .p369-door-icon {
@@ -821,7 +824,10 @@
   cursor: pointer; text-decoration: none;
   transition: var(--t-clean);
 }
-.p369 .auth-flowbar .auth-back-home:hover { box-shadow: var(--shadow-card); transform: translateY(-1px); }
+/* WEB-TOUCH D03: hover-capable pointers only — on touch a tap leaves :hover stuck (lift / text roll / nudge stays after the finger leaves) */
+@media (hover: hover) {
+  .p369 .auth-flowbar .auth-back-home:hover { box-shadow: var(--shadow-card); transform: translateY(-1px); }
+}
 .p369 .auth-flowbar-quiet { color: var(--text-secondary); font-size: var(--fs-sm); text-decoration: none; }
 .p369 .auth-flowbar-quiet:hover { color: var(--text); text-decoration: underline; }
 
@@ -944,14 +950,23 @@
 .p369 .auth-submit:disabled { opacity: .65; cursor: progress; }
 /* the retired sheet's hover-wipe pseudo has no seat in the warm pill */
 .p369 .auth-submit::before { content: none; }
-.p369 .auth-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-card-h); }
+/* WEB-TOUCH D03: hover-capable pointers only — on touch a tap leaves :hover stuck (lift / text roll / nudge stays after the finger leaves) */
+@media (hover: hover) {
+  .p369 .auth-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-card-h); }
+}
 /* r393 (W6) — the auth roll is a designed swap window: the off-stage
    line clips at the roll box (probe: intentional-clip registry). */
 .p369 .auth-roll { display: grid; overflow: hidden; }
 .p369 .auth-roll-line { grid-area: 1 / 1; line-height: var(--lh-snug); transition: transform var(--t-fast) var(--ease-out); }
 .p369 .auth-roll-line + .auth-roll-line { transform: translateY(110%); }
-.p369 .auth-submit:hover:not(:disabled) .auth-roll-line:first-child { transform: translateY(-110%); }
-.p369 .auth-submit:hover:not(:disabled) .auth-roll-line + .auth-roll-line { transform: translateY(0); }
+/* WEB-TOUCH D03: hover-capable pointers only — on touch a tap leaves :hover stuck (lift / text roll / nudge stays after the finger leaves) */
+@media (hover: hover) {
+  .p369 .auth-submit:hover:not(:disabled) .auth-roll-line:first-child { transform: translateY(-110%); }
+}
+/* WEB-TOUCH D03: hover-capable pointers only — on touch a tap leaves :hover stuck (lift / text roll / nudge stays after the finger leaves) */
+@media (hover: hover) {
+  .p369 .auth-submit:hover:not(:disabled) .auth-roll-line + .auth-roll-line { transform: translateY(0); }
+}
 
 .p369 .auth-forgot-row { display: flex; justify-content: flex-end; }
 .p369 .auth-forgot { color: var(--accent-ink); font-size: var(--fs-sm); text-decoration: none; } /* r390 — links ride royal (identity), not the amber signal */

@@ -207,9 +207,12 @@
   box-shadow: var(--shadow-card);
 }
 
-.w369-btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card-h);
+/* WEB-TOUCH D03: hover-capable pointers only — on touch a tap leaves :hover stuck (lift / text roll / nudge stays after the finger leaves) */
+@media (hover: hover) {
+  .w369-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-h);
+  }
 }
 
 .w369-btn-ghost {
@@ -1243,9 +1246,12 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   transition: background-color var(--t-micro) var(--ease-out), border-color var(--t-micro) var(--ease-out);
 }
 
-.w369-level:hover {
-  transform: translateY(-2px);
-  background: var(--surface-2);
+/* WEB-TOUCH D03: hover-capable pointers only — on touch a tap leaves :hover stuck (lift / text roll / nudge stays after the finger leaves) */
+@media (hover: hover) {
+  .w369-level:hover {
+    transform: translateY(-2px);
+    background: var(--surface-2);
+  }
 }
 
 .w369-level[data-top='true'] {
@@ -3221,7 +3227,10 @@ html:not([data-theme='dark']) .w369-footer {
 
 /* the hero art drifts against the pointer (set as --px/--py by Hero) */
 .w369-hero-art .w369-phone { transition: transform var(--t-base) var(--ease-out); }
-.w369-hero-art:hover .w369-phone { transform: translateY(-6px); }
+/* WEB-TOUCH D03: hover-capable pointers only — on touch a tap leaves :hover stuck (lift / text roll / nudge stays after the finger leaves) */
+@media (hover: hover) {
+  .w369-hero-art:hover .w369-phone { transform: translateY(-6px); }
+}
 
 /* cards answer a hover — 3px and a deeper shadow, no scale games */
 .w369-principle,
