@@ -61,7 +61,7 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 
 ## W8 — Navigation & transitions
 - [x] T800 Page-transition probe (focus to heading) — SHA ____
-- [ ] T801 Back/forward scroll restoration on 6 shells — SHA ____
+- [x] T801 Back/forward scroll restoration on 6 shells — SHA ____
 - [x] T802 Command palette keyboard-only loop — SHA ____
 
 ## W9 — Data entry & display
