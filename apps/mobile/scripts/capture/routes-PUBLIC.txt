@@ -29,3 +29,4 @@ colleges-index|colleges
 competitions-index|competitions
 training-index|training
 vision-index|vision
+report-modal|report
