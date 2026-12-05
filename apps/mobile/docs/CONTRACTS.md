@@ -34,13 +34,18 @@ inside your own `src/features/<area>/components.tsx`.
     documented brand constants. Status mapping: PRESENT=mint, LATE=yellow, ABSENT=rose, EXCUSED=sky;
     notifications URGENT=rose, ACADEMIC=sky, SOCIAL=lavender, SYSTEM=grey (use `toneForNotificationType`).
 11. **Icons:** `lucide-react-native` ONLY (import { X } from "lucide-react-native"), size 18–22 for rows.
-12. **The r369 radius ladder. No shadows. No gradients.** Corners come from
-    `radius` in `src/design/tokens.generated.ts` (xs 8 · sm 10 · md 14 ·
+12. **The r369 radius ladder. One shadow tier. No gradients.** Corners come
+    from `radius` in `src/design/tokens.generated.ts` (xs 8 · sm 10 · md 14 ·
     lg 18 · xl 22 · 2xl 28 · 3xl 36 · full) — never a raw number, never 0
     ("radius 0" was the retired 2026 sheet; r371 re-keyed this rule to the
     generated ladder, which is the canonical source and drift-gated by
-    `npm run tokens:check`). Elevation = one surface step + a hairline;
-    shadows and gradients stay banned.
+    `npm run tokens:check`). Elevation = one surface step + a hairline + the
+    ONE canon soft-shadow tier the web sheet also ships
+    (`frontend/src/styles/tokens/tokens.css` `--shadow-*`, `DESIGN.md` §
+    "22px cards on the soft shadow"). r396 re-keyed the old "no shadows"
+    clause: it contradicted both the web canon and the shipped `Card`.
+    Gradients stay banned; ad-hoc shadow values stay banned (use the card
+    tier). See `apps/mobile/docs/DESIGN-MOBILE.md` §1.
 13. **Fonts:** use `<T variant weight>` from `@/components/ui/text` — never set fontFamily manually except
     through the provided components. Mono drafting labels via `MonoLabel`.
 14. **Deep links:** routes mirror web paths (e.g. `/student/courses/:id`, `/teacher/exams/:templateId`).

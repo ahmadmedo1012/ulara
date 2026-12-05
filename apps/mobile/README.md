@@ -27,6 +27,23 @@ npm run contract-check # static API-parity gate vs ../../backend source
 EXPO_PUBLIC_API_BASE_URL=https://ulara.vercel.app/api/v1
 ```
 
+## Design law and the audit nets
+
+- **The mobile design law:** [`docs/DESIGN-MOBILE.md`](docs/DESIGN-MOBILE.md) — colour roles,
+  type ladder and Dynamic Type behaviour, spacing/radius, motion and haptic grammar, the
+  sheet and state systems, touch/focus/announcement rules, RTL craft and wide screens.
+  `docs/CONTRACTS.md` tells you how to use the system; DESIGN-MOBILE tells you what it is.
+- **The primitives gallery:** `app/dev-gallery.tsx` (`ulara://dev-gallery`) renders every
+  primitive × state × theme. It only renders in a development build or when
+  `EXPO_PUBLIC_SHOW_GALLERY=1`; in a production build it shows an honest "not available" state.
+- **Nets that walk every route** (run in `npm test`):
+  `src/test/render-net.test.tsx`, `authed-net`, `poisoned-net`, `a11y-labels` and —
+  new in r396 — `target-size.test.tsx`, which holds every interactive node's declared box
+  to the 44 dp floor. All five must stay green; a new screen is covered automatically.
+- **The whole fast lane locally:** `bash scripts/fast-lane.sh` (typecheck · expo lint ·
+  contract-check · tokens/icon checks · api-types drift · jest · both exports · the 8 MB
+  per-platform budget).
+
 ## Where things live
 
 | Area | Location |
