@@ -93,6 +93,15 @@ export const pressFeedback = {
   linkOpacity: 0.6,
 } as const;
 
+/**
+ * Native-stack screen transition. The platform default (Android: slide/zoom)
+ * is real travel; with the OS "reduce motion" setting on it becomes a plain
+ * cross-fade (iOS already does this natively; Android does not).
+ */
+export function stackAnimation(reduced: boolean): "default" | "fade" {
+  return reduced ? "fade" : "default";
+}
+
 /** Local clamp (reanimated's `clamp` is a worklet util — jest-mocked to a
  *  no-op, so components keep their own plain-JS one for render paths). */
 export function clamp(value: number, min: number, max: number): number {

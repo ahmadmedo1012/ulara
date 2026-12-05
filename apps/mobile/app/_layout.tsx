@@ -52,6 +52,8 @@ import { useSessionRecovery } from "@/hooks/useSessionRecovery";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { installGlobalErrorHandlers, crumb } from "@/lib/telemetry";
 import { ensureRTL } from "@/lib/rtl";
+import { useReduceMotion } from "@/hooks/useReduceMotion";
+import { stackAnimation } from "@/motion";
 import { BlockingUpdateGate, useAppUpdates, useVersionGate } from "@/lib/updates";
 import { PushRegistrar } from "@/lib/push";
 import { BiometricGate } from "@/lib/biometric";
@@ -94,6 +96,7 @@ let queryCacheStarted = false;
 
 function RootNavigator() {
   const { name } = useTheme();
+  const reducedMotion = useReduceMotion();
   // R326 M0.7 — silent OTA check (cold start + foreground, throttled).
   useAppUpdates();
   return (
@@ -106,6 +109,8 @@ function RootNavigator() {
         headerShown: false,
         contentStyle: { backgroundColor: ds[name].bg },
         gestureEnabled: true,
+        // Reduce-motion users get a cross-fade instead of the slide.
+        animation: stackAnimation(reducedMotion),
       }}
     >
       <Stack.Screen name="index" />

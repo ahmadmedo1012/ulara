@@ -10,7 +10,9 @@
  */
 import { describe, expect, it } from "@jest/globals";
 import { dsEase, motion } from "@/design/tokens";
-import { clamp, durations, easings, pressFeedback, springs, timing } from "./presets";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { clamp, durations, easings, pressFeedback, springs, stackAnimation, timing } from "./presets";
 
 describe("durations — shared token alignment", () => {
   it("uses the shared scale verbatim where it exists", () => {
@@ -99,5 +101,17 @@ describe("timing / pressFeedback / clamp", () => {
     expect(clamp(5, 0, 1)).toBe(1);
     expect(clamp(-5, 0, 1)).toBe(0);
     expect(clamp(0.5, 0, 1)).toBe(0.5);
+  });
+});
+
+describe("stackAnimation (reduce motion)", () => {
+  it("keeps the platform default, and cross-fades when reduce motion is on", () => {
+    expect(stackAnimation(false)).toBe("default");
+    expect(stackAnimation(true)).toBe("fade");
+  });
+  it("the root navigator actually feeds it the OS setting", () => {
+    const src = readFileSync(join(__dirname, "..", "..", "app", "_layout.tsx"), "utf8");
+    expect(src).toMatch(/useReduceMotion\(\)/);
+    expect(src).toMatch(/animation:\s*stackAnimation\(reducedMotion\)/);
   });
 });

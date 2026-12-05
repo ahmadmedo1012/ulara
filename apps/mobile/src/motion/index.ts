@@ -9,7 +9,7 @@
  * consumer needs — but stays owned by src/hooks (it is app-level, not
  * motion-specific; non-motion screens may read it too).
  */
-export { durations, easings, springs, timing, pressFeedback, clamp } from "./presets";
+export { durations, easings, springs, timing, pressFeedback, clamp, stackAnimation } from "./presets";
 export type { EasingFn } from "./presets";
 
 export {
