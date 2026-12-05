@@ -44,7 +44,7 @@ describe.each([
   ["dark", '[data-theme="dark"]'],
 ] as const)("web/mobile palette parity (%s)", (theme, selector) => {
   const scope = { ...vars(block(":root")), ...vars(block(selector)) };
-  const palette = ds[theme] as Record<string, string>;
+  const palette = ds[theme] as unknown as Record<string, string>;
 
   test("a healthy number of seats is compared (the parser did not silently skip)", () => {
     const compared = Object.keys(palette).filter((k) => resolveVar(kebab(k), scope));
