@@ -34,6 +34,11 @@ files under `apps/mobile/app/**`).
 | `src/test/a11y-labels.test.tsx` | re-keyed onto the harness (same assertions, same cases) | no coverage change |
 | `app/dev-gallery.tsx` | new dev-only primitives gallery | R3's inspection surface; guarded, unlinked, honest in production. |
 | `docs/CONTRACTS.md` rule 12, `src/design/semantic.ts` | shadow clause re-keyed to the web canon | The old text contradicted the shipped Card and `DESIGN.md`; see HANDOFF §5. |
+| **`src/design/layout.ts`** (new) | `CONTENT_MAX_WIDTH`, `layoutClassFor`, `useLayoutClass`, `contentColumn` | The tablet cap was a raw `maxWidth: 640` in TWO files (tab row, student dashboard) and nowhere else — every other screen full-bleed-stretched on a tablet. Measured by grep: 2 occurrences, 2 different reasons, one number. |
+| **`LargeTitleScreen` / `Screen` / `DataList` / sheet content** | read `contentColumn` | R7's "real large-screen layouts": 4 shells + 2 page-level scrollers (`quality/alerts`, the exam intro) now share the measure; inert below 640 so phones are pixel-identical. |
+| **`app/student/(tabs)/dashboard.tsx`** | its local `maxWidth: 640` deleted | The screen was the only one carrying the number; it now inherits it. |
+| **`src/test/design-law.test.ts`** (new) | 8 static rules over the real tree, each exception documented and self-expiring | The audit found 0 raw hex in screens, 2 physical-prop files, 1 shadow owner, 1 gradient, 1 console, 2 raw caps — all now pinned. Turns the docblock law into something a PR can fail. |
+| **`src/design/layout.test.ts`** (new) | 7 cases: class boundaries 600/840, unmeasured frame = compact, cap is a maximum | R7 acceptance needs the thresholds to be the platform's, not arbitrary. |
 
 ## 3. Audit passes that found nothing to fix (and are therefore evidence)
 

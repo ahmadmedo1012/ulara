@@ -187,10 +187,32 @@ where the product simulates. The descriptor «نظام تشغيل الجامعة
 
 ## 11. Wide screens
 
-`supportsTablet: true`, `orientation: "default"`. Content caps at 640 and
-centres; the tab row caps with it. Landscape phones get the same column. A
-width-class side rail and master–detail panes are proposals (`r396/PROPOSALS.md`)
-because they need a router-level layout switch, not a style tweak.
+`supportsTablet: true`, `orientation: "default"`.
+
+**One reading column, one number.** `src/design/layout.ts` owns
+`CONTENT_MAX_WIDTH = 640` (≈66 Arabic characters at the 14px body rung — the
+point where the eye loses the line on a return sweep) and the width classes:
+
+| class | width | what it is |
+|---|---|---|
+| `compact` | < 600 | phones, portrait split-screen halves |
+| `medium` | 600–839 | foldables unfolded, landscape phones, small tablets |
+| `expanded` | ≥ 840 | tablets, iPad |
+
+Every shell reads `contentColumn` — `LargeTitleScreen`, `Screen`, `DataList`,
+the sheet content and the tab row — so a card, a list and a sheet all stop at
+the same measure and no screen can carry its own number. It is a MAXIMUM
+(`width: 100%` + `maxWidth`), so below 640 the layout is pixel-identical to
+the phone build. `layoutClassFor(width)` is pure and unit-tested; a first
+frame that has not measured is `compact`, never a tablet.
+
+`src/test/design-law.test.ts` holds the single declaration: a second
+`CONTENT_MAX_WIDTH` export, or a raw `maxWidth: 640`, fails CI.
+
+A width-class **side rail** and **master–detail panes** remain proposals
+(`r396/PROPOSALS.md`): they need a router-level layout switch (the bar is
+mounted by the navigator's `tabBar` slot), not a style tweak, and none of it
+can be verified from a sandbox with no emulator.
 
 ---
 
@@ -201,3 +223,25 @@ guarded: it only renders in a development build or when
 `EXPO_PUBLIC_SHOW_GALLERY=1`, is linked from nowhere, and shows an honest
 "not available in this build" state otherwise. Use it when reviewing a
 primitive, not a hand-built screen.
+
+---
+
+## 13. The static law (what a machine checks)
+
+`src/test/design-law.test.ts` reads the real source tree — every bundled
+`.ts/.tsx` under `app/` and `src/`, comments stripped, tests and the
+generated token file excluded — and fails on the shapes this document
+retires:
+
+| rule | why it is law | documented exceptions |
+|---|---|---|
+| no raw hex colour | the palette is the only paint source | the brand mark's own printed inks; the illustration layer's per-theme palette; iOS `shadowColor` on the one DS surface |
+| no physical `marginLeft/Right`, `paddingLeft/Right` | RTL runs on logical start/end | the field's physically-left adornment pair; the LTR media timeline |
+| no ad-hoc `shadow*` | one surface owns the shadow | `surfaces.tsx` |
+| no gradient | one shimmer exists | `Skeleton.tsx` |
+| no `console.*` | no debug output ships | one rehydrate warning in `theme.tsx` |
+| one reading-column number | see §11 | none |
+
+Every exception names its file and its reason, and a test asserts each one
+still earns its place — a file that stops needing its exception fails until
+the allowlist shrinks. That is the difference between a rule and a habit.

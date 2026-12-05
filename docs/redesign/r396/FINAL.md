@@ -14,8 +14,8 @@ the authoritative one — see the PR's Checks tab.
 
 | instrument | before (`5da70e2a`) | after (this head) | measured how |
 |---|---|---|---|
-| jest suites | 67 | **69** | `npx jest --ci` |
-| jest tests | 2039 | **2189** | same |
+| jest suites | 67 | **71** | `npx jest --ci` |
+| jest tests | 2039 | **2204** | same |
 | bundle · android | 7.50 MB | **7.50 MB** (budget 8.00) | `npx expo export --platform android` + byte sum |
 | bundle · ios | 7.50 MB | **7.50 MB** (budget 8.00) | `npx expo export --platform ios` + byte sum |
 | typecheck | PASS | **PASS** | `npx tsc --noEmit` |
@@ -51,6 +51,17 @@ The whole fast lane also ran locally in one command: `bash apps/mobile/scripts/f
 → `FAST LANE PASS — 188s` (typecheck 12s · lint 35s · contract 4s · tokens 1s ·
 api-types no drift · jest 74s · export android 28s · export ios 28s · budget
 7.50/8.00 both).
+
+## 1b. Second pass (same branch, same PR — the owner asked for a re-read of the brief)
+
+Measured additions after the first PR body was written:
+
+| item | before this pass | after | how |
+|---|---|---|---|
+| reading-column declarations | 2 raw `maxWidth: 640` (tab row + one dashboard) | **1** (`src/design/layout.ts`), read by 6 surfaces | grep + `design-law.test.ts` |
+| tablet consistency | only the student dashboard capped; every other screen full-bleed | **every** shell/list/sheet caps to the same centred column | static + render nets |
+| static design-law rules | none (the law lived in prose) | **6 pattern rules + 2 structural asserts**, 9 documented self-expiring exceptions | `src/test/design-law.test.ts` |
+| jest | 69 / 2189 | **71 / 2204** | `npx jest --ci` |
 
 ## 2. What changed, by role/surface
 
