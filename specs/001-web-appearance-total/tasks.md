@@ -55,9 +55,9 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [x] T603 Icon census 100% duotone family — SHA ____
 
 ## W7 — Imagery & art
-- [ ] T700 Image inventory (dims/alt/placeholder policy) — SHA ____
-- [ ] T701 OG images per page family — SHA ____
-- [ ] T702 Empty/error art pass (mascot allowed) — SHA ____
+- [x] T700 Image inventory (dims/alt/placeholder policy) — SHA ____
+- [x] T701 OG images per page family — SHA ____
+- [x] T702 Empty/error art pass (mascot allowed) — SHA ____
 
 ## W8 — Navigation & transitions
 - [x] T800 Page-transition probe (focus to heading) — SHA ____
