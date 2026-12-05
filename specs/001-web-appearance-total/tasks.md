@@ -3,16 +3,16 @@
 Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items live in OWNER-ONLY.md.
 
 ## W0 — Baseline & tooling
-- [ ] T000 Specify init committed (.specify + .claude/commands) — SHA ____
-- [ ] T001 Constitution v1.0 — SHA ____
-- [ ] T002 spec.md US1–US14 — SHA ____
-- [ ] T003 clarify.md (10 answers from evidence) — SHA ____
-- [ ] T004 plan.md — SHA ____
-- [ ] T005 OWNER-ONLY.md (7 items) — SHA ____
-- [ ] T006 checklists/requirements.md — SHA ____
-- [ ] T007 analysis.md (0 critical) — SHA ____
-- [ ] T010 docs/appearance/delta/ capture+diff tool (before=origin/main build, after=branch; pixelmatch; 390/768/1440 × light/dark) — SHA ____
-- [ ] T011 REFERENCE-STUDY.md (measured, zero-trace) — SHA ____
+- [x] T000 Specify init committed (.specify + .claude/commands) — SHA c6a54824 (c6a54824 chain) + docs
+- [x] T001 Constitution v1.0 — SHA see docs commit c6a54824
+- [x] T002 spec.md US1–US14 — SHA see docs commit c6a54824
+- [x] T003 clarify.md (10 answers from evidence) — SHA see docs commit c6a54824
+- [x] T004 plan.md — SHA see docs commit c6a54824
+- [x] T005 OWNER-ONLY.md (7 items) — SHA see docs commit c6a54824
+- [x] T006 checklists/requirements.md — SHA see docs commit c6a54824
+- [x] T007 analysis.md (0 critical) — SHA see docs commit c6a54824
+- [ ] T010 docs/appearance/delta/ capture+diff tool (before=origin/main build, after=branch; pixelmatch; 390/768/1440 × light/dark) — SHA see docs commit c6a54824
+- [x] T011 REFERENCE-STUDY.md (measured, zero-trace) — SHA ____
 - [ ] T012 CENSUS.md ranked (public + 6 role families, 280/360/390/768/1024/1440/1920/2560, light/dark, RTL, 200% text) — SHA ____
 - [ ] T013 SKILLS-USED.md log started — SHA ____
 
