@@ -75,7 +75,7 @@ jobs:
       - name: Boot embedded PostgreSQL (tools/boot-pg.sh, :5433)
         run: |
           cd tools
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           bash boot-pg.sh
 
       - name: Create the ulara database
@@ -117,7 +117,7 @@ jobs:
             fi
             sleep 3
           done
-          echo "::error::backend never answered /api/v1/status within 120s"
+          echo "::error::gate=soak:backend-never-answered — backend never answered /api/v1/status within 120s"
           tail -40 backend.log
           exit 1
 
@@ -145,7 +145,7 @@ jobs:
             -Pandroid.injected.signing.store.alias=androiddebugkey \
             -Pandroid.injected.signing.store.password=android \
             -Pandroid.injected.signing.key.password=android) \
-            || { echo "::error::gradle assembleRelease failed"; exit 1; }
+            || { echo "::error::gate=soak:gradle-assemblerelease-failed — gradle assembleRelease failed"; exit 1; }
           cp android/app/build/outputs/apk/release/app-release.apk ../dev-client.apk
           du -h ../dev-client.apk
 
@@ -175,7 +175,7 @@ jobs:
             bash apps/mobile/scripts/soak-run.sh
             "$ANDROID_HOME/platform-tools/adb" devices > adb-devices.txt 2>&1 || true
             timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > logcat.txt 2>&1; [ -s logcat.txt ] || echo "(logcat capture failed)" >> logcat.txt
-            if [ -f fail.flag ]; then echo "::error::soak rounds failed — forensics in the artifact"; exit 1; fi
+            if [ -f fail.flag ]; then echo "::error::gate=soak:soak-rounds-failed — soak rounds failed — forensics in the artifact"; exit 1; fi
 
       - name: Soak verdict
         if: always()

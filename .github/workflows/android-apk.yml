@@ -101,7 +101,7 @@ jobs:
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
-          [ -n "$SDKMANAGER" ] || { echo "::error::sdkmanager not found under ANDROID_HOME=$ANDROID_HOME"; exit 1; }
+          [ -n "$SDKMANAGER" ] || { echo "::error::gate=apk:sdkmanager-not-found — sdkmanager not found under ANDROID_HOME=$ANDROID_HOME"; exit 1; }
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           # The 2026 repository serves MINOR-VERSIONED platform packages —
           # compileSdk 37's platform is 'platforms;android-37.0' (plain
@@ -117,6 +117,7 @@ jobs:
             ln -s "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
 
       - name: Gradle cache
+        id: gradle-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -125,6 +126,9 @@ jobs:
           key: android-apk-v2-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.config.ts') }}
           restore-keys: |
             android-apk-v2-
+
+      - name: Cache-hit observability
+        run: echo "gradle cache hit = ${{ steps.gradle-cache.outputs.cache-hit }} (primary-key match)"
 
       - name: Dependencies (npm ci)
         working-directory: apps/mobile
@@ -142,11 +146,12 @@ jobs:
           ULARA_VERSION_CODE: ${{ github.run_number }}
         run: scripts/build-android-local.sh
 
-      - name: Verify the QA artifact + signature
+      - name: Verify the QA artifact + signature + facts (A1 observability)
         run: |
+          set -euo pipefail
           APK="apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
           if [ ! -f "$APK" ]; then
-            echo "::error::QA APK not found at $APK"
+            echo "::error::gate=qa-apk:artifact — QA APK not found at $APK (fix: check the build step above for the real failure)"
             exit 1
           fi
           cp "$APK" ulara-qa.apk
@@ -155,6 +160,41 @@ jobs:
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs ulara-qa.apk
           sha256sum ulara-qa.apk | tee ulara-qa.apk.sha256
 
+          # ── artifact facts: never silent — the summary carries every number ──
+          AAPT="$ANDROID_HOME/build-tools/37.0.0/aapt"
+          SIZE_BYTES=$(stat -c%s ulara-qa.apk)
+          BADGING=$($AAPT dump badging ulara-qa.apk)
+          VERSION_CODE=$(echo "$BADGING" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)
+          VERSION_NAME=$(echo "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
+          TARGET_SDK=$(echo "$BADGING" | sed -n "s/targetSdkVersion:'\([0-9]*\)'.*/\1/p" | head -1)
+          MIN_SDK=$(echo "$BADGING" | sed -n "s/sdkVersion:'\([0-9]*\)'.*/\1/p" | head -1)
+          PERMS=$($AAPT dump permissions ulara-qa.apk | grep -c "uses-permission" || true)
+          HERMES=$(unzip -l ulara-qa.apk | grep -c "libhermes.so" || true)
+          if [ "$HERMES" -eq 0 ]; then
+            echo "::error::gate=qa-apk:hermes — libhermes.so missing from the APK; the JS engine law requires Hermes ON (fix: check gradle.properties hermesEnabled / expo prebuild output)"
+            exit 1
+          fi
+          MAPPING="apps/mobile/android/app/build/outputs/mapping/release/mapping.txt"
+          if [ -f "$MAPPING" ]; then R8_STATE="on (mapping.txt present, $(stat -c%s "$MAPPING") bytes)"; else R8_STATE="off — report (QA lane keeps minify as the build script sets it)"; fi
+          # ── size budget gate (never silent): QA APK ≤ 60 MB ──
+          QA_BUDGET=60000000
+          if [ "$SIZE_BYTES" -gt "$QA_BUDGET" ]; then
+            echo "::error::gate=size-budget:qa-apk — APK is $SIZE_BYTES bytes, over the ${QA_BUDGET} budget (fix: run apps/mobile/scripts/analyze-bundle.mjs + check asset weight; never raise the budget to pass)"
+            exit 1
+          fi
+          {
+            echo "SIZE_BYTES=$SIZE_BYTES"
+            echo "VERSION_CODE=$VERSION_CODE"
+            echo "VERSION_NAME=$VERSION_NAME"
+            echo "TARGET_SDK=$TARGET_SDK"
+            echo "MIN_SDK=$MIN_SDK"
+            echo "PERMS=$PERMS"
+            echo "HERMES=on ($HERMES abi lib(s))"
+            echo "R8=$R8_STATE"
+          } | tee ulara-qa-facts.txt
+          echo "--- permissions list ---"
+          $AAPT dump permissions ulara-qa.apk || true
+
       - name: Upload the QA APK (30-day artifact)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -162,17 +202,32 @@ jobs:
           path: |
             ulara-qa.apk
             ulara-qa.apk.sha256
+            ulara-qa-facts.txt
           if-no-files-found: error
           retention-days: 30
 
       - name: QA lane summary
         run: |
+          FACTS="$(cat ulara-qa-facts.txt)"
+          SIZE=$(echo "$FACTS" | sed -n 's/^SIZE_BYTES=//p')
+          VCODE=$(echo "$FACTS" | sed -n 's/^VERSION_CODE=//p')
+          VNAME=$(echo "$FACTS" | sed -n 's/^VERSION_NAME=//p')
+          TSDK=$(echo "$FACTS" | sed -n 's/^TARGET_SDK=//p')
+          MSDK=$(echo "$FACTS" | sed -n 's/^MIN_SDK=//p')
+          PERMS=$(echo "$FACTS" | sed -n 's/^PERMS=//p')
+          HERMES=$(echo "$FACTS" | sed -n 's/^HERMES=//p')
+          R8=$(echo "$FACTS" | sed -n 's/^R8=//p')
           {
             echo "## Android QA APK — debug-signed artifact (NOT for Play)"
             echo ""
             echo "- Artifact: \`ulara-qa-apk-${GITHUB_SHA}\` (this run's artifacts)"
             echo "- SHA-256: \`$(cut -d' ' -f1 ulara-qa.apk.sha256)\`"
             echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Size: **$SIZE bytes** ($(awk "BEGIN{printf \"%.1f\", $SIZE/1048576}" 2>/dev/null || echo '?') MB) — budget 60 MB (gate \`size-budget:qa-apk\`)"
+            echo "- versionCode: \`$VCODE\` · versionName: \`$VNAME\` (channel base + run_number — apps/mobile/docs/world-class/VERSIONING.md)"
+            echo "- targetSdk: \`$TSDK\` · minSdk: \`$MSDK\` (Android 16 / API 36 readiness: printed on every QA build)"
+            echo "- Permissions declared: **$PERMS** (full list in the step log)"
+            echo "- Hermes: \`$HERMES\` · R8: \`$R8\`"
             echo "- Emulator install + login journey: the mobile.yml android-smoke lane"
             echo ""
             echo "> This APK is signed with the DEBUG keystore (ALLOW_DEBUG_KEYSTORE) —"
@@ -247,7 +302,7 @@ jobs:
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
-          [ -n "$SDKMANAGER" ] || { echo "::error::sdkmanager not found under ANDROID_HOME=$ANDROID_HOME"; exit 1; }
+          [ -n "$SDKMANAGER" ] || { echo "::error::gate=apk:sdkmanager-not-found — sdkmanager not found under ANDROID_HOME=$ANDROID_HOME"; exit 1; }
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" --install \
             "platform-tools" \
@@ -292,7 +347,7 @@ jobs:
           if ! keytool -list -keystore "$RUNNER_TEMP/ulara-direct.jks" \
                -storepass "$ANDROID_KEYSTORE_PASSWORD" \
                -alias "$ANDROID_KEY_ALIAS" > "$RUNNER_TEMP/keytool-list.txt" 2>&1; then
-            echo "::error::Keystore validation FAILED — the decoded key material, alias, or store password is invalid (keytool output follows; secret values are not printed)."
+            echo "::error::gate=apk:keystore-validation-failed — Keystore validation FAILED — the decoded key material, alias, or store password is invalid (keytool output follows; secret values are not printed)."
             sed -E 's/[A-Za-z0-9+/=]{20,}/<redacted>/g' "$RUNNER_TEMP/keytool-list.txt"
             exit 1
           fi
@@ -333,7 +388,7 @@ jobs:
         run: |
           APK="apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
           if [ ! -f "$APK" ]; then
-            echo "::error::release APK not found at $APK"
+            echo "::error::gate=apk:release-apk-not — release APK not found at $APK"
             exit 1
           fi
           cp "$APK" ulara.apk
@@ -343,11 +398,11 @@ jobs:
           EXPECTED="$(cat "$RUNNER_TEMP/expected-cert-sha256.txt" | tr -d '[:space:]:' | tr 'A-F' 'a-f')"
           ACTUAL="$("$APKSIGNER" verify --print-certs ulara.apk | grep -i 'SHA-256 digest:' | head -1 | sed -E 's/.*SHA-256 digest:\s*//' | tr -d '[:space:]:' | tr 'A-F' 'a-f')"
           if [ -z "$ACTUAL" ]; then
-            echo "::error::could not extract the APK's signing certificate SHA-256 — signature verification failed?"
+            echo "::error::gate=apk:could-not-extract — could not extract the APK's signing certificate SHA-256 — signature verification failed?"
             exit 1
           fi
           if [ "$ACTUAL" != "$EXPECTED" ]; then
-            echo "::error::SIGNATURE PIN MISMATCH — the APK was signed by a DIFFERENT certificate than the provisioned direct-channel keystore (expected $EXPECTED, got $ACTUAL). Refusing to publish."
+            echo "::error::gate=apk:signature-pin-mismatch — SIGNATURE PIN MISMATCH — the APK was signed by a DIFFERENT certificate than the provisioned direct-channel keystore (expected $EXPECTED, got $ACTUAL). Refusing to publish."
             exit 1
           fi
           echo "signature pin: APK certificate == direct-channel keystore certificate"
@@ -355,7 +410,7 @@ jobs:
           if [ -n "$EXPECTED_CERT_SHA256" ]; then
             PIN="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d '[:space:]:' | tr 'A-F' 'a-f')"
             if [ "$ACTUAL" != "$PIN" ]; then
-              echo "::error::ANDROID_KEY_CERT_SHA256 pin mismatch — the provisioned keystore is NOT the original direct-channel identity (got $ACTUAL, pinned $PIN). Refusing to publish."
+              echo "::error::gate=apk:android-key-cert — ANDROID_KEY_CERT_SHA256 pin mismatch — the provisioned keystore is NOT the original direct-channel identity (got $ACTUAL, pinned $PIN). Refusing to publish."
               exit 1
             fi
             echo "signature pin: matches the owner's ANDROID_KEY_CERT_SHA256"

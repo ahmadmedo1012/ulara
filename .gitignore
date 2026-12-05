@@ -114,14 +114,14 @@ docs/redesign/r352/institutional-frontend/screenshots/*.png
 docs/redesign/r355/evidence/captures/
 
 # portable dev PG runtime artifacts (tools/boot-pg.sh)
-# NOTE: tools/package.json is intentionally TRACKED (boot-pg.sh needs it to
-# install @embedded-postgres on a fresh clone); only its generated lockfile
-# is local-only.
+# NOTE: tools/package.json AND tools/package-lock.json are TRACKED since
+# 002-app-world-class A1-01 — installs are lockfile-exact (`npm ci`) so
+# the embedded-PG boot stack cannot drift with the registry; only its
+# node_modules stay local-only.
 tools/pgdata/
 tools/pgsock/
 tools/pg.log
 tools/node_modules/
-tools/package-lock.json
 
 # Runtime uploads (P3 storage abstraction) — never commit user content.
 # sample.pdf stays tracked (seed fixture); every other runtime upload
