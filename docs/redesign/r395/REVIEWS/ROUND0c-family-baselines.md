@@ -162,3 +162,48 @@ Honest-data scan: strong. Numbers reconcile with the admin family (1,042
 totals. Two alert notices carry real remediation context (265 يوماً, CS-310).
 No game vocabulary; «قراءة فقط» role honesty is exactly right.
 
+
+---
+
+## FAMILY 4 — OWNER (`/owner/**`, 13 routes × 4 = 52 shots)
+
+Viewed: desktop light+dark dashboard, institutions; phone light dashboard;
+source check of OwnerDashboardPage.tsx.
+
+**SCORE: 7.5/10**
+
+Top-5 gaps (ranked):
+
+1. **P2 · «انتباه» cards read unfinished at desk width** — dashboard desk
+   1440 (both themes): the two attention rows (تنبيهات تشغيلية / أساتذة بلا
+   حصص) render title + small meta with the rest of each card hollow; the
+   whole-row-link affordance (they route to /owner/alerts and
+   /owner/education per OwnerDashboardPage.tsx) is invisible. Give the rows a
+   visible action affordance (chevron/hint) so the empty space reads as
+   designed density, not a stub.
+2. **P2 · donut chart is one dominant segment** — «توزيع المستخدمين»: 1,042
+   students vs ~180 staff collapses the other three series into slivers
+   (إداريون/أساتذة/فريق الجودة are unreadable at the rim). A bar or log-scale
+   variant, or value labels outside the rim, would keep the data honest AND
+   legible.
+3. **P2 · destructive action inline in the institutions table** —
+   /owner/institutions: «إيقاف التشغيل» sits as a solid red button on every
+   row; for the owner's only registered workspace that weight invites
+   accidents. Move to an overflow/menu affordance or add a confirm state.
+4. **P3 · top strip mixes two concerns** — «تنبيهان متوقعان — الجلسات النشطة
+   96 آخر نشاط 2026/03/15» blends an alert count with a live-status figure;
+   the two readings belong on separate lines or separate strips.
+5. **P3 · hero pattern repeats the meta/icon chip filler** — same
+   «السبت · 5 ديسمبر» + icon chip as the other families (see teacher gap 4).
+
+First-screen-is-work-area: **PASS** — dashboard opens with the warning strip,
+attention rows, stats strip, donut + operational status list; institutions
+opens with the creation form + registered-workspace table. No slogans.
+
+Honest-data scan: clean and the strongest cross-family consistency yet —
+1,042 طلاب · 137 أساتذة · 342 مقررات · 5,231 تسجيلات reconcile exactly with
+admin/quality; date 2025/03/15 for workspace creation vs 2026/03/15 "now" is
+plausible. «9 أساتذة بلا مقررات مسبقة» is an honest negative finding, not
+hidden. No game vocabulary (AI requests labeled as a service rate). No mock
+leaks.
+
