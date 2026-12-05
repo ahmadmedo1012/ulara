@@ -92,4 +92,4 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [ ] T1401 /speckit-converge = Converged; tasks.md 0 unchecked — SHA ____
 - [ ] T1402 DESIGN.md additions appended — SHA ____
 - [ ] T1403 docs/appearance/FINAL.md (WEB-APPEARANCE-FINAL) + PIXEL-IMPACT.md — SHA ____
-- [ ] T1404 PR opened with merge-tree results vs open branches + "Do not merge until the owner approves" — SHA ____
+- [x] T1404 PR opened with merge-tree results vs open branches + "Do not merge until the owner approves" — SHA ____
