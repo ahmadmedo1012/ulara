@@ -29,13 +29,21 @@ profile, messages, matrix, calendar (+ assignments/online-exams probes).
 
 ## Ranked findings (better-interface BEFORE)
 
-1. **P1 · results chart renders empty at first paint** — desk shot
-   `results-desk-full.png`: the «درجاتك حسب المقرّر» frame shows axis
-   0–100 with NO bars. ~~Suspected chart.js entry-animation caught
-   mid-flight by the capture~~ **RE-VERIFIED SETTLED (r395, shot
-   `results-settled-desk*.png`, +2.5s settle): still empty — this is
-   GENUINE, not capture-timing; the y-axis course labels paint but the
-   bars never render. Stays a P1 to fix in the recompose.**
+1. ~~**P1 · results chart renders empty at first paint**~~ —
+   **CLOSED AS CAPTURE ARTIFACT (r395 root-cause, NOT a product
+   bug)**. The hermetic harness freezes the wall clock
+   (`page.clock.setFixedTime(FIXED_NOW)`, fixtures/e2e.ts «timers keep
+   running; Date is frozen»); chart.js 4.6's animation clock reads the
+   frozen `Date.now()`, so the 520ms bar entrance never advances — the
+   animator spins rAF forever with every bar frozen at progress 0
+   (measured: 63 clears/sec, bar element `{x:752, base:752}` = zero
+   width, canvas 97.6% transparent). Proof: an identical probe WITHOUT
+   the clock freeze paints both bars (19,621 green + 16,495 amber px —
+   `results-liveclock-desk-chart.png`). The chart draws fine in
+   production; no recompose fix needed. RESIDUAL (chart.js domain,
+   noted to the lead): a frozen/stopped wall clock wedges the chart.js
+   animator — capture rigs and hostile embeds hit it, worth an
+   upstream guard someday.
 2. **P1 · paper kit unwired** — the lead's
    `PrintableCertificate/Transcript/Schedule` + `PrintDocHost` exist but
    no student page mounts them; «طباعة» is absent from results,
