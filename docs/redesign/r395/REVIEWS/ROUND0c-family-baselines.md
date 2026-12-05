@@ -73,3 +73,47 @@ stub fills, no fake zeros, no game vocabulary, no mock leaks. The «ذكاء
 اصطناعي» nav entries are labeled as tools, not games.
 
 <!-- ledger: appended per family below in LEDGER-B.md -->
+
+---
+
+## FAMILY 2 — ADMIN (`/admin/**`, 10 routes × 4 = 40 shots)
+
+Viewed: desktop light+dark dashboard, reports (light+dark), students;
+phone light dashboard; source check of AdminPages.tsx + 2× zoom crops
+(admin/crop-notice.png) to separate copy truth from downscale blur.
+
+**SCORE: 7.5/10**
+
+Top-5 gaps (ranked):
+
+1. **P2 · chart series palette drifts off the house system** —
+   `/admin/reports` «حركة البحوث العلمية»: light bars run ink/olive-amber/
+   strong green, dark runs white/amber/mint. Confirm every series rides
+   `--chart-*` tokens (the colors gate passes at commit time, but the green/
+   mint pair reads as palette creep against ONE-amber law); document the
+   token mapping in the family round if it is intended.
+2. **P2 · percent bidi in the research table** — reports «سجل البحوث» shows
+   the percent glyph sitting LEFT of the digits («٪6») while grades-family
+   surfaces show it right; same protected-span rule as round-0 #42.
+3. **P2 · hero notice wraps into an orphan** — admin dashboard desk 1440:
+   «بحوث مقيَّمة بانتظار النشر: يحتاج انتباهك — بحث واحد» breaks so «بحث
+   واحد» lands alone on its own line (verified at 2× zoom: copy is correct,
+   the wrap is the bug). Give the notice block a min-width or reflow order.
+4. **P2 · phone quick-indicators card wraps badly** — dashboard phone 390:
+   «كلية الهندسة (12)» breaks with the direction arrow orphaned at the line
+   edge; tighten the row into a single leading line + trailing arrow.
+5. **P3 · dark dashboard notice panel layering** — dark: the notice text sits
+   on a visibly darker rectangle against the hero card; the light theme has
+   no such second surface. Check the notice container's dark background
+   token (paper-warmth parity, same theme law as teacher gap 5).
+
+First-screen-is-work-area: **PASS** — dashboard opens with the stats strip +
+distribution chart + quick indicators; students opens with the search + roster;
+reports opens with the totals strip + chart. No slogans.
+
+Honest-data scan: clean. Cross-checked the blurred stat captions against
+AdminPages.tsx: «كليتان»/«تسجيلان»/«5,231 تسجيلاً» are correct countAr duals
+(not typos). Roster shows exactly 2 seeded students with «الصفحة 1 من 1»
+honesty; emails render in clean protected spans (student@zu.edu.ly). No fake
+zeros, no game vocabulary, no mock leaks.
+
