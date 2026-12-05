@@ -885,6 +885,16 @@
   .inv-field select,
   .inv-field input { min-block-size: 44px; }
 }
+/* WEB-TOUCH D02 — the invite form's expiry select and max-uses input
+ * inherited the 13px label rung (/teacher/students measured 13px at
+ * 320/390/820), so iOS Safari zoomed the page on focus. 16px is the
+ * zoom floor on touch screens; desktop keeps the compact rung. */
+@media (pointer: coarse), (max-width: 1024px) {
+  .inv-field select,
+  .inv-field input {
+    font-size: 16px; /* type-gate: allow — iOS-zoom floor (Safari zooms <16px inputs on focus) */
+  }
+}
 .inv-list { display: grid; margin-block-start: var(--sp-3); }
 .inv-row {
   display: flex; align-items: center; flex-wrap: wrap;
