@@ -11,18 +11,41 @@ royal only info/links, Baloo Bhaijaan 2 + Readex Pro, 22px radii, academic calm,
 mascot only empty/error, AA both themes, 44px targets, no horizontal scroll at 280,
 honest data.
 
-## 1. SCORE — current student family: **7 / 10**
+## TOP-3 GAPS (final assembly, all 27 routes seen)
 
-Anchoring: direction is real and recognisably Ulara (warm paper, indigo ink, amber held
-back to the one mastery-points chip, 22px cards, calm academic voice — no game vocabulary
-observed anywhere in the 27 routes). Main flows render with no overlap/clipping of primary
-content and dark parity is genuinely maintained. It is held at 7, not 8, by: (a) a repeated
-**progress-fill rendering weakness** that makes 62–100% progress read as near-empty (honesty
-+ hierarchy), (b) **unlabeled/ambiguous stat copy** on the courses page, (c) small clipped
-micro-text artifacts at the phone edges, (d) composition that reads as competent admin
-template rather than the strongest version of this product.
-距离 8: fill/contrast + copy fixes plus one clearly-owned composition moment per screen
-(currently every screen is heading → stats → card stack in the same rhythm).
+1. **Honest-data cluster (P1, systemic).** The progress-fill bug is not one screen: the
+   same near-invisible fill renders on `/student/courses` (62%/100%), `/student/dashboard`
+   (16/16 week rail) and `/student/profile` (70% completion stub) — a 70–100% value that
+   renders as a hairline stub is dishonest data on three surfaces. Beside it: results
+   «100/100 (84%)» self-contradiction, catalog's leaked «(MOCK_NOT_IMPLEMENTED)» dev
+   constant, and the gamification journey whose completed vs locked nodes are
+   indistinguishable.
+2. **Voice-law + copy cluster (P1).** Gamification («الإنجازات ونقاط الإتقان») is a
+   VOICE-LAW surface and its sub-copy says «260 نقطة للمستوى التالي» — level-speak the law
+   bans — while the same 1,240 number is called «نقطة إتقان» in the topbar chip and «نقطة
+   الإنجاز» in the hero stat. Profile stacks garbled labels: «روابط مصوطة (حفظ مطبق في
+   متصفح فقط)», «بدون منشورة», a truncated password rule, and a garbled records note.
+3. **Bidi/LTR-run breaks (P1, one fix covers a family).** «درجة النجاح ≥ 60%» renders as
+   «≥ % 60», and every LTR email on profile breaks with stray spaces («student@zu. edu.
+   ly», «info@demo. ulara. ly») across all viewports and themes. One protected-LTR-span
+   utility + audit closes this whole class.
+
+## 1. SCORE — student family round 0: **6.5 / 10**
+
+Reshaped rubric (per law, /10 each, averaged):
+
+| Dimension | Score | Why |
+|---|---|---|
+| Identity & tokens (ground/ink/amber/royal/fonts/radii) | 8 | Warm paper + indigo ink are recognisably Ulara; amber discipline stretches on gamification (topbar chip + path fill + current node on one screen) and royal sits on the profile avatar seat |
+| Arabic typography & voice | 6 | Garbled/ambiguous labels on 5 routes (courses, calendar, results, profile, gamification); bidi operators and LTR emails break; gamification voice-law slip («المستوى التالي») |
+| Honest data | 5.5 | Systemic progress-fill stub (3 surfaces), results fraction/% contradiction, catalog MOCK leak + 2 console errors, journey node states unreadable |
+| Hierarchy & composition | 7.5 | Competent, consistent; gamification and the AI workspace own real composition moments (journey map, chat layout) — the template-rhythm concern softens after batch 6 |
+| States & interaction | 7 | 44px targets hold; no overlap of primary content; frictions: detached destructive trash icons, carousel clipping mid-glyph on phone AI |
+| Dark parity & clipping | 7.5 | Dark parity genuinely maintained on 26/27 surfaces; profile hero banner inverts to a cream card in dark (the lone break); phone-edge micro-text fragments remain |
+
+**Final: 6.5 / 10.** Direction is real and recognisably Ulara; what holds it under 7 is
+that the honest-data and copy defects are *systemic* (same bug, same broken-word class,
+repeated across routes) rather than one-off polish items. Fix-top-down list in §6.
 
 ## 2. Ranked gap list (worst first)
 
@@ -68,7 +91,60 @@ template rather than the strongest version of this product.
 
 Note: phone captures are full-scroll heights (e.g. results 390×2119) — sufficient for the UX walk below.
 
-(reserved — later batches append here)
+## Batch 6 — gamification · AI assistant · profile (desktop+phone, light+dark)
+
+| # | Route · viewport · theme | What I see | Rubric lens | Fix direction | P |
+|---|---|---|---|---|---|
+| 30 | `/student/gamification` · desktop · light + dark | **VOICE-LAW slip:** path sub-copy reads «منها 260 نقطة للمستوى التالي» — «المستوى التالي» is game level-speak the law bans (allowed register: «مسار الإتقان», «المرحلة 5»); the trophy glyph in the nav item sits right at the edge of game vocabulary | r374 voice law (gamification = academic calm) | Rewrite as «منها 260 نقطة نحو المرحلة 5»؛ audit every string on the route for level/reward-speak | **P1** |
+| 31 | `/student/gamification` · desktop + phone · light + dark | The same 1,240 number is named twice on one screen: topbar chip «1,240 نقطة إتقان» vs hero stat «1,240 نقطة الإنجاز» (phone header chip truncates to bare «1,240 نقطة») | writing / component sameness | One canonical term («نقاط الإتقان») everywhere the number appears | **P1** |
+| 32 | `/student/gamification` · desktop + phone · light + dark | Journey nodes 1–3 (completed) and 5–20 (locked/future) render as identical neutral dots — only node 4 is highlighted; the reader cannot tell where they are allowed to go, and a «65%» path whose nodes don't differentiate contradicts the fill | honest data + states | Three distinct node states (completed ✓ indigo fill, current amber ring, locked muted) | **P1** |
+| 33 | `/student/gamification` · desktop · light + dark | Path progress fill: amber segment starts detached from the track's right edge with a dead lead-in — it does not read as a right-anchored 65% (compare results-page correct RTL anchoring) | honest data + RTL mirror | Anchor the fill flush right (results-page pattern) | **P2** |
+| 34 | `/student/gamification` · desktop + phone · light + dark | Stray Latin numeral «02» floats at the top-left of the «الإنجازات الموثقة» card with no label or context | rhythm / writing | Remove or give it a label («٢ من ٤ مكتملة»-style) | **P2** |
+| 35 | `/student/gamification` · phone · light + dark | Stats block: 1,240+4 in a 2-col row, then «6 الإنجازات الموثقة» lands alone full-width left-anchored — same ragged-grid ending as dashboard #5; final journey row leaves one empty cell | alignment / rhythm | Consistent grid to the bottom | **P2** |
+| 36 | `/student/ai` · desktop · light + dark | Chat header title renders with a stray leading dash «— المساعد»; profile hero shows the same pattern «— الملف الشخصي» — a recurring stray-dash artifact across routes | Arabic typography | Verify the seat; the dash prefix is not a voice pattern — remove | **P2** |
+| 37 | `/student/ai` · desktop · light + dark | Composer mode toggle reads «شرح مفصولا» — broken phrasing (expected «شرح مفصّل»-family) | writing | Verify copy seat; rewrite | **P2** |
+| 38 | `/student/ai` · desktop · light + dark | Suggestion cards decorate their % values with the signal amber (35%، 52%) — amber as data decoration again, and the color asserts a state (weak/at-risk?) it never declares | signal law | Use ink for data numbers; if the % IS a status, declare it (legend/label) | **P2** |
+| 39 | `/student/ai` · desktop + phone · light + dark | Conversation rows: the destructive trash icon floats at the far edge opposite the title with a large dead gap, with no confirm affordance visible — a destructive action looks like decoration | interaction / placement | Seat the delete adjacent to the row title (or behind an overflow menu) with confirmation | **P2** |
+| 40 | `/student/ai` · phone · light + dark | Suggestion-card carousel clips the off-screen card mid-glyph at the viewport edge («التطبيق في ق…» cut in half) — peek-width too small | clipping | Widen the peek or add an edge fade so cut cards don't read as broken | **P2** |
+| 41 | `/student/profile` · desktop + phone · light + dark | **Garbled copy cluster:** stat label «بدون منشورة» (unparseable), stat «0/3 روابط مصوطة (حفظ مطبق في متصفح فقط)» (garbled + parenthetical), records note «هذه البيانات مصريا سجلات الجامعة…» (garbled verb), password rule «12 حرفًا على الأقل وحتى 72 حرفًا — تُحتسب كلمات المرور الشائعة» (sentence cut mid-clause) | writing (multiple broken seats) | Verify each seat in code; rewrite as known academic phrases | **P1** |
+| 42 | `/student/profile` · all 4 captures | LTR emails break with stray spaces: «student@zu. edu. ly», «info@demo. ulara. ly» — same bidi-break class as #22 (≥ 60%) | Arabic typography (bidi) | One protected-LTR-span utility applied to emails, IDs, scores; fixes a whole family | **P1** |
+| 43 | `/student/profile` · desktop + phone · light + dark | «70%» profile-completion fill renders as a tiny stub inside the banner track — third surface with the systemic fill bug (#1/#4); phone dark renders it slightly longer but still ≪70% | honest data | Fix with #1 (one shared fill component) | **P1** |
+| 44 | `/student/profile` · phone · light + dark | Verification chip renders «مؤثق ✓» (expected «موثّق») — diacritic/seat verify | writing | Verify copy seat | **P2** |
+| 45 | `/student/profile` · desktop + phone · dark only | Hero banner inverts to a CREAM card in dark theme (it is dark indigo in light) — the lone cream block on the dark page; dark parity break of the banner's identity | dark parity | Keep the banner indigo in both themes (swap ink/ground roles inside it) or design a deliberate dark variant | **P2** |
+| 46 | `/student/profile` · desktop + phone · light + dark | Avatar seat is a royal-blue square — royal is reserved for info/links | token law | Re-key the avatar to ink/indigo family | **P2** |
+| 47 | `/student/profile` · phone · light + dark | Tab row scrolls with the last tab clipped at the edge («الإنجا…») and no affordance hinting more tabs exist | clipping / affordance | Edge fade or scroll hint on the tab strip | **P2** |
+
+**Batch-6 keep notes:** the AI workspace genuinely owns a composition (chat + conversations
++ suggestions is a real workspace, not the template rhythm); gamification's journey-map
+2-row snake grid is a strong, ownable moment; profile's academic-info field list is calm
+and correctly RTL. Gamification's heading/hero copy itself («الإنجازات ونقاط الإتقان»،
+«مسار الإتقان») is exactly the lawful register — only the sub-copy slips (gap #30).
+
+## 6. Fix-top-down (ordered list for the producer)
+
+Ordered by law-weight first, blast-radius second:
+
+1. **One shared progress-fill component** — right-anchored RTL fill, ≥3:1 vs ground,
+   real span not a stub. Fixes #1, #12, #4 (16/16 rail), #33, #43 in one seat. Highest
+   blast radius for the honest-data law.
+2. **Voice-law + canonical-terms pass on gamification** — kill «المستوى التالي» (#30),
+   unify «نقاط الإتقان» naming (#31), differentiate journey node states (#32).
+3. **Protected-LTR-span utility** for emails/IDs/scores/operators — fixes #22, #42 and
+   prevents the whole bidi-break class; sweep all routes with it.
+4. **Copy-verification sweep of the garbled seats** — #3 (courses), #10 (calendar),
+   #18 (results), #41 + #44 (profile), #37 (AI): verify each in code, rewrite as known
+   academic phrases. P1 seats first.
+5. **Honest-data one-offs:** results 100/100(84%) (#15), catalog MOCK leak + console
+   errors (#14), calendar legend colors (#7/#27).
+6. **Dark-parity + token repairs:** profile cream banner inversion (#45), royal avatar
+   (#46), library stray-blue chip (#25), amber-as-data-decoration on results/AI (#17/#38).
+7. **Composition polish (last, only after 1–6):** ragged grid endings (#5/#35), dashboard
+   timetable narrow-column squeeze (#6), detached calendar nav (#11), duplicate week
+   header (#9), phone edge clips (#2/#40/#47), per-route owned composition moments.
+
+Evidence gap that remains for round 1: the **course-detail / lecture-player route is
+still not captured** — the core learning loop is unverified; the round owner must capture
+it before round 1 re-review (noted in §3).
 
 ## 3. UX walk (dashboard → courses → …) — from static captures
 
@@ -86,7 +162,9 @@ walk stops at what exists: dashboard → courses → catalog → results/online-
   ambiguity). Stat row friction: see gap #3 — unreadable label.
 - **Course detail / lecture player**: NOT CAPTURED — cannot verify the core learning loop.
   Flagged as the walk's biggest hole (P1 evidence gap for the round owner to capture).
-- **Assignment → results**: results page reviewed in a later batch (will append).
+- **Assignment → results**: results page reviewed (batch 3, gaps #15–19): verdict copy,
+  % contradiction and legend friction recorded there; the results→recovery path is the
+  walk's one fully-verified loop.
 
 ## 4. Instrument sweep numbers
 
@@ -98,7 +176,8 @@ ships with a console error in both themes; P1 for the round owner to reproduce.
 
 ## 5. Evidence index (never commit the PNGs)
 
-- Baseline PNGs: `/tmp/r395-reviews/round0/student/` (108 captures + `manifest.json`)
+- Baseline PNGs: `/tmp/r395-reviews/round0/student/` (108 captures + `manifest.json`;
+  109 files incl. the manifest)
 - Probe: `/tmp/r395-reviews/probe-round0.mjs` · logs: `/tmp/r395-reviews/preview-53B1.log`
 - Fixtures: `/tmp/r395-reviews/fixtures-bundle.mjs`, `/tmp/r395-reviews/api-fixtures-bundle.mjs`
 - Worktree: `/home/rh2011/wt/r395-B` (branch `wip/r395-B`)
