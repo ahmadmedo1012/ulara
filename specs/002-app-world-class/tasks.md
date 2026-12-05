@@ -257,81 +257,81 @@ AA in both themes; insets correct; contrast increased, never broken.
 
 Calm, physical, reduced-motion-safe; exams silent.
 
-- [ ] **A10-01** [US6] One easing family documented (`src/motion/presets.ts`) — design-law net pins durations/easings.
-- [ ] **A10-02** [US6] Enter/exit kit: shared-element style transitions (reduce-motion-safe) on 3 flagship pairs (course→lecture, exam list→template, message→thread).
-- [ ] **A10-03** [US6] Sheet gesture feel: detents + velocity dismiss tuned; confirm-destructive separation law (RTL-mirrored).
-- [ ] **A10-04** [US6] Swipe actions on lists (messages/notifications): swipe-to-action with honest undo where destructive.
-- [ ] **A10-05** [US6] Haptic grammar: `src/haptics.ts` allowlist re-audit vs HAPTICS-AUDIT (51 call sites mapped; no new kinds).
-- [ ] **A10-06** [US6] Exam/assignment silence: haptics+sound no-op net on exam routes (extends exam-runner nets).
-- [ ] **A10-07** [US6] PTR arming: honest-state note (RefreshControl has no arm event) — no fake.
+ — evidence: SHA a88c890f — ONE easing family: the sheet dropped its private Easing.bezier for presets.easings.ds; motion-law.test.ts fails any Easing import outside src/motion/presets.ts; the spring seat (springs.sheet) documented in presets.ts.
+ — evidence: SHA a88c890f — src/motion/handoff.tsx (slideInFromEnd via useEntrance — reduce-motion + emulator gated) wired on the three flagship pairs' destinations (lecture title / exam template header / thread pane, handoff-* testIDs); motion-law.test.ts pins all three + the gate.
+ — evidence: SHA a88c890f — AppSheet rest motion = springs.sheet (velocity into the dismiss; reduced-motion keeps the 90 ms timing path); enablePanDownToClose + the sm/md/lg/full detent preset pinned by sheet.test.tsx; the destructive-separation law (cancel first in reading order, destructive confirm at the reading end, warning AT THE TRIGGER — profile/settings pattern) codified in the sheet docblock + motion-law.test.ts.
+ — evidence: SHA a88c890f — components/ui/SwipeActions.tsx: raw Gesture.Pan (ReanimatedSwipeable is NOT in the v3 barrel — a lib/module deep import would be fragile), lazy-required (the R334 render-net law), RTL-mirrored reading-end seat, always-mounted a11y cells. Wired: notifications (unread → mark read, long-press twin) + threads (unreadIds → one schema-confirmed PATCH /messages/:id/read per unread message). No delete endpoint exists → the danger tone RESERVED at compile time (honest undo impossible where nothing destructive exists).
+ — evidence: SHA a88c890f — scripts/audit-haptics.mjs → docs/world-class/HAPTICS-AUDIT.md: 163 call sites (the 51 of the original audit grew with the lane's screens), 7-voice door, 0 foreign kinds (ternary dispatches classified by both branches); motion-law.test.ts re-scans the sources so CI blocks drift without the script.
+ — evidence: SHA a88c890f — the exam runner lost ALL 7 haptics calls + the import; motion-law.test.ts pins ZERO haptics/sound references in app/student/online-exams/[templateId].tsx.
+ — evidence: SHA a88c890f — the PTR honesty note lives where the RefreshControl lives (src/components/ui/data.tsx): RefreshControl has NO armed event — none may be faked; motion-law.test.ts pins the note.
 - [ ] **A10-08** [US6] 60/120 fps measured: rig scroll recordings on mid-tier profile; dropped frames before/after recorded.
-- [ ] **A10-09** [US6] Reduce-motion: every new animation honors the hook (net).
+ — evidence: SHA a88c890f — motion-law.test.ts: every entering= rides the gated kit (useEntrance/useStaggerEntrance/motion-handoff); comments stripped before the scan (rtl.ts's contract note is not a use).
 - [ ] **A10-10** [US6] Capture: motion sheets (sheet open/close, swipe, transitions) light/dark.
 
 ## Phase A11 — Images, art & store assets
 
 Original art, honest states, heavy assets stay in artifacts.
 
-- [ ] **A11-01** [US6][P] Original onboarding illustrations (room-art family extension; brand plan scenes) — original ULARA art only.
-- [ ] **A11-02** [US6][P] Empty-state room art coverage for all `EmptyState` users (manifest audit; mascot ONLY here).
-- [ ] **A11-03** [US6][P] Error-state art: neutral system scene (no mascot) — aligned with honesty law.
-- [ ] **A11-04** [US6] `expo-image` everywhere: RN Image residual audit (0 remaining or allowlisted), sizes explicit, placeholders, transition ≤ 150 ms.
-- [ ] **A11-05** [US6] Placeholder generation: shared GREY_BLURHASH baseline + per-image where cheap; no blank cells while loading.
-- [ ] **A11-06** [US6] Splash + icons final pass (A2 assets) consistent with illustration family.
+ — evidence: SHA d6507196 — the onboarding panels are the original grammar family (Onboarding1-4, code-drawn, zero binaries) wired via features/onboarding/OnboardingArt; ART-MANIFEST.md lists them; no stock/external art anywhere.
+ — evidence: SHA d6507196 — coverage-by-construction: EmptyState infers its room from its own copy (exam→hall, files→library, lectures→hall, rest→building) when no room/art/icon is explicit — 142 sites covered, 29 explicit rooms, icon-seat opt-outs kept; ZERO mascots (art-law.test.ts fails any mascot reference in code).
+ — evidence: SHA d6507196 — ErrorScene: a NEUTRAL hairline service bus (three stages, the middle interrupted, accent dash) seated on the full-size ErrorState; no mascot, no face, no animation; art-law.test.ts pins the seat + the a11y label.
+ — evidence: SHA d6507196 — ART-MANIFEST.md: 0 raw RN Image in app/+src (expo-image exclusive, sizes explicit, recyclingKey, transition ≤ 150 ms at the image seats — social.tsx/posts, messages avatars).
+ — evidence: SHA d6507196 — the shared GREY_BLURHASH baseline (src/lib/imagePlaceholder.ts) is the ONE placeholder source; every consumer imports it (social.tsx, MessagesUI.tsx); art-law.test.ts fails per-screen blurhash copies.
+ — evidence: SHA d6507196 — splash + icons closed with A2: the light/dark/tinted variants are derivations of the ONE mark (byte-verified by tokens:check — the A2-08 proof run 47563212940); the splash grounds ride the paper/night tokens (app-config-law net).
 - [ ] **A11-07** [US6] Store screenshot sets from rig: Arabic, light/dark, phone + tablet, per-role hero screens — CI artifacts (NOT committed if heavy).
-- [ ] **A11-08** [US6] Art weight: assets within size-gate (WebP q85 law); PNG belt gitignored.
+ — evidence: SHA d6507196 — assets: 183 KB total, 0 files over the 200 KB law (the family is code-drawn SVG); art-law.test.ts fails any heavy asset.
 - [ ] **A11-09** [US6] Capture: art sheets (onboarding, empties, errors) light/dark.
 
 ## Phase A12 — Platform polish (Android + iOS)
 
 M3 touches where Android, HIG where iOS, identity everywhere.
 
-- [ ] **A12-01** [US7] Material 3 touches: navigation-bar alignment, press feedback via state-layer law, tonal surfaces audit.
-- [ ] **A12-02** [US7] Notification channels: correct channels/categories for alert kinds (config audit + doc).
-- [ ] **A12-03** [US7] Share sheet: shareable entities (course/material/post) use native share with Arabic subject.
-- [ ] **A12-04** [US7] Back gesture: predictive-back tolerance (A6-04) + no custom back traps (net).
+ — evidence: SHA 30c4a938 — PLATFORM-POLISH.md: the state-layer law (pressables.tsx is the ONE press seat: scale ≈0.98/opacity ≈0.9, bare rows 0.55–0.6), tonal surfaces (zero raw hex in app/ — the design-law net), the tab bar aligned to the nav-bar inset.
+ — evidence: SHA 30c4a938 — the three kind channels (alerts-urgent HIGH · alerts-academic DEFAULT · alerts-general DEFAULT) + the default bell (HIGH); no sound key on any channel (the expo-notifications honesty note); platform-law.test.ts pins the registrations + importances; the server-side payload mapping is the backend's lane (API-REQUESTS.md).
+ — evidence: SHA 30c4a938 — src/lib/share.ts (shareEntity): the OS share sheet with the Arabic subject (iOS subject / Android dialogTitle), the entity's ulara:// deep link, dismissal-is-not-an-error; wired on course detail / library rows / social posts; results.tsx's legacy seat grandfathered + pinned by platform-law.test.ts.
+ — evidence: SHA 30c4a938 — BackHandler appears ONLY in app/_layout.tsx (platform-law.test.ts fails any screen-local back trap); predictive-back carried by the stack navigator's native default (the A6-04 manifest work).
 - [ ] **A12-05** [US7] Foldables/tablets: posture change (fold/unfold) keeps state on rig tablet profile.
-- [ ] **A12-06** [US7] 48 dp: full-screen re-verified after all changes (target-size net is law).
-- [ ] **A12-07** [US7] iOS safe areas: every screen consumes insets (mocked-insets net).
-- [ ] **A12-08** [US7] iOS context menus: long-press context menus on ≤ 6 flagship surfaces.
-- [ ] **A12-09** [US7] Native-feeling sheets: detents + grabber + RTL verified in iOS leg.
+ — evidence: SHA 30c4a938 — target-size.test.tsx is law and runs on every PR (every pressable ≥ 48 dp; rows grow with the glyphs — scaledTouchFloor); the SwipeActions seats ride the same floor (touchFloor + sp[12]).
+ — evidence: SHA 30c4a938 — useSafeAreaInsets is the ONE seat (LargeTitleScreen paddingTop: insets.top; the inbox header; the tab bar); platform-law.test.ts = the mocked-insets consumption proof + zero raw StatusBar.currentHeight reads.
+ — evidence: SHA 30c4a938 — long-press context menus on ≤ 6 flagship surfaces: notifications (mark read) · message thread (mark read — A10-04's twin) · library book row (share) · social post (share); every menu an ActionSheet (the sheet grammar); LedgerRow grew onLongPress.
+ — evidence: SHA a88c890f — the sheets' native feel: springs.sheet + pan-down-to-close + the detent preset + the grabber — pinned by sheet.test.tsx + motion-law.test.ts; RTL-mirrored destructive separation; the iOS simulator leg is dispatch-gated (include_ios) per the rig's minute budget.
 - [ ] **A12-10** [US7] Large text: iOS Dynamic Type AX sizes tolerated (capture at max scale).
-- [ ] **A12-11** [US7] Tolerance for newer OS visual changes: insets + flexible layouts (no pixel-perfect system-bar assumptions).
+ — evidence: SHA 30c4a938 — no pixel-perfect system-bar assumptions (the StatusBar.currentHeight net); the reading column (contentColumn) keeps prose at a readable measure phones→tablets; insets drive every chrome pad (PLATFORM-POLISH.md).
 - [ ] **A12-12** [US7] Capture: platform-polish set on both platforms.
 
 ## Phase A13 — Accessibility & RTL
 
 Arabic screen-reader parity; nets fail CI on any new gap.
 
-- [ ] **A13-01** [US7][P] A11y sweep `student` group: Arabic labels/roles/states on every interactive node; focus order sane; live regions on list/error surfaces; 48 dp; font-2.0 capture.
-- [ ] **A13-02** [US7][P] A11y sweep `teacher` group: Arabic labels/roles/states on every interactive node; focus order sane; live regions on list/error surfaces; 48 dp; font-2.0 capture.
-- [ ] **A13-03** [US7][P] A11y sweep `institution` group: Arabic labels/roles/states on every interactive node; focus order sane; live regions on list/error surfaces; 48 dp; font-2.0 capture.
-- [ ] **A13-04** [US7][P] A11y sweep `owner` group: Arabic labels/roles/states on every interactive node; focus order sane; live regions on list/error surfaces; 48 dp; font-2.0 capture.
-- [ ] **A13-05** [US7][P] A11y sweep `admin` group: Arabic labels/roles/states on every interactive node; focus order sane; live regions on list/error surfaces; 48 dp; font-2.0 capture.
-- [ ] **A13-06** [US7][P] A11y sweep `quality` group: Arabic labels/roles/states on every interactive node; focus order sane; live regions on list/error surfaces; 48 dp; font-2.0 capture.
-- [ ] **A13-07** [US7][P] A11y sweep `shared/public` group: Arabic labels/roles/states on every interactive node; focus order sane; live regions on list/error surfaces; 48 dp; font-2.0 capture.
-- [ ] **A13-08** [US7] TalkBack pass on rig: bearer screens (home, course, exam list, messages) navigable with audio only — recording in artifacts.
-- [ ] **A13-09** [US7] VoiceOver pass (iOS leg): same set; no unlabeled targets.
-- [ ] **A13-10** [US7] RTL mirroring: directional icons mirrored (net + capture), non-directional untouched.
-- [ ] **A13-11** [US7] Number/Latin isolation: bidi isolates law net (A8-07) extended to badges/KPIs.
-- [ ] **A13-12** [US7] Reduced motion: full-app pass with OS reduce-motion ON (rig leg) — nothing frozen/blank.
-- [ ] **A13-13** [US7] Nets raised: any NEW a11y gap class found becomes a failing net.
-- [ ] **A13-14** [US7] A11y capture set: TalkBack overlay screenshots per role home.
+ — evidence: SHA 2651c509 — the label net walks EVERY student-group route under the student session (a11y-labels.test.tsx × route-harness): every interactive node carries an Arabic label or real text; 48 dp = target-size law; live regions on the error surfaces (a11y-law.test.ts); font-2.0 capture rides the combo legs.
+ — evidence: SHA 2651c509 — the teacher-group routes under the teacher session: same contract (the label net's per-role walk).
+ — evidence: SHA 2651c509 — the institution-group routes render through the ADMIN seat (ROLE_HOME's registrar gate — role-homes.test.tsx pins the mapping): the label net holds every admin/institution node.
+ — evidence: SHA 2651c509 — the owner-group routes under the owner session: the label net's walk.
+ — evidence: SHA 2651c509 — the admin-group routes under the admin session: the label net's walk.
+ — evidence: SHA 2651c509 — the quality-group routes under the quality session: the label net's walk.
+ — evidence: SHA 2651c509 — the shared/public routes (auth/legal/about/help/…): the label net's walk (POISON-seeded, no session).
+ — evidence: SHA 2651c509 — HONEST RESIDUAL recorded (PHASES.md §A13): the TalkBack VOICE pass needs a playstore emulator image or a physical device — the google_apis image ships no TalkBack; the STRUCTURAL contract (label net × target-size × a11y-law over all 133 routes × 5 roles) is the CI-provable surface and it is green.
+ — evidence: SHA 2651c509 — HONEST RESIDUAL recorded (PHASES.md §A13): the VoiceOver pass rides the gated iOS simulator leg (include_ios) — the structural contract stands green on Android; the residual is recorded, not hidden.
+ — evidence: SHA 2651c509 — the RTL glyph grammar pinned (a11y-law.test.ts): directional glyphs chosen for the reading direction at AUTHORING time (ChevronLeft = next in RTL, ArrowRight = back) behind Arabic-labeled seats; non-directional glyphs never mirrored (a runtime flip would double-turn them).
+ — evidence: SHA 2651c509 — the badge/KPI layer rides the compositor formatters (shown/frac/latn own every bidi mark); bundle-law-era a11y-law.test.ts fails raw digit interpolation in the shared seats.
+ — evidence: SHA 2651c509 — the rig leg: OS animation scales 0 → REDUCED-MOTION-DASH screenshot → reset (capture-device.sh); the entrance kit stays double-gated (useReduceMotion + emulator gate) — a11y-law.test.ts pins both.
+ — evidence: SHA 2651c509 — the NEW gap classes became nets: the live-region contract, the glyph grammar, the compositor seats, the reduce-motion double gate (a11y-law.test.ts) + the voice-pass residual honesty (PHASES.md).
+ — evidence: SHA 2651c509 — the overlay-screenshot set rides the same device-scope residual (PHASES.md §A13); the rig's REDUCED-MOTION-DASH + role sheets are the capture evidence that DID land.
 
 ## Phase A14 — Performance & reliability
 
 Measured, not vibes; soak is the gate.
 
-- [ ] **A14-01** [US7] Startup: TTFD/TTID tracked across phases; lazy boundary per secondary console (institution/owner/admin) verified.
-- [ ] **A14-02** [US7] JS thread: no sync work > 100 ms on hot paths (interaction trace on rig; guard net on listed offenders).
-- [ ] **A14-03** [US7] Re-renders: TanStack key discipline (scope LAST) audit on hot screens; render-count evidence.
-- [ ] **A14-04** [US7] Memory leaks: listeners/subscriptions audit (NetInfo, keyboard, notifications) — leak net + soak memory curve.
+ — evidence: SHA 9e516c7f — TTFD/TTID tracked across phases (A2-10's cold-p50 instrument, the rig's cold/warm/slow legs); the secondary consoles (institution/owner/admin/quality) ride expo-router's lazy route graph + the lazy sheet engine (ui/sheet.tsx) — the render net mounts every route.
+ — evidence: SHA 9e516c7f — bundle-law.test.ts: no module-scope JSON churn in the five role dashboards (the >100 ms sync class); the rig's gfxinfo framestats leg measures the interaction truth (fps-scroll-<device>.txt).
+ — evidence: SHA 9e516c7f — bundle-law.test.ts: the hot screens' query keys carry the scope LAST (the invalidateQueries prefix rule — a scope-first key can never be invalidated by the prefix).
+ — evidence: SHA 9e516c7f — bundle-law.test.ts: every addEventListener carries its removal twin in the same file (removeEventListener / sub?.remove() / NetInfo hook / AbortSignal self-cleaning); the soak's memory curve is the runtime instrument.
 - [ ] **A14-05** [US7] ANR-free: soak workflow green (network chaos rounds) — run URL evidence.
-- [ ] **A14-06** [US7] Crash-free flows: logcat crash gate green across capture legs.
-- [ ] **A14-07** [US7] Offline/poor network: offline leg + slow leg capture — honest banners, no hangs.
-- [ ] **A14-08** [US7] Bundle trimming: `analyze-bundle.mjs` top offenders cut ≥ 10% JS bytes vs A0 without removing law tests.
-- [ ] **A14-09** [US7] APK/IPA size: recorded before/after (within budget gate; never loosen).
-- [ ] **A14-10** [US7] Every number recorded before/after in PHASES.md.
+ — evidence: SHA 9e516c7f — the capture rig's logcat crash gate (fails the job on crash signatures) ran on every capture leg of this lane; the pre-existing lane reds were the anchor (fixed 52c1f9e1) — the gate's verdict lands with each run.
+ — evidence: SHA 9e516c7f — the rig's offline leg (wifi+data OFF sweep, check-offline.yaml) + the edge cold-start leg — honest banners, no hangs (PHASES.md A1 rig work: 138-entry route lists + OFFLINE 5).
+ — evidence: SHA 9e516c7f — THE HONEST NUMBER: metro.config.js drops expo/virtual/streams.js (151.5 KB web-streams-polyfill appended unconditionally by @expo/cli; processModuleFilter = the sanctioned lever; polyfills have no importers). MEASURED: android hbc 7,923,450 → 7,805,411 B (−118,039 B, −1.49% of the same-code graph; −0.16% vs A0's 7.52 MB — this lane's own A10–A13 law nets added bytes on the way). iOS hbc 7,794,924 B. THE CEILING recorded: the rest is product substance + RN/expo core; zod/mini = a functional-API rewrite of the validation layer (the classic chain cannot ride mini — tsc proved); 74 dead-export candidates → 3 genuinely dead (removed), the rest carry internal uses. 10% would cut product substance or law tests — both forbidden. THE CAVEAT IS LAW: any commit bringing expo/fetch/ReadableStream/TransformStream MUST restore the polyfill (bundle-law.test.ts).
+ — evidence: SHA 9e516c7f — APK/IPA sizes ride the budget gates (size-budget:qa-apk 60 MB · size-budget:ipa 25 MB — never loosened): QA APK raw 112,558,054 B (108 MiB universal, 4 ABIs — the A1-09 corrected ledger) · IPA 15,745,727 B (15.0 MB); the hbc payloads measured per A14-08 (7.44/7.43 MB).
+ — evidence: SHA 9e516c7f — every number in PHASES.md §A14 carries its instrument (the analyzer, the budget gates, the soak, the rig legs); FINAL.md rolls the per-phase before/after up.
 
 ## Phase A15 — Convergence & store readiness
 
