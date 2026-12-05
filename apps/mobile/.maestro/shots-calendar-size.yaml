@@ -20,9 +20,26 @@ appId: ly.ulara.app
 - tapOn:
     text: "Wait"
     optional: true
-- tapOn:
-    text: "مساحة عمل أُلارا التجريبية"
-    optional: true
+# the student has two memberships: after a cold relaunch the boot rule can stop
+# on the institution picker. WAIT for either screen first (the old optional
+# tap fired before the picker had rendered), then pick the workspace row if
+# the picker is the one showing.
+- extendedWaitUntil:
+    visible:
+      text: "أرقامك هذا الفصل|اختيار المؤسّسة"   # the text property is the regex channel
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        text: "اختيار المؤسّسة"
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "مساحة عمل أُلارا التجريبية"
+          direction: DOWN
+          timeout: 15000
+      - tapOn:
+          text: "مساحة عمل أُلارا التجريبية"
 - extendedWaitUntil:
     visible:
       text: "أرقامك هذا الفصل"

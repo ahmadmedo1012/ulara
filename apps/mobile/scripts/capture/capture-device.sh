@@ -17,6 +17,7 @@ MAESTRO="$HOME/.maestro/bin/maestro"
 APK="apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
 CAP="apps/mobile/scripts/capture"
 mkdir -p "shots/$DEVICE"
+SIZE_FAILS=""
 
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
@@ -62,13 +63,15 @@ if [ "$SET" = phone ]; then
     for FONT in 1.0 2.0; do
       TAGONB="$DEVICE-onboarding-${SIZE%x*}-f$FONT"
       adb shell wm size "$SIZE" >/dev/null 2>&1 || true
+      adb shell wm density 160 >/dev/null 2>&1 || true   # 1 px = 1 dp (see the size matrix below)
       adb shell settings put system font_scale "$FONT" >/dev/null 2>&1
       "$MAESTRO" test apps/mobile/.maestro/shots-onboarding-size.yaml \
           -e EMAIL=student@test.ly -e PASSWORD=12345678 -e SHOT="$TAGONB" \
-        || echo "::warning::onboarding size pass failed ($TAGONB) — the missed combo is a review finding"
+        || { echo "::error::onboarding size pass failed ($TAGONB)"; SIZE_FAILS="$SIZE_FAILS onboarding:$TAGONB"; }
     done
   done
   adb shell wm size reset >/dev/null 2>&1 || true
+  adb shell wm density reset >/dev/null 2>&1 || true
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
 fi
 
@@ -107,7 +110,12 @@ case "$SET" in
         # is what ANRs it).
         adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true
         adb shell am force-stop com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
+        # `wm size` alone keeps the profile's density (pixel_5 = 440 dpi), so
+        # 320x568 px is only ~116 dp wide: titles broke mid-word and the shots
+        # were NOT a 320 dp audit (run 47545940771). Density 160 makes
+        # 1 px = 1 dp, so the width in dp is exactly the width asked for.
         adb shell wm size "$SIZE" >/dev/null 2>&1 || true
+        adb shell wm density 160 >/dev/null 2>&1 || true
         adb shell settings put system font_scale "$FONT" >/dev/null 2>&1
         adb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1 || true
         adb shell settings put system user_rotation 0 >/dev/null 2>&1 || true
@@ -121,14 +129,15 @@ case "$SET" in
         sleep 10
         adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
         "$MAESTRO" test apps/mobile/.maestro/shots-size.yaml -e SHOT="$TAGSIZE" \
-          || echo "::warning::home size shot failed ($TAGSIZE)"
+          || { echo "::error::home size shot failed ($TAGSIZE)"; SIZE_FAILS="$SIZE_FAILS home:$TAGSIZE"; }
         # the calendar: navigated AND verified on screen by the flow (no
         # raw deep link + fixed sleep + blind screencap)
         "$MAESTRO" test apps/mobile/.maestro/shots-calendar-size.yaml -e SHOT="$TAGSIZE" \
-          || echo "::warning::calendar size shot failed ($TAGSIZE) — not on screen, no evidence taken"
+          || { echo "::error::calendar size shot failed ($TAGSIZE) — not on screen, no evidence taken"; SIZE_FAILS="$SIZE_FAILS calendar:$TAGSIZE"; }
       done
     done
     adb shell wm size reset >/dev/null 2>&1 || true
+    adb shell wm density reset >/dev/null 2>&1 || true
     adb shell settings put system font_scale 1.0 >/dev/null 2>&1
     ;;
   tablet)
@@ -153,6 +162,7 @@ sleep 4
 # reset the axes for hygiene
 adb shell settings put global hide_error_dialogs 0 >/dev/null 2>&1
 adb shell wm size reset >/dev/null 2>&1 || true
+adb shell wm density reset >/dev/null 2>&1 || true
 adb shell settings put system font_scale 1.0 >/dev/null 2>&1
 adb shell cmd uimode night no >/dev/null 2>&1
 adb shell settings put system user_rotation 0 >/dev/null 2>&1
@@ -161,3 +171,10 @@ adb shell settings put system user_rotation 0 >/dev/null 2>&1
 timeout 60 adb logcat -d > "shots/$DEVICE/logcat-$DEVICE.txt" 2>&1 || true
 cp -r "$HOME/.maestro/tests" "shots/$DEVICE/maestro-debug" 2>/dev/null || true
 echo "capture-device $DEVICE ($SET) done: $(find shots -name '*.png' | wc -l) pngs total"
+# the size matrix is evidence the owner reviews: a combo that produced no
+# on-screen shot fails the leg (after the forensics above are saved), it is
+# never a silent pass
+if [ -n "${SIZE_FAILS:-}" ]; then
+  echo "::error::size matrix incomplete, failed combos:${SIZE_FAILS}"
+  exit 1
+fi
