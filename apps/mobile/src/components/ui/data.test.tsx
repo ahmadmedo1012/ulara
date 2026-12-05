@@ -29,7 +29,7 @@ import { fireEvent, render, renderHook, waitFor } from "@testing-library/react-n
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { FlashListProps } from "@shopify/flash-list";
 import type { Paginated } from "@/api/types";
-import { Avatar, DataList, LedgerRow, makeRow, RowList, usePagedList } from "./data";
+import { Avatar, DataList, dedupeById, LedgerRow, makeRow, RowList, usePagedList } from "./data";
 import { T } from "./text";
 
 /* ── the FlashList prop capture (spy around the real component) ─────── */
@@ -610,5 +610,22 @@ describe("usePagedList", () => {
     await act(async () => result.current.refetch());
     await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
     expect(fetchPage).toHaveBeenLastCalledWith(1);
+  });
+
+  it("A5-55: dedupeById keeps the first occurrence when offset paging repeats a row", () => {
+    const shifted = [
+      ...P1,
+      { ...P1[0], /* the feed moved: page 2 re-ships page 1's first row */ },
+    ] as CourseRow[];
+    expect(shifted).toHaveLength(P1.length + 1);
+    const clean = dedupeById(shifted);
+    expect(clean).toHaveLength(P1.length);
+    // first occurrence wins (identity stays stable for the recycler)
+    expect(clean[0]).toBe(P1[0]);
+  });
+
+  it("A5-55: rows without a string id pass through untouched", () => {
+    const unkeyed = [{ label: "a" }, { label: "b" }, { label: "a" }];
+    expect(dedupeById(unkeyed)).toHaveLength(3);
   });
 });
