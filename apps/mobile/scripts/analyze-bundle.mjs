@@ -13,8 +13,34 @@ import fs from "node:fs";
 function loadMap(p) {
   const raw = JSON.parse(fs.readFileSync(p, "utf8"));
   // Metro may emit either a plain map or { version, mappings, sources } —
-  // react-native/compose-source-maps style. Normalize.
+  // react-native/compose-source-maps style. A14-08: expo-export also
+  // emits an INDEXED map ({ sections: [{ offset, map }] }) — the caller
+  // (attributeAll) attributes PER SECTION and merges per-source totals;
+  // a naive flatten would break the VLQ delta streams.
   return raw;
+}
+
+/** Attribute one map (plain or indexed) → merged { sources, perSource }. */
+function attributeAll(map) {
+  if (!map.sections) {
+    const a = attribute(map);
+    return { sources: a.sources, perSource: a.perSource };
+  }
+  const sources = [];
+  const totals = new Map();
+  for (const sec of map.sections) {
+    const m = sec.map ?? {};
+    if (!m.mappings && !m.sources) continue;
+    const a = attribute(m);
+    a.sources.forEach((src, i) => {
+      if (!src) return;
+      totals.set(src, (totals.get(src) ?? 0) + (a.perSource[i] ?? 0));
+    });
+  }
+  for (const [src, bytes] of totals) {
+    sources.push({ src, gen: bytes });
+  }
+  return { merged: sources };
 }
 
 /** VLQ decode a sourcemap's mappings into per-source generated lengths. */
@@ -91,11 +117,19 @@ const topIdx = args.indexOf("--top");
 const TOP = topIdx !== -1 ? parseInt(args[topIdx + 1] || "30", 10) : 30;
 const vsIdx = args.indexOf("--vs");
 
-const head = attribute(loadMap(args[0]));
-const rows = head.sources
-  .map((s, i) => ({ src: s, gen: head.perSource[i] }))
-  .filter((r) => r.gen > 0)
-  .sort((a, b) => b.gen - a.gen);
+const headLoaded = attributeAll(loadMap(args[0]));
+let rows;
+let head;
+if (headLoaded.merged) {
+  rows = headLoaded.merged.filter((r) => r.gen > 0).sort((a, b) => b.gen - a.gen);
+  head = { sources: rows.map((r) => r.src), perSource: rows.map((r) => r.gen) };
+} else {
+  head = headLoaded;
+  rows = head.sources
+    .map((s, i) => ({ src: s, gen: head.perSource[i] }))
+    .filter((r) => r.gen > 0)
+    .sort((a, b) => b.gen - a.gen);
+}
 
 console.log(`== ${args[0]} ==`);
 console.log(`sources with mapped bytes: ${rows.length}`);

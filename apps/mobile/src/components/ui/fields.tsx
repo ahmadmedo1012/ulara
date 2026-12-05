@@ -64,11 +64,6 @@ export interface FormFieldsApi {
 
 export const FormFieldsContext = createContext<FormFieldsApi | null>(null);
 
-/** Read the ambient field registry (null outside a form provider). */
-export function useFormFields(): FormFieldsApi | null {
-  return useContext(FormFieldsContext);
-}
-
 /* ── purpose → autofill mapping ─────────────────────────────────────── */
 
 export type FieldPurpose =

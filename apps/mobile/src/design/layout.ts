@@ -52,12 +52,6 @@ export function useLayoutClass(): LayoutClass {
   return layoutClassFor(width);
 }
 
-/** True on any screen wider than the reading column (medium or expanded). */
-export function useHasReadingColumn(): boolean {
-  const { width } = useWindowDimensions();
-  return Number.isFinite(width) && width > CONTENT_MAX_WIDTH;
-}
-
 /**
  * The shared column style: capped, centred, never narrower than the screen.
  * Spread it onto a scroll content container (`contentContainerStyle`) or a

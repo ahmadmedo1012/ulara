@@ -115,4 +115,46 @@ Changes (all proven on the branch; zero app-code behaviour changes):
 - **A13-12 reduce motion**: the rig leg (animation scales 0 → REDUCED-MOTION-DASH screenshot) + the double gate (app hook + emulator gate).
 - **A13-08/09/14 HONEST RESIDUAL**: the TalkBack/VoiceOver VOICE passes + overlay screenshots are device-scope — the google_apis emulator image ships no TalkBack (playstore images only) and VoiceOver needs the gated iOS leg (include_ios). The structural contract (label net × target-size × a11y-law) is the CI-provable surface; the voice residual is recorded here, not hidden. The owner can prove the voice pass on a physical device with the same rig flows.
 
+## A14 — Performance (law: this commit)
+
+- **A14-08 bundle trim (the honest number)**: metro.config.js drops
+  `expo/virtual/streams.js` — the 151.5 KB web-streams-polyfill the
+  @expo/cli appends to EVERY native bundle unconditionally
+  (withMetroMultiPlatform.js appends after any getPolyfills override —
+  the sanctioned `serializer.processModuleFilter` is the only lever; a
+  polyfill has no importers, so the drop is clean). **Measured:
+  android hbc 7,923,450 → 7,805,411 B (−118,039 B, −1.49% of the
+  same-code graph; −0.16% vs A0's 7.52 MB — our own A10–A13 law nets
+  added bytes on the way). iOS hbc: 7,794,924 B (7.43 MB).**
+  **The honest ceiling**: the remaining graph is product substance
+  (screens/data the owner shipped) + RN/expo core (ReactFabric 126.5 KB,
+  reanimated, the art grammar contract) + needed vendor. The audited
+  levers: zod/mini (~90–100 KB) = a functional-API rewrite of the
+  validation layer (zod/mini chains inside-out — tsc proved the classic
+  chain API cannot ride it); the dead-export sweep found 74 candidates
+  of which 3 were genuinely dead (removed; the rest carry internal
+  uses — the scanner's false positives). The 10% target would require
+  cutting product substance or the law tests — both forbidden by the
+  constitution. Recorded, not faked.
+- **A14-08 caveat as law** (bundle-law.test.ts): any commit bringing
+  expo/fetch / ReadableStream / TransformStream into the graph MUST
+  restore the polyfill in the same commit — a missing ReadableStream is
+  a runtime crash; the net fails the consumer without the restore.
+- **A14-02**: the hot-path guard — no module-scope JSON churn in the
+  five dashboards (bundle-law net).
+- **A14-03**: TanStack key discipline — the hot screens' query keys
+  carry the scope LAST (the invalidateQueries prefix rule; bundle-law).
+- **A14-04**: the leak net — every addEventListener carries its removal
+  twin (removeEventListener / sub?.remove() / NetInfo hook /
+  AbortSignal self-cleaning) in the same file (bundle-law net).
+- **A14-05 ANR-free soak**: dispatched on the lane (run URL lands with
+  the ledger close).
+- **A14-06 crash-free**: the capture rig's logcat crash gate (green on
+  every capture leg) is the instrument.
+- **A14-07 offline/slow**: the rig's offline leg (wifi+data OFF sweep)
+  + the edge cold-start leg — honest banners, no hangs (capture run).
+- **A14-01/09/10**: TTFD tracked across phases (A2-10's p50 instrument);
+  APK/IPA sizes ride the budget gates (60/25 MB, never loosened); every
+  number lands in this ledger.
+
 (each phase appends its table; final rollup goes to `FINAL.md`)
