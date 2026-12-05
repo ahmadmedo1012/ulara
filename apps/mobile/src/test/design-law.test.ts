@@ -131,6 +131,13 @@ const RULES: Rule[] = [
     allow: {},
   },
   {
+    name: "a raw reanimated layout-animation preset (use the src/motion entrance kit, which honours reduced motion)",
+    pattern: /\b(?:Fade(?:In|Out)\w*|Slide(?:In|Out)\w*|Zoom(?:In|Out)\w*|Flip(?:In|Out)\w*|Bounce(?:In|Out)\w*|LinearTransition)\b/g,
+    allow: {
+      "src/motion/entrance.ts": "THE entrance kit: wraps every preset behind useReduceMotion",
+    },
+  },
+  {
     name: "a second reading-column number",
     pattern: /maxWidth:\s*640\b/g,
     allow: {},
