@@ -14,7 +14,7 @@ import { useMemo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  Sparkles, Award, Clock, CheckCircle2, Lock,
+  Sparkles, Award, Clock, CheckCircle2, Lock, Printer,
   ChevronLeft, ChevronRight, BookOpen, Target, Crown, Star, Medal,
   AlertTriangle, TrendingUp
 } from 'lucide-react';
@@ -39,12 +39,18 @@ import {
   useTrainingCatalog, useTrainingTrack, useEnrollTrack, useCompleteLesson,
   useTrainingMe, useMyBadges, useMyTrainingCerts, useTrainingLeaderboard,
   type TrainingCategory, type TrainingTrackCard, type TrainingLessonView,
-  type Tier,
+  type Tier, type TrainingCertificate,
 } from '../../hooks/useResources';
 import { TIER_LABEL, TIER_COLOR, RARITY_COLOR, RARITY_LABEL } from '../../lib/gamification';
 import { apiErrorMessage, countAr } from '../../lib/format';
 import { useIsNarrowLayout } from '../../hooks/useIsNarrowLayout';
 import { useEntityPageTitle } from '../../components/layout/AppShell';
+/* r395 — the paper kit (lead lane D): the certificate print seat on the
+ * achievements page's certs tab. Consumed as-is — prop changes go to
+ * HANDOFF row 6. */
+import { PrintDocHost, usePrintDoc } from '../../components/paper/PrintDocHost';
+import { PrintableCertificate } from '../../components/paper/PrintableCertificate';
+import { useAuthStore } from '../../stores/auth.store';
 
 import '../../styles/training.css'; // training surfaces + shared families this module owns (D11 css split, 12-15)
 /* R305 DS: the shared student vocabulary + the supplemental family's
@@ -745,6 +751,13 @@ export function AchievementsPage() {
   const certsQ = useMyTrainingCerts();
   const lbQ = useTrainingLeaderboard();
   const [tab, setTab] = useState<AchTab>('badges');
+  /* r395 HANDOFF row 6 — the certificate print seat: the paper doc
+   * renders ONLY completed, issued records (the component's honesty
+   * contract); the print action appears on exactly those cards. */
+  const [certToPrint, setCertToPrint] = useState<TrainingCertificate | null>(null);
+  const certDoc = usePrintDoc();
+  const authUser = useAuthStore((s) => s.user);
+  const authInstitution = useAuthStore((s) => s.currentInstitution);
   /* r184 (P3 residual — leaderboard length on phone): 20 rows ≈ 900px
    * of list on a 640px-band phone pushed the real actions below two
    * screens of scrolling. Progressive disclosure: the phone band shows
@@ -951,6 +964,21 @@ export function AchievementsPage() {
                       </div>
                     </div>
                   </div>
+                  {/* r395 HANDOFF row 6 — the print affordance lives on the
+                      card it prints, and only where the record is honest
+                      paper: completed AND issued. */}
+                  {c.status === 'COMPLETED' && c.issuedAt && (
+                    <div className="flex justify-start">
+                      <button
+                        type="button"
+                        className="btn ghost sm"
+                        onClick={() => { setCertToPrint(c); certDoc.show(); }}
+                      >
+                        <Icon icon={Printer} size={16} />
+                        طباعة
+                      </button>
+                    </div>
+                  )}
                 </Card>
               ))}
             </div>
@@ -1022,6 +1050,30 @@ export function AchievementsPage() {
         </div>
       )}
     </PageFrame>
+
+    {/* r395 HANDOFF row 6 — the certificate preview (body-level portal;
+        print CSS shows the paper alone). Rendered only when a record
+        was sent to print — the doc draws exactly what it carries. */}
+    <PrintDocHost
+      open={certDoc.open}
+      onClose={() => { certDoc.close(); setCertToPrint(null); }}
+      onPrint={certDoc.print}
+      label="شهادة إتمام"
+    >
+      {certToPrint && (
+        <PrintableCertificate
+          data={{
+            recipient: authUser ? `${authUser.firstName} ${authUser.lastName}`.trim() : '—',
+            title: certToPrint.title,
+            issuer: certToPrint.issuer,
+            issuedAt: certToPrint.issuedAt,
+            hours: certToPrint.hours,
+            serial: certToPrint.id,
+            institution: authInstitution?.name ?? 'أولارا',
+          }}
+        />
+      )}
+    </PrintDocHost>
     </div>
   );
 }

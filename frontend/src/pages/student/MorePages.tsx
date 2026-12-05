@@ -4,10 +4,16 @@ import {
   Medal, Activity,
   Headset,
   Bell, AlertTriangle, BookOpen, Download, CalendarDays,
-  CheckCircle2, Check, Heart, GraduationCap,
+  CheckCircle2, Check, Heart, GraduationCap, Printer,
   Hourglass, ArrowLeft, X,
   Library, BadgeCheck, FlaskConical, Radio, MapPin, Wallet,
 } from 'lucide-react';
+/* r395 — the paper kit (lead lane D): the transcript print seat on the
+ * results page and the weekly-schedule sheet on the schedule page.
+ * Consumed as-is — prop changes go to HANDOFF row 6. */
+import { PrintDocHost, usePrintDoc } from '../../components/paper/PrintDocHost';
+import { PrintableTranscript } from '../../components/paper/PrintableTranscript';
+import { PrintableSchedule } from '../../components/paper/PrintableSchedule';
 import { Bar, Radar } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip, RadialLinearScale, PointElement, LineElement, Filler } from 'chart.js';
 import { ProgressBar, Badge, UserAvatar, AlertRow } from '../../components/primitives';
@@ -844,6 +850,12 @@ const LATIN_WEEKDAYS = [
 
 export function SchedulePage() {
   const q = useMyEnrollments();
+  /* r395 HANDOFF row 6 — the printable weekly sheet's session facts.
+   * Hooks live ABOVE the early returns (the rules-of-hooks contract);
+   * the doc data itself is computed in the settled branch below. */
+  const scheduleUser = useAuthStore((s) => s.user);
+  const scheduleInstitution = useAuthStore((s) => s.currentInstitution);
+  const print = usePrintDoc();
 
   if (q.isPending) {
     return (
@@ -930,6 +942,15 @@ export function SchedulePage() {
       .sort((a, b) => ((a.dow - todayDow + 7) % 7) - ((b.dow - todayDow + 7) % 7)),
   ];
 
+  /* r395 HANDOFF row 6 — the printable weekly sheet consumes the SAME
+   * slots the page renders, regrouped in FIXED day order (الأحد first,
+   * the paper's contract — the screen's today-first rotation is a
+   * screen affordance, not the record). Empty days print nothing. */
+  const scheduleDocDays = WEEKDAY_NAMES_AR.map((day, dow) => ({
+    day,
+    items: byDay[dow] ?? [],
+  }));
+
   return (
     <div className="r319s-page">
     <PageFrame width="default">
@@ -951,6 +972,13 @@ export function SchedulePage() {
               <Icon icon={CalendarDays} size={16} />
               تقويم الشهر
             </Link>
+            {/* r395 HANDOFF row 6 — the weekly sheet rides the paper kit:
+                a quiet ghost beside the CTA pair (the page's ONE primary
+                stays the month grid). */}
+            <button type="button" className="btn ghost sm" onClick={print.show}>
+              <Icon icon={Printer} size={16} />
+              طباعة
+            </button>
             <Link to="/student/courses" className="btn ghost sm">
               <Icon icon={BookOpen} size={16} />
               مقرّراتي
@@ -1042,6 +1070,19 @@ export function SchedulePage() {
         </div>
       )}
     </PageFrame>
+
+    {/* r395 HANDOFF row 6 — the weekly-sheet preview (body-level portal;
+        print CSS shows the paper alone). */}
+    <PrintDocHost open={print.open} onClose={print.close} onPrint={print.print} label="الجدول الدراسي الأسبوعي">
+      <PrintableSchedule
+        data={{
+          recipient: scheduleUser ? `${scheduleUser.firstName} ${scheduleUser.lastName}`.trim() : '—',
+          institution: scheduleInstitution?.name ?? 'أولارا',
+          days: scheduleDocDays,
+          printedAt: new Date().toISOString(),
+        }}
+      />
+    </PrintDocHost>
     </div>
   );
 }
@@ -1062,6 +1103,13 @@ export function ResultsPage() {
   const q = useStudentResults();
   // Remount the chart (and re-resolve its colours) when the theme flips.
   const themeKey = useChartThemeKey();
+  /* r395 HANDOFF row 6 — the transcript print seat. The doc renders ONLY
+   * the loaded record: recipient from the session user, institution from
+   * the session context, rows from /me/results (a null grade prints
+   * «—» inside the component). */
+  const user = useAuthStore((s) => s.user);
+  const institution = useAuthStore((s) => s.currentInstitution);
+  const doc = usePrintDoc();
 
   if (q.isPending) {
     return (
@@ -1175,6 +1223,13 @@ export function ResultsPage() {
               <Icon icon={Activity} size={16} />
               الاختبارات
             </Link>
+            {/* r395 HANDOFF row 6 — the transcript rides the paper kit:
+                a quiet ghost beside the CTA pair (the page's ONE primary
+                stays the assessments link). */}
+            <button type="button" className="btn ghost sm" onClick={doc.show}>
+              <Icon icon={Printer} size={16} />
+              طباعة
+            </button>
             <Link to="/student/courses" className="btn ghost sm">
               <Icon icon={BookOpen} size={16} />
               مقرّراتي
@@ -1464,6 +1519,26 @@ export function ResultsPage() {
           )}
       </SheetSection>
     </PageFrame>
+
+    {/* r395 HANDOFF row 6 — the transcript preview: a body-level portal
+        outside #root; print CSS shows the paper alone. */}
+    <PrintDocHost open={doc.open} onClose={doc.close} onPrint={doc.print} label="كشف الدرجات">
+      <PrintableTranscript
+        data={{
+          recipient: user ? `${user.firstName} ${user.lastName}`.trim() : '—',
+          institution: institution?.name ?? 'أولارا',
+          rows: courses.map((r) => ({
+            courseCode: r.courseCode,
+            courseName: r.courseName,
+            term: r.term,
+            gradePct: r.gradePct,
+          })),
+          avgGradePct: headline.avgGradePct,
+          courseCount: headline.courseCount,
+          printedAt: new Date().toISOString(),
+        }}
+      />
+    </PrintDocHost>
     </div>
   );
 }
