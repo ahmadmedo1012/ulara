@@ -798,7 +798,12 @@ export default function StudentDashboardPage() {
       deltaDir: d.kpi.pendingAssignmentsCount === 0 ? 'flat' : undefined,
     },
     {
-      label: 'نقاط الإنجاز',
+      /* r395 (#31 one-name): the chip + the gamification page speak
+         «نقطة إتقان» — the dashboard KPI rides the same plural. The
+         last «نقاط الإنجاز» seat left is the gamification KPI-01
+         register, which is test-pinned (R305-supplemental-ds) and
+         retires only via a lead test amendment. */
+      label: 'نقاط الإتقان',
       value: <CountIn value={d.kpi.totalXp} />,
       delta: d.kpi.cohortSize > 1
         ? `المركز ${d.kpi.rank}/${d.kpi.cohortSize}`
