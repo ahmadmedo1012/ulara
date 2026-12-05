@@ -4,7 +4,7 @@ import Animated from "react-native-reanimated";
 import { router, useLocalSearchParams } from "expo-router";
 import { AppStatusBar } from "@/design/statusbar";
 import { usePalette } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { Screen } from "@/components/ui/screen";
 import { T } from "@/components/ui/text";
 import { Button } from "@/components/ui/pressables";
@@ -81,7 +81,7 @@ export default function Welcome() {
               accessibilityRole="link"
               hitSlop={8}
               onPress={() => router.push(withContinue("/auth/register"))}
-              style={({ pressed }) => ({ minHeight: 44, justifyContent: "center", opacity: pressed ? 0.6 : 1 })}
+              style={({ pressed }) => ({ minHeight: touchFloor, justifyContent: "center", opacity: pressed ? 0.6 : 1 })}
             >
               <T variant="body" weight="medium" color="secondary" style={{ textAlign: "center" }}>
                 إنشاء حساب جديد

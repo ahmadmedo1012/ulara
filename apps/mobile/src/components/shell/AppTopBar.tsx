@@ -5,7 +5,7 @@ import ArrowRight from "lucide-react-native/icons/arrow-right";
 import Bell from "lucide-react-native/icons/bell";
 import Search from "lucide-react-native/icons/search";
 import { usePalette } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Logo } from "@/brand";
 import { latn } from "@/lib/format";
@@ -117,7 +117,7 @@ export function AppTopBar({
         accessibilityLabel="البحث"
         onPress={() => router.push("/search")}
         hitSlop={4}
-        style={({ pressed }) => [{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+        style={({ pressed }) => [{ width: touchFloor, height: touchFloor, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
       >
         <Search size={20} color={p.text} />
       </Pressable>
@@ -126,7 +126,7 @@ export function AppTopBar({
         accessibilityLabel={unread > 0 ? `الإشعارات — ${latn(unread)} غير مقروءة` : "الإشعارات"}
         onPress={() => router.push(alertsPath as never)}
         hitSlop={4}
-        style={({ pressed }) => [{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+        style={({ pressed }) => [{ width: touchFloor, height: touchFloor, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
       >
         <View>
           <Bell size={20} color={p.text} />
@@ -198,7 +198,7 @@ export function StackHeader({
         accessibilityLabel="رجوع"
         onPress={() => (onBack ? onBack() : router.back())}
         hitSlop={4}
-        style={({ pressed }) => [{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+        style={({ pressed }) => [{ width: touchFloor, height: touchFloor, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
       >
         <ArrowRight size={22} color={p.text} />
       </Pressable>

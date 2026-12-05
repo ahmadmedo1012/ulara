@@ -10,7 +10,7 @@
  * The cure keeps the resting pill byte-identical at scale 1.0 (content is
  * smaller than the floor, so minHeight resolves to the same 48) and lets it
  * grow with the text. These cases lock both halves in place: a box that can
- * grow, and a box that never drops below the 44 dp touch floor — including
+ * grow, and a box that never drops below the 48 dp touch floor — including
  * the `small` variant, whose 36px resting size must not become a 36px target.
  */
 import { describe, expect, it } from "@jest/globals";
@@ -50,25 +50,25 @@ describe("Button — the touch box survives Dynamic Type", () => {
     const tree = await render(<Button label="متابعة" onPress={() => undefined} />);
     const all = boxes(tree.toJSON() as Json);
     // The pill's own chrome must be a floor, not a fixed box.
-    expect(all.some((b) => (b.minHeight ?? 0) >= 44)).toBe(true);
+    expect(all.some((b) => (b.minHeight ?? 0) >= 48)).toBe(true);
     // No node in a plain button may pin a 48/36 fixed height any more.
     expect(all.filter((b) => b.height === 48 || b.height === 36)).toEqual([]);
   });
 
-  it("the small variant keeps the 44 dp floor despite its 36px resting look", async () => {
+  it("the small variant keeps the 48 dp floor despite its 36px resting look", async () => {
     const tree = await render(<Button label="تصفية" small onPress={() => undefined} />);
     const all = boxes(tree.toJSON() as Json);
-    expect(all.some((b) => (b.minHeight ?? 0) >= 44)).toBe(true);
-    expect(all.filter((b) => (b.minHeight ?? 0) > 0 && (b.minHeight ?? 0) < 44)).toEqual([]);
+    expect(all.some((b) => (b.minHeight ?? 0) >= 48)).toBe(true);
+    expect(all.filter((b) => (b.minHeight ?? 0) > 0 && (b.minHeight ?? 0) < 48)).toEqual([]);
   });
 
-  it("IconButton is a 44×44 minimum square", async () => {
+  it("IconButton is a 48×48 minimum square", async () => {
     const tree = await render(
       <IconButton label="إغلاق" onPress={() => undefined}>
         {null}
       </IconButton>,
     );
     const all = boxes(tree.toJSON() as Json);
-    expect(all.some((b) => (b.width ?? 0) >= 44 && (b.height ?? 0) >= 44)).toBe(true);
+    expect(all.some((b) => (b.width ?? 0) >= 48 && (b.height ?? 0) >= 48)).toBe(true);
   });
 });

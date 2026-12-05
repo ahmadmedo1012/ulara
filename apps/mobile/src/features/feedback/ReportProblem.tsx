@@ -7,7 +7,7 @@ import { usePathname } from "expo-router";
 import { post } from "@/api/client";
 import { useSession } from "@/auth/session";
 import { usePalette } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Button } from "@/components/ui/pressables";
 import { AppSheet, SheetTextInput } from "@/components/ui/sheet";
@@ -106,7 +106,7 @@ export function ReportProblemSheet({ open, onClose }: { open: boolean; onClose: 
                 }}
                 style={{
                   flex: 1,
-                  minHeight: 44,
+                  minHeight: touchFloor,
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "center",

@@ -27,7 +27,7 @@ import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import X from "lucide-react-native/icons/x";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { sp, type StatusToneName } from "@/design/tokens";
+import { sp, type StatusToneName, touchFloor } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Badge } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
@@ -739,8 +739,8 @@ export function FlagToggle({
       onPress={onPress}
       style={({ pressed }) => [
         {
-          width: 44,
-          height: 44,
+          width: touchFloor,
+          height: touchFloor,
           alignItems: "center",
           justifyContent: "center",
           borderWidth: StyleSheet.hairlineWidth,

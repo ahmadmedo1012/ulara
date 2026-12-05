@@ -35,7 +35,7 @@ import { learningApi } from "@/api/learning";
 import { studentApi } from "@/api/student";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Badge } from "@/components/ui/surfaces";
 import { IconButton } from "@/components/ui/pressables";
@@ -437,8 +437,8 @@ const styles = StyleSheet.create({
     // The 44pt touch floor: at 320–348dp widths, (width − 2×20 padding) ÷ 7
     // lands at 40–43pt — below the floor. The min dims hold the target;
     // the row's flex absorbs the hair of extra width.
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: touchFloor,
+    minHeight: touchFloor,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: "center",
     justifyContent: "center",

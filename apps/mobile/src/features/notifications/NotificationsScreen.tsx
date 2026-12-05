@@ -32,7 +32,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { get } from "@/api/client";
 import { studentApi } from "@/api/student";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { sp, toneForNotificationType } from "@/design/tokens";
+import { sp, toneForNotificationType, touchFloor } from "@/design/tokens";
 import { Badge } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
 import { T, MonoLabel } from "@/components/ui/text";
@@ -172,7 +172,7 @@ export function NotificationsScreen({
               accessibilityRole="button"
               accessibilityLabel="رجوع"
               onPress={onBack}
-              style={({ pressed }) => [{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+              style={({ pressed }) => [{ width: touchFloor, height: touchFloor, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
             >
               <ArrowRight size={22} color={p.text} />
             </Pressable>
@@ -192,7 +192,7 @@ export function NotificationsScreen({
               accessibilityLabel="تعليم الكل كمقروء"
               onPress={onMarkAll}
               disabled={markAll.isPending}
-              style={({ pressed }) => [{ minHeight: 44, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+              style={({ pressed }) => [{ minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
             >
               <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
                 <CheckCheck size={18} color={p.textSecondary} />

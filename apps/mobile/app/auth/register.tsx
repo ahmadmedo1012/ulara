@@ -7,7 +7,7 @@ import School from "lucide-react-native/icons/school";
 import { ApiError, get } from "@/api/client";
 import { useSession, ROLE_HOME } from "@/auth/session";
 import { usePalette } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { AppStatusBar } from "@/design/statusbar";
 import { FormScreen } from "@/components/ui/form";
 import { SectionBar } from "@/components/ui/screen";
@@ -165,7 +165,7 @@ export default function Register() {
             <Pressable
               accessibilityRole="link"
               onPress={() => router.back()}
-              style={({ pressed }) => [{ alignItems: "center", paddingVertical: sp[8], minHeight: 44, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+              style={({ pressed }) => [{ alignItems: "center", paddingVertical: sp[8], minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
             >
               <T variant="sm" color="muted">رجوع</T>
             </Pressable>
@@ -228,7 +228,7 @@ export default function Register() {
           <Pressable
             accessibilityRole="link"
             onPress={() => setStep(0)}
-            style={({ pressed }) => [{ alignItems: "center", paddingVertical: sp[8], minHeight: 44, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+            style={({ pressed }) => [{ alignItems: "center", paddingVertical: sp[8], minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
           >
             <T variant="sm" color="muted">رجوع — تغيير الصفة</T>
           </Pressable>

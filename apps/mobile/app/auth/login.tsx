@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { z } from "zod";
 import { useSession, ROLE_HOME } from "@/auth/session";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { AppStatusBar } from "@/design/statusbar";
 import { usePalette } from "@/design/theme";
 import { FormScreen, useFormValidation } from "@/components/ui/form";
@@ -90,14 +90,14 @@ export default function SignIn() {
                 accessibilityRole="link"
                 onPress={() => router.push("/auth/forgot-password")}
                 hitSlop={8}
-                style={({ pressed }) => [{ minHeight: 44, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+                style={({ pressed }) => [{ minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
               >
                 <T variant="sm" color="secondary">نسيت كلمة المرور؟</T>
               </Pressable>
               <Pressable
                 accessibilityRole="link"
                 hitSlop={8}
-                style={({ pressed }) => [{ minHeight: 44, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+                style={({ pressed }) => [{ minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
                 onPress={() =>
                   router.push(
                     params.continue
@@ -112,7 +112,7 @@ export default function SignIn() {
             <Pressable
               accessibilityRole="link"
               onPress={() => router.replace("/auth")}
-              style={({ pressed }) => [{ alignItems: "center", paddingVertical: sp[8], minHeight: 44, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+              style={({ pressed }) => [{ alignItems: "center", paddingVertical: sp[8], minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
             >
               <T variant="sm" color="muted">العودة إلى صفحة البداية</T>
             </Pressable>

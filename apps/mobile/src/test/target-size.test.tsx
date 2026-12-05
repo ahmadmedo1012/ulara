@@ -1,9 +1,9 @@
 /**
- * r396 — THE TOUCH-FLOOR NET (WCAG 2.5.8 / the 44 dp contract).
+ * r396 — THE TOUCH-FLOOR NET (WCAG 2.5.8 / the 48 dp contract).
  *
- * Every interactive node that DECLARES its own box must clear the 44 dp
- * floor. The DS components carry the floor (Button minHeight 44, IconButton
- * 44×44, rows minHeight 44); this net proves no screen ships a pressable
+ * Every interactive node that DECLARES its own box must clear the 48 dp
+ * floor. The DS components carry the floor (Button minHeight 48, IconButton
+ * 48×48, rows minHeight 48); this net proves no screen ships a pressable
  * pinned below it — a 36 px chip, a 24 px close glyph, a row whose height
  * shrank in a redesign.
  *
@@ -29,7 +29,7 @@ import { StyleSheet } from "react-native";
 import { POISON } from "./poison";
 import { ROUTES, renderRoute } from "./route-harness";
 
-const FLOOR = 44;
+const FLOOR = 48;
 
 type Json = { type?: string; props?: Record<string, unknown>; children?: unknown[] } | string | number | null;
 
@@ -83,7 +83,7 @@ function collect(node: Json, path: string, out: string[]): void {
   (node.children ?? []).forEach((child, i) => collect(child as Json, `${path}/${i}`, out));
 }
 
-describe("r396 — every declared touch target clears the 44 dp floor", () => {
+describe("r396 — every declared touch target clears the 48 dp floor", () => {
   beforeEach(() => {
     jest.useFakeTimers({ doNotFake: ["setImmediate", "queueMicrotask"] });
     POISON.kind = "ok";

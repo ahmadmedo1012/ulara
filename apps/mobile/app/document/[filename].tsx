@@ -12,7 +12,7 @@ import { absoluteUrl } from "@/api/client";
 import { downloadAuthenticated } from "@/api/pdf";
 import { researchApi } from "@/api/research";
 import { usePalette } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { AppStatusBar } from "@/design/statusbar";
 import { Screen } from "@/components/ui/screen";
 import { T } from "@/components/ui/text";
@@ -233,7 +233,7 @@ export default function DocumentViewer() {
                 accessibilityLabel="فتح في المتصفح"
                 onPress={openWeb}
                 hitSlop={8}
-                style={({ pressed }) => [{ minHeight: 44, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+                style={({ pressed }) => [{ minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
               >
                 <T variant="sm" color="accentInk">فتح في المتصفح</T>
               </Pressable>
@@ -361,7 +361,7 @@ function AnnotationRow({ a, onDelete }: { a: PaperAnnotation; onDelete: () => vo
           accessibilityLabel="حذف التعليق"
           onPress={onDelete}
           hitSlop={14}
-          style={({ pressed }) => [{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+          style={({ pressed }) => [{ width: touchFloor, height: touchFloor, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
         >
           <Trash2 size={16} color={p.accentInk} />
         </Pressable>

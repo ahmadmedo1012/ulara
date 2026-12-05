@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { router } from "expo-router";
 import { z } from "zod";
 import { post } from "@/api/client";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { AppStatusBar } from "@/design/statusbar";
 import { FormScreen, useFormValidation, ar } from "@/components/ui/form";
 import { T } from "@/components/ui/text";
@@ -64,7 +64,7 @@ export default function ForgotPassword() {
               color="secondary"
               onPress={() => router.back()}
               accessibilityRole="link"
-              style={{ paddingVertical: sp[8], minHeight: 44 }}
+              style={{ paddingVertical: sp[8], minHeight: touchFloor }}
             >
               رجوع إلى تسجيل الدخول
             </T>

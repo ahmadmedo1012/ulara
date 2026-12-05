@@ -12,7 +12,7 @@ import { teacherApi } from "@/api/teacher";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { latn } from "@/lib/format";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { sp, toneForAttendanceStatus } from "@/design/tokens";
+import { sp, toneForAttendanceStatus, touchFloor } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Screen, SectionBar } from "@/components/ui/screen";
 import { Card } from "@/components/ui/surfaces";
@@ -61,7 +61,7 @@ function StatusToggle({
       accessibilityState={{ selected: on }}
       onPress={() => onPick(status)}
       style={({ pressed }) => [{
-        minHeight: 44,
+        minHeight: touchFloor,
         justifyContent: "center",
         alignItems: "center",
         paddingHorizontal: sp[8],

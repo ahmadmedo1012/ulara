@@ -20,7 +20,7 @@ import * as WebBrowser from "expo-web-browser";
 import { aiApi } from "@/api/ai";
 import { usePalette, useSemanticTheme } from "@/design/theme";
 import { AppStatusBar } from "@/design/statusbar";
-import { radius, sp, type } from "@/design/tokens";
+import { radius, sp, type, touchFloor } from "@/design/tokens";
 import { T, wrapLineLimit } from "@/components/ui/text";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { Button, IconButton } from "@/components/ui/pressables";
@@ -418,7 +418,7 @@ export function Assistant({
                           borderRadius: radius.none,
                           paddingVertical: sp[10],
                           paddingHorizontal: sp[16],
-                          minHeight: 44,
+                          minHeight: touchFloor,
                           justifyContent: "center",
                         },
                         hairlines.border,

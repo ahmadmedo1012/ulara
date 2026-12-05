@@ -67,9 +67,9 @@ describe("font-scale tolerance (the 100–200% policy)", () => {
     expect(FONT_SCALE_RANGE.max).toBe(2);
   });
 
-  it("scaledTouchFloor never drops below the raw 44 floor", () => {
+  it("scaledTouchFloor never drops below the raw 48 floor", () => {
     expect(scaledTouchFloor()).toBeGreaterThanOrEqual(touchFloor);
-    expect(scaledTouchFloor()).toBeGreaterThanOrEqual(44);
+    expect(scaledTouchFloor()).toBeGreaterThanOrEqual(48);
   });
 });
 

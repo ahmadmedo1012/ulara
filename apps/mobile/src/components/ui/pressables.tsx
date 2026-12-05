@@ -60,7 +60,7 @@ export interface ButtonProps {
  * (cream label), accent = the luminous pill in dark, danger = the rose
  * family (never the accent), ghost = the inset-outline secondary
  * (1.5px rule ring, transparent fill). Loading never double-submits;
- * 44px touch floor (styles.base minHeight clamps the small 36 height).
+ * 48px touch floor (styles.base minHeight clamps the small 36 height).
  */
 export function Button({
   label,
@@ -139,7 +139,7 @@ export function Button({
           style={[
             styles.base,
             {
-              // never below the 44 dp floor — the small variant's 36 px
+              // never below the 48 dp floor — the small variant's 36 px
               // resting size is a look, not a licence to shrink the target.
               minHeight: Math.max(height, touchFloor),
               paddingVertical: sp[8],
@@ -172,7 +172,7 @@ export function Button({
   );
 }
 
-/** Square icon-only pressable (44px floor). Icons carry their own colour. */
+/** Square icon-only pressable (48px floor). Icons carry their own colour. */
 export function IconButton({
   children,
   onPress,

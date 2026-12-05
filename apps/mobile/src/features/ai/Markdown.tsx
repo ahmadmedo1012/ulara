@@ -16,7 +16,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import Copy from "lucide-react-native/icons/copy";
 import { useSemanticTheme } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { T, MonoLabel } from "@/components/ui/text";
 import { Markdown } from "@/components/ui/markdown";
 import { copyTextWithToast } from "./clipboard";
@@ -127,7 +127,7 @@ function CodeBlock({ text, lang }: { text: string; lang?: string }) {
           accessibilityLabel={copied ? "تم النسخ" : "نسخ الكود"}
           onPress={copy}
           hitSlop={6}
-          style={({ pressed }) => [{ minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+          style={({ pressed }) => [{ minHeight: touchFloor, minWidth: touchFloor, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
         >
           <Copy size={14} color={copied ? colors.accent : colors.textSecondary} />
         </Pressable>

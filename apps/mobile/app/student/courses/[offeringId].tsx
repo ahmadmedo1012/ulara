@@ -96,7 +96,7 @@ function CourseTabs({ tab, onChange }: { tab: CourseTab; onChange: (t: CourseTab
               /* minHeight, not height — a 200% font may wrap the label;
                * the 44pt floor stays. */
               flex: 1,
-              minHeight: 44,
+              minHeight: touchFloor,
               alignItems: "center",
               justifyContent: "center",
               backgroundColor: active ? p.accentSoft : "transparent",

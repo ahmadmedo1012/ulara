@@ -63,7 +63,7 @@ import type { CheckpointAnswerFeedback, Lecture, LectureCheckpoint } from "@/api
 import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { themeFor, usePalette, useStatusTones } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { AppStatusBar } from "@/design/statusbar";
 import { Screen, SectionBar } from "@/components/ui/screen";
 import { T, MonoLabel } from "@/components/ui/text";
@@ -1511,7 +1511,7 @@ function SeekBar({
         { name: "increment", label: "تقدّم عشر ثوانٍ" },
         { name: "decrement", label: "رجوع عشر ثوانٍ" },
       ]}
-      style={{ flex: 1, height: 44, justifyContent: "center" }}
+      style={{ flex: 1, height: touchFloor, justifyContent: "center" }}
     >
       <View style={{ height: 4, backgroundColor: ink, opacity: 0.35 }} />
       <View
@@ -1605,8 +1605,8 @@ const styles = StyleSheet.create({
     paddingBottom: sp[6],
   },
   chip: {
-    width: 44,
-    height: 44,
+    width: touchFloor,
+    height: touchFloor,
     alignItems: "center",
     justifyContent: "center",
   },

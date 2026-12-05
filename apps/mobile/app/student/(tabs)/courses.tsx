@@ -230,7 +230,7 @@ function ViewToggle({ view, onChange }: { view: CourseView; onChange: (v: Course
             style={({ pressed }) => [{
               /* minHeight, not height — a 200% font may wrap the label;
                * the 44pt floor stays. */
-              minHeight: 44,
+              minHeight: touchFloor,
               paddingHorizontal: sp[12],
               flexDirection: "row",
               alignItems: "center",
@@ -422,7 +422,7 @@ export default function StudentCourses() {
             accessibilityLabel={activeCount > 0 ? `تصفية المقرّرات — ${latn(activeCount)} مُفعّلة` : "تصفية المقرّرات"}
             onPress={openFilters}
             style={({ pressed }) => ({
-              minHeight: 44,
+              minHeight: touchFloor,
               paddingHorizontal: sp[12],
               flexDirection: "row",
               alignItems: "center",

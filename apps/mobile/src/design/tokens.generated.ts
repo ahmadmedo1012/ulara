@@ -155,4 +155,4 @@ export const radius = {
   none: 8, // back-compat alias (= xs) for the pre-r369 call sites
 } as const;
 
-export const touchFloor = 44;
+export const touchFloor = 48;

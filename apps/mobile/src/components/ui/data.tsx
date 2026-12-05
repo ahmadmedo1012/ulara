@@ -14,7 +14,7 @@ import {
 import { FlashList, type FlashListProps, type RenderTarget } from "@shopify/flash-list";
 import { useInfiniteQuery, type InfiniteData, type UseInfiniteQueryResult } from "@tanstack/react-query";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { radius, sp, type Spacing } from "@/design/tokens";
+import { radius, sp, type Spacing, touchFloor } from "@/design/tokens";
 import { scaledTouchFloor } from "@/design/type";
 import { contentColumn } from "@/design/layout";
 import { fonts } from "@/design/fonts";
@@ -41,7 +41,7 @@ export function StatLine({
   const color =
     tone === "accent" ? p.accentInk : tone === "gold" ? p.goldInk : tone === "danger" ? dTones.rose.ink : p.text;
   return (
-    <View style={{ minHeight: 44, justifyContent: "center", paddingVertical: sp[6] }}>
+    <View style={{ minHeight: touchFloor, justifyContent: "center", paddingVertical: sp[6] }}>
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: sp[8] }}>
         <View style={{ flex: 1 }}>
           <T variant="sm" color="muted">

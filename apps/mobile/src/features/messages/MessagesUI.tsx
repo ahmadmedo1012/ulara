@@ -44,7 +44,7 @@ import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { fromNow, latn } from "@/lib/format";
 import { usePalette } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { T, wrapLineLimit } from "@/components/ui/text";
 import { AppSheet, SheetTextInput } from "@/components/ui/sheet";
 import { Avatar, DataList, makeRow, usePagedList } from "@/components/ui/data";
@@ -167,7 +167,7 @@ export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
             accessibilityRole="button"
             accessibilityLabel="رجوع"
             onPress={onBack}
-            style={({ pressed }) => [{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+            style={({ pressed }) => [{ width: touchFloor, height: touchFloor, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
           >
             <ArrowRight size={22} color={p.text} />
           </Pressable>
