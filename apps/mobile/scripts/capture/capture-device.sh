@@ -169,10 +169,17 @@ fi
 # one scroll recording on the student dashboard (motion evidence)
 adb shell am start -W -a android.intent.action.VIEW -d "ulara://student/dashboard" >/dev/null 2>&1
 sleep 4
+# ── A1-14: bounded retry ONLY on the network-fragile forensics pull
+# (adb pipes drop under load; the login journey stays a HARD gate —
+# no retry there by law). Failure names stay distinct per attempt.
 ( adb shell screenrecord --time-limit 12 /sdcard/r366-rec.mp4 & \
     sleep 2; adb shell input swipe 540 1800 540 600 400; sleep 3; \
     adb shell input swipe 540 600 540 1800 400; sleep 9; \
-    adb pull /sdcard/r366-rec.mp4 "shots/$DEVICE/scroll-$DEVICE.mp4" ) || true
+    for ATTEMPT in 1 2; do
+      adb pull /sdcard/r366-rec.mp4 "shots/$DEVICE/scroll-$DEVICE.mp4" && break
+      echo "::warning::gate=cap:scroll-pull attempt $ATTEMPT failed — retrying once"
+      sleep 2
+    done ) || true
 
 # reset the axes for hygiene
 adb shell settings put global hide_error_dialogs 0 >/dev/null 2>&1
@@ -182,6 +189,10 @@ adb shell cmd uimode night no >/dev/null 2>&1
 adb shell settings put system user_rotation 0 >/dev/null 2>&1
 
 # forensics: logcat + maestro debug tree into the shots dir
-timeout 60 adb logcat -d > "shots/$DEVICE/logcat-$DEVICE.txt" 2>&1 || true
+for ATTEMPT in 1 2; do
+  timeout 60 adb logcat -d > "shots/$DEVICE/logcat-$DEVICE.txt" 2>&1 && break
+  echo "::warning::gate=cap:logcat attempt $ATTEMPT failed — retrying once"
+  sleep 2
+done || true
 cp -r "$HOME/.maestro/tests" "shots/$DEVICE/maestro-debug" 2>/dev/null || true
 echo "capture-device $DEVICE ($SET) done: $(find shots -name '*.png' | wc -l) pngs total"

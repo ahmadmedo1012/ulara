@@ -131,6 +131,7 @@ jobs:
             ln -s "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
 
       - name: Gradle + NDK cache
+        id: cap-gradle-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -141,6 +142,20 @@ jobs:
           restore-keys: |
             android-smoke-
             android-apk-
+
+      - name: Cache-hit observability
+        run: echo "gradle/ndk cache hit = ${{ steps.cap-gradle-cache.outputs.cache-hit }} (restore-keys fall back to android-smoke-/android-apk-)"
+
+      # A1-05 (002-app-world-class): Metro transform cache — the export
+      # and bundle steps pay this on every leg; keying on the two lockfiles
+      # + app.config keeps it exact.
+      - name: Metro transform cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/mobile/node_modules/.cache/metro
+          key: metro-transform-${{ runner.os }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.config.ts') }}
+          restore-keys: |
+            metro-transform-${{ runner.os }}-
 
       - name: Mobile dependencies
         working-directory: apps/mobile

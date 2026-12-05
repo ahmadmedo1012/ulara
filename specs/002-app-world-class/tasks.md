@@ -53,6 +53,7 @@ Every change proven by real runs on `app/world-class`. Release lane/tags/secrets
 - [ ] **A1-21** [US1] CAPTURE-SPEC.md refresh: route counts 107→current, owner onboarding step-2 variant capture, new legs documented.
 - [ ] **A1-22** [US1] CI minutes: record per-workflow minutes at baseline; cut via concurrency groups + path filters where honest; after-numbers recorded.
 - [ ] **A1-23** [US1] Prove A1: dispatch capture quick + QA APK + iOS IPA on branch; all green with new summaries (run URLs into PHASES.md).
+- [ ] **A1-24** [US1] expo-doctor: resolve the 2 failing checks (12 packages out of date — `npx expo install --check` + jest/typecheck evidence), then flip the preflight step from report-only to HARD gate (mobile.yml).
 
 ## Phase A2 — First launch
 

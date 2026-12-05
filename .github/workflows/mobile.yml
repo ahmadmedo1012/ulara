@@ -252,6 +252,23 @@ jobs:
           cache: 'npm'
           cache-dependency-path: apps/mobile/package-lock.json
       - run: npm ci --no-audit --no-fund
+      # A1-02 (002-app-world-class): fail-fast preflight BEFORE the long
+      # gates — a config/dependency problem dies here in seconds, not
+      # after the emulator lane books 40 minutes.
+      - name: Preflight (config schema hard · expo-doctor report)
+        run: |
+          # A1-02 (002-app-world-class): fail-fast preflight BEFORE the long
+          # gates. The config-schema check is HARD (a config that cannot
+          # resolve dies in seconds, not after the emulator books 40 min).
+          npx expo config --type public > /tmp/config.json 2>/tmp/config.err || {
+            echo "::error::gate=preflight:config-schema — expo config failed: $(cat /tmp/config.err | tail -3)"
+            exit 1
+          }
+          echo "preflight OK: public config resolves"
+          # expo-doctor is REPORT-ONLY until task A1-24 (2 failing checks:
+          # 12 packages out of date) is resolved — then it flips HARD.
+          npx expo-doctor 2>&1 | tee /tmp/doctor.log || true
+          echo "expo-doctor report recorded (report-only; see A1-24)"
       - name: Typecheck (tsc strict)
         run: npm run typecheck
       - name: Lint (expo lint — 0 errors; 87 pinned warnings, r326 HANDOFF Z2 — recounted at M0.4)

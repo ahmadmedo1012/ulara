@@ -195,12 +195,16 @@ jobs:
       # a miss is just the old behaviour (a cold download), never a
       # correctness risk.
       - name: Cache CocoaPods downloads
+        id: pods-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Library/Caches/CocoaPods
           key: pods-dl-${{ hashFiles('apps/mobile/package.json', 'apps/mobile/package-lock.json', 'apps/mobile/app.config.ts') }}
           restore-keys: |
             pods-dl-
+
+      - name: Cache-hit observability
+        run: echo "pods download cache hit = ${{ steps.pods-cache.outputs.cache-hit }}"
 
       - name: Install CocoaPods dependencies
         working-directory: apps/mobile
