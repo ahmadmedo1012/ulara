@@ -80,7 +80,7 @@ describe('ULLineChart', () => {
     // first point circle sits at a larger x than the second in RTL
     const xs = [...container.querySelectorAll('circle')].map((c) => Number(c.getAttribute('cx')));
     expect(xs.length).toBeGreaterThanOrEqual(2);
-    expect(xs[0]).toBeGreaterThan(xs[1]);
+    expect(xs[0]!).toBeGreaterThan(xs[1]!); /* noUncheckedIndexedAccess: the length assert above guards both */
   });
 
   it('the peak datum wears the ONE amber highlight', () => {
@@ -115,10 +115,11 @@ describe('ULDonut', () => {
       />,
     );
     const rows = document.querySelectorAll('.ul-donut-row');
+    const row0 = rows[0]!;
     expect(rows).toHaveLength(3);
-    expect(rows[0].textContent).toContain('كلية الهندسة');
-    expect(rows[0].textContent).toContain('600');
-    expect(rows[0].textContent).toContain('٪');
+    expect(row0.textContent).toContain('كلية الهندسة');
+    expect(row0.textContent).toContain('600');
+    expect(row0.textContent).toContain('٪');
     const table = document.querySelector('[data-chart-table]');
     expect(table?.textContent).toContain('50٪');
   });

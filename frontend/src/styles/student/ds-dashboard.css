@@ -141,4 +141,15 @@
      tokens); the belt stays as the explicit contract, mirroring the
      foundation sheet. R341 D7a: the .progress-fill / .ring-fill arms
      died with their zero-seat rules above — the block is retired. */
+
+  /* ── 7 · The week strip's EMPTY days — the instrument's own register
+     r395 recompose (BEFORE finding 8): at 1440 the strip's empty day
+     cells rendered as BLANK frames — 5/7 of the strip reading as dead
+     space. The indicators grammar's honest-edge law (§R325.l) already
+     owns this state: a datum the wire does not carry rides the HATCH
+     register, never a blank frame. Scoped to the dashboard's strip so
+     the other ScheduleStrip consumers keep their frozen recipe. */
+  .dash-section .ind-sched-day--empty {
+    background-image: var(--app-hatch);
+  }
 }
