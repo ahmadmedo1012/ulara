@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { idWindow } from '../../lib/pagination.js';
 import { AttendanceStatus, Prisma, Role } from '@prisma/client';
 import { prisma, withRetry } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
@@ -1767,9 +1768,22 @@ router.get('/quality/alerts', requireCapability('QUALITY_VIEW'), async (req, res
       return sev(a.severity) - sev(b.severity) || b.occurredAt.getTime() - a.occurredAt.getTime();
     });
 
+    // Optional keyset paging (additive): without ?cursor the response is the
+    // same first-20 list as before. `?cursor=` (empty) starts a walk;
+    // `?cursor=<last id>&limit=N` continues it, and `meta.nextCursor` names
+    // the next page (null at the end).
+    const alertsQuery = z
+      .object({
+        cursor: z.string().trim().max(64).optional(),
+        limit: z.coerce.number().int().positive().max(100).default(20),
+      })
+      .parse(req.query);
+    const windowed = alertsQuery.cursor === undefined
+      ? null
+      : idWindow(alerts, { cursor: alertsQuery.cursor, limit: alertsQuery.limit });
     res.json({
       data: {
-        alerts: alerts.slice(0, 20),
+        alerts: windowed ? windowed.rows : alerts.slice(0, 20),
         counts: {
           critical: alerts.filter((a) => a.severity === 'critical').length,
           warning: alerts.filter((a) => a.severity === 'warning').length,
@@ -1777,6 +1791,7 @@ router.get('/quality/alerts', requireCapability('QUALITY_VIEW'), async (req, res
           total: alerts.length,
         },
       },
+      ...(windowed ? { meta: { limit: alertsQuery.limit, total: alerts.length, nextCursor: windowed.nextCursor } } : {}),
     });
   } catch (e) { next(e); }
 });

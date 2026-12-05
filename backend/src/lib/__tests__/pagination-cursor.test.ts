@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cursorPaginationSchema, pageResult, pageWindow } from '../pagination.js';
+import { cursorPaginationSchema, idWindow, pageResult, pageWindow } from '../pagination.js';
 
 describe('pageWindow', () => {
   it('without a cursor it is the old skip/take, unchanged', () => {
@@ -38,5 +38,28 @@ describe('cursorPaginationSchema', () => {
     expect(cursorPaginationSchema.parse({})).toEqual({ page: 1, limit: 20 });
     expect(cursorPaginationSchema.parse({ cursor: '' })).toMatchObject({ cursor: '' });
     expect(() => cursorPaginationSchema.parse({ cursor: 'x'.repeat(65) })).toThrow();
+  });
+});
+
+describe('idWindow (derived feeds)', () => {
+  const feed = Array.from({ length: 5 }, (_, i) => ({ id: `a${i + 1}` }));
+  it('empty cursor starts at the top and names the next page', () => {
+    const out = idWindow(feed, { cursor: '', limit: 2 });
+    expect(out.rows.map((r) => r.id)).toEqual(['a1', 'a2']);
+    expect(out.nextCursor).toBe('a2');
+  });
+  it('continues after the cursor id and ends with null', () => {
+    const out = idWindow(feed, { cursor: 'a4', limit: 2 });
+    expect(out.rows.map((r) => r.id)).toEqual(['a5']);
+    expect(out.nextCursor).toBeNull();
+  });
+  it('an exact fit has no next page', () => {
+    expect(idWindow(feed, { cursor: 'a3', limit: 2 }).nextCursor).toBeNull();
+  });
+  it('an unknown cursor id restarts from the top', () => {
+    expect(idWindow(feed, { cursor: 'gone', limit: 2 }).rows.map((r) => r.id)).toEqual(['a1', 'a2']);
+  });
+  it('an empty feed returns an empty page', () => {
+    expect(idWindow([], { cursor: '', limit: 5 })).toEqual({ rows: [], nextCursor: null });
   });
 });

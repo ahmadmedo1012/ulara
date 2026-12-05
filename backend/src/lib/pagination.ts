@@ -46,3 +46,20 @@ export function pageResult<T extends { id: string }>(
   const page = hasMore ? rows.slice(0, opts.limit) : rows;
   return { rows: page, meta: { ...meta, nextCursor: hasMore ? page[page.length - 1]!.id : null } };
 }
+
+/**
+ * Keyset window over an already-ordered in-memory list (derived feeds with
+ * no table behind them, e.g. quality alerts). `cursor` is the id of the last
+ * row the client holds ('' = start). An unknown cursor id restarts from the
+ * top rather than failing, so a feed that shifted between calls stays usable.
+ */
+export function idWindow<T extends { id: string }>(
+  rows: T[],
+  opts: { cursor: string; limit: number },
+): { rows: T[]; nextCursor: string | null } {
+  const at = opts.cursor === '' ? -1 : rows.findIndex((r) => r.id === opts.cursor);
+  const start = at + 1;
+  const page = rows.slice(start, start + opts.limit);
+  const more = start + opts.limit < rows.length;
+  return { rows: page, nextCursor: more && page.length > 0 ? page[page.length - 1]!.id : null };
+}
