@@ -14,7 +14,7 @@ Derived with `git fetch origin '+refs/heads/*:refs/remotes/origin/*'`, then
 | `wip/r389-A` | `0ce3f555` | 4 / 0 | **delete** — `merge-base --is-ancestor` ✓ (fully contained) |
 | `wip/r389-B` | `0e2cc082` | 48 / 0 | **delete** — ancestor ✓ |
 | `backup/pre-r388-2026-12-02` | `8154f081` | 238 / 0 | **delete** — ancestor ✓, nothing is lost |
-| `heron-identity` | `770b5896` | 908 / 0 | **KEEP, never touch** (archived old look, outside this work) |
+| `retired-identity` | `770b5896` | 908 / 0 | **KEEP, never touch** (archived old look, outside this work) |
 
 ## Tags (unchanged, never touched)
 
