@@ -61,6 +61,13 @@ template rather than the strongest version of this product.
 
 **Cross-route composition note (lens: design感):** every student page opens with the identical header recipe (eyebrow «طالب الجامعة» → H1 → subtitle → divider → buttons) and every body is heading→stats→card-stack in the same rhythm. Consistent, but by batch 4 it reads as one template repeated 20 times — no route owns a distinct composition moment. This is the main thing holding the family below 8/10.
 
+| 26 | `/student/online-exams` · phone · light/dark | Hatch placeholder empty state confirmed on phone; meta line bidi issue «درجة النجاح ≥ 60%» also present on phone | (see #20/#22) | (same fixes) | **P2** |
+| 27 | `/student/calendar` · phone · light/dark | Legend (4 colored dots) wraps to two ragged rows on phone while grid dots stay single-ink — legend/grid mismatch (#7) + wrap confirmed at 390px; «بت مباشر» truncation confirmed | honest data + clipping | Fix with #7; give legend labels full room | **P1** |
+| 28 | `/student/calendar` · phone · light/dark | Duplicated week header (#9) and detached nav arrows (#11) confirmed at 390px | (see #9/#11) | (same fixes) | **P2** |
+| 29 | `/student/results` · phone · light/dark | «100/100 (84%)» contradiction (#15) and the dimmed «المتوسط» (#16) confirmed at 390px; assignment title wraps with a dangling dash «— الأشجار الثنائية —» | honest data + writing | Fix with #15/#16; avoid line-break before/after dashes in titles | **P2** |
+
+Note: phone captures are full-scroll heights (e.g. results 390×2119) — sufficient for the UX walk below.
+
 (reserved — later batches append here)
 
 ## 3. UX walk (dashboard → courses → …) — from static captures
