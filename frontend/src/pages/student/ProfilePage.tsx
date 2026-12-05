@@ -214,7 +214,10 @@ export default function ProfilePage() {
           R359: the verified state rides the flat sg-flag (status as
           content, never a tinted Badge fill). */}
       <div className="r305s-band r305s-band--deep r305p-hero">
-        <UserAvatar initials={initials} color={user.avatarColor ?? undefined} size={64} />
+        {/* r395 round-0 fix: no avatarColor — the payload's royal square
+            broke the token law (royal = info/links only); the hero
+            avatar rides the band's ink-family seat (ds-supplemental). */}
+        <UserAvatar initials={initials} size={64} />
         <div className="r305p-hero-id">
           <span className="r305s-eyebrow">الملف الشخصي</span>
           <div className="r305p-hero-name">{user.firstName} {user.lastName}</div>
@@ -246,7 +249,11 @@ export default function ProfilePage() {
           <ProgressBar
             value={completeness}
             showValue={false}
-            color={completeness >= 80 ? 'var(--success)' : completeness >= 60 ? 'var(--accent)' : 'var(--warning)'}
+            /* r395 round-0 fix: no tier color — the 2026 accent IS the
+               ink pole and rendered ink-on-ink on the deep band (the
+               70%-as-stub bug). The fill rides the band-safe seat in
+               ds-supplemental.css; the mono % above the bar carries
+               the reading. */
             ariaLabel="اكتمال الملف الشخصي"
           />
         </div>

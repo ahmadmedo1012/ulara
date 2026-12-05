@@ -491,7 +491,11 @@ function ExamCard({ exam, canStart, actNow }: { exam: MyExam; canStart: boolean;
           {/* 22-c counted nouns — «N سؤال» broke the glossary for
               2 (سؤالان) and 3–10 (أسئلة); countAr speaks the forms. */}
           <span><Icon icon={ClipboardCheck} size={16} /> {countAr(exam.questionCount, ['سؤال', 'سؤالان', 'أسئلة', 'سؤالاً'])}</span>
-          <span>درجة النجاح <bdi className="font-mono">≥ {formatPctValue(exam.passingScore, 0)}</bdi></span>
+          {/* r395 round-0 (bidi): the operator+number is ONE LTR run —
+              without the explicit dir the bdi's first-strong heuristic
+              finds no strong char and inherits RTL, reordering the run
+              to «≥ % 60». */}
+          <span>درجة النجاح <bdi className="font-mono" dir="ltr">≥ {formatPctValue(exam.passingScore, 0)}</bdi></span>
           {/* 15-h P1-5 — an open-window exam carries its close deadline
               so the student knows how long they really have. */}
           {ws === 'open' && exam.closeAt && (

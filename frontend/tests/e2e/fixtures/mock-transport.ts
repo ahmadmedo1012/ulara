@@ -48,6 +48,7 @@ import {
   COMPETITION_ROWS,
   DB_OFFERING_LECTURES,
   DIGITAL_METRICS,
+  CATALOG_COURSES,
   ENROLLMENTS,
   FACULTIES,
   FEEDBACK_PAGE,
@@ -236,6 +237,11 @@ export function standardRoutes(): MockRouteDef[] {
     { method: 'POST', path: '/me/onboarding/complete', json: ok({ onboardingCompletedAt: new Date(0).toISOString() }) },
 
     { method: 'GET', path: '/enrollments/me', json: ok(ENROLLMENTS) },
+    /* r395 round-0 (honest-catalog fix): GET /courses — the catalogue
+     * the /student/catalog page reads (useCoursesCatalog). Was a loud
+     * 501 (the leak the round-0 review measured). Paginated RAW shape
+     * ({data,meta}) like /library/books. */
+    { method: 'GET', path: '/courses', json: { data: CATALOG_COURSES, meta: { page: 1, limit: 12, total: CATALOG_COURSES.length, totalPages: 1 } } },
     { method: 'GET', path: `/offerings/${OFFERING_ID}/full`, json: ok(OFFERING_FULL) },
     { method: 'GET', path: `/offerings/${OFFERING_ID}/lectures`, json: ok(OFFERING_LECTURES) },
     { method: 'GET', path: '/offerings/offr_e2e_databases/lectures', json: ok(DB_OFFERING_LECTURES) },

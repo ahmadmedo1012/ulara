@@ -153,20 +153,25 @@ describe('ResultsPage — the ONE grade-band ladder (r164-a)', () => {
     expect(fills.some((el) => el.getAttribute('style')?.includes('var(--danger)'))).toBe(true);
   });
 
-  it('tones the headline trio by the ladder: highest positive, avg warning (70 = GOOD), lowest danger', () => {
+  it('the headline trio is a REGISTER: neutral ink ×2 + the ONE amber on أدنى درجة (r395 recompose)', () => {
     const { container } = renderPage();
-    /* r299 (final C): the MetricCard KPI trio became the pattern
-       StatLine — the r164-a canonical band still decides every value's
-       tone (94.5 EXCELLENT → positive · 70 GOOD → warning · 47 WEAK →
-       danger); the ladder projection is bandTone in the page. */
-    expect(container.querySelector('.pf-stat.positive')).not.toBeNull();
-    expect(container.querySelector('.pf-stat.warning')).not.toBeNull();
-    expect(container.querySelector('.pf-stat.danger')).not.toBeNull();
-    // the values the tones ride on are the real headline numbers
-    // (formatPct1; the unit runner formats Western digits): 90 →
-    // positive, 40 → danger.
-    expect(container.querySelector('.pf-stat.positive .pf-stat-value')?.textContent).toContain('90');
-    expect(container.querySelector('.pf-stat.danger .pf-stat-value')?.textContent).toContain('40');
+    /* r395 recompose (BEFORE finding 3): the summary band retired the
+       r299 band-tone ladder — three hues in one deep band diluted the
+       one-amber-signal. The trio rides neutral ink; amber stays on the
+       ONE number that asks for action (أدنى درجة), and per-grade band
+       color lives on the detail feed below (pinned by the AlertRow
+       cases + the chart/progress cases in this file). */
+    const stats = container.querySelectorAll('.pf-stat');
+    expect(stats.length).toBe(3);
+    // neutral tone rides NO class (the '' seat in TONE_CLASS) — the
+    // register is the absence of hue; only أدنى درجة carries a tone.
+    expect(stats[0]!.className).toBe('pf-stat');
+    expect(stats[1]!.className).toBe('pf-stat');
+    expect(stats[2]).toHaveClass('warning');
+    // the values the register prints are the real headline numbers:
+    // 90 (أعلى) · 70 (المتوسّط) · 40 (أدنى — the amber seat).
+    expect(stats[0]?.querySelector('.pf-stat-value')?.textContent).toContain('90');
+    expect(stats[2]?.querySelector('.pf-stat-value')?.textContent).toContain('40');
   });
 });
 
