@@ -62,3 +62,58 @@ dot — that is a declared signal, lawful. No amber misuse on either route.
 | 200% zoom | `brk-zoom200-course-detail.png` / `-player.png` | Layout reflows: sidebar/text scale, playlist segments wrap to 3 legible lines, player controls intact, **no horizontal scroll** (probe badge X:0000PX on both). |
 | Long title/description on desk | `brk-course-long-strings.png`, `diag-player-plain.png` fixture | H1 wraps to 5 lines without overflow; breadcrumb wraps; chip code token stays one unbroken LTR run. (See B4 for the ordinal spacing nit.) |
 | Checkpoint happy path | `brk-checkpoint-long.png` → `brk-checkpoint-answered.png` | Question and 4 options (أ/ب/ج/د) render fully inside the modal at any length; correct answer reveals mint state + «إجابة صحيحة!» + «متابعة المحاضرة»; long strings wrap to 3 lines without clipping. |
+
+## 3. Verdict — does the learning loop complete without friction?
+
+**The loop's FLOW is complete and honest in every state I saw; its RENDERING is not yet
+AA-grade in two states.** Walked end-to-end from the captures:
+
+- `/student/courses` → course row «تابع» → `/student/courses/:id` (course-detail: banner
+  with real 50% right-anchored fill, stats, lecture rows with honest 100%/62% fills,
+  «التالي: المحاضرة 2» primary action) → lecture player (playlist with the unanswered
+  checkpoint marked by the amber signal dot, keyboard-hint legend, materials, watched
+  progress) → checkpoint modal at the trigger (options أ/ب/ج/د) → answer → «إجابة
+  صحيحة!» → «متابعة المحاضرة» → prev/next lecture → «عُد إلى المقرّر». Every hop has a
+  named, ≥44px control; every state change is announced (`role="status"`/`role="alert"`).
+- Failure states recover honestly: lecture 500 → mascot error + retry; slow network →
+  geometry-stable skeletons; checkpoint API fail → options re-enable + inline alert; 200%
+  zoom and long Arabic strings reflow without horizontal scroll.
+- **But two P1 rendering breaks sit inside the loop**: B1 makes the transcript
+  illegible whenever a cue is long (overlapping rows), and B2 makes course/lecture row
+  titles overlap on phone 390. Both are legibility failures a student hits in the
+  normal loop, not edge cases.
+
+**Verdict: COMPLETES-WITH-FRICTION.** The loop is functionally closed (round-0's biggest
+evidence hole is filled and the honest-data treatment landed here too), but round-1 close
+of the student family must require B1 and B2 fixed; B3–B6 are polish-tier.
+
+## 4. Fix-wave pre-check — round-0 P1s re-judged from images
+
+Producer pushed the honest-data cluster (05ee56cb → merge b9967fd0). Re-shot surfaces:
+`/tmp/r395-reviews/round0b/surfaces/` vs round-0 `round0/student/`. Judged from images
+only (pixel-forensic where needed); anything not in the re-shoot batch is marked NOT RE-SHOT.
+
+| Round-0 P1/P2 | Verdict from round-0b images |
+|---|---|
+| #1/#12 — courses progress fills render as hairline stubs (desk+phone) | **FIXED** — 62% row shows a real right-anchored partial fill, 100% row renders full, both themes, desk and phone (`surfaces/crop-courses-rows*.png`, `desk-light-courses.png`, `phone-light-courses.png`). |
+| #2 — phone dashboard clipped micro-text strips at viewport edges | **FIXED** — `surfaces/phone-dark-dashboard.png`: topbar and bottom nav edges clean, no glyph fragments. |
+| #3 — courses stat label «باجتاجه الى امتحام» | **FIXED** — now «بحاجة إلى اهتمام» (+ «مقرّرات مسجّلة», «قيد التقدّم», «مكتملة»). |
+| #4 — dashboard 16/16 week rail fill invisible + orphan % | **PARTIAL** — fill now visible but right-anchored at ≈45% while the chip reads «أسبوع 16/16», and the lone «45%» tick remains; chip and fill disagree. Value binding needs a DOM-measured re-check. |
+| #7/#27 — calendar legend colors not carried by grid dots | NOT RE-SHOT. |
+| #14 — catalog MOCK leak + console errors | NOT RE-SHOT. |
+| #15 — results «100/100 (84%)» contradiction | NOT RE-SHOT. |
+| #30 — gamification «260 نقطة للمستوى التالي» voice-law slip | **FIXED** — now «متبقٍّ 260 نقطة لنصِل «التقويم الذاتي» — المرحلة 5.» (`surfaces/desk-light-gamification.png`). |
+| #31 — one canonical term for 1,240 points | **NOT FIXED** — three terms coexist: topbar «1,240 نقطة إتقان», hero stat «1,240 نقاط الإنجاز», achievement rows «+50 نقطة تطوير» (the last is deliberate per `MorePages.tsx` — «نقطة تطوير», not XP — but the hero/topbar split persists). |
+| #32 — journey nodes indistinguishable | **FIXED** — completed (indigo dot), current (amber-ringed card, node 4), future (muted), locked row (dashed) are four distinct states. |
+| #33 — path fill detached from right edge | **FIXED** — amber fill flush right, and the rendered span matches the «65%» label. |
+| #34 — stray Latin «02» on الإنجازات الموثقة | **NOT FIXED** — still floats unlabeled at the card's left edge. |
+| #41 — profile garbled copy cluster | **FIXED** for every seat seen: «روابط محفوظة (حفظ محلي في متصفّحك فقط)», «بحوث منشورة», «إنجازات محقّقة», «مقرّرات مسجّلة» (`surfaces/crop-profile-fill-hunt.png`, `crop-courses-rows.png`). Password-rule seat not re-read — confirm in the full-page shot. |
+| #42 — LTR emails break with stray spaces | **NOT FIXED** — «student@zu. edu. ly» still renders spaced in the academic-info card (`surfaces/crop-email-academic2.png`); the new `bdi { white-space: nowrap }` seat prevents wrapping, not the bidi spacing — needs a real `dir="ltr"` protected run. |
+| #43 — profile 70% completion fill renders as stub | **NOT FIXED as captured** — pixel-forensics on `surfaces/desk-dark-profile.png`: the meter labeled «70%» shows a dark filled chunk of ≈23–29% of the rail (track x≈73→292, fill x≈73→123), seated LEFT in an RTL band, remainder pale lavender. The fix repainted the fill token (`ds-supplemental.css` §r305p-hero-meter) but the rendered geometry still disagrees with the label. Note: courses/dashboard fills in the SAME capture batch are correct, so this is not a stale-build artifact. Producer: DOM-measure `.r305p-hero-meter .progress-fill` and re-shoot; the decisive instrument is a live computed-style read, not pixels. |
+| #45 — profile hero banner inverts to cream in dark | **IMPROVED → P3 ruling needed** — the identity card is cream in BOTH themes (paper plate) and now carries readable ink content; it no longer reads as a broken inversion. Decide the paper-plate ruling once for profile + player title plate (B5). |
+| #46 — royal-blue avatar square | **NOT FIXED in dark** — `surfaces/crop-profile-completion.png` (desk dark) still shows the royal «أز» square; the phone-light banner shows a quiet ink-family circle, so the two avatar seats diverge. The re-key CSS exists but is not reaching the dark initial-letter seat as captured. |
+| #5/#6 — dashboard ragged 58% ending / narrow timetable columns | UNCHANGED (P2, out of the fix cluster's scope) — 58% still lands alone; timetable days now hatched (visual change, still cramped). Not re-scored. |
+
+**Fix-wave tally: 8 FIXED · 3 NOT FIXED (#31, #42, #43) · 1 PARTIAL (#4) · 1 improved/#46
+split · 3 NOT RE-SHOT (#7/#27, #14, #15).** The honest-data fill fix is real on
+courses/dashboard but did not reach the profile meter or the email bidi class.
