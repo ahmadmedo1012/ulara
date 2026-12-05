@@ -176,6 +176,9 @@ const config: ExpoConfig = {
     // gesture is safe: sheets/dialogs close with the system cross-activity
     // back animation. Takes effect with the next EAS/gradle build (T-51
     // owns the build + fingerprint bump; OTA alone cannot ship this flag).
+    // A6-04: the OnBackInvokedCallback dispatcher opt-in is NOT a typed
+    // property of this SDK's config (verified: tsc rejects it) — the
+    // predictive-back gesture flag below is the supported seat.
     predictiveBackGestureEnabled: true,
   },
   web: {
