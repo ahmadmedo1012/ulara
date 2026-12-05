@@ -19690,6 +19690,15 @@
               "type": "string",
               "maxLength": 120
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
           }
         ]
       },
@@ -20226,6 +20235,15 @@
             "schema": {
               "type": "string",
               "maxLength": 120
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
             }
           }
         ]
@@ -35123,7 +35141,7 @@
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-12-05T01:57:44.857Z",
+    "generatedAt": "2026-12-05T10:12:22.439Z",
     "operationCount": 391,
     "pathCount": 318,
     "contractSnapshotCovered": 13,

@@ -19345,6 +19345,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                 };
                 header?: never;
                 path?: never;
@@ -19796,6 +19797,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                 };
                 header?: never;
                 path?: never;

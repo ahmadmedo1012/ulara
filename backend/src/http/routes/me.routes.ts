@@ -5,28 +5,28 @@ import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../validate.js';
-import { paginationSchema, buildMeta } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import { resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 
 const router = Router();
 router.use(authMiddleware);
 
-router.get('/notifications', validate(paginationSchema, 'query'), async (req, res, next) => {
+router.get('/notifications', validate(cursorPaginationSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit } = req.query as unknown as { page: number; limit: number };
+    const { page, limit, cursor } = req.query as unknown as { page: number; limit: number; cursor?: string };
     const where = { userId: req.user!.id };
     const [data, total, unread] = await Promise.all([
       prisma.notification.findMany({
         where,
-        skip: (page - 1) * limit,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
+        ...pageWindow({ page, limit, cursor }),
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       }),
       prisma.notification.count({ where }),
       prisma.notification.count({ where: { ...where, readAt: null } }),
     ]);
-    res.json({ data, meta: { ...buildMeta(page, limit, total), unread } });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: { ...paged.meta, unread } });
   } catch (e) {
     next(e);
   }
@@ -59,9 +59,9 @@ router.post('/notifications/read-all', async (req, res, next) => {
 });
 
 // ── Messages (DMs) ──────────────────────────────────────────────
-router.get('/messages', validate(paginationSchema, 'query'), async (req, res, next) => {
+router.get('/messages', validate(cursorPaginationSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit } = req.query as unknown as { page: number; limit: number };
+    const { page, limit, cursor } = req.query as unknown as { page: number; limit: number; cursor?: string };
     const where = { OR: [{ fromUserId: req.user!.id }, { toUserId: req.user!.id }] };
     // The meta carries an `unread` count (incoming, readAt null) like
     // the notifications list — without it the frontend unread badge
@@ -69,9 +69,8 @@ router.get('/messages', validate(paginationSchema, 'query'), async (req, res, ne
     const [data, total, unread] = await Promise.all([
       prisma.message.findMany({
         where,
-        skip: (page - 1) * limit,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
+        ...pageWindow({ page, limit, cursor }),
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         include: {
           fromUser: { select: { id: true, firstName: true, lastName: true, avatarColor: true } },
           toUser: { select: { id: true, firstName: true, lastName: true, avatarColor: true } },
@@ -80,7 +79,8 @@ router.get('/messages', validate(paginationSchema, 'query'), async (req, res, ne
       prisma.message.count({ where }),
       prisma.message.count({ where: { toUserId: req.user!.id, readAt: null } }),
     ]);
-    res.json({ data, meta: { ...buildMeta(page, limit, total), unread } });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: { ...paged.meta, unread } });
   } catch (e) {
     next(e);
   }
