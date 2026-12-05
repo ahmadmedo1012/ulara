@@ -79,6 +79,27 @@ fi
 # the PUBLIC sweep — logged out (auth facade, about, colleges, legal…)
 bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE" || true
 
+# A3-15 (002-app-world-class): the auth family's appearance matrix. The
+# PUBLIC sweep carries the whole auth set (facade, login, register,
+# forgot, reset, onboarding, select-institution) — but the pass above
+# runs in the default light/1.0 state only. The phone leg re-runs the
+# PUBLIC sweep in the remaining three theme×font combos so the auth
+# family's before/after sheets exist in all four: light/1.0, dark/1.0,
+# light/2.0, dark/2.0. Minutes-honest: three extra ~2-3 min sweeps on the
+# phone leg buy the full matrix; the tablet keeps its default-state pass.
+if [ "$SET" = phone ]; then
+  adb shell cmd uimode night yes >/dev/null 2>&1
+  bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE-dark" || true
+  adb shell cmd uimode night no >/dev/null 2>&1
+  adb shell settings put system font_scale 2.0 >/dev/null 2>&1
+  bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE-font2" || true
+  adb shell cmd uimode night yes >/dev/null 2>&1
+  bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE-darkfont2" || true
+  adb shell cmd uimode night no >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  sleep 2
+fi
+
 # r383: reanimated `entering=` content (the tour's title/body in
 # onboarding.tsx) freezes at opacity 0 while animator_duration_scale is 0
 # — restore it before the journeys so post-login screens actually render
