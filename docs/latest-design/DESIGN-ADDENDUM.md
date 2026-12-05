@@ -19,3 +19,8 @@ merges.
 6. **Toast drag law.** While a touch owns a toast, its entrance animation is suspended
    (`animation: none`) and the phase rules (`data-drag-phase`) own the transform; a cancelled swipe
    keeps `data-dragging` so the entrance cannot replay.
+7. **App corner law.** The 22 px card corner on iOS uses `borderCurve: "continuous"` (the OS
+   squircle); the radius token stays 22, Android renders the same value as an arc.
+8. **Formatter law.** Intl formatters are built once behind a lazy cache and reused; never construct
+   one inside a row render or a per-minute helper (`js-hoist-intl`). Guard construction with the
+   same try/catch that owns the fallback.

@@ -16,7 +16,12 @@ no OpenAPI document. The list below is what those instruments will report on the
    Zero visual delta at rest; removes the pre-load reflow of the plan plates. If a pixel cell was
    captured while the image had not loaded, it now shows the reserved box instead of a collapsed
    figure — that is the fixed state, not a regression.
-4. `docs/latest-design/**` — docs only.
+4. `apps/mobile/src/components/ui/surfaces.tsx` — `borderCurve: "continuous"` on the 22 px Card.
+   iOS corner geometry shifts from a circular arc to the OS squircle (a few sub-pixel edge pixels);
+   no layout shift, Android and web inert. The DS radius value is unchanged (22).
+5. `apps/mobile/app/student/schedule.tsx` — Intl formatter hoisted behind a lazy cache. Zero pixel
+   delta; the rendered Tripoli clock string is byte-identical.
+6. `docs/latest-design/**` — docs only.
 
 ## Known shifts left in place (recorded, not fixed)
 
