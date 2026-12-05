@@ -13,9 +13,10 @@
  * grow, and a box that never drops below the 48 dp touch floor — including
  * the `small` variant, whose 36px resting size must not become a 36px target.
  */
-import { describe, expect, it } from "@jest/globals";
-import { render } from "@testing-library/react-native";
+import { describe, expect, it, jest } from "@jest/globals";
+import { fireEvent, render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
+import { haptics } from "@/haptics";
 import { Button, IconButton } from "./pressables";
 
 type Json = { props?: Record<string, unknown>; children?: unknown[] } | string | number | null;
@@ -70,5 +71,18 @@ describe("Button — the touch box survives Dynamic Type", () => {
     );
     const all = boxes(tree.toJSON() as Json);
     expect(all.some((b) => (b.width ?? 0) >= 48 && (b.height ?? 0) >= 48)).toBe(true);
+  });
+});
+
+describe("Button haptic grammar", () => {
+  it("a danger button commits with a heavy impact, primary with a light one", async () => {
+    const spy = jest.spyOn(haptics, "impact").mockImplementation(() => undefined);
+    const danger = await render(<Button label="حذف" kind="danger" onPress={() => undefined} />);
+    fireEvent.press(danger.getByText("حذف"));
+    expect(spy).toHaveBeenLastCalledWith("heavy");
+    const primary = await render(<Button label="حفظ" onPress={() => undefined} />);
+    fireEvent.press(primary.getByText("حفظ"));
+    expect(spy).toHaveBeenLastCalledWith("light");
+    spy.mockRestore();
   });
 });

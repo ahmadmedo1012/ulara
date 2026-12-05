@@ -129,7 +129,9 @@ export function Button({
       onPress={() => {
         if (busy) return;
         // R334 review-3 T1 — through the gated, throttled module (kill-switch + spam guard)
-        haptics.impact("light");
+        // Haptic grammar: a destructive (danger) commit is heavy, every other
+        // committed action is light.
+        haptics.impact(kind === "danger" ? "heavy" : "light");
         onPress?.();
       }}
       style={style}
