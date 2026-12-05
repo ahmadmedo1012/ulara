@@ -1,0 +1,417 @@
+/**
+ * r395 paper kit — the printable academic documents
+ * (components/paper/Printable*): certificate, transcript, schedule.
+ *
+ * Print contract split: the GLOBAL print belt (chrome hiding,
+ * dark→light lock, effect freeze, pagination) stays polish.css v22
+ * (not this file's seat). This sheet owns the DOCUMENT seats: the
+ * A4 sheet setup, the paper card, the host overlay, and the seal
+ * drawing classes — every value from tokens, zero literals.
+ *
+ * B/W-safe rule: hierarchy by type scale + hairlines; no colour
+ * fills anywhere in the documents. The ONE amber appears exactly
+ * once per document (the name rule / the seal centre glyph seat).
+ */
+
+/* ── the sheet ── */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+/* landscape for the certificate only (a second @page would apply
+   globally — the certificate rotates its own frame instead and the
+   landscape intent is expressed at the paper scale below) */
+
+/* ── the host overlay (screen preview) ── */
+.print-doc-host {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 90);
+  background: color-mix(in srgb, var(--text) 55%, transparent);
+  display: flex;
+  flex-direction: column;
+}
+
+.print-doc-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-5);
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+}
+
+.print-doc-toolbar-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.print-doc-toolbar-actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.print-doc-btn {
+  min-block-size: 44px;
+}
+
+.print-doc-scroll {
+  overflow: auto;
+  padding: var(--sp-6) var(--sp-4);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* ── the paper card (screen: a sheet-shaped preview; print: the
+      document itself) ── */
+.paper-doc {
+  background: var(--surface);
+  color: var(--text);
+  inline-size: min(100%, 279mm); /* A4 landscape width ≈ 297 − 2×14mm margins... landscape: 297mm wide minus margins */
+  max-inline-size: 279mm;
+}
+
+.pdoc {
+  inline-size: min(100%, 182mm); /* A4 portrait width minus margins */
+  padding: var(--sp-6);
+}
+
+.pcert {
+  padding: var(--sp-6);
+}
+
+/* the certificate's frame: double hairline, indigo ink, calm */
+.paper-doc-frame {
+  border: 1px solid var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: -5px;
+  border-radius: var(--r-md);
+  padding: var(--sp-8) var(--sp-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-block-size: 160mm;
+}
+
+/* ── certificate anatomy ── */
+.pcert-head {
+  text-align: center;
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: center;
+}
+
+.pcert-institution {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.pcert-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  letter-spacing: 0;
+}
+
+.pcert-sub {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-muted);
+  max-inline-size: 60ch;
+}
+
+.pcert-body {
+  text-align: center;
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: center;
+}
+
+.pcert-recipient-label {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.pcert-recipient {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* the ONE amber: the rule under the recipient's name */
+.pcert-rule {
+  margin: 0;
+  inline-size: 180px;
+  block-size: 3px;
+  border-radius: var(--r-full);
+  background: var(--gold);
+}
+
+.pcert-line {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: max(var(--lh-normal), 1.35em);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.pcert-track {
+  font-weight: var(--fw-semibold);
+}
+
+.pcert-foot {
+  margin-block-start: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-6);
+}
+
+.pcert-serial {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.pcert-serial-line {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.pcert-serial-note {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.pcert-seal {
+  flex: 0 0 auto;
+}
+
+/* ── seal drawing (lib/illustrations/seals.tsx) ── */
+.seal-rim line {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.seal-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.seal-ring--inner {
+  stroke-width: 1;
+}
+
+.seal-mark path,
+.seal-mark line {
+  fill: var(--gold);
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+
+.seal-text {
+  font-family: var(--font-display);
+  font-size: var(--fs-xxs);
+  font-weight: var(--fw-semibold);
+  fill: var(--accent);
+}
+
+.seal-textpath-arc {
+  visibility: hidden;
+}
+
+/* ── transcript + schedule anatomy ── */
+.pdoc-head {
+  display: grid;
+  gap: var(--sp-2);
+  margin-block-end: var(--sp-5);
+}
+
+.pdoc-institution {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.pdoc-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  letter-spacing: 0;
+}
+
+.pdoc-meta {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.pdoc-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+}
+
+.pdoc-table th,
+.pdoc-table td {
+  text-align: start;
+  padding: var(--sp-2) var(--sp-3);
+  border-block-end: 1px solid var(--border-faint);
+  overflow-wrap: anywhere;
+}
+
+.pdoc-table thead th {
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+  border-block-end: 1px solid var(--border);
+}
+
+.pdoc-table tfoot th,
+.pdoc-table tfoot td {
+  font-weight: var(--fw-semibold);
+  border-block-end: 0;
+  border-block-start: 1px solid var(--border);
+}
+
+.pdoc-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pdoc-table--tight th,
+.pdoc-table--tight td {
+  padding-block: var(--sp-1);
+}
+
+.pdoc-sched {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.pdoc-sched-dayname {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.pdoc-empty {
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.pdoc-foot {
+  margin-block-start: var(--sp-6);
+  padding-block-start: var(--sp-3);
+  border-block-start: 1px solid var(--border-faint);
+}
+
+.pdoc-foot p {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-normal);
+  color: var(--text-muted);
+}
+
+/* ── PRINT: the paper alone ──
+   The host overlay is the screen preview; when printing, the app
+   (#root) hides and ONLY the document prints. The chrome-hiding
+   belt itself stays polish.css v22's. */
+@media print {
+  body.ulara-print-doc-open #root {
+    display: none !important;
+  }
+
+  .print-doc-host {
+    position: static;
+    background: none;
+    z-index: auto;
+  }
+
+  .print-doc-toolbar,
+  .print-doc-scroll {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .print-doc-toolbar {
+    display: none;
+  }
+
+  .paper-doc {
+    inline-size: 100%;
+    max-inline-size: none;
+    box-shadow: none;
+  }
+
+  .paper-doc-frame {
+    min-block-size: 0;
+    outline-offset: -4px;
+  }
+
+  /* pagination hygiene: a day group and the certificate frame never
+     split across sheets */
+  .pdoc-sched-day,
+  .paper-doc-frame {
+    break-inside: avoid;
+  }
+
+  /* the seal prints as ink: full-strength marks, no theme surprises */
+  .seal-rim line,
+  .seal-ring {
+    stroke: var(--text);
+  }
+
+  .seal-mark path,
+  .seal-mark line {
+    fill: var(--text);
+    stroke: var(--text);
+  }
+
+  .seal-text {
+    fill: var(--text);
+  }
+}
+
+/* phones: the preview sheet keeps a comfortable inline padding */
+@media (max-width: 640px) {
+  .paper-doc {
+    inline-size: 100%;
+  }
+
+  .pcert-foot {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}

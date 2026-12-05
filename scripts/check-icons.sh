@@ -95,7 +95,10 @@ violations=0
 # ChartFrame's <canvas> charts, carrying the ChartFrame role="img" +
 # data-table contract — NOT iconography. UI icons keep going through
 # <Icon icon={...} />.
-ALLOWED='frontend/src/components/(EmojiIcon|Icon|Illustration)\.tsx|frontend/src/components/icons/|frontend/src/components/landing/|frontend/src/components/gamification/|frontend/src/components/illustrations/|frontend/src/components/primitives/Ledger\.tsx|frontend/src/components/charts/ULChart\.tsx|frontend/src/components/patterns/indicators\.tsx|frontend/src/lib/illustrations/|frontend/src/styles/|frontend/public/|frontend/tests/|frontend/src/brand/|frontend/src/pages/BrandPage\.tsx'
+# r395: the whole components/charts/ directory — the data-viz language
+# grew its siblings (ULLineChart, ULDonut) under the same contract:
+# chart-class SVG media, ChartFrame-wrapped, never iconography.
+ALLOWED='frontend/src/components/(EmojiIcon|Icon|Illustration)\.tsx|frontend/src/components/icons/|frontend/src/components/landing/|frontend/src/components/gamification/|frontend/src/components/illustrations/|frontend/src/components/primitives/Ledger\.tsx|frontend/src/components/charts/|frontend/src/components/patterns/indicators\.tsx|frontend/src/lib/illustrations/|frontend/src/styles/|frontend/public/|frontend/tests/|frontend/src/brand/|frontend/src/pages/BrandPage\.tsx'
 
 # 1. Emoji presentation in source code outside allowlist.
 #    Emoji ranges (BMP + supplementary):

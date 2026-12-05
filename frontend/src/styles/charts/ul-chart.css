@@ -82,9 +82,10 @@
   fill: var(--gold);
 }
 
-/* the trend thread — deep-amber ink over the same values.
+/* ULChart's trend thread — deep-amber ink over the same values.
    Dash math runs in path-length units: the TSX path carries the
-   pathLength="1" attribute, so dasharray 1 == the whole line. */
+   pathLength="1" attribute, so dasharray 1 == the whole line.
+   (ULLineChart's series thread is .ul-chart-thread below — indigo.) */
 .ul-chart-line {
   fill: none;
   stroke: var(--gold-ink);
@@ -125,9 +126,164 @@
   }
 }
 
+/* ── r395 data-viz language: line chart, donut, chart states ──
+   Same paper card, same token seats, zero new literals. */
+
+/* the state seats (ChartState): the box keeps the drawing height so
+   the resolve swap lands at ~0 CLS */
+.ul-chart--state .ul-chart-statebox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ULLineChart — the series thread reads indigo ink; the area is a
+   quiet wash of the same ink; the ONE amber highlight rides the peak */
+.ul-chart-area {
+  fill: var(--accent);
+  fill-opacity: 0.07;
+  stroke: none;
+}
+
+.ul-chart-thread {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ul-chart-ink var(--motion-duration-reveal) var(--motion-ease-standard) both;
+}
+
+.ul-chart-dot {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.ul-chart-dot--peak {
+  fill: var(--gold);
+  stroke: var(--gold-ink);
+}
+
+/* ULDonut — the ring, the track, the centre metric voice,
+   the direct-label rows (the row list IS the legend) */
+.ul-donut-body {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  flex-wrap: wrap;
+}
+
+.ul-donut-svg {
+  inline-size: 168px;
+  max-inline-size: 45%;
+  flex: 0 1 168px;
+  height: auto;
+}
+
+.ul-donut-track {
+  fill: none;
+  stroke: var(--surface-3);
+  stroke-width: 16;
+}
+
+.ul-donut-seg {
+  fill: none;
+  stroke-width: 16;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ul-donut-sweep var(--motion-duration-reveal) var(--ease-out) both;
+}
+
+.ul-donut-seg--1 { stroke: var(--chart-1); }
+.ul-donut-seg--2 { stroke: var(--chart-2); }
+.ul-donut-seg--3 { stroke: var(--chart-3); }
+.ul-donut-seg--4 { stroke: var(--chart-4); }
+.ul-donut-seg--5 { stroke: var(--chart-5); }
+.ul-donut-seg--6 { stroke: var(--chart-6); }
+
+.ul-donut-swatch {
+  display: inline-block;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: var(--r-xs);
+  background: var(--accent);
+}
+
+.ul-donut-swatch.ul-donut-seg--2 { background: var(--chart-2); }
+.ul-donut-swatch.ul-donut-seg--3 { background: var(--chart-3); }
+.ul-donut-swatch.ul-donut-seg--4 { background: var(--chart-4); }
+.ul-donut-swatch.ul-donut-seg--5 { background: var(--chart-5); }
+.ul-donut-swatch.ul-donut-seg--6 { background: var(--chart-6); }
+
+.ul-donut-center-value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  fill: var(--text);
+}
+
+.ul-donut-center-label {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xxs);
+  fill: var(--chart-text);
+}
+
+.ul-donut-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+  flex: 1 1 200px;
+  min-inline-size: 0;
+}
+
+.ul-donut-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+}
+
+.ul-donut-row-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.ul-donut-row-value {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.ul-donut-row-pct {
+  font-weight: var(--fw-normal);
+  color: var(--chart-text);
+}
+
+@keyframes ul-donut-sweep {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ul-chart-bar,
-  .ul-chart-line {
+  .ul-chart-line,
+  .ul-chart-thread,
+  .ul-donut-seg {
     animation: none;
     transform: none;
     stroke-dashoffset: 0;

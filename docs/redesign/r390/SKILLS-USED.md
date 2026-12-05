@@ -41,3 +41,11 @@ A skill row with no output is a skill NOT used. Evidence lives in `REPORTS/`, `R
 | `oil-motion-effect` | `motion_check.mjs` re-run on `/` | `MOTION-COVERAGE.md` | 6 findings → 3, each classified (1 accepted product story, 1 autofill false positive, 1 environment frame budget) |
 | `better-typography` | applied by hand to the wrapped display titles + Arabic comma behaviour | this file + sweep doc | the three typographic fixes above |
 | `ui-ux-pro-max` | consulted earlier for the family; no new query this slice | `UIUXPRO-NOTES.md` | — |
+
+## r395 — data-viz language lane (lead)
+
+| family | skill/tool | what was run | output | fixed |
+|---|---|---|---|---|
+| data-viz (r395) | ui-ux-pro-max | search.py --domain chart (CB-safe palette, direct labelling, KPI targets) + --domain product --rtl all (no match, recorded) | `UIUXPRO-NOTES.md` r395 additions | gauge/red-green-gradient rejections recorded; sr-table contract reinforced |
+| data-viz (r395) | better-interface (applied judgement, report pending per-family AFTER rounds) | ranked new-primitive design decisions (direct labels over legends, shape-holding states) | `docs/redesign/r395/CHART-LANGUAGE.md` | — |
+| data-viz (r395) | state-machine + break | ChartState: loading/empty/error × 0 rows / 200 rows / error / slow network covered by unit tests | `frontend/tests/unit/Charts-r395-language.test.tsx` (8/8) | degenerate zero-sum donut pinned; retry outside role="img" pinned |
