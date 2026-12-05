@@ -875,6 +875,6 @@
     [tabindex]:not([tabindex='-1']),
     [role='button'], [role='link'], [role='tab'], [role='menuitem']
   ):focus-visible:focus-visible {
-    transition: none;
+    transition-duration: 0s;
   }
 }
