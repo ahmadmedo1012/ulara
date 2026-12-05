@@ -1,5 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { env } from './env.js';
+import { logger } from './logger.js';
+import { installSlowQueryLog } from './lib/slow-query.js';
 
 /**
  * Prisma client — single instance across the process.
@@ -14,6 +16,13 @@ export const prisma =
   });
 
 if (env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
+
+// r395 — slow-query visibility (supabase monitor- rules). Installed once per
+// client; a dev hot-reload that reuses the cached client must not stack hooks.
+if (env.SLOW_QUERY_MS > 0 && !(prisma as unknown as Record<string, unknown>)['__slowQueryLog']) {
+  installSlowQueryLog(prisma, { thresholdMs: env.SLOW_QUERY_MS, log: (o, m) => logger.warn(o, m) });
+  (prisma as unknown as Record<string, unknown>)['__slowQueryLog'] = true;
+}
 
 /**
  * Prisma "known request error" codes that are transient connection problems:

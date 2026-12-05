@@ -20,6 +20,9 @@ const schema = z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
     PORT: z.coerce.number().default(4000),
+    // r395 — a Prisma operation slower than this many ms is logged as a
+    // warning (model, action, duration only: never args or SQL). 0 turns it off.
+    SLOW_QUERY_MS: z.coerce.number().int().min(0).default(isTest ? 0 : 500),
     DATABASE_URL: z.string().url(),
     JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be ≥32 chars'),
     JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be ≥32 chars'),
