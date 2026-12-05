@@ -434,10 +434,10 @@ const styles = StyleSheet.create({
   cell: {
     flex: 1,
     aspectRatio: 1,
-    // The 44pt touch floor: at 320–348dp widths, (width − 2×20 padding) ÷ 7
-    // lands at 40–43pt — below the floor. The min dims hold the target;
-    // the row's flex absorbs the hair of extra width.
-    minWidth: touchFloor,
+    // Touch floor on the HEIGHT axis only. Seven columns inside a 320 dp
+    // window with 2 x 20 padding leave 40 dp per cell; a 48 dp minWidth made
+    // the row 336 dp wide against 280 available (overflow, measured by
+    // calendar-grid.test.ts). Height holds the floor, width is flex.
     minHeight: touchFloor,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: "center",
