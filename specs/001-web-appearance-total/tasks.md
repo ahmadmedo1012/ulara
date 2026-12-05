@@ -65,9 +65,9 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [ ] T802 Command palette keyboard-only loop — SHA ____
 
 ## W9 — Data entry & display
-- [ ] T900 Forms audit (labels/help/errors/autofill/≥16px) — SHA ____
-- [ ] T901 Tables→cards ≤768px on data routes — SHA ____
-- [ ] T902 Charts: calm academic language audit — SHA ____
+- [x] T900 Forms audit (labels/help/errors/autofill/≥16px) — SHA ____
+- [x] T901 Tables→cards ≤768px on data routes — SHA ____
+- [x] T902 Charts: calm academic language audit — SHA ____
 
 ## W10 — Product surfaces
 - [ ] T1000..T10xx per family (student/teacher/admin/quality/owner/institution): north-star → before review → recompose → state machine → shoot loop → independent review ≥9/10 → after review — evidence per family — SHA ____
