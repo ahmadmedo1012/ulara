@@ -52,6 +52,15 @@ template rather than the strongest version of this product.
 
 **KEEP (do not polish away):** `تفصيل النتائج` fills its progress bars anchored to the RIGHT with the empty remainder at the left — a correct RTL mirror that the courses-page bars (#1/#12) should be brought up to; the results page's calm two-line advisory card («لا شيء بانتظار تقييم…») is the right voice register.
 
+| 20 | `/student/online-exams` · desktop · light + dark | The «لا توجد اختبارات متاحة» empty state carries a grey diagonal-hatch placeholder rectangle instead of the mascot — reads as an unfinished asset slot; the empty state is exactly where the mascot belongs | states + mascot law | Swap the hatch box for the mascot (or a designed empty glyph) | **P2** |
+| 21 | `/student/online-exams` · desktop · light + dark | Sidebar bottom label «ملف الشخصي» renders as scrambled glyph fragments (mid-animation capture? ends-state unverified) — compare clean render on dashboard | Arabic typography | Verify the sidebar label's animation ends-state; stagger must end legible | **P2** |
+| 22 | `/student/online-exams` · desktop · light/dark | Micro-meta lines mix bidi operators awkwardly: «درجة النجاح ≥ 60%» renders with the ≥ and % visually broken across the RTL run (reads «≥ % 60») | Arabic typography (bidi) | Wrap LTR runs (≥ 60%) in a protected span | **P2** |
+| 23 | `/student/library` · desktop · light/dark | Stats label «متأخرة الإرجاع» is awkward phrasing (expected «إرجاعات متأخرة»-family); overdue red underline above «استحق منذ 257 يومًا» is another near-invisible 2px hairline status | writing + honest data | Fix phrase; thicken status indicators to readable weight | **P2** |
+| 24 | `/student/library` · desktop · light/dark | In الكتاب rows the row-expander chevron collides with / overlaps the «استعارة» pill edge | overlap/clipping | Separate the chevron from the pill (margin or move outside) | **P2** |
+| 25 | `/student/library` · desktop · light/dark | Category glyph chips introduce a stray bright blue accent (fork icon on شبكات الحاسوب) alongside royal/purple chips — a third accent the system doesn't declare | component sameness | Re-key the glyph chip palette to the token seats (indigo/royal/amber only) | **P2** |
+
+**Cross-route composition note (lens: design感):** every student page opens with the identical header recipe (eyebrow «طالب الجامعة» → H1 → subtitle → divider → buttons) and every body is heading→stats→card-stack in the same rhythm. Consistent, but by batch 4 it reads as one template repeated 20 times — no route owns a distinct composition moment. This is the main thing holding the family below 8/10.
+
 (reserved — later batches append here)
 
 ## 3. UX walk (dashboard → courses → …) — from static captures
