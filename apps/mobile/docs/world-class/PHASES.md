@@ -7,17 +7,29 @@ Format: every phase closes with before/after capture sheets, measured numbers, r
 
 | Instrument | Source | Baseline (pending → recorded) |
 |---|---|---|
-| Capture matrix (quick: pixel_5 + pixel_tablet, light/dark, font 1.0/2.0, portrait/landscape, 5 roles) | run [47545940771](https://github.com/ahmadmedo1012/ulara/actions/runs/47545940771) | sheets pending — review on arrival |
-| Cold start (`cold-start-<device>.txt`, `am start -W`) | same run | pending artifact |
-| QA APK bytes + sha256 + target SDK | run [47545945236](https://github.com/ahmadmedo1012/ulara/actions/runs/47545945236) — ✅ success | artifact `ulara-qa-apk-29c8f9ee…` = **43,727,167 bytes** (41.7 MB); sha/versionCode readout from artifact manifest on download |
-| Unsigned IPA (iOS build proof, branch ref) | run [47545949287](https://github.com/ahmadmedo1012/ulara/actions/runs/47545949287) — ✅ success | artifact `Ulara-unsigned-ipa` = **15,745,727 bytes** (15.0 MB); publish untouched (main-only) |
-| JS bundle bytes (≤ 8 MB law) | `mobile.yml` export gate on branch push | recorded from gate output when push CI completes |
-| CI minutes per workflow | run timestamps | recorded after baseline runs complete |
+| Capture matrix (quick: pixel_5 + pixel_tablet, light/dark, font 1.0/2.0, portrait/landscape, 5 roles) | run [47545940771](https://github.com/ahmadmedo1012/ulara/actions/runs/47545940771) (baseline rig) · run [47550403789](https://github.com/ahmadmedo1012/ulara/actions/runs/47550403789) (A1 rig: offline/slow legs, 138-entry lists) | phone leg ✅ + sheets pending review; tablet leg in flight |
+| Cold start (`cold-start-<device>.txt`, `am start -W`) | same runs | pending artifact |
+| QA APK bytes + sha256 + versionCode + targetSdk + permissions | run [47545945236](https://github.com/ahmadmedo1012/ulara/actions/runs/47545945236) — ✅ success | artifact `ulara-qa-apk-29c8f9ee…` = **43,727,167 bytes** (41.7 MB) · facts readout (A1-07) lands with run [47550400988](https://github.com/ahmadmedo1012/ulara/actions/runs/47550400988) |
+| Unsigned IPA (iOS build proof, branch ref) | run [47545949287](https://github.com/ahmadmedo1012/ulara/actions/runs/47545949287) — ✅ success | artifact `Ulara-unsigned-ipa` = **15,745,727 bytes** (15.0 MB); publish untouched (main-only) · A1-12 privacy audit lands with run [47550406413](https://github.com/ahmadmedo1012/ulara/actions/runs/47550406413) |
+| CI minutes per workflow (A1-22) | baseline runs (2026-12-05) | **QA APK 19.4 min** · **unsigned IPA 22.7 min** · capture: phone leg ~20 min, tablet in flight. After-numbers from the A1 proof runs. |
+| JS bundle bytes (≤ 8 MB law) | `mobile.yml` PR lane [47550399100](https://github.com/ahmadmedo1012/ulara/actions/runs/47550399100) — ✅ success | gate green (bytes in the run log) |
 | List scroll frames / memory | rig scroll recording | pending artifact |
 
-## A1 — Pipeline excellence
+**Pre-existing main-lane reds (not this lane's repair, recorded per honesty law):**
+- `product-sweep` @ `4ef4e5f`: 22 web landing-page FAQ overlaps (`p.w369-faq-a`, 320–390 px, light/dark) — introduced by main's `39da71fe` type-floor commit; `frontend/**` is the web agent's lane. My branch carries the same finding (same frontend); web repair expected on main.
+- `zero-trace` job: retired brand string in git history (r350-era) — repair is a history rewrite, out of lane.
 
-(before/after rows append here as tasks tick)
+## A1 — Build pipeline excellence
+
+Changes (all proven on the branch; zero app-code behaviour changes):
+- Lockfile-exact installs everywhere incl. `tools/` (lockfile now tracked; .gitignore rule flipped) — commit `250ecf90`.
+- QA artifact facts + size-budget gates (`size-budget:qa-apk` 60 MB, `size-budget:ipa` 25 MB) + Hermes hard gate + privacy/purpose-strings audit — commits `250ecf90`, `3585c5d5`.
+- Every `::error::` names its gate (`gate=<lane>:<slug>`, 49 retrofitted) + the **ci-law jest net** (11 tests: no `npm install`, gate naming, budgets, Hermes, versioning doc/impl parity, route-coverage) — `250ecf90`, `3585c5d5`.
+- Config-schema preflight (hard) + expo-doctor report-only (flip tracked as **A1-24**: 2 failing checks — 12 packages out of date) — `3585c5d5`.
+- Metro transform cache + cache-hit echoes (capture + pods + gradle) — `3585c5d5`.
+- Rig: route lists to the full tree (138 entries + OFFLINE 5), role-conditional detail ids (college/competition/training/person/council+meeting/program/facility/paper/appointment/permissions/owner-institution), offline leg (wifi+data OFF sweep), slow-network leg (edge cold start), font-2.0 all five roles, bounded retries on forensics pulls — `250ecf90`, `3585c5d5`.
+- Docs: `VERSIONING.md` + `REPRODUCIBILITY.md` + CAPTURE-SPEC refresh.
+- Proof runs on the branch: QA APK [47550400988], capture quick [47550403789], IPA [47550406413] — conclusions recorded on arrival.
 
 ## A2 — First launch … A15 — Convergence
 

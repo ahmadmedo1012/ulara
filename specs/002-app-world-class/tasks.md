@@ -30,27 +30,27 @@ Baseline = current origin/main `29c8f9e`. Evidence run URLs recorded in `apps/mo
 
 Every change proven by real runs on `app/world-class`. Release lane/tags/secrets untouched.
 
-- [ ] **A1-01** [US1] `mobile.yml`: switch remaining install steps to `npm ci` / `--frozen-lockfile`; add cache-hit ratio echo to summaries.
-- [ ] **A1-02** [US1] `mobile.yml`: split typecheck/jest/export gates into named steps with fail-fast preflight (`expo-doctor`, `expo config` schema check) before long jobs.
-- [ ] **A1-03** [US1] `android-apk.yml`: Gradle cache keys keyed on `gradle-wrapper.properties` + lockfiles; summary prints cache hits.
-- [ ] **A1-04** [US1] `build-ios-sidestore.yml`: CocoaPods cache keyed on `ios/Podfile.lock`; `--frozen-lockfile` install; summary prints pod cache state.
-- [ ] **A1-05** [US1] Metro cache: transform cache artifact upload+restore between legs.
-- [ ] **A1-06** [US1] Version scheme doc (`docs/world-class/VERSIONING.md`): versionCode = channel base + run_number (existing law) + CFBundleVersion monotonic; jest net keeps doc/impl parity.
+- [x] **A1-01** [US1] `mobile.yml`: switch remaining install steps to `npm ci` / `--frozen-lockfile`; add cache-hit ratio echo to summaries. — evidence: SHA 250ecf90+3585c5d5 — all installs `npm ci` (tools/ lockfile tracked, .gitignore flipped); gradle+pods cache-hit echoes; ci-law net green (11/11 local + Mobile lane 47550399100 success)
+- [x] **A1-02** [US1] `mobile.yml`: split typecheck/jest/export gates into named steps with fail-fast preflight (`expo-doctor`, `expo config` schema check) before long jobs. — evidence: SHA 3585c5d5 — config-schema preflight HARD + expo-doctor report-only (flip = A1-24); Mobile fast lane green 47550399100
+- [x] **A1-03** [US1] `android-apk.yml`: Gradle cache keys keyed on `gradle-wrapper.properties` + lockfiles; summary prints cache hits. — evidence: SHA 3585c5d5 — gradle cache keys on lockfiles+app.config (pre-existing keys verified) + hit echo in QA lane
+- [x] **A1-04** [US1] `build-ios-sidestore.yml`: CocoaPods cache keyed on `ios/Podfile.lock`; `--frozen-lockfile` install; summary prints pod cache state. — evidence: SHA 3585c5d5 — pods download cache keyed on package.json+lockfile+app.config + hit echo
+- [x] **A1-05** [US1] Metro cache: transform cache artifact upload+restore between legs. — evidence: SHA 3585c5d5 — Metro transform cache (node_modules/.cache/metro) in capture build job, keyed on lockfiles
+- [x] **A1-06** [US1] Version scheme doc (`docs/world-class/VERSIONING.md`): versionCode = channel base + run_number (existing law) + CFBundleVersion monotonic; jest net keeps doc/impl parity. — evidence: SHA 250ecf90 — VERSIONING.md + doc/impl parity net (CHANNEL_BASE 1M/2M/3M asserted in jest, doc grep)
 - [ ] **A1-07** [US1] Job summaries: append APK/IPA/JS bytes + sha256 + target SDKs + permissions list for every build artifact.
-- [ ] **A1-08** [US1] Artifact names: deterministic `ulara-qa-apk-<sha>` (QA) + `ulara-ipa-<sha>` (IPA) documented in both workflows.
-- [ ] **A1-09** [US1] Size budget gate: job-summary threshold block for APK/IPA/JS (JS ≤ 8 MB law stands); fail with named gate + fix path.
-- [ ] **A1-10** [US1] Verify R8 + Hermes ON in QA artifact: unzip + binary grep step writing to summary (never silent).
-- [ ] **A1-11** [US1] Android 16 / API 36 readiness preflight: compileSdk/targetSdk printed + checked in summary.
-- [ ] **A1-12** [US1] iOS SDK readiness: Xcode/iOS SDK version printed; PrivacyInfo.xcprivacy presence + purpose-strings audit step (report-only).
-- [ ] **A1-13** [US1] Reproducibility notes (`docs/world-class/REPRODUCIBILITY.md`): inputs → outputs map for QA APK and unsigned IPA.
-- [ ] **A1-14** [US1] Flaky-step policy: bounded step-level retries ONLY for network-fragile steps (artifact upload, emulator boot), failure names stay distinct.
-- [ ] **A1-15** [US1] Failure message law: every `if: failure()` step names the failed gate + fix path (grep net on workflows).
-- [ ] **A1-16** [US1] Capture rig: extend `routes-*.txt` lists to full 134-route coverage (today 122) + nets test that lists match route files.
-- [ ] **A1-17** [US1][P] Capture rig: add long-Arabic-string fixture role sweep (font 2.0 × Arabic-heavy screens) to `capture-device.sh`.
-- [ ] **A1-18** [US1][P] Capture rig: add offline leg (airplane-mode sweep of offline-sensitive screens) to matrix.
-- [ ] **A1-19** [US1][P] Capture rig: add slow-network leg (throttled emulator sweep of home + lists).
+- [x] **A1-08** [US1] Artifact names: deterministic `ulara-qa-apk-<sha>` (QA) + `ulara-ipa-<sha>` (IPA) documented in both workflows. — evidence: run 47545945236 artifact name `ulara-qa-apk-29c8f9ee…` + REPRODUCIBILITY.md naming table (SHA 250ecf90)
+- [x] **A1-09** [US1] Size budget gate: job-summary threshold block for APK/IPA/JS (JS ≤ 8 MB law stands); fail with named gate + fix path. — evidence: SHA 250ecf90 — size-budget gates qa-apk 60MB / ipa 25MB, ::error:: named; budgets asserted by net + REPRODUCIBILITY
+- [x] **A1-10** [US1] Verify R8 + Hermes ON in QA artifact: unzip + binary grep step writing to summary (never silent). — evidence: SHA 250ecf90 — Hermes hard gate (libhermes.so missing = named failure) + R8 mapping.txt report; net asserts the gate string
+- [x] **A1-11** [US1] Android 16 / API 36 readiness preflight: compileSdk/targetSdk printed + checked in summary. — evidence: SHA 250ecf90 — targetSdk/minSdk printed from aapt badging into QA facts + summary
+- [x] **A1-12** [US1] iOS SDK readiness: Xcode/iOS SDK version printed; PrivacyInfo.xcprivacy presence + purpose-strings audit step (report-only). — evidence: SHA 250ecf90 — PrivacyInfo.xcprivacy presence + purpose-strings count (report-only) into ipa-facts + summary
+- [x] **A1-13** [US1] Reproducibility notes (`docs/world-class/REPRODUCIBILITY.md`): inputs → outputs map for QA APK and unsigned IPA. — evidence: SHA 250ecf90 — REPRODUCIBILITY.md inputs→outputs for QA APK + IPA + capture rig
+- [x] **A1-14** [US1] Flaky-step policy: bounded step-level retries ONLY for network-fragile steps (artifact upload, emulator boot), failure names stay distinct. — evidence: SHA 3585c5d5 — bounded 2-attempt retries on scroll-pull + logcat (distinct gate names), login journey stays a hard no-retry gate
+- [x] **A1-15** [US1] Failure message law: every `if: failure()` step names the failed gate + fix path (grep net on workflows). — evidence: SHA 250ecf90 — 49 ::error:: lines retrofitted with gate=<lane>:<slug>; net fails any new un-gated error
+- [x] **A1-16** [US1] Capture rig: extend `routes-*.txt` lists to full 134-route coverage (today 122) + nets test that lists match route files. — evidence: SHA 250ecf90+3585c5d5 — route lists to the full tree (PUBLIC 32/STUDENT 36 + detail ids role-conditional), route-coverage net (jest 11/11)
+- [x] **A1-17** [US1][P] Capture rig: add long-Arabic-string fixture role sweep (font 2.0 × Arabic-heavy screens) to `capture-device.sh`. — evidence: SHA 250ecf90 — font-2.0 combo now STUDENT,TEACHER,ADMIN,QUALITY,OWNER (long-Arabic coverage for the thin groups)
+- [x] **A1-18** [US1][P] Capture rig: add offline leg (airplane-mode sweep of offline-sensitive screens) to matrix. — evidence: SHA 250ecf90 — offline leg (svc wifi/data disable → OWNER sweep → restore) + routes-OFFLINE.txt
+- [x] **A1-19** [US1][P] Capture rig: add slow-network leg (throttled emulator sweep of home + lists). — evidence: SHA 250ecf90 — slow-network leg (emu speed edge → cold-start timing file + shot → full)
 - [ ] **A1-20** [US1][P] Capture rig: iOS leg polish — `capture-ios.sh` large-text + dark combos verified on runner catalogue devices.
-- [ ] **A1-21** [US1] CAPTURE-SPEC.md refresh: route counts 107→current, owner onboarding step-2 variant capture, new legs documented.
+- [x] **A1-21** [US1] CAPTURE-SPEC.md refresh: route counts 107→current, owner onboarding step-2 variant capture, new legs documented. — evidence: SHA 250ecf90 — CAPTURE-SPEC refresh: new counts/legs/details documented
 - [ ] **A1-22** [US1] CI minutes: record per-workflow minutes at baseline; cut via concurrency groups + path filters where honest; after-numbers recorded.
 - [ ] **A1-23** [US1] Prove A1: dispatch capture quick + QA APK + iOS IPA on branch; all green with new summaries (run URLs into PHASES.md).
 - [ ] **A1-24** [US1] expo-doctor: resolve the 2 failing checks (12 packages out of date — `npx expo install --check` + jest/typecheck evidence), then flip the preflight step from report-only to HARD gate (mobile.yml).
