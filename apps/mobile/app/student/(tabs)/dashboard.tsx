@@ -134,9 +134,8 @@ export default function StudentDashboard() {
       alertsPath="/student/alerts"
       refreshing={refreshing}
       onRefresh={onRefresh}
-      /* Tablet (r382): cap the content column so cards/rows do not
-         full-bleed-stretch — inert on phones (100% < cap there). */
-      contentContainerStyle={{ maxWidth: 640, alignSelf: "center", width: "100%" }}
+      /* r396: the tablet cap is the shell's now (LargeTitleScreen applies
+         `contentColumn`), so this screen no longer carries its own number. */
     >
 
         {/* «الخطوة التالية» — the ONE orange-accented element */}

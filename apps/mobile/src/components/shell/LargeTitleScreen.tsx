@@ -37,6 +37,7 @@ import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
+import { contentColumn } from "@/design/layout";
 import { AppStatusBar } from "@/design/statusbar";
 import { T, MonoLabel } from "@/components/ui/text";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
@@ -115,6 +116,10 @@ export function LargeTitleScreen({
         }
         contentContainerStyle={[
           styles.body,
+          /* r396 — ONE reading column for every large-title screen. Inert on
+             phones (width < cap), engaged on tablets so a card never
+             full-bleed-stretches past a readable measure. */
+          contentColumn,
           padded && styles.pad,
           { paddingBottom: insets.bottom + sp[24] },
           contentContainerStyle,

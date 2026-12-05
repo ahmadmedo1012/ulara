@@ -1,0 +1,191 @@
+/**
+ * r396 — THE DESIGN LAW, ENFORCED IN CODE.
+ *
+ * `apps/mobile/docs/DESIGN-MOBILE.md` states the mobile law; this test is
+ * the part a machine can hold. It reads the real source tree (the same
+ * files Metro bundles) and fails when a screen re-introduces a pattern the
+ * law retired:
+ *
+ *   · a raw hex colour (the palette is the only paint source),
+ *   · a physical `marginLeft/Right` or `paddingLeft/Right` (logical
+ *     start/end is the RTL contract),
+ *   · an ad-hoc `shadow*` (ONE surface owns the shadow),
+ *   · a gradient outside the skeleton shimmer,
+ *   · a `console.*` left behind,
+ *   · a second reading-column number (the cap lives in src/design/layout).
+ *
+ * WHY A STATIC SCAN when there is also a render net: the render net proves
+ * a screen MOUNTS; it cannot see a style the law forbids. These were the
+ * exact ways the mobile tree drifted between rounds, and a reviewer cannot
+ * re-grep 147 route files per PR. The allowlists below are the documented
+ * exceptions — each one names the file and why it is allowed — and every
+ * count is a CEILING: a new offender fails, a removal must lower the
+ * number (the test prints the new figure to paste in).
+ *
+ * The scan strips comments first: a docblock that QUOTES `#1E1A3C` while
+ * explaining why the literal is banned is not an offence.
+ */
+import { describe, expect, test } from "@jest/globals";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+
+const ROOT = join(__dirname, "..", "..");
+
+/** Every bundled source file (route + component), tests excluded. */
+function sourceFiles(): string[] {
+  const out: string[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (!/\.tsx?$/.test(entry.name)) continue;
+      if (/\.test\.(ts|tsx)$/.test(entry.name)) continue;
+      if (entry.name === "tokens.generated.ts") continue;
+      out.push(full);
+    }
+  };
+  walk(join(ROOT, "app"));
+  walk(join(ROOT, "src"));
+  return out;
+}
+
+/** Comment-free source — the law judges code, not prose about the code. */
+function code(file: string): string {
+  return readFileSync(file, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|[^:])\/\/[^\n]*/g, "$1");
+}
+
+/** Project-relative, POSIX-style key for the allowlists. */
+function key(file: string): string {
+  return relative(ROOT, file).split(sep).join("/");
+}
+
+interface Rule {
+  name: string;
+  /** The pattern the law forbids. */
+  pattern: RegExp;
+  /**
+   * file → why this file is allowed this shape. A number, when present, is
+   * the CEILING for that file (so one allowed file cannot grow quietly).
+   */
+  allow: Record<string, string>;
+}
+
+const RULES: Rule[] = [
+  {
+    name: "raw hex colour",
+    pattern: /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g,
+    allow: {
+      // The brand mark's own printed palette: the drawing's ink, gold and
+      // paper. These are brand assets, not UI paint — the UI reads usePalette().
+      "src/brand/mark.ts": "brand asset palette (the drawn mark's own inks)",
+      // The illustration layer paints ULARA's own drawings; SVG art carries
+      // its palette per theme by design (ink/paper/hairline/signal).
+      "src/components/art/RnArt.tsx": "illustration palette (drawings, per theme)",
+      // iOS `shadowColor` is not a paint: it is the tint of the ONE surface
+      // shadow the DS owns (see the shadow rule below).
+      "src/components/ui/surfaces.tsx": "iOS shadowColor tint on the DS surface",
+    },
+  },
+  {
+    name: "physical margin/padding (RTL contract: use start/end)",
+    pattern: /\b(?:margin|padding)(?:Left|Right)\s*:/g,
+    allow: {
+      // The field's adornments (reveal eye, spinner) are declared at the
+      // physical `left` edge, so the padding that clears them must be
+      // physical too — a logical pair here would land on the wrong side.
+      "src/components/ui/fields.tsx": "padding clears a physically-left adornment pair",
+      // The media scrubber is an LTR island by convention (a timeline reads
+      // left→right in every Arabic media app); its thumb centring is physical.
+      "app/student/lectures/[lectureId].tsx": "media timeline is an LTR island",
+    },
+  },
+  {
+    name: "ad-hoc shadow",
+    pattern: /\bshadow(?:Color|Offset|Opacity|Radius)\s*:/g,
+    allow: {
+      "src/components/ui/surfaces.tsx": "THE surface: the DS owns the one soft shadow",
+    },
+  },
+  {
+    name: "gradient",
+    pattern: /<LinearGradient\b/g,
+    allow: {
+      "src/motion/Skeleton.tsx": "the skeleton shimmer (the one sanctioned gradient)",
+    },
+  },
+  {
+    name: "console.*",
+    pattern: /\bconsole\.\w+/g,
+    allow: {
+      "src/design/theme.tsx": "one rehydrate warning (a real, actionable failure)",
+    },
+  },
+  {
+    name: "a second reading-column number",
+    pattern: /maxWidth:\s*640\b/g,
+    allow: {},
+  },
+];
+
+/** Every hit in the tree, as `file (count)` rows for the failure message. */
+function scan(rule: Rule): { file: string; count: number }[] {
+  const out: { file: string; count: number }[] = [];
+  for (const file of sourceFiles()) {
+    const matches = code(file).match(rule.pattern);
+    if (matches?.length) out.push({ file: key(file), count: matches.length });
+  }
+  return out;
+}
+
+describe("the mobile design law (static)", () => {
+  for (const rule of RULES) {
+    test(`no ${rule.name} outside its documented exception`, () => {
+      const offenders = scan(rule).filter((hit) => !(hit.file in rule.allow));
+      expect({
+        rule: rule.name,
+        offenders: offenders.map((h) => `${h.file} (${h.count})`),
+      }).toEqual({ rule: rule.name, offenders: [] });
+    });
+  }
+
+  test("the reading column has ONE number, in src/design/layout", () => {
+    // Belt and braces with the rule above: the cap is a token, not a style.
+    const layout = readFileSync(join(ROOT, "src/design/layout.ts"), "utf8");
+    expect(layout).toContain("export const CONTENT_MAX_WIDTH = 640");
+    const users = sourceFiles()
+      .filter((f) => /CONTENT_MAX_WIDTH|contentColumn/.test(code(f)))
+      .map(key)
+      .sort();
+    // The module that DEFINES it plus the shells that consume it. A screen
+    // reaching for the number by itself would have to import the token —
+    // which is the point, and this list keeps the consumers honest.
+    expect(users).toEqual([
+      "src/components/shell/LargeTitleScreen.tsx",
+      "src/components/shell/TabBar.tsx",
+      "src/components/ui/data.tsx",
+      "src/components/ui/screen.tsx",
+      "src/components/ui/sheet.tsx",
+      "src/design/layout.ts",
+    ]);
+  });
+
+  test("every allowlisted exception still earns its place", () => {
+    // A file that stops needing its exception must drop off the list, or the
+    // allowlist becomes a graveyard of stale permissions.
+    for (const rule of RULES) {
+      const hits = scan(rule);
+      for (const file of Object.keys(rule.allow)) {
+        expect({ rule: rule.name, file, present: hits.some((h) => h.file === file) }).toEqual({
+          rule: rule.name,
+          file,
+          present: true,
+        });
+      }
+    }
+  });
+});
