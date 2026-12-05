@@ -48,6 +48,31 @@ jobs:
       # docs/engineering). Zero broken, no baseline.
       - run: node scripts/gates/doc-links.mjs
 
+  mobile-contract:
+    # R8: mobile.yml only runs on apps/mobile/**, shared/** pushes, so a
+    # backend-only push (a route renamed or removed, openapi.json
+    # regenerated) never ran the mobile contract-check or the generated
+    # API-types drift check. This job closes that gap on EVERY push: both
+    # checks are offline and static (node builtins + the pinned
+    # openapi-typescript generator, no mobile install, no emulator).
+    name: Mobile contract (API drift)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Contract-check (consumed endpoints vs backend source)
+        run: node apps/mobile/scripts/contract-check.mjs
+      - name: API types drift (openapi.json to schema.generated.ts)
+        run: |
+          npx --yes openapi-typescript@7.13.0 docs/api/openapi.json --output apps/mobile/src/api/schema.generated.ts
+          git diff --exit-code -- apps/mobile/src/api/schema.generated.ts || {
+            echo "::error::apps/mobile/src/api/schema.generated.ts drifted from docs/api/openapi.json - run npm run api:types in apps/mobile and commit"
+            exit 1
+          }
+
   secrets:
     # TD-06 closed (r371): the repo had NO automated secret scanner.
     # One pinned action, before the code jobs: gitleaks v2.3.9 (SHA
