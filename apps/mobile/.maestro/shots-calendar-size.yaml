@@ -26,7 +26,9 @@ appId: ly.ulara.app
 # the picker is the one showing.
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل|اختيار المؤسّسة"   # the text property is the regex channel
+      # the tab-bar «الرئيسية» (always on screen, whatever the font) or the picker.
+      # «أرقامك هذا الفصل» sits below the fold at font 2.0 (run 47553991128).
+      text: "الرئيسية|اختيار المؤسّسة"   # the text property is the regex channel
     timeout: 60000
 - runFlow:
     when:
@@ -42,7 +44,7 @@ appId: ly.ulara.app
           text: "مساحة عمل أُلارا التجريبية"
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل"
+      text: "الرئيسية"
     timeout: 60000
 - tapOn:
     text: "Wait"
