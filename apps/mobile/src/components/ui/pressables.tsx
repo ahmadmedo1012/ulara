@@ -77,6 +77,14 @@ export function Button({
   const busy = loading || disabled;
   // R327 B2: a busy flash shorter than 300ms reads as a glitch — hold it.
   const showBusy = useStableFlag(loading, 300);
+  /* r396 — Dynamic Type: the pill is a MINIMUM height, never a fixed one.
+   * A fixed height multiplied the label by the OS font scale INSIDE a box
+   * that did not grow, so at font scale 2.0 the 14px label became 28px and
+   * was clipped by the 48px pill (the module doc's «containers: minHeight,
+   * never fixed height» rule, previously honoured everywhere except here —
+   * the app's most-used control). minHeight + vertical padding keeps the
+   * resting pill byte-identical at scale 1.0 (content is smaller than the
+   * floor) and lets it grow with the text. */
   const height = small ? 36 : 48;
   /* 2026: danger rides the rose family with its own theme-flip label
    * (light #C62828 fill + white 5.62:1 · dark #FF7A70 + #262019 6.35:1)
@@ -131,7 +139,10 @@ export function Button({
           style={[
             styles.base,
             {
-              height,
+              // never below the 44 dp floor — the small variant's 36 px
+              // resting size is a look, not a licence to shrink the target.
+              minHeight: Math.max(height, touchFloor),
+              paddingVertical: sp[8],
               backgroundColor: kind === "ghost" ? (pressed ? p.surfaceHover : "transparent") : pressed ? pressedBg : bg,
               borderRadius: radius.full,
               borderWidth,

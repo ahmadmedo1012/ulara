@@ -9,59 +9,17 @@
  * text inside it (which the platform reads as the name).
  *
  * Measured on the r371 tree: 133 routes, hundreds of interactive nodes,
- * 0 unlabeled — the net exists to keep it that way (and it costs ~19 s).
+ * 0 unlabeled — the net exists to keep it that way. r396 moved the route
+ * discovery and the signed-in mount into `./route-harness` so the touch-floor
+ * net can share them without a second copy (jscpd: 242 -> 244 duplicate
+ * blocks when the second net landed).
  *
  * Not covered here (device/OS scope, logged as residual): focus order,
  * announcement order inside a screen, and the actual TalkBack voice.
  */
-import { readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
-import React from "react";
-import { render, act } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { describe, expect, test } from "@jest/globals";
 import { POISON } from "./poison";
-import { useSession } from "@/auth/session";
-import type { AppRole, AuthUser } from "@/api/types";
-
-function walkDir(dir: string, out: string[] = []): string[] {
-  for (const entry of readdirSync(dir)) {
-    const p = join(dir, entry);
-    if (statSync(p).isDirectory()) walkDir(p, out);
-    else if (/\.(tsx|ts)$/.test(entry)) out.push(p);
-  }
-  return out;
-}
-
-const APP = join(__dirname, "..", "..", "app");
-const ROUTES = walkDir(APP)
-  .filter((f) => !f.endsWith("_layout.tsx"))
-  .map((file) => {
-    const name = file.slice(APP.length + 1).replace(/\.(tsx|ts)$/, "");
-    const head = name.split("/")[0];
-    const role: AppRole =
-      head === "teacher" ? "TEACHER"
-      : head === "admin" ? "ADMIN"
-      : head === "quality" ? "QUALITY"
-      : head === "owner" ? "OWNER"
-      : "STUDENT";
-    return { name, file, role };
-  });
-
-const COMPONENTS = new Map(
-  ROUTES.map((r) => [r.name, (require(r.file) as { default?: unknown }).default]),
-);
-
-function makeUser(role: AppRole): AuthUser {
-  return {
-    id: "u-r371-a11y",
-    email: `${role.toLowerCase()}@test.ly`,
-    role,
-    firstName: "سلمى",
-    lastName: "المهدي",
-    memberships: [{ institutionId: "inst-1", name: "الجامعة", role, isPrimary: true }],
-  } as unknown as AuthUser;
-}
+import { ROUTES, renderRoute } from "./route-harness";
 
 type Json = { type?: string; props?: Record<string, unknown>; children?: unknown[] } | string | number | null;
 
@@ -97,35 +55,9 @@ describe("r371 — every interactive node names itself (TalkBack / VoiceOver)", 
   });
 
   test.each(ROUTES.map((r) => [r.name, r.role] as const))("%s (%s)", async (route, role) => {
-    const Component = COMPONENTS.get(route) as React.ComponentType;
-    expect(typeof Component).toBe("function");
-    useSession.setState({
-      user: makeUser(role),
-      accessToken: "t-r371-a11y",
-      refreshCookie: null,
-      activeInstitutionId: null,
-      isHydrated: true,
-    });
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
-    });
-    const spy = jest.spyOn(console, "error").mockImplementation(() => undefined);
-    try {
-      const tree = await render(
-        <QueryClientProvider client={queryClient}>
-          <SafeAreaProvider>
-            <Component />
-          </SafeAreaProvider>
-        </QueryClientProvider>,
-      );
-      await act(async () => {
-        await Promise.resolve();
-      });
-      const unnamed: string[] = [];
-      collectUnnamed(tree.toJSON() as Json, unnamed);
-      expect({ route, unnamed }).toMatchObject({ route: expect.any(String), unnamed: [] });
-    } finally {
-      spy.mockRestore();
-    }
+    const tree = await renderRoute(route, role);
+    const unnamed: string[] = [];
+    collectUnnamed(tree as Json, unnamed);
+    expect({ route, unnamed }).toMatchObject({ route: expect.any(String), unnamed: [] });
   });
 });

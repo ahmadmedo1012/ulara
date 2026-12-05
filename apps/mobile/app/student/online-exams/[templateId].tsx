@@ -18,6 +18,7 @@ import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { sp, radius, touchFloor, type } from "@/design/tokens";
 import { fonts } from "@/design/fonts";
+import { contentColumn } from "@/design/layout";
 import { T } from "@/components/ui/text";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { Screen } from "@/components/ui/screen";
@@ -848,7 +849,7 @@ export default function ExamTakerScreen() {
         </PressableScale>
       ) : null}
 
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: sp[20], paddingBottom: sp[16], gap: sp[12] }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[{ flexGrow: 1, paddingHorizontal: sp[20], paddingBottom: sp[16], gap: sp[12] }, contentColumn]} keyboardShouldPersistTaps="handled">
         {total === 0 || !current ? (
           <EmptyState
             title="لا توجد أسئلة في هذا الاختبار"
