@@ -8,7 +8,7 @@
  * OFFERING-scoped announcements, and course actions (share/report) via
  * ActionSheet. expo-image carries lecture posters.
  */
-import { Pressable, Share, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useMemo, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -22,6 +22,7 @@ import Megaphone from "lucide-react-native/icons/megaphone";
 import Ellipsis from "lucide-react-native/icons/ellipsis";
 import Presentation from "lucide-react-native/icons/presentation";
 import Share2 from "lucide-react-native/icons/share-2";
+import { shareEntity } from "@/lib/share";
 import Video from "lucide-react-native/icons/video";
 import { learningApi } from "@/api/learning";
 import { socialApi } from "@/api/social";
@@ -368,18 +369,17 @@ export default function CourseDetailScreen({
     [announcements.data, offeringId],
   );
 
-  const shareCourse = async () => {
+  /* A12-03 — the ONE native-share door: the course shares its `ulara://`
+     deep link with the Arabic subject (the receiver lands IN the app). */
+  const shareCourse = () => {
     if (!course) return;
-    try {
-      await Share.share({
-        message: `مقرّر «${course.name}» (${course.code})${
-          teacher ? ` — د. ${teacher.firstName} ${teacher.lastName}` : ""
-        } · فصل ${full.data?.term ?? ""}`,
-        title: "مشاركة المقرّر",
-      });
-    } catch (e) {
-      toast.error(humanizeError(e), "تعذّرت المشاركة");
-    }
+    void shareEntity({
+      path: `student/courses/${course.id}`,
+      title: `مقرّر «${course.name}» (${course.code})${
+        teacher ? ` — د. ${teacher.firstName} ${teacher.lastName}` : ""
+      } · فصل ${full.data?.term ?? ""}`,
+      subject: "مشاركة المقرّر",
+    });
   };
 
   /* ── first-load tri-state for the whole screen ── */

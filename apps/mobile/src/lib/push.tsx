@@ -35,8 +35,20 @@ import { get, post, del } from "@/api/client";
 import { useSession } from "@/auth/session";
 import { safeDeepLink } from "@/hooks/useNotifications";
 
-/** The Android channels (id, importance, name) — ds: one honest bell. */
+/** The Android channels (id, importance, name) — ds: one honest bell.
+ * A12-02 (002-app-world-class): the THREE kind channels mirror the
+ * notification kinds the inbox already styles (URGENT/ACADEMIC/SYSTEM+
+ * SOCIAL via toneForNotificationType) so the user can tune each class in
+ * the OS settings; CHANNEL_ALERTS stays the DEFAULT seat (a payload
+ * without a channelId lands there — the server-side mapping is the
+ * backend's lane, untouched). No `sound` key on purpose: expo-notifications
+ * treats an absent key as the system default, while the literal "default"
+ * is looked up as a custom resource and logs "Custom sound 'default' not
+ * found" (the same honesty the single channel carried). */
 export const CHANNEL_ALERTS = "alerts";
+export const CHANNEL_URGENT = "alerts-urgent";
+export const CHANNEL_ACADEMIC = "alerts-academic";
+export const CHANNEL_GENERAL = "alerts-general";
 
 let channelsReady = false;
 
@@ -66,13 +78,26 @@ export function ensurePushRuntime(): void {
   });
 
   if (Platform.OS === "android") {
+    // A12-02: one registration per kind channel — urgent rings HIGH, the
+    // reading classes stay DEFAULT; the default bell keeps its HIGH seat.
     void Notifications.setNotificationChannelAsync(CHANNEL_ALERTS, {
       name: "الإشعارات",
       importance: AndroidImportance.HIGH,
-      // no `sound` key on purpose: expo-notifications (58.x, Android
-      // AndroidXNotificationsChannelManager) treats an absent key as the
-      // system default sound, while the literal "default" is looked up as a
-      // custom resource and logs "Custom sound 'default' not found".
+      bypassDnd: false,
+    }).catch(() => undefined);
+    void Notifications.setNotificationChannelAsync(CHANNEL_URGENT, {
+      name: "التنبيهات العاجلة",
+      importance: AndroidImportance.HIGH,
+      bypassDnd: false,
+    }).catch(() => undefined);
+    void Notifications.setNotificationChannelAsync(CHANNEL_ACADEMIC, {
+      name: "التنبيهات الأكاديمية",
+      importance: AndroidImportance.DEFAULT,
+      bypassDnd: false,
+    }).catch(() => undefined);
+    void Notifications.setNotificationChannelAsync(CHANNEL_GENERAL, {
+      name: "التنبيهات العامة",
+      importance: AndroidImportance.DEFAULT,
       bypassDnd: false,
     }).catch(() => undefined);
   }

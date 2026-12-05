@@ -192,12 +192,16 @@ export function RowList({ children, style }: { children: ReactNode; style?: Styl
 export function LedgerRow({
   children,
   onPress,
+  onLongPress,
   accessibilityLabel,
   last,
   style,
 }: {
   children: ReactNode;
   onPress?: () => void;
+  /** A12-08 — the context-menu twin (long-press → ActionSheet) on the
+   *  flagship rows; a swipe/long-press never hides the only path. */
+  onLongPress?: () => void;
   accessibilityLabel?: string;
   last?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -217,12 +221,13 @@ export function LedgerRow({
     },
     style,
   ];
-  if (!onPress) return <View style={base}>{children}</View>;
+  if (!onPress && !onLongPress) return <View style={base}>{children}</View>;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
+      onLongPress={onLongPress}
       style={({ pressed }) => [base, { backgroundColor: pressed ? p.surfaceHover : "transparent" }]}
     >
       {children}

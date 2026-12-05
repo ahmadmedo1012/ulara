@@ -14,6 +14,9 @@ import { sp, touchFloor } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { Screen } from "@/components/ui/screen";
+import { ActionSheet } from "@/components/ui/sheet";
+import { shareEntity } from "@/lib/share";
+import Share2 from "lucide-react-native/icons/share-2";
 import { Card, Sheet } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
 import { Field } from "@/components/ui/fields";
@@ -43,17 +46,27 @@ function PostCard({
   count,
   disabled,
   onToggle,
+  onContext,
 }: {
   post: Post;
   reacted: boolean;
   count: number;
   disabled: boolean;
   onToggle: (post: Post) => void;
+  /** A12-08 — the post's context-menu twin (long-press → ActionSheet). */
+  onContext: (post: Post) => void;
 }) {
   const p = usePalette();
   const tones = useStatusTones();
   return (
     <Card style={{ gap: sp[8] }}>
+      {/* A12-08 — the context-menu twin on the card body: long-press opens
+          the share menu (the ONE share door — the deep link lands in-app). */}
+      <Pressable
+        accessibilityRole="none"
+        accessibilityLabel={`منشور من ${post.author.firstName}: ${post.body?.slice(0, 40) ?? ""}`}
+        onLongPress={() => onContext(post)}
+      >
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
         <Avatar
           size={36}
@@ -72,6 +85,7 @@ function PostCard({
       <T variant="body" color="secondary">
         {post.body}
       </T>
+      </Pressable>
       {post.imageUrl ? (
         <Image
           source={{ uri: post.imageUrl }}
@@ -141,6 +155,8 @@ export default function SocialScreen() {
   const posts = feed.data ?? [];
 
   const [composerOpen, setComposerOpen] = useState(false);
+  /* A12-08 — the long-press context seat. */
+  const [contextPost, setContextPost] = useState<Post | null>(null);
   /** Session-local optimistic toggles on top of the server's own truth. */
   const [optimistic, setOptimistic] = useState<Record<string, boolean>>({});
 
@@ -210,6 +226,7 @@ export default function SocialScreen() {
             count={displayed(item)}
             disabled={likeBusy}
             onToggle={toggleLike}
+            onContext={setContextPost}
           />
         )}
         keyExtractor={(post) => post.id}
@@ -234,6 +251,27 @@ export default function SocialScreen() {
       />
 
       <ComposeSheet open={composerOpen} onClose={() => setComposerOpen(false)} onSubmit={(payload) => create.mutate(payload)} pending={create.isPending} />
+
+      {/* A12-08 — the post's context menu (long-press): share rides the
+          native sheet with the Arabic subject (the ONE share door). */}
+      <ActionSheet
+        open={contextPost != null}
+        onClose={() => setContextPost(null)}
+        title={`منشور ${contextPost?.author.firstName ?? ""}`}
+        actions={[
+          {
+            label: "مشاركة المنشور",
+            icon: <Share2 size={18} color={p.accent} />,
+            onPress: () =>
+              contextPost &&
+              shareEntity({
+                path: "student/social",
+                title: `منشور ${contextPost.author.firstName}: «${contextPost.body?.slice(0, 80) ?? ""}»`,
+                subject: "مشاركة منشور",
+              }),
+          },
+        ]}
+      />
 
       {/* Compose FAB — overlay on the viewport (never inside the scroller). */}
       <Pressable

@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { router } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import FileText from "lucide-react-native/icons/file-text";
+import Share2 from "lucide-react-native/icons/share-2";
 import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
 import Star from "lucide-react-native/icons/star";
 import Undo2 from "lucide-react-native/icons/undo-2";
@@ -23,7 +24,8 @@ import { Button } from "@/components/ui/pressables";
 import { SearchBar, Segmented } from "@/components/ui/fields";
 import { Avatar, DataList, LedgerRow, makeRow, usePagedList } from "@/components/ui/data";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
-import { FilterSheet } from "@/components/ui/sheet";
+import { FilterSheet, ActionSheet } from "@/components/ui/sheet";
+import { shareEntity } from "@/lib/share";
 import { toast } from "@/components/ui/toast";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
@@ -114,12 +116,19 @@ const BookRow = makeRow<
     last: boolean;
     onBorrow: (id: string) => void;
     borrowingId: string | null;
+    onContext: (book: Book) => void;
   }
->(({ item: book, last, onBorrow, borrowingId }) => {
+>(({ item: book, last, onBorrow, borrowingId, onContext }) => {
   const p = usePalette();
   const unavailable = book.availableCopies === 0;
   return (
-    <LedgerRow last={last} accessibilityLabel={`كتاب: ${book.title}`}>
+    <LedgerRow
+      last={last}
+      accessibilityLabel={`كتاب: ${book.title}`}
+      /* A12-08 — the context-menu twin: long-press opens the row's menu
+         (share via the native sheet — the ONE share door). */
+      onLongPress={() => onContext(book)}
+    >
       <T variant="body" weight="bold">
         {book.title}
       </T>
@@ -215,6 +224,9 @@ function BooksTab() {
   const debouncedQ = query.q;
   const [availability, setAvailability] = useState<AvailabilityFilter>("all");
   const [filterOpen, setFilterOpen] = useState(false);
+  /* A12-08 — the row context menu: long-press a book row → the ActionSheet
+     with the native share (the ONE share door, A12-03). */
+  const [contextBook, setContextBook] = useState<Book | null>(null);
   const [filterDraft, setFilterDraft] = useState<AvailabilityFilter>("all");
   const filterArmed = useArmOnOpen(filterOpen);
 
@@ -330,6 +342,26 @@ function BooksTab() {
 
   return (
     <View style={{ flex: 1 }}>
+      {/* A12-08 — the book row's context menu (long-press): share rides the
+          native sheet with the Arabic subject; the deep link lands in-app. */}
+      <ActionSheet
+        open={contextBook != null}
+        onClose={() => setContextBook(null)}
+        title={contextBook?.title}
+        actions={[
+          {
+            label: "مشاركة الكتاب",
+            icon: <Share2 size={18} color={p.accent} />,
+            onPress: () =>
+              contextBook &&
+              shareEntity({
+                path: "student/library",
+                title: `كتاب: «${contextBook.title}» — ${contextBook.author}`,
+                subject: "مشاركة كتاب",
+              }),
+          },
+        ]}
+      />
       <DataList
         data={rows}
         renderItem={({ item, index }) => (
@@ -338,6 +370,7 @@ function BooksTab() {
             last={index === rows.length - 1}
             onBorrow={borrow.mutate}
             borrowingId={borrow.isPending ? borrow.variables : null}
+            onContext={setContextBook}
           />
         )}
         keyExtractor={(b) => b.id}
