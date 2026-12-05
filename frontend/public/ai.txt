@@ -1,0 +1,7 @@
+# ai.txt - ULARA
+# No use of this site's content, source or data for AI / machine-learning
+# training, fine-tuning, evaluation or dataset building. All rights reserved.
+# See https://ulara.vercel.app/ and the LICENSE of the project.
+
+User-Agent: *
+Disallow: /

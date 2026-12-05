@@ -10,3 +10,13 @@
 /apps/mobile/                   @ahmadmedo1012
 /scripts/                       @ahmadmedo1012
 /docs/                          @ahmadmedo1012
+
+# Legal, licensing, security and release control — owner only (LICENSE workstream)
+/LICENSE                        @ahmadmedo1012
+/NOTICE                         @ahmadmedo1012
+/CONFIDENTIALITY.md             @ahmadmedo1012
+/THIRD_PARTY_NOTICES.md         @ahmadmedo1012
+/SECURITY.md                    @ahmadmedo1012
+/.github/                       @ahmadmedo1012
+/vercel.json                    @ahmadmedo1012
+/scripts/gates/                 @ahmadmedo1012

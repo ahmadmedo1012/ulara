@@ -1,6 +1,6 @@
-Proprietary Software License
+ULARA PROPRIETARY SOFTWARE LICENSE AND NOTICE OF RIGHTS
 
-Copyright (c) 2026 Ahmad Medo (ahmadmedo1012). All rights reserved.
+Copyright (c) 2026 Ahmad Medo (ahmadmedo1012). ALL RIGHTS RESERVED.
 
 Ulara is an independent University Operating System developed by Ahmad Medo
 and deployed at ulara.vercel.app. Any institutional records shown
@@ -8,16 +8,75 @@ in the platform are labeled demo-workspace data, not affiliation or
 endorsement. The source is published for reference only: no right to
 deploy, modify, or redistribute is granted.
 
-No license or other right — express or implied — is granted to any party
-to use, copy, modify, merge, publish, distribute, sublicense, sell,
-deploy, or create derivative works from this software, in whole or in
-part, without the prior written permission of the copyright holder.
+"Ulara" and "أُلارا" (the name, the mark, the brand system, the product design,
+the Arabic copy, the data model, the APIs, the algorithms, the source code in
+every form, the build outputs, the documentation, the planning and design
+documents and all related material, together the "Software") are the exclusive
+property of Ahmad Medo (the "Owner"). The Software is proprietary and
+confidential. It is NOT open source and NOT source-available.
 
-Viewing, cloning, or forking this repository does not grant any right
-to build, run, deploy, or redistribute the software. Unauthorized use,
-reproduction, or distribution of this software or its source code, in
-source or binary form, is strictly prohibited and may result in legal
-action.
+1. NO LICENSE GRANTED. No license or other right, express, implied, by
+   estoppel or otherwise, is granted to any person. The words "published
+   for reference only" above describe visibility, not a permission: reading
+   is not a license to copy, run or reuse. Making the repository,
+   the website, the apps or any file visible, downloadable or reachable does
+   not grant any right. Rights exist only under a separate written agreement
+   signed by the Owner.
 
-For licensing or permission inquiries:
-  Ahmad Medo — https://github.com/ahmadmedo1012 — ahmadmedo1012@gmail.com
+2. PROHIBITED WITHOUT THE OWNER'S PRIOR WRITTEN PERMISSION. You may not, in
+   whole or in part, for any purpose, commercial or not:
+   a. copy, clone for use, mirror, archive, fork, republish or redistribute
+      the Software or any part of it;
+   b. modify it, translate it, adapt it, or create derivative works, including
+      works that reproduce its structure, layout, design system, motion,
+      copy, data model or behavior;
+   c. deploy, host, run as a service, sell, rent, lease, sublicense or
+      otherwise make it available to others;
+   d. decompile, disassemble, reverse engineer or otherwise try to derive the
+      source code, algorithms, assets or design of any binary, bundle or
+      service, except to the extent a law that cannot be waived allows it;
+   e. use it, its outputs, its interfaces or its documentation to build,
+      train, fine-tune, evaluate or improve any machine-learning or
+      artificial-intelligence model or dataset, or to build a competing
+      product or service;
+   f. scrape, crawl, harvest or bulk-extract the repository, the site, the
+      apps, the API or their data by automated means;
+   g. benchmark, test or analyze it to produce comparisons, reports or
+      material for a competing product or service;
+   h. remove, hide or alter any copyright, proprietary or confidentiality
+      notice, or use the Owner's names, marks or brand without permission.
+
+3. CONFIDENTIALITY AND TRADE SECRETS. The non-public parts of the Software,
+   including source code, unreleased designs, plans, prompts, data models,
+   build configuration and internal documents, are trade secrets of the Owner.
+   Anyone who obtained them, by any means, must keep them confidential, use
+   them for no purpose, and delete them on request. See CONFIDENTIALITY.md.
+
+4. THIRD-PARTY COMPONENTS. Open-source components remain under their own
+   licenses (see THIRD_PARTY_NOTICES.md). Nothing here changes those licenses
+   and nothing in those licenses grants any right over the Software.
+
+5. NO WARRANTY. The Software is provided "as is", without warranty of any kind.
+   The Owner is not liable for any damages arising from its use.
+
+6. REMEDIES. Unauthorized use, copying, distribution or disclosure is a
+   violation of the Owner's rights and may cause irreparable harm for which
+   money damages are not enough. The Owner may seek injunctive relief, damages,
+   takedown of copies and every other remedy available under the applicable
+   law, in addition to any criminal liability.
+
+7. TERMINATION. Any right you may have by written agreement ends at once if you
+   breach this notice.
+
+8. CONTACT. Permission requests and misuse reports:
+   Ahmad Medo, https://github.com/ahmadmedo1012, ahmadmedo1012@gmail.com
+
+---------------------------------------------------------------------------
+بالعربية (ملخّص غير ملزم، والنص الإنجليزي أعلاه هو المرجع):
+
+أُلارا وكل ما يتعلق بها (الاسم والعلامة والتصميم والنصوص والشيفرة المصدرية
+وقاعدة البيانات وواجهات البرمجة والوثائق) ملكية حصرية لأحمد مدو، وجميع الحقوق
+محفوظة. لا يُمنح أي ترخيص لأي جهة. يُمنع النسخ والتفريع وإعادة النشر والتعديل
+والأعمال المشتقة والاستضافة والبيع والهندسة العكسية والكشط الآلي واستخدام
+المحتوى لتدريب نماذج الذكاء الاصطناعي أو لبناء منتج منافس، دون إذن كتابي
+مسبق. الأجزاء غير المنشورة أسرار تجارية سرّية. للتواصل: ahmadmedo1012@gmail.com

@@ -49,3 +49,16 @@ deployments.
 disclosure after the fix is verified — nothing goes public before the patch.
 المبلّغون الجديّرون يُذكرون في `CHANGELOG.md`. | Creditable reporters are
 acknowledged in `CHANGELOG.md`.
+
+## الإبلاغ عن إساءة استخدام أو نسخ غير مصرّح | Reporting misuse or unauthorized copies
+
+**عربي —** إذا وجدت نسخة من شيفرة أُلارا أو تصميمها أو نصوصها خارج حسابات المالك،
+أو موقعًا ينتحل المنصة، أرسل الرابط ولقطة شاشة وتاريخ الملاحظة إلى
+`ahmadmedo1012@gmail.com`. لا تفتح Issue عامًا. المواد غير المنشورة سرّية، انظر
+`CONFIDENTIALITY.md` و`LICENSE`.
+
+**English —** If you find a copy of Ulara's code, design or copy outside the
+Owner's accounts, or a site impersonating the platform, send the link, a
+screenshot and the date you saw it to `ahmadmedo1012@gmail.com`. Do not open a
+public issue. Unreleased material is confidential: see `CONFIDENTIALITY.md` and
+`LICENSE`.

@@ -8,10 +8,11 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "type": "commonjs",
   "dependencies": {
     "@embedded-postgres/linux-x64": "^16.14.0-beta.17",
     "pg": "^8.23.0"
-  }
+  },
+  "private": true
 }

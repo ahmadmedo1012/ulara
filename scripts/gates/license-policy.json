@@ -1,0 +1,59 @@
+{
+  "_comment": "Third-party license policy for the ULARA license gate (scripts/gates/license-gate.mjs). A dependency is accepted when its SPDX expression resolves to allowed ids (OR = any branch, AND = every branch). Copyleft that can force disclosure of our source (GPL, AGPL, SSPL, EUPL, CC-BY-SA, non-commercial) is never allowed. Weak-copyleft or unresolved packages must be listed in `reviewed` with a reason: the gate fails on any new one. This file only tightens; never add an entry to force green.",
+  "allow": [
+    "MIT",
+    "MIT-0",
+    "ISC",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "BlueOak-1.0.0",
+    "CC0-1.0",
+    "Unlicense",
+    "Zlib",
+    "PSF-2.0",
+    "Python-2.0",
+    "CC-BY-4.0",
+    "MPL-2.0",
+    "OFL-1.1",
+    "WTFPL",
+    "BSD-3-Clause-Clear",
+    "Artistic-2.0"
+  ],
+  "deny": [
+    "GPL",
+    "AGPL",
+    "SSPL",
+    "EUPL",
+    "CPAL",
+    "OSL",
+    "RPL",
+    "BUSL",
+    "CC-BY-NC",
+    "CC-BY-SA",
+    "Commons-Clause",
+    "Elastic",
+    "Proprietary",
+    "UNLICENSED",
+    "SEE LICENSE"
+  ],
+  "reviewed": {
+    "LGPL-3.0-or-later": {
+      "packages": [
+        "@img/sharp-libvips-*",
+        "@img/sharp-wasm32",
+        "@img/sharp-win32-*"
+      ],
+      "reason": "sharp prebuilt native image libraries, optional dependencies of the Expo CLI image tooling. Dynamically linked build-time tool on the developer/CI machine; never bundled into the web bundle, the APK or the IPA, so LGPL relinking terms are not triggered for our code."
+    }
+  },
+  "unknown_reviewed": {
+    "@ulara/backend": "our own workspace package (UNLICENSED, private)",
+    "@ulara/frontend": "our own workspace package (UNLICENSED, private)",
+    "backend": "our own workspace link",
+    "frontend": "our own workspace link",
+    "humanize-number": "no license field in package.json; Readme carries the MIT text; dev-only (s3rver local S3 emulator for backend tests), not shipped",
+    "only": "no license field in package.json; Readme carries the MIT text; dev-only (koa via s3rver local S3 emulator), not shipped"
+  }
+}

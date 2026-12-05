@@ -58,5 +58,6 @@
     "prisma": true,
     "argon2": true,
     "esbuild": true
-  }
+  },
+  "license": "UNLICENSED"
 }

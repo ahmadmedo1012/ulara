@@ -92,5 +92,6 @@
   },
   "optionalDependencies": {
     "sharp": "^0.35.6"
-  }
+  },
+  "license": "UNLICENSED"
 }
