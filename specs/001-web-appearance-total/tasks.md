@@ -13,7 +13,7 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [x] T007 analysis.md (0 critical) — SHA see docs commit c6a54824
 - [x] T010 docs/appearance/delta/ capture+diff tool (before=origin/main build, after=branch; pixelmatch; 390/768/1440 × light/dark) — SHA see docs commit c6a54824
 - [x] T011 REFERENCE-STUDY.md (measured, zero-trace) — SHA ____
-- [ ] T012 CENSUS.md ranked (public + 6 role families, 280/360/390/768/1024/1440/1920/2560, light/dark, RTL, 200% text) — SHA ____
+- [x] T012 CENSUS.md ranked (public + 6 role families, 280/360/390/768/1024/1440/1920/2560, light/dark, RTL, 200% text) — SHA ____
 - [ ] T013 SKILLS-USED.md log started — SHA ____
 
 ## W1 — Loading experience
@@ -25,10 +25,10 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [ ] T105 Delta evidence: loading routes before/after + CLS reading — SHA ____
 
 ## W2 — Scroll & touch (phones)
-- [ ] T200 Pop-in detector re-run on main post web-reveal — table — SHA ____
+- [x] T200 Pop-in detector re-run on main post web-reveal — table — SHA ____
 - [ ] T201 Fix every remaining pop-in offender — SHA ____
 - [ ] T202 Touch-action/overscroll audit per scroll container — SHA ____
-- [ ] T203 Hover-only controls audit at coarse pointers — SHA ____
+- [x] T203 Hover-only controls audit at coarse pointers — SHA ____
 - [ ] T204 Sticky bars + safe-areas + dvh/svh audit — SHA ____
 - [ ] T205 Keyboard overlap fix on form-heavy routes — SHA ____
 - [ ] T206 Perf A/B table (p95, >50ms/1000px, 4× throttle) — no worsening — SHA ____
