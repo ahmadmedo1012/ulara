@@ -17,14 +17,14 @@
 
 Baseline = current origin/main `29c8f9e`. Evidence run URLs recorded in `apps/mobile/docs/world-class/PHASES.md`.
 
-- [ ] **A0-01** [US1] Constitution addendum + spec (+clarifications) + plan + research + checklists + OWNER-ONLY written and pushed (`specs/002-app-world-class/**`).
-- [ ] **A0-02** [US1] BENCHMARK-2.md — source-cited study committed at `apps/mobile/docs/world-class/BENCHMARK-2.md`.
-- [ ] **A0-03** [US4][P] CENSUS.md — 134-screen route census + gap ranking per group at `apps/mobile/docs/world-class/CENSUS.md`.
-- [ ] **A0-04** [US1] Baseline capture matrix dispatched on branch ref (`mobile-capture-r366.yml matrix_set=quick`, run 47545940771) — sheets land as artifacts.
-- [ ] **A0-05** [US1] Baseline QA APK dispatched (`android-apk.yml lane=qa`, run 47545945236) — artifact + summary = size baseline.
-- [ ] **A0-06** [US1] Baseline unsigned IPA dispatched (`build-ios-sidestore.yml`, run 47545949287) — iOS build proven on branch ref.
+- [x] **A0-01** [US1] Constitution addendum + spec (+clarifications) + plan + research + checklists + OWNER-ONLY written and pushed (`specs/002-app-world-class/**`). — evidence: SHA 9c91b1d
+- [x] **A0-02** [US1] BENCHMARK-2.md — source-cited study committed at `apps/mobile/docs/world-class/BENCHMARK-2.md`. — evidence: SHA 9c91b1d
+- [x] **A0-03** [US4][P] CENSUS.md — 134-screen route census + gap ranking per group at `apps/mobile/docs/world-class/CENSUS.md`. — evidence: SHA 9c91b1d
+- [x] **A0-04** [US1] Baseline capture matrix dispatched on branch ref (`mobile-capture-r366.yml matrix_set=quick`, run 47545940771) — sheets land as artifacts. — evidence: dispatched — run https://github.com/ahmadmedo1012/ulara/actions/runs/47545940771
+- [x] **A0-05** [US1] Baseline QA APK dispatched (`android-apk.yml lane=qa`, run 47545945236) — artifact + summary = size baseline. — evidence: dispatched — run https://github.com/ahmadmedo1012/ulara/actions/runs/47545945236
+- [x] **A0-06** [US1] Baseline unsigned IPA dispatched (`build-ios-sidestore.yml`, run 47545949287) — iOS build proven on branch ref. — evidence: dispatched — run https://github.com/ahmadmedo1012/ulara/actions/runs/47545949287
 - [ ] **A0-07** [US1][P] Baseline numbers recorded (cold start `cold-start-<device>.txt`, JS bundle bytes, APK/IPA bytes, CI minutes) into `apps/mobile/docs/world-class/PHASES.md` A0 table.
-- [ ] **A0-08** [US1] SKILLS-USED.md ledger opened at `apps/mobile/docs/world-class/SKILLS-USED.md` (skill × surface → output file).
+- [x] **A0-08** [US1] SKILLS-USED.md ledger opened at `apps/mobile/docs/world-class/SKILLS-USED.md` (skill × surface → output file). — evidence: SHA 9c91b1d
 
 ## Phase A1 — Build pipeline excellence (Actions: Android + iOS)
 
