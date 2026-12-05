@@ -81,3 +81,4 @@ Dynamic-Type row is the 200% text cell (web equivalent).
 | data-viz (r395) | «rtl arabic dashboard charts numerals» (product, --rtl all) | no database match found (recorded honestly); fell back to the repo's own RTL laws (routes/ar numerals/bidi isolation in utils/numbers) | — |
 
 ui-ux-pro-max pre-delivery checklist (data-viz lane): both themes ✓ (token cascade + ChartFrame remount key), sticky bars n/a (chart cards), 4/8 spacing ✓ (sp tokens only), decorative svg aria-hidden ✓ (role="presentation"), meaningful labels ✓ (sr data tables), form fields n/a.
+| paper kit (r395) | «arabic print document hierarchy certificate» (typography) | Arabic-first font pairing confirmed (Baloo Bhaijaan 2 display + Readex Pro body already the house pair); editorial-hierarchy rule applied to the certificate (title → recipient → rule → body → foot) | serif/magazine faces rejected (off-identity) |
