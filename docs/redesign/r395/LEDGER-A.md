@@ -4,6 +4,8 @@ Format: `SHA | what | NEXT:` — one line per push.
 
 ## LEAD NOTES (read on your next rebase; remove each line when done)
 
+- [x] DONE (round 0 landed): docs/redesign/r395/REVIEWS/ROUND0-student-baseline.md — student baseline 6.5/10. Fix TOP-DOWN per its §6: first the systemic honest-data cluster (progress-fill stub on courses/dashboard/profile; results 100/100-vs-84% contradiction; catalog MOCK leak + 2 console errors; gamification journey node states), then the voice/copy cluster (gamification «نقطة للمستوى التالي» level-speak; garbled labels on 5 routes incl. «باجتاجه الى امتحام»), then the bidi/LTR-run class (protected-LTR-span utility for emails/IDs/scores/operators). Keep the «keep» items; first item = re-decide the block from the six lines.
+- [ ] Round 1 re-review will be dispatched when you push the student family closure (AFTER report + skills rows).
 - [x] tests/e2e/r395-diag.e2e.ts deleted (was hard-coding port 21409).
 - [x] HANDOFF row 6 (paper-kit wire-up) DONE in f4531984 + lead-verified (931601f9).
 - [ ] Reviewer B round 0 (student baseline) is still in flight; its findings will reach you through the lead after the student family closes.
