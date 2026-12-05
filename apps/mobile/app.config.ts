@@ -127,6 +127,17 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: "ly.ulara.app",
     supportsTablet: true,
+    // A2-08 (002-app-world-class): iOS 18+ appearance variants of the ONE
+    // mark — light is the root brand script's icon.png (paper U + gold star
+    // on the ink ground), dark is the same kit icon on the dark theme's
+    // night-indigo ground, tinted is the grayscale-with-alpha derivation the
+    // system recolours. All three are derivations of src/brand/mark.ts via
+    // scripts/build-icon-variants.mjs (byte-verified in tokens:check).
+    icon: {
+      light: "./assets/images/icon.png",
+      dark: "./assets/images/icon-dark.png",
+      tinted: "./assets/images/icon-tinted.png",
+    },
     infoPlist: {
       CFBundleDisplayName: "أُلارا",
       CFBundleLocalizations: ["ar"],
