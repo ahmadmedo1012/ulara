@@ -30,6 +30,8 @@ files under `apps/mobile/app/**`).
 | `src/test/target-size.test.tsx` | new route-walking touch-floor net | The brief's 44 dp claim had no instrument across the tree; now it does. |
 | `src/components/ui/pressables.test.tsx` | new | Pins the Dynamic Type fix so a future "restore the 48px pill" PR fails loudly. |
 | `src/components/ui/states.test.tsx` | +4 cases | Pins the announcement layer. |
+| `src/test/route-harness.tsx` | new — the shared route discovery + signed-in mount (used by the label and touch-floor nets) | jscpd flagged the duplicated scaffolding when the second net landed (242 → 244 duplicate blocks); one harness is the honest fix, not a ratchet bump. |
+| `src/test/a11y-labels.test.tsx` | re-keyed onto the harness (same assertions, same cases) | no coverage change |
 | `app/dev-gallery.tsx` | new dev-only primitives gallery | R3's inspection surface; guarded, unlinked, honest in production. |
 | `docs/CONTRACTS.md` rule 12, `src/design/semantic.ts` | shadow clause re-keyed to the web canon | The old text contradicted the shipped Card and `DESIGN.md`; see HANDOFF §5. |
 

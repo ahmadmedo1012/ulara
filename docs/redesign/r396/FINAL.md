@@ -73,7 +73,7 @@ names its controls and clears the touch floor.
 | tablet / foldable / landscape layouts | needs AVDs | Pixel Tablet AVD + foldable AVD; the width-class rail and panes are in `PROPOSALS.md` |
 | store assets (feature graphic, screenshot sets) | must be captured from a real running app; fabricated sets are forbidden | a committed capture script run against a device build |
 | widgets / quick actions | native targets → native project | `PROPOSALS.md` #6/#7 |
-| `scripts/deadcode/check.sh` | knip/jscpd/dependency-cruiser are not installed in this sandbox | run in CI (`deadcode.yml`), or `npm i -g` the three pinned versions locally |
+| `scripts/deadcode/check.sh` — **red, pre-existing** | jscpd reports `242 → 244` duplicate blocks. Reproduced on a **clean `origin/main` worktree** with the pinned `jscpd.json` + jscpd 5.4.2: main alone reports 244. This branch touches no `frontend/**` file, so the regression is not ours; paying it down is frontend-seat work. The PR's `deadcode-ratchet` check therefore fails for the same reason it fails on `main`. | fix the two duplicated blocks in `frontend/src` (or re-pin after a real pay-down) |
 | R4 first-minute frame recordings, R13 two empty contact-sheet passes | device-only, as above | the r366 rig |
 
 ## 5. Honest self-assessment against section 10 of the brief
@@ -81,7 +81,9 @@ names its controls and clears the touch floor.
 - Branch cut from the current `origin/main`, one PR open to `main`, not merged:
   **yes**.
 - Local gate ladder green on the head; zero-trace PASS; bundle ≤ 8 MB:
-  **yes** (deadcode gate could not run — stated).
+  **yes** — except `scripts/deadcode/check.sh`, which is **red on `origin/main`
+  itself** (jscpd 242→244, reproduced on a clean main worktree) and therefore
+  red here for a reason this branch did not cause.
 - Every route in the LEDGER migrated or proven-at-standard **N/N**:
   **yes by the four route nets** (134/134); this is a proof-by-instrument, not
   a per-screen device walk, and is stated as such everywhere it appears.
