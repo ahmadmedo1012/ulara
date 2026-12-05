@@ -343,8 +343,14 @@ function GuestRoute() {
   const memberships = useAuthStore((s) => s.memberships);
   const currentInstitution = useAuthStore((s) => s.currentInstitution);
   /* R323 §A2 foreman integration: the boot Splash owns this window
-   * (see HomeRedirect) — null, never a second branded surface. */
-  if (!isHydrated) return null;
+   * (see HomeRedirect) — null, never a second branded surface.
+   * r397 (W1): the W0 loading capture caught ~2s of BLANK paper on the
+   * public routes during a cold chunk load — `null` here paints nothing
+   * while the route chunk is still travelling, because this layout sits
+   * above the root Suspense boundary (nothing suspends, nothing shows).
+   * The branded placeholder owns the window instead: one branded
+   * surface, zero layout flash, the component's declared purpose. */
+  if (!isHydrated) return <HydrationSplash />;
   /* the mid-selection carve-out: multi-membership + no context = the
    * chooser is (or is about to be) mounted — the sheet stays. */
   const selectionPending =
@@ -431,7 +437,17 @@ function CollegesLayout() {
  * at a time by construction (the seat is a single variable). */
 function BootAwareFallback() {
   const snap = useLoaderState();
-  if (snap.fullscreen !== null) return null;
+  if (snap.fullscreen !== null) {
+    /* r397 (W1): the seat's fullscreen layer draws the brand only when it
+       is actually mounted ABOVE this boundary. On the public/guest routes
+       the orchestrator sits INSIDE the suspended subtree — a held seat
+       with no layer element in the DOM meant the fallback rendered
+       nothing and the W0 loading capture caught ~2s of blank paper on a
+       cold chunk load. One branded surface at a time stays true: when the
+       layer exists it owns the screen (we render null); when it does not,
+       the branded placeholder owns it. */
+    if (typeof document !== 'undefined' && document.querySelector('[data-fullscreen-layer]')) return null;
+  }
   return <HydrationSplash />;
 }
 
