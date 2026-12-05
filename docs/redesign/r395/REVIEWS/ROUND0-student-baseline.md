@@ -1,0 +1,71 @@
+# ROUND 0 — Student family baseline review (sub-agent B, r395)
+
+Reviewer: sub-agent B (independent reviewer + UX walker), re-spawned run — captures from
+`/tmp/r395-reviews/round0/student/` (109 PNGs: 27 routes × desktop 1440×900 × light/dark,
+24 routes × phone 390×844 × light/dark). Rubric: `oil-ui/references/reviewer-manual.md`
+(verify-against-identity, evidence-only) + `better-interface` (ranked report) +
+`DESIGN.md` (r369 identity + r374 voice + r376 measure + r393 craft laws).
+
+Laws judged against: warm paper ground, indigo ink #1E1A3C, ONE amber signal #F29A1F,
+royal only info/links, Baloo Bhaijaan 2 + Readex Pro, 22px radii, academic calm,
+mascot only empty/error, AA both themes, 44px targets, no horizontal scroll at 280,
+honest data.
+
+## 1. SCORE — current student family: **7 / 10**
+
+Anchoring: direction is real and recognisably Ulara (warm paper, indigo ink, amber held
+back to the one mastery-points chip, 22px cards, calm academic voice — no game vocabulary
+observed anywhere in the 27 routes). Main flows render with no overlap/clipping of primary
+content and dark parity is genuinely maintained. It is held at 7, not 8, by: (a) a repeated
+**progress-fill rendering weakness** that makes 62–100% progress read as near-empty (honesty
++ hierarchy), (b) **unlabeled/ambiguous stat copy** on the courses page, (c) small clipped
+micro-text artifacts at the phone edges, (d) composition that reads as competent admin
+template rather than the strongest version of this product.
+距离 8: fill/contrast + copy fixes plus one clearly-owned composition moment per screen
+(currently every screen is heading → stats → card stack in the same rhythm).
+
+## 2. Ranked gap list (worst first)
+
+| # | Route · viewport · theme | What I see | Rubric lens | Fix direction | P |
+|---|---|---|---|---|---|
+| 1 | `/student/courses` · desktop + (assume phone, verify) · light + dark | Course rows show progress % labels 62% and 100% but the track renders as a hairline with only a small tick visible near the start; a 100% row looks empty | honest data + states | Render the fill as an actual filled span of the track (token ink, ≥3:1 vs ground) so 100% reads full at a glance | **P1** |
+| 2 | `/student/dashboard` · phone 390 · light + dark | Thin strips of clipped micro-text at the very top edge (above the topbar) and bottom edge of the viewport — glyph fragments unreadable | clipping | Identify the element (likely a clipped toast/marquee) and seat it fully inside the viewport or remove it | **P1** |
+| 3 | `/student/courses` · desktop light/dark | Fourth stat label reads «باجتاجه الى امتحام» — ambiguous/broken phrasing (expected «الإجازة إلى الامتحان»-family copy); a stat label the user cannot parse defeats the stat | Arabic typography / writing | Verify the copy seat in code; rewrite as a known academic unit phrase | **P1** |
+| 4 | `/student/dashboard` · desktop light/dark | Semester week rail: «أسبوع 16/16» marker present but the 16/16 track fill is barely distinguishable from the empty track; also the lone `45%` tick label sits at the far edge with no partner labels — unclear what it measures | rhythm + honest data | Fill the 16/16 track and either label the mid-semester position or drop the orphan % | **P2** |
+| 5 | `/student/dashboard` · phone · light/dark | Metrics grid: 4 stats flow in 2-col rhythm, then 58% lands alone, bottom-right, misaligned with the grid above — ragged ending | alignment / rhythm | Keep the grid consistent to the bottom (2-col or a full-width last row) | **P2** |
+| 6 | `/student/dashboard` · phone · light/dark | Timetable row: empty day columns (2,3,4) occupy most of the width while today's column content (CS-201/CS-310) is squeezed into narrow cells wrapping «CS-310 11:00–12:30» onto 2–3 lines | density / large+small screens | On narrow screens collapse empty day columns; give today's column the width | **P2** |
+
+(reserved — later batches append here)
+
+## 3. UX walk (dashboard → courses → …) — from static captures
+
+Evidence boundary: the capture set has **no course-detail or lecture-player route**, so the
+walk stops at what exists: dashboard → courses → catalog → results/online-exams.
+
+- **Dashboard**: entry state is strong — greeting, week position, today's classes, current
+  assignment with a primary «متابعة» action visible without scroll (desktop). Friction:
+  the primary «متابعة» continues «مقدمة في الخوارزميات» but the same card's chart + slide
+  counter push the button to mid-card; on phone the button is far from the lecture title
+  (title top, button bottom of card) — related elements separated.
+- **Courses**: clear filter chips (الكل/قيد التقدم/مكتملة) and a single CTA per row («تابع»).
+  Friction: the two courses are also reachable only via this page; the row itself is not
+  visibly a link target beyond the small «تابع» pill (44px target ok, but hit-area
+  ambiguity). Stat row friction: see gap #3 — unreadable label.
+- **Course detail / lecture player**: NOT CAPTURED — cannot verify the core learning loop.
+  Flagged as the walk's biggest hole (P1 evidence gap for the round owner to capture).
+- **Assignment → results**: results page reviewed in a later batch (will append).
+
+## 4. Instrument sweep numbers
+
+`/tmp/r395-reviews/round0/*.json` sweep report **not found** and no
+`docs/redesign/r376/sweep-report.json` in this worktree — sweep numbers (P0/P1 counts,
+CLS, DENSITY_CROWDING) are **NOT AVAILABLE** for this review. Note: the probe manifest
+records `errors: 2` on all four `/student/catalog` captures (console errors) — catalog
+ships with a console error in both themes; P1 for the round owner to reproduce.
+
+## 5. Evidence index (never commit the PNGs)
+
+- Baseline PNGs: `/tmp/r395-reviews/round0/student/` (108 captures + `manifest.json`)
+- Probe: `/tmp/r395-reviews/probe-round0.mjs` · logs: `/tmp/r395-reviews/preview-53B1.log`
+- Fixtures: `/tmp/r395-reviews/fixtures-bundle.mjs`, `/tmp/r395-reviews/api-fixtures-bundle.mjs`
+- Worktree: `/home/rh2011/wt/r395-B` (branch `wip/r395-B`)
