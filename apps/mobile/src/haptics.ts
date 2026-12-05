@@ -10,7 +10,7 @@
  *     ride AsyncStorage in this app (the `ula-mobile-*` family — see
  *     auth/session.ts; SecureStore is for secrets only, per
  *     lib/tokenStorage.ts / lib/biometric.tsx). Default ON; a missing or
- *     unreadable value never disables feedback.
+ *     unreadable value never disables feedback (only a stored "0" does).
  *  2. ANTI-SPAM — a global 60ms floor between ANY two feedbacks, plus a
  *     per-kind cooldown (selection 150ms … impact:heavy 200ms, notify
  *     250ms). Blocked attempts do NOT re-stamp the window — spam during
@@ -83,7 +83,7 @@ const ANDROID_NOTIFY_IMPACT: Record<HapticNotification, HapticImpact> = {
 
 /* ── module state (single instance; tests reset via __hapticsInternals) ── */
 
-let enabled = false; // r375: OFF by default — a stored "1" (the user turned it on) is the only way to ON
+let enabled = true; // PROPOSED default (pending owner answer): ON, like the benchmark apps; only a stored "0" (the user opted out) turns it OFF. Reversible: flip this default + the hydrate rule.
 let explicitSet = false; // a setEnabled() beat an in-flight hydrate read
 let hydratePromise: Promise<void> | null = null;
 let lastFireAt = Number.NEGATIVE_INFINITY;
@@ -127,7 +127,7 @@ export function hydrate(): Promise<void> {
       const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
       // setEnabled() won the race — its own write is already in storage.
       if (explicitSet) return;
-      enabled = stored === "1";
+      enabled = stored !== "0";
     })();
   }
   return hydratePromise;
@@ -164,7 +164,7 @@ export const haptics = {
     explicitSet = true;
     enabled = v;
     // Repo pattern (session.ts): fire-and-forget; a storage failure must
-    // never break the flow that toggled — worst case it re-defaults OFF.
+    // never break the flow that toggled — worst case the opt-out is forgotten on next launch.
     AsyncStorage.setItem(STORAGE_KEY, v ? "1" : "0").catch(() => undefined);
   },
 
@@ -197,7 +197,7 @@ export const __hapticsInternals = {
   },
   /** Restore first-import state: gate, race flag, throttle window, seams. */
   reset(): void {
-    enabled = false;
+    enabled = true;
     explicitSet = false;
     hydratePromise = null;
     lastFireAt = Number.NEGATIVE_INFINITY;

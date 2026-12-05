@@ -56,10 +56,21 @@ beforeEach(async () => {
 /* ── 1. the toggle gate ──────────────────────────────────────────────── */
 
 describe("haptics — toggle gate", () => {
-  it("defaults OFF and stays OFF when storage is empty (r375)", async () => {
+  it("defaults ON and stays ON when storage is empty (proposed default, pending owner answer)", async () => {
     __hapticsInternals.reset();
     __hapticsInternals.setPlatform("ios");
-    expect(haptics.isEnabled()).toBe(false);
+    expect(haptics.isEnabled()).toBe(true);
+    await haptics.hydrate();
+    expect(haptics.isEnabled()).toBe(true);
+    haptics.selection();
+    await flush();
+    expect(mockSelection).toHaveBeenCalledTimes(1);
+  });
+
+  it("opt-out is kept: a stored '0' hydrates OFF and nothing fires", async () => {
+    __hapticsInternals.reset();
+    __hapticsInternals.setPlatform("ios");
+    await AsyncStorage.setItem(STORAGE_KEY, "0");
     await haptics.hydrate();
     expect(haptics.isEnabled()).toBe(false);
     haptics.selection();
@@ -119,12 +130,12 @@ describe("haptics — persistence", () => {
     expect(haptics.isEnabled()).toBe(true);
   });
 
-  it("a failing storage read keeps the default (OFF)", async () => {
+  it("a failing storage read keeps the default (ON)", async () => {
     __hapticsInternals.reset();
     __hapticsInternals.setPlatform("ios");
     storageGet.mockImplementationOnce(() => Promise.reject(new Error("disk gone")));
     await haptics.hydrate();
-    expect(haptics.isEnabled()).toBe(false);
+    expect(haptics.isEnabled()).toBe(true);
   });
 
   it("a setEnabled during an in-flight hydrate wins the race", async () => {
