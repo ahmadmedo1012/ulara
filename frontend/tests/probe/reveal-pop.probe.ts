@@ -115,7 +115,7 @@ for (const width of WIDTHS) {
           const fr: number[] = p.frames.slice().sort((a: number, b: number) => a - b);
           const p95 = fr[Math.floor(fr.length * 0.95)] ?? 0;
           const over50 = fr.filter((x) => x > 50).length;
-          const isPop = (st: string) => { const [o, ty] = st.split('|'); return +o < 0.9 || Math.abs(+ty) >= 3; };
+          const isPop = (st: string) => { const [o = '1', ty = '0'] = st.split('|'); return +o < 0.9 || Math.abs(+ty) >= 3; };
           const pops: any[] = []; const hiddenAtEnd: any[] = []; const midScroll = { changed: 0 };
           for (const rec of p.samples.values()) {
             for (const e of rec.log.slice(1)) {
