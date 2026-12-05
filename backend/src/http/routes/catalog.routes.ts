@@ -10,7 +10,7 @@ import {
   ensureOrgUnitForDepartment,
   ensureOrgUnitForFaculty,
 } from '../../modules/r352/org-units.service.js';
-import { paginationSchema, buildMeta } from '../../lib/pagination.js';
+import { paginationSchema, cursorPaginationSchema, buildMeta, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
@@ -460,9 +460,9 @@ export function postFeedItem(row: PostFeedRow): Omit<PostFeedRow, 'reactions'> &
   return { ...post, viewerReacted: _viewerRows.length > 0 };
 }
 
-router.get('/posts', validate(paginationSchema, 'query'), async (req, res, next) => {
+router.get('/posts', validate(cursorPaginationSchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, q } = req.query as unknown as { page: number; limit: number; q?: string };
+    const { page, limit, q, cursor } = req.query as unknown as { page: number; limit: number; q?: string; cursor?: string };
     // r179 (phase-5): the feed shows the caller's institution's posts
     // only — the institution filter composes with the body-text filter.
     const institutionId = await requireFeedInstitution(req.user!.id, req.user!.institutionId);
@@ -476,9 +476,8 @@ router.get('/posts', validate(paginationSchema, 'query'), async (req, res, next)
     const [data, total] = await Promise.all([
       prisma.post.findMany({
         where,
-        skip: (page - 1) * limit,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
+        ...pageWindow({ page, limit, cursor }),
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         include: {
           author: { select: { id: true, firstName: true, lastName: true, avatarColor: true, avatarInitials: true } },
           _count: { select: { comments: true, reactions: true } },
@@ -488,7 +487,8 @@ router.get('/posts', validate(paginationSchema, 'query'), async (req, res, next)
       }),
       prisma.post.count({ where }),
     ]);
-    res.json({ data: data.map(postFeedItem), meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows.map(postFeedItem), meta: paged.meta });
   } catch (e) {
     next(e);
   }
