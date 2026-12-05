@@ -1,0 +1,41 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# shots-calendar-size.yaml — the student calendar at the size-density
+# extremes (320x568 / 360x640 × font 1.0 / 2.0). Replaces the old
+# shots-size + raw deep link + fixed sleep, which capture run 47528264333
+# showed shooting the institution picker (320-f1.0) and the launcher's ANR
+# dialog (the other three) instead of the calendar.
+# The flow: relaunch (session kept) → dismiss the launcher-ANR dialog
+# before AND after the app is up → pick the workspace if the picker shows
+# → wait for the student dashboard → open the calendar by deep link →
+# wait for the calendar's own title → shoot. The shot is only taken when
+# the calendar is actually on screen; otherwise the flow fails loudly.
+# ENV: SHOT (the screenshot name suffix).
+# ═══════════════════════════════════════════════════════════════════════════
+name: shots-calendar-size (the calendar at a size/font combo, verified on screen)
+appId: ly.ulara.app
+---
+- launchApp:
+    appId: ly.ulara.app
+    clearState: false
+- tapOn:
+    text: "Wait"
+    optional: true
+- tapOn:
+    text: "مساحة عمل أُلارا التجريبية"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: "أرقامك هذا الفصل"
+    timeout: 60000
+- tapOn:
+    text: "Wait"
+    optional: true
+- openLink: "ulara://student/calendar"
+- tapOn:
+    text: "Wait"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: "التقويم"
+    timeout: 30000
+- takeScreenshot: "CALENDAR-${SHOT}"

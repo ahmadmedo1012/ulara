@@ -9,7 +9,7 @@
 | change | rig proof | status |
 |---|---|---|
 | side rail (>= 840 dp) | the landscape combo now logs in all 5 roles on phone and tablet; the rail mounts in every role layout and only landscape reaches `expanded` | COVERED |
-| 48 dp targets, 320 dp overflow | the phone leg shoots HOME + student/calendar at 320 and 360 wide, font 1.0 and 2.0 | COVERED |
+| 48 dp targets, 320 dp overflow | the phone leg shoots HOME + student calendar (verified on screen by shots-calendar-size.yaml) at 320 and 360 wide, font 1.0 and 2.0 | COVERED |
 | onboarding copy/a11y | the tour's 4 steps are captured at 320/360 × font 1.0/2.0 pre-completion (student) + once at native size | PARTIAL: the OWNER role-aware step 2 is still uncaptured — only the student fixture owes the tour (test-accounts.ts); an owner variant needs a seed/fixture change, out of this patch's scope |
 | heading leading (1.35 floor) | needs a font-2.0 look at h1/display screens | review the font-2.0 sheets for: auth-facade, onboarding step 1 (now at 4 size/font combos), student dashboard hero |
 

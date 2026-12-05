@@ -91,8 +91,8 @@ case "$SET" in
     # 1.0/2.0, portrait locked (a minimum-WIDTH audit — the old single
     # 320 pass inherited the landscape combo's rotation lock). The
     # session persists from the combo legs; the lightweight shots-size
-    # flow relaunches and waits for the dashboard, then a deep link takes
-    # the calendar shot.
+    # flow relaunches and waits for the dashboard, then shots-calendar-size
+    # opens the calendar and shoots it only once it is verified on screen.
     for SIZE in 320x568 360x640; do
       for FONT in 1.0 2.0; do
         TAGSIZE="$DEVICE-${SIZE%x*}-f$FONT"
@@ -100,15 +100,17 @@ case "$SET" in
         adb shell settings put system font_scale "$FONT" >/dev/null 2>&1
         adb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1 || true
         adb shell settings put system user_rotation 0 >/dev/null 2>&1 || true
-        adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true; sleep 3
+        # the density/font change makes the launcher ANR: give it room,
+        # clear system dialogs, then let the flow dismiss any leftover
+        # "Wait" dialog itself (before and after the app is up)
+        adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true; sleep 8
         adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
-        adb shell input keyevent 4 >/dev/null 2>&1 || true; sleep 2
-        "$MAESTRO" test apps/mobile/.maestro/shots-size.yaml -e SHOT="$TAGSIZE" || true
-        adb shell am start -W -a android.intent.action.VIEW -d "ulara://student/calendar" >/dev/null 2>&1 </dev/null
-        sleep "${DEEPLINK_WAIT:-4}"
-        mkdir -p "shots/$TAGSIZE/STUDENT"
-        adb exec-out screencap -p > "shots/$TAGSIZE/STUDENT/calendar.png" 2>/dev/null
-        echo "captured STUDENT/calendar ($TAGSIZE)"
+        "$MAESTRO" test apps/mobile/.maestro/shots-size.yaml -e SHOT="$TAGSIZE" \
+          || echo "::warning::home size shot failed ($TAGSIZE)"
+        # the calendar: navigated AND verified on screen by the flow (no
+        # raw deep link + fixed sleep + blind screencap)
+        "$MAESTRO" test apps/mobile/.maestro/shots-calendar-size.yaml -e SHOT="$TAGSIZE" \
+          || echo "::warning::calendar size shot failed ($TAGSIZE) — not on screen, no evidence taken"
       done
     done
     adb shell wm size reset >/dev/null 2>&1 || true
