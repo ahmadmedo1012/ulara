@@ -199,3 +199,4 @@ android-smoke-prebuilt-forensics/
 # r385 detector/census runs are local-only artifacts
 docs/redesign/r385/evidence/
 docs/redesign/r385/evidence-full/
+__pycache__/
