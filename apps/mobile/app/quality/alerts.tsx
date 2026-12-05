@@ -7,13 +7,14 @@ import { useQuery } from "@tanstack/react-query";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { T } from "@/components/ui/text";
 import { Badge } from "@/components/ui/surfaces";
-import { RowList, LedgerRow, StatLine } from "@/components/ui/data";
+import { RowList, LedgerRow, StatLine, usePagedList } from "@/components/ui/data";
+import { Button } from "@/components/ui/pressables";
 import { Segmented } from "@/components/ui/fields";
 import { SkeletonList, EmptyState, ErrorState } from "@/components/ui/states";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
 import { contentColumn } from "@/design/layout";
-import { qualityApi } from "@/api/quality";
+import { qualityApi, type QualityAlertRow } from "@/api/quality";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { fromNow, latn } from "@/lib/format";
 import { NotificationsScreen } from "@/features/notifications/NotificationsScreen";
@@ -23,6 +24,8 @@ import {
   numOf,
   type QualityAlertsPayload,
 } from "@/features/governance/components";
+
+const BOARD_LIMIT = 20;
 
 /**
  * Pushed: /quality/alerts — the quality bell target: BOTH boards in one
@@ -61,19 +64,28 @@ export default function QualityAlerts() {
 
 function BoardBranch() {
   const scope = useInstitutionScope();
-  const alerts = useQuery({
+  // Counts over ALL alerts come from the default answer (shared cache key with
+  // the quality tabs); the rows walk the cursor so nothing past 20 is hidden.
+  const summary = useQuery({
     queryKey: ["quality", "alerts", scope],
     queryFn: async () => (await qualityApi.alerts()) as QualityAlertsPayload | QualityAlertsPayload["alerts"],
     staleTime: 60_000,
   });
+  const list = usePagedList<QualityAlertRow>({
+    queryKey: ["quality", "alerts", "board", BOARD_LIMIT, scope],
+    fetchPage: () => qualityApi.alertsPage("", BOARD_LIMIT),
+    fetchCursor: (cursor) => qualityApi.alertsPage(cursor, BOARD_LIMIT),
+    limit: BOARD_LIMIT,
+  });
 
-  const payload: QualityAlertsPayload = Array.isArray(alerts.data)
-    ? { alerts: alerts.data, counts: null }
-    : ((alerts.data as QualityAlertsPayload) ?? {});
-  const rows = payload.alerts ?? [];
+  const payload: QualityAlertsPayload = Array.isArray(summary.data)
+    ? { alerts: summary.data, counts: null }
+    : ((summary.data as QualityAlertsPayload) ?? {});
+  const rows = list.items;
   const critical = numOf(payload.counts?.critical) ?? rows.filter((a) => a.severity === "critical").length;
   const warning = numOf(payload.counts?.warning) ?? rows.filter((a) => a.severity === "warning").length;
   const info = numOf(payload.counts?.info) ?? rows.filter((a) => a.severity === "info").length;
+  const allTotal = Math.max(list.total, numOf(payload.counts?.total) ?? 0);
 
   return (
     <ScrollView
@@ -89,10 +101,10 @@ function BoardBranch() {
         contentColumn,
       ]}
     >
-      {alerts.isLoading ? (
+      {list.isLoading ? (
         <SkeletonList rows={4} />
-      ) : alerts.isError ? (
-        <ErrorState message={humanizeError(alerts.error)} onRetry={() => alerts.refetch()} />
+      ) : list.isError && rows.length === 0 ? (
+        <ErrorState message={humanizeError(list.query.error)} onRetry={list.refetch} />
       ) : rows.length === 0 ? (
         <EmptyState
           title="لا توجد تنبيهات حالياً"
@@ -129,9 +141,18 @@ function BoardBranch() {
               </LedgerRow>
             ))}
           </RowList>
-          {rows.length >= 20 ? (
+          {list.loadMoreError ? (
+            <ErrorState compact message={list.loadMoreError} onRetry={list.retryLoadMore} />
+          ) : list.hasNextPage ? (
+            <Button
+              label={list.isFetchingNextPage ? "جارٍ التحميل…" : `تحميل المزيد (${latn(rows.length)} من ${latn(allTotal)})`}
+              kind="ghost"
+              loading={list.isFetchingNextPage}
+              onPress={list.onEndReached}
+            />
+          ) : rows.length >= BOARD_LIMIT && allTotal > rows.length ? (
             <T variant="xs" color="faint">
-              تُعرض أول {latn(20)} تنبيهًا — حدّ الخادم لهذا اللوح.
+              تُعرض أول {latn(rows.length)} تنبيهًا — حدّ الخادم لهذا اللوح.
             </T>
           ) : null}
         </>
