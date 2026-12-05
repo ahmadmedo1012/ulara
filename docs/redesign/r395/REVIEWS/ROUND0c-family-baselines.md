@@ -117,3 +117,48 @@ AdminPages.tsx: «كليتان»/«تسجيلان»/«5,231 تسجيلاً» are
 honesty; emails render in clean protected spans (student@zu.edu.ly). No fake
 zeros, no game vocabulary, no mock leaks.
 
+
+---
+
+## FAMILY 3 — QUALITY (`/quality/**`, 10 routes × 4 = 40 shots)
+
+Viewed: desktop light+dark dashboard, reports; phone light dashboard.
+
+**SCORE: 7.0/10**
+
+Top-5 gaps (ranked):
+
+1. **P1 · percent bidi inside Arabic prose (notice cards)** — quality
+   dashboard, desk light AND phone light: «ينزل إلى 68% خلال أسبوعين» and
+   «تشابهاً 61% بين ورقتّين» render the percent glyph detached to the left of
+   the digits mid-sentence. These are inline sentences, so the protected-span
+   helper must wrap the `<number><%>` unit inside the prose, not just table
+   cells. Same law as round-0 #42 — worst instance of it found in round 0c.
+2. **P1 · dashboard second band is dead whitespace** — desk 1440 light+dark:
+   below the stats strip the left column holds only three floating link rows
+   (النشاط الأسبوعي / تفصيل المؤشرات / توزيع الحضور) with the rest of the band
+   empty; on phone the same three links land at the bottom as a plain list.
+   Either mount the referenced panels (the links point at real sections) or
+   restructure the band; right now half the first screen is air.
+3. **P2 · reports page is a bare link list + honest stub** —
+   `/quality/reports` = «اللوحات الحية» (4 rows) + one export card stating
+   «قيد التطوير». The stub disclosure is honest (good), but visually the card
+   is a near-empty beige strip; give it a disabled-state affordance so the
+   page's second block reads as designed emptiness, not a broken render.
+4. **P2 · «قراءة فقط» mode chip duplication** — the hero chip cluster
+   (تقارير الجودة / تنبيهات الجودة / قراءة فقط) mirrors sidebar entries;
+   on phone it pushes the hero meta down. Consider folding the mode chips
+   into the page header on ≤390.
+5. **P3 · dark parity otherwise solid** — dark dashboard mirrors light with
+   correct amber accents and the ONE-royal state chips; no token drift found
+   in the viewed shots.
+
+First-screen-is-work-area: **PASS (thin)** — dashboard opens with real
+cross-referenced stats + live alert cards; reports opens with the live-panel
+links. No slogans, but gap 2 costs it half a screen.
+
+Honest-data scan: strong. Numbers reconcile with the admin family (1,042
+طلاب، 137 هيئة، 486 مقررات، 5,231 تسجيلاً) — one shared corpus, no contradicting
+totals. Two alert notices carry real remediation context (265 يوماً, CS-310).
+No game vocabulary; «قراءة فقط» role honesty is exactly right.
+
