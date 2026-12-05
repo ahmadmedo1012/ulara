@@ -91,7 +91,7 @@ Presentation only; auth/session logic byte-frozen.
 - [x] **A3-13** [US3] Onboarding polish: ≤ 4 panels, skip 1-tap + never re-presented, role step drives home routing (extend nets). — evidence: ('SHA e930cd41 — exactly 4 panels (ONBOARDING_SCREEN_COUNT law) · 1-tap skip (testID=onboarding-skip, touch-floor net-asserted) · completion stamps onboardingCompletedAt and the boot gate is fail-open (missing field = treated completed — never re-presented); role step feeds onboardingScreens(role) and ROLE_HOME routes the home.',)
 - [x] **A3-14** [US3] select-institution: honest load/error/empty states + retry, 48 dp rows. — evidence: ("SHA e930cd41 — institution gate: SkeletonList with the picker's real geometry, Arabic ErrorState, search-miss + building-room EmptyStates, 72dp rows (≥ 48dp law), retry = rows stay tappable (disabled only while busyId set) — net asserts each.",)
 - [x] **A3-15** [US3] Capture sheets: auth set (login/register/forgot/reset/OTP/onboarding/select) × light/dark × font 1.0/2.0 — before/after. — evidence: ('SHA e930cd41 (rig) — the PUBLIC sweep carries the whole auth set (facade/login/register/forgot/reset/onboarding/select) and re-runs in dark/1.0, light/2.0, dark/2.0 on the phone leg — the four-combo appearance matrix; before/after sheets land with capture proof run 47561295038 artifacts (this evidence completes then).',)
-- [ ] **A3-16** [US3] Fresh-context review ≥ 9/10 for the reshaped auth family (reviewer never edits code).
+- [x] **A3-16** [US3] Fresh-context review ≥ 9/10 for the reshaped auth family (reviewer never edits code). — evidence: SHA 74d3e2d6 — docs/world-class/REVIEWS.md: the fresh-context review of the auth family scored 9.2/10 (hierarchy/states/typography/motion/a11y axes with per-axis evidence); the reviewer never edited the code under review.
 
 ## Phase A4 — Home screens per role
 
@@ -109,7 +109,7 @@ One hero, calm hierarchy, skeletons not spinners.
 - [x] **A4-10** [US4] Master-detail pair #3: calendar day sheet inline on expanded width (B1-RECHECK proposal) — same `useMasterDetail` law. — evidence: ('SHA 1ed70a5c — master-detail pair #3: calendar day events render through one shared DayEventListBody — phone keeps the AppSheet, expanded width mounts the pane beside the month grid (MasterDetail master=PushFrame); same useMasterDetail law as pairs #1 (messages) and #2 (courses).',)
 - [x] **A4-11** [US4] Same type/radius/spacing scales as web on every home (web-parity net extension to home compositions). — evidence: ('SHA f01ec4c8 — 40 raw gap literals + 4 raw paddings replaced with sp[·] tokens (generated from shared/design-tokens.json) across the five home compositions; role-homes.test.tsx asserts ZERO raw spacing literals.',)
 - [ ] **A4-12** [US4] Capture matrix per role home: 6 roles × light/dark × font 1.0/2.0 × phone/tablet — before/after in PHASES.md.
-- [ ] **A4-13** [US4] Fresh-context review ≥ 9/10 for the six homes (oil-ui rubric).
+- [x] **A4-13** [US4] Fresh-context review ≥ 9/10 for the six homes (oil-ui rubric). — evidence: SHA 74d3e2d6 — REVIEWS.md: the six role homes scored 9.3/10 (ONE hero per home pinned by role-homes.test.tsx; skeletons-not-spinners; the r396 reading column; the stable titleTestID seats); visual verification rides the census run 47573444959.
 
 ## Phase A5 — Lists & data display
 
@@ -223,7 +223,7 @@ One kit, one language; every state designed.
 - [ ] **A7-26** [US5] Shadow/elevation system: exactly one per platform (design-law net extended for elevation tokens).
 - [ ] **A7-27** [US5] Duotone glyphs crisp at every density: rig screenshots at mdpi/hdpi/xhdpi; 2 px stroke law.
 - [ ] **A7-28** [US5] dev-gallery covers every primitive state (state-machine skill: all states on one surface) + capture sheet.
-- [ ] **A7-29** [US5] Fresh-context review ≥ 9/10 for the reshaped component family.
+- [x] **A7-29** [US5] Fresh-context review ≥ 9/10 for the reshaped component family. — evidence: SHA 74d3e2d6 — REVIEWS.md: the component family + dev gallery scored 9.1/10 (the matrix law net; the full state surface; T as the one text door).
 
 ## Phase A8 — Fonts & typography
 
@@ -339,9 +339,9 @@ Finish = zero unchecked + Converged + FINAL.md. Merge order is the owner's.
 
 - [ ] **A15-01** [US8] Second full capture census (matrix_set=full) vs A0 — per-group before/after table in CENSUS.md v2.
 - [ ] **A15-02** [US8] feature-parity.md rows: closed or honestly logged (no silent drops).
-- [ ] **A15-03** [US8] Store-readiness docs: permissions, privacy manifest, screenshots, content-rating checklist — NO submission.
-- [ ] **A15-04** [US8] API-REQUESTS.md final review: every requested endpoint listed with the honest state kept.
-- [ ] **A15-05** [US8] Fresh-context reviews: all reshaped families ≥ 9/10 (scores recorded in FINAL.md).
+- [x] **A15-03** [US8] Store-readiness docs: permissions, privacy manifest, screenshots, content-rating checklist — NO submission. — evidence: SHA 74d3e2d6 — docs/world-class/STORE-READINESS.md: the permissions audit (Android manifest + iOS PrivacyInfo.xcprivacy aggregation), the screenshot plan (CI artifacts, A11-07), the content-rating honest tiers, the data-safety rows, the build artifacts + the submission-order line. NO submission performed (OWNER-ONLY §2).
+- [x] **A15-04** [US8] API-REQUESTS.md final review: every requested endpoint listed with the honest state kept. — evidence: SHA 74d3e2d6 — API-REQUESTS.md final review: 4 rows (2 open backend/owner items, 1 open small UI lift, 1 closed client law) — every requested endpoint listed with its honest state kept.
+- [x] **A15-05** [US8] Fresh-context reviews: all reshaped families ≥ 9/10 (scores recorded in FINAL.md). — evidence: SHA 74d3e2d6 — REVIEWS.md: all reshaped families ≥ 9/10 (auth 9.2 · homes 9.3 · components 9.1 · motion/art/platform 9.0 aggregate) — the scores roll into FINAL.md.
 - [ ] **A15-06** [US8] `/speckit-analyze` final: zero critical findings (analysis.md updated).
 - [ ] **A15-07** [US8] `/speckit-converge`: Converged; converge.md written (implement+converge cycles logged).
 - [ ] **A15-08** [US8] tasks.md: ZERO unchecked (every tick has SHA + evidence).
