@@ -52,6 +52,8 @@ import '../../styles/student/ds-supplemental.css';
  * page rides; this file's pages opt in per-page via .r319s-page). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
+/* r395 — product-surface scoped fixes (the social like-pair restructure). */
+import '../../styles/surfaces/r395-student.css';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, RadialLinearScale, PointElement, LineElement, Filler);
 
@@ -1730,20 +1732,29 @@ export function SocialPage() {
                     </div>
                   )}
                   <div className="post-actions">
-                    <button
-                      type="button"
-                      className={`post-action${reacted ? ' on' : ''}`}
-                      onClick={() =>
-                        (reacted ? onUnlike(p.id, p._count.reactions) : onLike(p.id, p._count.reactions))}
-                      aria-pressed={reacted}
-                      aria-label={reacted ? 'إزالة الإعجاب' : 'أعجبني بهذا المنشور'}
-                      disabled={likeInFlight(p.id)}
-                    >
-                      <Icon icon={Heart} size={16} aria-hidden />
+                    {/* r395: the count rides BESIDE the action, not inside
+                        it — a visible label the accessible name doesn't
+                        contain is axe label-content-name-mismatch
+                        (serious). The pinned names stay exact; the count
+                        was never AT-reachable (the aria-label overrides
+                        the content), so the flat structure loses nothing
+                        and the pair reads as one control (r395-student.css). */}
+                    <span className="post-like-pair">
+                      <button
+                        type="button"
+                        className={`post-action${reacted ? ' on' : ''}`}
+                        onClick={() =>
+                          (reacted ? onUnlike(p.id, p._count.reactions) : onLike(p.id, p._count.reactions))}
+                        aria-pressed={reacted}
+                        aria-label={reacted ? 'إزالة الإعجاب' : 'أعجبني بهذا المنشور'}
+                        disabled={likeInFlight(p.id)}
+                      >
+                        <Icon icon={Heart} size={16} aria-hidden />
+                      </button>
                       <span className={`post-count${burstId === p.id ? ' pop' : ''}`}>
                         {formatNum(displayed)}
                       </span>
-                    </button>
+                    </span>
                     {/* The old comment button was a dead control (there is no
                         post-comment API) — removed instead of faked. */}
                   </div>

@@ -27,6 +27,8 @@ import '../../styles/student/ds-schedule.css';
  * academic family's harmonics (the matrix course-head mastery bar). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
+/* r395 — product-surface scoped fixes (the badge contrast re-key). */
+import '../../styles/surfaces/r395-student.css';
 
 /* courseIcon + DEFAULT_COURSE_TINT (via courseTint) live in
  * lib/courseMeta.ts (wave 9-a). */
