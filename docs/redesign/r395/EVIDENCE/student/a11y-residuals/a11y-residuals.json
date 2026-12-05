@@ -1,0 +1,182 @@
+{
+ "course-detail-desk-light-R1": {
+  "focused": true,
+  "pill": {
+   "w": 231,
+   "h": 47
+  },
+  "bg": "rgb(30, 26, 60)",
+  "fg": "rgb(23, 19, 14)",
+  "fgVsPill": 1.12,
+  "topbarBg": "rgb(255, 255, 255)",
+  "pillVsTopbar": 16.56
+ },
+ "course-detail-desk-light": {
+  "stops": 31,
+  "obscuredCount": 0,
+  "obscured": []
+ },
+ "lecture-player-desk-light-R1": {
+  "focused": true,
+  "pill": {
+   "w": 231,
+   "h": 47
+  },
+  "bg": "rgb(30, 26, 60)",
+  "fg": "rgb(23, 19, 14)",
+  "fgVsPill": 1.12,
+  "topbarBg": "rgb(255, 255, 255)",
+  "pillVsTopbar": 16.56
+ },
+ "lecture-player-desk-light": {
+  "stops": 45,
+  "obscuredCount": 0,
+  "obscured": []
+ },
+ "lecture-player-desk-light-R3": {
+  "w": 71,
+  "h": 44,
+  "area44": true
+ },
+ "lecture-player-desk-light-R4": {
+  "color": "rgb(106, 97, 81)",
+  "fontSize": "13px",
+  "ground": "rgb(251, 246, 236)",
+  "contrast": 5.66
+ },
+ "course-detail-phone-light-R1": {
+  "focused": true,
+  "pill": {
+   "w": 225,
+   "h": 46
+  },
+  "bg": "rgb(30, 26, 60)",
+  "fg": "rgb(23, 19, 14)",
+  "fgVsPill": 1.12,
+  "topbarBg": "rgb(255, 255, 255)",
+  "pillVsTopbar": 16.56
+ },
+ "course-detail-phone-light": {
+  "stops": 12,
+  "obscuredCount": 0,
+  "obscured": []
+ },
+ "lecture-player-phone-light-R1": {
+  "focused": true,
+  "pill": {
+   "w": 225,
+   "h": 46
+  },
+  "bg": "rgb(30, 26, 60)",
+  "fg": "rgb(23, 19, 14)",
+  "fgVsPill": 1.12,
+  "topbarBg": "rgb(255, 255, 255)",
+  "pillVsTopbar": 16.56
+ },
+ "lecture-player-phone-light": {
+  "stops": 27,
+  "obscuredCount": 0,
+  "obscured": []
+ },
+ "lecture-player-phone-light-R3": {
+  "w": 71,
+  "h": 44,
+  "area44": true
+ },
+ "lecture-player-phone-light-R4": {
+  "color": "rgb(106, 97, 81)",
+  "fontSize": "13px",
+  "ground": "rgb(251, 246, 236)",
+  "contrast": 5.66
+ },
+ "course-detail-desk-dark-R1": {
+  "focused": true,
+  "pill": {
+   "w": 231,
+   "h": 47
+  },
+  "bg": "rgb(239, 233, 255)",
+  "fg": "rgb(23, 19, 14)",
+  "fgVsPill": 15.64,
+  "topbarBg": "rgb(30, 27, 61)",
+  "pillVsTopbar": 13.89
+ },
+ "course-detail-desk-dark": {
+  "stops": 31,
+  "obscuredCount": 0,
+  "obscured": []
+ },
+ "lecture-player-desk-dark-R1": {
+  "focused": true,
+  "pill": {
+   "w": 231,
+   "h": 47
+  },
+  "bg": "rgb(239, 233, 255)",
+  "fg": "rgb(23, 19, 14)",
+  "fgVsPill": 15.64,
+  "topbarBg": "rgb(30, 27, 61)",
+  "pillVsTopbar": 13.89
+ },
+ "lecture-player-desk-dark": {
+  "stops": 45,
+  "obscuredCount": 0,
+  "obscured": []
+ },
+ "lecture-player-desk-dark-R3": {
+  "w": 71,
+  "h": 44,
+  "area44": true
+ },
+ "lecture-player-desk-dark-R4": {
+  "color": "rgb(194, 189, 218)",
+  "fontSize": "13px",
+  "ground": "rgb(20, 18, 43)",
+  "contrast": 10.06
+ },
+ "course-detail-phone-dark-R1": {
+  "focused": true,
+  "pill": {
+   "w": 225,
+   "h": 46
+  },
+  "bg": "rgb(239, 233, 255)",
+  "fg": "rgb(23, 19, 14)",
+  "fgVsPill": 15.64,
+  "topbarBg": "rgb(30, 27, 61)",
+  "pillVsTopbar": 13.89
+ },
+ "course-detail-phone-dark": {
+  "stops": 12,
+  "obscuredCount": 0,
+  "obscured": []
+ },
+ "lecture-player-phone-dark-R1": {
+  "focused": true,
+  "pill": {
+   "w": 225,
+   "h": 46
+  },
+  "bg": "rgb(239, 233, 255)",
+  "fg": "rgb(23, 19, 14)",
+  "fgVsPill": 15.64,
+  "topbarBg": "rgb(30, 27, 61)",
+  "pillVsTopbar": 13.89
+ },
+ "lecture-player-phone-dark": {
+  "stops": 27,
+  "obscuredCount": 0,
+  "obscured": []
+ },
+ "lecture-player-phone-dark-R3": {
+  "w": 71,
+  "h": 44,
+  "area44": true
+ },
+ "lecture-player-phone-dark-R4": {
+  "color": "rgb(194, 189, 218)",
+  "fontSize": "13px",
+  "ground": "rgb(20, 18, 43)",
+  "contrast": 10.06
+ }
+}
