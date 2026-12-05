@@ -35,7 +35,7 @@ Changes (all proven on the branch; zero app-code behaviour changes):
 - Metro transform cache + cache-hit echoes (capture + pods + gradle) — `3585c5d5`.
 - Rig: route lists to the full tree (138 entries + OFFLINE 5), role-conditional detail ids (college/competition/training/person/council+meeting/program/facility/paper/appointment/permissions/owner-institution), offline leg (wifi+data OFF sweep), slow-network leg (edge cold start), font-2.0 all five roles, bounded retries on forensics pulls — `250ecf90`, `3585c5d5`.
 - Docs: `VERSIONING.md` + `REPRODUCIBILITY.md` + CAPTURE-SPEC refresh.
-- Proof runs on the branch: QA APK [47550400988], capture quick [47550403789], IPA [47550406413] — conclusions recorded on arrival.
+- Proof runs on the branch: IPA rerun [47550406413] **✅ success** (build-info.json + facts artifact; the build itself aggregates PrivacyInfo.xcprivacy — Xcode 26.6 "Privacy Manifest Aggregation", SDK manifests: Constants/Application/Device/FileSystem/Notifications/SystemUI) · capture quick [47550403789] superseded by the anchor-fix proof [47551857209] · QA APK rerun [47550400988] **failed on a WRONG gate pattern** (the gate grepped the retired libhermes.so name — RN 0.88 ships libhermesvm.so; verified against the baseline APK zip listing: 4 ABIs + index.android.bundle) — fixed commit `0503feed`, proof rerun [47553184083].
 
 ## A2 — First launch … A15 — Convergence
 
