@@ -6,6 +6,7 @@
  * LoadingState — AND the backward-compat seats (legacy EmptyState props,
  * OfflineBanner) so every pre-R334 call site keeps rendering.
  */
+import { View } from "react-native";
 import { describe, expect, it } from "@jest/globals";
 import { render, act } from "@testing-library/react-native";
 import {
@@ -72,13 +73,23 @@ describe("EmptyState (R334 room variants)", () => {
     expect(getByText("لم تُرفع مواد بعد.")).toBeTruthy();
   });
 
-  it("BACKWARD COMPAT: legacy props render unchanged (no room)", async () => {
+  it("A11-02 COVERAGE-BY-CONSTRUCTION: legacy props keep their copy AND gain the inferred room art", async () => {
     const { getByText, toJSON } = await render(
       <EmptyState title="لا إشعارات" message="ستظهر الإشعارات هنا." />,
     );
     expect(getByText("لا إشعارات")).toBeTruthy();
     expect(getByText("ستظهر الإشعارات هنا.")).toBeTruthy();
-    // no plan sheet sneaks in for legacy call sites
+    // the A11-02 law: a bare EmptyState stages its inferred room
+    // (no exam/file/lecture words → the building sheet) — every empty
+    // screen carries ORIGINAL plan art now.
+    const sheets = collectProp(toJSON(), "vbWidth");
+    expect(sheets).toHaveLength(1);
+  });
+
+  it("A11-02: an explicit icon seat opts OUT of the room art (the site staged its own)", async () => {
+    const { toJSON } = await render(
+      <EmptyState title="لا إشعارات" message="ستظهر الإشعارات هنا." icon={<View />} />,
+    );
     expect(collectProp(toJSON(), "vbWidth")).toHaveLength(0);
   });
 });
