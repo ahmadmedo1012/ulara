@@ -30,7 +30,18 @@ the authoritative one — see the PR's Checks tab.
 | dependencies added | — | **0** | `git diff origin/main -- apps/mobile/package*.json` empty |
 | native fingerprint changes | — | **0** | `app.config.ts` untouched |
 
-The whole fast lane ran in one command: `bash apps/mobile/scripts/fast-lane.sh`
+**CI (authoritative, on this branch):** the Mobile workflow was dispatched on
+`design/r396-mobile-app` (`workflow_dispatch`, lane `fast`) and its
+**Mobile gates (typecheck · lint · contract · export)** job passed every step on
+head `709d0338` — [run 47470261468](https://github.com/ahmadmedo1012/ulara/actions/runs/47470261468):
+typecheck ✓ · expo lint ✓ · contract-check ✓ · generated-code drift ✓ · jest
+render net ✓ · export android ✓ · export ios ✓ · bundle budget ✓. The
+native/smoke lanes were skipped by the lane contract (a JS-only change never
+queues Gradle). The same head: **Size gate ✓**, **Zero-trace ✓**, **Design
+gates ✓**, **Lint ✓**, **Typecheck ✓**; **deadcode-ratchet ✗** for the
+pre-existing jscpd regression documented above.
+
+The whole fast lane also ran locally in one command: `bash apps/mobile/scripts/fast-lane.sh`
 → `FAST LANE PASS — 188s` (typecheck 12s · lint 35s · contract 4s · tokens 1s ·
 api-types no drift · jest 74s · export android 28s · export ios 28s · budget
 7.50/8.00 both).

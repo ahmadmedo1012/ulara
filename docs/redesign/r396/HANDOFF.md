@@ -28,6 +28,14 @@ push to this branch. The branch therefore ran the whole ladder locally
 (`apps/mobile/scripts/fast-lane.sh` + `scripts/brand/zero-trace.sh` +
 `scripts/deadcode/check.sh`) and the PR is the lane's trigger.
 
+**Measured routing fact:** a pull-request event produced **no** `mobile.yml`
+run for this PR even though the PR touches `apps/mobile/**` (the workflow's
+`pull_request` paths filter should match; no `pull_request` run exists in the
+repository after 2026-12-04). The lane was therefore dispatched explicitly on
+the branch ref — run 47470261468, lane `fast`, **PASS** on head `709d0338`.
+Whoever owns `.github/workflows/**` should check why the PR lane did not fire
+for this branch; nothing was changed here.
+
 No workflow file was edited. If the owner wants branch pushes to run the
 mobile lane, that is a `mobile.yml` change and belongs to the integrator.
 
