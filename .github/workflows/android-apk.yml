@@ -169,9 +169,11 @@ jobs:
           TARGET_SDK=$(echo "$BADGING" | sed -n "s/targetSdkVersion:'\([0-9]*\)'.*/\1/p" | head -1)
           MIN_SDK=$(echo "$BADGING" | sed -n "s/sdkVersion:'\([0-9]*\)'.*/\1/p" | head -1)
           PERMS=$($AAPT dump permissions ulara-qa.apk | grep -c "uses-permission" || true)
-          HERMES=$(unzip -l ulara-qa.apk | grep -c "libhermes.so" || true)
+          # RN 0.88 names the engine libhermesvm.so (+ libhermestooling.so);
+          # the old libhermes.so name retired with the 0.8x renames.
+          HERMES=$(unzip -l ulara-qa.apk | grep -c "libhermesvm.so" || true)
           if [ "$HERMES" -eq 0 ]; then
-            echo "::error::gate=qa-apk:hermes — libhermes.so missing from the APK; the JS engine law requires Hermes ON (fix: check gradle.properties hermesEnabled / expo prebuild output)"
+            echo "::error::gate=qa-apk:hermes — libhermesvm.so missing from the APK; the JS engine law requires Hermes ON (fix: check gradle.properties hermesEnabled / expo prebuild output)"
             exit 1
           fi
           MAPPING="apps/mobile/android/app/build/outputs/mapping/release/mapping.txt"

@@ -87,7 +87,7 @@ describe("ci law: size budgets + Hermes hard gate", () => {
   });
 
   test("Hermes-on is asserted on the QA artifact (hard, not a log line)", () => {
-    expect(WF("android-apk.yml")).toContain("libhermes.so missing from the APK");
+    expect(WF("android-apk.yml")).toContain("libhermesvm.so missing from the APK");
   });
 });
 
