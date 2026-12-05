@@ -44,7 +44,7 @@ import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { fromNow, latn } from "@/lib/format";
 import { usePalette } from "@/design/theme";
-import { sp, touchFloor } from "@/design/tokens";
+import { sp, touchFloor, type } from "@/design/tokens";
 import { T, wrapLineLimit } from "@/components/ui/text";
 import { AppSheet, SheetTextInput } from "@/components/ui/sheet";
 import { MasterDetail, useMasterDetail } from "@/components/shell/MasterDetail";
@@ -549,7 +549,7 @@ function ThreadPane({
               minHeight: touchFloor,
               maxHeight: 140,
               color: p.text,
-              fontSize: 15,
+              fontSize: type.bodyLg,
               textAlign: "right",
             }}
           />
