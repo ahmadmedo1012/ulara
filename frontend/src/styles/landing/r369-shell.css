@@ -95,7 +95,7 @@
   font-weight: var(--fw-semibold);
   text-decoration: none;
   white-space: nowrap;
-  transition: background var(--t-fast) var(--ease);
+  transition: var(--t-clean);
 }
 .has-shell .topbar-xp:hover {
   background: color-mix(in srgb, var(--gold) 18%, transparent);

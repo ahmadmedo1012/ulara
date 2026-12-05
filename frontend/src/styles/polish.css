@@ -2173,7 +2173,9 @@
      a no-op token.) */
   a:not(.btn):not(.nav-item):not(.bottom-nav-item):not(.thumb-card):not(.list-row):not(.landing-brand):not(.skip-link) {
     position: relative;
-    transition: color var(--motion-duration-short) var(--ease);
+    /* r394 (W2): the prose-link register grew the underline + focus-ring
+       tracks — the colour track stays on the same short rung. */
+    transition: var(--t-clean);
   }
   /* r151d/r151e: back-link and track-card anchors opt out of this
      underline treatment. The PDF toolbar fade-in moved to pdf.css

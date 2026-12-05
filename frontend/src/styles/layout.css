@@ -252,8 +252,18 @@
     background: var(--_bg);
     color: var(--_fg);
     font-weight: var(--fw-medium);
-    transition: background var(--t-fast) var(--ease),
-                color var(--t-fast) var(--ease);
+    /* r394 (W2): the row's state register rides the control-state pair
+       and grew the tracks the audit caught popping — the press scale
+       (transform), the universal focus ring (outline-*), the weight
+       flip when the row activates, the disabled fade. */
+    transition: background var(--motion-duration-control) var(--motion-ease-control),
+                color var(--motion-duration-control) var(--motion-ease-control),
+                transform var(--motion-duration-control) var(--motion-ease-control),
+                opacity var(--motion-duration-control) var(--motion-ease-control),
+                font-weight var(--motion-duration-control) var(--motion-ease-control),
+                outline-color var(--motion-duration-control) var(--motion-ease-control),
+                outline-width var(--motion-duration-control) var(--motion-ease-control),
+                outline-offset var(--motion-duration-control) var(--motion-ease-control);
     position: relative;
     text-decoration: none;
     line-height: 1.4;

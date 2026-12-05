@@ -607,7 +607,11 @@
       color var(--motion-duration-short) var(--ease),
       border-color var(--motion-duration-short) var(--ease),
       transform var(--motion-duration-short) var(--ease),
-      box-shadow var(--motion-duration-medium) var(--ease);
+      box-shadow var(--motion-duration-medium) var(--ease),
+      opacity var(--motion-duration-short) var(--ease),
+      outline-color var(--motion-duration-short) var(--ease),
+      outline-width var(--motion-duration-short) var(--ease),
+      outline-offset var(--motion-duration-short) var(--ease);
   }
   /* R359 final — the touch floor: on coarse pointers the chip grows to
      the 44px target band (the desktop chip keeps its compact 30px). */
