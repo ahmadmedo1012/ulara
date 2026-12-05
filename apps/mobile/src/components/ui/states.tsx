@@ -9,6 +9,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import WifiOff from "lucide-react-native/icons/wifi-off";
+import Svg, { Circle, Line, Rect } from "react-native-svg";
 import { PlanBuilding, PlanExamHall, PlanLectureHall, PlanLibrary } from "@/brand/plan";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { sp } from "@/design/tokens";
@@ -126,6 +127,23 @@ export function LoadingState({ label = "جارٍ التحميل…" }: { label?:
 /** The four signature rooms an empty screen can stage itself as. */
 export type EmptyRoom = "exam-hall" | "library" | "lecture-hall" | "building";
 
+/**
+ * A11-02 (002-app-world-class) — the room inference law: an EmptyState
+ * WITHOUT an explicit `room` / `art` / `icon` still stages a room, read
+ * from its own copy — exam words → exam-hall, file words → library,
+ * lecture words → lecture-hall, everything else → building (the general
+ * «لا يوجد محتوى» room). Coverage by construction: every empty screen
+ * gets ORIGINAL plan art (never a mascot — none exists in this codebase,
+ * and the law net keeps it that way), zero per-site churn.
+ */
+export function inferEmptyRoom(title?: string, message?: string): EmptyRoom {
+  const hay = `${title ?? ""} ${message ?? ""}`;
+  if (/امتحان|اختبار|إشراف/.test(hay)) return "exam-hall";
+  if (/ملف|مكتبة|مستند|بحث|موارد/.test(hay)) return "library";
+  if (/محاضرة|درس|مقرر|فصل دراسي/.test(hay)) return "lecture-hall";
+  return "building";
+}
+
 interface RoomSheet {
   Art: (props: { width?: number | string; accessibilityLabel?: string }) => ReactNode;
   title: string;
@@ -207,7 +225,14 @@ export function EmptyState({
   fill?: boolean;
 }) {
   const p = usePalette();
-  const sheet = room ? ROOMS[room] : undefined;
+  /* A11-02 coverage-by-construction: an explicit room wins; an explicit
+   * icon frame means the site staged its own seat (no room art);
+   * everything else reads the room from its own copy. */
+  const sheet = room
+    ? ROOMS[room]
+    : !icon && !art
+      ? ROOMS[inferEmptyRoom(title, message)]
+      : undefined;
   const resolvedTitle = title ?? sheet?.title ?? "لا يوجد محتوى بعد";
   /* r351 N4: an EXPLICIT empty message (message="") suppresses the room
    * default — the one-line law (title + action) needs a way to opt out
@@ -258,6 +283,37 @@ export function EmptyState({
   );
 }
 
+/**
+ * A11-03 (002-app-world-class) — the error-state scene: a NEUTRAL system
+ * drawing (a hairline service bus with three stages, the middle one
+ * interrupted) — no mascot, no face, nothing that personifies a
+ * failure; the honesty law keeps an error honest (a system state, not a
+ * character). Theme-aware ink (rule/accent), zero animation (a failure
+ * never performs), and it rides the same hairline world as the plan
+ * rooms.
+ */
+function ErrorScene() {
+  const p = usePalette();
+  const W = 216;
+  const H = 84;
+  const ink = p.rule;
+  const accent = p.accent;
+  return (
+    <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} accessibilityLabel="مشهد نظام متقطع — محايد">
+      <Rect x={1} y={1} width={W - 2} height={H - 2} fill="none" stroke={ink} strokeWidth={1} />
+      {/* the bus — three stage boxes on one line */}
+      <Line x1={16} y1={H / 2} x2={W - 16} y2={H / 2} stroke={ink} strokeWidth={1} />
+      <Rect x={28} y={H / 2 - 14} width={44} height={28} fill="none" stroke={ink} strokeWidth={1} />
+      <Rect x={W - 72} y={H / 2 - 14} width={44} height={28} fill="none" stroke={ink} strokeWidth={1} />
+      {/* the interrupted middle stage — the accent gap reads the break */}
+      <Rect x={W / 2 - 22} y={H / 2 - 14} width={44} height={28} fill="none" stroke={accent} strokeWidth={1} strokeDasharray="4 3" />
+      <Line x1={72} y1={H / 2} x2={W / 2 - 22} y2={H / 2} stroke={ink} strokeWidth={1} strokeDasharray="3 4" />
+      <Line x1={W / 2 + 22} y1={H / 2} x2={W - 72} y2={H / 2} stroke={ink} strokeWidth={1} strokeDasharray="3 4" />
+      <Circle cx={W / 2} cy={H / 2 - 22} r={3} fill={accent} />
+    </Svg>
+  );
+}
+
 /** ErrorState — normalized failures with a retry affordance.
  *
  * R334 B8: optional `onReport` adds «إبلاغ عن مشكلة» (a second ghost
@@ -296,6 +352,9 @@ export function ErrorState({
         !compact && { paddingVertical: sp[32] },
       ]}
     >
+      {/* A11-03 — the neutral system scene seats above the copy on the
+          full-size variant (compact failures keep the terse frame). */}
+      {!compact ? <ErrorScene /> : null}
       <T variant="h4" weight="bold" color="danger" align={compact ? "right" : "center"}>
         تعذّر تحميل البيانات
       </T>
