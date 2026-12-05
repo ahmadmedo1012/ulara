@@ -732,7 +732,9 @@ export default function LibraryPage() {
               {
                 index: '03',
                 caption: 'OVERDUE',
-                label: 'متأخرة الإرجاع',
+                /* r395 round-0 #23 — «متأخرة الإرجاع» is a flipped idafa;
+                   the natural academic phrase is «إرجاعات متأخرة». */
+                label: 'إرجاعات متأخرة',
                 value: overdueLoans,
                 empty: loans.isPending || loans.isError,
               },

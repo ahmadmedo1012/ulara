@@ -1466,7 +1466,16 @@ export function ResultsPage() {
                 <ProgressBar
                   key={r.offeringId}
                   value={r.gradePct ?? 0}
-                  label={`${r.courseName} (${r.courseCode})`}
+                  /* r395 bidi family (#42 class): the Latin course code
+                     rides a protected isolated run — in an RTL string the
+                     bare parenthesized code scrambles («(CS301)» breaks
+                     across the run). ariaLabel already names the bar. */
+                  label={
+                    <>
+                      {r.courseName}{' '}
+                      (<bdi dir="ltr" className="font-mono">{r.courseCode}</bdi>)
+                    </>
+                  }
                   ariaLabel={`درجة مقرّر ${r.courseName}`}
                   /* r164-a: band.barColor هو لون التعبئة الكنونيّ — نفس
                      السلّم الذي يعرضه توزيع الأداء عند الأستاذ. */

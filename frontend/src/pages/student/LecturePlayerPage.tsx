@@ -178,6 +178,11 @@ export default function LecturePlayerPage() {
      locally, and clicked through to the host's seekTo. */
   const [cues, setCues] = useState<VttCue[] | null>(null);
   const [cueQuery, setCueQuery] = useState('');
+  /* r395 round-0b B3 — the transcript's fetch state is first-class: a
+     0-cue VTT and a 404 are DIFFERENT honest seats (empty vs degraded),
+     never a silent unmount of the whole panel. */
+  const [transcriptError, setTranscriptError] = useState(false);
+  const [transcriptRetry, setTranscriptRetry] = useState(0);
   // One-shot resume-seek guard: the saved position is applied on the
   // first loadedmetadata only — manual seeks and chapter clicks are
   // never affected (audit 11-f P1-6).
@@ -368,14 +373,15 @@ export default function LecturePlayerPage() {
      the rules-of-hooks violation lint caught.) */
   useEffect(() => {
     const url = data?.transcriptUrl;
-    if (!url) { setCues(null); return; }
+    if (!url) { setCues(null); setTranscriptError(false); return; }
     let alive = true;
+    setTranscriptError(false);
     fetch(url)
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error('transcript fetch failed'))))
       .then((text) => { if (alive) setCues(parseVttCues(text)); })
-      .catch(() => { if (alive) setCues(null); });
+      .catch(() => { if (alive) { setCues(null); setTranscriptError(true); } });
     return () => { alive = false; };
-  }, [data?.transcriptUrl]);
+  }, [data?.transcriptUrl, transcriptRetry]);
 
   // No lecture id in the URL — the route normally guarantees one; this
   // branch keeps a malformed deep link honest instead of pending forever
@@ -1051,17 +1057,51 @@ export default function LecturePlayerPage() {
 
             {/* r323 B2.2 — the transcript panel: the SAME VTT bytes the
                 <track> renders, searched locally, click-to-seek through
-                the host's seekTo. Only mounts when a transcript exists;
-                the honest empty result keeps the search honest. */}
-            {cues !== null && cues.length > 0 && (
+                the host's seekTo. r395 round-0b B3: when a transcript
+                URL EXISTS the panel is first-class in every state —
+                empty (0 cues) and degraded (fetch failed, with retry)
+                get honest seats instead of a silent unmount; only a
+                lecture with no transcript URL at all stays without it. */}
+            {data?.transcriptUrl != null && (
               <section className="lecture-sec" aria-label="النص المكتوب">
                 <SheetSection
                   index="04"
                   caption="TRANSCRIPT"
                   title="النص المكتوب"
                   pad="none"
-                  aside={<BarCount n={cues.length} srLabel={countAr(cues.length, ['مقطع واحد', 'مقطعان', 'مقاطع', 'مقطع'])} />}
+                  aside={cues !== null && cues.length > 0
+                    ? <BarCount n={cues.length} srLabel={countAr(cues.length, ['مقطع واحد', 'مقطعان', 'مقاطع', 'مقطع'])} />
+                    : undefined}
                 >
+                {transcriptError ? (
+                  <div className="sg-pad-in">
+                    <EmptyCell
+                      label="تعذّر تحميل النص المكتوب"
+                      note="انقطع الاتصال أثناء جلب النص من الخادم."
+                      action={(
+                        <button
+                          type="button"
+                          className="btn ghost sm"
+                          onClick={() => setTranscriptRetry((n) => n + 1)}
+                        >
+                          إعادة المحاولة
+                        </button>
+                      )}
+                    />
+                  </div>
+                ) : cues === null ? (
+                  <div className="sg-pad-in">
+                    <p className="lecture-sec-note" role="status">يجري تحميل النص المكتوب…</p>
+                  </div>
+                ) : cues.length === 0 ? (
+                  <div className="sg-pad-in">
+                    <EmptyCell
+                      label="لا يوجد نص مكتوب لهذه المحاضرة"
+                      note="لم تُرفَق نسخة نصية لمحتوى هذه المحاضرة."
+                    />
+                  </div>
+                ) : (
+                <>
                 <div className="sg-pad-in">
                 <div className="tr-search">
                   <input
@@ -1098,6 +1138,8 @@ export default function LecturePlayerPage() {
                       <p className="lecture-sec-note">لا نتائج مطابقة في هذا النص.</p>
                     </div>
                   )}
+                </>
+                )}
                 </SheetSection>
               </section>
             )}

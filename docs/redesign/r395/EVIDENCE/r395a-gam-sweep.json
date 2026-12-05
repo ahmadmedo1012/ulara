@@ -1,0 +1,593 @@
+{
+ "round": "r376",
+ "generatedAt": "2026-12-05T05:16:20.418Z",
+ "base": "http://127.0.0.1:5311",
+ "matrix": "full",
+ "durationMs": 6818,
+ "cells": 8,
+ "totals": {
+  "P0": 0,
+  "P1": 3,
+  "P2": 6
+ },
+ "byRole": {
+  "STUDENT": {
+   "P0": 0,
+   "P1": 3,
+   "P2": 6,
+   "cells": 8
+  }
+ },
+ "byClass": {
+  "axe": {
+   "P0": 0,
+   "P1": 3,
+   "P2": 0
+  },
+  "crowded": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 6
+  }
+ },
+ "densityByRole": {
+  "STUDENT": {
+   "crowded": [
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.29,
+     "elementsPerScreen": 150,
+     "textBlocksPerViewport": 30.2,
+     "minGapPx": 1,
+     "textBlocksFirstScreen": 38,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 30.2/viewport ≥ 22",
+      "elements 149.6/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "dark",
+     "container": "content",
+     "screens": 1.29,
+     "elementsPerScreen": 150,
+     "textBlocksPerViewport": 30.2,
+     "minGapPx": 1,
+     "textBlocksFirstScreen": 38,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 30.2/viewport ≥ 22",
+      "elements 149.6/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 768,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.96,
+     "elementsPerScreen": 98,
+     "textBlocksPerViewport": 12.2,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 23,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 98.5/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 768,
+     "theme": "dark",
+     "container": "content",
+     "screens": 1.96,
+     "elementsPerScreen": 98,
+     "textBlocksPerViewport": 12.2,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 23,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 98.5/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.66,
+     "elementsPerScreen": 73,
+     "textBlocksPerViewport": 6.4,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 16,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 72.6/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "dark",
+     "container": "content",
+     "screens": 2.66,
+     "elementsPerScreen": 73,
+     "textBlocksPerViewport": 6.4,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 16,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 72.6/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 320,
+     "theme": "light",
+     "container": "content",
+     "screens": 3.43,
+     "elementsPerScreen": 56,
+     "textBlocksPerViewport": 4.1,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 13,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 320,
+     "theme": "dark",
+     "container": "content",
+     "screens": 3.43,
+     "elementsPerScreen": 56,
+     "textBlocksPerViewport": 4.1,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 13,
+     "crowded": false,
+     "crowdedReasons": []
+    }
+   ],
+   "empty": [
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 320,
+     "theme": "light",
+     "container": "content",
+     "screens": 3.43,
+     "elementsPerScreen": 56,
+     "textBlocksPerViewport": 4.1,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 13,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 320,
+     "theme": "dark",
+     "container": "content",
+     "screens": 3.43,
+     "elementsPerScreen": 56,
+     "textBlocksPerViewport": 4.1,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 13,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.66,
+     "elementsPerScreen": 73,
+     "textBlocksPerViewport": 6.4,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 16,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 72.6/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "dark",
+     "container": "content",
+     "screens": 2.66,
+     "elementsPerScreen": 73,
+     "textBlocksPerViewport": 6.4,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 16,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 72.6/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 768,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.96,
+     "elementsPerScreen": 98,
+     "textBlocksPerViewport": 12.2,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 23,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 98.5/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 768,
+     "theme": "dark",
+     "container": "content",
+     "screens": 1.96,
+     "elementsPerScreen": 98,
+     "textBlocksPerViewport": 12.2,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 23,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 98.5/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.29,
+     "elementsPerScreen": 150,
+     "textBlocksPerViewport": 30.2,
+     "minGapPx": 1,
+     "textBlocksFirstScreen": 38,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 30.2/viewport ≥ 22",
+      "elements 149.6/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "dark",
+     "container": "content",
+     "screens": 1.29,
+     "elementsPerScreen": 150,
+     "textBlocksPerViewport": 30.2,
+     "minGapPx": 1,
+     "textBlocksFirstScreen": 38,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 30.2/viewport ≥ 22",
+      "elements 149.6/screen ≥ 70"
+     ]
+    }
+   ]
+  }
+ },
+ "results": [
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P1",
+     "klass": "axe",
+     "detail": "color-contrast (1)"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 2417,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 2417,
+    "containerClientHeight": 704,
+    "screens": 3.43,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 14,
+    "elementsPerScreen": 56,
+    "textBlocksPerViewport": 4.1,
+    "minGapPx": 2,
+    "textBlocksFirstScreen": 13,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.034,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P1",
+     "klass": "axe",
+     "detail": "color-contrast (5)"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 72.6/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1875,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1875,
+    "containerClientHeight": 704,
+    "screens": 2.66,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 17,
+    "elementsPerScreen": 73,
+    "textBlocksPerViewport": 6.4,
+    "minGapPx": 2,
+    "textBlocksFirstScreen": 16,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 72.6/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.0169,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P1",
+     "klass": "axe",
+     "detail": "color-contrast (1)"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 98.5/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1377,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1377,
+    "containerClientHeight": 704,
+    "screens": 1.96,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 24,
+    "elementsPerScreen": 98,
+    "textBlocksPerViewport": 12.2,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 23,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 98.5/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.0273,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5311/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 30.2/viewport ≥ 22; elements 149.6/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1088,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 1088,
+    "containerClientHeight": 844,
+    "screens": 1.29,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 39,
+    "elementsPerScreen": 150,
+    "textBlocksPerViewport": 30.2,
+    "minGapPx": 1,
+    "textBlocksFirstScreen": 38,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 30.2/viewport ≥ 22",
+     "elements 149.6/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.0152,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/student/gamification",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2417,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 2417,
+    "containerClientHeight": 704,
+    "screens": 3.43,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 14,
+    "elementsPerScreen": 56,
+    "textBlocksPerViewport": 4.1,
+    "minGapPx": 2,
+    "textBlocksFirstScreen": 13,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.034,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 72.6/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1875,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1875,
+    "containerClientHeight": 704,
+    "screens": 2.66,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 17,
+    "elementsPerScreen": 73,
+    "textBlocksPerViewport": 6.4,
+    "minGapPx": 2,
+    "textBlocksFirstScreen": 16,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 72.6/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.0284,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 98.5/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1377,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1377,
+    "containerClientHeight": 704,
+    "screens": 1.96,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 24,
+    "elementsPerScreen": 98,
+    "textBlocksPerViewport": 12.2,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 23,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 98.5/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.0273,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5311/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 30.2/viewport ≥ 22; elements 149.6/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1088,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 1088,
+    "containerClientHeight": 844,
+    "screens": 1.29,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 39,
+    "elementsPerScreen": 150,
+    "textBlocksPerViewport": 30.2,
+    "minGapPx": 1,
+    "textBlocksFirstScreen": 38,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 30.2/viewport ≥ 22",
+     "elements 149.6/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.016,
+    "fontsOk": true
+   }
+  }
+ ]
+}

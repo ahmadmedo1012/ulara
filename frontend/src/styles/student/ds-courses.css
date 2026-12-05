@@ -161,3 +161,9 @@
     .lecture-panel .lecture-panel-sec-title::before { transition: none; }
   }
 }
+
+/* r395 round-0b B4 — the lecture row's ordinal run («المحاضرة 01 —»)
+   is one unbroken RTL run: the LTR mono ordinal and the dash may not
+   strand at a line edge (the round-0b long-title fixture broke mid-run
+   at 390). Breaks land inside the title's own words only. */
+.course-lec-ord { white-space: nowrap; }

@@ -195,6 +195,11 @@
   font: inherit;
   color: inherit;
   min-block-size: 44px; /* the touch floor */
+  /* r395 round-0b B1 — the list is a max-block-size:340px column flex;
+     the default flex-shrink squeezed EVERY row to this 44px floor while
+     a long cue's wrapped text overflowed into the next row (overlapping
+     ink). Rows own their content height; the LIST is the scroll seat. */
+  flex: none;
 }
 .tr-cue-text { font-size: var(--fs-sm); line-height: 1.7; color: var(--text); }
 @media (hover: hover) and (pointer: fine) {

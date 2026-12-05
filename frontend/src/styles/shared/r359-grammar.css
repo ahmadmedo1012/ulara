@@ -431,7 +431,11 @@ html[dir='rtl'] .sg-table tbody tr:hover .sg-row-go { transform: translateX(3px)
     border: 0;
     padding: var(--sp-1) 0;
     display: grid;
-    grid-template-columns: minmax(6rem, 40%) minmax(0, 1fr);
+    /* r395 round-0b B2 — was minmax(6rem, 40%): at 390 the micro-label
+       column ate ~40% of the card and the course/lecture title stack
+       wrapped to 3 lines in a 138px box. The label needs less; the
+       identity column needs the room. */
+    grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
     gap: var(--sp-2);
     align-items: baseline;
   }
@@ -449,6 +453,16 @@ html[dir='rtl'] .sg-table tbody tr:hover .sg-row-go { transform: translateX(3px)
   .sg-table tbody td.sg-no-label,
   .sg-table tbody th.sg-no-label { display: block; }
   .sg-table .sg-row-go { display: none; }
+
+  /* r395 round-0b B2 — the 44px tap idiom (padding-block + negative
+     margin) assumes a single-line title: on a wrapped title the pull-up
+     rode the sub line OVER the title's last line (10px measured overlap
+     at 390), and the sub's 34ch ceiling escaped its narrowed column for
+     a ragged mid-bidi ellipsis. Inside the two-line stack the link owns
+     its real box (the padded floor stays — the box just no longer lies
+     about its height) and the sub truncates inside its actual column. */
+  .sg-cell-stack a.sg-cell-title { margin-block: 0; }
+  .sg-cell-stack .sg-cell-sub { max-inline-size: 100%; }
 }
 
 /* ═══ 4 · THE CALLOUT TAG ═══════════════════════════════════════════
