@@ -19,7 +19,6 @@
  * replay device gestures. It is a static specimen sheet: what the token
  * actually paints, in both themes, in the app's forced RTL.
  */
-import { useState } from "react";
 import { View } from "react-native";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import {
@@ -57,7 +56,6 @@ function Row({ children }: { children: React.ReactNode }) {
 export default function DevGallery() {
   const { name } = useTheme();
   const p = usePalette();
-  const [error, setError] = useState("");
 
   if (!VISIBLE) {
     return (
