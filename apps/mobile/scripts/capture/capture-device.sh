@@ -301,6 +301,24 @@ fi
     -e EMAIL=student@test.ly -e PASSWORD=12345678 \
   || echo "::warning::gate=cap:motion-sheets — a motion seat missed on $DEVICE (fixture data may lack an unread alert) — review finding"
 
+# ── A13-12 (002-app-world-class): the OS reduce-motion leg — animation
+# scales 0, then the dashboard renders and gets captured. Nothing frozen
+# / blank: the entrance kit is double-gated (the app hook + the emulator
+# gate) and the rest of the motion is the finger. The screenshot is the
+# evidence; the flows' anchors (home-student seat) are the verdict.
+adb shell settings put global window_animation_scale 0 >/dev/null 2>&1 || true
+adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1 || true
+adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1 || true
+sleep 1
+adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true
+sleep 1
+adb shell am start -W -a android.intent.action.VIEW -d "ulara://student/dashboard" >/dev/null 2>&1
+sleep 4
+adb exec-out screencap -p > "shots/$DEVICE/REDUCED-MOTION-DASH.png" 2>/dev/null || true
+adb shell settings put global window_animation_scale 1 >/dev/null 2>&1 || true
+adb shell settings put global transition_animation_scale 1 >/dev/null 2>&1 || true
+adb shell settings put global animator_duration_scale 1 >/dev/null 2>&1 || true
+
 # reset the axes for hygiene
 adb shell settings put global hide_error_dialogs 0 >/dev/null 2>&1
 adb shell wm size reset >/dev/null 2>&1 || true

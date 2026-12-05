@@ -80,4 +80,39 @@ Changes (all proven on the branch; zero app-code behaviour changes):
 - **A5-56 capture sheets**: top-10 list screens ride the role deep-link sweeps (138-entry route lists) + scroll recordings — recorded when the proof artifacts land.
 - **Local evidence**: jest 92 suites / 2338 tests green · tsc clean.
 
+## A10 — Motion (law: a88c890f)
+
+- **A10-01 one easing family**: sheet.tsx dropped its private `Easing.bezier` for `presets.easings.ds`; the motion-law net fails any Easing import outside presets.ts. New spring seat `springs.sheet` (mass 1 / damping 30 / stiffness 300).
+- **A10-02 hand-off**: motion/handoff.tsx (slideInFromEnd via useEntrance — reduce-motion + emulator gated) on lecture title / exam template header / thread pane (handoff-* testIDs).
+- **A10-03 sheet feel**: AppSheet rest motion = spring (velocity into the dismiss; reduced 90ms timing path); enablePanDownToClose + sm/md/lg/full detents pinned; destructive-separation law (cancel first in reading order, destructive confirm at the reading end, warning AT THE TRIGGER).
+- **A10-04 swipe actions**: SwipeActions (raw Gesture.Pan — ReanimatedSwipeable is NOT in the v3 barrel; lazy-required for the render-net law; RTL-mirrored reading-end seat; always-mounted a11y cells). Notifications (unread → mark read) + threads (unreadIds → one schema PATCH /messages/:id/read per message). No delete endpoint exists → the danger tone RESERVED compile-time.
+- **A10-05 haptics**: scripts/audit-haptics.mjs → HAPTICS-AUDIT.md — 163 call sites, 7-voice door, 0 foreign kinds.
+- **A10-06 exam silence**: the runner lost ALL 7 haptics calls + the import; the net pins zero haptics/sound references.
+- **A10-07 PTR honesty**: the RefreshControl note lives where the RefreshControl lives (no "armed" event — none faked).
+- **A10-08 fps**: rig leg lands gfxinfo framestats around a 6+6 scroll burst → fps-scroll-<device>.txt (jank% + percentiles, swiftshader caveat). Numbers land with the capture proof run.
+- **A10-09 reduce-motion**: every entering= rides the gated kit (comments stripped before the scan).
+- **A10-10 motion sheets**: shots-motion.yaml (swipe reveal + calendar day sheet open/close) — clean clearState student login (the combo legs leave OWNER's session); a missed fixture seat = warning, never a faked shot.
+
+## A11 — Art (law: d6507196)
+
+- **A11-02 coverage-by-construction**: EmptyState infers its room from its copy (exam→hall, files→library, lectures→hall, rest→building) — 142 sites covered, 29 explicit rooms, ≤ icon-seat opt-outs; zero mascots (the net fails any mascot reference).
+- **A11-03 the error scene**: ErrorScene — neutral hairline service bus (three stages, middle interrupted, accent dash) on the full-size ErrorState; no mascot, no face, no animation.
+- **A11-01/04/05/06/07/08**: ART-MANIFEST.md (scripts/art-manifest.mjs) — Onboarding1-4 original grammar art; 0 raw RN Image; GREY_BLURHASH shared baseline (every consumer imports it); 183 KB assets / 0 over the 200 KB law; splash+icons closed with A2; store screenshots ride CI artifacts.
+
+## A12 — Platform polish (law: 30c4a938)
+
+- **A12-02 channels**: alerts-urgent (HIGH) · alerts-academic (DEFAULT) · alerts-general (DEFAULT) · alerts (HIGH default seat); no sound key (honesty note); server-side payload mapping = backend's lane (API-REQUESTS).
+- **A12-03 share door**: src/lib/share.ts — OS sheet + Arabic subject + ulara:// link + dismissal-is-not-an-error; wired on course/library/social; results.tsx legacy seat pinned.
+- **A12-08 context menus**: notifications (mark read) · thread (mark read) · library row (share) · post (share) — ActionSheet grammar; LedgerRow grew onLongPress.
+- **A12-04/05/06/07/09/10/11**: platform-law net (BackHandler only in the shell; zero raw StatusBar.currentHeight; insets consumption; channel contract; share door) + PLATFORM-POLISH.md (every claim carries its instrument).
+
+## A13 — Accessibility
+
+- **A13-01..07 per-group sweeps**: the LABEL NET walks every route under its role's session (student/teacher/admin/quality/owner — the institution group renders through the admin seat per ROLE_HOME) holding every interactive node to the TalkBack contract (Arabic label or real text); 48 dp is the target-size law; font-2.0 capture rides the combo legs.
+- **A13-05 live regions**: ErrorState + OfflineState + the form-field error + the toast carry role=alert + polite live regions (a11y-law net).
+- **A13-10 RTL glyphs**: directional glyphs are chosen for the RTL reading direction at authoring time (ChevronLeft = next in RTL, ArrowRight = back) behind Arabic-labeled seats; non-directional glyphs never mirrored (net).
+- **A13-11 bidi isolates**: the badge/KPI layer rides the compositor (shown/frac/latn own every mark); no raw digit interpolation in the shared components (net).
+- **A13-12 reduce motion**: the rig leg (animation scales 0 → REDUCED-MOTION-DASH screenshot) + the double gate (app hook + emulator gate).
+- **A13-08/09/14 HONEST RESIDUAL**: the TalkBack/VoiceOver VOICE passes + overlay screenshots are device-scope — the google_apis emulator image ships no TalkBack (playstore images only) and VoiceOver needs the gated iOS leg (include_ios). The structural contract (label net × target-size × a11y-law) is the CI-provable surface; the voice residual is recorded here, not hidden. The owner can prove the voice pass on a physical device with the same rig flows.
+
 (each phase appends its table; final rollup goes to `FINAL.md`)
