@@ -207,3 +207,73 @@ plausible. «9 أساتذة بلا مقررات مسبقة» is an honest negati
 hidden. No game vocabulary (AI requests labeled as a service rate). No mock
 leaks.
 
+
+---
+
+## FAMILY 5 — INSTITUTIONAL WORKSPACE (`/institution/**`, 14 index routes × 4 = 56 shots; :id detail routes not captured — they need seeded ids, listed as an evidence residual)
+
+Viewed: desktop light+dark overview, people, councils; phone light overview.
+
+**SCORE: 7.5/10**
+
+Top-5 gaps (ranked):
+
+1. **P2 · phone workspace-tabs row clips silently** — overview phone 390:
+   the workspace rail collapses into a horizontal tab strip and
+   «الأدوار والكوادر» is half-cut at the edge with no scroll affordance.
+   Same chip-row issue as the teacher phone dashboard (teacher gap 3) — one
+   shared fix.
+2. **P2 · date/number unit bidi consistency** — legal identity card:
+   license expiry renders «ينتهي 1/1/2029» and license number «2026/102»;
+   digit-group ordering differs from the «2026/03/15» style used in the
+   owner family. Unify through the numbers helper (round-0 #42 law) so all
+   date/serial units are protected LTR units.
+3. **P2 · stats row honesty thins the first screen** — overview desk: 1
+   وحدة تنظيمية / 2 أدوار / 1 سجل تدخّل — truthful for a single-workspace
+   deployment, but the strip reads near-empty; consider pairing the stats
+   with the legal-identity card's first rows above the fold (they already
+   are) and demoting the count strip to a smaller band.
+4. **P3 · councils page is a one-row table** — «المجالس واللجان»: one council
+   row with an honest «—» for meetings; fine as data, but the page has no
+   empty-meeting-state affordance beyond the dash.
+5. **P3 · hero icon chip repeats** — same decorative chip pattern as every
+   other family (teacher gap 4); the workspace rail's own design language is
+   otherwise the strongest in round 0c.
+
+First-screen-is-work-area: **PASS** — overview opens with the legal identity
+card (real rows: name, sector, ownership, license, accreditation) + licenses;
+people opens with search + directory table; councils opens with its table.
+No slogans; the «منفصلة عن هوية ألرا التعليمية» subtitle is honest product
+positioning, not a slogan.
+
+Honest-data scan: clean and exemplary. The owner-only edit disclosure
+(«تعديل الحصنيّة من صلاحيات مالك المنصة فقط» — verified at full res) is
+exactly the honest-boundary pattern the laws want; WhatsApp numbers show «—»
+instead of fake values; active chips and «ساري» license status are truthful.
+No game vocabulary, no mock leaks, dark parity solid.
+
+---
+
+## SUMMARY — five family scores (round 0c)
+
+| family | score | strongest issue |
+|---|---|---|
+| teacher | 7.5 | grades-composer bidi range break (P1) |
+| admin | 7.5 | chart palette mapping + percent bidi |
+| quality | 7.0 | prose-percent bidi (P1) + dead dashboard band (P1) |
+| owner | 7.5 | attention-card affordance, donut slivers |
+| institution | 7.5 | phone tab clip, date-unit bidi |
+
+Cross-family constants for the per-family rounds: (1) the round-0 #42
+protected-LTR-span law is NOT applied to prose/notice strings or composition
+hints anywhere outside tables/emails — one helper pass closes bidi gaps in all
+five families; (2) desk attention/notice cards consistently render title+meta
+with hollow bodies (admin notice wrap, owner attention rows, quality
+dashboard band) — one patterns-level fix; (3) horizontal chip/tab rows on
+phone 390 clip their last item with no affordance in three families; (4) the
+hero meta/icon-chip pattern is filler in all five; (5) warm-paper dark cast
+absent in every dark shot (letter-of-law compliant, watch item).
+
+Evidence residual: /institution `:id` detail routes (people/councils/programs/
+facilities/research detail + meeting detail) uncaptured — need fixture ids;
+the 264-shot corpus is the 14 index surfaces ×4.
