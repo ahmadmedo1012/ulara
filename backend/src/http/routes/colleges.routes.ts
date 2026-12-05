@@ -3,6 +3,7 @@ import { Role, AnnouncementScope, CompetitionStatus } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { optionalAuthMiddleware } from '../middleware/auth.js';
 import { AppError } from '../../lib/errors.js';
+import { allowPublicRevalidation } from '../../lib/http-cache.js';
 
 /**
  * College surface — sub-project B.
@@ -150,6 +151,7 @@ router.get('/colleges', optionalAuthMiddleware, async (req, res, next) => {
         courseCount,
       };
     });
+    allowPublicRevalidation(req, res);
     res.json({ data });
   } catch (e) { next(e); }
 });

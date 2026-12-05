@@ -1,0 +1,34 @@
+# Backend audit against five public backend skill packs (r395)
+
+Sources read as reference text only: wshobson/agents `nodejs-backend-patterns` and `api-design-principles`; supabase/agent-skills `supabase-postgres-best-practices`; goldbergyoni/nodebestpractices; langfuse `backend-dev-guidelines`. Measured on main at 2537ddc8, `backend/src`, non-test files.
+
+## Already met
+| Rule (skill) | Where it holds |
+|---|---|
+| Compression, graceful shutdown, server timeouts, health check (nodejs-backend-patterns) | `lib/compression.ts`, `index.ts`, `app.ts` |
+| Central error handler, no empty catch, unhandled rejection handlers (nodebestpractices 2.4, 2.10) | `http/middleware/errorHandler.ts`, `index.ts`; 0 empty catches; all 7 `.then` chains handled |
+| Config only through the env module (langfuse) | 4 `process.env` reads outside `env.ts`, each documented |
+| Validate input with zod; rate limits (api-design) | `http/validate.ts`, route limiters (`tests/contract/r393-route-limiters.test.ts`) |
+| Tenant filter on every query (langfuse) | `lib/tenant-guards`, 40 tests |
+| Index every FK on hot paths (supabase query-) | static audit: 39 FK columns without an index, all cold paths (r388 retention and r370 dashboard indexes cover the hot ones) |
+| Short transactions, no network inside (supabase lock-) | script check: 0 of 135 `$transaction` callbacks call fetch, mail, storage or push |
+| Connection pooling (supabase conn-) | `docs/deployment.md` (Neon pooler, direct URL derivation) and `migrate-lock` test |
+
+## Unbounded `findMany` (126 of 249 calls have no `take`)
+Classified by the shape of the query, not by guess:
+| Class | Count | Why it is bounded | Decision |
+|---|---|---|---|
+| per actor (studentId, userId, teacherId, authorId in the where) | 59 | one user's own rows | leave |
+| id batch (`in: [...]`) | 18 | size set by a bounded id list | leave |
+| id-only fan-out (`select: { id: true }`) | 14 | notification recipients; a cap would silently drop recipients | leave; if scale demands it, batch by cursor, never cap |
+| per parent (offeringId, courseId, ...) | 5 | one parent's children | leave |
+| other | 30 | small reference tables (institutionType, featureFlag, platformSetting, regulatoryAuthority, credentialType, rolePermission), per-attempt answers, per-paper annotations, admin catalogue lists | leave; the only queue that can grow without a parent is `GET /exams/moderation-queue` (PENDING_REVIEW templates), see below |
+Result: no blind cap added. A cap on a read that has a semantic meaning (recipients, answers of one attempt, all permissions of a role) changes behaviour for no measured gain. The moderation queue is the one list worth a cap if it ever shows in the slow-query log.
+
+## Added by this audit
+- `SLOW_QUERY_MS` (default 500, 0 = off, off in tests): warning `[db] slow query` with model, action and ms only, never args or SQL. `lib/slow-query.ts`, 4 tests. Use the log to decide the next cap or cursor change from data.
+
+## Not done, on purpose
+- Offset to cursor pagination (43 `skip:` sites): only worth it per list when the slow-query log or a row count shows depth; response shapes are pinned by contract tests.
+- Service extraction from 1.4k to 2.5k line route files: no behaviour gain; do per feature when that feature changes, with a characterisation test first.
+- ETag/304: lists are user- or tenant-scoped; the public ones already send Cache-Control (12 sites).
