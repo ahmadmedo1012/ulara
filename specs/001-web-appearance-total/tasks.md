@@ -1,0 +1,95 @@
+# Tasks: 001-web-appearance-total
+
+Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items live in OWNER-ONLY.md.
+
+## W0 — Baseline & tooling
+- [ ] T000 Specify init committed (.specify + .claude/commands) — SHA ____
+- [ ] T001 Constitution v1.0 — SHA ____
+- [ ] T002 spec.md US1–US14 — SHA ____
+- [ ] T003 clarify.md (10 answers from evidence) — SHA ____
+- [ ] T004 plan.md — SHA ____
+- [ ] T005 OWNER-ONLY.md (7 items) — SHA ____
+- [ ] T006 checklists/requirements.md — SHA ____
+- [ ] T007 analysis.md (0 critical) — SHA ____
+- [ ] T010 docs/appearance/delta/ capture+diff tool (before=origin/main build, after=branch; pixelmatch; 390/768/1440 × light/dark) — SHA ____
+- [ ] T011 REFERENCE-STUDY.md (measured, zero-trace) — SHA ____
+- [ ] T012 CENSUS.md ranked (public + 6 role families, 280/360/390/768/1024/1440/1920/2560, light/dark, RTL, 200% text) — SHA ____
+- [ ] T013 SKILLS-USED.md log started — SHA ____
+
+## W1 — Loading experience
+- [ ] T100 Audit current loading chain (intro-splash, route fallbacks, skeletons, image placeholders) — findings file — SHA ____
+- [ ] T101 Splash exit compositor-only + instant RM path — SHA ____
+- [ ] T102 Route-level fallbacks for the 6 role shells (no blank flash) — SHA ____
+- [ ] T103 Skeleton/final geometry parity on student dashboard + courses — SHA ____
+- [ ] T104 Image placeholder tint policy (no layout jump) — SHA ____
+- [ ] T105 Delta evidence: loading routes before/after + CLS reading — SHA ____
+
+## W2 — Scroll & touch (phones)
+- [ ] T200 Pop-in detector re-run on main post web-reveal — table — SHA ____
+- [ ] T201 Fix every remaining pop-in offender — SHA ____
+- [ ] T202 Touch-action/overscroll audit per scroll container — SHA ____
+- [ ] T203 Hover-only controls audit at coarse pointers — SHA ____
+- [ ] T204 Sticky bars + safe-areas + dvh/svh audit — SHA ____
+- [ ] T205 Keyboard overlap fix on form-heavy routes — SHA ____
+- [ ] T206 Perf A/B table (p95, >50ms/1000px, 4× throttle) — no worsening — SHA ____
+
+## W3 — Grounds, patterns, shapes
+- [ ] T300 One ground vocabulary sheet (new file, token-only) — SHA ____
+- [ ] T301 Ornament enter/leave rule documented + applied — SHA ____
+- [ ] T302 Apply to 10 guest routes + 6 shells (both themes) — SHA ____
+- [ ] T303 seam-audit 0 over-budget joins — SHA ____
+
+## W4 — Public pages & landing
+- [ ] T400 Route-by-route recomposition delta table (10 guest + landing) — SHA ____
+- [ ] T401 First/last scroll-stop verified per public route — SHA ____
+
+## W5 — Controls
+- [ ] T500 Control-state census on the 5 most-used widgets — SHA ____
+- [ ] T501 State-machine reviews (loading/disabled/success wired) — SHA ____
+- [ ] T502 transition-audit 0 on full sample — SHA ____
+
+## W6 — Colour & typography
+- [ ] T600 AA contrast table both themes — 0 failures — SHA ____
+- [ ] T601 Arabic typography pass (leading/measure/numerals) — SHA ____
+- [ ] T602 Numerals audit 0 Latin-digit leaks — SHA ____
+- [ ] T603 Icon census 100% duotone family — SHA ____
+
+## W7 — Imagery & art
+- [ ] T700 Image inventory (dims/alt/placeholder policy) — SHA ____
+- [ ] T701 OG images per page family — SHA ____
+- [ ] T702 Empty/error art pass (mascot allowed) — SHA ____
+
+## W8 — Navigation & transitions
+- [ ] T800 Page-transition probe (focus to heading) — SHA ____
+- [ ] T801 Back/forward scroll restoration on 6 shells — SHA ____
+- [ ] T802 Command palette keyboard-only loop — SHA ____
+
+## W9 — Data entry & display
+- [ ] T900 Forms audit (labels/help/errors/autofill/≥16px) — SHA ____
+- [ ] T901 Tables→cards ≤768px on data routes — SHA ____
+- [ ] T902 Charts: calm academic language audit — SHA ____
+
+## W10 — Product surfaces
+- [ ] T1000..T10xx per family (student/teacher/admin/quality/owner/institution): north-star → before review → recompose → state machine → shoot loop → independent review ≥9/10 → after review — evidence per family — SHA ____
+
+## W11 — Edge pages
+- [ ] T1100 404/500 recomposed (RTL/dark/mascot) — SHA ____
+- [ ] T1101 offline/maintenance/permission/empty/search-empty — SHA ____
+- [ ] T1102 Print/PDF/certificates chrome-free render — SHA ____
+
+## W12 — Performance as appearance
+- [ ] T1200 web-vitals probe (LCP/CLS/INP) on 5 key routes — SHA ____
+- [ ] T1201 Font loading: swap + metrics fallback, zero heading jump — SHA ____
+- [ ] T1202 Lighthouse CI numbers recorded — SHA ____
+
+## W13 — Full sweep
+- [ ] T1300 Second census vs W0 (0 new critical) — SHA ____
+- [ ] T1301 axe 0 serious on audited routes — SHA ____
+- [ ] T1302 200% text sweep (no clipped diacritics) — SHA ____
+
+## W14 — Convergence
+- [ ] T1400 /speckit-analyze 0 critical — SHA ____
+- [ ] T1401 /speckit-converge = Converged; tasks.md 0 unchecked — SHA ____
+- [ ] T1402 DESIGN.md additions appended — SHA ____
+- [ ] T1403 docs/appearance/FINAL.md (WEB-APPEARANCE-FINAL) + PIXEL-IMPACT.md — SHA ____
+- [ ] T1404 PR opened with merge-tree results vs open branches + "Do not merge until the owner approves" — SHA ____
