@@ -15,3 +15,10 @@ Format: `SHA | what | NEXT:` — one line per push.
 | (pending) | lane opens | student family north-star + before report |
 | 83af4d5a | recovery: student sweep P0 fixes (matrix badge contrast re-key + social like-pair restructure), sweep diag moved to r395/EVIDENCE | NEXT: student before report → recompose |
 | da99d346 (rebased; was e3f00a49) | results-chart finding re-verified SETTLED: genuinely empty (labels paint, bars never render) — stays P1 for recompose; settled evidence re-shot | NEXT: fix results chart paint bug, then recompose findings 3/4/5/8, AFTER report, teacher remainder |
+
+## LEAD NOTES (read on your next rebase; remove each line when done)
+
+- [x] DONE (round 0 landed): docs/redesign/r395/REVIEWS/ROUND0-student-baseline.md — student baseline 6.5/10. Fix TOP-DOWN per its §6: first the systemic honest-data cluster (progress-fill stub on courses/dashboard/profile; results 100/100-vs-84% contradiction; catalog MOCK leak + 2 console errors; gamification journey node states), then the voice/copy cluster (gamification «نقطة للمستوى التالي» level-speak; garbled labels on 5 routes incl. «باجتاجه الى امتحام»), then the bidi/LTR-run class (protected-LTR-span utility for emails/IDs/scores/operators). Keep the «keep» items; first item = re-decide the block from the six lines.
+- [x] DONE (round 0b in flight): the reviewer is capturing the missing learning-loop routes + a11y/break audits independently.
+- [ ] ROUND-0b INSTRUMENT FINDINGS on your surfaces (lead-measured sweep, 2026-12-05, full report in docs/redesign/r395/EVIDENCE/student-fixwave-sweep.json): CLS P1 0.244 /student/dashboard @320 light + 0.231 @390 dark (ceiling 0.05 — likely a skeleton→content or font swap jump; fix the reserved heights); axe color-contrast (1, serious) on /student/courses @320 light + /student/gamification @768 light (find the pair, re-key to the AA seat). Fold these into your honest-data cluster fixes.
+- [ ] Round 1 re-review will be dispatched when you push the student family closure (AFTER report + skills rows).
