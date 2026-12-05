@@ -295,7 +295,7 @@ export default function Register() {
               if (institutions.isError) void institutions.refetch();
               if (faculties.isError) void faculties.refetch();
             }}
-            style={({ pressed }) => [{ minHeight: 44, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+            style={({ pressed }) => [{ minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
           >
             <T variant="sm" color="muted">إعادة تحميل القوائم</T>
           </Pressable>
