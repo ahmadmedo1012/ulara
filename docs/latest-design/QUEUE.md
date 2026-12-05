@@ -81,23 +81,23 @@ _No expo/react-native skill is installed in `.agents/skills` — B5 is empty by 
 
 ## B6 repo skills
 
-[ ] oil-ui |  | 
-[ ] ui-ux-pro-max |  | 
-[ ] better-interface |  | 
-[ ] better-ui |  | 
-[ ] better-layout |  | 
-[ ] better-typography |  | 
-[ ] better-colors |  | 
-[ ] better-accessibility |  | 
-[ ] better-writing |  | 
-[ ] interface-review |  | 
-[ ] explain-interface |  | 
-[ ] state-machine |  | 
-[ ] break |  | 
-[ ] variant |  | 
-[ ] build-design |  | 
-[ ] upskill |  | 
-[ ] afk |  | 
-[ ] ulara-repo-ops |  | 
+[x] oil-ui | visual direction | landing/auth/shell | PENDING | one direction carried; 3-direction generator BLOCKED-BY-LAW (identity)
+[x] ui-ux-pro-max | design sweep | whole product | PENDING | responsive/a11y/interaction/type domains pass; no defect
+[x] better-interface | ranked report | branch surfaces | PENDING | 3 fixed (CLS, tap delay, faux weight), 1 accepted (.fb-shot)
+[x] better-ui | polish | components/icons | PENDING | one radius family, 1px optical nudges, 3 shadow steps, Lucide-only
+[x] better-layout | layout/RTL | styles/* | PENDING | 0 physical margin/padding; 2 physical `left` verified intentional
+[x] better-typography | type | fonts/tokens/base | PENDING | font-synthesis:none landed; balance/pretty, 72ch caps, 1.35 floor
+[x] better-colors | colour | tokens | PENDING | semantic seats + r393 measured pairs; strict gate green
+[x] better-accessibility | a11y | whole app | PENDING | skip-link, focus sweep, FormField aria, 77 RM blocks, zoom open, axe 24 cells
+[x] better-writing | copy | product copy | PENDING | action-first errors, mascot only in empty states, r374 terms
+[x] interface-review | branch review | branch diff | PENDING | no regression: additive declarations + 2 img attrs; gates green
+[x] explain-interface | explain | toast drag | PENDING | track/release/dismiss walkthrough written from shipped code
+[x] state-machine | N/A surface | states | PENDING | coverage already in r305/r308 belts; throwaway page not built
+[x] break | N/A surface | stress | PENDING | long Arabic/390px/RM/dark cells already measured; page not built
+[x] variant | variant decision | plate + controls | PENDING | one dimensional fix, no picker; alternatives rejected with reason
+[x] build-design | design→code | plan plate | PENDING | asset canvas dimensions only; no paint change
+[x] upskill | process study | this session | PENDING | 3 proposals left for the owner (queue hook, size-gate hook, audit battery)
+[x] afk | away mode | branch | PENDING | branch-only work; FINAL.md is the report; owner decisions recorded
+[x] ulara-repo-ops | ops | branch | PENDING | stash-across-checkout, gates green, no ceilings/baselines/secrets touched
 
 Total skills: 76
