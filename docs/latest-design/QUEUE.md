@@ -25,33 +25,33 @@ Tick after the commit that lands the skill's work is pushed.
 
 ## B2 motion
 
-[ ] animate |  | 
-[ ] choreograph |  | 
-[ ] apple-design |  | 
-[ ] gestures |  | 
-[ ] animation-performance |  | 
-[ ] review-animations |  | 
-[ ] improve-animations |  | 
-[ ] find-animation-opportunities |  | 
-[ ] remove-animations |  | 
-[ ] animation-vocabulary |  | 
-[ ] learn-taste |  | 
-[ ] pick-ui-library |  | 
-[ ] prototype |  | 
-[ ] fix-layout-shift |  | 
-[ ] mobile-native |  | 
-[ ] emil-design-eng |  | 
-[ ] ask-emil |  | 
-[ ] 60fps-animation |  | 
-[ ] micro-interaction |  | 
-[ ] page-transition-animation |  | 
-[ ] svg-animation |  | 
-[ ] lottie-animation |  | 
-[ ] glassmorphism |  | 
-[ ] accessible-animation |  | 
-[ ] ascii-animation |  | 
-[ ] oil-motion-effect |  | 
-[ ] better-motion |  | 
+[x] animate | motion | motion.css | PENDING | ten-standard review: purpose/tool/curve/interruption all pass
+[x] choreograph | sequence | introGate/sheetConductor | PENDING | one entrance per container; no stagger on menus; interruption safe
+[x] apple-design | gestures | overlays/sheetGeometry | PENDING | track 1:1 + velocity dismiss verified; vibrancy BLOCKED-BY-LAW
+[x] gestures | gestures | sheet,toast | PENDING | data-drag-phase rules + touch-action map verified; .btn added
+[x] animation-performance | perf | styles/* | PENDING | will-change x5, no transition:all, transform written on dragged node
+[x] review-animations | review | motion layer | PENDING | 10 standards run: no block-level finding
+[x] improve-animations | audit | whole app | PENDING | P1 empty; P2 480ms hover roll + P3 fb-shot recorded as owner decisions
+[x] find-animation-opportunities | search | shell/dashboards | PENDING | 2 candidates both blocked by r374 motion-silence/stat-snap law
+[x] remove-animations | subtraction | high-frequency UI | PENDING | no menu/tab/palette entrance motion exists; zero lawful deletions
+[x] animation-vocabulary | naming | motion.css | PENDING | seats use canonical terms; no misleading names
+[x] learn-taste | rules | branch docs | PENDING | no rule invented; addendum route kept for owner
+[x] pick-ui-library | deps | package.json | PENDING | zero additions; overlay/chart logic already owned in-repo
+[x] prototype | N/A | variants | PENDING | picker page not built (would need baselines); existing variants reviewed
+[x] fix-layout-shift | CLS | landing plates | PENDING | PlanPlate got width/height 760x740; duo stages reserve via aspect-ratio
+[x] mobile-native | platform | index.html, base/layout | PENDING | 100dvh x17, safe-area x20, hover gated, 16px input floor verified
+[x] emil-design-eng | craft | primitives/components | PENDING | press layer, popover origin, transition-vs-keyframe split verified
+[x] ask-emil | routing | B2 skills | PENDING | router used to place all 27 skills on real surfaces
+[x] 60fps-animation | perf | styles/* | PENDING | no layout-property animation; mask/clip reveals; static shadow swap
+[x] micro-interaction | recipes | controls/toasts | PENDING | CSS equivalents of the motion recipes; no motion/react added
+[x] page-transition-animation | routes | App/motion.css | PENDING | View Transitions declined with r393 evidence; keyed crossfade ships
+[x] svg-animation | svg | brand art | PENDING | stroke-dasharray x10 draw-ons, no SMIL, token-driven
+[x] lottie-animation | N/A medium | illustrations | PENDING | no Lottie asset/runtime; SVG+CSS path confirmed; runtime blocked by bundle law
+[x] glassmorphism | material | chrome/overlays | PENDING | blur confined to chrome with token ground + @supports; liquid glass blocked
+[x] accessible-animation | a11y | all motion | PENDING | 77 RM blocks/46 sheets, tiered 80ms cross-fade, JS engines gated
+[x] ascii-animation | N/A aesthetic | mono seats | PENDING | tabular-nums discipline applied; ASCII layer blocked by identity
+[x] oil-motion-effect | motion review | motion.css | PENDING | four-question filter passes; no cheap defaults
+[x] better-motion | values | tokens | PENDING | durations/distances inside the skill bands; press = state wash
 
 ## B3 scroll
 
