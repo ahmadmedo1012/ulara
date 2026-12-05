@@ -75,9 +75,14 @@ Tick after the commit that lands the skill's work is pushed.
 [x] vercel-optimize | bundle | bundle gate | PENDING | zero JS added; ceiling untouched; fonts self-hosted; no 3rd-party tags
 [x] writing-guidelines | copy | product surfaces | PENDING | r374 voice law is stricter; one-term-per-concept enforced
 
-## B5 mobile (absent)
+## B5 mobile (installed later — applied in this pass)
 
-_No expo/react-native skill is installed in `.agents/skills` — B5 is empty by inventory (recorded, not skipped)._
+[x] expo-native-ui | mobile UI | apps/mobile | PENDING | borderCurve landed; shadow migration BLOCKED-BY-LAW (design-law test); insets/image/list verified
+[x] expo-ui | mobile controls | apps/mobile | PENDING | @expo/ui install frozen (lockfile law); one-sheet ownership + FlashList verified
+[x] expo-overview | router | apps/mobile | PENDING | expo 58.1 / RN 0.88 / prebuilt routed to native-ui+ui+web-to-native
+[x] expo-web-to-native | idioms | apps/mobile | PENDING | 0 window/document/relative-fetch; storage + units + navigation false-friends clear
+[x] react-native-skills | perf rules | apps/mobile | PENDING | js-hoist-intl fix landed; 0 TouchableOpacity/RN Image/falsy-&&; FlashList x28
+[x] react-native-best-practices | perf | apps/mobile | PENDING | list virtualization + type-only barrels verified; one per-row Intl allocation removed
 
 ## B6 repo skills
 
@@ -100,4 +105,4 @@ _No expo/react-native skill is installed in `.agents/skills` — B5 is empty by 
 [x] afk | away mode | branch | PENDING | branch-only work; FINAL.md is the report; owner decisions recorded
 [x] ulara-repo-ops | ops | branch | PENDING | stash-across-checkout, gates green, no ceilings/baselines/secrets touched
 
-Total skills: 76
+Total skills: 82

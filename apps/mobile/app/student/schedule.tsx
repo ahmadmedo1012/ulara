@@ -90,15 +90,25 @@ export function slotStatusesForDay(
   return out;
 }
 
-/** Minutes since midnight on the Tripoli clock (guarded Intl; never throws). */
-export function tripoliMinutes(now: Date): number {
-  try {
-    const parts = new Intl.DateTimeFormat("en-u-nu-latn", {
+/** Minutes since midnight on the Tripoli clock (guarded Intl; never throws).
+ *  The formatter is built once (vercel RN rule `js-hoist-intl`): the row map
+ *  calls this per class, and a fresh Intl.DateTimeFormat per row is measurable. */
+let clockFmt: Intl.DateTimeFormat | null = null;
+function tripoliClock(): Intl.DateTimeFormat {
+  if (!clockFmt) {
+    clockFmt = new Intl.DateTimeFormat("en-u-nu-latn", {
       timeZone: TZ,
       hour: "numeric",
       minute: "numeric",
       hour12: false,
-    }).formatToParts(now);
+    });
+  }
+  return clockFmt;
+}
+
+export function tripoliMinutes(now: Date): number {
+  try {
+    const parts = tripoliClock().formatToParts(now);
     const get = (t: string) => Number(parts.find((x) => x.type === t)?.value ?? "0");
     return get("hour") * 60 + get("minute");
   } catch {
