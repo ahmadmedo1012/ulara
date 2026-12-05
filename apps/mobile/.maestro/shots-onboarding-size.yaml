@@ -1,0 +1,73 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# shots-onboarding-size.yaml — the first-run tour at the size-density
+# extremes (320x568 / 360x640 × font 1.0 / 2.0 on the phone leg). Runs
+# BEFORE the tour-completing shots-onboarding.yaml, while the student
+# fixture still OWES the tour (test-accounts.ts keeps the student's
+# onboardingCompletedAt null). Fresh state → login → one shot per screen
+# → STOP. The completion CTA is deliberately NOT tapped: the main tour
+# run right after re-sees the tour (boot.tsx routes to /onboarding on
+# every launch while onboardingCompletedAt is null), completes it and
+# server-stamps the account, so every later login journey on the leg
+# behaves exactly as before this flow existed.
+# ENV: EMAIL=student@test.ly PASSWORD=12345678 SHOT (screenshot suffix,
+#      e.g. pixel_5-onboarding-320-f2.0)
+# ═══════════════════════════════════════════════════════════════════════════
+name: shots-onboarding-size (the tour at the size extremes, never completed)
+appId: ly.ulara.app
+---
+- launchApp:
+    appId: ly.ulara.app
+    clearState: true
+- tapOn:
+    text: "Wait"
+    optional: true                 # the launcher-ANR dialog's revive button
+- scrollUntilVisible:
+    element:
+      text: "ابدأ الآن"            # app/auth/index.tsx — the Welcome CTA
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    text: "ابدأ الآن"              # → /auth/login
+- extendedWaitUntil:
+    visible:
+      text: "تسجيل الدخول"
+    timeout: 20000
+- tapOn:
+    id: "login-email"
+- inputText: "${EMAIL}"
+# r383: focus the password field through the form's OWN return-key chain —
+# a direct tap on login-password can silently keep focus in the email
+# field (see shots-onboarding.yaml for the full forensics note).
+- pressKey: Enter
+- inputText: "${PASSWORD}"
+- tapOn:
+    text: "دخول"                   # FormScreen submit
+# The tour appears (the student fixture owes it) — capture all four at
+# this size/font, then stop. NO completion CTA: the tour must stay owed
+# for the main run.
+- extendedWaitUntil:
+    visible:
+      text: "أهلًا بك"              # onboardingContent screen 1 title
+    timeout: 30000
+- takeScreenshot: "ONBOARDING-SIZE-1-${SHOT}"
+- tapOn:
+    text: "التالي"
+- extendedWaitUntil:
+    visible:
+      text: "مساحتك كطالب"          # screen 2 (the student variant)
+    timeout: 10000
+- takeScreenshot: "ONBOARDING-SIZE-2-${SHOT}"
+- tapOn:
+    text: "التالي"
+- extendedWaitUntil:
+    visible:
+      text: "إشعاراتك في مكانها"    # screen 3 (the priming screen)
+    timeout: 10000
+- takeScreenshot: "ONBOARDING-SIZE-3-${SHOT}"
+- tapOn:
+    text: "التالي"
+- extendedWaitUntil:
+    visible:
+      text: "كل شيء بانتظارك"       # screen 4
+    timeout: 10000
+- takeScreenshot: "ONBOARDING-SIZE-4-${SHOT}"

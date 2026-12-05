@@ -43,35 +43,82 @@ bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE" || true
 # lane D's forensics needed; window/transition stay 0).
 adb shell settings put global animator_duration_scale 1
 
+# the tour at the size-density extremes (phone leg only): 320x568 and
+# 360x640 × font 1.0 and 2.0. Runs BEFORE the tour-completing flow below
+# while the student fixture still OWES the tour — the flow logs in fresh,
+# shoots the four screens and stops short of the completion CTA, so the
+# tour stays owed and the main run completes it exactly as before. Small
+# widths are phone-class; the tablet leg's tour evidence is the native
+# size run below. Non-fatal: a capture failure here is a finding for the
+# review sheet (the Maestro debug dump keeps the hierarchy), not a reason
+# to burn the leg's base evidence.
+if [ "$SET" = phone ]; then
+  for SIZE in 320x568 360x640; do
+    for FONT in 1.0 2.0; do
+      TAGONB="$DEVICE-onboarding-${SIZE%x*}-f$FONT"
+      adb shell wm size "$SIZE" >/dev/null 2>&1 || true
+      adb shell settings put system font_scale "$FONT" >/dev/null 2>&1
+      "$MAESTRO" test apps/mobile/.maestro/shots-onboarding-size.yaml \
+          -e EMAIL=student@test.ly -e PASSWORD=12345678 -e SHOT="$TAGONB" \
+        || echo "::warning::onboarding size pass failed ($TAGONB) — the missed combo is a review finding"
+    done
+  done
+  adb shell wm size reset >/dev/null 2>&1 || true
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+fi
+
 # the first-run tour shots — completes the tour server-side so no later
 # login journey in this leg sees it again
-# r383: this flow includes the leg's first login — if it fails, every
-# later shot on this leg is suspect. Fatal, same gate as capture-combo.sh,
-# plus the backend LoginEvent proof before any shot is trusted.
+# r383: on the tablet leg this flow includes the leg's first login — if it
+# fails, every later shot on this leg is suspect. Fatal, same gate as
+# capture-combo.sh, plus the backend LoginEvent proof before any shot is
+# trusted. (On the phone leg the size-matrix logins above came first; the
+# tour's own asserts gate this run the same way.)
 "$MAESTRO" test apps/mobile/.maestro/shots-onboarding.yaml \
     -e EMAIL=student@test.ly -e PASSWORD=12345678 \
-  || { echo "::error::onboarding flow failed (its login is the leg's first) — pre-login evidence only ($DEVICE)"; exit 1; }
+  || { echo "::error::onboarding flow failed — pre-login evidence only ($DEVICE)"; exit 1; }
 NODE_PATH=tools/node_modules node apps/mobile/scripts/capture/verify-login.js student@test.ly || exit 1
 
 case "$SET" in
   phone)
-    bash "$CAP/capture-combo.sh" "$DEVICE"          light 1.0 portrait  STUDENT,TEACHER,ADMIN,QUALITY,OWNER
-    bash "$CAP/capture-combo.sh" "$DEVICE-dark"     dark  1.0 portrait  STUDENT,TEACHER,OWNER
-    bash "$CAP/capture-combo.sh" "$DEVICE-font2"    light 2.0 portrait  STUDENT,TEACHER
-    bash "$CAP/capture-combo.sh" "$DEVICE-landscape" light 1.0 landscape STUDENT,TEACHER
-    # the small-viewport pass (320x568, minimum supported width) — the
-    # session persists; the lightweight shots-size flow only
-    adb shell wm size 320x568 >/dev/null 2>&1 || true
-    adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true; sleep 3
-    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
-    adb shell input keyevent 4 >/dev/null 2>&1 || true; sleep 2
-    "$MAESTRO" test apps/mobile/.maestro/shots-size.yaml -e SHOT="$DEVICE-320" || true
+    bash "$CAP/capture-combo.sh" "$DEVICE"           light 1.0 portrait  STUDENT,TEACHER,ADMIN,QUALITY,OWNER
+    bash "$CAP/capture-combo.sh" "$DEVICE-dark"      dark  1.0 portrait  STUDENT,TEACHER,OWNER
+    bash "$CAP/capture-combo.sh" "$DEVICE-font2"     light 2.0 portrait  STUDENT,TEACHER
+    # landscape with ALL five roles — the side rail (>= 840 dp) mounts in
+    # every role layout and only landscape reaches `expanded`
+    bash "$CAP/capture-combo.sh" "$DEVICE-landscape" light 1.0 landscape STUDENT,TEACHER,ADMIN,QUALITY,OWNER
+    # the size-density matrix: HOME + calendar at 320/360 wide × font
+    # 1.0/2.0, portrait locked (a minimum-WIDTH audit — the old single
+    # 320 pass inherited the landscape combo's rotation lock). The
+    # session persists from the combo legs; the lightweight shots-size
+    # flow relaunches and waits for the dashboard, then a deep link takes
+    # the calendar shot.
+    for SIZE in 320x568 360x640; do
+      for FONT in 1.0 2.0; do
+        TAGSIZE="$DEVICE-${SIZE%x*}-f$FONT"
+        adb shell wm size "$SIZE" >/dev/null 2>&1 || true
+        adb shell settings put system font_scale "$FONT" >/dev/null 2>&1
+        adb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1 || true
+        adb shell settings put system user_rotation 0 >/dev/null 2>&1 || true
+        adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true; sleep 3
+        adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+        adb shell input keyevent 4 >/dev/null 2>&1 || true; sleep 2
+        "$MAESTRO" test apps/mobile/.maestro/shots-size.yaml -e SHOT="$TAGSIZE" || true
+        adb shell am start -W -a android.intent.action.VIEW -d "ulara://student/calendar" >/dev/null 2>&1 </dev/null
+        sleep "${DEEPLINK_WAIT:-4}"
+        mkdir -p "shots/$TAGSIZE/STUDENT"
+        adb exec-out screencap -p > "shots/$TAGSIZE/STUDENT/calendar.png" 2>/dev/null
+        echo "captured STUDENT/calendar ($TAGSIZE)"
+      done
+    done
     adb shell wm size reset >/dev/null 2>&1 || true
+    adb shell settings put system font_scale 1.0 >/dev/null 2>&1
     ;;
   tablet)
     bash "$CAP/capture-combo.sh" "$DEVICE"           light 1.0 portrait  STUDENT,TEACHER,ADMIN,QUALITY,OWNER
     bash "$CAP/capture-combo.sh" "$DEVICE-dark"      dark  1.0 portrait  STUDENT,TEACHER
-    bash "$CAP/capture-combo.sh" "$DEVICE-landscape" light 1.0 landscape STUDENT,TEACHER
+    # landscape with all five roles — the rail's only on-screen proof
+    bash "$CAP/capture-combo.sh" "$DEVICE-landscape" light 1.0 landscape STUDENT,TEACHER,ADMIN,QUALITY,OWNER
     ;;
   extra)
     bash "$CAP/capture-combo.sh" "$DEVICE" light 1.0 portrait STUDENT,TEACHER,OWNER
