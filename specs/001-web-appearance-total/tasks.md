@@ -40,8 +40,8 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [x] T303 seam-audit 0 over-budget joins — SHA ____
 
 ## W4 — Public pages & landing
-- [ ] T400 Route-by-route recomposition delta table (10 guest + landing) — SHA ____
-- [ ] T401 First/last scroll-stop verified per public route — SHA ____
+- [x] T400 Route-by-route recomposition delta table (10 guest + landing) — SHA ____
+- [x] T401 First/last scroll-stop verified per public route — SHA ____
 
 ## W5 — Controls
 - [x] T500 Control-state census on the 5 most-used widgets — SHA ____
@@ -62,7 +62,7 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 ## W8 — Navigation & transitions
 - [x] T800 Page-transition probe (focus to heading) — SHA ____
 - [ ] T801 Back/forward scroll restoration on 6 shells — SHA ____
-- [ ] T802 Command palette keyboard-only loop — SHA ____
+- [x] T802 Command palette keyboard-only loop — SHA ____
 
 ## W9 — Data entry & display
 - [x] T900 Forms audit (labels/help/errors/autofill/≥16px) — SHA ____
