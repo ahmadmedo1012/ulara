@@ -241,6 +241,11 @@
 .plan-stamp svg { inline-size: 0.9rem; block-size: 0.9rem; }
 
 /* the dark info card — the ink slab (CHECKING… / LEARNED PATTERN) */
+/* page-hero seat: this card has no positioned ancestor, so absolute
+   anchored it to the page and it landed on the content below the hero
+   (found once reveals ran ahead of the fold). In the hero it sits in flow
+   under the plate, the same seat the phone arm gives it. */
+.pg-plan-checked .dark-card { position: static; inline-size: 100%; margin-block-start: 0.6rem; }
 .dark-card {
   position: absolute;
   z-index: 3;
