@@ -15,6 +15,8 @@ import { requestAndRegisterPush, type PushPermissionState } from "@/lib/push";
 import Animated from "react-native-reanimated";
 import { fadeIn, useEntrance } from "@/motion/entrance";
 import { useTheme } from "@/design/theme";
+import { touchFloor } from "@/design/tokens";
+import { latn } from "@/lib/format";
 import { pressFeedback } from "@/motion";
 
 /**
@@ -36,6 +38,9 @@ import { pressFeedback } from "@/motion";
  * the session user is stamped locally → router.replace("/") re-runs
  * the boot rule, which now resolves to the role home.
  */
+/** Body leading at 100% text size (1.9 x the 16 dp rung: roomy Arabic). Scaled with the OS font scale so 200% never clips. */
+const BODY_LEADING = 30;
+
 export default function OnboardingScreen() {
   const router = useRouter();
   const qc = useQueryClient();
@@ -45,7 +50,7 @@ export default function OnboardingScreen() {
   // cap the art at half the viewport height, so the copy never draws
   // over the plate. Phones in portrait stay a stacked column; the cap
   // does not bind there, so phone output is unchanged.
-  const { width: winW, height: winH } = useWindowDimensions();
+  const { width: winW, height: winH, fontScale } = useWindowDimensions();
   const wide = winW > winH || winW >= 900;
   const artMaxHeight = Math.round(winH * 0.5);
   const [page, setPage] = useState(0);
@@ -108,7 +113,14 @@ export default function OnboardingScreen() {
     <Screen scroll={false} padded={false}>
       {/* top row: the skip escape (a tour is an offer) + the mono counter */}
       <View style={styles.topRow}>
-        <MonoLabel>{`[${String(page + 1).padStart(2, "0")}/${String(ONBOARDING_SCREEN_COUNT).padStart(2, "0")}]`}</MonoLabel>
+        {/* one spoken unit: «الخطوة 2 من 4», not the bracket glyphs */}
+        <View
+          accessible
+          testID="onboarding-step"
+          accessibilityLabel={`الخطوة ${latn(page + 1)} من ${latn(ONBOARDING_SCREEN_COUNT)}`}
+        >
+          <MonoLabel>{`[${String(page + 1).padStart(2, "0")}/${String(ONBOARDING_SCREEN_COUNT).padStart(2, "0")}]`}</MonoLabel>
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="تخطي المقدمة"
@@ -125,7 +137,11 @@ export default function OnboardingScreen() {
 
       {/* the hairline progress rule: one segment per screen, the royal
        * signal marks the covered ground — numbers + rules, no dots. */}
-      <View style={styles.progressRow}>
+      <View
+        style={styles.progressRow}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         {screens.map((s, i) => (
           <View
             key={s.index}
@@ -145,7 +161,7 @@ export default function OnboardingScreen() {
        * Arabic glyphs to the start edge on every platform, where
        * Android resolves hard left/right against locale gravity
        * (capture 46695133046: title flipped left, kicker right). */}
-      <Animated.View testID="onboarding-page" entering={pageEntrance} style={[styles.page, wide && styles.pageWide]} key={page}>
+      <Animated.View testID="onboarding-page" accessibilityLiveRegion="polite" entering={pageEntrance} style={[styles.page, wide && styles.pageWide]} key={page}>
         {wide ? null : (
           <View testID="onboarding-art-seat" style={styles.artSeat}>
             <OnboardingArt index={screen.art} maxHeight={artMaxHeight} />
@@ -153,10 +169,10 @@ export default function OnboardingScreen() {
         )}
         <View testID="onboarding-copy-seat" style={[styles.copySeat, wide && styles.copySeatWide]}>
           <MonoLabel style={styles.copyLine}>{screen.kicker}</MonoLabel>
-          <T variant="h1" weight="semibold" style={styles.title}>
+          <T variant="h1" weight="semibold" accessibilityRole="header">
             {screen.title}
           </T>
-          <T variant="bodyLg" color="secondary" style={styles.body}>
+          <T variant="bodyLg" color="secondary" style={{ lineHeight: Math.ceil(BODY_LEADING * Math.max(1, fontScale)) }}>
             {screen.body}
           </T>
         </View>
@@ -181,7 +197,7 @@ export default function OnboardingScreen() {
               accessibilityLabel="تفعيل الإشعارات"
             />
           ) : (
-            <T variant="body" color={pushState === "granted" ? "text" : "secondary"} align="right">
+            <T variant="body" color={pushState === "granted" ? "text" : "secondary"}>
               {pushState === "granted"
                 ? "تم التفعيل — ستصل إليك الإشعارات المهمة."
                 : "لم تُفعَّل الإشعارات — يمكنك تفعيلها لاحقًا من الإعدادات."}
@@ -214,7 +230,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     minHeight: 56,
   },
-  skip: { paddingHorizontal: 12, paddingVertical: 12 },
+  skip: { paddingHorizontal: 12, paddingVertical: 12, minHeight: touchFloor, justifyContent: "center" },
   progressRow: { flexDirection: "row", gap: 6, paddingHorizontal: 20, paddingBottom: 10 },
   progressSeg: { flex: 1, height: 2 },
   page: { flex: 1, paddingHorizontal: 24, paddingTop: 16 },
@@ -224,8 +240,6 @@ const styles = StyleSheet.create({
   copySeatWide: { flex: 1, justifyContent: "center" },
   artSeat: { flex: 1.05, justifyContent: "center", minHeight: 120 },
   copySeat: { flex: 1, gap: 12, justifyContent: "flex-start" },
-  title: { fontSize: 32, lineHeight: 42 },
-  body: { lineHeight: 30 },
   pushSeat: { paddingHorizontal: 24, paddingVertical: 12, alignItems: "flex-start" },
   footer: { flexDirection: "row", padding: 20, paddingBottom: 28 },
   cta: { flex: 1 },

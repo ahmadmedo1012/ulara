@@ -74,7 +74,7 @@ export function onboardingScreens(role: OnboardingRole | string): OnboardingScre
       index: 4,
       kicker: "جاهز",
       title: "كل شيء بانتظارك",
-      body: "الأقسام الرئيسية في الشريط السفلي.",
+      body: "أقسامك الرئيسية في شريط التنقل. ابدأ من لوحتك.",
       art: 4,
     },
   ];
