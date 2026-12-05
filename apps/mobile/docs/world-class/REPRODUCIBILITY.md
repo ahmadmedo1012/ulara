@@ -10,7 +10,7 @@
 | cache | `apps/mobile/package-lock.json` + `app.config.ts` | `actions/cache` (`android-apk-v2-*`), hit printed in the log | Gradle caches/wrapper |
 | build | channel `qa`, `ULARA_VERSION_CODE=run_number` | `scripts/build-android-local.sh` (debug keystore, `ALLOW_DEBUG_KEYSTORE=1`) | `app-release.apk` (debug-signed) |
 | verify | artifact | `apksigner verify` + `aapt dump badging/permissions` + `unzip` (Hermes lib check = hard gate) | `ulara-qa.apk` + `.sha256` + `ulara-qa-facts.txt` |
-| gates | size ≤ 60 MB (`size-budget:qa-apk`, hard) · Hermes ON (hard) · R8 state (report) | job summary carries bytes/versionCode/versionName/targetSdk/minSdk/permissions count | |
+| gates | raw universal APK ≤ 129,400,000 B (`size-budget:qa-apk`, hard; baseline 112,558,054 B on disk — the artifact ZIP compresses to ~43.7 MB) · Hermes ON (`libhermesvm.so`, hard) · R8 state (report) | job summary carries bytes/versionCode/versionName/targetSdk/minSdk/permissions count | |
 | name | `ulara-qa-apk-<full sha>` (deterministic) | | 30-day retention |
 
 Rebuild of the same commit → same lockfile tree + same version arithmetic → the only allowed variance is cache warmth (timestamps inside the APK zip), which does not change behaviour or size class. Cold vs warm cache minutes are recorded in `PHASES.md`.

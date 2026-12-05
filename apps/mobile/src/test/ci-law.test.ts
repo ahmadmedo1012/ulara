@@ -78,7 +78,7 @@ describe("ci law: named failure gates", () => {
 describe("ci law: size budgets + Hermes hard gate", () => {
   test("QA APK budget gate exists with its name", () => {
     expect(WF("android-apk.yml")).toContain("size-budget:qa-apk");
-    expect(WF("android-apk.yml")).toContain("QA_BUDGET=60000000");
+    expect(WF("android-apk.yml")).toContain("QA_BUDGET=129400000");
   });
 
   test("IPA budget gate exists with its name", () => {
