@@ -55,25 +55,25 @@ Tick after the commit that lands the skill's work is pushed.
 
 ## B3 scroll
 
-[ ] gsap-core |  | 
-[ ] gsap-timeline |  | 
-[ ] gsap-scrolltrigger |  | 
-[ ] gsap-plugins |  | 
-[ ] gsap-utils |  | 
-[ ] gsap-react |  | 
-[ ] gsap-performance |  | 
-[ ] gsap-frameworks |  | 
-[ ] gsap-web |  | 
-[ ] lenis |  | 
-[ ] frontend-atlas |  | 
-[ ] react-view-transitions |  | 
+[x] gsap-core | runtime | package.json | PENDING | GSAP absent by decision: bundle law + native equivalents; matchMedia gate exists
+[x] gsap-timeline | sequence | introGate/sheetExit | PENDING | conductor timestamps = timeline model; reverse-on-interrupt present
+[x] gsap-scrolltrigger | scroll | landing/r369.css | PENDING | native animation-timeline:view() x4 preferred over ScrollTrigger; no install
+[x] gsap-plugins | plugins | drag/split | PENDING | drag owned by pointer events; word mask = mask-word-rise; no install
+[x] gsap-utils | helpers | sheetGeometry/tokens | PENDING | clamp/mapRange live with the sheet maths; no second source of truth
+[x] gsap-react | react | lib/motion | PENDING | effect+cleanup only, no tween in render; components/motion wraps seats
+[x] gsap-performance | perf | conductor | PENDING | single rAF clock, sleeps idle, no layout reads in loop
+[x] gsap-frameworks | frameworks | vite/react | PENDING | init/dispose contract satisfied; no new chunk
+[x] gsap-web | recipes | motion.css | PENDING | every recipe has a native seat (mask/wipe/rise/marquee)
+[x] lenis | scroll engine | sheetLenis.ts | PENDING | audited vs author checklist: one clock, RM-off, coarse gate, attribute state
+[x] frontend-atlas | recipes | landing/shell | PENDING | animation-timeline/text-wrap/@supports in use; @starting-style+@property recorded as addendum
+[x] react-view-transitions | routes | App.tsx | PENDING | VT declined with r393 evidence; keyed crossfade fallback ships
 
 ## B4 react/web
 
-[ ] react-best-practices |  | 
-[ ] composition-patterns |  | 
-[ ] vercel-optimize |  | 
-[ ] writing-guidelines |  | 
+[x] react-best-practices | react | frontend/src | PENDING | 139 lazy boundaries, key-by-id on reordering lists, hook lint at error
+[x] composition-patterns | composition | primitives/overlays | PENDING | compound + owner-state + honest Pill verified
+[x] vercel-optimize | bundle | bundle gate | PENDING | zero JS added; ceiling untouched; fonts self-hosted; no 3rd-party tags
+[x] writing-guidelines | copy | product surfaces | PENDING | r374 voice law is stricter; one-term-per-concept enforced
 
 ## B5 mobile (absent)
 
