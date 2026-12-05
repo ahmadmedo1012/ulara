@@ -102,6 +102,7 @@ export default function OwnerDashboard() {
      * heading — it added nothing; the explainer subtitle is cut). */
     <LargeTitleScreen
       title="لوحة التحكم"
+      titleTestID="home-owner"
       kicker="إحصاءات حيّة"
       alertsPath="/owner/alerts"
       refreshing={refreshing}

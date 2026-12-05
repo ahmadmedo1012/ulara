@@ -38,7 +38,8 @@ name: "r373 CI visual smoke — student: boot → login → dashboard"
     appId: ly.ulara.app
 - extendedWaitUntil:
     visible:
-      # 002-app-world-class: the greeting LargeTitle is the student
-      # home's heading (same A0 finding as the other flows).
-      text: "^صباح الخير|^مساء"
+      # 002-app-world-class + 47554913837 forensics: the home's STABLE
+      # seat (LargeTitleScreen titleTestID) — the clock never rides the
+      # anchor again.
+      id: "home-student"
     timeout: 60000

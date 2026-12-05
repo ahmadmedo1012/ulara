@@ -84,6 +84,7 @@ export default function AdminDashboard() {
      * its two honest words ride as the mono kicker). */
     <LargeTitleScreen
       title={`لوحة ${ROLE_LABELS[user?.role ?? "ADMIN"] ?? "إدارة المؤسسة"}`}
+      titleTestID="home-admin"
       kicker="إحصاءات حيّة"
       alertsPath="/admin/alerts"
       refreshing={refreshing}

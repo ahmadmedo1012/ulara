@@ -20,7 +20,7 @@
  *     (generated from shared/design-tokens.json) — no raw pixel literals
  *     in the home compositions.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const APP = join(__dirname, "..", "..");
@@ -105,6 +105,36 @@ describe("A4 law: role homes", () => {
         role,
         shell: true,
       });
+    }
+  });
+
+  test("A0/A2 rig law: every role home carries its STABLE titleTestID seat", () => {
+    /* 47554913837 forensics: the student home's heading is the time- +
+       name-shaped greeting («مساء الخير، أحمد» — 4 variants × first
+       names) and Maestro's text selector is a FULL-STRING match, so the
+       `^صباح الخير|^مساء` anchor could never match a healthy home — both
+       capture legs died on it while the app was fine. The homes now ride
+       a stable seat (LargeTitleScreen titleTestID → the h1's testID) and
+       every capture flow anchors `id:`. */
+    for (const [role, file] of Object.entries(HOMES)) {
+      const src = read(file);
+      expect({
+        role,
+        seat: src.includes(`titleTestID="home-${role.toLowerCase()}"`),
+      }).toEqual({ role, seat: true });
+    }
+    // LargeTitleScreen forwards the seat onto the h1's testID
+    const shell = read("src/components/shell/LargeTitleScreen.tsx");
+    expect(shell).toContain("testID={titleTestID}");
+  });
+
+  test("A0/A2 rig law: NO capture flow anchors the clock-shaped greeting words", () => {
+    const flows = readdirSync(join(APP, ".maestro")).filter((f) => f.endsWith(".yaml"));
+    expect(flows.length).toBeGreaterThan(0);
+    for (const f of flows) {
+      const src = read(join(".maestro", f));
+      const stale = /\^صباح الخير|\^\u0645\u0633\u0627\u0621/.test(src);
+      expect({ flow: f, greetingAnchor: stale }).toEqual({ flow: f, greetingAnchor: false });
     }
   });
 });

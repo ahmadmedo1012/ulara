@@ -86,8 +86,9 @@ appId: ly.ulara.app
     optional: true
 - extendedWaitUntil:
     visible:
-      # 002-app-world-class: the student home's heading is the greeting
-      # LargeTitle (time-based) — same A0 finding as the other flows.
-      text: "^صباح الخير|^مساء"
+      # 002-app-world-class + 47554913837 forensics: the home's STABLE
+      # seat (LargeTitleScreen titleTestID) — the greeting's clock-shape
+      # («مساء الخير، أحمد») can never ride Maestro's full-string text.
+      id: "home-student"
     timeout: 45000
 - takeScreenshot: HOME-STUDENT-TOURED

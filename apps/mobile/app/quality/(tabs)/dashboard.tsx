@@ -85,6 +85,7 @@ export default function QualityDashboard() {
      * subtitle is cut. */
     <LargeTitleScreen
       title="لوحة الجودة"
+      titleTestID="home-quality"
       kicker="قراءة فقط"
       alertsPath="/quality/alerts"
       refreshing={refreshing}

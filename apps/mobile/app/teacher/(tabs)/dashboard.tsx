@@ -146,14 +146,14 @@ export default function TeacherDashboard() {
 
   if (dash.isLoading) {
     return (
-      <LargeTitleScreen title="لوحة الأستاذ" alertsPath="/teacher/alerts">
+      <LargeTitleScreen title="لوحة الأستاذ" titleTestID="home-teacher" alertsPath="/teacher/alerts">
         <SkeletonList rows={6} />
       </LargeTitleScreen>
     );
   }
   if (dash.isError || !d) {
     return (
-      <LargeTitleScreen title="لوحة الأستاذ" alertsPath="/teacher/alerts">
+      <LargeTitleScreen title="لوحة الأستاذ" titleTestID="home-teacher" alertsPath="/teacher/alerts">
         <ErrorState message={humanizeError(dash.error)} onRetry={() => dash.refetch()} />
       </LargeTitleScreen>
     );

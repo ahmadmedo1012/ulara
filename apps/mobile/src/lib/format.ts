@@ -108,7 +108,7 @@ const arabicIndicRaw = (s: string): string =>
 /** Force Arabic-Indic digit glyphs (٠١٢٣٤٥٦٧٨٩) on EXTERNAL input —
  *  residue marks are stripped here, never on composed strings. */
 export function arabicIndic(n: number | string): string {
-  return stripInvisibleBidiMarks(arabicIndicRaw(n));
+  return stripInvisibleBidiMarks(arabicIndicRaw(String(n)));
 }
 
 export interface FormatNumberOptions {

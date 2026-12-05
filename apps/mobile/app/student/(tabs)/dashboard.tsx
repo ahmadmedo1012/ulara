@@ -129,6 +129,7 @@ export default function StudentDashboard() {
      * to the stable «الرئيسية» when the greeting scrolls away. */
     <LargeTitleScreen
       title={`${greeting()}${user ? `، ${user.firstName}` : ""}`}
+      titleTestID="home-student"
       kicker={user?.currentInstitution?.name}
       barTitle="الرئيسية"
       alertsPath="/student/alerts"
