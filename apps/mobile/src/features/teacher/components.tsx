@@ -18,7 +18,7 @@ import { latn } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
 import { usePalette } from "@/design/theme";
-import { sp, type StatusToneName } from "@/design/tokens";
+import { sp, type, type StatusToneName } from "@/design/tokens";
 import { T, wrapLineLimit } from "@/components/ui/text";
 import { Badge } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
@@ -409,7 +409,7 @@ export function QuickField({
           paddingHorizontal: sp[12],
           minHeight: 48,
           color: p.text,
-          fontSize: 15,
+          fontSize: type.bodyLg,
           textAlign: "left",
         }}
       />

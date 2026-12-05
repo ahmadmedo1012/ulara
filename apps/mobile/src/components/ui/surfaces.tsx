@@ -120,7 +120,7 @@ export function Badge({
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: t.ink,
           paddingHorizontal: sp[8],
-          paddingVertical: 3,
+          paddingVertical: sp[4],
           alignSelf: "flex-start",
         },
         style,

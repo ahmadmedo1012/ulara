@@ -26,7 +26,7 @@ import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
 import { dateTime, latn } from "@/lib/format";
 import { usePalette } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, type } from "@/design/tokens";
 import { T } from "@/components/ui/text";
 import { Screen, SectionBar } from "@/components/ui/screen";
 import { Badge } from "@/components/ui/surfaces";
@@ -81,7 +81,7 @@ function SheetField({
           paddingHorizontal: sp[12],
           minHeight: 48,
           color: p.text,
-          fontSize: 15,
+          fontSize: type.bodyLg,
           textAlign: "right",
         }}
       />

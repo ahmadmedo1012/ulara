@@ -41,10 +41,10 @@ export const typeRungs: Record<TextVariant, TextStyle> = {
   h4: { fontSize: type.h4, lineHeight: 25 },
   bodyLg: { fontSize: type.bodyLg, lineHeight: 24 },
   body: { fontSize: type.body, lineHeight: 21 }, // r369: 14/21 — the ≥1.5 leading floor
-  sm: { fontSize: type.sm, lineHeight: 18 },
-  xs: { fontSize: type.xs, lineHeight: 16 },
+  sm: { fontSize: type.sm, lineHeight: 20 }, // 13/20 (1.54): the Arabic prose floor
+  xs: { fontSize: type.xs, lineHeight: 18 }, // 12/18 (1.5): metadata only, never below the 12 floor
   mono: { fontFamily: fonts.mono, fontSize: type.body, lineHeight: 20 },
-  monoSm: { fontFamily: fonts.mono, fontSize: type.xs, lineHeight: 16 },
+  monoSm: { fontFamily: fonts.mono, fontSize: type.xs, lineHeight: 18 },
 };
 
 export interface TProps extends TextProps {

@@ -95,8 +95,8 @@ export const tierColors = {
 // fluid-rem ladder in tokens.css, platform-specific by design.
 export const type = {
   monoXXS: 10,
-  xs: 11,
-  sm: 12,
+  xs: 12,
+  sm: 13,
   body: 14,
   bodyLg: 16,
   h4: 18,

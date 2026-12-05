@@ -6,7 +6,7 @@ import Check from "lucide-react-native/icons/check";
 import X from "lucide-react-native/icons/x";
 import type { BottomSheetFooterProps } from "@gorhom/bottom-sheet";
 import { usePalette } from "@/design/theme";
-import { radius, dsEase, motion, sp, touchFloor } from "@/design/tokens";
+import { radius, dsEase, motion, sp, touchFloor, type } from "@/design/tokens";
 import { contentColumn } from "@/design/layout";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { T } from "./text";
@@ -375,7 +375,7 @@ export function SheetTextInput(props: ComponentProps<BottomSheetTextInputComp>) 
           paddingHorizontal: sp[12],
           minHeight: 48,
           color: p.text,
-          fontSize: 15,
+          fontSize: type.bodyLg,
           textAlign: "right",
         },
         props.style,

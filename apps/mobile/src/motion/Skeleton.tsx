@@ -97,6 +97,10 @@ export function Skeleton({
     <View
       testID={testID}
       onLayout={onLayout}
+      // a bone is decoration, not content: never read out as a stack of
+      // empty boxes (the same r396 rule the pulse Skeleton in ui/states keeps)
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       style={[
         {
           width,

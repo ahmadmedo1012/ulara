@@ -221,7 +221,7 @@ export default function CalendarScreen() {
               borderColor: p.border,
               backgroundColor: p.surfaceHover,
               paddingHorizontal: sp[8],
-              paddingVertical: 3,
+              paddingVertical: sp[4],
             }}
           >
             <View style={{ width: 8, height: 8, backgroundColor: dotColor(kind) }} />
@@ -339,7 +339,7 @@ export default function CalendarScreen() {
                         </T>
                       )}
                       {kinds.length > 0 ? (
-                        <View style={{ flexDirection: "row", gap: 3, marginTop: 2 }}>
+                        <View style={{ flexDirection: "row", gap: sp[4], marginTop: sp[2] }}>
                           {kinds.map((kind) => (
                             <View
                               key={kind}

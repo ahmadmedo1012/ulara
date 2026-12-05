@@ -379,11 +379,11 @@
     ]
   },
   "typography": {
-    "$doc": "The mobile px ladder (Arabic 13px readability floor; hierarchy via weight + size, no tracking). The WEB type voice is the fluid-rem ladder + font stacks hand-written in tokens.css — platform-specific by design, not shared here.",
+    "$doc": "The mobile px ladder (Arabic 13px readability floor for prose, 12px for metadata only; hierarchy via weight + size, no tracking). The WEB type voice is the fluid-rem ladder + font stacks hand-written in tokens.css — platform-specific by design, not shared here.",
     "mobile": {
       "monoXXS": 10,
-      "xs": 11,
-      "sm": 12,
+      "xs": 12,
+      "sm": 13,
       "body": 14,
       "bodyLg": 16,
       "h4": 18,

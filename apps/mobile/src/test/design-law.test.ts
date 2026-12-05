@@ -131,6 +131,29 @@ const RULES: Rule[] = [
     allow: {},
   },
   {
+    name: "a fontSize literal below the 12 metadata floor (use type.xs or larger; Arabic prose floor is type.sm = 13)",
+    pattern: /\bfontSize:\s*(?:9|10|11)\b/g,
+    allow: {
+      "src/components/shell/TabBar.tsx": "tab label 11/14, VLM-verified to fit the longest label in a 5-slot row at 360 dp",
+      "src/components/ErrorBoundary.tsx": "last-resort fallback screen, runs outside the token/theme tree",
+    },
+  },
+  {
+    name: "a fontSize literal off the type ladder (15; use type.body 14 or type.bodyLg 16)",
+    pattern: /\bfontSize:\s*15\b/g,
+    allow: {
+      "src/components/ErrorBoundary.tsx": "last-resort fallback screen, runs outside the token/theme tree",
+      "src/lib/updates.tsx": "update-gate fallback screen, runs outside the token/theme tree",
+    },
+  },
+  {
+    name: "a gap/padding/margin literal off the spacing ladder (1, 3, 5, 7, 9, 11, 13-15; use sp[n])",
+    pattern: /\b(?:gap|rowGap|columnGap|padding[A-Za-z]*|margin[A-Za-z]*):\s*(?:1|3|5|7|9|11|13|14|15)\b/g,
+    allow: {
+      "src/components/shell/TabBar.tsx": "paddingHorizontal 1 inside the 5-slot label row, fit-tuned (see the fontSize note there)",
+    },
+  },
+  {
     name: "a raw reanimated layout-animation preset (use the src/motion entrance kit, which honours reduced motion)",
     pattern: /\b(?:Fade(?:In|Out)\w*|Slide(?:In|Out)\w*|Zoom(?:In|Out)\w*|Flip(?:In|Out)\w*|Bounce(?:In|Out)\w*|LinearTransition)\b/g,
     allow: {

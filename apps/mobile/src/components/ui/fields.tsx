@@ -26,7 +26,7 @@ import EyeOff from "lucide-react-native/icons/eye-off";
 import Search from "lucide-react-native/icons/search";
 import X from "lucide-react-native/icons/x";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { radius, sp, touchFloor } from "@/design/tokens";
+import { radius, sp, touchFloor, type } from "@/design/tokens";
 import { T, wrapLineLimit } from "./text";
 import { OptionSheet } from "./surfaces";
 import { InlineBusy } from "./boot";
@@ -272,7 +272,7 @@ export function Field({
               paddingLeft: leadingWidth ? leadingWidth + sp[8] : sp[12],
               minHeight: 48,
               color: locked ? p.textMuted : p.text,
-              fontSize: 15,
+              fontSize: type.bodyLg,
               textAlign: "right",
               opacity: disabled ? 0.6 : 1,
             },
@@ -472,7 +472,7 @@ export function SearchBar({
         onChangeText={onChange}
         autoFocus={autoFocus}
         returnKeyType="search"
-        style={{ flex: 1, color: p.text, fontSize: 15, textAlign: "right", paddingVertical: 12 }}
+        style={{ flex: 1, color: p.text, fontSize: type.bodyLg, textAlign: "right", paddingVertical: 12 }}
       />
       {value.length > 0 ? (
         <Pressable

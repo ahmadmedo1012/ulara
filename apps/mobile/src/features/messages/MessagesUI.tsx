@@ -677,7 +677,7 @@ function TypingDots() {
   return (
     <View
       accessibilityLabel="جارٍ الإرسال"
-      style={{ flexDirection: "row", gap: 3, alignItems: "center", minHeight: 16 }}
+      style={{ flexDirection: "row", gap: sp[4], alignItems: "center", minHeight: 16 }}
     >
       <TypingDot offset={0} color={p.textMuted} />
       <TypingDot offset={1 / 3} color={p.textMuted} />

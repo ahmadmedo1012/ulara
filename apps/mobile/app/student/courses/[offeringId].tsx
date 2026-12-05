@@ -461,7 +461,7 @@ export default function CourseDetailScreen() {
                     borderWidth: StyleSheet.hairlineWidth,
                     borderColor: p.border,
                     paddingHorizontal: sp[8],
-                    paddingVertical: 3,
+                    paddingVertical: sp[4],
                     backgroundColor: p.surfaceHover,
                   }}
                 >

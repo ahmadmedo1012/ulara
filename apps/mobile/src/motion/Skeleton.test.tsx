@@ -54,7 +54,7 @@ const hexToInt = (hex: string) => Number.parseInt(hex.slice(1), 16);
 describe("Skeleton", () => {
   it("renders the bone (testID pins the host) with custom radius", async () => {
     const { toJSON } = await render(<Skeleton testID="bone" width={200} height={16} radius={2} />);
-    expect(screen.getByTestId("bone")).toBeTruthy();
+    expect(screen.getByTestId("bone", { includeHiddenElements: true })).toBeTruthy();
     const [geo] = boneGeometries(toJSON());
     expect(geo).toBeTruthy();
     expect(geo.width).toBe(200);
@@ -128,5 +128,15 @@ describe("SkeletonText", () => {
   it("forwards static to every line", async () => {
     const { toJSON } = await render(<SkeletonText lines={2} lineHeight={10} static />);
     expect(JSON.stringify(toJSON())).not.toContain("RNSVGLinearGradient");
+  });
+});
+
+describe("Skeleton is decoration, not content (a11y parity with the pulse skeleton)", () => {
+  it.each([false, true])("hides every bone from screen readers (reduced motion: %s)", async (reduced) => {
+    mockReduced.mockReturnValue(reduced);
+    const { toJSON } = await render(<SkeletonText lines={3} testID="skel-text" />);
+    const bones = collectProps(toJSON() as JsonNode, (p) => p.importantForAccessibility === "no-hide-descendants");
+    expect(bones).toHaveLength(3);
+    for (const b of bones) expect(b.accessibilityElementsHidden).toBe(true);
   });
 });

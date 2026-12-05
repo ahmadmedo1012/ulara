@@ -271,7 +271,7 @@ const PostCard = makeRow<
             color={post.author.avatarColor ?? null}
             size={36}
           />
-          <View style={{ flex: 1, gap: 1 }}>
+          <View style={{ flex: 1, gap: sp[2] }}>
             <T variant="body" weight="bold">
               {`${post.author.firstName} ${post.author.lastName}`}
             </T>

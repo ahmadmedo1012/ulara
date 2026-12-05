@@ -175,7 +175,7 @@ export function ToastHost() {
           ]}
         >
           {iconForKind(t.kind, tone.ink)}
-          <View style={{ flex: 1, gap: 1 }}>
+          <View style={{ flex: 1, gap: sp[2] }}>
             {t.title ? (
               <Text style={{ fontFamily: "Body-Bold", fontSize: 13, color: tone.deep }}>
                 {t.title}

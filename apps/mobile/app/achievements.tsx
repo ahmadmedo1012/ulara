@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   rarityChip: {
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: sp[8],
-    paddingVertical: 3,
+    paddingVertical: sp[4],
     backgroundColor: "transparent",
   },
 });

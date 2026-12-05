@@ -144,7 +144,7 @@ export function AppTopBar({
                 backgroundColor: p.accent,
                 alignItems: "center",
                 justifyContent: "center",
-                paddingHorizontal: 3,
+                paddingHorizontal: sp[4],
               }}
             >
               <T variant="xs" style={{ color: p.accentFg }}>
