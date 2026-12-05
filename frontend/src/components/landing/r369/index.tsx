@@ -163,7 +163,7 @@ export function useAmbientPause() {
       entries.forEach((e) => {
         (e.target as HTMLElement).dataset.ambient = e.isIntersecting ? 'on' : 'off';
       });
-    }, { rootMargin: '120px 0px' });
+    }, { rootMargin: '50% 0px' }); // r394: the hero arrival runway seats the strip ~30% of a viewport below the fold; loops one half-viewport out are already moving when they arrive
     document.querySelectorAll('.w369-marquee-track, .ui-glyph-flicker').forEach((n) => io.observe(n));
     return () => io.disconnect();
   }, []);
