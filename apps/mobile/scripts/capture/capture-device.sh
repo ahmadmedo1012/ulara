@@ -274,6 +274,33 @@ if [ "$SET" = phone ]; then
   } > "shots/$DEVICE/mem-scroll-$DEVICE.txt"
 fi
 
+# ── A10-08 (002-app-world-class): the 60fps scroll proof — gfxinfo
+# framestats around a scroll burst on the student dashboard. The
+# histogram + percentiles land in the artifact; the swiftshader caveat
+# rides the number (software GPU — real hardware is faster; the target
+# is judged with the caveat recorded, A2-10's convention).
+if [ "$SET" = phone ]; then
+  adb shell am start -W -a android.intent.action.VIEW -d "ulara://student/dashboard" >/dev/null 2>&1
+  sleep 4
+  adb shell dumpsys gfxinfo ly.ulara.app reset >/dev/null 2>&1 || true
+  for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 400 300; sleep 1; done
+  for i in 1 2 3 4 5 6; do adb shell input swipe 540 400 540 1900 300; sleep 1; done
+  {
+    echo "device=$DEVICE seat=student-dashboard instrument=dumpsys-gfxinfo-framestats swipes=6+6"
+    echo "swiftshader_caveat=software GPU — slower than real hardware; the number is the EMULATOR baseline"
+    adb shell dumpsys gfxinfo ly.ulara.app | sed -n '/Total frames rendered/,/95th percentile/p'
+    echo "judgement=60fps window 16.7ms — jank% + 90th/95th percentiles recorded before/after in PHASES.md"
+  } > "shots/$DEVICE/fps-scroll-$DEVICE.txt" 2>&1
+  echo "::notice::A10-08 fps framestats ($DEVICE) captured — see fps-scroll-$DEVICE.txt"
+fi
+
+# ── A10-10: the motion capture set (swipe reveal + sheet open/close) —
+# non-fatal: the seats ride live fixture data; a missed seat is a
+# review finding, never a faked screenshot.
+"$MAESTRO" test apps/mobile/.maestro/shots-motion.yaml \
+    -e EMAIL=student@test.ly -e PASSWORD=12345678 \
+  || echo "::warning::gate=cap:motion-sheets — a motion seat missed on $DEVICE (fixture data may lack an unread alert) — review finding"
+
 # reset the axes for hygiene
 adb shell settings put global hide_error_dialogs 0 >/dev/null 2>&1
 adb shell wm size reset >/dev/null 2>&1 || true

@@ -444,6 +444,13 @@ export function DataList<T>(props: DataListProps<T>) {
   }
 
   /* ── the list itself ────────────────────────────────────────────────── */
+  /* A10-07 (002-app-world-class) — PTR honesty note: RefreshControl's
+   * API has NO "armed" event (it exposes only refreshing/onRefresh), so
+   * the rig can never claim pull-arming telemetry and no flow may fake
+   * one (no synthetic arm haptic, no arm log line). The honest surface
+   * is exactly these two props: the spinner tracks the refetch, and the
+   * gesture the user makes IS the arm. Any future "armed pull" feature
+   * needs a custom gesture — and a law test — never a pretended event. */
   const refreshControl = refetch ? (
     <RefreshControl refreshing={!!isRefetching} onRefresh={refetch} tintColor={p.accent} colors={[p.accent]} />
   ) : undefined;

@@ -37,6 +37,7 @@ import { Badge } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
 import { T, MonoLabel } from "@/components/ui/text";
 import { DataList, makeRow, usePagedList } from "@/components/ui/data";
+import { SwipeActions } from "@/components/ui/SwipeActions";
 import { EmptyState } from "@/components/ui/states";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
@@ -295,7 +296,7 @@ const NotificationRow = makeRow<
     const tone = toneForNotificationType(n.type);
     const t = tones[tone];
     const iconUrl = notificationIconUrl(n.icon);
-    return (
+    const row = (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={n.readAt ? n.title : `تنبيه غير مقروء: ${n.title}`}
@@ -338,6 +339,16 @@ const NotificationRow = makeRow<
           </T>
         ) : null}
       </Pressable>
+    );
+    /* A10-04 — swipe toward the reading end marks the alert read (the
+       same honest action the long-press twin carries — a swipe never
+       invents an endpoint, and unread rows only). */
+    return n.readAt ? (
+      row
+    ) : (
+      <SwipeActions testID="notif-swipe" actions={[{ key: "read", label: "تحديد كمقروء", onAction: () => onToggleRead(n) }]}>
+        {row}
+      </SwipeActions>
     );
   },
 );

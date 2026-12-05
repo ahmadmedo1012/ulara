@@ -20,6 +20,7 @@ import { sp, radius, touchFloor, type } from "@/design/tokens";
 import { fonts } from "@/design/fonts";
 import { contentColumn } from "@/design/layout";
 import { T } from "@/components/ui/text";
+import { Handoff } from "@/motion/handoff";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { Screen } from "@/components/ui/screen";
 import { Card, Hairline } from "@/components/ui/surfaces";
@@ -28,7 +29,6 @@ import { ProgressBar } from "@/components/ui/data";
 import { AppSheet, ConfirmSheet } from "@/components/ui/sheet";
 import { EmptyState, ErrorState, LoadingScreen } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
-import { haptics } from "@/haptics";
 import { PressableScale } from "@/motion";
 import { humanizeError } from "@/lib/errors";
 import { useNetworkStatus } from "@/lib/resilience/network";
@@ -581,7 +581,6 @@ export default function ExamTakerScreen() {
   }, []);
 
   const toggleFlag = useCallback((qid: string) => {
-    haptics.selection();
     setFlaggedQids((prev) => withQid(prev, qid, !prev.has(qid)));
   }, []);
 
@@ -647,7 +646,6 @@ export default function ExamTakerScreen() {
         needsManual: Number(r.needsManual ?? 0),
         status: r.status,
       });
-      haptics.notify("success");
       toast.success("تم تسليم اختبارك.", "تمّ التسليم");
       void qc.invalidateQueries({ queryKey: ["exams"] });
       void qc.invalidateQueries({ queryKey: ["me", "results"] });
@@ -661,7 +659,6 @@ export default function ExamTakerScreen() {
         void examsQ.refetch();
         return;
       }
-      haptics.notify("error");
       setSubmitError(humanizeError(e) || "تعذَّر تسليم الاختبار — حاول مرة أخرى.");
       finishingRef.current = false;
       setSubmitting(false);
@@ -677,7 +674,6 @@ export default function ExamTakerScreen() {
   const handleExpire = useCallback(() => {
     if (autoSubmittedRef.current || finishingRef.current) return;
     autoSubmittedRef.current = true;
-    haptics.notify("warning");
     void submitAttemptRef.current();
   }, []);
 
@@ -789,9 +785,12 @@ export default function ExamTakerScreen() {
 
   return (
     <Screen scroll={false} padded={false}>
-      <StackHeader
-        title={attempt.title ?? listedExam?.title ?? "الاختبار"}
-        kicker={`${latn(total)} سؤال · أُجيب عن ${latn(answeredCount)}`}
+      {/* A10-02 — the shared-element hand-off (the exam-silence law
+          governs feedback channels, not the one mount entrance). */}
+      <Handoff testID="handoff-exam">
+        <StackHeader
+          title={attempt.title ?? listedExam?.title ?? "الاختبار"}
+          kicker={`${latn(total)} سؤال · أُجيب عن ${latn(answeredCount)}`}
         right={
           <ExamCountdown
             expiresAtMs={clock.expiresAtMs}
@@ -799,7 +798,8 @@ export default function ExamTakerScreen() {
             onExpire={handleExpire}
           />
         }
-      />
+        />
+      </Handoff>
       <ExamTimeBar expiresAtMs={clock.expiresAtMs} durationMs={totalMs} initialSeconds={initialSeconds} />
 
       <ExamNetGate attemptId={attempt.attemptId} isOnlineRef={isOnlineRef} onFlush={flushQueue} />
@@ -822,8 +822,7 @@ export default function ExamTakerScreen() {
           accessibilityRole="button"
           accessibilityLabel={`خريطة الأسئلة — ${latn(answeredCount)} مُجاب و${latn(flaggedQids.size)} معلَّم للمراجعة من ${latn(total)}`}
           onPress={() => {
-            haptics.selection();
-            setNavPick(qIndex);
+                    setNavPick(qIndex);
             setNavOpen(true);
           }}
           style={{
@@ -1097,8 +1096,7 @@ export default function ExamTakerScreen() {
               disabled={navPick == null}
               onPress={() => {
                 if (navPick == null) return;
-                haptics.selection();
-                jumpTo(navPick);
+                            jumpTo(navPick);
               }}
             />
           }
@@ -1142,8 +1140,7 @@ export default function ExamTakerScreen() {
                   accessibilityLabel={navCellA11y(cell)}
                   accessibilityState={{ selected: picked }}
                   onPress={() => {
-                    haptics.selection();
-                    setNavPick(cell.index);
+                                    setNavPick(cell.index);
                   }}
                   style={{
                     width: touchFloor,

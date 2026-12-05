@@ -292,9 +292,35 @@ jest.mock("react-native-gesture-handler", () => {
   const React = require("react");
    
   const { View } = require("react-native");
+  /* A10-04: SwipeActions builds on the raw gesture graph (Gesture.Pan +
+      GestureDetector). Under jest the engine never fires — the mock
+      renders the row body (the GestureDetector pass-through) and the
+      always-mounted action seats stay reachable, so the render nets pin
+      labels/roles without the native runtime. */
+  const GestureDetector = ({ children }: { children?: React.ReactNode }) =>
+    React.createElement(View, { collapsable: false }, children);
+  const Gesture = {
+    Pan: () => {
+      // Every builder method returns the same fluent proxy — infinitely
+      // chainable, no method ever consumed. The engine never fires under
+      // jest; only the shape matters.
+      const proxy = new Proxy(
+        { _gestureMock: true },
+        {
+          get: (target, prop: string) => {
+            if (prop in target) return (target as Record<string, unknown>)[prop];
+            return () => proxy;
+          },
+        },
+      );
+      return proxy;
+    },
+  };
   return {
     GestureHandlerRootView: ({ children, style }: { children?: React.ReactNode; style?: unknown }) =>
       React.createElement(View, { style, pointerEvents: "box-none" }, children),
+    Gesture,
+    GestureDetector,
   };
 });
 

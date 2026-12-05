@@ -18,6 +18,10 @@ export interface Correspondent {
   /** The newest message in the conversation (the list-row preview). */
   last: Message;
   unread: number;
+  /** A10-04: the UNREAD incoming ids this thread carries — the
+   *  swipe/long-press «تعليم المحادثة كمقروءة» action rides these (one
+   *  PATCH per id; a swipe never invents an endpoint). */
+  unreadIds: string[];
 }
 
 function displayName(m: Message, myId: string): { id: string; name: string; initials: string | null; color: string | null } | null {
@@ -48,6 +52,7 @@ export function collectConversations(rows: readonly Message[], myId: string): Co
     const existing = byUser.get(other.id);
     if (existing) {
       existing.unread += unreadInc;
+      if (unreadInc) existing.unreadIds.push(m.id);
     } else {
       byUser.set(other.id, {
         id: other.id,
@@ -56,6 +61,7 @@ export function collectConversations(rows: readonly Message[], myId: string): Co
         avatarColor: other.color,
         last: m,
         unread: unreadInc,
+        unreadIds: unreadInc ? [m.id] : [],
       });
     }
   }

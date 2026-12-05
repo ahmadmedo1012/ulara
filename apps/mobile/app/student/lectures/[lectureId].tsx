@@ -79,6 +79,7 @@ import { PressableScale, pressFeedback } from "@/motion";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { humanizeError } from "@/lib/errors";
 import { arabicIndic, latn, sizeLabel, useNumerals, type NumeralsPreference } from "@/lib/format";
+import { Handoff } from "@/motion/handoff";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { AR_CHOICE_LETTERS, countAr } from "@/features/student/more";
 import {
@@ -882,11 +883,15 @@ function LectureBody({ lecture, scope }: { lecture: Lecture; scope: string | nul
   return (
     <Screen scroll={false} padded={false}>
       <AppStatusBar />
-      <StackHeader
-        title={lecture.title}
-        kicker={course ? `${course.code} · ${course.name}` : undefined}
-        right={completed ? <Badge label="مكتملة" tone="mint" /> : undefined}
-      />
+      {/* A10-02 — the shared-element hand-off: the tapped lecture's words
+          arrive on the push (reading-END edge, reduce-motion gated). */}
+      <Handoff testID="handoff-lecture">
+        <StackHeader
+          title={lecture.title}
+          kicker={course ? `${course.code} · ${course.name}` : undefined}
+          right={completed ? <Badge label="مكتملة" tone="mint" /> : undefined}
+        />
+      </Handoff>
 
       {/* The video — pinned above the sheet, always in view */}
       <View>

@@ -41,6 +41,8 @@ export const studentApi = {
     getPage<Message>(`/messages?cursor=${encodeURIComponent(cursor)}`, { limit }),
   sendMessage: (payload: { toUserId: string; body: string }) => post<Message>("/messages", payload),
   readAllMessages: () => post("/messages/read-all"),
+  /** A10-04: mark ONE message read (PATCH /messages/:id/read — the schema-confirmed route) — the thread-swipe action's endpoint. */
+  readMessage: (id: string) => patch<Message>(`/messages/${id}/read`),
   readAllNotifications: () => post<{ updated: number }>("/notifications/read-all"),
   markNotification: (id: string) => patch<AppNotification>(`/notifications/${id}/read`),
   onboardingComplete: () => post("/me/onboarding/complete"),

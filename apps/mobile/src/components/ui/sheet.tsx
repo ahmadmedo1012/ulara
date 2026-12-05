@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, type ComponentProps, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
-import { Easing } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Check from "lucide-react-native/icons/check";
 import X from "lucide-react-native/icons/x";
 import type { BottomSheetFooterProps } from "@gorhom/bottom-sheet";
 import { usePalette } from "@/design/theme";
-import { radius, dsEase, motion, sp, touchFloor, type } from "@/design/tokens";
+import { radius, motion, sp, touchFloor, type } from "@/design/tokens";
 import { contentColumn } from "@/design/layout";
+import { easings, springs } from "@/motion/presets";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { T } from "./text";
 import { Button } from "./pressables";
@@ -102,14 +102,20 @@ const SNAP_FRACTIONS: Record<SheetSnap, number> = {
   full: 0.96,
 };
 
-/** Tunable sheet motion (exported — screens may override via AppSheet props). */
+/** Tunable sheet motion (exported — screens may override via AppSheet props).
+ *  A10-03 (002-app-world-class): the sheet is an INTERACTION surface, so
+ *  its rest motion is a SPRING (the motion contract: springs for
+ *  interaction, timings for state) — a fling carries momentum into the
+ *  dismiss instead of dying at a fixed duration. Reduced motion keeps
+ *  the near-instant timing fast path. The easing is the ONE ds curve
+ *  (presets.easings.ds) — no second bezier lives in this file. */
 export const SHEET_ANIMATION = {
-  /** ds nav cadence (tokens.motion.durationNav). */
-  durationMs: motion.durationNav,
   /** Reduced-motion fast path — near-instant, still not a teleport. */
   reducedDurationMs: 90,
-  /** The ds ease (tokens.dsEase as a reanimated bezier). */
-  easing: Easing.bezier(...dsEase),
+  /** The ds ease (the single curve, from the motion presets). */
+  easing: easings.ds,
+  /** Spring for the gesture-carried open/dismiss (presets.springs.sheet). */
+  spring: springs.sheet,
 } as const;
 
 export interface AppSheetProps {
@@ -176,12 +182,16 @@ export function AppSheet({
       ? snap
       : [`${Math.round((fraction ?? SNAP_FRACTIONS.md) * 100)}%`];
 
-  // Tunable motion with the reduced-motion fast path.
+  // Tunable motion — A10-03: spring physics for the gesture-driven feel
+  // (velocity carries into the dismiss), the reduced-motion timing fast
+  // path otherwise. `durationMs` (the per-screen override) still wins.
   const animationConfigs = useMemo(
-    () => ({
-      duration: durationMs ?? (reduced ? SHEET_ANIMATION.reducedDurationMs : SHEET_ANIMATION.durationMs),
-      easing: SHEET_ANIMATION.easing,
-    }),
+    () =>
+      durationMs != null
+        ? { duration: durationMs, easing: SHEET_ANIMATION.easing }
+        : reduced
+          ? { duration: SHEET_ANIMATION.reducedDurationMs, easing: SHEET_ANIMATION.easing }
+          : SHEET_ANIMATION.spring,
     [durationMs, reduced],
   );
 
@@ -399,7 +409,15 @@ export interface ConfirmSheetProps {
   loading?: boolean;
 }
 
-/** ConfirmSheet — action confirmation as a sheet («تأكيد» / «إلغاء»). */
+/** ConfirmSheet — action confirmation as a sheet («تأكيد» / «إلغاء»).
+ *  A10-03 destructive-separation law (RTL-mirrored): reading order is
+ *  cancel FIRST (the safe action at the reading start), the destructive
+ *  confirm LAST (the reading end — the thumb's resting edge never lands
+ *  on it by accident), and the destructive intent warns through the
+ *  haptics door AT THE TRIGGER (notify("warning") on the button that
+ *  opens this sheet — profile/settings pattern), not at the confirm:
+ *  the sheet itself stays silent so the outcome haptic belongs to the
+ *  action that actually ran. */
 export function ConfirmSheet({
   open,
   onClose,

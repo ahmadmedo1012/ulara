@@ -49,6 +49,8 @@ import { T, wrapLineLimit } from "@/components/ui/text";
 import { AppSheet, SheetTextInput } from "@/components/ui/sheet";
 import { MasterDetail, useMasterDetail } from "@/components/shell/MasterDetail";
 import { Avatar, DataList, makeRow, usePagedList } from "@/components/ui/data";
+import { SwipeActions } from "@/components/ui/SwipeActions";
+import { Handoff } from "@/motion/handoff";
 import { Button, IconButton } from "@/components/ui/pressables";
 import { useEntrance, fadeInUp, pressFeedback } from "@/motion";
 import { GREY_BLURHASH } from "@/lib/imagePlaceholder";
@@ -121,6 +123,17 @@ export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
   );
   const unread = list.meta?.unread ?? conversations.reduce((s, c) => s + c.unread, 0);
 
+  /* A10-04 — mark ONE thread read: one PATCH per unread id (the
+     schema-confirmed /messages/:id/read), then the list refetches to the
+     server's truth. Read-style only: no delete endpoint exists, so the
+     swipe never fakes one. */
+  const markThread = useMutation({
+    mutationFn: async (unreadIds: readonly string[]) => {
+      await Promise.all(unreadIds.map((id) => studentApi.readMessage(id)));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["me", "messages"] }),
+    onError: (e) => toast.error(humanizeError(e), "تعذّر التعليم كمقروء"),
+  });
   const readAll = useMutation({
     mutationFn: () => studentApi.readAllMessages(),
     onSuccess: () => {
@@ -212,6 +225,7 @@ export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
             item={info.item}
             myId={myId}
             onOpen={openConversation}
+            onMarkRead={(c) => markThread.mutate(c.unreadIds)}
           />
         )}
         keyExtractor={(c) => c.id}
@@ -252,18 +266,19 @@ export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
 
 const ConversationRow = makeRow<
   Correspondent,
-  { myId: string; onOpen: (c: Correspondent) => void }
->(({ item: c, myId, onOpen }) => {
+  { myId: string; onOpen: (c: Correspondent) => void; onMarkRead: (c: Correspondent) => void }
+>(({ item: c, myId, onOpen, onMarkRead }) => {
   const p = usePalette();
   /* r383 — at OS text ≥ 150 % the correspondent name wraps to two lines
    * instead of ellipsizing (identity, not preview): the seat grows, the
    * glyphs never shrink. The message preview keeps its one line. */
   const { fontScale } = useWindowDimensions();
-  return (
+  const row = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`محادثة ${c.name}${c.unread > 0 ? `، ${latn(c.unread)} غير مقروءة` : ""}`}
       onPress={() => onOpen(c)}
+      onLongPress={c.unread > 0 ? () => onMarkRead(c) : undefined}
       style={({ pressed }) => ({
         minHeight: 64,
         flexDirection: "row",
@@ -293,6 +308,15 @@ const ConversationRow = makeRow<
         </T>
       </View>
     </Pressable>
+  );
+  /* A10-04 — the swipe and the long-press ride the SAME honest action
+     (a swipe never invents an endpoint); unread threads only. */
+  return c.unread > 0 ? (
+    <SwipeActions testID="thread-swipe" actions={[{ key: "read", label: "تعليم المحادثة كمقروءة", onAction: () => onMarkRead(c) }]}>
+      {row}
+    </SwipeActions>
+  ) : (
+    row
   );
 });
 
@@ -502,11 +526,16 @@ function ThreadPane({
           backgroundColor: p.surface,
         }}
       >
-        <View style={{ flex: 1 }}>
-          <T variant="h4" weight="bold" numberOfLines={1}>
-            {user.name}
-          </T>
-        </View>
+        {/* A10-02 — the message→thread hand-off: the tapped correspondent's
+            name arrives with the pane (phone's thread rides the sheet's
+            own spring instead — A10-03). */}
+        <Handoff testID="handoff-thread">
+          <View style={{ flex: 1 }}>
+            <T variant="h4" weight="bold" numberOfLines={1}>
+              {user.name}
+            </T>
+          </View>
+        </Handoff>
         <IconButton accessibilityLabel="إغلاق المحادثة" onPress={onClose}>
           <ArrowRight size={20} color={p.textMuted} />
         </IconButton>
