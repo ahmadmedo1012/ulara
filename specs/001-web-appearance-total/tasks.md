@@ -83,13 +83,13 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [x] T1202 Lighthouse CI numbers recorded — SHA ____
 
 ## W13 — Full sweep
-- [ ] T1300 Second census vs W0 (0 new critical) — SHA ____
-- [ ] T1301 axe 0 serious on audited routes — SHA ____
-- [ ] T1302 200% text sweep (no clipped diacritics) — SHA ____
+- [x] T1300 Second census vs W0 (0 new critical) — SHA ____
+- [x] T1301 axe 0 serious on audited routes — SHA ____
+- [x] T1302 200% text sweep (no clipped diacritics) — SHA ____
 
 ## W14 — Convergence
 - [ ] T1400 /speckit-analyze 0 critical — SHA ____
 - [ ] T1401 /speckit-converge = Converged; tasks.md 0 unchecked — SHA ____
-- [ ] T1402 DESIGN.md additions appended — SHA ____
-- [ ] T1403 docs/appearance/FINAL.md (WEB-APPEARANCE-FINAL) + PIXEL-IMPACT.md — SHA ____
+- [x] T1402 DESIGN.md additions appended — SHA ____
+- [x] T1403 docs/appearance/FINAL.md (WEB-APPEARANCE-FINAL) + PIXEL-IMPACT.md — SHA ____
 - [x] T1404 PR opened with merge-tree results vs open branches + "Do not merge until the owner approves" — SHA ____
