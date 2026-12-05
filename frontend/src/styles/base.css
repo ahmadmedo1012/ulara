@@ -866,4 +866,15 @@
     outline: 2px solid Highlight;
     outline-offset: var(--state-focus-ring-offset);
   }
+  /* r394: the ring grows by transition everywhere else; here it lands at
+     full width on the focus frame, so the system ring is solid the instant
+     a control takes focus. Doubled pseudo-class: it outranks the families
+     that declare their own transition list. */
+  :is(
+    a, button, input, select, textarea, summary,
+    [tabindex]:not([tabindex='-1']),
+    [role='button'], [role='link'], [role='tab'], [role='menuitem']
+  ):focus-visible:focus-visible {
+    transition: none;
+  }
 }
