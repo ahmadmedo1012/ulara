@@ -25,8 +25,8 @@ Source: live fetch of the owner's private reference (marketing page), DOM-text e
 - Pill CTAs, FAQ accordion, principles band, night finale handing to the footer — present.
 - Honest numbers law: ULARA shows real state only; the reference's counter is gamified (stars earned by scrolling) — ULARA must NOT copy the mechanic, only the *narrative-seam* idea.
 
-## Gaps to close in this round (feeds W4; original ULARA treatments only)
-1. **Whole-page narrative seam**: an honest equivalent of the intro/exit payoff — a real scroll wayfinding readout (e.g. the r369 station rail reading «أنت في المحطة X من 6» from actual scroll position, intro promise → exit recap in the CTA band). Real state, no game vocabulary, RM static equivalent.
-2. **Numbered index as ornament**: our band numbers exist but are not styled as a deliberate ornament system (entry/leave choreography).
-3. **Marquee separator** (glyph run between bands) — a quiet RTL-safe variant could carry band transitions.
-4. Exit payoff: the closing band currently "hands to the footer" — it can RECAP the journey (stations visited) in one honest line.
+## Gaps to close in this round — RESOLVED on main (verified W0; corrections recorded honestly)
+1. **Whole-page narrative seam** — already ON main: the closing band carries the live exit payoff «قرأت X من 6 أقسام — والتفاصيل كلها في المنصّة» driven by the real `ulara:sections` scroll state with a completion state, plus the floating «القسم 1 من 6» wayfinding pill. The reference's signature move is met with an HONEST counter (no game vocabulary). Nothing to build.
+2. **Numbered index as ornament** — closed in slice 1 (the hero quick-index station plates ٠١..٠٤).
+3. **Marquee separator** — judged NOISE for an academic surface; the bands already join inside the seam budgets. Deliberately skipped (never polish the polish).
+4. **Exit payoff** — exists (see 1). Remaining W4 work: verify at 390/1440 both themes in the delta captures (done: landing cells perceptible in slice 1).

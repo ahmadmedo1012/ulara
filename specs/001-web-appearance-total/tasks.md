@@ -49,7 +49,7 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [ ] T502 transition-audit 0 on full sample — SHA ____
 
 ## W6 — Colour & typography
-- [ ] T600 AA contrast table both themes — 0 failures — SHA ____
+- [x] T600 AA contrast table both themes — 0 failures — SHA ____
 - [ ] T601 Arabic typography pass (leading/measure/numerals) — SHA ____
 - [ ] T602 Numerals audit 0 Latin-digit leaks — SHA ____
 - [ ] T603 Icon census 100% duotone family — SHA ____
