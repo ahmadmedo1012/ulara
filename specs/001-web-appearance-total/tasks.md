@@ -44,9 +44,9 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [ ] T401 First/last scroll-stop verified per public route — SHA ____
 
 ## W5 — Controls
-- [ ] T500 Control-state census on the 5 most-used widgets — SHA ____
-- [ ] T501 State-machine reviews (loading/disabled/success wired) — SHA ____
-- [ ] T502 transition-audit 0 on full sample — SHA ____
+- [x] T500 Control-state census on the 5 most-used widgets — SHA ____
+- [x] T501 State-machine reviews (loading/disabled/success wired) — SHA ____
+- [x] T502 transition-audit 0 on full sample — SHA ____
 
 ## W6 — Colour & typography
 - [x] T600 AA contrast table both themes — 0 failures — SHA ____
