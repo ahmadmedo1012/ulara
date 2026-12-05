@@ -1444,7 +1444,10 @@ export function ExamTakerPage() {
                 </div>
                 <div className="oex-cover-cell">
                   <dt>درجة الاجتياز</dt>
-                  <dd>≥ <bdi className="font-mono">{formatPctValue(listedExam.passingScore, 0)}</bdi></dd>
+                  {/* r395 round-0 #22 — the ≥ operator rides INSIDE the
+                      protected LTR run (the list rows' 497 pattern): a
+                      bare ≥ in the RTL dd reorders to «≥ % 60». */}
+                  <dd><bdi className="font-mono" dir="ltr">≥ {formatPctValue(listedExam.passingScore, 0)}</bdi></dd>
                 </div>
                 <div className="oex-cover-cell">
                   <dt>نافذة التسليم</dt>
