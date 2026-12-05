@@ -11,7 +11,7 @@ Measured 2026-12-05 on `main`. Owner and copyright holder as recorded in the rep
 | `"license": "UNLICENSED"` and `"private": true` | root, frontend, backend, apps/mobile, tools (`shared/` has no package.json) |
 | Third-party inventory | `THIRD_PARTY_NOTICES.md` (1,583 package versions, generated) |
 | CI license gate (fails on copyleft that forces disclosure, unknown or unreviewed licenses) | `scripts/gates/license-gate.mjs` + `license-policy.json`, job "License gate (third-party)" |
-| AI-crawler signals | `frontend/public/robots.txt` (32 AI/scraper agents disallowed), `ai.txt`, `.well-known/tdmrep.json`, `X-Robots-Tag: noai, noimageai` and `TDM-Reservation: 1` headers in `vercel.json` |
+| AI-crawler signals | `frontend/public/robots.txt` (32 AI/scraper agents disallowed), `ai.txt`, `X-Robots-Tag: noai, noimageai` and `TDM-Reservation: 1` headers in `vercel.json` |
 | Owner-only review of legal, workflow, gate and deploy files | `.github/CODEOWNERS` |
 
 ## 2. What a license can and cannot do

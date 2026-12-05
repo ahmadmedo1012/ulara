@@ -78,6 +78,7 @@ for (const lf of lockfiles) {
     if (!p.dev) e.dev = false;
     pkgs.set(key, e);
     if (lic.startsWith("UNLICENSED (own")) continue;
+    if (lic === "UNLICENSED" && (name.startsWith("@ulara/") || name === "frontend" || name === "backend")) { e.license = "UNLICENSED (own package)"; continue; }
     const r = evaluate(parse(lic), name);
     if (!r.ok) problems.push(`${lf.dir}: ${name}@${p.version} license "${lic}" is not allowed (${r.bad})`);
   }
