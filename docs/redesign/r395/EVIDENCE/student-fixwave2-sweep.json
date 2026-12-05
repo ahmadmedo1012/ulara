@@ -1,0 +1,1224 @@
+{
+ "round": "r376",
+ "generatedAt": "2026-12-05T04:42:50.495Z",
+ "base": "http://127.0.0.1:5310",
+ "matrix": "full",
+ "durationMs": 8613,
+ "cells": 24,
+ "totals": {
+  "P0": 0,
+  "P1": 3,
+  "P2": 18
+ },
+ "byRole": {
+  "STUDENT": {
+   "P0": 0,
+   "P1": 3,
+   "P2": 18,
+   "cells": 24
+  }
+ },
+ "byClass": {
+  "crowded": {
+   "P0": 0,
+   "P1": 0,
+   "P2": 18
+  },
+  "cls": {
+   "P0": 0,
+   "P1": 2,
+   "P2": 0
+  },
+  "axe": {
+   "P0": 0,
+   "P1": 1,
+   "P2": 0
+  }
+ },
+ "densityByRole": {
+  "STUDENT": {
+   "crowded": [
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1,
+     "elementsPerScreen": 107,
+     "textBlocksPerViewport": 32,
+     "minGapPx": 17,
+     "textBlocksFirstScreen": 31,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 32.0/viewport ≥ 22",
+      "elements 107.0/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "dark",
+     "container": "content",
+     "screens": 1,
+     "elementsPerScreen": 107,
+     "textBlocksPerViewport": 32,
+     "minGapPx": 17,
+     "textBlocksFirstScreen": 31,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 32.0/viewport ≥ 22",
+      "elements 107.0/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.29,
+     "elementsPerScreen": 150,
+     "textBlocksPerViewport": 30.2,
+     "minGapPx": 1,
+     "textBlocksFirstScreen": 38,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 30.2/viewport ≥ 22",
+      "elements 149.6/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "dark",
+     "container": "content",
+     "screens": 1.29,
+     "elementsPerScreen": 150,
+     "textBlocksPerViewport": 30.2,
+     "minGapPx": 1,
+     "textBlocksFirstScreen": 38,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 30.2/viewport ≥ 22",
+      "elements 149.6/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 768,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.21,
+     "elementsPerScreen": 88,
+     "textBlocksPerViewport": 24.8,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 29,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 24.8/viewport ≥ 22",
+      "elements 88.4/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 768,
+     "theme": "dark",
+     "container": "content",
+     "screens": 1.21,
+     "elementsPerScreen": 88,
+     "textBlocksPerViewport": 24.8,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 29,
+     "crowded": true,
+     "crowdedReasons": [
+      "text 24.8/viewport ≥ 22",
+      "elements 88.4/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/dashboard",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.54,
+     "elementsPerScreen": 169,
+     "textBlocksPerViewport": 18.2,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 27,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 168.8/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/dashboard",
+     "role": "STUDENT",
+     "width": 1440,
+     "theme": "dark",
+     "container": "content",
+     "screens": 1.54,
+     "elementsPerScreen": 169,
+     "textBlocksPerViewport": 18.2,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 27,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 168.8/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 1.93,
+     "elementsPerScreen": 53,
+     "textBlocksPerViewport": 13.5,
+     "minGapPx": 4,
+     "textBlocksFirstScreen": 19,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "dark",
+     "container": "content",
+     "screens": 1.93,
+     "elementsPerScreen": 53,
+     "textBlocksPerViewport": 13.5,
+     "minGapPx": 4,
+     "textBlocksFirstScreen": 19,
+     "crowded": false,
+     "crowdedReasons": []
+    }
+   ],
+   "empty": [
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 320,
+     "theme": "light",
+     "container": "content",
+     "screens": 3.43,
+     "elementsPerScreen": 56,
+     "textBlocksPerViewport": 4.1,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 13,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 320,
+     "theme": "dark",
+     "container": "content",
+     "screens": 3.43,
+     "elementsPerScreen": 56,
+     "textBlocksPerViewport": 4.1,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 13,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.69,
+     "elementsPerScreen": 72,
+     "textBlocksPerViewport": 6.3,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 16,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 71.7/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/gamification",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "dark",
+     "container": "content",
+     "screens": 2.69,
+     "elementsPerScreen": 72,
+     "textBlocksPerViewport": 6.3,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 16,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 71.7/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/dashboard",
+     "role": "STUDENT",
+     "width": 320,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.7,
+     "elementsPerScreen": 93,
+     "textBlocksPerViewport": 8.1,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 21,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 93.3/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/dashboard",
+     "role": "STUDENT",
+     "width": 320,
+     "theme": "dark",
+     "container": "content",
+     "screens": 2.7,
+     "elementsPerScreen": 93,
+     "textBlocksPerViewport": 8.1,
+     "minGapPx": 0,
+     "textBlocksFirstScreen": 21,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 93.3/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/dashboard",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.36,
+     "elementsPerScreen": 107,
+     "textBlocksPerViewport": 9.3,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 21,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 106.8/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/dashboard",
+     "role": "STUDENT",
+     "width": 390,
+     "theme": "dark",
+     "container": "content",
+     "screens": 2.36,
+     "elementsPerScreen": 107,
+     "textBlocksPerViewport": 9.3,
+     "minGapPx": 2,
+     "textBlocksFirstScreen": 21,
+     "crowded": true,
+     "crowdedReasons": [
+      "elements 106.8/screen ≥ 70"
+     ]
+    },
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 320,
+     "theme": "light",
+     "container": "content",
+     "screens": 2.26,
+     "elementsPerScreen": 46,
+     "textBlocksPerViewport": 10.6,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    },
+    {
+     "route": "/student/courses",
+     "role": "STUDENT",
+     "width": 320,
+     "theme": "dark",
+     "container": "content",
+     "screens": 2.26,
+     "elementsPerScreen": 46,
+     "textBlocksPerViewport": 10.6,
+     "minGapPx": 5,
+     "textBlocksFirstScreen": 10,
+     "crowded": false,
+     "crowdedReasons": []
+    }
+   ]
+  }
+ },
+ "results": [
+  {
+   "route": "/student/dashboard",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/dashboard",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 93.3/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1903,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1903,
+    "containerClientHeight": 704,
+    "screens": 2.7,
+    "elementCountTotal": 252,
+    "textBlockCountTotal": 22,
+    "elementsPerScreen": 93,
+    "textBlocksPerViewport": 8.1,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 21,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 93.3/screen ≥ 70"
+    ],
+    "headings": 5,
+    "h1": "لوحة التحكم",
+    "cls": 0.0493,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/dashboard",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/dashboard",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 168.8/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1300,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 1300,
+    "containerClientHeight": 844,
+    "screens": 1.54,
+    "elementCountTotal": 260,
+    "textBlockCountTotal": 28,
+    "elementsPerScreen": 169,
+    "textBlocksPerViewport": 18.2,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 27,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 168.8/screen ≥ 70"
+    ],
+    "headings": 5,
+    "h1": "لوحة التحكم",
+    "cls": 0.0143,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/courses",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/courses",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 24.8/viewport ≥ 22; elements 88.4/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 852,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 852,
+    "containerClientHeight": 704,
+    "screens": 1.21,
+    "elementCountTotal": 107,
+    "textBlockCountTotal": 30,
+    "elementsPerScreen": 88,
+    "textBlocksPerViewport": 24.8,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 29,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 24.8/viewport ≥ 22",
+     "elements 88.4/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "مقرّراتي الدراسية",
+    "cls": 0.0323,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 71.7/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1896,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1896,
+    "containerClientHeight": 704,
+    "screens": 2.69,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 17,
+    "elementsPerScreen": 72,
+    "textBlocksPerViewport": 6.3,
+    "minGapPx": 2,
+    "textBlocksFirstScreen": 16,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 71.7/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.0169,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/dashboard",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/dashboard",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 93.3/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1903,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1903,
+    "containerClientHeight": 704,
+    "screens": 2.7,
+    "elementCountTotal": 252,
+    "textBlockCountTotal": 22,
+    "elementsPerScreen": 93,
+    "textBlocksPerViewport": 8.1,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 21,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 93.3/screen ≥ 70"
+    ],
+    "headings": 5,
+    "h1": "لوحة التحكم",
+    "cls": 0.0493,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/dashboard",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/dashboard",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 168.8/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1300,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 1300,
+    "containerClientHeight": 844,
+    "screens": 1.54,
+    "elementCountTotal": 260,
+    "textBlockCountTotal": 28,
+    "elementsPerScreen": 169,
+    "textBlocksPerViewport": 18.2,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 27,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 168.8/screen ≥ 70"
+    ],
+    "headings": 5,
+    "h1": "لوحة التحكم",
+    "cls": 0.0269,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/courses",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/courses",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 24.8/viewport ≥ 22; elements 88.4/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 852,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 852,
+    "containerClientHeight": 704,
+    "screens": 1.21,
+    "elementCountTotal": 107,
+    "textBlockCountTotal": 30,
+    "elementsPerScreen": 88,
+    "textBlocksPerViewport": 24.8,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 29,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 24.8/viewport ≥ 22",
+     "elements 88.4/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "مقرّراتي الدراسية",
+    "cls": 0.0235,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 71.7/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1896,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1896,
+    "containerClientHeight": 704,
+    "screens": 2.69,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 17,
+    "elementsPerScreen": 72,
+    "textBlocksPerViewport": 6.3,
+    "minGapPx": 2,
+    "textBlocksFirstScreen": 16,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 71.7/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.0284,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/dashboard",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/dashboard",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 106.8/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1664,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1664,
+    "containerClientHeight": 704,
+    "screens": 2.36,
+    "elementCountTotal": 252,
+    "textBlockCountTotal": 22,
+    "elementsPerScreen": 107,
+    "textBlocksPerViewport": 9.3,
+    "minGapPx": 2,
+    "textBlocksFirstScreen": 21,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 106.8/screen ≥ 70"
+    ],
+    "headings": 5,
+    "h1": "لوحة التحكم",
+    "cls": 0.0496,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/courses",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/courses",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 1589,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1589,
+    "containerClientHeight": 704,
+    "screens": 2.26,
+    "elementCountTotal": 103,
+    "textBlockCountTotal": 24,
+    "elementsPerScreen": 46,
+    "textBlocksPerViewport": 10.6,
+    "minGapPx": 5,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 3,
+    "h1": "مقرّراتي الدراسية",
+    "cls": 0.0233,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/courses",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/courses",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 32.0/viewport ≥ 22; elements 107.0/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 844,
+    "containerClientHeight": 844,
+    "screens": 1,
+    "elementCountTotal": 107,
+    "textBlockCountTotal": 32,
+    "elementsPerScreen": 107,
+    "textBlocksPerViewport": 32,
+    "minGapPx": 17,
+    "textBlocksFirstScreen": 31,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 32.0/viewport ≥ 22",
+     "elements 107.0/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "مقرّراتي الدراسية",
+    "cls": 0.0174,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 97.5/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1395,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1395,
+    "containerClientHeight": 704,
+    "screens": 1.98,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 24,
+    "elementsPerScreen": 97,
+    "textBlocksPerViewport": 12.1,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 23,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 97.5/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.0869,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/dashboard",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/dashboard",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 106.8/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1664,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1664,
+    "containerClientHeight": 704,
+    "screens": 2.36,
+    "elementCountTotal": 252,
+    "textBlockCountTotal": 22,
+    "elementsPerScreen": 107,
+    "textBlocksPerViewport": 9.3,
+    "minGapPx": 2,
+    "textBlocksFirstScreen": 21,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 106.8/screen ≥ 70"
+    ],
+    "headings": 5,
+    "h1": "لوحة التحكم",
+    "cls": 0.0496,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/courses",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/courses",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 1589,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1589,
+    "containerClientHeight": 704,
+    "screens": 2.26,
+    "elementCountTotal": 103,
+    "textBlockCountTotal": 24,
+    "elementsPerScreen": 46,
+    "textBlocksPerViewport": 10.6,
+    "minGapPx": 5,
+    "textBlocksFirstScreen": 10,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 3,
+    "h1": "مقرّراتي الدراسية",
+    "cls": 0.0233,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/courses",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/courses",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 32.0/viewport ≥ 22; elements 107.0/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 844,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 844,
+    "containerClientHeight": 844,
+    "screens": 1,
+    "elementCountTotal": 107,
+    "textBlockCountTotal": 32,
+    "elementsPerScreen": 107,
+    "textBlocksPerViewport": 32,
+    "minGapPx": 17,
+    "textBlocksFirstScreen": 31,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 32.0/viewport ≥ 22",
+     "elements 107.0/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "مقرّراتي الدراسية",
+    "cls": 0.0174,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 97.5/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1395,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1395,
+    "containerClientHeight": 704,
+    "screens": 1.98,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 24,
+    "elementsPerScreen": 97,
+    "textBlocksPerViewport": 12.1,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 23,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 97.5/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.0273,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/dashboard",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/dashboard",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P1",
+     "klass": "cls",
+     "detail": "0.1827"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 123.8/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1476,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1476,
+    "containerClientHeight": 704,
+    "screens": 2.1,
+    "elementCountTotal": 260,
+    "textBlockCountTotal": 25,
+    "elementsPerScreen": 124,
+    "textBlocksPerViewport": 11.9,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 24,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 123.8/screen ≥ 70"
+    ],
+    "headings": 5,
+    "h1": "لوحة التحكم",
+    "cls": 0.1827,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/courses",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/courses",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 1358,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1358,
+    "containerClientHeight": 704,
+    "screens": 1.93,
+    "elementCountTotal": 103,
+    "textBlockCountTotal": 26,
+    "elementsPerScreen": 53,
+    "textBlocksPerViewport": 13.5,
+    "minGapPx": 4,
+    "textBlocksFirstScreen": 19,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 3,
+    "h1": "مقرّراتي الدراسية",
+    "cls": 0.0234,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P1",
+     "klass": "axe",
+     "detail": "color-contrast (1)"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 2417,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 2417,
+    "containerClientHeight": 704,
+    "screens": 3.43,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 14,
+    "elementsPerScreen": 56,
+    "textBlocksPerViewport": 4.1,
+    "minGapPx": 2,
+    "textBlocksFirstScreen": 13,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.034,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "light",
+   "finalUrl": "http://127.0.0.1:5310/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 30.2/viewport ≥ 22; elements 149.6/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1088,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 1088,
+    "containerClientHeight": 844,
+    "screens": 1.29,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 39,
+    "elementsPerScreen": 150,
+    "textBlocksPerViewport": 30.2,
+    "minGapPx": 1,
+    "textBlocksFirstScreen": 38,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 30.2/viewport ≥ 22",
+     "elements 149.6/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.016,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/dashboard",
+   "role": "STUDENT",
+   "width": 768,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/dashboard",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P1",
+     "klass": "cls",
+     "detail": "0.1827"
+    },
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "elements 123.8/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1476,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1476,
+    "containerClientHeight": 704,
+    "screens": 2.1,
+    "elementCountTotal": 260,
+    "textBlockCountTotal": 25,
+    "elementsPerScreen": 124,
+    "textBlocksPerViewport": 11.9,
+    "minGapPx": 0,
+    "textBlocksFirstScreen": 24,
+    "crowded": true,
+    "crowdedReasons": [
+     "elements 123.8/screen ≥ 70"
+    ],
+    "headings": 5,
+    "h1": "لوحة التحكم",
+    "cls": 0.1827,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/courses",
+   "role": "STUDENT",
+   "width": 390,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/courses",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 1358,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 1358,
+    "containerClientHeight": 704,
+    "screens": 1.93,
+    "elementCountTotal": 103,
+    "textBlockCountTotal": 26,
+    "elementsPerScreen": 53,
+    "textBlocksPerViewport": 13.5,
+    "minGapPx": 4,
+    "textBlocksFirstScreen": 19,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 3,
+    "h1": "مقرّراتي الدراسية",
+    "cls": 0.0234,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 320,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/gamification",
+   "bounced": false,
+   "findings": [],
+   "metrics": {
+    "scrollHeight": 2417,
+    "container": "content",
+    "docScrollHeight": 844,
+    "containerScrollHeight": 2417,
+    "containerClientHeight": 704,
+    "screens": 3.43,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 14,
+    "elementsPerScreen": 56,
+    "textBlocksPerViewport": 4.1,
+    "minGapPx": 2,
+    "textBlocksFirstScreen": 13,
+    "crowded": false,
+    "crowdedReasons": [],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.034,
+    "fontsOk": true
+   }
+  },
+  {
+   "route": "/student/gamification",
+   "role": "STUDENT",
+   "width": 1440,
+   "theme": "dark",
+   "finalUrl": "http://127.0.0.1:5310/student/gamification",
+   "bounced": false,
+   "findings": [
+    {
+     "level": "P2",
+     "klass": "crowded",
+     "detail": "text 30.2/viewport ≥ 22; elements 149.6/screen ≥ 70"
+    }
+   ],
+   "metrics": {
+    "scrollHeight": 1088,
+    "container": "content",
+    "docScrollHeight": 900,
+    "containerScrollHeight": 1088,
+    "containerClientHeight": 844,
+    "screens": 1.29,
+    "elementCountTotal": 193,
+    "textBlockCountTotal": 39,
+    "elementsPerScreen": 150,
+    "textBlocksPerViewport": 30.2,
+    "minGapPx": 1,
+    "textBlocksFirstScreen": 38,
+    "crowded": true,
+    "crowdedReasons": [
+     "text 30.2/viewport ≥ 22",
+     "elements 149.6/screen ≥ 70"
+    ],
+    "headings": 3,
+    "h1": "الإنجازات ونقاط الإتقان",
+    "cls": 0.0241,
+    "fontsOk": true
+   }
+  }
+ ]
+}
