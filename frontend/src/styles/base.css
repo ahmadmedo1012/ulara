@@ -87,7 +87,9 @@
        auto + 0.18em offset is the calibrated pair.) */
     text-underline-offset: 0.18em;
     text-decoration-thickness: 1px;
-    transition: color var(--t-fast) var(--ease);
+    /* r394 (W2): the colour track moved to the universal control-state
+       register below (:where) — an element-level transition here would
+       strip every anchor of the focus-ring/disabled tracks. */
   }
   /* T3-F4 — link hover uses the text-safe accent ink: light --accent
      #B57438 is 3.65:1 on --bg (fails AA for body-size link text), while
@@ -96,6 +98,8 @@
     a:hover { color: var(--accent-ink, var(--accent)); }
   }
 
+  /* the bare button reset (r305) — presentation lives with the families;
+     the state register sits in the r394 block below (:where, zero spec). */
   button {
     font: inherit;
     color: inherit;
@@ -103,19 +107,46 @@
     border: 0;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    /* r392 (T1): the interaction default — named properties only (never
-       `all`), the house register: state colour rides --t-fast ease-out,
-       the press transform rides --t-micro --ease like world.css's .btn.
-       Any component sheet that declares its own transition beats this
-       whole block (layers), so styled families keep their recipes. */
-    transition:
-      background-color var(--t-fast) var(--ease-out),
-      border-color var(--t-fast) var(--ease-out),
-      color var(--t-fast) var(--ease-out),
-      box-shadow var(--t-fast) var(--ease-out),
-      transform var(--t-micro) var(--ease);
   }
-  button:disabled { cursor: not-allowed; opacity: var(--state-btn-disabled-opacity); }
+
+  /* ══ r394 (W2) — the universal control-state register ═════════════
+     Every interactive element — button, link-button, icon button,
+     chip, tab, toggle, switch, menu item, row action, summary, form
+     control — carries ONE transition list built from the control-state
+     pair (tokens.css). Named properties only (never `all`): state
+     colour rides --motion-duration-control/--motion-ease-control, the
+     press transform the same pair, the focus ring tracks (outline-
+     color/-width/-offset) so the universal ring GROWS instead of
+     popping, opacity so disabled/loading never flash, text-decoration-
+     colour so underline hovers sweep. Any component sheet that declares
+     its own transition beats this whole block (layers), so styled
+     families keep their recipes — the audit (docs/redesign/r394/)
+     drives which recipes need the outline/opacity tracks added. */
+  :where(
+    button, a[href], summary,
+    input:not([type='hidden']), select, textarea,
+    [role='button'], [role='link'], [role='tab'], [role='menuitem'],
+    [role='switch'], [role='checkbox'], [role='radio'], [role='option']
+  ) {
+    transition: var(--t-clean);
+    /* the ring at rest: always solid, zero width, transparent — the
+       focus ring's visible change is width+offset+colour only, so
+       outline-style never flips (a discrete jump the eye would catch).
+       The universal :focus-visible ring (motion.css) grows from here. */
+    outline-style: solid;
+    outline-width: 0;
+    outline-color: transparent;
+  }
+  /* the ring at rest (folded into the register rule above): always
+     solid, zero width, transparent — the focus ring's visible change is
+     width+offset+colour only, so outline-style never flips (a discrete
+     jump the eye would catch). The universal :focus-visible ring
+     (motion.css) grows from here. */
+  :where(button, [role='button']):disabled,
+  :where(button, [role='button'])[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: var(--state-btn-disabled-opacity);
+  }
 
   /* ══ r392 (T1) — the universal press/hover default ═══════════════
      Every pressable element answers the pointer, even when its own

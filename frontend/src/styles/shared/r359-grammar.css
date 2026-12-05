@@ -179,6 +179,9 @@
   min-block-size: calc(var(--touch-floor, 44px) + var(--sp-6));
   text-decoration: none;
   color: inherit;
+  /* r394 (W2): the KPI cell answers hover/focus as motion — the wash
+     and the ring grow (the inset ring offset keeps the cell edges). */
+  transition: var(--t-clean);
 }
 .sg-kpi + .sg-kpi { border-inline-start: 1px solid var(--rule); }
 /* the wrap seam: a hairline above every wrapped row's first cell */

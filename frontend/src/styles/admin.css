@@ -320,6 +320,9 @@
   position: static;
   padding: 0;
   border: 0;
+  /* r394 (W2): the radius lives on the element, never on :focus-visible
+     (a state-dependent radius is a geometry jump — the W2 law) */
+  border-radius: var(--r-sm);
   background: none;
   font: inherit;
   font-weight: var(--fw-semibold);
@@ -336,7 +339,6 @@
 .govx-row-select:focus-visible {
   outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
   outline-offset: var(--state-focus-ring-offset);
-  border-radius: var(--r-sm);
 }
 .pf-row:has(.govx-row-select[aria-pressed='true']) {
   background: var(--surface-2);

@@ -328,13 +328,22 @@
        the 22 consumers actually animate (hover/press/focus surfaces),
        plus opacity for the disabled fades: no phantom scrollbar-color
        / outline-* transitions, focus rings appear instantly. */
+    /* r394 (W2): the list grew the two state tracks every control
+       state actually moves — the focus ring (outline-color/-width/
+       -offset: the universal ring grows instead of popping) and the
+       underline/text-decoration track (link hovers sweep, not snap).
+       Durations ride the control-state pair (above), one register. */
     --t-clean:
-      background-color var(--t-base) var(--ease),
-      color var(--t-base) var(--ease),
-      border-color var(--t-base) var(--ease),
-      box-shadow var(--t-base) var(--ease),
-      transform var(--t-base) var(--ease),
-      opacity var(--t-base) var(--ease);
+      background-color var(--motion-duration-control) var(--motion-ease-control),
+      color var(--motion-duration-control) var(--motion-ease-control),
+      border-color var(--motion-duration-control) var(--motion-ease-control),
+      box-shadow var(--motion-duration-control) var(--motion-ease-control),
+      transform var(--t-micro) var(--ease),
+      opacity var(--motion-duration-control) var(--motion-ease-control),
+      outline-color var(--motion-duration-control) var(--motion-ease-control),
+      outline-width var(--motion-duration-control) var(--motion-ease-control),
+      outline-offset var(--motion-duration-control) var(--motion-ease-control),
+      text-decoration-color var(--motion-duration-control) var(--motion-ease-control);
 
     /* ─── Interactive feedback ──────────────────────────────────────── */
     /* r393 (W3) — the state-layer register: interaction-feedback depth
@@ -348,6 +357,32 @@
        --state-card-pressed-scale (below), the bottom-nav's deliberately
        stronger 0.93 thumb press via --state-nav-pressed-scale. */
     --hover-lift: -1px;
+
+    /* ─── r394 (W2) — the control-state pair + the overlay rung ──────
+       ONE duration + ONE easing every control state change consumes
+       (hover wash, press scale, focus ring, disabled fade, chip/tab/
+       menu/row/checkbox) — components consume the tokens and stop
+       re-declaring durations. --motion-duration-overlay is the single
+       entrance/exit rung for sheets, popovers, tooltips, toasts and
+       menus (open/close travel). Both ride the t-rungs so the RM block
+       (motion.css zeroes --t-fast/--t-base) collapses them for free:
+       under reduced motion every control state change is instant. */
+    --motion-duration-control: var(--t-fast);
+    --motion-ease-control:     var(--ease-out);
+    --motion-duration-overlay: var(--t-base);
+
+    /* ─── r394 (W5) — the stop-grammar rungs ─────────────────────────
+       ONE seat for every scene section: a sticky one-viewport stage
+       held by a runway. No section declares a length literal — the
+       grammar consumes these rungs. --stop-runway is the full scene
+       beat (the landing bands), --stop-runway-arrive the arrival and
+       closing rung (hero, CTA — a shorter hold so the story starts
+       promptly and the finale hands to the footer). Reduced motion
+       never pins (the grammar's media gate), so these are no-preference
+       values by construction. */
+    --stop-runway: 200svh;
+    --stop-runway-phone: 140svh;
+    --stop-runway-arrive: 130svh;
 
     /* ─── Motion (semantic layer — see contracts/motion-tokens.md) ───
        Canonical names new code MUST consume. Mapped to the raw --t-* /

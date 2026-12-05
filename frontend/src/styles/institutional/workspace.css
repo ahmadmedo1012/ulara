@@ -271,6 +271,7 @@
 
 .inst-search input {
   border: 0;
+  border-radius: var(--r-xs);
   background: transparent;
   color: var(--text-strong);
   font-size: var(--fs-sm);
@@ -281,7 +282,6 @@
 .inst-search input:focus-visible {
   outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
   outline-offset: var(--state-focus-ring-offset);
-  border-radius: var(--r-xs);
 }
 
 /* r360 F4 — the audit trail's action-exact filter field: the family's

@@ -75,11 +75,9 @@
     padding-block: 0;
     font-weight: var(--fw-semibold);
     box-shadow: var(--shadow-card);
-    transition:
-      transform var(--t-micro) var(--ease),
-      box-shadow var(--t-fast) var(--ease-out),
-      background-color var(--t-fast) var(--ease-out),
-      color var(--t-fast) var(--ease-out);
+    /* r394 (W2): the register grew the focus-ring tracks (the universal
+       ring grows instead of popping) and the disabled fade (opacity). */
+    transition: var(--t-clean);
   }
 
   .btn:hover:not(:disabled):not([aria-disabled='true']) {
@@ -170,9 +168,7 @@
     border: 1.5px solid var(--border);
     background: var(--surface);
     min-block-size: 44px;
-    transition:
-      border-color var(--t-fast) var(--ease-out),
-      box-shadow var(--t-fast) var(--ease-out);
+    transition: var(--t-clean);
   }
 
   textarea {
@@ -258,9 +254,7 @@
   .settings-tab,
   .tab {
     border-radius: var(--r-md);
-    transition:
-      background-color var(--t-fast) var(--ease-out),
-      color var(--t-fast) var(--ease-out);
+    transition: var(--t-clean);
   }
 
   .nav-item.on,
@@ -333,14 +327,16 @@
   }
 
   /* ── FOCUS ───────────────────────────────────────────────────────────
-     ONE focus language, warm and visible in both themes: a 3px ring at
-     the accent with a 2px offset (the base.css universal outline stays
-     the fallback belt; this only widens the offset so the ring clears
-     the new rounded edges). */
+     ONE focus language, warm and visible in both themes. r394 (W2):
+     this seat previously re-declared the ring at a raw 3px AND mutated
+     every focused element's own corners (border-radius on :focus-visible
+     — the geometry jumped in and out of focus). The mutation is retired
+     (the ring follows the element's real geometry — the wave-2 law the
+     motion.css/polish.css copies already carry) and the ring re-seats on
+     the state tokens; the base.css :where register transitions it in. */
   :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
-    outline: 3px solid var(--state-focus-ring-color);
-    outline-offset: 2px;
-    border-radius: var(--r-sm);
+    outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
+    outline-offset: var(--state-focus-ring-offset);
   }
 
   /* ── MOTION ──────────────────────────────────────────────────────────

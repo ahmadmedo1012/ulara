@@ -1313,7 +1313,7 @@
     border: var(--state-loading-spinner-stroke) solid currentColor;
     border-right-color: transparent;
     border-radius: var(--r-full, 9999px);
-    animation: motion-spin 0.7s var(--ease-linear) infinite;
+    animation: motion-spin var(--t-slow) var(--ease-linear) infinite;
     vertical-align: -0.125em;
   }
 

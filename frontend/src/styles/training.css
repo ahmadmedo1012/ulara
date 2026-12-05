@@ -74,7 +74,11 @@
       background var(--t-fast) var(--ease),
       border-color var(--t-fast) var(--ease),
       color var(--t-fast) var(--ease),
-      transform var(--t-micro) var(--ease);
+      transform var(--t-micro) var(--ease),
+      opacity var(--t-fast) var(--ease),
+      outline-color var(--t-fast) var(--ease),
+      outline-width var(--t-fast) var(--ease),
+      outline-offset var(--t-fast) var(--ease);
   }
   @media (hover: hover) and (pointer: fine) {
   .filter-pill:hover {
