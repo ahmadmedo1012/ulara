@@ -627,13 +627,15 @@ export function AlertsPage() {
                 {/* R359: the unread count rides the flat hairline flag
                     (the ONE signal tone) — never a tinted pill. */}
                 <span className="sg-flag" data-tone="signal">{arUnit(unreadCount, 'إشعار غير مقروء', 'إشعاران غير مقروءان', 'إشعارات غير مقروءة')}</span>
-                {/* R341 (D7c): the sweep is the page's ONE primary action —
-                    the accent slab (the pages.mjs hover axis needs a
-                    measured primary CTA; behaviour, icon and the
-                    variables-gating pending freeze are unchanged). */}
+                {/* r395 recompose (BEFORE finding 4): reading and
+                    following the notifications is the page's primary
+                    act — the mark-all sweep steps down from the accent
+                    slab to a quiet trailing ghost (behaviour, icon and
+                    the variables-gating pending freeze are unchanged;
+                    the unread flag above keeps the ONE signal tone). */}
                 <button
                   type="button"
-                  className="btn accent sm"
+                  className="btn ghost sm"
                   onClick={() => markAllRead.mutate()}
                   disabled={markAllRead.isPending}
                 >
@@ -1088,17 +1090,9 @@ export function SchedulePage() {
 }
 
 /* ─── Results ──────────────────────────────────────────── */
-/* r299: the canonical grade band (r164-a) projected onto the StatLine's
- * semantic tone ladder — the value's color still comes from the SAME
- * band the teacher's table and the chart bars consume. */
-function bandTone(gradePct: number): 'positive' | 'signal' | 'warning' | 'danger' {
-  const color = gradeBand(gradePct).color;
-  if (color === 'green') return 'positive';
-  if (color === 'brand') return 'signal';
-  if (color === 'amber' || color === 'gold') return 'warning';
-  return 'danger';
-}
-
+/* r395 recompose (BEFORE finding 3): the summary band's bandTone
+ * ladder retired — the band rides ink + the ONE amber on أدنى درجة;
+ * per-grade band color stays on the detail feed (gradeBand().color). */
 export function ResultsPage() {
   const q = useStudentResults();
   // Remount the chart (and re-resolve its colours) when the theme flips.
@@ -1262,7 +1256,12 @@ export function ResultsPage() {
             value: headline.highest ? <bdi>{formatPctValue(headline.highest.gradePct)}</bdi> : '—',
             empty: !headline.highest,
             hint: headline.highest?.courseName ?? 'لا توجد درجات بعد',
-            tone: headline.highest ? bandTone(headline.highest.gradePct) : 'neutral',
+            /* r395 recompose (BEFORE finding 3): the summary band is a
+               register, not a signal row — three hues in one band
+               diluted the one-amber-signal. Numerals ride ink; amber
+               stays on the ONE number that asks for action (أدنى
+               درجة); green only ever means «منجَز». */
+            tone: 'neutral',
           },
           {
             label: 'المتوسّط',
@@ -1271,14 +1270,18 @@ export function ResultsPage() {
             hint: headline.courseCount > 0
               ? `عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
               : 'لا تقييمات بعد',
-            tone: headline.avgGradePct !== null ? bandTone(headline.avgGradePct) : 'neutral',
+            tone: 'neutral', /* r395 recompose (BEFORE finding 3) — see أعلى درجة */
           },
           {
             label: 'أدنى درجة',
             value: headline.lowest ? <bdi>{formatPctValue(headline.lowest.gradePct)}</bdi> : '—',
             empty: !headline.lowest,
             hint: headline.lowest?.courseName ?? '—',
-            tone: headline.lowest ? bandTone(headline.lowest.gradePct) : 'neutral',
+            /* r395 recompose (BEFORE finding 3): the ONE amber signal
+               of the band — the number that asks for action — replaces
+               the old band-tone ladder (bandTone stays for the detail
+               feed below, where per-grade color still means the band). */
+            tone: headline.lowest ? 'warning' : 'neutral',
           },
         ]}
         />
@@ -1711,7 +1714,11 @@ export function SocialPage() {
                 <div className="flex items-center justify-between">
                   <span className="r305s-meta-row">
                     {draft.trim() !== '' && <span>مسودة محفوظة تلقائيّاً</span>}
-                    <span><bdi>{formatNum(draft.length)}</bdi> / <bdi>2000</bdi></span>
+                    {/* r395 recompose (BEFORE finding 5): the counter is a
+                        numeric line — it reads LTR like every numeral run
+                        («0 / 2000», current first). In the RTL flow the
+                        bare runs resolved to the backwards «2000 / 0». */}
+                    <span dir="ltr"><bdi>{formatNum(draft.length)}</bdi> / <bdi>2000</bdi></span>
                   </span>
                   <button
                     type="submit"

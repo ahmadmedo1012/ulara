@@ -7,7 +7,7 @@
  * id + date + issuer (no QR, no invented verification URL), and an
  * ungraded course is never rendered as a zero.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import {
   PrintDocHost,
@@ -113,8 +113,8 @@ describe('PrintableTranscript — B/W-safe, real grades only', () => {
     );
     const rows = document.querySelectorAll('tbody tr');
     expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toContain('88٪');
-    expect(rows[1].textContent).toContain('—'); // ungraded ≠ 0
+    expect(rows[0]!.textContent).toContain('88٪');
+    expect(rows[1]!.textContent).toContain('—'); // ungraded ≠ 0
     expect(screen.getByText(/78\.4٪/)).toBeTruthy();
   });
 });
