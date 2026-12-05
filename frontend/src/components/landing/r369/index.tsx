@@ -99,7 +99,7 @@ export function useReveal<T extends HTMLElement>() {
     if (prefersReduced() || typeof IntersectionObserver === 'undefined') return undefined;
     const box = el.getBoundingClientRect();
     // already on screen (or above it): show it, never animate it
-    if (box.top < window.innerHeight * 0.92) return undefined;
+    if (box.top < window.innerHeight * 1.25) return undefined;
     el.dataset.reveal = 'pending';
     const io = new IntersectionObserver(
       (entries) => {
@@ -109,7 +109,9 @@ export function useReveal<T extends HTMLElement>() {
           io.disconnect();
         }
       },
-      { rootMargin: '0px 0px -10% 0px' },
+      // reveal 25% of a viewport BELOW the fold: the settle has played before
+      // the card arrives, never inside the visible screen after the stop
+      { rootMargin: '0px 0px 25% 0px' },
     );
     io.observe(el);
     return () => io.disconnect();

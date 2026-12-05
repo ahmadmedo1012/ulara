@@ -114,24 +114,15 @@
     animation-delay: calc(var(--motion-stagger-step) * var(--reveal-index, 0));
   }
 
-  /* r387 P8 (/owner/ai scroll): a section whose reveal-rise fires WHILE
-     the shell scroller moves animates through the gesture — on
-     /owner/ai the sg-section reveals were active at ~every 100ms sample
-     of an 8s scroll (--anims), and the instant-resolve arm cut >50ms
-     frames/1000px ~45% (7.1/6.2/4.1 -> 3.7/3.1/2.9, 3 interleaved
-     pairs). The AppShell already marks the moving scroller
-     (.is-scrolling — the same seat the ambient-pause grammar uses:
-     owner.css's pulse/dots, polish.css's state icon, patterns.css's
-     qmap dots): while it is set, a reveal resolves to its final state
-     instantly. First load and idle updates are untouched (the class is
-     only set between a scroll event and 160ms after the last one).
-     Specificity note: [data-reveal][data-revealed] + .is-scrolling
-     (0,3,0) beats both definition seats above (0,2,0) in this layer. */
-  .is-scrolling [data-reveal][data-revealed] {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
+  /* Phase WEB-reveal: the r387 P8 `.is-scrolling [data-reveal][data-revealed]
+     { animation: none }` arm is REMOVED. Measured on /student/courses and
+     /student/gamification at 390 / 4x CPU (touch swipe + fling): removing
+     `animation` while the shell scroller moved and restoring it 160ms after
+     the last scroll event RESTARTED reveal-rise at scroll end, so every
+     section already on screen flipped back to opacity 0 / translateY and
+     re-rose in the 300ms after the finger stopped (the owner's "pop on
+     stop"). Reveals now fire ahead of the fold (Reveal.tsx rootMargin), run
+     once, on transform/opacity only, and are never re-armed by scrolling. */
 
   @media (prefers-reduced-motion: reduce) {
     [data-reveal][data-revealed="true"] {

@@ -33,6 +33,10 @@ type RevealProps = {
   style?: CSSProperties;
 };
 
+/** Reveal fires this many viewport-heights ahead of the fold, so the rise
+ *  has played off-screen by the time the element arrives (no pop on stop). */
+const PRE_REVEAL = 1.5;
+
 const DISTANCE_TOKEN: Record<NonNullable<RevealProps['distance']>, string> = {
   small: 'var(--motion-distance-small)',
   medium: 'var(--motion-distance-medium)',
@@ -84,7 +88,7 @@ export function Reveal({
 
     // Above the fold — or already scrolled past (scroll restoration /
     // anchor deep-link): render in the final state immediately.
-    if (node.getBoundingClientRect().top < window.innerHeight) {
+    if (node.getBoundingClientRect().top < window.innerHeight * PRE_REVEAL) {
       setRevealed(true);
       return;
     }
@@ -116,14 +120,14 @@ export function Reveal({
           }
         }
       },
-      { rootMargin: '0px 0px -10% 0px', threshold },
+      { rootMargin: `0px 0px ${Math.round((PRE_REVEAL - 1) * 100)}% 0px`, threshold },
     );
     observer.observe(node);
 
     // Belt: reconcile on scroll settle — IO never fires for elements
     // that skip from below the root to above it in one jump.
     const reconcile = () => {
-      if (node.getBoundingClientRect().top < window.innerHeight) reveal();
+      if (node.getBoundingClientRect().top < window.innerHeight * PRE_REVEAL) reveal();
     };
     const onScrollEnd = () => reconcile();
     let rafId = 0;
@@ -140,21 +144,18 @@ export function Reveal({
     // window type wide.)
     const supportsScrollEnd = 'onscrollend' in window;
     const removeBelt = () => {
-      if (supportsScrollEnd) {
-        window.removeEventListener('scrollend', onScrollEnd);
-      } else {
-        window.removeEventListener('scroll', onScrollFallback);
-        if (rafId) cancelAnimationFrame(rafId);
-      }
+      if (supportsScrollEnd) window.removeEventListener('scrollend', onScrollEnd);
+      window.removeEventListener('scroll', onScrollFallback);
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('load', onSettle);
       window.removeEventListener('resize', onResize);
     };
     if (supportsScrollEnd) {
       window.addEventListener('scrollend', onScrollEnd, { passive: true });
-    } else {
-      // Safari & older engines: no scrollend — poll on scroll frames.
-      window.addEventListener('scroll', onScrollFallback, { passive: true });
     }
+    // Reconcile on scroll FRAMES everywhere (not only at settle): an element
+    // IO skipped must reveal while the scroll moves, never at the stop.
+    window.addEventListener('scroll', onScrollFallback, { passive: true });
 
     // Geometry drift: the mount check reads the rect at effect time,
     // but fonts and images settle after mount and can move an element
