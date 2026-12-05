@@ -1,0 +1,32 @@
+/* r395 — product-surface scoped fixes (sub-agent A, producer lane).
+ *
+ * One sheet per family slice, loaded by the pages that need it. Nothing
+ * here mutates a global token; every value rides the existing token
+ * ramp (check-colors / check-raw-css stay green by construction).
+ */
+
+/* ── student · matrix ─────────────────────────────────────────────
+   The default badge pair (`--text-secondary` on `--surface-3`) measures
+   4.42:1 in the light theme — axe `color-contrast` (serious) at 320px
+   on «لا توصية» (sweep BEFORE, see r395/LEDGER-A). The page-scoped
+   re-key rides the deeper measured ramp seat (--neutral-700, ≈7.3:1 on
+   --neutral-150 light, high in dark) until the shared pair is re-keyed
+   at token level (r395/HANDOFF.md #4 — tokens are not this lane's). */
+.r319s-page .pf-row-trailing > .badge {
+  color: var(--neutral-700);
+}
+
+/* ── student · social ─────────────────────────────────────────────
+   The like action's counter moved OUTSIDE the button (axe
+   label-content-name-mismatch — the pinned accessible name cannot
+   contain the live numeral). The pair keeps the button's inner-gap
+   rhythm so the control reads unchanged. */
+.post-like-pair {
+  display: inline-flex;
+  align-items: center;
+}
+/* the button keeps its symmetric --sp-2 padding; tuck the count 4px
+   into the trailing half so icon→count reads the original --sp-1 gap */
+.post-like-pair .post-count {
+  margin-inline-start: calc(-1 * var(--sp-1));
+}
