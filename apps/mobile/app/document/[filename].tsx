@@ -24,6 +24,7 @@ import { toast } from "@/components/ui/toast";
 import { RingProgress, Skeleton, SkeletonText, pressFeedback } from "@/motion";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
+import { useDeleteAnnotation } from "@/hooks/useAnnotations";
 import { dateTime, latn } from "@/lib/format";
 import type { PaperAnnotation } from "@/api/types";
 
@@ -133,10 +134,7 @@ export default function DocumentViewer() {
       toast.error(humanizeError(e), "تعذّر إضافة التعليق");
     },
   });
-  const delAnn = useMutation({
-    mutationFn: (id: string) => researchApi.deleteAnnotation(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["research", "annotations", paperId] }),
-  });
+  const delAnn = useDeleteAnnotation(paperId);
 
   const openViewer = async () => {
     if (!file) return;
