@@ -43,6 +43,15 @@ template rather than the strongest version of this product.
 | 12 | `/student/courses` · phone · light/dark | Same progress-fill weakness as #1 confirmed on phone (62% and 100% rows read near-empty) — extends gap #1 to all viewports | honest data | (fix with #1) | **P1** |
 | 13 | `/student/courses` · phone · light/dark | Filter chips wrap onto two ragged lines with the last chip left-ends alone; course title wraps mid-block with the book glyph floating between the two lines | rhythm / component sameness | Let the chip row scroll horizontally or grid-wrap evenly; keep the row glyph aligned to the title block | **P2** |
 
+| 14 | `/student/catalog` · desktop · light + dark (errors:2 per manifest) | The whole course catalog is a mock empty-state and the empty-state copy leaks a raw dev constant «(MOCK_NOT_IMPLEMENTED)» in English under the Arabic text; the sub-copy is an ERROR message («تعتذر عن إتمام الطلب…») used for a non-error empty state | honest data + voice + states | Replace the leaked constant with an Arabic «نموذج توضيحي» label per r374; give the empty state empty-state copy, not error copy; fix the 2 console errors | **P1** |
+| 15 | `/student/results` · desktop · light + dark | Final-grades row 2 reads «اختبار قصير — التعقيد الزمني — 100 / 100 (84%)» — 100/100 ≠ 84%: the shown fraction and its percentage contradict each other | honest data | Make the displayed fraction and % the same measure (or label the weighting) | **P1** |
+| 16 | `/student/results` · desktop · light + dark | Middle hero stat «المتوسط 81.2%» renders visibly dimmer/greyed than the amber 74% and green 88% beside it — one of the three headline numbers looks disabled | hierarchy / states | Give the average the same ink weight as its siblings (muting a headline number is not a state this screen declares) | **P2** |
+| 17 | `/student/results` · desktop · light/dark | «درجات حسب المقرر» bars are green (88%) and amber (74%) with no legend — the color code is asserted but unexplained; amber is also the ONE signal color and here decorates a whole data bar | component sameness + signal law | Add a one-line legend or use chart-token colors distinct from the signal amber | **P2** |
+| 18 | `/student/results` · desktop · light/dark | Assignment badge copy «متفرّد» is not a readable academic verdict (verify: maybe truncated «متفرّد»?) | writing | Verify the seat in code and use a known verdict word | **P2** |
+| 19 | `/student/results` · desktop · light + dark | Hero summary card: each stat cell has a large dead-gap between the number and its bottom-seated label — the cell interior rhythm is loose compared to the tight dashboard stats | rhythm | Tighten the number→label gap inside the cells | **P2** |
+
+**KEEP (do not polish away):** `تفصيل النتائج` fills its progress bars anchored to the RIGHT with the empty remainder at the left — a correct RTL mirror that the courses-page bars (#1/#12) should be brought up to; the results page's calm two-line advisory card («لا شيء بانتظار تقييم…») is the right voice register.
+
 (reserved — later batches append here)
 
 ## 3. UX walk (dashboard → courses → …) — from static captures
