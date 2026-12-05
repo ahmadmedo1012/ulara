@@ -21,6 +21,7 @@ import { useStaggerEntrance } from "@/motion";
 import { haptics } from "@/haptics";
 import { ownerApi } from "@/api/owner";
 import { usePalette } from "@/design/theme";
+import { sp } from "@/design/tokens";
 import { fromNow } from "@/lib/format";
 import {
   MetricHero,
@@ -82,6 +83,16 @@ export default function OwnerDashboard() {
     queryFn: async () => pageOf<AuditRow>(await ownerApi.activity(1, 5)),
   });
 
+  /* A4-08 (002-app-world-class): PTR on the role home — the pull refetches
+     stats, alerts and the activity page together; the spinner tracks the
+     primary stats query (isFetching, not first-load). */
+  const refreshing = (stats.isFetching && !stats.isLoading) || alerts.isFetching || activity.isFetching;
+  const onRefresh = () => {
+    void stats.refetch();
+    void alerts.refetch();
+    void activity.refetch();
+  };
+
   const s = stats.data as OwnerStatsRow | undefined;
   const alertRows = Array.isArray(alerts.data) ? alerts.data : [];
   const events = activity.data?.rows ?? [];
@@ -89,13 +100,19 @@ export default function OwnerDashboard() {
   return (
     /* r351 N2 — the collapsing large title («الرئيسية» cut from the
      * heading — it added nothing; the explainer subtitle is cut). */
-    <LargeTitleScreen title="لوحة التحكم" kicker="إحصاءات حيّة" alertsPath="/owner/alerts">
-      <View style={{ gap: 16 }}>
+    <LargeTitleScreen
+      title="لوحة التحكم"
+      kicker="إحصاءات حيّة"
+      alertsPath="/owner/alerts"
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+    >
+      <View style={{ gap: sp[16] }}>
 
         {stats.isLoading ? (
-          <Animated.View entering={entering(1)} style={{ gap: 8 }}>
+          <Animated.View entering={entering(1)} style={{ gap: sp[8] }}>
             <Skeleton h={132} />
-            <View style={{ flexDirection: "row", gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: sp[8] }}>
               <Skeleton h={72} />
               <Skeleton h={72} />
             </View>
@@ -105,16 +122,16 @@ export default function OwnerDashboard() {
             <ErrorState message={humanizeError(stats.error)} onRetry={() => stats.refetch()} />
           </Animated.View>
         ) : s ? (
-          <Animated.View entering={entering(1)} style={{ gap: 8 }}>
+          <Animated.View entering={entering(1)} style={{ gap: sp[8] }}>
             <MetricHero
               label="إجمالي مستخدمي المنصّة"
               value={s.totalUsers ?? null}
             />
-            <View style={{ flexDirection: "row", gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: sp[8] }}>
               <MetricTile label="الطلاب" value={s.students ?? null} />
               <MetricTile label="الأساتذة" value={s.teachers ?? null} />
             </View>
-            <View style={{ flexDirection: "row", gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: sp[8] }}>
               <MetricTile label="المقرّرات" value={s.totalCourses ?? null} />
               <MetricTile label="التسجيلات" value={s.totalEnrollments ?? null} />
             </View>
@@ -133,7 +150,7 @@ export default function OwnerDashboard() {
             }}
             accessibilityLabel="مساحة العمل المؤسسية"
           >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
               <Briefcase size={18} color={p.textMuted} />
               <View style={{ flex: 1 }}>
                 <T variant="body" weight="bold">مساحة العمل المؤسسية</T>
@@ -156,7 +173,7 @@ export default function OwnerDashboard() {
             }
           />
           {alerts.isLoading ? (
-            <View style={{ gap: 8 }}>
+            <View style={{ gap: sp[8] }}>
               <Skeleton h={44} />
               <Skeleton h={44} />
             </View>
@@ -169,7 +186,7 @@ export default function OwnerDashboard() {
               message="لا تنبيهات تشغيليّة مفتوحة حاليًا — ستظهر التنبيهات والحوادث هنا فور رصدها."
             />
           ) : (
-            <View style={{ gap: 12 }}>
+            <View style={{ gap: sp[12] }}>
               <RowList>
                 {alertRows.slice(0, 3).map((a, i, arr) => (
                   <LedgerRow
@@ -179,7 +196,7 @@ export default function OwnerDashboard() {
                       (a.severity != null && SEVERITY_LABEL[a.severity]) || "تشغيليّ"
                     }: ${a.title ?? "بدون عنوان"} · ${fromNow(a.createdAt)}`}
                   >
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
                       <SeverityChip severity={a.severity} />
                       <T variant="xs" color="faint">
                         {fromNow(a.createdAt)}
@@ -210,7 +227,7 @@ export default function OwnerDashboard() {
           ) : events.length === 0 ? (
             <EmptyState title="لا توجد أحداث بعد" message="ستظهر أحدث العمليّات هنا فور حدوثها." />
           ) : (
-            <View style={{ gap: 12 }}>
+            <View style={{ gap: sp[12] }}>
               {/* r341: STATIC render of the 5 most recent events (the fetch
                   itself is the slice — activity(1, 5)). The old maxHeight
                   DataList + nestedScrollEnabled trapped the scroll gesture
@@ -242,7 +259,7 @@ export default function OwnerDashboard() {
               }}
               accessibilityLabel="المؤسسات"
             >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                 <Landmark size={18} color={p.textMuted} />
                 <View style={{ flex: 1 }}>
                   <T variant="body" weight="bold">
@@ -258,7 +275,7 @@ export default function OwnerDashboard() {
               }}
               accessibilityLabel="سجلّ النشاط"
             >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                 <Activity size={18} color={p.textMuted} />
                 <View style={{ flex: 1 }}>
                   <T variant="body" weight="bold">
@@ -274,7 +291,7 @@ export default function OwnerDashboard() {
               }}
               accessibilityLabel="التنبيهات التشغيليّة"
             >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                 <TriangleAlert size={18} color={p.textMuted} />
                 <View style={{ flex: 1 }}>
                   <T variant="body" weight="bold">
@@ -290,7 +307,7 @@ export default function OwnerDashboard() {
               }}
               accessibilityLabel="مركز الذكاء الاصطناعيّ"
             >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                 <Bot size={18} color={p.textMuted} />
                 <View style={{ flex: 1 }}>
                   <T variant="body" weight="bold">
@@ -306,7 +323,7 @@ export default function OwnerDashboard() {
               }}
               accessibilityLabel="النظرة التعليميّة"
             >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                 <FileText size={18} color={p.textMuted} />
                 <View style={{ flex: 1 }}>
                   <T variant="body" weight="bold">
@@ -322,7 +339,7 @@ export default function OwnerDashboard() {
               }}
               accessibilityLabel="النظام والتشغيل"
             >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                 <Settings size={18} color={p.textMuted} />
                 <View style={{ flex: 1 }}>
                   <T variant="body" weight="bold">
@@ -339,7 +356,7 @@ export default function OwnerDashboard() {
               accessibilityLabel="المحتوى والعلامة التجاريّة"
               last
             >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                 <Palette size={18} color={p.textMuted} />
                 <View style={{ flex: 1 }}>
                   <T variant="body" weight="bold">

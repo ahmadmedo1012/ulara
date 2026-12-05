@@ -116,6 +116,15 @@ export default function TeacherDashboard() {
   });
   const offs = useTeacherOfferings();
 
+  /* A4-08 (002-app-world-class): PTR on the role home — the pull refetches
+     the dashboard AND its offerings; the spinner tracks the primary query
+     (isFetching, not the first-load isLoading). */
+  const refreshing = (dash.isFetching && !dash.isLoading) || offs.isFetching;
+  const onRefresh = () => {
+    void dash.refetch();
+    void offs.refetch();
+  };
+
   const d = dash.data;
   const kpi = d?.kpi;
 
@@ -156,7 +165,13 @@ export default function TeacherDashboard() {
   return (
     /* r351 N2 — the collapsing large title (the explainer kicker is cut:
      * the screen's own sections explain the day). */
-    <LargeTitleScreen title="لوحة الأستاذ" kicker="التدريس" alertsPath="/teacher/alerts">
+    <LargeTitleScreen
+      title="لوحة الأستاذ"
+      kicker="التدريس"
+      alertsPath="/teacher/alerts"
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+    >
 
       {/* إحصاءات الفصل — hierarchy: one hero card, no card grid.
           The attendance RingProgress carries the screen's ONE accent. */}
@@ -544,7 +559,7 @@ function TrendBar({ label, value, color }: { label: string; value: number | null
      label, then the bar + value line. Below 1.5 the row is byte-identical. */
   if (fontScale >= 1.5) {
     return (
-      <View style={{ gap: 2 }}>
+      <View style={{ gap: sp[2] }}>
         <T variant="xs" color="muted">
           {label}
         </T>
