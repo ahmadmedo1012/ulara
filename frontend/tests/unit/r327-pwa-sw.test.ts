@@ -93,11 +93,9 @@ describe('r327 E2 — the honest pilot service worker contract', () => {
     expect(html).toContain('dir="rtl"');
     expect(html).toContain('لا يوجد اتصال');
     expect(html).toContain('<a href="">أعد المحاولة</a>');
-    // r371 — the r369 canon plate: cream ground · indigo ink · the 18px
-    // --r-lg pill. (The retired royal/paper/square plate is gone: this page
-    // is the last screen an offline phone paints.)
-    expect(html).toContain('--bg: #FBF6EC');
-    expect(html).toContain('--ink: #1E1A3C');
+    // r397 — Ink & Lapis offline plate: aged paper ground · calligraphic ink · 18px pill.
+    expect(html).toContain('--bg: #F6F0E4');
+    expect(html).toContain('--ink: #0E1020');
     expect(html).toContain('border-radius: 18px');
   });
 });

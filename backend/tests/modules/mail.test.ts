@@ -43,8 +43,8 @@ describe('renderEmailShell (the brand RTL shell)', () => {
   it('is RTL, table-based, inline-styled, image-free, gradient-free', () => {
     const html = renderEmailShell({ title: 'عنوان', bodyHtml: '<p>نص</p>', ctaLabel: 'زر', ctaUrl: 'https://x.ly' });
     expect(html).toContain('dir="rtl"');
-    expect(html).toContain('#FBF6EC');
-    expect(html).toContain('#1E1A3C');
+    expect(html).toContain('#F6F0E4');
+    expect(html).toContain('#0E1020');
     expect(html).not.toContain('<style');
     expect(html).not.toContain('<img');
     expect(html.toLowerCase()).not.toContain('linear-gradient');

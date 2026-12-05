@@ -153,11 +153,11 @@
 
     /* The 9 section families — soft ground · saturated ink · deep text */
     --c-lavender-bg: #1F1D3D;  --c-lavender-ink: #A696F2;  --c-lavender-deep: #DED6FF;
-    --c-mint-bg: #122B24;  --c-mint-ink: #5AD4A4;  --c-mint-deep: #B8F2DB;
+    --c-mint-bg: #122B24;  --c-mint-ink: #5AD4A4;  --c-mint-deep: #5AD4A4;
     --c-sky-bg: #18224D;  --c-sky-ink: #6F8DFF;  --c-sky-deep: #C9D6FF;
     --c-peach-bg: #361A18;  --c-peach-ink: #FF6B4F;  --c-peach-deep: #FFC2B6;
     --c-copper-bg: #2E2414;  --c-copper-ink: #D8B65A;  --c-copper-deep: #F3DF9E;
-    --c-yellow-bg: #2E2514;  --c-yellow-ink: #D8B65A;  --c-yellow-deep: #F3DF9E;
+    --c-yellow-bg: #2E2514;  --c-yellow-ink: #D8B65A;  --c-yellow-deep: #D8B65A;
     --c-rose-bg: #361A18;  --c-rose-ink: #FF6B4F;  --c-rose-deep: #FF9B87;
     --c-sand-bg: #20241A;  --c-sand-ink: #A6BC7B;  --c-sand-deep: #DCE8C2;
     --c-grey-bg: #181C38;  --c-grey-ink: #B8B6C6;  --c-grey-deep: #F1EADB;
@@ -191,7 +191,7 @@
     --accent-hover: #8CA5FF;
     --accent-hover-fg: var(--neutral-50);
     --accent-soft: #1B2554;
-    --accent-strong: #2742C9;
+    --accent-strong: #D4DEFF;
     --accent-fg: var(--neutral-50);
     --accent-ink: #6F8DFF;
     --success: var(--c-mint-ink);

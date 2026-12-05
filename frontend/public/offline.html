@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#FBF6EC" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#14122B" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F6F0E4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B0D1A" media="(prefers-color-scheme: dark)" />
   <title>أُلارا — لا يوجد اتصال</title>
   <link rel="icon" href="/brand/icon-192.png" />
   <style>
     /* r371 — this is the LAST screen a phone shows when the network is gone
        (public/sw.js falls back here when no cached shell answers), so it
        speaks the r369 canon, not the retired royal/paper plate: cream ground
-       #FBF6EC · indigo ink #1E1A3C · amber full stop #F29A1F · Readex Pro
+       #F6F0E4 · indigo ink #0E1020 · amber full stop #C9A24B · Readex Pro
        body + Baloo Bhaijaan 2 mark · the 18px --r-lg pill. Literals are
        unavoidable by design: a standalone document that must paint with no
        stylesheet, no token sheet and no network. */
@@ -23,10 +23,10 @@
       src: local("Baloo Bhaijaan 2"), url("/fonts/baloo-bhaijaan-2-arabic-700-normal.woff2") format("woff2"); }
     :root {
       color-scheme: light dark;
-      --bg: #FBF6EC; --ink: #1E1A3C; --soft: #6E6455; --amber: #F29A1F;
+      --bg: #F6F0E4; --ink: #0E1020; --soft: #6E6455; --amber: #C9A24B;
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #14122B; --ink: #F7F1E6; --soft: #C2BDDA; --amber: #F7B34A; }
+      :root { --bg: #0B0D1A; --ink: #F1EADB; --soft: #C2BDDA; --amber: #D8B65A; }
     }
     body {
       margin: 0; min-height: 100dvh; display: grid; place-items: center;

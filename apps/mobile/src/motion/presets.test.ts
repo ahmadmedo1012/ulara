@@ -26,12 +26,12 @@ describe("durations — shared token alignment", () => {
   });
 
   it("keeps the shared values the docs promise (guards the token source too)", () => {
-    // r369 re-key: the springy register — 120/220/380/520/700, ONE overshoot curve.
+    // r397 Ink & Lapis: 120/200/320/480/720 + calligraphic curve
     expect(motion.micro).toBe(120);
-    expect(motion.fast).toBe(220);
-    expect(motion.base).toBe(380);
-    expect(motion.slow).toBe(520);
-    expect(motion.slower).toBe(700);
+    expect(motion.fast).toBe(200);
+    expect(motion.base).toBe(320);
+    expect(motion.slow).toBe(480);
+    expect(motion.slower).toBe(720);
   });
 
   it("defines the mobile-only additions at the documented values", () => {
@@ -50,7 +50,7 @@ describe("durations — shared token alignment", () => {
 describe("easings", () => {
   it("carries the shared dsEase token as the lead curve", () => {
     // the shared source of truth (generated from shared/design-tokens.json)
-    expect(dsEase).toEqual([0.34, 1.56, 0.64, 1]); // r369: the ONE overshoot curve
+    expect(dsEase).toEqual([0.2, 0.7, 0.1, 1]);
     // easings.ds is built from exactly those numbers (EasingFunctionFactory
     // shape — holds under both the real runtime and the jest mock)
     const ds = easings.ds as unknown as { factory?: unknown };
@@ -84,7 +84,7 @@ describe("springs — physical parameters, one per feel", () => {
 describe("timing / pressFeedback / clamp", () => {
   it("timing() bakes duration + the ds ease by default", () => {
     const cfg = timing(durations.fast);
-    expect(cfg.duration).toBe(220); // r369: durations.fast
+    expect(cfg.duration).toBe(200); // r397: durations.fast
     expect(cfg.easing).toBe(easings.ds);
   });
 

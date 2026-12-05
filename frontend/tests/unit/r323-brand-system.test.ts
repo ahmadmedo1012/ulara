@@ -19,7 +19,7 @@
  *       brand/*.svg contain no <linearGradient> and no copper hexes,
  *       carry the 32-grid U-vessel geometry (ONE ink stroke, round
  *       caps/joins, M/L/Q commands only) + the one cornerstone
- *       (r369: indigo ink #1E1A3C — royal #2540D9 retired)
+ *       (r369: indigo ink #0E1020 — royal #2540D9 retired)
  *       cornerstone (the 2026 re-value; was sienna #C43E16) — and the static twins stay pinned to
  *       frontend/src/brand/mark.ts + lockups.ts (the same numbers
  *       scripts/r323/brand-assets.mjs re-states).
@@ -299,11 +299,11 @@ describe('R323 gate (c) — favicon + brand twins are the ULARA system', () => {
     }
     /* the kit palette: ink, gold, paper + the dark twins */
     expect(MARK_COLORS).toEqual({
-      ink: '#1E1A3C',
-      inkDark: '#EFE9FF',
-      gold: '#F29A1F',
-      goldDark: '#F7B34A',
-      paper: '#FBF6EC',
+      ink: '#0E1020',
+      inkDark: '#F1EADB',
+      gold: '#C9A24B',
+      goldDark: '#D8B65A',
+      paper: '#F6F0E4',
     });
     /* the vessel is M/V/Q only (no arcs, no cusp joins) */
     expect(MARK_VESSEL_PATH).toMatch(/^[MVQ0-9 .-]+$/);
@@ -351,7 +351,7 @@ describe('R323 contract — <Logo> (frontend/src/brand)', () => {
     expect(vessel?.getAttribute('stroke-width')).toBe(String(MARK_VESSEL_STROKE));
     /* auto tone: the stem rides currentColor, the star rides var(--gold) */
     expect(vessel?.getAttribute('stroke')).toBe('currentColor');
-    expect(svg?.querySelector('[fill="var(--gold, #F29A1F)"]')).not.toBeNull();
+    expect(svg?.querySelector('[fill="var(--gold, #C9A24B)"]')).not.toBeNull();
     expect(svg?.innerHTML).not.toContain('#B57438');
   });
 
@@ -359,7 +359,7 @@ describe('R323 contract — <Logo> (frontend/src/brand)', () => {
     const ink = render(React.createElement(Logo, { tone: 'ink' })).container;
     expect(ink.querySelector(`[stroke="${MARK_COLORS.ink}"]`)).not.toBeNull();
     expect(ink.querySelector(`[fill="${MARK_COLORS.gold}"]`)).not.toBeNull();
-    expect(ink.querySelector('[fill="var(--gold, #F29A1F)"]')).toBeNull();
+    expect(ink.querySelector('[fill="var(--gold, #C9A24B)"]')).toBeNull();
 
     const paper = render(React.createElement(Logo, { tone: 'paper' })).container;
     expect(paper.querySelector(`[stroke="${MARK_COLORS.paper}"]`)).not.toBeNull();

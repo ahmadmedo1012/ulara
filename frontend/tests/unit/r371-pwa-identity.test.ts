@@ -1,7 +1,7 @@
 /**
  * r371 — the installed-app identity, pinned to ONE ground.
  *
- * Measured drift: index.html announced the cream first frame (#FBF6EC), while
+ * Measured drift: index.html announced the cream first frame (#F6F0E4), while
  * the manifest (splash + status bar of an installed PWA) and the offline card
  * still carried the retired paper #F2F1EC — and the offline card still painted
  * the retired royal #2540D9, the square `border-radius: 0` and the IBM Plex
@@ -18,8 +18,8 @@ import path from 'node:path';
 const root = path.resolve(__dirname, '../..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 
-const CREAM = '#FBF6EC';
-const NIGHT = '#14122B';
+const CREAM = '#F6F0E4';
+const NIGHT = '#0B0D1A';
 
 describe('r371 — install and offline surfaces speak the r369 canon', () => {
   it('the manifest ground is the same cream the first frame announces', () => {
@@ -38,7 +38,7 @@ describe('r371 — install and offline surfaces speak the r369 canon', () => {
     const offline = read('public/offline.html');
     expect(offline).toContain(`--bg: ${CREAM}`);
     expect(offline).toContain(`--bg: ${NIGHT}`);
-    expect(offline).toContain('--amber: #F29A1F');
+    expect(offline).toContain('--amber: #C9A24B');
     // honest retry action, still a real link
     expect(offline).toContain('<a href="">أعد المحاولة</a>');
     // notch-safe: the card pads by the device insets it can see

@@ -528,7 +528,7 @@
     /* r140 — strong tier canonized: the fleet's three divergent
        opacities unify on 0.92; the blur stays the canonical 16px
        (r140 ruling: nothing stronger than 16). */
-    --glass-bg-strong:   rgba(246,240,228,0.94);
+    --glass-bg-strong: rgba(246,240,228,0.92);
     --glass-blur-strong: 16px;
     --scrim-blur:  4px;
 
@@ -657,7 +657,7 @@
     --accent: #6F8DFF;            /* fill — the luminous royal */
     --accent-hover: #8CA5FF;
     --accent-soft: #1B2554;
-    --accent-strong: #2742C9;            /* 6.85:1 on the soft ground · 8.43:1 bg — text tier */
+    --accent-strong: #d4deff;            /* 6.85:1 on the soft ground · 8.43:1 bg — text tier */
     --accent-fg: #0B0D1A;
     --accent-ink: #6F8DFF;           /* night text tier — 6.56:1 bg (the signal IS the ink now) */
     /* 2026 — the night ring = the accent itself: the #4C63F0 hover tier
@@ -667,8 +667,8 @@
 
     /* the -ink family clears AA on the night ground — same values the
        base tokens already resolve to */
-    --success-ink: #B8F2DB;   /* #5FD39A — 8.65:1 night */
-    --warning-ink:  #F3DF9E;
+    --success-ink: #5ad4a4;   /* #5FD39A — 8.65:1 night */
+    --warning-ink: #d8b65a;
     --danger-ink: #FF6B4F;   /* #FF7A70 — 6.35:1 night */
     --info-ink:     #B5C6FF;
 

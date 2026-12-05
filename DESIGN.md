@@ -1,15 +1,16 @@
-# Ulara Design System — the ds canon (R306)
+# Ulara Design System — «Ink & Lapis» (حبر ولازورد · r397)
 
 > **أُلارا** — منصّة تعليم ذكي مستقلّة عربية-أولًا · the design canon as it ships in code.
 >
-> **The single active authority.** One visual system across the whole product — the public
-> landing sheet, the authenticated shell, and every role page family. The grammar of the
-> retired reference site was reverse-engineered LIVE — every value measured from the DOM and the
-> shipped CSS bundle — and adapted for an Arabic-first, RTL, two-theme educational platform.
-> Full measured evidence: the retired r305 reference spec (purged with the match program) ·
-> the R306 exclusivity decisions + rebuild plan: the retired r306 exclusivity spec.
-> Historical eras (Orbit Ink, Superlist/OPTIKKA, ultramarine, the editorial poster) are
-> The design history is retired with the archived eras — the canon in THIS file is the only truth.
+> **The single active authority (r397).** One visual system across the whole product — The Ulara Experience (`/`), the public & auth surfaces, the authenticated shell, every role page family, transactional email, PWA/OG assets, and `apps/mobile`.
+>
+> **Palette (WCAG AA verified in `docs/redesign/r397/CONTRAST.md`):**
+> - **Light ("Paper"):** `paper-0 #F6F0E4`, `paper-1 #EFE7D6`, `paper-2 #E6DCC6`, ink `#0E1020` / `#23263D` / `#51556B` / `#5B5F75`, flat **Lapis** `#1E3FD0` (hover `#1631A8`, deep `#0F2378`), **Gold** hairlines/seals `#C9A24B` (text-safe `#7A5A12`), **Cinnabar** seal `#C23B22` (text-safe `#B2321B`).
+> - **Dark ("Night Ink"):** `night-0 #0B0D1A`, `night-1 #11142A`, `night-2 #181C38`, text `#F1EADB` / `#B8B6C6`, **Lapis** `#6F8DFF` (flat field `#2742C9`), **Gold** `#D8B65A`, **Cinnabar** `#FF6B4F`.
+>
+> **Typography (self-hosted OFL 1.1):** Monumental display `Jomhuria`, Headings `Reem Kufi`, Editorial `Amiri`, UI/Body `IBM Plex Sans Arabic`, Tabular numerals `Geist Mono`. Arabic `letter-spacing: 0`, body line-height >= 1.6.
+>
+> **Motion & Shape:** `--ease-ink: cubic-bezier(0.2, 0.7, 0.1, 1)`, `--ease-settle: cubic-bezier(0.3, 0, 0.2, 1)`, rungs `120/200/320/480/720/1200ms`, zero bounce/overshoot in app UI; cards radius `14/20` with soft ink lift; gold hairline rules; `prefers-reduced-motion` yields the T0 static twin and instant settles.
 
 ---
 

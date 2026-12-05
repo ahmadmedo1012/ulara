@@ -788,7 +788,7 @@
     --glass-bg:    rgba(246,240,228,0.82);   /* Ink & Lapis paper glass */
     --glass-blur:  16px;
     --glass-border: rgba(14,16,32,0.12);
-    --glass-bg-strong:   rgba(246,240,228,0.94);
+    --glass-bg-strong:   rgba(246,240,228,0.92);
     --glass-blur-strong: 16px;
     /* Scrim blur for dimming overlays (modal/sheet/dialog backdrops). */
     --scrim-blur:  4px;

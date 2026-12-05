@@ -296,11 +296,10 @@ describe('r183 — brand-identity closure (the surfaces r177 missed)', () => {
     expect(splash).toContain("import { Logo } from '../brand'");
     expect(splash).toContain('<Logo variant="mark"');
     const favicon = read('public/favicon.svg');
-    // the official logo kit: the favicon is the kit icon (ink ground #1E1A3C,
-    // paper U, one gold star #F29A1F); copper/gold-ramp hexes and the retired
-    // shield/crest colours stay BANNED (r323-brand-system gate (c) pins this too).
-    expect(favicon).toContain('#1E1A3C');
-    expect(favicon).toContain('#F29A1F');
+    // r397 Ink & Lapis: the favicon is the kit icon (ink ground #0E1020,
+    // paper U, one gold star #C9A24B); retired crest/shield colours stay banned.
+    expect(favicon).toContain('#0E1020');
+    expect(favicon).toContain('#C9A24B');
     expect(favicon).not.toContain('#B57438');
     expect(favicon).not.toContain('#E9B44C');
     expect(favicon).not.toContain('#0E3F6C');

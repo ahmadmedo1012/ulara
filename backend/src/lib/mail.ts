@@ -122,24 +122,23 @@ export function brevoSender(from: string): { name?: string; email: string } {
 
 // ─── Templates (email-safe: tables + inline styles, RTL) ───────────
 
-const SHELL_BORDER = '1px solid #E4E2D8';
+const SHELL_BORDER = '1px solid #D8D0BE';
+const GOLD_RULE = '2px solid #C9A24B';
 
 /**
- * The shared RTL shell: paper ground, hairline ink frame, the kit ink
- * on the CTA only (the official logo kit palette), the logo lockup in the header. 600px measure, table layout, inline styles.
+ * Ink & Lapis RTL email shell: warm paper #F6F0E4, card #EFE7D6,
+ * deep ink #0E1020, lapis primary CTA #1E3FD0 (>= 44px touch target),
+ * gold hairline rule #C9A24B. 600px table layout, inline styles only.
  */
 export function renderEmailShell(opts: { title: string; bodyHtml: string; ctaLabel?: string; ctaUrl?: string; footerNote?: string; baseUrl?: string }): string {
   const cta =
     opts.ctaLabel && opts.ctaUrl
-      ? `<tr><td style="padding:8px 32px 24px;"><a href="${opts.ctaUrl}" style="display:inline-block;background:#1E1A3C;color:#FBF6EC;text-decoration:none;font-weight:600;font-size:15px;padding:12px 28px;border-radius:0;">${opts.ctaLabel}</a></td></tr>`
+      ? `<tr><td style="padding:8px 32px 24px;"><a href="${opts.ctaUrl}" style="display:inline-block;min-height:44px;line-height:44px;background:#1E3FD0;color:#F6F0E4;text-decoration:none;font-weight:600;font-size:15px;padding:0 28px;border-radius:999px;">${opts.ctaLabel}</a></td></tr>`
       : '';
-  const footer = `<tr><td style="padding:0 32px 28px;font-size:12px;color:#8A887C;line-height:1.8;">${
+  const footer = `<tr><td style="padding:16px 32px 28px;border-top:1px solid #D8D0BE;font-size:12px;color:#51556B;line-height:1.8;">${
     opts.footerNote ?? 'إذا لم تكن من طلب هذه الرسالة فتجاهلها — لن يتغير شيء في حسابك.'
-  }${opts.baseUrl ? `<br>أُلارا — <a href="${opts.baseUrl}" style="color:#8A887C;">${opts.baseUrl.replace(/^https?:\/\//, '')}</a>` : ''}</td></tr>`;
+  }${opts.baseUrl ? `<br>أُلارا — <a href="${opts.baseUrl}" style="color:#1E3FD0;">${opts.baseUrl.replace(/^https?:\/\//, '')}</a>` : ''}</td></tr>`;
 
-  // The official logo lockup rides the app origin (email clients block inline
-  // svg, so the header is the hosted PNG twin); without an origin it falls
-  // back to the plain word.
   const header = opts.baseUrl
     ? `<img src="${opts.baseUrl.replace(/\/$/, '')}/brand/email-lockup.png" width="150" alt="أُلارا" style="display:block;border:0;height:auto;">`
     : 'أُلارا';
@@ -147,13 +146,13 @@ export function renderEmailShell(opts: { title: string; bodyHtml: string; ctaLab
   return `<!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${opts.title}</title></head>
-<body style="margin:0;padding:0;background:#FBF6EC;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF6EC;padding:24px 12px;">
+<body style="margin:0;padding:0;background:#F6F0E4;color:#0E1020;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F0E4;padding:24px 12px;">
 <tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FBF6EC;border:${SHELL_BORDER};">
-<tr><td style="padding:28px 32px 4px;font-weight:700;font-size:18px;color:#1E1A3C;">${header}</td></tr>
-<tr><td style="padding:4px 32px 8px;font-size:20px;font-weight:600;color:#1E1A3C;">${opts.title}</td></tr>
-<tr><td style="padding:0 32px 20px;font-size:14px;color:#4A4A44;line-height:2;">${opts.bodyHtml}</td></tr>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#EFE7D6;border:${SHELL_BORDER};border-top:${GOLD_RULE};border-radius:14px;">
+<tr><td style="padding:28px 32px 4px;font-weight:700;font-size:18px;color:#0E1020;">${header}</td></tr>
+<tr><td style="padding:4px 32px 8px;font-size:20px;font-weight:600;color:#0E1020;">${opts.title}</td></tr>
+<tr><td style="padding:0 32px 20px;font-size:14px;color:#23263D;line-height:1.9;">${opts.bodyHtml}</td></tr>
 ${cta}
 ${footer}
 </table>
