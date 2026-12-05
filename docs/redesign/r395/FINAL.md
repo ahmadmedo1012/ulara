@@ -6,7 +6,7 @@
 
 | family | north-star | before report | after report | reviewer round / score | instrument numbers |
 |---|---|---|---|---|---|
-| student | `NORTH-STAR/student.md` (A, 58062cb7) | pending | pending | round 0 baseline in flight (B) | sweep P0 fixes landed: matrix badge contrast + social like-pair (83af4d5a) |
+| student | `NORTH-STAR/student.md` (A, 58062cb7) | `student-before.md` (afcd025a, 14 routes × desk/phone) | in progress | **round 0 baseline: 6.5/10** (B, ROUND0-student-baseline.md — ranked 40+ gaps: honest-data cluster, voice/copy cluster, bidi/LTR class) + fixes flowing (c96a2a51 capture-artifact proof, 8d0d41dd recompose slice 1) | sweep P0 fixes landed (83af4d5a); r395-paper e2e 3/3; unit 15/15 |
 | teacher remainder | pending | pending | pending | — | — |
 | admin | pending | pending | pending | — | — |
 | quality | pending | pending | pending | — | — |
