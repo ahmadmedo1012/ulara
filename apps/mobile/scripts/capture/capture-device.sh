@@ -38,6 +38,44 @@ adb shell am start -W -n ly.ulara.app/.MainActivity > "shots/$DEVICE/cold-start-
 adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true
 adb shell am start -W -n ly.ulara.app/.MainActivity > "shots/$DEVICE/warm-start-$DEVICE.txt" 2>&1 || true
 
+# A2-10 (002-app-world-class): the cold-start budget — TTFD p50 over 20 rig
+# cold starts, judged against the ≤ 2,500 ms target. The single cold/warm
+# pair above stays (the forensics files the baseline quotes); this loop is
+# the robust statistic. Phone leg ONLY: pixel_5 is the canonical cold-start
+# seat (the baseline numbers are pixel_5), and 20 extra starts on the
+# tablet leg would buy minutes, not information. Measured logged-out (fresh
+# install, before any sweep) — the same state the baseline measured.
+# am start -W TotalTime is the launch-to-first-frame convention the whole
+# rig already uses; swiftshader caveat is recorded with the number.
+if [ "$SET" = phone ]; then
+  RUNS=20
+  i=1
+  while [ "$i" -le "$RUNS" ]; do
+    adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true
+    sleep 1
+    adb shell am start -W -n ly.ulara.app/.MainActivity > "shots/$DEVICE/cold-run-$(printf '%02d' "$i")-$DEVICE.txt" 2>&1 || true
+    sleep 2
+    i=$((i + 1))
+  done
+  # p50 = 10th value of the 20 sorted TotalTimes; awk keeps only numbers.
+  for f in "shots/$DEVICE"/cold-run-*$DEVICE.txt; do
+    grep -o 'TotalTime: [0-9]*' "$f" | awk '{print $2}'
+  done | sort -n > "shots/$DEVICE/cold-times-sorted-$DEVICE.txt"
+  P50=$(awk 'NR==10 {print; exit}' "shots/$DEVICE/cold-times-sorted-$DEVICE.txt")
+  {
+    echo "device=$DEVICE runs=$RUNS"
+    echo "sorted_ms: $(tr '\n' ' ' < "shots/$DEVICE/cold-times-sorted-$DEVICE.txt")"
+    echo "p50_ms=$P50"
+    echo "target_ms=2500"
+    if [ -n "$P50" ] && [ "$P50" -le 2500 ]; then
+      echo "judgement=PASS (p50 <= target)"
+    else
+      echo "judgement=FINDING (p50 > 2500 target — swiftshader emulator caveat applies; record in PHASES.md, never hide)"
+    fi
+  } > "shots/$DEVICE/cold-p50-$DEVICE.txt"
+  echo "::notice::A2-10 cold p50 ($DEVICE): ${P50:-missing} ms — see cold-p50-$DEVICE.txt in the artifact"
+fi
+
 # the PUBLIC sweep — logged out (auth facade, about, colleges, legal…)
 bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE" || true
 
