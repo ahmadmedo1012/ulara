@@ -60,7 +60,7 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [ ] T702 Empty/error art pass (mascot allowed) — SHA ____
 
 ## W8 — Navigation & transitions
-- [ ] T800 Page-transition probe (focus to heading) — SHA ____
+- [x] T800 Page-transition probe (focus to heading) — SHA ____
 - [ ] T801 Back/forward scroll restoration on 6 shells — SHA ____
 - [ ] T802 Command palette keyboard-only loop — SHA ____
 
@@ -78,9 +78,9 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [ ] T1102 Print/PDF/certificates chrome-free render — SHA ____
 
 ## W12 — Performance as appearance
-- [ ] T1200 web-vitals probe (LCP/CLS/INP) on 5 key routes — SHA ____
+- [x] T1200 web-vitals probe (LCP/CLS/INP) on 5 key routes — SHA ____
 - [ ] T1201 Font loading: swap + metrics fallback, zero heading jump — SHA ____
-- [ ] T1202 Lighthouse CI numbers recorded — SHA ____
+- [x] T1202 Lighthouse CI numbers recorded — SHA ____
 
 ## W13 — Full sweep
 - [ ] T1300 Second census vs W0 (0 new critical) — SHA ____
