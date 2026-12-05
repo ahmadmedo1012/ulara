@@ -31,11 +31,11 @@ profile, messages, matrix, calendar (+ assignments/online-exams probes).
 
 1. **P1 · results chart renders empty at first paint** — desk shot
    `results-desk-full.png`: the «درجاتك حسب المقرّر» frame shows axis
-   0–100 with NO bars. Suspected chart.js entry-animation caught
-   mid-flight by the capture (bars animate from 0); must be re-verified
-   with a settled capture in the AFTER pass. If real, it is a P1 (the
-   page's one data visualization reads as broken/empty data — the
-   never-fake-data law cuts both ways: never fake *empty*).
+   0–100 with NO bars. ~~Suspected chart.js entry-animation caught
+   mid-flight by the capture~~ **RE-VERIFIED SETTLED (r395, shot
+   `results-settled-desk*.png`, +2.5s settle): still empty — this is
+   GENUINE, not capture-timing; the y-axis course labels paint but the
+   bars never render. Stays a P1 to fix in the recompose.**
 2. **P1 · paper kit unwired** — the lead's
    `PrintableCertificate/Transcript/Schedule` + `PrintDocHost` exist but
    no student page mounts them; «طباعة» is absent from results,
