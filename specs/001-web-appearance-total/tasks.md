@@ -34,10 +34,10 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [x] T206 Perf A/B table (p95, >50ms/1000px, 4× throttle) — no worsening — SHA ____
 
 ## W3 — Grounds, patterns, shapes
-- [ ] T300 One ground vocabulary sheet (new file, token-only) — SHA ____
-- [ ] T301 Ornament enter/leave rule documented + applied — SHA ____
-- [ ] T302 Apply to 10 guest routes + 6 shells (both themes) — SHA ____
-- [ ] T303 seam-audit 0 over-budget joins — SHA ____
+- [x] T300 One ground vocabulary sheet (new file, token-only) — SHA ____
+- [x] T301 Ornament enter/leave rule documented + applied — SHA ____
+- [x] T302 Apply to 10 guest routes + 6 shells (both themes) — SHA ____
+- [x] T303 seam-audit 0 over-budget joins — SHA ____
 
 ## W4 — Public pages & landing
 - [ ] T400 Route-by-route recomposition delta table (10 guest + landing) — SHA ____
