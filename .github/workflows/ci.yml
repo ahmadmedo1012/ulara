@@ -275,21 +275,24 @@ jobs:
         run: npm run test:integration
 
   e2e:
-    name: E2E (hermetic browser journeys)
-    # R320 CI fix: ubuntu-latest rolled to 26.04 on 2026-10-27 and the
-    # workspace's @playwright/test 1.60 browsers.json has no
-    # ubuntu26.04-x64 builds (install fails: "Playwright does not
-    # support chromium on ubuntu26.04-x64"). Pinned to 24.04 — the
-    # exact image these suites ran green on for every prior push —
-    # until the Playwright bump round (Cycle 6 dep refresh).
-    # R320 CI fix #3: timeout 12→20 — the job measured 13.4min on
-    # 2026-10-27 (e2e 5.0m + r305 2.1m + install/npm ci + runner
-    # variance); 12 was borderline before the §C/§D suites grew it.
-    # r369: 20→25 — the a11y gate alone takes ~9 min, so the job runs
-    # ~19.5 min; run 46202994355 passed e2e, r305 and a11y and was then
-    # cancelled at the 20-min cliff. Budget only: no check changed.
+    name: E2E (hermetic browser journeys) ${{ matrix.shard }}/3
+    # R1 (docs/engineering/REPO-PLAN.md): the old single E2E job ran
+    # test:e2e (~441 s) + test:r305 (~149 s) + the axe gate (~546 s) in
+    # series on ONE runner (~19.8 min, the longest job). It is now three
+    # Playwright shards, each running its slice of e2e AND r305, plus the
+    # axe gate as its own matrix job below. Same specs, same assertions,
+    # no retry or timeout change: sharding only splits the file list
+    # (`playwright test --shard=i/n`); fail-fast is off so one red shard
+    # never hides another.
+    # History kept from the single job: R320 CI fix: ubuntu-latest rolled
+    # to 26.04 and @playwright/test has no ubuntu26.04 builds, so the
+    # runner stays pinned to 24.04 until the Playwright bump round.
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -300,39 +303,66 @@ jobs:
       # r164-k: the hermetic journey suite (frontend/tests/e2e/*.e2e.ts).
       # No backend, no database, no network: Playwright's webServer boots
       # the Vite dev server (:5173) and every /api/ call is fulfilled by
-      # the fixture transport (tests/e2e/fixtures/mock-transport.ts) at
-      # the page.route layer. Install the browser from the workspace's
-      # own @playwright/test (^1.60) — run npx inside frontend/ so it
-      # resolves that copy, not a registry download.
+      # the fixture transport at the page.route layer. The browser comes
+      # from the workspace's own @playwright/test, cached by its version
+      # so a warm run skips the download (the install step stays: it is a
+      # no-op when the cached build is present).
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Playwright chromium
         working-directory: frontend
         run: npx playwright install chromium
-      - run: npm --prefix frontend run test:e2e
-      # r305-final: the A9 cross-route QA belt (frontend/tests/r305/*.e2e.ts,
-      # 73 specs) — same hermetic model (own qa-transport page.route mocks,
-      # no backend/DB/network), added to CI so the R305 release's QA gates
-      # stay green on every push instead of being local-only. Verified
-      # 73/73 locally (~3m) inside this job's 12-minute budget.
-      - run: npm --prefix frontend run test:r305
-      # ULARA Ω §7 — the axe a11y gate (scripts/brand/a11y-gate.mjs):
-      # real axe-core serious/critical on the rendered public pages
-      # (/ · /auth · /404) × light/dark × 390/1280, RTL, ratcheted
-      # against the committed baseline (scripts/brand/a11y-baseline.json
-      # — the floor only tightens; exit 2 = infra). Rides THIS job —
-      # not the dependency-free design-gates job — because it needs
-      # node_modules (playwright + the hoisted axe-core bundle) and a
-      # browser, both provided by the install steps above. Self-
-      # contained: boots its own Vite on :5182, kills it on exit.
-      - run: node scripts/brand/a11y-gate.mjs
+      - name: E2E journeys (shard ${{ matrix.shard }}/3)
+        run: npm --prefix frontend run test:e2e -- --shard=${{ matrix.shard }}/3
+      # r305-final: the A9 cross-route QA belt (frontend/tests/r305/*.e2e.ts),
+      # same hermetic model (own qa-transport page.route mocks).
+      - name: r305 QA belt (shard ${{ matrix.shard }}/3)
+        run: npm --prefix frontend run test:r305 -- --shard=${{ matrix.shard }}/3
       # Traces / screenshots / videos are retained-on-failure by
       # playwright.config.ts — publish them for post-mortem only then.
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-e2e-failures
+          name: playwright-e2e-failures-${{ matrix.shard }}
           path: frontend/test-results/
           retention-days: 7
+
+  a11y-gate:
+    name: Axe a11y gate (${{ matrix.theme }})
+    # ULARA Ω §7 — the axe a11y gate (scripts/brand/a11y-gate.mjs): real
+    # axe-core serious/critical on the rendered public pages x light/dark
+    # x 390/1280, RTL, ratcheted against scripts/brand/a11y-baseline.json
+    # (the floor only tightens; exit 2 = infra). R1: it used to ride the
+    # E2E job (~546 s of its ~19.8 min). Cells are keyed
+    # route|viewport|theme|dir, so a per-theme run checks exactly its own
+    # cells against the same baseline: the union of the two jobs is the
+    # old full matrix. Self-contained: boots its own Vite on :5182.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [light, dark]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      - run: npm ci
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright chromium
+        working-directory: frontend
+        run: npx playwright install chromium
+      - run: node scripts/brand/a11y-gate.mjs --themes ${{ matrix.theme }}
 
   # r319-c2-g3 (§C6 / §H-3 "WebKit-iPhone run included"): REAL-WebKit
   # iPhone verification. The dev sandbox worktrees cannot launch
