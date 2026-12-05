@@ -1,0 +1,77 @@
+/**
+ * Web <-> mobile token parity. Both sides are generated from
+ * shared/design-tokens.json; this test reads the two generated outputs and
+ * proves they still say the same thing after var() resolution: every
+ * palette seat that exists on both sides has the same colour in light and
+ * dark, and the radius ladder matches. A hand edit to either generated file
+ * fails here as well as in `tokens:check`.
+ */
+import { describe, expect, test } from "@jest/globals";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { ds, radius } from "./tokens";
+
+const css = readFileSync(
+  resolve(__dirname, "../../../../frontend/src/styles/tokens/tokens.generated.css"),
+  "utf8",
+);
+
+function block(selector: string): string {
+  const start = css.indexOf(selector);
+  const open = css.indexOf("{", start);
+  const close = css.indexOf("\n  }", open);
+  return css.slice(open + 1, close);
+}
+
+function vars(text: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const m of text.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/gi)) out[m[1]] = m[2].trim();
+  return out;
+}
+
+function resolveVar(name: string, scope: Record<string, string>, depth = 0): string | null {
+  const raw = scope[name];
+  if (!raw || depth > 8) return null;
+  const ref = /^var\((--[a-z0-9-]+)\)$/i.exec(raw);
+  if (ref) return resolveVar(ref[1], scope, depth + 1);
+  return /^#[0-9a-f]{6}$/i.test(raw) ? raw.toUpperCase() : null;
+}
+
+const kebab = (k: string) => "--" + k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+
+describe.each([
+  ["light", '[data-theme="light"]'],
+  ["dark", '[data-theme="dark"]'],
+] as const)("web/mobile palette parity (%s)", (theme, selector) => {
+  const scope = { ...vars(block(":root")), ...vars(block(selector)) };
+  const palette = ds[theme] as Record<string, string>;
+
+  test("a healthy number of seats is compared (the parser did not silently skip)", () => {
+    const compared = Object.keys(palette).filter((k) => resolveVar(kebab(k), scope));
+    expect(compared.length).toBeGreaterThanOrEqual(15);
+  });
+
+  test("every seat present on both sides carries the same colour", () => {
+    const mismatches: string[] = [];
+    for (const [key, value] of Object.entries(palette)) {
+      const web = resolveVar(kebab(key), scope);
+      if (web && /^#[0-9a-f]{6}$/i.test(value) && web !== value.toUpperCase()) {
+        mismatches.push(`${key}: mobile ${value} vs web ${web}`);
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+});
+
+describe("web/mobile radius parity", () => {
+  test("the --r-* ladder equals the mobile radius ladder", () => {
+    const scope = vars(block(":root"));
+    const mismatches: string[] = [];
+    for (const [k, v] of Object.entries(radius)) {
+      const web = scope[`--r-${k}`];
+      if (web !== undefined && typeof v === "number" && web !== `${v}px`) mismatches.push(`${k}: ${v} vs ${web}`);
+    }
+    expect(mismatches).toEqual([]);
+    expect(scope["--r-md"]).toBe("14px");
+  });
+});
