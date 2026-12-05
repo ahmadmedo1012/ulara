@@ -255,7 +255,7 @@ jobs:
       # A1-02 (002-app-world-class): fail-fast preflight BEFORE the long
       # gates — a config/dependency problem dies here in seconds, not
       # after the emulator lane books 40 minutes.
-      - name: Preflight (config schema hard · expo-doctor report)
+      - name: Preflight (config schema hard · expo-doctor hard)
         run: |
           # A1-02 (002-app-world-class): fail-fast preflight BEFORE the long
           # gates. The config-schema check is HARD (a config that cannot
@@ -265,10 +265,19 @@ jobs:
             exit 1
           }
           echo "preflight OK: public config resolves"
-          # expo-doctor is REPORT-ONLY until task A1-24 (2 failing checks:
-          # 12 packages out of date) is resolved — then it flips HARD.
-          npx expo-doctor 2>&1 | tee /tmp/doctor.log || true
-          echo "expo-doctor report recorded (report-only; see A1-24)"
+          # A1-24 (002-app-world-class): expo-doctor flipped to a HARD gate.
+          # Both failing checks were resolved in the same commit that flips
+          # this: expo-asset peer dep installed + 12 packages aligned to
+          # SDK 58 (local evidence: 20/20 checks passed, typecheck clean,
+          # jest 90 suites / 2316 tests green). A dependency set that no
+          # longer matches its Expo SDK must not book the emulator lane.
+          npx expo-doctor 2>&1 | tee /tmp/doctor.log
+          grep -q 'checks passed' /tmp/doctor.log || {
+            echo "::error::gate=preflight:expo-doctor — expo-doctor did not pass all checks (fix: npx expo install --check, or pin the justified exception in package.json expo.install.exclude)"
+            grep -E '✖|failed' /tmp/doctor.log || true
+            exit 1
+          }
+          echo "preflight OK: expo-doctor all checks passed"
       - name: Typecheck (tsc strict)
         run: npm run typecheck
       - name: Lint (expo lint — 0 errors; 87 pinned warnings, r326 HANDOFF Z2 — recounted at M0.4)
