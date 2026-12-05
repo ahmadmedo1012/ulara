@@ -22,6 +22,7 @@ import { requireCapability } from '../middleware/requireCapability.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 
 export {
+  decideWatchState,
   watchProgressCompletes,
   clampWatchedSec,
   SCANNABLE_PAPER_STATUSES,
@@ -35,8 +36,7 @@ export {
   stableSeed,
 } from '../../modules/learning/learning-rules.js';
 import {
-  watchProgressCompletes,
-  clampWatchedSec,
+  decideWatchState,
   SCANNABLE_PAPER_STATUSES,
   isPaperScannable,
   scanResultsFor,
@@ -293,14 +293,11 @@ router.post('/lectures/:id/watch', validate(watchSchema), async (req, res, next)
         where: { lectureId_studentId: { lectureId, studentId } },
         select: { completed: true, watchedSec: true },
       });
-      const effectiveWatchedSec = clampWatchedSec(prior?.watchedSec, watchedSec, totalSec);
-      // The server — never the client — decides completion (D9).
-      const earnedCompletion =
-        completed === true &&
-        watchProgressCompletes(effectiveWatchedSec, totalSec, lectureStub.durationSec);
-      // Completion is monotonic: once true it stays true — a client
-      // sending completed:false can't un-complete a lecture.
-      const nextCompleted = (prior?.completed ?? false) || earnedCompletion;
+      const { effectiveWatchedSec, nextCompleted } = decideWatchState(
+        prior,
+        { watchedSec, totalSec, completed },
+        lectureStub.durationSec,
+      );
 
       const saved = await tx.watchEvent.upsert({
         where: { lectureId_studentId: { lectureId, studentId } },

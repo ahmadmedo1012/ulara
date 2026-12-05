@@ -110,3 +110,21 @@ export function stableSeed(id: string): number {
   for (let i = 0; i < id.length; i++) h = ((h * 33) ^ id.charCodeAt(i)) >>> 0;
   return h;
 }
+
+/**
+ * The watch tick's decision, pure: the high-water clamp, the server-side
+ * completion rule and the monotonic completed flag, exactly as the
+ * handler computed them inline. `completed` is only the client's claim;
+ * the server decides (watchProgressCompletes), and once true it stays true.
+ */
+export function decideWatchState(
+  prior: { completed: boolean; watchedSec: number } | null | undefined,
+  tick: { watchedSec: number; totalSec: number; completed?: boolean | undefined },
+  durationSec: number,
+): { effectiveWatchedSec: number; nextCompleted: boolean } {
+  const effectiveWatchedSec = clampWatchedSec(prior?.watchedSec, tick.watchedSec, tick.totalSec);
+  const earnedCompletion =
+    tick.completed === true && watchProgressCompletes(effectiveWatchedSec, tick.totalSec, durationSec);
+  const nextCompleted = (prior?.completed ?? false) || earnedCompletion;
+  return { effectiveWatchedSec, nextCompleted };
+}
