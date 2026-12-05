@@ -1,0 +1,15 @@
+import { chromium } from '@playwright/test';
+const mockMod = await import('/tmp/r395-reviews/fixtures-bundle.mjs');
+const apiMod = await import('/tmp/r395-reviews/api-fixtures-bundle.mjs');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ar' });
+await mockMod.installMockApi(ctx, { sessionUser: apiMod.STUDENT_USER, selectedInstitution: true });
+await mockMod.seedSession(ctx, apiMod.STUDENT_USER, { selectedInstitution: true, theme: 'light' });
+await ctx.addInitScript(() => { try { sessionStorage.setItem('ulara-intro-skip', '1'); } catch {} });
+const page = await ctx.newPage();
+await page.goto('http://127.0.0.1:5311/student/lectures/' + apiMod.LECTURE_ID, { waitUntil: 'networkidle' });
+await sleep(3000);
+await page.screenshot({ path: '/tmp/r395-reviews/round0b/diag-player-plain.png' });
+console.log('plain ok');
+await browser.close();
