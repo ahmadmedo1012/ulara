@@ -30,6 +30,12 @@ the authoritative one — see the PR's Checks tab.
 | dependencies added | — | **0** | `git diff origin/main -- apps/mobile/package*.json` empty |
 | native fingerprint changes | — | **0** | `app.config.ts` untouched |
 
+**CI-verified head: `e7a29457`** — Mobile run
+[47470724956](https://github.com/ahmadmedo1012/ulara/actions/runs/47470724956)
+(lane `fast`) finished **success** on that exact commit. The documentation
+commit that adds this line sits on top of it and touches no code, no test and
+no gate input.
+
 **CI (authoritative, on this branch):** the Mobile workflow was dispatched on
 `design/r396-mobile-app` (`workflow_dispatch`, lane `fast`) and its
 **Mobile gates (typecheck · lint · contract · export)** job passed every step on
