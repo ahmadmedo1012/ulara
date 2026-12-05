@@ -1,6 +1,5 @@
 import { type ReactNode } from "react";
 import {
-  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -11,12 +10,15 @@ import {
 // R331 A-App-Motion — the controller's KeyboardAvoidingView replaces RN's:
 // same behavior prop, but the offset is tracked per-pixel on the UI thread
 // (KeyboardProvider at the root drives it) — no layout-thrash frame lag.
-import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePalette } from "@/design/theme";
 import { sp, touchFloor } from "@/design/tokens";
 import { contentColumn } from "@/design/layout";
 import { T, MonoLabel } from "./text";
+
+/** Breathing room kept between a focused field and the keyboard top. */
+export const SCREEN_KEYBOARD_OFFSET = sp[24];
 
 export interface ScreenProps {
   children: ReactNode;
@@ -45,13 +47,17 @@ export function Screen({ children, scroll = true, padded = true, style, contentC
   if (scroll) {
     return (
       <View style={base}>
-        <ScrollView
+        {/* A plain ScrollView let the keyboard cover inline fields below the fold
+            (settings password, community, attendance…). The aware variant scrolls
+            the focused input above the keyboard; it is a drop-in ScrollView. */}
+        <KeyboardAwareScrollView
+          bottomOffset={SCREEN_KEYBOARD_OFFSET}
           contentContainerStyle={[inner, padded && styles.pad]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
           {children}
-        </ScrollView>
+        </KeyboardAwareScrollView>
       </View>
     );
   }
