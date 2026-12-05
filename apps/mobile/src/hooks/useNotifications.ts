@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { del, get, patch, post } from "@/api/client";
 import type { AppNotification, Message, Paginated } from "@/api/types";
 import { clearPushBadge } from "@/lib/push";
+import { toast } from "@/components/ui/toast";
+import { humanizeError } from "@/lib/errors";
 
 /**
  * Notifications & messages — the real in-app inbox of record. Remote push
@@ -43,6 +45,12 @@ export function useMarkRead() {
       return res;
     },
     onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["notifications"] });
+    },
+    // A failed single mark-read used to vanish (row stays bold, no sign why).
+    // Say so honestly, and refetch so the list shows the server's truth.
+    onError: (e) => {
+      toast.error(humanizeError(e), "تعذّر التعليم كمقروء");
       qc.invalidateQueries({ queryKey: ["notifications"] });
     },
   });

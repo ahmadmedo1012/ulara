@@ -50,6 +50,7 @@ import { AppSheet, SheetTextInput } from "@/components/ui/sheet";
 import { Avatar, DataList, makeRow, usePagedList } from "@/components/ui/data";
 import { Button, IconButton } from "@/components/ui/pressables";
 import { useEntrance, fadeInUp, pressFeedback } from "@/motion";
+import { GREY_BLURHASH } from "@/lib/imagePlaceholder";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
 import { toast } from "@/components/ui/toast";
@@ -92,7 +93,6 @@ function MutedChip({ label }: { label: string }) {
 /** Solid grey RGB(200,200,200) as a 4×3 blurhash — the placeholder tint
  *  attachment chips show while the bytes stream in (expo-image decodes it
  *  natively; disk caching is on by default). */
-const GREY_BLURHASH = "LG[[{0000000000000000000000";
 
 export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
   const p = usePalette();

@@ -1,3 +1,4 @@
+import { GREY_BLURHASH } from "@/lib/imagePlaceholder";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -75,6 +76,9 @@ function PostCard({
         <Image
           source={{ uri: post.imageUrl }}
           contentFit="cover"
+          placeholder={GREY_BLURHASH}
+          transition={150}
+          recyclingKey={post.id}
           accessibilityLabel={`صورة مرفقة بمنشور ${post.author.firstName}`}
           style={{ height: 180, borderWidth: StyleSheet.hairlineWidth, borderColor: p.border }}
         />
