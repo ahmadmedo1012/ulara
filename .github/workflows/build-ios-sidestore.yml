@@ -189,6 +189,18 @@ jobs:
             [ -e "$d" ] && echo "$d"
           done
 
+      - name: Icon variants (owned deterministic writer · A2-08)
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          # A2-08 (002-app-world-class): expo's darwin icon mod emitted the
+          # light icon only (runs 47560586795 / 47561866317) while the same
+          # lockfile+config emits all three on linux. The pipeline OWNS the
+          # step instead of guessing at the upstream difference: the three
+          # 1024 assets are byte-copied from the repo's tokens:check-verified
+          # files and the appearance declarations are written directly.
+          node scripts/build-ios-appiconset.mjs ios
+
       - name: Icon-variant gate (A2-08 · light/dark/tinted in the generated set)
         working-directory: apps/mobile
         run: |
