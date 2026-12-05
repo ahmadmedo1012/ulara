@@ -49,7 +49,20 @@ export function PlanPlate({
 }) {
   return (
     <figure className={`plan-plate ${className ?? ''}`}>
-      <img className="plan-plate-art" src={PLAN_SRCS[plan]} alt={title} loading="lazy" decoding="async" />
+      {/* latest-design · fix-layout-shift: the plan SVGs are all drawn on a
+          760×740 canvas, so the width/height pair lets the browser reserve
+          the box before the file lands — the below-fold plates used to
+          push the title bar down on slow connections. CSS keeps the
+          fluid inline size (block-size stays auto, ratio unchanged). */}
+      <img
+        className="plan-plate-art"
+        src={PLAN_SRCS[plan]}
+        alt={title}
+        width={760}
+        height={740}
+        loading="lazy"
+        decoding="async"
+      />
       <figcaption className="plan-titlebar">
         <span className="plan-title">{title}</span>
         <span className="plan-spec fo-mono" dir="ltr">
