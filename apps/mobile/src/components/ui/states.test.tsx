@@ -14,6 +14,7 @@ import {
   LoadingState,
   OfflineBanner,
   OfflineState,
+  SkeletonList,
 } from "./states";
 
 /** A toJSON() node (string | null | { props, children }). */
@@ -130,5 +131,40 @@ describe("OfflineBanner (backward compat)", () => {
       rerender(<OfflineBanner visible={false} />);
     });
     expect(toJSON()).toBeNull();
+  });
+});
+
+/**
+ * r396 — the announcement layer. A state that only changes pixels leaves a
+ * screen-reader user with silence: the error, the offline notice and the
+ * connectivity banner must be role=alert with a polite live region so they
+ * are spoken when they appear. Skeletons are the opposite case — decoration
+ * that must never be read out as empty boxes.
+ */
+describe("r396 — states announce themselves (or stay silent)", () => {
+  it("ErrorState is an alert with a polite live region", async () => {
+    const { toJSON } = await render(<ErrorState message="انقطع الاتصال." onRetry={() => undefined} />);
+    const roles = collectProp(toJSON() as JsonNode, "accessibilityRole");
+    expect(roles).toContain("alert");
+    expect(collectProp(toJSON() as JsonNode, "accessibilityLiveRegion")).toContain("polite");
+  });
+
+  it("OfflineState is an alert with a polite live region", async () => {
+    const { toJSON } = await render(<OfflineState />);
+    expect(collectProp(toJSON() as JsonNode, "accessibilityRole")).toContain("alert");
+    expect(collectProp(toJSON() as JsonNode, "accessibilityLiveRegion")).toContain("polite");
+  });
+
+  it("OfflineBanner is an alert with a polite live region", async () => {
+    const { toJSON } = await render(<OfflineBanner visible />);
+    expect(collectProp(toJSON() as JsonNode, "accessibilityRole")).toContain("alert");
+    expect(collectProp(toJSON() as JsonNode, "accessibilityLiveRegion")).toContain("polite");
+  });
+
+  it("SkeletonList's placeholder blocks are hidden from the accessibility tree", async () => {
+    const { toJSON } = await render(<SkeletonList rows={2} />);
+    // Every skeleton block declares itself hidden — no empty-box announcements.
+    expect(collectProp(toJSON() as JsonNode, "accessibilityElementsHidden").length).toBeGreaterThan(0);
+    expect(collectProp(toJSON() as JsonNode, "importantForAccessibility")).toContain("no-hide-descendants");
   });
 });
