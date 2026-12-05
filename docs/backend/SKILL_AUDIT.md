@@ -28,7 +28,11 @@ Result: no blind cap added. A cap on a read that has a semantic meaning (recipie
 ## Added by this audit
 - `SLOW_QUERY_MS` (default 500, 0 = off, off in tests): warning `[db] slow query` with model, action and ms only, never args or SQL. `lib/slow-query.ts`, 4 tests. Use the log to decide the next cap or cursor change from data.
 
+## Done in backward-compatible form
+- P5 ETag/304: `allowPublicRevalidation` (`lib/http-cache.ts`) sets `Cache-Control: public, no-cache` and `Vary: Authorization, Cookie` for anonymous callers only; Express's weak ETag then answers 304 on an unchanged body. Applied to `GET /colleges`. The default `no-store` policy (pinned by `tests/http/request-context.test.ts`) is untouched. Extend one list at a time, only for anonymous, tenant-free reads.
+- P3 cursor paging: `cursorPaginationSchema`, `pageWindow`, `pageResult` in `lib/pagination.ts`. `?cursor=` (empty) starts a walk, `?cursor=<id>` continues it, `meta.nextCursor` appears only in cursor mode. Without the param the response is byte-identical to before. Applied to `GET /posts` and `GET /courses` (with an `id` tiebreaker in `orderBy`). The remaining offset lists (about 40) move over the same way when a list needs it.
+- P4 service extraction, in slices: pure rules out of the three big route files into `modules/<domain>/`, re-exported from the route file so every pinned test keeps its import. Slice 1: `modules/exams/exam-helpers.ts` (4 helpers, new tests). Slice 2: `modules/learning/learning-rules.ts` (11 rules). Next slices: DB-touching handlers behind a characterisation test each; `ai.routes.ts` after that.
+
 ## Not done, on purpose
-- Offset to cursor pagination (43 `skip:` sites): only worth it per list when the slow-query log or a row count shows depth; response shapes are pinned by contract tests.
-- Service extraction from 1.4k to 2.5k line route files: no behaviour gain; do per feature when that feature changes, with a characterisation test first.
-- ETag/304: lists are user- or tenant-scoped; the public ones already send Cache-Control (12 sites).
+- Blind caps on the 126 unbounded `findMany` calls (see classification above).
+- Cursor mode on the other offset lists and ETag on tenant-scoped lists: no measured need; the slow-query log decides.
