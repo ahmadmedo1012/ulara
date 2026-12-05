@@ -15,6 +15,7 @@ import { T } from "@/components/ui/text";
 import { Field, SecretField, SelectField } from "@/components/ui/fields";
 import { Logo } from "@/brand";
 import { humanizeError } from "@/lib/errors";
+import { pickerLoadError } from "@/features/onboarding/pickerState";
 import { haptics } from "@/haptics";
 import { pressFeedback } from "@/motion";
 
@@ -283,9 +284,22 @@ export default function Register() {
           options={(institutions.data ?? []).map((i) => ({ id: i.id, label: i.name }))}
           onSelect={setInstitutionId}
           loading={institutions.isLoading}
-          error={fieldErrors.institution}
+          error={fieldErrors.institution ?? pickerLoadError(institutions, "المؤسّسات")}
           sheetTitle="اختر المؤسّسة"
         />
+        {institutions.isError || faculties.isError ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="إعادة تحميل القوائم"
+            onPress={() => {
+              if (institutions.isError) void institutions.refetch();
+              if (faculties.isError) void faculties.refetch();
+            }}
+            style={({ pressed }) => [{ minHeight: 44, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
+          >
+            <T variant="sm" color="muted">إعادة تحميل القوائم</T>
+          </Pressable>
+        ) : null}
         <SelectField
           label="الكلية"
           value={facultyId ? { id: facultyId, label: faculties.data?.find((f) => f.id === facultyId)?.name ?? "" } : null}
@@ -296,7 +310,7 @@ export default function Register() {
           }}
           loading={faculties.isLoading}
           disabled={!institutionId}
-          error={fieldErrors.faculty}
+          error={fieldErrors.faculty ?? pickerLoadError(faculties, "الكليات")}
           sheetTitle="اختر الكلية"
         />
         <SelectField
