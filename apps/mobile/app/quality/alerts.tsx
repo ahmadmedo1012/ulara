@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { humanizeError } from "@/lib/errors";
 import { useQuery } from "@tanstack/react-query";
@@ -78,6 +78,14 @@ function BoardBranch() {
     limit: BOARD_LIMIT,
   });
 
+  const p = usePalette();
+  // Pull-to-refresh: the board AND its counts move together (one gesture).
+  const refreshing = (list.isRefetching || summary.isRefetching) && !list.isLoading;
+  const onRefresh = () => {
+    list.refetch();
+    void summary.refetch();
+  };
+
   const payload: QualityAlertsPayload = Array.isArray(summary.data)
     ? { alerts: summary.data, counts: null }
     : ((summary.data as QualityAlertsPayload) ?? {});
@@ -89,7 +97,11 @@ function BoardBranch() {
 
   return (
     <ScrollView
+      testID="alerts-board"
       showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={p.accent} colors={[p.accent]} />
+      }
       contentContainerStyle={[
         {
           paddingHorizontal: sp[20],
