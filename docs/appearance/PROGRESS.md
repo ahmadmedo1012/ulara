@@ -28,3 +28,8 @@ Branch: web/appearance-total (pushed through ba8e8a9a). Never merge to main; PR 
 - sweep: npx tsx scripts/audit/p4/sweep.ts --slice
 - pixel baselines: dispatch pixel-baseline.yml on the branch ref → download artifact → copy to frontend/tests/pixel/__baselines__ (pinned CI renderer ONLY)
 - unit: cd frontend && npx vitest run tests/unit
+
+## Session 2 progress (rebased on main 4ef4e5f5, pushed)
+- W3 closed (token-only grounds verified, seam 0, sweep P0=0/P1=0) · W9 closed (forms 0 findings; tables fit/scroll; the 1px tables = AT mirrors) · W7 closed (OG 1200×630, img dims fix, mascot confined) · W4 closed (first/last stop 10/10) · W5 closed (control state census + machine review; transition-audit args injectable) · T103/T104/T205 closed (KEYBOARD DOCK FIX: visualViewport-driven dock-away + .page clearance relax; 3 new unit pins) · T1102 closed (print chrome-free verified) · T802 closed.
+- W10: independent review #1 recorded (IMPECCABLE/REVIEW-1.md) — student 8.5, teacher 7.0, admin 6.0, institution 5.0, quality/owner need correct-fixture re-capture; «NO INSTITUTION»→«لا مؤسسة» landed. Remaining W10 fixes queued in REVIEW-1.md.
+- Remaining open tasks: T801 (shell e2e — was running), W10 fixes + review #2 ≥9, W13 (second census + axe + 200%), W14 (converge, DESIGN.md append, FINAL.md, PR).

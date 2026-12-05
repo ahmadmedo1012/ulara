@@ -70,12 +70,12 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [x] T902 Charts: calm academic language audit — SHA ____
 
 ## W10 — Product surfaces
-- [ ] T1000..T10xx per family (student/teacher/admin/quality/owner/institution): north-star → before review → recompose → state machine → shoot loop → independent review ≥9/10 → after review — evidence per family — SHA ____
+- [ ] T1000 per family: north-star six lines + review #1 done (IMPECCABLE/REVIEW-1.md: student 8.5, teacher 7.0, admin 6.0, institution 5.0; quality/owner invalid-capture → re-capture with QUALITY/OWNER fixture users) → fixes queued ranked → review #2 ≥9/10 gate — SHA ____
 
 ## W11 — Edge pages
 - [x] T1100 404/500 recomposed (RTL/dark/mascot) — SHA ____
 - [x] T1101 offline/maintenance/permission/empty/search-empty — SHA ____
-- [ ] T1102 Print/PDF/certificates chrome-free render — SHA ____
+- [x] T1102 Print/PDF/certificates chrome-free render — SHA ____
 
 ## W12 — Performance as appearance
 - [x] T1200 web-vitals probe (LCP/CLS/INP) on 5 key routes — SHA ____

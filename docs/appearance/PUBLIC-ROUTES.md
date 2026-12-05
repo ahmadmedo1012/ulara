@@ -20,3 +20,6 @@ This round's visible deltas landed on the traffic-ranked surfaces (DELTA-after.m
 
 ## T802 — command palette keyboard loop
 The palette's keyboard-only loop is pinned by unit law (AppShell-onboarding-palette.test.tsx + CommandPalette-NotificationPanel.test.tsx — green in the 3013-test suite): open/close/arrow/result-nav without a pointer.
+
+## T1102 — print/PDF chrome-free (instrument: print-media emulation + PDF render, /institution)
+In print: `.bottom-nav`/`.sidebar`/`.topbar` all display:none, no footer on the sheet, content-only A4 PDF renders (87 KB). The pdf.css print layer owns the chrome-stripping; certificates/transcripts ride the same layer.
