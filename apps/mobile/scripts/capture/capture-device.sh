@@ -21,6 +21,11 @@ mkdir -p "shots/$DEVICE"
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
+# the launcher ANRs after every density/font change on this software-rendered
+# emulator, and the dialog's Wait/Close buttons are pushed off-screen at
+# font 2.0 (run 47534111935). Suppress system ANR/crash dialogs for the whole
+# leg; the crash gate reads logcat, not dialogs, so it is unaffected.
+adb shell settings put global hide_error_dialogs 1
 # the launcher settle window (lane D forensics: software rendering ANRs
 # the launcher on the first cold transition — give it room, revive later)
 sleep 20
@@ -96,14 +101,24 @@ case "$SET" in
     for SIZE in 320x568 360x640; do
       for FONT in 1.0 2.0; do
         TAGSIZE="$DEVICE-${SIZE%x*}-f$FONT"
+        # change density/font while NOTHING is on screen: stop the app and
+        # the launcher first, apply the axes, then let the launcher respawn
+        # and settle BEFORE the app launches (a change under a live launcher
+        # is what ANRs it).
+        adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true
+        adb shell am force-stop com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
         adb shell wm size "$SIZE" >/dev/null 2>&1 || true
         adb shell settings put system font_scale "$FONT" >/dev/null 2>&1
         adb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1 || true
         adb shell settings put system user_rotation 0 >/dev/null 2>&1 || true
-        # the density/font change makes the launcher ANR: give it room,
-        # clear system dialogs, then let the flow dismiss any leftover
-        # "Wait" dialog itself (before and after the app is up)
-        adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true; sleep 8
+        adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
+        # bounded wait (<= 40 s) for the launcher process to be back, then a
+        # fixed settle for its first frame at the new size
+        for _ in $(seq 1 20); do
+          [ -n "$(adb shell pidof com.google.android.apps.nexuslauncher 2>/dev/null | tr -d '\r')" ] && break
+          sleep 2
+        done
+        sleep 10
         adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
         "$MAESTRO" test apps/mobile/.maestro/shots-size.yaml -e SHOT="$TAGSIZE" \
           || echo "::warning::home size shot failed ($TAGSIZE)"
@@ -136,6 +151,7 @@ sleep 4
     adb pull /sdcard/r366-rec.mp4 "shots/$DEVICE/scroll-$DEVICE.mp4" ) || true
 
 # reset the axes for hygiene
+adb shell settings put global hide_error_dialogs 0 >/dev/null 2>&1
 adb shell wm size reset >/dev/null 2>&1 || true
 adb shell settings put system font_scale 1.0 >/dev/null 2>&1
 adb shell cmd uimode night no >/dev/null 2>&1
