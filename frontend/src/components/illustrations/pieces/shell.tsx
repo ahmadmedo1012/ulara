@@ -30,10 +30,18 @@ export const GOLD_SOFT = 'var(--gold-soft)';
 export const TEXT_ON_ACCENT = 'var(--text-on-accent)';
 
 /* ── the shared 200×200 decorative shell ──────────────────────────── */
-export function IllSvg({ children }: { children: ReactNode }): ReactElement {
+export function IllSvg({
+  children,
+  viewBox = '0 0 200 200',
+}: {
+  children: ReactNode;
+  /** scenes whose drawing spans a sub-band of the square shell may crop
+   * the empty bands so the art fills its seat (default keeps 200×200) */
+  viewBox?: string;
+}): ReactElement {
   return (
     <svg // allow-emoji: bespoke illustration scene (mk-ill state-graphics kit) — not UI iconography
-      viewBox="0 0 200 200"
+      viewBox={viewBox}
       width="100%"
       height="100%"
       xmlns="http://www.w3.org/2000/svg"

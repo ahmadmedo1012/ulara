@@ -200,3 +200,6 @@ android-smoke-prebuilt-forensics/
 docs/redesign/r385/evidence/
 docs/redesign/r385/evidence-full/
 __pycache__/
+
+# delta screenshots live on disk only (heavy evidence out of git)
+docs/appearance/delta/shots-*/
