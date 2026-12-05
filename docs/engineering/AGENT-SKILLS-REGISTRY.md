@@ -63,6 +63,9 @@ ownership rules and gate set* — one project skill was added:
 
 - `.agents/skills/ulara-repo-ops/SKILL.md` — worktree isolation, the gate
   matrix, ceilings, ownership zones, and the failure-triage order.
+- `.agents/skills/ulara-integrate/SKILL.md` — the integrator's push protocol:
+  gate order, the per-tree test matrix, sharding long suites, known flakes and
+  the red-main recovery path (R3).
 
 Project skills under `.agents/skills/<name>/SKILL.md` are discovered by
 path-based agent skill loaders (`SKILL.md` with YAML front matter) and are

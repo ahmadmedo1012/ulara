@@ -21,7 +21,7 @@ needs before touching files. Read `AGENTS.md` for the full rules.
 
 | Gate | Ceiling / rule |
 |---|---|
-| Bundle (`scripts/check-bundle-size.mjs`) | total ≤ 770 KB gz, entry ≤ 92 KB, pdf ≤ 110 KB — all chunks, async included |
+| Bundle (`scripts/check-bundle-size.mjs`) | total ≤ the `LIMIT_TOTAL_KB` constant in that file (read it, never a copy), entry ≤ 92 KB, pdf ≤ 110 KB — all chunks, async included |
 | Design gates | tokens only: no raw colour/type/radius/spacing/motion; Lucide icons via `Icon.tsx`; CSP hash must match `frontend/index.html` |
 | CSS ratchet | stylelint errors and raw-value counts may only go down |
 | Tests | tests are law — reconcile implementation, never weaken an assertion |
