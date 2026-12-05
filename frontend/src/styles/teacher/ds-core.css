@@ -376,11 +376,7 @@
    The four state buttons are the page's whole write surface: fast
    color state + a micro press dip, matching §0's .btn grammar. */
 .hr-scope .att-toggle {
-  transition:
-    background-color var(--t-fast) var(--ease-out),
-    color var(--t-fast) var(--ease-out),
-    border-color var(--t-fast) var(--ease-out),
-    transform var(--t-micro) var(--ease-out);
+  transition: var(--t-clean);
 }
 
 .hr-scope .att-toggle:active:not(:disabled) {

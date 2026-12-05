@@ -189,10 +189,9 @@
   text-decoration: none;
   cursor: pointer;
   border: 0;
-  transition:
-    transform var(--t-micro) var(--ease),
-    box-shadow var(--t-fast) var(--ease-out),
-    background-color var(--t-fast) var(--ease-out);
+  /* r394 (W2): the pill register grew the focus-ring and disabled-fade
+     tracks (colour/border/opacity tracks + outline-*). */
+  transition: var(--t-clean);
 }
 
 .w369-btn-lg {
@@ -318,6 +317,9 @@
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
+  /* r394 (W2): the menu button answers every state as motion — the
+     wash, the press, the focus ring, the disabled fade. */
+  transition: var(--t-clean);
 }
 
 .w369-mobile-menu {
@@ -379,6 +381,14 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 
 .w369-hero {
   position: relative;
+  /* r394 (W5): the LAYOUT lives on the stage div (below) — the section
+     is the box (and, under the pinned media, the runway). One copy of
+     the grid, flow and pin alike (shared code, never copies). */
+  isolation: isolate;
+  min-block-size: calc(100svh - 76px);
+}
+/* the stage carries the hero's layout in every state (flow and pin) */
+.w369-hero-stop {
   display: grid;
   grid-template-columns: 1.18fr 0.82fr;
   align-items: start;
@@ -388,8 +398,6 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   /* r369 §3 — the measured hero rhythm: 84px from the bar at 1440, a
    * viewport-tall band (908px of 900), copy starts at the top edge. */
   padding-block: clamp(var(--sp-9), 6vw, var(--sp-12)) clamp(var(--sp-9), 5vw, var(--sp-11));
-  min-block-size: calc(100svh - 76px);
-  isolation: isolate;
 }
 
 /* the reference's hero ground: a full-bleed peach-to-lavender wash that
@@ -674,7 +682,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 }
 
 @media (max-width: 900px) {
-  .w369-hero {
+  .w369-hero-stop {
     grid-template-columns: 1fr;
     padding-block: var(--sp-9) var(--sp-10);
   }
@@ -1384,7 +1392,9 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   font-weight: var(--fw-semibold);
   color: var(--text);
   list-style: none;
-  transition: color var(--t-micro) var(--ease-out);
+  /* r394 (W2): the FAQ question grew the ring + fade tracks (it is the
+     disclosure row — the details open/close travel is W3's grammar). */
+  transition: var(--t-clean);
 }
 .w369-faq-q:hover { color: var(--accent); }
 
@@ -1409,7 +1419,17 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 
 @media (max-width: 900px) {
   .w369-faq { grid-template-columns: 1fr; }
-  .w369-faq-head { position: static; }
+  /* r394 (W5): the head keeps its stop on phones too — it seats below
+     the nav while the questions flow under it (the visible content
+     changes, so the r383 never-look-frozen law holds). Was `static`,
+     which let the section scroll past its own headline. */
+  .w369-faq-head {
+    position: sticky;
+    inset-block-start: calc(var(--topbar-h) + var(--sp-2));
+    background: var(--bg);
+    padding-block: var(--sp-2);
+    z-index: var(--z-header);
+  }
 }
 
 /* ── CTA ──────────────────────────────────────────────────────────── */
@@ -2083,25 +2103,14 @@ html:not([data-theme='dark']) .w369-footer {
 
 /* ── r369 round 3 — the pinned scene ───────────────────────────────────
  * The reference pins each scene's stage (sticky, 100svh) while a tall
- * track scrolls past and the scene's value follows the scroll. Ours does
- * it for the ONE band whose content is scroll-driven — the stars band
- * (03, #stars): the band is ~2 screens tall and its meter card stays
- * seated under the bar while the counter, the road and the matrix climb
- * with the page. Desktop only, and only when motion is allowed (the
- * query is mirrored in index.tsx PINNED_Q); on phones and under
- * reduced-motion the band stays the normal flow it was. */
-@media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  #stars.w369-band {
-    min-block-size: 190svh;
-    align-items: start;
-  }
-  #stars .w369-band-head,
-  #stars .w369-band-body {
-    position: sticky;
-    inset-block-start: calc(var(--sp-11) + var(--sp-4));
-    align-self: start;
-  }
-}
+ * track scrolls past and the scene's value follows the scroll.
+ * r394 (W5): #stars speaks the SHARED band grammar now — its separate
+ * head/body pin never engaged (the head had zero travel room in its
+ * grid row and the body's sticky lost to the backdrop rule; measured),
+ * so the :not(#stars) exclusions came off the runway selectors and the
+ * special block retired. The band's scroll-driven scrub reads the
+ * BAND's box (index.tsx geo), which the join does not move. */
+
 
 /* ── anchors land under the sticky bar, never beneath it ─────────── */
 
@@ -2176,7 +2185,15 @@ html:not([data-theme='dark']) .w369-footer {
   font-weight: var(--fs-weight-semibold, 600);
   text-decoration: none;
   white-space: nowrap;
-  transition: color var(--motion-duration-micro) var(--ease-out);
+  /* r394 (W2): the activation weight flip and the focus ring join the
+     colour track — the stage item answers every state as motion. */
+  transition:
+    color var(--motion-duration-micro) var(--ease-out),
+    font-weight var(--motion-duration-micro) var(--ease-out),
+    opacity var(--motion-duration-micro) var(--ease-out),
+    outline-color var(--motion-duration-micro) var(--ease-out),
+    outline-width var(--motion-duration-micro) var(--ease-out),
+    outline-offset var(--motion-duration-micro) var(--ease-out);
 }
 
 .w369-stage-item[data-on='true'] {
@@ -2502,9 +2519,7 @@ html:not([data-theme='dark']) .w369-footer {
   font-family: var(--font-sans);
   text-align: start;
   cursor: pointer;
-  transition:
-    background-color var(--t-micro) var(--ease-out),
-    transform var(--t-micro) var(--ease);
+  transition: var(--t-clean);
 }
 .w369-task:hover { background: color-mix(in srgb, var(--text) 5%, transparent); transform: translateY(-1px); }
 .w369-task:active { transform: scale(var(--state-card-pressed-scale)); }
@@ -2991,7 +3006,7 @@ html:not([data-theme='dark']) .w369-footer {
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
-  transition: background-color var(--t-micro) var(--ease-out), transform var(--t-micro) var(--ease);
+  transition: var(--t-clean);
 }
 .w369-arrow:hover { background: var(--accent-soft); }
 .w369-arrow:active { transform: scale(var(--state-card-pressed-scale)); }
@@ -3215,10 +3230,7 @@ html:not([data-theme='dark']) .w369-footer {
 .w369-reward,
 .w369-role,
 .w369-source {
-  transition:
-    transform var(--t-micro) var(--ease),
-    box-shadow var(--t-fast) var(--ease-out),
-    border-color var(--t-fast) var(--ease-out);
+  transition: var(--t-clean);
 }
 .w369-principle:hover,
 .w369-audience:hover,
@@ -3521,10 +3533,10 @@ html:not([data-theme='dark']) .w369-footer {
 }
 .w369-mobile-link:active { background: var(--surface-3, var(--surface-2)); }
 :where(.w369-nav-link, .w369-footer-link, .w369-link, .w369-mobile-link, .w369-faq-q, .w369-tour-btn) {
-  transition:
-    color var(--t-fast) var(--ease-out),
-    background-color var(--t-fast) var(--ease-out),
-    opacity var(--t-micro) var(--ease-out);
+  /* r394 (W2): the register grew the focus-ring tracks (outline-*) and
+     the underline sweep (text-decoration-colour) — the footer link's
+     hover underline and the universal ring arrive as motion. */
+  transition: var(--t-clean);
 }
 @media (prefers-reduced-motion: reduce) {
   .w369-principle:active,
@@ -3663,6 +3675,38 @@ html:not([data-theme='dark']) .w369-footer {
  * on phones; reduced-motion gets the plain flow. The pinned #stars band
  * keeps its own rule. */
 .w369-band-stage { display: grid; justify-items: inherit; text-align: inherit; }
+/* ── r394 (W5) — the runway grammar's SHARED seats ──────────────────
+ * The stage + head shape ride the PINNED_Q grammar itself (mirrored in
+ * index.tsx) — one block for both widths, so the widths' own blocks
+ * carry only their rung values (shared code, never copies). */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) .w369-band-stage {
+    position: sticky;
+    inset-block-start: 0;
+    min-block-size: 100svh;
+    box-sizing: border-box;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+    margin-inline: auto;
+    max-inline-size: 48ch;
+  }
+  /* a desktop-wide pointerless device keeps the plain flow (the r374 S2
+     law: a pin must never fight native touch scrolling) — the seats
+     above are undone for it below; phones keep their stop. */
+}
+@media (min-width: 900px) and (hover: none) and (prefers-reduced-motion: no-preference),
+       (min-width: 900px) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) .w369-band-stage {
+    position: static;
+    min-block-size: auto;
+    align-content: normal;
+    justify-items: inherit;
+    text-align: inherit;
+    margin-inline: 0;
+    max-inline-size: none;
+  }
+}
 /* r377 — DESKTOP RUNWAY + PHONE SHORT RUNWAY. r374 S2 removed the phone pin
  * entirely (170svh hijack), which reddened r305 band-scroll-stop at 390px
  * (pinned 0px). The phone pin is back with a short runway: 140svh band-head
@@ -3671,40 +3715,36 @@ html:not([data-theme='dark']) .w369-footer {
  * (no snap, no wheel hijack); reduced-motion keeps plain flow.
  * (The query is mirrored by PINNED_Q in index.tsx.) */
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) > .w369-band-head {
-    min-block-size: 200svh;
+  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) > .w369-band-head,
+  /* #stars rides the same grammar by ID — the nth-of-type head rule
+     (0,2,1) beats the general (0,1,1) seat, and stars' old private pin
+     retired with r394 (measured broken), so the list carries its rung. */
+  #stars.w369-band > .w369-band-head {
+    /* r394 (W5): the length is the grammar's token (was 200svh literal) */
+    min-block-size: var(--stop-runway);
     display: block;
     align-content: normal;
   }
-  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage {
-    position: sticky;
-    inset-block-start: 0;
-    min-block-size: 100svh;
-    box-sizing: border-box;
+  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) .w369-band-stage {
     padding-block-start: var(--sp-11);
-    align-content: center;
-    justify-items: center;
-    text-align: center;
-    margin-inline: auto;
-    max-inline-size: 48ch;
   }
   @supports (animation-timeline: view()) {
     /* scene choreography: the runway is the timeline. The headline scene
      * builds in beats while the stage rises and seats (number + kicker,
      * then the headline, then the sentence under it), so arrival is a
      * reveal, never an empty half-screen. */
-    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) > .w369-band-head {
+    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) > .w369-band-head {
       view-timeline: --w369-run block;
     }
-    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage > * {
+    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) .w369-band-stage > * {
       animation: w369-stage-in var(--ease-linear) both;
       animation-timeline: --w369-run;
       animation-range: cover 10% cover 26%;
     }
-    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage > .w369-h2 {
+    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) .w369-band-stage > .w369-h2 {
       animation-range: cover 16% cover 32%;
     }
-    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage > .w369-body {
+    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) .w369-band-stage > .w369-body {
       animation-range: cover 24% cover 40%;
     }
   }
@@ -3713,22 +3753,15 @@ html:not([data-theme='dark']) .w369-footer {
  * phone pin was removed; this 140svh pin restores r305's phone scroll-stop
  * without the hijack: ~40svh travel proves the stage seats, then releases. */
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) > .w369-band-head {
-    min-block-size: 140svh;
+  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) > .w369-band-head,
+  #stars.w369-band > .w369-band-head {
+    /* r394 (W5): the length is the grammar's token (was 140svh literal) */
+    min-block-size: var(--stop-runway-phone);
     display: block;
     align-content: normal;
   }
-  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) .w369-band-stage {
-    position: sticky;
-    inset-block-start: 0;
-    min-block-size: 100svh;
-    box-sizing: border-box;
+  :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) .w369-band-stage {
     padding-block-start: var(--sp-8);
-    align-content: center;
-    justify-items: center;
-    text-align: center;
-    margin-inline: auto;
-    max-inline-size: 48ch;
   }
   @supports (animation-timeline: view()) {
     /* r383 phone-smoothness: the pin must never LOOK frozen. The phone
@@ -3739,7 +3772,7 @@ html:not([data-theme='dark']) .w369-footer {
      * sentence from mid-pin to after release — so at every scroll offset
      * of the pin at least one element is visibly moving. Compositor-only
      * (opacity/translate/scale, one view-timeline, no JS, no layout). */
-    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles):not(#stars) > .w369-band-head {
+    :is(.w369-band, .w369-handoff, .w369-show, .w369-principles, .w369-roles) > .w369-band-head {
       view-timeline: --w369-run block;
     }
     /* stage children ride the head's named timeline; every stage in the
@@ -3800,16 +3833,15 @@ html:not([data-theme='dark']) .w369-footer {
     column-gap: clamp(var(--sp-7), 3vw, var(--sp-10));
     align-items: stretch;
   }
-  :is(#story, #progress, #rewards).w369-band > .w369-band-head,
-  :is(#story, #progress, #rewards).w369-band:nth-of-type(even) > .w369-band-head,
-  :is(#story, #progress, #rewards).w369-band:nth-of-type(odd) > .w369-band-head {
+  :is(#story, #progress, #rewards).w369-band > .w369-band-head {
     order: 0;
     max-inline-size: none;
     margin-inline: 0;
     padding-inline: 0;
     text-align: start;
     justify-items: start;
-    min-block-size: 220svh;
+    /* r394 (W5): the length is the grammar's token (was 220svh literal) */
+    min-block-size: calc(var(--stop-runway) * 1.1);
   }
   :is(#story, #progress, #rewards).w369-band .w369-band-stage {
     max-inline-size: 30rem;
@@ -3819,14 +3851,14 @@ html:not([data-theme='dark']) .w369-footer {
     padding-block-start: var(--sp-11);
   }
   :is(#story, #progress, #rewards).w369-band .w369-band-head .w369-h2 { font-size: clamp(2.6rem, 4.6vw, 4.6rem); }
-  :is(#story, #progress, #rewards).w369-band .w369-band-body { min-block-size: 220svh; }
+  :is(#story, #progress, #rewards).w369-band .w369-band-body { /* r394 (W5): was 220svh */ min-block-size: calc(var(--stop-runway) * 1.1); }
   /* the reference holds this scene for ~3.4 screens (2754px at 810) where the
      shared stage runway gave 2.4; the wallet's beat gets the longer hold */
   #progress.w369-band > .w369-band-head,
-  #progress.w369-band .w369-band-body { min-block-size: 300svh; }
+  #progress.w369-band .w369-band-body { /* r394 (W5): was 300svh */ min-block-size: calc(var(--stop-runway) * 1.5); }
   /* the reward cards hold for 2592px in the reference (3.2 screens) */
   #rewards.w369-band > .w369-band-head,
-  #rewards.w369-band .w369-band-body { min-block-size: 280svh; }
+  #rewards.w369-band .w369-band-body { /* r394 (W5): was 280svh */ min-block-size: calc(var(--stop-runway) * 1.4); }
   :is(#story, #progress, #rewards).w369-band .w369-band-body > :only-child {
     position: sticky;
     inset-block-start: calc(var(--sp-11) + var(--sp-4));
@@ -3840,16 +3872,15 @@ html:not([data-theme='dark']) .w369-footer {
     column-gap: clamp(var(--sp-7), 3vw, var(--sp-10));
     align-items: stretch;
   }
-  #levels.w369-band > .w369-band-head,
-  #levels.w369-band:nth-of-type(even) > .w369-band-head,
-  #levels.w369-band:nth-of-type(odd) > .w369-band-head {
+  #levels.w369-band > .w369-band-head {
     order: 0;
     max-inline-size: none;
     margin-inline: 0;
     padding-inline: 0;
     text-align: start;
     justify-items: start;
-    min-block-size: 220svh;
+    /* r394 (W5): the length is the grammar's token (was 220svh literal) */
+    min-block-size: calc(var(--stop-runway) * 1.1);
   }
   #levels.w369-band .w369-band-stage {
     max-inline-size: 30rem;
@@ -3859,7 +3890,7 @@ html:not([data-theme='dark']) .w369-footer {
     padding-block-start: var(--sp-11);
   }
   #levels.w369-band .w369-band-head .w369-h2 { font-size: clamp(2.6rem, 4.6vw, 4.6rem); }
-  #levels.w369-band .w369-band-body { min-block-size: 220svh; }
+  #levels.w369-band .w369-band-body { /* r394 (W5): was 220svh */ min-block-size: calc(var(--stop-runway) * 1.1); }
   #levels.w369-band .w369-band-body > :only-child {
     position: sticky;
     inset-block-start: calc(var(--sp-11) + var(--sp-1));
@@ -3932,7 +3963,7 @@ html:not([data-theme='dark']) .w369-footer {
     column-gap: clamp(var(--sp-7), 3vw, var(--sp-10));
     align-items: start;
   }
-  :is(.w369-principles, .w369-roles):not(#stars) > .w369-band-head {
+  :is(.w369-principles, .w369-roles) > .w369-band-head {
     grid-column: 1;
     grid-row: 1 / span 5;
     align-self: stretch;
@@ -3985,6 +4016,8 @@ html:not([data-theme='dark']) .w369-footer {
 @media (max-width: 480px) {
   .w369-hero {
     min-block-size: 0;
+  }
+  .w369-hero-stop {
     gap: var(--sp-5);
     padding-block: var(--sp-6) var(--sp-8);
   }
@@ -4020,7 +4053,20 @@ html:not([data-theme='dark']) .w369-footer {
   html .w369-level,
   html .w369-matrix-bar i,
   html .w369-srail-dots i {
-    transition: none;
+    /* r394 (W2): the blanket `transition: none` became PROPERTY-SCOPED —
+       the scrubbed paint tracks (background/transform/border) stay
+       instant while the INTERACTION states (focus ring, disabled fade)
+       keep the control register; a focus ring or a disabled fade is not
+       scroll-written, and popping it was the audit's phone finding. */
+    transition:
+      background-color 0ms var(--ease-out),
+      border-color 0ms var(--ease-out),
+      color 0ms var(--ease-out),
+      transform 0ms var(--ease),
+      opacity var(--motion-duration-control) var(--motion-ease-control),
+      outline-color var(--motion-duration-control) var(--motion-ease-control),
+      outline-width var(--motion-duration-control) var(--motion-ease-control),
+      outline-offset var(--motion-duration-control) var(--motion-ease-control);
   }
 }
 
@@ -4101,4 +4147,61 @@ html:not([data-theme='dark']) .w369-footer {
    before this rule, all positive after. */
 @media (max-width: 479px) {
   .w369-streak-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ── r394 (W5) — ONE stop grammar for every scene section ───────────
+ * The stage is sticky, one viewport, inset-block-start 0; the runway is
+ * the section, its length from the --stop-runway* tokens. Native scroll
+ * throughout (no snap, no hijack — the r305 guard's law); reduced
+ * motion and the unpinned breakpoints get display:contents (plain
+ * flow, zero restyle). The headline scenes' reveal choreography stays
+ * on the band stages; these seats carry the arrival and closing beats.
+ * Sits at the sheet's END deliberately: it must win the cascade over
+ * the per-section base rules and the night variant's own (0,2,0) seat.
+ * ─────────────────────────────────────────────────────────────────── */
+/* the hero stage carries its own layout (base rule above); the closing
+   stage is contentless outside the pinned media */
+.w369-cta-stop { display: contents; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the closing night scene's SHARED seat — both widths in one block
+     (shared code, never copies). Scoped to the night variant — its own
+     seat (0,2,0) would beat a bare .w369-cta here. The section is the
+     runway; the stage centers the plate in its one-viewport seat. A
+     desktop-wide pointerless device un-pins it below. */
+  .w369-cta[data-scene='night'] {
+    min-block-size: var(--stop-runway-arrive);
+    padding-block: 0;
+  }
+  .w369-cta-stop {
+    position: sticky;
+    inset-block-start: 0;
+    min-block-size: calc(100svh - var(--topbar-h));
+    display: grid;
+    align-content: center;
+  }
+}
+@media (min-width: 900px) and (hover: none) and (prefers-reduced-motion: no-preference),
+       (min-width: 900px) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .w369-cta[data-scene='night'] {
+    min-block-size: auto;
+    padding-block: clamp(var(--sp-11), 8vw, var(--sp-12));
+  }
+  .w369-cta-stop { display: contents; }
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* the hero: the arrival beat — the plate seats a rung of the arrive
+     runway, then releases into #story (whose own runway takes over).
+     The section is the runway; the stage carries the rhythm (the base
+     hero rule's grid + padding move here, so the pin seats exactly one
+     viewport under the bar). */
+  .w369-hero {
+    display: block;
+    min-block-size: var(--stop-runway-arrive);
+  }
+  .w369-hero-stop {
+    position: sticky;
+    inset-block-start: 0;
+    min-block-size: calc(100svh - 76px);
+  }
 }

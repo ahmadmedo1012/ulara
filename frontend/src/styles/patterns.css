@@ -800,7 +800,11 @@ a.pf-row-link {
     background: transparent;
     transition:
       background var(--t-base) var(--ease),
-      color var(--t-base) var(--ease);
+      color var(--t-base) var(--ease),
+      opacity var(--t-base) var(--ease),
+      outline-color var(--t-base) var(--ease),
+      outline-width var(--t-base) var(--ease),
+      outline-offset var(--t-base) var(--ease);
     text-decoration: none;
     cursor: pointer;
   }
@@ -1240,7 +1244,7 @@ a.pf-row-link {
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
-    transition: color var(--t-fast) var(--ease);
+    transition: var(--t-clean);
   }
   @media (hover: hover) and (pointer: fine) {
     .auth-input-toggle:hover,
@@ -1427,7 +1431,11 @@ a.pf-row-link {
     cursor: pointer;
     transition:
       color var(--t-base) var(--ease),
-      border-color var(--t-base) var(--ease);
+      border-color var(--t-base) var(--ease),
+      opacity var(--t-base) var(--ease),
+      outline-color var(--t-base) var(--ease),
+      outline-width var(--t-base) var(--ease),
+      outline-offset var(--t-base) var(--ease);
     margin-block-start: var(--sp-2);
   }
   .auth-submit::before {
@@ -1577,7 +1585,7 @@ a.pf-row-link {
     font-size: var(--fs-sm);
     font-weight: var(--fw-semibold);
     cursor: pointer;
-    transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    transition: var(--t-clean);
   }
   /* R320 §C — paired hover (the B1 discipline): color AND background
      are declared together (the wash is ink-only — background stays
@@ -1590,10 +1598,8 @@ a.pf-row-link {
       border-color: var(--border-strong);
     }
   }
-  .auth-demo-fill:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+  /* r394 (W2): the custom ring retired — the universal ring (motion.css,
+     token-width) grows via the transition tracks above. */
   .auth-demo-fill:active { transform: scale(var(--press-scale)); }
   .auth-demo-fill:disabled {
     opacity: var(--state-btn-disabled-opacity);
@@ -1826,10 +1832,7 @@ a.pf-row-link {
     font-size: var(--fs-sm);
     font-weight: var(--fw-semibold);
     cursor: pointer;
-    transition:
-      color var(--t-fast) var(--ease),
-      border-color var(--t-fast) var(--ease),
-      background-color var(--t-fast) var(--ease);
+    transition: var(--t-clean);
   }
   @media (hover: hover) {
     .fp-dev-inbox-link:hover {
@@ -1902,7 +1905,12 @@ a.pf-row-link {
     cursor: pointer;
     text-align: start;
     overflow: clip;
-    transition: color var(--t-base) var(--ease);
+    transition:
+      color var(--t-base) var(--ease),
+      opacity var(--t-base) var(--ease),
+      outline-color var(--t-base) var(--ease),
+      outline-width var(--t-base) var(--ease),
+      outline-offset var(--t-base) var(--ease);
   }
   .role-card + .role-card { border-block-start: 1px solid var(--rule); }
   .role-card::before {
@@ -5323,6 +5331,7 @@ a.list-row:active {
   gap: var(--sp-1);
   padding: 0;
   border: 0;
+  border-radius: var(--r-xs);
   background: none;
   font: inherit;
   color: inherit;
@@ -5332,7 +5341,6 @@ a.list-row:active {
 .tpg-sort:focus-visible {
   outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
   outline-offset: var(--state-focus-ring-offset);
-  border-radius: var(--r-xs);
 }
 .tpg-sort svg { flex-shrink: 0; opacity: 0.55; }
 

@@ -542,6 +542,9 @@ export function Hero() {
 
   return (
     <section className="w369-hero" ref={ref} data-jar="01" onPointerMove={onMove} onPointerLeave={onLeave}>
+      {/* r394 (W5): the stop-grammar stage — display:contents outside the
+          pinned query, the sticky one-viewport seat inside it. Zero JS. */}
+      <div className="w369-hero-stop">
       <div className="w369-hero-copy">
         <h1 className="w369-h1">
           جامعةٌ تعمل
@@ -632,6 +635,7 @@ export function Hero() {
         </div>
         </div>
         <p className="w369-art-note">واجهة توضيحية — لا تعرض بيانات طالب حقيقية.</p>
+      </div>
       </div>
     </section>
   );
@@ -1859,6 +1863,9 @@ export function CtaBand() {
   }, []);
   return (
     <section className="w369-cta" data-jar="06" data-scene="night" data-theme="dark">
+      {/* r394 (W5): the closing scene rides the same stop grammar — the
+          night plate seats for the arrival rung, then hands to the footer. */}
+      <div className="w369-cta-stop">
       <div className="w369-cta-inner">
         <p className="w369-cta-tally" data-full={read >= JAR_TOTAL ? 'true' : 'false'}>
           <Glyph name="compass" size={16} />
@@ -1877,6 +1884,7 @@ export function CtaBand() {
           </Link>
           <Link to={ROUTES.auth} className="w369-btn w369-btn-ghost w369-btn-lg">تسجيل الدخول</Link>
         </div>
+      </div>
       </div>
     </section>
   );

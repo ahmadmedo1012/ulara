@@ -345,10 +345,7 @@
   border-radius: var(--r-md);
   min-height: 52px;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    color var(--motion-duration-short) var(--ease),
-    background var(--motion-duration-short) var(--ease),
-    transform var(--motion-duration-micro) var(--ease);
+  transition: var(--t-clean);
 }
 /* The inter-cell hairlines: 1px quiet row rules between the five
    cells (the bar's own top edge is the structural --rule hairline

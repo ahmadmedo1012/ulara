@@ -11,7 +11,7 @@
     "duplicates": 0
   },
   "jscpd": {
-    "duplicateBlocks": 241
+    "duplicateBlocks": 242
   },
   "depcruise": {
     "circularDependencies": 0

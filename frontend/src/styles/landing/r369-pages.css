@@ -819,7 +819,7 @@
   background: var(--surface); color: var(--text);
   padding: 8px 16px; font: inherit; font-size: var(--fs-sm);
   cursor: pointer; text-decoration: none;
-  transition: box-shadow var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+  transition: var(--t-clean);
 }
 .p369 .auth-flowbar .auth-back-home:hover { box-shadow: var(--shadow-card); transform: translateY(-1px); }
 .p369 .auth-flowbar-quiet { color: var(--text-secondary); font-size: var(--fs-sm); text-decoration: none; }
@@ -939,7 +939,7 @@
   border: 0; border-radius: var(--r-full);
   padding: 14px 24px; font: inherit; font-size: var(--fs-body-lg); font-weight: var(--fw-bold);
   cursor: pointer; box-shadow: var(--shadow-card); font-family: inherit;
-  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+  transition: var(--t-clean);
 }
 .p369 .auth-submit:disabled { opacity: .65; cursor: progress; }
 /* the retired sheet's hover-wipe pseudo has no seat in the warm pill */
@@ -1023,7 +1023,7 @@
   border: 0;
   border-radius: var(--r-md); padding: var(--sp-4);
   font: inherit; cursor: pointer;
-  transition: background-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+  transition: var(--t-clean);
 }
 .p369 .role-card:hover { background: color-mix(in srgb, var(--text) 6%, transparent); transform: translateY(-1px); }
 .p369 .role-card-index { color: var(--gold-ink); font-size: var(--fs-chrome); line-height: var(--lh-normal); }

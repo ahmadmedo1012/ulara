@@ -75,11 +75,11 @@
 .topbar-notif,
 .topbar-user-trigger,
 .theme-toggle-option {
-  transition:
-    background var(--t-fast) var(--ease),
-    color var(--t-fast) var(--ease),
-    border-color var(--t-fast) var(--ease),
-    transform var(--motion-duration-micro) var(--ease);
+  /* r394 (W2): durations ride the control-state pair (was --t-fast
+     literals); the list grew the focus-ring tracks (outline-*) so the
+     universal ring grows instead of popping, opacity for the disabled
+     fade, text-decoration-colour for the underline sweep. */
+  transition: var(--t-clean);
 }
 .sidebar-collapse-btn:active,
 .sidebar-mobile-close:active,
@@ -90,7 +90,7 @@
 .topbar-user-trigger:active,
 .theme-toggle-option:active {
   transform: scale(var(--press-scale));
-  transition-duration: var(--motion-duration-micro);
+  transition-duration: var(--motion-duration-control);
 }
 /* Press feedback is motion — it dies with everything else (mirrors
    polish v13's RM pair for .btn/.card press transforms). */

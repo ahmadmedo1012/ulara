@@ -180,7 +180,7 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   cursor: pointer;
-  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), transform var(--t-micro) var(--ease);
+  transition: var(--t-clean);
 }
 .ai-surface .ai-quick-chip:is(:hover, :focus-visible),
 .ai-surface .chat-retry:is(:hover, :focus-visible) {

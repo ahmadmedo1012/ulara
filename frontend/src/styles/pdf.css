@@ -116,6 +116,7 @@
    flips the visual, not the verb). */
 .doc-side-resize {
   flex-shrink: 0;
+  border-radius: var(--r-full);
   align-self: stretch;
   inline-size: var(--sp-2);
   margin-inline: calc(var(--sp-1) * -1);
@@ -143,7 +144,6 @@
 .doc-side-resize:focus-visible {
   outline: var(--sp-0-5) solid var(--state-focus-ring-color);
   outline-offset: var(--sp-0-5);
-  border-radius: var(--r-full);
 }
 @media (max-width: 920px) {
   .doc-side-resize { display: none; }
