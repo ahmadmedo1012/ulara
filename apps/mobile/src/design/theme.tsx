@@ -25,7 +25,9 @@ interface ThemeState {
 const useThemeStore = create(
   persist<ThemeState>(
     (set) => ({
-      preference: "light",
+      // A fresh install follows the device (benchmark norm: system). A stored
+      // choice is read back untouched by the persist layer below.
+      preference: "system",
       hasHydrated: false,
       setPreference: (preference) => set({ preference }),
     }),

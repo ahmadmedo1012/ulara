@@ -38,7 +38,7 @@ the r369 identity and the web canon both carry a soft shadow tier; the web
 sheet — `frontend/src/styles/tokens/tokens.css` `--shadow-*` and `DESIGN.md` —
 is the product canon, and mobile follows it.)
 
-**Theme:** light/dark/system; the preference is persisted and synced to the
+**Theme:** light/dark/system (a fresh install defaults to system; a stored choice always wins); the preference is persisted and synced to the
 server (`PUT /me/theme`). The status bar and the Android navigation bar are
 derived from the *effective* theme, never the device scheme.
 
@@ -155,7 +155,7 @@ is respected by the platform engine).
 
 Root provider (`RootSheetModalProvider`) → `AppSheet`: detents sm/md/lg/full,
 grabber, backdrop dismiss, `keyboardBehavior="interactive"`,
-`enablePanDownToClose`, labelled title, close seat ≥44 dp, Android back
+`enablePanDownToClose`, labelled title, close seat ≥48 dp, Android back
 dismisses (never a trapped modal). A sheet never contains an unlabelled icon
 button and never scrolls inside a screen's ScrollView.
 
@@ -163,7 +163,7 @@ button and never scrolls inside a screen's ScrollView.
 
 ## 9. Touch, focus, announcement
 
-- Floors: every pressable ≥44×44 dp (`touchFloor`); rows scale with text size
+- Floors: every pressable ≥48×48 dp (`touchFloor`); rows scale with text size
   (`scaledTouchFloor()`); `hitSlop` may extend a small glyph, never replace it.
   Pinned by `src/test/target-size.test.tsx` over every route.
 - Every pressable has `accessibilityRole` + a name; inputs have labels;
@@ -245,3 +245,10 @@ retires:
 Every exception names its file and its reason, and a test asserts each one
 still earns its place — a file that stops needing its exception fails until
 the allowlist shrinks. That is the difference between a rule and a habit.
+
+## 14. Phase APP changes (touch floor and theme default)
+
+- `touchFloor` is 48 (shared token, Material default target size; Apple's 44 pt is cleared by it). Every literal
+  `minHeight/minWidth` under 48 and every inline 44x44 box is a `touchFloor` reference; `design-law.test.ts`
+  forbids the old shapes, `target-size.test.tsx` holds the declared boxes to 48.
+- A fresh install follows the device theme (`system`).

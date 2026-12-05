@@ -10,7 +10,7 @@ import Users from "lucide-react-native/icons/users";
 import { collegesApi } from "@/api/catalog";
 import { useSession } from "@/auth/session";
 import { usePalette } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { sp, touchFloor } from "@/design/tokens";
 import { num } from "@/lib/format";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { Screen } from "@/components/ui/screen";
@@ -79,8 +79,8 @@ export default function CollegesIndex() {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                   <View
                     style={{
-                      width: 44,
-                      height: 44,
+                      width: touchFloor,
+                      height: touchFloor,
                       alignItems: "center",
                       justifyContent: "center",
                     }}

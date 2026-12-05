@@ -126,6 +126,11 @@ const RULES: Rule[] = [
     },
   },
   {
+    name: "a literal touch box below the 48 dp floor (use touchFloor)",
+    pattern: /\b(?:minHeight|minWidth)\s*:\s*4[0-7]\b|\bwidth:\s*44,\s*height:\s*44\b/g,
+    allow: {},
+  },
+  {
     name: "a second reading-column number",
     pattern: /maxWidth:\s*640\b/g,
     allow: {},
