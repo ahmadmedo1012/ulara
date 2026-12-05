@@ -38,7 +38,7 @@ should be checked by counsel before it is relied on.
 | Sensitive paths on production (`.env`, `.git/config`, `package.json`, `AGENTS.md`, `backend/src/*`, `docs/`) | all return the SPA shell, no content. |
 | Home-directory paths in the built bundle | none found. |
 | Secrets in history | gitleaks over 1,735 commits: 11 hits, all false positives (a password alphabet constant, test fixtures, doc text, sample tokens inside saved reference pages). CI runs gitleaks on every push; GitHub secret scanning and push protection are on. |
-| Public test page | `frontend/public/r322-font-test.html` is served on production (a font test page). Harmless; remove when the owner agrees. |
+| Public test page | `frontend/public/r322-font-test.html` was served on production (a font test page). Removed in the LICENSE push. |
 | Branch protection on `main` | none. |
 | Other remote branches | `app/world-class`, `web/appearance-total`, the retired-identity branch. |
 
