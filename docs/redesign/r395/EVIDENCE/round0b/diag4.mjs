@@ -1,0 +1,21 @@
+import { chromium } from '@playwright/test';
+const mockMod = await import('/tmp/r395-reviews/fixtures-bundle.mjs');
+const apiMod = await import('/tmp/r395-reviews/api-fixtures-bundle.mjs');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const withTranscript = { ...apiMod.LECTURE_DETAIL, transcriptUrl: '/api/v1/media/transcript.vtt' };
+const override = { method: 'GET', path: '/lectures/:lectureId', json: { data: withTranscript } };
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ar' });
+await mockMod.installMockApi(ctx, { sessionUser: apiMod.STUDENT_USER, selectedInstitution: true, overrides: [override] });
+await mockMod.seedSession(ctx, apiMod.STUDENT_USER, { selectedInstitution: true, theme: 'light' });
+await ctx.addInitScript(() => { try { sessionStorage.setItem('ulara-intro-skip', '1'); } catch {} });
+const page = await ctx.newPage();
+page.on('request', (r) => { if (r.url().includes('transcript')) console.log('REQ', r.url()); });
+page.on('response', (r) => { if (r.url().includes('transcript')) console.log('RES', r.status(), r.headers()['content-type']); });
+// register on PAGE, first thing
+await page.route('**/transcript.vtt', (route) => route.fulfill({ status: 200, contentType: 'text/vtt', body: 'WEBVTT\n\n00:00:00.000 --> 00:00:03.000\nمرحبا\n\n' }));
+await page.goto('http://127.0.0.1:5311/student/lectures/lec_e2e_greedy', { waitUntil: 'domcontentloaded' });
+await sleep(3500);
+const has = await page.evaluate(() => !!document.querySelector('section[aria-label="النص المكتوب"]'));
+console.log('section rendered:', has);
+await browser.close();

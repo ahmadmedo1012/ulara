@@ -1,0 +1,63 @@
+{
+  "evidence": [
+    {
+      "vp": "desk",
+      "theme": "light",
+      "name": "course-detail",
+      "file": "/tmp/r395-reviews/round0b/student/desk-light-course-detail.png",
+      "clicked": true
+    },
+    {
+      "vp": "desk",
+      "theme": "light",
+      "name": "lecture-player",
+      "file": "/tmp/r395-reviews/round0b/student/desk-light-lecture-player.png",
+      "ok": true
+    },
+    {
+      "vp": "desk",
+      "theme": "dark",
+      "name": "course-detail",
+      "file": "/tmp/r395-reviews/round0b/student/desk-dark-course-detail.png",
+      "clicked": true
+    },
+    {
+      "vp": "desk",
+      "theme": "dark",
+      "name": "lecture-player",
+      "file": "/tmp/r395-reviews/round0b/student/desk-dark-lecture-player.png",
+      "ok": true
+    },
+    {
+      "vp": "phone",
+      "theme": "light",
+      "name": "course-detail",
+      "file": "/tmp/r395-reviews/round0b/student/phone-light-course-detail.png",
+      "clicked": true
+    },
+    {
+      "vp": "phone",
+      "theme": "light",
+      "name": "lecture-player",
+      "file": "/tmp/r395-reviews/round0b/student/phone-light-lecture-player.png",
+      "ok": true
+    },
+    {
+      "vp": "phone",
+      "theme": "dark",
+      "name": "course-detail",
+      "file": "/tmp/r395-reviews/round0b/student/phone-dark-course-detail.png",
+      "clicked": true
+    },
+    {
+      "vp": "phone",
+      "theme": "dark",
+      "name": "lecture-player",
+      "file": "/tmp/r395-reviews/round0b/student/phone-dark-lecture-player.png",
+      "ok": true
+    }
+  ],
+  "surfaces": [],
+  "a11y": [],
+  "break": []
+}
