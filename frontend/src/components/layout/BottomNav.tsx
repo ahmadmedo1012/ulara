@@ -34,6 +34,7 @@ import { Icon } from '../Icon';
 import { useAuthStore, type AppRole } from '../../stores/auth.store';
 import { useUiStore } from '../../stores/ui.store';
 import { useHideOnScroll } from '../../hooks/useHideOnScroll';
+import { useKeyboardDockHide } from '../../hooks/useKeyboardDockHide';
 
 type BottomItem = { to: string; label: string; icon: LucideIcon };
 
@@ -133,6 +134,7 @@ export function BottomNav() {
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
   const openSidebar = useUiStore((s) => s.openSidebar);
   const hidden = useHideOnScroll();
+  useKeyboardDockHide();
 
   if (!role) return null;
   // Hide while the sidebar drawer is open on phone — they would otherwise stack.

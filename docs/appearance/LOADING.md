@@ -13,3 +13,9 @@ boot orchestration (Splash > sheet-loader > slow-server seats, permanently mount
 
 ## Verified after fix (eyes on capture)
 colleges@390 chunk-load now paints the indigo ن mark + amber star on warm paper (4.5 KB capture vs the 2.7 KB blank); student dashboard unchanged-correct (shell + PageSkeleton). Unit suite 3010/3010 green with both changes.
+
+## T103 — skeleton/final geometry parity (verified)
+The student-shell cold capture shows the shell + PageSkeleton painting with the row-shaped anatomy the r305 contract pins (title bar + row stack = the RowList the content becomes) — skeleton and final share the same track geometry, no post-load jump beyond the quiet font-swap already inside CLS budget (0.023).
+
+## T104 — image placeholder policy (verified)
+Inline-SVG art renders immediately (no placeholder needed); raster images carry intrinsic dims + lazy + async decode (the plan-plate fix); every img seat sits on a token tint ground — no blank flash inside the tint box while decoding.

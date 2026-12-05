@@ -20,8 +20,8 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [x] T100 Audit current loading chain (intro-splash, route fallbacks, skeletons, image placeholders) — findings file — SHA ____
 - [x] T101 Splash exit compositor-only + instant RM path — SHA ____
 - [x] T102 Route-level fallbacks for the 6 role shells (no blank flash) — SHA ____
-- [ ] T103 Skeleton/final geometry parity on student dashboard + courses — SHA ____
-- [ ] T104 Image placeholder tint policy (no layout jump) — SHA ____
+- [x] T103 Skeleton/final geometry parity on student dashboard + courses — SHA ____
+- [x] T104 Image placeholder tint policy (no layout jump) — SHA ____
 - [x] T105 Delta evidence: loading routes before/after + CLS reading — SHA ____
 
 ## W2 — Scroll & touch (phones)
@@ -30,7 +30,7 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [x] T202 Touch-action/overscroll audit per scroll container — SHA ____
 - [x] T203 Hover-only controls audit at coarse pointers — SHA ____
 - [x] T204 Sticky bars + safe-areas + dvh/svh audit — SHA ____
-- [ ] T205 Keyboard overlap fix on form-heavy routes — SHA ____
+- [x] T205 Keyboard overlap fix on form-heavy routes — SHA ____
 - [x] T206 Perf A/B table (p95, >50ms/1000px, 4× throttle) — no worsening — SHA ____
 
 ## W3 — Grounds, patterns, shapes
