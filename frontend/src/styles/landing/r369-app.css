@@ -208,6 +208,17 @@
  * 2.5.8), and the sweep's target-44 inventory caught the row actions
  * at 36–37px on all four roles' tables. The row grows 8px; the visual
  * register (font + radius + padding-block) is unchanged. */
+/* WEB-TOUCH D01 — the same 44px floor OUTSIDE the shell. Public and
+ * error surfaces (the /colleges «إعادة المحاولة» retry measured 37px at
+ * 360) render .btn.sm with no .has-shell ancestor. Coarse pointers and
+ * every viewport up to the 1024 tablet edge take the floor; the small
+ * register's font and radius stay. */
+@media (pointer: coarse), (max-width: 1024px) {
+  .btn.sm {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+}
 .has-shell .btn.sm {
   min-height: 44px;
   padding-block: 10px;
