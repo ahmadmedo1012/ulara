@@ -381,7 +381,7 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
                 ariaLabel={focus.continuing ? `تقدّم مشاهدة المحاضرة: ${focus.progressPct}%` : 'المحاضرة الأولى لم تُشاهد بعد'}
               />
             </div>
-            {segments && (
+            {segments ? (
               <div className="dash-resume-segments">
                 <span className="ind-microlabel">المحاضرات</span>
                 <div className="dash-resume-segments-row">
@@ -394,7 +394,24 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
                   </bdi>
                 </div>
               </div>
-            )}
+            ) : offeringLectures.isPending ? (
+              /* r395 CLS fix — the segments block's RESERVED SEAT: the
+                 payload mounts the block ~60px after first paint and the
+                 whole sheet below the hero jumped (measured 0.026 CLS
+                 @320 — the lead's dashboard P1). The pending arm renders
+                 the SAME structure (real wrapper classes → identical
+                 line boxes at every width) with skeleton innards — the
+                 payload swaps ink into a reserved seat instead of
+                 pushing the sheet down. A resolved-empty payload removes
+                 the seat honestly (no fake segments ever render). */
+              <div className="dash-resume-segments" aria-hidden="true">
+                <span className="ind-microlabel"><Skeleton width={58} height={14} /></span>
+                <div className="dash-resume-segments-row">
+                  <span className="ind-segments"><Skeleton width="100%" height={12} /></span>
+                  <bdi className="ind-mono dash-resume-segcount" dir="ltr"><Skeleton width={30} height={14} /></bdi>
+                </div>
+              </div>
+            ) : null}
           </div>
           <div className="dash-resume-cta stu-hero-side">
             <Link to={focus.to} className="btn accent lg">
