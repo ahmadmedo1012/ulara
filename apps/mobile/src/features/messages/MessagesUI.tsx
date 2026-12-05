@@ -26,7 +26,7 @@
  *     stays in the field, send = retry.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
@@ -47,6 +47,7 @@ import { usePalette } from "@/design/theme";
 import { sp, touchFloor } from "@/design/tokens";
 import { T, wrapLineLimit } from "@/components/ui/text";
 import { AppSheet, SheetTextInput } from "@/components/ui/sheet";
+import { MasterDetail, useMasterDetail } from "@/components/shell/MasterDetail";
 import { Avatar, DataList, makeRow, usePagedList } from "@/components/ui/data";
 import { Button, IconButton } from "@/components/ui/pressables";
 import { useEntrance, fadeInUp, pressFeedback } from "@/motion";
@@ -110,6 +111,8 @@ export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
   });
 
   const [openUser, setOpenUser] = useState<Correspondent | null>(null);
+  /** Pixel Tablet / expanded width: the thread opens in a pane beside the list, not a sheet. */
+  const split = useMasterDetail();
 
   /** Grouping recomputes only when the accumulated rows change — never per keystroke. */
   const conversations = useMemo(
@@ -193,6 +196,15 @@ export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
       </View>
 
       {/* THE INBOX — DataList (accumulate pagination, sticky-free ledger). */}
+      <MasterDetail
+        emptyTitle="اختر محادثة"
+        emptyMessage="تظهر هنا رسائل المحادثة المفتوحة وحقل الرد."
+        detail={
+          openUser ? (
+            <ThreadPane key={openUser.id} user={openUser} rows={list.items} myId={myId} onClose={() => setOpenUser(null)} />
+          ) : null
+        }
+        master={
       <DataList
         data={conversations}
         renderItem={(info) => (
@@ -218,10 +230,12 @@ export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
         emptyMessage="ستظهر الرسائل الواردة فور وصولها."
         contentPadding={{ horizontal: 16, top: 12, bottom: 24 }}
       />
+        }
+      />
 
       {/* The thread — mounts only while open (keeps the bottom-sheet graph
           out of the route render net; loads on first open on device). */}
-      {openUser ? (
+      {openUser && !split ? (
         <ThreadSheet
           key={openUser.id}
           user={openUser}
@@ -284,23 +298,14 @@ const ConversationRow = makeRow<
 
 /* ── the thread sheet ────────────────────────────────────────────────── */
 
-function ThreadSheet({
-  user,
-  rows,
-  myId,
-  onClose,
-}: {
-  user: Correspondent;
-  rows: readonly Message[];
-  myId: string;
-  onClose: () => void;
-}) {
-  const p = usePalette();
+/**
+ * The reply draft + send mutation, shared by the phone sheet and the tablet
+ * pane so both send, fail and retry identically (draft stays on failure).
+ */
+function useThreadComposer(user: Correspondent) {
   const qc = useQueryClient();
-  const thread = useMemo(() => threadMessages(rows, user.id), [rows, user.id]);
   const [reply, setReply] = useState("");
   const [replyError, setReplyError] = useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const send = useMutation({
     mutationFn: async () => {
@@ -325,6 +330,106 @@ function ThreadSheet({
     setReplyError(null);
     send.mutate();
   };
+  const onChange = (v: string) => {
+    setReply(v);
+    setReplyError(null);
+  };
+  return { reply, onChange, replyError, send, onSend };
+}
+
+type ThreadComposer = ReturnType<typeof useThreadComposer>;
+
+/** «جارٍ الإرسال…» + the retryable error line above the field. */
+function ComposerStatus({ c }: { c: ThreadComposer }) {
+  return (
+    <>
+      {c.send.isPending ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
+          <TypingDots />
+          <T variant="xs" color="muted">
+            جارٍ الإرسال…
+          </T>
+        </View>
+      ) : null}
+      {c.replyError ? (
+        <T variant="sm" color="danger" accessibilityRole="alert">
+          {`${c.replyError} أعد المحاولة.`}
+        </T>
+      ) : null}
+    </>
+  );
+}
+
+function SendButton({ c }: { c: ThreadComposer }) {
+  const p = usePalette();
+  return (
+    <Button
+      label={c.send.isPending ? "جارٍ الإرسال…" : "إرسال"}
+      kind="accent"
+      small
+      loading={c.send.isPending}
+      onPress={c.onSend}
+      icon={<Send size={14} color={p.accentFg} />}
+      accessibilityLabel="إرسال الرد"
+    />
+  );
+}
+
+function ThreadBubbles({
+  user,
+  rows,
+  myId,
+  onPreview,
+}: {
+  user: Correspondent;
+  rows: readonly Message[];
+  myId: string;
+  onPreview: (url: string) => void;
+}) {
+  const thread = useMemo(() => threadMessages(rows, user.id), [rows, user.id]);
+  return (
+    <View style={{ gap: sp[10] }}>
+      {thread.length === 0 ? (
+        <T variant="sm" color="muted">
+          لا رسائل محمّلة مع هذا المستخدم بعد.
+        </T>
+      ) : (
+        thread.map((msg) => <Bubble key={msg.id} message={msg} myId={myId} otherName={user.name} onPreview={onPreview} />)
+      )}
+    </View>
+  );
+}
+
+/** Attachment preview — a content-sized sheet (phone and tablet). */
+function ImagePreviewSheet({ url, onClose }: { url: string | null; onClose: () => void }) {
+  if (!url) return null;
+  return (
+    <AppSheet open onClose={onClose} title="معاينة الصورة" snap="lg">
+      <Image
+        source={{ uri: url }}
+        placeholder={GREY_BLURHASH}
+        accessibilityLabel="صورة مرفقة بالرسالة"
+        contentFit="contain"
+        transition={150}
+        style={{ width: "100%", height: 320, borderWidth: StyleSheet.hairlineWidth, borderColor: "transparent" }}
+      />
+    </AppSheet>
+  );
+}
+
+function ThreadSheet({
+  user,
+  rows,
+  myId,
+  onClose,
+}: {
+  user: Correspondent;
+  rows: readonly Message[];
+  myId: string;
+  onClose: () => void;
+}) {
+  const c = useThreadComposer(user);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   return (
     <>
@@ -336,43 +441,20 @@ function ThreadSheet({
         scrollable
         footer={
           <View style={{ gap: sp[8] }}>
-            {send.isPending ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
-                <TypingDots />
-                <T variant="xs" color="muted">
-                  جارٍ الإرسال…
-                </T>
-              </View>
-            ) : null}
-            {replyError ? (
-              <T variant="sm" color="danger" accessibilityRole="alert">
-                {`${replyError} أعد المحاولة.`}
-              </T>
-            ) : null}
+            <ComposerStatus c={c} />
             <View style={{ flexDirection: "row", alignItems: "flex-end", gap: sp[8] }}>
               <View style={{ flex: 1 }}>
                 <SheetTextInput
-                  value={reply}
-                  onChangeText={(v) => {
-                    setReply(v);
-                    setReplyError(null);
-                  }}
+                  value={c.reply}
+                  onChangeText={c.onChange}
                   placeholder="اكتب ردّك…"
                   accessibilityLabel="نص الرد"
                   multiline
-                  onSubmitEditing={onSend}
+                  onSubmitEditing={c.onSend}
                   returnKeyType="send"
                 />
               </View>
-              <Button
-                label={send.isPending ? "جارٍ الإرسال…" : "إرسال"}
-                kind="accent"
-                small
-                loading={send.isPending}
-                onPress={onSend}
-                icon={<Send size={14} color={p.accentFg} />}
-                accessibilityLabel="إرسال الرد"
-              />
+              <SendButton c={c} />
             </View>
             {/* R331 A-App-Motion — the keyboard accessory bar (prev/next/done):
                 rides the root KeyboardProvider, styled by the theme. */}
@@ -380,33 +462,102 @@ function ThreadSheet({
           </View>
         }
       >
-        <View style={{ gap: sp[10] }}>
-          {thread.length === 0 ? (
-            <T variant="sm" color="muted">
-              لا رسائل محمّلة مع هذا المستخدم بعد.
-            </T>
-          ) : (
-            thread.map((msg) => (
-              <Bubble key={msg.id} message={msg} myId={myId} otherName={user.name} onPreview={setPreviewUrl} />
-            ))
-          )}
-        </View>
+        <ThreadBubbles user={user} rows={rows} myId={myId} onPreview={setPreviewUrl} />
       </AppSheet>
-
-      {/* Attachment preview — a second, content-sized sheet. */}
-      {previewUrl ? (
-        <AppSheet open onClose={() => setPreviewUrl(null)} title="معاينة الصورة" snap="lg">
-          <Image
-            source={{ uri: previewUrl }}
-            placeholder={GREY_BLURHASH}
-            accessibilityLabel="صورة مرفقة بالرسالة"
-            contentFit="contain"
-            transition={150}
-            style={{ width: "100%", height: 320, borderWidth: StyleSheet.hairlineWidth, borderColor: "transparent" }}
-          />
-        </AppSheet>
-      ) : null}
+      <ImagePreviewSheet url={previewUrl} onClose={() => setPreviewUrl(null)} />
     </>
+  );
+}
+
+/**
+ * The tablet detail pane: the same thread and composer, inline beside the
+ * inbox (a plain TextInput, because there is no sheet to track the keyboard).
+ */
+function ThreadPane({
+  user,
+  rows,
+  myId,
+  onClose,
+}: {
+  user: Correspondent;
+  rows: readonly Message[];
+  myId: string;
+  onClose: () => void;
+}) {
+  const p = usePalette();
+  const c = useThreadComposer(user);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  return (
+    <View testID="thread-pane" style={{ flex: 1 }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: sp[8],
+          paddingHorizontal: sp[16],
+          minHeight: touchFloor + sp[8],
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: p.rule,
+          backgroundColor: p.surface,
+        }}
+      >
+        <View style={{ flex: 1 }}>
+          <T variant="h4" weight="bold" numberOfLines={1}>
+            {user.name}
+          </T>
+        </View>
+        <IconButton accessibilityLabel="إغلاق المحادثة" onPress={onClose}>
+          <ArrowRight size={20} color={p.textMuted} />
+        </IconButton>
+      </View>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: sp[16], flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <ThreadBubbles user={user} rows={rows} myId={myId} onPreview={setPreviewUrl} />
+      </ScrollView>
+      <View
+        style={{
+          gap: sp[8],
+          padding: sp[12],
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: p.rule,
+          backgroundColor: p.surface,
+        }}
+      >
+        <ComposerStatus c={c} />
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: sp[8] }}>
+          <TextInput
+            testID="thread-pane-input"
+            value={c.reply}
+            onChangeText={c.onChange}
+            placeholder="اكتب ردّك…"
+            placeholderTextColor={p.textFaint}
+            accessibilityLabel="نص الرد"
+            multiline
+            onSubmitEditing={c.onSend}
+            returnKeyType="send"
+            style={{
+              flex: 1,
+              backgroundColor: p.bg,
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: p.rule,
+              paddingHorizontal: sp[12],
+              minHeight: touchFloor,
+              maxHeight: 140,
+              color: p.text,
+              fontSize: 15,
+              textAlign: "right",
+            }}
+          />
+          <SendButton c={c} />
+        </View>
+      </View>
+      <ImagePreviewSheet url={previewUrl} onClose={() => setPreviewUrl(null)} />
+    </View>
   );
 }
 
