@@ -21,6 +21,11 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     font-feature-settings: "kern", "liga", "calt";
+    /* latest-design · frontend-design + impeccable: no synthetic weight/italic.
+       Baloo Bhaijaan 2 and Readex Pro ship real 400-800 Arabic cuts; a faux
+       bold would smear the joined Arabic letterforms instead of thickening
+       them. Synthesis off keeps every heading on the drawn master. */
+    font-synthesis: none;
     /* r149 (R3-A4 F1.1): حُذفت "ss01" و"tnum" — غير موجودتين في
        ملفات woff2 المشحونة (فحص fontTools: لا ss02/tnum/lnum في أي وجه؛
        الأرقام ثابتة العرض بتصميم 600/1000 UPM). kern/liga/calt
