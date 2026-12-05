@@ -72,6 +72,16 @@ function pointsAr(n: number): string {
   return `${formatNum(n)} ${n <= 10 ? 'نقاط' : 'نقطة'}`;
 }
 
+/* r395 round-0 (voice-law + canonical terms): the mastery-points noun —
+ * the ONE term for the XP economy on this surface is «نقطة إتقان»
+ * (the topbar chip and the landing already speak it); «نقطة الإنجاز»
+ * and «نقطة للمستوى» are retired level-speak. */
+function masteryPointsAr(n: number): string {
+  if (n === 1) return 'نقطة إتقان واحدة';
+  if (n === 2) return 'نقطتا إتقان';
+  return `${formatNum(n)} ${n <= 10 ? 'نقاط إتقان' : 'نقطة إتقان'}`;
+}
+
 /* ─── Gamification ─────────────────────────────────────────── */
 /* Tier display maps (lib/gamification.ts, 13-15) for the training-points
  * economy. Visual system shared with the training module:
@@ -170,8 +180,11 @@ export function GamificationPage() {
         items={[
           {
             index: '01',
-            caption: 'نقاط الإتقان',
-            label: 'نقاط الإنجاز',
+            /* r395 round-0: ONE canonical term — was caption «نقاط الإتقان»
+               + label «نقاط الإنجاز» naming the same 1,240 twice on one
+               screen. The caption seat retires (its Arabic text sat in a
+               Latin-classifier slot); the label speaks the ONE term. */
+            label: 'نقاط الإتقان',
             value: xp ?? 0,
             empty: xp === null,
             delta: dash.isError ? 'تعذّر تحميل النقاط' : undefined,
@@ -186,7 +199,7 @@ export function GamificationPage() {
             delta: training.isError
               ? 'تعذّر تحميل المستوى'
               : me?.level
-                ? `${TIER_LABEL[me.level.tier]} · متبقّي ${pointsAr(me.level.toNext)} للمستوى التالي`
+                ? `${TIER_LABEL[me.level.tier]} · متبقّي ${masteryPointsAr(me.level.toNext)} حتى المحطة التالية`
                 : 'لم يبدأ المسار بعد',
             deltaTone: training.isError ? 'danger' : undefined,
           },
@@ -294,7 +307,7 @@ export function GamificationPage() {
                     />
                     <p className="g369-progress-note">
                       {me.level.toNext > 0 && real < 20
-                        ? `متبقّي ${pointsAr(me.level.toNext)} لتصل «${LEVEL_NAMES[real]}» — المحطة ${formatNum(real + 1)}.`
+                        ? `متبقّي ${masteryPointsAr(me.level.toNext)} حتى «${LEVEL_NAMES[real]}» — المحطة ${formatNum(real + 1)}.`
                         : 'بلغت آخر محطة في المسار — إتقان موثّق.'}
                     </p>
                   </>
@@ -1472,8 +1485,13 @@ export function ResultsPage() {
                    هنا بينما هي «مقبول» عند الأستاذ). الأيقونة تقول
                    الحالة الصادقة فقط: علامة تحقّق لكل اجتياز (≥50)
                    ومثلث تحذير للضعيف (<50) — قبل r164-a كان الوجب
-                   «الجيّد» 60–69 يظهر بمثلث التحذير. */
-                const band = gradeBand(a.gradePct);
+                   «الجيّد» 60–69 يظهر بمثلث التحذير.
+                   r395 round-0: النطاق يُقرأ من النسبة المشتقّة من الكسر
+                   نفسه حين يوجد (grade/maxScore) — قياس واحد لا اثنان. */
+                const bandPct = a.grade != null && a.maxScore != null
+                  ? (a.grade / a.maxScore) * 100
+                  : a.gradePct;
+                const band = gradeBand(bandPct);
                 return (
                   <AlertRow
                     key={a.id}
@@ -1485,8 +1503,16 @@ export function ResultsPage() {
                        pre-r164-e payload. */
                     title={
                       <span className="flex items-center gap-2 flex-wrap">
+                        {/* r395 round-0 (honest pairing): when the rubric
+                            fraction (grade/maxScore) exists, the % beside
+                            it is DERIVED from that same fraction — the old
+                            render trusted the payload's separate gradePct,
+                            and a weighted/inconsistent payload printed
+                            «100 / 100 (84%)», a self-contradiction. The
+                            verdict band keys on the same derived measure
+                            so the badge can't disagree with the number. */}
                         {a.grade != null && a.maxScore != null
-                          ? <>{a.title} — <bdi className="font-mono">{a.grade} / {a.maxScore}</bdi> <span className="text-xs text-subtle">(<bdi>{formatPctValue(a.gradePct)}</bdi>)</span></>
+                          ? <>{a.title} — <bdi className="font-mono">{a.grade} / {a.maxScore}</bdi> <span className="text-xs text-subtle">(<bdi>{formatPctValue((a.grade / a.maxScore) * 100)}</bdi>)</span></>
                           : <>{a.title} — <bdi>{formatPctValue(a.gradePct)}</bdi></>}
                         <Badge color={band.color}>{band.label}</Badge>
                       </span>

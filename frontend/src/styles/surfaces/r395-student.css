@@ -30,3 +30,19 @@
 .post-like-pair .post-count {
   margin-inline-start: calc(-1 * var(--sp-1));
 }
+
+/* ── student · gamification — journey node states ────────────────
+   r395 round-0 (#32): completed and locked rungs rendered as identical
+   neutral rings — the reader could not tell where they are allowed to
+   go, and a 65% path with undifferentiated nodes contradicts the fill.
+   Colour alone is banned as the state carrier (the chart-language CB
+   rule), so the LOCKED state gains a SHAPE: a dashed ring (the
+   drawing-stage register — «not inked yet») beside the earned rung's
+   solid ring. The current rung keeps its gold ring seat. Scoped to the
+   student page wrapper so the landing's twin never sees it. */
+.r319s-page .g369-level[data-earned='false'] .g369-badge-ring {
+  stroke-dasharray: 2 3;
+}
+.r319s-page .g369-level[data-earned='true'] .g369-badge-ring {
+  stroke-dasharray: none;
+}

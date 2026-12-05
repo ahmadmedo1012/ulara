@@ -110,6 +110,11 @@
     min-inline-size: 0;
     block-size: 44px;
     border-block-end: 1px solid var(--rule-strong);
+    /* r395 round-0 fix: the fill's ground — a quiet 6px strip on the
+       ruler's baseline so the empty remainder reads as a measured
+       track, not blank page (the courses-row CourseBar treatment's
+       twin). Tokens only; ticks ride above it. */
+    background: var(--surface-3) bottom / 100% 6px no-repeat;
   }
   .r319s-ruler-tick {
     position: absolute;
@@ -126,7 +131,10 @@
     position: absolute;
     inset-block-end: 0;
     inset-inline-start: 0;
-    block-size: 3px;
+    /* r395 round-0 fix: 3px→6px — the fill now covers the full ground
+       strip (100% reads full; 45% reads as a real span, not a hairline
+       stub the 1x capture eye cannot separate from the baseline). */
+    block-size: 6px;
     background: var(--accent);
   }
   .r319s-ruler-head {
@@ -154,10 +162,15 @@
     color: var(--text-secondary);
   }
 
-  /* ── 3 · CourseBar — the per-course hairline bar ───────────────────
-     Code in mono at the start, a hairline track with an ink fill and
-     a taller end-tick at the exact value, the percentage in mono at
-     the end. Neutral ink — orange stays the semester/LIVE signal. */
+  /* ── 3 · CourseBar — the per-course progress bar ──────────────────
+     Code in mono at the start, a REAL filled span on a quiet ground
+     with a taller end-tick at the exact value, the percentage in mono
+     at the end. Token ink on the surface-3 ground (r395 round-0 fix:
+     the old 2px hairline fill on a 1px hairline track read as a stub
+     — a 100% row was indistinguishable from the empty track; the fill
+     now owns the track's full height so 100% reads full at a glance,
+     ≥3:1 ink-vs-ground in both themes). Neutral ink — the signal
+     amber stays with the semester ruler and LIVE only.
   .r319s-coursebar {
     display: inline-flex;
     align-items: center;
@@ -175,19 +188,18 @@
     position: relative;
     flex: 1;
     min-inline-size: 0;
-    block-size: 12px;
-    border-block-end: 1px solid var(--rule);
+    block-size: 8px;
+    background: var(--surface-3);
   }
   .r319s-coursebar-fill {
     position: absolute;
-    inset-block-end: 0;
+    inset-block: 0;
     inset-inline-start: 0;
-    block-size: 2px;
     background: var(--text);
   }
   .r319s-coursebar-tick {
     position: absolute;
-    inset-block-end: 0;
+    inset-block-end: -2px;
     block-size: 12px;
     inline-size: 1px;
     background: var(--text);

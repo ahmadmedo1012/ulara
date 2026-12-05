@@ -392,6 +392,22 @@ export const ENROLLMENTS = [
 
 /* ── lectures ──────────────────────────────────────────────────── */
 
+/* r395 round-0 (honest-catalog fix): GET /courses — the institution
+   catalogue. The corpus had NO fixture for this route, so every
+   /student/catalog capture answered 501 MOCK_NOT_IMPLEMENTED (the
+   leaked dev constant + the two console errors the round-0 review
+   measured). Six honest rows over the enrolled courses' own codes
+   plus the institution's wider plan — a read-only reference, so no
+   enroll affordance is implied anywhere. */
+export const CATALOG_COURSES = [
+  { id: 'crs_e2e_algorithms', code: 'CS-201', name: 'مقدمة في الخوارزميات', iconEmoji: '🧮', themeColor: '#7c3aed', credits: 3, department: { id: 'dep_e2e_cs', name: 'قسم علوم الحاسوب' } },
+  { id: 'crs_e2e_databases', code: 'CS-310', name: 'قواعد البيانات المتقدمة', iconEmoji: '🗄️', themeColor: '#0ea5e9', credits: 3, department: { id: 'dep_e2e_cs', name: 'قسم علوم الحاسوب' } },
+  { id: 'crs_e2e_networks', code: 'CS-322', name: 'شبكات الحاسوب', iconEmoji: null, themeColor: null, credits: 3, department: { id: 'dep_e2e_cs', name: 'قسم علوم الحاسوب' } },
+  { id: 'crs_e2e_os', code: 'CS-304', name: 'نظم التشغيل', iconEmoji: null, themeColor: null, credits: 3, department: { id: 'dep_e2e_cs', name: 'قسم علوم الحاسوب' } },
+  { id: 'crs_e2e_stats', code: 'ST-210', name: 'الإحصاء التطبيقي', iconEmoji: null, themeColor: null, credits: 2, department: { id: 'dep_e2e_gen', name: 'قسم العلوم الأساسية' } },
+  { id: 'crs_e2e_writing', code: 'AR-101', name: 'الكتابة الأكاديمية', iconEmoji: null, themeColor: null, credits: 2, department: { id: 'dep_e2e_gen', name: 'قسم العلوم الأساسية' } },
+];
+
 const LECTURES = [
   {
     id: 'lec_e2e_bigO',

@@ -101,10 +101,36 @@
   }
   /* The progress rail on the deep ground: a hairline track so the
      semantic fill (accent/success/warning, unchanged) reads in both
-     themes without repainting the tokens. */
+     themes without repainting the tokens.
+     r395 round-0 fix (the systemic fill-stub bug, profile surface):
+     the 2026 accent IS the ink pole (#1E1A3C) — the same value the
+     deep band paints as its LIGHT-theme ground, so the completeness
+     fill rendered ink-on-ink: 70% read as ~30% remainder, the third
+     and worst surface of the stub class. The fill now rides the
+     band's OWN fg pole (--neutral-0: white on the ink band in light,
+     the dark ink on the cream band in dark — theme-proof by
+     construction), ≥3:1 vs the translucent rail in both themes.
+     ProfilePage stopped passing the tier color prop (the % readout
+     above the bar already carries the state in ink; a colored fill
+     here asserted a traffic-light the band never declared). */
   .r305p-hero-meter .progress {
     background: color-mix(in srgb, var(--neutral-0) 14%, transparent);
   }
+  .r305p-hero-meter .progress-fill {
+    background: var(--neutral-0);
+  }
+  /* r395 round-0 fix (royal avatar seat): the avatar rode the payload's
+     avatarColor (a royal-blue square — royal is reserved for
+     info/links). The hero avatar re-keys to the band's own ink family:
+     a quiet translucent fg well + the band's fg initials. */
+  .r305p-hero .avatar {
+    background: color-mix(in srgb, var(--neutral-0) 14%, transparent);
+    color: var(--neutral-0);
+    border-color: color-mix(in srgb, var(--neutral-0) 32%, transparent);
+  }
+  /* The hero email is an LTR run inside an RTL band — never let the
+     address wrap mid-domain (the round-0 «zu. edu. ly» break class). */
+  .r305p-hero-mail bdi { white-space: nowrap; }
 
   @media (max-width: 640px) {
     .r305p-hero { align-items: flex-start; }
