@@ -1,0 +1,24 @@
+import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+const repo = '/home/rh2011/wt/r395-A';
+const INIT_SRC = readFileSync(resolve(repo, 'docs/redesign/r376/init-page.js'), 'utf8');
+const { ROLE_USERS, installMockApi, seedSession } = await (async () => {
+  const t = await import(repo + '/frontend/tests/e2e/fixtures/mock-transport.ts');
+  const f = await import(repo + '/frontend/tests/e2e/fixtures/api-fixtures.ts');
+  return { installMockApi: t.installMockApi, seedSession: t.seedSession, ROLE_USERS: f.ROLE_USERS };
+})();
+const browser = await chromium.launch({});
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ar-LY', colorScheme: 'light', deviceScaleFactor: 2 });
+await installMockApi(ctx, { sessionUser: ROLE_USERS.STUDENT, selectedInstitution: false });
+await seedSession(ctx, ROLE_USERS.STUDENT, { theme: 'light' });
+await ctx.addInitScript({ content: INIT_SRC });
+const page = await ctx.newPage();
+await page.goto('http://127.0.0.1:5311/student/lectures/lec_e2e_greedy', { waitUntil: 'networkidle' });
+await page.waitForTimeout(2500);
+const el = page.locator('.lecture-meta-title');
+await el.screenshot({ path: '/tmp/r395-reviews/round0b-producer/title-clip.png' });
+const txt = await el.textContent();
+const ctxt = await page.locator('.lecture-meta-badges').textContent();
+console.log('title text:', JSON.stringify(txt), 'badges:', JSON.stringify(ctxt));
+await browser.close();

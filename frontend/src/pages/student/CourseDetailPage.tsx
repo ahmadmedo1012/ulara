@@ -219,8 +219,10 @@ export default function CourseDetailPage() {
       render: (lec) => (
         <span className="sg-cell-stack">
           <Link className="sg-cell-title" to={`/student/lectures/${lec.id}`}>
-            المحاضرة <bdi className="font-mono">{String(lec.ordinal).padStart(2, '0')}</bdi>
-            {' — '}
+            {/* r395 round-0b B4 — «المحاضرة 01 —» rides ONE unbroken run:
+               line breaks land inside the lecture title, never between
+               the ordinal, the dash, or the title's first word. */}
+            <span className="course-lec-ord">المحاضرة <bdi className="font-mono">{String(lec.ordinal).padStart(2, '0')}</bdi>{' — '}</span>
             {lec.title}
           </Link>
           <span className="sg-cell-sub">
