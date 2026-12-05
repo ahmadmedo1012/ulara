@@ -802,9 +802,7 @@ a.pf-row-link {
       background var(--t-base) var(--ease),
       color var(--t-base) var(--ease),
       opacity var(--t-base) var(--ease),
-      outline-color var(--t-base) var(--ease),
-      outline-width var(--t-base) var(--ease),
-      outline-offset var(--t-base) var(--ease);
+      var(--t-ring);
     text-decoration: none;
     cursor: pointer;
   }
@@ -1433,9 +1431,7 @@ a.pf-row-link {
       color var(--t-base) var(--ease),
       border-color var(--t-base) var(--ease),
       opacity var(--t-base) var(--ease),
-      outline-color var(--t-base) var(--ease),
-      outline-width var(--t-base) var(--ease),
-      outline-offset var(--t-base) var(--ease);
+      var(--t-ring);
     margin-block-start: var(--sp-2);
   }
   .auth-submit::before {
@@ -1908,9 +1904,7 @@ a.pf-row-link {
     transition:
       color var(--t-base) var(--ease),
       opacity var(--t-base) var(--ease),
-      outline-color var(--t-base) var(--ease),
-      outline-width var(--t-base) var(--ease),
-      outline-offset var(--t-base) var(--ease);
+      var(--t-ring);
   }
   .role-card + .role-card { border-block-start: 1px solid var(--rule); }
   .role-card::before {

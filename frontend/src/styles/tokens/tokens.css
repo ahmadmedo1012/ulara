@@ -333,6 +333,12 @@
        -offset: the universal ring grows instead of popping) and the
        underline/text-decoration track (link hovers sweep, not snap).
        Durations ride the control-state pair (above), one register. */
+    /* the three focus-ring tracks at the base pace — one copy, consumed inside a transition list */
+    --t-ring:
+      outline-color var(--t-base) var(--ease),
+      outline-width var(--t-base) var(--ease),
+      outline-offset var(--t-base) var(--ease);
+
     --t-clean:
       background-color var(--motion-duration-control) var(--motion-ease-control),
       color var(--motion-duration-control) var(--motion-ease-control),
