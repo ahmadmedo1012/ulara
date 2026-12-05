@@ -1,0 +1,30 @@
+# Web/appearance-total — session progress + resume map
+
+Branch: web/appearance-total (pushed through ba8e8a9a). Never merge to main; PR opens when tasks.md hits 0 unchecked + converge.
+
+## Done (measured, committed)
+- W0 complete: spec-kit backbone, delta tool, reference study (corrected), census ranked, skills log.
+- Slice 1 (W11+W4+W9 visible): 404 scene fills its arch; hero quick-index station ornament; week-strip short day forms. Delta: 12/66 cells perceptible; CI pixel-baseline regenerated (4 landing movers, committed).
+- W1 slice: cold chunk-load blank on public routes FIXED (branded placeholder now paints; verified on capture). 3010/3010 green.
+- W2 verified: pops=0 ×12 cells (the owner's pain is dead on main); p95 ~33ms floor at 4× CPU (improved from ~50ms; the ≤24ms budget stays honestly red); two long-frame cells traced (JS main-thread + raster churn) — symbolication follow-up.
+- W6 AA: 0 real failures 6 routes × 2 themes (auditor limitations documented).
+- W8: r353 route-transition e2e 5/5 (incl. reduced-motion pin).
+- W12: LCP 0.38–1.67s, CLS 0–0.024 — inside budgets.
+
+## Resume map (next session, in order)
+1. W3 grounds: the 28 RADIUS_OR_SHADOW + 16 DENSITY_CROWDING advisories in docs/redesign/p4/evidence/density-slice.json — one token-vocabulary pass; seam-audit 0 gate.
+2. W2 finish: stack-symbolicated trace for landing@390 (18 long frames) — devtools .load tooling; fix; re-probe A/B.
+3. W9 forms audit: labels/help/errors/autofill/≥16px on form routes (reuse the AA-audit harness pattern).
+4. W7 imagery: OG per family, image inventory (dims/alt), empty-state art census.
+5. W10 per family (student → teacher → admin → quality → owner → institution): north-star six lines → better-interface before → recompose → shoot.mjs → independent reviewer ≥9/10 (sub-agent reads the captures) → after.
+6. W11 rest: offline/maintenance/403/permission + print/certificates chrome-free render.
+7. W13: second census vs W0 + axe sweep + 200% text.
+8. W14: converge until Converged; tasks 0 unchecked; DESIGN.md append; FINAL.md (WEB-APPEARANCE-FINAL); merge-tree vs open branches; PR with "Do not merge until the owner approves".
+
+## Instrument commands (all verified this session)
+- preview: (cd frontend && npx vite preview --port 4173 --strictPort &)
+- delta: ULARA_E2E_BASE_URL=http://localhost:4173 npx tsx docs/appearance/delta/capture.mts --label X ; NODE_PATH=/tmp/deltatools/node_modules npx tsx docs/appearance/delta/diff.mts --label X
+- pop-in: cd frontend && REVEAL_PROBE=1 PROBE_ROUTES=/,/student/dashboard PROBE_WIDTHS=390,1440 ULARA_E2E_EXECUTABLE=/home/z/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome npm run probe:reveal
+- sweep: npx tsx scripts/audit/p4/sweep.ts --slice
+- pixel baselines: dispatch pixel-baseline.yml on the branch ref → download artifact → copy to frontend/tests/pixel/__baselines__ (pinned CI renderer ONLY)
+- unit: cd frontend && npx vitest run tests/unit

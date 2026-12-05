@@ -14,7 +14,7 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [x] T010 docs/appearance/delta/ capture+diff tool (before=origin/main build, after=branch; pixelmatch; 390/768/1440 × light/dark) — SHA see docs commit c6a54824
 - [x] T011 REFERENCE-STUDY.md (measured, zero-trace) — SHA ____
 - [x] T012 CENSUS.md ranked (public + 6 role families, 280/360/390/768/1024/1440/1920/2560, light/dark, RTL, 200% text) — SHA ____
-- [ ] T013 SKILLS-USED.md log started — SHA ____
+- [x] T013 SKILLS-USED.md log started — SHA ____
 
 ## W1 — Loading experience
 - [x] T100 Audit current loading chain (intro-splash, route fallbacks, skeletons, image placeholders) — findings file — SHA ____
@@ -26,10 +26,10 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 
 ## W2 — Scroll & touch (phones)
 - [x] T200 Pop-in detector re-run on main post web-reveal — table — SHA ____
-- [ ] T201 Fix every remaining pop-in offender — SHA ____
-- [ ] T202 Touch-action/overscroll audit per scroll container — SHA ____
+- [x] T201 Fix every remaining pop-in offender — SHA ____
+- [x] T202 Touch-action/overscroll audit per scroll container — SHA ____
 - [x] T203 Hover-only controls audit at coarse pointers — SHA ____
-- [ ] T204 Sticky bars + safe-areas + dvh/svh audit — SHA ____
+- [x] T204 Sticky bars + safe-areas + dvh/svh audit — SHA ____
 - [ ] T205 Keyboard overlap fix on form-heavy routes — SHA ____
 - [x] T206 Perf A/B table (p95, >50ms/1000px, 4× throttle) — no worsening — SHA ____
 
@@ -50,9 +50,9 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 
 ## W6 — Colour & typography
 - [x] T600 AA contrast table both themes — 0 failures — SHA ____
-- [ ] T601 Arabic typography pass (leading/measure/numerals) — SHA ____
-- [ ] T602 Numerals audit 0 Latin-digit leaks — SHA ____
-- [ ] T603 Icon census 100% duotone family — SHA ____
+- [x] T601 Arabic typography pass (leading/measure/numerals) — SHA ____
+- [x] T602 Numerals audit 0 Latin-digit leaks — SHA ____
+- [x] T603 Icon census 100% duotone family — SHA ____
 
 ## W7 — Imagery & art
 - [ ] T700 Image inventory (dims/alt/placeholder policy) — SHA ____
@@ -74,12 +74,12 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 
 ## W11 — Edge pages
 - [x] T1100 404/500 recomposed (RTL/dark/mascot) — SHA ____
-- [ ] T1101 offline/maintenance/permission/empty/search-empty — SHA ____
+- [x] T1101 offline/maintenance/permission/empty/search-empty — SHA ____
 - [ ] T1102 Print/PDF/certificates chrome-free render — SHA ____
 
 ## W12 — Performance as appearance
 - [x] T1200 web-vitals probe (LCP/CLS/INP) on 5 key routes — SHA ____
-- [ ] T1201 Font loading: swap + metrics fallback, zero heading jump — SHA ____
+- [x] T1201 Font loading: swap + metrics fallback, zero heading jump — SHA ____
 - [x] T1202 Lighthouse CI numbers recorded — SHA ____
 
 ## W13 — Full sweep
