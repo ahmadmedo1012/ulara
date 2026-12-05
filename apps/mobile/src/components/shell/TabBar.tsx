@@ -9,6 +9,7 @@ import { springs, useReduceMotion, pressFeedback } from "@/motion";
 import { haptics } from "@/haptics";
 import { usePalette } from "@/design/theme";
 import { T } from "@/components/ui/text";
+import { CONTENT_MAX_WIDTH } from "@/design/layout";
 import { useUnreadCount } from "@/hooks/useNotifications";
 import { latn } from "@/lib/format";
 import { ROLE_TABS } from "./roleTabs";
@@ -173,7 +174,7 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
              the row is pixel-identical to before. The outer bar (top hairline
              + surface + bottom inset) stays full-width by design — shell
              chrome, not content. */
-          maxWidth: 640,
+          maxWidth: CONTENT_MAX_WIDTH,
           alignSelf: "center",
           width: "100%",
         }}

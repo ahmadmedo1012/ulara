@@ -22,11 +22,25 @@ export function Skeleton({ w = "100%", h = 16, style }: { w?: number | string; h
   const p = usePalette();
   const reduced = useReduceMotion();
   const pulse = usePulseStyle(reduced);
+  /* r396 — a skeleton is decoration, not content: it must never be read
+   * out as a stack of empty boxes by VoiceOver/TalkBack. The parent's
+   * busy state (LoadingState's progressbar, or the screen's own label)
+   * is the announcement; the placeholder blocks stay out of the tree. */
+  const hidden = {
+    accessibilityElementsHidden: true,
+    importantForAccessibility: "no-hide-descendants" as const,
+  };
   if (reduced) {
-    return <View style={[{ width: w, height: h, backgroundColor: p.border, opacity: 0.7 }, style]} />;
+    return (
+      <View
+        {...hidden}
+        style={[{ width: w, height: h, backgroundColor: p.border, opacity: 0.7 }, style]}
+      />
+    );
   }
   return (
     <Animated.View
+      {...hidden}
       style={[
         {
           width: w,
@@ -264,6 +278,12 @@ export function ErrorState({
   const p = usePalette();
   return (
     <View
+      /* r396 — a failure is announced, not merely painted: role=alert +
+       * a polite live region makes the screen reader speak the error the
+       * moment it replaces the skeleton, instead of leaving a silent swap
+       * (the WCAG 4.1.3 status-messages rung). */
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
       style={[
         {
           borderWidth: StyleSheet.hairlineWidth,
@@ -319,6 +339,8 @@ export function OfflineState({
   const warn = useStatusTones().yellow;
   return (
     <View
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
       accessibilityLabel={title}
       style={{
         alignItems: "center",
@@ -361,6 +383,11 @@ export function OfflineBanner({ visible }: { visible: boolean }) {
   if (!visible) return null;
   return (
     <View
+      /* r396 — connectivity is a status message: it announces itself when
+       * it appears (polite, never assertive — it must not interrupt a
+       * form field the reader is typing into). */
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
       accessibilityLabel="لا يوجد اتصال بالإنترنت"
       style={{
         backgroundColor: warn.bg,

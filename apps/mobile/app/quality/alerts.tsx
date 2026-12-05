@@ -12,6 +12,7 @@ import { Segmented } from "@/components/ui/fields";
 import { SkeletonList, EmptyState, ErrorState } from "@/components/ui/states";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
+import { contentColumn } from "@/design/layout";
 import { qualityApi } from "@/api/quality";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { fromNow, latn } from "@/lib/format";
@@ -77,12 +78,16 @@ function BoardBranch() {
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        paddingHorizontal: sp[20],
-        paddingTop: sp[16],
-        paddingBottom: sp[24],
-        gap: sp[16],
-      }}
+      contentContainerStyle={[
+        {
+          paddingHorizontal: sp[20],
+          paddingTop: sp[16],
+          paddingBottom: sp[24],
+          gap: sp[16],
+        },
+        // r396 — the shared tablet reading column.
+        contentColumn,
+      ]}
     >
       {alerts.isLoading ? (
         <SkeletonList rows={4} />

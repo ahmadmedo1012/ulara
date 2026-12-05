@@ -8,8 +8,12 @@
  * one mapping.
  *
  * ds discipline (unchanged, now testable):
- *   · Elevation WITHOUT shadows — cards rise by a surface step + a hairline
- *     frame. The presets below never emit any shadow or elevation key.
+ *   · Elevation = one surface step + a hairline frame + the single canon
+ *     card-shadow tier (r396 re-key: the r369 identity and the web sheet
+ *     both carry a soft shadow; the retired "no shadows" reading was
+ *     stale). The presets in this module never emit shadow keys — the
+ *     Card component owns the one licensed tier; ad-hoc shadows stay
+ *     banned, which is what SHADOW_KEYS below exists to police.
  *   · ONE royal accent per screen — `accent` is the only saturated brand
  *     hue (the 2026 «Parchment & Royal» takeover; see the accent block
  *     below — the blue now clears AA as text itself).
@@ -141,7 +145,8 @@ export function semanticThemeFor(name: ThemeName): SemanticTheme {
   return { name, colors: semanticColorsFor(name), hairlines: hairlinesFor(name) };
 }
 
-/** The forbidden elevation keys — the no-shadows contract (kept testable). */
+/** Ad-hoc elevation keys — licensed ONLY on the card tier (r396); anywhere
+ *  else they are the divergence this constant makes greppable. */
 export const SHADOW_KEYS = [
   "shadowColor",
   "shadowOffset",

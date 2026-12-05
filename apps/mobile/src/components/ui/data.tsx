@@ -15,6 +15,8 @@ import { FlashList, type FlashListProps, type RenderTarget } from "@shopify/flas
 import { useInfiniteQuery, type InfiniteData, type UseInfiniteQueryResult } from "@tanstack/react-query";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { radius, sp, type Spacing } from "@/design/tokens";
+import { scaledTouchFloor } from "@/design/type";
+import { contentColumn } from "@/design/layout";
 import { fonts } from "@/design/fonts";
 import { latn, num } from "@/lib/format";
 import type { PageMeta, Paginated } from "@/api/types";
@@ -205,7 +207,10 @@ export function LedgerRow({
     {
       paddingHorizontal: sp[16],
       paddingVertical: sp[12],
-      minHeight: 48,
+      /* r396 — the row grows with the reader's text size: at font scale 1
+       * this is the same 48 dp seat as before; at 1.5–2.0 the touch target
+       * follows the glyphs instead of shrinking under them. */
+      minHeight: scaledTouchFloor(),
       gap: sp[4],
       borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth,
       borderColor: p.border,
@@ -457,6 +462,9 @@ export function DataList<T>(props: DataListProps<T>) {
     ) : undefined;
 
   const contentContainerStyle: StyleProp<ViewStyle> = [
+    // r396 — the same reading column the shells cap to, so a list on a
+    // tablet stops at a readable measure instead of full-bleeding.
+    contentColumn,
     /* T-50 (review-3 P0-2): the list body grows to the viewport so a
        filling EmptyState can optically center instead of top-sticking.
        No effect on populated lists (content already exceeds viewport). */

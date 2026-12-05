@@ -7,6 +7,7 @@ import X from "lucide-react-native/icons/x";
 import type { BottomSheetFooterProps } from "@gorhom/bottom-sheet";
 import { usePalette } from "@/design/theme";
 import { radius, dsEase, motion, sp, touchFloor } from "@/design/tokens";
+import { contentColumn } from "@/design/layout";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { T } from "./text";
 import { Button } from "./pressables";
@@ -305,13 +306,18 @@ export function AppSheet({
             <BottomSheetScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ paddingHorizontal: sp[20], paddingBottom: sp[20] }}
+              contentContainerStyle={[
+                { paddingHorizontal: sp[20], paddingBottom: sp[20] },
+                /* r396 — on a tablet a sheet's prose keeps the app's reading
+                   measure instead of running the full 1024dp panel. */
+                contentColumn,
+              ]}
             >
               {header}
               {children}
             </BottomSheetScrollView>
           ) : (
-            <BottomSheetView style={{ paddingHorizontal: sp[20], paddingBottom: sp[20] }}>
+            <BottomSheetView style={[{ paddingHorizontal: sp[20], paddingBottom: sp[20] }, contentColumn]}>
               {header}
               {children}
               {footer ? (

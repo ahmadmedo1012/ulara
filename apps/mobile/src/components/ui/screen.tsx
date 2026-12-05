@@ -15,6 +15,7 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
+import { contentColumn } from "@/design/layout";
 import { T, MonoLabel } from "./text";
 
 export interface ScreenProps {
@@ -39,7 +40,8 @@ export function Screen({ children, scroll = true, padded = true, style, contentC
     { paddingTop: insets.top, paddingBottom: insets.bottom },
     style,
   ];
-  const inner: StyleProp<ViewStyle> = [{ flexGrow: 1, gap: sp[16] }, contentContainerStyle];
+  // r396 — the shared tablet reading column (inert on phones).
+  const inner: StyleProp<ViewStyle> = [{ flexGrow: 1, gap: sp[16] }, contentColumn, contentContainerStyle];
   if (scroll) {
     return (
       <View style={base}>
@@ -55,7 +57,11 @@ export function Screen({ children, scroll = true, padded = true, style, contentC
   }
   return (
     <View style={base}>
-      {padded ? <View style={styles.pad}>{children}</View> : children}
+      {padded ? (
+        <View style={[styles.pad, contentColumn]}>{children}</View>
+      ) : (
+        children
+      )}
     </View>
   );
 }

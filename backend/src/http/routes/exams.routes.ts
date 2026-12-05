@@ -21,6 +21,7 @@ import { assertOfferingInCallerInstitution } from '../../lib/profile-scoping.js'
 // with the training quiz gate); re-exported because the DB-free tests
 // import it from this module.
 import { shortAnswerMatches } from '../../lib/grading.js';
+import { moderationQueueArgs, mcqKeyIndex, reviewChoices, releasedKey, answerTextForGrader } from '../../modules/exams/exam-helpers.js';
 
 export { shortAnswerMatches };
 
@@ -59,19 +60,6 @@ export const SUBMIT_GRACE_MS = 60_000;
 export type AutoGrade =
   | { kind: 'auto'; awarded: number; isCorrect: boolean }
   | { kind: 'manual' };
-
-/** Parse an MCQ/TRUE_FALSE key into a non-negative integer choice
- *  index. Legacy rows may store the index as a numeric string; letter
- *  keys, booleans and null cannot be auto-graded. */
-function mcqKeyIndex(correctAnswer: unknown): number | null {
-  const n =
-    typeof correctAnswer === 'number'
-      ? correctAnswer
-      : typeof correctAnswer === 'string' && correctAnswer.trim() !== ''
-        ? Number(correctAnswer)
-        : Number.NaN;
-  return Number.isInteger(n) && n >= 0 ? n : null;
-}
 
 /**
  * Pure auto-grading for one answer. Returns 'manual' when the question
@@ -1527,19 +1515,6 @@ export interface AttemptReview {
   questions: AttemptReviewQuestion[];
 }
 
-/** Json choices → string[] (corrupt shapes collapse to null). */
-function reviewChoices(value: unknown): string[] | null {
-  return Array.isArray(value) && value.every((c) => typeof c === 'string') ? (value as string[]) : null;
-}
-
-/** The released key per question type — see AttemptReviewQuestion. */
-function releasedKey(type: QuestionType, correctAnswer: unknown): string | number | null {
-  if (type === QuestionType.ESSAY) return null;
-  if (typeof correctAnswer === 'number') return correctAnswer;
-  if (typeof correctAnswer === 'string') return correctAnswer;
-  return null; // keyless SHORT: parked for manual grading, nothing to release
-}
-
 /** Pure row builder of the review read — Decimal columns converted per
  * the platform's wire convention. Unanswered questions (no ExamAnswer
  * row) list with 0 awarded points: on a GRADED attempt every question
@@ -1750,22 +1725,6 @@ export interface TemplateAttemptItem {
   maxScore: number;
   pendingReview: number;
   pendingAnswers: PendingAnswerDetail[];
-}
-
-/** The human-readable form of one parked answer (module-private helper
- *  of attemptListRow): the chosen option's text when the index points
- *  into the choices, the prose otherwise, null when nothing was
- *  written — never an empty string. */
-function answerTextForGrader(ans: {
-  answerText: string | null;
-  choiceIndex: number | null;
-  question: { choices: unknown };
-}): string | null {
-  const choices = Array.isArray(ans.question.choices) ? ans.question.choices : null;
-  if (ans.choiceIndex !== null && choices !== null && ans.choiceIndex >= 0 && ans.choiceIndex < choices.length) {
-    return String(choices[ans.choiceIndex]);
-  }
-  return ans.answerText !== null && ans.answerText.trim() !== '' ? ans.answerText : null;
 }
 
 /** Pure row builder of the attempts list — Decimal columns are
@@ -1986,15 +1945,7 @@ router.post(
 /** Quality moderation queue — pending review templates */
 router.get('/exams/moderation-queue', requireCapability('EXAMS_MODERATE'), async (_req, res, next) => {
   try {
-    const queue = await prisma.examTemplate.findMany({
-      where: { status: 'PENDING_REVIEW' },
-      include: {
-        offering: { select: { course: { select: { name: true } } } },
-        author: { select: { firstName: true, lastName: true } },
-        _count: { select: { questions: true } },
-      },
-      orderBy: { createdAt: 'asc' },
-    });
+    const queue = await prisma.examTemplate.findMany(moderationQueueArgs());
     res.json({ data: queue });
   } catch (e) { next(e); }
 });

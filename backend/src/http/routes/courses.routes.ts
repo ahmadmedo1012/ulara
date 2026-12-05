@@ -5,7 +5,7 @@ import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../validate.js';
-import { paginationSchema, buildMeta } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import { resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 
@@ -40,7 +40,7 @@ const createCourseSchema = z
   })
   .strict();
 
-const listQuerySchema = paginationSchema.extend({
+const listQuerySchema = cursorPaginationSchema.extend({
   departmentId: z.string().cuid().optional(),
   // r178: optional institution filter (public listing stays public —
   // the register page and per-institution catalogs pass the slug).
@@ -49,7 +49,7 @@ const listQuerySchema = paginationSchema.extend({
 
 router.get('/', validate(listQuerySchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, q, departmentId, institutionSlug } = req.query as unknown as z.infer<
+    const { page, limit, q, departmentId, institutionSlug, cursor } = req.query as unknown as z.infer<
       typeof listQuerySchema
     >;
     // r178: an institutionSlug filter resolves to active institutions
@@ -78,9 +78,8 @@ router.get('/', validate(listQuerySchema, 'query'), async (req, res, next) => {
     const [data, total] = await Promise.all([
       prisma.course.findMany({
         where,
-        skip: (page - 1) * limit,
-        take: limit,
-        orderBy: { name: 'asc' },
+        ...pageWindow({ page, limit, cursor }),
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
         include: {
           department: true,
           institution: { select: courseInstitutionSelect },
@@ -88,7 +87,8 @@ router.get('/', validate(listQuerySchema, 'query'), async (req, res, next) => {
       }),
       prisma.course.count({ where }),
     ]);
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) {
     next(e);
   }

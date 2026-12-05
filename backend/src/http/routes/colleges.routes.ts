@@ -290,6 +290,7 @@ export function anonymizeGuestUser<U extends PersonName>(user: U): U {
  */
 router.get('/colleges/leaderboard', optionalAuthMiddleware, async (req, res, next) => {
   try {
+    allowPublicRevalidation(req, res);
     const institutionId = await collegesInstitutionFor(req);
     // Constant query count per request (~10), independent of college count.
     // Relation-keyed metrics (papers by offering, attempts by template,
@@ -496,6 +497,7 @@ router.get('/colleges/leaderboard', optionalAuthMiddleware, async (req, res, nex
  */
 router.get('/colleges/:id', optionalAuthMiddleware, async (req, res, next) => {
   try {
+    allowPublicRevalidation(req, res);
     const id = req.params.id!;
     const faculty = await prisma.faculty.findUnique({
       where: { id },
