@@ -44,6 +44,9 @@ jobs:
           # The git-history check needs the full ref set.
           fetch-depth: 0
       - run: bash scripts/brand/zero-trace.sh
+      # R2: docs must not point at files that do not exist (AGENTS.md and
+      # docs/engineering). Zero broken, no baseline.
+      - run: node scripts/gates/doc-links.mjs
 
   secrets:
     # TD-06 closed (r371): the repo had NO automated secret scanner.

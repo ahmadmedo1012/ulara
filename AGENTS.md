@@ -1,232 +1,114 @@
-# AGENTS.md — Ulara repo guide (for humans and AI agents)
+# AGENTS.md — Ulara repo guide (humans and AI agents)
 
-Ulara (أُلارا) is an independent, Arabic-first University Operating System: one service —
-Express + TypeScript + Prisma backend that also serves the built React 18 + Vite SPA —
-deployed to Vercel (ulara.vercel.app, serverless functions in fra1) with Neon
-PostgreSQL. The UI is fully Arabic RTL. **Code wins over
-docs**: on any conflict, fix the doc in the same change. Platform docs under `docs/`
-are Arabic topic files (architecture, deployment, mobile, testing, design-system,
-runbook, roadmap); the generated English reference is `docs/api/openapi.json`
-(regenerate with `npm run api:openapi`).
+Ulara (أُلارا) is an Arabic-first, RTL University Operating System: one Express + TypeScript +
+Prisma service that also serves the built React 18 + Vite SPA, on Vercel (`fra1`) with Neon
+PostgreSQL. **Code wins over docs**: on any conflict, fix the doc in the same change.
+Long-form text (full repo map, lost-doc paths, bundle history, landing seat map, sandbox
+fleet notes): `docs/engineering/AGENTS-REFERENCE.md`. Section numbers below match it.
 
-## 1. Repo map (one line per directory)
+## 1. Repo map
 
 | path | what lives there |
 |---|---|
-| `frontend/` | `@ulara/frontend` — React 18 + Vite SPA: `src/App.tsx` shell, `src/pages/` (incl. `LandingPage.tsx`), `src/components/landing/sections/*.tsx` (landing seats), `src/styles/` (token + layer + feature CSS), `stores/` (zustand), `tests/` (vitest + Playwright e2e/audit/r305) |
-| `backend/` | Express + TS + Prisma workspace: `src/app.ts`, `src/http/routes/*.ts` (API), `src/modules/*`, `src/lib/` (permissions, governance, storage), `prisma/schema.prisma` + `migrations/` + `seed.ts` |
-| `apps/mobile/` | Expo ~58 (React Native) app with its own lockfile — see `apps/mobile/README.md` |
-| `scripts/` | `verify.sh` (the ONE gate set) + gates: `check-bundle-size.mjs`, `check-{icons,colors,raw-css,motion-tokens,csp-hash}.sh`, `tokens/build.mjs`, `verify-parity-export.mjs`, `gates/` (stylelint ratchet + css-counts/coverage), `deadcode/` (knip/jscpd ratchet) |
-| `scripts/conformance/` | NOT PRESENT in this repository (R342-final audit: never landed — no trace in git history; earlier AGENTS text described it aspirationally). The visual-verification instruments of record are the pixel-exact E2E belts (`tests/e2e/r309-*, r308-*, r311-*, r312-*`) + the r305/audit suites. Do not cite conformance percentages. |
+| `frontend/` | `@ulara/frontend` React 18 + Vite SPA: `src/App.tsx`, `src/pages/`, `src/components/landing/sections/`, `src/styles/`, `tests/` (vitest, Playwright e2e/audit/r305) |
+| `backend/` | Express + TS + Prisma: `src/app.ts`, `src/http/routes/`, `src/modules/`, `src/lib/`, `prisma/` |
+| `apps/mobile/` | Expo (React Native) app, own lockfile: `apps/mobile/README.md` |
+| `scripts/` | `verify.sh` (the ONE gate set), bundle/design/token gates, `gates/`, `deadcode/`, `brand/zero-trace.sh` |
 | `shared/` | `design-tokens.json` (source of generated tokens), `brand/`, `testAccounts.ts` |
-| `tools/` | `boot-pg.sh` (local postgres, used by the CI emulator jobs), `daemon.js`, `probes/` (one-off Playwright probes cited by ledgers), `package.json` (commit-msg hook deps) |
-| `docs/` | Arabic topic files (`architecture`, `deployment`, `mobile`, `testing`, `design-system`, `runbook`, `roadmap`) + `api/openapi.json` (generated) + `ops/` + `spec-kit/SUMMARY.md` (the retired r369 `specs/` planning set, summarised) + `redesign/` (`redesign/r384/` = the current integration round — ledger, dependencies, services; `redesign/r383/` = the latest visual round; `r342/` = wave log/BACKLOG/OWNERSHIP, the standing ownership anchor; `r352/` = the institutional program; rounds r305–r382 are on-disk history). LOST-DOC PATHS: citations to `specs/**`, the numbered `docs/12-*`/`docs/16-*` tree, `docs/design/`, and pre-squash `docs/redesign/r30x–r33x` files refer to contracts that were lost in the 1.0 squash — their collective key (what survived, what R357 reconstructed, where the living truth lives) is `docs/redesign/r357/LOST-DOCS.md`; three ledgers were reconstructed from their citing code (`r320/LEGAL-TODO.md`, `r320/PAGES-GAP.md`, `r323/brand/BRAND.md`) and are living docs again |
-| `.github/workflows/` | `ci.yml` (full gate matrix), `size-gate.yml`, `mobile.yml`, `android-apk.yml`, `deploy.yml` (Vercel), `deploy-smoke.yml`, `build-ios-sidestore.yml`, `mobile-builds-ledger.yml`, `deadcode.yml`, `pixel-baseline.yml` + `pixel-check.yml` (pixel gate), `lighthouse-ci.yml`, `product-sweep.yml`, `web-quality.yml`, `mobile-soak.yml`, `mobile-capture-r366.yml` (capture rig) — 16 files, Linux runners pinned to `ubuntu-24.04` (the iOS jobs use a macOS image) |
+| `docs/` | Arabic topic files, `api/openapi.json` (generated), `engineering/`, `redesign/` (round ledgers; lost-doc key: `redesign/r357/LOST-DOCS.md`) |
+| `.github/workflows/` | CI, size gate, mobile, APK/IPA, deploy, smoke, deadcode, pixel, sweep, quality |
 
-Sources of truth (don't guess, read): endpoints → `backend/src/app.ts` + `http/routes/`
-(full contract: `docs/api/openapi.json`, regenerated by `npm run api:openapi`);
-models → `backend/prisma/schema.prisma`; env vars → `backend/src/env.ts`
-(`docs/deployment.md` §3);
-design tokens → `frontend/src/styles/tokens/tokens.css` (wins over `DESIGN.md`) +
-`shared/design-tokens.json`; route strings → `frontend/src/lib/routes.ts` (the
-r341/Y2 single source); commands → the three `package.json` files; deploy →
-`vercel.json` + `.github/workflows/deploy.yml` (Vercel CLI from the repo root,
-`fra1`).
+Sources of truth (read, don't guess): endpoints → `backend/src/app.ts` + `http/routes/`
+(contract: `docs/api/openapi.json`); models → `backend/prisma/schema.prisma`; env →
+`backend/src/env.ts`; tokens → `frontend/src/styles/tokens/tokens.css` +
+`shared/design-tokens.json`; routes → `frontend/src/lib/routes.ts`; commands → the
+`package.json` files; deploy → `vercel.json` + `deploy.yml`.
 
 ## 2. Commands
 
-Package manager is **npm only** (no pnpm/yarn). Node `>=20 <25`. Workspaces: `backend`, `frontend`.
+npm only. Node `>=20 <25`. Workspaces: `backend`, `frontend`.
 
 ```bash
-npm install                    # both workspaces (root)
-npm run dev                    # backend on :4000 (tsx watch)
-npm run dev:web                # frontend vite on :5173, /api proxied → :4000
-npm run lint                   # eslint frontend/src backend/src — 0 errors required
-npm run typecheck              # tsc both sides + tests — needs no database
-npm test                       # vitest both sides, no DB — measure your count from the current tree
-# single test file / case:
-cd frontend && TZ=UTC npx vitest run src/lib/foo.test.ts [-t "case name"]
-cd backend && npx vitest run src/modules/bar.test.ts
-npm run build -w frontend      # tsc -b && vite build — needs no DB
+npm install && npm run dev        # backend :4000
+npm run dev:web                   # vite :5173, /api proxied to :4000
+npm run lint && npm run typecheck # no database needed
+npm test                          # vitest both sides, no DB
+cd frontend && TZ=UTC npx vitest run src/lib/foo.test.ts [-t "case"]
+cd frontend && npx playwright test tests/e2e/<file>.ts
+bash scripts/verify.sh            # full gate set = what CI runs
+bash scripts/verify.sh --fast     # tsc + vitest + bundle + CSS ratchet + a11y
+bash scripts/verify.sh --specs r305-shell-ds   # scope e2e by spec stem
 # NEVER run root `npm run build` without a live DATABASE_URL (it migrates + seeds)
-cd frontend && npx playwright test tests/e2e/<file>.ts   # single e2e spec
 ```
 
-Verification — the ONE local gate set (run before every push):
+Mobile: `cd apps/mobile && npm run typecheck && npx jest && npm run contract-check`.
 
-```bash
-bash scripts/verify.sh                       # full set = what CI runs (~8 min)
-bash scripts/verify.sh --fast                # tsc + vitest + bundle + stylelint/CSS-ratchet + logo + axe a11y (~9 min)
-# (the retired --sections/--specs conformance scoping flags died with the phantom
-# conformance instrument — R342-final)
-bash scripts/verify.sh --specs r305-shell-ds   # scope e2e by spec file stem
-```
+## 3. Gates and ceilings
 
-Conformance instrument — RETIRED (R342-final): the `scripts/conformance/` tree this
-section once described never existed in this repository (verified across the full git
-history; the text was aspirational). Visual conformance rides the pixel-exact E2E belts
-(`tests/e2e/r309-recovery`, `r312-guest-reveal`, `r349-*`, `r354-final`,
-`r305/*`) + `tests/audit/` (surface drift) — measured, never self-reported.
+CI mirrors the local gates (all runners `ubuntu-24.04`):
 
-CSS: `npm run lint:css -w frontend` (stylelint 16), `npm run gate:css-coverage -w frontend`.
+- **Bundle**: `scripts/check-bundle-size.mjs`, gz, all `dist/assets/*.js` including async
+  chunks. Read the numbers from that file, never from prose.
+- **Design gates**: `check-icons.sh`, `check-colors.sh --strict`, `check-raw-css.sh --strict`,
+  `check-motion-tokens.sh`, `check-csp-hash.sh` (update the hash in `backend/src/app.ts`
+  when `frontend/index.html` changes), `tokens/build.mjs --check`, `verify-parity-export.mjs`.
+- **Ratchets**: stylelint/CSS counts (`scripts/gates/`), knip + jscpd (`scripts/deadcode/`),
+  size gate (`scripts/gates/size-gate.sh`). They only move down, with a measured reason.
+- **E2E and contract tests are LAW**: reconcile the markup, never the test.
+- Visual conformance rides the pixel-exact E2E belts and `tests/audit/`; the old
+  conformance tree once described here never existed. Test counts are measured, never copied.
 
-## 3. Gates & ceilings
+## 4. Ownership
 
-CI (`ci.yml` jobs: zero-trace, lint, typecheck, build, test-frontend, test-backend,
-db-integration, e2e, ios-webkit, design-gates, surface-drift; plus `size-gate.yml`)
-mirrors these local gates — all runners pinned `ubuntu-24.04`:
+Binding: `docs/redesign/r342/OWNERSHIP.md` plus the current round's HANDOFF files. Own ONLY
+the files your task names. `.github/workflows`, ceilings, baselines and `scripts/` gates
+belong to the integrator; request changes in the round's HANDOFF. A ceiling or baseline
+moves only with a measured reason in the commit message. `apps/mobile/**` belongs to the
+mobile track. The historical landing seat map is in the reference file.
 
-- **Bundle** — `scripts/check-bundle-size.mjs`, gz, `dist/assets/*.js` ONLY (CSS is not in
-  the gate): **total ≤ the `LIMIT_TOTAL_KB` constant (currently 878 KB) HARD** — read the
-  number from that file, never from this line (this sentence was already one raise stale on
-  the r369 merge); every raise and its measurement lives in the gate header. (R360-F1's
-  documented raise: the boot diet moved the authed shell + six below-fold landing sections
-  behind lazy boundaries — per-boot weight DROPPED while the all-route total grew), entry ≤ 92,
-  pdf ≤ 110. It
-  sums ALL js chunks **including async chunks** — lazy-splitting only moves weight; the
-  honest lever is real code cuts (e.g. the axios→native-fetch diet, −17.9 KB).
-  The constants in `check-bundle-size.mjs` are the source of truth; this line mirrors them.
-- **Visual conformance** — rides the pixel-exact E2E belts (the retired
-  `scripts/conformance/` ratchet never landed in this repo — see §1). Section
-  regressions are caught by the geometry/a11y assertions in the e2e + r305 suites.
-- **Design gates** — `check-icons.sh` (Lucide icons only, via `Icon.tsx`),
-  `check-colors.sh --strict` (no raw hex/rgb), `check-raw-css.sh --strict` (no raw
-  type/radius/spacing), `check-motion-tokens.sh`, `check-csp-hash.sh` (update the CSP
-  hash in `backend/src/app.ts` whenever `frontend/index.html` changes),
-  `tokens/build.mjs --check` (generated-token drift), `verify-parity-export.mjs`.
-- **E2E / contract tests are LAW** (e.g. r162 focus-visible, r168 aria-labels, r177,
-  r307 funnel 5+5 counts, r320 `/contact`, r321 legal-row nine links, landing-funnel six
-  surfaces): reconcile the markup, never the tests.
-- Test counts and conformance numbers are measured from the current tree — never copied
-  from a previous round.
+## 5. Adding a section / page / screen / route
 
-## 4. Ownership (current wave)
+- **Landing section**: `sections/X.tsx` + `styles/landing/x.css`, seat + import in
+  `pages/LandingPage.tsx`, pin geometry/a11y in the e2e belts; stay inside the bundle ceiling.
+- **App page**: `pages/X.tsx` + route in `App.tsx`; prefer lazy routes (entry chunk weight);
+  light and dark, RTL and a11y are contract; `check-csp-hash.sh` stays green.
+- **Mobile screen**: `apps/mobile/README.md`. CI builds the APK and IPA; ship JS and native
+  changes in a new binary.
+- **Backend route**: `backend/src/http/routes/*.ts`, envelope and error-code conventions
+  (`BACKEND.md`); decision logic in pure DB-free functions; schema change = edit
+  `schema.prisma`, `npm run db:migrate`, commit the migration, regenerate openapi.
 
-Binding: `docs/redesign/r342/OWNERSHIP.md` (the seat map) + the current round's
-`docs/redesign/r352/*/HANDOFF.md` (what each wave actually owns). The r342
-`scripts/conformance/mapping/*.json` files never landed — that tree does not exist.
-Own ONLY the files your task names; everything else is a merge block. Historical seat
-map (the R338 rulings; each wave's OWNERSHIP.md supersedes it per-task):
+## 6. CSS layers and tokens
 
-| section key | component(s) | CSS sheet(s) |
-|---|---|---|
-| `home-hero-wrap` | `sections/Hero.tsx` (+ `landing/hero/*`) | `hero.css` + `hero-mechanics.css` |
-| `home-intro-wrap` | `sections/Statement.tsx` | `statement.css` |
-| `home-problem-wrap` | `sections/Chapters.tsx` | `pains.css` |
-| `home-why-wrap` | `sections/Why.tsx` + `WhyScene.tsx` | `why.css` |
-| `home-platform-wrap` | `sections/Product.tsx` + `sections/Live.tsx` (R338 ruling) | `platform.css` |
-| `home-map-wrap` | `landing/journey/JourneyScene.tsx` + `journey/*.tsx` (R338 ruling) | `journey.css` |
-| `home-usecase-wrap` | `sections/Roles.tsx` | `roles.css` |
-| `home-cta-wrap` | `sections/Vision.tsx` | `cta.css` + `colleges.css` (R338: colleges.css = cta) |
-| `footer` | `sections/Footer.tsx` | `footer.css` |
-| `_chrome` | `frontend/src/lib/motion/*` | `preloader.css`, `nav.css`, `consent-edge.css` |
+- Order: `tokens.css` (+ generated, never hand-edit) → `motion.css` → `layers.css` →
+  base/layout/patterns → per-feature sheets → `styles/landing/` sheets.
+- No raw colors, type, radius, spacing or motion values outside the token sheets.
+  `tokens.css` wins over `DESIGN.md`.
+- Icons: Lucide only, via `Icon.tsx`. Arabic-first: letter-spacing 0, Arabic line-height
+  floor `max(dsLh, 1.35×fs)`.
+- A measured color delta goes in a section-scoped CSS var in that section's sheet; never
+  mutate a global token ad hoc.
 
-Other zones: inner pages (`pages/{auth,about,help,app}*`, `styles/auth.css`…) have a
-dedicated owner; `apps/mobile/**` + mobile workflows belong to the mobile track;
-`.github/workflows`, ceilings, baselines and `scripts/` gates are owned by the r384
-integrator (the single agent that applies and pushes everything to main in round r384);
-section agents never edit them, they request a change in `docs/redesign/r384/HANDOFF.md`.
-A ceiling or baseline moves only with a measured reason in the commit message.
-Cross-dependency: problem's copy-driven line-counts live in platform-owned `Live.tsx`.
-Current round state (wave log, merges, rulings): `docs/redesign/r342/HANDOFF.md` + the
-queue/ownership in the same directory.
+## 7. Never do
 
-## 5. Adding a section / page / mobile screen
+- Never raise a ceiling, weaken an assertion or test, lower a ratchet, or add
+  `continue-on-error`.
+- Never write the retired reference site's name anywhere (files, prose, commits); the
+  zero-trace gate enforces it. Reproducing its presentation techniques in our own code, with
+  our own Arabic content and brand, is allowed; verbatim reuse of its source is not.
+- Never commit secrets, print `.git/config` or remote URLs, or force-push.
+- Never run root `build`, `db:seed` or migrations against production.
+- Never report test or conformance numbers you did not measure; never self-close audit rows.
+- No cosmetic renames of routes, fields or models (API contract).
+- Never write into `node_modules`.
 
-- **Landing section**: create `frontend/src/components/landing/sections/X.tsx` +
-  `frontend/src/styles/landing/x.css` (component imports its own sheet — see
-  `LandingPage.tsx` header note); add the seat + import in `pages/LandingPage.tsx`;
-  pin its geometry/a11y contract in the pixel-exact E2E belts (`frontend/tests/e2e/`,
-  the r305/r308/r309/r311/r312 pattern) — that is the verification instrument, there is
-  no conformance mapping file; total bundle must stay inside the ceiling pinned in
-  `scripts/check-bundle-size.mjs` (never restated here — the constant drifts).
-- **App page**: `frontend/src/pages/X.tsx` + route in `App.tsx` — mind entry-chunk weight
-  (`App.tsx`, `GlobalSearch` are eager; prefer lazy routes); light+dark themes, RTL and
-  a11y are contract, and `check-csp-hash.sh` must stay green.
-<!-- coderabbit-ai-generated:v1 -->
+## 8. Environment and workflow
 
-<!-- coderabbit-ai-generated-section:v1:29ce9331d3f335aa486d913788ba7bc9054e83294f3bf0263a0993b03f6c51f1 -->
-
-- **Mobile screen**: see `apps/mobile/README.md`. GitHub Actions builds the Android APK and SideStore IPA. Ship JavaScript and native changes in a new binary.
-
-<!-- /coderabbit-ai-generated:v1 -->
-- **Backend route**: `backend/src/http/routes/*.ts` following the envelope + error-code
-  conventions (`BACKEND.md`, `docs/api/openapi.json`); keep decision logic in pure
-  DB-free functions (tests mock `../../src/db.js`); schema change = edit
-  `schema.prisma`, `npm run db:migrate` locally, attach the generated migration.
-
-## 6. CSS layer & token conventions
-
-- Order: `tokens.css` (+ `tokens.generated.css`, generated from
-  `shared/design-tokens.json` by `scripts/tokens/build.mjs` — never hand-edit) →
-  `motion.css` (durations/easings) → `layers.css` → `base/layout/patterns` → per-feature
-  sheets → per-section landing sheets in `styles/landing/`.
-- No raw colors, raw type/radius/spacing, or raw motion values anywhere outside the
-  token sheets (CI design gates reject them). `tokens.css` wins over `DESIGN.md`;
-  document token values as loaded from the sheet.
-- Icons: Lucide only, imported through `Icon.tsx`.
-- Arabic-first rules: letter-spacing 0, RTL mirrors are transformed expectations, Arabic
-  line-height floor pattern `max(dsLh, 1.35×fs)`.
-- Measured color deltas vs the frozen spec: define a **section-scoped** CSS var in the
-  section's own sheet set to the MEASURED value (e.g. the platform body voice
-  `rgb(40,40,40,0.72)` in `platform.css`) — never mutate global tokens ad hoc (global token
-  unification is a dedicated task). Interactive/branded seats ride the house tokens
-  (the 2026 royal: `platform.css`'s `--pr-cta: var(--accent)`), never a measured
-  literal; retired spellings are enforced by the parity gate's forbidden list.
-- `npm run lint:css -w frontend` (stylelint 16) must pass.
-
-## 7. Never-do list
-
-- Never raise a ceiling (`scripts/check-bundle-size.mjs`: total / entry / pdf) without a
-  documented, measured reason in that file's header, re-pin the retired reference spec
-  baseline, weaken an assertion or test, lower the ratchet, or
-  add `continue-on-error`.
-- Never paste the retired reference site's NAME anywhere (files, prose,
-  commits — the zero-trace gate calls it «the reference site»; its artifacts
-  live renamed under `docs/redesign/r350/reference/` as the extraction
-  record). AMENDED r350 (owner rule 4, 2026-11-21): reproducing the
-  reference's presentation and construction — layout, motion, timing,
-  easing, scroll choreography, SVG/canvas/shader techniques, transitions —
-  in our OWN code is explicitly allowed and encouraged, as closely as the
-  extracted measurements allow; implement with our own Arabic content,
-  ULARA brand and fonts (Alexandria/IBM Plex Arabic stay; BT Grotesk stays
-  banned). What remains banned: literal verbatim reuse of the reference's
-  shipped source files inside `frontend/` / `apps/` product code, and any
-  use of its name or personal data.
-- Never commit secrets (`GITHUB_TOKEN`, `EXPO_TOKEN`, `DATABASE_URL`…), never print
-  `.git/config` or remote URLs; `.env` stays ignored.
-- Never touch other agents' exclusive files, gates, baselines or `.github/workflows`
-  unless your task says so. Never force-push.
-- Never run root `npm run build`, `db:seed` or migrations against a production DB; seed
-  wipes demo content and refuses to run at `NODE_ENV=production`.
-- Never report conformance/test numbers you did not measure yourself; never self-close
-  audit rows (r314 judges close them); impossible conformance cells are excused only
-  with a written reason in `docs/redesign/r338/excusals.md` (section target stays ≥90%).
-- No cosmetic renames of routes/fields/models — names are part of the API contract.
-- Never write into `node_modules` (worktree installs are hardlink copies — re-copy from
-  the main clone if broken).
-
-## 8. Environment notes (sandbox fleet)
-
-- 2 CPUs, ~7 GB disk: no parallel builds inside a task; ≤4 concurrent agents.
-- One worktree per task (`/home/z/wt/<task-id>`, branch `wip/<task-id>` — the r341 law;
-  older rounds used `rNNN/<task-id>`), commit AND push after every completed sub-step
-  (agents die without warning); never force-push; continue a dead agent's branch
-  instead of redoing landed work.
-- Dev servers: each task runs its OWN vite on port 53NN (t04 → 5304) with
-  `--strictPort` and points the instrument at it via `run.mjs --url`; never a
-  shared/global server; `pkill -f 'vite.*53NN'` when done. `flock` is broken on this box.
-- `verify.sh` is heavy — only lead/lander/medic runs it (guarded by `/tmp/verify.busy`);
-  section agents mirror individual gates instead.
-- Playwright browsers are shared in `~/.cache/ms-playwright`; if the instrument demands
-  a missing build, use the symlink fallback: `PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers`
-  with the requested build name symlinked to `chromium-1200`. WebKit is often absent →
-  report it as RESIDUAL, never fake the number.
-- Dark cells: measure with `run.mjs --dark` (site's own `html[data-theme=dark]` flip).
-- Production is `ulara.vercel.app` (Vercel + Neon). It is reachable for read-only
-  verification, but take product-UI crops from the local dev server/build and never
-  run destructive flows against production.
-- No `gh` CLI, no pnpm/yarn on PATH; GitHub API via `curl` + token header. git identity
-  is preset in `/home/z/ulara` (worktrees inherit it).
-- Commits: `type(rNNN): subject` (feat|fix|chore|docs); section rewrites carry
-  `conformance <section>: a% → b%` in the message.
+- One worktree per task, branch `wip/<task-id>`; commit and push after every completed
+  sub-step; continue a dead agent's branch instead of redoing landed work.
+- Own dev server per task on port 53NN with `--strictPort`; never a shared one.
+- `verify.sh` is heavy: only lead, lander or medic runs it. Others mirror single gates.
+- Playwright browsers live in `~/.cache/ms-playwright`; a missing WebKit is reported as
+  RESIDUAL, never faked.
+- No `gh` CLI; use the GitHub API with `curl` and a token header.
+- Commits: `type(rNNN): subject` (feat|fix|chore|docs).
