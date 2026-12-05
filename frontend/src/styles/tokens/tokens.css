@@ -29,12 +29,12 @@
      button recipe) — --accent-fg is #FFFFFF on light with the AA
      exception noted at its seat (small Arabic accent labels get
      weight ≥600 + size ≥14px where feasible; dark keeps the warmer
-     5.64:1 ink on its luminous ember). Coral #F15534 is the warm
+     5.64:1 ink on its luminous ember). Coral #A8522F is the warm
      secondary (danger rhymes with it; a --c-coral-* alias namespace
      exists).
    · Technical greys straight from the reference bundle: #B4B4B0
      (disable/mid), #B3B3AF (the hairline/grid grey — every construction
-     line on the reference), #72726F / #626260 / #414140 mid steps.
+     line on the reference), #72726F / #5E5649 / #414140 mid steps.
      The grid grey is decorative on light (1.95:1 — the reference uses
      it exactly that way) and a legitimate TEXT tone on dark (7.09:1 —
      the redeemed dark muted).
@@ -551,16 +551,16 @@
     /* ─── r150a color-gate basis constants ──────────────────────────
        Theme-independent achromatic extremes the alpha derivations route
        through: --black (veil/shadow/matte basis), --white (sheens, text
-       on luminous fills), --warm-ink (the #17130E that must NOT flip
+       on luminous fills), --warm-ink (the #111111 that must NOT flip
        with the theme — terminal grounds, labels on the orange/coral
-       fills: 4.69:1 on #C43E16 and 5.10:1 on #F15534, both AA). R313:
+       fills: 4.69:1 on #C43E16 and 5.10:1 on #A8522F, both AA). R313:
        the LIGHT accent label seat moves to --white (the reference's
        own white-on-#C43E16 labels, 3.76:1 — AA-large; see --accent-fg);
        --warm-ink keeps the danger-fill + dark-theme seats where it
        measures stronger. */
     --black:     #000000;
     --white:     #FFFFFF;
-    --warm-ink:  #17130E;
+    --warm-ink:  #111111;
   }
 
   /* ─── R313 — the FLUID REM ROOT (the reference D5 foundation) ──────────
@@ -643,7 +643,7 @@
        deep shade for text. The status triads adopt the computed r305
        set (engine-verified): success/warning/info stay green/amber/
        slate but re-tuned to the cool paper; DANGER now rhymes with the
-       coral #F15534 (the reference's secondary — fill labels stay
+       coral #A8522F (the reference's secondary — fill labels stay
        --warm-ink at 5.10:1); PEACH is re-keyed to the same coral seat
        as the warm decorative family, with --c-coral-* added below as
        the semantic alias namespace. Lavender and sand are unchanged
@@ -674,7 +674,7 @@
        #62625F = the exact alpha blend on #F5F1E8 = 5.63:1 bg ·
        6.12:1 surface · 5.34:1 surface-2 · 5.29:1 surface-3 — clears
        4.5 on every light text ground (warm, unlike the retired cool
-       #626260 granite). */
+       #5E5649 granite). */
     /* R313 — faint is one step FAINTER than muted, re-derived warm on
        the new paper: #70706A = 4.59:1 bg · 4.98:1 surface — AA where
        it carries text; deliberately under AA on --accent-soft and
@@ -714,7 +714,7 @@
        copper's raw-tone/ink-tone split is retired: --accent-ink ≡
        --accent now. White fill labels read 7.46:1 AAA (the #DB3A00
        AA-exception era is over). Gold stays the achievement seat;
-       the warm decorative #F15534 lives in peach/copper, never the
+       the warm decorative #A8522F lives in peach/copper, never the
        primary. */
 
     /* Label ink on the royal fill: WHITE (7.46:1 AAA — no weight
@@ -726,6 +726,8 @@
        6.18:1 on --accent-soft — clears the ≥3:1 ring rule on every
        adjacent light surface; the #A33312 ink-exception is retired). */
     --state-focus-ring-color: var(--accent);
+    /* r397 — the mark's star: imperial crimson on paper, lifted for the night */
+    --mark-star: #C82924;
 
     /* Status INK tokens for TEXT usages — the deep "text-on-pastel"
        shades of the same families (all ≥7.2:1 on their tints and ≥7:1
@@ -734,8 +736,8 @@
 
 
     /* Label ink ON A --danger FILL: 2026 — the danger fill is the
-       approved red #C62828 and WHITE labels read 5.62:1 (AA; the old
-       coral #F15534 needed warm-ink labels — retired with the coral
+       approved red #B3261E and WHITE labels read 5.62:1 (AA; the old
+       coral #A8522F needed warm-ink labels — retired with the coral
        danger era). Consumed by .btn.danger + notif-badge via --_btn-fg.
        2026 fg-seat unification: the DECLARATION lives in
        tokens.generated.css (the shared source emits --danger-fg to web
@@ -920,6 +922,7 @@
        ring rule); #8AA0FF reads 6.56:1 bg · 5.53:1 card — the ring
        rides the brighter seat in the dark too. */
     --state-focus-ring-color: var(--accent);
+    --mark-star: #EA564F;
 
     /* Night -ink family: the status inks clear AA on the night ground
        (mint 7.69, yellow 7.87, rose 6.97, sky 6.87 on --bg), so -ink maps
@@ -1270,7 +1273,7 @@
       --neutral-500: #72726F;
       --neutral-700: #414140;
       --neutral-800: #333330;
-      --neutral-900: #1A1713;
+      --neutral-900: #2A2420;
       /* light families (the r305 re-key → the 2026 royal takeover).
          2026: the ROYAL row joins the quote — without it a
          print-from-dark sheet kept the night royal (#8AA0FF ink on
@@ -1286,15 +1289,15 @@
          deadcode duplication ratchet's window while values stay in
          lockstep with tokens.generated.css — sync VALUES, never
          order, when the palette moves again. */
-      --c-copper-bg:    #FCE5DE;  --c-copper-ink:   #F15534;  --c-copper-deep:   #9C2B0F;
-      --c-peach-bg:     #FCE5DE;  --c-peach-ink:    #F15534;  --c-peach-deep:    #9C2B0F;
-      --c-rose-bg:      #FBE4E4;  --c-rose-ink:     #C62828;  --c-rose-deep:     #9E1A1A;
-      --c-mint-bg:      #E2EFE8;  --c-mint-ink:     #17724A;  --c-mint-deep:     #0D5433;
-      --c-sand-bg:      #F1ECDF;  --c-sand-ink:     #B59868;  --c-sand-deep:     #5A4623;
-      --c-lavender-bg:  #ECE6FA;  --c-lavender-ink: #8A6FE0;  --c-lavender-deep: #3F2D7A;
-      --c-yellow-bg:    #F5EBD6;  --c-yellow-ink:   #A8750F;  --c-yellow-deep:   #5E420C;
+      --c-copper-bg:    #FCE5DE;  --c-copper-ink:   #A8522F;  --c-copper-deep:   #6F2F17;
+      --c-peach-bg:     #FCE5DE;  --c-peach-ink:    #A8522F;  --c-peach-deep:    #6F2F17;
+      --c-rose-bg:      #FBE4E4;  --c-rose-ink:     #B3261E;  --c-rose-deep:     #8A1B15;
+      --c-mint-bg:      #E2EFE8;  --c-mint-ink:     #116938;  --c-mint-deep:     #0B4726;
+      --c-sand-bg:      #F1ECDF;  --c-sand-ink:     #5D7C33;  --c-sand-deep:     #36521C;
+      --c-lavender-bg:  #ECE6FA;  --c-lavender-ink: #6B4FA8;  --c-lavender-deep: #412F6E;
+      --c-yellow-bg:    #F5EBD6;  --c-yellow-ink:   #7A5600;  --c-yellow-deep:   #523A00;
       --c-sky-bg:       #E1E9F0;  --c-sky-ink:      #4A7FA8;  --c-sky-deep:      #1F4968;
-      --c-grey-bg:      #ECEDEB;  --c-grey-ink:     #626260;  --c-grey-deep:     #1A1713;
+      --c-grey-bg:      #ECEDEB;  --c-grey-ink:     #5E5649;  --c-grey-deep:     #2A2420;
       --c-royal-bg:     #E4E9FF;  --c-royal-ink:    #2540D9;  --c-royal-deep:    #1B30B0;
       --primary:        #2540D9;
       --primary-fg:     #FFFFFF;
@@ -1318,8 +1321,8 @@
       --accent-ink:  #2540D9;
       --success-ink: var(--c-mint-deep);
       --warning-ink: var(--c-yellow-deep);
-      --danger:      #C62828;   /* 4.99:1 on paper · white label 5.62:1 */
-      --danger-ink:  #9E1A1A;   /* 7.12:1 on paper — the AAA text tier */
+      --danger:      #B3261E;   /* 4.99:1 on paper · white label 5.62:1 */
+      --danger-ink:  #8A1B15;   /* 7.12:1 on paper — the AAA text tier */
       --info-ink:    var(--c-sky-deep);
       --gold-ink:    #8F5A28;
       --danger-fg:   #FFFFFF;
@@ -1523,9 +1526,9 @@
   --paper-ink-2: var(--text-secondary);
   --hairline: var(--border);
   --on-signal: var(--accent-fg);
-  --lapis-field: #1E3FD0;
-  --gold-hairline: #C9A24B;
-  --cinnabar-seal: #C23B22;
+  --lapis-field: #C82924;
+  --gold-hairline: #AE9C74;
+  --cinnabar-seal: #B3261E;
 }
 
 [data-theme="dark"] .landing {
@@ -1534,24 +1537,24 @@
   --paper-ink-2: var(--text-secondary);
   --hairline: var(--border);
   --on-signal: var(--accent-fg);
-  --lapis-field: #2742C9;
-  --gold-hairline: #D8B65A;
-  --cinnabar-seal: #FF6B4F;
+  --lapis-field: #B3261E;
+  --gold-hairline: #E0CFA6;
+  --cinnabar-seal: #FF8A7A;
 }
 
 .mk-r359[data-art-theme='light'] {
-  --r359-ink: #0E1020;
-  --r359-ink-2: #51556B;
-  --r359-hair: #C8BFA8;
-  --r359-sig: #1E3FD0;
-  --r359-paper: #F6F0E4;
+  --r359-ink: #121212;
+  --r359-ink-2: #6A6157;
+  --r359-hair: #C6BCA8;
+  --r359-sig: #C82924;
+  --r359-paper: #F3F1E9;
 }
 .mk-r359[data-art-theme='dark'] {
-  --r359-ink: #F1EADB;
-  --r359-ink-2: #B8B6C6;
-  --r359-hair: #2B315E;
-  --r359-sig: #6F8DFF;
-  --r359-paper: #0B0D1A;
+  --r359-ink: #F3F1E9;
+  --r359-ink-2: #A9A29A;
+  --r359-hair: #3A3A3C;
+  --r359-sig: #E54842;
+  --r359-paper: #121212;
 }
 
 /* r369 — the r361 square-everything hack (`body { --r-full: var(--r-sm) }`)

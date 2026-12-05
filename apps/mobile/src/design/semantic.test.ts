@@ -37,14 +37,14 @@ describe("semanticColorsFor — light/dark resolution", () => {
 
   it("surfaces follow the ds two-surface rule (ground / card / sunken)", () => {
     const light = semanticColorsFor("light");
-    expect(light.surface).toBe("#F6F0E4");
-    expect(light.surfaceElevated).toBe("#EFE7D6");
-    expect(light.sunken).toBe("#EAE0CC");
+    expect(light.surface).toBe("#F3F1E9");
+    expect(light.surfaceElevated).toBe("#FFFFFF");
+    expect(light.sunken).toBe("#E3DED0");
 
     const dark = semanticColorsFor("dark");
-    expect(dark.surface).toBe("#0B0D1A");
-    expect(dark.surfaceElevated).toBe("#11142A");
-    expect(dark.sunken).toBe("#181C38");
+    expect(dark.surface).toBe("#121212");
+    expect(dark.surfaceElevated).toBe("#1D1D1D");
+    expect(dark.sunken).toBe("#252525");
   });
 
   it("sunken is one step BELOW card-on-ground in both themes (never equal to the ground)", () => {
@@ -57,54 +57,54 @@ describe("semanticColorsFor — light/dark resolution", () => {
 
   it("text tiers are distinct inks (primary → secondary → tertiary)", () => {
     const light = semanticColorsFor("light");
-    expect(light.textPrimary).toBe("#0E1020");
-    expect(light.textSecondary).toBe("#51556B");
-    expect(light.textTertiary).toBe("#5B5F75");
+    expect(light.textPrimary).toBe("#121212");
+    expect(light.textSecondary).toBe("#5E5649");
+    expect(light.textTertiary).toBe("#6A6157");
     const dark = semanticColorsFor("dark");
-    expect(dark.textPrimary).toBe("#F1EADB");
-    expect(dark.textSecondary).toBe("#B8B6C6");
-    expect(dark.textTertiary).toBe("#B8B6C6");
+    expect(dark.textPrimary).toBe("#F3F1E9");
+    expect(dark.textSecondary).toBe("#C9C3B8");
+    expect(dark.textTertiary).toBe("#A9A29A");
   });
 });
 
 describe("the ONE accent", () => {
-  it("is lapis in light and luminous lapis in dark (r397 Ink & Lapis)", () => {
-    expect(semanticColorsFor("light").accent).toBe("#1E3FD0");
-    expect(semanticColorsFor("dark").accent).toBe("#6F8DFF");
+  it("is imperial crimson in light and lifted crimson in dark (r397 Crimson & Engraved Ink)", () => {
+    expect(semanticColorsFor("light").accent).toBe("#C82924");
+    expect(semanticColorsFor("dark").accent).toBe("#E54842");
   });
 
   it("the accent clears AA as text itself — ink ≡ accent (the raw/ink split retired)", () => {
     const light = semanticColorsFor("light");
     expect(light.accentInk).toBe(light.accent);
-    expect(light.accentInk).toBe("#1E3FD0");
+    expect(light.accentInk).toBe("#C82924");
     const dark = semanticColorsFor("dark");
     expect(dark.accentInk).toBe(dark.accent);
-    expect(dark.accentInk).toBe("#6F8DFF");
+    expect(dark.accentInk).toBe("#E54842");
   });
 
-  it("the fg pairs ride the shared seats — paper on lapis, midnight on luminous lapis (r397 Ink & Lapis)", () => {
-    expect(ds.light.accentFg).toBe("#F6F0E4");
-    expect(ds.light.primaryFg).toBe("#F6F0E4");
-    expect(ds.dark.accentFg).toBe("#0B0D1A");
-    expect(ds.dark.primaryFg).toBe("#0B0D1A");
-    expect(ds.light.accentHoverFg).toBe("#F6F0E4");
-    expect(ds.dark.accentHoverFg).toBe("#0B0D1A");
-    expect(ds.light.dangerFg).toBe("#F6F0E4");
-    expect(ds.dark.dangerFg).toBe("#0B0D1A");
+  it("the fg pairs ride the shared seats — white labels on crimson, ink labels on lifted crimson (r397 Crimson & Engraved Ink)", () => {
+    expect(ds.light.accentFg).toBe("#FFFFFF");
+    expect(ds.light.primaryFg).toBe("#FFFFFF");
+    expect(ds.dark.accentFg).toBe("#121212");
+    expect(ds.dark.primaryFg).toBe("#121212");
+    expect(ds.light.accentHoverFg).toBe("#FFFFFF");
+    expect(ds.dark.accentHoverFg).toBe("#121212");
+    expect(ds.light.dangerFg).toBe("#FFFFFF");
+    expect(ds.dark.dangerFg).toBe("#121212");
   });
 });
 
 describe("status triples — shared-JSON mapping (text ink = the family deep rung)", () => {
   it("success/warning/danger resolve fill/soft/ink from the tone families", () => {
     const light = semanticColorsFor("light");
-    expect(light.success).toEqual({ fill: "#1F7A55", soft: "#DFF0E8", ink: "#135238" });
-    expect(light.warning).toEqual({ fill: "#875A08", soft: "#F4EBD6", ink: "#5E3D05" });
-    expect(light.danger).toEqual({ fill: "#C23B22", soft: "#F7E2DE", ink: "#B2321B" });
+    expect(light.success).toEqual({ fill: "#116938", soft: "#DFF3E6", ink: "#0B4726" });
+    expect(light.warning).toEqual({ fill: "#7A5600", soft: "#FBF0CC", ink: "#523A00" });
+    expect(light.danger).toEqual({ fill: "#B3261E", soft: "#F9E0DD", ink: "#8A1B15" });
 
     const dark = semanticColorsFor("dark");
-    expect(dark.success).toEqual({ fill: "#5AD4A4", soft: "#122B24", ink: "#5AD4A4" });
-    expect(dark.warning).toEqual({ fill: "#D8B65A", soft: "#2E2514", ink: "#D8B65A" });
-    expect(dark.danger).toEqual({ fill: "#FF6B4F", soft: "#361A18", ink: "#FF9B87" });
+    expect(dark.success).toEqual({ fill: "#97F3AD", soft: "#16362E", ink: "#C9F7D8" });
+    expect(dark.warning).toEqual({ fill: "#FBEB7F", soft: "#3A2F1A", ink: "#F7E7B0" });
+    expect(dark.danger).toEqual({ fill: "#FF8A7A", soft: "#3B2320", ink: "#FFD0C9" });
   });
 
   it("stays in sync with the tone families it resolves from", () => {

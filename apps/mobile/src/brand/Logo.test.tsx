@@ -71,10 +71,10 @@ describe("Logo (the R326 M0.4 RN port)", () => {
     }
   });
 
-  it("auto tone rides the live palette (light default: the ink U, the lapis accent star)", async () => {
+  it("auto tone rides the live palette (light default: the ink U, the crimson accent star)", async () => {
     const { toJSON } = await render(<Logo variant="mark" size={32} />);
     expect(collectProp(toJSON(), "stroke")).toContainEqual(processed(MARK_COLORS.ink));
-    expect(collectProp(toJSON(), "fill")).toContainEqual(processed("#1E3FD0"));
+    expect(collectProp(toJSON(), "fill")).toContainEqual(processed(MARK_COLORS.gold));
   });
 
   it("tone=ink pins the U to the kit ink and the star to the kit gold", async () => {
