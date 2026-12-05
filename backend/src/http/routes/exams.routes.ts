@@ -21,7 +21,7 @@ import { assertOfferingInCallerInstitution } from '../../lib/profile-scoping.js'
 // with the training quiz gate); re-exported because the DB-free tests
 // import it from this module.
 import { shortAnswerMatches } from '../../lib/grading.js';
-import { mcqKeyIndex, reviewChoices, releasedKey, answerTextForGrader } from '../../modules/exams/exam-helpers.js';
+import { moderationQueueArgs, mcqKeyIndex, reviewChoices, releasedKey, answerTextForGrader } from '../../modules/exams/exam-helpers.js';
 
 export { shortAnswerMatches };
 
@@ -1945,15 +1945,7 @@ router.post(
 /** Quality moderation queue — pending review templates */
 router.get('/exams/moderation-queue', requireCapability('EXAMS_MODERATE'), async (_req, res, next) => {
   try {
-    const queue = await prisma.examTemplate.findMany({
-      where: { status: 'PENDING_REVIEW' },
-      include: {
-        offering: { select: { course: { select: { name: true } } } },
-        author: { select: { firstName: true, lastName: true } },
-        _count: { select: { questions: true } },
-      },
-      orderBy: { createdAt: 'asc' },
-    });
+    const queue = await prisma.examTemplate.findMany(moderationQueueArgs());
     res.json({ data: queue });
   } catch (e) { next(e); }
 });

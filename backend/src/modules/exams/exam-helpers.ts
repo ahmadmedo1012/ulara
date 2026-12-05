@@ -43,3 +43,22 @@ export function answerTextForGrader(ans: {
   }
   return ans.answerText !== null && ans.answerText.trim() !== '' ? ans.answerText : null;
 }
+
+/** The moderation queue is the one exam list with no parent to bound it.
+ *  Oldest first (review order), capped so a flood of PENDING_REVIEW
+ *  templates can never produce an unbounded response; the rest appear
+ *  as the older ones are reviewed. */
+export const MODERATION_QUEUE_LIMIT = 500;
+
+export function moderationQueueArgs() {
+  return {
+    where: { status: 'PENDING_REVIEW' as const },
+    include: {
+      offering: { select: { course: { select: { name: true } } } },
+      author: { select: { firstName: true, lastName: true } },
+      _count: { select: { questions: true } },
+    },
+    orderBy: { createdAt: 'asc' as const },
+    take: MODERATION_QUEUE_LIMIT,
+  };
+}
