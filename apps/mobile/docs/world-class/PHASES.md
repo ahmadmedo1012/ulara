@@ -8,7 +8,8 @@ Format: every phase closes with before/after capture sheets, measured numbers, r
 | Instrument | Source | Baseline (pending → recorded) |
 |---|---|---|
 | Capture matrix (quick: pixel_5 + pixel_tablet, light/dark, font 1.0/2.0, portrait/landscape, 5 roles) | run [47545940771](https://github.com/ahmadmedo1012/ulara/actions/runs/47545940771) (baseline rig) · run [47550403789](https://github.com/ahmadmedo1012/ulara/actions/runs/47550403789) (A1 rig: offline/slow legs, 138-entry lists) | phone leg ✅ + sheets pending review; tablet leg in flight |
-| Cold start (`cold-start-<device>.txt`, `am start -W`) | same runs | pending artifact |
+| Cold start (`am start -W`, pixel_5 emulator + swiftshader — software GPU, slower than real hardware) | `cold-start-pixel_5.txt` (run 47545940771) | **first cold 3,107 ms · second cold 2,438 ms** — A2-10 baseline; the ≤ 2,500 ms target is judged on this instrument with the software-GPU caveat recorded |
+| Cold start under slow network (A1-19 leg) | `cold-start-<device>-slow-network.txt` | lands with run 47551857209 |
 | QA APK bytes + sha256 + versionCode + targetSdk + permissions | run [47545945236](https://github.com/ahmadmedo1012/ulara/actions/runs/47545945236) — ✅ success | artifact `ulara-qa-apk-29c8f9ee…` = **43,727,167 bytes** (41.7 MB) · facts readout (A1-07) lands with run [47550400988](https://github.com/ahmadmedo1012/ulara/actions/runs/47550400988) |
 | Unsigned IPA (iOS build proof, branch ref) | run [47545949287](https://github.com/ahmadmedo1012/ulara/actions/runs/47545949287) — ✅ success | artifact `Ulara-unsigned-ipa` = **15,745,727 bytes** (15.0 MB); publish untouched (main-only) · A1-12 privacy audit lands with run [47550406413](https://github.com/ahmadmedo1012/ulara/actions/runs/47550406413) |
 | CI minutes per workflow (A1-22) | baseline runs (2026-12-05) | **QA APK 19.4 min** · **unsigned IPA 22.7 min** · capture: phone leg ~20 min, tablet in flight. After-numbers from the A1 proof runs. |
@@ -18,6 +19,11 @@ Format: every phase closes with before/after capture sheets, measured numbers, r
 **Pre-existing main-lane reds (not this lane's repair, recorded per honesty law):**
 - `product-sweep` @ `4ef4e5f`: 22 web landing-page FAQ overlaps (`p.w369-faq-a`, 320–390 px, light/dark) — introduced by main's `39da71fe` type-floor commit; `frontend/**` is the web agent's lane. My branch carries the same finding (same frontend); web repair expected on main.
 - `zero-trace` job: retired brand string in git history (r350-era) — repair is a history rewrite, out of lane.
+
+**A0 capture-census findings (fixed on this branch, proof run 47551857209):**
+- The student home's heading became the time-based greeting LargeTitle; «أرقامك هذا الفصل» moved into a virtualized SectionBar invisible to Maestro when off-screen → EVERY login journey and size pass failed in run 47545940771 while the run still concluded SUCCESS (capture-device.sh swallowed combo failures; r383's "the leg must fail loudly" was undone one level up). Fix commit `03cad89b`: all 8 Maestro flows ride the greeting anchor; combos propagate failure; login journey stays a hard no-retry gate.
+- Login itself was never broken (LoginEvent rows recorded server-side) — the journeys' verdict was.
+- Server-side cold/warm `am start -W` evidence + 20 PUBLIC shots per device ARE valid baseline sheets (authed role sheets land with the proof run).
 
 ## A1 — Build pipeline excellence
 

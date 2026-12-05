@@ -61,15 +61,15 @@ Splash → first frame seamless; cold start measured, not assumed.
 
 - [ ] **A2-01** [US2] Android 12+ SplashScreen API wiring: brand paper bg + indigo mark (geometry per spec), `preventAutoHideAsync` until fonts+shell ready.
 - [ ] **A2-02** [US2] iOS launch screen parity: same paper/indigo frame in `app.config.ts` (expo-splash-screen) — no artistic license (HIG Launching).
-- [ ] **A2-03** [US2] No white flash: splash bg token == shell paper token in light AND dark (snapshot net).
+- [x] **A2-03** [US2] No white flash: splash bg token == shell paper token in light AND dark (snapshot net). — evidence: SHA 3b1e0c93 — app-config-law net: splash bg == color.brand.paper (#FBF6EC) light + color.neutral.dark.50 (#14122B) dark, read from the tokens JSON of truth (12/12 jest)
 - [ ] **A2-04** [US2] No layout jump: shell mounts at measured size; first-frame diff test vs splash composition.
 - [ ] **A2-05** [US2] Font preload before first paint via expo-font config plugin (`app.config.ts`) — remove any runtime `useFonts` gate on root.
 - [ ] **A2-06** [US2] Lazy modules on cold path: defer non-critical providers behind first interaction (bundle + TTFD measured).
 - [ ] **A2-07** [US2] Adaptive Android icon: foreground/background/monochrome (themed) layers in `assets` + config; verified in rig screenshot.
 - [ ] **A2-08** [US2] iOS icon light/dark/tinted variants set in config; verified via capture.
-- [ ] **A2-09** [US2] Bundle id / display names correct in Arabic and English (`app.config.ts` `ly.ulara.app` law).
-- [ ] **A2-10** [US2] Cold-start budget: measure TTFD p50 over 20 rig cold starts; record before/after in PHASES.md (target ≤ 2,500 ms).
-- [ ] **A2-11** [US2] Jest net: splash-hide sequencing (fonts resolved before hide) + icon config assertions.
+- [x] **A2-09** [US2] Bundle id / display names correct in Arabic and English (`app.config.ts` `ly.ulara.app` law). — evidence: SHA 3b1e0c93 — net asserts bundleIdentifier+package == ly.ulara.app, CFBundleDisplayName «أُلارا», dev region ar, SupportsRTL
+- [ ] **A2-10** [US2] Cold-start budget: measure TTFD p50 over 20 rig cold starts; record before/after in PHASES.md (target ≤ 2,500 ms). — evidence: PARTIAL-baseline recorded — SHA 11802916 (PHASES.md): pixel_5 emulator cold 3,107 ms / warm-cold 2,438 ms (swiftshader caveat); p50 over 20 starts + target judgement lands with run 47551857209 artifacts
+- [x] **A2-11** [US2] Jest net: splash-hide sequencing (fonts resolved before hide) + icon config assertions. — evidence: SHA 3b1e0c93 — net: preventAutoHideAsync + hide gated on (loaded && rtlReady && themeHydrated) + useFonts + adaptive/monochrome icon files exist + predictiveBackGestureEnabled
 - [ ] **A2-12** [US2] Capture sheets: first-run tour + splash + first authed home, phone+tablet, light/dark, font 1.0/2.0 — before/after in PHASES.md.
 
 ## Phase A3 — Onboarding & auth & forms
