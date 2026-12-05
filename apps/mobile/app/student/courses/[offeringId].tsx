@@ -313,8 +313,19 @@ const AnnouncementRow = makeRow<ScopedAnnouncement, { index: number }>(({ item, 
 
 /* ══ the screen ═══════════════════════════════════════════════════════ */
 
-export default function CourseDetailScreen() {
-  const { offeringId } = useLocalSearchParams<{ offeringId: string }>();
+export default function CourseDetailScreen({
+  offeringId: offeringIdProp,
+  embedded = false,
+}: {
+  /** A4-09 (002-app-world-class) master-detail pair #2: the split pane
+   *  passes the id directly; the ROUTE passes nothing and reads params. */
+  offeringId?: string;
+  /** embedded = the expanded-width pane (no Screen chrome — the pane
+   *  provides the bounds and the identity card carries the name). */
+  embedded?: boolean;
+} = {}) {
+  const params = useLocalSearchParams<{ offeringId: string }>();
+  const offeringId = offeringIdProp ?? params.offeringId;
   const scope = useInstitutionScope();
   const p = usePalette();
 
@@ -373,7 +384,11 @@ export default function CourseDetailScreen() {
 
   /* ── first-load tri-state for the whole screen ── */
   if (full.isLoading) {
-    return (
+    return embedded ? (
+      <View style={{ flex: 1, paddingHorizontal: sp[20], paddingTop: sp[8] }}>
+        <SkeletonList rows={6} rowHeight={72} />
+      </View>
+    ) : (
       <Screen scroll={false} padded={false}>
         <StackHeader title="تفاصيل المقرّر" />
         <View style={{ paddingHorizontal: sp[20], paddingTop: sp[8] }}>
@@ -383,13 +398,170 @@ export default function CourseDetailScreen() {
     );
   }
   if (full.isError || !full.data) {
-    return (
+    return embedded ? (
+      <View style={{ flex: 1, padding: sp[20] }}>
+        <ErrorState message={humanizeError(full.error)} onRetry={() => full.refetch()} />
+      </View>
+    ) : (
       <Screen scroll={false} padded={false}>
         <StackHeader title="تفاصيل المقرّر" onBack={() => router.back()} />
         <View style={{ paddingHorizontal: sp[20], paddingTop: sp[8] }}>
           <ErrorState message={humanizeError(full.error)} onRetry={() => full.refetch()} />
         </View>
       </Screen>
+    );
+  }
+
+  if (embedded) {
+    return (
+      <View style={{ flex: 1 }}>
+        {/* sticky identity header — never scrolls away */}
+        <View style={{ paddingHorizontal: sp[20], gap: sp[12] }}>
+          <Card style={{ gap: sp[10] }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
+              <CourseWell emoji={course?.iconEmoji} color={course?.themeColor} size={44} />
+              <View style={{ flex: 1, gap: sp[2] }}>
+                {/* 2 lines, not 1 — long course titles survive a 200% font. */}
+                <T variant="bodyLg" weight="bold" numberOfLines={2}>
+                  {course?.name}
+                </T>
+                <T variant="xs" color="muted" numberOfLines={1}>
+                  {course?.department?.name ?? "قسم غير محدَّد"}
+                  {course?.faculty ? ` · ${course.faculty.name}` : ""}
+                </T>
+              </View>
+              <RingProgress
+                size={48}
+                thickness={4}
+                progress={progress / 100}
+                accessibilityLabel={`تقدّمك في المنهج ${pct(progress)}`}
+              >
+                <T variant="xs" weight="bold">{pct(progress)}</T>
+              </RingProgress>
+            </View>
+
+            <T variant="sm" color="secondary">
+              {teacher ? `د. ${teacher.firstName} ${teacher.lastName}` : "بلا أستاذ مسجّل"}
+              {course?.credits
+                ? ` · ${countAr(course.credits, ["ساعة معتمدة واحدة", "ساعتان معتمدتان", "ساعات معتمدة", "ساعة معتمدة"])}`
+                : ""}
+            </T>
+            <T variant="xs" color="muted">
+              {`فصل ${full.data.term} · القاعة ${full.data.room ?? "تُحدَّد لاحقاً"}`}
+            </T>
+            {course?.description ? (
+              <T variant="body" color="secondary" numberOfLines={3}>
+                {course.description}
+              </T>
+            ) : null}
+            {schedule.length > 0 ? (
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: sp[6] }}>
+                {schedule.map((s) => (
+                  <View
+                    key={s.id}
+                    style={{
+                      borderWidth: StyleSheet.hairlineWidth,
+                      borderColor: p.border,
+                      paddingHorizontal: sp[8],
+                      paddingVertical: sp[4],
+                      backgroundColor: p.surfaceHover,
+                    }}
+                  >
+                    <T variant="xs" color="secondary">
+                      {`${dayName(s.dayOfWeek)} ${s.startTime}`}
+                    </T>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            <T variant="xs" color="muted">
+              {`${pct(progress)} · ${countAr(
+                lectures.filter((l) => l.watchEvents?.[0]?.completed).length,
+                ["محاضرة مكتملة", "محاضرتان مكتملتان", "محاضرات مكتملة", "محاضرة مكتملة"],
+              )} من ${latn(lectures.length)}`}
+            </T>
+          </Card>
+
+          <CourseTabs tab={tab} onChange={setTab} />
+        </View>
+
+        {/* the tab body — DataList IS the scroller (flex: 1) */}
+        <View style={{ flex: 1, paddingTop: sp[12] }}>
+          {tab === "lectures" ? (
+            <DataList
+              data={lectures}
+              renderItem={({ item, index }) => <LectureRow item={item} index={index} />}
+              keyExtractor={(l) => l.id}
+              refetch={() => full.refetch()}
+              isRefetching={full.isRefetching}
+              emptySlot={
+                <EmptyState
+                  room="lecture-hall"
+                  title="لا توجد محاضرات"
+                  message="لم تُرفع محاضرات بعد — سيضيفها الأستاذ تباعاً مع تقدّم الفصل."
+                />
+              }
+              contentPadding={{ horizontal: 20, bottom: 24 }}
+            />
+          ) : tab === "materials" ? (
+            <DataList
+              data={materials}
+              renderItem={({ item, index }) => <MaterialRow item={item} index={index} />}
+              keyExtractor={(m) => m.id}
+              refetch={() => full.refetch()}
+              isRefetching={full.isRefetching}
+              emptySlot={
+                <EmptyState
+                  room="library"
+                  title="لا توجد ملفات"
+                  message="ستظهر مواد المقرّر هنا فور رفع الأستاذ لها."
+                />
+              }
+              contentPadding={{ horizontal: 20, bottom: 24 }}
+            />
+          ) : (
+            <DataList
+              data={offeringAnnouncements}
+              renderItem={({ item, index }) => <AnnouncementRow item={item} index={index} />}
+              keyExtractor={(a) => a.id}
+              isLoading={announcements.isLoading}
+              isError={announcements.isError}
+              errorMessage={humanizeError(announcements.error)}
+              onRetry={() => announcements.refetch()}
+              refetch={() => announcements.refetch()}
+              isRefetching={announcements.isRefetching}
+              emptySlot={
+                <EmptyState
+                  room="building"
+                  title="لا توجد إعلانات"
+                  message="ستظهر إعلانات هذا المقرّر هنا فور نشرها."
+                />
+              }
+              contentPadding={{ horizontal: 20, bottom: 24 }}
+            />
+          )}
+        </View>
+
+        {actionsMounted ? (
+          <ActionSheet
+            open={actionsOpen}
+            onClose={() => setActionsOpen(false)}
+            title="إجراءات المقرّر"
+            actions={[
+              {
+                label: "مشاركة المقرّر",
+                icon: <Share2 size={18} color={p.text} />,
+                onPress: () => void shareCourse(),
+              },
+              {
+                label: "الإبلاغ عن مشكلة",
+                icon: <Flag size={18} color={p.text} />,
+                onPress: () => router.push("/report" as never),
+              },
+            ]}
+          />
+        ) : null}
+      </View>
     );
   }
 
