@@ -240,6 +240,27 @@ sleep 4
       sleep 2
     done ) || true
 
+# ── A5-53 (002-app-world-class): the memory-flat long-scroll proof.
+# The student dashboard's FlashList v2 scroller is driven through 6
+# full-screen swipes (down through the whole composition, then back),
+# and PSS is sampled before / mid / after — a list that grows rows in
+# memory shows an ascending tail; a recycled one stays flat. The three
+# numbers land in the artifact next to the scroll recording.
+if [ "$SET" = phone ]; then
+  adb shell am start -W -a android.intent.action.VIEW -d "ulara://student/dashboard" >/dev/null 2>&1
+  sleep 4
+  {
+    echo "device=$DEVICE seat=student-dashboard swipes=6+6"
+    echo "pss_before_kb=$(adb shell dumpsys meminfo ly.ulara.app | awk '/TOTAL PSS:/ {print $2; exit}')"
+    for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 400 300; sleep 1; done
+    echo "pss_mid_kb=$(adb shell dumpsys meminfo ly.ulara.app | awk '/TOTAL PSS:/ {print $2; exit}')"
+    for i in 1 2 3 4 5 6; do adb shell input swipe 540 400 540 1900 300; sleep 1; done
+    sleep 2
+    echo "pss_after_kb=$(adb shell dumpsys meminfo ly.ulara.app | awk '/TOTAL PSS:/ {print $2; exit}')"
+    echo "judgement=flat when pss_after ≈ pss_before (± 15%); an ascending tail = FINDING"
+  } > "shots/$DEVICE/mem-scroll-$DEVICE.txt"
+fi
+
 # reset the axes for hygiene
 adb shell settings put global hide_error_dialogs 0 >/dev/null 2>&1
 adb shell wm size reset >/dev/null 2>&1 || true
