@@ -48,11 +48,11 @@ derived from the *effective* theme, never the device scheme.
 
 | variant | size / line-height | face |
 |---|---|---|
-| display | 40 / 46 | Baloo Bhaijaan 2 (brand moments only) |
-| h1 | 32 / 40 | Readex Pro Bold |
-| h2 | 26 / 32 | Readex Pro SemiBold |
-| h3 | 21 / 28 | Readex Pro SemiBold |
-| h4 | 18 / 24 | Readex Pro SemiBold |
+| display | 40 / 54 | Baloo Bhaijaan 2 (brand moments only) |
+| h1 | 32 / 44 | Readex Pro Bold |
+| h2 | 26 / 36 | Readex Pro SemiBold |
+| h3 | 21 / 29 | Readex Pro SemiBold |
+| h4 | 18 / 25 | Readex Pro SemiBold |
 | bodyLg | 16 / 24 | Readex Pro Regular |
 | body | 14 / 21 | Readex Pro Regular (≥1.5 leading floor) |
 | sm | 12 / 18 | Readex Pro Regular |

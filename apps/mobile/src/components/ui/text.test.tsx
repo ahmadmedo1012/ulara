@@ -12,7 +12,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { render } from "@testing-library/react-native";
 import { Text } from "react-native";
-import { BidiText, isolateLatinRuns, wrapLineLimit } from "./text";
+import { BidiText, isolateLatinRuns, typeRungs, wrapLineLimit, type TextVariant } from "./text";
 
 type JsonNode = string | null | { props?: Record<string, unknown>; children?: unknown[] };
 
@@ -107,5 +107,12 @@ describe("BidiText", () => {
     const tree = toJSON();
     expect(stringsOf(tree!).join("")).toBe("سلام");
     expect(islandCount(tree!)).toBe(0); // nothing added by BidiText
+  });
+});
+
+describe("Arabic line-height floor (1.35 x size) holds at 100% for every rung", () => {
+  it.each(Object.keys(typeRungs) as TextVariant[])("%s leading >= 1.35 x its font size", (variant) => {
+    const { fontSize, lineHeight } = typeRungs[variant];
+    expect(lineHeight).toBeGreaterThanOrEqual(Math.floor((fontSize as number) * 1.35));
   });
 });

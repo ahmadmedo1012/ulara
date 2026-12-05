@@ -31,12 +31,14 @@ export type TextColorRole =
   | "danger"
   | "inherit";
 
-const sizes: Record<TextVariant, TextStyle> = {
-  display: { fontSize: type.display, lineHeight: 46 },
-  h1: { fontSize: type.h1, lineHeight: 40 },
-  h2: { fontSize: type.h2, lineHeight: 32 },
-  h3: { fontSize: type.h3, lineHeight: 28 },
-  h4: { fontSize: type.h4, lineHeight: 24 },
+// Arabic line-height floor: every rung's leading is >= 1.35 x its size at
+// 100% (pinned by text.test.tsx); scaleLineHeight keeps it above 100%.
+export const typeRungs: Record<TextVariant, TextStyle> = {
+  display: { fontSize: type.display, lineHeight: 54 },
+  h1: { fontSize: type.h1, lineHeight: 44 },
+  h2: { fontSize: type.h2, lineHeight: 36 },
+  h3: { fontSize: type.h3, lineHeight: 29 },
+  h4: { fontSize: type.h4, lineHeight: 25 },
   bodyLg: { fontSize: type.bodyLg, lineHeight: 24 },
   body: { fontSize: type.body, lineHeight: 21 }, // r369: 14/21 — the ≥1.5 leading floor
   sm: { fontSize: type.sm, lineHeight: 18 },
@@ -142,7 +144,7 @@ export function T({ variant = "body", color = "text", weight, align, style, ...r
           : weight === "medium"
             ? fonts.bodyMedium
             : undefined;
-  const variantStyle = scaleLineHeight(sizes[variant], fontScale);
+  const variantStyle = scaleLineHeight(typeRungs[variant], fontScale);
   const family: TextStyle = weightFamily
     ? { fontFamily: weightFamily }
     : variant === "display"
@@ -166,7 +168,7 @@ export function T({ variant = "body", color = "text", weight, align, style, ...r
 export function MonoLabel({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
   const p = usePalette();
   return (
-    <Text style={[sizes.monoSm, { fontFamily: fonts.mono, color: p.textFaint, textAlign: "left" }, style]}>
+    <Text style={[typeRungs.monoSm, { fontFamily: fonts.mono, color: p.textFaint, textAlign: "left" }, style]}>
       {children}
     </Text>
   );
