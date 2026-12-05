@@ -12,3 +12,4 @@ B never edits product code; B writes only under `docs/redesign/r395/REVIEWS/`.
 | 3e6c553a | 0c | admin (10 routes ×4) | **7.5 / 10** | NEXT: family round — chart token mapping, percent bidi, notice wrap orphan |
 | 1b3de61f | 0c | quality (10 routes ×4) | **7.0 / 10** | NEXT: family round — P1 prose-percent bidi (68%/61%), P1 dashboard dead band |
 | 53376722 | 0c | owner (13 routes ×4) | **7.5 / 10** | NEXT: family round — attention-row affordance, donut slivers, destructive-inline |
+| 1df23c94 | 0c | institution (14 routes ×4) | **7.5 / 10** | NEXT: family round — phone tab clip, date-unit bidi; cross-family bidi-helper pass |
