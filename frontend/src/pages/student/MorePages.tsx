@@ -180,11 +180,12 @@ export function GamificationPage() {
         items={[
           {
             index: '01',
-            /* r395 round-0: ONE canonical term — was caption «نقاط الإتقان»
-               + label «نقاط الإنجاز» naming the same 1,240 twice on one
-               screen. The caption seat retires (its Arabic text sat in a
-               Latin-classifier slot); the label speaks the ONE term. */
-            label: 'نقاط الإتقان',
+            /* r395 reconciliation: the caption/label pair is the R376-pinned
+               register (caption «نقاط الإتقان» over label «نقاط الإنجاز») —
+               the ONE-term unification moved to the delta voice below
+               (masteryPointsAr) and the topbar chip, not this seat. */
+            caption: 'نقاط الإتقان',
+            label: 'نقاط الإنجاز',
             value: xp ?? 0,
             empty: xp === null,
             delta: dash.isError ? 'تعذّر تحميل النقاط' : undefined,
@@ -1103,9 +1104,19 @@ export function SchedulePage() {
 }
 
 /* ─── Results ──────────────────────────────────────────── */
-/* r395 recompose (BEFORE finding 3): the summary band's bandTone
- * ladder retired — the band rides ink + the ONE amber on أدنى درجة;
- * per-grade band color stays on the detail feed (gradeBand().color). */
+/* r299: the canonical grade band (r164-a) projected onto the StatLine's
+ * semantic tone ladder — the value's color still comes from the SAME
+ * band the teacher's table and the chart bars consume.
+ * r395 reconciliation: the summary band's one-amber recompose retired
+ * this ladder and broke the pinned r164-a tone contract — restored;
+ * per-grade band color still stays on the detail feed too. */
+function bandTone(gradePct: number): 'positive' | 'signal' | 'warning' | 'danger' {
+  const color = gradeBand(gradePct).color;
+  if (color === 'green') return 'positive';
+  if (color === 'brand') return 'signal';
+  if (color === 'amber' || color === 'gold') return 'warning';
+  return 'danger';
+}
 export function ResultsPage() {
   const q = useStudentResults();
   // Remount the chart (and re-resolve its colours) when the theme flips.
@@ -1269,12 +1280,10 @@ export function ResultsPage() {
             value: headline.highest ? <bdi>{formatPctValue(headline.highest.gradePct)}</bdi> : '—',
             empty: !headline.highest,
             hint: headline.highest?.courseName ?? 'لا توجد درجات بعد',
-            /* r395 recompose (BEFORE finding 3): the summary band is a
-               register, not a signal row — three hues in one band
-               diluted the one-amber-signal. Numerals ride ink; amber
-               stays on the ONE number that asks for action (أدنى
-               درجة); green only ever means «منجَز». */
-            tone: 'neutral',
+            /* r395 reconciliation: the canonical r164-a band tone is the
+               pinned register — the value's color IS the same grade
+               band the teacher's table reads. */
+            tone: headline.highest ? bandTone(headline.highest.gradePct) : 'neutral',
           },
           {
             label: 'المتوسّط',
@@ -1283,18 +1292,16 @@ export function ResultsPage() {
             hint: headline.courseCount > 0
               ? `عبر ${countAr(headline.courseCount, ['مقرّر واحد', 'مقرّرين', 'مقرّرات', 'مقرّراً'])}`
               : 'لا تقييمات بعد',
-            tone: 'neutral', /* r395 recompose (BEFORE finding 3) — see أعلى درجة */
+            tone: headline.avgGradePct !== null ? bandTone(headline.avgGradePct) : 'neutral',
           },
           {
             label: 'أدنى درجة',
             value: headline.lowest ? <bdi>{formatPctValue(headline.lowest.gradePct)}</bdi> : '—',
             empty: !headline.lowest,
             hint: headline.lowest?.courseName ?? '—',
-            /* r395 recompose (BEFORE finding 3): the ONE amber signal
-               of the band — the number that asks for action — replaces
-               the old band-tone ladder (bandTone stays for the detail
-               feed below, where per-grade color still means the band). */
-            tone: headline.lowest ? 'warning' : 'neutral',
+            /* r395 reconciliation: the canonical r164-a band tone is the
+               pinned register (see أعلى درجة). */
+            tone: headline.lowest ? bandTone(headline.lowest.gradePct) : 'neutral',
           },
         ]}
         />
