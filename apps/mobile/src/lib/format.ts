@@ -81,18 +81,34 @@ export type NumeralsPreference = "latin" | "arabic-indic";
 
 const ARABIC_INDIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
+/* A8-06 (002-app-world-class): invisible bidi control marks must never
+ * reach rendered text through the formatter layer — the Arabic Letter
+ * Mark (U+061C), the RLM/LRM pairs (U+200F/U+200E) and the isolates
+ * (U+2066..U+2069) are SEATS the compositor owns (frac()/BidiText insert
+ * them deliberately at run boundaries), never residue inside a number.
+ * The formatters strip them symmetrically from both digit scripts. */
+const INVISIBLE_BIDI_MARKS = /[\u061C\u200E\u200F\u2066-\u2069]/g;
+
+const stripInvisibleBidiMarks = (s: string): string => s.replace(INVISIBLE_BIDI_MARKS, "");
+
 /** ٠١٢٣٤٥٦٧٨٩ → 0123 (digit-script normalization; no-op for numbers). */
 const toLatinDigits = (s: string): string =>
   s.replace(/[٠-٩]/g, (d) => String(ARABIC_INDIC_DIGITS.indexOf(d)));
 
 /** Force Western digit glyphs regardless of device locale. */
 export function latn(n: number): string {
-  return toLatinDigits(String(n));
+  return stripInvisibleBidiMarks(toLatinDigits(String(n)));
 }
 
-/** Force Arabic-Indic digit glyphs (٠١٢٣٤٥٦٧٨٩). Pure string transform. */
+/** The RAW digit-script transform — no mark stripping (used by the
+ *  compositor seats: shown()/frac() insert their OWN deliberate marks). */
+const arabicIndicRaw = (s: string): string =>
+  String(s).replace(/[0-9]/g, (d) => ARABIC_INDIC_DIGITS[Number(d)]);
+
+/** Force Arabic-Indic digit glyphs (٠١٢٣٤٥٦٧٨٩) on EXTERNAL input —
+ *  residue marks are stripped here, never on composed strings. */
 export function arabicIndic(n: number | string): string {
-  return String(n).replace(/[0-9]/g, (d) => ARABIC_INDIC_DIGITS[Number(d)]);
+  return stripInvisibleBidiMarks(arabicIndicRaw(n));
 }
 
 export interface FormatNumberOptions {
@@ -120,7 +136,7 @@ export function formatNumber(
   if (value === null || value === undefined) return "—";
   const raw = typeof value === "number" ? (Number.isNaN(value) ? null : String(value)) : value;
   if (raw === null) return "—";
-  return numerals === "arabic-indic" ? arabicIndic(raw) : toLatinDigits(raw);
+  return numerals === "arabic-indic" ? arabicIndic(raw) : stripInvisibleBidiMarks(toLatinDigits(raw));
 }
 
 /** Settings-UI options (Arabic labels that SHOW the glyphs they choose). */
@@ -188,7 +204,7 @@ export function useNumerals(): NumeralsApi {
  * for keys, ids or API params: those keep latn().
  */
 function shown(s: string): string {
-  return useNumeralsStore.getState().preference === "arabic-indic" ? arabicIndic(s) : s;
+  return useNumeralsStore.getState().preference === "arabic-indic" ? arabicIndicRaw(s) : s;
 }
 
 export function num(n: number | null | undefined, fallback = "—"): string {

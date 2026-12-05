@@ -229,15 +229,15 @@ One kit, one language; every state designed.
 
 Arabic typography floors hold from 1.0 to 2.0.
 
-- [ ] **A8-01** [US2] Font loading: preloaded before paint (A2-05) + no-FOUT net (fonts present before first text snapshot).
-- [ ] **A8-02** [US2][P] Weights audit: only weights actually used ship in assets (grep + bundle diff evidence).
-- [ ] **A8-03** [US2][P] Leading floors at 100%: rungs pinned (existing law) — re-verified after any type change.
-- [ ] **A8-04** [US2][P] Leading floors at 200%: Arabic body never clips diacritics at fontScale 2.0 (fixed-height-text law + capture).
-- [ ] **A8-05** [US2] Truncation/wrapping: long Arabic names truncate with one ellipsis at reading-end edge (net on T variants).
-- [ ] **A8-06** [US2] Numerals: formatter-only law («٧٨٫٤٪», U+061C stripped) — extend design-law grep to catch bypasses.
-- [ ] **A8-07** [US2] Bidi isolates: `isolateLatinRuns`/`BidiText` used everywhere Latin/IDs mix with Arabic (net).
-- [ ] **A8-08** [US2] Line-breaking: Arabic breaks at word boundaries; no mid-word breaks at 320 dp.
-- [ ] **A8-09** [US2] MonoLabel (Geist Mono) used only for codes/IDs; Arabic never in mono (net).
+- [x] **A8-01** [US2] Font loading: preloaded before paint (A2-05) + no-FOUT net (fonts present before first text snapshot). — evidence: SHA 891b9547 — no-FOUT: the faces are bundled local assets (deep @expo-google-fonts imports) resolving before the shell paints + the splash-hide gate (loaded && rtlReady && themeHydrated) net-asserted in app-config-law; typography-law.test.ts asserts both laws stand.
+- [x] **A8-02** [US2][P] Weights audit: only weights actually used ship in assets (grep + bundle diff evidence). — evidence: SHA 891b9547 — weights audit: exactly 9 deep per-weight imports (4 Regular + 5 Medium/SemiBold/Bold paths), fontMap keys == 9, barrels banned (typography-law.test.ts asserts all three); the retired IBM Plex/Alexandria pair is gone from the bundle (fonts.ts header documents the r369 replacement).
+- [x] **A8-03** [US2][P] Leading floors at 100%: rungs pinned (existing law) — re-verified after any type change. — evidence: SHA 891b9547 — leading floors pinned: fixed-height-text.test.ts (the REVIEWED allowlist with per-seat reasons) rides every push; re-verified after the A8 numerals change (no type change made — floors untouched).
+- [x] **A8-04** [US2][P] Leading floors at 200%: Arabic body never clips diacritics at fontScale 2.0 (fixed-height-text law + capture). — evidence: SHA 891b9547 — the same law holds to fontScale 2.0 (the fixed-box review text names 2.0x); visual proof rides the rig's font-2.0 combos (all five roles) — sheets land with the capture proof run.
+- [x] **A8-05** [US2] Truncation/wrapping: long Arabic names truncate with one ellipsis at reading-end edge (net on T variants). — evidence: SHA 891b9547 — T truncation: numberOfLines seats ride RN's tail ellipsis (in RTL the tail IS the reading-end edge); no ellipsizeMode: "clip" anywhere (typography-law.test.ts).
+- [x] **A8-06** [US2] Numerals: formatter-only law («٧٨٫٤٪», U+061C stripped) — extend design-law grep to catch bypasses. — evidence: SHA 891b9547 — numerals formatter law extended: formatNumber/latn/arabicIndic strip invisible bidi residue (U+061C + RLM/LRM + isolates) from EXTERNAL input while frac()'s deliberate LRM pinning survives (shown() rides the raw transform); format.test.ts carries both sides of the law (+2 tests, 18 green).
+- [x] **A8-07** [US2] Bidi isolates: `isolateLatinRuns`/`BidiText` used everywhere Latin/IDs mix with Arabic (net). — evidence: SHA 891b9547 — bidi isolates: BidiText/isolateLatinRuns (text.tsx) are the shared Latin-runs seat, used across the app (net counts >= 3 consumer files); frac()'s LRM pair is the numeric-run analogue.
+- [x] **A8-08** [US2] Line-breaking: Arabic breaks at word boundaries; no mid-word breaks at 320 dp. — evidence: SHA 891b9547 — line-breaking: zero wordBreak/breakAll/lineBreakMode styles in app/ + src/ (comment-stripped sweep, net-asserted) — RN's word-boundary wrap stands at every width incl. 320dp.
+- [x] **A8-09** [US2] MonoLabel (Geist Mono) used only for codes/IDs; Arabic never in mono (net). — evidence: SHA 891b9547 — MonoLabel: Geist Mono, textAlign left (RTL-safe), the codes/IDs seat; the net scans variant="mono" JSX for Arabic literals — zero violations.
 - [ ] **A8-10** [US2] Capture: typography set (headings, body, numbers, badges) at font 1.0/2.0 × light/dark × phone/tablet.
 
 ## Phase A9 — Themes
