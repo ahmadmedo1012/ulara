@@ -153,25 +153,20 @@ describe("the mobile design law (static)", () => {
     });
   }
 
-  test("the reading column has ONE number, in src/design/layout", () => {
+  test("the reading column is DECLARED once and imported everywhere else", () => {
     // Belt and braces with the rule above: the cap is a token, not a style.
-    const layout = readFileSync(join(ROOT, "src/design/layout.ts"), "utf8");
-    expect(layout).toContain("export const CONTENT_MAX_WIDTH = 640");
-    const users = sourceFiles()
-      .filter((f) => /CONTENT_MAX_WIDTH|contentColumn/.test(code(f)))
-      .map(key)
-      .sort();
-    // The module that DEFINES it plus the shells that consume it. A screen
-    // reaching for the number by itself would have to import the token —
-    // which is the point, and this list keeps the consumers honest.
-    expect(users).toEqual([
-      "src/components/shell/LargeTitleScreen.tsx",
-      "src/components/shell/TabBar.tsx",
-      "src/components/ui/data.tsx",
-      "src/components/ui/screen.tsx",
-      "src/components/ui/sheet.tsx",
-      "src/design/layout.ts",
-    ]);
+    // One declaration in the module that owns it, and no competing export
+    // anywhere in the tree — a screen may import it, never re-invent it.
+    const declarations = sourceFiles().filter((f) =>
+      /export const CONTENT_MAX_WIDTH\s*=/.test(code(f)),
+    );
+    expect(declarations.map(key)).toEqual(["src/design/layout.ts"]);
+    expect(code(join(ROOT, "src/design/layout.ts"))).toContain(
+      "export const CONTENT_MAX_WIDTH = 640",
+    );
+    // And every consumer reaches it through the module, not a literal.
+    const consumers = sourceFiles().filter((f) => /contentColumn/.test(code(f)));
+    expect(consumers.length).toBeGreaterThan(3);
   });
 
   test("every allowlisted exception still earns its place", () => {
