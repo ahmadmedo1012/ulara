@@ -349,7 +349,7 @@
    belt itself stays polish.css v22's. */
 @media print {
   body.ulara-print-doc-open #root {
-    display: none !important;
+    display: none;
   }
 
   .print-doc-host {

@@ -171,7 +171,9 @@ export function bidiProse(text: string): string {
   /* Depth-aware: never touch text already riding inside an FSI…PDI
      isolate (own output stays stable — the idempotence the callers'
      re-renders rely on). */
-  const NUM = /\d+(?:[.,]\d+)?(?:\s*(?:[\u066A%+\-/]|\u2264|\u2265|>|<))*(?:\s*\d+(?:[.,]\d+)?)*/g;
+  /* A digit run glued to a Latin letter is part of a code (CS101, A2):
+     isolating it would split the token, so it is left as written. */
+  const NUM = /(?<![A-Za-z0-9])\d+(?:[.,]\d+)?(?:\s*(?:[\u066A%+\-/]|\u2264|\u2265|>|<))*(?:\s*\d+(?:[.,]\d+)?)*/g;
   let depth = 0;
   return text
     .split(/([\u2068\u2069])/)

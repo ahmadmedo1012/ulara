@@ -34,8 +34,15 @@
  * grid var(--chart-grid), text var(--chart-text) — light/dark
  * parity is the cascade's job, not this file's.
  */
-import { useEffect, useRef, useState, type ReactNode, type SVGProps } from 'react';
+import type { ReactNode, SVGProps } from 'react';
 import { ChartFrame } from './ChartFrame';
+import { useChartBox } from './useChartBox';
+import {
+  stripSharedLead,
+  wrap2,
+  PAD_TOP,
+  GRID_ROWS,
+} from './chartGeometry';
 import '../../styles/charts/ul-chart.css';
 
 type ULChartDatum = {
@@ -64,57 +71,6 @@ type ULChartProps = {
   bare?: boolean;
 };
 
-/* axis labels are ellipsised to their band in the drawing only; the
-   full text lives in the sr data table */
-/* a first word every label shares ("كلية …") carries no information on
-   the axis: the drawing drops it, the sr table keeps it whole */
-function stripSharedLead(labels: string[]): string[] {
-  if (labels.length < 2) return labels;
-  const lead = labels[0]?.split(' ')[0] ?? '';
-  if (!lead || !labels.every((l) => l.startsWith(`${lead} `) && l.length > lead.length + 1)) return labels;
-  return labels.map((l) => l.slice(lead.length + 1));
-}
-
-/* greedy word wrap into at most two lines of `max` chars; the second
-   line is ellipsised when it still overflows */
-function wrap2(t: string, max: number): string[] {
-  if (t.length <= max) return [t];
-  const words = t.split(' ');
-  let first = '';
-  let i = 0;
-  while (i < words.length && `${first} ${words[i]}`.trim().length <= max) {
-    first = `${first} ${words[i]}`.trim();
-    i += 1;
-  }
-  if (!first) return [clipTo(t, max)];
-  return [first, clipTo(words.slice(i).join(' '), max)];
-}
-
-const clipTo = (t: string, max: number): string => (t.length > max ? `${t.slice(0, Math.max(max - 1, 1))}…` : t);
-
-/* the drawing space: the viewBox WIDTH follows the figure's measured
-   width (so type stays 1:1 with the page at 320 and at 1920), the
-   height follows from it. 560 is the pre-measure / SSR / jsdom width. */
-const VB_W_DEFAULT = 560;
-const VB_W_MIN = 260;
-const VB_W_MAX = 720;
-const PAD_X_WIDE = 44;
-const PAD_X_NARROW = 30; /* below 400px the axis captions tuck in */
-const PAD_TOP = 24;
-const PAD_BOTTOM = 44;
-const GRID_ROWS = 4;
-const vbHeight = (w: number): number => Math.round(Math.min(320, Math.max(220, w * 0.54)));
-
-/** Round the axis ceiling up to a calm 1/2/5 × 10^n rung. */
-function niceCeiling(max: number): number {
-  if (max <= 0) return 1;
-  const exp = Math.floor(Math.log10(max));
-  const base = 10 ** exp;
-  const mant = max / base;
-  const step = mant <= 1 ? 1 : mant <= 2 ? 2 : mant <= 5 ? 5 : 10;
-  return step * base;
-}
-
 export function ULChart({
   data,
   title,
@@ -125,27 +81,7 @@ export function ULChart({
   values: showValues = false,
   bare = false,
 }: ULChartProps): JSX.Element {
-  const figRef = useRef<HTMLElement | null>(null);
-  const [measured, setMeasured] = useState(VB_W_DEFAULT);
-  useEffect(() => {
-    const el = figRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(() => {
-      const cs = getComputedStyle(el);
-      const inner = el.clientWidth - parseFloat(cs.paddingInlineStart || '0') - parseFloat(cs.paddingInlineEnd || '0');
-      if (inner > 0) setMeasured(Math.round(Math.min(VB_W_MAX, Math.max(VB_W_MIN, inner))));
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  const VB_W = measured;
-  const VB_H = vbHeight(VB_W);
-  const PAD_X = VB_W < 400 ? PAD_X_NARROW : PAD_X_WIDE;
-  const rtl = (dir ?? (typeof document === 'undefined' ? 'rtl' : document.documentElement.dir || 'rtl')) !== 'ltr';
-
-  const max = niceCeiling(Math.max(...data.map((d) => d.value), 0));
-  const plotW = VB_W - PAD_X * 2;
-  const plotH = VB_H - PAD_TOP - PAD_BOTTOM;
+  const { figRef, VB_W, VB_H, PAD_X, rtl, max, plotW, plotH } = useChartBox(dir, data);
   const bandW = plotW / Math.max(data.length, 1);
   const barW = Math.min(bandW * 0.52, 46);
   const radius = Math.min(6, barW / 4);

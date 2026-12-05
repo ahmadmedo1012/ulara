@@ -17,7 +17,7 @@
 import { ChartSkeleton, EmptyState, ErrorState } from '../primitives/States';
 import '../../styles/charts/ul-chart.css';
 
-export type ChartStateKind = 'loading' | 'empty' | 'error';
+type ChartStateKind = 'loading' | 'empty' | 'error';
 
 export type ChartStateProps = {
   /** Which non-data seat to render. */

@@ -33,7 +33,7 @@ export function wrap2(t: string, max: number): string[] {
   return [first, clipTo(words.slice(i).join(' '), max)];
 }
 
-export const clipTo = (t: string, max: number): string =>
+const clipTo = (t: string, max: number): string =>
   t.length > max ? `${t.slice(0, Math.max(max - 1, 1))}…` : t;
 
 /** A first word every label shares («كلية …») carries no information

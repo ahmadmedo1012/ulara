@@ -28,22 +28,14 @@
  * · Chart.js + chartTheme — interactive/multi-series canvases where
  *   tooltips across many datasets earn the weight.
  */
-import { useEffect, useRef, useState } from 'react';
 import { ChartFrame } from './ChartFrame';
+import { useChartBox } from './useChartBox';
 import { formatNum } from '../../utils/numbers';
 import {
-  niceCeiling,
   stripSharedLead,
   wrap2,
-  VB_W_DEFAULT,
-  VB_W_MIN,
-  VB_W_MAX,
-  PAD_X_WIDE,
-  PAD_X_NARROW,
   PAD_TOP,
-  PAD_BOTTOM,
   GRID_ROWS,
-  vbHeight,
 } from './chartGeometry';
 import '../../styles/charts/ul-chart.css';
 
@@ -83,28 +75,7 @@ export function ULLineChart({
   bare = false,
   valueUnit = 'القيمة',
 }: ULLineChartProps): JSX.Element {
-  const figRef = useRef<HTMLElement | null>(null);
-  const [measured, setMeasured] = useState(VB_W_DEFAULT);
-  useEffect(() => {
-    const el = figRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(() => {
-      const cs = getComputedStyle(el);
-      const inner =
-        el.clientWidth - parseFloat(cs.paddingInlineStart || '0') - parseFloat(cs.paddingInlineEnd || '0');
-      if (inner > 0) setMeasured(Math.round(Math.min(VB_W_MAX, Math.max(VB_W_MIN, inner))));
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  const VB_W = measured;
-  const VB_H = vbHeight(VB_W);
-  const PAD_X = VB_W < 400 ? PAD_X_NARROW : PAD_X_WIDE;
-  const rtl = (dir ?? (typeof document === 'undefined' ? 'rtl' : document.documentElement.dir || 'rtl')) !== 'ltr';
-
-  const max = niceCeiling(Math.max(...data.map((d) => d.value), 0));
-  const plotW = VB_W - PAD_X * 2;
-  const plotH = VB_H - PAD_TOP - PAD_BOTTOM;
+  const { figRef, VB_W, VB_H, PAD_X, rtl, max, plotW, plotH } = useChartBox(dir, data);
   const step = data.length > 1 ? plotW / (data.length - 1) : 0;
   const xAt = (i: number): number => {
     const off = i * step;

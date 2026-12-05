@@ -14,5 +14,4 @@ export { ChartFrame } from './ChartFrame';
 export { ULChart } from './ULChart';
 export { ULLineChart } from './ULLineChart';
 export { ULDonut } from './ULDonut';
-export { ChartState, type ChartStateKind } from './ChartState';
-export { niceCeiling } from './chartGeometry';
+export { ChartState } from './ChartState';

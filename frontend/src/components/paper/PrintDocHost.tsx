@@ -19,13 +19,13 @@ import { X, Printer } from 'lucide-react';
 import { Icon } from '../Icon';
 import '../../styles/paper/print-docs.css';
 
-export const PRINT_DOC_BODY_CLASS = 'ulara-print-doc-open';
+const PRINT_DOC_BODY_CLASS = 'ulara-print-doc-open';
 
-export function openPrintDoc(): void {
+function openPrintDoc(): void {
   document.body.classList.add(PRINT_DOC_BODY_CLASS);
 }
 
-export function closePrintDoc(): void {
+function closePrintDoc(): void {
   document.body.classList.remove(PRINT_DOC_BODY_CLASS);
 }
 

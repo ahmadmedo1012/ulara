@@ -10,14 +10,14 @@
 import { formatDateAr } from '../../lib/format';
 import { formatPctValue } from '../../utils/numbers';
 
-export type TranscriptRow = {
+type TranscriptRow = {
   courseCode: string;
   courseName: string;
   term: string;
   gradePct: number | null;
 };
 
-export type TranscriptDocData = {
+type TranscriptDocData = {
   recipient: string;
   institution: string;
   rows: TranscriptRow[];

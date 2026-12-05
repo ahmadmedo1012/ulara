@@ -17,7 +17,7 @@
 import { formatDateAr, arUnit } from '../../lib/format';
 import { AcademicSeal } from '../../lib/illustrations/seals';
 
-export type CertificateDocData = {
+type CertificateDocData = {
   /** Recipient display name (real record). */
   recipient: string;
   /** Track/course title as recorded. */

@@ -8,7 +8,7 @@
  */
 import { formatDateAr } from '../../lib/format';
 
-export type ScheduleSlotDoc = {
+type ScheduleSlotDoc = {
   /** «08:00 — 09:30» as the record carries it. */
   time: string;
   startTime: string;
@@ -17,7 +17,7 @@ export type ScheduleSlotDoc = {
   teacher: string;
 };
 
-export type ScheduleDocData = {
+type ScheduleDocData = {
   recipient: string;
   institution: string;
   /** Day name → its slots, in day order (الأحد first, RTL). */
