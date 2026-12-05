@@ -343,7 +343,7 @@
        consumers; layout speaks --content-max-w + --sp-*) */
 
     /* ─── Composition ───────────────────────────────────────────── */
-    --card-padding: 24px;
+    --card-padding: var(--sp-6);
     --page-gutter:  48px;
     --page-gutter-mobile: 20px;
     /* (r148-d: --section-gap deleted with the canon; --sp-12 stays a

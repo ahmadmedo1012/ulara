@@ -28,11 +28,13 @@
  * the r369 cleanup batch (see docs/redesign/r369/LEDGER.md).
  */
 import { Navigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useThemeSync } from '../components/layout/ThemeToggle';
 import { useAuthStore } from '../stores/auth.store';
 import { shouldPlayIntro, introEnvironment } from '../lib/motion/introGate';
 import { loaderOrchestrator } from '../lib/loaderOrchestrator';
+
+const ExperienceShell = lazy(() => import('../components/landing/experience/ExperienceShell'));
 import {
   CarouselBand,
   CtaBand,
@@ -184,9 +186,39 @@ export default function LandingPage() {
     return () => document.body.classList.remove('w369-active');
   }, []);
 
+  const [expActive, setExpActive] = useState(false);
+
+  /* Progressive enhancement: mount The Ulara Experience after first paint + idle
+   * unless ?mode=doc or user explicitly skipped to the semantic document. */
+  useEffect(() => {
+    if (redirectHome || typeof window === 'undefined') return undefined;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'doc') return undefined;
+      if (sessionStorage.getItem('ulara-exp-skip') === '1') return undefined;
+    } catch { /* ignore */ }
+    const id = window.setTimeout(() => setExpActive(true), 60);
+    return () => window.clearTimeout(id);
+  }, [redirectHome]);
+
   if (redirectHome) return <Navigate to={redirectHome} replace />;
 
   const year = new Date().getFullYear();
+
+  if (expActive) {
+    return (
+      <Suspense fallback={<div className="w369" aria-busy="true" />}>
+        <ExperienceShell
+          onExitToDocument={() => {
+            try {
+              sessionStorage.setItem('ulara-exp-skip', '1');
+            } catch { /* ignore */ }
+            setExpActive(false);
+          }}
+        />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="w369">
