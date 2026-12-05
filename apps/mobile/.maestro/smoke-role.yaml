@@ -176,7 +176,7 @@ appId: ly.ulara.app
 #      QUALITY → «لوحة الجودة»; OWNER → «لوحة التحكم الرئيسية»)
 - extendedWaitUntil:
     visible:
-      text: "${ROLE == 'STUDENT' ? 'أرقامك هذا الفصل' : ROLE == 'TEACHER' ? 'لوحة الأستاذ' : ROLE == 'ADMIN' ? 'لوحة إدارة المؤسسة' : ROLE == 'QUALITY' ? 'لوحة الجودة' : 'لوحة التحكم'}"
+      text: "${ROLE == 'STUDENT' ? '^صباح الخير|^مساء' : ROLE == 'TEACHER' ? 'لوحة الأستاذ' : ROLE == 'ADMIN' ? 'لوحة إدارة المؤسسة' : ROLE == 'QUALITY' ? 'لوحة الجودة' : 'لوحة التحكم'}"
     timeout: 45000
 # D13 evidence: one screenshot of the role's dashboard, uploaded with the
 # forensics artifact (DASH-<ROLE>.png) so overlap and crowding are

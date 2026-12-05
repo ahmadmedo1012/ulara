@@ -20,6 +20,12 @@ appId: ly.ulara.app
     optional: true
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل"      # the student dashboard's always-rendered SectionBar
+      # 002-app-world-class (A0 finding): the student home's ONE heading
+      # is the time-based greeting LargeTitle («صباح الخير، …» /
+      # «مساء النور، …» / «مساء الخير، …») — «أرقامك هذا الفصل» moved
+      # into a virtualized SectionBar that Maestro's hierarchy cannot
+      # see when off-screen (baseline run 47545940771 evidence). The
+      # text property IS the regex channel: any greeting variant.
+      text: "^صباح الخير|^مساء"      # the student dashboard's always-rendered SectionBar
     timeout: 60000
 - takeScreenshot: "HOME-${SHOT}"

@@ -25,7 +25,7 @@
 
 ## Hard rules digest (full law: `specs/002-app-world-class/constitution-addendum.md`)
 
-- Untouchable: `backend/**`, `api/**`, `apps/mobile/src/api/**`, `frontend/**`, auth/session-refresh/offline-queue/secure-store behaviour + tests, shared `design-tokens.json` (consume as-is), tags/releases (`latest`, `sidestore-latest`, `builds-ledger`, `v1.0.0`), 4 `ANDROID_*` secrets' use, `heron-identity`.
+- Untouchable: `backend/**`, `api/**`, `apps/mobile/src/api/**`, `frontend/**`, auth/session-refresh/offline-queue/secure-store behaviour + tests, shared `design-tokens.json` (consume as-is), tags/releases (`latest`, `sidestore-latest`, `builds-ledger`, `v1.0.0`), 4 `ANDROID_*` secrets' use, and the protected identity branch (named only in the lane brief — never in tree content).
 - `android-apk.yml`: `lane=qa` ONLY. No EAS. No publish. No merges to main. One PR: `app/world-class → main`.
 - Identity law + zero-trace (`bash scripts/brand/zero-trace.sh` before push). Tests/gates are law — never loosen.
 - Tokens for CI access come from the SESSION environment only; never written into any file, commit, or log.

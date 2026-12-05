@@ -43,7 +43,13 @@ appId: ly.ulara.app
 # THE contract: still authenticated, still on the student dashboard.
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل"
+      # 002-app-world-class (A0 finding): the student home's ONE heading
+      # is the time-based greeting LargeTitle («صباح الخير، …» /
+      # «مساء النور، …» / «مساء الخير، …») — «أرقامك هذا الفصل» moved
+      # into a virtualized SectionBar that Maestro's hierarchy cannot
+      # see when off-screen (baseline run 47545940771 evidence). The
+      # text property IS the regex channel: any greeting variant.
+      text: "^صباح الخير|^مساء"
     # run #16's forensics: the round-1 screenshot (taken SECONDS after
     # the assert failed) shows the dashboard FULLY RECOVERED — the
     # session survived, the app's own recovery lagged the window (the
