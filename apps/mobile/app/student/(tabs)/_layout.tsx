@@ -1,5 +1,8 @@
+import { I18nManager } from "react-native";
 import { Tabs } from "expo-router";
 import { RoleTabBar } from "@/components/shell/TabBar";
+import { RoleSideRail, railPosition, shellFor } from "@/components/shell/SideRail";
+import { useLayoutClass } from "@/design/layout";
 import { ROLE_TABS } from "@/components/shell/roleTabs";
 import { useImmersiveTabBar } from "@/components/shell/immersive";
 import { usePalette } from "@/design/theme";
@@ -30,11 +33,20 @@ import { usePalette } from "@/design/theme";
 export default function StudentTabsLayout() {
   const p = usePalette();
   const immersiveHidden = useImmersiveTabBar();
+  // Expanded windows (tablets) get the side rail; phones keep the bottom bar.
+  const shell = shellFor(useLayoutClass());
   return (
     <Tabs
-      tabBar={(props) => <RoleTabBar {...props} role="STUDENT" hidden={immersiveHidden} />}
+      tabBar={(props) =>
+        shell === "rail" ? (
+          <RoleSideRail {...props} role="STUDENT" hidden={immersiveHidden} />
+        ) : (
+          <RoleTabBar {...props} role="STUDENT" hidden={immersiveHidden} />
+        )
+      }
       screenOptions={{
         headerShown: false,
+        tabBarPosition: railPosition(shell, I18nManager.isRTL),
         lazy: true,
         animation: "fade",
         sceneStyle: { backgroundColor: p.bg },

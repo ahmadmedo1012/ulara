@@ -209,7 +209,7 @@ frame that has not measured is `compact`, never a tablet.
 `src/test/design-law.test.ts` holds the single declaration: a second
 `CONTENT_MAX_WIDTH` export, or a raw `maxWidth: 640`, fails CI.
 
-A width-class **side rail** and **master–detail panes** remain proposals
+A width-class **side rail** (shipped in phase APP: `expanded` windows, >= 840 dp, get `RoleSideRail` on the start edge through the navigator's `tabBarPosition`; compact and medium keep the bottom bar). **Master–detail panes** remain a proposal
 (`r396/PROPOSALS.md`): they need a router-level layout switch (the bar is
 mounted by the navigator's `tabBar` slot), not a style tweak, and none of it
 can be verified from a sandbox with no emulator.
