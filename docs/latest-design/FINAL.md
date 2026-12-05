@@ -69,4 +69,4 @@ Do not merge until the owner approves — merge order is the owner's.
 - Pixel impact: `docs/latest-design/PIXEL-IMPACT.md`.
 - Law additions: `docs/latest-design/DESIGN-ADDENDUM.md`.
 - Skill records: `docs/latest-design/skills/*.md` (82 files).
-- PR: `https://github.com/ahmadmedo1012/ulara/pulls` — the open `latest-design → main` PR.
+- PR: **https://github.com/ahmadmedo1012/ulara/pull/102** (`latest-design → main`, ready, not merged).
