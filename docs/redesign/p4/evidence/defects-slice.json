@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T18:35:29.694Z",
+ "generatedAt": "2026-12-05T20:32:12.388Z",
  "base": "http://localhost:4173",
  "mode": "slice",
  "lane": "slice",
@@ -524,15 +524,15 @@
    "theme": "light",
    "detector": "DENSITY_CROWDING",
    "severity": "P2",
-   "detail": "content: 23.3 text/viewport · 111 elements/screen · gap 7px (text 23.3/viewport ≥ 22; elements 110.8/screen ≥ 70)",
+   "detail": "content: 23.3 text/viewport · 110 elements/screen · gap 7px (text 23.3/viewport ≥ 22; elements 110.0/screen ≥ 70)",
    "container": "content",
    "screens": 1.2,
-   "elementsPerScreen": 111,
+   "elementsPerScreen": 110,
    "textBlocksPerViewport": 23.3,
    "minGapPx": 7,
    "crowdedReasons": [
     "text 23.3/viewport ≥ 22",
-    "elements 110.8/screen ≥ 70"
+    "elements 110.0/screen ≥ 70"
    ]
   },
   {

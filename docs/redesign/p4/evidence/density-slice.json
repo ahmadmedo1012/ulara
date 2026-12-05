@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T18:35:29.695Z",
+ "generatedAt": "2026-12-05T20:32:12.389Z",
  "base": "http://localhost:4173",
  "mode": "slice",
  "lane": "slice",
@@ -318,12 +318,12 @@
    "theme": "light",
    "container": "content",
    "screens": 2.01,
-   "elementCountTotal": 133,
+   "elementCountTotal": 132,
    "textBlockCountTotal": 28,
    "elementsPerScreen": 66,
    "textBlocksPerViewport": 13.9,
    "minGapPx": 7,
-   "textBlocksFirstScreen": 20,
+   "textBlocksFirstScreen": 19,
    "crowded": false,
    "crowdedReasons": []
   },
@@ -530,12 +530,12 @@
    "theme": "light",
    "container": "content",
    "screens": 2.01,
-   "elementCountTotal": 133,
+   "elementCountTotal": 132,
    "textBlockCountTotal": 28,
    "elementsPerScreen": 66,
    "textBlocksPerViewport": 13.9,
    "minGapPx": 7,
-   "textBlocksFirstScreen": 20,
+   "textBlocksFirstScreen": 19,
    "crowded": false,
    "crowdedReasons": []
   },
@@ -564,16 +564,16 @@
    "theme": "light",
    "container": "content",
    "screens": 1.2,
-   "elementCountTotal": 133,
+   "elementCountTotal": 132,
    "textBlockCountTotal": 28,
-   "elementsPerScreen": 111,
+   "elementsPerScreen": 110,
    "textBlocksPerViewport": 23.3,
    "minGapPx": 7,
    "textBlocksFirstScreen": 26,
    "crowded": true,
    "crowdedReasons": [
     "text 23.3/viewport ≥ 22",
-    "elements 110.8/screen ≥ 70"
+    "elements 110.0/screen ≥ 70"
    ]
   },
   {
