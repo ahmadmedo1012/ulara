@@ -30,3 +30,7 @@ payment|student/payment
 messages|student/messages
 achievements|achievements
 settings|settings
+online-exams|student/online-exams
+labs|student/labs
+research|student/research
+map|student/map

@@ -88,7 +88,7 @@ case "$SET" in
   phone)
     bash "$CAP/capture-combo.sh" "$DEVICE"           light 1.0 portrait  STUDENT,TEACHER,ADMIN,QUALITY,OWNER
     bash "$CAP/capture-combo.sh" "$DEVICE-dark"      dark  1.0 portrait  STUDENT,TEACHER,OWNER
-    bash "$CAP/capture-combo.sh" "$DEVICE-font2"     light 2.0 portrait  STUDENT,TEACHER
+    bash "$CAP/capture-combo.sh" "$DEVICE-font2"     light 2.0 portrait  STUDENT,TEACHER,ADMIN,QUALITY,OWNER
     # landscape with ALL five roles — the side rail (>= 840 dp) mounts in
     # every role layout and only landscape reaches `expanded`
     bash "$CAP/capture-combo.sh" "$DEVICE-landscape" light 1.0 landscape STUDENT,TEACHER,ADMIN,QUALITY,OWNER
@@ -141,6 +141,30 @@ case "$SET" in
     bash "$CAP/capture-combo.sh" "$DEVICE" light 1.0 portrait STUDENT,TEACHER,OWNER
     ;;
 esac
+
+# ── 002-app-world-class A1-18/A1-19: offline + slow-network legs ──────
+# The OWNER session persists from the combo legs (the landscape combo
+# ends on OWNER). The offline leg proves the honest offline banner/state
+# on real screens with networking actually OFF; the slow leg proves the
+# cold start under a throttled link (edge). Every axis is restored.
+if [ "$SET" = "phone" ]; then
+  adb shell svc wifi disable >/dev/null 2>&1 || true
+  adb shell svc data disable >/dev/null 2>&1 || true
+  sleep 3
+  bash "$CAP/capture-deeplinks.sh" OFFLINE "$DEVICE-offline" || true
+  adb shell svc wifi enable >/dev/null 2>&1 || true
+  adb shell svc data enable >/dev/null 2>&1 || true
+  sleep 3
+
+  adb emu network speed edge >/dev/null 2>&1 || true
+  sleep 2
+  adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true
+  sleep 1
+  adb shell am start -W -n ly.ulara.app/.MainActivity > "shots/$DEVICE/cold-start-$DEVICE-slow-network.txt" 2>&1 || true
+  sleep 3
+  adb exec-out screencap -p > "shots/$DEVICE-offline/cold-start-slow-network.png" 2>/dev/null || true
+  adb emu network speed full >/dev/null 2>&1 || true
+fi
 
 # one scroll recording on the student dashboard (motion evidence)
 adb shell am start -W -a android.intent.action.VIEW -d "ulara://student/dashboard" >/dev/null 2>&1

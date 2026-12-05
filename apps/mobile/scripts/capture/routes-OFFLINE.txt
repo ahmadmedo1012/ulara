@@ -1,0 +1,8 @@
+# 002-app-world-class A1-18 — OFFLINE leg routes (OWNER session;
+# networking is OFF — proves the honest offline banner/state)
+# format: NAME|route-path
+dashboard|owner/dashboard
+users|owner/users
+realtime|owner/realtime
+alerts|owner/alerts
+activity|owner/activity

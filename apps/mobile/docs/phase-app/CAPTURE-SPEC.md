@@ -1,5 +1,11 @@
 # Capture rig: what exists and what to capture for the owner design review
 
+> **002-app-world-class update (2026-12-06, A1-16…A1-21)** — the numbers and legs below are current:
+> - Route lists grew: **PUBLIC 31, STUDENT 36, TEACHER 19, ADMIN 13, OWNER 29, QUALITY 10 = 138 static entries** (+ a new `routes-OFFLINE.txt`, 5 entries) covering the whole 134-route tree except `dev-gallery` (dev-guarded), the `(root)` facade alias, `document/[filename]` and `vision/[slug]` (no seeded entity — honest skip, logged in `apps/mobile/docs/world-class/PHASES.md`).
+> - Detail sweeps are **role-conditional** in `capture-deeplinks.sh`: PUBLIC resolves college/competition/training-track/lesson ids; STUDENT keeps course/lecture/exam-template; TEACHER adds students-offering and exams-template; ADMIN/QUALITY/OWNER resolve the institutional workspace details (person, council + meeting, program, facility, research paper, appointment) plus admin/permissions/<userId> (ADMIN) and owner/institutions/ulara-demo (OWNER). Ids come from the leg's seeded DB; missing tables skip honestly.
+> - New legs on the phone device: **offline leg** (wifi+data OFF, OWNER routes sweep → honest offline banners, restored after), **slow-network leg** (`adb emu network speed edge`, cold-start timing saved to `cold-start-<device>-slow-network.txt` + a screenshot, then `full` restored), and **font-2.0 now covers ALL five roles** (long-Arabic coverage for the thin groups).
+> - Installs in the rig are lockfile-exact (`npm ci` incl. `tools/`).
+
 ## Rig that exists (checked in the repo, not proposed)
 - `.github/workflows/mobile-capture-r366.yml`: builds one release APK, runs a KVM emulator matrix (`quick` = pixel_5 + pixel_tablet, `full` adds pixel_6_pro), each leg with a seeded local backend, and drives the APK through `ulara://` deep links. iOS simulator leg is opt-in (`include_ios`, hits the live API).
 - `apps/mobile/scripts/capture/`: `capture-combo.sh <TAG> <light|dark> <font> <portrait|landscape> <ROLES>` plus route lists. Route counts: PUBLIC 17, STUDENT 28, TEACHER 17, ADMIN 11, OWNER 26, QUALITY 8 = 107 routes, plus 3 student detail screens (course, lecture, exam template) when ids exist.
