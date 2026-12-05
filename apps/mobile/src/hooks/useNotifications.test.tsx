@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import * as hooks from "./useNotifications";
 import { useMarkRead, safeDeepLink } from "./useNotifications";
 
 const mockPatch = jest.fn();
@@ -46,5 +47,12 @@ describe("safeDeepLink", () => {
     expect(safeDeepLink("//evil.example")).toBeNull();
     expect(safeDeepLink("https://evil.example")).toBeNull();
     expect(safeDeepLink(null)).toBeNull();
+  });
+});
+
+describe("module surface", () => {
+  // Dead exports rot (and once hid a wrong route). Every export here has an importer in app/ or src/.
+  it("exports exactly the used names", () => {
+    expect(Object.keys(hooks).sort()).toEqual(["safeDeepLink", "useMarkAllRead", "useMarkRead", "useUnreadCount"]);
   });
 });

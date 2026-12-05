@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { del, get, patch, post } from "@/api/client";
-import type { AppNotification, Message, Paginated } from "@/api/types";
+import { get, patch, post } from "@/api/client";
+import type { AppNotification, Paginated } from "@/api/types";
 import { clearPushBadge } from "@/lib/push";
 import { toast } from "@/components/ui/toast";
 import { humanizeError } from "@/lib/errors";
@@ -10,8 +10,6 @@ import { humanizeError } from "@/lib/errors";
  * rides on top when available (src/lib/push.tsx — needs an Expo push
  * project id); the badge clears when the inbox reaches fully-read.
  */
-
-export const NOTIFICATIONS_FEED_LIMIT = 30;
 
 export function useUnreadCount(enabled = true) {
   return useQuery({
@@ -23,14 +21,6 @@ export function useUnreadCount(enabled = true) {
     },
     staleTime: 60_000,
     refetchInterval: 60_000,
-  });
-}
-
-export function useNotifications(page = 1, limit = NOTIFICATIONS_FEED_LIMIT, q?: string) {
-  return useQuery({
-    queryKey: ["notifications", "feed", page, limit, q ?? null],
-    queryFn: () => get<Paginated<AppNotification>>("/notifications", { page, limit, q }),
-    placeholderData: (prev) => prev,
   });
 }
 
@@ -75,43 +65,4 @@ export function safeDeepLink(link: string | null | undefined): string | null {
   if (!link) return null;
   if (!link.startsWith("/") || link.startsWith("//")) return null;
   return link;
-}
-
-export function useMessages(page = 1, limit = 30) {
-  return useQuery({
-    queryKey: ["messages", page],
-    queryFn: () => get<Paginated<Message>>("/me/messages", { page, limit }),
-    placeholderData: (prev) => prev,
-  });
-}
-
-export function useSendMessage() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (payload: { toUserId: string; body: string }) => post<Message>("/me/messages", payload),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["messages"] });
-      qc.invalidateQueries({ queryKey: ["notifications"] });
-    },
-  });
-}
-
-export function useMarkAllMessagesRead() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: () => post("/me/messages/read-all"),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["messages"] });
-    },
-  });
-}
-
-export function useDeleteConversation() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (messageId: string) => del(`/me/messages/${messageId}`),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["messages"] });
-    },
-  });
 }
