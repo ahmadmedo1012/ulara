@@ -100,6 +100,19 @@ if [ "$SET" = phone ]; then
   sleep 2
 fi
 
+# A9-04 (002-app-world-class): the OS increased-contrast pass — the
+# accessibility "high contrast text" setting on, the PUBLIC set (auth
+# family + shared surfaces) re-shot; hairlines and text must stay visible
+# (no invisible seats at the OS contrast boost). Phone leg only; the
+# setting is restored immediately after.
+if [ "$SET" = phone ]; then
+  adb shell settings put secure high_text_contrast_enabled 1 >/dev/null 2>&1 || true
+  sleep 2
+  bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE-contrast" || true
+  adb shell settings put secure high_text_contrast_enabled 0 >/dev/null 2>&1 || true
+  sleep 2
+fi
+
 # r383: reanimated `entering=` content (the tour's title/body in
 # onboarding.tsx) freezes at opacity 0 while animator_duration_scale is 0
 # — restore it before the journeys so post-login screens actually render

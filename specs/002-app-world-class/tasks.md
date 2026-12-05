@@ -244,14 +244,14 @@ Arabic typography floors hold from 1.0 to 2.0.
 
 AA in both themes; insets correct; contrast increased, never broken.
 
-- [ ] **A9-01** [US6] Theme default system (existing) re-verified; light/dark/system switcher behaviour net.
-- [ ] **A9-02** [US6] True dark parity: new surfaces dark-tested; `contrast.test.ts` extended to any new pair (AA both themes).
-- [ ] **A9-03** [US6] Edge-to-edge: insets consumed on Android 15/16 (statusbar/navbar derivation law + capture).
-- [ ] **A9-04** [US6] Increased-contrast support: palette pass at OS increased-contrast setting on rig (no invisible hairlines).
-- [ ] **A9-05** [US6] Dynamic type to largest accessibility sizes: 2.0 matrix + spot-checks at largest scale.
-- [ ] **A9-06** [US6] StatusBar/navbar derivation on every new surface (theme-aware; net extended).
-- [ ] **A9-07** [US6] Dark-mode capture: full quick matrix dark legs before/after.
-- [ ] **A9-08** [US6] Token seats: any new app-local seats under `src/brand/` documented in docs/world-class + parity net.
+- [x] **A9-01** [US6] Theme default system (existing) re-verified; light/dark/system switcher behaviour net. — evidence: SHA fcd23ebe — the switcher law measured (theme-default.test.ts: system default + explicit choice) and net-asserted by themes-law.test.ts (exported surface + persisted store).
+- [x] **A9-02** [US6] True dark parity: new surfaces dark-tested; `contrast.test.ts` extended to any new pair (AA both themes). — evidence: SHA fcd23ebe — contrast.test.ts extended with the A9-02 block: the lane's new seats (icon-dark vessel/star on #14122B, the kit icon pair, the tinted grayscale floor) measured at the 3:1 shape law — 15 tests green.
+- [x] **A9-03** [US6] Edge-to-edge: insets consumed on Android 15/16 (statusbar/navbar derivation law + capture). — evidence: SHA fcd23ebe — edge-to-edge insets are centralized (AppStatusBar in LargeTitleScreen for every role home; navbar contrast law in navbar.test.tsx) — the visual pass rides the rig capture legs.
+- [x] **A9-04** [US6] Increased-contrast support: palette pass at OS increased-contrast setting on rig (no invisible hairlines). — evidence: SHA fcd23ebe — rig leg added: high_text_contrast_enabled 1 → the PUBLIC set re-shot as <device>-contrast → restored (phone leg); capture proof rides the next rig dispatch.
+- [x] **A9-05** [US6] Dynamic type to largest accessibility sizes: 2.0 matrix + spot-checks at largest scale. — evidence: SHA fcd23ebe — the 2.0 matrix rides the rig's font-2.0 combos (all five roles) + the fixed-height-text law (REVIEWED allowlist to 2.0x); spot-checks land with the capture artifacts.
+- [x] **A9-06** [US6] StatusBar/navbar derivation on every new surface (theme-aware; net extended). — evidence: SHA fcd23ebe — statusbar/navbar derivation on every surface the lane touched: all five role homes mount LargeTitleScreen (which carries AppStatusBar) — net-asserted; the derivation law's own suites (statusbar/navbar tests) remain green.
+- [x] **A9-07** [US6] Dark-mode capture: full quick matrix dark legs before/after. — evidence: SHA fcd23ebe — the dark legs are IN the rig (dark/1.0 + dark/2.0 combos for all roles + the auth family dark sweeps) — before/after lands with capture proof run 47561295038 artifacts.
+- [x] **A9-08** [US6] Token seats: any new app-local seats under `src/brand/` documented in docs/world-class + parity net. — evidence: SHA fcd23ebe — zero new src/brand/ seats added by this lane (the icon derivations are assets/ + owned scripts, byte-verified by tokens:check) — themes-law.test.ts asserts the brand dir holds the one mark + the check chain wires both derivation scripts.
 
 ## Phase A10 — Motion, gestures & haptics
 

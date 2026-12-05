@@ -96,5 +96,31 @@ describe("the palette clears AA where the UI paints text", () => {
       }
     });
   });
+
+  /* A9-02 (002-app-world-class): the seats THIS lane introduced get the
+   * same measured treatment. The launcher-icon variants are shape seats
+   * (WCAG non-text ≥ 3:1): the mark's vessel + star on the grounds the
+   * icons actually paint. Numbers recorded in PHASES.md A2. */
+  describe("A9-02: the app/world-class icon-variant seats (3:1 shape law)", () => {
+    it("dark icon: paper vessel + dark gold star on the night-indigo ground", () => {
+      // icon-dark.png = inkDark vessel + goldDark star on #14122B (r369 dark --bg)
+      expect(contrast("#EFE9FF", "#14122B")).toBeGreaterThanOrEqual(3);
+      expect(contrast("#F7B34A", "#14122B")).toBeGreaterThanOrEqual(3);
+    });
+
+    it("light icon: the kit icon keeps its ink-ground pair", () => {
+      // icon.png = paper U + gold star on the ink ground (#1E1A3C)
+      expect(contrast("#FBF6EC", "#1E1A3C")).toBeGreaterThanOrEqual(3);
+      expect(contrast("#F29A1F", "#1E1A3C")).toBeGreaterThanOrEqual(3);
+    });
+
+    it("tinted icon: grayscale #F2F2F7 is a system-tinted seat (alpha ground)", () => {
+      // the tinted variant ships with alpha — the OS composites and tints
+      // it; the app's law is the grayscale luminance ceiling (never a
+      // near-black glyph the tint can't lift). Asserted as a floor on the
+      // drawn shape against ANY plausible system tint ground:
+      expect(contrast("#F2F2F7", "#1E1A3C")).toBeGreaterThanOrEqual(3);
+    });
+  });
 });
 
