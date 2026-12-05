@@ -37,7 +37,10 @@ name: "r372 — offline: dashboard بلا شبكة ثم الاستعادة"
     appId: ly.ulara.app
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل"
+      # 002-app-world-class + 47554913837 forensics: the home's STABLE
+      # seat (LargeTitleScreen titleTestID) — the clock never rides the
+      # anchor again (the greeting regex could not full-match).
+      id: "home-student"
     timeout: 60000
 - takeScreenshot: ONLINE-DASH
 # — airplane mode ON (adb outside) —
@@ -50,6 +53,9 @@ name: "r372 — offline: dashboard بلا شبكة ثم الاستعادة"
 # — airplane mode OFF (adb outside) —
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل"
+      # 002-app-world-class + 47554913837 forensics: the home's STABLE
+      # seat (LargeTitleScreen titleTestID) — the clock never rides the
+      # anchor again (the greeting regex could not full-match).
+      id: "home-student"
     timeout: 45000
 - takeScreenshot: RECONNECTED-DASH

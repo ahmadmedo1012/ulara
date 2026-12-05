@@ -10,6 +10,7 @@ import { renderHook, act } from "@testing-library/react-native";
 import {
   arabicIndic,
   fromNow,
+  frac,
   latn,
   num,
   pct,
@@ -39,6 +40,22 @@ describe("arabicIndic / latn — the pure digit-script transforms", () => {
     // string mode (the documented symmetric path):
     expect(formatNumber(indic, { numerals: "latin" })).toBe(String(n));
     expect(formatNumber(String(n), { numerals: "arabic-indic" })).toBe(indic);
+  });
+
+  it("A8-06: the formatter layer strips INVISIBLE bidi residue (U+061C, RLM/LRM, isolates)", () => {
+    // residue that arrives inside external fragments never reaches text
+    const dirty = "\u061C\u200F42\u200E\u2066";
+    expect(arabicIndic(dirty)).toBe("٤٢");
+    expect(latn(42)).toBe("42");
+    expect(formatNumber("\u061C\u200F42\u200E\u2066", { numerals: "latin" })).toBe("42");
+    expect(formatNumber("\u061C\u200F42\u200E\u2066", { numerals: "arabic-indic" })).toBe("٤٢");
+  });
+
+  it("A8-06: the compositor's OWN marks survive — frac() keeps its LRM pinning", () => {
+    // frac pins «a / b» with U+200E boundaries; shown() rides the RAW
+    // transform (arabicIndicRaw) so the deliberate marks never strip
+    const out = frac(88, 100);
+    expect(out).toContain("\u200E88 / 100\u200E");
   });
 });
 

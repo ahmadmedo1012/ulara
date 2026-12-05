@@ -50,6 +50,11 @@ export default function QualityDashboard() {
     queryFn: () => qualityApi.overview(),
   });
 
+  /* A4-08 (002-app-world-class): PTR on the role home — the pull refetches
+     the quality overview; the spinner tracks isFetching (not first load). */
+  const refreshing = overview.isFetching && !overview.isLoading;
+  const onRefresh = () => void overview.refetch();
+
   /* Typed wire (src/api/quality.ts QualityOverview) — every rendered value
      still coerces through numOf and every key routes through the Arabic
      label maps below; nothing raw reaches the UI. */
@@ -78,13 +83,20 @@ export default function QualityDashboard() {
     /* r351 N2 — the collapsing large title: the «قراءة فقط» honesty rides
      * as the mono kicker (was a Badge beside the heading); the explainer
      * subtitle is cut. */
-    <LargeTitleScreen title="لوحة الجودة" kicker="قراءة فقط" alertsPath="/quality/alerts">
-      <View style={{ gap: 16 }}>
+    <LargeTitleScreen
+      title="لوحة الجودة"
+      titleTestID="home-quality"
+      kicker="قراءة فقط"
+      alertsPath="/quality/alerts"
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+    >
+      <View style={{ gap: sp[16] }}>
 
         {overview.isLoading ? (
-          <Animated.View entering={entering(1)} style={{ gap: 8 }}>
+          <Animated.View entering={entering(1)} style={{ gap: sp[8] }}>
             <Skeleton h={132} />
-            <View style={{ flexDirection: "row", gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: sp[8] }}>
               <Skeleton h={72} />
               <Skeleton h={72} />
             </View>
@@ -108,18 +120,18 @@ export default function QualityDashboard() {
           </Animated.View>
         ) : (
           <>
-            <Animated.View entering={entering(1)} style={{ gap: 8 }}>
+            <Animated.View entering={entering(1)} style={{ gap: sp[8] }}>
               <MetricHero
                 label="الطلاب النشطون"
                 value={numOf(users.STUDENT)}
                 hint="وفق آخر قراءة من قطاع الجودة"
                 progress={presentRate}
               />
-              <View style={{ flexDirection: "row", gap: 8 }}>
+              <View style={{ flexDirection: "row", gap: sp[8] }}>
                 <MetricTile label="هيئة التدريس" value={numOf(users.TEACHER)} />
                 <MetricTile label="المقرّرات" value={numOf(data.courses)} />
               </View>
-              <View style={{ flexDirection: "row", gap: 8 }}>
+              <View style={{ flexDirection: "row", gap: sp[8] }}>
                 <MetricTile label="الشُّعب" value={numOf(data.offerings)} />
                 <MetricTile label="المحاضرات" value={numOf(data.lectures)} />
               </View>
@@ -138,7 +150,7 @@ export default function QualityDashboard() {
                 }}
                 accessibilityLabel="مساحة العمل المؤسسية"
               >
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                   <Landmark size={18} color={p.textMuted} />
                   <View style={{ flex: 1 }}>
                     <T variant="body" weight="bold">مساحة العمل المؤسسية</T>
@@ -199,7 +211,7 @@ export default function QualityDashboard() {
                           PAPER_STATUS_LABEL[key] ?? "حالة أخرى"
                         }: ${num(numOf(value))}`}
                       >
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
                           <Badge
                             label={PAPER_STATUS_LABEL[key] ?? "حالة أخرى"}
                             tone={PAPER_STATUS_TONE[key] ?? "grey"}
@@ -228,7 +240,7 @@ export default function QualityDashboard() {
 
             <Animated.View
               entering={entering(5)}
-              style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+              style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}
             >
               <Eye size={12} color={p.textFaint} />
               <T variant="xs" color="faint">

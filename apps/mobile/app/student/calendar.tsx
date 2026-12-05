@@ -21,7 +21,7 @@
  *   · errors through humanizeError (never raw error.message).
  */
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -40,6 +40,7 @@ import { T } from "@/components/ui/text";
 import { Badge } from "@/components/ui/surfaces";
 import { IconButton } from "@/components/ui/pressables";
 import { AppSheet } from "@/components/ui/sheet";
+import { MasterDetail, useMasterDetail } from "@/components/shell/MasterDetail";
 import { LedgerRow, RowList } from "@/components/ui/data";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { AR_DAYS, timeOf, useNumerals } from "@/lib/format";
@@ -83,6 +84,56 @@ interface DaySheet {
   events: CalEvent[];
 }
 
+/* A4-10 (002-app-world-class) master-detail pair #3: the day's events
+   render as ONE body for both seats — the phone's AppSheet and the
+   expanded-width pane beside the month grid. Same useMasterDetail law
+   as the messages (#1) and course (#2) pairs. */
+function DayEventListBody({ day }: { day: DaySheet }) {
+  const p = usePalette();
+  const tones = useStatusTones();
+  return day.events.length === 0 ? (
+    <EmptyState
+      room="library"
+      title="لا أحداث في هذا اليوم"
+      message="اختر يومًا آخر من الشبكة — أو راجع جدولك ومقرّراتك."
+    />
+  ) : (
+    <RowList>
+      {day.events.map((ev, i) => (
+        <LedgerRow
+          key={ev.key}
+          last={i === day.events.length - 1}
+          accessibilityLabel={ev.title}
+          onPress={() => {
+            if (ev.to) router.push(ev.to as never);
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
+            {ev.kind === "class" ? (
+              <Presentation size={16} color={p.text} />
+            ) : ev.kind === "assignment" ? (
+              <ClipboardList size={16} color={p.accent} />
+            ) : ev.kind === "exam" ? (
+              <ClipboardCheck size={16} color={p.goldInk} />
+            ) : (
+              <Radio size={16} color={tones.lavender.ink} />
+            )}
+            <T variant="body" weight="medium" style={{ flex: 1 }} numberOfLines={2}>
+              {ev.title}
+            </T>
+            <Badge label={KIND_LABEL[ev.kind]} tone={ev.kind === "class" ? "grey" : ev.kind === "assignment" ? "copper" : ev.kind === "exam" ? "yellow" : "lavender"} />
+          </View>
+          {ev.time ? (
+            <T variant="sm" color="muted">
+              {ev.time}
+            </T>
+          ) : null}
+        </LedgerRow>
+      ))}
+    </RowList>
+  );
+}
+
 export default function CalendarScreen() {
   const scope = useInstitutionScope();
   const p = usePalette();
@@ -103,6 +154,9 @@ export default function CalendarScreen() {
   const todayKey = civilKey(today);
   const [view, setView] = useState({ y: today.y, m: today.m });
   const [daySheet, setDaySheet] = useState<DaySheet | null>(null);
+  /* Expanded width: the day's events open in the pane BESIDE the grid —
+     phones keep the sheet. */
+  const split = useMasterDetail();
 
   const cells = useMemo(() => monthGridCells(view.y, view.m), [view]);
 
@@ -191,9 +245,8 @@ export default function CalendarScreen() {
   const monthEventCells = cells.filter((c) => c.inMonth && byDay.has(c.key)).length;
   const loading = enrollments.isLoading || dash.isLoading;
 
-  return (
-    <>
-      <PushFrame
+  const monthBlock = (
+    <PushFrame
         title="التقويم"
         kicker="كل مواعيدك في نظرة واحدة — بتوقيت ليبيا"
         refreshing={(enrollments.isFetching || dash.isFetching) && !loading}
@@ -373,57 +426,41 @@ export default function CalendarScreen() {
         </>
       )}
       </PushFrame>
+  );
 
-      {/* DAY SHEET — mounts only while a day is chosen (bottom-sheet graph
-          stays out of the route render net; loads on first open on device). */}
-      {daySheet ? (
+  return (
+    <>
+      {split ? (
+        <MasterDetail
+          master={monthBlock}
+          detail={
+            daySheet ? (
+              <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ padding: sp[20], gap: sp[8] }}
+              >
+                <T variant="h4" weight="bold">
+                  {`${AR_DAYS[daySheet.dow]} · ${formatNumber(daySheet.day)}`}
+                </T>
+                <DayEventListBody day={daySheet} />
+              </ScrollView>
+            ) : null
+          }
+          emptyTitle="اختر يوماً"
+          emptyMessage="اضغط على أي يوم في الشبكة لعرض مواعيده هنا بجانب التقويم."
+        />
+      ) : (
+        monthBlock
+      )}
+
+      {!split && daySheet ? (
         <AppSheet
           open
           onClose={() => setDaySheet(null)}
           title={`${AR_DAYS[daySheet.dow]} · ${formatNumber(daySheet.day)}`}
           snap="md"
         >
-          {daySheet.events.length === 0 ? (
-            <EmptyState
-              room="library"
-              title="لا أحداث في هذا اليوم"
-              message="اختر يومًا آخر من الشبكة — أو راجع جدولك ومقرّراتك."
-            />
-          ) : (
-            <RowList>
-              {daySheet.events.map((ev, i) => (
-                <LedgerRow
-                  key={ev.key}
-                  last={i === daySheet.events.length - 1}
-                  accessibilityLabel={ev.title}
-                  onPress={() => {
-                    if (ev.to) router.push(ev.to as never);
-                  }}
-                >
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
-                    {ev.kind === "class" ? (
-                      <Presentation size={16} color={p.text} />
-                    ) : ev.kind === "assignment" ? (
-                      <ClipboardList size={16} color={p.accent} />
-                    ) : ev.kind === "exam" ? (
-                      <ClipboardCheck size={16} color={p.goldInk} />
-                    ) : (
-                      <Radio size={16} color={tones.lavender.ink} />
-                    )}
-                    <T variant="body" weight="medium" style={{ flex: 1 }} numberOfLines={2}>
-                      {ev.title}
-                    </T>
-                    <Badge label={KIND_LABEL[ev.kind]} tone={ev.kind === "class" ? "grey" : ev.kind === "assignment" ? "copper" : ev.kind === "exam" ? "yellow" : "lavender"} />
-                  </View>
-                  {ev.time ? (
-                    <T variant="sm" color="muted">
-                      {ev.time}
-                    </T>
-                  ) : null}
-                </LedgerRow>
-              ))}
-            </RowList>
-          )}
+          <DayEventListBody day={daySheet} />
         </AppSheet>
       ) : null}
     </>

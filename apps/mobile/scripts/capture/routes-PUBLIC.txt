@@ -17,3 +17,16 @@ training|training
 search-guest|search
 legal-privacy|legal/privacy
 legal-accessibility|legal/accessibility
+reset-password|auth/reset-password
+onboarding|onboarding
+select-institution|select-institution
+not-found|this-route-does-not-exist
+legal-terms|legal/terms
+legal-cookies|legal/cookies
+legal-security|legal/security
+legal-data|legal/data
+colleges-index|colleges
+competitions-index|competitions
+training-index|training
+vision-index|vision
+report-modal|report

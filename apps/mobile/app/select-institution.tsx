@@ -94,6 +94,7 @@ export default function SelectInstitution() {
           onChangeText={setQuery}
           placeholder="اسم المؤسّسة…"
           autoCorrect={false}
+          autoComplete="off"
         />
       ) : null}
 

@@ -232,9 +232,17 @@ describe("FilterSheet", () => {
   });
 });
 
-describe("SHEET_ANIMATION (reduced-motion fast path)", () => {
-  test("exposes the ds cadence + a faster reduced path", () => {
-    expect(SHEET_ANIMATION.durationMs).toBeGreaterThan(SHEET_ANIMATION.reducedDurationMs);
+describe("SHEET_ANIMATION (A10-03 — spring interaction, timing fast path)", () => {
+  test("the sheet is an interaction surface: a spring carries the gesture, the reduced path stays a near-instant timing", () => {
+    // A10-03: velocity carries into the dismiss — the rest motion is a
+    // spring (mass/damping/stiffness), not a fixed duration.
+    expect(SHEET_ANIMATION.spring).toEqual({
+      mass: 1,
+      damping: 30,
+      stiffness: 300,
+      overshootClamping: false,
+    });
+    expect(SHEET_ANIMATION.reducedDurationMs).toBe(90);
     expect(SHEET_ANIMATION.easing).toBeTruthy();
   });
 });

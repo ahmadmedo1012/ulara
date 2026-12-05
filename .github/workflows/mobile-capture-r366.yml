@@ -120,7 +120,7 @@ jobs:
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
-          [ -n "$SDKMANAGER" ] || { echo "::error::sdkmanager not found under ANDROID_HOME=$ANDROID_HOME"; exit 1; }
+          [ -n "$SDKMANAGER" ] || { echo "::error::gate=cap:sdkmanager-not-found — sdkmanager not found under ANDROID_HOME=$ANDROID_HOME"; exit 1; }
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" --install \
             "platform-tools" \
@@ -131,6 +131,7 @@ jobs:
             ln -s "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
 
       - name: Gradle + NDK cache
+        id: cap-gradle-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -141,6 +142,20 @@ jobs:
           restore-keys: |
             android-smoke-
             android-apk-
+
+      - name: Cache-hit observability
+        run: echo "gradle/ndk cache hit = ${{ steps.cap-gradle-cache.outputs.cache-hit }} (restore-keys fall back to android-smoke-/android-apk-)"
+
+      # A1-05 (002-app-world-class): Metro transform cache — the export
+      # and bundle steps pay this on every leg; keying on the two lockfiles
+      # + app.config keeps it exact.
+      - name: Metro transform cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/mobile/node_modules/.cache/metro
+          key: metro-transform-${{ runner.os }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.config.ts') }}
+          restore-keys: |
+            metro-transform-${{ runner.os }}-
 
       - name: Mobile dependencies
         working-directory: apps/mobile
@@ -162,7 +177,7 @@ jobs:
             -dname "CN=Ulara Capture, OU=CI, O=Ulara, L=Tripoli, ST=Tripoli, C=LY"
           scripts/build-android-local.sh
           APK="apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
-          [ -f "$APK" ] || { echo "::error::release APK not found at $APK"; exit 1; }
+          [ -f "$APK" ] || { echo "::error::gate=cap:release-apk-not — release APK not found at $APK"; exit 1; }
           du -h "$APK"
 
       - name: Upload the capture APK
@@ -204,7 +219,7 @@ jobs:
       - name: Boot embedded PostgreSQL (tools/boot-pg.sh, :5433)
         run: |
           cd tools
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           bash boot-pg.sh
 
       - name: Create the ulara database
@@ -244,7 +259,7 @@ jobs:
             fi
             sleep 3
           done
-          echo "::error::backend never answered /api/v1/status within 120s"
+          echo "::error::gate=cap:backend-never-answered — backend never answered /api/v1/status within 120s"
           tail -40 backend.log
           exit 1
 
@@ -276,7 +291,7 @@ jobs:
           shopt -s nullglob
           LOGS=(shots/*/logcat-*.txt)
           if [ ${#LOGS[@]} -eq 0 ]; then
-            echo "::error::no logcat captured — did the emulator boot?"
+            echo "::error::gate=cap:no-logcat-captured — no logcat captured — did the emulator boot?"
             exit 1
           fi
           cat "${LOGS[@]}" > logcat-combined.txt
@@ -292,7 +307,7 @@ jobs:
           grep -nE -B2 -A15 'FATAL EXCEPTION|ReactNativeJS.*Error|SIGABRT|Invariant Violation' logcat-combined.txt > crash-report.txt || true
           if [ "${OUR_CRASHES:-0}" -gt 0 ] || [ "${OUR_JS_CRASHES:-0}" -gt 0 ]; then
             cat crash-report.txt
-            echo "::error::logcat crash signatures from ly.ulara.app on ${{ matrix.device.device }} — full context in the artifact"
+            echo "::error::gate=cap:logcat-crash-signatures — logcat crash signatures from ly.ulara.app on ${{ matrix.device.device }} — full context in the artifact"
             exit 1
           fi
           echo "clean — no crash signatures from ly.ulara.app (system-process signatures recorded in the forensics, non-gating) (${{ matrix.device.device }})" > crash-report.txt

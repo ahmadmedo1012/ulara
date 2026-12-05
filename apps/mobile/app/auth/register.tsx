@@ -324,7 +324,13 @@ export default function Register() {
         />
         {role === "STUDENT" ? (
           <>
-            <Field label="رقم التسجيل الجامعي" value={universityId} onChangeText={setUniversityId} error={fieldErrors.universityId} />
+            <Field
+              label="رقم التسجيل الجامعي"
+              value={universityId}
+              onChangeText={setUniversityId}
+              error={fieldErrors.universityId}
+              autoComplete="off"
+            />
             <SelectField
               label="السنة الدراسية"
               value={year ? { id: year, label: YEARS.find((y) => y.id === year)?.label ?? "" } : null}
@@ -336,7 +342,13 @@ export default function Register() {
           </>
         ) : (
           <>
-            <Field label="التخصّص" value={specialty} onChangeText={setSpecialty} error={fieldErrors.specialty} />
+            <Field
+              label="التخصّص"
+              value={specialty}
+              onChangeText={setSpecialty}
+              error={fieldErrors.specialty}
+              autoComplete="off"
+            />
             <SelectField
               label="الرتبة الأكاديمية"
               value={rank ? { id: rank, label: RANKS.find((r) => r.id === rank)?.label ?? "" } : null}
@@ -352,6 +364,7 @@ export default function Register() {
           value={inviteCode}
           onChangeText={setInviteCode}
           autoCapitalize="characters"
+          autoComplete="off"
           hint={inviteCode.trim() && inviteCheck.data?.ok ? `رمز صالح — ${inviteCheck.data.scopeLabel ?? ""}` : "إن كانت لديك دعوة من أستاذ أو إدارة."}
           error={fieldErrors.inviteCode}
         />

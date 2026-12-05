@@ -176,7 +176,11 @@ appId: ly.ulara.app
 #      QUALITY → «لوحة الجودة»; OWNER → «لوحة التحكم الرئيسية»)
 - extendedWaitUntil:
     visible:
-      text: "${ROLE == 'STUDENT' ? 'أرقامك هذا الفصل' : ROLE == 'TEACHER' ? 'لوحة الأستاذ' : ROLE == 'ADMIN' ? 'لوحة إدارة المؤسسة' : ROLE == 'QUALITY' ? 'لوحة الجودة' : 'لوحة التحكم'}"
+      # 47554913837 forensics: the greeting title is time- + name-shaped
+      # («مساء الخير، أحمد») and Maestro's text selector is a FULL-STRING
+      # match — no word regex can ride it. Every role home now carries a
+      # STABLE seat: LargeTitleScreen titleTestID (LargeTitleScreen.tsx).
+      id: "${ROLE == 'STUDENT' ? 'home-student' : ROLE == 'TEACHER' ? 'home-teacher' : ROLE == 'ADMIN' ? 'home-admin' : ROLE == 'QUALITY' ? 'home-quality' : 'home-owner'}"
     timeout: 45000
 # D13 evidence: one screenshot of the role's dashboard, uploaded with the
 # forensics artifact (DASH-<ROLE>.png) so overlap and crowding are

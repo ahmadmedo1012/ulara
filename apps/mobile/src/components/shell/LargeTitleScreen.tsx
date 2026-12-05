@@ -47,6 +47,13 @@ import { COLLAPSE } from "./collapse";
 export interface LargeTitleScreenProps {
   /** The large title — the screen's ONE heading (h1, in scroll content). */
   title: string;
+  /** Stable rig seat: the h1's testID. Time- or data-shaped titles (the
+   * role homes' greeting, counts) MUST pass one — capture flows anchor
+   * `id:`, never on words that change with the clock (run 47554913837:
+   * the greeting regex could not full-match «مساء الخير، أحمد» → both
+   * legs died on a healthy home).
+   */
+  titleTestID?: string;
   /** Mono micro-label above the title (≤ 3 words — institution, state). */
   kicker?: string;
   /** What the bar seat crossfades to when collapsed (default: the title). */
@@ -64,6 +71,7 @@ export interface LargeTitleScreenProps {
 
 export function LargeTitleScreen({
   title,
+  titleTestID,
   kicker,
   barTitle,
   alertsPath,
@@ -127,7 +135,7 @@ export function LargeTitleScreen({
       >
         <Animated.View style={[styles.head, titleStyle]}>
           {kicker ? <MonoLabel>{kicker}</MonoLabel> : null}
-          <T variant="h1" weight="bold">
+          <T variant="h1" weight="bold" testID={titleTestID}>
             {title}
           </T>
         </Animated.View>

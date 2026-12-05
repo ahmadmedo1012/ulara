@@ -170,7 +170,7 @@ jobs:
         run: |
           FP='${{ hashFiles('apps/mobile/package.json', 'apps/mobile/package-lock.json', 'apps/mobile/app.config.ts', 'apps/mobile/assets/**', 'apps/mobile/plugins/**', 'shared/**', 'scripts/build-android-local.sh', '.github/workflows/mobile.yml') }}'
           if [ -z "$FP" ]; then
-            echo "::error::native fingerprint hashed to EMPTY — native inputs missing from the tree?"
+            echo "::error::gate=m:native-fingerprint-hashed — native fingerprint hashed to EMPTY — native inputs missing from the tree?"
             exit 1
           fi
           echo "fingerprint=$FP" >> "$GITHUB_OUTPUT"
@@ -252,6 +252,32 @@ jobs:
           cache: 'npm'
           cache-dependency-path: apps/mobile/package-lock.json
       - run: npm ci --no-audit --no-fund
+      # A1-02 (002-app-world-class): fail-fast preflight BEFORE the long
+      # gates — a config/dependency problem dies here in seconds, not
+      # after the emulator lane books 40 minutes.
+      - name: Preflight (config schema hard · expo-doctor hard)
+        run: |
+          # A1-02 (002-app-world-class): fail-fast preflight BEFORE the long
+          # gates. The config-schema check is HARD (a config that cannot
+          # resolve dies in seconds, not after the emulator books 40 min).
+          npx expo config --type public > /tmp/config.json 2>/tmp/config.err || {
+            echo "::error::gate=preflight:config-schema — expo config failed: $(cat /tmp/config.err | tail -3)"
+            exit 1
+          }
+          echo "preflight OK: public config resolves"
+          # A1-24 (002-app-world-class): expo-doctor flipped to a HARD gate.
+          # Both failing checks were resolved in the same commit that flips
+          # this: expo-asset peer dep installed + 12 packages aligned to
+          # SDK 58 (local evidence: 20/20 checks passed, typecheck clean,
+          # jest 90 suites / 2316 tests green). A dependency set that no
+          # longer matches its Expo SDK must not book the emulator lane.
+          npx expo-doctor 2>&1 | tee /tmp/doctor.log
+          grep -q 'checks passed' /tmp/doctor.log || {
+            echo "::error::gate=preflight:expo-doctor — expo-doctor did not pass all checks (fix: npx expo install --check, or pin the justified exception in package.json expo.install.exclude)"
+            grep -E '✖|failed' /tmp/doctor.log || true
+            exit 1
+          }
+          echo "preflight OK: expo-doctor all checks passed"
       - name: Typecheck (tsc strict)
         run: npm run typecheck
       - name: Lint (expo lint — 0 errors; 87 pinned warnings, r326 HANDOFF Z2 — recounted at M0.4)
@@ -269,7 +295,7 @@ jobs:
           npm run tokens:check
           npm run api:types
           git diff --exit-code -- src/api/schema.generated.ts || {
-            echo "::error::src/api/schema.generated.ts drifted — run npm run api:types and commit (backend route change?)"
+            echo "::error::gate=m:src-api-schema — src/api/schema.generated.ts drifted — run npm run api:types and commit (backend route change?)"
             exit 1
           }
       - name: Render net (jest — every route screen mounts, 112 routes)
@@ -289,13 +315,13 @@ jobs:
             SIZE=$(du -sb dist-export-$p/_expo/static/js/$p/* 2>/dev/null | awk '{s+=$1} END {print s+0}')
             FILES=$(find dist-export-$p/_expo/static/js/$p -type f 2>/dev/null | wc -l)
             if [ "$FILES" -eq 0 ]; then
-              echo "::error::$p exported no bundle chunks — the budget cannot be measured (export layout changed?)"
+              echo "::error::gate=m:x-exported-no — $p exported no bundle chunks — the budget cannot be measured (export layout changed?)"
               exit 1
             fi
             MB=$(awk "BEGIN {printf \"%.2f\", $SIZE / 1048576}")
             echo "$p JS bundle: ${MB} MB ($FILES chunks)"
             if awk "BEGIN {exit !($MB > 8)}"; then
-              echo "::error::$p JS bundle ${MB} MB exceeds the 8 MB budget"
+              echo "::error::gate=m:x-js-bundle — $p JS bundle ${MB} MB exceeds the 8 MB budget"
               exit 1
             fi
           done
@@ -338,7 +364,7 @@ jobs:
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
-          [ -n "$SDKMANAGER" ] || { echo "::error::sdkmanager not found under ANDROID_HOME=$ANDROID_HOME"; exit 1; }
+          [ -n "$SDKMANAGER" ] || { echo "::error::gate=m:sdkmanager-not-found — sdkmanager not found under ANDROID_HOME=$ANDROID_HOME"; exit 1; }
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" --install \
             "platform-tools" \
@@ -389,7 +415,7 @@ jobs:
           npx expo prebuild -p android --no-install
           cd android && ./gradlew assembleDebug
           APK="app/build/outputs/apk/debug/app-debug.apk"
-          [ -f "$APK" ] || { echo "::error::dev-client APK not found at android/$APK"; exit 1; }
+          [ -f "$APK" ] || { echo "::error::gate=m:dev-client-apk — dev-client APK not found at android/$APK"; exit 1; }
           du -h "$APK"
 
       - name: Record the artifact (manifest + fingerprint-keyed cache + run artifact)
@@ -540,17 +566,17 @@ jobs:
             echo "(on the default branch, so the cache is globally reusable), then re-run."
             echo "The fast source gates in this same run remain the merge-relevant signal."
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "::error::BLOCKED — no prebuilt dev-client artifact for fingerprint ${{ needs.detect.outputs.fingerprint }}. Dispatch the native-build lane to cut one (then this lane reuses it). The lane contract forbids a silent Gradle fallback."
+          echo "::error::gate=m:blocked-no-prebuilt — BLOCKED — no prebuilt dev-client artifact for fingerprint ${{ needs.detect.outputs.fingerprint }}. Dispatch the native-build lane to cut one (then this lane reuses it). The lane contract forbids a silent Gradle fallback."
           exit 1
 
       - name: Verify the artifact (manifest + APK present)
         run: |
           cat prebuilt/MANIFEST.txt
-          [ -f prebuilt/dev-client.apk ] || { echo "::error::artifact restored but prebuilt/dev-client.apk missing — corrupt cache?"; exit 1; }
+          [ -f prebuilt/dev-client.apk ] || { echo "::error::gate=m:artifact-restored-but — artifact restored but prebuilt/dev-client.apk missing — corrupt cache?"; exit 1; }
           if [ "${{ needs.native-build-devclient.outputs.built }}" != "true" ]; then
             # cross-run reuse: the manifest's fingerprint must match the tree's
             grep -q "fingerprint: ${{ needs.detect.outputs.fingerprint }}" prebuilt/MANIFEST.txt || {
-              echo "::error::artifact fingerprint mismatch — refusing to run a stale binary"
+              echo "::error::gate=m:artifact-fingerprint-mismatch — artifact fingerprint mismatch — refusing to run a stale binary"
               exit 1
             }
           fi
@@ -560,7 +586,7 @@ jobs:
       - name: Boot embedded PostgreSQL (tools/boot-pg.sh, :5433)
         run: |
           cd tools
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           bash boot-pg.sh
 
       - name: Create the ulara database
@@ -600,7 +626,7 @@ jobs:
             fi
             sleep 3
           done
-          echo "::error::backend never answered /api/v1/status within 120s"
+          echo "::error::gate=m:backend-never-answered — backend never answered /api/v1/status within 120s"
           tail -40 backend.log
           exit 1
 
@@ -627,7 +653,7 @@ jobs:
             fi
             sleep 3
           done
-          echo "::error::metro never answered /status within 120s"
+          echo "::error::gate=m:metro-never-answered — metro never answered /status within 120s"
           tail -40 ../../metro.log
           exit 1
 
@@ -675,14 +701,14 @@ jobs:
             adb reverse tcp:8081 tcp:8081 || touch fail.flag
             adb install -r prebuilt/dev-client.apk || touch fail.flag
             "$HOME/.maestro/bin/maestro" --version || touch fail.flag
-            for entry in student@test.ly:STUDENT teacher@test.ly:TEACHER registrar@test.ly:ADMIN quality@test.ly:QUALITY owner@test.ly:OWNER; do EMAIL="${entry%%:*}"; ROLE="${entry##*:}"; echo "── android-smoke-prebuilt: $EMAIL ($ROLE)"; "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/smoke-role.yaml -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" || { echo "::error::maestro journey failed for $EMAIL ($ROLE) — see logcat + metro.log in the artifacts"; touch fail.flag; }; done
+            for entry in student@test.ly:STUDENT teacher@test.ly:TEACHER registrar@test.ly:ADMIN quality@test.ly:QUALITY owner@test.ly:OWNER; do EMAIL="${entry%%:*}"; ROLE="${entry##*:}"; echo "── android-smoke-prebuilt: $EMAIL ($ROLE)"; "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/smoke-role.yaml -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" || { echo "::error::gate=m:maestro-journey-failed — maestro journey failed for $EMAIL ($ROLE) — see logcat + metro.log in the artifacts"; touch fail.flag; }; done
             "$ANDROID_HOME/platform-tools/adb" devices > adb-devices.txt 2>&1 || true
             timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > logcat.txt 2>&1; [ -s logcat.txt ] || echo "(logcat capture failed — adb device state follows:)" >> logcat.txt
             cat adb-devices.txt >> logcat.txt 2>/dev/null || true
             wc -c logcat.txt || true
             cp -r "$HOME/.maestro/tests" maestro-debug 2>/dev/null || echo "(maestro debug output not found under \$HOME/.maestro/tests — no flow produced output)" > maestro-debug.txt || true
             grep -c . metro.log >> metro-summary.txt 2>/dev/null || echo "(metro.log empty — did the device ever request the bundle?)" > metro-summary.txt
-            if [ -f fail.flag ]; then echo "::error::android-smoke-prebuilt stages failed — forensics are in the artifact"; exit 1; fi
+            if [ -f fail.flag ]; then echo "::error::gate=m:android-smoke-prebuilt — android-smoke-prebuilt stages failed — forensics are in the artifact"; exit 1; fi
       - name: Crash gate (logcat forensics — fails the job on signatures)
         # Deliberately OUTSIDE the emulator-runner script so it always
         # runs, whatever happened on the emulator. The grep redirect form
@@ -690,7 +716,7 @@ jobs:
         if: always()
         run: |
           if [ ! -s logcat.txt ]; then
-            echo "::error::logcat is empty — the emulator produced no trace (did it boot?)"
+            echo "::error::gate=m:logcat-is-empty — logcat is empty — the emulator produced no trace (did it boot?)"
             exit 1
           fi
           if grep -nE -B2 -A15 'FATAL EXCEPTION|ReactNativeJS.*Error|SIGABRT|Invariant Violation' logcat.txt > crash-report.txt; then
@@ -700,7 +726,7 @@ jobs:
               echo ""
               echo "CRASH SIGNATURES FOUND (FATAL EXCEPTION | ReactNativeJS Error | SIGABRT | Invariant Violation) — the full trace with context is in the android-smoke-prebuilt-forensics artifact."
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::logcat crash signatures — full context in the android-smoke-prebuilt-forensics artifact"
+            echo "::error::gate=m:logcat-crash-signatures — logcat crash signatures — full context in the android-smoke-prebuilt-forensics artifact"
             exit 1
           fi
           echo "clean — no crash signatures (FATAL EXCEPTION | ReactNativeJS.*Error | SIGABRT | Invariant Violation)" > crash-report.txt
@@ -810,7 +836,7 @@ jobs:
           # resolve the binary from ANDROID_HOME, falling back to PATH.
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
-          [ -n "$SDKMANAGER" ] || { echo "::error::sdkmanager not found under ANDROID_HOME=$ANDROID_HOME"; exit 1; }
+          [ -n "$SDKMANAGER" ] || { echo "::error::gate=m:sdkmanager-not-found — sdkmanager not found under ANDROID_HOME=$ANDROID_HOME"; exit 1; }
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           # The 2026 repository serves MINOR-VERSIONED platform packages —
           # compileSdk 37's platform is 'platforms;android-37.0' (plain
@@ -840,14 +866,13 @@ jobs:
 
       # ── the real stack: embedded PG → migrate → seed → backend :4000 ──
       - name: Boot embedded PostgreSQL (tools/boot-pg.sh, :5433)
-        # `npm install`, not `npm ci`: tools/package-lock.json is DELIBERATELY
-        # GITIGNORED (.gitignore:111) — a fresh CI checkout has no lockfile to
-        # `npm ci` against, and `cd tools && npm install` is the
-        # one-time setup. Two pinned deps (~embedded-
-        # postgres/linux-x64 + pg) — the install cost is seconds.
+        # A1-01 (002-app-world-class): `npm ci`, not `npm install` —
+        # tools/package-lock.json is TRACKED since this phase (the
+        # .gitignore rule flipped), so the embedded-PG stack is
+        # lockfile-exact and cannot drift with the registry.
         run: |
           cd tools
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           bash boot-pg.sh
 
       - name: Create the ulara database
@@ -900,7 +925,7 @@ jobs:
             fi
             sleep 3
           done
-          echo "::error::backend never answered /api/v1/status within 120s"
+          echo "::error::gate=m:backend-never-answered — backend never answered /api/v1/status within 120s"
           tail -40 backend.log
           exit 1
 
@@ -933,7 +958,7 @@ jobs:
             -dname "CN=Ulara Smoke, OU=CI, O=Ulara, L=Tripoli, ST=Tripoli, C=LY"
           scripts/build-android-local.sh
           APK="apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
-          [ -f "$APK" ] || { echo "::error::release APK not found at $APK"; exit 1; }
+          [ -f "$APK" ] || { echo "::error::gate=m:release-apk-not — release APK not found at $APK"; exit 1; }
           du -h "$APK"
 
       # ── pre-emulator preparation (normal steps — full bash, fail fast) ──
@@ -1014,8 +1039,8 @@ jobs:
             # fixture owes the tour — test-accounts.ts; four screens +
             # the toured home; completes the tour server-side so the
             # five-role journey below never sees it again).
-            "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/shots-onboarding.yaml -e EMAIL=student@test.ly -e PASSWORD=12345678 || { echo "::error::onboarding shots failed — see maestro-debug in the artifacts"; touch fail.flag; }
-            for entry in student@test.ly:STUDENT teacher@test.ly:TEACHER registrar@test.ly:ADMIN quality@test.ly:QUALITY owner@test.ly:OWNER; do EMAIL="${entry%%:*}"; ROLE="${entry##*:}"; echo "── android-smoke: $EMAIL ($ROLE)"; "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/smoke-role.yaml -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" || { echo "::error::maestro journey failed for $EMAIL ($ROLE) — see logcat in the artifacts"; touch fail.flag; }; done
+            "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/shots-onboarding.yaml -e EMAIL=student@test.ly -e PASSWORD=12345678 || { echo "::error::gate=m:onboarding-shots-failed — onboarding shots failed — see maestro-debug in the artifacts"; touch fail.flag; }
+            for entry in student@test.ly:STUDENT teacher@test.ly:TEACHER registrar@test.ly:ADMIN quality@test.ly:QUALITY owner@test.ly:OWNER; do EMAIL="${entry%%:*}"; ROLE="${entry##*:}"; echo "── android-smoke: $EMAIL ($ROLE)"; "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/smoke-role.yaml -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" || { echo "::error::gate=m:maestro-journey-failed — maestro journey failed for $EMAIL ($ROLE) — see logcat in the artifacts"; touch fail.flag; }; done
             # ── r359 A4 (C8/M5): the ROLE-HOME shots at the native
             # pixel_6 size (411dp) — every role, one capture each.
             for entry in student@test.ly:STUDENT teacher@test.ly:TEACHER registrar@test.ly:ADMIN quality@test.ly:QUALITY owner@test.ly:OWNER; do EMAIL="${entry%%:*}"; ROLE="${entry##*:}"; "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/shots-role.yaml -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" -e SHOT="$ROLE" || touch fail.flag; done
@@ -1063,7 +1088,7 @@ jobs:
             cat adb-devices.txt >> logcat.txt 2>/dev/null || true
             wc -c logcat.txt || true
             cp -r "$HOME/.maestro/tests" maestro-debug 2>/dev/null || echo "(maestro debug output not found under \$HOME/.maestro/tests — no flow produced output)" > maestro-debug.txt || true
-            if [ -f fail.flag ]; then echo "::error::android-smoke stages failed — forensics are in the artifact"; exit 1; fi
+            if [ -f fail.flag ]; then echo "::error::gate=m:android-smoke-stages — android-smoke stages failed — forensics are in the artifact"; exit 1; fi
       - name: Crash gate (logcat forensics — fails the job on signatures)
         # Deliberately OUTSIDE the emulator-runner script so it always
         # runs, whatever happened on the emulator. The grep redirect form
@@ -1071,7 +1096,7 @@ jobs:
         if: always()
         run: |
           if [ ! -s logcat.txt ]; then
-            echo "::error::logcat is empty — the emulator produced no trace (did it boot?)"
+            echo "::error::gate=m:logcat-is-empty — logcat is empty — the emulator produced no trace (did it boot?)"
             exit 1
           fi
           if grep -nE -B2 -A15 'FATAL EXCEPTION|ReactNativeJS.*Error|SIGABRT|Invariant Violation' logcat.txt > crash-report.txt; then
@@ -1081,7 +1106,7 @@ jobs:
               echo ""
               echo "CRASH SIGNATURES FOUND (FATAL EXCEPTION | ReactNativeJS Error | SIGABRT | Invariant Violation) — the full trace with context is in the android-smoke-forensics artifact."
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::logcat crash signatures — full context in the android-smoke-forensics artifact"
+            echo "::error::gate=m:logcat-crash-signatures — logcat crash signatures — full context in the android-smoke-forensics artifact"
             exit 1
           fi
           echo "clean — no crash signatures (FATAL EXCEPTION | ReactNativeJS.*Error | SIGABRT | Invariant Violation)" > crash-report.txt

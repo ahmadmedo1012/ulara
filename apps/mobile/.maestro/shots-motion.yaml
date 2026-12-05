@@ -1,0 +1,88 @@
+# ═══════════════════════════════════════════════════════════════════════
+# shots-motion.yaml — A10-10 (002-app-world-class): the motion capture set.
+#
+# Evidence per seat (phone leg, light, font 1.0 — the combo legs carry the
+# theme/font axes):
+#   · the swipe reveal (A10-04): notifications row swiped toward the
+#     reading end (RTL: from the LEFT edge rightward), the «تحديد كمقروء»
+#     seat revealed, then applied.
+#   · the sheet gesture (A10-03): the calendar day sheet presents (spring,
+#     pan-down-to-close) and dismisses.
+#
+# SESSION LAW: the combo legs leave the LAST role's session (OWNER on the
+# phone leg) — the student seats are reached the shots-role way, a clean
+# clearState login (student@test.ly's tour is stamped server-side, so the
+# boot goes straight to auth). Anchors ride the STABLE titleTestID seats
+# (home-student) — never clock-shaped words.
+#
+# NON-FATAL by design: the seats ride live fixture data (an unread alert
+# may not exist today) — a missed seat is a WARNING in the rig log and a
+# review finding, never a faked screenshot. The login chain's optional
+# no-ops can never mask a failed login — the home-student wait IS the
+# verdict (the r383 chain rule).
+# ═══════════════════════════════════════════════════════════════════════
+appId: ly.ulara.app
+name: "A10 — أدلة الحركة: السحب، الورقة، الإغلاق"
+---
+- launchApp:
+    appId: ly.ulara.app
+    clearState: true
+# ── the student login (the shots-role chain: the submit tap is ALL-
+#    optional across three independent mechanisms; the dashboard wait
+#    below is the ONE verdict) ──
+- extendedWaitUntil:
+    visible:
+      text: "تسجيل الدخول"
+    timeout: 20000
+- tapOn:
+    id: "login-email"
+- inputText: "student@test.ly"
+- tapOn:
+    id: "login-password"
+- inputText: "12345678"
+- hideKeyboard:
+    optional: true
+- tapOn:
+    text: "^دخول$"
+    optional: true
+- tapOn:
+    text: "تخطي"
+    optional: true
+- tapOn:
+    text: "مساحة عمل أُلارا التجريبية"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "home-student"
+    timeout: 60000
+
+# ── the swipe reveal (unread rows only — honest data) ──
+- openLink: "ulara://student/alerts"
+- extendedWaitUntil:
+    visible:
+      text: "لا توجد تنبيهات|تنبيه غير مقروء|تحديد كمقروء"
+    timeout: 30000
+- swipeFromLeftEdge:
+    duration: 400
+- takeScreenshot: MOTION-SWIPE-REVEALED
+- tapOn:
+    text: "تحديد كمقروء"
+    optional: true
+- takeScreenshot: MOTION-SWIPE-AFTER
+
+# ── the sheet gesture (calendar day sheet: spring + pan-down-close) ──
+- openLink: "ulara://student/calendar"
+- extendedWaitUntil:
+    visible:
+      text: "اليوم"
+    timeout: 30000
+- tapOn:
+    point: "50%, 45%"
+- extendedWaitUntil:
+    visible:
+      text: "إغلاق"
+    timeout: 15000
+- takeScreenshot: MOTION-SHEET-OPEN
+- tapOn:
+    text: "إغلاق"
+- takeScreenshot: MOTION-SHEET-CLOSED

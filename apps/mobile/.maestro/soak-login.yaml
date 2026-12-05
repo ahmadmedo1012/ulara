@@ -59,5 +59,12 @@ appId: ly.ulara.app
     optional: true
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل"
+      # 002-app-world-class (A0 finding + 47554913837 forensics): the
+      # student home's ONE heading is the time- + name-shaped greeting
+      # LargeTitle — «أرقامك هذا الفصل» moved into a virtualized
+      # SectionBar invisible to Maestro off-screen (run 47545940771),
+      # and the greeting regex could not full-match the real words
+      # (Maestro's text selector = FULL-STRING match). The home carries
+      # a STABLE seat (LargeTitleScreen titleTestID) instead.
+      id: "home-student"
     timeout: 45000

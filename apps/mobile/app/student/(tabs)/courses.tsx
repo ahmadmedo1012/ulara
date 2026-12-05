@@ -30,6 +30,8 @@ import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { FilterSheet } from "@/components/ui/sheet";
 import { PressableScale, RingProgress, useStaggerEntrance, pressFeedback } from "@/motion";
 import { haptics } from "@/haptics";
+import { MasterDetail, useMasterDetail } from "@/components/shell/MasterDetail";
+import CourseDetailScreen from "../courses/[offeringId]";
 import { humanizeError } from "@/lib/errors";
 import { dayName, latn, pct } from "@/lib/format";
 import { AppTopBar } from "@/components/shell/AppTopBar";
@@ -71,7 +73,7 @@ function teacherLine(e: EnrollmentRow): string {
 
 /* ══ list card — well + identity + schedule + progress ring ═══════════ */
 
-const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index }) => {
+const CourseListCard = makeRow<EnrollmentRow, { index: number; onOpen: (id: string) => void }>(({ item, index, onOpen }) => {
   const p = usePalette();
   const entering = useCardEntrance(index);
   const c = item.offering.course;
@@ -85,7 +87,7 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`مقرّر ${c.name} — التقدّم ${pct(item.progressPct)}`}
-        onPress={() => router.push(`/student/courses/${item.offering.id}` as never)}
+        onPress={() => onOpen(item.offering.id)}
         style={{
           backgroundColor: p.surface,
           borderWidth: StyleSheet.hairlineWidth,
@@ -146,7 +148,7 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
 
 /* ══ grid card — compact tile with the same ring ══════════════════════ */
 
-const CourseGridCard = makeRow<EnrollmentRow, { index: number }>(({ item, index }) => {
+const CourseGridCard = makeRow<EnrollmentRow, { index: number; onOpen: (id: string) => void }>(({ item, index, onOpen }) => {
   const p = usePalette();
   const entering = useCardEntrance(index);
   const c = item.offering.course;
@@ -155,7 +157,7 @@ const CourseGridCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`مقرّر ${c.name} — التقدّم ${pct(item.progressPct)}`}
-        onPress={() => router.push(`/student/courses/${item.offering.id}` as never)}
+        onPress={() => onOpen(item.offering.id)}
         style={{
           backgroundColor: p.surface,
           borderWidth: StyleSheet.hairlineWidth,
@@ -190,10 +192,10 @@ const CourseGridCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
 });
 
 /** One grid row = a pair of cards (DataList stays the virtualized scroller). */
-const CoursePairRow = makeRow<EnrollmentRow[], { index: number }>(({ item, index }) => (
+const CoursePairRow = makeRow<EnrollmentRow[], { index: number; onOpen: (id: string) => void }>(({ item, index, onOpen }) => (
   <View style={{ flexDirection: "row", gap: sp[12] }}>
     {item.map((e, i) => (
-      <CourseGridCard key={e.id} item={e} index={index * 2 + i} />
+      <CourseGridCard key={e.id} item={e} index={index * 2 + i} onOpen={onOpen} />
     ))}
   </View>
 ));
@@ -305,6 +307,17 @@ export default function StudentCourses() {
   const [view, setView] = useState<CourseView>("list");
   const [filters, setFilters] = useState<CourseFilters>(NO_COURSE_FILTERS);
   const [draft, setDraft] = useState<CourseFilters>(NO_COURSE_FILTERS);
+  /* A4-09 (002-app-world-class) master-detail pair #2: on expanded width
+     (≥ 840dp — Pixel Tablet) a tapped course opens in the pane BESIDE the
+     list; phones keep the full-screen push. Same useMasterDetail law as
+     the messages pair (#1). */
+  const split = useMasterDetail();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const openCourse = (id: string) => {
+    haptics.selection();
+    if (split) setSelectedId(id);
+    else router.push(`/student/courses/${id}` as never);
+  };
   /** Mount-on-demand: the sheet engine loads on first OPEN, not on screen mount. */
   const [filterMounted, setFilterMounted] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -328,7 +341,7 @@ export default function StudentCourses() {
   const listBody = (data: readonly EnrollmentRow[]) => (
     <DataList
       data={data}
-      renderItem={({ item, index }) => <CourseListCard item={item} index={index} />}
+      renderItem={({ item, index }) => <CourseListCard item={item} index={index} onOpen={openCourse} />}
       keyExtractor={(e) => e.id}
       isLoading={feed.isLoading}
       isError={feed.isError}
@@ -363,7 +376,7 @@ export default function StudentCourses() {
   const gridBody = (data: readonly EnrollmentRow[]) => (
     <DataList
       data={chunkPairs(data)}
-      renderItem={({ item, index }) => <CoursePairRow item={item} index={index} />}
+      renderItem={({ item, index }) => <CoursePairRow item={item} index={index} onOpen={openCourse} />}
       keyExtractor={(pair) => pair[0]?.id ?? "empty"}
       isLoading={feed.isLoading}
       isError={feed.isError}
@@ -441,7 +454,18 @@ export default function StudentCourses() {
         </View>
       </View>
 
-      {view === "grid" ? gridBody(filtered) : listBody(filtered)}
+      {split ? (
+        <MasterDetail
+          master={view === "grid" ? gridBody(filtered) : listBody(filtered)}
+          detail={selectedId ? <CourseDetailScreen offeringId={selectedId} embedded /> : null}
+          emptyTitle="اختر مقرّراً"
+          emptyMessage="اضغط على أي مقرّر ليفتح هنا بجانب القائمة — على الهاتف يُفتح بصفحة كاملة."
+        />
+      ) : view === "grid" ? (
+        gridBody(filtered)
+      ) : (
+        listBody(filtered)
+      )}
 
       {filterMounted ? (
         <FilterSheet

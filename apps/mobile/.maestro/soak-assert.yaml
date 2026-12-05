@@ -43,7 +43,10 @@ appId: ly.ulara.app
 # THE contract: still authenticated, still on the student dashboard.
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل"
+      # 002-app-world-class (A0 finding + 47554913837 forensics): the
+      # greeting's clock-shape can never ride Maestro's full-string
+      # text selector — the STABLE titleTestID seat is the anchor.
+      id: "home-student"
     # run #16's forensics: the round-1 screenshot (taken SECONDS after
     # the assert failed) shows the dashboard FULLY RECOVERED — the
     # session survived, the app's own recovery lagged the window (the

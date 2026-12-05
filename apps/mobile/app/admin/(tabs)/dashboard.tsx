@@ -20,6 +20,7 @@ import { adminApi } from "@/api/admin";
 import { useSession, ROLE_LABELS } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
+import { sp } from "@/design/tokens";
 import { humanizeError } from "@/lib/errors";
 import { latn, fromNow } from "@/lib/format";
 import {
@@ -66,6 +67,16 @@ export default function AdminDashboard() {
     limit: 10,
   });
 
+  /* A4-08 (002-app-world-class): PTR on the role home — the pull refetches
+     the stats AND the papers page-1; the spinner tracks the primary stats
+     query (usePagedList does not expose isFetching, so the honest spinner
+     seat is stats.isFetching). */
+  const refreshing = stats.isFetching && !stats.isLoading;
+  const onRefresh = () => {
+    void stats.refetch();
+    void papers.refetch();
+  };
+
   const s = stats.data;
 
   return (
@@ -73,19 +84,22 @@ export default function AdminDashboard() {
      * its two honest words ride as the mono kicker). */
     <LargeTitleScreen
       title={`لوحة ${ROLE_LABELS[user?.role ?? "ADMIN"] ?? "إدارة المؤسسة"}`}
+      titleTestID="home-admin"
       kicker="إحصاءات حيّة"
       alertsPath="/admin/alerts"
+      refreshing={refreshing}
+      onRefresh={onRefresh}
     >
-      <View style={{ gap: 16 }}>
+      <View style={{ gap: sp[16] }}>
         {stats.isLoading ? (
           /* skeleton with real geometry: hero slab + 2×2 tiles */
-          <Animated.View entering={entering(1)} style={{ gap: 8 }}>
+          <Animated.View entering={entering(1)} style={{ gap: sp[8] }}>
             <Skeleton h={132} />
-            <View style={{ flexDirection: "row", gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: sp[8] }}>
               <Skeleton h={72} />
               <Skeleton h={72} />
             </View>
-            <View style={{ flexDirection: "row", gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: sp[8] }}>
               <Skeleton h={72} />
               <Skeleton h={72} />
             </View>
@@ -100,13 +114,13 @@ export default function AdminDashboard() {
             />
           </Animated.View>
         ) : s ? (
-          <Animated.View entering={entering(1)} style={{ gap: 8 }}>
+          <Animated.View entering={entering(1)} style={{ gap: sp[8] }}>
             <MetricHero label="الطلاب المسجَّلون" value={s.totalStudents ?? null} />
-            <View style={{ flexDirection: "row", gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: sp[8] }}>
               <MetricTile label="الأساتذة" value={s.totalTeachers ?? null} />
               <MetricTile label="المقرّرات" value={s.totalCourses ?? null} />
             </View>
-            <View style={{ flexDirection: "row", gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: sp[8] }}>
               <MetricTile label="الشُّعب" value={s.totalOfferings ?? null} />
               <MetricTile label="الكلّيات والأقسام" value={s.totalFaculties == null && s.totalDepartments == null ? null : (s.totalFaculties ?? 0) + (s.totalDepartments ?? 0)} />
             </View>
@@ -121,7 +135,7 @@ export default function AdminDashboard() {
           />
           {papers.isLoading ? (
             /* skeleton with the peek-list's geometry (2 rows of 64) */
-            <View style={{ gap: 8, paddingTop: 8 }}>
+            <View style={{ gap: sp[8], paddingTop: sp[8] }}>
               <Skeleton h={64} />
               <Skeleton h={64} />
             </View>
@@ -138,12 +152,12 @@ export default function AdminDashboard() {
                papers-log surface (the reports tab carries the trend, and
                its own footer says the full log is web-only), so the rest
                is an honest COUNT, not a "view all" link. */
-            <View style={{ paddingBottom: 8 }}>
+            <View style={{ paddingBottom: sp[8] }}>
               {papers.items.slice(0, PAPERS_PEEK).map((paper) => (
                 <PaperRowView key={paper.id} item={paper} />
               ))}
               {papers.total > PAPERS_PEEK ? (
-                <T variant="xs" color="faint" style={{ paddingTop: 8 }}>
+                <T variant="xs" color="faint" style={{ paddingTop: sp[8] }}>
                   {`… و${countAr(papers.total - PAPERS_PEEK, [
                     "بحث آخر",
                     "بحثان آخران",
@@ -155,7 +169,7 @@ export default function AdminDashboard() {
             </View>
           )}
           {papers.items.length > PAPERS_PEEK ? (
-            <View style={{ alignItems: "flex-start", paddingTop: 8 }}>
+            <View style={{ alignItems: "flex-start", paddingTop: sp[8] }}>
               <Button label="تقرير البحوث الكامل" kind="ghost" small onPress={() => router.push("/admin/reports" as never)} />
             </View>
           ) : null}
@@ -163,7 +177,7 @@ export default function AdminDashboard() {
 
         <Animated.View entering={entering(3)}>
           <SectionBar index={2} title="صفحات إدارة المؤسسة" />
-          <View style={{ gap: 8 }}>
+          <View style={{ gap: sp[8] }}>
             {/* r342 t13 — the «المزامنة مع البيانات الرسمية» quick-action row
                 (GET /admin/sync console) left with the zu-sync retirement:
                 the backend routes are gone, so the row was removed with its
@@ -189,7 +203,7 @@ export default function AdminDashboard() {
                 accessibilityLabel={title}
                 last={i === arr.length - 1}
               >
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
                   <Icon size={18} color={p.textMuted} />
                   <View style={{ flex: 1 }}>
                     <T variant="body" weight="bold">
@@ -217,7 +231,7 @@ const PaperRowView = makeRow<PaperRow>(({ item }) => (
     <T variant="body" weight="bold" numberOfLines={1}>
       {item.title}
     </T>
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6], flexWrap: "wrap" }}>
       <PaperStatusChip status={item.status} />
       <T variant="xs" color="muted">
         {item.student ? `${item.student.firstName ?? ""} ${item.student.lastName ?? ""}`.trim() : "—"}
@@ -226,7 +240,7 @@ const PaperRowView = makeRow<PaperRow>(({ item }) => (
         · {fromNow(item.uploadedAt)}
       </T>
     </View>
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
       <T variant="xs" color="muted">
         الاقتباس (محاكاة):
       </T>

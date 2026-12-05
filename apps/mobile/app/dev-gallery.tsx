@@ -20,24 +20,42 @@
  * actually paints, in both themes, in the app's forced RTL.
  */
 import { View } from "react-native";
+import { useState } from "react";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import {
+  ActionSheet,
+  AppSheet,
+  Avatar,
   Badge,
   Button,
   Card,
+  ChipGroup,
+  ConfirmSheet,
   ErrorState,
   EmptyState,
   Field,
+  FilterSheet,
+  Glyph,
   Hairline,
   IconButton,
+  KpiCard,
+  LedgerRow,
   OfflineBanner,
   OfflineState,
+  ProgressBar,
   Screen,
+  SearchBar,
+  SecretField,
   SectionBar,
+  Segmented,
+  SelectField,
   SkeletonList,
+  StatLine,
   T,
   toast,
 } from "@/components/ui";
+import type { GlyphName } from "@/components/ui";
+import { GLYPHS } from "@/components/ui/glyphs";
 import { CountUp, PressableScale, RingProgress, Skeleton } from "@/motion";
 import { setThemePreference, usePalette, useTheme } from "@/design/theme";
 import { radius, sp, type } from "@/design/tokens";
@@ -56,6 +74,16 @@ function Row({ children }: { children: React.ReactNode }) {
 export default function DevGallery() {
   const { name } = useTheme();
   const p = usePalette();
+  /* A7-28: the sheet seats mount on demand (the engines load on first
+     OPEN — the same lazy law every screen rides). */
+  const [appSheet, setAppSheet] = useState(false);
+  const [confirmSheet, setConfirmSheet] = useState(false);
+  const [actionSheet, setActionSheet] = useState(false);
+  const [filterSheet, setFilterSheet] = useState(false);
+  const [segment, setSegment] = useState("a");
+  const [chip, setChip] = useState("general");
+  const [secret, setSecret] = useState("");
+  const [search, setSearch] = useState("");
 
   if (!VISIBLE) {
     return (
@@ -181,6 +209,106 @@ export default function DevGallery() {
         <Button label={name === "light" ? "إلى الداكن" : "إلى الفاتح"} kind="ghost" onPress={() => setThemePreference(name === "light" ? "dark" : "light")} />
         <Button label="إشعار تجريبي" kind="ghost" onPress={() => toast.info("هذه رسالة معرض فقط.")} />
       </Row>
+
+      <SectionBar index="09" title="بقية الحقول" />
+      <Card>
+        <SecretField label="كلمة المرور" value={secret} onChangeText={setSecret} secureToggle />
+        <SelectField label="اختر قيمة" value={null} options={[{ id: "1", label: "خيار واحد" }, { id: "2", label: "خياران" }]} onSelect={() => undefined} />
+        <SearchBar value={search} onChange={setSearch} placeholder="ابحث…" />
+      </Card>
+
+      <SectionBar index="10" title="الشرائح المقطعية والمجموعات" />
+      <Card>
+        <Segmented
+          selectedId={segment}
+          onSelect={setSegment}
+          options={[
+            { id: "a", label: "أول" },
+            { id: "b", label: "ثانٍ" },
+            { id: "c", label: "ثالث" },
+          ]}
+        />
+        <ChipGroup
+          selectedId={chip}
+          onSelect={setChip}
+          options={[
+            { id: "general", label: "عام" },
+            { id: "featured", label: "مُميّز" },
+            { id: "calm", label: "هادئ" },
+          ]}
+        />
+      </Card>
+
+      <SectionBar index="11" title="البيانات والقياس" />
+      <Card>
+        <KpiCard label="الطلاب" value={128} />
+        <StatLine label="الحضور" value="92%" />
+        <ProgressBar ratio={0.64} label="تقدّم 64 بالمئة" />
+        <Row>
+          <Avatar initials="أح" />
+          <Avatar initials="سـ" />
+        </Row>
+      </Card>
+      <Card>
+        <LedgerRow accessibilityLabel="صف دفتر تجريبي">
+          <T variant="body">صف دفتر (LedgerRow) — أول سطر</T>
+          <T variant="sm" color="muted">سطر ثانٍ هادئ</T>
+        </LedgerRow>
+      </Card>
+
+      <SectionBar index="12" title="الرسوم الثنائية (كل التعريفات)" />
+      <Card>
+        <Row>
+          {(Object.keys(GLYPHS) as GlyphName[]).map((g) => (
+            <Glyph key={g} name={g} size={22} color={p.text} accessibilityLabel={g} />
+          ))}
+        </Row>
+      </Card>
+
+      <SectionBar index="13" title="الأوراق (تُحمَّل عند أول فتح)" />
+      <Card>
+        <Row>
+          <Button label="ورقة عامة" kind="ghost" onPress={() => setAppSheet(true)} />
+          <Button label="تأكيد" kind="ghost" onPress={() => setConfirmSheet(true)} />
+          <Button label="إجراءات" kind="ghost" onPress={() => setActionSheet(true)} />
+          <Button label="تصفية" kind="ghost" onPress={() => setFilterSheet(true)} />
+        </Row>
+      </Card>
+
+      {appSheet ? (
+        <AppSheet open onClose={() => setAppSheet(false)} title="ورقة عامة" snap="md">
+          <T variant="body">محتوى تجريبي للورقة العامة.</T>
+        </AppSheet>
+      ) : null}
+      {confirmSheet ? (
+        <ConfirmSheet
+          open
+          onClose={() => setConfirmSheet(false)}
+          title="تأكيد الإجراء"
+          message="هذا تأكيد تجريبي — لا يمس أي بيانات."
+          confirmLabel="تأكيد"
+          onConfirm={() => setConfirmSheet(false)}
+        />
+      ) : null}
+      {actionSheet ? (
+        <ActionSheet
+          open
+          onClose={() => setActionSheet(false)}
+          title="إجراءات تجريبية"
+          actions={[{ label: "مشاركة", onPress: () => setActionSheet(false) }, { label: "إلغاء", onPress: () => setActionSheet(false) }]}
+        />
+      ) : null}
+      {filterSheet ? (
+        <FilterSheet
+          open={filterSheet}
+          onClose={() => setFilterSheet(false)}
+          title="تصفية تجريبية"
+          onApply={() => setFilterSheet(false)}
+          onReset={() => undefined}
+        >
+          <T variant="body">جسم التصفية التجريبية — خانات اختيار هنا.</T>
+        </FilterSheet>
+      ) : null}
     </Screen>
   );
 }

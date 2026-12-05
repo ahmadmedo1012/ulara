@@ -40,6 +40,10 @@ appId: ly.ulara.app
           text: "مساحة عمل أُلارا التجريبية"
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل"      # the student dashboard's always-rendered SectionBar
+      # 002-app-world-class (A0 finding + 47554913837 forensics): the
+      # greeting's clock-shape («مساء الخير، أحمد») can never ride
+      # Maestro's FULL-STRING text selector — the STABLE titleTestID
+      # seat (LargeTitleScreen) is the anchor for every size pass.
+      id: "home-student"
     timeout: 60000
 - takeScreenshot: "HOME-${SHOT}"

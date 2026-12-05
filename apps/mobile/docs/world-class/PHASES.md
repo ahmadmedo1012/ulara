@@ -1,0 +1,83 @@
+# PHASES — evidence ledger (before/after numbers, run URLs, reviews)
+
+**Branch**: `app/world-class` · **Baseline**: `origin/main @ 29c8f9e` (2026-12-05)
+Format: every phase closes with before/after capture sheets, measured numbers, reviewer score (reshaped screens), and ticked tasks (SHA + evidence). This file is the single ledger; `tasks.md` ticks point here.
+
+## A0 — Baseline
+
+| Instrument | Source | Baseline (pending → recorded) |
+|---|---|---|
+| Capture matrix (quick: pixel_5 + pixel_tablet, light/dark, font 1.0/2.0, portrait/landscape, 5 roles) | run [47545940771](https://github.com/ahmadmedo1012/ulara/actions/runs/47545940771) (baseline rig) · run [47550403789](https://github.com/ahmadmedo1012/ulara/actions/runs/47550403789) (A1 rig: offline/slow legs, 138-entry lists) | phone leg ✅ + sheets pending review; tablet leg in flight |
+| Cold start (`am start -W`, pixel_5 emulator + swiftshader — software GPU, slower than real hardware) | `cold-start-pixel_5.txt` (run 47545940771) | **first cold 3,107 ms · second cold 2,438 ms** — A2-10 baseline; the ≤ 2,500 ms target is judged on this instrument with the software-GPU caveat recorded |
+| Cold start under slow network (A1-19 leg) | `cold-start-<device>-slow-network.txt` | lands with run 47551857209 |
+| QA APK bytes + sha256 + versionCode + targetSdk + permissions | run [47545945236](https://github.com/ahmadmedo1012/ulara/actions/runs/47545945236) — ✅ success | artifact `ulara-qa-apk-29c8f9ee…` ZIP = 43,727,167 B compressed; **raw APK on disk = 112,558,054 B (108 MiB universal, 4 ABIs, debug-signed)** (A1-09 gate corrected the ledger; per-ABI Play artifacts are far smaller) · facts readout (A1-07) lands with run [47550400988](https://github.com/ahmadmedo1012/ulara/actions/runs/47550400988) |
+| Unsigned IPA (iOS build proof, branch ref) | run [47545949287](https://github.com/ahmadmedo1012/ulara/actions/runs/47545949287) — ✅ success | artifact `Ulara-unsigned-ipa` = **15,745,727 bytes** (15.0 MB); publish untouched (main-only) · A1-12 privacy audit lands with run [47550406413](https://github.com/ahmadmedo1012/ulara/actions/runs/47550406413) |
+| CI minutes per workflow (A1-22) | baseline + proof runs | baseline **QA 19.4 min** · **IPA 22.7 min**; A1 rerun QA ≈ **34 min** (cold native CMake after the budget/gate reruns — cache-priming effect recorded; warm-cache runs return to baseline) · capture pending proof 47554913837. |
+| JS bundle bytes (≤ 8 MB law) | `mobile.yml` PR lane [47550399100](https://github.com/ahmadmedo1012/ulara/actions/runs/47550399100) — ✅ success | gate green (bytes in the run log) |
+| List scroll frames / memory | rig scroll recording | pending artifact |
+
+**Pre-existing main-lane reds (not this lane's repair, recorded per honesty law):**
+- `product-sweep` @ `4ef4e5f`: 22 web landing-page FAQ overlaps (`p.w369-faq-a`, 320–390 px, light/dark) — introduced by main's `39da71fe` type-floor commit; `frontend/**` is the web agent's lane. My branch carries the same finding (same frontend); web repair expected on main.
+- `zero-trace` job: retired brand string in git history (r350-era) — repair is a history rewrite, out of lane.
+
+**A0 capture-census findings (fixed on this branch, proof run 47551857209):**
+- The student home's heading became the time-based greeting LargeTitle; «أرقامك هذا الفصل» moved into a virtualized SectionBar invisible to Maestro when off-screen → EVERY login journey and size pass failed in run 47545940771 while the run still concluded SUCCESS (capture-device.sh swallowed combo failures; r383's "the leg must fail loudly" was undone one level up). Fix commit `03cad89b`: all 8 Maestro flows ride the greeting anchor; combos propagate failure; login journey stays a hard no-retry gate.
+- Login itself was never broken (LoginEvent rows recorded server-side) — the journeys' verdict was.
+- Server-side cold/warm `am start -W` evidence + 20 PUBLIC shots per device ARE valid baseline sheets (authed role sheets land with the proof run).
+
+## A1 — Build pipeline excellence
+
+Changes (all proven on the branch; zero app-code behaviour changes):
+- Lockfile-exact installs everywhere incl. `tools/` (lockfile now tracked; .gitignore rule flipped) — commit `250ecf90`.
+- QA artifact facts + size-budget gates (`size-budget:qa-apk` 60 MB, `size-budget:ipa` 25 MB) + Hermes hard gate + privacy/purpose-strings audit — commits `250ecf90`, `3585c5d5`.
+- Every `::error::` names its gate (`gate=<lane>:<slug>`, 49 retrofitted) + the **ci-law jest net** (11 tests: no `npm install`, gate naming, budgets, Hermes, versioning doc/impl parity, route-coverage) — `250ecf90`, `3585c5d5`.
+- Config-schema preflight (hard) + expo-doctor report-only (flip tracked as **A1-24**: 2 failing checks — 12 packages out of date) — `3585c5d5`.
+- Metro transform cache + cache-hit echoes (capture + pods + gradle) — `3585c5d5`.
+- Rig: route lists to the full tree (138 entries + OFFLINE 5), role-conditional detail ids (college/competition/training/person/council+meeting/program/facility/paper/appointment/permissions/owner-institution), offline leg (wifi+data OFF sweep), slow-network leg (edge cold start), font-2.0 all five roles, bounded retries on forensics pulls — `250ecf90`, `3585c5d5`.
+- Docs: `VERSIONING.md` + `REPRODUCIBILITY.md` + CAPTURE-SPEC refresh.
+- Proof runs on the branch: QA budget-proof [47556686000] **✅ success** (gate green with facts; ULARA_VERSION_CODE=169 → versionCode 2,000,169) · IPA rerun [47550406413] **✅ success** (build-info.json + facts artifact; the build itself aggregates PrivacyInfo.xcprivacy — Xcode 26.6 "Privacy Manifest Aggregation", SDK manifests: Constants/Application/Device/FileSystem/Notifications/SystemUI) · capture quick [47550403789] superseded by the anchor-fix proof [47551857209] · QA APK rerun [47550400988] **failed on a WRONG gate pattern** (the gate grepped the retired libhermes.so name — RN 0.88 ships libhermesvm.so; verified against the baseline APK zip listing: 4 ABIs + index.android.bundle) — fixed commit `0503feed`, proof rerun [47553184083].
+
+## A2 — First launch
+
+- **A0/A1 anchor fix** (`03cad89b`): student-home heading = the greeting LargeTitle; «أرقامك هذا الفصل» lives in a virtualized SectionBar invisible to Maestro → run `47545940771` journeys/size passes failed while the rig faked SUCCESS. All 8 flows now anchor `^صباح الخير|^مساء`; combos propagate failure; login journey stays a hard no-retry gate.
+- **A2-03/09/11** (`3b1e0c93`): first-launch law net — splash bg == paper/night tokens both themes, hide gated on (fonts && rtlReady && themeHydrated), adaptive+monochrome icons exist, `ly.ulara.app` identity, Arabic-first names, predictive back. Jest net in `app-config-law.test.ts`.
+- **A2-08 iOS icon variants** (`11b42793` + `14bcd734`): `ios.icon {light,dark,tinted}` object in `app.config.ts`; `icon-dark.png` (night-indigo ground #14122B + inkDark vessel + goldDark star, box 0.75 = the light icon's seat) and `icon-tinted.png` (grayscale #F2F2F7 with alpha) are derivations of the ONE mark via `scripts/build-icon-variants.mjs` (same parser contract as the root brand script; byte-verified in `tokens:check`). **Root-cause honesty note**: the first two proof failures (`47560586795`, `47561866317`) were first read as a darwin-vs-linux icon-mod difference — the real cause was `build-ios-sidestore.yml`'s checkout riding `inputs.ref` (default `main`, no icon object) and the parallel agents' main pushes firing main-branch builds. Fix: dispatch passes `-f ref=app/world-class`, and the pipeline now OWNS the AppIconSet — `scripts/build-ios-appiconset.mjs` runs after prebuild, byte-copies the three verified 1024 assets and writes the appearance declarations; the contract gate (appearances declared + every declared file on disk, diagnostics on failure) validates the real output. Local proof: fresh prebuild + writer → 3 images, `GATE-CONTRACT-OK`.
+- **A2-10 cold p50**: rig loop landed `54f1a1cf` (20 force-stop→`am start -W` rounds, phone leg, sorted TotalTimes, p50 = 10th value, `cold-p50-<device>.txt` carries device/runs/p50/target/judgement vs ≤ 2,500 ms; swiftshader caveat recorded with the number). **Baseline**: pixel_5 cold 3,107 / warm-cold 2,438 ms. The p50 number lands with the capture proof run artifacts.
+- **A2-12 first-launch sheets**: rides the capture proof run (first-run tour + splash + first authed home, phone+tablet, light/dark, font 1.0/2.0 — the rig's existing legs).
+
+## A3 — Onboarding & auth & forms
+
+`e930cd41` — presentation only; auth/session logic byte-frozen.
+
+- **A3-01..06 autofill audit**: credential fields already ride `fields.tsx` PURPOSE_MAP (login username/password, register name/email/newPassword, forgot email, reset newPassword ×2); the non-credential register inputs (university id / specialty / invite code) + institution search now state `autoComplete="off"` explicitly — the OS never guesses on an unmapped field.
+- **A3-07 OTP**: no OTP screen exists in the app today (register is email/password; reset rides an emailed link — documented honestly); the `oneTimeCode` purpose maps `sms-otp`/`oneTimeCode` so the day an OTP entry lands it is correct by construction. The 140-byte SMS contract note is not needed yet (no endpoint consumed).
+- **A3-08 validation timing**: `useFormValidation` gates live re-validation on touched/submitted — 0 errors while typing; Arabic copy from the zod schema; `humanizeError` for API failures.
+- **A3-09/10 keyboard + return-key**: the whole auth family rides FormScreen (KeyboardAwareScrollView + «التالي/تم» chain provider).
+- **A3-11 busy states**: every auth submit carries `submitLoading={busy}` + an Arabic busy label.
+- **A3-12 frozen auth surface**: `src/test/auth-forms.test.tsx` sha16-freezes session.ts / useSessionRecovery.ts / tokenStorage.ts / biometric.tsx (`79e1acd2…`, `4dd83032…`, `ba2c8059…`, `cd77f0c1…` at 54f1a1cf) — any diff fails CI before the emulator books minutes.
+- **A3-13 onboarding**: exactly 4 panels (ONBOARDING_SCREEN_COUNT), 1-tap skip (testID'd, touch-floor), completion stamps the session, boot gate fail-open (missing field = treated completed — never re-presented).
+- **A3-14 institution gate**: skeleton with real geometry / Arabic ErrorState / search-miss + building-room empties, 72dp rows, retry = rows stay tappable (disabled only while busy).
+- **A3-15 capture sheets**: the PUBLIC sweep (which carries the whole auth set) re-runs in dark/1.0, light/2.0, dark/2.0 on the phone leg — the auth family's before/after exists in all four theme×font combos.
+- **Local evidence**: jest 91 suites / 2331 tests green · tsc clean. **A3-16 fresh-context review**: scheduled after the capture proof artifacts land (reviewer never edits code).
+
+## A4 — Home screens per role
+
+- **A4-08 PTR** (`f01ec4c8`): the four remaining dashboards (teacher/admin/quality/owner) gain refreshing/onRefresh into LargeTitleScreen — the pull refetches each home's queries; spinner tracks the primary query's isFetching, never first-load. Student already rode the shell's RefreshControl.
+- **A4-11 web parity** (`f01ec4c8`): 40 raw gap literals + 4 raw paddings replaced with sp[·] tokens generated from shared/design-tokens.json across the five home compositions.
+- **A4-09 pair #2** (`1ed70a5c`): `courses/[offeringId]` accepts optional `{offeringId, embedded}` (the route still reads params — zero navigation change); expanded width opens the tapped course in the pane BESIDE the list (list + grid cards route through one onOpen); phones keep the full-screen push.
+- **A4-10 pair #3** (`1ed70a5c`): calendar day events render through one shared `DayEventListBody` — phone keeps the AppSheet; expanded width mounts the pane beside the month grid (MasterDetail master=PushFrame).
+- **A4-01..05/07 hero law**: ONE hero per home (student's «الخطوة التالية» nextStep derivation; teacher's KPI + RingProgress accent; admin/quality/owner exactly one MetricHero) — hero data from real APIs only (grep: zero Math.random/fixture/mock in the five dashboards); honest nulls where the API has no value.
+- **A4-12 capture matrix**: the rig's combos already drive all five roles × light/dark × font 1.0/2.0 × phone + landscape on the phone leg + tablet leg default state; per-role home sheets land with the capture proof run.
+- **Local evidence**: jest 92 suites / 2338 tests green (render net walks every route) · tsc clean. **A4-13 review**: with the capture artifacts.
+
+## A5 — Lists & data display
+
+- **Audit (61b25783, honest numbers)**: 32 screens mount DataList (comment-stripped); cursor paging direct on 8 surfaces + 8 institutional `*Paged` wrappers over usePagedList (people/appointments/councils/meetings/programs/learners/enrollments/credentials — the six admin screens ride these); **0 raw FlatList in app/** (the A5-50 residual audit's 6 files resolved to comments about DataList's own web fallback, not usages); images ride expo-image with recyclingKey where images exist (social posts, lecture posters, campus captures).
+- **A5-50/55 nets** (`lists-law.test.ts`): FlatList allowlist == [], DataList primitive count, keyExtractor required (compile-time law), paging direct + wrappers. `data.test.tsx` already proves the four states, pagination accumulation, and **A5-52** ("keeps rows when the next page fails; retryLoadMore recovers" + "refetch re-runs the transport, page 1 again").
+- **A5-51 recycling pools**: FlashList v2 auto-recycling + makeRow's memo ("memo blocks row re-renders while item identity is stable" — data.test.tsx) + required stable keys; sticky headers are data items (v2 native).
+- **A5-53 memory-flat**: rig leg landed (`61b25783`) — 6+6 full-screen swipes on the student dashboard with PSS sampled before/mid/after into `mem-scroll-<device>.txt` (flat ±15% = recycled; ascending tail = FINDING). Numbers land with the capture proof run.
+- **A5-54 overdraw**: rides the rig forensics (GPU dump) with the capture proof run.
+- **A5-56 capture sheets**: top-10 list screens ride the role deep-link sweeps (138-entry route lists) + scroll recordings — recorded when the proof artifacts land.
+- **Local evidence**: jest 92 suites / 2338 tests green · tsc clean.
+
+(each phase appends its table; final rollup goes to `FINAL.md`)

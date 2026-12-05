@@ -92,6 +92,8 @@ appId: ly.ulara.app
     optional: true
 - extendedWaitUntil:
     visible:
-      text: "${ROLE == 'STUDENT' ? 'أرقامك هذا الفصل' : ROLE == 'TEACHER' ? 'لوحة الأستاذ' : ROLE == 'ADMIN' ? 'لوحة إدارة المؤسسة' : ROLE == 'QUALITY' ? 'لوحة الجودة' : 'لوحة التحكم'}"
+      # 47554913837 forensics: every role home rides its STABLE
+      # titleTestID seat (LargeTitleScreen) — no clock-shaped words.
+      id: "${ROLE == 'STUDENT' ? 'home-student' : ROLE == 'TEACHER' ? 'home-teacher' : ROLE == 'ADMIN' ? 'home-admin' : ROLE == 'QUALITY' ? 'home-quality' : 'home-owner'}"
     timeout: 45000
 - takeScreenshot: "HOME-${SHOT}"

@@ -129,6 +129,7 @@ export default function StudentDashboard() {
      * to the stable «الرئيسية» when the greeting scrolls away. */
     <LargeTitleScreen
       title={`${greeting()}${user ? `، ${user.firstName}` : ""}`}
+      titleTestID="home-student"
       kicker={user?.currentInstitution?.name}
       barTitle="الرئيسية"
       alertsPath="/student/alerts"
@@ -170,7 +171,7 @@ export default function StudentDashboard() {
                 />
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[12] }}>
-                <View style={{ flex: 1, gap: 2 }}>
+                <View style={{ flex: 1, gap: sp[2] }}>
                   {/* r383 big text: two lines before truncation — the grown
                       ring (88 at 200%) leaves less width, and one ellipsized
                       line of a lecture title is not readable content. */}
@@ -278,7 +279,7 @@ export default function StudentDashboard() {
                     { label: "نقاط الخبرة", value: kpi.totalXp, a11y: `${fmt(kpi.totalXp)} نقطة خبرة` },
                   ] as const
                 ).map((s) => (
-                  <View key={s.label} style={{ flexGrow: 1, flexShrink: 1, flexBasis: "30%", gap: 2, alignItems: "center" }}>
+                  <View key={s.label} style={{ flexGrow: 1, flexShrink: 1, flexBasis: "30%", gap: sp[2], alignItems: "center" }}>
                     <CountUp
                       value={s.value}
                       numerals={numerals}
@@ -379,7 +380,7 @@ export default function StudentDashboard() {
                   style={{
                     minWidth: 150,
                     maxWidth: 220,
-                    gap: 2,
+                    gap: sp[2],
                     borderWidth: StyleSheet.hairlineWidth,
                     borderColor: p.border,
                     backgroundColor: p.surface,

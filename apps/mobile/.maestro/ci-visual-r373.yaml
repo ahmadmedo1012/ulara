@@ -38,5 +38,8 @@ name: "r373 CI visual smoke — student: boot → login → dashboard"
     appId: ly.ulara.app
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل"
+      # 002-app-world-class + 47554913837 forensics: the home's STABLE
+      # seat (LargeTitleScreen titleTestID) — the clock never rides the
+      # anchor again.
+      id: "home-student"
     timeout: 60000

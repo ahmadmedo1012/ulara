@@ -78,6 +78,9 @@ export const springs = {
   default: { mass: 1, damping: 26, stiffness: 260, overshootClamping: false },
   /** large surfaces and hero moves — heavy, unhurried. */
   gentle: { mass: 1.1, damping: 30, stiffness: 170, overshootClamping: false },
+  /** A10-03 — the sheet engine (AppSheet animationConfigs): a fling keeps
+   *  its momentum into the dismiss; present settles without a bounce. */
+  sheet: { mass: 1, damping: 30, stiffness: 300, overshootClamping: false },
 } as const satisfies Record<string, WithSpringConfig>;
 
 /** Timing config builder — the default curve is the ds ease. */

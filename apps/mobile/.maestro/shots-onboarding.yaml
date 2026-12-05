@@ -86,6 +86,9 @@ appId: ly.ulara.app
     optional: true
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل"
+      # 002-app-world-class + 47554913837 forensics: the home's STABLE
+      # seat (LargeTitleScreen titleTestID) — the greeting's clock-shape
+      # («مساء الخير، أحمد») can never ride Maestro's full-string text.
+      id: "home-student"
     timeout: 45000
 - takeScreenshot: HOME-STUDENT-TOURED

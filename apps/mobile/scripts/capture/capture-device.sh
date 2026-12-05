@@ -39,8 +39,80 @@ adb shell am start -W -n ly.ulara.app/.MainActivity > "shots/$DEVICE/cold-start-
 adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true
 adb shell am start -W -n ly.ulara.app/.MainActivity > "shots/$DEVICE/warm-start-$DEVICE.txt" 2>&1 || true
 
+# A2-10 (002-app-world-class): the cold-start budget — TTFD p50 over 20 rig
+# cold starts, judged against the ≤ 2,500 ms target. The single cold/warm
+# pair above stays (the forensics files the baseline quotes); this loop is
+# the robust statistic. Phone leg ONLY: pixel_5 is the canonical cold-start
+# seat (the baseline numbers are pixel_5), and 20 extra starts on the
+# tablet leg would buy minutes, not information. Measured logged-out (fresh
+# install, before any sweep) — the same state the baseline measured.
+# am start -W TotalTime is the launch-to-first-frame convention the whole
+# rig already uses; swiftshader caveat is recorded with the number.
+if [ "$SET" = phone ]; then
+  RUNS=20
+  i=1
+  while [ "$i" -le "$RUNS" ]; do
+    adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true
+    sleep 1
+    adb shell am start -W -n ly.ulara.app/.MainActivity > "shots/$DEVICE/cold-run-$(printf '%02d' "$i")-$DEVICE.txt" 2>&1 || true
+    sleep 2
+    i=$((i + 1))
+  done
+  # p50 = 10th value of the 20 sorted TotalTimes; awk keeps only numbers.
+  for f in "shots/$DEVICE"/cold-run-*$DEVICE.txt; do
+    grep -o 'TotalTime: [0-9]*' "$f" | awk '{print $2}'
+  done | sort -n > "shots/$DEVICE/cold-times-sorted-$DEVICE.txt"
+  P50=$(awk 'NR==10 {print; exit}' "shots/$DEVICE/cold-times-sorted-$DEVICE.txt")
+  {
+    echo "device=$DEVICE runs=$RUNS"
+    echo "sorted_ms: $(tr '\n' ' ' < "shots/$DEVICE/cold-times-sorted-$DEVICE.txt")"
+    echo "p50_ms=$P50"
+    echo "target_ms=2500"
+    if [ -n "$P50" ] && [ "$P50" -le 2500 ]; then
+      echo "judgement=PASS (p50 <= target)"
+    else
+      echo "judgement=FINDING (p50 > 2500 target — swiftshader emulator caveat applies; record in PHASES.md, never hide)"
+    fi
+  } > "shots/$DEVICE/cold-p50-$DEVICE.txt"
+  echo "::notice::A2-10 cold p50 ($DEVICE): ${P50:-missing} ms — see cold-p50-$DEVICE.txt in the artifact"
+fi
+
 # the PUBLIC sweep — logged out (auth facade, about, colleges, legal…)
 bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE" || true
+
+# A3-15 (002-app-world-class): the auth family's appearance matrix. The
+# PUBLIC sweep carries the whole auth set (facade, login, register,
+# forgot, reset, onboarding, select-institution) — but the pass above
+# runs in the default light/1.0 state only. The phone leg re-runs the
+# PUBLIC sweep in the remaining three theme×font combos so the auth
+# family's before/after sheets exist in all four: light/1.0, dark/1.0,
+# light/2.0, dark/2.0. Minutes-honest: three extra ~2-3 min sweeps on the
+# phone leg buy the full matrix; the tablet keeps its default-state pass.
+if [ "$SET" = phone ]; then
+  adb shell cmd uimode night yes >/dev/null 2>&1
+  bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE-dark" || true
+  adb shell cmd uimode night no >/dev/null 2>&1
+  adb shell settings put system font_scale 2.0 >/dev/null 2>&1
+  bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE-font2" || true
+  adb shell cmd uimode night yes >/dev/null 2>&1
+  bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE-darkfont2" || true
+  adb shell cmd uimode night no >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  sleep 2
+fi
+
+# A9-04 (002-app-world-class): the OS increased-contrast pass — the
+# accessibility "high contrast text" setting on, the PUBLIC set (auth
+# family + shared surfaces) re-shot; hairlines and text must stay visible
+# (no invisible seats at the OS contrast boost). Phone leg only; the
+# setting is restored immediately after.
+if [ "$SET" = phone ]; then
+  adb shell settings put secure high_text_contrast_enabled 1 >/dev/null 2>&1 || true
+  sleep 2
+  bash "$CAP/capture-deeplinks.sh" PUBLIC "$DEVICE-contrast" || true
+  adb shell settings put secure high_text_contrast_enabled 0 >/dev/null 2>&1 || true
+  sleep 2
+fi
 
 # r383: reanimated `entering=` content (the tour's title/body in
 # onboarding.tsx) freezes at opacity 0 while animator_duration_scale is 0
@@ -91,7 +163,7 @@ case "$SET" in
   phone)
     bash "$CAP/capture-combo.sh" "$DEVICE"           light 1.0 portrait  STUDENT,TEACHER,ADMIN,QUALITY,OWNER
     bash "$CAP/capture-combo.sh" "$DEVICE-dark"      dark  1.0 portrait  STUDENT,TEACHER,OWNER
-    bash "$CAP/capture-combo.sh" "$DEVICE-font2"     light 2.0 portrait  STUDENT,TEACHER
+    bash "$CAP/capture-combo.sh" "$DEVICE-font2"     light 2.0 portrait  STUDENT,TEACHER,ADMIN,QUALITY,OWNER
     # landscape with ALL five roles — the side rail (>= 840 dp) mounts in
     # every role layout and only landscape reaches `expanded`
     bash "$CAP/capture-combo.sh" "$DEVICE-landscape" light 1.0 landscape STUDENT,TEACHER,ADMIN,QUALITY,OWNER
@@ -151,13 +223,92 @@ case "$SET" in
     ;;
 esac
 
+# ── 002-app-world-class A1-18/A1-19: offline + slow-network legs ──────
+# The OWNER session persists from the combo legs (the landscape combo
+# ends on OWNER). The offline leg proves the honest offline banner/state
+# on real screens with networking actually OFF; the slow leg proves the
+# cold start under a throttled link (edge). Every axis is restored.
+if [ "$SET" = "phone" ]; then
+  adb shell svc wifi disable >/dev/null 2>&1 || true
+  adb shell svc data disable >/dev/null 2>&1 || true
+  sleep 3
+  bash "$CAP/capture-deeplinks.sh" OFFLINE "$DEVICE-offline" || true
+  adb shell svc wifi enable >/dev/null 2>&1 || true
+  adb shell svc data enable >/dev/null 2>&1 || true
+  sleep 3
+
+  adb emu network speed edge >/dev/null 2>&1 || true
+  sleep 2
+  adb shell am force-stop ly.ulara.app >/dev/null 2>&1 || true
+  sleep 1
+  adb shell am start -W -n ly.ulara.app/.MainActivity > "shots/$DEVICE/cold-start-$DEVICE-slow-network.txt" 2>&1 || true
+  sleep 3
+  adb exec-out screencap -p > "shots/$DEVICE-offline/cold-start-slow-network.png" 2>/dev/null || true
+  adb emu network speed full >/dev/null 2>&1 || true
+fi
+
 # one scroll recording on the student dashboard (motion evidence)
 adb shell am start -W -a android.intent.action.VIEW -d "ulara://student/dashboard" >/dev/null 2>&1
 sleep 4
+# ── A1-14: bounded retry ONLY on the network-fragile forensics pull
+# (adb pipes drop under load; the login journey stays a HARD gate —
+# no retry there by law). Failure names stay distinct per attempt.
 ( adb shell screenrecord --time-limit 12 /sdcard/r366-rec.mp4 & \
     sleep 2; adb shell input swipe 540 1800 540 600 400; sleep 3; \
     adb shell input swipe 540 600 540 1800 400; sleep 9; \
-    adb pull /sdcard/r366-rec.mp4 "shots/$DEVICE/scroll-$DEVICE.mp4" ) || true
+    for ATTEMPT in 1 2; do
+      adb pull /sdcard/r366-rec.mp4 "shots/$DEVICE/scroll-$DEVICE.mp4" && break
+      echo "::warning::gate=cap:scroll-pull attempt $ATTEMPT failed — retrying once"
+      sleep 2
+    done ) || true
+
+# ── A5-53 (002-app-world-class): the memory-flat long-scroll proof.
+# The student dashboard's FlashList v2 scroller is driven through 6
+# full-screen swipes (down through the whole composition, then back),
+# and PSS is sampled before / mid / after — a list that grows rows in
+# memory shows an ascending tail; a recycled one stays flat. The three
+# numbers land in the artifact next to the scroll recording.
+if [ "$SET" = phone ]; then
+  adb shell am start -W -a android.intent.action.VIEW -d "ulara://student/dashboard" >/dev/null 2>&1
+  sleep 4
+  {
+    echo "device=$DEVICE seat=student-dashboard swipes=6+6"
+    echo "pss_before_kb=$(adb shell dumpsys meminfo ly.ulara.app | awk '/TOTAL PSS:/ {print $2; exit}')"
+    for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 400 300; sleep 1; done
+    echo "pss_mid_kb=$(adb shell dumpsys meminfo ly.ulara.app | awk '/TOTAL PSS:/ {print $2; exit}')"
+    for i in 1 2 3 4 5 6; do adb shell input swipe 540 400 540 1900 300; sleep 1; done
+    sleep 2
+    echo "pss_after_kb=$(adb shell dumpsys meminfo ly.ulara.app | awk '/TOTAL PSS:/ {print $2; exit}')"
+    echo "judgement=flat when pss_after ≈ pss_before (± 15%); an ascending tail = FINDING"
+  } > "shots/$DEVICE/mem-scroll-$DEVICE.txt"
+fi
+
+# ── A10-08 (002-app-world-class): the 60fps scroll proof — gfxinfo
+# framestats around a scroll burst on the student dashboard. The
+# histogram + percentiles land in the artifact; the swiftshader caveat
+# rides the number (software GPU — real hardware is faster; the target
+# is judged with the caveat recorded, A2-10's convention).
+if [ "$SET" = phone ]; then
+  adb shell am start -W -a android.intent.action.VIEW -d "ulara://student/dashboard" >/dev/null 2>&1
+  sleep 4
+  adb shell dumpsys gfxinfo ly.ulara.app reset >/dev/null 2>&1 || true
+  for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 400 300; sleep 1; done
+  for i in 1 2 3 4 5 6; do adb shell input swipe 540 400 540 1900 300; sleep 1; done
+  {
+    echo "device=$DEVICE seat=student-dashboard instrument=dumpsys-gfxinfo-framestats swipes=6+6"
+    echo "swiftshader_caveat=software GPU — slower than real hardware; the number is the EMULATOR baseline"
+    adb shell dumpsys gfxinfo ly.ulara.app | sed -n '/Total frames rendered/,/95th percentile/p'
+    echo "judgement=60fps window 16.7ms — jank% + 90th/95th percentiles recorded before/after in PHASES.md"
+  } > "shots/$DEVICE/fps-scroll-$DEVICE.txt" 2>&1
+  echo "::notice::A10-08 fps framestats ($DEVICE) captured — see fps-scroll-$DEVICE.txt"
+fi
+
+# ── A10-10: the motion capture set (swipe reveal + sheet open/close) —
+# non-fatal: the seats ride live fixture data; a missed seat is a
+# review finding, never a faked screenshot.
+"$MAESTRO" test apps/mobile/.maestro/shots-motion.yaml \
+    -e EMAIL=student@test.ly -e PASSWORD=12345678 \
+  || echo "::warning::gate=cap:motion-sheets — a motion seat missed on $DEVICE (fixture data may lack an unread alert) — review finding"
 
 # reset the axes for hygiene
 adb shell settings put global hide_error_dialogs 0 >/dev/null 2>&1
@@ -168,7 +319,11 @@ adb shell cmd uimode night no >/dev/null 2>&1
 adb shell settings put system user_rotation 0 >/dev/null 2>&1
 
 # forensics: logcat + maestro debug tree into the shots dir
-timeout 60 adb logcat -d > "shots/$DEVICE/logcat-$DEVICE.txt" 2>&1 || true
+for ATTEMPT in 1 2; do
+  timeout 60 adb logcat -d > "shots/$DEVICE/logcat-$DEVICE.txt" 2>&1 && break
+  echo "::warning::gate=cap:logcat attempt $ATTEMPT failed — retrying once"
+  sleep 2
+done || true
 cp -r "$HOME/.maestro/tests" "shots/$DEVICE/maestro-debug" 2>/dev/null || true
 echo "capture-device $DEVICE ($SET) done: $(find shots -name '*.png' | wc -l) pngs total"
 # the size matrix is evidence the owner reviews: a combo that produced no
