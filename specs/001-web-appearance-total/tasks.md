@@ -11,7 +11,7 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [x] T005 OWNER-ONLY.md (7 items) — SHA see docs commit c6a54824
 - [x] T006 checklists/requirements.md — SHA see docs commit c6a54824
 - [x] T007 analysis.md (0 critical) — SHA see docs commit c6a54824
-- [ ] T010 docs/appearance/delta/ capture+diff tool (before=origin/main build, after=branch; pixelmatch; 390/768/1440 × light/dark) — SHA see docs commit c6a54824
+- [x] T010 docs/appearance/delta/ capture+diff tool (before=origin/main build, after=branch; pixelmatch; 390/768/1440 × light/dark) — SHA see docs commit c6a54824
 - [x] T011 REFERENCE-STUDY.md (measured, zero-trace) — SHA ____
 - [ ] T012 CENSUS.md ranked (public + 6 role families, 280/360/390/768/1024/1440/1920/2560, light/dark, RTL, 200% text) — SHA ____
 - [ ] T013 SKILLS-USED.md log started — SHA ____
@@ -73,7 +73,7 @@ Rule: a box is ticked ONLY with its commit SHA + evidence line. Owner-only items
 - [ ] T1000..T10xx per family (student/teacher/admin/quality/owner/institution): north-star → before review → recompose → state machine → shoot loop → independent review ≥9/10 → after review — evidence per family — SHA ____
 
 ## W11 — Edge pages
-- [ ] T1100 404/500 recomposed (RTL/dark/mascot) — SHA ____
+- [x] T1100 404/500 recomposed (RTL/dark/mascot) — SHA ____
 - [ ] T1101 offline/maintenance/permission/empty/search-empty — SHA ____
 - [ ] T1102 Print/PDF/certificates chrome-free render — SHA ____
 

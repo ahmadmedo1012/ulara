@@ -13,7 +13,7 @@ import { ACCENT, dotted, ILL_PAPER, ILL_STROKE, IllSvg } from './shell';
 
 export default function NotFound() {
   return (
-    <IllSvg>
+    <IllSvg viewBox="0 18 200 144">
       {/* the ghost of the missing thing */}
       <rect
         x="86"

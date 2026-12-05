@@ -8,11 +8,13 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-// scratchpad deps (dev-only, never a repo dependency): NODE_PATH=/tmp/deltatools/node_modules
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const { PNG } = require('pngjs') as typeof import('pngjs');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const pixelmatch = require('pixelmatch') as typeof import('pixelmatch');
+/* scratchpad deps (dev-only, never a repo dependency): resolved via
+ * createRequire against /tmp/deltatools — ESM ignores NODE_PATH */
+import { createRequire } from 'node:module';
+const scratch = createRequire('/tmp/deltatools/node_modules/');
+const { PNG } = scratch('pngjs') as typeof import('pngjs');
+const _pm = scratch('pixelmatch') as { default: typeof import('pixelmatch') } & typeof import('pixelmatch');
+const pixelmatch = _pm.default ?? _pm;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
