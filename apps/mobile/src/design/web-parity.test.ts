@@ -9,7 +9,7 @@
 import { describe, expect, test } from "@jest/globals";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ds, radius } from "./tokens";
+import { dsEase, ds, motion, radius, sp } from "./tokens";
 
 const css = readFileSync(
   resolve(__dirname, "../../../../frontend/src/styles/tokens/tokens.generated.css"),
@@ -73,5 +73,43 @@ describe("web/mobile radius parity", () => {
     }
     expect(mismatches).toEqual([]);
     expect(scope["--r-md"]).toBe("14px");
+  });
+});
+
+describe("web/mobile spacing and motion parity", () => {
+  const root = vars(block(":root"));
+  const px = (v: string) => Number(/^(\d+)px$/.exec(v)?.[1]);
+
+  test("the set of spacing rungs (px) is identical on both sides", () => {
+    const web = Object.entries(root)
+      .filter(([k]) => k.startsWith("--sp-"))
+      .map(([, v]) => px(v))
+      .sort((a, b) => a - b);
+    const mobile = Object.values(sp).sort((a, b) => a - b);
+    expect(mobile).toEqual(web);
+    expect(web.length).toBeGreaterThanOrEqual(19);
+  });
+
+  test("every motion duration equals its web --t-* twin", () => {
+    const twin: Record<string, string> = {
+      micro: "--t-micro",
+      fast: "--t-fast",
+      base: "--t-base",
+      slow: "--t-slow",
+      slower: "--t-slower",
+      cinema: "--t-cinema",
+      sheetExit: "--t-sheet-exit",
+      guestReveal: "--t-guest-reveal",
+    };
+    // Iterate the twin map, not the motion object: motion carries extra
+    // keys with no web --t-* twin (dsEase, durationPress, durationNav).
+    const mismatches = Object.entries(twin)
+      .filter(([k, varName]) => root[varName] !== `${motion[k as keyof typeof motion]}ms`)
+      .map(([k, varName]) => `${k}: mobile ${motion[k as keyof typeof motion]} vs web ${root[varName]}`);
+    expect(mismatches).toEqual([]);
+  });
+
+  test("the easing curve is the same cubic-bezier", () => {
+    expect(root["--ease"]).toBe(`cubic-bezier(${dsEase.join(", ")})`);
   });
 });
