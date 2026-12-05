@@ -57,7 +57,7 @@ import {
 import { ASSIGNMENT_KIND_LABEL, MATERIAL_TYPE_LABEL, gradeBand, GRADE_BANDS } from '../../lib/courseMeta';
 import { validatePdfFile, pdfUploadErrorMessage } from '../../lib/pdfUpload';
 import ResearchReviewPage from './ResearchReviewPage';
-import { formatDate, formatNum, formatPct1, formatPctValue } from '../../utils/numbers';
+import { bidi, formatDate, formatNum, formatPct1, formatPctValue } from '../../utils/numbers';
 import '../../styles/teacher/ds-core.css'; // R305 DS: §0 hr- primitives + §A tqd- deltas (mounted via .hr-scope)
 import '../../styles/training.css'; // shared .filter-pill family (RosterSortControl sort pills on /teacher/grades + /students)
 /* R341 D8 — the [nn] section-index register (.w11-idx, inner.css §W11):
@@ -1039,11 +1039,13 @@ function SemesterGradeEntry({
 
   const onSave = async () => {
     if (maxInvalid) {
-      setFormError('الدرجة العظمى عدد صحيح بين 1 و100.');
+      /* r395 round-0c #42 — the range operands ride the bidi isolation
+         (the waṣl + digits reorder across the RTL boundary: «100g 1 و…»). */
+      setFormError(`الدرجة العظمى عدد صحيح بين ${bidi('1')} و${bidi('100')}.`);
       return;
     }
     if (weightInvalid) {
-      setFormError('الوزن عدد صحيح بين 0 و100.');
+      setFormError(`الوزن عدد صحيح بين ${bidi('0')} و${bidi('100')}.`);
       return;
     }
     if (dirtyRows.length === 0) {
@@ -1150,7 +1152,7 @@ function SemesterGradeEntry({
             label="الدرجة العظمى"
             /* r351 A2 (Q3): hint trimmed to the constraint — the
              * scale-adoption aside retired. */
-            hint="بين 1 و100"
+            hint={`بين ${bidi('1')} و${bidi('100')}`}
             error={formError && maxInvalid ? formError : undefined}
           >
             <input

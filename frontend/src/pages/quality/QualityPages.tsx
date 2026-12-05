@@ -33,7 +33,7 @@ import { Icon } from '../../components/Icon';
 import { api, unwrap } from '../../lib/api';
 import { formatRelativeArShort, WEEKDAY_NAMES_AR, countAr } from '../../lib/format';
 import '../../styles/training.css'; // .filter-pill family (D11 css split, 12-15)
-import { formatDate, formatNum, formatPctValue } from '../../utils/numbers';
+import { bidiProse, formatDate, formatNum, formatPctValue } from '../../utils/numbers';
 // R304: the teacher & quality family sheet (tq-/tpg-/qlt-/exa-/oex-/cur-)
 // — the quality sector's qlt-* rules consolidated there, and the roster
 // toolbar migrated OFF the borrowed .admin-students-* chrome onto the
@@ -457,9 +457,13 @@ export function QualityDashboardPage() {
   const previewAlerts = al.data?.alerts.slice(0, 3) ?? [];
   const visibleAlerts = previewAlerts.filter((a, i) => i === 0 || a.severity === 'critical');
   const otherAlerts = previewAlerts.filter((a) => !visibleAlerts.includes(a));
+  /* r395 round-0c #42 — the description is API prose with digit+percent
+     units («نزل إلى 68٪ خلال أسبوعين»): the percent glyph reorders to the
+     wrong side of the digits mid-sentence. Every numeric run rides the
+     FSI…PDI isolation (the bidi() law, applied to prose). */
   const renderAlert = (a: QualityAlert) => (
     <AlertRow key={a.id} color={SEVERITY_TONE[a.severity]} icon={CATEGORY_ICON[a.category]}
-      title={a.title} description={a.description} time={formatRelativeArShort(a.occurredAt)} />
+      title={a.title} description={bidiProse(a.description)} time={formatRelativeArShort(a.occurredAt)} />
   );
 
   return (

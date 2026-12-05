@@ -152,6 +152,38 @@ export function bidi(value: string): string {
   return `\u2068${value}\u2069`;
 }
 
+/**
+ * r395 round-0c (#42 cross-family) — bidi protection for ARBITRARY prose
+ * that arrives from the API (notice/alert descriptions, annotations).
+ *
+ * The caller cannot wrap what it does not compose: a notice card renders
+ * a server string like «معدّل الحضور نزل إلى 68٪ خلال أسبوعين», and the
+ * digit+percent unit reorders mid-sentence (the round-0c P1: the percent
+ * glyph detaches to the wrong side of the digits). This walks the text
+ * and FSI…PDI-isolates every numeric run — with its attached percent/
+ * decimal/operator tail so «68٪», «61%», «1.5 / 5» ride as ONE unit —
+ * while the Arabic words around them keep the paragraph's RTL flow.
+ * Already-isolated runs (inside FSI…PDI) are left alone; the function is
+ * idempotent on its own output.
+ */
+export function bidiProse(text: string): string {
+  if (!text) return text;
+  /* Depth-aware: never touch text already riding inside an FSI…PDI
+     isolate (own output stays stable — the idempotence the callers'
+     re-renders rely on). */
+  const NUM = /\d+(?:[.,]\d+)?(?:\s*(?:[\u066A%+\-/]|\u2264|\u2265|>|<))*(?:\s*\d+(?:[.,]\d+)?)*/g;
+  let depth = 0;
+  return text
+    .split(/([\u2068\u2069])/)
+    .map((part) => {
+      if (part === '\u2068') { depth += 1; return part; }
+      if (part === '\u2069') { depth = Math.max(0, depth - 1); return part; }
+      if (depth > 0) return part;
+      return part.replace(NUM, (run) => `\u2068${run}\u2069`);
+    })
+    .join('');
+}
+
 export function formatDate(
   date: Date | string | number,
   options?: Intl.DateTimeFormatOptions
