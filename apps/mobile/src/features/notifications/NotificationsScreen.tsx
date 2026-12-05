@@ -30,6 +30,7 @@ import CheckCheck from "lucide-react-native/icons/check-check";
 import Dot from "lucide-react-native/icons/dot";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { get } from "@/api/client";
+import { studentApi } from "@/api/student";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { sp, toneForNotificationType } from "@/design/tokens";
 import { Badge } from "@/components/ui/surfaces";
@@ -96,8 +97,9 @@ export function NotificationsScreen({
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const list = usePagedList<AppNotification>({
-    queryKey: ["notifications", "feed", FEED_LIMIT],
+    queryKey: ["notifications", "feed", "cursor", FEED_LIMIT],
     fetchPage: (page) => get<Paginated<AppNotification>>("/notifications", { page, limit: FEED_LIMIT }),
+    fetchCursor: (cursor) => studentApi.notificationsCursor(cursor, FEED_LIMIT),
     limit: FEED_LIMIT,
   });
   const markRead = useMarkRead();

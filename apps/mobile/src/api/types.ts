@@ -94,6 +94,8 @@ export interface PageMeta {
   total: number;
   totalPages: number;
   unread?: number;
+  /** Keyset paging (`?cursor=`): id of the last row when more exist, null at the end; absent in page mode. */
+  nextCursor?: string | null;
 }
 
 export interface Paginated<T> {

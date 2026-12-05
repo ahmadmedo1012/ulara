@@ -1,5 +1,5 @@
 /** /me + student projection endpoints (student-dashboard.routes + me.routes). */
-import { get, patch, post, put } from "./client";
+import { get, getPage, patch, post, put } from "./client";
 import type { AchievementBadge, MatrixCourse, KnowledgeGap, Loan, ResumeCard, ResearchPaper, Message, Paginated, AppNotification, AuthUser } from "./types";
 
 export interface StudentDashboard {
@@ -34,6 +34,11 @@ export const studentApi = {
     post<ResearchPaper>("/me/research", payload),
   notifications: (page: number, limit = 30, q?: string) => get<Paginated<AppNotification>>("/notifications", { page, limit, q }),
   messages: (page: number, limit = 30) => get<Paginated<Message>>("/messages", { page, limit }),
+  /** Keyset page of the inbox. "" starts the walk (the literal `?cursor=` the server needs; buildUrl drops empty query values). */
+  notificationsCursor: (cursor: string, limit = 30) =>
+    getPage<AppNotification>(`/notifications?cursor=${encodeURIComponent(cursor)}`, { limit }),
+  messagesCursor: (cursor: string, limit = 30) =>
+    getPage<Message>(`/messages?cursor=${encodeURIComponent(cursor)}`, { limit }),
   sendMessage: (payload: { toUserId: string; body: string }) => post<Message>("/messages", payload),
   readAllMessages: () => post("/messages/read-all"),
   readAllNotifications: () => post<{ updated: number }>("/notifications/read-all"),

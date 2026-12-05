@@ -568,11 +568,22 @@ export interface PagedPage<T> {
   meta: PageMeta | null;
 }
 
+/** TanStack page param: a page number (offset mode) or a keyset cursor ("" = first cursor page). */
+export type PagedParam = number | string;
+
 export interface UsePagedListOptions<T> {
   /** TanStack key — include every input (scope, filters) as screens do today. */
   queryKey: readonly unknown[];
   /** Page fetcher over the existing api/* transport: `getPage(...)`/`get(...)` shapes both normalize. */
   fetchPage: (page: number) => Promise<Paginated<T> | T[]>;
+  /**
+   * Keyset mode (additive API `?cursor=`): when set, pages are walked with the
+   * server's `meta.nextCursor` instead of page numbers — no duplicated or
+   * skipped rows when new items land mid-scroll. `fetchPage` is then unused.
+   * Falls back to page mode on its own if the server omits `nextCursor`
+   * (an older deploy): see cursorNext in this file.
+   */
+  fetchCursor?: (cursor: string) => Promise<Paginated<T> | T[]>;
   /** Page size — the hasNext fallback when an endpoint returns no meta. Default 20. */
   limit?: number;
   enabled?: boolean;
@@ -586,7 +597,7 @@ export interface UsePagedListOptions<T> {
    * the honest loading state instead of the PREVIOUS institution's
    * rows (a privacy/isolation rule, not a cache-performance taste).
    */
-  placeholderData?: (prev: InfiniteData<PagedPage<T>, number> | undefined, previousQuery: { queryKey: readonly unknown[] } | undefined) => InfiniteData<PagedPage<T>, number> | undefined;
+  placeholderData?: (prev: InfiniteData<PagedPage<T>, PagedParam> | undefined, previousQuery: { queryKey: readonly unknown[] } | undefined) => InfiniteData<PagedPage<T>, PagedParam> | undefined;
 }
 
 export interface UsePagedListResult<T> {
@@ -617,7 +628,45 @@ export interface UsePagedListResult<T> {
   loadMoreError: string | null;
   retryLoadMore: () => void;
   /** Raw TanStack result for advanced cases (invalidation, mutations). */
-  query: UseInfiniteQueryResult<InfiniteData<PagedPage<T>, number>, Error>;
+  query: UseInfiniteQueryResult<InfiniteData<PagedPage<T>, PagedParam>, Error>;
+}
+
+/**
+ * Next TanStack page param. Cursor mode follows `meta.nextCursor` (null = end).
+ * A server that never sends the key (pre-cursor deploy) is not an error: the
+ * walk ends instead of looping, so nothing is fetched twice.
+ */
+export function nextPageParam<T>(
+  last: PagedPage<T>,
+  pagesLoaded: number,
+  limit: number,
+  cursorMode: boolean,
+): PagedParam | undefined {
+  if (cursorMode) {
+    const c = last.meta?.nextCursor;
+    return typeof c === "string" && c !== "" ? c : undefined;
+  }
+  const next = pagesLoaded + 1;
+  if (last.meta) return next <= last.meta.totalPages ? next : undefined;
+  // No meta: assume another full page might exist (honest guess; an
+  // empty next page simply ends the list).
+  return last.rows.length >= limit ? next : undefined;
+}
+
+/** Keep the first occurrence of each `id` (offset paging can repeat a row when the feed shifts). Rows without a string id pass through. */
+export function dedupeById<T>(rows: T[]): T[] {
+  const seen = new Set<string>();
+  let dup = false;
+  const out: T[] = [];
+  for (const r of rows) {
+    const id = (r as { id?: unknown } | null)?.id;
+    if (typeof id === "string") {
+      if (seen.has(id)) { dup = true; continue; }
+      seen.add(id);
+    }
+    out.push(r);
+  }
+  return dup ? out : rows;
 }
 
 async function normalizePage<T>(res: Paginated<T> | T[]): Promise<PagedPage<T>> {
@@ -647,23 +696,20 @@ async function normalizePage<T>(res: Paginated<T> | T[]): Promise<PagedPage<T>> 
  */
 export function usePagedList<T>(opts: UsePagedListOptions<T>): UsePagedListResult<T> {
   const limit = opts.limit ?? 20;
-  const query = useInfiniteQuery<PagedPage<T>, Error, InfiniteData<PagedPage<T>, number>, readonly unknown[], number>({
+  const query = useInfiniteQuery<PagedPage<T>, Error, InfiniteData<PagedPage<T>, PagedParam>, readonly unknown[], PagedParam>({
     queryKey: opts.queryKey,
-    queryFn: async ({ pageParam }) => normalizePage(await opts.fetchPage(pageParam)),
-    initialPageParam: 1,
-    getNextPageParam: (last, all) => {
-      const next = all.length + 1;
-      if (last.meta) return next <= last.meta.totalPages ? next : undefined;
-      // No meta: assume another full page might exist (honest guess; an
-      // empty next page simply ends the list).
-      return last.rows.length >= limit ? next : undefined;
+    queryFn: async ({ pageParam }) => {
+      if (opts.fetchCursor && typeof pageParam === "string") return normalizePage(await opts.fetchCursor(pageParam));
+      return normalizePage(await opts.fetchPage(typeof pageParam === "number" ? pageParam : 1));
     },
+    initialPageParam: (opts.fetchCursor ? "" : 1) as PagedParam,
+    getNextPageParam: (last, all) => nextPageParam(last, all.length, limit, Boolean(opts.fetchCursor)),
     enabled: opts.enabled,
     staleTime: opts.staleTime,
     placeholderData: opts.placeholderData ?? ((prev) => prev),
   });
 
-  const items = useMemo(() => (query.data?.pages ?? []).flatMap((page) => page.rows), [query.data]);
+  const items = useMemo(() => dedupeById((query.data?.pages ?? []).flatMap((page) => page.rows)), [query.data]);
   const lastPage = query.data?.pages.length ? query.data.pages[query.data.pages.length - 1] : null;
   const err = query.error instanceof Error ? query.error : null;
 

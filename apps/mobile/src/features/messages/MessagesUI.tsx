@@ -103,8 +103,9 @@ export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
   const myId = me?.id ?? "";
 
   const list = usePagedList<Message>({
-    queryKey: ["me", "messages", LIMIT, scope],
+    queryKey: ["me", "messages", "cursor", LIMIT, scope],
     fetchPage: (page) => studentApi.messages(page, LIMIT),
+    fetchCursor: (cursor) => studentApi.messagesCursor(cursor, LIMIT),
     limit: LIMIT,
   });
 
