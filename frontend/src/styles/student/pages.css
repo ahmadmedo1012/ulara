@@ -170,7 +170,7 @@
      — a 100% row was indistinguishable from the empty track; the fill
      now owns the track's full height so 100% reads full at a glance,
      ≥3:1 ink-vs-ground in both themes). Neutral ink — the signal
-     amber stays with the semester ruler and LIVE only.
+     amber stays with the semester ruler and LIVE only. */
   .r319s-coursebar {
     display: inline-flex;
     align-items: center;
