@@ -80,7 +80,7 @@ export default function CollegesIndex() {
                   <View
                     style={{
                       width: touchFloor,
-                      height: touchFloor,
+                      minHeight: touchFloor,
                       alignItems: "center",
                       justifyContent: "center",
                     }}
