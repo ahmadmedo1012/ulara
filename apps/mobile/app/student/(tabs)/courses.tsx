@@ -519,7 +519,7 @@ function MonoCount({ value }: { value: number }) {
     <View
       style={{
         minWidth: 20,
-        height: 20,
+        minHeight: 20,
         alignItems: "center",
         justifyContent: "center",
         paddingHorizontal: 4,

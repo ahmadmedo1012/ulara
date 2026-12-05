@@ -138,7 +138,7 @@ export function AppTopBar({
                 top: -2,
                 start: 12,
                 minWidth: 16,
-                height: 16,
+                minHeight: 16,
                 // Square — the ds radius ruling (the tab-bar badge and the
                 // Badge chip are square; this pill was the lone round badge).
                 backgroundColor: p.accent,

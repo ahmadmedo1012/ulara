@@ -286,7 +286,7 @@ function TabButton({
                   top: -6,
                   start: 12,
                   minWidth: 18,
-                  height: 18,
+                  minHeight: 18,
                   backgroundColor: p.accent,
                   alignItems: "center",
                   justifyContent: "center",
