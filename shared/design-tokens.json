@@ -209,7 +209,10 @@
         "gold": "#AE9C74",
         "goldInk": "#7A5600",
         "primary": "accent",
-        "primaryFg": "accentFg"
+        "primaryFg": "accentFg",
+        "inkStroke": "#111111",
+        "hullInk": "#000000",
+        "frameBase": "#2C2C2E"
       },
       "dark": {
         "bg": "neutral.50",
@@ -254,9 +257,12 @@
         "gold": "#AE9C74",
         "goldInk": "#E0CFA6",
         "primary": "accent",
-        "primaryFg": "accentFg"
+        "primaryFg": "accentFg",
+        "inkStroke": "#111111",
+        "hullInk": "#000000",
+        "frameBase": "#2C2C2E"
       },
-      "$doc": "r397 — the crimson/ink/paper seats. ACCENT = the imperial crimson: #C82924 with white labels light (5.53:1), #E54842 with ink labels dark (4.76:1 — AA, ink-on-crimson is the only legal night pair). TEXT on paper = #121212 (16.6:1). Muted #6A6157 (5.37:1 paper) and faint #6F6659 stay AA. Gold is the engraved achievement tone; its text routes through #7A5600 (light) / #E0CFA6 (dark)."
+      "$doc": "r397 — the crimson/ink/paper seats. ACCENT = the imperial crimson: #C82924 with white labels light (5.53:1), #E54842 with ink labels dark (4.76:1 — AA, ink-on-crimson is the only legal night pair). TEXT on paper = #121212 (16.6:1). Muted #6A6157 (5.37:1 paper) and faint #6F6659 stay AA. Gold is the engraved achievement tone; its text routes through #7A5600 (light) / #E0CFA6 (dark). r397 Phase 2 adds the engraving material seats: inkStroke #111111 (the hand-drawn border ink), hullInk #000000 (the inverted-hull outline), frameBase #2C2C2E (the floating zoom-inset ground). These are constant in both themes because they describe ink on the plate, not a themed surface."
     },
     "mobile": {
       "surfaceHover": {

@@ -298,8 +298,8 @@ describe('r183 — brand-identity closure (the surfaces r177 missed)', () => {
     const favicon = read('public/favicon.svg');
     // r397 Ink & Lapis: the favicon is the kit icon (ink ground #0E1020,
     // paper U, one gold star #C9A24B); retired crest/shield colours stay banned.
-    expect(favicon).toContain('#0E1020');
-    expect(favicon).toContain('#C9A24B');
+    expect(favicon).toContain('#121212');
+    expect(favicon).toContain('#C82924');
     expect(favicon).not.toContain('#B57438');
     expect(favicon).not.toContain('#E9B44C');
     expect(favicon).not.toContain('#0E3F6C');

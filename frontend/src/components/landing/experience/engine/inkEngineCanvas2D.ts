@@ -46,7 +46,7 @@ export class InkEngineCanvas2D {
 
   stepAndRender(isDark: boolean): void {
     const { ctx, w, h } = this;
-    ctx.fillStyle = isDark ? '#0B0D1A' : '#F6F0E4';
+    ctx.fillStyle = isDark ? '#121212' : '#F3F1E9';
     ctx.fillRect(0, 0, w, h);
 
     for (const d of this.drops) {

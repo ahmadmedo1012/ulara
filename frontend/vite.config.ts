@@ -121,6 +121,7 @@ export default defineConfig({
             { name: 'react', test: /node_modules[\\/](react|react-dom|react-router-dom|react-router|scheduler)[\\/]/, priority: 40 },
             { name: 'query', test: /node_modules[\\/]@tanstack[\\/](react-query|query-core)[\\/]/, priority: 30 },
             { name: 'charts', test: /node_modules[\\/](chart\.js|react-chartjs-2|@kurkle)[\\/]/, priority: 20 },
+            { name: 'experience', test: /src[\\/]components[\\/]landing[\\/]experience[\\/]/, priority: 35 },
             { name: 'lucide', test: /node_modules[\\/]lucide-react[\\/]/, priority: 10 },
           ],
         },

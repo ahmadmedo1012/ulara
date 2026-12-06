@@ -1,32 +1,9 @@
 import type { ExperienceTier } from './types';
+import { probeExperienceEnv, resolveExperienceTier } from './tier';
 
+/** The runtime probe, delegating to the pure contract in ./tier. */
 export function detectInitialTier(): ExperienceTier {
-  if (typeof window === 'undefined') return 'T0';
-
-  // Reduced motion or Save-Data -> always Static Twin (T0)
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'T0';
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (conn?.saveData) return 'T0';
-
-  const cores = navigator.hardwareConcurrency ?? 4;
-  if (cores <= 2) return 'T1';
-
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2', {
-      alpha: true,
-      antialias: false,
-      powerPreference: 'default',
-    });
-    if (!gl) return 'T1';
-    // Mobile viewports start at T1 if low-memory or small core count, else T2
-    const isNarrow = window.innerWidth < 768;
-    const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
-    if (isNarrow && mem <= 2) return 'T1';
-    return 'T2';
-  } catch {
-    return 'T1';
-  }
+  return resolveExperienceTier(probeExperienceEnv());
 }
 
 export class LiveTierMonitor {

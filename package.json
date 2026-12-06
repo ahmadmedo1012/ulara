@@ -40,7 +40,8 @@
     "check:csp-hash": "bash scripts/check-csp-hash.sh",
     "db:verify": "node scripts/db-verify.mjs",
     "gate:size": "bash scripts/gates/size-gate.sh",
-    "db:ensure-test-accounts": "npm run ensure:accounts -w backend --"
+    "db:ensure-test-accounts": "npm run ensure:accounts -w backend --",
+    "experience:textures": "node scripts/experience/build-textures.mjs"
   },
   "prepare": "node scripts/setup-hooks.mjs",
   "devDependencies": {

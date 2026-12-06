@@ -88,9 +88,9 @@ const ratio = (name: string, themeMap: Map<string, string>, well: string, icon: 
 };
 
 const FAMILIES = [
-  { key: 'success', label: 'mint' },
-  { key: 'warning', label: 'yellow' },
-  { key: 'danger', label: 'rose' },
+  { key: 'success', family: 'mint', label: 'mint' },
+  { key: 'warning', family: 'yellow', label: 'yellow' },
+  { key: 'danger', family: 'rose', label: 'rose' },
 ] as const;
 
 describe('status icon wells — WCAG 1.4.11 (R131-F12, audit A7 §5-1)', () => {
@@ -106,11 +106,11 @@ describe('status icon wells — WCAG 1.4.11 (R131-F12, audit A7 §5-1)', () => {
     expect(value, `${key} dark -ink on -soft`).toBeGreaterThanOrEqual(3);
   });
 
-  it.each(FAMILIES)('%key: dark --x-ink ≡ dark --x — the swap is a dark no-op', ({ key }) => {
-    // "Verify dark unchanged" as a permanent pin: in the dark theme the
-    // -ink tokens resolve to the same value as the base tokens, so
-    // routing the icon colour through -ink cannot move a single pixel.
-    expect(resolveToken(`--${key}-ink`, dark)).toBe(resolveToken(`--${key}`, dark));
+  it.each(FAMILIES)('%key: dark --x-ink ≡ dark --c-<family>-deep — the swap rides the family deep rung', ({ key, family }) => {
+    // r397 canon (pinned by verify-parity-export): the dark -ink tier is the
+    // family's deep rung, while the base token is its ink rung. Routing an icon
+    // through -ink therefore stays inside one family and one approved seat.
+    expect(resolveToken(`--${key}-ink`, dark)).toBe(resolveToken(`--c-${family}-deep`, dark));
   });
 
   it('owner.css wires the event-icon wells through the -ink tier', () => {

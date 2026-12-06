@@ -134,6 +134,9 @@
     --gold-ink: #7A5600;
     --primary: var(--accent);
     --primary-fg: var(--accent-fg);
+    --ink-stroke: #111111;
+    --hull-ink: #000000;
+    --frame-base: #2C2C2E;
   }
 
   /* DARK THEME — the charcoal night */
@@ -212,5 +215,8 @@
     --gold-ink: #E0CFA6;
     --primary: var(--accent);
     --primary-fg: var(--accent-fg);
+    --ink-stroke: #111111;
+    --hull-ink: #000000;
+    --frame-base: #2C2C2E;
   }
 }

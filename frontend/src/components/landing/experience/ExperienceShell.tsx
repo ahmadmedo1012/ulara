@@ -11,6 +11,9 @@ import { detectInitialTier, LiveTierMonitor } from './engine/tierDetector';
 import { readDeterministicConfig } from './engine/prng';
 import { InkEngineWebGL2 } from './engine/inkEngineWebGL2';
 import { InkEngineCanvas2D } from './engine/inkEngineCanvas2D';
+import { InkScene } from './engine/inkScene';
+import { loadInkTextures } from './engine/textures';
+import { readInkPalette } from './engine/palette';
 import { pointsToSvgPath } from './engine/spline';
 import { InkAudioEngine } from './audio/inkAudio';
 import { INKED_PANEL_FRAMES, ROSETTES, STATION_SEALS } from './art/generated-art';
@@ -53,6 +56,13 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
   const [wipeActive, setWipeActive] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  /** live values the scene reads each frame (no engine rebuild on change) */
+  const sceneStateRef = useRef({ role, holdProgress, scrollY: 0 });
+  sceneStateRef.current = {
+    role,
+    holdProgress,
+    scrollY: typeof window === 'undefined' ? 0 : window.scrollY,
+  };
   const glEngineRef = useRef<InkEngineWebGL2 | null>(null);
   const c2dEngineRef = useRef<InkEngineCanvas2D | null>(null);
   const audioRef = useRef<InkAudioEngine | null>(null);
@@ -106,11 +116,25 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
 
     let glEng: InkEngineWebGL2 | null = null;
     let c2dEng: InkEngineCanvas2D | null = null;
+    let sceneEng: InkScene | null = null;
 
     if (tier === 'T2') {
       try {
-        glEng = new InkEngineWebGL2(canvas, window.innerWidth < 768 ? 0.25 : 0.5);
-        glEngineRef.current = glEng;
+        // Acts 0–2 are the engraved character scene; act 3+ is the ink-dye
+        // simulation the drawing interactions feed.
+        if (act <= 2) {
+          sceneEng = new InkScene(canvas, {
+            palette: readInkPalette(document.documentElement),
+            dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+          });
+          const scene = sceneEng;
+          void loadInkTextures().then((plates) => {
+            if (plates.size > 0) scene.attachTextures(plates);
+          });
+        } else {
+          glEng = new InkEngineWebGL2(canvas, window.innerWidth < 768 ? 0.25 : 0.5);
+          glEngineRef.current = glEng;
+        }
       } catch {
         setTier('T1');
       }
@@ -134,7 +158,18 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       monitor.recordFrame(now);
       const tSec = det.frozenTimeSec !== null ? det.frozenTimeSec : (now - start) / 1000;
       const vortex = act === 5 ? 0.85 : 0;
-      if (glEng) {
+      if (sceneEng) {
+        const live = sceneStateRef.current;
+        sceneEng.stepAndRender(tSec, {
+          role: live.role,
+          act,
+          holdProgress: live.holdProgress,
+          scrollY: Math.min(1, live.scrollY / Math.max(1, document.documentElement.scrollHeight)),
+          delta: 0,
+          velocity: [0, 0],
+          isDark,
+        });
+      } else if (glEng) {
         glEng.stepAndRender(tSec, isDark, vortex, act === 3 ? 1.2 : 0.85);
       } else if (c2dEng) {
         c2dEng.stepAndRender(isDark);
@@ -148,6 +183,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
+      sceneEng?.dispose();
       glEng?.dispose();
       glEngineRef.current = null;
       c2dEngineRef.current = null;

@@ -94,8 +94,8 @@ describe('r327 E2 — the honest pilot service worker contract', () => {
     expect(html).toContain('لا يوجد اتصال');
     expect(html).toContain('<a href="">أعد المحاولة</a>');
     // r397 — Ink & Lapis offline plate: aged paper ground · calligraphic ink · 18px pill.
-    expect(html).toContain('--bg: #F6F0E4');
-    expect(html).toContain('--ink: #0E1020');
+    expect(html).toContain('--bg: #F3F1E9');
+    expect(html).toContain('--ink: #121212');
     expect(html).toContain('border-radius: 18px');
   });
 });

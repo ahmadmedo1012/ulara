@@ -18,15 +18,16 @@ import path from 'node:path';
 const root = path.resolve(__dirname, '../..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 
-const CREAM = '#F6F0E4';
-const NIGHT = '#0B0D1A';
+const CREAM = '#F3F1E9';
+const NIGHT = '#121212';
+const FRAME = '#1D1D1D';
 
 describe('r371 — install and offline surfaces speak the r369 canon', () => {
   it('the manifest ground is the same cream the first frame announces', () => {
     const manifest = JSON.parse(read('public/manifest.webmanifest'));
     const html = read('index.html');
-    expect(manifest.background_color).toBe(CREAM);
-    expect(manifest.theme_color).toBe(CREAM);
+    expect(manifest.background_color).toBe(NIGHT);
+    expect(manifest.theme_color).toBe(FRAME);
     // the light theme-color meta is the browser-chrome twin of that ground
     expect(html).toContain(`content="${CREAM}" media="(prefers-color-scheme: light)"`);
     expect(manifest.display).toBe('standalone');
@@ -38,7 +39,7 @@ describe('r371 — install and offline surfaces speak the r369 canon', () => {
     const offline = read('public/offline.html');
     expect(offline).toContain(`--bg: ${CREAM}`);
     expect(offline).toContain(`--bg: ${NIGHT}`);
-    expect(offline).toContain('--amber: #C9A24B');
+    expect(offline).toContain('--amber: #C82924');
     // honest retry action, still a real link
     expect(offline).toContain('<a href="">أعد المحاولة</a>');
     // notch-safe: the card pads by the device insets it can see
