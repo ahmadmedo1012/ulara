@@ -21,3 +21,9 @@
 | P4-BRAND-MAIL-MOB | P4 | C | Lead | Email templates (Resend), PWA/OG/favicon/manifest, `apps/mobile` theme tokens, `DESIGN.md` + `docs/design-system.md` | `backend/src/lib/mail.ts`, `frontend/public/*`, `frontend/index.html`, `apps/mobile/src/design/*`, `DESIGN.md` | Email verified (<=20 test sends), mobile tests green, CSP hash synced, docs updated | todo |
 | P5-VERIFY | P5 | C | Lead | Full `verify.sh`, full sweep, LH CI, Vercel preview comparison, EFI scoring | `docs/redesign/r397/SCORECARD.md`, `COVERAGE.md` | All gates green, EFI >= 90 | todo |
 | P6-LOOP | P6 | C+A+B | All | Continuous improvement rounds until 2 consecutive rounds have no >P3 finding & targets met | — | `OVERHAUL_REPORT.md` + Draft PR open | todo |
+
+## تحديث lead — نهاية جلسة الليلة (r397波)
+- R1 مغلق: موجة 1 (B-1..B-5 + A-1..A-2) + موجة 2 (A-3 + MT-B6) مدموجة · بطارية tests/e2e **226/0/18** (كانت 213/0/18) · a11y-gate 0/0 × 24 · tsc 0 · vitest 280/3273
+- Bundle diet 1+2 (engraver runtime, تطابق حرفي + بصمات ذهبية): 878.4 → 878.5 بعد نمو ميزات A-3/B-6 · المتبقّي +0.5KB = chapters/story المزدوجة — يزول بمقابلة MT-A4
+- fix ccdffd33: ألواح الأخطاء (nf-title → --fs-app-h1 غير المطبَّق + إيقاع nf-scene) — عقد r397-error-plates 8/8
+- المهمات الجارية: MT-A4 (R2 story swap) · MT-B7 (editorial plates)
