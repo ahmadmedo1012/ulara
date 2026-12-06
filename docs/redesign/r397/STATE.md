@@ -76,3 +76,6 @@ r312 guest-reveal settle · r323 loader-overlap ×2 · r353 PIXEL-visible · r30
 ليست من الأحزمة الموثقة — يجب فحصها أولاً عند العودة (قبل أي شيء آخر):
 `cd frontend && TZ=UTC npx playwright test tests/e2e/r351-public-audit.e2e.ts --workers=1`
 (الاختبار الأخير قُوطع — لم يُقرأ السبب بعد).
+
+- [ember-A] MT-A4 step 1/4 e210fd2c — chapters.ts adapter over story.ts (24 beats); tests 18→24 (count + engraved 0–10 / dye 11–23 split); unit 4 files 25/25 green.
+- [ember-A] MT-A4 step 2/4 — e2e r397-t2-chapters 3/3 green on own server (:5361); LEDGER entry written (step 3/4 folded in).

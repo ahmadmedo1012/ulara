@@ -30,10 +30,10 @@ function stubMotion(reduced: boolean) {
   );
 }
 
-describe('the eighteen chapters', () => {
-  it('is exactly 18 sequential chapters, each owned by a real act', () => {
-    expect(CHAPTER_COUNT).toBe(18);
-    expect(CHAPTERS).toHaveLength(18);
+describe('the twenty-four chapters', () => {
+  it('is exactly 24 sequential chapters, each owned by a real act', () => {
+    expect(CHAPTER_COUNT).toBe(24);
+    expect(CHAPTERS).toHaveLength(24);
     CHAPTERS.forEach((chapter, i) => {
       expect(chapter.index).toBe(i);
       expect(chapter.act).toBeGreaterThanOrEqual(0);
@@ -41,7 +41,7 @@ describe('the eighteen chapters', () => {
       expect(chapter.panel).toBeGreaterThanOrEqual(0);
       expect(chapter.panel).toBeLessThan(5);
     });
-    expect(new Set(CHAPTERS.map((c) => c.title)).size).toBe(18);
+    expect(new Set(CHAPTERS.map((c) => c.title)).size).toBe(24);
   });
 
   it('covers every act and lands each act on its first chapter', () => {
@@ -51,8 +51,8 @@ describe('the eighteen chapters', () => {
       expect(firstChapterOfAct(act)).toBe(own[0]);
     }
     expect(chaptersForAct(3)).toHaveLength(5);
-    expect(chapterAt(17)).toBe(CHAPTERS[17]);
-    expect(() => chapterAt(18)).toThrow(/out of range/);
+    expect(chapterAt(23)).toBe(CHAPTERS[23]);
+    expect(() => chapterAt(24)).toThrow(/out of range/);
   });
 });
 
@@ -271,7 +271,7 @@ describe('HeaderMenu', () => {
     expect(container.querySelector('.exp-eq.is-on')).not.toBeNull();
   });
 
-  it('opens all 18 chapters and jumps to the one chosen', () => {
+  it('opens all 24 chapters and jumps to the one chosen', () => {
     const onChapter = vi.fn();
     render(
       <MemoryRouter>
@@ -288,7 +288,7 @@ describe('HeaderMenu', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'فصول الحكاية' }));
     const items = screen.getAllByRole('menuitemradio');
-    expect(items).toHaveLength(18);
+    expect(items).toHaveLength(24);
     fireEvent.click(items[12]!);
     expect(onChapter).toHaveBeenCalledWith(12);
   });

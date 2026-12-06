@@ -211,3 +211,21 @@ cards 14/20, pills 9999" (xs 8 … 3xl 28, full 9999). The mail shell (14px) and
 (999px) match the canon exactly. The radius-0 impression came from the institutional app
 card family, which its own e2e contract pins (r319 card family renders radius 0) — a
 different surface family. mail.ts: no change needed; R8 item closed.
+||||||| bd9fb617
+## r397 — MT-A4 chapters.ts is a thin adapter over story.ts (ember-A)
+
+- `experience/chapters.ts` no longer carries the 18-chapter literal tables. `CHAPTERS` is now
+  `STORY_BEATS.map(chapterFromBeat)` (24 beats). The adapter is the single place that maps a
+  beat to `ChapterMeta` (panel = `beat.index % 5`, accent from the beat role). Public exports
+  are unchanged: ChapterMeta, CHAPTERS, CHAPTER_COUNT, chapterAt, chaptersForAct,
+  firstChapterOfAct, t2SceneForAct, T2SceneName.
+- Deliberate contract change: chapter count 18 → 24; engraved/dye split 0–10 / 11–23.
+  Assertions updated (not weakened) in: `experience-chrome.test.tsx` (count, chapterAt(23),
+  chapterAt(24) throws, menu 24), `dom-sections.test.tsx` (count, index range, scene split),
+  `ExperienceShell-degrade.test.tsx` (rail dots 24), `r397-t2-chapters.e2e.ts` (toHaveCount 24).
+- Measured: tsc --noEmit 0 errors · vitest run 280 files / 3273 tests green ·
+  r397-t2-chapters e2e 3/3 green (own vite on 127.0.0.1:5361; a stale dev server on :5173 from
+  another worktree served 18 chapters and was NOT used).
+- Bundle (gz, check-bundle-size.mjs): legacy bd9fb617 878.4 KB → adapter 877.8 KB; ceiling
+  878 KB. The legacy baseline was already 0.4 KB over the ceiling; the adapter brings the total
+  under it. Ceiling not changed.

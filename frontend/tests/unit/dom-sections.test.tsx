@@ -175,18 +175,18 @@ describe('plan §5 DOM funnel — the five named surfaces', () => {
   });
 });
 
-describe('the eighteen chapters and the T2 path', () => {
-  it('has exactly 18 chapters, each with a unique index and a T2 WebGL2 renderer', () => {
-    expect(CHAPTERS).toHaveLength(18);
-    expect(new Set(CHAPTERS.map((c) => c.index)).size).toBe(18);
-    expect(CHAPTERS.map((c) => c.index)).toEqual([...Array(18).keys()]);
+describe('the twenty-four chapters and the T2 path', () => {
+  it('has exactly 24 chapters, each with a unique index and a T2 WebGL2 renderer', () => {
+    expect(CHAPTERS).toHaveLength(24);
+    expect(new Set(CHAPTERS.map((c) => c.index)).size).toBe(24);
+    expect(CHAPTERS.map((c) => c.index)).toEqual([...Array(24).keys()]);
     for (const chapter of CHAPTERS) {
       expect(['engraved', 'dye']).toContain(t2SceneForAct(chapter.act));
     }
     /* every act 0–2 chapter rides the engraved scene, 3–5 the dye continuation */
     expect(CHAPTERS.filter((c) => t2SceneForAct(c.act) === 'engraved').map((c) => c.index))
-      .toEqual([0, 1, 2, 3, 4, 5, 6]);
+      .toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(CHAPTERS.filter((c) => t2SceneForAct(c.act) === 'dye').map((c) => c.index))
-      .toEqual([7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+      .toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);
   });
 });
