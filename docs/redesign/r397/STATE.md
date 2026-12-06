@@ -49,3 +49,30 @@
 - [ember-A] MT-A4 (R2 story swap) في الطيران — r397-ember-A-mt-a4-1
 - [ember-B] MT-B7 (editorial ink plates) في الطيران — r397-ember-B-mt-b7-1
 - [lead] بطارية e2e الكاملة قيد التشغيل (~/ulara-evidence/r397/logs/e2e-r1.log) — بوابة R1: ≥213/0/18
+
+## جلسة الليلة — نقطة حفظ (lead) — 2026-07-17
+
+[lead] landed tonight (all pushed on design/r397-integration):
+- `32fee34a` F-012b /__brand CLS: 2 metric-matched local() fallback faces (Plex+Geist Mono),
+  measured /__brand cls 0.11→0.0001@360; assets.test faces 22→24.
+- r319 radius flake fixed (networkidle probe; 10/10 green) · `0eb7fd8b` mobile canon-parity
+  (semantic.test → F-006 canon; jest 62/62, contract "no drift") · SCORECARD r3 measured.
+- `bc742b43` OG card rebuilt on the canon (build-og.mjs carried lapis #1E3FD0 + amber + the
+  RETIRED arch): paper/ink/crimson + square sheet; zero-trace + logo-gate PASS.
+- FINDINGS F-013 (sweep anatomy: fonts= /help race, cls= institution×3 = P4-ROLL-B scope)
+  + F-014 (non-gate projects are mode-specific: pixel=CI baselines, flows/r325=real-stack,
+  r305=dev-server belt vs preview minifier 0ms→0s; NOT regressions).
+
+**المشكلة المتبقية**: المهمة المفوَّضة MT-A4 (r397-ember-A-mt-a4-1) و MT-B7 (r397-ember-B-mt-b7-1)
+لا تزالان "running" منذ ~3 ساعات بلا commits — مشبوهة بالتوقف على صلاحيات التنفيذ
+(runtimeMode كان افتراضياً لا full-access). عند الاستئناف:
+1. ألغِ المهمتين وأعد إرسالهما بـ runtimeMode:"full-access" صراحةً + polling كل دقيقة
+   (activity تصفح سريع وليس async انتظار).
+2. تحقق كل دقيقتين: `git -C wt/r397-A log` و `task_status` — لا تنتظر 3 ساعات.
+3. الشجرتان نظيفتان: A@699c2a5e (A-3) · B@01794d63 (B-6 log) · integration@bc742b43 (OG).
+
+**6 إخفاقات e2e جديدة** (طارت الليلة، من ccdffd33/32fee34a): r351 landing overflow@1024 ·
+r312 guest-reveal settle · r323 loader-overlap ×2 · r353 PIXEL-visible · r305-shell-ds drawer.
+ليست من الأحزمة الموثقة — يجب فحصها أولاً عند العودة (قبل أي شيء آخر):
+`cd frontend && TZ=UTC npx playwright test tests/e2e/r351-public-audit.e2e.ts --workers=1`
+(الاختبار الأخير قُوطع — لم يُقرأ السبب بعد).
