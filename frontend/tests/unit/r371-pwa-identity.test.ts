@@ -23,7 +23,7 @@ const NIGHT = '#121212';
 const FRAME = '#1D1D1D';
 
 describe('r371 — install and offline surfaces speak the r369 canon', () => {
-  it('the manifest ground is the same cream the first frame announces', () => {
+  it('the manifest background is the night ground and its theme the night surface', () => {
     const manifest = JSON.parse(read('public/manifest.webmanifest'));
     const html = read('index.html');
     expect(manifest.background_color).toBe(NIGHT);
