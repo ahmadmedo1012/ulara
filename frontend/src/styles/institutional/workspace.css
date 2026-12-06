@@ -651,6 +651,8 @@
   font-weight: var(--fw-medium);
   font-family: inherit;
   min-block-size: 44px;
+  min-inline-size: 44px;
+  flex-shrink: 0;
   padding-inline: var(--sp-3);
   white-space: nowrap;
   cursor: pointer;

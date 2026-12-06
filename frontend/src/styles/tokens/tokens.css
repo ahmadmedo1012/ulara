@@ -1523,6 +1523,7 @@
   --paper: var(--bg);
   --paper-ink: var(--text);
   --paper-ink-2: var(--text-secondary);
+  --ink: var(--text-strong); /* r397 F-010: restored alias — the r369 sheets still seat text/pills on --ink, which died with the old token system (undefined var → guaranteed-invalid → invisible text). Alias to the theme-aware strong ink. */
   --hairline: var(--border);
   --on-signal: var(--accent-fg);
   --lapis-field: #C82924;
@@ -1534,6 +1535,7 @@
   --paper: var(--bg);
   --paper-ink: var(--text);
   --paper-ink-2: var(--text-secondary);
+  --ink: var(--text-strong); /* r397 F-010: restored alias (see above) */
   --hairline: var(--border);
   --on-signal: var(--accent-fg);
   --lapis-field: #B3261E;
@@ -1590,6 +1592,26 @@
   --z-cursor: 600;
   --z-loader: 700; /* R323: the full-screen loading family seat */
   --z-splash: 800; /* R323: TOPMOST — the boot splash covers everything */
+}
+
+/* ══ r397 F-010 — restored r369 aliases at the theme roots ══════════
+   The r369-era sheets seat text and pills on --ink/--paper. --paper
+   survived scoped to .landing; --ink died with the old token system
+   (undefined var → guaranteed-invalid → the taste stations inherited
+   the band's on-accent ink onto their surface chips: measured 1.11:1,
+   axe color-contrast P1). The w369 document does NOT ride inside
+   .landing (measured chain: .w369-active > .lenis), so the aliases
+   must sit at the theme roots where both trees inherit them. Each
+   theme block re-resolves the alias (var() substitutes at the
+   declaring element). */
+:root:not([data-theme='dark']),
+[data-theme='light'] {
+  --ink: var(--text-strong);
+  --paper: var(--bg);
+}
+[data-theme='dark'] {
+  --ink: var(--text-strong);
+  --paper: var(--bg);
 }
 
 /* ═══ r393 (W2) — the contrast-craft re-keys ════════════════════════
