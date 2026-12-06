@@ -5,6 +5,7 @@ import { Illustration as MkIllustration } from '../illustrations/Illustration';
 import type { MkIllustrationName } from '../illustrations/names';
 import { BrandLoader } from '../illustrations/BrandLoader';
 import { EmptyStateArt, type EmptyStateArtKind } from '../illustrations/EmptyStateArt';
+import { EmptyLearningPlate } from '../illustrations/ink/empty-learning';
 import { apiErrorDetail, apiErrorCode, isArabicText } from '../../lib/format';
 
 /* r280 (Agent Z wiring wave): the EmptyState/ErrorState `illustration`
@@ -29,13 +30,16 @@ type StateIllustration = MkIllustrationName | StateArtName;
 function StateIllustrationBlock({ name }: { name: StateIllustration }) {
   return (
     <div className="state-illustration" aria-hidden>
-      {name.startsWith('art-') ? (
+      {name === 'art-empty' || name === 'empty-list' ? (
+        /* r397 B-6: the mascot vacates the EMPTY seat — art-empty and
+           the generic empty-list well (every role) mount the seeded ink
+           plate «تعلّم فارغ» inside the same .empty-state-art seat (the
+           seat's CSS sizing contract holds). The error/offline scenes
+           keep the mascot until their own lane; the specific pieces
+           (search, courses, notifications, library...) keep their kit art. */
+        <span className="empty-state-art"><EmptyLearningPlate /></span>
+      ) : name.startsWith('art-') ? (
         <EmptyStateArt kind={name.slice(4) as EmptyStateArtKind} />
-      ) : name === 'empty-list' ? (
-        /* the generic empty (47 call sites, every role) is the house
-           mascot scene; the specific pieces (search, courses,
-           notifications, library...) keep their kit art */
-        <EmptyStateArt kind="empty" />
       ) : (
         <MkIllustration name={name as MkIllustrationName} />
       )}

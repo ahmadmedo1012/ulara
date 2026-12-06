@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { T0TwinStrip } from '../../src/components/landing/experience/twin/T0Twin';
 import { STORY_BEATS, STORY_DEMO_LABEL } from '../../src/components/landing/experience/story';
@@ -54,7 +54,7 @@ describe('T0 twin — the static comic layer', () => {
 
     // arrows move focus right-to-left (RTL): ArrowLeft advances to next station
     fireEvent.keyDown(first, { key: 'ArrowLeft' });
-    expect(document.activeElement?.dataset.station).toBe('1');
+    expect((document.activeElement as HTMLElement | null)?.dataset.station).toBe('1');
 
     // Backspace lifts the last seal
     fireEvent.keyDown(container.querySelector('.exp-twin-picker')!, { key: 'Backspace' });
@@ -62,7 +62,7 @@ describe('T0 twin — the static comic layer', () => {
 
     // arrow keys work both ways; clamp at the edges
     fireEvent.keyDown(first, { key: 'ArrowRight' });
-    expect(document.activeElement?.dataset.station).toBe('0');
+    expect((document.activeElement as HTMLElement | null)?.dataset.station).toBe('0');
   });
 
   it('Act II rotates the three roles in order: student, professor, institution', () => {
