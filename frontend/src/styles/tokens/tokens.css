@@ -77,10 +77,10 @@
    --fs-base, --fs-4xl + the headline and label pairs). The copper
    family (--c-copper-*) keeps its NAME as the compatible seat of the
    ember/orange family (values re-keyed; renaming would break
-   consumers). The retired accent hexes get a circular economy: #B57438
-   / #8F5A28 (light) and #E0A067 / #F2B782 (dark) return as the
-   ACHIEVEMENT GOLD pair — the old signal demoted to the achievement
-   tone, distinct from the new orange signal again. Contrast notes in
+   consumers). The retired accent hexes got a circular economy: #B57438
+   / #8F5A28 (light) and #E0A067 / #F2B782 (dark) returned as the r305
+   ACHIEVEMENT GOLD pair; r397 re-keyed the gold to the engraved pair
+   #AE9C74 / #7A5600. Contrast notes in
    the comments are recomputed for the new grounds (WCAG 2.1, engine:
    the retired r305 reference spec §verification).
    ════════════════════════════════════════════════════════════════════ */
@@ -707,24 +707,23 @@
     --surface-border:  rgba(40,40,40,0.07);
     --surface-divider: rgba(40,40,40,0.05);
 
-    /* The ONE signal: the royal blue #2540D9 (the 2026 «Parchment &
-       Royal» takeover — the owner-approved palette). Links, active
-       states, focus, chart-1. The blue clears AA as TEXT by itself
-       (6.62:1 on the paper · 7.46:1 on the white card) — the old
+    /* The ONE signal: the imperial crimson #C82924 (r397 «القرمزي
+       والحبر والورق» — the owner-approved palette). Links, active
+       states, focus, chart-1. The crimson clears AA as TEXT by itself
+       (4.89:1 on the paper · 5.32:1 on the white card) — the old
        copper's raw-tone/ink-tone split is retired: --accent-ink ≡
-       --accent now. White fill labels read 7.46:1 AAA (the #DB3A00
-       AA-exception era is over). Gold stays the achievement seat;
-       the warm decorative #A8522F lives in peach/copper, never the
-       primary. */
+       --accent now. White fill labels read 5.32:1 AA. Gold stays the
+       achievement seat; the warm decorative #A8522F lives in
+       peach/copper, never the primary. */
 
-    /* Label ink on the royal fill: WHITE (7.46:1 AAA — no weight
-       exception needed anymore; the .btn semibold default stays as
-       the platform's hierarchy voice). Accent TEXT = --accent-ink
-       (≡ #2540D9, AA at body size on every light surface). */
+    /* Label ink on the crimson fill: WHITE (5.32:1 AA; the .btn
+       semibold default stays as the platform's hierarchy voice).
+       Accent TEXT = --accent-ink (≡ #C82924, AA at body size on
+       every light surface). */
 
-    /* The focus ring = the accent itself (6.62:1 on the paper ·
-       6.18:1 on --accent-soft — clears the ≥3:1 ring rule on every
-       adjacent light surface; the #A33312 ink-exception is retired). */
+    /* The focus ring = the accent itself (4.89:1 on the paper ·
+       4.24:1 on --accent-soft — clears the ≥3:1 ring rule on every
+       adjacent light surface). */
     --state-focus-ring-color: var(--accent);
     /* r397 — the mark's star: imperial crimson on paper, lifted for the night */
     --mark-star: #C82924;
@@ -743,11 +742,11 @@
        tokens.generated.css (the shared source emits --danger-fg to web
        + mobile alike) — this hand block keeps only the contract prose. */
 
-    /* 2026 — the hover-fill label pair: the royal hover tiers are dark
-       in BOTH themes (#1B30B0 light · #4C63F0 dark), so the label on a
-       HOVERED accent fill is WHITE everywhere (10.02:1 light · 4.83:1
-       dark — the owner-verified pair). Resting fills keep --accent-fg
-       (white light · #262019 dark — never assume one fg fits both).
+    /* r397 — the hover-fill label pair: the light hover tier #A8221E
+       is dark and takes WHITE labels (7.24:1); the dark hover tier
+       #F06B65 is light and takes the DARK #121212 labels (6.24:1 —
+       the owner-verified pair). Resting fills keep --accent-fg
+       (white light · #121212 dark — never assume one fg fits both).
        The --accent-hover-fg declaration is generated from
        shared/design-tokens.json (accentHoverFg) — same seat mobile's
        pressed states consume. */
@@ -755,9 +754,10 @@
     --brand-purple:  var(--c-lavender-ink);
     /* r305 — the achievement gold re-claims the retired copper seat
        (circular economy: #B57438 was the r303/r304 signal; demoted to
-       the achievement tone it is distinct from the orange signal
-       again). 3.57:1 on the paper — large/decorative tier; text routes
-       through --gold-ink #8F5A28 (5.39:1, AA). Achievements ONLY. */
+       the achievement tone). r397 re-key: the achievement gold is the
+       engraved pair #AE9C74 / #7A5600 — decorative/large tier only
+       (2.38:1 on the paper); text routes through --gold-ink #7A5600
+       (5.88:1, AA). Achievements ONLY. */
 
 
     /* ─── Elevation — r369: the soft coloured ladder RETURNS ─────────
@@ -823,7 +823,7 @@
 
     --chart-text: var(--text-muted);  /* 5.74:1 on the paper — AA */
     --chart-grid: rgba(40,40,40,0.08);
-    --chart-1: var(--accent);   /* series 1 = the royal signal (6.62:1 — clears the 3:1 non-text bar) */
+    --chart-1: var(--accent);   /* series 1 = the crimson signal (4.89:1 — clears the 3:1 non-text bar) */
     --chart-2: var(--c-mint-ink);
     --chart-3: var(--c-sky-ink);
     --chart-4: var(--c-rose-ink);
@@ -910,17 +910,15 @@
     --surface-border:  rgba(246,248,250,0.12);
     --surface-divider: rgba(246,248,250,0.07);
 
-    /* Night signal discipline (2026): the fill is the luminous royal
-       #8AA0FF (6.56:1 bg, AA) with the DARK #262019 labels (6.56:1 —
-       the owner-verified pair; white would FAIL at 2.46:1);
-       --accent-strong is the light royal tier #A9B8FF for text/icons
-       on the night ground; hover #4C63F0 takes WHITE labels
-       (--accent-hover-fg, 4.83:1). */
+    /* Night signal discipline (r397): the fill is the luminous crimson
+       #E54842 (4.76:1 bg, AA) with the DARK #121212 labels (4.76:1 —
+       the owner-verified pair; white would FAIL);
+       --accent-strong is the light tier #F3F1E9 for text/icons
+       on the night ground; hover #F06B65 takes DARK labels
+       (--accent-hover-fg, 6.24:1). */
 
-    /* 2026 — the night ring = the accent itself: the hover tier #4C63F0
-       measured only 2.81:1 on the raised card #2E2E2E (under the ≥3:1
-       ring rule); #8AA0FF reads 6.56:1 bg · 5.53:1 card — the ring
-       rides the brighter seat in the dark too. */
+    /* r397 — the night ring = the accent itself: #E54842 reads
+       4.76:1 bg · 4.29:1 raised card — clears the ≥3:1 ring rule. */
     --state-focus-ring-color: var(--accent);
     --mark-star: #EA564F;
 
@@ -1032,29 +1030,29 @@
 @layer tokens {
 
   /* ─── 1. Role-accent — R359 final phase: the ONE-signal discipline.
-     Every role's chrome accent IS the royal signal itself (#2540D9
-     light · 6.60:1 on the paper · #8AA0FF dark · 6.00:1 on the night
+     Every role's chrome accent IS the crimson signal itself (#C82924
+     light · 4.89:1 on the paper · #E54842 dark · 4.76:1 on the night
      ground — both clear the 3.0 AA-large chrome bar the snapshot test
      asserts). The per-role hue families (mint/lavender/sienna…) are
-     RETIRED: the reference's colour law is paper + ink + hairline +
+     RETIRED: the colour law is paper + ink + hairline +
      ONE signal, and role identity is carried by mono labels/indices,
      never by hue. */
-  :root[data-theme="light"] body[data-role="student"]         { --role-accent: #2540D9; }
-  :root[data-theme="light"] body[data-role="faculty"]         { --role-accent: #2540D9; }
-  :root[data-theme="light"] body[data-role="department-head"] { --role-accent: #2540D9; }
-  :root[data-theme="light"] body[data-role="dean"]            { --role-accent: #2540D9; }
-  :root[data-theme="light"] body[data-role="admin"]           { --role-accent: #2540D9; }
-  :root[data-theme="light"] body[data-role="quality"]         { --role-accent: #2540D9; }
-  :root[data-theme="light"] body[data-role="owner"]           { --role-accent: #2540D9; }
+  :root[data-theme="light"] body[data-role="student"]         { --role-accent: #C82924; }
+  :root[data-theme="light"] body[data-role="faculty"]         { --role-accent: #C82924; }
+  :root[data-theme="light"] body[data-role="department-head"] { --role-accent: #C82924; }
+  :root[data-theme="light"] body[data-role="dean"]            { --role-accent: #C82924; }
+  :root[data-theme="light"] body[data-role="admin"]           { --role-accent: #C82924; }
+  :root[data-theme="light"] body[data-role="quality"]         { --role-accent: #C82924; }
+  :root[data-theme="light"] body[data-role="owner"]           { --role-accent: #C82924; }
 
-  /* Dark rows — the night royal signal on the charcoal ground. */
-  :root[data-theme="dark"]  body[data-role="student"]         { --role-accent: #8AA0FF; }
-  :root[data-theme="dark"]  body[data-role="faculty"]         { --role-accent: #8AA0FF; }
-  :root[data-theme="dark"]  body[data-role="department-head"] { --role-accent: #8AA0FF; }
-  :root[data-theme="dark"]  body[data-role="dean"]            { --role-accent: #8AA0FF; }
-  :root[data-theme="dark"]  body[data-role="admin"]           { --role-accent: #8AA0FF; }
-  :root[data-theme="dark"]  body[data-role="quality"]         { --role-accent: #8AA0FF; }
-  :root[data-theme="dark"]  body[data-role="owner"]           { --role-accent: #8AA0FF; }
+  /* Dark rows — the night crimson signal on the charcoal ground. */
+  :root[data-theme="dark"]  body[data-role="student"]         { --role-accent: #E54842; }
+  :root[data-theme="dark"]  body[data-role="faculty"]         { --role-accent: #E54842; }
+  :root[data-theme="dark"]  body[data-role="department-head"] { --role-accent: #E54842; }
+  :root[data-theme="dark"]  body[data-role="dean"]            { --role-accent: #E54842; }
+  :root[data-theme="dark"]  body[data-role="admin"]           { --role-accent: #E54842; }
+  :root[data-theme="dark"]  body[data-role="quality"]         { --role-accent: #E54842; }
+  :root[data-theme="dark"]  body[data-role="owner"]           { --role-accent: #E54842; }
 
   /* Default when no data-role is set: fall through to existing --accent. */
   /* (PI-45 R333: the formerly separate :root blocks — role-accent
@@ -1088,8 +1086,9 @@
     /* --gold-soft — soft gold ground for chip/tint surfaces placed
        behind gold text. One definition suffices for both themes
        because --c-yellow-bg is itself re-mapped by the theme blocks.
-       WCAG (r305): light gold-ink #8F5A28 on this ground = 4.84:1 (AA);
-       dark #F2B782 on the night yellow bg = 7.07:1 (AAA). */
+       WCAG (r397 canon): light gold-ink #7A5600 on this ground =
+       5.84:1 (AA); the dark tier clears AA on the night yellow bg
+       (see CONTRAST.md). */
     --gold-soft: var(--c-yellow-bg);
 
     /* --text-2xl — backing token for the `.text-2xl` size utility.
@@ -1264,24 +1263,24 @@
          r313-era #F0F0E6/#EFEFE4 while the ramp moved to
          #EFEBDF/#EDE9DC; print-from-dark now matches print-from-light) */
       --neutral-0:   #FFFFFF;
-      --neutral-50:  #F5F1E8;
-      --neutral-100: #EFEBDF;
-      --neutral-150: #EDE9DC;
-      --neutral-200: #E0E0DA;
-      --neutral-300: #B3B3AF;
-      --neutral-400: #B4B4B0;
-      --neutral-500: #72726F;
-      --neutral-700: #414140;
-      --neutral-800: #333330;
-      --neutral-900: #2A2420;
-      /* light families (the r305 re-key → the 2026 royal takeover).
+      --neutral-50:  #F3F1E9;
+      --neutral-100: #EAE6DA;
+      --neutral-150: #E3DED0;
+      --neutral-200: #D8D1C2;
+      --neutral-300: #C6BCA8;
+      --neutral-400: #A69B86;
+      --neutral-500: #5E5649;
+      --neutral-700: #463F35;
+      --neutral-800: #2A2420;
+      --neutral-900: #121212;
+      /* light families (the r305 re-key → the r397 crimson canon).
          2026: the ROYAL row joins the quote — without it a
-         print-from-dark sheet kept the night royal (#8AA0FF ink on
-         the #2A2F4A soft) while every other family flipped light;
+         print-from-dark sheet kept the night royal (#63C6F8 ink on
+         the #1D3045 soft) while every other family flipped light;
          the chained seats (--accent-soft/--primary/…) ride the family,
          so this one row repairs them all. --primary-fg gets its own
-         literal: the dark block's #262019 label would ride the now-
-         royal #2540D9 print fill at ~2.1:1.
+         literal (white): the dark block's dark label would ride the
+         light sky-family print fill at ~2:1.
          ROW ORDER IS DELIBERATELY INTERLEAVED (not the generated
          sheet's peach→copper sequence): this block intentionally
          quotes the light VALUES by necessity (var() would resolve
@@ -1289,42 +1288,42 @@
          deadcode duplication ratchet's window while values stay in
          lockstep with tokens.generated.css — sync VALUES, never
          order, when the palette moves again. */
-      --c-copper-bg:    #FCE5DE;  --c-copper-ink:   #A8522F;  --c-copper-deep:   #6F2F17;
-      --c-peach-bg:     #FCE5DE;  --c-peach-ink:    #A8522F;  --c-peach-deep:    #6F2F17;
-      --c-rose-bg:      #FBE4E4;  --c-rose-ink:     #B3261E;  --c-rose-deep:     #8A1B15;
-      --c-mint-bg:      #E2EFE8;  --c-mint-ink:     #116938;  --c-mint-deep:     #0B4726;
-      --c-sand-bg:      #F1ECDF;  --c-sand-ink:     #5D7C33;  --c-sand-deep:     #36521C;
-      --c-lavender-bg:  #ECE6FA;  --c-lavender-ink: #6B4FA8;  --c-lavender-deep: #412F6E;
-      --c-yellow-bg:    #F5EBD6;  --c-yellow-ink:   #7A5600;  --c-yellow-deep:   #523A00;
-      --c-sky-bg:       #E1E9F0;  --c-sky-ink:      #4A7FA8;  --c-sky-deep:      #1F4968;
-      --c-grey-bg:      #ECEDEB;  --c-grey-ink:     #5E5649;  --c-grey-deep:     #2A2420;
-      --c-royal-bg:     #E4E9FF;  --c-royal-ink:    #2540D9;  --c-royal-deep:    #1B30B0;
-      --primary:        #2540D9;
+      --c-copper-bg:    #FAE5DC;  --c-copper-ink:   #A8522F;  --c-copper-deep:   #6F2F17;
+      --c-peach-bg:     #FAE5DC;  --c-peach-ink:    #A8522F;  --c-peach-deep:    #6F2F17;
+      --c-rose-bg:      #F9E0DD;  --c-rose-ink:     #B3261E;  --c-rose-deep:     #8A1B15;
+      --c-mint-bg:      #DFF3E6;  --c-mint-ink:     #116938;  --c-mint-deep:     #0B4726;
+      --c-sand-bg:      #E9F1D8;  --c-sand-ink:     #5D7C33;  --c-sand-deep:     #36521C;
+      --c-lavender-bg:  #EDE7F7;  --c-lavender-ink: #6B4FA8;  --c-lavender-deep: #412F6E;
+      --c-yellow-bg:    #FBF0CC;  --c-yellow-ink:   #7A5600;  --c-yellow-deep:   #523A00;
+      --c-sky-bg:       #DDEDF8;  --c-sky-ink:      #135D94;  --c-sky-deep:      #0C3F66;
+      --c-grey-bg:      #EDE9E0;  --c-grey-ink:     #5E5649;  --c-grey-deep:     #2A2420;
+      --c-royal-bg:     #DDEDF8;  --c-royal-ink:    #135D94;  --c-royal-deep:    #0C3F66;
+      --primary:        #C82924;
       --primary-fg:     #FFFFFF;
       /* literals the dark block hardcodes (not chained to neutrals) */
-      --text-muted:     #62625F;
-      --text-faint:     #70706A;
+      --text-muted:     #6A6157;
+      --text-faint:     #68604F;
       --text-on-accent: #FFFFFF;
-      --accent-hover:   #1B30B0;
+      --accent-hover:   #A8221E;
       --accent-fg:      #FFFFFF;
-      /* print rides the royal seat */
-      --accent:          #2540D9;
-      --accent-strong:   #1B30B0;
-      --state-focus-ring-color: #2540D9;
+      /* print rides the crimson seat */
+      --accent:          #C82924;
+      --accent-strong:   #8F1D19;
+      --state-focus-ring-color: #C82924;
       --border-faint:   rgba(40,40,40,0.06);
       --surface-border: rgba(40,40,40,0.06);
       --surface-divider: rgba(40,40,40,0.05);
-      --chart-text:     #62625F;
-      --gold:           #B57438;
+      --chart-text:     #6A6157;
+      --gold:           #AE9C74;
       /* text-safe inks: dark maps them to the -ink shades; light uses
          the deeper -deep shades so status text stays ≥4.5:1 on paper */
-      --accent-ink:  #2540D9;
+      --accent-ink:  #C82924;
       --success-ink: var(--c-mint-deep);
       --warning-ink: var(--c-yellow-deep);
       --danger:      #B3261E;   /* 4.99:1 on paper · white label 5.62:1 */
       --danger-ink:  #8A1B15;   /* 7.12:1 on paper — the AAA text tier */
       --info-ink:    var(--c-sky-deep);
-      --gold-ink:    #8F5A28;
+      --gold-ink:    #7A5600;
       --danger-fg:   #FFFFFF;
     }
   }

@@ -472,7 +472,7 @@ const CHECKS = [
   ['dark', '--accent-soft', '#3A1F1E', 'r369 re-key (was the R313/r305 pin): royal soft ground on dark (2026 — blue-tinted night; never the light #E4E9FF; the r351-main derived tier, adopted)'],
   ['dark', '--accent-strong', '#F3F1E9', 'r369 re-key (was the R313/r305 pin): light royal tier — 6.85:1 on the soft ground · 8.43:1 on the ground, text tier (the r351-main derived tier, adopted)'],
   ['dark', '--accent-fg', '#121212', 'r369 re-key (was the R313/r305 pin): the dark ground ink on the royal fill — 6.56:1 (2026, the owner-verified pair; white FAILS at 2.46:1)'],
-  ['dark', '--accent-ink', '#E54842', 'r369 re-key (was the R313/r305 pin): the signal IS the text-safe ink on dark — 6.56:1 bg / 5.53:1 card (2026; the raised-off-fill exception retired with the ember)'],
+  ['dark', '--accent-ink', '#F06B65', 'r397 F-006 re-key (was the r369 #E54842 pin): the signal IS the text-safe ink on dark — measured 5.02-6.24:1 on the night seats (commit ce514e10, ledger r397); the raised-off-fill exception retired with the ember'],
   ['dark', '--primary', '#E54842', 'r369 re-key (was the R313/r305 pin): dark primary = the luminous royal slab (2026)'],
   ['dark', '--primary-fg', '#121212', 'r369 re-key (was the R313/r305 pin): the dark ground ink on the royal slab — 6.56:1 (2026)'],
   ['dark', '--danger-fg', '#121212', 'r369 re-key (was the R313/r305 pin): the dark ground ink on the #FF7A70 night danger fill — 6.35:1 (2026)'],

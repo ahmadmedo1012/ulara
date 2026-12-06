@@ -428,7 +428,7 @@
     --c-rose-bg:      #F9E0DD;   --c-rose-ink:     #B3261E;   --c-rose-deep:    #8A1B15;
     --c-sand-bg: #E9F1D8;   --c-sand-ink:     #5D7C33;   --c-sand-deep:    #36521C;
     --c-grey-bg:      #EDE9E0;   --c-grey-ink:     #5E5649;   --c-grey-deep:    #2A2420;
-    --c-royal-bg:     #F7DBD9;   --c-royal-ink:    #2540D9;   --c-royal-deep:   #1B30B0;
+    --c-royal-bg:     #DDEDF8;   --c-royal-ink:    #135D94;   --c-royal-deep:   #0C3F66;
     --c-copper-bg: #FAE5DC;   --c-copper-ink:   #A8522F;   --c-copper-deep:  #6F2F17;
 
     /* r305 — the coral alias namespace (additive; resolves onto peach) */
@@ -460,19 +460,20 @@
     --surface-border:  rgba(40,40,40,0.07);
     --surface-divider: rgba(40,40,40,0.05);
 
-    /* the royal signal family — 2026 «Parchment & Royal» (the ONE
-       accent; #2540D9 clears AA as text by itself — ink ≡ accent).
-       White labels on the fill read 7.46:1 AAA (the AA-exception era
-       is retired); hover/strong tier #1B30B0 (white 10.02:1). */
-    --accent: #C82924;              /* 6.62:1 paper / 7.46:1 surface — AA text + AAA fill labels */
+    /* the crimson signal family — r397 «القرمزي والحبر والورق» (the ONE
+       accent; #C82924 clears AA as text by itself — ink ≡ accent).
+       White labels on the fill read 5.32:1 AA (the AA-exception era
+       is retired); hover/strong tier #A8221E / #8F1D19 (white 7.24:1
+       / white 8.91:1). */
+    --accent: #C82924;              /* 4.89:1 paper / 5.32:1 surface — AA text + AA fill labels */
     --accent-hover: #A8221E;
     --accent-soft: #F7DBD9;
-    --accent-strong: #8F1D19;               /* 8.30:1 on the soft ground — deep tier */
-    --accent-fg: #ffffff;               /* white labels on the royal fill — 7.46:1 AAA */
-    --accent-ink: #C82924;  /* the signal IS the text-safe ink now — 6.62:1 ground / 7.46:1 surface */
+    --accent-strong: #8F1D19;               /* 6.83:1 on the soft ground — deep tier */
+    --accent-fg: #ffffff;               /* white labels on the crimson fill — 5.32:1 AA */
+    --accent-ink: #C82924;  /* the signal IS the text-safe ink now — 4.89:1 ground / 5.32:1 surface */
 
     /* the focus ring clears >=3:1 on every adjacent light surface —
-       #2540D9 (6.62:1 paper); dark resolves the cascade to #8AA0FF. */
+       #C82924 (4.89:1 paper); dark resolves the cascade to #E54842. */
     --state-focus-ring-color: #C82924;
 
     --success: #116938;     /* #116938 — the 2026 approved success green */
@@ -612,7 +613,7 @@
     --c-rose-bg:      #3E2320;   --c-rose-ink:     #FF7A70;   --c-rose-deep:    #FF7A70;
     --c-sand-bg: #26301C;   --c-sand-ink:     #D9C18C;   --c-sand-deep:    #EFE2C5;
     --c-grey-bg: #2b2b2b;   --c-grey-ink:     #B7B2A6;   --c-grey-deep:    #DDD8CB;
-    --c-royal-bg:     #1D3045;   --c-royal-ink:    #8AA0FF;   --c-royal-deep:   #A9B8FF;
+    --c-royal-bg:     #1D3045;   --c-royal-ink:    #63C6F8;   --c-royal-deep:   #B9E4FC;
     --c-copper-bg: #3e2320;   --c-copper-ink:   #FF8E68;   --c-copper-deep:  #FFC5AE;
 
     /* r305 — the night coral alias namespace (additive) */
@@ -649,20 +650,19 @@
     --surface-border:  rgba(246,248,250,0.12);
     --surface-divider: rgba(246,248,250,0.07);
 
-    /* night signal discipline — 2026: the FILL is the luminous royal
-       #8AA0FF (6.56:1 bg) with the DARK #262019 labels (6.56:1 — the
-       owner-verified pair; white would fail at 2.46:1); hover #4C63F0
-       takes WHITE labels (4.83:1); --accent-strong is the light text
+    /* night signal discipline — r397: the FILL is the luminous crimson
+       #E54842 (4.76:1 bg) with the DARK #121212 labels (4.76:1 — the
+       owner-verified pair; white would fail); hover #F06B65 takes the
+       DARK labels (6.24:1); --accent-strong is the light text
        tier on dark */
-    --accent: #E54842;            /* fill — the luminous royal */
+    --accent: #E54842;            /* fill — the luminous crimson */
     --accent-hover: #F06B65;
     --accent-soft: #3A1F1E;
     --accent-strong: #F3F1E9;            /* 6.85:1 on the soft ground · 8.43:1 bg — text tier */
     --accent-fg: #121212;
-    --accent-ink: #E54842;           /* night text tier — 6.56:1 bg (the signal IS the ink now) */
-    /* 2026 — the night ring = the accent itself: the #4C63F0 hover tier
-       reads only 2.81:1 on the raised card (under the ≥3:1 ring rule);
-       #8AA0FF reads 6.56:1 bg · 5.53:1 card. */
+    --accent-ink: #F06B65;           /* night text tier — 6.24:1 bg · 5.62:1 card (the signal IS the ink now; r397 F-006 re-key) */
+    /* r397 — the night ring = the accent itself: #E54842 reads 4.76:1
+       bg · 4.29:1 raised card — clears the ≥3:1 ring rule. */
     --state-focus-ring-color: #E54842;
 
     /* the -ink family clears AA on the night ground — same values the

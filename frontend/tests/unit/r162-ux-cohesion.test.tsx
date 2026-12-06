@@ -317,10 +317,10 @@ describe('r172a §2 → r188 — the landing CTA rides the canonical accent pair
     const at = css.indexOf('.w369-skip {');
     expect(at).toBeGreaterThanOrEqual(0);
     const body = css.slice(at, css.indexOf('}', at));
-    /* 2026 «Parchment & Royal»: the #DB3A00 AA-exception seat is retired —
-       the royal signal clears AAA with white at rest (7.46:1), so the skip
+    /* r397: the #DB3A00 AA-exception seat is retired —
+       the crimson signal clears AA with white at rest (5.32:1), so the skip
        link rides the canonical theme-aware pair var(--accent) +
-       var(--accent-fg) (light #2540D9 + white · dark #8AA0FF + #262019),
+       var(--accent-fg) (light #C82924 + white · dark #E54842 + #121212),
        keeping the a11y-chrome intent: a solid signal ground + a compliant
        label in BOTH themes. */
     expect(body).toContain('background: var(--accent)');
