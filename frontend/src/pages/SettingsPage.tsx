@@ -274,8 +274,7 @@ function SoundToggleRow() {
         aria-label={`أصوات الواجهة — ${on ? 'مفعّل' : 'موقوف'}`}
         onClick={flip}
       >
-        <span className="set-toggle-state" aria-hidden="true">{on ? 'مفعّل' : 'موقوف'}</span>
-        <span className="sg-label" aria-hidden="true">SOUND</span>
+        <span className="set-toggle-state">{on ? 'مفعّل' : 'موقوف'}</span>
       </button>
     </div>
   );
@@ -286,7 +285,7 @@ function SoundToggleRow() {
  * flip rides the optimistic mutation — the label answers the state,
  * never a fake switch. */
 function PreferenceToggleRow({
-  label, note, caption, field, value, loading, onFlip, icon,
+  label, note, caption: _caption, field, value, loading, onFlip, icon,
 }: {
   label: string;
   note: string;
@@ -315,8 +314,7 @@ function PreferenceToggleRow({
         disabled={loading || value === undefined}
         onClick={() => onFlip(field, !on)}
       >
-        <span className="set-toggle-state" aria-hidden="true">{on ? 'مفعّل' : 'موقوف'}</span>
-        <span className="sg-label" aria-hidden="true">{caption}</span>
+        <span className="set-toggle-state">{on ? 'مفعّل' : 'موقوف'}</span>
       </button>
     </div>
   );

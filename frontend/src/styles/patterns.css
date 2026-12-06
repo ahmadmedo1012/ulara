@@ -564,6 +564,17 @@ a.pf-row-link {
 .r305s-band--deep .pf-stat.signal .pf-stat-value {
   color: color-mix(in srgb, var(--accent) 45%, var(--neutral-0));
 }
+/* r397 P4.6 (measured, axe color-contrast on /student/results): the
+   deep band's positive/warning values fell through to the light-mode tone
+   belt (2.64:1 / 2.43:1 on the band's ink ground). Same r380 recipe as
+   the signal seat: mix the tone's ink toward the band's own fg pole,
+   theme-proof. */
+.r305s-band--deep .pf-stat.positive .pf-stat-value {
+  color: color-mix(in srgb, var(--success-ink) 45%, var(--neutral-0));
+}
+.r305s-band--deep .pf-stat.warning .pf-stat-value {
+  color: color-mix(in srgb, var(--warning-ink) 45%, var(--neutral-0));
+}
 [data-theme="dark"] .pf-stat.danger .pf-stat-value {
   color: color-mix(in srgb, var(--danger-ink) 85%, var(--text));
 }
@@ -4436,6 +4447,13 @@ a.list-row:active {
   }
 
   .tpg-day[data-today='true'] .tpg-day-index { color: var(--accent-ink); }
+  /* r397 P4.6 (measured): the today seat's [01] index rode --accent-ink
+     (4.43:1 on the today band's wash, axe color-contrast on
+     /student/calendar + /teacher/schedule, both themes). --accent-strong
+     clears AA on the same wash: 6.82:1 (#8F1D19 on #F7DBD9). */
+  :root:not([data-theme='dark']) .tpg-day[data-today='true'] .tpg-day-index {
+    color: var(--accent-strong);
+  }
 
   .tpg-day-aux {
     display: flex;

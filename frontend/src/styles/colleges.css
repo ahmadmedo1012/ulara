@@ -1447,3 +1447,16 @@ a.comp-card {
     border-block-start: 1px solid;
   }
 }
+
+/* ═══ r397 P4.6 — the leaderboard sort floor (target-24, measured 21px) ══
+   The header sort buttons measured 21px tall (line-height only) across
+   the full sweep matrix — under the 24px WCAG 2.5.8 target floor (48
+   P1 cells). The scoped selector out-specifies whatever reset zeroed
+   the box; the negative margins keep the header row's optical height
+   unchanged (the r360 transparent hit-area idiom, D09). */
+.leaderboard-table thead th button.leaderboard-sort {
+  min-block-size: var(--sp-6);
+  padding-block: var(--sp-3);
+  margin-block: calc(var(--sp-1) - var(--sp-3));
+  box-sizing: border-box;
+}

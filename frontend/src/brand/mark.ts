@@ -13,11 +13,7 @@
  *  · ONE amber star, 5 points, tilted -10 degrees, seated at the top right
  *    (50.5, 14.5) with a 3-unit round-joined outline of its own colour.
  *
- * COLOURS: ink #1E1A3C (dark: #EFE9FF) · gold #F29A1F (dark: #F7B34A) ·
- * paper #FBF6EC. In the app the ink rides currentColor and the star rides
- * var(--gold); tokens re-key both per theme, so the mark themes without
- * props (the dark pair is the kit's dark variant).
- */
+ * COLOURS: ink #121212 (dark: #F3F1E9) · the star #C82924 (dark: #EA564F) ·\n * paper #F3F1E9 · engraved gold #AE9C74. In the app the ink rides currentColor and\n * the star rides var(--mark-star); tokens re-key both per theme.\n */
 
 /** The mark's own viewBox (the 64-unit grid). */
 export const MARK_VIEWBOX = '0 0 64 64';
@@ -38,11 +34,12 @@ export const MARK_STAR = { x: 50.5, y: 14.5, rotate: -10, stroke: 3 } as const;
 /** The mark's construction ink box inside the 64 viewBox (stroke included). */
 export const MARK_INK = { x: 10, y: 3, w: 52, h: 54 } as const;
 
-/** The literal brand colours (light, dark). */
+/** The literal brand colours (light, dark) — القرمزي والحبر والورق (r397). */
 export const MARK_COLORS = {
-  ink: '#1E1A3C',
-  inkDark: '#EFE9FF',
-  gold: '#F29A1F',
-  goldDark: '#F7B34A',
-  paper: '#FBF6EC',
+  ink: '#121212',
+  inkDark: '#F3F1E9',
+  gold: '#C82924',
+  goldDark: '#EA564F',
+  paper: '#F3F1E9',
+  accentGold: '#AE9C74',
 } as const;

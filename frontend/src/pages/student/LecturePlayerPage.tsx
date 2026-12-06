@@ -982,7 +982,7 @@ export default function LecturePlayerPage() {
                           ? `راجع نقطة التفاعل عند ${formatMmSs(c.triggerSec)}: ${c.question}`
                           : `أجب عن نقطة التفاعل عند ${formatMmSs(c.triggerSec)}: ${c.question}`}
                       >
-                        <span className="chapter-time r319s-chip" dir="ltr">{formatMmSs(c.triggerSec)}</span>
+                        <span className="chapter-time r319s-chip" dir="ltr" aria-hidden="true">{formatMmSs(c.triggerSec)}</span>
                         <span className="cp-row-q list-row-body text-sm">{c.question}</span>
                         <span
                           className="chapter-state"

@@ -13,7 +13,7 @@
  * deterministically (FIXED_NOW 2026-03-15 is a Sunday → cell 0 inked,
  * dates 15–21).
  */
-import { WEEKDAY_NAMES_AR } from '../../lib/format';
+import { WEEKDAY_NAMES_AR, WEEKDAY_NAMES_AR_SHORT } from '../../lib/format';
 
 const DAY_MS = 86_400_000;
 
@@ -37,8 +37,9 @@ export function WeekStrip({ now = new Date() }: { now?: Date }) {
             key={name}
             className={isToday ? 'r319s-weekcell r319s-weekcell--today' : 'r319s-weekcell'}
             aria-current={isToday ? 'date' : undefined}
+            aria-label={isToday ? `اليوم ${name}` : name}
           >
-            <span className="r319s-weekcell-name">{name}</span>
+            <span className="r319s-weekcell-name">{WEEKDAY_NAMES_AR_SHORT[i]}</span>
             <bdi className="r319s-mono r319s-weekcell-date" dir="ltr" aria-hidden="true">
               {date.getDate()}
             </bdi>

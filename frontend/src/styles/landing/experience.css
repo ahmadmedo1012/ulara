@@ -1,0 +1,909 @@
+@layer pages {
+  .exp-root {
+    position: relative;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    display: flex;
+    flex-direction: column;
+    transition: opacity var(--t-fast) var(--ease-ink);
+  }
+
+  .exp-root.is-wiping {
+    opacity: 0;
+  }
+
+  .exp-canvas {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+    z-index: var(--z-base);
+  }
+
+  .exp-scribe-cursor {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    pointer-events: none;
+    z-index: var(--z-cursor);
+    will-change: transform;
+  }
+
+  .exp-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-nav);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding-block: var(--sp-3);
+    padding-inline: clamp(var(--sp-4), 4vw, var(--sp-9));
+    background: var(--topbar-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    border-block-end: 1px solid var(--border);
+  }
+
+  .exp-header-start,
+  .exp-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2-5);
+    flex-wrap: wrap;
+  }
+
+  .exp-skip-link {
+    position: absolute;
+    inset-inline-start: -9999px;
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-radius: var(--r-xs);
+  }
+  .exp-skip-link:focus {
+    position: static;
+  }
+
+  .exp-icon-btn,
+  .exp-btn-ghost,
+  .exp-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    min-block-size: 44px;
+    padding-inline: var(--sp-4);
+    border-radius: var(--r-full);
+    font-family: var(--font-sans);
+    font-size: var(--fs-chrome);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+    transition:
+      background-color var(--t-fast) var(--ease-ink),
+      color var(--t-fast) var(--ease-ink),
+      border-color var(--t-fast) var(--ease-ink),
+      transform var(--t-micro) var(--ease-ink);
+  }
+
+  .exp-icon-btn {
+    min-inline-size: 44px;
+    padding-inline: var(--sp-2-5);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .exp-btn-ghost {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .exp-btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .exp-btn-primary {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .exp-btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  .exp-btn-lg {
+    padding-inline: var(--sp-7);
+    font-size: var(--fs-body-lg);
+  }
+
+  .exp-gold-rail {
+    position: relative;
+    z-index: var(--z-raised);
+    display: flex;
+    justify-content: center;
+    gap: var(--sp-3);
+    padding-block: var(--sp-2);
+    border-block-end: 1px solid var(--gold);
+    background: var(--surface);
+  }
+
+  .exp-rail-dot {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: 0;
+    border-radius: var(--r-full);
+    border: 1.5px solid var(--gold);
+    background: transparent;
+    cursor: pointer;
+  }
+  .exp-rail-dot.is-done {
+    background: var(--gold);
+    opacity: 0.65;
+  }
+  .exp-rail-dot.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .exp-stage {
+    position: relative;
+    z-index: var(--z-raised);
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: clamp(var(--sp-4), 4vw, var(--sp-8));
+  }
+
+  .exp-act {
+    inline-size: min(100%, 68rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-6);
+    text-align: center;
+  }
+
+  .exp-act-head h2,
+  .exp-act3-top h2,
+  .exp-vortex-portal h2 {
+    font-family: var(--font-display);
+    font-size: var(--fs-d2);
+    line-height: var(--lh-snug);
+    letter-spacing: 0;
+    color: var(--text);
+  }
+
+  .exp-act-head p,
+  .exp-act3-top p,
+  .exp-vortex-portal p {
+    font-size: var(--fs-body-lg);
+    line-height: var(--lh-base);
+    color: var(--text-secondary);
+    max-inline-size: 54ch;
+  }
+
+  /* Act 0 */
+  .exp-act-0 {
+    position: relative;
+    padding-block: var(--sp-8);
+  }
+
+  .exp-rosette-bg {
+    color: var(--gold);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .exp-wordmark-hero {
+    inline-size: min(72vw, 24rem);
+    color: var(--text);
+  }
+  .exp-calligraphy-svg {
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .exp-calligraphy-path {
+    fill: currentColor;
+  }
+
+  .exp-kicker {
+    font-family: var(--font-editorial);
+    font-size: var(--fs-body-lg);
+    color: var(--text-secondary);
+  }
+
+  .exp-audio-gate {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-3);
+    padding: var(--sp-4) var(--sp-6);
+    border: 1px solid var(--gold);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Act I */
+  .exp-panel-frame {
+    position: relative;
+    inline-size: 100%;
+    padding: var(--sp-7);
+    background: var(--surface);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-card);
+  }
+  .exp-panel-svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    color: var(--text);
+    pointer-events: none;
+  }
+
+  .exp-chaos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--sp-4);
+    margin-block-end: var(--sp-6);
+  }
+  .exp-paper-slip {
+    padding: var(--sp-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    background: var(--bg);
+    font-family: var(--font-editorial);
+    font-size: var(--fs-body);
+    transition: transform var(--t-slow) var(--ease-ink);
+  }
+  .exp-chaos-grid:not(.is-settled) .slip-0 { transform: rotate(-4deg) translateY(-6%); }
+  .exp-chaos-grid:not(.is-settled) .slip-1 { transform: rotate(3.5deg) translateY(8%); }
+  .exp-chaos-grid:not(.is-settled) .slip-2 { transform: rotate(-2.5deg) translateY(5%); }
+  .exp-chaos-grid:not(.is-settled) .slip-3 { transform: rotate(4.5deg) translateY(-4%); }
+  .exp-chaos-grid.is-settled .exp-paper-slip {
+    transform: none;
+    border-color: var(--gold);
+  }
+
+  .exp-caption-box {
+    padding: var(--sp-4);
+    border-inline-start: 3px solid var(--accent);
+    background: var(--bg);
+    text-align: start;
+  }
+
+  .exp-mantra-band {
+    inline-size: 100%;
+    padding: var(--sp-7) var(--sp-5);
+    border-radius: var(--r-xl);
+    background: var(--accent);
+    color: var(--accent-fg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    border: 1px solid var(--gold);
+  }
+  .exp-mantra-line {
+    font-family: var(--font-monumental);
+    font-size: clamp(3rem, 9vw, 6.5rem);
+    line-height: 1.02;
+    letter-spacing: 0;
+  }
+
+  .exp-hold-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-block-size: 44px;
+    padding: var(--sp-2) var(--sp-5);
+    border-radius: var(--r-full);
+    border: 1px solid var(--accent);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: var(--fw-semibold);
+  }
+
+  /* Act II */
+  .exp-roles-triptych {
+    inline-size: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--sp-4);
+  }
+  .exp-role-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: start;
+    gap: var(--sp-2);
+    min-block-size: 10rem;
+    padding: var(--sp-6);
+    border-radius: var(--r-xl);
+    border: 1.5px solid var(--border-strong);
+    cursor: pointer;
+    transition: transform var(--t-fast) var(--ease-ink), border-color var(--t-fast) var(--ease-ink);
+  }
+  .exp-role-field.tone-lapis {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .exp-role-field.tone-ink {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .exp-role-field.tone-paper {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--gold);
+  }
+  .exp-role-field.is-selected {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .exp-role-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-bold);
+  }
+  .exp-role-sub {
+    font-size: var(--fs-body);
+    line-height: var(--lh-base);
+    opacity: 0.92;
+  }
+
+  /* Act III */
+  .exp-act3-top {
+    inline-size: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    text-align: start;
+    flex-wrap: wrap;
+  }
+  .exp-kb-hint {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    margin-block-start: var(--sp-1);
+  }
+
+  .exp-mastery-ring-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .exp-ring-count {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-bold);
+    color: var(--text);
+  }
+
+  .exp-map-frame {
+    inline-size: 100%;
+    padding: var(--sp-4);
+    border: 1px solid var(--gold);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .exp-map-svg {
+    inline-size: 100%;
+    block-size: auto;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .exp-station {
+    cursor: pointer;
+  }
+  .exp-station-label {
+    font-family: var(--font-sans);
+    font-size: var(--fs-xs);
+    fill: var(--text);
+  }
+  .exp-endpoint-label {
+    font-family: var(--font-display);
+    font-size: var(--fs-body-lg);
+    font-weight: var(--fw-bold);
+    fill: var(--accent-ink);
+  }
+
+  .exp-phases-bar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    padding-block-start: var(--sp-3);
+    border-block-start: 1px solid var(--border);
+  }
+  .exp-phase-chip {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+  }
+
+  .exp-bloom-matrix {
+    inline-size: 100%;
+    padding: var(--sp-4);
+    border-radius: var(--r-md);
+    border: 1px solid var(--gold);
+    background: var(--accent-soft);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    text-align: start;
+  }
+  .exp-demo-badge {
+    align-self: flex-start;
+    padding: var(--sp-0-5) var(--sp-2);
+    border-radius: var(--r-full);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: var(--fs-xs);
+  }
+
+  /* Act IV */
+  .exp-plates-grid {
+    inline-size: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--sp-4);
+  }
+  .exp-plate {
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    padding: var(--sp-4);
+    text-align: start;
+    box-shadow: var(--shadow-card);
+  }
+  .exp-plate.is-open {
+    border-color: var(--gold);
+  }
+  .exp-plate-trigger {
+    inline-size: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-1);
+    text-align: start;
+    cursor: pointer;
+  }
+  .exp-plate-num {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--gold-ink);
+  }
+  .exp-plate-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-bold);
+    color: var(--text);
+  }
+  .exp-plate-desc {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+  }
+  .exp-plate-demo {
+    margin-block-start: var(--sp-4);
+    padding-block-start: var(--sp-3);
+    border-block-start: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2-5);
+  }
+  .exp-mini-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-xs);
+  }
+  .exp-mini-bar {
+    block-size: 0.5rem;
+    border-radius: var(--r-full);
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .exp-mini-fill {
+    block-size: 100%;
+    background: var(--accent);
+  }
+  .exp-mini-phase {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-xs);
+  }
+  .exp-mini-tabs {
+    display: flex;
+    gap: var(--sp-2);
+  }
+  .exp-mini-tabs button {
+    min-block-size: 44px;
+    padding-inline: var(--sp-3);
+    border-radius: var(--r-md);
+    border: 1px solid var(--border-strong);
+    font-size: var(--fs-xs);
+  }
+  .exp-mini-tabs button.is-active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+  .exp-mini-research {
+    padding-inline-start: var(--sp-5);
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+  }
+
+  /* Act V */
+  .exp-vortex-portal {
+    inline-size: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-5);
+  }
+  .exp-gate-actions,
+  .exp-act-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+  }
+}
+
+/* ── Phase 3 chrome: LoaderView · HeaderMenu · WelcomeGate · HoldSelection
+      · PerlinBorder · EngravedScrollbar · chapter beat ───────────────── */
+@layer pages {
+  .exp-perlin {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .exp-perlin path {
+    stroke: var(--ink-stroke);
+  }
+
+  .exp-loader {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-toast);
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    pointer-events: none;
+    transition: opacity var(--t-fast) var(--ease-ink);
+  }
+
+  .exp-loader.is-leaving {
+    opacity: 0;
+  }
+
+  .exp-loader-plate {
+    position: relative;
+    inline-size: clamp(240px, 60vw, 480px);
+    padding: var(--sp-6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+
+  .exp-loader-word {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .exp-loader-bar {
+    display: block;
+    inline-size: 100%;
+    block-size: 22px;
+    background: var(--ink);
+    overflow: hidden;
+  }
+
+  .exp-loader-bar i {
+    display: block;
+    block-size: 100%;
+    inline-size: 38%;
+    background: var(--accent);
+    animation: exp-loader-fill var(--motion-duration-brand-loop) var(--ease-ink) infinite;
+  }
+
+  .exp-header-center {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .exp-menu-pill {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    padding-inline: var(--sp-2);
+  }
+
+  .exp-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    background: none;
+    border: 0;
+    color: var(--text);
+    font: inherit;
+    padding: var(--sp-1) var(--sp-2);
+    cursor: pointer;
+  }
+
+  .exp-menu-panel {
+    position: absolute;
+    inset-block-start: calc(100% + var(--sp-2));
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-dropdown);
+    inline-size: min(440px, 88vw);
+    max-block-size: 64vh;
+    overflow: auto;
+    padding: var(--sp-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .exp-menu-caption {
+    margin: 0 0 var(--sp-2);
+    color: var(--text-muted);
+    font-size: var(--fs-1);
+  }
+
+  .exp-menu-chapters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-1);
+  }
+
+  .exp-menu-chapter {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-1) var(--sp-2);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .exp-menu-chapter.is-active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .exp-menu-num {
+    min-inline-size: 1.6em;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .exp-menu-read {
+    margin-block-start: var(--sp-2);
+    inline-size: 100%;
+    padding: var(--sp-2);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .exp-welcome {
+    position: relative;
+    inline-size: min(560px, 92vw);
+    margin-inline: auto;
+    padding: var(--sp-6);
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+  }
+
+  .exp-welcome-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-3);
+    text-align: center;
+  }
+
+  .exp-welcome-kicker {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .exp-welcome-skip {
+    background: none;
+    border: 0;
+    color: var(--text-muted);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .exp-scrollbar {
+    position: fixed;
+    inset-block: 12vh;
+    inset-inline-start: var(--sp-2);
+    inline-size: 6px;
+    z-index: var(--z-nav);
+    pointer-events: none;
+  }
+
+  .exp-scrollbar-thumb {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 14vh;
+    border-radius: var(--radius-full);
+    background: var(--ink);
+    transition: background-color var(--t-fast) var(--ease-ink);
+  }
+
+  .exp-scrollbar[data-tone='paper'] .exp-scrollbar-thumb {
+    background: var(--paper);
+  }
+
+  .exp-selection-seal {
+    inline-size: 120px;
+    block-size: 120px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    position: relative;
+    color: var(--text);
+  }
+
+  .exp-hold-label {
+    position: absolute;
+    inset-inline: var(--sp-2);
+    font-size: var(--fs-1);
+    text-align: center;
+  }
+
+  .exp-chapter-beat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: var(--sp-3) var(--sp-4) 0;
+    margin-inline: auto;
+    max-inline-size: 720px;
+    text-align: center;
+    color: var(--text);
+  }
+
+  .exp-chapter-index {
+    color: var(--accent);
+    font-size: var(--fs-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .exp-chapter-beat p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .exp-twin-panel {
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 34vh;
+    color: var(--ink);
+    margin-block-start: var(--sp-2);
+  }
+
+  .exp-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: 12px;
+  }
+
+  .exp-eq i {
+    display: block;
+    inline-size: 2px;
+    block-size: 12px;
+    background: var(--accent);
+    transform: scaleY(0.35);
+    transform-origin: bottom;
+  }
+
+  .exp-eq.is-on i {
+    animation: exp-eq-pulse var(--motion-duration-brand-loop) var(--ease-ink) infinite alternate;
+  }
+
+  @keyframes exp-loader-fill {
+    from { transform: translateX(0); }
+    to { transform: translateX(260%); }
+  }
+
+  @keyframes exp-eq-pulse {
+    from { transform: scaleY(0.35); }
+    to { transform: scaleY(1); }
+  }
+
+  @media (max-width: 900px) {
+    .exp-header-center {
+      order: 3;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .exp-menu-chapters {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .exp-loader-bar i {
+      animation: none;
+    }
+
+    .exp-eq.is-on i {
+      animation: none;
+    }
+
+    .exp-scrollbar-thumb {
+      transition: none;
+    }
+  }
+}
+
+/* ── r397 P5 (D1, measured) — the layer seat over the always-mounted
+   document ──
+   The Ulara Experience mounts as a fixed layer OVER the .w369 semantic
+   document (never a replacement): full-viewport, above every other
+   surface. While it is up the covered page is frozen (overflow hidden
+   on body.w369-exp-open) and its subtree is not rendered (display none)
+   — the layer is opaque, so the visitor sees nothing different, while
+   the compositor skips ALL of the document's paint/layout/animation
+   work (measured: the acts journey rode the 45s test budget on the
+   always-painted 2000-node page). The semantic DOM itself NEVER
+   unmounts — React keeps it composed and crawlers without JS see the
+   full document; skipping the layer drops display:none and hands the
+   page straight back, scroll intact. */
+.w369-exp-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lightbox);
+}
+
+body.w369-exp-open {
+  overflow: hidden;
+}
+
+body.w369-exp-open .w369 {
+  display: none;
+}

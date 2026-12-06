@@ -80,7 +80,7 @@ const WATCHED = ['background-color', 'border-top-color', 'border-bottom-color', 
 type Row = { route: string; family: string; width: number; theme: string; state: string; el: string; changed: string[]; uncovered: string[]; note?: string };
 const rows: Row[] = [];
 
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', ...(process.env.ULARA_E2E_ARGS ? process.env.ULARA_E2E_ARGS.split(' ') : [])] }); /* r397: injectable args — containers with a small /dev/shm need --disable-dev-shm-usage for the heavy-pattern routes */
 let done = 0;
 for (const cell of routes) {
   const user = cell.role === 'PUBLIC' ? null : ROLE_USERS[cell.role as keyof typeof ROLE_USERS] ?? null;

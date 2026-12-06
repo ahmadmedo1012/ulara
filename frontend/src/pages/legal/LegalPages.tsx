@@ -76,7 +76,7 @@ export function PrivacyPage() {
       <LegalSectionBar index={3} title="أين يُخزَّن" id="privacy-where" />
       <LegalCell>
         <p className="lg-p">
-          خدمة الويب تعمل على <strong>Render</strong>، وقاعدة البيانات <CodeRun>PostgreSQL</CodeRun> مُدارة على
+          خدمة الويب تعمل على <strong>Vercel (fra1)</strong>، وقاعدة البيانات <CodeRun>PostgreSQL</CodeRun> مُدارة على
           <strong> Neon</strong>. الملفات المرفوعة (البحوث والمواد) تُخزَّن في مخزن يحدده المشغّل: قرص محلي، أو مخزن
           متوافق مع <CodeRun>S3</CodeRun>، أو داخل قاعدة البيانات نفسها. لا خوادم أخرى تُستقبل بياناتك.
         </p>
@@ -479,7 +479,7 @@ export function DataPage() {
       <LegalSectionBar index={3} title="أين تُخزَّن ومدة الاحتفاظ" id="data-retention" />
       <LegalCell>
         <p className="lg-p">
-          النوعان في المكان نفسه: خدمة الويب على <strong>Render</strong> وقاعدة <CodeRun>PostgreSQL</CodeRun>
+          النوعان في المكان نفسه: خدمة الويب على <strong>Vercel (fra1)</strong> وقاعدة <CodeRun>PostgreSQL</CodeRun>
           على <strong>Neon</strong> (التفصيل في <Link to="/legal/privacy" className="lg-link">سياسة الخصوصية</Link>).
           وتُعامل جميع البيانات كبيانات عرض تجريبية حتى استكمال سياسة الاحتفاظ <PendingTag />.
         </p>

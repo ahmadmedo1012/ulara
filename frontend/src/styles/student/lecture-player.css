@@ -214,3 +214,15 @@
   .cp-list .cp-row,
   .chapter-list .chapter-row { min-block-size: var(--touch-floor, 44px); }
 }
+
+/* ═══ r397 P4.6 — the meta badge's own theme pair ═══════════════════
+   Measured (axe color-contrast, /student/lectures/:id, both themes):
+   the now-playing band flips per theme and re-keys its text tokens,
+   but the meta badges are pills on the page's OWN surface-3 ground —
+   the band's flipped ink vanished them on their own pill (1.03:1
+   light / 1.28:1 dark). The badge rides its pill's own theme pair:
+   --neutral-900 follows the theme (dark ink on the light pill in
+   light, paper ink on the dark pill in dark) — ~13:1 / ~9:1. */
+.r321p-page .lecture-meta-badges .badge {
+  color: var(--neutral-900);
+}

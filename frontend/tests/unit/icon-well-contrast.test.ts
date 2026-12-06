@@ -87,10 +87,18 @@ const ratio = (name: string, themeMap: Map<string, string>, well: string, icon: 
   return contrastRatio(iconRgb, wellRgb);
 };
 
+/**
+ * The dark status rungs, pinned to exact canon hex.
+ * verify-parity-export enforces `dark --success-ink #c9f7d8` and
+ * `dark --danger-ink #ffd0c9`, plus all three dark base rows
+ * (#97F3AD / #fbeb7f / #FF8A7A). The yellow ink seat has no dark parity row,
+ * so it is pinned here to its literal AND its generated seat (the
+ * tokens:check chain holds tokens.generated.css to shared/design-tokens.json).
+ */
 const FAMILIES = [
-  { key: 'success', label: 'mint' },
-  { key: 'warning', label: 'yellow' },
-  { key: 'danger', label: 'rose' },
+  { key: 'success', family: 'mint', ink: '#C9F7D8', base: '#97F3AD', label: 'mint' },
+  { key: 'warning', family: 'yellow', ink: '#F7E7B0', base: '#FBEB7F', label: 'yellow' },
+  { key: 'danger', family: 'rose', ink: '#FFD0C9', base: '#FF8A7A', label: 'rose' },
 ] as const;
 
 describe('status icon wells — WCAG 1.4.11 (R131-F12, audit A7 §5-1)', () => {
@@ -106,11 +114,13 @@ describe('status icon wells — WCAG 1.4.11 (R131-F12, audit A7 §5-1)', () => {
     expect(value, `${key} dark -ink on -soft`).toBeGreaterThanOrEqual(3);
   });
 
-  it.each(FAMILIES)('%key: dark --x-ink ≡ dark --x — the swap is a dark no-op', ({ key }) => {
-    // "Verify dark unchanged" as a permanent pin: in the dark theme the
-    // -ink tokens resolve to the same value as the base tokens, so
-    // routing the icon colour through -ink cannot move a single pixel.
-    expect(resolveToken(`--${key}-ink`, dark)).toBe(resolveToken(`--${key}`, dark));
+  it.each(FAMILIES)('%key: dark --x-ink ≡ --c-<family>-deep ≡ $ink, base ≡ $base', ({ key, family, ink, base }) => {
+    // The dark -ink tier is the family's deep rung and must resolve to its exact
+    // canon hex; the base tier must stay on its parity-pinned row. Exact
+    // equalities only — no truthiness, no containment, no range.
+    expect(resolveToken(`--${key}-ink`, dark)).toBe(ink);
+    expect(resolveToken(`--c-${family}-deep`, dark)).toBe(ink);
+    expect(resolveToken(`--${key}`, dark)).toBe(base);
   });
 
   it('owner.css wires the event-icon wells through the -ink tier', () => {

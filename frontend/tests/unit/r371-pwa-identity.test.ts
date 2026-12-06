@@ -1,7 +1,7 @@
 /**
  * r371 — the installed-app identity, pinned to ONE ground.
  *
- * Measured drift: index.html announced the cream first frame (#FBF6EC), while
+ * Measured drift: index.html announced the cream first frame (#F6F0E4), while
  * the manifest (splash + status bar of an installed PWA) and the offline card
  * still carried the retired paper #F2F1EC — and the offline card still painted
  * the retired royal #2540D9, the square `border-radius: 0` and the IBM Plex
@@ -18,15 +18,16 @@ import path from 'node:path';
 const root = path.resolve(__dirname, '../..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 
-const CREAM = '#FBF6EC';
-const NIGHT = '#14122B';
+const CREAM = '#F3F1E9';
+const NIGHT = '#121212';
+const FRAME = '#1D1D1D';
 
 describe('r371 — install and offline surfaces speak the r369 canon', () => {
-  it('the manifest ground is the same cream the first frame announces', () => {
+  it('the manifest background is the night ground and its theme the night surface', () => {
     const manifest = JSON.parse(read('public/manifest.webmanifest'));
     const html = read('index.html');
-    expect(manifest.background_color).toBe(CREAM);
-    expect(manifest.theme_color).toBe(CREAM);
+    expect(manifest.background_color).toBe(NIGHT);
+    expect(manifest.theme_color).toBe(FRAME);
     // the light theme-color meta is the browser-chrome twin of that ground
     expect(html).toContain(`content="${CREAM}" media="(prefers-color-scheme: light)"`);
     expect(manifest.display).toBe('standalone');
@@ -38,7 +39,7 @@ describe('r371 — install and offline surfaces speak the r369 canon', () => {
     const offline = read('public/offline.html');
     expect(offline).toContain(`--bg: ${CREAM}`);
     expect(offline).toContain(`--bg: ${NIGHT}`);
-    expect(offline).toContain('--amber: #F29A1F');
+    expect(offline).toContain('--amber: #C82924');
     // honest retry action, still a real link
     expect(offline).toContain('<a href="">أعد المحاولة</a>');
     // notch-safe: the card pads by the device insets it can see

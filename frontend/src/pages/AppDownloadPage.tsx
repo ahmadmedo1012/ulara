@@ -105,7 +105,7 @@ export function AppDownloadPage() {
           lead="تنزيل أندرويد المباشر مع حجم الملف وبصمته وإصداره، خطوات التثبيت، حالة iOS، وكيف تصل التحديثات."
           actions={(
             <>
-              <a className="w369-btn w369-btn-primary" href={ANDROID_APK_URL} dir="ltr">تنزيل APK</a>
+              <a className="w369-btn w369-btn-primary" href={ANDROID_APK_URL}>تنزيل <bdi dir="ltr">APK</bdi></a>
               <Link to="/" className="w369-btn w369-btn-ghost">الصفحة الرئيسية</Link>
             </>
           )}
