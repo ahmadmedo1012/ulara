@@ -178,6 +178,13 @@ for (const theme of THEMES) {
       // The resolved month is a SheetSection. Retain the original square-card
       // invariant, including any legacy cards that the calendar also renders.
       await expect(page.locator('.sg-head').first()).toBeVisible();
+      /* r397 flake-bounding (timing only, the assertion is byte-identical):
+         under full-battery load the mock transport resolves the month after
+         the .sg-head paints and a transient card is measured mid-swap
+         (failed 2/2 full runs — once light, once dark — 0/6 standalone).
+         Wait for the network to settle so the measured family is the
+         RENDERED one. */
+      await page.waitForLoadState('networkidle');
       const frames = page.locator('main .sg-section, main .card');
       const radii = await frames.evaluateAll((els) => els.map((el) => getComputedStyle(el).borderRadius));
       expect(radii.length).toBeGreaterThan(0);
