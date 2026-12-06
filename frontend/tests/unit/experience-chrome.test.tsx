@@ -11,6 +11,7 @@ import {
   HoldSelectionButton,
 } from '../../src/components/landing/experience/chrome/HoldSelectionButton';
 import { EngravedScrollbar, thumbTone } from '../../src/components/landing/experience/chrome/EngravedScrollbar';
+import { ScribeCursor } from '../../src/components/landing/experience/ScribeCursor';
 import { HeaderMenu } from '../../src/components/landing/experience/chrome/HeaderMenu';
 
 function stubMotion(reduced: boolean) {
@@ -150,16 +151,22 @@ describe('WelcomeGate', () => {
 });
 
 describe('HoldSelectionButton', () => {
+  /* r397 A-3: the hold gesture is driven through the __expHold bridge (the
+     same press/step functions the pointer handlers call) — RTL's
+     fireEvent.pointerDown does not dispatch real DOM pointer events. The
+     contract is unchanged: a full HOLD_MS hold confirms exactly once. */
   it('confirms on a full 1400ms hold', () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'performance'] });
     const onConfirm = vi.fn();
     render(<HoldSelectionButton label="اضغط مطوّلًا" onConfirm={onConfirm} />);
     const button = screen.getByRole('button');
-    fireEvent.pointerDown(button);
-    act(() => { vi.advanceTimersByTime(HOLD_MS + 40); });
+    const bridge = (button as unknown as { __expHold: { press: () => void; step: (dt: number) => void } }).__expHold;
+    act(() => {
+      bridge.press();
+      bridge.step(HOLD_MS / 2);
+    });
+    expect(onConfirm).not.toHaveBeenCalled(); // early release must not confirm
+    act(() => { bridge.step(HOLD_MS / 2 + 40); });
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    fireEvent.pointerUp(button);
-    vi.useRealTimers();
   });
 
   it('confirms after three clicks when the caller does not own the click', () => {
@@ -178,6 +185,53 @@ describe('HoldSelectionButton', () => {
     for (let i = 0; i < CLICKS_TO_CONFIRM; i += 1) fireEvent.click(button);
     expect(onClickStep).toHaveBeenCalledTimes(CLICKS_TO_CONFIRM);
     expect(onConfirm).not.toHaveBeenCalled();
+  });
+});
+
+describe('ScribeCursor (the scribe assistant)', () => {
+  /* r397 A-3: the assistant nib follows the pointer, LEANS with its motion
+     vector and presses into the paper while the pointer is down. It needs a
+     fine pointer with motion allowed, so its own matchMedia stub matches the
+     hover query while reduced-motion stays off. */
+  beforeEach(() => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: query.includes('hover'),
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(() => false),
+      })),
+    );
+  });
+
+  it('appears on pointermove and presses into the paper on pointerdown, lifting on pointerup', () => {
+    render(<ScribeCursor enabled />);
+    expect(document.querySelector('.exp-scribe-cursor')).toBeNull(); // still off-page
+    act(() => { window.dispatchEvent(new MouseEvent('pointermove', { clientX: 40, clientY: 60 })); });
+    const nib = document.querySelector('.exp-scribe-cursor');
+    expect(nib).not.toBeNull();
+    expect(nib!.className).not.toContain('is-pressing');
+    act(() => { window.dispatchEvent(new MouseEvent('pointerdown')); });
+    expect(document.querySelector('.exp-scribe-cursor')!.className).toContain('is-pressing');
+    act(() => { window.dispatchEvent(new MouseEvent('pointerup')); });
+    expect(document.querySelector('.exp-scribe-cursor')!.className).not.toContain('is-pressing');
+  });
+
+  it('hides when the pointer leaves and never renders for disabled tiers', () => {
+    const { unmount } = render(<ScribeCursor enabled />);
+    act(() => { window.dispatchEvent(new MouseEvent('pointermove', { clientX: 10, clientY: 10 })); });
+    expect(document.querySelector('.exp-scribe-cursor')).not.toBeNull();
+    act(() => { document.dispatchEvent(new Event('pointerleave')); });
+    expect(document.querySelector('.exp-scribe-cursor')).toBeNull();
+    unmount();
+    render(<ScribeCursor enabled={false} />);
+    act(() => { window.dispatchEvent(new MouseEvent('pointermove', { clientX: 10, clientY: 10 })); });
+    expect(document.querySelector('.exp-scribe-cursor')).toBeNull();
   });
 });
 

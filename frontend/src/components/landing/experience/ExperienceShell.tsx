@@ -7,6 +7,8 @@ import { ROUTES } from '../../../lib/routes';
 import { useThemeStore } from '../../../stores/theme.store';
 import { detectInitialTier, LiveTierMonitor } from './engine/tierDetector';
 import { readDeterministicConfig } from './engine/prng';
+import { HoldRing } from './engine/hold';
+import { InkAttack } from './engine/inkAttack';
 import { InkEngineWebGL2 } from './engine/inkEngineWebGL2';
 import { InkEngineCanvas2D } from './engine/inkEngineCanvas2D';
 import { InkScene } from './engine/inkScene';
@@ -80,6 +82,20 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
   const drawingRef = useRef(false);
   const lastDrawPtRef = useRef<Point2D | null>(null);
   const swipeStartXRef = useRef<number | null>(null);
+  /* A-3: the hold-to-advance retention ring (≥ 450 ms) — its physics live
+     in engine/hold.ts; the ink reads the same progress as it fills */
+  const advanceRingElRef = useRef<HTMLDivElement | null>(null);
+  const holdProgressRef = useRef(0);
+  const holdRafRef = useRef(0);
+  const holdLastTsRef = useRef(0);
+  const holdSuppressUntilRef = useRef(0);
+  const advanceRingRef = useRef<HoldRing | null>(null);
+  if (advanceRingRef.current === null) advanceRingRef.current = new HoldRing({ holdMs: 450 });
+  /* A-3: the ink attack — spring-damped wetness (DOM-free physics in
+     engine/inkAttack.ts), one per stroke stream */
+  const inkAttackRef = useRef<InkAttack | null>(null);
+  if (inkAttackRef.current === null) inkAttackRef.current = new InkAttack();
+  const drawTsRef = useRef(0);
 
   // Audio engine lifecycle (muted by default)
   useEffect(() => {
@@ -185,14 +201,15 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
           role: live.role,
           act,
           chapter: live.chapter,
-          holdProgress: 0,
+          holdProgress: holdProgressRef.current,
           scrollY: Math.min(1, live.scrollY / Math.max(1, document.documentElement.scrollHeight)),
           delta: 0,
           velocity: [0, 0],
           isDark,
         });
       } else if (glEng) {
-        glEng.stepAndRender(tSec, isDark, vortex, act === 3 ? 1.2 : 0.85, sceneStateRef.current.chapter);
+        /* holding pulls the ink: the dye bleeds a little wider */
+        glEng.stepAndRender(tSec, isDark, vortex, (act === 3 ? 1.2 : 0.85) + holdProgressRef.current * 0.3, sceneStateRef.current.chapter);
       } else if (c2dEng) {
         c2dEng.stepAndRender(isDark);
       }
@@ -245,6 +262,65 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
     setChapter(firstChapterOfAct(next).index);
   }, [act]);
 
+  /* ── A-3 hold-to-advance: ring tightens, ink pulls, early release
+     springs back (a damped spring, never a snap) ─────────────────── */
+  const paintAdvanceRing = useCallback((p: number, held: boolean) => {
+    holdProgressRef.current = p;
+    const el = advanceRingElRef.current;
+    if (!el) return;
+    el.dataset.holdState = p > 0 ? (held ? 'holding' : 'spring') : 'idle';
+    el.dataset.holdProgress = p.toFixed(3);
+    el.style.opacity = p > 0 ? '1' : '0';
+    const ring = el.querySelectorAll('circle')[1];
+    if (ring) {
+      ring.setAttribute('r', String(40 - 8 * p));
+      ring.setAttribute('stroke-dashoffset', String(251.3 * (1 - p)));
+    }
+    el.style.setProperty('--exp-hold-p', p.toFixed(3));
+  }, []);
+
+  const runHoldLoop = useCallback(() => {
+    cancelAnimationFrame(holdRafRef.current);
+    holdLastTsRef.current = 0;
+    const tick = (ts: number) => {
+      const dt = holdLastTsRef.current === 0 ? 16 : ts - holdLastTsRef.current;
+      holdLastTsRef.current = ts;
+      const ring = advanceRingRef.current!;
+      const { progress, fired } = ring.advance(dt);
+      paintAdvanceRing(progress, ring.isHeld);
+      if (fired) {
+        holdSuppressUntilRef.current = performance.now() + 700;
+        ring.release();
+        paintAdvanceRing(0, false);
+        advance();
+        return;
+      }
+      if (progress > 0.0005 || ring.isHeld) holdRafRef.current = requestAnimationFrame(tick);
+    };
+    holdRafRef.current = requestAnimationFrame(tick);
+  }, [advance, paintAdvanceRing]);
+
+  const startAdvanceHold = useCallback((x: number, y: number) => {
+    const ring = advanceRingRef.current!;
+    ring.press();
+    const el = advanceRingElRef.current;
+    if (el) {
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+    }
+    paintAdvanceRing(ring.snapshot().progress, true);
+    runHoldLoop();
+  }, [paintAdvanceRing, runHoldLoop]);
+
+  const releaseAdvanceHold = useCallback(() => {
+    advanceRingRef.current!.release();
+    runHoldLoop();
+  }, [runHoldLoop]);
+
+  useEffect(() => () => {
+    cancelAnimationFrame(holdRafRef.current);
+  }, []);
+
   /** jump from the rail or the header menu: the chapter owns its act */
   /* The header equalizer reads the engine's analyser, not a CSS imitation. */
   useEffect(() => {
@@ -296,23 +372,29 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         }
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
+          const st = STATIONS[focusedStation]!;
           setSealedStations((prev) => {
             const next = new Set(prev);
             next.add(focusedStation);
             return next;
           });
+          /* keyboard parity: Enter LAYS the ink, exactly like the nib */
+          setDrawnPoints((prev) => [...prev.slice(-260), { x: st.x, y: st.y, pressure: 0.65 }]);
           audioRef.current?.playStationPluck(focusedStation);
-          const st = STATIONS[focusedStation]!;
           setAnnouncement(`خُتمت المحطة ${focusedStation + 1} من 20: ${st.name} — مرحلة ${st.phaseName}`);
           return;
         }
         if (e.key === 'Backspace') {
           e.preventDefault();
+          const st = STATIONS[focusedStation]!;
           setSealedStations((prev) => {
             const next = new Set(prev);
             next.delete(focusedStation);
             return next;
           });
+          /* and Backspace LIFTS it again — ink and seal together */
+          setDrawnPoints((prev) => prev.filter((p) => Math.hypot(p.x - st.x, p.y - st.y) >= 42));
+          setAnnouncement(`رُفع حبر المحطة ${focusedStation + 1} من 20: ${st.name}`);
           return;
         }
       }
@@ -344,6 +426,17 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
   const handleMapPointer = useCallback(
     (e: React.PointerEvent<SVGSVGElement>, phase: 'start' | 'move' | 'end') => {
       if (phase === 'end') {
+        /* the stroke's ink bleeds out where the pen lifted */
+        const last = lastDrawPtRef.current;
+        if (last) {
+          const bleed = inkAttackRef.current!.liftBleed();
+          if (glEngineRef.current) {
+            const inkColor: [number, number, number] = isDark ? [0.435, 0.553, 1.0] : [0.118, 0.247, 0.816];
+            glEngineRef.current.splat(last, last, inkColor, bleed.radius, bleed.strength);
+          } else if (c2dEngineRef.current) {
+            c2dEngineRef.current.splat(last, last, isDark ? '#6F8DFF' : '#1E3FD0', bleed.pixelRadius);
+          }
+        }
         drawingRef.current = false;
         lastDrawPtRef.current = null;
         return;
@@ -354,6 +447,8 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
 
       if (phase === 'start') {
         drawingRef.current = true;
+        inkAttackRef.current!.reset();
+        drawTsRef.current = 0;
         svg.setPointerCapture?.(e.pointerId);
       } else if (!drawingRef.current) {
         return;
@@ -377,11 +472,17 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         const dist = Math.hypot(vx - prev.x, vy - prev.y);
         audioRef.current?.modulateStroke(Math.min(1, dist * 25));
 
+        /* ink attack: the wetness target follows speed (slow = wide wet ink,
+           fast = thin) and a damped spring eases it — never a snap */
+        const nowTs = Number.isFinite(ev.timeStamp) ? ev.timeStamp : performance.now();
+        const dtMs = drawTsRef.current === 0 ? 16 : nowTs - drawTsRef.current;
+        drawTsRef.current = nowTs;
+        const drop = inkAttackRef.current!.sample({ distance: dist, pressure, dtMs });
         if (glEngineRef.current) {
           const inkColor: [number, number, number] = isDark ? [0.435, 0.553, 1.0] : [0.118, 0.247, 0.816];
-          glEngineRef.current.splat(prev, { x: vx, y: vy }, inkColor, 0.02 + pressure * 0.015, 0.85);
+          glEngineRef.current.splat(prev, { x: vx, y: vy }, inkColor, drop.radius, drop.strength);
         } else if (c2dEngineRef.current) {
-          c2dEngineRef.current.splat(prev, { x: vx, y: vy }, isDark ? '#6F8DFF' : '#1E3FD0', 12 + pressure * 8);
+          c2dEngineRef.current.splat(prev, { x: vx, y: vy }, isDark ? '#6F8DFF' : '#1E3FD0', drop.pixelRadius);
         }
         lastDrawPtRef.current = { x: vx, y: vy };
 
@@ -443,12 +544,22 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         if (act === 3 || swipeStartXRef.current === null) return;
         const dx = (e.changedTouches[0]?.clientX ?? 0) - swipeStartXRef.current;
         swipeStartXRef.current = null;
+        /* a completed hold already advanced — never double-fire on release */
+        if (performance.now() < holdSuppressUntilRef.current) return;
         if (dx > 55) advance(); // RTL: swipe right-to-left or drag rightward advances
         else if (dx < -55) goBack();
       }}
     >
       {tier !== 'T0' && <canvas ref={canvasRef} className="exp-canvas" aria-hidden="true" />}
       <ScribeCursor enabled={tier === 'T2'} />
+
+      {/* A-3 — the retention ring for the hold-to-advance gesture */}
+      <div ref={advanceRingElRef} className="exp-advance-ring" data-hold-state="idle" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="100" height="100">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="var(--gold)" strokeWidth="3" strokeOpacity="0.5" />
+          <circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent)" strokeWidth="4" strokeDasharray="251.3" strokeDashoffset="251.3" transform="rotate(-90 50 50)" />
+        </svg>
+      </div>
 
       {/* Phase 3 chrome — LoaderView, HeaderMenu RTL, EngravedScrollbar */}
       {booting && <LoaderView onDone={finishBoot} />}
@@ -485,7 +596,19 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         {announcement}
       </div>
 
-      <main id="exp-stage" className="exp-stage">
+      <main
+        id="exp-stage"
+        className="exp-stage"
+        onPointerDown={(e) => {
+          if (act === 3 || tier === 'T0') return;
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('button, a, input, textarea, select, [role="tab"], [role="application"], .exp-map-svg')) return;
+          startAdvanceHold(e.clientX, e.clientY);
+        }}
+        onPointerUp={releaseAdvanceHold}
+        onPointerCancel={releaseAdvanceHold}
+        onPointerLeave={releaseAdvanceHold}
+      >
         <h1 className="sr-only">أُلارا — تجربة القلم والحبر</h1>
 
         {/* the story beat: the T0 twin prints this as its illustrated plate */}
@@ -660,6 +783,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
                 onPointerMove={(e) => handleMapPointer(e, 'move')}
                 onPointerUp={(e) => handleMapPointer(e, 'end')}
                 onPointerCancel={(e) => handleMapPointer(e, 'end')}
+                onDragStart={(e) => e.preventDefault()}
                 role="application"
                 aria-label="خريطة مسار الإتقان ذات العشرين محطة"
               >

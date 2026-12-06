@@ -33,6 +33,23 @@
     will-change: transform;
   }
 
+  /* A-3 — the nib presses into the paper while drawing */
+  .exp-scribe-cursor.is-pressing svg {
+    transform: scale(0.86) rotate(6deg);
+    transition: transform var(--t-micro) var(--ease-ink);
+  }
+
+  /* A-3 — the hold-to-advance retention ring */
+  .exp-advance-ring {
+    position: fixed;
+    pointer-events: none;
+    z-index: var(--z-cursor);
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity var(--t-fast) var(--ease-ink);
+    will-change: opacity;
+  }
+
   .exp-header {
     position: sticky;
     inset-block-start: 0;
@@ -400,9 +417,21 @@
     block-size: auto;
     touch-action: none;
     cursor: crosshair;
+    /* A-3: a drawing surface never selects or drags — without this, the
+       first stroke's text selection turns the next stroke into a native
+       text drag (dragstart → pointercancel) and the draw dies mid-stroke */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
   }
   .exp-station {
     cursor: pointer;
+  }
+  /* A-3 — a sealed station lights up as a gold seal */
+  .exp-station path {
+    transition:
+      fill var(--t-slow) var(--ease-ink),
+      stroke var(--t-slow) var(--ease-ink);
   }
   .exp-station-label {
     font-family: var(--font-sans);
