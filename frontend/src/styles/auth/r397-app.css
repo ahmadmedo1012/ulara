@@ -1,0 +1,55 @@
+@media (min-width: 1000px) {
+  .p369 .p369-t5:has(.auth-demo-hint) {
+    max-inline-size: min(var(--content-max-w), calc(var(--sp-15) * 5));
+  }
+
+  .p369 .auth-card:has(.auth-demo-hint) {
+    max-inline-size: min(var(--content-max-w), calc(var(--sp-15) * 5));
+  }
+
+  .p369 .auth-card:has(.auth-demo-hint) .auth-form {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.55fr);
+    align-items: start;
+    gap: var(--sp-4) var(--sp-6);
+  }
+
+  .p369 .auth-card:has(.auth-demo-hint) .auth-cells {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .p369 .auth-card:has(.auth-demo-hint) .auth-submit {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .p369 .auth-card:has(.auth-demo-hint) .auth-demo-hint {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    min-inline-size: 0;
+  }
+
+  .p369 .auth-card:has(.auth-demo-hint) .auth-register-prompt {
+    grid-column: 1 / -1;
+  }
+
+  .p369 .auth-card:has(.auth-demo-hint) .auth-demo-table {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--sp-3);
+    align-items: start;
+  }
+
+  .p369 .auth-card:has(.auth-demo-hint) .auth-demo-group + .auth-demo-group {
+    border-block-start: 0;
+  }
+
+  .p369 .auth-card:has(.auth-demo-hint) .auth-demo-group:nth-child(n + 3) {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .p369 .auth-card:has(.auth-demo-hint) .auth-demo-group:nth-child(even) {
+    border-inline-start: 1px solid var(--border);
+    padding-inline-start: var(--sp-3);
+  }
+}

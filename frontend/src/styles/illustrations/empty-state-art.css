@@ -17,6 +17,16 @@
   gap: var(--sp-3);
 }
 
+.state-illustration--plate {
+  inline-size: min(100%, var(--sp-15));
+  block-size: auto;
+  flex: none;
+}
+
+.state-illustration--plate .empty-state-art {
+  inline-size: 100%;
+}
+
 .empty-state-art-scene {
   inline-size: var(--sp-14);
   block-size: var(--sp-14);
@@ -63,5 +73,11 @@
 @media (prefers-reduced-motion: reduce) {
   .empty-state-art-mascot {
     animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .state-illustration--plate {
+    inline-size: min(100%, var(--sp-13));
   }
 }

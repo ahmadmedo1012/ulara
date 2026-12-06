@@ -31,10 +31,17 @@ describe('EmptyState', () => {
     expect(document.querySelector('.state-illustration')).toHaveAttribute('aria-hidden');
   });
 
-  it('the generic empty-list name mounts the house mascot scene, not a kit piece', () => {
+  it('the generic empty-list name mounts the engraved learning plate, not a kit piece', () => {
     render(<EmptyState illustration="empty-list" title="none" />);
     expect(document.querySelector('.state-illustration .empty-state-art')).not.toBeNull();
+    expect(document.querySelector('.state-illustration')).toHaveClass('state-illustration--plate');
     expect(document.querySelector('[data-mk-ill="empty-list"]')).toBeNull();
+  });
+
+  it('uses the engraved course plate for course-list empty states', () => {
+    render(<EmptyState illustration="empty-courses" title="no courses" />);
+    expect(document.querySelector('.state-illustration')).toHaveClass('state-illustration--plate');
+    expect(document.querySelector('.state-illustration .ink-plate svg')).not.toBeNull();
   });
 
   it('the kit piece block is decorative (aria-hidden)', () => {

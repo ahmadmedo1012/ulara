@@ -6,6 +6,7 @@ import type { MkIllustrationName } from '../illustrations/names';
 import { BrandLoader } from '../illustrations/BrandLoader';
 import { EmptyStateArt, type EmptyStateArtKind } from '../illustrations/EmptyStateArt';
 import { EmptyLearningPlate } from '../illustrations/ink/empty-learning';
+import { EmptyCoursesPlate } from '../illustrations/ink/empty-courses';
 import { apiErrorDetail, apiErrorCode, isArabicText } from '../../lib/format';
 
 /* r280 (Agent Z wiring wave): the EmptyState/ErrorState `illustration`
@@ -28,9 +29,12 @@ type StateArtName = `art-${EmptyStateArtKind}`;
 type StateIllustration = MkIllustrationName | StateArtName;
 
 function StateIllustrationBlock({ name }: { name: StateIllustration }) {
+  const isInkPlate = name === 'art-empty' || name === 'empty-list' || name === 'empty-courses';
   return (
-    <div className="state-illustration" aria-hidden>
-      {name === 'art-empty' || name === 'empty-list' ? (
+    <div className={`state-illustration${isInkPlate ? ' state-illustration--plate' : ''}`} aria-hidden>
+      {name === 'empty-courses' ? (
+        <span className="empty-state-art"><EmptyCoursesPlate /></span>
+      ) : name === 'art-empty' || name === 'empty-list' ? (
         /* r397 B-6: the mascot vacates the EMPTY seat — art-empty and
            the generic empty-list well (every role) mount the seeded ink
            plate «تعلّم فارغ» inside the same .empty-state-art seat (the

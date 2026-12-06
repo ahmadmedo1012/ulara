@@ -36,6 +36,7 @@ import {
 import { ConsentLine } from '../components/ConsentLine';
 import type { AppRole, MembershipInfo } from '../stores/auth.store';
 import type { ApiError } from '../lib/api';
+import '../styles/auth/r397-app.css';
 
 /** Login-error envelope the backend rejects with (lib/errors.ts):
  *  `{ error: { code, message } }` — the message is authored Arabic. */
