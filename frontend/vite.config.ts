@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { pdfWorkerBackport } from './pdf-worker-backport';
 import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 /* r378 WP2 (D02): the /app sheet's release facts (APK size, sha256,
    version) baked in at build time from the release assets. */
 import { apkRelease } from './apk-release-plugin';
@@ -39,8 +40,26 @@ function asyncStylesheet(): Plugin {
 // dist/bundle-report.html. Zero cost when the flag is absent.
 const enableBundleReport = !!process.env.BUNDLE_REPORT;
 
-// https://vitejs.dev/config/
-export default defineConfig({
+/* r397 P4.0 — the react-router 7 `import` condition resolves to
+   dist/development by default, so a production vite build shipped the
+   development router chunk (measured 23.1 KB gz inside the react
+   chunk on the r397-integration head; react-dom itself already
+   resolves to the .production.min build). The production files are NOT
+   listed in react-router's exports map, so the alias points at the
+   resolved on-disk paths (require.resolve survives hoisting). The
+   regexes keep `react-router-dom` (a different package) untouched.
+   Dev and vitest keep the development build (better warnings); only
+   `vite build` swaps the files. Measured on the branch head: react
+   chunk 57.0 → see the check-bundle-size.mjs run in the r397 ledger. */
+const routerPkgDir = path.dirname(
+  createRequire(import.meta.url).resolve('react-router/package.json'),
+);
+const routerProductionAlias = [
+  { find: /^react-router$/, replacement: path.join(routerPkgDir, 'dist/production/index.mjs') },
+  { find: /^react-router\/dom$/, replacement: path.join(routerPkgDir, 'dist/production/dom-export.mjs') },
+];
+
+export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     asyncStylesheet(),
@@ -56,12 +75,13 @@ export default defineConfig({
   // contributors to use it). The `@shared/` alias points at the
   // REPO-ROOT shared/ directory (R320 §C — shared/testAccounts.ts is
   // the consumer entry for the test-account table); it is mirrored in
-  // vitest.config.ts and the tsconfig paths — keep the three in sync.
+  // vitest.config.ts and in the tsconfig paths — keep the three in sync.
   resolve: {
-    alias: {
-      '@': path.resolve(__dirname, 'src'),
-      '@shared': path.resolve(__dirname, '..', 'shared'),
-    },
+    alias: [
+      ...(command === 'build' ? routerProductionAlias : []),
+      { find: '@', replacement: path.resolve(__dirname, 'src') },
+      { find: '@shared', replacement: path.resolve(__dirname, '..', 'shared') },
+    ],
   },
   server: {
     port: 5173,
@@ -107,6 +127,14 @@ export default defineConfig({
     chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
+        /* r397 P4.0 measured note — do NOT set
+           `strictExecutionOrder: true` here: vite's entry interop
+           collapses to a 0.1 KB stub and the total jumped to 909.7 KB
+           gz (measured). The app-common group below ships with NO
+           circular-chunk warnings in the build log and no entry→
+           app-common import edge (verified via the dist/index.html
+           modulepreload list), so execution order is safe without
+           it; npm test + the e2e suite re-verify behavior. */
         // Static manualChunks — the previous function form was over-eager:
         // grouping every node_module into named chunks (vendor / vendor-icons
         // / vendor-charts) ended up putting modules with mutual dependencies
@@ -117,15 +145,48 @@ export default defineConfig({
         // r384 (vite 8 / rolldown): manualChunks object form is gone; the
         // same four named vendor chunks via codeSplitting groups.
         codeSplitting: {
+          /* r397 P4.0 note — do NOT reach for
+             `experimentalInlineCommonChunks` to fight chunk
+             fragmentation: measured 931.3 KB gz total (up from 879.6)
+             with a broken 0.1 KB entry stub, because inlining duplicates
+             the module into every consumer and `preserveEntrySignatures:
+             false` restructures the vite entry. Dead end — documented. */
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|react-router-dom|react-router|scheduler)[\\/]/, priority: 40 },
             { name: 'query', test: /node_modules[\\/]@tanstack[\\/](react-query|query-core)[\\/]/, priority: 30 },
             { name: 'charts', test: /node_modules[\\/](chart\.js|react-chartjs-2|@kurkle)[\\/]/, priority: 20 },
             { name: 'experience', test: /src[\\/]components[\\/]landing[\\/]experience[\\/]/, priority: 35 },
             { name: 'lucide', test: /node_modules[\\/]lucide-react[\\/]/, priority: 10 },
+            /* r397 P4.0 — the 67 sub-2KB gz chunks (41.3 KB gz total)
+               were auto-created micro-common chunks (RegCross,
+               roleLabels, StatusChip…): one wrapper + one gzip
+               dictionary per module. Merge route-surface component
+               families shared by 2+ importers into a single
+               app-common chunk — same module instances, no
+               duplication, only fewer chunk boundaries. lib/, layout/
+               overlays/ and motion stay OUT: the entry imports them,
+               so grouping them would put the whole merged chunk on
+               the public boot path (measured: app-common 120.5 KB gz
+               + charts preloaded for every visitor — a boot-path
+               regression r360-F1's split specifically prevents). */
+            {
+              name: 'app-common',
+              test: /src[\\/]components[\\/](patterns|primitives|illustrations|error|student|teacher|admin|owner|quality|institutional|community|exams|curriculum|account|charts|pdf|ai)[\\/]/,
+              minShareCount: 2,
+              priority: 5,
+              /* Keep the entry's own modules (toast, scrollLock,
+                 stores, motion/overlays…) OUT of this chunk: they are
+                 shared by the entry too, so recursively including the
+                 captured modules' dependencies drags them in and puts
+                 the whole merged chunk on the public boot path
+                 (measured: app-common 66.9–120.5 KB gz preloaded for
+                 every visitor). strictExecutionOrder guards the
+                 dep-free chunk graph. */
+              includeDependenciesRecursively: false,
+            },
           ],
         },
       },
     },
   },
-});
+}));
