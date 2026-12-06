@@ -39,8 +39,8 @@ describe('ExperienceShell degradation', () => {
     });
     expect(root.getAttribute('data-tier')).toBe('T0');
     expect(container.querySelector('canvas')).toBeNull();
-    // the static twin still tells the whole story: 18 chapters and the plate
-    expect(container.querySelectorAll('.exp-rail-dot')).toHaveLength(18);
+    // the static twin still tells the whole story: 24 chapters and the plate
+    expect(container.querySelectorAll('.exp-rail-dot')).toHaveLength(24);
     expect(container.querySelector('.exp-chapter-beat')?.getAttribute('data-twin')).toBe('T0');
     expect(container.querySelector('.exp-twin-panel')).not.toBeNull();
   });

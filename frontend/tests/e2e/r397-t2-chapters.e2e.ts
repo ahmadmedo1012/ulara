@@ -1,5 +1,5 @@
 /**
- * Per-chapter T2 proof: all eighteen chapters render through the live WebGL2
+ * Per-chapter T2 proof: all twenty-four chapters render through the live WebGL2
  * path — a REAL WebGL2 context, never a 2d fallback — and the deterministic
  * `?seed=&t=` harness freeze is provable.
  *
@@ -64,7 +64,7 @@ async function glRendererString(page: Page): Promise<string> {
   });
 }
 
-test('all eighteen chapters render through the live T2 WebGL2 path', async ({ page }) => {
+test('all twenty-four chapters render through the live T2 WebGL2 path', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/?seed=397&t=1.2');
 
@@ -73,9 +73,9 @@ test('all eighteen chapters render through the live T2 WebGL2 path', async ({ pa
   await expect(root).toHaveAttribute('data-tier', 'T2', { timeout: 10000 });
 
   const dots = page.locator('.exp-gold-rail .exp-rail-dot');
-  await expect(dots).toHaveCount(18);
+  await expect(dots).toHaveCount(24);
 
-  for (let i = 0; i < 18; i += 1) {
+  for (let i = 0; i < 24; i += 1) {
     await dots.nth(i).click();
     await expect(root).toHaveAttribute('data-chapter', String(i));
 
