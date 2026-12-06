@@ -33,3 +33,14 @@ sweep-r2f (P0 0 · P1 7 · P2 470) detail extraction (`results[].findings`):
   {licenses,research,facilities} @768 ADMIN ×3 (0.18–0.21 — real, NOT threshold noise).
   The institution trio is P4-ROLL-B scope (sweep P1=0 is that wave's exit gate).
 - **target-44 39 · bounced 78 · crowded 339** = P4-ROLL-A/B page-family scope (F-005).
+
+## F-014 — the non-gate Playwright projects are mode-specific (lead, measured)
+
+The full `playwright test` run's 47 non-e2e failures are all mode artifacts, NOT
+regressions: `[pixel]` = CI-regenerated baselines vs the local renderer (the documented
+pixel law); `[flows]` = real-stack walks (tests/r325/flows — need the real API per the
+config comment); `[r305]` = 8 failures incl. a literal `0ms` string assertion — the belt
+runs against `npm run dev` (playwright.config webServer; unminified) and the preview's
+esbuild minifier normalizes `0ms`→`0s`; `[r325]` = same real-stack family. The R1 gate
+belt `tests/e2e` is preview-safe: 226/0/18 measured twice against the built preview.
+The r305 string pin is green in its CI mode — no assertion changed (the law).
