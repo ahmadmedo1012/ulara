@@ -40,3 +40,12 @@
 [ember-B] MT-B6 step 1/3 sha=1c69926d — pre-existing B-3/B-4 test type errors cleared (PerformanceEntry casts, unused import); typecheck 0 errors
 [ember-B] MT-B6 step 2/3 sha=d5bdd427 — three seeded ink plates (empty-learning/empty-courses/empty-results, seed 20261206); dead seats retired (r389 mascot empty seat art-empty/empty-list, podium-scene x3: kit/Calendar/Jobs); ink-errors+ink-empty green, copy-lint 0/0
 [ember-B] MT-B6 step 3/3 sha=d5bdd427 — pushed design/r397/B
+
+## الجولة الحالية (lead) — r397波
+- [lead] R1 merge wave 2: A-3 (26db18ef) + MT-B6 (23a2c18a) مدموجان · tsc 0 · vitest 280/3273
+- [lead] bundle diet 1+2 (2f60679f + 4c6d3bbd): generated-art + generated-characters → engraver runtime (byte-identical, golden pins 2ec4d900… + b6e3d647…) · 878.4→878.5 بعد نمو الميزات · السقف 878 لم يُرفع
+- [lead] fix 3096ffe6: علامة تحقق تسرّبت في 4c6d3bbd (ZMARK-7q) — أُزيلت والبصمة خضراء
+- [lead] المتبقّي +0.5KB = وزن القصة المزدوج (chapters الموروثة + story) — يزول بمقابلة MT-A4 (R2 swap)
+- [ember-A] MT-A4 (R2 story swap) في الطيران — r397-ember-A-mt-a4-1
+- [ember-B] MT-B7 (editorial ink plates) في الطيران — r397-ember-B-mt-b7-1
+- [lead] بطارية e2e الكاملة قيد التشغيل (~/ulara-evidence/r397/logs/e2e-r1.log) — بوابة R1: ≥213/0/18
