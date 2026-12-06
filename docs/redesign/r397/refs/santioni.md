@@ -20,5 +20,5 @@
 
 ## 3. Art-Direction Grammar
 - **Panel Framing:** Seeded irregular ink borders, caption boxes anchored to panel corners, Ben-Day halftone shading, and tone-driven cross-hatching.
-- **Colour & Type:** Flat saturated colour fields (in Ulara: flat **lapis** `#1E3FD0` / `#2742C9` with **paper** `#F6F0E4` and **gold** `#C9A24B` hairlines), paired with monumental condensed display typography (`Jomhuria`) and crisp editorial/UI type (`Amiri` / `IBM Plex Sans Arabic`).
+- **Colour & Type:** Flat saturated colour fields (in Ulara: flat **crimson** `#C82924` / `#BE261E` with **paper** `#F3F1E9` and **gold** `#AE9C74` hairlines), paired with monumental condensed display typography (`Jomhuria`) and crisp editorial/UI type (`Amiri` / `IBM Plex Sans Arabic`).
 - **Pacing:** ~12–25s per act, ~90–120s total, persistent skip & header «ابدأ» CTA at all times.
