@@ -4356,6 +4356,7 @@ html:not([data-theme='dark']) .w369-footer {
   gap: var(--sp-4);
   align-items: baseline;
   font-size: var(--fs-sm);
+  color: var(--ink); /* r397 F-010 family: the read row rides the paper panel — ink seat (the band's on-accent white measured 1.13:1 at 320) */
 }
 
 .w369-taste-name {
