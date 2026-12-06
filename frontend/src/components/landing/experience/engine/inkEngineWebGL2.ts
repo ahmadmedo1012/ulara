@@ -253,9 +253,13 @@ export class InkEngineWebGL2 {
     pair.swap();
   }
 
-  stepAndRender(timeSec: number, isDark: boolean, vortex = 0, bleed = 1): void {
+  stepAndRender(timeSec: number, isDark: boolean, vortex = 0, bleed = 1, chapter = 0): void {
     if (this.disposed) return;
     const { gl, advectProg, compProg, pair, simW, simH } = this;
+    /* The chapter is the scene's beat: each of the 18 chapters renders a
+       distinct dye phase, so the T2 path carries the story after act II
+       as well as before it. */
+    const t = timeSec + chapter * 0.37;
 
     // 1. Advect dye
     gl.viewport(0, 0, simW, simH);
@@ -265,7 +269,7 @@ export class InkEngineWebGL2 {
     gl.bindTexture(gl.TEXTURE_2D, pair.read.tex);
     gl.uniform1i(gl.getUniformLocation(advectProg, 'u_prev'), 0);
     gl.uniform2f(gl.getUniformLocation(advectProg, 'u_texel'), 1 / simW, 1 / simH);
-    gl.uniform1f(gl.getUniformLocation(advectProg, 'u_time'), timeSec);
+    gl.uniform1f(gl.getUniformLocation(advectProg, 'u_time'), t);
     gl.uniform1f(gl.getUniformLocation(advectProg, 'u_bleed'), bleed);
     gl.bindVertexArray(this.quadVao);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -278,7 +282,7 @@ export class InkEngineWebGL2 {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, pair.read.tex);
     gl.uniform1i(gl.getUniformLocation(compProg, 'u_dye'), 0);
-    gl.uniform1f(gl.getUniformLocation(compProg, 'u_time'), timeSec);
+    gl.uniform1f(gl.getUniformLocation(compProg, 'u_time'), t);
     gl.uniform1f(gl.getUniformLocation(compProg, 'u_isDark'), isDark ? 1 : 0);
     gl.uniform1f(gl.getUniformLocation(compProg, 'u_vortex'), vortex);
     gl.uniform2f(gl.getUniformLocation(compProg, 'u_res'), gl.canvas.width, gl.canvas.height);

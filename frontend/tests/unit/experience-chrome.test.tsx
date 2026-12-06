@@ -58,12 +58,16 @@ describe('the eighteen chapters', () => {
 describe('PerlinBorder', () => {
   beforeEach(() => stubMotion(false));
 
-  it('draws one 3px non-scaling path and re-jitters at 8fps when motion is allowed', () => {
+  it('draws the four 3px non-scaling plan paths and re-jitters at 8fps when motion is allowed', () => {
     vi.useFakeTimers();
     const { container } = render(<PerlinBorder seed={2} />);
-    const path = container.querySelector('path')!;
-    expect(path.getAttribute('stroke-width')).toBe('3');
-    expect(path.getAttribute('vector-effect')).toBe('non-scaling-stroke');
+    const paths = [...container.querySelectorAll('path')];
+    expect(paths).toHaveLength(4);
+    for (const path of paths) {
+      expect(path.getAttribute('stroke-width')).toBe('3');
+      expect(path.getAttribute('vector-effect')).toBe('non-scaling-stroke');
+    }
+    const path = paths[0]!;
     const first = path.getAttribute('d');
     act(() => { vi.advanceTimersByTime(125); });
     expect(container.querySelector('path')!.getAttribute('d')).not.toBe(first);

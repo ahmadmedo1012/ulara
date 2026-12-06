@@ -5,7 +5,7 @@
  * action and the skip to the semantic document. Nothing here is a wall — the
  * keyboard, wheel and the header CTA all continue past it.
  */
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { PerlinBorder } from './PerlinBorder';
 
 export interface WelcomeGateProps {
@@ -37,6 +37,21 @@ export function WelcomeGate({
   skipLabel,
   children,
 }: WelcomeGateProps) {
+  /* §5.3: the gate is dismissed by the reader's first intent — wheel,
+     Enter or Escape — not only by its own buttons. */
+  useEffect(() => {
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent && !['Enter', 'Escape'].includes(event.key)) return;
+      onSkip();
+    };
+    window.addEventListener('wheel', close, { passive: true });
+    window.addEventListener('keydown', close);
+    return () => {
+      window.removeEventListener('wheel', close);
+      window.removeEventListener('keydown', close);
+    };
+  }, [onSkip]);
+
   return (
     <div className="exp-welcome" role="group" aria-label={title}>
       <PerlinBorder seed={3} />

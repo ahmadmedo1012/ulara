@@ -45,17 +45,16 @@ import {
   Hero,
   LandingNav,
   Marquee,
-  MasteryPathBand,
   Preloader,
   PrinciplesBand,
   ProgressBand,
   SectionIndex,
   ShowcaseBand,
-  RolesBand,
   StarsBand,
   revealAllNow,
   useAmbientPause,
 } from '../components/landing/r369';
+import { CollectionUI, ProductsUI, RetailUI, TasteUI } from '../components/landing/sections';
 import '../styles/landing/r369.css';
 
 export default function LandingPage() {
@@ -236,13 +235,15 @@ export default function LandingPage() {
           <ProgressBand />
           <EmblemsBand />
           <HabitsBand />
-          <MasteryPathBand />
           <ShowcaseBand />
           <CarouselBand />
         </div>
+        <ProductsUI />
+        <TasteUI />
         <PrinciplesBand />
-        <RolesBand />
+        <CollectionUI />
         <FaqBand />
+        <RetailUI />
         <CtaBand />
       </main>
 

@@ -8,6 +8,9 @@ export class InkAudioEngine {
   private masterGain: GainNode | null = null;
   private filter: BiquadFilterNode | null = null;
   private reverb: ConvolverNode | null = null;
+  /** §5.4: the analyser that feeds the header's four equalizer columns */
+  private analyser: AnalyserNode | null = null;
+  private levelBuf: Uint8Array<ArrayBuffer> | null = null;
   private droneOsc1: OscillatorNode | null = null;
   private droneOsc2: OscillatorNode | null = null;
   private enabled = false;
@@ -58,6 +61,10 @@ export class InkAudioEngine {
       wet.connect(this.masterGain);
       this.masterGain.connect(compressor);
       compressor.connect(this.ctx.destination);
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 64;
+      this.levelBuf = new Uint8Array(this.analyser.fftSize);
+      compressor.connect(this.analyser);
 
       this.startDrone();
     }
@@ -77,6 +84,9 @@ export class InkAudioEngine {
 
   disable(): void {
     this.enabled = false;
+    this.analyser?.disconnect();
+    this.analyser = null;
+    this.levelBuf = null;
     if (this.ctx && this.masterGain) {
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
@@ -93,6 +103,18 @@ export class InkAudioEngine {
       return false;
     }
     return this.enable();
+  }
+
+  /** RMS of the live output, 0..1 — the header equalizer's source. */
+  level(): number {
+    if (!this.enabled || !this.analyser || !this.levelBuf) return 0;
+    this.analyser.getByteTimeDomainData(this.levelBuf);
+    let sum = 0;
+    for (const sample of this.levelBuf) {
+      const v = (sample - 128) / 128;
+      sum += v * v;
+    }
+    return Math.min(1, Math.sqrt(sum / this.levelBuf.length) * 3);
   }
 
   /** Modulate filter cutoff by ink stroke velocity (0..1) */

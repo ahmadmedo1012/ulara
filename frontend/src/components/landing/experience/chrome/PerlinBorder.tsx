@@ -16,22 +16,26 @@ function hash(seed: number, step: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** A jittered inset rectangle: top, right, bottom, left, each 2–4 points. */
-function jitterPath(seed: number, step: number, jitter: number): string {
-  const points = (count: number, at: (t: number) => [number, number]) =>
+/** One jittered edge of the plate: each edge is its own plan `<path>`. */
+function edgePath(seed: number, step: number, edge: 'top' | 'right' | 'bottom' | 'left', jitter: number): string {
+  const point = (count: number, at: (t: number) => [number, number], salt: number) =>
     Array.from({ length: count }, (_, i) => {
-      const t = i / (count - 1);
+      const t = count === 1 ? 0 : i / (count - 1);
       const [x, y] = at(t);
-      const jx = (hash(seed + i * 7, step) - 0.5) * jitter;
-      const jy = (hash(seed + i * 13 + 3, step) - 0.5) * jitter;
+      const jx = (hash(seed + salt + i * 7, step) - 0.5) * jitter;
+      const jy = (hash(seed + salt + i * 13 + 3, step) - 0.5) * jitter;
       return `${(x + jx).toFixed(2)} ${(y + jy).toFixed(2)}`;
     }).join(' L ');
-
-  const top = points(7, (t) => [2 + t * 96, 2]);
-  const right = points(5, (t) => [98, 2 + t * 96]);
-  const bottom = points(7, (t) => [98 - t * 96, 98]);
-  const left = points(5, (t) => [2, 98 - t * 96]);
-  return `M ${top} L ${right.slice(2)} L ${bottom.slice(2)} L ${left.slice(2)} Z`;
+  switch (edge) {
+    case 'top':
+      return `M ${point(7, (t) => [2 + t * 96, 2], 0)}`;
+    case 'right':
+      return `M ${point(5, (t) => [98, 2 + t * 96], 11)}`;
+    case 'bottom':
+      return `M ${point(7, (t) => [98 - t * 96, 98], 23)}`;
+    default:
+      return `M ${point(5, (t) => [2, 98 - t * 96], 37)}`;
+  }
 }
 
 export interface PerlinBorderProps {
@@ -82,7 +86,15 @@ export function PerlinBorder({ seed = 1, jitter = 1.6, className }: PerlinBorder
       aria-hidden="true"
       focusable="false"
     >
-      <path d={jitterPath(seed, step, jitter)} fill="none" strokeWidth={3} vectorEffect="non-scaling-stroke" />
+      {(['top', 'right', 'bottom', 'left'] as const).map((edge) => (
+        <path
+          key={edge}
+          d={edgePath(seed, step, edge, jitter)}
+          fill="none"
+          strokeWidth={3}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
     </svg>
   );
 }

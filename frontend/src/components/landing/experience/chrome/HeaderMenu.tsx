@@ -18,6 +18,7 @@ import { CHAPTERS, type ChapterMeta } from '../chapters';
 
 export interface HeaderMenuProps {
   audioOn: boolean;
+  audioLevel?: number;
   onToggleAudio: () => void;
   onSkip: () => void;
   skipLabel: string;
@@ -26,16 +27,25 @@ export interface HeaderMenuProps {
   onChapter: (index: number) => void;
 }
 
-export function AudioEqualizer({ on }: { on: boolean }) {
+export function AudioEqualizer({ on, level = 0 }: { on: boolean; level?: number }) {
   return (
     <span className={`exp-eq${on ? ' is-on' : ''}`} aria-hidden="true">
-      {[0, 1, 2, 3].map((i) => <i key={i} style={{ animationDelay: `${i * 90}ms` }} />)}
+      {[0, 1, 2, 3].map((i) => (
+        <i
+          key={i}
+          style={{
+            animationDelay: `${i * 90}ms`,
+            ...(on ? { transform: `scaleY(${(0.35 + level * 0.65).toFixed(3)})` } : null),
+          }}
+        />
+      ))}
     </span>
   );
 }
 
 export function HeaderMenu({
   audioOn,
+  audioLevel = 0,
   onToggleAudio,
   onSkip,
   skipLabel,
@@ -82,7 +92,7 @@ export function HeaderMenu({
           aria-pressed={audioOn}
         >
           <Icon icon={audioOn ? Volume2 : VolumeX} size={18} />
-          <AudioEqualizer on={audioOn} />
+          <AudioEqualizer on={audioOn} level={audioLevel} />
         </button>
       </div>
 

@@ -19,7 +19,7 @@ import { WelcomeGate } from './chrome/WelcomeGate';
 import { HoldSelectionButton } from './chrome/HoldSelectionButton';
 import { EngravedScrollbar } from './chrome/EngravedScrollbar';
 import { LoaderView } from './chrome/LoaderView';
-import { CHAPTERS, firstChapterOfAct } from './chapters';
+import { CHAPTERS, firstChapterOfAct, t2SceneForAct } from './chapters';
 import { INKED_PANEL_FRAMES, ROSETTES, STATION_SEALS } from './art/generated-art';
 import { EXPERIENCE_COPY, MANTRA_LINES, PHASES, ROLE_CHOICES, STATIONS } from './copy';
 import { CollectionDemos } from './CollectionDemos';
@@ -52,6 +52,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
     return 'student';
   });
   const [audioOn, setAudioOn] = useState(false);
+  const [audioLevel, setAudioLevel] = useState(0);
   const [audioPrompted, setAudioPrompted] = useState(false);
   const [drawnPoints, setDrawnPoints] = useState<Point2D[]>([]);
   const [sealedStations, setSealedStations] = useState<Set<number>>(() => new Set());
@@ -61,6 +62,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
   const [wipeActive, setWipeActive] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   /** live values the scene reads each frame (no engine rebuild on change) */
   const sceneStateRef = useRef({ role, scrollY: 0, chapter });
   sceneStateRef.current = {
@@ -68,6 +70,8 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
     chapter,
     scrollY: typeof window === 'undefined' ? 0 : window.scrollY,
   };
+  /** frozen-time mode: paints the current chapter's one deterministic frame */
+  const renderOnceRef = useRef<(() => void) | null>(null);
   const glEngineRef = useRef<InkEngineWebGL2 | null>(null);
   const c2dEngineRef = useRef<InkEngineCanvas2D | null>(null);
   const audioRef = useRef<InkAudioEngine | null>(null);
@@ -145,7 +149,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         setTier('T1');
       }
     }
-    if (tier === 'T1' || (!glEng && tier === 'T2')) {
+    if (tier === 'T1' || (tier === 'T2' && !glEng && !sceneEng)) {
       try {
         c2dEng = new InkEngineCanvas2D(canvas);
         c2dEngineRef.current = c2dEng;
@@ -159,9 +163,18 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
     });
 
     let raf = 0;
-    const start = performance.now();
-    const render = (now: number) => {
-      monitor.recordFrame(now);
+    let frames = 0;
+    /* A per-chapter proof hook: the running T2 program is demonstrably
+       alive for every chapter, not just present in a list. */
+    const countFrame = () => {
+      frames += 1;
+      if (frames % 6 === 1 || det.frozenTimeSec !== null) {
+        rootRef.current?.setAttribute('data-scene-frames', String(frames));
+      }
+    };
+    const paint = (now: number) => {
+      countFrame();
+      rootRef.current?.setAttribute('data-chapter-painted', String(sceneStateRef.current.chapter));
       const tSec = det.frozenTimeSec !== null ? det.frozenTimeSec : (now - start) / 1000;
       const vortex = act === 5 ? 0.85 : 0;
       if (sceneEng) {
@@ -177,18 +190,25 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
           isDark,
         });
       } else if (glEng) {
-        glEng.stepAndRender(tSec, isDark, vortex, act === 3 ? 1.2 : 0.85);
+        glEng.stepAndRender(tSec, isDark, vortex, act === 3 ? 1.2 : 0.85, sceneStateRef.current.chapter);
       } else if (c2dEng) {
         c2dEng.stepAndRender(isDark);
       }
+    };
+    const start = performance.now();
+    const render = (now: number) => {
+      monitor.recordFrame(now);
+      paint(now);
       if (det.frozenTimeSec === null) {
         raf = requestAnimationFrame(render);
       }
     };
     raf = requestAnimationFrame(render);
+    renderOnceRef.current = () => paint(det.frozenTimeSec ?? performance.now());
 
     return () => {
       cancelAnimationFrame(raf);
+      renderOnceRef.current = null;
       window.removeEventListener('resize', resize);
       sceneEng?.dispose();
       glEng?.dispose();
@@ -196,6 +216,13 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       c2dEngineRef.current = null;
     };
   }, [tier, isDark, act, det.frozenTimeSec]);
+
+  /* Frozen time is the determinism mode: a chapter change must still paint
+     that chapter's frame, so the scene never shows the previous beat. */
+  useEffect(() => {
+    if (det.frozenTimeSec === null) return;
+    renderOnceRef.current?.();
+  }, [chapter, det.frozenTimeSec]);
 
   const advance = useCallback(() => {
     if (act === 1 && !act1Settled) {
@@ -217,6 +244,16 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
   }, [act]);
 
   /** jump from the rail or the header menu: the chapter owns its act */
+  /* The header equalizer reads the engine's analyser, not a CSS imitation. */
+  useEffect(() => {
+    if (!audioOn) {
+      setAudioLevel(0);
+      return undefined;
+    }
+    const id = window.setInterval(() => setAudioLevel(audioRef.current?.level() ?? 0), 120);
+    return () => window.clearInterval(id);
+  }, [audioOn]);
+
   const goToChapter = useCallback((index: number) => {
     const target = CHAPTERS[index];
     if (!target) return;
@@ -389,9 +426,12 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
 
   return (
     <div
+      ref={rootRef}
       className={`exp-root ${wipeActive ? 'is-wiping' : ''}`}
       data-tier={tier}
       data-act={act}
+      data-chapter={chapter}
+      data-scene={tier === 'T2' ? t2SceneForAct(act) : tier}
       dir="rtl"
       lang="ar"
       onTouchStart={(e) => {
@@ -413,6 +453,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       <EngravedScrollbar progress={(chapter + 1) / CHAPTERS.length} sceneLuma={isDark ? 0.12 : 0.92} />
       <HeaderMenu
         audioOn={audioOn}
+        audioLevel={audioLevel}
         onToggleAudio={toggleAudio}
         onSkip={onExitToDocument}
         skipLabel={EXPERIENCE_COPY.act0.skip}

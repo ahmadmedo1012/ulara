@@ -4214,3 +4214,339 @@ html:not([data-theme='dark']) .w369-footer {
     min-block-size: calc(100svh - 76px);
   }
 }
+
+/* ── §5 DOM funnel: ProductsUI · TasteUI · CollectionUI · RetailUI ──
+   The four plan-named surfaces the journey lands on. Ink border + hard ink
+   shadow on paper (ProductsUI), the crimson display strip (TasteUI), the
+   four track cards (CollectionUI), and the capabilities directory
+   (RetailUI). All colour comes from tokens; FooterUI is the r369 Footer. */
+
+.w369-products,
+.w369-collection {
+  padding-block: clamp(var(--sp-12), 8vw, var(--sp-20));
+  padding-inline: clamp(var(--sp-4), 5vw, var(--sp-10));
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.w369-prod-grid,
+.w369-track-grid {
+  display: grid;
+  gap: var(--sp-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  max-inline-size: var(--content-max-w);
+  margin-inline: auto;
+}
+
+.w369-prod {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-6);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.w369-prod-n {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.w369-prod-problem {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  color: var(--ink);
+}
+
+.w369-prod-arrow {
+  color: var(--accent);
+  font-size: var(--fs-xl);
+  line-height: 1;
+}
+
+.w369-prod-role {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xxs);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding-inline: var(--sp-3);
+  padding-block: var(--sp-1);
+}
+
+.w369-taste {
+  background: var(--accent);
+  color: var(--ink);
+  padding-block: clamp(var(--sp-14), 10vw, var(--sp-24));
+  padding-inline: clamp(var(--sp-4), 5vw, var(--sp-10));
+}
+
+.w369-taste-inner {
+  max-inline-size: var(--content-max-w);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  align-items: flex-start;
+}
+
+.w369-taste-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.w369-taste-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(var(--fs-4xl), 7vw, var(--fs-d1));
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.w369-taste-lede {
+  margin: 0;
+  max-inline-size: 44ch;
+  font-size: var(--fs-body-lg);
+  color: var(--ink);
+}
+
+.w369-taste-browser {
+  inline-size: 100%;
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.w369-taste-read {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  align-items: baseline;
+  font-size: var(--fs-sm);
+}
+
+.w369-taste-name {
+  font-family: var(--font-editorial);
+  font-size: var(--fs-lg);
+}
+
+.w369-taste-phase {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.w369-taste-station {
+  inline-size: 100%;
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-inline: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease-ink);
+}
+
+.w369-taste-idx {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xxs);
+  color: var(--text-muted);
+}
+
+.w369-taste-station[data-on='true'] {
+  border-color: var(--ink);
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.w369-taste-cta {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--sp-6);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+}
+
+.w369-track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--c-sky-bg);
+}
+
+.w369-track[data-tone='mint'] { background: var(--c-mint-bg); }
+.w369-track[data-tone='yellow'] { background: var(--c-yellow-bg); }
+.w369-track[data-tone='sand'] { background: var(--c-sand-bg); }
+
+.w369-track-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--paper);
+}
+
+.w369-track-demo {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.w369-track-code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xxs);
+  color: var(--text-muted);
+}
+
+.w369-collection-door {
+  max-inline-size: var(--content-max-w);
+  margin: var(--sp-6) auto 0;
+}
+
+.w369-retail {
+  padding-block: clamp(var(--sp-12), 8vw, var(--sp-20));
+  padding-inline: clamp(var(--sp-4), 5vw, var(--sp-10));
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.w369-retail-grid {
+  max-inline-size: var(--content-max-w);
+  margin-inline: auto;
+  display: grid;
+  gap: var(--sp-6);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+}
+
+.w369-retail-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  align-items: flex-start;
+}
+
+.w369-retail-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-inline-start: 1px solid var(--ink);
+}
+
+.w369-retail-item + .w369-retail-item {
+  border-block-start: 1px solid var(--border-strong);
+}
+
+.w369-retail-link {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-4) var(--sp-5);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.w369-retail-name {
+  font-family: var(--font-editorial);
+  font-size: var(--fs-lg);
+}
+
+.w369-retail-body {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .w369-retail-grid { grid-template-columns: minmax(0, 1fr); }
+  .w369-retail-list { border-inline-start: 0; }
+}
+
+/* FooterUI — the channels doors ride Perlin plates (jitter 8fps) that flash
+   the accent on hover/focus, exactly as §5 asks. */
+.w369-footer-mark {
+  display: flex;
+  justify-content: center;
+  max-inline-size: var(--content-max-w);
+  margin-inline: auto;
+  margin-block-end: var(--sp-6);
+}
+
+.w369-footer-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  max-inline-size: var(--content-max-w);
+  margin-inline: auto;
+  margin-block-start: var(--sp-8);
+  padding-inline: clamp(var(--sp-4), 5vw, var(--sp-10));
+}
+
+.w369-footer-tile {
+  position: relative;
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--sp-6);
+  padding-block: var(--sp-2);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.w369-footer-tile .exp-perlin {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.w369-footer-tile .exp-perlin path {
+  stroke: var(--ink-stroke);
+}
+
+.w369-footer-tile:hover .exp-perlin path,
+.w369-footer-tile:focus-visible .exp-perlin path {
+  stroke: var(--accent);
+}
+
