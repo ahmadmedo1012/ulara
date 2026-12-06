@@ -8,7 +8,7 @@
 | `sweep.mjs --matrix=full` P0 | 0 (1344 cells) | **0** | 0 (عينات مستهدفة: 0) — 0 across all targeted sweeps this session (auth 56 cells, /__design + /student/library 22, lectures + /settings 8) | pass (targeted) |
 | `sweep.mjs --matrix=full` P1 | 31 | **0** | 0 (عينات مستهدفة: 0) — 0 across all targeted sweeps this session (see FINDINGS F-001..F-004 closures) | pass (targeted) |
 | `sweep.mjs --matrix=full` P2 | 394 | **≤ 118** | قيد القياس (full-matrix run launched; targeted: auth 4, design+library 12, lectures+settings 2) | open (P2 density is the remaining lever) |
-| F-001..F-004 | open | closed with measured evidence | **all four closed by measurement** (`FINDINGS.md`) | pass |
+| F-001..F-006 | open | closed with measured evidence | **F-001..F-004 closed (P4.5)**; **F-006 closed by re-key** (dark --accent-ink #F06B65: 5.02–6.24:1, commit ce514e10) | pass |
 | `tokens:check` / `tokens:build` | PASS | PASS | **PASS** (post-rename) | pass |
 | `check-colors --strict` / `check-raw-css --strict` / `check-motion-tokens` | PASS | PASS | **PASS** (post-rename, post world.css fix) | pass |
 | CLS `/legal/cookies` | 0.113 | ≤ 0.1 | **0.0138 @1440 · 0.0219 @390** (PerformanceObserver) | pass |

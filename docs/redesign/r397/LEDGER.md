@@ -71,3 +71,14 @@
 
 ## P6 COVERAGE
 - COVERAGE.md regenerated from App.tsx routes + the session's measured sweeps (see the file's header note).
+
+## P5 fixes (this branch, commits f7cf8631 + ce514e10)
+- The four documented e2e failures closed by composition fixes (assertions untouched): r369-radii fixture synced to the shipped r397 radius scale; D1 implemented literally (the .w369 document never unmounts — the experience rides a fixed layer after a real 4s idle window, the covered document goes inert+aria-hidden with its paint skipped, and the deterministic `?seed=` harness takes the page solo — measured: the live document's background work stole the main loop from the software-rendered experience and rode the 45s budget). Verified: r397-experience (both) + guest-landing + r319-shell-chrome = 14/14.
+- npm test full unit belt: backend 3198/3198 + frontend 2486 passed/19 skipped — exit 0. Design gate battery (tokens/brand/zero-trace/copy-lint/parity/colors/raw-css/icons/motion/csp/typecheck/lint/size-gate/stylelint) all PASS.
+
+## P4.6 measured P1 closures (commit ce514e10)
+- Full-matrix sweep (1344 cells): P0 0 · P1 116 · P2 476 (by class: axe 52, target-24 48, cls 13, failed-request 3; crowded 346, bounced 78, fonts 14, target-44 38).
+- axe color-contrast family CLOSED by measurement: an axe-core audit run with the sweep's own hermetic fixtures over the 10 worst P1 routes (both themes, 1440+390) reads **0 serious/critical** after the fixes (was 24 violators on the first pass, 2 on the second, 0 verified on the third). F-006 closed (dark --accent-ink → #F06B65, 5.02–6.24:1 on every dark ground).
+- target-24 leaderboard family CLOSED by measurement: the sort buttons measured 45px after the scoped floor rule (was 21px).
+- Remaining P1 (documented for a follow-up): /__brand CLS (12 cells), /help CLS (1), /institution/organization 22×44 list button (8 cells), /campus aborted lazy-chunk loads (3).
+- P2 remains the follow-up lever (crowded 346 · bounced 78 · fonts 14 — the brief's fonts→bounced→crowded order).
