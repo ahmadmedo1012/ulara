@@ -5,3 +5,4 @@
 [ember-B] MT-B7 step 2/6 22683301 — survey: About/Help have no prior raster; How=/colleges uses plan-campus; brand uses inline construction vector; shared plan source is SVG, not raster
 [ember-B] MT-B7 step 3/6 dfc49337 — added editorial ink pin test; RED confirmed on missing editorial-about module (expected TDD failure)
 RESUME: MT-B7 e8793dd7 implementation and verification complete; final build 879.9 KB gz vs pre-change 878.9 (ceiling 878); add/push final commit and record its SHA in STATE. Typecheck, full frontend Vitest, editorial pins, raw-css/colors strict all pass; no other work remains.
+[ember-B] MT-B7 step 4/6 8acfed58 — four editorial SVG plates mounted at /about, /help, /colleges, /__brand; 277 files/3241 tests, typecheck and strict design gates pass; bundle 878.9 → 879.9 KB gz (baseline already above ceiling).
