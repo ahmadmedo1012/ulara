@@ -7,6 +7,7 @@
 
 | Seat | Measurement | Result |
 |---|---|---|
+| Identity unity (F-007 sync) | tokens/parity/chartTheme gates + vitest | every dormant pre-crimson seat re-keyed to the canon; parity 201/201; token-snapshot/chartTheme/r162/r323/r371 129/129; full frontend suite 270 files / 3201 tests pass |
 | Bundle diet (T0/T1 boot weight) | `check-bundle-size.mjs` | total 880.1 → **871.6 KB gz** (cap 878); public boot preload unchanged (no app-common/charts on the guest path); entry 46.4/92; pdf 93.5/110 |
 | Chunk fragmentation | chunk census | 156 → **141 chunks** (67 sub-2KB micro-commons → one app-common chunk, 20.0 KB gz, off the boot path) |
 | Funnel contract 5+5 | `r397-experience.e2e.ts` | **2/2 pass** (register CTAs + login affordances intact) |
