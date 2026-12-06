@@ -1,5 +1,10 @@
-/** The r369 radius scale (tokens --r-xs … --r-full). The r319 sheet-era
+/** The r397 radius scale (tokens --r-xs … --r-full). The r319 sheet-era
  *  square grammar (radius 0) is retired; every surface radius must sit on
  *  this scale, never an off-scale literal. Keep in step with
- *  src/styles/tokens/tokens.generated.css. */
-export const R369_RADII = ['8px', '10px', '14px', '18px', '22px', '9999px'] as const;
+ *  src/styles/tokens/tokens.generated.css.
+ *  r397 sync (design-tokens.json `radius`): the r369-era rungs 18/22 are
+ *  gone — the shipped canon is 8/10/14/16/20/24/28/9999 ("crisp cards
+ *  14/20, pills 9999" per the radius $doc). The 20px card failures the
+ *  r319 shell-chrome journey reported were this stale fixture, not
+ *  markup drift: the calendar cards ride --r-xl = 20px, on the scale. */
+export const R369_RADII = ['8px', '10px', '14px', '16px', '20px', '24px', '28px', '9999px'] as const;

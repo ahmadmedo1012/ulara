@@ -28,7 +28,7 @@
  * the r369 cleanup batch (see docs/redesign/r369/LEDGER.md).
  */
 import { Navigate } from 'react-router-dom';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useThemeSync } from '../components/layout/ThemeToggle';
 import { useAuthStore } from '../stores/auth.store';
 import { shouldPlayIntro, introEnvironment } from '../lib/motion/introGate';
@@ -186,25 +186,108 @@ export default function LandingPage() {
   }, []);
 
   const [expActive, setExpActive] = useState(false);
+  /* r397 P5 · D1 — the covered document's inert seat: while the
+   * experience layer is up, .w369 goes inert AND aria-hidden (the
+   * full-screen-layer practice: inert removes it from focus/pointer,
+   * aria-hidden from the accessibility tree — screen readers and role
+   * queries must never traverse the page behind the experience).
+   * React's TS DOM types in this repo don't carry `inert` yet, so both
+   * toggle via the ref. */
+  const docRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const doc = docRef.current;
+    if (!doc) return undefined;
+    doc.toggleAttribute('inert', expActive);
+    doc.setAttribute('aria-hidden', expActive ? 'true' : 'false');
+    return () => {
+      doc.removeAttribute('inert');
+      doc.removeAttribute('aria-hidden');
+    };
+  }, [expActive]);
 
-  /* Progressive enhancement: mount The Ulara Experience after first paint + idle
-   * unless ?mode=doc or user explicitly skipped to the semantic document. */
+  /* Progressive enhancement (r397 P5 · D1): The Ulara Experience mounts
+   * OVER the always-mounted semantic document for the ORDINARY visitor —
+   * a fixed layer, never a replacement (the .w369 DOM stays crawlable
+   * and the guest-landing journey's h1/CTA stays live) — arming only
+   * after a real idle window (IDLE_MS with no pointer/key/wheel/touch/
+   * focus activity, and never while the intro beat or the boot splash
+   * is still playing): a visitor who starts clicking «أنشئ حسابك» right
+   * away keeps the plain document.
+   *
+   * `?seed=` is the deterministic experience HARNESS (the T2/T1/T0
+   * ladder seat): an explicit single-purpose invocation, so the
+   * experience takes the page SOLO — the document unmounts for the
+   * ride (the measured reason: the document's live background work
+   * (query polling, timers, reveal observers) steals the main loop
+   * from the software-rendered WebGL experience and rides the 45s
+   * journey budget), arming at once, no idle window. Skipping (or
+   * `?mode=doc` / the skip flag) hands the page straight back either
+   * way. */
+  const [expSolo, setExpSolo] = useState(false);
   useEffect(() => {
     if (redirectHome || typeof window === 'undefined') return undefined;
+    let cancelled = false;
     try {
       const params = new URLSearchParams(window.location.search);
       if (params.get('mode') === 'doc') return undefined;
       if (sessionStorage.getItem('ulara-exp-skip') === '1') return undefined;
+      /* the harness's explicit invocation: solo mode, arm at once */
+      if (params.has('seed')) { if (!cancelled) setExpSolo(true); return undefined; }
     } catch { /* ignore */ }
-    const id = window.setTimeout(() => setExpActive(true), 60);
-    return () => window.clearTimeout(id);
-  }, [redirectHome]);
+
+    const IDLE_MS = 4000;
+    let timer = 0;
+    const arm = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(tryActivate, IDLE_MS);
+    };
+    const tryActivate = () => {
+      /* never cover the intro beat or the boot splash — postpone */
+      if (introPlaying || loaderOrchestrator.getSnapshot().fullscreen === 'splash') {
+        arm();
+        return;
+      }
+      if (!cancelled) setExpActive(true);
+    };
+    const postpone = () => { if (!cancelled) arm(); };
+    /* visitor activity restarts the idle window */
+    window.addEventListener('pointerdown', postpone, { passive: true });
+    window.addEventListener('keydown', postpone);
+    window.addEventListener('wheel', postpone, { passive: true });
+    window.addEventListener('touchstart', postpone, { passive: true });
+    window.addEventListener('focusin', postpone);
+    arm();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', postpone);
+      window.removeEventListener('keydown', postpone);
+      window.removeEventListener('wheel', postpone);
+      window.removeEventListener('touchstart', postpone);
+      window.removeEventListener('focusin', postpone);
+    };
+    /* introPlaying is intentionally a dependency: the intro ending
+     * re-arms the idle window so the layer never lands mid-beat. */
+  }, [redirectHome, introPlaying]);
+
+  /* While the experience layer is up, the document beneath is frozen:
+   * overflow hidden keeps the covered page from scrolling behind the
+   * fixed layer, and its subtree is not rendered (the layer is opaque
+   * — nothing the visitor sees changes — while the compositor skips
+   * all of the document's paint work; measured on the acts journey). */
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const on = expActive || expSolo;
+    document.body.classList.toggle('w369-exp-open', on);
+    return () => document.body.classList.remove('w369-exp-open');
+  }, [expActive, expSolo]);
 
   if (redirectHome) return <Navigate to={redirectHome} replace />;
 
-  const year = new Date().getFullYear();
-
-  if (expActive) {
+  /* The harness's solo ride: the document unmounts for the
+   * deterministic measurement (see the effect above), the layer IS
+   * the page. Skipping it hands the document straight back. */
+  if (expSolo) {
     return (
       <Suspense fallback={<div className="w369" aria-busy="true" />}>
         <ExperienceShell
@@ -212,15 +295,24 @@ export default function LandingPage() {
             try {
               sessionStorage.setItem('ulara-exp-skip', '1');
             } catch { /* ignore */ }
-            setExpActive(false);
+            setExpSolo(false);
           }}
         />
       </Suspense>
     );
   }
 
+  const year = new Date().getFullYear();
+
   return (
-    <div className="w369">
+    /* r397 P5 · D1 — the semantic document NEVER unmounts; while the
+     * experience layer (its sibling below, never a descendant) is up,
+     * the covered document goes `inert` (removed from the accessibility
+     * tree, non-focusable — toggled via docRef): a screen reader must
+     * not traverse the page hidden behind a full-viewport experience,
+     * and role queries stay scoped to the live layer. DOM stays crawled. */
+    <>
+    <div className="w369" ref={docRef}>
       {introPlaying && <Preloader onDone={() => setIntroPlaying(false)} />}
 
       <a href="#main" className="w369-skip">تخطَّ إلى المحتوى</a>
@@ -250,5 +342,27 @@ export default function LandingPage() {
       <Footer year={year} />
       <SectionIndex />
     </div>
+
+    {/* r397 P5 · D1 — The Ulara Experience rides as a fixed layer OVER
+        the always-mounted document (never a replacement), as the
+        document root's SIBLING: the covered document goes inert while
+        the layer is up, and the layer itself must never inherit that
+        inertness. Skipping unmounts the layer and hands the same DOM
+        right back. */}
+    {expActive && (
+      <Suspense fallback={null}>
+        <div className="w369-exp-layer">
+          <ExperienceShell
+            onExitToDocument={() => {
+              try {
+                sessionStorage.setItem('ulara-exp-skip', '1');
+              } catch { /* ignore */ }
+              setExpActive(false);
+            }}
+          />
+        </div>
+      </Suspense>
+    )}
+    </>
   );
 }

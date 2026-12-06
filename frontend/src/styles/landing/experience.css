@@ -880,3 +880,30 @@
     }
   }
 }
+
+/* ── r397 P5 (D1, measured) — the layer seat over the always-mounted
+   document ──
+   The Ulara Experience mounts as a fixed layer OVER the .w369 semantic
+   document (never a replacement): full-viewport, above every other
+   surface. While it is up the covered page is frozen (overflow hidden
+   on body.w369-exp-open) and its subtree is not rendered (display none)
+   — the layer is opaque, so the visitor sees nothing different, while
+   the compositor skips ALL of the document's paint/layout/animation
+   work (measured: the acts journey rode the 45s test budget on the
+   always-painted 2000-node page). The semantic DOM itself NEVER
+   unmounts — React keeps it composed and crawlers without JS see the
+   full document; skipping the layer drops display:none and hands the
+   page straight back, scroll intact. */
+.w369-exp-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lightbox);
+}
+
+body.w369-exp-open {
+  overflow: hidden;
+}
+
+body.w369-exp-open .w369 {
+  display: none;
+}
