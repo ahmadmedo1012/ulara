@@ -16,6 +16,7 @@ import { SHADERS, type ShaderProgram } from './shaders';
 import { characterMesh, type Mesh } from './geometry';
 import { characterForRole } from './characters';
 import { fallbackPalette, type InkPalette, type Rgb } from './palette';
+import { exposeInkPerfProbe, inkPerf } from './perf';
 import type { InkTextureId } from './textures';
 import type { ExperienceRole } from './types';
 
@@ -123,6 +124,8 @@ export class InkScene {
   private disposed = false;
   private drawCalls = 0;
   private frames = 0;
+  /** bytes of attached plate textures (for the perf meter) */
+  private attachedBytes = 0;
 
   constructor(canvas: HTMLCanvasElement, options: { palette?: InkPalette; dpr?: number } = {}) {
     const gl = canvas.getContext('webgl2', {
@@ -154,6 +157,8 @@ export class InkScene {
     this.bindWhiteTexture(2);
     this.bindWhiteTexture(3);
     this.resize(canvas.width || 1, canvas.height || 1);
+    inkPerf.noteRenderer('webgl2', 'engraved');
+    exposeInkPerfProbe();
   }
 
   get programCount(): number {
@@ -177,6 +182,7 @@ export class InkScene {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.sceneTexture, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    inkPerf.noteTextureBytes(this.width * this.height * 4 + 16 + this.attachedBytes);
   }
 
   attachTextures(images: Map<InkTextureId, TexImageSource>): void {
@@ -197,11 +203,16 @@ export class InkScene {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      const sw = (source as { width?: number }).width ?? 1;
+      const sh = (source as { height?: number }).height ?? 1;
+      this.attachedBytes += sw * sh * 4;
     }
+    inkPerf.noteTextureBytes(this.width * this.height * 4 + 16 + this.attachedBytes);
   }
 
   stepAndRender(timeSec: number, state: InkSceneState): void {
     if (this.disposed) return;
+    const frameStart = performance.now();
     const gl = this.gl;
     const character = characterForRole(state.role);
     const entry = this.ensureMesh(character.kind);
@@ -343,6 +354,7 @@ export class InkScene {
     });
 
     this.frames += 1;
+    inkPerf.endFrame(performance.now() - frameStart);
   }
 
   dispose(): void {
@@ -384,6 +396,7 @@ export class InkScene {
     bind(compiled);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.drawCalls += 1;
+    inkPerf.countDrawCall();
   }
 
   private ensureMesh(kind: string): MeshEntry {
@@ -419,6 +432,7 @@ export class InkScene {
   private drawMesh(mesh: Mesh): void {
     this.gl.drawElements(this.gl.TRIANGLES, mesh.indices.length, this.gl.UNSIGNED_INT, 0);
     this.drawCalls += 1;
+    inkPerf.countDrawCall();
   }
 
   private bindWhiteTexture(unit: number): void {

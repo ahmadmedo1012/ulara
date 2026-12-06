@@ -7,6 +7,7 @@
  *  - Polar vortex swirl shader for Act V gate
  */
 import type { Point2D } from './types';
+import { exposeInkPerfProbe, inkPerf } from './perf';
 
 const VERT_SRC = `#version 300 es
 in vec2 a_pos;
@@ -231,6 +232,11 @@ export class InkEngineWebGL2 {
         this.write = tmp;
       },
     };
+    inkPerf.noteRenderer('webgl2', 'dye');
+    // two RGBA8 simulation targets at the sim scale
+    inkPerf.noteTextureBytes(2 * this.simW * this.simH * 4);
+    inkPerf.noteDyeGrid(this.simW, this.simH);
+    exposeInkPerfProbe();
   }
 
   splat(from: Point2D, to: Point2D, colorRgb: [number, number, number], radius = 0.024, strength = 0.85): void {
@@ -250,11 +256,13 @@ export class InkEngineWebGL2 {
     gl.uniform1f(gl.getUniformLocation(splatProg, 'u_aspect'), simW / simH);
     gl.bindVertexArray(this.quadVao);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    inkPerf.countDrawCall();
     pair.swap();
   }
 
   stepAndRender(timeSec: number, isDark: boolean, vortex = 0, bleed = 1, chapter = 0): void {
     if (this.disposed) return;
+    const frameStart = performance.now();
     const { gl, advectProg, compProg, pair, simW, simH } = this;
     /* The chapter is the scene's beat: each of the 18 chapters renders a
        distinct dye phase, so the T2 path carries the story after act II
@@ -273,6 +281,7 @@ export class InkEngineWebGL2 {
     gl.uniform1f(gl.getUniformLocation(advectProg, 'u_bleed'), bleed);
     gl.bindVertexArray(this.quadVao);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    inkPerf.countDrawCall();
     pair.swap();
 
     // 2. Composite onto paper
@@ -287,6 +296,8 @@ export class InkEngineWebGL2 {
     gl.uniform1f(gl.getUniformLocation(compProg, 'u_vortex'), vortex);
     gl.uniform2f(gl.getUniformLocation(compProg, 'u_res'), gl.canvas.width, gl.canvas.height);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    inkPerf.countDrawCall();
+    inkPerf.endFrame(performance.now() - frameStart);
   }
 
   clear(): void {
