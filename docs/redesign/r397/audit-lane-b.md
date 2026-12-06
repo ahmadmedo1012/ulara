@@ -195,3 +195,13 @@ Because `/vision`, `/vision/intro`, `/document/sample.pdf`, `/competitions`, and
   ضربات العرض (III + IV).
 - القياس: `copy-lint --strict` → 430 ملف، 0 مخالفة 0 تحذير. typecheck + eslint نظيفان.
 - ما لم يُقَس: انتشار كل ضربة في سطح T0 والتصويري (B-3/B-4).
+
+### 7.7 T0 twin (B-3)
+- `twin/T0Twin.tsx`: لوحة `T0TwinPanel` (شكل+figcaption يمين→يسار، alt هادئ، شارة نموذج، اختيار محطات بلوحة
+  المفاتيح لتمثيل الفصل الثالث) + `T0TwinStrip` (24 شكلًا، يقبل SSR).
+- الربط: `ExperienceShell.tsx` فرع T0 يُبقي الشفرة `exp-twin-panel` (اختبار التدهور يوثّقها) ويزيد
+  اللوحة المصوّرة بعدها — بلا أي تغيير في تأكيد. اختبارا الوحدة: توين 6 + SSR 1.
+- الميزانية: دُفعت بالشبكة الصحيحة للأحداث (إحداثيات الفن المولّد أعداد صحيحة) — البندل 875.7/878.
+- القياس: CLS على T0 عبر PerformanceObserver = 0.0069 (≤0.1) · axe (subset) = 0. COTS، خُتمت «✓» رابع:
+  التطبيق الرسومي يُشاهد في `/home/rh2011/ulara-evidence/r397/B/t0-panel.png`.
+- ما لم يُقَس: Drift/funnele2e4a اطلاق الحكومي.

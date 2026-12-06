@@ -21,7 +21,7 @@ export const CHARACTER_ART_SEED = 20261206;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const OUT = join(ROOT, 'frontend/src/components/landing/experience/art/generated-characters.ts');
 
-const r = (n) => +n.toFixed(2);
+const r = (n) => Math.round(n);
 
 function mulberry32(seed) {
   let a = seed >>> 0;

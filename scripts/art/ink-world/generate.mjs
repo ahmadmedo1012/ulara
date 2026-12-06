@@ -28,7 +28,7 @@ function mulberry32(seed) {
   };
 }
 
-const r = (n) => +n.toFixed(2);
+const r = (n) => Math.round(n);
 
 /** Generate {n/k} star polygon SVG path centred at (cx, cy) with outer/inner radii */
 function starPolygonPath(cx, cy, points, outerR, innerR, rotDeg = 0) {
