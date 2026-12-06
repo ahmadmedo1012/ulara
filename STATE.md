@@ -1,25 +1,18 @@
-# r397 state
+# r397 A lane state
 
-Lane: wip/r397-lead
-Base: origin/design/r397-integration
+Branch: `wip/r397-A` · base: `origin/design/r397-integration`
 
 ## Landed
-
-- Experience overlay now portals to document.body for expActive.
-- Body-open state disables GuestReveal clip animation and overlay line.
-- Hero h1 now has explicit Arabic word separation.
-- Added visual-smoke script and permanent desktop/mobile E2E.
-- Added explicit hero-frame treatments for beats 2, 7, and 23.
-- Captured all three hero frames at 1440x900 and confirmed zero horizontal overflow.
+- Hold ring now eases visually, tracks exact arc geometry, and runs its spring until settled.
+- Ink paths use compact cubic Catmull–Rom segments; no dense per-point SVG polyline.
+- Audio analyser survives mute/unmute; lost WebGL2 context is treated as unavailable.
+- Commit: `95516a99` (`fix(r397): refine hold and ink feedback`).
 
 ## Verified
+- Changed-file ESLint passed.
+- Focused Vitest: 5 files, 55 tests passed.
+- r397 experience E2E: 2/2; software-WebGL T2 E2E: 3/3 on port 5371.
+- Screenshots: `/home/rh2011/ulara-evidence/r397/A/` (hold-ring, ink-path, mastery-ring-seals).
 
-- Harness: desktop/mobile both pass 12.7%/39.5% differing pixels and 44/37 clusters.
-- E2E: 2/2 visual-smoke tests pass against port 5317.
-- Experience E2E: 2/2 journey and reduced-motion tests pass serially.
-- ESLint: changed source files pass; test file is intentionally ignored.
-- Typecheck: blocked by existing missing @hookform/resolvers/zod exports in shared dependencies.
-
-## Resume
-
-- Run existing r397 E2E smoke, apply bundle gate advisory, then first F2 wave.
+## RESUME
+- Integrator: route mastery-ring and station-seal visual polish to the shell/art/style owner; those files are outside this lane.
