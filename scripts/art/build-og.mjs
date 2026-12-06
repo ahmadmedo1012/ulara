@@ -9,7 +9,7 @@
  * Run from the repo root:  node scripts/art/build-og.mjs
  */
 import { createRequire } from 'node:module';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -23,6 +23,7 @@ const OUT_DIR = join(ROOT, 'frontend', 'public', 'og');
 // product descriptor. The lockup rides the committed brand twin
 // (frontend/public/brand/lockup.svg), never a hand-copied path.
 const lockup = readFileSync(join(ROOT, 'frontend', 'public', 'brand', 'lockup.svg'), 'utf8');
+const mark = readFileSync(join(ROOT, 'frontend', 'public', 'favicon.svg'), 'utf8');
 
 const html = `<!doctype html><meta charset="utf-8">
 <style>
@@ -43,6 +44,9 @@ const html = `<!doctype html><meta charset="utf-8">
     border-radius: 0;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(174, 156, 116, 0.10));
     box-shadow: inset 0 0 0 1.5px rgba(174, 156, 116, 0.55), inset 0 0 0 4px rgba(243, 241, 233, 0.9), inset 0 0 0 5px rgba(18, 18, 18, 0.14), 0 18px 44px -18px rgba(18, 18, 18, 0.16); }
+  .rosette { position: absolute; left: 50%; top: 82px; width: 196px; height: 196px; transform: translateX(-50%);
+    opacity: 0.46; }
+  .rosette path { fill: none; stroke: #AE9C74; stroke-width: 1.25; }
   .lock { position: absolute; left: 50%; top: 90px; width: 560px; transform: translateX(-50%); }
   .lock svg { width: 100%; height: auto; display: block; }
   .desc { position: absolute; left: 0; right: 0; top: 400px; text-align: center; font-size: 40px; font-weight: 600; color: #121212; }
@@ -52,6 +56,12 @@ const html = `<!doctype html><meta charset="utf-8">
 <div class="wash"></div>
 <div class="dots"></div>
 <div class="arch"></div>
+<svg class="rosette" viewBox="0 0 200 200" aria-hidden="true">
+  <path d="M100 8 122 78 192 100 122 122 100 192 78 122 8 100 78 78Z"/>
+  <path d="M100 24 116 84 176 100 116 116 100 176 84 116 24 100 84 84Z"/>
+  <circle cx="100" cy="100" r="52"/>
+  <circle cx="100" cy="100" r="30"/>
+</svg>
 <div class="lock">${lockup}</div>
 <div class="desc" dir="rtl">نظام تشغيل الجامعة</div>
 <div class="en">ULARA — UNIVERSITY OS</div>
@@ -60,14 +70,21 @@ const html = `<!doctype html><meta charset="utf-8">
 `;
 
 mkdirSync(OUT_DIR, { recursive: true });
-writeFileSync('/tmp/r359-og.html', html);
+mkdirSync(join(ROOT, 'frontend', 'public', 'brand'), { recursive: true });
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-await page.goto('file:///tmp/r359-og.html', { waitUntil: 'networkidle' });
+await page.setContent(html, { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(300);
 await page.screenshot({ path: join(OUT_DIR, 'ulara-og-1200x630.png') });
+
+const iconHtml = `<!doctype html><meta charset="utf-8"><style>*{margin:0}body{width:var(--size);height:var(--size);overflow:hidden;background:#121212}svg{width:100%;height:100%;display:block}</style><body style="--size:512px">${mark}</body>`;
+for (const size of [180, 192, 512]) {
+  await page.setViewportSize({ width: size, height: size });
+  await page.setContent(iconHtml.replace('512px', `${size}px`), { waitUntil: 'networkidle' });
+  await page.screenshot({ path: join(ROOT, 'frontend', 'public', 'brand', `icon-${size}.png`) });
+}
 await browser.close();
 
 // webp twin (≤ 60KB walk-down)

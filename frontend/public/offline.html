@@ -8,19 +8,11 @@
   <title>أُلارا — لا يوجد اتصال</title>
   <link rel="icon" href="/brand/icon-192.png" />
   <style>
-    /* r371 — this is the LAST screen a phone shows when the network is gone
-       (public/sw.js falls back here when no cached shell answers), so it
-       speaks the r369 canon, not the retired royal/paper plate: cream ground
-       #F3F1E9 · indigo ink #121212 · amber full stop #AE9C74 · Readex Pro
-       body + Baloo Bhaijaan 2 mark · the 18px --r-lg pill. Literals are
-       unavoidable by design: a standalone document that must paint with no
-       stylesheet, no token sheet and no network. */
-    @font-face { font-family: "Readex Pro"; font-weight: 400; font-display: swap;
-      src: local("Readex Pro"), url("/fonts/readex-pro-arabic-400-normal.woff2") format("woff2"); }
-    @font-face { font-family: "Readex Pro"; font-weight: 600; font-display: swap;
-      src: local("Readex Pro"), url("/fonts/readex-pro-arabic-600-normal.woff2") format("woff2"); }
-    @font-face { font-family: "Baloo Bhaijaan 2"; font-weight: 700; font-display: swap;
-      src: local("Baloo Bhaijaan 2"), url("/fonts/baloo-bhaijaan-2-arabic-700-normal.woff2") format("woff2"); }
+    /* r397 — the final offline plate uses the r397 canon and only
+       self-hosted faces. It remains readable when the app stylesheet,
+       JavaScript, and network are unavailable. */
+    @font-face { font-family: "Jomhuria"; font-weight: 400; font-display: swap;
+      src: url("/fonts/jomhuria-arabic-400-normal.woff2") format("woff2"); }
     :root {
       color-scheme: light dark;
       --bg: #F3F1E9; --ink: #121212; --soft: #5E5649; --amber: #C82924;
@@ -34,11 +26,11 @@
       padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
                max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
       background: var(--bg); color: var(--ink);
-      font-family: "Readex Pro", system-ui, sans-serif;
+      font-family: system-ui, sans-serif;
     }
     .sheet { text-align: center; max-width: 420px; position: relative; isolation: isolate; }
-    .mark { font-family: "Baloo Bhaijaan 2", "Readex Pro", system-ui, sans-serif;
-      font-size: 40px; line-height: 1; font-weight: 700; }
+    .mark { font-family: "Jomhuria", system-ui, sans-serif;
+      font-size: 40px; line-height: 1; font-weight: 400; }
     .mark b { color: var(--amber); font-weight: 700; }
     h1 { font-size: 1.25rem; font-weight: 600; margin: 18px 0 8px; }
     p { font-size: 0.95rem; line-height: 1.9; color: var(--soft); margin: 0 0 22px; }
