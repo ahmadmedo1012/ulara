@@ -34,6 +34,7 @@ import { Glyph, type GlyphName } from '../../icons';
 import { ROUTES } from '../../../lib/routes';
 import { bidi, formatPercent } from '../../../utils/numbers';
 import { ThemeToggle } from '../../layout/ThemeToggle';
+import { PerlinBorder } from '../experience/chrome/PerlinBorder';
 import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
 import { useMobileMenu } from './useMobileMenu';
 import { Logo } from '../../../brand';
@@ -575,11 +576,13 @@ export function Hero() {
         {/* mounted only while open — the funnel counts exactly five primary
             doors in the page itself, and the dialog is a layer, not a sixth */}
         {tour && <TourDialog onClose={() => setTour(false)} />}
+        {/* r397 (W4): the numbered-index ornament — the band grammar's
+            counting voice, quiet here (wayfinding, not decoration) */}
         <ul className="w369-hero-facts">
-          <li><Glyph name="book" size={16} /> المقرّرات والمحاضرات</li>
-          <li><Glyph name="assignment" size={16} /> الواجبات والاختبارات</li>
-          <li><Glyph name="target" size={16} /> الدرجات ومصفوفة الإتقان</li>
-          <li><Glyph name="calendar" size={16} /> الجدول والجلسات المباشرة</li>
+          <li><span className="w369-fact-no" aria-hidden="true">٠١</span><Glyph name="book" size={16} /> المقرّرات والمحاضرات</li>
+          <li><span className="w369-fact-no" aria-hidden="true">٠٢</span><Glyph name="assignment" size={16} /> الواجبات والاختبارات</li>
+          <li><span className="w369-fact-no" aria-hidden="true">٠٣</span><Glyph name="target" size={16} /> الدرجات ومصفوفة الإتقان</li>
+          <li><span className="w369-fact-no" aria-hidden="true">٠٤</span><Glyph name="calendar" size={16} /> الجدول والجلسات المباشرة</li>
         </ul>
       </div>
 
@@ -1931,7 +1934,8 @@ const LEGAL_LINKS = [
 
 export function Footer({ year }: { year: number }) {
   return (
-    <footer className="w369-footer">
+    <footer className="w369-footer" data-surface="FooterUI">
+      <div className="w369-footer-mark" aria-hidden="true"><Logo variant="mark" size={96} /></div>
       <div className="w369-footer-grid">
         <div className="w369-footer-brand">
           <Link to={ROUTES.root} className="w369-brand">
@@ -1964,6 +1968,22 @@ export function Footer({ year }: { year: number }) {
           </nav>
         ))}
       </div>
+      {/* FooterUI channels: the plan's app + contact doors inside jittered
+          Perlin plates that flash crimson on hover/focus. */}
+      <nav className="w369-footer-tiles" aria-label="قنوات التواصل والتطبيق">
+        <Link to="/app-download" className="w369-footer-tile">
+          <PerlinBorder seed={21} />
+          <span>التطبيق</span>
+        </Link>
+        <Link to="/contact" className="w369-footer-tile">
+          <PerlinBorder seed={22} />
+          <span>اتصل بنا</span>
+        </Link>
+        <a href="#faq" className="w369-footer-tile">
+          <PerlinBorder seed={23} />
+          <span>الأسئلة الشائعة</span>
+        </a>
+      </nav>
       <div className="w369-footer-legal">
         <span>© {year} أُلارا — جميع الحقوق محفوظة.</span>
         <nav aria-label="روابط قانونية" className="w369-legal-links">

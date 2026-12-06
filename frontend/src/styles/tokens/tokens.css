@@ -29,12 +29,12 @@
      button recipe) — --accent-fg is #FFFFFF on light with the AA
      exception noted at its seat (small Arabic accent labels get
      weight ≥600 + size ≥14px where feasible; dark keeps the warmer
-     5.64:1 ink on its luminous ember). Coral #F15534 is the warm
+     5.64:1 ink on its luminous ember). Coral #A8522F is the warm
      secondary (danger rhymes with it; a --c-coral-* alias namespace
      exists).
    · Technical greys straight from the reference bundle: #B4B4B0
      (disable/mid), #B3B3AF (the hairline/grid grey — every construction
-     line on the reference), #72726F / #626260 / #414140 mid steps.
+     line on the reference), #72726F / #5E5649 / #414140 mid steps.
      The grid grey is decorative on light (1.95:1 — the reference uses
      it exactly that way) and a legitimate TEXT tone on dark (7.09:1 —
      the redeemed dark muted).
@@ -149,18 +149,11 @@
        re-key touches colors/radii/motion only; the reference's BT
        Grotesk is not licensed so the OFL stacks below carry the voice —
        audit: the retired r305 reference spec §4) ────────── */
-    --font-sans:    'Readex Pro', 'IBM Plex Sans Arabic', 'Tajawal', system-ui, -apple-system,
-                    'Segoe UI', Roboto, sans-serif;
-    /* Alexandria — the Arabic-native geometric display voice (r190).
-       Display headings speak Alexandria 600/700 (500 available for
-       lighter display accents — real woff2 files ship); body stays
-       Plex Sans Arabic. */
-    --font-display: 'Baloo Bhaijaan 2', 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-    /* The mono stack falls back per-script: Latin/digits mono (Geist
-       Mono — the reference's own instrument voice, R313; IBM Plex Mono
-       the self-hosted fallback), Arabic continues in the brand face
-       (auth.css documents the recipe). */
-    --font-mono:    'Geist Mono', 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, 'SFMono-Regular', monospace;
+    --font-sans:       'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-display:    'Reem Kufi', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --font-editorial:  'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
+    --font-monumental: 'Jomhuria', 'Reem Kufi', sans-serif;
+    --font-mono:       'Geist Mono', 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, 'SFMono-Regular', monospace;
 
     /* R313 — the FLUID-REM type ladder. The root itself is fluid (the
        html rule below: 0.5787037037vw base, Webflow bands ≤991/≤767)
@@ -284,16 +277,12 @@
     /* r369 — the springy register is the shared --ease (overshoot);
        --ease-out is the NON-overshoot decelerate for large-surface colour
        fades and opacity work, so nothing wobbles behind a modal. */
-    --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-ink:    cubic-bezier(0.2, 0.7, 0.1, 1);
+    --ease-settle: cubic-bezier(0.3, 0, 0.2, 1);
+    --ease-out:    var(--ease-settle);
     --ease-in:     cubic-bezier(0.4, 0, 1, 1);
-    /* constant speed — the correct curve for CONTINUOUS infinite loops
-       (spinners, skeleton sweeps, shimmer drifts) and scroll-linked
-       progress. Beat-family loops (heartbeat, breathe, pulse) are
-       exempt — a beat needs its attack-and-settle. The reference's own
-       marquee runs 10s linear infinite (marqueeLeft, translateX(-100%))
-       — same grammar. */
     --ease-linear: linear;
-    --ease-soft:   var(--ease-out);
+    --ease-soft:   var(--ease-settle);
     /* R359: the spring vocabulary is RETIRED as a CURVE (no bounce, no
        springs — the §2 motion law) but the NAMES survive as aliases of
        the one mechanical easing so every historical consumer resolves
@@ -562,16 +551,16 @@
     /* ─── r150a color-gate basis constants ──────────────────────────
        Theme-independent achromatic extremes the alpha derivations route
        through: --black (veil/shadow/matte basis), --white (sheens, text
-       on luminous fills), --warm-ink (the #17130E that must NOT flip
+       on luminous fills), --warm-ink (the #111111 that must NOT flip
        with the theme — terminal grounds, labels on the orange/coral
-       fills: 4.69:1 on #C43E16 and 5.10:1 on #F15534, both AA). R313:
+       fills: 4.69:1 on #C43E16 and 5.10:1 on #A8522F, both AA). R313:
        the LIGHT accent label seat moves to --white (the reference's
        own white-on-#C43E16 labels, 3.76:1 — AA-large; see --accent-fg);
        --warm-ink keeps the danger-fill + dark-theme seats where it
        measures stronger. */
     --black:     #000000;
     --white:     #FFFFFF;
-    --warm-ink:  #17130E;
+    --warm-ink:  #111111;
   }
 
   /* ─── R313 — the FLUID REM ROOT (the reference D5 foundation) ──────────
@@ -654,7 +643,7 @@
        deep shade for text. The status triads adopt the computed r305
        set (engine-verified): success/warning/info stay green/amber/
        slate but re-tuned to the cool paper; DANGER now rhymes with the
-       coral #F15534 (the reference's secondary — fill labels stay
+       coral #A8522F (the reference's secondary — fill labels stay
        --warm-ink at 5.10:1); PEACH is re-keyed to the same coral seat
        as the warm decorative family, with --c-coral-* added below as
        the semantic alias namespace. Lavender and sand are unchanged
@@ -685,7 +674,7 @@
        #62625F = the exact alpha blend on #F5F1E8 = 5.63:1 bg ·
        6.12:1 surface · 5.34:1 surface-2 · 5.29:1 surface-3 — clears
        4.5 on every light text ground (warm, unlike the retired cool
-       #626260 granite). */
+       #5E5649 granite). */
     /* R313 — faint is one step FAINTER than muted, re-derived warm on
        the new paper: #70706A = 4.59:1 bg · 4.98:1 surface — AA where
        it carries text; deliberately under AA on --accent-soft and
@@ -725,7 +714,7 @@
        copper's raw-tone/ink-tone split is retired: --accent-ink ≡
        --accent now. White fill labels read 7.46:1 AAA (the #DB3A00
        AA-exception era is over). Gold stays the achievement seat;
-       the warm decorative #F15534 lives in peach/copper, never the
+       the warm decorative #A8522F lives in peach/copper, never the
        primary. */
 
     /* Label ink on the royal fill: WHITE (7.46:1 AAA — no weight
@@ -737,6 +726,8 @@
        6.18:1 on --accent-soft — clears the ≥3:1 ring rule on every
        adjacent light surface; the #A33312 ink-exception is retired). */
     --state-focus-ring-color: var(--accent);
+    /* r397 — the mark's star: imperial crimson on paper, lifted for the night */
+    --mark-star: #C82924;
 
     /* Status INK tokens for TEXT usages — the deep "text-on-pastel"
        shades of the same families (all ≥7.2:1 on their tints and ≥7:1
@@ -745,8 +736,8 @@
 
 
     /* Label ink ON A --danger FILL: 2026 — the danger fill is the
-       approved red #C62828 and WHITE labels read 5.62:1 (AA; the old
-       coral #F15534 needed warm-ink labels — retired with the coral
+       approved red #B3261E and WHITE labels read 5.62:1 (AA; the old
+       coral #A8522F needed warm-ink labels — retired with the coral
        danger era). Consumed by .btn.danger + notif-badge via --_btn-fg.
        2026 fg-seat unification: the DECLARATION lives in
        tokens.generated.css (the shared source emits --danger-fg to web
@@ -773,8 +764,8 @@
        Soft warm-indigo shadows, never hairlines-only. Every rung derives
        from --black through color-mix so one declaration serves both
        themes; the prefers-contrast outline-ring fallbacks below STAY. */
-    --shadow-card:   0 2px 10px -2px color-mix(in srgb, var(--black) 7%, transparent), 0 10px 28px -14px color-mix(in srgb, var(--black) 10%, transparent);
-    --shadow-card-h: 0 4px 14px -2px color-mix(in srgb, var(--black) 9%, transparent), 0 18px 44px -18px color-mix(in srgb, var(--black) 14%, transparent);
+    --shadow-card:   0 1px 0 rgba(14, 16, 32, 0.06), 0 10px 28px -14px rgba(14, 16, 32, 0.28);
+    --shadow-card-h: 0 2px 0 rgba(14, 16, 32, 0.08), 0 16px 36px -16px rgba(14, 16, 32, 0.32);
     --shadow-pop:    0 10px 30px -8px color-mix(in srgb, var(--black) 18%, transparent), 0 2px 8px -2px color-mix(in srgb, var(--black) 8%, transparent);
     --shadow-modal:  0 24px 64px -20px color-mix(in srgb, var(--black) 30%, transparent), 0 2px 10px -2px color-mix(in srgb, var(--black) 12%, transparent);
     --shadow-card-premium:   var(--shadow-card);
@@ -796,12 +787,10 @@
        surfaces (the brief's «soft coloured shadow»). */
     --shadow-signal: 0 10px 26px -10px color-mix(in srgb, var(--c-yellow-ink) 46%, transparent);
 
-    --glass-bg:    rgba(246,246,238,0.78);   /* warm paper glass (R313) */
+    --glass-bg:    rgba(246,240,228,0.82);   /* القرمزي والحبر والورق paper glass */
     --glass-blur:  16px;
-    --glass-border: rgba(40,40,40,0.08);
-    /* The strong glass tier = more opaque ground, blur stays 16px
-       (r140: nothing stronger than 16). */
-    --glass-bg-strong:   rgba(246,246,238,0.92);
+    --glass-border: rgba(14,16,32,0.12);
+    --glass-bg-strong:   rgba(246,240,228,0.92);
     --glass-blur-strong: 16px;
     /* Scrim blur for dimming overlays (modal/sheet/dialog backdrops). */
     --scrim-blur:  4px;
@@ -821,8 +810,8 @@
     --sidebar-item-active-bg:   var(--neutral-150);
     --sidebar-item-active-text: var(--neutral-900);
 
-    --topbar-bg:    rgba(246,246,238,0.86);   /* warm paper chrome glass (R313) */
-    --topbar-border:var(--neutral-200);
+    --topbar-bg:    rgba(246,240,228,0.88);   /* القرمزي والحبر والورق paper chrome glass */
+    --topbar-border:var(--border);
 
     --scrollbar-thumb: rgba(40,40,40,0.16);
     --scrollbar-thumb-hover: rgba(40,40,40,0.28);
@@ -933,6 +922,7 @@
        ring rule); #8AA0FF reads 6.56:1 bg · 5.53:1 card — the ring
        rides the brighter seat in the dark too. */
     --state-focus-ring-color: var(--accent);
+    --mark-star: #EA564F;
 
     /* Night -ink family: the status inks clear AA on the night ground
        (mint 7.69, yellow 7.87, rose 6.97, sky 6.87 on --bg), so -ink maps
@@ -1283,7 +1273,7 @@
       --neutral-500: #72726F;
       --neutral-700: #414140;
       --neutral-800: #333330;
-      --neutral-900: #1A1713;
+      --neutral-900: #2A2420;
       /* light families (the r305 re-key → the 2026 royal takeover).
          2026: the ROYAL row joins the quote — without it a
          print-from-dark sheet kept the night royal (#8AA0FF ink on
@@ -1299,15 +1289,15 @@
          deadcode duplication ratchet's window while values stay in
          lockstep with tokens.generated.css — sync VALUES, never
          order, when the palette moves again. */
-      --c-copper-bg:    #FCE5DE;  --c-copper-ink:   #F15534;  --c-copper-deep:   #9C2B0F;
-      --c-peach-bg:     #FCE5DE;  --c-peach-ink:    #F15534;  --c-peach-deep:    #9C2B0F;
-      --c-rose-bg:      #FBE4E4;  --c-rose-ink:     #C62828;  --c-rose-deep:     #9E1A1A;
-      --c-mint-bg:      #E2EFE8;  --c-mint-ink:     #17724A;  --c-mint-deep:     #0D5433;
-      --c-sand-bg:      #F1ECDF;  --c-sand-ink:     #B59868;  --c-sand-deep:     #5A4623;
-      --c-lavender-bg:  #ECE6FA;  --c-lavender-ink: #8A6FE0;  --c-lavender-deep: #3F2D7A;
-      --c-yellow-bg:    #F5EBD6;  --c-yellow-ink:   #A8750F;  --c-yellow-deep:   #5E420C;
+      --c-copper-bg:    #FCE5DE;  --c-copper-ink:   #A8522F;  --c-copper-deep:   #6F2F17;
+      --c-peach-bg:     #FCE5DE;  --c-peach-ink:    #A8522F;  --c-peach-deep:    #6F2F17;
+      --c-rose-bg:      #FBE4E4;  --c-rose-ink:     #B3261E;  --c-rose-deep:     #8A1B15;
+      --c-mint-bg:      #E2EFE8;  --c-mint-ink:     #116938;  --c-mint-deep:     #0B4726;
+      --c-sand-bg:      #F1ECDF;  --c-sand-ink:     #5D7C33;  --c-sand-deep:     #36521C;
+      --c-lavender-bg:  #ECE6FA;  --c-lavender-ink: #6B4FA8;  --c-lavender-deep: #412F6E;
+      --c-yellow-bg:    #F5EBD6;  --c-yellow-ink:   #7A5600;  --c-yellow-deep:   #523A00;
       --c-sky-bg:       #E1E9F0;  --c-sky-ink:      #4A7FA8;  --c-sky-deep:      #1F4968;
-      --c-grey-bg:      #ECEDEB;  --c-grey-ink:     #626260;  --c-grey-deep:     #1A1713;
+      --c-grey-bg:      #ECEDEB;  --c-grey-ink:     #5E5649;  --c-grey-deep:     #2A2420;
       --c-royal-bg:     #E4E9FF;  --c-royal-ink:    #2540D9;  --c-royal-deep:    #1B30B0;
       --primary:        #2540D9;
       --primary-fg:     #FFFFFF;
@@ -1331,8 +1321,8 @@
       --accent-ink:  #2540D9;
       --success-ink: var(--c-mint-deep);
       --warning-ink: var(--c-yellow-deep);
-      --danger:      #C62828;   /* 4.99:1 on paper · white label 5.62:1 */
-      --danger-ink:  #9E1A1A;   /* 7.12:1 on paper — the AAA text tier */
+      --danger:      #B3261E;   /* 4.99:1 on paper · white label 5.62:1 */
+      --danger-ink:  #8A1B15;   /* 7.12:1 on paper — the AAA text tier */
       --info-ink:    var(--c-sky-deep);
       --gold-ink:    #8F5A28;
       --danger-fg:   #FFFFFF;
@@ -1529,94 +1519,42 @@
    landing/shared.css keeps the dark block's own declarations —
    r306's "exactly one [data-theme=dark] .landing" pin in the sheet
    family still holds. */
+/* ── القرمزي والحبر والورق unified landing scope (inherits global tokens) ── */
 .landing {
-  --bg: #F2F1EC;
-  --text: #282828;
-  --text-primary: #282828;
-  /* R360 integration — the r359 hero's paper-scope seats, promoted
-     from hero.css's var() fallbacks (A1 logged the migration wish for
-     the integrator; the fallbacks WERE the values — --paper,
-     --paper-ink, --paper-ink-2 and --hairline were defined nowhere).
-     Values verbatim: the reference-measured set (A1's D1/D6). The
-     rawHex ratchet demanded the literals live in this sanctioned
-     home. Scoped to .landing: the two legacy var(--paper) consumers
-     outside the landing tree (workspace.css/app.css) are untouched. */
-  --paper: #F2F1EC;
-  --paper-ink: #282828;
-  --paper-ink-2: #646464;
-  --hairline: #B3B3AF;
-  /* the CTA's ink on the royal fill (was hero.css's raw #fff) */
-  --on-signal: #FFFFFF;
-  /* R342 integration (a11y fix) — the rebuild's measured secondary
-     #72726F reads 4.3:1 on the landing paper #F3F2EC: under the AA body
-     floor (4.5) and 0.2 short of passing. The reference's own warm-grey
-     character is kept, one step down the family's own ladder: #62625F —
-     the app canon's own --text-muted seat (5.63:1 on the app paper;
-     5.46:1 on the landing's cooler paper, 5.13:1 on the footer's raised
-     --surface-2). The axe a11y gate (serious tier, 4.5 floor) drove
-     this: every muted consumer (footer mono labels, legal paragraphs,
-     journey indexes, the compact consent sentence) sits in the 4.0–4.3
-     band on the rebuild's palette; the dark arm was already AA
-     (#B3B3AF on #1c1c1a ≈ 8:1) and is untouched. */
-  --text-secondary: #62625F;
-  --text-muted: #62625F;
-  --rule: #B3B3AF;
-  --border: #B3B3AF;
-  --border-strong: #B3B3AF;
-  /* 2026 royal takeover — the landing's scoped coral accent seats are
-     RETIRED: --accent / --accent-ink / --accent-strong now inherit the
-     global generated royal family (#2540D9 light · #8AA0FF dark), so the
-     public experience carries the ONE primary signal exactly like the
-     authenticated app. The warm #F15534 survives ONLY as the decorative
-     coral (--c-coral-*) used by the hero's coral border/gradient wash —
-     a small decorative element, never a CTA/link/active state. */
-  --c-coral-ink: #F15534;
-  --preloader-exit-ground: #B3B3AF;
-}
-
-/* The dark arm — one block, the whole re-point (the same shape the
-   landing sheet shipped): the paper becomes the charcoal ground, the
-   raised surface steps cool, and the accent inherits the night royal
-   #8AA0FF from the global seat (the coral override is retired). */
-[data-theme="dark"] .landing {
-  --bg: #1c1c1a;
-  --text: #F3F2EC;
-  --text-primary: #F3F2EC;
-  --text-secondary: #B3B3AF;
-  --text-muted: #B3B3AF;
-  --rule: #4A4A48;
-  --border: #4A4A48;
-  --border-strong: #5C5C5A;
-  --preloader-exit-ground: #4A4A48;
   --paper: var(--bg);
-  --paper-ink: var(--text-primary);
+  --paper-ink: var(--text);
   --paper-ink-2: var(--text-secondary);
-  --hairline: var(--rule);
-  --on-signal: var(--bg);
+  --hairline: var(--border);
+  --on-signal: var(--accent-fg);
+  --lapis-field: #C82924;
+  --gold-hairline: #AE9C74;
+  --cinnabar-seal: #B3261E;
 }
 
-/* ═══ r359 ART GRAMMAR — forced palettes (r360 integration) ════════
-   Moved verbatim from illustrations.css (A2's grammar sheet): the
-   .mk-r359[data-art-theme] blocks force a palette for plates shown
-   out-of-theme (the /__plates living stage + docs displays). The
-   default .mk-r359 maps onto house tokens in illustrations.css; these
-   forced seats carry the grammar's concrete hex (the RN twin swaps the
-   identical values at render time — shared/art grammar, byte-equal
-   palette web ↔ RN). The literals live here because this file is the
-   one sanctioned raw-value home (css-counts.mjs). */
+[data-theme="dark"] .landing {
+  --paper: var(--bg);
+  --paper-ink: var(--text);
+  --paper-ink-2: var(--text-secondary);
+  --hairline: var(--border);
+  --on-signal: var(--accent-fg);
+  --lapis-field: #B3261E;
+  --gold-hairline: #E0CFA6;
+  --cinnabar-seal: #FF8A7A;
+}
+
 .mk-r359[data-art-theme='light'] {
-  --r359-ink: #282828;
-  --r359-ink-2: #62625F;
-  --r359-hair: #B3B3AF;
-  --r359-sig: #2540D9;
-  --r359-paper: #F3F2EC;
+  --r359-ink: #121212;
+  --r359-ink-2: #6A6157;
+  --r359-hair: #C6BCA8;
+  --r359-sig: #C82924;
+  --r359-paper: #F3F1E9;
 }
 .mk-r359[data-art-theme='dark'] {
-  --r359-ink: #F3F2EC;
-  --r359-ink-2: #B3B3AF;
-  --r359-hair: #4A4A48;
-  --r359-sig: #8AA0FF;
-  --r359-paper: #1C1C1A;
+  --r359-ink: #F3F1E9;
+  --r359-ink-2: #A9A29A;
+  --r359-hair: #3A3A3C;
+  --r359-sig: #E54842;
+  --r359-paper: #121212;
 }
 
 /* r369 — the r361 square-everything hack (`body { --r-full: var(--r-sm) }`)
@@ -1669,7 +1607,6 @@
    Generated seats stay untouched — mobile parity is additive-only. */
 :root:not([data-theme='dark']),
 [data-theme='light'] {
-  --gold-ink: #9f5a00; /* was #A8620A at 4.41/4.14 — now clears the 4.5 floor with margin */
   --border-strong: color-mix(in oklch, var(--neutral-500) 55%, var(--neutral-300));
 }
 [data-theme='dark'] {

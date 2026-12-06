@@ -122,24 +122,23 @@ export function brevoSender(from: string): { name?: string; email: string } {
 
 // ─── Templates (email-safe: tables + inline styles, RTL) ───────────
 
-const SHELL_BORDER = '1px solid #E4E2D8';
+const SHELL_BORDER = '2px solid #121212';
+const GOLD_RULE = '4px solid #C82924';
 
 /**
- * The shared RTL shell: paper ground, hairline ink frame, the kit ink
- * on the CTA only (the official logo kit palette), the logo lockup in the header. 600px measure, table layout, inline styles.
+ * القرمزي والحبر والورق RTL email shell: warm paper #F3F1E9, card #EAE6DA,
+ * deep ink #121212, imperial crimson primary CTA #C82924 (>= 44px touch target),
+ * engraved gold hairline rule #AE9C74. 600px table layout, inline styles only.
  */
 export function renderEmailShell(opts: { title: string; bodyHtml: string; ctaLabel?: string; ctaUrl?: string; footerNote?: string; baseUrl?: string }): string {
   const cta =
     opts.ctaLabel && opts.ctaUrl
-      ? `<tr><td style="padding:8px 32px 24px;"><a href="${opts.ctaUrl}" style="display:inline-block;background:#1E1A3C;color:#FBF6EC;text-decoration:none;font-weight:600;font-size:15px;padding:12px 28px;border-radius:0;">${opts.ctaLabel}</a></td></tr>`
+      ? `<tr><td style="padding:8px 32px 24px;"><a href="${opts.ctaUrl}" style="display:inline-block;min-height:44px;line-height:44px;background:#C82924;color:#F3F1E9;text-decoration:none;font-weight:600;font-size:15px;padding:0 28px;border-radius:999px;">${opts.ctaLabel}</a></td></tr>`
       : '';
-  const footer = `<tr><td style="padding:0 32px 28px;font-size:12px;color:#8A887C;line-height:1.8;">${
+  const footer = `<tr><td style="padding:16px 32px 28px;border-top:1px solid #D8D1C2;font-size:12px;color:#6A6157;line-height:1.8;">${
     opts.footerNote ?? 'إذا لم تكن من طلب هذه الرسالة فتجاهلها — لن يتغير شيء في حسابك.'
-  }${opts.baseUrl ? `<br>أُلارا — <a href="${opts.baseUrl}" style="color:#8A887C;">${opts.baseUrl.replace(/^https?:\/\//, '')}</a>` : ''}</td></tr>`;
+  }${opts.baseUrl ? `<br>أُلارا — <a href="${opts.baseUrl}" style="color:#C82924;">${opts.baseUrl.replace(/^https?:\/\//, '')}</a>` : ''}</td></tr>`;
 
-  // The official logo lockup rides the app origin (email clients block inline
-  // svg, so the header is the hosted PNG twin); without an origin it falls
-  // back to the plain word.
   const header = opts.baseUrl
     ? `<img src="${opts.baseUrl.replace(/\/$/, '')}/brand/email-lockup.png" width="150" alt="أُلارا" style="display:block;border:0;height:auto;">`
     : 'أُلارا';
@@ -147,13 +146,13 @@ export function renderEmailShell(opts: { title: string; bodyHtml: string; ctaLab
   return `<!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${opts.title}</title></head>
-<body style="margin:0;padding:0;background:#FBF6EC;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF6EC;padding:24px 12px;">
+<body style="margin:0;padding:0;background:#F3F1E9;color:#121212;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F1E9;padding:24px 12px;">
 <tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FBF6EC;border:${SHELL_BORDER};">
-<tr><td style="padding:28px 32px 4px;font-weight:700;font-size:18px;color:#1E1A3C;">${header}</td></tr>
-<tr><td style="padding:4px 32px 8px;font-size:20px;font-weight:600;color:#1E1A3C;">${opts.title}</td></tr>
-<tr><td style="padding:0 32px 20px;font-size:14px;color:#4A4A44;line-height:2;">${opts.bodyHtml}</td></tr>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#EAE6DA;border:${SHELL_BORDER};border-top:${GOLD_RULE};border-radius:14px;">
+<tr><td style="padding:28px 32px 4px;font-weight:700;font-size:18px;color:#121212;">${header}</td></tr>
+<tr><td style="padding:4px 32px 8px;font-size:20px;font-weight:600;color:#121212;">${opts.title}</td></tr>
+<tr><td style="padding:0 32px 20px;font-size:14px;color:#463F35;line-height:1.9;">${opts.bodyHtml}</td></tr>
 ${cta}
 ${footer}
 </table>
@@ -187,7 +186,7 @@ export function renderInviteEmail(name: string, loginUrl: string, tempPassword: 
     subject: 'أُلارا — حسابك الجاهز وكلمة المرور المؤقتة',
     html: renderEmailShell({
       title,
-      bodyHtml: `<p style="margin:0;">${body}</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0;border:${SHELL_BORDER};"><tr><td style="padding:10px 16px;font-size:13px;color:#4A4A44;">كلمة المرور المؤقتة: <strong style="font-family:monospace;font-size:15px;letter-spacing:1px;">${tempPassword}</strong></td></tr></table>`,
+      bodyHtml: `<p style="margin:0;">${body}</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0;border:${SHELL_BORDER};"><tr><td style="padding:10px 16px;font-size:13px;color:#5E5649;">كلمة المرور المؤقتة: <strong style="font-family:monospace;font-size:15px;letter-spacing:1px;">${tempPassword}</strong></td></tr></table>`,
       ctaLabel: 'الدخول إلى أُلارا',
       ctaUrl: loginUrl,
       footerNote: 'احتفظ بكلمة المرور في مكان آمن ولا تشاركها مع أحد.',
@@ -226,7 +225,7 @@ export function renderDigestEmail(
   const rows = items
     .map(
       (it) =>
-        `<tr><td style="padding:10px 0;border-bottom:${SHELL_BORDER};font-size:14px;color:#1E1A3C;font-weight:600;">${it.title}${it.body ? `<div style="font-weight:400;color:#4A4A44;font-size:13px;line-height:1.9;margin-top:4px;">${it.body}</div>` : ''}</td></tr>`,
+        `<tr><td style="padding:10px 0;border-bottom:${SHELL_BORDER};font-size:14px;color:#1E1A3C;font-weight:600;">${it.title}${it.body ? `<div style="font-weight:400;color:#5E5649;font-size:13px;line-height:1.9;margin-top:4px;">${it.body}</div>` : ''}</td></tr>`,
     )
     .join('');
   const body = `مرحبًا ${name} — هذه أهم إشعاراتك غير المقروءة خلال الأسبوع الماضي (${items.length}):`;

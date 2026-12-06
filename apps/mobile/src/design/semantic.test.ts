@@ -37,14 +37,14 @@ describe("semanticColorsFor — light/dark resolution", () => {
 
   it("surfaces follow the ds two-surface rule (ground / card / sunken)", () => {
     const light = semanticColorsFor("light");
-    expect(light.surface).toBe("#FBF6EC"); // r369: the cream ground
-    expect(light.surfaceElevated).toBe("#FFFFFF"); // card ground
-    expect(light.sunken).toBe("#F5EDDF"); // r369: the warm sunken step (surfaceHover)
+    expect(light.surface).toBe("#F3F1E9");
+    expect(light.surfaceElevated).toBe("#FFFFFF");
+    expect(light.sunken).toBe("#E3DED0");
 
     const dark = semanticColorsFor("dark");
-    expect(dark.surface).toBe("#14122B"); // r369: the night-indigo ground
-    expect(dark.surfaceElevated).toBe("#1E1B3D"); // r369: the dark card ground
-    expect(dark.sunken).toBe("#262251"); // r369: shared surfaceHover (dark)
+    expect(dark.surface).toBe("#121212");
+    expect(dark.surfaceElevated).toBe("#1D1D1D");
+    expect(dark.sunken).toBe("#252525");
   });
 
   it("sunken is one step BELOW card-on-ground in both themes (never equal to the ground)", () => {
@@ -57,59 +57,54 @@ describe("semanticColorsFor — light/dark resolution", () => {
 
   it("text tiers are distinct inks (primary → secondary → tertiary)", () => {
     const light = semanticColorsFor("light");
-    expect(light.textPrimary).toBe("#1E1A3C"); // r369: indigo ink
-    expect(light.textSecondary).toBe("#6E6455"); // r369: warm secondary
-    expect(light.textTertiary).toBe("#6A6151");
+    expect(light.textPrimary).toBe("#121212");
+    expect(light.textSecondary).toBe("#5E5649");
+    expect(light.textTertiary).toBe("#6A6157");
     const dark = semanticColorsFor("dark");
-    expect(dark.textPrimary).toBe("#F7F1E6"); // r369: warm off-white
-    expect(dark.textSecondary).toBe("#D3CEE4");
-    expect(dark.textTertiary).toBe("#C2BDDA");
+    expect(dark.textPrimary).toBe("#F3F1E9");
+    expect(dark.textSecondary).toBe("#C9C3B8");
+    expect(dark.textTertiary).toBe("#A9A29A");
   });
 });
 
 describe("the ONE accent", () => {
-  it("is the indigo ink in light and the luminous lavender-ink in dark (r369 re-key: the royal blue retired with the old identity)", () => {
-    expect(semanticColorsFor("light").accent).toBe("#1E1A3C");
-    expect(semanticColorsFor("dark").accent).toBe("#EFE9FF");
+  it("is imperial crimson in light and lifted crimson in dark (r397 Crimson & Engraved Ink)", () => {
+    expect(semanticColorsFor("light").accent).toBe("#C82924");
+    expect(semanticColorsFor("dark").accent).toBe("#E54842");
   });
 
   it("the accent clears AA as text itself — ink ≡ accent (the raw/ink split retired)", () => {
     const light = semanticColorsFor("light");
     expect(light.accentInk).toBe(light.accent);
-    expect(light.accentInk).toBe("#1E1A3C");
+    expect(light.accentInk).toBe("#C82924");
     const dark = semanticColorsFor("dark");
     expect(dark.accentInk).toBe(dark.accent);
-    expect(dark.accentInk).toBe("#EFE9FF");
+    expect(dark.accentInk).toBe("#E54842");
   });
 
-  it("the fg pairs ride the shared seats — cream on the light indigo, night-ink on the dark lavender (r369 re-key)", () => {
-    // resting fills: cream #FBF6EC on indigo #1E1A3C (~14:1) · night-ink
-    // #14122B on lavender #EFE9FF (white on lavender would fail).
-    expect(ds.light.accentFg).toBe("#FBF6EC");
-    expect(ds.light.primaryFg).toBe("#FBF6EC");
-    expect(ds.dark.accentFg).toBe("#14122B");
-    expect(ds.dark.primaryFg).toBe("#14122B");
-    // hover/pressed fills: the hover tiers stay dark-on-light /
-    // light-on-dark, so the hovered label keeps the same seat.
-    expect(ds.light.accentHoverFg).toBe("#FBF6EC");
-    expect(ds.dark.accentHoverFg).toBe("#14122B");
-    // danger fills: white on #C23227 · night-ink #14122B on #FF8A7A.
+  it("the fg pairs ride the shared seats — white labels on crimson, ink labels on lifted crimson (r397 Crimson & Engraved Ink)", () => {
+    expect(ds.light.accentFg).toBe("#FFFFFF");
+    expect(ds.light.primaryFg).toBe("#FFFFFF");
+    expect(ds.dark.accentFg).toBe("#121212");
+    expect(ds.dark.primaryFg).toBe("#121212");
+    expect(ds.light.accentHoverFg).toBe("#FFFFFF");
+    expect(ds.dark.accentHoverFg).toBe("#121212");
     expect(ds.light.dangerFg).toBe("#FFFFFF");
-    expect(ds.dark.dangerFg).toBe("#14122B");
+    expect(ds.dark.dangerFg).toBe("#121212");
   });
 });
 
 describe("status triples — shared-JSON mapping (text ink = the family deep rung)", () => {
   it("success/warning/danger resolve fill/soft/ink from the tone families", () => {
     const light = semanticColorsFor("light");
-    expect(light.success).toEqual({ fill: "#12805C", soft: "#DEF2EA", ink: "#0A5A40" }); // r369 re-key
-    expect(light.warning).toEqual({ fill: "#A9740A", soft: "#FBEED4", ink: "#6B4708" }); // r369 re-key
-    expect(light.danger).toEqual({ fill: "#C23227", soft: "#FBE3E0", ink: "#8F1F16" }); // r369 re-key
+    expect(light.success).toEqual({ fill: "#116938", soft: "#DFF3E6", ink: "#0B4726" });
+    expect(light.warning).toEqual({ fill: "#7A5600", soft: "#FBF0CC", ink: "#523A00" });
+    expect(light.danger).toEqual({ fill: "#B3261E", soft: "#F9E0DD", ink: "#8A1B15" });
 
     const dark = semanticColorsFor("dark");
-    expect(dark.success).toEqual({ fill: "#5FD6AC", soft: "#16362E", ink: "#5FD6AC" }); // r369 re-key
-    expect(dark.warning).toEqual({ fill: "#F0C572", soft: "#3A2F1A", ink: "#F0C572" }); /* r369 re-key: mint/rose deep ≡ ink in dark; amber deep ≡ fill */
-    expect(dark.danger).toEqual({ fill: "#FF8A7A", soft: "#3B2320", ink: "#FF8A7A" }); // r369 re-key
+    expect(dark.success).toEqual({ fill: "#97F3AD", soft: "#16362E", ink: "#C9F7D8" });
+    expect(dark.warning).toEqual({ fill: "#FBEB7F", soft: "#3A2F1A", ink: "#F7E7B0" });
+    expect(dark.danger).toEqual({ fill: "#FF8A7A", soft: "#3B2320", ink: "#FFD0C9" });
   });
 
   it("stays in sync with the tone families it resolves from", () => {

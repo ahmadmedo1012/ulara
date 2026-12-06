@@ -11,4 +11,4 @@
 - **Persistent Chrome & Funnel:** Slim header with wordmark, «ابدأ» (primary), «دخول» (secondary), audio toggle, skip-to-content, theme toggle. Preserves the 5 register CTAs + 5 login affordances funnel contract and progressive-enhanced semantic HTML document (1 `h1`, 7 bands, FAQ `details/summary`, 9 legal/support footer links).
 
 ## Surface 2: App-Wide Identity Rollout
-- Apply Ink & Lapis tokens, typography, shapes, gold rules, custom ink-blot state illustrations, and unified component recipes across all 144 non-redirect routes (Public, Auth, Shells, Student, Teacher, Admin, Quality, Owner, Institutional, Errors, Documents, `/__design`, `/__brand`, `/__plates`), Resend email templates, PWA/OG assets, and `apps/mobile`.
+- Apply القرمزي والحبر والورق tokens, typography, shapes, gold rules, custom ink-blot state illustrations, and unified component recipes across all 144 non-redirect routes (Public, Auth, Shells, Student, Teacher, Admin, Quality, Owner, Institutional, Errors, Documents, `/__design`, `/__brand`, `/__plates`), Resend email templates, PWA/OG assets, and `apps/mobile`.

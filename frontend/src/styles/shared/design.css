@@ -20,9 +20,18 @@
   gap: var(--sp-3); flex-wrap: wrap;
 }
 .r323d-wordmark {
-  font-family: var(--font-family, inherit);
-  font-size: 1.5rem; /* type-gate: allow — the /__design specimen sheet exhibits the literal rung as data */ font-weight: 600; letter-spacing: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-d2);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0;
   margin: 0;
+}
+.r323d .icon-btn {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .r323d-theme { display: flex; gap: var(--sp-2); }
 .r323d-sub {

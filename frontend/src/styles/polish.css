@@ -892,6 +892,20 @@
      AA-safe system lives in v22. See 0-a P0-1/P0-2.) */
 
 
+
+  /* r397 (W2/T205): while the software keyboard is open the phone dock
+     would float ON TOP of the keyboard (fixed to the layout viewport) —
+     it docks away with a compositor-only transform and the content
+     clearance relaxes to the safe-area rung. useKeyboardDockHide owns
+     the class; restored instantly on keyboard close. */
+  .has-keyboard-open .bottom-nav { transform: translateY(110%); }
+  /* the same selector the 64px clearance rule (below) owns — relaxed to
+     the safe-area rung while the dock is away */
+  /* the same .page selector the 64px clearance rule below owns — relaxed
+     to the safe-area rung while the dock is away */
+  .has-keyboard-open .page {
+    padding-block-end: max(var(--sp-4), env(safe-area-inset-bottom));
+  }
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  MOBILE — bottom-nav safe area + dock clearance                ║
      ║  920px matches the bottom-nav breakpoint in layout.css         ║

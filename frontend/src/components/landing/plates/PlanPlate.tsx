@@ -49,7 +49,8 @@ export function PlanPlate({
 }) {
   return (
     <figure className={`plan-plate ${className ?? ''}`}>
-      <img className="plan-plate-art" src={PLAN_SRCS[plan]} alt={title} loading="lazy" decoding="async" />
+      {/* r397 (W7): intrinsic dims from the plan viewBox (760×740) — no pre-CSS layout shift */}
+      <img className="plan-plate-art" src={PLAN_SRCS[plan]} alt={title} width={760} height={740} loading="lazy" decoding="async" />
       <figcaption className="plan-titlebar">
         <span className="plan-title">{title}</span>
         <span className="plan-spec fo-mono" dir="ltr">

@@ -1,15 +1,16 @@
-# Ulara Design System — the ds canon (R306)
+# Ulara Design System — «القرمزي والحبر والورق» (Crimson & Engraved Ink · r397)
 
 > **أُلارا** — منصّة تعليم ذكي مستقلّة عربية-أولًا · the design canon as it ships in code.
 >
-> **The single active authority.** One visual system across the whole product — the public
-> landing sheet, the authenticated shell, and every role page family. The grammar of the
-> retired reference site was reverse-engineered LIVE — every value measured from the DOM and the
-> shipped CSS bundle — and adapted for an Arabic-first, RTL, two-theme educational platform.
-> Full measured evidence: the retired r305 reference spec (purged with the match program) ·
-> the R306 exclusivity decisions + rebuild plan: the retired r306 exclusivity spec.
-> Historical eras (Orbit Ink, Superlist/OPTIKKA, ultramarine, the editorial poster) are
-> The design history is retired with the archived eras — the canon in THIS file is the only truth.
+> **The single active authority (r397).** One visual system across the whole product — The Ulara Experience (`/`), the public & auth surfaces, the authenticated shell, every role page family, transactional email, PWA/OG assets, and `apps/mobile`.
+>
+> **Palette (WCAG AA verified in `docs/redesign/r397/CONTRAST.md`):**
+> - **Light ("Paper"):** ground `#F3F1E9` over white cards, engraved ink `#121212` (16.6:1, AAA), secondary `#5E5649` (6.40:1), hairline `#D8D1C2`, structural `#C6BCA8`, ONE imperial **crimson** signal `#C82924` (5.53:1 on white / 4.89:1 on paper — AA as text and as a fill with white labels), engraved **gold** `#AE9C74` (ornament/icon tier; text-safe achievement gold `#7A5600`), learning tracks sky `#135D94` / mint `#116938` / institution `#7A5600` as the only other text-safe hues.
+> - **Dark ("Night"):** ink ground `#121212`, surfaces `#1D1D1D` → `#2C2C2E`, paper ink `#F3F1E9` (16.6:1), muted `#A9A29A` (7.42:1), crimson brightens to `#EA564F`.
+>
+> **Typography (self-hosted OFL 1.1):** Monumental display `Jomhuria`, Headings `Reem Kufi`, Editorial `Amiri`, UI/Body `IBM Plex Sans Arabic`, Tabular numerals `Geist Mono`. Arabic `letter-spacing: 0`, body line-height >= 1.6.
+>
+> **Motion & Shape:** `--ease-ink: cubic-bezier(0.2, 0.7, 0.1, 1)`, `--ease-settle: cubic-bezier(0.3, 0, 0.2, 1)`, rungs `120/200/320/480/720/1200ms`, zero bounce/overshoot in app UI; cards radius `14/20` with soft ink lift; gold hairline rules; `prefers-reduced-motion` yields the T0 static twin and instant settles.
 
 ---
 

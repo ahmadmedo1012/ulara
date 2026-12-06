@@ -64,7 +64,7 @@ const STAR = need(/MARK_STAR = \{ x: ([\d.]+), y: ([\d.]+), rotate: (-?\d+), str
  * the 64-grid box occupies (centred); bg — ground fill or null; strokeW
  * overrides the vessel stroke (small seats use a heavier ratio).
  */
-function markSvg({ ink = "#1E1A3C", gold = "#F29A1F", canvas = 1024, box = 1, bg = null, strokeW = VESSEL_W }) {
+function markSvg({ ink = "#0E1020", gold = "#C9A24B", canvas = 1024, box = 1, bg = null, strokeW = VESSEL_W }) {
   const vb = 64 / box; // total viewBox units across the canvas
   const off = +((vb - 64) / 2).toFixed(4);
   const bgRect = bg ? `<rect x="${-off}" y="${-off}" width="${vb}" height="${vb}" fill="${bg}"/>` : "";
@@ -73,10 +73,9 @@ function markSvg({ ink = "#1E1A3C", gold = "#F29A1F", canvas = 1024, box = 1, bg
 
 /* ── 3. the asset table (every number derived from the one source) ──── */
 
-/* the kit palette: ink #1E1A3C, gold #F29A1F, paper #FBF6EC; the app icon
-   is the kit icon (ink ground, paper U, gold star). */
-const PAPER = "#FBF6EC";
-const INK = "#1E1A3C";
+/* Ink & Lapis palette (r397): ink #0E1020, gold #C9A24B, paper #F6F0E4. */
+const PAPER = "#F6F0E4";
+const INK = "#0E1020";
 const ICON = { ink: PAPER, bg: INK };
 const ASSETS = {
   // App icon — the kit icon: paper U + gold star on the ink ground.
