@@ -73,13 +73,18 @@ describe("the ONE accent", () => {
     expect(semanticColorsFor("dark").accent).toBe("#E54842");
   });
 
-  it("the accent clears AA as text itself — ink ≡ accent (the raw/ink split retired)", () => {
+  it("the accent text rung clears AA on its surface — light ink ≡ accent, dark splits fill #E54842 / ink #F06B65 (F-006)", () => {
+    /* r397 canon-parity (deliberate contract update, LEDGER): the raw/ink
+       split is RETIRED in light only. Dark keeps the measured F-006 split —
+       accent TEXT rides #F06B65 (5.02–6.24:1 on the dark surfaces) while the
+       accent FILL stays #E54842. The module already carries the web canon
+       (web-parity.test.ts pins the pair web ↔ RN); this pin matched it. */
     const light = semanticColorsFor("light");
     expect(light.accentInk).toBe(light.accent);
     expect(light.accentInk).toBe("#C82924");
     const dark = semanticColorsFor("dark");
-    expect(dark.accentInk).toBe(dark.accent);
-    expect(dark.accentInk).toBe("#E54842");
+    expect(dark.accent).toBe("#E54842");
+    expect(dark.accentInk).toBe("#F06B65");
   });
 
   it("the fg pairs ride the shared seats — white labels on crimson, ink labels on lifted crimson (r397 Crimson & Engraved Ink)", () => {

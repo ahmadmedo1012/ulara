@@ -183,3 +183,12 @@
   measured 0 (F-012: /help 0 · /capabilities 0 · / 0 across 320/1024/1440).
 - **Contract update** (invariant kept): `assets.test.ts` faces 22 → 24 (every face still
   declares a policy; every woff2 url still exists — the fallbacks are local()-only).
+
+## r397 — mobile canon-parity pin (lead): the dark accent ink split
+
+- `apps/mobile/src/design/semantic.test.ts` pinned the RETIRED model ("ink ≡ accent,
+  the raw/ink split retired"). The r397 canon (F-006, measured 5.02–6.24:1) keeps the
+  dark split: accent FILL #E54842 · accent-ink #F06B65. The module already carried the
+  web canon (web-parity.test.ts pins web↔RN); the pin caught up. Invariants kept:
+  light ink ≡ accent #C82924 · dark fill #E54842 · dark ink #F06B65 · AA pairs unchanged.
+- Measured: jest src/design 8 suites / 62 tests green · contract-check "no drift".
