@@ -48,10 +48,11 @@ export const IPHONE_PROJECTS: ReadonlySet<string> = new Set(['webkit-iphone', 'c
 /** The owner's exact ghost row («مقرّراتي الدراسية») from the B1 screenshot. */
 export const GHOST_ROW_TEXT = 'مقرّراتي الدراسية';
 
-/** The theme's own paper ground (tokens.css --bg) — the only ground the sheet may paint. */
+/** The theme's own paper ground (tokens.css --bg: r397 canon #F3F1E9 /
+ * #121212) — the only ground the sheet may paint. */
 export const PAPER: Record<'light' | 'dark', string> = {
-  light: 'rgb(251, 246, 236)',
-  dark: 'rgb(20, 18, 43)',
+  light: 'rgb(243, 241, 233)',
+  dark: 'rgb(18, 18, 18)',
 };
 
 /** Runtime artifacts (gitignored) — plain screenshots, never pinned. */

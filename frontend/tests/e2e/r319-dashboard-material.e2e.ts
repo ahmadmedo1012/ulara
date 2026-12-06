@@ -112,14 +112,14 @@ for (const theme of THEMES) {
       // r351 A2 (Q3): the +3-day assignment rides the TODAY list's
       // upcoming row now (the week ledger retired with its section).
       await expect(page.locator('.pf-today-list .r319s-chip', { hasText: 'بعد 3 أيام' })).toBeVisible();
-      // Pill on the radius scale, the Readex voice, inherits the page direction.
+      // Pill on the radius scale, the identity voice (r397), inherits the page direction.
       const style = await chips.first().evaluate((el) => ({
         radius: getComputedStyle(el).borderRadius,
         mono: getComputedStyle(el).fontFamily,
         dir: el.getAttribute('dir'),
       }));
       expect(R369_RADII).toContain(style.radius as (typeof R369_RADII)[number]);
-      expect(style.mono).toContain('Readex Pro');
+      expect(style.mono).toContain('IBM Plex Sans Arabic');
       expect(style.dir).toBeNull();
     });
 
