@@ -101,6 +101,15 @@
   font-size: var(--fs-app-h1);
   line-height: var(--lh-tight);
 }
+/* r397 — same precedent for the sheet family: base.css sets `h1` at
+   --fs-d1 UNLAYERED, so the layered .nf-title rule above (inside
+   @layer pages) loses the cascade despite its specificity and the
+   titles rode the display ladder to 100px @1440. The contract
+   (r397-error-plates.e2e.ts) pins the app H1 rung (≤48) — this
+   unlayered rule is that rung, measured green. */
+.nf-shell.nf-sheet .nf-title {
+  font-size: var(--fs-app-h1);
+}
 .p369-t5.p369-t5-err .p369-head {
   padding-block-start: var(--sp-6);
   padding-block-end: var(--sp-4);

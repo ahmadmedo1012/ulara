@@ -2034,7 +2034,11 @@ a.pf-row-link {
     max-inline-size: 460px;
     display: flex; flex-direction: column; align-items: center;
     text-align: center;
-    gap: var(--sp-3);
+    /* r397: sp-2 — the error sheets with a note line (403/500/
+       maintenance) pushed their CTA 15px past the 900px fold at 1440×900
+       (measured ctaBox.y 914.85); the tighter column rhythm keeps every
+       way-home inside the first screen (r397-error-plates contract). */
+    gap: var(--sp-2);
     /* c3-W6: the grain film (.auth-grain, fixed z 0) joined this page —
        the scene rides z 1 above it, the same seat the auth sheet's
        content blocks hold. */
@@ -2066,8 +2070,12 @@ a.pf-row-link {
     font-family: var(--font-display);
     /* r324 P3 (X9) — the ONE display ladder: d1 (46.7 @1440 · 31.74
        @390) at weight 600 — the old display-md/700 pair (53.3px →
-       63.5px @390) was the inner-page blowup the owner flagged. */
-    font-size: var(--fs-d1);
+       63.5px @390) was the inner-page blowup the owner flagged.
+       r397: re-keyed to --fs-app-h1 — r369’s FRIENDLY ladder raised
+       --fs-d1 to clamp(34px, 7vw, 100px) and the error titles rode it
+       to 100px @1440 (the r397-error-plates contract pins the app H1
+       rung ≤ 48px). --fs-app-h1 is that rung exactly (28–48px). */
+    font-size: var(--fs-app-h1);
     font-weight: var(--fw-semibold);
     letter-spacing: var(--ls-normal); /* Arabic joins — never tracked */
     line-height: var(--lh-snug);
@@ -2086,7 +2094,9 @@ a.pf-row-link {
   .nf-actions {
     display: flex; flex-wrap: wrap; justify-content: center;
     gap: var(--sp-3);
-    margin-block-start: var(--sp-2);
+    /* r397: the scene gap already seats the actions — the extra sp-2
+       margin was the other half of the fold breach (see .nf-scene). */
+    margin-block-start: 0;
   }
   @media (max-width: 480px) {
     /* stack + stretch: both ways home stay thumb-sized at 320px */
