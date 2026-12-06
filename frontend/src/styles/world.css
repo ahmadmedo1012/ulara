@@ -265,7 +265,14 @@
   .tab[aria-selected='true'] {
     border-radius: var(--r-md);
     background: var(--accent-soft);
-    color: var(--accent);
+    /* r397 P4.5 (F-001 follow-up, measured): the active seat's LABEL was
+       --accent on --accent-soft = 4.24:1 light / 3.53:1 dark (13px/600
+       text — under the 4.5 floor; sweep-full axe color-contrast on
+       /__design's 14 cells). --accent-strong clears AA on the same
+       halo in both themes: 6.82:1 light (#8F1D19 on #F7DBD9) /
+       13.31:1 dark (#F3F1E9 on #3A1F1E). The halo wash itself is
+       unchanged. */
+    color: var(--accent-strong);
   }
 
   /* the shell chrome — the topbar and the sidebar ride the raised
