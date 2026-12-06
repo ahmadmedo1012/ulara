@@ -28,22 +28,26 @@ const html = `<!doctype html><meta charset="utf-8">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
-  body { background: #F6F0E4; color: #0E1020; font-family: 'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif; position: relative; }
-  /* r397 · Ink & Lapis graphic system */
+  /* r397 · القرمزي والحبر والورق — paper #F3F1E9 · ink #121212 ·
+     crimson #C82924 · gold #AE9C74 hairlines (the canon; the retired
+     Ink & Lapis palette (blue #1E3FD0 / amber #C9A24B) is gone). */
+  body { background: #F3F1E9; color: #121212; font-family: 'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif; position: relative; }
   .wash { position: absolute; inset: 0; background:
-    radial-gradient(46% 44% at 84% 2%, rgba(201, 162, 75, 0.18), transparent 72%),
-    radial-gradient(40% 42% at 4% 100%, rgba(30, 63, 208, 0.14), transparent 76%); }
-  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(14, 16, 32, 0.09) 1.5px, transparent 1.5px); background-size: 22px 22px;
+    radial-gradient(52% 48% at 50% 38%, rgba(255, 255, 255, 0.55), transparent 72%),
+    radial-gradient(44% 40% at 86% 2%, rgba(174, 156, 116, 0.16), transparent 76%),
+    radial-gradient(40% 42% at 4% 100%, rgba(18, 18, 18, 0.05), transparent 76%); }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(18, 18, 18, 0.09) 1.5px, transparent 1.5px); background-size: 22px 22px;
     -webkit-mask-image: radial-gradient(76% 76% at 50% 42%, black, transparent 88%); mask-image: radial-gradient(76% 76% at 50% 42%, black, transparent 88%); }
+  /* the engraved sheet — square hairline grammar (radius 0), gold keyline */
   .arch { position: absolute; left: 50%; top: 56px; width: 680px; height: 300px; transform: translateX(-50%);
-    border-radius: 300px 300px 32px 32px;
-    background: linear-gradient(180deg, rgba(30, 63, 208, 0.10), rgba(201, 162, 75, 0.14));
-    box-shadow: inset 0 0 0 1.5px rgba(201, 162, 75, 0.45), 0 18px 44px -18px rgba(14, 16, 32, 0.18); }
+    border-radius: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(174, 156, 116, 0.10));
+    box-shadow: inset 0 0 0 1.5px rgba(174, 156, 116, 0.55), inset 0 0 0 4px rgba(243, 241, 233, 0.9), inset 0 0 0 5px rgba(18, 18, 18, 0.14), 0 18px 44px -18px rgba(18, 18, 18, 0.16); }
   .lock { position: absolute; left: 50%; top: 90px; width: 560px; transform: translateX(-50%); }
   .lock svg { width: 100%; height: auto; display: block; }
-  .desc { position: absolute; left: 0; right: 0; top: 400px; text-align: center; font-size: 40px; font-weight: 600; color: #0E1020; }
-  .en { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 18px; letter-spacing: 6px; color: #1E3FD0; }
-  .rule { position: absolute; left: 50%; top: 560px; width: 56px; height: 4px; margin-left: -28px; background: #C9A24B; border-radius: 2px; }
+  .desc { position: absolute; left: 0; right: 0; top: 400px; text-align: center; font-size: 40px; font-weight: 600; color: #121212; }
+  .en { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 18px; letter-spacing: 6px; color: #C82924; }
+  .rule { position: absolute; left: 50%; top: 560px; width: 56px; height: 4px; margin-left: -28px; background: #C82924; border-radius: 0; }
 </style>
 <div class="wash"></div>
 <div class="dots"></div>

@@ -192,3 +192,13 @@
   web canon (web-parity.test.ts pins web↔RN); the pin caught up. Invariants kept:
   light ink ≡ accent #C82924 · dark fill #E54842 · dark ink #F06B65 · AA pairs unchanged.
 - Measured: jest src/design 8 suites / 62 tests green · contract-check "no drift".
+
+## r397 — OG/social card rebuilt on the canon (lead, P4-BRAND-MAIL-MOB)
+
+- The OG generator (`scripts/art/build-og.mjs`) still carried the retired "Ink & Lapis"
+  palette: lapis blue #1E3FD0 + amber #C9A24B + the RETIRED arch shape (logo-gate:
+  "the arch is retired"). Rebuilt in القرمزي والحبر والورق: paper #F3F1E9 ground, ink
+  #121212 wordmark (the canon twin lockup.svg), crimson #C82924 Latin run + 4px rule
+  (the mail rule twin), gold #AE9C74 hairline keyline, SQUARE engraved sheet (radius 0
+  hairline grammar). Regenerated: og/ulara-og-1200x630.{png,webp} + brand/ulara-og.jpg.
+- Gates measured: zero-trace PASS · logo-gate PASS · assets.test pins (keeper paths) green.
