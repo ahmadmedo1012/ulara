@@ -266,3 +266,15 @@ sweep-r2f's target-44 class (39 findings) resolved at its two sources:
   real wins need content leaving the bundle.
 - **Invariant kept**: chart golden values untouched; ink data values byte-identical;
   no test changed.
+
+## LEAD — F-016 ch-swap-shift class fix (2026-12-06)
+- **Scope**: brand.css `.r323b-page p` 70ch→42em + design.css note 62ch→37.2em — the
+  rendered webfont widths are byte-identical (42em@15px = 630px = 70ch@Plex; the
+  design note likewise). The ch unit is font-dependent (the "0" advance of the
+  rendered face), so the twin/webfont zero mismatch (0.5em vs 0.6em) produced a
+  +20% container jump at swap = the /__brand cls trio.
+- **Measured**: /__brand CLS 360/768/1024/1440 = 0.022/0.184/0.154/0.085 →
+  **0.022/0.023/0.020/0.014** (dev, buffered layout-shift probe). vitest 281 files /
+  3278 tests PASS; check-raw-css --strict + check-colors --strict PASS.
+- **Invariant kept**: rendered geometry unchanged with the webfont; no test touched;
+  the residual ch sites documented in F-016 and stay sweep-gated.

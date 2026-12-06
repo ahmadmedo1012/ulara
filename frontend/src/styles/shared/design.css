@@ -38,7 +38,7 @@
   margin: var(--sp-2-5) 0 0;
   font-size: 0.875rem; /* type-gate: allow — the /__design specimen sheet exhibits the literal rung as data */ line-height: 1.7;
   color: var(--text-secondary);
-  max-width: 62ch;
+  max-width: 37.2em; /* F-016 ch-swap class: was 62ch (= 62ch of Plex exactly) — font-independent, zero swap shift */
 }
 
 /* ── sections: the [nn] index-row grammar ── */

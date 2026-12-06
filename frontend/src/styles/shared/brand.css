@@ -90,7 +90,7 @@
     padding-top: 14px; /* spacing-gate: allow — the /__brand specimen sheet exhibits the literal rung as data */
     border-top: 1px solid var(--rule);
   }
-  .r323b-page p { color: var(--text-muted); max-width: 70ch; letter-spacing: 0; }
+  .r323b-page p { color: var(--text-muted); max-width: 42em; /* F-016 ch-swap class: was 70ch — the ch unit is the '0' advance of the RENDERED face (Times-twin 527px vs Plex 630px = the +20% container shift at swap); 42em = 70ch of the webfont exactly and is font-independent */ letter-spacing: 0; }
   .r323b-lead { font-size: 15px; /* type-gate: allow — the /__brand specimen sheet exhibits the literal rung as data */ color: var(--text-strong); max-width: 62ch; }
 
   .r323b-sec { margin-top: var(--sp-9); }

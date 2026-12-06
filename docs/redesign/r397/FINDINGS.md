@@ -44,3 +44,24 @@ runs against `npm run dev` (playwright.config webServer; unminified) and the pre
 esbuild minifier normalizes `0ms`→`0s`; `[r325]` = same real-stack family. The R1 gate
 belt `tests/e2e` is preview-safe: 226/0/18 measured twice against the built preview.
 The r305 string pin is green in its CI mode — no assertion changed (the law).
+
+## F-016 — the `ch`-swap-shift class (root cause of the /__brand CLS trio) [2026-12-06]
+- **What**: layout-shift on font swap where a MEASURE is set in `ch`. The `ch` unit =
+  the advance of "0" in the RENDERED face — Times-twin zero (0.5em) vs IBM Plex Sans
+  Arabic zero (0.6em) = exactly the measured +20% container jump (526→630 px on
+  `.r323b-lead` at 768, the sweep's /__brand cls trio).
+- **Why the F-012b twin calibration could not fix it**: a uniform size-adjust cannot
+  match BOTH prose widths (calibrated to 0.3%) AND the zero glyph (needs +20%) — the
+  two constraints conflict. Prove this by measurement, not by more calibration.
+- **Fix (F-016)**: convert the winning ch rules to `em` (= the webfont's ch exactly,
+  font-independent): `brand.css .r323b-page p` 70ch→42em (42em@15px = 630px =
+  70ch@Plex byte-identical rendering), `design.css` note 62ch→37.2em. NOTE the
+  cascade landmine found on the way: `.r323b-page p` (0,1,1) BEATS `.r323b-lead`
+  (0,1,0), so the lead's own `62ch` is dead and the rendered measure has always
+  been 70ch — the conversion preserves the rendered result exactly.
+- **Measured** (/__brand CLS, dev, 4 widths): before 0.022/0.184/0.154/0.085 →
+  after **0.022/0.023/0.020/0.014** — the P1 cls class is under the 0.05 exit floor
+  at every width.
+- **Residual ch sites (unconverted, unflagged)**: shell.css 32ch, print-docs.css 60ch,
+  ds-admin-owner.css 46ch, r359-grammar.css 62ch/34ch, brand.css .r323b-lead 62ch
+  (dead). Convert only when a sweep flags their pages (measured-driven).
