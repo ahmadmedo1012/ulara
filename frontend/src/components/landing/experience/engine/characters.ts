@@ -61,16 +61,16 @@ export const CHARACTERS: Readonly<Record<CharacterKind, CharacterDefinition>> = 
     faceQuadrant: 0,
     labelAr: 'الطالب التائه ثم المتقِن',
     labelEn: 'The Wanderer Student',
-    hullLineWidth: 0.005,
+    hullLineWidth: 0.0065,
     rig: {
-      spine: 0.2,
-      head: 0.16,
-      upperArm: 0.17,
-      forearm: 0.16,
+      spine: 0.21,
+      head: 0.17,
+      upperArm: 0.18,
+      forearm: 0.17,
       thigh: 0.24,
       shin: 0.23,
-      threadSegments: 8,
-      satchelPapers: 6,
+      threadSegments: 10,
+      satchelPapers: 8,
       ledgerWeight: 0,
     },
   },
@@ -81,12 +81,12 @@ export const CHARACTERS: Readonly<Record<CharacterKind, CharacterDefinition>> = 
     faceQuadrant: 2,
     labelAr: 'الأستاذ المرشد',
     labelEn: 'The Professor Mentor',
-    hullLineWidth: 0.005,
+    hullLineWidth: 0.0065,
     rig: {
-      spine: 0.21,
-      head: 0.16,
-      upperArm: 0.18,
-      forearm: 0.17,
+      spine: 0.22,
+      head: 0.17,
+      upperArm: 0.19,
+      forearm: 0.18,
       thigh: 0.25,
       shin: 0.24,
       threadSegments: 0,
@@ -101,12 +101,12 @@ export const CHARACTERS: Readonly<Record<CharacterKind, CharacterDefinition>> = 
     faceQuadrant: 3,
     labelAr: 'العمادة والجودة',
     labelEn: 'The Dean Sentinel',
-    hullLineWidth: 0.0035,
+    hullLineWidth: 0.0045,
     rig: {
-      spine: 0.2,
-      head: 0.16,
-      upperArm: 0.17,
-      forearm: 0.16,
+      spine: 0.21,
+      head: 0.17,
+      upperArm: 0.18,
+      forearm: 0.17,
       thigh: 0.24,
       shin: 0.23,
       threadSegments: 3,
@@ -438,13 +438,22 @@ export function limbHull(
   };
 }
 
-export function hullsForJoints(joints: RigJoints): readonly BezierHull[] {
+export function hullsForJoints(
+  joints: RigJoints,
+  kind: CharacterKind = 'student',
+): readonly BezierHull[] {
+  const widths: Record<'arm' | 'leg' | 'torso', readonly [number, number]> =
+    kind === 'professor'
+      ? { arm: [0.058, 0.04], leg: [0.07, 0.046], torso: [0.125, 0.078] }
+      : kind === 'dean'
+        ? { arm: [0.052, 0.036], leg: [0.068, 0.044], torso: [0.14, 0.086] }
+        : { arm: [0.05, 0.034], leg: [0.066, 0.043], torso: [0.11, 0.07] };
   return [
-    limbHull(joints.shoulderL, joints.elbowL, joints.handL, 0.045, 0.028),
-    limbHull(joints.shoulderR, joints.elbowR, joints.handR, 0.045, 0.028),
-    limbHull(joints.hipL, joints.kneeL, joints.footL, 0.06, 0.032),
-    limbHull(joints.hipR, joints.kneeR, joints.footR, 0.06, 0.032),
-    limbHull(joints.pelvis, joints.chest, joints.head, 0.09, 0.055),
+    limbHull(joints.shoulderL, joints.elbowL, joints.handL, widths.arm[0], widths.arm[1]),
+    limbHull(joints.shoulderR, joints.elbowR, joints.handR, widths.arm[0], widths.arm[1]),
+    limbHull(joints.hipL, joints.kneeL, joints.footL, widths.leg[0], widths.leg[1]),
+    limbHull(joints.hipR, joints.kneeR, joints.footR, widths.leg[0], widths.leg[1]),
+    limbHull(joints.pelvis, joints.chest, joints.head, widths.torso[0], widths.torso[1]),
   ];
 }
 
@@ -453,10 +462,10 @@ export const POSES: Readonly<Record<CharacterKind, Readonly<Record<string, Joint
   student: {
     /* slumped → searching → upright */
     slumped: {
-      spine: 0.28,
-      headTilt: 0.22,
-      armLeft: [0.18, 0.12],
-      armRight: [0.15, 0.1],
+      spine: 0.38,
+      headTilt: 0.3,
+      armLeft: [0.24, 0.2],
+      armRight: [0.2, 0.16],
       legLeft: [0.06, -0.08],
       legRight: [-0.05, -0.1],
     },
@@ -480,10 +489,10 @@ export const POSES: Readonly<Record<CharacterKind, Readonly<Record<string, Joint
   professor: {
     /* slightly stooped, one arm carrying the ledger */
     stooped: {
-      spine: 0.2,
-      headTilt: 0.1,
-      armLeft: [0.45, 0.85],
-      armRight: [0.12, 0.1],
+      spine: 0.28,
+      headTilt: 0.17,
+      armLeft: [0.55, 0.95],
+      armRight: [0.16, 0.14],
       legLeft: [0.05, -0.08],
       legRight: [-0.05, -0.09],
     },
@@ -509,8 +518,8 @@ export const POSES: Readonly<Record<CharacterKind, Readonly<Record<string, Joint
     presenting: {
       spine: -0.04,
       headTilt: -0.04,
-      armLeft: [-0.35, 0.55],
-      armRight: [-0.35, 0.55],
+      armLeft: [-0.24, 0.42],
+      armRight: [0.14, 0.08],
       legLeft: [0.02, -0.04],
       legRight: [-0.02, -0.04],
     },
@@ -783,7 +792,7 @@ export class CharacterRig {
         gaze: eyeFollow(input.cursor ?? null, joints.head),
       },
       joints,
-      hulls: hullsForJoints(joints),
+      hulls: hullsForJoints(joints, this.def.kind),
       thread: this.thread ? this.thread.positions() : [],
       papers: this.papers ? this.papers.particles() : [],
       ledger: ledgerSag(

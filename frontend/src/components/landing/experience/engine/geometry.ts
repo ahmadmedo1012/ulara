@@ -26,6 +26,7 @@ export interface Transform {
   sx?: number;
   sy?: number;
   sz?: number;
+  rz?: number;
   tx?: number;
   ty?: number;
   tz?: number;
@@ -142,19 +143,25 @@ export function box(w: number, h: number, d: number): Mesh {
 }
 
 export function transform(mesh: Mesh, t: Transform): Mesh {
-  const { sx = 1, sy = 1, sz = 1, tx = 0, ty = 0, tz = 0 } = t;
+  const { sx = 1, sy = 1, sz = 1, rz = 0, tx = 0, ty = 0, tz = 0 } = t;
+  const cos = Math.cos(rz);
+  const sin = Math.sin(rz);
   const positions = new Float32Array(mesh.positions);
   const normals = new Float32Array(mesh.normals);
   for (let i = 0; i < positions.length; i += 3) {
-    positions[i] = positions[i]! * sx + tx;
-    positions[i + 1] = positions[i + 1]! * sy + ty;
+    const x = positions[i]! * sx;
+    const y = positions[i + 1]! * sy;
+    positions[i] = x * cos - y * sin + tx;
+    positions[i + 1] = x * sin + y * cos + ty;
     positions[i + 2] = positions[i + 2]! * sz + tz;
     const nx = normals[i]! / (sx || 1);
     const ny = normals[i + 1]! / (sy || 1);
     const nz = normals[i + 2]! / (sz || 1);
-    const len = Math.hypot(nx, ny, nz) || 1;
-    normals[i] = nx / len;
-    normals[i + 1] = ny / len;
+    const rx = nx * cos - ny * sin;
+    const ry = nx * sin + ny * cos;
+    const len = Math.hypot(rx, ry, nz) || 1;
+    normals[i] = rx / len;
+    normals[i + 1] = ry / len;
     normals[i + 2] = nz / len;
   }
   return { ...mesh, positions, normals };
@@ -204,28 +211,37 @@ function finalize(positions: number[], normals: number[], uvs: number[], indices
  */
 export function characterMesh(kind: CharacterKind): Mesh {
   if (kind === 'student') {
-    const cloak = lathe([[0, -0.95], [0.52, -0.9], [0.6, -0.35], [0.48, 0.3], [0.3, 0.72], [0.2, 0.86]], 40);
+    const cloak = lathe([[0, -0.95], [0.56, -0.9], [0.64, -0.35], [0.52, 0.3], [0.34, 0.72], [0.22, 0.86]], 40);
     const head = transform(sphere(0.22, 18, 28), { ty: 1.02 });
-    const armL = transform(box(0.13, 0.5, 0.13), { tx: -0.44, ty: 0.16, sx: 1 });
-    const armR = transform(box(0.13, 0.5, 0.13), { tx: 0.44, ty: 0.2 });
-    const satchel = transform(box(0.28, 0.22, 0.12), { tx: -0.5, ty: -0.42, tz: 0.18 });
-    return merge([cloak, head, armL, armR, satchel]);
+    const armL = transform(box(0.16, 0.54, 0.15), { tx: -0.48, ty: 0.12, rz: 0.18 });
+    const armR = transform(box(0.16, 0.54, 0.15), { tx: 0.48, ty: 0.16, rz: -0.2 });
+    const satchel = transform(box(0.34, 0.26, 0.14), { tx: -0.52, ty: -0.42, tz: 0.2, rz: -0.12 });
+    const folio = transform(box(0.3, 0.38, 0.08), { tx: 0.3, ty: -0.24, tz: 0.42, rz: 0.12 });
+    const folioPage = transform(box(0.24, 0.31, 0.018), { tx: 0.3, ty: -0.24, tz: 0.47, rz: 0.12 });
+    const strap = transform(box(0.055, 0.72, 0.04), { tx: -0.2, ty: -0.1, tz: 0.3, rz: -0.64 });
+    return merge([cloak, head, armL, armR, satchel, strap, folio, folioPage]);
   }
   if (kind === 'professor') {
-    const coat = lathe([[0, -0.95], [0.44, -0.92], [0.47, -0.2], [0.4, 0.42], [0.27, 0.86], [0.18, 0.96]], 36);
+    const coat = lathe([[0, -0.95], [0.48, -0.92], [0.52, -0.2], [0.44, 0.42], [0.3, 0.86], [0.19, 0.96]], 36);
     const head = transform(sphere(0.2, 18, 28), { ty: 1.14 });
-    const collar = transform(lathe([[0.16, 0.9], [0.26, 0.98], [0.2, 1.02]], 28), { ty: 0 });
-    const ledger = transform(box(0.34, 0.06, 0.24), { tx: 0.36, ty: 0.2, tz: 0.3 });
-    const armR = transform(box(0.11, 0.46, 0.11), { tx: 0.38, ty: 0.12 });
-    return merge([coat, collar, head, ledger, armR]);
+    const collar = transform(lathe([[0.16, 0.9], [0.28, 0.98], [0.21, 1.02]], 28), { ty: 0 });
+    const ledger = transform(box(0.42, 0.42, 0.08), { tx: 0.39, ty: 0.18, tz: 0.36, rz: -0.08 });
+    const ledgerPage = transform(box(0.34, 0.33, 0.02), { tx: 0.39, ty: 0.18, tz: 0.42, rz: -0.08 });
+    const ledgerSpine = transform(box(0.045, 0.42, 0.025), { tx: 0.19, ty: 0.18, tz: 0.43, rz: -0.08 });
+    const armR = transform(box(0.14, 0.5, 0.13), { tx: 0.43, ty: 0.12, rz: -0.2 });
+    return merge([coat, collar, head, ledger, ledgerPage, ledgerSpine, armR]);
   }
   if (kind === 'dean') {
-    const robe = lathe([[0, -0.95], [0.62, -0.9], [0.66, -0.1], [0.5, 0.5], [0.34, 0.9], [0.22, 0.98]], 36);
+    const robe = lathe([[0, -0.95], [0.66, -0.9], [0.7, -0.1], [0.54, 0.5], [0.37, 0.9], [0.23, 0.98]], 36);
     const head = transform(sphere(0.19, 18, 28), { ty: 1.16 });
     const columnL = transform(lathe([[0.06, 0], [0.08, 0.1], [0.07, 1.5], [0.1, 1.55]], 20), { tx: -0.72, ty: -0.35 });
     const columnR = transform(lathe([[0.06, 0], [0.08, 0.1], [0.07, 1.5], [0.1, 1.55]], 20), { tx: 0.72, ty: -0.35 });
     const plinth = transform(box(1.7, 0.12, 0.5), { ty: -0.95 });
-    return merge([robe, head, columnL, columnR, plinth]);
+    const standards = transform(box(0.52, 0.44, 0.08), { ty: 0.2, tz: 0.42 });
+    const standardsFace = transform(box(0.4, 0.32, 0.02), { ty: 0.2, tz: 0.47 });
+    const standardsRule = transform(box(0.28, 0.025, 0.02), { ty: 0.27, tz: 0.49 });
+    const armR = transform(box(0.12, 0.48, 0.12), { tx: 0.47, ty: 0.12, rz: -0.16 });
+    return merge([robe, head, columnL, columnR, plinth, standards, standardsFace, standardsRule, armR]);
   }
   throw new Error(`unknown character kind: ${String(kind)}`);
 }
