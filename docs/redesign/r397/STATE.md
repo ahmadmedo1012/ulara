@@ -3,3 +3,4 @@
 [ember-B] MT-B6 step 3/3 sha=d5bdd427 — pushed design/r397/B
 [ember-B] MT-B7 step 1/6 01794d63 — clean assigned branch confirmed; mandated About/How/Help/brand raster grep started
 [ember-B] MT-B7 step 2/6 22683301 — survey: About/Help have no prior raster; How=/colleges uses plan-campus; brand uses inline construction vector; shared plan source is SVG, not raster
+[ember-B] MT-B7 step 3/6 dfc49337 — added editorial ink pin test; RED confirmed on missing editorial-about module (expected TDD failure)
