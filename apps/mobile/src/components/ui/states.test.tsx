@@ -1,7 +1,7 @@
 /**
  * R334 B8 — states render net: the upgraded state seats.
  *
- * Covers: EmptyState room variants (blueprint plan art + Arabic copy),
+ * Covers: EmptyState room variants (r397 printmaking art + Arabic copy),
  * the additive ErrorState «إبلاغ عن مشكلة» action, OfflineState,
  * LoadingState — AND the backward-compat seats (legacy EmptyState props,
  * OfflineBanner) so every pre-R334 call site keeps rendering.
@@ -41,11 +41,11 @@ describe("EmptyState (R334 room variants)", () => {
   it("stages the exam hall: plan sheet + «لا توجد امتحانات بعد»", async () => {
     const { getByText, toJSON } = await render(<EmptyState room="exam-hall" />);
     expect(getByText("لا توجد امتحانات بعد")).toBeTruthy();
-    // the R330 plan sheet is in the tree — react-native-svg serializes the
-    // shared 320×220 drafting viewBox as vbWidth/vbHeight host props.
+    // The r397 printmaking plate is in the tree — react-native-svg serializes
+    // the shared 320×320 state viewBox as vbWidth/vbHeight host props.
     expect(collectProp(toJSON(), "vbWidth")).toContain(320);
-    expect(collectProp(toJSON(), "vbHeight")).toContain(220);
-    expect(collectProp(toJSON(), "accessibilityLabel")).toContain("مخطط قاعة اختبار فارغة");
+    expect(collectProp(toJSON(), "vbHeight")).toContain(320);
+    expect(collectProp(toJSON(), "accessibilityLabel")).toContain("لوحة حبرية لقاعات الامتحان فارغة");
   });
 
   it("stages the library: «لا توجد ملفات»", async () => {

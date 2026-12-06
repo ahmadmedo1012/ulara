@@ -32,8 +32,8 @@ interface Pal {
 }
 
 const PALETTE: Record<'light' | 'dark', Pal> = {
-  light: { ink: '#282828', ink2: '#62625F', hair: '#B3B3AF', sig: '#2540D9', paper: '#F3F2EC' },
-  dark: { ink: '#F3F2EC', ink2: '#B3B3AF', hair: '#4A4A48', sig: '#8AA0FF', paper: '#1C1C1A' },
+  light: { ink: '#121212', ink2: '#5E5649', hair: '#D8D1C2', sig: '#C82924', paper: '#F3F1E9' },
+  dark: { ink: '#F3F1E9', ink2: '#C9C3B8', hair: '#3A3A3C', sig: '#E54842', paper: '#121212' },
 };
 
 const CAMEL: Record<string, string> = {

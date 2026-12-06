@@ -9,8 +9,8 @@ import {
   type ViewStyle,
 } from "react-native";
 import WifiOff from "lucide-react-native/icons/wifi-off";
-import { PlanBuilding, PlanExamHall, PlanLectureHall, PlanLibrary } from "@/brand/plan";
-import { usePalette, useStatusTones } from "@/design/theme";
+import { EmptyCourses, EmptyInstitution, EmptyResearch, EmptySearch } from "@/components/art";
+import { usePalette, useStatusTones, useTheme } from "@/design/theme";
 import { sp } from "@/design/tokens";
 import { T } from "./text";
 import { Button } from "./pressables";
@@ -121,48 +121,43 @@ export function LoadingState({ label = "جارٍ التحميل…" }: { label?:
   );
 }
 
-/* ── R334 B8: blueprint-room empty states ─────────────────────────────── */
+/* ── r397: printmaking empty-state plates ─────────────────────────────── */
 
 /** The four signature rooms an empty screen can stage itself as. */
 export type EmptyRoom = "exam-hall" | "library" | "lecture-hall" | "building";
 
 interface RoomSheet {
-  Art: (props: { width?: number | string; accessibilityLabel?: string }) => ReactNode;
+  Art: (props: { width?: number | string; title?: string; theme?: "light" | "dark" }) => ReactNode;
   title: string;
   message: string;
   a11y: string;
 }
 
-/**
- * Room → sheet + copy. The plan sheets render with NO progress/autoplay
- * (fully drawn, static — verified against usePlanDraw: «neither → fully
- * drawn, static»), so empty states cost zero animation and honour
- * reduced-motion by construction.
- */
+/** Room → r397 printmaking plate + copy. Plates are fully drawn and static. */
 const ROOMS: Record<EmptyRoom, RoomSheet> = {
   "exam-hall": {
-    Art: PlanExamHall,
+    Art: EmptyCourses,
     title: "لا توجد امتحانات بعد",
     message: "عند نشر الامتحانات ستظهر هنا.",
-    a11y: "مخطط قاعة اختبار فارغة",
+    a11y: "لوحة حبرية لقاعات الامتحان فارغة",
   },
   library: {
-    Art: PlanLibrary,
+    Art: EmptySearch,
     title: "لا توجد ملفات",
     message: "الملفات المشتركة معك ستظهر هنا.",
-    a11y: "مخطط مكتبة فارغة",
+    a11y: "لوحة حبرية لرف فارغ",
   },
   "lecture-hall": {
-    Art: PlanLectureHall,
+    Art: EmptyInstitution,
     title: "لا توجد محاضرات",
     message: "ستظهر المحاضرات هنا بمجرد إضافتها.",
-    a11y: "مخطط قاعة محاضرات فارغة",
+    a11y: "لوحة حبرية لقاعة محاضرات فارغة",
   },
   building: {
-    Art: PlanBuilding,
+    Art: EmptyResearch,
     title: "لا يوجد محتوى",
     message: "سيظهر المحتوى هنا بمجرد إضافته.",
-    a11y: "مخطط مبنى فارغ",
+    a11y: "لوحة حبرية لمحتوى غير مضاف",
   },
 };
 
@@ -207,13 +202,15 @@ export function EmptyState({
   fill?: boolean;
 }) {
   const p = usePalette();
+  const { name } = useTheme();
   const sheet = room ? ROOMS[room] : undefined;
   const resolvedTitle = title ?? sheet?.title ?? "لا يوجد محتوى بعد";
   /* r351 N4: an EXPLICIT empty message (message="") suppresses the room
    * default — the one-line law (title + action) needs a way to opt out
    * of the room's «ستظهر هنا…» filler without dropping the room art. */
   const resolvedMessage = message !== undefined ? message : sheet?.message;
-  const resolvedArt = art ?? (sheet ? <sheet.Art width={216} accessibilityLabel={sheet.a11y} /> : null);
+  const resolvedArt =
+    art ?? (sheet ? <sheet.Art width={216} title={sheet.a11y} theme={name} /> : null);
   return (
     <View
       style={[

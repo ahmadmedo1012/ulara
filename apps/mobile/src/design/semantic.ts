@@ -14,9 +14,8 @@
  *     stale). The presets in this module never emit shadow keys — the
  *     Card component owns the one licensed tier; ad-hoc shadows stay
  *     banned, which is what SHADOW_KEYS below exists to police.
- *   · ONE royal accent per screen — `accent` is the only saturated brand
- *     hue (the 2026 «Parchment & Royal» takeover; see the accent block
- *     below — the blue now clears AA as text itself).
+ *   · ONE imperial-crimson accent per screen — `accent` is the only
+ *     saturated brand hue (r397 «القرمزي والحبر والورق»).
  *   · success/warning/danger are FEEDBACK tones, never accents.
  *
  * Shared-JSON mapping notes (shared/design-tokens.json — read-only truth):
@@ -70,10 +69,9 @@ export interface SemanticColors {
   /** Tertiary ink — metadata, timestamps. */
   textTertiary: string;
   /**
-   * THE accent seat — r369 canon: deep indigo (light #1E1A3C · dark
-   * #F7F1E6, both 14:1-class on their ground). Royal #2540D9/#8AA0FF is
-   * the INFO/LINK colour now, never the brand action (see
-   * shared/design-tokens.json). One accented element per screen; the
+   * THE accent seat — r397 canon: imperial crimson light #C82924,
+   * lifted crimson dark #E54842. The accent text rung is separate in dark
+   * (#F06B65). One accented element per screen; the
    * amber `gold` seat is the reward signal, not a second accent.
    */
   accent: string;

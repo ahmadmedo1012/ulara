@@ -4,14 +4,17 @@ import { sp } from "@/design/tokens";
 import { Screen } from "@/components/ui/screen";
 import { T } from "@/components/ui/text";
 import { Button } from "@/components/ui/pressables";
-import { Logo } from "@/brand";
+import { Error404 } from "@/components/art";
+import { useTheme } from "@/design/theme";
 
 export default function NotFound() {
+  const { name } = useTheme();
   return (
     <Screen scroll>
       <View style={{ alignItems: "center", paddingTop: sp[56], gap: sp[12] }}>
-        <Logo variant="mark" size={56} />
-        <T variant="h2" weight="bold">الصفحة غير موجودة</T>
+        <View style={{ width: 240, maxWidth: "100%" }}>
+          <Error404 theme={name} title="الصفحة غير موجودة" />
+        </View>
         <T variant="body" color="muted" align="center">
           الرابط الذي طلبته غير متاح في التطبيق — عُد إلى لوحتك أو إلى صفحة البداية.
         </T>

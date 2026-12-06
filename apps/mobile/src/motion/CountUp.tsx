@@ -99,8 +99,8 @@ export function CountUp({
   const p = usePalette();
   const progress = useSharedValue(0);
 
-  // r382 dark-cell fix: the house ink is the default (light #1E1A3C · dark
-  // #F7F1E6); an explicit style.color always wins. Without this every
+  // r397 dark-cell fix: the house ink is the generated text seat
+  // (#121212 light · #F3F1E9 dark); an explicit style.color always wins. Without this every
   // CountUp seat rendered RN's default black — invisible on dark cards
   // (emulator-5554: student stats band black-on-navy in dark mode).
   const inkStyle = [{ color: p.text }, style] as const;

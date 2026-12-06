@@ -48,8 +48,8 @@ export function HairlineRows({ children, style }: { children: ReactNode; style?:
   );
 }
 
-/** Card — r369: the 22px warm card + soft indigo shadow (the drawing-sheet
- * radius-0 discipline is retired). The hairline stays as the dark-ground frame. */
+/** Card — r397: the paper/ink card, crimson action, soft engraved shadow.
+ * The hairline stays as the dark-ground frame. */
 export function Card({
   children,
   style,
@@ -68,11 +68,11 @@ export function Card({
       backgroundColor: p.surface,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: p.border,
-      borderRadius: radius.xl, // 22 — the r369 card corner
+      borderRadius: radius.xl,
       borderCurve: "continuous", // expo-native-ui: Apple-squircle corners (inert off iOS)
       padding: sp[16],
-      // r369: the soft shadow — indigo-tinted on cream, deeper on night.
-      shadowColor: name === "light" ? "#1E1A3C" : "#000000",
+      // r397: the soft shadow — engraved ink-tinted, deeper on night.
+      shadowColor: name === "light" ? p.text : "#000000",
       shadowOffset: { width: 0, height: 6 },
       shadowOpacity: name === "light" ? 0.08 : 0.35,
       shadowRadius: 16,

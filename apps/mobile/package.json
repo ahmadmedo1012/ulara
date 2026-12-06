@@ -74,7 +74,7 @@
     "export:android": "expo export --platform android",
     "export:ios": "expo export --platform ios",
     "export:web": "expo export --platform web",
-    "icons": "node ../../scripts/brand/build-app-icons.mjs --png",
+    "icons": "node scripts/build-brand-assets.mjs",
     "splash:dark": "node scripts/build-splash-dark.mjs",
     "contract-check": "node scripts/contract-check.mjs",
     "api:types": "npx --yes openapi-typescript@7.13.0 ../../docs/api/openapi.json --output src/api/schema.generated.ts",

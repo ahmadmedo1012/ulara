@@ -17,8 +17,8 @@ const { resolveVersionCode } = require("./scripts/version-code.cjs") as {
 /**
  * أُلارا — Ulara mobile (Expo / React Native).
  *
- * Brand: the ULARA system — r369: cream paper #FBF6EC · ink #1A1713 ·
- * indigo cornerstone #1E1A3C (the collapsed light --accent seat).
+ * Brand: القرمزي والحبر والورق — r397: paper #F3F1E9 · ink #121212 ·
+ * crimson #C82924 · engraved gold #AE9C74.
  * The API base URL is public configuration (EXPO_PUBLIC_API_BASE_URL);
  * secrets never belong in this file or in the app bundle.
  */
@@ -118,12 +118,9 @@ const config: ExpoConfig = {
   icon: "./assets/images/icon.png",
   userInterfaceStyle: "automatic",
   description: "أُلارا — نظام تشغيل الجامعة (تطبيق الجوال الرسمي)",
-  backgroundColor: "#FBF6EC", // r369: cream --bg
-  // r371: the launcher/adaptive-icon tint is the canon brand PRIMARY
-  // (deep indigo, shared/design-tokens.json brand.primary). It was
-  // #2540D9 — the retired royal signal every r369 seat replaced; royal
-  // survives only as the info/link colour now.
-  primaryColor: "#1E1A3C",
+  backgroundColor: "#F3F1E9", // r397: paper --bg
+  // r397: the launcher/adaptive-icon tint is imperial crimson.
+  primaryColor: "#C82924",
   ios: {
     bundleIdentifier: "ly.ulara.app",
     supportsTablet: true,
@@ -177,17 +174,17 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
-        // r369: the cream --bg (tokens.generated.ts light) — ONE ground from
+        // r397: the paper --bg (tokens.generated.ts light) — ONE ground from
         // the first frame, matching the web's retired-indigo boot decision.
-        backgroundColor: "#FBF6EC",
+        backgroundColor: "#F3F1E9",
         // Dark ground: the PAPER-INK mark derivation (splash-icon-dark.png,
         // generated from the canonical mark.ts by scripts/build-splash-dark.mjs
         // — same geometry/weight/box as the light asset, ink swapped to the
         // paper rung). The ink-mark-on-ink-ground variant rendered the
         // vessel invisible (1:1 against its own ground) on dark cold boots.
         dark: {
-          // r369: the indigo-night dark --bg (tokens.generated.ts dark).
-          backgroundColor: "#14122B",
+          // r397: the engraved-ink dark --bg (tokens.generated.ts dark).
+          backgroundColor: "#121212",
           image: "./assets/images/splash-icon-dark.png",
           imageWidth: 120,
         },
@@ -197,13 +194,12 @@ const config: ExpoConfig = {
     ],
     ["expo-secure-store", {}],
     // R327 C3 — the push notification icon (the brand's white silhouette)
-    // + the brand-primary accent Android tints that icon with (r371:
-    // #1E1A3C, the canon primary — the retired #2540D9 royal is gone).
+    // + the r397 crimson brand-primary accent Android tints that icon.
     [
       "expo-notifications",
       {
         icon: "./assets/images/notification-icon.png",
-        color: "#1E1A3C",
+        color: "#C82924",
       },
     ],
     // R340 T-M5 (LR-001) — expo-navigation-bar for Android gesture-handle
