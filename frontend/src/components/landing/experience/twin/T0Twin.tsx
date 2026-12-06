@@ -12,6 +12,7 @@
  */
 import { useState } from 'react';
 import './twin.css';
+import { PrintmakingBackdrop } from '../art/PrintmakingBackdrop';
 import { CHARACTER_ART, type CharacterArt } from '../art/generated-characters';
 import { INKED_PANEL_FRAMES, STATION_SEALS } from '../art/generated-art';
 
@@ -30,19 +31,32 @@ export interface TwinPanelProps {
 export function CharacterPortrait({ beat }: { beat: StoryBeat }) {
   const art = getCharacterArt(beat.character, beat.state);
   if (!art) return null;
+  const hullInk = beat.index === 23 ? 'var(--accent)' : 'var(--ink)';
   return (
     <g className="exp-twin-art">
       <g transform="translate(60 20) scale(0.72)">
-        <path d={art.hull} fill="none" stroke="currentColor" strokeWidth={3} />
+        <defs>
+          <clipPath id={`exp-twin-silhouette-${beat.index}`}>
+            <path d={art.hull} />
+          </clipPath>
+        </defs>
+        <path d={art.hull} fill={hullInk} stroke={hullInk} strokeWidth={3} />
+        <path
+          d={art.hull}
+          fill={`url(#exp-print-etch-${beat.index})`}
+          clipPath={`url(#exp-twin-silhouette-${beat.index})`}
+          opacity={0.35}
+        />
         {art.props.map((p, i) => (
-          <path key={i} d={p} fill="none" stroke="currentColor" strokeWidth={1.5} />
+          <path key={i} d={p} fill="none" stroke="var(--ink)" strokeWidth={3} />
         ))}
       </g>
       <g transform="translate(640 40) scale(1.05)">
-        <path d={art.face.brows} fill="none" stroke="currentColor" strokeWidth={2} />
-        <path d={art.face.eyes} fill="none" stroke="currentColor" strokeWidth={2} />
-        <path d={art.face.mouth} fill="none" stroke="currentColor" strokeWidth={2} />
-        <path d={art.face.hatch} fill="none" stroke="currentColor" strokeWidth={1} />
+        <ellipse cx="128" cy="145" rx="76" ry="84" fill="var(--paper)" stroke="var(--ink)" strokeWidth={4} />
+        <path d={art.face.brows} fill="none" stroke="var(--ink)" strokeWidth={4} />
+        <path d={art.face.eyes} fill="none" stroke="var(--ink)" strokeWidth={4} />
+        <path d={art.face.mouth} fill="none" stroke="var(--ink)" strokeWidth={4} />
+        <path d={art.face.hatch} fill="none" stroke="var(--ink)" strokeWidth={3} />
       </g>
     </g>
   );
@@ -89,7 +103,10 @@ export function TwinStationPicker() {
             data-station={st.index}
             aria-pressed={sealed.includes(st.index)}
             aria-label={`محطة ${st.name} — ${PHASES[st.phaseIndex]!}`}
-            style={{ insetInlineStart: `${st.x / 10}%`, insetBlockStart: `${st.y / 5}%` }}
+            style={{
+              insetInlineStart: `${Math.min(90, Math.max(10, 100 - st.x / 10))}%`,
+              insetBlockStart: `${st.y / 5}%`,
+            }}
             onClick={() => seal(st.index)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -127,22 +144,19 @@ export function TwinStationPicker() {
 
 export function T0TwinPanel({ beat, panelIndex, showPicker }: TwinPanelProps) {
   return (
-    <figure className="exp-twin-figure">
+    <figure className="exp-twin-figure" data-beat={beat.index} data-role={beat.role}>
       <svg
         className="exp-twin-plate"
         viewBox="0 0 1000 620"
         role="img"
         aria-label={beat.alt}
-        preserveAspectRatio="none"
+        preserveAspectRatio="xMidYMid meet"
       >
-        <path
-          d={INKED_PANEL_FRAMES[panelIndex % INKED_PANEL_FRAMES.length]!}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={3}
-          vectorEffect="non-scaling-stroke"
+        <PrintmakingBackdrop
+          beatIndex={beat.index}
+          framePath={INKED_PANEL_FRAMES[panelIndex % INKED_PANEL_FRAMES.length]!}
         />
-        <CharacterPortrait beat={beat} />
+        {beat.index !== 7 ? <CharacterPortrait beat={beat} /> : null}
       </svg>
       <figcaption className="exp-twin-caption">
         <span className="exp-twin-title">{beat.title}</span>

@@ -1,18 +1,20 @@
-# r397 A lane state
+# r397 state
 
-Branch: `wip/r397-A` · base: `origin/design/r397-integration`
+Lane: `wip/r397-B`
+Base: `origin/design/r397-integration`
 
 ## Landed
-- Hold ring now eases visually, tracks exact arc geometry, and runs its spring until settled.
-- Ink paths use compact cubic Catmull–Rom segments; no dense per-point SVG polyline.
-- Audio analyser survives mute/unmute; lost WebGL2 context is treated as unavailable.
-- Commit: `95516a99` (`fix(r397): refine hold and ink feedback`).
+- Experience overlay portals to `document.body`; hero heading spacing is explicit.
+- Beats 2, 7, and 23 have distinct printmaking plates; all 24 beats share the engraved T0 system.
+- Updated beat copy/alts and tied beat 7's spoken line to the mantra.
+- Added desktop/mobile hero captures under `frontend/public/experience/`.
+- Hold-ring and ink-path improvements are in the unified integration lane.
 
 ## Verified
-- Changed-file ESLint passed.
-- Focused Vitest: 5 files, 55 tests passed.
-- r397 experience E2E: 2/2; software-WebGL T2 E2E: 3/3 on port 5371.
-- Screenshots: `/home/rh2011/ulara-evidence/r397/A/` (hold-ring, ink-path, mastery-ring-seals).
+- Story/twin unit tests: 14 passed.
+- Experience and visual-smoke E2E: 4 passed.
+- ESLint, Stylelint, strict raw-CSS, and strict color checks passed.
+- Hero overflow: desktop 1440/1440; mobile 390/390.
 
 ## RESUME
-- Integrator: route mastery-ring and station-seal visual polish to the shell/art/style owner; those files are outside this lane.
+- Integrate and run the unified r397 visual and E2E smoke set.
