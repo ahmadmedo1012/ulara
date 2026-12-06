@@ -1,0 +1,3 @@
+[ember-B] MT-B6 step 1/3 sha=1c69926d — pre-existing B-3/B-4 test type errors cleared (PerformanceEntry casts, unused import); typecheck 0 errors
+[ember-B] MT-B6 step 2/3 sha=d5bdd427 — three seeded ink plates (empty-learning/empty-courses/empty-results, seed 20261206); dead seats retired (r389 mascot empty seat art-empty/empty-list, podium-scene x3: kit/Calendar/Jobs); ink-errors+ink-empty green, copy-lint 0/0
+[ember-B] MT-B6 step 3/3 sha=d5bdd427 — pushed design/r397/B
