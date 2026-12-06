@@ -9,7 +9,7 @@
  *   · wordmark  — the outlined Arabic word alone (size = its ink height)
  *
  * Everything is inline SVG (no <img>) and themes without props: the stem and
- * the word ride currentColor, the star rides var(--gold). tokens re-key both
+ * the word ride currentColor, the star rides var(--mark-star). tokens re-key both
  * per theme (light: ink #1E1A3C + gold #F29A1F, dark: #EFE9FF + #F7B34A —
  * the kit's dark variant). The root svg carries data-logo (the loader tests
  * count them) and role="img" + <title>.
@@ -48,7 +48,7 @@ export function Logo(props: {
   /** mark height in px; lockup/stacked scale from it. In the 'wordmark'
    * variant it is the wordmark's ink height in px. */
   size?: number;
-  /** 'auto' = currentColor stem/word + var(--gold) star */
+  /** 'auto' = currentColor stem/word + var(--mark-star) star */
   tone?: LogoTone;
   className?: string;
   /** play the construction once: the U draws, the star pops in */
@@ -73,7 +73,7 @@ export function Logo(props: {
         : 'currentColor';
   const star =
     tone === 'auto'
-      ? `var(--gold, ${MARK_COLORS.gold})`
+      ? `var(--mark-star, ${MARK_COLORS.gold})`
       : tone === 'paper'
         ? MARK_COLORS.goldDark
         : tone === 'mono'

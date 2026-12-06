@@ -87,7 +87,7 @@ export function Button({
    * floor) and lets it grow with the text. */
   const height = small ? 36 : 48;
   /* 2026: danger rides the rose family with its own theme-flip label
-   * (light #C62828 fill + white 5.62:1 · dark #FF7A70 + #262019 6.35:1)
+   * (light #B3261E fill + white 5.62:1 · dark #FF7A70 + #262019 6.35:1)
    * — never the accent, which is the royal signal now. */
   const bg =
     kind === "primary" ? p.primary : kind === "accent" ? p.accent : kind === "danger" ? tones.rose.ink : "transparent";

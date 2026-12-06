@@ -1,0 +1,822 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
+import { Icon } from '../../Icon';
+import { WORDMARK_AR } from '../../../brand/wordmark.generated';
+import { ROUTES } from '../../../lib/routes';
+import { useThemeStore } from '../../../stores/theme.store';
+import { detectInitialTier, LiveTierMonitor } from './engine/tierDetector';
+import { readDeterministicConfig } from './engine/prng';
+import { InkEngineWebGL2 } from './engine/inkEngineWebGL2';
+import { InkEngineCanvas2D } from './engine/inkEngineCanvas2D';
+import { InkScene } from './engine/inkScene';
+import { loadInkTextures } from './engine/textures';
+import { readInkPalette } from './engine/palette';
+import { pointsToSvgPath } from './engine/spline';
+import { InkAudioEngine } from './audio/inkAudio';
+import { HeaderMenu } from './chrome/HeaderMenu';
+import { WelcomeGate } from './chrome/WelcomeGate';
+import { HoldSelectionButton } from './chrome/HoldSelectionButton';
+import { EngravedScrollbar } from './chrome/EngravedScrollbar';
+import { LoaderView } from './chrome/LoaderView';
+import { CHAPTERS, firstChapterOfAct, t2SceneForAct } from './chapters';
+import { INKED_PANEL_FRAMES, ROSETTES, STATION_SEALS } from './art/generated-art';
+import { EXPERIENCE_COPY, MANTRA_LINES, PHASES, ROLE_CHOICES, STATIONS } from './copy';
+import { CollectionDemos } from './CollectionDemos';
+import { T0TwinPanel } from './twin/T0Twin';
+import { beatsForAct } from './story';
+import { ScribeCursor } from './ScribeCursor';
+import type { ExperienceAct, ExperienceRole, ExperienceTier, Point2D } from './engine/types';
+import '../../../styles/landing/experience.css';
+
+export interface ExperienceShellProps {
+  onExitToDocument: () => void;
+}
+
+export default function ExperienceShell({ onExitToDocument }: ExperienceShellProps) {
+  const navigate = useNavigate();
+  const det = useMemo(() => readDeterministicConfig(), []);
+  const themeMode = useThemeStore((s) => s.mode);
+  const isDark =
+    themeMode === 'dark' ||
+    (themeMode === 'system' && typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+
+  const [tier, setTier] = useState<ExperienceTier>(() => detectInitialTier());
+  const [act, setAct] = useState<ExperienceAct>(0);
+  const [chapter, setChapter] = useState(0);
+  const [booting, setBooting] = useState(true);
+  const [act1Settled, setAct1Settled] = useState(false);
+  const [role, setRole] = useState<ExperienceRole>(() => {
+    try {
+      const saved = sessionStorage.getItem('ulara-exp-role');
+      if (saved === 'student' || saved === 'teacher' || saved === 'institution') return saved;
+    } catch { /* ignore */ }
+    return 'student';
+  });
+  const [audioOn, setAudioOn] = useState(false);
+  const [audioLevel, setAudioLevel] = useState(0);
+  const [audioPrompted, setAudioPrompted] = useState(false);
+  const [drawnPoints, setDrawnPoints] = useState<Point2D[]>([]);
+  const [sealedStations, setSealedStations] = useState<Set<number>>(() => new Set());
+  const [focusedStation, setFocusedStation] = useState(0);
+  const [activePlate, setActivePlate] = useState<number | null>(null);
+  const [announcement, setAnnouncement] = useState('');
+  const [wipeActive, setWipeActive] = useState(false);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  /** live values the scene reads each frame (no engine rebuild on change) */
+  const sceneStateRef = useRef({ role, scrollY: 0, chapter });
+  sceneStateRef.current = {
+    role,
+    chapter,
+    scrollY: typeof window === 'undefined' ? 0 : window.scrollY,
+  };
+  /** frozen-time mode: paints the current chapter's one deterministic frame */
+  const renderOnceRef = useRef<(() => void) | null>(null);
+  const glEngineRef = useRef<InkEngineWebGL2 | null>(null);
+  const c2dEngineRef = useRef<InkEngineCanvas2D | null>(null);
+  const audioRef = useRef<InkAudioEngine | null>(null);
+  const drawingRef = useRef(false);
+  const lastDrawPtRef = useRef<Point2D | null>(null);
+  const swipeStartXRef = useRef<number | null>(null);
+
+  // Audio engine lifecycle (muted by default)
+  useEffect(() => {
+    const engine = new InkAudioEngine();
+    audioRef.current = engine;
+    return () => {
+      engine.dispose();
+      audioRef.current = null;
+    };
+  }, []);
+
+  const toggleAudio = useCallback(() => {
+    const next = audioRef.current?.toggle() ?? false;
+    setAudioOn(next);
+    setAudioPrompted(true);
+  }, []);
+
+  const finishBoot = useCallback(() => setBooting(false), []);
+
+  const chooseAudio = useCallback((yes: boolean) => {
+    setAudioPrompted(true);
+    if (yes) {
+      const ok = audioRef.current?.enable() ?? false;
+      setAudioOn(ok);
+    } else {
+      audioRef.current?.disable();
+      setAudioOn(false);
+    }
+    setAct(1);
+    audioRef.current?.playActTransition(1);
+  }, []);
+
+  // Canvas / WebGL2 engine + live tier monitor
+  useEffect(() => {
+    if (tier === 'T0') return undefined;
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, tier === 'T2' ? 1.5 : 1);
+      canvas.width = Math.max(320, Math.floor(window.innerWidth * dpr));
+      canvas.height = Math.max(320, Math.floor(window.innerHeight * dpr));
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    let glEng: InkEngineWebGL2 | null = null;
+    let c2dEng: InkEngineCanvas2D | null = null;
+    let sceneEng: InkScene | null = null;
+
+    if (tier === 'T2') {
+      try {
+        // Acts 0–2 are the engraved character scene; act 3+ is the ink-dye
+        // simulation the drawing interactions feed.
+        if (act <= 2) {
+          sceneEng = new InkScene(canvas, {
+            palette: readInkPalette(document.documentElement),
+            dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+          });
+          const scene = sceneEng;
+          void loadInkTextures().then((plates) => {
+            if (plates.size > 0) scene.attachTextures(plates);
+          });
+        } else {
+          glEng = new InkEngineWebGL2(canvas, window.innerWidth < 768 ? 0.25 : 0.5);
+          glEngineRef.current = glEng;
+        }
+      } catch {
+        setTier('T1');
+      }
+    }
+    if (tier === 'T1' || (tier === 'T2' && !glEng && !sceneEng)) {
+      try {
+        c2dEng = new InkEngineCanvas2D(canvas);
+        c2dEngineRef.current = c2dEng;
+      } catch {
+        setTier('T0');
+      }
+    }
+
+    const monitor = new LiveTierMonitor(tier, (next) => {
+      setTier(next);
+    });
+
+    let raf = 0;
+    let frames = 0;
+    /* A per-chapter proof hook: the running T2 program is demonstrably
+       alive for every chapter, not just present in a list. */
+    const countFrame = () => {
+      frames += 1;
+      if (frames % 6 === 1 || det.frozenTimeSec !== null) {
+        rootRef.current?.setAttribute('data-scene-frames', String(frames));
+      }
+    };
+    const paint = (now: number) => {
+      countFrame();
+      rootRef.current?.setAttribute('data-chapter-painted', String(sceneStateRef.current.chapter));
+      const tSec = det.frozenTimeSec !== null ? det.frozenTimeSec : (now - start) / 1000;
+      const vortex = act === 5 ? 0.85 : 0;
+      if (sceneEng) {
+        const live = sceneStateRef.current;
+        sceneEng.stepAndRender(tSec, {
+          role: live.role,
+          act,
+          chapter: live.chapter,
+          holdProgress: 0,
+          scrollY: Math.min(1, live.scrollY / Math.max(1, document.documentElement.scrollHeight)),
+          delta: 0,
+          velocity: [0, 0],
+          isDark,
+        });
+      } else if (glEng) {
+        glEng.stepAndRender(tSec, isDark, vortex, act === 3 ? 1.2 : 0.85, sceneStateRef.current.chapter);
+      } else if (c2dEng) {
+        c2dEng.stepAndRender(isDark);
+      }
+    };
+    const start = performance.now();
+    const render = (now: number) => {
+      monitor.recordFrame(now);
+      paint(now);
+      if (det.frozenTimeSec === null) {
+        raf = requestAnimationFrame(render);
+      }
+    };
+    raf = requestAnimationFrame(render);
+    renderOnceRef.current = () => paint(det.frozenTimeSec ?? performance.now());
+
+    return () => {
+      cancelAnimationFrame(raf);
+      renderOnceRef.current = null;
+      window.removeEventListener('resize', resize);
+      sceneEng?.dispose();
+      glEng?.dispose();
+      glEngineRef.current = null;
+      c2dEngineRef.current = null;
+    };
+  }, [tier, isDark, act, det.frozenTimeSec]);
+
+  /* Frozen time is the determinism mode: a chapter change must still paint
+     that chapter's frame, so the scene never shows the previous beat. */
+  useEffect(() => {
+    if (det.frozenTimeSec === null) return;
+    renderOnceRef.current?.();
+  }, [chapter, det.frozenTimeSec]);
+
+  const advance = useCallback(() => {
+    if (act === 1 && !act1Settled) {
+      setAct1Settled(true);
+      setChapter(4); // «استقرار» — the settled beat of act I
+      setAnnouncement('استقرّت الأوراق في مسار واضح');
+      return;
+    }
+    const next = Math.min(5, act + 1) as ExperienceAct;
+    setAct(next);
+    setChapter(firstChapterOfAct(next).index);
+    audioRef.current?.playActTransition(next);
+  }, [act, act1Settled]);
+
+  const goBack = useCallback(() => {
+    const next = Math.max(0, act - 1) as ExperienceAct;
+    setAct(next);
+    setChapter(firstChapterOfAct(next).index);
+  }, [act]);
+
+  /** jump from the rail or the header menu: the chapter owns its act */
+  /* The header equalizer reads the engine's analyser, not a CSS imitation. */
+  useEffect(() => {
+    if (!audioOn) {
+      setAudioLevel(0);
+      return undefined;
+    }
+    const id = window.setInterval(() => setAudioLevel(audioRef.current?.level() ?? 0), 120);
+    return () => window.clearInterval(id);
+  }, [audioOn]);
+
+  const goToChapter = useCallback((index: number) => {
+    const target = CHAPTERS[index];
+    if (!target) return;
+    setChapter(index);
+    setAct(target.act);
+    setAnnouncement(`الفصل ${index + 1} من ${CHAPTERS.length}: ${target.title}`);
+  }, []);
+
+  // Keyboard intent parity (RTL: ArrowLeft advances, ArrowRight goes back)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onExitToDocument();
+        return;
+      }
+      if (act === 3) {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setFocusedStation((s) => {
+            const next = Math.min(19, s + 1);
+            const st = STATIONS[next]!;
+            setAnnouncement(`المحطة ${next + 1} من 20: ${st.name} — مرحلة ${st.phaseName}`);
+            return next;
+          });
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setFocusedStation((s) => {
+            const prev = Math.max(0, s - 1);
+            const st = STATIONS[prev]!;
+            setAnnouncement(`المحطة ${prev + 1} من 20: ${st.name} — مرحلة ${st.phaseName}`);
+            return prev;
+          });
+          return;
+        }
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setSealedStations((prev) => {
+            const next = new Set(prev);
+            next.add(focusedStation);
+            return next;
+          });
+          audioRef.current?.playStationPluck(focusedStation);
+          const st = STATIONS[focusedStation]!;
+          setAnnouncement(`خُتمت المحطة ${focusedStation + 1} من 20: ${st.name} — مرحلة ${st.phaseName}`);
+          return;
+        }
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          setSealedStations((prev) => {
+            const next = new Set(prev);
+            next.delete(focusedStation);
+            return next;
+          });
+          return;
+        }
+      }
+
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowLeft' || e.key === 'PageDown') {
+        if (document.activeElement?.tagName === 'BUTTON' || document.activeElement?.tagName === 'A') return;
+        e.preventDefault();
+        advance();
+      } else if (e.key === 'ArrowRight' || e.key === 'PageUp') {
+        e.preventDefault();
+        goBack();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [act, advance, goBack, focusedStation, onExitToDocument]);
+
+  // Act III idle scribe demo after 4s if visitor has not drawn yet
+  useEffect(() => {
+    if (act !== 3 || sealedStations.size > 0 || tier === 'T0') return undefined;
+    const t = window.setTimeout(() => {
+      setDrawnPoints(STATIONS.slice(0, 4).map((s) => ({ x: s.x, y: s.y, pressure: 0.6 })));
+      setSealedStations(new Set([0, 1, 2]));
+    }, 4000);
+    return () => window.clearTimeout(t);
+  }, [act, sealedStations.size, tier]);
+
+  // Act III interactive path drawing on SVG map + ink canvas splatting
+  const handleMapPointer = useCallback(
+    (e: React.PointerEvent<SVGSVGElement>, phase: 'start' | 'move' | 'end') => {
+      if (phase === 'end') {
+        drawingRef.current = false;
+        lastDrawPtRef.current = null;
+        return;
+      }
+      const svg = e.currentTarget;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      if (phase === 'start') {
+        drawingRef.current = true;
+        svg.setPointerCapture?.(e.pointerId);
+      } else if (!drawingRef.current) {
+        return;
+      }
+
+      const events = typeof e.nativeEvent.getCoalescedEvents === 'function' ? e.nativeEvent.getCoalescedEvents() : [e.nativeEvent];
+      const newPts: Point2D[] = [];
+
+      for (const ev of events) {
+        const nx = (ev.clientX - rect.left) / rect.width;
+        const ny = (ev.clientY - rect.top) / rect.height;
+        const mapX = nx * 1000;
+        const mapY = ny * 500;
+        const pressure = ev.pressure > 0 ? ev.pressure : 0.65;
+        newPts.push({ x: mapX, y: mapY, pressure });
+
+        // Splat into WebGL2 / Canvas2D at viewport normalized coordinates
+        const vx = ev.clientX / window.innerWidth;
+        const vy = ev.clientY / window.innerHeight;
+        const prev = lastDrawPtRef.current ?? { x: vx, y: vy };
+        const dist = Math.hypot(vx - prev.x, vy - prev.y);
+        audioRef.current?.modulateStroke(Math.min(1, dist * 25));
+
+        if (glEngineRef.current) {
+          const inkColor: [number, number, number] = isDark ? [0.435, 0.553, 1.0] : [0.118, 0.247, 0.816];
+          glEngineRef.current.splat(prev, { x: vx, y: vy }, inkColor, 0.02 + pressure * 0.015, 0.85);
+        } else if (c2dEngineRef.current) {
+          c2dEngineRef.current.splat(prev, { x: vx, y: vy }, isDark ? '#6F8DFF' : '#1E3FD0', 12 + pressure * 8);
+        }
+        lastDrawPtRef.current = { x: vx, y: vy };
+
+        // Hit-test 20 stations
+        setSealedStations((prevSet) => {
+          let changed = false;
+          const nextSet = new Set(prevSet);
+          for (const st of STATIONS) {
+            if (!nextSet.has(st.index) && Math.hypot(mapX - st.x, mapY - st.y) < 42) {
+              nextSet.add(st.index);
+              changed = true;
+              audioRef.current?.playStationPluck(st.index);
+              setAnnouncement(`المحطة ${st.index + 1} من 20: ${st.name} — مرحلة ${st.phaseName}`);
+            }
+          }
+          return changed ? nextSet : prevSet;
+        });
+      }
+
+      setDrawnPoints((prev) => [...prev.slice(-260), ...newPts]);
+    },
+    [isDark],
+  );
+
+  const selectRole = useCallback((r: ExperienceRole) => {
+    setRole(r);
+    try {
+      sessionStorage.setItem('ulara-exp-role', r);
+    } catch { /* ignore */ }
+    audioRef.current?.playStationPluck(2);
+  }, []);
+
+  const enterPortal = useCallback(
+    (dest: string) => {
+      setWipeActive(true);
+      window.setTimeout(() => navigate(dest), tier === 'T0' ? 0 : 280);
+    },
+    [navigate, tier],
+  );
+
+  const activeRoleMeta = ROLE_CHOICES.find((r) => r.id === role) ?? ROLE_CHOICES[0]!;
+  const masteryRatio = sealedStations.size / STATIONS.length;
+  const ringCircumference = 2 * Math.PI * 36;
+
+  return (
+    <div
+      ref={rootRef}
+      className={`exp-root ${wipeActive ? 'is-wiping' : ''}`}
+      data-tier={tier}
+      data-act={act}
+      data-chapter={chapter}
+      data-scene={tier === 'T2' ? t2SceneForAct(act) : tier}
+      dir="rtl"
+      lang="ar"
+      onTouchStart={(e) => {
+        swipeStartXRef.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        if (act === 3 || swipeStartXRef.current === null) return;
+        const dx = (e.changedTouches[0]?.clientX ?? 0) - swipeStartXRef.current;
+        swipeStartXRef.current = null;
+        if (dx > 55) advance(); // RTL: swipe right-to-left or drag rightward advances
+        else if (dx < -55) goBack();
+      }}
+    >
+      {tier !== 'T0' && <canvas ref={canvasRef} className="exp-canvas" aria-hidden="true" />}
+      <ScribeCursor enabled={tier === 'T2'} />
+
+      {/* Phase 3 chrome — LoaderView, HeaderMenu RTL, EngravedScrollbar */}
+      {booting && <LoaderView onDone={finishBoot} />}
+      <EngravedScrollbar progress={(chapter + 1) / CHAPTERS.length} sceneLuma={isDark ? 0.12 : 0.92} />
+      <HeaderMenu
+        audioOn={audioOn}
+        audioLevel={audioLevel}
+        onToggleAudio={toggleAudio}
+        onSkip={onExitToDocument}
+        skipLabel={EXPERIENCE_COPY.act0.skip}
+        chapters={CHAPTERS}
+        currentChapter={chapter}
+        onChapter={goToChapter}
+      />
+
+      {/* Thin gold progress rail */}
+      <div className="exp-gold-rail" role="tablist" aria-label="فصول الحكاية">
+        {CHAPTERS.map((c) => (
+          <button
+            key={c.index}
+            type="button"
+            role="tab"
+            aria-selected={chapter === c.index}
+            aria-label={`الفصل ${c.index + 1}: ${c.title}`}
+            title={c.title}
+            className={`exp-rail-dot ${chapter === c.index ? 'is-active' : chapter > c.index ? 'is-done' : ''}`}
+            onClick={() => goToChapter(c.index)}
+          />
+        ))}
+      </div>
+
+      {/* Polite screen-reader live region */}
+      <div className="sr-only" aria-live="polite">
+        {announcement}
+      </div>
+
+      <main id="exp-stage" className="exp-stage">
+        <h1 className="sr-only">أُلارا — تجربة القلم والحبر</h1>
+
+        {/* the story beat: the T0 twin prints this as its illustrated plate */}
+        <div className="exp-chapter-beat" data-twin={tier === 'T0' ? 'T0' : tier}>
+          <span className="exp-chapter-index">الفصل {chapter + 1} / {CHAPTERS.length}</span>
+          <strong>{CHAPTERS[chapter]!.title}</strong>
+          <p>{CHAPTERS[chapter]!.caption}</p>
+          {tier === 'T0' && (
+            <svg className="exp-twin-panel" viewBox="0 0 1000 620" role="img" aria-label={CHAPTERS[chapter]!.title}>
+              <path
+                d={INKED_PANEL_FRAMES[CHAPTERS[chapter]!.panel]!}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={3}
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          )}
+          {tier === 'T0' && beatsForAct(act)[0] && (
+            <T0TwinPanel
+              beat={beatsForAct(act)[0]!}
+              panelIndex={CHAPTERS[chapter]!.panel}
+              showPicker={act === 3}
+            />
+          )}
+        </div>
+        {/* ACT 0 — Opening / Ink gate */}
+        {act === 0 && (
+          <section className="exp-act exp-act-0" aria-label="البداية">
+            <div className="exp-rosette-bg" aria-hidden="true">
+              <svg viewBox="0 0 200 200" width="240" height="240">
+                <path d={ROSETTES.star12} fill="none" stroke="currentColor" strokeWidth="1" />
+                <path d={ROSETTES.octagramInner} fill="none" stroke="currentColor" strokeWidth="0.8" />
+              </svg>
+            </div>
+
+            <div className="exp-wordmark-hero">
+              <svg viewBox="40 -1320 1500 1600" className="exp-calligraphy-svg" role="img" aria-label="أُلارا">
+                <path d={WORDMARK_AR.d} className="exp-calligraphy-path" />
+              </svg>
+            </div>
+
+            <WelcomeGate
+              title={EXPERIENCE_COPY.act0.enterHint}
+              caption="حبر وورق · نظام تشغيل الجامعة"
+              audioPrompt={EXPERIENCE_COPY.act0.audioPrompt}
+              audioYes={EXPERIENCE_COPY.act0.audioYes}
+              audioNo={EXPERIENCE_COPY.act0.audioNo}
+              enterHint={EXPERIENCE_COPY.act0.enterHint}
+              audioPrompted={audioPrompted}
+              onAudio={chooseAudio}
+              onEnter={advance}
+              onSkip={onExitToDocument}
+              skipLabel={EXPERIENCE_COPY.act0.skip}
+            />
+          </section>
+        )}
+
+        {/* ACT I — Chaos to Order */}
+        {act === 1 && (
+          <section className="exp-act exp-act-1" aria-label={EXPERIENCE_COPY.act1.title}>
+            <div className="exp-panel-frame">
+              <svg className="exp-panel-svg" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
+                <path d={INKED_PANEL_FRAMES[0]} fill="none" stroke="currentColor" strokeWidth="3" />
+              </svg>
+
+              <div className={`exp-chaos-grid ${act1Settled ? 'is-settled' : ''}`}>
+                {['مقرّر التحليل', 'موعد البحث', 'مناقشة الفصل', 'تسليم المشروع'].map((item, idx) => (
+                  <div key={item} className={`exp-paper-slip slip-${idx}`}>
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="exp-caption-box">
+                <h2>{EXPERIENCE_COPY.act1.title}</h2>
+                <p>{act1Settled ? EXPERIENCE_COPY.act1.settledCaption : EXPERIENCE_COPY.act1.caption}</p>
+              </div>
+            </div>
+
+            {act1Settled && (
+              <div className="exp-mantra-band" aria-label="شعار المنصّة">
+                {MANTRA_LINES.map((line) => (
+                  <span key={line} className="exp-mantra-line">
+                    {line}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="exp-act-controls">
+              <HoldSelectionButton
+                label={act1Settled ? 'متابعة الحكاية' : EXPERIENCE_COPY.act1.holdHint}
+                onConfirm={advance}
+                onClickStep={advance}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* ACT II — Choose your perspective */}
+        {act === 2 && (
+          <section className="exp-act exp-act-2" aria-label={EXPERIENCE_COPY.act2.title}>
+            <div className="exp-act-head">
+              <h2>{EXPERIENCE_COPY.act2.title}</h2>
+              <p>{EXPERIENCE_COPY.act2.caption}</p>
+            </div>
+
+            <div className="exp-roles-triptych">
+              {ROLE_CHOICES.map((c) => {
+                const selected = role === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`exp-role-field tone-${c.tone} ${selected ? 'is-selected' : ''}`}
+                    aria-pressed={selected}
+                    onClick={() => selectRole(c.id)}
+                  >
+                    <span className="exp-role-title">{c.title}</span>
+                    <span className="exp-role-sub">{c.subtitle}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="exp-act-controls">
+              <button type="button" className="exp-btn-primary" onClick={advance}>
+                ارسم مسارك <Icon icon={ArrowLeft} size={18} />
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* ACT III — Signature Interactive Mastery Path */}
+        {act === 3 && (
+          <section className="exp-act exp-act-3" aria-label={EXPERIENCE_COPY.act3.title}>
+            <div className="exp-act3-top">
+              <div>
+                <h2>{EXPERIENCE_COPY.act3.title}</h2>
+                <p>{EXPERIENCE_COPY.act3.caption}</p>
+                <p className="exp-kb-hint">{EXPERIENCE_COPY.act3.keyboardHint}</p>
+              </div>
+
+              {/* Mastery Ring */}
+              <div className="exp-mastery-ring-wrap" aria-label={`نسبة الإتقان ${Math.round(masteryRatio * 100)}%`}>
+                <svg viewBox="0 0 88 88" width="88" height="88">
+                  <circle cx="44" cy="44" r="36" fill="none" stroke="var(--border)" strokeWidth="4" />
+                  <circle
+                    cx="44"
+                    cy="44"
+                    r="36"
+                    fill="none"
+                    stroke="var(--gold)"
+                    strokeWidth="4.5"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringCircumference * (1 - masteryRatio)}
+                    transform="rotate(-90 44 44)"
+                  />
+                </svg>
+                <span className="exp-ring-count">
+                  {sealedStations.size}/{STATIONS.length}
+                </span>
+              </div>
+            </div>
+
+            <div className="exp-map-frame">
+              <svg
+                className="exp-map-svg"
+                viewBox="0 0 1000 500"
+                onPointerDown={(e) => handleMapPointer(e, 'start')}
+                onPointerMove={(e) => handleMapPointer(e, 'move')}
+                onPointerUp={(e) => handleMapPointer(e, 'end')}
+                onPointerCancel={(e) => handleMapPointer(e, 'end')}
+                role="application"
+                aria-label="خريطة مسار الإتقان ذات العشرين محطة"
+              >
+                {/* Guide path connecting all 20 stations RTL */}
+                <path
+                  d={pointsToSvgPath(STATIONS.map((s) => ({ x: s.x, y: s.y })))}
+                  fill="none"
+                  stroke="var(--border-strong)"
+                  strokeWidth="2"
+                  strokeDasharray="6 6"
+                />
+
+                {/* Visitor's smoothed ink stroke */}
+                {drawnPoints.length > 1 && (
+                  <path
+                    d={pointsToSvgPath(drawnPoints)}
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                )}
+
+                {/* 20 Stations */}
+                {STATIONS.map((st) => {
+                  const sealed = sealedStations.has(st.index);
+                  const focused = focusedStation === st.index;
+                  const seal = STATION_SEALS[st.index]!;
+                  return (
+                    <g
+                      key={st.index}
+                      transform={`translate(${st.x - 20}, ${st.y - 20})`}
+                      className={`exp-station ${sealed ? 'is-sealed' : ''} ${focused ? 'is-focused' : ''}`}
+                      onClick={() => {
+                        setFocusedStation(st.index);
+                        setSealedStations((prev) => new Set(prev).add(st.index));
+                        audioRef.current?.playStationPluck(st.index);
+                        setAnnouncement(`المحطة ${st.index + 1} من 20: ${st.name} — مرحلة ${st.phaseName}`);
+                      }}
+                    >
+                      <svg width="40" height="40" viewBox="0 0 64 64">
+                        <path
+                          d={seal.outer}
+                          fill={sealed ? 'var(--gold)' : 'var(--surface)'}
+                          fillOpacity={sealed ? 0.24 : 0.9}
+                          stroke={sealed ? 'var(--gold)' : 'var(--accent)'}
+                          strokeWidth={focused ? 3 : 1.8}
+                        />
+                        <path d={seal.inner} fill="none" stroke={sealed ? 'var(--gold-ink)' : 'var(--text-muted)'} strokeWidth="1.2" />
+                      </svg>
+                      <text x="20" y="54" textAnchor="middle" className="exp-station-label">
+                        {st.name}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                <text x="935" y="45" className="exp-endpoint-label">
+                  {EXPERIENCE_COPY.act3.startLabel}
+                </text>
+                <text x="65" y="45" className="exp-endpoint-label">
+                  {EXPERIENCE_COPY.act3.endLabel}
+                </text>
+              </svg>
+
+              {/* Phase legend */}
+              <div className="exp-phases-bar">
+                {PHASES.map((p, i) => (
+                  <span key={p} className="exp-phase-chip">
+                    {i + 1}. {p}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Blooms into live mastery matrix once >= 6 stations sealed (or anytime via preview) */}
+            {sealedStations.size >= 6 && (
+              <div className="exp-bloom-matrix" role="region" aria-label="مصفوفة الإتقان التوضيحية">
+                <span className="exp-demo-badge">{EXPERIENCE_COPY.act3.demoLabel}</span>
+                <strong>مصفوفة الإتقان الحيّة — مسار {activeRoleMeta.title}</strong>
+                <p>اكتمال {sealedStations.size} من 20 محطة يفعّل التتبع المباشر عبر المقرّرات.</p>
+              </div>
+            )}
+
+            <div className="exp-act-controls">
+              <button
+                type="button"
+                className="exp-btn-ghost"
+                onClick={() => {
+                  setDrawnPoints([]);
+                  setSealedStations(new Set());
+                  glEngineRef.current?.clear();
+                  c2dEngineRef.current?.clear();
+                }}
+              >
+                <Icon icon={RotateCcw} size={16} /> إعادة الرسم
+              </button>
+              <button type="button" className="exp-btn-primary" onClick={advance}>
+                مجموعة أُلارا <Icon icon={ArrowLeft} size={18} />
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* ACT IV — Collection Plates */}
+        {act === 4 && (
+          <section className="exp-act exp-act-4" aria-label={EXPERIENCE_COPY.act4.title}>
+            <div className="exp-act-head">
+              <h2>{EXPERIENCE_COPY.act4.title}</h2>
+              <p>{EXPERIENCE_COPY.act4.caption}</p>
+            </div>
+
+            <CollectionDemos activePlate={activePlate} onSelectPlate={setActivePlate} />
+
+            <div className="exp-act-controls">
+              <button type="button" className="exp-btn-primary" onClick={advance}>
+                إلى البوابة <Icon icon={ArrowLeft} size={18} />
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* ACT V — The Gate */}
+        {act === 5 && (
+          <section className="exp-act exp-act-5" aria-label={EXPERIENCE_COPY.act5.title}>
+            <div className="exp-vortex-portal">
+              <div className="exp-mantra-band is-lapis">
+                {MANTRA_LINES.map((line) => (
+                  <span key={line} className="exp-mantra-line">
+                    {line}
+                  </span>
+                ))}
+              </div>
+
+              <h2>{EXPERIENCE_COPY.act5.title}</h2>
+              <p>{EXPERIENCE_COPY.act5.caption}</p>
+
+              <div className="exp-gate-actions">
+                <button
+                  type="button"
+                  className="exp-btn-primary exp-btn-lg"
+                  onClick={() => enterPortal(`${ROUTES.authRegister}?role=${role}`)}
+                >
+                  <Icon icon={Sparkles} size={18} /> {activeRoleMeta.ctaLabel}
+                </button>
+                <button type="button" className="exp-btn-ghost" onClick={() => enterPortal(ROUTES.auth)}>
+                  {EXPERIENCE_COPY.act5.login}
+                </button>
+                <button type="button" className="exp-btn-ghost" onClick={onExitToDocument}>
+                  <Icon icon={ArrowRight} size={16} /> تصفّح الدليل الكامل
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}

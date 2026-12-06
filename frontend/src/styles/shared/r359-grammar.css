@@ -225,7 +225,7 @@
      in the unlayered tail (start == the RTL reading edge for both). */
   unicode-bidi: plaintext;
 }
-.sg-kpi-delta[data-tone='signal'] { color: var(--accent); }
+.sg-kpi-delta[data-tone='signal'] { color: var(--accent-ink); } /* r397 F-010: small signal text routes through the text seat (dark #F06B65 5.02:1) — --accent as text read 4.28:1 on the dark cards */
 .sg-kpi-delta[data-tone='positive'] { color: var(--success-ink); }
 .sg-kpi-delta[data-tone='warning'] { color: var(--warning-ink); }
 .sg-kpi-delta[data-tone='danger'] { color: var(--danger-ink); }
@@ -513,7 +513,7 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
   color: var(--text-secondary);
   white-space: nowrap;
 }
-.sg-flag[data-tone='signal'] { color: var(--accent); border-color: var(--accent); }
+.sg-flag[data-tone='signal'] { color: var(--accent-ink); border-color: var(--accent); } /* r397 F-010: text seat --accent-ink (4.28:1 → 5.02:1 dark); the border stays the fill seat */
 .sg-flag[data-tone='positive'] { color: var(--success-ink); border-color: color-mix(in srgb, var(--success) 55%, var(--rule)); }
 .sg-flag[data-tone='danger'] { color: var(--danger-ink); border-color: color-mix(in srgb, var(--danger) 55%, var(--rule)); }
 .sg-flag[data-tone='quiet'] { color: var(--text-faint); }

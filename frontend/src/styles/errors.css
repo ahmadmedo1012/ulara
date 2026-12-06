@@ -81,5 +81,49 @@
       box-shadow: none;
     }
   }
+
+  /* r397-B B-5 — engraved ink plates: the error title rides the app
+     H1 rung (never the display ladder that pushed CTAs below the fold),
+     and the plate keeps its fixed 400:260 ratio inside the .nf seat —
+     title + plate + actions stay inside the fold, CLS-safe. */
+  .nf-shell.nf-sheet .nf-title {
+    font-size: var(--fs-app-h1);
+  }
+  .nf-illustration .ink-plate {
+    inline-size: 100%;
+  }
+}
+
+/* r397-B B-5 — /404 rides PublicShell (unlayered r369), so its title
+   clamp must be unlayered too (the inner.css precedent: unlayered
+   wins over @layer pages without !important). Tokens only. */
+.p369-t5.p369-t5-err .p369-h1 {
+  font-size: var(--fs-app-h1);
+  line-height: var(--lh-tight);
+}
+.p369-t5.p369-t5-err .p369-head {
+  padding-block-start: var(--sp-6);
+  padding-block-end: var(--sp-4);
+}
+.p369-notfound-ill .ink-plate,
+.nf-illustration .ink-plate {
+  inline-size: 100%;
+}
+.nf-illustration {
+  inline-size: clamp(280px, 42vw, 420px);
+}
+.p369-notfound-ill {
+  inline-size: clamp(280px, 42vw, 420px);
+  margin-inline: auto;
+  margin-block-start: var(--sp-8);
+}
+/* the mk-ill wrapper caps at 220px square — error ink plates ride
+   the full .nf / .p369 seat instead (fixed 400:260, CLS-safe). */
+.nf-illustration .mk-ill.mk-ill,
+.p369-notfound-ill .mk-ill.mk-ill {
+  inline-size: 100%;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
 }
 

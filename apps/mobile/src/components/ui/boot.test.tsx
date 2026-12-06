@@ -164,8 +164,8 @@ describe("BootMark — render net (real svg subtree, the Logo pattern)", () => {
 
   it("themes through the live palette: ink U stroke, accent star fill", async () => {
     const { toJSON } = await render(<BootMark size={SEAT} />);
-    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed("#1E1A3C")); // r369 re-key: the light palette ink
-    expect(collectProp(toJSON(), "fill")).toContainEqual(processed("#1E1A3C")); // r369 re-key: the cornerstone rides var(--accent) ≡ the indigo ink (the web's r369 seat collapses the same way)
+    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed("#121212")); // r397: engraved ink
+    expect(collectProp(toJSON(), "fill")).toContainEqual(processed("#C82924")); // r397: the crimson star
   });
 
   it("composes exactly one star path, filled with the accent", async () => {

@@ -19,6 +19,7 @@ import { Illustration } from '../components/illustrations/Illustration';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
+import '../styles/errors.css';
 
 export default function NotFoundPage() {
   usePageTitle('الصفحة غير موجودة');

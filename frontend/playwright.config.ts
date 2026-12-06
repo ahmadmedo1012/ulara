@@ -50,6 +50,42 @@ import { defineConfig, devices } from '@playwright/test';
  * `*.ios.e2e.ts` — the guard keeps that run a no-op instead of a
  * duplicate).
  */
+
+/**
+ * r397 A-1 — software-GL harness ("WebGL2 without a GPU").
+ *
+ * The T2 ink engines need a REAL WebGL2 context. Headless Chromium on a
+ * GPU-less host refuses one unless ANGLE/SwiftShader is asked for explicitly
+ * (Chrome ≥ 137 gates SwiftShader WebGL behind --enable-unsafe-swiftshader),
+ * so the hermetic journey suite pins the documented software path:
+ *
+ *   --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader
+ *   --ignore-gpu-blocklist --enable-webgl (+ --disable-gpu-sandbox)
+ *
+ * This is a HARNESS change, not a weaker assertion: r397-t2-chapters.e2e.ts
+ * asserts a real, live WebGL2 context (no 2d fallback) and a software
+ * renderer, and runs identically on a GPU workstation and in CI. Scoped to
+ * the `e2e` project only — the `pixel` project keeps its pinned CI renderer
+ * (baseline bytes must not move) and the live-stack projects keep theirs.
+ * SwiftShader frame TIMES are not representative of visitor hardware; the
+ * T2 budgets assert CPU-side proxies only (engine/perf.ts states the limits).
+ */
+const SOFTWARE_GL_ARGS = [
+  '--use-gl=angle',
+  '--use-angle=swiftshader',
+  '--enable-unsafe-swiftshader',
+  '--ignore-gpu-blocklist',
+  '--enable-webgl',
+  '--disable-gpu-sandbox',
+];
+
+const E2E_LAUNCH_OPTIONS = {
+  ...(process.env.ULARA_E2E_EXECUTABLE
+    ? { executablePath: process.env.ULARA_E2E_EXECUTABLE }
+    : {}),
+  args: SOFTWARE_GL_ARGS,
+};
+
 export default defineConfig({
   // 45s: the first navigation of each page pays the Vite dev-server
   // cold transform of that route's chunk (CI and local alike); the
@@ -90,6 +126,10 @@ export default defineConfig({
         viewport: { width: 1280, height: 800 },
         colorScheme: 'dark',
         locale: 'ar',
+        // r397 A-1 — the software-GL harness above (overrides the top-level
+        // launchOptions key for this project only, keeping the executable
+        // override AND the SwiftShader args together).
+        launchOptions: E2E_LAUNCH_OPTIONS,
       },
     },
     {

@@ -48,11 +48,11 @@ const BASE_URL = process.env.ULARA_E2E_BASE_URL ?? 'http://localhost:5173';
 /* Evidence frames — the R319 board's owner-screenshot re-shoot mandate. */
 const EVIDENCE_DIR = path.resolve(process.cwd(), '..', 'audits', 'evidence', 'r319-shell');
 const THEMES = ['light', 'dark'] as const;
-/* The theme's own paper ground (tokens.css --bg): light #F2F1EC, dark
- * #262019 — the ONLY grounds the sheet and the dock may paint. */
+/* The theme's own paper ground (tokens.css --bg: r397 canon #F3F1E9 /
+ * #121212) — the ONLY grounds the sheet and the dock may paint. */
 const PAPER: Record<(typeof THEMES)[number], string> = {
-  light: 'rgb(251, 246, 236)',
-  dark: 'rgb(20, 18, 43)',
+  light: 'rgb(243, 241, 233)',
+  dark: 'rgb(18, 18, 18)',
 };
 
 /* ─── WCAG contrast math (real in-page functions, computed values) ─── */
@@ -543,11 +543,11 @@ for (const theme of THEMES) {
       expect(dock.cellSep).toBe('1px');
 
       // active = ink label + 2px accent TOP rule + filled ink icon.
-      // The accent is theme-keyed: the royal #2540D9 on light, the
-      // luminous royal #8AA0FF on dark (tokens.css --accent — the 2026
-      // «Parchment & Royal» takeover).
+      // The accent is theme-keyed: the imperial crimson #C82924 on
+      // light, the luminous crimson #E54842 on dark (tokens.css
+      // --accent — r397 «القرمزي والحبر والورق»).
       expect(dock.active.rule.h).toBe('2px');
-      const ACCENT = theme === 'light' ? 'rgb(30, 26, 60)' : 'rgb(239, 233, 255)'; /* r369 ink */
+      const ACCENT = theme === 'light' ? 'rgb(200, 41, 36)' : 'rgb(229, 72, 66)'; /* canon --accent */
       expect(dock.active.rule.bg).toBe(ACCENT);
       expect(dock.active.iconBg, 'no pill wash on the icon').toBe('rgba(0, 0, 0, 0)');
       expect(R369_RADII).toContain(dock.active.iconRadius as (typeof R369_RADII)[number]);
