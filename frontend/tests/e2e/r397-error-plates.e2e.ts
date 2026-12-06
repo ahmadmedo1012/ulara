@@ -40,7 +40,8 @@ for (const sheet of SHEETS) {
           let value = 0;
           const observer = new PerformanceObserver((list) => {
             for (const entry of list.getEntries()) {
-              if (!(entry as { hadRecentInput?: boolean }).hadRecentInput) value += entry.value;
+              const shift = entry as { hadRecentInput?: boolean; value?: number };
+              if (!shift.hadRecentInput) value += shift.value ?? 0;
             }
           });
           observer.observe({ type: 'layout-shift', buffered: true });

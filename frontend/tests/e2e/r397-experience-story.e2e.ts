@@ -40,7 +40,10 @@ test.describe('r397 — Two Desks story (الطاولتان)', () => {
         new Promise<number>((resolve) => {
           let total = 0;
           new PerformanceObserver((list) => {
-            for (const e of list.getEntries()) if (!e.hadRecentInput) total += e.value;
+            for (const e of list.getEntries()) {
+              const shift = e as { hadRecentInput?: boolean; value?: number };
+              if (!shift.hadRecentInput) total += shift.value ?? 0;
+            }
           }).observe({ type: 'layout-shift', buffered: true });
           setTimeout(() => resolve(+total.toFixed(4)), 1500);
         }),
