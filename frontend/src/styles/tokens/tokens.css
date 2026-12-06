@@ -787,7 +787,7 @@
        surfaces (the brief's «soft coloured shadow»). */
     --shadow-signal: 0 10px 26px -10px color-mix(in srgb, var(--c-yellow-ink) 46%, transparent);
 
-    --glass-bg:    rgba(246,240,228,0.82);   /* Ink & Lapis paper glass */
+    --glass-bg:    rgba(246,240,228,0.82);   /* القرمزي والحبر والورق paper glass */
     --glass-blur:  16px;
     --glass-border: rgba(14,16,32,0.12);
     --glass-bg-strong:   rgba(246,240,228,0.92);
@@ -810,7 +810,7 @@
     --sidebar-item-active-bg:   var(--neutral-150);
     --sidebar-item-active-text: var(--neutral-900);
 
-    --topbar-bg:    rgba(246,240,228,0.88);   /* Ink & Lapis paper chrome glass */
+    --topbar-bg:    rgba(246,240,228,0.88);   /* القرمزي والحبر والورق paper chrome glass */
     --topbar-border:var(--border);
 
     --scrollbar-thumb: rgba(40,40,40,0.16);
@@ -1519,7 +1519,7 @@
    landing/shared.css keeps the dark block's own declarations —
    r306's "exactly one [data-theme=dark] .landing" pin in the sheet
    family still holds. */
-/* ── Ink & Lapis unified landing scope (inherits global tokens) ── */
+/* ── القرمزي والحبر والورق unified landing scope (inherits global tokens) ── */
 .landing {
   --paper: var(--bg);
   --paper-ink: var(--text);

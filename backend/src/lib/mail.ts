@@ -126,9 +126,9 @@ const SHELL_BORDER = '2px solid #121212';
 const GOLD_RULE = '4px solid #C82924';
 
 /**
- * Ink & Lapis RTL email shell: warm paper #F3F1E9, card #EAE6DA,
- * deep ink #121212, lapis primary CTA #C82924 (>= 44px touch target),
- * gold hairline rule #AE9C74. 600px table layout, inline styles only.
+ * القرمزي والحبر والورق RTL email shell: warm paper #F3F1E9, card #EAE6DA,
+ * deep ink #121212, imperial crimson primary CTA #C82924 (>= 44px touch target),
+ * engraved gold hairline rule #AE9C74. 600px table layout, inline styles only.
  */
 export function renderEmailShell(opts: { title: string; bodyHtml: string; ctaLabel?: string; ctaUrl?: string; footerNote?: string; baseUrl?: string }): string {
   const cta =

@@ -34,7 +34,7 @@ export const MARK_STAR = { x: 50.5, y: 14.5, rotate: -10, stroke: 3 } as const;
 /** The mark's construction ink box inside the 64 viewBox (stroke included). */
 export const MARK_INK = { x: 10, y: 3, w: 52, h: 54 } as const;
 
-/** The literal brand colours (light, dark) — Ink & Lapis (r397). */
+/** The literal brand colours (light, dark) — القرمزي والحبر والورق (r397). */
 export const MARK_COLORS = {
   ink: '#121212',
   inkDark: '#F3F1E9',

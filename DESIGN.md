@@ -1,12 +1,12 @@
-# Ulara Design System — «Ink & Lapis» (حبر ولازورد · r397)
+# Ulara Design System — «القرمزي والحبر والورق» (Crimson & Engraved Ink · r397)
 
 > **أُلارا** — منصّة تعليم ذكي مستقلّة عربية-أولًا · the design canon as it ships in code.
 >
 > **The single active authority (r397).** One visual system across the whole product — The Ulara Experience (`/`), the public & auth surfaces, the authenticated shell, every role page family, transactional email, PWA/OG assets, and `apps/mobile`.
 >
 > **Palette (WCAG AA verified in `docs/redesign/r397/CONTRAST.md`):**
-> - **Light ("Paper"):** `paper-0 #F6F0E4`, `paper-1 #EFE7D6`, `paper-2 #E6DCC6`, ink `#0E1020` / `#23263D` / `#51556B` / `#5B5F75`, flat **Lapis** `#1E3FD0` (hover `#1631A8`, deep `#0F2378`), **Gold** hairlines/seals `#C9A24B` (text-safe `#7A5A12`), **Cinnabar** seal `#C23B22` (text-safe `#B2321B`).
-> - **Dark ("Night Ink"):** `night-0 #0B0D1A`, `night-1 #11142A`, `night-2 #181C38`, text `#F1EADB` / `#B8B6C6`, **Lapis** `#6F8DFF` (flat field `#2742C9`), **Gold** `#D8B65A`, **Cinnabar** `#FF6B4F`.
+> - **Light ("Paper"):** ground `#F3F1E9` over white cards, engraved ink `#121212` (16.6:1, AAA), secondary `#5E5649` (6.40:1), hairline `#D8D1C2`, structural `#C6BCA8`, ONE imperial **crimson** signal `#C82924` (5.53:1 on white / 4.89:1 on paper — AA as text and as a fill with white labels), engraved **gold** `#AE9C74` (ornament/icon tier; text-safe achievement gold `#7A5600`), learning tracks sky `#135D94` / mint `#116938` / institution `#7A5600` as the only other text-safe hues.
+> - **Dark ("Night"):** ink ground `#121212`, surfaces `#1D1D1D` → `#2C2C2E`, paper ink `#F3F1E9` (16.6:1), muted `#A9A29A` (7.42:1), crimson brightens to `#EA564F`.
 >
 > **Typography (self-hosted OFL 1.1):** Monumental display `Jomhuria`, Headings `Reem Kufi`, Editorial `Amiri`, UI/Body `IBM Plex Sans Arabic`, Tabular numerals `Geist Mono`. Arabic `letter-spacing: 0`, body line-height >= 1.6.
 >

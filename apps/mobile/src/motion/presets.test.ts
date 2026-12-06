@@ -26,7 +26,7 @@ describe("durations — shared token alignment", () => {
   });
 
   it("keeps the shared values the docs promise (guards the token source too)", () => {
-    // r397 Ink & Lapis: 120/200/320/480/720 + calligraphic curve
+    // r397 القرمزي والحبر والورق: 120/200/320/480/720 + calligraphic curve
     expect(motion.micro).toBe(120);
     expect(motion.fast).toBe(200);
     expect(motion.base).toBe(320);

@@ -1,7 +1,7 @@
 {
   "name": "ulara-ds",
   "version": 3,
-  "$doc": "r397 «Ink & Lapis» (حبر ولازورد) — single source of truth for web + mobile design tokens. Warm paper #F6F0E4 / deep ink #0E1020 / flat lapis #1E3FD0 / gold hairlines #C9A24B / cinnabar seal #C23B22. Night ink counterpart #0B0D1A / #F1EADB / #6F8DFF. Regen: npm run tokens:build. Gate: npm run tokens:check.",
+  "$doc": "r397 «القرمزي والحبر والورق» (Crimson & Engraved Ink) — single source of truth for web + mobile design tokens. Warm paper #F3F1E9 / engraved ink #121212 / imperial crimson #C82924 / engraved gold #AE9C74. Night counterpart #121212 ground, surfaces #1D1D1D → #2C2C2E, paper ink #F3F1E9. Regen: npm run tokens:build. Gate: npm run tokens:check.",
   "color": {
     "brand": {
       "$doc": "r397 brand colours. paper #F3F1E9 · ink #121212 (16.6:1 on paper, AAA) · crimson #C82924 (5.53:1 on white, 4.89:1 on paper — AA as text and as a fill with white labels) · engraved gold #AE9C74 (decorative/icon tier; achievement text routes through #7A5600).",
@@ -344,7 +344,7 @@
     }
   },
   "radius": {
-    "$doc": "Ink & Lapis: crisp cards 14/20, pills 9999.",
+    "$doc": "القرمزي والحبر والورق: crisp cards 14/20, pills 9999.",
     "xs": 8,
     "sm": 10,
     "md": 14,
@@ -355,7 +355,7 @@
     "full": 9999
   },
   "motion": {
-    "$doc": "Ink & Lapis motion: --ease-ink cubic-bezier(.2,.7,.1,1), durations 120/200/320/480/720/1200ms, zero overshoot in app UI.",
+    "$doc": "القرمزي والحبر والورق motion: --ease-ink cubic-bezier(.2,.7,.1,1), durations 120/200/320/480/720/1200ms, zero overshoot in app UI.",
     "micro": 120,
     "fast": 200,
     "base": 320,
