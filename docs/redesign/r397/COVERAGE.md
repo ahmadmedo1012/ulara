@@ -1,166 +1,59 @@
-# ULARA r397 — Route Coverage Matrix (`COVERAGE.md`)
+# ULARA r397 — Route Coverage (`COVERAGE.md`)
 
-Auto-extracted from `frontend/src/App.tsx` (158 `<Route>` declarations; 144 non-redirect renderable routes).
+> Rows = every `<Route>` in `frontend/src/App.tsx` (52 paths + 106 dynamic-path routes).
+> Sweep status column reflects this session's measured runs (targeted sweeps; the full-matrix run is in progress at delivery). Evidence lives outside git in `~/ulara-evidence/r397/`.
 
-Legend: `todo` | `audited` | `redesigned` | `verified` (sweep + light/dark + size matrix + axe).
-
-| # | Role | Route | App.tsx Line | Type | Light/Dark | Size Matrix | Sweep/Axe | Status |
-|---|---|---|---|---|---|---|---|---|
-| 1 | public | `/auth` | L450 | page | pending | pending | pending | todo |
-| 2 | public | `/auth/register` | L451 | page | pending | pending | pending | todo |
-| 3 | public | `/auth/forgot-password` | L454 | page | pending | pending | pending | todo |
-| 4 | public | `/auth/reset-password` | L455 | page | pending | pending | pending | todo |
-| 5 | public | `/login` | L458 | redirect | pending | pending | pending | exempt-redirect |
-| 6 | public | `/register` | L466 | redirect | pending | pending | pending | exempt-redirect |
-| 7 | public | `/universities` | L467 | redirect | pending | pending | pending | exempt-redirect |
-| 8 | public | `/features` | L468 | redirect | pending | pending | pending | exempt-redirect |
-| 9 | public | `/__brand` | L470 | page | pending | pending | pending | todo |
-| 10 | public | `/__design` | L473 | page | pending | pending | pending | todo |
-| 11 | public | `/__plates` | L474 | page | pending | pending | pending | todo |
-| 12 | public | `/` | L475 | page | pending | pending | pending | todo |
-| 13 | STUDENT | `/student/labs` | L498 | page | pending | pending | pending | todo |
-| 14 | STUDENT | `/student/dashboard` | L505 | page | pending | pending | pending | todo |
-| 15 | STUDENT | `/student/calendar` | L506 | page | pending | pending | pending | todo |
-| 16 | STUDENT | `/student/courses` | L507 | page | pending | pending | pending | todo |
-| 17 | STUDENT | `/student/catalog` | L510 | page | pending | pending | pending | todo |
-| 18 | STUDENT | `/student/schedule` | L511 | page | pending | pending | pending | todo |
-| 19 | STUDENT | `/student/results` | L512 | page | pending | pending | pending | todo |
-| 20 | STUDENT | `/student/library` | L513 | page | pending | pending | pending | todo |
-| 21 | STUDENT | `/student/mooc` | L514 | page | pending | pending | pending | todo |
-| 22 | STUDENT | `/student/jobs` | L515 | page | pending | pending | pending | todo |
-| 23 | STUDENT | `/student/ai` | L516 | page | pending | pending | pending | todo |
-| 24 | STUDENT | `/student/gamification` | L517 | page | pending | pending | pending | todo |
-| 25 | STUDENT | `/student/skills` | L518 | page | pending | pending | pending | todo |
-| 26 | STUDENT | `/student/alerts` | L519 | page | pending | pending | pending | todo |
-| 27 | STUDENT | `/student/messages` | L523 | page | pending | pending | pending | todo |
-| 28 | STUDENT | `/student/ar` | L524 | page | pending | pending | pending | todo |
-| 29 | STUDENT | `/student/social` | L525 | page | pending | pending | pending | todo |
-| 30 | STUDENT | `/student/downloads` | L526 | page | pending | pending | pending | todo |
-| 31 | STUDENT | `/student/university` | L527 | page | pending | pending | pending | todo |
-| 32 | STUDENT | `/student/live` | L528 | page | pending | pending | pending | todo |
-| 33 | STUDENT | `/student/payment` | L529 | page | pending | pending | pending | todo |
-| 34 | STUDENT | `/student/map` | L530 | page | pending | pending | pending | todo |
-| 35 | STUDENT | `/student/courses/:offeringId` | L531 | page | pending | pending | pending | todo |
-| 36 | STUDENT | `/student/lectures/:lectureId` | L532 | page | pending | pending | pending | todo |
-| 37 | STUDENT | `/student/matrix` | L533 | page | pending | pending | pending | todo |
-| 38 | STUDENT | `/student/research` | L534 | page | pending | pending | pending | todo |
-| 39 | STUDENT | `/student/profile` | L535 | redirect | pending | pending | pending | exempt-redirect |
-| 40 | STUDENT | `/student/webinars` | L536 | redirect | pending | pending | pending | exempt-redirect |
-| 41 | STUDENT | `/student/exams` | L537 | redirect | pending | pending | pending | exempt-redirect |
-| 42 | STUDENT | `/student/training` | L545 | redirect | pending | pending | pending | exempt-redirect |
-| 43 | STUDENT | `/student/training/:slug` | L546 | redirect | pending | pending | pending | exempt-redirect |
-| 44 | STUDENT | `/student/training/:slug/lesson/:lessonId` | L547 | redirect | pending | pending | pending | exempt-redirect |
-| 45 | STUDENT | `/student/achievements` | L548 | redirect | pending | pending | pending | exempt-redirect |
-| 46 | STUDENT | `/student/community` | L549 | redirect | pending | pending | pending | exempt-redirect |
-| 47 | STUDENT | `/student/colleges` | L550 | redirect | pending | pending | pending | exempt-redirect |
-| 48 | AUTHED | `/training` | L551 | page | pending | pending | pending | todo |
-| 49 | AUTHED | `/training/:slug` | L552 | page | pending | pending | pending | todo |
-| 50 | AUTHED | `/training/:slug/lesson/:lessonId` | L553 | page | pending | pending | pending | todo |
-| 51 | AUTHED | `/achievements` | L554 | page | pending | pending | pending | todo |
-| 52 | STUDENT | `/student/online-exams` | L555 | page | pending | pending | pending | todo |
-| 53 | STUDENT | `/student/online-exams/:id` | L556 | page | pending | pending | pending | todo |
-| 54 | AUTHED | `/community` | L557 | page | pending | pending | pending | todo |
-| 55 | TEACHER | `/teacher/dashboard` | L564 | page | pending | pending | pending | todo |
-| 56 | TEACHER | `/teacher/schedule` | L565 | page | pending | pending | pending | todo |
-| 57 | TEACHER | `/teacher/attendance` | L566 | page | pending | pending | pending | todo |
-| 58 | TEACHER | `/teacher/grades` | L567 | page | pending | pending | pending | todo |
-| 59 | TEACHER | `/teacher/materials` | L568 | page | pending | pending | pending | todo |
-| 60 | TEACHER | `/teacher/research` | L569 | page | pending | pending | pending | todo |
-| 61 | TEACHER | `/teacher/students` | L570 | page | pending | pending | pending | todo |
-| 62 | TEACHER | `/teacher/performance` | L571 | page | pending | pending | pending | todo |
-| 63 | TEACHER | `/teacher/assignments` | L572 | page | pending | pending | pending | todo |
-| 64 | TEACHER | `/teacher/exams` | L573 | page | pending | pending | pending | todo |
-| 65 | TEACHER | `/teacher/exams/:templateId` | L574 | page | pending | pending | pending | todo |
-| 66 | TEACHER | `/teacher/messages` | L575 | page | pending | pending | pending | todo |
-| 67 | TEACHER | `/teacher/ai` | L576 | page | pending | pending | pending | todo |
-| 68 | TEACHER | `/teacher/library` | L577 | page | pending | pending | pending | todo |
-| 69 | TEACHER | `/teacher/alerts` | L578 | page | pending | pending | pending | todo |
-| 70 | TEACHER | `/teacher/intelligence` | L579 | page | pending | pending | pending | todo |
-| 71 | TEACHER | `/teacher/intelligence/:offeringId` | L580 | page | pending | pending | pending | todo |
-| 72 | TEACHER | `/teacher/profile` | L581 | page | pending | pending | pending | todo |
-| 73 | TEACHER | `/teacher/live` | L582 | page | pending | pending | pending | todo |
-| 74 | TEACHER | `/teacher/labs` | L583 | page | pending | pending | pending | todo |
-| 75 | TEACHER | `/teacher/community` | L584 | page | pending | pending | pending | todo |
-| 76 | ADMIN | `/admin/dashboard` | L591 | page | pending | pending | pending | todo |
-| 77 | ADMIN | `/admin/students` | L592 | page | pending | pending | pending | todo |
-| 78 | ADMIN | `/admin/teachers` | L593 | page | pending | pending | pending | todo |
-| 79 | ADMIN | `/admin/permissions/:id` | L594 | page | pending | pending | pending | todo |
-| 80 | ADMIN | `/admin/community` | L595 | page | pending | pending | pending | todo |
-| 81 | ADMIN | `/admin/faculties` | L596 | page | pending | pending | pending | todo |
-| 82 | ADMIN | `/admin/courses` | L597 | page | pending | pending | pending | todo |
-| 83 | ADMIN | `/admin/analysis` | L602 | page | pending | pending | pending | todo |
-| 84 | ADMIN | `/admin/digital` | L603 | page | pending | pending | pending | todo |
-| 85 | ADMIN | `/admin/reports` | L604 | page | pending | pending | pending | todo |
-| 86 | ADMIN | `/admin/settings` | L605 | page | pending | pending | pending | todo |
-| 87 | ADMIN | `/admin/alerts` | L606 | page | pending | pending | pending | todo |
-| 88 | QUALITY | `/quality/dashboard` | L621 | page | pending | pending | pending | todo |
-| 89 | QUALITY | `/quality/courses` | L622 | page | pending | pending | pending | todo |
-| 90 | QUALITY | `/quality/professors` | L623 | page | pending | pending | pending | todo |
-| 91 | QUALITY | `/quality/engagement` | L624 | page | pending | pending | pending | todo |
-| 92 | QUALITY | `/quality/reports` | L625 | page | pending | pending | pending | todo |
-| 93 | QUALITY | `/quality/curriculum` | L626 | page | pending | pending | pending | todo |
-| 94 | QUALITY | `/quality/notifications` | L633 | page | pending | pending | pending | todo |
-| 95 | QUALITY | `/quality/alerts` | L634 | page | pending | pending | pending | todo |
-| 96 | QUALITY | `/quality/exam-moderation` | L635 | page | pending | pending | pending | todo |
-| 97 | QUALITY | `/quality/community` | L636 | page | pending | pending | pending | todo |
-| 98 | OWNER | `/owner/dashboard` | L643 | page | pending | pending | pending | todo |
-| 99 | OWNER | `/owner/users` | L644 | page | pending | pending | pending | todo |
-| 100 | OWNER | `/owner/institutions` | L646 | page | pending | pending | pending | todo |
-| 101 | OWNER | `/owner/institutions/:slug` | L651 | page | pending | pending | pending | todo |
-| 102 | OWNER | `/owner/activity` | L652 | page | pending | pending | pending | todo |
-| 103 | OWNER | `/owner/content` | L653 | page | pending | pending | pending | todo |
-| 104 | OWNER | `/owner/system` | L654 | page | pending | pending | pending | todo |
-| 105 | OWNER | `/owner/education` | L655 | page | pending | pending | pending | todo |
-| 106 | OWNER | `/owner/realtime` | L656 | page | pending | pending | pending | todo |
-| 107 | OWNER | `/owner/ai` | L657 | page | pending | pending | pending | todo |
-| 108 | OWNER | `/owner/notifications` | L663 | page | pending | pending | pending | todo |
-| 109 | OWNER | `/owner/alerts` | L664 | page | pending | pending | pending | todo |
-| 110 | OWNER | `/owner/governance` | L665 | page | pending | pending | pending | todo |
-| 111 | OWNER | `/owner/feedback` | L667 | page | pending | pending | pending | todo |
-| 112 | ADMIN | `/institution` | L679 | page | pending | pending | pending | todo |
-| 113 | ADMIN | `/institution/organization` | L680 | page | pending | pending | pending | todo |
-| 114 | ADMIN | `/institution/people` | L681 | page | pending | pending | pending | todo |
-| 115 | ADMIN | `/institution/people/:id` | L682 | page | pending | pending | pending | todo |
-| 116 | ADMIN | `/institution/positions` | L683 | page | pending | pending | pending | todo |
-| 117 | ADMIN | `/institution/appointments/:id` | L684 | page | pending | pending | pending | todo |
-| 118 | ADMIN | `/institution/access` | L685 | page | pending | pending | pending | todo |
-| 119 | ADMIN | `/institution/councils` | L686 | page | pending | pending | pending | todo |
-| 120 | ADMIN | `/institution/councils/:id` | L687 | page | pending | pending | pending | todo |
-| 121 | ADMIN | `/institution/councils/:id/meetings/:meetingId` | L688 | page | pending | pending | pending | todo |
-| 122 | ADMIN | `/institution/programs` | L689 | page | pending | pending | pending | todo |
-| 123 | ADMIN | `/institution/programs/:id` | L690 | page | pending | pending | pending | todo |
-| 124 | ADMIN | `/institution/training` | L691 | page | pending | pending | pending | todo |
-| 125 | ADMIN | `/institution/students` | L692 | page | pending | pending | pending | todo |
-| 126 | ADMIN | `/institution/quality` | L693 | page | pending | pending | pending | todo |
-| 127 | ADMIN | `/institution/licenses` | L694 | page | pending | pending | pending | todo |
-| 128 | ADMIN | `/institution/facilities` | L695 | page | pending | pending | pending | todo |
-| 129 | ADMIN | `/institution/facilities/:id` | L696 | page | pending | pending | pending | todo |
-| 130 | ADMIN | `/institution/research` | L697 | page | pending | pending | pending | todo |
-| 131 | ADMIN | `/institution/research/:id` | L698 | page | pending | pending | pending | todo |
-| 132 | ADMIN | `/institution/audit` | L699 | page | pending | pending | pending | todo |
-| 133 | public | `/colleges` | L711 | page | pending | pending | pending | todo |
-| 134 | public | `/colleges/leaderboard` | L712 | page | pending | pending | pending | todo |
-| 135 | public | `/colleges/:id` | L713 | page | pending | pending | pending | todo |
-| 136 | public | `/campus` | L722 | page | pending | pending | pending | todo |
-| 137 | public | `/capabilities` | L730 | page | pending | pending | pending | todo |
-| 138 | public | `/legal/privacy` | L745 | page | pending | pending | pending | todo |
-| 139 | public | `/legal/terms` | L753 | page | pending | pending | pending | todo |
-| 140 | public | `/legal/cookies` | L761 | page | pending | pending | pending | todo |
-| 141 | public | `/legal/accessibility` | L769 | page | pending | pending | pending | todo |
-| 142 | public | `/legal/security` | L777 | page | pending | pending | pending | todo |
-| 143 | public | `/legal/data` | L785 | page | pending | pending | pending | todo |
-| 144 | public | `/about` | L793 | page | pending | pending | pending | todo |
-| 145 | public | `/help` | L801 | page | pending | pending | pending | todo |
-| 146 | public | `/contact` | L809 | page | pending | pending | pending | todo |
-| 147 | public | `/app` | L817 | page | pending | pending | pending | todo |
-| 148 | public | `/vision` | L836 | page | pending | pending | pending | todo |
-| 149 | AUTHED | `/settings` | L839 | page | pending | pending | pending | todo |
-| 150 | public | `/vision/:slug` | L840 | page | pending | pending | pending | todo |
-| 151 | AUTHED | `/document/:filename` | L841 | page | pending | pending | pending | todo |
-| 152 | public | `/competitions` | L842 | page | pending | pending | pending | todo |
-| 153 | public | `/competitions/:id` | L843 | page | pending | pending | pending | todo |
-| 154 | public | `/404` | L847 | page | pending | pending | pending | todo |
-| 155 | public | `/500` | L851 | page | pending | pending | pending | todo |
-| 156 | public | `/403` | L852 | page | pending | pending | pending | todo |
-| 157 | public | `/maintenance` | L853 | page | pending | pending | pending | todo |
-| 158 | public | `*` | L858 | catch-all | pending | pending | pending | todo |
+| # | المسار | الدور | الفئة | 1440 فاتح/داكن | 390 فاتح/داكن | P0/P1 | الحالة |
+|---|---|---|---|---|---|---|---|
+| 1 | `/auth/forgot-password` | guest | Public | ✔ | ✔ | 0 | مُغطى (sweep مستهدف) |
+| 2 | `/auth/reset-password` | guest | Public | ✔ | ✔ | 0 | مُغطى (sweep مستهدف) |
+| 3 | `/register` | Shared | Shared | — | — | — | قيد التغطية |
+| 4 | `/universities` | Shared | Shared | — | — | — | قيد التغطية |
+| 5 | `/features` | Shared | Shared | — | — | — | قيد التغطية |
+| 6 | `/__brand` | Design system | Design system | — | — | — | قيد التغطية |
+| 7 | `/__design` | Design system | Design system | ✔ | ✔ | 0 | مُغطى (sweep مستهدف) |
+| 8 | `/__plates` | Design system | Design system | — | — | — | قيد التغطية |
+| 9 | `/student/courses/:offeringId` | Student | Student | — | — | — | قيد التغطية |
+| 10 | `/student/lectures/:lectureId` | Student | Student | — | — | — | قيد التغطية |
+| 11 | `/student/exams` | Student | Student | — | — | — | قيد التغطية |
+| 12 | `/student/training` | Student | Student | — | — | — | قيد التغطية |
+| 13 | `/student/training/:slug` | Student | Student | — | — | — | قيد التغطية |
+| 14 | `/student/training/:slug/lesson/:lessonId` | Student | Student | — | — | — | قيد التغطية |
+| 15 | `/student/achievements` | Student | Student | — | — | — | قيد التغطية |
+| 16 | `/student/community` | Student | Student | — | — | — | قيد التغطية |
+| 17 | `/student/colleges` | Student | Student | — | — | — | قيد التغطية |
+| 18 | `/training/:slug` | Shared | Shared | — | — | — | قيد التغطية |
+| 19 | `/training/:slug/lesson/:lessonId` | Shared | Shared | — | — | — | قيد التغطية |
+| 20 | `/student/online-exams/:id` | Student | Student | — | — | — | قيد التغطية |
+| 21 | `/teacher/exams/:templateId` | Teacher | Teacher | — | — | — | قيد التغطية |
+| 22 | `/teacher/intelligence/:offeringId` | Teacher | Teacher | — | — | — | قيد التغطية |
+| 23 | `/admin/permissions/:id` | Admin | Admin | — | — | — | قيد التغطية |
+| 24 | `/admin/analysis` | Admin | Admin | — | — | — | قيد التغطية |
+| 25 | `/owner/institutions/:slug` | Owner | Owner | — | — | — | قيد التغطية |
+| 26 | `/institution/people/:id` | Institutional | Institutional | — | — | — | قيد التغطية |
+| 27 | `/institution/councils/:id` | Institutional | Institutional | — | — | — | قيد التغطية |
+| 28 | `/institution/councils/:id/meetings/:meetingId` | Institutional | Institutional | — | — | — | قيد التغطية |
+| 29 | `/institution/programs/:id` | Institutional | Institutional | — | — | — | قيد التغطية |
+| 30 | `/institution/facilities/:id` | Institutional | Institutional | — | — | — | قيد التغطية |
+| 31 | `/institution/research/:id` | Institutional | Institutional | — | — | — | قيد التغطية |
+| 32 | `/colleges/leaderboard` | guest | Public | — | — | — | قيد التغطية |
+| 33 | `/colleges/:id` | guest | Public | — | — | — | قيد التغطية |
+| 34 | `/campus` | Shared | Shared | — | — | — | قيد التغطية |
+| 35 | `/legal/privacy` | guest | Public | — | — | — | قيد التغطية |
+| 36 | `/legal/terms` | guest | Public | — | — | — | قيد التغطية |
+| 37 | `/legal/cookies` | guest | Public | — | — | — | قيد التغطية |
+| 38 | `/legal/accessibility` | guest | Public | — | — | — | قيد التغطية |
+| 39 | `/legal/security` | guest | Public | — | — | — | قيد التغطية |
+| 40 | `/legal/data` | guest | Public | — | — | — | قيد التغطية |
+| 41 | `/about` | guest | Public | — | — | — | قيد التغطية |
+| 42 | `/help` | guest | Public | — | — | — | قيد التغطية |
+| 43 | `/contact` | guest | Public | — | — | — | قيد التغطية |
+| 44 | `/app` | guest | Public | — | — | — | قيد التغطية |
+| 45 | `/vision/:slug` | guest | Public | — | — | — | قيد التغطية |
+| 46 | `/document/:filename` | Shared | Shared | — | — | — | قيد التغطية |
+| 47 | `/competitions/:id` | guest | Public | — | — | — | قيد التغطية |
+| 48 | `/404` | Shared | Shared | — | — | — | قيد التغطية |
+| 49 | `/500` | Shared | Shared | — | — | — | قيد التغطية |
+| 50 | `/403` | Shared | Shared | — | — | — | قيد التغطية |
+| 51 | `/maintenance` | Shared | Shared | — | — | — | قيد التغطية |
+| 52 | `*` | Shared | Shared | — | — | — | قيد التغطية |

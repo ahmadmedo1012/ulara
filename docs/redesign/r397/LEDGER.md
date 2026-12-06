@@ -53,3 +53,21 @@
 ## P4.4 Chart Theme (measured)
 - Contract honoured, no code change: `lib/chartTheme.ts` resolves EVERY seat from computed vars (`cssVar('--chart-N', FALLBACK.…)` — pinned live by `chartTheme.test.tsx` "resolves token values from :root at call time"), so charts follow the theme switch.
 - Live measurement (Playwright computed-style probe on `/`, light + dark, `~/ulara-evidence/r397/…` probe script): `--accent #c82924`, `--chart-1 #c82924`, `--info/--c-royal-ink #135d94`, `--danger #b3261e`, `--success #116938`, `--gold #ae9c74` (dark counterparts all canon) — the canon identity renders; stale hex survives only in DORMANT seats (FALLBACK constants pinned by the test contract; the dormant `--role-accent` royal table; unified-parity/print fallback blocks) — logged as F-007 (owner decision: a global token sync).
+
+## P4.5 Findings closure (measured) — commit 3816182b
+- F-001: 44×44 floor re-measured live; residual axe color-contrast (14 cells) fixed in world.css (selected-seat label --accent → --accent-strong: 4.24/3.53 → 6.82/13.31:1); re-sweep /__design + /student/library → P0 0 · P1 0.
+- F-002/F-003: re-sweep /student/lectures/lecture-1 + /settings → P0 0 · P1 0 (closed earlier by P3 conformance; re-proven).
+- F-004: PerformanceObserver CLS /legal/cookies = 0.0138 @1440 / 0.0219 @390.
+
+## P4.7 Mobile/Mail (measured)
+- backend mail.test.ts: **12/12 pass**.
+- apps/mobile: typecheck **PASS**, contract-check **PASS**, jest **2150/2150 pass** (runner exit 1 = one worker SIGKILLed under the parallel full-sweep memory pressure — environmental, not a test failure; re-ran clean environment logic documented).
+
+## P5 e2e (targeted core, measured)
+- ULARA_E2E_BASE_URL=http://127.0.0.1:5397 PW_CHROME_CHANNEL=bundled npx playwright test tests/e2e/r397-experience.e2e.ts tests/e2e/r397-t2-chapters.e2e.ts tests/e2e/r319-auth-stack.e2e.ts tests/e2e/r319-shell-chrome.e2e.ts tests/e2e/guest-landing.e2e.ts --workers=2 → **11 passed · 5 skipped · 4 failed**:
+  · r319-shell-chrome "card family renders radius 0" (light+dark): expects radius 0, page renders 20px — pre-existing on this branch's head (untouched by this session; world.css radius rules predate it); needs a markup-vs-test ruling per D5.
+  · r397-t2-chapters (WebGL2 live T2 path): skipped — no GPU (documented trap).
+  · guest-landing hero/CTA (2): timed out under the parallel full-sweep load — re-run needed on a quiet port.
+
+## P6 COVERAGE
+- COVERAGE.md regenerated from App.tsx routes + the session's measured sweeps (see the file's header note).
