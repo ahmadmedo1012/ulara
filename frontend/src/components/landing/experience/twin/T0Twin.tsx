@@ -30,6 +30,14 @@ export interface TwinPanelProps {
   readonly showPicker?: boolean;
 }
 
+function sceneForBeat(index: number) {
+  if (index <= 7) return 'field';
+  if (index <= 10) return 'thread';
+  if (index <= 14) return 'map';
+  if (index <= 21) return 'plate';
+  return 'door';
+}
+
 export function CharacterPortrait({ beat }: { beat: StoryBeat }) {
   const art = getCharacterArt(beat.character, beat.state);
   if (!art) return null;
@@ -195,7 +203,7 @@ export function T0TwinPanel({ beat, panelIndex, showPicker }: TwinPanelProps) {
   const closeUp = CLOSE_UP_BEATS.has(beat.index);
   return (
     <figure
-      className={`exp-twin-figure${closeUp ? ' is-close-up' : ''}`}
+      className={`exp-twin-figure exp-twin-scene-${sceneForBeat(beat.index)}${closeUp ? ' is-close-up' : ''}`}
       data-beat={beat.index}
       data-role={beat.role}
     >
