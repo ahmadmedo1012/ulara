@@ -38,6 +38,7 @@ import {
   MARK_VIEWBOX,
 } from '../brand/mark';
 import '../styles/shared/brand.css';
+import { EditorialBrandPlate } from '../components/landing/ink/editorial-brand';
 
 /* the grid the construction is judged on: hairlines every 4 units on the
  * 64-unit mark grid; the anchors below are the points the mark is built on. */
@@ -52,6 +53,7 @@ const LABELLED: ReadonlyArray<readonly [number, number, string]> = [
 function ConstructionPlate(): React.JSX.Element {
   return (
     <figure className="r323b-plate">
+      <EditorialBrandPlate />
       <svg
         className="r323b-grid-svg"
         viewBox="0 0 64 64"
