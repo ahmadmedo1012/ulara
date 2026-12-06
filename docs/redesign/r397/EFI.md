@@ -16,6 +16,8 @@
 | Selected-seat AA | computed-style probe + sweep | 4.24:1 → **6.82:1 light / 13.31:1 dark**; re-measured P1 0 |
 | CLS on the legal document | PerformanceObserver | **0.0138 @1440 / 0.0219 @390** (≤ 0.1) |
 | Live identity seats | Playwright computed-style probe | accent/chart-1/danger/success/gold/info all canon in BOTH themes |
+| Full-matrix sweep (the r376 instrument) | `sweep-r2d-final.json`, 1344 cells | **P0 0 · P1 7 · P2 470** — axe **0** (18 closed, F-010), target-24 **0** (16 closed, F-011); residual P1 = cls 7 (4× `/__brand` F-012 + 3× threshold-flaky, non-reproducing) |
+| e2e full battery | Playwright chromium+webkit-iphone | **213 passed / 0 failed / 18 skipped** (round start 175/38/18 — the D1 document layer + F-008 contract reconciliations) |
 
 ## Unevaluated seats («غير مُقيَّس»)
 

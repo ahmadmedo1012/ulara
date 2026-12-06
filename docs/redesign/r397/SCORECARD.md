@@ -5,10 +5,10 @@
 | Bundle: Total JS gz | **880.1 KB** FAIL @ branch head (cap 878) | **≤ 878 (prefer ≤ 874), ceiling not raised** | **872.1 KB / 878 — PASS** (880.1 → 871.6 `4e194623`; re-measured 872.1 at `1d32a6cc` after the origin/main merge + F-007 sync) | pass |
 | Bundle: Entry JS | 46.8 KB (cap 92) | ≤ 92 | **46.4 KB** | pass |
 | Bundle: pdf worker | 93.5 KB (cap 110) | ≤ 110 | **93.5 KB** | pass |
-| `sweep.mjs --matrix=full` P0 | 0 (1344 cells) | **0** | 0 (عينات مستهدفة: 0) — 0 across all targeted sweeps this session (auth 56 cells, /__design + /student/library 22, lectures + /settings 8) | pass (targeted) |
-| `sweep.mjs --matrix=full` P1 | 31 | **0** | 0 (عينات مستهدفة: 0) — 0 across all targeted sweeps this session (see FINDINGS F-001..F-004 closures) | pass (targeted) |
-| `sweep.mjs --matrix=full` P2 | 394 | **≤ 118** | قيد القياس (full-matrix run launched; targeted: auth 4, design+library 12, lectures+settings 2) | open (P2 density is the remaining lever) |
-| F-001..F-007 | open | closed with measured evidence | **F-001..F-004 closed (P4.5)**; **F-006 closed by re-key** (dark --accent-ink #F06B65: 5.02–6.24:1, commit ce514e10); **F-007 closed (round 2)** — role-accent table + print-fallback block + unified-parity royal family + chartTheme FALLBACK all synced to the crimson canon, pinned chartTheme test updated deliberately (`1d32a6cc`) | pass |
+| `sweep.mjs --matrix=full` P0 | 0 (1344 cells) | **0** | **0** (`sweep-r2d-final.json`, 1344 cells, 365s) | pass |
+| `sweep.mjs --matrix=full` P1 | 31 | **0** | **7** (r2d-final; trajectory 42 mid-round → 7: axe 18→**0** F-010 · target-24 16→**0** F-011 · residual cls 7 = 4× `/__brand` F-012 + 3× threshold-flaky authed cells that do not reproduce in the attribution probe) | partial (7 residual cls) |
+| `sweep.mjs --matrix=full` P2 | 394 | **≤ 118** | **470** (crowded 339 · bounced 78 · target-44 39 · fonts 14) — the ≤118 target needs the waves' content-density work (F-005), not a token fix | open |
+| F-001..F-007 | open | closed with measured evidence | **F-001..F-004 closed (P4.5)**; **F-006 closed by re-key** (dark --accent-ink #F06B65: 5.02–6.24:1, commit ce514e10); **F-007 closed (round 2)** (`1d32a6cc`); **F-008 e2e contracts closed** (`0a2150f0`, battery 213/0/18); **F-010 axe family + F-011 tabs closed** (`a22f45e5`/`e71d44df`/`409c2973`); F-012 partial (`8fd83cdd`); F-009/F-005 open | pass |
 | `tokens:check` / `tokens:build` | PASS | PASS | **PASS** (post-rename) | pass |
 | `check-colors --strict` / `check-raw-css --strict` / `check-motion-tokens` | PASS | PASS | **PASS** (post-rename, post world.css fix) | pass |
 | CLS `/legal/cookies` | 0.113 | ≤ 0.1 | **0.0138 @1440 · 0.0219 @390** (PerformanceObserver) | pass |

@@ -1,21 +1,104 @@
 # ULARA r397 — Handoff, Risks & Authorizations (`HANDOFF.md`)
 
-## Critical Safety Finding (P0)
-- **DATABASE_URL Host Isolation Check (§10.4):** The connection string provided at boot resolves to host `ep-icy-mode-b9d573ot-pooler.c-7.eu-central-1.aws.neon.tech` (endpoint `ep-icy-mode-b9d573ot`). Querying Neon project metadata (`patient-sound-66225485`, `ULARA`) shows `ep-icy-mode-b9d573ot` is bound to branch `br-aged-surf-b9ebjpna` (`name: "main"`, `primary: true`, `default: true`).
-- **Action taken:** Per §10.4 and §2.2 ("No writes to production"), `DATABASE_URL` was immediately stripped from `~/.ulara-agent.env`, zero DB commands (migrate/seed/SQL) will be executed against `ep-icy-mode-b9d573ot`, and all local testing/sweeps use the repo's hermetic mock transport (`installMockApi` / `seedSession`) and `development` / isolated environments only. No schema changes are in scope for r397.
+> Round r397 «القرمزي والحبر والورق» (Crimson & Engraved Ink). This file is the
+> lead's handoff to the next session / the integrator. Numbers are MEASURED on
+> the stated tree; re-measure before quoting any of them.
 
-## Environment Notes
-- Local Node runtime is `v26.13.1` (package `engines` declares `>=20 <25`; `npm ci`, `tsc`, `vitest`, `vite build`, and all design gates succeed on Node 26.13.1 with `EBADENGINE` warnings only).
-- `docs/` tracked size at base `aeb444dd` is `99,752 KB` against a `102,400 KB` (100 MiB) ceiling in `scripts/gates/size-gate.sh` (~2.6 MiB headroom). All screenshots, traces, videos, and Lighthouse JSON live strictly outside git in `~/ulara-evidence/r397/`.
+## 1. Identity canon (owner-authorized, brief §0)
 
-## Authorizations Log (§2.1)
-1. **Identity & Tokens (`shared/design-tokens.json`, `tokens.css`, `unified-parity.css`, `verify-parity-export.mjs`):** Re-keyed whole product to القرمزي والحبر والورق (light `#F3F1E9` / `#121212` / `#C82924` / `#AE9C74`; night `#121212` ground, surfaces `#1D1D1D`→`#2C2C2E`), radius `14/20`, motion `--ease-ink` `cubic-bezier(0.2, 0.7, 0.1, 1)` `120/200/320/480/720/1200ms`. Synced parity export + pins (201/201 pass). *(Historical note: P2-IDENTITY first landed under the working name "Ink & Lapis" (`#F6F0E4`/`#0E1020`/`#1E3FD0`); the palette re-key to the crimson/paper canon and the rename to «القرمزي والحبر والورق» both completed on this branch — the $doc seats at `design-tokens.json` are the source of truth.)*
-2. **OFL Self-Hosted Fonts (`frontend/public/fonts/`, `fonts.css`, `index.html`, `assets.test.ts`):** Replaced Baloo Bhaijaan 2 / Readex Pro (18 faces) with Jomhuria + Reem Kufi + Amiri + IBM Plex Sans Arabic + Geist Mono (22 faces, all SIL OFL 1.1). Updated `index.html` preloads (`ibm-plex-sans-arabic-400` + `reem-kufi-700`, 51 KB total <= 120 KB) and `theme-color` metas (`#F6F0E4` / `#0B0D1A`), synced CSP hashes in `backend/src/app.ts` and `vercel.json`, and updated `assets.test.ts` face-count/preload assertions.
+«القرمزي والحبر والورق» — paper `#F3F1E9` · ink `#121212` · crimson `#C82924` ·
+gold `#AE9C74` · night: ground `#121212`, surfaces `#1D1D1D`→`#2C2C2E`, accent
+fill `#E54842`, accent text `#F06B65` (F-006, measured 5.02–6.24:1). OFL
+self-hosted faces: Jomhuria (monumental) / Reem Kufi (headings) / Amiri
+(editorial) / IBM Plex Sans Arabic (UI+body) / Geist Mono (numerals).
+Full re-key rationale + authorizations: `LEDGER.md`.
 
-## P4–P8 Execution Notes (this branch, remote agent session)
-- **D8 decisions taken** (all keep gates green): (1) canon docs beyond the brief's list (DESIGN.md title+palette block, spec/constitution identity hexes, spec/specify) were aligned to the shipped palette — "code beats docs"; (2) P4.2 found no measured defect in scope → documented, no rewrite; (3) chartTheme FALLBACK stays (pinned byte-for-byte by chartTheme.test.tsx — E2E/contract law); stale dormant royal seats logged as F-007 (owner decision); (4) P4.5's F-001 fix went to world.css selected-seat label (world.css is Lead-owned, @layer overrides, token-only).
-- **Environment blockers:** no GPU (T2 chapter e2e skipped — the brief's own trap list), full-matrix sweep was still running at delivery (launched: `SWEEP_BASE_URL=http://127.0.0.1:5397 PW_CHROME_CHANNEL=bundled node docs/redesign/r376/sweep.mjs --matrix=full --out=~/ulara-evidence/r397/sweep-full.json`); mobile jest runner hit a SIGKILL under parallel memory pressure while all 2150 tests themselves passed.
-- **Remaining for a follow-up session:** P2 density (target ≤ 118) needs the full-matrix number + the fonts(14)→bounced(78)→crowded(302) order; Lighthouse quartet; F-006/F-007 owner decisions; P4-BRAND-MAIL-MOB assets (manifest/OG) were out of this brief's scope.
+## 2. What landed on `design/r397-integration` (lead lane)
 
-## Cross-Lane Requests
-*(Agents A and B log any requests for Lead/shared-file edits here.)*
+| commit | what | measured |
+|---|---|---|
+| `17d6c42a` | continuation brief v4 committed (two-desks program) | — |
+| `89f769d7` | `origin/main` merged (web-appearance-total W0–W14, keyboard-dock law) | typecheck PASS · bundle 872.2/878 |
+| `1d32a6cc` | **F-007** dormant pre-crimson seats → canon (role-accent 14 rows, print block, unified-parity, chartTheme FALLBACK + pinned test deliberate) + parity gate repair (200→201/201) | vitest 270 files/3201 PASS · bundle 872.1/878 · parity 201/201 |
+| `c1b0dd5c` `e8cb9104` `766e1020` | docs identity cleanup · `gen-coverage.mjs` (158 path-bearing `<Route>`, the "183" was a grep artifact) · SCORECARD/EFI round-2 | copy-lint 0/0 |
+| `0a2150f0` | **F-008** e2e contract reconciliation (r319 palette/font/accent pins → canon, invariants kept) + FINDINGS/LEDGER | full e2e battery **213 passed / 0 failed / 18 skipped** (round start 175/38/18) |
+| `a22f45e5` `e71d44df` | **F-010** axe contrast family (`--ink`/`--paper` aliases restored at theme roots; signal text → `--accent-ink`) + **F-011** `.inst-tab` 44px floor | axe probe 0/7 cells (was 18 P1) · stylelint-gate green |
+| `8fd83cdd` | **F-012 partial** display faces `font-display: optional` + Jomhuria preload (CLS font-swap family) | `/help` 0.117→0 · `/capabilities` 0.143→0 · `/__brand` 360 0.196→0.011 |
+
+## 3. Sub-agent lanes (the "two desks", brief §3)
+
+- **ember-A** (`deepai/mimo-2.6-pro`, worktree `/home/rh2011/wt/r397-A`, `design/r397/A`):
+  A-1 WebGL2 test harness without GPU + `?seed=&t=` freeze (`46ed83bf`) · A-2
+  articulated character rig (cut-out FK skeleton, procedural secondary motion,
+  `ab885aec`) · A-3 hold/draw ink physics (in flight at handoff).
+- **ember-B** (`deepai/muse-ember` → fell back to `deepai/mimo-2.6-pro` after a
+  provider outage, worktree `/home/rh2011/wt/r397-B`, `design/r397/B`):
+  B-1 parametric character bible + seeded engraved art (seed 20261206) · B-2
+  Two-Desks story, 24 Arabic beats (copy-lint 0/0) · B-3 T0 twin comic strip
+  (CLS 0.0069, axe 0) · B-4 story tests (30 unit + 5 e2e), `c3a584ef` · B-5..B-7
+  (error plates, empty-state ink plates, editorial public pages) in flight.
+- **NOT merged yet**: the A/B branches merge into `design/r397-integration` in
+  waves (P4-ROLL-A / P4-ROLL-B) — merge order in `QUEUE.md`.
+
+## 4. Deliberate contract changes (assertions updated WITH invariants kept)
+
+All recorded in `LEDGER.md` § round-2 blocks. Summary:
+1. `chartTheme.test.tsx` FALLBACK pins (F-007 follow-the-canon).
+2. `verify-parity-export.mjs` dark `--accent-ink` pin `#E54842`→`#F06B65` (repairs `ce514e10`'s unsynced re-key; 201/201).
+3. `tests/ios/ios-contracts.ts` + `r319-shell-states.e2e.ts` PAPER pins → r397 canon (`rgb(243,241,233)` / `rgb(18,18,18)`).
+4. `r319-shell-states` dock active-rule ACCENT pin → canon `--accent` (2px rule invariant kept).
+5. `r319-dashboard-material` chip voice pin `Readex Pro`→`IBM Plex Sans Arabic` (radius/direction/visibility invariants kept).
+6. `tokens.css` role-accent table + print block + `unified-parity.css` (F-007 sync, owner-authorized §0.2.3b).
+
+## 5. Measured state (integration tree, run order)
+
+- typecheck/lint PASS · `tokens:check` PASS · colors/raw-css/motion PASS ·
+  copy-lint `--strict` 427 files 0/0 · zero-trace PASS · CSP hash green ·
+  stylelint-gate ratchet green (warnings 89 tracked vs 75, not enforced).
+- parity `verify-parity-export` **201/201**.
+- frontend vitest **270 files / 3201 tests PASS** · backend mail 12/12.
+- bundle **872.1 KB gz / 878** (entry 46.7/92 · pdf 93.5/110).
+- e2e full battery **213 passed / 0 failed / 18 skipped** (start 175/38/18).
+- sweep r2 (pre-F-010/011): 1344 cells · **P0 0 · P1 42 · P2 470**; the clean
+  post-fix re-run lives in `~/ulara-evidence/r397/sweep-r2c-full.json`.
+
+## 6. Open findings (registry: `FINDINGS.md`)
+
+- **F-005 (P2)**: density & fonts — P2 470 vs the ≤118 target (crowded 337 is
+  the mass; needs the waves' content-density work, not a token fix).
+- **F-009 (P3)**: `r383-check-target.e2e.ts` hardcodes `localhost:5173` (run the
+  battery on 5173; fix belongs to the tests lane).
+- **F-012 (P2 residual)**: `/__brand` 768/1024/dark cells keep a 0.197 shift
+  (source grows at t≈107ms, the optional-window boundary — not the display
+  swap; the 360 fix proves the family). /__brand is the internal diagnostic page.
+
+## 7. Critical Safety Finding (P0, inherited — still binding)
+
+- **DATABASE_URL Host Isolation Check (§10.4):** The connection string at boot
+  resolves to host `ep-icy-mode-b9d573ot-pooler...neon.tech`, which is bound to
+  the production `main` branch of the Neon project. Per §10.4/§2.2, DATABASE_URL
+  stays stripped from `~/.ulara-agent.env`; zero DB commands against it; all
+  testing uses the hermetic mock transport (`installMockApi`/`seedSession`) and
+  isolated environments only. No schema changes in r397 scope.
+
+## 8. Environment notes
+
+- Node v26.13.1 locally (engines declare `>=20 <25`; EBADENGINE warnings only —
+  tsc/vitest/vite/gates all succeed).
+- `docs/` tracked size ~99.7 MB vs the 102.4 MB size-gate ceiling (~2.6 MiB
+  headroom). Evidence (screenshots/traces/sweep JSON) lives OUTSIDE git in
+  `~/ulara-evidence/r397/`.
+- e2e convention: serve the built preview on **5173** (`npx vite preview --port
+  5173 --strictPort`) — `r383-check-target` hardcodes it (F-009). Never rebuild
+  `dist/` while a sweep is running (invalidates the run — learned the hard way).
+
+## 9. How to continue (the next session's first commands)
+
+```bash
+git fetch origin && git checkout design/r397-integration && git pull
+npm install && npm run lint && npm run typecheck
+npm test                      # vitest both sides
+npm --prefix frontend run build && git checkout -- frontend/src/data/apk-release.generated.ts
+# e2e battery on 5173 (see §8); sweep via docs/redesign/r376/sweep.mjs
+# waves: merge design/r397/A then design/r397/B per QUEUE.md P4-ROLL-A/B
+```
