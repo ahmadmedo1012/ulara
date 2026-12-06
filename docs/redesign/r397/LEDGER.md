@@ -49,3 +49,7 @@
   `SWEEP_BASE_URL=http://127.0.0.1:5397 PW_CHROME_CHANNEL=bundled node docs/redesign/r376/sweep.mjs --route=/auth,/auth/register,/auth/forgot-password,/auth/reset-password --out=…/ulara-evidence/r397/sweep-auth.json`
   → **56 cells (4 routes × 7 widths × light/dark): P0 0 · P1 0 · P2 4 (crowded density only — /auth @1024/light densest at 3.21 screens)**. No target-24, no axe, no cls findings — identity/contrast/390px clean in both themes.
 - Funnel 5+5 (5 register CTAs + 5 login affordances): contract asserted by `frontend/tests/e2e/r397-experience.e2e.ts` (11/11) — re-proven at P5's e2e run on this branch; no markup change made in P4.3, so the contract is untouched.
+
+## P4.4 Chart Theme (measured)
+- Contract honoured, no code change: `lib/chartTheme.ts` resolves EVERY seat from computed vars (`cssVar('--chart-N', FALLBACK.…)` — pinned live by `chartTheme.test.tsx` "resolves token values from :root at call time"), so charts follow the theme switch.
+- Live measurement (Playwright computed-style probe on `/`, light + dark, `~/ulara-evidence/r397/…` probe script): `--accent #c82924`, `--chart-1 #c82924`, `--info/--c-royal-ink #135d94`, `--danger #b3261e`, `--success #116938`, `--gold #ae9c74` (dark counterparts all canon) — the canon identity renders; stale hex survives only in DORMANT seats (FALLBACK constants pinned by the test contract; the dormant `--role-accent` royal table; unified-parity/print fallback blocks) — logged as F-007 (owner decision: a global token sync).
