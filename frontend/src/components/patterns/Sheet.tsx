@@ -470,15 +470,20 @@ export function SheetEmpty({
    * the frame register; omitted keeps the pre-r367 framed register
    * verbatim. The scene is atmosphere: alt stays empty (the copy
    * names the state), the flat-shape kit rides the scene's own
-   * grammar. */
-  art?: string;
+   * grammar. r397 B-6: the seat also takes a procedural ink plate
+   * (ReactNode) — the podium raster is retired from the empty seats. */
+  art?: string | ReactNode;
   artAlt?: string;
 }) {
   return (
     <div className="sg-empty">
       {art !== undefined && (
         <div className="sg-empty-art" aria-hidden="true">
-          <DuotoneScene src={art} alt={artAlt ?? ''} variant="strip" />
+          {typeof art === 'string' ? (
+            <DuotoneScene src={art} alt={artAlt ?? ''} variant="strip" />
+          ) : (
+            art
+          )}
         </div>
       )}
       <div className="sg-empty-frame">

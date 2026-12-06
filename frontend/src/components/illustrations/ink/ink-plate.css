@@ -30,3 +30,10 @@
     stroke: CanvasText;
   }
 }
+
+/* r397 B-6 — the empty plates' dotted ghost marks (the slot where the
+   first entry lands / the course-to-be / the results to come). The dash
+   is structural chrome, like the stroke caps above. */
+.ink-plate .ink-ghost {
+  stroke-dasharray: 3 6;
+}
