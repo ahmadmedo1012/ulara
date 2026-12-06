@@ -22,6 +22,8 @@ export function getCharacterArt(kind: string, state: string): CharacterArt | und
 import { PHASES, STATIONS } from '../copy';
 import { STORY_BEATS, STORY_DEMO_LABEL, type StoryBeat } from '../story';
 
+const CLOSE_UP_BEATS = new Set([2, 3, 7, 23]);
+
 export interface TwinPanelProps {
   readonly beat: StoryBeat;
   readonly panelIndex: number;
@@ -32,31 +34,78 @@ export function CharacterPortrait({ beat }: { beat: StoryBeat }) {
   const art = getCharacterArt(beat.character, beat.state);
   if (!art) return null;
   const hullInk = beat.index === 23 ? 'var(--accent)' : 'var(--ink)';
+  const isCloseUp = beat.index === 2 || beat.index === 3;
+  const postureLean = (1 - art.posture) * 7;
   return (
-    <g className="exp-twin-art">
-      <g transform="translate(60 20) scale(0.72)">
-        <defs>
-          <clipPath id={`exp-twin-silhouette-${beat.index}`}>
-            <path d={art.hull} />
-          </clipPath>
-        </defs>
-        <path d={art.hull} fill={hullInk} stroke={hullInk} strokeWidth={3} />
-        <path
-          d={art.hull}
-          fill={`url(#exp-print-etch-${beat.index})`}
-          clipPath={`url(#exp-twin-silhouette-${beat.index})`}
-          opacity={0.35}
-        />
-        {art.props.map((p, i) => (
-          <path key={i} d={p} fill="none" stroke="var(--ink)" strokeWidth={3} />
-        ))}
-      </g>
-      <g transform="translate(640 40) scale(1.05)">
-        <ellipse cx="128" cy="145" rx="76" ry="84" fill="var(--paper)" stroke="var(--ink)" strokeWidth={4} />
-        <path d={art.face.brows} fill="none" stroke="var(--ink)" strokeWidth={4} />
-        <path d={art.face.eyes} fill="none" stroke="var(--ink)" strokeWidth={4} />
-        <path d={art.face.mouth} fill="none" stroke="var(--ink)" strokeWidth={4} />
-        <path d={art.face.hatch} fill="none" stroke="var(--ink)" strokeWidth={3} />
+    <g className={`exp-twin-art exp-twin-art--${beat.character}`}>
+      <g transform={isCloseUp ? 'translate(18 -8) scale(1)' : 'translate(60 20) scale(0.72)'}>
+        <g transform={`rotate(${postureLean} 256 320)`}>
+          <defs>
+            <clipPath id={`exp-twin-silhouette-${beat.index}`}>
+              <path d={art.hull} />
+            </clipPath>
+          </defs>
+          <path d={art.hull} fill={hullInk} stroke={hullInk} strokeWidth={3} />
+          <path
+            d={art.hull}
+            fill={`url(#exp-print-etch-${beat.index})`}
+            clipPath={`url(#exp-twin-silhouette-${beat.index})`}
+            opacity={0.34}
+          />
+          <path
+            d={
+              beat.character === 'student'
+                ? 'M196 181L232 225L192 498'
+                : beat.character === 'professor'
+                  ? 'M208 172L256 244L304 172M256 244V548'
+                  : 'M196 170L256 225L316 170M256 225V548'
+            }
+            fill="none"
+            stroke="var(--paper)"
+            strokeWidth={7}
+            opacity={0.62}
+          />
+          <g className="exp-twin-props">
+            {art.props.map((p, i) => {
+              const isSuperseded =
+                beat.character === 'dean' || (beat.character === 'professor' && i === 0);
+              if (isSuperseded) return null;
+              return (
+                <path
+                  key={i}
+                  d={p}
+                  fill={p.trimEnd().endsWith('Z') ? 'var(--paper)' : 'none'}
+                  stroke="var(--ink)"
+                  strokeWidth={5}
+                />
+              );
+            })}
+            {beat.character === 'professor' ? (
+              <g>
+                <path d="M250 424h130v94H250Z" fill="var(--paper)" stroke="var(--ink)" strokeWidth={6} />
+                <path d="M266 442h96m-96 17h78m-78 17h86" fill="none" stroke="var(--ink)" strokeWidth={5} />
+                <path d="M263 426v90" fill="none" stroke="var(--ink)" strokeWidth={4} />
+              </g>
+            ) : null}
+            {beat.character === 'dean' ? (
+              <g>
+                <path d="M176 490h160V354H176Z" fill="var(--paper)" stroke="var(--ink)" strokeWidth={6} />
+                <path d="M192 474V370h128v104Z" fill="none" stroke="var(--ink)" strokeWidth={4} />
+                <path d="M214 404h84m-84 18h68m-68 18h78" fill="none" stroke="var(--ink)" strokeWidth={4} />
+              </g>
+            ) : null}
+          </g>
+          <ellipse cx="256" cy="123" rx="70" ry="80" fill="var(--paper)" stroke="var(--ink)" strokeWidth={7} />
+          <g
+            className="exp-twin-face"
+            transform={`translate(176 34) scale(0.62) rotate(${art.face.tiltDeg} 128 128)`}
+          >
+            <path d={art.face.brows} fill="none" stroke="var(--ink)" strokeWidth={4} />
+            <path d={art.face.eyes} fill="none" stroke="var(--ink)" strokeWidth={4} />
+            <path d={art.face.mouth} fill="none" stroke="var(--ink)" strokeWidth={4} />
+            <path d={art.face.hatch} fill="none" stroke="var(--ink)" strokeWidth={3} />
+          </g>
+        </g>
       </g>
     </g>
   );
@@ -143,8 +192,13 @@ export function TwinStationPicker() {
 }
 
 export function T0TwinPanel({ beat, panelIndex, showPicker }: TwinPanelProps) {
+  const closeUp = CLOSE_UP_BEATS.has(beat.index);
   return (
-    <figure className="exp-twin-figure" data-beat={beat.index} data-role={beat.role}>
+    <figure
+      className={`exp-twin-figure${closeUp ? ' is-close-up' : ''}`}
+      data-beat={beat.index}
+      data-role={beat.role}
+    >
       <svg
         className="exp-twin-plate"
         viewBox="0 0 1000 620"
@@ -156,7 +210,7 @@ export function T0TwinPanel({ beat, panelIndex, showPicker }: TwinPanelProps) {
           beatIndex={beat.index}
           framePath={INKED_PANEL_FRAMES[panelIndex % INKED_PANEL_FRAMES.length]!}
         />
-        {beat.index !== 7 ? <CharacterPortrait beat={beat} /> : null}
+        {beat.index !== 7 && beat.index !== 23 ? <CharacterPortrait beat={beat} /> : null}
       </svg>
       <figcaption className="exp-twin-caption">
         <span className="exp-twin-title">{beat.title}</span>

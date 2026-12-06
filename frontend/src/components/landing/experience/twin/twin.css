@@ -29,9 +29,24 @@
   color: var(--ink);
 }
 
+.exp-twin-face {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.exp-twin-props {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.exp-twin-figure[data-beat='7'] .exp-twin-mantra {
+  font-size: calc(var(--fs-display-xl) * 2.25);
+}
+
 .exp-twin-mantra {
   font-family: var(--font-monumental);
   font-size: calc(var(--fs-display-xl) + var(--fs-display-xl));
+  letter-spacing: 0;
 }
 
 .exp-twin-caption {

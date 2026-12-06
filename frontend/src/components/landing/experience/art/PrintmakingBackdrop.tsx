@@ -11,14 +11,14 @@ export function PrintmakingBackdrop({ beatIndex, framePath }: PrintmakingBackdro
   return (
     <g aria-hidden="true">
       <defs>
-        <pattern id={hatchId} width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <path d="M0 0V16" stroke="var(--ink)" strokeWidth={3} />
+        <pattern id={hatchId} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 0V12" stroke="var(--paper)" strokeWidth={2} />
         </pattern>
         <pattern id={etchId} width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <path d="M0 0V16" stroke="var(--paper)" strokeWidth={3} />
         </pattern>
-        <pattern id={dotsId} width="18" height="18" patternUnits="userSpaceOnUse">
-          <circle cx="4" cy="4" r="2.5" fill="var(--ink)" />
+        <pattern id={dotsId} width="16" height="16" patternUnits="userSpaceOnUse">
+          <circle cx="4" cy="4" r="2.75" fill="var(--ink)" />
         </pattern>
       </defs>
 
@@ -26,7 +26,7 @@ export function PrintmakingBackdrop({ beatIndex, framePath }: PrintmakingBackdro
       {beatIndex === 2 ? (
         <g>
           <path d="M0 0H260V620H0Z" fill="var(--accent)" />
-          <path d="M260 0H1000V620H260Z" fill={`url(#${dotsId})`} opacity={0.14} />
+          <path d="M260 0H1000V620H260Z" fill={`url(#${dotsId})`} opacity={0.2} />
           <path
             d="M300 520C430 410 335 355 520 300S650 215 765 152"
             fill="none"
@@ -50,7 +50,7 @@ export function PrintmakingBackdrop({ beatIndex, framePath }: PrintmakingBackdro
       {beatIndex === 7 ? (
         <g>
           <rect width="1000" height="620" fill="var(--accent)" />
-          <path d="M0 0H1000V620H0Z" fill={`url(#${hatchId})`} opacity={0.2} />
+          <path d="M0 0H1000V620H0Z" fill={`url(#${hatchId})`} opacity={0.26} />
           <g className="exp-twin-mantra" direction="rtl" textAnchor="middle" fill="var(--accent-fg)">
             <text x="500" y="185">أقرأ بعمق</text>
             <text x="500" y="360">أمارس بدقّة</text>
@@ -62,9 +62,9 @@ export function PrintmakingBackdrop({ beatIndex, framePath }: PrintmakingBackdro
       {beatIndex === 23 ? (
         <g>
           <rect width="1000" height="620" fill="var(--ink)" />
-          <path d="M0 0H1000V620H0Z" fill={`url(#${hatchId})`} opacity={0.12} />
-          <path d="M310 620V284a190 190 0 0 1 380 0v336Z" fill="var(--paper)" />
-          <path d="M374 620V300a126 126 0 0 1 252 0v320Z" fill="var(--accent)" />
+          <path d="M0 0H1000V620H0Z" fill={`url(#${hatchId})`} opacity={0.2} />
+          <path d="M200 620V284a300 300 0 0 1 600 0v336Z" fill="var(--paper)" />
+          <path d="M280 620V300a220 220 0 0 1 440 0v320Z" fill="var(--accent)" />
           <path d="M458 620V338a42 42 0 0 1 84 0v282Z" fill="var(--paper)" />
           <path d="M0 550H310v70H0Zm690 0h310v70H690Z" fill="var(--gold)" />
           <path d="M100 494h205v24H100Zm590 0h205v24H690Z" fill="var(--paper)" />
@@ -75,7 +75,7 @@ export function PrintmakingBackdrop({ beatIndex, framePath }: PrintmakingBackdro
       {beatIndex !== 2 && beatIndex !== 7 && beatIndex !== 23 ? (
         <g>
           <path d="M0 0H214V620H0Z" fill="var(--accent)" />
-          <path d="M214 0H1000V620H214Z" fill={`url(#${dotsId})`} opacity={0.12} />
+          <path d="M214 0H1000V620H214Z" fill={`url(#${dotsId})`} opacity={0.17} />
         </g>
       ) : null}
 
