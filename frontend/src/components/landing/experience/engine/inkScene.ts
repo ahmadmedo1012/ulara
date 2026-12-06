@@ -29,6 +29,8 @@ interface MeshEntry {
 
 export interface InkSceneState {
   readonly role: ExperienceRole;
+  /** 0..17 — the story chapter; drives per-beat scene variation */
+  readonly chapter: number;
   readonly act: number;
   readonly holdProgress: number;
   readonly scrollY: number;
@@ -226,8 +228,8 @@ export class InkScene {
     this.drawScreen('antiGravityFloor', (p) => {
       this.vec3(p, 'uTrack', track);
       this.vec3(p, 'uInk', this.palette.ink);
-      this.float(p, 'uTime', timeSec);
-      this.float(p, 'uTile', 18);
+      this.float(p, 'uTime', timeSec + (state.chapter % 3) * 0.4);
+      this.float(p, 'uTile', 18 + (state.chapter % 5) * 2);
     });
     if (state.act <= 1) {
       this.drawScreen('portal', (p) => {

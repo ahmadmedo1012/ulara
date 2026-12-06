@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Volume2, VolumeX, ArrowLeft, ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
 import { Icon } from '../../Icon';
-import { Logo } from '../../../brand';
 import { WORDMARK_AR } from '../../../brand/wordmark.generated';
-import { ThemeToggle } from '../../layout/ThemeToggle';
 import { ROUTES } from '../../../lib/routes';
 import { useThemeStore } from '../../../stores/theme.store';
 import { detectInitialTier, LiveTierMonitor } from './engine/tierDetector';
@@ -16,6 +14,12 @@ import { loadInkTextures } from './engine/textures';
 import { readInkPalette } from './engine/palette';
 import { pointsToSvgPath } from './engine/spline';
 import { InkAudioEngine } from './audio/inkAudio';
+import { HeaderMenu } from './chrome/HeaderMenu';
+import { WelcomeGate } from './chrome/WelcomeGate';
+import { HoldSelectionButton } from './chrome/HoldSelectionButton';
+import { EngravedScrollbar } from './chrome/EngravedScrollbar';
+import { LoaderView } from './chrome/LoaderView';
+import { CHAPTERS, firstChapterOfAct } from './chapters';
 import { INKED_PANEL_FRAMES, ROSETTES, STATION_SEALS } from './art/generated-art';
 import { EXPERIENCE_COPY, MANTRA_LINES, PHASES, ROLE_CHOICES, STATIONS } from './copy';
 import { CollectionDemos } from './CollectionDemos';
@@ -37,6 +41,8 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
 
   const [tier, setTier] = useState<ExperienceTier>(() => detectInitialTier());
   const [act, setAct] = useState<ExperienceAct>(0);
+  const [chapter, setChapter] = useState(0);
+  const [booting, setBooting] = useState(true);
   const [act1Settled, setAct1Settled] = useState(false);
   const [role, setRole] = useState<ExperienceRole>(() => {
     try {
@@ -47,7 +53,6 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
   });
   const [audioOn, setAudioOn] = useState(false);
   const [audioPrompted, setAudioPrompted] = useState(false);
-  const [holdProgress, setHoldProgress] = useState(0);
   const [drawnPoints, setDrawnPoints] = useState<Point2D[]>([]);
   const [sealedStations, setSealedStations] = useState<Set<number>>(() => new Set());
   const [focusedStation, setFocusedStation] = useState(0);
@@ -57,10 +62,10 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   /** live values the scene reads each frame (no engine rebuild on change) */
-  const sceneStateRef = useRef({ role, holdProgress, scrollY: 0 });
+  const sceneStateRef = useRef({ role, scrollY: 0, chapter });
   sceneStateRef.current = {
     role,
-    holdProgress,
+    chapter,
     scrollY: typeof window === 'undefined' ? 0 : window.scrollY,
   };
   const glEngineRef = useRef<InkEngineWebGL2 | null>(null);
@@ -68,7 +73,6 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
   const audioRef = useRef<InkAudioEngine | null>(null);
   const drawingRef = useRef(false);
   const lastDrawPtRef = useRef<Point2D | null>(null);
-  const holdTimerRef = useRef<number | null>(null);
   const swipeStartXRef = useRef<number | null>(null);
 
   // Audio engine lifecycle (muted by default)
@@ -86,6 +90,8 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
     setAudioOn(next);
     setAudioPrompted(true);
   }, []);
+
+  const finishBoot = useCallback(() => setBooting(false), []);
 
   const chooseAudio = useCallback((yes: boolean) => {
     setAudioPrompted(true);
@@ -163,7 +169,8 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         sceneEng.stepAndRender(tSec, {
           role: live.role,
           act,
-          holdProgress: live.holdProgress,
+          chapter: live.chapter,
+          holdProgress: 0,
           scrollY: Math.min(1, live.scrollY / Math.max(1, document.documentElement.scrollHeight)),
           delta: 0,
           velocity: [0, 0],
@@ -193,18 +200,29 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
   const advance = useCallback(() => {
     if (act === 1 && !act1Settled) {
       setAct1Settled(true);
+      setChapter(4); // «استقرار» — the settled beat of act I
       setAnnouncement('استقرّت الأوراق في مسار واضح');
       return;
     }
-    setAct((prev) => {
-      const next = Math.min(5, prev + 1) as ExperienceAct;
-      audioRef.current?.playActTransition(next);
-      return next;
-    });
+    const next = Math.min(5, act + 1) as ExperienceAct;
+    setAct(next);
+    setChapter(firstChapterOfAct(next).index);
+    audioRef.current?.playActTransition(next);
   }, [act, act1Settled]);
 
   const goBack = useCallback(() => {
-    setAct((prev) => Math.max(0, prev - 1) as ExperienceAct);
+    const next = Math.max(0, act - 1) as ExperienceAct;
+    setAct(next);
+    setChapter(firstChapterOfAct(next).index);
+  }, [act]);
+
+  /** jump from the rail or the header menu: the chapter owns its act */
+  const goToChapter = useCallback((index: number) => {
+    const target = CHAPTERS[index];
+    if (!target) return;
+    setChapter(index);
+    setAct(target.act);
+    setAnnouncement(`الفصل ${index + 1} من ${CHAPTERS.length}: ${target.title}`);
   }, []);
 
   // Keyboard intent parity (RTL: ArrowLeft advances, ArrowRight goes back)
@@ -282,30 +300,6 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
     }, 4000);
     return () => window.clearTimeout(t);
   }, [act, sealedStations.size, tier]);
-
-  // Press-and-hold (>= 450ms) radial progress
-  const startHold = useCallback(() => {
-    if (holdTimerRef.current) window.clearInterval(holdTimerRef.current);
-    const t0 = performance.now();
-    holdTimerRef.current = window.setInterval(() => {
-      const p = Math.min(1, (performance.now() - t0) / 450);
-      setHoldProgress(p);
-      if (p >= 1) {
-        if (holdTimerRef.current) window.clearInterval(holdTimerRef.current);
-        holdTimerRef.current = null;
-        setHoldProgress(0);
-        advance();
-      }
-    }, 16);
-  }, [advance]);
-
-  const cancelHold = useCallback(() => {
-    if (holdTimerRef.current) {
-      window.clearInterval(holdTimerRef.current);
-      holdTimerRef.current = null;
-    }
-    setHoldProgress(0);
-  }, []);
 
   // Act III interactive path drawing on SVG map + ink canvas splatting
   const handleMapPointer = useCallback(
@@ -414,51 +408,31 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       {tier !== 'T0' && <canvas ref={canvasRef} className="exp-canvas" aria-hidden="true" />}
       <ScribeCursor enabled={tier === 'T2'} />
 
-      {/* Persistent slim header with permanent "ابدأ" CTA */}
-      <header className="exp-header">
-        <div className="exp-header-start">
-          <a href="#exp-stage" className="exp-skip-link" onClick={onExitToDocument}>
-            تخطَّ إلى المحتوى
-          </a>
-          <Link to={ROUTES.root} className="exp-brand" aria-label="أُلارا — الرئيسية">
-            <Logo variant="lockup" size={28} />
-          </Link>
-        </div>
-
-        <nav className="exp-header-actions" aria-label="التنقّل السريع">
-          <button
-            type="button"
-            className="exp-icon-btn"
-            onClick={toggleAudio}
-            aria-label={audioOn ? 'كتم الصوت' : 'تشغيل الصوت'}
-            aria-pressed={audioOn}
-          >
-            <Icon icon={audioOn ? Volume2 : VolumeX} size={18} />
-          </button>
-          <ThemeToggle />
-          <button type="button" className="exp-btn-ghost" onClick={onExitToDocument}>
-            {EXPERIENCE_COPY.act0.skip}
-          </button>
-          <Link to={ROUTES.auth} className="exp-btn-ghost">
-            دخول
-          </Link>
-          <Link to={ROUTES.authRegister} className="exp-btn-primary">
-            ابدأ
-          </Link>
-        </nav>
-      </header>
+      {/* Phase 3 chrome — LoaderView, HeaderMenu RTL, EngravedScrollbar */}
+      {booting && <LoaderView onDone={finishBoot} />}
+      <EngravedScrollbar progress={(chapter + 1) / CHAPTERS.length} sceneLuma={isDark ? 0.12 : 0.92} />
+      <HeaderMenu
+        audioOn={audioOn}
+        onToggleAudio={toggleAudio}
+        onSkip={onExitToDocument}
+        skipLabel={EXPERIENCE_COPY.act0.skip}
+        chapters={CHAPTERS}
+        currentChapter={chapter}
+        onChapter={goToChapter}
+      />
 
       {/* Thin gold progress rail */}
-      <div className="exp-gold-rail" role="tablist" aria-label="فصول التجربة">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
+      <div className="exp-gold-rail" role="tablist" aria-label="فصول الحكاية">
+        {CHAPTERS.map((c) => (
           <button
-            key={i}
+            key={c.index}
             type="button"
             role="tab"
-            aria-selected={act === i}
-            aria-label={`الفصل ${i}`}
-            className={`exp-rail-dot ${act === i ? 'is-active' : act > i ? 'is-done' : ''}`}
-            onClick={() => setAct(i as ExperienceAct)}
+            aria-selected={chapter === c.index}
+            aria-label={`الفصل ${c.index + 1}: ${c.title}`}
+            title={c.title}
+            className={`exp-rail-dot ${chapter === c.index ? 'is-active' : chapter > c.index ? 'is-done' : ''}`}
+            onClick={() => goToChapter(c.index)}
           />
         ))}
       </div>
@@ -470,6 +444,24 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
 
       <main id="exp-stage" className="exp-stage">
         <h1 className="sr-only">أُلارا — تجربة القلم والحبر</h1>
+
+        {/* the story beat: the T0 twin prints this as its illustrated plate */}
+        <div className="exp-chapter-beat" data-twin={tier === 'T0' ? 'T0' : tier}>
+          <span className="exp-chapter-index">الفصل {chapter + 1} / {CHAPTERS.length}</span>
+          <strong>{CHAPTERS[chapter]!.title}</strong>
+          <p>{CHAPTERS[chapter]!.caption}</p>
+          {tier === 'T0' && (
+            <svg className="exp-twin-panel" viewBox="0 0 1000 620" role="img" aria-label={CHAPTERS[chapter]!.title}>
+              <path
+                d={INKED_PANEL_FRAMES[CHAPTERS[chapter]!.panel]!}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={3}
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          )}
+        </div>
         {/* ACT 0 — Opening / Ink gate */}
         {act === 0 && (
           <section className="exp-act exp-act-0" aria-label="البداية">
@@ -486,23 +478,19 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
               </svg>
             </div>
 
-            <p className="exp-kicker">حبر ولازورد · نظام تشغيل الجامعة</p>
-
-            {!audioPrompted ? (
-              <div className="exp-audio-gate" role="group" aria-label={EXPERIENCE_COPY.act0.audioPrompt}>
-                <span>{EXPERIENCE_COPY.act0.audioPrompt}</span>
-                <button type="button" className="exp-btn-primary" onClick={() => chooseAudio(true)}>
-                  {EXPERIENCE_COPY.act0.audioYes}
-                </button>
-                <button type="button" className="exp-btn-ghost" onClick={() => chooseAudio(false)}>
-                  {EXPERIENCE_COPY.act0.audioNo}
-                </button>
-              </div>
-            ) : (
-              <button type="button" className="exp-btn-primary" onClick={advance}>
-                {EXPERIENCE_COPY.act0.enterHint}
-              </button>
-            )}
+            <WelcomeGate
+              title={EXPERIENCE_COPY.act0.enterHint}
+              caption="حبر وورق · نظام تشغيل الجامعة"
+              audioPrompt={EXPERIENCE_COPY.act0.audioPrompt}
+              audioYes={EXPERIENCE_COPY.act0.audioYes}
+              audioNo={EXPERIENCE_COPY.act0.audioNo}
+              enterHint={EXPERIENCE_COPY.act0.enterHint}
+              audioPrompted={audioPrompted}
+              onAudio={chooseAudio}
+              onEnter={advance}
+              onSkip={onExitToDocument}
+              skipLabel={EXPERIENCE_COPY.act0.skip}
+            />
           </section>
         )}
 
@@ -539,29 +527,11 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
             )}
 
             <div className="exp-act-controls">
-              <button
-                type="button"
-                className="exp-hold-btn"
-                onPointerDown={startHold}
-                onPointerUp={cancelHold}
-                onPointerLeave={cancelHold}
-                onClick={advance}
-              >
-                <svg className="exp-hold-ring" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
-                  <circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
-                  <circle
-                    cx="22"
-                    cy="22"
-                    r="18"
-                    fill="none"
-                    stroke="var(--gold)"
-                    strokeWidth="2.5"
-                    strokeDasharray={113.1}
-                    strokeDashoffset={113.1 * (1 - holdProgress)}
-                  />
-                </svg>
-                <span>{act1Settled ? 'متابعة الحكاية' : EXPERIENCE_COPY.act1.holdHint}</span>
-              </button>
+              <HoldSelectionButton
+                label={act1Settled ? 'متابعة الحكاية' : EXPERIENCE_COPY.act1.holdHint}
+                onConfirm={advance}
+                onClickStep={advance}
+              />
             </div>
           </section>
         )}

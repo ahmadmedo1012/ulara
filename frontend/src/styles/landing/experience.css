@@ -562,3 +562,321 @@
     gap: var(--sp-3);
   }
 }
+
+/* ── Phase 3 chrome: LoaderView · HeaderMenu · WelcomeGate · HoldSelection
+      · PerlinBorder · EngravedScrollbar · chapter beat ───────────────── */
+@layer pages {
+  .exp-perlin {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .exp-perlin path {
+    stroke: var(--ink-stroke);
+  }
+
+  .exp-loader {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-toast);
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    pointer-events: none;
+    transition: opacity var(--t-fast) var(--ease-ink);
+  }
+
+  .exp-loader.is-leaving {
+    opacity: 0;
+  }
+
+  .exp-loader-plate {
+    position: relative;
+    inline-size: clamp(240px, 60vw, 480px);
+    padding: var(--sp-6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+
+  .exp-loader-word {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .exp-loader-bar {
+    display: block;
+    inline-size: 100%;
+    block-size: 22px;
+    background: var(--ink);
+    overflow: hidden;
+  }
+
+  .exp-loader-bar i {
+    display: block;
+    block-size: 100%;
+    inline-size: 38%;
+    background: var(--accent);
+    animation: exp-loader-fill var(--motion-duration-brand-loop) var(--ease-ink) infinite;
+  }
+
+  .exp-header-center {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  .exp-menu-pill {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    padding-inline: var(--sp-2);
+  }
+
+  .exp-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    background: none;
+    border: 0;
+    color: var(--text);
+    font: inherit;
+    padding: var(--sp-1) var(--sp-2);
+    cursor: pointer;
+  }
+
+  .exp-menu-panel {
+    position: absolute;
+    inset-block-start: calc(100% + var(--sp-2));
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-dropdown);
+    inline-size: min(440px, 88vw);
+    max-block-size: 64vh;
+    overflow: auto;
+    padding: var(--sp-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .exp-menu-caption {
+    margin: 0 0 var(--sp-2);
+    color: var(--text-muted);
+    font-size: var(--fs-1);
+  }
+
+  .exp-menu-chapters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-1);
+  }
+
+  .exp-menu-chapter {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-1) var(--sp-2);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .exp-menu-chapter.is-active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .exp-menu-num {
+    min-inline-size: 1.6em;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .exp-menu-read {
+    margin-block-start: var(--sp-2);
+    inline-size: 100%;
+    padding: var(--sp-2);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .exp-welcome {
+    position: relative;
+    inline-size: min(560px, 92vw);
+    margin-inline: auto;
+    padding: var(--sp-6);
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+  }
+
+  .exp-welcome-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-3);
+    text-align: center;
+  }
+
+  .exp-welcome-kicker {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .exp-welcome-skip {
+    background: none;
+    border: 0;
+    color: var(--text-muted);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .exp-scrollbar {
+    position: fixed;
+    inset-block: 12vh;
+    inset-inline-start: var(--sp-2);
+    inline-size: 6px;
+    z-index: var(--z-nav);
+    pointer-events: none;
+  }
+
+  .exp-scrollbar-thumb {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 14vh;
+    border-radius: var(--radius-full);
+    background: var(--ink);
+    transition: background-color var(--t-fast) var(--ease-ink);
+  }
+
+  .exp-scrollbar[data-tone='paper'] .exp-scrollbar-thumb {
+    background: var(--paper);
+  }
+
+  .exp-selection-seal {
+    inline-size: 120px;
+    block-size: 120px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    position: relative;
+    color: var(--text);
+  }
+
+  .exp-hold-label {
+    position: absolute;
+    inset-inline: var(--sp-2);
+    font-size: var(--fs-1);
+    text-align: center;
+  }
+
+  .exp-chapter-beat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: var(--sp-3) var(--sp-4) 0;
+    margin-inline: auto;
+    max-inline-size: 720px;
+    text-align: center;
+    color: var(--text);
+  }
+
+  .exp-chapter-index {
+    color: var(--accent);
+    font-size: var(--fs-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .exp-chapter-beat p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .exp-twin-panel {
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 34vh;
+    color: var(--ink);
+    margin-block-start: var(--sp-2);
+  }
+
+  .exp-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: 12px;
+  }
+
+  .exp-eq i {
+    display: block;
+    inline-size: 2px;
+    block-size: 12px;
+    background: var(--accent);
+    transform: scaleY(0.35);
+    transform-origin: bottom;
+  }
+
+  .exp-eq.is-on i {
+    animation: exp-eq-pulse var(--motion-duration-brand-loop) var(--ease-ink) infinite alternate;
+  }
+
+  @keyframes exp-loader-fill {
+    from { transform: translateX(0); }
+    to { transform: translateX(260%); }
+  }
+
+  @keyframes exp-eq-pulse {
+    from { transform: scaleY(0.35); }
+    to { transform: scaleY(1); }
+  }
+
+  @media (max-width: 900px) {
+    .exp-header-center {
+      order: 3;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .exp-menu-chapters {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .exp-loader-bar i {
+      animation: none;
+    }
+
+    .exp-eq.is-on i {
+      animation: none;
+    }
+
+    .exp-scrollbar-thumb {
+      transition: none;
+    }
+  }
+}

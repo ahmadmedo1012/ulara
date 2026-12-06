@@ -210,6 +210,7 @@ function fakeCanvas(gl: WebGL2RenderingContext | null) {
 
 const state = {
   role: 'student' as const,
+  chapter: 0,
   act: 0,
   holdProgress: 0,
   scrollY: 0,

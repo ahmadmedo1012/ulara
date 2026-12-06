@@ -39,6 +39,10 @@ describe('ExperienceShell degradation', () => {
     });
     expect(root.getAttribute('data-tier')).toBe('T0');
     expect(container.querySelector('canvas')).toBeNull();
+    // the static twin still tells the whole story: 18 chapters and the plate
+    expect(container.querySelectorAll('.exp-rail-dot')).toHaveLength(18);
+    expect(container.querySelector('.exp-chapter-beat')?.getAttribute('data-twin')).toBe('T0');
+    expect(container.querySelector('.exp-twin-panel')).not.toBeNull();
   });
 
   it('a context with no WebGL2 and no 2D still renders the static plate (T0)', async () => {
