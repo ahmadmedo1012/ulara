@@ -84,9 +84,6 @@ export class InkAudioEngine {
 
   disable(): void {
     this.enabled = false;
-    this.analyser?.disconnect();
-    this.analyser = null;
-    this.levelBuf = null;
     if (this.ctx && this.masterGain) {
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
@@ -217,6 +214,7 @@ export class InkAudioEngine {
     try {
       this.droneOsc1?.stop();
       this.droneOsc2?.stop();
+      this.analyser?.disconnect();
       void this.ctx?.close();
     } catch { /* ignore */ }
     this.ctx = null;

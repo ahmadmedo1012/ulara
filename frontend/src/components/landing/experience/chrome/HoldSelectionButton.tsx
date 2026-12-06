@@ -47,16 +47,18 @@ export function HoldSelectionButton({ label, onConfirm, onClickStep, disabled, c
   const fire = useCallback(() => {
     if (confirmed.current) return;
     confirmed.current = true;
-    ring.release();
+    ring.reset();
     setProgress(0);
+    buttonRef.current?.style.setProperty('--exp-hold-p', '0');
     onConfirm();
     window.setTimeout(() => { confirmed.current = false; }, 250);
   }, [onConfirm, ring]);
 
   const step = useCallback((dtMs: number) => {
     const { progress: p, fired } = ring.advance(dtMs);
-    setProgress(p);
-    buttonRef.current?.style.setProperty('--exp-hold-p', String(p));
+    const visibleProgress = Math.min(1, Math.max(0, p));
+    setProgress(visibleProgress);
+    buttonRef.current?.style.setProperty('--exp-hold-p', String(visibleProgress));
     if (fired) fire();
   }, [fire, ring]);
 
@@ -83,7 +85,7 @@ export function HoldSelectionButton({ label, onConfirm, onClickStep, disabled, c
       const dt = lastTs.current === 0 ? 16 : ts - lastTs.current;
       lastTs.current = ts;
       step(dt);
-      if (ring.snapshot().progress > 0.0005) rafRef.current = requestAnimationFrame(tick);
+      if (!ring.isSettled) rafRef.current = requestAnimationFrame(tick);
     };
     cancelAnimationFrame(rafRef.current);
     lastTs.current = 0;
@@ -102,6 +104,10 @@ export function HoldSelectionButton({ label, onConfirm, onClickStep, disabled, c
     el.__expHold = { press, release, step };
     return () => { delete el.__expHold; };
   }, [press, release, step]);
+
+  const visualProgress = 1 - (1 - progress) ** 3;
+  const ringRadius = 52 - 5 * visualProgress;
+  const circumference = 2 * Math.PI * ringRadius;
 
   return (
     <button
@@ -128,17 +134,18 @@ export function HoldSelectionButton({ label, onConfirm, onClickStep, disabled, c
       aria-label={`${label} — اضغط مطوّلًا ${holdMs / 1000} ثانية أو ثلاث نقرات`}
     >
       <svg className="exp-hold-ring" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
-        {/* the ring tightens: radius closes with progress, ink-weight grows */}
-        <circle cx="60" cy="60" r={52 - 5 * progress} fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
+        {/* Ease the visible seal while keeping the hold threshold in real time. */}
+        <circle cx="60" cy="60" r={ringRadius} fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
         <circle
           cx="60"
           cy="60"
-          r={52 - 5 * progress}
+          r={ringRadius}
           fill="none"
           stroke="var(--accent)"
-          strokeWidth={3 + 2 * progress}
-          strokeDasharray={326.7}
-          strokeDashoffset={326.7 * (1 - progress)}
+          strokeWidth={3 + 2 * visualProgress}
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - visualProgress)}
+          strokeLinecap="round"
           transform="rotate(-90 60 60)"
         />
       </svg>

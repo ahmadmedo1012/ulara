@@ -32,7 +32,8 @@ export function resolveExperienceTier(env: ExperienceEnv): ExperienceTier {
 function hasWebGL2(): boolean {
   try {
     const canvas = document.createElement('canvas');
-    return canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'default' }) !== null;
+    const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'default' });
+    return gl !== null && !gl.isContextLost();
   } catch {
     return false;
   }

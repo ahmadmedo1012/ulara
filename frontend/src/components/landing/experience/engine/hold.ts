@@ -71,6 +71,14 @@ export class HoldRing {
     this.velocity = 0;
   }
 
+  /** Clear both the gesture and its spring after a successful confirmation. */
+  reset(): void {
+    this.held = false;
+    this.velocity = 0;
+    this.value = 0;
+    this.fired = false;
+  }
+
   private springBack(dt: number): void {
     /* damped spring toward 0: v += (-k·x)·dt; v *= damping^dt; x += v·dt */
     this.velocity += -this.k * this.value * dt;
@@ -88,5 +96,9 @@ export class HoldRing {
 
   get isHeld(): boolean {
     return this.held;
+  }
+
+  get isSettled(): boolean {
+    return !this.held && Math.abs(this.value) < 0.0005 && Math.abs(this.velocity) < 0.0005;
   }
 }

@@ -34,6 +34,23 @@ export function catmullRomSpline(points: readonly Point2D[], subdivisions = 6): 
 
 export function pointsToSvgPath(points: readonly Point2D[]): string {
   if (points.length === 0) return '';
-  const smooth = catmullRomSpline(points, 4);
-  return smooth.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const fmt = (n: number) => n.toFixed(1);
+  const first = points[0]!;
+  if (points.length === 1) return `M${fmt(first.x)} ${fmt(first.y)}`;
+
+  const commands = [`M${fmt(first.x)} ${fmt(first.y)}`];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[Math.max(0, i - 1)]!;
+    const p1 = points[i]!;
+    const p2 = points[i + 1]!;
+    const p3 = points[Math.min(points.length - 1, i + 2)]!;
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    commands.push(
+      `C${fmt(c1x)} ${fmt(c1y)} ${fmt(c2x)} ${fmt(c2y)} ${fmt(p2.x)} ${fmt(p2.y)}`,
+    );
+  }
+  return commands.join(' ');
 }
