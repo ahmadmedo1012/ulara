@@ -60,7 +60,7 @@ export function inkedFrame(w: number, h: number, seed: number): string {
   for (let i = 1; i <= segs; i += 1) pts.push([r(w - 3 + (rand() - 0.5) * 4.5), r((i / segs) * h)]);
   for (let i = segs - 1; i >= 0; i -= 1) pts.push([r((i / segs) * w), r(h - 3 + (rand() - 0.5) * 4.5)]);
   for (let i = segs - 1; i >= 1; i -= 1) pts.push([r(3 + (rand() - 0.5) * 4.5), r((i / segs) * h)]);
-  return pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join('') + 'ZMARK-7q';
+  return pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join('') + 'Z';
 }
 
 export interface StationSealArt {
