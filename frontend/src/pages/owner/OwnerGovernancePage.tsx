@@ -10,7 +10,6 @@ import {
   PointElement,
   ArcElement,
   Filler,
-  Title,
   Tooltip,
   Legend,
 } from 'chart.js';
@@ -32,7 +31,7 @@ import { countAr } from '../../lib/format';
 import { useReducedMotion } from '../../components/motion';
 import { formatNum } from '../../utils/numbers';
 
-ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, ArcElement, Filler, Title, Tooltip, Legend);
+ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, ArcElement, Filler, Tooltip, Legend);
 
 /** The StatStrip's shape-matched pending placeholder (R190 D4 —
  *  three cells, one per governance fact) — r299: consumed from the

@@ -14,322 +14,58 @@ export interface InkPlateSpec {
   readonly seed: number;
 }
 
+export interface InkFaceParams {
+  readonly browAngleDeg: number;
+  readonly browLift: number;
+  readonly eyeOpen: number;
+  readonly mouthCurve: number;
+  readonly cheekHatch: number;
+  readonly headTiltDeg: number;
+  readonly posture: number;
+  readonly papers: number;
+  readonly sag: number;
+  readonly glow: number;
+  readonly thread: number;
+  readonly plate: boolean;
+}
+
 export const INK_ERRORS_SEED = 20261206;
 
-export const INK_FACES = {
-  "student/lost": {
-    "browAngleDeg": -12,
-    "browLift": 0.5,
-    "eyeOpen": 0.35,
-    "mouthCurve": -0.3,
-    "cheekHatch": 0.6,
-    "headTiltDeg": -6,
-    "posture": 0.1,
-    "papers": 4,
-    "sag": 0,
-    "glow": 0,
-    "plate": false,
-    "thread": 0.2
-  },
-  "student/curious": {
-    "browAngleDeg": -4,
-    "browLift": 0.6,
-    "eyeOpen": 0.75,
-    "mouthCurve": 0.1,
-    "cheekHatch": 0.4,
-    "headTiltDeg": 8,
-    "posture": 0.45,
-    "papers": 2,
-    "sag": 0,
-    "glow": 0,
-    "plate": false,
-    "thread": 0.5
-  },
-  "student/proud": {
-    "browAngleDeg": 4,
-    "browLift": 0.2,
-    "eyeOpen": 0.7,
-    "mouthCurve": 0.9,
-    "cheekHatch": 0.15,
-    "headTiltDeg": 2,
-    "posture": 1,
-    "papers": 0,
-    "sag": 0,
-    "glow": 0,
-    "plate": false,
-    "thread": 1
-  },
-  "professor/searching": {
-    "browAngleDeg": -8,
-    "browLift": 0.45,
-    "eyeOpen": 0.6,
-    "mouthCurve": -0.15,
-    "cheekHatch": 0.5,
-    "headTiltDeg": 3,
-    "posture": 0.35,
-    "papers": 0,
-    "sag": 0.85,
-    "glow": 0.35,
-    "plate": false,
-    "thread": 0
-  },
-  "professor/guiding": {
-    "browAngleDeg": 0,
-    "browLift": 0.4,
-    "eyeOpen": 0.85,
-    "mouthCurve": 0.3,
-    "cheekHatch": 0.3,
-    "headTiltDeg": 2,
-    "posture": 0.65,
-    "papers": 0,
-    "sag": 0.45,
-    "glow": 0.7,
-    "plate": false,
-    "thread": 0
-  },
-  "professor/noticing": {
-    "browAngleDeg": -3,
-    "browLift": 0.55,
-    "eyeOpen": 0.8,
-    "mouthCurve": 0.1,
-    "cheekHatch": 0.4,
-    "headTiltDeg": 4,
-    "posture": 0.5,
-    "papers": 0,
-    "sag": 0.7,
-    "glow": 0.5,
-    "plate": false,
-    "thread": 0
-  },
-  "student/relieved": {
-    "browAngleDeg": -2,
-    "browLift": 0.3,
-    "eyeOpen": 0.55,
-    "mouthCurve": 0.6,
-    "cheekHatch": 0.2,
-    "headTiltDeg": -3,
-    "posture": 0.85,
-    "papers": 0,
-    "sag": 0,
-    "glow": 0,
-    "plate": false,
-    "thread": 0.85
-  },
-  "student/focused": {
-    "browAngleDeg": 0,
-    "browLift": 0.4,
-    "eyeOpen": 1,
-    "mouthCurve": 0,
-    "cheekHatch": 0.3,
-    "headTiltDeg": 0,
-    "posture": 0.7,
-    "papers": 1,
-    "sag": 0,
-    "glow": 0,
-    "plate": false,
-    "thread": 0.7
-  },
-  "dean/calm": {
-    "browAngleDeg": 0,
-    "browLift": 0.35,
-    "eyeOpen": 0.6,
-    "mouthCurve": 0.15,
-    "cheekHatch": 0.25,
-    "headTiltDeg": 0,
-    "posture": 1,
-    "papers": 0,
-    "sag": 0,
-    "glow": 0,
-    "plate": true,
-    "thread": 0
-  },
-  "dean/watchful": {
-    "browAngleDeg": -2,
-    "browLift": 0.45,
-    "eyeOpen": 0.8,
-    "mouthCurve": 0,
-    "cheekHatch": 0.3,
-    "headTiltDeg": 0,
-    "posture": 1,
-    "papers": 0,
-    "sag": 0,
-    "glow": 0,
-    "plate": true,
-    "thread": 0
-  }
-} as const;
+type FaceRow = readonly [string, number, number, number, number, number, number, number, number, number, number, number, boolean];
+type FigRow = readonly [string, string, number, number];
+type PlateRow = readonly [string, string, string, readonly FigRow[], number];
 
-export const INK_PLATES: readonly InkPlateSpec[] = [
-  {
-    "id": "not-found",
-    "label": "طالبة تائهة بين الأوراق",
-    "scene": "papers",
-    "figures": [
-      {
-        "kind": "student",
-        "state": "lost",
-        "x": 200,
-        "scale": 1
-      }
-    ],
-    "seed": 101
-  },
-  {
-    "id": "forbidden",
-    "label": "عميد يغلق بوابة",
-    "scene": "gate",
-    "figures": [
-      {
-        "kind": "dean",
-        "state": "calm",
-        "x": 200,
-        "scale": 1
-      }
-    ],
-    "seed": 202
-  },
-  {
-    "id": "error-generic",
-    "label": "أستاذ يبحث تحت المصباح",
-    "scene": "lamp",
-    "figures": [
-      {
-        "kind": "professor",
-        "state": "searching",
-        "x": 170,
-        "scale": 1
-      }
-    ],
-    "seed": 303
-  },
-  {
-    "id": "server-waking",
-    "label": "ثلاثة يرتبون المكتب",
-    "scene": "office",
-    "figures": [
-      {
-        "kind": "student",
-        "state": "curious",
-        "x": 110,
-        "scale": 0.62
-      },
-      {
-        "kind": "professor",
-        "state": "guiding",
-        "x": 200,
-        "scale": 0.68
-      },
-      {
-        "kind": "dean",
-        "state": "calm",
-        "x": 290,
-        "scale": 0.62
-      }
-    ],
-    "seed": 404
-  },
-  {
-    "id": "empty-search",
-    "label": "بحث فارغ في مكتبة",
-    "scene": "search",
-    "figures": [
-      {
-        "kind": "student",
-        "state": "curious",
-        "x": 125,
-        "scale": 0.72
-      }
-    ],
-    "seed": 505
-  },
-  {
-    "id": "empty-community",
-    "label": "مجتمع فارغ",
-    "scene": "community",
-    "figures": [
-      {
-        "kind": "student",
-        "state": "curious",
-        "x": 125,
-        "scale": 0.72
-      },
-      {
-        "kind": "student",
-        "state": "relieved",
-        "x": 275,
-        "scale": 0.66
-      }
-    ],
-    "seed": 606
-  },
-  {
-    "id": "empty-courses",
-    "label": "مقرران فارغان",
-    "scene": "courses",
-    "figures": [
-      {
-        "kind": "professor",
-        "state": "searching",
-        "x": 145,
-        "scale": 0.72
-      }
-    ],
-    "seed": 707
-  },
-  {
-    "id": "empty-library",
-    "label": "مكتبة فارغة",
-    "scene": "library",
-    "figures": [
-      {
-        "kind": "student",
-        "state": "curious",
-        "x": 275,
-        "scale": 0.72
-      }
-    ],
-    "seed": 808
-  },
-  {
-    "id": "empty-research",
-    "label": "بحث فارغ",
-    "scene": "research",
-    "figures": [
-      {
-        "kind": "student",
-        "state": "focused",
-        "x": 145,
-        "scale": 0.72
-      }
-    ],
-    "seed": 909
-  },
-  {
-    "id": "empty-notifications",
-    "label": "لا إشعارات",
-    "scene": "bell",
-    "figures": [
-      {
-        "kind": "professor",
-        "state": "noticing",
-        "x": 200,
-        "scale": 0.72
-      }
-    ],
-    "seed": 111
-  },
-  {
-    "id": "empty-generic",
-    "label": "حالة فارغة",
-    "scene": "generic",
-    "figures": [
-      {
-        "kind": "student",
-        "state": "curious",
-        "x": 200,
-        "scale": 0.66
-      }
-    ],
-    "seed": 222
-  }
+const FACE_ROWS: readonly FaceRow[] = [
+  ['student/lost', -12, 0.5, 0.35, -0.3, 0.6, -6, 0.1, 4, 0, 0, 0.2, false],
+  ['student/curious', -4, 0.6, 0.75, 0.1, 0.4, 8, 0.45, 2, 0, 0, 0.5, false],
+  ['student/proud', 4, 0.2, 0.7, 0.9, 0.15, 2, 1, 0, 0, 0, 1, false],
+  ['professor/searching', -8, 0.45, 0.6, -0.15, 0.5, 3, 0.35, 0, 0.85, 0.35, 0, false],
+  ['professor/guiding', 0, 0.4, 0.85, 0.3, 0.3, 2, 0.65, 0, 0.45, 0.7, 0, false],
+  ['professor/noticing', -3, 0.55, 0.8, 0.1, 0.4, 4, 0.5, 0, 0.7, 0.5, 0, false],
+  ['student/relieved', -2, 0.3, 0.55, 0.6, 0.2, -3, 0.85, 0, 0, 0, 0.85, false],
+  ['student/focused', 0, 0.4, 1, 0, 0.3, 0, 0.7, 1, 0, 0, 0.7, false],
+  ['dean/calm', 0, 0.35, 0.6, 0.15, 0.25, 0, 1, 0, 0, 0, 0, true],
+  ['dean/watchful', -2, 0.45, 0.8, 0, 0.3, 0, 1, 0, 0, 0, 0, true],
 ];
+
+const PLATE_ROWS: readonly PlateRow[] = [
+  ['not-found', 'طالبة تائهة بين الأوراق', 'papers', [['student', 'lost', 200, 1]], 101],
+  ['forbidden', 'عميد يغلق بوابة', 'gate', [['dean', 'calm', 200, 1]], 202],
+  ['error-generic', 'أستاذ يبحث تحت المصباح', 'lamp', [['professor', 'searching', 170, 1]], 303],
+  ['server-waking', 'ثلاثة يرتبون المكتب', 'office', [['student', 'curious', 110, 0.62], ['professor', 'guiding', 200, 0.68], ['dean', 'calm', 290, 0.62]], 404],
+  ['empty-search', 'بحث فارغ في مكتبة', 'search', [['student', 'curious', 125, 0.72]], 505],
+  ['empty-community', 'مجتمع فارغ', 'community', [['student', 'curious', 125, 0.72], ['student', 'relieved', 275, 0.66]], 606],
+  ['empty-courses', 'مقرران فارغان', 'courses', [['professor', 'searching', 145, 0.72]], 707],
+  ['empty-library', 'مكتبة فارغة', 'library', [['student', 'curious', 275, 0.72]], 808],
+  ['empty-research', 'بحث فارغ', 'research', [['student', 'focused', 145, 0.72]], 909],
+  ['empty-notifications', 'لا إشعارات', 'bell', [['professor', 'noticing', 200, 0.72]], 111],
+  ['empty-generic', 'حالة فارغة', 'generic', [['student', 'curious', 200, 0.66]], 222],
+];
+
+export const INK_FACES: Readonly<Record<string, InkFaceParams>> = Object.fromEntries(
+  FACE_ROWS.map((r) => [r[0], { browAngleDeg: r[1], browLift: r[2], eyeOpen: r[3], mouthCurve: r[4], cheekHatch: r[5], headTiltDeg: r[6], posture: r[7], papers: r[8], sag: r[9], glow: r[10], thread: r[11], plate: r[12] }] as [string, InkFaceParams]),
+);
+
+export const INK_PLATES: readonly InkPlateSpec[] = PLATE_ROWS.map(([id, label, scene, figures, seed]) => ({
+  id, label, scene, figures: figures.map(([kind, state, x, scale]) => ({ kind, state, x, scale })), seed,
+}));

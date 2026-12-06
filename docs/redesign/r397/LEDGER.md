@@ -246,3 +246,23 @@ sweep-r2f's target-44 class (39 findings) resolved at its two sources:
 - Four surface call sites: `/about` statement (`PublicPages.tsx`), `/help` above FAQ (`PublicPages.tsx`), `/colleges` hero replacing `plan-campus` (`CollegePages.tsx`), and `/__brand` construction figure companion to the retained canonical `MARK_VESSEL_PATH` drawing (`BrandPage.tsx`). About/help previously had no raster; colleges' raster-like plan was SVG. No raster files added.
 - Verification: editorial pin **5/5**; full frontend unit suite **277 files / 3,241 tests passed**; `npx tsc --noEmit` PASS; `check-raw-css.sh --strict` PASS; `check-colors.sh --strict` PASS; scoped zero-trace scan and `git diff --check` clean.
 - Build measurement: clean pre-change build **878.9 KB gz total**, entry **46.7 KB**, PDF **93.5 KB**; final build **879.9 KB gz total**, entry **46.7 KB**, PDF **93.5 KB**. Build itself succeeded; bundle gate remains **FAIL** at total by **1.9 KB** (ceiling 878 KB), with pre-existing baseline already **0.9 KB** over. No ceiling/test change made. Generated `frontend/src/data/apk-release.generated.ts` restored after builds.
+
+## LEAD — F-015 bundle diet wave 1 (2026-12-06)
+- **Scope** (lead lane): the r397 tree sat at 878.7 KB gz (ceiling 878 — red, blocking
+  every verify/merge). Three measured levers landed: (1) generated-errors dense
+  emission — the two baked tables (INK_FACES 10×12 keys + INK_PLATES) now ship as
+  tuple rows with typed row mappers (keys once), generator rewritten, data values
+  byte-identical (ink-errors.test 5/5: data pins + generator-determinism) —
+  6313→3743 B source, −0.13 KB gz on the gate; (2) Chart.js `Title` plugin
+  unregistered from OwnerAi/OwnerGovernance — NO chart config uses plugins.title
+  anywhere (B's MT-B9 audit + lead grep agree); chart goldens 32/32 green —
+  −0.4 KB gz; (3) main.tsx's ineffective dynamic toast import made static (toast
+  was already statically imported by 8 modules; the dynamic wrapper chunk was
+  dead — the INEFFECTIVE_DYNAMIC_IMPORT red flag) — ~0.
+- **Measured**: 878.7→878.2 KB gz. NOT yet clear: the gate needs ≤877.9 with margin —
+  the build is NON-DETERMINISTIC ±0.1 KB (same tree measured 878.8/878.6/878.74/878.69;
+  the ~20 micro wrapper chunks (177–195 B) wobble ±18 B per build). Also proven:
+  gzip makes repeated-key re-encoding a WEAK lever (2.5 KB raw saved = 0.13 KB gz) —
+  real wins need content leaving the bundle.
+- **Invariant kept**: chart golden values untouched; ink data values byte-identical;
+  no test changed.

@@ -74,6 +74,7 @@ import './styles/system-graphics.css';
 // tint) and regressed the mobile table scroll rung; the cascade now
 // ends at polish.css, and every recipe lives in exactly one home.
 import App from './App';
+import { toast } from './lib/toast';
 
 // axe-core: surface a11y violations in the dev console only. No prod cost.
 if (import.meta.env.DEV) {
@@ -115,12 +116,10 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
             (e.data as { type?: string } | null)?.type === 'CONTENTS_UPDATED'
           ) {
             announced = true;
-            void import('./lib/toast').then(({ toast }) =>
-              toast.info('تتوفّر نسخة أحدث — حدّث الصفحة.', {
-                title: 'تحديث المنصّة',
-                action: { label: 'تحديث', onClick: () => window.location.reload() },
-              }),
-            );
+            toast.info('تتوفّر نسخة أحدث — حدّث الصفحة.', {
+              title: 'تحديث المنصّة',
+              action: { label: 'تحديث', onClick: () => window.location.reload() },
+            });
           }
         });
         // a waiting SW from a previous version: the next reload takes it

@@ -9,7 +9,6 @@ import {
   BarElement,
   LineElement,
   PointElement,
-  Title,
   Tooltip,
   Legend,
   Filler,
@@ -35,7 +34,7 @@ import { formatNum, formatPctValue } from '../../utils/numbers';
 import { Icon } from '../../components/Icon';
 import { PlugZap, RefreshCw } from 'lucide-react';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, Tooltip, Legend, Filler);
+ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Tooltip, Legend, Filler);
 
 const FEATURE_LABELS: Record<string, string> = {
   chat: 'المحادثة',
