@@ -124,3 +124,19 @@
 - **Determinism (measured):** `CharacterRig` frames are byte-identical (JSON) for the same (kind, seed, input); three figures keep the bible contract (role seats, atlas quadrants, hull line widths — `experience-phase2` contract untouched).
 - **NOT measured:** no rendered picture is asserted here (the rig proves mechanics, ember-B's art drives the plates); frame-rate impact is not applicable until the story wires the rig (bundle unchanged: 872.8 KB gz — the rig tree-shakes out until imported).
 - **Gates (measured):** new `experience-engine-characters.test.ts` 13/13 · frontend vitest **3219/3219** · lint + typecheck (+tests tsconfig) clean · bundle **PASS 872.8/878**.
+
+## r397 — Bundle diet: scene art rebuilt at runtime (lead, R1 unblock)
+
+- **Change**: `generated-art.ts` (baked table, 8.9 KB raw / 2.5 KB gz shipped) is now
+  rebuilt at module init by the seeded builders in `art/engraver.ts` (ported from
+  `scripts/art/ink-world/generate.mjs`, same seed 20261206 maths — mulberry32 unified
+  with `engine/prng.ts`, one copy shipped). `generate.mjs` now EMITS the thin registry
+  and exports its data as the offline oracle.
+- **Invariants kept / strengthened**: byte-identical art (verified: seals/frames/rosettes
+  MATCH the old tables 1:1 before the swap); NEW pins in `experience.test.ts` — golden
+  sha256 of the full art (`2ec4d900…e81ce0`), generator-equality drift pin (engraver vs
+  generate.mjs), and shipped-registry-equals-build. The characters bible (generated-characters)
+  keeps its tables + its existing regeneration pin — a follow-up MT (B-11) extends the
+  diet there.
+- **Measured**: bundle total 878.4 → **876.4 KB gz / 878 PASS** (entry 46.7/92, pdf 93.5/110);
+  tsc clean; vitest 277 files / **3250 tests PASS** (+3 new pins).
