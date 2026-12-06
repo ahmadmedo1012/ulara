@@ -107,3 +107,24 @@ describe('procedural engraved art — generated characters', () => {
     expect(hashFile(out)).toBe(before);
   });
 });
+
+describe('character art — runtime engraver diet pins', () => {
+  it('the shipped art is gold-pinned (any engraver change is a deliberate LEDGER change)', () => {
+    const digest = createHash('sha256').update(JSON.stringify(CHARACTER_ART)).digest('hex');
+    expect(digest).toBe(GOLDEN_CHARACTER_ART_SHA256);
+  });
+
+  it('engraver.ts rebuilds exactly what generate-characters.mjs bakes (drift pin)', async () => {
+    const oracle = (await import(resolve(process.cwd(), '../scripts/art/ink-world/generate-characters.mjs'))) as {
+      buildRecords: () => unknown;
+    };
+    expect(CHARACTER_ART).toEqual(oracle.buildRecords());
+  });
+
+  it('the shipped registry is the engraver build (no stale bake)', async () => {
+    const { buildCharacterArt } = await import('../../src/components/landing/experience/art/engraver');
+    expect(CHARACTER_ART).toEqual(buildCharacterArt());
+  });
+});
+
+const GOLDEN_CHARACTER_ART_SHA256 = 'b6e3d64748b94224b134687ab449d8af052b110a258d366a51aa37f344a07c1a';

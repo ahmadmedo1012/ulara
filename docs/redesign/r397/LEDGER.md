@@ -149,3 +149,19 @@
 - **Draw bug found + fixed (reproduced 2/2 with DOM event traces):** the first stroke's TEXT SELECTION turned the next stroke into a native text drag — `dragstart` → `pointercancel` killed `handleMapPointer` after move 1 (3 of 4 moves and the lift lost). A drawing surface never selects or drags: `user-select:none` + `-webkit-user-drag:none` on `.exp-map-svg` and an `onDragStart` guard. Re-measured: 4/4 moves + lift complete, no `dragstart`/`pointercancel` (2/2).
 - **NOT measured (honest):** no real-GPU numbers (SwiftShader only — frame times not representative); the dye pixels behind the map are occluded by the opaque `.exp-map-frame` surface (`background: var(--surface)`), so the ink attack is evidenced through the engine INPUT stream (GPU uniforms), not through ink-pixel counts; the component-level `__expHold` test bridge exists because RTL's `fireEvent.pointerDown` does not dispatch real DOM pointer events (the contract is additionally proven by a real-`pointerdown` DOM dispatch test).
 - **Gates (measured):** new `experience-engine-hold.test.ts` 6/6 · new `experience-engine-ink-attack.test.ts` 5/5 · `experience-chrome.test.tsx` +2 scribe cases · frontend vitest **3232/3232** · lint + typecheck clean · bundle **PASS 874.4/878 KB gz** (entry 46.7/92, pdf 93.5/110) · stylelint ratchet green (70/62/53/24 at baseline) · colors/raw-css/motion/zero-trace PASS. Evidence + replay script: `~/ulara-evidence/r397/A/a3-evidence.json` + PNGs, `r397a-a3-evidence.mjs` (built app, `vite preview --port 5398`).
+
+## r397 — Bundle diet part 2: character art rebuilt at runtime (lead, R1 unblock)
+
+- **Change**: `generated-characters.ts` (baked table, 10.6 KB raw / ~0.7 KB gz shipped) is
+  now rebuilt at module init by `buildCharacterArt()` in `engraver.ts` (ported from
+  `generate-characters.mjs` — per-state seeds `20261206 + i·977`, identical face/hull/props
+  formulas; verified byte-identical against the pre-diet table). `generate-characters.mjs`
+  now emits the thin registry and exports `buildRecords()` as the offline oracle.
+- **Invariants kept / strengthened**: byte-identical art (IDENTICAL 15/15); NEW pins in
+  `experience-art-characters.test.ts` — golden sha256 (`b6e3d647…a07c1a`), generator-equality
+  drift pin, shipped-registry-equals-build. The existing regeneration pin stays green
+  (the emitter writes the thin module deterministically).
+- **Measured**: bundle 879.2 → 878.5 KB gz (A-3 + MT-B6 features added ~2.8 KB gz net).
+  Residual +0.5 over the 878 ceiling is the dual-story weight (legacy 18-chapter `chapters.ts`
+  + new 24-beat `story.ts` both live during the transition); R2's chapters→beats swap removes
+  the legacy copy and re-greens with margin. tsc clean; vitest 280 files / 3273 tests PASS.
