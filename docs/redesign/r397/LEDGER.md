@@ -202,3 +202,12 @@
   (the mail rule twin), gold #AE9C74 hairline keyline, SQUARE engraved sheet (radius 0
   hairline grammar). Regenerated: og/ulara-og-1200x630.{png,webp} + brand/ulara-og.jpg.
 - Gates measured: zero-trace PASS · logo-gate PASS · assets.test pins (keeper paths) green.
+
+## r397 — R8 mail-radius flag corrected (lead, no code change)
+
+The earlier R8 note ("mail CTA pill border-radius:999px violates the fold grammar") was a
+misread. shared/design-tokens.json documents the r397 radius grammar explicitly: "crisp
+cards 14/20, pills 9999" (xs 8 … 3xl 28, full 9999). The mail shell (14px) and CTA pill
+(999px) match the canon exactly. The radius-0 impression came from the institutional app
+card family, which its own e2e contract pins (r319 card family renders radius 0) — a
+different surface family. mail.ts: no change needed; R8 item closed.
