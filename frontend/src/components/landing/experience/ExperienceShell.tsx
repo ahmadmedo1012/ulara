@@ -612,7 +612,10 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         <h1 className="sr-only">أُلارا — تجربة القلم والحبر</h1>
 
         {/* the story beat: the T0 twin prints this as its illustrated plate */}
-        <div className="exp-chapter-beat" data-twin={tier === 'T0' ? 'T0' : tier}>
+        <div
+          className={`exp-chapter-beat exp-hero-frame exp-hero-frame-${chapter}`}
+          data-twin={tier === 'T0' ? 'T0' : tier}
+        >
           <span className="exp-chapter-index">الفصل {chapter + 1} / {CHAPTERS.length}</span>
           <strong>{CHAPTERS[chapter]!.title}</strong>
           <p>{CHAPTERS[chapter]!.caption}</p>
