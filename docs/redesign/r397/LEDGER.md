@@ -229,3 +229,14 @@ different surface family. mail.ts: no change needed; R8 item closed.
 - Bundle (gz, check-bundle-size.mjs): legacy bd9fb617 878.4 KB → adapter 877.8 KB; ceiling
   878 KB. The legacy baseline was already 0.4 KB over the ceiling; the adapter brings the total
   under it. Ceiling not changed.
+
+## r397 — target-44 P2 class cleared (lead, measured)
+
+sweep-r2f's target-44 class (39 findings) resolved at its two sources:
+- /colleges/leaderboard rank rows measured 212×43 (36 findings): .leaderboard-college-link
+  gained min-block-size: var(--touch-floor, 44px) in colleges.css. Re-measured under the
+  sweep's own mock-transport session: 0 small44 targets (probe used the sweep's exact rule
+  from probe-page.js).
+- /settings (3 findings) were font-swap rounding (43.5 → "44" printed): re-measured under
+  the seeded STUDENT session — every control is exactly 44.000 now (F-012b metric-matched
+  fallbacks hold the line-height through the swap). No code change needed.

@@ -752,6 +752,7 @@ a.comp-card {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-3);
+  min-block-size: var(--touch-floor, 44px); /* sweep target-44: the rank rows measured 212×43 */
   text-decoration: none;
   color: inherit;
   transition: color var(--t-fast) var(--ease);
