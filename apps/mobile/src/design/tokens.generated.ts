@@ -47,7 +47,7 @@ export const ds = {
     accent: "#E54842",
     accentHover: "#F06B65",
     accentHoverFg: "#121212",
-    accentInk: "#E54842",
+    accentInk: "#F06B65",
     accentSoft: "#3A1F1E",
     accentStrong: "#F3F1E9",
     accentFg: "#121212",

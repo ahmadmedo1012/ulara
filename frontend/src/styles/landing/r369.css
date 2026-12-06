@@ -4263,7 +4263,7 @@ html:not([data-theme='dark']) .w369-footer {
   font-family: var(--font-editorial);
   font-size: var(--fs-h3);
   font-weight: var(--fw-bold);
-  color: var(--ink);
+  color: var(--text); /* r397 P4.6: the product card rides the paper — the problem line is ink on paper (16.57:1); the taste-band sweep touched this seat by mistake and is reverted */
 }
 
 .w369-prod-arrow {
@@ -4285,7 +4285,7 @@ html:not([data-theme='dark']) .w369-footer {
 
 .w369-taste {
   background: var(--accent);
-  color: var(--ink);
+  color: var(--text-on-accent); /* r397 P4.6 (measured): the taste band rides the accent ground — the seat is the on-accent ink (white 5.53:1 on the light crimson / #121212 4.76:1 on the night crimson), never a page-ground muted seat */
   padding-block: clamp(var(--sp-14), 10vw, var(--sp-24));
   padding-inline: clamp(var(--sp-4), 5vw, var(--sp-10));
 }
@@ -4304,7 +4304,7 @@ html:not([data-theme='dark']) .w369-footer {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   letter-spacing: 0.08em;
-  color: var(--ink);
+  color: var(--text-on-accent); /* r397 P4.6: the kicker rides the taste band's accent ground — on-accent ink (5.53:1 light / 4.76:1 dark), the mono voice over the crimson */
 }
 
 .w369-taste-title {
@@ -4312,14 +4312,14 @@ html:not([data-theme='dark']) .w369-footer {
   font-family: var(--font-display);
   font-size: clamp(var(--fs-4xl), 7vw, var(--fs-d1));
   line-height: 1.05;
-  color: var(--ink);
+  color: var(--text-on-accent); /* r397 P4.6 (measured): the taste band rides the accent ground — the seat is the on-accent ink (white 5.53:1 on the light crimson / #121212 4.76:1 on the night crimson), never a page-ground muted seat */
 }
 
 .w369-taste-lede {
   margin: 0;
   max-inline-size: 44ch;
   font-size: var(--fs-body-lg);
-  color: var(--ink);
+  color: var(--text-on-accent); /* r397 P4.6 (measured): the taste band rides the accent ground — the seat is the on-accent ink (white 5.53:1 on the light crimson / #121212 4.76:1 on the night crimson), never a page-ground muted seat */
 }
 
 .w369-taste-browser {
@@ -4380,7 +4380,7 @@ html:not([data-theme='dark']) .w369-footer {
 .w369-taste-station[data-on='true'] {
   border-color: var(--ink);
   background: var(--accent);
-  color: var(--ink);
+  color: var(--text-on-accent); /* r397 P4.6 (measured): the taste band rides the accent ground — the seat is the on-accent ink (white 5.53:1 on the light crimson / #121212 4.76:1 on the night crimson), never a page-ground muted seat */
 }
 
 .w369-taste-cta {
