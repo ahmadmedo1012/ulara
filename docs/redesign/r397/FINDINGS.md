@@ -18,3 +18,18 @@
 | F-010 | P1 | Landing taste band + small signal seats (dark, sweep r2) | `axe` color-contrast P1 ×18: `.w369-taste-station` text **1.11:1** — `var(--ink)` died with the r369 token system (undefined → guaranteed-invalid) so the chips inherited the band's on-accent ink onto their surface grounds (white-on-white in light too, measured); `.w369-taste-read > span` **1.13:1** @320 light; `.sg-flag[data-tone='signal']` / `.sg-kpi-delta[data-tone='signal']` **4.28:1** (`--accent` fill seat as 13px text on dark cards) | tmp probes (`docs/redesign/r376/tmp-axe-debug.mts`, `tmp-station2.mts`, `tmp-axe2.mts`), `sweep-r2-full.json` | **closed** — restored `--ink`/`--paper` aliases at the theme roots (tokens.css, merged into the r393 W2 blocks; the w369 tree does NOT ride inside `.landing`, measured chain `.w369-active > .lenis`) + signal text seats → `--accent-ink` (5.02:1 dark) + `.w369-taste-read` ink seat. Measured: axe probe **0 nodes** across `/` 320/1024/1440 × light/dark and all 7 authed probe cells (was 20 nodes) |
 | F-011 | P1 | `/institution/organization` (16 cells, sweep r2) | `target-24`: the view tabs «شجرة»/«قائمة» measure 24×44 / 22×44 — the flex row shrinks the tab boxes under their content (`.inst-tab` had no shrink guard) | `sweep-r2-full.json` | **closed** — `.inst-tab` gains `min-inline-size: 44px` + `flex-shrink: 0` (the 44 convention, matching its `min-block-size`); verified in the round-2 sweep re-run |
 | F-012 | P2 | `/__brand` (4 cells) + `/institution/research`/`/institution/quality` (1 each, threshold-flaky) | `cls` 0.11–0.25 (sweep r2/r2c) | `sweep-r2-full.json`, `sweep-r2c-full.json`, `tmp-cls.mts` | **partial** — display faces `optional` + Jomhuria preload fixed `/help` (0.117→0), `/capabilities` (0.143→0), `/__brand` 360 (0.196→0.011). Residual `/__brand` 768+ (0.197, source grows at t≈107ms — the optional-window boundary, not the display swap; internal diagnostic page). The 2 institution cells did NOT reproduce in the attribution probe (0 shifts / ≤0.02 scrollbar micro-shifts) — threshold variance, re-measure in the next round |
+
+## F-013 — sweep findings-class anatomy (lead, measured r2f)
+
+sweep-r2f (P0 0 · P1 7 · P2 470) detail extraction (`results[].findings`):
+
+- **fonts 14** = ALL `/help` cells: `document.fonts.status !== loaded` — the page fetches
+  5 late faces (plex-arabic-600, plex-latin-400/600/700, geist-latin) at t≈88–101ms and
+  the sweep checks earlier. Measured: status is `loaded` by 100ms; the visible CLS is
+  already killed by F-012b's metric fallbacks. P2 by class and INSIDE the R7 budget
+  (≤118 with the density work); revisit only if the budget needs it — preloading the
+  faces costs 64KB boot against the R9 LCP gate.
+- **cls 7** = `/__brand` ×3 (the F-012b documented specimen residual) + `/institution/
+  {licenses,research,facilities} @768 ADMIN ×3 (0.18–0.21 — real, NOT threshold noise).
+  The institution trio is P4-ROLL-B scope (sweep P1=0 is that wave's exit gate).
+- **target-44 39 · bounced 78 · crowded 339** = P4-ROLL-A/B page-family scope (F-005).
