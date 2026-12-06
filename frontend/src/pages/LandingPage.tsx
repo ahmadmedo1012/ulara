@@ -29,6 +29,7 @@
  */
 import { Navigate } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useThemeSync } from '../components/layout/ThemeToggle';
 import { useAuthStore } from '../stores/auth.store';
 import { shouldPlayIntro, introEnvironment } from '../lib/motion/introGate';
@@ -350,18 +351,21 @@ export default function LandingPage() {
         inertness. Skipping unmounts the layer and hands the same DOM
         right back. */}
     {expActive && (
-      <Suspense fallback={null}>
-        <div className="w369-exp-layer">
-          <ExperienceShell
-            onExitToDocument={() => {
-              try {
-                sessionStorage.setItem('ulara-exp-skip', '1');
-              } catch { /* ignore */ }
-              setExpActive(false);
-            }}
-          />
-        </div>
-      </Suspense>
+      createPortal(
+        <Suspense fallback={null}>
+          <div className="w369-exp-layer">
+            <ExperienceShell
+              onExitToDocument={() => {
+                try {
+                  sessionStorage.setItem('ulara-exp-skip', '1');
+                } catch { /* ignore */ }
+                setExpActive(false);
+              }}
+            />
+          </div>
+        </Suspense>,
+        document.body,
+      )
     )}
     </>
   );

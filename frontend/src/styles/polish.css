@@ -786,6 +786,15 @@
     z-index: 1;
   }
 
+  body.w369-exp-open .guest-reveal-inner {
+    animation: none;
+    clip-path: none;
+  }
+
+  body.w369-exp-open .guest-reveal::after {
+    display: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .guest-reveal-inner,
     .guest-reveal::after {

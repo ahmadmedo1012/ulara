@@ -550,7 +550,7 @@ export function Hero() {
       <div className="w369-hero-stop">
       <div className="w369-hero-copy">
         <h1 className="w369-h1">
-          جامعةٌ تعمل
+          جامعةٌ تعمل{' '}
           <span className="w369-em">
             في نظام واحد
             <svg className="w369-underline" viewBox="0 0 240 16" aria-hidden="true" preserveAspectRatio="none">
