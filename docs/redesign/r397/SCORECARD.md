@@ -21,3 +21,17 @@
 | `docs/` tracked size | 99,752 KB / 102,400 KB | ≤ ceiling | unchanged family (text-only edits this session) — `scripts/gates/size-gate.sh` re-run at P7 | pass |
 | Lighthouse mobile (Perf/A11y/BP/SEO) | pending | ≥ 90 / ≥ 98 / ≥ 95 / ≥ 95 | **not re-measured this session** (Lighthouse run needs a quiet port + the full sweep finishing first) | open |
 | EFI (Experience Fidelity Index) | N/A | ≥ 90 | **غير مُقيَّس (not evaluated)** — D3: only measurable seats were measured; no invented score (see EFI.md) | open (honest) |
+
+## الجولة 3 (lead) — الليلة (r397波)
+
+| القياس | الأساس | الآن | المصدر |
+|---|---|---|---|
+| tests/e2e بطارية | 213/0/18 | **226/0/18** | e2e-r1-scope.log |
+| vitest | 3247 | **3273** (280 ملف) | vitest run |
+| البندل gz | 878.4 FAIL | **878.5** (الميزات +2.8 · الحمية −2.7) — يزول المتبقّي بمقابلة R2 | check-bundle-size |
+| sweep P0/P1/P2 | 0/7/470 | **0/8/468** (r2e صحيح، خادم 5173) | sweep-r2e-full.json |
+| axe جسيمات | 0 | **0** (24 خلية a11y-gate) | a11y-gate.json |
+| CLS /__brand 360 | 0.011 | **0.0001** (F-012b) | tmp probe مقيس |
+| عقود الألواح | 0/8 | **8/8** (nf-title→app-h1 غير المطبَّق + إيقاع الطيّة) | r397-error-plates |
+
+الأحزمة المحلية: pixel = مراجع مثبَّتة على مُصيِّر CI (التشغيل المحلي غير مُخوَّل — موثّق في playwright.config) · flows/r305/r325 أحزمة مستقلة.
