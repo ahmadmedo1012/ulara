@@ -111,6 +111,26 @@
 }
 
 /* ── UI & BODY — IBM Plex Sans Arabic (OFL) ───────────────────────── */
+/* F-012b — metric-matched fallback for the body family. Measured: IBM
+   Plex Sans Arabic (swap) is 98% of /__brand's CLS (0.2102 @768 → 0.0064
+   with the family blocked; the display families are `optional`). This
+   local fallback renders in the SAME line box as the webfont (measured
+   from the shipped woff2: upem 1000 · asc 1085 · desc 415 · lineGap 0 ·
+   xHeight 516), so the swap is metric-identical and the layout never
+   moves. Width-tuned: the fallback measured 1.7% wider than the webfont
+   (canvas measureText, mixed Arabic/Latin sample 553 vs 544 @16px), so
+   size-adjust 97.89% matches advance widths and the overrides keep the
+   1.5em line box exact (asc 1.5323 × 1085/1500 ≈ 110.73% · desc 42.5%). */
+@font-face {
+  font-family: 'IBM Plex Sans Arabic Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Segoe UI'), local('Roboto');
+  ascent-override: 110.73%;
+  descent-override: 42.5%;
+  line-gap-override: 0%;
+  size-adjust: 97.89%;
+  font-display: swap;
+}
+
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
   font-style: normal;
@@ -177,6 +197,22 @@
 }
 
 /* ── NUMERALS & CODE — Geist Mono (OFL) ───────────────────────────── */
+/* F-012b — metric-matched fallback for the numerals family. Measured:
+   Geist Mono is the ONLY late-discovered face on /__brand (preloads cover
+   Plex-400/Reem-700/Jomhuria; Geist Mono starts at t=88ms and its swap
+   carries the residual CLS). The fallback renders in the SAME line box
+   (measured woff2: upem 1000 · asc 1005 · desc 295 · lineGap 0 → 1.30em)
+   and the same nominal size (mono advances ≈ 0.6em in the common system
+   monos), so the swap is metric-identical. */
+@font-face {
+  font-family: 'Geist Mono Fallback';
+  src: local('SF Mono'), local('Menlo'), local('Consolas'), local('DejaVu Sans Mono');
+  ascent-override: 100.5%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+  font-display: swap;
+}
+
 @font-face {
   font-family: 'Geist Mono';
   font-style: normal;

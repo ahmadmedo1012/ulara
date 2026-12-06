@@ -149,11 +149,11 @@
        re-key touches colors/radii/motion only; the reference's BT
        Grotesk is not licensed so the OFL stacks below carry the voice —
        audit: the retired r305 reference spec §4) ────────── */
-    --font-sans:       'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --font-display:    'Reem Kufi', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-    --font-editorial:  'Amiri', 'IBM Plex Sans Arabic', Georgia, serif;
+    --font-sans:       'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-display:    'Reem Kufi', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', system-ui, sans-serif;
+    --font-editorial:  'Amiri', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', Georgia, serif;
     --font-monumental: 'Jomhuria', 'Reem Kufi', sans-serif;
-    --font-mono:       'Geist Mono', 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, 'SFMono-Regular', monospace;
+    --font-mono:       'Geist Mono', 'Geist Mono Fallback', 'IBM Plex Mono', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', ui-monospace, 'SFMono-Regular', monospace;
 
     /* R313 — the FLUID-REM type ladder. The root itself is fluid (the
        html rule below: 0.5787037037vw base, Webflow bands ≤991/≤767)

@@ -165,3 +165,21 @@
   Residual +0.5 over the 878 ceiling is the dual-story weight (legacy 18-chapter `chapters.ts`
   + new 24-beat `story.ts` both live during the transition); R2's chapters→beats swap removes
   the legacy copy and re-greens with margin. tsc clean; vitest 280 files / 3273 tests PASS.
+
+## r397 — F-012b: metric-matched font fallbacks (lead)
+
+- **Change**: two local() fallback faces in `fonts.css` — `IBM Plex Sans Arabic Fallback`
+  (size-adjust 97.89% + ascent 110.73%/descent 42.5% — the 1.5em line box of the measured
+  woff2 kept exact) and `Geist Mono Fallback` (ascent 100.5%/descent 29.5% — the 1.30em
+  line box). Both join the stacks in `tokens.css` right after their family.
+- **Measured root cause** (probe, /__brand): IBM Plex Sans Arabic carried 98% of the CLS
+  (0.2102 @768 → 0.0064 with the family blocked); Geist Mono is the only LATE-discovered
+  face (t≈88ms, no preload) and its swap moves the numerals runs. After the fallbacks:
+  **/__brand CLS 360: 0.011 → 0.0001**, 768: 0.2102 → 0.1791, 1440: 0.0957 → 0.0782.
+- **Deliberate residual** (documented, not hidden): the /__brand 768+ remainder is the
+  all-weights TYPE SPECIMEN page loading Plex 600/700 + latin subsets at t≈85–121ms
+  (4 late weights, swap-by-policy — F-012 keeps body/numerals on swap for slow-network
+  legibility). It is an internal brand-ops surface, not a visitor page; visitor pages
+  measured 0 (F-012: /help 0 · /capabilities 0 · / 0 across 320/1024/1440).
+- **Contract update** (invariant kept): `assets.test.ts` faces 22 → 24 (every face still
+  declares a policy; every woff2 url still exists — the fallbacks are local()-only).
