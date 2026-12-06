@@ -23,6 +23,8 @@ import {
 import { LEGAL_UPDATED } from './legal/LegalPages';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
+import { EditorialAboutPlate } from '../components/landing/ink/editorial-about';
+import { EditorialHelpPlate } from '../components/landing/ink/editorial-help';
 
 /* ═══ [C-04] عن أُلارا ═══════════════════════════════════════════════ */
 
@@ -56,6 +58,7 @@ export function AboutPage() {
         />
 
         <section aria-labelledby="about-statement">
+          <EditorialAboutPlate />
           <LegalSectionBar index={1} title="البيان" id="about-statement" />
           <LegalCell>
             {/* The landing's own identity paragraph, VERBATIM
@@ -297,6 +300,7 @@ export function HelpPage() {
           )}
         />
 
+        <EditorialHelpPlate />
         <div className="p369-faq">
           {faqList.map((f, i) => (
             <details className="p369-faq-item" key={f.q} open={i === 0}>
