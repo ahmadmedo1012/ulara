@@ -1,0 +1,38 @@
+# ULARA r397 — STATE.md (append-only, the lead's persistent memory)
+
+## 2026-12-06 · v5 first hour (R0)
+
+### Landed (measured)
+- integration `design/r397-integration` @ `ce036d5d`: F-001..F-004, F-006..F-008, F-010, F-011 closed; sweep-r2d-final **P0 0 · P1 7 · P2 470** (1344 cells); e2e **213/0/18**; vitest 270/3201; bundle 872.1/878; parity 201/201; HANDOFF rewritten.
+- lane A (`design/r397/A`): A-1 `46ed83bf` (no-GPU WebGL2 harness + `?seed=&t=` freeze), A-2 `ab885aec` (articulated rig). A-3 (hold/draw ink physics) **in flight**: uncommitted `engine/hold.ts` + `engine/inkAttack.ts` + tests.
+- lane B (`design/r397/B`): B-1..B-4 `c3a584ef`, B-5 `ab9a0b66` (error ink plates). B-6/B-7 **pending**.
+
+### Identity fix (v5 1.1)
+- `wt/r397-A` had `user.name=ember-B` (mix-up) → now `ember-A <ember-a@ulara.local>`. Historical commits A-1/A-2 authored "ember-B" — pushed history, NOT rewritten (law). B worktree identity was correct.
+
+### Infra traps (v5 1.3, learned this session)
+- `verify.sh` monolith dies silently at the axe a11y gate when run under a shared `nohup` process group (the gate kills its process group on exit). → run gates STEPWISE with `setsid`, own log per step, `--workers=1`, one heavy job at a time.
+- NEVER rebuild `dist/` while a sweep is running (contaminates the run — sweep r2b invalid for this reason).
+- `r383-check-target.e2e.ts` hardcodes `localhost:5173` (F-009) — e2e battery runs on 5173.
+- After any build: `git checkout -- frontend/src/data/apk-release.generated.ts`.
+- Owner's own Chrome (PIDs ~24876, Dec05) — never kill/attach.
+
+### Secrets
+- `~/.ulara-agent.env` updated (names only): GITHUB_TOKEN (existing) + VCP_TOKEN + NAPI_TOKEN + RE_TOKEN + DATABASE_URL. **DATABASE_URL is production main branch (HANDOFF §7): read-only discipline, no writes, testing stays on mock transport.**
+
+### In flight
+- ember-A: A-3 continuation (task `r397-ember-A-round3-cont-1`).
+- ember-B: idle → dispatching B-6 MT now.
+
+### Next 5 actions
+1. B-6 MT dispatch (empty-state ink plates, ≤25 calls).
+2. R0: stepwise verify script + full green run (logs per step in `~/ulara-evidence/r397/logs/`).
+3. R1: merge `design/r397/B` then `design/r397/A` into integration (`--no-ff`; parity file by hand, keep 201/201) → re-green → merge back into lanes.
+4. R2: wire 24 Two-Desks beats + rig + T0 twin into the live Experience (replace 18 abstract chapters).
+5. R10 prep: check existing PR for integration (never touch #102/#103); Draft PR via API.
+
+### Known traps
+- zero-trace: never write the retired reference site's name; Santioni refs only in `docs/redesign/r397/refs/`.
+- Bundle ≤ 878 KB gz (872.1 now) — new weight to lazy chunks.
+- Tests: never weaken; deliberate updates need a LEDGER line.
+- free-model turn budgets are SMALL: MTs only, RESUME notes in this file.

@@ -27,11 +27,13 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     expect(html).not.toContain('fonts.gstatic.com');
   });
 
-  it('index.html preloads the two critical arabic subsets', () => {
+  it('index.html preloads the critical arabic subsets (body + headings + monumental)', () => {
     const html = read('index.html');
     // r397 Ink & Lapis — IBM Plex Sans Arabic 400 (body) + Reem Kufi 700 (headings)
     expect(html).toContain('rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"');
     expect(html).toContain('rel="preload" href="/fonts/reem-kufi-arabic-700-normal.woff2"');
+    // r397 F-012: the brand plates' monumental face (CLS-critical display swap)
+    expect(html).toContain('rel="preload" href="/fonts/jomhuria-arabic-400-normal.woff2"');
     expect(html).not.toContain('rel="preload" href="/fonts/readex-pro-arabic-700-normal.woff2"');
     // both preloads must be CORS-mode font fetches
     expect(html.match(/as="font" type="font\/woff2" crossorigin/g)?.length).toBeGreaterThanOrEqual(2);
@@ -49,11 +51,19 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     }
   });
 
-  it('all font faces use font-display: swap', () => {
+  it('every font face declares a font-display policy (swap | optional)', () => {
     const css = stripComments(read('src/styles/fonts.css'));
     const faces = css.match(/@font-face\s*\{/g)?.length ?? 0;
     expect(faces).toBe(22);   // r397 — 2 Jomhuria + 6 Reem Kufi + 4 Amiri + 8 IBM Plex + 2 Geist Mono
-    expect(css.match(/font-display:\s*swap/g)?.length).toBe(faces);
+    // r397 F-012 (deliberate contract update, LEDGER): the CLS-critical
+    // display families (Jomhuria + Reem Kufi — 8 subset blocks) ride
+    // font-display: optional (guaranteed-no-shift; measured /help 0.117→0,
+    // /capabilities 0.143→0, /__brand 360 0.196→0.011); body (IBM Plex),
+    // numerals (Geist Mono) and editorial (Amiri) keep swap. The INVARIANT
+    // kept: every face declares a policy — none left on the UA default.
+    expect(css.match(/font-display:\s*(?:swap|optional)/g)?.length).toBe(faces);
+    expect(css.match(/font-display:\s*optional/g)?.length).toBe(8); // Jomhuria 2 + Reem Kufi 6
+    expect(css.match(/font-display:\s*swap/g)?.length).toBe(14);    // Amiri 4 + IBM Plex 8 + Geist 2
   });
 
   it('fonts.css is imported before tokens.css in main.tsx', () => {
