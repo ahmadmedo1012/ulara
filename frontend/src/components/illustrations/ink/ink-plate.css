@@ -1,0 +1,32 @@
+/* InkPlate — engraved state plates. Tokens only, logical props only. */
+
+.ink-plate {
+  display: block;
+  inline-size: 100%;
+  color: var(--text);
+}
+
+.ink-plate svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 400 / 260;
+}
+
+.ink-plate path {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ink-plate .ink-seal,
+.ink-plate .ink-frond {
+  color: var(--gold-ink);
+  stroke: currentColor;
+}
+
+@media (forced-colors: active) {
+  .ink-plate path {
+    stroke: CanvasText;
+  }
+}

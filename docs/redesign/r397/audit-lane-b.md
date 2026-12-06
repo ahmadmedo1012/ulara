@@ -214,3 +214,23 @@ Because `/vision`, `/vision/intro`, `/document/sample.pdf`, `/competitions`, and
   المفاتيح (Enter/أسهم/Backspace)، دوران الأدوار الثلاثة، CLS ≤ 0.1، بلا overflow أفقي. 3/3.
 - ما لم يُقَس: المشاهدة البصرية الكاملة للفصول الـ24 في T2 (بانتظار A-1 SwiftShader)، Lighthouse
   للواجهة (عند القائد).
+
+### 7.9 B-5 — صفحات الأخطاء لوحات حبر (2026-12-06)
+- المقعد: أربع لوحات حبر إجرائية (`InkPlate` + `generated-errors.ts` مولّدة بـ
+  `scripts/art/ink-world/generate-errors.mjs`، بذرة 20261206): 404 طالبة تائهة بين الأوراق ·
+  403 عميد يغلق بوابة · 500 أستاذ يبحث تحت المصباح · maintenance ثلاثة يرتبون المكتب —
+  إطار محفور مُذبذب (Perlin-seeded)، تظليل تخطيطي، ختم ذهبي، و**النباتات البرونزية الراتنجية**:
+  غصنان محفوران على مقعد الذهب (`--gold-ink`) يحيطان خط الأرض (2 لكل لوحة).
+- التثبيت: قطع mk-ill الأربع (`not-found`/`forbidden`/`error-generic`/`server-waking`) تُوجَّه
+  إلى `InkPlate` (−221/+65 سطر في pieces + NotFoundPage + errors.css). اللوحة ثابتة 400:260
+  (CLS-safe)، تزيينية افتراضيًا (aria-hidden) أو role=img عبر `title`. الألوان كلها توكنز
+  (`--text`/`--gold-ink`)، forced-colors مغطّى. العنوان يركب `--fs-app-h1` (لا سلّم العرض) —
+  العنوان + اللوحة + CTAs داخل طيّة 900px.
+- القياس (B-5، فعلًا مُقاس): الوحدة `ink-errors.test.tsx` **5/5** (قائمة اللوحات 11 + تحديد
+  الشخصيات، تحديد المولّد byte-identical، نسبة 400:260، النباتات 2×4 لوحات، title→role=img) +
+  `MK-illustration`/`Illustration`/`States-illustration` **43/43** (لم تُوَهْن؛ أسماء mk-ill كما هي).
+  e2e `r397-error-plates.e2e.ts` **8/8** (4 أوراق × [داخل الطية + CLS ≤ 0.05])،
+  workers=1 وworkers=2 كلاهما أخضر (تعثّر تنافسي واحد تحت ضغط بناء متزامن — إعادة التشغيل خضراء).
+  البوابات: colors --strict · raw-css --strict · icons · motion-tokens · tsc كلها PASS.
+  البندل بعد البناء: **877.4/878 KB gz** (دخول 46.7/92 · pdf 93.5/110) — PASS دون رفع السقف.
+- ما لم يُقَس: اللقطات البصرية للوحات الأربع في المتصفح (تُلتقط في B-6/B-7 sweep)، WebKit (RESIDUAL).
