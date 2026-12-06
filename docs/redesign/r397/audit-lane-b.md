@@ -187,7 +187,7 @@ Because `/vision`, `/vision/intro`, `/document/sample.pdf`, `/competitions`, and
 - الوحدة: `npx vitest run tests/unit/experience-art-characters.test.ts` → 8 ناجح / 0 فشل.
 - ما لم يُقَس: جماليات الوجوه في المتصفح (زامل المشاهد البصري عند B-3/T0 + سطح القصص).
 
-### 7.6 Story copy — «الطاولتان» (B-2, sha pending)
+### 7.6 Story copy — «الطاولتان» (B-2, e97f85d5)
 - `story.ts`: 24 ضربة (Act 0: 2 · I: 6 · II: 3 · III: 5 · IV: 6 · V: 2)، اتجاه يُقرأ يمين→يسار.
 - صدوق النصوص: كل H1..D1 كلها مُنهاة إلى صفحة حقيقية (مُتحقق من `lib/routes.ts` + وثيقة r369):
   H1/مسار، H2/انتظام، H3/مصفوفة، H4+T3/مقلوبة، H5/بحوث، H6/مجتمع+تدريب، T1/واجبات،
@@ -202,6 +202,15 @@ Because `/vision`, `/vision/intro`, `/document/sample.pdf`, `/competitions`, and
 - الربط: `ExperienceShell.tsx` فرع T0 يُبقي الشفرة `exp-twin-panel` (اختبار التدهور يوثّقها) ويزيد
   اللوحة المصوّرة بعدها — بلا أي تغيير في تأكيد. اختبارا الوحدة: توين 6 + SSR 1.
 - الميزانية: دُفعت بالشبكة الصحيحة للأحداث (إحداثيات الفن المولّد أعداد صحيحة) — البندل 875.7/878.
-- القياس: CLS على T0 عبر PerformanceObserver = 0.0069 (≤0.1) · axe (subset) = 0. COTS، خُتمت «✓» رابع:
-  التطبيق الرسومي يُشاهد في `/home/rh2011/ulara-evidence/r397/B/t0-panel.png`.
-- ما لم يُقَس: Drift/funnele2e4a اطلاق الحكومي.
+- القياس: CLS على T0 عبر PerformanceObserver = 0.0069 (≤ 0.1) · axe (subset) = 0. اللقطة:
+  `/home/rh2011/ulara-evidence/r397/B/t0-panel.png`.
+
+### 7.8 Story + a11y tests (B-4)
+- الوحدة (`experience-art-story`): 24 ضربة وتوزيع الأفعال (2·6·3·5·6·2)، ترتيب RTL (معاملات تصاعدية
+  ثم أفعال غير متناقصة)، دوران Act II (طالب·أستاذ·مؤسسة)، H1..D1 كلها مُنهاة (T3 يشارك ضربة
+  المقلوبة مع H4)، كل ضربة حالة بايبل حقيقية، قانون الكتابة (لا «!»، لا أرقام مختلطة، alt غير فارغ)،
+  العرضات الـ11 في III+IV فقط. 7/7 مع توين 6 + SSR 1 + شخصيات 8.
+- e2e (`r397-experience-story`): اللوحة تلتزم ترتيب القصة الحي (Act0→Act I)، منتقي Act III بلوحة
+  المفاتيح (Enter/أسهم/Backspace)، دوران الأدوار الثلاثة، CLS ≤ 0.1، بلا overflow أفقي. 3/3.
+- ما لم يُقَس: المشاهدة البصرية الكاملة للفصول الـ24 في T2 (بانتظار A-1 SwiftShader)، Lighthouse
+  للواجهة (عند القائد).
