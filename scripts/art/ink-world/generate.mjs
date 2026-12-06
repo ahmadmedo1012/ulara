@@ -7,10 +7,12 @@
  *  - Irregular seeded inked panel border paths
  *  - Arabesque L-system vine paths
  * Outputs: frontend/src/components/landing/experience/art/generated-art.ts
+ *           + generated-characters.ts via ./generate-characters.mjs (the face bible)
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateCharacters } from './generate-characters.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const OUT = join(ROOT, 'frontend/src/components/landing/experience/art/generated-art.ts');
@@ -26,7 +28,7 @@ function mulberry32(seed) {
   };
 }
 
-const r = (n) => +n.toFixed(2);
+const r = (n) => Math.round(n);
 
 /** Generate {n/k} star polygon SVG path centred at (cx, cy) with outer/inner radii */
 function starPolygonPath(cx, cy, points, outerR, innerR, rotDeg = 0) {
@@ -109,4 +111,5 @@ export const ROSETTES = ${JSON.stringify(rosettes, null, 2)} as const;
 
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, ts);
-console.log(`✓ generated ${OUT} (${seals.length} seals, ${frames.length} inked frames)`);
+const characterCount = generateCharacters();
+console.log(`✓ generated ${OUT} (${seals.length} seals, ${frames.length} inked frames, ${characterCount} character states)`);

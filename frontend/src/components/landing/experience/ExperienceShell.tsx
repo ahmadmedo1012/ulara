@@ -23,6 +23,8 @@ import { CHAPTERS, firstChapterOfAct, t2SceneForAct } from './chapters';
 import { INKED_PANEL_FRAMES, ROSETTES, STATION_SEALS } from './art/generated-art';
 import { EXPERIENCE_COPY, MANTRA_LINES, PHASES, ROLE_CHOICES, STATIONS } from './copy';
 import { CollectionDemos } from './CollectionDemos';
+import { T0TwinPanel } from './twin/T0Twin';
+import { beatsForAct } from './story';
 import { ScribeCursor } from './ScribeCursor';
 import type { ExperienceAct, ExperienceRole, ExperienceTier, Point2D } from './engine/types';
 import '../../../styles/landing/experience.css';
@@ -501,6 +503,13 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
+          )}
+          {tier === 'T0' && beatsForAct(act)[0] && (
+            <T0TwinPanel
+              beat={beatsForAct(act)[0]!}
+              panelIndex={CHAPTERS[chapter]!.panel}
+              showPicker={act === 3}
+            />
           )}
         </div>
         {/* ACT 0 — Opening / Ink gate */}
