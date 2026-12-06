@@ -9,7 +9,7 @@
  */
 export const APK_RELEASE_META = {
   "version": "1.0.0",
-  "sizeBytes": 112558058,
-  "sha256": "99340a4c9de178a4e6c91a9a99f2bd28b7f7d8a5106b09705ff272bc21d237b5",
-  "generatedAt": "2026-12-05T22:37:17.658Z"
+  "sizeBytes": 112558054,
+  "sha256": "375b9192b762bbaf6773fe240f657b2680d502dd19bb0b8ad2ca239dd3ced2f8",
+  "generatedAt": "2026-12-05T19:50:41.638Z"
 } as const;

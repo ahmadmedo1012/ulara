@@ -106,7 +106,7 @@ function ContextRequiredState() {
   return (
     <div className="inst-state">
       <SheetEmpty
-        code="NO INSTITUTION"
+        code="لا مؤسسة" /* r397 (W10): the empty-state code strip is user-visible — Arabic-first, not a raw English placeholder */
         title={isOwner ? 'لم تُنشأ مؤسسات بعد' : 'لا عضوية مؤسسية لحسابك'}
         desc={
           isOwner

@@ -576,11 +576,13 @@ export function Hero() {
         {/* mounted only while open — the funnel counts exactly five primary
             doors in the page itself, and the dialog is a layer, not a sixth */}
         {tour && <TourDialog onClose={() => setTour(false)} />}
+        {/* r397 (W4): the numbered-index ornament — the band grammar's
+            counting voice, quiet here (wayfinding, not decoration) */}
         <ul className="w369-hero-facts">
-          <li><Glyph name="book" size={16} /> المقرّرات والمحاضرات</li>
-          <li><Glyph name="assignment" size={16} /> الواجبات والاختبارات</li>
-          <li><Glyph name="target" size={16} /> الدرجات ومصفوفة الإتقان</li>
-          <li><Glyph name="calendar" size={16} /> الجدول والجلسات المباشرة</li>
+          <li><span className="w369-fact-no" aria-hidden="true">٠١</span><Glyph name="book" size={16} /> المقرّرات والمحاضرات</li>
+          <li><span className="w369-fact-no" aria-hidden="true">٠٢</span><Glyph name="assignment" size={16} /> الواجبات والاختبارات</li>
+          <li><span className="w369-fact-no" aria-hidden="true">٠٣</span><Glyph name="target" size={16} /> الدرجات ومصفوفة الإتقان</li>
+          <li><span className="w369-fact-no" aria-hidden="true">٠٤</span><Glyph name="calendar" size={16} /> الجدول والجلسات المباشرة</li>
         </ul>
       </div>
 

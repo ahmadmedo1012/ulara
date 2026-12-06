@@ -551,9 +551,17 @@
 .p369-notfound-ill {
   max-inline-size: 320px;
   margin-inline: auto;
-  margin-block-end: var(--sp-6);
+  /* r397 (W11): the scene svg is block-cropped to its drawing (the
+     200×200 shell carries ~44% empty bands) — the plate hugs the art
+     and the dead gap under it closes */
+  margin-block-end: var(--sp-5);
   position: relative;
   isolation: isolate;
+}
+.p369-notfound-ill svg {
+  display: block;
+  inline-size: 118%;
+  margin-inline: -9%;
 }
 
 /* r389A · Q3/Q8 graphic adoption — the routed 404 joins the error

@@ -428,6 +428,23 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 }
 
 .w369-hero-facts svg { color: var(--gold-ink); flex: none; }
+/* r397 (W4): the station index — the numbered-index ornament the
+   reference reads as structure; ours is the band grammar's counting
+   voice at whisper weight: a tinted plate, Arabic-Indic numerals,
+   no new colour (the tint family + gold-ink only) */
+.w369-fact-no {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 24px;
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--c-lavender-bg) 72%, transparent);
+  color: var(--gold-ink);
+  font-size: var(--fs-mono-sm);
+  font-weight: var(--fw-semibold);
+  flex: none;
+  letter-spacing: 0; /* Arabic: never */
+}
 
 /* ── the phone mockup (composed, not scaled) ──────────────────────── */
 

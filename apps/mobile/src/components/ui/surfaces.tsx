@@ -69,6 +69,7 @@ export function Card({
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: p.border,
       borderRadius: radius.xl, // 22 — the r369 card corner
+      borderCurve: "continuous", // expo-native-ui: Apple-squircle corners (inert off iOS)
       padding: sp[16],
       // r369: the soft shadow — indigo-tinted on cream, deeper on night.
       shadowColor: name === "light" ? "#1E1A3C" : "#000000",

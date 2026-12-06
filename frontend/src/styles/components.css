@@ -237,6 +237,10 @@
     --_btn-shadow: none;
     position: relative;
     overflow: hidden;
+    /* latest-design · web-design-guidelines: a tap on a control is a command,
+       not a zoom gesture — manipulation drops the legacy double-tap delay
+       while page pinch-zoom stays available (html keeps its default). */
+    touch-action: manipulation;
     isolation: isolate; /* the wipe paints above the slab bg, below the label */
     display: inline-flex;
     /* r363 P4 sweep: a flex-row that runs tight must never shrink a

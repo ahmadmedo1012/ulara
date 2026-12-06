@@ -75,6 +75,13 @@ export function formatRelativeArShort(iso: string): string {
 export const WEEKDAY_NAMES_AR: string[] = [
   'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت',
 ];
+/* r397 (W9): the narrow-cell forms (week strip cells ≈48px at 390px —
+ * the full names clipped «الثلاثاء»; the short forms are the house
+ * convention for narrow day cells, never clipped, never abbreviated
+ * mid-word) */
+export const WEEKDAY_NAMES_AR_SHORT: string[] = [
+  'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت',
+];
 
 /**
  * Proper Arabic counted nouns in the 3-form contract the pages use
