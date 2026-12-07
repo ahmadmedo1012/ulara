@@ -57,3 +57,5 @@
 | 50 | `/403` | Shared | Shared | — | — | — | قيد التغطية |
 | 51 | `/maintenance` | Shared | Shared | — | — | — | قيد التغطية |
 | 52 | `*` | Shared | Shared | — | — | — | قيد التغطية |
+
+> **ملاحظة مؤرَّخة — P5-VERIFY (2026-12-07):** انجراف تغطية مقيس بلا تعديل صفوف: إعادة توليد الجدول آليًا من جدول `App.tsx` الفعلي (`node docs/redesign/r397/gen-coverage.mjs` على `e27d4cfb`) تُنتج **158 مسارًا موجَّهًا** بينما الجدول أعلاه يُجسِّد **52 صفًّا فقط** — أي **106 مسارات بلا صفوف تغطية** (الترويسة نفسها تعدّ «52 paths + 106 dynamic-path routes» لكن الـ 106 لم تُجسَّد أبدًا). صفر صفوف يتيمة (كل صف في الجدول ما زال موجودًا في `App.tsx`). توزيع الـ 106 (مقيس): student 27 · teacher 19 · institution 15 · owner 13 · admin 10 · quality 10 · auth 2 · عشرة مسارات عامة (`/login` `/settings` `/achievements` `/capabilities` `/colleges` `/community` `/competitions` `/training` `/vision` `/`). القائمة الكاملة: `~/ulara-evidence/r397/p5-coverage-missing.txt`. الجدول الكامل المولَّد: `~/ulara-evidence/r397/p5-coverage-fresh.md`.
