@@ -599,3 +599,27 @@
     transform: none;
   }
 }
+
+/* the reset's `.andrew-root a` (0-1-1) outranked the pill's own colour
+   (0-1-0), which painted an ink label on an ink fill: the pill owns its
+   colour at a specificity the reset cannot reach */
+.andrew-root .andrew-pill {
+  color: var(--a-paper);
+}
+.andrew-root .andrew-pill:hover,
+.andrew-root .andrew-pill:focus-visible {
+  color: var(--a-ink);
+}
+.andrew-root .andrew-pill--ghost {
+  color: var(--a-ink);
+}
+.andrew-root .andrew-pill--ghost:hover,
+.andrew-root .andrew-pill--ghost:focus-visible {
+  color: var(--a-paper);
+}
+.andrew-root .andrew-band--dark .andrew-pill {
+  color: var(--a-night);
+}
+.andrew-root .andrew-band--dark .andrew-pill:hover {
+  color: var(--a-paper);
+}
