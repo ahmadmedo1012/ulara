@@ -225,7 +225,7 @@ export function renderDigestEmail(
   const rows = items
     .map(
       (it) =>
-        `<tr><td style="padding:10px 0;border-bottom:${SHELL_BORDER};font-size:14px;color:#1E1A3C;font-weight:600;">${it.title}${it.body ? `<div style="font-weight:400;color:#5E5649;font-size:13px;line-height:1.9;margin-top:4px;">${it.body}</div>` : ''}</td></tr>`,
+        `<tr><td style="padding:10px 0;border-bottom:${SHELL_BORDER};font-size:14px;color:#121212;font-weight:600;">${it.title}${it.body ? `<div style="font-weight:400;color:#5E5649;font-size:13px;line-height:1.9;margin-top:4px;">${it.body}</div>` : ''}</td></tr>`,
     )
     .join('');
   const body = `مرحبًا ${name} — هذه أهم إشعاراتك غير المقروءة خلال الأسبوع الماضي (${items.length}):`;
