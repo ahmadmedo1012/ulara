@@ -7,6 +7,11 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 .andrew-footer {
+  position: relative;
+  overflow: hidden;
+  /* the fairway ground (plan §3 #12): the green lawn sits under the
+     navy wash layers added at the end of this sheet */
+  background: var(--a-green);
   padding-block: calc(120 * var(--a-unit)) calc(56 * var(--a-unit));
 }
 
@@ -130,4 +135,48 @@
     grid-template-columns: minmax(0, 1fr);
     gap: calc(36 * var(--a-unit));
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   r398 · the fairway close (plan §3 #12): the footer re-grounds from
+   the night flat to the reference's green lawn — a fresh misty scene
+   under a navy wash so every white layer keeps its measured contrast
+   (axe still reads the same ivory ladder on a darkened green).
+   The band's own ground lives on the base rule at the top of the file.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* the lawn photo, blended toward the fairway green */
+.andrew-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url('/experience/media/footer-lawn-wide.webp');
+  background-size: cover;
+  background-position: center 30%;
+  opacity: 0.9;
+}
+
+/* the wash: strongest at the legal row, softer over the wordmark */
+.andrew-footer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--a-night) 42%, transparent) 0%,
+    color-mix(in srgb, var(--a-night) 66%, transparent) 52%,
+    color-mix(in srgb, var(--a-night) 88%, transparent) 100%
+  );
+}
+
+.andrew-footer .andrew-shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* the bronze dot keeps the wordmark's period alive over the green */
+.andrew-root .andrew-footer-mark i {
+  color: var(--a-tan);
 }

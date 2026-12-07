@@ -13,11 +13,15 @@
  * The arithmetic (17-unit radius, white 4/7/8% layers, the -6 lift)
  * lives in `styles/andrew/tiers.css`; this file owns content + state.
  */
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../lib/routes';
 import { initAndrewReveal } from './reveal';
+import RivetedLabel from './Riveted';
 import '../../../styles/andrew/tiers.css';
+
+/* the silk backdrop rides the lazy chunk — three.js never lands in the entry */
+const SilkCanvas = lazy(() => import('./SilkCanvas'));
 
 type Tier = { num: string; name: string; lede: string; features: readonly string[] };
 
@@ -71,6 +75,10 @@ export default function TiersBand() {
 
   return (
     <section ref={rootRef} id="tiers" className="andrew-band andrew-band--dark andrew-band--tall andrew-tiers" data-andrew-dark="true">
+      {/* the silk: bronze ⇄ sapphire waves + dust motes (reduced motion: static gradient) */}
+      <Suspense fallback={null}>
+        <SilkCanvas />
+      </Suspense>
       <div className="andrew-shell">
         <div className="andrew-tiers-head">
           <p className="andrew-eyebrow andrew-reveal">الباقات</p>
@@ -118,7 +126,7 @@ export default function TiersBand() {
 
         <div className="andrew-tiers-cta andrew-reveal">
           <Link to={ROUTES.authRegister} className="andrew-pill">
-            ابدأ بهذه الباقة
+            <RivetedLabel label="ابدأ بهذه الباقة" />
           </Link>
           <p className="andrew-tiers-fine">
             تُثبَّت الباقة عند إنشاء الحساب، ويمكن تغييرها من ملفّك في أي وقت — لديك حساب؟{' '}

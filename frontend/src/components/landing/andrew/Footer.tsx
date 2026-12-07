@@ -15,6 +15,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../lib/routes';
 import { initAndrewReveal } from './reveal';
+import RivetedLabel from './Riveted';
 import '../../../styles/andrew/footer.css';
 
 const FOOTER_COLS = [
@@ -82,10 +83,10 @@ export default function Footer() {
             </p>
             <div className="andrew-footer-cta andrew-reveal" data-delay="1">
               <Link to={ROUTES.authRegister} className="andrew-pill">
-                أنشئ حسابك
+                <RivetedLabel label="أنشئ حسابك" />
               </Link>
               <Link to={ROUTES.auth} className="andrew-pill andrew-pill--ghost">
-                تسجيل الدخول
+                <RivetedLabel label="تسجيل الدخول" />
               </Link>
             </div>
           </div>

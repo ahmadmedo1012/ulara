@@ -144,9 +144,20 @@ export default function FaqBand() {
           </div>
         </div>
 
-        <p className="andrew-faq-more andrew-reveal">
-          لديك حساب؟ <Link to={ROUTES.auth}>سجّل دخولك</Link> — والأسئلة الأخرى في مركز المساعدة.
-        </p>
+        <div className="andrew-faq-more andrew-reveal">
+          <p className="andrew-faq-more-title">
+            هل بقي لديك <i className="andrew-faq-more-script">سؤال</i>؟
+          </p>
+          <p className="andrew-faq-more-body">اسأل ذكاء أُلارا، أو وجّه سؤالك لفريق الدعم مباشرة — والأسئلة الأخرى في مركز المساعدة.</p>
+          <div className="andrew-faq-more-actions">
+            <Link to="/contact" className="andrew-pill">
+              اطرح سؤالك
+            </Link>
+            <span className="andrew-faq-more-line">
+              لديك حساب؟ <Link to={ROUTES.auth}>سجّل دخولك</Link>
+            </span>
+          </div>
+        </div>
       </div>
     </section>
   );

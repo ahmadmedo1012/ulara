@@ -129,3 +129,68 @@
 .andrew-faq-more a:hover {
   border-color: var(--a-ink);
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   r398 · the navy question box (plan §3 #11): the faq-more register
+   grows into the reference's dark floating card — script word, ivory
+   ink, one door to support (not auth: the 5+5 funnel never moves).
+   ═══════════════════════════════════════════════════════════════════ */
+.andrew-faq-more {
+  margin-block-start: calc(40 * var(--a-unit));
+  padding: calc(44 * var(--a-unit));
+  background: var(--a-night);
+  color: var(--a-paper);
+  border-radius: var(--a-r-card);
+  display: grid;
+  gap: calc(12 * var(--a-unit));
+  --a-ink: #f8f3ef;
+  --a-paper: #020a1d;
+  --a-muted: rgba(248, 243, 239, 0.78);
+  --a-hair: rgba(255, 255, 255, 0.2);
+}
+
+.andrew-faq-more-title {
+  font-family: var(--a-serif);
+  font-size: calc(34 * var(--a-unit));
+  line-height: 1.15;
+  color: var(--a-ink);
+}
+
+.andrew-faq-more-script {
+  font-family: var(--a-script);
+  font-style: normal;
+  font-size: calc(42 * var(--a-unit));
+  color: var(--a-tan);
+}
+
+.andrew-faq-more-body {
+  font-size: var(--a-fs-sm);
+  line-height: 1.6;
+  color: var(--a-muted);
+  max-inline-size: calc(560 * var(--a-unit));
+}
+
+.andrew-faq-more-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(16 * var(--a-unit));
+  margin-block-start: calc(10 * var(--a-unit));
+}
+
+.andrew-faq-more-line {
+  font-size: var(--a-fs-sm);
+  color: var(--a-muted);
+}
+
+.andrew-faq-more-line a {
+  color: var(--a-ink);
+  border-block-end: 1px solid var(--a-hair);
+  padding-block-end: calc(2 * var(--a-unit));
+  transition: border-color var(--a-dur) var(--a-ease);
+}
+
+.andrew-faq-more-line a:hover,
+.andrew-faq-more-line a:focus-visible {
+  border-color: var(--a-ink);
+}
