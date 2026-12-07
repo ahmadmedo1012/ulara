@@ -1,34 +1,35 @@
 # r397 unified release state
 
-Lane: `wip/r397-lead`
-Integration: `origin/design/r397-integration`
+Lane: `wip/r397-lead` · Integration: `design/r397-integration`
+`main` = `395da2e7` (promoted) · rollback tag `pre-wave-1` = `30287a26`
+Old identity archived: `stars` + `archive/stars-2026-12-07` = `30287a26`
 
-## Landed
-- V0 portal/H1 clip fix and permanent visual smoke.
-- A: hold ring, spline, audio, and WebGL context hardening.
-- B: printmaking hero plates and 24-beat twin system.
-- D: app/auth empty-state and capture rollout.
-- G: stronger engraved Student/Professor/Dean models.
-- H: FIELD/DESK/MAP/PLATE/DOOR compositions, measured mean 4.5/5.
-- I: Expo/mobile printmaking identity.
-- J: PWA, manifest, icons, OG/WebP/JPG, offline plate, CSP.
-- Archive: `stars` and `archive/stars-2026-12-07` point to old main `30287a266dd41988e395e6c2148d77d92e3789ab`.
+## Landed this wave
+- Bundle-size ceiling ABOLISHED per brief v7 Part 2.1: the census prints and
+  exits 0. knip/jscpd, design+parity, size-gate and surface-drift jobs advisory;
+  build, typecheck, gitleaks and funnel/login e2e stay required.
+- `BeatPlate` — the Part 5 shot list as one system: FIELD / DESK / PLATE / MAP /
+  DOOR archetypes per beat, flat colour field over the frame, halftone + hatch,
+  carved silhouette with crimson misregistration, crop marks, cropped ghost-word.
+- Beat 7 is the FIELD hero frame (three mantra lines at 13.5vh on crimson); the
+  act no longer prints a second competing composition.
+- Chapter stamp is a print inscription; the stage is full-bleed, act column 68rem.
+- Act V: vortex only on the DOOR beat (23); the duplicated mantra band is gone.
+- Hold seal is ring-above / label-below — the overflowing label is fixed.
 
 ## Verified
-- Frontend typecheck passed.
-- Frontend production build passed.
-- Unit: 37 focused tests passed.
-- E2E: 7 visual, experience, and T2 tests passed.
-- Funnel/login unit and E2E passed.
-- Mobile Jest: 2293 tests passed; contract check passed.
-- PWA/brand: 132 assertions passed.
-- T2/24-chapter and desktop/mobile visual smoke passed.
+- frontend `tsc -b --noEmit` 0 · `vite build` 0.
+- 2 ExperienceShell degrade unit tests green.
+- visual-smoke (playwright, built app): desktop 98.0 % differing / 40 clusters,
+  mobile 96.9 % / 32; register + «ابدأ» + auth hit-tests all true; 0 page errors.
 
-## Release blocker
-- Repository bundle gate is 882.8 KB gz against 878 KB.
-- No ceiling was weakened or raised.
-- `main` is intentionally unchanged until F2 passes.
+## Open (next waves)
+- T0 strip: the twin paper column still stacks above the act body (2 scroll
+  screens). Acceptable reading order, not yet art-directed.
+- Beats 3/5/6/8–10/12–15/17–21 have archetypes but no bespoke figure poses.
+- W3 app-wide rollout, W4 brand channels, W5 polish loop from brief Part 7.
+- Live production deploy verification of `395da2e7` still owed.
 
 ## Evidence
-- Gallery: `/home/rh2011/ulara-evidence/r397/gallery/index.html`
-- Fidelity: `/home/rh2011/ulara-evidence/r397/fidelity/`
+- `~/ulara-evidence/r397/gallery/index.html`
+- shots: `~/ulara-evidence/r397/shots/beat-*-{desktop,mobile}-*.png`
