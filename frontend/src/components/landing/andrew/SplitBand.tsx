@@ -94,7 +94,7 @@ export default function SplitBand() {
   useEffect(() => initAndrewReveal(rootRef.current), []);
 
   return (
-    <section ref={rootRef} className="andrew-splitband" aria-label="الحياة الجامعية والتبادل الدولي">
+    <section ref={rootRef} id="life" className="andrew-splitband" aria-label="الحياة الجامعية والتبادل الدولي">
       <div className="andrew-shell">
         {ROWS.map((row) => (
           <div className="andrew-splitband-row" data-flip={row.flip ? 'true' : 'false'} key={row.eyebrow}>

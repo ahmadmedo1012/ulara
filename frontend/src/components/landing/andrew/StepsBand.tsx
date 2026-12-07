@@ -70,7 +70,7 @@ export default function StepsBand() {
   useEffect(() => initAndrewReveal(stepsRef.current), []);
 
   return (
-    <section ref={stepsRef} className="andrew-steps" aria-label="مراحل الانضمام إلى أُلارا">
+    <section ref={stepsRef} id="steps" className="andrew-steps" aria-label="مراحل الانضمام إلى أُلارا">
       <div className="andrew-steps-track" ref={trackRef}>
         <div className="andrew-steps-scene" ref={sceneRef}>
           <div className="andrew-steps-shell">

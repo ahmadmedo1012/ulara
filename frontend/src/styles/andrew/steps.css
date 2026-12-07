@@ -91,7 +91,10 @@
   font-size: calc(120 * var(--a-unit));
   line-height: 0.9;
   font-weight: 400;
-  color: var(--a-green);
+  /* ghost olive, but ≥3:1 on the beige ground (axe large-text bar):
+     the pure --a-green measured 2.56 — mixed toward ink it keeps the
+     hue and passes */
+  color: color-mix(in srgb, var(--a-green) 45%, var(--a-ink));
 }
 
 .andrew-steps-text {

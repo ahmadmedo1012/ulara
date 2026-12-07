@@ -14,11 +14,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../../../styles/andrew/andrew.css';
+import MarqueeBand from './MarqueeBand';
+import SplitBand from './SplitBand';
+import StepsBand from './StepsBand';
+import { initAndrewReveal } from './reveal';
 
 const SECTIONS = [
   { id: 'top', label: 'البداية' },
-  { id: 'grammar', label: 'الطريقة' },
   { id: 'life', label: 'الحياة الجامعية' },
+  { id: 'steps', label: 'الخطوات' },
 ] as const;
 
 export default function AndrewLanding() {
@@ -64,27 +68,9 @@ export default function AndrewLanding() {
     };
   }, []);
 
-  /* the reveal: one observer, every child, no per-element listeners */
-  useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>('.andrew-reveal'));
-    if (!('IntersectionObserver' in window)) {
-      els.forEach((el) => el.classList.add('is-in'));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-in');
-            io.unobserve(e.target);
-          }
-        }
-      },
-      { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
+  /* the reveal: one engine (reveal.ts), scoped to this page's root —
+     the bands keep their own scoped init for their subtree */
+  useEffect(() => initAndrewReveal(rootRef.current), []);
 
   return (
     <div className="andrew-root" ref={rootRef} data-scrolled="false">
@@ -148,46 +134,9 @@ export default function AndrewLanding() {
           <span className="andrew-hero-rule andrew-reveal" data-delay="3" aria-hidden="true" />
         </section>
 
-        <div className="andrew-marquee-wrap" aria-hidden="true">
-          <div className="andrew-marquee">
-            <span>تعلّم · ابحث · علّم · انتمِ ·&nbsp;</span>
-            <span>تعلّم · ابحث · علّم · انتمِ ·&nbsp;</span>
-          </div>
-        </div>
-
-        <section className="andrew-band andrew-band--tall" id="grammar">
-          <div className="andrew-shell andrew-split">
-            <div className="andrew-split-copy">
-              <p className="andrew-eyebrow andrew-reveal">الطريقة</p>
-              <h2 className="andrew-h2 andrew-reveal" data-delay="1">
-                طريقة أفضل لعيش الحياة الجامعية
-              </h2>
-              <p className="andrew-body andrew-reveal" data-delay="2">
-                ادرس، شارك في المسابقات، وسافر للتبادل — كل ذلك متّصل عبر تطبيق أُلارا وبطاقة الطالب
-                الرقمية. لا ملفات مبعثرة، ولا مواعيد ضائعة.
-              </p>
-              <Link to="/colleges" className="andrew-pill andrew-pill--ghost andrew-reveal" data-delay="3">
-                تصفّح الجامعات
-              </Link>
-            </div>
-            <figure className="andrew-split-figure andrew-reveal" data-delay="2">
-              <b>الحياة الجامعية</b>
-            </figure>
-          </div>
-        </section>
-
-        <section className="andrew-band andrew-band--tall" id="life">
-          <div className="andrew-shell" style={{ display: 'grid', gap: 'calc(24 * var(--a-unit))' }}>
-            <p className="andrew-eyebrow andrew-reveal">المنظومة</p>
-            <h2 className="andrew-h2 andrew-reveal" data-delay="1">
-              كل شيء في مكان واحد
-            </h2>
-            <p className="andrew-body andrew-reveal" data-delay="2" style={{ maxInlineSize: 'calc(620 * var(--a-unit))' }}>
-              المحاضرات، التسليمات، الدرجات، النقاط، والفرص — تُدار من شاشة واحدة، وتُقاس بما يهمّك:
-              التقدّم نحو التخرّج.
-            </p>
-          </div>
-        </section>
+        <MarqueeBand />
+        <SplitBand />
+        <StepsBand />
       </main>
     </div>
   );
