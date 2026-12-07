@@ -23,16 +23,25 @@ import { EngravedScrollbar } from './chrome/EngravedScrollbar';
 import { LoaderView } from './chrome/LoaderView';
 import { CHAPTERS, firstChapterOfAct, t2SceneForAct } from './chapters';
 import { INKED_PANEL_FRAMES, ROSETTES, STATION_SEALS } from './art/generated-art';
+import { BeatPlate } from './art/BeatPlate';
 import { EXPERIENCE_COPY, MANTRA_LINES, PHASES, ROLE_CHOICES, STATIONS } from './copy';
 import { CollectionDemos } from './CollectionDemos';
 import { T0TwinPanel } from './twin/T0Twin';
-import { beatsForAct } from './story';
+import { STORY_BEATS, beatsForAct } from './story';
 import { ScribeCursor } from './ScribeCursor';
 import type { ExperienceAct, ExperienceRole, ExperienceTier, Point2D } from './engine/types';
 import '../../../styles/landing/experience.css';
 
 export interface ExperienceShellProps {
   onExitToDocument: () => void;
+}
+
+/** the beat's role picks the carved figure standing on the plate */
+function figureForBeat(chapter: number): 'student' | 'professor' | 'dean' {
+  const beat = STORY_BEATS[chapter];
+  if (beat?.role === 'teacher') return 'professor';
+  if (beat?.role === 'institution') return 'dean';
+  return 'student';
 }
 
 export default function ExperienceShell({ onExitToDocument }: ExperienceShellProps) {
@@ -194,7 +203,9 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       countFrame();
       rootRef.current?.setAttribute('data-chapter-painted', String(sceneStateRef.current.chapter));
       const tSec = det.frozenTimeSec !== null ? det.frozenTimeSec : (now - start) / 1000;
-      const vortex = act === 5 ? 0.85 : 0;
+      /* the vortex belongs to the DOOR beat only — beat 22 stands before
+         the standards board, calm and wide-margined */
+      const vortex = act === 5 && sceneStateRef.current.chapter === 23 ? 0.85 : 0;
       if (sceneEng) {
         const live = sceneStateRef.current;
         sceneEng.stepAndRender(tSec, {
@@ -611,6 +622,11 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       >
         <h1 className="sr-only">أُلارا — تجربة القلم والحبر</h1>
 
+        {/* r397 Part 5 — the printmaking composition of this beat. It owns
+            the ground (full-bleed flat field, halftone, carved figure, giant
+            cropped type); every control and reading surface sits above it. */}
+        <BeatPlate chapter={chapter} figure={figureForBeat(chapter)} />
+
         {/* the story beat: the T0 twin prints this as its illustrated plate */}
         <div
           className={`exp-chapter-beat exp-hero-frame exp-hero-frame-${chapter}`}
@@ -670,8 +686,22 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
           </section>
         )}
 
-        {/* ACT I — Chaos to Order */}
-        {act === 1 && (
+        {/* ACT I — Chaos to Order. Beat 7 is the FIELD hero frame: the plate
+            already carries the three mantra lines monumentally, so the beat
+            renders only its control line — one composition, never two. */}
+        {act === 1 && chapter === 7 && (
+          <section className="exp-act exp-act-1 exp-act-mantra" aria-label={CHAPTERS[7]!.title}>
+            <div className="exp-act-controls">
+              <HoldSelectionButton
+                label="متابعة الحكاية"
+                onConfirm={advance}
+                onClickStep={advance}
+              />
+            </div>
+          </section>
+        )}
+
+        {act === 1 && chapter !== 7 && (
           <section className="exp-act exp-act-1" aria-label={EXPERIENCE_COPY.act1.title}>
             <div className="exp-panel-frame">
               <svg className="exp-panel-svg" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
@@ -913,16 +943,10 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         {/* ACT V — The Gate */}
         {act === 5 && (
           <section className="exp-act exp-act-5" aria-label={EXPERIENCE_COPY.act5.title}>
-            <div className="exp-vortex-portal">
-              <div className="exp-mantra-band is-lapis">
-                {MANTRA_LINES.map((line) => (
-                  <span key={line} className="exp-mantra-line">
-                    {line}
-                  </span>
-                ))}
-              </div>
-
-              <h2>{EXPERIENCE_COPY.act5.title}</h2>
+            <div className={`exp-vortex-portal${chapter === 22 ? ' exp-vortex-portal--standards' : ''}`}>
+              {/* The mantra is beat 7's FIELD composition; the gate never
+                  repeats it — the DOOR beat is one door, one line, one CTA. */}
+              <h2>{chapter === 22 ? CHAPTERS[22]!.title : EXPERIENCE_COPY.act5.title}</h2>
               <p>{EXPERIENCE_COPY.act5.caption}</p>
 
               <div className="exp-gate-actions">

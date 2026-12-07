@@ -934,7 +934,15 @@
     line-height: 0.82;
   }
 
+  /* the standalone engraved frame: the twin figure prints its own frame,
+     so this one stays a non-painting landmark for the twin's aria-label */
   .exp-twin-panel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
     inline-size: 100%;
     block-size: auto;
     max-block-size: min(42vh, 24rem);
@@ -1033,4 +1041,304 @@ body.w369-exp-open {
 
 body.w369-exp-open .w369 {
   display: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   r397 PRINTMAKING PLATE SYSTEM — the shot list made visible.
+   Part 5 of the brief: flat colour fields over 40–70 % of the frame,
+   monumental condensed type, carved silhouettes with halftone shade and
+   a 1–2 px crimson misregistration. Five reusable layouts (FIELD · DESK ·
+   PLATE · MAP · DOOR) selected per beat by BeatPlate's archetype.
+   ═══════════════════════════════════════════════════════════════════ */
+@layer pages {
+  /* the stage is the frame: full-bleed, edge to edge */
+  .exp-stage {
+    position: relative;
+    isolation: isolate;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .exp-act {
+    inline-size: min(100%, 68rem);
+    align-self: center;
+    max-inline-size: 68rem;
+    margin-inline: auto;
+    flex: 1;
+    min-block-size: 0;
+    justify-content: center;
+    padding: clamp(var(--sp-5), 5vh, var(--sp-9)) clamp(var(--sp-4), 5vw, var(--sp-10));
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── the plate ─────────────────────────────────────────────────── */
+  .exp-beat-plate {
+    --plate-bg: var(--paper);
+    --plate-fg: var(--ink);
+    --plate-accent: var(--accent);
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--plate-fg);
+    background: var(--plate-bg);
+  }
+
+  .exp-root[data-tier="T0"] .exp-beat-plate-ghost {
+    opacity: 0;
+  }
+
+  .exp-beat-plate-svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    color: var(--plate-fg);
+  }
+
+  .exp-beat-plate-field {
+    fill: var(--plate-bg);
+  }
+  .exp-beat-plate-dot {
+    fill: var(--plate-fg);
+    opacity: 0.14;
+  }
+  .exp-beat-plate-dot--faint {
+    opacity: 0.12;
+  }
+  .exp-beat-plate-hatch {
+    stroke: var(--plate-fg);
+    opacity: 0.18;
+  }
+  .exp-beat-plate-figure {
+    fill: var(--plate-fg);
+  }
+  .exp-beat-plate-misreg {
+    fill: var(--plate-accent);
+    stroke: var(--plate-accent);
+    opacity: 0.55;
+    transform: translate(5px, -4px);
+  }
+  .exp-beat-plate-frame {
+    fill: none;
+    stroke: var(--plate-fg);
+    opacity: 0.75;
+  }
+  /* the misregistered twin of the frame is an outline only — never a fill */
+  .exp-beat-plate-frame.exp-beat-plate-misreg {
+    fill: none;
+  }
+  .exp-beat-plate-mark {
+    stroke: var(--plate-accent);
+    opacity: 0.85;
+  }
+
+  /* the cropped monumental ghost-word */
+  .exp-beat-plate-ghost {
+    position: absolute;
+    inset-block-end: -0.16em;
+    inset-inline-start: -0.06em;
+    font-family: var(--font-monumental);
+    font-size: clamp(9rem, 30vw, 26rem);
+    line-height: 0.72;
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: var(--plate-fg);
+    opacity: 0.09;
+    user-select: none;
+  }
+
+  /* ── FIELD beat (chapter 7): three lines, paper on crimson ─────── */
+  .exp-beat-plate--mantra {
+    --plate-bg: var(--accent);
+    --plate-fg: var(--accent-fg);
+    --plate-accent: var(--gold);
+  }
+
+  .exp-beat-plate-mantra {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(var(--sp-2), 2.4vh, var(--sp-5));
+    padding-inline: clamp(var(--sp-5), 8vw, var(--sp-10));
+    direction: rtl;
+  }
+
+  .exp-beat-plate-mantra-line {
+    font-family: var(--font-monumental);
+    font-size: clamp(3.4rem, 13.5vh, 13rem);
+    line-height: 0.86;
+    letter-spacing: 0;
+    color: var(--paper);
+    text-align: center;
+  }
+  .exp-beat-plate-mantra-line.is-0 { transform: translateX(3%); }
+  .exp-beat-plate-mantra-line.is-1 { transform: translateX(-4%); }
+  .exp-beat-plate-mantra-line.is-2 { transform: translateX(6%); }
+
+  /* tones */
+  .exp-beat-plate--mountain,
+  .exp-beat-plate--scan,
+  .exp-beat-plate--night {
+    --plate-bg: var(--ink);
+    --plate-fg: var(--paper);
+    --plate-accent: var(--accent);
+  }
+  .exp-beat-plate--deadline,
+  .exp-beat-plate--door {
+    --plate-bg: var(--accent);
+    --plate-fg: var(--paper);
+    --plate-accent: var(--ink);
+  }
+  .exp-beat-plate--standards {
+    --plate-bg: var(--paper);
+    --plate-fg: var(--ink);
+    --plate-accent: var(--gold);
+  }
+
+  /* ── the chapter stamp: a small print inscription, never a banner ──
+     Scoped away from the T0 twin, which stays a full paper plate. */
+  .exp-chapter-beat:not([data-twin="T0"]) {
+    position: absolute;
+    inset-block-start: clamp(var(--sp-4), 3.2vh, var(--sp-7));
+    inset-inline-start: clamp(var(--sp-4), 3vw, var(--sp-8));
+    max-inline-size: 24rem;
+    align-items: flex-start;
+    text-align: start;
+    padding: 0;
+    gap: var(--sp-1);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* T0 — the deterministic twin: one paper plate, read top to bottom */
+  .exp-chapter-beat[data-twin="T0"] {
+    position: relative;
+    inset: auto;
+    align-self: center;
+    inline-size: min(100%, 40rem);
+    margin-inline: auto;
+    margin-block-start: var(--sp-5);
+    max-inline-size: min(100%, 40rem);
+    padding: var(--sp-5) var(--sp-6);
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-block-start: var(--sp-2) solid var(--gold);
+    box-shadow: var(--shadow-card);
+    text-align: start;
+    align-items: flex-start;
+    z-index: 2;
+  }
+  .exp-chapter-beat[data-twin="T0"] .exp-chapter-index { color: var(--accent); }
+
+  .exp-chapter-beat > strong {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    line-height: var(--lh-snug);
+    color: currentColor;
+    opacity: 0.92;
+  }
+
+  .exp-chapter-index {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--plate-accent);
+    letter-spacing: 0;
+  }
+  .exp-chapter-index::before {
+    content: '';
+    inline-size: var(--sp-6);
+    block-size: 2px;
+    background: var(--plate-accent);
+  }
+
+  .exp-chapter-beat p {
+    font-size: var(--fs-sm);
+    color: currentColor;
+    opacity: 0.85;
+    max-inline-size: 32ch;
+    line-height: var(--lh-base);
+  }
+
+  /* the plate owns the ground, so the stamp borrows its ink */
+  .exp-root .exp-chapter-beat { color: var(--plate-fg, var(--text)); }
+  .exp-beat-plate--deadline ~ .exp-chapter-beat,
+  .exp-beat-plate--door ~ .exp-chapter-beat {
+    color: var(--paper);
+  }
+
+  /* ── the mantra beat's own control line ────────────────────────── */
+  .exp-act-mantra {
+    justify-content: flex-end;
+    padding-block-end: clamp(var(--sp-6), 8vh, var(--sp-10));
+  }
+  .exp-act-mantra .exp-act-controls {
+    position: relative;
+    z-index: 3;
+  }
+  .exp-act-mantra .exp-btn-ghost {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--ink);
+  }
+
+  /* the calm paper panels keep their own ground on any field */
+  .exp-panel-frame,
+  .exp-map-frame {
+    position: relative;
+  }
+
+  /* ── the selection seal: ring above, label below — never overlapping ── */
+  .exp-selection-seal {
+    inline-size: auto;
+    min-inline-size: 9rem;
+    block-size: auto;
+    border-radius: var(--r-xl);
+    padding: var(--sp-3) var(--sp-5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-card);
+  }
+  .exp-selection-seal .exp-hold-ring {
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+  }
+  .exp-hold-label {
+    position: static;
+    inset-inline: auto;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-snug);
+    max-inline-size: 26ch;
+    white-space: normal;
+  }
+  .exp-selection-seal {
+    max-inline-size: min(100%, 18rem);
+  }
+}
+
+@layer pages {
+  /* beat 22 — the standards board: wide margins, no vortex, no mantra */
+  .exp-vortex-portal--standards {
+    gap: var(--sp-4);
+    padding-block: clamp(var(--sp-6), 9vh, var(--sp-10));
+  }
+  .exp-vortex-portal--standards h2 {
+    font-family: var(--font-monumental);
+    font-size: clamp(2.8rem, 9vh, 7rem);
+    line-height: 0.92;
+    color: var(--ink);
+  }
 }

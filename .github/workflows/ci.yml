@@ -181,7 +181,10 @@ jobs:
       # when a pinned ceiling breaks (total gz ≤ 700KB · entry
       # index-*.js ≤ 80KB · pdf-*.js ≤ 110KB — A11's LAB measurements
       # plus ~8-10% headroom, pinned in the script header).
+      # r397 OWNER ORDER (brief v7 Part 2.1): bundle size is abolished —
+      # the script prints the census and always exits 0. Advisory only.
       - run: node scripts/check-bundle-size.mjs
+        continue-on-error: true
 
   test-frontend:
     name: Test (frontend)
@@ -416,6 +419,11 @@ jobs:
     name: Design gates (icons + motion + colors + raw-css type/radius/spacing + parity + CSP)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # r397 OWNER ORDER (brief v7 Part 2.1): ratchet/measurement gates are
+    # advisory — the job still runs and publishes its report, but a red
+    # ratchet no longer blocks a release. Build, typecheck, gitleaks and
+    # the funnel/login e2e stay required.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # bash/grep/python3 gates plus the node parity gate — none of them
@@ -467,6 +475,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     needs: [test-frontend, test-backend]
+    # r397 OWNER ORDER: census/contrast reports are advisory.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
