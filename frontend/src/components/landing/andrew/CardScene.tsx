@@ -41,14 +41,13 @@ function paintFace(night: boolean): HTMLCanvasElement {
   }
   g.fillRect(0, 0, 1024, 645);
 
-  /* the fine longitudinal brush of the metal face (night) or the faint
-     laid-paper grain (day) */
-  g.globalAlpha = night ? 0.14 : 0.06;
-  for (let y = 0; y < 645; y += 3) {
-    g.fillStyle = night ? (y % 6 ? '#ffffff' : '#000000') : (y % 6 ? '#ffffff' : '#9a927f');
-    g.fillRect(0, y, 1024, 1);
-  }
-  g.globalAlpha = 1;
+  /* a soft vignette instead of scanlines — the laid-paper grain reads as
+     moiré once the 1024px texture compresses onto the card */
+  const vg = g.createRadialGradient(512, 300, 120, 512, 340, 900);
+  vg.addColorStop(0, 'rgba(255,255,255,0.10)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.07)');
+  g.fillStyle = vg;
+  g.fillRect(0, 0, 1024, 645);
 
   /* the gold chip */
   const chipX = night ? 84 : 84;
@@ -111,7 +110,7 @@ function paintFace(night: boolean): HTMLCanvasElement {
   return c;
 }
 
-function roundedSlab(THREE: typeof import('three')) {
+function roundedShape(THREE: typeof import('three')) {
   const r = 0.11;
   const s = new THREE.Shape();
   const x = -W / 2;
@@ -125,16 +124,7 @@ function roundedSlab(THREE: typeof import('three')) {
   s.quadraticCurveTo(x, y + H, x, y + H - r);
   s.lineTo(x, y + r);
   s.quadraticCurveTo(x, y, x + r, y);
-  const geo = new THREE.ExtrudeGeometry(s, {
-    depth: 0.045,
-    bevelEnabled: true,
-    bevelThickness: 0.012,
-    bevelSize: 0.012,
-    bevelSegments: 3,
-    curveSegments: 12,
-  });
-  geo.center();
-  return geo;
+  return s;
 }
 
 export default function CardScene({ night }: Props) {
@@ -169,7 +159,7 @@ export default function CardScene({ night }: Props) {
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(30, (mount.clientWidth || 520) / (mount.clientHeight || 330), 0.1, 100);
-      camera.position.set(0, 0, 6.2);
+      camera.position.set(0, 0, 4.9); /* the card fills its seat */
 
       /* studio light: one key, one fill, and a soft room for the metal */
       const key = new THREE.DirectionalLight(0xfff3e0, 2.4);
@@ -181,7 +171,7 @@ export default function CardScene({ night }: Props) {
       const ambient = new THREE.AmbientLight(0xffffff, 0.55);
       scene.add(ambient);
 
-      const geo = roundedSlab(THREE);
+      const geo = roundedShape(THREE);
       const frontTex = new THREE.CanvasTexture(paintFace(false));
       const backTex = new THREE.CanvasTexture(paintFace(true));
       frontTex.colorSpace = THREE.SRGBColorSpace;
@@ -191,10 +181,10 @@ export default function CardScene({ night }: Props) {
 
       const matFront = new THREE.MeshPhysicalMaterial({
         map: frontTex,
-        metalness: 0.35,
-        roughness: 0.38,
-        clearcoat: 0.6,
-        clearcoatRoughness: 0.3,
+        metalness: 0.12,
+        roughness: 0.52,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.4,
       });
       const matBack = new THREE.MeshPhysicalMaterial({
         map: backTex,
@@ -208,8 +198,53 @@ export default function CardScene({ night }: Props) {
         metalness: 0.7,
         roughness: 0.35,
       });
-      /* ExtrudeGeometry material order: [walls, front cap, back cap] */
-      const card = new THREE.Mesh(geo, [matEdge, matFront, matBack]);
+      /* the slab: an extruded body for the bevelled edge, and two shaped
+         faces (ShapeGeometry UVs span the card) carrying the painted
+         Chosen / Tour Night skins — the caps of the extrusion hide
+         behind them */
+      const body = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(geo, {
+          depth: 0.05,
+          bevelEnabled: true,
+          bevelThickness: 0.012,
+          bevelSize: 0.012,
+          bevelSegments: 3,
+          curveSegments: 12,
+        }),
+        matEdge,
+      );
+      body.geometry.center();
+      body.position.z = 0;
+      const capGeo = new THREE.ShapeGeometry(geo, 12);
+      capGeo.center();
+      /* ShapeGeometry ships raw shape coords as UVs — renormalize them
+         onto [0,1] from the vertex bounds so the painted face sits where
+         the canvas painted it (upright, unmirrored) */
+      {
+        const pos = capGeo.getAttribute('position') as import('three').BufferAttribute;
+        const uvs = capGeo.getAttribute('uv') as import('three').BufferAttribute;
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
+        for (let i = 0; i < pos.count; i += 1) {
+          minX = Math.min(minX, pos.getX(i));
+          maxX = Math.max(maxX, pos.getX(i));
+          minY = Math.min(minY, pos.getY(i));
+          maxY = Math.max(maxY, pos.getY(i));
+        }
+        for (let i = 0; i < pos.count; i += 1) {
+          uvs.setXY(i, (pos.getX(i) - minX) / (maxX - minX), (pos.getY(i) - minY) / (maxY - minY));
+        }
+        uvs.needsUpdate = true;
+      }
+      const front = new THREE.Mesh(capGeo, matFront);
+      front.position.z = 0.046; /* proud of the bevel (half-depth ≈ 0.037) — no z-fight */
+      const back = new THREE.Mesh(capGeo, matBack);
+      back.position.z = -0.046;
+      back.rotation.y = Math.PI;
+      const card = new THREE.Group();
+      card.add(body, front, back);
       card.rotation.x = 0.16;
       scene.add(card);
 
@@ -268,7 +303,8 @@ export default function CardScene({ night }: Props) {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerleave', onLeave);
         ro.disconnect();
-        geo.dispose();
+        body.geometry.dispose();
+        capGeo.dispose();
         frontTex.dispose();
         backTex.dispose();
         matFront.dispose();
