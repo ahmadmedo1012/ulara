@@ -258,30 +258,45 @@ export default function AndrewLanding() {
         ))}
       </nav>
 
-      {/* the MENU sheet: sections only — the auth doors stay in the header
-          so the 5+5 funnel counts never move */}
+      {/* the MENU drawer: sections only — the auth doors stay in the header
+          so the 5+5 funnel counts never move (the keyboard contract pins
+          five section doors + zero auth doors + Escape + focus return) */}
       {menuOpen && (
-        <div className="andrew-menu" id="andrew-menu" role="dialog" aria-modal="true" aria-label="قائمة الأقسام">
-          <button
-            type="button"
-            className="andrew-menu-btn andrew-menu-close"
-            aria-label="إغلاق القائمة"
-            onClick={() => setMenuOpen(false)}
-          >
-            إغلاق
-          </button>
-          <nav className="andrew-menu-nav" aria-label="الأقسام">
-            {SECTIONS.map((s, i) => (
-              <a
-                key={s.id}
-                href={`#${s.id}`}
-                ref={i === 0 ? firstMenuLinkRef : undefined}
-                onClick={() => setMenuOpen(false)}
-              >
-                {s.label}
-              </a>
-            ))}
-          </nav>
+        <div
+          className="andrew-menu"
+          id="andrew-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="قائمة الأقسام"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMenuOpen(false);
+          }}
+        >
+          <div className="andrew-menu-panel">
+            <button
+              type="button"
+              className="andrew-menu-btn andrew-menu-close"
+              aria-label="إغلاق القائمة"
+              onClick={() => setMenuOpen(false)}
+            >
+              إغلاق
+            </button>
+            <nav className="andrew-menu-nav" aria-label="الأقسام">
+              {SECTIONS.map((s, i) => (
+                <a
+                  key={s.id}
+                  href={`#${s.id}`}
+                  ref={i === 0 ? firstMenuLinkRef : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <span className="andrew-menu-num" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  {s.label}
+                </a>
+              ))}
+            </nav>
+          </div>
         </div>
       )}
 

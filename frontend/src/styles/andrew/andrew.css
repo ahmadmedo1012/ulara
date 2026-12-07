@@ -742,15 +742,22 @@
   border-color: var(--a-ink);
 }
 
-/* ── the MENU sheet: full-screen, beige, serif sections ───────────── */
+/* ── the MENU drawer (plan §2.3-3): the sheet slides from the RTL
+   inline-start edge (the right), min(38vw, 480px) of warm stone with
+   index numerals; the stage dims and blurs behind it. Sections-only
+   still: the auth doors stay in the header, the keyboard contract
+   unchanged (five doors, Escape, focus return). ─────────────────── */
 .andrew-menu {
   position: fixed;
   inset: 0;
   z-index: 70;
   display: grid;
-  align-content: center;
-  justify-items: center;
-  background: var(--a-beige-01);
+  grid-template-columns: minmax(0, min(38vw, 480px)) minmax(0, 1fr);
+  align-content: stretch;
+  justify-items: stretch;
+  background: color-mix(in srgb, var(--a-night) 38%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   animation: andrew-menu-in var(--a-dur) var(--a-ease);
 }
 
@@ -763,19 +770,54 @@
   }
 }
 
+.andrew-menu-panel {
+  position: relative;
+  grid-column: 1;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding: calc(120 * var(--a-unit)) calc(48 * var(--a-unit)) calc(64 * var(--a-unit));
+  background: var(--a-beige-01);
+  box-shadow: calc(-30 * var(--a-unit)) 0 calc(80 * var(--a-unit)) rgba(2, 10, 29, 0.2);
+  overflow: auto;
+  animation: andrew-drawer-in var(--a-dur-mid) var(--a-ease);
+}
+
+@keyframes andrew-drawer-in {
+  from {
+    transform: translateX(28%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
 .andrew-menu-nav {
   display: grid;
-  justify-items: center;
-  min-inline-size: calc(320 * var(--a-unit));
+  justify-items: start;
+  min-inline-size: 0;
 }
 
 .andrew-menu-nav a {
+  display: flex;
+  align-items: baseline;
+  gap: calc(14 * var(--a-unit));
   font-family: var(--a-serif);
   font-size: calc(44 * var(--a-unit));
   line-height: 1.2;
   padding-block: calc(16 * var(--a-unit));
   color: var(--a-ink);
+  text-align: start;
   transition: color var(--a-dur) var(--a-ease);
+}
+
+.andrew-menu-num {
+  font-family: var(--a-sans);
+  font-size: calc(13 * var(--a-unit));
+  letter-spacing: 0.14em;
+  color: var(--a-muted);
 }
 
 .andrew-menu-nav a:hover,
@@ -783,11 +825,11 @@
   color: color-mix(in srgb, var(--a-ink) 60%, var(--a-green));
 }
 
-/* the close rides the opener's pill anatomy, seated in the sheet's corner */
+/* the close rides the panel's top inline edge */
 .andrew-menu .andrew-menu-close {
   position: absolute;
   inset-block-start: calc(20 * var(--a-unit));
-  inset-inline-end: calc(28 * var(--a-unit));
+  inset-inline-start: calc(28 * var(--a-unit));
 }
 
 /* compact header on the phone — both doors stay visible */
@@ -809,6 +851,18 @@
 
   .andrew-wordmark {
     font-size: calc(18 * var(--a-unit));
+  }
+
+  .andrew-menu {
+    grid-template-columns: minmax(0, min(86vw, 480px)) minmax(0, 1fr);
+  }
+
+  .andrew-menu-panel {
+    padding: calc(96 * var(--a-unit)) calc(28 * var(--a-unit)) calc(48 * var(--a-unit));
+  }
+
+  .andrew-menu .andrew-menu-close {
+    inset-inline-start: calc(18 * var(--a-unit));
   }
 
   .andrew-menu-nav a {
