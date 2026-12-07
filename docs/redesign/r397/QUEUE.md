@@ -27,3 +27,15 @@
 - Bundle diet 1+2 (engraver runtime, تطابق حرفي + بصمات ذهبية): 878.4 → 878.5 بعد نمو ميزات A-3/B-6 · المتبقّي +0.5KB = chapters/story المزدوجة — يزول بمقابلة MT-A4
 - fix ccdffd33: ألواح الأخطاء (nf-title → --fs-app-h1 غير المطبَّق + إيقاع nf-scene) — عقد r397-error-plates 8/8
 - المهمات الجارية: MT-A4 (R2 story swap) · MT-B7 (editorial plates)
+
+## Wave 8–9 — برنامج المطابقة شبه الكاملة (MATCHING.md §3)
+
+| ID | Lane | Owner | Title | Files Owned | Acceptance | Status |
+|---|---|---|---|---|---|---|
+| M-L1 | wave8 | ember (delegate) | Landing primary matching pass: r369.css hero/bands re-seat on the printmaking grammar | `src/styles/landing/r369.css`, landing sections markup | pastels/shadows/gradients gone, flat ink+keylines, stylelint baseline exact, before/after captures | doing |
+| M-L2 | wave8 | ember (delegate) | Experience pacing ±20% of the reference profile + act seams wipe-only (vortex only on the door) | `frontend/src/components/landing/experience/**` (not landing sections), `experience.css` | measured timings recorded, seam verdicts, tsc+stylelint green | doing |
+| M-L1b | wave9 | — | The rest of the landing family: `r369-pages.css` + `r369-app.css` + footer/starfield de-glow | the two sheets + `LandingPage` tail sections | same grammar bar as M-L1 | todo |
+| M-L3 | wave9 | — | Dark landing night-canon full pass (ground #121212, surfaces ramp, accent fill #E54842, text #F06B65 — no purple glow blobs) | landing sheets dark blocks | dark 390/768/1440 captures clean of retired pastels/glow | todo |
+| M-L4 | wave9 | — | Finish gate: one-section-per-screen + equal edges + a hero entrance and 1–2 dealt moments per page (taste checklist), then pairs review | landing + shell | checklist recorded in MATCHING.md §4 | todo |
+| M-FONTS | wave9 | — | F-land-fonts-flash: first landing paint must be inked (font-display/entrance gating root cause) | hero entrance path | blank-paper frame never occurs on fresh load | todo |
+| M-VERIFY | wave9 | lead | Post-wave: full unit battery, capture-chapters 24/24, sweep matrix, LH mobile CLS re-measure | SCORECARD.md | all green, numbers measured | todo |
