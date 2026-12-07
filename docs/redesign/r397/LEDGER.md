@@ -318,3 +318,32 @@ sweep-r2f's target-44 class (39 findings) resolved at its two sources:
   for the integrator. My changes do not add to that drift (web icon bytes were already drifting).
 - **Sizes measured**: og webp 24,952 B (q90, ≤60 KB gate) · icon-512 19,649 B · icon-192 7,034 B ·
   icon-180 6,586 B · email-lockup 8,786 B.
+
+## BEAT-POSES — bespoke figure poses for beats 3/5/6/8–10/12–15/17–21 (2026-12-07)
+- **Scope** (beats/plates lane): `frontend/src/components/landing/experience/art/beats.ts` +
+  `art/BeatPlate.tsx` only. The ledger row gained a `pose` field — all 24 rows carry one now
+  (the row stays the single source of truth; `validateBeatArt()` additionally rejects unknown
+  poses, and its other checks are untouched). `figure` corrected where the plate now draws a
+  figure (12–14, 17–19, 21: `none` → `student`). Archetypes, tones, modes, ghosts, layouts and
+  every test pin are unchanged.
+- **What changed in the plate**: `Portrait` is pose-aware (per-pose head drop/forward tilt, and
+  one carved limb per gesture — weary · reach · raise · mark · lean · open; role headwear moved
+  inside the head-rotation group so a bowed head keeps its cap); a new `Walker` glyph covers the
+  map poses (study · stride · summit · arrive) standing on the beat's frontier station
+  (12→محطة 9، 13→محطة 10 التركيب، 14→محطة 19 التخرّج؛ 17's walker arrives at التخرّج);
+  `SCENES` stays total and now receives the beat row. Per-beat print texture landed in
+  `TEXTURES`: each of the 15 beats owns a distinct crimson-misregistration offset, hatch
+  spacing + screen angle, halftone scale factor and margin band widths, plus localized hatch
+  patches on 3/5/6/18/19/20. Pattern ids are per-mode, so two plates can never share a def.
+- **Measured**: `tsc -b --noEmit` 0 errors · the four pinned unit files (beats / art-twin /
+  art-story / assets) **33/33 green** · `npx vite build` 0 · `capture-chapters.mjs` **PASS**
+  (72 fresh shots, 24/24 distinct T2 modes, no stamp/body overlap, no blank frames, no page
+  or console errors). Frames inspected by eye: beats 3, 5, 6, 9, 12, 13, 14, 17 read directly
+  in the captured T2 shots; beats 8, 10, 15, 18, 20 verified on plate-only captures (act layer
+  hidden by the inspection script — inspection only, no code or test change).
+- **Honest residual**: in acts III–V the act demo panel / collection spread intentionally
+  overlays the receded plate (`recede` is act ≥ 2, pre-existing layering), so beats 15, 18,
+  19, 20, 21 are partially occluded in the resting state; their figures own the plate's
+  exposed pixels and print in full whenever the plate is the focus (first paint, act
+  transitions, plate-only states). No ceiling, ratchet, test or assertion was touched; no
+  raw CSS values added (all new values are SVG geometry/attributes inside BeatPlate).
