@@ -65,3 +65,12 @@ The r305 string pin is green in its CI mode — no assertion changed (the law).
 - **Residual ch sites (unconverted, unflagged)**: shell.css 32ch, print-docs.css 60ch,
   ds-admin-owner.css 46ch, r359-grammar.css 62ch/34ch, brand.css .r323b-lead 62ch
   (dead). Convert only when a sweep flags their pages (measured-driven).
+
+## Lead visual review — 2026-12-07 (post wave-3 spread commit 7fcd4324)
+
+Measured from `~/ulara-evidence/r397/shots/hero-23-1440x900.png` and `hero-7-1440x900.png`:
+
+- **F-23-glow**: a soft blue/lavender glow blob prints behind the beat-24 card — off-identity for the printmaking system (paper/ink/crimson/gold/split only). Find its source and replace with a print-family treatment (paper field or ink hatch), or remove.
+- **F-23-overlay**: the monumental wordmark on beat 24 clips at the plate's right edge and the CTA row (ابدأ دراستك / لي حساب / تطعيل الدليل الكامل) prints on top of the plate art. The frame must keep controls and the mark inside the plate's composition bounds or on their own band.
+- **F-8-empty**: beat 8's plate reads as a near-empty crimson card (four tag pills + title, dead field below). Its bespoke figure pose (agent A scope) must fill the field; if the pose alone does not, add hatch/halftone texture per the BeatPlate system.
+- These are queued for the next recruitment round; do not self-assign from this file — the lead dispatches.
