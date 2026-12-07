@@ -35,7 +35,9 @@
 
   --a-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --a-serif: 'Amiri', 'Times New Roman', Georgia, serif;
-  --a-script: 'Amiri', 'Times New Roman', serif;
+  /* the script voice: Aref Ruqaa (self-hosted, OFL) — the flowing hand
+     over the serif display; Amiri keeps the italic fallback seat */
+  --a-script: 'Aref Ruqaa', 'Amiri', 'Times New Roman', serif;
 
   --a-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --a-ease-exit: cubic-bezier(0.625, 0.05, 0, 1);
