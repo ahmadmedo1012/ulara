@@ -15,7 +15,6 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute';
 const AppShell = lazy(() => import('./components/layout/AppShell').then((m) => ({ default: m.AppShell })));
 import { GuestReveal } from './components/motion';
 import { useAuthStore } from './stores/auth.store';
-import AndrewLanding from './components/landing/andrew/AndrewLanding';
 import { PublicShell } from './components/landing/r369/pages/PublicShell';
 import { ROLE_HOME } from './lib/roleHome'; /* r360 F1 — the icon-free source (lib/nav drags the lucide registry into the entry) */
 import { HydrationSplash } from './components/HydrationSplash';
@@ -735,10 +734,8 @@ export function AppRoutes() {
             AppShell branch — these are marketing sheets, so signed-in
             visitors get the same chrome-less reading experience and the
             guest Lenis engine stays the scroller for everyone). */}
-        {/* R398 — the andrew-grammar public surface. It owns its own scroll,
-            ground and header (no AppShell chrome, no landing scroller) while
-            the wave builds toward the full replacement of `/`. */}
-        <Route path="/andrew" element={<AndrewLanding />} />
+        {/* R398 wave 4 — the andrew-grammar surface IS `/` now (LandingPage
+            mounts AndrewLanding); the /andrew preview route is retired. */}
 
         <Route
           path="/campus"
