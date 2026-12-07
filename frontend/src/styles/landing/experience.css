@@ -1223,9 +1223,10 @@ body.w369-exp-open .w369 {
     margin-inline: auto;
     padding-block: clamp(var(--sp-5), 5vh, var(--sp-8));
   }
-  .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
-    margin-block: var(--sp-6) var(--sp-5);
-  }
+  /* the T0 card's column margins moved to the UNLAYERED seat below — the
+     global `* { margin: 0 }` reset outranked this layer whenever the
+     experience chunk initialised the cascade first, and silently zeroed
+     them (F-mob-hold-collision) */
   .exp-root[data-tier="T0"] .exp-beat-plate-svg {
     opacity: 0.9;
   }
@@ -1705,12 +1706,26 @@ body.w369-exp-open .w369 {
 }
 
 /* T0: the twin is a composed element centred inside the frame — merged
-   with the earlier same-selector block (stylelint dedupe, cascade kept) */
+   with the earlier same-selector block (stylelint dedupe, cascade kept).
+   The column margins live HERE unlayered: the global `* { margin: 0 }`
+   reset outranks @layer pages whenever the experience chunk initialises
+   the cascade before the main sheet (link order on the landing), which
+   silently zeroed the layered seat — the plate card printed flush
+   against the act body and the hold seal had no clear zone
+   (F-mob-hold-collision, measured at 390: card bottom = act top = 577.8). */
 .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
   inline-size: min(100%, 58vw);
   max-inline-size: none;
+  margin-block: var(--sp-6) var(--sp-5);
   margin-inline: auto;
   inset-inline: auto;
+}
+
+/* the hold seal's clear zone inside the act band: the act's layered
+   padding is reset-dead by the same inversion, so the white seal card
+   touched the band's own edges — the band now wraps its control. */
+.exp-root[data-tier="T0"] .exp-act-1 .exp-act-controls {
+  padding-block: var(--sp-3);
 }
 
 /* act IV stage grid: four fields, none clipped at the frame edge */
@@ -1766,12 +1781,25 @@ body.w369-exp-open .w369 {
   scrollbar-gutter: stable;
 }
 
-/* ── phone: one header row, and the twin plate takes the column it is in ── */
+/* ── phone: TWO clean header rows, and the twin plate takes its column ──
+   The five-control cluster (ابدأ · دخول · تخطّي · تجربة أُلارا · ابدأ الآن)
+   cannot share one 320–430px row: the crimson CTA pill clipped at the
+   viewport's left edge (F-mob-header-clip, measured at 390: pill x=-12,
+   band scrollWidth 412). The band wraps — brand + quick actions on row 1,
+   the menu pill + the primary CTA centred on row 2 — and the menu pill
+   keeps its label on one line. */
 @media (max-width: 640px) {
   .exp-header {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: var(--sp-1);
     padding-inline: var(--sp-3);
+  }
+  .exp-header-center {
+    inline-size: 100%;
+    justify-content: center;
+  }
+  .exp-menu-trigger {
+    white-space: nowrap;
   }
   /* the centre CTA stays (it is the band's primary action); the audio icon
      is what a phone can spare, since the gate below carries the control */
@@ -1790,11 +1818,26 @@ body.w369-exp-open .w369 {
   .exp-root[data-tier="T0"] .exp-stage {
     padding-inline: var(--sp-4);
   }
-}
-
-@media (max-width: 640px) {
+  /* the is-N misregistration shifts are decorative: on a phone the mantra
+     div IS the plate's full width, so a +6 % shift pushed the white
+     monumental glyph past the viewport's right edge — the clipped white
+     sliver beside the hold seal (F-mob-hold-collision, measured at 390:
+     the is-2 line spanned x 43..423). Centred lines print inside the plate. */
+  .exp-root[data-tier="T0"] .exp-beat-plate-mantra-line.is-0,
+  .exp-root[data-tier="T0"] .exp-beat-plate-mantra-line.is-1,
+  .exp-root[data-tier="T0"] .exp-beat-plate-mantra-line.is-2 {
+    transform: none;
+  }
+  /* the caption prints ONCE on a phone: the twin's figcaption is the seat
+     (it sits directly under the figure it describes and carries the speech
+     + feature lines; the e2e story contract pins it). The plate-head copy
+     above the figure goes (F-mob-copy-duplicate, both seats visible at 390
+     with the same sentence). */
+  .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] > p {
+    display: none;
+  }
   /* the theme switch is the one control a phone does not need in the band:
-     dropping it keeps brand · menu · skip · login · start on a single row */
+     dropping it keeps row 1 to brand · skip · login · start */
   .exp-header-actions .theme-toggle {
     display: none;
   }

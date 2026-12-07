@@ -64,6 +64,23 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
   const [act, setAct] = useState<ExperienceAct>(0);
   const [chapter, setChapter] = useState(0);
   const [booting, setBooting] = useState(true);
+  /* CLS (F-mob-cls): the tier detector can downgrade T2 → T1 → T0 after the
+     live monitor has weighed real frames — measured on a software-GL 390
+     load: the reveal printed the T2 seat for ~105 ms, then the whole T0
+     column re-seated under the visitor (CLS +0.46, the mobile-CLS family).
+     The loader therefore holds until the tier has been QUIET — T0 (which
+     can never upgrade) or a full quiet window with no flip. */
+  const TIER_QUIET_MS = 1200;
+  const [tierSettled, setTierSettled] = useState(() => tier === 'T0');
+  useEffect(() => {
+    if (tierSettled) return undefined;
+    if (tier === 'T0') {
+      setTierSettled(true);
+      return undefined;
+    }
+    const id = window.setTimeout(() => setTierSettled(true), TIER_QUIET_MS);
+    return () => window.clearTimeout(id);
+  }, [tier, tierSettled]);
   const [act1Settled, setAct1Settled] = useState(false);
   const [role, setRole] = useState<ExperienceRole>(() => {
     try {
@@ -618,7 +635,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       </div>
 
       {/* Phase 3 chrome — LoaderView, HeaderMenu RTL, EngravedScrollbar */}
-      {booting && <LoaderView onDone={finishBoot} />}
+      {booting && <LoaderView onDone={finishBoot} hold={!tierSettled} />}
       <EngravedScrollbar progress={(chapter + 1) / CHAPTERS.length} sceneLuma={isDark ? 0.12 : 0.92} />
       <HeaderMenu
         audioOn={audioOn}
