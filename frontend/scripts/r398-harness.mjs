@@ -70,6 +70,33 @@ const CHECKS = [
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* the silky scroll (Lenis) glides toward its target and the chrome's
+   colour flip rides a 400ms transition — every measurement waits until
+   the window rests for ~14 frames plus one transition beat, so the
+   evidence is always read on a settled page */
+async function settle(page, y = null) {
+  if (y !== null) await page.evaluate((top) => window.scrollTo(0, top), y);
+  await page.evaluate(
+    () =>
+      new Promise((res) => {
+        const t0 = Date.now();
+        let last = window.scrollY;
+        let same = 0;
+        const id = setInterval(() => {
+          const cur = window.scrollY;
+          if (Math.abs(cur - last) < 0.5) same += 1;
+          else same = 0;
+          last = cur;
+          if (same >= 14 || Date.now() - t0 > 2500) {
+            clearInterval(id);
+            res();
+          }
+        }, 16);
+      }),
+  );
+  await sleep(620); /* the chrome flip + the slide fades (500ms) land */
+}
+
 async function waitPreview() {
   for (let i = 0; i < 120; i += 1) {
     try {
@@ -91,7 +118,7 @@ async function fullScroll(page) {
     }
     window.scrollTo(0, 0);
   });
-  await sleep(400);
+  await settle(page);
 }
 
 async function openPage(browser, { w, h }, theme, reduced = false) {
@@ -216,27 +243,26 @@ async function main() {
       await sleep(180);
       await page.screenshot({ path: path.join(OUT, 'shots', `01-loader-${tag}.png`), animations: 'disabled' });
       report.shots.push(`shots/01-loader-${tag}.png`);
-      await page.waitForSelector(".andrew-loader[data-done='true']");
+      await page.waitForSelector(".andrew-loader[data-done='true']", { state: 'attached' });
       await sleep(900);
 
       /* 02 header + 03 hero */
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await sleep(250);
+      await settle(page, 0);
       await shot(page.locator('.andrew-header'), '02-header');
       await shot(page.locator('.andrew-hero'), '03-hero');
 
       /* 04 marquee (dark divider) */
       await page.locator('.andrew-marqueeband').scrollIntoViewIfNeeded();
-      await sleep(500);
+      await settle(page);
       await shot(page.locator('.andrew-marqueeband'), '04-marquee');
 
       /* 05/06 the split rows: الحياة الجامعية / التبادل الدولي */
       const rows = page.locator('.andrew-splitband-row');
       await rows.nth(0).scrollIntoViewIfNeeded();
-      await sleep(500);
+      await settle(page);
       await shot(rows.nth(0), '05-life');
       await rows.nth(1).scrollIntoViewIfNeeded();
-      await sleep(500);
+      await settle(page);
       await shot(rows.nth(1), '06-travel');
 
       /* 07-09 the pinned scene: steps 01 / 04 / 07 */
@@ -251,7 +277,7 @@ async function main() {
              the previous step */
           window.scrollTo(0, top + (total * (idx + 0.99)) / 7);
         }, i);
-        await sleep(450);
+        await settle(page);
         await page.screenshot({ path: path.join(OUT, 'shots', `07-steps-${String(i + 1).padStart(2, '0')}-${tag}.png`), animations: 'disabled' });
         report.shots.push(`shots/07-steps-${String(i + 1).padStart(2, '0')}-${tag}.png`);
       };
@@ -263,39 +289,38 @@ async function main() {
          the phone carries its compact header instead) */
       if (w === 1440) {
         await page.evaluate(() => document.getElementById('life').scrollIntoView({ block: 'center' }));
-        await sleep(500);
+        await settle(page);
         await shot(page.locator('.andrew-dock'), '10-dock');
       } else {
         await page.evaluate(() => document.getElementById('life').scrollIntoView({ block: 'center' }));
-        await sleep(500);
+        await settle(page);
         await shot(page.locator('.andrew-header'), '10-header-mobile');
       }
 
       /* 11/12 tiers + a selection change */
       await page.locator('#tiers').scrollIntoViewIfNeeded();
-      await sleep(700);
+      await settle(page);
       await shot(page.locator('#tiers'), '11-tiers');
       await page.locator('.andrew-tier').nth(2).click();
-      await sleep(450);
+      await settle(page);
       await shot(page.locator('#tiers'), '12-tiers-selected');
       await page.locator('.andrew-tier').nth(0).click();
 
       /* 13/14 faq + a tab switch */
       await page.locator('#faq').scrollIntoViewIfNeeded();
-      await sleep(700);
+      await settle(page);
       await shot(page.locator('#faq'), '13-faq');
       await page.locator('.andrew-faq-tab').nth(1).click();
       await sleep(350);
       await shot(page.locator('#faq'), '14-faq-tab2');
 
-      /* 15 footer (dark close) */
+      /* 15 footer (the fairway close) */
       await page.locator('#foot').scrollIntoViewIfNeeded();
-      await sleep(700);
+      await settle(page);
       await shot(page.locator('#foot'), '15-footer');
 
-      /* bonus: the MENU sheet */
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await sleep(250);
+      /* bonus: the MENU drawer */
+      await settle(page, 0);
       await page.getByRole('button', { name: 'القائمة' }).click();
       await sleep(500);
       await page.screenshot({ path: path.join(OUT, 'shots', `16-menu-${tag}.png`), animations: 'disabled' });

@@ -95,7 +95,7 @@ export default function AndrewLanding() {
       setCurrent(active);
       /* the chrome flip: a dark band crossing the header's top strip or
          the dock's mid band turns their ink to paper (grammar §2 (5)) */
-      const darks = root.querySelectorAll<HTMLElement>('[data-andrew-dark]');
+      const darks = root.querySelectorAll<HTMLElement>('[data-andrew-dark="true"]');
       let headDark = false;
       let dockDark = false;
       const headY = 44;
@@ -305,7 +305,7 @@ export default function AndrewLanding() {
           className="andrew-band andrew-hero"
           id="top"
           aria-labelledby="hero-title"
-          data-andrew-dark={night ? 'true' : 'false'}
+          data-andrew-dark={night ? 'true' : undefined}
         >
           {/* the photographic stage (plan §4.1): fresh dune scenes, never the
               reference's own files — the scrim keeps the type AA over both */}
