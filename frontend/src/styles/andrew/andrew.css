@@ -910,3 +910,159 @@
     transition: none !important;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   r398 · the photographic hero (plan §4.1, §3 #1): dune scenes light
+   and night, CSS light-shafts, and the metal card seat. The scrim is
+   the legibility layer — the type must stay AA over both faces.
+   ═══════════════════════════════════════════════════════════════════ */
+.andrew-hero-stage {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.andrew-hero-bg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--a-dur-slow) var(--a-ease);
+}
+
+.andrew-hero-bg[data-face='day'] {
+  opacity: 1;
+}
+
+.andrew-root[data-night='true'] .andrew-hero-bg[data-face='day'] {
+  opacity: 0;
+}
+
+.andrew-root[data-night='true'] .andrew-hero-bg[data-face='night'] {
+  opacity: 1;
+}
+
+/* the light-shafts: two warm beams, drifting slowly; night mutes them */
+.andrew-hero-rays {
+  position: absolute;
+  inset: -12% -6% auto;
+  block-size: 124%;
+  background:
+    linear-gradient(105deg, transparent 42%, rgba(255, 244, 214, 0.5) 46%, transparent 52%),
+    linear-gradient(115deg, transparent 55%, rgba(255, 244, 214, 0.32) 60%, transparent 66%),
+    linear-gradient(98deg, transparent 28%, rgba(255, 240, 200, 0.24) 32%, transparent 38%);
+  filter: blur(14px);
+  opacity: 0.7;
+  animation: andrew-rays-drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes andrew-rays-drift {
+  from {
+    transform: translateX(-2%) rotate(-1deg);
+  }
+  to {
+    transform: translateX(2%) rotate(1.2deg);
+  }
+}
+
+.andrew-root[data-night='true'] .andrew-hero-rays {
+  opacity: 0.24;
+}
+
+/* the night hero re-grounds its ink — the pills and type read the same
+   vars, so the flip costs one block of overrides */
+.andrew-root[data-night='true'] .andrew-hero {
+  --a-ink: #f8f3ef;
+  --a-paper: #020a1d;
+  --a-muted: rgba(248, 243, 239, 0.8);
+  --a-hair: rgba(255, 255, 255, 0.2);
+  color: #f8f3ef;
+}
+
+.andrew-root[data-night='true'] .andrew-hero::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--a-night) 88%, transparent) 0%,
+    color-mix(in srgb, var(--a-night) 34%, transparent) 58%,
+    transparent 100%
+  );
+}
+
+.andrew-root[data-night='true'] .andrew-hero .andrew-pill--ghost {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* the card seat: 1.586:1, centred; the flat plate is the shadow, the
+   WebGL-less answer and the reduced-motion answer at once */
+.andrew-hero-card {
+  position: relative;
+  inline-size: min(calc(520 * var(--a-unit)), 92%);
+  aspect-ratio: 1.586;
+  perspective: 1200px;
+}
+
+.andrew-card-flat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: calc(10 * var(--a-unit));
+  border-radius: calc(14 * var(--a-unit));
+  background: linear-gradient(160deg, #eae6df 0%, #e2dcd1 55%, #ded8ce 100%);
+  border: 1px solid rgba(22, 30, 46, 0.14);
+  box-shadow:
+    0 calc(30 * var(--a-unit)) calc(60 * var(--a-unit)) rgba(2, 10, 29, 0.18),
+    0 calc(4 * var(--a-unit)) calc(14 * var(--a-unit)) rgba(2, 10, 29, 0.12);
+  transform: rotateX(4deg);
+  transition:
+    background var(--a-dur-slow) var(--a-ease),
+    border-color var(--a-dur-slow) var(--a-ease);
+}
+
+.andrew-card-flat b {
+  font-family: var(--a-serif);
+  font-size: calc(46 * var(--a-unit));
+  line-height: 1;
+  color: var(--a-ink);
+  transition: color var(--a-dur-slow) var(--a-ease);
+}
+
+.andrew-card-flat span {
+  font-family: var(--a-sans);
+  font-size: calc(14 * var(--a-unit));
+  color: color-mix(in srgb, var(--a-ink) 72%, transparent);
+  transition: color var(--a-dur-slow) var(--a-ease);
+}
+
+[data-night='true'] .andrew-card-flat {
+  background: linear-gradient(160deg, #0a182e 0%, #040b1a 60%, #071a32 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+[data-night='true'] .andrew-card-flat b {
+  color: #ddb383;
+}
+
+[data-night='true'] .andrew-card-flat span {
+  color: rgba(248, 243, 239, 0.78);
+}
+
+.andrew-card-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.andrew-card-canvas canvas {
+  inline-size: 100% !important;
+  block-size: 100% !important;
+}
+
+@media (max-width: 767px) {
+  .andrew-hero-card {
+    inline-size: 84%;
+  }
+}

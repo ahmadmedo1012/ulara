@@ -37,6 +37,8 @@ import { initAndrewReveal } from './reveal';
 const TiersBand = lazy(() => import('./TiersBand'));
 const FaqBand = lazy(() => import('./FaqBand'));
 const Footer = lazy(() => import('./Footer'));
+/* the 3D card rides its own chunk — three.js never lands in the entry */
+const CardScene = lazy(() => import('./CardScene'));
 
 const SECTIONS = [
   { id: 'top', label: 'البداية' },
@@ -55,6 +57,10 @@ export default function AndrewLanding() {
   const [loaded, setLoaded] = useState(false);
   const [current, setCurrent] = useState<string>('top');
   const [menuOpen, setMenuOpen] = useState(false);
+  /* the Switch Card state: the hero's day/night face — the reference's
+     light/dark toggle. data-andrew-dark on the hero flips the fixed
+     chrome through the same scroll walk that serves the bands. */
+  const [night, setNight] = useState(false);
 
   /* the loader holds one beat, then the ground is the page */
   useEffect(() => {
@@ -133,7 +139,7 @@ export default function AndrewLanding() {
   }, [menuOpen]);
 
   return (
-    <div className="andrew-root" ref={rootRef} data-scrolled="false">
+    <div className="andrew-root" ref={rootRef} data-scrolled="false" data-night={night ? 'true' : 'false'}>
       {/* decorative boot moment: hidden from the a11y tree unconditionally —
           the axe `region` rule fires on its un-landmarked text otherwise */}
       <div className="andrew-loader" data-done={loaded ? 'true' : 'false'} aria-hidden="true">
@@ -215,7 +221,29 @@ export default function AndrewLanding() {
       )}
 
       <main id="main" tabIndex={-1} className="andrew-page">
-        <section className="andrew-band andrew-hero" id="top" aria-labelledby="hero-title">
+        <section
+          className="andrew-band andrew-hero"
+          id="top"
+          aria-labelledby="hero-title"
+          data-andrew-dark={night ? 'true' : 'false'}
+        >
+          {/* the photographic stage (plan §4.1): fresh dune scenes, never the
+              reference's own files — the scrim keeps the type AA over both */}
+          <div className="andrew-hero-stage" aria-hidden="true">
+            <img
+              className="andrew-hero-bg"
+              data-face="day"
+              src="/experience/media/hero-dunes-light.webp"
+              alt=""
+            />
+            <img
+              className="andrew-hero-bg"
+              data-face="night"
+              src="/experience/media/hero-dunes-dark.webp"
+              alt=""
+            />
+            <span className="andrew-hero-rays" />
+          </div>
           <p className="andrew-eyebrow andrew-reveal">المنصّة الجامعية الذكية</p>
           <div className="andrew-hero-title">
             <span className="andrew-script andrew-reveal" data-delay="1">
@@ -236,6 +264,26 @@ export default function AndrewLanding() {
             <Link to={ROUTES.auth} className="andrew-pill andrew-pill--ghost">
               <RivetedLabel label="تسجيل الدخول" />
             </Link>
+            <button
+              type="button"
+              className="andrew-pill andrew-pill--ghost andrew-hero-switch"
+              aria-pressed={night}
+              onClick={() => setNight((n) => !n)}
+            >
+              <RivetedLabel label={night ? 'أصبح نهاريًا ⇄' : 'بدّل البطاقة ⇄'} />
+            </button>
+          </div>
+
+          {/* the metal card: code-built (CardScene) over a CSS flat plate
+              that doubles as the WebGL-less and reduced-motion answer */}
+          <div className="andrew-hero-card andrew-reveal" data-delay="3" data-night={night ? 'true' : 'false'}>
+            <div className="andrew-card-flat" aria-hidden="true">
+              <b>أُلارا</b>
+              <span>بطاقة مسار الإتقان</span>
+            </div>
+            <Suspense fallback={null}>
+              <CardScene night={night} />
+            </Suspense>
           </div>
           <a href="#life" className="andrew-hero-more andrew-reveal" data-delay="3">
             اكتشف المسار
