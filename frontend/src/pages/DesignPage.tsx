@@ -91,6 +91,11 @@ import '../styles/shared/design.css';
    this import serves the evidence surface only. */
 import '../styles/shared/app-grammar.css';
 import '../styles/shared/r359-grammar.css';
+/* r397 (P4-SHELL-PRIM): the specimen must exhibit the SHIPPED primitives
+ * — the printmaking identity sheet re-keys the chrome/primitive seats
+ * (flat cards, crisp focus hairline, crimson signals) under .r323d-page
+ * exactly as .has-shell gets them. */
+import '../styles/shell/r397-identity.css';
 import { GLYPH_NAMES, Glyph } from '../components/icons';
 
 const BTN_VARIANTS: Array<{ v: Parameters<typeof Button>[0]['variant']; label: string }> = [

@@ -13,10 +13,10 @@
  *   3. the four tones on their proper grounds,
  *   4. clear space = ½ mark height,
  *   5. the minimum sizes (mark 16 px, lockup 88 px),
- *   6. the three colour tokens (paper · ink · royal — r351 «Parchment
- *      & Royal» re-valued the r323 sienna seat),
+ *   6. the colour tokens (paper · ink · crimson · engraved gold — the
+ *      r397 «القرمزي والحبر والورق» canon; the star rides --mark-star),
  *   7. do / don't,
- *   8. the animated draw (the hairline vessel → the royal cornerstone
+ *   8. the animated draw (the hairline vessel → the crimson cornerstone
  *      LAST).
  *
  * Dark-mode correctness is structural: every chrome colour is a system
@@ -79,8 +79,11 @@ function ConstructionPlate(): React.JSX.Element {
         {/* the mark itself: the same constants <Logo> renders (one round
             stroke, one star) */}
         <path d={MARK_VESSEL_PATH} fill="none" stroke="var(--text-strong)" strokeWidth={MARK_VESSEL_STROKE} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+        {/* r397: the star rides the canonical --mark-star seat (crimson on
+            paper, lifted for the night) — the same token <Logo> renders;
+            the retired var(--gold) paint was the pre-r397 identity. */}
         <g transform={`translate(${MARK_STAR.x} ${MARK_STAR.y}) rotate(${MARK_STAR.rotate})`}>
-          <path d={MARK_STAR_PATH} fill="var(--gold)" stroke="var(--gold)" strokeWidth={MARK_STAR.stroke} strokeLinejoin="round" />
+          <path d={MARK_STAR_PATH} fill="var(--mark-star)" stroke="var(--mark-star)" strokeWidth={MARK_STAR.stroke} strokeLinejoin="round" />
         </g>
         {/* coordinate labels (mono; Latin digits, LTR inside the plate) */}
         <g fill="var(--text-muted)" style={{ fontSize: '3px', fontFamily: 'var(--font-mono)' }}>
@@ -92,7 +95,7 @@ function ConstructionPlate(): React.JSX.Element {
         </g>
       </svg>
       <figcaption>
-        MARK_VIEWBOX «{MARK_VIEWBOX}» · ضربة واحدة بعرض {MARK_VESSEL_STROKE} · وصلات round · نجمة واحدة ذهبية مائلة {Math.abs(MARK_STAR.rotate)}° عند ({MARK_STAR.x},{MARK_STAR.y})
+        MARK_VIEWBOX «{MARK_VIEWBOX}» · ضربة واحدة بعرض {MARK_VESSEL_STROKE} · وصلات round · نجمة واحدة قرمزية مائلة {Math.abs(MARK_STAR.rotate)}° عند ({MARK_STAR.x},{MARK_STAR.y})
       </figcaption>
     </figure>
   );
@@ -122,7 +125,7 @@ const VARIANT_ROWS: ReadonlyArray<readonly [string, React.JSX.Element, string]> 
 ];
 
 const TONE_ROWS: ReadonlyArray<readonly [string, string, React.JSX.Element]> = [
-  ['auto', 'currentColor للساق والكلمة + var(--gold) للنجمة — أي أرضية نظام', <Logo key="t1" variant="lockup" size={28} />],
+  ['auto', 'currentColor للساق والكلمة + var(--mark-star) للنجمة — أي أرضية نظام', <Logo key="t1" variant="lockup" size={28} />],
   ['ink', 'حبر صريح على ورق/صور فاتحة', <Logo key="t2" variant="lockup" size={28} tone="ink" />],
   ['paper', 'على الأرضيات الداكنة (صف دركي في الصفحة)', <Logo key="t3" variant="lockup" size={28} tone="paper" />],
   ['mono', 'لون واحد (طباعة، ختم، نقش)', <Logo key="t4" variant="mark" size={28} tone="mono" />],
@@ -130,8 +133,9 @@ const TONE_ROWS: ReadonlyArray<readonly [string, string, React.JSX.Element]> = [
 
 const SWATCHES: ReadonlyArray<readonly [string, string, string, string]> = [
   ['الورق · paper', 'r323b-chip-paper', MARK_COLORS.paper, 'الأرضية (فاتح) + النسخ الساكنة'],
-  ['الحبر · ink', 'r323b-chip-ink', MARK_COLORS.ink, 'الساق والكلمة، يركب currentColor (داكن: #EFE9FF)'],
-  ['الذهبي · gold', 'r323b-chip-sienna', MARK_COLORS.gold, 'النجمة، الإشارة الوحيدة، var(--gold) (داكن: #F7B34A)'],
+  ['الحبر · ink', 'r323b-chip-ink', MARK_COLORS.ink, 'الساق والكلمة، يركب currentColor (داكن: #F3F1E9)'],
+  ['القرمزي · crimson', 'r323b-chip-sienna', MARK_COLORS.gold, 'النجمة والإشارة الوحيدة، var(--mark-star) (داكن: #EA564F)'],
+  ['الذهبي النقشي · gold', 'r323b-chip-gold-engraved', MARK_COLORS.accentGold, 'درجة الإنجاز النقشية فقط — var(--gold) (داكن: #E0CFA6)'],
 ];
 
 export default function BrandPage(): React.JSX.Element {
@@ -145,7 +149,7 @@ export default function BrandPage(): React.JSX.Element {
         <p className="r323b-lead">
           الشعار: حرف U مفتوح من الأعلى — إناء، كتاب مفتوح، وعاء للمعرفة —
           يُرسم بضربة حبر واحدة سميكة بأطراف round، وتجلس فوق ساقه اليمنى
-          نجمة ذهبية واحدة مائلة. الألوان من الرموز: الحبر والذهبي، ويتبدلان
+          نجمة قرمزية واحدة مائلة. الألوان من الرموز: الحبر والقرمزي، ويتبدلان
           وحدهما في الوضع الداكن. المرجع المكتوب:{' '}
           <code>docs/redesign/r323/brand/BRAND.md</code>.
         </p>
@@ -201,8 +205,8 @@ export default function BrandPage(): React.JSX.Element {
           ))}
         </div>
         <p>
-          المقعد `var(--accent)` يعيد ضبط نفسه في النسق الداكن (الملكي
-          المتوهج #8AA0FF) — لا «نسخة داكنة» ثانية من الشعار، ولا خلفية
+          المقعد `var(--mark-star)` يعيد ضبط نفسه في النسق الداكن (القرمزي
+          المضيء #EA564F) — لا «نسخة داكنة» ثانية من الشعار، ولا خلفية
           ملوّنة تحت الرمز أبدًا.
         </p>
       </section>
@@ -257,12 +261,17 @@ export default function BrandPage(): React.JSX.Element {
       {/* 6 · colours */}
       <section className="r323b-sec" aria-labelledby="r323b-colors">
         <h2 id="r323b-colors">
-          الألوان الثلاثة فقط <span className="r323b-mono">· COLOUR TOKENS</span>
+          الألوان الأساسية <span className="r323b-mono">· COLOUR TOKENS</span>
         </h2>
         <div className="r323b-swatches">
           {SWATCHES.map(([name, chipClass, hex, role]) => (
             <div className="r323b-swatch" key={hex}>
-              <div className={`chip ${chipClass}`} aria-hidden="true" />
+              {/* r397: the chip ground reads the SAME constant the <data>
+                  publishes (the page's documented literal seat) — the stale
+                  shared/brand.css chip literals (#FBF6EC/#1E1A3C/#F29A1F,
+                  the retired Ink & Lapis kit) no longer paint. Recorded for
+                  the lead in the r397 LEDGER. */}
+              <div className={`chip ${chipClass}`} aria-hidden="true" style={{ background: hex }} />
               <dl>
                 <dt>{name}</dt>
                 <dd>
@@ -274,8 +283,9 @@ export default function BrandPage(): React.JSX.Element {
           ))}
         </div>
         <p>
-          لا تدرّجات، لا توهّج، ولا نحاسي أو ذهبي — الرمزان المتقاعدان
-          موثّقان في <code>AUDIT.md §2</code> — ولا لون رابع. البوابة:
+          لا تدرّجات، لا توهّج، ولا نحاسي — الرمزان المتقاعدان
+          موثّقان في <code>AUDIT.md §2</code> — ولا لون رابع خارج العائلات الخمس
+          (الورق · الحبر · القرمزي · الذهبي النقشي · الانقسام). البوابة:
           اختبار <code>r323-brand-system.test.ts</code>.
         </p>
       </section>
@@ -291,16 +301,16 @@ export default function BrandPage(): React.JSX.Element {
             <ul className="r323b-do">
               <li>ابدأ من الشبكة: شبكة الـ64 وحدة، والمراسي نقاط على الضربة.</li>
               <li>ضربة واحدة متّصلة بأطراف ووصلات round — بلا ظل.</li>
-              <li>نجمة ذهبية واحدة فوق الساق اليمنى (50.5,14.5).</li>
+              <li>نجمة قرمزية واحدة فوق الساق اليمنى (50.5,14.5).</li>
               <li>الفراغ الأمان ½ ارتفاع الرمز؛ الحد الأدنى 16px / 88px.</li>
-              <li>currentColor + var(--gold) — والداكن يتكيف وحده.</li>
+              <li>currentColor + var(--mark-star) — والداكن يتكيف وحده.</li>
               <li>inline SVG فقط، مع title و data-logo على الجذر.</li>
             </ul>
           </div>
           <div>
             <span className="r323b-mono">DON'T · لا تفعل</span>
             <ul className="r323b-dont">
-              <li>لا تدرّج، لا توهّج، لا ظل، لا لون ثالث غير الحبر والذهبي.</li>
+              <li>لا تدرّج، لا توهّج، لا ظل، ولا لون خارج عائلات الهوية الخمس.</li>
               <li>لا وصلات miter — الشعار ضربة واحدة بأطراف round.</li>
               <li>لا تدوير للشعار ولا تغيير نسبه (ميل النجمة جزء من الرسم).</li>
               <li>لا حشو للحرف U ولا نجمة بلون مختلف.</li>

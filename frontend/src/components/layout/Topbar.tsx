@@ -466,7 +466,11 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
                    fire a second POST /auth/logout. */
                 disabled={logoutM.isPending}
                 onSelect={() => { setMenuOpen(false); logoutM.mutate(undefined, { onSettled: () => navigate('/auth', { replace: true }) }); }}>
-                <span className="topbar-user-logout" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)', color: 'var(--c-rose-deep)' }}>
+                {/* r397 (P4-SHELL-PRIM): the inline `color: var(--c-rose-deep)`
+                    lifted into shell/shell.css §13 — same value (--c-rose-deep ≡
+                    --danger-ink), the canonical seat name now, and the hover
+                    deepen the inline truth could never express. */}
+                <span className="topbar-user-logout">
                   <Icon icon={LogOut} size={16} />
                   تسجيل الخروج
                 </span>

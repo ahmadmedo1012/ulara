@@ -444,13 +444,22 @@ html[dir="rtl"][data-theme="dark"][data-sidebar-collapsed] .topbar {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   §13 — THE LOGOUT ROW (2-b's .topbar-user-logout) — audited, no rule
-   ═══════════════════════════════════════════════════════════════════
-   The co-class rides the user-menu logout row's inner span, whose rose
-   ink is the INLINE truth (style="color: var(--c-rose-deep)"). A CSS
-   twin would be dead code (inline outranks every layer) and a hover
-   deepen is unreachable for the same reason — the row's surface step
-   already comes from .dropdown-item:hover. Left standing: the inline
-   color stays the live truth until a markup pass lifts it into this
-   sheet; the co-class is the ready seam.
+   §13 — THE LOGOUT ROW (2-b's .topbar-user-logout) — the markup pass landed.
+   The rose ink was the INLINE truth (style="color: var(--c-rose-deep)") — a
+   CSS twin would have been dead code. r397 (P4-SHELL-PRIM) lifts it: the
+   span's layout (inline-flex + gap) and its ink now live HERE. The value is
+   byte-identical (--c-rose-deep ≡ --danger-ink — the generated alias), so
+   the seat now carries the canonical danger-ink name; the hover earns the
+   deepen the inline truth could never express (--danger, 4.99:1 on the
+   dropdown surface — AA), over .dropdown-item:hover's surface step.
    ═══════════════════════════════════════════════════════════════════ */
+.topbar-user-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--danger-ink);
+  transition: color var(--t-fast) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .topbar-user-logout:hover { color: var(--danger); }
+}

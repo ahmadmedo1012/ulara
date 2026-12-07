@@ -55,7 +55,8 @@
      holds in ANY narrow container (not just ≤480px viewports). */
 
   /* ╔═══════════════════════════════════════════════════════════════╗
-     ║  CARD — Notion-soft. Subtle border, soft shadow on hover.      ║
+     ║  CARD — the printmaking plate: hairline frame, flat field (the r397
+     ║  shell identity sheet retires the soft rest shadow under .has-shell).      ║
      ╚═══════════════════════════════════════════════════════════════╝ */
   .card {
     background: var(--surface);
@@ -209,13 +210,13 @@
      ║    default/ghost  transparent + hairline → INK wipe (the        ║
      ║                    reference's nav-item recipe: the ink fill +   ║
      ║                    paper label — the 2026 ink pair)             ║
-     ║    primary/accent  the royal signal rest (#2540D9 + white —     ║
-     ║                    AAA 7.46:1, the AA-exception era retired)    ║
-     ║                    → INK wipe                                    ║
+     ║    primary/accent  the crimson signal rest (#C82924 + white —   ║
+     ║                    AA 5.32:1, the r397 canon; the #DB3A00        ║
+     ║                    AA-exception era retired) → INK wipe          ║
      ║    gold            the achievement seat (gold-ink + white)      ║
      ║                    → INK wipe                                    ║
      ║    outline         the SECONDARY seat: ink slab + paper label + ║
-     ║                    1px hairline → ROYAL wipe (the header-cta    ║
+     ║                    1px hairline → CRIMSON wipe (the header-cta   ║
      ║                    swap)                                         ║
      ║  Arabic labels carry hierarchy via weight/size — NO uppercase  ║
      ║  (cursive joins; Latin runs opt into the mono voice at page    ║
@@ -227,10 +228,10 @@
     --_btn-bg: transparent;
     --_btn-fg: var(--text);
     --_btn-bd: var(--border-strong);
-    /* R313 → 2026: the wipe pair replaces the old bg-hover ladder. The
+    /* R313 → r397: the wipe pair replaces the old bg-hover ladder. The
        WIPE is the INK slab (neutral-900/neutral-50 — theme-aware), NOT
-       --primary: the primary seat is the royal brand signal now, and a
-       royal-rest button must still invert to INK on hover (the
+       --primary: the primary seat is the crimson signal now, and a
+       crimson-rest button must still invert to INK on hover (the
        reference's wipe grammar — rest ≠ hover keeps the pair visible). */
     --_btn-wipe: var(--neutral-900);
     --_btn-wipe-fg: var(--neutral-50);
@@ -395,11 +396,11 @@
     }
   }
 
-  /* ── PRIMARY — the royal signal slab (2026: #2540D9 + white label =
-     7.46:1 AAA — the #DB3A00 AA-exception override is RETIRED with the
-     copper era; the seat needs no light-theme correction anymore).
+  /* ── PRIMARY — the crimson signal slab (r397 canon: #C82924 + white
+     label = 5.32:1 AA — the royal #2540D9 and the #DB3A00 AA-exception
+     era are both retired; the seat needs no light-theme correction).
      Hover swaps to the INK wipe (neutral-900 + neutral-50, both themes
-     resolve: light #1A1713 + paper · dark paper slab + #262019). */
+     resolve: light #121212 + paper · dark paper slab + #121212). */
   .btn.primary {
     --_btn-bg: var(--accent);
     --_btn-fg: var(--accent-fg);
@@ -414,10 +415,10 @@
      the pseudo on every variant, and the accent seat is theme-pure
      through tokens in both themes.) */
 
-  /* ── ACCENT — the same royal signal slab as primary. GOLD splits off
-     (2026): the achievement seat wears its own gold-ink ground
-     (#8F5A28 + white = 5.67:1 AA) so achievements never render as
-     arbitrary brand blue; hover = the INK wipe like every slab. */
+  /* ── ACCENT — the same crimson signal slab as primary. GOLD splits off
+     (2026): the achievement seat wears its own engraved gold-ink ground
+     (--gold-ink #7A5600 + white, the r397 re-key) so achievements never
+     render as a signal; hover = the INK wipe like every slab. */
   .btn.accent {
     --_btn-bg: var(--accent);
     --_btn-fg: var(--accent-fg);
@@ -429,18 +430,17 @@
 
   .btn.gold {
     --_btn-bg: var(--gold-ink);
-    --_btn-fg: #FFFFFF; /* color-gate: allow — white on gold-ink #8F5A28 = 5.67:1 AA (the gold fill label; gold-ink is the AA tier of the gold family) */
+    --_btn-fg: #FFFFFF; /* color-gate: allow — white on gold-ink #7A5600 = 6.65:1 AA (the gold fill label; gold-ink is the AA tier of the r397 engraved gold family) */
     --_btn-bd: var(--gold-ink);
     --_btn-wipe: var(--neutral-900);
     --_btn-wipe-fg: var(--neutral-50);
     --_btn-shadow: none;
   }
 
-  /* (R318 §B — the light-theme #DB3A00 AA seat is RETIRED: royal blue
-     clears AAA with white at rest (7.46:1) and the ink wipe owns hover;
-     the r323 defect-gate findings it closed are superseded by the 2026
-     palette. The .btn.outline hover wipe = var(--accent) — 7.46:1 with
-     its white label — needs no override either.) */
+  /* (R318 §B — the royal-blue era is fully retired: the r397 crimson
+     canon owns the accent seat in both themes and the ink wipe owns
+     hover. The .btn.outline hover wipe = var(--accent) — #C82924 + white
+     5.32:1 — needs no override either.) */
 
   /* r157 (audit 6A11 #3): the in-flight freeze — a busy button never
      wipes/lifts under the cursor (the hover rules above are
@@ -457,11 +457,11 @@
     --_btn-shadow: none;
   }
 
-  /* R313 (D4) → 2026: outline stays the SECONDARY seat — the ink slab
+  /* R313 (D4) → r397: outline stays the SECONDARY seat — the ink slab
      (neutral-900 + neutral-50 + 1px hairline; dark resolves to the
-     paper slab + #262019 + dark hairline). Hover = the ROYAL wipe
-     (accent + accent-fg — the header-cta swap: light #2540D9 + white
-     7.46:1 · dark #8AA0FF + #262019 6.56:1). */
+     paper slab + #121212 + dark hairline). Hover = the CRIMSON wipe
+     (accent + accent-fg — the header-cta swap: light #C82924 + white
+     5.32:1 · dark #E54842 + #121212). */
   .btn.outline {
     --_btn-bg: var(--neutral-900);
     --_btn-fg: var(--neutral-50);
@@ -628,7 +628,7 @@
     border-color: var(--accent);
     /* soft accent selection halo — interaction state, not elevation */
     /* R359 (A3 · the no-shadow law): the selected-pill halo rides a
-       real outline (identical 4px royal wash, zero computed
+       real outline (identical 4px crimson wash, zero computed
        box-shadow). */
     outline: 4px solid color-mix(in srgb, var(--accent) 16%, transparent);
   }
@@ -657,11 +657,10 @@
   .tab:active {
     transform: scale(0.96);
   }
-  /* (2026: the selected pill unifies on the royal signal in BOTH
+  /* (r397: the selected pill unifies on the crimson signal in BOTH
      themes — light rode the ink slab while dark rode the accent; the
      owner's «selected states = the primary» rule makes it the accent
-     everywhere. Light #2540D9 + white 7.46:1 · dark #8AA0FF + #262019
-     6.56:1.) */
+     everywhere. Light #C82924 + white 5.32:1 · dark #E54842 + #121212.) */
 
 
   /* ╔═══════════════════════════════════════════════════════════════╗

@@ -1,0 +1,248 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA — r397 shell identity sheet (P4-SHELL-PRIM · القرمزي والحبر والورق)
+   ─────────────────────────────────────────────────────────────────────
+   The printmaking re-key of the shell chrome and the shared primitives.
+   r369's «warm world» (gold-as-signal washes, soft gray drop shadows,
+   hover levitation) predates the r397 identity mandate; the tokens were
+   re-keyed to the crimson canon but these seats still PAINT the retired
+   world because they ride --gold/--shadow-* mediators. This sheet is the
+   measured delta list — every rule names the retired seat and the canon
+   it restores:
+
+     · THE ONE SIGNAL is the imperial crimson (--accent ≡ --app-signal).
+       Gold is the ENGRAVED ACHIEVEMENT seat only (tokens.css discipline
+       note) — never a wayfinding wash. The rail's active row, the dock's
+       active cell and the palette's selected row return to the §R325/R313
+       grammar chrome.css/layout.css already author: the ink fill-wipe +
+       the 2px crimson tick, the ink label + the 2px crimson top rule,
+       the surface step + the crimson rule.
+     · FLAT FIELDS + INK HAIRLINES: cards, tables, tiles and buttons rest
+       and hover FLAT under the product shell — no soft gray drop shadow,
+       no hover levitation, no gradient border glow (the R359 law
+       components.css already records for the card: «flat paper +
+       hairlines, no gradients, no glow»). Overlays keep the sanctioned
+       --elev ladder (shell.css §8) — untouched.
+     · FIELDS: focus is the crisp accent hairline (components.css's
+       documented «no halo» law); the r369 soft focus halo retires.
+     · The unread signal is the crimson dot — not the achievement gold.
+
+   CASCADE CONTRACT — the r305/r319/r325 house precedent: imported ONLY
+   by AppShell.tsx (and by the /__design · /__plates specimen stages so
+   they exhibit the shipped primitives honestly), deliberately UNLAYERED,
+   LAST in the shell chain (after world.css, polish.css and the r369
+   slices), no !important. Tokens only; logical properties; the same-sheet
+   RM belt for everything motion-bearing.
+
+   The specimen scopes (.r323d-page · .plates-root) exist because those
+   stages render OUTSIDE .has-shell — scoping the primitive stand-downs
+   to them as well keeps /__design and /__plates truthful about what
+   actually ships.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ═══ §1 — THE RAIL: the active row is the ink wipe + the crimson tick ═
+   Retires r369-shell.css §1's gold pill washes (rest 18% / hover 8·22% /
+   press 12% gold) and its stand-down of chrome.css §2's grammar. The
+   declarations re-assert chrome.css §2 + layout.css's R319 pairs verbatim
+   (the fill child scales in from the seam; label + icon flip in lockstep;
+   the tick is the ONE signal). The pill SHAPE and the hairline-free drawer
+   rows stay exactly as r369 left them — those are pinned contract
+   (r319-shell-states B1b: rowSep 0px, radius scale, retired [01] indexes);
+   only the colour seats re-key. */
+.has-shell .nav-item.on,
+.has-shell .nav-item[aria-current='page'] {
+  --_bg: transparent;
+  --_fg: var(--app-bg);
+  --_icon-fg: var(--app-bg);
+  background: transparent;
+  color: var(--app-bg);
+}
+.has-shell .nav-item.on .nav-fill,
+.has-shell .nav-item[aria-current='page'] .nav-fill {
+  transform: scaleX(1);
+}
+.has-shell .nav-item.on::before,
+.has-shell .nav-item[aria-current='page']::before {
+  content: ''; /* the §R325 crimson tick returns (geometry: layout.css) */
+}
+@media (hover: hover) and (pointer: fine) {
+  /* the landing charcoal wash (layout.css R319 pair) — never an accent
+     wash, never a preview of the signal (shell.css §4). */
+  .has-shell .nav-item:not(.on):not([aria-current='page']):hover {
+    --_bg: var(--text);
+    --_fg: var(--bg);
+    --_icon-fg: var(--bg);
+    background: var(--text);
+    color: var(--bg);
+  }
+  /* the active row answers no hover — the wipe IS the state. */
+  .has-shell .nav-item.on:hover,
+  .has-shell .nav-item[aria-current='page']:hover {
+    --_bg: transparent;
+    --_fg: var(--app-bg);
+    --_icon-fg: var(--app-bg);
+    background: transparent;
+    color: var(--app-bg);
+  }
+}
+/* the press twin — the same charcoal wash, always-on, instant. */
+.has-shell .nav-item:active {
+  --_bg: var(--text);
+  --_fg: var(--bg);
+  --_icon-fg: var(--bg);
+  background: var(--text);
+  color: var(--bg);
+}
+/* r369's gold hover wash on the section labels retires with the row
+   washes (the label keeps its quiet secondary ink). */
+.has-shell .nav-section-label {
+  color: var(--text-secondary);
+}
+
+/* ═══ §2 — THE DOCK: the 2px crimson top rule returns ═════════════════
+   Retires r369-shell.css §3's `content: none` stand-down of the dock's
+   active marker (notifications.css R319) and its gold-ink label/icon.
+   The r319-shell-states B1b contract pins THIS grammar: ink label +
+   2px accent TOP rule + filled ink icon — the accent re-keyed to the
+   r397 crimson canon (the same seat F-008 re-pinned: --accent light
+   #C82924 / dark #E54842). Geometry + inset + entrance ride
+   notifications.css; the ground is chrome.css §6's --app-signal seat. */
+.has-shell .bottom-nav-item[aria-current='page']::before,
+.has-shell .bottom-nav-item.active::before {
+  content: '';
+}
+.has-shell .bottom-nav-item[aria-current='page'],
+.has-shell .bottom-nav-item.active {
+  --_fg: var(--text);
+  --_bg: transparent;
+  color: var(--text);
+}
+.has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
+.has-shell .bottom-nav-item.active .bottom-nav-icon {
+  color: var(--text);
+}
+
+/* ═══ §3 — THE COMMAND PALETTE: the selected row is the step + the rule ═
+   Retires r369-shell.css §4's gold selected wash and its content:none
+   stand-down of the R313 2px accent rule. layout.css's grammar restores
+   verbatim: hover/selected are the --surface-2 step (hover never
+   previews the signal), the crimson 2px rule marks the selected row. */
+.has-shell .search-row::before {
+  content: '';
+}
+.has-shell .search-row.active,
+.has-shell .search-row[aria-selected='true'] {
+  --_bg: var(--surface-2);
+  --_fg: var(--text);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.has-shell .search-row.active .search-row-icon,
+.has-shell .search-row[aria-selected='true'] .search-row-icon {
+  color: inherit;
+}
+
+/* ═══ §4 — THE UNREAD DOT: the crimson signal ══════════════════════════
+   Retires r369-shell.css §5's gold unread dot/hover (gold is the
+   achievement seat; unread is wayfinding-grade attention — the ONE
+   signal). The bold unread title stays (text + dot, never colour alone). */
+.notification-panel .notif-item-dot {
+  background: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .notification-panel .notif-item.unread:hover {
+    background: var(--surface-2);
+  }
+}
+
+/* ═══ §5 — FLAT FIELDS: cards, tables, buttons (the product scope) ═════
+   Retires r369-app.css §0/§1's double-shadow ladder + hover levitation +
+   gold hover tint, and world.css's soft card/button/table shadows — the
+   R359 flat-paper law (components.css CARD: «flat paper + hairlines, no
+   gradients, no glow») now governs the product shell. The XP/gold
+   achievement glow (--shadow-signal) is the ONE reward voice — kept.
+   NOTE: the stand-down is per-surface, NOT a --shadow-card token zero —
+   world.css paints the OVERLAY family (.popover/.dropdown/.toast/
+   .modal-card) through the same token, and the overlay ladder is
+   sanctioned elevation (shell.css §8). The specimen page roots ride the
+   same list so /__design and /__plates exhibit what actually ships. */
+.has-shell .card,
+.has-shell .stat-card,
+.has-shell .metric-card,
+.has-shell .tile,
+.has-shell .sg-section,
+.has-shell .table-wrap,
+.has-shell .btn,
+.r323d-page .card,
+.r323d-page .stat-card,
+.r323d-page .metric-card,
+.r323d-page .tile,
+.r323d-page .sg-section,
+.r323d-page .table-wrap,
+.r323d-page .btn,
+.plates-root .card,
+.plates-root .stat-card,
+.plates-root .metric-card,
+.plates-root .tile,
+.plates-root .sg-section,
+.plates-root .table-wrap,
+.plates-root .btn {
+  box-shadow: none;
+}
+.has-shell .card:not(.flush)::after {
+  content: none; /* polish's gradient border-glow — the R359 law retires it */
+}
+.has-shell .card:hover,
+.has-shell .stat-card:hover,
+.has-shell .metric-card:hover,
+.has-shell .tile:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--rule-strong); /* the crisp hairline answers the hand */
+}
+@media (hover: hover) and (pointer: fine) {
+  .has-shell .btn:hover:not(:disabled):not([aria-disabled='true']) {
+    box-shadow: none;
+    transform: none; /* no levitation — the wipe + press register speak */
+  }
+  /* chrome.css §10's two-channel CTA hover (translateX + accent-strong
+     border) stays the ONE sanctioned hover motion — re-asserted after
+     this sheet's blunt transform:none so the CTA keeps its nudge. */
+  .has-shell .btn.accent:hover:not(:disabled):not([aria-disabled='true']),
+  .has-shell .btn.primary:hover:not(:disabled):not([aria-disabled='true']) {
+    transform: translateX(-0.1875rem);
+  }
+}
+
+/* ═══ §6 — FIELDS: the crisp focus hairline ════════════════════════════
+   Retires world.css's soft focus halo (box-shadow wash) — components.css's
+   documented input law is «No halo, no box-shadow — hairline only». The
+   accent border stays the focus indicator; the universal :focus-visible
+   outline ring (motion.css) is untouched and unobscured. */
+.has-shell input:focus:not([type='checkbox']):not([type='radio']):not([type='range']),
+.has-shell select:focus,
+.has-shell textarea:focus,
+.has-shell .input:focus,
+.has-shell .field-input:focus,
+.r323d-page input:focus:not([type='checkbox']):not([type='radio']):not([type='range']),
+.r323d-page select:focus,
+.r323d-page textarea:focus,
+.r323d-page .input:focus,
+.r323d-page .field-input:focus,
+.plates-root input:focus:not([type='checkbox']):not([type='radio']):not([type='range']),
+.plates-root select:focus,
+.plates-root textarea:focus,
+.plates-root .input:focus,
+.plates-root .field-input:focus {
+  box-shadow: none;
+}
+
+/* ═══ §7 — REDUCED MOTION BELT ═════════════════════════════════════════
+   The CTA nudge re-assertion in §5 re-introduces hover motion after the
+   blunt transform:none — it dies with the global belts like every other
+   motion seat. */
+@media (prefers-reduced-motion: reduce) {
+  .has-shell .btn.accent:hover:not(:disabled):not([aria-disabled='true']),
+  .has-shell .btn.primary:hover:not(:disabled):not([aria-disabled='true']) {
+    transform: none;
+  }
+}
