@@ -1,0 +1,135 @@
+/* ═══════════════════════════════════════════════════════════════════
+   R398 · tiers — the card selector (plan §3 #13: «اختر باقتك»:
+   طالب / باحث / مؤسسة), on one of the reference's dark full-width
+   separators (grammar §2 (5): `--a-night` ground between light bands).
+
+   Measured values reused: the 10/17-unit card radii, the white
+   5/10/20/60% layers on the dark ground, the 3px pill, the olive
+   signal for the selected state, and the band--tall 140-unit rhythm.
+   Arithmetic lives here; the component owns only content + state.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.andrew-tiers {
+  padding-block: calc(140 * var(--a-unit));
+}
+
+.andrew-tiers-head {
+  display: grid;
+  gap: calc(16 * var(--a-unit));
+  max-inline-size: calc(640 * var(--a-unit));
+  margin-block-end: calc(64 * var(--a-unit));
+}
+
+/* ── the selector: one radio group, three standing cards ──────────── */
+.andrew-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(20 * var(--a-unit));
+  align-items: stretch;
+}
+
+.andrew-tier {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: calc(18 * var(--a-unit));
+  padding: calc(34 * var(--a-unit));
+  background: color-mix(in srgb, #ffffff 4%, var(--a-night));
+  border: 1px solid var(--a-hair);
+  border-radius: calc(17 * var(--a-unit));
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--a-dur) var(--a-ease),
+    background var(--a-dur) var(--a-ease),
+    transform var(--a-dur) var(--a-ease);
+}
+
+.andrew-tier:hover {
+  background: color-mix(in srgb, #ffffff 7%, var(--a-night));
+}
+
+.andrew-tier:focus-visible {
+  outline: 2px solid var(--a-green);
+  outline-offset: 3px;
+}
+
+.andrew-tier[aria-checked='true'] {
+  background: color-mix(in srgb, #ffffff 8%, var(--a-night));
+  border-color: var(--a-green);
+  transform: translateY(calc(-6 * var(--a-unit)));
+}
+
+.andrew-tier-num {
+  font-family: var(--a-sans);
+  font-size: var(--a-fs-eyebrow);
+  letter-spacing: 0.14em;
+  color: var(--a-tan);
+}
+
+.andrew-tier-name {
+  font-family: var(--a-serif);
+  font-size: var(--a-fs-h2);
+  line-height: 1.15;
+  font-weight: 400;
+  color: var(--a-paper);
+}
+
+.andrew-tier-lede {
+  font-size: calc(15 * var(--a-unit));
+  line-height: 1.6;
+  color: var(--a-muted);
+}
+
+/* the feature list: hairline rows, an olive dash as the marker */
+.andrew-tier-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.andrew-tier-list li {
+  display: flex;
+  align-items: baseline;
+  gap: calc(10 * var(--a-unit));
+  padding-block: calc(12 * var(--a-unit));
+  border-block-start: 1px solid var(--a-hair-soft);
+  font-size: calc(14 * var(--a-unit));
+  line-height: 1.5;
+  color: color-mix(in srgb, #ffffff 72%, transparent);
+}
+
+.andrew-tier-list li::before {
+  content: '';
+  flex: none;
+  inline-size: calc(10 * var(--a-unit));
+  block-size: 1px;
+  background: var(--a-green);
+  transform: translateY(-4px);
+}
+
+/* ── the one CTA under the selector ───────────────────────────────── */
+.andrew-tiers-cta {
+  display: grid;
+  justify-items: center;
+  gap: calc(14 * var(--a-unit));
+  margin-block-start: calc(56 * var(--a-unit));
+}
+
+.andrew-tiers-fine {
+  font-size: calc(13 * var(--a-unit));
+  color: var(--a-muted);
+}
+
+/* ── phone: the cards stack, the rhythm holds ─────────────────────── */
+@media (max-width: 900px) {
+  .andrew-tiers-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .andrew-tier[aria-checked='true'] {
+    transform: none;
+  }
+}

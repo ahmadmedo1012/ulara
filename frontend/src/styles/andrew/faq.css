@@ -1,0 +1,131 @@
+/* ═══════════════════════════════════════════════════════════════════
+   R398 · faq — the reference's tabbed accordion (plan §3 #14:
+   «الأسئلة الشائعة» بتبويبات), on the light beige ground.
+
+   Measured values reused: the 3px tab radius, the hairline row
+   separators, the 30px sans h3 register for questions, and the band's
+   own 140-unit rhythm. All arithmetic lives here.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.andrew-faq {
+  padding-block: calc(140 * var(--a-unit));
+}
+
+.andrew-faq-head {
+  display: grid;
+  gap: calc(16 * var(--a-unit));
+  max-inline-size: calc(640 * var(--a-unit));
+  margin-block-end: calc(48 * var(--a-unit));
+}
+
+/* ── tabs: pill row, ink fill when selected ───────────────────────── */
+.andrew-faq-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(10 * var(--a-unit));
+}
+
+.andrew-faq-tab {
+  block-size: calc(46 * var(--a-unit));
+  padding-inline: calc(22 * var(--a-unit));
+  border: 1px solid var(--a-hair);
+  border-radius: var(--a-r-pill);
+  background: transparent;
+  color: var(--a-muted);
+  font-family: var(--a-sans);
+  font-size: calc(13 * var(--a-unit));
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--a-dur) var(--a-ease),
+    color var(--a-dur) var(--a-ease),
+    border-color var(--a-dur) var(--a-ease);
+}
+
+.andrew-faq-tab:hover {
+  color: var(--a-ink);
+  border-color: var(--a-ink);
+}
+
+.andrew-faq-tab:focus-visible {
+  outline: 2px solid var(--a-ink);
+  outline-offset: 3px;
+}
+
+.andrew-faq-tab[aria-selected='true'] {
+  background: var(--a-ink);
+  border-color: var(--a-ink);
+  color: var(--a-paper);
+}
+
+/* ── the accordion: hairline rows over the beige ground ───────────── */
+.andrew-faq-list {
+  border-block-start: 1px solid var(--a-hair);
+}
+
+.andrew-faq-item {
+  border-block-end: 1px solid var(--a-hair);
+}
+
+.andrew-faq-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(20 * var(--a-unit));
+  padding-block: calc(22 * var(--a-unit));
+  cursor: pointer;
+  font-family: var(--a-sans);
+  font-size: calc(19 * var(--a-unit));
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--a-ink);
+  list-style: none;
+}
+
+.andrew-faq-q::-webkit-details-marker {
+  display: none;
+}
+
+.andrew-faq-q i {
+  flex: none;
+  inline-size: calc(12 * var(--a-unit));
+  block-size: calc(12 * var(--a-unit));
+  border-inline-end: 1.5px solid var(--a-muted);
+  border-block-end: 1.5px solid var(--a-muted);
+  transform: rotate(45deg);
+  transition: transform var(--a-dur) var(--a-ease);
+}
+
+.andrew-faq-item[open] .andrew-faq-q i {
+  transform: rotate(-135deg);
+}
+
+/* (.andrew-root prefix: the element reset on `p` outranks a bare class) */
+.andrew-root .andrew-faq-a {
+  padding-block: 0 calc(26 * var(--a-unit));
+  max-inline-size: calc(680 * var(--a-unit));
+  font-size: calc(15 * var(--a-unit));
+  line-height: 1.7;
+  color: var(--a-muted);
+}
+
+/* ── the closing line: the login affordance rides the FAQ ─────────── */
+.andrew-root .andrew-faq-more {
+  display: flex;
+  align-items: baseline;
+  gap: calc(8 * var(--a-unit));
+  margin-block-start: calc(40 * var(--a-unit));
+  font-size: calc(15 * var(--a-unit));
+  color: var(--a-muted);
+}
+
+.andrew-faq-more a {
+  color: var(--a-ink);
+  font-weight: 500;
+  border-block-end: 1px solid var(--a-hair);
+  transition: border-color var(--a-dur) var(--a-ease);
+}
+
+.andrew-faq-more a:hover {
+  border-color: var(--a-ink);
+}

@@ -11,6 +11,8 @@
  * all seven steps as a plain column (no pinning, no motion).
  */
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '../../../lib/routes';
 import { initAndrewReveal } from './reveal';
 import '../../../styles/andrew/steps.css';
 
@@ -104,6 +106,13 @@ export default function StepsBand() {
               {STEPS.map((step, i) => (
                 <i key={step.title} data-done={i <= active ? 'true' : 'false'} />
               ))}
+            </div>
+
+            {/* the pinned scene's one register door (funnel contract #3) */}
+            <div className="andrew-steps-actions">
+              <Link to={ROUTES.authRegister} className="andrew-pill andrew-steps-cta">
+                ابدأ الآن
+              </Link>
             </div>
           </div>
         </div>

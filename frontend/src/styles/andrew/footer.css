@@ -1,0 +1,133 @@
+/* ═══════════════════════════════════════════════════════════════════
+   R398 · footer — the dark closing band (grammar §2 (10)): a giant
+   wordmark, two link columns, the CTA pair, the identity statement and
+   the legal row, all on `--a-night` at the white 60/18/8% layer
+   ladder. Measured values reused: the serif wordmark register, the
+   3px pills, hairline separators, and the 140-unit band rhythm.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.andrew-footer {
+  padding-block: calc(120 * var(--a-unit)) calc(56 * var(--a-unit));
+}
+
+/* the giant wordmark the reference closes with
+   (.andrew-root prefix: the element reset on `p` outranks a bare class) */
+.andrew-root .andrew-footer-mark {
+  font-family: var(--a-serif);
+  font-size: calc(120 * var(--a-unit));
+  line-height: 1;
+  color: var(--a-paper);
+  margin-block-end: calc(72 * var(--a-unit));
+}
+
+.andrew-footer-mark i {
+  font-style: normal;
+  font-size: calc(0.8 * 120 * var(--a-unit));
+  transform: rotate(-6deg);
+  display: inline-block;
+  color: var(--a-green);
+}
+
+.andrew-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+  gap: calc(48 * var(--a-unit));
+  padding-block: calc(48 * var(--a-unit));
+  border-block: 1px solid var(--a-hair-soft);
+}
+
+.andrew-footer-brand {
+  display: grid;
+  gap: calc(20 * var(--a-unit));
+  align-content: start;
+}
+
+.andrew-footer-note {
+  font-size: calc(14 * var(--a-unit));
+  line-height: 1.7;
+  color: var(--a-muted);
+  max-inline-size: calc(460 * var(--a-unit));
+}
+
+.andrew-footer-cta {
+  display: flex;
+  gap: calc(10 * var(--a-unit));
+  flex-wrap: wrap;
+}
+
+.andrew-footer-col {
+  display: grid;
+  gap: calc(14 * var(--a-unit));
+  align-content: start;
+}
+
+.andrew-footer-title {
+  font-size: var(--a-fs-eyebrow);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, #ffffff 55%, transparent);
+}
+
+.andrew-footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(12 * var(--a-unit));
+}
+
+.andrew-footer-col a {
+  font-size: calc(15 * var(--a-unit));
+  color: color-mix(in srgb, #ffffff 72%, transparent);
+  transition: color var(--a-dur) var(--a-ease);
+}
+
+.andrew-footer-col a:hover,
+.andrew-footer-col a:focus-visible {
+  color: var(--a-paper);
+}
+
+/* ── the legal row ────────────────────────────────────────────────── */
+.andrew-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(16 * var(--a-unit));
+  padding-block-start: calc(40 * var(--a-unit));
+  font-size: calc(13 * var(--a-unit));
+  color: var(--a-muted);
+}
+
+.andrew-footer-legal ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(18 * var(--a-unit));
+  row-gap: calc(8 * var(--a-unit));
+}
+
+.andrew-footer-legal a {
+  color: color-mix(in srgb, #ffffff 55%, transparent);
+  transition: color var(--a-dur) var(--a-ease);
+}
+
+.andrew-footer-legal a:hover,
+.andrew-footer-legal a:focus-visible {
+  color: var(--a-paper);
+}
+
+/* ── phone: columns stack, the wordmark scales down ───────────────── */
+@media (max-width: 900px) {
+  .andrew-footer-mark {
+    font-size: calc(72 * var(--a-unit));
+    margin-block-end: calc(48 * var(--a-unit));
+  }
+
+  .andrew-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(36 * var(--a-unit));
+  }
+}

@@ -37,7 +37,7 @@
   font-weight: 400;
   letter-spacing: 0;
   color: var(--a-beige-02);
-  animation: andrew-marqueeband-scroll 90s linear infinite;
+  animation: andrew-marqueeband-scroll var(--a-dur-band) linear infinite;
 }
 
 .andrew-marqueeband-line::after {

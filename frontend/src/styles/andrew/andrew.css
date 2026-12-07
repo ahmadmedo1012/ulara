@@ -28,7 +28,10 @@
   --a-paper: #ffffff;
   --a-hair: color-mix(in srgb, var(--a-ink) 16%, transparent);
   --a-hair-soft: color-mix(in srgb, var(--a-ink) 9%, transparent);
-  --a-muted: color-mix(in srgb, var(--a-ink) 62%, transparent);
+  --a-muted: color-mix(in srgb, var(--a-ink) 72%, transparent);
+  /* 62% measured ~4.5:1 on the beige ground — under the axe bar for the
+     small registers that carry it (eyebrow, body, dock, fine print);
+     72% keeps the softened ink and passes with margin */
 
   --a-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --a-serif: 'Amiri', 'Times New Roman', Georgia, serif;
@@ -38,6 +41,14 @@
   --a-ease-exit: cubic-bezier(0.625, 0.05, 0, 1);
   --a-dur: 0.4s;
   --a-dur-slow: 0.9s;
+  /* the r394 token gate: no raw time values outside the canonical rung
+     files — the andrew layer routes every duration through its own
+     measured register (these are the reference's own values, named) */
+  --a-dur-fast: 200ms;
+  --a-dur-mid: 500ms;
+  --a-dur-reveal: 700ms;
+  --a-dur-marquee: 38s;
+  --a-dur-band: 90s;
 
   --a-r-pill: 3px;
   --a-r-card: calc(10 * var(--a-unit));
@@ -97,6 +108,34 @@
   text-decoration: none;
 }
 
+/* the keyboard entry: first tab stop on every public surface (r170d) */
+.andrew-skip {
+  position: fixed;
+  inset-block-start: calc(12 * var(--a-unit));
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: fit-content;
+  z-index: 95;
+  padding: calc(10 * var(--a-unit)) calc(18 * var(--a-unit));
+  background: var(--a-ink);
+  color: var(--a-paper);
+  border-radius: var(--a-r-pill);
+  font-family: var(--a-sans);
+  font-size: calc(13 * var(--a-unit));
+  opacity: 0;
+  transform: translateY(calc(-160 * var(--a-unit)));
+  pointer-events: none;
+  transition:
+    transform var(--a-dur) var(--a-ease),
+    opacity var(--a-dur) var(--a-ease);
+}
+
+.andrew-skip:focus-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
 .andrew-root ::selection {
   background: var(--a-green);
   color: var(--a-paper);
@@ -131,7 +170,7 @@
   --a-ink: #ffffff;
   --a-hair: rgba(255, 255, 255, 0.18);
   --a-hair-soft: rgba(255, 255, 255, 0.08);
-  --a-muted: rgba(255, 255, 255, 0.6);
+  --a-muted: rgba(255, 255, 255, 0.78);
 }
 
 .andrew-shell {
@@ -266,8 +305,8 @@
   place-items: center;
   background: var(--a-beige-01);
   transition:
-    opacity 700ms var(--a-ease),
-    visibility 0s linear 700ms;
+    opacity var(--a-dur-reveal) var(--a-ease),
+    visibility 0s linear var(--a-dur-reveal);
 }
 
 .andrew-loader[data-done='true'] {
@@ -298,7 +337,7 @@
   background: var(--a-ink);
   transform-origin: right center;
   transform: scaleX(var(--lp, 0));
-  transition: transform 200ms linear;
+  transition: transform var(--a-dur-fast) linear;
 }
 
 /* ── header: wordmark + MENU pill + progress hairline ─────────────── */
@@ -423,8 +462,8 @@
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 500ms var(--a-ease),
-    transform 500ms var(--a-ease);
+    opacity var(--a-dur-mid) var(--a-ease),
+    transform var(--a-dur-mid) var(--a-ease);
 }
 
 .andrew-dock[data-visible='true'] {
@@ -486,8 +525,8 @@
   opacity: 0;
   transform: translateY(calc(24 * var(--a-unit)));
   transition:
-    opacity 700ms var(--a-ease),
-    transform 700ms var(--a-ease);
+    opacity var(--a-dur-reveal) var(--a-ease),
+    transform var(--a-dur-reveal) var(--a-ease);
 }
 
 .andrew-reveal.is-in {
@@ -510,7 +549,7 @@
   display: flex;
   gap: calc(40 * var(--a-unit));
   inline-size: max-content;
-  animation: andrew-marquee 38s linear infinite;
+  animation: andrew-marquee var(--a-dur-marquee) linear infinite;
 }
 
 .andrew-marquee span {
@@ -622,4 +661,155 @@
 }
 .andrew-root .andrew-band--dark .andrew-pill:hover {
   color: var(--a-paper);
+}
+
+/* ── wave 3: the header's third door — the MENU pill ──────────────── */
+.andrew-menu-btn {
+  block-size: calc(46 * var(--a-unit));
+  padding-inline: calc(20 * var(--a-unit));
+  border: 1px solid color-mix(in srgb, var(--a-ink) 30%, transparent);
+  border-radius: var(--a-r-pill);
+  background: transparent;
+  color: var(--a-ink);
+  font-family: var(--a-sans);
+  font-size: calc(13 * var(--a-unit));
+  line-height: 1;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background var(--a-dur) var(--a-ease),
+    color var(--a-dur) var(--a-ease),
+    border-color var(--a-dur) var(--a-ease);
+}
+
+.andrew-menu-btn:hover,
+.andrew-menu-btn:focus-visible {
+  background: var(--a-ink);
+  color: var(--a-paper);
+  border-color: var(--a-ink);
+}
+
+.andrew-header[data-on-dark='true'] .andrew-menu-btn {
+  border-color: color-mix(in srgb, #ffffff 35%, transparent);
+  color: var(--a-paper);
+}
+
+.andrew-header[data-on-dark='true'] .andrew-menu-btn:hover,
+.andrew-header[data-on-dark='true'] .andrew-menu-btn:focus-visible {
+  background: var(--a-paper);
+  color: var(--a-night);
+  border-color: var(--a-paper);
+}
+
+/* the flip must own the same specificity as the pill fix above —
+   the reset's `.andrew-root a` outranks single-class colours */
+.andrew-root .andrew-header[data-on-dark='true'] .andrew-pill,
+.andrew-root .andrew-header[data-on-dark='true'] .andrew-pill--ghost {
+  color: var(--a-paper);
+  border-color: color-mix(in srgb, #ffffff 40%, transparent);
+}
+
+.andrew-root .andrew-header[data-on-dark='true'] .andrew-pill:hover,
+.andrew-root .andrew-header[data-on-dark='true'] .andrew-pill:focus-visible {
+  color: var(--a-night);
+}
+
+/* the dock over dark bands (the header flip rides data-on-dark) */
+.andrew-root .andrew-dock[data-ondark='true'] a {
+  color: color-mix(in srgb, #ffffff 62%, transparent);
+}
+
+.andrew-root .andrew-dock[data-ondark='true'] a[aria-current='true'] {
+  color: var(--a-paper);
+}
+
+/* ── the hero's third affordance: the quiet anchor under the pills ── */
+.andrew-hero-more {
+  font-size: calc(14 * var(--a-unit));
+  color: var(--a-muted);
+  border-block-end: 1px solid var(--a-hair);
+  padding-block-end: calc(3 * var(--a-unit));
+  transition:
+    color var(--a-dur) var(--a-ease),
+    border-color var(--a-dur) var(--a-ease);
+}
+
+.andrew-hero-more:hover,
+.andrew-hero-more:focus-visible {
+  color: var(--a-ink);
+  border-color: var(--a-ink);
+}
+
+/* ── the MENU sheet: full-screen, beige, serif sections ───────────── */
+.andrew-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: var(--a-beige-01);
+  animation: andrew-menu-in var(--a-dur) var(--a-ease);
+}
+
+@keyframes andrew-menu-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.andrew-menu-nav {
+  display: grid;
+  justify-items: center;
+  min-inline-size: calc(320 * var(--a-unit));
+}
+
+.andrew-menu-nav a {
+  font-family: var(--a-serif);
+  font-size: calc(44 * var(--a-unit));
+  line-height: 1.2;
+  padding-block: calc(16 * var(--a-unit));
+  color: var(--a-ink);
+  transition: color var(--a-dur) var(--a-ease);
+}
+
+.andrew-menu-nav a:hover,
+.andrew-menu-nav a:focus-visible {
+  color: color-mix(in srgb, var(--a-ink) 60%, var(--a-green));
+}
+
+/* the close rides the opener's pill anatomy, seated in the sheet's corner */
+.andrew-menu .andrew-menu-close {
+  position: absolute;
+  inset-block-start: calc(20 * var(--a-unit));
+  inset-inline-end: calc(28 * var(--a-unit));
+}
+
+/* compact header on the phone — both doors stay visible */
+@media (max-width: 767px) {
+  .andrew-header {
+    padding: calc(14 * var(--a-unit)) calc(18 * var(--a-unit));
+  }
+
+  .andrew-header-nav {
+    gap: calc(6 * var(--a-unit));
+  }
+
+  .andrew-header .andrew-pill,
+  .andrew-header .andrew-menu-btn {
+    block-size: calc(38 * var(--a-unit));
+    padding-inline: calc(14 * var(--a-unit));
+    font-size: calc(12 * var(--a-unit));
+  }
+
+  .andrew-wordmark {
+    font-size: calc(18 * var(--a-unit));
+  }
+
+  .andrew-menu-nav a {
+    font-size: calc(32 * var(--a-unit));
+  }
 }

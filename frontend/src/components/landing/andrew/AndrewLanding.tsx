@@ -2,33 +2,58 @@
  * AndrewLanding — the r398 public surface, built to the reference's grammar.
  *
  * Measured against https://www.andrew.cards/ (docs/r398/ANDREW-MATCH.md):
- * one continuous beige ground, a fixed wordmark + MENU pill, a centred
+ * one continuous beige ground, a fixed wordmark + pills + MENU, a centred
  * editorial hero (script word over a serif headline, 26px lede, two 3px
- * pills), a hairline progress bar, a scrolling marquee line, and a split
- * band whose copy stays put while its figure passes.
+ * pills), a hairline progress bar, a scrolling marquee line, split rows,
+ * the pinned 01..07 scene, and — wave 3 — the dark tiers selector, the
+ * tabbed FAQ and the dark footer, all inside the same shell.
  *
- * Wave 1 of the plan ships this shell: loader → header → hero → marquee →
- * split. The remaining bands (steps, tiers, faq, dark footer) arrive in
- * waves 2–3 and mount inside the same shell.
+ * The funnel contract (tests/unit/landing-funnel.test.tsx) is pinned on
+ * this surface: the header carries «ابدأ» → /auth/register and
+ * «تسجيل الدخول» → /auth, the hero repeats the pair, and the bands own
+ * their single affordances — five register doors and five login doors
+ * in total. The MENU sheet is sections-only navigation; it never carries
+ * auth routes (that would break the 5+5 counts).
+ *
+ * Over dark regions the fixed chrome flips: the scroll walk reads every
+ * `[data-andrew-dark]` rect and flips the header (`data-on-dark`) and
+ * the dock (`data-ondark`) when a dark band crosses their zone — the
+ * reference's transparent header does exactly this over its night
+ * banners.
  */
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ROUTES } from '../../../lib/routes';
+import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
 import '../../../styles/andrew/andrew.css';
 import MarqueeBand from './MarqueeBand';
 import SplitBand from './SplitBand';
 import StepsBand from './StepsBand';
 import { initAndrewReveal } from './reveal';
 
+/* wave 3 rides lazy boundaries — the plan's bundle rule: every band
+   after the eager spine (hero + marquee + split + steps) is a chunk */
+const TiersBand = lazy(() => import('./TiersBand'));
+const FaqBand = lazy(() => import('./FaqBand'));
+const Footer = lazy(() => import('./Footer'));
+
 const SECTIONS = [
   { id: 'top', label: 'البداية' },
   { id: 'life', label: 'الحياة الجامعية' },
   { id: 'steps', label: 'الخطوات' },
+  { id: 'tiers', label: 'الباقات' },
+  { id: 'faq', label: 'الأسئلة' },
 ] as const;
 
 export default function AndrewLanding() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const dockRef = useRef<HTMLElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [current, setCurrent] = useState<string>('top');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   /* the loader holds one beat, then the ground is the page */
   useEffect(() => {
@@ -36,7 +61,9 @@ export default function AndrewLanding() {
     return () => window.clearTimeout(t);
   }, []);
 
-  /* one scroll owner: progress + the dock's active section */
+  /* one scroll owner: progress + the dock's active section + the chrome
+     flip over dark regions — one rAF per scroll, three reads, no state
+     churn except the active section string */
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -54,6 +81,20 @@ export default function AndrewLanding() {
         if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.45) active = s.id;
       }
       setCurrent(active);
+      /* the chrome flip: a dark band crossing the header's top strip or
+         the dock's mid band turns their ink to paper (grammar §2 (5)) */
+      const darks = root.querySelectorAll<HTMLElement>('[data-andrew-dark]');
+      let headDark = false;
+      let dockDark = false;
+      const headY = 44;
+      const dockY = window.innerHeight * 0.5;
+      for (const el of darks) {
+        const r = el.getBoundingClientRect();
+        if (r.top <= headY && r.bottom >= headY) headDark = true;
+        if (r.top <= dockY && r.bottom >= dockY) dockDark = true;
+      }
+      if (headerRef.current) headerRef.current.dataset.onDark = headDark ? 'true' : 'false';
+      if (dockRef.current) dockRef.current.dataset.ondark = dockDark ? 'true' : 'false';
     };
     const onScroll = () => {
       if (!raf) raf = window.requestAnimationFrame(read);
@@ -72,6 +113,24 @@ export default function AndrewLanding() {
      the bands keep their own scoped init for their subtree */
   useEffect(() => initAndrewReveal(rootRef.current), []);
 
+  /* the MENU owns the scroll while open; Escape hands it back, and the
+     opener regains focus — the keyboard user is never stranded inside a
+     closed menu (the r170d/r188 contract, carried to the sheet) */
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    acquireScrollLock('andrew-menu');
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    firstMenuLinkRef.current?.focus();
+    return () => {
+      releaseScrollLock('andrew-menu');
+      document.removeEventListener('keydown', onKey);
+      if (menuBtnRef.current?.isConnected) menuBtnRef.current.focus();
+    };
+  }, [menuOpen]);
+
   return (
     <div className="andrew-root" ref={rootRef} data-scrolled="false">
       {/* decorative boot moment: hidden from the a11y tree unconditionally —
@@ -83,24 +142,43 @@ export default function AndrewLanding() {
         </span>
       </div>
 
-      <header className="andrew-header" data-on-dark="false">
+      <a href="#main" className="andrew-skip">
+        تخطَّ إلى المحتوى
+      </a>
+
+      <header className="andrew-header" ref={headerRef} data-on-dark="false">
         <span className="andrew-progress" aria-hidden="true">
           <i />
         </span>
-        <Link to="/" className="andrew-wordmark">
+        <Link to={ROUTES.root} className="andrew-wordmark">
           أُلارا<i>.</i>
         </Link>
         <nav aria-label="أقسام الصفحة" className="andrew-header-nav">
-          <Link to="/auth" className="andrew-pill">
-            ادخل
+          <Link to={ROUTES.auth} className="andrew-pill andrew-pill--ghost andrew-header-login">
+            تسجيل الدخول
           </Link>
-          <Link to="/register" className="andrew-pill andrew-pill--ghost">
-            انضم
+          <Link to={ROUTES.authRegister} className="andrew-pill">
+            ابدأ
           </Link>
+          <button
+            ref={menuBtnRef}
+            type="button"
+            className="andrew-menu-btn"
+            aria-expanded={menuOpen ? 'true' : 'false'}
+            aria-controls="andrew-menu"
+            onClick={() => setMenuOpen(true)}
+          >
+            القائمة
+          </button>
         </nav>
       </header>
 
-      <nav className="andrew-dock" data-visible={current !== 'top' ? 'true' : 'false'} aria-label="التنقّل بين الأقسام">
+      <nav
+        className="andrew-dock"
+        ref={dockRef}
+        data-visible={current !== 'top' ? 'true' : 'false'}
+        aria-label="التنقّل بين الأقسام"
+      >
         {SECTIONS.map((s) => (
           <a key={s.id} href={`#${s.id}`} aria-current={current === s.id ? 'true' : 'false'}>
             <span className="andrew-dock-label">{s.label}</span>
@@ -108,7 +186,34 @@ export default function AndrewLanding() {
         ))}
       </nav>
 
-      <main className="andrew-page">
+      {/* the MENU sheet: sections only — the auth doors stay in the header
+          so the 5+5 funnel counts never move */}
+      {menuOpen && (
+        <div className="andrew-menu" id="andrew-menu" role="dialog" aria-modal="true" aria-label="قائمة الأقسام">
+          <button
+            type="button"
+            className="andrew-menu-btn andrew-menu-close"
+            aria-label="إغلاق القائمة"
+            onClick={() => setMenuOpen(false)}
+          >
+            إغلاق
+          </button>
+          <nav className="andrew-menu-nav" aria-label="الأقسام">
+            {SECTIONS.map((s, i) => (
+              <a
+                key={s.id}
+                href={`#${s.id}`}
+                ref={i === 0 ? firstMenuLinkRef : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                {s.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      )}
+
+      <main id="main" tabIndex={-1} className="andrew-page">
         <section className="andrew-band andrew-hero" id="top" aria-labelledby="hero-title">
           <p className="andrew-eyebrow andrew-reveal">المنصّة الجامعية الذكية</p>
           <div className="andrew-hero-title">
@@ -124,20 +229,31 @@ export default function AndrewLanding() {
             البحث، والتخرّج.
           </p>
           <div className="andrew-hero-actions andrew-reveal" data-delay="3">
-            <Link to="/register" className="andrew-pill">
+            <Link to={ROUTES.authRegister} className="andrew-pill">
               ابدأ الآن
             </Link>
-            <a href="#grammar" className="andrew-pill andrew-pill--ghost">
-              اكتشف المسار
-            </a>
+            <Link to={ROUTES.auth} className="andrew-pill andrew-pill--ghost">
+              تسجيل الدخول
+            </Link>
           </div>
+          <a href="#life" className="andrew-hero-more andrew-reveal" data-delay="3">
+            اكتشف المسار
+          </a>
           <span className="andrew-hero-rule andrew-reveal" data-delay="3" aria-hidden="true" />
         </section>
 
         <MarqueeBand />
         <SplitBand />
         <StepsBand />
+        <Suspense fallback={null}>
+          <TiersBand />
+          <FaqBand />
+        </Suspense>
       </main>
+
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
     </div>
   );
 }

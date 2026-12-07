@@ -17,7 +17,7 @@ const LINE = PHRASE.repeat(2);
 
 export default function MarqueeBand() {
   return (
-    <section className="andrew-marqueeband" aria-hidden="true">
+    <section className="andrew-marqueeband" data-andrew-dark="true" aria-hidden="true">
       <div className="andrew-marqueeband-track">
         <span className="andrew-marqueeband-line" data-text={LINE}>
           {LINE}

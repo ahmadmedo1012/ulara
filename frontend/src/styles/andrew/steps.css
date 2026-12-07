@@ -74,8 +74,8 @@
   opacity: 0;
   transform: translateY(calc(28 * var(--a-unit)));
   transition:
-    opacity 500ms var(--a-ease),
-    transform 500ms var(--a-ease);
+    opacity var(--a-dur-mid) var(--a-ease),
+    transform var(--a-dur-mid) var(--a-ease);
   pointer-events: none;
 }
 
@@ -136,6 +136,12 @@
 
 .andrew-steps-progress i[data-done='true'] {
   background: var(--a-green);
+}
+
+/* the scene's register door, centred under the rail */
+.andrew-steps-actions {
+  display: grid;
+  justify-items: center;
 }
 
 @media (max-width: 900px) {
