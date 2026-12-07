@@ -1,10 +1,12 @@
 /**
- * SilkCanvas — the card-tiers backdrop (plan §2.3-4): a full-band WebGL
- * layer where slow silk/caustic waves breathe between the bronze
- * `#ad835d` and the deep sapphire `#071a32`, with a sparse drift of
- * dust motes. One plane, one shader, one rAF; paused while offscreen
- * and while the tab is hidden. Under reduced motion the component does
- * not mount and the band's static gradient (tiers.css) is the answer.
+ * SilkCanvas — the card-tiers backdrop (plan §2.3-4 + V5 live ground
+ * map): a full-band WebGL layer painting the TAN SATIN the live
+ * reference measures on its card-tiers section — the bronze `#ad835d`
+ * body with deep sapphire folds riding the wave crests and a sparse
+ * drift of dust motes. One plane, one shader, one rAF; paused while
+ * offscreen and while the tab is hidden. Under reduced motion the
+ * component does not mount and the band's static gradient (tiers.css)
+ * is the answer.
  */
 import { useEffect, useRef } from 'react';
 
@@ -29,11 +31,14 @@ void main() {
 
   float w = wave(uv, t);
   float band = smoothstep(-1.4, 1.4, w);
-  vec3 col = mix(sapphire, bronze, band * 0.42);
+  /* V5b: the live reference reads BRIGHT tan satin everywhere — soft
+     folds on a bronze body, never a navy field (the floor keeps the
+     troughs tan; only the depth creases lean cool) */
+  vec3 col = mix(sapphire, bronze, 0.62 + band * 0.30);
 
   /* the silk sheen riding the crests */
-  float sheen = pow(max(0.0, sin(w * 2.0 + uv.y * 3.0 + t * 0.1)), 8.0) * 0.14;
-  col += sheen * vec3(1.0, 0.92, 0.8);
+  float sheen = pow(max(0.0, sin(w * 2.0 + uv.y * 3.0 + t * 0.1)), 8.0) * 0.18;
+  col += sheen * vec3(1.0, 0.93, 0.82);
 
   /* the sparse dust motes drifting upward */
   vec2 g = uv * vec2(44.0, 24.0);
@@ -44,9 +49,10 @@ void main() {
   float m = smoothstep(0.09, 0.0, length(f - drift));
   col += m * step(0.86, rnd) * 0.4 * vec3(1.0, 0.9, 0.75);
 
-  /* the band keeps its night edges — the chrome flip reads #020a1d */
-  col = mix(col, vec3(0.008, 0.039, 0.114), smoothstep(0.35, 0.0, uv.y) * 0.55);
-  col = mix(col, vec3(0.008, 0.039, 0.114), smoothstep(0.3, 0.0, 1.0 - uv.y) * 0.5);
+  /* the soft depth folds toward the night stay a whisper — the band is
+     a light ground now, not a dark separator */
+  col = mix(col, vec3(0.008, 0.039, 0.114), smoothstep(0.35, 0.0, uv.y) * 0.10);
+  col = mix(col, vec3(0.008, 0.039, 0.114), smoothstep(0.3, 0.0, 1.0 - uv.y) * 0.09);
 
   gl_FragColor = vec4(col, 1.0);
 }

@@ -1,6 +1,12 @@
 /**
- * TiersBand — grammar §2 (5) + plan §3 #13: «اختر باقتك» on a dark
- * full-width separator, the reference's card-tiers selector.
+ * TiersBand — grammar §2 (5) + plan §3 #13: «اختر باقتك» on the
+ * reference's card-tiers ground. V5 (live ground map, 2026-12-08):
+ * the live reference measures this section on the TAN satin
+ * `#ad835d` (rgb(173,131,93)) — not on a night separator — so the
+ * band sheds `andrew-band--dark`/`data-andrew-dark` and re-grounds
+ * on the measured tan; the silk shader paints the satin bronze and
+ * the cards take the reference's paper-face register (navy ink on
+ * ivory, the olive selection kept).
  *
  * Three standing cards — طالب / باحث / مؤسسة (the map's own three) —
  * as one radio group: the selected card lifts and takes the olive
@@ -10,7 +16,7 @@
  * The features on each card are the documented platform surfaces —
  * no prices, nothing invented.
  *
- * The arithmetic (17-unit radius, white 4/7/8% layers, the -6 lift)
+ * The arithmetic (17-unit radius, the paper/ink ladder, the -6 lift)
  * lives in `styles/andrew/tiers.css`; this file owns content + state.
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -74,8 +80,9 @@ export default function TiersBand() {
   };
 
   return (
-    <section ref={rootRef} id="tiers" className="andrew-band andrew-band--dark andrew-band--tall andrew-tiers" data-andrew-dark="true">
-      {/* the silk: bronze ⇄ sapphire waves + dust motes (reduced motion: static gradient) */}
+    <section ref={rootRef} id="tiers" className="andrew-band andrew-band--tall andrew-tiers">
+      {/* the silk: the tan satin the live reference measures here — bronze
+          body with sapphire folds + dust motes (reduced motion: static gradient) */}
       <Suspense fallback={null}>
         <SilkCanvas />
       </Suspense>

@@ -190,7 +190,7 @@
   color: var(--a-muted);
 }
 
-/* ── the pill: measured (12px, 0 20px, 3px, 44px tall, ink fill) ──── */
+/* ── the pill: measured (12px, 0 16px per the live reference button, 3px) ── */
 .andrew-pill {
   position: relative; /* the rivet layers' seat (plan §2.3-1) */
   display: inline-flex;
@@ -198,7 +198,7 @@
   justify-content: center;
   gap: calc(8 * var(--a-unit));
   block-size: calc(46 * var(--a-unit));
-  padding-inline: calc(24 * var(--a-unit));
+  padding-inline: calc(16 * var(--a-unit));
   border: 1px solid var(--a-ink);
   border-radius: var(--a-r-pill);
   background: var(--a-ink);
@@ -359,6 +359,10 @@
   padding-block: calc(132 * var(--a-unit)) calc(90 * var(--a-unit));
   text-align: center;
   isolation: isolate;
+  /* V5 (live ground map): the live reference seats HeroSection on the
+     night `#020a1d` base — the dune photography covers it in the day
+     state, and the base is the literal measured ground underneath */
+  background: var(--a-night);
 }
 
 .andrew-hero::before {

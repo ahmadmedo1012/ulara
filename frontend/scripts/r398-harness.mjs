@@ -9,7 +9,7 @@
  *   · prefers-reduced-motion: the whole page shown, no pinning, no motion;
  *   · the funnel doors as rendered: 5 register + 5 login + header «ابدأ»;
  *   · axe: zero serious/critical at 1440/390 × light/dark;
- *   · the 24-item structural checklist, measured from computed styles.
+ *   · the 26-item structural checklist, measured from computed styles.
  *
  * Evidence dir: $EVIDENCE_DIR or ~/ulara-evidence/r398 (shots/ + reports/).
  * Run after `npm run build`:  node scripts/r398-harness.mjs
@@ -38,7 +38,8 @@ const VIEWPORTS = [
 ];
 const OVERFLOW_VIEWPORTS = [390, 768, 1440];
 
-/* the 24-item structural checklist (plan §8-3): ground, font, size,
+/* the 26-item structural checklist (plan §8-3 + V5 live ground map):
+ * ground, font, size,
  * tracking, radius, padding, color, margin, motion — each measured from
  * computed styles at 1440. Values from docs/r398/ANDREW-MATCH.md §1/§4. */
 const CHECKS = [
@@ -57,8 +58,10 @@ const CHECKS = [
   ['padding/band-inline-40', `getComputedStyle(document.querySelector('.andrew-hero')).paddingInline`, '40px'],
   ['padding/tier-34', `getComputedStyle(document.querySelector('.andrew-tier')).paddingInline`, '34px'],
   ['colour/pill-fill', `getComputedStyle(document.querySelector('.andrew-header a.andrew-pill:not(.andrew-pill--ghost)')).backgroundColor`, 'rgb(22, 30, 46)'],
-  ['colour/night-band', `getComputedStyle(document.querySelector('.andrew-tiers')).backgroundColor`, 'rgb(2, 10, 29)'],
-  ['colour/dark-pill', `getComputedStyle(document.querySelector('.andrew-tiers .andrew-pill')).backgroundColor`, 'rgb(255, 255, 255)'],
+  ['colour/tan-band', `getComputedStyle(document.querySelector('.andrew-tiers')).backgroundColor`, 'rgb(173, 131, 93)'],
+  ['colour/tier-pill', `getComputedStyle(document.querySelector('.andrew-tiers .andrew-pill')).backgroundColor`, 'rgb(22, 30, 46)'],
+  ['colour/footer-olive', `getComputedStyle(document.querySelector('.andrew-footer')).backgroundColor`, 'rgb(145, 147, 117)'],
+  ['colour/night-hero', `getComputedStyle(document.querySelector('.andrew-hero')).backgroundColor`, 'rgb(2, 10, 29)'],
   ['colour/olive-selection', `getComputedStyle(document.querySelector('.andrew-tier[aria-checked="true"]')).borderColor.includes('145, 147, 117')`, 'true'],
   ['margin/faq-more-40', `getComputedStyle(document.querySelector('.andrew-faq-more')).marginTop`, '40px'],
   ['size/steps-num-120', `getComputedStyle(document.querySelector('.andrew-steps-num')).fontSize`, '120px'],
@@ -384,9 +387,9 @@ async function main() {
       }
       report.gates.checklist = results;
       const bad = results.filter((r) => !r.pass);
-      if (bad.length) fail(`checklist: ${bad.length}/24 off → ${bad.map((b) => b.name).join(', ')}`);
+      if (bad.length) fail(`checklist: ${bad.length}/26 off → ${bad.map((b) => b.name).join(', ')}`);
       writeFileSync(
-        path.join(OUT, 'reports', 'checklist-24.json'),
+        path.join(OUT, 'reports', 'checklist-26.json'),
         JSON.stringify(results, null, 2),
       );
       await context.close();

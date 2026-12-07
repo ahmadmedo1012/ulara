@@ -50,7 +50,7 @@
 .andrew-footer-note {
   font-size: calc(14 * var(--a-unit));
   line-height: 1.7;
-  color: var(--a-muted);
+  color: color-mix(in srgb, var(--a-paper) 72%, transparent);
   max-inline-size: calc(460 * var(--a-unit));
 }
 
@@ -70,7 +70,7 @@
   font-size: var(--a-fs-eyebrow);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--a-ink) 55%, transparent);
+  color: color-mix(in srgb, var(--a-paper) 62%, transparent);
 }
 
 .andrew-footer-col ul {
@@ -83,7 +83,7 @@
 
 .andrew-footer-col a {
   font-size: calc(15 * var(--a-unit));
-  color: color-mix(in srgb, var(--a-ink) 72%, transparent);
+  color: color-mix(in srgb, var(--a-paper) 78%, transparent);
   transition: color var(--a-dur) var(--a-ease);
 }
 
@@ -101,7 +101,7 @@
   gap: calc(16 * var(--a-unit));
   padding-block-start: calc(40 * var(--a-unit));
   font-size: calc(13 * var(--a-unit));
-  color: var(--a-muted);
+  color: color-mix(in srgb, var(--a-paper) 60%, transparent);
 }
 
 .andrew-footer-legal ul {
@@ -115,7 +115,7 @@
 }
 
 .andrew-footer-legal a {
-  color: color-mix(in srgb, var(--a-ink) 55%, transparent);
+  color: color-mix(in srgb, var(--a-paper) 62%, transparent);
   transition: color var(--a-dur) var(--a-ease);
 }
 
@@ -138,10 +138,11 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   r398 · the fairway close (plan §3 #12): the footer re-grounds from
-   the night flat to the reference's green lawn — a fresh misty scene
-   under a navy wash so every white layer keeps its measured contrast
-   (axe still reads the same ivory ladder on a darkened green).
+   r398 · the fairway close (plan §3 #12) — V5 (live ground map): the
+   live reference closes on a BRIGHT daylight fairway with the ivory
+   ladder on top (links white 15px, the mark ivory). The wash drops
+   from the old 42/66/88% night layers to a light seat that keeps the
+   legal row readable while the lawn reads green, not moody.
    The band's own ground lives on the base rule at the top of the file.
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -157,7 +158,8 @@
   opacity: 0.9;
 }
 
-/* the wash: strongest at the legal row, softer over the wordmark */
+/* the wash: a light seat — the ivory ladder keeps its contrast, the
+   lawn keeps its daylight (the reference's own measured register) */
 .andrew-footer::after {
   content: '';
   position: absolute;
@@ -165,9 +167,9 @@
   z-index: var(--a-z-under);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--a-night) 42%, transparent) 0%,
-    color-mix(in srgb, var(--a-night) 66%, transparent) 52%,
-    color-mix(in srgb, var(--a-night) 88%, transparent) 100%
+    color-mix(in srgb, var(--a-night) 10%, transparent) 0%,
+    color-mix(in srgb, var(--a-night) 16%, transparent) 52%,
+    color-mix(in srgb, var(--a-night) 34%, transparent) 100%
   );
 }
 
