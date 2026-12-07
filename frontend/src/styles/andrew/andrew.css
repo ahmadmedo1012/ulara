@@ -13,61 +13,6 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 .andrew-root {
-  --a-unit: max(min(100vw / 1366, 1px), 100vw / 1512);
-
-  --a-beige-01: #e9e7e4;
-  --a-beige-02: #f8f3ef;
-  --a-beige-03: #c9c3b7;
-  --a-ink: #161e2e;
-  --a-black: #131313;
-  --a-warm: #292725;
-  --a-night: #020a1d;
-  --a-green: #919375;
-  --a-tan: #ad835d;
-  --a-gray: #9d9d9d;
-  --a-paper: #ffffff;
-  --a-hair: color-mix(in srgb, var(--a-ink) 16%, transparent);
-  --a-hair-soft: color-mix(in srgb, var(--a-ink) 9%, transparent);
-  --a-muted: color-mix(in srgb, var(--a-ink) 72%, transparent);
-  /* 62% measured ~4.5:1 on the beige ground — under the axe bar for the
-     small registers that carry it (eyebrow, body, dock, fine print);
-     72% keeps the softened ink and passes with margin */
-
-  --a-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --a-serif: 'Amiri', 'Times New Roman', Georgia, serif;
-  /* the script voice: Aref Ruqaa (self-hosted, OFL) — the flowing hand
-     over the serif display; Amiri keeps the italic fallback seat */
-  --a-script: 'Aref Ruqaa', 'Amiri', 'Times New Roman', serif;
-
-  --a-ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --a-ease-exit: cubic-bezier(0.625, 0.05, 0, 1);
-  --a-dur: 0.4s;
-  --a-dur-slow: 0.9s;
-  /* the r394 token gate: no raw time values outside the canonical rung
-     files — the andrew layer routes every duration through its own
-     measured register (these are the reference's own values, named) */
-  --a-dur-fast: 200ms;
-  --a-dur-mid: 500ms;
-  --a-dur-reveal: 700ms;
-  --a-dur-marquee: 38s;
-  --a-dur-band: 90s;
-
-  --a-r-pill: 3px;
-  --a-r-card: calc(10 * var(--a-unit));
-  --a-pad-x: calc(40 * var(--a-unit));
-  --a-max: calc(1366 * var(--a-unit));
-
-  /* the reference's type scale, in its own units */
-  --a-fs-display: calc(124 * var(--a-unit));
-  --a-fs-script: calc(64 * var(--a-unit));
-  --a-fs-h1: calc(72 * var(--a-unit));
-  --a-fs-h2: calc(38 * var(--a-unit));
-  --a-fs-h3: calc(30 * var(--a-unit));
-  --a-fs-lede: calc(26 * var(--a-unit));
-  --a-fs-body: calc(16 * var(--a-unit));
-  --a-fs-sm: calc(14 * var(--a-unit));
-  --a-fs-eyebrow: calc(12 * var(--a-unit));
-
   direction: rtl;
   background: var(--a-beige-01);
   color: var(--a-ink);
@@ -117,7 +62,7 @@
   inset-inline: 0;
   margin-inline: auto;
   inline-size: fit-content;
-  z-index: 95;
+  z-index: var(--a-z-skip);
   padding: calc(10 * var(--a-unit)) calc(18 * var(--a-unit));
   background: var(--a-ink);
   color: var(--a-paper);
@@ -169,7 +114,7 @@
 .andrew-band--dark {
   background: var(--a-night);
   color: var(--a-paper);
-  --a-ink: #ffffff;
+  --a-ink: var(--a-paper);
   --a-hair: rgba(255, 255, 255, 0.18);
   --a-hair-soft: rgba(255, 255, 255, 0.08);
   --a-muted: rgba(255, 255, 255, 0.78);
@@ -303,7 +248,7 @@
 .andrew-loader {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: var(--a-z-loader);
   display: grid;
   place-items: center;
   background: var(--a-beige-01);
@@ -348,7 +293,7 @@
   position: fixed;
   inset-block-start: 0;
   inset-inline: 0;
-  z-index: 60;
+  z-index: var(--a-z-header);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -421,7 +366,7 @@
   position: absolute;
   inset: -20% -10% auto;
   block-size: 90%;
-  z-index: -1;
+  z-index: var(--a-z-scrim);
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--a-beige-02) 90%, transparent) 0%,
@@ -458,7 +403,7 @@
   position: fixed;
   inset-block-start: 50%;
   inset-inline-start: calc(22 * var(--a-unit));
-  z-index: 55;
+  z-index: var(--a-z-dock);
   display: grid;
   gap: calc(14 * var(--a-unit));
   transform: translateY(-50%) translateX(-8px);
@@ -693,7 +638,7 @@
 }
 
 .andrew-header[data-on-dark='true'] .andrew-menu-btn {
-  border-color: color-mix(in srgb, #ffffff 35%, transparent);
+  border-color: color-mix(in srgb, var(--a-paper) 35%, transparent);
   color: var(--a-paper);
 }
 
@@ -709,7 +654,7 @@
 .andrew-root .andrew-header[data-on-dark='true'] .andrew-pill,
 .andrew-root .andrew-header[data-on-dark='true'] .andrew-pill--ghost {
   color: var(--a-paper);
-  border-color: color-mix(in srgb, #ffffff 40%, transparent);
+  border-color: color-mix(in srgb, var(--a-paper) 40%, transparent);
 }
 
 .andrew-root .andrew-header[data-on-dark='true'] .andrew-pill:hover,
@@ -719,7 +664,7 @@
 
 /* the dock over dark bands (the header flip rides data-on-dark) */
 .andrew-root .andrew-dock[data-ondark='true'] a {
-  color: color-mix(in srgb, #ffffff 62%, transparent);
+  color: color-mix(in srgb, var(--a-paper) 62%, transparent);
 }
 
 .andrew-root .andrew-dock[data-ondark='true'] a[aria-current='true'] {
@@ -751,7 +696,7 @@
 .andrew-menu {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: var(--a-z-menu);
   display: grid;
   grid-template-columns: minmax(0, min(38vw, 480px)) minmax(0, 1fr);
   align-content: stretch;
@@ -897,7 +842,7 @@
     bottom left,
     bottom right;
   opacity: 0.9;
-  transition: opacity 0.18s ease;
+  transition: opacity var(--a-dur-rivet) ease;
 }
 
 .andrew-pill:hover::after,
@@ -915,7 +860,7 @@
 
 .andrew-btn-track-inner {
   display: block;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--a-dur-slide) var(--a-ease-slide);
 }
 
 .andrew-btn-track-inner > span {
@@ -950,14 +895,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .andrew-wbt-w {
-    opacity: 1 !important;
-    filter: none !important;
-    transform: none !important;
-    transition: none !important;
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
   }
 
   .andrew-btn-track-inner {
-    transition: none !important;
+    transition: none;
   }
 }
 
@@ -969,7 +914,7 @@
 .andrew-hero-stage {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: var(--a-z-stage);
   overflow: hidden;
 }
 
@@ -1006,7 +951,7 @@
     linear-gradient(98deg, transparent 28%, rgba(255, 240, 200, 0.24) 32%, transparent 38%);
   filter: blur(14px);
   opacity: 0.7;
-  animation: andrew-rays-drift 14s ease-in-out infinite alternate;
+  animation: andrew-rays-drift var(--a-dur-rays) ease-in-out infinite alternate;
 }
 
 @keyframes andrew-rays-drift {
@@ -1025,11 +970,11 @@
 /* the night hero re-grounds its ink — the pills and type read the same
    vars, so the flip costs one block of overrides */
 .andrew-root[data-night='true'] .andrew-hero {
-  --a-ink: #f8f3ef;
-  --a-paper: #020a1d;
+  --a-ink: var(--a-beige-02);
+  --a-paper: var(--a-night);
   --a-muted: rgba(248, 243, 239, 0.8);
   --a-hair: rgba(255, 255, 255, 0.2);
-  color: #f8f3ef;
+  color: var(--a-beige-02);
 }
 
 .andrew-root[data-night='true'] .andrew-hero::before {
@@ -1061,7 +1006,7 @@
   place-content: center;
   gap: calc(10 * var(--a-unit));
   border-radius: calc(14 * var(--a-unit));
-  background: linear-gradient(160deg, #eae6df 0%, #e2dcd1 55%, #ded8ce 100%);
+  background: linear-gradient(160deg, var(--a-card-hi) 0%, var(--a-card-mid) 55%, var(--a-card-lo) 100%);
   border: 1px solid rgba(22, 30, 46, 0.14);
   box-shadow:
     0 calc(30 * var(--a-unit)) calc(60 * var(--a-unit)) rgba(2, 10, 29, 0.18),
@@ -1088,12 +1033,12 @@
 }
 
 [data-night='true'] .andrew-card-flat {
-  background: linear-gradient(160deg, #0a182e 0%, #040b1a 60%, #071a32 100%);
+  background: linear-gradient(160deg, var(--a-card-night-hi) 0%, var(--a-card-night-mid) 60%, var(--a-card-night-lo) 100%);
   border-color: rgba(255, 255, 255, 0.14);
 }
 
 [data-night='true'] .andrew-card-flat b {
-  color: #ddb383;
+  color: var(--a-tan-glow);
 }
 
 [data-night='true'] .andrew-card-flat span {
@@ -1103,12 +1048,11 @@
 .andrew-card-canvas {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: var(--a-z-over);
 }
 
 .andrew-card-canvas canvas {
-  inline-size: 100% !important;
-  block-size: 100% !important;
+  display: block;
 }
 
 @media (max-width: 767px) {

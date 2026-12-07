@@ -166,7 +166,7 @@
   content: '';
   position: absolute;
   inset: calc(-10 * var(--a-unit)) calc(-40 * var(--a-unit));
-  z-index: 0;
+  z-index: var(--a-z-under);
   border-radius: calc(24 * var(--a-unit));
   background-image: var(--row-photo);
   background-size: cover;
@@ -177,7 +177,7 @@
   content: '';
   position: absolute;
   inset: calc(-10 * var(--a-unit)) calc(-40 * var(--a-unit));
-  z-index: 0;
+  z-index: var(--a-z-under);
   border-radius: calc(24 * var(--a-unit));
   background: linear-gradient(
     180deg,
@@ -189,11 +189,11 @@
 
 /* the night row re-grounds its ink like the dark bands do */
 .andrew-splitband-row[data-glass='night'] {
-  --a-ink: #f8f3ef;
-  --a-paper: #020a1d;
+  --a-ink: var(--a-beige-02);
+  --a-paper: var(--a-night);
   --a-muted: rgba(248, 243, 239, 0.78);
   --a-hair: rgba(255, 255, 255, 0.2);
-  color: #f8f3ef;
+  color: var(--a-beige-02);
 }
 
 .andrew-splitband-row[data-glass='night']::after {
@@ -208,7 +208,7 @@
 /* the copy and the rail rise above the two scene layers — grid items
    carry z-index without a position seat */
 .andrew-splitband-row > * {
-  z-index: 1;
+  z-index: var(--a-z-over);
 }
 
 /* the glass figures: the reference's blurred cards over the green */

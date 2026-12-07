@@ -143,8 +143,8 @@
   border-radius: var(--a-r-card);
   display: grid;
   gap: calc(12 * var(--a-unit));
-  --a-ink: #f8f3ef;
-  --a-paper: #020a1d;
+  --a-ink: var(--a-beige-02);
+  --a-paper: var(--a-night);
   --a-muted: rgba(248, 243, 239, 0.78);
   --a-hair: rgba(255, 255, 255, 0.2);
 }

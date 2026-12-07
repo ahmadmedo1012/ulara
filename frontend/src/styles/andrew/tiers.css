@@ -34,7 +34,7 @@
   align-content: start;
   gap: calc(18 * var(--a-unit));
   padding: calc(34 * var(--a-unit));
-  background: color-mix(in srgb, #ffffff 4%, var(--a-night));
+  background: color-mix(in srgb, var(--a-paper) 4%, var(--a-night));
   border: 1px solid var(--a-hair);
   border-radius: calc(17 * var(--a-unit));
   color: inherit;
@@ -48,7 +48,7 @@
 }
 
 .andrew-tier:hover {
-  background: color-mix(in srgb, #ffffff 7%, var(--a-night));
+  background: color-mix(in srgb, var(--a-paper) 7%, var(--a-night));
 }
 
 .andrew-tier:focus-visible {
@@ -57,7 +57,7 @@
 }
 
 .andrew-tier[aria-checked='true'] {
-  background: color-mix(in srgb, #ffffff 8%, var(--a-night));
+  background: color-mix(in srgb, var(--a-paper) 8%, var(--a-night));
   border-color: var(--a-green);
   transform: translateY(calc(-6 * var(--a-unit)));
 }
@@ -98,7 +98,7 @@
   border-block-start: 1px solid var(--a-hair-soft);
   font-size: calc(14 * var(--a-unit));
   line-height: 1.5;
-  color: color-mix(in srgb, #ffffff 72%, transparent);
+  color: color-mix(in srgb, var(--a-paper) 72%, transparent);
 }
 
 .andrew-tier-list li::before {
@@ -143,26 +143,25 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: var(--a-z-under);
   background:
     radial-gradient(58% 46% at 74% 22%, color-mix(in srgb, var(--a-tan) 20%, transparent) 0%, transparent 68%),
     radial-gradient(52% 44% at 16% 78%, color-mix(in srgb, var(--a-tan) 10%, transparent) 0%, transparent 70%),
-    radial-gradient(70% 60% at 50% 120%, color-mix(in srgb, #071a32 80%, transparent) 0%, transparent 74%);
+    radial-gradient(70% 60% at 50% 120%, color-mix(in srgb, var(--a-card-night-lo) 80%, transparent) 0%, transparent 74%);
 }
 
 .andrew-silk-canvas {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: var(--a-z-under);
   overflow: hidden;
 }
 
 .andrew-silk-canvas canvas {
-  inline-size: 100% !important;
-  block-size: 100% !important;
+  display: block;
 }
 
 .andrew-tiers .andrew-shell {
   position: relative;
-  z-index: 1;
+  z-index: var(--a-z-over);
 }

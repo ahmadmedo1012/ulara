@@ -70,7 +70,7 @@
   font-size: var(--a-fs-eyebrow);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: color-mix(in srgb, #ffffff 55%, transparent);
+  color: color-mix(in srgb, var(--a-ink) 55%, transparent);
 }
 
 .andrew-footer-col ul {
@@ -83,7 +83,7 @@
 
 .andrew-footer-col a {
   font-size: calc(15 * var(--a-unit));
-  color: color-mix(in srgb, #ffffff 72%, transparent);
+  color: color-mix(in srgb, var(--a-ink) 72%, transparent);
   transition: color var(--a-dur) var(--a-ease);
 }
 
@@ -115,7 +115,7 @@
 }
 
 .andrew-footer-legal a {
-  color: color-mix(in srgb, #ffffff 55%, transparent);
+  color: color-mix(in srgb, var(--a-ink) 55%, transparent);
   transition: color var(--a-dur) var(--a-ease);
 }
 
@@ -150,7 +150,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: var(--a-z-under);
   background-image: url('/experience/media/footer-lawn-wide.webp');
   background-size: cover;
   background-position: center 30%;
@@ -162,7 +162,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: var(--a-z-under);
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--a-night) 42%, transparent) 0%,
@@ -173,7 +173,7 @@
 
 .andrew-footer .andrew-shell {
   position: relative;
-  z-index: 1;
+  z-index: var(--a-z-over);
 }
 
 /* the bronze dot keeps the wordmark's period alive over the green */
