@@ -7,22 +7,45 @@
  * type checker fails, and `validateBeatArt` fails on any shared identity.
  *
  * Language: a flat colour field over the frame (40–70 %), halftone and hatch
- * shade in the margins, solid carved silhouettes with a 1–2 px crimson
- * misregistration, an irregular inked frame with crop marks, and one
- * monumental word cropped by the frame edge. Tokens only, no raster assets.
+ * shade in the margins (each beat owns its own screen density and angle),
+ * solid carved silhouettes posed per beat (beats.ts · `pose`) with a 1–2 px
+ * crimson misregistration whose offset is also the beat's own, an irregular
+ * inked frame with crop marks, and one monumental word cropped by the frame
+ * edge. Tokens only, no raster assets.
  *
  * The plate is decorative (aria-hidden): readable copy and every control live
  * in the shell above it.
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { STATIONS } from '../copy';
-import { BEAT_ART, beatArt, toneClass, type BeatArt, type BeatFigure } from './beats';
+import { BEAT_ART, beatArt, toneClass, type BeatArt, type BeatFigure, type BeatPose } from './beats';
 
 /* ── primitives ────────────────────────────────────────────────────── */
 
-/** a seated/standing carved figure in a 300×460 local box */
+/** how each pose carries the head: drop (px in the figure box) and forward tilt */
+const POSE_HEAD: Record<BeatPose, { drop: number; tilt: number }> = {
+  upright: { drop: 0, tilt: 0 },
+  bowed: { drop: 22, tilt: 17 },
+  weary: { drop: 18, tilt: 13 },
+  lean: { drop: 9, tilt: 9 },
+  reach: { drop: 0, tilt: -3 },
+  raise: { drop: -4, tilt: -5 },
+  mark: { drop: 4, tilt: 5 },
+  open: { drop: 0, tilt: 0 },
+  study: { drop: 12, tilt: 14 },
+  stride: { drop: 0, tilt: -4 },
+  summit: { drop: -6, tilt: -6 },
+  arrive: { drop: 0, tilt: 0 },
+  gather: { drop: 0, tilt: 0 },
+};
+
+/** the stroke every carved limb prints (explicit token var, like Thread) */
+const LIMB = { fill: 'none', stroke: 'var(--plate-fg)', strokeWidth: 15, strokeLinecap: 'round' as const };
+
+/** a seated/standing carved figure in a 300×460 local box, posed per beat */
 function Portrait({
   kind,
+  pose = 'upright',
   x = 0,
   y = 0,
   scale = 1,
@@ -30,6 +53,7 @@ function Portrait({
   mirror = false,
 }: {
   kind: BeatFigure;
+  pose?: BeatPose;
   x?: number | string;
   y?: number | string;
   scale?: number | string;
@@ -43,19 +67,62 @@ function Portrait({
       : kind === 'professor'
         ? 'M58 460V300q0-74 54-100l38-16 38 16q54 26 54 100v160Z'
         : 'M62 460V312q0-70 50-94l38-14 38 14q50 24 50 94v148Z';
-  const headY = kind === 'dean' ? 92 : kind === 'professor' ? 98 : 104;
   const headR = kind === 'student' ? 48 : 52;
+  const head = POSE_HEAD[pose];
+  const headY = (kind === 'dean' ? 92 : kind === 'professor' ? 98 : 104) + head.drop;
 
   return (
     <g transform={`translate(${x} ${y}) scale(${mirror ? -scale : scale} ${scale}) translate(${mirror ? -300 : 0} 0)`}>
       <g transform={`rotate(${tilt} 150 ${headY})`}>
         <path d={shoulder} />
-        <circle cx="150" cy={headY} r={headR} />
-        {/* the face is three marks — emotion is posture, not features */}
-        <path d={`M126 ${headY - 6}h18M156 ${headY - 6}h18`} stroke="var(--plate-bg)" strokeWidth="5" strokeLinecap="round" />
-        <path d={`M136 ${headY + 20}h30`} stroke="var(--plate-bg)" strokeWidth="5" strokeLinecap="round" />
-        {kind === 'professor' && <path d="M116 60h68" strokeWidth="9" />}
-        {kind === 'dean' && <path d="M100 40h100v14H100Z" />}
+        {/* the pose's own gesture — one carved limb, misregistered with the plate */}
+        {pose === 'weary' && (
+          <g {...LIMB}>
+            <path d="M104 318Q44 368 98 190" />
+            <circle cx="98" cy="186" r="11" fill="var(--plate-fg)" stroke="none" />
+          </g>
+        )}
+        {pose === 'lean' && (
+          <g {...LIMB}>
+            <path d="M214 322Q268 356 260 438" />
+            <circle cx="260" cy="442" r="11" fill="var(--plate-fg)" stroke="none" />
+          </g>
+        )}
+        {pose === 'reach' && (
+          <g {...LIMB}>
+            <path d="M212 322Q280 298 284 222" />
+            <circle cx="284" cy="218" r="11" fill="var(--plate-fg)" stroke="none" />
+          </g>
+        )}
+        {pose === 'raise' && (
+          <g {...LIMB}>
+            <path d="M208 318Q254 238 238 150" />
+            <circle cx="238" cy="146" r="11" fill="var(--plate-fg)" stroke="none" />
+          </g>
+        )}
+        {pose === 'mark' && (
+          <g {...LIMB}>
+            <path d="M98 328Q46 366 44 420" />
+            <circle cx="44" cy="424" r="11" fill="var(--plate-fg)" stroke="none" />
+            <path d="M28 452 60 410" strokeWidth="9" />
+          </g>
+        )}
+        {pose === 'open' && (
+          <g {...LIMB}>
+            <path d="M86 322Q26 352 18 410M214 322Q274 352 282 410" />
+            <circle cx="18" cy="414" r="11" fill="var(--plate-fg)" stroke="none" />
+            <circle cx="282" cy="414" r="11" fill="var(--plate-fg)" stroke="none" />
+          </g>
+        )}
+        {/* the head moves with the pose; the face stays three marks; the
+            role's headwear follows the head, so a bowed head never leaves it */}
+        <g transform={`rotate(${head.tilt} 150 ${headY + 44})`}>
+          <circle cx="150" cy={headY} r={headR} />
+          {kind === 'professor' && <path d={`M116 ${headY - 38}h68`} strokeWidth="9" />}
+          {kind === 'dean' && <path d={`M100 ${headY - 52}h100v14H100Z`} />}
+          <path d={`M126 ${headY - 6}h18M156 ${headY - 6}h18`} stroke="var(--plate-bg)" strokeWidth="5" strokeLinecap="round" />
+          <path d={`M136 ${headY + 20}h30`} stroke="var(--plate-bg)" strokeWidth="5" strokeLinecap="round" />
+        </g>
         {kind === 'student' && (
           /* satchel spilling paper */
           <g>
@@ -63,6 +130,23 @@ function Portrait({
             <path d="M206 398c26 22 46 6 62 26s20 32 40 26" fill="none" strokeWidth="7" />
           </g>
         )}
+      </g>
+    </g>
+  );
+}
+
+/** a small walker on the map — the figure that walks the lit thread */
+function Walker({ pose, x, y, scale = 1 }: { pose: BeatPose; x: number; y: number; scale?: number }) {
+  const lean = pose === 'stride' ? -10 : pose === 'study' ? 15 : 0;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale}) rotate(${lean} 55 164)`}>
+      <circle cx="55" cy="26" r="17" />
+      <path d="M40 46h30l7 74H33Z" />
+      <g fill="none" stroke="var(--plate-fg)" strokeWidth="12" strokeLinecap="round">
+        {pose === 'stride' ? <path d="M44 120 26 164m40-44 22 44" /> : <path d="M45 120v44M65 120v44" />}
+        {pose === 'summit' && <path d="M38 64 16 18m56 46 22-46" />}
+        {pose === 'study' && <path d="M40 72Q20 96 24 122" />}
+        {pose === 'arrive' && <path d="M38 66q-14 26-10 50M72 66q14 26 10 50" />}
       </g>
     </g>
   );
@@ -81,8 +165,9 @@ function Thread({ d, tone }: { d: string; tone: 'accent' | 'ink' | 'gold' }) {
   return <path d={d} fill="none" stroke={`var(--plate-${tone === 'accent' ? 'accent' : tone})`} strokeWidth="9" strokeLinecap="round" />;
 }
 
-function MapScene({ stations, active }: { stations: number; active: number }) {
+function MapScene({ stations, active, walker }: { stations: number; active: number; walker?: { at: number; pose: BeatPose } }) {
   const path = STATIONS.slice(0, stations).map((s) => `${s.x},${s.y}`).join(' ');
+  const stop = walker ? STATIONS[walker.at] : undefined;
   return (
     <g transform="translate(150 210) scale(1.14)">
       <path d="M40 20H960V480H40Z" fill="var(--plate-panel)" stroke="var(--plate-fg)" strokeWidth="6" />
@@ -111,6 +196,12 @@ function MapScene({ stations, active }: { stations: number; active: number }) {
           />
         );
       })}
+      {stop && walker && (
+        /* the beat's own walker stands at the frontier station of the lit thread */
+        <g transform={`translate(${stop.x} ${stop.y})`}>
+          <Walker pose={walker.pose} x={stop.x < 200 ? -40 : -55} y={-168} scale={1.05} />
+        </g>
+      )}
     </g>
   );
 }
@@ -134,9 +225,9 @@ function Matrix({ x, y, w, h, cols, rows, seeded }: { x: number; y: number; w: n
   );
 }
 
-/* ── the twenty-four scenes ────────────────────────────────────────── */
+/* ── the twenty-four scenes (each reads its beat row) ─────────────── */
 
-const SCENES: Record<string, () => ReactNode> = {
+const SCENES: Record<string, (beat: BeatArt) => ReactNode> = {
   /* 0 · نقطة حبر على ورق */
   'ink-drop': () => (
     <g>
@@ -186,8 +277,8 @@ const SCENES: Record<string, () => ReactNode> = {
     </g>
   ),
 
-  /* 3 · جبل التصحيح */
-  'paper-mountain': () => (
+  /* 3 · جبل التصحيح — the weary professor bowed into the pile */
+  'paper-mountain': (b) => (
     <g>
       {Array.from({ length: 9 }, (_, i) => {
         const w = 260 + i * 92;
@@ -204,7 +295,7 @@ const SCENES: Record<string, () => ReactNode> = {
         );
       })}
       <g className="exp-beat-plate-figure">
-        <Portrait kind="professor" x="180" y="330" scale="0.94" tilt="5" />
+        <Portrait kind="professor" pose={b.pose} x="170" y="310" scale="0.94" tilt="7" />
       </g>
       <Desk x={120} y={700} w={420} />
       <path d="M600 760h240" stroke="var(--plate-accent)" strokeWidth="12" strokeLinecap="round" />
@@ -225,8 +316,8 @@ const SCENES: Record<string, () => ReactNode> = {
     </g>
   ),
 
-  /* 5 · من المتعثر */
-  'lamp-scan': () => (
+  /* 5 · من المتعثر — the professor leaning into the lamp's scan */
+  'lamp-scan': (b) => (
     <g>
       <Matrix x={220} y={150} w={1000} h={560} cols={9} rows={4} seeded={[3, 9, 12, 18, 22, 26, 31, 33]} />
       <path d="M320 720 520 300h280l-200 420Z" fill="var(--plate-accent)" opacity="0.2" />
@@ -234,20 +325,20 @@ const SCENES: Record<string, () => ReactNode> = {
       <circle cx="700" cy="330" r="26" fill="var(--plate-fg)" />
       <path d="M700 276V180" stroke="var(--plate-fg)" strokeWidth="8" />
       <g className="exp-beat-plate-figure">
-        <Portrait kind="professor" x="1000" y="380" scale="0.78" tilt="4" />
+        <Portrait kind="professor" pose={b.pose} x="1030" y="360" scale="0.78" tilt="4" mirror />
       </g>
     </g>
   ),
 
-  /* 6 · موضوع ضعيف ليلة الاختبار */
-  'night-window': () => (
+  /* 6 · موضوع ضعيف ليلة الاختبار — head in hand at the night window */
+  'night-window': (b) => (
     <g>
       <path d="M180 130h1080v640H180Z" fill="none" stroke="var(--plate-fg)" strokeWidth="10" />
       <path d="M720 130v640M180 450h1080" stroke="var(--plate-fg)" strokeWidth="10" />
       <circle cx="980" cy="270" r="86" fill="var(--plate-panel)" opacity="0.9" />
       <circle cx="1010" cy="248" r="78" fill="var(--plate-bg)" />
       <g className="exp-beat-plate-figure">
-        <Portrait kind="student" x="240" y="290" scale="0.92" tilt="10" />
+        <Portrait kind="student" pose={b.pose} x="240" y="290" scale="0.92" tilt="-6" />
       </g>
       <path d="M420 700h300" stroke="var(--plate-fg)" strokeWidth="10" />
       <circle cx="600" cy="600" r="26" fill="var(--plate-accent)" />
@@ -264,8 +355,8 @@ const SCENES: Record<string, () => ReactNode> = {
     </g>
   ),
 
-  /* 8 · خيط الطالبة */
-  'thread-student': () => (
+  /* 8 · خيط الطالبة — she reaches for where her thread enters the panel */
+  'thread-student': (b) => (
     <g>
       {[0, 1, 2].map((i) => (
         <g key={i}>
@@ -274,14 +365,14 @@ const SCENES: Record<string, () => ReactNode> = {
         </g>
       ))}
       <g className="exp-beat-plate-figure">
-        <Portrait kind="student" x="150" y="380" scale="0.62" tilt="4" />
+        <Portrait kind="student" pose={b.pose} x="150" y="360" scale="0.62" tilt="4" />
       </g>
       <Thread d="M340 470C520 560 700 400 900 470s260 90 380 10" tone="accent" />
     </g>
   ),
 
-  /* 9 · خيط الأستاذ */
-  'thread-professor': () => (
+  /* 9 · خيط الأستاذ — the opposite seat, reaching across for his thread */
+  'thread-professor': (b) => (
     <g>
       {[0, 1, 2].map((i) => (
         <g key={i}>
@@ -290,21 +381,21 @@ const SCENES: Record<string, () => ReactNode> = {
         </g>
       ))}
       <g className="exp-beat-plate-figure">
-        <Portrait kind="professor" x="540" y="340" scale="0.66" tilt="6" />
+        <Portrait kind="professor" pose={b.pose} x="540" y="330" scale="0.66" tilt="-6" mirror />
       </g>
       <Thread d="M1120 300C980 380 820 300 700 380s-120 130-260 60" tone="ink" />
       <circle cx="700" cy="380" r="20" fill="var(--plate-accent)" />
     </g>
   ),
 
-  /* 10 · خيط المؤسسة */
-  'thread-institution': () => (
+  /* 10 · خيط المؤسسة — the dean stands tall, arms open to the gold thread */
+  'thread-institution': (b) => (
     <g>
       <path d="M880 190h380v440H880Z" fill="var(--plate-accent)" opacity="0.16" />
       <path d="M910 220h320v380H910Z" fill="none" stroke="var(--plate-accent)" strokeWidth="8" />
       <path d="M940 260h260M940 320h200M940 380h260M940 440h160" stroke="var(--plate-fg)" strokeWidth="5" opacity="0.5" />
       <g className="exp-beat-plate-figure">
-        <Portrait kind="dean" x="1020" y="240" scale="0.72" tilt="0" />
+        <Portrait kind="dean" pose={b.pose} x="1020" y="220" scale="0.78" tilt="0" />
       </g>
       <Thread d="M180 700C400 620 560 720 760 640s160-260 320-250" tone="gold" />
       <circle cx="180" cy="700" r="22" fill="var(--plate-fg)" />
@@ -313,27 +404,27 @@ const SCENES: Record<string, () => ReactNode> = {
 
   /* 11 · التأسيس */
   'map-foundation': () => <MapScene stations={5} active={0} />,
-  /* 12 · التمكّن */
-  'map-mastery': () => <MapScene stations={10} active={1} />,
-  /* 13 · التوسّع */
-  'map-expansion': () => <MapScene stations={15} active={2} />,
-  /* 14 · الإتقان */
-  'map-completion': () => (
+  /* 12 · التمكّن — the walker pauses over the tenth station, studying it */
+  'map-mastery': (b) => <MapScene stations={10} active={1} walker={{ at: 9, pose: b.pose }} />,
+  /* 13 · التوسّع — the walker strides into the new phase's first station */
+  'map-expansion': (b) => <MapScene stations={15} active={2} walker={{ at: 10, pose: b.pose }} />,
+  /* 14 · الإتقان — the walker reaches the summit and lifts both arms */
+  'map-completion': (b) => (
     <g>
-      <MapScene stations={20} active={3} />
+      <MapScene stations={20} active={3} walker={{ at: 19, pose: b.pose }} />
       <circle cx="1230" cy="250" r="86" fill="none" stroke="var(--plate-accent)" strokeWidth="10" />
       <circle cx="1230" cy="250" r="60" fill="none" stroke="var(--plate-fg)" strokeWidth="4" opacity="0.6" />
     </g>
   ),
 
-  /* 15 · الخيط على الطاولة */
-  'thread-on-desk': () => (
+  /* 15 · الخيط على الطاولة — the professor opens both arms over the matrix */
+  'thread-on-desk': (b) => (
     <g>
       <Desk x={420} y={640} w={820} h={30} />
       <Matrix x={500} y={330} w={600} h={300} cols={6} rows={3} seeded={[0, 2, 5, 8, 11, 13, 16]} />
       <Thread d="M120 200C300 320 360 520 520 640" tone="accent" />
       <g className="exp-beat-plate-figure">
-        <Portrait kind="professor" x="120" y="260" scale="0.72" tilt="6" />
+        <Portrait kind="professor" pose={b.pose} x="110" y="240" scale="0.78" tilt="2" />
       </g>
       <circle cx="520" cy="640" r="18" fill="var(--plate-accent)" />
     </g>
@@ -347,8 +438,8 @@ const SCENES: Record<string, () => ReactNode> = {
     </g>
   ),
 
-  /* 17 · مسار الإتقان */
-  'mastery-path': () => (
+  /* 17 · مسار الإتقان — the walker arrives at the last station, التخرّج */
+  'mastery-path': (b) => (
     <g>
       <g transform="translate(90 250) scale(1.26)">
         <path d="M20 10h960v300H20Z" fill="none" stroke="var(--plate-fg)" strokeWidth="6" />
@@ -356,6 +447,9 @@ const SCENES: Record<string, () => ReactNode> = {
         {STATIONS.map((s) => (
           <circle key={s.index} cx={s.x} cy={s.y} r={s.index % 5 === 4 ? 16 : 9} fill={s.index % 5 === 4 ? 'var(--plate-accent)' : 'var(--plate-panel)'} stroke="var(--plate-fg)" strokeWidth="4" />
         ))}
+        <g transform={`translate(${STATIONS[19]!.x} ${STATIONS[19]!.y})`}>
+          <Walker pose={b.pose} x={-55} y={-168} scale={1.15} />
+        </g>
       </g>
       {[0, 1, 2, 3].map((i) => (
         <rect key={i} x={200 + i * 270} y={810} width={220} height={22} fill={i === 3 ? 'var(--plate-accent)' : 'var(--plate-fg)'} opacity={0.35 + i * 0.2} />
@@ -363,19 +457,23 @@ const SCENES: Record<string, () => ReactNode> = {
     </g>
   ),
 
-  /* 18 · الفصول المقلوبة */
-  'flipped-lecture': () => (
+  /* 18 · الفصول المقلوبة — two listeners before the screen, one hand raised */
+  'flipped-lecture': (b) => (
     <g>
       <rect x="140" y="160" width="1160" height="440" fill="var(--plate-panel)" stroke="var(--plate-fg)" strokeWidth="9" />
       <circle cx="720" cy="380" r="78" fill="var(--plate-accent)" />
       <path d="m696 340 70 40-70 40Z" fill="var(--plate-panel)" />
       <path d="M200 700h420M200 760h340M760 700h480M760 760h380" stroke="var(--plate-fg)" strokeWidth="9" strokeLinecap="round" opacity="0.6" />
       <path d="M200 660h1040" stroke="var(--plate-accent)" strokeWidth="6" />
+      <g className="exp-beat-plate-figure">
+        <Portrait kind="student" pose={b.pose} x="1040" y="480" scale="0.48" tilt="-4" />
+        <Portrait kind="student" x="260" y="500" scale="0.42" tilt="3" mirror />
+      </g>
     </g>
   ),
 
-  /* 19 · دورة البحوث */
-  'research-cycle': () => (
+  /* 19 · دورة البحوث — the student marks her note between page and sources */
+  'research-cycle': (b) => (
     <g>
       <rect x="150" y="130" width="740" height="640" fill="var(--plate-panel)" stroke="var(--plate-fg)" strokeWidth="8" />
       <path d="M200 210h640M200 270h540M200 330h640M200 390h480M200 450h620M200 510h520M200 570h600M200 630h420" stroke="var(--plate-fg)" strokeWidth="6" opacity="0.5" />
@@ -388,32 +486,42 @@ const SCENES: Record<string, () => ReactNode> = {
         <rect x="960" y="470" width="280" height="200" fill="var(--plate-panel)" stroke="var(--plate-fg)" strokeWidth="6" />
         <path d="M1000 540h200M1000 590h160" stroke="var(--plate-fg)" strokeWidth="8" />
       </g>
+      <g className="exp-beat-plate-figure">
+        <Portrait kind="student" pose={b.pose} x="920" y="470" scale="0.48" tilt="-4" />
+      </g>
     </g>
   ),
 
-  /* 20 · الواجبات والاختبارات */
-  'grading-ledger': () => (
+  /* 20 · الواجبات والاختبارات — the professor's pen ticks a cell of the ledger */
+  'grading-ledger': (b) => (
     <g>
       <Matrix x={140} y={160} w={900} h={600} cols={5} rows={5} seeded={[0, 2, 4, 7, 9, 12, 14, 18, 21]} />
       {[0, 1, 2, 3, 4].map((r) => (
         <path key={r} d={`m${200 + (r % 2) * 30} ${220 + r * 110} 18 18 34-42`} fill="none" stroke={r === 3 ? 'var(--plate-accent)' : 'var(--plate-fg)'} strokeWidth="9" />
       ))}
       <g className="exp-beat-plate-figure">
-        <Portrait kind="professor" x="1080" y="300" scale="0.76" tilt="4" />
+        <Portrait kind="professor" pose={b.pose} x="1020" y="300" scale="0.76" tilt="4" />
       </g>
       <path d="M1080 700h300" stroke="var(--plate-accent)" strokeWidth="10" />
     </g>
   ),
 
-  /* 21 · المجتمع والتدريب */
-  'community-table': () => (
+  /* 21 · المجتمع والتدريب — a gathered table: one leans in, one speaks, one writes */
+  'community-table': (b) => (
     <g>
       <ellipse cx="720" cy="700" rx="420" ry="120" fill="var(--plate-accent)" />
       <ellipse cx="720" cy="700" rx="420" ry="120" fill="none" stroke="var(--plate-fg)" strokeWidth="8" />
+      {/* the row's pose names the treatment; the trio carries its own sub-poses */}
       <g className="exp-beat-plate-figure">
-        <Portrait kind="student" x="240" y="330" scale="0.66" tilt="6" />
-        <Portrait kind="student" x="600" y="300" scale="0.7" tilt="0" />
-        <Portrait kind="professor" x="960" y="340" scale="0.64" tilt="-6" />
+        {b.pose === 'gather' ? (
+          <>
+            <Portrait kind="student" pose="lean" x="240" y="330" scale="0.66" tilt="6" />
+            <Portrait kind="student" pose="open" x="600" y="300" scale="0.7" tilt="0" />
+            <Portrait kind="professor" pose="mark" x="960" y="340" scale="0.64" tilt="-6" />
+          </>
+        ) : (
+          <Portrait kind="student" pose={b.pose} x="600" y="300" scale="0.7" />
+        )}
       </g>
       <circle cx="720" cy="690" r="46" fill="var(--plate-panel)" stroke="var(--plate-fg)" strokeWidth="6" />
     </g>
@@ -456,13 +564,59 @@ if (MISSING.length > 0) {
   throw new Error(`BeatPlate: no scene for ${MISSING.join(', ')}`);
 }
 
+/* ── per-beat print texture ───────────────────────────────────────────
+ * The misregistration offset, the hatch spacing/angle, the halftone scale
+ * and the margin band widths are part of a beat's composition identity:
+ * two beats that drew the same figure at the same misregistration would
+ * still read as one plate reprinted. Modes not listed here take the plate
+ * default — the bespoke rows are the beats the wave flagged as generic.
+ */
+interface PlateTexture {
+  /** the crimson twin's offset — its DIRECTION is part of the identity */
+  readonly misreg: readonly [number, number];
+  /** halftone spacing factor (1 = the plate default grid) */
+  readonly halftone: number;
+  /** hatch line spacing in pattern units (smaller = denser) */
+  readonly hatch: number;
+  /** hatch screen angle */
+  readonly angle: number;
+  /** [left halftone band, right hatch band] widths */
+  readonly bands: readonly [number, number];
+  /** an optional localized hatch patch over the beat's own region */
+  readonly patch?: readonly [number, number, number, number, number];
+}
+
+const TEXTURES: Record<string, PlateTexture> = {
+  'paper-mountain': { misreg: [7, 4], halftone: 0.72, hatch: 6, angle: 52, bands: [380, 160], patch: [520, 280, 600, 470, 0.22] },
+  'lamp-scan': { misreg: [-6, -7], halftone: 1.35, hatch: 14, angle: -18, bands: [220, 260], patch: [220, 150, 1000, 240, 0.15] },
+  'night-window': { misreg: [5, 7], halftone: 1.1, hatch: 9, angle: 64, bands: [340, 180], patch: [760, 130, 500, 320, 0.2] },
+  'thread-student': { misreg: [-7, -4], halftone: 0.9, hatch: 12, angle: 28, bands: [260, 220] },
+  'thread-professor': { misreg: [8, -6], halftone: 1.2, hatch: 8, angle: -32, bands: [200, 300] },
+  'thread-institution': { misreg: [-5, 6], halftone: 0.8, hatch: 16, angle: 44, bands: [240, 240] },
+  'map-mastery': { misreg: [6, -6], halftone: 1, hatch: 10, angle: 36, bands: [280, 260] },
+  'map-expansion': { misreg: [9, -3], halftone: 0.75, hatch: 7, angle: -24, bands: [360, 140] },
+  'map-completion': { misreg: [4, 8], halftone: 0.65, hatch: 5, angle: 58, bands: [180, 340] },
+  'thread-on-desk': { misreg: [-8, 5], halftone: 1.25, hatch: 11, angle: -40, bands: [320, 200] },
+  'mastery-path': { misreg: [7, -7], halftone: 0.95, hatch: 13, angle: 20, bands: [240, 280] },
+  'flipped-lecture': { misreg: [-6, 8], halftone: 1.4, hatch: 6, angle: -12, bands: [400, 120], patch: [140, 160, 1160, 440, 0.14] },
+  'research-cycle': { misreg: [5, -8], halftone: 0.85, hatch: 9, angle: 50, bands: [260, 240], patch: [940, 180, 320, 500, 0.18] },
+  'grading-ledger': { misreg: [8, 6], halftone: 0.7, hatch: 7, angle: -48, bands: [300, 180], patch: [140, 160, 900, 600, 0.12] },
+  'community-table': { misreg: [-4, -7], halftone: 1.15, hatch: 12, angle: 14, bands: [340, 220] },
+};
+
+const DEFAULT_TEXTURE: PlateTexture = { misreg: [6, -5], halftone: 1, hatch: 10, angle: 35, bands: [300, 200] };
+
 const FIELD_LINES = ['اقرأ بعمق', 'مارس بدقّة', 'أتقن بثبات'] as const;
 
 export function BeatPlate({ chapter, recede = false }: { chapter: number; recede?: boolean }) {
   const beat: BeatArt = beatArt(chapter);
   const scene = SCENES[beat.mode]!;
+  const tex = TEXTURES[beat.mode] ?? DEFAULT_TEXTURE;
   const isField = beat.archetype === 'field';
   const style = { '--plate-ch': chapter } as CSSProperties;
+  /* pattern ids carry the mode: two plates can never collide on a def id */
+  const htId = `exp-ht-${beat.mode}`;
+  const hatchId = `exp-hatch-${beat.mode}`;
 
   return (
     <div
@@ -475,12 +629,12 @@ export function BeatPlate({ chapter, recede = false }: { chapter: number; recede
     >
       <svg className="exp-beat-plate-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
         <defs>
-          <pattern id="exp-halftone" width="14" height="14" patternUnits="userSpaceOnUse">
-            <circle cx="4" cy="4" r="2.6" className="exp-beat-plate-dot" />
-            <circle cx="11" cy="11" r="1.4" className="exp-beat-plate-dot exp-beat-plate-dot--faint" />
+          <pattern id={htId} width={14 * tex.halftone} height={14 * tex.halftone} patternUnits="userSpaceOnUse">
+            <circle cx={4 * tex.halftone} cy={4 * tex.halftone} r={2.6 * tex.halftone} className="exp-beat-plate-dot" />
+            <circle cx={11 * tex.halftone} cy={11 * tex.halftone} r={1.4 * tex.halftone} className="exp-beat-plate-dot exp-beat-plate-dot--faint" />
           </pattern>
-          <pattern id="exp-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-            <line x1="0" y1="0" x2="0" y2="10" className="exp-beat-plate-hatch" strokeWidth="2" />
+          <pattern id={hatchId} width={tex.hatch} height={tex.hatch} patternUnits="userSpaceOnUse" patternTransform={`rotate(${tex.angle})`}>
+            <line x1="0" y1="0" x2="0" y2={tex.hatch} className="exp-beat-plate-hatch" strokeWidth="2" />
           </pattern>
         </defs>
 
@@ -488,16 +642,19 @@ export function BeatPlate({ chapter, recede = false }: { chapter: number; recede
         <rect width="1440" height="900" className="exp-beat-plate-field" />
         {beat.tone === 'split' && <rect x="720" width="720" height="900" className="exp-beat-plate-field-alt" />}
 
-        {/* 2 · shade bands in the margins */}
-        <rect width="300" height="900" fill="url(#exp-halftone)" opacity="0.3" />
-        <rect x="1240" width="200" height="900" fill="url(#exp-hatch)" opacity="0.3" />
+        {/* 2 · shade bands in the margins, at the beat's own density */}
+        <rect width={tex.bands[0]} height="900" fill={`url(#${htId})`} opacity="0.3" />
+        <rect x={1440 - tex.bands[1]} width={tex.bands[1]} height="900" fill={`url(#${hatchId})`} opacity="0.3" />
+        {tex.patch && (
+          <rect x={tex.patch[0]} y={tex.patch[1]} width={tex.patch[2]} height={tex.patch[3]} fill={`url(#${hatchId})`} opacity={tex.patch[4]} />
+        )}
 
-        {/* 3 · the beat's own scene, with the crimson misregistration */}
+        {/* 3 · the beat's own scene, with its own crimson misregistration */}
         <g className="exp-beat-plate-figure">
-          <g className="exp-beat-plate-misreg" transform="translate(6 -5)">
-            {scene()}
+          <g className="exp-beat-plate-misreg" transform={`translate(${tex.misreg[0]} ${tex.misreg[1]})`}>
+            {scene(beat)}
           </g>
-          {scene()}
+          {scene(beat)}
         </g>
 
         {/* 4 · the irregular inked frame + crop marks */}
