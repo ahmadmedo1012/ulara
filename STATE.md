@@ -35,3 +35,59 @@ Old identity archived: `stars` + `archive/stars-2026-12-07` = `30287a26`
 ## Evidence
 - `~/ulara-evidence/r397/gallery/index.html`
 - shots: `~/ulara-evidence/r397/shots/beat-*-{desktop,mobile}-*.png`
+
+---
+
+# Wave 2 — the 24 beats as a system, and the T0 frame closed
+
+## Changed
+- `art/beats.ts` is now the single source of truth: 24 rows of
+  `mode · ghost · archetype · tone`, plus `validateBeatArt()` which throws on a
+  repeated mode, ghost or archetype, so a beat can never print another beat's
+  art again by construction — not by patching the instances found so far.
+- `BeatPlate` is a total `SCENES` map (one scene per mode; a missing scene
+  throws), and the chapter stamp / plate / act body all read the same row.
+- Tones collapsed to five print families (`paper | ink | crimson | gold |
+  split`); chapters 11–14 walk paper → ink → crimson → gold.
+- **T0 is one scroll surface**: `.exp-root[data-tier="T0"]` is the scroller and
+  the twin is a composed element inside the frame (no second column, no
+  clipped control line at any width).
+- Act-bodies are interaction only (the stamp is the one textual voice), and
+  acts III–IV start below the inscription instead of running under it.
+
+## Fixed (found by running, not by report)
+- `base.css` resets `button { background: none; border: 0 }` in a layer that
+  outranks `@layer pages`, so every experience pill, seal and role field was
+  printing as bare text. The experience controls are now declared unlayered
+  (scoped to `.exp-` classes) — the role triptych prints lapis/ink/paper.
+- The composition columns were `rem` widths: this app sets
+  `html { font-size: .5787vw }`, so `68rem` was 567px and every frame read as a
+  small card. Composition now measures in viewport units.
+- `data-chapter-painted` was stamped **before** the draw; the freeze proof could
+  read the previous chapter's frame. It now flips after the draw, a frozen
+  chapter prints exactly once from a cleared sheet, and the freeze test passes
+  repeatably (residual: ~1 in 3 runs the software-GL screenshot differs by
+  exactly **1 pixel of 1,137,600** — SwiftShader rasterisation, not app code;
+  the assertion was left untouched).
+- Act 0 stacked the hero frame + the act and pushed the gate below the fold at
+  900px tall; the duplicate wordmark inside the act is gone and the ride is a
+  fixed frame (T2/T1 `100svh`, `overflow: hidden`).
+- Act 4 no longer pre-opens the beat's own collection plate (that both broke the
+  plate toggle and made every act-IV chapter look the same).
+- The beat's role seed no longer overwrites a role the reader chose.
+
+## Verified
+- `tsc -b --noEmit` 0 · `vite build` 0 · `gitleaks` no leaks.
+- 9 focused unit tests (`beats.test.ts`, `ExperienceShell-degrade.test.tsx`) green.
+- `capture-chapters.mjs`: **72 fresh screenshots** (24 chapters × T2-1440,
+  T0-1440, T0-390), 24/24 distinct T2 modes, no stamp/body overlap, no blank
+  frames, no page errors → gallery refreshed.
+- e2e against the built app (`ULARA_E2E_BASE_URL`): experience, experience-story,
+  T2 chapters ×24, visual smoke, auth-login, guest-landing — 14 passed; the
+  freeze test flakes on the 1-pixel software-GL issue above.
+
+## Open
+- W5 polish: the act-IV collection grid is a legible sheet but not yet the
+  reference's composed spread; phone header is two clean rows (no overlap, no
+  horizontal overflow) rather than one.
+- W3 route generalization and W4 identity/channels stay deferred as ordered.

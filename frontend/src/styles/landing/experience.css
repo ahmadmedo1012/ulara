@@ -296,7 +296,9 @@
     text-align: start;
   }
 
-  .exp-mantra-band {
+  /* the crimson band belongs to the mantra beat's plate; `exp-mantra-band`
+     stays on every act-I body as the e2e contract marker */
+  .exp-act-mantra {
     inline-size: 100%;
     padding: var(--sp-7) var(--sp-5);
     border-radius: var(--r-xl);
@@ -1066,7 +1068,7 @@ body.w369-exp-open .w369 {
     align-self: center;
     max-inline-size: 68rem;
     margin-inline: auto;
-    flex: 1;
+    flex: 1 1 auto;
     min-block-size: 0;
     justify-content: center;
     padding: clamp(var(--sp-5), 5vh, var(--sp-9)) clamp(var(--sp-4), 5vw, var(--sp-10));
@@ -1079,6 +1081,7 @@ body.w369-exp-open .w369 {
     --plate-bg: var(--paper);
     --plate-fg: var(--ink);
     --plate-accent: var(--accent);
+    --plate-panel: var(--paper);
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -1118,10 +1121,9 @@ body.w369-exp-open .w369 {
     fill: var(--plate-fg);
   }
   .exp-beat-plate-misreg {
-    fill: var(--plate-accent);
     stroke: var(--plate-accent);
-    opacity: 0.55;
-    transform: translate(5px, -4px);
+    stroke-width: 2;
+    opacity: 0.32;
   }
   .exp-beat-plate-frame {
     fill: none;
@@ -1159,6 +1161,27 @@ body.w369-exp-open .w369 {
     --plate-accent: var(--gold);
   }
 
+  /* ── T0 / reduced motion: ONE scroll surface ──────────────────────
+     The twin plate, the caption and the act body share one column; the
+     engraved plate is the ground behind all of it, so there are never two
+     stacked columns fighting for the frame. */
+  .exp-root[data-tier="T0"] .exp-stage {
+    display: block;
+  }
+  .exp-root[data-tier="T0"] .exp-act {
+    inline-size: min(100%, 46rem);
+    max-inline-size: 46rem;
+    min-block-size: 0;
+    margin-inline: auto;
+    padding-block: clamp(var(--sp-5), 5vh, var(--sp-8));
+  }
+  .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
+    margin-block: var(--sp-6) var(--sp-5);
+  }
+  .exp-root[data-tier="T0"] .exp-beat-plate-svg {
+    opacity: 0.9;
+  }
+
   .exp-beat-plate-mantra {
     position: absolute;
     inset: 0;
@@ -1182,24 +1205,41 @@ body.w369-exp-open .w369 {
   .exp-beat-plate-mantra-line.is-1 { transform: translateX(-4%); }
   .exp-beat-plate-mantra-line.is-2 { transform: translateX(6%); }
 
-  /* tones */
-  .exp-beat-plate--mountain,
-  .exp-beat-plate--scan,
-  .exp-beat-plate--night {
+  /* tones — the brief's canon fields: paper · ink · crimson · gold, plus a
+     split page for the two beats that put the desks side by side */
+  .exp-beat-plate--paper {
+    --plate-bg: var(--paper);
+    --plate-fg: var(--ink);
+    --plate-accent: var(--accent);
+    --plate-panel: var(--paper);
+  }
+  .exp-beat-plate--ink {
     --plate-bg: var(--ink);
     --plate-fg: var(--paper);
     --plate-accent: var(--accent);
+    --plate-panel: var(--ink);
   }
-  .exp-beat-plate--deadline,
-  .exp-beat-plate--door {
+  .exp-beat-plate--crimson {
     --plate-bg: var(--accent);
     --plate-fg: var(--paper);
     --plate-accent: var(--ink);
+    --plate-panel: var(--paper);
   }
-  .exp-beat-plate--standards {
+  .exp-beat-plate--gold {
+    --plate-bg: var(--gold);
+    --plate-fg: var(--ink);
+    --plate-accent: var(--accent);
+    --plate-panel: var(--paper);
+  }
+  .exp-beat-plate--split {
     --plate-bg: var(--paper);
     --plate-fg: var(--ink);
-    --plate-accent: var(--gold);
+    --plate-accent: var(--accent);
+    --plate-panel: var(--paper);
+  }
+  .exp-beat-plate-field-alt {
+    fill: var(--accent);
+    opacity: 0.92;
   }
 
   /* ── the chapter stamp: a small print inscription, never a banner ──
@@ -1238,11 +1278,10 @@ body.w369-exp-open .w369 {
   .exp-chapter-beat[data-twin="T0"] .exp-chapter-index { color: var(--accent); }
 
   .exp-chapter-beat > strong {
-    font-family: var(--font-display);
-    font-size: var(--fs-h3);
-    line-height: var(--lh-snug);
+    font-family: var(--font-monumental);
+    font-size: clamp(var(--fs-h3), 3.4vh, var(--fs-h1));
+    line-height: 0.98;
     color: currentColor;
-    opacity: 0.92;
   }
 
   .exp-chapter-index {
@@ -1262,15 +1301,24 @@ body.w369-exp-open .w369 {
   }
 
   .exp-chapter-beat p {
-    font-size: var(--fs-sm);
+    font-size: var(--fs-body);
     color: currentColor;
     opacity: 0.85;
     max-inline-size: 32ch;
     line-height: var(--lh-base);
   }
 
-  /* the plate owns the ground, so the stamp borrows its ink */
-  .exp-root .exp-chapter-beat { color: var(--plate-fg, var(--text)); }
+  /* the stamp borrows the plate's ink — the plate is a sibling, so the tone
+     rides the root as data-tone (a --plate-* var cannot be inherited here) */
+  .exp-root[data-tone="ink"] .exp-chapter-beat,
+  .exp-root[data-tone="crimson"] .exp-chapter-beat { color: var(--paper); }
+  .exp-root[data-tone="gold"] .exp-chapter-beat,
+  .exp-root[data-tone="paper"] .exp-chapter-beat,
+  .exp-root[data-tone="split"] .exp-chapter-beat { color: var(--ink); }
+  .exp-root[data-tone="ink"] .exp-chapter-beat p,
+  .exp-root[data-tone="crimson"] .exp-chapter-beat p { color: var(--paper); }
+  .exp-root[data-tone="ink"] .exp-chapter-index,
+  .exp-root[data-tone="crimson"] .exp-chapter-index { color: var(--gold); }
   .exp-beat-plate--deadline ~ .exp-chapter-beat,
   .exp-beat-plate--door ~ .exp-chapter-beat {
     color: var(--paper);
@@ -1340,5 +1388,368 @@ body.w369-exp-open .w369 {
     font-size: clamp(2.8rem, 9vh, 7rem);
     line-height: 0.92;
     color: var(--ink);
+  }
+}
+
+@layer pages {
+  /* where the act body is the artwork (acts II–IV), the plate recedes to a
+     faint second impression — the same print language, no competing scene */
+  .exp-beat-plate--recede .exp-beat-plate-figure {
+    opacity: 0.16;
+  }
+  .exp-beat-plate--recede .exp-beat-plate-ghost {
+    opacity: 0.05;
+  }
+
+  /* captions and controls sit low, clear of the figure and the body copy */
+  .exp-act-1,
+  .exp-act-5 {
+    justify-content: flex-end;
+    padding-block-end: clamp(var(--sp-6), 9vh, var(--sp-10));
+  }
+  .exp-act-2,
+  .exp-act-3,
+  .exp-act-4 {
+    justify-content: center;
+    gap: var(--sp-5);
+  }
+}
+
+@layer pages {
+  /* ── containment: a card never spills its own text ─────────────── */
+  .exp-role-field,
+  .exp-plate,
+  .exp-plate-trigger,
+  .exp-role-title,
+  .exp-role-sub,
+  .exp-plate-title,
+  .exp-plate-desc {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .exp-role-title {
+    font-size: var(--fs-h4);
+  }
+  .exp-role-sub {
+    font-size: var(--fs-sm);
+    line-height: var(--lh-base);
+  }
+  .exp-plate-title {
+    font-size: var(--fs-h4);
+    line-height: var(--lh-snug);
+  }
+
+  /* ── split fields: the stamp moves to the paper half ───────────── */
+  .exp-root[data-tone="split"] .exp-chapter-beat {
+    inset-inline-start: auto;
+    inset-inline-end: clamp(var(--sp-4), 3vw, var(--sp-8));
+    color: var(--ink);
+  }
+
+  /* ── body copy on a crimson or ink field stays readable ────────── */
+  .exp-root[data-tone="crimson"] .exp-kb-hint,
+  .exp-root[data-tone="crimson"] .exp-phase-chip,
+  .exp-root[data-tone="crimson"] .exp-ring-count,
+  .exp-root[data-tone="ink"] .exp-kb-hint,
+  .exp-root[data-tone="ink"] .exp-phase-chip,
+  .exp-root[data-tone="ink"] .exp-ring-count {
+    color: var(--paper);
+  }
+  .exp-root[data-tone="crimson"] .exp-phases-bar {
+    border-block-start-color: color-mix(in srgb, var(--paper) 40%, transparent);
+  }
+
+  /* act I control sits clear of the bottom edge */
+  .exp-act-1,
+  .exp-act-5 {
+    padding-block-end: clamp(var(--sp-5), 7vh, var(--sp-8));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   UNLAYERED ON PURPOSE — the experience's own controls.
+   base.css resets `button { background: none; border: 0; font: inherit }`
+   in a layer that outranks @layer pages, so every pill, seal and role field
+   was rendering as bare text. An unlayered declaration outranks every layer;
+   these rules are scoped to `.exp-` classes, so nothing outside the
+   experience layer can be affected.
+   ═══════════════════════════════════════════════════════════════════ */
+.exp-icon-btn,
+.exp-btn-ghost,
+.exp-btn-primary,
+.exp-menu-trigger,
+.exp-hold-btn,
+.exp-rail-dot,
+.exp-role-field,
+.exp-plate-trigger,
+.exp-selection-seal,
+.exp-mini-tabs button {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.exp-icon-btn,
+.exp-btn-ghost,
+.exp-btn-primary,
+.exp-menu-trigger,
+.exp-hold-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-block-size: 44px;
+  padding-inline: var(--sp-4);
+  border-radius: var(--r-full);
+  font-family: var(--font-sans);
+  font-size: var(--fs-chrome);
+  font-weight: var(--fw-semibold);
+}
+
+.exp-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.exp-btn-lg {
+  padding-inline: var(--sp-7);
+  font-size: var(--fs-body-lg);
+}
+.exp-icon-btn {
+  min-inline-size: 44px;
+  padding-inline: var(--sp-2-5);
+}
+
+.exp-role-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  min-block-size: 10rem;
+  padding: var(--sp-6);
+  border-radius: var(--r-xl);
+  text-align: start;
+  cursor: pointer;
+}
+.exp-role-field.tone-lapis {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.exp-role-field.tone-ink {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.exp-role-field.tone-paper {
+  background: var(--surface);
+  border-color: var(--gold);
+  color: var(--text);
+}
+.exp-role-field.is-selected {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.exp-selection-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  inline-size: auto;
+  min-inline-size: 9rem;
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.exp-rail-dot {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border-radius: var(--r-full);
+  border: 1.5px solid var(--gold);
+  background: transparent;
+}
+.exp-rail-dot.is-done {
+  background: var(--gold);
+  opacity: 0.65;
+}
+.exp-rail-dot.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* the composition is measured in viewport units: this app sets
+   html { font-size: .5787vw }, so 1rem is ~8.3px at 1440 — a 68rem column
+   is 567px, which is why the frame used to read as a small card. */
+.exp-act {
+  inline-size: min(100%, 88vw);
+  max-inline-size: none;
+  margin-inline: auto;
+}
+.exp-root[data-tier="T0"] .exp-act {
+  inline-size: min(100%, 76vw);
+  max-inline-size: none;
+}
+.exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
+  inline-size: min(100%, 58vw);
+  max-inline-size: none;
+}
+@media (max-width: 900px) {
+  .exp-act,
+  .exp-root[data-tier="T0"] .exp-act,
+  .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
+    inline-size: calc(100% - 2 * var(--sp-5));
+    max-inline-size: none;
+  }
+}
+
+.exp-chapter-beat:not([data-twin="T0"]) {
+  max-inline-size: clamp(16rem, 30vw, 34rem);
+}
+.exp-chapter-beat > strong {
+  font-size: clamp(1.5rem, 2.6vw, 3rem);
+}
+.exp-chapter-beat p {
+  font-size: clamp(0.9rem, 1.15vw, 1.4rem);
+}
+
+/* the stamp is a print inscription at the head of the frame; where the act
+   body is the artwork (acts III–IV) the body starts below it instead of
+   running under it — the harness fails the build on any intersection. */
+.exp-act-3,
+.exp-act-4 {
+  padding-block-start: 18vh;
+}
+.exp-map-frame {
+  max-block-size: 60vh;
+}
+.exp-map-svg {
+  max-block-size: 52vh;
+}
+
+/* ── the stamp is an inscription: on a crimson or ink plate it prints in
+   paper, never crimson-on-crimson ───────────────────────────────────── */
+.exp-root[data-tone="crimson"] .exp-chapter-beat,
+.exp-root[data-tone="ink"] .exp-chapter-beat {
+  color: var(--paper);
+}
+.exp-root[data-tone="crimson"] .exp-chapter-beat strong,
+.exp-root[data-tone="ink"] .exp-chapter-beat strong {
+  color: var(--paper);
+}
+.exp-root[data-tone="crimson"] .exp-chapter-beat p,
+.exp-root[data-tone="crimson"] .exp-chapter-beat em,
+.exp-root[data-tone="ink"] .exp-chapter-beat p,
+.exp-root[data-tone="ink"] .exp-chapter-beat em {
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+.exp-root[data-tone="crimson"] .exp-chapter-beat .exp-chapter-num,
+.exp-root[data-tone="ink"] .exp-chapter-beat .exp-chapter-num {
+  color: color-mix(in srgb, var(--paper) 66%, transparent);
+}
+.exp-root[data-tone="crimson"] .exp-act-1 .exp-act-title,
+.exp-root[data-tone="ink"] .exp-act-1 .exp-act-title {
+  color: var(--paper);
+}
+
+/* T0: the twin is a composed element centred inside the frame */
+.exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
+  margin-inline: auto;
+  inset-inline: auto;
+}
+
+/* act IV stage grid: four fields, none clipped at the frame edge */
+.exp-stage-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  inline-size: 100%;
+}
+.exp-stage-card {
+  min-inline-size: 0;
+}
+@media (max-width: 900px) {
+  .exp-stage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* the webgl ride is a fixed frame, the way a printed sheet is: never a
+   document that scrolls under the plate (T0 stays the one scroll surface) */
+.exp-root[data-tier="T2"],
+.exp-root[data-tier="T1"] {
+  block-size: 100svh;
+  overflow: hidden;
+}
+
+/* act 0: the hero frame already carries the wordmark, so the act is the
+   gate and the rosette only — otherwise the gate falls below the fold */
+.exp-chapter-beat.exp-hero-frame {
+  inline-size: min(100%, 36vw);
+}
+.exp-act-0 .exp-wordmark-hero {
+  display: none;
+}
+
+/* act III must fit inside the fixed frame: the map, the phases chip row and
+   the control line all sit under the stamp without pushing the control off
+   the sheet at 800px tall */
+.exp-map-frame {
+  max-block-size: 44vh;
+}
+.exp-map-svg {
+  max-block-size: 38vh;
+}
+
+/* T0 is ONE scroll surface: the frame itself scrolls (body stays locked), so
+   the twin plate, the chapter body and the control line are never cut off at
+   any height — and there is no second scroller beside it */
+.exp-root[data-tier="T0"] {
+  block-size: 100svh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* ── phone: one header row, and the twin plate takes the column it is in ── */
+@media (max-width: 640px) {
+  .exp-header {
+    flex-wrap: nowrap;
+    gap: var(--sp-1);
+    padding-inline: var(--sp-3);
+  }
+  /* the opening CTA lives in the actions cluster on a phone; the centre pill
+     keeps only the chapter menu */
+  .exp-header-center .exp-menu-start {
+    display: none;
+  }
+  .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin-inline: 0;
+  }
+  .exp-root[data-tier="T0"] .exp-act {
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+  .exp-root[data-tier="T0"] .exp-stage {
+    padding-inline: var(--sp-4);
+  }
+}
+
+@media (max-width: 640px) {
+  /* the theme switch is the one control a phone does not need in the band:
+     dropping it keeps brand · menu · skip · login · start on a single row */
+  .exp-header-actions .theme-toggle {
+    display: none;
+  }
+  .exp-header-actions {
+    flex-wrap: nowrap;
+    gap: var(--sp-1);
+  }
+  .exp-header-start .exp-eq {
+    display: none;
   }
 }

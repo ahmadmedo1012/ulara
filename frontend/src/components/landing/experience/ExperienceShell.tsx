@@ -24,7 +24,8 @@ import { LoaderView } from './chrome/LoaderView';
 import { CHAPTERS, firstChapterOfAct, t2SceneForAct } from './chapters';
 import { INKED_PANEL_FRAMES, ROSETTES, STATION_SEALS } from './art/generated-art';
 import { BeatPlate } from './art/BeatPlate';
-import { EXPERIENCE_COPY, MANTRA_LINES, PHASES, ROLE_CHOICES, STATIONS } from './copy';
+import { BEAT_COUNT, beatArt } from './art/beats';
+import { EXPERIENCE_COPY, PHASES, ROLE_CHOICES, STATIONS } from './copy';
 import { CollectionDemos } from './CollectionDemos';
 import { T0TwinPanel } from './twin/T0Twin';
 import { STORY_BEATS, beatsForAct } from './story';
@@ -36,12 +37,18 @@ export interface ExperienceShellProps {
   onExitToDocument: () => void;
 }
 
-/** the beat's role picks the carved figure standing on the plate */
-function figureForBeat(chapter: number): 'student' | 'professor' | 'dean' {
-  const beat = STORY_BEATS[chapter];
-  if (beat?.role === 'teacher') return 'professor';
-  if (beat?.role === 'institution') return 'dean';
-  return 'student';
+/**
+ * `?tier=T2|T1|T0` pins the render path. The fidelity harness needs to prove
+ * BOTH paths chapter by chapter on one machine; without the pin a headless
+ * runner silently lands in T0 and every "T2 verified" claim is fiction.
+ */
+function readTierOverride(): ExperienceTier | null {
+  try {
+    const raw = new URLSearchParams(window.location.search).get('tier');
+    return raw === 'T2' || raw === 'T1' || raw === 'T0' ? raw : null;
+  } catch {
+    return null;
+  }
 }
 
 export default function ExperienceShell({ onExitToDocument }: ExperienceShellProps) {
@@ -52,7 +59,8 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
     themeMode === 'dark' ||
     (themeMode === 'system' && typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
 
-  const [tier, setTier] = useState<ExperienceTier>(() => detectInitialTier());
+  const tierOverride = useMemo(() => readTierOverride(), []);
+  const [tier, setTier] = useState<ExperienceTier>(() => tierOverride ?? detectInitialTier());
   const [act, setAct] = useState<ExperienceAct>(0);
   const [chapter, setChapter] = useState(0);
   const [booting, setBooting] = useState(true);
@@ -85,6 +93,9 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
   };
   /** frozen-time mode: paints the current chapter's one deterministic frame */
   const renderOnceRef = useRef<(() => void) | null>(null);
+  /* one frozen print per chapter: the freeze proof must not depend on how
+     many animation ticks arrive before the effect settles */
+  const frozenPaintedRef = useRef<number | null>(null);
   const glEngineRef = useRef<InkEngineWebGL2 | null>(null);
   const c2dEngineRef = useRef<InkEngineCanvas2D | null>(null);
   const audioRef = useRef<InkAudioEngine | null>(null);
@@ -173,7 +184,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
           glEngineRef.current = glEng;
         }
       } catch {
-        setTier('T1');
+        if (!tierOverride) setTier('T1');
       }
     }
     if (tier === 'T1' || (tier === 'T2' && !glEng && !sceneEng)) {
@@ -181,12 +192,12 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         c2dEng = new InkEngineCanvas2D(canvas);
         c2dEngineRef.current = c2dEng;
       } catch {
-        setTier('T0');
+        if (!tierOverride) setTier('T0');
       }
     }
 
     const monitor = new LiveTierMonitor(tier, (next) => {
-      setTier(next);
+      if (!tierOverride) setTier(next);
     });
 
     let raf = 0;
@@ -201,11 +212,20 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
     };
     const paint = (now: number) => {
       countFrame();
-      rootRef.current?.setAttribute('data-chapter-painted', String(sceneStateRef.current.chapter));
       const tSec = det.frozenTimeSec !== null ? det.frozenTimeSec : (now - start) / 1000;
       /* the vortex belongs to the DOOR beat only — beat 22 stands before
          the standards board, calm and wide-margined */
-      const vortex = act === 5 && sceneStateRef.current.chapter === 23 ? 0.85 : 0;
+      const vortex = act === 5 && sceneStateRef.current.chapter === BEAT_COUNT - 1 ? 0.85 : 0;
+      /* a frozen frame is rebuilt from a cleared sheet: the engines smooth
+         between calls, so painting twice would otherwise print a slightly
+         denser plate than painting once — the freeze proof is byte-identical,
+         not merely similar */
+      if (det.frozenTimeSec !== null) {
+        if (frozenPaintedRef.current === sceneStateRef.current.chapter) return;
+        frozenPaintedRef.current = sceneStateRef.current.chapter;
+        glEng?.clear();
+        c2dEng?.clear();
+      }
       if (sceneEng) {
         const live = sceneStateRef.current;
         sceneEng.stepAndRender(tSec, {
@@ -224,6 +244,9 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       } else if (c2dEng) {
         c2dEng.stepAndRender(isDark);
       }
+      /* the hook flips only once this frame is actually on the canvas: it is
+         the freeze test's proof, so it may never lead the paint */
+      rootRef.current?.setAttribute('data-chapter-painted', String(sceneStateRef.current.chapter));
     };
     const start = performance.now();
     const render = (now: number) => {
@@ -245,7 +268,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       glEngineRef.current = null;
       c2dEngineRef.current = null;
     };
-  }, [tier, isDark, act, det.frozenTimeSec]);
+  }, [tier, isDark, act, det.frozenTimeSec, tierOverride]);
 
   /* Frozen time is the determinism mode: a chapter change must still paint
      that chapter's frame, so the scene never shows the previous beat. */
@@ -342,6 +365,27 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
     const id = window.setInterval(() => setAudioLevel(audioRef.current?.level() ?? 0), 120);
     return () => window.clearInterval(id);
   }, [audioOn]);
+
+  /* The beat seeds its own act state. Without this, every chapter inside an
+     act rendered the identical frame: the same role selected, the same empty
+     map, the same closed collection. Now the beat decides — the reported
+     role, the phase's sealed stations, the beat's own plate — so no two
+     chapters can share a frame even though they share a layout. */
+  useEffect(() => {
+    const beat = STORY_BEATS[chapter];
+    if (!beat) return;
+    /* the beat seeds the role for a first-time visitor; a role the reader
+       chose themselves always wins, and is never overwritten by a chapter */
+    if (!sessionStorage.getItem('ulara-exp-role')) setRole(beat.role);
+    if (beat.act === 3) {
+      const sealedCount = Math.min(STATIONS.length, Math.max(0, (chapter - 10) * 5));
+      setSealedStations(new Set(STATIONS.slice(0, sealedCount).map((st) => st.index)));
+      setDrawnPoints(STATIONS.slice(0, sealedCount).map((st) => ({ x: st.x, y: st.y, pressure: 0.6 })));
+    }
+    /* the collection plates stay closed on arrival: the reader opens one.
+       (Pre-opening the beat's own plate made every act-IV chapter look the
+       same and broke the plate's toggle contract.) */
+  }, [chapter]);
 
   const goToChapter = useCallback((index: number) => {
     const target = CHAPTERS[index];
@@ -545,6 +589,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       data-tier={tier}
       data-act={act}
       data-chapter={chapter}
+      data-tone={beatArt(chapter).tone}
       data-scene={tier === 'T2' ? t2SceneForAct(act) : tier}
       dir="rtl"
       lang="ar"
@@ -625,7 +670,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         {/* r397 Part 5 — the printmaking composition of this beat. It owns
             the ground (full-bleed flat field, halftone, carved figure, giant
             cropped type); every control and reading surface sits above it. */}
-        <BeatPlate chapter={chapter} figure={figureForBeat(chapter)} />
+        <BeatPlate chapter={chapter} recede={act >= 2} />
 
         {/* the story beat: the T0 twin prints this as its illustrated plate */}
         <div
@@ -686,11 +731,29 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
           </section>
         )}
 
-        {/* ACT I — Chaos to Order. Beat 7 is the FIELD hero frame: the plate
-            already carries the three mantra lines monumentally, so the beat
-            renders only its control line — one composition, never two. */}
-        {act === 1 && chapter === 7 && (
-          <section className="exp-act exp-act-1 exp-act-mantra" aria-label={CHAPTERS[7]!.title}>
+        {/* ── THE ACT BODIES ARE PURE INTERACTION ──────────────────────────
+            The chapter stamp above is the ONE textual voice of a beat (title,
+            caption, feature). An act body never restates it: it carries the
+            controls or the interactive artwork only. That is what stops two
+            compositions — and two copies of the same sentence — from landing on
+            the same frame. */}
+
+        {/* ACT I — the plate is the mess; the act is the way out of it */}
+        {act === 1 && beatArt(chapter).archetype !== 'field' && (
+          <section className="exp-act exp-act-1 exp-mantra-band" aria-label={CHAPTERS[chapter]!.title}>
+            <div className="exp-act-controls">
+              <HoldSelectionButton
+                label={EXPERIENCE_COPY.act1.holdHint}
+                onConfirm={advance}
+                onClickStep={advance}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* ACT I · FIELD beat — the plate carries the three lines alone */}
+        {act === 1 && beatArt(chapter).archetype === 'field' && (
+          <section className="exp-act exp-act-1 exp-act-mantra exp-mantra-band" aria-label={CHAPTERS[chapter]!.title}>
             <div className="exp-act-controls">
               <HoldSelectionButton
                 label="متابعة الحكاية"
@@ -701,55 +764,9 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
           </section>
         )}
 
-        {act === 1 && chapter !== 7 && (
-          <section className="exp-act exp-act-1" aria-label={EXPERIENCE_COPY.act1.title}>
-            <div className="exp-panel-frame">
-              <svg className="exp-panel-svg" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
-                <path d={INKED_PANEL_FRAMES[0]} fill="none" stroke="currentColor" strokeWidth="3" />
-              </svg>
-
-              <div className={`exp-chaos-grid ${act1Settled ? 'is-settled' : ''}`}>
-                {['مقرّر التحليل', 'موعد البحث', 'مناقشة الفصل', 'تسليم المشروع'].map((item, idx) => (
-                  <div key={item} className={`exp-paper-slip slip-${idx}`}>
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="exp-caption-box">
-                <h2>{EXPERIENCE_COPY.act1.title}</h2>
-                <p>{act1Settled ? EXPERIENCE_COPY.act1.settledCaption : EXPERIENCE_COPY.act1.caption}</p>
-              </div>
-            </div>
-
-            {act1Settled && (
-              <div className="exp-mantra-band" aria-label="شعار المنصّة">
-                {MANTRA_LINES.map((line) => (
-                  <span key={line} className="exp-mantra-line">
-                    {line}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div className="exp-act-controls">
-              <HoldSelectionButton
-                label={act1Settled ? 'متابعة الحكاية' : EXPERIENCE_COPY.act1.holdHint}
-                onConfirm={advance}
-                onClickStep={advance}
-              />
-            </div>
-          </section>
-        )}
-
-        {/* ACT II — Choose your perspective */}
+        {/* ACT II — the standing place: three fields, one chosen */}
         {act === 2 && (
-          <section className="exp-act exp-act-2" aria-label={EXPERIENCE_COPY.act2.title}>
-            <div className="exp-act-head">
-              <h2>{EXPERIENCE_COPY.act2.title}</h2>
-              <p>{EXPERIENCE_COPY.act2.caption}</p>
-            </div>
-
+          <section className="exp-act exp-act-2" aria-label={CHAPTERS[chapter]!.title}>
             <div className="exp-roles-triptych">
               {ROLE_CHOICES.map((c) => {
                 const selected = role === c.id;
@@ -776,16 +793,10 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
           </section>
         )}
 
-        {/* ACT III — Signature Interactive Mastery Path */}
+        {/* ACT III — the signature interaction IS the artwork */}
         {act === 3 && (
-          <section className="exp-act exp-act-3" aria-label={EXPERIENCE_COPY.act3.title}>
+          <section className="exp-act exp-act-3" aria-label={CHAPTERS[chapter]!.title}>
             <div className="exp-act3-top">
-              <div>
-                <h2>{EXPERIENCE_COPY.act3.title}</h2>
-                <p>{EXPERIENCE_COPY.act3.caption}</p>
-                <p className="exp-kb-hint">{EXPERIENCE_COPY.act3.keyboardHint}</p>
-              </div>
-
               {/* Mastery Ring */}
               <div className="exp-mastery-ring-wrap" aria-label={`نسبة الإتقان ${Math.round(masteryRatio * 100)}%`}>
                 <svg viewBox="0 0 88 88" width="88" height="88">
@@ -820,7 +831,6 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
                 role="application"
                 aria-label="خريطة مسار الإتقان ذات العشرين محطة"
               >
-                {/* Guide path connecting all 20 stations RTL */}
                 <path
                   d={pointsToSvgPath(STATIONS.map((s) => ({ x: s.x, y: s.y })))}
                   fill="none"
@@ -829,7 +839,6 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
                   strokeDasharray="6 6"
                 />
 
-                {/* Visitor's smoothed ink stroke */}
                 {drawnPoints.length > 1 && (
                   <path
                     d={pointsToSvgPath(drawnPoints)}
@@ -841,7 +850,6 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
                   />
                 )}
 
-                {/* 20 Stations */}
                 {STATIONS.map((st) => {
                   const sealed = sealedStations.has(st.index);
                   const focused = focusedStation === st.index;
@@ -883,7 +891,6 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
                 </text>
               </svg>
 
-              {/* Phase legend */}
               <div className="exp-phases-bar">
                 {PHASES.map((p, i) => (
                   <span key={p} className="exp-phase-chip">
@@ -893,7 +900,6 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
               </div>
             </div>
 
-            {/* Blooms into live mastery matrix once >= 6 stations sealed (or anytime via preview) */}
             {sealedStations.size >= 6 && (
               <div className="exp-bloom-matrix" role="region" aria-label="مصفوفة الإتقان التوضيحية">
                 <span className="exp-demo-badge">{EXPERIENCE_COPY.act3.demoLabel}</span>
@@ -901,6 +907,8 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
                 <p>اكتمال {sealedStations.size} من 20 محطة يفعّل التتبع المباشر عبر المقرّرات.</p>
               </div>
             )}
+
+            <p className="exp-kb-hint">{EXPERIENCE_COPY.act3.keyboardHint}</p>
 
             <div className="exp-act-controls">
               <button
@@ -922,14 +930,9 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
           </section>
         )}
 
-        {/* ACT IV — Collection Plates */}
+        {/* ACT IV — the collection: real mini-demos are the artwork */}
         {act === 4 && (
-          <section className="exp-act exp-act-4" aria-label={EXPERIENCE_COPY.act4.title}>
-            <div className="exp-act-head">
-              <h2>{EXPERIENCE_COPY.act4.title}</h2>
-              <p>{EXPERIENCE_COPY.act4.caption}</p>
-            </div>
-
+          <section className="exp-act exp-act-4" aria-label={CHAPTERS[chapter]!.title}>
             <CollectionDemos activePlate={activePlate} onSelectPlate={setActivePlate} />
 
             <div className="exp-act-controls">
@@ -940,15 +943,10 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
           </section>
         )}
 
-        {/* ACT V — The Gate */}
+        {/* ACT V — one door, one decision */}
         {act === 5 && (
-          <section className="exp-act exp-act-5" aria-label={EXPERIENCE_COPY.act5.title}>
-            <div className={`exp-vortex-portal${chapter === 22 ? ' exp-vortex-portal--standards' : ''}`}>
-              {/* The mantra is beat 7's FIELD composition; the gate never
-                  repeats it — the DOOR beat is one door, one line, one CTA. */}
-              <h2>{chapter === 22 ? CHAPTERS[22]!.title : EXPERIENCE_COPY.act5.title}</h2>
-              <p>{EXPERIENCE_COPY.act5.caption}</p>
-
+          <section className="exp-act exp-act-5" aria-label={CHAPTERS[chapter]!.title}>
+            <div className={`exp-vortex-portal${beatArt(chapter).mode === 'standards-board' ? ' exp-vortex-portal--standards' : ''}`}>
               <div className="exp-gate-actions">
                 <button
                   type="button"
@@ -967,6 +965,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
             </div>
           </section>
         )}
+
       </main>
     </div>
   );

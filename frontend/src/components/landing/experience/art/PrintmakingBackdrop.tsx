@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { STATIONS } from '../copy';
+import { beatArt } from './beats';
 
 interface PrintmakingBackdropProps {
   readonly beatIndex: number;
@@ -162,8 +163,27 @@ function MapPlate({ beatIndex }: { beatIndex: number }) {
   );
 }
 
+function ThreadOnDesk() {
+  /* beat 15 — the thread reaches the professor's desk and blooms into the
+     live matrix. Beat 16 is the matrix plate itself; they must never share. */
+  return (
+    <g>
+      <path d="M120 470H880V512H120Z" fill="var(--ink)" />
+      <path d="M156 512h22v106h-22Zm706 0h22v106h-22Z" fill="var(--ink)" />
+      <path d="M300 226H780V450H300Z" fill="var(--paper)" stroke="var(--ink)" strokeWidth={8} />
+      <path d="M420 226V450M540 226V450M660 226V450M300 300H780M300 374H780" stroke="var(--gold)" strokeWidth={3} />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <circle key={i} cx={360 + (i % 4) * 120} cy={262 + Math.floor(i / 4) * 74} r={i % 3 === 0 ? 15 : 9} fill={i % 3 === 0 ? 'var(--accent)' : 'var(--ink)'} />
+      ))}
+      <path d="M60 120C208 216 236 356 318 452" fill="none" stroke="var(--accent)" strokeWidth={12} strokeLinecap="round" />
+      <circle cx="318" cy="452" r="20" fill="var(--accent)" />
+      <path d="M486 512H714V556H486Z" fill="var(--paper)" stroke="var(--ink)" strokeWidth={5} />
+    </g>
+  );
+}
+
 function FeaturePlate({ beatIndex }: { beatIndex: number }) {
-  if (beatIndex === 15 || beatIndex === 16) {
+  if (beatIndex === 16) {
     return (
       <g>
         <path d="M106 100H894V518H106Z" fill="var(--paper)" stroke="var(--ink)" strokeWidth={10} />
@@ -269,11 +289,15 @@ export function PrintmakingBackdrop({ beatIndex, framePath }: PrintmakingBackdro
   const etchId = `exp-print-etch-${beatIndex}`;
   let scene: ReactNode;
 
-  if (beatIndex <= 7) scene = <DeskScene beatIndex={beatIndex} />;
+  /* one row per beat in art/beats.ts — a range here is how wave 1 shipped
+     six identical plates for beats 16–21 */
+  const { mode } = beatArt(beatIndex);
+  if (mode === 'thread-on-desk') scene = <ThreadOnDesk />;
+  else if (beatIndex <= 7) scene = <DeskScene beatIndex={beatIndex} />;
   else if (beatIndex <= 10) scene = <ThreadTriptych beatIndex={beatIndex} />;
   else if (beatIndex <= 14) scene = <MapPlate beatIndex={beatIndex} />;
   else if (beatIndex <= 21) scene = <FeaturePlate beatIndex={beatIndex} />;
-  else if (beatIndex === 22) scene = <StandardsBoard />;
+  else if (mode === 'standards-board') scene = <StandardsBoard />;
   else scene = <OpenDoor />;
 
   return (
