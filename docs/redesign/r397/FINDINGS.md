@@ -83,3 +83,12 @@ Measured from `~/ulara-evidence/r397/chapters/T2-1440/`:
 - **F-4-flat-stacks**: the correction stacks are white parallelograms with soft gray drop shadows — shadows are off-identity (printmaking is flat ink on paper). Replace with hatch/halftone fills and offset ink lines.
 - **F-9-empty-frames**: beat 9's three frames print as empty gray outlines — placeholder-grade. Each frame needs its own printmaking content (seal, hatch texture, ghost glyph) or a composed scene; the pink thread line is barely visible and should carry ink weight.
 - Both beats are in agent A's assigned set (3/5/6/8–10/12–15/17–21); these rows are acceptance criteria for its report, not new dispatches.
+
+## Lead visual review — 2026-12-07 (third pass, T0 mobile 390px, chapters 3 and 8)
+
+Measured from `~/ulara-evidence/r397/chapters/T0-390/` (current build, this session's capture run):
+
+- **F-mob-header-clip**: the crimson «ابدأ الآن» pill clips at the left viewport edge on 390px in both chapters — RTL overflow in the header/CTA cluster (the row ابدأ/دخول/تخطي/تجربة أولاً/ابدأ الآن does not fit or overflows its container).
+- **F-mob-hold-collision**: the floating hold-ring card (متابعة الكتابة / اضغط مطولًا لأقرأ) prints over the plate's bottom edge and over the crimson band mid-frame instead of anchoring in its own clear zone; at the frame's bottom-right a clipped white circle sliver prints — same clipped-control family as the wave-2 fix, so a sibling seat survived.
+- **F-mob-copy-duplicate**: on T0 mobile the chapter caption prints twice (plate head + act body). The stamp is supposed to be the one textual voice on the plate; keep the caption in exactly one seat per width.
+- All three live in `frontend/src/components/landing/experience/**` — agent A's ownership; they join its acceptance criteria and the next wave's dispatch if A does not reach them.
