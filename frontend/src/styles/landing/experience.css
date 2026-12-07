@@ -409,10 +409,18 @@
   .exp-map-frame {
     inline-size: 100%;
     padding: var(--sp-4);
-    border: 1px solid var(--gold);
-    border-radius: var(--r-xl);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
+    /* the plate grammar, not a floating white card: ink frame, hatch ground,
+       sharp corners, no soft shadow (F-15-act-panel) */
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    background:
+      repeating-linear-gradient(
+        52deg,
+        color-mix(in srgb, var(--ink) 6%, transparent) 0 1px,
+        transparent 1px 8px
+      ),
+      var(--paper);
+    box-shadow: none;
   }
   .exp-map-svg {
     inline-size: 100%;
@@ -463,9 +471,12 @@
   .exp-bloom-matrix {
     inline-size: 100%;
     padding: var(--sp-4);
-    border-radius: var(--r-md);
-    border: 1px solid var(--gold);
-    background: var(--accent-soft);
+    /* the demo band prints in the family palette: paper field, ink frame,
+       gold top rule — the retired pale-pastel fill is off-family */
+    border-radius: 0;
+    border: 1px solid var(--ink);
+    border-block-start: var(--sp-2) solid var(--gold);
+    background: var(--paper);
     color: var(--text);
     display: flex;
     flex-direction: column;
@@ -920,8 +931,19 @@
   .exp-root[data-chapter="23"] .exp-vortex-portal {
     position: relative;
     min-block-size: 72vh;
-    justify-content: center;
+    /* the controls print on their OWN band at the foot of the frame —
+        centered, they stamped themselves over the door art (F-23-overlay) */
+    justify-content: flex-end;
     overflow: hidden;
+  }
+
+  .exp-root[data-chapter="23"] .exp-gate-actions {
+    position: relative;
+    z-index: var(--z-exp-top);
+    inline-size: 100%;
+    padding-block: var(--sp-4);
+    background: var(--paper);
+    border-block-start: 3px solid var(--ink);
   }
 
   .exp-root[data-chapter="23"] .exp-vortex-portal::before {
@@ -1135,6 +1157,14 @@ body.w369-exp-open .w369 {
     stroke-width: 2;
     opacity: 0.32;
   }
+  /* the twin is an OUTLINE ONLY: a translucent filled copy prints as a soft
+     gray drop shadow, and printmaking is flat ink on paper (F-4-flat-stacks)
+     — the children's own fill/stroke attributes must never leak into it */
+  .exp-beat-plate-misreg * {
+    fill: none;
+    stroke: var(--plate-accent);
+    stroke-width: 2;
+  }
   .exp-beat-plate-frame {
     fill: none;
     stroke: var(--plate-fg);
@@ -1162,6 +1192,14 @@ body.w369-exp-open .w369 {
     color: var(--plate-fg);
     opacity: 0.09;
     user-select: none;
+  }
+
+  /* the door beat's mark prints INSIDE the composition: the cropped seat
+     cut it at the plate's right edge, and it must clear the CTA band
+     (F-23-overlay) — every other beat keeps the deliberate crop */
+  .exp-beat-plate[data-archetype="door"] .exp-beat-plate-ghost {
+    inset-inline-start: max(var(--sp-6), 6vw);
+    inset-block-end: max(var(--sp-8), 14vh);
   }
 
   /* ── FIELD beat (chapter 7): three lines, paper on crimson ─────── */
@@ -1256,8 +1294,11 @@ body.w369-exp-open .w369 {
      Scoped away from the T0 twin, which stays a full paper plate. */
   .exp-chapter-beat:not([data-twin="T0"]) {
     position: absolute;
+    /* the stamp lives INSIDE the crop marks' live area: at 3vw its title ran
+        under the top-right corner bracket (F-15-stamp-clip); the marks span
+        ~6.5 % of the edge, so the inline inset clears them at every width */
     inset-block-start: clamp(var(--sp-4), 3.2vh, var(--sp-7));
-    inset-inline-start: clamp(var(--sp-4), 3vw, var(--sp-8));
+    inset-inline-start: max(var(--sp-6), 7vw);
     max-inline-size: 24rem;
     align-items: flex-start;
     text-align: start;
@@ -1453,10 +1494,11 @@ body.w369-exp-open .w369 {
     line-height: var(--lh-snug);
   }
 
-  /* ── split fields: the stamp moves to the paper half ───────────── */
+  /* ── split fields: the stamp moves to the paper half — same live-area
+     inset as the base seat, mirrored to the other corner ───────── */
   .exp-root[data-tone="split"] .exp-chapter-beat {
     inset-inline-start: auto;
-    inset-inline-end: clamp(var(--sp-4), 3vw, var(--sp-8));
+    inset-inline-end: max(var(--sp-6), 7vw);
     color: var(--ink);
   }
 

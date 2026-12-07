@@ -51,6 +51,7 @@ function Portrait({
   scale = 1,
   tilt = 0,
   mirror = false,
+  detail = false,
 }: {
   kind: BeatFigure;
   pose?: BeatPose;
@@ -59,6 +60,9 @@ function Portrait({
   scale?: number | string;
   tilt?: number | string;
   mirror?: boolean;
+  /** the carved treatment: spectacles, beard and robe hatching — for the
+   * beats whose figure prints large enough to read as a bare silhouette */
+  detail?: boolean;
 }) {
   if (kind === 'none') return null;
   const shoulder =
@@ -75,6 +79,13 @@ function Portrait({
     <g transform={`translate(${x} ${y}) scale(${mirror ? -scale : scale} ${scale}) translate(${mirror ? -300 : 0} 0)`}>
       <g transform={`rotate(${tilt} 150 ${headY})`}>
         <path d={shoulder} />
+        {detail && (
+          /* carved shading: the robe carries its own hatch screen, cut in the
+             ground colour the way a woodblock's lining knife leaves the paper */
+          <g fill="none" stroke="var(--plate-bg)" strokeWidth="5" strokeLinecap="round" opacity="0.9">
+            <path d="M96 330l26-20M88 372l30-22M84 414l34-24M126 428l32-24M138 386l28-22M178 438l30-24M188 396l26-20" />
+          </g>
+        )}
         {/* the pose's own gesture — one carved limb, misregistered with the plate */}
         {pose === 'weary' && (
           <g {...LIMB}>
@@ -120,8 +131,28 @@ function Portrait({
           <circle cx="150" cy={headY} r={headR} />
           {kind === 'professor' && <path d={`M116 ${headY - 38}h68`} strokeWidth="9" />}
           {kind === 'dean' && <path d={`M100 ${headY - 52}h100v14H100Z`} />}
-          <path d={`M126 ${headY - 6}h18M156 ${headY - 6}h18`} stroke="var(--plate-bg)" strokeWidth="5" strokeLinecap="round" />
-          <path d={`M136 ${headY + 20}h30`} stroke="var(--plate-bg)" strokeWidth="5" strokeLinecap="round" />
+          {detail ? (
+            /* the scholar's face: brow, spectacles and beard — never the
+               two-dot smiley the bare dashes read as at a large scale */
+            <g>
+              <path d={`M124 ${headY - 16}h52`} stroke="var(--plate-bg)" strokeWidth="7" strokeLinecap="round" />
+              <circle cx="137" cy={headY - 2} r="10" fill="none" stroke="var(--plate-bg)" strokeWidth="5" />
+              <circle cx="163" cy={headY - 2} r="10" fill="none" stroke="var(--plate-bg)" strokeWidth="5" />
+              <path d={`M147 ${headY - 2}h6`} stroke="var(--plate-bg)" strokeWidth="4" />
+              {/* a solid half-disc hanging from the chin line — a crescent
+                  would read as a grin */}
+              <path
+                d={`M114 ${headY + 24}Q150 ${headY + 72} 186 ${headY + 24}Z`}
+                fill="var(--plate-bg)"
+                stroke="none"
+              />
+            </g>
+          ) : (
+            <>
+              <path d={`M126 ${headY - 6}h18M156 ${headY - 6}h18`} stroke="var(--plate-bg)" strokeWidth="5" strokeLinecap="round" />
+              <path d={`M136 ${headY + 20}h30`} stroke="var(--plate-bg)" strokeWidth="5" strokeLinecap="round" />
+            </>
+          )}
         </g>
         {kind === 'student' && (
           /* satchel spilling paper */
@@ -277,25 +308,34 @@ const SCENES: Record<string, (beat: BeatArt) => ReactNode> = {
     </g>
   ),
 
-  /* 3 · جبل التصحيح — the weary professor bowed into the pile */
+  /* 3 · جبل التصحيح — the professor carved into the correction mountain:
+     paper slabs on a hatch screen with doubled keylines and carved ruling —
+     flat ink on paper, never a soft shadow (F-4-crude-figure/-flat-stacks) */
   'paper-mountain': (b) => (
     <g>
       {Array.from({ length: 9 }, (_, i) => {
         const w = 260 + i * 92;
         const y = 700 - i * 58;
+        const x = 720 - w / 2;
+        const slab = `M${x} ${y}h${w}l-22 ${-40}h-${w - 44}Z`;
         return (
-          <path
-            key={i}
-            d={`M${720 - w / 2} ${y}h${w}l-22 ${-40}h-${w - 44}Z`}
-            fill="var(--plate-panel)"
-            stroke="var(--plate-fg)"
-            strokeWidth="4"
-            opacity={0.95}
-          />
+          <g key={i}>
+            {/* the offset keyline: a hard second stroke, printmaker's double
+                line — not a blur, not a shadow */}
+            <path d={slab} fill="none" stroke="var(--plate-fg)" strokeWidth="3" opacity="0.85" transform="translate(9 7)" />
+            <path d={slab} fill="url(#exp-hatch-paper-mountain)" stroke="var(--plate-fg)" strokeWidth="4" />
+            <path
+              d={`M${x + 34} ${y - 13}h${w - 128}M${x + 52} ${y - 27}h${w - 168}`}
+              fill="none"
+              stroke="var(--plate-bg)"
+              strokeWidth="4"
+              opacity="0.5"
+            />
+          </g>
         );
       })}
       <g className="exp-beat-plate-figure">
-        <Portrait kind="professor" pose={b.pose} x="170" y="310" scale="0.94" tilt="7" />
+        <Portrait kind="professor" pose={b.pose} x="170" y="310" scale="0.94" tilt="7" detail />
       </g>
       <Desk x={120} y={700} w={420} />
       <path d="M600 760h240" stroke="var(--plate-accent)" strokeWidth="12" strokeLinecap="round" />
@@ -548,10 +588,12 @@ const SCENES: Record<string, (beat: BeatArt) => ReactNode> = {
     </g>
   ),
 
-  /* 23 · الباب مفتوح */
+  /* 23 · الباب مفتوح — the arch is a carved ink outline, not a pale
+     translucent fill: a paper ghost at this size prints as a soft glow
+     blob behind the chapter card (F-23-glow) */
   'open-door': () => (
     <g>
-      <path d="M700 820V300a260 260 0 0 1 520 0v520Z" fill="var(--plate-panel)" stroke="var(--plate-fg)" strokeWidth="12" />
+      <path d="M700 820V300a260 260 0 0 1 520 0v520Z" fill="none" stroke="var(--plate-fg)" strokeWidth="12" />
       <path d="M790 820V320a170 170 0 0 1 340 0v500Z" fill="var(--plate-accent)" />
       <path d="M880 820V340a80 80 0 0 1 160 0v480Z" fill="var(--plate-panel)" />
       <path d="M120 820h1248" stroke="var(--plate-fg)" strokeWidth="16" />

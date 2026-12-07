@@ -871,7 +871,9 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
                           d={seal.outer}
                           fill={sealed ? 'var(--gold)' : 'var(--surface)'}
                           fillOpacity={sealed ? 0.24 : 0.9}
-                          stroke={sealed ? 'var(--gold)' : 'var(--accent)'}
+                          /* gold stations on the paper ground — the map's own
+                             print grammar; the drawn thread stays crimson */
+                          stroke="var(--gold)"
                           strokeWidth={focused ? 3 : 1.8}
                         />
                         <path d={seal.inner} fill="none" stroke={sealed ? 'var(--gold-ink)' : 'var(--text-muted)'} strokeWidth="1.2" />
