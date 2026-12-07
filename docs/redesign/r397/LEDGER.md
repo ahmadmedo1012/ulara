@@ -278,3 +278,43 @@ sweep-r2f's target-44 class (39 findings) resolved at its two sources:
   3278 tests PASS; check-raw-css --strict + check-colors --strict PASS.
 - **Invariant kept**: rendered geometry unchanged with the webfont; no test touched;
   the residual ch sites documented in F-016 and stay sweep-gated.
+
+## W4 — brand channels carry the printmaking identity (lane agent, measured)
+- **Audit** (every brand asset inventoried against the r397 canon paper #F3F1E9 · ink #121212 ·
+  crimson #C82924 · gold #AE9C74 · split = paper/ink): `favicon.svg`, `brand/ulara-mark.svg`,
+  `brand/lockup.svg`, `brand/lockup-stacked.svg`, `brand/wordmark.svg`, `brand/pixel-mask.svg`,
+  `manifest.webmanifest` (#1D1D1D/#121212, pinned by r371+r320 tests), `offline.html` (r371-pinned),
+  `index.html` metas — already on the canon, no action. Stale/defective, fixed:
+  1. `brand/email-lockup.png` still printed the RETIRED Ink & Lapis palette (navy U + amber star
+     #C9A24B) in every transactional email — regenerated from the canon lockup (360×175 RGBA,
+     transparent, ink+crimson).
+  2. `build-og.mjs` rosette bug: `.rosette path` never matched the two `<circle>` elements, so they
+     rendered as a solid raw-grey disc (default black fill at opacity .46) on the OG card —
+     selector now covers `circle`, both render as hollow gold hairlines.
+  3. The OG card carried no printmaking grammar — rebuilt with corner crop marks (ink hairlines),
+     two registration rings, the cropped ghost-word «أُلارا» (Jomhuria, ink @6.5 %), and the crimson
+     misregistration echo: the lockup re-inked crimson, offset 3px behind the ink print.
+  4. `manifest.webmanifest` served the square "any" icons as `purpose: maskable` — the star tip sits
+     ~0.62·W from centre, outside the 80 % maskable safe circle (clipped on Android circular
+     masks). Added dedicated `icon-{192,512}-maskable.png` (mark centred at scale .62, star tip
+     radius ≤0.40·W) and repointed the maskable entries; the "any" trio keeps full-bleed.
+  5. Icon plates `icon-{180,192,512}.png` regenerated from `frontend/src/brand/mark.ts` constants
+     (single source, parsed — not restated) with the plate grammar: crimson misregistration echo
+     under the paper vessel, gold echo under the crimson star, gold crop marks on three corners
+     (the fourth corner is the star's — it IS that print's registration mark).
+- **Baked raster colours** (recorded per the raw-colour law; all from the five families only):
+  #F3F1E9, #121212, #C82924, #AE9C74 (+ white/alpha washes of the same hexes). No other hue baked.
+- **Verification**: `tsc -b --noEmit` 0 · vitest assets/r371-pwa/r327-sw/r323-brand 45/45 ·
+  legal-pages 87/87 (manifest+IHDR pins) · manifest JSON parses, 5/5 icon paths exist ·
+  zero-trace PASS · fonts confirmed loaded in the generator (Jomhuria/Reem Kufi/Plex/Geist true).
+  `vite build` NOT run (agent A owns the next build+capture; assets verified by inspection +
+  unit tests). Contact sheet (16/32/180/192/512 + maskable + OG 1200×630):
+  `~/ulara-evidence/r397/brand/{index.html,contact-sheet.png}` — rendered 0 broken images,
+  0 page errors, no clipped/banded icons.
+- **Pre-existing, not mine**: `apps/mobile` `icons:check` (`scripts/brand/build-app-icons.mjs
+  --check`) already reports 8 DRIFTED assets on this branch (the r397 re-key commits regenerated
+  the web icons via build-og.mjs without updating the mobile byte-check's Ink & Lapis palette or
+  the mobile PNGs). `apps/mobile/**` belongs to the mobile track — left untouched, recorded here
+  for the integrator. My changes do not add to that drift (web icon bytes were already drifting).
+- **Sizes measured**: og webp 24,952 B (q90, ≤60 KB gate) · icon-512 19,649 B · icon-192 7,034 B ·
+  icon-180 6,586 B · email-lockup 8,786 B.
