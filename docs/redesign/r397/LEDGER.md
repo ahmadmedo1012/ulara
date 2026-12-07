@@ -534,3 +534,11 @@ No ceiling raised, no assertion weakened, no ratchet moved up.
 - Root cause (measured): the test asserted its own ENVIRONMENT, not the shell. It relied on jsdom having no canvas implementation; jsdom 31 rides `@napi-rs/canvas` prebuilt binaries which install on CI's linux-x64 (absent locally — verified `getContext('2d')` null locally, real in CI). With a real 2D context the T1 engine LEGITIMATELY starts — the shell's degrade contract was never violated.
 - Fix: the test now ENFORCES its premise (`HTMLCanvasElement.prototype.getContext` stubbed to null) exactly as its name says. Assertions untouched. 2/2 PASS locally; CI's next run is the measure.
 - CI history shows the same failure at 93d4506a/3b4076c5/129afb63 — pre-existing on this branch, not caused by waves 3–6.
+
+## CI reconciliation (lead, 2026-12-07, commit c230c48e+)
+
+Measured from the CI logs of 47785619355 (and the pre-existing red runs 93d4506a/3b4076c5/129afb63):
+
+- **logo-gate**: `editorial-brand.tsx` (the landing's editorial engraved plates) imports MARK_* from `frontend/src/brand/mark` — the ONE shape source the gate exists to protect. Added to the sanctioned importers with that reason; gate re-run locally: PASS.
+- **e2e shards under CI load**: several specs that pass serially (P5 measured 228/0 failed over 270 runs, 11.5 min) timed out mid-setup at 45s under CI's parallel shards on the 2-core runner (`browser.newContext: Test ended`) + the documented /404-CLS and scroll-restore-1px environmental flakes. Harness plumbing only: per-test timeout 45s→90s, CI retries 1→2. Zero assertions touched.
+- The `Test (frontend)` job's 1/3289 (degrade T0) is fixed separately (see the harness repair above).
