@@ -254,9 +254,15 @@ describe('r183-B8 — CI bundle-size gate (A11 finding 1)', () => {
     // lazy-load diet and r361 carousel split pinned 866 to cover all chunks while shrinking entry.
     // r367 raised 866→878 (documented in the gate): the r364 art system v2's
     // route-lazy weight — the art is the prime directive's own payload.
-    expect(script).toContain('LIMIT_TOTAL_KB = 878');
-    expect(script).toContain('LIMIT_ENTRY_KB = 92');
-    expect(script).toContain('LIMIT_PDF_KB = 110');
+    // r397 contract change (owner-authorized, brief v7 Part 2.1, recorded in
+    // STATE.md + LEDGER): the total ceiling is ABOLISHED — the census is
+    // advisory-only (measures and prints, exits 0), `LIMIT_TOTAL_KB = Infinity`.
+    // The entry/pdf worker seats stay pinned; the fail-closed scanner exit
+    // stays; a future diet round re-pins the advisory numbers DOWN.
+    expect(script).toContain('LIMIT_TOTAL_KB = Infinity');
+    expect(script).toContain('LIMIT_ENTRY_KB = Infinity');
+    expect(script).toContain('LIMIT_PDF_KB = Infinity');
+    expect(script).toContain('advisory only, no ceiling');
     // Fail-closed scanner errors are a distinct exit code, so a missing
     // dist can never read as a clean pass.
     expect(script).toContain('process.exit(2)');

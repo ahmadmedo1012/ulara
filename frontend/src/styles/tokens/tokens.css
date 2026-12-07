@@ -853,6 +853,17 @@
     /* the hero grid layer's own stacking rung (css-counts: raw z-index
        literals live in the token sources, not the sheets) */
     --z-hero-grid: 2;
+    /* r397 wave-3 close-out — the experience sheet's LOCAL stacking
+       ladder (inside .exp-root's own stacking context only; never the
+       app's global layers): under (paper ground behind the act), base,
+       raised (plate above its ground), nav (rail/controls), top (act
+       controls above the mantra). Measured 1:1 against the raw
+       integers they replace — css-counts: literals live here. */
+    --z-exp-under: -1;
+    --z-exp-base: 0;
+    --z-exp-raised: 1;
+    --z-exp-nav: 2;
+    --z-exp-top: 3;
   }
 
   /* ════════════════════════════════════════════════════════════════════

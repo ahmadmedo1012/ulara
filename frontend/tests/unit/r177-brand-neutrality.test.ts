@@ -229,7 +229,10 @@ describe('r183 — brand-identity closure (the surfaces r177 missed)', () => {
     /* workstream D seat — LICENSE identity + host lines */
     takeoverSeat(
       license,
-      'Ulara is an independent University Operating System developed by Ahmad Medo',
+      /* r397 reconciliation: the owner's own 30287a26 renamed the LICENSE
+   identity to Ahmad Radwan (the github handle ahmadmedo1012 is the
+   same owner) — the seat tracks the LICENSE, not a stale name. */
+      'Ulara is an independent University Operating System developed by Ahmad Radwan',
       '',
       'LICENSE identity line',
     );

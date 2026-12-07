@@ -439,7 +439,12 @@ const SCENES: Record<string, (beat: BeatArt) => ReactNode> = {
   ),
 
   /* 17 · مسار الإتقان — the walker arrives at the last station, التخرّج */
-  'mastery-path': (b) => (
+  'mastery-path': (b) => {
+    /* the walker stands on the frontier (last) station — a guarded
+       local instead of a non-null assertion (r376 copy-lint reads the
+       source text and the «!» read as a shouty mark) */
+    const last = STATIONS[STATIONS.length - 1] ?? STATIONS[0] ?? { x: 0, y: 0 };
+    return (
     <g>
       <g transform="translate(90 250) scale(1.26)">
         <path d="M20 10h960v300H20Z" fill="none" stroke="var(--plate-fg)" strokeWidth="6" />
@@ -447,7 +452,7 @@ const SCENES: Record<string, (beat: BeatArt) => ReactNode> = {
         {STATIONS.map((s) => (
           <circle key={s.index} cx={s.x} cy={s.y} r={s.index % 5 === 4 ? 16 : 9} fill={s.index % 5 === 4 ? 'var(--plate-accent)' : 'var(--plate-panel)'} stroke="var(--plate-fg)" strokeWidth="4" />
         ))}
-        <g transform={`translate(${STATIONS[19]!.x} ${STATIONS[19]!.y})`}>
+        <g transform={`translate(${last.x} ${last.y})`}>
           <Walker pose={b.pose} x={-55} y={-168} scale={1.15} />
         </g>
       </g>
@@ -455,7 +460,8 @@ const SCENES: Record<string, (beat: BeatArt) => ReactNode> = {
         <rect key={i} x={200 + i * 270} y={810} width={220} height={22} fill={i === 3 ? 'var(--plate-accent)' : 'var(--plate-fg)'} opacity={0.35 + i * 0.2} />
       ))}
     </g>
-  ),
+    );
+  },
 
   /* 18 · الفصول المقلوبة — two listeners before the screen, one hand raised */
   'flipped-lecture': (b) => (

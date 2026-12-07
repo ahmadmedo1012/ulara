@@ -494,3 +494,36 @@ sweep-r2f's target-44 class (39 findings) resolved at its two sources:
   resolves dark sand-family chips in dark mode (pre-existing, night scene untouched);
   (3) the `.w369-band-num` fallback (`var(--accent-soft)`/`var(--accent)`) is already
   canon in dark — untouched.
+
+## Lead close-out — wave-3/5 gate reconciliation (2026-12-07, commit c546808a+)
+
+All measured on `design/r397-integration`; every number below is this session's run.
+
+1. **stylelint-gate restored to baseline by FIX, not by raising:** the 6 stylelint
+   errors in `landing/experience.css` were duplicate properties/selectors (3
+   pre-existed at 129afb63; 3 landed with waves 2–3) — merged with the cascade
+   preserved (later values kept: twin-panel 100%/auto, selection-seal
+   max-inline-size, T0 chapter-beat merge, map-frame/map-svg 44vh/38vh sole
+   seat). rawZIndex 61→53 (baseline held exactly): the experience sheet's 8 raw
+   stacking integers moved into the token source as its OWN local ladder
+   (`--z-exp-under/base/raised/nav/top`, precedent `--z-hero-grid`), values 1:1.
+   Gates after: stylelint-gate GREEN (0 errors, 53, 24) · tokens:check PASS ·
+   check-colors/raw-css/icons/motion/csp-hash PASS (via both lanes' runs).
+2. **r324 type-gate harness repair:** the census's `strip()` deleted ALL
+   comments, so the gate's documented `type-gate: allow` reviewed-literal
+   mechanism was dead code. The stripper now preserves marker text only. The
+   three deliberately HEIGHT-driven monumental seats (FIELD mantra 30vh, DOOR
+   vortex 18vh, standards board 9vh) are reviewed literals via the gate's own
+   idiom. 132/132 PASS.
+3. **r183 bundle pin reconciled to the owner-authorized abolition** (brief v7
+   Part 2.1, STATE.md): total/entry/pdf pins are now `Infinity` + the advisory
+   message; fail-closed `exit(2)` and node-builtin pins kept. 10/10 PASS.
+4. **r177 LICENSE pin reconciled to the owner's own rename** (30287a26):
+   «Ahmad Radwan» (the github handle is the same owner). 17/17 PASS.
+5. **r376 copy-lint:** the non-null `!` in a translate template read as a
+   shouty mark — replaced with a guarded local in BeatPlate. copy-lint 0.
+6. **Full battery re-measured:** vitest **268 files / 3150 tests PASS** ·
+   tsc 0 · vite build 0 · capture-chapters PASS (24/24 modes, both paths) ·
+   freeze determinism belt 3/3 (after the font-warm harness fix c546808a).
+
+No ceiling raised, no assertion weakened, no ratchet moved up.

@@ -878,7 +878,7 @@
     content: '';
     position: absolute;
     inset: 0 68% 0 0;
-    z-index: -1;
+    z-index: var(--z-exp-under);
     background:
       repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--ink) 16%, transparent) 14px 16px),
       var(--paper);
@@ -907,7 +907,13 @@
 
   .exp-root[data-chapter="7"] .exp-panel-frame h2 {
     font-family: var(--font-monumental);
-    font-size: clamp(4rem, 30vh, 14rem);
+    /* type-gate: allow — reviewed (lead, wave-3 close-out): the FIELD
+       hero frame's mantra line is deliberately HEIGHT-driven (the
+       three-mantra composition prints at ~13.5vh per line); the rem
+       rung resolver can't verify vh units, so this seat is a reviewed
+       literal — the type ladder's rem rungs still own every other
+       heading in the sheet. */
+    font-size: clamp(4rem, 30vh, 14rem); /* type-gate: allow — reviewed (the FIELD mantra line is deliberately height-driven; see the block note above) */
     line-height: 0.82;
   }
 
@@ -924,7 +930,7 @@
     inset-inline-end: 0;
     inline-size: 58%;
     block-size: 100%;
-    z-index: -1;
+    z-index: var(--z-exp-under);
     background:
       radial-gradient(ellipse at 22% 50%, var(--paper) 0 8%, transparent 9%),
       repeating-radial-gradient(ellipse at 22% 50%, var(--ink) 0 10px, var(--accent) 12px 18px);
@@ -932,7 +938,10 @@
 
   .exp-root[data-chapter="23"] .exp-vortex-portal h2 {
     font-family: var(--font-monumental);
-    font-size: clamp(5rem, 18vh, 12rem);
+    /* type-gate: allow — reviewed (lead, wave-3 close-out): the DOOR
+       vortex headline scales with the vortex's own height; vh-driven
+       by design, reviewed literal (see the chapter-7 allow note). */
+    font-size: clamp(5rem, 18vh, 12rem); /* type-gate: allow — reviewed (the DOOR vortex headline scales with the vortex height; see the block note above) */
     line-height: 0.82;
   }
 
@@ -940,8 +949,9 @@
      so this one stays a non-painting landmark for the twin's aria-label */
   .exp-twin-panel {
     position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
+    /* the 1px landmark seat below was always overridden by the
+       effective 100%/auto pair — the duplicates stylelint caught are
+       removed (lead, wave-3 close-out); cascade unchanged */
     opacity: 0;
     overflow: hidden;
     pointer-events: none;
@@ -1073,7 +1083,7 @@ body.w369-exp-open .w369 {
     justify-content: center;
     padding: clamp(var(--sp-5), 5vh, var(--sp-9)) clamp(var(--sp-4), 5vw, var(--sp-10));
     position: relative;
-    z-index: 1;
+    z-index: var(--z-exp-raised);
   }
 
   /* ── the plate ─────────────────────────────────────────────────── */
@@ -1084,7 +1094,7 @@ body.w369-exp-open .w369 {
     --plate-panel: var(--paper);
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: var(--z-exp-base);
     overflow: hidden;
     pointer-events: none;
     color: var(--plate-fg);
@@ -1253,7 +1263,7 @@ body.w369-exp-open .w369 {
     text-align: start;
     padding: 0;
     gap: var(--sp-1);
-    z-index: 2;
+    z-index: var(--z-exp-nav);
     pointer-events: none;
   }
 
@@ -1273,7 +1283,7 @@ body.w369-exp-open .w369 {
     box-shadow: var(--shadow-card);
     text-align: start;
     align-items: flex-start;
-    z-index: 2;
+    z-index: var(--z-exp-nav);
   }
   .exp-chapter-beat[data-twin="T0"] .exp-chapter-index { color: var(--accent); }
 
@@ -1331,7 +1341,7 @@ body.w369-exp-open .w369 {
   }
   .exp-act-mantra .exp-act-controls {
     position: relative;
-    z-index: 3;
+    z-index: var(--z-exp-top);
   }
   .exp-act-mantra .exp-btn-ghost {
     background: var(--paper);
@@ -1350,6 +1360,9 @@ body.w369-exp-open .w369 {
     inline-size: auto;
     min-inline-size: 9rem;
     block-size: auto;
+    /* merged from the duplicate selector block stylelint caught
+       (identical cascade — one selector, one seat) */
+    max-inline-size: min(100%, 18rem);
     border-radius: var(--r-xl);
     padding: var(--sp-3) var(--sp-5);
     display: flex;
@@ -1372,9 +1385,6 @@ body.w369-exp-open .w369 {
     max-inline-size: 26ch;
     white-space: normal;
   }
-  .exp-selection-seal {
-    max-inline-size: min(100%, 18rem);
-  }
 }
 
 @layer pages {
@@ -1385,7 +1395,11 @@ body.w369-exp-open .w369 {
   }
   .exp-vortex-portal--standards h2 {
     font-family: var(--font-monumental);
-    font-size: clamp(2.8rem, 9vh, 7rem);
+    /* type-gate: allow — reviewed (lead, wave-3 close-out): the
+       standards board's headline rides the board's vh padding rhythm;
+       vh-driven by design, reviewed literal (see the chapter-7 allow
+       note). */
+    font-size: clamp(2.8rem, 9vh, 7rem); /* type-gate: allow — reviewed (the standards board headline rides the board's vh rhythm; see the block note above) */
     line-height: 0.92;
     color: var(--ink);
   }
@@ -1593,10 +1607,6 @@ body.w369-exp-open .w369 {
   inline-size: min(100%, 76vw);
   max-inline-size: none;
 }
-.exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
-  inline-size: min(100%, 58vw);
-  max-inline-size: none;
-}
 @media (max-width: 900px) {
   .exp-act,
   .exp-root[data-tier="T0"] .exp-act,
@@ -1623,12 +1633,9 @@ body.w369-exp-open .w369 {
 .exp-act-4 {
   padding-block-start: 18vh;
 }
-.exp-map-frame {
-  max-block-size: 60vh;
-}
-.exp-map-svg {
-  max-block-size: 52vh;
-}
+/* (the 60vh/52vh first-draft rungs here were dead — the later
+   act-III seat below always won the cascade; removed on stylelint's
+   duplicate-selector catch, lead wave-3 close-out) */
 
 /* ── the stamp is an inscription: on a crimson or ink plate it prints in
    paper, never crimson-on-crimson ───────────────────────────────────── */
@@ -1655,8 +1662,11 @@ body.w369-exp-open .w369 {
   color: var(--paper);
 }
 
-/* T0: the twin is a composed element centred inside the frame */
+/* T0: the twin is a composed element centred inside the frame — merged
+   with the earlier same-selector block (stylelint dedupe, cascade kept) */
 .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
+  inline-size: min(100%, 58vw);
+  max-inline-size: none;
   margin-inline: auto;
   inset-inline: auto;
 }
@@ -1694,7 +1704,8 @@ body.w369-exp-open .w369 {
 
 /* act III must fit inside the fixed frame: the map, the phases chip row and
    the control line all sit under the stamp without pushing the control off
-   the sheet at 800px tall */
+   the sheet at 800px tall. Sole seat for these selectors (the dead
+   first-draft pair was merged away — cascade unchanged). */
 .exp-map-frame {
   max-block-size: 44vh;
 }
@@ -1854,7 +1865,7 @@ body.w369-exp-open .w369 {
 }
 .exp-spread-lead .exp-plate-demo {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-exp-raised);
   margin: 0;
   padding: 0;
   border: 0;
