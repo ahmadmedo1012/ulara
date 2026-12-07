@@ -40,6 +40,18 @@ the grammar card is drawn from `refs/santioni.md` §3's recorded values.
   done), the capture harness + stylelint baseline exact (0/53/24), full unit
   battery green, one build each, explicit-path commits, honest LEDGER rows.
 
-## 4 · Delta matrix (lead-read, updated per lane report)
+## 4 · Delta matrix (lead-read, updated per lane report — measured facts only)
 
-(per-lane rows appended as waves land — measured facts only)
+### Wave-8 lead survey (fresh load, dev :53198, skip flags, light mode)
+
+Evidence: `~/ulara-evidence/r397/matching/mysite/01..09*.png` (full pass over
+the landing sheets), reference live frames: `~/ulara-evidence/r397/matching/live/`.
+
+| finding | measured seat | verdict |
+|---|---|---|
+| **F-land-pastels**: the whole landing document still prints the retired soft-UI grammar — pastel gradient blobs (lavender/pink hero bg, mint `w369-show` band), soft gray drop shadows on cards/pills, gold-gradient display type, colored icon chips (purple/blue/red rounded squares), purple progress bar | hero `05-hero-after-fonts.png`, show `06-show.png` | BLOCKER for «المطابقة شبه الكاملة» — the L-1 lane owns the re-seat: flat ink on paper, hard offset keylines, engraved frames, no gradients, no soft shadows |
+| **F-land-fonts-flash**: with the intro/experience skipped, the first frames of the landing paint blank paper — the h1/topbar text appears only after the font swap (`05` blank at capture, `04→05` the same frame seconds later) | capture pair `04`/`05` | the hero entrance must not depend on a late font swap; L-1 to verify `font-display` behaviour on the display faces and keep the first paint inked |
+| experience idle-arm works as designed: fresh load → landing first, experience layer only after the idle window (found `w369-exp-open` collapsing the document only after idle) | DOM probe, `bodyH` 19953 vs 800 | correct; no action |
+| footer prints a dark starfield with a soft radial glow + gold-gradient wordmark + rounded pill chips | `09-retail.png` | same retired grammar; part of the L-1 re-seat scope |
+
+### Lane results (appended as each lane lands)
