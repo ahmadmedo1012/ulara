@@ -102,3 +102,18 @@ npm --prefix frontend run build && git checkout -- frontend/src/data/apk-release
 # e2e battery on 5173 (see §8); sweep via docs/redesign/r376/sweep.mjs
 # waves: merge design/r397/A then design/r397/B per QUEUE.md P4-ROLL-A/B
 ```
+
+## 10. Lead requests for the mobile track (2026-12-07, wave 3)
+
+- **Mobile icon drift (flagged by the W4 brand lane, LEDGER):** `scripts/brand/build-app-icons.mjs --check`
+  reports 8 drifted `apps/mobile` assets on this branch — pre-existing: the r397
+  re-key commits regenerated the WEB icons via `build-og.mjs` without updating
+  the mobile byte-check's retired Ink & Lapis palette or the mobile PNGs.
+  `apps/mobile/**` belongs to the mobile track per AGENTS.md §4, so the lead
+  did NOT touch it. REQUEST: regenerate the mobile icon set from the canon
+  mark constants (`#F3F1E9/#121212/#C82924/#AE9C74`) and re-pin the byte-check
+  palette, then run `cd apps/mobile && npm run typecheck && npx jest`.
+- e2e flakes observed this session (all pass with retries, no code change):
+  `r351-shell-chrome` TEACHER/QUALITY `main h1` timing (lazy dashboard settle),
+  `r397-error-plates` /404 CLS timing. Same family as the documented
+  SwiftShader/CLS flakes in STATE.md. No gate was weakened.
