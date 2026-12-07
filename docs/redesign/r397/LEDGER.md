@@ -527,3 +527,10 @@ All measured on `design/r397-integration`; every number below is this session's 
    freeze determinism belt 3/3 (after the font-warm harness fix c546808a).
 
 No ceiling raised, no assertion weakened, no ratchet moved up.
+
+## CI harness repair — ExperienceShell-degrade (lead, 2026-12-07)
+
+- CI's `Test (frontend)` failed 1/3289: `ExperienceShell-degrade > no WebGL2 and no 2D → T0` got T1 with a live 241-frame scene.
+- Root cause (measured): the test asserted its own ENVIRONMENT, not the shell. It relied on jsdom having no canvas implementation; jsdom 31 rides `@napi-rs/canvas` prebuilt binaries which install on CI's linux-x64 (absent locally — verified `getContext('2d')` null locally, real in CI). With a real 2D context the T1 engine LEGITIMATELY starts — the shell's degrade contract was never violated.
+- Fix: the test now ENFORCES its premise (`HTMLCanvasElement.prototype.getContext` stubbed to null) exactly as its name says. Assertions untouched. 2/2 PASS locally; CI's next run is the measure.
+- CI history shows the same failure at 93d4506a/3b4076c5/129afb63 — pre-existing on this branch, not caused by waves 3–6.
