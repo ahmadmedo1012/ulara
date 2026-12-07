@@ -542,3 +542,60 @@ Measured from the CI logs of 47785619355 (and the pre-existing red runs 93d4506a
 - **logo-gate**: `editorial-brand.tsx` (the landing's editorial engraved plates) imports MARK_* from `frontend/src/brand/mark` — the ONE shape source the gate exists to protect. Added to the sanctioned importers with that reason; gate re-run locally: PASS.
 - **e2e shards under CI load**: several specs that pass serially (P5 measured 228/0 failed over 270 runs, 11.5 min) timed out mid-setup at 45s under CI's parallel shards on the 2-core runner (`browser.newContext: Test ended`) + the documented /404-CLS and scroll-restore-1px environmental flakes. Harness plumbing only: per-test timeout 45s→90s, CI retries 1→2. Zero assertions touched.
 - The `Test (frontend)` job's 1/3289 (degrade T0) is fixed separately (see the harness repair above).
+
+## Wave 6 — beat 4 carved figure + beat 24/15 composition re-seats (lane agent, 2026-12-07)
+
+Scope: `frontend/src/components/landing/experience/**` + `styles/landing/experience.css`
+only (the wave-6 lane's own files). Commit `5563dab5`.
+
+- **F-4-crude-figure + F-4-flat-stacks (beat 4, جبل التصحيح):** the "soft gray
+  drop shadows" were MEASURED to their source: the plate's crimson
+  misregistration twin (`exp-beat-plate-misreg`) carried its opacity only on
+  the group, so every child's own `fill`/`stroke` attributes printed through
+  it as translucent offset copies — the twin is now outline-only
+  (`fill: none`, crimson stroke) plate-wide, which is the language the frame
+  twin's own comment already stated. The slab scene prints hatch-screen fills
+  (`exp-hatch-paper-mountain`), a hard offset keyline and carved ruling; the
+  figure gains the opt-in `detail` treatment (brow, round spectacles, solid
+  half-disc beard, robe hatching) — the two-dash face read as a smiley at
+  scale 0.94. Other beats' figures are untouched (detail defaults off).
+- **F-23-glow (beat 24):** the glow read came from the open-door scene's outer
+  arch printing `--plate-panel` (paper) as a big pale fill on the crimson
+  field. The arch is now a carved ink outline (`fill none`, 12 px paper
+  stroke); the composition prints ink opening + paper door leaf + keylines.
+- **F-23-overlay (beat 24):** the CTA row printed centered mid-frame over the
+  vortex/door art; the chapter-23 portal now seats `.exp-gate-actions` on its
+  own paper band (ink top rule, `--z-exp-top`) at the foot of the frame, and
+  the door beat's monumental mark prints inside the composition (right-edge
+  crop seat replaced; bottom raised above the band). Every other beat keeps
+  the deliberate crop.
+- **F-15-act-panel (beat 15):** the act-III map card re-seated on the plate
+  grammar — ink 2 px frame, sharp corners, hatch ground
+  (`repeating-linear-gradient` at 6 % ink), `box-shadow: none`; station seals
+  print gold (sealed and unsealed alike); the demo band (`exp-bloom-matrix`)
+  prints paper + ink frame + gold top rule instead of the retired
+  `--accent-soft` pale pink. This re-seat covers all act-III chapters (the
+  body is shared), which is where the finding lives.
+- **F-15-stamp-clip (beat 15):** the chapter stamp sat at 3vw inline-start —
+  inside the top corner bracket's x-zone (~6.5 % of the edge). The live-area
+  inset is now `max(var(--sp-6), 7vw)` on both the base seat and the
+  split-tone mirror; block-start unchanged (acts III/IV start at 18vh and the
+  harness measures stamp-vs-act intersections — the vertical clearance stays).
+- **Honest residuals:** the beat-4 shoulder silhouette keeps the system's
+  shared Portrait path (hatch + carved face + crimson contour now carry it);
+  a first beard draft read as a grin and was replaced before commit. The
+  chapter-23 CTA band covers the door art's foot (the art continues behind
+  it) — the finding asked for a band, which is what prints.
+
+**Measured (this tree, all run by the lane):** `tsc -b --noEmit` 0 · focused
+unit runs (beats / experience-art-×4 / r324-type-gate / r376-copy-lint)
+165/165 PASS · full unit battery **268 files / 3150 tests PASS** ·
+`vite build` 0 (one build; `apk-release.generated.ts` restored) ·
+`capture-chapters.mjs` vs the standing :4318 preview on the NEW build: **72
+fresh screenshots, PASS 24/24 distinct T2 modes, both paths, no overlap, no
+blank frames, no page errors** · `stylelint-gate.sh` green with the baseline
+held exactly (0 errors / rawZIndex 53 / rawHex 24 / important 62; warnings
+tracked, not enforced). Before/after hero frames for beats 4/15/24 (T2-1440,
+T0-1440, T0-390) read and confirmed at
+`~/ulara-evidence/r397/shots/w6-{before,after}-*`. No ceiling raised, no
+test weakened, no ratchet moved.
