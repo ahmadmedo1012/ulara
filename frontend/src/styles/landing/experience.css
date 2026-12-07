@@ -1753,3 +1753,298 @@ body.w369-exp-open .w369 {
     display: none;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   ACT IV · المجموعة — the collection printed as a spread, not a row of
+   buttons. Structure comes from the beat's own row: its ghost word is the
+   cropped monumental mark, its tone is the paper, its index picks the
+   structural variant, its mode picks the lead plate. Unlayered on purpose,
+   like the rest of this sheet's controls.
+   ═══════════════════════════════════════════════════════════════════ */
+.exp-spread {
+  --sp-paper: var(--surface);
+  --sp-ink: var(--text);
+  --sp-rule: var(--border-strong);
+  --sp-muted: var(--text-secondary);
+  --sp-accent: var(--accent);
+
+  inline-size: 100%;
+  block-size: min(64vh, 40rem);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 2.2vh 1.8vw;
+  color: var(--sp-ink);
+}
+
+.exp-spread[data-tone='ink'] {
+  --sp-paper: var(--ink);
+  --sp-ink: var(--paper);
+  --sp-rule: color-mix(in srgb, var(--paper) 30%, transparent);
+  --sp-muted: color-mix(in srgb, var(--paper) 72%, transparent);
+  --sp-accent: var(--gold);
+}
+.exp-spread[data-tone='crimson'] {
+  --sp-paper: var(--accent);
+  --sp-ink: var(--accent-fg);
+  --sp-rule: color-mix(in srgb, var(--accent-fg) 36%, transparent);
+  --sp-muted: color-mix(in srgb, var(--accent-fg) 78%, transparent);
+  --sp-accent: var(--gold);
+}
+.exp-spread[data-tone='gold'] {
+  --sp-paper: var(--gold);
+  --sp-ink: var(--ink);
+  --sp-rule: color-mix(in srgb, var(--ink) 34%, transparent);
+  --sp-muted: color-mix(in srgb, var(--ink) 74%, transparent);
+  --sp-accent: var(--accent);
+}
+
+/* ── the three spreads ─────────────────────────────────────────────── */
+.exp-spread[data-variant='wide'] {
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 0.78fr);
+  grid-template-areas: 'lead index' 'head head';
+}
+.exp-spread[data-variant='tall'] {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  grid-template-areas: 'lead index' 'head head';
+}
+.exp-spread[data-variant='strip'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.25fr) auto auto;
+  grid-template-areas: 'lead' 'index' 'head';
+  block-size: min(68vh, 42rem);
+}
+.exp-spread[data-variant='strip'] .exp-spread-index {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 1.4vw;
+}
+
+/* ── the lead figure ───────────────────────────────────────────────── */
+.exp-spread-lead {
+  grid-area: lead;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 3vh 1.5vw 2.4vh;
+  background: var(--sp-paper);
+  border: 1.5px solid var(--sp-rule);
+}
+.exp-spread-mark {
+  position: absolute;
+  inset-block-start: 0.08em;
+  inset-inline-start: 0.03em;
+  font-family: var(--font-monumental);
+  font-size: min(16vw, 27vh);
+  line-height: 0.8;
+  color: var(--sp-ink);
+  opacity: 0.17;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.exp-spread-figure-num {
+  position: absolute;
+  inset-block-start: 2vh;
+  inset-inline-end: 1.2vw;
+  font-family: var(--font-mono);
+  font-size: clamp(0.7rem, 0.95vw, 1.15rem);
+  color: var(--sp-accent);
+}
+.exp-spread-lead .exp-plate-demo {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-3);
+  color: var(--sp-ink);
+}
+.exp-spread[data-tone='ink'] .exp-spread-mark {
+  opacity: 0.22;
+}
+.exp-spread-lead .exp-mini-path,
+.exp-spread-lead .exp-mini-research,
+.exp-spread-lead .exp-mini-flipped {
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+}
+.exp-spread-lead .exp-demo-badge {
+  align-self: flex-start;
+  background: var(--sp-ink);
+  color: var(--sp-paper);
+  font-size: clamp(0.6rem, 0.72vw, 0.9rem);
+}
+.exp-spread-lead .exp-mini-row {
+  font-size: clamp(0.75rem, 1vw, 1.3rem);
+  gap: 1.2vw;
+}
+.exp-spread-lead .exp-mini-bar {
+  block-size: 1vh;
+  background: color-mix(in srgb, var(--sp-ink) 18%, transparent);
+}
+.exp-spread-lead .exp-mini-fill {
+  background: var(--sp-accent);
+}
+.exp-spread-lead .exp-mini-phase,
+.exp-spread-lead .exp-mini-research,
+.exp-spread-lead .exp-mini-flipped {
+  font-size: clamp(0.75rem, 0.95vw, 1.2rem);
+}
+
+/* ── the contents line ─────────────────────────────────────────────── */
+.exp-spread-index {
+  grid-area: index;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.exp-spread-index .exp-plate {
+  border: 0;
+  border-block-start: 1px solid var(--sp-rule);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 1.05vh 0;
+  min-inline-size: 0;
+}
+.exp-spread-index .exp-plate:last-child {
+  border-block-end: 1px solid var(--sp-rule);
+}
+.exp-spread-index .exp-plate-trigger {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.8vw;
+  min-inline-size: 0;
+  /* the index is a printed contents line, not a card: undo the unlayered
+     button chrome (surface, border, 44px pill) that every control carries */
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  min-block-size: 0;
+  padding-inline: 0;
+  inline-size: 100%;
+  text-align: start;
+}
+.exp-spread-index .exp-plate-num {
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 0.78vw, 0.95rem);
+  color: var(--sp-accent);
+  flex: 0 0 auto;
+}
+.exp-spread-index .exp-plate-title {
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 1.25vw, 1.7rem);
+  font-weight: var(--fw-bold);
+  color: var(--sp-ink);
+}
+.exp-spread-index .exp-plate-desc {
+  flex: 1 1 100%;
+  inline-size: 100%;
+  font-size: clamp(0.66rem, 0.82vw, 1rem);
+  color: var(--sp-muted);
+  padding-inline-start: 0;
+  overflow-wrap: anywhere;
+}
+.exp-spread-index .exp-plate.is-lead .exp-plate-title {
+  text-decoration: underline;
+  text-decoration-color: var(--sp-accent);
+  text-underline-offset: 0.22em;
+}
+.exp-plate-flag {
+  font-size: clamp(0.55rem, 0.66vw, 0.85rem);
+  color: var(--sp-accent);
+  border: 1px solid currentColor;
+  border-radius: var(--r-full);
+  padding-inline: 0.55vw;
+  flex: 0 0 auto;
+}
+.exp-spread[data-variant='strip'] .exp-spread-index .exp-plate {
+  border-block-end: 0;
+}
+.exp-spread[data-variant='strip'] .exp-spread-index .exp-plate-desc {
+  padding-inline-start: 0;
+}
+
+/* ── the colophon: this chapter's own folio, title and caption ─────── */
+.exp-spread-head {
+  grid-area: head;
+  display: flex;
+  align-items: baseline;
+  gap: 1.4vw;
+  flex-wrap: wrap;
+  border-block-start: 1.5px solid var(--sp-rule);
+  padding-block-start: 1.3vh;
+  color: var(--sp-ink);
+}
+.exp-spread-folio {
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 0.78vw, 0.95rem);
+  color: var(--sp-accent);
+  font-variant-numeric: tabular-nums;
+}
+.exp-spread-title {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.5vw, 2rem);
+  line-height: var(--lh-snug);
+}
+.exp-spread-caption {
+  margin: 0;
+  font-size: clamp(0.68rem, 0.84vw, 1.02rem);
+  color: var(--sp-muted);
+}
+
+/* ── one column wherever the frame scrolls or is narrow ────────────── */
+.exp-root[data-tier='T0'] .exp-spread {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4vh;
+  block-size: auto;
+}
+.exp-root[data-tier='T0'] .exp-spread[data-variant='strip'] .exp-spread-index {
+  grid-template-columns: minmax(0, 1fr);
+}
+.exp-root[data-tier='T0'] .exp-spread-mark {
+  font-size: 34vw;
+}
+.exp-root[data-tier='T0'] .exp-spread-lead {
+  min-block-size: 32vh;
+}
+.exp-root[data-tier='T0'] .exp-spread-index {
+  justify-content: flex-start;
+}
+
+@media (max-width: 900px) {
+  .exp-spread,
+  .exp-spread[data-variant='wide'],
+  .exp-spread[data-variant='tall'],
+  .exp-spread[data-variant='strip'] {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    block-size: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exp-spread[data-variant='strip'] .exp-spread-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exp-spread-mark {
+    font-size: 30vw;
+  }
+  .exp-spread-lead {
+    min-block-size: 30vh;
+  }
+  .exp-spread-head {
+    gap: var(--sp-2);
+  }
+}

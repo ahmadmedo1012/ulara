@@ -77,6 +77,64 @@
 }
 
 /* ── EDITORIAL / CALLIGRAPHY — Amiri (OFL) ────────────────────────── */
+/* F-012b-ext (r397) — metric-matched fallbacks for the editorial family.
+   Amiri is the LAST swap family without a twin: on /__brand the specimen
+   sections (r323b-sec) shifted +20% width on the Amiri swap (525→630,
+   measured layout-shift sources) — the residual P1 cls at 768/1024.
+   Measured from the shipped woff2 (fontTools + canvas): upem 1000 · asc
+   1124 · desc 634 · lineGap 0 → 112.4% / 63.4% / 0% overrides render the
+   SAME line box pre- and post-swap. Width-tuned PER WEIGHT × RANGE
+   (canvas measureText @100px): ar 400+700 89.07% · latin 400 97.48% ·
+   latin 700 99.56% — each twin carries its own size-adjust so advance
+   widths match its webfont exactly. */
+@font-face {
+  font-family: 'Amiri Fallback';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Times New Roman'), local('Liberation Serif'), local('DejaVu Serif'), local('Geeza Pro');
+  ascent-override: 112.4%;
+  descent-override: 63.4%;
+  line-gap-override: 0%;
+  size-adjust: 89.07%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Amiri Fallback';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Times New Roman'), local('Liberation Serif'), local('DejaVu Serif');
+  ascent-override: 112.4%;
+  descent-override: 63.4%;
+  line-gap-override: 0%;
+  size-adjust: 97.48%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Amiri Fallback';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Times New Roman'), local('Liberation Serif'), local('DejaVu Serif'), local('Geeza Pro');
+  ascent-override: 112.4%;
+  descent-override: 63.4%;
+  line-gap-override: 0%;
+  size-adjust: 89.07%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Amiri Fallback';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Times New Roman'), local('Liberation Serif'), local('DejaVu Serif');
+  ascent-override: 112.4%;
+  descent-override: 63.4%;
+  line-gap-override: 0%;
+  size-adjust: 99.56%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 @font-face {
   font-family: 'Amiri';
   font-style: normal;
@@ -117,18 +175,34 @@
    local fallback renders in the SAME line box as the webfont (measured
    from the shipped woff2: upem 1000 · asc 1085 · desc 415 · lineGap 0 ·
    xHeight 516), so the swap is metric-identical and the layout never
-   moves. Width-tuned: the fallback measured 1.7% wider than the webfont
-   (canvas measureText, mixed Arabic/Latin sample 553 vs 544 @16px), so
-   size-adjust 97.89% matches advance widths and the overrides keep the
-   1.5em line box exact (asc 1.5323 × 1085/1500 ≈ 110.73% · desc 42.5%). */
+   moves.
+   F-012b-ext2 — per-RANGE width recalibration. The original single
+   97.89% (mixed-sample) calibration was 6.7% too wide on Arabic body
+   text (measured 415 vs the webfont's 389 @15px on the real r323b-lead
+   paragraph) → an extra wrap line pre-swap → the residual P1 cls 0.1791
+   @768 on /__brand. Split per unicode-range with each range's own
+   size-adjust (canvas measureText @100px, the real body samples):
+   arabic 92.19% (fallback runs 8.5% wide) · latin 100.46%. Line boxes
+   stay identical (explicit line-height + the asc/desc overrides above). */
 @font-face {
   font-family: 'IBM Plex Sans Arabic Fallback';
   src: local('Arial'), local('Helvetica Neue'), local('Segoe UI'), local('Roboto');
   ascent-override: 110.73%;
   descent-override: 42.5%;
   line-gap-override: 0%;
-  size-adjust: 97.89%;
+  size-adjust: 92.19%;
   font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Segoe UI'), local('Roboto');
+  ascent-override: 110.73%;
+  descent-override: 42.5%;
+  line-gap-override: 0%;
+  size-adjust: 100.46%;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -203,13 +277,18 @@
    carries the residual CLS). The fallback renders in the SAME line box
    (measured woff2: upem 1000 · asc 1005 · desc 295 · lineGap 0 → 1.30em)
    and the same nominal size (mono advances ≈ 0.6em in the common system
-   monos), so the swap is metric-identical. */
+   monos), so the swap is metric-identical. F-012b-ext2 — width-tuned:
+   the system mono runs 14.3% wider than Geist (canvas measureText @100px
+   on a path/numeral sample, 1890 vs 1620) — size-adjust 85.71% matches
+   the advance widths so mono runs (code paths, tabular numerals) never
+   rewrap on the swap. */
 @font-face {
   font-family: 'Geist Mono Fallback';
   src: local('SF Mono'), local('Menlo'), local('Consolas'), local('DejaVu Sans Mono');
   ascent-override: 100.5%;
   descent-override: 29.5%;
   line-gap-override: 0%;
+  size-adjust: 85.71%;
   font-display: swap;
 }
 

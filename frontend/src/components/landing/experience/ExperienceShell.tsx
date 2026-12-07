@@ -382,9 +382,9 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       setSealedStations(new Set(STATIONS.slice(0, sealedCount).map((st) => st.index)));
       setDrawnPoints(STATIONS.slice(0, sealedCount).map((st) => ({ x: st.x, y: st.y, pressure: 0.6 })));
     }
-    /* the collection plates stay closed on arrival: the reader opens one.
-       (Pre-opening the beat's own plate made every act-IV chapter look the
-       same and broke the plate's toggle contract.) */
+    /* the spread prints this beat's own lead plate; a choice made on an
+       earlier chapter must not follow the reader into this one */
+    if (beat.act === 4) setActivePlate(null);
   }, [chapter]);
 
   const goToChapter = useCallback((index: number) => {
@@ -933,7 +933,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         {/* ACT IV — the collection: real mini-demos are the artwork */}
         {act === 4 && (
           <section className="exp-act exp-act-4" aria-label={CHAPTERS[chapter]!.title}>
-            <CollectionDemos activePlate={activePlate} onSelectPlate={setActivePlate} />
+            <CollectionDemos chapter={chapter} activePlate={activePlate} onSelectPlate={setActivePlate} />
 
             <div className="exp-act-controls">
               <button type="button" className="exp-btn-primary" onClick={advance}>
