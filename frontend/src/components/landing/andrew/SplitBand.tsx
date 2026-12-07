@@ -1,0 +1,130 @@
+/**
+ * SplitBand — grammar §2 (8): copy holds its column (sticky) while the
+ * figures pass on the other side, and the rows alternate left/right in
+ * logical order, so RTL mirrors them for free.
+ *
+ * Content lanes (plan §3 #5, #9): الحياة الجامعية والكليات، ثم التبادل
+ * والزيارات الدولية — كل النص أُلارا، لا هوية متقاعدة.
+ *
+ * The arithmetic of this band (sticky offsets, the 460-unit standing
+ * figures, the flip order) lives in `styles/andrew/split.css`; this file
+ * owns only the Arabic content and the reveal wiring.
+ */
+import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { initAndrewReveal } from './reveal';
+import '../../../styles/andrew/split.css';
+
+type Figure = { num: string; label: string; caption: string; kind: 'paper' | 'night' | 'olive' };
+type Row = {
+  flip: boolean;
+  eyebrow: string;
+  title: string;
+  body: string;
+  cta: { label: string; to: string };
+  figures: Figure[];
+};
+
+const ROWS: Row[] = [
+  {
+    flip: false,
+    eyebrow: 'الحياة الجامعية',
+    title: 'كل ساعتك في الحرم تعود عليك بقيمة',
+    body: 'الحضور، التسليم، والمشاركة في الأنشطة تتحوّل تلقائيًا إلى نقاط إتقان — والنقاط تُصرف في مزايا الحرم نفسه، دون خطوة إضافية واحدة منك.',
+    cta: { label: 'تصفّح الكليات', to: '/colleges' },
+    figures: [
+      {
+        num: '01',
+        label: 'الكليات',
+        caption: 'جامعتك كما هي فعلًا: كلياتها، خططها الدراسية، ومقرراتها المعروضة قبل أن تختار.',
+        kind: 'paper',
+      },
+      {
+        num: '02',
+        label: 'المحاضرات',
+        caption: 'جدولك وقاعاتك تُفتح عبر بطاقتك الرقمية قبل أن تصل — والحضور يُحتسب لصالحك.',
+        kind: 'night',
+      },
+      {
+        num: '03',
+        label: 'الحرم',
+        caption: 'مكتبة ومختبر وسكن ونوادٍ — أرض واحدة تتحدّث مع خطوتك.',
+        kind: 'olive',
+      },
+    ],
+  },
+  {
+    flip: true,
+    eyebrow: 'التبادل والزيارات الدولية',
+    title: 'دراستك لا تتوقف عند حدود الحرم',
+    body: 'فرص التبادل والزيارات الأكاديمية تُفتح لصاحب المسار الأنشط، وما يُقضى منها يعود فصلًا معتمدًا يُسجّل في ملفّك مباشرة.',
+    cta: { label: 'المسابقات والفرص', to: '/competitions' },
+    figures: [
+      {
+        num: '01',
+        label: 'التبادل الدولي',
+        caption: 'فصل كامل في جامعة شريكة، بنقاط تُحتسب عندك كما لو كنت في قاعتك.',
+        kind: 'night',
+      },
+      {
+        num: '02',
+        label: 'المؤتمرات',
+        caption: 'حضور موثّق، وورقة بحثية تحمل اسم جامعتك قبل التخرّج.',
+        kind: 'olive',
+      },
+      {
+        num: '03',
+        label: 'منح السفر',
+        caption: 'نقاط إتقانك تتحوّل إلى تذاكر وإقامة دراسية موسّعة.',
+        kind: 'paper',
+      },
+    ],
+  },
+];
+
+const KIND_CLASS: Record<Figure['kind'], string> = {
+  paper: 'andrew-splitband-card--paper',
+  night: 'andrew-splitband-card--night',
+  olive: 'andrew-splitband-card--olive',
+};
+
+export default function SplitBand() {
+  const rootRef = useRef<HTMLElement>(null);
+
+  useEffect(() => initAndrewReveal(rootRef.current), []);
+
+  return (
+    <section ref={rootRef} className="andrew-splitband" aria-label="الحياة الجامعية والتبادل الدولي">
+      <div className="andrew-shell">
+        {ROWS.map((row) => (
+          <div className="andrew-splitband-row" data-flip={row.flip ? 'true' : 'false'} key={row.eyebrow}>
+            <div className="andrew-splitband-copy">
+              <p className="andrew-eyebrow andrew-reveal">{row.eyebrow}</p>
+              <h2 className="andrew-h2 andrew-reveal" data-delay="1">
+                {row.title}
+              </h2>
+              <p className="andrew-body andrew-reveal" data-delay="2">
+                {row.body}
+              </p>
+              <Link to={row.cta.to} className="andrew-pill andrew-pill--ghost andrew-reveal" data-delay="3">
+                {row.cta.label}
+              </Link>
+            </div>
+            <div className="andrew-splitband-rail">
+              {row.figures.map((figure) => (
+                <figure
+                  key={figure.num}
+                  className={`andrew-splitband-card ${KIND_CLASS[figure.kind]} andrew-reveal`}
+                  data-num={figure.num}
+                >
+                  <b>{figure.label}</b>
+                  <figcaption>{figure.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

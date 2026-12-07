@@ -1,0 +1,193 @@
+/* ═══════════════════════════════════════════════════════════════════
+   R398 · L1 — StepsBand (docs/r398/ANDREW-MATCH.md §2-7, §6)
+
+   The pinned 01..07 scene: a 7 × 100svh track, one sticky 100svh scene,
+   all seven panels stacked in the same grid cell and cross-fading on
+   the step index; progress rides the `--st` custom property set by the
+   component's rAF walk. One `will-change` only, on the stage.
+   All values ride the `andrew.css` tokens — no raw colours, no raw
+   motion outside this sheet.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.andrew-steps {
+  background: var(--a-beige-01);
+}
+
+/* the pin: N × 100svh of scroll for a scene that stays put */
+.andrew-steps-track {
+  position: relative;
+  block-size: 700svh; /* 7 steps × 100svh, plan §6 */
+}
+
+.andrew-steps-scene {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100svh;
+  display: grid;
+  align-content: center;
+  overflow: clip;
+  padding-inline: var(--a-pad-x);
+  padding-block: calc(96 * var(--a-unit));
+}
+
+.andrew-steps-shell {
+  inline-size: 100%;
+  max-inline-size: var(--a-max);
+  margin-inline: auto;
+  display: grid;
+  gap: calc(48 * var(--a-unit));
+}
+
+.andrew-steps-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(24 * var(--a-unit));
+  border-block-end: 1px solid var(--a-hair-soft);
+  padding-block-end: calc(18 * var(--a-unit));
+}
+
+.andrew-steps-count {
+  font-size: var(--a-fs-eyebrow);
+  letter-spacing: 0.14em;
+  color: var(--a-muted);
+}
+
+/* the stage: the single will-change surface, drifting slightly with
+   scroll progress so the pin has depth without a parallax tree */
+.andrew-steps-stage {
+  position: relative;
+  display: grid;
+  gap: calc(40 * var(--a-unit));
+  inline-size: 100%;
+  max-inline-size: var(--a-max);
+  will-change: transform;
+  transform: translateY(calc(var(--st, 0) * -18 * var(--a-unit)));
+}
+
+.andrew-steps-step {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-items: end;
+  gap: calc(48 * var(--a-unit));
+  opacity: 0;
+  transform: translateY(calc(28 * var(--a-unit)));
+  transition:
+    opacity 500ms var(--a-ease),
+    transform 500ms var(--a-ease);
+  pointer-events: none;
+}
+
+.andrew-steps-step[data-active='true'] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* the giant number: the olive signal, serif, in the 01..07 register */
+.andrew-steps-num {
+  font-family: var(--a-serif);
+  font-size: calc(120 * var(--a-unit));
+  line-height: 0.9;
+  font-weight: 400;
+  color: var(--a-green);
+}
+
+.andrew-steps-text {
+  display: grid;
+  gap: calc(12 * var(--a-unit));
+  max-inline-size: calc(560 * var(--a-unit));
+}
+
+.andrew-steps-title {
+  font-family: var(--a-sans);
+  font-size: var(--a-fs-h3);
+  line-height: 1.25;
+  font-weight: 500;
+  color: var(--a-ink);
+}
+
+.andrew-steps-body {
+  font-size: var(--a-fs-body);
+  line-height: 1.6;
+  color: var(--a-muted);
+}
+
+/* the 7-dash progress rail under the scene */
+.andrew-steps-progress {
+  display: flex;
+  gap: calc(10 * var(--a-unit));
+  inline-size: 100%;
+  max-inline-size: var(--a-max);
+  margin-inline: auto;
+}
+
+.andrew-steps-progress i {
+  flex: 1 1 0;
+  display: block;
+  block-size: 2px;
+  background: var(--a-hair-soft);
+  transition: background var(--a-dur) var(--a-ease);
+}
+
+.andrew-steps-progress i[data-done='true'] {
+  background: var(--a-green);
+}
+
+@media (max-width: 900px) {
+  .andrew-steps-track {
+    block-size: 700svh;
+  }
+
+  .andrew-steps-scene {
+    padding-block: calc(112 * var(--a-unit));
+  }
+
+  .andrew-steps-shell {
+    gap: calc(32 * var(--a-unit));
+  }
+
+  .andrew-steps-stage {
+    gap: calc(20 * var(--a-unit));
+  }
+
+  .andrew-steps-step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(16 * var(--a-unit));
+    align-items: start;
+  }
+
+  .andrew-steps-num {
+    font-size: calc(64 * var(--a-unit));
+  }
+}
+
+/* reduced motion: no pin, no walk — the seven steps unfurl as a plain
+   column, everything visible immediately (plan §6, §8-5) */
+@media (prefers-reduced-motion: reduce) {
+  .andrew-steps-track {
+    block-size: auto;
+  }
+
+  .andrew-steps-scene {
+    position: static;
+    block-size: auto;
+  }
+
+  .andrew-steps-stage {
+    gap: calc(56 * var(--a-unit));
+    transform: none;
+    will-change: auto;
+  }
+
+  .andrew-steps-step {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .andrew-steps-progress {
+    display: none;
+  }
+}

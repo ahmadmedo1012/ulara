@@ -1,0 +1,67 @@
+/* ═══════════════════════════════════════════════════════════════════
+   R398 · L1 — MarqueeBand (docs/r398/ANDREW-MATCH.md §2-5, §9, §10)
+
+   The giant spinning band: a full-width night divider, one giant serif
+   line at the Arabic-adjusted 76-unit register (the plan's 90px →
+   72–78px for Arabic). The doubled copy lives in `::after` via
+   `attr(data-text)` — no DOM duplication. The line travels rightward,
+   the reading direction of the Arabic line, half its width per cycle,
+   on transform only. Scoped to this band; tokens only.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.andrew-marqueeband {
+  inline-size: 100%;
+  overflow: clip;
+  background: var(--a-night);
+  color: var(--a-beige-02);
+  padding-block: calc(56 * var(--a-unit));
+  border-block:
+    1px solid
+    color-mix(in srgb, var(--a-paper) 12%, transparent);
+}
+
+.andrew-marqueeband-track {
+  inline-size: 100%;
+}
+
+/* one inline-flex run: the span itself, then ::after as the second
+   copy — the flex gap measures the seam between them */
+.andrew-marqueeband-line {
+  display: inline-flex;
+  gap: calc(48 * var(--a-unit));
+  white-space: nowrap;
+  inline-size: max-content;
+  font-family: var(--a-serif);
+  font-size: calc(76 * var(--a-unit));
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--a-beige-02);
+  animation: andrew-marqueeband-scroll 90s linear infinite;
+}
+
+.andrew-marqueeband-line::after {
+  content: attr(data-text);
+}
+
+@keyframes andrew-marqueeband-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    /* half the doubled run = one full copy, so the loop re-enters at
+       its own seam (RTL: the line travels rightward) */
+    transform: translateX(50%);
+  }
+}
+
+@media (max-width: 767px) {
+  .andrew-marqueeband {
+    padding-block: calc(32 * var(--a-unit));
+  }
+
+  .andrew-marqueeband-line {
+    gap: calc(24 * var(--a-unit));
+    font-size: calc(34 * var(--a-unit));
+  }
+}
