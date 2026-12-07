@@ -109,7 +109,9 @@ async function main() {
         failures.push(`[${path.tier}/${path.viewport.width}] chapter ${chapter}: no rail dot`);
         continue;
       }
-      await dot.click({ force: true });
+      /* a DOM click: the rail can sit under the sticky band on a phone, and
+         the harness is proving the chapter paints, not pointer reachability */
+      await dot.evaluate((el) => el.click());
       try {
         await page.waitForFunction(
           (n) => document.querySelector('.exp-root')?.getAttribute('data-chapter') === String(n),

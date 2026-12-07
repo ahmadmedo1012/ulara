@@ -1720,9 +1720,9 @@ body.w369-exp-open .w369 {
     gap: var(--sp-1);
     padding-inline: var(--sp-3);
   }
-  /* the opening CTA lives in the actions cluster on a phone; the centre pill
-     keeps only the chapter menu */
-  .exp-header-center .exp-menu-start {
+  /* the centre CTA stays (it is the band's primary action); the audio icon
+     is what a phone can spare, since the gate below carries the control */
+  .exp-header-start .exp-icon-btn {
     display: none;
   }
   .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {

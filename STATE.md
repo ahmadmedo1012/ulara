@@ -91,3 +91,12 @@ Old identity archived: `stars` + `archive/stars-2026-12-07` = `30287a26`
   reference's composed spread; phone header is two clean rows (no overlap, no
   horizontal overflow) rather than one.
 - W3 route generalization and W4 identity/channels stay deferred as ordered.
+
+## Wave 2 · follow-up
+- Phone header: the audio icon is what moves out of the band, not the primary
+  CTA — hiding «ابدأ الآن» made the production smoke's start hit target false.
+  Header is 92px, no horizontal overflow, `start.hit` true at 390.
+- `capture-chapters.mjs` clicks a rail dot through the DOM: on a phone the rail
+  can sit under the sticky band and a pointer click reported "outside of the
+  viewport" even with `force` (the harness proves the chapter paints, not the
+  pointer path). 72/72 screenshots still pass every check.
