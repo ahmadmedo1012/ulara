@@ -27,6 +27,7 @@ import { ROUTES } from '../../../lib/routes';
 import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
 import '../../../styles/andrew/andrew.css';
 import MarqueeBand from './MarqueeBand';
+import RivetedLabel from './Riveted';
 import SplitBand from './SplitBand';
 import StepsBand from './StepsBand';
 import { initAndrewReveal } from './reveal';
@@ -155,10 +156,10 @@ export default function AndrewLanding() {
         </Link>
         <nav aria-label="أقسام الصفحة" className="andrew-header-nav">
           <Link to={ROUTES.auth} className="andrew-pill andrew-pill--ghost andrew-header-login">
-            تسجيل الدخول
+            <RivetedLabel label="تسجيل الدخول" />
           </Link>
           <Link to={ROUTES.authRegister} className="andrew-pill">
-            ابدأ
+            <RivetedLabel label="ابدأ" />
           </Link>
           <button
             ref={menuBtnRef}
@@ -230,10 +231,10 @@ export default function AndrewLanding() {
           </p>
           <div className="andrew-hero-actions andrew-reveal" data-delay="3">
             <Link to={ROUTES.authRegister} className="andrew-pill">
-              ابدأ الآن
+              <RivetedLabel label="ابدأ الآن" />
             </Link>
             <Link to={ROUTES.auth} className="andrew-pill andrew-pill--ghost">
-              تسجيل الدخول
+              <RivetedLabel label="تسجيل الدخول" />
             </Link>
           </div>
           <a href="#life" className="andrew-hero-more andrew-reveal" data-delay="3">

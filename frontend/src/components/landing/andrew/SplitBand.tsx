@@ -13,6 +13,8 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { initAndrewReveal } from './reveal';
+import RivetedLabel from './Riveted';
+import WordBlurText from './WordBlur';
 import '../../../styles/andrew/split.css';
 
 type Figure = { num: string; label: string; caption: string; kind: 'paper' | 'night' | 'olive' };
@@ -100,14 +102,12 @@ export default function SplitBand() {
           <div className="andrew-splitband-row" data-flip={row.flip ? 'true' : 'false'} key={row.eyebrow}>
             <div className="andrew-splitband-copy">
               <p className="andrew-eyebrow andrew-reveal">{row.eyebrow}</p>
-              <h2 className="andrew-h2 andrew-reveal" data-delay="1">
-                {row.title}
-              </h2>
+              <WordBlurText as="h2" className="andrew-h2" text={row.title} from={120} />
               <p className="andrew-body andrew-reveal" data-delay="2">
                 {row.body}
               </p>
               <Link to={row.cta.to} className="andrew-pill andrew-pill--ghost andrew-reveal" data-delay="3">
-                {row.cta.label}
+                <RivetedLabel label={row.cta.label} />
               </Link>
             </div>
             <div className="andrew-splitband-rail">
