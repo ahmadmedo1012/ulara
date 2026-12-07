@@ -1,0 +1,153 @@
+/* ═══════════════════════════════════════════════════════════════════
+   R398 · L1 — SplitBand (docs/r398/ANDREW-MATCH.md §2-8, §6)
+
+   Sticky copy against passing figures, rows alternating left/right in
+   logical order. Every value rides the tokens of `andrew.css`
+   (`.andrew-root`): the beige ground, the ink, the olive signal, the
+   10-unit card radius, and `--a-ease` / `--a-dur` for all motion.
+   Scoped to this band only; no raw colours, no raw motion. Selectors
+   ascend in specificity (plain first, flip-qualified after) so the
+   stylelint ratchet reads zero findings.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.andrew-splitband {
+  padding-block: calc(80 * var(--a-unit)) calc(140 * var(--a-unit));
+}
+
+.andrew-splitband-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: calc(72 * var(--a-unit));
+  align-items: start;
+  padding-block: calc(40 * var(--a-unit));
+}
+
+.andrew-splitband-copy {
+  position: sticky;
+  inset-block-start: calc(128 * var(--a-unit));
+  display: grid;
+  gap: calc(18 * var(--a-unit));
+  align-content: start;
+  padding-block-end: calc(60 * var(--a-unit));
+}
+
+.andrew-splitband-copy .andrew-pill {
+  justify-self: start;
+  margin-block-start: calc(10 * var(--a-unit));
+}
+
+.andrew-splitband-rail {
+  display: grid;
+  gap: calc(28 * var(--a-unit));
+}
+
+/* the alternating left/right of grammar §8 — swapped in logical order,
+   so RTL keeps mirroring it for free */
+.andrew-splitband-row[data-flip='true'] .andrew-splitband-copy {
+  order: 2;
+}
+.andrew-splitband-row[data-flip='true'] .andrew-splitband-rail {
+  order: 1;
+}
+
+/* the standing figures: tall enough that the rail outlasts the
+   viewport, so the sticky copy genuinely holds while they pass */
+.andrew-splitband-card {
+  position: relative;
+  min-block-size: calc(460 * var(--a-unit));
+  display: grid;
+  align-content: end;
+  gap: calc(10 * var(--a-unit));
+  padding: calc(36 * var(--a-unit));
+  border: 1px solid var(--a-hair-soft);
+  border-radius: var(--a-r-card);
+  overflow: hidden;
+}
+
+.andrew-splitband-card b {
+  font-family: var(--a-serif);
+  font-size: calc(44 * var(--a-unit));
+  line-height: 1.12;
+  font-weight: 400;
+  color: var(--a-ink);
+}
+
+.andrew-splitband-card figcaption {
+  font-size: var(--a-fs-sm);
+  line-height: 1.55;
+  color: var(--a-muted);
+  max-inline-size: calc(400 * var(--a-unit));
+}
+
+/* the plate index, top inline-end, in the eyebrow register */
+.andrew-splitband-card::after {
+  content: attr(data-num);
+  position: absolute;
+  inset-block-start: calc(24 * var(--a-unit));
+  inset-inline-end: calc(24 * var(--a-unit));
+  font-size: var(--a-fs-eyebrow);
+  letter-spacing: 0.14em;
+  color: var(--a-muted);
+}
+
+.andrew-splitband-card--paper {
+  background: var(--a-beige-02);
+}
+
+.andrew-splitband-card--olive {
+  background: radial-gradient(
+    74% 62% at 50% 42%,
+    color-mix(in srgb, var(--a-green) 46%, var(--a-beige-02)) 0%,
+    var(--a-beige-02) 74%
+  );
+}
+
+/* the dark plate — one night figure, the grammar's dark band in miniature */
+.andrew-splitband-card--night {
+  background: var(--a-night);
+  border-color: transparent;
+}
+
+.andrew-splitband-card--night b {
+  color: var(--a-paper);
+}
+
+.andrew-splitband-card--night figcaption,
+.andrew-splitband-card--night::after {
+  color: color-mix(in srgb, var(--a-paper) 62%, transparent);
+}
+
+@media (max-width: 900px) {
+  .andrew-splitband {
+    padding-block: calc(56 * var(--a-unit)) calc(80 * var(--a-unit));
+  }
+
+  .andrew-splitband-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(28 * var(--a-unit));
+    padding-block: calc(24 * var(--a-unit));
+  }
+
+  /* on one column the copy reads first on both rows, and nothing
+     stays pinned */
+  .andrew-splitband-row[data-flip='true'] .andrew-splitband-copy,
+  .andrew-splitband-row[data-flip='false'] .andrew-splitband-copy {
+    order: 0;
+    position: static;
+    padding-block-end: 0;
+  }
+
+  .andrew-splitband-row[data-flip='true'] .andrew-splitband-rail,
+  .andrew-splitband-row[data-flip='false'] .andrew-splitband-rail {
+    order: 0;
+  }
+
+  .andrew-splitband-card {
+    min-block-size: calc(320 * var(--a-unit));
+    padding: calc(24 * var(--a-unit));
+  }
+
+  .andrew-splitband-card b {
+    font-size: calc(32 * var(--a-unit));
+  }
+}
