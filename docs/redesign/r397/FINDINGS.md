@@ -100,3 +100,12 @@ Captured with `scripts/art/fidelity/capture-dark.mjs` (dark theme seeded via the
 - **F-dark-landing-pastels (P1, the identity-matching gap):** in dark mode the r369 landing still rides the RETIRED pastel family — `--c-lavender-bg/-deep`/`--c-sky-bg`/`--c-mint-bg` mixed into `--bg` (r369.css `--w369-pastel` seats ~:3686 and the `--w369-tint-*` band tints, dark `::before` ~:3593). The hero prints a deep indigo/violet gradient ground and indigo accent chips — the r397 night canon (HANDOFF §1: ground `#121212`, surfaces `#1D1D1D`→`#2C2C2E`, accents crimson `#E54842`/`#F06B65`, gold hairlines only) is nowhere on the page. The night SCENE band itself (r369 deliberate indigo night) is a separate, recorded design; the DEFECT is the rest of the dark landing inheriting retired-family pastels. Scope: re-seat the r369 dark seats onto the night canon (charcoal grounds, crimson/gold accents, ink-on-charcoal chips). Same family as the `#1E1A3C` mail.ts stray the lead already removed.
 - The light-mode hero also prints a soft pink/lavender radial glow behind the phone mockup (same retired family, softer severity in light).
 - This is wave-5 dispatch material (a dedicated lane; it touches `styles/landing/r369.css` + section sheets only — no overlap with the running agents).
+
+## Lead visual review — 2026-12-07 (fifth pass, post-agent-A T2 frames)
+
+Measured from agent A's delivered hero frames (`~/ulara-evidence/r397/shots/`):
+
+- **F-4-STILL-OPEN (assignment gap, not A's fault):** beat 4 (جبل التصحيح) still prints the two-dot smiley face on a tombstone-shaped body and the white stacks keep soft gray drop shadows. Beat 4 was never in A's assigned set (3/5/6/8–10/12–15/17–21) because STATE.md recorded it as already-figured — the record was wrong. F-4-crude-figure + F-4-flat-stacks remain open; dispatch in the next wave with beats explicitly named.
+- **F-15-act-panel:** on beat 15 (الافتتاح) the act body prints as a huge solid white panel holding the 20-station map, and below it a solid pale-pink demo band (مصفوفة الإتقان الجيّة) — the competing-composition problem the wave-2 close claimed solved, surviving on this beat; the pale pink is also off-family (soft pastel, not a print family). The map card should sit on the paper/ink plate grammar (ink frame, gold stations, hatch ground), and the demo band should print in the family palette.
+- **F-15-stamp-clip:** the chapter stamp's title (الافتتاح) clips under the top crop-mark frame on this beat.
+- Beat 14's summit map and beat 3's bowed desk DO read as bespoke (A's work verified positive).
