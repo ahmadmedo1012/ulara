@@ -247,6 +247,7 @@
 
 /* ── the pill: measured (12px, 0 20px, 3px, 44px tall, ink fill) ──── */
 .andrew-pill {
+  position: relative; /* the rivet layers' seat (plan §2.3-1) */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -874,11 +875,6 @@
    r398 · the micro-signatures (plan §2.3): the riveted pill and the
    word-blur reveal — the reference's two smallest fingerprints.
    ═══════════════════════════════════════════════════════════════════ */
-
-/* the pill gains a seat for its rivet layers */
-.andrew-pill {
-  position: relative;
-}
 
 /* four corner rivets — 3px dots seated 4px inside the corners, drawn
    as radial-gradient tiles so they exist at any button width, fading
