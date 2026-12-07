@@ -347,3 +347,43 @@ sweep-r2f's target-44 class (39 findings) resolved at its two sources:
   exposed pixels and print in full whenever the plate is the focus (first paint, act
   transitions, plate-only states). No ceiling, ratchet, test or assertion was touched; no
   raw CSS values added (all new values are SVG geometry/attributes inside BeatPlate).
+
+## MAIL-DOCS — P4-BRAND-MAIL-MOB email + docs slices (2026-12-07)
+- **Scope** (this lane only): `backend/src/lib/mail.ts` + its tests, and the doc slices of
+  `DESIGN.md` / `docs/design-system.md`. The email lane NEVER sent mail (no credentials —
+  provider stays the honest `none` mode); verification is render-to-file + unit tests.
+- **Email audit (4 templates — reset, bulk-import invite/temp password, verification,
+  weekly digest; the invites module sends no email of its own, the manual one-time link
+  is the surface):** every template renders through the single `renderEmailShell` —
+  `dir="rtl" lang="ar"`, nested `<table role="presentation">` 600px, inline styles only
+  (no `<style>`), Arabic-first copy, one CTA per template at `min-height/line-height 44px`,
+  exactly ONE crimson seat (the CTA). Census over the four rendered HTML files: the only
+  hexes printed are paper `#F3F1E9`, card `#EAE6DA`, ink `#121212`, crimson `#C82924`
+  (CTA fill only), gold `#AE9C74`, plus the ink-family steps `#463F35`/`#5E5649`/`#6A6157`/
+  `#D8D1C2` — each present in `tokens.css` (neutral-200/500/700 + `--text-muted`).
+- **Drift fixed in the shell (2):** (1) `GOLD_RULE` held `4px solid #C82924` while its
+  name, the docstring and the r397 canon say the engraved gold hairline `#AE9C74` — the
+  top border now prints gold; (2) the footer's site link was 12px crimson on the card
+  `#EAE6DA` = **4.43:1** (recomputed, sub-AA for small text) and a second crimson seat on
+  a surface whose signal is the CTA — now ink `#121212` underlined (**15.02:1**). No test
+  pinned either old value (checked before editing); no assertion changed.
+- **Docs audit vs `tokens.css` + `shared/design-tokens.json` (code wins):** DESIGN.md's
+  night line claimed the accent "brightens to #EA564F" — the night accent is `#E54842`
+  (fill, `#121212` labels 4.76:1) with hover `#F06B65` (dark labels 6.24:1); `#EA564F` is
+  only `--mark-star`. Fixed. The r393/r374/r376 "(current)" and r369 "still binding /
+  this section is the authority" headers were stale authority claims — marked era
+  history, historical bodies untouched. docs/design-system.md still taught the retired
+  type trio (Alexandria/IBM Plex Mono) and the royal-blue accent-ink (6.62) — now the
+  five r397 faces and `#C82924` (4.89:1 paper); the pinned "168/168" parity count became
+  the gate's structural claim (this tree is mid-flight under another lane; I measured
+  `verify-parity-export` at 199/201 on the dirty tree and refuse to pin a moving number
+  in prose). Verified as matching, left alone: light palette line, secondary 6.40:1,
+  muted 7.42:1, radius 14/20 + 9999, motion rungs + easings, learning-track hues.
+- **Measured**: backend `tsc -b --noEmit` **0** · vitest `mail` + `r359-ops-core` +
+  `scheduler-retention` + `r380-push-fanout` + `r359-routes` = **5 files / 77 tests PASS**
+  (mail alone 12/12). Evidence: `~/ulara-evidence/r397/mail/{reset-password,
+  invite-temp-password,verify-email,weekly-digest}.{html,subject.txt,text.txt}`.
+- **Honest residuals**: no live send test (no credentials, by design); the header lockup
+  `<img src="/brand/email-lockup.png">` path is pinned by unit test but the hosted asset's
+  rendering in real inboxes is untested (no inbox available); CTA contrast is paper
+  `#F3F1E9` on crimson `#C82924` = 4.89:1 (AA for the 15px/600 label, recomputed).
