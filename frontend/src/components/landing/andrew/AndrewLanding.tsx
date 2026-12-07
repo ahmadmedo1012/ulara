@@ -88,7 +88,9 @@ export default function AndrewLanding() {
 
   return (
     <div className="andrew-root" ref={rootRef} data-scrolled="false">
-      <div className="andrew-loader" data-done={loaded ? 'true' : 'false'} aria-hidden={loaded}>
+      {/* decorative boot moment: hidden from the a11y tree unconditionally —
+          the axe `region` rule fires on its un-landmarked text otherwise */}
+      <div className="andrew-loader" data-done={loaded ? 'true' : 'false'} aria-hidden="true">
         <span className="andrew-loader-mark">أُلارا</span>
         <span className="andrew-loader-rail">
           <i />
