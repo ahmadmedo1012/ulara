@@ -92,3 +92,11 @@ Measured from `~/ulara-evidence/r397/chapters/T0-390/` (current build, this sess
 - **F-mob-hold-collision**: the floating hold-ring card (متابعة الكتابة / اضغط مطولًا لأقرأ) prints over the plate's bottom edge and over the crimson band mid-frame instead of anchoring in its own clear zone; at the frame's bottom-right a clipped white circle sliver prints — same clipped-control family as the wave-2 fix, so a sibling seat survived.
 - **F-mob-copy-duplicate**: on T0 mobile the chapter caption prints twice (plate head + act body). The stamp is supposed to be the one textual voice on the plate; keep the caption in exactly one seat per width.
 - All three live in `frontend/src/components/landing/experience/**` — agent A's ownership; they join its acceptance criteria and the next wave's dispatch if A does not reach them.
+
+## Lead visual review — 2026-12-07 (fourth pass, landing dark mode, desktop 1440)
+
+Captured with `scripts/art/fidelity/capture-dark.mjs` (dark theme seeded via the zustand persist key) against the current build:
+
+- **F-dark-landing-pastels (P1, the identity-matching gap):** in dark mode the r369 landing still rides the RETIRED pastel family — `--c-lavender-bg/-deep`/`--c-sky-bg`/`--c-mint-bg` mixed into `--bg` (r369.css `--w369-pastel` seats ~:3686 and the `--w369-tint-*` band tints, dark `::before` ~:3593). The hero prints a deep indigo/violet gradient ground and indigo accent chips — the r397 night canon (HANDOFF §1: ground `#121212`, surfaces `#1D1D1D`→`#2C2C2E`, accents crimson `#E54842`/`#F06B65`, gold hairlines only) is nowhere on the page. The night SCENE band itself (r369 deliberate indigo night) is a separate, recorded design; the DEFECT is the rest of the dark landing inheriting retired-family pastels. Scope: re-seat the r369 dark seats onto the night canon (charcoal grounds, crimson/gold accents, ink-on-charcoal chips). Same family as the `#1E1A3C` mail.ts stray the lead already removed.
+- The light-mode hero also prints a soft pink/lavender radial glow behind the phone mockup (same retired family, softer severity in light).
+- This is wave-5 dispatch material (a dedicated lane; it touches `styles/landing/r369.css` + section sheets only — no overlap with the running agents).
