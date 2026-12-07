@@ -17,9 +17,19 @@ import RivetedLabel from './Riveted';
 import WordBlurText from './WordBlur';
 import '../../../styles/andrew/split.css';
 
-type Figure = { num: string; label: string; caption: string; kind: 'paper' | 'night' | 'olive' };
+type Figure = {
+  num: string;
+  label: string;
+  caption: string;
+  kind: 'paper' | 'night' | 'olive' | 'photo';
+  img?: string;
+};
 type Row = {
   flip: boolean;
+  /** full-bleed photographic backdrop behind the whole row (plan §4.1) */
+  photo?: string;
+  /** the glass register the row's figures take over their photo */
+  glass?: 'day' | 'night';
   eyebrow: string;
   title: string;
   body: string;
@@ -30,33 +40,37 @@ type Row = {
 const ROWS: Row[] = [
   {
     flip: false,
+    photo: '/experience/media/campus-quad-fairway.webp',
+    glass: 'day',
     eyebrow: 'الحياة الجامعية',
-    title: 'كل ساعتك في الحرم تعود عليك بقيمة',
+    title: 'اكسب الإتقان أينما تعلّمت',
     body: 'الحضور، التسليم، والمشاركة في الأنشطة تتحوّل تلقائيًا إلى نقاط إتقان — والنقاط تُصرف في مزايا الحرم نفسه، دون خطوة إضافية واحدة منك.',
     cta: { label: 'تصفّح الكليات', to: '/colleges' },
     figures: [
       {
         num: '01',
-        label: 'الكليات',
-        caption: 'جامعتك كما هي فعلًا: كلياتها، خططها الدراسية، ومقرراتها المعروضة قبل أن تختار.',
+        label: 'وثّق محطاتك',
+        caption: 'عشرون محطة إتقان — من القراءة والتلخيص حتى البرهان والتخرّج.',
         kind: 'paper',
       },
       {
         num: '02',
-        label: 'المحاضرات',
-        caption: 'جدولك وقاعاتك تُفتح عبر بطاقتك الرقمية قبل أن تصل — والحضور يُحتسب لصالحك.',
+        label: 'أدِ اختباراتك',
+        caption: 'تغذية راجعة فورية وشفافية كاملة في الدرجات.',
         kind: 'night',
       },
       {
         num: '03',
-        label: 'الحرم',
-        caption: 'مكتبة ومختبر وسكن ونوادٍ — أرض واحدة تتحدّث مع خطوتك.',
+        label: 'اقضِ وقتك بالعلم',
+        caption: 'لا مجموعات عشوائية ولا ملفات ضائعة — أرض واحدة تتحدّث مع خطوتك.',
         kind: 'olive',
       },
     ],
   },
   {
     flip: true,
+    photo: '/experience/media/library-corridor-dark.webp',
+    glass: 'night',
     eyebrow: 'التبادل والزيارات الدولية',
     title: 'دراستك لا تتوقف عند حدود الحرم',
     body: 'فرص التبادل والزيارات الأكاديمية تُفتح لصاحب المسار الأنشط، وما يُقضى منها يعود فصلًا معتمدًا يُسجّل في ملفّك مباشرة.',
@@ -66,7 +80,7 @@ const ROWS: Row[] = [
         num: '01',
         label: 'التبادل الدولي',
         caption: 'فصل كامل في جامعة شريكة، بنقاط تُحتسب عندك كما لو كنت في قاعتك.',
-        kind: 'night',
+        kind: 'paper',
       },
       {
         num: '02',
@@ -78,7 +92,7 @@ const ROWS: Row[] = [
         num: '03',
         label: 'منح السفر',
         caption: 'نقاط إتقانك تتحوّل إلى تذاكر وإقامة دراسية موسّعة.',
-        kind: 'paper',
+        kind: 'night',
       },
     ],
   },
@@ -88,6 +102,7 @@ const KIND_CLASS: Record<Figure['kind'], string> = {
   paper: 'andrew-splitband-card--paper',
   night: 'andrew-splitband-card--night',
   olive: 'andrew-splitband-card--olive',
+  photo: 'andrew-splitband-card--photo',
 };
 
 export default function SplitBand() {
@@ -99,7 +114,14 @@ export default function SplitBand() {
     <section ref={rootRef} id="life" className="andrew-splitband" aria-label="الحياة الجامعية والتبادل الدولي">
       <div className="andrew-shell">
         {ROWS.map((row) => (
-          <div className="andrew-splitband-row" data-flip={row.flip ? 'true' : 'false'} key={row.eyebrow}>
+          <div
+            className="andrew-splitband-row"
+            data-flip={row.flip ? 'true' : 'false'}
+            data-glass={row.glass ?? 'none'}
+            data-andrew-dark={row.glass === 'night' ? 'true' : 'false'}
+            style={{ ['--row-photo' as string]: row.photo ? `url(${row.photo})` : undefined }}
+            key={row.eyebrow}
+          >
             <div className="andrew-splitband-copy">
               <p className="andrew-eyebrow andrew-reveal">{row.eyebrow}</p>
               <WordBlurText as="h2" className="andrew-h2" text={row.title} from={120} />
