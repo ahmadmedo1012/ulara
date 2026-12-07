@@ -100,3 +100,11 @@ Old identity archived: `stars` + `archive/stars-2026-12-07` = `30287a26`
   can sit under the sticky band and a pointer click reported "outside of the
   viewport" even with `force` (the harness proves the chapter paints, not the
   pointer path). 72/72 screenshots still pass every check.
+
+## Production (verified live, this wave)
+- `main` = `0d2fefeb` (wave-2 fix) on top of `1fb07e3e` (wave 2); rollback tag
+  `pre-wave-2` = `129afb63` (the previous live build), pushed. No force-push.
+- Vercel served the new entry `assets/index-Dh_jWggJ.js`.
+- Harness on the production origin: desktop 93.4 % differing / 37 clusters,
+  mobile 33.9 % / 34 clusters, **all three hit targets true on both viewports**
+  (register, start, auth), zero page errors, `ok: true` — desktop and mobile.
