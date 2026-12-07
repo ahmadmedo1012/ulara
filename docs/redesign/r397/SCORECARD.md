@@ -50,3 +50,16 @@
 | `r383-check-target` (يبسّط :5173) | 2/2 ناجحة على معاينة :5173 صارمة من نفس الـ dist (بلا rebuild — `--bypass-lock` بسبب قفل مشروع vite ضد عملية :4318) | e2e-p5-battery.log |
 | Lighthouse smoke :4318 (chromeFlags = lighthouserc.json، تشغيل واحد لكل صيغة) | **desktop: P 1.00 · A11y 1.00 · BP 1.00 · SEO 1.00** (FCP 0.2s · LCP 0.2s · TBT 60ms · CLS 0.016 · SI 1.0s · TTI 0.7s) · **mobile: P 0.85 · A11y 1.00 · BP 1.00 · SEO 1.00** (FCP 0.6s · LCP 0.6s · TBT 380ms · CLS 0.141 · SI 2.4s · TTI 3.7s) | lighthouse/p5-{desktop,mobile}.json (~/ulara-evidence/r397/) |
 | ملاحظة LH | تشغيل واحد لكل صيغة (ليس 3 كما في CI) على أصل محلي بدون قاعدة بيانات؛ CLS الموبايل 0.141 أعلى من عتبة CI (median عبر 3 تشغيلات على أصل الإنتاج) — بيانات للقيادة، لا إصلاح من هذا المسار | — |
+
+## الموجة 7 — تجسيد التغطية + تدقيق المسارات بلا جلسة (2026-12-07, lane P7-MEASURE @ `78aaa324`)
+
+قياسات على المعاينة الدائمة :4318 (dist موجة 6 — بلا rebuild):
+
+| القياس | القيمة (مقيسة) | المصدر |
+|---|---|---|
+| COVERAGE مُجسَّد | **158 مسارًا = 112 مُقاس (e2e) · 19 سليم (sweep) · 16 TODO · 11 تحويل** — عائلات: student 37 · teacher 21 · institution 21 · general 39 · owner 14 · admin 12 · quality 10 · auth 4؛ صفر صفوف يتيمة | p7-coverage/extract.json |
+| sweep عام (بلا جلسة، أداة r376) | **448 خلية (32 مسارًا guest × 7 عروض × ثيمين): P0 0 · P1 0 · P2 124** (bounced 70 = خلايا `/vision` `/competitions` `/document` المحمية ترتد إلى `/auth` · crowded 40 · fonts 14) | p7-unauthed/sweep-public-4318.json |
+| تدقيق بلا جلسة (مسبار خفيف، 10 مسارات عامة) | **60 خلية (390/768/1440 × فاتح/داكن): P0 0 · P1 1** — الـ P1 بيئي (`/colleges`: 502 على `/api/v1/colleges` لأن المعاينة بلا خلفية؛ الصفحة تتحمّل الرشاقة)؛ 3 مسارات تصير فعلًا بلا جلسة (`/` `/capabilities` `/colleges`)، 7 ترتد إلى `/auth` (سلوك الحماية الصحيح) | p7-unauthed/probe-unauthed.json |
+| دخان المسارات الديناميكية (أداة r376، نقل وهمي مُوثَّق) | **48 خلية (6 مسارات عبر العائلات): P0 0 · P1 0 · صفر ارتداد**، كلٌّ يصيّر غلافه (h1 حقيقي)؛ ملاحظة: `/owner/institutions/:slug` يحلّ الـ slug الوهمي إلى حالة «غير موجود» | p7-dynamic/sweep-dynamic-4318.json |
+
+القيود الصادقة: الأداة r376 تجلس المسارات المشتركة (`/settings` `/achievements` `/community` `/training`) كـ STUDENT موثّق — التدقيق بلا جلسة لها هو المسبار الخفيف أعلاه؛ جولة sweep كاملة (authed) لم تُعاد هذه الموجة (أحدث مصفوفة كاملة r2f 2026-12-06) — بذور «سليم» تعتمدها مؤرَّخة.
