@@ -61,6 +61,11 @@ export default function AndrewLanding() {
      light/dark toggle. data-andrew-dark on the hero flips the fixed
      chrome through the same scroll walk that serves the bands. */
   const [night, setNight] = useState(false);
+  /* the silky scroll (plan §6: Lenis + GSAP): the reference's grammar is
+     a smoothed window scroll — reduced motion keeps the native one. The
+     instance sits in a ref so the MENU's scroll lock and the anchor
+     interception can reach it without re-wiring effects. */
+  const lenisRef = useRef<import('lenis').default | null>(null);
 
   /* the loader holds one beat, then the ground is the page */
   useEffect(() => {
@@ -120,12 +125,71 @@ export default function AndrewLanding() {
      the bands keep their own scoped init for their subtree */
   useEffect(() => initAndrewReveal(rootRef.current), []);
 
+  /* the silk under the scroll: Lenis drives the window, GSAP's ticker
+     drives Lenis (the documented pairing), and anchor doors ride the
+     same smoothing so the dock and the MENU land on the same easing */
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let disposed = false;
+    let teardown: (() => void) | undefined;
+
+    (async () => {
+      try {
+        const Lenis = (await import('lenis')).default;
+        const { gsap } = await import('gsap');
+        const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+        if (disposed) return;
+        gsap.registerPlugin(ScrollTrigger);
+        const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+        lenisRef.current = lenis;
+        lenis.on('scroll', ScrollTrigger.update);
+        const raf = (time: number) => lenis.raf(time * 1000);
+        gsap.ticker.add(raf);
+        gsap.ticker.lagSmoothing(0);
+        teardown = () => {
+          gsap.ticker.remove(raf);
+          lenis.destroy();
+          lenisRef.current = null;
+        };
+      } catch {
+        /* the native scroll is the honest fallback */
+      }
+    })();
+
+    return () => {
+      disposed = true;
+      teardown?.();
+    };
+  }, []);
+
+  /* anchor doors: the dock, the MENU and the hero's more-link all glide
+     on Lenis instead of the browser's instant jump */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest?.('a[href^="#"]');
+      if (!a) return;
+      const id = a.getAttribute('href')!.slice(1);
+      const el = document.getElementById(id);
+      if (!el) return;
+      e.preventDefault();
+      const lenis = lenisRef.current;
+      if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.2 });
+      else el.scrollIntoView({ behavior: 'smooth' });
+      history.replaceState(null, '', `#${id}`);
+    };
+    root.addEventListener('click', onClick);
+    return () => root.removeEventListener('click', onClick);
+  }, []);
+
   /* the MENU owns the scroll while open; Escape hands it back, and the
      opener regains focus — the keyboard user is never stranded inside a
      closed menu (the r170d/r188 contract, carried to the sheet) */
   useEffect(() => {
     if (!menuOpen) return undefined;
     acquireScrollLock('andrew-menu');
+    lenisRef.current?.stop();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenuOpen(false);
     };
@@ -133,6 +197,7 @@ export default function AndrewLanding() {
     firstMenuLinkRef.current?.focus();
     return () => {
       releaseScrollLock('andrew-menu');
+      lenisRef.current?.start();
       document.removeEventListener('keydown', onKey);
       if (menuBtnRef.current?.isConnected) menuBtnRef.current.focus();
     };
