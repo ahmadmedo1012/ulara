@@ -418,3 +418,79 @@ sweep-r2f's target-44 class (39 findings) resolved at its two sources:
 - Symptom: `?seed=&t=` freeze test failed 3/3 with retries locally — two loads of the same seed hashed differently.
 - Diagnosis by measurement: the differing pixels (10409 of 1,137,600) sit in the chapter stamp + cropped ghost-word seats; after ONE font-cache warm load, two freezes are byte-identical (0 px differ, probe pair in `~/ulara-evidence/r397/A/t2-freeze-load*.png` vs `/tmp/probe-*.png`). Cause: the display faces ride `font-display: optional` — a cold context may legally paint the metric fallback, a warm context the real face. The browser font cache is environment state, not the engine's determinism contract.
 - Fix: the harness takes one unhashed warm load (`goto` + `fonts.ready`) before the two hashed loads. The determinism assertion itself (two loads byte-equal; per-chapter frames differ) is UNTOUCHED. Belt re-measured: 3/3 PASS.
+
+## F-DARK-LANDING-PASTELS — the r369 dark landing re-seated on the r397 night canon (2026-12-07, wave 5)
+- **Scope (this lane only)**: `frontend/src/styles/landing/r369.css` dark-mode seats.
+  Light-mode pastel seats are r369's own daylight design and are untouched; the
+  `.w369-band[data-scene='night']` indigo finale and the `.w369-cta[data-scene='night']`
+  ground are the separately recorded night-scene design and are untouched (the tint
+  remap explicitly excludes `:not([data-scene='night'])` so the night band's own
+  chips keep today's resolution in both themes).
+- **Method**: enumerated every r369.css seat that references the retired pastel family
+  (`--c-lavender/-sky/-mint/-peach/-sand/-rose/-yellow-*`) and classified each by what
+  it prints under `[data-theme='dark']` (dark pastel values: lavender-bg `#2A2350`,
+  lavender-ink `#B49BF5`, lavender-deep `#DED2FF`, sky-bg `#1D3045`, sky-ink `#63C6F8`,
+  mint-bg `#16362E`, peach-bg `#3E2320`, sand-bg `#26301C` — tokens.generated.css dark
+  block). Every dark-printing seat got a `[data-theme='dark']` companion or its
+  existing dark-only rule was re-voiced; every new value is a canon token or a
+  color-mix remix of one (ground `#121212` = `--bg`, surfaces `#1D1D1D/#252525/#2C2C2E`
+  = `--surface/-2/-3`, accent `#E54842` = `--accent`, accent text `#F06B65` =
+  `--accent-ink`, gold `#AE9C74` = `--gold`, gold-ink `#E0CFA6` = `--gold-ink`).
+- **Seat table (old dark print → new dark print)**:
+  | seat | before (dark) | after (dark) |
+  |---|---|---|
+  | `.w369::before` fixed air, 2nd radial | lavender-ink `#B49BF5` 12% | accent `#E54842` 9% (crimson breath; gold wash kept) |
+  | `.w369-hero::before` hero ground | peach-bg `#3E2320` radial + lavender-bg `#2A2350` 80% fade = the indigo hero ground | gold `#AE9C74` 14% radial + fade to surface `#1D1D1D` 55% |
+  | `.w369-fact-no` index plate | lavender-bg `#2A2350` 72% | surface-2 `#252525` 72% (gold-ink numeral kept) |
+  | `.w369-phone-ico` wells ×3 tones | `#2A2350`/`#1D3045`/`#3B2320` grounds with `#DED2FF`/`#B9E4FC`/`#FFD0C9` inks | surface-2 ground; accent-ink `#F06B65` icons, sky tone → gold-ink `#E0CFA6` |
+  | `.w369-phone-bar i` ramp | accent → lavender-ink `#B49BF5` | accent `#E54842` → accent-ink `#F06B65` |
+  | `.w369-band[data-tint]` remap (chips `.w369-band-num`, `.w369-source-ico`*, band glows, pinned-scene washes) | pastel bg/deep per family | tint-bg → surface-2 80% into bg; tint-deep → gold `#AE9C74` |
+  | `[data-theme='dark'] .w369-band::before` (1927 seat) | tint-deep pastel radial 38% | resolves gold via the remap (rule untouched) |
+  | dark band ground (::before, ~3593) | tint-deep pastel radial 30% + tint-deep 22%/12% ramp | gold radial 30% + surface-2 65%→surface 45% charcoal ramp |
+  | dark band-head glow (~3634) | tint-deep pastel radial 30% | gold radial 30% |
+  | dark closing pastels (handoff/show/principles/roles, ~3686) | lavender-deep `#DED2FF` 12% violet wash ×4 | per-section charcoal ramp: surface 55% / surface-2 45% / surface-3 40% / surface 40% |
+  | `.w369-progress-bar i` ×3 tones | lavender-ink `#B49BF5`/mint-ink `#97F3AD`/peach-ink `#FF9B7C` | gold `#AE9C74` (uniform) |
+  | `.w369-badge-svg` tiers sky/violet | sky-ink `#63C6F8` / lavender-ink `#B49BF5` | accent-ink `#F06B65` / gold-ink `#E0CFA6` |
+  | `.w369-track` ×4 tones | `#1D3045`/`#16362E`/`#3A2F1A`/`#26301C` | surface `#1D1D1D` |
+  \* `.w369-source-ico` has no TSX consumer (dead rule; grep over `frontend/src` — 0
+  hits); it rides the remap for free if it ever revives.
+- **Measured contrast (WCAG relative luminance, dark seats)**: band-num gold on the
+  charcoal chip `rgb(33,33,33)` **5.99:1** (was pastel-deep text on pastel-bg chips);
+  gold on ground `6.96:1`; fact-no gold-ink on plate **10.59:1**; phone-ico accent-ink
+  on surface-2 **5.11:1** / gold-ink **9.96:1** (icons ≥3:1); body `#F3F1E9` on the
+  deepest closing wash **15.06:1**; accent-ink on ground **6.24:1**; gold on
+  `#2C2C2E` **5.18:1**. All ≥4.5:1.
+- **Probe**: a computed-style scan of `/` dark @1440 for every rgb triplet in
+  background-image/-color/color/border/box-shadow/fill/stroke found **0** blue-dominant
+  (retired violet/indigo/sky-family) prints after the re-seat (1 before: the sky-tone
+  phone well — fixed by adding the tone-specific dark companions; the base dark
+  companion lost the (0,3,0) vs (0,2,0) specificity race).
+- **Axe (color-contrast, axe-core via the r376 tmp-axe2 pattern, built app on :4318)**:
+  `/` dark **0 nodes** @1440×900 and **0 nodes** @390×844.
+- **Verification**: `tsc -b --noEmit` **0** · `npx vite build` **0** (run twice — once
+  for the verification build, once after the probe caught the phone-ico specificity
+  miss; dist carries the fix) · vitest on the 62 `w369|landing|r369` unit files **865
+  passed / 5 failed — all 5 pre-existing at HEAD without this change** (r177 LICENSE
+  line, r183 bundle-ceiling pin, r324 type rungs in `landing/experience.css` — other
+  lanes' surfaces, re-measured with this diff stashed) · stylelint r369.css **0 errors**
+  (45 warnings vs 44 before — +1 informational `no-descending-specificity`-family
+  warning, tracked-not-enforced; ratchet untouched) · check-colors --strict /
+  check-raw-css --strict / check-icons / check-motion-tokens / tokens:check **PASS**.
+  NOTE the stylelint-gate ratchet is RED on this tree independent of this lane:
+  `stylelintErrors 6 > baseline 0` all in `landing/experience.css` (943/944 duplicate
+  properties, 1375/1659/1698/1701 duplicate selectors) and `rawZIndex 61 > 53` — both
+  reproduce with this diff stashed; they predate this lane and belong to whoever owns
+  that sheet. NOT fixed here (never lower a ratchet; not my file).
+- **Evidence**: `~/ulara-evidence/r397/dark/` — `landing-{desktop,mobile}-before{,-full}.png`
+  (old dist, indigo hero ground, pastel wells, lavender ramp), `landing-{desktop,mobile}-after{,-full}.png`
+  (charcoal grounds, gold hairline glows, crimson/gold chips), the lead's committed
+  `t0-*` run preserved under `dark/before/`, fresh `t0-*-after.png` (its rail-dot
+  clicks found 0 buttons — the harness prints the entry frame only; the dark landing
+  evidence above is this lane's acceptance). Zero-trace clean: no retired reference
+  name written anywhere.
+- **Honest residuals**: (1) the light-mode soft lavender radial behind the phone mockup
+  is the `.w369-hero::before` peach/lavender wash — a light seat, left as designed
+  (only its dark companion was added); (2) `.w369-band[data-scene='night']` still
+  resolves dark sand-family chips in dark mode (pre-existing, night scene untouched);
+  (3) the `.w369-band-num` fallback (`var(--accent-soft)`/`var(--accent)`) is already
+  canon in dark — untouched.
