@@ -74,3 +74,12 @@ Measured from `~/ulara-evidence/r397/shots/hero-23-1440x900.png` and `hero-7-144
 - **F-23-overlay**: the monumental wordmark on beat 24 clips at the plate's right edge and the CTA row (ابدأ دراستك / لي حساب / تطعيل الدليل الكامل) prints on top of the plate art. The frame must keep controls and the mark inside the plate's composition bounds or on their own band.
 - **F-8-empty**: beat 8's plate reads as a near-empty crimson card (four tag pills + title, dead field below). Its bespoke figure pose (agent A scope) must fill the field; if the pose alone does not, add hatch/halftone texture per the BeatPlate system.
 - These are queued for the next recruitment round; do not self-assign from this file — the lead dispatches.
+
+## Lead visual review — 2026-12-07 (second pass, T2 chapters 4 and 9)
+
+Measured from `~/ulara-evidence/r397/chapters/T2-1440/`:
+
+- **F-4-crude-figure**: beat 4's figure is a plain white tombstone-shaped body with a two-dot smiley face — reads as a placeholder, not the engraved/carved printmaking figure language. Needs the bespoke pose treatment (agent A scope) with hatch shading and crimson misregistration, no soft gray drop shadows.
+- **F-4-flat-stacks**: the correction stacks are white parallelograms with soft gray drop shadows — shadows are off-identity (printmaking is flat ink on paper). Replace with hatch/halftone fills and offset ink lines.
+- **F-9-empty-frames**: beat 9's three frames print as empty gray outlines — placeholder-grade. Each frame needs its own printmaking content (seal, hatch texture, ghost glyph) or a composed scene; the pink thread line is barely visible and should carry ink weight.
+- Both beats are in agent A's assigned set (3/5/6/8–10/12–15/17–21); these rows are acceptance criteria for its report, not new dispatches.
