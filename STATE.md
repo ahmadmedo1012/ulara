@@ -28,7 +28,9 @@ Old identity archived: `stars` + `archive/stars-2026-12-07` = `30287a26`
   screens). Acceptable reading order, not yet art-directed.
 - Beats 3/5/6/8–10/12–15/17–21 have archetypes but no bespoke figure poses.
 - W3 app-wide rollout, W4 brand channels, W5 polish loop from brief Part 7.
-- Live production deploy verification of `395da2e7` still owed.
+- Live production verified: `https://ulara.vercel.app` served the new build
+  (`index-BLD79hrQ.js`) — 98.0 %/39 clusters desktop, 96.9 %/33 mobile, all
+  three hit targets true, 0 page errors (harness on the production origin).
 
 ## Evidence
 - `~/ulara-evidence/r397/gallery/index.html`
