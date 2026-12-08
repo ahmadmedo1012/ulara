@@ -1,46 +1,24 @@
 /**
- * mk-ill piece: offline — «لا اتصال»
+ * mk-ill piece: offline — «غير متصل»
  *
- * The cloud is fine; the path beneath it is not — two dotted segments
- * end short of each other, and one small dot never made it across.
- * No slash, no crossed symbols — the interruption itself tells it.
- *
- * Family: r313 two-tone — ink + paper; the cloud's status orb reads
- * as quiet ink (the tinted orb retired with the soft-tint family).
- * No text. RTL: mirror-symmetric.
+ * world/2 flat-shape scene: the cloud with a severed link — the line is cut, the cloud stays calm.
+ * Original ULARA art — bold flat shapes in the decorative --w-shape-*
+ * palette with ink details. Decorative (aria-hidden via the shell);
+ * centred composition, direction-neutral.
  */
-import { dotted, ILL_PAPER, ILL_STROKE, IllSvg } from './shell';
+import { IllSvg, SKY, SHAPE_INK, PAPER, PEACH } from './worldIll';
 
 export default function Offline() {
   return (
     <IllSvg>
-      {/* the cloud — pill body + two crown bumps, one union outline */}
-      <path
-        d="M 68 116 A 12 12 0 0 1 68 92 L 73.5 92 A 16 16 0 0 1 95.9 69.4 A 20 20 0 1 1 128.3 92 L 132 92 A 12 12 0 0 1 132 116 Z"
-        fill={ILL_PAPER}
-        stroke={ILL_STROKE}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      {/* the resting status orb, in the cloud's body */}
-      <circle cx="100" cy="104" r="7" fill={ILL_STROKE} fillOpacity="0.3" />
-      {/* the interrupted path */}
-      <line
-        x1="70"
-        y1="140"
-        x2="92"
-        y2="140"
-        {...dotted(ILL_STROKE, '0.5')}
-      />
-      <line
-        x1="108"
-        y1="140"
-        x2="130"
-        y2="140"
-        {...dotted(ILL_STROKE, '0.5')}
-      />
-      {/* the packet that didn't make it */}
-      <circle cx="100" cy="148" r="2.5" fill={ILL_STROKE} fillOpacity="0.4" />
+      {/* the cloud */}
+      <path d="M66 108a26 26 0 0 1 6-51 30 30 0 0 1 56-8 24 24 0 0 1 8 46Z" fill={SKY} />
+      {/* the severed link */}
+      <path d="M74 126c10 0 10-14 20-14s10 14 20 14" fill="none" stroke={SHAPE_INK} strokeWidth="6" strokeLinecap="round" />
+      {/* the break */}
+      <rect x="92" y="108" width="6" height="10" rx="3" fill={PEACH} />
+      {/* the plug end falling */}
+      <circle cx="100" cy="164" r="7" fill={PAPER} stroke={SHAPE_INK} strokeWidth="3" />
     </IllSvg>
   );
 }

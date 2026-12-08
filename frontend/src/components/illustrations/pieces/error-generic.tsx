@@ -1,12 +1,27 @@
 /**
  * mk-ill piece: error-generic — «حدث خطأ»
  *
- * r397-B: the engraved ink plate — the professor searching under the
- * lamp (procedural, seed 20261206; decorative, CLS-safe 400×260).
- * Direction-neutral centred composition.
+ * world/2 flat-shape scene: a sheet with a torn corner and a dot burst — something interrupted the page.
+ * Original ULARA art — bold flat shapes in the decorative --w-shape-*
+ * palette with ink details. Decorative (aria-hidden via the shell);
+ * centred composition, direction-neutral.
  */
-import { InkPlate } from '../ink/InkPlate';
+import { IllSvg, PAPER, DANGER, SHAPE_INK, SUN } from './worldIll';
 
 export default function ErrorGeneric() {
-  return <InkPlate plate="error-generic" />;
+  return (
+    <IllSvg>
+      {/* the sheet with the torn corner */}
+      <path d="M56 48h72a12 12 0 0 1 12 12v84a12 12 0 0 1-12 12H56a12 12 0 0 1-12-12V60a12 12 0 0 1 12-12Z" fill={PAPER} stroke={SHAPE_INK} strokeWidth="2.5" />
+      <path d="M128 48l14 16-8 4-6 12-8-10-4 10-8-16Z" fill={DANGER} opacity="0.85" />
+      {/* the interrupted lines */}
+      <rect x="62" y="80" width="44" height="8" rx="4" fill={SHAPE_INK} opacity="0.25" />
+      <rect x="62" y="98" width="60" height="8" rx="4" fill={SHAPE_INK} opacity="0.25" />
+      <rect x="62" y="116" width="30" height="8" rx="4" fill={SHAPE_INK} opacity="0.25" />
+      {/* the dot burst */}
+      <circle cx="150" cy="66" r="6" fill={DANGER} />
+      <circle cx="162" cy="84" r="3.5" fill={SUN} />
+      <circle cx="146" cy="96" r="2.5" fill={SHAPE_INK} />
+    </IllSvg>
+  );
 }

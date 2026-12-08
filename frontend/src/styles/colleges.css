@@ -1461,3 +1461,10 @@ a.comp-card {
   margin-block: calc(var(--sp-1) - var(--sp-3));
   box-sizing: border-box;
 }
+
+
+/* ═══ world/2 (P7) — the guest hero display seats breathe: tight 1.2
+   leading clips Reem Kufi ascenders/shadda at phone widths (census +
+   fresh-eyes round B). Generous leading, balanced wrap, no clipping. */
+.guest-cta-title { line-height: 1.45; }
+.college-hero-name { line-height: 1.45; }

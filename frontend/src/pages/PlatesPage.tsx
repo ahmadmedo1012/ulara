@@ -45,6 +45,7 @@ import '../styles/plates.css';
  * so they wear the shipped identity sheet too (flat cards, crisp focus
  * hairline) — scoped to .plates-root inside the sheet. */
 import '../styles/shell/r397-identity.css';
+import WorldPlatesGallery from '../components/landing/world/WorldPlatesGallery';
 
 /* the r359 art library — rendered straight from the family registries
  * (the stage keeps ONE chunk: the per-key lazy chunks are the
@@ -68,6 +69,10 @@ function PlatesPage(): React.JSX.Element {
     <>
     <main className="plates-root">
     <h1 className="sr-only">لوحات المنتج ومكتبة الرسوم</h1>
+    {/* world/2 (T2.3): the WORLD gallery rides ABOVE the legacy r359
+        capture stage — the render-plates pipeline targets [data-plate]
+        nodes and is untouched. */}
+    <WorldPlatesGallery />
       <PlateScene id="student-dashboard" title="لوحة الطالب">
         <FragmentDashboard />
       </PlateScene>

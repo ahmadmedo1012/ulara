@@ -1,0 +1,92 @@
+/* ════════════════════════════════════════════════════════════════════
+   world-auth.css — lane 2 (world/2) auth surface fixes, loaded AFTER
+   r397-app.css by AuthPage/RegisterPage so the order is deterministic
+   inside the auth chunk. WORLD CONTRACT tokens only.
+   ════════════════════════════════════════════════════════════════════ */
+@import '../tokens/world-contract.css';
+
+/* the desktop auth split: form column + demo column, no overlap —
+   the T5 wrapper is the real width seat (r397 caps it at sp-15×5). */
+.p369 .p369-t5:has(.auth-demo-hint) { max-inline-size: 1280px; }
+.p369 .auth-card:has(.auth-demo-hint) { max-inline-size: 820px; }
+.p369 .auth-card:has(.auth-demo-hint) .auth-form {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+}
+
+/* the test-account table: ONE row per line at full width — the emails
+   read horizontally, never stacked letter-by-letter */
+.p369 .auth-card:has(.auth-demo-hint) .auth-demo-table,
+.auth-demo-table {
+  grid-template-columns: 1fr;
+}
+.auth-demo-row .auth-demo-row-job { flex: 1 1 auto; }
+.auth-demo-row .auth-demo-row-creds {
+  flex: 1 1 100%;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: baseline;
+}
+.auth-demo-cred {
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: nowrap;
+  max-inline-size: 100%;
+  font-size: clamp(11px, 0.9vw, 13px);
+}
+.auth-demo-row { min-inline-size: 0; }
+.auth-demo-row-job { font-size: 13px; }
+
+/* the world touch/legibility layer */
+.auth-input { border-radius: var(--w-r-md); }
+.auth-input:focus-visible {
+  outline: none;
+  border-color: var(--w-royal);
+  box-shadow: var(--w-ring);
+}
+.auth-input-wrap.has-toggle .auth-input { padding-inline-end: 56px; }
+.auth-input-wrap.has-toggle .auth-input-toggle { inset-inline-end: 6px; }
+.auth-field-error { color: var(--w-danger); }
+.auth-form-title { line-height: 1.5; }
+
+/* the illustrated side panel (desktop only) */
+.w2-auth-panel { display: none; }
+@media (min-width: 1280px) {
+  /* deterministic grid: panel track + card track (RTL: panel = start) */
+  .w369 .auth-center {
+    display: grid;
+    grid-template-columns: 380px minmax(680px, 820px);
+    justify-content: center;
+    align-items: center;
+    gap: clamp(40px, 5vw, 88px);
+    padding-inline: clamp(24px, 4vw, 64px);
+  }
+  .w2-auth-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s5);
+    max-inline-size: 420px;
+  }
+  .w2-auth-panel-art { inline-size: 100%; }
+  .w2-auth-panel-svg { inline-size: 100%; block-size: auto; display: block; }
+  .w2-auth-panel-brand {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    color: var(--w-ink);
+  }
+  .w2-auth-panel-brand i { font-style: normal; color: var(--w-amber); }
+  .w2-auth-panel-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--w-s4); }
+  .w2-auth-panel-list li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s1);
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-lg);
+    box-shadow: var(--w-shadow-1);
+    padding: var(--w-s4) var(--w-s5);
+  }
+  .w2-auth-panel-list b { font-family: var(--font-display); font-weight: 600; color: var(--w-ink); }
+  .w2-auth-panel-list span { color: var(--w-ink-2); font-size: var(--fs-caption, 0.8125rem); line-height: 1.7; }
+}

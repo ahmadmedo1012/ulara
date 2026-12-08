@@ -167,8 +167,9 @@ function renderLanding() {
 describe('r170d → r188 → r398 — landing MENU keyboard contract (Escape + aria-expanded)', () => {
   it('opens with aria-expanded=true, carries the five section doors, Escape closes, aria-expanded=false and focus returns to the opener', () => {
     // r188 retired the megamenu; r369 carried the contract on the mobile
-    // burger; r398 wave 4 carries it on the MENU sheet (sections-only —
-    // the auth doors stay in the header pills, see landing-funnel).
+    // burger; the world rebuild carries it on the MENU sheet
+    // (sections-only — the auth doors stay in the header pills, see
+    // landing-funnel).
     renderLanding();
     const trigger = screen.getByRole('button', { name: 'القائمة' });
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
@@ -177,11 +178,11 @@ describe('r170d → r188 → r398 — landing MENU keyboard contract (Escape + a
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
 
     // the sheet's five section doors — the destinations are the contract
-    const menu = document.querySelector('.andrew-menu') as HTMLElement;
+    const menu = document.querySelector('.w2-menu') as HTMLElement;
     expect(menu).not.toBeNull();
     const items = within(menu).getAllByRole('link');
     expect(items).toHaveLength(5);
-    for (const name of ['البداية', 'الحياة الجامعية', 'الخطوات', 'الباقات', 'الأسئلة']) {
+    for (const name of ['المنصّة', 'لماذا أُلارا', 'كيف تبدأ', 'المؤسسات', 'الأسئلة']) {
       expect(items.some((a) => (a.textContent || '').includes(name))).toBe(true);
     }
     // zero auth doors inside the sheet — the funnel never moves
