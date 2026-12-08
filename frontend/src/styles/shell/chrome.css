@@ -239,6 +239,10 @@
 .bottom-nav {
   background: var(--app-bg);
   border-block-start-color: var(--app-line);
+  /* r401 A: the ground is opaque paper — the world sheet's blur(14px)
+     glass is a vestigial no-op on an alpha-1 band (and a wasted
+     backdrop root). The dock is a solid paper band. */
+  backdrop-filter: none;
 }
 .bottom-nav-item[aria-current="page"]::before,
 .bottom-nav-item.active::before {

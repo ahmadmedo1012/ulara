@@ -98,9 +98,16 @@
       background-color var(--w-dur-fast) var(--w-ease-out),
       color var(--w-dur-fast) var(--w-ease-out);
   }
-  .sidebar-nav a:hover, .sidebar-item:hover {
-    background: color-mix(in srgb, var(--w-ink) 6%, transparent);
-    color: var(--w-ink);
+  /* r401 A: the wash rides the fine-pointer guard — an unguarded
+     :hover sticks after a tap on touch devices (the r319 B1
+     pale-ghost mechanism; the wash survived the (hover: none)
+     emulation and re-created the ghost). Same guard as layout.css's
+     R319 paired-state contract. */
+  @media (hover: hover) and (pointer: fine) {
+    .sidebar-nav a:hover, .sidebar-item:hover {
+      background: color-mix(in srgb, var(--w-ink) 6%, transparent);
+      color: var(--w-ink);
+    }
   }
   .sidebar-nav a.active,
   .sidebar-nav a[aria-current='page'],
@@ -260,7 +267,10 @@
   }
   .notification-item:last-child { border-block-end: none; }
   .notification-item.unread { background: var(--w-amber-soft); }
-  .notification-item:hover { background: var(--w-paper-2); }
+  /* r401 A: same sticky-hover guard as the drawer rows. */
+  @media (hover: hover) and (pointer: fine) {
+    .notification-item:hover { background: var(--w-paper-2); }
+  }
 
   /* ═══ THEME SWITCH ═════════════════════════════════════════════ */
 

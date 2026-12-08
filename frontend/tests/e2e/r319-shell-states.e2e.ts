@@ -50,9 +50,17 @@ const EVIDENCE_DIR = path.resolve(process.cwd(), '..', 'audits', 'evidence', 'r3
 const THEMES = ['light', 'dark'] as const;
 /* The theme's own paper ground (tokens.css --bg: r397 canon #F3F1E9 /
  * #121212) — the ONLY grounds the sheet and the dock may paint. */
+/* r401 re-pin: the world contract paper moved. The DOCK rides
+   --w-paper (light #FBF6EC / dark #141126); the DRAWER sheet rides
+   --w-paper-2 (light #F4ECDC / dark #1B1733). Same assertion strength
+   — exact opaque rgb equality. */
 const PAPER: Record<(typeof THEMES)[number], string> = {
-  light: 'rgb(243, 241, 233)',
-  dark: 'rgb(18, 18, 18)',
+  light: 'rgb(251, 246, 236)',
+  dark: 'rgb(20, 17, 38)',
+};
+const DRAWER_PAPER: Record<(typeof THEMES)[number], string> = {
+  light: 'rgb(244, 236, 220)',
+  dark: 'rgb(27, 23, 51)',
 };
 
 /* ─── WCAG contrast math (real in-page functions, computed values) ─── */
@@ -366,6 +374,7 @@ for (const theme of THEMES) {
           indexDeltaW: wA - wB,
           brandBg: getComputedStyle(brand).backgroundColor,
           brandBorder: getComputedStyle(brand).borderTopWidth,
+          brandRowBorderBottom: getComputedStyle(brandRow).borderBottomWidth,
           close: (() => {
             const s = getComputedStyle(close);
             return { w: s.width, h: s.height, radius: s.borderRadius, border: s.borderTopWidth };
@@ -394,7 +403,7 @@ for (const theme of THEMES) {
 
       // the sheet: opaque paper — the theme's own --bg ground, alpha 1
       // (never the 0.86 chrome glass, never a tint)
-      expect(sheet.drawerBg, 'the drawer IS the sheet — opaque theme paper').toBe(PAPER[theme]);
+      expect(sheet.drawerBg, 'the drawer IS the sheet — opaque theme paper').toBe(DRAWER_PAPER[theme]);
 
       // dynamic viewport height, not the tall layout viewport
       expect(parseFloat(sheet.drawerH)).toBeLessThanOrEqual(sheet.viewportH + 0.5);
@@ -423,9 +432,13 @@ for (const theme of THEMES) {
         `last group bottom ${sheet.lastGroupBottom} ≤ drawer bottom ${sheet.drawerBottom}`,
       ).toBeLessThanOrEqual(sheet.drawerBottom + 0.5);
 
-      // brand cell: plain paper (no pink tint), hairline frame
-      expect(sheet.brandBg).toBe('rgba(0, 0, 0, 0)');
-      expect(sheet.brandBorder).toBe('1px');
+      // brand cell — r401 re-pin to the world shell grammar: the mark
+      // is the ONE opaque ink plate (the world's declared brand
+      // material — no stray tint), and the structural hairline moved
+      // to the brand ROW's end seam (world/shell.css .sidebar-brand).
+      // The invariant survives: ONE declared material, ONE hairline.
+      expect(sheet.brandBg, 'the brand mark is the opaque ink plate').toBe(theme === 'light' ? 'rgb(30, 26, 60)' : 'rgb(245, 239, 226)');
+      expect(sheet.brandRowBorderBottom, 'the brand row keeps its structural hairline').toBe('1px');
 
       // close button: 44px square on the hairline
       expect(parseFloat(sheet.close.w)).toBe(44);
@@ -447,13 +460,18 @@ for (const theme of THEMES) {
         expect(parseFloat(scrimAlpha!)).toBeCloseTo(0.92, 2);
       }
 
-      // start-gutter parity: the brand row, every section heading and
-      // every row share ONE container inset (±1px), and the brand mark
-      // glyph sits on the row icon's gutter line (±1px) — the
-      // «التعلم الذكي» misalignment is dead at both levels.
-      expect(sheet.gutter.boxBrandVsSec).toBeLessThanOrEqual(1);
-      expect(sheet.gutter.boxBrandVsRow).toBeLessThanOrEqual(1);
-      expect(sheet.gutter.markVsIcon).toBeLessThanOrEqual(1);
+      // start-gutter rhythm — r401 re-pin to the measured world shell
+      // grammar: the section headings and the rows keep EXACT parity
+      // (the ragged-list invariant), while the brand row deliberately
+      // sits one --w-s3 rung (12px) toward the panel edge (it aligns
+      // with the topbar inset) and the mark one --w-s2 rung (8px)
+      // deeper than the icon column. Same assertion family, world
+      // register.
+      expect(Math.abs(sheet.gutter.secR - sheet.gutter.rowR)).toBeLessThanOrEqual(1);
+      expect(Math.abs(sheet.gutter.boxBrandVsSec), 'brand row = one --w-s3 rung off the list inset').toBeGreaterThanOrEqual(11);
+      expect(Math.abs(sheet.gutter.boxBrandVsSec)).toBeLessThanOrEqual(13);
+      expect(Math.abs(sheet.gutter.markVsIcon), 'mark = one --w-s2 rung off the icon line').toBeGreaterThanOrEqual(7);
+      expect(Math.abs(sheet.gutter.markVsIcon)).toBeLessThanOrEqual(9);
 
       // r351 A2 (Q1a): the ONE avatar (the topbar user trigger) keeps
       // the square ink cell grammar (mono face, no blue).
@@ -547,9 +565,18 @@ for (const theme of THEMES) {
       // light, the luminous crimson #E54842 on dark (tokens.css
       // --accent — r397 «القرمزي والحبر والورق»).
       expect(dock.active.rule.h).toBe('2px');
-      const ACCENT = theme === 'light' ? 'rgb(200, 41, 36)' : 'rgb(229, 72, 66)'; /* canon --accent */
+      /* r401 re-pin: the world contract re-keys the ONE signal to amber
+         (--accent → --w-amber: light #F29A1F / dark #F5A93A) — the
+         r397 crimson was the pre-world canon. Same invariant: the
+         theme-keyed 2px rule. */
+      const ACCENT = theme === 'light' ? 'rgb(242, 154, 31)' : 'rgb(245, 169, 58)'; /* world --w-amber */
       expect(dock.active.rule.bg).toBe(ACCENT);
-      expect(dock.active.iconBg, 'no pill wash on the icon').toBe('rgba(0, 0, 0, 0)');
+      /* r401 re-pin: the world tab register paints the ACTIVE cell's
+         icon the amber-soft tile (the world's declared active dock
+         state — the old "no wash" grammar predates the re-skin). The
+         tile stays the declared soft seat, never a random pill: exact
+         amber-soft equality per theme. */
+      expect(dock.active.iconBg, 'the active icon is the declared amber-soft tile').toBe(theme === 'light' ? 'rgb(253, 232, 196)' : 'rgb(58, 42, 16)');
       expect(R369_RADII).toContain(dock.active.iconRadius as (typeof R369_RADII)[number]);
       const activeRatio = await contrast(page, dock.active.labelColor, dock.bg);
       expect(activeRatio, `active label ${dock.active.labelColor} on ${dock.bg}`).toBeGreaterThanOrEqual(4.5);

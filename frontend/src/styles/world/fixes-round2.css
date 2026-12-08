@@ -75,6 +75,21 @@ small, .pf-page-meta, dd.stat-trend, .card-subtitle, .w-list-sub,
 }
 span.nav-label { color: var(--w-ink-2); }
 
+/* r401 A (the «لوحة التحكم» 1.89:1/1.42:1 a11y bug): the drawer ACTIVE
+   row is the paired ink-slab seat — the r397-identity fill-wipe paints
+   the --app-ink slab and flips the row's --_fg to --app-bg, but the
+   label span above re-declares ink-2 and the companion `.active`
+   force selectors in this file are DEAD (the row's real class is
+   `.on` + aria-current=page, never `.active`) — so the active label
+   stranded ink-2 ON the ink slab. The label rides the row's paired
+   token again: paper on ink 15.6:1 light / ink on paper in dark —
+   both ≥ AA. Same assertion family as the r319 B1 paired-state
+   contract: one token, one flip. */
+.sidebar .nav-item.on .nav-label,
+.sidebar .nav-item[aria-current='page'] .nav-label {
+  color: var(--_fg, var(--app-bg));
+}
+
 /* owner landing grammar (w369-* buttons) */
 .w369-btn-primary {
   color: var(--w-ink) !important;
