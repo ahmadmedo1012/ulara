@@ -984,26 +984,28 @@ html:has(.w2-root) { font-size: 16px; }
   font-family: var(--w2-body);
   font-size: 1.2rem;
   color: var(--w2-ink-2);
-  transition: transform var(--w-dur-base) var(--w-ease-out), background-color var(--w-dur-base) var(--w-ease-out);
+  transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy), background-color var(--w-dur-fast) var(--w-ease-out);
 }
 .w2-faq-item[data-open='true'] .w2-faq-icon {
   transform: rotate(45deg);
   background: var(--w-amber-soft);
   color: var(--w-amber-deep);
 }
-/* the answer: grid-rows animation, visibility keeps AT honest */
+/* the answer: grid-rows animation (the sanctioned non-composited
+   exception), visibility keeps AT honest — LIFE ROUND: it settles on
+   the gentle spring instead of a cubic-bezier */
 .w2-faq-a {
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
   transition:
-    grid-template-rows var(--w-dur-base) var(--w-ease-out),
+    grid-template-rows var(--life-spring-gentle-dur) var(--life-spring-gentle),
     visibility 0s linear var(--w-dur-base);
 }
 .w2-faq-item[data-open='true'] .w2-faq-a {
   grid-template-rows: 1fr;
   visibility: visible;
-  transition: grid-template-rows var(--w-dur-base) var(--w-ease-out);
+  transition: grid-template-rows var(--life-spring-gentle-dur) var(--life-spring-gentle);
 }
 .w2-faq-a-inner {
   min-block-size: 0;
@@ -1125,7 +1127,7 @@ html:has(.w2-root) { font-size: 16px; }
   text-decoration: none;
   box-shadow: 0 -6px 24px -12px color-mix(in srgb, var(--w-ink) 40%, transparent);
   transform: translateY(100%);
-  transition: transform var(--w-dur-base) var(--w-ease-out);
+  transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
 }
 .w2-root[data-past-hero='true'] .w2-sticky-cta { transform: translateY(0); }
 @media (max-width: 720px) {
@@ -1134,13 +1136,16 @@ html:has(.w2-root) { font-size: 16px; }
 
 /* ── 13 · reveal engine ────────────────────────────────────────── */
 
+/* LIFE ROUND: same grammar (data-w2-reveal → data-w2-in), REAL spring
+   physics — the gentle spring settles entrances; stagger rides the
+   contract token (48ms per step, capped by --life-stagger-max). */
 [data-w2-reveal] {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(var(--life-rise, 14px));
   transition:
-    opacity var(--w-dur-slow) var(--w-ease-out),
-    transform var(--w-dur-slow) var(--w-ease-out);
-  transition-delay: calc(var(--w2-delay, 0) * 70ms);
+    opacity var(--life-spring-gentle-dur) var(--life-spring-gentle),
+    transform var(--life-spring-gentle-dur) var(--life-spring-gentle);
+  transition-delay: calc(var(--w2-delay, 0) * var(--life-stagger, 48ms));
 }
 [data-w2-reveal][data-w2-in='true'] { opacity: 1; transform: none; }
 [data-w2-reveal][data-w2-delay='1'] { --w2-delay: 1; }

@@ -232,7 +232,7 @@ function GuestClosingBand() {
   const { pathname } = useLocation();
   const from = { from: { pathname } };
   return (
-    <section className="guest-cta-band" aria-labelledby="guest-cta-title">
+    <section className="guest-cta-band" aria-labelledby="guest-cta-title" data-w2-reveal>
       <h2 id="guest-cta-title" className="guest-cta-title">مؤسستك، كلياتك… على أُلارا</h2>
       <p className="guest-cta-note">
         انضم بمنصّة أُلارا وابنِ الهيكل الأكاديمي الذي يناسب مؤسستك — كلية، قسمًا، مقرّرًا.

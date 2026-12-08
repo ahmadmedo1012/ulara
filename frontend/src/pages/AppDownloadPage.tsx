@@ -4,6 +4,7 @@ import { useLegalMeta } from './legal/LegalSheet';
 import { apiBaseURL } from '../lib/api';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
+import AppFlowDemo from '../components/landing/world/AppFlowDemo';
 import { LegalCell, LegalSectionBar } from './legal/LegalSheet';
 import { formatNum } from '../utils/numbers';
 import { APK_RELEASE_META } from '../data/apk-release.generated';
@@ -111,8 +112,19 @@ export function AppDownloadPage() {
           )}
         />
 
+          {/* LIFE ROUND: the phone plays the real student flow in HTML/CSS
+              (rebuilt, never captured) — see AppFlowDemo. */}
+          <section aria-labelledby="app-flow">
+            <LegalSectionBar index={1} title="ماذا يجد الطالب في التطبيق؟" id="app-flow" />
+            <LegalCell>
+              <div className="w2-flow-host">
+                <AppFlowDemo />
+              </div>
+            </LegalCell>
+          </section>
+
           <section aria-labelledby="app-android">
-            <LegalSectionBar index={1} title="تنزيل أندرويد (APK) — حقائق الملف" id="app-android" />
+            <LegalSectionBar index={2} title="تنزيل أندرويد (APK) — حقائق الملف" id="app-android" />
             <LegalCell>
               <p className="lg-p">
                 أحدث بناء موقّع تلقائيًا من أحدث شيفرة — نفس الرابط دائمًا،
@@ -167,7 +179,7 @@ export function AppDownloadPage() {
           </section>
 
           <section aria-labelledby="app-install">
-            <LegalSectionBar index={2} title="خطوات التثبيت على أندرويد" id="app-install" />
+            <LegalSectionBar index={3} title="خطوات التثبيت على أندرويد" id="app-install" />
             <LegalCell>
               <ol className="lg-steps">
                 <li className="lg-step">
@@ -191,7 +203,7 @@ export function AppDownloadPage() {
           </section>
 
           <section aria-labelledby="app-qr">
-            <LegalSectionBar index={3} title="رمز QR — الرابط المباشر للملف" id="app-qr" />
+            <LegalSectionBar index={4} title="رمز QR — الرابط المباشر للملف" id="app-qr" />
             <LegalCell>
               <div className="lg-qr">
                 <img
@@ -216,7 +228,7 @@ export function AppDownloadPage() {
           </section>
 
           <section aria-labelledby="app-ios">
-            <LegalSectionBar index={4} title="نسخة iPhone وiPad" id="app-ios" />
+            <LegalSectionBar index={5} title="نسخة iPhone وiPad" id="app-ios" />
             <LegalCell>
               <p className="lg-p">
                 نسخة <bdi dir="ltr">iOS</bdi> قيد الاستعدارات — سنبّلغك عند توفرها. تطبيق أندرويد
@@ -226,7 +238,7 @@ export function AppDownloadPage() {
           </section>
 
           <section aria-labelledby="app-updates">
-            <LegalSectionBar index={5} title="كيف أحدّث التطبيق؟" id="app-updates" />
+            <LegalSectionBar index={6} title="كيف أحدّث التطبيق؟" id="app-updates" />
             <LegalCell>
               <p className="lg-p">
                 على أندرويد، نزّل النسخة الجديدة من هذه الصفحة وثبّتها فوق نسختك الحالية للاحتفاظ ببياناتك —
@@ -236,7 +248,7 @@ export function AppDownloadPage() {
           </section>
 
           <section aria-labelledby="app-min-version">
-            <LegalSectionBar index={6} title="الحد الأدنى للإصدار — قراءة حيّة" id="app-min-version" />
+            <LegalSectionBar index={7} title="الحد الأدنى للإصدار — قراءة حيّة" id="app-min-version" />
             <LegalCell>
               {statusState === 'loading' ? (
                 <p className="lg-p">جارٍ قراءة حالة الخادم…</p>
@@ -275,7 +287,7 @@ export function AppDownloadPage() {
           </section>
 
           <section aria-labelledby="app-requirements">
-            <LegalSectionBar index={7} title="المتطلبات والدعم" id="app-requirements" />
+            <LegalSectionBar index={8} title="المتطلبات والدعم" id="app-requirements" />
             <LegalCell>
               <p className="lg-p">
                 أندرويد <bdi className="lg-mono" dir="ltr">8.0+</bdi> و<bdi className="lg-mono" dir="ltr">iOS 15+</bdi> — عربية بالكامل، بالوضعين الفاتح والداكن. للبلاغ عن

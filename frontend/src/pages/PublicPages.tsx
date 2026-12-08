@@ -57,7 +57,7 @@ export function AboutPage() {
           )}
         />
 
-        <section aria-labelledby="about-statement">
+        <section aria-labelledby="about-statement" data-w2-reveal>
           <EditorialAboutPlate />
           <LegalSectionBar index={1} title="البيان" id="about-statement" />
           <LegalCell>
@@ -72,7 +72,7 @@ export function AboutPage() {
           </LegalCell>
         </section>
 
-        <section aria-labelledby="about-works">
+        <section aria-labelledby="about-works" data-w2-reveal>
           <LegalSectionBar index={2} title="ما الذي يعمل اليوم" id="about-works" />
           <LegalCell>
             <p className="lg-p">
@@ -83,7 +83,7 @@ export function AboutPage() {
           </LegalCell>
         </section>
 
-        <section aria-labelledby="about-builders">
+        <section aria-labelledby="about-builders" data-w2-reveal>
           <LegalSectionBar index={3} title="من يبنيها" id="about-builders" />
           <LegalCell>
             <p className="lg-p">
@@ -93,7 +93,7 @@ export function AboutPage() {
           </LegalCell>
         </section>
 
-        <section aria-labelledby="about-data">
+        <section aria-labelledby="about-data" data-w2-reveal>
           <LegalSectionBar index={4} title="البيانات" id="about-data" />
           <LegalCell>
             <p className="lg-p">
@@ -301,7 +301,7 @@ export function HelpPage() {
         />
 
         <EditorialHelpPlate />
-        <div className="p369-faq">
+        <div className="p369-faq" data-w2-reveal>
           {faqList.map((f, i) => (
             <details className="p369-faq-item" key={f.q} open={i === 0}>
               <summary className="p369-faq-q">

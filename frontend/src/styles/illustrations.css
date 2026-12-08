@@ -2,6 +2,7 @@
    (byte-identical sheet shared across lanes; duplicate imports are
    harmless by contract §3.1). */
 @import './tokens/world-contract.css';
+@import './tokens/life-contract.css'; /* LIFE CONTRACT v1 — identical in every lane */
 
 /* ═══════════════════════════════════════════════════════════════════
    illustrations.css — mk-ill state-graphics kit sheet
@@ -209,4 +210,101 @@
   .mk-r359[data-anim='on'] [data-a='pulse'] {
     animation: none;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LIFE ROUND — living state art
+   ───────────────────────────────────────────────────────────────────
+   Each of the 16 scenes carries 1–3 `data-life` hooks on semantic
+   parts (sun, pen, dots, dashed slot, check…). Every verb is
+   transform/opacity/stroke-dash only, slow (ambient band), gated by
+   the kit's IO `data-life-on` seat, and reduced-motion = the finished
+   static composition (the base state IS the pose).
+   The wrapper lean: an empty-state scene tips toward its CTA on
+   hover/focus-within (reading-direction aware). ═══════════════════ */
+
+[data-mk-ill] [data-life] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-mk-ill] [data-life='breathe'] {
+  animation: w2-ill-breathe var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
+  animation-play-state: paused;
+}
+[data-mk-ill] [data-life='sway'] {
+  animation: w2-ill-sway var(--life-ambient-drift) var(--w-ease-in-out) infinite;
+  animation-play-state: paused;
+}
+[data-mk-ill] [data-life='drift'] {
+  animation: w2-ill-drift var(--life-ambient-drift) var(--w-ease-in-out) infinite;
+  animation-play-state: paused;
+}
+[data-mk-ill] [data-life='rise'] {
+  animation: w2-ill-rise var(--life-ambient-drift) var(--w-ease-in-out) infinite;
+  animation-play-state: paused;
+}
+[data-mk-ill] [data-life='blink'] {
+  animation: w2-ill-blink var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
+  animation-delay: var(--blink-delay, 0s);
+  animation-play-state: paused;
+}
+[data-mk-ill] [data-life='dash'] {
+  animation: w2-ill-dash var(--life-ambient-drift) var(--ease-linear) infinite;
+  animation-play-state: paused;
+}
+
+/* one-shots run only while the scene is alive; base state = drawn */
+[data-mk-ill] [data-life='draw'] {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
+[data-mk-ill][data-life-on='true'] [data-life='draw'] {
+  animation: w2-ill-draw var(--life-shared-dur) var(--life-spring-gentle) both;
+  animation-delay: 180ms;
+}
+[data-mk-ill][data-life-on='true'] [data-life='stamp'] {
+  animation: w2-ill-stamp var(--life-spring-lively-dur) var(--life-spring-lively) both;
+  animation-delay: 320ms;
+}
+
+/* the gate: ambient verbs run while the scene is on screen */
+[data-mk-ill][data-life-on='true'] [data-life] {
+  animation-play-state: running;
+}
+
+@keyframes w2-ill-breathe { 50% { transform: scale(1.03); } }
+@keyframes w2-ill-sway { 50% { transform: rotate(2.2deg); } }
+@keyframes w2-ill-drift { 50% { transform: translate(2.5px, -1.5px); } }
+@keyframes w2-ill-rise { 50% { transform: translateY(-3px); } }
+@keyframes w2-ill-blink { 50% { opacity: 0.3; } }
+@keyframes w2-ill-dash { to { stroke-dashoffset: var(--dash-to, -24); } }
+@keyframes w2-ill-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes w2-ill-stamp {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* the empty-state lean: the scene turns toward its CTA */
+.mk-ill svg {
+  transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
+}
+.mk-ill:hover svg,
+.mk-ill:focus-within svg {
+  transform: rotate(-2deg) translateY(-3px);
+}
+[dir='ltr'] .mk-ill:hover svg,
+[dir='ltr'] .mk-ill:focus-within svg {
+  transform: rotate(2deg) translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mk-ill] [data-life] {
+    animation: none;
+  }
+  .mk-ill svg { transition: none; }
 }

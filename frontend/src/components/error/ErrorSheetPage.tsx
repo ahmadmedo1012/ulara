@@ -9,6 +9,7 @@ import { RegCross } from '../patterns/RegCross';
  * inset + the primary way-home's hover channels (the .nf-* scene
  * family itself lives in patterns.css and is not touched here). */
 import '../../styles/errors.css';
+import '../../styles/brand/edge-life.css';
 
 /**
  * ErrorSheetPage — the routed error-sheet grammar (R320 cycle-3,

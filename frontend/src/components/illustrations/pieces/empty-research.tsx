@@ -17,8 +17,8 @@ export default function EmptyResearch() {
       <rect x="72" y="76" width="56" height="8" rx="4" fill={SKY} opacity="0.6" />
       <rect x="72" y="94" width="44" height="8" rx="4" fill={SKY} opacity="0.6" />
       {/* the open question arc */}
-      <path d="M78 132a22 22 0 1 1 44 0" fill="none" stroke={LILAC} strokeWidth="8" strokeLinecap="round" />
-      <circle cx="100" cy="140" r="5" fill={SHAPE_INK} />
+      <path d="M78 132a22 22 0 1 1 44 0" fill="none" stroke={LILAC} strokeWidth="8" strokeLinecap="round" pathLength={100} data-life="draw" />
+      <circle cx="100" cy="140" r="5" fill={SHAPE_INK} data-life="blink" />
       <Dots x={152} y={52} />
     </IllSvg>
   );

@@ -1,0 +1,642 @@
+/* ════════════════════════════════════════════════════════════════════
+   أُلارا — landing/life.css — LANE-2 LIVING SURFACES (life round).
+   Imports ride landing.css after the LIFE CONTRACT. Everything here is
+   transform/opacity-only, spring-eased via the --life-* tokens, and
+   degrades to a static, still-meaningful frame under reduced motion.
+   Rules honoured in this sheet:
+     · durations ride contract tokens (raw times never appear in
+       transition/animation declarations; loop lengths live in custom
+       properties, which the motion gate audits at definition sites)
+     · ambient loops are gated by [data-life-on] (IO + tab visibility)
+       and sit inside the ≤ 2-groups-per-viewport budget
+     · pointer effects (parallax) ride --par-x/--par-y set by the
+       fine-pointer-only hook; coarse pointers never move
+     · reduced motion: animations are none — the base state IS the
+       finished, explanatory frame
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 0 · hero: word kinetic headline ────────────────────────────────
+   Words (never letters — Arabic joining stays intact) settle in with
+   the gentle spring; the block itself paints immediately (no reveal
+   wrapper → no double motion, LCP-safe). */
+
+.w2-hero-line { display: block; }
+
+.w2-hero-w {
+  display: inline-block;
+  animation: w2-word-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  animation-delay: calc(var(--wi, 0) * var(--life-stagger, 48ms) + 90ms);
+  will-change: transform, opacity;
+}
+
+@keyframes w2-word-in {
+  from { opacity: 0; transform: translateY(var(--life-rise, 14px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* the eyebrow dot is the system's quiet pulse — one of the hero's two
+   ambient groups (the art drift is the other) */
+.w2-root .w2-eyebrow-dot {
+  animation: w2-breathe var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
+}
+
+/* ── 1 · hero art: depth layers, drift phases, pointer parallax ───── */
+
+.w2-hero {
+  --par-x: 0;
+  --par-y: 0;
+}
+.w2-hero-art {
+  /* the drift band 9s–26s (contract §ambient), one phase per layer —
+     never in sync (definition site of the loop lengths) */
+  --drift-far: 26s;
+  --drift-mid: 19s;
+  --drift-near: 14s;
+}
+
+.w2-hero-art [data-life-depth] {
+  transform-box: view-box;
+  transform-origin: center;
+  /* parallax seat: composes with the drift (independent property) */
+  translate: calc(var(--par-x) * var(--depth-mult)) calc(var(--par-y) * var(--depth-mult));
+  transition: translate var(--life-spring-gentle-dur) var(--life-spring-gentle);
+}
+.w2-hero-art [data-life-depth='far'] { --depth-mult: calc(var(--life-parallax-near) / 3); }
+.w2-hero-art [data-life-depth='mid'] { --depth-mult: calc(var(--life-parallax-near) / 2); }
+.w2-hero-art [data-life-depth='near'] { --depth-mult: var(--life-parallax-near); }
+
+/* drift starts only when the art is 60% visible, pauses offscreen,
+   hidden tab, or reduced motion (gate sets data-life-on) */
+.w2-hero-art[data-life-on='true'] [data-life-depth='far'] {
+  animation: w2-drift-far var(--drift-far) var(--w-ease-in-out) infinite alternate;
+  animation-delay: -7s;
+}
+.w2-hero-art[data-life-on='true'] [data-life-depth='mid'] {
+  animation: w2-drift-mid var(--drift-mid) var(--w-ease-in-out) infinite alternate;
+  animation-delay: -3s;
+}
+.w2-hero-art[data-life-on='true'] [data-life-depth='near'] {
+  animation: w2-drift-near var(--drift-near) var(--w-ease-in-out) infinite alternate;
+  animation-delay: -11s;
+}
+
+@keyframes w2-drift-far {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(calc(var(--life-ambient-amplitude) * 0.4), calc(var(--life-ambient-amplitude) * -0.3)) rotate(0.8deg); }
+}
+@keyframes w2-drift-mid {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(calc(var(--life-ambient-amplitude) * -0.35), calc(var(--life-ambient-amplitude) * 0.4)) rotate(-1.1deg); }
+}
+@keyframes w2-drift-near {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(calc(var(--life-ambient-amplitude) * 0.25), calc(var(--life-ambient-amplitude) * -0.5)) rotate(1.4deg); }
+}
+
+/* the hero ribbon draws itself in once the art is alive */
+.w2-hero-art[data-life-on='true'] [data-life-draw='ribbon'] {
+  animation: w2-draw-in var(--life-shared-dur) var(--life-spring-gentle) both;
+  animation-delay: 200ms;
+}
+
+/* ── 2 · product windows: the screens DO something ──────────────────
+   Base state of every demo = its finished frame (static first frame
+   still explains); the [data-life-on='true'] gate starts the loop.
+   ONE ambient loop per window (the window is one viewport group). */
+
+.w2-window { --demo-loop: 9s; }
+
+/* tab hand-off: the arriving screen rises with snappy (continuity:
+   the thing that changed is the thing that moves) */
+.w2-window-body > .w2-scr {
+  animation: w2-view-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+@keyframes w2-view-in {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* student: the term-progress ring draws to its real fixture value */
+.w2-ring {
+  position: relative;
+  inline-size: 44px;
+  block-size: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.w2-ring svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+}
+.w2-ring-track,
+.w2-ring-fill {
+  fill: none;
+  stroke-width: 3.4;
+}
+.w2-ring-track { stroke: var(--w2-ground-2); }
+.w2-ring-fill {
+  stroke: var(--w-amber);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--ring-to, 55);
+}
+.w2-ring b {
+  font-size: var(--w-fs-caption, 0.8125rem);
+  font-weight: 700;
+  color: var(--w2-ink);
+}
+.w2-window[data-life-on='true'] .w2-ring-fill {
+  animation: w2-ring-draw var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  animation-delay: 160ms;
+}
+@keyframes w2-ring-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: var(--ring-to, 55); }
+}
+
+/* course: the progress bar fills once; the current lecture "plays" */
+.w2-window[data-life-on='true'] .w2-progress i[data-life-demo='fill'] {
+  animation: w2-fill var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  animation-delay: 240ms;
+}
+@keyframes w2-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(var(--fill-scale, 1)); }
+}
+
+.w2-lecture-live {
+  display: block;
+  block-size: 3px;
+  inline-size: 100%;
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2);
+  margin-block-start: var(--w-s1);
+  overflow: hidden;
+  position: relative;
+}
+.w2-lecture-live::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  background: var(--w-amber);
+  transform: scaleX(0);
+  transform-origin: inline-start;
+}
+.w2-window[data-life-on='true'] .w2-lecture-live::after {
+  animation: w2-lecture-play var(--demo-loop) var(--w-ease-in-out) infinite;
+}
+@keyframes w2-lecture-play {
+  0% { transform: scaleX(0); }
+  62% { transform: scaleX(1); }
+  100% { transform: scaleX(1); }
+}
+
+/* exam: the timer breathes (state: a live session) */
+.w2-window[data-life-on='true'] .w2-timer {
+  animation: w2-breathe var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
+}
+@keyframes w2-breathe {
+  50% { transform: scale(1.03); }
+}
+
+/* grading: the pending grade ARRIVES — a small lively stamp (rare,
+   small amplitude — the contract's lively budget) */
+.w2-window[data-life-on='true'] .w2-chip[data-life-demo='publish'] {
+  animation: w2-stamp var(--life-spring-lively-dur) var(--life-spring-lively) both;
+  animation-delay: 900ms;
+}
+@keyframes w2-stamp {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+/* admin: a real fixture event slides in, holds, hands the frame back */
+.w2-scr--admin { position: relative; }
+.w2-toast {
+  position: absolute;
+  inset-inline: var(--w-s4);
+  inset-block-start: var(--w-s2);
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  background: var(--w-surface);
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-md);
+  padding: var(--w-s2) var(--w-s3);
+  box-shadow: var(--w-shadow-2);
+  color: var(--w2-ink);
+  font-size: var(--w-fs-caption, 0.8125rem);
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(-120%);
+}
+.w2-toast-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--w-ok);
+  flex: none;
+}
+.w2-window[data-life-on='true'] .w2-toast {
+  animation: w2-toast var(--demo-loop) var(--w-ease-in-out) infinite;
+}
+@keyframes w2-toast {
+  0% { opacity: 0; transform: translateY(-120%); }
+  7% { opacity: 1; transform: translateY(0); }
+  74% { opacity: 1; transform: translateY(0); }
+  84% { opacity: 0; transform: translateY(calc(-1 * var(--life-rise-sm, 6px))); }
+  100% { opacity: 0; transform: translateY(-120%); }
+}
+
+/* ── 3 · section hand-offs ────────────────────────────────────────── */
+
+/* ribbons draw in when their scene is alive (journey aside + hero) */
+[data-life-draw='ribbon'] {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
+.w2-journey-art[data-life-on='true'] [data-life-draw='ribbon'] {
+  animation: w2-draw-in var(--life-shared-dur) var(--life-spring-gentle) both;
+  animation-delay: 200ms;
+}
+@keyframes w2-draw-in {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* quiet links: the arrow leans into the reading direction on hover */
+.w2-quiet-link span {
+  display: inline-block;
+  transition: translate var(--life-spring-snappy-dur) var(--life-spring-snappy);
+}
+.w2-quiet-link:hover span,
+.w2-quiet-link:focus-visible span { translate: -3px 0; }
+
+/* ── 4 · reduced motion: the static twin ────────────────────────────
+   Every animated thing above has a resting frame that still explains
+   itself — motion off means the finished composition, not a void. */
+@media (prefers-reduced-motion: reduce) {
+  .w2-hero-w,
+  .w2-root .w2-eyebrow-dot,
+  .w2-window-body > .w2-scr,
+  .w2-hero-art [data-life-depth],
+  .w2-hero-art[data-life-on='true'] [data-life-draw='ribbon'],
+  .w2-window[data-life-on='true'] :is(.w2-ring-fill, .w2-progress i[data-life-demo='fill'], .w2-lecture-live::after, .w2-timer, .w2-chip[data-life-demo='publish'], .w2-toast),
+  .w2-journey-art[data-life-on='true'] [data-life-draw='ribbon'] {
+    animation: none;
+  }
+  .w2-toast {
+    opacity: 1;
+    transform: none;
+  }
+  .w2-quiet-link span { transition: none; }
+  .w2-hero-art [data-life-depth] { transition: none; }
+}
+
+/* ── 5 · brand page: the motion exhibit ───────────────────────────── */
+.w2-motion h2 { margin-block-end: var(--w-s2); }
+.w2-motion-lede {
+  color: var(--w2-ink-2);
+  max-inline-size: 62ch;
+  margin-block-end: var(--w-s4);
+}
+.w2-motion-stage {
+  position: relative;
+  background: var(--w-surface);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-1);
+  padding: var(--w-s5);
+  overflow: hidden;
+  display: grid;
+  gap: var(--w-s4);
+}
+.w2-motion-track { display: grid; gap: var(--w-s3); }
+.w2-motion-row {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s3);
+  min-block-size: 44px;
+  border-block-end: 1px dashed var(--w-line-strong);
+  padding-block-end: var(--w-s2);
+}
+.w2-motion-row code { color: var(--w2-ink-3); font-size: var(--w-fs-caption, 0.8125rem); }
+.w2-motion-pill {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 88px;
+  min-block-size: 36px;
+  padding-inline: var(--w-s3);
+  border-radius: var(--w-r-pill);
+  background: var(--w-ink);
+  color: var(--w-paper);
+  font-weight: 700;
+  will-change: transform;
+}
+.w2-motion-actions { display: flex; flex-wrap: wrap; gap: var(--w-s3); }
+.w2-motion-ambient {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s5);
+  min-block-size: 84px;
+}
+.w2-motion-blob {
+  inline-size: 64px;
+  block-size: 52px;
+  border-radius: 46% 54% 52% 48% / 55% 48% 52% 45%;
+  background: var(--w-shape-peach);
+}
+.w2-motion-arc {
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 100% 0 0 0;
+  background: var(--w-shape-sun);
+  position: relative;
+}
+.w2-motion-arc::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--w-shape-ink);
+}
+.w2-motion-stage[data-life-on='true'] .w2-motion-blob {
+  animation: w2-breathe var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
+}
+.w2-motion-stage[data-life-on='true'] .w2-motion-arc {
+  animation: w2-ill-drift var(--life-ambient-drift) var(--w-ease-in-out) infinite;
+}
+.w2-motion-spec { color: var(--w2-ink-3); font-size: var(--w-fs-caption, 0.8125rem); }
+
+/* ── 6 · /app: the live student flow ──────────────────────────────── */
+.w2-flow-host { display: flex; justify-content: center; padding-block: var(--w-s2); }
+.w2-flow { display: flex; flex-direction: column; align-items: center; gap: var(--w-s3); }
+.w2-flow-phone {
+  position: relative;
+  inline-size: 224px;
+  block-size: 400px;
+  border: 2.5px solid var(--w-ink);
+  border-radius: 28px;
+  background: var(--w-paper);
+  overflow: hidden;
+  box-shadow: var(--w-shadow-2);
+}
+.w2-flow-screen {
+  position: absolute;
+  inset: 0;
+  padding: var(--w-s4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--w-s2);
+  background: var(--w-paper);
+  opacity: 0;
+  transform: translateY(var(--life-rise-sm, 6px));
+}
+.w2-flow-phone[data-life-on='true'] .w2-flow-screen { animation: w2-flow var(--flow-loop) var(--w-ease-in-out) infinite; }
+.w2-flow-phone { --flow-loop: 13s; }
+.w2-flow-phone[data-life-on='true'] .w2-flow-screen[data-beat='dashboard'] { animation-delay: 0s; }
+.w2-flow-phone[data-life-on='true'] .w2-flow-screen[data-beat='course'] { animation-delay: 6s; }
+@keyframes w2-flow {
+  0% { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)); }
+  4% { opacity: 1; transform: translateY(0); }
+  44% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 0; transform: translateY(calc(-1 * var(--life-rise-sm, 6px))); }
+  100% { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)); }
+}
+.w2-flow-name { font-size: 1.05rem; }
+.w2-flow-sub { color: var(--w2-ink-3); font-size: var(--w-fs-caption, 0.8125rem); }
+.w2-flow-kpis { display: flex; gap: var(--w-s2); }
+.w2-flow-kpis span {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  background: var(--w-surface);
+  border-radius: var(--w-r-md);
+  padding: var(--w-s2);
+  box-shadow: var(--w-shadow-1);
+  font-size: 0.6875rem;
+  color: var(--w2-ink-2);
+}
+.w2-flow-kpis b { font-size: 1rem; color: var(--w2-ink); }
+.w2-flow-row {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  background: var(--w-surface);
+  border-radius: var(--w-r-md);
+  padding: var(--w-s2) var(--w-s3);
+  box-shadow: var(--w-shadow-1);
+}
+.w2-flow-row[data-current='true'] { outline: 2px solid var(--w-amber); outline-offset: -2px; }
+.w2-flow-row i {
+  inline-size: 22px;
+  block-size: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--w-ok-soft);
+  color: var(--w-ok);
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.w2-flow-row i[data-dot='ok'] { background: var(--w-ok-soft); }
+.w2-flow-row i[data-dot='next'] { background: var(--w-shape-sky); }
+.w2-flow-row i[data-num] { background: var(--w2-ground-2); color: var(--w2-ink-2); }
+.w2-flow-row div { display: grid; min-inline-size: 0; }
+.w2-flow-row b { font-size: 0.8125rem; }
+.w2-flow-row span { font-size: 0.6875rem; color: var(--w2-ink-3); }
+.w2-flow-progress {
+  block-size: 10px;
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2);
+  overflow: hidden;
+}
+.w2-flow-progress i {
+  display: block;
+  block-size: 100%;
+  inline-size: 100%;
+  background: linear-gradient(to left, var(--w-amber), var(--w-shape-sun));
+  transform: scaleX(0.62);
+  transform-origin: inline-start;
+}
+.w2-flow-phone[data-life-on='true'] .w2-flow-progress i {
+  animation: w2-fill var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  animation-delay: 6.4s;
+}
+.w2-flow-toast {
+  position: absolute;
+  inset-inline: var(--w-s3);
+  inset-block-end: var(--w-s4);
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  background: var(--w-surface);
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-md);
+  padding: var(--w-s2) var(--w-s3);
+  box-shadow: var(--w-shadow-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(120%);
+}
+.w2-flow-toast-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--w-ok); flex: none; }
+.w2-flow-phone[data-life-on='true'] .w2-flow-toast {
+  animation: w2-flow-toast var(--flow-loop) var(--w-ease-in-out) infinite;
+  animation-delay: 10.2s;
+}
+@keyframes w2-flow-toast {
+  0% { opacity: 0; transform: translateY(120%); }
+  4% { opacity: 1; transform: translateY(0); }
+  22% { opacity: 1; transform: translateY(0); }
+  28% { opacity: 0; transform: translateY(calc(var(--life-rise-sm, 6px))); }
+  100% { opacity: 0; transform: translateY(120%); }
+}
+.w2-flow-note { color: var(--w2-ink-3); font-size: var(--w-fs-caption, 0.8125rem); text-align: center; max-inline-size: 46ch; }
+
+/* RM twin: the static dashboard frame explains the demo */
+@media (prefers-reduced-motion: reduce) {
+  .w2-flow-screen[data-beat='dashboard'] {
+    opacity: 1;
+    transform: none;
+  }
+  .w2-flow-screen[data-beat='course'],
+  .w2-flow-toast,
+  .w2-motion-blob,
+  .w2-motion-arc,
+  .w2-flow-progress i {
+    animation: none !important;
+  }
+}
+
+/* ── 7 · /plates: living-pattern samples ──────────────────────────── */
+.w2-gallery-note {
+  color: var(--w2-ink-2);
+  max-inline-size: 70ch;
+  margin-block-end: var(--w-s4);
+}
+.w2-lp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--w-s4);
+}
+.w2-lp {
+  margin: 0;
+  background: var(--w-surface);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.w2-lp figcaption {
+  padding: var(--w-s3) var(--w-s4);
+  color: var(--w2-ink-2);
+  font-size: var(--w-fs-caption, 0.8125rem);
+  display: grid;
+  gap: var(--w-s1);
+}
+.w2-lp figcaption code { color: var(--w2-ink-3); font-size: 0.75rem; overflow-wrap: anywhere; }
+
+/* the dot field: ONE mask, zero per-dot JS */
+.w2-lp-dotfield {
+  position: relative;
+  block-size: 168px;
+  background-image: radial-gradient(var(--w-ink) 1.2px, transparent 1.3px);
+  background-size: 12px 12px;
+  background-position: center;
+  opacity: 0.16;
+}
+.w2-lp-dotfield::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--w-amber) 1.6px, transparent 1.7px);
+  background-size: 12px 12px;
+  background-position: center;
+  mask-image: radial-gradient(120px circle at var(--mx, 50%) var(--my, 42%), #000 0 40%, transparent 72%);
+  -webkit-mask-image: radial-gradient(120px circle at var(--mx, 50%) var(--my, 42%), #000 0 40%, transparent 72%);
+}
+
+/* the drifting divider */
+.w2-lp-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--w-s5);
+  block-size: 168px;
+}
+.w2-lp-arc { display: inline-block; }
+.w2-lp-divider svg path[data-life-draw] { stroke-dasharray: 100; stroke-dashoffset: 0; }
+.w2-gallery-block[data-life-on='true'] .w2-lp-divider svg path[data-life-draw] {
+  animation: w2-draw-in var(--life-shared-dur) var(--life-spring-gentle) both;
+}
+.w2-gallery-block[data-life-on='true'] .w2-lp-arc {
+  animation: w2-ill-breathe var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
+}
+
+/* the seamless ground */
+.w2-lp-ground { display: grid; }
+.w2-lp-ground-a,
+.w2-lp-ground-b {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--w-s3);
+  block-size: 84px;
+  overflow: hidden;
+}
+.w2-lp-ground-a { background: var(--w2-ground); border-radius: var(--w-r-lg) var(--w-r-lg) 0 0; }
+.w2-lp-ground-b { background: var(--w2-ground-2); border-radius: 0 0 var(--w-r-lg) var(--w-r-lg); }
+.w2-lp-ground-a svg { translate: 0 14px; }
+.w2-lp-ground-b svg { translate: 0 -14px; }
+
+/* ── 8 · fresh-eyes round 2 refinements ───────────────────────────── */
+
+/* the kinetic headline balances its lines (no orphaned period on the
+   second line at phone widths) */
+.w2-hero-title { text-wrap: balance; }
+
+/* the skip-arrow draws attention three times, then rests — an infinite
+   bob is decoration; three is an invitation */
+.w2-root .w2-hero-more-arrow { animation-iteration-count: 3; }
+
+/* the window body hands its last rows back softly instead of cutting
+   to orphan digits at the frame edge — the fade bottoms out at 45%
+   alpha so a row being read at the scroll end dims, never disappears */
+.w2-window-body {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), rgba(0, 0, 0, 0.45));
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), rgba(0, 0, 0, 0.45));
+}
+
+/* tab hand-off v2: the screen shell never goes empty — the panel
+   background holds while its content blocks stagger in (causality:
+   the thing that changed is what moves) */
+.w2-window-body > .w2-scr { animation: none; }
+.w2-window-body > .w2-scr > * {
+  animation: w2-view-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+.w2-window-body > .w2-scr > *:nth-child(2) { animation-delay: calc(1 * var(--life-stagger, 48ms)); }
+.w2-window-body > .w2-scr > *:nth-child(3) { animation-delay: calc(2 * var(--life-stagger, 48ms)); }
+.w2-window-body > .w2-scr > *:nth-child(4) { animation-delay: calc(3 * var(--life-stagger, 48ms)); }
+.w2-window-body > .w2-scr > *:nth-child(5) { animation-delay: calc(4 * var(--life-stagger, 48ms)); }
+
+/* plates catalogue: captions share one baseline */
+.w2-lp > div { flex: 1 0 auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .w2-window-body > .w2-scr > * { animation: none; }
+  .w2-window-body { mask-image: none; -webkit-mask-image: none; }
+  .w2-root .w2-hero-more-arrow { animation: none; }
+}

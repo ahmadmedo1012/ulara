@@ -1,5 +1,5 @@
 /**
- * reveal.ts — the lane-2 reveal engine (world rebuild).
+ * reveal.ts — the lane-2 reveal engine (world rebuild → life round).
  *
  * One IntersectionObserver per surface root. Reveals are
  * transform/opacity ONLY (compositor-friendly, never layout): a small
@@ -8,18 +8,20 @@
  * the viewport on mount reveal immediately with their stagger.
  * reduced-motion: the CSS duration tokens collapse to 1 ms, so the
  * same engine degrades to instant — nothing waits or jumps.
+ *
+ * LIFE ROUND: a MutationObserver admits LATE-MOUNTED [data-w2-reveal]
+ * nodes (async content: colleges data, deferred panels) — the same
+ * "once seen, never hidden again" contract, extended to nodes that
+ * did not exist at mount. Grammar and semantics otherwise unchanged.
  */
 export function initWorldReveal(root: HTMLElement | null): () => void {
   if (!root) return () => undefined;
-
-  const targets = Array.from(root.querySelectorAll<HTMLElement>('[data-w2-reveal]'));
-  if (targets.length === 0) return () => undefined;
 
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
   /* no-JS-fallback safety: if IO is unavailable, everything shows. */
   if (reduce || typeof IntersectionObserver === 'undefined') {
-    for (const el of targets) el.dataset.w2In = 'true';
+    for (const el of root.querySelectorAll<HTMLElement>('[data-w2-reveal]')) el.dataset.w2In = 'true';
     return () => undefined;
   }
 
@@ -37,6 +39,28 @@ export function initWorldReveal(root: HTMLElement | null): () => void {
     { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
   );
 
-  for (const el of targets) io.observe(el);
-  return () => io.disconnect();
+  const admit = (el: HTMLElement) => {
+    if (el.dataset.w2Reveal !== undefined && !el.dataset.w2In) io.observe(el);
+  };
+  for (const el of root.querySelectorAll<HTMLElement>('[data-w2-reveal]')) admit(el);
+
+  /* late-mounted nodes join the same queue (async content) */
+  let mo: MutationObserver | undefined;
+  if (typeof MutationObserver !== 'undefined') {
+    mo = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        m.addedNodes.forEach((n) => {
+          if (!(n instanceof HTMLElement)) return;
+          admit(n);
+          n.querySelectorAll<HTMLElement>('[data-w2-reveal]').forEach(admit);
+        });
+      }
+    });
+    mo.observe(root, { childList: true, subtree: true });
+  }
+
+  return () => {
+    io.disconnect();
+    mo?.disconnect();
+  };
 }

@@ -1,5 +1,7 @@
 @import './tokens/world-contract.css';
+@import './tokens/life-contract.css'; /* LIFE CONTRACT v1 — identical in every lane; lane 1 owns evolution */
 @import './landing/world.css';
+@import './landing/life.css'; /* lane-2 living surfaces: hero choreography, window demos, patterns (life round) */
 /* ════════════════════════════════════════════════════════════════════
    أُلارا — LANDING — world/2-public-brand entry (lane 2).
    The world rebuild retires the r332 split-stub: this sheet is now the

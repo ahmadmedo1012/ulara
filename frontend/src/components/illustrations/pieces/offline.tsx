@@ -12,13 +12,13 @@ export default function Offline() {
   return (
     <IllSvg>
       {/* the cloud */}
-      <path d="M66 108a26 26 0 0 1 6-51 30 30 0 0 1 56-8 24 24 0 0 1 8 46Z" fill={SKY} />
+      <g data-life="drift"><path d="M66 108a26 26 0 0 1 6-51 30 30 0 0 1 56-8 24 24 0 0 1 8 46Z" fill={SKY} /></g>
       {/* the severed link */}
       <path d="M74 126c10 0 10-14 20-14s10 14 20 14" fill="none" stroke={SHAPE_INK} strokeWidth="6" strokeLinecap="round" />
       {/* the break */}
       <rect x="92" y="108" width="6" height="10" rx="3" fill={PEACH} />
       {/* the plug end falling */}
-      <circle cx="100" cy="164" r="7" fill={PAPER} stroke={SHAPE_INK} strokeWidth="3" />
+      <circle cx="100" cy="164" r="7" fill={PAPER} stroke={SHAPE_INK} strokeWidth="3" data-life="rise" />
     </IllSvg>
   );
 }

@@ -6,7 +6,7 @@
  * same footer, the same skip link, the same theme control. The landing
  * keeps its own stage navigator; these pages get the public register.
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Glyph } from '../../../icons';
 import { Logo } from '../../../../brand';
@@ -14,6 +14,7 @@ import { ROUTES } from '../../../../lib/routes';
 import { ThemeToggle, useThemeSync } from '../../../layout/ThemeToggle';
 import { Footer } from '..';
 import { ScrollSpine } from '../../../layout/ScrollSpine';
+import { initWorldReveal } from '../../world/reveal';
 /* the shell speaks the landing's grammar (w369-nav, w369-btn,
    w369-em, w369-h2, w369-footer…), so the landing sheet must load on
    every inner page — the kit sheet then adds the T1–T5 blocks.
@@ -105,6 +106,7 @@ function PublicNav() {
 
 export function PublicShell({ children }: { children: React.ReactNode }) {
   useThemeSync();
+  const mainRef = useRef<HTMLElement>(null);
   /* the warm ground is the page's own; make sure no retired landing
      grammar (grain film) leaks onto the inner pages. */
   useEffect(() => {
@@ -113,6 +115,10 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     document.body.classList.add('w369-active');
     return () => document.body.classList.remove('w369-active');
   }, []);
+  /* LIFE ROUND: the lane-2 reveal engine on every inner public page —
+     [data-w2-reveal] nodes rise once when seen (late-mounted async
+     content admitted by the engine's MutationObserver). */
+  useEffect(() => initWorldReveal(mainRef.current), []);
   const year = new Date().getFullYear();
   return (
     <div className="w369 p369">
@@ -123,7 +129,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           every public page with three or more named sections. The
           window is the scroller here; the chip fades over the footer. */}
       <ScrollSpine variant="public" mode="sections" />
-      <main id="main" tabIndex={-1} className="p369-main">
+      <main id="main" tabIndex={-1} className="p369-main" ref={mainRef}>
         {children}
       </main>
       <Footer year={year} />

@@ -14,7 +14,7 @@ export default function Forbidden() {
       {/* the door frame */}
       <rect x="62" y="34" width="76" height="124" rx="14" fill={PAPER} stroke={SHAPE_INK} strokeWidth="3" />
       {/* the amber seal — the lock disc */}
-      <circle cx="100" cy="96" r="24" fill={AMBER} />
+      <circle cx="100" cy="96" r="24" fill={AMBER} data-life="breathe" />
       <rect x="88" y="92" width="24" height="20" rx="6" fill={SHAPE_INK} />
       <path d="M92 92v-6a8 8 0 0 1 16 0v6" fill="none" stroke={SHAPE_INK} strokeWidth="4" strokeLinecap="round" />
       {/* the door floor */}
