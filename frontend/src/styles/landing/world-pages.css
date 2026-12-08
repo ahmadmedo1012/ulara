@@ -1,0 +1,197 @@
+/* ════════════════════════════════════════════════════════════════════
+   أُلارا — WORLD PAGES (w2-page) — the inner public surfaces, restyled
+   to the WORLD CONTRACT over the r369 template vocabulary.
+   Lane 2 · P3. Loaded by PublicShell AFTER r369.css/r369-pages.css,
+   so it only overrides the world-decided axes:
+   · palette  — the house tokens resolve to the world paper/ink/amber
+                inside .w369 (dark theme rides the contract's dark
+                values through the same custom properties);
+   · controls — every w369-btn becomes the tactile contract recipe
+                (press shadows, travel, spring release, ring focus);
+   · shape    — pill chips, --w-r-lg cards, --w-r-xl feature panels;
+   · type     — the PageHead/display seats ride the display family at
+                ladder rungs (the fluid root stays: the ladder is the
+                app's own, the LOOK is the world's).
+   DOM and class names are untouched — the p369 templates, tests and
+   lane boundaries all stay intact.
+   ════════════════════════════════════════════════════════════════════ */
+@import './world.css';
+
+.w369 {
+  /* the world palette, expressed through the house token seats the
+     r369 sheets already consume (color-only remap, theme-safe) */
+  --bg: var(--w-paper);
+  --surface: var(--w-surface);
+  --surface-2: var(--w-surface-2);
+  --text: var(--w-ink);
+  --text-secondary: var(--w-ink-2);
+  --text-muted: var(--w-ink-3);
+  --rule: var(--w-line);
+  --rule-strong: var(--w-line-strong);
+  --accent: var(--w-amber);
+  --accent-fg: #3A2A10;
+  --accent-soft: var(--w-amber-soft);
+  --gold-ink: var(--w-amber-deep);
+  --paper-2: var(--w-paper-2);
+  --paper-3: var(--w-paper-3);
+  --elev-1: var(--w-shadow-1);
+  --elev-2: var(--w-shadow-2);
+  --elev-3: var(--w-shadow-3);
+}
+
+/* ── the focus ring — one recipe, no geometry mutation ─────────── */
+.w369 :is(a, button, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--w-ring);
+}
+
+/* ── tactile buttons (the contract press recipes) ──────────────── */
+.w369 .w369-btn {
+  min-block-size: 48px;
+  border-radius: var(--w-r-pill);
+  border: none;
+  font-weight: 600;
+  box-shadow: var(--w-press-quiet);
+  transition:
+    transform var(--w-dur-fast) var(--w-ease-out),
+    box-shadow var(--w-dur-fast) var(--w-ease-out),
+    background-color var(--w-dur-fast) var(--w-ease-out),
+    color var(--w-dur-fast) var(--w-ease-out);
+}
+.w369 .w369-btn:hover { transform: translateY(-1px); }
+.w369 .w369-btn:active {
+  transform: translateY(var(--w-press-travel));
+  transition:
+    transform var(--w-dur-instant) var(--w-ease-in-out),
+    box-shadow var(--w-dur-instant) var(--w-ease-in-out);
+}
+@media (hover: none) {
+  .w369 .w369-btn:hover { transform: none; }
+}
+
+.w369 .w369-btn-primary {
+  background: var(--w-ink);
+  color: var(--w-paper);
+  box-shadow: var(--w-press-primary);
+}
+.w369 .w369-btn-primary:hover {
+  background: var(--w-ink);
+  color: var(--w-paper);
+  filter: brightness(1.08);
+}
+.w369 .w369-btn-primary:active { box-shadow: var(--w-press-down); }
+
+.w369 .w369-btn-ghost {
+  background: var(--w-surface);
+  color: var(--w-ink);
+  box-shadow: var(--w-press-quiet);
+}
+.w369 .w369-btn-ghost:hover { background: var(--w-surface-2); }
+.w369 .w369-btn-ghost:active {
+  box-shadow: inset 0 -2px 0 rgb(30 26 60 / 0.1), 0 0 0 1px var(--w-line-strong), 0 4px 8px -6px rgb(30 26 60 / 0.25);
+}
+
+.w369 .w369-btn-lg { min-block-size: 56px; }
+
+/* ── the nav chrome — world paper, blur, one shadow ────────────── */
+.w369 .w369-nav {
+  background: color-mix(in srgb, var(--w-paper) 92%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--w-shadow-1);
+}
+.w369 .w369-brand-word { font-family: var(--font-display); }
+
+/* ── template surfaces — world radii + shadows ─────────────────── */
+.w369 .p369-t1,
+.w369 .p369-t2,
+.w369 .p369-t3,
+.w369 .p369-t4,
+.w369 .p369-t5 { background: transparent; }
+
+.w369 :is(.p369-card, .cs-card, .lg-card) {
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-1);
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+}
+.w369 :is(.p369-card, .cs-card):hover { box-shadow: var(--w-shadow-2); }
+
+/* the numbered section marks — world chips instead of gold rules */
+.w369 .p369-num,
+.w369 .w369-num {
+  border-radius: var(--w-r-pill);
+  background: var(--w-amber-soft);
+  color: var(--w-amber-deep);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+:root[data-theme='dark'] .w369 .p369-num,
+:root[data-theme='dark'] .w369 .w369-num { color: var(--w-amber); }
+
+/* the PageHead display seats — the world's confident statement */
+.w369 .p369-head-title,
+.w369 .w369-h2,
+.w369 .p369-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-wrap: balance;
+}
+.w369 .p369-head-lead,
+.w369 .w369-lead { text-wrap: pretty; }
+
+/* the Em highlight — amber ink, never a background wash */
+.w369 .w369-em,
+.w369 em {
+  font-style: inherit;
+  color: var(--w-amber-deep);
+}
+:root[data-theme='dark'] .w369 .w369-em,
+:root[data-theme='dark'] .w369 em { color: var(--w-amber); }
+
+/* links in body copy — royal, the contract's link seat */
+.w369 .w369-body a,
+.w369 .p369-body a,
+.w369 .w369-lead a { color: var(--w-royal); }
+
+/* ── the ground ladder for long pages — paper-2 sheet sections ─── */
+.w369 .p369-band,
+.w369 .p369-section {
+  border-start-start-radius: var(--w-r-xl);
+  border-start-end-radius: var(--w-r-xl);
+  background: var(--w-paper-2);
+}
+
+/* ── the scroll spine — world ink/amber ─────────────────────────── */
+.w369 :is(.spine-rail, .w369-rail) { color: var(--w-ink-3); }
+.w369 :is(.spine-chip, .w369-chip) {
+  border-radius: var(--w-r-pill);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+  color: var(--w-ink-2);
+}
+
+/* ── the mobile menu sheet — the world sheet grammar ───────────── */
+.w369 .w369-mobile-menu {
+  background: var(--w-paper);
+  box-shadow: var(--w-shadow-3);
+}
+.w369 .w369-mobile-link { color: var(--w-ink); }
+
+/* ── form seats on public pages (help/contact) ─────────────────── */
+.w369 input,
+.w369 textarea,
+.w369 select {
+  font-size: var(--fs-body-lg);
+  border-radius: var(--w-r-md);
+  border: 1px solid var(--w-line-strong);
+  background: var(--w-surface);
+  color: var(--w-ink);
+  min-block-size: 48px;
+}
+.w369 input:focus-visible,
+.w369 textarea:focus-visible,
+.w369 select:focus-visible {
+  outline: none;
+  box-shadow: var(--w-ring);
+  border-color: var(--w-royal);
+}

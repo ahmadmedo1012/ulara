@@ -16,9 +16,13 @@ import { Footer } from '..';
 import { ScrollSpine } from '../../../layout/ScrollSpine';
 /* the shell speaks the landing's grammar (w369-nav, w369-btn,
    w369-em, w369-h2, w369-footer…), so the landing sheet must load on
-   every inner page — the kit sheet then adds the T1–T5 blocks. */
+   every inner page — the kit sheet then adds the T1–T5 blocks.
+   world/2 (P3): world-pages.css loads LAST and re-skins the whole
+   vocabulary to the WORLD CONTRACT (palette, tactile buttons, radii,
+   focus ring) without touching DOM or class names. */
 import '../../../../styles/landing/r369.css';
 import '../../../../styles/landing/r369-pages.css';
+import '../../../../styles/landing/world-pages.css';
 import { useMobileMenu } from '../useMobileMenu';
 
 
