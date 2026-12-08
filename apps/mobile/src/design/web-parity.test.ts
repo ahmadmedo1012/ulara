@@ -211,7 +211,10 @@ worldSuite("the world contract CSS matches the mobile mirror (un-skips when lane
 
   test("every dark --w-* seat equals the mobile twin", () => {
     const worldCss = readWorldCss();
-    const darkBlock = worldCss.slice(worldCss.indexOf('[data-theme="dark"]'));
+    /* anchor on the real selector — the file's header comment contains
+       the bare string [data-theme="dark"], which the old indexOf landed on */
+    const darkAt = worldCss.indexOf(':root[data-theme="dark"]');
+    const darkBlock = worldCss.slice(darkAt === -1 ? worldCss.indexOf('[data-theme="dark"]') : darkAt);
     const mismatches: string[] = [];
     for (const [name, value] of Object.entries(worldDarkMirror)) {
       const css = cssVar(name, darkBlock);
