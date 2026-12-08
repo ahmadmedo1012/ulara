@@ -65,6 +65,11 @@ import './styles/plates.css';
 import './styles/notifications.css';
 import './styles/student.css';
 import './styles/polish.css';
+// WORLD LANE 1 — the world capstone chain. Loaded after polish.css so
+// the contract-driven restyle is the last word on every shared
+// surface: document base (theme), tactile controls, surfaces, shell,
+// data display, back-office composition, and the /__design guide.
+import './styles/world/index.css';
 // r369 «عالم أُلارا الدافئ» — the shape & voice layer. LAST in the chain
 // (after polish) so the new soft radii / pill actions / coloured shadows
 // are the last word on every primitive the r313 era painted square.

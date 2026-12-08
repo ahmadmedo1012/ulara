@@ -1,0 +1,103 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA WORLD — design-page.css (lane 1 · P5-S17)
+   ─────────────────────────────────══────────────────────────────
+   The living style guide: /__design showcases tokens, type scale,
+   every component × state, motion samples, light/dark, RTL.
+   ═════════════════════════════════════════════════════════════════════ */
+
+@layer pages {
+
+  .wsg-page {
+    max-inline-size: 1200px;
+    margin-inline: auto;
+    padding: var(--w-s6) var(--w-s4) var(--w-s9);
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s7);
+  }
+  .wsg-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s3);
+  }
+  .wsg-hero h1 {
+    font-size: var(--w-fs-h1);
+    font-weight: 800;
+    line-height: var(--w-lh-h1);
+    color: var(--w-ink);
+  }
+  .wsg-hero p { font-size: var(--w-fs-lead); line-height: var(--w-lh-lead); color: var(--w-ink-2); max-inline-size: 65ch; }
+  .wsg-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s4);
+  }
+  .wsg-section > h2 {
+    font-size: var(--w-fs-h2);
+    font-weight: 800;
+    line-height: var(--w-lh-h2);
+    color: var(--w-ink);
+    padding-block-end: var(--w-s2);
+    border-block-end: 2px solid var(--w-amber);
+    display: inline-block;
+  }
+  .wsg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: var(--w-s4);
+  }
+  .wsg-demo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--w-s3);
+    padding: var(--w-s5);
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-lg);
+    box-shadow: var(--w-shadow-1);
+  }
+  .wsg-label {
+    font-size: var(--w-fs-caption);
+    font-weight: 700;
+    color: var(--w-ink-3);
+    margin-block-end: var(--w-s2);
+  }
+  .wsg-swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: var(--w-s3);
+  }
+  .wsg-swatch {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s1);
+  }
+  .wsg-swatch-color {
+    block-size: 64px;
+    border-radius: var(--w-r-sm);
+    border: 1px solid var(--w-line-strong);
+    box-shadow: var(--w-shadow-1);
+  }
+  .wsg-swatch-name { font-size: var(--w-fs-caption); font-weight: 700; color: var(--w-ink); }
+  .wsg-swatch-value { font-size: var(--w-fs-caption); color: var(--w-ink-3); font-family: var(--font-mono); }
+  .wsg-type-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s1);
+    padding-block: var(--w-s3);
+    border-block-end: 1px solid var(--w-line);
+  }
+  .wsg-type-row:last-child { border-block-end: none; }
+  .wsg-type-sample { color: var(--w-ink); }
+  .wsg-motion-demo {
+    inline-size: 72px;
+    block-size: 48px;
+    border-radius: var(--w-r-sm);
+    background: var(--w-amber);
+    border: 1px solid var(--w-amber-deep);
+    box-shadow: var(--w-press-accent);
+  }
+  .wsg-motion-demo:active { transform: translateY(var(--w-press-travel)); box-shadow: var(--w-press-down); transition-duration: var(--w-dur-instant); }
+  .wsg-motion-demo { transition: transform var(--w-dur-base) var(--w-ease-spring), box-shadow var(--w-dur-base) var(--w-ease-spring); }
+}
