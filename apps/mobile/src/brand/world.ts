@@ -228,7 +228,7 @@ export const worldPress = {
       edge: "rgba(0, 0, 0, 0.45)",
       ring: "#1E1A3C",
       topLight: "rgba(255, 255, 255, 0.16)",
-      drop: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.32, shadowRadius: 18, elevation: 6 },
+      drop: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.24, shadowRadius: 16, elevation: 5 },
       dropDown: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.28, shadowRadius: 8, elevation: 3 },
     },
     /** The amber button — the single signal action. */
@@ -236,7 +236,7 @@ export const worldPress = {
       edge: "#B8680A",
       ring: "#B8680A",
       topLight: "rgba(255, 255, 255, 0.35)",
-      drop: { shadowColor: "#B8680A", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.34, shadowRadius: 18, elevation: 6 },
+      drop: { shadowColor: "#B8680A", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.26, shadowRadius: 16, elevation: 5 },
       dropDown: { shadowColor: "#B8680A", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 3 },
     },
     /** The quiet white button — the secondary. */
@@ -244,7 +244,7 @@ export const worldPress = {
       edge: "rgba(30, 26, 60, 0.10)",
       ring: "rgba(30, 26, 60, 0.18)",
       topLight: "transparent",
-      drop: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 9 }, shadowOpacity: 0.22, shadowRadius: 18, elevation: 4 },
+      drop: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.18, shadowRadius: 16, elevation: 3 },
       dropDown: { shadowColor: "#1E1A3C", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.18, shadowRadius: 8, elevation: 2 },
     },
   },

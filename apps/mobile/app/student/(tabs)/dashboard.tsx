@@ -26,7 +26,7 @@ import { studentApi } from "@/api/student";
 import { useSession } from "@/auth/session";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
-import { sp } from "@/design/tokens";
+import { radius, sp } from "@/design/tokens";
 import { SectionBar } from "@/components/ui/screen";
 import { BidiText, T } from "@/components/ui/text";
 import { LedgerRow, RowList } from "@/components/ui/data";
@@ -333,6 +333,8 @@ export default function StudentDashboard() {
                 borderWidth: StyleSheet.hairlineWidth,
                 borderColor: p.border,
                 backgroundColor: p.surface,
+                borderRadius: radius.lg, // world card shape — the tiles match the cards
+                borderCurve: "continuous",
                 paddingHorizontal: sp[4],
               }}
             >
