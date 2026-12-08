@@ -2051,4 +2051,74 @@
     animation: life-fade-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
     animation-delay: calc(var(--life-spring-gentle-dur) - 2 * var(--life-stagger));
   }
+
+  /* ── Exam runner (RESPONSE TIER ONLY — calm, silent; zero ambient,
+     zero parallax, nothing moves while a paper scrolls) ───────────── */
+  /* Answer press: the row tints instantly (patterns.css :active) and
+     the row itself settles with the snappy spring. The transition
+     shorthand is RE-LISTED (background/border first, exactly as
+     patterns.css declares them) so the r387 scroll discipline keeps
+     its semantics; the .is-scrolling snap keeps its higher
+     specificity and still kills every one of these while scrolling. */
+  .oex-choice {
+    transition: background var(--t-fast) var(--motion-ease-standard),
+                border-color var(--t-fast) var(--motion-ease-standard),
+                transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
+  }
+  .oex-choice:active { transform: scale(0.992); }
+
+  /* Selection is the surface's ONE signal moment (lively spring, small
+     amplitude): the filled check pops in when it lands. */
+  @keyframes life-check-pop {
+    from { transform: scale(0.6); }
+  }
+  .oex-choice.selected .oex-choice-check {
+    animation: life-check-pop var(--life-spring-lively-dur) var(--life-spring-lively);
+  }
+
+  /* Map dots: same tactile grammar (36px pills, spring settle). */
+  .oex-qmap-dot {
+    transition: background var(--t-fast) var(--motion-ease-standard),
+                border-color var(--t-fast) var(--motion-ease-standard),
+                color var(--t-fast) var(--motion-ease-standard),
+                transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
+  }
+  .oex-qmap-dot:active { transform: scale(0.94); }
+
+  /* The time rail drains with the gentle spring instead of stepping
+     once a second (compositor-only transform on a 2px hairline; the
+     urgent re-ink stays instant). */
+  .oex-time-rail > span {
+    transition: transform var(--life-spring-gentle-dur) var(--life-spring-gentle);
+  }
+
+  /* ── Messages (the shared inbox, student + teacher) ────────────────
+     Day headers fade, rows cascade in DOM order (= chronological); a
+     row mounting later — a new message or the next page — rises with
+     the same spring because the rule matches on insertion. */
+  [data-life-reveal='rows'].life-in > .msg-day-group {
+    animation: life-fade-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+  }
+  [data-life-reveal='rows'].life-in > .list-row {
+    animation: life-rise-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+  }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(2),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(2) { animation-delay: var(--life-stagger); }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(3),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(3) { animation-delay: calc(var(--life-stagger) * 2); }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(4),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(4) { animation-delay: calc(var(--life-stagger) * 3); }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(5),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(5) { animation-delay: calc(var(--life-stagger) * 4); }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(6),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(6) { animation-delay: calc(var(--life-stagger) * 5); }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(n+7),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(n+7) { animation-delay: var(--life-stagger-max); }
+
+  /* ── Teacher upload (curriculum VideoUploadField) ───────────────────
+     The meter already rides scaleX (patterns.css); each progress chunk
+     settles with the gentle spring instead of stepping. */
+  .vid-up-meter-fill {
+    transition: transform var(--life-spring-gentle-dur) var(--life-spring-gentle);
+  }
 }

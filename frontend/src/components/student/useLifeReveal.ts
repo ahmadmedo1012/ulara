@@ -7,16 +7,25 @@
  * → the LIFE v1 layer) decides what moving inside a `.life-in` group
  * means per surface. Reduced motion: revealOnce fires immediately and
  * the contract tokens collapse every animation to 1ms — a static sheet.
+ *
+ * Callback ref (not a RefObject): the containers this hook arms often
+ * mount conditionally AFTER the owning component's first effect run
+ * (pending → resolved handoffs), so the reveal must ride the element's
+ * own attach — a plain `useRef` effect would run once against `null`
+ * and the group would silently never reveal.
  */
-import { useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { revealOnce } from '../../lib/life/life';
 
-export function useLifeReveal<T extends HTMLElement>(): RefObject<T> {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    return revealOnce([el], () => el.classList.add('life-in'));
+export function useLifeReveal<T extends HTMLElement>(): (el: T | null) => void {
+  const disposeRef = useRef<(() => void) | null>(null);
+  const ref = useCallback((el: T | null) => {
+    disposeRef.current?.();
+    disposeRef.current = null;
+    if (el) {
+      disposeRef.current = revealOnce([el], () => el.classList.add('life-in'));
+    }
   }, []);
+  useEffect(() => () => disposeRef.current?.(), []);
   return ref;
 }

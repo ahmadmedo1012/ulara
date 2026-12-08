@@ -25,6 +25,7 @@ import { ErrorState, ListSkeleton } from '../primitives/States';
  * mono chip register. Both inboxes (teacher + student) get the same
  * grammar — the sheet system is cross-role. */
 import { SectionBar, BarCount, StatusChip, EmptyCell } from '../student';
+import { useLifeReveal } from '../student/useLifeReveal';
 import { Icon } from '../Icon';
 import { useMyMessages, useMarkAllMessagesRead, apiErrorMessage, type MessageRow } from '../../hooks/useResources';
 import { useAuthStore } from '../../stores/auth.store';
@@ -254,6 +255,12 @@ export function MessagesInbox({
   // bubbles would swap, and the avatar shown would be wrong.
   const meId = useAuthStore((s) => s.user?.id) ?? null;
 
+  /* LIFE v1 — the log's rows cascade on first sight in DOM order
+   * (= chronological); a row mounting later — a new message or the
+   * next page — rises with the same spring because the rule matches
+   * on insertion. Reduced motion collapses via the contract tokens. */
+  const rowsLife = useLifeReveal<HTMLDivElement>();
+
   /* r170a: the compose/reply state — null = closed; a truthy value
    * carries the reply preset (the clicked row's sender). Mounting (not
    * open-proping) the modal resets the draft between opens. */
@@ -342,7 +349,7 @@ export function MessagesInbox({
           />
         ) : (
           <>
-            <div className="flex-col gap-2">
+            <div className="flex-col gap-2" ref={rowsLife} data-life-reveal="rows">
               {/* r173a: the rows run under day-group headers. The header
                   is aria-hidden — presentational organization only: the
                   day IS already readable per row (the relative stamp +
