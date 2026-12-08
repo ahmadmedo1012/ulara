@@ -1,14 +1,9 @@
 /**
- * LandingPage — the public surface owner (r164b → r398 wave 4).
+ * LandingPage — the public surface owner (r164b → r398 → world/2).
  *
- * Wave 4: `/` now mounts the andrew.grammar surface (AndrewLanding);
- * the r369 composition and the r397 ExperienceShell layer are retired
- * from the public route — the ExperienceShell component stays on disk
- * for the r397 track's own surfaces, it simply never mounts on `/`
- * again. The intro beat (Preloader) retires with it: the andrew surface
- * opens with its own loader (`.andrew-loader`).
- *
- * What this page still owns (unchanged contracts):
+ * world/2 rebuild: `/` mounts the WORLD surface (WorldLanding), the
+ * andrew.grammar surface is retired from the public route. What this
+ * page still owns (unchanged contracts):
  * · the guest gate — authenticated visitors are redirected to their
  *   role's dashboard, never shown the landing;
  * · the warm-up — BOTH auth boundaries (pinned by
@@ -20,7 +15,7 @@ import { Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useThemeSync } from '../components/layout/ThemeToggle';
 import { useAuthStore } from '../stores/auth.store';
-import AndrewLanding from '../components/landing/andrew/AndrewLanding';
+import WorldLanding from '../components/landing/world/WorldLanding';
 
 export default function LandingPage() {
   useThemeSync();
@@ -108,5 +103,5 @@ export default function LandingPage() {
 
   if (redirectHome) return <Navigate to={redirectHome} replace />;
 
-  return <AndrewLanding />;
+  return <WorldLanding />;
 }
