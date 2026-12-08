@@ -106,8 +106,10 @@ describe('R319 · RulerGauge — the semester week math (W09/15)', () => {
 describe('R319 · CourseBar — the per-course hairline with the end-tick', () => {
   it('seats the end-tick and the ink fill exactly at the value, mono code + pct at the ends', () => {
     const { container } = render(<CourseBar code="CS-201" pct={62} />);
+    // r401 re-pin: the fill rides the composited scaleX recipe (--fill-scale,
+    // 0..1) instead of the janky inline-size % animation; the tick keeps %.
     expect(container.querySelector('.r319s-coursebar-tick')?.getAttribute('style')).toContain('62%');
-    expect(container.querySelector('.r319s-coursebar-fill')?.getAttribute('style')).toContain('62%');
+    expect(container.querySelector('.r319s-coursebar-fill')?.getAttribute('style')).toContain('--fill-scale: 0.62');
     expect(container.querySelector('.r319s-coursebar-code')?.textContent).toBe('CS-201');
     expect(container.querySelector('.r319s-coursebar-pct')?.textContent).toBe('62٪');
     expect(container.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('62');

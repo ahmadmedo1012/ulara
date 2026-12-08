@@ -279,7 +279,7 @@ export default function StudentCoursesPage() {
           the body). Loading, error and both empty registers (the
           no-enrollments door + the empty filter bucket) live INSIDE
           the framed section. */}
-      <SheetSection title="مقرّراتك" pad="none">
+      <SheetSection index="01" title="مقرّراتك" pad="none">
         {isError && (
           <div className="sg-pad-in">
             <ErrorState error={error} onRetry={() => refetch()} />
@@ -309,6 +309,7 @@ export default function StudentCoursesPage() {
       </SheetSection>
 
       <SheetSection
+        index="02"
         title="الواجبات القادمة"
         pad="none"
         aside={
