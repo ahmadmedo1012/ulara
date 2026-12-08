@@ -17,6 +17,7 @@
    ════════════════════════════════════════════════════════════════════ */
 @import './world.css';
 @import '../tokens/world-contract.css'; /* duplicate import: harmless per contract §3.1 */
+@import '../tokens/life-contract.css'; /* LIFE CONTRACT v1 — identical in every lane */
 
 .w369 {
   /* the world palette, expressed through the house token seats the

@@ -4,6 +4,7 @@
    inside the auth chunk. WORLD CONTRACT tokens only.
    ════════════════════════════════════════════════════════════════════ */
 @import '../tokens/world-contract.css';
+@import '../tokens/life-contract.css'; /* LIFE CONTRACT v1 — identical in every lane */
 
 /* the desktop auth split: form column + demo column, no overlap —
    the T5 wrapper is the real width seat (r397 caps it at sp-15×5). */

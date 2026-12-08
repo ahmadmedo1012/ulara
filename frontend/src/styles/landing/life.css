@@ -1,0 +1,12 @@
+/* ════════════════════════════════════════════════════════════════════
+   أُلارا — landing/life.css — LANE-2 LIVING SURFACES (life round).
+   Imports ride landing.css after the LIFE CONTRACT. Everything here is
+   transform/opacity-only, spring-eased via the --life-* tokens, and
+   degrades to a static, still-meaningful frame under reduced motion.
+   Sections:
+     0 · reveal engine spring upgrade (data-w2-reveal rides gentle)
+     1 · hero: word kinetic headline + depth-layer drift + pointer parallax
+     2 · product windows: looping DOM/CSS demos (IO-gated, RM static)
+     3 · sections: seam/ornament life, accordion physics, CTA magnet seat
+     4 · plates: living pattern catalogue samples
+   ════════════════════════════════════════════════════════════════════ */
