@@ -97,7 +97,7 @@
     background: var(--w-amber);
     border: 1px solid var(--w-amber-deep);
     box-shadow: var(--w-press-accent);
+    transition: transform var(--w-dur-base) var(--w-ease-spring), box-shadow var(--w-dur-base) var(--w-ease-spring);
   }
   .wsg-motion-demo:active { transform: translateY(var(--w-press-travel)); box-shadow: var(--w-press-down); transition-duration: var(--w-dur-instant); }
-  .wsg-motion-demo { transition: transform var(--w-dur-base) var(--w-ease-spring), box-shadow var(--w-dur-base) var(--w-ease-spring); }
 }
