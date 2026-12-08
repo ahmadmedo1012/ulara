@@ -61,8 +61,8 @@ const STAR = need(/MARK_STAR = \{ x: ([\d.]+), y: ([\d.]+), rotate: (-?\d+), str
 /* Same numbers as the root script's light splash asset (box 0.8, 1024). */
 const BOX = 0.8; // the mark occupies 80% of the canvas, centred
 const CANVAS = 1024;
-const PAPER_INK = "#F3F1E9"; // r397 dark text rung on the engraved-ink ground
-const GOLD_DARK = "#E54842"; // r397 lifted crimson star
+const PAPER_INK = "#F5EFE2"; // world dark ink rung (the mark stroke on night paper)
+const GOLD_DARK = "#F5A93A"; // world dark amber (the star)
 
 const vb = 64 / BOX;
 const off = +((vb - 64) / 2).toFixed(4);

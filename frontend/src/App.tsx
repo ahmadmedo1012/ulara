@@ -26,6 +26,9 @@ import { HydrationSplash } from './components/HydrationSplash';
 import { Splash } from './components/overlays/Splash';
 import { RouteProgress } from './components/overlays/RouteProgress';
 import { RouteMark } from './components/overlays/RouteMark';
+// WORLD LANE 1 · P2-S8 — the contract route-transition choreography
+// (View Transitions where supported, class fallback elsewhere).
+import { WorldRouteTransitions } from './lib/motion/worldTransitions';
 import { SlowServerCard } from './components/overlays/SlowServerCard';
 import { loaderOrchestrator, useLoaderState } from './lib/loaderOrchestrator';
 import { subscribeServerWake } from './lib/serverWake';
@@ -1067,9 +1070,12 @@ export default function App() {
          * ToastStack sits OUTSIDE the boundary on purpose: toasts raised
          * just before a crash (e.g. a failed mutation) must stay visible
          * while the fallback renders. */}
-        <RouteErrorBoundary>
-          <AppRoutes />
-        </RouteErrorBoundary>
+          <RouteErrorBoundary>
+            <AppRoutes />
+          </RouteErrorBoundary>
+          {/* WORLD LANE 1 · P2-S8 — contract route transitions mounted
+              once inside the router, beside the progress strip. */}
+          <WorldRouteTransitions />
         {/* R323 §A2 overlays — permanently mounted, each NULL unless its
          * orchestrator seat is active (splash > sheet loader > slow-server;
          * never two full-screen layers on screen). */}

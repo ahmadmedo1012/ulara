@@ -24,6 +24,7 @@ import { isCommonPassword } from '../lib/commonPasswords';
 import { ConsentLine } from '../components/ConsentLine';
 import type { AppRole } from '../stores/auth.store';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
+import AuthSidePanel from '../components/landing/world/AuthSidePanel';
 
 /**
  * Self-serve registration is restricted to academic roles.
@@ -339,6 +340,7 @@ export default function RegisterPage() {
         )}
       </div>
       <div className="auth-center">
+        <AuthSidePanel />
         {/* R315 (K-I): the centred CARD is dissolved — one sheet column
             for BOTH steps (same width, same chrome) so stepping never
             reflows the layout; only the keyed panel slides. */}

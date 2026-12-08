@@ -136,3 +136,9 @@
   max-block-size: none;
 }
 
+
+
+/* ═══ world/2 (P7) — the edge-sheet title: ONE ink voice, the Em
+   highlight in amber-ink (no red-on-gold tangle), generous leading. */
+.nf-title { line-height: 1.45; }
+.nf-title :is(em, i, span) { font-style: inherit; }

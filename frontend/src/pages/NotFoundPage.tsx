@@ -18,7 +18,7 @@ import { Glyph } from '../components/icons';
 import { Illustration } from '../components/illustrations/Illustration';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
-import { Em, PageHead } from '../components/landing/r369/pages/sections';
+import { PageHead } from '../components/landing/r369/pages/sections';
 import '../styles/errors.css';
 
 export default function NotFoundPage() {
@@ -34,7 +34,7 @@ export default function NotFoundPage() {
           n="؟"
           icon="compass"
           kicker="الصفحة غير موجودة"
-          title={<>هذه الصفحة <Em>تغيّبت</Em> عن الحضور</>}
+          title="هذه الصفحة تغيّبت عن الحضور"
           lead="الرابط الذي فتحته لا يطابق أيّ صفحة في أُلارا — ربّما تغيّر عنوانها أو وُرِد بشكل غير دقيق."
           actions={(
             <>

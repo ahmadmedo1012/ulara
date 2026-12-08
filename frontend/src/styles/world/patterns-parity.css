@@ -1,0 +1,105 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA WORLD — patterns-parity.css (lane 1 · P5-S18)
+   ─────────────────────────────────────────────────────────────────────
+   The shared page-pattern sheet (patterns.css, pf-* classes) is the
+   composition backbone of SettingsPage and the back-office families.
+   Its SEAT VALUES re-key onto the contract here (names untouched):
+   frame rhythm, header type, section cards, hairlines, the SectionBar
+   + DataSheet registers. Loaded after patterns.css via world/index.
+   ═════════════════════════════════════════════════════════════════════ */
+
+@layer pages {
+
+  /* the frame */
+  .pf-page {
+    gap: var(--w-s5);
+    max-inline-size: 1080px;
+    padding-block: var(--w-s5) calc(var(--w-s7) + env(safe-area-inset-bottom, 0px));
+  }
+  .pf-page[data-width='reading'] { max-inline-size: 760px; }
+  .pf-page[data-width='default'] { max-inline-size: 1080px; }
+  .pf-page[data-width='wide']    { max-inline-size: 1320px; }
+
+  /* the header */
+  .pf-page-header { gap: var(--w-s3); }
+  .pf-breadcrumbs li { font-size: var(--w-fs-caption); color: var(--w-ink-3); }
+  .pf-breadcrumbs a { color: var(--w-ink-3); border-radius: var(--w-r-xs); }
+  .pf-breadcrumbs a:hover { color: var(--w-ink); }
+  .pf-title {
+    font-size: var(--w-fs-h3);
+    font-weight: 800;
+    line-height: var(--w-lh-h3);
+    color: var(--w-ink);
+  }
+  .pf-subtitle, .pf-page-sub {
+    font-size: var(--w-fs-caption);
+    line-height: var(--w-lh-caption);
+    color: var(--w-ink-3);
+  }
+  .pf-eyebrow {
+    font-size: var(--w-fs-caption);
+    font-weight: 700;
+    color: var(--w-amber-deep);   /* amber text on paper = deep only */
+  }
+  .pf-page-meta { font-size: var(--w-fs-caption); color: var(--w-ink-2); }
+
+  /* section cards */
+  .pf-section {
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-lg);
+    box-shadow: var(--w-shadow-1);
+    padding: var(--w-s5);
+  }
+  .pf-section + .pf-section { margin-block-start: var(--w-s4); }
+  .pf-section-title {
+    font-size: var(--w-fs-h4);
+    /* r324 weight law: 500/600 only */
+    font-weight: 600;
+    line-height: var(--w-lh-h4);
+    color: var(--w-ink);
+  }
+  .pf-section-note { font-size: var(--w-fs-caption); color: var(--w-ink-3); }
+
+  /* rows + notes (SettingsPage's own family rides these seats) */
+  .pf-row {
+    display: flex;
+    align-items: center;
+    gap: var(--w-s4);
+    min-block-size: 52px;
+    padding-block: var(--w-s3);
+    border-block-end: 1px solid var(--w-line);
+  }
+  .pf-row:last-child { border-block-end: none; }
+  .pf-row-title { font-weight: 600; color: var(--w-ink); }
+  .pf-row-sub { font-size: var(--w-fs-caption); color: var(--w-ink-3); }
+
+  /* the DataSheet register */
+  .pf-datasheet {
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-md);
+    background: var(--w-surface);
+    overflow: hidden;
+  }
+  .pf-datasheet-head {
+    background: var(--w-paper-2);
+    color: var(--w-ink-3);
+    font-size: var(--w-fs-caption);
+    font-weight: 700;
+  }
+  .pf-datasheet-row { border-block-end: 1px solid var(--w-line); }
+  .pf-datasheet-row:last-child { border-block-end: none; }
+  .pf-datasheet-row:hover { background: var(--w-paper-2); }
+
+  /* SectionBar (the §B2 kit) */
+  .section-bar {
+    border-block-end: 1px solid var(--w-line);
+    padding-block-end: var(--w-s2);
+  }
+  .section-bar-title { font-size: var(--w-fs-h4); font-weight: 700; color: var(--w-ink); }
+
+  /* settings.css's local seats ride the aliases; only its radius and
+     pill discipline need the contract's last word */
+  .settings-page .btn { border-radius: var(--w-r-pill); }
+  .settings-page .card { border-radius: var(--w-r-lg); }
+}

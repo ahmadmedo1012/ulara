@@ -40,7 +40,7 @@
  * pattern).
  */
 import { describe, expect, it, vi, beforeAll, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act, within } from '@testing-library/react';
+import { render, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync, existsSync as existsSyncRaw } from 'node:fs';
@@ -103,13 +103,13 @@ function renderLanding() {
   );
 }
 
-/* r398 wave 4 re-pin: `/` now mounts the andrew.grammar surface, whose
- * header is the reference's wordmark + pills + MENU — the r369 nav with
- * its ThemeToggle left the public route. The theme story that REMAINS
- * is the one this file already pinned: ONE shared store, and
- * useThemeSync still riding the landing so <html data-theme> follows it.
- * The rendered toggle pins live where the control lives now — the
- * authenticated shell (tests/unit/Sidebar-Topbar.test.tsx). */
+/* world/2 re-pin: `/` now mounts the WORLD surface (w2-root), whose
+ * header is the world wordmark + pills + MENU sheet — no ThemeToggle on
+ * the public route. The theme story that REMAINS is the one this file
+ * already pinned: ONE shared store, and useThemeSync still riding the
+ * landing so <html data-theme> follows it. The rendered toggle pins
+ * live where the control lives now — the authenticated shell
+ * (tests/unit/Sidebar-Topbar.test.tsx). */
 describe('r172a §8 — the theme story on the landing (r398 wave 4 re-pin)', () => {
   beforeEach(() => {
     useThemeStore.setState({ mode: 'dark', modeUpdatedAt: 0 });
@@ -120,9 +120,9 @@ describe('r172a §8 — the theme story on the landing (r398 wave 4 re-pin)', ()
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('the andrew landing is ground-locked: no ThemeToggle mounts on /', () => {
+  it('the world landing is ground-locked: no ThemeToggle mounts on /', () => {
     const { container } = renderLanding();
-    expect(container.querySelector('.andrew-root')).not.toBeNull();
+    expect(container.querySelector('.w2-root')).not.toBeNull();
     expect(container.querySelector('.theme-toggle')).toBeNull();
   });
 

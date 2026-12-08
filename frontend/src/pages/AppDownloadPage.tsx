@@ -102,7 +102,7 @@ export function AppDownloadPage() {
           icon="download"
           kicker="وثيقة التوزيع"
           title={<>تطبيق <Em>أُلارا</Em> — التنزيل والتحديث</>}
-          lead="تنزيل أندرويد المباشر مع حجم الملف وبصمته وإصداره، خطوات التثبيت، حالة iOS، وكيف تصل التحديثات."
+          lead={<>تنزيل أندرويد المباشر مع حجم الملف وبصمته وإصداره، خطوات التثبيت، حالة <bdi dir="ltr">iOS</bdi>، وكيف تصل التحديثات.</>}
           actions={(
             <>
               <a className="w369-btn w369-btn-primary" href={ANDROID_APK_URL}>تنزيل <bdi dir="ltr">APK</bdi></a>
@@ -219,7 +219,7 @@ export function AppDownloadPage() {
             <LegalSectionBar index={4} title="نسخة iPhone وiPad" id="app-ios" />
             <LegalCell>
               <p className="lg-p">
-                نسخة iOS قيد الاستعدارات — سنبّلغك عند توفرها. تطبيق أندرويد
+                نسخة <bdi dir="ltr">iOS</bdi> قيد الاستعدارات — سنبّلغك عند توفرها. تطبيق أندرويد
                 متاح الآن للتنزيل المباشر، وكل حسابك وبياناتك واحد في النسختين.
               </p>
             </LegalCell>

@@ -72,13 +72,17 @@ function collectVars(src: string, prefix = ''): Map<string, string> {
   return vars;
 }
 
+/* world merge semantics: unified-parity.css retired (P1-S6, dead in the
+ * entry chain on main too) — the live token layer is tokens.css, with
+ * the world contract + generated aliases imported right after it. */
 const tokenSrc = strip(readFileSync(path.join(STYLES, 'tokens', 'tokens.css'), 'utf8'));
-const paritySrc = strip(readFileSync(path.join(STYLES, 'unified-parity.css'), 'utf8'));
-/* WORLD CONTRACT v1 (docs/world/lane3): the four-lane rebuild's type
- * scale joins the sanctioned rung registry — headings may ride the
- * --w-fs-* ladder exactly like the legacy --fs-d* rungs. */
 const worldContractSrc = strip(readFileSync(path.join(STYLES, 'tokens', 'world-contract.css'), 'utf8'));
-const TOKENS = new Map([...collectVars(paritySrc), ...collectVars(tokenSrc), ...collectVars(worldContractSrc)]);
+const worldAliasesSrc = strip(readFileSync(path.join(STYLES, 'tokens', 'world-aliases.css'), 'utf8'));
+const TOKENS = new Map([
+  ...collectVars(tokenSrc),
+  ...collectVars(worldContractSrc),
+  ...collectVars(worldAliasesSrc),
+]);
 
 /** Resolve a font-size expression to px at a band. Supports: Npx, Nrem,
  *  Nvw, var(--x), max(a,b), clamp(a,b,c) — the grammar the ladder uses. */
@@ -129,9 +133,7 @@ function resolveFs(expr: string, band: number, depth = 0): number | null {
  *  (exactly like the probe's probe-element measurement) + the static
  *  app-density rungs. */
 function rungsAt(band: number): number[] {
-  const resolved = ['--fs-d1', '--fs-d2', '--fs-d3', '--fs-st',
-    // WORLD (lane 3): the contract type scale — sanctioned rungs.
-    '--w-fs-h1', '--w-fs-h2', '--w-fs-h3', '--w-fs-h4', '--w-fs-lead', '--w-fs-body']
+  const resolved = ['--fs-d1', '--fs-d2', '--fs-d3', '--fs-st']
     .map((t) => resolveFs(`var(${t})`, band))
     .filter((v): v is number => v !== null);
   return [...resolved, ...APP_RUNGS];
@@ -200,12 +202,7 @@ const NUMERAL_SEATS = ['stat-value', 'admin-stat-value', 'metric', 'kpi-value', 
  * stays fully swept otherwise (font-size rung ×3 bands + the
  * ≤32px H1 ceiling at 390 — its clamp(23.8px, 2.78vw, 40px) rides
  * the d2/d3 rungs at every band). */
-const DISPLAY_700_SEATS = new Set(['auth-form-title',
-  // WORLD (lane 3 · docs/world/lane3/GATE-NOTES.md): the contract's
-  // Arabic-first hierarchy rides weight 700 on its heading seats —
-  // the new design law supersedes the r324 500/600 rule for these.
-  'r319s-bar-title', 'pf-page-title', 'dash-resume-course-name',
-  'lecture-meta-title', 'sg-title']);
+const DISPLAY_700_SEATS = new Set(['auth-form-title']);
 const isDisplay700Seat = (sel: string) =>
   [...DISPLAY_700_SEATS].some((s) => new RegExp(`\\.${s}([\\s,.:#\\[{)]|$)`).test(sel));
 
@@ -409,7 +406,7 @@ describe('r325 Y4 — the type census gate (every heading level × every seat ×
   describe('the mono micro-label rung — ≥ 11px at every band (§R324 app density)', () => {
     for (const t of ['--fs-mono-md', '--fs-mono-sm', '--fs-mono-xs']) {
       it(`${t} resolves ≥ ${MONO_FLOOR}px at 1440/768/390`, () => {
-        for (const src of [tokenSrc, paritySrc]) {
+        for (const src of [tokenSrc]) {
           const m = src.match(new RegExp(`${t}:\\s*([^;]+);`));
           expect(m, `${t} exists`).toBeTruthy();
           for (const band of BANDS) {

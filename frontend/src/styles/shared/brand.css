@@ -213,3 +213,40 @@
     .r323b-anim { border-style: solid; }
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   WORLD SYSTEM section (world/2 · T3.7 + T6.3) — lockups, app icons,
+   the per-family OG set. Contract tokens; appended by lane 2. */
+.r323b-world-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--sp-4);
+  margin-block: var(--sp-5);
+}
+.r323b-lockups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  align-items: center;
+  padding: var(--sp-4);
+  background: var(--w-paper);
+  border-radius: var(--w-r-md);
+  border: 1px solid var(--w-line);
+}
+.r323b-lockups img { max-inline-size: 220px; block-size: auto; }
+.r323b-lockups-icons img { inline-size: 72px; block-size: 72px; border-radius: 14px; }
+.r323b-world-og {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--sp-4);
+  margin-block: var(--sp-5);
+}
+.r323b-og-item { margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.r323b-og-item img {
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--w-r-md);
+  border: 1px solid var(--w-line);
+  box-shadow: var(--w-shadow-1);
+}
+.r323b-og-item figcaption { font-size: 11px; color: var(--w-ink-3); }

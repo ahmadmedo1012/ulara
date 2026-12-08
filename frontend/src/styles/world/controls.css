@@ -1,0 +1,395 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA WORLD — controls.css (lane 1 · P1-S4)
+   ─────────────────────────────────────────────────────────────────────
+   Tactile controls on the world contract. Every control:
+   · 48px control height (44px floor on touch, 36px for .sm)
+   · rest = --w-press-* recipe; hover (fine pointer) lifts 1px;
+     active travels --w-press-travel down onto --w-press-down;
+     release springs with --w-ease-spring
+   · loading / disabled / success states animate; focus uses --w-ring
+   Variant map (frozen classnames):
+     .btn (quiet/white) · .btn.primary (INK slab) · .btn.accent (amber)
+     .btn.gold (achievement amber-deep) · .btn.ghost (quiet, no ring)
+     .btn.outline (ink slab outline) · .btn.danger (danger fill)
+     .btn.success (ok fill) · .icon-btn · .chip[.on] · .segmented
+     .tabs · .input · textarea · select · checkbox · radio · .toggle
+   ═════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+
+  /* ═══ BUTTONS ═══════════════════════════════════════════════════ */
+
+  .btn {
+    /* world seats */
+    --_w-btn-bg: var(--w-surface);
+    --_w-btn-fg: var(--w-ink);
+    --_w-btn-press: var(--w-press-quiet);
+    --_w-btn-press-down: var(--w-press-down);
+    --_w-btn-h: var(--w-control-h);
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: var(--w-s2);
+    min-block-size: var(--_w-btn-h);
+    padding-inline: var(--w-s5);
+    font-family: inherit;
+    font-size: var(--w-fs-caption);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--_w-btn-fg);
+    background: var(--_w-btn-bg);
+    border: 1px solid transparent;
+    border-radius: var(--w-r-pill);
+    box-shadow: var(--_w-btn-press);
+    cursor: pointer;
+    user-select: none;
+    text-decoration: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      box-shadow var(--w-dur-fast) var(--w-ease-out),
+      transform var(--w-dur-fast) var(--w-ease-out),
+      background-color var(--w-dur-fast) var(--w-ease-out),
+      color var(--w-dur-fast) var(--w-ease-out),
+      opacity var(--w-dur-fast) var(--w-ease-out);
+    /* the legacy fill-wipe pseudo is retired: the pseudo stays but
+       becomes inert so the DOM markup (Form.tsx) needs no change */
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    transform: none;
+    transition: none;
+    pointer-events: none;
+    z-index: -1;
+  }
+  /* hover = 1px lift, only on capable pointers */
+  @media (hover: hover) and (pointer: fine) {
+    .btn:not(:disabled):not([data-loading='true']):hover {
+      transform: translateY(-1px);
+      box-shadow: var(--_w-btn-press), 0 0 0 1px var(--w-line-strong);
+    }
+  }
+  /* press = travel down onto the pressed recipe */
+  .btn:not(:disabled):not([data-loading='true']):active {
+    transform: translateY(var(--w-press-travel));
+    box-shadow: var(--_w-btn-press-down);
+    transition-duration: var(--w-dur-instant);
+  }
+  /* release = spring back */
+  .btn:not(:disabled):not([data-loading='true']) {
+    transition-timing-function: var(--w-ease-spring);
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: 0 0 0 1px var(--w-line);
+    transform: none;
+  }
+  .btn[data-loading='true'] {
+    cursor: progress;
+    opacity: 0.85;
+  }
+  .btn[data-loading='true'] .spinner {
+    width: var(--state-loading-spinner-size);
+    height: var(--state-loading-spinner-size);
+    stroke: currentColor;
+    stroke-width: var(--state-loading-spinner-stroke);
+  }
+  /* success flash: the button turns ok-green for a beat */
+  .btn[data-success='true'] {
+    background: var(--w-ok) !important;
+    color: #fff !important;
+    border-color: var(--w-ok) !important;
+  }
+
+  /* sizes */
+  .btn.sm { min-block-size: 36px; padding-inline: var(--w-s4); font-size: var(--w-fs-caption); }
+  .btn.lg { min-block-size: 56px; padding-inline: var(--w-s6); font-size: var(--w-fs-body); }
+  @media (max-width: 640px) {
+    .btn { min-block-size: max(var(--w-touch), 44px); }
+    .btn.sm { min-block-size: 44px; }
+  }
+
+  /* variants — primary is the INK slab */
+  .btn.primary {
+    --_w-btn-bg: var(--w-ink);
+    --_w-btn-fg: var(--w-paper);
+    --_w-btn-press: var(--w-press-primary);
+  }
+  /* accent = the amber signal; ink text on amber (AA) */
+  .btn.accent,
+  .btn.gold {
+    --_w-btn-bg: var(--w-amber);
+    --_w-btn-fg: var(--w-ink);
+    --_w-btn-press: var(--w-press-accent);
+  }
+  .btn.gold { --_w-btn-bg: var(--w-amber-deep); --_w-btn-fg: #fff; }
+  /* outline = ink ring, transparent body */
+  .btn.outline {
+    --_w-btn-bg: transparent;
+    --_w-btn-fg: var(--w-ink);
+    --_w-btn-press: var(--w-press-quiet);
+    box-shadow: 0 0 0 1px var(--w-ink), var(--w-shadow-1);
+  }
+  /* ghost = quietest, hairline only on hover */
+  .btn.ghost {
+    --_w-btn-press: inset 0 -4px 0 rgb(30 26 60 / 0.05), 0 0 0 1px var(--w-line);
+    background: transparent;
+  }
+  .btn.ghost.danger { color: var(--w-danger); }
+  /* danger / success fills */
+  .btn.danger {
+    --_w-btn-bg: var(--w-danger);
+    --_w-btn-fg: #fff;
+    --_w-btn-press: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -3px 0 rgb(0 0 0 / 0.35), 0 0 0 1px var(--w-danger), 0 14px 24px -14px rgb(194 58 58 / 0.5);
+  }
+  .btn.success {
+    --_w-btn-bg: var(--w-ok);
+    --_w-btn-fg: #fff;
+    --_w-btn-press: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -3px 0 rgb(0 0 0 / 0.3), 0 0 0 1px var(--w-ok), 0 14px 24px -14px rgb(31 143 95 / 0.5);
+  }
+
+  /* icon button: square-ish pill */
+  .icon-btn {
+    min-block-size: 40px;
+    min-inline-size: 40px;
+    padding: 0;
+    border-radius: var(--w-r-pill);
+    background: transparent;
+    color: var(--w-ink-2);
+    box-shadow: 0 0 0 1px var(--w-line);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      box-shadow var(--w-dur-fast) var(--w-ease-out),
+      transform var(--w-dur-fast) var(--w-ease-out),
+      color var(--w-dur-fast) var(--w-ease-out),
+      background-color var(--w-dur-fast) var(--w-ease-out);
+  }
+  .icon-btn:active { transform: translateY(1px); }
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:not(:disabled):hover {
+      color: var(--w-ink);
+      background: var(--w-surface);
+      box-shadow: 0 0 0 1px var(--w-line-strong), var(--w-shadow-1);
+    }
+  }
+  .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ═══ LINKS ═════════════════════════════════════════════════════ */
+  a {
+    color: var(--w-royal);
+    text-decoration-color: color-mix(in srgb, var(--w-royal) 40%, transparent);
+    transition: color var(--w-dur-fast) var(--w-ease-out),
+      text-decoration-color var(--w-dur-fast) var(--w-ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover { text-decoration-color: var(--w-royal); }
+  }
+
+  /* ═══ INPUTS ════════════════════════════════════════════════════ */
+
+  .input,
+  input.input,
+  textarea.input,
+  select.input {
+    min-block-size: var(--w-control-h);
+    padding-inline: var(--w-s4);
+    padding-block: var(--w-s2);
+    font-family: inherit;
+    font-size: var(--w-fs-body);
+    line-height: var(--w-lh-body);
+    color: var(--w-ink);
+    background: var(--w-surface);
+    border: 1px solid var(--w-line-strong);
+    border-radius: var(--w-r-md);
+    box-shadow: inset 0 -3px 0 rgb(30 26 60 / 0.05);
+    transition:
+      border-color var(--w-dur-fast) var(--w-ease-out),
+      box-shadow var(--w-dur-fast) var(--w-ease-out),
+      background-color var(--w-dur-fast) var(--w-ease-out);
+  }
+  textarea.input { min-block-size: 96px; resize: vertical; line-height: 1.7; }
+  .input::placeholder { color: var(--w-ink-3); }
+  .input:hover:not(:disabled):not(:focus) { border-color: var(--w-ink-3); }
+  .input:focus,
+  .input:focus-visible {
+    outline: none;
+    border-color: var(--w-royal);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-royal) 22%, transparent);
+  }
+  .input:disabled { opacity: 0.55; cursor: not-allowed; background: var(--w-paper-2); }
+  .input[aria-invalid='true'] { border-color: var(--w-danger); }
+
+  select.input {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--w-ink-2) 50%),
+      linear-gradient(135deg, var(--w-ink-2) 50%, transparent 50%);
+    background-position: calc(12px) 55%, calc(12px + 5px) 55%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    padding-inline-end: var(--w-s6);
+  }
+  [dir='rtl'] select.input {
+    background-position: right 12px 55%, right 17px 55%;
+  }
+
+  /* checkbox / radio — tactile squares/circles */
+  input[type='checkbox'],
+  input[type='radio'] {
+    inline-size: 20px;
+    block-size: 20px;
+    accent-color: var(--w-ink);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  input[type='checkbox']:disabled,
+  input[type='radio']:disabled { cursor: not-allowed; opacity: 0.45; }
+
+  /* segmented control */
+  .segmented {
+    display: inline-flex;
+    gap: var(--w-s1);
+    padding: var(--w-s1);
+    background: var(--w-paper-2);
+    border-radius: var(--w-r-pill);
+    box-shadow: inset 0 0 0 1px var(--w-line);
+  }
+  .segmented > * {
+    min-block-size: 36px;
+    padding-inline: var(--w-s4);
+    border: none;
+    border-radius: var(--w-r-pill);
+    background: transparent;
+    color: var(--w-ink-2);
+    font-size: var(--w-fs-caption);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--w-dur-fast) var(--w-ease-out),
+      color var(--w-dur-fast) var(--w-ease-out),
+      box-shadow var(--w-dur-fast) var(--w-ease-out);
+  }
+  .segmented > *[aria-selected='true'],
+  .segmented > .on,
+  .segmented > [data-active='true'] {
+    background: var(--w-surface);
+    color: var(--w-ink);
+    box-shadow: var(--w-shadow-1), 0 0 0 1px var(--w-line);
+  }
+  .segmented > *:active:not(:disabled) { transform: translateY(1px); }
+
+  /* tabs */
+  .tabs {
+    display: flex;
+    gap: var(--w-s2);
+    border-block-end: 1px solid var(--w-line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs > * {
+    min-block-size: 44px;
+    padding-inline: var(--w-s3);
+    background: none;
+    border: none;
+    border-block-end: 2px solid transparent;
+    color: var(--w-ink-2);
+    font-size: var(--w-fs-caption);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--w-dur-fast) var(--w-ease-out),
+      border-color var(--w-dur-fast) var(--w-ease-out);
+  }
+  .tabs > *[aria-selected='true'],
+  .tabs > .on {
+    color: var(--w-ink);
+    border-block-end-color: var(--w-amber);
+  }
+
+  /* chips — pill, quiet press, selected = ink fill */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--w-s2);
+    min-block-size: 32px;
+    padding-inline: var(--w-s3);
+    font-size: var(--w-fs-caption);
+    font-weight: 600;
+    color: var(--w-ink-2);
+    background: var(--w-surface);
+    border: none;
+    border-radius: var(--w-r-pill);
+    box-shadow: inset 0 -3px 0 rgb(30 26 60 / 0.06), 0 0 0 1px var(--w-line-strong);
+    cursor: pointer;
+    transition:
+      box-shadow var(--w-dur-fast) var(--w-ease-out),
+      background-color var(--w-dur-fast) var(--w-ease-out),
+      color var(--w-dur-fast) var(--w-ease-out),
+      transform var(--w-dur-fast) var(--w-ease-out);
+  }
+  .chip:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 0 0 1px var(--w-line-strong); }
+  .chip.on,
+  .chip[aria-pressed='true'] {
+    background: var(--w-ink);
+    color: var(--w-paper);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -2px 0 rgb(0 0 0 / 0.4), 0 0 0 1px var(--w-ink);
+  }
+  .chip:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* toggle switch */
+  .toggle,
+  .toggle-switch,
+  [role='switch'] {
+    position: relative;
+    inline-size: 44px;
+    block-size: 26px;
+    border-radius: var(--w-r-pill);
+    background: var(--w-paper-3);
+    box-shadow: inset 0 0 0 1px var(--w-line-strong);
+    cursor: pointer;
+    transition: background-color var(--w-dur-base) var(--w-ease-out);
+  }
+  .toggle::after,
+  .toggle-switch::after,
+  [role='switch']::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: 3px;
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: var(--w-r-pill);
+    background: var(--w-surface);
+    box-shadow: var(--w-shadow-1), 0 0 0 1px var(--w-line-strong);
+    transition: transform var(--w-dur-base) var(--w-ease-out);
+  }
+  .toggle[aria-checked='true'],
+  .toggle-switch[aria-checked='true'],
+  [role='switch'][aria-checked='true'] {
+    background: var(--w-amber);
+    box-shadow: inset 0 0 0 1px var(--w-amber-deep);
+  }
+  .toggle[aria-checked='true']::after,
+  .toggle-switch[aria-checked='true']::after,
+  [role='switch'][aria-checked='true']::after {
+    transform: translateX(calc(18px * var(--motion-direction, 1)));
+  }
+  [dir='rtl'] .toggle[aria-checked='true']::after,
+  [dir='rtl'] .toggle-switch[aria-checked='true']::after,
+  [dir='rtl'] [role='switch'][aria-checked='true']::after {
+    transform: translateX(-18px);
+  }
+  .toggle:disabled,
+  .toggle-switch:disabled,
+  [role='switch']:disabled { opacity: 0.45; cursor: not-allowed; }
+}

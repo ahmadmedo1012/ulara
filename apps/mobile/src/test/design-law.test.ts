@@ -80,8 +80,13 @@ const RULES: Rule[] = [
     name: "raw hex colour",
     pattern: /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g,
     allow: {
-      // The brand mark's own printed palette: the drawing's ink, gold and
-      // paper. These are brand assets, not UI paint — the UI reads usePalette().
+      // THE world contract mirror — the palette's single native source (the
+      // CSS twin is world-contract.css in lanes 1–3; the UI reads usePalette()).
+      "src/brand/world.ts": "THE world contract mirror (palette + press recipes)",
+      // The seat mapping from the contract names onto the legacy ds keys.
+      "src/design/tokens.ts": "the world palette seat mapping (values from @/brand/world)",
+      // The brand mark's own printed palette: the drawing's ink and paper.
+      // These are brand assets, not UI paint — the UI reads usePalette().
       "src/brand/mark.ts": "brand asset palette (the drawn mark's own inks)",
       // The illustration layer paints ULARA's own drawings; SVG art carries
       // its palette per theme by design (ink/paper/hairline/signal).
@@ -109,6 +114,9 @@ const RULES: Rule[] = [
     pattern: /\bshadow(?:Color|Offset|Opacity|Radius)\s*:/g,
     allow: {
       "src/components/ui/surfaces.tsx": "THE surface: the DS owns the one soft shadow",
+      // The world contract's elevation + tactile press recipes — the second
+      // licensed shadow source (mirrored from world-contract.css).
+      "src/brand/world.ts": "THE world elevation + press recipes (the contract mirror)",
     },
   },
   {

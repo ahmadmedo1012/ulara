@@ -200,7 +200,7 @@ export default function DocumentViewer() {
               /* Honest indeterminate progress — byte-level progress is not
                * available through downloadAuthenticated (see the header). */
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[12] }}>
-                <RingProgress size={28} thickness={3} progress={0} indeterminate color={p.accent} accessibilityLabel="جارٍ التنزيل" />
+                <RingProgress size={28} thickness={3} progress={0} indeterminate color={p.accentStrong} accessibilityLabel="جارٍ التنزيل" />
                 <View style={{ gap: sp[6], flex: 1 }}>
                   <T variant="body" color="muted">جارٍ التنزيل…</T>
                   <SkeletonText lines={1} lastLineRatio={0.6} />

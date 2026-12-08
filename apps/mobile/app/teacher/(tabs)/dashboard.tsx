@@ -184,7 +184,7 @@ export default function TeacherDashboard() {
               size={84}
               thickness={8}
               progress={kpi?.attendancePct != null ? Math.min(1, Math.max(0, kpi.attendancePct / 100)) : 0}
-              color={p.accent}
+              color={p.accentStrong}
               trackColor={p.border}
               accessibilityLabel={
                 kpi?.attendancePct != null
@@ -394,7 +394,7 @@ export default function TeacherDashboard() {
                 <T variant="xs" color="muted">
                   {t.week}
                 </T>
-                <TrendBar label="متوسط الأداء" value={t.grade} color={p.accent} />
+                <TrendBar label="متوسط الأداء" value={t.grade} color={p.accentStrong} />
                 <TrendBar label="الحضور" value={t.attendance} color={p.gold} />
               </View>
             ))}

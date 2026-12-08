@@ -1,0 +1,146 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA WORLD — backoffice.css (lane 1 · P4-S12)
+   ─────────────────────────────────────────────────────────────────────
+   The back-office composition families: one page grammar for admin,
+   quality, owner, institutional. The first screen IS the work area:
+   one-line header, content visible, calm density, real states.
+   ═════════════════════════════════════════════════════════════════════ */
+
+@layer pages {
+
+  /* the page frame every back-office route shares */
+  .w-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s5);
+    max-inline-size: 1440px;
+    margin-inline: auto;
+    padding: var(--w-s5) var(--w-s4) calc(var(--w-s7) + env(safe-area-inset-bottom, 0px));
+    min-block-size: 100%;
+  }
+  @media (min-width: 1024px) {
+    .w-page { padding: var(--w-s6) var(--w-s6) var(--w-s8); }
+  }
+
+  /* one-line header: title + subtitle inline, actions trailing */
+  .w-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--w-s3);
+  }
+  .w-head-title {
+    font-size: var(--w-fs-h3);
+    font-weight: 800;
+    line-height: var(--w-lh-h3);
+    color: var(--w-ink);
+  }
+  .w-head-sub { font-size: var(--w-fs-caption); color: var(--w-ink-3); line-height: var(--w-lh-caption); }
+  .w-head-actions { display: flex; gap: var(--w-s2); margin-inline-start: auto; flex-wrap: wrap; }
+
+  /* section card header inside a page */
+  .w-section-head {
+    display: flex;
+    align-items: center;
+    gap: var(--w-s3);
+    margin-block-end: var(--w-s4);
+  }
+  .w-section-title {
+    font-size: var(--w-fs-h4);
+    font-weight: 700;
+    line-height: var(--w-lh-h4);
+    color: var(--w-ink);
+  }
+
+  /* dense list rows for back-office tables/lists */
+  .w-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-md);
+    background: var(--w-surface);
+    box-shadow: var(--w-shadow-1);
+    overflow: hidden;
+  }
+  .w-list > * {
+    display: flex;
+    align-items: center;
+    gap: var(--w-s3);
+    min-block-size: 52px;
+    padding: var(--w-s3) var(--w-s4);
+    border-block-end: 1px solid var(--w-line);
+    transition: background-color var(--w-dur-fast) var(--w-ease-out);
+  }
+  .w-list > :last-child { border-block-end: none; }
+  .w-list > :hover { background: var(--w-paper-2); }
+  .w-list-main { flex: 1 1 auto; min-inline-size: 0; }
+  .w-list-title { font-weight: 600; color: var(--w-ink); overflow: hidden; text-overflow: ellipsis; }
+  .w-list-sub { font-size: var(--w-fs-caption); color: var(--w-ink-3); }
+
+  /* the work grid: stats + charts + tables compose freely */
+  .w-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: var(--w-s4);
+  }
+
+  /* bulk-action bar (appears when rows selected) */
+  .w-bulk {
+    display: flex;
+    align-items: center;
+    gap: var(--w-s2);
+    padding: var(--w-s2) var(--w-s3);
+    background: var(--w-ink);
+    color: var(--w-paper);
+    border-radius: var(--w-r-pill);
+    box-shadow: var(--w-shadow-2);
+    animation: w-bulk-in var(--w-dur-base) var(--w-ease-out);
+  }
+  @keyframes w-bulk-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  .w-bulk .btn { --_w-btn-bg: transparent; --_w-btn-fg: var(--w-paper); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3); min-block-size: 34px; }
+
+  /* admin/owner/institutional page seats — retune the legacy class
+     families onto the contract without renaming anything */
+  .admin-page, .owner-page, .institutional-page, .quality-page {
+    background: var(--w-paper);
+    color: var(--w-ink);
+  }
+  .page-title, .admin-title {
+    font-size: var(--w-fs-h3);
+    /* r324 weight law: 500/600 only */
+    font-weight: 600;
+    line-height: var(--w-lh-h3);
+    color: var(--w-ink);
+  }
+  .page-subtitle { font-size: var(--w-fs-caption); color: var(--w-ink-3); }
+
+  /* the admin search input family (the two-searches defect dies) */
+  .admin-students-search input,
+  .admin-search input,
+  input.admin-search {
+    min-block-size: 44px;
+    inline-size: 100%;
+    max-inline-size: 420px;
+    padding-inline: var(--w-s4);
+    background: var(--w-surface);
+    border: 1px solid var(--w-line-strong);
+    border-radius: var(--w-r-pill);
+    font-size: var(--w-fs-caption);
+    box-shadow: inset 0 -3px 0 rgb(30 26 60 / 0.05);
+    transition: border-color var(--w-dur-fast) var(--w-ease-out),
+      box-shadow var(--w-dur-fast) var(--w-ease-out);
+  }
+  .admin-students-search input:focus,
+  .admin-search input:focus {
+    outline: none;
+    border-color: var(--w-royal);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-royal) 20%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w-bulk { animation: none; }
+}

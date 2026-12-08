@@ -17,8 +17,9 @@ const { resolveVersionCode } = require("./scripts/version-code.cjs") as {
 /**
  * أُلارا — Ulara mobile (Expo / React Native).
  *
- * Brand: القرمزي والحبر والورق — r397: paper #F3F1E9 · ink #121212 ·
- * crimson #C82924 · engraved gold #AE9C74.
+ * Brand: الورق الدافئ والحبر العميق والعنبري — the world contract:
+ * paper #FBF6EC · ink #1E1A3C · amber #F29A1F (the signal) ·
+ * royal #2540D9 (links/info).
  * The API base URL is public configuration (EXPO_PUBLIC_API_BASE_URL);
  * secrets never belong in this file or in the app bundle.
  */
@@ -118,9 +119,9 @@ const config: ExpoConfig = {
   icon: "./assets/images/icon.png",
   userInterfaceStyle: "automatic",
   description: "أُلارا — نظام تشغيل الجامعة (تطبيق الجوال الرسمي)",
-  backgroundColor: "#F3F1E9", // r397: paper --bg
-  // r397: the launcher/adaptive-icon tint is imperial crimson.
-  primaryColor: "#C82924",
+  backgroundColor: "#FBF6EC", // world contract: paper --w-paper
+  // The world signal is amber — the launcher/adaptive-icon tint.
+  primaryColor: "#F29A1F",
   ios: {
     bundleIdentifier: "ly.ulara.app",
     supportsTablet: true,
@@ -174,17 +175,17 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
-        // r397: the paper --bg (tokens.generated.ts light) — ONE ground from
-        // the first frame, matching the web's retired-indigo boot decision.
-        backgroundColor: "#F3F1E9",
+        // The world contract paper (--w-paper) — ONE ground from the first
+        // frame, matching the app's runtime paper (brand/world.ts).
+        backgroundColor: "#FBF6EC",
         // Dark ground: the PAPER-INK mark derivation (splash-icon-dark.png,
         // generated from the canonical mark.ts by scripts/build-splash-dark.mjs
         // — same geometry/weight/box as the light asset, ink swapped to the
         // paper rung). The ink-mark-on-ink-ground variant rendered the
         // vessel invisible (1:1 against its own ground) on dark cold boots.
         dark: {
-          // r397: the engraved-ink dark --bg (tokens.generated.ts dark).
-          backgroundColor: "#121212",
+          // The world contract's night paper (--w-paper dark).
+          backgroundColor: "#141126",
           image: "./assets/images/splash-icon-dark.png",
           imageWidth: 120,
         },
@@ -194,12 +195,12 @@ const config: ExpoConfig = {
     ],
     ["expo-secure-store", {}],
     // R327 C3 — the push notification icon (the brand's white silhouette)
-    // + the r397 crimson brand-primary accent Android tints that icon.
+    // + the world amber brand-primary accent Android tints that icon.
     [
       "expo-notifications",
       {
         icon: "./assets/images/notification-icon.png",
-        color: "#C82924",
+        color: "#F29A1F",
       },
     ],
     // R340 T-M5 (LR-001) — expo-navigation-bar for Android gesture-handle

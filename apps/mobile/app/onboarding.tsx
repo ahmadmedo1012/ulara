@@ -39,7 +39,7 @@ import { pressFeedback } from "@/motion";
  * the boot rule, which now resolves to the role home.
  */
 /** Body leading at 100% text size (1.9 x the 16 dp rung: roomy Arabic). Scaled with the OS font scale so 200% never clips. */
-const BODY_LEADING = 30;
+const BODY_LEADING = 32; // world lead rung: 19px at 1.7 leading (Math.ceil) — scales with the OS font size
 
 export default function OnboardingScreen() {
   const router = useRouter();
