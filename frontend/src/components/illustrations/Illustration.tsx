@@ -35,7 +35,7 @@
  *     (centred / mirror-symmetric), so there is no `dir` prop and no
  *     mirroring logic anywhere. Documented per piece in its header.
  */
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import type { CSSProperties, ComponentType, LazyExoticComponent } from 'react';
 import type { MkIllustrationName } from './names';
 import '../../styles/illustrations.css';
@@ -88,10 +88,49 @@ export type IllustrationProps =
   | (IllustrationBaseProps & { decorative: false; title: string })
   | (IllustrationBaseProps & { title: string; decorative?: undefined });
 
+/**
+ * The life gate: one IntersectionObserver per mounted scene toggles
+ * `data-life-on` on the wrapper while the scene is ≥40% visible AND
+ * the tab is visible — the kit's ambient parts (CSS animations keyed
+ * on [data-life]) run ONLY then. No IO (or hidden tab): the static
+ * composition, which is the base state of every hook, is what shows.
+ */
+function useLifeGate(): React.RefObject<HTMLDivElement> {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      el.dataset.lifeOn = 'true';
+      return () => undefined;
+    }
+    let seen = false;
+    const apply = () => {
+      el.dataset.lifeOn = seen && !document.hidden ? 'true' : 'false';
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        seen = !!entries[entries.length - 1]?.isIntersecting;
+        apply();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    const vis = () => apply();
+    document.addEventListener('visibilitychange', vis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', vis);
+    };
+  }, []);
+  return ref;
+}
+
 export function Illustration(props: IllustrationProps) {
   const { name, size, className } = props;
   const decorative = props.decorative !== false && props.title === undefined;
   const title = decorative ? undefined : props.title;
+  const lifeRef = useLifeGate();
 
   const Piece = REGISTRY[name];
   // `mk-ill illustration` — see the class-coexistence note above.
@@ -112,7 +151,7 @@ export function Illustration(props: IllustrationProps) {
       : ({ '--mk-ill-size': `${size}px` } as CSSProperties);
 
   return (
-    <div className={classes.join(' ')} data-mk-ill={name} style={style} {...accessibilityProps}>
+    <div ref={lifeRef} className={classes.join(' ')} data-mk-ill={name} style={style} {...accessibilityProps}>
       <Suspense fallback={null}>
         <Piece />
       </Suspense>
