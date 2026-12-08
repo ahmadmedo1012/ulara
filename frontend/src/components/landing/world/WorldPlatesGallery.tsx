@@ -135,6 +135,8 @@ export default function WorldPlatesGallery() {
           className="w2-gallery-og"
           src="/og/ulara-og-world-1200x630.png"
           alt="صورة مشاركة أُلارا — جامعتك كلّها في مسار واحد"
+          width={1200}
+          height={630}
           loading="lazy"
         />
       </div>
