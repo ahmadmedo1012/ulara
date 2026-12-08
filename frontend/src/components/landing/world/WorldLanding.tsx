@@ -43,7 +43,9 @@ export default function WorldLanding() {
     if (!root) return undefined;
     const fine = window.matchMedia?.('(pointer: fine)').matches ?? true;
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      /* menu section links are handled by WorldPublicHeader (after the
+         scroll lock releases) — skip them here */
+      const a = (e.target as HTMLElement).closest?.('a[href^="#"]:not([data-w2-menu-link])') as HTMLAnchorElement | null;
       if (!a) return;
       const id = a.getAttribute('href')!.slice(1);
       const el = document.getElementById(id);
