@@ -95,7 +95,6 @@ async function renderLandingFull() {
 describe('landing funnel — source contract (r164b → r398)', () => {
   const live = stripComments(SURFACE.map(read).join('\n'));
   const landing = read('src/pages/LandingPage.tsx');
-  const bands = SURFACE.slice(1).map(read).join('\n');
 
   it('the FIVE primary CTAs all route to /auth/register (header, hero, steps, tiers, footer)', () => {
     expect((live.match(/ROUTES\.authRegister\b/g) ?? []).length).toBe(5);
