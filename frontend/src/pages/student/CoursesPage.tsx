@@ -66,7 +66,7 @@ const FILTERS: Array<{ key: CourseFilter; label: string }> = [
   { key: 'all', label: 'الكل' },
   { key: 'active', label: 'قيد التقدّم' },
   { key: 'done', label: 'مكتملة' },
-  { key: 'attention', label: 'بحاجة إلى اهتمام' },
+  { key: 'attention', label: 'تحتاج متابعة' },
 ];
 
 function matchesFilter(e: MyEnrollment, f: CourseFilter): boolean {
@@ -244,7 +244,10 @@ export default function StudentCoursesPage() {
             empty: isPending || isError,
           },
           {
-            label: 'بحاجة إلى اهتمام',
+            /* world layer — the label shortened to the KPI register's
+               one-line seat (the 17-char form clipped to «بحاجة إلى …»
+               inside the card at every band; the reviewer census catch). */
+            label: 'تحتاج متابعة',
             value: counts.attention,
             empty: isPending || isError,
           },

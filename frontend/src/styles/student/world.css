@@ -102,6 +102,22 @@ body {
   --info-soft: var(--w-royal-soft);
   --info-ink: var(--w-royal);
   --gold: var(--w-amber-deep);
+  /* THE CHART SERIES — the learning world's data voices ride the
+     contract ramp (the legacy mint/sky/rose inks read green/olive in
+     light and neon in dark against the contract paper; the reviewer
+     census flagged both). Series 1 = the amber signal; the rest walk
+     royal/ok/danger/ink so every pair clears the 3:1 non-text bar on
+     both theme poles. Dark re-lifts via the tokens' own rungs. */
+  --chart-text: var(--w-ink-2);
+  --chart-grid: var(--w-line);
+  --chart-1: var(--w-amber-deep);
+  --chart-2: var(--w-royal);
+  --chart-3: var(--w-ok);
+  --chart-4: var(--w-danger);
+  --chart-5: var(--w-ink-3);
+  --chart-6: var(--w-amber);
+  --chart-7: var(--w-royal);
+  --chart-8: var(--w-ink-2);
   /* ONE global focus ring — the contract ring (royal = info accent) */
   --state-focus-ring-color: var(--w-royal);
 }
@@ -111,6 +127,52 @@ body {
   --surface-3: var(--w-paper-3);
   --bg-soft: var(--w-paper-2);
   --text-on-accent: var(--w-ink);
+}
+
+/* 0c · The night film re-authored on the contract (docs/world/lane3).
+   The shell's shared grain film was tuned for the OLD neutral #121212
+   canvas: its dark atmo art (peach/lavender ink tints) + the neutral
+   near-black noise tile desaturate the contract indigo night into a
+   muddy charcoal (measured: header band #212522 over #141126). The
+   world layer re-derives the film's two custom properties on the
+   contract ramp — amber whisper at the top-inline-start, royal at the
+   foot, the noise tile biased into the indigo family (blue rung above
+   the red/green rungs, micro-grid dots ride the cream ink at lower
+   alpha) — and quiets the film to 0.5 so the texture whispers.
+   Same mechanism as the 0a token bridge; GATE-NOTES documents the seat. */
+:root[data-theme='dark'] {
+  --ula-shell-atmo-dark:
+    radial-gradient(52vw 44vh at 86% -6%, color-mix(in oklch, var(--w-amber) 9%, transparent), transparent 72%),
+    radial-gradient(44vw 36vh at 8% 104%, color-mix(in oklch, var(--w-royal) 11%, transparent), transparent 70%);
+  --ula-grain-image-dark:
+    url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Cfilter%20id%3D%22f%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22256%22%20height%3D%22256%22%20filterUnits%3D%22userSpaceOnUse%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.4%22%20numOctaves%3D%221%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220.0140%200%200%200%200.0080%200%200.0140%200%200%200.0080%200%200%200.0200%200%200.0160%200%200%200%200%200.9%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20filter%3D%22url%28%23f%29%22%2F%3E%3C%2Fsvg%3E'),
+    url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23C9C4E4%22%20fill-opacity%3D%220.28%22%2F%3E%3C%2Fsvg%3E');
+}
+:root[data-theme='dark'] .sheet-grain { opacity: 0.5; }
+
+/* 0d · THE TYPE-RUNG BRIDGE — the streaming-root correction (docs/world/lane3).
+   The contract's type scale is written in rem against the classic 16px
+   root, but this app rides the r3xx streaming root (tokens.css:
+   html { font-size: 0.5787vw } → 8.333px @1440 · 9.92px @390), so every
+   --w-fs-* rung rendered at ~52% of its intent (measured: .sg-title h4
+   rung = 11.46px; the reviewer census read the same defect as «tiny/
+   truncated titles» on every learning surface). The contract FILE stays
+   byte-identical (§3.1); this sheet re-derives the SAME NAMES on the
+   repo's own px/floor convention (tokens.css --fs-mono-xs: max(11px,1rem)
+   is the precedent) so the contract's SIZE INTENT lands: caption 13 ·
+   body 16 · lead 19 · h4 22 · h3 28 · the clamp rungs re-keyed in px.
+   Unitless leading tokens are untouched. GATE-NOTES.md documents the
+   seat; REQUESTS.md proposes lane 1 adopt the same re-derivation for
+   the shared file after the merge. */
+:root {
+  --w-fs-caption: 13px;
+  --w-fs-body: 16px;
+  --w-fs-lead: 19px;
+  --w-fs-h4: 22px;
+  --w-fs-h3: 28px;
+  --w-fs-h2: clamp(28px, 3.4vw, 40px);
+  --w-fs-h1: clamp(34px, 5vw, 56px);
+  --w-fs-display: clamp(44px, 7.5vw, 88px);
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -161,6 +223,29 @@ body {
   background: var(--w-surface);
   color: var(--w-ink);
   box-shadow: var(--w-press-quiet);
+}
+
+/* The one-action strip (r305s-next: continue/resume rails) re-seats on
+   the world grammar: a clean surface card with the amber rail — the
+   legacy accent wash read muddy brown-purple over the dark surface
+   (measured #392B3A on #1F1A3A; the reviewer census catch). One
+   emphasized edge, no wash, the radius on the contract ladder. */
+.content-inner .r305s-next {
+  background: var(--w-surface);
+  border-inline-start: 3px solid var(--w-amber);
+  border-radius: var(--w-r-md);
+}
+.content-inner .r305c-continue.r305s-next {
+  background: var(--w-surface);
+  border-color: var(--w-line) var(--w-line) var(--w-line) transparent;
+  border-inline-start-color: var(--w-amber);
+  border-radius: var(--w-r-md);
+}
+:root[data-theme='dark'] .content-inner .r305s-next,
+:root[data-theme='dark'] .content-inner .r305c-continue.r305s-next {
+  background: var(--w-surface);
+  border-color: var(--w-line) var(--w-line) var(--w-line) transparent;
+  border-inline-start-color: var(--w-amber);
 }
 .content-inner .btn.danger {
   background: var(--w-danger);
@@ -517,6 +602,22 @@ body {
 }
 .dash-resume-eyebrow { color: var(--w-amber); font-size: var(--w-fs-caption); font-weight: 700; }
 .dash-resume-course-name { color: inherit; font-weight: 700; }
+/* On-band quiet voices re-seated: the deep band is the INK PANEL in both
+   themes now (the world band, above), so the legacy neutral color-mix
+   recipes (85/15 and 72/28 of --neutral-0 → dark-on-dark #3D3D3B in
+   dark, measured 1.5:1) retire for the cream ramp — 4.5:1+ on the band
+   in both poles. */
+.dash-hero-deep .dash-resume-lecture,
+.dash-hero-deep .dash-resume-side-note,
+.dash-hero-deep .dash-resume-side-note .font-mono,
+.dash-hero-deep .ind-microlabel {
+  color: color-mix(in srgb, var(--w-paper) 78%, var(--w-ink));
+}
+.r305s-band--deep .ind-microlabel,
+.r305s-band--deep .ind-ruler-num,
+.r305s-band--deep .dash-resume-segcount {
+  color: color-mix(in srgb, var(--w-paper) 66%, var(--w-ink));
+}
 .dash-resume-progress .r319s-coursebar-track,
 .dash-resume-progress .r319s-ruler-track { background: rgb(255 255 255 / 0.18); }
 .dash-resume-progress .r319s-coursebar-fill { background: var(--w-amber); }
@@ -947,6 +1048,10 @@ a.content-inner .sg-kpi:hover,
   color: var(--w-ink-2);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+  /* the arrow keys (←/→) ride the system fallback — Geist Mono has no
+     arrow face and rendered tofu «--» in the shortcuts panel (the
+     reviewer census catch); DejaVu ships the full arrow block. */
+  font-family: var(--font-mono), 'DejaVu Sans', sans-serif;
   font-size: var(--w-fs-caption);
   text-align: center;
   box-shadow: none;

@@ -219,10 +219,12 @@ export default function CourseDetailPage() {
       render: (lec) => (
         <span className="sg-cell-stack">
           <Link className="sg-cell-title" to={`/student/lectures/${lec.id}`}>
-            {/* r395 round-0b B4 — «المحاضرة 01 —» rides ONE unbroken run
-               (no-break spaces; the link's own text stays flat): line breaks land inside the lecture title, never between
-               the ordinal, the dash, or the title's first word. */}
-            المحاضرة{'\u00A0'}<bdi className="font-mono">{String(lec.ordinal).padStart(2, '0')}</bdi>{'\u00A0—\u00A0'}
+            {/* world layer — the padded [0N] mono register retires for the
+               ONE numeral formatter (formatInt). «المحاضرة N —» rides ONE
+               unbroken run (no-break spaces; the link's own text stays
+               flat): line breaks land inside the lecture title, never
+               between the ordinal, the dash, or the title's first word. */}
+            المحاضرة{'\u00A0'}<bdi>{formatInt(lec.ordinal)}</bdi>{'\u00A0—\u00A0'}
             {lec.title}
           </Link>
           <span className="sg-cell-sub">
@@ -356,7 +358,12 @@ export default function CourseDetailPage() {
             <span className="course-hero-progress-label text-sm text-muted">تقدّمك في المنهج</span>
             <span className="course-hero-progress-value font-mono">{formatPctValue(progressValue, 0)}</span>
           </div>
-          <ProgressBar value={lecProgress} color={tint} showValue={false} ariaLabel="نسبة إكمال محاضرات المقرر" />
+          {/* world layer — the fill rides the contract amber (the ONE
+              progress voice); the course tint keeps the icon wells. The
+              raw API hue painted a purple bar over the wash (the
+              reviewer census catch) and the tinted strip read muddy
+              brown-purple in dark. */}
+          <ProgressBar value={lecProgress} showValue={false} ariaLabel="نسبة إكمال محاضرات المقرر" />
           <div className="course-hero-progress-note text-sm text-muted">
             {countAr(watchedCount, ['محاضرة مكتملة', 'محاضرتان مكتملتان', 'محاضرات مكتملة', 'محاضرة مكتملة'])} من {data.lectures.length}
           </div>
