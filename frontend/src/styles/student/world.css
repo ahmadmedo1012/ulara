@@ -240,6 +240,15 @@ body {
   border-inline-start: 3px solid var(--w-amber);
   border-radius: var(--w-r-md);
 }
+/* the loan due meter — quiet tactile pill, capped to its column (the
+   legacy 4px block bar kissed the divider and read as an overrun) */
+.content-inner .rs-loan-due-track {
+  block-size: 6px;
+  border-radius: var(--w-r-pill);
+  inline-size: min(100%, 180px);
+  background: var(--w-paper-3);
+}
+.content-inner .rs-loan-due-fill { border-radius: var(--w-r-pill); }
 .content-inner .r305c-continue.r305s-next {
   background: var(--w-surface);
   border-color: var(--w-line) var(--w-line) var(--w-line) transparent;

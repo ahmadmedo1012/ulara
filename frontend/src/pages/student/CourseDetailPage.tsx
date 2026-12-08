@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Play, FileText,
-  CheckCircle2, ChevronLeft, ChevronRight, Presentation, Video, FileArchive, Image,
+  CheckCircle2, ChevronRight, Presentation, Video, FileArchive, Image,
   type LucideIcon, NotebookText
 } from 'lucide-react';
 import { Badge, ProgressBar } from '../../components/primitives';
@@ -377,9 +377,10 @@ export default function CourseDetailPage() {
             <Link to={`/student/lectures/${nextLec.id}`} className="btn primary" title={nextLec.title}>
               <Icon icon={Play} size={16} />
               التالي: المحاضرة <bdi>{nextLec.ordinal}</bdi>
-              {/* ChevronLeft = the RTL forward direction (matches
-                  the player's next-lecture button). */}
-              <Icon icon={ChevronLeft} size={16} />
+              {/* world layer — the trailing chevron retires: the play glyph
+                  + the verb carry the affordance (one directional glyph per
+                  control; the round-2 reviewer census read the pair as
+                  competing signals). */}
             </Link>
             <div
               className="course-hero-progress-note text-sm text-muted"
