@@ -132,7 +132,9 @@ export default function TiersBand() {
         </div>
 
         <div className="andrew-tiers-cta andrew-reveal">
-          <Link to={ROUTES.authRegister} className="andrew-pill">
+          {/* the reference's closing pill register: paper face, ink text
+              («JOIN THE LINE» is a white pill on the tan, not ink) */}
+          <Link to={ROUTES.authRegister} className="andrew-pill andrew-pill--paper">
             <RivetedLabel label="ابدأ بهذه الباقة" />
           </Link>
           <p className="andrew-tiers-fine">

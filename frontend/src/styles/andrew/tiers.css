@@ -128,6 +128,20 @@
   margin-block-start: calc(56 * var(--a-unit));
 }
 
+/* the paper pill the reference closes its tiers section with — a white
+   pill on the tan (their «JOIN THE LINE» register), ink text on top */
+.andrew-tiers .andrew-pill.andrew-pill--paper {
+  background: var(--a-paper);
+  border-color: var(--a-paper);
+  color: var(--a-ink);
+}
+
+.andrew-tiers .andrew-pill.andrew-pill--paper:hover,
+.andrew-tiers .andrew-pill.andrew-pill--paper:focus-visible {
+  background: color-mix(in srgb, var(--a-paper) 90%, var(--a-tan));
+  color: var(--a-ink);
+}
+
 .andrew-tiers-fine {
   font-size: calc(13 * var(--a-unit));
   color: color-mix(in srgb, var(--a-ink) 64%, transparent);

@@ -10,24 +10,52 @@
   position: relative;
   overflow: hidden;
   /* the fairway ground (plan §3 #12): the green lawn sits under the
-     navy wash layers added at the end of this sheet */
+     navy wash layers added at the end of this sheet. V6.2: the live
+     footer is a 1,283px close — the top frame carries only the mark,
+     the line and the pair, the columns enter below the fold */
   background: var(--a-green);
-  padding-block: calc(120 * var(--a-unit)) calc(56 * var(--a-unit));
+  padding-block: calc(180 * var(--a-unit)) calc(72 * var(--a-unit));
 }
 
-/* the giant wordmark the reference closes with
+/* ── the fairway opener (V6, the reference's literal register): an
+   ivory editorial line + the CTA pair right on the photo. The head
+   rides the paper ladder at 46u — large-text safe (≥3:1) on the
+   olive ground the axe chain sees. */
+.andrew-footer-open {
+  display: grid;
+  justify-items: center;
+  gap: calc(28 * var(--a-unit));
+  max-inline-size: calc(760 * var(--a-unit));
+  margin-inline: auto;
+  margin-block-end: calc(150 * var(--a-unit));
+  text-align: center;
+}
+
+.andrew-root .andrew-footer-head {
+  font-family: var(--a-serif);
+  font-size: calc(46 * var(--a-unit));
+  line-height: 1.2;
+  font-weight: 400;
+  color: var(--a-paper);
+  margin: 0;
+}
+
+/* the giant wordmark the reference closes with — V6.2: the live
+   FooterSection_wordmark measures ~300px tall at 1440 (their «Life Well
+   Played» close) — the mark rides the same register at 220u, opening
+   the footer above the editorial line
    (.andrew-root prefix: the element reset on `p` outranks a bare class) */
 .andrew-root .andrew-footer-mark {
   font-family: var(--a-serif);
-  font-size: calc(120 * var(--a-unit));
+  font-size: calc(220 * var(--a-unit));
   line-height: 1;
   color: var(--a-paper);
-  margin-block-end: calc(72 * var(--a-unit));
+  margin-block: 0 calc(64 * var(--a-unit));
 }
 
 .andrew-footer-mark i {
   font-style: normal;
-  font-size: calc(0.8 * 120 * var(--a-unit));
+  font-size: calc(0.8 * 220 * var(--a-unit));
   transform: rotate(-6deg);
   display: inline-block;
   color: var(--a-green);
@@ -127,8 +155,16 @@
 /* ── phone: columns stack, the wordmark scales down ───────────────── */
 @media (max-width: 900px) {
   .andrew-footer-mark {
-    font-size: calc(72 * var(--a-unit));
-    margin-block-end: calc(48 * var(--a-unit));
+    font-size: calc(120 * var(--a-unit));
+    margin-block: 0 calc(40 * var(--a-unit));
+  }
+
+  .andrew-footer-open {
+    margin-block-end: calc(56 * var(--a-unit));
+  }
+
+  .andrew-root .andrew-footer-head {
+    font-size: calc(32 * var(--a-unit));
   }
 
   .andrew-footer-grid {

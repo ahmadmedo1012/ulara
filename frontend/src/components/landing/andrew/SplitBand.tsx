@@ -69,7 +69,10 @@ const ROWS: Row[] = [
   },
   {
     flip: true,
-    photo: '/experience/media/library-corridor-dark.webp',
+    /* V6: the reference seats its travel row on a warm window-seat cabin
+       scene (not the navy library) — the generated plate keeps the dark
+       thirds the night-glass panels need */
+    photo: '/experience/media/travel-window-seat.webp',
     glass: 'night',
     eyebrow: 'التبادل والزيارات الدولية',
     title: 'دراستك لا تتوقف عند حدود الحرم',

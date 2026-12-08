@@ -68,9 +68,28 @@ export default function Footer() {
       data-andrew-dark="true"
     >
       <div className="andrew-shell">
+        {/* the giant mark opens the fairway close — the reference parks its
+            own wordmark at the top of the footer, above the CTA pair */}
         <p className="andrew-footer-mark andrew-reveal" aria-hidden="true">
           أُلارا<i>.</i>
         </p>
+
+        {/* the reference's fairway opener: an ivory editorial line + the CTA
+            pair right on the photo («Upgrade how you experience golf — on
+            and off the course.» + two white pills). The pair stays the
+            funnel's fifth surface — the same two doors, one register + one
+            login, seated under the headline. */}
+        <div className="andrew-footer-open andrew-reveal">
+          <h2 className="andrew-footer-head">ارتقِ بمسارك الجامعي — داخل الحرم وخارجه.</h2>
+          <div className="andrew-footer-cta andrew-reveal" data-delay="1">
+            <Link to={ROUTES.authRegister} className="andrew-pill">
+              <RivetedLabel label="أنشئ حسابك" />
+            </Link>
+            <Link to={ROUTES.auth} className="andrew-pill andrew-pill--ghost">
+              <RivetedLabel label="تسجيل الدخول" />
+            </Link>
+          </div>
+        </div>
 
         <div className="andrew-footer-grid">
           <div className="andrew-footer-brand">
@@ -81,14 +100,6 @@ export default function Footer() {
               داخلها تخصّ «مساحة عمل أُلارا التجريبية» — مساحة اصطناعية بالكامل لأغراض العرض، لا
               تحاكي أي جامعة.
             </p>
-            <div className="andrew-footer-cta andrew-reveal" data-delay="1">
-              <Link to={ROUTES.authRegister} className="andrew-pill">
-                <RivetedLabel label="أنشئ حسابك" />
-              </Link>
-              <Link to={ROUTES.auth} className="andrew-pill andrew-pill--ghost">
-                <RivetedLabel label="تسجيل الدخول" />
-              </Link>
-            </div>
           </div>
 
           {FOOTER_COLS.map((col) => (
