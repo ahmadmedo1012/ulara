@@ -55,6 +55,14 @@ html:has(.w2-root) { font-size: 16px; }
   outline: none;
   box-shadow: var(--w-ring);
 }
+/* forced-colors: shadows are suppressed, so the system outline must come
+   back — same selector and order as above, so it wins the cascade */
+@media (forced-colors: active) {
+  .w2-root :is(a, button, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: var(--state-focus-ring-offset);
+  }
+}
 
 /* ── 1 · tactile controls ──────────────────────────────────────── */
 

@@ -44,6 +44,12 @@
   outline: none;
   box-shadow: var(--w-ring);
 }
+@media (forced-colors: active) {
+  .w369 :is(a, button, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: var(--state-focus-ring-offset);
+  }
+}
 
 /* ── tactile buttons (the contract press recipes) ──────────────── */
 .w369 .w369-btn {
@@ -195,6 +201,14 @@
   box-shadow: var(--w-ring);
   border-color: var(--w-royal);
 }
+@media (forced-colors: active) {
+  .w369 input:focus-visible,
+  .w369 textarea:focus-visible,
+  .w369 select:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: var(--state-focus-ring-offset);
+  }
+}
 
 /* ── P4 · auth pages — the census defects, fixed at the world layer ─
    The demo-accounts table must never clip rows at the card bottom
@@ -230,6 +244,12 @@
   outline: none;
   border-color: var(--w-royal);
   box-shadow: var(--w-ring);
+}
+@media (forced-colors: active) {
+  .w369 .auth-input:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: var(--state-focus-ring-offset);
+  }
 }
 .w369 .auth-field-error { color: var(--w-danger); }
 /* the form title: 600 weight (the world weight law), no collisions */
