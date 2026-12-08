@@ -89,16 +89,17 @@ const ratio = (name: string, themeMap: Map<string, string>, well: string, icon: 
 
 /**
  * The dark status rungs, pinned to exact canon hex.
- * verify-parity-export enforces `dark --success-ink #c9f7d8` and
- * `dark --danger-ink #ffd0c9`, plus all three dark base rows
- * (#97F3AD / #fbeb7f / #FF8A7A). The yellow ink seat has no dark parity row,
- * so it is pinned here to its literal AND its generated seat (the
- * tokens:check chain holds tokens.generated.css to shared/design-tokens.json).
+ * r401 world re-key (shared/design-tokens.json → world canon): the dark
+ * status rungs ride the canon --w-ok/--w-amber-text/--w-danger ink seats
+ * (#7FE0B4 / #FFB55C / #FFB3B2) over the generated dark base rows
+ * (#5CCB98 / #F29A1F / #F0807F). Pinned here to literal AND generated seat
+ * (the tokens:check chain holds tokens.generated.css to
+ * shared/design-tokens.json).
  */
 const FAMILIES = [
-  { key: 'success', family: 'mint', ink: '#C9F7D8', base: '#97F3AD', label: 'mint' },
-  { key: 'warning', family: 'yellow', ink: '#F7E7B0', base: '#FBEB7F', label: 'yellow' },
-  { key: 'danger', family: 'rose', ink: '#FFD0C9', base: '#FF8A7A', label: 'rose' },
+  { key: 'success', family: 'mint', ink: '#7FE0B4', base: '#5CCB98', label: 'mint' },
+  { key: 'warning', family: 'yellow', ink: '#F29A1F', base: '#F5A93A', label: 'yellow' },
+  { key: 'danger', family: 'rose', ink: '#FFB3B2', base: '#F0807F', label: 'rose' },
 ] as const;
 
 describe('status icon wells — WCAG 1.4.11 (R131-F12, audit A7 §5-1)', () => {

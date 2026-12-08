@@ -637,14 +637,14 @@ describe('R320 §D — the static identity (robots · sitemap · manifest · ico
     }
   });
 
-  it('manifest.webmanifest: أُلارا · ar · rtl · standalone · #1D1D1D/#121212 · 192+512 maskable', () => {
+  it('manifest.webmanifest: أُلارا · ar · rtl · standalone · #1F1A3A/#141126 · 192+512 maskable (world re-key)', () => {
     const manifest = JSON.parse(read('public/manifest.webmanifest'));
     expect(manifest.short_name).toBe('أُلارا');
     expect(manifest.lang).toBe('ar');
     expect(manifest.dir).toBe('rtl');
     expect(manifest.display).toBe('standalone');
-    expect(manifest.theme_color).toBe('#1D1D1D');
-    expect(manifest.background_color).toBe('#121212');
+    expect(manifest.theme_color).toBe('#1F1A3A'); // r401 world re-key
+    expect(manifest.background_color).toBe('#141126'); // r401 world re-key
     const purposes = manifest.icons.map((i: { purpose: string }) => i.purpose);
     expect(purposes).toContain('maskable');
     const sizes = manifest.icons.map((i: { sizes: string }) => i.sizes);

@@ -35,8 +35,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="أُلارا" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F3F1E9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141126" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FBF6EC" media="(prefers-color-scheme: light)" />
     <meta name="description" content="أُلارا — نظام تشغيل الجامعة: منظومة لإدارة المؤسّسة الأكاديمية والتعلّم والبحث — كليات وأقسام ومقرّرات ومحاضرات واختبارات ومصفوفة إتقان وبحوث" />
     <title>أُلارا · نظام تشغيل الجامعة</title>
     <!-- 8-a (0-b P2-17) — canonical + Open Graph / Twitter card. og:image
@@ -165,8 +165,8 @@
         var syncThemeColor = function () {
           var color =
             document.documentElement.getAttribute('data-theme') === 'dark'
-              ? '#121212'
-              : '#F3F1E9';
+              ? '#141126'
+              : '#FBF6EC';
           var metas = document.querySelectorAll('meta[name="theme-color"]');
           for (var i = 0; i < metas.length; i++) {
             metas[i].removeAttribute('media');
@@ -297,8 +297,8 @@
         z-index: 2147482000; /* below the preloader's own sheet seat */
         display: grid;
         place-items: center;
-        background: #F3F1E9;
-        color: #121212;
+        background: #FBF6EC;
+        color: #1E1A3C;
         font-family: system-ui, sans-serif;
         font-size: clamp(34px, 10vw, 72px); /* r360 F1 — outsizes the H1's lines on every phone width */
         font-weight: 800;
@@ -313,8 +313,8 @@
       }
       .ula-boot-plate span { display: block; inline-size: 100%; }
       html[data-theme="dark"] .ula-boot-plate {
-        background: #121212;
-        color: #F3F1E9;
+        background: #141126;
+        color: #F5EFE2;
       }
     </style>
     <!-- r176f (E-09): JS-off visitors previously got a themed, forever-

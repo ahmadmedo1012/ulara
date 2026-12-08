@@ -695,7 +695,12 @@
 @media (hover: hover) and (pointer: fine) {
   .annotation-jump:hover { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 }
-.annotation-jump:active { background: var(--accent-strong); color: var(--accent-fg); border-color: var(--accent-strong); }
+.annotation-jump:active {
+  /* canon fill law: the amber signal fill carries ink text */
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent-hover);
+}
 .annotation-comment {
   font-size: var(--fs-sm);
   color: var(--text);

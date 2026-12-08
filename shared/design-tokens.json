@@ -1,45 +1,45 @@
 {
   "name": "ulara-ds",
   "version": 3,
-  "$doc": "r397 «القرمزي والحبر والورق» (Crimson & Engraved Ink) — single source of truth for web + mobile design tokens. Warm paper #F3F1E9 / engraved ink #121212 / imperial crimson #C82924 / engraved gold #AE9C74. Night counterpart #121212 ground, surfaces #1D1D1D → #2C2C2E, paper ink #F3F1E9. Regen: npm run tokens:build. Gate: npm run tokens:check.",
+  "$doc": "world canon «الورق والحبر والكهرمان» (r401 re-key of the r397 crimson era): warm paper #FBF6EC ground, ink #1E1A3C text, ONE amber signal #F29A1F whose fills always carry ink text, amber-deep #B8680A for glyph/hover AA, royal #2540D9 for links/info only, ok #1F8F5F / danger #C23A3A. Night: #141126 ground with the cream-paper ink #F5EFE2. Source of truth for web + mobile; the runtime web sheets ride world-contract.css + world-aliases.css on top. Regen: npm run tokens:build. Gate: npm run tokens:check.",
   "color": {
     "brand": {
-      "$doc": "r397 brand colours. paper #F3F1E9 · ink #121212 (16.6:1 on paper, AAA) · crimson #C82924 (5.53:1 on white, 4.89:1 on paper — AA as text and as a fill with white labels) · engraved gold #AE9C74 (decorative/icon tier; achievement text routes through #7A5600).",
-      "paper": "#F3F1E9",
-      "ink": "#121212",
-      "warmInk": "#111111",
-      "primary": "#C82924",
-      "primaryDark": "#EA564F",
+      "$doc": "world canon «الورق والحبر والكهرمان» (r401 re-key): warm paper #FBF6EC, ink #1E1A3C (12.6:1 on paper, AAA), ONE amber signal #F29A1F (fills carry ink text), amber-deep #B8680A the AA glyph/hover seat. Night: paper #141126, ink #F5EFE2, amber #F5A93A / deep #C9801A.",
+      "paper": "#FBF6EC",
+      "ink": "#1E1A3C",
+      "warmInk": "#1E1A3C",
+      "primary": "#F29A1F",
+      "primaryDark": "#B8680A",
       "white": "#FFFFFF",
-      "warmAccent": "#AE9C74"
+      "warmAccent": "#B8680A"
     },
     "neutral": {
-      "$doc": "r397 light: paper #F3F1E9 over white cards, engraved ink #121212 (16.6:1 AAA), secondary #5E5649 (6.40:1), hairline #D8D1C2, structural #C6BCA8. Dark: ink ground #121212, surfaces #1D1D1D → #2C2C2E, paper ink #F3F1E9 (16.6:1), muted #A9A29A (7.42:1).",
+      "$doc": "world canon poles re-derived (r401): light = paper family #FFFFFF/#FBF6EC/#F4ECDC/#EBE0CB + sRGB-linear ink mixes; dark = #141126 ground, surfaces #1F1A3A→#252045, paper ink #F5EFE2 (12.4:1 criterion), muted #9A94B3 (6.38:1).",
       "light": {
         "0": "#FFFFFF",
-        "50": "#F3F1E9",
-        "100": "#EAE6DA",
-        "150": "#E3DED0",
-        "200": "#D8D1C2",
-        "300": "#C6BCA8",
-        "400": "#A69B86",
-        "500": "#5E5649",
-        "700": "#463F35",
-        "800": "#2A2420",
-        "900": "#121212"
+        "50": "#FBF6EC",
+        "100": "#F4ECDC",
+        "150": "#F4ECDC",
+        "200": "#EBE0CB",
+        "300": "#C2BDBE",
+        "400": "#918C98",
+        "500": "#66627F",
+        "700": "#4B4768",
+        "800": "#4B4768",
+        "900": "#1E1A3C"
       },
       "dark": {
-        "0": "#1D1D1D",
-        "50": "#121212",
-        "100": "#252525",
-        "150": "#2C2C2E",
-        "200": "#3A3A3C",
-        "300": "#4A4A4C",
-        "400": "#6E6A62",
-        "500": "#A9A29A",
-        "700": "#C9C3B8",
-        "800": "#E4DFD5",
-        "900": "#F3F1E9"
+        "0": "#1F1A3A",
+        "50": "#141126",
+        "100": "#1B1733",
+        "150": "#1B1733",
+        "200": "#252045",
+        "300": "#4E4B57",
+        "400": "#807C80",
+        "500": "#9A94B3",
+        "700": "#CFC8D8",
+        "800": "#CFC8D8",
+        "900": "#F5EFE2"
       }
     },
     "triad": {
@@ -57,26 +57,26 @@
       },
       "mint": {
         "light": {
-          "bg": "#DFF3E6",
-          "ink": "#116938",
-          "deep": "#0B4726"
+          "bg": "#DDF3E8",
+          "ink": "#1F8F5F",
+          "deep": "#14684A"
         },
         "dark": {
-          "bg": "#16362E",
-          "ink": "#97F3AD",
-          "deep": "#C9F7D8"
+          "bg": "#123626",
+          "ink": "#5CCB98",
+          "deep": "#7FE0B4"
         }
       },
       "sky": {
         "light": {
-          "bg": "#DDEDF8",
-          "ink": "#135D94",
-          "deep": "#0C3F66"
+          "bg": "#E4E9FF",
+          "ink": "#2540D9",
+          "deep": "#1B2FA8"
         },
         "dark": {
-          "bg": "#1D3045",
-          "ink": "#63C6F8",
-          "deep": "#B9E4FC"
+          "bg": "#232A5C",
+          "ink": "#8AA0FF",
+          "deep": "#B9C4FF"
         }
       },
       "peach": {
@@ -93,38 +93,38 @@
       },
       "copper": {
         "light": {
-          "bg": "#FAE5DC",
-          "ink": "#A8522F",
-          "deep": "#6F2F17"
+          "bg": "#FDE8C4",
+          "ink": "#B8680A",
+          "deep": "#7E4704"
         },
         "dark": {
-          "bg": "#3E2320",
-          "ink": "#FF9B7C",
-          "deep": "#FFC8B8"
+          "bg": "#3A2A10",
+          "ink": "#F5A93A",
+          "deep": "#FFB55C"
         }
       },
       "yellow": {
         "light": {
-          "bg": "#FBF0CC",
-          "ink": "#7A5600",
-          "deep": "#523A00"
+          "bg": "#FDE8C4",
+          "ink": "#8A4E05",
+          "deep": "#7E4704"
         },
         "dark": {
-          "bg": "#3A2F1A",
-          "ink": "#FBEB7F",
-          "deep": "#F7E7B0"
+          "bg": "#3A2A10",
+          "ink": "#F29A1F",
+          "deep": "#F29A1F"
         }
       },
       "rose": {
         "light": {
-          "bg": "#F9E0DD",
-          "ink": "#B3261E",
-          "deep": "#8A1B15"
+          "bg": "#FBE3E1",
+          "ink": "#C23A3A",
+          "deep": "#9E2F2F"
         },
         "dark": {
-          "bg": "#3B2320",
-          "ink": "#FF8A7A",
-          "deep": "#FFD0C9"
+          "bg": "#3D1D1D",
+          "ink": "#F0807F",
+          "deep": "#FFB3B2"
         }
       },
       "sand": {
@@ -141,29 +141,29 @@
       },
       "grey": {
         "light": {
-          "bg": "#EDE9E0",
-          "ink": "#5E5649",
-          "deep": "#2A2420"
+          "bg": "#F4ECDC",
+          "ink": "#4B4768",
+          "deep": "#1E1A3C"
         },
         "dark": {
-          "bg": "#2B2B2B",
-          "ink": "#B9B3A8",
-          "deep": "#DCD8CE"
+          "bg": "#252045",
+          "ink": "#CFC8D8",
+          "deep": "#F5EFE2"
         }
       },
       "royal": {
         "light": {
-          "bg": "#DDEDF8",
-          "ink": "#135D94",
-          "deep": "#0C3F66"
+          "bg": "#E4E9FF",
+          "ink": "#2540D9",
+          "deep": "#1B2FA8"
         },
         "dark": {
-          "bg": "#1D3045",
-          "ink": "#63C6F8",
-          "deep": "#B9E4FC"
+          "bg": "#232A5C",
+          "ink": "#8AA0FF",
+          "deep": "#B9C4FF"
         }
       },
-      "$doc": "r397 — ten minted families over paper/ink. sky = the student track (#135D94, 6.15:1 paper), mint = the teacher track (#116938, 5.99:1), yellow = the institution/quality track (#7A5600, 5.88:1). rose = danger, peach/copper = the warm engraving family, lavender = the violet hire, sand = calm, grey = dormant, royal = info/link (the retired lapis re-keyed to the student sky). Every deep-on-bg and ink-on-paper pair clears AA."
+      "$doc": "world canon (r401 re-key): sky/royal = the royal link family (#2540D9 light 7.6:1 on paper / #8AA0FF dark 8.4:1), mint = the ok success family (#1F8F5F 5.0:1), yellow = the amber text family (#8A4E05 6.1:1), rose = danger (#C23A3A), grey/sand/lavender/peach stay the calm/decorative register re-seated on the paper+ink poles. Every ink-on-paper and deep-on-bg pair carries the canon AA."
     },
     "semantic": {
       "light": {
@@ -174,45 +174,45 @@
         "surface3": "neutral.150",
         "bgSoft": "surface2",
         "surfaceElevated": "neutral.0",
-        "text": "neutral.900",
-        "textStrong": "neutral.900",
-        "textSecondary": "neutral.500",
-        "textMuted": "#6A6157",
-        "textFaint": "#68604F",
-        "textOnAccent": "#FFFFFF",
-        "textOnDark": "neutral.50",
-        "border": "neutral.200",
-        "borderStrong": "neutral.300",
-        "rule": "neutral.200",
-        "ruleStrong": "borderStrong",
-        "accent": "#C82924",
-        "accentHover": "#A8221E",
-        "accentHoverFg": "#FFFFFF",
-        "accentSoft": "#F7DBD9",
-        "accentStrong": "#8F1D19",
-        "accentFg": "#FFFFFF",
-        "accentInk": "#C82924",
-        "success": "triad.mint.ink",
-        "successSoft": "triad.mint.bg",
-        "successInk": "triad.mint.deep",
-        "warning": "triad.yellow.ink",
-        "warningSoft": "triad.yellow.bg",
-        "warningInk": "triad.yellow.deep",
-        "danger": "#B3261E",
-        "dangerSoft": "triad.rose.bg",
-        "dangerInk": "triad.rose.deep",
+        "text": "#1E1A3C",
+        "textStrong": "#1E1A3C",
+        "textSecondary": "#4B4768",
+        "textMuted": "#66627F",
+        "textFaint": "#66627F",
+        "textOnAccent": "#1E1A3C",
+        "textOnDark": "#FBF6EC",
+        "border": "#E5E0DA",
+        "borderStrong": "#D3CECC",
+        "rule": "#E5E0DA",
+        "ruleStrong": "#D3CECC",
+        "accent": "#F29A1F",
+        "accentHover": "#B8680A",
+        "accentHoverFg": "#1E1A3C",
+        "accentSoft": "#FDE8C4",
+        "accentStrong": "#8A4E05",
+        "accentFg": "#1E1A3C",
+        "accentInk": "#8A4E05",
+        "success": "#1F8F5F",
+        "successSoft": "#DDF3E8",
+        "successInk": "#14684A",
+        "warning": "#F29A1F",
+        "warningSoft": "#FDE8C4",
+        "warningInk": "#8A4E05",
+        "danger": "#C23A3A",
+        "dangerSoft": "#FBE3E1",
+        "dangerInk": "#9E2F2F",
         "dangerFg": "#FFFFFF",
-        "info": "triad.royal.ink",
-        "infoSoft": "triad.royal.bg",
-        "infoInk": "triad.royal.deep",
+        "info": "#2540D9",
+        "infoSoft": "#E4E9FF",
+        "infoInk": "#2540D9",
         "brand": "accent",
-        "gold": "#AE9C74",
-        "goldInk": "#7A5600",
+        "gold": "#B8680A",
+        "goldInk": "#8A4E05",
         "primary": "accent",
         "primaryFg": "accentFg",
-        "inkStroke": "#111111",
-        "hullInk": "#000000",
-        "frameBase": "#2C2C2E"
+        "inkStroke": "#1E1A3C",
+        "hullInk": "#1E1A3C",
+        "frameBase": "#252045"
       },
       "dark": {
         "bg": "neutral.50",
@@ -222,47 +222,47 @@
         "surface3": "neutral.150",
         "bgSoft": "surface2",
         "surfaceElevated": "surface2",
-        "text": "neutral.900",
-        "textStrong": "neutral.900",
-        "textSecondary": "neutral.700",
-        "textMuted": "neutral.500",
-        "textFaint": "#97918A",
-        "textOnAccent": "#121212",
-        "textOnDark": "neutral.900",
-        "border": "neutral.200",
-        "borderStrong": "neutral.300",
-        "rule": "neutral.200",
-        "ruleStrong": "borderStrong",
-        "accent": "#E54842",
-        "accentHover": "#F06B65",
-        "accentHoverFg": "#121212",
-        "accentSoft": "#3A1F1E",
-        "accentStrong": "#F3F1E9",
-        "accentFg": "#121212",
-        "accentInk": "#F06B65",
-        "success": "triad.mint.ink",
-        "successSoft": "triad.mint.bg",
-        "successInk": "triad.mint.deep",
-        "warning": "triad.yellow.ink",
-        "warningSoft": "triad.yellow.bg",
-        "warningInk": "triad.yellow.deep",
-        "danger": "#FF8A7A",
-        "dangerSoft": "triad.rose.bg",
-        "dangerInk": "triad.rose.deep",
-        "dangerFg": "#121212",
-        "info": "triad.royal.ink",
-        "infoSoft": "triad.royal.bg",
-        "infoInk": "triad.royal.deep",
+        "text": "#F5EFE2",
+        "textStrong": "#F5EFE2",
+        "textSecondary": "#CFC8D8",
+        "textMuted": "#9A94B3",
+        "textFaint": "#9A94B3",
+        "textOnAccent": "#1E1A3C",
+        "textOnDark": "#F5EFE2",
+        "border": "#2F2C3D",
+        "borderStrong": "#46424F",
+        "rule": "#2F2C3D",
+        "ruleStrong": "#46424F",
+        "accent": "#F5A93A",
+        "accentHover": "#C9801A",
+        "accentHoverFg": "#1E1A3C",
+        "accentSoft": "#3A2A10",
+        "accentStrong": "#F29A1F",
+        "accentFg": "#1E1A3C",
+        "accentInk": "#F29A1F",
+        "success": "#5CCB98",
+        "successSoft": "#123626",
+        "successInk": "#7FE0B4",
+        "warning": "#F5A93A",
+        "warningSoft": "#3A2A10",
+        "warningInk": "#F29A1F",
+        "danger": "#F0807F",
+        "dangerSoft": "#3D1D1D",
+        "dangerInk": "#FFB3B2",
+        "dangerFg": "#141126",
+        "info": "#8AA0FF",
+        "infoSoft": "#232A5C",
+        "infoInk": "#8AA0FF",
         "brand": "accent",
-        "gold": "#AE9C74",
-        "goldInk": "#E0CFA6",
+        "gold": "#C9801A",
+        "goldInk": "#F29A1F",
         "primary": "accent",
         "primaryFg": "accentFg",
-        "inkStroke": "#111111",
-        "hullInk": "#000000",
-        "frameBase": "#2C2C2E"
+        "inkStroke": "#F5EFE2",
+        "hullInk": "#F5EFE2",
+        "frameBase": "#252045"
       },
-      "$doc": "r397 — the crimson/ink/paper seats. ACCENT = the imperial crimson: #C82924 with white labels light (5.53:1), #E54842 with ink labels dark (4.76:1 — AA, ink-on-crimson is the only legal night pair). TEXT on paper = #121212 (16.6:1). Muted #6A6157 (5.37:1 paper) and faint #6F6659 stay AA. Gold is the engraved achievement tone; its text routes through #7A5600 (light) / #E0CFA6 (dark). r397 Phase 2 adds the engraving material seats: inkStroke #111111 (the hand-drawn border ink), hullInk #000000 (the inverted-hull outline), frameBase #2C2C2E (the floating zoom-inset ground). These are constant in both themes because they describe ink on the plate, not a themed surface."
+      "$doc": "world canon (r401 re-key): ACCENT = the ONE amber signal — light #F29A1F carries the theme-stable on-amber ink #1E1A3C (--w-ink-on-amber; the canon fill law), #B8680A the pressed/hover deep; dark #F5A93A / #C9801A. accentInk = accentStrong = --w-amber-text (#8A4E05 light / #F29A1F dark — the AA text register r183 pins) (#8A4E05 light 6.1:1 / #F29A1F dark 8.28:1). success = --w-ok family + --w-ok-text; warning rides the amber text seats; danger #C23A3A white-labelled light / #F0807F ink-labelled dark; info/link = royal #2540D9/#8AA0FF (links+info only). Muted/faint = --w-ink-3 (#66627F light 5.4:1, #9A94B3 dark 6.38:1). borders = the ink hairlines as sRGB-linear mixes of the poles."
     },
     "mobile": {
       "surfaceHover": {
@@ -288,16 +288,16 @@
     "tiers": {
       "BRONZE": "#A9744A",
       "SILVER": "#8E8A80",
-      "GOLD": "#AE9C74",
-      "PLATINUM": "#C82924",
-      "$doc": "r397 — engraved tier orbs in the warm metal family; platinum takes the crimson seal."
+      "GOLD": "#C9801A",
+      "PLATINUM": "#F29A1F",
+      "$doc": "world canon (r401 re-key): tier orbs ride the amber family — the top tier takes the amber signal, gold the deep amber; bronze/silver stay the warm metal register."
     },
     "webAliases": {
       "c-coral-bg": "var(--c-peach-bg)",
       "c-coral-ink": "var(--c-peach-ink)",
       "c-coral-deep": "var(--c-peach-deep)"
     },
-    "$doc": "r397 «القرمزي والحبر والورق» (Crimson & Engraved Ink): warm aged paper ground #F3F1E9, engraved ink #121212, ONE imperial crimson signal #C82924 (white labels 5.53:1 AA), engraved gold #AE9C74 for achievement, and the three learning tracks (sky #135D94 / mint #116938 / institution #7A5600) as the only other text-safe hues. Royal/lapis is retired: info/link rides the student sky. Source of truth for web + mobile."
+    "$doc": "world canon «الورق والحبر والكهرمان» (r401 re-key of the r397 crimson era): warm paper #FBF6EC ground, ink #1E1A3C text, ONE amber signal #F29A1F whose fills always carry ink text, amber-deep #B8680A for glyph/hover AA, royal #2540D9 for links/info only, ok #1F8F5F / danger #C23A3A. Night: #141126 ground with the cream-paper ink #F5EFE2. Source of truth for web + mobile; the runtime web sheets ride world-contract.css + world-aliases.css on top."
   },
   "spacing": {
     "webRungs": {

@@ -68,7 +68,13 @@
   --accent-hover: var(--w-amber-deep);
   --accent-hover-fg: var(--w-ink-on-amber);
   --accent-soft: var(--w-amber-soft);
-  --accent-strong: var(--w-amber-deep);
+  /* accent-strong = the AA amber TEXT seat (--w-amber-text #8A4E05/#F29A1F,
+     5.52/7.91:1 on the soft) — 11 of its 13 consumers are text/border seats
+     (r183 pins the chapter-row title at ≥4.5). The two FILL consumers were
+     reconciled to the canon register: the pdf annotation-jump pressed state
+     rides --accent (amber fill + ink text, the fill law) and the campus
+     city-fill meter is a decorative bar (no text inside). */
+  --accent-strong: var(--w-amber-text);
   --accent-fg: var(--w-ink-on-amber); /* r401: theme-stable on-amber ink — same seat as --text-on-accent */
   --accent-ink: var(--w-amber-deep);
   --accent-border: var(--w-amber-deep);

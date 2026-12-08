@@ -18,9 +18,9 @@ import path from 'node:path';
 const root = path.resolve(__dirname, '../..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 
-const CREAM = '#F3F1E9';
-const NIGHT = '#121212';
-const FRAME = '#1D1D1D';
+const CREAM = '#FBF6EC'; // r401 world re-key
+const NIGHT = '#141126'; // r401 world re-key
+const FRAME = '#1F1A3A';
 
 describe('r371 — install and offline surfaces speak the r369 canon', () => {
   it('the manifest background is the night ground and its theme the night surface', () => {
@@ -39,7 +39,7 @@ describe('r371 — install and offline surfaces speak the r369 canon', () => {
     const offline = read('public/offline.html');
     expect(offline).toContain(`--bg: ${CREAM}`);
     expect(offline).toContain(`--bg: ${NIGHT}`);
-    expect(offline).toContain('--amber: #C82924');
+    expect(offline).toContain('--amber: #B8680A'); // r401 world re-key: the amber-deep glyph register
     // honest retry action, still a real link
     expect(offline).toContain('<a href="">أعد المحاولة</a>');
     // notch-safe: the card pads by the device insets it can see
