@@ -254,28 +254,30 @@ trackMedia('(prefers-contrast: more)', (m) => {
  * reference — the same scope ruling the color gate grants palette
  * content — not styling drift. */
 const FALLBACK = {
-  /* r397 «القرمزي والحبر والورق»: the canvas-layer fallbacks mirror the
-     canon token set — warm neutrals, the crimson signal; series 1 IS
-     the #C82924 signal (mirrors tokens.css --chart-1); success/danger
-     mirror the mint/rose families. */
-  chartText:   '#414140',
-  chartGrid:   '#E0E0DA',
-  accent:      '#C82924',
-  surface1:    '#111113',
-  surface3:    '#EFEFE4',
-  success:     '#17724A',
-  chart6Warm:  '#F5A623',
-  danger:      '#C62828',
-  chart6Gold:  '#e9c349',
-  chart1:      '#C82924',
-  chart2:      '#4FA66D',
-  chart3:      '#5C8FCE',
-  chart4:      '#DD6E78',
-  chart5:      '#8A6FE0',
-  chart6:      '#E8B547',
-  chart7:      '#3F8B8B',
-  chart8:      '#A65D8A',
-  text:        '#17130E',
+  /* WORLD LANE 1 · P3-S10 — the canvas-layer fallbacks mirror the
+     world contract (tokens/world-contract.css): warm paper neutrals,
+     ink text, amber the one signal; series 1 IS the amber (mirrors the
+     aliased --chart-1); royal for series 2 (links/info family); ok/
+     danger mirrors the signal seats. Live surfaces resolve the CSS
+     tokens first — these serve JSDOM tests and pre-style mounts. */
+  chartText:   '#76728F',
+  chartGrid:   '#EBE0CB',
+  accent:      '#F29A1F',
+  surface1:    '#FFFFFF',
+  surface3:    '#F4ECDC',
+  success:     '#1F8F5F',
+  chart6Warm:  '#B8680A',
+  danger:      '#C23A3A',
+  chart6Gold:  '#B8680A',
+  chart1:      '#F29A1F',
+  chart2:      '#2540D9',
+  chart3:      '#1F8F5F',
+  chart4:      '#C2B5F4',
+  chart5:      '#F6B7A0',
+  chart6:      '#A3DBC6',
+  chart7:      '#4B4768',
+  chart8:      '#A8CCF6',
+  text:        '#1E1A3C',
 } as const;
 
 export function chartColors() {

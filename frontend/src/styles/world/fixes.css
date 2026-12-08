@@ -1,0 +1,72 @@
+/* ═══ Lane 1 · P4 fixes — AA contrast + signal discipline ═══════════
+   Round-1 review fixes: amber text never on paper (use amber-deep),
+   dark amber buttons carry ink text, sidebar labels visible, muted
+   text lifted to AA, status chips darkened, one amber. Capstone.   */
+
+/* 1 — amber TEXT on paper is banned: amber-deep everywhere text sits on
+   paper; the amber fill keeps INK text in both themes (never cream). */
+.pf-eyebrow, .eyebrow, .w-eyebrow,
+.eyebrow-text, .section-eyebrow {
+  color: var(--w-amber-deep) !important;
+  font-weight: 700;
+}
+a.w369-btn, .w369-btn {
+  color: var(--w-amber-deep) !important;
+  text-decoration-color: currentColor;
+}
+:root[data-theme='dark'] .btn.accent,
+:root[data-theme='dark'] .btn.gold {
+  --_w-btn-fg: #1E1A3C;              /* ink on dark-amber — 5.2:1 */
+  --_w-btn-bg: #F5A93A;
+}
+:root[data-theme='dark'] .btn.accent:active { color: #1E1A3C; }
+
+/* 2 — ONE amber: any stray #F5A93A-as-text or #F29A1F-on-dark text
+   seats ride the deep tone. */
+.btn.accent { --_w-btn-bg: var(--w-amber); --_w-btn-fg: #1E1A3C; }
+.btn.gold   { --_w-btn-bg: var(--w-amber-deep); --_w-btn-fg: #FFFFFF; }
+
+/* 3 — sidebar labels: active state ink-strong, ≥ AA at rest too. */
+.sidebar-nav a, .sidebar-item, .nav-item { color: var(--w-ink-2); }
+.sidebar-nav a.active, .sidebar-nav a[aria-current='page'],
+.sidebar-item.active, .nav-item.active { color: var(--w-ink); }
+.sidebar-nav a.active .nav-label,
+.sidebar-item.active .nav-label { color: var(--w-ink); font-weight: 700; }
+.sidebar-brand-sub { color: var(--w-ink-2); }
+
+/* 4 — muted grey near-misses lifted: body-size muted text keeps AA. */
+dd.stat-trend, .pf-page-meta, .card-subtitle, .w-list-sub,
+.chart-subtitle, .metric-label {
+  color: color-mix(in srgb, var(--w-ink-3) 62%, var(--w-ink)) !important;
+}
+
+/* 5 — bottom nav labels: darker at rest, ink when active. */
+.bottom-nav-label { color: var(--w-ink-2); font-weight: 600; }
+.bottom-nav a.active .bottom-nav-label,
+.bottom-nav .active .bottom-nav-label { color: var(--w-ink); font-weight: 700; }
+
+/* 6 — status chips to AA: darker green/amber ink on soft grounds. */
+.badge.green, .inst-chip.ok, .sg-flag.ok { color: #14684A; }
+:root[data-theme='dark'] .badge.green,
+:root[data-theme='dark'] .inst-chip.ok,
+:root[data-theme='dark'] .sg-flag.ok { color: #7FE0B4; }
+.badge.amber, .nav-badge, .sg-kpi-delta.up { color: var(--w-amber-deep); }
+:root[data-theme='dark'] .badge.amber,
+:root[data-theme='dark'] .nav-badge { color: #F5C069; }
+
+/* 7 — the debug coordinate readout never ships on product surfaces. */
+@media (min-width: 1024px) {
+  .sg-coords, .coord-readout { display: none !important; }
+}
+
+/* 8 — pure-white cards soften onto the paper: surface = paper-adjacent. */
+:root { --w-surface: #FFFDF8; }
+:root[data-theme='dark'] { --w-surface: #1F1A3A; }
+
+/* 9 — pills everywhere: chrome buttons share the pill contract. */
+.icon-btn, .btn, .chip, .filter-pill, .segmented > * { border-radius: var(--w-r-pill); }
+.r8, .r12, .r14 { border-radius: var(--w-r-pill) !important; }
+
+/* 10 — cards on one radius ladder: 22px feature cards. */
+.card { border-radius: var(--w-r-lg); }
+.metric { border-radius: var(--w-r-md); }

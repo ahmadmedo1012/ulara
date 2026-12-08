@@ -1,0 +1,146 @@
+/**
+ * WorldPublicHeader — the one public header for the world surfaces.
+ *
+ * Grammar: wordmark (start side), section links (desktop), ghost login
+ * + primary «ابدأ» (register) — the funnel contract's header doors —
+ * and a «القائمة» sheet button on phones. The sheet is sections-only
+ * (zero auth routes — the 5+5 funnel counts never move). A 2 px amber
+ * progress hairline tracks the scroll. The bar is transparent over the
+ * hero and gains surface + shadow once scrolled.
+ */
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '../../../lib/routes';
+import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
+
+export const PUBLIC_SECTIONS = [
+  { id: 'product', label: 'المنصّة' },
+  { id: 'pillars', label: 'لماذا أُلارا' },
+  { id: 'journey', label: 'كيف تبدأ' },
+  { id: 'institutions', label: 'المؤسسات' },
+  { id: 'faq', label: 'الأسئلة' },
+] as const;
+
+export default function WorldPublicHeader({ progress = true }: { progress?: boolean }) {
+  const barRef = useRef<HTMLElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  /* one rAF-gated scroll read: progress hairline + scrolled state */
+  useEffect(() => {
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      const bar = barRef.current;
+      if (bar) {
+        bar.dataset.scrolled = window.scrollY > 24 ? 'true' : 'false';
+        bar.style.setProperty('--w2-progress', String(p));
+      }
+      /* the sticky phone CTA rides the same read: it appears once the
+         hero has been passed and hides again at the top */
+      const root = bar?.closest('.w2-root') ?? bar;
+      if (root) (root as HTMLElement).dataset.pastHero = window.scrollY > window.innerHeight * 0.7 ? 'true' : 'false';
+    };
+    const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(read); };
+    read();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  /* the sheet owns the scroll lock; Escape closes; focus returns */
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    acquireScrollLock('w2-menu');
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    firstMenuLinkRef.current?.focus();
+    return () => {
+      releaseScrollLock('w2-menu');
+      document.removeEventListener('keydown', onKey);
+      if (menuBtnRef.current?.isConnected) menuBtnRef.current.focus();
+    };
+  }, [menuOpen]);
+
+  return (
+    <>
+      <header className="w2-header" ref={barRef} data-scrolled="false">
+        {progress && (
+          <span className="w2-progress" aria-hidden="true">
+            <i />
+          </span>
+        )}
+        <Link to={ROUTES.root} className="w2-wordmark" aria-label="أُلارا — الصفحة الرئيسية">
+          أُلارا<i>.</i>
+        </Link>
+        <nav className="w2-header-nav" aria-label="أقسام الصفحة">
+          {PUBLIC_SECTIONS.map((s) => (
+            <a key={s.id} href={`#${s.id}`} className="w2-header-link">
+              {s.label}
+            </a>
+          ))}
+          <Link to={ROUTES.auth} className="w2-btn w2-btn--quiet w2-header-login">
+            تسجيل الدخول
+          </Link>
+          <Link to={ROUTES.authRegister} className="w2-btn w2-btn--primary w2-header-cta">
+            ابدأ
+          </Link>
+          <button
+            ref={menuBtnRef}
+            type="button"
+            className="w2-menu-btn"
+            aria-expanded={menuOpen ? 'true' : 'false'}
+            aria-controls="w2-menu"
+            onClick={() => setMenuOpen(true)}
+          >
+            القائمة
+          </button>
+        </nav>
+      </header>
+
+      {menuOpen && (
+        <div
+          className="w2-menu"
+          id="w2-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="قائمة الأقسام"
+          onClick={(e) => { if (e.target === e.currentTarget) setMenuOpen(false); }}
+        >
+          <div className="w2-menu-panel">
+            <button
+              type="button"
+              className="w2-menu-btn w2-menu-close"
+              aria-label="إغلاق القائمة"
+              onClick={() => setMenuOpen(false)}
+            >
+              إغلاق
+            </button>
+            <nav className="w2-menu-nav" aria-label="الأقسام">
+              {PUBLIC_SECTIONS.map((s, i) => (
+                <a
+                  key={s.id}
+                  href={`#${s.id}`}
+                  ref={i === 0 ? firstMenuLinkRef : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <span className="w2-menu-num" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  {s.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

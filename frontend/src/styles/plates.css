@@ -396,3 +396,96 @@
     var(--border-faint) 6px 7px
   );
 }
+
+
+/* ════════════════════════════════════════════════════════════════════
+   WORLD GALLERY (w2-gallery) — the world system exhibit, above the
+   legacy capture stage. Contract tokens only. */
+
+.w2-gallery {
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: clamp(24px, 5vw, 64px) clamp(16px, 5vw, 64px) 64px;
+  color: var(--w-ink);
+}
+.w2-gallery-head { max-inline-size: 60ch; margin-block-end: 48px; }
+.w2-gallery-title {
+  font-family: var(--font-display);
+  font-size: var(--w-fs-h1, clamp(2.125rem, 5vw, 3.5rem));
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 12px;
+}
+.w2-gallery-lede { color: var(--w-ink-2); font-size: var(--w-fs-lead, 1.1875rem); line-height: 1.7; margin: 0; }
+
+.w2-gallery-block {
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-1);
+  padding: clamp(20px, 4vw, 40px);
+  margin-block-end: 32px;
+}
+.w2-gallery-block h2 {
+  font-family: var(--font-display);
+  font-size: var(--w-fs-h3, 1.75rem);
+  font-weight: 600;
+  margin: 0 0 20px;
+}
+
+.w2-gallery-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+.w2-swatch { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.w2-swatch-chip {
+  inline-size: 100%;
+  block-size: 56px;
+  border-radius: var(--w-r-md);
+  border: 1px solid var(--w-line);
+  display: block;
+}
+.w2-swatch-label { font-weight: 600; font-size: var(--w-fs-caption, 0.8125rem); }
+.w2-swatch code { font-family: var(--font-mono); font-size: 0.75rem; color: var(--w-ink-3); direction: ltr; }
+
+.w2-gallery-controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+
+.w2-gallery-shapes { display: flex; flex-direction: column; gap: 24px; }
+.w2-gallery-shape {
+  background: var(--w-paper);
+  border-radius: var(--w-r-md);
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+}
+.w2-gallery-shape > :first-child { flex: 1 1 320px; max-inline-size: 420px; }
+
+.w2-gallery-scenes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+.w2-gallery-scene {
+  margin: 0;
+  background: var(--w-paper-2);
+  border-radius: var(--w-r-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.w2-gallery-scene-art { inline-size: 140px; block-size: 140px; }
+.w2-gallery-scene figcaption { font-size: 0.75rem; color: var(--w-ink-3); }
+
+.w2-gallery-og {
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--w-r-md);
+  border: 1px solid var(--w-line);
+  box-shadow: var(--w-shadow-2);
+}

@@ -155,6 +155,52 @@ export default function BrandPage(): React.JSX.Element {
         </p>
       </header>
 
+      {/* world/2 (T3.7 + T6.3): the WORLD system on the brand page —
+          palette, lockups, OG family set, shape grammar, kit pointer. */}
+      <section className="r323b-sec" aria-labelledby="r323b-world" id="world-system">
+        <h2 id="r323b-world">
+          النظام العالمي <span className="r323b-mono">· WORLD SYSTEM</span>
+        </h2>
+        <p className="r323b-lead">
+          سطح العلامة العام يعمل بالعقد العالمي المشترك: ورق دافئ وحبر عميق وإشارة
+          كهرمانية، أزرار لمسية بالوصفة الموحّدة، وأشكال مسطّحة أصلية من لوحة
+          <span className="r323b-mono" dir="ltr"> --w-shape-*</span> — المعروض حيًّا في
+          {' '}<a href="/__plates">معرض الألواح</a>.
+        </p>
+        <div className="r323b-world-grid">
+          <figure className="r323b-plate">
+            <div className="r323b-lockups">
+              <img src="/brand/lockup.svg" alt="شعار أُلارا الأفقي" loading="lazy" />
+              <img src="/brand/lockup-stacked.svg" alt="شعار أُلارا المكدّس" loading="lazy" />
+            </div>
+            <figcaption>الشعارات المرخّصة: أفقي ومكدّس — ملفات SVG أصلية في
+              <span className="r323b-mono" dir="ltr"> public/brand/</span>.</figcaption>
+          </figure>
+          <figure className="r323b-plate">
+            <div className="r323b-lockups r323b-lockups-icons">
+              <img src="/brand/icon-192.png" alt="أيقونة التطبيق 192" loading="lazy" />
+              <img src="/brand/icon-512.png" alt="أيقونة التطبيق 512" loading="lazy" />
+              <img src="/brand/icon-192-maskable.png" alt="أيقونة قابلة للإخفاء 192" loading="lazy" />
+            </div>
+            <figcaption>أيقونات التطبيق والمساحة الآمنة (maskable) — مصادر PNG من نفس الشبكة.</figcaption>
+          </figure>
+        </div>
+        <div className="r323b-world-og">
+          {['ulara-og-world', 'ulara-og-product', 'ulara-og-campus', 'ulara-og-auth', 'ulara-og-colleges', 'ulara-og-legal'].map((n) => (
+            <figure className="r323b-og-item" key={n}>
+              <img src={`/og/${n}-1200x630.png`} alt={`صورة مشاركة: ${n}`} loading="lazy" />
+              <figcaption dir="ltr" className="r323b-mono">{n}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="r323b-lead">
+          مجموعة صور المشاركة لكل عائلة صفحات (الأصل المشترك
+          <span className="r323b-mono" dir="ltr"> /brand/ulara-og.jpg</span> يخدم
+          <span className="r323b-mono" dir="ltr"> index.html</span>) — جميعها رسوم أصلية
+          بلغة العالم نفسها.
+        </p>
+      </section>
+
       {/* 1 · construction */}
       <section className="r323b-sec" aria-labelledby="r323b-cons">
         <h2 id="r323b-cons">

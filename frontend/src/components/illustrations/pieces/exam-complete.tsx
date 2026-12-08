@@ -1,63 +1,25 @@
 /**
- * mk-ill piece: exam-complete — «انتهى الاختبار»
+ * mk-ill piece: exam-complete — «اكتمل الاختبار»
  *
- * The answer sheet with its centred ghost rows and a signal badge
- * resting on its top edge; three short signal strokes rise above it
- * — quiet radiance, symmetric, no confetti.
- *
- * Family: r313 two-tone — ink + paper + signal (badge, rays); the
- * answered rows ride the paper step (--neutral-100), corners square.
- * No text. RTL: mirror-symmetric rays and centred rows —
- * direction-neutral.
+ * world/2 flat-shape scene: the certificate with its seal and ribbon tails — finished, graded, settled.
+ * Original ULARA art — bold flat shapes in the decorative --w-shape-*
+ * palette with ink details. Decorative (aria-hidden via the shell);
+ * centred composition, direction-neutral.
  */
-import {
-  ACCENT,
-  ILL_PAPER,
-  ILL_STROKE,
-  IllSvg,
-  NEUTRAL_100,
-  TEXT_ON_ACCENT,
-} from './shell';
+import { IllSvg, PAPER, SUN, SHAPE_INK, MINT, PEACH } from './worldIll';
 
 export default function ExamComplete() {
   return (
     <IllSvg>
-      {/* the quiet radiance (drawn first, behind the badge) */}
-      <line x1="100" y1="29" x2="100" y2="21" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" />
-      <line x1="83.6" y1="38.5" x2="76.6" y2="34.5" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" />
-      <line x1="116.4" y1="38.5" x2="123.4" y2="34.5" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" />
-      {/* the answer sheet */}
-      <rect
-        x="64"
-        y="48"
-        width="72"
-        height="96"
-        fill={ILL_PAPER}
-        stroke={ILL_STROKE}
-        strokeWidth="2"
-      />
-      {/* the answered rows, centred (paper step) */}
-      <rect x="80" y="72" width="40" height="7" fill={NEUTRAL_100} />
-      <rect x="80" y="88" width="40" height="7" fill={NEUTRAL_100} />
-      <rect x="80" y="104" width="40" height="7" fill={NEUTRAL_100} />
-      <rect x="88" y="120" width="24" height="7" fill={NEUTRAL_100} />
-      {/* the badge on the top edge */}
-      <circle
-        cx="100"
-        cy="48"
-        r="13"
-        fill={ACCENT}
-        stroke={ILL_STROKE}
-        strokeWidth="1.5"
-      />
-      <path
-        d="M 94.5 48 L 98 51.5 L 105.5 44.5"
-        fill="none"
-        stroke={TEXT_ON_ACCENT}
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      {/* the certificate */}
+      <rect x="46" y="52" width="108" height="82" rx="12" fill={PAPER} stroke={SHAPE_INK} strokeWidth="2.5" />
+      <rect x="62" y="70" width="52" height="8" rx="4" fill={MINT} />
+      <rect x="62" y="88" width="72" height="8" rx="4" fill={MINT} opacity="0.7" />
+      {/* the ribbon tails */}
+      <path d="M92 134l-6 24 12-8 10 8-4-24Z" fill={PEACH} />
+      {/* the seal */}
+      <circle cx="126" cy="122" r="16" fill={SUN} stroke={SHAPE_INK} strokeWidth="2.5" />
+      <path d="M120 122l4 4 8-9" fill="none" stroke={SHAPE_INK} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
     </IllSvg>
   );
 }

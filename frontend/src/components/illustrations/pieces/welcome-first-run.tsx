@@ -1,43 +1,26 @@
 /**
  * mk-ill piece: welcome-first-run — «أهلًا بك»
  *
- * A signal sun rising behind the paper horizon, wrapped in one soft
- * halo, with three symmetric rays. A first morning, not a fireworks
- * show.
- *
- * Family: r313 two-tone — ink + paper + signal (sun, rays); the halo
- * rides the paper step (--neutral-100), corners square. No text.
- * RTL: mirror-symmetric — direction-neutral.
+ * world/2 flat-shape scene: the opening door with the first light — a threshold moment, warm and flat.
+ * Original ULARA art — bold flat shapes in the decorative --w-shape-*
+ * palette with ink details. Decorative (aria-hidden via the shell);
+ * centred composition, direction-neutral.
  */
-import { ACCENT, ILL_PAPER, ILL_STROKE, IllSvg, NEUTRAL_100 } from './shell';
+import { IllSvg, SUN, PEACH, PAPER, SHAPE_INK, MINT } from './worldIll';
 
 export default function WelcomeFirstRun() {
   return (
     <IllSvg>
-      {/* the halo, rising with the sun (half-disc, paper step) */}
-      <path d="M 56 118 A 44 44 0 0 1 144 118 Z" fill={NEUTRAL_100} />
-      {/* the rays */}
-      <line x1="100" y1="86" x2="100" y2="78" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" />
-      <line x1="77.4" y1="95.4" x2="71.7" y2="89.7" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" />
-      <line x1="122.6" y1="95.4" x2="128.3" y2="89.7" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" />
-      {/* the sun (half-disc; its base sits on the horizon line) */}
-      <path
-        d="M 74 118 A 26 26 0 0 1 126 118 Z"
-        fill={ACCENT}
-        stroke={ILL_STROKE}
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      {/* the horizon */}
-      <rect
-        x="44"
-        y="118"
-        width="112"
-        height="14"
-        fill={ILL_PAPER}
-        stroke={ILL_STROKE}
-        strokeWidth="1.5"
-      />
+      {/* the first light through the opening door */}
+      <path d="M100 40l44 108H56Z" fill={SUN} opacity="0.55" />
+      {/* the opening door */}
+      <rect x="52" y="38" width="96" height="118" rx="12" fill={PAPER} stroke={SHAPE_INK} strokeWidth="3" />
+      <path d="M100 44v106" stroke={SHAPE_INK} strokeWidth="2.5" strokeDasharray="3 6" strokeLinecap="round" />
+      {/* the door handle */}
+      <circle cx="112" cy="98" r="5" fill={SHAPE_INK} />
+      {/* the welcome mat */}
+      <ellipse cx="100" cy="164" rx="60" ry="10" fill={PEACH} opacity="0.8" />
+      <ellipse cx="100" cy="164" rx="34" ry="6" fill={MINT} opacity="0.7" />
     </IllSvg>
   );
 }

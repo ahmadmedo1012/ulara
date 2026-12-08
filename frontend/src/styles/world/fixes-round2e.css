@@ -1,0 +1,51 @@
+/* ═══ Lane 1 · round-2e — CLS: the ink plates mount into UNRESERVED
+   slots. Two slot families exist: .state-illustration--plate (the
+   EmptyState empty seat) and the plain .state-illustration well the
+   ErrorState/others use (MkIllustration + the error plates). The
+   plain well sizes 160/120px AFTER the art arrives; before that it
+   collapses to 0 and everything below jumps (measured CLS 0.30 at
+   390–430px on /__design; the brief's floor is 0.05).
+
+   Fix: reserve the box on BOTH slots up front — the fixed square the
+   components.css mobile rung itself declares (120px ≤640, 160px
+   above). The plate variant keeps its aspect reservation.        */
+
+.state-illustration {
+  /* the fixed square, reserved before the art lands */
+  min-block-size: 160px;
+  min-inline-size: 160px;
+}
+.state-illustration--plate {
+  /* plate variant: aspect box instead of the square */
+  min-inline-size: 0;
+  min-block-size: 96px;
+  aspect-ratio: 400 / 260;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* the ≤640 rung the sheet itself declares (120px) — reserved too */
+@media (max-width: 640px) {
+  .state-illustration { min-block-size: 120px; min-inline-size: 120px; }
+  .state-illustration--plate { min-block-size: 78px; }
+}
+/* The measured 0.298 shift (1734ms) is the r323d HEAD settling: the
+   Reem Kufi display font swaps late (document.fonts.status 'loading'
+   at first paint), the wordmark re-wraps (280→215px wide, the
+   two-button theme nav drops beside it), the sub moves 124→68px and
+   MAIN follows. Reserve the head's boxes so the swap is invisible:
+   · the wordmark keeps its two-line box (min-block-size at each rung)
+   · the theme nav never reflows the row (it sits on its own line via
+     wrap, with fixed-height buttons)
+   The metrics come from the probe: 48px buttons row + 42.5px sub. */
+.r323d-head-row { min-block-size: 48px; }
+.r323d-theme { display: flex; gap: var(--w-s2); min-block-size: 44px; align-items: center; }
+.r323d-wordmark {
+  /* the swap cannot change line count if the box is reserved */
+  min-block-size: 1.3em;
+  line-height: var(--w-lh-h1);
+}
+.r323d-sub { min-block-size: 3.4em; }   /* two generous lead lines */
+
+/* and the body keeps its rhythm while every late font lands */
+.r323d { content-visibility: auto; contain-intrinsic-size: auto 600px; }

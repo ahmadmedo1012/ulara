@@ -1,3 +1,74 @@
+# ULARA WORLD DESIGN SYSTEM — v1 «الورق والحبر والكهرمان»
+
+> **The single active authority (world lane 1).** One visual system across
+> the whole product — public site, authenticated shell, every role family,
+> `/__design`, print/PDF. Source of truth:
+> `frontend/src/styles/tokens/world-contract.css` (byte-identical in all
+> four world lanes). This section supersedes every era section below it
+> (r305…r398); they remain as history.
+
+## The canon (contract v1)
+
+- **Palette** — warm paper `#FBF6EC` ground (dark: `#141126`), ink
+  `#1E1A3C` text, ONE amber signal `#F29A1F` (fills carry INK text;
+  amber TEXT on paper is always `--w-amber-deep` `#B8680A`). Royal blue
+  `#2540D9` is links/info ONLY. Decorative flat shapes use
+  `--w-shape-*` (peach/mint/lilac/sky/sun) — never for text.
+- **Radii** — xs 8 · sm 12 · md 16 (inputs) · lg 22 (cards) · xl 32
+  (feature panels) · pill 999 (buttons/chips/filters).
+- **Type** — Arabic-first IBM Plex Sans Arabic; scale
+  caption 13/1.7 · body 16/1.8 · lead 19/1.7 · h4 22/1.45 ·
+  h3 28/1.4 · h2 clamp(28–40)/1.35 · h1 clamp(34–56)/1.3 ·
+  display clamp(44–88)/1.3. letter-spacing 0 on Arabic, always.
+- **Motion** — ONE family: ease-out `cubic-bezier(0.22,1,0.36,1)` for
+  entries, in-out for exits, spring `cubic-bezier(0.34,1.56,0.64,1)`
+  for press release ONLY. Durations: 90/160/260/420/700ms.
+  Reduced-motion: all durations → 1ms, press travel → 0.
+- **Tactile controls** — every button/chip/tab/nav item carries a press
+  recipe (`--w-press-*`): 3px bottom inset + 1px ring + soft drop.
+  Hover lifts 1px (fine pointers only); press travels 2px down onto
+  `--w-press-down`; release springs. Control height 48px (44 touch).
+- **Elevation** — shadow-1 (cards) · shadow-2 (hover/menus) ·
+  shadow-3 (modals/sheets). Nothing else casts.
+- **Focus** — ONE global ring: `--w-ring` (3px paper gap + royal),
+  :focus-visible only.
+- **Backgrounds** — one continuous paper; sections join seamlessly,
+  ornaments enter/leave by one rule; no hard cut edges.
+
+## Architecture (lane 1)
+
+```
+entry chain: layers.css → fonts.css → tokens.generated.css → tokens.css
+  → tokens/world-contract.css   (the canon, all four lanes)
+  → tokens/world-aliases.css    (EVERY legacy name → contract; unlayered)
+  → motion.css → base.css → components.css → layout.css → patterns.css
+  → … → polish.css
+  → world/index.css             (the capstone: theme, controls, surfaces,
+                                 shell, data, backoffice, patterns-parity,
+                                 design-page, fixes)
+```
+
+- `world-aliases.css` re-keys legacy token names so unmerged lane-2/3
+  CSS recolours automatically at integration.
+- `styles/world/*.css` is the last word on shared surfaces; component
+  class names and props are FROZEN (lanes 2/3 consume as-is).
+- Charts: `lib/chartTheme.ts` FALLBACK palette mirrors the contract;
+  series order amber → royal → ok → lilac → peach → mint → ink2 → sky.
+- Route transitions: `lib/motion/worldTransitions.ts` (View Transitions
+  where supported; `w-route-enter` class fallback; RM twins).
+
+## Conformance
+
+- AA both themes for text; UI parts ≥3:1. The `/__design` specimen
+  page exhibits every primitive × state. Health harness:
+  `node scripts/lane1-shot.mjs` (0 h-scroll, 0 console errors at
+  390/1440 × light/dark is the floor).
+- Gates asserting the pre-world look are listed in
+  `docs/world/lane1/GATE-NOTES.md` — the integrator re-pins after the
+  four-lane merge.
+
+---
+
 # Ulara Design System — «القرمزي والحبر والورق» (Crimson & Engraved Ink · r397)
 
 > **أُلارا** — منصّة تعليم ذكي مستقلّة عربية-أولًا · the design canon as it ships in code.

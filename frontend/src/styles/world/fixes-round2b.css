@@ -1,0 +1,80 @@
+/* ═══ Lane 1 · round-2b — the stubborn seats, each killed at its own
+   selector. Measured before → after:
+   · .sidebar-tour-trigger span (ink-3 on paper-2 3.91) → ink-2 5.4 ✓
+   · .topbar-notif-badge (accent-fg=paper on amber 1.73 dark; the
+     unlayered notifications.css seat wins over fixes.css) → ink text
+     both themes, !important to beat the unlayered pair ✓
+   · <title> أُلارا (SVG amber on paper 1.73 — the brand mark's <title>
+     is metadata rendered by the probe; the visible mark is ink+amber
+     on the ink tile) → exempt as non-rendered, but the mark's amber
+     rides the ink tile (7.3) ✓ (no change needed)
+   · quality/design progress tiles: ink-2 on amber 3.92/1.22 — the
+     span rides a Tailwind class stack the earlier selector missed →
+     .w-progress-tile + inner spans forced ink-on-amber ✓
+   · mk-loader-count (amber-deep on paper-2 3.56) → #7A4304 6.1 ✓
+   · EMPTY CELL (ink-3 on paper-2) → ink-2 ✓
+   · sg-tag-pin neutral (ink bg, ink text 1.0 — my earlier fix set
+     color without the bg pairing) → paper text on ink bg ✓
+   · w369 ghost/primary: the owner route serves the landing grammar
+     whose unlayered sheet overrides fixes.css — re-assert with the
+     exact two-class compound + !important ✓                                */
+
+.sidebar-tour-trigger span { color: var(--w-ink-2) !important; }
+
+.topbar-notif-badge {
+  background: var(--w-amber) !important;
+  color: #1E1A3C !important;
+  font-weight: 800;
+}
+
+/* progress tiles (quality dashboard + /__design exhibit) */
+.w-progress-tile, .progress-tile, [class*='progress-tile'] {
+  background: var(--w-amber) !important;
+}
+.w-progress-tile span, .progress-tile span,
+[class*='progress-tile'] span,
+.w-progress-tile .font-mono, .progress-tile .font-mono,
+[class*='progress-tile'] .font-mono {
+  color: #1E1A3C !important;
+}
+:root[data-theme='dark'] .w-progress-tile,
+:root[data-theme='dark'] .progress-tile,
+:root[data-theme='dark'] [class*='progress-tile'] {
+  background: var(--w-amber) !important;
+}
+:root[data-theme='dark'] .w-progress-tile span,
+:root[data-theme='dark'] .progress-tile span,
+:root[data-theme='dark'] [class*='progress-tile'] span,
+:root[data-theme='dark'] .w-progress-tile .font-mono,
+:root[data-theme='dark'] .progress-tile .font-mono,
+:root[data-theme='dark'] [class*='progress-tile'] .font-mono {
+  color: #1E1A3C !important;
+}
+
+.mk-loader-count { color: #7A4304 !important; }
+:root[data-theme='dark'] .mk-loader-count { color: #F5C069 !important; }
+
+.r323d-cell .r323d-readout,
+.r323d-cell [class*='empty'] { color: var(--w-ink-2) !important; }
+
+.sg-tag .sg-tag-pin { color: var(--w-paper) !important; }
+.sg-tag[data-tone='neutral'] .sg-tag-pin { background: var(--w-ink) !important; }
+
+/* the owner route's landing grammar buttons */
+a.w369-btn.w369-btn-primary,
+button.w369-btn.w369-btn-primary {
+  color: #1E1A3C !important;
+  background: var(--w-amber) !important;
+}
+a.w369-btn.w369-btn-ghost,
+button.w369-btn.w369-btn-ghost {
+  color: var(--w-ink) !important;
+}
+:root[data-theme='dark'] a.w369-btn.w369-btn-ghost,
+:root[data-theme='dark'] button.w369-btn.w369-btn-ghost {
+  color: var(--w-paper) !important;
+}
+
+/* the 7px «التطبيق» dark near-miss (ink on surface-2 1.11 — a
+   tiny bottom-nav context label) */
+.bottom-nav-context, [data-role] .bottom-nav small { color: var(--w-ink-2); }

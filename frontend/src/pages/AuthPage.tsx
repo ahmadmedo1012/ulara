@@ -36,7 +36,9 @@ import {
 import { ConsentLine } from '../components/ConsentLine';
 import type { AppRole, MembershipInfo } from '../stores/auth.store';
 import type { ApiError } from '../lib/api';
+import AuthSidePanel from '../components/landing/world/AuthSidePanel';
 import '../styles/auth/r397-app.css';
+import '../styles/auth/world-auth.css';
 
 /** Login-error envelope the backend rejects with (lib/errors.ts):
  *  `{ error: { code, message } }` — the message is authored Arabic. */
@@ -289,6 +291,9 @@ export default function AuthPage() {
     <PublicShell>
       <div className="p369-t5">
       <div className="auth-center">
+        {/* world/2 (P4): the illustrated side panel rides the start side
+            on desktop — hidden below 1024px by CSS. Form logic untouched. */}
+        <AuthSidePanel />
         {/* R315 (K-I): the centred CARD is dissolved — the sheet column
             sits directly on the framed paper; the ruled cell composition
             carries all the structure (auth.css §2/§4). */}

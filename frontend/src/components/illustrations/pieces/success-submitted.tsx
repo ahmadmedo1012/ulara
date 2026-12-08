@@ -1,61 +1,23 @@
 /**
- * mk-ill piece: success-submitted — «تم الإرسال»
+ * mk-ill piece: success-submitted — «تمّ الإرسال»
  *
- * A sheet sliding into its tray, a signal check lit on the sheet.
- * The tilt of the floating sheet is decorative, not directional.
- *
- * Family: r313 two-tone — ink + paper + signal (the check badge); the
- * settling sheet rides the paper step (--neutral-100), corners
- * square. No text. RTL: centred composition — the check glyph is the
- * universal mark, not a direction.
+ * world/2 flat-shape scene: the paper plane leaving with the check seal — sent, confirmed, done.
+ * Original ULARA art — bold flat shapes in the decorative --w-shape-*
+ * palette with ink details. Decorative (aria-hidden via the shell);
+ * centred composition, direction-neutral.
  */
-import {
-  ACCENT,
-  ILL_PAPER,
-  ILL_STROKE,
-  IllSvg,
-  NEUTRAL_100,
-  TEXT_ON_ACCENT,
-} from './shell';
+import { IllSvg, SKY, MINT, SHAPE_INK, SUN } from './worldIll';
 
 export default function SuccessSubmitted() {
   return (
     <IllSvg>
-      {/* the tray */}
-      <rect
-        x="56"
-        y="118"
-        width="88"
-        height="20"
-        fill={ILL_PAPER}
-        stroke={ILL_STROKE}
-        strokeWidth="2"
-      />
-      {/* the sheet, settling in */}
-      <g transform="rotate(-6 100 88)">
-        <rect
-          x="78"
-          y="60"
-          width="44"
-          height="56"
-          fill={NEUTRAL_100}
-          stroke={ILL_STROKE}
-          strokeWidth="1.5"
-        />
-        {/* ghost lines on the sheet */}
-        <rect x="88" y="86" width="24" height="5" fill={ILL_PAPER} />
-        <rect x="92" y="96" width="16" height="5" fill={ILL_PAPER} />
-        {/* the lit check */}
-        <circle cx="100" cy="72" r="9" fill={ACCENT} />
-        <path
-          d="M 96 72 L 99 75 L 104.5 69"
-          fill="none"
-          stroke={TEXT_ON_ACCENT}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
+      {/* the flight trail */}
+      <path d="M40 140c26-6 44-18 58-34" fill="none" stroke={SKY} strokeWidth="5" strokeDasharray="1 9" strokeLinecap="round" />
+      {/* the plane */}
+      <path d="M98 60l44 18-44 18 12-18Z" fill={MINT} stroke={SHAPE_INK} strokeWidth="2.5" strokeLinejoin="round" />
+      {/* the check seal */}
+      <circle cx="58" cy="146" r="18" fill={SUN} />
+      <path d="M50 146l5 5 10-11" fill="none" stroke={SHAPE_INK} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
     </IllSvg>
   );
 }
