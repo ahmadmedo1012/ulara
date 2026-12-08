@@ -74,15 +74,11 @@ export default function WebinarsPage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'EVENTS',
             label: 'فعاليّات قادمة على لوحة المجتمع',
             value: events.isPending ? 0 : events.isError ? '—' : (events.data?.length ?? 0),
             empty: events.isPending,
           },
           {
-            index: '02',
-            caption: 'LIVE',
             label: 'بثوث مباشرة الآن لمقرّراتك',
             value: live.isPending ? 0 : live.isError ? '—' : liveNow.length,
             empty: live.isPending,
@@ -102,8 +98,6 @@ export default function WebinarsPage() {
       )}
 
       <SheetSection
-        index="01"
-        caption="LIVE SESSIONS"
         title="جلسات البثّ المباشر"
         aside={!live.isPending && !live.isError && sessions.length > 0 ? (
           <span className="sg-label">{countAr(sessions.length, ['جلسة واحدة', 'جلستان', 'جلسات', 'جلسة'])}</span>
@@ -187,7 +181,7 @@ export default function WebinarsPage() {
         )}
       </SheetSection>
 
-      <SheetSection index="02" caption="DESTINATIONS" title="أين أجد الفعاليّات الحقيقيّة؟">
+      <SheetSection title="أين أجد الفعاليّات الحقيقيّة؟">
         <p className="r319sp-sec-note">الفعاليّات الرسميّة تُنشر على لوحة المجتمع، وجلسات مقرّراتك تعيش في صفحة البثّ.</p>
         {/* R305 DS: the two destinations fold from card tiles into the
             copper-edged rails (the shared .r305s-next emphasis) — quiet

@@ -542,7 +542,7 @@ export function AttendancePage() {
       {/* R359 (A3 · W2-c) — the roll-call sheet: [01] SESSION carries
           the session facts; the roster + the live session stats ride
           the 7:5 split as [02]/[03]. */}
-      <SheetSection index="01" caption="SESSION" title="الجلسة" className="tpg-session">
+      <SheetSection title="الجلسة" className="tpg-session">
         <div className="form-row-3">
           <FormField label="المقرّر">
             <select className="input" value={effectiveOfferingId} onChange={(e) => setOfferingId(e.target.value)}>
@@ -592,8 +592,6 @@ export function AttendancePage() {
 
       <div className="grid-2-1">
         <SheetSection
-          index="02"
-          caption="ROLL CALL"
           title={offering ? `طلاب ${offering.course.name}` : 'الطلاب'}
           pad="tight"
         >
@@ -670,7 +668,7 @@ export function AttendancePage() {
           )}
         </SheetSection>
 
-        <SheetSection index="03" caption="SESSION STATS" title="إحصائيّات الجلسة">
+        <SheetSection title="إحصائيّات الجلسة">
           {/* A6 P2 (22-a): the stats section mirrors the roster's state —
               never four fake 0% bars while nothing is loaded. Empty
               buckets dim instead of painting full-weight zero tracks
@@ -869,31 +867,23 @@ export function GradesPage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'ENROLLED',
             label: 'طلاب المقرّر',
             value: roster.length,
             empty: stuQ.isPending || stuQ.isError || !effectiveOfferingId,
           },
           {
-            index: '02',
-            caption: 'AVG',
             label: 'متوسّط الدرجات',
             value: avgMean,
             unit: '٪',
             empty: stuQ.isPending || stuQ.isError || rosterEmpty,
           },
           {
-            index: '03',
-            caption: 'ATTENDANCE',
             label: 'متوسّط الحضور',
             value: attMean,
             unit: '٪',
             empty: stuQ.isPending || stuQ.isError || rosterEmpty,
           },
           {
-            index: '04',
-            caption: 'PASSING',
             label: 'الناجحون (50 فأعلى)',
             value: passingCount,
             empty: stuQ.isPending || stuQ.isError || rosterEmpty,
@@ -905,8 +895,6 @@ export function GradesPage() {
           the R304 sort control on the head rule, the DataSheet as the
           body (pad=none — the ledger IS the body). */}
       <SheetSection
-        index="01"
-        caption="GRADE ROSTER"
         title={offering ? `${offering.course.name} · ${offering.course.code}` : 'الدرجات'}
         aside={<RosterSortControl sort={sort} onCycle={cycleSort} />}
         pad="none"
@@ -1107,8 +1095,6 @@ function SemesterGradeEntry({
      * stays (the header CTA jumps here). */
     <div id="grade-entry">
     <SheetSection
-      index="02"
-      caption="SEMESTER ENTRY"
       title="إدخال الدرجات الفصليّة"
       /* r351 A2 (Q3): trimmed to the honest core — empty rows are never
        * sent; the prefill sentence retired (the table shows it). */
@@ -1734,7 +1720,7 @@ export function MaterialsPage() {
       {/* R190 D-2: the standalone "how to add" explainer card is gone —
           its honest channel copy folds into the modal's channel pills.
           R359: the [01] MATERIALS frame carries the ledger. */}
-      <SheetSection index="01" caption="MATERIALS" title="ملفاتك" pad="none">
+      <SheetSection title="ملفاتك" pad="none">
         {q.isError ? (
           <div className="sg-pad-in">
             <ErrorState error={q.error} onRetry={() => q.refetch()} />
@@ -1896,15 +1882,11 @@ export function StudentsListPage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'ENROLLED',
             label: 'طلاب المقرّر',
             value: students.length,
             empty: stuQ.isPending || stuQ.isError || !effectiveOfferingId,
           },
           {
-            index: '02',
-            caption: 'FLAGGED',
             label: 'بحاجة متابعة (في خطر أو حرج)',
             value: flaggedCount,
             empty: stuQ.isPending || stuQ.isError || !effectiveOfferingId,
@@ -1913,8 +1895,6 @@ export function StudentsListPage() {
       />
 
       <SheetSection
-        index="01"
-        caption="CLASS ROSTER"
         title={offering
           ? `${offering.course.name} · ${offering.course.code} · ${
             /* P2-1: «0 طالباً» is broken Arabic — the zero case names
@@ -2090,8 +2070,6 @@ export function PerformancePage() {
           <KpiBand
             items={[
               {
-                index: '01',
-                caption: 'PASS RATE',
                 label: 'معدّل النجاح',
                 value: passRate,
                 unit: '٪',
@@ -2100,16 +2078,12 @@ export function PerformancePage() {
                 empty: students.length === 0,
               },
               {
-                index: '02',
-                caption: 'EXCELLENT',
                 label: 'طلاب متفوّقون',
                 value: top,
                 delta: students.length > 0 ? `من ${students.length}` : 'لا توجد بيانات',
                 empty: students.length === 0,
               },
               {
-                index: '03',
-                caption: 'NEEDS SUPPORT',
                 label: 'بحاجة دعم',
                 value: atRisk,
                 delta: atRisk > 0 ? 'مراقبة مستمرّة' : 'لا تنبيهات',
@@ -2123,8 +2097,6 @@ export function PerformancePage() {
               the [01] GRADE DISTRIBUTION frame; the band ledger lines
               (label + range · tabular share · the quiet bar) stay. */}
           <SheetSection
-            index="01"
-            caption="GRADE DISTRIBUTION"
             title={offering ? `توزيع الدرجات — ${offering.course.name}` : 'توزيع الدرجات'}
           >
             {students.length === 0 ? (
@@ -2528,22 +2500,16 @@ export function AssignmentsPage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'PENDING',
             label: 'تسليمات بانتظار درجتك',
             value: pending.length,
             empty: pendingQ.isPending || pendingQ.isError,
           },
           {
-            index: '02',
-            caption: 'ASSIGNMENTS',
             label: 'واجبات واختبارات منشورة',
             value: q.data?.length ?? 0,
             empty: q.isPending || q.isError,
           },
           {
-            index: '03',
-            caption: 'SUBMISSIONS',
             label: 'إجمالي التسليمات المستلمة',
             value: (q.data ?? []).reduce((sum, a) => sum + a.submissions, 0),
             empty: q.isPending || q.isError,
@@ -2565,7 +2531,7 @@ export function AssignmentsPage() {
           authored work as a DataSheet (hairline rows, mono ceilings,
           flat flag due-dates, the pinned .badge ratio). pad=none — the
           table IS the body. */}
-      <SheetSection index="02" caption="ALL ASSIGNMENTS" title="جميع الواجبات" pad="none">
+      <SheetSection title="جميع الواجبات" pad="none">
         {q.isError ? (
           <div className="sg-pad-in">
             <ErrorState error={q.error} onRetry={() => q.refetch()} />
@@ -2752,8 +2718,6 @@ function NeedsReviewCard({
      * copy, byte-exact), pad=none — the ledger IS the body. The
      * .queue-group frames stay (grouping is content, not chrome). */
     <SheetSection
-      index="01"
-      caption="GRADING QUEUE"
       title="تسليمات بانتظار التقييم"
       /* P2-1: countAr(0) renders the broken «0 تسليماً…» — the zero case
        * gets its own honest copy (the dashboard-badge pattern). */

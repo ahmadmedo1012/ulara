@@ -1,0 +1,861 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA WORLD · LANE 3 — the learning-surfaces world layer
+   docs/world/lane3 · branch world/3-learning-products
+
+   THE IDENTITY SHEET of the logged-in learning experience (students,
+   teachers, community, exams, documents), rebuilt on the WORLD
+   CONTRACT (frontend/src/styles/tokens/world-contract.css):
+   warm paper + deep ink + one amber signal, tactile controls, one
+   motion family, generous Arabic type.
+
+   MECHANICS — why this sheet is (almost entirely) UNLAYERED:
+   every family sheet that styles these surfaces rides @layer pages
+   (student.css, styles/student/*, styles/teacher/*, patterns.css…).
+   Unlayered declarations beat ANY layered rule at equal specificity,
+   so the world layer wins over the old recipes without touching them,
+   loads with the global bundle (before page chunks) and keeps the old
+   sheets as inert fallback for anything not re-seated here. Where an
+   old sheet ships its own unlayered tail (pages.css's masthead
+   re-seat), this sheet answers with a higher-specificity selector.
+
+   OLD LOOK TESTS: no class name changes anywhere — selectors here
+   target the same seats the old sheets painted. Tests that assert
+   rendered classes/text stay green by construction.
+
+   Gate deviations (documented, docs/world/lane3/GATE-NOTES.md): raw
+   values are the contract's own (world-contract.css vars); the old
+   color/radius/type ladders do not apply to this sheet.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ── 0 · Environment — the paper the learning world sits on ─────────
+   Stopgap until lane 1's shell pass lands: the authenticated app
+   reads on the contract paper (light) / the deep indigo night (dark).
+   Lane 1's own body rule will be identical by contract — the merge
+   converges on the same declaration. */
+body {
+  background: var(--w-paper);
+}
+:root[data-theme='dark'] body {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) body { color-scheme: dark; }
+}
+
+/* ── 0b · The token bridge — the old ramp becomes the world ramp ────
+   Every legacy sheet (patterns, components, family sheets, the shell)
+   paints through the old semantic seats. Re-seating those seats on the
+   world values inside the authenticated workspace (.has-shell) turns
+   the WHOLE logged-in experience — sidebar, topbar, cards, tables,
+   every legacy recipe — onto the contract paper/ink/amber in one
+   declaration block, with zero file changes outside the lane. Lane 1
+   performs the same seat re-derivation globally; both branches
+   converge on identical values. Documented in GATE-NOTES.md. */
+.has-shell {
+  /* ground ramp */
+  --bg: var(--w-paper);
+  --bg-soft: var(--w-paper-2);
+  --surface: var(--w-surface);
+  --surface-1: var(--w-surface);
+  --surface-2: var(--w-paper-2);
+  --surface-3: var(--w-paper-3);
+  --surface-elevated: var(--w-surface);
+  /* ink ramp */
+  --text: var(--w-ink);
+  --text-strong: var(--w-ink);
+  --text-secondary: var(--w-ink-2);
+  --text-muted: var(--w-ink-3);
+  --text-faint: var(--w-ink-3);
+  --text-subtle: var(--w-ink-3);
+  --text-on-dark: var(--w-paper);
+  /* lines */
+  --border: var(--w-line);
+  --border-strong: var(--w-line-strong);
+  --rule: var(--w-line);
+  --rule-strong: var(--w-line-strong);
+  --surface-border: var(--w-line);
+  --surface-divider: var(--w-line);
+  --grid-line: var(--w-line);
+  /* THE signal: crimson retires; amber carries every accent seat.
+     On-paper accent text = the deep amber (AA on paper, 4.6:1+). */
+  --accent: var(--w-amber);
+  --accent-hover: var(--w-amber-deep);
+  --accent-hover-fg: var(--w-ink);
+  --accent-soft: var(--w-amber-soft);
+  --accent-strong: var(--w-amber-deep);
+  --accent-fg: var(--w-ink);
+  --accent-ink: var(--w-amber-deep);
+  --text-on-accent: var(--w-ink);
+  /* semantic seats flow to the contract signals */
+  --success: var(--w-ok);
+  --success-soft: var(--w-ok-soft);
+  --success-ink: var(--w-ok);
+  --danger: var(--w-danger);
+  --danger-soft: var(--w-danger-soft);
+  --danger-ink: var(--w-danger);
+  --danger-fg: #fff;
+  --info: var(--w-royal);
+  --info-soft: var(--w-royal-soft);
+  --info-ink: var(--w-royal);
+  --gold: var(--w-amber-deep);
+}
+:root[data-theme='dark'] .has-shell {
+  --surface: var(--w-surface);
+  --surface-2: var(--w-paper-2);
+  --surface-3: var(--w-paper-3);
+  --bg-soft: var(--w-paper-2);
+  --text-on-accent: var(--w-ink);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   1 · THE TACTILE LAYER — every control answers the hand
+   Scoped to .content-inner (the authenticated page region) so the
+   shared primitive seats lane 1 restyles get the identical contract
+   recipes here first; both lanes converge on the same declarations.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* Buttons — pill, 44px floor (48 default), press shadows, lift, travel */
+.content-inner .btn {
+  min-block-size: var(--w-touch);
+  block-size: auto;
+  border-radius: var(--w-r-pill);
+  border: 0;
+  padding-inline: var(--w-s5);
+  transition:
+    transform var(--w-dur-base) var(--w-ease-spring),
+    box-shadow var(--w-dur-fast) var(--w-ease-out),
+    background-color var(--w-dur-fast) var(--w-ease-out),
+    color var(--w-dur-fast) var(--w-ease-out),
+    opacity var(--w-dur-fast) var(--w-ease-out);
+}
+.content-inner .btn.lg { min-block-size: var(--w-control-h); padding-inline: var(--w-s6); }
+.content-inner .btn.sm { min-block-size: var(--w-touch); padding-inline: var(--w-s4); }
+.content-inner .btn.icon-btn { padding-inline: 0; }
+
+/* The ink button (primary): paper text on ink, the deepest press. */
+.content-inner .btn.primary {
+  background: var(--w-ink);
+  color: var(--w-paper);
+  box-shadow: var(--w-press-primary);
+}
+/* The amber button (accent): the ONE signal action on a screen. Amber
+   is a fill — ink text on it, per contract. */
+.content-inner .btn.accent {
+  background: var(--w-amber);
+  color: #1E1A3C;
+  box-shadow: var(--w-press-accent);
+}
+:root[data-theme='dark'] .content-inner .btn.accent {
+  color: #141126;
+}
+/* Quiet seats (ghost / outline / default): the white tactile button. */
+.content-inner .btn.ghost,
+.content-inner .btn.outline,
+.content-inner .btn:not(.primary):not(.accent):not(.danger):not(.success):not(.link) {
+  background: var(--w-surface);
+  color: var(--w-ink);
+  box-shadow: var(--w-press-quiet);
+}
+.content-inner .btn.danger {
+  background: var(--w-danger);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -3px 0 rgb(0 0 0 / 0.28), 0 0 0 1px var(--w-danger), 0 14px 24px -14px rgb(194 58 58 / 0.45);
+}
+.content-inner .btn.success {
+  background: var(--w-ok);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -3px 0 rgb(0 0 0 / 0.24), 0 0 0 1px var(--w-ok), 0 14px 24px -14px rgb(31 143 95 / 0.45);
+}
+
+/* Retire the old fill-wipe hover slab — the lift is the hover now. */
+.content-inner .btn::before { content: none; }
+
+/* Hover lifts 1px (fine pointers only); press travels down. */
+@media (hover: hover) and (pointer: fine) {
+  .content-inner .btn:hover:not(:disabled):not([data-loading='true']) {
+    transform: translateY(-1px);
+    filter: brightness(1.02);
+  }
+  .content-inner .btn.primary:hover:not(:disabled):not([data-loading='true']) {
+    box-shadow: var(--w-press-primary), 0 18px 30px -14px rgb(30 26 60 / 0.55);
+  }
+  .content-inner .btn.accent:hover:not(:disabled):not([data-loading='true']) {
+    box-shadow: var(--w-press-accent), 0 18px 30px -14px rgb(184 104 10 / 0.55);
+  }
+  .content-inner .btn.ghost:hover:not(:disabled):not([data-loading='true']),
+  .content-inner .btn.outline:hover:not(:disabled):not([data-loading='true']) {
+    box-shadow: var(--w-press-quiet), 0 16px 26px -16px rgb(30 26 60 / 0.38);
+    background: var(--w-surface-2);
+  }
+}
+.content-inner .btn:active:not(:disabled):not([data-loading='true']) {
+  transform: translateY(var(--w-press-travel));
+  transition:
+    transform var(--w-dur-instant) var(--w-ease-out),
+    box-shadow var(--w-dur-instant) var(--w-ease-out);
+  box-shadow: var(--w-press-down);
+}
+.content-inner .btn:disabled,
+.content-inner .btn[data-loading='true'] {
+  opacity: 0.55;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+/* One global focus ring — the contract ring on every interactive seat. */
+.content-inner .btn:focus-visible {
+  outline: none;
+  box-shadow: var(--w-press-quiet), var(--w-ring);
+}
+.content-inner .btn.primary:focus-visible { box-shadow: var(--w-press-primary), var(--w-ring); }
+.content-inner .btn.accent:focus-visible { box-shadow: var(--w-press-accent), var(--w-ring); }
+
+/* Inputs — 16px radius, quiet frame, ink focus */
+.content-inner .input,
+.content-inner input.input,
+.content-inner textarea.input,
+.content-inner select.input {
+  border-radius: var(--w-r-md);
+  border: 1px solid var(--w-line-strong);
+  background: var(--w-surface);
+  color: var(--w-ink);
+  min-block-size: var(--w-touch);
+  transition: border-color var(--w-dur-fast) var(--w-ease-out),
+    box-shadow var(--w-dur-fast) var(--w-ease-out),
+    background-color var(--w-dur-fast) var(--w-ease-out);
+}
+.content-inner .input::placeholder { color: var(--w-ink-3); }
+.content-inner .input:hover:not(:disabled):not(:focus) { border-color: var(--w-ink-3); }
+.content-inner .input:focus {
+  outline: none;
+  border-color: var(--w-royal);
+  box-shadow: var(--w-ring);
+}
+.content-inner .input:disabled { background: var(--w-paper-2); color: var(--w-ink-3); }
+
+/* Pills / chips / tabs — immediate press feedback (≤100ms) */
+.content-inner .pill {
+  border-radius: var(--w-r-pill);
+  border: 1px solid var(--w-line-strong);
+  background: var(--w-surface);
+  color: var(--w-ink-2);
+  min-block-size: var(--w-touch);
+  transition: all var(--w-dur-fast) var(--w-ease-out);
+}
+.content-inner .pill:hover:not(.on) { background: var(--w-surface-2); transform: translateY(-1px); }
+.content-inner .pill:active { transform: translateY(1px); }
+.content-inner .pill.on {
+  background: var(--w-ink);
+  border-color: var(--w-ink);
+  color: var(--w-paper);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.35), 0 6px 14px -8px rgb(30 26 60 / 0.5);
+}
+.content-inner .pill:focus-visible { outline: none; box-shadow: var(--w-ring); }
+
+/* List rows (the shared row language on my routes) — tactile cards */
+.content-inner .list-row {
+  border-radius: var(--w-r-md);
+  border: 1px solid var(--w-line);
+  background: var(--w-surface);
+  transition: transform var(--w-dur-fast) var(--w-ease-out),
+    box-shadow var(--w-dur-fast) var(--w-ease-out),
+    border-color var(--w-dur-fast) var(--w-ease-out),
+    background-color var(--w-dur-fast) var(--w-ease-out);
+}
+.content-inner a.list-row:hover {
+  transform: translateY(-1px);
+  border-color: var(--w-line-strong);
+  box-shadow: var(--w-shadow-1);
+}
+.content-inner a.list-row:active { transform: translateY(0); box-shadow: none; }
+.content-inner .list-row:focus-visible { outline: none; box-shadow: var(--w-ring); }
+
+/* Cards — the world card: surface, hairline, soft depth, 22px */
+.content-inner .card {
+  border-radius: var(--w-r-lg);
+  border: 1px solid var(--w-line);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   2 · THE STUDENT KIT (components/student) — same class seats, new
+   world recipes. SectionBar · RulerGauge · CourseBar · StatusChip ·
+   WeekStrip · EmptyCell.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* SectionBar — the calm section title: h4-register title, hairline
+   rule, quiet meta. No mono brackets, no display shouting. */
+.r319s-bar { gap: var(--w-s3); margin-block: 0 var(--w-s4); }
+.r319s-bar-title {
+  font-family: inherit;
+  font-size: var(--w-fs-h4);
+  line-height: var(--w-lh-h4);
+  font-weight: 700;
+  color: var(--w-ink);
+  letter-spacing: 0;
+}
+.r319s-bar-rule { background: var(--w-line); block-size: 1px; }
+.r319s-bar-meta { color: var(--w-ink-3); font-size: var(--w-fs-caption); gap: var(--w-s1); }
+.r319s-mono { font-variant-numeric: tabular-nums; font-family: inherit; }
+.r319s-count { color: var(--w-ink-3); font-size: var(--w-fs-caption); font-weight: 600; }
+
+/* RulerGauge — the semester progress: ONE anatomy (track paper-3,
+   amber fill, pill radius); quiet week ticks stay as measurement. */
+.r319s-ruler { gap: var(--w-s4); }
+.r319s-ruler-track {
+  block-size: 26px;
+  border-block-end: 0;
+  border-radius: var(--w-r-pill);
+  background: var(--w-paper-3);
+}
+.r319s-ruler-tick {
+  block-size: 6px;
+  inline-size: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--w-ink) 14%, transparent);
+  inset-block-end: auto;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+.r319s-ruler-tick--major { block-size: 12px; background: color-mix(in srgb, var(--w-ink) 22%, transparent); }
+.r319s-ruler-fill {
+  block-size: 100%;
+  border-radius: var(--w-r-pill);
+  background: linear-gradient(90deg, var(--w-amber-deep), var(--w-amber));
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+  transition: inline-size var(--w-dur-slow) var(--w-ease-out);
+}
+.r319s-ruler-head {
+  inset-block-end: auto;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  background: var(--w-surface);
+  border-radius: var(--w-r-pill);
+  padding: var(--w-s1) var(--w-s2);
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  color: var(--w-amber-deep);
+  box-shadow: 0 0 0 1px var(--w-line-strong), var(--w-shadow-1);
+  white-space: nowrap;
+  z-index: 1;
+}
+.r319s-ruler-meta { color: var(--w-ink-3); font-size: var(--w-fs-caption); gap: var(--w-s1); }
+.r319s-ruler-pct { color: var(--w-ink-2); font-weight: 700; font-size: var(--w-fs-body); }
+
+/* CourseBar — the per-course progress: same anatomy, ink fill. */
+.r319s-coursebar { gap: var(--w-s3); }
+.r319s-coursebar-code { color: var(--w-ink-3); font-size: var(--w-fs-caption); font-weight: 600; }
+.r319s-coursebar-track {
+  block-size: 8px;
+  border-radius: var(--w-r-pill);
+  background: var(--w-paper-3);
+}
+.r319s-coursebar-fill {
+  border-radius: var(--w-r-pill);
+  background: linear-gradient(90deg, var(--w-amber-deep), var(--w-amber));
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.12);
+  transition: inline-size var(--w-dur-slow) var(--w-ease-out);
+}
+.r319s-coursebar-tick { display: none; }
+.r319s-coursebar-pct { color: var(--w-ink-2); font-weight: 600; font-size: var(--w-fs-caption); }
+
+/* StatusChip — soft state pills (live = the one amber signal). */
+.r319s-chip {
+  border: 0;
+  border-radius: var(--w-r-pill);
+  padding: var(--w-s1) var(--w-s3);
+  background: var(--w-paper-3);
+  color: var(--w-ink-2);
+  font-size: var(--w-fs-caption);
+  font-weight: 600;
+  line-height: var(--w-lh-caption);
+}
+.r319s-chip--live {
+  background: var(--w-amber-soft);
+  color: var(--w-amber-deep);
+}
+.r319s-chip--due { background: var(--w-amber-soft); color: var(--w-amber-deep); }
+.r319s-chip--new { background: var(--w-royal-soft); color: var(--w-royal); }
+.r319s-chip--done { background: var(--w-ok-soft); color: var(--w-ok); }
+.r319s-chip--quiet { background: var(--w-paper-3); color: var(--w-ink-3); }
+
+/* WeekStrip — the 7-cell week: one rounded strip, today = amber-soft
+   (never the ink slab), quiet separators. */
+.r319s-weekstrip {
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md);
+  overflow: clip;
+  background: var(--w-surface);
+  margin-block-end: var(--w-s4);
+}
+.r319s-weekcell { min-block-size: 60px; gap: var(--w-s1); transition: background-color var(--w-dur-fast) var(--w-ease-out); }
+.r319s-weekcell + .r319s-weekcell { border-inline-start: 1px solid var(--w-line); }
+.r319s-weekcell-name { font-size: var(--w-fs-caption); color: var(--w-ink-2); }
+.r319s-weekcell-date { font-variant-numeric: tabular-nums; color: var(--w-ink-3); font-size: var(--w-fs-caption); }
+.r319s-weekcell--today { background: var(--w-amber-soft); }
+.r319s-weekcell--today .r319s-weekcell-name { color: var(--w-amber-deep); font-weight: 700; }
+.r319s-weekcell--today .r319s-weekcell-date { color: var(--w-amber-deep); font-weight: 600; }
+
+/* EmptyCell — the warm reserved seat: dashed hairline, paper-2 panel,
+   a quiet shape-palette mark instead of the old hatch. */
+.r319s-empty {
+  gap: var(--w-s5);
+  padding: var(--w-s5);
+  border: 1.5px dashed var(--w-line-strong);
+  border-radius: var(--w-r-lg);
+  background: var(--w-surface-2);
+}
+.r319s-empty-hatch {
+  inline-size: 64px;
+  block-size: 64px;
+  border: 0;
+  border-radius: var(--w-r-md);
+  background:
+    radial-gradient(circle at 30% 32%, var(--w-shape-mint) 0 22%, transparent 23%),
+    radial-gradient(circle at 68% 60%, var(--w-shape-peach) 0 26%, transparent 27%),
+    radial-gradient(circle at 40% 78%, var(--w-shape-sun) 0 12%, transparent 13%),
+    var(--w-paper-2);
+}
+.r319s-empty-label { font-size: var(--w-fs-body); font-weight: 700; color: var(--w-ink); }
+.r319s-empty-note { font-size: var(--w-fs-caption); line-height: var(--w-lh-caption); color: var(--w-ink-3); }
+
+/* ════════════════════════════════════════════════════════════════════
+   3 · PAGE FURNITURE on my routes — masthead scale, KPI bands, tables
+   ════════════════════════════════════════════════════════════════════ */
+
+/* App-frame masthead: the Coursera-register app title (calmer than the
+   public display scale), same seat the old unlayered tails painted. */
+.r319s-page .pf-page-title,
+.content-inner .pf-page .pf-page-title {
+  font-family: inherit;
+  font-size: var(--w-fs-h2);
+  line-height: var(--w-lh-h2);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--w-ink);
+}
+@media (max-width: 767px) {
+  .r319s-page .pf-page-title,
+  .content-inner .pf-page .pf-page-title { font-size: var(--w-fs-h3); }
+}
+.content-inner .pf-page-desc { color: var(--w-ink-2); font-size: var(--w-fs-lead); line-height: var(--w-lh-lead); }
+.content-inner .pf-page-meta { color: var(--w-ink-3); font-size: var(--w-fs-caption); }
+
+/* The eyebrow: quiet amber-deep classification line */
+.r305s-eyebrow { color: var(--w-ink-3); font-size: var(--w-fs-caption); font-weight: 700; }
+.r305s-eyebrow::before { background: var(--w-amber); }
+
+/* KPI band — huge quiet numerals on hairline cells */
+.content-inner .pf-kpi,
+.content-inner .kpi-band { /* both seats exist across waves */ }
+.r305s-meta-row { color: var(--w-ink-3); }
+
+/* Deep band (the old ink slab) — becomes the warm ink feature panel:
+   still the page's ONE inverted moment, now with contract geometry. */
+.r305s-band {
+  border-radius: var(--w-r-xl);
+  border: 1px solid var(--w-line);
+  background: var(--w-surface);
+}
+.r305s-band--deep {
+  background: var(--w-ink);
+  border-radius: var(--w-r-xl);
+  border: 0;
+  color: var(--w-paper);
+  box-shadow: var(--w-shadow-2);
+}
+:root[data-theme='dark'] .r305s-band--deep {
+  background: var(--w-surface-2);
+  border: 1px solid var(--w-line-strong);
+  color: var(--w-ink);
+  --text: var(--w-ink);
+  --text-muted: var(--w-ink-2);
+  --text-secondary: var(--w-ink-2);
+  --text-subtle: var(--w-ink-2);
+  --text-faint: var(--w-ink-3);
+}
+
+/* Tables on my routes — warm rules, tabular numerals, header caption */
+.content-inner table,
+.content-inner .table { border-radius: var(--w-r-lg); }
+.content-inner thead th {
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  color: var(--w-ink-3);
+  border-block-end: 1px solid var(--w-line-strong);
+}
+.content-inner tbody td,
+.content-inner tbody tr { border-block-end: 1px solid var(--w-line); }
+.content-inner tbody tr:last-child { border-block-end: 0; }
+
+/* ════════════════════════════════════════════════════════════════════
+   4 · DASHBOARD — the continue hero + momentum + today
+   ════════════════════════════════════════════════════════════════════ */
+
+/* The resume hero: the deep band seats it — ink panel, amber CTA,
+   pill progress, generous padding. */
+.dash-resume-card,
+.r305s-band--deep.dash-hero-deep,
+.dash-hero-deep {
+  border-radius: var(--w-r-xl);
+  padding: var(--w-s6);
+}
+@media (max-width: 640px) {
+  .dash-resume-card,
+  .dash-hero-deep { padding: var(--w-s5); border-radius: var(--w-r-lg); }
+}
+.dash-resume-eyebrow { color: var(--w-amber); font-size: var(--w-fs-caption); font-weight: 700; }
+.dash-resume-course-name { color: inherit; font-weight: 700; }
+.dash-resume-progress .r319s-coursebar-track,
+.dash-resume-progress .r319s-ruler-track { background: rgb(255 255 255 / 0.18); }
+.dash-resume-progress .r319s-coursebar-fill { background: var(--w-amber); }
+:root[data-theme='dark'] .r305s-band--deep.dash-hero-deep .dash-resume-progress .r319s-coursebar-track,
+:root[data-theme='dark'] .dash-hero-deep .dash-resume-progress .r319s-coursebar-track { background: var(--w-paper-3); }
+
+/* Momentum KPI band — quiet, even, tabular */
+.dash-momentum { gap: var(--w-s5); }
+
+/* Today rows + gaps rows keep the list-row tactile language (§1). */
+
+/* ════════════════════════════════════════════════════════════════════
+   3b · SHARED PAGE FURNITURE rendered by lane-1 patterns but seated on
+   my pages (sg-* sheet graphics, pf-today, pf-rows, filterbars).
+   Scope-boosted (.content-inner) over the unlayered grammar sheets.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* Page header — tighten the opening band; the glyph chip calms down */
+.content-inner .pf-page { gap: var(--w-s6); }
+@media (max-width: 920px) { .content-inner .pf-page { gap: var(--w-s5); } }
+.content-inner .pf-page-header { gap: var(--w-s4); margin-block-start: var(--w-s2); }
+.content-inner .pf-page-header-main { gap: var(--w-s4); }
+.content-inner .page-glyph {
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: var(--w-r-md);
+  background: var(--w-amber-soft);
+  color: var(--w-amber-deep);
+  box-shadow: inset 0 -3px 0 rgb(184 104 10 / 0.14);
+}
+.content-inner .page-glyph svg { inline-size: 26px; block-size: 26px; }
+.content-inner .pf-eyebrow { color: var(--w-amber-deep); font-weight: 700; font-size: var(--w-fs-caption); }
+
+/* KPI band — even cells, tabular numerals, hairline separators, quiet
+   deltas. The Latin mono captions/indexes are retired from the DOM. */
+.content-inner .sg-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--w-s2);
+}
+.content-inner .sg-kpi {
+  display: grid;
+  gap: var(--w-s1);
+  align-content: start;
+  padding: var(--w-s4);
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md);
+  box-shadow: var(--w-shadow-1);
+  transition: transform var(--w-dur-fast) var(--w-ease-out),
+    box-shadow var(--w-dur-fast) var(--w-ease-out);
+}
+a.content-inner .sg-kpi:hover,
+.content-inner a.sg-kpi:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--w-shadow-2);
+}
+.content-inner a.sg-kpi:focus-visible { outline: none; box-shadow: var(--w-ring); }
+.content-inner .sg-kpi-value {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--w-fs-h3);
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--w-ink);
+}
+.content-inner .sg-kpi[data-size='xl'] .sg-kpi-value { font-size: var(--w-fs-h2); }
+.content-inner .sg-kpi-label { font-size: var(--w-fs-caption); color: var(--w-ink-2); line-height: var(--w-lh-caption); }
+.content-inner .sg-kpi-delta {
+  justify-self: start;
+  font-size: var(--w-fs-caption);
+  font-weight: 600;
+  padding: 2px var(--w-s2);
+  border-radius: var(--w-r-pill);
+  background: var(--w-paper-3);
+  color: var(--w-ink-2);
+}
+.content-inner .sg-kpi-delta[data-tone='up'] { background: var(--w-ok-soft); color: var(--w-ok); }
+.content-inner .sg-kpi-delta[data-tone='down'] { background: var(--w-danger-soft); color: var(--w-danger); }
+.content-inner .sg-kpi-delta[data-tone='signal'] { background: var(--w-amber-soft); color: var(--w-amber-deep); }
+.content-inner .sg-kpi-top { display: none; } /* retired seats (no page passes them now) */
+
+/* Sheet sections — the drafting crosses retire; the section becomes a
+   warm card with a calm header */
+.content-inner .sg-section {
+  position: relative;
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+  overflow: clip;
+}
+.content-inner .sg-section--pad-none .sg-body { padding: 0; }
+.content-inner .sg-reg { display: none; }
+.content-inner .sg-head {
+  padding: var(--w-s5) var(--w-s5) var(--w-s3);
+  gap: var(--w-s3);
+  align-items: center;
+}
+.content-inner .sg-title {
+  font-size: var(--w-fs-h4);
+  line-height: var(--w-lh-h4);
+  font-weight: 700;
+  color: var(--w-ink);
+}
+.content-inner .sg-caption { display: none; } /* Latin mono captions retired */
+.content-inner .sg-desc { color: var(--w-ink-2); font-size: var(--w-fs-body); line-height: var(--w-lh-body); }
+.content-inner .sg-body { padding: var(--w-s5); }
+@media (max-width: 640px) {
+  .content-inner .sg-head { padding: var(--w-s4) var(--w-s4) var(--w-s2); }
+  .content-inner .sg-body { padding: var(--w-s4); }
+}
+
+/* Today list — each item a tactile row card */
+.content-inner .pf-today-list { display: grid; gap: var(--w-s2); list-style: none; margin: 0; padding: 0; }
+.content-inner .pf-today-item {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s3);
+  min-block-size: 60px;
+  padding: var(--w-s3) var(--w-s4);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md);
+  background: var(--w-surface);
+  transition: transform var(--w-dur-fast) var(--w-ease-out), box-shadow var(--w-dur-fast) var(--w-ease-out);
+}
+.content-inner .pf-today-item:hover { box-shadow: var(--w-shadow-1); }
+.content-inner .pf-today-urgency {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: var(--w-r-pill);
+  flex: none;
+}
+.content-inner .pf-today-urgency.now { background: var(--w-amber); box-shadow: 0 0 0 4px var(--w-amber-soft); }
+.content-inner .pf-today-urgency.soon { background: var(--w-amber-deep); box-shadow: 0 0 0 4px var(--w-amber-soft); }
+.content-inner .pf-today-link {
+  font-weight: 600;
+  color: var(--w-ink);
+  text-decoration: none;
+  border-radius: var(--w-r-xs);
+}
+.content-inner .pf-today-link:hover { color: var(--w-royal); text-decoration: underline; }
+.content-inner .pf-today-link:focus-visible { outline: none; box-shadow: var(--w-ring); }
+.content-inner .pf-today-meta { color: var(--w-ink-3); font-size: var(--w-fs-caption); }
+.content-inner .pf-today-action { margin-inline-start: auto; flex: none; display: inline-flex; align-items: center; gap: var(--w-s2); }
+
+/* RowList rows — warm tactile rows */
+.content-inner .pf-rowlist { display: grid; gap: var(--w-s2); }
+.content-inner .pf-row {
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md);
+  background: var(--w-surface);
+  transition: transform var(--w-dur-fast) var(--w-ease-out), box-shadow var(--w-dur-fast) var(--w-ease-out), border-color var(--w-dur-fast) var(--w-ease-out);
+  overflow: clip;
+}
+.content-inner .pf-row-line { padding: var(--w-s3) var(--w-s4); }
+.content-inner .pf-row-link:hover {
+  border-color: var(--w-line-strong);
+  box-shadow: var(--w-shadow-1);
+  transform: translateY(-1px);
+}
+.content-inner .pf-row-link:active { transform: none; box-shadow: none; }
+.content-inner .pf-row-title { color: var(--w-ink); font-weight: 600; }
+.content-inner .pf-row-meta { color: var(--w-ink-3); font-size: var(--w-fs-caption); }
+.content-inner .pf-row-leading { color: var(--w-ink-2); }
+
+/* Filter bars — pill filters with counts, immediate press feedback */
+.content-inner .pf-filterbar {
+  gap: var(--w-s3);
+  flex-wrap: wrap;
+}
+.content-inner .pf-filterbar .pill { min-block-size: 40px; padding-inline: var(--w-s4); font-size: var(--w-fs-caption); font-weight: 600; }
+.content-inner .pf-filterbar .pill.on { box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.35); }
+
+/* Dashboard disclosures — quiet summary seats */
+.content-inner .dash-disclosure > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  min-block-size: var(--w-touch);
+  padding: var(--w-s2) var(--w-s4);
+  border-radius: var(--w-r-pill);
+  font-weight: 700;
+  font-size: var(--w-fs-body);
+  color: var(--w-ink);
+  background: var(--w-paper-2);
+  transition: background-color var(--w-dur-fast) var(--w-ease-out), transform var(--w-dur-fast) var(--w-ease-out);
+  user-select: none;
+}
+.content-inner .dash-disclosure > summary::-webkit-details-marker { display: none; }
+.content-inner .dash-disclosure > summary::after {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border-inline-end: 2px solid var(--w-ink-2);
+  border-block-end: 2px solid var(--w-ink-2);
+  rotate: 45deg; /* chevron pointing down (RTL-neutral) */
+  transition: rotate var(--w-dur-fast) var(--w-ease-out);
+  margin-inline-start: auto;
+}
+.content-inner .dash-disclosure[open] > summary::after { rotate: -135deg; }
+.content-inner .dash-disclosure > summary:hover { background: var(--w-paper-3); }
+.content-inner .dash-disclosure > summary:active { transform: translateY(1px); }
+.content-inner .dash-disclosure > summary:focus-visible { outline: none; box-shadow: var(--w-ring); }
+.content-inner .dash-disclosure > summary + * { margin-block-start: var(--w-s4); }
+
+/* ════════════════════════════════════════════════════════════════════
+   3c · THE INDICATORS (patterns/indicators · styles/shared/indicators)
+   Warm re-seat on my pages: no hatch, no hairline-only grammar, pill
+   tracks, amber readings.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* The watch ruler inside the resume hero */
+.content-inner .ind-ruler { gap: var(--w-s2); }
+.content-inner .ind-ruler-track {
+  block-size: 10px;
+  border-radius: var(--w-r-pill);
+  background: color-mix(in srgb, var(--w-paper) 25%, transparent);
+  border: 0;
+}
+.r305s-band--deep .ind-ruler-track,
+.dash-hero-deep .ind-ruler-track { background: rgb(255 255 255 / 0.18); }
+:root[data-theme='dark'] .r305s-band--deep .ind-ruler-track,
+:root[data-theme='dark'] .dash-hero-deep .ind-ruler-track { background: rgb(245 239 226 / 0.14); }
+.content-inner .ind-ruler-fill {
+  border-radius: var(--w-r-pill);
+  background: var(--w-amber);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+}
+.content-inner .ind-ruler-tick { display: none; }
+/* the 0–100 numeral scale is hero noise — the fill + head carry it */
+.content-inner .ind-ruler-numerals { display: none; }
+.content-inner .ind-ruler-head {
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  background: var(--w-surface);
+  border-radius: var(--w-r-pill);
+  padding: 2px var(--w-s2);
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  box-shadow: 0 0 0 1px var(--w-line-strong);
+  color: var(--w-ink);
+}
+.content-inner .ind-ruler-numerals { color: var(--w-ink-3); font-size: var(--w-fs-caption); }
+.content-inner .ind-microlabel { color: var(--w-ink-3); font-weight: 700; font-size: var(--w-fs-caption); }
+/* Latin mono runs (codes, times, ranges) always render LTR so RTL
+   context never reverses a 11:00–12:30 span. */
+.content-inner .ind-mono,
+.content-inner .r319s-mono,
+.content-inner .font-mono { direction: ltr; unicode-bidi: isolate; font-family: inherit; font-variant-numeric: tabular-nums; }
+
+/* Lecture segments — pill cells, amber = watched */
+.content-inner .ind-segments { gap: 4px; }
+.content-inner .ind-segment {
+  inline-size: 26px;
+  block-size: 8px;
+  border-radius: var(--w-r-pill);
+  background: rgb(255 255 255 / 0.22);
+  border: 0;
+}
+:root[data-theme='dark'] .r305s-band--deep .ind-segment { background: rgb(245 239 226 / 0.16); }
+.content-inner .ind-segment--full { background: var(--w-amber); }
+.content-inner .ind-segment--partial { background: var(--w-amber-soft); }
+
+/* Schedule strip — the week at a glance, warm cells, today amber-soft */
+.content-inner .ind-sched {
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md);
+  overflow: clip;
+  background: var(--w-surface);
+}
+.content-inner .ind-sched-day { min-block-size: 88px; }
+.content-inner .ind-sched-day + .ind-sched-day { border-inline-start: 1px solid var(--w-line); }
+.content-inner .ind-sched-head { padding: var(--w-s2) var(--w-s1); gap: 2px; }
+.content-inner .ind-sched-dayname { color: var(--w-ink-2); font-size: var(--w-fs-caption); }
+.content-inner .ind-sched-date { color: var(--w-ink-3); font-variant-numeric: tabular-nums; }
+.content-inner .ind-sched-day--today .ind-sched-head { background: var(--w-amber-soft); }
+.content-inner .ind-sched-day--today .ind-sched-dayname { color: var(--w-amber-deep); font-weight: 700; }
+.content-inner .ind-sched-day--today .ind-sched-date { color: var(--w-amber-deep); font-weight: 600; }
+.content-inner .ind-sched-slots { padding: var(--w-s1) var(--w-s2) var(--w-s2); gap: var(--w-s1); }
+.content-inner .ind-sched-slot {
+  border-block-start: 1px solid var(--w-line);
+  padding-block-start: var(--w-s1);
+  gap: 2px;
+  font-size: var(--w-fs-caption);
+}
+.content-inner .ind-sched-code { color: var(--w-ink); font-weight: 700; }
+.content-inner .ind-sched-time { color: var(--w-ink-3); direction: ltr; unicode-bidi: isolate; }
+/* empty days keep their date digit but read as quiet markers, not strays */
+.content-inner .ind-sched-day--empty .ind-sched-date {
+  color: var(--w-ink-3);
+  opacity: 0.66;
+  font-weight: 600;
+}
+
+/* Mastery cells — soft cells, filled = amber, no hatch */
+.content-inner .ind-mastery { gap: 4px; }
+.content-inner .ind-mastery-cell {
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 5px;
+  border: 1px solid var(--w-line-strong);
+  background: var(--w-surface);
+}
+.content-inner .ind-mastery-cell--filled {
+  background: var(--w-amber);
+  border-color: var(--w-amber-deep);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.15);
+}
+
+/* Attendance ticks — no hatch: absent = danger-soft, present = ok */
+.content-inner .ind-att,
+.content-inner .ind-att--empty { background-image: none; }
+.content-inner .ind-att--empty { border: 1.5px dashed var(--w-line-strong); border-radius: var(--w-r-sm); }
+.content-inner .ind-att-tick { border-radius: 5px; border: 1px solid var(--w-line-strong); }
+.content-inner .ind-att-tick--present { background: var(--w-ok); border-color: var(--w-ok); }
+.content-inner .ind-att-tick--late { border-color: var(--w-amber-deep); background: var(--w-amber-soft); }
+.content-inner .ind-att-tick--absent { background-image: none; background: var(--w-danger-soft); border-color: var(--w-danger); }
+
+/* Grade bars — amber own band, ink others, rounded tops */
+.content-inner .ind-grades { gap: var(--w-s3); }
+.content-inner .ind-grade-col { border-radius: var(--w-r-xs) var(--w-r-xs) 2px 2px; background: color-mix(in srgb, var(--w-ink) 26%, var(--w-paper-2)); }
+.content-inner .ind-grade--own .ind-grade-col { background: var(--w-amber); box-shadow: inset 0 -3px 0 var(--w-amber-deep); }
+.content-inner .ind-grade-count { color: var(--w-ink-2); font-variant-numeric: tabular-nums; }
+.content-inner .ind-grade-label { color: var(--w-ink-3); font-family: inherit; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .content-inner .ind-sched-day { min-block-size: 64px; }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   5 · REDUCED MOTION — every contract duration collapses to 1ms via
+   world-contract.css; belt kept for the transforms owned here.
+   ════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .content-inner .btn,
+  .content-inner .pill,
+  .content-inner .list-row,
+  .content-inner .sg-kpi,
+  .content-inner .pf-row,
+  .content-inner .pf-today-item,
+  .r319s-ruler-fill,
+  .r319s-coursebar-fill { transition: none; }
+  .content-inner .btn:hover:not(:disabled):not([data-loading='true']),
+  .content-inner .btn:active:not(:disabled):not([data-loading='true']),
+  .content-inner .pill:hover,
+  .content-inner .pill:active,
+  .content-inner .sg-kpi:hover,
+  .content-inner .pf-row-link:hover,
+  .content-inner a.list-row:hover { transform: none; }
+  .content-inner .dash-disclosure > summary::after { transition: none; }
+}

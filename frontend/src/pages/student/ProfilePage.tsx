@@ -267,29 +267,21 @@ export default function ProfilePage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'ENROLLED',
             label: 'مقرّرات مسجَّلة',
             value: enrollments.isPending ? 0 : enrollments.isError ? '—' : (enrollments.data?.length ?? 0),
             empty: enrollments.isPending,
           },
           {
-            index: '02',
-            caption: 'ACHIEVEMENTS',
             label: 'إنجازات محققة',
             value: achievements.isPending ? 0 : achievements.isError ? '—' : (achievements.data?.length ?? 0),
             empty: achievements.isPending,
           },
           {
-            index: '03',
-            caption: 'PUBLISHED',
             label: 'بحوث منشورة',
             value: research.isPending ? 0 : research.isError ? '—' : publishedCount,
             empty: research.isPending,
           },
           {
-            index: '04',
-            caption: 'LINKS',
             label: 'روابط محفوظة (حفظ محليّ في متصفّحك فقط)',
             value: `${formatNum(linkedCount)} / ${formatNum(LINKS.length)}`,
           },
@@ -310,7 +302,7 @@ export default function ProfilePage() {
         /* R359 — [01] follows the tabs' order, so whichever facet is
          * open reads as the sheet's numbered section; the account-level
          * password block below closes the sheet as [04]. */
-        <SheetSection index="01" caption="ACADEMIC RECORD" title="المعلومات الأكاديمية">
+        <SheetSection title="المعلومات الأكاديمية">
           <div className="grid-2">
             <ProfileField label="الاسم الكامل" value={`${user.firstName} ${user.lastName}`} icon={User} />
             <ProfileField label="البريد الجامعي" value={user.email} icon={Mail} mono />
@@ -367,8 +359,6 @@ export default function ProfilePage() {
            server-side binding (no field in PATCH /users/:id), so this is
            honestly presented as a personal note, not an institutional link. */
         <SheetSection
-          index="02"
-          caption="ACADEMIC LINKS"
           title="الحسابات الأكاديمية"
           aside={(
             /* the honest linked/total ratio (real data — the same pair
@@ -476,8 +466,6 @@ export default function ProfilePage() {
 
       {tab === 'achievements' && (
         <SheetSection
-          index="03"
-          caption="RECENT ACHIEVEMENTS"
           title="الإنجازات الأخيرة"
           aside={!achievements.isPending && !achievements.isError && (achievements.data?.length ?? 0) > 0 ? (
             <span className="sg-label">{countAr(achievements.data!.length, ['إنجاز واحد محقّق', 'إنجازان محقّقان', 'إنجازات محقّقة', 'إنجازاً محقّقاً'])}</span>
@@ -536,7 +524,7 @@ export default function ProfilePage() {
           lives OUTSIDE the academic tabs (security is not one of the
           profile's academic facets). R359: the block closes the sheet
           as the framed [04]. */}
-      <SheetSection index="04" caption="PASSWORD" title="تغيير كلمة المرور">
+      <SheetSection title="تغيير كلمة المرور">
         <p className="r319sp-sec-note">عند التغيير تُنهى جلساتك على بقية الأجهزة، وتبقى جلستك الحالية مفتوحة.</p>
         <ChangePasswordCard />
       </SheetSection>

@@ -465,29 +465,21 @@ export default function LibraryPage() {
     : null;
   const archiveKpis = [
     {
-      index: '01',
-      caption: 'PAPERS',
       label: 'بحوث منشورة',
       value: research.data?.length ?? 0,
       empty: research.isPending || research.isError,
     },
     {
-      index: '02',
-      caption: 'AUTHORS',
       label: 'مؤلفون طلابيون',
       value: research.data ? new Set(research.data.map((p) => p.student.id)).size : 0,
       empty: research.isPending || research.isError,
     },
     {
-      index: '03',
-      caption: 'AVG GRADE',
       label: 'متوسط التقييم',
       value: researchAvg ?? '—',
       empty: research.isPending || research.isError || !researchAvg,
     },
     {
-      index: '04',
-      caption: 'THIS YEAR',
       label: 'منشورة هذا العام',
       value: research.data ? research.data.filter((p) => p.publishedAt && new Date(p.publishedAt).getFullYear() >= new Date().getFullYear()).length : 0,
       empty: research.isPending || research.isError,
@@ -716,22 +708,16 @@ export default function LibraryPage() {
           <KpiBand
             items={[
               {
-                index: '01',
-                caption: 'LOANS',
                 label: 'استعارات نشطة',
                 value: openLoans.length,
                 empty: loans.isPending || loans.isError,
               },
               {
-                index: '02',
-                caption: 'DUE SOON',
                 label: 'تنتهي قريباً',
                 value: dueSoon,
                 empty: loans.isPending || loans.isError,
               },
               {
-                index: '03',
-                caption: 'OVERDUE',
                 /* r395 round-0 #23 — «متأخرة الإرجاع» is a flipped idafa;
                    the natural academic phrase is «إرجاعات متأخرة». */
                 label: 'إرجاعات متأخرة',
@@ -746,8 +732,6 @@ export default function LibraryPage() {
               the due meter + dates · the إرجاع verb; the overdue row spends
               its danger pin. Loading + the honest empty live in the body. */}
           <SheetSection
-            index="01"
-            caption="ACTIVE LOANS"
             title="استعاراتي"
             pad="none"
             aside={
@@ -859,8 +843,6 @@ export default function LibraryPage() {
               RowList stays — INSIDE the frame; loading + error + the
               empties live in the body. */}
           <SheetSection
-            index="02"
-            caption="CATALOG"
             title="الكتب"
             pad="none"
             aside={
@@ -938,7 +920,7 @@ export default function LibraryPage() {
               band register: ONE framed sheet [01] with the four honest
               archive facts (numbers as count-in numerals; the average
               as a pre-formatted string). */}
-          <SheetSection index="01" caption="ARCHIVE" title="ملخص الأرشيف" pad="none">
+          <SheetSection title="ملخص الأرشيف" pad="none">
             <KpiBand items={archiveKpis} />
           </SheetSection>
 
@@ -951,8 +933,6 @@ export default function LibraryPage() {
               (snippet/abstract + the reader link), so the RowList
               stays — INSIDE the frame. */}
           <SheetSection
-            index="02"
-            caption="PUBLISHED RESEARCH"
             title="البحوث المنشورة"
             pad="none"
             aside={

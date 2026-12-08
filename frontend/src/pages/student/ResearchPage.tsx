@@ -233,36 +233,28 @@ export default function StudentResearchPage() {
               convention). The failed-paper state spends its danger
               tone on the delta line, never a colored pill; pending
               renders the honest «—» empty cells. */}
-          <SheetSection index="01" caption="LIFECYCLE" title="ملخص بحوثك" pad="none">
+          <SheetSection title="ملخص بحوثك" pad="none">
             <KpiBand
               items={[
                 {
-                  index: '01',
-                  caption: 'PAPERS',
                   label: 'إجمالي بحوثك',
                   value: papers.length,
                   delta: 'منذ أول رفعة',
                   empty: my.isPending,
                 },
                 {
-                  index: '02',
-                  caption: 'IN REVIEW',
                   label: 'قيد المراجعة',
                   value: pendingCount,
                   delta: pendingCount > 0 ? 'بانتظار خطوة تالية' : 'لا شيء معلّق',
                   empty: my.isPending,
                 },
                 {
-                  index: '03',
-                  caption: 'GRADED',
                   label: 'مُقيَّمة',
                   value: gradedCount,
                   delta: gradedCount > 0 ? 'منها المنشور' : 'لا توجد بعد',
                   empty: my.isPending,
                 },
                 {
-                  index: '04',
-                  caption: 'FAILED',
                   label: 'تعذّر اجتياز الفحص',
                   value: failedCount,
                   delta: failedCount > 0 ? 'تحتاج إعادة رفع' : 'لا شيء',
@@ -289,7 +281,7 @@ export default function StudentResearchPage() {
               the papers are a workflow feed (pipelines, results and
               grades in the expansion), so the RowList stays — INSIDE
               the frame, with the loading + empty registers in the body. */}
-          <SheetSection index="02" caption="MY PAPERS" title="بحوثي" pad="none">
+          <SheetSection title="بحوثي" pad="none">
             <RowList
               aria-label="بحوثك"
               loading={my.isPending}
@@ -548,8 +540,6 @@ function ProcessExplainer() {
       {/* R359 (final sweep): the explainer rides the framed sheet [03]
           — the four honest steps inside the frame. */}
       <SheetSection
-        index="03"
-        caption="WORKFLOW"
         title="كيف يعمل النظام"
       >
         <ol className="r305rp-res-steps">

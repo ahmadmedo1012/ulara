@@ -210,29 +210,21 @@ export default function MatrixPage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'MEASURED',
             label: 'مفاهيم مُقاسة',
             value: totalConcepts,
             empty: matrix.isPending,
           },
           {
-            index: '02',
-            caption: 'MASTERED',
             label: 'مفاهيم أتقنتها (80%+)',
             value: levelCounts['lvl-strong'],
             empty: matrix.isPending,
           },
           {
-            index: '03',
-            caption: 'GAPS',
             label: 'فجوات تحتاج مراجعة',
             value: levelCounts['lvl-weak'] + levelCounts['lvl-poor'],
             empty: matrix.isPending,
           },
           {
-            index: '04',
-            caption: 'UNTESTED',
             label: 'مفاهيم لم تُختبر بعد',
             value: levelCounts['lvl-untouched'],
             empty: matrix.isPending,
@@ -260,8 +252,6 @@ export default function MatrixPage() {
           every state live INSIDE the body. */}
       <section aria-label="فجوات الإتقان ذات الأولوية">
         <SheetSection
-          index="01"
-          caption="PRIORITY GAPS"
           title="فجواتك ذات الأولوية"
           pad="none"
           aside={
@@ -333,8 +323,6 @@ export default function MatrixPage() {
           (course blocks + concept cells) is untouched. */}
       <section aria-label="المصفوفة حسب المقرّر">
         <SheetSection
-          index="02"
-          caption="MASTERY MATRIX"
           title="مصفوفتك حسب المقرّر"
           aside={
             totalConcepts > 0 ? (

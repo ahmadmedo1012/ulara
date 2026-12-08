@@ -399,33 +399,25 @@ export default function CourseDetailPage() {
       {/* R359 (final sweep) — the course's own facts as ONE KpiBand in
           the framed sheet (the r221 stat line joins the dimension-string
           register). Every numeral derives from the live /full payload. */}
-      <SheetSection index="01" caption="COURSE SHEET" title="مؤشرات المقرّر" pad="none">
+      <SheetSection title="مؤشرات المقرّر" pad="none">
         <KpiBand
           items={[
             {
-              index: '01',
-              caption: 'LECTURES',
               label: 'المحاضرات',
               value: data.lectures.length,
               delta: countAr(watchedCount, ['واحدة مكتملة', 'مكتملتان', 'مكتملة', 'مكتملة']),
             },
             {
-              index: '02',
-              caption: 'MATERIALS',
               label: 'المواد المرفقة',
               value: data.materials.length,
               delta: countAr(data.materials.length, ['ملف واحد متاح', 'ملفان متاحان', 'ملفات متاحة', 'ملفاً متاحاً']),
             },
             {
-              index: '03',
-              caption: 'ASSIGNMENTS',
               label: 'الواجبات',
               value: data.assignments.length,
               delta: 'هذا الفصل',
             },
             {
-              index: '04',
-              caption: 'CLASSMATES',
               label: 'الطلاب المسجَّلون',
               value: data._count.enrollments,
             },
@@ -442,8 +434,6 @@ export default function CourseDetailPage() {
           assistive tech). */}
       <section aria-label="محاضرات المقرر" className="course-lectures">
         <SheetSection
-          index="02"
-          caption="CURRICULUM"
           title="المحاضرات"
           pad="none"
           aside={
@@ -522,8 +512,6 @@ export default function CourseDetailPage() {
       <div className="grid-2-1">
         <section aria-label="المواد المرفقة">
         <SheetSection
-          index="03"
-          caption="MATERIALS"
           title="المواد المرفقة"
           pad="none"
           aside={
@@ -593,8 +581,6 @@ export default function CourseDetailPage() {
 
         <section aria-label="الجدول الأسبوعي">
         <SheetSection
-          index="04"
-          caption="WEEKLY SCHEDULE"
           title="الجدول الأسبوعي"
           pad="none"
           aside={
@@ -634,8 +620,6 @@ export default function CourseDetailPage() {
       {/* R359 (final sweep): the assignments ledger joins the DataSheet
           register — mono weights + dates + the §B2 due chips. */}
       <SheetSection
-        index="05"
-        caption="ASSIGNMENTS"
         title="الواجبات"
         pad="none"
         aside={

@@ -2025,7 +2025,6 @@ export function ExamModerationPage() {
           [01] لوحة الجودة … [04] الانخراط · [05] هنا · [06] المناهج …
           [09] التنبيهات. */}
       <PatternPageHeader
-        index="05"
         eyebrow="طابور الاعتماد"
         title="مراجعة الاختبارات"
         description="مراجعة قوالب الاختبارات الموحَّدة قبل اعتمادها وإتاحتها للطلاب — صلاحية حصرية لمكتب الجودة."
@@ -2084,8 +2083,6 @@ export function ExamModerationPage() {
           [01] gutter numeral + the Latin mono classification caption,
           the queue's hairline rows riding inside the frame. */}
       <SheetSection
-        index="01"
-        caption="REVIEW QUEUE"
         title="قائمة الانتظار"
         desc="الطابور بالأقدم أولًا"
       >

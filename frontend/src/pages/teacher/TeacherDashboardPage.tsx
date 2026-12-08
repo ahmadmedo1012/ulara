@@ -338,12 +338,10 @@ export function TeacherDashboardPage() {
            * the budget counts every word a teacher reads before the
            * work rows, and a repeated label is not information. */
           {
-            index: '01',
             label: 'طلابك',
             value: d.kpi.studentCount,
           },
           {
-            index: '02',
             label: 'متوسط الأداء',
             value: d.kpi.avgGradePct ?? 0,
             unit: '٪',
@@ -352,7 +350,6 @@ export function TeacherDashboardPage() {
             empty: d.kpi.avgGradePct === null,
           },
           {
-            index: '03',
             label: 'الحضور',
             value: d.kpi.attendancePct ?? 0,
             unit: '٪',
@@ -361,7 +358,6 @@ export function TeacherDashboardPage() {
             empty: d.kpi.attendancePct === null,
           },
           {
-            index: '04',
             label: 'تسليمات بانتظار التصحيح',
             value: submissionsPending,
             delta: submissionsPending === 0 ? 'لا انتظار' : undefined,
@@ -370,7 +366,6 @@ export function TeacherDashboardPage() {
             to: '/teacher/assignments',
           },
           {
-            index: '05',
             label: 'بحوث بانتظار المراجعة',
             value: papersPending,
             delta: papersPending === 0 ? 'لا انتظار' : undefined,
@@ -415,7 +410,7 @@ export function TeacherDashboardPage() {
           row), and its summary names what it holds. */}
       <details className="dash-disclosure">
         <summary>الأداء</summary>
-        <SheetSection index="01" title="الأداء والحضور">
+        <SheetSection title="الأداء والحضور">
           {!coverage.drawable ? (
             <>
               <EmptyState

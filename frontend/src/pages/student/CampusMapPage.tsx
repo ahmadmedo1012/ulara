@@ -92,15 +92,11 @@ export default function CampusMapPage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'FACULTIES',
             label: 'كلّيّات في دليل مؤسستك',
             value: faculties.length,
             empty: facs.isPending,
           },
           {
-            index: '02',
-            caption: 'DEPARTMENTS',
             label: 'أقسام أكاديمية تحتها',
             value: departmentCount,
             empty: facs.isPending,
@@ -109,7 +105,7 @@ export default function CampusMapPage() {
       />
 
       {/* [01] the honest statement — the map is built from YOUR data. */}
-      <SheetSection index="01" caption="INSTITUTION DATA" title="الخريطة تُبنى من بيانات مؤسستك">
+      <SheetSection title="الخريطة تُبنى من بيانات مؤسستك">
         <p className="ml-sec-note">
           أُلارا منصّة مستقلة متعددة المستأجرين ولا تحمل حرمًا جامعيًّا ولا خريطة جاهزة:
           كليات مؤسستك تُنشأ من لوحة إدارة المؤسسة، وهذا الدليل يقرأها من قاعدة بيانات مؤسستك مباشرة —
@@ -123,8 +119,6 @@ export default function CampusMapPage() {
           rule's aside slot. */}
       {facs.isError ? null : (
         <SheetSection
-          index="02"
-          caption="FACULTY DIRECTORY"
           title="كليات مؤسستك"
           aside={facs.isSuccess ? (
             <BarCount
@@ -170,7 +164,7 @@ export default function CampusMapPage() {
       {/* [03] Contact — hairline rows on the page paper (label rung +
           mono LTR values); the obviously-synthetic demo details, clearly
           labeled (the r307 demo-contact contract). */}
-      <SheetSection index="03" caption="CONTACT" title="معلومات التواصل">
+      <SheetSection title="معلومات التواصل">
         <div className="ml-facts">
           <div className="ml-fact">
             <span className="ml-fact-label">الهاتف</span>

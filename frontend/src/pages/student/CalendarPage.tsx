@@ -289,8 +289,6 @@ export default function StudentCalendarPage() {
             skeleton, never the interactive grid (the r172b law). */}
         <SheetSection
           size="lg"
-          index="01"
-          caption="MONTH SHEET"
           title={<span aria-live="polite">{monthTitleAr(view.year, view.month)}</span>}
           pad="none"
         >
@@ -308,7 +306,7 @@ export default function StudentCalendarPage() {
       <div className="r319s-page">
       <PageFrame width="default">
         <PageHeader icon={CalendarDays} eyebrow="طلاب الجامعة" title="التقويم الأكاديمي" />
-        <SheetSection index="01" caption="MONTH SHEET" title="مواعيد الشهر">
+        <SheetSection title="مواعيد الشهر">
           <ErrorState
             message="تعذَّر تحميل التقويم الأكاديمي"
             error={failed.error}
@@ -359,14 +357,10 @@ export default function StudentCalendarPage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'ENROLLED',
             label: 'مقرّرات مسجّلة هذا الفصل',
             value: enrollments.data?.length ?? 0,
           },
           {
-            index: '02',
-            caption: 'EVENTS',
             label: 'مواعيد في الشهر المعروض',
             value: monthEventTotal,
             delta: monthEventCount > 0
@@ -374,14 +368,10 @@ export default function StudentCalendarPage() {
               : undefined,
           },
           {
-            index: '03',
-            caption: 'EXAMS',
             label: 'نوافذ اختبارات مفتوحة',
             value: exams.data?.length ?? 0,
           },
           {
-            index: '04',
-            caption: 'DEADLINES',
             label: 'واجبات في أجندة الأسبوع',
             value: dash.data?.agenda?.assignments.length ?? 0,
           },
@@ -401,8 +391,6 @@ export default function StudentCalendarPage() {
           the body. */}
       <SheetSection
         size="lg"
-        index="01"
-        caption="MONTH SHEET"
         title={<span aria-live="polite">{monthTitleAr(view.year, view.month)}</span>}
         aside={monthNav}
         pad="none"
