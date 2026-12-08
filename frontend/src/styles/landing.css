@@ -1,13 +1,10 @@
+@import './tokens/world-contract.css';
+@import './landing/world.css';
 /* ════════════════════════════════════════════════════════════════════
-   أُلارا — LANDING (r306) — RETIRED AS A RULESHEET (R332 · A-CSS-Exec).
-   The 7,920-line monolith was split VERBATIM into the per-section
-   sheets under styles/landing/ (imported by pages/LandingPage.tsx in
-   the original cascade order):
-     chrome · hero · statement · journey · pains · roles · colleges ·
-     cta · why · footer · shared · platform · strata
-   Map + proof: each split header's region ranges + the import order
-   in this stub (the r332 ledger doc was lost in the 1.0 squash).
-   This stub is kept EMPTY because repo gates enumerate this path
-   (scripts/check-motion-tokens.sh, scripts/check-raw-css.sh, the
-   token-snapshot contract) — it must stay rule-free.
+   أُلارا — LANDING — world/2-public-brand entry (lane 2).
+   The world rebuild retires the r332 split-stub: this sheet is now the
+   public-site CSS entry. It imports the SHARED WORLD CONTRACT first
+   (byte-identical across lanes 1–3), then the lane's own sheets.
+   GATE-NOTES: the "stay rule-free" stub rule is superseded by the
+   world rebuild (see docs/world/lane2/GATE-NOTES.md).
    ════════════════════════════════════════════════════════════════════ */
