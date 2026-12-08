@@ -21,6 +21,7 @@ import {
   ScheduleStrip, GradeBars, groupSlotsByDay, watchState, gradeBands,
 } from '../../components/patterns/indicators';
 import { CountIn } from '../../components/motion/CountIn';
+import { useLifeReveal } from '../../components/student/useLifeReveal';
 import { Num } from '../../components/primitives/Num';
 import { Icon } from '../../components/Icon';
 import { useAuthStore } from '../../stores/auth.store';
@@ -340,6 +341,11 @@ function formatClock(totalSec: number): string {
    currentColor inks make it deep-band-proof by construction; the side
    note keeps the course code + lecture clock (data, never decoration). */
 function DashResumeHero({ focus }: { focus: ResumeFocus }) {
+  /* LIFE v1 — the hero is the sheet's ONE primary action: it settles
+   * first (children cascade), its ruler draws to the real value once
+   * seen (RulerGauge life-draw). Response tier, one-time, reduced
+   * motion collapses through the contract tokens (docs/life/lane3). */
+  const heroLife = useLifeReveal<HTMLElement>();
   /* P2.5 — the course-completion instrument row: the resume offering's
    * lectures as ONE SegmentedProgress run (full=watched through,
    * partial=begun, empty=untouched — the real watch events), mounted
@@ -363,7 +369,7 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
   if (focus.kind === 'lecture') {
     const doneCount = segments ? segments.filter((s) => s === 'full').length : 0;
     return (
-      <section aria-label="الخطوة التعليمية التالية">
+      <section aria-label="الخطوة التعليمية التالية" ref={heroLife} data-life-reveal="children">
         <div className="dash-resume-card stu-hero r305s-band--deep dash-hero-deep">
           <div className="dash-resume-main">
             <span className="dash-resume-eyebrow r305s-eyebrow">{focus.continuing ? 'تابع' : 'الخطوة التالية'}</span>
@@ -429,7 +435,7 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
     );
   }
   return (
-    <section aria-label="الخطوة التعليمية التالية">
+    <section aria-label="الخطوة التعليمية التالية" ref={heroLife} data-life-reveal="children">
       <div className="dash-resume-card stu-hero r305s-band--deep dash-hero-deep">
         <div className="dash-resume-main">
           <span className="dash-resume-eyebrow r305s-eyebrow">{focus.started ? 'تابع' : 'الخطوة التالية'}</span>
@@ -521,6 +527,17 @@ export default function StudentDashboardPage() {
   // (the graded works' own scores + the headline average marking the
   // student's band). Independent query — renders when it lands.
   const results = useStudentResults();
+
+  /* LIFE v1 — the resolved sheet reveals in deliberate order: the
+   * semester ruler draws, the hero settles, today's rows cascade, the
+   * two disclosures and the momentum band follow with the contract
+   * stagger. One-time, seen-once, never re-hidden; reduced motion
+   * collapses through the contract tokens (docs/life/lane3/LIFE.md). */
+  const semesterLife = useLifeReveal<HTMLElement>();
+  const todayLife = useLifeReveal<HTMLElement>();
+  const learnLife = useLifeReveal<HTMLDivElement>();
+  const momentumLife = useLifeReveal<HTMLElement>();
+  const aiLife = useLifeReveal<HTMLElement>();
 
   /* P2.5 — the week's real timetable for the [02] ScheduleStrip: every
      enrollment's own schedule slots (dayOfWeek 0=Sunday … the
@@ -850,7 +867,7 @@ export default function StudentDashboardPage() {
             start/end dates, and the API's % as quiet mono meta. The
             term code rides the SectionBar's meta seat (data, never
             decoration). */}
-        <section aria-label="الفصل الدراسي" className="dash-section">
+        <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
           <SectionBar
             title="الفصل الدراسي"
             meta={<bdi className="r319s-mono" dir="ltr">{d.term.code}</bdi>}
@@ -877,7 +894,7 @@ export default function StudentDashboardPage() {
           current week as 7 hairline cells, today INKED (the app's own
           Sunday-first order flowing RTL). Every row carries its mono
           StatusChip; the pattern list below keeps the urgency dots. */}
-      <section aria-label="اليوم" className="dash-section">
+      <section aria-label="اليوم" className="dash-section" ref={todayLife} data-life-reveal="rows">
         <SectionBar
           title="اليوم"
           meta={
@@ -957,7 +974,7 @@ export default function StudentDashboardPage() {
           Every gap row with a recommendation is a WHOLE-ROW
           link — the matrix page's سدّ الفجوة contract, now one voice
           across both surfaces. */}
-      <div className="grid-2-1">
+      <div className="grid-2-1" ref={learnLife} data-life-reveal="children">
         <details className="dash-disclosure">
           <summary>مقرّراتك الحالية</summary>
           <section aria-label="مقرّراتك الحالية">
@@ -1076,7 +1093,7 @@ export default function StudentDashboardPage() {
           (the weekly study log — NO daily datum exists in the API yet,
           so the row renders its honest empty register: seven empty
           ticks, today outlined). */}
-      <section aria-label="زخم الفصل" className="dash-momentum">
+      <section aria-label="زخم الفصل" className="dash-momentum" ref={momentumLife} data-life-reveal="children">
         {/* r365 — the KPI-band register: huge numerals + flat delta flags
             in hairline cells (the reference's KPI grammar). The facts,
             order and honest-empty register are unchanged from the
@@ -1112,7 +1129,7 @@ export default function StudentDashboardPage() {
           hatch hover is its only flourish) pointing at the assistant the
           sidebar already carries. The mono AI mark is the route's own
           badge identity (nav.ts), never a new colour. */}
-      <section aria-label="المساعد الذكي" className="dash-ai">
+      <section aria-label="المساعد الذكي" className="dash-ai" ref={aiLife} data-life-reveal="children">
         <Link to="/student/ai" className="dash-ai-row">
           <span className="dash-ai-mark" dir="ltr" aria-hidden="true">AI</span>
           <span className="dash-ai-body">
