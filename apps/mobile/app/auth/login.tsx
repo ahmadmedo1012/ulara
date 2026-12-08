@@ -83,6 +83,7 @@ export default function SignIn() {
         submitLoading={busy}
         submitKind="accent"
         error={error}
+        contentContainerStyle={{ justifyContent: "center" }}
         footer={
           <View style={{ gap: sp[12] }}>
             <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", rowGap: sp[4] }}>
@@ -92,7 +93,7 @@ export default function SignIn() {
                 hitSlop={8}
                 style={({ pressed }) => [{ minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
               >
-                <T variant="sm" color="secondary">نسيت كلمة المرور؟</T>
+                <T variant="sm" color="link">نسيت كلمة المرور؟</T>
               </Pressable>
               <Pressable
                 accessibilityRole="link"
@@ -106,7 +107,7 @@ export default function SignIn() {
                   )
                 }
               >
-                <T variant="sm" color="secondary">إنشاء حساب جديد</T>
+                <T variant="sm" color="link">إنشاء حساب جديد</T>
               </Pressable>
             </View>
             <Pressable
@@ -130,6 +131,7 @@ export default function SignIn() {
             {...form.field("identifier")}
             fieldId="identifier"
             label="البريد الإلكتروني أو رقم التسجيل"
+            placeholder="name@university.ly"
             testID="login-email"
             purpose="username"
             inputMode="email"

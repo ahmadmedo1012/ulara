@@ -29,6 +29,8 @@ export type TextColorRole =
   | "onAccent"
   | "gold"
   | "danger"
+  /* Royal blue — links and info ONLY (the world contract's link seat). */
+  | "link"
   | "inherit";
 
 // Arabic line-height floors from the WORLD CONTRACT scale (leading is
@@ -122,6 +124,7 @@ export function T({ variant = "body", color = "text", weight, align, style, ...r
           onAccent: p.accentFg,
           gold: p.goldInk,
           danger: tones.rose.deep,
+          link: p.royal,
         }[color];
   /* r369 slice 04 — the display face carries the heading rungs, matching
      * the web canon (.pf-page-title rides var(--font-display) semibold):
