@@ -71,6 +71,37 @@ export function splitWords(text: string): string[] {
 }
 
 /**
+ * Pointer-position writer for pattern fields (FINE pointers only,
+ * rAF-throttled): writes `--mx`/`--my` as percentages of the element.
+ * Consumers style a cursor-reactive effect through ONE CSS
+ * custom-property mask — no per-dot JS anywhere. Coarse pointers and
+ * reduced motion never write, so the static composition stays.
+ */
+export function usePointerVars<T extends HTMLElement>(): RefObject<T> {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion() || !finePointer()) return undefined;
+    let raf = 0;
+    const move = (ev: PointerEvent) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${(((ev.clientX - r.left) / r.width) * 100).toFixed(2)}%`);
+        el.style.setProperty('--my', `${(((ev.clientY - r.top) / r.height) * 100).toFixed(2)}%`);
+      });
+    };
+    el.addEventListener('pointermove', move);
+    return () => {
+      el.removeEventListener('pointermove', move);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return ref;
+}
+
+/**
  * Pointer parallax on a container (FINE pointers only, rAF-throttled):
  * writes `--par-x`/`--par-y` in [-1, 1]; CSS layers multiply them by
  * at most `--life-parallax-near`. Leaving springs back to rest (0, 0)

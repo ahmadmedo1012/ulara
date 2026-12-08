@@ -10,6 +10,7 @@
 import { Illustration } from '../../illustrations/Illustration';
 import { MK_ILLUSTRATION_NAMES } from '../../illustrations/names';
 import { ArtArc, ArtBlob, ArtDots, ArtRibbon, ArtStack, HeroArt, PillarArt, SealArt, SeamArt } from './worldArt';
+import { useLifeGate, usePointerVars } from './life/hooks';
 
 const SWATCHES = [
   ['--w-paper', 'ورق'], ['--w-paper-2', 'ورق 2'], ['--w-paper-3', 'ورق 3'],
@@ -20,12 +21,15 @@ const SWATCHES = [
 ] as const;
 
 export default function WorldPlatesGallery() {
+  const patternGate = useLifeGate<HTMLDivElement>(0.4);
+  const dotField = usePointerVars<HTMLDivElement>();
   return (
     <section className="w2-gallery" aria-label="معرض النظام العالمي">
       <nav className="w2-gallery-index" aria-label="أقسام المعرض">
         <a href="#g-tokens">الألوان</a>
         <a href="#g-controls">الأزرار</a>
         <a href="#g-shapes">الأشكال</a>
+        <a href="#g-life">الأنماط الحية</a>
         <a href="#g-scenes">مشاهد الحالات</a>
         <a href="#g-og">صورة المشاركة</a>
       </nav>
@@ -70,6 +74,44 @@ export default function WorldPlatesGallery() {
           <div className="w2-gallery-shape"><ArtStack /><ArtArc /><ArtBlob w={140} h={112} /></div>
           <div className="w2-gallery-shape"><ArtRibbon w={200} h={56} /><SealArt /><ArtDots w={6} h={4} /></div>
           <div className="w2-gallery-shape"><SeamArt /><SeamArt flip /></div>
+        </div>
+      </div>
+
+      <div className="w2-gallery-block" id="g-life" ref={patternGate}>
+        <h2>الأنماط الحية</h2>
+        <p className="w2-gallery-note">
+          الأنماط تجري وتتنفّس بقواعد ثابتة: طبقة واحدة متحركة لكل عيّنة، حلقات في نطاق 9–26 ثانية،
+          وتوقّف كامل خارج الشاشة أو عند تقليل الحركة. المؤشر يحرّك حقل النقاط عبر متغيّر CSS واحد —
+          بلا أي JavaScript لكل نقطة.
+        </p>
+        <div className="w2-lp-grid">
+          <figure className="w2-lp">
+            <div className="w2-lp-dotfield" ref={dotField} aria-hidden="true" />
+            <figcaption>
+              حقل نقاط يتفاعل مع المؤشر — قناع واحد
+              <code dir="ltr"> mask-image: radial-gradient(at var(--mx) var(--my))</code>
+            </figcaption>
+          </figure>
+          <figure className="w2-lp">
+            <div className="w2-lp-divider" aria-hidden="true">
+              <ArtRibbon w={220} h={56} />
+              <span className="w2-lp-arc" data-life="breathe"><ArtArc size={72} /></span>
+            </div>
+            <figcaption>
+              فاصل ينساب — الشريط يسير بنقاطه وقوس يتنفّس
+              <code dir="ltr"> --life-ambient-drift (14s)</code>
+            </figcaption>
+          </figure>
+          <figure className="w2-lp">
+            <div className="w2-lp-ground" aria-hidden="true">
+              <div className="w2-lp-ground-a"><SeamArt /></div>
+              <div className="w2-lp-ground-b"><SeamArt flip /></div>
+            </div>
+            <figcaption>
+              أرض متصلة بلا فواصل — الزخرفة تعبر الحدّ بقاعدة واحدة
+              <code dir="ltr"> data-w2-reveal</code>
+            </figcaption>
+          </figure>
         </div>
       </div>
 
