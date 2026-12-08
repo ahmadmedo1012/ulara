@@ -134,3 +134,43 @@ main.w-route-enter,
     animation: none;
   }
 }
+
+/* ═══ ROUTE TRANSITIONS — LIFE v1 directional seats (lane 1) ════════
+   The same physical language, now directional and RTL-aware:
+   forward = the page travels toward the inline-start (reading order),
+   back = the inverse, replace = pure cross-fade. The physical sign is
+   flipped by --w-route-sign under [dir='rtl'], so one token set drives
+   both directions. Durations/easings ride the LIFE contract springs
+   (gentle); RM collapses through both the contract block and the
+   belt above — transform/opacity only, never layout. */
+:root {
+  --w-route-sign: 1;
+  --w-route-slide: 24px;
+}
+:root[dir='rtl'] {
+  --w-route-sign: -1;
+}
+:root[data-w-route='vt'][data-w-route-dir='forward']::view-transition-new(root) {
+  animation: w-vt-in-fwd var(--life-route-dur, var(--w-dur-base)) var(--life-spring-gentle, var(--w-ease-out));
+}
+:root[data-w-route='vt'][data-w-route-dir='forward']::view-transition-old(root) {
+  animation: w-vt-out-fwd var(--w-dur-fast) var(--w-ease-in-out);
+}
+:root[data-w-route='vt'][data-w-route-dir='back']::view-transition-new(root) {
+  animation: w-vt-in-back var(--life-route-dur, var(--w-dur-base)) var(--life-spring-gentle, var(--w-ease-out));
+}
+:root[data-w-route='vt'][data-w-route-dir='back']::view-transition-old(root) {
+  animation: w-vt-out-back var(--w-dur-fast) var(--w-ease-in-out);
+}
+@keyframes w-vt-in-fwd {
+  from { opacity: 0; transform: translateX(calc(var(--w-route-sign, 1) * var(--w-route-slide, 24px))) translateY(4px); }
+}
+@keyframes w-vt-out-fwd {
+  to { opacity: 0; transform: translateX(calc(var(--w-route-sign, 1) * var(--w-route-slide, 24px) * -1)); }
+}
+@keyframes w-vt-in-back {
+  from { opacity: 0; transform: translateX(calc(var(--w-route-sign, 1) * var(--w-route-slide, 24px) * -1)) translateY(4px); }
+}
+@keyframes w-vt-out-back {
+  to { opacity: 0; transform: translateX(calc(var(--w-route-sign, 1) * var(--w-route-slide, 24px))); }
+}

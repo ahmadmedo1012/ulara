@@ -21,7 +21,7 @@
 }
 .ll-title {
   font-size: var(--w-fs-masthead, 2.5rem); line-height: var(--w-lh-masthead, 1.15);
-  font-weight: 800; margin: var(--w-s2, 8px) 0;
+  font-weight: 600; margin: var(--w-s2, 8px) 0;
   text-wrap: balance;
 }
 .ll-lead { font-size: var(--w-fs-lead, 1.0625rem); line-height: var(--w-lh-lead, 1.8); color: var(--w-ink-2, #4A4468); max-width: 62ch; margin: 0 0 var(--w-s4, 16px); }
@@ -47,7 +47,7 @@
 
 /* ── sections ───────────────────────────────────────────────────── */
 .ll-section { margin-block-start: var(--w-s7, 48px); }
-.ll-section > h2 { font-size: var(--w-fs-h2, 1.5rem); line-height: var(--w-lh-h2, 1.4); font-weight: 800; margin: 0 0 var(--w-s2, 8px); text-wrap: balance; }
+.ll-section > h2 { font-size: var(--w-fs-h2, 1.5rem); line-height: var(--w-lh-h2, 1.4); font-weight: 600; margin: 0 0 var(--w-s2, 8px); text-wrap: balance; }
 .ll-note { font-size: 0.8125rem; line-height: 1.7; color: var(--w-ink-3, #7A7397); margin: 0 0 var(--w-s3, 12px); max-width: 70ch; }
 .ll-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--w-s3, 12px); }
 .ll-card {
@@ -55,7 +55,7 @@
   border-radius: var(--w-r-lg, 16px); padding: var(--w-s4, 16px);
   box-shadow: var(--w-shadow-1, 0 1px 2px rgb(30 26 60 / 0.06));
 }
-.ll-card h3 { font-size: 1rem; font-weight: 700; margin: 0 0 6px; }
+.ll-card h3 { font-size: var(--w-fs-h4, 1.0625rem); font-weight: 600; margin: 0 0 6px; }
 .ll-chip { display: inline-block; font-size: 0.6875rem; font-weight: 700; color: var(--w-ink-3, #7A7397); border: 1px solid var(--w-line, #E7DEC9); border-radius: var(--w-r-pill, 999px); padding: 2px 10px; margin-block-end: 8px; }
 
 /* ── springs ────────────────────────────────────────────────────── */

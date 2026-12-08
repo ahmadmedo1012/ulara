@@ -37,6 +37,7 @@ import {
 import { LifeHeading } from '../components/motion/LifeHeading';
 import { Button } from '../components/primitives';
 import { formatInt, formatPct1 } from '../utils/numbers';
+import { usePageTitle } from '../hooks/usePageTitle';
 import '../styles/life/life-lab.css';
 
 /* ── helpers ────────────────────────────────────────────────────── */
@@ -501,6 +502,7 @@ function TokensTable() {
 /* ── the page ───────────────────────────────────────────────────── */
 
 export default function LifeLabPage() {
+  usePageTitle('مختبر الحياة');
   const [runId, setRunId] = useState(0);
   const [rm, setRm] = useState(false);
   const [dark, setDark] = useState(
