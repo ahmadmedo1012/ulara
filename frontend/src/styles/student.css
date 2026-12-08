@@ -2006,7 +2006,21 @@
      pick WHAT moves — never both block and rows in one group:
      children = the section's own blocks settle in order;
      rows = the list rows cascade (the «next actions» contract);
-     meter = the instrument draws instead of the block flying in. */
+     meter = the instrument draws instead of the block flying in.
+     `life-arm` is the pre-paint seat (review r1): the callback ref
+     sets it in the commit phase so an in-view group is hidden at
+     first paint (no flash), then the observer's first tick swaps it
+     for `life-in` and the cascade runs. Reduced motion never arms. */
+  .life-arm { visibility: hidden; }
+
+  /* One entrance per container: pages that own LIFE groups run their
+     own cascade INSTEAD of the generic page-enter fade on the page
+     root — parent-fade + children-cascade is the forbidden double
+     entrance. Scoped to pages that actually tag groups; polish.css is
+     untouched (override lives here; recorded for lane-1 adjudication
+     in GATE-NOTES). */
+  .content-inner > .r319s-page:has([data-life-reveal]) { animation: none; }
+
   [data-life-reveal='children'].life-in > * {
     animation: life-rise-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
   }
@@ -2058,14 +2072,23 @@
      the row itself settles with the snappy spring. The transition
      shorthand is RE-LISTED (background/border first, exactly as
      patterns.css declares them) so the r387 scroll discipline keeps
-     its semantics; the .is-scrolling snap keeps its higher
-     specificity and still kills every one of these while scrolling. */
+     its semantics; while the scroller moves the .is-scrolling kills
+     below snap every one of these (the discipline's own grammar,
+     extended to the two surfaces the runner gained). */
   .oex-choice {
     transition: background var(--t-fast) var(--motion-ease-standard),
                 border-color var(--t-fast) var(--motion-ease-standard),
                 transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
   }
-  .oex-choice:active { transform: scale(0.992); }
+  /* Press-IN is fast (the sheet's micro token); the release settles
+     with the spring (the base rule) — instant tactile leg, springy
+     handback (review r1: the full spring on the attack felt laggy). */
+  .oex-choice:active {
+    transition-duration: var(--t-fast);
+    transform: scale(0.992);
+  }
+  .is-scrolling .oex-choice,
+  .is-scrolling .oex-time-rail > span { transition: none; }
 
   /* Selection is the surface's ONE signal moment (lively spring, small
      amplitude): the filled check pops in when it lands. */
@@ -2083,7 +2106,10 @@
                 color var(--t-fast) var(--motion-ease-standard),
                 transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
   }
-  .oex-qmap-dot:active { transform: scale(0.94); }
+  .oex-qmap-dot:active {
+    transition-duration: var(--t-fast);
+    transform: scale(0.94);
+  }
 
   /* The time rail drains with the gentle spring instead of stepping
      once a second (compositor-only transform on a 2px hairline; the

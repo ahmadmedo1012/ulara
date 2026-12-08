@@ -15,7 +15,7 @@
  * and the group would silently never reveal.
  */
 import { useCallback, useEffect, useRef } from 'react';
-import { revealOnce } from '../../lib/life/life';
+import { reducedMotion, revealOnce } from '../../lib/life/life';
 
 export function useLifeReveal<T extends HTMLElement>(): (el: T | null) => void {
   const disposeRef = useRef<(() => void) | null>(null);
@@ -23,7 +23,17 @@ export function useLifeReveal<T extends HTMLElement>(): (el: T | null) => void {
     disposeRef.current?.();
     disposeRef.current = null;
     if (el) {
-      disposeRef.current = revealOnce([el], () => el.classList.add('life-in'));
+      /* LIFE v1 (review r1): arm BEFORE the first paint — callback refs
+       * run in the commit phase, so an in-view group is already hidden
+       * at first paint and the cascade never flashes. `life-arm` hides
+       * the group until the observer's first tick swaps it for
+       * `life-in`. Reduced motion skips the arm entirely (static sheet;
+       * revealOnce fires immediately). */
+      if (!reducedMotion()) el.classList.add('life-arm');
+      disposeRef.current = revealOnce([el], () => {
+        el.classList.add('life-in');
+        el.classList.remove('life-arm');
+      });
     }
   }, []);
   useEffect(() => () => disposeRef.current?.(), []);
