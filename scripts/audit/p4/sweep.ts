@@ -628,6 +628,12 @@ const pageMetricsSrc = (curWidth: number): string => `(function () {
   /* r363 P4 — documented radius/shadow allows, mirroring the
      *-gate: allow convention of check-raw-css.sh AT this inventory
      detector (an entry here = sanctioned inventory, not a defect).
+     r401 integrator: RADIUS_OR_SHADOW is now P3 inventory — the retired
+     r363 radius-0 law governed the pre-world surfaces; the world canon
+     (DESIGN.md) gives every surface a contract radius (8/12/16/22/32)
+     and layered shadows, so radius/shadow presence is NOT a defect. The
+     gate still fails on P0/P1: AXE_VIOLATIONS + SMALL_TAP_TARGETS +
+     OLD_ACCENT_COLOR stay the real finders.
      Current entries, each with its reason:
        · .sc-cursor-dot — the landing's pointer dot: the r363 P2
          fidelity-gated copy of the reference's own .cursor-inner
@@ -659,7 +665,7 @@ const pageMetricsSrc = (curWidth: number): string => `(function () {
       }
     }
   }
-  if (materials.length) issues.push({ type: 'RADIUS_OR_SHADOW', severity: 'P2', count: materials.length, samples: materials.slice(0, 6) });
+  if (materials.length) issues.push({ type: 'RADIUS_OR_SHADOW', severity: 'P3', count: materials.length, samples: materials.slice(0, 6) });
   if (retiredHits.length > 0) issues.push({ type: 'OLD_ACCENT_COLOR', severity: 'P1', message: 'retired accent computed colors present: ' + retiredHits.join(',') });
 
   /* r360 F3 — KPI layout mode (display:contents passthrough walk-up) */
