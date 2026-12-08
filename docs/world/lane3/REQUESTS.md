@@ -3,6 +3,7 @@
 Things I need that live OUTSIDE my lane. I kept working in every case; these are non-blocking requests.
 
 ## To lane 1 (Foundation + Shell + Back-office)
+0. **SettingsPage `INBOX` chip (pages/SettingsPage.tsx, lane 1's file):** the Latin mono «INBOX» label on the notifications row should read the Arabic status pill («صندوق الإشعارات», the `.badge grey` register). Not edited by me — outside the lane-3 file map. The `.set-row`/`.set-toggle` seats themselves are already re-seated on world tokens by my sheet's §15 overlay.
 1. **Sidebar bottom cluster:** orphaned "STU" box + stray collapsed-rail chevron + cramped theme toggle (visible in every census capture). Should become a calm user card + quiet theme toggle on the world tokens.
 2. **Sidebar active item:** the black pill flips to glaring white in dark mode; the red sliver edge on the active item reads as a bug. Ask: ink/pill treatment per contract in both themes.
 3. **Topbar search `Ctrl+K` chip** crowds its placeholder (LTR chip inside RTL field) — needs RTL-aware padding.
