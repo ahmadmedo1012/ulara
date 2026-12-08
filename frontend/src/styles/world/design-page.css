@@ -22,7 +22,8 @@
   }
   .wsg-hero h1 {
     font-size: var(--w-fs-h1);
-    font-weight: 800;
+    /* r324 weight law: 500/600 only */
+    font-weight: 600;
     line-height: var(--w-lh-h1);
     color: var(--w-ink);
   }
@@ -34,7 +35,8 @@
   }
   .wsg-section > h2 {
     font-size: var(--w-fs-h2);
-    font-weight: 800;
+    /* r324 weight law: 500/600 only */
+    font-weight: 600;
     line-height: var(--w-lh-h2);
     color: var(--w-ink);
     padding-block-end: var(--w-s2);

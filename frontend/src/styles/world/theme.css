@@ -44,7 +44,9 @@
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: none;
     box-shadow: var(--w-ring);
-    border-radius: inherit;
+    /* r394: no geometry mutation inside :focus-visible — the ring
+       follows the element's OWN border-radius (box-shadow does this
+       natively), so no border-radius override here. */
     /* the ring must not clip inside overflow:hidden parents */
     z-index: 1;
   }

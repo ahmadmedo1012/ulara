@@ -54,7 +54,8 @@
   .pf-section + .pf-section { margin-block-start: var(--w-s4); }
   .pf-section-title {
     font-size: var(--w-fs-h4);
-    font-weight: 700;
+    /* r324 weight law: 500/600 only */
+    font-weight: 600;
     line-height: var(--w-lh-h4);
     color: var(--w-ink);
   }
