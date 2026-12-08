@@ -1,0 +1,192 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA WORLD — data.css (lane 1 · P3-S10/S11)
+   ─────────────────────────────────══────────══────────────────────
+   One calm academic chart language + tables + stat tiles + filters,
+   all on the contract palette. Direct labels; AA both themes;
+   responsive marks on phones; accessible tables behind charts.
+   ═════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+
+  /* ═══ CHART LANGUAGE ═══════════════════════════════════════════ */
+
+  .ul-chart, .chart-card {
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-lg);
+    box-shadow: var(--w-shadow-1);
+    padding: var(--w-s5);
+  }
+  .ul-chart-title, .chart-title {
+    font-size: var(--w-fs-h4);
+    font-weight: 700;
+    color: var(--w-ink);
+  }
+  .ul-chart-subtitle, .chart-subtitle {
+    font-size: var(--w-fs-caption);
+    color: var(--w-ink-3);
+  }
+  /* direct labels: no legend guessing */
+  .ul-chart .datum-label, .chart-direct-label {
+    font-size: var(--w-fs-caption);
+    font-weight: 600;
+    fill: var(--w-ink-2);
+  }
+  .ul-chart .axis-line, .chart-axis { stroke: var(--w-line); }
+  .ul-chart .grid-line, .chart-grid { stroke: var(--w-line); stroke-dasharray: none; }
+  .ul-chart .mark-primary { fill: var(--w-amber); stroke: var(--w-amber-deep); }
+  .ul-chart .mark-secondary { fill: var(--w-royal); }
+  .ul-chart .mark-tertiary { fill: var(--w-ok); }
+  .ul-chart .mark-quaternary { fill: var(--w-shape-lilac); }
+  .ul-chart .tooltip, .chart-tip {
+    background: var(--w-ink);
+    color: var(--w-paper);
+  }
+  /* the chart-language empty/loading/error states */
+  .chart-empty, .chart-loading, .chart-error {
+    display: grid;
+    place-items: center;
+    min-block-size: 180px;
+    gap: var(--w-s2);
+    color: var(--w-ink-3);
+    font-size: var(--w-fs-caption);
+  }
+  .chart-error { color: var(--w-danger); }
+
+  /* ═══ TABLES ═══════════════════════════════════════════════════ */
+
+  .table-wrap, .table-scroll {
+    inline-size: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-md);
+    background: var(--w-surface);
+    box-shadow: var(--w-shadow-1);
+    -webkit-overflow-scrolling: touch;
+  }
+  table, .data-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--w-fs-caption);
+    line-height: var(--w-lh-caption);
+  }
+  thead th, .data-table th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--w-paper-2);
+    color: var(--w-ink-3);
+    font-weight: 700;
+    text-align: start;
+    padding: var(--w-s3) var(--w-s4);
+    border-block-end: 1px solid var(--w-line-strong);
+    white-space: nowrap;
+  }
+  tbody td, .data-table td {
+    padding: var(--w-s3) var(--w-s4);
+    border-block-end: 1px solid var(--w-line);
+    color: var(--w-ink-2);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-block-end: none; }
+  tbody tr { transition: background-color var(--w-dur-fast) var(--w-ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    tbody tr:hover { background: var(--w-paper-2); }
+  }
+  tbody tr.selected, tbody tr[aria-selected='true'] {
+    background: var(--w-amber-soft);
+  }
+  /* sticky key column on desktop */
+  @media (min-width: 1024px) {
+    .col-key, td:first-child.sticky-col, th:first-child.sticky-col {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--w-surface);
+      box-shadow: inset 1px 0 0 var(--w-line);
+      z-index: 1;
+    }
+    thead .col-key, th.sticky-col { background: var(--w-paper-2); z-index: 2; }
+  }
+
+  /* tables become labelled cards below 640px */
+  @media (max-width: 639px) {
+    .card-table table, .data-table.cardable, table.card-table {
+      border: none;
+      background: transparent;
+    }
+    .card-table thead, .data-table.cardable thead { display: none; }
+    .card-table table, .card-table tbody,
+    .card-table tr, .card-table td,
+    .data-table.cardable, .data-table.cardable tbody,
+    .data-table.cardable tr, .data-table.cardable td {
+      display: block;
+      inline-size: 100%;
+    }
+    .card-table tr, .data-table.cardable tr {
+      border: 1px solid var(--w-line);
+      border-radius: var(--w-r-md);
+      background: var(--w-surface);
+      padding: var(--w-s3);
+      margin-block-end: var(--w-s2);
+      box-shadow: var(--w-shadow-1);
+    }
+    .card-table td, .data-table.cardable td {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--w-s3);
+      padding: var(--w-s1) 0;
+      border: none;
+      text-align: end;
+    }
+    .card-table td::before, .data-table.cardable td[data-label]::before {
+      content: attr(data-label);
+      font-weight: 700;
+      color: var(--w-ink-3);
+      text-align: start;
+    }
+  }
+
+  /* ═══ FILTER BAR ═══════════════════════════════════════════════ */
+
+  .filter-bar, .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--w-s2);
+    padding: var(--w-s3);
+    background: var(--w-paper-2);
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-pill);
+  }
+  .filter-bar .input { min-block-size: 40px; background: var(--w-surface); }
+  .filter-pill {
+    min-block-size: 36px;
+    padding-inline: var(--w-s4);
+    border-radius: var(--w-r-pill);
+    background: var(--w-surface);
+    color: var(--w-ink-2);
+    border: none;
+    font-size: var(--w-fs-caption);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: inset 0 -3px 0 rgb(30 26 60 / 0.06), 0 0 0 1px var(--w-line-strong);
+    transition:
+      box-shadow var(--w-dur-fast) var(--w-ease-out),
+      background-color var(--w-dur-fast) var(--w-ease-out),
+      color var(--w-dur-fast) var(--w-ease-out);
+  }
+  .filter-pill.on, .filter-pill[aria-pressed='true'] {
+    background: var(--w-ink);
+    color: var(--w-paper);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px var(--w-ink);
+  }
+  .filter-pill:active { transform: translateY(1px); }
+
+  /* ═══ STAT TILES (the composed family) ═════════════════════════ */
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: var(--w-s3);
+  }
+}

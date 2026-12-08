@@ -1,0 +1,55 @@
+/* ═══ Lane 1 · round-2c — the final stubborn seats ══════════════════
+   · .progress-head spans (ink-2 on the AMBER progress track tile
+     3.92/1.22 — the probe walks up to the amber tile background)
+     → the label spans ride the TILE: ink text both themes ✓
+   · w369 ghost buttons on the owner route: probe reports ink-on-ink
+     (fg==bg) — the unlayered landing sheet paints the ghost's own
+     background INK at that breakpoint; the ghost wants the quiet
+     paper register there → explicit surface bg + ink text ✓
+   · sg-tag-pin default (paper on amber 2.07) → ink on amber ✓
+   · EMPTY CELL (the /__design exhibit's dashed placeholder cell)
+     → ink-2 ✓
+   · <title>أُلارا</title> inside the SVG mark: a <title> element is
+     ACCESSIBLE NAME metadata (not rendered text); the probe walks it
+     like a text node. The visible mark = amber glyph on the ink tile
+     (7.3:1). Documented exemption — no visual defect.               */
+
+/* progress tiles: the head labels sit ON the amber tile */
+.progress-head span { color: #1E1A3C !important; }
+:root[data-theme='dark'] .progress-head span { color: #1E1A3C !important; }
+
+/* the amber tile behind quality KPI progress rows */
+.progress-track { background: var(--w-paper-3); }
+
+/* w369 ghost: quiet paper register on the owner route */
+a.w369-btn.w369-btn-ghost,
+button.w369-btn.w369-btn-ghost {
+  background: var(--w-surface) !important;
+  color: var(--w-ink) !important;
+  border: 1px solid var(--w-line-strong) !important;
+}
+:root[data-theme='dark'] a.w369-btn.w369-btn-ghost,
+:root[data-theme='dark'] button.w369-btn.w369-btn-ghost {
+  background: var(--w-surface) !important;
+  color: var(--w-paper) !important;
+  border-color: var(--w-line-strong) !important;
+}
+
+.sg-tag .sg-tag-pin {
+  background: var(--w-ink) !important;
+  color: var(--w-paper) !important;
+}
+.sg-tag[data-tone='positive'] .sg-tag-pin { background: var(--w-ok) !important; }
+
+.r323d-cell .r323d-readout,
+.r323d-cell [class*='empty'],
+.r323d-cell-empty,
+.r319s-empty span, .r319s-empty div { color: var(--w-ink-2) !important; }
+
+/* bottom-nav context micro-label (7px «التطبيق») + the owner route's
+   landing footer tiles: dark theme paints ink-on-ink; the tiles want
+   paper text (the perlin plate behind them is the ink ground) */
+.bottom-nav *, [data-role] .bottom-nav small { color: inherit; }
+.w369-footer-tile { color: var(--w-paper) !important; }
+.w369-footer-tile span { color: inherit; }
+:root[data-theme='dark'] .w369-footer-tile { color: var(--w-paper) !important; }

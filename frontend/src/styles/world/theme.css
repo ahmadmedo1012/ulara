@@ -1,0 +1,134 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA WORLD — theme.css (lane 1 · P1-S3)
+   ─────────────────────────────────────────────────────────────────────
+   The document base on the world contract: body type, one focus ring,
+   selection, scrollbars, tap highlight, forced-colors, print guard.
+   Loaded FIRST in world/index.css; sits in @layer base but its rules
+   are authored to win by being the last base-layer statement (the
+   world chain loads after every legacy sheet).
+   ═════════════════════════════════════════════════════════════════════ */
+
+@layer base {
+
+  html {
+    background: var(--w-paper);
+    /* theme-aware form controls + scrollbars */
+    color-scheme: light dark;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+  :root[data-theme='dark'] html,
+  html:root[data-theme='dark'] { color-scheme: dark; }
+  :root[data-theme='light'] { color-scheme: light; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--w-fs-body);
+    line-height: var(--w-lh-body);
+    color: var(--w-ink);
+    background: var(--w-paper);
+    /* the continuous paper: never a hard cut between sections */
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1.5px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Arabic-first: no letter-spacing on the document; captions may use
+     a hair of tracking ONLY for Latin runs (handled per-component). */
+
+  /* ── ONE global focus ring ───────────────────────────────────────
+     Every interactive surface shares this recipe: a paper gap then a
+     royal ring (the contract's --w-ring). Drawn on :focus-visible so
+     pointer users never see it; keyboard users always do. Nothing
+     else may redefine focus outlines (legacy sheets' rings are
+     overridden here — the world layer is the capstone). */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: none;
+    box-shadow: var(--w-ring);
+    border-radius: inherit;
+    /* the ring must not clip inside overflow:hidden parents */
+    z-index: 1;
+  }
+  /* inputs already draw a border ring — the halo doubles cleanly */
+
+  /* selection carries the amber signal with ink text (AA both themes) */
+  ::selection {
+    background: var(--w-amber-soft);
+    color: var(--w-ink);
+  }
+
+  /* ── scrollbars (WebKit) ───────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: var(--w-r-pill);
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-thumb-hover); }
+  ::-webkit-scrollbar-corner { background: transparent; }
+
+  /* ── motion discipline on the document ─────────────────────────── */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ── forced colors: keep structure readable ────────────────────── */
+  @media (forced-colors: active) {
+    .btn, .chip, .card, .input, .w-card, .pill {
+      forced-color-adjust: none;
+      border: 1px solid ButtonText;
+    }
+  }
+
+  /* ── print: the paper is the medium ────────────────────────────── */
+  @media print {
+    body { background: #fff; color: #000; }
+  }
+}
+
+/* ═══ ROUTE TRANSITIONS (lane 1 · P2-S8) ═══════════════════════════
+   Two engines, one choreography (see lib/motion/worldTransitions.ts):
+   the View-Transition pseudos where supported, a class fallback
+   elsewhere. Transform/opacity only — never layout, never scroll. */
+main.w-route-enter,
+#main.w-route-enter {
+  animation: w-route-enter var(--w-dur-base) var(--w-ease-out);
+}
+@keyframes w-route-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main.w-route-enter,
+  #main.w-route-enter { animation: none; }
+}
+/* the UA-engine path: tag the root, style the pseudos */
+:root[data-w-route='vt'] {
+  view-transition-name: none;
+}
+:root[data-w-route='vt']::view-transition-old(root) {
+  animation: w-vt-out var(--w-dur-fast) var(--w-ease-in-out);
+}
+:root[data-w-route='vt']::view-transition-new(root) {
+  animation: w-vt-in var(--w-dur-base) var(--w-ease-out);
+}
+@keyframes w-vt-out {
+  to { opacity: 0; }
+}
+@keyframes w-vt-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-w-route='vt']::view-transition-old(root),
+  :root[data-w-route='vt']::view-transition-new(root) {
+    animation: none;
+  }
+}

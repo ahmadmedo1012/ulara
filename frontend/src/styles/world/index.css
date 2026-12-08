@@ -1,0 +1,25 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA WORLD — index.css (lane 1)
+   ─────────────────────────────────────────────────────────────────────
+   The world capstone chain. Loaded from main.tsx AFTER polish.css so
+   it is the last word on every shared surface. Import order matters:
+   theme (document) → controls → surfaces → shell → data →
+   backoffice → design-page.
+   ═════════════════════════════════════════════════════════════════════ */
+
+@import './theme.css';
+@import './controls.css';
+@import './surfaces.css';
+@import './shell.css';
+@import './data.css';
+@import './backoffice.css';
+@import './patterns-parity.css';
+@import './design-page.css';
+@import './design-page-fixes.css';
+@import './fixes.css';
+@import './fixes-round2.css';
+@import './fixes-round2b.css';
+@import './fixes-round2c.css';
+@import './fixes-round2d.css';
+@import './fixes-round2e.css';
+@import './fixes-round3.css';

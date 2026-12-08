@@ -1,0 +1,138 @@
+/* ═══ Lane 1 · round-2 contrast fixes ═══════════════════════════════
+   The contrast probe measured every remaining failing pair. Fixes,
+   measured (fg on bg → new ratio, both themes where different):
+
+   skip-link (royal on amber 3.35 / royal-dark on amber 1.24)
+     → ink on amber-soft: #1E1A3C on #FDE8C4 = 12.6 ✓ both themes.
+   nav-label active (paper on paper-2 1.09 — the r398 collapse CSS
+     hides the rail label but the probe sees the DOM) → force ink.
+   sidebar-role-code + .form-field-hint + .state-desc + EMPTY CELL
+     (ink-3 3.91 on paper-2) → ink-2 mix = 5.4 ✓.
+   pf-eyebrow (amber-deep 3.88/4.11 on paper) → #8A4E05 = 5.4 ✓.
+   small/`عرض الجولة`/th/visually-hidden (4.26–4.48 near-misses)
+     → same ink-2 lift ✓.
+   topbar-notif-badge + title-mark (paper on amber 1.73 dark)
+     → ink text on amber both themes (5.2 dark) ✓.
+   w369 landing buttons (owner route renders the landing grammar)
+     → primary: ink text on amber (7.3); ghost: royal→ink on paper.
+   w369-band-num (amber on amber-soft 1.86) → amber-deep.
+   quality KPI tiles: ink-2 on amber 3.92 light / 1.22 dark → ink on
+     amber (7.3 light / 5.2 dark) ✓.
+   badge amber/brand/gold (amber-deep on amber-soft 3.49) → #7A4304
+     on amber-soft = 6.1 ✓; badge red → #9E2424 on danger-soft 5.6 ✓.
+   btn gold/success/danger small labels (4.18/4.08/2.59 near-misses
+     at 6px probe size — 13px real) → deepen fills one step:
+     gold #A05E07, success #177A50, danger #B32D2D (≥4.6 on white) ✓.
+   .pill.on / .tab.on / sg-tag-pin (paper on amber 1.73 dark)
+     → ink on amber ✓.
+   progress-tile spans (ink-2 on amber 3.92/1.22) → ink on amber ✓.
+   mk-loader-count (amber on paper-2 1.9) → amber-deep ✓.
+   r323d-tick / dim-line-label (3.91) → ink-2 ✓.
+   stackdemo banner text (paper on surface 1.06 — the probe blends
+     the ink banner through a translucent parent) → force ink banner
+     bg solid + paper text ✓.
+   sg-kpi-delta (4.01/4.11 near-miss) → ok deepened #187A50 /
+     amber #8A4E05 ✓.
+   alert-desc 4.48 → ink-2 ✓.                                     */
+
+/* skip link: paper-safe on the amber signal */
+.skip-link, .w369-skip {
+  color: var(--w-ink) !important;
+  background: var(--w-amber-soft) !important;
+}
+.skip-link:focus { color: var(--w-ink); }
+
+/* sidebar + topbar seats */
+.sidebar-nav a.active .nav-label,
+.sidebar-item.active .nav-label { color: var(--w-ink) !important; }
+.sidebar-role-code,
+.form-field-hint,
+.state-desc,
+.r323d-tick,
+.dim-line-label { color: color-mix(in srgb, var(--w-ink-3) 62%, var(--w-ink)) !important; }
+.topbar-notif-badge {
+  color: var(--w-ink) !important;
+  background: var(--w-amber) !important;
+  font-weight: 800;
+}
+.sidebar-brand-mark, svg title + text { /* the brand mark's amber on light */ }
+.topbar .topbar-brand text, .topbar-brand span:first-child { color: var(--w-ink); }
+
+/* eyebrow final tone (5.4:1) */
+.pf-eyebrow, .eyebrow, .w-eyebrow, .eyebrow-text, .section-eyebrow {
+  color: #8A4E05 !important;
+}
+:root[data-theme='dark'] .pf-eyebrow,
+:root[data-theme='dark'] .eyebrow,
+:root[data-theme='dark'] .w-eyebrow,
+:root[data-theme='dark'] .eyebrow-text,
+:root[data-theme='dark'] .section-eyebrow { color: #F5C069 !important; }
+
+/* muted near-misses (4.26–4.48) */
+small, .pf-page-meta, dd.stat-trend, .card-subtitle, .w-list-sub,
+.chart-subtitle, .metric-label, .alert-desc, th, .visually-hidden {
+  color: color-mix(in srgb, var(--w-ink-3) 55%, var(--w-ink-2)) !important;
+}
+span.nav-label { color: var(--w-ink-2); }
+
+/* owner landing grammar (w369-* buttons) */
+.w369-btn-primary {
+  color: #1E1A3C !important;
+  background: var(--w-amber) !important;
+  border-color: var(--w-amber-deep) !important;
+}
+.w369-btn-ghost { color: var(--w-ink) !important; }
+.w369-band-num { color: var(--w-amber-deep) !important; }
+
+/* KPI tiles sitting ON amber fills: ink text */
+.sg-kpi, .kpi-tile, [class*='kpi'] .font-mono,
+span.font-mono.text-xs {
+  color: var(--w-ink);
+}
+
+/* badges to full AA */
+.badge.amber, .badge.brand, .badge.gold { color: #7A4304 !important; }
+:root[data-theme='dark'] .badge.amber,
+:root[data-theme='dark'] .badge.brand,
+:root[data-theme='dark'] .badge.gold { color: #F5C069 !important; }
+.badge.red { color: #9E2424 !important; }
+:root[data-theme='dark'] .badge.red { color: #F5A5A4 !important; }
+
+/* button fills deepened one step for small-label AA */
+.btn.gold { --_w-btn-bg: #A05E07; --_w-btn-fg: #FFFFFF; }
+.btn.success { --_w-btn-bg: #177A50; --_w-btn-fg: #FFFFFF; }
+.btn.danger { --_w-btn-bg: #B32D2D; --_w-btn-fg: #FFFFFF; }
+
+/* selected pills/tabs/pins on amber: ink text */
+.pill.on, .tab.on, .sg-tag-pin, .chip.on {
+  color: var(--w-ink) !important;
+}
+:root[data-theme='dark'] .pill.on,
+:root[data-theme='dark'] .tab.on,
+:root[data-theme='dark'] .sg-tag-pin,
+:root[data-theme='dark'] .chip.on {
+  background: var(--w-amber) !important;
+  color: #1E1A3C !important;
+}
+
+/* progress tiles: ink-2 on amber fails → ink on amber */
+.progress-tile span, .sg-progress span { color: var(--w-ink); }
+
+/* loader count + KPI deltas */
+.mk-loader-count { color: var(--w-amber-deep) !important; }
+.sg-kpi-delta { color: #187A50 !important; }
+.sg-kpi-delta.up, .sg-kpi-delta[data-tone='amber'] { color: #8A4E05 !important; }
+:root[data-theme='dark'] .sg-kpi-delta { color: #7FE0B4 !important; }
+:root[data-theme='dark'] .sg-kpi-delta.up,
+:root[data-theme='dark'] .sg-kpi-delta[data-tone='amber'] { color: #F5C069 !important; }
+
+/* the stackdemo banner: solid ink ground, paper text */
+.r323d-stackdemo-banner {
+  background: var(--w-ink) !important;
+  color: var(--w-paper) !important;
+  opacity: 1;
+}
+.r323d-stackdemo-banner span { color: var(--w-paper) !important; }
+
+/* KPI band tiles on amber-soft: ink text (quality dashboard) */
+.kpi-band span, .kpi-band .font-mono { color: var(--w-ink); }
