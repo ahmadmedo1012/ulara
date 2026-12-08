@@ -46,12 +46,13 @@ describe('R319 · SectionBar — the section title bar (r351: the [0N] gutter in
     expect(bar?.querySelector('.r319s-bar-meta')).not.toBeNull();
   });
 
-  it('BarCount prints the tabular datum for sighted readers and countAr for assistive tech', () => {
+  it('BarCount prints the Arabic count phrase as the visible accessible name (world layer — the [0N] mono register retired)', () => {
     const { container } = render(<BarCount n={3} srLabel="3 التزامات اليوم" />);
     const visible = container.querySelector('.r319s-count');
-    expect(visible?.textContent).toBe('03');
-    expect(visible?.getAttribute('aria-hidden')).toBe('true');
-    expect(container.querySelector('.sr-only')?.textContent).toBe('3 التزامات اليوم');
+    expect(visible?.textContent).toBe('3 التزامات اليوم');
+    // the rendered text IS the accessible name — no sr-only duplicate
+    expect(container.querySelector('.sr-only')).toBeNull();
+    expect(visible?.getAttribute('aria-hidden')).toBeNull();
   });
 });
 

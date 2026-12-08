@@ -1072,7 +1072,7 @@ body > .modal-overlay .modal-header {
 body > .modal-overlay .modal-title {
   font-size: var(--w-fs-h4);
   line-height: var(--w-lh-h4);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--w-ink);
   letter-spacing: 0;
 }
@@ -1185,7 +1185,7 @@ body > .notification-panel .notif-panel-head {
 body > .notification-panel .notif-panel-title {
   color: var(--w-ink);
   font-size: var(--w-fs-body);
-  font-weight: 700;
+  font-weight: 600;
 }
 body > .notification-panel .notif-panel-action {
   color: var(--w-royal);
@@ -1577,7 +1577,7 @@ body > [class*='celebrate'] {
 .content-inner .document-viewer-page .doc-reader-title {
   font-size: var(--w-fs-h3);
   line-height: var(--w-lh-h3);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--w-ink);
 }
 .content-inner .document-viewer-page .back-link {
