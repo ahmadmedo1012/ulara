@@ -127,6 +127,11 @@ body {
   --surface-3: var(--w-paper-3);
   --bg-soft: var(--w-paper-2);
   --text-on-accent: var(--w-ink);
+  /* the muted rung lifts one step on the night ramp: the contract's
+     #9A94B3 measures ~4.9:1 on the paper but reads faint at caption
+     sizes on the surfaces (the round-2 reviewer census); #ABA6C6
+     clears 6:1 on both dark poles while keeping the same hue family. */
+  --w-ink-3: #ABA6C6;
 }
 
 /* 0c · The night film re-authored on the contract (docs/world/lane3).
