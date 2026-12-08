@@ -41,6 +41,10 @@ import { ArtSvg } from '../components/illustrations/r359/lib/runtime';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import '../styles/plates.css';
+/* r397 (P4-SHELL-PRIM): the plate fragments render the REAL primitives,
+ * so they wear the shipped identity sheet too (flat cards, crisp focus
+ * hairline) — scoped to .plates-root inside the sheet. */
+import '../styles/shell/r397-identity.css';
 
 /* the r359 art library — rendered straight from the family registries
  * (the stage keeps ONE chunk: the per-key lazy chunks are the

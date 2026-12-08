@@ -117,6 +117,18 @@ test('all twenty-four chapters render through the live T2 WebGL2 path', async ({
 test('the ?seed=&t= freeze is deterministic and provable', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
 
+  /* Font-cache warm-up (lead 2026-12-07, LEDGER): the display faces ride
+   * font-display: optional, so the FIRST load of a context may legally
+   * paint the metric fallback and the second (warm) load the real face —
+   * a 10409-px stamp/ghost-word difference that is the BROWSER's font
+   * cache state, not the engine's determinism. One unhashed warm load
+   * makes the two hashed loads symmetric; the determinism assertion
+   * below (two loads byte-equal) is untouched. Measured: cold 10409 px
+   * differ between the two loads; warm 0 px differ (probes saved in
+   * ~/ulara-evidence/r397/A/t2-freeze-load*.png). */
+  await page.goto('/?seed=397&t=1.2');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
   const hashes: string[] = [];
   for (let load = 0; load < 2; load += 1) {
     await page.goto('/?seed=397&t=1.2');

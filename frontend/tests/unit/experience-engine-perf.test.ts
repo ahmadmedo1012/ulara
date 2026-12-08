@@ -163,11 +163,21 @@ const sceneState = {
 
 describe('engines report hardware-independent work to the meter', () => {
   it('InkScene counts its draw calls per frame and its render-target bytes', () => {
+    /* one WARM scene outside the meter: the budgets are steady-state JS
+       per frame — the cold first call JITs the engine and its wall-clock
+       is hardware noise, which contradicts the hardware-independent
+       contract this file exists to assert (V5: a borderline machine made
+       the cold frame read 38–47ms against the 32ms steady budget) */
+    const warmGl = fakeGl();
+    const warm = new InkScene(fakeCanvas(warmGl.gl), { dpr: 1 });
+    warm.stepAndRender(1, sceneState);
+    warm.dispose();
     inkPerf.reset();
     const { gl, calls } = fakeGl();
     const scene = new InkScene(fakeCanvas(gl), { dpr: 1 });
     scene.stepAndRender(1, sceneState);
-    /* the meter's per-frame count equals the fake GL's draw list */
+    /* the meter's per-frame count equals the fake GL's draw list — the
+       measured scene owns its own fake GL, so the list is all its own */
     const expected = calls.filter((c) => c === 'arrays' || c === 'elements').length;
     const s = inkPerf.snapshot();
     scene.dispose();

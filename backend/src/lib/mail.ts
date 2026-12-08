@@ -12,7 +12,7 @@
  *     half-configured provider fails boot in env.ts (same ruling as
  *     STORAGE_DRIVER=s3).
  *
- * Templates render the platform's paper/ink/orange identity as
+ * Templates render the platform's paper/ink/crimson identity as
  * email-safe tables: dir="rtl", inline styles only (Gmail strips
  * <style>), hairline borders, no images (they break in locked-down
  * inboxes), no gradients. Pure functions — pinned by unit tests.
@@ -123,7 +123,7 @@ export function brevoSender(from: string): { name?: string; email: string } {
 // ─── Templates (email-safe: tables + inline styles, RTL) ───────────
 
 const SHELL_BORDER = '2px solid #121212';
-const GOLD_RULE = '4px solid #C82924';
+const GOLD_RULE = '4px solid #AE9C74';
 
 /**
  * القرمزي والحبر والورق RTL email shell: warm paper #F3F1E9, card #EAE6DA,
@@ -137,7 +137,7 @@ export function renderEmailShell(opts: { title: string; bodyHtml: string; ctaLab
       : '';
   const footer = `<tr><td style="padding:16px 32px 28px;border-top:1px solid #D8D1C2;font-size:12px;color:#6A6157;line-height:1.8;">${
     opts.footerNote ?? 'إذا لم تكن من طلب هذه الرسالة فتجاهلها — لن يتغير شيء في حسابك.'
-  }${opts.baseUrl ? `<br>أُلارا — <a href="${opts.baseUrl}" style="color:#C82924;">${opts.baseUrl.replace(/^https?:\/\//, '')}</a>` : ''}</td></tr>`;
+  }${opts.baseUrl ? `<br>أُلارا — <a href="${opts.baseUrl}" style="color:#121212;text-decoration:underline;">${opts.baseUrl.replace(/^https?:\/\//, '')}</a>` : ''}</td></tr>`;
 
   const header = opts.baseUrl
     ? `<img src="${opts.baseUrl.replace(/\/$/, '')}/brand/email-lockup.png" width="150" alt="أُلارا" style="display:block;border:0;height:auto;">`
@@ -225,7 +225,7 @@ export function renderDigestEmail(
   const rows = items
     .map(
       (it) =>
-        `<tr><td style="padding:10px 0;border-bottom:${SHELL_BORDER};font-size:14px;color:#1E1A3C;font-weight:600;">${it.title}${it.body ? `<div style="font-weight:400;color:#5E5649;font-size:13px;line-height:1.9;margin-top:4px;">${it.body}</div>` : ''}</td></tr>`,
+        `<tr><td style="padding:10px 0;border-bottom:${SHELL_BORDER};font-size:14px;color:#121212;font-weight:600;">${it.title}${it.body ? `<div style="font-weight:400;color:#5E5649;font-size:13px;line-height:1.9;margin-top:4px;">${it.body}</div>` : ''}</td></tr>`,
     )
     .join('');
   const body = `مرحبًا ${name} — هذه أهم إشعاراتك غير المقروءة خلال الأسبوع الماضي (${items.length}):`;

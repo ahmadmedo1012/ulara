@@ -6,7 +6,7 @@
 >
 > **Palette (WCAG AA verified in `docs/redesign/r397/CONTRAST.md`):**
 > - **Light ("Paper"):** ground `#F3F1E9` over white cards, engraved ink `#121212` (16.6:1, AAA), secondary `#5E5649` (6.40:1), hairline `#D8D1C2`, structural `#C6BCA8`, ONE imperial **crimson** signal `#C82924` (5.53:1 on white / 4.89:1 on paper — AA as text and as a fill with white labels), engraved **gold** `#AE9C74` (ornament/icon tier; text-safe achievement gold `#7A5600`), learning tracks sky `#135D94` / mint `#116938` / institution `#7A5600` as the only other text-safe hues.
-> - **Dark ("Night"):** ink ground `#121212`, surfaces `#1D1D1D` → `#2C2C2E`, paper ink `#F3F1E9` (16.6:1), muted `#A9A29A` (7.42:1), crimson brightens to `#EA564F`.
+> - **Dark ("Night"):** ink ground `#121212`, surfaces `#1D1D1D` → `#2C2C2E`, paper ink `#F3F1E9` (16.6:1), muted `#A9A29A` (7.42:1), crimson lifts to `#E54842` (the fill; `#121212` labels are the only legal night pair, 4.76:1) with hover `#F06B65` (dark labels, 6.24:1); the mark's star rides `#EA564F`.
 >
 > **Typography (self-hosted OFL 1.1):** Monumental display `Jomhuria`, Headings `Reem Kufi`, Editorial `Amiri`, UI/Body `IBM Plex Sans Arabic`, Tabular numerals `Geist Mono`. Arabic `letter-spacing: 0`, body line-height >= 1.6.
 >
@@ -15,7 +15,7 @@
 ---
 
 
-# r393 — «الحرفة» · THE CRAFT AMENDMENT (current)
+# r393 — «الحرفة» · THE CRAFT AMENDMENT (era history — superseded by the r397 header above)
 
 > The r369 identity, the r374 voice and the r376 measure stand. r393
 > tightens the registers they already own — it adds no new colour, no
@@ -63,7 +63,7 @@
 
 ---
 
-# r374 — «منصّة جامعية هادئة» · THE VOICE AMENDMENT (current)
+# r374 — «منصّة جامعية هادئة» · THE VOICE AMENDMENT (era history — superseded by the r397 header above)
 
 > **The r369 visual identity stands** — cream paper, indigo ink, one
 > amber signal, the Baloo/IBM Plex Arabic pair, 22px cards, the duotone
@@ -97,7 +97,7 @@
 
 ---
 
-# r376 — «منصّة كاملة، مقيسة» · THE MEASURE AMENDMENT (current)
+# r376 — «منصّة كاملة، مقيسة» · THE MEASURE AMENDMENT (era history — superseded by the r397 header above)
 
 > The r369 identity and the r374 voice stand. r376 adds **how the product
 > is judged**: one command that measures the whole web instead of a
@@ -151,12 +151,11 @@ beside Latin ones, and on two or more exclamation marks in one string.
 Classification tokens (`w369-streak-head`) are selectors, not copy, and
 are exempt; the line checklist lives in the script's header.
 
-# r369 — «عالم أُلارا الدافئ» · the visual canon (still binding)
+# r369 — «عالم أُلارا الدافئ» · the visual canon (era history — superseded by the r397 header above)
 
-> **This section is the authority. Everything below it is era history**
+> **The r397 header above is the authority; this section is era history**
 > (the r306 drawing sheet, the R313 reference-parity canon, R322–R361
-> additive layers). Where they disagree with this section, this section
-> wins. The r369 brief supersedes the radius-0 / no-shadow /
+> additive layers). Where they disagree with r397, r397 wins. The r369 brief supersedes the radius-0 / no-shadow /
 > one-signal / hairline-grid grammar, the art-grammar docs and the
 > page-length and bundle ceilings; it does NOT supersede accessibility,
 > honest copy, RTL correctness, role/permission behaviour, the

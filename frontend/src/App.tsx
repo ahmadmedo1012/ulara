@@ -734,6 +734,9 @@ export function AppRoutes() {
             AppShell branch — these are marketing sheets, so signed-in
             visitors get the same chrome-less reading experience and the
             guest Lenis engine stays the scroller for everyone). */}
+        {/* R398 wave 4 — the andrew-grammar surface IS `/` now (LandingPage
+            mounts AndrewLanding); the /andrew preview route is retired. */}
+
         <Route
           path="/campus"
           element={(

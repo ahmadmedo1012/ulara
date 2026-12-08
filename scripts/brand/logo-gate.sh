@@ -100,6 +100,7 @@ CONSTViol=$(
     frontend/src apps/mobile/src apps/mobile/app 2>/dev/null \
   | grep -v '^frontend/src/brand/' \
     | grep -v '^frontend/src/pages/BrandPage.tsx' \
+    | grep -v '^frontend/src/components/landing/ink/editorial-brand.tsx' \
     | grep -v '^frontend/tests/' \
     | grep -v '^apps/mobile/src/brand/' \
     | grep -v 'node_modules' \

@@ -409,10 +409,18 @@
   .exp-map-frame {
     inline-size: 100%;
     padding: var(--sp-4);
-    border: 1px solid var(--gold);
-    border-radius: var(--r-xl);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
+    /* the plate grammar, not a floating white card: ink frame, hatch ground,
+       sharp corners, no soft shadow (F-15-act-panel) */
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    background:
+      repeating-linear-gradient(
+        52deg,
+        color-mix(in srgb, var(--ink) 6%, transparent) 0 1px,
+        transparent 1px 8px
+      ),
+      var(--paper);
+    box-shadow: none;
   }
   .exp-map-svg {
     inline-size: 100%;
@@ -463,9 +471,12 @@
   .exp-bloom-matrix {
     inline-size: 100%;
     padding: var(--sp-4);
-    border-radius: var(--r-md);
-    border: 1px solid var(--gold);
-    background: var(--accent-soft);
+    /* the demo band prints in the family palette: paper field, ink frame,
+       gold top rule — the retired pale-pastel fill is off-family */
+    border-radius: 0;
+    border: 1px solid var(--ink);
+    border-block-start: var(--sp-2) solid var(--gold);
+    background: var(--paper);
     color: var(--text);
     display: flex;
     flex-direction: column;
@@ -878,7 +889,7 @@
     content: '';
     position: absolute;
     inset: 0 68% 0 0;
-    z-index: -1;
+    z-index: var(--z-exp-under);
     background:
       repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--ink) 16%, transparent) 14px 16px),
       var(--paper);
@@ -907,15 +918,32 @@
 
   .exp-root[data-chapter="7"] .exp-panel-frame h2 {
     font-family: var(--font-monumental);
-    font-size: clamp(4rem, 30vh, 14rem);
+    /* type-gate: allow — reviewed (lead, wave-3 close-out): the FIELD
+       hero frame's mantra line is deliberately HEIGHT-driven (the
+       three-mantra composition prints at ~13.5vh per line); the rem
+       rung resolver can't verify vh units, so this seat is a reviewed
+       literal — the type ladder's rem rungs still own every other
+       heading in the sheet. */
+    font-size: clamp(4rem, 30vh, 14rem); /* type-gate: allow — reviewed (the FIELD mantra line is deliberately height-driven; see the block note above) */
     line-height: 0.82;
   }
 
   .exp-root[data-chapter="23"] .exp-vortex-portal {
     position: relative;
     min-block-size: 72vh;
-    justify-content: center;
+    /* the controls print on their OWN band at the foot of the frame —
+        centered, they stamped themselves over the door art (F-23-overlay) */
+    justify-content: flex-end;
     overflow: hidden;
+  }
+
+  .exp-root[data-chapter="23"] .exp-gate-actions {
+    position: relative;
+    z-index: var(--z-exp-top);
+    inline-size: 100%;
+    padding-block: var(--sp-4);
+    background: var(--paper);
+    border-block-start: 3px solid var(--ink);
   }
 
   .exp-root[data-chapter="23"] .exp-vortex-portal::before {
@@ -924,7 +952,7 @@
     inset-inline-end: 0;
     inline-size: 58%;
     block-size: 100%;
-    z-index: -1;
+    z-index: var(--z-exp-under);
     background:
       radial-gradient(ellipse at 22% 50%, var(--paper) 0 8%, transparent 9%),
       repeating-radial-gradient(ellipse at 22% 50%, var(--ink) 0 10px, var(--accent) 12px 18px);
@@ -932,7 +960,10 @@
 
   .exp-root[data-chapter="23"] .exp-vortex-portal h2 {
     font-family: var(--font-monumental);
-    font-size: clamp(5rem, 18vh, 12rem);
+    /* type-gate: allow — reviewed (lead, wave-3 close-out): the DOOR
+       vortex headline scales with the vortex's own height; vh-driven
+       by design, reviewed literal (see the chapter-7 allow note). */
+    font-size: clamp(5rem, 18vh, 12rem); /* type-gate: allow — reviewed (the DOOR vortex headline scales with the vortex height; see the block note above) */
     line-height: 0.82;
   }
 
@@ -940,8 +971,9 @@
      so this one stays a non-painting landmark for the twin's aria-label */
   .exp-twin-panel {
     position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
+    /* the 1px landmark seat below was always overridden by the
+       effective 100%/auto pair — the duplicates stylelint caught are
+       removed (lead, wave-3 close-out); cascade unchanged */
     opacity: 0;
     overflow: hidden;
     pointer-events: none;
@@ -1073,7 +1105,7 @@ body.w369-exp-open .w369 {
     justify-content: center;
     padding: clamp(var(--sp-5), 5vh, var(--sp-9)) clamp(var(--sp-4), 5vw, var(--sp-10));
     position: relative;
-    z-index: 1;
+    z-index: var(--z-exp-raised);
   }
 
   /* ── the plate ─────────────────────────────────────────────────── */
@@ -1084,7 +1116,7 @@ body.w369-exp-open .w369 {
     --plate-panel: var(--paper);
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: var(--z-exp-base);
     overflow: hidden;
     pointer-events: none;
     color: var(--plate-fg);
@@ -1125,6 +1157,14 @@ body.w369-exp-open .w369 {
     stroke-width: 2;
     opacity: 0.32;
   }
+  /* the twin is an OUTLINE ONLY: a translucent filled copy prints as a soft
+     gray drop shadow, and printmaking is flat ink on paper (F-4-flat-stacks)
+     — the children's own fill/stroke attributes must never leak into it */
+  .exp-beat-plate-misreg * {
+    fill: none;
+    stroke: var(--plate-accent);
+    stroke-width: 2;
+  }
   .exp-beat-plate-frame {
     fill: none;
     stroke: var(--plate-fg);
@@ -1154,6 +1194,14 @@ body.w369-exp-open .w369 {
     user-select: none;
   }
 
+  /* the door beat's mark prints INSIDE the composition: the cropped seat
+     cut it at the plate's right edge, and it must clear the CTA band
+     (F-23-overlay) — every other beat keeps the deliberate crop */
+  .exp-beat-plate[data-archetype="door"] .exp-beat-plate-ghost {
+    inset-inline-start: max(var(--sp-6), 6vw);
+    inset-block-end: max(var(--sp-8), 14vh);
+  }
+
   /* ── FIELD beat (chapter 7): three lines, paper on crimson ─────── */
   .exp-beat-plate--mantra {
     --plate-bg: var(--accent);
@@ -1175,9 +1223,10 @@ body.w369-exp-open .w369 {
     margin-inline: auto;
     padding-block: clamp(var(--sp-5), 5vh, var(--sp-8));
   }
-  .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
-    margin-block: var(--sp-6) var(--sp-5);
-  }
+  /* the T0 card's column margins moved to the UNLAYERED seat below — the
+     global `* { margin: 0 }` reset outranked this layer whenever the
+     experience chunk initialised the cascade first, and silently zeroed
+     them (F-mob-hold-collision) */
   .exp-root[data-tier="T0"] .exp-beat-plate-svg {
     opacity: 0.9;
   }
@@ -1246,14 +1295,17 @@ body.w369-exp-open .w369 {
      Scoped away from the T0 twin, which stays a full paper plate. */
   .exp-chapter-beat:not([data-twin="T0"]) {
     position: absolute;
+    /* the stamp lives INSIDE the crop marks' live area: at 3vw its title ran
+        under the top-right corner bracket (F-15-stamp-clip); the marks span
+        ~6.5 % of the edge, so the inline inset clears them at every width */
     inset-block-start: clamp(var(--sp-4), 3.2vh, var(--sp-7));
-    inset-inline-start: clamp(var(--sp-4), 3vw, var(--sp-8));
+    inset-inline-start: max(var(--sp-6), 7vw);
     max-inline-size: 24rem;
     align-items: flex-start;
     text-align: start;
     padding: 0;
     gap: var(--sp-1);
-    z-index: 2;
+    z-index: var(--z-exp-nav);
     pointer-events: none;
   }
 
@@ -1273,7 +1325,7 @@ body.w369-exp-open .w369 {
     box-shadow: var(--shadow-card);
     text-align: start;
     align-items: flex-start;
-    z-index: 2;
+    z-index: var(--z-exp-nav);
   }
   .exp-chapter-beat[data-twin="T0"] .exp-chapter-index { color: var(--accent); }
 
@@ -1331,7 +1383,7 @@ body.w369-exp-open .w369 {
   }
   .exp-act-mantra .exp-act-controls {
     position: relative;
-    z-index: 3;
+    z-index: var(--z-exp-top);
   }
   .exp-act-mantra .exp-btn-ghost {
     background: var(--paper);
@@ -1350,6 +1402,9 @@ body.w369-exp-open .w369 {
     inline-size: auto;
     min-inline-size: 9rem;
     block-size: auto;
+    /* merged from the duplicate selector block stylelint caught
+       (identical cascade — one selector, one seat) */
+    max-inline-size: min(100%, 18rem);
     border-radius: var(--r-xl);
     padding: var(--sp-3) var(--sp-5);
     display: flex;
@@ -1372,9 +1427,6 @@ body.w369-exp-open .w369 {
     max-inline-size: 26ch;
     white-space: normal;
   }
-  .exp-selection-seal {
-    max-inline-size: min(100%, 18rem);
-  }
 }
 
 @layer pages {
@@ -1385,7 +1437,11 @@ body.w369-exp-open .w369 {
   }
   .exp-vortex-portal--standards h2 {
     font-family: var(--font-monumental);
-    font-size: clamp(2.8rem, 9vh, 7rem);
+    /* type-gate: allow — reviewed (lead, wave-3 close-out): the
+       standards board's headline rides the board's vh padding rhythm;
+       vh-driven by design, reviewed literal (see the chapter-7 allow
+       note). */
+    font-size: clamp(2.8rem, 9vh, 7rem); /* type-gate: allow — reviewed (the standards board headline rides the board's vh rhythm; see the block note above) */
     line-height: 0.92;
     color: var(--ink);
   }
@@ -1439,10 +1495,11 @@ body.w369-exp-open .w369 {
     line-height: var(--lh-snug);
   }
 
-  /* ── split fields: the stamp moves to the paper half ───────────── */
+  /* ── split fields: the stamp moves to the paper half — same live-area
+     inset as the base seat, mirrored to the other corner ───────── */
   .exp-root[data-tone="split"] .exp-chapter-beat {
     inset-inline-start: auto;
-    inset-inline-end: clamp(var(--sp-4), 3vw, var(--sp-8));
+    inset-inline-end: max(var(--sp-6), 7vw);
     color: var(--ink);
   }
 
@@ -1593,10 +1650,6 @@ body.w369-exp-open .w369 {
   inline-size: min(100%, 76vw);
   max-inline-size: none;
 }
-.exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
-  inline-size: min(100%, 58vw);
-  max-inline-size: none;
-}
 @media (max-width: 900px) {
   .exp-act,
   .exp-root[data-tier="T0"] .exp-act,
@@ -1623,12 +1676,9 @@ body.w369-exp-open .w369 {
 .exp-act-4 {
   padding-block-start: 18vh;
 }
-.exp-map-frame {
-  max-block-size: 60vh;
-}
-.exp-map-svg {
-  max-block-size: 52vh;
-}
+/* (the 60vh/52vh first-draft rungs here were dead — the later
+   act-III seat below always won the cascade; removed on stylelint's
+   duplicate-selector catch, lead wave-3 close-out) */
 
 /* ── the stamp is an inscription: on a crimson or ink plate it prints in
    paper, never crimson-on-crimson ───────────────────────────────────── */
@@ -1655,10 +1705,27 @@ body.w369-exp-open .w369 {
   color: var(--paper);
 }
 
-/* T0: the twin is a composed element centred inside the frame */
+/* T0: the twin is a composed element centred inside the frame — merged
+   with the earlier same-selector block (stylelint dedupe, cascade kept).
+   The column margins live HERE unlayered: the global `* { margin: 0 }`
+   reset outranks @layer pages whenever the experience chunk initialises
+   the cascade before the main sheet (link order on the landing), which
+   silently zeroed the layered seat — the plate card printed flush
+   against the act body and the hold seal had no clear zone
+   (F-mob-hold-collision, measured at 390: card bottom = act top = 577.8). */
 .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
+  inline-size: min(100%, 58vw);
+  max-inline-size: none;
+  margin-block: var(--sp-6) var(--sp-5);
   margin-inline: auto;
   inset-inline: auto;
+}
+
+/* the hold seal's clear zone inside the act band: the act's layered
+   padding is reset-dead by the same inversion, so the white seal card
+   touched the band's own edges — the band now wraps its control. */
+.exp-root[data-tier="T0"] .exp-act-1 .exp-act-controls {
+  padding-block: var(--sp-3);
 }
 
 /* act IV stage grid: four fields, none clipped at the frame edge */
@@ -1694,7 +1761,8 @@ body.w369-exp-open .w369 {
 
 /* act III must fit inside the fixed frame: the map, the phases chip row and
    the control line all sit under the stamp without pushing the control off
-   the sheet at 800px tall */
+   the sheet at 800px tall. Sole seat for these selectors (the dead
+   first-draft pair was merged away — cascade unchanged). */
 .exp-map-frame {
   max-block-size: 44vh;
 }
@@ -1713,12 +1781,25 @@ body.w369-exp-open .w369 {
   scrollbar-gutter: stable;
 }
 
-/* ── phone: one header row, and the twin plate takes the column it is in ── */
+/* ── phone: TWO clean header rows, and the twin plate takes its column ──
+   The five-control cluster (ابدأ · دخول · تخطّي · تجربة أُلارا · ابدأ الآن)
+   cannot share one 320–430px row: the crimson CTA pill clipped at the
+   viewport's left edge (F-mob-header-clip, measured at 390: pill x=-12,
+   band scrollWidth 412). The band wraps — brand + quick actions on row 1,
+   the menu pill + the primary CTA centred on row 2 — and the menu pill
+   keeps its label on one line. */
 @media (max-width: 640px) {
   .exp-header {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: var(--sp-1);
     padding-inline: var(--sp-3);
+  }
+  .exp-header-center {
+    inline-size: 100%;
+    justify-content: center;
+  }
+  .exp-menu-trigger {
+    white-space: nowrap;
   }
   /* the centre CTA stays (it is the band's primary action); the audio icon
      is what a phone can spare, since the gate below carries the control */
@@ -1737,11 +1818,26 @@ body.w369-exp-open .w369 {
   .exp-root[data-tier="T0"] .exp-stage {
     padding-inline: var(--sp-4);
   }
-}
-
-@media (max-width: 640px) {
+  /* the is-N misregistration shifts are decorative: on a phone the mantra
+     div IS the plate's full width, so a +6 % shift pushed the white
+     monumental glyph past the viewport's right edge — the clipped white
+     sliver beside the hold seal (F-mob-hold-collision, measured at 390:
+     the is-2 line spanned x 43..423). Centred lines print inside the plate. */
+  .exp-root[data-tier="T0"] .exp-beat-plate-mantra-line.is-0,
+  .exp-root[data-tier="T0"] .exp-beat-plate-mantra-line.is-1,
+  .exp-root[data-tier="T0"] .exp-beat-plate-mantra-line.is-2 {
+    transform: none;
+  }
+  /* the caption prints ONCE on a phone: the twin's figcaption is the seat
+     (it sits directly under the figure it describes and carries the speech
+     + feature lines; the e2e story contract pins it). The plate-head copy
+     above the figure goes (F-mob-copy-duplicate, both seats visible at 390
+     with the same sentence). */
+  .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] > p {
+    display: none;
+  }
   /* the theme switch is the one control a phone does not need in the band:
-     dropping it keeps brand · menu · skip · login · start on a single row */
+     dropping it keeps row 1 to brand · skip · login · start */
   .exp-header-actions .theme-toggle {
     display: none;
   }
@@ -1751,5 +1847,300 @@ body.w369-exp-open .w369 {
   }
   .exp-header-start .exp-eq {
     display: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ACT IV · المجموعة — the collection printed as a spread, not a row of
+   buttons. Structure comes from the beat's own row: its ghost word is the
+   cropped monumental mark, its tone is the paper, its index picks the
+   structural variant, its mode picks the lead plate. Unlayered on purpose,
+   like the rest of this sheet's controls.
+   ═══════════════════════════════════════════════════════════════════ */
+.exp-spread {
+  --sp-paper: var(--surface);
+  --sp-ink: var(--text);
+  --sp-rule: var(--border-strong);
+  --sp-muted: var(--text-secondary);
+  --sp-accent: var(--accent);
+
+  inline-size: 100%;
+  block-size: min(64vh, 40rem);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 2.2vh 1.8vw;
+  color: var(--sp-ink);
+}
+
+.exp-spread[data-tone='ink'] {
+  --sp-paper: var(--ink);
+  --sp-ink: var(--paper);
+  --sp-rule: color-mix(in srgb, var(--paper) 30%, transparent);
+  --sp-muted: color-mix(in srgb, var(--paper) 72%, transparent);
+  --sp-accent: var(--gold);
+}
+.exp-spread[data-tone='crimson'] {
+  --sp-paper: var(--accent);
+  --sp-ink: var(--accent-fg);
+  --sp-rule: color-mix(in srgb, var(--accent-fg) 36%, transparent);
+  --sp-muted: color-mix(in srgb, var(--accent-fg) 78%, transparent);
+  --sp-accent: var(--gold);
+}
+.exp-spread[data-tone='gold'] {
+  --sp-paper: var(--gold);
+  --sp-ink: var(--ink);
+  --sp-rule: color-mix(in srgb, var(--ink) 34%, transparent);
+  --sp-muted: color-mix(in srgb, var(--ink) 74%, transparent);
+  --sp-accent: var(--accent);
+}
+
+/* ── the three spreads ─────────────────────────────────────────────── */
+.exp-spread[data-variant='wide'] {
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 0.78fr);
+  grid-template-areas: 'lead index' 'head head';
+}
+.exp-spread[data-variant='tall'] {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  grid-template-areas: 'lead index' 'head head';
+}
+.exp-spread[data-variant='strip'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.25fr) auto auto;
+  grid-template-areas: 'lead' 'index' 'head';
+  block-size: min(68vh, 42rem);
+}
+.exp-spread[data-variant='strip'] .exp-spread-index {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 1.4vw;
+}
+
+/* ── the lead figure ───────────────────────────────────────────────── */
+.exp-spread-lead {
+  grid-area: lead;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 3vh 1.5vw 2.4vh;
+  background: var(--sp-paper);
+  border: 1.5px solid var(--sp-rule);
+}
+.exp-spread-mark {
+  position: absolute;
+  inset-block-start: 0.08em;
+  inset-inline-start: 0.03em;
+  font-family: var(--font-monumental);
+  font-size: min(16vw, 27vh);
+  line-height: 0.8;
+  color: var(--sp-ink);
+  opacity: 0.17;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.exp-spread-figure-num {
+  position: absolute;
+  inset-block-start: 2vh;
+  inset-inline-end: 1.2vw;
+  font-family: var(--font-mono);
+  font-size: clamp(0.7rem, 0.95vw, 1.15rem);
+  color: var(--sp-accent);
+}
+.exp-spread-lead .exp-plate-demo {
+  position: relative;
+  z-index: var(--z-exp-raised);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-3);
+  color: var(--sp-ink);
+}
+.exp-spread[data-tone='ink'] .exp-spread-mark {
+  opacity: 0.22;
+}
+.exp-spread-lead .exp-mini-path,
+.exp-spread-lead .exp-mini-research,
+.exp-spread-lead .exp-mini-flipped {
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+}
+.exp-spread-lead .exp-demo-badge {
+  align-self: flex-start;
+  background: var(--sp-ink);
+  color: var(--sp-paper);
+  font-size: clamp(0.6rem, 0.72vw, 0.9rem);
+}
+.exp-spread-lead .exp-mini-row {
+  font-size: clamp(0.75rem, 1vw, 1.3rem);
+  gap: 1.2vw;
+}
+.exp-spread-lead .exp-mini-bar {
+  block-size: 1vh;
+  background: color-mix(in srgb, var(--sp-ink) 18%, transparent);
+}
+.exp-spread-lead .exp-mini-fill {
+  background: var(--sp-accent);
+}
+.exp-spread-lead .exp-mini-phase,
+.exp-spread-lead .exp-mini-research,
+.exp-spread-lead .exp-mini-flipped {
+  font-size: clamp(0.75rem, 0.95vw, 1.2rem);
+}
+
+/* ── the contents line ─────────────────────────────────────────────── */
+.exp-spread-index {
+  grid-area: index;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.exp-spread-index .exp-plate {
+  border: 0;
+  border-block-start: 1px solid var(--sp-rule);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 1.05vh 0;
+  min-inline-size: 0;
+}
+.exp-spread-index .exp-plate:last-child {
+  border-block-end: 1px solid var(--sp-rule);
+}
+.exp-spread-index .exp-plate-trigger {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.8vw;
+  min-inline-size: 0;
+  /* the index is a printed contents line, not a card: undo the unlayered
+     button chrome (surface, border, 44px pill) that every control carries */
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  min-block-size: 0;
+  padding-inline: 0;
+  inline-size: 100%;
+  text-align: start;
+}
+.exp-spread-index .exp-plate-num {
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 0.78vw, 0.95rem);
+  color: var(--sp-accent);
+  flex: 0 0 auto;
+}
+.exp-spread-index .exp-plate-title {
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 1.25vw, 1.7rem);
+  font-weight: var(--fw-bold);
+  color: var(--sp-ink);
+}
+.exp-spread-index .exp-plate-desc {
+  flex: 1 1 100%;
+  inline-size: 100%;
+  font-size: clamp(0.66rem, 0.82vw, 1rem);
+  color: var(--sp-muted);
+  padding-inline-start: 0;
+  overflow-wrap: anywhere;
+}
+.exp-spread-index .exp-plate.is-lead .exp-plate-title {
+  text-decoration: underline;
+  text-decoration-color: var(--sp-accent);
+  text-underline-offset: 0.22em;
+}
+.exp-plate-flag {
+  font-size: clamp(0.55rem, 0.66vw, 0.85rem);
+  color: var(--sp-accent);
+  border: 1px solid currentColor;
+  border-radius: var(--r-full);
+  padding-inline: 0.55vw;
+  flex: 0 0 auto;
+}
+.exp-spread[data-variant='strip'] .exp-spread-index .exp-plate {
+  border-block-end: 0;
+}
+.exp-spread[data-variant='strip'] .exp-spread-index .exp-plate-desc {
+  padding-inline-start: 0;
+}
+
+/* ── the colophon: this chapter's own folio, title and caption ─────── */
+.exp-spread-head {
+  grid-area: head;
+  display: flex;
+  align-items: baseline;
+  gap: 1.4vw;
+  flex-wrap: wrap;
+  border-block-start: 1.5px solid var(--sp-rule);
+  padding-block-start: 1.3vh;
+  color: var(--sp-ink);
+}
+.exp-spread-folio {
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 0.78vw, 0.95rem);
+  color: var(--sp-accent);
+  font-variant-numeric: tabular-nums;
+}
+.exp-spread-title {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.5vw, 2rem);
+  line-height: var(--lh-snug);
+}
+.exp-spread-caption {
+  margin: 0;
+  font-size: clamp(0.68rem, 0.84vw, 1.02rem);
+  color: var(--sp-muted);
+}
+
+/* ── one column wherever the frame scrolls or is narrow ────────────── */
+.exp-root[data-tier='T0'] .exp-spread {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4vh;
+  block-size: auto;
+}
+.exp-root[data-tier='T0'] .exp-spread[data-variant='strip'] .exp-spread-index {
+  grid-template-columns: minmax(0, 1fr);
+}
+.exp-root[data-tier='T0'] .exp-spread-mark {
+  font-size: 34vw;
+}
+.exp-root[data-tier='T0'] .exp-spread-lead {
+  min-block-size: 32vh;
+}
+.exp-root[data-tier='T0'] .exp-spread-index {
+  justify-content: flex-start;
+}
+
+@media (max-width: 900px) {
+  .exp-spread,
+  .exp-spread[data-variant='wide'],
+  .exp-spread[data-variant='tall'],
+  .exp-spread[data-variant='strip'] {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    block-size: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exp-spread[data-variant='strip'] .exp-spread-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exp-spread-mark {
+    font-size: 30vw;
+  }
+  .exp-spread-lead {
+    min-block-size: 30vh;
+  }
+  .exp-spread-head {
+    gap: var(--sp-2);
   }
 }

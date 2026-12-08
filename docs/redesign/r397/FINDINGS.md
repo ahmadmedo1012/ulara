@@ -65,3 +65,47 @@ The r305 string pin is green in its CI mode — no assertion changed (the law).
 - **Residual ch sites (unconverted, unflagged)**: shell.css 32ch, print-docs.css 60ch,
   ds-admin-owner.css 46ch, r359-grammar.css 62ch/34ch, brand.css .r323b-lead 62ch
   (dead). Convert only when a sweep flags their pages (measured-driven).
+
+## Lead visual review — 2026-12-07 (post wave-3 spread commit 7fcd4324)
+
+Measured from `~/ulara-evidence/r397/shots/hero-23-1440x900.png` and `hero-7-1440x900.png`:
+
+- **F-23-glow**: a soft blue/lavender glow blob prints behind the beat-24 card — off-identity for the printmaking system (paper/ink/crimson/gold/split only). Find its source and replace with a print-family treatment (paper field or ink hatch), or remove.
+- **F-23-overlay**: the monumental wordmark on beat 24 clips at the plate's right edge and the CTA row (ابدأ دراستك / لي حساب / تطعيل الدليل الكامل) prints on top of the plate art. The frame must keep controls and the mark inside the plate's composition bounds or on their own band.
+- **F-8-empty**: beat 8's plate reads as a near-empty crimson card (four tag pills + title, dead field below). Its bespoke figure pose (agent A scope) must fill the field; if the pose alone does not, add hatch/halftone texture per the BeatPlate system.
+- These are queued for the next recruitment round; do not self-assign from this file — the lead dispatches.
+
+## Lead visual review — 2026-12-07 (second pass, T2 chapters 4 and 9)
+
+Measured from `~/ulara-evidence/r397/chapters/T2-1440/`:
+
+- **F-4-crude-figure**: beat 4's figure is a plain white tombstone-shaped body with a two-dot smiley face — reads as a placeholder, not the engraved/carved printmaking figure language. Needs the bespoke pose treatment (agent A scope) with hatch shading and crimson misregistration, no soft gray drop shadows.
+- **F-4-flat-stacks**: the correction stacks are white parallelograms with soft gray drop shadows — shadows are off-identity (printmaking is flat ink on paper). Replace with hatch/halftone fills and offset ink lines.
+- **F-9-empty-frames**: beat 9's three frames print as empty gray outlines — placeholder-grade. Each frame needs its own printmaking content (seal, hatch texture, ghost glyph) or a composed scene; the pink thread line is barely visible and should carry ink weight.
+- Both beats are in agent A's assigned set (3/5/6/8–10/12–15/17–21); these rows are acceptance criteria for its report, not new dispatches.
+
+## Lead visual review — 2026-12-07 (third pass, T0 mobile 390px, chapters 3 and 8)
+
+Measured from `~/ulara-evidence/r397/chapters/T0-390/` (current build, this session's capture run):
+
+- **F-mob-header-clip**: the crimson «ابدأ الآن» pill clips at the left viewport edge on 390px in both chapters — RTL overflow in the header/CTA cluster (the row ابدأ/دخول/تخطي/تجربة أولاً/ابدأ الآن does not fit or overflows its container).
+- **F-mob-hold-collision**: the floating hold-ring card (متابعة الكتابة / اضغط مطولًا لأقرأ) prints over the plate's bottom edge and over the crimson band mid-frame instead of anchoring in its own clear zone; at the frame's bottom-right a clipped white circle sliver prints — same clipped-control family as the wave-2 fix, so a sibling seat survived.
+- **F-mob-copy-duplicate**: on T0 mobile the chapter caption prints twice (plate head + act body). The stamp is supposed to be the one textual voice on the plate; keep the caption in exactly one seat per width.
+- All three live in `frontend/src/components/landing/experience/**` — agent A's ownership; they join its acceptance criteria and the next wave's dispatch if A does not reach them.
+
+## Lead visual review — 2026-12-07 (fourth pass, landing dark mode, desktop 1440)
+
+Captured with `scripts/art/fidelity/capture-dark.mjs` (dark theme seeded via the zustand persist key) against the current build:
+
+- **F-dark-landing-pastels (P1, the identity-matching gap):** in dark mode the r369 landing still rides the RETIRED pastel family — `--c-lavender-bg/-deep`/`--c-sky-bg`/`--c-mint-bg` mixed into `--bg` (r369.css `--w369-pastel` seats ~:3686 and the `--w369-tint-*` band tints, dark `::before` ~:3593). The hero prints a deep indigo/violet gradient ground and indigo accent chips — the r397 night canon (HANDOFF §1: ground `#121212`, surfaces `#1D1D1D`→`#2C2C2E`, accents crimson `#E54842`/`#F06B65`, gold hairlines only) is nowhere on the page. The night SCENE band itself (r369 deliberate indigo night) is a separate, recorded design; the DEFECT is the rest of the dark landing inheriting retired-family pastels. Scope: re-seat the r369 dark seats onto the night canon (charcoal grounds, crimson/gold accents, ink-on-charcoal chips). Same family as the `#1E1A3C` mail.ts stray the lead already removed.
+- The light-mode hero also prints a soft pink/lavender radial glow behind the phone mockup (same retired family, softer severity in light).
+- This is wave-5 dispatch material (a dedicated lane; it touches `styles/landing/r369.css` + section sheets only — no overlap with the running agents).
+
+## Lead visual review — 2026-12-07 (fifth pass, post-agent-A T2 frames)
+
+Measured from agent A's delivered hero frames (`~/ulara-evidence/r397/shots/`):
+
+- **F-4-STILL-OPEN (assignment gap, not A's fault):** beat 4 (جبل التصحيح) still prints the two-dot smiley face on a tombstone-shaped body and the white stacks keep soft gray drop shadows. Beat 4 was never in A's assigned set (3/5/6/8–10/12–15/17–21) because STATE.md recorded it as already-figured — the record was wrong. F-4-crude-figure + F-4-flat-stacks remain open; dispatch in the next wave with beats explicitly named.
+- **F-15-act-panel:** on beat 15 (الافتتاح) the act body prints as a huge solid white panel holding the 20-station map, and below it a solid pale-pink demo band (مصفوفة الإتقان الجيّة) — the competing-composition problem the wave-2 close claimed solved, surviving on this beat; the pale pink is also off-family (soft pastel, not a print family). The map card should sit on the paper/ink plate grammar (ink frame, gold stations, hatch ground), and the demo band should print in the family palette.
+- **F-15-stamp-clip:** the chapter stamp's title (الافتتاح) clips under the top crop-mark frame on this beat.
+- Beat 14's summit map and beat 3's bowed desk DO read as bespoke (A's work verified positive).

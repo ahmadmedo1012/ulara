@@ -40,6 +40,8 @@ const PATHS = [
 
 const failures = [];
 const rows = [];
+/* act IV: one printed spread per chapter, keyed by its composition signature */
+const spreadSignatures = new Map();
 
 function countClusters(png) {
   const buckets = new Set();
@@ -140,7 +142,26 @@ async function main() {
           if (!s) return 0;
           return boxes.filter((c) => c.left < s.right && s.left < c.right && c.top < s.bottom && s.top < c.bottom).length;
         }
+        const spread = q('.exp-spread');
+        const spreadBox = box(spread);
+        const spreadIndex = spread ? [...spread.querySelectorAll('.exp-spread-index .exp-plate')] : [];
         return {
+          spread: spread
+            ? {
+                row: spread.getAttribute('data-spread'),
+                variant: spread.getAttribute('data-variant'),
+                tone: spread.getAttribute('data-tone'),
+                mark: q('.exp-spread-mark')?.textContent?.trim() || null,
+                folio: q('.exp-spread-folio')?.textContent?.trim() || null,
+                title: q('.exp-spread-title')?.textContent?.trim() || null,
+                lead:
+                  spread.querySelector('.exp-spread-index .exp-plate.is-lead .exp-plate-num')?.textContent?.trim() ||
+                  null,
+                indexRows: spreadIndex.length,
+                figure: Boolean(spread.querySelector('.exp-spread-lead .exp-plate-demo .exp-mini-matrix, .exp-spread-lead .exp-plate-demo .exp-mini-path, .exp-spread-lead .exp-plate-demo .exp-mini-flipped, .exp-spread-lead .exp-plate-demo .exp-mini-research')),
+                box: spreadBox,
+              }
+            : null,
           mode: plate?.getAttribute('data-mode') || null,
           archetype: plate?.getAttribute('data-archetype') || null,
           plateBox: box(plate),
@@ -167,6 +188,32 @@ async function main() {
       if (differing < 0.06) failures.push(`${tag}: frame nearly blank (${(differing * 100).toFixed(1)} % differing)`);
       if (clusters < 6) failures.push(`${tag}: only ${clusters} colour clusters`);
       if (probe.columnsOverlap) failures.push(`${tag}: chapter stamp overlaps the act column`);
+      if (chapter >= 16 && chapter <= 21) {
+        const sp = probe.spread;
+        if (!sp) failures.push(`${tag}: act IV printed no collection spread`);
+        else {
+          if (!sp.figure) failures.push(`${tag}: spread lead carries no plate figure`);
+          if (sp.indexRows !== 4) failures.push(`${tag}: spread index lists ${sp.indexRows}/4 plates`);
+          if (!sp.mark) failures.push(`${tag}: spread prints no monumental mark`);
+          if (!sp.lead) failures.push(`${tag}: spread marks no lead plate`);
+          if (!sp.box || sp.box.height < path.viewport.height * 0.32) {
+            failures.push(`${tag}: spread is only ${Math.round(sp.box?.height ?? 0)}px tall`);
+          }
+          if (sp.box && probe.stampBox) {
+            const overlapX = sp.box.left < probe.stampBox.right && probe.stampBox.left < sp.box.right;
+            const overlapY = sp.box.top < probe.stampBox.bottom && probe.stampBox.top < sp.box.bottom;
+            if (overlapX && overlapY) failures.push(`${tag}: spread runs under the chapter stamp`);
+          }
+          const signature = `${sp.row}|${sp.variant}|${sp.mark}|${sp.title}|${sp.folio}|${sp.lead}`;
+          /* one registry for the T2 desktop pass: the T0 pass prints the same
+             six spreads at a different size, which is not a duplicate */
+          if (path.tier === 'T2' && path.viewport.width === 1440) {
+            const prior = spreadSignatures.get(signature);
+            if (prior !== undefined) failures.push(`${tag}: spread composition already printed by chapter ${prior}`);
+            else spreadSignatures.set(signature, chapter);
+          }
+        }
+      }
       if (probe.coveredControls > 0) failures.push(`${tag}: chapter stamp covers ${probe.coveredControls} control(s)`);
       /* uniqueness is per render path: T0 and T2 draw the same twenty-four
          beats two different ways, so the key includes the tier */
@@ -198,6 +245,9 @@ async function main() {
   await browser.close();
 
   const t2 = rows.filter((r) => r.tier === 'T2' && r.width === 1440);
+  if (spreadSignatures.size !== 6) {
+    failures.push(`act IV printed ${spreadSignatures.size} distinct spreads, expected 6`);
+  }
   const distinct = new Set(t2.map((r) => r.mode)).size;
   if (distinct !== CHAPTERS) failures.push(`only ${distinct}/${CHAPTERS} distinct art modes on the T2 path`);
 

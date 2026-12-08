@@ -55,6 +55,14 @@ import '../../styles/landing/r369-shell.css';
  * numerals take the display face, fields and tables take the world's
  * corners. Last word, same cascade contract. */
 import '../../styles/landing/r369-app.css';
+/* r397 (P4-SHELL-PRIM): the printmaking identity sheet — the LAST word
+ * of the shell cascade. Re-keys the r369 warm-world seats that still
+ * paint the retired identity through --gold/--shadow mediators (the
+ * gold nav washes, the dock's stand-down of the 2px crimson rule, the
+ * soft card/button shadows + hover levitation, the input focus halo)
+ * onto the canon: crimson signal · ink hairlines · flat fields. See the
+ * sheet header for the retired-seat → canon table. */
+import '../../styles/shell/r397-identity.css';
 import { SheetFrame, SheetGrain } from './SheetFrame';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';

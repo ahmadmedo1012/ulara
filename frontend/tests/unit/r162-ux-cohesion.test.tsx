@@ -103,7 +103,14 @@ function renderLanding() {
   );
 }
 
-describe('r172a §8 — the landing carries the REAL theme control', () => {
+/* r398 wave 4 re-pin: `/` now mounts the andrew.grammar surface, whose
+ * header is the reference's wordmark + pills + MENU — the r369 nav with
+ * its ThemeToggle left the public route. The theme story that REMAINS
+ * is the one this file already pinned: ONE shared store, and
+ * useThemeSync still riding the landing so <html data-theme> follows it.
+ * The rendered toggle pins live where the control lives now — the
+ * authenticated shell (tests/unit/Sidebar-Topbar.test.tsx). */
+describe('r172a §8 — the theme story on the landing (r398 wave 4 re-pin)', () => {
   beforeEach(() => {
     useThemeStore.setState({ mode: 'dark', modeUpdatedAt: 0 });
     window.localStorage.clear();
@@ -113,66 +120,33 @@ describe('r172a §8 — the landing carries the REAL theme control', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('the shared ThemeToggle mounts in the landing header (فاتح · داكن · تلقائي)', () => {
+  it('the andrew landing is ground-locked: no ThemeToggle mounts on /', () => {
     const { container } = renderLanding();
-    const headerToggle = container.querySelector<HTMLDivElement>(
-      '.w369-nav-actions .theme-toggle',
-    );
-    expect(headerToggle).not.toBeNull();
-    expect(headerToggle?.getAttribute('aria-label')).toBe('السمة');
-    for (const label of ['فاتح', 'داكن', 'تلقائي']) {
-      expect(within(headerToggle as HTMLElement).getByRole('button', { name: label }));
-    }
+    expect(container.querySelector('.andrew-root')).not.toBeNull();
+    expect(container.querySelector('.theme-toggle')).toBeNull();
   });
 
-  it('the mobile menu carries the LABELED theme row (المظهر) with its own toggle', () => {
-    const { container } = renderLanding();
-    fireEvent.click(screen.getByRole('button', { name: 'فتح القائمة' }));
-    const row = container.querySelector('.w369-mobile-theme');
-    expect(row).not.toBeNull();
-    expect(row?.textContent).toContain('المظهر');
-    expect(row?.querySelector('.theme-toggle')).not.toBeNull();
-  });
-
-  it('flipping the header toggle flips data-theme AND persists to the shared store', () => {
-    const { container } = renderLanding();
-    const headerToggle = container.querySelector('.w369-nav-actions .theme-toggle') as HTMLElement;
-    act(() => {
-      fireEvent.click(within(headerToggle).getByRole('button', { name: 'فاتح' }));
-    });
-    // useThemeSync (mounted by the page) applies the resolved theme…
+  it('useThemeSync still runs on /: the shared store stays the ONE theme state', () => {
+    useThemeStore.setState({ mode: 'light' });
+    renderLanding();
+    // the store's choice still lands on <html> — no second theme state
+    // anywhere, the same ulara-theme store the shell reads.
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-    // …and the SHARED store carries the choice (no second theme state
-    // anywhere — this is the same ulara-theme store the shell reads).
     expect(useThemeStore.getState().mode).toBe('light');
-    // The persist layer wrote the serialized state to ITS storage
-    // surface (the store captured the polyfill at import time — read
-    // it through the store's own persist API, not window.localStorage,
-    // which the global setup re-installs per test).
-    const storage = useThemeStore.persist.getOptions().storage;
-    const raw = storage ? storage.getItem('ulara-theme') : null;
-    // (the persist surface may hand back the serialized string or its
-    // parsed shape — both carry the mode choice)
-    expect(JSON.stringify(raw)).toContain('"mode":"light"');
-    // flip back through the same control — dark round-trips too
+  });
+
+  it('flipping the STORE flips data-theme on the landing without any landing-local control', () => {
+    renderLanding();
     act(() => {
-      fireEvent.click(within(headerToggle).getByRole('button', { name: 'داكن' }));
+      useThemeStore.setState({ mode: 'light', modeUpdatedAt: 0 });
+    });
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    act(() => {
+      useThemeStore.setState({ mode: 'dark', modeUpdatedAt: 0 });
     });
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    expect(useThemeStore.getState().mode).toBe('dark');
-  });
-
-  it('the mobile theme row does NOT close the menu (stopPropagation contract)', () => {
-    const { container } = renderLanding();
-    fireEvent.click(screen.getByRole('button', { name: 'فتح القائمة' }));
-    const row = container.querySelector('.w369-mobile-theme') as HTMLElement;
-    act(() => {
-      fireEvent.click(within(row).getByRole('button', { name: 'فاتح' }));
-    });
-    // the menu's own click-to-close contract must not eat a theme flip —
-    // the visitor may want to try both looks before navigating.
-    expect(container.querySelector('.w369-mobile-menu')).not.toBeNull();
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    // the landing never grew its own toggle to do this
+    expect(document.querySelector('.theme-toggle')).toBeNull();
   });
 });
 

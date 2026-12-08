@@ -12,13 +12,23 @@
  *
  * Keep this table and story.ts in step: `index` is the story beat index, in
  * RTL reading order. Tone names are plate tones; scenes are drawn in
- * BeatPlate (T2) and PrintmakingBackdrop (T0).
+ * BeatPlate (T2) and PrintmakingBackdrop (T0), which also read each row's
+ * `figure`/`pose` to carve the beat's own body language.
  */
 import type { CharacterKind } from '../engine/geometry';
 
 export type BeatArchetype = 'opening' | 'threshold' | 'desk' | 'field' | 'thread' | 'map' | 'plate' | 'board' | 'door';
 export type BeatTone = 'paper' | 'ink' | 'crimson' | 'gold' | 'split';
 export type BeatFigure = CharacterKind | 'none';
+/**
+ * the figure's pose on the plate — every beat owns one, so no two beats print
+ * the same body language. The bust poses are read by `Portrait`, the map poses
+ * by `Walker`, and `gather` composes a seated group with three sub-poses.
+ */
+export type BeatPose = 'upright' | 'bowed' | 'weary' | 'lean' | 'reach' | 'raise' | 'mark' | 'open' | 'study' | 'stride' | 'summit' | 'arrive' | 'gather';
+const POSES: readonly BeatPose[] = ['upright', 'bowed', 'weary', 'lean', 'reach', 'raise', 'mark', 'open', 'study', 'stride', 'summit', 'arrive', 'gather'];
+/** the act-IV spread this beat prints (the collection page's structure) */
+export type BeatLayout = 'wide' | 'tall' | 'strip';
 
 export interface BeatArt {
   readonly index: number;
@@ -27,43 +37,47 @@ export interface BeatArt {
   readonly archetype: BeatArchetype;
   readonly tone: BeatTone;
   readonly figure: BeatFigure;
+  /** the figure's pose — read by the plate's Portrait/Walker primitives */
+  readonly pose: BeatPose;
   /** the monumental word cropped by the frame (unique per beat) */
   readonly ghost: string;
   /** the act band this beat sits in, for the plate's edge treatment */
   readonly band: 'none' | 'thread' | 'map' | 'plates' | 'board' | 'door';
+  /** act IV only: which of the three collection spreads this beat prints */
+  readonly layout: BeatLayout;
 }
 
 export const BEAT_ART: readonly BeatArt[] = [
   // ── Act 0 · الانطلاق ────────────────────────────────────────────────
-  { index: 0, mode: 'ink-drop', archetype: 'opening', tone: 'paper', figure: 'none', ghost: 'أُلارا', band: 'none' },
-  { index: 1, mode: 'threshold-door', archetype: 'threshold', tone: 'paper', figure: 'student', ghost: 'العتبة', band: 'none' },
+  { index: 0, mode: 'ink-drop', archetype: 'opening', tone: 'paper', figure: 'none', pose: 'upright', ghost: 'أُلارا', band: 'none', layout: 'wide' },
+  { index: 1, mode: 'threshold-door', archetype: 'threshold', tone: 'paper', figure: 'student', pose: 'upright', ghost: 'العتبة', band: 'none', layout: 'wide' },
   // ── Act I · الطاولتان ───────────────────────────────────────────────
-  { index: 2, mode: 'desk-chaos', archetype: 'desk', tone: 'split', figure: 'student', ghost: 'أوراق', band: 'none' },
-  { index: 3, mode: 'paper-mountain', archetype: 'desk', tone: 'ink', figure: 'professor', ghost: 'جبل', band: 'none' },
-  { index: 4, mode: 'date-block', archetype: 'desk', tone: 'crimson', figure: 'student', ghost: 'موعد', band: 'none' },
-  { index: 5, mode: 'lamp-scan', archetype: 'desk', tone: 'ink', figure: 'professor', ghost: 'مَن؟', band: 'none' },
-  { index: 6, mode: 'night-window', archetype: 'desk', tone: 'ink', figure: 'student', ghost: 'ليلة', band: 'none' },
-  { index: 7, mode: 'field-mantra', archetype: 'field', tone: 'crimson', figure: 'none', ghost: 'ثلاث جمل', band: 'none' },
+  { index: 2, mode: 'desk-chaos', archetype: 'desk', tone: 'split', figure: 'student', pose: 'upright', ghost: 'أوراق', band: 'none', layout: 'wide' },
+  { index: 3, mode: 'paper-mountain', archetype: 'desk', tone: 'ink', figure: 'professor', pose: 'bowed', ghost: 'جبل', band: 'none', layout: 'wide' },
+  { index: 4, mode: 'date-block', archetype: 'desk', tone: 'crimson', figure: 'student', pose: 'upright', ghost: 'موعد', band: 'none', layout: 'wide' },
+  { index: 5, mode: 'lamp-scan', archetype: 'desk', tone: 'ink', figure: 'professor', pose: 'lean', ghost: 'مَن؟', band: 'none', layout: 'wide' },
+  { index: 6, mode: 'night-window', archetype: 'desk', tone: 'ink', figure: 'student', pose: 'weary', ghost: 'ليلة', band: 'none', layout: 'wide' },
+  { index: 7, mode: 'field-mantra', archetype: 'field', tone: 'crimson', figure: 'none', pose: 'upright', ghost: 'ثلاث جمل', band: 'none', layout: 'wide' },
   // ── Act II · اختيار الخيط ───────────────────────────────────────────
-  { index: 8, mode: 'thread-student', archetype: 'thread', tone: 'paper', figure: 'student', ghost: 'خيطها', band: 'thread' },
-  { index: 9, mode: 'thread-professor', archetype: 'thread', tone: 'paper', figure: 'professor', ghost: 'خيطه', band: 'thread' },
-  { index: 10, mode: 'thread-institution', archetype: 'thread', tone: 'paper', figure: 'dean', ghost: 'الخيط', band: 'thread' },
+  { index: 8, mode: 'thread-student', archetype: 'thread', tone: 'paper', figure: 'student', pose: 'reach', ghost: 'خيطها', band: 'thread', layout: 'wide' },
+  { index: 9, mode: 'thread-professor', archetype: 'thread', tone: 'paper', figure: 'professor', pose: 'reach', ghost: 'خيطه', band: 'thread', layout: 'wide' },
+  { index: 10, mode: 'thread-institution', archetype: 'thread', tone: 'paper', figure: 'dean', pose: 'open', ghost: 'الخيط', band: 'thread', layout: 'wide' },
   // ── Act III · رسم المسار ────────────────────────────────────────────
-  { index: 11, mode: 'map-foundation', archetype: 'map', tone: 'paper', figure: 'none', ghost: 'التأسيس', band: 'map' },
-  { index: 12, mode: 'map-mastery', archetype: 'map', tone: 'ink', figure: 'none', ghost: 'التمكّن', band: 'map' },
-  { index: 13, mode: 'map-expansion', archetype: 'map', tone: 'crimson', figure: 'none', ghost: 'التوسّع', band: 'map' },
-  { index: 14, mode: 'map-completion', archetype: 'map', tone: 'gold', figure: 'none', ghost: 'الإتقان', band: 'map' },
-  { index: 15, mode: 'thread-on-desk', archetype: 'plate', tone: 'split', figure: 'professor', ghost: 'الطاولة', band: 'map' },
+  { index: 11, mode: 'map-foundation', archetype: 'map', tone: 'paper', figure: 'none', pose: 'upright', ghost: 'التأسيس', band: 'map', layout: 'wide' },
+  { index: 12, mode: 'map-mastery', archetype: 'map', tone: 'ink', figure: 'student', pose: 'study', ghost: 'التمكّن', band: 'map', layout: 'wide' },
+  { index: 13, mode: 'map-expansion', archetype: 'map', tone: 'crimson', figure: 'student', pose: 'stride', ghost: 'التوسّع', band: 'map', layout: 'wide' },
+  { index: 14, mode: 'map-completion', archetype: 'map', tone: 'gold', figure: 'student', pose: 'summit', ghost: 'الإتقان', band: 'map', layout: 'wide' },
+  { index: 15, mode: 'thread-on-desk', archetype: 'plate', tone: 'split', figure: 'professor', pose: 'open', ghost: 'الطاولة', band: 'map', layout: 'wide' },
   // ── Act IV · المجموعة ───────────────────────────────────────────────
-  { index: 16, mode: 'mastery-matrix', archetype: 'plate', tone: 'paper', figure: 'none', ghost: 'المصفوفة', band: 'plates' },
-  { index: 17, mode: 'mastery-path', archetype: 'plate', tone: 'paper', figure: 'none', ghost: 'المسار', band: 'plates' },
-  { index: 18, mode: 'flipped-lecture', archetype: 'plate', tone: 'ink', figure: 'none', ghost: 'الفصول', band: 'plates' },
-  { index: 19, mode: 'research-cycle', archetype: 'plate', tone: 'paper', figure: 'none', ghost: 'البحث', band: 'plates' },
-  { index: 20, mode: 'grading-ledger', archetype: 'plate', tone: 'paper', figure: 'professor', ghost: 'التصحيح', band: 'plates' },
-  { index: 21, mode: 'community-table', archetype: 'plate', tone: 'paper', figure: 'none', ghost: 'المجتمع', band: 'plates' },
+  { index: 16, mode: 'mastery-matrix', archetype: 'plate', tone: 'paper', figure: 'none', pose: 'upright', ghost: 'المصفوفة', band: 'plates', layout: 'tall' },
+  { index: 17, mode: 'mastery-path', archetype: 'plate', tone: 'paper', figure: 'student', pose: 'arrive', ghost: 'المسار', band: 'plates', layout: 'wide' },
+  { index: 18, mode: 'flipped-lecture', archetype: 'plate', tone: 'ink', figure: 'student', pose: 'raise', ghost: 'الفصول', band: 'plates', layout: 'strip' },
+  { index: 19, mode: 'research-cycle', archetype: 'plate', tone: 'paper', figure: 'student', pose: 'mark', ghost: 'البحث', band: 'plates', layout: 'wide' },
+  { index: 20, mode: 'grading-ledger', archetype: 'plate', tone: 'paper', figure: 'professor', pose: 'mark', ghost: 'التصحيح', band: 'plates', layout: 'tall' },
+  { index: 21, mode: 'community-table', archetype: 'plate', tone: 'paper', figure: 'student', pose: 'gather', ghost: 'المجتمع', band: 'plates', layout: 'strip' },
   // ── Act V · الباب ───────────────────────────────────────────────────
-  { index: 22, mode: 'standards-board', archetype: 'board', tone: 'paper', figure: 'dean', ghost: 'المعايير', band: 'board' },
-  { index: 23, mode: 'open-door', archetype: 'door', tone: 'crimson', figure: 'student', ghost: 'ابدأ', band: 'door' },
+  { index: 22, mode: 'standards-board', archetype: 'board', tone: 'paper', figure: 'dean', pose: 'upright', ghost: 'المعايير', band: 'board', layout: 'wide' },
+  { index: 23, mode: 'open-door', archetype: 'door', tone: 'crimson', figure: 'student', pose: 'upright', ghost: 'ابدأ', band: 'door', layout: 'wide' },
 ];
 
 export const BEAT_COUNT = BEAT_ART.length;
@@ -102,6 +116,12 @@ export function validateBeatArt(rows: readonly BeatArt[] = BEAT_ART): string[] {
   };
   unique('mode');
   unique('ghost');
+  /* the spread a beat prints must be one of the three the sheet defines */
+  for (const row of rows) {
+    if (!['wide', 'tall', 'strip'].includes(row.layout)) {
+      problems.push(`beat ${row.index} carries unknown layout "${String(row.layout)}"`);
+    }
+  }
   /* two beats may share an archetype or a tone, but never the pair AND the
      ghost — the triple is the composition's identity. */
   const triple = new Map<string, number>();
@@ -110,6 +130,10 @@ export function validateBeatArt(rows: readonly BeatArt[] = BEAT_ART): string[] {
     const prior = triple.get(key);
     if (prior !== undefined) problems.push(`composition "${key}" shared by beats ${prior} and ${row.index}`);
     else triple.set(key, row.index);
+  }
+  /* the pose must be one the plate knows how to draw */
+  for (const row of rows) {
+    if (!POSES.includes(row.pose)) problems.push(`beat ${row.index} carries unknown pose "${String(row.pose)}"`);
   }
   return problems;
 }

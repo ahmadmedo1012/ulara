@@ -108,3 +108,48 @@ Old identity archived: `stars` + `archive/stars-2026-12-07` = `30287a26`
 - Harness on the production origin: desktop 93.4 % differing / 37 clusters,
   mobile 33.9 % / 34 clusters, **all three hit targets true on both viewports**
   (register, start, auth), zero page errors, `ok: true` — desktop and mobile.
+
+---
+
+# Waves 3–6 — the lead's continuous dispatch record (2026-12-07)
+
+Branch `design/r397-integration` · every number measured on its own commit.
+
+## Landed
+- Wave 3 (`7fcd4324`): act IV as a per-chapter printed spread; F-012b-ext font
+  fallback width tuning (Amiri twins, Plex per-range size-adjust, Geist Mono
+  85.71%); capture-chapters act-IV probe. Verified: tsc 0 · unit 113 · capture
+  72 runs PASS.
+- Wave 4 (`6feab7da`, agent A): bespoke figure poses for beats
+  3/5/6/8–10/12–15/17–21 + Walker glyph + per-beat TEXTURES; validateBeatArt
+  strengthened (rejects unknown poses). 33/33 · capture PASS.
+- W4 brand (`c2919bf4`, agent B): maskable twins, engraved icon set, OG card
+  fixed (the grey disc bug), email lockup re-inked. 45/45 + 87/87.
+- Mail+docs (`bbbd0d83`/`bd1ea4e8`, agent D): gold rule was crimson, AA footer
+  link, DESIGN.md/design-system.md reconciled to tokens canon. 77 tests.
+- Shell+primitives (`326e2986`, agent C continuation): sidebar/dock/palette/
+  cards re-seated on the printmaking identity (no soft shadows, ink grammar);
+  r397-identity.css. Gates 5×PASS · r305+r319 e2e 39/39.
+- Wave 5 (`c25efaa2`, agent E): dark landing re-seated on the night canon —
+  every seat tabled with measured contrast; axe 0 dark at 1440/390.
+- Lead close-out (`e27d4cfb`): stylelint ratchet restored to baseline BY FIX
+  (dedupes + the experience sheet's local z ladder in the token source);
+  type-gate stripper keeps the documented allow markers; r183 bundle pin and
+  r177 LICENSE pin reconciled to the owner-authorized changes; copy-lint 0.
+  Full battery: 268 files / 3150 tests PASS.
+- CI harness repairs: freeze-belt font warm-up (`c546808a`); degrade test
+  enforces its no-2D premise (`c230c48e`); logo-gate sanctions the
+  editorial-brand importer + e2e CI plumbing 90s/retries-2 (`19789f0f`).
+
+## Measured state
+- P5 battery (agent G, `de7e04ed`): e2e 228 passed / 0 failed-after-retries /
+  42 env-skips over 270 runs; flake census exactly 1 (the documented
+  SwiftShader freeze residual). LH desktop 1.00×4; mobile CLS 0.141 (data).
+- COVERAGE: 158 routed paths, 52 materialized rows, 106 dynamic routes without
+  rows (0 stale rows) — wave-7 dispatch material.
+- Open art queue (FINDINGS): F-4 (agent F running), F-15, F-23 residuals
+  (agent F running), F-mob-header-clip/hold-collision/copy-duplicate (T0
+  mobile, unassigned), Lighthouse mobile CLS 0.141 investigation.
+- CI: e2e+gates were red on this branch before this session; the measured
+  causes are fixed in c230c48e/19789f0f — the next CI run on the branch is
+  the verification.

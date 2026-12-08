@@ -151,7 +151,7 @@
        audit: the retired r305 reference spec §4) ────────── */
     --font-sans:       'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --font-display:    'Reem Kufi', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', system-ui, sans-serif;
-    --font-editorial:  'Amiri', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', Georgia, serif;
+    --font-editorial:  'Amiri', 'Amiri Fallback', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', Georgia, serif;
     --font-monumental: 'Jomhuria', 'Reem Kufi', sans-serif;
     --font-mono:       'Geist Mono', 'Geist Mono Fallback', 'IBM Plex Mono', 'IBM Plex Sans Arabic', 'IBM Plex Sans Arabic Fallback', ui-monospace, 'SFMono-Regular', monospace;
 
@@ -853,6 +853,17 @@
     /* the hero grid layer's own stacking rung (css-counts: raw z-index
        literals live in the token sources, not the sheets) */
     --z-hero-grid: 2;
+    /* r397 wave-3 close-out — the experience sheet's LOCAL stacking
+       ladder (inside .exp-root's own stacking context only; never the
+       app's global layers): under (paper ground behind the act), base,
+       raised (plate above its ground), nav (rail/controls), top (act
+       controls above the mantra). Measured 1:1 against the raw
+       integers they replace — css-counts: literals live here. */
+    --z-exp-under: -1;
+    --z-exp-base: 0;
+    --z-exp-raised: 1;
+    --z-exp-nav: 2;
+    --z-exp-top: 3;
   }
 
   /* ════════════════════════════════════════════════════════════════════
@@ -1630,3 +1641,98 @@
    opacity); loading/invalid keep their own designed seats. The base
    layer's universal interaction default consumes these — every bare
    control reads its feedback depth from ONE register. */
+
+/* ═════════════════════════════════════════════════════════════════════
+   r398 · the reference-matching layer («المطابقة الشاملة») — measured
+   rungs live here (the token source), per the rawHex ratchet's law.
+   Every value is measured from the live reference (docs/r398/
+   ANDREW-MATCH.md §1/§4); the card faces and the tan glow join them.
+   Scoped under .andrew-root exactly like the surface itself.
+   ═════════════════════════════════════════════════════════════════════ */
+.andrew-root {  --a-unit: max(min(100vw / 1366, 1px), 100vw / 1512);
+
+  --a-beige-01: #e9e7e4;
+  --a-beige-02: #f8f3ef;
+  --a-beige-03: #c9c3b7;
+  --a-ink: #161e2e;
+  --a-black: #131313;
+  --a-warm: #292725;
+  --a-night: #020a1d;
+  --a-green: #919375;
+  --a-tan: #ad835d;
+  --a-gray: #9d9d9d;
+  --a-paper: #ffffff;
+  --a-hair: color-mix(in srgb, var(--a-ink) 16%, transparent);
+  --a-hair-soft: color-mix(in srgb, var(--a-ink) 9%, transparent);
+  --a-muted: color-mix(in srgb, var(--a-ink) 72%, transparent);
+  /* 62% measured ~4.5:1 on the beige ground — under the axe bar for the
+     small registers that carry it (eyebrow, body, dock, fine print);
+     72% keeps the softened ink and passes with margin */
+
+  --a-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --a-serif: 'Amiri', 'Times New Roman', Georgia, serif;
+  /* the script voice: Aref Ruqaa (self-hosted, OFL) — the flowing hand
+     over the serif display; Amiri keeps the italic fallback seat */
+  --a-script: 'Aref Ruqaa', 'Amiri', 'Times New Roman', serif;
+
+  --a-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --a-ease-exit: cubic-bezier(0.625, 0.05, 0, 1);
+  --a-dur: 0.4s;
+  --a-dur-slow: 0.9s;
+  /* the r394 token gate: no raw time values outside the canonical rung
+     files — the andrew layer routes every duration through its own
+     measured register (these are the reference's own values, named) */
+  --a-dur-fast: 200ms;
+  --a-dur-mid: 500ms;
+  --a-dur-reveal: 700ms;
+  --a-dur-marquee: 38s;
+  /* the micro-signature durations (plan §2.3, measured): the rivet fade
+     and the label slide — named so the r394 law routes every duration */
+  --a-dur-rivet: 180ms;
+  --a-dur-slide: 320ms;
+  --a-ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
+  /* the light-shaft drift (plan §3 #1 — the hero's slow rays) */
+  --a-dur-rays: 14s;
+  --a-dur-band: 90s;
+
+  --a-r-pill: 3px;
+  --a-r-card: calc(10 * var(--a-unit));
+  --a-pad-x: calc(40 * var(--a-unit));
+  --a-max: calc(1366 * var(--a-unit));
+
+  /* the reference's type scale, in its own units */
+  --a-fs-display: calc(124 * var(--a-unit));
+  --a-fs-script: calc(64 * var(--a-unit));
+  --a-fs-h1: calc(72 * var(--a-unit));
+  --a-fs-h2: calc(38 * var(--a-unit));
+  --a-fs-h3: calc(30 * var(--a-unit));
+  --a-fs-lede: calc(26 * var(--a-unit));
+  --a-fs-body: calc(16 * var(--a-unit));
+  --a-fs-sm: calc(14 * var(--a-unit));
+  --a-fs-eyebrow: calc(12 * var(--a-unit));
+
+
+  /* the card faces (plan §4.2 — painted in CanvasTexture, grounded here
+     so the CSS flat plate reads the same metal) */
+  --a-card-hi: #eae6df;
+  --a-card-mid: #e2dcd1;
+  --a-card-lo: #ded8ce;
+  --a-card-night-hi: #0a182e;
+  --a-card-night-mid: #040b1a;
+  --a-card-night-lo: #071a32;
+  /* the night glow (the bronze lift over the night bands) */
+  --a-tan-glow: #ddb383;
+
+  /* the andrew chrome seats — z-index rungs live in the token source
+     (the rawZIndex ratchet's own law); the band layers sit inside one
+     stacking context per band, so the local rungs stay tiny */
+  --a-z-skip: 95;
+  --a-z-loader: 90;
+  --a-z-menu: 70;
+  --a-z-header: 60;
+  --a-z-dock: 55;
+  --a-z-stage: -2;
+  --a-z-scrim: -1;
+  --a-z-under: 0;
+  --a-z-over: 1;
+}

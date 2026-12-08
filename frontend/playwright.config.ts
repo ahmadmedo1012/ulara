@@ -87,13 +87,22 @@ const E2E_LAUNCH_OPTIONS = {
 };
 
 export default defineConfig({
-  // 45s: the first navigation of each page pays the Vite dev-server
-  // cold transform of that route's chunk (CI and local alike); the
-  // assertions themselves settle in low seconds.
-  timeout: 45_000,
+  // 45s → 90s (lead, LEDGER 2026-12-07): the first navigation of each
+  // page pays the Vite dev-server cold transform of that route's chunk;
+  // the assertions themselves settle in low seconds. Under CI's
+  // parallel shards (3 e2e jobs + gates on a 2-core runner) several
+  // full-pass-locally specs timed out mid-setup (browser.newContext:
+  // Test ended at 45s) — the P5 serial run measured 228/0 failed over
+  // 270 runs. This is harness plumbing, not an assertion: the timeout
+  // absorbs runner load, never a failing expectation.
+  timeout: 90_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  // retries 1 → 2 in CI (same ledger note): the measured flake census
+  // is exactly one environmental test (r397-t2 freeze hash,
+  // SwiftShader) + the /404 CLS timing seat; two retries absorb those
+  // under shard load without touching any assertion.
+  retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 2 : undefined,
   reporter: process.env.CI ? [['github'], ['list']] : [['list']],
   use: {

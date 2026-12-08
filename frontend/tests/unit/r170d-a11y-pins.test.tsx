@@ -164,39 +164,30 @@ function renderLanding() {
   );
 }
 
-describe('r170d → r188 — landing burger keyboard contract (Escape + aria-expanded)', () => {
-  it('Enter opens, aria-expanded=true; Escape closes, aria-expanded=false and focus returns to the burger', () => {
-    // r188: the megamenu retired with the Orbit-Ink world; the mobile
-    // burger carries the same keyboard contract (F2-5, unchanged).
+describe('r170d → r188 → r398 — landing MENU keyboard contract (Escape + aria-expanded)', () => {
+  it('opens with aria-expanded=true, carries the five section doors, Escape closes, aria-expanded=false and focus returns to the opener', () => {
+    // r188 retired the megamenu; r369 carried the contract on the mobile
+    // burger; r398 wave 4 carries it on the MENU sheet (sections-only —
+    // the auth doors stay in the header pills, see landing-funnel).
     renderLanding();
-    const trigger = screen.getByRole('button', { name: 'فتح القائمة' });
+    const trigger = screen.getByRole('button', { name: 'القائمة' });
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.click(trigger);
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
 
-    // the menu's four section anchors + theme row + both funnel buttons
-    const menu = document.querySelector('.w369-mobile-menu') as HTMLElement;
+    // the sheet's five section doors — the destinations are the contract
+    const menu = document.querySelector('.andrew-menu') as HTMLElement;
     expect(menu).not.toBeNull();
     const items = within(menu).getAllByRole('link');
-    expect(items.length).toBeGreaterThanOrEqual(6);
-    // R313 override (WP-A1 · D7): the nav re-composed with the 9-section
-    // structure — «الفصول» is now «الرحلة» (the pinned map section), and
-    // «ما يعمل اليوم» routes to /capabilities (the ledger sub-page).
-    // R331 register: the flat real-route seat register + the ledger row.
-    // r369 re-pin: the public register moved to the story seats + the real
-    // destinations. The DESTINATIONS are the contract (the labels are copy).
-    // r374 re-voice: «الحكاية/المستويات» → «المنهج / مسار الإتقان» — the
-    // section names a university would use, not a story ladder.
-    for (const name of ['المنهج', 'مسار الإتقان', 'الأدوار', 'الكليات', 'الحرم الجامعي', 'المسابقات', 'التطبيق']) {
+    expect(items).toHaveLength(5);
+    for (const name of ['البداية', 'الحياة الجامعية', 'الخطوات', 'الباقات', 'الأسئلة']) {
       expect(items.some((a) => (a.textContent || '').includes(name))).toBe(true);
     }
-    const hrefs = items.map((a) => a.getAttribute('href'));
-    for (const route of ['/colleges', '/campus', '/competitions', '/capabilities']) {
-      expect(hrefs).toContain(route);
-    }
+    // zero auth doors inside the sheet — the funnel never moves
+    expect(within(menu).queryByRole('link', { name: /تسجيل الدخول|ابدأ/ })).toBeNull();
 
-    // focus is inside the menu, Escape fires there
+    // focus is inside the sheet, Escape fires there
     const firstItem = items[0] as HTMLAnchorElement;
     expect(firstItem).toBeDefined();
     firstItem.focus();
@@ -204,7 +195,7 @@ describe('r170d → r188 — landing burger keyboard contract (Escape + aria-exp
     fireEvent.keyDown(menu, { key: 'Escape' });
 
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    // the handler refocuses the burger — the keyboard user is never
+    // the handler refocuses the opener — the keyboard user is never
     // stranded inside a closed menu.
     expect(document.activeElement).toBe(trigger);
   });

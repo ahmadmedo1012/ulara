@@ -47,6 +47,15 @@ describe('ExperienceShell degradation', () => {
 
   it('a context with no WebGL2 and no 2D still renders the static plate (T0)', async () => {
     stubMatchMedia(false);
+    /* r397 harness repair (lead, LEDGER): this test's premise is "no
+       WebGL2 AND no 2D" — but it relied on jsdom lacking a canvas
+       implementation. jsdom 31 rides @napi-rs/canvas's prebuilt
+       binaries: where they install (CI's linux-x64), getContext('2d')
+       returns a REAL context, the T1 engine legitimately starts, and
+       the shell correctly stays T1 — the test was asserting its own
+       environment, not the shell's degrade contract. The premise is
+       now enforced by stub, exactly as the test name says. */
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     const { container } = render(
       <MemoryRouter>
         <ExperienceShell onExitToDocument={() => undefined} />

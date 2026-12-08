@@ -64,6 +64,23 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
   const [act, setAct] = useState<ExperienceAct>(0);
   const [chapter, setChapter] = useState(0);
   const [booting, setBooting] = useState(true);
+  /* CLS (F-mob-cls): the tier detector can downgrade T2 → T1 → T0 after the
+     live monitor has weighed real frames — measured on a software-GL 390
+     load: the reveal printed the T2 seat for ~105 ms, then the whole T0
+     column re-seated under the visitor (CLS +0.46, the mobile-CLS family).
+     The loader therefore holds until the tier has been QUIET — T0 (which
+     can never upgrade) or a full quiet window with no flip. */
+  const TIER_QUIET_MS = 1200;
+  const [tierSettled, setTierSettled] = useState(() => tier === 'T0');
+  useEffect(() => {
+    if (tierSettled) return undefined;
+    if (tier === 'T0') {
+      setTierSettled(true);
+      return undefined;
+    }
+    const id = window.setTimeout(() => setTierSettled(true), TIER_QUIET_MS);
+    return () => window.clearTimeout(id);
+  }, [tier, tierSettled]);
   const [act1Settled, setAct1Settled] = useState(false);
   const [role, setRole] = useState<ExperienceRole>(() => {
     try {
@@ -382,9 +399,9 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       setSealedStations(new Set(STATIONS.slice(0, sealedCount).map((st) => st.index)));
       setDrawnPoints(STATIONS.slice(0, sealedCount).map((st) => ({ x: st.x, y: st.y, pressure: 0.6 })));
     }
-    /* the collection plates stay closed on arrival: the reader opens one.
-       (Pre-opening the beat's own plate made every act-IV chapter look the
-       same and broke the plate's toggle contract.) */
+    /* the spread prints this beat's own lead plate; a choice made on an
+       earlier chapter must not follow the reader into this one */
+    if (beat.act === 4) setActivePlate(null);
   }, [chapter]);
 
   const goToChapter = useCallback((index: number) => {
@@ -618,7 +635,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
       </div>
 
       {/* Phase 3 chrome — LoaderView, HeaderMenu RTL, EngravedScrollbar */}
-      {booting && <LoaderView onDone={finishBoot} />}
+      {booting && <LoaderView onDone={finishBoot} hold={!tierSettled} />}
       <EngravedScrollbar progress={(chapter + 1) / CHAPTERS.length} sceneLuma={isDark ? 0.12 : 0.92} />
       <HeaderMenu
         audioOn={audioOn}
@@ -871,7 +888,9 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
                           d={seal.outer}
                           fill={sealed ? 'var(--gold)' : 'var(--surface)'}
                           fillOpacity={sealed ? 0.24 : 0.9}
-                          stroke={sealed ? 'var(--gold)' : 'var(--accent)'}
+                          /* gold stations on the paper ground — the map's own
+                             print grammar; the drawn thread stays crimson */
+                          stroke="var(--gold)"
                           strokeWidth={focused ? 3 : 1.8}
                         />
                         <path d={seal.inner} fill="none" stroke={sealed ? 'var(--gold-ink)' : 'var(--text-muted)'} strokeWidth="1.2" />
@@ -933,7 +952,7 @@ export default function ExperienceShell({ onExitToDocument }: ExperienceShellPro
         {/* ACT IV — the collection: real mini-demos are the artwork */}
         {act === 4 && (
           <section className="exp-act exp-act-4" aria-label={CHAPTERS[chapter]!.title}>
-            <CollectionDemos activePlate={activePlate} onSelectPlate={setActivePlate} />
+            <CollectionDemos chapter={chapter} activePlate={activePlate} onSelectPlate={setActivePlate} />
 
             <div className="exp-act-controls">
               <button type="button" className="exp-btn-primary" onClick={advance}>

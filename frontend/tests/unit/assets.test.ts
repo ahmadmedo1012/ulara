@@ -44,7 +44,8 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     const urls = [...css.matchAll(/url\('?(\/fonts\/[^)']+\.woff2)'?\)/g)].map((m) => m[1]!);
     // r397 — 22 faces: Jomhuria 400 (2) + Reem Kufi 500/600/700 (6)
     // + Amiri 400/700 (4) + IBM Plex Sans Arabic 400-700 (8) + Geist Mono 400/500 (2)
-    expect(urls.length).toBe(22);
+    // r398 — +4: Aref Ruqaa 400/700 (4, the script voice — arabic + latin)
+    expect(urls.length).toBe(26);
     for (const u of urls) {
       const file = path.join(root, 'public', u.replace(/^\//, ''));
       expect(existsSync(file), `${u} missing from public/fonts`).toBe(true);
@@ -56,8 +57,11 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     const faces = css.match(/@font-face\s*\{/g)?.length ?? 0;
     // r397 — 23 faces: Jomhuria 400 (2) + Reem Kufi 500/600/700 (6)
     // + Amiri 400/700 (4) + IBM Plex Sans Arabic 400-700 (8) + Geist Mono 400/500 (2)
-    // + the F-012b metric-matched fallbacks (2, local() only: Plex + Geist).
-    expect(faces).toBe(24);
+    // + the F-012b metric-matched fallbacks (2, local() only: Plex + Geist)
+    // + the F-012b-ext Amiri twins (4, local() only, per weight × range)
+    // + the F-012b-ext2 Plex range split (1 more local() face).
+    // r398 — +4 swap faces: Aref Ruqaa 400/700 arabic+latin (the script voice).
+    expect(faces).toBe(33);
     // r397 F-012 (deliberate contract update, LEDGER): the CLS-critical
     // display families (Jomhuria + Reem Kufi — 8 subset blocks) ride
     // font-display: optional (guaranteed-no-shift; measured /help 0.117→0,
@@ -66,9 +70,11 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     // kept: every face declares a policy — none left on the UA default.
     // F-012b (deliberate, LEDGER): the +1 swap face is the local
     // metric-matched fallback (no url — the woff2 census above stays 22).
+    // F-012b-ext (deliberate, LEDGER): +4 swap faces = the Amiri twins
+    // (local() only, per weight × range).
     expect(css.match(/font-display:\s*(?:swap|optional)/g)?.length).toBe(faces);
     expect(css.match(/font-display:\s*optional/g)?.length).toBe(8); // Jomhuria 2 + Reem Kufi 6
-    expect(css.match(/font-display:\s*swap/g)?.length).toBe(16);    // Amiri 4 + IBM Plex 8 + Geist 2 + F-012b fallbacks
+    expect(css.match(/font-display:\s*swap/g)?.length).toBe(25);    // Amiri 4 + IBM Plex 8 + Geist 2 + F-012b fallbacks 3 + Amiri twins 4 + Aref Ruqaa 4
   });
 
   it('fonts.css is imported before tokens.css in main.tsx', () => {

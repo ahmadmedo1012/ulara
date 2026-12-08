@@ -37,7 +37,16 @@ import path from 'node:path';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STYLES = path.join(HERE, '..', '..', 'src', 'styles');
-const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '');
+/* r397 harness repair (lead, wave-3 close-out, LEDGER): the census's
+ * own comment stripper also deleted the `type-gate: allow` markers —
+ * the gate's documented reviewed-literal mechanism was dead code (a
+ * marker could never survive into `body`). The stripper now keeps the
+ * marker TEXT while still dropping every other comment, so reviewed
+ * literals are allowed exactly as documented and nothing else leaks.
+ * Assertions untouched. */
+const strip = (s: string) =>
+  s.replace(/\/\*([\s\S]*?)\*\//g, (_m, inner: string) =>
+    /type-gate:\s*allow/.test(inner) ? ` /* ${inner} */ ` : ' ');
 
 /* ── the ONE ladder (§R324) ────────────────────────────────────────── */
 

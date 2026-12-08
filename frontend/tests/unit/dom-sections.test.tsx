@@ -1,19 +1,27 @@
 /**
- * Plan §5 DOM funnel — the five named surfaces, proven on the rendered page.
+ * Plan §5 DOM funnel — the five named surfaces, proven on the rendered DOM.
  *
- * The plan names ProductsUI, TasteUI, CollectionUI, RetailUI and FooterUI and
- * gives each one copy, counts and links. This file asserts against the DOM:
- * the surface marker, the plan's own words, the counts (3 problems, 20
- * stations, 4 tracks, the directory), the links, and the order the journey
- * lands in. FooterUI is the r369 Footer, which already carries the #5 pair;
- * its channels row is the plan's app/contact doors on Perlin plates.
+ * r398 wave 4 retired the r369 composition from the PUBLIC route (`/`
+ * now mounts the andrew.grammar surface — its funnel contract lives in
+ * tests/unit/landing-funnel.test.tsx), so these pins ride the band
+ * components DIRECTLY instead of the page. The components stay on disk
+ * (the r369 cleanup batch owns their deletion); the plan's copy, counts
+ * and links assertions below are the same ones — nothing was deleted or
+ * relaxed.
+ *
+ * The plan names ProductsUI, TasteUI, CollectionUI, RetailUI and FooterUI
+ * and gives each one copy, counts and links. FooterUI is the r369
+ * Footer, which already carries the #5 pair; its channels row is the
+ * plan's app/contact doors on Perlin plates.
  */
 import { describe, expect, it, beforeAll } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 
-import LandingPage from '../../src/pages/LandingPage';
+import { CollectionUI, ProductsUI, RetailUI, TasteUI } from '../../src/components/landing/sections';
+import { Footer } from '../../src/components/landing/r369';
 import { CHAPTERS, t2SceneForAct } from '../../src/components/landing/experience/chapters';
 
 beforeAll(() => {
@@ -31,22 +39,36 @@ beforeAll(() => {
   }
 });
 
-function renderLanding() {
+const YEAR = new Date().getFullYear();
+
+function renderUI(ui: ReactNode) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
-        <LandingPage />
-      </MemoryRouter>
+      <MemoryRouter>{ui}</MemoryRouter>
     </QueryClientProvider>,
+  );
+}
+
+/* the journey in the plan's own order — the order pin's subject since
+ * the page no longer composes these bands itself */
+function renderJourney() {
+  return renderUI(
+    <main>
+      <ProductsUI />
+      <TasteUI />
+      <CollectionUI />
+      <RetailUI />
+      <Footer year={YEAR} />
+    </main>,
   );
 }
 
 describe('plan §5 DOM funnel — the five named surfaces', () => {
   it('renders ProductsUI: the three plan problems → three plan solutions', () => {
-    const { container } = renderLanding();
+    const { container } = renderUI(<ProductsUI />);
     const section = container.querySelector<HTMLElement>('[data-surface="ProductsUI"]');
     expect(section).not.toBeNull();
     expect(section?.querySelector('#products-title')?.textContent).toContain('ثلاث مشكلات');
@@ -67,7 +89,7 @@ describe('plan §5 DOM funnel — the five named surfaces', () => {
   });
 
   it('renders TasteUI: the crimson strip, the plan title, and all 20 live stations', () => {
-    const { container } = renderLanding();
+    const { container } = renderUI(<TasteUI />);
     const section = container.querySelector<HTMLElement>('[data-surface="TasteUI"]');
     expect(section).not.toBeNull();
     expect(section?.querySelector('#taste-title')?.textContent).toBe('منصّة تعليمية تقنية مستقلّة');
@@ -92,7 +114,7 @@ describe('plan §5 DOM funnel — the five named surfaces', () => {
   });
 
   it('renders CollectionUI: four tracks with their literal colours and demo doors', () => {
-    const { container } = renderLanding();
+    const { container } = renderUI(<CollectionUI />);
     const section = container.querySelector<HTMLElement>('[data-surface="CollectionUI"]');
     expect(section).not.toBeNull();
     expect(section?.id).toBe('roles');
@@ -119,7 +141,7 @@ describe('plan §5 DOM funnel — the five named surfaces', () => {
   });
 
   it('renders RetailUI: the «القدرات» directory and the canonical route list', () => {
-    const { container } = renderLanding();
+    const { container } = renderUI(<RetailUI />);
     const section = container.querySelector<HTMLElement>('[data-surface="RetailUI"]');
     expect(section).not.toBeNull();
     expect(section?.querySelector('#retail-title')?.textContent).toBe('القدرات');
@@ -135,7 +157,7 @@ describe('plan §5 DOM funnel — the five named surfaces', () => {
   });
 
   it('renders FooterUI: the dark footer, its #5 pair, and the Perlin channel plates', () => {
-    const { container } = renderLanding();
+    const { container } = renderUI(<Footer year={YEAR} />);
     const footer = container.querySelector<HTMLElement>('[data-surface="FooterUI"]');
     expect(footer?.tagName).toBe('FOOTER');
     expect(footer?.querySelector('.w369-footer-cta a[href="/auth/register"]')?.textContent)
@@ -152,7 +174,7 @@ describe('plan §5 DOM funnel — the five named surfaces', () => {
   });
 
   it('lands in the plan order and keeps one DOM per surface (no duplicate band)', () => {
-    const { container } = renderLanding();
+    const { container } = renderJourney();
     const order = ['ProductsUI', 'TasteUI', 'CollectionUI', 'RetailUI', 'FooterUI'].map((name) =>
       container.querySelector(`[data-surface="${name}"]`),
     );

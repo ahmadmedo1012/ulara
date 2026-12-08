@@ -1,0 +1,220 @@
+/* ═══════════════════════════════════════════════════════════════════
+   R398 · footer — the dark closing band (grammar §2 (10)): a giant
+   wordmark, two link columns, the CTA pair, the identity statement and
+   the legal row, all on `--a-night` at the white 60/18/8% layer
+   ladder. Measured values reused: the serif wordmark register, the
+   3px pills, hairline separators, and the 140-unit band rhythm.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.andrew-footer {
+  position: relative;
+  overflow: hidden;
+  /* the fairway ground (plan §3 #12): the green lawn sits under the
+     navy wash layers added at the end of this sheet. V6.2: the live
+     footer is a 1,283px close — the top frame carries only the mark,
+     the line and the pair, the columns enter below the fold */
+  background: var(--a-green);
+  padding-block: calc(180 * var(--a-unit)) calc(72 * var(--a-unit));
+}
+
+/* ── the fairway opener (V6, the reference's literal register): an
+   ivory editorial line + the CTA pair right on the photo. The head
+   rides the paper ladder at 46u — large-text safe (≥3:1) on the
+   olive ground the axe chain sees. */
+.andrew-footer-open {
+  display: grid;
+  justify-items: center;
+  gap: calc(28 * var(--a-unit));
+  max-inline-size: calc(760 * var(--a-unit));
+  margin-inline: auto;
+  margin-block-end: calc(150 * var(--a-unit));
+  text-align: center;
+}
+
+.andrew-root .andrew-footer-head {
+  font-family: var(--a-serif);
+  font-size: calc(46 * var(--a-unit));
+  line-height: 1.2;
+  font-weight: 400;
+  color: var(--a-paper);
+  margin: 0;
+}
+
+/* the giant wordmark the reference closes with — V6.2: the live
+   FooterSection_wordmark measures ~300px tall at 1440 (their «Life Well
+   Played» close) — the mark rides the same register at 220u, opening
+   the footer above the editorial line
+   (.andrew-root prefix: the element reset on `p` outranks a bare class) */
+.andrew-root .andrew-footer-mark {
+  font-family: var(--a-serif);
+  font-size: calc(220 * var(--a-unit));
+  line-height: 1;
+  color: var(--a-paper);
+  margin-block: 0 calc(64 * var(--a-unit));
+}
+
+.andrew-footer-mark i {
+  font-style: normal;
+  font-size: calc(0.8 * 220 * var(--a-unit));
+  transform: rotate(-6deg);
+  display: inline-block;
+  color: var(--a-green);
+}
+
+.andrew-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+  gap: calc(48 * var(--a-unit));
+  padding-block: calc(48 * var(--a-unit));
+  border-block: 1px solid var(--a-hair-soft);
+}
+
+.andrew-footer-brand {
+  display: grid;
+  gap: calc(20 * var(--a-unit));
+  align-content: start;
+}
+
+.andrew-footer-note {
+  font-size: calc(14 * var(--a-unit));
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--a-paper) 72%, transparent);
+  max-inline-size: calc(460 * var(--a-unit));
+}
+
+.andrew-footer-cta {
+  display: flex;
+  gap: calc(10 * var(--a-unit));
+  flex-wrap: wrap;
+}
+
+.andrew-footer-col {
+  display: grid;
+  gap: calc(14 * var(--a-unit));
+  align-content: start;
+}
+
+.andrew-footer-title {
+  font-size: var(--a-fs-eyebrow);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--a-paper) 62%, transparent);
+}
+
+.andrew-footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(12 * var(--a-unit));
+}
+
+.andrew-footer-col a {
+  font-size: calc(15 * var(--a-unit));
+  color: color-mix(in srgb, var(--a-paper) 78%, transparent);
+  transition: color var(--a-dur) var(--a-ease);
+}
+
+.andrew-footer-col a:hover,
+.andrew-footer-col a:focus-visible {
+  color: var(--a-paper);
+}
+
+/* ── the legal row ────────────────────────────────────────────────── */
+.andrew-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(16 * var(--a-unit));
+  padding-block-start: calc(40 * var(--a-unit));
+  font-size: calc(13 * var(--a-unit));
+  color: color-mix(in srgb, var(--a-paper) 60%, transparent);
+}
+
+.andrew-footer-legal ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(18 * var(--a-unit));
+  row-gap: calc(8 * var(--a-unit));
+}
+
+.andrew-footer-legal a {
+  color: color-mix(in srgb, var(--a-paper) 62%, transparent);
+  transition: color var(--a-dur) var(--a-ease);
+}
+
+.andrew-footer-legal a:hover,
+.andrew-footer-legal a:focus-visible {
+  color: var(--a-paper);
+}
+
+/* ── phone: columns stack, the wordmark scales down ───────────────── */
+@media (max-width: 900px) {
+  .andrew-footer-mark {
+    font-size: calc(120 * var(--a-unit));
+    margin-block: 0 calc(40 * var(--a-unit));
+  }
+
+  .andrew-footer-open {
+    margin-block-end: calc(56 * var(--a-unit));
+  }
+
+  .andrew-root .andrew-footer-head {
+    font-size: calc(32 * var(--a-unit));
+  }
+
+  .andrew-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(36 * var(--a-unit));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   r398 · the fairway close (plan §3 #12) — V5 (live ground map): the
+   live reference closes on a BRIGHT daylight fairway with the ivory
+   ladder on top (links white 15px, the mark ivory). The wash drops
+   from the old 42/66/88% night layers to a light seat that keeps the
+   legal row readable while the lawn reads green, not moody.
+   The band's own ground lives on the base rule at the top of the file.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* the lawn photo, blended toward the fairway green */
+.andrew-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--a-z-under);
+  background-image: url('/experience/media/footer-lawn-wide.webp');
+  background-size: cover;
+  background-position: center 30%;
+  opacity: 0.9;
+}
+
+/* the wash: a light seat — the ivory ladder keeps its contrast, the
+   lawn keeps its daylight (the reference's own measured register) */
+.andrew-footer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--a-z-under);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--a-night) 10%, transparent) 0%,
+    color-mix(in srgb, var(--a-night) 16%, transparent) 52%,
+    color-mix(in srgb, var(--a-night) 34%, transparent) 100%
+  );
+}
+
+.andrew-footer .andrew-shell {
+  position: relative;
+  z-index: var(--a-z-over);
+}
+
+/* the bronze dot keeps the wordmark's period alive over the green */
+.andrew-root .andrew-footer-mark i {
+  color: var(--a-tan);
+}

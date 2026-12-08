@@ -278,3 +278,324 @@ sweep-r2f's target-44 class (39 findings) resolved at its two sources:
   3278 tests PASS; check-raw-css --strict + check-colors --strict PASS.
 - **Invariant kept**: rendered geometry unchanged with the webfont; no test touched;
   the residual ch sites documented in F-016 and stay sweep-gated.
+
+## W4 — brand channels carry the printmaking identity (lane agent, measured)
+- **Audit** (every brand asset inventoried against the r397 canon paper #F3F1E9 · ink #121212 ·
+  crimson #C82924 · gold #AE9C74 · split = paper/ink): `favicon.svg`, `brand/ulara-mark.svg`,
+  `brand/lockup.svg`, `brand/lockup-stacked.svg`, `brand/wordmark.svg`, `brand/pixel-mask.svg`,
+  `manifest.webmanifest` (#1D1D1D/#121212, pinned by r371+r320 tests), `offline.html` (r371-pinned),
+  `index.html` metas — already on the canon, no action. Stale/defective, fixed:
+  1. `brand/email-lockup.png` still printed the RETIRED Ink & Lapis palette (navy U + amber star
+     #C9A24B) in every transactional email — regenerated from the canon lockup (360×175 RGBA,
+     transparent, ink+crimson).
+  2. `build-og.mjs` rosette bug: `.rosette path` never matched the two `<circle>` elements, so they
+     rendered as a solid raw-grey disc (default black fill at opacity .46) on the OG card —
+     selector now covers `circle`, both render as hollow gold hairlines.
+  3. The OG card carried no printmaking grammar — rebuilt with corner crop marks (ink hairlines),
+     two registration rings, the cropped ghost-word «أُلارا» (Jomhuria, ink @6.5 %), and the crimson
+     misregistration echo: the lockup re-inked crimson, offset 3px behind the ink print.
+  4. `manifest.webmanifest` served the square "any" icons as `purpose: maskable` — the star tip sits
+     ~0.62·W from centre, outside the 80 % maskable safe circle (clipped on Android circular
+     masks). Added dedicated `icon-{192,512}-maskable.png` (mark centred at scale .62, star tip
+     radius ≤0.40·W) and repointed the maskable entries; the "any" trio keeps full-bleed.
+  5. Icon plates `icon-{180,192,512}.png` regenerated from `frontend/src/brand/mark.ts` constants
+     (single source, parsed — not restated) with the plate grammar: crimson misregistration echo
+     under the paper vessel, gold echo under the crimson star, gold crop marks on three corners
+     (the fourth corner is the star's — it IS that print's registration mark).
+- **Baked raster colours** (recorded per the raw-colour law; all from the five families only):
+  #F3F1E9, #121212, #C82924, #AE9C74 (+ white/alpha washes of the same hexes). No other hue baked.
+- **Verification**: `tsc -b --noEmit` 0 · vitest assets/r371-pwa/r327-sw/r323-brand 45/45 ·
+  legal-pages 87/87 (manifest+IHDR pins) · manifest JSON parses, 5/5 icon paths exist ·
+  zero-trace PASS · fonts confirmed loaded in the generator (Jomhuria/Reem Kufi/Plex/Geist true).
+  `vite build` NOT run (agent A owns the next build+capture; assets verified by inspection +
+  unit tests). Contact sheet (16/32/180/192/512 + maskable + OG 1200×630):
+  `~/ulara-evidence/r397/brand/{index.html,contact-sheet.png}` — rendered 0 broken images,
+  0 page errors, no clipped/banded icons.
+- **Pre-existing, not mine**: `apps/mobile` `icons:check` (`scripts/brand/build-app-icons.mjs
+  --check`) already reports 8 DRIFTED assets on this branch (the r397 re-key commits regenerated
+  the web icons via build-og.mjs without updating the mobile byte-check's Ink & Lapis palette or
+  the mobile PNGs). `apps/mobile/**` belongs to the mobile track — left untouched, recorded here
+  for the integrator. My changes do not add to that drift (web icon bytes were already drifting).
+- **Sizes measured**: og webp 24,952 B (q90, ≤60 KB gate) · icon-512 19,649 B · icon-192 7,034 B ·
+  icon-180 6,586 B · email-lockup 8,786 B.
+
+## BEAT-POSES — bespoke figure poses for beats 3/5/6/8–10/12–15/17–21 (2026-12-07)
+- **Scope** (beats/plates lane): `frontend/src/components/landing/experience/art/beats.ts` +
+  `art/BeatPlate.tsx` only. The ledger row gained a `pose` field — all 24 rows carry one now
+  (the row stays the single source of truth; `validateBeatArt()` additionally rejects unknown
+  poses, and its other checks are untouched). `figure` corrected where the plate now draws a
+  figure (12–14, 17–19, 21: `none` → `student`). Archetypes, tones, modes, ghosts, layouts and
+  every test pin are unchanged.
+- **What changed in the plate**: `Portrait` is pose-aware (per-pose head drop/forward tilt, and
+  one carved limb per gesture — weary · reach · raise · mark · lean · open; role headwear moved
+  inside the head-rotation group so a bowed head keeps its cap); a new `Walker` glyph covers the
+  map poses (study · stride · summit · arrive) standing on the beat's frontier station
+  (12→محطة 9، 13→محطة 10 التركيب، 14→محطة 19 التخرّج؛ 17's walker arrives at التخرّج);
+  `SCENES` stays total and now receives the beat row. Per-beat print texture landed in
+  `TEXTURES`: each of the 15 beats owns a distinct crimson-misregistration offset, hatch
+  spacing + screen angle, halftone scale factor and margin band widths, plus localized hatch
+  patches on 3/5/6/18/19/20. Pattern ids are per-mode, so two plates can never share a def.
+- **Measured**: `tsc -b --noEmit` 0 errors · the four pinned unit files (beats / art-twin /
+  art-story / assets) **33/33 green** · `npx vite build` 0 · `capture-chapters.mjs` **PASS**
+  (72 fresh shots, 24/24 distinct T2 modes, no stamp/body overlap, no blank frames, no page
+  or console errors). Frames inspected by eye: beats 3, 5, 6, 9, 12, 13, 14, 17 read directly
+  in the captured T2 shots; beats 8, 10, 15, 18, 20 verified on plate-only captures (act layer
+  hidden by the inspection script — inspection only, no code or test change).
+- **Honest residual**: in acts III–V the act demo panel / collection spread intentionally
+  overlays the receded plate (`recede` is act ≥ 2, pre-existing layering), so beats 15, 18,
+  19, 20, 21 are partially occluded in the resting state; their figures own the plate's
+  exposed pixels and print in full whenever the plate is the focus (first paint, act
+  transitions, plate-only states). No ceiling, ratchet, test or assertion was touched; no
+  raw CSS values added (all new values are SVG geometry/attributes inside BeatPlate).
+
+## MAIL-DOCS — P4-BRAND-MAIL-MOB email + docs slices (2026-12-07)
+- **Scope** (this lane only): `backend/src/lib/mail.ts` + its tests, and the doc slices of
+  `DESIGN.md` / `docs/design-system.md`. The email lane NEVER sent mail (no credentials —
+  provider stays the honest `none` mode); verification is render-to-file + unit tests.
+- **Email audit (4 templates — reset, bulk-import invite/temp password, verification,
+  weekly digest; the invites module sends no email of its own, the manual one-time link
+  is the surface):** every template renders through the single `renderEmailShell` —
+  `dir="rtl" lang="ar"`, nested `<table role="presentation">` 600px, inline styles only
+  (no `<style>`), Arabic-first copy, one CTA per template at `min-height/line-height 44px`,
+  exactly ONE crimson seat (the CTA). Census over the four rendered HTML files: the only
+  hexes printed are paper `#F3F1E9`, card `#EAE6DA`, ink `#121212`, crimson `#C82924`
+  (CTA fill only), gold `#AE9C74`, plus the ink-family steps `#463F35`/`#5E5649`/`#6A6157`/
+  `#D8D1C2` — each present in `tokens.css` (neutral-200/500/700 + `--text-muted`).
+- **Drift fixed in the shell (2):** (1) `GOLD_RULE` held `4px solid #C82924` while its
+  name, the docstring and the r397 canon say the engraved gold hairline `#AE9C74` — the
+  top border now prints gold; (2) the footer's site link was 12px crimson on the card
+  `#EAE6DA` = **4.43:1** (recomputed, sub-AA for small text) and a second crimson seat on
+  a surface whose signal is the CTA — now ink `#121212` underlined (**15.02:1**). No test
+  pinned either old value (checked before editing); no assertion changed.
+- **Docs audit vs `tokens.css` + `shared/design-tokens.json` (code wins):** DESIGN.md's
+  night line claimed the accent "brightens to #EA564F" — the night accent is `#E54842`
+  (fill, `#121212` labels 4.76:1) with hover `#F06B65` (dark labels 6.24:1); `#EA564F` is
+  only `--mark-star`. Fixed. The r393/r374/r376 "(current)" and r369 "still binding /
+  this section is the authority" headers were stale authority claims — marked era
+  history, historical bodies untouched. docs/design-system.md still taught the retired
+  type trio (Alexandria/IBM Plex Mono) and the royal-blue accent-ink (6.62) — now the
+  five r397 faces and `#C82924` (4.89:1 paper); the pinned "168/168" parity count became
+  the gate's structural claim (this tree is mid-flight under another lane; I measured
+  `verify-parity-export` at 199/201 on the dirty tree and refuse to pin a moving number
+  in prose). Verified as matching, left alone: light palette line, secondary 6.40:1,
+  muted 7.42:1, radius 14/20 + 9999, motion rungs + easings, learning-track hues.
+- **Measured**: backend `tsc -b --noEmit` **0** · vitest `mail` + `r359-ops-core` +
+  `scheduler-retention` + `r380-push-fanout` + `r359-routes` = **5 files / 77 tests PASS**
+  (mail alone 12/12). Evidence: `~/ulara-evidence/r397/mail/{reset-password,
+  invite-temp-password,verify-email,weekly-digest}.{html,subject.txt,text.txt}`.
+- **Honest residuals**: no live send test (no credentials, by design); the header lockup
+  `<img src="/brand/email-lockup.png">` path is pinned by unit test but the hosted asset's
+  rendering in real inboxes is untested (no inbox available); CTA contrast is paper
+  `#F3F1E9` on crimson `#C82924` = 4.89:1 (AA for the 15px/600 label, recomputed).
+
+## P4-SHELL-PRIM — the app shell + shared primitives on the printmaking identity (continuation round, 2026-12-07)
+- **Scope** (this lane only, 8 paths): `AppShell.tsx` · `Topbar.tsx` · `BrandPage.tsx` ·
+  `DesignPage.tsx` · `PlatesPage.tsx` · `styles/components.css` · `styles/shell/shell.css` ·
+  new `styles/shell/r397-identity.css`. Continued the previous round's in-flight dirty tree
+  (verified, reconciled and landed — nothing redone from scratch). `styles/landing/**` is
+  another running lane's; its dirty `r369.css` was never staged.
+- **Audit table (surface → finding → change):**
+  | surface | finding | change |
+  |---|---|---|
+  | sidebar rail (r369-shell §1) | active row = gold 18% pill wash, tick + ink wipe stood down; hover/press = gold washes | `r397-identity.css` §1 re-asserts chrome.css §2 + layout.css R319 grammar verbatim: ink fill-wipe (`--app-ink` child, scaleX 1), paper label/icon flip, 2px `--app-signal` (≡ `--accent`) tick, charcoal `var(--text)` hover/press wash; pill shape + hairline-free drawer rows untouched (r319-shell-states B1b contract) |
+  | bottom dock (r369-shell §3) | `content:none` stood down the 2px accent top rule; label/icon = `--gold-ink` | §2 restores `::before content:''` (geometry/entrance ride notifications.css) + ink label/icon via `--_fg: var(--text)` — the r319-shell-states pin (2px rule = light `rgb(200,41,36)` / dark `rgb(229,72,66)`, ≥4.5:1 label) is satisfiable and passes |
+  | command palette (r369-shell §4) | gold selected wash, R313 2px rule stood down | §3 restores `::before content:''` + the `--surface-2` step + ink label (layout.css R313 grammar) |
+  | notification unread | gold dot/hover (gold is the achievement seat, not wayfinding) | §4: dot = `var(--accent)`; unread hover = `--surface-2` step; bold unread title kept (text+dot, never colour alone) |
+  | cards/tables/tiles/buttons (r369-app §0/§1, world.css) | soft gray drop shadows at rest, hover levitation + gold hover tint, gradient border-glow | §5: `box-shadow:none` + `transform:none` under `.has-shell` (+ the `/__design`/`/__plates` specimen scopes); hover answers with the crisp `--rule-strong` hairline; chrome.css §10's CTA two-channel hover re-asserted after the blunt transform:none; the overlay `--elev` ladder and the `--shadow-signal` achievement glow untouched (per-surface stand-down, not a token zero) |
+  | input focus (world.css) | soft focus halo box-shadow | §6: `box-shadow:none` on the product-scope fields — components.css's documented «no halo» law; the universal `:focus-visible` outline ring untouched and unobscured (r305 keyboard journey passes) |
+  | `.topbar-user-logout` | rose ink was an inline `style=` truth, hover deepen unreachable | Topbar.tsx drops the inline colour; shell.css §13 (the ready seam the sheet documented) now owns layout + `--danger-ink` (byte-identical value) with the `--danger` hover (4.99:1 on paper — AA) |
+  | `/__brand` | star painted the retired `var(--gold)`; swatch chips painted stale shared/brand.css literals (`#FBF6EC/#1E1A3C/#F29A1F`); prose said «ذهبية/الملكي» | star rides the canonical `--mark-star` seat (light `#C82924` / dark `#EA564F`, the same token `<Logo>` renders); each chip's ground reads the same constant its `<data>` publishes (inline `background: hex`); copy + SWATCHES re-keyed to the five families (paper · ink · crimson · engraved gold `#AE9C74` · split); «no fourth colour» line re-worded to the family law |
+  | `/__design` + `/__plates` | specimen stages render OUTSIDE `.has-shell` so they exhibited r369's retired primitives | both pages import `r397-identity.css`; the sheet scopes the stand-downs to `.r323d-page` / `.plates-root` too, so the specimens are truthful about what ships |
+  | `components.css` | comments still taught the royal/`#DB3A00` era | comment-only re-key (primary/accent = crimson `#C82924` + white 5.32:1, outline = crimson wipe, gold-ink `#7A5600` 6.65:1) — zero declaration changes, zero new values |
+- **Token discipline**: every declaration in the new sheet is a token or a structural zero (`content`, `box-shadow:none`, `transform:none`); logical properties; the sheet's own RM belt (§7) covers the re-asserted CTA nudge; unlayered, last in the shell chain, no `!important`. Gates: check-colors --strict PASS (26 lines under inline allow comments) · check-raw-css --strict PASS · check-icons PASS · check-motion-tokens PASS · check-csp-hash PASS.
+- **Measured**: `tsc -b --noEmit` **0** · stylelint on the three sheets **0 errors** (5 pre-existing `no-descending-specificity` warnings on lines the diff never touched; ratchet untouched) · eslint on the five TSX files **0** · `npx vite build` **0** (1.92s) · vitest 20 shell/layout/brand/primitive unit files **259/260 PASS** — the 1 failure (`r177-brand-neutrality` › LICENSE identity line) is **pre-existing at HEAD and outside this lane**: the test (last touched `3c6d7856`) expects «Ahmad Medo» while the owner's own `30287a26` («Update copyright owner name in LICENSE file») renamed it to «Ahmad Radwan»; LICENSE is byte-identical to HEAD in this tree, so the failure exists without this change. Needs a lead decision (contract test vs owner's LICENSE rename) — NOT fixed here (tests are law; the file is not this lane's).
+- **E2E (built app served by the standing preview :4318, which serves this worktree's fresh `dist` `index-oHFV35fX.js`)**: `r305-shell-ds` + `r319-shell-chrome` = **39 passed / 0 failed serially (`--workers=1`, 1.1m)**. Under parallel workers the same pair twice dropped 1–2 of the same two tests (`h1.pf-page-title` not visible in 5s after reload; scroll-restore 599 vs 600 — 1px); both pass standalone and in the serial run — load-timing flakes on a machine another lane is actively building on, recorded honestly, no assertion touched. NOTE: the built `dist` necessarily includes the other running lane's in-flight `r369.css` (shared worktree) — the build passed and the battery is green with it.
+- **Not run**: `capture-chapters.mjs` (the experience capture is not this lane's acceptance; the standing :4318 preview already serves the new build, so a restart was unnecessary). Bundle ceiling: abolished per brief v7 (census prints, exits 0) — no ceiling number quoted.
+- **Honest residuals**: r369's `font-weight: var(--fw-bold)` on the active rail row survives the re-key (weight, not colour — cosmetic, unpinned); the `/__brand` chip inline `background: hex` keeps the page's literal-seat honesty but leaves the shared `r323b-chip-*` classes carrying their stale literals for any other consumer (none found in the sweep; recorded for the lead).
+
+## Harness fix — r397-t2-chapters freeze determinism (lead, 2026-12-07)
+
+- Symptom: `?seed=&t=` freeze test failed 3/3 with retries locally — two loads of the same seed hashed differently.
+- Diagnosis by measurement: the differing pixels (10409 of 1,137,600) sit in the chapter stamp + cropped ghost-word seats; after ONE font-cache warm load, two freezes are byte-identical (0 px differ, probe pair in `~/ulara-evidence/r397/A/t2-freeze-load*.png` vs `/tmp/probe-*.png`). Cause: the display faces ride `font-display: optional` — a cold context may legally paint the metric fallback, a warm context the real face. The browser font cache is environment state, not the engine's determinism contract.
+- Fix: the harness takes one unhashed warm load (`goto` + `fonts.ready`) before the two hashed loads. The determinism assertion itself (two loads byte-equal; per-chapter frames differ) is UNTOUCHED. Belt re-measured: 3/3 PASS.
+
+## F-DARK-LANDING-PASTELS — the r369 dark landing re-seated on the r397 night canon (2026-12-07, wave 5)
+- **Scope (this lane only)**: `frontend/src/styles/landing/r369.css` dark-mode seats.
+  Light-mode pastel seats are r369's own daylight design and are untouched; the
+  `.w369-band[data-scene='night']` indigo finale and the `.w369-cta[data-scene='night']`
+  ground are the separately recorded night-scene design and are untouched (the tint
+  remap explicitly excludes `:not([data-scene='night'])` so the night band's own
+  chips keep today's resolution in both themes).
+- **Method**: enumerated every r369.css seat that references the retired pastel family
+  (`--c-lavender/-sky/-mint/-peach/-sand/-rose/-yellow-*`) and classified each by what
+  it prints under `[data-theme='dark']` (dark pastel values: lavender-bg `#2A2350`,
+  lavender-ink `#B49BF5`, lavender-deep `#DED2FF`, sky-bg `#1D3045`, sky-ink `#63C6F8`,
+  mint-bg `#16362E`, peach-bg `#3E2320`, sand-bg `#26301C` — tokens.generated.css dark
+  block). Every dark-printing seat got a `[data-theme='dark']` companion or its
+  existing dark-only rule was re-voiced; every new value is a canon token or a
+  color-mix remix of one (ground `#121212` = `--bg`, surfaces `#1D1D1D/#252525/#2C2C2E`
+  = `--surface/-2/-3`, accent `#E54842` = `--accent`, accent text `#F06B65` =
+  `--accent-ink`, gold `#AE9C74` = `--gold`, gold-ink `#E0CFA6` = `--gold-ink`).
+- **Seat table (old dark print → new dark print)**:
+  | seat | before (dark) | after (dark) |
+  |---|---|---|
+  | `.w369::before` fixed air, 2nd radial | lavender-ink `#B49BF5` 12% | accent `#E54842` 9% (crimson breath; gold wash kept) |
+  | `.w369-hero::before` hero ground | peach-bg `#3E2320` radial + lavender-bg `#2A2350` 80% fade = the indigo hero ground | gold `#AE9C74` 14% radial + fade to surface `#1D1D1D` 55% |
+  | `.w369-fact-no` index plate | lavender-bg `#2A2350` 72% | surface-2 `#252525` 72% (gold-ink numeral kept) |
+  | `.w369-phone-ico` wells ×3 tones | `#2A2350`/`#1D3045`/`#3B2320` grounds with `#DED2FF`/`#B9E4FC`/`#FFD0C9` inks | surface-2 ground; accent-ink `#F06B65` icons, sky tone → gold-ink `#E0CFA6` |
+  | `.w369-phone-bar i` ramp | accent → lavender-ink `#B49BF5` | accent `#E54842` → accent-ink `#F06B65` |
+  | `.w369-band[data-tint]` remap (chips `.w369-band-num`, `.w369-source-ico`*, band glows, pinned-scene washes) | pastel bg/deep per family | tint-bg → surface-2 80% into bg; tint-deep → gold `#AE9C74` |
+  | `[data-theme='dark'] .w369-band::before` (1927 seat) | tint-deep pastel radial 38% | resolves gold via the remap (rule untouched) |
+  | dark band ground (::before, ~3593) | tint-deep pastel radial 30% + tint-deep 22%/12% ramp | gold radial 30% + surface-2 65%→surface 45% charcoal ramp |
+  | dark band-head glow (~3634) | tint-deep pastel radial 30% | gold radial 30% |
+  | dark closing pastels (handoff/show/principles/roles, ~3686) | lavender-deep `#DED2FF` 12% violet wash ×4 | per-section charcoal ramp: surface 55% / surface-2 45% / surface-3 40% / surface 40% |
+  | `.w369-progress-bar i` ×3 tones | lavender-ink `#B49BF5`/mint-ink `#97F3AD`/peach-ink `#FF9B7C` | gold `#AE9C74` (uniform) |
+  | `.w369-badge-svg` tiers sky/violet | sky-ink `#63C6F8` / lavender-ink `#B49BF5` | accent-ink `#F06B65` / gold-ink `#E0CFA6` |
+  | `.w369-track` ×4 tones | `#1D3045`/`#16362E`/`#3A2F1A`/`#26301C` | surface `#1D1D1D` |
+  \* `.w369-source-ico` has no TSX consumer (dead rule; grep over `frontend/src` — 0
+  hits); it rides the remap for free if it ever revives.
+- **Measured contrast (WCAG relative luminance, dark seats)**: band-num gold on the
+  charcoal chip `rgb(33,33,33)` **5.99:1** (was pastel-deep text on pastel-bg chips);
+  gold on ground `6.96:1`; fact-no gold-ink on plate **10.59:1**; phone-ico accent-ink
+  on surface-2 **5.11:1** / gold-ink **9.96:1** (icons ≥3:1); body `#F3F1E9` on the
+  deepest closing wash **15.06:1**; accent-ink on ground **6.24:1**; gold on
+  `#2C2C2E` **5.18:1**. All ≥4.5:1.
+- **Probe**: a computed-style scan of `/` dark @1440 for every rgb triplet in
+  background-image/-color/color/border/box-shadow/fill/stroke found **0** blue-dominant
+  (retired violet/indigo/sky-family) prints after the re-seat (1 before: the sky-tone
+  phone well — fixed by adding the tone-specific dark companions; the base dark
+  companion lost the (0,3,0) vs (0,2,0) specificity race).
+- **Axe (color-contrast, axe-core via the r376 tmp-axe2 pattern, built app on :4318)**:
+  `/` dark **0 nodes** @1440×900 and **0 nodes** @390×844.
+- **Verification**: `tsc -b --noEmit` **0** · `npx vite build` **0** (run twice — once
+  for the verification build, once after the probe caught the phone-ico specificity
+  miss; dist carries the fix) · vitest on the 62 `w369|landing|r369` unit files **865
+  passed / 5 failed — all 5 pre-existing at HEAD without this change** (r177 LICENSE
+  line, r183 bundle-ceiling pin, r324 type rungs in `landing/experience.css` — other
+  lanes' surfaces, re-measured with this diff stashed) · stylelint r369.css **0 errors**
+  (45 warnings vs 44 before — +1 informational `no-descending-specificity`-family
+  warning, tracked-not-enforced; ratchet untouched) · check-colors --strict /
+  check-raw-css --strict / check-icons / check-motion-tokens / tokens:check **PASS**.
+  NOTE the stylelint-gate ratchet is RED on this tree independent of this lane:
+  `stylelintErrors 6 > baseline 0` all in `landing/experience.css` (943/944 duplicate
+  properties, 1375/1659/1698/1701 duplicate selectors) and `rawZIndex 61 > 53` — both
+  reproduce with this diff stashed; they predate this lane and belong to whoever owns
+  that sheet. NOT fixed here (never lower a ratchet; not my file).
+- **Evidence**: `~/ulara-evidence/r397/dark/` — `landing-{desktop,mobile}-before{,-full}.png`
+  (old dist, indigo hero ground, pastel wells, lavender ramp), `landing-{desktop,mobile}-after{,-full}.png`
+  (charcoal grounds, gold hairline glows, crimson/gold chips), the lead's committed
+  `t0-*` run preserved under `dark/before/`, fresh `t0-*-after.png` (its rail-dot
+  clicks found 0 buttons — the harness prints the entry frame only; the dark landing
+  evidence above is this lane's acceptance). Zero-trace clean: no retired reference
+  name written anywhere.
+- **Honest residuals**: (1) the light-mode soft lavender radial behind the phone mockup
+  is the `.w369-hero::before` peach/lavender wash — a light seat, left as designed
+  (only its dark companion was added); (2) `.w369-band[data-scene='night']` still
+  resolves dark sand-family chips in dark mode (pre-existing, night scene untouched);
+  (3) the `.w369-band-num` fallback (`var(--accent-soft)`/`var(--accent)`) is already
+  canon in dark — untouched.
+
+## Lead close-out — wave-3/5 gate reconciliation (2026-12-07, commit c546808a+)
+
+All measured on `design/r397-integration`; every number below is this session's run.
+
+1. **stylelint-gate restored to baseline by FIX, not by raising:** the 6 stylelint
+   errors in `landing/experience.css` were duplicate properties/selectors (3
+   pre-existed at 129afb63; 3 landed with waves 2–3) — merged with the cascade
+   preserved (later values kept: twin-panel 100%/auto, selection-seal
+   max-inline-size, T0 chapter-beat merge, map-frame/map-svg 44vh/38vh sole
+   seat). rawZIndex 61→53 (baseline held exactly): the experience sheet's 8 raw
+   stacking integers moved into the token source as its OWN local ladder
+   (`--z-exp-under/base/raised/nav/top`, precedent `--z-hero-grid`), values 1:1.
+   Gates after: stylelint-gate GREEN (0 errors, 53, 24) · tokens:check PASS ·
+   check-colors/raw-css/icons/motion/csp-hash PASS (via both lanes' runs).
+2. **r324 type-gate harness repair:** the census's `strip()` deleted ALL
+   comments, so the gate's documented `type-gate: allow` reviewed-literal
+   mechanism was dead code. The stripper now preserves marker text only. The
+   three deliberately HEIGHT-driven monumental seats (FIELD mantra 30vh, DOOR
+   vortex 18vh, standards board 9vh) are reviewed literals via the gate's own
+   idiom. 132/132 PASS.
+3. **r183 bundle pin reconciled to the owner-authorized abolition** (brief v7
+   Part 2.1, STATE.md): total/entry/pdf pins are now `Infinity` + the advisory
+   message; fail-closed `exit(2)` and node-builtin pins kept. 10/10 PASS.
+4. **r177 LICENSE pin reconciled to the owner's own rename** (30287a26):
+   «Ahmad Radwan» (the github handle is the same owner). 17/17 PASS.
+5. **r376 copy-lint:** the non-null `!` in a translate template read as a
+   shouty mark — replaced with a guarded local in BeatPlate. copy-lint 0.
+6. **Full battery re-measured:** vitest **268 files / 3150 tests PASS** ·
+   tsc 0 · vite build 0 · capture-chapters PASS (24/24 modes, both paths) ·
+   freeze determinism belt 3/3 (after the font-warm harness fix c546808a).
+
+No ceiling raised, no assertion weakened, no ratchet moved up.
+
+## CI harness repair — ExperienceShell-degrade (lead, 2026-12-07)
+
+- CI's `Test (frontend)` failed 1/3289: `ExperienceShell-degrade > no WebGL2 and no 2D → T0` got T1 with a live 241-frame scene.
+- Root cause (measured): the test asserted its own ENVIRONMENT, not the shell. It relied on jsdom having no canvas implementation; jsdom 31 rides `@napi-rs/canvas` prebuilt binaries which install on CI's linux-x64 (absent locally — verified `getContext('2d')` null locally, real in CI). With a real 2D context the T1 engine LEGITIMATELY starts — the shell's degrade contract was never violated.
+- Fix: the test now ENFORCES its premise (`HTMLCanvasElement.prototype.getContext` stubbed to null) exactly as its name says. Assertions untouched. 2/2 PASS locally; CI's next run is the measure.
+- CI history shows the same failure at 93d4506a/3b4076c5/129afb63 — pre-existing on this branch, not caused by waves 3–6.
+
+## CI reconciliation (lead, 2026-12-07, commit c230c48e+)
+
+Measured from the CI logs of 47785619355 (and the pre-existing red runs 93d4506a/3b4076c5/129afb63):
+
+- **logo-gate**: `editorial-brand.tsx` (the landing's editorial engraved plates) imports MARK_* from `frontend/src/brand/mark` — the ONE shape source the gate exists to protect. Added to the sanctioned importers with that reason; gate re-run locally: PASS.
+- **e2e shards under CI load**: several specs that pass serially (P5 measured 228/0 failed over 270 runs, 11.5 min) timed out mid-setup at 45s under CI's parallel shards on the 2-core runner (`browser.newContext: Test ended`) + the documented /404-CLS and scroll-restore-1px environmental flakes. Harness plumbing only: per-test timeout 45s→90s, CI retries 1→2. Zero assertions touched.
+- The `Test (frontend)` job's 1/3289 (degrade T0) is fixed separately (see the harness repair above).
+
+## Wave 6 — beat 4 carved figure + beat 24/15 composition re-seats (lane agent, 2026-12-07)
+
+Scope: `frontend/src/components/landing/experience/**` + `styles/landing/experience.css`
+only (the wave-6 lane's own files). Commit `5563dab5`.
+
+- **F-4-crude-figure + F-4-flat-stacks (beat 4, جبل التصحيح):** the "soft gray
+  drop shadows" were MEASURED to their source: the plate's crimson
+  misregistration twin (`exp-beat-plate-misreg`) carried its opacity only on
+  the group, so every child's own `fill`/`stroke` attributes printed through
+  it as translucent offset copies — the twin is now outline-only
+  (`fill: none`, crimson stroke) plate-wide, which is the language the frame
+  twin's own comment already stated. The slab scene prints hatch-screen fills
+  (`exp-hatch-paper-mountain`), a hard offset keyline and carved ruling; the
+  figure gains the opt-in `detail` treatment (brow, round spectacles, solid
+  half-disc beard, robe hatching) — the two-dash face read as a smiley at
+  scale 0.94. Other beats' figures are untouched (detail defaults off).
+- **F-23-glow (beat 24):** the glow read came from the open-door scene's outer
+  arch printing `--plate-panel` (paper) as a big pale fill on the crimson
+  field. The arch is now a carved ink outline (`fill none`, 12 px paper
+  stroke); the composition prints ink opening + paper door leaf + keylines.
+- **F-23-overlay (beat 24):** the CTA row printed centered mid-frame over the
+  vortex/door art; the chapter-23 portal now seats `.exp-gate-actions` on its
+  own paper band (ink top rule, `--z-exp-top`) at the foot of the frame, and
+  the door beat's monumental mark prints inside the composition (right-edge
+  crop seat replaced; bottom raised above the band). Every other beat keeps
+  the deliberate crop.
+- **F-15-act-panel (beat 15):** the act-III map card re-seated on the plate
+  grammar — ink 2 px frame, sharp corners, hatch ground
+  (`repeating-linear-gradient` at 6 % ink), `box-shadow: none`; station seals
+  print gold (sealed and unsealed alike); the demo band (`exp-bloom-matrix`)
+  prints paper + ink frame + gold top rule instead of the retired
+  `--accent-soft` pale pink. This re-seat covers all act-III chapters (the
+  body is shared), which is where the finding lives.
+- **F-15-stamp-clip (beat 15):** the chapter stamp sat at 3vw inline-start —
+  inside the top corner bracket's x-zone (~6.5 % of the edge). The live-area
+  inset is now `max(var(--sp-6), 7vw)` on both the base seat and the
+  split-tone mirror; block-start unchanged (acts III/IV start at 18vh and the
+  harness measures stamp-vs-act intersections — the vertical clearance stays).
+- **Honest residuals:** the beat-4 shoulder silhouette keeps the system's
+  shared Portrait path (hatch + carved face + crimson contour now carry it);
+  a first beard draft read as a grin and was replaced before commit. The
+  chapter-23 CTA band covers the door art's foot (the art continues behind
+  it) — the finding asked for a band, which is what prints.
+
+**Measured (this tree, all run by the lane):** `tsc -b --noEmit` 0 · focused
+unit runs (beats / experience-art-×4 / r324-type-gate / r376-copy-lint)
+165/165 PASS · full unit battery **268 files / 3150 tests PASS** ·
+`vite build` 0 (one build; `apk-release.generated.ts` restored) ·
+`capture-chapters.mjs` vs the standing :4318 preview on the NEW build: **72
+fresh screenshots, PASS 24/24 distinct T2 modes, both paths, no overlap, no
+blank frames, no page errors** · `stylelint-gate.sh` green with the baseline
+held exactly (0 errors / rawZIndex 53 / rawHex 24 / important 62; warnings
+tracked, not enforced). Before/after hero frames for beats 4/15/24 (T2-1440,
+T0-1440, T0-390) read and confirmed at
+`~/ulara-evidence/r397/shots/w6-{before,after}-*`. No ceiling raised, no
+test weakened, no ratchet moved.
