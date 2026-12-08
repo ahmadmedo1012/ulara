@@ -101,7 +101,10 @@ function NotificationSettingsSection() {
             </div>
           </div>
         </div>
-        <span className="sg-label">INBOX</span>
+        {/* WORLD LAYER (docs/world/lane3): the Latin mono «INBOX» chip
+            retired — the quiet Arabic status pill (the same register the
+            row's own title carries; the mono-index era is gone). */}
+        <span className="badge grey">صندوق الإشعارات</span>
       </div>
 
       {/* The device register — the REAL push devices (r326 M2.6):

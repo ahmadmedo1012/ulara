@@ -388,8 +388,9 @@ describe('R305 alerts — the notification list de-boxes onto the page surface (
     expect(head!.querySelector('.sg-title')!.textContent).toBe('آخر الإشعارات');
     expect(head!.querySelector('.sg-caption')).toBeNull();
     expect(head!.querySelector('.sg-index')).toBeNull();
-    // The server's honest total rides the head rule (the mono BarCount).
-    expect(head!.querySelector('.sg-aside .r319s-count')!.textContent).toBe('02');
+    // WORLD LAYER (docs/world/lane3): the padded `02` mono index retired —
+    // the head rule's aside reads the countAr phrase (total 2 → «إشعاران»).
+    expect(head!.querySelector('.sg-aside .r319s-count')!.textContent).toBe('إشعاران');
     // r351 A2 (Q2): the [0N] gutter register stays retired.
     expect(section!.querySelector('.r319s-bar-index')).toBeNull();
     // The hairline rows sit DIRECTLY on the page surface — the np-row's

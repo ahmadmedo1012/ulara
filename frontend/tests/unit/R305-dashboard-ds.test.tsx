@@ -291,13 +291,12 @@ describe('R305 — the section kicker register', () => {
   it('the اليوم bar counts the actable rows from the real agenda (mono datum + countAr)', async () => {
     const { container } = renderPage();
     // 1 class + 1 live (noon today) + 1 actable exam = 3 → the 3–10 plural form.
-    /* R319 override (c2-G1): the count is now the SectionBar's quiet
-       mono meta — the sheet prints the tabular `03` for sighted
-       readers and keeps the countAr phrase for assistive tech. */
-    await screen.findByText('3 التزامات اليوم');
-    const count = container.querySelector('.r319s-bar .r319s-count');
-    expect(count?.textContent).toBe('03');
-    expect(count?.getAttribute('aria-hidden')).toBe('true');
+    /* WORLD LAYER (docs/world/lane3): the padded `03` mono-index
+       register retired — the count reads the countAr phrase visibly
+       («3 التزامات اليوم»), the rendered text is the accessible name. */
+    const count = await screen.findByText('3 التزامات اليوم');
+    expect(container.querySelector('.r319s-bar .r319s-count')).toBe(count);
+    expect(count.getAttribute('aria-hidden')).toBeNull();
   });
 
   it('the momentum strip rides the labeled rule and the KPI-band register (r365)', async () => {

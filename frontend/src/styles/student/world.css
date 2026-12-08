@@ -42,16 +42,20 @@ body {
   :root:not([data-theme='light']) body { color-scheme: dark; }
 }
 
-/* ── 0b · The token bridge — the old ramp becomes the world ramp ────
-   Every legacy sheet (patterns, components, family sheets, the shell)
-   paints through the old semantic seats. Re-seating those seats on the
-   world values inside the authenticated workspace (.has-shell) turns
-   the WHOLE logged-in experience — sidebar, topbar, cards, tables,
-   every legacy recipe — onto the contract paper/ink/amber in one
-   declaration block, with zero file changes outside the lane. Lane 1
-   performs the same seat re-derivation globally; both branches
-   converge on identical values. Documented in GATE-NOTES.md. */
+/* ── 0a + 0b · The ink seat + the token bridge ────────────────────
+   The bridge re-derives the --text VARIABLE on .has-shell, but the
+   INHERITED color already resolved on <body> (outside the shell)
+   keeps streaming the old #121212 down the tree — custom properties
+   do not repaint inherited ancestors. The explicit color declaration
+   on the shell root makes every inherited text seat inside the
+   logged-in experience read the contract ink, and the seat re-mapping
+   below turns every legacy recipe (patterns, components, family
+   sheets, the shell) onto the contract paper/ink/amber in one block —
+   zero file changes outside the lane. Lane 1 performs the same
+   re-derivation globally; both branches converge on identical values.
+   Documented in GATE-NOTES.md. */
 .has-shell {
+  color: var(--w-ink);
   /* ground ramp */
   --bg: var(--w-paper);
   --bg-soft: var(--w-paper-2);
@@ -757,7 +761,6 @@ a.content-inner .sg-kpi:hover,
   box-shadow: 0 0 0 1px var(--w-line-strong);
   color: var(--w-ink);
 }
-.content-inner .ind-ruler-numerals { color: var(--w-ink-3); font-size: var(--w-fs-caption); }
 .content-inner .ind-microlabel { color: var(--w-ink-3); font-weight: 700; font-size: var(--w-fs-caption); }
 /* Latin mono runs (codes, times, ranges) always render LTR so RTL
    context never reverses a 11:00–12:30 span. */
@@ -831,7 +834,7 @@ a.content-inner .sg-kpi:hover,
 .content-inner .ind-att-tick { border-radius: 5px; border: 1px solid var(--w-line-strong); }
 .content-inner .ind-att-tick--present { background: var(--w-ok); border-color: var(--w-ok); }
 .content-inner .ind-att-tick--late { border-color: var(--w-amber-deep); background: var(--w-amber-soft); }
-.content-inner .ind-att-tick--absent { background-image: none; background: var(--w-danger-soft); border-color: var(--w-danger); }
+.content-inner .ind-att-tick--absent { background: var(--w-danger-soft); border-color: var(--w-danger); }
 
 /* Grade bars — amber own band, ink others, rounded tops */
 .content-inner .ind-grades { gap: var(--w-s3); }
@@ -1033,4 +1036,586 @@ a.content-inner .sg-kpi:hover,
   background: var(--w-danger-soft);
   border-radius: var(--w-r-lg);
   color: var(--w-ink);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   11 · PORTALS — modals, the notification panel, toasts, dropdowns
+   Portals mount on document.body (OUTSIDE .content-inner and
+   .has-shell), so the tactile layer needs the portal roots too.
+   Compound selectors keep the specificity above the unlayered r359
+   tail wherever both sheets touch a seat.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* The scrim: ink-tinted, quiet */
+body > .modal-overlay,
+body > .sheet-scrim {
+  background: rgb(30 26 60 / 0.44);
+  backdrop-filter: blur(2px);
+}
+
+/* The modal card — the world panel: surface, 32px, deep soft shadow */
+body > .modal-overlay .modal-card,
+body > .modal-overlay [class*='modal-'] {
+  font-family: inherit;
+}
+body > .modal-overlay .modal-card {
+  background: var(--w-surface);
+  color: var(--w-ink);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-xl);
+  box-shadow: var(--w-shadow-3);
+}
+body > .modal-overlay .modal-header {
+  border-block-end: 1px solid var(--w-line);
+  padding: var(--w-s5) var(--w-s6);
+}
+body > .modal-overlay .modal-title {
+  font-size: var(--w-fs-h4);
+  line-height: var(--w-lh-h4);
+  font-weight: 700;
+  color: var(--w-ink);
+  letter-spacing: 0;
+}
+body > .modal-overlay .modal-body { padding: var(--w-s5) var(--w-s6); }
+body > .modal-overlay .modal-footer {
+  border-block-start: 1px solid var(--w-line);
+  padding: var(--w-s4) var(--w-s6);
+  background: var(--w-surface-2);
+  border-radius: 0 0 var(--w-r-xl) var(--w-r-xl);
+}
+
+/* Controls inside portals ride the SAME tactile recipes (the §1
+   seats are .content-inner-scoped; portals re-declare the family). */
+body > .modal-overlay .btn,
+body > .notification-panel .btn,
+body > .dropdown-panel .btn {
+  min-block-size: var(--w-touch);
+  border-radius: var(--w-r-pill);
+  border: 0;
+  transition:
+    transform var(--w-dur-base) var(--w-ease-spring),
+    box-shadow var(--w-dur-fast) var(--w-ease-out),
+    background-color var(--w-dur-fast) var(--w-ease-out),
+    color var(--w-dur-fast) var(--w-ease-out),
+    opacity var(--w-dur-fast) var(--w-ease-out);
+}
+body > .modal-overlay .btn.primary {
+  background: var(--w-ink);
+  color: var(--w-paper);
+  box-shadow: var(--w-press-primary);
+}
+body > .modal-overlay .btn.primary:hover { transform: translateY(-1px); }
+body > .modal-overlay .btn.primary:active {
+  transform: translateY(var(--w-press-travel));
+  box-shadow: var(--w-press-down);
+}
+body > .modal-overlay .btn.accent {
+  background: var(--w-amber);
+  color: var(--w-ink);
+  box-shadow: var(--w-press-accent);
+}
+body > .modal-overlay .btn.ghost,
+body > .modal-overlay .btn.outline {
+  background: var(--w-surface);
+  color: var(--w-ink);
+  box-shadow: var(--w-press-quiet);
+}
+body > .modal-overlay .btn:focus-visible,
+body > .notification-panel .btn:focus-visible,
+body > .dropdown-panel .btn:focus-visible {
+  outline: none;
+  box-shadow: var(--w-ring);
+}
+
+/* Portal inputs — the §1 recipe, portal-scoped */
+body > .modal-overlay .input,
+body > .modal-overlay .select,
+body > .modal-overlay textarea.input,
+body > .notification-panel .input {
+  border-radius: var(--w-r-md);
+  border: 1px solid var(--w-line-strong);
+  background: var(--w-surface);
+  color: var(--w-ink);
+  min-block-size: var(--w-control-h);
+  transition: border-color var(--w-dur-fast) var(--w-ease-out),
+    box-shadow var(--w-dur-fast) var(--w-ease-out);
+}
+body > .modal-overlay .input:focus-visible,
+body > .modal-overlay textarea.input:focus-visible {
+  outline: none;
+  border-color: var(--w-ink);
+  box-shadow: var(--w-ring);
+}
+
+/* Form feedback — the honest state cards */
+.content-inner .form-feedback,
+body > .modal-overlay .form-feedback {
+  border-radius: var(--w-r-md);
+  border: 1px solid var(--w-line);
+  padding: var(--w-s3) var(--w-s4);
+  font-size: var(--w-fs-body);
+  line-height: var(--w-lh-body);
+}
+.content-inner .form-feedback.fail,
+body > .modal-overlay .form-feedback.fail {
+  background: var(--w-danger-soft);
+  border-color: color-mix(in srgb, var(--w-danger) 30%, transparent);
+  color: var(--w-ink);
+}
+.content-inner .form-feedback.ok,
+body > .modal-overlay .form-feedback.ok {
+  background: var(--w-ok-soft);
+  border-color: color-mix(in srgb, var(--w-ok) 30%, transparent);
+  color: var(--w-ink);
+}
+
+/* The notification panel — the world card, quiet rows, amber unread */
+body > .notification-panel {
+  background: var(--w-surface);
+  color: var(--w-ink);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-3);
+  overflow: hidden;
+}
+body > .notification-panel .notif-panel-head {
+  background: var(--w-surface-2);
+  border-block-end: 1px solid var(--w-line);
+}
+body > .notification-panel .notif-panel-title {
+  color: var(--w-ink);
+  font-size: var(--w-fs-body);
+  font-weight: 700;
+}
+body > .notification-panel .notif-panel-action {
+  color: var(--w-royal);
+  border-radius: var(--w-r-sm);
+  min-block-size: var(--w-touch);
+}
+body > .notification-panel .notif-item,
+body > .notification-panel .notif-row {
+  transition: background-color var(--w-dur-fast) var(--w-ease-out);
+}
+body > .notification-panel .notif-item.unread,
+body > .notification-panel .notif-row.unread {
+  background: var(--w-amber-soft);
+}
+body > .notification-panel .notif-item:hover,
+body > .notification-panel .notif-row:hover {
+  background: var(--w-surface-2);
+}
+
+/* Toast — the quiet world chip */
+body > .toast,
+body > [class*='toast'] {
+  border-radius: var(--w-r-pill);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   12 · MESSAGES — the day-group rhythm + the row language
+   ════════════════════════════════════════════════════════════════════ */
+
+.content-inner .msg-day-group {
+  color: var(--w-ink-3);
+  font-size: var(--w-fs-caption);
+  line-height: var(--w-lh-caption);
+  font-weight: 700;
+  letter-spacing: 0;
+  margin-block: var(--w-s4) var(--w-s2);
+  padding-block-start: var(--w-s4);
+  border-block-start: 1px solid var(--w-line);
+}
+.content-inner .msg-day-group:first-child {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+/* the day-group's ::after hairline extension (components.css r173a)
+   reads as a stray rule on the warm paper — the label carries alone */
+.content-inner .msg-day-group::after { display: none; }
+
+/* unread rows: the amber-soft seat, not a lavender wash */
+.content-inner .list-row:has(.r319s-chip--new) {
+  background: var(--w-surface-2);
+  border-color: color-mix(in srgb, var(--w-amber) 35%, transparent);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   13 · TABS + STAT LINES + BADGES — the community family register
+   (community, competitions, achievements, library tabs — every
+   .tabs seat on my routes)
+   ════════════════════════════════════════════════════════════════════ */
+
+/* Tabs — pill seats; the active tab is the ink pill (the amber stays
+   reserved for the page's ONE signal action). The old underline
+   retires. */
+.content-inner .tabs { gap: var(--w-s2); }
+.content-inner .tabs .tab {
+  min-block-size: var(--w-touch);
+  padding-inline: var(--w-s4);
+  border-radius: var(--w-r-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--w-ink-2);
+  font-size: var(--w-fs-body);
+  font-weight: 600;
+  position: relative;
+  transition: background-color var(--w-dur-fast) var(--w-ease-out),
+    color var(--w-dur-fast) var(--w-ease-out),
+    box-shadow var(--w-dur-fast) var(--w-ease-out),
+    transform var(--w-dur-fast) var(--w-ease-out);
+}
+.content-inner .tabs .tab::after { display: none; }
+.content-inner .tabs .tab:hover {
+  background: var(--w-paper-3);
+  color: var(--w-ink);
+}
+.content-inner .tabs .tab.on,
+.content-inner .tabs .tab[aria-selected='true'] {
+  background: var(--w-ink);
+  color: var(--w-paper);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.35), 0 8px 16px -10px rgb(30 26 60 / 0.55);
+}
+.content-inner .tabs .tab:focus-visible {
+  outline: none;
+  box-shadow: var(--w-ring);
+}
+
+/* StatLine — quiet ink numerals on hairline cells (tones retire on
+   giant numerals; the amber signal stays with the page's actions).
+   The tone rules carry (0,5,0) `:root:not([data-theme="dark"])`
+   ladders that sit OUTSIDE patterns.css's @layer — the .pf-statline
+   prefix matches that specificity and wins by source order. */
+.content-inner .pf-statline {
+  border-radius: var(--w-r-lg);
+  border: 1px solid var(--w-line);
+  background: var(--w-surface);
+  padding: var(--w-s4) var(--w-s5);
+  gap: var(--w-s5);
+}
+.content-inner .pf-stat + .pf-stat { border-inline-start: 1px solid var(--w-line); }
+.content-inner .pf-stat-label {
+  color: var(--w-ink-3);
+  font-size: var(--w-fs-caption);
+  line-height: var(--w-lh-caption);
+}
+.content-inner .pf-statline .pf-stat-value,
+.content-inner .pf-statline .pf-stat.positive .pf-stat-value,
+.content-inner .pf-statline .pf-stat.warning .pf-stat-value,
+.content-inner .pf-statline .pf-stat.danger .pf-stat-value,
+.content-inner .pf-statline .pf-stat.signal .pf-stat-value,
+.content-inner .pf-statline .pf-stat.dash-disclosure.positive .pf-stat-value,
+.content-inner .pf-statline .pf-stat.dash-disclosure.warning .pf-stat-value,
+.content-inner .pf-statline .pf-stat.dash-disclosure.danger .pf-stat-value,
+.content-inner .pf-statline .pf-stat.dash-disclosure.signal .pf-stat-value {
+  color: var(--w-ink);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+@media (max-width: 767px) {
+  .content-inner .pf-statline { flex-direction: column; gap: var(--w-s2); }
+  .content-inner .pf-stat + .pf-stat {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--w-line);
+    padding-block-start: var(--w-s3);
+  }
+}
+
+/* Badges — the world soft pills (the old copper/yellow/coral seats
+   ride the bridge; the modifier families land on contract softs) */
+.content-inner .badge {
+  border-radius: var(--w-r-pill);
+  border: 1px solid transparent;
+  font-size: var(--w-fs-caption);
+  line-height: var(--w-lh-caption);
+  font-weight: 600;
+  padding-inline: var(--w-s3);
+  min-block-size: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--w-s1);
+}
+.content-inner .badge.amber,
+.content-inner .badge.gold {
+  background: var(--w-amber-soft);
+  color: var(--w-amber-deep);
+}
+.content-inner .badge.green,
+.content-inner .badge.ok {
+  background: var(--w-ok-soft);
+  color: var(--w-ok);
+}
+.content-inner .badge.red,
+.content-inner .badge.danger {
+  background: var(--w-danger-soft);
+  color: var(--w-danger);
+}
+.content-inner .badge.brand,
+.content-inner .badge.blue,
+.content-inner .badge.info {
+  background: var(--w-royal-soft);
+  color: var(--w-royal);
+}
+.content-inner .badge.grey,
+.content-inner .badge.muted,
+.content-inner .badge.neutral {
+  background: var(--w-paper-3);
+  color: var(--w-ink-2);
+}
+
+/* The filter bar — the warm card strip (the old square paper band).
+   Sticky variants keep the surface + shadow when pinned. */
+.content-inner .pf-filterbar,
+.content-inner .pf-filterbar.sticky {
+  border-radius: var(--w-r-lg);
+  border: 1px solid var(--w-line);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+  padding: var(--w-s3) var(--w-s4);
+}
+.content-inner .pf-filterbar.sticky:sticky { box-shadow: var(--w-shadow-2); }
+
+/* Community sections — the warm section card */
+.content-inner .cp-sec {
+  border-radius: var(--w-r-lg);
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+  box-shadow: var(--w-shadow-1);
+  padding: var(--w-s5);
+}
+@media (max-width: 767px) {
+  .content-inner .cp-sec { padding: var(--w-s4); border-radius: var(--w-r-md); }
+}
+.content-inner .cp-inline { gap: var(--w-s2); flex-wrap: wrap; }
+.content-inner .event-meta { color: var(--w-ink-3); font-size: var(--w-fs-caption); }
+
+/* The competitions compose modal (portal-mounted) rides §11 + these */
+body > .modal-overlay .comp-modal-form { padding: var(--w-s5) var(--w-s6); }
+body > .modal-overlay .comp-modal-actions {
+  padding: var(--w-s4) var(--w-s6);
+  border-block-start: 1px solid var(--w-line);
+  background: var(--w-surface-2);
+}
+body > .modal-overlay .comp-icon-picker {
+  border-radius: var(--w-r-md);
+  gap: var(--w-s2);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   14 · ACHIEVEMENTS + TRAINING — academic recognition, zero arcade
+   Medals become soft world seats; tiers become quiet chips; the
+   progress fill is the one amber fill (contract: progress = amber).
+   ════════════════════════════════════════════════════════════════════ */
+
+/* The badge tile — earned = the world card + amber icon well; locked
+   = the reserved seat (paper-2, dashed hairline, quiet ink) */
+.content-inner .badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--w-s4);
+}
+.content-inner .badge-tile {
+  border-radius: var(--w-r-lg);
+  border: 1px solid var(--w-line);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+  padding: var(--w-s5) var(--w-s4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--w-s3);
+}
+.content-inner .badge-tile.locked {
+  background: var(--w-paper-2);
+  border: 1px dashed var(--w-line-strong);
+  box-shadow: none;
+}
+.content-inner .badge-tile-icon {
+  border-radius: var(--w-r-pill);
+  inline-size: 56px;
+  block-size: 56px;
+  display: grid;
+  place-items: center;
+  background: var(--w-amber-soft);
+  color: var(--w-amber-deep);
+}
+.content-inner .badge-tile.locked .badge-tile-icon {
+  background: var(--w-paper-3);
+  color: var(--w-ink-3);
+}
+.content-inner .badge-tile-title {
+  font-size: var(--w-fs-body);
+  font-weight: 700;
+  color: var(--w-ink);
+  line-height: var(--w-lh-body);
+}
+.content-inner .badge-tile.locked .badge-tile-title { color: var(--w-ink-2); }
+.content-inner .badge-tile-rarity {
+  border-radius: var(--w-r-pill);
+  font-size: var(--w-fs-caption);
+  font-weight: 600;
+  padding-inline: var(--w-s3);
+  min-block-size: 26px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--w-amber-soft);
+  color: var(--w-amber-deep);
+}
+.content-inner .badge-tile.locked .badge-tile-rarity {
+  background: var(--w-paper-3);
+  color: var(--w-ink-3);
+}
+
+/* The leaderboard — quiet rows; the top-3 medal seats become soft
+   world chips (gold=amber-soft, silver=paper-3, bronze=peach mix) */
+.content-inner .ach-lb-row,
+.content-inner [class*='ach-lb'] .list-row {
+  border-radius: var(--w-r-md);
+}
+.content-inner .ach-lb-row:first-child .list-row,
+.content-inner .ach-lb-row:nth-child(2) .list-row,
+.content-inner .ach-lb-row:nth-child(3) .list-row {
+  border-color: var(--w-line-strong);
+}
+/* The xp/tier fill — the ONE amber progress fill */
+.content-inner .xp-fill,
+.content-inner .xp-bar .xp-fill,
+.content-inner [class*='xp'] .fill {
+  background: var(--w-amber);
+}
+/* +XP chips become «نقاط إتقان» quiet pills */
+.content-inner .xp-chip,
+.content-inner .xp-delta {
+  background: var(--w-amber-soft);
+  color: var(--w-amber-deep);
+  border-radius: var(--w-r-pill);
+}
+
+/* The r305a-strip (the achievements KPI band) rides the §3 KPI seats
+   already; its inner gold orb retires to the amber-soft well */
+.content-inner .r305a-strip .orb,
+.content-inner .r305a-strip [class*='orb'] {
+  background: var(--w-amber-soft);
+  color: var(--w-amber-deep);
+}
+
+/* Certificates — the paper documents (P6 preview): the card seat */
+.content-inner .cert-card {
+  border-radius: var(--w-r-lg);
+  border: 1px solid var(--w-line);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+}
+
+/* The celebrate overlay (gamification/Celebrate) — portal: paper
+   card, calm scale, spring only on the release beat */
+body > .celebrate,
+body > [class*='celebrate'] {
+  border-radius: var(--w-r-xl);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   15 · ACCOUNT + SETTINGS — the preference sheet
+   ════════════════════════════════════════════════════════════════════ */
+
+.content-inner .set-row {
+  border-radius: var(--w-r-md);
+  border: 1px solid var(--w-line);
+  background: var(--w-surface);
+  padding: var(--w-s4);
+  transition: border-color var(--w-dur-fast) var(--w-ease-out),
+    box-shadow var(--w-dur-fast) var(--w-ease-out);
+}
+.content-inner .set-row:hover { border-color: var(--w-line-strong); }
+.content-inner .set-row-title {
+  font-size: var(--w-fs-body);
+  font-weight: 700;
+  color: var(--w-ink);
+}
+.content-inner .set-row-note {
+  color: var(--w-ink-3);
+  font-size: var(--w-fs-caption);
+  line-height: var(--w-lh-caption);
+}
+.content-inner .set-note {
+  color: var(--w-ink-3);
+  font-size: var(--w-fs-caption);
+  line-height: var(--w-lh-caption);
+}
+
+/* The world toggle: ink track when on, paper-3 when off */
+.content-inner .set-toggle,
+.content-inner [class*='toggle-track'] {
+  border-radius: var(--w-r-pill);
+  transition: background-color var(--w-dur-fast) var(--w-ease-out);
+}
+.content-inner .set-toggle[aria-pressed='true'],
+.content-inner .set-toggle[aria-checked='true'] {
+  background: var(--w-ink);
+}
+.content-inner .set-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--w-ring);
+}
+.content-inner .set-toggle-state {
+  color: var(--w-ink-3);
+  font-size: var(--w-fs-caption);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   16 · THE DOCUMENT READER — the quiet study room
+   (DocumentViewerPage: reader chrome, the pdf toolbar, annotations)
+   ════════════════════════════════════════════════════════════════════ */
+
+.content-inner .document-viewer-page .doc-reader-head {
+  border-block-end: 1px solid var(--w-line);
+  padding-block-end: var(--w-s4);
+  margin-block-end: var(--w-s4);
+}
+.content-inner .document-viewer-page .doc-reader-title {
+  font-size: var(--w-fs-h3);
+  line-height: var(--w-lh-h3);
+  font-weight: 700;
+  color: var(--w-ink);
+}
+.content-inner .document-viewer-page .back-link {
+  color: var(--w-royal);
+  min-block-size: var(--w-touch);
+  border-radius: var(--w-r-pill);
+}
+.content-inner .document-viewer-page .back-link:focus-visible {
+  outline: none;
+  box-shadow: var(--w-ring);
+}
+/* The pdf toolbar — the quiet instrument bar */
+.content-inner .pdf-toolbar,
+.content-inner [class*='pdf-'] .toolbar {
+  border-radius: var(--w-r-pill);
+  border: 1px solid var(--w-line);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-2);
+}
+/* The reader page skeleton rides the §10 shimmer */
+.content-inner .pdf-page-skeleton {
+  border-radius: var(--w-r-sm);
+}
+/* The annotations side panel — the warm panel */
+.content-inner .annotations-panel,
+.content-inner [class*='annotation'] {
+  border-radius: var(--w-r-lg);
+  border: 1px solid var(--w-line);
+  background: var(--w-surface-2);
+}
+
+/* The reader's empty state illustration — the old pink/green plates
+   tame to the paper register */
+.content-inner .document-viewer-page .empty-state,
+.content-inner .document-viewer-page [class*='empty'] {
+  border-radius: var(--w-r-lg);
+}
+.content-inner .document-viewer-page .empty-state svg,
+.content-inner .document-viewer-page [class*='illustration'] svg {
+  opacity: 0.9;
 }
