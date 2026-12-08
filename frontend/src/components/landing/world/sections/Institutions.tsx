@@ -35,10 +35,6 @@ export default function Institutions() {
               <span className="w2-chip">{inst.note}</span>
               <span className="w2-chip">بيانات تجريبية</span>
             </div>
-            <Link to={`/colleges/${inst.slug}`} className="w2-quiet-link">
-              صفحة المؤسسة
-              <span aria-hidden="true"> ←</span>
-            </Link>
           </article>
         ))}
       </div>
