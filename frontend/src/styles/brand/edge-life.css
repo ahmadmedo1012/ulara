@@ -6,8 +6,8 @@
    its own IO-gated ambient verbs (see illustrations.css) — this sheet
    only owns the ARRIVAL. Reduced motion: the finished frame, instantly.
    ════════════════════════════════════════════════════════════════════ */
-@import './tokens/world-contract.css';
-@import './tokens/life-contract.css'; /* LIFE CONTRACT v1 — identical in every lane */
+@import '../tokens/world-contract.css';
+@import '../tokens/life-contract.css'; /* LIFE CONTRACT v1 — identical in every lane */
 
 .nf-shell .nf-scene {
   animation: w2-edge-arrive var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
