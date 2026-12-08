@@ -42,7 +42,7 @@ export function CourseBar({
         <bdi className="r319s-mono r319s-coursebar-code" dir="ltr">{code}</bdi>
       )}
       <span className="r319s-coursebar-track" aria-hidden="true">
-        <span className="r319s-coursebar-fill" style={{ inlineSize: `${v}%` }} />
+        <span className="r319s-coursebar-fill" style={{ ['--fill-scale' as string]: `${v / 100}` }} />
         <span className="r319s-coursebar-tick" style={{ insetInlineStart: `${v}%` }} />
       </span>
       <bdi className="r319s-mono r319s-coursebar-pct" dir="ltr">{formatPctValue(v, 0)}</bdi>

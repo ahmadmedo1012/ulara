@@ -98,7 +98,7 @@ export function RulerGauge({
             />
           ))}
         </div>
-        <div className="r319s-ruler-fill" style={{ inlineSize: `${pct}%` }} />
+        <div className="r319s-ruler-fill" style={{ ['--fill-scale' as string]: `${pct / 100}` }} />
         {/* r348 fix: no dir="ltr" on the ABSOLUTE head — logical insets
             resolve against the element's OWN writing mode, and the
             dir="ltr" flipped this head's mapping to the physical LEFT

@@ -12,8 +12,8 @@ import { MK_ILLUSTRATION_NAMES } from '../../illustrations/names';
 import { ArtArc, ArtBlob, ArtDots, ArtRibbon, ArtStack, HeroArt, PillarArt, SealArt, SeamArt } from './worldArt';
 
 const SWATCHES = [
-  ['--w-paper', 'ورق'], ['--w-paper-2', 'ورق ٢'], ['--w-paper-3', 'ورق ٣'],
-  ['--w-ink', 'حبر'], ['--w-ink-2', 'حبر ٢'], ['--w-ink-3', 'حبر ٣'],
+  ['--w-paper', 'ورق'], ['--w-paper-2', 'ورق 2'], ['--w-paper-3', 'ورق 3'],
+  ['--w-ink', 'حبر'], ['--w-ink-2', 'حبر 2'], ['--w-ink-3', 'حبر 3'],
   ['--w-amber', 'كهرمان'], ['--w-amber-deep', 'كهرمان عميق'], ['--w-royal', 'أزرق ملكي'],
   ['--w-shape-peach', 'خوخي'], ['--w-shape-mint', 'نعناعي'], ['--w-shape-lilac', 'أرجواني'],
   ['--w-shape-sky', 'سماوي'], ['--w-shape-sun', 'شمس'], ['--w-shape-ink', 'حبر الشكل'],
@@ -74,7 +74,7 @@ export default function WorldPlatesGallery() {
       </div>
 
       <div className="w2-gallery-block" id="g-scenes">
-        <h2>مشاهد الحالات (١٦)</h2>
+        <h2>مشاهد الحالات (16)</h2>
         <div className="w2-gallery-scenes">
           {MK_ILLUSTRATION_NAMES.map((name) => (
             <figure className="w2-gallery-scene" key={name}>

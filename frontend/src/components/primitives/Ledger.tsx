@@ -233,7 +233,7 @@ export function LedgerPanel({
 }: {
   /** Panel title (ledger-title). */
   title?: ReactNode;
-  /** Optional mono tag at the inline-end of the head (data, e.g. «٠٢»). */
+  /** Optional mono tag at the inline-end of the head (data, e.g. «02»). */
   tag?: ReactNode;
   /** Optional status pill rendered in the head (before the tag). */
   status?: ReactNode;

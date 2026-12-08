@@ -42,7 +42,7 @@ function tickValue(n: number, label: string) {
     <bdi key={n} className="owner-value-tick">
       {/* 6A10-5: the value node carries its own label — the keyed
           remount (re-anchored bdi) is what the polite live region
-          announces, and a bare «١٢٤٠» means nothing out of context.
+          announces, and a bare «1240» means nothing out of context.
           The sr-only span makes the announcement «التسمية: القيمة»;
           the tile's visible label above is unchanged for sighted
           users (the label is NOT re-announced on tick — only the

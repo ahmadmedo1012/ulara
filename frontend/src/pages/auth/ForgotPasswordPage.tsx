@@ -13,7 +13,7 @@ import type { ForgotPasswordResponse } from '../../lib/api';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 
 /**
- * R320 §D (PAGES-GAP §5) — خطوة ١ من استعادة كلمة المرور:
+ * R320 §D (PAGES-GAP §5) — خطوة 1 من استعادة كلمة المرور:
  * /auth/forgot-password.
  *
  * قواعد الصفحة (ملزمة):
@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
           <form onSubmit={onSubmit} noValidate className="auth-form">
             <div className="auth-cells">
               <div className="auth-cell">
-                <span className="auth-cell-index" aria-hidden="true">[٠١]</span>
+                <span className="auth-cell-index" aria-hidden="true">[01]</span>
                 <label htmlFor="forgot-email" className="form-label">البريد الإلكتروني</label>
                 <div className="auth-cell-control">
                   {/* dir="ltr": emails are Latin runs — the caret must not

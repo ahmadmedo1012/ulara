@@ -194,19 +194,11 @@ WHOLESALE = {
 #     composited translateX(calc(var(--motion-direction) * 18px)) by
 #     21-b (A11 P2-10).
 DEBT = [
-    # (empty — the r323 brand-mark entries were retired with the mark's
-    #  token ladder: the arch/wordmark draws + keystone pop now ride
-    #  --motion-duration-brand-* rungs + --brand-draw-ease defined in
-    #  tokens.css, so Logo.tsx holds no raw motion literals anymore)
-    # WORLD integration (I4 re-pin): the four progress-fill seats the
-    # lanes wrote as inline-size transitions. Integration debt, owned by
-    # the queue: convert to the repo's canonical --fill-scale + scaleX
-    # pattern (patterns.css .vid-up-meter-fill precedent) with the
-    # ProgressBar primitive carrying --fill-scale. Unpicks to zero.
-    (r'landing/world.css:647', 'progress fill inline-size - queued scaleX conversion (world integration debt)'),
-    (r'student/world.css:345', 'progress fill inline-size - queued scaleX conversion (world integration debt)'),
-    (r'student/world.css:376', 'progress fill inline-size - queued scaleX conversion (world integration debt)'),
-    (r'world/surfaces.css:323', 'progress fill inline-size - queued scaleX conversion (world integration debt)'),
+    # (empty again — the WORLD integration debt was PAID at integration:
+    #  the four inline-size progress fills converted to composited
+    #  scaleX(var(--fill-scale)) per the patterns.css .vid-up-meter
+    #  precedent; landing/world.css, student/world.css ×2,
+    #  world/surfaces.css. Entries removed per the gate protocol.)
 ]
 
 # ── helpers ────────────────────────────────────────────────────────────

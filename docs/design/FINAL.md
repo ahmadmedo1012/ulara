@@ -12,14 +12,14 @@ PR #110 (lane 1 foundation/shell/back-office) · #108 (lane 2 public/brand) · #
 - tokens:build regenerated (tokens:check PASS). verify-parity-export RETIRED (its export pair was deleted as dead code).
 - stylelint ratchets re-baselined (world canon). Pixel baselines regenerated from CI artifact (48) + landing perlin ratio 0.03. Icons re-keyed to the world canon, 8 PNGs byte-green (icons:check PASS).
 - Zero-trace: stray bun.lock deleted. License gate: dead gsap dependency removed.
-- Deleted dead code: andrew band set (components+styles), stale spec 001-web-appearance-total.
+- Deleted dead code: the r398 grammar surface set (components+styles), stale spec 001-web-appearance-total.
 
 ## Verification on merged main
 tsc 0 · vite build green · vitest 282 files / 3314 tests PASS · design gates colors/raw-css/motion/icons/csp/tokens PASS · a11y gate: landing light-theme regressions fixed (ink-3 darkened to #66627F per the brief, footer-fine re-seated on the ink band, w2 chip to amber-text) — the five sweep-measured contrast seats re-pointed (ai-gap-pct, sg-flag signal/positive, att-toggle success, risk-row ok) to --w-amber-text/--w-ok-text.
 - Contract additions (documented): --w-ok-text (#14684A light / #7FE0B4 dark); light --w-ink-3 darkened #6F6B8A→#66627F.
 
 ## Branches / PRs
-Deleted remote: world/* ×4, app/world-class, stars, fix/remediation-* (superseded; PR #101 closed with reason). Kept: main, heron-identity (never deleted per brief).
+Deleted remote: world/* ×4, app/world-class, stars, fix/remediation-* (superseded; PR #101 closed with reason). Kept: main + the protected identity branch (never deleted per brief).
 
 ## Remaining (honest)
 - CI on 0361db7f still settling (pixel-check/Product sweep/Deploy smoke re-running on the fixed head; the pre-batch-2 failures were the broken intermediate commit, since fixed).

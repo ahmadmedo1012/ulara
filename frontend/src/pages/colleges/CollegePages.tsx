@@ -444,17 +444,17 @@ export function CollegesIndexPage() {
             <RowList aria-label="كيف تُبنى الكليات">
               <RowItem
                 leading={<span aria-hidden><Icon icon={Building2} size={22} /></span>}
-                title="١ · الهيكل الأكاديمي"
+                title="1 · الهيكل الأكاديمي"
                 meta={<span className="cp-meta-row">من لوحة المسجّل العام تُنشأ الكليات والأقسام — الاسم واللغة والهيكل قرار مؤسستك، لا قالبًا جاهزًا.</span>}
               />
               <RowItem
                 leading={<span aria-hidden><Icon icon={BookOpen} size={22} /></span>}
-                title="٢ · المقرّرات والمحتوى"
+                title="2 · المقرّرات والمحتوى"
                 meta={<span className="cp-meta-row">الأستاذ يبني المحاضرات والاختبارات والمواد داخل كلياته — والبيانات تبقى ملك مؤسستك.</span>}
               />
               <RowItem
                 leading={<span aria-hidden><Icon icon={ShieldCheck} size={22} /></span>}
-                title="٣ · العزل والملكية"
+                title="3 · العزل والملكية"
                 meta={<span className="cp-meta-row">كل مؤسسة تعمل في فضائها: رموز المقرّرات وأرقام القيد فريدة على مستواها، والبيانات لا تغادر مؤسستها.</span>}
               />
             </RowList>
@@ -899,7 +899,7 @@ type MetricKey = (typeof METRICS)[number]['key'];
 
 export function CollegesLeaderboardPage() {
   const user = useAuthStore((s) => s.user);
-  // Public-zeros ruling (A8 P2-6): for guests, «٠ طلاب · ٠ أساتذة» on
+  // Public-zeros ruling (A8 P2-6): for guests, «0 طلاب · 0 أساتذة» on
   // thin rows reads as a dead structure; authed roles keep the full
   // honest meta (FR-010).
   const isGuest = !user;

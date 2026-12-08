@@ -201,7 +201,11 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-progress i {
   display: block;
   block-size: 100%;
-  inline-size: calc(var(--w2-progress, 0) * 100%);
+  inline-size: 100%;
+  /* integration motion debt PAID: layout-width → composited scaleX.
+     The 0..1 value rides --w2-progress; origin follows the reading edge. */
+  transform: scaleX(var(--w2-progress, 0));
+  transform-origin: inline-start;
   background: var(--w-amber);
   border-radius: var(--w-r-pill);
 }
@@ -657,9 +661,14 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-progress i {
   display: block;
   block-size: 100%;
+  inline-size: 100%;
+  /* integration motion debt PAID: layout-width → composited scaleX
+     (ProductWindows sets --fill-scale 0..1; header bar keeps --w2-progress) */
+  transform: scaleX(var(--fill-scale, var(--w2-progress, 0)));
+  transform-origin: inline-start;
   background: linear-gradient(to left, var(--w-amber), var(--w-shape-sun));
   border-radius: inherit;
-  transition: inline-size var(--w-dur-slow) var(--w-ease-out);
+  transition: transform var(--w-dur-slow) var(--w-ease-out);
 }
 
 .w2-exam-q { display: flex; flex-direction: column; gap: var(--w-s2); }
@@ -1074,6 +1083,10 @@ html:has(.w2-root) { font-size: 16px; }
   font-size: var(--w-fs-caption, 0.8125rem);
 }
 :root[data-theme='dark'] .w2-footer-fine { color: var(--w-ink-2); }
+/* base.css's p { color: var(--text-secondary) } (4.26:1 on the ink band)
+   out-ranks inherited color on the paragraphs themselves — pin them
+   directly so the muted band voice actually reaches the text. */
+.w2-footer-fine p { color: inherit; }
 .w2-footer-skeleton { block-size: 400px; }
 
 @media (max-width: 900px) {

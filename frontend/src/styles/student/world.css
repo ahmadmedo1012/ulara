@@ -430,10 +430,14 @@ body {
 .r319s-ruler-tick--major { block-size: 12px; background: color-mix(in srgb, var(--w-ink) 22%, transparent); }
 .r319s-ruler-fill {
   block-size: 100%;
+  inline-size: 100%;
+  /* motion debt PAID: composited scaleX (RulerGauge sets --fill-scale) */
+  transform: scaleX(var(--fill-scale, 0));
+  transform-origin: inline-start;
   border-radius: var(--w-r-pill);
   background: linear-gradient(90deg, var(--w-amber-deep), var(--w-amber));
   box-shadow: inset 0 -2px 0 color-mix(in srgb, black 12%, transparent);
-  transition: inline-size var(--w-dur-slow) var(--w-ease-out);
+  transition: transform var(--w-dur-slow) var(--w-ease-out);
 }
 .r319s-ruler-head {
   inset-block-end: auto;
@@ -461,10 +465,13 @@ body {
   background: var(--w-paper-3);
 }
 .r319s-coursebar-fill {
+  inline-size: 100%;
+  transform: scaleX(var(--fill-scale, 0));
+  transform-origin: inline-start;
   border-radius: var(--w-r-pill);
   background: linear-gradient(90deg, var(--w-amber-deep), var(--w-amber));
   box-shadow: inset 0 -1px 0 color-mix(in srgb, black 12%, transparent);
-  transition: inline-size var(--w-dur-slow) var(--w-ease-out);
+  transition: transform var(--w-dur-slow) var(--w-ease-out);
 }
 .r319s-coursebar-tick { display: none; }
 .r319s-coursebar-pct { color: var(--w-ink-2); font-weight: 600; font-size: var(--w-fs-caption); }
@@ -1114,7 +1121,24 @@ a.content-inner .sg-kpi:hover,
   background: var(--w-shape-ink);
 }
 .content-inner .lecture-meta-title { color: var(--w-ink); font-size: var(--w-fs-h3); line-height: var(--w-lh-h3); font-weight: 600; }
+
+/* Drift fix (integration): the player's meta span carries BOTH the
+   unlayered .text-subtle utility (root value #9a94b3 dark = 1.41:1 on
+   the deep band's ink ground) and the layered .r305s-band-secondary.
+   The unlayered utility wins, so the utility itself is re-seated here
+   to the band's 85/15 ink — same value the ds-core rule already
+   computed for the class path (7.72:1 on the dark paper pole). */
+/* UNLAYERED (world sheet identity mechanics): the utility rides
+   outside every layer, so the re-seat must too. Specificity 0-2-0
+   beats the utility's 0-1-0 at equal layer rank. */
+.r305s-band--deep .text-subtle { color: color-mix(in srgb, var(--w-surface) 85%, var(--w-ink)) !important; }
 .content-inner .lecture-meta-sub { color: var(--w-ink-2); }
+/* Drift fix (integration): the meta sub + its mono clock ride the PAGE
+   ground's muted voice (1.89:1 on the light theme's ink band). The band's
+   own per-theme re-seat from the dark block applies here too: light band
+   text = the paper voice, dark band text = ink-2 on the navy band. */
+.r305s-band--deep .lecture-meta-sub,
+.r305s-band--deep .lecture-meta-sub .font-mono { color: inherit; }
 .content-inner .lecture-aside { gap: var(--w-s4); }
 .content-inner .lecture-sec-title { color: var(--w-ink); font-weight: 700; }
 .content-inner .lecture-sec-note { color: var(--w-ink-3); }

@@ -9,7 +9,7 @@
  *   04 التوثيق        accumulation → recorded achievements, standing,
  *                     the course certificate (earned, never bought)
  *   05 الانتظام       a calm measure of study rhythm, no punishment
- *   06 المسار         the mastery path (۴ academic phases, 20 stations)
+ *   06 المسار         the mastery path (4 academic phases, 20 stations)
  *   07 معًا           student · teacher · admin, then the closing CTA
  *
  * Contracts kept from the previous landing (business, not decoration):
@@ -579,10 +579,10 @@ export function Hero() {
         {/* r397 (W4): the numbered-index ornament — the band grammar's
             counting voice, quiet here (wayfinding, not decoration) */}
         <ul className="w369-hero-facts">
-          <li><span className="w369-fact-no" aria-hidden="true">٠١</span><Glyph name="book" size={16} /> المقرّرات والمحاضرات</li>
-          <li><span className="w369-fact-no" aria-hidden="true">٠٢</span><Glyph name="assignment" size={16} /> الواجبات والاختبارات</li>
-          <li><span className="w369-fact-no" aria-hidden="true">٠٣</span><Glyph name="target" size={16} /> الدرجات ومصفوفة الإتقان</li>
-          <li><span className="w369-fact-no" aria-hidden="true">٠٤</span><Glyph name="calendar" size={16} /> الجدول والجلسات المباشرة</li>
+          <li><span className="w369-fact-no" aria-hidden="true">01</span><Glyph name="book" size={16} /> المقرّرات والمحاضرات</li>
+          <li><span className="w369-fact-no" aria-hidden="true">02</span><Glyph name="assignment" size={16} /> الواجبات والاختبارات</li>
+          <li><span className="w369-fact-no" aria-hidden="true">03</span><Glyph name="target" size={16} /> الدرجات ومصفوفة الإتقان</li>
+          <li><span className="w369-fact-no" aria-hidden="true">04</span><Glyph name="calendar" size={16} /> الجدول والجلسات المباشرة</li>
         </ul>
       </div>
 

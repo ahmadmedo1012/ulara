@@ -130,12 +130,14 @@ export const PREVIEW_INSTITUTIONS: PreviewInstitution[] = [
   { name: 'كلية الرافدين', slug: 'rafidayn', note: 'نموذج كلية', about: 'كلية واحدة بسيطة لعرض تشغيل مؤسسةٍ أصغر حجمًا.' },
 ];
 
-/** Arabic-Indic digits — the lane-2 public-surface numeral formatter
- *  («٧٨٫٤٪» house style). One formatter, used everywhere in lane 2. */
+/** The public-surface numeral formatter — WORLD integration ruling:
+ *  Latin digits everywhere (the platform-wide one-numeral-system law,
+ *  utils/numbers.ts formatNum). Keeps the Arabic decimal mark and
+ *  percent sign (٫ ٪) — the typography stays Arabic, the DIGITS are
+ *  Latin. («78٫4٪» with 78.4 in Latin digits). */
 export function arDigits(n: number | string): string {
-  const digits = '٠١٢٣٤٥٦٧٨٩';
   const s = typeof n === 'number' ? String(n) : n;
-  return s.replace(/[0-9]/g, (d) => digits[Number(d)] ?? d).replace('.', '٫');
+  return s.replace('.', '٫');
 }
 
 export function arPct(n: number): string {

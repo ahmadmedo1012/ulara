@@ -132,8 +132,19 @@
      4.14 color-contrast on /student/lectures/:id). Re-seat the well on the
      band's own pole: fg mixed 14% into the band ground, text at --text. */
   .r305s-band--deep .badge:not(.green):not(.amber):not(.red):not(.purple):not(.brand):not(.gold) {
-    background: color-mix(in srgb, var(--neutral-0) 14%, var(--neutral-900));
-    color: var(--neutral-0);
+    /* Drift fix (integration): the neutral-0/900 mix assumed the light
+       pole (paper fg, ink ground) — in dark the aliases keep 0=paper
+       surface, so the mix painted cream-on-cream (#D7D1CA, 1.32:1 with
+       paper text). The band's own pole pair does it explicitly:
+       ground = ink darkened toward band, fg = the band's paper voice. */
+    /* outline chip on the band: transparent well, hairline border, text
+       riding the band-scoped --text-* seats that world.css re-derives
+       per theme ON the band itself (light: paper voice on the ink band;
+       dark: ink-2 on the navy band). The neutral-0/900 mixes flipped
+       with the dark alias map (cream-on-cream, dark-on-navy); retired. */
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--text-subtle) 40%, transparent);
+    color: var(--text-subtle);
   }
   /* P2.6 — the eyebrow rode the raw --neutral-500 rung, which is tuned
      for the PAGE ground. On the inverted pole it washes out: 1.87:1 on

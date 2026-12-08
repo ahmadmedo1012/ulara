@@ -1173,9 +1173,9 @@ export function ResultsPage() {
   const cc = chartColors();
   /* r164-a (status semantics): النتائج الطالبية كانت تحمل سلّمًا
      خاصًا 85/70/60 يخالف سلّم النطاقات الكنونيّ الواحد
-     (GRADE_BANDS 85/75/65/50 — lib/courseMeta): درجة ٥٥٪ كانت تُرى
+     (GRADE_BANDS 85/75/65/50 — lib/courseMeta): درجة 55٪ كانت تُرى
      حمراء «راسب» للطالب بينما جدول الأستاذ يعرضها «مقبولًا» ذهبية،
-     و٧٠–٧٤ كانت «brand» بدل «جيّد». الآن كل سطح من أسطح هذه الصفحة
+     و70–74 كانت «brand» بدل «جيّد». الآن كل سطح من أسطح هذه الصفحة
      يستهلك gradeBand نفسه الذي يستهلكه الأستاذ — طالب واحد، شارة
      واحدة، في كل مكان (عقد 22-a A6 P2). */
   const BAND_CHART_COLOR: Record<GradeBandKey, string> = {
@@ -1326,7 +1326,7 @@ export function ResultsPage() {
                   data: courses.map((r) => r.gradePct ?? 0),
                   /* r164-a: كل عمود يحمل لون نطاقه من السلّم الكنونيّ
                      (PASS = cc.gold) بدل السلّم الخاصّ القديم الذي كان
-                     يصبغ ٥٠–٦٤٪ بالأحمر. */
+                     يصبغ 50–64٪ بالأحمر. */
                   backgroundColor: courses.map((r) => BAND_CHART_COLOR[gradeBand(r.gradePct ?? 0).key]),
                   borderRadius: 6,
                   maxBarThickness: 26,

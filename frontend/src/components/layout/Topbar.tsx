@@ -74,7 +74,7 @@ function StudentScopeChip() {
  *  kpi.totalXp — the same query the dashboard and the gamification
  *  page already read; no new endpoint, the leaderboard-ranked scale).
  *  Honest by construction: on error the chip hides rather than guess,
- *  a zero balance renders «٠ نقطة إتقان» plainly, and the chip links
+ *  a zero balance renders «0 نقطة إتقان» plainly, and the chip links
  *  to /student/gamification where the number is explained. A streak
  *  row was considered and rejected — no streak data exists anywhere
  *  in the app, so faking one would lie. Rendered only for STUDENT

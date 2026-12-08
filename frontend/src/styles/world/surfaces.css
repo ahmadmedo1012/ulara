@@ -325,9 +325,13 @@
   .progress > *, .progress-bar > *, [role='progressbar'] > * {
     display: block;
     block-size: 100%;
+    inline-size: 100%;
+    /* motion debt PAID: composited scaleX (pages set --fill-scale 0..1) */
+    transform: scaleX(var(--fill-scale, 0));
+    transform-origin: inline-start;
     border-radius: inherit;
     background: var(--w-amber);
-    transition: inline-size var(--w-dur-slow) var(--w-ease-out);
+    transition: transform var(--w-dur-slow) var(--w-ease-out);
   }
 
   /* ═══ PAGINATION ═══════════════════════════════════════════════ */

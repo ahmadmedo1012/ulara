@@ -445,7 +445,7 @@ export default function RegisterPage() {
                     the inline-start, fill-wipe hover, no icon wells. */}
                 <div className="role-card-grid" role="group" aria-label="نوع الحساب">
                   <button type="button" className="role-card" onClick={() => chooseRole('STUDENT')}>
-                    <span className="role-card-index" dir="ltr" aria-hidden="true">[٠١]</span>
+                    <span className="role-card-index" dir="ltr" aria-hidden="true">[01]</span>
                     <span className="role-card-body">
                       <span className="role-card-title">طالب</span>
                       {/* R341/D1: the sub rides the card's short CTA
@@ -457,7 +457,7 @@ export default function RegisterPage() {
                   </button>
 
                   <button type="button" className="role-card" onClick={() => chooseRole('TEACHER')}>
-                    <span className="role-card-index" dir="ltr" aria-hidden="true">[٠٢]</span>
+                    <span className="role-card-index" dir="ltr" aria-hidden="true">[02]</span>
                     <span className="role-card-body">
                       <span className="role-card-title">عضو هيئة تدريس</span>
                       <span className="role-card-sub">أستاذ قسم</span>
@@ -641,18 +641,18 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
           into the same ruled block; the label/control contracts are
           unchanged). */}
       <div className="auth-cells">
-      <Field index="[٠١]" label="الاسم الأول" error={form.formState.errors.firstName?.message} micro="TEXT · 48PX">
+      <Field index="[01]" label="الاسم الأول" error={form.formState.errors.firstName?.message} micro="TEXT · 48PX">
         <input className="input auth-input" type="text" autoComplete="given-name" {...form.register('firstName')} />
       </Field>
-      <Field index="[٠٢]" label="اللقب" error={form.formState.errors.lastName?.message} micro="TEXT · 48PX">
+      <Field index="[02]" label="اللقب" error={form.formState.errors.lastName?.message} micro="TEXT · 48PX">
         <input className="input auth-input" type="text" autoComplete="family-name" {...form.register('lastName')} />
       </Field>
 
-      <Field index="[٠٣]" label="البريد الإلكتروني" error={form.formState.errors.email?.message} micro="EMAIL · 48PX">
+      <Field index="[03]" label="البريد الإلكتروني" error={form.formState.errors.email?.message} micro="EMAIL · 48PX">
         <input className="input auth-input" type="email" dir="ltr" placeholder="بريدك الإلكتروني" autoComplete="email" {...form.register('email')} />
       </Field>
 
-      <Field index="[٠٤]" label="كلمة المرور (12 حرفًا على الأقل)" error={form.formState.errors.password?.message} micro="PASS · 48PX">
+      <Field index="[04]" label="كلمة المرور (12 حرفًا على الأقل)" error={form.formState.errors.password?.message} micro="PASS · 48PX">
         {/* dir="ltr": passwords are overwhelmingly Latin runs; the caret
             and masked glyphs must not bidi-flip in RTL. The 12-dot
             placeholder carries the length floor (and marks the field
@@ -675,7 +675,7 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
       <PasswordStrengthHint password={passwordValue} />
 
       <div className="auth-cells">
-      <Field index="[٠٥]" label="رقم القيد الجامعي" error={form.formState.errors.universityId?.message} micro="TEXT · 48PX">
+      <Field index="[05]" label="رقم القيد الجامعي" error={form.formState.errors.universityId?.message} micro="TEXT · 48PX">
         {/* dir="ltr": university IDs are Latin/digit runs (2024-CS-1234)
             that bidi-scramble inside an RTL input. */}
         <input className="input auth-input" type="text" placeholder="مثلاً 2024-CS-1234" dir="ltr" {...form.register('universityId')} />
@@ -684,14 +684,14 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
       {/* r178: institution step — BEFORE the faculty select (the
           faculties listing is scoped to this selection server-side). */}
       <InstitutionField
-        index="[٠٦]"
+        index="[06]"
         institutions={institutions}
         institutionId={institutionId}
         onInstitutionChange={onInstitutionChange}
         error={form.formState.errors.institutionId?.message}
       />
 
-      <Field index="[٠٧]" label="الكلّيّة" error={form.formState.errors.facultyId?.message} micro="SEL · 48PX">
+      <Field index="[07]" label="الكلّيّة" error={form.formState.errors.facultyId?.message} micro="SEL · 48PX">
         {/* r157 F5 (6A11 #5 opt-in): the faculties skeleton announces
             itself — role=status + aria-busy via the Wave-1 Skeleton
             aria-label contract. */}
@@ -715,7 +715,7 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
         )}
       </Field>
       <Field
-        index="[٠٨]"
+        index="[08]"
         label="القسم"
         micro="SEL · 48PX"
         /* r157 F5: while the honest empty state is showing, the
@@ -734,7 +734,7 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
         )}
       </Field>
 
-      <Field index="[٠٩]" label="السنة الدراسية" error={form.formState.errors.year?.message} micro="SEL · 48PX">
+      <Field index="[09]" label="السنة الدراسية" error={form.formState.errors.year?.message} micro="SEL · 48PX">
         <select className="auth-input" {...form.register('year')}>
           {[1, 2, 3, 4, 5, 6, 7, 8].map((y) => <option key={y} value={y}>السنة {y}</option>)}
         </select>
@@ -746,7 +746,7 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
           تلقائيًا إلى مقرر…» — before the visitor commits. Advisory
           only: the authoritative verdict rides the register submit. */}
       <InviteCodeField
-        index="[١٠]"
+        index="[10]"
         error={form.formState.errors.inviteCode?.message}
         hint={inviteHint}
         register={form.register('inviteCode', { onBlur: () => void inviteHint.check(form.getValues('inviteCode')) })}
@@ -826,18 +826,18 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
           monotonic [01]..[08] indices (same grammar as the student
           sheet; the label/control contracts are unchanged). */}
       <div className="auth-cells">
-      <Field index="[٠١]" label="الاسم الأول" error={form.formState.errors.firstName?.message} micro="TEXT · 48PX">
+      <Field index="[01]" label="الاسم الأول" error={form.formState.errors.firstName?.message} micro="TEXT · 48PX">
         <input className="input auth-input" type="text" autoComplete="given-name" {...form.register('firstName')} />
       </Field>
-      <Field index="[٠٢]" label="اللقب" error={form.formState.errors.lastName?.message} micro="TEXT · 48PX">
+      <Field index="[02]" label="اللقب" error={form.formState.errors.lastName?.message} micro="TEXT · 48PX">
         <input className="input auth-input" type="text" autoComplete="family-name" {...form.register('lastName')} />
       </Field>
 
-      <Field index="[٠٣]" label="البريد الجامعي" error={form.formState.errors.email?.message} micro="EMAIL · 48PX">
+      <Field index="[03]" label="البريد الجامعي" error={form.formState.errors.email?.message} micro="EMAIL · 48PX">
         <input className="input auth-input" type="email" dir="ltr" placeholder="بريدك الإلكتروني" autoComplete="email" {...form.register('email')} />
       </Field>
 
-      <Field index="[٠٤]" label="كلمة المرور (12 حرفًا على الأقل)" error={form.formState.errors.password?.message} micro="PASS · 48PX">
+      <Field index="[04]" label="كلمة المرور (12 حرفًا على الأقل)" error={form.formState.errors.password?.message} micro="PASS · 48PX">
         {/* dir="ltr": passwords are overwhelmingly Latin runs; the caret
             and masked glyphs must not bidi-flip in RTL. The 12-dot
             placeholder carries the length floor (and marks the field
@@ -863,14 +863,14 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
       {/* r178: institution step — BEFORE the faculty select (same
           contract as the student form). */}
       <InstitutionField
-        index="[٠٥]"
+        index="[05]"
         institutions={institutions}
         institutionId={institutionId}
         onInstitutionChange={onInstitutionChange}
         error={form.formState.errors.institutionId?.message}
       />
 
-      <Field index="[٠٦]" label="الكلّيّة" error={form.formState.errors.facultyId?.message} micro="SEL · 48PX">
+      <Field index="[06]" label="الكلّيّة" error={form.formState.errors.facultyId?.message} micro="SEL · 48PX">
         {/* r157 F5 (6A11 #5 opt-in): the faculties skeleton announces
             itself — role=status + aria-busy via the Wave-1 Skeleton
             aria-label contract. */}
@@ -894,7 +894,7 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
         )}
       </Field>
       <Field
-        index="[٠٧]"
+        index="[07]"
         label="القسم"
         micro="SEL · 48PX"
         error={deptEmpty ? undefined : form.formState.errors.departmentId?.message}
@@ -909,7 +909,7 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
         )}
       </Field>
 
-      <Field index="[٠٨]" label="التخصص العلمي" error={form.formState.errors.specialty?.message} micro="TEXT · 48PX">
+      <Field index="[08]" label="التخصص العلمي" error={form.formState.errors.specialty?.message} micro="TEXT · 48PX">
         <input className="input auth-input" type="text" placeholder="مثلاً: الذكاء الاصطناعي" {...form.register('specialty')} />
       </Field>
       </div>

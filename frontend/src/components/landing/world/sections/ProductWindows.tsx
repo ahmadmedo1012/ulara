@@ -171,7 +171,7 @@ function CourseView() {
         </div>
       </header>
       <div className="w2-progress" role="img" aria-label={`التقدّم ${arPct(c.progressPct)}`}>
-        <i style={{ inlineSize: `${c.progressPct}%` }} />
+        <i style={{ ['--fill-scale' as string]: String(c.progressPct / 100) }} />
       </div>
       <div className="w2-scr-rows">
         <b className="w2-scr-rows-title">المحاضرات</b>
@@ -202,7 +202,7 @@ function ExamView() {
           <b className="w2-scr-title">{ex.title}</b>
           <span className="w2-scr-sub">{ex.course}</span>
         </div>
-        <span className="w2-chip w2-chip--ok">مؤقّت · ٤٥:١٢</span>
+        <span className="w2-chip w2-chip--ok">مؤقّت · 45:12</span>
       </header>
       <div className="w2-exam-q">
         <b className="w2-exam-q-n">السؤال {arDigits(q.n)} من {arDigits(q.of)}</b>

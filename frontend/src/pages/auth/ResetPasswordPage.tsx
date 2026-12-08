@@ -13,7 +13,7 @@ import { isCommonPassword } from '../../lib/commonPasswords';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 
 /**
- * R320 §D (PAGES-GAP §5) — خطوة ٢: /auth/reset-password?token=…
+ * R320 §D (PAGES-GAP §5) — خطوة 2: /auth/reset-password?token=…
  *
  * قواعد الصفحة (ملزمة):
  *  - التحقق من الصلاحية معروضًا بأمانة: رابط مجهول/منتهي/مُستهلك كلها
@@ -147,7 +147,7 @@ export default function ResetPasswordPage() {
                 {/* R341/D1 — the sheet's ruled-row numeral (the same
                     [01] mono index every auth cell carries — the
                     terminal panel is the sheet's single content row). */}
-                <span className="auth-cell-index" aria-hidden="true">[٠١]</span>
+                <span className="auth-cell-index" aria-hidden="true">[01]</span>
                 <Icon icon={AlertCircle} size={16} />
                 <span>{INVALID_TOKEN_TITLE} — اطلب رابطًا جديدًا.</span>
               </div>
@@ -184,7 +184,7 @@ export default function ResetPasswordPage() {
               <form onSubmit={onSubmit} noValidate className="auth-form">
                 <div className="auth-cells">
                   <div className="auth-cell">
-                    <span className="auth-cell-index" aria-hidden="true">[٠١]</span>
+                    <span className="auth-cell-index" aria-hidden="true">[01]</span>
                     <label htmlFor="reset-password" className="form-label">كلمة المرور الجديدة</label>
                     <div className="auth-cell-control">
                       <input
@@ -210,7 +210,7 @@ export default function ResetPasswordPage() {
                   </div>
 
                   <div className="auth-cell">
-                    <span className="auth-cell-index" aria-hidden="true">[٠٢]</span>
+                    <span className="auth-cell-index" aria-hidden="true">[02]</span>
                     <label htmlFor="reset-confirm" className="form-label">تأكيد كلمة المرور</label>
                     <div className="auth-cell-control">
                       <input

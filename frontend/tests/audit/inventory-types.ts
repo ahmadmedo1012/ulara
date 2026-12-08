@@ -205,6 +205,12 @@ export const KNOWN_ELEV_MARKERS: ReadonlyArray<string> = [
  * this set in a captured motion treatment counts as ad-hoc.
  */
 export const KNOWN_DURATIONS_MS: ReadonlyArray<number> = [
+  // WORLD v1 contract rungs (world-contract.css --w-dur-*): the four
+  // lanes' motion canon — instant 90 / fast 160 / base 260 / slow 420 /
+  // scene 700. Registered at integration (the gate's list follows the
+  // living token ladder; re-pin convention: same one-cycle rule).
+  90, 160, 260, 420,
+
   // 001-* canonical durations (r305 ds ladder re-key: the retired
   // 160/240/320/360/380 rungs were removed with this list's update —
   // the same change that re-promoted the surface baseline, per the
