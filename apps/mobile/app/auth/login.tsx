@@ -85,7 +85,7 @@ export default function SignIn() {
         error={error}
         footer={
           <View style={{ gap: sp[12] }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", rowGap: sp[4] }}>
               <Pressable
                 accessibilityRole="link"
                 onPress={() => router.push("/auth/forgot-password")}
@@ -121,8 +121,8 @@ export default function SignIn() {
       >
         <View style={{ alignItems: "center", gap: sp[8], paddingTop: sp[16] }}>
           <Logo variant="mark" size={48} />
-          <T variant="h2" weight="bold">تسجيل الدخول</T>
-          <T variant="sm" color="muted">أُلارا — نظام تشغيل الجامعة</T>
+          <T variant="h2" weight="bold" maxFontSizeMultiplier={1.4}>تسجيل الدخول</T>
+          <T variant="sm" color="muted" maxFontSizeMultiplier={1.4}>أُلارا — نظام تشغيل الجامعة</T>
         </View>
 
         <View style={{ gap: sp[12] }}>

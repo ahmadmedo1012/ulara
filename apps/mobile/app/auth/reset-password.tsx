@@ -93,7 +93,7 @@ export default function ResetPassword() {
         error={error}
         success={done ? "تم تعيين كلمة المرور — انتهت جلساتك الأخرى وسيُعادك التطبيق إلى تسجيل الدخول الآن." : null}
       >
-        <T variant="h2" weight="bold">تعيين كلمة مرور جديدة</T>
+        <T variant="h2" weight="bold" maxFontSizeMultiplier={1.4}>تعيين كلمة مرور جديدة</T>
         {done ? (
           <Card>
             <T variant="h4" weight="bold">تم تعيين كلمة المرور</T>
