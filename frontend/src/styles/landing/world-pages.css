@@ -195,3 +195,58 @@
   box-shadow: var(--w-ring);
   border-color: var(--w-royal);
 }
+
+/* ── P4 · auth pages — the census defects, fixed at the world layer ─
+   The demo-accounts table must never clip rows at the card bottom
+   (census: "rows cut mid-text, credentials half-visible"): the card
+   grows, the table scrolls INSIDE its own contained box, and the
+   close control gets a real seat. */
+.w369 .auth-card { max-block-size: none; overflow: visible; }
+.w369 .auth-demo-hint {
+  max-block-size: none;
+  overflow: visible;
+  border-radius: var(--w-r-md);
+  border: 1px solid var(--w-line);
+  background: var(--w-surface-2);
+}
+.w369 .auth-demo-table {
+  max-block-size: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--w-r-sm);
+}
+.w369 .auth-demo-row { break-inside: avoid; }
+.w369 .auth-demo-row code,
+.w369 .auth-demo-row .lg-mono {
+  font-family: var(--font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+  word-break: break-all;
+}
+/* the password eye never overlaps the dots: its 44px seat sits outside
+   the input's text box (padding already reserves it) */
+.w369 .auth-input { border-radius: var(--w-r-md); }
+.w369 .auth-input:focus-visible {
+  outline: none;
+  border-color: var(--w-royal);
+  box-shadow: var(--w-ring);
+}
+.w369 .auth-field-error { color: var(--w-danger); }
+/* the form title: 600 weight (the world weight law), no collisions */
+.w369 .auth-form-title { font-weight: 600; }
+/* the forgot link: royal (the link seat), AA on surface */
+.w369 .auth-forgot,
+.w369 a.auth-link { color: var(--w-royal); }
+
+/* ── P5 · edge sheets — world ground for the error/error families ── */
+.w369 .nf-sheet,
+.w369 .err-sheet {
+  background: var(--w-paper);
+  color: var(--w-ink);
+}
+.w369 .nf-title,
+.w369 .err-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--w-ink);
+}
