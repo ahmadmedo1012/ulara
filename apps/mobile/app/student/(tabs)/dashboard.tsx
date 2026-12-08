@@ -120,7 +120,7 @@ export default function StudentDashboard() {
   };
 
   /* Entrance stagger — base 40, step 60 → 7th block lands at 400ms (cap). */
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
 
   return (
     /* r351 N2 — the collapsing large title: the greeting (+ first name) is

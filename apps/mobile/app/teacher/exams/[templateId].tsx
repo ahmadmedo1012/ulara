@@ -77,7 +77,7 @@ export default function ExamTemplateDetail() {
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const id = templateId ?? "";
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
 
   const template = useQuery({
     queryKey: ["exams", "template", id, scope],

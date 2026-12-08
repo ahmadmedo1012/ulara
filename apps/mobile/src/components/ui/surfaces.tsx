@@ -1,4 +1,4 @@
-import { Children, useEffect, type ReactNode } from "react";
+import { Children, useEffect, useLayoutEffect, type ReactNode } from "react";
 import {
   Modal,
   Platform,
@@ -17,9 +17,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 // fields/footer of short (non-scrolling) forms on iOS.
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { life as lifeContract, springConfig as lifeSpring } from "@/brand/life";
+import { haptics } from "@/haptics";
 import { usePalette, useTheme, useStatusTones } from "@/design/theme";
 import { radius, sp, type StatusToneName } from "@/design/tokens";
-import { usePressDip, useReduceMotion } from "@/motion";
+import { dsLayout, PressableScale, usePressDip, useReduceMotion, useStaggerEntrance } from "@/motion";
 import { T } from "./text";
 import { Button } from "./pressables";
 
@@ -238,7 +239,9 @@ export function ConfirmDialog({
   const p = usePalette();
   const reduced = useReduceMotion();
   const scale = useSharedValue(1);
-  useEffect(() => {
+  // useLayoutEffect: the 0.96 seed lands BEFORE the first paint — the
+  // dialog is never seen full-size and then dipped (review round 1, #8).
+  useLayoutEffect(() => {
     if (!open) return;
     if (reduced) {
       scale.value = 1;
@@ -280,7 +283,11 @@ export function ConfirmDialog({
   );
 }
 
-/** Bottom-sheet picker for enumerated choices (institutions, faculties…). */
+/** Bottom-sheet picker for enumerated choices (institutions, faculties…).
+ *  LIFE: the rows speak the SAME language as their functional twin
+ *  PickerSheet — the capped cascade on enter, the ds press dip, and the
+ *  quiet selection tick on a pick (review round 1, #3: one interaction,
+ *  one physics). */
 export function OptionSheet({
   open,
   onClose,
@@ -301,6 +308,7 @@ export function OptionSheet({
   emptyLabel?: string;
 }) {
   const p = usePalette();
+  const childEntering = useStaggerEntrance({ base: 60, count: options.length });
   return (
     <Sheet open={open} onClose={onClose} title={title}>
       {loading ? (
@@ -308,34 +316,33 @@ export function OptionSheet({
       ) : options.length === 0 ? (
         <T variant="body" color="muted">{emptyLabel}</T>
       ) : (
-        options.map((o) => (
-          <Pressable
-            key={o.id}
-            accessibilityRole="button"
-            accessibilityLabel={o.label}
-            onPress={() => {
-              onSelect(o.id);
-              onClose();
-            }}
-            style={({ pressed }) => ({
-              minHeight: 48,
-              justifyContent: "center",
-              backgroundColor: pressed ? p.surfaceHover : "transparent",
-              paddingHorizontal: sp[8],
-            })}
-          >
-            <View style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: p.border, paddingVertical: sp[8] }}>
-              <T variant="body" weight={o.id === selectedId ? "bold" : "medium"}>
-                {o.label}
-              </T>
-              {o.sub ? (
-                <T variant="sm" color="muted">
-                  {o.sub}
-                </T>
-              ) : null}
-            </View>
-          </Pressable>
-        ))
+        <Animated.View>
+          {options.map((o, i) => (
+            <Animated.View key={o.id} entering={childEntering(i)} layout={dsLayout()}>
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={o.label}
+                onPress={() => {
+                  haptics.selection();
+                  onSelect(o.id);
+                  onClose();
+                }}
+                style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: sp[8] }}
+              >
+                <View style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: p.border, paddingVertical: sp[8] }}>
+                  <T variant="body" weight={o.id === selectedId ? "bold" : "medium"}>
+                    {o.label}
+                  </T>
+                  {o.sub ? (
+                    <T variant="sm" color="muted">
+                      {o.sub}
+                    </T>
+                  ) : null}
+                </View>
+              </PressableScale>
+            </Animated.View>
+          ))}
+        </Animated.View>
       )}
     </Sheet>
   );

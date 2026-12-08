@@ -477,7 +477,7 @@ export function ActionSheet({
   cancelLabel = "إلغاء",
 }: ActionSheetProps) {
   const p = usePalette();
-  const childEntering = useStaggerEntrance({ base: 60 });
+  const childEntering = useStaggerEntrance({ base: 60, count: actions.length });
   return (
     <AppSheet open={open} onClose={onClose} title={title} snap="md" dynamic>
       <View style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: p.border }}>
@@ -603,7 +603,7 @@ export function PickerSheet({
   emptyLabel = "لا توجد خيارات",
 }: PickerSheetProps) {
   const p = usePalette();
-  const childEntering = useStaggerEntrance({ base: 60 });
+  const childEntering = useStaggerEntrance({ base: 60, count: options.length });
   return (
     <AppSheet open={open} onClose={onClose} title={title} snap="md" dynamic>
       {loading ? (

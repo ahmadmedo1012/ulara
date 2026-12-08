@@ -46,7 +46,7 @@ export default function InstitutionOverview() {
   const mastheadIn = useEntrance(() => fadeInUp({ delay: 0 }));
   const capsIn = useEntrance(() => fadeInUp({ delay: 90 }));
   const sectionsIn = useEntrance(() => fadeInUp({ delay: 160 }));
-  const childEntering = useStaggerEntrance({ base: 200 });
+  const childEntering = useStaggerEntrance({ base: 200, count: sections.length });
 
   return (
     <Screen scroll padded={false}>

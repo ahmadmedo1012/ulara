@@ -108,7 +108,7 @@ export default function TeacherDashboard() {
   const scope = useInstitutionScope();
   const [filter, setFilter] = useState<FeedFilter>("all");
   /* Entrance stagger — base 40, step 60 → 7th block lands at 400ms (cap). */
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
 
   const dash = useQuery({
     queryKey: ["teacher", "dashboard", scope],

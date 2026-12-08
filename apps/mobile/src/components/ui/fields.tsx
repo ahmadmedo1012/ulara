@@ -22,6 +22,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import Animated, {
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
@@ -218,7 +219,9 @@ export function Field({
   const bloom = useSharedValue(0);
   useEffect(() => {
     const target = focused ? 1 : 0;
-    bloom.value = reduced ? target : withTiming(target, { duration: durations.press, easing: easings.outCubic });
+    bloom.value = reduced
+      ? target
+      : withTiming(target, { duration: durations.press, easing: easings.outCubic, reduceMotion: ReduceMotion.System });
   }, [focused, reduced, bloom]);
   const bloomStyle = useAnimatedStyle(() => ({
     opacity: bloom.value,
@@ -242,10 +245,10 @@ export function Field({
       return;
     }
     nudgeX.value = withSequence(
-      withTiming(-4, { duration: 60, easing: easings.outCubic }),
-      withTiming(4, { duration: 60, easing: easings.outCubic }),
-      withTiming(-2, { duration: 60, easing: easings.outCubic }),
-      withTiming(0, { duration: 80, easing: easings.outCubic }),
+      withTiming(-4, { duration: 60, easing: easings.outCubic, reduceMotion: ReduceMotion.System }),
+      withTiming(4, { duration: 60, easing: easings.outCubic, reduceMotion: ReduceMotion.System }),
+      withTiming(-2, { duration: 60, easing: easings.outCubic, reduceMotion: ReduceMotion.System }),
+      withTiming(0, { duration: 80, easing: easings.outCubic, reduceMotion: ReduceMotion.System }),
     );
   }, [error, reduced, nudgeX]);
   const nudgeStyle = useAnimatedStyle(() => ({

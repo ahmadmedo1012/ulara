@@ -1,10 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { create } from "zustand";
 import CheckCircle2 from "lucide-react-native/icons/circle-check";
 import CircleAlert from "lucide-react-native/icons/circle-alert";
@@ -12,9 +7,8 @@ import Info from "lucide-react-native/icons/info";
 import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { sp } from "@/design/tokens";
-import { springs as lifeSprings } from "@/brand/life";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
-import { durations, easings, toastEnter, fadeOutUp } from "@/motion";
+import { toastEnter, fadeOutUp, usePressDip } from "@/motion";
 
 /**
  * R334 2-c — toast with a QUEUE.
@@ -159,27 +153,16 @@ export function ToastHost() {
   const t = toasts[0];
   const tone = t ? toneForKind(t.kind, tones) : null;
 
-  /* LIFE: the toast ARRIVES (snappy spring, drops into place from a 6dp
-   * rise) and LEAVES faster than it came (160ms, the ds exit law); under
-   * reduced motion both builders vanish — the toast still communicates
-   * state through colour/icon, never "nothing happens". Builders come
-   * from the motion kit (the raw-preset law). */
-  const s = lifeSprings.snappy;
+  /* LIFE: the toast ARRIVES (snappy spring, a 6dp contract rise) and
+   * LEAVES faster than it came (160ms, the ds exit law); under reduced
+   * motion both builders vanish — the toast still communicates state
+   * through colour/icon, never "nothing happens". Builders come from the
+   * motion kit (the raw-preset law); press feedback rides the ONE kit
+   * dip (the ds recipe, gated — the same physical answer as every row
+   * and card in the app). */
   const entering = reduced ? undefined : toastEnter();
   const exiting = reduced ? undefined : fadeOutUp();
-
-  /* Press-to-dismiss feedback: a quick scale dip + spring release on the
-   * UI thread (the toast answers the finger before the hide commits). */
-  const pressed = useSharedValue(0);
-  const pressStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - 0.04 * pressed.value }],
-  }));
-  const pressIn = () => {
-    pressed.value = withTiming(1, { duration: durations.press, easing: easings.outCubic });
-  };
-  const pressOut = () => {
-    pressed.value = withSpring(0, { stiffness: s.stiffness, damping: s.damping, mass: s.mass });
-  };
+  const dip = usePressDip(true);
 
   return (
     <View
@@ -201,13 +184,13 @@ export function ToastHost() {
           accessibilityLiveRegion="polite"
           accessibilityLabel={`${t.title ? `${t.title}. ` : ""}${t.message}`}
           onPress={hide}
-          onPressIn={pressIn}
-          onPressOut={pressOut}
+          onPressIn={dip.onPressIn}
+          onPressOut={dip.onPressOut}
           entering={entering}
           exiting={exiting}
           style={[
             styles.toast,
-            pressStyle,
+            dip.style,
             {
               backgroundColor: p.surface,
               borderColor: tone.ink,

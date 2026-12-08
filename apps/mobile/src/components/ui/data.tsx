@@ -13,6 +13,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import Animated, {
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -144,10 +145,14 @@ export function ProgressBar({
   const draw = useSharedValue(0);
   useEffect(() => {
     // start every mount from empty (the draw is the arrival); value
-    // CHANGES animate from wherever the bar currently stands
+    // CHANGES animate from wherever the bar currently stands. The native
+    // reduce-motion switch rides the config too (double coverage with the
+    // JS gate — a reduced user never sees even one animated frame).
     const from = draw.value === 0 ? 0 : draw.value;
     draw.value = from;
-    draw.value = reduced ? w : withTiming(w, { duration: durations.slow, easing: easings.ds });
+    draw.value = reduced
+      ? w
+      : withTiming(w, { duration: durations.slow, easing: easings.ds, reduceMotion: ReduceMotion.System });
   }, [w, reduced, draw]);
   const fillStyle = useAnimatedStyle(() => ({
     transform: [{ scaleX: Math.max(draw.value, 0.0001) }],

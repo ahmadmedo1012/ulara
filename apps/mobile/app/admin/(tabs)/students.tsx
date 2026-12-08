@@ -40,7 +40,7 @@ export default function AdminStudents() {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [appliedQ, setAppliedQ] = useState("");
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
 
   const appliedRef = useRef(appliedQ);
   useEffect(() => {

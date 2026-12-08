@@ -27,17 +27,17 @@ Reduced-motion twin (every row below): reanimated builders ride `ReduceMotion.Sy
 | **Admin/Quality/Owner dashboards** | response tier only | light section stagger (admin/owner/quality dashboards) | none — governance surfaces stay calm |
 | **Institution workspace** | response tier (rows, cards, sheets, fields) | section stagger added this round | none |
 | **Exam runner / assignment / grading / document viewer** | response tier ONLY (buttons opt out of haptics — silent focused run; ProgressBar still reports state honestly) | none | none — never decorate while someone concentrates |
-| **Auth + onboarding** | fields/buttons response | onboarding: page cross-slide + parallax shape layers (≤ 2 ambient groups, different drift phases); plan draw-in (existing) | onboarding only: 2 shape drift loops |
+| **Auth + onboarding** | fields/buttons response | onboarding: page turns directionally (arrives from the reading-end edge, RTL-aware; the old page leaves on the ds exit), plan draw-in (existing) | onboarding only: ONE ambient group — the art-plate breath (9s half-swing, ±5dp + 0.6% scale, transform-only, cancelled on page change) |
 | **Public pages** (search/about/help/legal…) | response tier | light entrance on section headers | none |
 | **Notifications/community/competitions lists** | row dip; sheets/fields response | DataList (no per-row enter, see above) | none |
 | **First frame (splash → home)** | splash grounds the world palette; fonts load before reveal (no swap jump); no white flash (expo-splash-screen onReady) | Boot continuity: the splash mark hands off to the first screen (≤ 1.0s, skippable) | none |
 
 ## Ambient inventory (whole app)
 
-1. Onboarding shape drift (2 groups, desynchronised phases, transform-only, paused offscreen).
+1. Onboarding art-plate breath (ONE group: slow ±5dp drift + a hair of scale, desynchronised by its odd 9s half-swing, transform-only, paused under reduced motion, cancelled on page change).
 2. Skeleton shimmer (loop ≤ 1.9s, single seat, honest-load only).
 
-Nothing else loops. No infinite decorative spinners; the indeterminate RingProgress spin (900ms) is a STATE, not decoration, and freezes under reduced motion.
+Nothing else loops. No infinite decorative spinners; the indeterminate RingProgress spin (900ms) is a STATE, not decoration, and freezes under reduced motion. (Round-1 review caught the plan promising two drift loops that didn't exist — the inventory now matches the code, exactly one onboarding group.)
 
 ## What we deliberately did NOT do (and why)
 

@@ -68,6 +68,14 @@ describe("stagger arithmetic", () => {
     expect(staggerDelay(30)).toBe(480);
     expect(staggerDelay(30, { base: 80 })).toBe(560);
   });
+
+  it("with count, the step compresses to fit the cap exactly (no tail clump)", () => {
+    // 12 children, 480ms cap: per = min(48, 480/11) ≈ 43.6 → child 11 lands exactly at 480
+    expect(staggerDelay(11, { count: 12 })).toBeCloseTo(480);
+    expect(staggerDelay(5, { count: 12 })).toBeCloseTo(5 * (480 / 11));
+    // small counts keep the full 48ms step
+    expect(staggerDelay(1, { count: 3 })).toBe(48);
+  });
 });
 
 describe("factories route to the right builders (RTL-aware)", () => {

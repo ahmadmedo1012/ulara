@@ -38,8 +38,10 @@ Screens import motion from shared components; upgrading the component upgrades e
 
 ## Direct screen work this round
 
-- institution workspace dashboards (the 0/21 group) get section stagger + PressableScale rows
-- onboarding gets the parallax shape drift (P4)
+- institution workspace overview (the 0/21 group) gets the narrative stagger (masthead → capabilities → sections cascade)
+- onboarding gets the directional page turn (enter from the reading-end edge + ds exit on the old page) and the ONE ambient art-plate breath
+- student FlashList rows LOSE their per-row entering (they re-fired on recycle — the D3-banned pattern; pre-existing, caught by review round 1)
+- stagger step drift (60ms on 15 screens) unified to the contract's 48ms default
 - toast/show haptics wired through the existing `onShow` slot (P5)
 
 ## AFTER (this branch, measured at close)

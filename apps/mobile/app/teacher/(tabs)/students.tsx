@@ -27,7 +27,7 @@ export default function TeacherStudents() {
   const effectiveId = offeringId || offerings[0]?.id || "";
   const offering = offerings.find((o) => o.id === effectiveId) ?? null;
   const headerReady = !offs.isLoading && !offs.isError && offerings.length > 0 && effectiveId !== "";
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
 
   return (
     <Screen scroll={false} padded={false}>

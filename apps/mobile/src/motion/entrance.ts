@@ -105,12 +105,14 @@ export function dsLayout({ duration }: EntranceOptions = {}) {
 
 /**
  * The toast ARRIVAL — the contract's snappy spring (arrival of a rare
- * transient; crisp, no bounce) with the system reduce-motion switch.
+ * transient; crisp, no bounce) with the system reduce-motion switch, at
+ * the contract's small rise (life.riseSm — 6dp, a whisper of travel).
  * Lives in the kit so no screen ever touches a raw preset.
  */
 export function toastEnter(): BaseAnimationBuilder {
   const s = lifeSprings.snappy;
   return FadeInDown.delay(0)
+    .withInitialValues({ opacity: 0, transform: [{ translateY: lifeContract.riseSm }] })
     .springify()
     .stiffness(s.stiffness)
     .damping(s.damping)
@@ -130,6 +132,13 @@ export interface StaggerOptions extends EntranceOptions {
   base?: number;
   /** per-child step (default 48ms — durations.staggerStep = life.staggerMs). */
   step?: number;
+  /**
+   * How many children the sequence holds, when the caller knows it — the
+   * cap then COMPRESSES the step (`per = min(step, maxMs/(n-1))`) so a
+   * long list keeps one rhythm instead of clumping at the cap. Without
+   * `count` the hard cap applies (life.staggerMaxMs past the base).
+   */
+  count?: number;
   /** which entrance the children use (default "rise" — the LIFE CONTRACT
    *  spring entrance; "fadeUp" keeps the legacy ds-timing rise). */
   preset?: "rise" | "fade" | "fadeUp" | "fadeDown" | "slideStart";
@@ -138,22 +147,33 @@ export interface StaggerOptions extends EntranceOptions {
 /**
  * The delay for child `index`: base + index × step, CAPPED — the whole
  * sequence never outlives life.staggerMaxMs (480ms) past the base, so a
- * 40-item list still arrives as one choreography, not a slow drip.
+ * 40-item list still arrives as one choreography, not a slow drip. With
+ * `count`, the step compresses to fit the cap exactly (no tail clump).
  */
-export function staggerDelay(index: number, { base = 0, step = durations.staggerStep }: StaggerOptions = {}): number {
-  return Math.min(base + index * step, base + lifeContract.staggerMaxMs);
+export function staggerDelay(
+  index: number,
+  { base = 0, step = durations.staggerStep, count }: StaggerOptions = {},
+): number {
+  const per =
+    count != null && count > 1
+      ? Math.min(step, lifeContract.staggerMaxMs / (count - 1))
+      : step;
+  return Math.min(base + index * per, base + lifeContract.staggerMaxMs);
 }
 
 /**
  * The LIFE CONTRACT entrance ("rise"): a REAL spring (stiffness 170 /
  * damping 26 / mass 1 — the web contract's gentle physics) with the
  * system reduce-motion switch honoured, carrying the capped stagger
- * delay. This is the default for staggered children; springs read as
- * arrivals, timings as state changes.
+ * delay, at the contract's rise (life.rise — 14dp of travel, so the
+ * arrival distance is the contract's, not the builder's default). This
+ * is the default for staggered children; springs read as arrivals,
+ * timings as state changes.
  */
 function riseIn(delay: number): BaseAnimationBuilder {
   const s = lifeSprings.gentle;
   return FadeInDown.delay(delay)
+    .withInitialValues({ opacity: 0, transform: [{ translateY: lifeContract.rise }] })
     .springify()
     .stiffness(s.stiffness)
     .damping(s.damping)
@@ -167,8 +187,8 @@ function riseIn(delay: number): BaseAnimationBuilder {
  * each child follows one `step` later). See useStaggerEntrance for the
  * map-safe hook form.
  */
-export function enterStagger(index: number, { step, base, preset = "rise", ...rest }: StaggerOptions = {}) {
-  const delay = staggerDelay(index, { base, step });
+export function enterStagger(index: number, { step, base, count, preset = "rise", ...rest }: StaggerOptions = {}) {
+  const delay = staggerDelay(index, { base, step, count });
   switch (preset) {
     case "fade":
       return fadeIn({ ...rest, delay });

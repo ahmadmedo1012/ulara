@@ -22,6 +22,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { slideInFromEnd, useEntrance } from "@/motion/entrance";
+import { durations, fadeOut } from "@/motion";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { useTheme } from "@/design/theme";
 import { touchFloor } from "@/design/tokens";
@@ -40,8 +41,9 @@ import { pressFeedback } from "@/motion";
  * `[02/04]` counter, paper ground, ONE royal action per screen, art in
  * A2's hairline-frame contract (components/art). A «تخطي» escape is
  * always reachable (a tour is an offer, never a wall). Screen changes
- * cross-fade with the ds entrance (no pager — a tap-driven tour is
- * deterministic on every device, emulator and RTL included).
+ * arrive directionally (from the reading-end edge, RTL-aware) and the
+ * old page leaves on the ds exit — no pager, no teleport (a tap-driven
+ * tour is deterministic on every device, emulator and RTL included).
  *
  * Completion: POST /me/onboarding/complete (idempotent server-side) →
  * the session user is stamped locally → router.replace("/") re-runs
@@ -102,9 +104,11 @@ export default function OnboardingScreen() {
   // first screen). Every other screen already routes through
   // useStaggerEntrance/useEntrance; this was the only bypass.
   // LIFE: the page now ARRIVES directionally — from the reading-END edge
-  // (the physical left under RTL), so turning the page has causality;
-  // the gate keeps the reduced/emulator swap instant.
+  // (the physical left under RTL), so turning the page has causality —
+  // and the OLD page LEAVES on the ds exit (nothing teleports out); the
+  // gate keeps the reduced/emulator swap instant on both sides.
   const pageEntrance = useEntrance(() => slideInFromEnd({ duration: 260 }));
+  const pageExit = useEntrance(() => fadeOut({ duration: durations.exit }));
   const breath = useBreath();
   const screens = useMemo(() => onboardingScreens(user?.role ?? "STUDENT"), [user?.role]);
   const screen = screens[page]!;
@@ -202,7 +206,7 @@ export default function OnboardingScreen() {
        * Arabic glyphs to the start edge on every platform, where
        * Android resolves hard left/right against locale gravity
        * (capture 46695133046: title flipped left, kicker right). */}
-      <Animated.View testID="onboarding-page" accessibilityLiveRegion="polite" entering={pageEntrance} style={[styles.page, wide && styles.pageWide]} key={page}>
+      <Animated.View testID="onboarding-page" accessibilityLiveRegion="polite" entering={pageEntrance} exiting={pageExit} style={[styles.page, wide && styles.pageWide]} key={page}>
         {wide ? null : (
           <View testID="onboarding-art-seat" style={styles.artSeat}>
             {/* LIFE ambient #1 — the plate breathes (slow drift, transform-only). */}
