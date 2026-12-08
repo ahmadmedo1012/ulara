@@ -19,6 +19,8 @@ export {
   slideInFromStart,
   slideInFromEnd,
   fadeOut,
+  fadeOutUp,
+  toastEnter,
   dsLayout,
   staggerDelay,
   enterStagger,
@@ -27,7 +29,7 @@ export {
 } from "./entrance";
 export type { EntranceOptions, StaggerOptions } from "./entrance";
 
-export { PressableScale } from "./PressableScale";
+export { PressableScale, usePressDip } from "./PressableScale";
 export type { PressableScaleProps } from "./PressableScale";
 
 export { Skeleton, SkeletonText } from "./Skeleton";

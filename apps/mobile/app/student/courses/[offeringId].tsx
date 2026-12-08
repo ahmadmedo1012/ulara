@@ -12,7 +12,6 @@ import { Pressable, Share, StyleSheet, View } from "react-native";
 import { useMemo, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import Animated from "react-native-reanimated";
 import { Image } from "expo-image";
 import Archive from "lucide-react-native/icons/archive";
 import FileText from "lucide-react-native/icons/file-text";
@@ -37,7 +36,7 @@ import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { ActionSheet } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { StackHeader } from "@/components/shell/AppTopBar";
-import { PressableScale, RingProgress, useStaggerEntrance, pressFeedback } from "@/motion";
+import { PressableScale, RingProgress, pressFeedback } from "@/motion";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
 import { dayName, fromNow, latn, pct, sizeLabel } from "@/lib/format";
@@ -51,14 +50,6 @@ import {
 } from "@/features/student/coursesLogic";
 
 /* ══ shared bits ══════════════════════════════════════════════════════ */
-
-/** Entrance stagger cap — beyond 8 children the rhythm stops (motion doc). */
-const STAGGER_CAP = 8;
-
-function useCardEntrance(index: number) {
-  const enter = useStaggerEntrance({ base: 60, step: 60 });
-  return index < STAGGER_CAP ? enter(index) : undefined;
-}
 
 type CourseTab = "lectures" | "materials" | "announcements";
 
@@ -116,14 +107,13 @@ function CourseTabs({ tab, onChange }: { tab: CourseTab; onChange: (t: CourseTab
 
 const LectureRow = makeRow<Lecture, { index: number }>(({ item, index }) => {
   const p = usePalette();
-  const entering = useCardEntrance(index);
   const chip = lectureChip(item);
   const checkpoints = item._count?.checkpoints ?? 0;
   const answered = item.answers?.length ?? 0;
   const pending = Math.max(0, checkpoints - answered);
   const poster = item.posterUrl && /^https?:\/\//.test(item.posterUrl) ? item.posterUrl : null;
   return (
-    <Animated.View entering={entering}>
+    <View>
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`محاضرة ${latn(item.ordinal)}: ${item.title} — ${chip.label}`}
@@ -187,7 +177,7 @@ const LectureRow = makeRow<Lecture, { index: number }>(({ item, index }) => {
           </T>
         ) : null}
       </PressableScale>
-    </Animated.View>
+    </View>
   );
 });
 
@@ -218,10 +208,9 @@ const MATERIAL_ICON: Record<string, typeof FileText> = {
 
 const MaterialRow = makeRow<Material, { index: number }>(({ item, index }) => {
   const p = usePalette();
-  const entering = useCardEntrance(index);
   const Icon = MATERIAL_ICON[item.type?.toUpperCase?.() ?? ""] ?? FileText;
   return (
-    <Animated.View entering={entering}>
+    <View>
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`مادة: ${item.name} — ${materialTypeLabel(item.type)} ${sizeLabel(item.sizeBytes)}`}
@@ -257,7 +246,7 @@ const MaterialRow = makeRow<Material, { index: number }>(({ item, index }) => {
           </View>
         </View>
       </PressableScale>
-    </Animated.View>
+    </View>
   );
 });
 
@@ -265,10 +254,9 @@ const MaterialRow = makeRow<Material, { index: number }>(({ item, index }) => {
 
 const AnnouncementRow = makeRow<ScopedAnnouncement, { index: number }>(({ item, index }) => {
   const p = usePalette();
-  const entering = useCardEntrance(index);
   const author = item.author ? `${item.author.firstName} ${item.author.lastName}` : null;
   return (
-    <Animated.View entering={entering}>
+    <View>
       <View
         accessibilityLabel={`إعلان: ${item.title}`}
         style={{
@@ -307,7 +295,7 @@ const AnnouncementRow = makeRow<ScopedAnnouncement, { index: number }>(({ item, 
           {`${fromNow(item.publishedAt)}${author ? ` · ${author}` : ""}`}
         </T>
       </View>
-    </Animated.View>
+    </View>
   );
 });
 

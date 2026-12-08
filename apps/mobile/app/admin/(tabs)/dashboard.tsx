@@ -52,7 +52,7 @@ const PAPERS_PEEK = 5;
 export default function AdminDashboard() {
   const p = usePalette();
   /* Entrance stagger — base 40, step 60 → 5th block lands at 280ms (cap 400). */
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
   const scope = useInstitutionScope();
   const user = useSession((s) => s.user);
   const stats = useQuery({

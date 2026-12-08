@@ -40,6 +40,29 @@ export interface PressableScaleProps extends PressableProps {
   style?: StyleProp<ViewStyle>;
 }
 
+/**
+ * LIFE — the shared press dip hook (the ds recipe): scale 0.98 + fade 0.92
+ * settles in on the press beat (90ms) and springs back on release, all UI
+ * thread, transform/opacity only. Reduced motion and `animates=false` are
+ * full no-ops. Cards, rows and chips share this ONE physical answer.
+ */
+export function usePressDip(animates: boolean) {
+  const reduced = useReduceMotion();
+  const t = useSharedValue(0);
+  const live = animates && !reduced;
+  const style = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 - (1 - pressFeedback.scale) * t.value }],
+    opacity: 1 - (1 - pressFeedback.opacity) * t.value,
+  }));
+  const onPressIn = () => {
+    if (live) t.value = withTiming(1, { duration: durations.press, easing: easings.outCubic });
+  };
+  const onPressOut = () => {
+    if (live) t.value = withSpring(0, springs.snappy);
+  };
+  return { style, onPressIn, onPressOut };
+}
+
 export function PressableScale({
   pressedScale = pressFeedback.scale,
   pressedOpacity = pressFeedback.opacity,

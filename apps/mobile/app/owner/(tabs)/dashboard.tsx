@@ -70,7 +70,7 @@ const EventRow = makeRow<AuditRow, { last?: boolean }>(({ item, last }) => (
 export default function OwnerDashboard() {
   const p = usePalette();
   /* Entrance stagger — base 40, step 60 → 5th block lands at 280ms (cap 400). */
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
   const stats = useQuery({ queryKey: ["owner", "stats"], queryFn: () => ownerApi.stats() });
   const alerts = useQuery({
     queryKey: ["owner", "alerts"],

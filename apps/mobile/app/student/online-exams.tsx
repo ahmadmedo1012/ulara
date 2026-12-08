@@ -211,7 +211,7 @@ export default function OnlineExamsScreen() {
   const scope = useInstitutionScope();
   const [filter, setFilter] = useState("all");
   const [nowTick, setNowTick] = useState(() => Date.now());
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
   const feed = useQuery({
     queryKey: ["exams", "me", scope],
     queryFn: () => examsApi.myExams(),

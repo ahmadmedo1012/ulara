@@ -34,12 +34,12 @@ describe("durations — world contract alignment", () => {
     expect(motion.slower).toBe(700);
   });
 
-  it("defines the mobile-only additions at the documented values", () => {
+  it("defines the mobile-only additions at the documented values (LIFE CONTRACT)", () => {
     expect(durations.exit).toBe(160);
-    expect(durations.shimmer).toBe(1400);
+    expect(durations.shimmer).toBe(1600); // life.shimmerMs
     expect(durations.shimmerPause).toBe(300);
     expect(durations.spin).toBe(900);
-    expect(durations.staggerStep).toBe(60);
+    expect(durations.staggerStep).toBe(48); // life.staggerMs
   });
 
   it("exits always beat entrances", () => {

@@ -25,3 +25,10 @@ export {
   STAR_CENTER_FRACTION,
 } from "./layers";
 
+/* LIFE CONTRACT v1 — the mobile mirror (life.ts, lane 4's contract file).
+ * The same physics the web LIFE contract springs use (stiffness/damping/
+ * mass), the same stagger and manners. Screens consume these seats —
+ * never hand-rolled configs — so one action feels identical web and app. */
+export { springs, springConfig, life, enter } from "./life";
+export type { SpringName } from "./life";
+

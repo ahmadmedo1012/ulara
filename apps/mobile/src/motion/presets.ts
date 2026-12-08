@@ -43,14 +43,15 @@ export const durations = {
   slow: motion.slow,
   /** 420 — count-ups settle on the slow rung. */
   countUp: motion.slow,
-  /** 1400 — one shimmer sweep across a skeleton (mobile-only). */
-  shimmer: 1400,
+  /** 1600 — one shimmer sweep across a skeleton (LIFE CONTRACT: life.shimmerMs). */
+  shimmer: 1600,
   /** 300 — idle beat between shimmer sweeps (mobile-only). */
   shimmerPause: 300,
   /** 900 — one indeterminate-ring revolution (mobile-only). */
   spin: 900,
-  /** 60 — per-child stagger step (mobile-only). */
-  staggerStep: 60,
+  /** 48 — per-child stagger step (LIFE CONTRACT: life.staggerMs; the
+   *  whole sequence is capped at life.staggerMaxMs — see ./entrance). */
+  staggerStep: 48,
 } as const;
 
 /** Anything a reanimated config accepts as `easing`. */
@@ -73,7 +74,10 @@ export const easings = {
 /**
  * Spring configs — interaction physics. Physical parameters (mass/damping/
  * stiffness), not duration+ratio: press feedback must feel the same whether
- * it travels 2% or 10%.
+ * it travels 2% or 10%. These are the APP's press springs (the world tactile
+ * recipe); the LIFE CONTRACT's surface physics (entrances, sheets, toasts,
+ * layout settle) live in @/brand/life (the web contract's gentle/snappy/
+ * lively) — one action feels the same on web and in the app.
  */
 export const springs = {
   /** touch feedback — press RELEASE only: ≈90ms settle with the world

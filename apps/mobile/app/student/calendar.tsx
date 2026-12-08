@@ -86,7 +86,7 @@ interface DaySheet {
 export default function CalendarScreen() {
   const scope = useInstitutionScope();
   const p = usePalette();
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
   const tones = useStatusTones();
   const { formatNumber } = useNumerals();
 

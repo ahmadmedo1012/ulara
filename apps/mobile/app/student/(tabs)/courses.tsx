@@ -6,14 +6,12 @@
  * RingProgress per course card, a FilterSheet (فصل / قسم / تقدّم —
  * draft→apply state machine in coursesLogic), pull-to-refresh wired to
  * the query, real-geometry skeletons, the library-room empty state, and
- * a capped entrance stagger on the first cards (@/motion discipline:
  * ≤8 children, base+step ≤ 400ms).
  */
 import { Pressable, StyleSheet, View } from "react-native";
 import { useMemo, useState } from "react";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import Animated from "react-native-reanimated";
 import Check from "lucide-react-native/icons/check";
 import LayoutGrid from "lucide-react-native/icons/layout-grid";
 import List from "lucide-react-native/icons/list";
@@ -28,7 +26,7 @@ import { BidiText, T } from "@/components/ui/text";
 import { DataList, makeRow } from "@/components/ui/data";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { FilterSheet } from "@/components/ui/sheet";
-import { PressableScale, RingProgress, useStaggerEntrance, pressFeedback } from "@/motion";
+import { PressableScale, RingProgress, pressFeedback } from "@/motion";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
 import { dayName, latn, pct } from "@/lib/format";
@@ -51,15 +49,6 @@ import {
 
 /* ══ card chrome (surface step + hairline — never a shadow) ═══════════ */
 
-/** Entrance stagger cap — beyond 8 children the rhythm stops (motion doc). */
-const STAGGER_CAP = 8;
-
-/** Map-safe stagger for one card (hook: one call per card component). */
-function useCardEntrance(index: number) {
-  const enter = useStaggerEntrance({ base: 60, step: 60 });
-  return index < STAGGER_CAP ? enter(index) : undefined;
-}
-
 function clampedPct(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
@@ -73,7 +62,6 @@ function teacherLine(e: EnrollmentRow): string {
 
 const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index }) => {
   const p = usePalette();
-  const entering = useCardEntrance(index);
   const c = item.offering.course;
   const slots = item.offering.schedule ?? [];
   const scheduleSummary = slots
@@ -81,7 +69,7 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
     .map((s) => `${dayName(s.dayOfWeek)} ${s.startTime}`)
     .join(" · ");
   return (
-    <Animated.View entering={entering}>
+    <View>
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`مقرّر ${c.name} — التقدّم ${pct(item.progressPct)}`}
@@ -140,7 +128,7 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
           </T>
         </View>
       </PressableScale>
-    </Animated.View>
+    </View>
   );
 });
 
@@ -148,10 +136,9 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
 
 const CourseGridCard = makeRow<EnrollmentRow, { index: number }>(({ item, index }) => {
   const p = usePalette();
-  const entering = useCardEntrance(index);
   const c = item.offering.course;
   return (
-    <Animated.View entering={entering} style={{ flex: 1, minWidth: 0 }}>
+    <View style={{ flex: 1, minWidth: 0 }}>
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`مقرّر ${c.name} — التقدّم ${pct(item.progressPct)}`}
@@ -185,7 +172,7 @@ const CourseGridCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
           {teacherLine(item)}
         </BidiText>
       </PressableScale>
-    </Animated.View>
+    </View>
   );
 });
 
