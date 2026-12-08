@@ -7,7 +7,7 @@
   /* paper and ink */
   --w-paper: #FBF6EC;   --w-paper-2: #F4ECDC;   --w-paper-3: #EBE0CB;
   --w-surface: #FFFFFF; --w-surface-2: #FFFCF6;
-  --w-ink: #1E1A3C;     --w-ink-2: #4B4768;     --w-ink-3: #6F6B8A;
+  --w-ink: #1E1A3C;     --w-ink-2: #4B4768;     --w-ink-3: #66627F;
   /* r401 integrator: --w-ink-3 darkened #76728F → #6F6B8A (4.26:1 → 4.70:1 on paper — the AA
      body/meta text seat; --neutral-500/--text-muted alias to it). Dark keeps #9A94B3 (6.38:1). */
   --w-line: rgb(30 26 60 / 0.10);  --w-line-strong: rgb(30 26 60 / 0.18);
@@ -19,6 +19,7 @@
   --w-amber-text: #8A4E05;  --w-amber-hover: #7E4704;
   --w-royal: #2540D9;   --w-royal-soft: #E4E9FF;          /* links and info only */
   --w-ok: #1F8F5F;      --w-ok-soft: #DDF3E8;
+  --w-ok-text: #14684A;
   --w-danger: #C23A3A;  --w-danger-soft: #FBE3E1;
   /* decorative shape palette (never for text) */
   --w-shape-peach: #F6B7A0; --w-shape-mint: #A3DBC6; --w-shape-lilac: #C2B5F4;
@@ -71,6 +72,7 @@
   --w-amber-text: #F29A1F;  --w-amber-hover: #FFB55C;
   --w-royal: #8AA0FF;   --w-royal-soft: #232A5C;
   --w-ok: #5CCB98;      --w-ok-soft: #123626;
+  --w-ok-text: #7FE0B4;
   --w-danger: #F0807F;  --w-danger-soft: #3D1D1D;
   --w-shadow-1: 0 1px 0 rgb(0 0 0 / 0.3), 0 6px 18px -10px rgb(0 0 0 / 0.6);
   --w-shadow-2: 0 2px 0 rgb(0 0 0 / 0.3), 0 18px 36px -18px rgb(0 0 0 / 0.7);

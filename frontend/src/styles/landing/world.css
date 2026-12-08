@@ -165,7 +165,7 @@ html:has(.w2-root) { font-size: 16px; }
   white-space: nowrap;
 }
 .w2-chip--ok { background: var(--w-ok-soft); color: var(--w-ok); }
-.w2-chip--amber { background: var(--w-amber-soft); color: var(--w-amber-deep); }
+.w2-chip--amber { background: var(--w-amber-soft); color: var(--w-amber-text); }
 :root[data-theme='dark'] .w2-chip--amber { color: var(--w-amber); }
 
 /* ── 2 · header + menu sheet ───────────────────────────────────── */
@@ -1067,9 +1067,13 @@ html:has(.w2-root) { font-size: 16px; }
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--w-s3);
-  opacity: 0.78;
+  /* the fine print sits ON the ink band (light theme): its muted voice is
+     the dark pole's ink-3 (#9A94B3 = 5.7:1 on ink); dark flips to the
+     paper-3 ground where the light ink-2 rides (8:1+) */
+  color: #9A94B3;
   font-size: var(--w-fs-caption, 0.8125rem);
 }
+:root[data-theme='dark'] .w2-footer-fine { color: var(--w-ink-2); }
 .w2-footer-skeleton { block-size: 400px; }
 
 @media (max-width: 900px) {
