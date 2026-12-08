@@ -48,6 +48,10 @@ import './styles/tokens/tokens.css';
 // recolours the moment the branches land. Unlayered on purpose:
 // unlayered beats every @layer, so it overrides both token sheets.
 import './styles/tokens/world-contract.css';
+// LIFE CONTRACT v1 — additive to the world contract (identical in all
+// four lanes; evolves through lane 1 only). Introduces only --life-*
+// names, so importing it before the alias re-key below is collision-free.
+import './styles/tokens/life-contract.css';
 import './styles/tokens/world-aliases.css';
 import './styles/motion.css';
 import './styles/base.css';

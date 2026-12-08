@@ -1,0 +1,40 @@
+/* life-contract.css — ULARA LIFE CONTRACT v1 (additive to world-contract.css; identical in every lane; changes go through lane 1 only)
+   Real spring physics sampled into CSS linear() easings (stiffness/damping noted). Use with `transition`/`animation`/WAAPI.
+   Rule of use: entrances/layout settle = gentle; controls/toggles/sheets = snappy; celebrate/success/arrival = lively (rare, small amplitude). */
+:root {
+  /* springs: duration is the settle time (<0.5% error); overshoot % in comment */
+  --life-spring-gentle: linear(0, 0.0153, 0.0541, 0.1082, 0.1711, 0.2385, 0.3068, 0.374, 0.4383, 0.4989, 0.5552, 0.6068, 0.6538, 0.6961, 0.7341, 0.768, 0.7981, 0.8246, 0.848, 0.8685, 0.8865, 0.9021, 0.9158, 0.9276, 0.9378, 0.9467, 0.9544, 0.9609, 0.9666, 0.9715, 0.9757, 0.9793, 0.9824, 0.985, 0.9872, 0.9892, 0.9908, 0.9922, 0.9934, 0.9944, 1);   /* k170 c26 · overshoot 0% */
+  --life-spring-gentle-dur: 570ms;
+  --life-spring-snappy: linear(0, 0.0152, 0.0553, 0.1129, 0.1822, 0.2582, 0.3372, 0.416, 0.4925, 0.5649, 0.6322, 0.6937, 0.749, 0.7981, 0.8409, 0.8779, 0.9094, 0.9358, 0.9575, 0.9752, 0.9893, 1.0002, 1.0084, 1.0144, 1.0185, 1.021, 1.0224, 1.0227, 1.0223, 1.0214, 1.02, 1.0184, 1.0167, 1.0149, 1.0131, 1.0114, 1.0097, 1.0082, 1.0068, 1.0056, 1);   /* k380 c30 · overshoot 2.3% */
+  --life-spring-snappy-dur: 375ms;
+  --life-spring-lively: linear(0, 0.0247, 0.0902, 0.1841, 0.2955, 0.4153, 0.5359, 0.6514, 0.7574, 0.8511, 0.9307, 0.9957, 1.0463, 1.0833, 1.108, 1.122, 1.1271, 1.125, 1.1175, 1.106, 1.0922, 1.077, 1.0616, 1.0468, 1.0331, 1.0209, 1.0104, 1.0018, 0.9951, 0.9901, 0.9867, 0.9847, 0.9839, 0.984, 0.9848, 0.9862, 0.988, 0.9899, 0.9918, 0.9937, 1);   /* k240 c17 · overshoot 12.7% */
+  --life-spring-lively-dur: 600ms;
+  /* choreography */
+  --life-stagger: 48ms;          /* per-item delay inside one group */
+  --life-stagger-max: 480ms;     /* a group never waits longer than this in total */
+  --life-rise: 14px;             /* entrance travel (translateY); RTL-safe: only vertical or logical inline */
+  --life-rise-sm: 6px;
+  --life-scale-from: 0.96;       /* entrance/exit scale for sheets, popovers, toasts */
+  --life-parallax-near: 12px; --life-parallax-far: 36px;   /* max scroll-linked travel, fine+coarse pointers alike (transform only) */
+  --life-tilt-max: 4deg;         /* pointer-aware tilt: FINE pointers only, never on coarse */
+  --life-magnet: 6px;            /* magnetic pull of primary CTAs, fine pointer only */
+  /* ambient (always-on, slow, paused offscreen/hidden/reduced) */
+  --life-ambient-drift: 14s;     /* slowest-to-fastest ambient loop band: 9s–26s */
+  --life-ambient-breathe: 7s;
+  --life-ambient-amplitude: 10px;
+  --life-ambient-max-per-view: 2;  /* documentation token: at most two ambient animated groups per viewport */
+  /* shimmer / skeleton */
+  --life-shimmer: 1.6s;
+  /* shared-element / route */
+  --life-route-dur: 360ms;
+  --life-shared-dur: 520ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --life-spring-gentle: linear(0, 1); --life-spring-snappy: linear(0, 1); --life-spring-lively: linear(0, 1);
+    --life-spring-gentle-dur: 1ms; --life-spring-snappy-dur: 1ms; --life-spring-lively-dur: 1ms;
+    --life-stagger: 0ms; --life-rise: 0px; --life-rise-sm: 0px; --life-scale-from: 1;
+    --life-parallax-near: 0px; --life-parallax-far: 0px; --life-tilt-max: 0deg; --life-magnet: 0px;
+    --life-ambient-amplitude: 0px; --life-route-dur: 1ms; --life-shared-dur: 1ms;
+  }
+}
