@@ -40,3 +40,13 @@ integrator to re-pin on merge:
 - Race-filmstrip capture took three attempts; final evidence is the measured
   rAF trajectory sample set (numbers in FINAL.md) — software-raster fps is
   meaningless here, so kinematics were recorded instead of claimed fps.
+
+## Vercel preview (measured via API, honest)
+The project's Git integration has NOT created any deployment for
+`life/1-engine-type-shell`: a scan of the 100 most recent deployments
+(`/v6/deployments?projectId=…`) shows `main` ✓ and `design/*` ✓ but zero
+`life/*` builds. The integrator/owner must extend the Vercel Git branch
+scope for the life lanes or deploy the branch manually; until then the
+branch preview cannot be reviewed in the cloud. Local verification (vite
+build + 3319 vitest tests + headless stills at 1440/390 light/dark +
+measured spring kinematics) stands in its place.

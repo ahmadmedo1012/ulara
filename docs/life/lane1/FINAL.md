@@ -84,8 +84,11 @@ Based on `origin/main` = `3b0b4ac` (no drift during the round — rebase no-op).
 3. owner.css ambient retirement — flagged by check-life, not touched.
 4. `three` removal, variable-font A/B, external reference measurement sweep,
    real-device 60fps — plans recorded (DECISIONS D-L1-7, MOTION-NOTES).
-5. Vercel preview: state recorded at PR-open (build/readyState via API);
-   runtime feel on a real phone is the owner's test.
+5. Vercel preview: **no preview deployment was created for this branch** —
+   API scan of the 100 most recent deployments shows main ✓ and design/* ✓
+   but zero life/* builds (the Git integration's branch scope needs the
+   integrator). Local verification stands in: build + 3319 tests + headless
+   stills light/dark/390 + measured kinematics.
 6. CI minutes: pixel-check/product-sweep/deploy-smoke may lag behind pushes
    (known repo behaviour); local gates all ran green.
 
