@@ -3,10 +3,299 @@
    Imports ride landing.css after the LIFE CONTRACT. Everything here is
    transform/opacity-only, spring-eased via the --life-* tokens, and
    degrades to a static, still-meaningful frame under reduced motion.
-   Sections:
-     0 · reveal engine spring upgrade (data-w2-reveal rides gentle)
-     1 · hero: word kinetic headline + depth-layer drift + pointer parallax
-     2 · product windows: looping DOM/CSS demos (IO-gated, RM static)
-     3 · sections: seam/ornament life, accordion physics, CTA magnet seat
-     4 · plates: living pattern catalogue samples
+   Rules honoured in this sheet:
+     · durations ride contract tokens (raw times never appear in
+       transition/animation declarations; loop lengths live in custom
+       properties, which the motion gate audits at definition sites)
+     · ambient loops are gated by [data-life-on] (IO + tab visibility)
+       and sit inside the ≤ 2-groups-per-viewport budget
+     · pointer effects (parallax) ride --par-x/--par-y set by the
+       fine-pointer-only hook; coarse pointers never move
+     · reduced motion: animations are none — the base state IS the
+       finished, explanatory frame
    ════════════════════════════════════════════════════════════════════ */
+
+/* ── 0 · hero: word kinetic headline ────────────────────────────────
+   Words (never letters — Arabic joining stays intact) settle in with
+   the gentle spring; the block itself paints immediately (no reveal
+   wrapper → no double motion, LCP-safe). */
+
+.w2-hero-line { display: block; }
+
+.w2-hero-w {
+  display: inline-block;
+  animation: w2-word-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  animation-delay: calc(var(--wi, 0) * var(--life-stagger, 48ms) + 90ms);
+  will-change: transform, opacity;
+}
+
+@keyframes w2-word-in {
+  from { opacity: 0; transform: translateY(var(--life-rise, 14px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* the eyebrow dot is the system's quiet pulse — one of the hero's two
+   ambient groups (the art drift is the other) */
+.w2-root .w2-eyebrow-dot {
+  animation: w2-breathe var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
+}
+
+/* ── 1 · hero art: depth layers, drift phases, pointer parallax ───── */
+
+.w2-hero {
+  --par-x: 0;
+  --par-y: 0;
+}
+.w2-hero-art {
+  /* the drift band 9s–26s (contract §ambient), one phase per layer —
+     never in sync (definition site of the loop lengths) */
+  --drift-far: 26s;
+  --drift-mid: 19s;
+  --drift-near: 14s;
+}
+
+.w2-hero-art [data-life-depth] {
+  transform-box: view-box;
+  transform-origin: center;
+  /* parallax seat: composes with the drift (independent property) */
+  translate: calc(var(--par-x) * var(--depth-mult)) calc(var(--par-y) * var(--depth-mult));
+  transition: translate var(--life-spring-gentle-dur) var(--life-spring-gentle);
+}
+.w2-hero-art [data-life-depth='far'] { --depth-mult: calc(var(--life-parallax-near) / 3); }
+.w2-hero-art [data-life-depth='mid'] { --depth-mult: calc(var(--life-parallax-near) / 2); }
+.w2-hero-art [data-life-depth='near'] { --depth-mult: var(--life-parallax-near); }
+
+/* drift starts only when the art is 60% visible, pauses offscreen,
+   hidden tab, or reduced motion (gate sets data-life-on) */
+.w2-hero-art[data-life-on='true'] [data-life-depth='far'] {
+  animation: w2-drift-far var(--drift-far) var(--w-ease-in-out) infinite alternate;
+  animation-delay: -7s;
+}
+.w2-hero-art[data-life-on='true'] [data-life-depth='mid'] {
+  animation: w2-drift-mid var(--drift-mid) var(--w-ease-in-out) infinite alternate;
+  animation-delay: -3s;
+}
+.w2-hero-art[data-life-on='true'] [data-life-depth='near'] {
+  animation: w2-drift-near var(--drift-near) var(--w-ease-in-out) infinite alternate;
+  animation-delay: -11s;
+}
+
+@keyframes w2-drift-far {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(calc(var(--life-ambient-amplitude) * 0.4), calc(var(--life-ambient-amplitude) * -0.3)) rotate(0.8deg); }
+}
+@keyframes w2-drift-mid {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(calc(var(--life-ambient-amplitude) * -0.35), calc(var(--life-ambient-amplitude) * 0.4)) rotate(-1.1deg); }
+}
+@keyframes w2-drift-near {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(calc(var(--life-ambient-amplitude) * 0.25), calc(var(--life-ambient-amplitude) * -0.5)) rotate(1.4deg); }
+}
+
+/* the hero ribbon draws itself in once the art is alive */
+.w2-hero-art[data-life-on='true'] [data-life-draw='ribbon'] {
+  animation: w2-draw-in var(--life-shared-dur) var(--life-spring-gentle) both;
+  animation-delay: 200ms;
+}
+
+/* ── 2 · product windows: the screens DO something ──────────────────
+   Base state of every demo = its finished frame (static first frame
+   still explains); the [data-life-on='true'] gate starts the loop.
+   ONE ambient loop per window (the window is one viewport group). */
+
+.w2-window { --demo-loop: 9s; }
+
+/* tab hand-off: the arriving screen rises with snappy (continuity:
+   the thing that changed is the thing that moves) */
+.w2-window-body > .w2-scr {
+  animation: w2-view-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+@keyframes w2-view-in {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* student: the term-progress ring draws to its real fixture value */
+.w2-ring {
+  position: relative;
+  inline-size: 44px;
+  block-size: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.w2-ring svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+}
+.w2-ring-track,
+.w2-ring-fill {
+  fill: none;
+  stroke-width: 3.4;
+}
+.w2-ring-track { stroke: var(--w2-ground-2); }
+.w2-ring-fill {
+  stroke: var(--w-amber);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--ring-to, 55);
+}
+.w2-ring b {
+  font-size: var(--w-fs-caption, 0.8125rem);
+  font-weight: 700;
+  color: var(--w2-ink);
+}
+.w2-window[data-life-on='true'] .w2-ring-fill {
+  animation: w2-ring-draw var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  animation-delay: 160ms;
+}
+@keyframes w2-ring-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: var(--ring-to, 55); }
+}
+
+/* course: the progress bar fills once; the current lecture "plays" */
+.w2-window[data-life-on='true'] .w2-progress i[data-life-demo='fill'] {
+  animation: w2-fill var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  animation-delay: 240ms;
+}
+@keyframes w2-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(var(--fill-scale, 1)); }
+}
+
+.w2-lecture-live {
+  display: block;
+  block-size: 3px;
+  inline-size: 100%;
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2);
+  margin-block-start: var(--w-s1);
+  overflow: hidden;
+  position: relative;
+}
+.w2-lecture-live::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  background: var(--w-amber);
+  transform: scaleX(0);
+  transform-origin: inline-start;
+}
+.w2-window[data-life-on='true'] .w2-lecture-live::after {
+  animation: w2-lecture-play var(--demo-loop) var(--w-ease-in-out) infinite;
+}
+@keyframes w2-lecture-play {
+  0% { transform: scaleX(0); }
+  62% { transform: scaleX(1); }
+  100% { transform: scaleX(1); }
+}
+
+/* exam: the timer breathes (state: a live session) */
+.w2-window[data-life-on='true'] .w2-timer {
+  animation: w2-breathe var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
+}
+@keyframes w2-breathe {
+  50% { transform: scale(1.03); }
+}
+
+/* grading: the pending grade ARRIVES — a small lively stamp (rare,
+   small amplitude — the contract's lively budget) */
+.w2-window[data-life-on='true'] .w2-chip[data-life-demo='publish'] {
+  animation: w2-stamp var(--life-spring-lively-dur) var(--life-spring-lively) both;
+  animation-delay: 900ms;
+}
+@keyframes w2-stamp {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+/* admin: a real fixture event slides in, holds, hands the frame back */
+.w2-scr--admin { position: relative; }
+.w2-toast {
+  position: absolute;
+  inset-inline: var(--w-s4);
+  inset-block-start: var(--w-s2);
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  background: var(--w-surface);
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-md);
+  padding: var(--w-s2) var(--w-s3);
+  box-shadow: var(--w-shadow-2);
+  color: var(--w2-ink);
+  font-size: var(--w-fs-caption, 0.8125rem);
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(-120%);
+}
+.w2-toast-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--w-ok);
+  flex: none;
+}
+.w2-window[data-life-on='true'] .w2-toast {
+  animation: w2-toast var(--demo-loop) var(--w-ease-in-out) infinite;
+}
+@keyframes w2-toast {
+  0% { opacity: 0; transform: translateY(-120%); }
+  7% { opacity: 1; transform: translateY(0); }
+  74% { opacity: 1; transform: translateY(0); }
+  84% { opacity: 0; transform: translateY(calc(-1 * var(--life-rise-sm, 6px))); }
+  100% { opacity: 0; transform: translateY(-120%); }
+}
+
+/* ── 3 · section hand-offs ────────────────────────────────────────── */
+
+/* ribbons draw in when their scene is alive (journey aside + hero) */
+[data-life-draw='ribbon'] {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
+.w2-journey-art[data-life-on='true'] [data-life-draw='ribbon'] {
+  animation: w2-draw-in var(--life-shared-dur) var(--life-spring-gentle) both;
+  animation-delay: 200ms;
+}
+@keyframes w2-draw-in {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* quiet links: the arrow leans into the reading direction on hover */
+.w2-quiet-link span {
+  display: inline-block;
+  transition: translate var(--life-spring-snappy-dur) var(--life-spring-snappy);
+}
+.w2-quiet-link:hover span,
+.w2-quiet-link:focus-visible span { translate: -3px 0; }
+
+/* ── 4 · reduced motion: the static twin ────────────────────────────
+   Every animated thing above has a resting frame that still explains
+   itself — motion off means the finished composition, not a void. */
+@media (prefers-reduced-motion: reduce) {
+  .w2-hero-w,
+  .w2-root .w2-eyebrow-dot,
+  .w2-window-body > .w2-scr,
+  .w2-hero-art [data-life-depth],
+  .w2-hero-art[data-life-on='true'] [data-life-draw='ribbon'],
+  .w2-window[data-life-on='true'] :is(.w2-ring-fill, .w2-progress i[data-life-demo='fill'], .w2-lecture-live::after, .w2-timer, .w2-chip[data-life-demo='publish'], .w2-toast),
+  .w2-journey-art[data-life-on='true'] [data-life-draw='ribbon'] {
+    animation: none;
+  }
+  .w2-toast {
+    opacity: 1;
+    transform: none;
+  }
+  .w2-quiet-link span { transition: none; }
+  .w2-hero-art [data-life-depth] { transition: none; }
+}

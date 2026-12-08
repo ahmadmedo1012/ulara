@@ -11,6 +11,8 @@
  */
 import { useRef, useState } from 'react';
 import { SeamArt } from '../worldArt';
+import { useCountUp } from '../../../../lib/life/useLife';
+import { useLifeGate } from '../life/hooks';
 import {
   PREVIEW_ADMIN,
   PREVIEW_COURSE,
@@ -34,6 +36,9 @@ type TabId = (typeof TABS)[number]['id'];
 export default function ProductWindows() {
   const [active, setActive] = useState<TabId>('student');
   const railRef = useRef<HTMLDivElement>(null);
+  /* the life gate: demos + count-ups start at 60% visibility, pause
+     offscreen / hidden tab / reduced motion (static twin = final frame) */
+  const lifeRef = useLifeGate<HTMLDivElement>(0.6);
 
   const select = (id: TabId) => {
     setActive(id);
@@ -64,7 +69,7 @@ export default function ProductWindows() {
 
   return (
     <section className="w2-windows" id="product" aria-labelledby="w2-windows-title">
-      <div className="w2-sheet-seam" aria-hidden="true">
+      <div className="w2-sheet-seam" data-w2-reveal aria-hidden="true">
         <SeamArt />
       </div>
       <div className="w2-section-head" data-w2-reveal>
@@ -74,7 +79,7 @@ export default function ProductWindows() {
         </p>
       </div>
 
-      <div className="w2-window" data-w2-reveal data-w2-delay="1">
+      <div className="w2-window" ref={lifeRef} data-w2-reveal data-w2-delay="1">
         <div className="w2-window-chrome" aria-hidden="true">
           <span className="w2-window-dots"><i /><i /><i /></span>
           <span className="w2-window-address">ulara.app</span>
@@ -116,6 +121,18 @@ export default function ProductWindows() {
 
 /* ── the five real screens (fixture data only) ─────────────── */
 
+/** A KPI whose number counts up ONCE from the fixture value — the one
+ *  numeral formatter (arDigits/arPct) rides through every frame. */
+function CountKpi({ to, format, label }: { to: number; format: (n: number) => string; label: string }) {
+  const ref = useCountUp<HTMLElement>(to, format);
+  return (
+    <div className="w2-kpi">
+      <b ref={ref}>{format(to)}</b>
+      <span>{label}</span>
+    </div>
+  );
+}
+
 function StudentView() {
   const s = PREVIEW_STUDENT;
   return (
@@ -126,13 +143,27 @@ function StudentView() {
           <b className="w2-scr-title">{s.name}</b>
           <span className="w2-scr-sub">{s.department} · {s.faculty}</span>
         </div>
+        {/* the term-progress ring: draws to the real fixture value */}
+        <span
+          className="w2-ring"
+          data-life-demo="ring"
+          role="img"
+          aria-label={`تقدّم الفصل ${arPct(s.termProgressPct)}`}
+          style={{ ['--ring-to' as string]: String(100 - s.termProgressPct) }}
+        >
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle className="w2-ring-track" cx="18" cy="18" r="15.9155" />
+            <circle className="w2-ring-fill" cx="18" cy="18" r="15.9155" pathLength={100} />
+          </svg>
+          <b aria-hidden="true">{arPct(s.termProgressPct)}</b>
+        </span>
         <span className="w2-chip w2-chip--ok">{s.term}</span>
       </header>
       <div className="w2-scr-kpis">
-        <div className="w2-kpi"><b>{arDigits(s.gpa.toFixed(2))}</b><span>المعدّل</span></div>
-        <div className="w2-kpi"><b>{arPct(s.kpi.attendancePct)}</b><span>الحضور</span></div>
-        <div className="w2-kpi"><b>{arDigits(s.kpi.courses)}</b><span>مقررات الفصل</span></div>
-        <div className="w2-kpi"><b>{arDigits(s.kpi.pendingAssignments)}</b><span>واجبات معلّقة</span></div>
+        <CountKpi to={s.gpa} format={(n) => arDigits(n.toFixed(2))} label="المعدّل" />
+        <CountKpi to={s.kpi.attendancePct} format={(n) => arPct(Math.round(n))} label="الحضور" />
+        <CountKpi to={s.kpi.courses} format={(n) => arDigits(Math.round(n))} label="مقررات الفصل" />
+        <CountKpi to={s.kpi.pendingAssignments} format={(n) => arDigits(Math.round(n))} label="واجبات معلّقة" />
       </div>
       <div className="w2-scr-rows">
         <b className="w2-scr-rows-title">جدول اليوم</b>
@@ -171,7 +202,7 @@ function CourseView() {
         </div>
       </header>
       <div className="w2-progress" role="img" aria-label={`التقدّم ${arPct(c.progressPct)}`}>
-        <i style={{ ['--fill-scale' as string]: String(c.progressPct / 100) }} />
+        <i style={{ ['--fill-scale' as string]: String(c.progressPct / 100) }} data-life-demo="fill" />
       </div>
       <div className="w2-scr-rows">
         <b className="w2-scr-rows-title">المحاضرات</b>
@@ -183,6 +214,9 @@ function CourseView() {
             <div className="w2-row-main">
               <b>{l.title}</b>
               <span>{arDigits(l.minutes)} دقيقة</span>
+              {l.current && (
+                <i className="w2-lecture-live" data-life-demo="lecture" aria-hidden="true" />
+              )}
             </div>
             {l.current && <span className="w2-chip w2-chip--amber">الحالية</span>}
           </div>
@@ -202,7 +236,7 @@ function ExamView() {
           <b className="w2-scr-title">{ex.title}</b>
           <span className="w2-scr-sub">{ex.course}</span>
         </div>
-        <span className="w2-chip w2-chip--ok">مؤقّت · 45:12</span>
+        <span className="w2-chip w2-chip--ok w2-timer" data-life-demo="timer">مؤقّت · 45:12</span>
       </header>
       <div className="w2-exam-q">
         <b className="w2-exam-q-n">السؤال {arDigits(q.n)} من {arDigits(q.of)}</b>
@@ -248,12 +282,15 @@ function GradingView() {
           <span role="columnheader">الحالة</span>
         </div>
         {g.rows.map((r) => (
-          <div className="w2-trow" role="row" key={r.id}>
+          <div className="w2-trow" role="row" key={r.id} data-row-status={r.status}>
             <span role="cell">{r.student}</span>
             <span role="cell" dir="ltr">{r.id}</span>
-            <span role="cell"><b>{arDigits(r.grade.toFixed(1))}</b> / {arDigits(r.of)}</span>
             <span role="cell">
-              <span className={`w2-chip ${r.status === 'published' ? 'w2-chip--ok' : 'w2-chip--amber'}`}>
+              {r.status === 'pending' ? <PendingGrade grade={r.grade} of={r.of} /> : <b>{arDigits(r.grade.toFixed(1))}</b>}
+              {' '}/ {arDigits(r.of)}
+            </span>
+            <span role="cell">
+              <span className={`w2-chip ${r.status === 'published' ? 'w2-chip--ok' : 'w2-chip--amber'}`} data-life-demo={r.status === 'pending' ? 'publish' : undefined}>
                 {r.status === 'published' ? 'نُشرت' : 'بانتظار المراجعة'}
               </span>
             </span>
@@ -261,6 +298,15 @@ function GradingView() {
         ))}
       </div>
     </div>
+  );
+}
+
+/** The pending grade counts up to its fixture value when seen — the
+ *  "grade arriving" moment of the demo. */
+function PendingGrade({ grade, of: _of }: { grade: number; of: number }) {
+  const ref = useCountUp<HTMLElement>(grade, (n) => arDigits(n.toFixed(1)));
+  return (
+    <b ref={ref}>{arDigits(grade.toFixed(1))}</b>
   );
 }
 
@@ -277,8 +323,14 @@ function AdminView() {
       </header>
       <div className="w2-scr-kpis">
         {a.stats.map((s) => (
-          <div className="w2-kpi" key={s.label}><b>{arDigits(s.value)}</b><span>{s.label}</span></div>
+          <CountKpi key={s.label} to={s.value} format={(n) => arDigits(Math.round(n))} label={s.label} />
         ))}
+      </div>
+      {/* the notification demo: a real fixture event slides in, holds,
+          and hands the frame back — paused unless the window is alive */}
+      <div className="w2-toast" data-life-demo="toast" aria-hidden="true">
+        <span className="w2-toast-dot" />
+        <span>نُشرت درجة «{PREVIEW_EXAM.title}» للشعبة</span>
       </div>
       <p className="w2-scr-note">مؤشرات بيئة العرض — أرقام تجريبية لغرض الاستعراض.</p>
     </div>

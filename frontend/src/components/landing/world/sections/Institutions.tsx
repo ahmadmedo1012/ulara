@@ -14,7 +14,7 @@ import { SeamArt } from '../worldArt';
 export default function Institutions() {
   return (
     <section className="w2-institutions" id="institutions" aria-labelledby="w2-institutions-title">
-      <div className="w2-sheet-seam" data-flip="true" aria-hidden="true">
+      <div className="w2-sheet-seam" data-w2-reveal data-flip="true" aria-hidden="true">
         <SeamArt flip />
       </div>
       <div className="w2-section-head" data-w2-reveal>
