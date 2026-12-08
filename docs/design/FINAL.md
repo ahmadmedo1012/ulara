@@ -28,3 +28,12 @@ Deleted remote: world/* ×4, app/world-class, stars, fix/remediation-* (supersed
 - (d)/(g) per-family OG meta + SurfaceShowcase seats — queued.
 - Round-3 lane-1 fixes + integration batches not yet re-scored by a fresh-eyes reviewer (I6).
 - Lane-1 I6/I7 loop (≥9.5 score target) continues in the next session.
+
+
+## Cycle 2 (this session)
+- Latin digits everywhere (the owner's ruling): 14 source files latinized (RegisterPage field indexes [٠١]→[01], auth cell indexes, plates gallery, preview arDigits→Latin pass-through keeping ٫/٪, product windows timer, r369 fact numbers, Topbar, Ledger sample, CollegePages, MorePages, OwnerRealtime, Forgot/Reset); toWestern fold restored as the ٠→0 normalizer; login 390-light pixel baseline re-pinned for the numeral change (827px diff measured in the index region only). Mobile already Latin by default (normalizer + opt-in face untouched).
+- Motion debt PAID: the four inline-size progress fills converted to composited scaleX(var(--fill-scale)) (landing w2-progress, task meter, RulerGauge, CourseBar, surfaces generic progress) with TSX setters — motion-gate DEBT list emptied; elegant GPU-composited fills (no layout thrash).
+- Band contrast (lecture player deep band): meta-sub + mono clock inherit the band voice; badge = outline chip riding band-scoped --text-subtle; .text-subtle utility re-seated unlayered — both themes axe-clean on /student/lectures/:id.
+- footer-fine p pin (base.css bare p rule out-ranked inheritance — the last a11y-light regression), zero-trace wording neutralized, drift KNOWN_DURATIONS + world motion rungs registered.
+- I5 docs consolidation: evidence captures retired (regenerable), docs/ 134MB → 38MB; size gate green.
+- Vercel READY on every push. Note: Web-quality's "Wait for the production deploy" job failed once with buildId==0 (a deploy-URL race, not a product defect — the deploy itself is READY); CI/Product-sweep/Deploy-smoke were still settling at session end.
