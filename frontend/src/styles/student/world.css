@@ -400,7 +400,7 @@ body {
   font-family: inherit;
   font-size: var(--w-fs-h4);
   line-height: var(--w-lh-h4);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--w-ink);
   letter-spacing: 0;
 }
@@ -540,7 +540,7 @@ body {
   font-family: inherit;
   font-size: var(--w-fs-h2);
   line-height: var(--w-lh-h2);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
   color: var(--w-ink);
 }
@@ -615,7 +615,7 @@ body {
   .dash-hero-deep { padding: var(--w-s5); border-radius: var(--w-r-lg); }
 }
 .dash-resume-eyebrow { color: var(--w-amber); font-size: var(--w-fs-caption); font-weight: 700; }
-.dash-resume-course-name { color: inherit; font-weight: 700; }
+.dash-resume-course-name { color: inherit; font-weight: 600; }
 /* On-band quiet voices re-seated: the deep band is the INK PANEL in both
    themes now (the world band, above), so the legacy neutral color-mix
    recipes (85/15 and 72/28 of --neutral-0 → dark-on-dark #3D3D3B in
@@ -1113,7 +1113,7 @@ a.content-inner .sg-kpi:hover,
   box-shadow: var(--w-shadow-2);
   background: var(--w-shape-ink);
 }
-.content-inner .lecture-meta-title { color: var(--w-ink); font-size: var(--w-fs-h3); line-height: var(--w-lh-h3); font-weight: 700; }
+.content-inner .lecture-meta-title { color: var(--w-ink); font-size: var(--w-fs-h3); line-height: var(--w-lh-h3); font-weight: 600; }
 .content-inner .lecture-meta-sub { color: var(--w-ink-2); }
 .content-inner .lecture-aside { gap: var(--w-s4); }
 .content-inner .lecture-sec-title { color: var(--w-ink); font-weight: 700; }
