@@ -25,6 +25,7 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
   const barRef = useRef<HTMLElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
+  const pendingSectionRef = useRef<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
   /* one rAF-gated scroll read: progress hairline + scrolled state */
@@ -63,8 +64,21 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
     document.addEventListener('keydown', onKey);
     firstMenuLinkRef.current?.focus();
     return () => {
+      /* release the lock FIRST: the pre-menu offset is restored here, so
+         the section jump below must run after it to stick */
       releaseScrollLock('w2-menu');
       document.removeEventListener('keydown', onKey);
+      const target = pendingSectionRef.current;
+      pendingSectionRef.current = null;
+      const el = target ? document.getElementById(target) : null;
+      if (target && el) {
+        const fine = window.matchMedia?.('(pointer: fine)').matches ?? true;
+        el.scrollIntoView({ behavior: fine ? 'smooth' : 'auto', block: 'start' });
+        history.replaceState(null, '', `#${target}`);
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+        el.focus({ preventScroll: true });
+        return;
+      }
       if (menuBtnRef.current?.isConnected) menuBtnRef.current.focus();
     };
   }, [menuOpen]);
