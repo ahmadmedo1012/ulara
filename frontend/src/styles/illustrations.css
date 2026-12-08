@@ -1,3 +1,8 @@
+/* world/2 — the state-graphics kit rides the WORLD CONTRACT tokens
+   (byte-identical sheet shared across lanes; duplicate imports are
+   harmless by contract §3.1). */
+@import './tokens/world-contract.css';
+
 /* ═══════════════════════════════════════════════════════════════════
    illustrations.css — mk-ill state-graphics kit sheet
    ───────────────────────────────────────────────────────────────────

@@ -1,39 +1,25 @@
 /**
  * mk-ill piece: empty-notifications — «لا إشعارات»
  *
- * A silent bell: no sound waves, just two muted dots and a signal
- * clapper resting below the lip. The silence is the message.
- *
- * Family: ink + signal (clapper) on --ill-paper; no tint needed.
- * No text. RTL: mirror-symmetric — direction-neutral by design.
+ * world/2 flat-shape scene: a quiet speech bubble — silence is the state, the halo says the system rests.
+ * Original ULARA art — bold flat shapes in the decorative --w-shape-*
+ * palette with ink details. Decorative (aria-hidden via the shell);
+ * centred composition, direction-neutral.
  */
-import { ACCENT, ILL_PAPER, ILL_STROKE, IllSvg } from './shell';
+import { IllSvg, LILAC, PAPER, SHAPE_INK, MINT, Dots } from './worldIll';
 
 export default function EmptyNotifications() {
   return (
     <IllSvg>
-      {/* two muted dots, symmetric — the sound that never came */}
-      <circle cx="58" cy="72" r="2.5" fill={ILL_STROKE} fillOpacity="0.35" />
-      <circle cx="142" cy="72" r="2.5" fill={ILL_STROKE} fillOpacity="0.35" />
-      {/* the bell: dome, flare, lip — one closed outline */}
-      <path
-        d="M 76 114 a 24 24 0 0 1 48 0 l 6 12 a 4 4 0 0 1 -4 6 h -52 a 4 4 0 0 1 -4 -6 Z"
-        fill={ILL_PAPER}
-        stroke={ILL_STROKE}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      {/* the hanger loop */}
-      <circle
-        cx="100"
-        cy="86"
-        r="5"
-        fill="none"
-        stroke={ILL_STROKE}
-        strokeWidth="1.5"
-      />
-      {/* the resting clapper — the one signal fill (square, r313) */}
-      <rect x="94" y="138" width="12" height="8" fill={ACCENT} />
+      {/* the resting halo */}
+      <circle cx="100" cy="92" r="56" fill={LILAC} opacity="0.45" />
+      {/* the bubble */}
+      <path d="M56 60a16 16 0 0 1 16-16h56a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16H96l-24 22v-22h-4a12 12 0 0 1-12-12Z" fill={PAPER} stroke={SHAPE_INK} strokeWidth="2.5" />
+      {/* the three resting dots */}
+      <circle cx="82" cy="82" r="5" fill={MINT} />
+      <circle cx="100" cy="82" r="5" fill={SHAPE_INK} opacity="0.4" />
+      <circle cx="118" cy="82" r="5" fill={MINT} />
+      <Dots x={38} y={140} />
     </IllSvg>
   );
 }

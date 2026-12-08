@@ -1,12 +1,28 @@
 /**
  * mk-ill piece: server-waking — «الخادم يستيقظ»
  *
- * r397-B: the engraved ink plate — the three arranging the office
- * (procedural, seed 20261206; decorative, CLS-safe 400×260).
- * Direction-neutral centred composition.
+ * world/2 flat-shape scene: the half-risen sun over the rack — it IS coming up, measured honestly.
+ * Original ULARA art — bold flat shapes in the decorative --w-shape-*
+ * palette with ink details. Decorative (aria-hidden via the shell);
+ * centred composition, direction-neutral.
  */
-import { InkPlate } from '../ink/InkPlate';
+import { IllSvg, SUN, SKY, SHAPE_INK, PAPER, MINT } from './worldIll';
 
 export default function ServerWaking() {
-  return <InkPlate plate="server-waking" />;
+  return (
+    <IllSvg>
+      {/* the rising sun — half up, honestly half */}
+      <circle cx="100" cy="118" r="34" fill={SUN} />
+      <rect x="52" y="118" width="96" height="34" fill={PAPER} />
+      {/* the horizon line over the rack */}
+      <rect x="52" y="148" width="96" height="10" rx="5" fill={MINT} />
+      {/* the rack: three server slots with live dots */}
+      <rect x="66" y="30" width="68" height="14" rx="7" fill={SKY} />
+      <rect x="66" y="50" width="68" height="14" rx="7" fill={SKY} opacity="0.8" />
+      <rect x="66" y="70" width="68" height="14" rx="7" fill={SKY} opacity="0.6" />
+      <circle cx="76" cy="37" r="3" fill={SHAPE_INK} />
+      <circle cx="76" cy="57" r="3" fill={SHAPE_INK} opacity="0.7" />
+      <circle cx="76" cy="77" r="3" fill={SHAPE_INK} opacity="0.4" />
+    </IllSvg>
+  );
 }

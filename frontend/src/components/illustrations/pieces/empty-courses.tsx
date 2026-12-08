@@ -1,70 +1,22 @@
 /**
  * mk-ill piece: empty-courses — «لا مقررات»
  *
- * A 2×2 module grid with three real tiles and one dotted ghost tile —
- * the course that hasn't been added — marked by a signal sparkle.
- *
- * Family: r313 two-tone — ink (--ill-stroke) + paper + signal
- * (--accent, one tile + sparkle); the third tile rides the paper step
- * (--neutral-100). Square corners throughout. No text. RTL: a grid
- * has no reading order here — direction-neutral by design.
+ * world/2 flat-shape scene: stacked plates not yet opened — the layers are ready, the first cover is blank.
+ * Original ULARA art — bold flat shapes in the decorative --w-shape-*
+ * palette with ink details. Decorative (aria-hidden via the shell);
+ * centred composition, direction-neutral.
  */
-import {
-  ACCENT,
-  dotted,
-  ILL_PAPER,
-  ILL_STROKE,
-  IllSvg,
-  NEUTRAL_100,
-} from './shell';
+import { IllSvg, LILAC, SKY, SUN, SHAPE_INK, PAPER } from './worldIll';
 
 export default function EmptyCourses() {
   return (
     <IllSvg>
-      {/* tile 1 — paper step */}
-      <rect
-        x="58"
-        y="58"
-        width="40"
-        height="40"
-        fill={NEUTRAL_100}
-        stroke={ILL_STROKE}
-        strokeWidth="1.5"
-      />
-      {/* tile 2 — paper */}
-      <rect
-        x="102"
-        y="58"
-        width="40"
-        height="40"
-        fill={ILL_PAPER}
-        stroke={ILL_STROKE}
-        strokeWidth="1.5"
-      />
-      {/* tile 3 — signal */}
-      <rect
-        x="58"
-        y="102"
-        width="40"
-        height="40"
-        fill={ACCENT}
-        stroke={ILL_STROKE}
-        strokeWidth="1.5"
-      />
-      {/* tile 4 — the dotted ghost */}
-      <rect
-        x="102"
-        y="102"
-        width="40"
-        height="40"
-        fill="none"
-        {...dotted(ILL_STROKE, '0.5')}
-      />
-      {/* the course-to-be */}
-      <path
-        d="M 122 114 Q 122 122 130 122 Q 122 122 122 130 Q 122 122 114 122 Q 122 122 122 114 Z"
-        fill={ACCENT}
-      />
+      <rect x="30" y="128" width="120" height="34" rx="12" fill={LILAC} />
+      <rect x="42" y="94" width="96" height="34" rx="12" fill={SKY} />
+      <rect x="54" y="60" width="72" height="34" rx="12" fill={SUN} />
+      {/* the blank cover plate */}
+      <rect x="64" y="66" width="52" height="22" rx="8" fill={PAPER} opacity="0.9" />
+      <circle cx="116" cy="47" r="5" fill={SHAPE_INK} />
     </IllSvg>
   );
 }

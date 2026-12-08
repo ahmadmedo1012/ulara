@@ -1,77 +1,25 @@
 /**
- * mk-ill piece: empty-library — «المكتبة فارغة»
+ * mk-ill piece: empty-library — «الرفّ فارغ»
  *
- * Three spines on a shelf with one dotted slot between them — the
- * book that hasn't arrived. Varied heights give the shelf a quiet
- * rhythm; the empty slot is the subject.
- *
- * r313 two-tone: ink (--ill-stroke) + paper + signal (--accent, one
- * spine + the binding dot) — square spines, the reference drafting
- * grammar. No text. RTL: the row reads as a shelf in either
- * direction — no mirroring needed.
+ * world/2 flat-shape scene: a leaning book pair on a shelf line — the shelf waits for its collection.
+ * Original ULARA art — bold flat shapes in the decorative --w-shape-*
+ * palette with ink details. Decorative (aria-hidden via the shell);
+ * centred composition, direction-neutral.
  */
-import {
-  ACCENT,
-  dotted,
-  ILL_PAPER,
-  ILL_STROKE,
-  IllSvg,
-  NEUTRAL_100,
-} from './shell';
+import { IllSvg, PEACH, MINT, PAPER, SHAPE_INK, SUN } from './worldIll';
 
 export default function EmptyLibrary() {
   return (
     <IllSvg>
-      {/* spine 1 — paper step */}
-      <rect
-        x="50"
-        y="76"
-        width="22"
-        height="64"
-        fill={NEUTRAL_100}
-        stroke={ILL_STROKE}
-        strokeWidth="1.5"
-      />
-      {/* spine 2 — paper, with a signal binding dot */}
-      <rect
-        x="76"
-        y="66"
-        width="22"
-        height="74"
-        fill={ILL_PAPER}
-        stroke={ILL_STROKE}
-        strokeWidth="1.5"
-      />
-      <circle cx="87" cy="80" r="2.5" fill={ACCENT} />
-      {/* the empty slot — dotted outline */}
-      <rect
-        x="102"
-        y="72"
-        width="22"
-        height="68"
-        fill="none"
-        {...dotted(ILL_STROKE, '0.5')}
-      />
-      {/* spine 3 — signal */}
-      <rect
-        x="128"
-        y="80"
-        width="22"
-        height="60"
-        fill={ACCENT}
-        stroke={ILL_STROKE}
-        strokeWidth="1.5"
-      />
-      {/* the shelf */}
-      <line
-        x1="44"
-        y1="144"
-        x2="156"
-        y2="144"
-        stroke={ILL_STROKE}
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+      {/* the shelf line */}
+      <rect x="34" y="140" width="132" height="10" rx="5" fill={SHAPE_INK} />
+      {/* the two leaning books */}
+      <rect x="58" y="66" width="20" height="70" rx="6" fill={PEACH} transform="rotate(-8 58 66)" />
+      <rect x="84" y="60" width="20" height="76" rx="6" fill={MINT} transform="rotate(6 84 60)" />
+      {/* the bookend weight */}
+      <rect x="118" y="86" width="16" height="44" rx="5" fill={PAPER} stroke={SHAPE_INK} strokeWidth="2.5" />
+      {/* the bookmark sun waiting on the floor of the shelf */}
+      <circle cx="146" cy="122" r="9" fill={SUN} />
     </IllSvg>
   );
 }
