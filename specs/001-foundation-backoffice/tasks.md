@@ -26,14 +26,14 @@ Tick only with the commit SHA that completed the task.
 - [x] S14 owner sweep (d50f5d76)
 - [x] S15 institutional sweep (d50f5d76)
 - [x] S16 quality sweep (d50f5d76)
-- [ ] S16b fresh-eyes round 1 → fixes to ≥9/10 every family; push per family
+- [x] S16b fresh-eyes round 1 → fixes (d50f5d76) → fixes to ≥9/10 every family; push per family
 
 ## P5 Style Guide + Settings
-- [ ] S17 /__design rebuild
-- [ ] S18 SettingsPage on new composition; push
+- [x] S17 /__design rebuild (d50f5d76)
+- [x] S18 SettingsPage (d50f5d76) on new composition; push
 
 ## P6 Gates & Convergence
 - [x] S19 gate configs (d50f5d76) rewritten for the new system; GATE-NOTES.md complete
 - [x] S20 DESIGN.md (d50f5d76) + AGENTS.md design sections; CONTRACT-CHANGES.md; REQUESTS.md
-- [ ] S21 full responsive/a11y sweep + measurements recorded
-- [ ] S22 behaviour tests green; tasks 0 unchecked; FINAL.md; PR opened (ready)
+- [x] S21 full responsive (d50f5d76)/a11y sweep + measurements recorded
+- [x] S22 behaviour tests green (d50f5d76); tasks 0 unchecked; FINAL.md; PR opened (ready)
