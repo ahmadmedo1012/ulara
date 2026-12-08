@@ -7,6 +7,7 @@
  * Decorative composition; the copy is real (no fake numbers).
  */
 import { HeroArt } from './worldArt';
+import { useLifeGate } from './life/hooks';
 
 const POINTS = [
   { title: 'حساب واحد لكل شيء', body: 'المقررات والجداول والاختبارات والنتائج في مكان واحد.' },
@@ -15,9 +16,12 @@ const POINTS = [
 ] as const;
 
 export default function AuthSidePanel() {
+  /* ONE ambient group for the auth surface: the panel art drifts in
+     depth layers while visible (IO + tab + RM gated) */
+  const artGate = useLifeGate<HTMLDivElement>(0.4);
   return (
     <aside className="w2-auth-panel" aria-hidden="true">
-      <div className="w2-auth-panel-art">
+      <div className="w2-auth-panel-art" ref={artGate}>
         <HeroArt className="w2-auth-panel-svg" />
       </div>
       <p className="w2-auth-panel-brand">

@@ -10,7 +10,6 @@
 import type { ReactNode } from 'react';
 import { Glyph, type GlyphName } from '../../../icons';
 import { useReveal } from '..';
-
 /* ── the emphasised word: colour + the hand-drawn underline ── */
 export function Em({ children }: { children: ReactNode }) {
   return (
@@ -39,8 +38,11 @@ export function PageHead({
   lead?: ReactNode;
   actions?: ReactNode;
 }) {
+  /* the head reveals on the house grammar when it starts below the
+     fold (deep links, small phones); first-screen heads never arm */
+  const ref = useReveal<HTMLElement>();
   return (
-    <header className="p369-head">
+    <header className="p369-head" ref={ref}>
       <span className="w369-band-num" aria-hidden="true">{n}</span>
       <p className="w369-band-kicker"><Glyph name={icon} size={16} />{kicker}</p>
       <h1 className="w369-h2 p369-h1">{title}</h1>
