@@ -13,7 +13,7 @@ import { ROUTES } from '../../../lib/routes';
 export default function WorldPublicFooter() {
   return (
     <footer className="w2-footer">
-      <div className="w2-footer-cta" data-w2-reveal>
+      <div className="w2-footer-cta">
         <div className="w2-footer-cta-copy">
           <h2 className="w2-footer-title">ابدأ مسارك في أُلارا اليوم</h2>
           <p className="w2-footer-lede">
