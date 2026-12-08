@@ -277,10 +277,10 @@ export function TeacherSchedulePage() {
                     h2 UA defaults there); the [nn] index stays the mono
                     gutter, aria-hidden. */}
                 <h2 className="tpg-day-title">
-                  {/* P-G3b — the [nn] weekday index: Libyan week,
-                      الأحد = [01]; mono gutter voice, aria-hidden (the
-                      day name is the section's accessible name). */}
-                  <span className="tpg-day-index" dir="ltr" aria-hidden="true">[{String(d.dow + 1).padStart(2, '0')}]</span>
+                  {/* world layer (docs/world/lane3) — the [nn] mono gutter
+                      index retires on the learning surfaces; the day name
+                      alone carries the header (still the section's
+                      accessible name). */}
                   {WEEKDAY_NAMES_AR[d.dow]}
                 </h2>
                 <span className="tpg-day-aux">

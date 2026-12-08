@@ -1003,6 +1003,13 @@ a.content-inner .sg-kpi:hover,
 .content-inner .oex-row-title { color: var(--w-ink); font-weight: 700; font-size: var(--w-fs-body); }
 .content-inner .oex-row-kicker { color: var(--w-ink-3); font-size: var(--w-fs-caption); }
 .content-inner .oex-row-meta { color: var(--w-ink-2); font-size: var(--w-fs-caption); }
+/* dark: the meta voices lift one rung — ink-3 on the dark surface
+   measured ~3:1 (the reviewer census: the unavailable-exam meta and
+   the teacher-exams helper text read washed-out) */
+:root[data-theme='dark'] .content-inner .oex-row-kicker,
+:root[data-theme='dark'] .content-inner .oex-row-meta { color: var(--w-ink-2); }
+:root[data-theme='dark'] .content-inner .hr-section .text-muted,
+:root[data-theme='dark'] .content-inner .hr-section [class*='meta'] { color: var(--w-ink-2); }
 /* the page's fixed submit bar needs daylight above the last row */
 .content-inner .pf-page:has(.oex-submit-bar) { padding-block-end: 96px; }
 
@@ -1029,6 +1036,16 @@ a.content-inner .sg-kpi:hover,
 .content-inner .oex-mod { border: 1px solid var(--w-line); border-radius: var(--w-r-md); background: var(--w-surface-2); }
 .content-inner .oex-cover { border-radius: var(--w-r-xl); }
 .content-inner .oex-result { border-radius: var(--w-r-xl); border: 1px solid var(--w-line); background: var(--w-surface); box-shadow: var(--w-shadow-2); }
+/* the runner is SILENT: the begin footer rides the card surface — the
+   legacy surface-2 band read as a stray strip beside the CTA in dark
+   (the reviewer census: «empty strip + fragment at the card bottom») */
+.content-inner .r321x-taker .oex-cover-actions {
+  background: transparent;
+  border-block-start: 1px solid var(--w-line);
+}
+:root[data-theme='dark'] .content-inner .r321x-taker .oex-cover-actions {
+  background: transparent;
+}
 
 /* ════════════════════════════════════════════════════════════════════
    7 · LECTURE PLAYER — the flipped-classroom surface
@@ -1036,6 +1053,22 @@ a.content-inner .sg-kpi:hover,
 
 /* the [NN] mono gutter indexes retire app-wide on my routes */
 .content-inner .page-index { display: none; }
+
+/* The masthead «orbit node» retires — the legacy .page-header::after
+   amber dot (components.css, «where the masthead rule terminates») has
+   no rule to terminate in the world grammar and floated alone at the
+   inline-end margin of ~13 learning surfaces (the reviewer census's
+   «orphaned orange dot»). */
+.content-inner .page-header::after { content: none; }
+.content-inner .page-header { position: static; }
+
+/* Mobile: the fixed bottom nav (lane 1's shell) needs real clearance —
+   the page tail clipped beneath it on every phone capture. */
+@media (max-width: 767px) {
+  .content-inner {
+    padding-block-end: calc(var(--page-gutter) + 96px + env(safe-area-inset-bottom, 0px));
+  }
+}
 
 /* key caps — quiet tactile keys */
 .content-inner .kbd {

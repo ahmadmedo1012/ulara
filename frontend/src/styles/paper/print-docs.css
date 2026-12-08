@@ -87,8 +87,8 @@
 
 /* the certificate's frame: double hairline, indigo ink, calm */
 .paper-doc-frame {
-  border: 1px solid var(--accent);
-  outline: 1px solid var(--accent);
+  border: 1px solid var(--w-ink, var(--accent)); /* world lane3 — the contract ink frame (B/W-safe; the legacy crimson retires) */
+  outline: 1px solid var(--w-ink, var(--accent)); /* world lane3 */
   outline-offset: -5px;
   border-radius: var(--r-md);
   padding: var(--sp-8) var(--sp-10);
@@ -160,7 +160,7 @@
   inline-size: 180px;
   block-size: 3px;
   border-radius: var(--r-full);
-  background: var(--gold);
+  background: var(--w-amber-deep, var(--gold)); /* world lane3 */
 }
 
 .pcert-line {
@@ -232,13 +232,13 @@
 
 /* ── seal drawing (lib/illustrations/seals.tsx) ── */
 .seal-rim line {
-  stroke: var(--accent);
+  stroke: var(--w-ink, var(--accent)); /* world lane3 */
   stroke-width: 2;
 }
 
 .seal-ring {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--w-ink, var(--accent)); /* world lane3 */
   stroke-width: 2;
 }
 
@@ -248,8 +248,8 @@
 
 .seal-mark path,
 .seal-mark line {
-  fill: var(--gold);
-  stroke: var(--gold);
+  fill: var(--w-amber-deep, var(--gold)); /* world lane3 */
+  stroke: var(--w-amber-deep, var(--gold)); /* world lane3 */
   stroke-width: 1.5;
 }
 
@@ -257,7 +257,7 @@
   font-family: var(--font-display);
   font-size: var(--fs-xxs);
   font-weight: var(--fw-semibold);
-  fill: var(--accent);
+  fill: var(--w-amber-deep, var(--accent)); /* world lane3 — the ONE amber seal seat */
 }
 
 .seal-textpath-arc {
