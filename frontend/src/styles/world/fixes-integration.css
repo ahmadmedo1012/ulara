@@ -27,4 +27,22 @@
 
   /* risk rows — the ok-severity percentage */
   .hr-scope .risk-row[data-severity='ok'] .risk-row-pct { color: var(--w-ok-text) !important; }
+
+  /* SettingsPage's section chip: the Latin mono INBOX register retired
+     for the Arabic pill (lane-3 request (f)) — Arabic never tracks or
+     uppercases; the chip rides the tactile pill register */
+  .sg-label {
+    font-family: var(--w-font, var(--font-sans, inherit));
+    font-size: var(--w-fs-caption);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    min-block-size: 32px;
+    display: inline-flex;
+    align-items: center;
+    padding-inline: var(--w-s3);
+    border-radius: var(--w-r-pill);
+    background: var(--w-amber-soft);
+    color: var(--w-amber-text);
+  }
 }

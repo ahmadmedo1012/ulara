@@ -101,7 +101,7 @@ function NotificationSettingsSection() {
             </div>
           </div>
         </div>
-        <span className="sg-label">INBOX</span>
+        <span className="sg-label">الصندوق</span>
       </div>
 
       {/* The device register — the REAL push devices (r326 M2.6):
