@@ -50,6 +50,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
+import { Link } from 'react-router-dom';
 import {
   BookOpen, Check, GraduationCap, Inbox, Users,
 } from 'lucide-react';
@@ -1080,6 +1081,11 @@ export default function DesignPage(): React.JSX.Element {
 
       <footer className="r323d-foot">
         <span dir="ltr">/__design · §R325 (P2.2) · gates: scripts/r323/contrast-gate.mjs · check:colors · check:raw-css</span>
+        {/* LIFE CONTRACT v1 — the Life Lab (/__design/life) is the motion
+            test-bed: springs, stagger, count, ambient, pointer, tokens. */}
+        <span>
+          <Link to="/__design/life">مختبر الحياة ←</Link>
+        </span>
       </footer>
     </div>
   );

@@ -1,0 +1,15 @@
+/* life.css — shared seats for the life engine consumers (lane 1).
+   Tiny by design: only classes that engine-driven components emit.
+   The heavy exhibit styling lives page-scoped in life-lab.css. */
+
+/* Word wrapper emitted by <LifeHeading> — a whole word is atomic
+   (inline-block is safe inside a word; Arabic joining stays intact).
+   transform/opacity only. */
+.life-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .life-word { will-change: auto; }
+}

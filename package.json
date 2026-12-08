@@ -34,6 +34,7 @@
     "tokens:check": "node scripts/tokens/build.mjs --check",
     "smoke": "node scripts/smoke-deploy.mjs",
     "check:motion-tokens": "bash scripts/check-motion-tokens.sh",
+    "check:life": "node scripts/check-life.mjs",
     "check:icons": "bash scripts/check-icons.sh",
     "check:colors": "bash scripts/check-colors.sh",
     "check:raw-css": "bash scripts/check-raw-css.sh",

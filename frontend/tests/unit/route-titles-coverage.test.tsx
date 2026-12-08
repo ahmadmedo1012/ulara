@@ -94,6 +94,8 @@ const NON_SHELL_TITLED: Record<string, string> = {
   '/__brand': 'دليل الهوية · أُلارا',
   /* R323 A5: the component-system specimen sheet (dev + evidence). */
   '/__design': 'نظام المكونات · أُلارا',
+  /* LIFE v1 (lane 1): the Life Lab — the motion test-bed at /__design/life. */
+  '/__design/life': 'مختبر الحياة · أُلارا',
   /* R344 C-4: the product-plate stage (deterministic capture harness). */
   '/__plates': 'لوحات المنتج · أُلارا',
   '/404': 'الصفحة غير موجودة · أُلارا',
@@ -318,6 +320,7 @@ import RegisterPage from '../../src/pages/RegisterPage';
 import NotFoundPage from '../../src/pages/NotFoundPage';
 import BrandPage from '../../src/pages/BrandPage';
 import DesignPage from '../../src/pages/DesignPage';
+import LifeLabPage from '../../src/pages/LifeLabPage';
 import ForgotPasswordPage from '../../src/pages/auth/ForgotPasswordPage';
 import ResetPasswordPage from '../../src/pages/auth/ResetPasswordPage';
 
@@ -333,6 +336,8 @@ describe('non-shell pages — usePageTitle sets the live document.title (2.4.2)'
     ['/__brand', BrandPage, 'دليل الهوية · أُلارا'],
     /* R323 A5: the /__design specimen sheet titles + restores the same way. */
     ['/__design', DesignPage, 'نظام المكونات · أُلارا'],
+    /* LIFE v1: the Life Lab titles + restores the same way (usePageTitle). */
+    ['/__design/life', LifeLabPage, 'مختبر الحياة · أُلارا'],
     ['/404', NotFoundPage, 'الصفحة غير موجودة · أُلارا'],
   ] as const)('%s titles the tab and restores the previous title on unmount', (_path, Page, expected) => {
     document.title = 'العنوان السابق';

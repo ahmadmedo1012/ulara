@@ -270,6 +270,9 @@ const AppDownloadPage = lazy(() => import('./pages/AppDownloadPage').then((m) =>
  * clear-space, min sizes, tones): the reviewers' evidence surface. */
 const BrandPage = lazy(() => import('./pages/BrandPage'));
 const DesignPage = lazy(() => import('./pages/DesignPage'));
+/* LIFE CONTRACT v1 (lane 1) — the Life Lab: every spring, stagger, count,
+ * ambient and pointer demo in one test-bed at /__design/life. */
+const LifeLabPage = lazy(() => import('./pages/LifeLabPage'));
 const PlatesPage = lazy(() => import('./pages/PlatesPage'));
 
 /** Resolves the home path for an authenticated user, or `/` for guests.
@@ -490,6 +493,7 @@ export function AppRoutes() {
         {/* R323 §A5 — the component-system specimen sheet + the
             contrast-gate's sweep target (scripts/r323/contrast-gate.mjs). */}
         <Route path="/__design" element={<DesignPage />} />
+        <Route path="/__design/life" element={<LifeLabPage />} />
         <Route path="/__plates" element={<PlatesPage />} />
         <Route path={ROUTES.root} element={<HomeRedirect />} />
 
