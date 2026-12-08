@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Check from "lucide-react-native/icons/check";
 import X from "lucide-react-native/icons/x";
 import type { BottomSheetFooterProps } from "@gorhom/bottom-sheet";
-import { life as lifeContract, springs as lifeSprings, springConfig as lifeSpring } from "@/brand/life";
+import { springs as lifeSprings } from "@/brand/life";
 import { haptics } from "@/haptics";
 import { dsLayout, useStaggerEntrance } from "@/motion";
 import { usePalette } from "@/design/theme";

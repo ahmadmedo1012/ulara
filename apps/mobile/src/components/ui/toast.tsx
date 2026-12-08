@@ -1,8 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
-  FadeInDown,
-  FadeOutUp,
-  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -17,7 +14,7 @@ import { usePalette, useStatusTones } from "@/design/theme";
 import { sp } from "@/design/tokens";
 import { springs as lifeSprings } from "@/brand/life";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
-import { durations, easings } from "@/motion";
+import { durations, easings, toastEnter, fadeOutUp } from "@/motion";
 
 /**
  * R334 2-c — toast with a QUEUE.
@@ -165,17 +162,11 @@ export function ToastHost() {
   /* LIFE: the toast ARRIVES (snappy spring, drops into place from a 6dp
    * rise) and LEAVES faster than it came (160ms, the ds exit law); under
    * reduced motion both builders vanish — the toast still communicates
-   * state through colour/icon, never "nothing happens". */
+   * state through colour/icon, never "nothing happens". Builders come
+   * from the motion kit (the raw-preset law). */
   const s = lifeSprings.snappy;
-  const entering = reduced
-    ? undefined
-    : FadeInDown.delay(0)
-        .springify()
-        .stiffness(s.stiffness)
-        .damping(s.damping)
-        .mass(s.mass)
-        .reduceMotion(ReduceMotion.System);
-  const exiting = reduced ? undefined : FadeOutUp.duration(durations.exit).easing(easings.ds);
+  const entering = reduced ? undefined : toastEnter();
+  const exiting = reduced ? undefined : fadeOutUp();
 
   /* Press-to-dismiss feedback: a quick scale dip + spring release on the
    * UI thread (the toast answers the finger before the hide commits). */

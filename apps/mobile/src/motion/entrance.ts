@@ -30,6 +30,7 @@ import {
   FadeInDown,
   FadeInUp,
   FadeOut,
+  FadeOutUp,
   LinearTransition,
   ReduceMotion,
   SlideInLeft,
@@ -100,6 +101,26 @@ export function fadeOut({ duration, delay }: EntranceOptions = {}) {
 /** Layout transitions (reposition on data change) — 200ms linear-ish ds. */
 export function dsLayout({ duration }: EntranceOptions = {}) {
   return LinearTransition.duration(duration ?? durations.fast).easing(easings.ds);
+}
+
+/**
+ * The toast ARRIVAL — the contract's snappy spring (arrival of a rare
+ * transient; crisp, no bounce) with the system reduce-motion switch.
+ * Lives in the kit so no screen ever touches a raw preset.
+ */
+export function toastEnter(): BaseAnimationBuilder {
+  const s = lifeSprings.snappy;
+  return FadeInDown.delay(0)
+    .springify()
+    .stiffness(s.stiffness)
+    .damping(s.damping)
+    .mass(s.mass)
+    .reduceMotion(ReduceMotion.System);
+}
+
+/** The toast EXIT — always faster than the entrance (160ms, the ds law). */
+export function fadeOutUp({ duration }: EntranceOptions = {}) {
+  return FadeOutUp.duration(duration ?? durations.exit).easing(easings.ds);
 }
 
 /* ─── stagger ──────────────────────────────────────────────────────────── */

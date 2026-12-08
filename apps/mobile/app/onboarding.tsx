@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -12,8 +12,17 @@ import { useSession } from "@/auth/session";
 import { post } from "@/api/client";
 import { haptics } from "@/haptics";
 import { requestAndRegisterPush, type PushPermissionState } from "@/lib/push";
-import Animated from "react-native-reanimated";
-import { fadeIn, useEntrance } from "@/motion/entrance";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
+import { slideInFromEnd, useEntrance } from "@/motion/entrance";
+import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { useTheme } from "@/design/theme";
 import { touchFloor } from "@/design/tokens";
 import { latn } from "@/lib/format";
@@ -41,6 +50,34 @@ import { pressFeedback } from "@/motion";
 /** Body leading at 100% text size (1.9 x the 16 dp rung: roomy Arabic). Scaled with the OS font scale so 200% never clips. */
 const BODY_LEADING = 32; // world lead rung: 19px at 1.7 leading (Math.ceil) — scales with the OS font size
 
+/**
+ * LIFE ambient #1 — the art plate BREATHES: a slow (9s half-swing) ±5dp
+ * vertical drift + a hair of scale, desynchronised from any other loop
+ * by its odd duration. Transform-only, ONE ambient group per page (the
+ * budget is ≤ 2), cancelled on unmount (each page mounts its own), and
+ * a no-op under reduced motion — the plate rests.
+ */
+function useBreath(): { style: ReturnType<typeof useAnimatedStyle> } {
+  const reduced = useReduceMotion();
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (reduced) return;
+    t.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 9000, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0, { duration: 9000, easing: Easing.inOut(Easing.quad) }),
+      ),
+      -1,
+      false,
+    );
+    return () => cancelAnimation(t);
+  }, [reduced, t]);
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateY: -5 * t.value }, { scale: 1 + 0.006 * t.value }],
+  }));
+  return { style };
+}
+
 export default function OnboardingScreen() {
   const router = useRouter();
   const qc = useQueryClient();
@@ -64,7 +101,11 @@ export default function OnboardingScreen() {
   // and on emulators (capture run 46626958461: the tour ran with a blank
   // first screen). Every other screen already routes through
   // useStaggerEntrance/useEntrance; this was the only bypass.
-  const pageEntrance = useEntrance(() => fadeIn({ duration: 260 }));
+  // LIFE: the page now ARRIVES directionally — from the reading-END edge
+  // (the physical left under RTL), so turning the page has causality;
+  // the gate keeps the reduced/emulator swap instant.
+  const pageEntrance = useEntrance(() => slideInFromEnd({ duration: 260 }));
+  const breath = useBreath();
   const screens = useMemo(() => onboardingScreens(user?.role ?? "STUDENT"), [user?.role]);
   const screen = screens[page]!;
   const isLast = page === ONBOARDING_SCREEN_COUNT - 1;
@@ -164,7 +205,10 @@ export default function OnboardingScreen() {
       <Animated.View testID="onboarding-page" accessibilityLiveRegion="polite" entering={pageEntrance} style={[styles.page, wide && styles.pageWide]} key={page}>
         {wide ? null : (
           <View testID="onboarding-art-seat" style={styles.artSeat}>
-            <OnboardingArt index={screen.art} maxHeight={artMaxHeight} />
+            {/* LIFE ambient #1 — the plate breathes (slow drift, transform-only). */}
+            <Animated.View style={[styles.artBreath, breath.style]}>
+              <OnboardingArt index={screen.art} maxHeight={artMaxHeight} />
+            </Animated.View>
           </View>
         )}
         <View testID="onboarding-copy-seat" style={[styles.copySeat, wide && styles.copySeatWide]}>
@@ -178,7 +222,10 @@ export default function OnboardingScreen() {
         </View>
         {wide ? (
           <View testID="onboarding-art-seat" style={[styles.artSeat, styles.seatWide]}>
-            <OnboardingArt index={screen.art} maxHeight={artMaxHeight} />
+            {/* LIFE ambient #1 — the plate breathes (slow drift, transform-only). */}
+            <Animated.View style={[styles.artBreath, breath.style]}>
+              <OnboardingArt index={screen.art} maxHeight={artMaxHeight} />
+            </Animated.View>
           </View>
         ) : null}
       </Animated.View>
@@ -239,6 +286,7 @@ const styles = StyleSheet.create({
   seatWide: { flex: 1, minHeight: 0 },
   copySeatWide: { flex: 1, justifyContent: "center" },
   artSeat: { flex: 1.05, justifyContent: "center", minHeight: 120 },
+  artBreath: { alignItems: "center", justifyContent: "center", flex: 1 },
   copySeat: { flex: 1, gap: 12, justifyContent: "flex-start" },
   pushSeat: { paddingHorizontal: 24, paddingVertical: 12, alignItems: "flex-start" },
   footer: { flexDirection: "row", padding: 20, paddingBottom: 28 },

@@ -627,7 +627,12 @@ function PrefRow({
           accessibilityLabel={label}
           accessibilityState={{ checked: value }}
           testID={testID}
-          onPress={() => onToggle(!value)}
+          onPress={() => {
+            // LIFE — the quiet selection tick on every preference flip
+            // (the gated module; the haptics row itself samples impact on enable)
+            haptics.selection();
+            onToggle(!value);
+          }}
           style={({ pressed }) => [{ minHeight: touchFloor, minWidth: touchFloor, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
         >
           <Switch

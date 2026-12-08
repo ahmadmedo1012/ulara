@@ -36,11 +36,16 @@ import X from "lucide-react-native/icons/x";
 import { springConfig as lifeSpring } from "@/brand/life";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { radius, sp, touchFloor, type } from "@/design/tokens";
-import { durations, easings, PressableScale, useReduceMotion } from "@/motion";
+import {
+  durations,
+  easings,
+  pressFeedback,
+  PressableScale,
+  useReduceMotion,
+} from "@/motion";
 import { T, wrapLineLimit } from "./text";
 import { OptionSheet } from "./surfaces";
 import { InlineBusy } from "./boot";
-import { pressFeedback } from "@/motion";
 
 /**
  * Form fields — hairline inputs on paper, 44px floors, Arabic labels,

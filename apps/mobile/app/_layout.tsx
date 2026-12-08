@@ -43,7 +43,7 @@ import { RootSheetModalProvider } from "@/components/shell/SheetModalHost";
 // R334 2-b — hydrate the persisted haptics preference once at boot.
 import { haptics } from "@/haptics";
 import { sound } from "@/sound";
-import { ToastHost } from "@/components/ui/toast";
+import { ToastHost, toast } from "@/components/ui/toast";
 import { useSession } from "@/auth/session";
 // R362 P1 — the kept-but-unverified session's two second chances
 // (foreground + connectivity regain). A no-op unless a TRANSIENT
@@ -148,6 +148,17 @@ export default function RootLayout() {
     void haptics.hydrate();
     // r367 D-P6 — the same exact read for the sound gate.
     void sound.hydrate();
+    // LIFE — outcome haptics on toast show: the slot reserved in R334 is
+    // finally wired. success/warning/error ride the semantic notification
+    // haptics; an info toast gets the quiet selection tick. All of it goes
+    // through the gated, throttled module (web no-op, kill-switch honoured).
+    toast.onShow((t) => {
+      if (t.kind === "success") haptics.notify("success");
+      else if (t.kind === "error") haptics.notify("error");
+      else if (t.kind === "warning") haptics.notify("warning");
+      else haptics.selection();
+    });
+    return () => toast.onShow(null);
   }, []);
 
   useEffect(() => {

@@ -9,7 +9,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 // The controller's KeyboardAvoidingView (per-pixel UI-thread tracking — the
 // KeyboardProvider mounted at the app root drives it). The legacy Modal Sheet
@@ -19,31 +19,9 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { life as lifeContract, springConfig as lifeSpring } from "@/brand/life";
 import { usePalette, useTheme, useStatusTones } from "@/design/theme";
 import { radius, sp, type StatusToneName } from "@/design/tokens";
-import { durations, easings, pressFeedback, springs, useReduceMotion } from "@/motion";
+import { usePressDip, useReduceMotion } from "@/motion";
 import { T } from "./text";
 import { Button } from "./pressables";
-
-/**
- * LIFE — the card press dip (ds recipe): scale 0.98 + fade 0.92 settles in
- * with the press beat and springs back on release, UI thread, reduced-motion
- * no-op. Cards/rows share ONE physical answer across the app.
- */
-function usePressDip(disabled: boolean) {
-  const reduced = useReduceMotion();
-  const t = useSharedValue(0);
-  const animates = !disabled && !reduced;
-  const style = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - (1 - pressFeedback.scale) * t.value }],
-    opacity: 1 - (1 - pressFeedback.opacity) * t.value,
-  }));
-  const onPressIn = () => {
-    if (animates) t.value = withTiming(1, { duration: durations.press, easing: easings.outCubic });
-  };
-  const onPressOut = () => {
-    if (animates) t.value = withSpring(0, springs.snappy);
-  };
-  return { style, onPressIn, onPressOut };
-}
 
 /** Hairline divider — the ds separator. */
 export function Hairline({ style }: { style?: StyleProp<ViewStyle> }) {
@@ -89,7 +67,7 @@ export function Card({
 }) {
   const p = usePalette();
   const { name } = useTheme();
-  const dip = usePressDip(false);
+  const dip = usePressDip(true);
   const box: StyleProp<ViewStyle> = [
     {
       backgroundColor: p.surface,
