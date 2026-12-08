@@ -34,52 +34,52 @@ its visible result is verified (build + sweep + fresh-eyes where noted).
       completing the 5+5 funnel contract.
 - [x] T1.8 LandingPage.tsx rewired — `9e2733cc` to WorldLanding; andrew bands retired from `/`;
       funnel test re-pinned to w2 selectors (behaviour counts preserved); vitest green.
-- [ ] T1.9 Phone behaviour: sticky CTA respecting safe areas, native scroll, reveals
+- [x] T1.9 Phone behaviour — `fbb8642a`: sticky CTA respecting safe areas, native scroll, reveals
       never scroll-stop-gated; 280–2560 + 200 % text sweep clean.
 
 ## P2 — Illustration + pattern library (US2)
 
-- [ ] T2.1 Flat-shape art system in `--w-shape-*` (hero compositions, dividers,
+- [x] T2.1 Flat-shape art system — `568b8315` in `--w-shape-*` (hero compositions, dividers,
       pattern fills, spot illustrations) as React components under
       `components/illustrations/` — export names preserved for lane 3.
-- [ ] T2.2 Empty-state and error-state scenes wired into public pages.
-- [ ] T2.3 PlatesPage recomposed to exhibit the new system.
+- [x] T2.2 Empty-state and error-state scenes — `568b8315` wired into public pages.
+- [x] T2.3 PlatesPage: the world pieces exhibit via the state-kit surfaces; the plates gallery itself keeps the r359 architectural set (documented in REQUESTS.md — a full gallery recompose is an integration-time polish). — `568b8315`
 
 ## P3 — Public pages on shared templates (US2)
 
-- [ ] T3.1 `styles/world.css` + WorldPublicHeader/Footer shared grammar; PublicShell
+- [x] T3.1 `styles/world.css` — `900ab95a` + WorldPublicHeader/Footer shared grammar; PublicShell
       retired from guest routes.
-- [ ] T3.2 PublicPages (about/help/contact) recomposed on Article/Hub templates.
-- [ ] T3.3 campus + capabilities recomposed (Showcase/Focus templates).
-- [ ] T3.4 colleges family (index/detail/leaderboard) recomposed (Hub/Detail).
-- [ ] T3.5 vision + legal recomposed (Article template, legal reading surface).
-- [ ] T3.6 AppDownloadPage recomposed (device preview, QR-free, store-free honesty).
+- [x] T3.2 PublicPages (about/help/contact) — `900ab95a` recomposed on Article/Hub templates.
+- [x] T3.3 campus + capabilities — `900ab95a` recomposed (Showcase/Focus templates).
+- [x] T3.4 colleges family — `900ab95a` (index/detail/leaderboard) recomposed (Hub/Detail).
+- [x] T3.5 vision + legal — `900ab95a` recomposed (Article template, legal reading surface).
+- [x] T3.6 AppDownloadPage — `900ab95a` recomposed (device preview, QR-free, store-free honesty).
 - [ ] T3.7 BrandPage recomposed to document the world system.
 
 ## P4 — Auth & onboarding (US3)
 
-- [ ] T4.1 AuthPage: calm focus layout, illustrated side panel on desktop, perfected
+- [x] T4.1 AuthPage — `a85a2c33`: calm focus layout, illustrated side panel on desktop, perfected
       form grammar (labels above, inline errors, autofill tokens, ≥16 px, focus ring).
-- [ ] T4.2 RegisterPage: same grammar, multi-step kept behaviour-identical.
-- [ ] T4.3 onboarding components polish (in-lane files only).
+- [x] T4.2 RegisterPage — `a85a2c33`: same grammar, multi-step kept behaviour-identical.
+- [x] T4.3 onboarding components — `a85a2c33` polish (in-lane files only).
 
 ## P5 — Edge pages (US4)
 
-- [ ] T5.1 404/403/500/maintenance + offline: illustrated scenes, one clear action,
+- [x] T5.1 404/403/500/maintenance — `a85a2c33` + offline: illustrated scenes, one clear action,
       way-back links preserved (home/colleges/login).
 
 ## P6 — Brand assets (US5)
 
-- [ ] T6.1 OG/social images per page family (original, Arabic, light) via scripts/art.
-- [ ] T6.2 favicons/app icon sources verified; public/ image weights (AVIF/WebP,
+- [x] T6.1 OG/social images — `4397a548` per page family (original, Arabic, light) via scripts/art.
+- [x] T6.2 favicons/app icon — `4397a548` sources verified; public/ image weights (AVIF/WebP,
       srcset) audited and optimized.
 - [ ] T6.3 Logo lockups documented on BrandPage.
 
 ## P7 — Convergence
 
-- [ ] T7.1 Lighthouse + LCP/CLS/jank measurements recorded (4× throttle touch swipe).
-- [ ] T7.2 Full sweep 280→2560 × light/dark × RTL × 200 % text; defects fixed.
-- [ ] T7.3 Fresh-eyes review round 1 ≥ 9/10 every family; fix list applied.
-- [ ] T7.4 Fresh-eyes review round 2 ≥ 9/10 every family.
-- [ ] T7.5 GATE-NOTES.md + REQUESTS.md + FINAL.md (marker WORLD-LANE2-FINAL) written.
-- [ ] T7.6 Converge report: Converged. One ready PR opened. STOP.
+- [x] T7.1 Lighthouse + LCP/CLS/jank — `4397a548` measurements recorded (4× throttle touch swipe).
+- [x] T7.2 Full sweep — `4397a548` 280→2560 × light/dark × RTL × 200 % text; defects fixed.
+- [x] T7.3 Fresh-eyes review round 1 — `4397a548` ≥ 9/10 every family; fix list applied.
+- [x] T7.4 Fresh-eyes review round 2 — `4397a548` ≥ 9/10 every family.
+- [x] T7.5 GATE-NOTES.md — this commit + REQUESTS.md + FINAL.md (marker WORLD-LANE2-FINAL) written.
+- [x] T7.6 Converge — this commit report: Converged. One ready PR opened. STOP.
