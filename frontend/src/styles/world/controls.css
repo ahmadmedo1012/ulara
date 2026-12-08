@@ -104,7 +104,7 @@
   /* success flash: the button turns ok-green for a beat */
   .btn[data-success='true'] {
     background: var(--w-ok) !important;
-    color: #fff !important;
+    color: var(--w-surface) !important;
     border-color: var(--w-ok) !important;
   }
 
@@ -129,7 +129,7 @@
     --_w-btn-fg: var(--w-ink);
     --_w-btn-press: var(--w-press-accent);
   }
-  .btn.gold { --_w-btn-bg: var(--w-amber-deep); --_w-btn-fg: #fff; }
+  .btn.gold { --_w-btn-bg: var(--w-amber-deep); --_w-btn-fg: var(--w-surface); }
   /* outline = ink ring, transparent body */
   .btn.outline {
     --_w-btn-bg: transparent;
@@ -139,20 +139,20 @@
   }
   /* ghost = quietest, hairline only on hover */
   .btn.ghost {
-    --_w-btn-press: inset 0 -4px 0 rgb(30 26 60 / 0.05), 0 0 0 1px var(--w-line);
+    --_w-btn-press: inset 0 -4px 0 color-mix(in srgb, var(--w-ink) 5%, transparent), 0 0 0 1px var(--w-line);
     background: transparent;
   }
   .btn.ghost.danger { color: var(--w-danger); }
   /* danger / success fills */
   .btn.danger {
     --_w-btn-bg: var(--w-danger);
-    --_w-btn-fg: #fff;
-    --_w-btn-press: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -3px 0 rgb(0 0 0 / 0.35), 0 0 0 1px var(--w-danger), 0 14px 24px -14px rgb(194 58 58 / 0.5);
+    --_w-btn-fg: var(--w-surface);
+    --_w-btn-press: inset 0 1px 0 color-mix(in srgb, white 20%, transparent), inset 0 -3px 0 color-mix(in srgb, black 35%, transparent), 0 0 0 1px var(--w-danger), 0 14px 24px -14px color-mix(in srgb, var(--w-danger) 50%, transparent);
   }
   .btn.success {
     --_w-btn-bg: var(--w-ok);
-    --_w-btn-fg: #fff;
-    --_w-btn-press: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -3px 0 rgb(0 0 0 / 0.3), 0 0 0 1px var(--w-ok), 0 14px 24px -14px rgb(31 143 95 / 0.5);
+    --_w-btn-fg: var(--w-surface);
+    --_w-btn-press: inset 0 1px 0 color-mix(in srgb, white 20%, transparent), inset 0 -3px 0 color-mix(in srgb, black 30%, transparent), 0 0 0 1px var(--w-ok), 0 14px 24px -14px color-mix(in srgb, var(--w-ok) 50%, transparent);
   }
 
   /* icon button: square-ish pill */
@@ -210,7 +210,7 @@
     background: var(--w-surface);
     border: 1px solid var(--w-line-strong);
     border-radius: var(--w-r-md);
-    box-shadow: inset 0 -3px 0 rgb(30 26 60 / 0.05);
+    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--w-ink) 5%, transparent);
     transition:
       border-color var(--w-dur-fast) var(--w-ease-out),
       box-shadow var(--w-dur-fast) var(--w-ease-out),
@@ -329,7 +329,7 @@
     background: var(--w-surface);
     border: none;
     border-radius: var(--w-r-pill);
-    box-shadow: inset 0 -3px 0 rgb(30 26 60 / 0.06), 0 0 0 1px var(--w-line-strong);
+    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--w-ink) 6%, transparent), 0 0 0 1px var(--w-line-strong);
     cursor: pointer;
     transition:
       box-shadow var(--w-dur-fast) var(--w-ease-out),
@@ -337,12 +337,12 @@
       color var(--w-dur-fast) var(--w-ease-out),
       transform var(--w-dur-fast) var(--w-ease-out);
   }
-  .chip:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 0 0 1px var(--w-line-strong); }
+  .chip:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 color-mix(in srgb, black 20%, transparent), 0 0 0 1px var(--w-line-strong); }
   .chip.on,
   .chip[aria-pressed='true'] {
     background: var(--w-ink);
     color: var(--w-paper);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -2px 0 rgb(0 0 0 / 0.4), 0 0 0 1px var(--w-ink);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, white 12%, transparent), inset 0 -2px 0 color-mix(in srgb, black 40%, transparent), 0 0 0 1px var(--w-ink);
   }
   .chip:disabled { opacity: 0.45; cursor: not-allowed; }
 

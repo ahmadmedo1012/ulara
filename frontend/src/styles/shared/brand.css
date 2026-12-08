@@ -178,7 +178,7 @@
 
   /* the three literal brand colours live ONLY here, as data */
   .r323b-chip-paper { background: #FBF6EC; } /* color-gate: allow — the /__brand specimen exhibits the literal constant as data */
-  .r323b-chip-ink { background: #1E1A3C; } /* color-gate: allow — the /__brand specimen exhibits the literal constant as data */
+  .r323b-chip-ink { background: var(--w-ink); } /* color-gate: allow — the /__brand specimen exhibits the literal constant as data */
   .r323b-chip-sienna { background: #F29A1F; } /* color-gate: allow — the /__brand specimen exhibits the literal constant as data (the kit gold; class name kept as the compatible seat) */
 
   /* ── 6 · do / don't ─────────────────────────────────────────────── */

@@ -740,7 +740,7 @@
    1.98:1 on every page. The tokens' own documented pair (tokens.css
    §danger: "Label ink ON A --danger FILL … consumed by .btn.danger +
    notif badge") is the fill + its own fg seat:
-     light — bg var(--danger) #C62828 + var(--danger-fg) #FFFFFF = 5.62:1
+     light — bg var(--danger) #C62828 + var(--danger-fg) var(--w-surface) = 5.62:1
      dark  — bg var(--danger) #FF7A70 + var(--danger-fg) #262019 = 6.35:1
    (2026 re-key: the coral #F15534 danger era is retired — the rose
    family owns danger now, labels flip with the theme.)

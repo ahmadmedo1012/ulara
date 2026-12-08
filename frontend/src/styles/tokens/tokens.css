@@ -26,7 +26,7 @@
      use); TEXT routes through the darkened AA ink #A33312 (5.06:1).
      R313 SUPERSEDES the r305 "never white on orange" rule: the
      reference ships WHITE labels on #C43E16 fills (measured, every
-     button recipe) — --accent-fg is #FFFFFF on light with the AA
+     button recipe) — --accent-fg is var(--w-surface) on light with the AA
      exception noted at its seat (small Arabic accent labels get
      weight ≥600 + size ≥14px where feasible; dark keeps the warmer
      5.64:1 ink on its luminous ember). Coral #A8522F is the warm
@@ -559,7 +559,7 @@
        --warm-ink keeps the danger-fill + dark-theme seats where it
        measures stronger. */
     --black:     #000000;
-    --white:     #FFFFFF;
+    --white:     var(--w-surface);
     --warm-ink:  #111111;
   }
 
@@ -986,9 +986,9 @@
 
     /* Night scrims go pure black, a touch heavier so the same UI feels
        equally "closed" against luminous dark surfaces. */
-    --overlay-veil:      rgb(0 0 0 / 0.62);
-    --overlay-veil-deep: rgb(0 0 0 / 0.65);
-    --overlay-veil-max:  rgb(0 0 0 / 0.66);
+    --overlay-veil:      color-mix(in srgb, black 62%, transparent);
+    --overlay-veil-deep: color-mix(in srgb, black 65%, transparent);
+    --overlay-veil-max:  color-mix(in srgb, black 66%, transparent);
 
     --sidebar-bg:        var(--neutral-50);
     --sidebar-rule:      var(--border-strong); /* R313 (5-f deferral): structural seam rides the strong hairline #B3B3AF (the reference grammar) */
@@ -1153,7 +1153,7 @@
     --ill-hue-6: var(--chart-6);   /* the series amber, one home */
     --ill-stroke: var(--neutral-700);
     --ill-paper: var(--neutral-100);
-    --ill-shadow: rgba(0,0,0,0.30);
+    --ill-shadow: color-mix(in srgb, black 30%, transparent);
   }
 
   /* (── 4. Illustration palette: the Light/Dark :root[data-theme] blocks
@@ -1163,35 +1163,35 @@
   /* ─── 5. prefers-contrast: more — Light ───────────────────────────── */
   @media (prefers-contrast: more) {
     :root[data-theme="light"] {
-      --elev-1: 0 0 0 1px rgba(0,0,0,0.32);
-      --elev-2: 0 0 0 1.5px rgba(0,0,0,0.40);
-      --elev-3: 0 0 0 2px rgba(0,0,0,0.48);
-      --elev-4: 0 0 0 2.5px rgba(0,0,0,0.56);
-      --elev-5: 0 0 0 3px rgba(0,0,0,0.64);
+      --elev-1: 0 0 0 1px color-mix(in srgb, black 32%, transparent);
+      --elev-2: 0 0 0 1.5px color-mix(in srgb, black 40%, transparent);
+      --elev-3: 0 0 0 2px color-mix(in srgb, black 48%, transparent);
+      --elev-4: 0 0 0 2.5px color-mix(in srgb, black 56%, transparent);
+      --elev-5: 0 0 0 3px color-mix(in srgb, black 64%, transparent);
       --glass-bg: var(--surface);
-      --glass-border: rgba(0,0,0,0.32);
+      --glass-border: color-mix(in srgb, black 32%, transparent);
       --ill-shadow: transparent;
       /* 012 theme-tokens contract §8 — border strengthening. */
-      --surface-border:  rgba(0,0,0,0.32);
-      --surface-divider: rgba(0,0,0,0.20);
-      --border:        rgba(0,0,0,0.42);
-      --border-strong: rgba(0,0,0,0.60);
-      --rule:          rgba(0,0,0,0.42);
+      --surface-border:  color-mix(in srgb, black 32%, transparent);
+      --surface-divider: color-mix(in srgb, black 20%, transparent);
+      --border:        color-mix(in srgb, black 42%, transparent);
+      --border-strong: color-mix(in srgb, black 60%, transparent);
+      --rule:          color-mix(in srgb, black 42%, transparent);
     }
     :root[data-theme="dark"] {
-      --elev-1: 0 0 0 1px rgba(255,255,255,0.36);
-      --elev-2: 0 0 0 1.5px rgba(255,255,255,0.44);
-      --elev-3: 0 0 0 2px rgba(255,255,255,0.52);
-      --elev-4: 0 0 0 2.5px rgba(255,255,255,0.60);
-      --elev-5: 0 0 0 3px rgba(255,255,255,0.68);
+      --elev-1: 0 0 0 1px color-mix(in srgb, white 36%, transparent);
+      --elev-2: 0 0 0 1.5px color-mix(in srgb, white 44%, transparent);
+      --elev-3: 0 0 0 2px color-mix(in srgb, white 52%, transparent);
+      --elev-4: 0 0 0 2.5px color-mix(in srgb, white 60%, transparent);
+      --elev-5: 0 0 0 3px color-mix(in srgb, white 68%, transparent);
       --glass-bg: var(--surface);
-      --glass-border: rgba(255,255,255,0.36);
+      --glass-border: color-mix(in srgb, white 36%, transparent);
       --ill-shadow: transparent;
-      --surface-border:  rgba(255,255,255,0.36);
-      --surface-divider: rgba(255,255,255,0.24);
-      --border:        rgba(255,255,255,0.48);
-      --border-strong: rgba(255,255,255,0.64);
-      --rule:          rgba(255,255,255,0.48);
+      --surface-border:  color-mix(in srgb, white 36%, transparent);
+      --surface-divider: color-mix(in srgb, white 24%, transparent);
+      --border:        color-mix(in srgb, white 48%, transparent);
+      --border-strong: color-mix(in srgb, white 64%, transparent);
+      --rule:          color-mix(in srgb, white 48%, transparent);
     }
 
     /* 012 illustration-system family rule: under prefers-contrast: more
@@ -1273,7 +1273,7 @@
          synced to the live light ramp 2026: they had drifted to the
          r313-era #F0F0E6/#EFEFE4 while the ramp moved to
          #EFEBDF/#EDE9DC; print-from-dark now matches print-from-light) */
-      --neutral-0:   #FFFFFF;
+      --neutral-0:   var(--w-surface);
       --neutral-50:  #F3F1E9;
       --neutral-100: #EAE6DA;
       --neutral-150: #E3DED0;
@@ -1310,13 +1310,13 @@
       --c-grey-bg:      #EDE9E0;  --c-grey-ink:     #5E5649;  --c-grey-deep:     #2A2420;
       --c-royal-bg:     #DDEDF8;  --c-royal-ink:    #135D94;  --c-royal-deep:    #0C3F66;
       --primary:        #C82924;
-      --primary-fg:     #FFFFFF;
+      --primary-fg:     var(--w-surface);
       /* literals the dark block hardcodes (not chained to neutrals) */
       --text-muted:     #6A6157;
       --text-faint:     #68604F;
-      --text-on-accent: #FFFFFF;
+      --text-on-accent: var(--w-surface);
       --accent-hover:   #A8221E;
-      --accent-fg:      #FFFFFF;
+      --accent-fg:      var(--w-surface);
       /* print rides the crimson seat */
       --accent:          #C82924;
       --accent-strong:   #8F1D19;
@@ -1335,7 +1335,7 @@
       --danger-ink:  #8A1B15;   /* 7.12:1 on paper — the AAA text tier */
       --info-ink:    var(--c-sky-deep);
       --gold-ink:    #7A5600;
-      --danger-fg:   #FFFFFF;
+      --danger-fg:   var(--w-surface);
     }
   }
 }

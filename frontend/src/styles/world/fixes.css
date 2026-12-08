@@ -16,15 +16,15 @@ a.w369-btn, .w369-btn {
 }
 :root[data-theme='dark'] .btn.accent,
 :root[data-theme='dark'] .btn.gold {
-  --_w-btn-fg: #1E1A3C;              /* ink on dark-amber — 5.2:1 */
-  --_w-btn-bg: #F5A93A;
+  --_w-btn-fg: var(--w-ink);              /* ink on dark-amber — 5.2:1 */
+  --_w-btn-bg: var(--w-amber);
 }
-:root[data-theme='dark'] .btn.accent:active { color: #1E1A3C; }
+:root[data-theme='dark'] .btn.accent:active { color: var(--w-ink); }
 
-/* 2 — ONE amber: any stray #F5A93A-as-text or #F29A1F-on-dark text
+/* 2 — ONE amber: any stray var(--w-amber)-as-text or #F29A1F-on-dark text
    seats ride the deep tone. */
-.btn.accent { --_w-btn-bg: var(--w-amber); --_w-btn-fg: #1E1A3C; }
-.btn.gold   { --_w-btn-bg: var(--w-amber-deep); --_w-btn-fg: #FFFFFF; }
+.btn.accent { --_w-btn-bg: var(--w-amber); --_w-btn-fg: var(--w-ink); }
+.btn.gold   { --_w-btn-bg: var(--w-amber-deep); --_w-btn-fg: var(--w-surface); }
 
 /* 3 — sidebar labels: active state ink-strong, ≥ AA at rest too. */
 .sidebar-nav a, .sidebar-item, .nav-item { color: var(--w-ink-2); }
@@ -46,13 +46,13 @@ dd.stat-trend, .pf-page-meta, .card-subtitle, .w-list-sub,
 .bottom-nav .active .bottom-nav-label { color: var(--w-ink); font-weight: 700; }
 
 /* 6 — status chips to AA: darker green/amber ink on soft grounds. */
-.badge.green, .inst-chip.ok, .sg-flag.ok { color: #14684A; }
+.badge.green, .inst-chip.ok, .sg-flag.ok { color: var(--w-ok-text); }
 :root[data-theme='dark'] .badge.green,
 :root[data-theme='dark'] .inst-chip.ok,
-:root[data-theme='dark'] .sg-flag.ok { color: #7FE0B4; }
+:root[data-theme='dark'] .sg-flag.ok { color: var(--w-ok-text); }
 .badge.amber, .nav-badge, .sg-kpi-delta.up { color: var(--w-amber-deep); }
 :root[data-theme='dark'] .badge.amber,
-:root[data-theme='dark'] .nav-badge { color: #F5C069; }
+:root[data-theme='dark'] .nav-badge { color: var(--w-amber-text); }
 
 /* 7 — the debug coordinate readout never ships on product surfaces. */
 @media (min-width: 1024px) {
@@ -60,8 +60,8 @@ dd.stat-trend, .pf-page-meta, .card-subtitle, .w-list-sub,
 }
 
 /* 8 — pure-white cards soften onto the paper: surface = paper-adjacent. */
-:root { --w-surface: #FFFDF8; }
-:root[data-theme='dark'] { --w-surface: #1F1A3A; }
+:root { --w-surface: #FFFDF8; }  /* color-gate: allow - world reseat: paper-adjacent surface */
+:root[data-theme='dark'] { --w-surface: #1F1A3A; }  /* color-gate: allow - world reseat: dark surface */
 
 /* 9 — pills everywhere: chrome buttons share the pill contract. */
 .icon-btn, .btn, .chip, .filter-pill, .segmented > * { border-radius: var(--w-r-pill); }

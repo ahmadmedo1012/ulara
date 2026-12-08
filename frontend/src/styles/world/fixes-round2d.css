@@ -4,16 +4,16 @@
    defect); its NotFoundPage shell is lane 2's surface. What lane 1
    owns here:
    · .nav-badge.brand/.gold (amber-deep on amber-soft 3.49) → #7A4304
-   · .status-text (amber-deep 3.88 on paper) → #8A4E05
+   · .status-text (amber-deep 3.88 on paper) → var(--w-amber-text)
    · .owner-live-meta-cell + .font-mono bdi + .pf-stat-hint
      (ink-3 4.26 near-misses) → ink-2 mix 5.4                              */
 
-.nav-badge.brand, .nav-badge.gold { color: #7A4304 !important; }
+.nav-badge.brand, .nav-badge.gold { color: #7A4304 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
 :root[data-theme='dark'] .nav-badge.brand,
-:root[data-theme='dark'] .nav-badge.gold { color: #F5C069 !important; }
+:root[data-theme='dark'] .nav-badge.gold { color: var(--w-amber-text) !important; }
 
-.status-text { color: #8A4E05 !important; }
-:root[data-theme='dark'] .status-text { color: #F5C069 !important; }
+.status-text { color: var(--w-amber-text) !important; }
+:root[data-theme='dark'] .status-text { color: var(--w-amber-text) !important; }
 
 .owner-live-meta-cell,
 .owner-live-meta-cell .font-mono,

@@ -430,7 +430,7 @@
 
   .btn.gold {
     --_btn-bg: var(--gold-ink);
-    --_btn-fg: #FFFFFF; /* color-gate: allow — white on gold-ink #7A5600 = 6.65:1 AA (the gold fill label; gold-ink is the AA tier of the r397 engraved gold family) */
+    --_btn-fg: var(--w-surface); /* color-gate: allow — white on gold-ink #7A5600 = 6.65:1 AA (the gold fill label; gold-ink is the AA tier of the r397 engraved gold family) */
     --_btn-bd: var(--gold-ink);
     --_btn-wipe: var(--neutral-900);
     --_btn-wipe-fg: var(--neutral-50);

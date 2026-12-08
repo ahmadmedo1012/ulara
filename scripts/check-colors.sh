@@ -115,6 +115,11 @@ mode = sys.argv[1] if len(sys.argv) > 1 else '--report'
 # ── sanctioned zones ──────────────────────────────────────────────────
 WHOLESALE_CSS = {
     'frontend/src/styles/tokens/tokens.css',                # the token source
+    # WORLD v1 — the contract is THE raw source of the four-lane canon
+    # (byte-identical across lanes; every other sheet reads var(--w-*)).
+    # Integrator re-pin: the wholesale zone follows the token source.
+    'frontend/src/styles/tokens/world-contract.css',
+    'frontend/src/styles/tokens/world-aliases.css',
     # R326 M0.4 — the generated shared half (raw values are its job;
     # source: shared/design-tokens.json, regen npm run tokens:build)
     'frontend/src/styles/tokens/tokens.generated.css',

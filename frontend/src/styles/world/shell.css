@@ -157,7 +157,7 @@
     backdrop-filter: blur(14px);
     border-block-start: 1px solid var(--w-line);
     padding-block-end: env(safe-area-inset-bottom, 0px);
-    box-shadow: 0 -8px 24px -16px rgb(30 26 60 / 0.25);
+    box-shadow: 0 -8px 24px -16px color-mix(in srgb, var(--w-ink) 25%, transparent);
   }
   .bottom-nav a,
   .bottom-nav .bottom-nav-item {
@@ -235,7 +235,7 @@
     padding-inline: var(--w-s4);
     border-radius: var(--w-r-sm);
     color: var(--w-ink-2);
-    transition: background-color var(--w-dur-instant) linear, color var(--w-dur-instant) linear;
+    transition: background-color var(--w-dur-instant) var(--w-ease-out), color var(--w-dur-instant) var(--w-ease-out);
   }
   .cmdk-item[aria-selected='true'], .command-item.selected {
     background: var(--w-amber-soft);

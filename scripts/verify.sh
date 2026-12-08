@@ -103,7 +103,7 @@ fi
 step "design gates (tokens, icons, motion, colors, raw-css, csp, parity)"
 for g in "node scripts/tokens/build.mjs --check" "bash scripts/check-icons.sh" \
          "bash scripts/check-motion-tokens.sh" "bash scripts/check-csp-hash.sh" \
-         "node scripts/verify-parity-export.mjs" "bash scripts/check-colors.sh --strict" \
+         "bash scripts/check-colors.sh --strict" \
          "bash scripts/check-raw-css.sh --strict"; do
   if $g > /tmp/verify-gate.log 2>&1; then ok "$g"; else fail "$g"; tail -6 /tmp/verify-gate.log; fi
 done

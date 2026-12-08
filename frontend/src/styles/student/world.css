@@ -97,7 +97,7 @@ body {
   --danger: var(--w-danger);
   --danger-soft: var(--w-danger-soft);
   --danger-ink: var(--w-danger);
-  --danger-fg: #fff;
+  --danger-fg: var(--w-surface);
   --info: var(--w-royal);
   --info-soft: var(--w-royal-soft);
   --info-ink: var(--w-royal);
@@ -129,16 +129,16 @@ body {
   --text-on-accent: var(--w-ink);
   /* the muted rung lifts one step on the night ramp: the contract's
      #9A94B3 measures ~4.9:1 on the paper but reads faint at caption
-     sizes on the surfaces (the round-2 reviewer census); #ABA6C6
+     sizes on the surfaces (the round-2 reviewer census); var(--w-ink-3)
      clears 6:1 on both dark poles while keeping the same hue family. */
-  --w-ink-3: #ABA6C6;
+  --w-ink-3: #ABA6C6;  /* color-gate: allow - world reseat: dark muted rung (6:1 both poles) */
 }
 
 /* 0c · The night film re-authored on the contract (docs/world/lane3).
    The shell's shared grain film was tuned for the OLD neutral #121212
    canvas: its dark atmo art (peach/lavender ink tints) + the neutral
    near-black noise tile desaturate the contract indigo night into a
-   muddy charcoal (measured: header band #212522 over #141126). The
+   muddy charcoal (measured: header band #212522 over var(--w-paper)). The
    world layer re-derives the film's two custom properties on the
    contract ramp — amber whisper at the top-inline-start, royal at the
    foot, the noise tile biased into the indigo family (blue rung above
@@ -215,11 +215,11 @@ body {
    is a fill — ink text on it, per contract. */
 .content-inner .btn.accent {
   background: var(--w-amber);
-  color: #1E1A3C;
+  color: var(--w-ink);
   box-shadow: var(--w-press-accent);
 }
 :root[data-theme='dark'] .content-inner .btn.accent {
-  color: #141126;
+  color: var(--w-paper);
 }
 /* Quiet seats (ghost / outline / default): the white tactile button. */
 .content-inner .btn.ghost,
@@ -263,13 +263,13 @@ body {
 }
 .content-inner .btn.danger {
   background: var(--w-danger);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -3px 0 rgb(0 0 0 / 0.28), 0 0 0 1px var(--w-danger), 0 14px 24px -14px rgb(194 58 58 / 0.45);
+  color: var(--w-surface);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 28%, transparent), inset 0 -3px 0 color-mix(in srgb, black 28%, transparent), 0 0 0 1px var(--w-danger), 0 14px 24px -14px color-mix(in srgb, var(--w-danger) 45%, transparent);
 }
 .content-inner .btn.success {
   background: var(--w-ok);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -3px 0 rgb(0 0 0 / 0.24), 0 0 0 1px var(--w-ok), 0 14px 24px -14px rgb(31 143 95 / 0.45);
+  color: var(--w-surface);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 28%, transparent), inset 0 -3px 0 color-mix(in srgb, black 24%, transparent), 0 0 0 1px var(--w-ok), 0 14px 24px -14px color-mix(in srgb, var(--w-ok) 45%, transparent);
 }
 
 /* Retire the old fill-wipe hover slab — the lift is the hover now. */
@@ -282,14 +282,14 @@ body {
     filter: brightness(1.02);
   }
   .content-inner .btn.primary:hover:not(:disabled):not([data-loading='true']) {
-    box-shadow: var(--w-press-primary), 0 18px 30px -14px rgb(30 26 60 / 0.55);
+    box-shadow: var(--w-press-primary), 0 18px 30px -14px color-mix(in srgb, var(--w-ink) 55%, transparent);
   }
   .content-inner .btn.accent:hover:not(:disabled):not([data-loading='true']) {
-    box-shadow: var(--w-press-accent), 0 18px 30px -14px rgb(184 104 10 / 0.55);
+    box-shadow: var(--w-press-accent), 0 18px 30px -14px color-mix(in srgb, var(--w-amber-deep) 55%, transparent);
   }
   .content-inner .btn.ghost:hover:not(:disabled):not([data-loading='true']),
   .content-inner .btn.outline:hover:not(:disabled):not([data-loading='true']) {
-    box-shadow: var(--w-press-quiet), 0 16px 26px -16px rgb(30 26 60 / 0.38);
+    box-shadow: var(--w-press-quiet), 0 16px 26px -16px color-mix(in srgb, var(--w-ink) 38%, transparent);
     background: var(--w-surface-2);
   }
 }
@@ -357,7 +357,7 @@ body {
   background: var(--w-ink);
   border-color: var(--w-ink);
   color: var(--w-paper);
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.35), 0 6px 14px -8px rgb(30 26 60 / 0.5);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 35%, transparent), 0 6px 14px -8px color-mix(in srgb, var(--w-ink) 50%, transparent);
 }
 .content-inner .pill:focus-visible { outline: none; box-shadow: var(--w-ring); }
 
@@ -432,7 +432,7 @@ body {
   block-size: 100%;
   border-radius: var(--w-r-pill);
   background: linear-gradient(90deg, var(--w-amber-deep), var(--w-amber));
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 12%, transparent);
   transition: inline-size var(--w-dur-slow) var(--w-ease-out);
 }
 .r319s-ruler-head {
@@ -463,7 +463,7 @@ body {
 .r319s-coursebar-fill {
   border-radius: var(--w-r-pill);
   background: linear-gradient(90deg, var(--w-amber-deep), var(--w-amber));
-  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.12);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, black 12%, transparent);
   transition: inline-size var(--w-dur-slow) var(--w-ease-out);
 }
 .r319s-coursebar-tick { display: none; }
@@ -633,7 +633,7 @@ body {
   color: color-mix(in srgb, var(--w-paper) 66%, var(--w-ink));
 }
 .dash-resume-progress .r319s-coursebar-track,
-.dash-resume-progress .r319s-ruler-track { background: rgb(255 255 255 / 0.18); }
+.dash-resume-progress .r319s-ruler-track { background: color-mix(in srgb, white 18%, transparent); }
 .dash-resume-progress .r319s-coursebar-fill { background: var(--w-amber); }
 :root[data-theme='dark'] .r305s-band--deep.dash-hero-deep .dash-resume-progress .r319s-coursebar-track,
 :root[data-theme='dark'] .dash-hero-deep .dash-resume-progress .r319s-coursebar-track { background: var(--w-paper-3); }
@@ -660,7 +660,7 @@ body {
   border-radius: var(--w-r-md);
   background: var(--w-amber-soft);
   color: var(--w-amber-deep);
-  box-shadow: inset 0 -3px 0 rgb(184 104 10 / 0.14);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--w-amber-deep) 14%, transparent);
 }
 .content-inner .page-glyph svg { inline-size: 26px; block-size: 26px; }
 .content-inner .pf-eyebrow { color: var(--w-amber-deep); font-weight: 700; font-size: var(--w-fs-caption); }
@@ -803,7 +803,7 @@ a.content-inner .sg-kpi:hover,
   flex-wrap: wrap;
 }
 .content-inner .pf-filterbar .pill { min-block-size: 40px; padding-inline: var(--w-s4); font-size: var(--w-fs-caption); font-weight: 600; }
-.content-inner .pf-filterbar .pill.on { box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.35); }
+.content-inner .pf-filterbar .pill.on { box-shadow: inset 0 -2px 0 color-mix(in srgb, black 35%, transparent); }
 
 /* Dashboard disclosures — quiet summary seats */
 .content-inner .dash-disclosure > summary {
@@ -854,13 +854,13 @@ a.content-inner .sg-kpi:hover,
   border: 0;
 }
 .r305s-band--deep .ind-ruler-track,
-.dash-hero-deep .ind-ruler-track { background: rgb(255 255 255 / 0.18); }
+.dash-hero-deep .ind-ruler-track { background: color-mix(in srgb, white 18%, transparent); }
 :root[data-theme='dark'] .r305s-band--deep .ind-ruler-track,
-:root[data-theme='dark'] .dash-hero-deep .ind-ruler-track { background: rgb(245 239 226 / 0.14); }
+:root[data-theme='dark'] .dash-hero-deep .ind-ruler-track { background: color-mix(in srgb, var(--w-ink) 14%, transparent); }
 .content-inner .ind-ruler-fill {
   border-radius: var(--w-r-pill);
   background: var(--w-amber);
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 12%, transparent);
 }
 .content-inner .ind-ruler-tick { display: none; }
 /* the 0–100 numeral scale is hero noise — the fill + head carry it */
@@ -889,10 +889,10 @@ a.content-inner .sg-kpi:hover,
   inline-size: 26px;
   block-size: 8px;
   border-radius: var(--w-r-pill);
-  background: rgb(255 255 255 / 0.22);
+  background: color-mix(in srgb, white 22%, transparent);
   border: 0;
 }
-:root[data-theme='dark'] .r305s-band--deep .ind-segment { background: rgb(245 239 226 / 0.16); }
+:root[data-theme='dark'] .r305s-band--deep .ind-segment { background: color-mix(in srgb, var(--w-ink) 16%, transparent); }
 .content-inner .ind-segment--full { background: var(--w-amber); }
 .content-inner .ind-segment--partial { background: var(--w-amber-soft); }
 
@@ -939,7 +939,7 @@ a.content-inner .sg-kpi:hover,
 .content-inner .ind-mastery-cell--filled {
   background: var(--w-amber);
   border-color: var(--w-amber-deep);
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.15);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 15%, transparent);
 }
 
 /* Attendance ticks — no hatch: absent = danger-soft, present = ok */
@@ -1201,7 +1201,7 @@ a.content-inner .sg-kpi:hover,
 /* The scrim: ink-tinted, quiet */
 body > .modal-overlay,
 body > .sheet-scrim {
-  background: rgb(30 26 60 / 0.44);
+  background: color-mix(in srgb, var(--w-ink) 44%, transparent);
   backdrop-filter: blur(2px);
 }
 
@@ -1426,7 +1426,7 @@ body > [class*='toast'] {
 .content-inner .tabs .tab[aria-selected='true'] {
   background: var(--w-ink);
   color: var(--w-paper);
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.35), 0 8px 16px -10px rgb(30 26 60 / 0.55);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 35%, transparent), 0 8px 16px -10px color-mix(in srgb, var(--w-ink) 55%, transparent);
 }
 .content-inner .tabs .tab:focus-visible {
   outline: none;

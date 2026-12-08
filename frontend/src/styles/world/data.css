@@ -169,7 +169,7 @@
     font-size: var(--w-fs-caption);
     font-weight: 600;
     cursor: pointer;
-    box-shadow: inset 0 -3px 0 rgb(30 26 60 / 0.06), 0 0 0 1px var(--w-line-strong);
+    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--w-ink) 6%, transparent), 0 0 0 1px var(--w-line-strong);
     transition:
       box-shadow var(--w-dur-fast) var(--w-ease-out),
       background-color var(--w-dur-fast) var(--w-ease-out),
@@ -178,7 +178,7 @@
   .filter-pill.on, .filter-pill[aria-pressed='true'] {
     background: var(--w-ink);
     color: var(--w-paper);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px var(--w-ink);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, white 12%, transparent), 0 0 0 1px var(--w-ink);
   }
   .filter-pill:active { transform: translateY(1px); }
 

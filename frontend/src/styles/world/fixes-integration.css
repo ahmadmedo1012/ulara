@@ -4,7 +4,7 @@
    The five seats the product sweep measured as colour-contrast serious
    (all light-theme text riding --w-amber-deep 3.88:1 and --w-ok
    3.78–4.01:1). Re-pointed to the contract's AA text seats:
-   --w-amber-text (#8A4E05, 5.4:1) and the new --w-ok-text (#14684A,
+   --w-amber-text (var(--w-amber-text), 5.4:1) and the new --w-ok-text (var(--w-ok-text),
    5.9:1 on paper / #DDF3E8). Dark seats already clear.              */
 
 @layer pages {

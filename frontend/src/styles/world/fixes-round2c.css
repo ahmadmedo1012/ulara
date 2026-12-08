@@ -15,8 +15,8 @@
      (7.3:1). Documented exemption — no visual defect.               */
 
 /* progress tiles: the head labels sit ON the amber tile */
-.progress-head span { color: #1E1A3C !important; }
-:root[data-theme='dark'] .progress-head span { color: #1E1A3C !important; }
+.progress-head span { color: var(--w-ink) !important; }
+:root[data-theme='dark'] .progress-head span { color: var(--w-ink) !important; }
 
 /* the amber tile behind quality KPI progress rows */
 .progress-track { background: var(--w-paper-3); }

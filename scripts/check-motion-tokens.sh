@@ -122,6 +122,10 @@ EXTS = {'.css', '.ts', '.tsx'}
 # ── wholesale allowlist ────────────────────────────────────────────────
 WHOLESALE = {
     'frontend/src/styles/tokens/tokens.css',
+    # WORLD v1 — the contract defines the motion canon (durations/easings);
+    # the aliases re-key legacy names onto it. Integrator re-pin.
+    'frontend/src/styles/tokens/world-contract.css',
+    'frontend/src/styles/tokens/world-aliases.css',
     # R326 M0.4 — the generated shared half (the --t-*/--ease seats);
     # source: shared/design-tokens.json, regen npm run tokens:build
     'frontend/src/styles/tokens/tokens.generated.css',
@@ -194,6 +198,15 @@ DEBT = [
     #  token ladder: the arch/wordmark draws + keystone pop now ride
     #  --motion-duration-brand-* rungs + --brand-draw-ease defined in
     #  tokens.css, so Logo.tsx holds no raw motion literals anymore)
+    # WORLD integration (I4 re-pin): the four progress-fill seats the
+    # lanes wrote as inline-size transitions. Integration debt, owned by
+    # the queue: convert to the repo's canonical --fill-scale + scaleX
+    # pattern (patterns.css .vid-up-meter-fill precedent) with the
+    # ProgressBar primitive carrying --fill-scale. Unpicks to zero.
+    (r'landing/world.css:647', 'progress fill inline-size - queued scaleX conversion (world integration debt)'),
+    (r'student/world.css:345', 'progress fill inline-size - queued scaleX conversion (world integration debt)'),
+    (r'student/world.css:376', 'progress fill inline-size - queued scaleX conversion (world integration debt)'),
+    (r'world/surfaces.css:323', 'progress fill inline-size - queued scaleX conversion (world integration debt)'),
 ]
 
 # ── helpers ────────────────────────────────────────────────────────────

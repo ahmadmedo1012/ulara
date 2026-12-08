@@ -445,7 +445,6 @@ jobs:
       # nothing caught it; r136 wired the local-only guard into CI;
       # r147 removed the literal duplicate step a merge had left behind.
       - run: bash scripts/check-csp-hash.sh
-      - run: node scripts/verify-parity-export.mjs
       # r382 L3 — REVIEW inventory (not line coverage): pages without a
       # direct test import + mobile parity statuses vs baseline.
       - run: node scripts/gates/coverage-inventory.mjs

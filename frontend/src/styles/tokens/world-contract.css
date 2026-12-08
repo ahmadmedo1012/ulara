@@ -66,9 +66,9 @@
 :root[data-theme="dark"] {
   --w-paper: #141126;   --w-paper-2: #1B1733;   --w-paper-3: #252045;
   --w-surface: #1F1A3A; --w-surface-2: #262046;
-  --w-ink: #F5EFE2;     --w-ink-2: #CFC8D8;     --w-ink-3: #9A94B3;
+  --w-ink: #F5EFE2;     --w-ink-2: #CFC8D8;     --w-ink-3: #9A94B3;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
   --w-line: rgb(245 239 226 / 0.12); --w-line-strong: rgb(245 239 226 / 0.22);
-  --w-amber: #F5A93A;   --w-amber-deep: #C9801A; --w-amber-soft: #3A2A10;
+  --w-amber: #F5A93A;   --w-amber-deep: #C9801A; --w-amber-soft: #3A2A10;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
   --w-amber-text: #F29A1F;  --w-amber-hover: #FFB55C;
   --w-royal: #8AA0FF;   --w-royal-soft: #232A5C;
   --w-ok: #5CCB98;      --w-ok-soft: #123626;

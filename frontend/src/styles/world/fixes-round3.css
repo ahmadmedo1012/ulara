@@ -1,8 +1,8 @@
 /* ═══ Lane 1 · round-3 — fresh-eyes round-2 fixes (final pass) ══════
    1. Dark sidebar active item unreadable → ink text on surface seat.
-   2. Remaining amber-deep (#B8680A = 3.88) TEXT seats → #8A4E05 (5.4).
-   3. Status green #1F8F5F text (3.78–4.01) → #14684A light /
-      #7FE0B4 dark (both AA).
+   2. Remaining amber-deep (#B8680A = 3.88) TEXT seats → var(--w-amber-text) (5.4).
+   3. Status green #1F8F5F text (3.78–4.01) → var(--w-ok-text) light /
+      var(--w-ok-text) dark (both AA).
    4. Touch-target floor: nav tabs/checkboxes/icon tiles ≥44px.       */
 
 /* 1 — dark sidebar active: bright ink text on the raised surface */
@@ -19,20 +19,20 @@
 
 /* 2 — every remaining amber-deep text seat rides the AA tone */
 .status-text, .pf-eyebrow, .eyebrow, .w-eyebrow, .eyebrow-text,
-.section-eyebrow, .w369-band-num, .metric-change { color: #8A4E05 !important; }
+.section-eyebrow, .w369-band-num, .metric-change { color: var(--w-amber-text) !important; }
 :root[data-theme='dark'] .status-text,
 :root[data-theme='dark'] .pf-eyebrow,
 :root[data-theme='dark'] .eyebrow,
 :root[data-theme='dark'] .w-eyebrow,
 :root[data-theme='dark'] .eyebrow-text,
-:root[data-theme='dark'] .section-eyebrow { color: #F5C069 !important; }
+:root[data-theme='dark'] .section-eyebrow { color: var(--w-amber-text) !important; }
 
 /* 3 — status green text seats to AA */
-.badge.green, .sg-flag.ok, .inst-chip.ok { color: #14684A !important; }
+.badge.green, .sg-flag.ok, .inst-chip.ok { color: var(--w-ok-text) !important; }
 :root[data-theme='dark'] .badge.green,
 :root[data-theme='dark'] .sg-flag.ok,
-:root[data-theme='dark'] .inst-chip.ok { color: #7FE0B4 !important; }
-.sg-kpi-delta { color: #14684A !important; }
+:root[data-theme='dark'] .inst-chip.ok { color: var(--w-ok-text) !important; }
+.sg-kpi-delta { color: var(--w-ok-text) !important; }
 
 /* 4 — touch floor: the sub-44px controls */
 .tabs > * { min-block-size: 44px; }

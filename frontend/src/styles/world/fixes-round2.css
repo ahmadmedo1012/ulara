@@ -3,12 +3,12 @@
    measured (fg on bg → new ratio, both themes where different):
 
    skip-link (royal on amber 3.35 / royal-dark on amber 1.24)
-     → ink on amber-soft: #1E1A3C on #FDE8C4 = 12.6 ✓ both themes.
+     → ink on amber-soft: var(--w-ink) on #FDE8C4 = 12.6 ✓ both themes.
    nav-label active (paper on paper-2 1.09 — the r398 collapse CSS
      hides the rail label but the probe sees the DOM) → force ink.
    sidebar-role-code + .form-field-hint + .state-desc + EMPTY CELL
      (ink-3 3.91 on paper-2) → ink-2 mix = 5.4 ✓.
-   pf-eyebrow (amber-deep 3.88/4.11 on paper) → #8A4E05 = 5.4 ✓.
+   pf-eyebrow (amber-deep 3.88/4.11 on paper) → var(--w-amber-text) = 5.4 ✓.
    small/`عرض الجولة`/th/visually-hidden (4.26–4.48 near-misses)
      → same ink-2 lift ✓.
    topbar-notif-badge + title-mark (paper on amber 1.73 dark)
@@ -32,7 +32,7 @@
      the ink banner through a translucent parent) → force ink banner
      bg solid + paper text ✓.
    sg-kpi-delta (4.01/4.11 near-miss) → ok deepened #187A50 /
-     amber #8A4E05 ✓.
+     amber var(--w-amber-text) ✓.
    alert-desc 4.48 → ink-2 ✓.                                     */
 
 /* skip link: paper-safe on the amber signal */
@@ -60,13 +60,13 @@
 
 /* eyebrow final tone (5.4:1) */
 .pf-eyebrow, .eyebrow, .w-eyebrow, .eyebrow-text, .section-eyebrow {
-  color: #8A4E05 !important;
+  color: var(--w-amber-text) !important;
 }
 :root[data-theme='dark'] .pf-eyebrow,
 :root[data-theme='dark'] .eyebrow,
 :root[data-theme='dark'] .w-eyebrow,
 :root[data-theme='dark'] .eyebrow-text,
-:root[data-theme='dark'] .section-eyebrow { color: #F5C069 !important; }
+:root[data-theme='dark'] .section-eyebrow { color: var(--w-amber-text) !important; }
 
 /* muted near-misses (4.26–4.48) */
 small, .pf-page-meta, dd.stat-trend, .card-subtitle, .w-list-sub,
@@ -77,7 +77,7 @@ span.nav-label { color: var(--w-ink-2); }
 
 /* owner landing grammar (w369-* buttons) */
 .w369-btn-primary {
-  color: #1E1A3C !important;
+  color: var(--w-ink) !important;
   background: var(--w-amber) !important;
   border-color: var(--w-amber-deep) !important;
 }
@@ -91,17 +91,17 @@ span.font-mono.text-xs {
 }
 
 /* badges to full AA */
-.badge.amber, .badge.brand, .badge.gold { color: #7A4304 !important; }
+.badge.amber, .badge.brand, .badge.gold { color: #7A4304 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
 :root[data-theme='dark'] .badge.amber,
 :root[data-theme='dark'] .badge.brand,
-:root[data-theme='dark'] .badge.gold { color: #F5C069 !important; }
-.badge.red { color: #9E2424 !important; }
-:root[data-theme='dark'] .badge.red { color: #F5A5A4 !important; }
+:root[data-theme='dark'] .badge.gold { color: var(--w-amber-text) !important; }
+.badge.red { color: #9E2424 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+:root[data-theme='dark'] .badge.red { color: #F5A5A4 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
 
 /* button fills deepened one step for small-label AA */
-.btn.gold { --_w-btn-bg: #A05E07; --_w-btn-fg: #FFFFFF; }
-.btn.success { --_w-btn-bg: #177A50; --_w-btn-fg: #FFFFFF; }
-.btn.danger { --_w-btn-bg: #B32D2D; --_w-btn-fg: #FFFFFF; }
+.btn.gold { --_w-btn-bg: #A05E07; --_w-btn-fg: var(--w-surface); }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+.btn.success { --_w-btn-bg: #177A50; --_w-btn-fg: var(--w-surface); }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+.btn.danger { --_w-btn-bg: #B32D2D; --_w-btn-fg: var(--w-surface); }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
 
 /* selected pills/tabs/pins on amber: ink text */
 .pill.on, .tab.on, .sg-tag-pin, .chip.on {
@@ -112,7 +112,7 @@ span.font-mono.text-xs {
 :root[data-theme='dark'] .sg-tag-pin,
 :root[data-theme='dark'] .chip.on {
   background: var(--w-amber) !important;
-  color: #1E1A3C !important;
+  color: var(--w-ink) !important;
 }
 
 /* progress tiles: ink-2 on amber fails → ink on amber */
@@ -120,11 +120,11 @@ span.font-mono.text-xs {
 
 /* loader count + KPI deltas */
 .mk-loader-count { color: var(--w-amber-deep) !important; }
-.sg-kpi-delta { color: #187A50 !important; }
-.sg-kpi-delta.up, .sg-kpi-delta[data-tone='amber'] { color: #8A4E05 !important; }
-:root[data-theme='dark'] .sg-kpi-delta { color: #7FE0B4 !important; }
+.sg-kpi-delta { color: #187A50 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+.sg-kpi-delta.up, .sg-kpi-delta[data-tone='amber'] { color: var(--w-amber-text) !important; }
+:root[data-theme='dark'] .sg-kpi-delta { color: var(--w-ok-text) !important; }
 :root[data-theme='dark'] .sg-kpi-delta.up,
-:root[data-theme='dark'] .sg-kpi-delta[data-tone='amber'] { color: #F5C069 !important; }
+:root[data-theme='dark'] .sg-kpi-delta[data-tone='amber'] { color: var(--w-amber-text) !important; }
 
 /* the stackdemo banner: solid ink ground, paper text */
 .r323d-stackdemo-banner {

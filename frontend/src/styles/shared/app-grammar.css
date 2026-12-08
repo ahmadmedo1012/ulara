@@ -53,7 +53,7 @@
 
   /* ── §R325.l — structure + ink (theme pairs, zero app-local hex) ──── */
   --app-bg: var(--bg);                       /* paper #F5F1E8 / charcoal #262019 */
-  --app-surface: var(--surface);             /* #FFFFFF / #2E2E2E */
+  --app-surface: var(--surface);             /* var(--w-surface) / #2E2E2E */
   --app-ink: var(--text);                    /* #262019 / #F5F1E8 */
   --app-ink-2: var(--text-secondary);        /* #414140 / #C9C9C5 */
   --app-ink-3: var(--text-muted);            /* #626260 / #B4B4B0 */

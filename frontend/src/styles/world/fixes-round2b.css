@@ -23,7 +23,7 @@
 
 .topbar-notif-badge {
   background: var(--w-amber) !important;
-  color: #1E1A3C !important;
+  color: var(--w-ink) !important;
   font-weight: 800;
 }
 
@@ -35,7 +35,7 @@
 [class*='progress-tile'] span,
 .w-progress-tile .font-mono, .progress-tile .font-mono,
 [class*='progress-tile'] .font-mono {
-  color: #1E1A3C !important;
+  color: var(--w-ink) !important;
 }
 :root[data-theme='dark'] .w-progress-tile,
 :root[data-theme='dark'] .progress-tile,
@@ -48,11 +48,11 @@
 :root[data-theme='dark'] .w-progress-tile .font-mono,
 :root[data-theme='dark'] .progress-tile .font-mono,
 :root[data-theme='dark'] [class*='progress-tile'] .font-mono {
-  color: #1E1A3C !important;
+  color: var(--w-ink) !important;
 }
 
-.mk-loader-count { color: #7A4304 !important; }
-:root[data-theme='dark'] .mk-loader-count { color: #F5C069 !important; }
+.mk-loader-count { color: #7A4304 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+:root[data-theme='dark'] .mk-loader-count { color: var(--w-amber-text) !important; }
 
 .r323d-cell .r323d-readout,
 .r323d-cell [class*='empty'] { color: var(--w-ink-2) !important; }
@@ -63,7 +63,7 @@
 /* the owner route's landing grammar buttons */
 a.w369-btn.w369-btn-primary,
 button.w369-btn.w369-btn-primary {
-  color: #1E1A3C !important;
+  color: var(--w-ink) !important;
   background: var(--w-amber) !important;
 }
 a.w369-btn.w369-btn-ghost,
