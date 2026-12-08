@@ -35,6 +35,7 @@ import {
   withSharedTransition,
 } from '../lib/life/shared';
 import { LifeHeading } from '../components/motion/LifeHeading';
+import { SpringCurve } from '../components/charts/SpringCurve';
 import { Button } from '../components/primitives';
 import { formatInt, formatPct1 } from '../utils/numbers';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -91,28 +92,16 @@ function SpringLane({
     void springTo(el, [{ transform: 'translateX(0px)' }, { transform: `translateX(${travel}px)` }], spec.name);
   }, [runId, spec.name]);
 
-  // Curve drawn from the actual linear() points — the reviewer sees the
-  // real physics, not an approximation.
-  const W = 280;
-  const H = 96;
-  const pad = 10;
-  const maxV = Math.max(1, ...points) * 1.04;
-  const path = points.map((v, i) => {
-    const x = (i / Math.max(1, points.length - 1)) * (W - 2 * pad) + pad;
-    const y = H - pad - (v / maxV) * (H - 2 * pad);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-
   return (
     <div className="ll-card ll-lane">
       <h3>‏{spec.name} · k={spec.k} c={spec.c}</h3>
       <span className="ll-chip">تخطّي {spec.overshoot} · {spec.note}</span>
-      <svg className="ll-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`منحنى النابض ${spec.name}`}>
-        <line x1={pad} y1={H - pad - ((1 / maxV) * (H - 2 * pad))} x2={W - pad} y2={H - pad - ((1 / maxV) * (H - 2 * pad))} stroke="currentColor" strokeOpacity="0.18" strokeDasharray="4 4" />
-        {path.length > 1 && (
-          <polyline points={path.join(' ')} fill="none" stroke="var(--w-amber, #F29A1F)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        )}
-      </svg>
+      {/* The curve is drawn from the actual linear() points — the reviewer
+          sees the real physics, not an approximation. It renders as
+          chart-class media (components/charts) — the icon gate keeps
+          inline vector markup in pages as iconography, and a data curve
+          is not iconography. */}
+      <SpringCurve className="ll-curve" points={points} label={`منحنى النابض ${spec.name}`} />
       <div className="ll-track" dir="ltr">
         <div className="ll-ball" ref={ballRef} />
       </div>

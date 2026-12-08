@@ -35,11 +35,22 @@
   max-inline-size: 100%;
   font-size: clamp(11px, 0.9vw, 13px);
 }
-.auth-demo-row { min-inline-size: 0; }
+.auth-demo-row {
+  min-inline-size: 0;
+  /* the demo credentials table rows enter once, staggered (delays below) */
+  animation: w2-auth-rise var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+}
 .auth-demo-row-job { font-size: 13px; }
 
 /* the world touch/legibility layer */
-.auth-input { border-radius: var(--w-r-md); }
+.auth-input {
+  border-radius: var(--w-r-md);
+  /* the lane-2 life seat: the ring blooms on focus (spring), border stays
+     on the world fast rung — one rule, no duplicate selector */
+  transition:
+    box-shadow var(--life-spring-snappy-dur) var(--life-spring-snappy),
+    border-color var(--w-dur-fast) var(--w-ease-out);
+}
 .auth-input:focus-visible {
   outline: none;
   border-color: var(--w-royal);
@@ -47,7 +58,11 @@
 }
 .auth-input-wrap.has-toggle .auth-input { padding-inline-end: 56px; }
 .auth-input-wrap.has-toggle .auth-input-toggle { inset-inline-end: 6px; }
-.auth-field-error { color: var(--w-danger); }
+.auth-field-error {
+  color: var(--w-danger);
+  /* invalid fields get ONE gentle nudge; the message rises in beneath */
+  animation: w2-auth-rise var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
 .auth-form-title { line-height: 1.5; }
 
 /* the illustrated side panel (desktop only) */
@@ -138,12 +153,6 @@
   to { transform: translate(calc(var(--life-ambient-amplitude) * 0.25), calc(var(--life-ambient-amplitude) * -0.5)) rotate(1.4deg); }
 }
 
-/* response: the input ring blooms on focus; the label wakes with it */
-.auth-input {
-  transition:
-    box-shadow var(--life-spring-snappy-dur) var(--life-spring-snappy),
-    border-color var(--w-dur-fast) var(--w-ease-out);
-}
 .auth-cell:focus-within .form-label { color: var(--w2-ink); }
 
 /* the password toggle answers with snappy press physics */
@@ -160,9 +169,6 @@
   30% { transform: translateX(3px); }
   70% { transform: translateX(-2px); }
 }
-.auth-field-error {
-  animation: w2-auth-rise var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
-}
 @keyframes w2-auth-rise {
   from { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)); }
   to { opacity: 1; transform: none; }
@@ -171,10 +177,6 @@
   animation: w2-auth-rise var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
 }
 
-/* the demo credentials table rows enter once, staggered */
-.auth-demo-row {
-  animation: w2-auth-rise var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
-}
 .auth-demo-group .auth-demo-row:nth-child(2) { animation-delay: calc(1 * var(--life-stagger, 48ms)); }
 .auth-demo-group .auth-demo-row:nth-child(3) { animation-delay: calc(2 * var(--life-stagger, 48ms)); }
 .auth-demo-group .auth-demo-row:nth-child(4) { animation-delay: calc(3 * var(--life-stagger, 48ms)); }

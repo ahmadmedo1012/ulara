@@ -102,7 +102,8 @@ fi
 # 4. design gates (all dependency-free, same as CI's design-gates job)
 step "design gates (tokens, icons, motion, colors, raw-css, csp, parity)"
 for g in "node scripts/tokens/build.mjs --check" "bash scripts/check-icons.sh" \
-         "bash scripts/check-motion-tokens.sh" "bash scripts/check-csp-hash.sh" \
+         "bash scripts/check-motion-tokens.sh" "node scripts/check-life.mjs" \
+         "bash scripts/check-csp-hash.sh" \
          "bash scripts/check-colors.sh --strict" \
          "bash scripts/check-raw-css.sh --strict"; do
   if $g > /tmp/verify-gate.log 2>&1; then ok "$g"; else fail "$g"; tail -6 /tmp/verify-gate.log; fi

@@ -142,7 +142,8 @@ export function ambientLoop(el: Element, frame: (t: number) => void): () => void
   };
   const io = new IntersectionObserver(([e]) => {
     on = !!e?.isIntersecting;
-    on ? start() : stop();
+    if (on) start();
+    else stop();
   });
   const vis = () => (document.hidden ? stop() : start());
   io.observe(el);

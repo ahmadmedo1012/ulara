@@ -106,11 +106,9 @@
 
 .w2-window { --demo-loop: 9s; }
 
-/* tab hand-off: the arriving screen rises with snappy (continuity:
-   the thing that changed is the thing that moves) */
-.w2-window-body > .w2-scr {
-  animation: w2-view-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
-}
+/* tab hand-off keyframes: the arriving screen's blocks rise with snappy
+   (continuity: the thing that changed is the thing that moves). The
+   screen shell itself is held by the later hand-off rule below. */
 @keyframes w2-view-in {
   from { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)); }
   to { opacity: 1; transform: translateY(0); }
@@ -382,6 +380,7 @@
 .w2-flow-host { display: flex; justify-content: center; padding-block: var(--w-s2); }
 .w2-flow { display: flex; flex-direction: column; align-items: center; gap: var(--w-s3); }
 .w2-flow-phone {
+  --flow-loop: 13s;
   position: relative;
   inline-size: 224px;
   block-size: 400px;
@@ -403,7 +402,6 @@
   transform: translateY(var(--life-rise-sm, 6px));
 }
 .w2-flow-phone[data-life-on='true'] .w2-flow-screen { animation: w2-flow var(--flow-loop) var(--w-ease-in-out) infinite; }
-.w2-flow-phone { --flow-loop: 13s; }
 .w2-flow-phone[data-life-on='true'] .w2-flow-screen[data-beat='dashboard'] { animation-delay: 0s; }
 .w2-flow-phone[data-life-on='true'] .w2-flow-screen[data-beat='course'] { animation-delay: 6s; }
 @keyframes w2-flow {
@@ -512,12 +510,14 @@
     opacity: 1;
     transform: none;
   }
-  .w2-flow-screen[data-beat='course'],
-  .w2-flow-toast,
-  .w2-motion-blob,
-  .w2-motion-arc,
-  .w2-flow-progress i {
-    animation: none !important;
+  /* specificity-matched (not !important): each selector keeps its animating
+     rule's compound shape, and this block sits later in the sheet */
+  .w2-motion-stage[data-life-on='true'] .w2-motion-blob,
+  .w2-motion-stage[data-life-on='true'] .w2-motion-arc,
+  .w2-flow-phone[data-life-on='true'] .w2-flow-screen[data-beat='course'],
+  .w2-flow-phone[data-life-on='true'] .w2-flow-toast,
+  .w2-flow-phone[data-life-on='true'] .w2-flow-progress i {
+    animation: none;
   }
 }
 
@@ -566,8 +566,8 @@
   background-image: radial-gradient(var(--w-amber) 1.6px, transparent 1.7px);
   background-size: 12px 12px;
   background-position: center;
-  mask-image: radial-gradient(120px circle at var(--mx, 50%) var(--my, 42%), #000 0 40%, transparent 72%);
-  -webkit-mask-image: radial-gradient(120px circle at var(--mx, 50%) var(--my, 42%), #000 0 40%, transparent 72%);
+  mask-image: radial-gradient(120px circle at var(--mx, 50%) var(--my, 42%), var(--w-ink) 0 40%, transparent 72%);
+  -webkit-mask-image: radial-gradient(120px circle at var(--mx, 50%) var(--my, 42%), var(--w-ink) 0 40%, transparent 72%);
 }
 
 /* the drifting divider */
@@ -616,8 +616,8 @@
    to orphan digits at the frame edge — the fade bottoms out at 45%
    alpha so a row being read at the scroll end dims, never disappears */
 .w2-window-body {
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), rgba(0, 0, 0, 0.45));
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), rgba(0, 0, 0, 0.45));
+  mask-image: linear-gradient(to bottom, var(--w-ink) calc(100% - 22px), color-mix(in srgb, var(--w-ink) 45%, transparent));
+  -webkit-mask-image: linear-gradient(to bottom, var(--w-ink) calc(100% - 22px), color-mix(in srgb, var(--w-ink) 45%, transparent));
 }
 
 /* tab hand-off v2: the screen shell never goes empty — the panel

@@ -45,7 +45,7 @@ import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { AR_DAYS, timeOf, useNumerals } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
-import { fadeIn, useStaggerEntrance, pressFeedback } from "@/motion";
+import { useStaggerEntrance, pressFeedback } from "@/motion";
 import { countAr } from "@/features/student/more";
 import {
   PushFrame,
@@ -240,10 +240,13 @@ export default function CalendarScreen() {
         <ErrorState message={humanizeError(dash.error)} onRetry={() => dash.refetch()} />
       ) : (
         <>
-          {/* Month navigation — RTL: السابق sits on the right. */}
+          {/* Month navigation — RTL: السابق sits on the right. The month swap
+              re-keys this block, so it re-enters through the SAME gated
+              contract builder as the legend (fadeIn() was the one ungated
+              preset in the lane — reduce-motion users got motion). */}
           <Animated.View
             key={`${view.y}-${view.m}`}
-            entering={fadeIn()}
+            entering={entering(0)}
             style={{ gap: sp[8] }}
           >
           <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>

@@ -454,11 +454,6 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-windows, .w2-institutions, .w2-faq { background: var(--w2-ground-2); }
 .w2-pillars, .w2-principles { background: var(--w2-ground); }
 .w2-journey { background: var(--w2-ground-3); }
-.w2-footer {
-  border-start-start-radius: var(--w-r-xl);
-  border-start-end-radius: var(--w-r-xl);
-  margin-block-start: calc(-1 * var(--w-s5));
-}
 
 /* the seam ornament: ONE entry rule — every sheet boundary carries the
    same flat-shape cluster crossing the seam (aria-hidden decoration) */
@@ -482,10 +477,6 @@ html:has(.w2-root) { font-size: 16px; }
   padding-inline: clamp(var(--w-s4), 5vw, var(--w-s8));
 }
 .w2-window > .w2-window-frame { display: contents; }
-
-.w2-window {
-  /* the frame itself is the card */
-}
 .w2-window-chrome {
   display: flex;
   align-items: center;
@@ -660,13 +651,13 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-row--task .w2-row-main { flex: 1 1 60%; }
 .w2-row--task .w2-chip { margin-inline-start: 0; align-self: center; }
 
-.w2-progress {
+.w2-window .w2-progress {
   block-size: 12px;
   border-radius: var(--w-r-pill);
   background: var(--w2-ground-2);
   overflow: hidden;
 }
-.w2-progress i {
+.w2-window .w2-progress i {
   display: block;
   block-size: 100%;
   inline-size: 100%;
@@ -1026,6 +1017,9 @@ html:has(.w2-root) { font-size: 16px; }
 /* ── 11 · footer ───────────────────────────────────────────────── */
 
 .w2-footer {
+  border-start-start-radius: var(--w-r-xl);
+  border-start-end-radius: var(--w-r-xl);
+  margin-block-start: calc(-1 * var(--w-s5));
   background: var(--w2-ink);
   color: var(--w-paper);
   padding: var(--w-s7) clamp(var(--w-s4), 5vw, var(--w-s8)) calc(var(--w-s5) + 64px);

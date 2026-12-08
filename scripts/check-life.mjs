@@ -24,8 +24,12 @@
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+// fileURLToPath, not `.pathname`: the repo path can hold non-ASCII
+// characters (this checkout lives under an Arabic folder name) and a URL
+// pathname percent-encodes them, so readdir would ENOENT.
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SRC = join(ROOT, 'frontend', 'src');
 
 const WHOLESALE = new Set([

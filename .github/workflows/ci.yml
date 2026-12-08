@@ -440,6 +440,10 @@ jobs:
       - run: bash scripts/check-icons.sh
       - run: bash scripts/brand/logo-gate.sh
       - run: bash scripts/check-motion-tokens.sh
+      # r402 LIFE round: the life doctrine gate (ambient band 9–26s,
+      # WAAPI easing must be a token, RM twins on life sheets, ambient
+      # census). Dependency-free; added with the life lanes' merge.
+      - run: node scripts/check-life.mjs
       # CSP pin drift guard (dependency-free): r133 changed the inline
       # theme-bootstrap script without refreshing its sha256 pin and
       # nothing caught it; r136 wired the local-only guard into CI;
