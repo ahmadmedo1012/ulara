@@ -41,6 +41,14 @@ import './styles/fonts.css';
 // seats compose on top and its reduced-motion kill wins by import order.
 import './styles/tokens/tokens.generated.css';
 import './styles/tokens/tokens.css';
+// WORLD LANE 1 · P1-a — the world contract + the alias re-key. The
+// contract is the canon (all four lanes ship it byte-identical);
+// world-aliases re-points every legacy token name onto the contract
+// poles so the whole app — including lanes 2/3's still-unmerged CSS —
+// recolours the moment the branches land. Unlayered on purpose:
+// unlayered beats every @layer, so it overrides both token sheets.
+import './styles/tokens/world-contract.css';
+import './styles/tokens/world-aliases.css';
 import './styles/motion.css';
 import './styles/base.css';
 import './styles/components.css';
