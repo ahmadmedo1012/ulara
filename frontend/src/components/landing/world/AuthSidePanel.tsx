@@ -1,0 +1,36 @@
+/**
+ * AuthSidePanel — the illustrated side panel for the guest auth surfaces
+ * (desktop only; hidden below 1024 px).
+ *
+ * The world shape grammar (arc, blob, dots, ribbon) with honest copy:
+ * what the account opens, what it never does. Original ULARA art.
+ * Decorative composition; the copy is real (no fake numbers).
+ */
+import { HeroArt } from './worldArt';
+
+const POINTS = [
+  { title: 'حساب واحد لكل شيء', body: 'المقررات والجداول والاختبارات والنتائج في مكان واحد.' },
+  { title: 'عربية أولًا', body: 'كل شاشة مصمّمة من اليمين إلى اليسار أصلًا.' },
+  { title: 'خصوصيتك أمانة', body: 'بياناتك داخل مؤسستك — لا إعلانات ولا تتبّع.' },
+] as const;
+
+export default function AuthSidePanel() {
+  return (
+    <aside className="w2-auth-panel" aria-hidden="true">
+      <div className="w2-auth-panel-art">
+        <HeroArt className="w2-auth-panel-svg" />
+      </div>
+      <p className="w2-auth-panel-brand">
+        أُلارا<i>.</i>
+      </p>
+      <ul className="w2-auth-panel-list">
+        {POINTS.map((p) => (
+          <li key={p.title}>
+            <b>{p.title}</b>
+            <span>{p.body}</span>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}

@@ -16,6 +16,7 @@
    lane boundaries all stay intact.
    ════════════════════════════════════════════════════════════════════ */
 @import './world.css';
+@import '../tokens/world-contract.css'; /* duplicate import: harmless per contract §3.1 */
 
 .w369 {
   /* the world palette, expressed through the house token seats the
@@ -226,6 +227,8 @@
 /* the password eye never overlaps the dots: its 44px seat sits outside
    the input's text box (padding already reserves it) */
 .w369 .auth-input { border-radius: var(--w-r-md); }
+.w369 .auth-input-wrap.has-toggle .auth-input { padding-inline-end: 56px; }
+.w369 .auth-input-wrap.has-toggle .auth-input-toggle { inset-inline-end: 6px; }
 .w369 .auth-input:focus-visible {
   outline: none;
   border-color: var(--w-royal);
@@ -250,3 +253,63 @@
   font-weight: 600;
   color: var(--w-ink);
 }
+
+
+/* ── P4 · the auth side panel — desktop split, mobile-free ─────── */
+.w369 .w2-auth-panel {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .w369 .auth-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(48px, 6vw, 96px);
+    padding-inline: clamp(24px, 4vw, 64px);
+  }
+  .w369 .w2-auth-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s5);
+    max-inline-size: 420px;
+  }
+  .w369 .w2-auth-panel-art { inline-size: 100%; }
+  .w369 .w2-auth-panel-svg { inline-size: 100%; block-size: auto; display: block; }
+  .w369 .w2-auth-panel-brand {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    color: var(--w-ink);
+  }
+  .w369 .w2-auth-panel-brand i { font-style: normal; color: var(--w-amber); }
+  .w369 .w2-auth-panel-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s4);
+  }
+  .w369 .w2-auth-panel-list li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s1);
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-lg);
+    box-shadow: var(--w-shadow-1);
+    padding: var(--w-s4) var(--w-s5);
+  }
+  .w369 .w2-auth-panel-list b { font-family: var(--font-display); font-weight: 600; color: var(--w-ink); }
+  .w369 .w2-auth-panel-list span { color: var(--w-ink-2); font-size: var(--fs-caption, 0.8125rem); line-height: 1.7; }
+}
+
+
+/* ── P7 · edge-page action rhythm — one control grammar ─────────── */
+.w369 .p369-t5 :is(.w369-btn, .nf-actions a, .err-actions a) {
+  min-block-size: 48px;
+  border-radius: var(--w-r-pill);
+}
+.w369 .nf-actions,
+.w369 .p369-t5 .nf-actions,
+.w369 .p369-t5 .cs-actions { display: flex; flex-wrap: wrap; gap: var(--w-s3); align-items: center; }

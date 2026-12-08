@@ -83,15 +83,15 @@ export function ArtStack({ fill1 = 'var(--w-shape-lilac)', fill2 = 'var(--w-shap
 export function HeroArt({ className }: { className?: string }) {
   return (
     <div className={className} aria-hidden="true">
-      <svg viewBox="0 0 520 460" width="100%" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 520 460" width="100%" fill="none" aria-hidden="true" style={{ overflow: 'visible' }}>
         {/* the ground disc */}
-        <circle cx="270" cy="230" r="190" fill="var(--w-shape-mint)" opacity="0.55" />
+        <circle cx="270" cy="218" r="182" fill="var(--w-shape-mint)" opacity="0.55" />
         {/* the sun arc, overlapping the disc edge */}
         <path d="M392 60 A150 150 0 0 0 242 210 L392 210 Z" fill="var(--w-shape-sun)" />
         {/* the ink orbit stroke */}
-        <circle cx="270" cy="230" r="150" stroke="var(--w-ink)" strokeWidth="2.5" opacity="0.5" fill="none" strokeDasharray="1 10" strokeLinecap="round" />
+        <circle cx="270" cy="218" r="150" stroke="var(--w-ink)" strokeWidth="2.5" opacity="0.5" fill="none" strokeDasharray="1 10" strokeLinecap="round" />
         {/* the peach blob — a book/page shape */}
-        <path d="M150 300c18-24 62-33 92-17 29 15 47 53 40 85-6 30-37 53-70 52-34-2-66-25-72-59-4-21 0-45 10-61Z" fill="var(--w-shape-peach)" />
+        <path d="M158 286c18-24 62-33 92-17 29 15 47 53 40 85-6 30-37 53-70 52-34-2-66-25-72-59-4-21 0-45 10-61Z" fill="var(--w-shape-peach)" />
         {/* folded ribbon — the path to graduation */}
         <path d="M120 150c34 0 34-38 68-38s34 38 68 38 34-38 68-38" stroke="var(--w-shape-lilac)" strokeWidth="14" strokeLinecap="round" fill="none" />
         <circle cx="424" cy="112" r="12" fill="var(--w-shape-ink)" />
@@ -99,12 +99,12 @@ export function HeroArt({ className }: { className?: string }) {
         <circle cx="96" cy="210" r="18" fill="var(--w-shape-sky)" />
         <circle cx="66" cy="248" r="10" fill="var(--w-shape-sun)" />
         {/* ink details: the "pen" */}
-        <rect x="330" y="330" width="56" height="12" rx="6" fill="var(--w-shape-ink)" transform="rotate(-24 330 330)" />
-        <circle cx="382" cy="316" r="7" fill="var(--w-shape-ink)" />
+        <rect x="330" y="318" width="56" height="12" rx="6" fill="var(--w-shape-ink)" transform="rotate(-24 330 318)" />
+        <circle cx="382" cy="304" r="7" fill="var(--w-shape-ink)" />
         {/* dot grid corner */}
         {Array.from({ length: 4 }).map((_, y) =>
           Array.from({ length: 5 }).map((_, x) => (
-            <circle key={`${x}-${y}`} cx={408 + x * 16} cy={330 + y * 16} r="2.2" fill="var(--w-ink)" opacity="0.35" />
+            <circle key={`${x}-${y}`} cx={408 + x * 16} cy={318 + y * 16} r="2.2" fill="var(--w-ink)" opacity="0.35" />
           )),
         )}
       </svg>
