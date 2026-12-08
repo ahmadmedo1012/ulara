@@ -28,7 +28,6 @@ import { ProgressBar } from "@/components/ui/data";
 import { AppSheet, ConfirmSheet } from "@/components/ui/sheet";
 import { EmptyState, ErrorState, LoadingScreen } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
-import { haptics } from "@/haptics";
 import { PressableScale } from "@/motion";
 import { humanizeError } from "@/lib/errors";
 import { useNetworkStatus } from "@/lib/resilience/network";
@@ -581,7 +580,6 @@ export default function ExamTakerScreen() {
   }, []);
 
   const toggleFlag = useCallback((qid: string) => {
-    haptics.selection();
     setFlaggedQids((prev) => withQid(prev, qid, !prev.has(qid)));
   }, []);
 
@@ -647,7 +645,6 @@ export default function ExamTakerScreen() {
         needsManual: Number(r.needsManual ?? 0),
         status: r.status,
       });
-      haptics.notify("success");
       toast.success("تم تسليم اختبارك.", "تمّ التسليم");
       void qc.invalidateQueries({ queryKey: ["exams"] });
       void qc.invalidateQueries({ queryKey: ["me", "results"] });
@@ -661,7 +658,6 @@ export default function ExamTakerScreen() {
         void examsQ.refetch();
         return;
       }
-      haptics.notify("error");
       setSubmitError(humanizeError(e) || "تعذَّر تسليم الاختبار — حاول مرة أخرى.");
       finishingRef.current = false;
       setSubmitting(false);
@@ -677,7 +673,6 @@ export default function ExamTakerScreen() {
   const handleExpire = useCallback(() => {
     if (autoSubmittedRef.current || finishingRef.current) return;
     autoSubmittedRef.current = true;
-    haptics.notify("warning");
     void submitAttemptRef.current();
   }, []);
 
@@ -713,7 +708,7 @@ export default function ExamTakerScreen() {
               title="انتهت مدة هذه المحاولة"
               message="انتهى وقت المحاولة دون تسليم — لا تُحتسب لها نتيجة ولا يمكن إعادتها."
             />
-            <Button label="العودة للقائمة" onPress={() => router.push("/student/online-exams" as never)} />
+            <Button haptic={false} label="العودة للقائمة" onPress={() => router.push("/student/online-exams" as never)} />
           </>
         ) : myAttempt && (myAttempt.status === "GRADED" || myAttempt.status === "SUBMITTED") ? (
           <ResultBody
@@ -747,7 +742,7 @@ export default function ExamTakerScreen() {
               title="لقد أكملت هذا الاختبار مسبقاً"
               message="لا يمكن إعادة المحاولة بعد التسليم — راجع نتيجتك من قائمة الاختبارات."
             />
-            <Button label="العودة للقائمة" onPress={() => router.push("/student/online-exams" as never)} />
+            <Button haptic={false} label="العودة للقائمة" onPress={() => router.push("/student/online-exams" as never)} />
           </>
         )}
       </Screen>
@@ -760,7 +755,7 @@ export default function ExamTakerScreen() {
       <Screen scroll>
         <StackHeader title={listedExam?.title ?? "الاختبار"} />
         <ErrorState message={startError} onRetry={() => router.push("/student/online-exams" as never)} />
-        <Button label="العودة للقائمة" kind="ghost" onPress={() => router.push("/student/online-exams" as never)} />
+        <Button haptic={false} label="العودة للقائمة" kind="ghost" onPress={() => router.push("/student/online-exams" as never)} />
       </Screen>
     );
   }
@@ -822,7 +817,6 @@ export default function ExamTakerScreen() {
           accessibilityRole="button"
           accessibilityLabel={`خريطة الأسئلة — ${latn(answeredCount)} مُجاب و${latn(flaggedQids.size)} معلَّم للمراجعة من ${latn(total)}`}
           onPress={() => {
-            haptics.selection();
             setNavPick(qIndex);
             setNavOpen(true);
           }}
@@ -1076,7 +1070,7 @@ export default function ExamTakerScreen() {
               </T>
             )}
           </View>
-          <Button label="تسليم الاختبار" kind="primary" loading={submitting} onPress={() => setConfirming(true)} />
+          <Button haptic={false} label="تسليم الاختبار" kind="primary" loading={submitting} onPress={() => setConfirming(true)} />
         </View>
         <ProgressBar ratio={total > 0 ? answeredCount / total : 0} label="تقدّم الإجابات" />
       </ScrollView>
@@ -1097,7 +1091,6 @@ export default function ExamTakerScreen() {
               disabled={navPick == null}
               onPress={() => {
                 if (navPick == null) return;
-                haptics.selection();
                 jumpTo(navPick);
               }}
             />
@@ -1142,7 +1135,6 @@ export default function ExamTakerScreen() {
                   accessibilityLabel={navCellA11y(cell)}
                   accessibilityState={{ selected: picked }}
                   onPress={() => {
-                    haptics.selection();
                     setNavPick(cell.index);
                   }}
                   style={{
@@ -1411,7 +1403,7 @@ function ResultBody({
         </View>
       )}
 
-      <Button label="العودة للقائمة" kind="primary" onPress={onBackToList} />
+      <Button haptic={false} label="العودة للقائمة" kind="primary" onPress={onBackToList} />
     </View>
   );
 }

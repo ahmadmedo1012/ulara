@@ -71,7 +71,7 @@ export default function ForgotPassword() {
           </View>
         }
       >
-        <T variant="h2" weight="bold">استعادة كلمة المرور</T>
+        <T variant="h2" weight="bold" maxFontSizeMultiplier={1.4}>استعادة كلمة المرور</T>
         <T variant="body" color="secondary">
           أدخل بريدك المسجّل وسنرسل رابط إعادة تعيين كلمة المرور إذا كان الحساب موجودًا.
         </T>

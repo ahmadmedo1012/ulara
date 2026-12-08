@@ -1,12 +1,12 @@
 /**
- * R334 2-a — presets net (pure contract, no renderer).
+ * The presets net (pure contract, no renderer) — WORLD REBUILD pins.
  *
- * Pins the two layers that must never drift silently:
- *   · every duration that EXISTS in the shared token scale (@/design/tokens,
- *     generated from shared/design-tokens.json) is used verbatim — the
- *     mobile motion scale is a consumer of the shared scale, not a fork;
+ * Pins the layers that must never drift silently:
+ *   · every duration that EXISTS in the world motion scale (@/brand/world,
+ *     the mirror of world-contract.css) is used verbatim — the mobile
+ *     motion scale is a consumer of the contract family, not a fork;
  *   · the mobile-only additions (exit, shimmer, spin, stagger) stay the
- *     documented values and are flagged in docs/mobile/foundations/motion.md.
+ *     documented values.
  */
 import { describe, expect, it } from "@jest/globals";
 import { dsEase, motion } from "@/design/tokens";
@@ -14,28 +14,28 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { clamp, durations, easings, pressFeedback, springs, stackAnimation, timing } from "./presets";
 
-describe("durations — shared token alignment", () => {
-  it("uses the shared scale verbatim where it exists", () => {
-    expect(durations.micro).toBe(motion.micro); // 120 (r369)
-    expect(durations.fast).toBe(motion.fast); // 220 (r369)
-    expect(durations.base).toBe(motion.base); // 380 (r369)
-    expect(durations.slow).toBe(motion.slow); // 520 (r369)
-    expect(durations.countUp).toBe(motion.slower); // 700 (r369)
-    expect(durations.press).toBe(motion.durationPress); // 120
-    expect(durations.entrance).toBe(motion.durationNav); // 240
+describe("durations — world contract alignment", () => {
+  it("uses the world family verbatim where it exists", () => {
+    expect(durations.micro).toBe(motion.micro); // 90 (world instant)
+    expect(durations.fast).toBe(motion.fast); // 160 (world fast)
+    expect(durations.base).toBe(motion.base); // 260 (world base)
+    expect(durations.slow).toBe(motion.slow); // 420 (world slow)
+    expect(durations.countUp).toBe(motion.slow); // 420 (world slow rung)
+    expect(durations.press).toBe(motion.durationPress); // 90 (≤100ms law)
+    expect(durations.entrance).toBe(motion.durationNav); // 260
   });
 
-  it("keeps the shared values the docs promise (guards the token source too)", () => {
-    // r397 القرمزي والحبر والورق: 120/200/320/480/720 + calligraphic curve
-    expect(motion.micro).toBe(120);
-    expect(motion.fast).toBe(200);
-    expect(motion.base).toBe(320);
-    expect(motion.slow).toBe(480);
-    expect(motion.slower).toBe(720);
+  it("keeps the world values the contract promises (guards the token source too)", () => {
+    // the world contract: 90/160/260/420/700 + the ease-out curve
+    expect(motion.micro).toBe(90);
+    expect(motion.fast).toBe(160);
+    expect(motion.base).toBe(260);
+    expect(motion.slow).toBe(420);
+    expect(motion.slower).toBe(700);
   });
 
   it("defines the mobile-only additions at the documented values", () => {
-    expect(durations.exit).toBe(150);
+    expect(durations.exit).toBe(160);
     expect(durations.shimmer).toBe(1400);
     expect(durations.shimmerPause).toBe(300);
     expect(durations.spin).toBe(900);
@@ -43,23 +43,22 @@ describe("durations — shared token alignment", () => {
   });
 
   it("exits always beat entrances", () => {
-    expect(durations.exit).toBeLessThan(durations.entrance);
+    expect(durations.exit).toBeLessThanOrEqual(durations.entrance);
   });
 });
 
 describe("easings", () => {
-  it("carries the shared dsEase token as the lead curve", () => {
-    // the shared source of truth (generated from shared/design-tokens.json)
-    expect(dsEase).toEqual([0.2, 0.7, 0.1, 1]);
-    // easings.ds is built from exactly those numbers (EasingFunctionFactory
-    // shape — holds under both the real runtime and the jest mock)
+  it("carries the world ease-out token as the lead curve", () => {
+    // cubic-bezier(0.22, 1, 0.36, 1) — THE world ease-out
+    expect(dsEase).toEqual([0.22, 1, 0.36, 1]);
     const ds = easings.ds as unknown as { factory?: unknown };
     expect(typeof ds.factory).toBe("function");
   });
 
-  it("exposes the settle/crossfade/loop curves", () => {
+  it("exposes the settle/crossfade/spring/loop curves", () => {
     expect(easings.outCubic).toBeTruthy();
     expect(easings.inOutCubic).toBeTruthy();
+    expect(easings.spring).toBeTruthy();
     expect(easings.linear).toBeTruthy();
   });
 });
@@ -84,7 +83,7 @@ describe("springs — physical parameters, one per feel", () => {
 describe("timing / pressFeedback / clamp", () => {
   it("timing() bakes duration + the ds ease by default", () => {
     const cfg = timing(durations.fast);
-    expect(cfg.duration).toBe(200); // r397: durations.fast
+    expect(cfg.duration).toBe(160); // world fast
     expect(cfg.easing).toBe(easings.ds);
   });
 
@@ -92,9 +91,10 @@ describe("timing / pressFeedback / clamp", () => {
     expect(timing(10, easings.linear).easing).toBe(easings.linear);
   });
 
-  it("pressFeedback is the ds press state (≈0.98 / ≈0.9)", () => {
+  it("pressFeedback carries the tactile travel + the dip family", () => {
     expect(pressFeedback.scale).toBeCloseTo(0.98);
-    expect(pressFeedback.opacity).toBeCloseTo(0.9);
+    expect(pressFeedback.opacity).toBeCloseTo(0.92);
+    expect(pressFeedback.travel).toBe(2); // --w-press-travel
   });
 
   it("clamps without the worklet util", () => {

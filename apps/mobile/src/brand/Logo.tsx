@@ -18,8 +18,8 @@
 import type { ReactNode } from "react";
 import Svg, { G, Path } from "react-native-svg";
 import { useTheme } from "../design/theme";
+import { worldAmber, worldDark, worldLight } from "@/brand/world";
 import {
-  MARK_COLORS,
   MARK_STAR,
   MARK_STAR_PATH,
   MARK_VESSEL_PATH,
@@ -30,9 +30,11 @@ import { LOCKUP, STACKED, WORDMARK_VIEWBOX } from "./lockups";
 import { WORDMARK_AR, WORDMARK_LATIN } from "./wordmark.generated";
 
 export type LogoVariant = "lockup" | "mark" | "wordmark" | "stacked";
-/** 'auto' follows the live palette; 'ink'/'paper' are literal settings for
- * fixed grounds; 'mono' is one colour. 'royal', 'orange' and 'sienna' are
- * retired spellings kept as aliases of 'ink' (the star keeps its gold). */
+/** 'auto' follows the live palette; 'ink'/'paper' are world-contract
+ *  literal settings for fixed grounds; 'mono' is one colour. 'royal',
+ *  'orange' and 'sienna' are retired spellings kept as aliases of 'ink'.
+ *  (Lane 4 world re-key: every tone rides the contract inks + the amber
+ *  signal star — the r397 crimson kit no longer paints anything.) */
 export type LogoTone = "auto" | "ink" | "paper" | "mono" | "royal" | "orange" | "sienna";
 
 export function Logo({
@@ -55,18 +57,18 @@ export function Logo({
   const { palette } = useTheme();
   const ink =
     tone === "paper"
-      ? MARK_COLORS.paper
+      ? worldDark.ink
       : tone === "ink" || tone === "royal" || tone === "orange" || tone === "sienna"
-        ? MARK_COLORS.ink
+        ? worldLight.ink
         : palette.text;
   const star =
     tone === "auto"
       ? palette.accent
       : tone === "paper"
-        ? MARK_COLORS.goldDark
+        ? worldAmber.dark
         : tone === "mono"
           ? ink
-          : MARK_COLORS.gold;
+          : worldAmber.light;
 
   /* ── the mark (shared by mark/lockup/stacked) ─────────────────────── */
   const markShape = (

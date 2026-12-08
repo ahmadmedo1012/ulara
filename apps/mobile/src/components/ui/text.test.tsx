@@ -110,9 +110,17 @@ describe("BidiText", () => {
   });
 });
 
-describe("Arabic line-height floor (1.35 x size) holds at 100% for every rung", () => {
-  it.each(Object.keys(typeRungs) as TextVariant[])("%s leading >= 1.35 x its font size", (variant) => {
-    const { fontSize, lineHeight } = typeRungs[variant];
-    expect(lineHeight).toBeGreaterThanOrEqual(Math.floor((fontSize as number) * 1.35));
-  });
+describe("Arabic line-height floors hold at 100% for every rung (the world contract ratios)", () => {
+  // The world scale's leading ratios: display and h1 run 1.3 by contract
+  // (--w-lh-display / --w-lh-h1 — large-type rungs ride tighter); every
+  // other rung keeps the generous Arabic floor ≥1.35 (body is 1.8).
+  const CONTRACT_FLOOR: Partial<Record<TextVariant, number>> = { display: 1.3, h1: 1.3 };
+  it.each(Object.keys(typeRungs) as TextVariant[])(
+    "%s leading >= its world floor x its font size",
+    (variant) => {
+      const { fontSize, lineHeight } = typeRungs[variant];
+      const floor = CONTRACT_FLOOR[variant] ?? 1.35;
+      expect(lineHeight).toBeGreaterThanOrEqual(Math.floor((fontSize as number) * floor));
+    },
+  );
 });

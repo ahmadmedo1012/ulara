@@ -72,15 +72,15 @@ describe("onboarding tour a11y + type", () => {
     expect(flat(view.getByTestId("onboarding-skip")).minHeight).toBeGreaterThanOrEqual(touchFloor);
   });
 
-  it("body leading follows the font scale (100% -> 30, 200% -> 60), title keeps the T rung", async () => {
+  it("body leading follows the font scale (world lead 32 at 100%, 64 at 200%), title keeps the T h1 rung (34)", async () => {
     const at1 = await mount(1);
-    expect(flat(at1.getByText(onboardingScreens("STUDENT")[0]!.body)).lineHeight).toBe(30);
+    expect(flat(at1.getByText(onboardingScreens("STUDENT")[0]!.body)).lineHeight).toBe(32);
     const at2 = await mount(2);
-    expect(flat(at2.getAllByText(onboardingScreens("STUDENT")[0]!.body).at(-1)!).lineHeight).toBe(60);
+    expect(flat(at2.getAllByText(onboardingScreens("STUDENT")[0]!.body).at(-1)!).lineHeight).toBe(64);
     // no fixed title override: the T h1 rung (scaled by the DS) owns size and leading
     const title = flat(at1.getByText("أهلًا بك"));
-    expect(title.fontSize).toBe(32);
-    expect(Number(title.lineHeight)).toBeGreaterThanOrEqual(Math.floor(32 * 1.35));
+    expect(title.fontSize).toBe(34);
+    expect(Number(title.lineHeight)).toBeGreaterThanOrEqual(Math.floor(34 * 1.3));
   });
 
   it("copy: four screens, no stale «السفلي» (the bar is a rail on tablets), screen 4 is a sentence", () => {

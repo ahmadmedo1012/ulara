@@ -588,11 +588,11 @@ function FactRow({ label, value, last }: { label: string; value: string; last?: 
   );
 }
 
-/** Preference row — one ledger seat with a Switch (the app's first RN
- *  Switch: royal track when on, palette tokens only). The native frame is
- *  ~31px tall, so the 44px touch floor lives on an accessible Pressable
- *  wrapper that owns the switch ROLE, STATE, LABEL and testID; the Switch
- *  renders the visual state only (pointerEvents off + a11y-hidden — one
+/** Preference row — one ledger seat with a Switch (the app's RN Switch:
+ *  amber track when on — the signal fill — palette tokens only). The native
+ *  frame is ~31px tall, so the 44px touch floor lives on an accessible
+ *  Pressable wrapper that owns the switch ROLE, STATE, LABEL and testID; the
+ *  Switch renders the visual state only (pointerEvents off + a11y-hidden — one
  *  touch path and one accessibility target, never a double toggle). */
 function PrefRow({
   label,

@@ -39,8 +39,20 @@ beforeEach(() => {
   mockReduced.mockReturnValue(false);
 });
 
-/** svg serializes colour props as { payload: 0xAARRGGBB, type: 0 } (see Logo.test). */
-const processed = (hex: string) => ({ payload: 0xff000000 + Number.parseInt(hex.slice(1), 16), type: 0 });
+/** svg serializes colour props as { payload: 0xAARRGGBB, type: 0 } (see Logo.test).
+ *  Handles the world contract's rgba() line seats as well as hex. */
+const processed = (color: string): { payload: number; type: number } => {
+  if (color.startsWith("#")) {
+    return { payload: 0xff000000 + Number.parseInt(color.slice(1), 16), type: 0 };
+  }
+  const m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/.exec(color);
+  if (m) {
+    const r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
+    const a = Math.round((m[4] === undefined ? 1 : Number(m[4])) * 255);
+    return { payload: (a << 24) + (r << 16) + (g << 8) + b, type: 0 };
+  }
+  throw new Error(`unparseable color: ${color}`);
+};
 
 type JsonNode = string | null | { props?: Record<string, unknown>; children?: unknown[] };
 

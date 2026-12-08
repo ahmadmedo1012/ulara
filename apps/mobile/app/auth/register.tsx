@@ -174,7 +174,7 @@ export default function Register() {
         >
           <View style={{ alignItems: "center", gap: sp[8], paddingTop: sp[16] }}>
             <Logo variant="mark" size={40} />
-            <T variant="h2" weight="bold">إنشاء حساب</T>
+            <T variant="h2" weight="bold" maxFontSizeMultiplier={1.4}>إنشاء حساب</T>
             <T variant="sm" color="muted">خطوة 1 من 2 — اختر صفة حسابك</T>
           </View>
           {(["STUDENT", "TEACHER"] as const).map((r) => (

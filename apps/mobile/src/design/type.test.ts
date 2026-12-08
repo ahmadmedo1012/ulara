@@ -30,15 +30,15 @@ describe("typeStyles — the four composing roles", () => {
     }
   });
 
-  it("sits on the shared px ladder rungs", () => {
-    expect(typeStyles.display.fontSize).toBe(ladder.display); // 36
-    expect(typeStyles.title.fontSize).toBe(ladder.sectionTitle); // 20
-    expect(typeStyles.body.fontSize).toBe(ladder.body); // 14 — the r369 Arabic floor
+  it("sits on the world px ladder rungs", () => {
+    expect(typeStyles.display.fontSize).toBe(ladder.display); // 44 (world display)
+    expect(typeStyles.title.fontSize).toBe(ladder.sectionTitle); // 22 (world h4)
+    expect(typeStyles.body.fontSize).toBe(ladder.body); // 16 — the world body
     expect(typeStyles.numeric.fontSize).toBe(ladder.statNumber); // 44
   });
 
-  it("body matches <T variant=\"body\"> byte-for-byte (14/21 Regular — r369 re-key: the ladder moved body to 14px, leading keeps the ≥1.5 floor)", () => {
-    expect(typeStyles.body).toEqual({ fontFamily: fonts.body, fontSize: 14, lineHeight: 21 });
+  it("body matches <T variant=\"body\"> byte-for-byte (16/29 Regular — the world contract's body rhythm, leading 1.8)", () => {
+    expect(typeStyles.body).toEqual({ fontFamily: fonts.body, fontSize: 16, lineHeight: 29 });
   });
 
   it("weight rungs are the hierarchy: bold display > semibold title/numeric > regular body", () => {
@@ -50,7 +50,7 @@ describe("typeStyles — the four composing roles", () => {
 });
 
 describe("font-scale tolerance (the 100–200% policy)", () => {
-  it("body leading is ≥1.5× — fixed iOS lineHeights don't clip at 200%", () => {
+  it("body leading is ≥1.5× (the world body is 1.8) — fixed iOS lineHeights don't clip at 200%", () => {
     const ratio = (typeStyles.body.lineHeight ?? 0) / (typeStyles.body.fontSize ?? 1);
     expect(ratio).toBeGreaterThanOrEqual(1.5);
   });
