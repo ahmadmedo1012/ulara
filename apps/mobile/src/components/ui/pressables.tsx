@@ -58,6 +58,9 @@ export interface ButtonProps {
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  /** World contract: haptics on commits only — and NONE on exam/assignment
+   *  surfaces, which pass `haptic={false}` for a silent, focused run. */
+  haptic?: boolean;
 }
 
 /**
@@ -77,6 +80,7 @@ export function Button({
   icon,
   style,
   accessibilityLabel,
+  haptic = true,
 }: ButtonProps) {
   const { name, palette: p, tones } = useTheme();
   const busy = loading || disabled;
@@ -133,9 +137,9 @@ export function Button({
         if (busy) return;
         // Through the gated, throttled module (kill-switch + spam guard).
         // Haptic grammar: a destructive (danger) commit is heavy, every
-        // other committed action is light. (Exam/assignment surfaces route
-        // their own haptic policy — commits only.)
-        haptics.impact(kind === "danger" ? "heavy" : "light");
+        // other committed action is light. Exam/assignment surfaces opt
+        // out entirely (haptic={false}) — a silent, focused run.
+        if (haptic) haptics.impact(kind === "danger" ? "heavy" : "light");
         onPress?.();
       }}
       style={style}

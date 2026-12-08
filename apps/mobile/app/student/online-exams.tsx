@@ -18,7 +18,6 @@ import { Segmented } from "@/components/ui/fields";
 import { DataList, LedgerRow, makeRow } from "@/components/ui/data";
 import { EmptyState } from "@/components/ui/states";
 import { humanizeError } from "@/lib/errors";
-import { haptics } from "@/haptics";
 import { useStaggerEntrance } from "@/motion";
 import { dateTime, latn, num, shortDate } from "@/lib/format";
 import {
@@ -148,7 +147,6 @@ function ExamRowInner({ item: exam, last, now }: ExamRowProps) {
     <LedgerRow
       last={last}
       onPress={() => {
-        haptics.selection();
         router.push(`/student/online-exams/${exam.id}` as never);
       }}
       accessibilityLabel={`${exam.title} — ${KIND_LABEL[exam.kind] ?? "اختبار"} — ${status.label}`}
@@ -252,7 +250,6 @@ export default function OnlineExamsScreen() {
           ]}
           selectedId={filter}
           onSelect={(id) => {
-            haptics.selection();
             setFilter(id);
           }}
         />

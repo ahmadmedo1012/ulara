@@ -33,7 +33,6 @@ import { Button } from "@/components/ui/pressables";
 import { DataList, makeRow } from "@/components/ui/data";
 import { dueLabel, latn } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
-import { haptics } from "@/haptics";
 import { countAr } from "@/features/student/more";
 import { AssignSubmitSheet, type SubmitTarget } from "@/features/student/components";
 
@@ -129,7 +128,6 @@ export default function AssignmentsScreen() {
   const [target, setTarget] = useState<SubmitTarget | null>(null);
 
   const openSubmit = useCallback((a: AssignmentLike) => {
-    haptics.selection();
     setTarget({
       id: a.id,
       title: a.title,
