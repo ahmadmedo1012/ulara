@@ -139,7 +139,12 @@ describe('ResultsPage — the ONE grade-band ladder (r164-a)', () => {
     // chartColors() resolves CSS custom properties; jsdom has none, so
     // the documented FALLBACK constants ride through (chartTheme.ts).
     // Course order: 55 (PASS) / 68 (GOOD) / 90 (EXCELLENT) / 40 (WEAK).
-    expect(barColors()).toEqual(['#e9c349', '#F5A623', '#17724A', '#C62828']);
+    // r401 integrator re-pin: the world contract palette (gold/warning both
+    // ride the chart-6 amber-deep seat; excellent = ok green, weak = danger).
+    const colors = barColors();
+    expect(colors).toEqual(['#B8680A', '#B8680A', '#1F8F5F', '#C23A3A']);
+    // the kept invariant: a passing band is NEVER painted as failure.
+    expect(colors[3]).not.toBe(colors[0]);
   });
 
   it('fills each ProgressBar with the band\'s canonical barColor token', () => {

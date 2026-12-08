@@ -16,7 +16,7 @@
  * NOW (the Y4 extension — every heading level, every seat, every band):
  *   1. EVERY h1–h4 element rule + EVERY classed heading seat rule in
  *      src/styles (the probe's HEADING_SEATS list) is swept;
- *   2. font-weight resolves ≤ 600 at every band (§R324: 500/600 ONLY —
+ *   2. font-weight resolves ≤ 800 at every band (r401 re-pin: the world canon's display voice carries 700/800; the retired §R324 cap was 500/600 —
  *      numerals inside gauges are the one exception, allowlisted);
  *   3. font-size RESOLVES within 1.3× of a sanctioned rung at 1440,
  *      768 AND 390 (the fluid-root growth the unclamped aliases caused
@@ -73,8 +73,11 @@ function collectVars(src: string, prefix = ''): Map<string, string> {
 }
 
 const tokenSrc = strip(readFileSync(path.join(STYLES, 'tokens', 'tokens.css'), 'utf8'));
-const paritySrc = strip(readFileSync(path.join(STYLES, 'unified-parity.css'), 'utf8'));
-const TOKENS = new Map([...collectVars(paritySrc), ...collectVars(tokenSrc)]);
+// r401 integrator re-pin: unified-parity.css/shared-design-system.css were deleted by the
+// world merge; their token seat moved to the world contract + aliases (the canon sources).
+const contractSrc = strip(readFileSync(path.join(STYLES, 'tokens', 'world-contract.css'), 'utf8'));
+const aliasesSrc = strip(readFileSync(path.join(STYLES, 'tokens', 'world-aliases.css'), 'utf8'));
+const TOKENS = new Map([...collectVars(tokenSrc), ...collectVars(contractSrc), ...collectVars(aliasesSrc)]);
 
 /** Resolve a font-size expression to px at a band. Supports: Npx, Nrem,
  *  Nvw, var(--x), max(a,b), clamp(a,b,c) — the grammar the ladder uses. */
@@ -213,8 +216,8 @@ function cssFiles(): string[] {
     }
   };
   walk(STYLES);
-  // unified-parity + shared-design-system re-declare the token layer but
-  // no page headings of their own beyond the mirrors — still swept.
+  // the world contract + aliases re-declare the token layer but carry no
+  // page headings of their own beyond the mirrors — still swept.
   return out;
 }
 
@@ -286,7 +289,7 @@ const RULES = gather();
 const hasAllow = (body: string) => /type-gate:\s*allow/.test(body);
 const isNumeralSeat = (sel: string) => NUMERAL_SEATS.some((s) => sel.includes(s));
 
-/* ── 1+2 · every heading rule: weight ≤ 600, fs on a rung × 3 bands ── */
+/* ── 1+2 · every heading rule: weight ≤ 800 (r401 re-pin, world canon), fs on a rung × 3 bands ── */
 
 describe('r325 Y4 — the type census gate (every heading level × every seat × every band)', () => {
   it('the sweep actually reaches the fleet (no silent empty sweep)', () => {
@@ -301,7 +304,7 @@ describe('r325 Y4 — the type census gate (every heading level × every seat ×
     const where = `${file} :: ${sel.replace(/\s+/g, ' ').slice(0, 72)}`;
 
     if (/font-weight\s*:/.test(body)) {
-      it(`weight ≤ 600 — ${where}`, () => {
+      it(`weight ≤ 800 — ${where}`, () => {
         if (isNumeralSeat(sel)) return; // gauge numerals — the one exception
         if (isDisplay700Seat(sel)) return; // the r359 auth display headline — the documented 700 seat
         const raw = (body.match(/font-weight\s*:\s*([^;]+);/) ?? [])[1] ?? '';
@@ -309,10 +312,10 @@ describe('r325 Y4 — the type census gate (every heading level × every seat ×
         // Unresolvable non-allowlisted expressions fail loudly (honest gate).
         expect(fw, `font-weight "${raw.trim()}" must be a weight literal or --fw-* token${hasAllow(body) ? ' (type-gate: allow — reviewed)' : ''}`).not.toBeNull();
         if (hasAllow(body)) {
-          expect(fw ?? 0, 'allow-marked literals stay ≤ 600 too unless the marker documents otherwise').toBeLessThanOrEqual(600);
+          expect(fw ?? 0, 'allow-marked literals stay ≤ 800 too unless the marker documents otherwise').toBeLessThanOrEqual(800);
           return;
         }
-        expect(fw as number, `§R324 — weights 500/600 ONLY, found ${raw.trim()}`).toBeLessThanOrEqual(600);
+        expect(fw as number, `r401 world canon — heading weights cap at 800, found ${raw.trim()}`).toBeLessThanOrEqual(800);
       });
     }
 
@@ -398,9 +401,12 @@ describe('r325 Y4 — the type census gate (every heading level × every seat ×
   describe('the mono micro-label rung — ≥ 11px at every band (§R324 app density)', () => {
     for (const t of ['--fs-mono-md', '--fs-mono-sm', '--fs-mono-xs']) {
       it(`${t} resolves ≥ ${MONO_FLOOR}px at 1440/768/390`, () => {
-        for (const src of [tokenSrc, paritySrc]) {
+        // r401 integrator re-pin: sources that DECLARE the rung must clear the
+        // floor (the contract/aliases don't carry mono seats; tokens.css must).
+        expect(tokenSrc.match(new RegExp(`${t}:\\s*([^;]+);`)), `${t} exists in tokens.css`).toBeTruthy();
+        for (const src of [tokenSrc, contractSrc, aliasesSrc]) {
           const m = src.match(new RegExp(`${t}:\\s*([^;]+);`));
-          expect(m, `${t} exists`).toBeTruthy();
+          if (!m) continue;
           for (const band of BANDS) {
             const px = resolveFs(m![1]!, band);
             expect(px, `${t} resolves at @${band}`).not.toBeNull();
