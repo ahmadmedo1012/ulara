@@ -166,17 +166,17 @@ export default function MoocPage() {
       />
 
       {isPending ? (
-        <SheetSection index="01" caption="EXTERNAL CATALOG" title="الدورات المتاحة">
+        <SheetSection title="الدورات المتاحة">
           <MoocGridSkeleton />
         </SheetSection>
       ) : isError ? (
-        <SheetSection index="01" caption="EXTERNAL CATALOG" title="الدورات المتاحة">
+        <SheetSection title="الدورات المتاحة">
           <ErrorState error={error} onRetry={() => refetch()} />
         </SheetSection>
       ) : !data?.length ? (
         /* R359: the empty catalog is the sheet's reserved-but-empty
            region — the hairline placeholder frame. */
-        <SheetSection index="01" caption="EXTERNAL CATALOG" title="الدورات المتاحة">
+        <SheetSection title="الدورات المتاحة">
           <SheetEmpty
             code="NO-COURSES"
             title="لا توجد دورات خارجية مرتبطة"
@@ -189,20 +189,14 @@ export default function MoocPage() {
           <KpiBand
             items={[
               {
-                index: '01',
-                caption: 'COURSES',
                 label: 'دورات مرتبطة بمقرّراتك',
                 value: data.length,
               },
               {
-                index: '02',
-                caption: 'CATEGORIES',
                 label: 'فئات معرفية على الكتالوج',
                 value: categoryCount,
               },
               {
-                index: '03',
-                caption: 'CERTIFICATES',
                 label: 'دورات بشهادة إتمام',
                 value: certificateCount,
               },
@@ -221,8 +215,6 @@ export default function MoocPage() {
               the head rule's aside slot (the settled total, and the
               filtered subset while searching — live under aria). */}
           <SheetSection
-            index="01"
-            caption="EXTERNAL CATALOG"
             title="الدورات المتاحة"
             aside={(
               <p className="r305s-meta-row" aria-live="polite" style={{ margin: 0 }}>

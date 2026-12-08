@@ -52,20 +52,17 @@ export function SectionBar({
 }
 
 /**
- * Mono count for a SectionBar's meta end — the digits a sheet prints as
- * DATA (the reference's bracketed-count register), with the proper
- * countAr phrase kept for screen readers: sighted readers get the
- * tabular numeral, assistive tech gets «التزامات اليوم» in real Arabic
- * plural form (a bare `03` would read «صفر ثلاثة»).
+ * Count for a SectionBar's meta end. WORLD LAYER (docs/world/lane3):
+ * the padded `02` mono-index register retires — the meta reads the
+ * caller's countAr phrase («إشعاران», «3 التزامات اليوم») in the
+ * academic voice, visibly for everyone. The rendered text IS the
+ * accessible name (no sr-only duplicate). `n` stays in the interface
+ * (same exports/props contract); callers keep passing it.
  */
-export function BarCount({ n, srLabel }: { n: number; srLabel: string }) {
-  const safe = Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+export function BarCount({ srLabel }: { n: number; srLabel: string }) {
   return (
     <span className="r319s-bar-meta">
-      <bdi className="r319s-mono r319s-count" dir="ltr" aria-hidden="true">
-        {String(safe).padStart(2, '0')}
-      </bdi>
-      <span className="sr-only">{srLabel}</span>
+      <bdi className="r319s-count">{srLabel}</bdi>
     </span>
   );
 }

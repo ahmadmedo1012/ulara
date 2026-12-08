@@ -86,7 +86,7 @@ export default function PaymentPage() {
       />
 
       {/* [01] — the identity facts (loading/error honest, mono LTR runs). */}
-      <SheetSection index="01" caption="IDENTITY" title="بياناتك">
+      <SheetSection title="بياناتك">
         <div className="grid-3" style={{ gap: 'var(--sp-3)' }}>
           <FactRow label="الاسم" value={fullName} />
           <FactRow label="الرقم الجامعيّ" value={universityId} mono pending={profile.isPending} />
@@ -105,7 +105,7 @@ export default function PaymentPage() {
 
       {/* [02] — the honest fees disclosure: the page's ONE emphasized
           region rides the copper rail (.r305s-next) inside the frame. */}
-      <SheetSection index="02" caption="FEES STATUS" title="حالة الرسوم">
+      <SheetSection title="حالة الرسوم">
         <div className="r305s-next r305p-rail">
           <p className="text-sm text-muted" style={{ margin: 0, lineHeight: 'var(--lh-loose)' }}>
             تكامل الدفع الإلكترونيّ مع نظام الخزينة الجامعيّة قيد التطوير، والمنصّة لا تعرض
@@ -121,7 +121,7 @@ export default function PaymentPage() {
           other two are guidance whose target is the contacts card
           below and your own wallet — no invented checkout, no fake
           deep links. */}
-      <SheetSection index="03" caption="NEXT STEPS" title="خطواتك اليوم" pad="none">
+      <SheetSection title="خطواتك اليوم" pad="none">
         <RowList aria-label="خطوات السداد اليوم">
           <RowItem
             leading={
@@ -156,7 +156,7 @@ export default function PaymentPage() {
 
       {/* [04] — the office block: contacts + hours on the sheet's 7:5
           lateral division (one hairline between them at desktop). */}
-      <SheetSection index="04" caption="FINANCE OFFICE" title="مكتب الشؤون الماليّة بالجامعة">
+      <SheetSection title="مكتب الشؤون الماليّة بالجامعة">
         <div className="sg-split">
           <div className="flex-col gap-3">
             <ContactRow icon={Phone} label="الهاتف" value="+218 23 762659" mono />
@@ -188,7 +188,7 @@ export default function PaymentPage() {
       </SheetSection>
 
       {/* [05] — where the official announcements actually live. */}
-      <SheetSection index="05" caption="ANNOUNCEMENTS" title="إعلانات الإدارة الماليّة">
+      <SheetSection title="إعلانات الإدارة الماليّة">
         <p className="text-sm text-muted" style={{ padding: 'var(--sp-3) 0' }}>
           الإعلانات الرسميّة الخاصّة بالرسوم والمواعيد تُنشر على لوحة المجتمع الجامعيّ.
         </p>

@@ -138,7 +138,7 @@ export default function TrainingCatalogPage() {
           color law). Pending renders the band in the honest-empty
           register; error keeps its honest retry inside the frame. */}
       {meQ.isError ? (
-        <SheetSection index="01" caption="PROGRESS" title="ملخّص تقدّمك">
+        <SheetSection title="ملخّص تقدّمك">
           <ErrorState
             message="تعذّر تحميل ملخص تقدّمك في التطوير الذاتي"
             error={meQ.error}
@@ -150,15 +150,11 @@ export default function TrainingCatalogPage() {
           label="ملخّص إنجازاتك"
           items={[
             {
-              index: '01',
-              caption: 'POINTS',
               label: 'نقاطك',
               value: me.points,
               delta: `المستوى ${me.level.level} · ${TIER_LABEL[me.level.tier]}`,
             },
             {
-              index: '02',
-              caption: 'ACHIEVEMENTS',
               label: 'الإنجازات',
               value: me.badgeCount,
               delta: badgesQ.data
@@ -166,15 +162,11 @@ export default function TrainingCatalogPage() {
                 : 'في مسارات التطوير الذاتي',
             },
             {
-              index: '03',
-              caption: 'TRACKS',
               label: 'مسارات نشطة',
               value: enrolledCount,
               delta: countAr(completedCount, ['واحد مكتمل', 'مكتملان', 'مكتملة', 'مكتمل']),
             },
             {
-              index: '04',
-              caption: 'CERTS',
               label: 'الشهادات',
               value: me.certificateCount,
               delta: 'إتمام موثَّق من المنصة',
@@ -222,8 +214,6 @@ export default function TrainingCatalogPage() {
           (loading/error/empty/resolved); the «عرض الإنجازات» cross-link
           (the old level band's verb) rides the head rule's aside slot. */}
       <SheetSection
-        index="01"
-        caption="TRACK CATALOG"
         title="المسارات التدريبية"
         aside={(
           <Link to="/achievements" className="btn ghost sm">
@@ -845,22 +835,16 @@ export function AchievementsPage() {
           <KpiBand
             items={[
               {
-                index: '01',
-                caption: 'POINTS',
                 label: 'مجموع النقاط',
                 value: me.points,
                 delta: `المستوى ${me.level.level} · ${TIER_LABEL[me.level.tier]}`,
               },
               {
-                index: '02',
-                caption: 'ACHIEVEMENTS',
                 label: 'الإنجازات المحقّقة',
                 value: me.badgeCount,
                 delta: badgesQ.data ? `من ${countAr(badgesQ.data.length, ['إنجاز واحد', 'إنجازين', 'إنجازات', 'إنجازاً'])}` : undefined,
               },
               {
-                index: '03',
-                caption: 'CERTS',
                 label: 'الشهادات',
                 value: me.certificateCount,
                 delta: 'إتمام موثَّق من المنصة',

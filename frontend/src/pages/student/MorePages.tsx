@@ -179,7 +179,6 @@ export function GamificationPage() {
       <KpiBand
         items={[
           {
-            index: '01',
             /* r395 reconciliation: the caption/label pair is the R376-pinned
                register (caption «نقاط الإتقان» over label «نقاط الإنجاز») —
                the ONE-term unification moved to the delta voice below
@@ -192,7 +191,6 @@ export function GamificationPage() {
             deltaTone: dash.isError ? 'danger' : undefined,
           },
           {
-            index: '02',
             caption: 'المحطة',
             label: 'محطة مسار الإتقان',
             value: me?.level ? me.level.level : 0,
@@ -205,7 +203,6 @@ export function GamificationPage() {
             deltaTone: training.isError ? 'danger' : undefined,
           },
           {
-            index: '03',
             caption: 'الإنجازات',
             label: 'الإنجازات الموثّقة',
             value: me?.badgeCount ?? 0,
@@ -258,7 +255,6 @@ export function GamificationPage() {
           reads (verified hooks/resources/* — slice 02's finding), so
           no streak row renders; the gap rides the LEDGER. */}
       <SheetSection
-        index="01"
         title="مسار الإتقان"
         desc="أربع مراحل أكاديمية وعشرون محطة، من القراءة إلى التخرّج — تُقرأ من نقاط التطوير الذاتي المسجَّلة."
       >
@@ -341,8 +337,6 @@ export function GamificationPage() {
 
       <div>
         <SheetSection
-          index="02"
-          caption="ACHIEVEMENTS"
           title="الإنجازات المحققة"
           aside={!ach.isPending && !ach.isError && (ach.data?.length ?? 0) > 0 ? (
             <BarCount
@@ -435,21 +429,15 @@ export function SkillsPage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'SKILLS',
             label: 'مهارات مُقاسة',
             value: skills.isPending ? 0 : skills.isError ? '—' : (skills.data?.length ?? 0),
             empty: skills.isPending,
           },
           {
-            index: '02',
-            caption: 'TOP',
             label: 'أعلى إتقان',
             value: topSkill ? formatPctValue(topSkill.progressPct) : '—',
           },
           {
-            index: '03',
-            caption: 'MEAN',
             label: 'متوسط الإتقان',
             value: skills.data?.length
               ? formatPctValue(skills.data.reduce((n, x) => n + x.progressPct, 0) / skills.data.length)
@@ -461,8 +449,6 @@ export function SkillsPage() {
       {/* R359 — the framed skill map: [01] with the honest measured-skill
           count on the head rule's aside slot. */}
       <SheetSection
-        index="01"
-        caption="SKILL MAP"
         title="خريطة المهارات التقنية"
         aside={!skills.isPending && !skills.isError && (skills.data?.length ?? 0) > 0 ? (
           <BarCount
@@ -670,22 +656,16 @@ export function AlertsPage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'TOTAL',
             label: 'إشعارات في السجلّ',
             value: feed.isPending ? 0 : feed.isError ? '—' : total,
             empty: feed.isPending,
           },
           {
-            index: '02',
-            caption: 'UNREAD',
             label: 'غير مقروءة (من الخادم)',
             value: feed.isPending ? 0 : feed.isError ? '—' : unreadCount,
             empty: feed.isPending,
           },
           {
-            index: '03',
-            caption: 'LOADED',
             label: 'مُحمَّلة في هذه الصفحة',
             value: items.length,
             empty: feed.isPending,
@@ -726,8 +706,6 @@ export function AlertsPage() {
             (countAr for assistive tech). The np-row anatomy is pinned
             by its own suites and keeps its seat inside the frame. */}
         <SheetSection
-          index="01"
-          caption="NOTIFICATION LOG"
           title="آخر الإشعارات"
           aside={!feed.isPending && !feed.isError && total > 0 ? (
             <BarCount
@@ -913,7 +891,7 @@ export function SchedulePage() {
         <PatternPageHeader eyebrow="طلاب الجامعة" title="الجدول الدراسي" />
         {/* r365 batch-2: the error rides the framed day sheet like the
             settled week (the calendar/matrix precedent). */}
-        <SheetSection index="01" caption="WEEK SHEET" title="جدول الأسبوع">
+        <SheetSection title="جدول الأسبوع">
           <ErrorState error={q.error} onRetry={() => q.refetch()} />
         </SheetSection>
       </PageFrame>
@@ -1014,20 +992,14 @@ export function SchedulePage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'SLOTS',
             label: 'حصص أسبوعياً',
             value: totalSlots,
           },
           {
-            index: '02',
-            caption: 'DAYS',
             label: 'أيام لها حصص',
             value: daysWithItems.length,
           },
           {
-            index: '03',
-            caption: 'COURSES',
             label: 'مقرّرات في جدولك',
             value: q.data?.length ?? 0,
           },
@@ -1159,7 +1131,7 @@ export function ResultsPage() {
             ))}
           </div>
         </div>
-        <SheetSection index="01" caption="GRADE CHART" title="درجاتك حسب المقرّر">
+        <SheetSection title="درجاتك حسب المقرّر">
           <div aria-busy="true" aria-live="polite">
             <ChartSkeleton height={220} />
           </div>
@@ -1175,7 +1147,7 @@ export function ResultsPage() {
         <PatternPageHeader eyebrow="طلاب الجامعة" title="النتائج والتقييمات" />
         {/* r365 batch-2: the error rides the framed sheet like every
             other section on the page (the calendar/matrix precedent). */}
-        <SheetSection index="01" caption="RESULTS">
+        <SheetSection>
           <ErrorState
           message="تعذَّر تحميل هذا القسم"
           error={q.error}
@@ -1312,8 +1284,6 @@ export function ResultsPage() {
           section — the §6.2 hairline anatomy, not a floating card. The
           .results-chart-card hook class stays on the section. */}
       <SheetSection
-        index="01"
-        caption="GRADE CHART"
         title="درجاتك حسب المقرّر"
         desc={hasGrades ? 'النسبة المرجَّحة لكل مقرّر' : 'ستظهر درجاتك هنا فور تسجيلها'}
         className="results-chart-card"
@@ -1385,8 +1355,6 @@ export function ResultsPage() {
           + RowList/RowItem) — the same day-section anatomy the schedule
           page carries; the graded feed below keeps its AlertRow tones. */}
       <SheetSection
-        index="02"
-        caption="PENDING GRADING"
         title="تسليمات بانتظار التقييم"
         /* R341 (D7c) reconciliation — tests are law: the honest empty
             state keeps its pinned sentence (ResultsPage-timeline ×2)
@@ -1455,7 +1423,7 @@ export function ResultsPage() {
           ([03] PER-COURSE BARS / [04] GRADED FEED): the ad-hoc card
           grid was the §6.2 defect; the rows/bars keep their pinned
           anatomy (the r164-a .progress-fill band tones are test law). */}
-      <SheetSection index="03" caption="PER-COURSE BARS" title="تفصيل النتائج">
+      <SheetSection title="تفصيل النتائج">
           {!hasGrades ? (
             <EmptyCell
               label="لم تُسجَّل درجات بعد."
@@ -1486,7 +1454,7 @@ export function ResultsPage() {
           )}
       </SheetSection>
 
-      <SheetSection index="04" caption="GRADED FEED" title="آخر الواجبات المقيَّمة">
+      <SheetSection title="آخر الواجبات المقيَّمة">
           {recentAssignments.length === 0 ? (
             <EmptyCell
               label="لا توجد تقييمات حديثة."
@@ -1631,20 +1599,14 @@ export function ArVrPage() {
         <KpiBand
           items={[
             {
-              index: '01',
-              caption: 'TOTAL',
               label: 'تجارب في الفهرس',
               value: q.data.length,
             },
             {
-              index: '02',
-              caption: 'VR',
               label: 'تجارب واقع افتراضي',
               value: q.data.filter((e) => e.type === 'VR').length,
             },
             {
-              index: '03',
-              caption: 'AR',
               label: 'تجارب واقع معزّز',
               value: q.data.filter((e) => e.type === 'AR').length,
             },
@@ -1654,7 +1616,7 @@ export function ArVrPage() {
 
       {/* R359 — the framed index: [01] AR/VR INDEX; every honest state
           (loading/error/empty/resolved) lives inside the frame. */}
-      <SheetSection index="01" caption="AR/VR INDEX" title="فهرس التجارب">
+      <SheetSection title="فهرس التجارب">
       {q.isPending ? (
         /* r148 (AUDIT-2 L8): هيكل مطابق الشكل بدل السبينر الصفحي —
            R305 DS: نفس صفوف القائمة (بئر + عنوان + سطران). */
@@ -1726,7 +1688,7 @@ export function SocialPage() {
           {/* Composer — R359: the framed [01] COMPOSER sheet (the form
               keeps its anatomy; the Card wrapper retires). */}
           {user && (
-            <SheetSection index="01" caption="COMPOSER" title="منشور جديد">
+            <SheetSection title="منشور جديد">
               <form onSubmit={submit} className="flex-col gap-3">
                 <div className="flex items-start gap-3">
                   <UserAvatar
@@ -1777,7 +1739,7 @@ export function SocialPage() {
           {/* R359 — the framed [02] FEED sheet: every honest state
               (loading/error/empty/resolved) lives inside the frame;
               the article.post anatomy is pinned by its own suite. */}
-          <SheetSection index="02" caption="FEED" title="آخر المنشورات">
+          <SheetSection title="آخر المنشورات">
           {posts.isPending ? (
             <div>
               {/* shape-matched skeleton: two post cards */}
@@ -1913,8 +1875,6 @@ export function SocialPage() {
              start-aligned hug (22-c A5 P2-1). */
           <div style={{ alignSelf: 'start' }}>
             <SheetSection
-              index="03"
-              caption="TRENDING"
               title="الأكثر تداولاً"
               aside={(
                 <BarCount
@@ -2086,17 +2046,17 @@ export function DownloadsPage() {
       {q.isPending ? (
         /* R359 — the pending mirror: the framed sheet + the DataSheet's
            own skeleton body (the table IS the body). */
-        <SheetSection index="01" caption="MATERIALS" title="ملفّات حديثة" pad="none">
+        <SheetSection title="ملفّات حديثة" pad="none">
           <DataSheet caption="ملفّات حديثة" columns={columns} rows={[]} loading />
         </SheetSection>
       ) : q.isError ? (
-        <SheetSection index="01" caption="MATERIALS" title="ملفّات حديثة">
+        <SheetSection title="ملفّات حديثة">
           <ErrorState error={q.error} onRetry={() => q.refetch()} />
         </SheetSection>
       ) : files.length === 0 ? (
         /* R359: the empty shelf is the sheet's reserved-but-empty
            region — the hairline placeholder frame (same honest copy). */
-        <SheetSection index="01" caption="MATERIALS" title="ملفّات حديثة">
+        <SheetSection title="ملفّات حديثة">
           <SheetEmpty
             code="NO-FILES"
             title="لا توجد ملفّات بعد"
@@ -2109,20 +2069,14 @@ export function DownloadsPage() {
           <KpiBand
             items={[
               {
-                index: '01',
-                caption: 'FILES',
                 label: 'ملفّات متاحة',
                 value: files.length,
               },
               {
-                index: '02',
-                caption: 'COURSES',
                 label: 'مقرّرات مصدر هذه الملفّات',
                 value: courseCount,
               },
               {
-                index: '03',
-                caption: 'SIZE',
                 label: 'الحجم الإجمالي',
                 value: totalBytes > 0 ? formatSize(totalBytes) : '—',
               },
@@ -2133,8 +2087,6 @@ export function DownloadsPage() {
               the head rule's aside slot (countAr for assistive tech);
               pad=none (the table IS the body). */}
           <SheetSection
-            index="01"
-            caption="MATERIALS"
             title="ملفّات حديثة"
             aside={(
               <BarCount
@@ -2217,8 +2169,6 @@ export function UniversityInfoPage() {
         <KpiBand
           items={[
             {
-              index: '01',
-              caption: 'FACULTIES',
               label: 'عدد الكليّات (من بياناتك)',
               value: facCount,
               empty: facs.isPending,
@@ -2232,7 +2182,7 @@ export function UniversityInfoPage() {
           R342-08: the section opener is the §B2 bar — [01] + the h2
           (same heading semantics the r305s-kicker carried, on the
           D7a family grammar). */}
-        <SheetSection index="01" caption="IDENTITY" title="بطاقة تعريف">
+        <SheetSection title="بطاقة تعريف">
           <div className="r305u-facts">
             <FactRow deep label="الاسم الرسميّ" value={inst.name} />
             {inst.nameEn ? (
@@ -2245,7 +2195,7 @@ export function UniversityInfoPage() {
         {facs.isError ? (
           /* One honest error surface for the shared query (the
            * showcase branch's own convention). */
-          <SheetSection index="02" caption="FACULTIES" title="كلّيّات المؤسّسة">
+          <SheetSection title="كلّيّات المؤسّسة">
             <ErrorState
               message="تعذَّر تحميل قائمة الكليّات"
               error={facs.error}
@@ -2254,8 +2204,6 @@ export function UniversityInfoPage() {
           </SheetSection>
         ) : (
           <SheetSection
-            index="02"
-            caption="FACULTIES"
             title="كلّيّات المؤسّسة"
             aside={!facs.isPending && faculties.length > 0 ? (
               <span className="sg-label">{countAr(faculties.length, ['كلّيّة واحدة', 'كلّيّتان', 'كليّات', 'كلّيّة'])}</span>
@@ -2333,21 +2281,15 @@ export function UniversityInfoPage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'FACULTIES',
             label: 'عدد الكليّات (افتراضية)',
             value: facCount,
             empty: facs.isPending,
           },
           {
-            index: '02',
-            caption: 'DATA NATURE',
             label: 'طابع البيانات (مولَّدة لأغراض العرض)',
             value: 'تجريبية',
           },
           {
-            index: '03',
-            caption: 'SCOPE',
             label: 'النطاق (عرض فقط)',
             value: 'اصطناعية',
           },
@@ -2363,7 +2305,7 @@ export function UniversityInfoPage() {
           r365 audit: [01] leads the DOM — the bracket indices must
           follow reading order (the r351 A2 honesty law), so IDENTITY
           sits before VISION & MISSION's [02]. */}
-      <SheetSection index="01" caption="IDENTITY" title="بطاقة تعريف">
+      <SheetSection title="بطاقة تعريف">
         <div className="r305u-facts">
           <FactRow deep label="الاسم الرسميّ" value="مساحة عمل أُلارا التجريبية" />
           <FactRow deep label="النطاق" value="اصطناعية" />
@@ -2376,7 +2318,7 @@ export function UniversityInfoPage() {
 
       {/* Vision + Mission (the demo tenant's synthetic strategy —
           mirrors static-source.ts strategicPlan.*) */}
-      <SheetSection index="02" caption="VISION & MISSION" title="الرؤية والرسالة">
+      <SheetSection title="الرؤية والرسالة">
         <div className="sg-split">
           <div>
             <span className="sg-label">VISION</span>
@@ -2396,7 +2338,7 @@ export function UniversityInfoPage() {
       {facs.isError ? (
         /* One honest error surface for the shared query — no masked
            “لا توجد بيانات” empty states (audit 0-d P1). */
-        <SheetSection index="03" caption="FACULTIES" title="كليّات مساحة العمل">
+        <SheetSection title="كليّات مساحة العمل">
           <ErrorState
             message="تعذَّر تحميل قائمة الكليّات"
             error={facs.error}
@@ -2406,8 +2348,6 @@ export function UniversityInfoPage() {
       ) : (
         <>
           <SheetSection
-            index="03"
-            caption="FACULTIES"
             title="كليّات مساحة العمل"
             aside={!facs.isPending && facCountNum > 0 ? (
               <span className="sg-label">{countAr(facCountNum, ['كلّيّة واحدة', 'كلّيّتان', 'كليّات', 'كلّيّة'])}</span>
@@ -2452,7 +2392,7 @@ export function UniversityInfoPage() {
           institution's own affair. The honest line mirrors the demo
           workspace's fact sheet (backend zu-sync static-source.ts —
           one source, never hand-retyped: the r155b lesson). */}
-      <SheetSection index="04" caption="PROFILE" title="بطاقة تعريف المؤسّسة">
+      <SheetSection title="بطاقة تعريف المؤسّسة">
         <div className="r305u-rows">
           <div className="r305u-row">
             <span className="text-sm r305u-row-main">لا عضويّات</span>
@@ -2471,7 +2411,7 @@ export function UniversityInfoPage() {
       {/* Strategic plan — r350-B2: the eight synthetic bullets trimmed to
           three representative rows (the demo workspace shows the grammar,
           not an essay; the full set lives in the seed corpus). */}
-      <SheetSection index="05" caption="STRATEGY 2024–2028" title="الخطّة الاستراتيجيّة">
+      <SheetSection caption="STRATEGY 2024–2028" title="الخطّة الاستراتيجيّة">
         <div className="grid-2 r305u-rows">
           {[
             'تقديم برامج تعليميّة وفق معايير الجودة المحليّة والدوليّة',
@@ -2486,7 +2426,7 @@ export function UniversityInfoPage() {
         </div>
       </SheetSection>
 
-      <SheetSection index="06" caption="DEGREES" title="الشهادات والبرامج الأكاديميّة">
+      <SheetSection title="الشهادات والبرامج الأكاديميّة">
         <div className="grid-3" style={{ gap: 'var(--sp-3)', marginBlockEnd: 'var(--sp-4)' }}>
           {[
             { ar: 'الإجازة الجامعيّة', en: 'Bachelor / Licence' },
@@ -2508,7 +2448,7 @@ export function UniversityInfoPage() {
         </div>
       </SheetSection>
 
-      <SheetSection index="07" caption="CONTACT" title="معلومات التواصل">
+      <SheetSection title="معلومات التواصل">
         <div className="grid-2">
           <FactRow label="العنوان" value="بلا عنوان حقيقي" />
           <FactRow label="الهاتف" value="+218 23 762659" mono />

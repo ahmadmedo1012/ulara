@@ -689,8 +689,6 @@ function MyTemplatesSection({ onBuild }: { onBuild: () => void }) {
      * TEMPLATES section: the counted honest note + the tab's ONE build
      * action on the head rule, the row sheets as the body. */
     <SheetSection
-      index="01"
-      caption="MY TEMPLATES"
       title="قوالب اختباراتي"
       aside={(
         <>
@@ -961,8 +959,6 @@ function QuestionBankSection() {
      * channel note as the body's lead line, the calm filter toolbar
      * beneath it. */
     <SheetSection
-      index="01"
-      caption="QUESTION BANK"
       title="بنك الأسئلة المعتمدة"
       aside={
         <Button variant="accent" className="hr-cta" onClick={() => setCreating(true)}>
@@ -2093,8 +2089,6 @@ function ModerationQueueSection() {
     /* R359 (A3 · W2-c) — the queue rides the framed [01] MODERATION
      * QUEUE section; the counted awaiting note rides the head rule. */
     <SheetSection
-      index="01"
-      caption="MODERATION QUEUE"
       title="قوالب بانتظار المراجعة"
       aside={(
         (q.isPending || (q.data != null && q.data.length > 0)) ? (
@@ -2238,22 +2232,16 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'QUESTIONS',
             label: 'أسئلة القالب',
             value: template.questions.length,
             empty: template.questions.length === 0,
           },
           {
-            index: '02',
-            caption: 'POINTS',
             label: 'مجموع النقاط',
             value: totalPoints,
             empty: totalPoints === 0,
           },
           {
-            index: '03',
-            caption: 'ATTEMPTS',
             label: 'محاولات الطلاب',
             value: template._count.attempts,
           },
@@ -2268,8 +2256,6 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
       <div className="exa-split">
         <div className="exa-main">
           <SheetSection
-            index="01"
-            caption="TEMPLATE QUESTIONS"
             title="أسئلة القالب"
             aside={(
               <span className="sg-label">
@@ -2788,8 +2774,6 @@ function AttemptsSection({ template }: { template: ExamTemplateDetail }) {
 
   return (
     <SheetSection
-      index="02"
-      caption="GRADING"
       title="التصحيح"
       aside={(
         <>

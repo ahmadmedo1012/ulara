@@ -66,7 +66,7 @@ const FILTERS: Array<{ key: CourseFilter; label: string }> = [
   { key: 'all', label: 'الكل' },
   { key: 'active', label: 'قيد التقدّم' },
   { key: 'done', label: 'مكتملة' },
-  { key: 'attention', label: 'بحاجة إلى اهتمام' },
+  { key: 'attention', label: 'تحتاج متابعة' },
 ];
 
 function matchesFilter(e: MyEnrollment, f: CourseFilter): boolean {
@@ -229,30 +229,25 @@ export default function StudentCoursesPage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'ENROLLED',
             label: 'مقرّرات مسجَّلة هذا الفصل',
             value: data?.length ?? 0,
             empty: isPending || isError,
           },
           {
-            index: '02',
-            caption: 'COMPLETED',
             label: 'مكتملة',
             value: counts.done,
             empty: isPending || isError,
           },
           {
-            index: '03',
-            caption: 'IN PROGRESS',
             label: 'قيد التقدّم',
             value: counts.active,
             empty: isPending || isError,
           },
           {
-            index: '04',
-            caption: 'STALLED',
-            label: 'بحاجة إلى اهتمام',
+            /* world layer — the label shortened to the KPI register's
+               one-line seat (the 17-char form clipped to «بحاجة إلى …»
+               inside the card at every band; the reviewer census catch). */
+            label: 'تحتاج متابعة',
             value: counts.attention,
             empty: isPending || isError,
           },
@@ -284,7 +279,7 @@ export default function StudentCoursesPage() {
           the body). Loading, error and both empty registers (the
           no-enrollments door + the empty filter bucket) live INSIDE
           the framed section. */}
-      <SheetSection index="01" caption="ENROLLED COURSES" title="مقرّراتك" pad="none">
+      <SheetSection title="مقرّراتك" pad="none">
         {isError && (
           <div className="sg-pad-in">
             <ErrorState error={error} onRetry={() => refetch()} />
@@ -314,8 +309,6 @@ export default function StudentCoursesPage() {
       </SheetSection>
 
       <SheetSection
-        index="02"
-        caption="UPCOMING ASSIGNMENTS"
         title="الواجبات القادمة"
         pad="none"
         aside={

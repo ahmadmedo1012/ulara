@@ -204,17 +204,17 @@ export default function JobsPage() {
       {isPending ? (
         /* R359 — the pending mirror: the framed sheet + the DataSheet's
            own skeleton body (the table IS the body). */
-        <SheetSection index="01" caption="JOB BOARD" title="فرص العمل المفتوحة" pad="none">
+        <SheetSection title="فرص العمل المفتوحة" pad="none">
           <DataSheet caption="فرص العمل" columns={columns} rows={[]} loading />
         </SheetSection>
       ) : isError ? (
-        <SheetSection index="01" caption="JOB BOARD" title="فرص العمل المفتوحة">
+        <SheetSection title="فرص العمل المفتوحة">
           <ErrorState error={error} onRetry={() => refetch()} />
         </SheetSection>
       ) : jobs.length === 0 ? (
         /* R359: the empty board is the sheet's reserved-but-empty
            region — the hairline placeholder frame (same honest copy). */
-        <SheetSection index="01" caption="JOB BOARD" title="فرص العمل المفتوحة">
+        <SheetSection title="فرص العمل المفتوحة">
           <SheetEmpty
             code="NO-POSTINGS"
             title="لا توجد فرص نشطة هذا الأسبوع"
@@ -229,20 +229,14 @@ export default function JobsPage() {
           <KpiBand
             items={[
               {
-                index: '01',
-                caption: 'OPENINGS',
                 label: 'فرص مفتوحة على اللوحة',
                 value: jobs.length,
               },
               {
-                index: '02',
-                caption: 'TYPES',
                 label: 'أنواع عقود متاحة للتصفية',
                 value: types.length,
               },
               {
-                index: '03',
-                caption: 'APPLIED',
                 label: 'طلبات قدّمتها من هذه اللوحة',
                 value: appliedJobIds.size,
               },
@@ -278,8 +272,6 @@ export default function JobsPage() {
           {/* R359 — the board sheet: the counted line rides the head
               rule's aside slot; pad=none (the table IS the body). */}
           <SheetSection
-            index="01"
-            caption="JOB BOARD"
             title="فرص العمل المفتوحة"
             aside={(
               /* The counted line — honest about the filtered subset

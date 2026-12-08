@@ -202,9 +202,11 @@ describe('LibraryPage — the deep summary band (R305-A7)', () => {
     renderLibrary('/student/library?tab=research');
 
     const section = Array.from(document.querySelectorAll('section.sg-section')).find(
-      (el) => el.querySelector('.sg-caption')?.textContent === 'ARCHIVE',
+      (el) => el.querySelector('.sg-title')?.textContent?.includes('ملخص الأرشيف'),
     );
     expect(section).toBeDefined();
+    // WORLD (lane 3): the Latin ARCHIVE caption is retired; the Arabic
+    // title locates the sheet.
     // The four archive facts, label-under-numeral in the band register.
     const band = section!.querySelector('.sg-kpis');
     expect(band).not.toBeNull();

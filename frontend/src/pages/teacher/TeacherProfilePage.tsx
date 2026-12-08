@@ -270,7 +270,7 @@ export default function TeacherProfilePage() {
 
       {/* Header: avatar + name + rank + verification — R359: the
           [01] IDENTITY frame. */}
-      <SheetSection index="01" caption="IDENTITY" title="البطاقة الأكاديمية">
+      <SheetSection title="البطاقة الأكاديمية">
         <div className="teacher-header">
           <UserAvatar
             initials={profile.avatarInitials ?? `${profile.firstName?.[0] ?? profile.name?.[0] ?? ''}${profile.lastName?.[0] ?? ''}`}
@@ -311,21 +311,15 @@ export default function TeacherProfilePage() {
       <KpiBand
         items={[
           {
-            index: '01',
-            caption: 'COURSES',
             label: 'المقرّرات هذا الفصل',
             value: profile.workload.courseCount,
             delta: countAr(profile.workload.totalCredits, ['وحدة معتمدة واحدة', 'وحدتان معتمدتان', 'وحدات معتمدة', 'وحدة معتمدة']),
           },
           {
-            index: '02',
-            caption: 'STUDENTS',
             label: 'إجمالي الطلاب',
             value: profile.workload.totalEnrolled,
           },
           {
-            index: '03',
-            caption: 'DEGREE',
             label: 'الدرجة العلمية',
             value: DEGREE_LABEL[profile.degreeLevel] ?? profile.degreeLevel,
             delta: countAr(profile.yearsExperience, ['سنة خبرة واحدة', 'سنتا خبرة', 'سنوات خبرة', 'سنة خبرة']),
@@ -334,7 +328,7 @@ export default function TeacherProfilePage() {
       />
 
       {/* Bio + contact (editable) — R359: [02] BIO. */}
-      <SheetSection index="02" caption="BIO" title="نبذة شخصية">
+      <SheetSection title="نبذة شخصية">
         {editing && draft ? (
           /* r152c (A2): the four edit-mode controls were placeholder-ONLY
              — no accessible name at all. FormField gives each a real
@@ -357,7 +351,7 @@ export default function TeacherProfilePage() {
       </SheetSection>
 
       <div className="grid-2">
-        <SheetSection index="03" caption="OFFICE" title="المكتب وساعات العمل">
+        <SheetSection title="المكتب وساعات العمل">
           {editing && draft ? (
             <div className="flex-col gap-2">
               <FormField label="موقع المكتب" id="teacher-office-location-field">
@@ -399,7 +393,7 @@ export default function TeacherProfilePage() {
           )}
         </SheetSection>
 
-        <SheetSection index="04" caption="WEBSITE" title="الموقع الإلكتروني">
+        <SheetSection title="الموقع الإلكتروني">
           {editing && draft ? (
             <FormField label="الموقع الإلكتروني" id="teacher-website-field">
               <input
@@ -422,7 +416,7 @@ export default function TeacherProfilePage() {
 
       {/* Subject keywords + degree summary */}
       <div className="grid-2">
-        <SheetSection index="05" caption="RESEARCH INTERESTS" title="مجالات الاهتمام البحثي">
+        <SheetSection title="مجالات الاهتمام البحثي">
           {profile.subjectKeywords.length === 0 ? (
             <div className="text-sm text-muted">لم تُسجَّل مجالات بحثية بعد.</div>
           ) : (
@@ -432,8 +426,6 @@ export default function TeacherProfilePage() {
           )}
         </SheetSection>
         <SheetSection
-          index="06"
-          caption="CREDENTIALS"
           title="الشهادات والاعتمادات"
           /* r157 / 6A9 — countAr grammar: «3 شهادات» (the old
            * `${n} شهادة` template broke at 0 and 2); the zero case
@@ -466,8 +458,6 @@ export default function TeacherProfilePage() {
 
       {/* Publications & awards — R359: [07] PUBLICATIONS. */}
       <SheetSection
-        index="07"
-        caption="PUBLICATIONS"
         title="المنشورات العلمية"
         aside={(
           <span className="sg-label">
@@ -506,8 +496,6 @@ export default function TeacherProfilePage() {
       </SheetSection>
 
       <SheetSection
-        index="08"
-        caption="AWARDS"
         title="التكريمات والجوائز"
         aside={(
           <span className="sg-label">
@@ -545,8 +533,6 @@ export default function TeacherProfilePage() {
 
       {/* Courses currently teaching — R359: [09] CURRENT COURSES. */}
       <SheetSection
-        index="09"
-        caption="CURRENT COURSES"
         title="المقرّرات الحالية"
         aside={(
           <span className="sg-label">

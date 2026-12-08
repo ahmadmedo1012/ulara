@@ -5,6 +5,15 @@
    rewrite other waves' sections. Import order: before polish.css.
    ════════════════════════════════════════════════════════════════════ */
 
+/* WORLD CONTRACT v1 (docs/world/lane3) — shared token foundation for
+   the four-lane world-class rebuild. Lane 3 entry: imported here so
+   every learning surface composes against the same --w-* names. */
+@import './tokens/world-contract.css';
+/* WORLD LAYER (docs/world/lane3) — the learning-surfaces identity sheet
+   (unlayered: wins over every @layer pages family sheet at equal
+   specificity; loads with the global bundle). See its header. */
+@import './student/world.css';
+
 @layer pages {
 
   /* ── LecturePlayerPage ──────────────────────────────────────────── */

@@ -205,8 +205,6 @@ export default function CatalogPage() {
           Card wrapper above the sheet is retired), visible in every
           state so a failed fetch never strands the field. */}
       <SheetSection
-        index="01"
-        caption="INSTITUTION CATALOG"
         title="مقرّرات المؤسسة"
         aside={
           !catalog.isPending && !catalog.isError && meta ? (

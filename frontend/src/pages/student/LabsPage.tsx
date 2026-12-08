@@ -186,15 +186,11 @@ export default function LabsPage() {
           <KpiBand
             items={[
               {
-                index: '01',
-                caption: 'LABS',
                 label: 'معامل متاحة في دليل المنصّة',
                 value: labs.isPending ? 0 : labs.isError ? '—' : (labs.data?.length ?? 0),
                 empty: labs.isPending,
               },
               {
-                index: '02',
-                caption: 'ACTIVE',
                 label: 'جلسات نشطة',
                 value: labStats.isPending ? 0 : labStats.isError || !labStats.data ? '—' : labStats.data.active,
                 empty: labStats.isPending,
@@ -206,8 +202,6 @@ export default function LabsPage() {
                   : undefined,
               },
               {
-                index: '03',
-                caption: 'COMPLETED',
                 label: 'تجارب مكتملة',
                 value: labStats.isPending ? 0 : labStats.isError || !labStats.data ? '—' : labStats.data.completed,
                 empty: labStats.isPending,
@@ -220,8 +214,6 @@ export default function LabsPage() {
               resolved labs count rides the head rule's aside slot
               (countAr for assistive tech). */}
           <SheetSection
-            index="01"
-            caption="LAB CATALOG"
             title="دليل المعامل"
             aside={!labs.isPending && !labs.isError && (labs.data?.length ?? 0) > 0 ? (
               <span className="sg-label">{countAr(labs.data!.length, ['معمل واحد متاح', 'معملان متاحان', 'معامل متاحة', 'معملاً متاحاً'])}</span>

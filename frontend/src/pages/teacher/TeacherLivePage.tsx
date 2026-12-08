@@ -76,7 +76,7 @@ function LiveSkeleton() {
           </div>
         ))}
       </div>
-      <SheetSection caption="SESSIONS" title="الجلسات" reveal={false}>
+      <SheetSection title="الجلسات" reveal={false}>
         <div className="flex-col gap-2" aria-hidden>
           {[0, 1, 2].map((i) => (
             <div key={i} className="run-row">
@@ -213,8 +213,6 @@ export default function TeacherLivePage() {
           <KpiBand
             items={[
               {
-                index: '01',
-                caption: 'LIVE',
                 label: 'مباشرة الآن',
                 value: live.length,
                 /* A6 P2 (22-a): keep the honest zeros, add the one-word
@@ -223,16 +221,12 @@ export default function TeacherLivePage() {
                 delta: live.length === 0 ? 'لا بثّ نشط حالياً' : 'يمكن إنهاؤها من هنا',
               },
               {
-                index: '02',
-                caption: 'SCHEDULED',
                 label: 'مجدولة',
                 value: scheduled.length,
                 delta: scheduled.length === 0 ? 'لا جلسات قادمة' : 'قادمة في جدولك',
                 deltaTone: scheduled.length === 0 ? undefined : 'positive',
               },
               {
-                index: '03',
-                caption: 'ENDED',
                 label: 'منتهية',
                 value: past.length,
                 delta: past.length === 0 ? 'لا جلسات سابقة' : 'معروضة في الأسفل',
@@ -243,7 +237,7 @@ export default function TeacherLivePage() {
           {/* New-session form — R359: the [01] NEW SESSION frame (an
               authoring surface on the sheet). */}
           {showForm && (
-            <SheetSection index="01" caption="NEW SESSION" title="جلسة بث جديدة">
+            <SheetSection title="جلسة بث جديدة">
               <form onSubmit={onSubmit} className="flex-col gap-3">
                 {offerings.isError && (
                   <div className="form-feedback fail" role="alert">
@@ -385,8 +379,6 @@ export default function TeacherLivePage() {
           {/* Live now — R359: the [02] LIVE NOW frame. */}
           {live.length > 0 && (
             <SheetSection
-              index="02"
-              caption="LIVE NOW"
               title="مباشرة الآن"
               aside={<span className="sg-label">جلسات نشطة — يمكنك إنهاؤها من هنا</span>}
             >
@@ -409,8 +401,6 @@ export default function TeacherLivePage() {
               [03] SCHEDULED frame carries the counted noun on the head
               rule. */}
           <SheetSection
-            index="03"
-            caption="SCHEDULED"
             title="جلسات قادمة"
             aside={(
               <span className="sg-label">
@@ -448,7 +438,7 @@ export default function TeacherLivePage() {
               The old silent .slice(0, 10) hid the rest. R359: the [04]
               PAST frame. */}
           {past.length > 0 && (
-            <SheetSection index="04" caption="PAST" title="جلسات سابقة">
+            <SheetSection title="جلسات سابقة">
               <div className="flex-col gap-2">
                 {past.slice(0, 10).map((s) => (
                   <SessionRow key={s.id} session={s} />

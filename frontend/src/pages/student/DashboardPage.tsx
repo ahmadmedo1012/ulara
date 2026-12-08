@@ -389,8 +389,8 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
                     segments={segments}
                     ariaLabel={`محاضرات المقرّر: أُنجزت ${formatInt(doneCount)} من ${formatInt(segments.length)}`}
                   />
-                  <bdi className="ind-mono dash-resume-segcount" dir="ltr">
-                    {String(doneCount).padStart(2, '0')}/{String(segments.length).padStart(2, '0')}
+                  <bdi className="dash-resume-segcount" dir="ltr">
+                    {formatInt(doneCount)} / {formatInt(segments.length)}
                   </bdi>
                 </div>
               </div>

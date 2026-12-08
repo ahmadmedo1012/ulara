@@ -119,8 +119,6 @@ export default function TeacherIntelligencePage() {
           frame; the tier ladder rides the KpiBand register below, the
           signal chips speak the hairline sg-flag vocabulary. */}
       <SheetSection
-        index="01"
-        caption="RISK BOARD"
         title="طلاب يحتاجون متابعة"
         aside={(
           <>
@@ -189,8 +187,6 @@ export default function TeacherIntelligencePage() {
       {/* My offerings — R359: the [02] MY OFFERINGS frame; the Superlist
           row catalog stays (one row per offering, detail one tap away). */}
       <SheetSection
-        index="02"
-        caption="MY OFFERINGS"
         title="مقرّراتي"
         aside={(
           (offerings.isPending || (offerings.data != null && offerings.data.length > 0)) ? (
@@ -245,22 +241,16 @@ function FlaggedLadder({ counts }: {
     <KpiBand
       items={[
         {
-          index: '01',
-          caption: 'WATCH',
           label: RISK_LABEL.WATCH,
           value: counts.WATCH,
         },
         {
-          index: '02',
-          caption: 'AT-RISK',
           label: RISK_LABEL.AT_RISK,
           value: counts.AT_RISK,
           deltaTone: counts.AT_RISK > 0 ? 'warning' : undefined,
           delta: counts.AT_RISK > 0 ? 'مراقبة مستمرّة' : undefined,
         },
         {
-          index: '03',
-          caption: 'CRITICAL',
           label: RISK_LABEL.CRITICAL,
           value: counts.CRITICAL,
           deltaTone: counts.CRITICAL > 0 ? 'danger' : undefined,
@@ -513,15 +503,11 @@ export function TeacherOfferingDetailPage() {
         <KpiBand
           items={[
             {
-              index: '01',
-              caption: 'ENROLLED',
               label: 'مسجَّلون',
               value: analytics.data.enrolled,
               delta: 'تسجيلات نشطة في المقرّر',
             },
             {
-              index: '02',
-              caption: 'ATTENDANCE',
               label: 'الحضور العام',
               value: analytics.data.overallAttendance,
               unit: '٪',
@@ -529,8 +515,6 @@ export function TeacherOfferingDetailPage() {
               deltaTone: analytics.data.overallAttendance >= 75 ? 'positive' : 'danger',
             },
             {
-              index: '03',
-              caption: 'AVG',
               label: 'متوسط الدرجات',
               value: analytics.data.avgGrade,
               unit: '٪',
@@ -538,8 +522,6 @@ export function TeacherOfferingDetailPage() {
               deltaTone: analytics.data.avgGrade >= 65 ? 'positive' : 'warning',
             },
             {
-              index: '04',
-              caption: 'PASS RATE',
               label: 'نسبة النجاح',
               value: analytics.data.passRate,
               unit: '٪',
@@ -557,7 +539,7 @@ export function TeacherOfferingDetailPage() {
       />
 
       {tab === 'students' && (
-        <SheetSection index="01" caption="LIVE ROSTER" title="قائمة الطلاب — تحليل لحظي">
+        <SheetSection title="قائمة الطلاب — تحليل لحظي">
           {students.isPending ? (
             <ListSkeleton rows={4} />
           ) : students.isError ? (
@@ -614,8 +596,6 @@ export function TeacherOfferingDetailPage() {
 
       {tab === 'curriculum' && (
         <SheetSection
-          index="02"
-          caption="CURRICULUM AI"
           title="اقتراح هيكل منهج (محاكاة قالبية)"
           aside={
             /* R305: the tab's one primary action rides the ember-flavored

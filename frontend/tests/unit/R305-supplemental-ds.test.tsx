@@ -380,16 +380,17 @@ describe('R305 alerts — the notification list de-boxes onto the page surface (
     const section = container.querySelector('section.r305p-alerts');
     expect(section).not.toBeNull();
     expect(section!.getAttribute('aria-label')).toBe('سجل الإشعارات');
-    /* R359 re-pin: the log's heading rides the framed sheet section —
-       [01] NOTIFICATION LOG / آخر الإشعارات — still inside the same
-       role-neutral .r305p-alerts section. */
+    /* WORLD (lane 3): the heading rides the framed sheet section —
+       آخر الإشعارات — still inside the same role-neutral
+       .r305p-alerts section. The Latin caption + [nn] index retired. */
     const head = section!.querySelector('.sg-head');
     expect(head).not.toBeNull();
     expect(head!.querySelector('.sg-title')!.textContent).toBe('آخر الإشعارات');
-    expect(head!.querySelector('.sg-caption')!.textContent).toBe('NOTIFICATION LOG');
-    expect(head!.querySelector('.sg-index')!.textContent).toBe('[01]');
-    // The server's honest total rides the head rule (the mono BarCount).
-    expect(head!.querySelector('.sg-aside .r319s-count')!.textContent).toBe('02');
+    expect(head!.querySelector('.sg-caption')).toBeNull();
+    expect(head!.querySelector('.sg-index')).toBeNull();
+    // WORLD LAYER (docs/world/lane3): the padded `02` mono index retired —
+    // the head rule's aside reads the countAr phrase (total 2 → «إشعاران»).
+    expect(head!.querySelector('.sg-aside .r319s-count')!.textContent).toBe('إشعاران');
     // r351 A2 (Q2): the [0N] gutter register stays retired.
     expect(section!.querySelector('.r319s-bar-index')).toBeNull();
     // The hairline rows sit DIRECTLY on the page surface — the np-row's
@@ -429,19 +430,21 @@ describe('R305 labs — the catalog is ONE editorial section with honest states'
     const { container } = renderPage(<LabsPage />);
 
     // The section exists as the framed sheet (a real heading, not a
-    // card title) — located by its LAB CATALOG caption register.
+    // card title) — located by its Arabic title (WORLD lane 3: the
+    // Latin caption register is retired).
     const section = Array.from(container.querySelectorAll('section.sg-section')).find(
-      (el) => el.querySelector('.sg-caption')?.textContent === 'LAB CATALOG',
+      (el) => el.querySelector('.sg-title')?.textContent === 'دليل المعامل',
     );
     expect(section).not.toBeNull();
-    /* R359 re-pin: the catalog heading rides the framed sheet section —
-       [01] LAB CATALOG / دليل المعامل — with the labs count on the
-       head rule's aside (the honest mono register). */
+    /* WORLD (lane 3): the catalog heading rides the framed sheet
+       section — دليل المعامل — with the labs count on the head
+       rule's aside (the honest counted register). */
     const head = section!.querySelector('.sg-head');
     expect(head).not.toBeNull();
     expect(head!.querySelector('.sg-title')!.textContent).toBe('دليل المعامل');
-    expect(head!.querySelector('.sg-caption')!.textContent).toBe('LAB CATALOG');
-    expect(head!.querySelector('.sg-index')!.textContent).toBe('[01]');
+    // WORLD: the Latin caption + [nn] mono index are retired.
+    expect(head!.querySelector('.sg-caption')).toBeNull();
+    expect(head!.querySelector('.sg-index')).toBeNull();
     // The honest counted aside rides the head rule (countAr phrase).
     expect(head!.querySelector('.sg-aside .sg-label')!.textContent).toContain('معملان متاحان');
     // r351 A2 (Q2): the [0N] gutter register stays retired.

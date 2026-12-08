@@ -290,8 +290,11 @@ describe('R305 course detail — the curriculum sections ride the kicker heading
        sections now (h2.sg-title + Latin mono caption + [nn] index). */
     const titles = Array.from(document.querySelectorAll('section.sg-section h2.sg-title')).map((h) => h.textContent);
     expect(titles).toEqual(['مؤشرات المقرّر', 'المحاضرات', 'المواد المرفقة', 'الجدول الأسبوعي', 'الواجبات']);
-    const captions = Array.from(document.querySelectorAll('section.sg-section .sg-caption')).map((h) => h.textContent);
-    expect(captions).toEqual(['COURSE SHEET', 'CURRICULUM', 'MATERIALS', 'WEEKLY SCHEDULE', 'ASSIGNMENTS']);
+    /* WORLD (lane 3): the Latin mono captions + [nn] indexes are
+       retired — the academic calm voice is Arabic-first; the h2 titles
+       above carry the same section contract alone. */
+    expect(document.querySelectorAll('section.sg-section .sg-caption')).toHaveLength(0);
+    expect(document.querySelectorAll('.sg-index')).toHaveLength(0);
     // r351 A2 (Q2): the [0N] gutter register stays retired.
     expect(document.querySelectorAll('.r319s-bar-index')).toHaveLength(0);
     // The lectures section carries the watched/total ratio as quiet mono meta

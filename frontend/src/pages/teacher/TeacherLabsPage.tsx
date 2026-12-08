@@ -159,22 +159,16 @@ export default function TeacherLabsPage() {
           <KpiBand
             items={[
               {
-                index: '01',
-                caption: 'LABS',
                 label: 'معامل متاحة',
                 value: labs?.length ?? 0,
                 delta: 'جاهزة للتجربة',
               },
               {
-                index: '02',
-                caption: 'CATEGORIES',
                 label: 'فئات المعامل',
                 value: categories,
                 delta: 'شبكات، علوم، ذكاء اصطناعي…',
               },
               {
-                index: '03',
-                caption: 'PLATFORMS',
                 label: 'منصّات التدريب',
                 value: platforms,
                 delta: 'منصّات مختلفة داخل المعامل',
@@ -205,8 +199,6 @@ export default function TeacherLabsPage() {
             /* R359 (A3 · W2-c) — the [01] AVAILABLE LABS frame; the
              * counted noun rides the head rule's aside. */
             <SheetSection
-              index="01"
-              caption="AVAILABLE LABS"
               title="المعامل المتاحة"
               aside={(
                 labs && labs.length > 0 ? (

@@ -1737,7 +1737,7 @@ export const COMPETITION_ROWS = [
     title: 'تحدي البرمجة التنافسية',
     description: 'ثلاث مسائل خلال ساعتين.',
     category: 'برمجة',
-    prize: 'شهادة + نقاط خبرة',
+    prize: 'شهادة + نقاط إتقان', /* world lane3 — academic voice (the game register retires) */
     deadline: iso(24 * 6),
     status: 'OPEN' as const,
     iconEmoji: null,

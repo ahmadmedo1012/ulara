@@ -138,7 +138,7 @@ describe('StudentCoursesPage — the light single-line summary (r173a)', () => {
       'مقرّرات مسجَّلة هذا الفصل',
       'مكتملة',
       'قيد التقدّم',
-      'بحاجة إلى اهتمام',
+      'تحتاج متابعة', /* world layer — the KPI one-line register */
     ]);
   });
 

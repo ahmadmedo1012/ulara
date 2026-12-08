@@ -196,7 +196,7 @@ export default function LivePage() {
       ) : isError ? (
         /* API-down is the default demo state — surface it honestly with
            retry inside the framed session log. */
-        <SheetSection index="01" caption="SESSION LOG" title="جلسات البثّ">
+        <SheetSection title="جلسات البثّ">
           <ErrorState
             message="تعذَّر تحميل البثوث"
             error={error}
@@ -211,22 +211,16 @@ export default function LivePage() {
           <KpiBand
             items={[
               {
-                index: '01',
-                caption: 'LIVE',
                 label: 'مباشرة الآن',
                 value: live.length,
                 delta: live.length > 0 ? 'على الهواء الآن' : undefined,
                 deltaTone: live.length > 0 ? 'signal' : undefined,
               },
               {
-                index: '02',
-                caption: 'SCHEDULED',
                 label: 'جلسات قادمة',
                 value: upcoming.length,
               },
               {
-                index: '03',
-                caption: 'ENDED',
                 label: 'جلسات منتهية',
                 value: ended.length,
               },
@@ -241,7 +235,7 @@ export default function LivePage() {
               has ANY content. R359: the one empty state is the
               hairline placeholder frame. */}
           {list.length === 0 ? (
-            <SheetSection index="01" caption="SESSION LOG" title="جلسات البثّ">
+            <SheetSection title="جلسات البثّ">
               <SheetEmpty
                 code="NO-SESSIONS"
                 title="لا توجد بثوث بعد"
@@ -251,8 +245,6 @@ export default function LivePage() {
           ) : (
             <>
               <SheetSection
-                index="01"
-                caption="ON AIR"
                 title="مباشرة الآن"
                 aside={live.length > 0 ? (
                   <span className="sg-label">{countAr(live.length, ['جلسة واحدة', 'جلستان', 'جلسات', 'جلسة'])}</span>
@@ -284,8 +276,6 @@ export default function LivePage() {
               </SheetSection>
 
               <SheetSection
-                index="02"
-                caption="SCHEDULED"
                 title="جلسات قادمة"
                 aside={upcoming.length > 0 ? (
                   <span className="sg-label">{countAr(upcoming.length, ['جلسة واحدة', 'جلستان', 'جلسات', 'جلسة'])}</span>
@@ -308,8 +298,6 @@ export default function LivePage() {
 
               {recent.length > 0 && (
                 <SheetSection
-                  index="03"
-                  caption="RECENT"
                   title="جلسات منتهية"
                   aside={(
                     /* The board prints the rows it shows (the latest

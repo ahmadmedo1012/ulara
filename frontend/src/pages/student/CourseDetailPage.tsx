@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Play, FileText,
-  CheckCircle2, ChevronLeft, ChevronRight, Presentation, Video, FileArchive, Image,
+  CheckCircle2, ChevronRight, Presentation, Video, FileArchive, Image,
   type LucideIcon, NotebookText
 } from 'lucide-react';
 import { Badge, ProgressBar } from '../../components/primitives';
@@ -219,10 +219,12 @@ export default function CourseDetailPage() {
       render: (lec) => (
         <span className="sg-cell-stack">
           <Link className="sg-cell-title" to={`/student/lectures/${lec.id}`}>
-            {/* r395 round-0b B4 — «المحاضرة 01 —» rides ONE unbroken run
-               (no-break spaces; the link's own text stays flat): line breaks land inside the lecture title, never between
-               the ordinal, the dash, or the title's first word. */}
-            المحاضرة{'\u00A0'}<bdi className="font-mono">{String(lec.ordinal).padStart(2, '0')}</bdi>{'\u00A0—\u00A0'}
+            {/* world layer — the padded [0N] mono register retires for the
+               ONE numeral formatter (formatInt). «المحاضرة N —» rides ONE
+               unbroken run (no-break spaces; the link's own text stays
+               flat): line breaks land inside the lecture title, never
+               between the ordinal, the dash, or the title's first word. */}
+            المحاضرة{'\u00A0'}<bdi>{formatInt(lec.ordinal)}</bdi>{'\u00A0—\u00A0'}
             {lec.title}
           </Link>
           <span className="sg-cell-sub">
@@ -356,7 +358,12 @@ export default function CourseDetailPage() {
             <span className="course-hero-progress-label text-sm text-muted">تقدّمك في المنهج</span>
             <span className="course-hero-progress-value font-mono">{formatPctValue(progressValue, 0)}</span>
           </div>
-          <ProgressBar value={lecProgress} color={tint} showValue={false} ariaLabel="نسبة إكمال محاضرات المقرر" />
+          {/* world layer — the fill rides the contract amber (the ONE
+              progress voice); the course tint keeps the icon wells. The
+              raw API hue painted a purple bar over the wash (the
+              reviewer census catch) and the tinted strip read muddy
+              brown-purple in dark. */}
+          <ProgressBar value={lecProgress} showValue={false} ariaLabel="نسبة إكمال محاضرات المقرر" />
           <div className="course-hero-progress-note text-sm text-muted">
             {countAr(watchedCount, ['محاضرة مكتملة', 'محاضرتان مكتملتان', 'محاضرات مكتملة', 'محاضرة مكتملة'])} من {data.lectures.length}
           </div>
@@ -370,9 +377,10 @@ export default function CourseDetailPage() {
             <Link to={`/student/lectures/${nextLec.id}`} className="btn primary" title={nextLec.title}>
               <Icon icon={Play} size={16} />
               التالي: المحاضرة <bdi>{nextLec.ordinal}</bdi>
-              {/* ChevronLeft = the RTL forward direction (matches
-                  the player's next-lecture button). */}
-              <Icon icon={ChevronLeft} size={16} />
+              {/* world layer — the trailing chevron retires: the play glyph
+                  + the verb carry the affordance (one directional glyph per
+                  control; the round-2 reviewer census read the pair as
+                  competing signals). */}
             </Link>
             <div
               className="course-hero-progress-note text-sm text-muted"
@@ -399,33 +407,25 @@ export default function CourseDetailPage() {
       {/* R359 (final sweep) — the course's own facts as ONE KpiBand in
           the framed sheet (the r221 stat line joins the dimension-string
           register). Every numeral derives from the live /full payload. */}
-      <SheetSection index="01" caption="COURSE SHEET" title="مؤشرات المقرّر" pad="none">
+      <SheetSection title="مؤشرات المقرّر" pad="none">
         <KpiBand
           items={[
             {
-              index: '01',
-              caption: 'LECTURES',
               label: 'المحاضرات',
               value: data.lectures.length,
               delta: countAr(watchedCount, ['واحدة مكتملة', 'مكتملتان', 'مكتملة', 'مكتملة']),
             },
             {
-              index: '02',
-              caption: 'MATERIALS',
               label: 'المواد المرفقة',
               value: data.materials.length,
               delta: countAr(data.materials.length, ['ملف واحد متاح', 'ملفان متاحان', 'ملفات متاحة', 'ملفاً متاحاً']),
             },
             {
-              index: '03',
-              caption: 'ASSIGNMENTS',
               label: 'الواجبات',
               value: data.assignments.length,
               delta: 'هذا الفصل',
             },
             {
-              index: '04',
-              caption: 'CLASSMATES',
               label: 'الطلاب المسجَّلون',
               value: data._count.enrollments,
             },
@@ -442,8 +442,6 @@ export default function CourseDetailPage() {
           assistive tech). */}
       <section aria-label="محاضرات المقرر" className="course-lectures">
         <SheetSection
-          index="02"
-          caption="CURRICULUM"
           title="المحاضرات"
           pad="none"
           aside={
@@ -522,8 +520,6 @@ export default function CourseDetailPage() {
       <div className="grid-2-1">
         <section aria-label="المواد المرفقة">
         <SheetSection
-          index="03"
-          caption="MATERIALS"
           title="المواد المرفقة"
           pad="none"
           aside={
@@ -593,8 +589,6 @@ export default function CourseDetailPage() {
 
         <section aria-label="الجدول الأسبوعي">
         <SheetSection
-          index="04"
-          caption="WEEKLY SCHEDULE"
           title="الجدول الأسبوعي"
           pad="none"
           aside={
@@ -634,8 +628,6 @@ export default function CourseDetailPage() {
       {/* R359 (final sweep): the assignments ledger joins the DataSheet
           register — mono weights + dates + the §B2 due chips. */}
       <SheetSection
-        index="05"
-        caption="ASSIGNMENTS"
         title="الواجبات"
         pad="none"
         aside={

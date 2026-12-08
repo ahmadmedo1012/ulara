@@ -945,8 +945,6 @@ export default function LecturePlayerPage() {
             {data.checkpoints.length > 0 && (
               <section className="lecture-sec" aria-label="نقاط التفاعل">
                 <SheetSection
-                  index="02"
-                  caption="CHECKPOINTS"
                   title="نقاط التفاعل"
                   pad="none"
                   aside={<BarCount n={checkpointsTotal} srLabel={countAr(checkpointsTotal, ['نقطة تفاعل واحدة', 'نقطتا تفاعل', 'نقاط تفاعل', 'نقطة تفاعل'])} />}
@@ -1001,8 +999,6 @@ export default function LecturePlayerPage() {
 
             <section className="lecture-sec" aria-label="فصول المحاضرة">
               <SheetSection
-                index="03"
-                caption="CHAPTERS"
                 title="فصول المحاضرة"
                 pad="none"
                 aside={<BarCount n={data.chapters.length} srLabel={countAr(data.chapters.length, ['فصل واحد', 'فصلان', 'فصول', 'فصلاً'])} />}
@@ -1065,8 +1061,6 @@ export default function LecturePlayerPage() {
             {data?.transcriptUrl != null && (
               <section className="lecture-sec" aria-label="النص المكتوب">
                 <SheetSection
-                  index="04"
-                  caption="TRANSCRIPT"
                   title="النص المكتوب"
                   pad="none"
                   aside={cues !== null && cues.length > 0
