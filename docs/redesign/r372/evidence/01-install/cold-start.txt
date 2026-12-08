@@ -1,6 +1,0 @@
-run1 TotalTime: 2347
-run1 WaitTime: 2349
-run2 TotalTime: 1661
-run2 WaitTime: 1665
-run3 TotalTime: 1890
-run3 WaitTime: 1894

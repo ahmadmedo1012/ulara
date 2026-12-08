@@ -1,3 +1,0 @@
-run1 TotalTime: 744
-run2 TotalTime: 661
-run3 TotalTime: 505
