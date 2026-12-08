@@ -93,3 +93,42 @@
     body { background: #fff; color: #000; }
   }
 }
+
+/* ═══ ROUTE TRANSITIONS (lane 1 · P2-S8) ═══════════════════════════
+   Two engines, one choreography (see lib/motion/worldTransitions.ts):
+   the View-Transition pseudos where supported, a class fallback
+   elsewhere. Transform/opacity only — never layout, never scroll. */
+main.w-route-enter,
+#main.w-route-enter {
+  animation: w-route-enter var(--w-dur-base) var(--w-ease-out);
+}
+@keyframes w-route-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main.w-route-enter,
+  #main.w-route-enter { animation: none; }
+}
+/* the UA-engine path: tag the root, style the pseudos */
+:root[data-w-route='vt'] {
+  view-transition-name: none;
+}
+:root[data-w-route='vt']::view-transition-old(root) {
+  animation: w-vt-out var(--w-dur-fast) var(--w-ease-in-out);
+}
+:root[data-w-route='vt']::view-transition-new(root) {
+  animation: w-vt-in var(--w-dur-base) var(--w-ease-out);
+}
+@keyframes w-vt-out {
+  to { opacity: 0; }
+}
+@keyframes w-vt-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-w-route='vt']::view-transition-old(root),
+  :root[data-w-route='vt']::view-transition-new(root) {
+    animation: none;
+  }
+}
