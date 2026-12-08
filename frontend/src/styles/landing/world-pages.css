@@ -222,7 +222,9 @@
   font-family: var(--font-mono);
   direction: ltr;
   unicode-bidi: isolate;
-  word-break: break-all;
+  word-break: normal;
+  overflow-wrap: break-word;
+  min-inline-size: 0;
 }
 /* the password eye never overlaps the dots: its 44px seat sits outside
    the input's text box (padding already reserves it) */
@@ -313,3 +315,64 @@
 .w369 .nf-actions,
 .w369 .p369-t5 .nf-actions,
 .w369 .p369-t5 .cs-actions { display: flex; flex-wrap: wrap; gap: var(--w-s3); align-items: center; }
+
+
+/* P7: the auth display title breathes — tall Reem Kufi ligatures need
+   the extra leading; the census flagged glyph collisions at lh-tight. */
+.w369 .auth-form-title { line-height: 1.5; }
+
+
+/* P7: the PageHead gains the world's seam ornament on the end side —
+   the empty counterweight the campus review asked for (original art,
+   one entry rule like every other band boundary). */
+.w369 .p369-head { position: relative; }
+.w369 .p369-head::after {
+  content: '';
+  position: absolute;
+  inset-block-start: clamp(8px, 2vw, 24px);
+  inset-inline-end: clamp(0px, 2vw, 24px);
+  inline-size: clamp(120px, 18vw, 240px);
+  block-size: clamp(90px, 13vw, 180px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 180' fill='none'%3E%3Ccircle cx='196' cy='46' r='38' fill='%23A3DBC6' opacity='0.55'/%3E%3Ccircle cx='150' cy='84' r='20' fill='%23F7D774'/%3E%3Crect x='60' y='120' width='56' height='56' rx='18' fill='%23F6B7A0' opacity='0.8' transform='rotate(14 60 120)'/%3E%3Ccircle cx='18' cy='150' r='9' fill='%23C2B5F4'/%3E%3Ccircle cx='214' cy='128' r='6' fill='%232B2654'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0.95;
+}
+@media (max-width: 720px) {
+  .w369 .p369-head::after { opacity: 0.5; inline-size: 96px; block-size: 72px; }
+}
+
+
+/* P7 fix: the demo credentials NEVER stack letter-by-letter — the
+   email line always takes its own full-width row (break-word as the
+   last resort, never `anywhere` which shrinks min-content to a glyph). */
+.w369 .auth-demo-row { flex-wrap: wrap; }
+.w369 .auth-demo-row .auth-demo-row-job { flex: 1 1 auto; }
+.w369 .auth-demo-row .auth-demo-row-creds { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; gap: var(--sp-3); align-items: baseline; }
+.w369 .auth-demo-cred { overflow-wrap: break-word; word-break: normal; white-space: nowrap; }
+.w369 .auth-demo-cred:where(.auth-demo-cred-pw) { white-space: nowrap; }
+
+/* P7 fix: display headlines never clip their ascenders/diacritics —
+   generous leading + no vertical clipping inside the head seats. */
+.w369 .p369-h1,
+.w369 .p369-title,
+.w369 .p369-head-title { line-height: 1.45; }
+.w369 .p369-head,
+.w369 .p369-t1,
+.w369 .p369-t2,
+.w369 .p369-t3,
+.w369 .p369-t4 { overflow: visible; }
+
+
+/* P7 final fix (auth desktop): the demo hint is a REAL second column —
+   the card widens, the hint column gets its share, and the test-account
+   table runs ONE row per line at full hint width (never 126px cells). */
+.w369 .p369 .auth-card:has(.auth-demo-hint) { max-inline-size: 820px; }
+.w369 .p369 .auth-card:has(.auth-demo-hint) .auth-form {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+.w369 .p369 .auth-card:has(.auth-demo-hint) .auth-demo-table {
+  grid-template-columns: 1fr;
+}
+.w369 .auth-demo-row .auth-demo-row-creds { flex: 1 1 100%; flex-direction: column; gap: var(--sp-1); }

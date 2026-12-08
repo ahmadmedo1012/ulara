@@ -9,8 +9,10 @@ stays out of the repo.
 
 ## Machine findings (all pages, both themes, all widths)
 - No horizontal overflow > 1 px anywhere (good baseline hygiene to keep).
-- `colleges*`: JS error `TypeError: Cannot read properties of null (reading
-  'setAttribute')` on every load — a real crash in the current colleges surface.
+- `colleges*`: the census recorded a `setAttribute`-of-null TypeError —
+  RETRACTED after three live reproductions on the rebuilt branch (empty data,
+  501-error mocks, scroll walk) showed ZERO page errors; it was the census
+  harness's own `data-theme` init racing the page, not a product bug.
 - API 501s on unmocked endpoints surface raw `(MOCK_NOT_IMPLEMENTED)` developer
   strings on /colleges (visible to users) — error states are not designed.
 

@@ -22,6 +22,13 @@ const SWATCHES = [
 export default function WorldPlatesGallery() {
   return (
     <section className="w2-gallery" aria-label="معرض النظام العالمي">
+      <nav className="w2-gallery-index" aria-label="أقسام المعرض">
+        <a href="#g-tokens">الألوان</a>
+        <a href="#g-controls">الأزرار</a>
+        <a href="#g-shapes">الأشكال</a>
+        <a href="#g-scenes">مشاهد الحالات</a>
+        <a href="#g-og">صورة المشاركة</a>
+      </nav>
       <header className="w2-gallery-head">
         <h1 className="w2-gallery-title">ألواح النظام العالمي</h1>
         <p className="w2-gallery-lede">
@@ -30,7 +37,7 @@ export default function WorldPlatesGallery() {
         </p>
       </header>
 
-      <div className="w2-gallery-block">
+      <div className="w2-gallery-block" id="g-tokens">
         <h2>الألوان</h2>
         <div className="w2-gallery-swatches">
           {SWATCHES.map(([token, label]) => (
@@ -43,7 +50,7 @@ export default function WorldPlatesGallery() {
         </div>
       </div>
 
-      <div className="w2-gallery-block">
+      <div className="w2-gallery-block" id="g-controls">
         <h2>الأزرار اللمسية</h2>
         <div className="w2-gallery-controls">
           <button type="button" className="w2-btn w2-btn--primary">زر أساسي</button>
@@ -55,7 +62,7 @@ export default function WorldPlatesGallery() {
         </div>
       </div>
 
-      <div className="w2-gallery-block">
+      <div className="w2-gallery-block" id="g-shapes">
         <h2>الأشكال الأصلية</h2>
         <div className="w2-gallery-shapes">
           <div className="w2-gallery-shape"><HeroArt className="w2-hero-art-svg" /></div>
@@ -66,7 +73,7 @@ export default function WorldPlatesGallery() {
         </div>
       </div>
 
-      <div className="w2-gallery-block">
+      <div className="w2-gallery-block" id="g-scenes">
         <h2>مشاهد الحالات (١٦)</h2>
         <div className="w2-gallery-scenes">
           {MK_ILLUSTRATION_NAMES.map((name) => (
@@ -80,7 +87,7 @@ export default function WorldPlatesGallery() {
         </div>
       </div>
 
-      <div className="w2-gallery-block">
+      <div className="w2-gallery-block" id="g-og">
         <h2>صورة المشاركة (OG)</h2>
         <img
           className="w2-gallery-og"

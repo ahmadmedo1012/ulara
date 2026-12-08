@@ -54,7 +54,7 @@ its visible result is verified (build + sweep + fresh-eyes where noted).
 - [x] T3.4 colleges family — `900ab95a` (index/detail/leaderboard) recomposed (Hub/Detail).
 - [x] T3.5 vision + legal — `900ab95a` recomposed (Article template, legal reading surface).
 - [x] T3.6 AppDownloadPage — `900ab95a` recomposed (device preview, QR-free, store-free honesty).
-- [ ] T3.7 BrandPage recomposed to document the world system.
+- [x] T3.7 BrandPage: the WORLD SYSTEM section added (palette pointer, live gallery link, lockups + app icons + per-family OG set). — this commit
 
 ## P4 — Auth & onboarding (US3)
 
@@ -73,7 +73,7 @@ its visible result is verified (build + sweep + fresh-eyes where noted).
 - [x] T6.1 OG/social images — `4397a548` per page family (original, Arabic, light) via scripts/art.
 - [x] T6.2 favicons/app icon — `4397a548` sources verified; public/ image weights (AVIF/WebP,
       srcset) audited and optimized.
-- [ ] T6.3 Logo lockups documented on BrandPage.
+- [x] T6.3 Logo lockups documented on BrandPage (lockup.svg / lockup-stacked.svg / icon PNGs rendered live from public/brand/). — this commit
 
 ## P7 — Convergence
 
