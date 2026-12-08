@@ -9,9 +9,11 @@
  * surface exists behind it; the serial block states the serial +
  * date + issuer, nothing invented.
  *
- * Layout: A4 LANDSCAPE, RTL. Warm paper, double indigo hairline
- * frame, ONE amber rule under the recipient's name, the academic
- * seal at the footnote. B/W-safe: hierarchy is carried by type
+ * Layout: A4 PORTRAIT, RTL (the r395 ship decision — the sheet's
+ * printable width is 182mm; the early landscape sketch is retired).
+ * Warm paper, double indigo hairline frame, ONE amber rule under the
+ * recipient's name, the academic seal at the footnote, the signature
+ * rule opposite the seal. B/W-safe: hierarchy is carried by type
  * scale + hairlines, never by colour fills.
  */
 import { formatDateAr, arUnit } from '../../lib/format';
@@ -59,6 +61,12 @@ export function PrintableCertificate({ data }: { data: CertificateDocData }): JS
             <p className="pcert-serial-line">رقم التوثيق: <span dir="ltr">{data.serial}</span></p>
             <p className="pcert-serial-line">تاريخ الإصدار: {formatDateAr(data.issuedAt)}</p>
             <p className="pcert-serial-note">يُتحقق من الشهادة برقم التوثيق لدى الجهة المانحة.</p>
+          </div>
+          {/* the signature rule: the registrar/issuer signs over the
+              line — the label names the seat, no invented name. */}
+          <div className="pcert-sign">
+            <span className="pcert-sign-rule" aria-hidden="true" />
+            <span className="pcert-sign-label">توقيع الجهة المانحة</span>
           </div>
           <div className="pcert-seal">
             <AcademicSeal size={104} label={data.institution} />

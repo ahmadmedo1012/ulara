@@ -4,11 +4,13 @@
  *
  * B/W-safe by construction: hairline table rules, no colour fills;
  * the pass/fail state is TEXT, never colour. Numbers ride the ONE
- * formatter family. A null grade prints «—» — an ungraded course is
- * never rendered as a zero.
+ * formatter family, every numeral+percent unit rides the bidi()
+ * FSI…PDI isolation («87.5٪» never reorders against the RTL cells).
+ * A null grade prints «—» — an ungraded course is never rendered as
+ * a zero — and the footnote keys the dash when such a row exists.
  */
 import { formatDateAr } from '../../lib/format';
-import { formatPctValue } from '../../utils/numbers';
+import { formatPctValue, bidi } from '../../utils/numbers';
 
 type TranscriptRow = {
   courseCode: string;
@@ -56,20 +58,25 @@ export function PrintableTranscript({ data }: { data: TranscriptDocData }): JSX.
               <td className="pdoc-mono" dir="ltr">{r.courseCode}</td>
               <td>{r.courseName}</td>
               <td>{r.term}</td>
-              <td className="pdoc-mono">{r.gradePct == null ? '—' : formatPctValue(r.gradePct)}</td>
+              <td className="pdoc-mono">{r.gradePct == null ? '—' : bidi(formatPctValue(r.gradePct))}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
             <th scope="row" colSpan={3}>المتوسط العام ({data.courseCount} مقرّرات مُقيَّمة)</th>
-            <td className="pdoc-mono">{data.avgGradePct == null ? '—' : formatPctValue(data.avgGradePct)}</td>
+            <td className="pdoc-mono">{data.avgGradePct == null ? '—' : bidi(formatPctValue(data.avgGradePct))}</td>
           </tr>
         </tfoot>
       </table>
 
       <footer className="pdoc-foot">
         <p>هذا الكشف صادر من سجلّ المنصة بتاريخ طباعته أعلاه، ودرجاته كما وردت من التقييمات الرسمية.</p>
+        {/* the null-grade key prints ONLY when an ungraded row exists —
+            the dash is never left unexplained on an official sheet. */}
+        {data.rows.some((r) => r.gradePct == null) && (
+          <p>«—» تعني أنّ درجة المقرّر لم تُقيّم بعد.</p>
+        )}
       </footer>
     </article>
   );

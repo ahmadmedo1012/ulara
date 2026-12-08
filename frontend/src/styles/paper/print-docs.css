@@ -189,6 +189,29 @@
   gap: var(--sp-1);
 }
 
+/* the signature seat — the rule the issuer signs over, centered in
+   the foot's middle band (serial right, seal left, RTL). */
+.pcert-sign {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  inline-size: 52mm;
+  align-self: flex-end;
+  /* the caption baseline sits on the serial block's last line —
+     the seal keeps its own optical weight below (print QA round 2). */
+  padding-block-end: var(--sp-3);
+}
+.pcert-sign-rule {
+  inline-size: 100%;
+  block-size: 0;
+  border-block-end: 1px solid var(--text);
+}
+.pcert-sign-label {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
 .pcert-serial-line {
   margin: 0;
   font-family: var(--font-sans);
@@ -244,7 +267,9 @@
 /* ── transcript + schedule anatomy ── */
 .pdoc-head {
   display: grid;
-  gap: var(--sp-2);
+  /* sp-3 breathing under the title: the two-line title's descenders
+     never kiss the meta line (print QA round 2). */
+  gap: var(--sp-3);
   margin-block-end: var(--sp-5);
 }
 
@@ -297,7 +322,9 @@
 .pdoc-table tfoot td {
   font-weight: var(--fw-semibold);
   border-block-end: 0;
-  border-block-start: 1px solid var(--border);
+  /* the summary row carries the heavier rule — the table's closing
+     double-weight band (B/W hierarchy: weight, never fill). */
+  border-block-start: 2px solid var(--text);
 }
 
 .pdoc-mono {
@@ -321,6 +348,10 @@
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
   color: var(--text);
+  /* the day band: a hairline under the name separates each day's
+     table from the one above (print: no colour fills, rules only). */
+  padding-block-end: var(--sp-1);
+  border-block-end: 1px solid var(--border);
 }
 
 .pdoc-empty {
@@ -340,7 +371,12 @@
   font-family: var(--font-sans);
   font-size: var(--fs-xs);
   line-height: var(--lh-normal);
-  color: var(--text-muted);
+  /* photocopy-safe: the secondary ink, not the faint muted rung */
+  color: var(--text-secondary);
+}
+
+.pdoc-foot p + p {
+  margin-block-start: var(--sp-1);
 }
 
 /* ── PRINT: the paper alone ──
@@ -379,10 +415,13 @@
     outline-offset: -4px;
   }
 
-  /* pagination hygiene: a day group and the certificate frame never
-     split across sheets */
+  /* pagination hygiene: a day group, the certificate frame, and the
+     document footers never split across sheets (the orphaned-footer
+     print defect — the foot rides its document's last page). */
   .pdoc-sched-day,
-  .paper-doc-frame {
+  .paper-doc-frame,
+  .pdoc-foot,
+  .pcert-foot {
     break-inside: avoid;
   }
 
