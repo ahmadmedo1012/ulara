@@ -404,7 +404,7 @@ export default function CalendarScreen() {
                     {ev.kind === "class" ? (
                       <Presentation size={16} color={p.text} />
                     ) : ev.kind === "assignment" ? (
-                      <ClipboardList size={16} color={p.accent} />
+                      <ClipboardList size={16} color={p.accentStrong} />
                     ) : ev.kind === "exam" ? (
                       <ClipboardCheck size={16} color={p.goldInk} />
                     ) : (

@@ -134,7 +134,7 @@ export function BiometricGate({ children }: { children: ReactNode }) {
             justifyContent: "center",
           }}
         >
-          <Fingerprint size={30} color={p.accent} />
+          <Fingerprint size={30} color={p.accentStrong} />
         </View>
         <T variant="h4" weight="bold" align="center">
           أُلارا مقفلة

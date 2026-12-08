@@ -324,7 +324,7 @@ const NotificationRow = makeRow<
             <Badge label={notificationTypeLabel(n.type)} tone={tone} />
           )}
           <View style={{ flex: 1 }} />
-          {n.readAt ? null : <Dot size={22} color={p.accent} />}
+          {n.readAt ? null : <Dot size={22} color={p.accentStrong} />}
           <T variant="xs" color="faint">
             {fromNow(n.createdAt)}
           </T>

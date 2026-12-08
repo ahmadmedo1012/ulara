@@ -193,7 +193,7 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
             }}
           />
         ))}
-        {/* The single royal dot — start-anchored, springs between slots.
+        {/* The single amber signal dot — start-anchored, springs between slots.
             Exactly ONE instance (test-pinned); a11y-hidden + untouchable. */}
         <Animated.View
           testID="tab-indicator-dot"
@@ -208,7 +208,7 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
               width: DOT_SIZE,
               height: DOT_SIZE,
               borderRadius: DOT_SIZE / 2,
-              backgroundColor: p.accent,
+              backgroundColor: p.accentStrong,
             },
             dotStyle,
           ]}
@@ -274,8 +274,8 @@ function TabButton({
               active tab (accent), inactive icons stay ink outlines. */}
           <Icon
             size={22}
-            color={active ? p.accent : p.text}
-            fill={active ? p.accent : "transparent"}
+            color={active ? p.accentStrong : p.text}
+            fill={active ? p.accentStrong : "transparent"}
           />
           {badge > 0 ? (
             <Animated.View

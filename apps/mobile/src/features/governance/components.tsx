@@ -856,7 +856,7 @@ export function MetricHero({
     >
       {body}
       {hasProgress ? (
-        <RingProgress progress={Math.min(1, Math.max(0, progress as number))} size={64} thickness={5} color={p.accent} labelInset>
+        <RingProgress progress={Math.min(1, Math.max(0, progress as number))} size={64} thickness={5} color={p.accentStrong} labelInset>
           <T variant="xs" weight="bold" adjustsFontSizeToFit numberOfLines={1} align="center">
             {latn(Math.round((progress as number) * 100))}%
           </T>
