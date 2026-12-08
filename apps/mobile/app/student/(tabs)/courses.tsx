@@ -6,7 +6,6 @@
  * RingProgress per course card, a FilterSheet (فصل / قسم / تقدّم —
  * draft→apply state machine in coursesLogic), pull-to-refresh wired to
  * the query, real-geometry skeletons, the library-room empty state, and
- * a capped entrance stagger on the first cards (@/motion discipline:
  * ≤8 children, base+step ≤ 400ms).
  */
 import { Pressable, StyleSheet, View } from "react-native";

@@ -36,7 +36,7 @@ import { DataList, makeRow, usePagedList } from "@/components/ui/data";
 import { EmptyState, ErrorState, OfflineState, SkeletonList } from "@/components/ui/states";
 import { AppSheet, FilterSheet } from "@/components/ui/sheet";
 import { StackHeader } from "@/components/shell/AppTopBar";
-import { PressableScale, useStaggerEntrance, pressFeedback } from "@/motion";
+import { PressableScale, pressFeedback } from "@/motion";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
 import { latn } from "@/lib/format";

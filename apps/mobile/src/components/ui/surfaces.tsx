@@ -1,4 +1,4 @@
-import { Children, useEffect, useLayoutEffect, type ReactNode } from "react";
+import { Children, useLayoutEffect, type ReactNode } from "react";
 import {
   Modal,
   Platform,
