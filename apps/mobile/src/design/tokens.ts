@@ -97,7 +97,7 @@ const light: DsPalette = {
   accent: worldAmber.light,
   accentHover: AMBER_HOVER_LIGHT,
   accentHoverFg: worldLight.ink,
-  accentInk: AMBER_TEXT_LIGHT,
+  accentInk: AMBER_TEXT_LIGHT, // --w-amber-text light (#8A4E05 · 6.15:1 on paper)
   accentSoft: worldAmber.soft,
   accentStrong: worldAmber.deep,
   accentFg: worldLight.ink,
@@ -132,7 +132,7 @@ const dark: DsPalette = {
   accent: worldAmber.dark,
   accentHover: worldAmber.deepDark,
   accentHoverFg: worldDark.paper,
-  accentInk: worldAmber.dark,
+  accentInk: worldAmber.textDark, // --w-amber-text dark (#F29A1F · 8.28:1 on night)
   accentSoft: worldAmber.softDark,
   accentStrong: worldAmber.dark,
   accentFg: worldDark.paper,

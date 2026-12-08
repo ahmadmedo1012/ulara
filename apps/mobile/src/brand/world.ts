@@ -41,7 +41,7 @@ export const worldLight = {
   surface2: "#FFFCF6",
   ink: "#1E1A3C",
   ink2: "#4B4768",
-  ink3: "#76728F",
+  ink3: "#66627F", // r401 contract darkening 76728F→66627F (5.39:1 on paper) — the verbatim decorative rung
   line: "rgba(30, 26, 60, 0.10)",
   lineStrong: "rgba(30, 26, 60, 0.18)",
 } as const;
@@ -70,6 +70,16 @@ export const worldAmber = {
   dark: "#F5A93A",
   deepDark: "#C9801A",
   softDark: "#3A2A10",
+  /** The AA amber TEXT rung (--w-amber-text, contract r401): 6.15:1 light,
+   *  8.28:1 dark on the theme paper. Amber never serves as small text
+   *  except through THIS seat. */
+  textLight: "#8A4E05",
+  textDark: "#F29A1F",
+  /** The amber text/link HOVER rung (--w-amber-hover, contract r401):
+   *  light darkens, dark brightens. NOT a fill seat — the native pressed
+   *  FILL stays the AMBER_HOVER_LIGHT derivation below. */
+  hoverLight: "#7E4704",
+  hoverDark: "#FFB55C",
 } as const;
 
 /** Royal — links and info ONLY (never an action accent). */
@@ -140,12 +150,18 @@ export const worldSpacing = {
  * contract ratio, rounded to whole dp.
  */
 export const worldType = {
-  caption: { size: 13, lh: 22 }, // 0.8125rem / 1.7
-  body: { size: 16, lh: 29 }, // 1rem / 1.8
-  lead: { size: 19, lh: 32 }, // 1.1875rem / 1.7
-  h4: { size: 22, lh: 32 }, // 1.375rem / 1.45
-  h3: { size: 28, lh: 39 }, // 1.75rem / 1.4
-  h2: { size: 28, lh: 38 }, // clamp(1.75rem, 3.4vw, 2.5rem) / 1.35
+  caption: { size: 13, lh: 22 }, // 13px / 1.7
+  body: { size: 16, lh: 29 }, // 16px / 1.8
+  lead: { size: 19, lh: 32 }, // 19px / 1.7
+  h4: { size: 22, lh: 32 }, // 22px / 1.45
+  h3: { size: 28, lh: 39 }, // 28px / 1.4
+  /** The app-frame masthead rung (--w-fs-masthead, contract r401):
+   *  clamp(28px, 2.4vw, 34px) — at phone widths the clamp sits on its
+   *  28px floor with leading 1.35 → 38dp, the same cell the h2 rung
+   *  occupies natively. Kept as its own seat so the ladder tracks the
+   *  contract name for name. */
+  masthead: { size: 28, lh: 38 },
+  h2: { size: 28, lh: 38 }, // clamp(28px, 3.4vw, 40px) / 1.35
   h1: { size: 34, lh: 44 }, // clamp(2.125rem, 5vw, 3.5rem) / 1.3
   display: { size: 44, lh: 57 }, // clamp(2.75rem, 7.5vw, 5.5rem) / 1.3
 } as const;
@@ -297,29 +313,33 @@ export const WORLD_CONTROL_H = 48;
 // ── DERIVED SEATS (AA-mandated; proposals live in docs/world/lane4/REQUESTS.md) ──
 
 /**
- * `--w-ink-3` (#76728F) measures 4.26:1 on the light paper — below the
- * 4.5:1 AA text floor the same contract demands. The app paints REAL text
- * (metadata, timestamps) through its `textMuted`/`textFaint` seats, so those
- * two seats darken to the nearest AA-clearing ink (#635E7B — 5.7:1 on paper,
- * 4.7:1 on the sunken paper-3). The verbatim #76728F stays available above
- * (worldLight.ink3) for decorative tiers. PROPOSED to lane 1: darken
- * --w-ink-3 or mark it decorative in the contract.
+ * The AA text twin of `--w-ink-3`. Lane 1 ANSWERED the proposal below and
+ * darkened the contract ink-3 (now #66627F — 5.39:1 on paper), but 5.39:1
+ * is still short of the 4.5:1 floor ON THE SUNKEN paper-3 ground (4.44:1),
+ * where the app paints real metadata text. The derivation stays: the
+ * `textMuted`/`textFaint` seats ride the nearest AA-clearing ink
+ * (#635E7B — 5.7:1 on paper, 4.70:1 on the sunken paper-3); the verbatim
+ * #66627F stays available above (worldLight.ink3) for decorative tiers.
  */
 export const INK3_TEXT_LIGHT = "#635E7B";
 
 /**
- * The amber TEXT rung. `--w-amber-deep` (#B8680A) is 3.88:1 on paper —
- * amber cannot be small text on paper (a contract law of its own), so the
- * app's `accentInk` (accent-colored text) uses #8A5106 (5.98:1 paper ·
- * 6.44:1 surface) — the deepest amber-brown that still reads amber.
+ * The amber TEXT rung. Lane 1 ANSWERED the proposal: the contract now
+ * carries `--w-amber-text` itself (#8A4E05 light · #F29A1F dark — 6.15:1
+ * / 8.28:1 on the theme paper), mirrored above as worldAmber.textLight/
+ * textDark. AMBER_TEXT_LIGHT re-keys onto that verbatim rung (it used to
+ * be the deeper local derivation #8A5106, 5.98:1) so the app's
+ * `accentInk` and the web speak the same amber-brown.
  */
-export const AMBER_TEXT_LIGHT = "#8A5106";
+export const AMBER_TEXT_LIGHT = worldAmber.textLight;
 
 /**
- * The amber HOVER/pressed rung. Pressing the amber button deepens its FILL
- * to #C9801A (the contract's own dark-theme deep amber) so the ink label
- * keeps 5.19:1 — amber-deep #B8680A as a pressed fill would strand the ink
- * label at 3.96:1 and white at 4.18:1.
+ * The amber HOVER/pressed FILL rung — a native derivation, distinct from
+ * the contract's `--w-amber-hover` (which is a TEXT/link hover rung and is
+ * mirrored verbatim as worldAmber.hoverLight/hoverDark). Pressing the
+ * amber button deepens its FILL to #C9801A (the contract's own dark-theme
+ * deep amber) so the ink label keeps 5.19:1 — amber-deep #B8680A as a
+ * pressed fill would strand the ink label at 3.96:1 and white at 4.18:1.
  */
 export const AMBER_HOVER_LIGHT = "#C9801A";
 

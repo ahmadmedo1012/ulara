@@ -73,16 +73,17 @@ describe("the ONE signal", () => {
     expect(semanticColorsFor("dark").accent).toBe("#F5A93A"); // --w-amber dark
   });
 
-  it("the amber TEXT rung clears AA — the deep amber-brown, never raw amber on paper", () => {
+  it("the amber TEXT rung clears AA — the contract's --w-amber-text, never raw amber on paper", () => {
     /* The world contract: amber is a FILL (ink label on it), never small
-       text on paper. The text rung is the AA amber-brown derivation
-       (#8A5106 · 5.98:1 on paper); dark keeps amber text (9.33:1 on night). */
+       text on paper. r401 landed the rung in the contract itself:
+       --w-amber-text = #8A4E05 light (6.15:1 on paper) · #F29A1F dark
+       (8.28:1 on night); the app's accentInk rides those verbatim. */
     const light = semanticColorsFor("light");
-    expect(light.accentInk).toBe("#8A5106");
+    expect(light.accentInk).toBe("#8A4E05");
     expect(light.accentInk).not.toBe(light.accent);
     const dark = semanticColorsFor("dark");
     expect(dark.accent).toBe("#F5A93A");
-    expect(dark.accentInk).toBe("#F5A93A");
+    expect(dark.accentInk).toBe("#F29A1F");
   });
 
   it("the fg pairs ride the world seats — ink labels on amber, white on the ink slab, ink on night fills", () => {
