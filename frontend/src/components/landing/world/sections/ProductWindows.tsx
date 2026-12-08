@@ -10,6 +10,7 @@
  `overscroll-behavior: contain` so a swipe never hijacks the page.
  */
 import { useRef, useState } from 'react';
+import { SeamArt } from '../worldArt';
 import {
   PREVIEW_ADMIN,
   PREVIEW_COURSE,
@@ -63,6 +64,9 @@ export default function ProductWindows() {
 
   return (
     <section className="w2-windows" id="product" aria-labelledby="w2-windows-title">
+      <div className="w2-sheet-seam" aria-hidden="true">
+        <SeamArt />
+      </div>
       <div className="w2-section-head" data-w2-reveal>
         <h2 className="w2-section-title" id="w2-windows-title">أُلارا من الداخل</h2>
         <p className="w2-section-lede">

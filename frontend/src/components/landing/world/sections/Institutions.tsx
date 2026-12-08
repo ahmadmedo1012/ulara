@@ -9,10 +9,14 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../../lib/routes';
 import { PREVIEW_INSTITUTIONS } from '../preview/preview-data';
+import { SeamArt } from '../worldArt';
 
 export default function Institutions() {
   return (
     <section className="w2-institutions" id="institutions" aria-labelledby="w2-institutions-title">
+      <div className="w2-sheet-seam" data-flip="true" aria-hidden="true">
+        <SeamArt flip />
+      </div>
       <div className="w2-section-head" data-w2-reveal>
         <h2 className="w2-section-title" id="w2-institutions-title">ابدأ من مؤسستك</h2>
         <p className="w2-section-lede">

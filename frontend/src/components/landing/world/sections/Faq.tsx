@@ -10,6 +10,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../../lib/routes';
+import { SeamArt } from '../worldArt';
 
 interface FaqItem {
   q: string;
@@ -48,6 +49,9 @@ export default function Faq() {
 
   return (
     <section className="w2-faq" id="faq" aria-labelledby="w2-faq-title">
+      <div className="w2-sheet-seam" aria-hidden="true">
+        <SeamArt />
+      </div>
       <div className="w2-section-head" data-w2-reveal>
         <h2 className="w2-section-title" id="w2-faq-title">أسئلة يسألها الجميع</h2>
         <p className="w2-section-lede">إجابات قصيرة صريحة — والتفاصيل دائمًا في صفحاتها.</p>

@@ -33,7 +33,7 @@ const STEPS = [
 export default function Journey() {
   return (
     <section className="w2-journey" id="journey" aria-labelledby="w2-journey-title">
-      <div className="w2-journey-seam" aria-hidden="true">
+      <div className="w2-sheet-seam" aria-hidden="true">
         <SeamArt />
       </div>
       <div className="w2-section-head" data-w2-reveal>
