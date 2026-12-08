@@ -126,6 +126,11 @@ WHOLESALE = {
     # the aliases re-key legacy names onto it. Integrator re-pin.
     'frontend/src/styles/tokens/world-contract.css',
     'frontend/src/styles/tokens/world-aliases.css',
+    # LIFE v1 (lane 1) — the spring canon: real physics sampled into
+    # linear() + the choreography/ambient duration band. Same rationale
+    # as world-contract.css: the raw curves ARE the token definitions.
+    # Identical byte-for-byte in all four lanes; evolves via lane 1 only.
+    'frontend/src/styles/tokens/life-contract.css',
     # R326 M0.4 — the generated shared half (the --t-*/--ease seats);
     # source: shared/design-tokens.json, regen npm run tokens:build
     'frontend/src/styles/tokens/tokens.generated.css',
@@ -203,12 +208,18 @@ DEBT = [
 
 # ── helpers ────────────────────────────────────────────────────────────
 DURATION_VAR = re.compile(
-    r'var\(--(?:t-(?:micro|fast|base|slow|slower|cinema)|motion-duration-[a-z-]+)\)')
+    r'var\(--(?:t-(?:micro|fast|base|slow|slower|cinema)|motion-duration-[a-z-]+|life-spring-(?:gentle|snappy|lively)(?:-dur)?|life-(?:stagger|stagger-max|shimmer|route-dur|shared-dur|ambient-drift|ambient-breathe))\)')
 TIME_TOKEN = re.compile(r'(?<![\w.])(\d+(?:\.\d+)?)(ms|s)(?![\w])')
 ZEROISH = {'0ms', '0s', '0.01ms', '0.001ms', '0.0001ms'}
 NAMED_EASE = re.compile(
     r'(transition|animation)[a-zA-Z-]*\s*:\s*[^;]*'
     r'(?<![-\w])(ease-in-out|ease-in|ease-out|ease|linear)(?![\w-])')
+
+# LIFE v1 (lane 1): the three spring tokens ARE timing functions (CSS
+# linear() samples of real springs). A transition line consuming only
+# var(--life-*) tokens has no raw easing — remove those references
+# before the named-easing check so the check judges what is left.
+LIFE_VAR = re.compile(r'var\(--life-[a-z0-9-]+(?:\s*,\s*[^)]*)?\)')
 RAW_BEZIER = re.compile(r'cubic-bezier\(')
 TRANSITION_ALL = re.compile(r'(transition|transition-property)[a-zA-Z-]*\s*:\s*[^;]*\ball\b')
 PROP_SMUGGLED_ALL = re.compile(r'^\s*--[a-z0-9-]+\s*:\s*all[\s,;]')
@@ -327,8 +338,9 @@ for path in sorted(SRC.rglob('*')):
                          f'{line.strip()}  [layout props: {", ".join(sorted(lp))}]'))
                     break
 
-        # 3. named easings
-        if NAMED_EASE.search(line):
+        # 3. named easings (life var() references removed first — they
+        #    ARE the timing function; anything raw left behind is judged)
+        if NAMED_EASE.search(LIFE_VAR.sub('', line)):
             violations.append(('named-easing', tag, line.strip()))
 
         # 3b. raw cubic-bezier() literals

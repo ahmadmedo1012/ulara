@@ -54,6 +54,10 @@ import './styles/tokens/world-contract.css';
 import './styles/tokens/life-contract.css';
 import './styles/tokens/world-aliases.css';
 import './styles/motion.css';
+// LIFE (lane 1) — the shared seats the engine consumers emit
+// (.life-word from <LifeHeading>). Tiny; exhibit styling stays
+// page-scoped in styles/life/life-lab.css.
+import './styles/life/life.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/layout.css';
