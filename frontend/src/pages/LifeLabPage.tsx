@@ -117,8 +117,8 @@ function SpringLane({
         <div className="ll-ball" ref={ballRef} />
       </div>
       <div className="ll-meta">
-        <span>‏--life-spring-{spec.name}</span>
-        <span>{dur || '—'}</span>
+        <span dir="ltr">‏--life-spring-{spec.name}</span>
+        <span dir="ltr"><bdi>{dur || '—'}</bdi></span>
       </div>
     </div>
   );
@@ -139,7 +139,7 @@ function AmbientShape({
   radius: string;
   color: string;
   top: number;
-  insetInlineStart: number;
+  insetInlineStart: number | string;
   freq: number;
   phase: number;
 }) {
@@ -327,13 +327,13 @@ function CountDemo() {
     <div className="ll-card">
       <span className="ll-chip">useCountUp · المُنسّق الرقمي الواحد (أرقام لاتينية 0-9)</span>
       <p className="ll-num-xl">
-        <span ref={aRef}>0</span>
+        <span ref={aRef}>{formatInt(486)}</span>
       </p>
       <p className="ll-num-lg">
-        <span ref={bRef}>0</span>٪
+        <span ref={bRef}>{formatPct1(61.8)}</span>٪
       </p>
       <p className="ll-note ll-note-tight">
-        يعدّ مرة واحدة عند الوصول إلى المنفذ، بمنحنى ease-out، عبر المُنسّق الرقمي الموحّد. تخفيض الحركة: القيمة النهائية فورًا.
+        يعدّ مرة واحدة عند الوصول إلى المنفذ، بمنحنى ease-out، عبر المُنسّق الرقمي الموحّد. تخفيض الحركة: القيمة النهائية فورًا. المحتوى يُشحن مرئيًا — العدّ يعيد كتابة القيمة عند الظهور (قاعدة البيت)، لا يُخفي شيئًا أبدًا.
       </p>
     </div>
   );
@@ -567,7 +567,7 @@ export default function LifeLabPage() {
           <p className="ll-eyebrow">ULARA · LIFE LAB</p>
           <h1 className="ll-title">مختبر الحياة</h1>
           <p className="ll-lead">
-            عقد الحركة الحيّ: ثلاثة نوابض فيزيائية حقيقية مُعيّنة إلى linear()، تتابع بسقف،
+            عقد الحركة الحيّ: ثلاثة نوابض فيزيائية حقيقية مُعيّنة إلى <bdi dir="ltr">linear()</bdi>، تتابع بسقف،
             أرقام تعدّ عبر المُنسّق الواحد، حلقات محيطية مهذّبة، وإدراك مؤشر بمؤشر دقيق فقط.
             هذا هو مرجع المقارنة الذي تستخدمه الممرّات الأخرى والمُدمِج.
           </p>
@@ -599,7 +599,7 @@ export default function LifeLabPage() {
       <section className="ll-section" aria-labelledby="ll-springs-h">
         <h2 id="ll-springs-h">النوابض الثلاثة</h2>
         <p className="ll-note">
-          فيزياء نابض حقيقية (stiffness/damping) مُعيّنة إلى CSS linear() — لا مدد سحرية ولا منحنيات يدوية.
+          فيزياء نابض حقيقية (stiffness/damping) مُعيّنة إلى <bdi dir="ltr">CSS linear()</bdi> — لا مدد سحرية ولا منحنيات يدوية.
           gentle للاستقرار، snappy للتحكم، lively للوصول النادر بسعة صغيرة.
         </p>
         <div className="ll-grid">
@@ -629,9 +629,9 @@ export default function LifeLabPage() {
           عند إخفاء التبويب، ومع تقليل الحركة. الحد الأقصى: مجموعتان محيطيتان لكل منفذ — هذه المنصة مجموعة واحدة.
         </p>
         <div className="ll-stage" role="img" aria-label="منصة أشكال حية تتنفس ببطء">
-          <AmbientShape size={104} radius="50%" color="ll-shape--sun" top={22} insetInlineStart={340} freq={26} phase={0} />
-          <AmbientShape size={64} radius="var(--w-r-lg, 16px)" color="ll-shape--mint" top={72} insetInlineStart={80} freq={14} phase={2.1} />
-          <AmbientShape size={48} radius="var(--w-r-pill, 999px)" color="ll-shape--sky" top={40} insetInlineStart={200} freq={9} phase={4.4} />
+          <AmbientShape size={104} radius="50%" color="ll-shape--sun" top={22} insetInlineStart="58%" freq={26} phase={0} />
+          <AmbientShape size={64} radius="var(--w-r-lg, 16px)" color="ll-shape--mint" top={72} insetInlineStart="8%" freq={14} phase={2.1} />
+          <AmbientShape size={48} radius="var(--w-r-pill, 999px)" color="ll-shape--sky" top={40} insetInlineStart="32%" freq={9} phase={4.4} />
         </div>
       </section>
 
@@ -685,8 +685,8 @@ export default function LifeLabPage() {
       </section>
 
       <footer className="ll-foot">
-        <span>‏/__design/life · عقد الحياة v1 — يتطور عبر الممر 1 فقط · </span>
-        <Link to="/__design">العودة إلى ورقة العينات /__design</Link>
+        <span><bdi dir="ltr">/__design/life</bdi> · عقد الحياة v1 — يتطور عبر الممر 1 فقط · </span>
+        <Link to="/__design">العودة إلى ورقة العينات <bdi dir="ltr">/__design</bdi></Link>
       </footer>
     </div>
   );

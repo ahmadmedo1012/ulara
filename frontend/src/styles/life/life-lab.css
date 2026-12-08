@@ -17,7 +17,7 @@
 .ll-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--w-s3, 12px); margin-block-start: var(--w-s5, 24px); }
 .ll-eyebrow {
   font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
-  color: var(--w-amber-deep, #B26A0A); text-transform: uppercase;
+  color: var(--w-amber-text, #8A4E05); text-transform: uppercase;
 }
 .ll-title {
   font-size: var(--w-fs-masthead, 2.5rem); line-height: var(--w-lh-masthead, 1.15);
@@ -32,7 +32,8 @@
   display: inline-flex; align-items: center; gap: 6px;
   border: 1px solid var(--w-line, #E7DEC9); border-radius: var(--w-r-pill, 999px);
   background: var(--w-paper-2, #FFFDF6); color: var(--w-ink, #1E1A3C);
-  padding: 8px 14px; font: inherit; font-size: 0.875rem; cursor: pointer;
+  padding: 12px 18px; font: inherit; font-size: 0.875rem; cursor: pointer;
+  min-block-size: 44px;
   transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
 }
 .ll-control:hover { transform: translateY(-1px); }
@@ -48,7 +49,7 @@
 /* ── sections ───────────────────────────────────────────────────── */
 .ll-section { margin-block-start: var(--w-s7, 48px); }
 .ll-section > h2 { font-size: var(--w-fs-h2, 1.5rem); line-height: var(--w-lh-h2, 1.4); font-weight: 600; margin: 0 0 var(--w-s2, 8px); text-wrap: balance; }
-.ll-note { font-size: 0.8125rem; line-height: 1.7; color: var(--w-ink-3, #7A7397); margin: 0 0 var(--w-s3, 12px); max-width: 70ch; }
+.ll-note { font-size: 0.875rem; line-height: 1.75; color: var(--w-ink-2, #4A4468); margin: 0 0 var(--w-s3, 12px); max-width: 70ch; }
 .ll-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--w-s3, 12px); }
 .ll-card {
   background: var(--w-paper-2, #FFFDF6); border: 1px solid var(--w-line, #E7DEC9);
@@ -56,7 +57,7 @@
   box-shadow: var(--w-shadow-1, 0 1px 2px rgb(30 26 60 / 0.06));
 }
 .ll-card h3 { font-size: var(--w-fs-h4, 1.0625rem); font-weight: 600; margin: 0 0 6px; }
-.ll-chip { display: inline-block; font-size: 0.6875rem; font-weight: 700; color: var(--w-ink-3, #7A7397); border: 1px solid var(--w-line, #E7DEC9); border-radius: var(--w-r-pill, 999px); padding: 2px 10px; margin-block-end: 8px; }
+.ll-chip { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--w-ink-2, #4A4468); border: 1px solid var(--w-line, #E7DEC9); border-radius: var(--w-r-pill, 999px); padding: 3px 10px; margin-block-end: 8px; }
 
 /* ── springs ────────────────────────────────────────────────────── */
 .ll-lane { margin-block-end: var(--w-s4, 16px); }
@@ -67,7 +68,7 @@
   background: var(--w-amber, #F29A1F); box-shadow: var(--w-shadow-2, 0 2px 6px rgb(30 26 60 / 0.12));
   will-change: transform;
 }
-.ll-meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--w-ink-3, #7A7397); margin-block-start: 4px; font-variant-numeric: tabular-nums; }
+.ll-meta { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--w-ink-2, #4A4468); margin-block-start: 6px; font-variant-numeric: tabular-nums; }
 .ll-curve { display: block; inline-size: 100%; block-size: 120px; margin-block-end: 6px; background: var(--w-paper-3, #F6EFDF); border-radius: var(--w-r-md, 12px); }
 
 /* ── choreography demos ─────────────────────────────────────────── */
@@ -130,7 +131,7 @@
 
 /* ── type specimens ─────────────────────────────────────────────── */
 .ll-type-sample { border-block-end: 1px dashed var(--w-line, #E7DEC9); padding-block: 10px; }
-.ll-type-sample small { color: var(--w-ink-3, #7A7397); font-size: 0.75rem; display: block; }
+.ll-type-sample small { color: var(--w-ink-2, #4A4468); font-size: 0.8125rem; display: block; }
 
 /* kinetic heading words: the shared .life-word seat lives in
    styles/life/life.css (LifeHeading emits it on any surface). */
