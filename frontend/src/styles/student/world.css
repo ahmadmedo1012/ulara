@@ -242,7 +242,11 @@ body {
   background: var(--w-surface);
   color: var(--w-ink-2);
   min-block-size: var(--w-touch);
-  transition: all var(--w-dur-fast) var(--w-ease-out);
+  transition: background-color var(--w-dur-fast) var(--w-ease-out),
+    color var(--w-dur-fast) var(--w-ease-out),
+    border-color var(--w-dur-fast) var(--w-ease-out),
+    box-shadow var(--w-dur-fast) var(--w-ease-out),
+    transform var(--w-dur-fast) var(--w-ease-out);
 }
 .content-inner .pill:hover:not(.on) { background: var(--w-surface-2); transform: translateY(-1px); }
 .content-inner .pill:active { transform: translateY(1px); }
@@ -1009,7 +1013,8 @@ a.content-inner .sg-kpi:hover,
     var(--w-paper-2) 60%
   );
   background-size: 200% 100%;
-  animation: w-shimmer 1.4s var(--w-ease-in-out) infinite;
+  /* token-routed duration (r394 W2): 2× the scene rung = 1.4s */
+  animation: w-shimmer calc(var(--w-dur-scene) * 2) var(--w-ease-in-out) infinite;
 }
 @keyframes w-shimmer {
   from { background-position: 200% 0; }

@@ -123,10 +123,11 @@ describe('StudentResearchPage — the .r305rp marker (R305-A7)', () => {
     const roots = document.querySelectorAll('.r305rp');
     expect(roots.length).toBe(1);
     expect(roots[0]!.querySelector('h1')?.textContent).toBe('بحوثي العلمية');
-    /* R359 re-pin — the deep band retired; the lifecycle facts ride the
-     * framed [01] LIFECYCLE sheet with the KpiBand. */
+    /* WORLD (lane 3): the Latin LIFECYCLE caption is retired; the
+     * lifecycle facts ride the framed sheet with the KpiBand,
+     * located by the Arabic h2 title. */
     const lifecycle = Array.from(roots[0]!.querySelectorAll('section.sg-section')).find(
-      (el) => el.querySelector('.sg-caption')?.textContent === 'LIFECYCLE',
+      (el) => el.querySelector('.sg-kpis') !== null,
     );
     expect(lifecycle).toBeDefined();
   });
@@ -174,9 +175,10 @@ describe('StudentResearchPage — the lifecycle summary band (R305-A7)', () => {
     // R359: the band receives the raw count and CountIn formats it
     // (formatNum 0-decimals — the platform numeral convention; the
     // grouping-floor behaviour the old pin guarded lives in CountIn).
+    // WORLD (lane 3): the caption prop retired with the mono register.
     const src = readFileSync(PAGE_SRC, 'utf8');
     expect(src).toMatch(/value:\s*papers\.length/);
-    expect(src).toContain("caption: 'PAPERS'");
+    expect(src).not.toMatch(/caption:\s*'/);
   });
 });
 
