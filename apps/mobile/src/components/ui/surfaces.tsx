@@ -318,8 +318,8 @@ const styles = StyleSheet.create({
   sheet: {
     maxHeight: "82%",
     marginTop: "auto",
-    borderTopLeftRadius: 0,
-    borderTopRightRadius: 0,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
     paddingHorizontal: sp[20],
     paddingTop: sp[8],
   },
@@ -327,6 +327,8 @@ const styles = StyleSheet.create({
   dialog: {
     marginHorizontal: sp[24],
     borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.lg,
+    borderCurve: "continuous",
     padding: sp[20],
   },
 });
