@@ -162,10 +162,10 @@ describe("BootMark — render net (real svg subtree, the Logo pattern)", () => {
     // src/brand/layers.test.tsx — the brand system owns the constants)
   });
 
-  it("themes through the live palette: ink U stroke, accent star fill", async () => {
+  it("themes through the live palette: ink U stroke, amber star fill", async () => {
     const { toJSON } = await render(<BootMark size={SEAT} />);
-    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed("#121212")); // r397: engraved ink
-    expect(collectProp(toJSON(), "fill")).toContainEqual(processed("#C82924")); // r397: the crimson star
+    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed("#1E1A3C")); // world ink
+    expect(collectProp(toJSON(), "fill")).toContainEqual(processed("#F29A1F")); // world amber signal
   });
 
   it("composes exactly one star path, filled with the accent", async () => {

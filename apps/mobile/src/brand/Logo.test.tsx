@@ -14,7 +14,8 @@ import { describe, expect, it } from "@jest/globals";
 import { render } from "@testing-library/react-native";
 import { Logo } from "./Logo";
 import { LOCKUP } from "./lockups";
-import { MARK_COLORS, MARK_VESSEL_STROKE } from "./mark";
+import { MARK_VESSEL_STROKE } from "./mark";
+import { worldAmber, worldDark, worldLight } from "@/brand/world";
 
 /** A toJSON() node (string | null | { props, children }). */
 type JsonNode = string | null | { props?: Record<string, unknown>; children?: unknown[] };
@@ -71,23 +72,23 @@ describe("Logo (the R326 M0.4 RN port)", () => {
     }
   });
 
-  it("auto tone rides the live palette (light default: the ink U, the crimson accent star)", async () => {
+  it("auto tone rides the live palette (light default: the world ink U, the amber signal star)", async () => {
     const { toJSON } = await render(<Logo variant="mark" size={32} />);
-    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed(MARK_COLORS.ink));
-    expect(collectProp(toJSON(), "fill")).toContainEqual(processed(MARK_COLORS.gold));
+    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed(worldLight.ink));
+    expect(collectProp(toJSON(), "fill")).toContainEqual(processed(worldAmber.light));
   });
 
-  it("tone=ink pins the U to the kit ink and the star to the kit gold", async () => {
+  it("tone=ink pins the U to the world ink and the star to the amber signal", async () => {
     const { toJSON } = await render(<Logo variant="mark" size={32} tone="ink" />);
-    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed(MARK_COLORS.ink));
+    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed(worldLight.ink));
     const fills = collectProp(toJSON(), "fill");
-    expect(fills).toContainEqual(processed(MARK_COLORS.gold));
+    expect(fills).toContainEqual(processed(worldAmber.light));
     expect(fills).not.toContainEqual(processed("#2540D9"));
   });
 
-  it("tone=paper uses the kit's dark gold on the paper U", async () => {
+  it("tone=paper uses the night ink + the dark amber star", async () => {
     const { toJSON } = await render(<Logo variant="mark" size={32} tone="paper" />);
-    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed(MARK_COLORS.paper));
-    expect(collectProp(toJSON(), "fill")).toContainEqual(processed(MARK_COLORS.goldDark));
+    expect(collectProp(toJSON(), "stroke")).toContainEqual(processed(worldDark.ink));
+    expect(collectProp(toJSON(), "fill")).toContainEqual(processed(worldAmber.dark));
   });
 });

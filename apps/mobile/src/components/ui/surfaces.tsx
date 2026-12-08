@@ -48,8 +48,8 @@ export function HairlineRows({ children, style }: { children: ReactNode; style?:
   );
 }
 
-/** Card — r397: the paper/ink card, crimson action, soft engraved shadow.
- * The hairline stays as the dark-ground frame. */
+/** Card — the world contract's card: warm surface, hairline frame,
+ * radius lg (22dp), the licensed world shadow-1 tier. */
 export function Card({
   children,
   style,
@@ -68,15 +68,16 @@ export function Card({
       backgroundColor: p.surface,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: p.border,
-      borderRadius: radius.xl,
+      borderRadius: radius.lg,
       borderCurve: "continuous", // expo-native-ui: Apple-squircle corners (inert off iOS)
       padding: sp[16],
-      // r397: the soft shadow — engraved ink-tinted, deeper on night.
-      shadowColor: name === "light" ? p.text : "#000000",
+      // The world elevation tier 1 (worldShadows): the ink-tinted soft
+      // drop, deeper on night — the single licensed shadow family.
+      shadowColor: name === "light" ? "#1E1A3C" : "#000000",
       shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: name === "light" ? 0.08 : 0.35,
-      shadowRadius: 16,
-      elevation: name === "light" ? 3 : 6,
+      shadowOpacity: name === "light" ? 0.16 : 0.55,
+      shadowRadius: 18,
+      elevation: name === "light" ? 3 : 5,
     },
     style,
   ];

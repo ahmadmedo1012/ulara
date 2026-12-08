@@ -1,9 +1,9 @@
 /**
- * R334 2-f — the semantic color layer contract.
+ * The semantic color layer contract — WORLD REBUILD pins.
  *
- * Pins: light/dark resolution of every seat, the shared-JSON mapping for the
- * status triples, the no-shadows elevation contract, and the ADDITIVE
- * theme.tsx extension (existing consumers keep their exact shape).
+ * Pins: light/dark resolution of every seat (world contract values), the
+ * tone-family mapping for the status triples, the no-shadows elevation
+ * contract for presets, and the ADDITIVE theme.tsx extension.
  */
 import { semanticColorsFor, semanticThemeFor, hairlinesFor, SHADOW_KEYS, type SemanticColors } from "./semantic";
 import { ds, statusTones } from "./tokens";
@@ -35,16 +35,16 @@ describe("semanticColorsFor — light/dark resolution", () => {
     }
   });
 
-  it("surfaces follow the ds two-surface rule (ground / card / sunken)", () => {
+  it("surfaces follow the two-surface rule (paper ground / card surface / sunken paper-3)", () => {
     const light = semanticColorsFor("light");
-    expect(light.surface).toBe("#F3F1E9");
-    expect(light.surfaceElevated).toBe("#FFFFFF");
-    expect(light.sunken).toBe("#E3DED0");
+    expect(light.surface).toBe("#FBF6EC"); // --w-paper
+    expect(light.surfaceElevated).toBe("#FFFFFF"); // --w-surface
+    expect(light.sunken).toBe("#EBE0CB"); // --w-paper-3
 
     const dark = semanticColorsFor("dark");
-    expect(dark.surface).toBe("#121212");
-    expect(dark.surfaceElevated).toBe("#1D1D1D");
-    expect(dark.sunken).toBe("#252525");
+    expect(dark.surface).toBe("#141126"); // --w-paper dark
+    expect(dark.surfaceElevated).toBe("#1F1A3A"); // --w-surface dark
+    expect(dark.sunken).toBe("#252045"); // --w-paper-3 dark
   });
 
   it("sunken is one step BELOW card-on-ground in both themes (never equal to the ground)", () => {
@@ -57,59 +57,57 @@ describe("semanticColorsFor — light/dark resolution", () => {
 
   it("text tiers are distinct inks (primary → secondary → tertiary)", () => {
     const light = semanticColorsFor("light");
-    expect(light.textPrimary).toBe("#121212");
-    expect(light.textSecondary).toBe("#5E5649");
-    expect(light.textTertiary).toBe("#6A6157");
+    expect(light.textPrimary).toBe("#1E1A3C"); // --w-ink
+    expect(light.textSecondary).toBe("#4B4768"); // --w-ink-2
+    expect(light.textTertiary).toBe("#635E7B"); // the AA ink-3 derivation
     const dark = semanticColorsFor("dark");
-    expect(dark.textPrimary).toBe("#F3F1E9");
-    expect(dark.textSecondary).toBe("#C9C3B8");
-    expect(dark.textTertiary).toBe("#A9A29A");
+    expect(dark.textPrimary).toBe("#F5EFE2"); // --w-ink dark
+    expect(dark.textSecondary).toBe("#CFC8D8"); // --w-ink-2 dark
+    expect(dark.textTertiary).toBe("#9A94B3"); // --w-ink-3 dark
   });
 });
 
-describe("the ONE accent", () => {
-  it("is imperial crimson in light and lifted crimson in dark (r397 Crimson & Engraved Ink)", () => {
-    expect(semanticColorsFor("light").accent).toBe("#C82924");
-    expect(semanticColorsFor("dark").accent).toBe("#E54842");
+describe("the ONE signal", () => {
+  it("is amber in light and lifted amber in dark (the world contract)", () => {
+    expect(semanticColorsFor("light").accent).toBe("#F29A1F"); // --w-amber
+    expect(semanticColorsFor("dark").accent).toBe("#F5A93A"); // --w-amber dark
   });
 
-  it("the accent text rung clears AA on its surface — light ink ≡ accent, dark splits fill #E54842 / ink #F06B65 (F-006)", () => {
-    /* r397 canon-parity (deliberate contract update, LEDGER): the raw/ink
-       split is RETIRED in light only. Dark keeps the measured F-006 split —
-       accent TEXT rides #F06B65 (5.02–6.24:1 on the dark surfaces) while the
-       accent FILL stays #E54842. The module already carries the web canon
-       (web-parity.test.ts pins the pair web ↔ RN); this pin matched it. */
+  it("the amber TEXT rung clears AA — the deep amber-brown, never raw amber on paper", () => {
+    /* The world contract: amber is a FILL (ink label on it), never small
+       text on paper. The text rung is the AA amber-brown derivation
+       (#8A5106 · 5.98:1 on paper); dark keeps amber text (9.33:1 on night). */
     const light = semanticColorsFor("light");
-    expect(light.accentInk).toBe(light.accent);
-    expect(light.accentInk).toBe("#C82924");
+    expect(light.accentInk).toBe("#8A5106");
+    expect(light.accentInk).not.toBe(light.accent);
     const dark = semanticColorsFor("dark");
-    expect(dark.accent).toBe("#E54842");
-    expect(dark.accentInk).toBe("#F06B65");
+    expect(dark.accent).toBe("#F5A93A");
+    expect(dark.accentInk).toBe("#F5A93A");
   });
 
-  it("the fg pairs ride the shared seats — white labels on crimson, ink labels on lifted crimson (r397 Crimson & Engraved Ink)", () => {
-    expect(ds.light.accentFg).toBe("#FFFFFF");
-    expect(ds.light.primaryFg).toBe("#FFFFFF");
-    expect(ds.dark.accentFg).toBe("#121212");
-    expect(ds.dark.primaryFg).toBe("#121212");
-    expect(ds.light.accentHoverFg).toBe("#FFFFFF");
-    expect(ds.dark.accentHoverFg).toBe("#121212");
-    expect(ds.light.dangerFg).toBe("#FFFFFF");
-    expect(ds.dark.dangerFg).toBe("#121212");
+  it("the fg pairs ride the world seats — ink labels on amber, white on the ink slab, ink on night fills", () => {
+    expect(ds.light.accentFg).toBe("#1E1A3C"); // ink on amber (7.43:1)
+    expect(ds.light.primaryFg).toBe("#FFFFFF"); // white on the ink slab
+    expect(ds.dark.accentFg).toBe("#141126"); // night ink on lifted amber
+    expect(ds.dark.primaryFg).toBe("#141126"); // night ink on the night-ink slab
+    expect(ds.light.accentHoverFg).toBe("#1E1A3C"); // ink on deep amber (5.19:1)
+    expect(ds.dark.accentHoverFg).toBe("#141126");
+    expect(ds.light.dangerFg).toBe("#FFFFFF"); // white on #C23A3A (5.3:1)
+    expect(ds.dark.dangerFg).toBe("#141126"); // night ink on #F0807F (7.12:1)
   });
 });
 
-describe("status triples — shared-JSON mapping (text ink = the family deep rung)", () => {
-  it("success/warning/danger resolve fill/soft/ink from the tone families", () => {
+describe("status triples — tone-family mapping (text ink = the family deep rung)", () => {
+  it("success/warning/danger resolve fill/soft/ink from the world tone families", () => {
     const light = semanticColorsFor("light");
-    expect(light.success).toEqual({ fill: "#116938", soft: "#DFF3E6", ink: "#0B4726" });
-    expect(light.warning).toEqual({ fill: "#7A5600", soft: "#FBF0CC", ink: "#523A00" });
-    expect(light.danger).toEqual({ fill: "#B3261E", soft: "#F9E0DD", ink: "#8A1B15" });
+    expect(light.success).toEqual({ fill: "#1F8F5F", soft: "#DDF3E8", ink: "#0C5C3C" }); // --w-ok family
+    expect(light.warning).toEqual({ fill: "#B8680A", soft: "#FDE8C4", ink: "#7A4A06" }); // amber family
+    expect(light.danger).toEqual({ fill: "#C23A3A", soft: "#FBE3E1", ink: "#8F2323" }); // --w-danger family
 
     const dark = semanticColorsFor("dark");
-    expect(dark.success).toEqual({ fill: "#97F3AD", soft: "#16362E", ink: "#C9F7D8" });
-    expect(dark.warning).toEqual({ fill: "#FBEB7F", soft: "#3A2F1A", ink: "#F7E7B0" });
-    expect(dark.danger).toEqual({ fill: "#FF8A7A", soft: "#3B2320", ink: "#FFD0C9" });
+    expect(dark.success).toEqual({ fill: "#5CCB98", soft: "#123626", ink: "#A9E8CC" });
+    expect(dark.warning).toEqual({ fill: "#F5A93A", soft: "#3A2A10", ink: "#F8D9A6" });
+    expect(dark.danger).toEqual({ fill: "#F0807F", soft: "#3D1D1D", ink: "#F8C4C2" });
   });
 
   it("stays in sync with the tone families it resolves from", () => {

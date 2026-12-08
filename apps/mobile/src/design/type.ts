@@ -50,14 +50,14 @@ import { touchFloor, type } from "./tokens";
 
 /** The composing role styles (families = the loaded Readex Pro weights). */
 export const typeStyles = {
-  /** Hero statements — 36/48, Bold (700). Readex Pro; brand moments use <T variant="display"> (Baloo Bhaijaan 2) instead. */
-  display: { fontFamily: fonts.bodyBold, fontSize: type.display, lineHeight: 48 } as TextStyle,
-  /** Section titles — 20/28, SemiBold (600). */
-  title: { fontFamily: fonts.bodySemiBold, fontSize: type.sectionTitle, lineHeight: 28 } as TextStyle,
-  /** The readability floor — 13/20, Regular (400). Byte-compatible with <T variant="body">. */
-  body: { fontFamily: fonts.body, fontSize: type.body, lineHeight: 21 } as TextStyle, // r369: 14/21 — the ≥1.5 leading floor survives the ladder's 14px body
-  /** KPI hero numerals — 44/52, SemiBold (600). Consider maxFontSizeMultiplier on cramped dashboards. */
-  numeric: { fontFamily: fonts.bodySemiBold, fontSize: type.statNumber, lineHeight: 52 } as TextStyle,
+  /** Hero statements — 44/57, Bold (700). Readex Pro; brand moments use <T variant="display"> (Baloo Bhaijaan 2) instead. */
+  display: { fontFamily: fonts.bodyBold, fontSize: type.display, lineHeight: 57 } as TextStyle,
+  /** Section titles — 22/32, SemiBold (600) (the world h4 rung). */
+  title: { fontFamily: fonts.bodySemiBold, fontSize: type.sectionTitle, lineHeight: 32 } as TextStyle,
+  /** The world body rhythm — 16/29, Regular (400). Byte-compatible with <T variant="body">. */
+  body: { fontFamily: fonts.body, fontSize: type.body, lineHeight: 29 } as TextStyle,
+  /** KPI hero numerals — 44/57, SemiBold (600). Consider maxFontSizeMultiplier on cramped dashboards. */
+  numeric: { fontFamily: fonts.bodySemiBold, fontSize: type.statNumber, lineHeight: 57 } as TextStyle,
 } as const;
 
 export type TypeRole = keyof typeof typeStyles;

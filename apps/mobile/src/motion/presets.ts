@@ -1,18 +1,20 @@
 /**
- * R334 2-a — the ds motion presets (reanimated 4.7 / worklets 0.13).
+ * The ds motion presets (reanimated 4.7 / worklets 0.13) — WORLD REBUILD.
  *
- * The DURATION scale is the shared one from @/design/tokens (generated from
- * shared/design-tokens.json — r369: micro 120 · fast 220 · base 380 · slow 520 · slower/cinema 700, plus the mobile-added durationPress /
- * durationNav 240). Everything here imports those numbers; the few values
- * the shared scale doesn't model (shimmer sweep, indeterminate spin, exit
- * fade, stagger step) are defined BELOW as mobile-only motion tokens and
- * flagged in the round report for the lead.
+ * The scale is the ULARA WORLD CONTRACT family (mirrored in @/brand/world):
+ * durations 90 (instant) · 160 (fast) · 260 (base) · 420 (slow) · 700
+ * (scene); ONE ease-out curve cubic-bezier(0.22, 1, 0.36, 1) for entrances
+ * and state changes, ease-in-out (0.65, 0, 0.35, 1) reserved for cross-
+ * fades, and the spring curve (0.34, 1.56, 0.64, 1) for PRESS RELEASE
+ * ONLY — the one sanctioned overshoot. Everything here imports those
+ * numbers; the few values the family doesn't model (shimmer sweep,
+ * indeterminate spin, stagger step) stay mobile-only below.
  *
  * Rules this module encodes (the motion-system contract):
  *   · only transform/opacity are ever animated — never layout properties;
- *   · every consumer degrades under prefers-reduced-motion (B2 rule);
- *   · springs for interaction, timings for state — one easing curve (the
- *     ds cubic-bezier 0.23 1 0.32 1) for both.
+ *   · every consumer degrades under prefers-reduced-motion (B2 rule) —
+ *     the reduce-motion twin collapses every duration to 1ms;
+ *   · springs for interaction, timings for state.
  */
 import { Easing } from "react-native-reanimated";
 import type {
@@ -23,24 +25,24 @@ import type {
 } from "react-native-reanimated";
 import { dsEase, motion } from "@/design/tokens";
 
-/** Duration scale — ms. Shared tokens where they exist, mobile-only rest. */
+/** Duration scale — ms. World contract rungs, mobile-only rest. */
 export const durations = {
-  /** 120 — micro feedback ticks (a11y focus flash). */
+  /** 90 — micro feedback ticks (a11y focus flash · world instant). */
   micro: motion.micro,
-  /** 120 — press-in settle (token durationPress). */
+  /** 90 — press-in settle: tactile feedback is immediate (≤100ms law). */
   press: motion.durationPress,
-  /** 220 — quick state change (token fast). */
+  /** 160 — quick state change (world fast). */
   fast: motion.fast,
-  /** 240 — slide/navigation entrances (token durationNav). */
+  /** 260 — slide/navigation entrances (world base). */
   entrance: motion.durationNav,
-  /** 150 — exits always beat entrances (mobile-only). */
-  exit: 150,
-  /** 640 — the base rhythm (token base). */
+  /** 160 — exits always beat entrances (world fast). */
+  exit: motion.fast,
+  /** 260 — the base rhythm (world base). */
   base: motion.base,
-  /** 640 — slow reveal (token slow). */
+  /** 420 — slow reveal (world slow). */
   slow: motion.slow,
-  /** 640 — count-ups (token slower). */
-  countUp: motion.slower,
+  /** 420 — count-ups settle on the slow rung. */
+  countUp: motion.slow,
   /** 1400 — one shimmer sweep across a skeleton (mobile-only). */
   shimmer: 1400,
   /** 300 — idle beat between shimmer sweeps (mobile-only). */
@@ -54,14 +56,16 @@ export const durations = {
 /** Anything a reanimated config accepts as `easing`. */
 export type EasingFn = EasingFunction | EasingFunctionFactory;
 
-/** The single easing family — the ds curve leads everywhere. */
+/** The single easing family — the world ease-out leads everywhere. */
 export const easings = {
-  /** cubic-bezier(0.34, 1.56, 0.64, 1) — the shared dsEase token (r369's ONE overshoot). */
+  /** cubic-bezier(0.22, 1, 0.36, 1) — THE world ease-out (the ds curve). */
   ds: Easing.bezier(dsEase[0], dsEase[1], dsEase[2], dsEase[3]),
-  /** for content that settles into place. */
-  outCubic: Easing.out(Easing.cubic),
-  /** symmetric — rare; reserved for cross-fades. */
-  inOutCubic: Easing.inOut(Easing.cubic),
+  /** for content that settles into place (alias of the world curve). */
+  outCubic: Easing.bezier(dsEase[0], dsEase[1], dsEase[2], dsEase[3]),
+  /** cubic-bezier(0.65, 0, 0.35, 1) — symmetric; reserved for cross-fades. */
+  inOutCubic: Easing.bezier(0.65, 0, 0.35, 1),
+  /** cubic-bezier(0.34, 1.56, 0.64, 1) — PRESS RELEASE ONLY (the one overshoot). */
+  spring: Easing.bezier(0.34, 1.56, 0.64, 1),
   /** mechanical loops only (shimmer, indeterminate spin). */
   linear: Easing.linear,
 } as const satisfies Record<string, EasingFn>;
@@ -72,10 +76,11 @@ export const easings = {
  * it travels 2% or 10%.
  */
 export const springs = {
-  /** touch feedback — settles ≈120ms, no visible overshoot on small scales. */
-  snappy: { mass: 0.7, damping: 22, stiffness: 420, overshootClamping: false },
+  /** touch feedback — press RELEASE only: ≈90ms settle with the world
+   *  spring's visible overshoot (cubic-bezier(0.34, 1.56, 0.64, 1)). */
+  snappy: { mass: 0.55, damping: 13, stiffness: 420, overshootClamping: false },
   /** the general-purpose spring — cards, sheets, values. */
-  default: { mass: 1, damping: 26, stiffness: 260, overshootClamping: false },
+  default: { mass: 1, damping: 24, stiffness: 280, overshootClamping: false },
   /** large surfaces and hero moves — heavy, unhurried. */
   gentle: { mass: 1.1, damping: 30, stiffness: 170, overshootClamping: false },
 } as const satisfies Record<string, WithSpringConfig>;
@@ -85,11 +90,16 @@ export function timing(duration: number, easingFn: EasingFn = easings.ds): WithT
   return { duration, easing: easingFn };
 }
 
-/** The ds press state — scale ≈0.98 · opacity ≈0.9 (spec defaults). */
+/** The ds press state. The tactile BUTTON owns `travel` (a 2dp physical
+ *  ride down + the spring release — the world press recipe); rows, chips
+ *  and cards keep the quick scale dip + fade. */
 export const pressFeedback = {
+  /** quick dip for cards/rows/tiles (buttons ride travel instead). */
   scale: 0.98,
-  opacity: 0.9,
-  /** text links, chips and bare rows: no scale, a clear fade (the app's 0.55-0.6 convention). */
+  opacity: 0.92,
+  /** the world tactile recipe: the control physically travels 2dp down. */
+  travel: 2,
+  /** text links, chips and bare rows: no scale, a clear fade. */
   linkOpacity: 0.6,
 } as const;
 

@@ -31,19 +31,22 @@ export type TextColorRole =
   | "danger"
   | "inherit";
 
-// Arabic line-height floor: every rung's leading is >= 1.35 x its size at
-// 100% (pinned by text.test.tsx); scaleLineHeight keeps it above 100%.
+// Arabic line-height floors from the WORLD CONTRACT scale (leading is
+// generous on purpose): caption 13/22 (1.7) · body 16/29 (1.8) · lead 19/32
+// (1.7) · h4 22/32 (1.45) · h3 28/39 (1.4) · h2 28/38 (1.35) · h1 34/44
+// (1.3) · display 44/57 (1.3). scaleLineHeight keeps the ≥1.35 floor at
+// font scales above 100%.
 export const typeRungs: Record<TextVariant, TextStyle> = {
-  display: { fontSize: type.display, lineHeight: 54 },
+  display: { fontSize: type.display, lineHeight: 57 },
   h1: { fontSize: type.h1, lineHeight: 44 },
-  h2: { fontSize: type.h2, lineHeight: 36 },
-  h3: { fontSize: type.h3, lineHeight: 29 },
-  h4: { fontSize: type.h4, lineHeight: 25 },
-  bodyLg: { fontSize: type.bodyLg, lineHeight: 24 },
-  body: { fontSize: type.body, lineHeight: 21 }, // r369: 14/21 — the ≥1.5 leading floor
-  sm: { fontSize: type.sm, lineHeight: 20 }, // 13/20 (1.54): the Arabic prose floor
+  h2: { fontSize: type.h2, lineHeight: 38 },
+  h3: { fontSize: type.h3, lineHeight: 39 },
+  h4: { fontSize: type.h4, lineHeight: 32 },
+  bodyLg: { fontSize: type.bodyLg, lineHeight: 32 },
+  body: { fontSize: type.body, lineHeight: 29 }, // 16/29 (1.8) — the world body rhythm
+  sm: { fontSize: type.sm, lineHeight: 22 }, // 13/22 (1.7): the caption rung
   xs: { fontSize: type.xs, lineHeight: 18 }, // 12/18 (1.5): metadata only, never below the 12 floor
-  mono: { fontFamily: fonts.mono, fontSize: type.body, lineHeight: 20 },
+  mono: { fontFamily: fonts.mono, fontSize: type.body, lineHeight: 24 },
   monoSm: { fontFamily: fonts.mono, fontSize: type.xs, lineHeight: 18 },
 };
 
@@ -114,7 +117,7 @@ export function T({ variant = "body", color = "text", weight, align, style, ...r
           muted: p.textMuted,
           faint: p.textFaint,
           accentInk: p.accentInk,
-          accent: p.accent,
+          accent: p.accentInk, // amber is never small text on paper — the AA brown rung
           onPrimary: p.primaryFg,
           onAccent: p.accentFg,
           gold: p.goldInk,
