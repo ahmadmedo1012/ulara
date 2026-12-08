@@ -9,6 +9,7 @@ import {
   type Ref,
 } from "react";
 import {
+  I18nManager,
   Pressable,
   StyleSheet,
   TextInput,
@@ -20,13 +21,22 @@ import {
   type ReturnKeyTypeOptions,
   useWindowDimensions,
 } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import Eye from "lucide-react-native/icons/eye";
 import EyeOff from "lucide-react-native/icons/eye-off";
 import Search from "lucide-react-native/icons/search";
 import X from "lucide-react-native/icons/x";
+import { springConfig as lifeSpring } from "@/brand/life";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { radius, sp, touchFloor, type } from "@/design/tokens";
+import { durations, easings, PressableScale, useReduceMotion } from "@/motion";
 import { T, wrapLineLimit } from "./text";
 import { OptionSheet } from "./surfaces";
 import { InlineBusy } from "./boot";
@@ -196,6 +206,46 @@ export function Field({
   const [focused, setFocused] = useState(false);
   const [show, setShow] = useState(false);
   const inputRef = useRef<ComponentRef<typeof TextInput> | null>(null);
+  const reduced = useReduceMotion();
+
+  /* LIFE — focus bloom: a soft ink ring settles IN with the control's own
+   * physics (opacity, transform-only) instead of the border snapping. */
+  const bloom = useSharedValue(0);
+  useEffect(() => {
+    const target = focused ? 1 : 0;
+    bloom.value = reduced ? target : withTiming(target, { duration: durations.press, easing: easings.outCubic });
+  }, [focused, reduced, bloom]);
+  const bloomStyle = useAnimatedStyle(() => ({
+    opacity: bloom.value,
+    transform: [{ scale: 1 + 0.005 * (1 - bloom.value) }],
+  }));
+
+  /* LIFE — the error nudge: the field itself answers a failed validation
+   * with ONE small lateral settle (±4dp, < 300ms) — a nudge, never a
+   * violent shake; reduced motion keeps the colour alone. */
+  const nudgeX = useSharedValue(0);
+  const firstError = useRef(true);
+  useEffect(() => {
+    if (!error) {
+      firstError.current = true;
+      return;
+    }
+    if (reduced || firstError.current) {
+      // the initial render with a server error doesn't shake — only a NEW
+      // validation failure on a field the user is working with does
+      firstError.current = false;
+      return;
+    }
+    nudgeX.value = withSequence(
+      withTiming(-4, { duration: 60, easing: easings.outCubic }),
+      withTiming(4, { duration: 60, easing: easings.outCubic }),
+      withTiming(-2, { duration: 60, easing: easings.outCubic }),
+      withTiming(0, { duration: 80, easing: easings.outCubic }),
+    );
+  }, [error, reduced, nudgeX]);
+  const nudgeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: nudgeX.value }],
+  }));
 
   const id = fieldId ?? label;
   const isLastField = ctx?.isLast(id) ?? true;
@@ -241,44 +291,62 @@ export function Field({
         {required ? " *" : ""}
       </T>
       <View>
-        <TextInput
-          ref={setRef}
-          placeholderTextColor={p.textFaint}
-          accessibilityLabel={input.accessibilityLabel ?? (error ? `${label} — ${error}` : label)}
-          {...merged}
-          secureTextEntry={secureToggle ? !show : merged.secureTextEntry}
-          editable={locked ? false : merged.editable}
-          accessibilityState={disabled ? { disabled: true } : merged.accessibilityState}
-          onChangeText={(text) => {
-            input.onChangeText?.(mask ? applyFieldMask(mask, text) : text);
-          }}
-          onFocus={(e) => {
-            setFocused(true);
-            input.onFocus?.(e);
-          }}
-          onBlur={(e) => {
-            setFocused(false);
-            input.onBlur?.(e);
-          }}
-          returnKeyType={input.returnKeyType ?? autoKey}
-          onSubmitEditing={input.onSubmitEditing ?? autoSubmit}
-          style={[
-            {
-              backgroundColor: p.surface,
-              borderWidth: focused ? 1 : StyleSheet.hairlineWidth,
-              borderRadius: radius.md, // r369: the 14px field corner
-              borderColor: error ? tones.rose.ink : focused ? p.text : p.rule,
-              paddingHorizontal: sp[12],
-              paddingLeft: leadingWidth ? leadingWidth + sp[8] : sp[12],
-              minHeight: 48,
-              color: locked ? p.textMuted : p.text,
-              fontSize: type.bodyLg,
-              textAlign: "right",
-              opacity: disabled ? 0.6 : 1,
-            },
-            merged.style as StyleProp<TextStyle>,
-          ]}
-        />
+        <Animated.View style={nudgeStyle}>
+          <TextInput
+            ref={setRef}
+            placeholderTextColor={p.textFaint}
+            accessibilityLabel={input.accessibilityLabel ?? (error ? `${label} — ${error}` : label)}
+            {...merged}
+            secureTextEntry={secureToggle ? !show : merged.secureTextEntry}
+            editable={locked ? false : merged.editable}
+            accessibilityState={disabled ? { disabled: true } : merged.accessibilityState}
+            onChangeText={(text) => {
+              input.onChangeText?.(mask ? applyFieldMask(mask, text) : text);
+            }}
+            onFocus={(e) => {
+              setFocused(true);
+              input.onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setFocused(false);
+              input.onBlur?.(e);
+            }}
+            returnKeyType={input.returnKeyType ?? autoKey}
+            onSubmitEditing={input.onSubmitEditing ?? autoSubmit}
+            style={[
+              {
+                backgroundColor: p.surface,
+                borderWidth: StyleSheet.hairlineWidth,
+                borderRadius: radius.md, // r369: the 14px field corner
+                borderColor: error ? tones.rose.ink : focused ? p.text : p.rule,
+                paddingHorizontal: sp[12],
+                paddingLeft: leadingWidth ? leadingWidth + sp[8] : sp[12],
+                minHeight: 48,
+                color: locked ? p.textMuted : p.text,
+                fontSize: type.bodyLg,
+                textAlign: "right",
+                opacity: disabled ? 0.6 : 1,
+              },
+              merged.style as StyleProp<TextStyle>,
+            ]}
+          />
+          {/* LIFE focus bloom — a quiet ink ring that settles over the
+              field; decoration, never announced, never blocking. */}
+          <Animated.View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[
+              StyleSheet.absoluteFill,
+              bloomStyle,
+              {
+                borderWidth: 1.5,
+                borderRadius: radius.md,
+                borderColor: error ? tones.rose.ink : p.text,
+              },
+            ]}
+          />
+        </Animated.View>
         {secureToggle || loading ? (
           <View
             style={{
@@ -489,7 +557,13 @@ export function SearchBar({
   );
 }
 
-/** Segmented control — role tab pills. */
+/**
+ * Segmented control — role tab pills. LIFE: the active slab is a REAL
+ * sliding indicator — one primary pill that SPRINGS to the new segment
+ * (transform-only, UI thread; the FLIP law's native form) instead of the
+ * active background teleporting between items. Reduced motion: the slab
+ * jumps instantly (colour still communicates the selection).
+ */
 export function Segmented({
   options,
   selectedId,
@@ -506,8 +580,32 @@ export function Segmented({
    * of clipping inside its pill: the control grows taller, the glyphs
    * never shrink («الحل ليس التصغير أبدًا»). */
   const { fontScale } = useWindowDimensions();
+  const reduced = useReduceMotion();
+
+  /* ── the sliding slab (UI thread, transform only) ─────────────────── */
+  const [width, setWidth] = useState(0);
+  const isRTL = I18nManager.isRTL;
+  const slot = Math.max(
+    options.findIndex((o) => o.id === selectedId),
+    0,
+  );
+  const segW = options.length > 0 ? width / options.length : 0;
+  const slabX = useSharedValue(0);
+  useEffect(() => {
+    if (segW <= 0) return;
+    const target = (isRTL ? -1 : 1) * slot * segW;
+    slabX.value = reduced ? target : withSpring(target, lifeSpring("snappy"));
+  }, [slot, segW, isRTL, reduced, slabX]);
+  const slabStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: slabX.value }],
+  }));
+
   return (
     <View
+      onLayout={(e) => {
+        const w = e.nativeEvent.layout.width;
+        if (w > 0) setWidth((prev) => (prev === w ? prev : w));
+      }}
       style={[
         {
           flexDirection: "row",
@@ -519,7 +617,28 @@ export function Segmented({
         style,
       ]}
     >
-      {options.map((o, i) => {
+      {/* the ONE sliding slab — under the labels (first child), 2dp inset */}
+      {segW > 0 ? (
+        <Animated.View
+          testID="segmented-indicator"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={[
+            {
+              position: "absolute",
+              top: 2,
+              bottom: 2,
+              start: 2,
+              width: segW - 4,
+              borderRadius: radius.md,
+              backgroundColor: p.primary,
+            },
+            slabStyle,
+          ]}
+        />
+      ) : null}
+      {options.map((o) => {
         const active = o.id === selectedId;
         return (
           <Pressable
@@ -532,9 +651,6 @@ export function Segmented({
               minHeight: touchFloor,
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: active ? p.primary : "transparent",
-              borderStartWidth: i > 0 ? StyleSheet.hairlineWidth : 0,
-              borderStartColor: p.border,
               paddingHorizontal: sp[8],
             }, pressed && { opacity: pressFeedback.linkOpacity }]}
           >
@@ -576,13 +692,15 @@ export function ChipGroup({
     <View style={[{ flexDirection: "row", flexWrap: "wrap", gap: sp[8] }, style]}>
       {options.map((o) => {
         const active = o.id === selectedId;
+        /* LIFE: chips answer the finger with the ds press dip (UI-thread
+         * scale + spring release) — selection then snaps the colours. */
         return (
-          <Pressable
+          <PressableScale
             key={o.id}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(o.id)}
-            style={({ pressed }) => [{
+            style={{
               minHeight: touchFloor,
               justifyContent: "center",
               paddingHorizontal: sp[12],
@@ -590,12 +708,12 @@ export function ChipGroup({
               borderRadius: radius.md, // r369: the 14px field corner
               borderColor: active ? p.primary : p.rule,
               backgroundColor: active ? p.primary : p.surface,
-            }, pressed && { opacity: pressFeedback.linkOpacity }]}
+            }}
           >
             <T variant="sm" weight="bold" style={{ color: active ? p.primaryFg : p.textSecondary }} numberOfLines={wrapLineLimit(fontScale, 1)}>
               {o.label}
             </T>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>

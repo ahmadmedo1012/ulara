@@ -31,10 +31,12 @@ import {
   FadeInUp,
   FadeOut,
   LinearTransition,
+  ReduceMotion,
   SlideInLeft,
   SlideInRight,
   type BaseAnimationBuilder,
 } from "react-native-reanimated";
+import { life as lifeContract, springs as lifeSprings } from "@/brand/life";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { isEmulatorEntranceDisabled } from "@/lib/emulatorGate";
 import { durations, easings } from "./presets";
@@ -105,15 +107,37 @@ export function dsLayout({ duration }: EntranceOptions = {}) {
 export interface StaggerOptions extends EntranceOptions {
   /** delay before child 0 starts (default 0) — the parent's offset. */
   base?: number;
-  /** per-child step (default 60ms — durations.staggerStep). */
+  /** per-child step (default 48ms — durations.staggerStep = life.staggerMs). */
   step?: number;
-  /** which entrance the children use (default fadeUp). */
-  preset?: "fade" | "fadeUp" | "fadeDown" | "slideStart";
+  /** which entrance the children use (default "rise" — the LIFE CONTRACT
+   *  spring entrance; "fadeUp" keeps the legacy ds-timing rise). */
+  preset?: "rise" | "fade" | "fadeUp" | "fadeDown" | "slideStart";
 }
 
-/** The delay for child `index`: base + index × step. */
+/**
+ * The delay for child `index`: base + index × step, CAPPED — the whole
+ * sequence never outlives life.staggerMaxMs (480ms) past the base, so a
+ * 40-item list still arrives as one choreography, not a slow drip.
+ */
 export function staggerDelay(index: number, { base = 0, step = durations.staggerStep }: StaggerOptions = {}): number {
-  return base + index * step;
+  return Math.min(base + index * step, base + lifeContract.staggerMaxMs);
+}
+
+/**
+ * The LIFE CONTRACT entrance ("rise"): a REAL spring (stiffness 170 /
+ * damping 26 / mass 1 — the web contract's gentle physics) with the
+ * system reduce-motion switch honoured, carrying the capped stagger
+ * delay. This is the default for staggered children; springs read as
+ * arrivals, timings as state changes.
+ */
+function riseIn(delay: number): BaseAnimationBuilder {
+  const s = lifeSprings.gentle;
+  return FadeInDown.delay(delay)
+    .springify()
+    .stiffness(s.stiffness)
+    .damping(s.damping)
+    .mass(s.mass)
+    .reduceMotion(ReduceMotion.System);
 }
 
 /**
@@ -122,7 +146,7 @@ export function staggerDelay(index: number, { base = 0, step = durations.stagger
  * each child follows one `step` later). See useStaggerEntrance for the
  * map-safe hook form.
  */
-export function enterStagger(index: number, { step, base, preset = "fadeUp", ...rest }: StaggerOptions = {}) {
+export function enterStagger(index: number, { step, base, preset = "rise", ...rest }: StaggerOptions = {}) {
   const delay = staggerDelay(index, { base, step });
   switch (preset) {
     case "fade":
@@ -132,8 +156,10 @@ export function enterStagger(index: number, { step, base, preset = "fadeUp", ...
     case "slideStart":
       return slideInFromStart({ ...rest, delay });
     case "fadeUp":
-    default:
       return fadeInUp({ ...rest, delay });
+    case "rise":
+    default:
+      return riseIn(delay);
   }
 }
 

@@ -1,4 +1,4 @@
-import { Children, type ReactNode } from "react";
+import { Children, useEffect, type ReactNode } from "react";
 import {
   Modal,
   Platform,
@@ -9,16 +9,41 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 // The controller's KeyboardAvoidingView (per-pixel UI-thread tracking — the
 // KeyboardProvider mounted at the app root drives it). The legacy Modal Sheet
 // family seats text inputs too; without it the keyboard covers the lower
 // fields/footer of short (non-scrolling) forms on iOS.
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import { life as lifeContract, springConfig as lifeSpring } from "@/brand/life";
 import { usePalette, useTheme, useStatusTones } from "@/design/theme";
 import { radius, sp, type StatusToneName } from "@/design/tokens";
+import { durations, easings, pressFeedback, springs, useReduceMotion } from "@/motion";
 import { T } from "./text";
 import { Button } from "./pressables";
+
+/**
+ * LIFE — the card press dip (ds recipe): scale 0.98 + fade 0.92 settles in
+ * with the press beat and springs back on release, UI thread, reduced-motion
+ * no-op. Cards/rows share ONE physical answer across the app.
+ */
+function usePressDip(disabled: boolean) {
+  const reduced = useReduceMotion();
+  const t = useSharedValue(0);
+  const animates = !disabled && !reduced;
+  const style = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 - (1 - pressFeedback.scale) * t.value }],
+    opacity: 1 - (1 - pressFeedback.opacity) * t.value,
+  }));
+  const onPressIn = () => {
+    if (animates) t.value = withTiming(1, { duration: durations.press, easing: easings.outCubic });
+  };
+  const onPressOut = () => {
+    if (animates) t.value = withSpring(0, springs.snappy);
+  };
+  return { style, onPressIn, onPressOut };
+}
 
 /** Hairline divider — the ds separator. */
 export function Hairline({ style }: { style?: StyleProp<ViewStyle> }) {
@@ -49,7 +74,8 @@ export function HairlineRows({ children, style }: { children: ReactNode; style?:
 }
 
 /** Card — the world contract's card: warm surface, hairline frame,
- * radius lg (22dp), the licensed world shadow-1 tier. */
+ * radius lg (22dp), the licensed world shadow-1 tier. LIFE: a pressable
+ * card answers with the ds press dip (scale + fade, spring release). */
 export function Card({
   children,
   style,
@@ -63,6 +89,7 @@ export function Card({
 }) {
   const p = usePalette();
   const { name } = useTheme();
+  const dip = usePressDip(false);
   const box: StyleProp<ViewStyle> = [
     {
       backgroundColor: p.surface,
@@ -82,14 +109,22 @@ export function Card({
     style,
   ];
   if (!onPress) return <View style={box}>{children}</View>;
+  /* A reanimated component cannot take a function style — the frame keeps
+   * the pressed render-prop for the colour swap while the dip lives on the
+   * inner Animated.View (the same split the tactile Button uses). */
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={({ pressed }) => [box, { backgroundColor: pressed ? p.surfaceHover : p.surface }]}
+      onPressIn={dip.onPressIn}
+      onPressOut={dip.onPressOut}
     >
-      {children}
+      {({ pressed }: { pressed: boolean }) => (
+        <Animated.View style={[box, dip.style, { backgroundColor: pressed ? p.surfaceHover : p.surface }]}>
+          {children}
+        </Animated.View>
+      )}
     </Pressable>
   );
 }
@@ -199,7 +234,10 @@ export function Sheet({
   );
 }
 
-/** Confirm dialog for destructive actions. */
+/** Confirm dialog for destructive actions. LIFE: the panel ARRIVES — it
+ *  scales 0.96 → 1 on the contract's snappy spring (from its own centre,
+ *  nothing teleports); the backdrop keeps the plain fade. Reduced motion:
+ *  the panel appears at rest, colour still says "you must decide". */
 export function ConfirmDialog({
   open,
   title,
@@ -220,10 +258,24 @@ export function ConfirmDialog({
   loading?: boolean;
 }) {
   const p = usePalette();
+  const reduced = useReduceMotion();
+  const scale = useSharedValue(1);
+  useEffect(() => {
+    if (!open) return;
+    if (reduced) {
+      scale.value = 1;
+      return;
+    }
+    scale.value = lifeContract.scaleFrom;
+    scale.value = withSpring(1, lifeSpring("snappy"));
+  }, [open, reduced, scale]);
+  const arriveStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.backdrop}>
-        <View style={[styles.dialog, { backgroundColor: p.surface, borderColor: p.rule }]}>
+        <Animated.View style={[styles.dialog, arriveStyle, { backgroundColor: p.surface, borderColor: p.rule }]}>
           <T variant="h4" weight="bold">{title}</T>
           {message ? (
             <T variant="body" color="secondary" style={{ marginTop: sp[8] }}>
@@ -244,7 +296,7 @@ export function ConfirmDialog({
               />
             </View>
           </View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
