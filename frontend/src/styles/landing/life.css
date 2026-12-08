@@ -601,3 +601,42 @@
 .w2-lp-ground-b { background: var(--w2-ground-2); border-radius: 0 0 var(--w-r-lg) var(--w-r-lg); }
 .w2-lp-ground-a svg { translate: 0 14px; }
 .w2-lp-ground-b svg { translate: 0 -14px; }
+
+/* ── 8 · fresh-eyes round 2 refinements ───────────────────────────── */
+
+/* the kinetic headline balances its lines (no orphaned period on the
+   second line at phone widths) */
+.w2-hero-title { text-wrap: balance; }
+
+/* the skip-arrow draws attention three times, then rests — an infinite
+   bob is decoration; three is an invitation */
+.w2-root .w2-hero-more-arrow { animation-iteration-count: 3; }
+
+/* the window body hands its last rows back softly instead of cutting
+   to orphan digits at the frame edge — the fade bottoms out at 45%
+   alpha so a row being read at the scroll end dims, never disappears */
+.w2-window-body {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), rgba(0, 0, 0, 0.45));
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), rgba(0, 0, 0, 0.45));
+}
+
+/* tab hand-off v2: the screen shell never goes empty — the panel
+   background holds while its content blocks stagger in (causality:
+   the thing that changed is what moves) */
+.w2-window-body > .w2-scr { animation: none; }
+.w2-window-body > .w2-scr > * {
+  animation: w2-view-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+.w2-window-body > .w2-scr > *:nth-child(2) { animation-delay: calc(1 * var(--life-stagger, 48ms)); }
+.w2-window-body > .w2-scr > *:nth-child(3) { animation-delay: calc(2 * var(--life-stagger, 48ms)); }
+.w2-window-body > .w2-scr > *:nth-child(4) { animation-delay: calc(3 * var(--life-stagger, 48ms)); }
+.w2-window-body > .w2-scr > *:nth-child(5) { animation-delay: calc(4 * var(--life-stagger, 48ms)); }
+
+/* plates catalogue: captions share one baseline */
+.w2-lp > div { flex: 1 0 auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .w2-window-body > .w2-scr > * { animation: none; }
+  .w2-window-body { mask-image: none; -webkit-mask-image: none; }
+  .w2-root .w2-hero-more-arrow { animation: none; }
+}
