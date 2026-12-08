@@ -134,7 +134,7 @@ export function VisionGalleryPage() {
               in raw array order). The per-card badges keep the precise
               stage; the two bands give the scan order a lead story. */}
           {grouped.beta.length > 0 && (
-            <section aria-labelledby="vision-group-live" className="vision-group">
+            <section aria-labelledby="vision-group-live" className="vision-group" data-w2-reveal>
               {/* baseline alignment keeps the counted-noun note on the
                   heading's rhythm (.vision-group-head). */}
               <header className="vision-group-head">
@@ -151,7 +151,7 @@ export function VisionGalleryPage() {
             </section>
           )}
           {[...grouped.prototype, ...grouped.planning, ...grouped.research].length > 0 && (
-            <section aria-labelledby="vision-group-dev" className="vision-group">
+            <section aria-labelledby="vision-group-dev" className="vision-group" data-w2-reveal>
               <header className="vision-group-head">
                 <h2 id="vision-group-dev" className="vision-h2">قيد التطوير</h2>
                 <span className="text-xs text-subtle">
