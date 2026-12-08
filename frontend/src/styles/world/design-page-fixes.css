@@ -1,0 +1,204 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA WORLD — design-page-fixes.css (lane 1 · P5-S17)
+   ─────────────────────────────────────────────────────────────────────
+   The /__design specimen sheet keeps its r323d-* markup (it exhibits
+   the REAL primitives) but its chrome re-keys onto the contract:
+   paper ground, ink type, amber section rules, tactile demo cells,
+   contract radii/spacing/type. This sheet is the last word on the
+   page (imported after design.css + r397-identity.css in the page).
+   ═════════════════════════════════════════════════════════════════════ */
+
+@layer pages {
+
+  /* the page canvas */
+  .r323d {
+    background: var(--w-paper);
+    color: var(--w-ink);
+    max-inline-size: 1200px;
+    padding: var(--w-s6) var(--w-s4) var(--w-s9);
+    font-size: var(--w-fs-body);
+    line-height: var(--w-lh-body);
+  }
+  @media (min-width: 1024px) {
+    .r323d { padding: var(--w-s7) var(--w-s6) var(--w-s10); }
+  }
+
+  /* hero */
+  .r323d-head { border-block-end: 1px solid var(--w-line); padding-block-end: var(--w-s5); }
+  .r323d-head-row { display: flex; align-items: center; justify-content: space-between; gap: var(--w-s3); flex-wrap: wrap; }
+  .r323d-wordmark {
+    font-size: var(--w-fs-h1);
+    font-weight: 800;
+    line-height: var(--w-lh-h1);
+    color: var(--w-ink);
+    letter-spacing: 0;                 /* Arabic: never tracked */
+  }
+  .r323d-sub {
+    margin-block-start: var(--w-s3);
+    font-size: var(--w-fs-lead);
+    line-height: var(--w-lh-lead);
+    color: var(--w-ink-2);
+    max-inline-size: 68ch;
+  }
+  .r323d-theme { display: flex; gap: var(--w-s2); }
+  .r323d-theme .btn[aria-pressed='true'] {
+    background: var(--w-ink);
+    color: var(--w-paper);
+  }
+
+  /* sections: numbered register on the amber rule */
+  .r323d-main { display: flex; flex-direction: column; gap: var(--w-s7); margin-block-start: var(--w-s6); }
+  .r323d-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s4);
+    padding: var(--w-s5);
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-lg);
+    box-shadow: var(--w-shadow-1);
+  }
+  .r323d-idx-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--w-s3);
+    flex-wrap: wrap;
+    padding-block-end: var(--w-s3);
+    border-block-end: 2px solid var(--w-amber);
+  }
+  .r323d-idx {
+    font-family: var(--font-mono);
+    font-size: var(--w-fs-caption);
+    font-weight: 700;
+    color: var(--w-amber-deep);
+  }
+  .r323d-title {
+    font-size: var(--w-fs-h3);
+    font-weight: 800;
+    line-height: var(--w-lh-h3);
+    color: var(--w-ink);
+  }
+  .r323d-note { font-size: var(--w-fs-caption); color: var(--w-ink-3); line-height: var(--w-lh-caption); }
+
+  /* demo cells */
+  .r323d-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    gap: var(--w-s3);
+  }
+  .r323d-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s2);
+    padding: var(--w-s4);
+    background: var(--w-paper-2);
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-md);
+    min-block-size: 96px;
+  }
+  .r323d-cell-body { display: flex; align-items: center; gap: var(--w-s3); flex-wrap: wrap; flex: 1 1 auto; }
+  .r323d-cell-label {
+    font-family: var(--font-mono);
+    font-size: var(--w-fs-caption);
+    color: var(--w-ink-3);
+    direction: ltr;
+  }
+  .r323d-row { display: flex; align-items: center; gap: var(--w-s2); flex-wrap: wrap; }
+
+  /* the exhibits' local seats */
+  .r323d-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--w-s2);
+    min-block-size: 32px;
+    padding-inline: var(--w-s3);
+    font-size: var(--w-fs-caption);
+    font-weight: 600;
+    color: var(--w-ink-2);
+    background: var(--w-surface);
+    border-radius: var(--w-r-pill);
+    box-shadow: inset 0 -3px 0 rgb(30 26 60 / 0.06), 0 0 0 1px var(--w-line-strong);
+  }
+  .r323d-chip-dot { inline-size: 8px; block-size: 8px; border-radius: var(--w-r-pill); }
+  .r323d-chip-dot--hollow { box-shadow: inset 0 0 0 2px var(--w-ink-3); background: transparent; }
+  .r323d-chip-dot--ink { background: var(--w-ink); }
+  .r323d-chip-dot--signal { background: var(--w-amber); }
+
+  .r323d-axis {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--w-s4);
+    padding: var(--w-s3) 0;
+    border-block-end: 1px solid var(--w-line-strong);
+    position: relative;
+  }
+  .r323d-tick { font-family: var(--font-mono); font-size: var(--w-fs-caption); color: var(--w-ink-3); }
+  .r323d-marker {
+    inline-size: 10px;
+    block-size: 10px;
+    background: var(--w-amber);
+    border: 2px solid var(--w-amber-deep);
+    border-radius: 2px;
+  }
+
+  .r323d-readout {
+    font-family: var(--font-mono);
+    font-size: var(--w-fs-caption);
+    color: var(--w-ink-3);
+  }
+  .r323d-stack-stage {
+    position: relative;
+    border: 1px dashed var(--w-line-strong);
+    border-radius: var(--w-r-md);
+    padding: var(--w-s4);
+    min-block-size: 140px;
+  }
+  .r323d-stackdemo-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--w-s3);
+    padding: var(--w-s3) var(--w-s4);
+    background: var(--w-ink);
+    color: var(--w-paper);
+    border-radius: var(--w-r-md);
+    font-size: var(--w-fs-caption);
+  }
+  .r323d-stackdemo-fab {
+    inline-size: 48px;
+    block-size: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--w-r-pill);
+    background: var(--w-amber);
+    color: var(--w-ink);
+    border: none;
+    cursor: pointer;
+    box-shadow: var(--w-press-accent);
+    transition: transform var(--w-dur-fast) var(--w-ease-out), box-shadow var(--w-dur-fast) var(--w-ease-out);
+  }
+  .r323d-stackdemo-fab:active { transform: translateY(var(--w-press-travel)); box-shadow: var(--w-press-down); }
+
+  /* role seats — pattern + mono code, ink only */
+  .r323d-role {
+    display: flex;
+    flex-direction: column;
+    gap: var(--w-s2);
+    padding: var(--w-s4);
+    background: var(--w-paper-2);
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-md);
+  }
+  .r323d-role-pattern {
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--w-r-sm);
+    background: var(--w-shape-lilac);
+  }
+  .r323d-role-code { font-family: var(--font-mono); font-size: var(--w-fs-caption); font-weight: 700; color: var(--w-ink-2); }
+  .r323d-role-label { font-size: var(--w-fs-caption); font-weight: 700; color: var(--w-ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r323d-stackdemo-fab { transition: none; }
+}

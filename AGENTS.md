@@ -78,10 +78,20 @@ mobile track. The historical landing seat map is in the reference file.
   (`BACKEND.md`); decision logic in pure DB-free functions; schema change = edit
   `schema.prisma`, `npm run db:migrate`, commit the migration, regenerate openapi.
 
-## 6. CSS layers and tokens
+## 6. CSS layers and tokens (WORLD v1 — lane 1 canon)
 
-- Order: `tokens.css` (+ generated, never hand-edit) → `motion.css` → `layers.css` →
-  base/layout/patterns → per-feature sheets → `styles/landing/` sheets.
+- **The world contract is the source of truth**:
+  `frontend/src/styles/tokens/world-contract.css` (byte-identical across the
+  four world lanes; only lane 1 may extend it, additively, and lists every
+  addition in `docs/world/lane1/CONTRACT-CHANGES.md`).
+- `tokens/world-aliases.css` re-keys EVERY legacy token name onto the
+  contract — new work uses `--w-*` names directly; never introduce raw
+  colours outside the contract file.
+- Order: `layers.css` → `fonts.css` → `tokens.generated.css` → `tokens.css`
+  → `tokens/world-contract.css` → `tokens/world-aliases.css` → `motion.css`
+  → `base.css` → `components.css` → `layout.css` → `patterns.css`
+  → per-feature sheets → `polish.css` → **`styles/world/index.css` (the
+  capstone — the last word on shared surfaces)**.
 - No raw colors, type, radius, spacing or motion values outside the token sheets.
   `tokens.css` wins over `DESIGN.md`.
 - Icons: Lucide only, via `Icon.tsx`. Arabic-first: letter-spacing 0, Arabic line-height

@@ -127,12 +127,11 @@ describe('chartColors / chartPalette', () => {
 
   it('falls back to documented defaults when the token is missing', () => {
     const c = chartColors();
-    // R313 override (WP-D · charts), r397 re-key: the fallback family
-    // rides the crimson canon — surfaceMuted is the warm paper step
-    // #EFEFE4 (was cool #EDEDF0), accent is the #C82924 crimson signal
-    // (was the royal-era #2540D9, itself the pre-R313 #a3c9ff).
-    expect(c.surfaceMuted).toBe('#EFEFE4');
-    expect(c.accent).toBe('#C82924');
+    // WORLD LANE 1 · P3-S10 re-key: the fallback family rides the
+    // world contract — surfaceMuted is the paper step #F4ECDC, accent
+    // is the #F29A1F amber signal (the crimson canon is retired).
+    expect(c.surfaceMuted).toBe('#F4ECDC');
+    expect(c.accent).toBe('#F29A1F');
   });
 
   it('exposes an 8-color categorical palette driven by --chart-N tokens', () => {
