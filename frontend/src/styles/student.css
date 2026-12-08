@@ -2079,6 +2079,12 @@
     transition-duration: var(--t-fast);
     transform: scale(0.992);
   }
+  /* The time rail drains with the gentle spring instead of stepping
+     once a second (compositor-only transform on a 2px hairline; the
+     urgent re-ink stays instant). */
+  .oex-time-rail > span {
+    transition: transform var(--life-spring-gentle-dur) var(--life-spring-gentle);
+  }
   .is-scrolling .oex-choice,
   .is-scrolling .oex-time-rail > span { transition: none; }
 
@@ -2101,13 +2107,6 @@
   .oex-qmap-dot:active {
     transition-duration: var(--t-fast);
     transform: scale(0.94);
-  }
-
-  /* The time rail drains with the gentle spring instead of stepping
-     once a second (compositor-only transform on a 2px hairline; the
-     urgent re-ink stays instant). */
-  .oex-time-rail > span {
-    transition: transform var(--life-spring-gentle-dur) var(--life-spring-gentle);
   }
 
   /* ── Messages (the shared inbox, student + teacher) ────────────────

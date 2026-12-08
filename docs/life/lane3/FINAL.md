@@ -60,6 +60,21 @@ log for the exact head when reading) · base: `origin/main` @ `3b0b4ac9`.
 - **Final verification (r2b)**: all checks PASS; scores **9 across all seven
   dimensions**; verdict **MERGE-WORTHY**. Both rounds + fixes pushed as separate
   commits (`2f799207`, `98a02886`).
+- **Post-final verification pass (r3, fresh session)**: every claim re-run from the
+  working tree — `tsc -b --noEmit` exit 0; full vitest **3314/3314** (277s); targeted
+  lane suites re-green (118/118 across dashboard/exam/messages/player/upload);
+  `vite build` ✓ (2.4s); the three §4 contract files byte-present with the lane entry
+  import at `student.css:15`. One real catch: the exam rail rules carried the lane's
+  FIRST new stylelint warning (`no-descending-specificity` — the gentle-spring base
+  `.oex-time-rail > span` sat AFTER the `.is-scrolling` kill that references it);
+  fixed by reordering the base rule before the kill (cascade-identical: the
+  higher-specificity kill still wins wherever the scroller is active). Lane-touched
+  files now report 0 errors and 0 lane-added warnings (the remaining student.css
+  warning at line 444 predates the lane). The full-repo stylelint-gate breach
+  (7 errors / 140 `!important` / 64 z / 88 hex) was measured **identical on a pristine
+  `origin/main` worktree** — a main-side (lane 1/2) drift against its own baseline,
+  not a lane-3 regression; the lane's diff adds zero gated-axis increments (no
+  `!important`, no raw hex, no raw z-index, no new errors).
 
 ## Measurements & budgets
 
