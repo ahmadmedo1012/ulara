@@ -5,7 +5,12 @@ The lane-1 contract ships `useStaggerIn` on a RefObject, but lane 3's containers
 conditionally AFTER the owner's first effect (dashboard pending→resolved mirror, inbox
 loading→rows). A `useRef` effect runs once against `null` and the group silently never
 reveals. The lane-local hook uses a callback ref so the reveal rides the element's own
-attach; content is never hidden without the class (no `.life-in` = static sheet).
+attach. Review r2 note: the hook's `life-arm` seat (added at attach, removed on reveal)
+is fail-CLOSED by design — a group stays hidden if its observer never fires (one IO
+tick worst-case for in-view groups; no-IO environments fall back to an immediate run;
+reduced motion never arms). This mirrors the contract's own `useStaggerIn` trade-off
+and was accepted as the flash-free option; content is never hidden when JS is absent
+(no arm without JS).
 Cost: ~30 min. Files: `components/student/useLifeReveal.ts`.
 
 ## D2 — Section variants (children/rows/meter) instead of per-row data tags

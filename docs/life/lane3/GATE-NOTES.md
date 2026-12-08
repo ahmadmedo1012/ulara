@@ -20,6 +20,12 @@ ownership). Notes for the integrator:
 3. **check-colors / raw-css:** zero raw colors added (tokens + existing color-mix only);
    zero `!important` added; new rules live in a new appended `@layer pages` block of
    `styles/student.css` (append-only respected) and additive blocks in `player.css`.
+   One deliberate exception (review r2): the page-enter retirement for LIFE-owning
+   pages lives in an appended `@layer overrides` block at the END of student.css —
+   polish.css's page-enter is itself in `@layer overrides`, and the constitution's
+   layer order (overrides > pages) means no pages-layer rule could ever retire it
+   (r1's pages-layer attempt was empirically dead CSS). polish.css remains untouched;
+   adjudication in REQUESTS item 9.
 4. **stylelint:** `npm run lint:css` run on the branch — result recorded in FINAL.md.
    `no-duplicate-selectors` is per-stylesheet: the re-declared exam selectors live in
    student.css, distinct from their patterns.css originals.

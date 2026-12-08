@@ -33,14 +33,28 @@
    `useCountUp` re-arms if `format` is an unstable inline arrow; `springTo`'s
    reduced-motion fallback cannot finalize `PropertyIndexedKeyframes` and falls back to
    the banned `ease-out` keyword when the token is missing.
-9. **Lane 1 — page-enter composition adjudication** (review r1): lane 3 suppresses the
-   generic `.content-inner > *` page-enter fade ONLY on pages that own LIFE groups
-   (scoped `:has([data-life-reveal])` override in the lane sheet; polish.css untouched).
-   The doctrine's one-entrance-per-container wins over the generic root fade on those
-   pages. If lane 1 prefers the root fade everywhere, the alternative is delaying every
-   cascade past the 160ms fade — lane 3 recommends the suppression.
+9. **Lane 1 — page-enter composition adjudication** (review r2): lane 3 retires the
+   generic `.content-inner > *` page-enter fade ONLY on pages that own LIFE groups —
+   the override lives in an `@layer overrides` block at the end of
+   `styles/student.css` (r2 learning: polish.css's page-enter sits in `@layer
+   overrides`; a pages-layer rule can NEVER beat it — the constitution's layer order,
+   not specificity, decides). Scope: roots `:has([data-life-reveal])` —
+   `.r319s-page` (learning pages), `.page` (shared-inbox host), `.hr-scope` (teacher
+   host). polish.css untouched. If lane 1 prefers the root fade everywhere, the
+   alternative is delaying every cascade past the 160ms fade — lane 3 recommends the
+   suppression.
 10. **Lane 1 — world-sheet origin idiom** (review r1, fixed by lane 3 in its own file):
     `styles/student/world.css` used the invalid `transform-origin: inline-start`
     (computed to `center`) on both meter fills — lane 3 repaired it to the physical
-    origin + `[dir=ltr]` twin idiom that `.oex-time-rail`/`.vpc-*` already use. Any
-    other sheet carrying `inline-start` origins deserves the same sweep.
+    origin + `[dir=ltr]` twin idiom that `.oex-time-rail`/`.vpc-*` already use. Review
+    r2 swept the rest of main: the same invalid idiom survives outside student/ in
+    `styles/world/surfaces.css:331`, `styles/landing/world.css:216+676` and
+    `styles/shared/r359-grammar.css:287` (a `block-start` variant) — same
+    bloom-from-center bug, same one-line fix each. Adjacent debt: the lane-1
+    `indicators.tsx` `ind-ruler-fill` still writes layout `inlineSize` per update.
+11. **Lane 1 — dead r387 taker fill-mode precedent** (review r2, empirically probed):
+    the `patterns.css` rule retiring page-enter's fill on the exam taker sits in
+    `@layer pages` while page-enter itself is in `@layer overrides` — the override can
+    never win, so the taker still runs `fill: both` (the fixed-dock containing-block
+    trap the r387 comment claims to avoid). Worth re-verifying on main; same
+    layer-order root cause as item 9.

@@ -2013,14 +2013,6 @@
      for `life-in` and the cascade runs. Reduced motion never arms. */
   .life-arm { visibility: hidden; }
 
-  /* One entrance per container: pages that own LIFE groups run their
-     own cascade INSTEAD of the generic page-enter fade on the page
-     root — parent-fade + children-cascade is the forbidden double
-     entrance. Scoped to pages that actually tag groups; polish.css is
-     untouched (override lives here; recorded for lane-1 adjudication
-     in GATE-NOTES). */
-  .content-inner > .r319s-page:has([data-life-reveal]) { animation: none; }
-
   [data-life-reveal='children'].life-in > * {
     animation: life-rise-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
   }
@@ -2146,5 +2138,23 @@
      settles with the gentle spring instead of stepping. */
   .vid-up-meter-fill {
     transition: transform var(--life-spring-gentle-dur) var(--life-spring-gentle);
+  }
+}
+
+/* LIFE v1 — overrides layer (review r2): the constitution's layer order
+   is tokens < base < layout < components < pages < overrides — the
+   generic page-enter fade lives in polish.css's @layer overrides, so NO
+   pages-layer rule can ever retire it regardless of specificity (r1's
+   scoped pages-layer attempt was provably dead CSS). The doctrine's
+   one-entrance-per-container wins: pages that own LIFE groups run their
+   own cascade INSTEAD of the root fade. Scoped to roots that actually
+   contain tagged groups (the learning pages, the shared-inbox hosts);
+   polish.css is untouched — adjudication recorded in
+   docs/life/lane3/{GATE-NOTES,REQUESTS}. */
+@layer overrides {
+  .content-inner > .r319s-page:has([data-life-reveal]),
+  .content-inner > .page:has([data-life-reveal]),
+  .content-inner > .hr-scope:has([data-life-reveal]) {
+    animation: none;
   }
 }
