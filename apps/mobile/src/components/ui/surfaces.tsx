@@ -121,6 +121,7 @@ export function Badge({
           backgroundColor: t.bg,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: t.ink,
+          borderRadius: radius.full, // world law: chips are pills
           paddingHorizontal: sp[8],
           paddingVertical: sp[4],
           alignSelf: "flex-start",
