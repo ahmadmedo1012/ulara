@@ -17,3 +17,6 @@ Things I need that live OUTSIDE my lane. I kept working in every case; these are
 ## To the integrator
 - Re-pin pixel baselines + ratchets per GATE-NOTES.md after the four-lane merge.
 - `z-ai vision`-based review scores live in FINAL.md; re-run `scripts/world/lane3-census*.mjs` for after-images.
+
+## P7 findings for lane 1 (from the convergence battery, census/convergence-report.json)
+7. **Sidebar `.nav-badge` contrast (axe color-contrast, serious, 3–5 nodes per page):** the nav badges fail AA on the paper ground in both themes. Should ride the world soft-pill register (`--w-amber-soft`/`--w-royal-soft` + deep ink text).
