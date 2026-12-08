@@ -98,6 +98,8 @@ body {
   --info-soft: var(--w-royal-soft);
   --info-ink: var(--w-royal);
   --gold: var(--w-amber-deep);
+  /* ONE global focus ring — the contract ring (royal = info accent) */
+  --state-focus-ring-color: var(--w-royal);
 }
 :root[data-theme='dark'] .has-shell {
   --surface: var(--w-surface);
@@ -858,4 +860,172 @@ a.content-inner .sg-kpi:hover,
   .content-inner .pf-row-link:hover,
   .content-inner a.list-row:hover { transform: none; }
   .content-inner .dash-disclosure > summary::after { transition: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   6 · EXAM SURFACES (oex-*) — the calm runner and its lists
+   ════════════════════════════════════════════════════════════════════ */
+
+/* Exam rows — card rows, no hairline dividers; the whole row answers */
+.content-inner .oex-rows { gap: var(--w-s2); }
+.content-inner .oex-row {
+  padding: var(--w-s4);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+  border-block-end: 1px solid var(--w-line);
+  transition: transform var(--w-dur-fast) var(--w-ease-out), box-shadow var(--w-dur-fast) var(--w-ease-out), border-color var(--w-dur-fast) var(--w-ease-out);
+}
+.content-inner .oex-rows > :last-child,
+.content-inner .oex-rows > :last-child .oex-row { border-block-end: 1px solid var(--w-line); }
+.content-inner a.oex-row:hover,
+.content-inner .oex-row-slot:hover .oex-row {
+  transform: translateY(-1px);
+  box-shadow: var(--w-shadow-2);
+  border-color: var(--w-line-strong);
+}
+.content-inner .oex-row-icon {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--w-r-sm);
+  background: var(--w-amber-soft);
+  color: var(--w-amber-deep);
+}
+.content-inner .oex-row-title { color: var(--w-ink); font-weight: 700; font-size: var(--w-fs-body); }
+.content-inner .oex-row-kicker { color: var(--w-ink-3); font-size: var(--w-fs-caption); }
+.content-inner .oex-row-meta { color: var(--w-ink-2); font-size: var(--w-fs-caption); }
+/* the page's fixed submit bar needs daylight above the last row */
+.content-inner .pf-page:has(.oex-submit-bar) { padding-block-end: 96px; }
+
+/* The exam TAKER — silent, zero decoration: paper surfaces, quiet
+   chrome, the timer as a calm pill, no celebration, no accent noise. */
+.r321x-taker .pf-page { background: transparent; }
+.content-inner .oex-q {
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  background: var(--w-surface);
+  padding: var(--w-s5);
+  box-shadow: var(--w-shadow-1);
+}
+@media (max-width: 640px) {
+  .content-inner .oex-q { padding: var(--w-s4); border-radius: var(--w-r-md); }
+}
+.content-inner .oex-bar {
+  border: 1px solid var(--w-line);
+  background: color-mix(in srgb, var(--w-paper) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-2);
+}
+.content-inner .oex-mod { border: 1px solid var(--w-line); border-radius: var(--w-r-md); background: var(--w-surface-2); }
+.content-inner .oex-cover { border-radius: var(--w-r-xl); }
+.content-inner .oex-result { border-radius: var(--w-r-xl); border: 1px solid var(--w-line); background: var(--w-surface); box-shadow: var(--w-shadow-2); }
+
+/* ════════════════════════════════════════════════════════════════════
+   7 · LECTURE PLAYER — the flipped-classroom surface
+   ════════════════════════════════════════════════════════════════════ */
+
+/* the [NN] mono gutter indexes retire app-wide on my routes */
+.content-inner .page-index { display: none; }
+
+/* key caps — quiet tactile keys */
+.content-inner .kbd {
+  min-inline-size: 34px;
+  padding: 3px var(--w-s2);
+  border-radius: var(--w-r-xs);
+  border: 1px solid var(--w-line-strong);
+  border-block-end-width: 3px;
+  background: var(--w-surface);
+  color: var(--w-ink-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: var(--w-fs-caption);
+  text-align: center;
+  box-shadow: none;
+}
+.content-inner .lecture-keys { gap: var(--w-s2); color: var(--w-ink-3); }
+.content-inner .lecture-keys-row { gap: var(--w-s2); }
+
+/* video frame — hairline + soft depth (no colored ring) */
+.content-inner .lecture-video-wrap {
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-2);
+  background: var(--w-shape-ink);
+}
+.content-inner .lecture-meta-title { color: var(--w-ink); font-size: var(--w-fs-h3); line-height: var(--w-lh-h3); font-weight: 700; }
+.content-inner .lecture-meta-sub { color: var(--w-ink-2); }
+.content-inner .lecture-aside { gap: var(--w-s4); }
+.content-inner .lecture-sec-title { color: var(--w-ink); font-weight: 700; }
+.content-inner .lecture-sec-note { color: var(--w-ink-3); }
+
+/* ════════════════════════════════════════════════════════════════════
+   8 · TEACHER SURFACES — the work areas
+   ════════════════════════════════════════════════════════════════════ */
+
+/* grading workspaces, rosters, authoring boards ride the same warm
+   card language; dense tables keep quiet rules and caption headers. */
+.content-inner .tch-workspace,
+.content-inner .tch-board,
+.content-inner .grade-grid { gap: var(--w-s4); }
+
+/* legacy teacher card seats */
+.content-inner .panel,
+.content-inner .workspace-panel {
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   9 · MESSAGES · NOTIFICATIONS · COMMUNITY
+   ════════════════════════════════════════════════════════════════════ */
+
+.content-inner .msg-thread,
+.content-inner .msg-list { gap: var(--w-s2); }
+.content-inner .msg-row {
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md);
+  background: var(--w-surface);
+  transition: box-shadow var(--w-dur-fast) var(--w-ease-out), border-color var(--w-dur-fast) var(--w-ease-out);
+}
+.content-inner .msg-row:hover { box-shadow: var(--w-shadow-1); border-color: var(--w-line-strong); }
+.content-inner .msg-row--unread { background: var(--w-amber-soft); border-color: var(--w-amber); }
+
+/* ════════════════════════════════════════════════════════════════════
+   10 · STATES — skeletons, empty, error (designed, never jarring)
+   ════════════════════════════════════════════════════════════════════ */
+
+.content-inner .skeleton,
+.content-inner .skel,
+.content-inner [class*='skeleton'] {
+  border-radius: var(--w-r-sm);
+  background: linear-gradient(
+    100deg,
+    var(--w-paper-2) 40%,
+    var(--w-paper-3) 50%,
+    var(--w-paper-2) 60%
+  );
+  background-size: 200% 100%;
+  animation: w-shimmer 1.4s var(--w-ease-in-out) infinite;
+}
+@keyframes w-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .content-inner .skeleton,
+  .content-inner .skel,
+  .content-inner [class*='skeleton'] { animation: none; }
+}
+
+/* quiet error/empty seats */
+.content-inner .state-error,
+.content-inner .error-state {
+  border: 1px solid color-mix(in srgb, var(--w-danger) 30%, transparent);
+  background: var(--w-danger-soft);
+  border-radius: var(--w-r-lg);
+  color: var(--w-ink);
 }
