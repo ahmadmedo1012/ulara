@@ -17,6 +17,13 @@
      never for text). TEXT ≥4.5:1 measured: light #8A4E05 = 6.14:1, dark #F29A1F = 8.28:1.
      HOVER = the amber text/link hover rung (light darkens, dark brightens). */
   --w-amber-text: #8A4E05;  --w-amber-hover: #7E4704;
+  /* r401 integrator: the theme-stable READABLE ink ON the amber fill
+     (--accent-fg / --text-on-accent ride this). --w-ink flips per theme,
+     so in dark it resolves #F5EFE2 on amber ≈ 1.74:1 — invisible. The
+     amber fill is near-identical in both themes, so its text ink is one
+     constant: light ink #1E1A3C on light amber = 7.57:1, on dark amber
+     #F5A93A = 8.35:1. */
+  --w-ink-on-amber: #1E1A3C;
   --w-royal: #2540D9;   --w-royal-soft: #E4E9FF;          /* links and info only */
   --w-ok: #1F8F5F;      --w-ok-soft: #DDF3E8;
   --w-ok-text: #14684A;
@@ -70,6 +77,9 @@
   --w-line: rgb(245 239 226 / 0.12); --w-line-strong: rgb(245 239 226 / 0.22);
   --w-amber: #F5A93A;   --w-amber-deep: #C9801A; --w-amber-soft: #3A2A10;  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
   --w-amber-text: #F29A1F;  --w-amber-hover: #FFB55C;
+  /* r401 integrator: the theme-stable readable ink on the amber fill
+     (see the light block — one constant, both themes, ≥7.5:1). */
+  --w-ink-on-amber: #1E1A3C;
   --w-royal: #8AA0FF;   --w-royal-soft: #232A5C;
   --w-ok: #5CCB98;      --w-ok-soft: #123626;
   --w-ok-text: #7FE0B4;

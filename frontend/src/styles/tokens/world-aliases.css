@@ -49,7 +49,7 @@
   --text-secondary: var(--w-ink-2);
   --text-muted: var(--w-ink-3);
   --text-faint: var(--w-ink-3);
-  --text-on-accent: var(--w-ink);          /* amber fill = ink text */
+  --text-on-accent: var(--w-ink-on-amber); /* amber fill = ink text — r401: the THEME-STABLE ink seat (--w-ink flips per theme; in dark it resolves #F5EFE2 on amber ≈ 1.74:1) */
   --text-on-dark: var(--w-paper);
   --border: var(--w-line);
   --border-strong: var(--w-line-strong);
@@ -66,10 +66,10 @@
   /* ── signals — amber is THE accent; royal = links/info only ── */
   --accent: var(--w-amber);
   --accent-hover: var(--w-amber-deep);
-  --accent-hover-fg: var(--w-ink);
+  --accent-hover-fg: var(--w-ink-on-amber);
   --accent-soft: var(--w-amber-soft);
   --accent-strong: var(--w-amber-deep);
-  --accent-fg: var(--w-ink);
+  --accent-fg: var(--w-ink-on-amber); /* r401: theme-stable on-amber ink — same seat as --text-on-accent */
   --accent-ink: var(--w-amber-deep);
   --accent-border: var(--w-amber-deep);
   --brand: var(--w-amber-deep);

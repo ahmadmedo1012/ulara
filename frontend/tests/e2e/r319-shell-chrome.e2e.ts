@@ -191,7 +191,7 @@ for (const theme of THEMES) {
       expect(radii.every((radius) => (R369_RADII as readonly string[]).includes(radius)), radii.join(', ')).toBe(true);
     });
 
-    test('tabs: active = the 2px hairline underline, square, no pill halo', async ({ page }) => {
+    test('tabs: active = the world ink pill (the ::after underline retires, the seat shadow is the declared one)', async ({ page }) => {
       await page.goto('/student/library');
       await expect(page.locator('.tabs .tab.on, .tabs .tab[aria-selected="true"]')).toBeVisible({ timeout: 20000 });
 
@@ -202,19 +202,25 @@ for (const theme of THEMES) {
         return {
           radius: cs.borderRadius,
           boxShadow: cs.boxShadow,
+          bg: cs.backgroundColor,
+          color: cs.color,
+          afterDisplay: after.display,
           afterHeight: after.blockSize || after.height,
-          afterBackground: after.backgroundColor,
-          afterTransform: after.transform,
         };
       });
-      // square cell — no pill
-      expect(R369_RADII).toContain(tab.radius as (typeof R369_RADII)[number]);
-      // the halo wash is retired
-      expect(tab.boxShadow).toBe('none');
-      // the 2px rule is drawn and fully extended
-      expect(parseFloat(tab.afterHeight)).toBe(2);
-      expect(tab.afterBackground).not.toBe('rgba(0, 0, 0, 0)');
-      expect(tab.afterTransform).toContain('matrix(1'); // scaleX(1) — the full-width rule
+      /* r401 re-pin to the world tab register (student/world.css): the
+         active tab is the INK PILL — the r319 square/underline grammar
+         retired with the world re-skin. Same invariants, world seats:
+         ONE declared active state (ink fill + paper label, ≥15:1), the
+         pill rung --w-r-pill (the world pill is 999px, not the legacy
+         9999px), the ::after underline retired (display none — the
+         pill carries the state), and the box-shadow is the DECLARED
+         seat (inset -2px inner seam + soft drop), never a random halo. */
+      expect(tab.radius).toBe('999px');
+      expect(tab.bg, 'the active tab is the ink fill').toBe(theme === 'light' ? 'rgb(30, 26, 60)' : 'rgb(245, 239, 226)');
+      expect(tab.color, 'the label rides the paper pair').toBe(theme === 'light' ? 'rgb(251, 246, 236)' : 'rgb(20, 17, 38)');
+      expect(tab.afterDisplay, 'the underline retires on the pill register').toBe('none');
+      expect(tab.boxShadow, 'the declared seat shadow: inset inner seam + soft drop').toContain('0px -2px 0px 0px inset');
     });
   });
 }

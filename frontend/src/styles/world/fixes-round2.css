@@ -118,17 +118,15 @@ span.font-mono.text-xs {
 .btn.success { --_w-btn-bg: #177A50; --_w-btn-fg: var(--w-surface); }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
 .btn.danger { --_w-btn-bg: #B32D2D; --_w-btn-fg: var(--w-surface); }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
 
-/* selected pills/tabs/pins on amber: ink text */
-.pill.on, .tab.on, .sg-tag-pin, .chip.on {
-  color: var(--w-ink) !important;
-}
-:root[data-theme='dark'] .pill.on,
-:root[data-theme='dark'] .tab.on,
-:root[data-theme='dark'] .sg-tag-pin,
-:root[data-theme='dark'] .chip.on {
-  background: var(--w-amber) !important;
-  color: var(--w-ink) !important;
-}
+/* r401 A: the selected-state forces RETIRE. They were written for the
+   pre-world amber-fill era (paper on amber 1.73 dark → ink on amber).
+   The world canon re-keyed every selected state to the ink-fill pair
+   (controls.css .chip.on, data.css .filter-pill.on, student/world.css
+   .tab.on — ink fill + paper label ≥15:1 both themes), and the amber
+   seats now ride the theme-stable --w-ink-on-amber via --accent-fg.
+   The forces stranded ink-2 ON the ink fill (invisible) in light and
+   re-painted dark fills amber under the paper text (1.74:1). Each
+   family's own world seat carries its pair again. */
 
 /* progress tiles: ink-2 on amber fails → ink on amber */
 .progress-tile span, .sg-progress span { color: var(--w-ink); }
