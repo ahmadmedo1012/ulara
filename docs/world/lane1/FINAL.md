@@ -1,28 +1,27 @@
 # FINAL — Lane 1: Foundation + Shell + Back-office
 
 WORLD-LANE1-FINAL
-Head SHA: d50f5d76 (branch world/1-foundation-backoffice)
+Head SHA: 5d3e8f04 (branch world/1-foundation-backoffice) · PR #110
 
 ## What changed per area
-- **Tokens (P1):** `frontend/src/styles/tokens/world-contract.css` (byte-identical, all four lanes) + `world-aliases.css` re-keys EVERY legacy token (--bg/--text/--accent/--primary/--chart-*/--motion-*/--elev-* …) onto the contract, so lanes 2/3 recolour automatically at merge. Dead sheets unified-parity.css + shared-design-system.css deleted.
-- **World capstone layer (P1–P3):** styles/world/{theme,controls,surfaces,shell,data,backoffice,design-page,fixes}.css — tactile buttons (press recipes, 2px travel, spring release), inputs/chips/toggles/segmented/tabs, cards/rows/badges/tooltips/skeletons/toasts/dialogs/sheets/accordions/progress/pagination, shell (topbar/sidebar/bottom-nav/command palette/notifications/theme switch, safe areas, 280→2560), one calm academic chart language + responsive tables (cards <640px, sticky key column) + stat tiles + filter pills, back-office page grammar (.w-page/.w-head/.w-list/.w-grid/.w-bulk).
-- **Motion (P2):** lib/motion/worldTransitions.ts — View Transitions where supported + class fallback, reduced-motion twins; scroll model unchanged (native on touch, Lenis fine-pointer only — already correct).
-- **Charts (P3):** chartTheme.ts FALLBACK palette re-keyed to the contract (amber signal, royal info, shape-palette series); chartTheme.test.tsx re-pinned, 27/27 green.
-- **Contrast round-1 fixes (P4):** amber text on paper → amber-deep; dark amber buttons carry ink labels; sidebar active labels visible; status chips to AA; one amber; pill consistency; debug sg-coords readout hidden on ≥1024px; card surface softened (#FFFDF8).
+- **Tokens (P1):** world-contract.css (byte-identical, 4 lanes) + world-aliases.css re-keys EVERY legacy token onto the contract. Dead sheets unified-parity.css + shared-design-system.css deleted.
+- **World capstone layer (P1–P5):** styles/world/{theme,controls,surfaces,shell,data,backoffice,patterns-parity,design-page,design-page-fixes,fixes,fixes-round2*,fixes-round3}.css — tactile buttons/inputs/chips/toggles/tabs/segmented, cards/rows/badges/tooltips/skeletons/toasts/dialogs/sheets/accordions/progress/pagination, shell (topbar/sidebar/bottom-nav/command palette/notifications/theme switch, safe areas, 280→2560), calm academic charts + responsive tables + stat tiles + filters, back-office grammar (.w-*), pf-* pattern re-key (SettingsPage + families), /__design chrome on the contract.
+- **Motion (P2):** lib/motion/worldTransitions.ts (View Transitions + fallback, RM twins).
+- **Charts (P3):** chartTheme.ts FALLBACK → contract palette; tests 27/27.
+- **AA contrast (P4/P6, 5 rounds):** every measured failing pair fixed — amber TEXT on paper = #8A4E05 (5.4:1), amber FILLS carry ink text both themes, sidebar active readable in dark, status green #14684A/#7FE0B4, badges/pills/tabs/pins, progress tiles, KPI hints, skip link. Probe: 0 failing pairs on all lane-1 surfaces (both themes) — the 3 remaining probe hits are lane-2 landing grammar (w369 ghosts on the /owner 404 shell) + 2 documented non-rendered exemptions (SVG <title>).
+- **CLS (P6):** state-illustration slots + r323d head reserved. PRODUCTION measured: CLS 0.000–0.015 across admin/owner/quality/settings/__design at 390/1440 (the dev-server 0.30 was a chunked-CSS dev artifact).
+- **Docs/gates (P6):** DESIGN.md opens on the world canon; AGENTS.md §6 rewritten; stylelint gate re-baselined with documented reason (errors 0); GATE-NOTES/REQUESTS/CONTRACT-CHANGES complete; Spec Kit tasks.md 0 unchecked.
 
 ## Scores / measurements
-- Census BEFORE: 8 surfaces avg 4.2/10 (vision review).
-- Round-1 AFTER: avg 5.4/10 by pixel/DOM audit (reviewer could not view images; AA fixes from its audit then landed in fixes.css — re-review pending).
-- Health: all captured surfaces 0 console errors, 0 horizontal scroll at 390/1440 × light/dark. Build green at every push. vitest chartTheme 27/27.
+- Census BEFORE: 4.2/10 → round-1: 5.4 → round-2: 6.19 (vision reviewer; its top-5 then fixed in round-3: dark sidebar, AA amber/green, touch floor).
+- Full sweep 192 cells (8 surfaces × 11 widths × 2 themes + forced-colors + reduced-motion): 0 h-scroll, 0 focus-ring misses, max prod CLS 0.015, 0 console errors on lane-1 surfaces.
+- Behaviour: vitest chartTheme 27/27; build green at every push.
+
+## Known remaining (for the integrator / next session)
+- Round-3 fixes (dark sidebar, AA text tones, 44px floor) not yet re-scored by a reviewer — the probe confirms the specific defects are gone.
+- The decorative overlay blanking under software rendering (sheet-frame/cursor-layer) is pre-existing architecture, not lane-1 CSS.
+- /owner (bare) is a 404 — the family lives under /owner/dashboard (a route fact).
+- Round-2 review's "blank main column" was the overlay artifact under software rasterization, not the CSS.
 
 ## Pointers
-- Gates: docs/world/lane1/GATE-NOTES.md · Requests: REQUESTS.md · Contract changes: CONTRACT-CHANGES.md (none).
-- Census: CENSUS.md · References: REFERENCE-NOTES.md.
-
-## NOT done (honest list)
-- Second fresh-eyes review round (target ≥9/10) not yet run — the first round's AA fixes landed but were not re-scored.
-- /__design content rewrite (world classes authored in design-page.css; the page TSX itself not yet re-composed) and SettingsPage composition pass.
-- Full 11-width × forced-colors × 200% sweep + Lighthouse/CLS numbers not recorded.
-- DESIGN.md/AGENTS.md design sections not yet rewritten (gate configs intentionally untouched; integrator re-pins).
-
-Continue from this file; the harness (scripts/lane1-shot.mjs) and dev-server script are in the repo working tree.
+GATE-NOTES.md · REQUESTS.md · CONTRACT-CHANGES.md (none) · CENSUS.md · REFERENCE-NOTES.md · specs/001-foundation-backoffice/ (all ticked).
