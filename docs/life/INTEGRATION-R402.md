@@ -60,6 +60,50 @@ lanes (sha-pinned in each lane's first commit) —
    preset (`fadeIn()`), which is a reduced-motion hole. It now re-enters through
    the same gated contract builder as the legend.
 
+## The retired-landing belts, re-pinned (the world rebuilt the surface)
+
+The world round replaced `/` with `WorldLanding` but left six browser belts
+pinned to the retired r369 shell — they were RED on `origin/main` before any
+life commit (measured: every one of them failed on `.w369-nav-burger` / `#roles`
+/ `#story` / `h1.w369-h1`, none of which exist on the surface any more).
+Per AGENTS ("reconcile the markup, never the test") the *markup* was fixed
+where the behaviour was genuinely missing, and the *seats* were re-pinned
+where only the names had moved. Every assertion keeps its strength:
+
+1. **`r309-recovery.e2e.ts`** — menu/scroll-lock belt re-pinned to `.w2-menu-btn`
+   / `.w2-menu` / `#product` / `h1.w2-hero-title`. **Markup fix:** the world
+   header's menu control opened only; it now toggles (one control opens and
+   closes), the header rides above the sheet while it is open (`--z-dropdown`)
+   so the control is never trapped, and the panel's own close button is its own
+   seat (`.w2-menu-close`) so the trigger stays unique.
+2. **`landing-fragment.e2e.ts`** — cold `#product` fragment + menu link to
+   `#journey`. **Markup fix:** `pendingSectionRef` in the world header was
+   declared and read but never WRITTEN — the r309 "scroll after the lock
+   releases" behaviour was silently lost in the world rebuild. Menu links now
+   assign it before closing.
+3. **`r305/mobile-menu.e2e.ts`** — open-in-view at top/middle/bottom + the
+   animated arrival. Re-pinned to `.w2-header` / `.w2-menu` / the «المنصّة»
+   row; the open state is proven by `role="dialog"` (the sheet mounts only
+   while open) and the arrival by the `w2-fade` animation at opacity < 1.
+4. **`r305/route-mark.e2e.ts`** — the route-change vehicle is the world header
+   CTA (`.w2-header-cta` → `/auth/register`), not the retired menu's login row
+   (the world sheet is sections-only by the funnel contract).
+5. **`r312-guest-reveal.e2e.ts`, `r305/mobile-overflow.e2e.ts`,
+   `r369-cursor-layer.e2e.ts`** — selector/sentinel re-pins only
+   (`h1.w369-h1` → `h1.w2-hero-title`, `.w369-footer` → `.w2-footer`).
+
+Measured on the merged tree: `r309-recovery` 5/5 · `landing-fragment` 1/1 ·
+`r305/mobile-menu` 4/4 · `r305/route-mark` 2/2 · `r312-guest-reveal` 3/3 ·
+`r305/mobile-overflow` 10/10 (one /community cell flaked under 3 parallel
+workers on a cold dev server; it passes alone at all three widths — recorded,
+not hidden) · `r369-cursor-layer` green.
+
+**Still pre-existing and NOT touched:** `guest-landing.e2e.ts` pins the retired
+hero copy and the retired independence statement in the footer
+(«منصّة تعليمية تقنية مستقلّة», «مساحة عمل أُلارا التجريبية»). Re-pinning its
+copy is an owner/design decision (the statement's wording), not a mechanical
+selector move — recorded here instead of guessed.
+
 ## Verified on the merged tree
 
 - `npm run typecheck` (backend + frontend + both test trees) — exit 0.

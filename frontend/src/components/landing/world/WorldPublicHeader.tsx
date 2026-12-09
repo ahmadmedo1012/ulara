@@ -85,7 +85,12 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
 
   return (
     <>
-      <header className="w2-header" ref={barRef} data-scrolled="false">
+      <header
+        className="w2-header"
+        ref={barRef}
+        data-scrolled="false"
+        data-menu-open={menuOpen ? 'true' : 'false'}
+      >
         {progress && (
           <span className="w2-progress" aria-hidden="true">
             <i />
@@ -106,15 +111,18 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
           <Link to={ROUTES.authRegister} className="w2-btn w2-btn--primary w2-header-cta">
             ابدأ
           </Link>
+          {/* ONE menu control: it opens AND closes (the r309 scroll-lock
+              contract's trigger semantics), and the header rides above the
+              sheet while open so the control never traps the user. */}
           <button
             ref={menuBtnRef}
             type="button"
             className="w2-menu-btn"
             aria-expanded={menuOpen ? 'true' : 'false'}
             aria-controls="w2-menu"
-            onClick={() => setMenuOpen(true)}
+            onClick={() => setMenuOpen((open) => !open)}
           >
-            القائمة
+            {menuOpen ? 'إغلاق' : 'القائمة'}
           </button>
         </nav>
       </header>
@@ -131,7 +139,7 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
           <div className="w2-menu-panel">
             <button
               type="button"
-              className="w2-menu-btn w2-menu-close"
+              className="w2-menu-close"
               aria-label="إغلاق القائمة"
               onClick={() => setMenuOpen(false)}
             >
@@ -143,7 +151,14 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
                   key={s.id}
                   href={`#${s.id}`}
                   ref={i === 0 ? firstMenuLinkRef : undefined}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => {
+                    /* the jump must run AFTER the body scroll lock releases
+                       (the r309 fragment contract) — the cleanup reads this
+                       ref. It was never assigned: the menu links closed the
+                       sheet and lost the scroll. */
+                    pendingSectionRef.current = s.id;
+                    setMenuOpen(false);
+                  }}
                 >
                   <span className="w2-menu-num" aria-hidden="true">
                     {String(i + 1).padStart(2, '0')}
