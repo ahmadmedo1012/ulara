@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Play, AlertCircle, Sparkles, ArrowLeft, Bot, ClipboardCheck, LayoutGrid
 } from 'lucide-react';
 import { Badge } from '../../components/primitives';
-import { ErrorState, Skeleton } from '../../components/primitives/States';
+import { Skeleton } from '../../components/primitives/States';
 import {
   PageFrame, PageHeader, RowList, RowItem, FilterBar,
 } from '../../components/patterns';
@@ -13,7 +12,8 @@ import {
  * aside slot) + the KpiBand (the dimension-string register carrying
  * the mastery facts the PageHeader's meta line used to prose). */
 import { SheetSection, KpiBand } from '../../components/patterns';
-import { BarCount, CourseBar, EmptyCell } from '../../components/student';
+import { BarCount, CourseBar, EmptyCell, CourseVtLink, courseVtName } from '../../components/student';
+import { Link } from 'react-router-dom';
 import { Num } from '../../components/primitives/Num';
 import { Icon } from '../../components/Icon';
 import { useMatrix, useGaps } from '../../hooks/useResources';
@@ -29,6 +29,9 @@ import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
 /* r395 — product-surface scoped fixes (the badge contrast re-key). */
 import '../../styles/surfaces/r395-student.css';
+/* r403 (B2 · lane B): the course → course-detail shared element —
+   the VT-armed navigation for the matrix's course blocks + its VT CSS. */
+import '../../styles/student/course-vt.css';
 
 /* courseIcon + DEFAULT_COURSE_TINT (via courseTint) live in
  * lib/courseMeta.ts (wave 9-a). */
@@ -168,6 +171,14 @@ export default function MatrixPage() {
     el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   };
 
+  /* r403 (B3 · lane B) — the honest degraded seats: a 403 is not
+     transient (retry cannot fix authorization), everything else is —
+     the one action carries the difference. */
+  const errStatus = (e: unknown): number | null =>
+    (e as { response?: { status?: number } } | undefined)?.response?.status ?? null;
+  const gapsStatus = errStatus(gaps.error);
+  const matrixStatus = errStatus(matrix.error);
+
   return (
     <div className="r319s-page">
     <PageFrame width="default">
@@ -281,18 +292,30 @@ export default function MatrixPage() {
             </div>
           ) : gaps.isError ? (
             <div className="sg-pad-in">
-              <ErrorState
-                message="تعذّر تحميل فجواتك"
-                error={gaps.error}
-                onRetry={() => gaps.refetch()}
+              {/* r403 (B3): the degraded gap list rides the world seat —
+                  the alert mark + the honest label + ONE action (retry
+                  where transient; a 403 says so and stays honest). */}
+              <EmptyCell
+                mark="alert"
+                label={gapsStatus === 403 ? 'لا تملك صلاحية عرض فجوات الإتقان' : 'تعذّر تحميل فجواتك'}
+                note={gapsStatus === 403
+                  ? 'فجوات الإتقان تُحسب من نقاط تفاعلك واختباراتك — إن ظننت أن هذا خطأ، تواصل مع الدعم.'
+                  : 'انقطع الاتصال أثناء جلب فجوات الإتقان من الخادم.'}
+                action={gapsStatus === 403 ? undefined : (
+                  <button type="button" className="btn ghost sm" onClick={() => gaps.refetch()}>
+                    إعادة المحاولة
+                  </button>
+                )}
               />
             </div>
           ) : !gaps.data?.length ? (
             <div className="sg-pad-in">
-              {/* R319 (c3-S1): the no-gaps state is the hatched EmptyCell. */}
+              {/* R319 (c3-S1): the no-gaps state is the hatched EmptyCell —
+                  r403 (B3): with ONE honest action (the courses door). */}
               <EmptyCell
                 label="لا فجوات حالياً."
                 note="استمر بحضور المحاضرات والإجابة على نقاط التفاعل."
+                action={<Link to="/student/courses" className="btn ghost sm">إلى مقرّراتك</Link>}
               />
             </div>
           ) : (
@@ -339,17 +362,29 @@ export default function MatrixPage() {
               <MatrixCourseSkeleton />
             </div>
           ) : matrix.isError ? (
-            <ErrorState
-              message="تعذّر تحميل المصفوفة التعليميّة"
-              error={matrix.error}
-              onRetry={() => matrix.refetch()}
+            /* r403 (B3): the degraded matrix rides the world seat — the
+               alert mark + the honest label + ONE action (retry where
+               transient; a 403 says so and stays honest). */
+            <EmptyCell
+              mark="alert"
+              label={matrixStatus === 403 ? 'لا تملك صلاحية عرض المصفوفة التعليمية' : 'تعذّر تحميل المصفوفة التعليميّة'}
+              note={matrixStatus === 403
+                ? 'المصفوفة تُحسب من نقاط تفاعلك واختباراتك — إن ظننت أن هذا خطأ، تواصل مع الدعم.'
+                : 'انقطع الاتصال أثناء جلب خريطة إتقانك من الخادم.'}
+              action={matrixStatus === 403 ? undefined : (
+                <button type="button" className="btn ghost sm" onClick={() => matrix.refetch()}>
+                  إعادة المحاولة
+                </button>
+              )}
             />
           ) : !matrix.data?.length ? (
             /* R319 (c3-S1): the empty matrix is the hatched EmptyCell —
-               the sheet's reserved-but-empty region. */
+               the sheet's reserved-but-empty region. r403 (B3): with
+               ONE honest action (the courses door). */
             <EmptyCell
               label="لم تتشكّل مصفوفتك بعد"
               note="شاهد أول محاضرة وأجب عن نقاط التفاعل فيها، وستبدأ المصفوفة برسم خريطة معرفتك تلقائياً."
+              action={<Link to="/student/courses" className="btn ghost sm">إلى مقرّراتك</Link>}
             />
           ) : (
             <div className="flex-col gap-4">
@@ -439,16 +474,21 @@ export default function MatrixPage() {
                         <Icon icon={Cmp} size={18} />
                       </div>
                       <div className="flex-1" style={{ minWidth: 0 }}>
-                        <div className="text-md font-semibold" style={{ color: 'var(--text)' }}>{c.courseName}</div>
+                        {/* r403 (B2): the course name carries the offering's
+                            shared-element name — the detail header pairs it. */}
+                        <div
+                          className="text-md font-semibold"
+                          style={{ color: 'var(--text)', viewTransitionName: courseVtName(c.offeringId) }}
+                        >{c.courseName}</div>
                         <div className="text-xs text-subtle">
                           {conceptCount(totalConceptsInCourse)} ·{' '}
                           {masteredConcepts > 0 ? `أتقنت ${formatInt(masteredConcepts)}` : 'لم تتقن منها بعد'}
                         </div>
                       </div>
-                      <Link to={`/student/courses/${c.offeringId}`} className="btn ghost sm">
+                      <CourseVtLink to={`/student/courses/${c.offeringId}`} className="btn ghost sm">
                         افتح المقرّر
                         <Icon icon={ArrowLeft} size={16} />
-                      </Link>
+                      </CourseVtLink>
                     </div>
 
                     {/* R319 (c3-S1): the block's real average-mastery datum

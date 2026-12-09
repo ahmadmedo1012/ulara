@@ -14,6 +14,7 @@ export function EmptyCell({
   label,
   note,
   action,
+  mark = 'shapes',
 }: {
   /** The short honest label («راحة», «لا مقرّرات بعد»). */
   label: string;
@@ -21,9 +22,18 @@ export function EmptyCell({
   note?: ReactNode;
   /** Optional single action — a quiet link, never an accent button. */
   action?: ReactNode;
+  /**
+   * r403 (B3 · lane B): the seat's quiet mark. 'shapes' — the warm
+   * shape-palette composition (the world grammar's empty mark);
+   * 'alert' — a calmer variant for DEGRADED regions (a fetch that
+   * failed): the same dashed reserved seat, a different quiet
+   * composition, the honest label + the ONE action (retry where
+   * transient). Both ride `--w-shape-*` only — never a status color.
+   */
+  mark?: 'shapes' | 'alert';
 }) {
   return (
-    <div className="r319s-empty">
+    <div className={`r319s-empty${mark === 'alert' ? ' r319s-empty--alert' : ''}`}>
       <span className="r319s-empty-hatch" aria-hidden="true" />
       <div className="r319s-empty-body">
         <span className="r319s-empty-label">{label}</span>

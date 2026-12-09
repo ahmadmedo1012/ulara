@@ -543,6 +543,18 @@ body {
     radial-gradient(circle at 40% 78%, var(--w-shape-sun) 0 12%, transparent 13%),
     var(--w-paper-2);
 }
+/* r403 (B3 · lane B) — the degraded seat: the same dashed reserved
+   region, a calmer mark for a fetch that FAILED (versus an honest
+   empty): one peach disc + one sun disc off-centre under a hairline
+   ring — shape palette only, never a status color; the distinction
+   lives in the label + the ONE action (retry where transient). */
+.r319s-empty--alert .r319s-empty-hatch {
+  box-shadow: inset 0 0 0 1px var(--w-line-strong);
+  background:
+    radial-gradient(circle at 36% 34%, var(--w-shape-peach) 0 24%, transparent 25%),
+    radial-gradient(circle at 66% 66%, var(--w-shape-sun) 0 12%, transparent 13%),
+    var(--w-paper-2);
+}
 .r319s-empty-label { font-size: var(--w-fs-body); font-weight: 700; color: var(--w-ink); }
 .r319s-empty-note { font-size: var(--w-fs-caption); line-height: var(--w-lh-caption); color: var(--w-ink-3); }
 

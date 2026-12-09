@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, type MouseEvent, type ReactNode } from 'react';
 import { Play, Eye, AlertCircle, ArrowLeft, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -22,6 +22,10 @@ import {
 } from '../../components/patterns/indicators';
 import { CountIn } from '../../components/motion/CountIn';
 import { useLifeReveal } from '../../components/student/useLifeReveal';
+/* r403 (B2 · lane B): the course → course-detail shared element —
+   the VT-armed navigation for the «مقرّراتك» rows + its scoped VT CSS. */
+import { courseVtName, useCourseVtNavigate } from '../../components/student';
+import '../../styles/student/course-vt.css';
 import { Num } from '../../components/primitives/Num';
 import { Icon } from '../../components/Icon';
 import { useAuthStore } from '../../stores/auth.store';
@@ -476,9 +480,27 @@ function DashCourseRow({ e }: { e: MyEnrollment }) {
   const Cmp = courseIcon(c.code ?? c.name);
   const tint = courseTint(c.themeColor);
   const teacher = `د. ${e.offering.teacher.firstName} ${e.offering.teacher.lastName}`;
+  /* r403 (B2 · lane B): the row is the clicked course card — its
+   * whole-line link (RowItem to) rides the course → course-detail
+   * shared-element transition: the row itself carries the offering's
+   * view-transition-name (the recorded RowItem vtName pass-through),
+   * and the click-capture wrapper intercepts the inner Link's plain
+   * activation to run the VT-armed navigation (modified clicks and
+   * default-prevented ones fall through untouched). */
+  const navigateWithVt = useCourseVtNavigate();
+  const interceptRowClick = (ev: MouseEvent<HTMLDivElement>) => {
+    const anchor = (ev.target as Element | null)?.closest('a[href]');
+    if (!anchor) return;
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    navigateWithVt(`/student/courses/${e.offering.id}`);
+  };
   return (
-    <RowItem
-      to={`/student/courses/${e.offering.id}`}
+    <div onClickCapture={interceptRowClick}>
+      <RowItem
+        to={`/student/courses/${e.offering.id}`}
+        vtName={courseVtName(e.offering.id)}
       leading={
         <span
           className="courses-row-icon"
@@ -505,7 +527,8 @@ function DashCourseRow({ e }: { e: MyEnrollment }) {
           </span>
         </span>
       }
-    />
+      />
+    </div>
   );
 }
 

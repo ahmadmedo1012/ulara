@@ -19,6 +19,7 @@ import {
 } from '../../components/patterns';
 import {
   BarCount, CourseBar, StatusChip, EmptyCell, dueChip, dueDays,
+  CourseVtLink, courseVtName,
 } from '../../components/student';
 import { ErrorState, EmptyState } from '../../components/primitives/States';
 import { Modal } from '../../components/overlays/Modal';
@@ -48,7 +49,9 @@ import '../../styles/student/ds-courses.css';
  * harmonics (thumb-card hairline re-seat, the row progress seat). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
-
+/* r403 (B2 · lane B): the course → course-detail shared element —
+   the VT-armed navigation + the scoped ::view-transition pacing. */
+import '../../styles/student/course-vt.css';
 /* courseIcon + DEFAULT_COURSE_TINT (via courseTint) + the assignment-kind
  * labels live in lib/courseMeta.ts (waves 9-a / 13-15 — this page's former
  * TYPE_LABELS was byte-identical to ASSIGNMENT_KIND_LABEL). */
@@ -172,9 +175,12 @@ export default function StudentCoursesPage() {
               <Icon icon={Cmp} size={18} />
             </span>
             <span className="sg-cell-stack">
-              <Link className="sg-cell-title" to={`/student/courses/${e.offering.id}`}>
-                {c.name}
-              </Link>
+              {/* r403 (B2): the title carries the course's shared-element
+                  name — the detail header pairs it — and its activation
+                  rides the VT-armed navigation (CourseVtLink). */}
+              <CourseVtLink className="sg-cell-title" to={`/student/courses/${e.offering.id}`}>
+                <span style={{ viewTransitionName: courseVtName(e.offering.id) }}>{c.name}</span>
+              </CourseVtLink>
               <CourseMetaLine e={e} />
             </span>
           </span>
@@ -197,7 +203,10 @@ export default function StudentCoursesPage() {
       label: '',
       noLabel: true,
       render: (e) => (
-        <Link
+        /* r403 (B2): the row's verb is the second scent to the same
+           destination — it rides the VT-armed navigation too, so the
+           morph always pairs the row's named title either way. */
+        <CourseVtLink
           to={`/student/courses/${e.offering.id}`}
           className={
             e.id === actNowId
@@ -207,7 +216,7 @@ export default function StudentCoursesPage() {
         >
           {e.progressPct > 0 ? 'تابع' : 'ابدأ'}
           <Icon icon={ArrowLeft} size={16} />
-        </Link>
+        </CourseVtLink>
       ),
     },
   ];

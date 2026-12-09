@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom';
+import { useLayoutEffect, useRef, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import type { MouseEvent, ReactNode } from 'react';
 import { reducedMotion } from '../../lib/life/life';
 import { supportsSharedTransitions } from '../../lib/life/shared';
 
@@ -30,6 +30,28 @@ import { supportsSharedTransitions } from '../../lib/life/shared';
 /** The shared-element name for one course offering (unique per row). */
 export function courseVtName(offeringId: string): string {
   return `vt-course-${offeringId}`;
+}
+
+/**
+ * useCourseVtTitle — the DESTINATION side of the pair. PageHeader's
+ * `title` is a string contract (patterns ownership), so the hook tags
+ * the rendered `.pf-page-title` element imperatively: drop the returned
+ * ref on a `display:contents` wrapper around the <PageHeader>. Runs in
+ * a layout effect so the name is present at the transition's new-snapshot
+ * capture (the origin's flushSync commit), and inert without a VT.
+ */
+export function useCourseVtTitle(offeringId: string | undefined): RefObject<HTMLDivElement> {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = ref.current;
+    const title = root?.querySelector<HTMLElement>('.pf-page-title');
+    if (!title || !offeringId) return;
+    title.style.setProperty('view-transition-name', courseVtName(offeringId));
+    return () => {
+      title.style.removeProperty('view-transition-name');
+    };
+  }, [offeringId]);
+  return ref;
 }
 
 /** Run `navigate(to)` inside a view transition when the runtime (and
