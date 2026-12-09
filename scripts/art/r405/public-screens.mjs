@@ -8,7 +8,7 @@
 export const SECTIONS = [
   { id: 'hero', sel: '#top' },
   { id: 'product', sel: '#product' },
-  { id: 'pillars', sel: '#pillars' },
+  { id: 'pillars', sel: '#pillars .r4-bento-grid', selM: '#pillars .r4-bento-grid' },
   /* the story band is a SCRUB: the section top shows its rest state,
      but the state a scroller LIVES in is mid-travel — the frame where
      the notes are aligned and the product skin is rising. */
