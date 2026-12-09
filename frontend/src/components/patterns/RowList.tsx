@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { Children } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { Icon } from '../Icon';
@@ -74,6 +74,15 @@ export type RowItemProps = {
    * both a link and a disclosure would trap its toggle inside a link.
    */
   to?: string;
+  /**
+   * r403 (lane B recorded request): a pass-through style seat for the
+   * row element — shared-element (`view-transition-name`) tagging and
+   * any other inline seat WITHOUT touching the row internals. `vtName`
+   * is the view-transition-name shorthand; both merge onto the same
+   * style object (an explicit `style.viewTransitionName` wins).
+   */
+  style?: CSSProperties;
+  vtName?: string;
 };
 
 export function RowItem({
@@ -85,10 +94,19 @@ export function RowItem({
   defaultExpanded = false,
   expandLabel = 'التفاصيل',
   to,
+  style,
+  vtName,
 }: RowItemProps) {
   const [open, setOpen] = useState(defaultExpanded);
   const bodyId = useId();
   const expandable = children !== undefined && children !== null;
+
+  /* r403: the recorded pass-through — one style object for both row
+   * render forms, the VT shorthand folded in (explicit style wins). */
+  const rowStyle: CSSProperties | undefined =
+    style !== undefined || vtName !== undefined
+      ? { viewTransitionName: vtName, ...style }
+      : undefined;
 
   /* The one row line — identical slot order whether it renders as a
    * <div> (plain/expandable rows) or as the whole-row <Link> (to). */
@@ -105,7 +123,7 @@ export function RowItem({
 
   if (to !== undefined && !expandable) {
     return (
-      <div className={`pf-row${open ? ' open' : ''}`}>
+      <div className={`pf-row${open ? ' open' : ''}`} style={rowStyle}>
         <Link to={to} className="pf-row-line pf-row-link">
           {lineContent}
         </Link>
@@ -114,7 +132,7 @@ export function RowItem({
   }
 
   return (
-    <div className={`pf-row${open ? ' open' : ''}`}>
+    <div className={`pf-row${open ? ' open' : ''}`} style={rowStyle}>
       <div className="pf-row-line">
         {lineContent}
         {expandable && (

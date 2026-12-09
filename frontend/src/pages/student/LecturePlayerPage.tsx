@@ -257,15 +257,16 @@ export default function LecturePlayerPage() {
   }, [lectureId]);
 
   /* r403 (A5): the completion moment fires exactly once per lecture
-   * session — when the completed flag flips false→true AND this
-   * session ended the video (justEndedRef), i.e. the server confirmed
-   * the watch we just reported. A completion that arrives while the
-   * student is still on the page (the 10s ticker path) rides the same
-   * flip, still only from a report this session armed. */
+   * session — when the completed flag flips to true AND this session
+   * ended the video (justEndedRef), i.e. the server confirmed the
+   * watch we just reported. Read from the payload here (the `completed`
+   * derivation lives below the early returns; effects never sit after
+   * them) — the refetch that confirms the completion re-runs this. */
   useEffect(() => {
-    if (completed && justEndedRef.current) setDoneMoment(true);
-    if (!completed) justEndedRef.current = false;
-  }, [completed]);
+    const watchDone = (data?.watchEvents ?? []).some((e) => e.completed);
+    if (watchDone && justEndedRef.current) setDoneMoment(true);
+    if (!watchDone) justEndedRef.current = false;
+  }, [data]);
 
   /* r157 (W2-F7 / audit 6A5): server answer memory seed — checkpoints
    * answered in a PREVIOUS session (CheckpointAnswer rows, projected
