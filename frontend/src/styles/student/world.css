@@ -81,15 +81,22 @@ body {
   --surface-divider: var(--w-line);
   --grid-line: var(--w-line);
   /* THE signal: crimson retires; amber carries every accent seat.
-     On-paper accent text = the deep amber (AA on paper, 4.6:1+). */
+     r401/r410 re-key — the on-amber INK is the theme-stable rung
+     --w-ink-on-amber (#1E1A3C): the old var(--w-ink) flipped per theme
+     and stranded cream-on-amber in dark at a measured 1.73:1; the stable
+     rung measures 7.43:1 light / 8.37:1 dark. accent-strong = the AA
+     amber TEXT twin --w-amber-text: the old --w-amber-deep seat measured
+     3.88:1 on paper / 3.49:1 on amber-soft (sub-AA); the twin measures
+     6.14:1 / 5.52:1 — identical to the r401 :root re-key in
+     world-aliases.css, so shell and public now converge on ONE truth. */
   --accent: var(--w-amber);
   --accent-hover: var(--w-amber-deep);
-  --accent-hover-fg: var(--w-ink);
+  --accent-hover-fg: var(--w-ink-on-amber);
   --accent-soft: var(--w-amber-soft);
-  --accent-strong: var(--w-amber-deep);
-  --accent-fg: var(--w-ink);
+  --accent-strong: var(--w-amber-text);
+  --accent-fg: var(--w-ink-on-amber);
   --accent-ink: var(--w-amber-deep);
-  --text-on-accent: var(--w-ink);
+  --text-on-accent: var(--w-ink-on-amber);
   /* semantic seats flow to the contract signals */
   --success: var(--w-ok);
   --success-soft: var(--w-ok-soft);
@@ -115,8 +122,8 @@ body {
   --chart-3: var(--w-ok);
   --chart-4: var(--w-danger);
   --chart-5: var(--w-ink-3);
-  --chart-6: var(--w-amber);
-  --chart-7: var(--w-royal);
+  --chart-6: var(--w-amber-deep);  /* r410: amber-deep keeps ≥3:1 non-text on the plot cards both poles (4.11:1 light / 5.20:1 dark, measured); the raw amber read 2.23:1. gold ≡ warning ≡ series-6 (documented equivalence, tokens.css 5-D1) */
+  --chart-7: var(--w-ink);  /* r410: was --w-royal ≡ chart-2 (identical series 2/7); the ink rung is distinct from ink-3/ink-2 and clears 15:1 on paper both poles */
   --chart-8: var(--w-ink-2);
   /* ONE global focus ring — the contract ring (royal = info accent) */
   --state-focus-ring-color: var(--w-royal);
@@ -126,7 +133,9 @@ body {
   --surface-2: var(--w-paper-2);
   --surface-3: var(--w-paper-3);
   --bg-soft: var(--w-paper-2);
-  --text-on-accent: var(--w-ink);
+  /* r410: the dark --text-on-accent re-key (var(--w-ink) = cream, 1.73:1
+     on dark amber) is RETIRED — the base block's --w-ink-on-amber is
+     theme-stable by design (8.37:1 dark) and needs no dark twin. */
   /* the muted rung lifts one step on the night ramp: the contract's
      #9A94B3 measures ~4.9:1 on the paper but reads faint at caption
      sizes on the surfaces (the round-2 reviewer census); var(--w-ink-3)

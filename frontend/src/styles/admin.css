@@ -132,8 +132,15 @@
 .admin-students-search:focus-within {
   /* R313 (WP-F · D16) → 2026: focus = the royal signal border,
      no halo (mirrors components.css's input focus; the canonical
-     --accent seat owns the ladder now). */
+     --accent seat owns the ladder now).
+     r410 (WCAG 2.4.11): the 1px amber border alone measured 2.07:1 on
+     the paper — under the 3:1 focus-indicator bar — because the bare
+     input's unlayered outline:0/box-shadow:none kills every layered
+     ring below. The WRAPPER now carries the contract ring (royal
+     6.93:1 light / 7.52:1 dark), the same --w-ring every control
+     uses; the pill reads as one focused field. */
   border-color: var(--accent);
+  box-shadow: var(--w-ring);
 }
 .admin-students-search input {
   /* r294 (polish v8 fold): the bare-input reset comes home — the

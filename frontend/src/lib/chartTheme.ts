@@ -260,10 +260,10 @@ const FALLBACK = {
      aliased --chart-1); royal for series 2 (links/info family); ok/
      danger mirrors the signal seats. Live surfaces resolve the CSS
      tokens first — these serve JSDOM tests and pre-style mounts. */
-  chartText:   '#76728F',
+  chartText:   '#66627F', /* r410: the shipped --w-ink-3 (5.39:1 on paper); #76728F was the retired pre-r401 rung */
   chartGrid:   '#EBE0CB',
   accent:      '#F29A1F',
-  surface1:    '#FFFFFF',
+  surface1:    '#FFFDF8', /* r410: the shipped --w-surface reseat (world-contract.css) */
   surface3:    '#F4ECDC',
   success:     '#1F8F5F',
   chart6Warm:  '#B8680A',

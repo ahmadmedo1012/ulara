@@ -27,13 +27,13 @@
    in r404/app-shell.css (paper-mix) inherits to the span, AA in both
    themes by construction.) */
 
-.topbar-notif-badge {
-  background: var(--w-amber) !important;
-  color: var(--w-ink) !important;
-  font-weight: 800;
-}
+/* r410: the duplicated topbar-notif-badge force RETIRES (see the r410
+   note in fixes-round2 — the owner pair in notifications.css now resolves
+   AA in both themes via the bridge's stable --accent-fg). */
 
-/* progress tiles (quality dashboard + /__design exhibit) */
+/* progress tiles (quality dashboard + /__design exhibit) — r410: the
+   label rides the theme-stable on-amber ink (the old flipping --w-ink
+   read 1.73:1 in dark), and the identical dark re-assertions retire. */
 .w-progress-tile, .progress-tile, [class*='progress-tile'] {
   background: var(--w-amber) !important;
 }
@@ -41,24 +41,11 @@
 [class*='progress-tile'] span,
 .w-progress-tile .font-mono, .progress-tile .font-mono,
 [class*='progress-tile'] .font-mono {
-  color: var(--w-ink) !important;
-}
-:root[data-theme='dark'] .w-progress-tile,
-:root[data-theme='dark'] .progress-tile,
-:root[data-theme='dark'] [class*='progress-tile'] {
-  background: var(--w-amber) !important;
-}
-:root[data-theme='dark'] .w-progress-tile span,
-:root[data-theme='dark'] .progress-tile span,
-:root[data-theme='dark'] [class*='progress-tile'] span,
-:root[data-theme='dark'] .w-progress-tile .font-mono,
-:root[data-theme='dark'] .progress-tile .font-mono,
-:root[data-theme='dark'] [class*='progress-tile'] .font-mono {
-  color: var(--w-ink) !important;
+  color: var(--w-ink-on-amber) !important;
 }
 
-.mk-loader-count { color: #7A4304 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
-:root[data-theme='dark'] .mk-loader-count { color: var(--w-amber-text) !important; }
+/* r410: the mk-loader-count literal + dark twin retire — the owner seat
+   (illustrations.css) now rides --accent-strong = the AA amber twin. */
 
 .r323d-cell .r323d-readout,
 .r323d-cell [class*='empty'] { color: var(--w-ink-2) !important; }
@@ -66,10 +53,12 @@
 .sg-tag .sg-tag-pin { color: var(--w-paper) !important; }
 .sg-tag[data-tone='neutral'] .sg-tag-pin { background: var(--w-ink) !important; }
 
-/* the owner route's landing grammar buttons */
+/* the owner route's landing grammar buttons — r410: the primary label
+   rides the theme-stable on-amber ink (the flipping --w-ink read 1.73:1
+   on the amber fill in dark) */
 a.w369-btn.w369-btn-primary,
 button.w369-btn.w369-btn-primary {
-  color: var(--w-ink) !important;
+  color: var(--w-ink-on-amber) !important;
   background: var(--w-amber) !important;
 }
 a.w369-btn.w369-btn-ghost,

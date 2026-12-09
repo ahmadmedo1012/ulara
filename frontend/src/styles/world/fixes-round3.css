@@ -5,27 +5,18 @@
       var(--w-ok-text) dark (both AA).
    4. Touch-target floor: nav tabs/checkboxes/icon tiles ≥44px.       */
 
-/* 1 — dark sidebar active: bright ink text on the raised surface */
-:root[data-theme='dark'] .sidebar-nav a.active,
-:root[data-theme='dark'] .sidebar-item.active,
-:root[data-theme='dark'] .nav-item.active {
-  background: var(--w-surface-2) !important;
-  color: var(--w-ink) !important;   /* #F5EFE2 on #262046 = 9.5:1 */
-}
-:root[data-theme='dark'] .sidebar-nav a.active .nav-label,
-:root[data-theme='dark'] .sidebar-item.active .nav-label { color: var(--w-ink) !important; }
-:root[data-theme='dark'] .sidebar-nav a.active::before,
-:root[data-theme='dark'] .sidebar-item.active::before { background: var(--w-amber); }
+/* 1 — r410: the dark sidebar-active blocks RETIRE — every selector here
+   (.sidebar-nav a.active / .sidebar-item.active / .nav-item.active) is
+   DEAD against the shipped DOM (the live active classes are
+   .nav-item.on + [aria-current='page'], owned by r397/r404 + the r401 A
+   paired-token block in fixes-round2), so these four forces never
+   painted anything. */
 
-/* 2 — every remaining amber-deep text seat rides the AA tone */
+/* 2 — every remaining amber-deep text seat rides the AA tone.
+   r410: the dark twin retires — --w-amber-text flips per theme by
+   design (6.14:1 light / 8.28:1 dark), so ONE rule serves both. */
 .status-text, .pf-eyebrow, .eyebrow, .w-eyebrow, .eyebrow-text,
 .section-eyebrow, .w369-band-num, .metric-change { color: var(--w-amber-text) !important; }
-:root[data-theme='dark'] .status-text,
-:root[data-theme='dark'] .pf-eyebrow,
-:root[data-theme='dark'] .eyebrow,
-:root[data-theme='dark'] .w-eyebrow,
-:root[data-theme='dark'] .eyebrow-text,
-:root[data-theme='dark'] .section-eyebrow { color: var(--w-amber-text) !important; }
 
 /* 3 — status green text seats to AA */
 .badge.green, .sg-flag.ok, .inst-chip.ok { color: var(--w-ok-text) !important; }

@@ -42,9 +42,10 @@
 }
 .skip-link:focus { color: var(--w-ink); }
 
-/* sidebar + topbar seats */
-.sidebar-nav a.active .nav-label,
-.sidebar-item.active .nav-label { color: var(--w-ink) !important; }
+/* sidebar + topbar seats — r410: the .sidebar-item.active/.nav-label
+   force selectors never match the shipped DOM (the live classes are
+   .nav-item.on + aria-current; the r401 A block below owns the live
+   pair), so the dead force retires. */
 /* (.sidebar-role-code REMOVED from this force — r319 precedent: the
    stale paper-era !important stranded the old ink mix on the r404 INK
    panel (1.88:1 light / 1.51:1 dark, the product sweep's axe finding
@@ -54,23 +55,21 @@
 .state-desc,
 .r323d-tick,
 .dim-line-label { color: color-mix(in srgb, var(--w-ink-3) 62%, var(--w-ink)) !important; }
-.topbar-notif-badge {
-  color: var(--w-ink) !important;
-  background: var(--w-amber) !important;
-  font-weight: 800;
-}
+/* r410: the topbar-notif-badge force RETIRES — it overrode the owner pair
+   in notifications.css (var(--accent)/var(--accent-fg)) with the flipping
+   var(--w-ink), a measured 1.73:1 on the amber fill in dark. The owner
+   pair now resolves --accent-fg to the stable --w-ink-on-amber via the
+   shell bridge (7.43:1 light / 8.37:1 dark), so the badge needs no force. */
 .sidebar-brand-mark, svg title + text { /* the brand mark's amber on light */ }
 .topbar .topbar-brand text, .topbar-brand span:first-child { color: var(--w-ink); }
 
-/* eyebrow final tone (5.4:1) */
+/* eyebrow final tone — r410: the dark twin is retired; --w-amber-text
+   flips per theme by design (light #8A4E05 6.14:1 / dark #F29A1F
+   8.28:1), so ONE rule serves both. fixes-round3 §2 repeats this force
+   for the wider family (last sheet wins). */
 .pf-eyebrow, .eyebrow, .w-eyebrow, .eyebrow-text, .section-eyebrow {
   color: var(--w-amber-text) !important;
 }
-:root[data-theme='dark'] .pf-eyebrow,
-:root[data-theme='dark'] .eyebrow,
-:root[data-theme='dark'] .w-eyebrow,
-:root[data-theme='dark'] .eyebrow-text,
-:root[data-theme='dark'] .section-eyebrow { color: var(--w-amber-text) !important; }
 
 /* muted near-misses (4.26–4.48) */
 small, .pf-page-meta, dd.stat-trend, .card-subtitle, .w-list-sub,
@@ -94,14 +93,16 @@ span.nav-label { color: var(--w-ink-2); }
   color: var(--_fg, var(--app-bg));
 }
 
-/* owner landing grammar (w369-* buttons) */
+/* owner landing grammar (w369-* buttons) — r410: the primary CTA label
+   rides the theme-stable --w-ink-on-amber (the old flipping --w-ink
+   measured 1.73:1 on the amber fill in dark; the stable rung = 7.43/8.37) */
 .w369-btn-primary {
-  color: var(--w-ink) !important;
+  color: var(--w-ink-on-amber) !important;
   background: var(--w-amber) !important;
   border-color: var(--w-amber-deep) !important;
 }
 .w369-btn-ghost { color: var(--w-ink) !important; }
-.w369-band-num { color: var(--w-amber-deep) !important; }
+.w369-band-num { color: var(--w-amber-text) !important; }  /* r410: amber-deep 3.88:1 → the AA twin 6.14:1 */
 
 /* KPI tiles sitting ON amber fills: ink text */
 .sg-kpi, .kpi-tile, [class*='kpi'] .font-mono,
@@ -109,18 +110,20 @@ span.font-mono.text-xs {
   color: var(--w-ink);
 }
 
-/* badges to full AA */
-.badge.amber, .badge.brand, .badge.gold { color: #7A4304 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
-:root[data-theme='dark'] .badge.amber,
-:root[data-theme='dark'] .badge.brand,
-:root[data-theme='dark'] .badge.gold { color: var(--w-amber-text) !important; }
-.badge.red { color: #9E2424 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
-:root[data-theme='dark'] .badge.red { color: #F5A5A4 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+/* badges to full AA — r410: the probe literals tokenise to the contract
+   twins (identical values in-tree, both flip per theme):
+   #7A4304 ≈ --w-amber-text light (6.14:1 paper) / #9E2424+#F5A5A4 → the
+   new --w-danger-text rung (6.72:1 light on soft / 5.82:1 dark). */
+.badge.amber, .badge.brand, .badge.gold { color: var(--w-amber-text) !important; }
+.badge.red { color: var(--w-danger-text) !important; }
 
-/* button fills deepened one step for small-label AA */
-.btn.gold { --_w-btn-bg: #A05E07; --_w-btn-fg: var(--w-surface); }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
-.btn.success { --_w-btn-bg: #177A50; --_w-btn-fg: var(--w-surface); }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
-.btn.danger { --_w-btn-bg: #B32D2D; --_w-btn-fg: var(--w-surface); }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+/* r410: the deepened button-fill literals RETIRE — they pinned LIGHT-only
+   fills (#A05E07/#177A50/#B32D2D) under the theme-flipping --w-surface
+   label, stranding #1F1A3A text on the unmoving fills in dark (measured
+   2.63:1 on #B32D2D). controls.css owns the pairs again: danger =
+   --w-danger/--w-surface (5.22:1 light / 6.1:1 dark), success =
+   --w-ok-text/--w-surface (6.9:1 / 9.9:1), gold ≡ accent (the ONE-amber
+   law). */
 
 /* r401 A: the selected-state forces RETIRE. They were written for the
    pre-world amber-fill era (paper on amber 1.73 dark → ink on amber).
@@ -132,16 +135,17 @@ span.font-mono.text-xs {
    re-painted dark fills amber under the paper text (1.74:1). Each
    family's own world seat carries its pair again. */
 
-/* progress tiles: ink-2 on amber fails → ink on amber */
-.progress-tile span, .sg-progress span { color: var(--w-ink); }
+/* progress tiles: ink-2 on amber fails → the theme-stable on-amber ink
+   (r410: 7.43:1 light / 8.37:1 dark — the old flipping --w-ink read
+   1.73:1 in dark) */
+.progress-tile span, .sg-progress span { color: var(--w-ink-on-amber); }
 
-/* loader count + KPI deltas */
-.mk-loader-count { color: var(--w-amber-deep) !important; }
-.sg-kpi-delta { color: #187A50 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+/* loader count + KPI deltas — r410: the loader-count force retires (the
+   owner seat in illustrations.css now rides --accent-strong = the AA
+   twin); the KPI deltas tokenise to the flipping contract twins, so
+   the dark twins retire too. */
+.sg-kpi-delta { color: var(--w-ok-text) !important; }
 .sg-kpi-delta.up, .sg-kpi-delta[data-tone='amber'] { color: var(--w-amber-text) !important; }
-:root[data-theme='dark'] .sg-kpi-delta { color: var(--w-ok-text) !important; }
-:root[data-theme='dark'] .sg-kpi-delta.up,
-:root[data-theme='dark'] .sg-kpi-delta[data-tone='amber'] { color: var(--w-amber-text) !important; }
 
 /* the stackdemo banner: solid ink ground, paper text */
 .r323d-stackdemo-banner {

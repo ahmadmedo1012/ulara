@@ -3,35 +3,30 @@
    dark amber buttons carry ink text, sidebar labels visible, muted
    text lifted to AA, status chips darkened, one amber. Capstone.   */
 
-/* 1 — amber TEXT on paper is banned: amber-deep everywhere text sits on
-   paper; the amber fill keeps INK text in both themes (never cream). */
+/* 1 — eyebrow: the WEIGHT lives here; the AA COLOR is the r410 amber-text
+   twin carried by fixes-round3 §2 (6.14:1 light / 8.28:1 dark — the old
+   amber-deep force measured 3.88:1 on paper). */
 .pf-eyebrow, .eyebrow, .w-eyebrow,
 .eyebrow-text, .section-eyebrow {
-  color: var(--w-amber-deep) !important;
   font-weight: 700;
 }
+/* r410: the base w369 link-button text rides the AA amber twin — the old
+   amber-deep seat measured 3.88:1 on paper (sub-AA); amber-text = 6.14:1. */
 a.w369-btn, .w369-btn {
-  color: var(--w-amber-deep) !important;
+  color: var(--w-amber-text) !important;
   text-decoration-color: currentColor;
 }
-:root[data-theme='dark'] .btn.accent,
-:root[data-theme='dark'] .btn.gold {
-  --_w-btn-fg: var(--w-ink);              /* ink on dark-amber — 5.2:1 */
-  --_w-btn-bg: var(--w-amber);
-}
-:root[data-theme='dark'] .btn.accent:active { color: var(--w-ink); }
+/* r410: the dark .btn.accent/.gold re-keys RETIRE — they forced the
+   flipping var(--w-ink) (cream in dark = a measured 1.73:1 on the amber
+   fill). controls.css now carries the theme-stable --w-ink-on-amber pair
+   (8.37:1 dark), so no dark twin is needed for the fill grammar. */
+:root[data-theme='dark'] .btn.accent:active { color: var(--w-ink-on-amber); }
 
-/* 2 — ONE amber: any stray var(--w-amber)-as-text or #F29A1F-on-dark text
-   seats ride the deep tone. */
-.btn.accent { --_w-btn-bg: var(--w-amber); --_w-btn-fg: var(--w-ink); }
-.btn.gold   { --_w-btn-bg: var(--w-amber-deep); --_w-btn-fg: var(--w-surface); }
-
-/* 3 — sidebar labels: active state ink-strong, ≥ AA at rest too. */
+/* 3 — sidebar labels: ink-2 at rest; the ACTIVE row is owned by the live
+   .nav-item.on / [aria-current] seats (r397/r404) — the legacy
+   .sidebar-item.active / .nav-item.active / .sidebar-nav a.active
+   selectors never match the shipped DOM and are retired. */
 .sidebar-nav a, .sidebar-item, .nav-item { color: var(--w-ink-2); }
-.sidebar-nav a.active, .sidebar-nav a[aria-current='page'],
-.sidebar-item.active, .nav-item.active { color: var(--w-ink); }
-.sidebar-nav a.active .nav-label,
-.sidebar-item.active .nav-label { color: var(--w-ink); font-weight: 700; }
 .sidebar-brand-sub { color: var(--w-ink-2); }
 
 /* 4 — muted grey near-misses lifted: body-size muted text keeps AA. */
@@ -50,7 +45,7 @@ dd.stat-trend, .pf-page-meta, .card-subtitle, .w-list-sub,
 :root[data-theme='dark'] .badge.green,
 :root[data-theme='dark'] .inst-chip.ok,
 :root[data-theme='dark'] .sg-flag.ok { color: var(--w-ok-text); }
-.badge.amber, .nav-badge, .sg-kpi-delta.up { color: var(--w-amber-deep); }
+.badge.amber, .nav-badge, .sg-kpi-delta.up { color: var(--w-amber-text); }  /* r410: amber-deep (3.88:1 on paper) → the AA text twin (6.14:1) */
 :root[data-theme='dark'] .badge.amber,
 :root[data-theme='dark'] .nav-badge { color: var(--w-amber-text); }
 
@@ -59,9 +54,9 @@ dd.stat-trend, .pf-page-meta, .card-subtitle, .w-list-sub,
   .sg-coords, .coord-readout { display: none !important; }
 }
 
-/* 8 — pure-white cards soften onto the paper: surface = paper-adjacent. */
-:root { --w-surface: #FFFDF8; }  /* color-gate: allow - world reseat: paper-adjacent surface */
-:root[data-theme='dark'] { --w-surface: #1F1A3A; }  /* color-gate: allow - world reseat: dark surface */
+/* 8 — pure-white cards soften onto the paper: surface = paper-adjacent.
+   r410: the reseat moves HOME to world-contract.css (the single source of
+   truth — both values were measured there once, not re-forced here). */
 
 /* 9 — pills everywhere: chrome buttons share the pill contract. */
 .icon-btn, .btn, .chip, .filter-pill, .segmented > * { border-radius: var(--w-r-pill); }

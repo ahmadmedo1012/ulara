@@ -116,7 +116,12 @@
     font-weight: var(--fw-medium);
     line-height: var(--lh-snug);
     letter-spacing: 0.08em; /* Latin mono micro-label — the instrument track */
-    color: var(--accent);
+    /* r410: the counter is TEXT — the signal --accent amber measured 2.23:1
+       on the light grounds (never for text, the contract's own law); the
+       AA text tier --accent-strong resolves --w-amber-text:
+       6.14:1 light / 8.28:1 dark (measured). Retires the three
+       probe-literal forces that used to patch this seat. */
+    color: var(--accent-strong);
     font-variant-numeric: tabular-nums;
     text-align: center;
   }

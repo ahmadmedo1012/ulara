@@ -6,10 +6,16 @@
 :root {
   /* paper and ink */
   --w-paper: #FBF6EC;   --w-paper-2: #F4ECDC;   --w-paper-3: #EBE0CB;
-  --w-surface: #FFFFFF; --w-surface-2: #FFFCF6;
+  /* r410: the surface reseat moves HOME (was re-forced in world/fixes.css
+     §8): #FFFDF8 is the shipped paper-adjacent card ground — the pure
+     #FFFFFF never survived the fix round, so the contract carries the
+     measured truth. Dark keeps #1F1A3A (identical to the old reseat). */
+  --w-surface: #FFFDF8; --w-surface-2: #FFFCF6;
   --w-ink: #1E1A3C;     --w-ink-2: #4B4768;     --w-ink-3: #66627F;
-  /* r401 integrator: --w-ink-3 darkened #76728F → #6F6B8A (4.26:1 → 4.70:1 on paper — the AA
-     body/meta text seat; --neutral-500/--text-muted alias to it). Dark keeps #9A94B3 (6.38:1). */
+  /* r401 integrator: --w-ink-3 was re-keyed #76728F → #6F6B8A (4.70:1) on
+     paper in the r401 notes, but the SHIPPED value is #66627F (5.39:1 on
+     paper, measured — one step darker, still the AA body/meta text seat;
+     --neutral-500/--text-muted alias to it). Dark keeps #9A94B3 (6.38:1). */
   --w-line: rgb(30 26 60 / 0.10);  --w-line-strong: rgb(30 26 60 / 0.18);
   /* signals */
   --w-amber: #F29A1F;   --w-amber-deep: #B8680A; --w-amber-soft: #FDE8C4;
@@ -28,6 +34,14 @@
   --w-ok: #1F8F5F;      --w-ok-soft: #DDF3E8;
   --w-ok-text: #14684A;
   --w-danger: #C23A3A;  --w-danger-soft: #FBE3E1;
+  /* r410: the AA danger TEXT twin — completes the signal-tier pattern the
+     contract already set for amber/ok (--w-amber-text / --w-ok-text): the
+     raw --w-danger #C23A3A measures 4.34:1 on the danger-soft chip ground
+     (sub-AA for the 11–13px badge labels); the text twin clears AA on
+     both grounds in both themes, measured:
+     light #9E2F2F = 6.72:1 on paper / 5.9:1 on danger-soft;
+     dark  #F0807F = 6.39:1 on surface / 5.82:1 on danger-soft. */
+  --w-danger-text: #9E2F2F;
   /* decorative shape palette (never for text) */
   --w-shape-peach: #F6B7A0; --w-shape-mint: #A3DBC6; --w-shape-lilac: #C2B5F4;
   --w-shape-sky: #A8CCF6;   --w-shape-sun: #F7D774;  --w-shape-ink: #2B2654;
@@ -84,6 +98,7 @@
   --w-ok: #5CCB98;      --w-ok-soft: #123626;
   --w-ok-text: #7FE0B4;
   --w-danger: #F0807F;  --w-danger-soft: #3D1D1D;
+  --w-danger-text: #F0807F;  /* r410: the dark danger TEXT twin (6.39:1 on surface, 5.82:1 on soft — measured; the signal itself is already AA-capable here, mirroring how dark --w-amber-text reuses the light signal) */
   --w-shadow-1: 0 1px 0 rgb(0 0 0 / 0.3), 0 6px 18px -10px rgb(0 0 0 / 0.6);
   --w-shadow-2: 0 2px 0 rgb(0 0 0 / 0.3), 0 18px 36px -18px rgb(0 0 0 / 0.7);
   --w-shadow-3: 0 30px 60px -24px rgb(0 0 0 / 0.8);

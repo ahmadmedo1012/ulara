@@ -47,9 +47,12 @@ button.w369-btn.w369-btn-ghost {
 .r319s-empty span, .r319s-empty div { color: var(--w-ink-2) !important; }
 
 /* bottom-nav context micro-label (7px «التطبيق») + the owner route's
-   landing footer tiles: dark theme paints ink-on-ink; the tiles want
-   paper text (the perlin plate behind them is the ink ground) */
+   landing footer tiles: the tiles sit on the INK ground in light and the
+   raised surface ground in dark, so the label flips with the theme:
+   light paper-on-ink (12.6:1) / dark ink-on-surface (14.46:1).
+   r410: the dark twin previously re-forced var(--w-paper), which
+   resolves #141126 on the dark #1F1A3A footer ground = 1.11:1 invisible. */
 .bottom-nav *, [data-role] .bottom-nav small { color: inherit; }
 .w369-footer-tile { color: var(--w-paper) !important; }
 .w369-footer-tile span { color: inherit; }
-:root[data-theme='dark'] .w369-footer-tile { color: var(--w-paper) !important; }
+:root[data-theme='dark'] .w369-footer-tile { color: var(--w-ink) !important; }

@@ -101,11 +101,14 @@
     stroke: currentColor;
     stroke-width: var(--state-loading-spinner-stroke);
   }
-  /* success flash: the button turns ok-green for a beat */
+  /* success flash: the button turns ok-green for a beat.
+     r410: the fill rides the AA TEXT twin --w-ok-text (light #14684A
+     + --w-surface #FFFDF8 = 6.9:1; dark #7FE0B4 + #1F1A3A = 9.9:1) —
+     the raw --w-ok fill measured 3.3:1 with the surface label in light. */
   .btn[data-success='true'] {
-    background: var(--w-ok) !important;
+    background: var(--w-ok-text) !important;
     color: var(--w-surface) !important;
-    border-color: var(--w-ok) !important;
+    border-color: var(--w-ok-text) !important;
   }
 
   /* sizes */
@@ -122,14 +125,18 @@
     --_w-btn-fg: var(--w-paper);
     --_w-btn-press: var(--w-press-primary);
   }
-  /* accent = the amber signal; ink text on amber (AA) */
+  /* accent = the amber signal; the on-amber ink is the THEME-STABLE
+     rung --w-ink-on-amber (r410: var(--w-ink) flipped per theme and
+     measured 1.73:1 in dark; the stable rung: 7.43:1 light / 8.37:1
+     dark). gold rides the SAME amber recipe — the ONE-amber law
+     (world-aliases --gold: var(--w-amber)); the old deep-gold split
+     is retired. */
   .btn.accent,
   .btn.gold {
     --_w-btn-bg: var(--w-amber);
-    --_w-btn-fg: var(--w-ink);
+    --_w-btn-fg: var(--w-ink-on-amber);
     --_w-btn-press: var(--w-press-accent);
   }
-  .btn.gold { --_w-btn-bg: var(--w-amber-deep); --_w-btn-fg: var(--w-surface); }
   /* outline = ink ring, transparent body */
   .btn.outline {
     --_w-btn-bg: transparent;
@@ -150,9 +157,13 @@
     --_w-btn-press: inset 0 1px 0 color-mix(in srgb, white 20%, transparent), inset 0 -3px 0 color-mix(in srgb, black 35%, transparent), 0 0 0 1px var(--w-danger), 0 14px 24px -14px color-mix(in srgb, var(--w-danger) 50%, transparent);
   }
   .btn.success {
-    --_w-btn-bg: var(--w-ok);
+    /* r410: the ok-fill rides the AA TEXT twin so BOTH themes clear AA
+       with one declaration (the components.css --success-ink grammar):
+       light #14684A + --w-surface #FFFDF8 = 6.9:1; dark #7FE0B4 +
+       #1F1A3A = 9.9:1. The raw --w-ok fill measured 3.3:1 in light. */
+    --_w-btn-bg: var(--w-ok-text);
     --_w-btn-fg: var(--w-surface);
-    --_w-btn-press: inset 0 1px 0 color-mix(in srgb, white 20%, transparent), inset 0 -3px 0 color-mix(in srgb, black 30%, transparent), 0 0 0 1px var(--w-ok), 0 14px 24px -14px color-mix(in srgb, var(--w-ok) 50%, transparent);
+    --_w-btn-press: inset 0 1px 0 color-mix(in srgb, white 20%, transparent), inset 0 -3px 0 color-mix(in srgb, black 30%, transparent), 0 0 0 1px var(--w-ok-text), 0 14px 24px -14px color-mix(in srgb, var(--w-ok-text) 50%, transparent);
   }
 
   /* icon button: square-ish pill */
