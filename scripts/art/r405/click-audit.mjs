@@ -40,10 +40,27 @@ const SCOPE_SCREENS = {
   ],
 };
 
-let screens = SCREENS.filter((s) => (SCOPE_SCREENS[scope] ?? []).includes(s.id));
+/* The r404 atlas predates some student routes — this lane's own extras
+ * (same shape, same STUDENT role; audited alongside the atlas rows). */
+const EXTRA_SCREENS = {
+  student: [
+    { id: 'student-webinars', role: 'STUDENT', route: '/student/webinars' },
+    { id: 'student-mooc', role: 'STUDENT', route: '/student/mooc' },
+    { id: 'student-jobs', role: 'STUDENT', route: '/student/jobs' },
+    { id: 'student-campus', role: 'STUDENT', route: '/student/campus' },
+  ],
+};
+
+let screens = [
+  ...SCREENS.filter((s) => (SCOPE_SCREENS[scope] ?? []).includes(s.id)),
+  ...(EXTRA_SCREENS[scope] ?? []),
+];
 if (routesArg) {
-  const ids = routesArg.slice(8).split(',');
-  screens = SCREENS.filter((s) => ids.includes(s.id));
+  const ids = routesArg.slice('--routes='.length).split(',');
+  screens = [
+    ...SCREENS.filter((s) => ids.includes(s.id)),
+    ...(EXTRA_SCREENS[scope] ?? []).filter((s) => ids.includes(s.id)),
+  ];
 }
 
 /* The DOM audit — one page.evaluate for everything measurable */
@@ -101,6 +118,10 @@ const AUDIT_FN = `async () => {
   for (const el of document.querySelectorAll(CLICKABLE_PARENT)) {
     if (interactiveSet.has(el) || el.closest(INTERACTIVE)) continue;
     if (el.closest('a, button')) continue;
+    /* ARIA custom controls (slider/option/tab/… on the element itself
+       with a tabindex) are legitimate interactive seats — not ghosts. */
+    const role = el.getAttribute('role');
+    if (role && el.hasAttribute('tabindex') && el.tabIndex >= 0) continue;
     const cs = getComputedStyle(el);
     if (cs.cursor === 'pointer' && cs.visibility !== 'hidden') {
       const r = el.getBoundingClientRect();

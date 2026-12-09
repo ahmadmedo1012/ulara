@@ -103,7 +103,7 @@ export default function WebinarsPage() {
           <span className="sg-label">{countAr(sessions.length, ['جلسة واحدة', 'جلستان', 'جلسات', 'جلسة'])}</span>
         ) : undefined}
       >
-        <p className="r319sp-sec-note">البثوث المرتبطة بمقرّراتك — المباشرة منها تُعلَّم بنبضة حمراء</p>
+        <p className="r319sp-sec-note">البثوث المرتبطة بمقرّراتك؛ المباشرة منها تُعلَّم بنبضة حمراء</p>
         {live.isPending ? (
           <div className="flex-col gap-2" aria-busy="true" aria-live="polite">
             {[0, 1, 2].map((i) => (

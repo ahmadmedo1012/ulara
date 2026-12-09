@@ -122,7 +122,7 @@ export default function LivePage() {
       <PageHeader icon={Radio}
         eyebrow="المعامل والتقنيات"
         title="البث المباشر"
-        description="الجلسات الحيّة لمقرّراتك المسجَّلة — انضمّ للبثّ المباشر، وستجد التسجيلات هنا بعد انتهاء كل جلسة."
+        description="الجلسات الحيّة لمقرّراتك المسجَّلة. انضمّ من صف الجلسة، وستجد التسجيلات هنا بعد انتهاء كل جلسة."
         /* R342-08 — the header CTA pair joins the live-status chip
            (the D11/D8 measured seat; the phone band hides the topbar
            «اسأل AI» ≤920, D6): «الندوات وورش العمل» carries the
@@ -158,9 +158,11 @@ export default function LivePage() {
               سُجّل حضورك تلقائيًا
             </span>
             <div className="live-embed-actions">
-              <a href={joined.joinUrl ?? '#'} target="_blank" rel="noreferrer" className="btn sm ghost">
-                <Icon icon={ExternalLink} size={16} /> نافذة مستقلة
-              </a>
+              {joined.joinUrl != null && (
+                <a href={joined.joinUrl} target="_blank" rel="noreferrer" className="btn sm ghost">
+                  <Icon icon={ExternalLink} size={16} /> نافذة مستقلة
+                </a>
+              )}
               <button
                 type="button"
                 className="btn sm"
@@ -180,14 +182,16 @@ export default function LivePage() {
           </div>
           <p className="live-embed-note">
             إذا ظهرت الغرفة فارغة أو رفض المتصفح التضمين، افتحها في{' '}
-            <a href={joined.joinUrl ?? '#'} target="_blank" rel="noreferrer">نافذة مستقلة</a>.
+            {joined.joinUrl != null
+              ? <a href={joined.joinUrl} target="_blank" rel="noreferrer">نافذة مستقلة</a>
+              : 'نافذة مستقلة من رابط الجلسة'}.
           </p>
         </section>
       )}
 
       {join.isError && (
         <div className="r323d-live-error" role="alert">
-          {apiErrorMessage(join.error, 'تعذّر الانضمام — أعد المحاولة.')}
+          {apiErrorMessage(join.error, 'تعذّر الانضمام. أعد المحاولة.')}
         </div>
       )}
 
@@ -251,7 +255,9 @@ export default function LivePage() {
                 ) : undefined}
               >
                 {live.length > 0 && (
-                  <p className="ml-sec-note">انضمّ إلى أيّ جلسة بنقرة واحدة</p>
+                  /* r405 W3 voice: the banned «بنقرة واحدة» is gone — the
+                     note says what actually happens, plainly. */
+                  <p className="ml-sec-note">الانضمام يفتح الغرفة داخل الصفحة ويُسجّل حضورك.</p>
                 )}
                 <RowList
                   aria-label="الجلسات المباشرة الآن"

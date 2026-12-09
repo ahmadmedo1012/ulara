@@ -102,6 +102,18 @@
     inset: 0;
     z-index: 1;
     cursor: pointer;
+    /* r405 W3 — a real button now: the UA chrome (background, border,
+       font, focus ring) resets so it stays the invisible click plane
+       it always was; focus-visible never lands here (tabIndex −1). */
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+  }
+  .vpc-surface:focus-visible {
+    outline: none;
   }
 
   /* ── Bottom legibility scrim (the one sanctioned gradient) ─────── */
@@ -310,8 +322,10 @@
      fullscreen, where only the fullscreened subtree renders) ─────── */
   .vpc-speed { position: relative; }
   .vpc-btn-rate {
-    inline-size: auto;
-    min-inline-size: 40px;
+    /* r405 W3 — the touch floor reaches the rate trigger too (the 40px
+       min-inline seat read 40×44 at the audit; the floor is 44 both
+       axes on every pointer). */
+    min-inline-size: 44px;
     padding-inline: var(--sp-2);
     font-family: var(--font-mono);
     font-size: var(--fs-sm); /* r184: literal → token (13px = --fs-sm), zero visual change */
