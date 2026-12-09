@@ -32,7 +32,7 @@
     /* the rail draws in with the row's entrance — one gentle grow,
        token-timed; reduced motion renders it at full height. */
     .r405-alerts .np-row.unread::before {
-      animation: r405-np-rail 320ms var(--ease) both;
+      animation: r405-np-rail var(--motion-duration-short) var(--ease) both;
     }
     @keyframes r405-np-rail {
       from { transform: scaleY(0.4); opacity: 0; }

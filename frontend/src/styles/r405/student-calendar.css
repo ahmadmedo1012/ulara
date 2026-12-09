@@ -183,7 +183,7 @@
      only, fully collapsed under reduced motion. */
   .cal-week,
   .cal-agenda {
-    animation: r405-cal-view 240ms var(--ease) both;
+    animation: r405-cal-view var(--motion-duration-short) var(--ease) both;
   }
   @keyframes r405-cal-view {
     from { opacity: 0; transform: translateY(4px); }
