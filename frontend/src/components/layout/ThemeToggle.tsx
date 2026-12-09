@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Glyph, type GlyphName } from '../icons';
 import { useThemeStore, resolveTheme, type ThemeMode } from '../../stores/theme.store';
+import { setThemeWithReveal } from './themeReveal';
 
 /**
  * Mounts side-effects to keep `<html data-theme>` in sync with the store.
@@ -27,10 +28,10 @@ export function useThemeSync() {
 /** A 3-state segmented toggle: Light · Dark · System. */
 export function ThemeToggle() {
   const mode = useThemeStore((s) => s.mode);
-  const setMode = useThemeStore((s) => s.setMode);
 
-  /* r369 — the theme control speaks the product's own icon language:
-   * sun / moon / half-circle, on the same grid as everything else. */
+  /* r404 W1: light/dark flips ride the circular reveal from the
+   * pressed segment (themeReveal applies instantly when the resolved
+   * theme does not cross — e.g. system→light while the OS is light). */
   const opts: Array<{ value: ThemeMode; icon: GlyphName; label: string }> = [
     { value: 'light',  icon: 'sun',  label: 'فاتح' },
     { value: 'dark',   icon: 'moon', label: 'داكن' },
@@ -44,7 +45,7 @@ export function ThemeToggle() {
           key={o.value}
           type="button"
           className={`theme-toggle-option${mode === o.value ? ' is-active' : ''}`}
-          onClick={() => setMode(o.value)}
+          onClick={(e) => setThemeWithReveal(o.value, e.currentTarget)}
           title={o.label}
           aria-label={o.label}
           aria-pressed={mode === o.value}

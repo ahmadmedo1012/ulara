@@ -83,36 +83,39 @@ beforeEach(() => {
   useUiStore.setState({ sidebarOpen: false, sidebarCollapsed: false });
 });
 
-/* ── 1. the one-title law ──────────────────────────────────────────── */
+/* ── 1. the one-title law (r404 W1: the breadcrumb trail) ─────────── */
 
 describe('r350 B1 · the one-title law', () => {
-  it('the topbar title block carries NO page-title text on a nav destination', () => {
-    // /student/dashboard is a nav destination — the kicker group label
-    // DOES render («الرئيسية»), but the page's own name («لوحة الطالب»
-    // per nav.ts) must not appear in the topbar block.
+  it('the trail renders home › group › page — and no heading ever', () => {
+    // r404 W1: the location seat grew into a breadcrumb trail. The LAW
+    // it enforces is unchanged in spirit: the page's own h1 stays the
+    // single TITLE — the bar carries a quiet location line (kicker +
+    // resolved page name) and never a heading.
+    mount(<Topbar title="لوحة الطالب" />);
+    const block = document.querySelector('.topbar-title');
+    expect(block).not.toBeNull();
+    const crumb = document.querySelector('.r404-crumb');
+    expect(crumb).not.toBeNull();
+    expect(crumb!.querySelector('.topbar-kicker')!.textContent).toBe('الرئيسية');
+    expect(crumb!.querySelector('.r404-crumb-page')!.textContent).toBe('لوحة الطالب');
+    expect(crumb!.querySelector('.r404-crumb-home')).not.toBeNull();
+    // THE LAW: no heading inside the bar, ever.
+    expect(block!.querySelector('h1, h2, h3, h4, [role="heading"]')).toBeNull();
+  });
+
+  it('detail routes fabricate no group — home › page only', () => {
+    mount(<Topbar title="تفاصيل المقرّر" />, '/student/library/borrow/42');
+    const crumb = document.querySelector('.r404-crumb');
+    expect(crumb).not.toBeNull();
+    expect(crumb!.querySelector('.topbar-kicker')).toBeNull();
+    expect(crumb!.querySelector('.r404-crumb-page')!.textContent).toBe('تفاصيل المقرّر');
+  });
+
+  it('without a title the rescue target stays present and group-clean', () => {
     mount(<Topbar />);
     const block = document.querySelector('.topbar-title');
     expect(block).not.toBeNull();
-    const text = block!.textContent ?? '';
-    expect(text).not.toContain('لوحة');
-    expect(text).not.toContain('الطالب');
-  });
-
-  it('the topbar accepts no title prop anymore (compile-time law kept honest)', () => {
-    // The TopbarProps surface no longer carries `title` — the block's
-    // only text child on a nav destination is the nav.ts GROUP label
-    // («الرئيسية» for the student dashboard), never the page's name.
-    mount(<Topbar />);
-    const kicker = document.querySelector('.topbar-kicker');
-    expect(kicker).not.toBeNull(); // nav destination → kicker present
-    expect(kicker!.textContent).toBe('الرئيسية'); // nav.ts's own group label
-  });
-
-  it('detail pages (no kicker) render an empty-but-present rescue target', () => {
-    mount(<Topbar />, '/student/library/borrow/42');
-    const block = document.querySelector('.topbar-title');
-    expect(block).not.toBeNull();
-    expect(block!.textContent).toBe('');
+    expect(block!.textContent).toBe('الرئيسية'); // only the nav.ts group label
     expect(block).toHaveAttribute('tabindex', '-1'); // focus-rescue seat stays
   });
 });

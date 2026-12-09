@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronsLeft, ChevronsRight, ChevronDown, X, Compass } from 'lucide-react';
 import { Icon } from '../Icon';
 import { Logo } from '../../brand';
@@ -20,6 +20,8 @@ import { useUiStore } from '../../stores/ui.store';
 import { acquireScrollLock, releaseScrollLock } from '../../lib/scrollLock';
 import { overlayStack } from '../../lib/overlayStack';
 import { NAV_BY_ROLE, displayRoleLabel, type NavGroup } from '../../lib/nav';
+// r404 W1: the rows' pointer spotlight stays still under reduced motion.
+import { useReducedMotion } from '../motion/useReducedMotion';
 
 export function Sidebar() {
   const user = useAuthStore((s) => s.user);
@@ -229,6 +231,85 @@ export function Sidebar() {
     return () => window.removeEventListener('keydown', onKey);
   }, [toggleSidebarCollapsed]);
 
+  /* ── r404 W1: THE SLIDING ACTIVE PILL ─────────────────────────────
+     One absolutely-positioned amber seat travels between the active
+     rows on the snappy spring — transform only, the FLIP grammar with
+     a single moving element. Recomputed on route change, on collapse
+     / drawer toggles, and on nav resizes (an accordion group opening
+     above the active row moves it). */
+  const navScrollRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const positionPill = useCallback(() => {
+    const nav = navScrollRef.current;
+    const pill = pillRef.current;
+    if (!nav || !pill) return;
+    const active = nav.querySelector<HTMLElement>('.nav-item.on, .nav-item[aria-current="page"]');
+    if (!active) {
+      pill.dataset.state = 'empty';
+      return;
+    }
+    // The pill is absolute inside the nav's SCROLLED content: the
+    // travel must include how far that content is scrolled.
+    const navRect = nav.getBoundingClientRect();
+    const r = active.getBoundingClientRect();
+    pill.dataset.state = 'ready';
+    pill.style.height = `${r.height}px`;
+    pill.style.setProperty(
+      '--sb-pill-y',
+      `${r.top - navRect.top + nav.scrollTop}px`,
+    );
+  }, []);
+  useLayoutEffect(() => {
+    positionPill();
+  }, [location.pathname, sidebarCollapsed, sidebarOpen, positionPill]);
+  useEffect(() => {
+    const nav = navScrollRef.current;
+    if (!nav || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => positionPill());
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [positionPill]);
+
+  /* ── r404 W1: THE POINTER SPOTLIGHT ────────────────────────────────
+     A delegated rAF-throttled pointermove sets --nx/--ny on the row
+     under the hand; the sheet paints a soft amber radial there. Fine
+     pointers only, still under reduced motion (the same contract the
+     card glow follows). */
+  const reducedMotion = useReducedMotion();
+  useEffect(() => {
+    if (reducedMotion) return;
+    const nav = navScrollRef.current;
+    if (!nav || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    let raf = 0;
+    let lastRow: HTMLElement | null = null;
+    const clear = () => {
+      if (lastRow) {
+        lastRow.style.removeProperty('--nx');
+        lastRow.style.removeProperty('--ny');
+        lastRow = null;
+      }
+    };
+    const onMove = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      const row = target?.closest?.('.nav-item') as HTMLElement | null;
+      if (lastRow !== row) clear();
+      if (!row) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = row.getBoundingClientRect();
+        row.style.setProperty('--nx', `${((e.clientX - r.left) / r.width) * 100}%`);
+        row.style.setProperty('--ny', `${((e.clientY - r.top) / r.height) * 100}%`);
+        lastRow = row;
+      });
+    };
+    nav.addEventListener('pointermove', onMove);
+    return () => {
+      nav.removeEventListener('pointermove', onMove);
+      cancelAnimationFrame(raf);
+      clear();
+    };
+  }, [reducedMotion]);
+
   if (!user) return null;
   const groups = NAV_BY_ROLE[user.role];
 
@@ -260,11 +341,14 @@ export function Sidebar() {
       <nav ref={asideRef} className={cls} aria-label="القائمة الرئيسية">
         <div className="sidebar-brand">
           <div className="sidebar-brand-mark">
+            {/* r404 W1: the medallion — the mark sits inside a slow
+                dashed amber orbit (decorative, transform-only). */}
+            <span className="sb-medal-ring" aria-hidden />
             <Logo variant="mark" size={24} />
           </div>
           <div className="sidebar-brand-text">
             <div className="sidebar-brand-name">أُلارا</div>
-            <div className="sidebar-brand-sub">نظام تشغيل الجامعة</div>
+            <div className="sidebar-brand-sub">{roleLabel}</div>
           </div>
           {/* Desktop: collapse / expand */}
           <button
@@ -297,7 +381,10 @@ export function Sidebar() {
             Descendant selectors (drawer stagger, tooltips) are
             unaffected: the .nav-group elements stay siblings inside
             this wrapper. */}
-        <div className="sidebar-nav">
+        <div className="sidebar-nav" ref={navScrollRef}>
+          {/* r404 W1: the travelling active seat (positioned by the
+              effect above; decorative). */}
+          <span className="sb-pill" ref={pillRef} aria-hidden />
           {groups.map((g) => {
             /* r183-B7 (accordion-band fix): the accordion applies in
                the full-label sidebar — the mobile DRAWER (drawerBand,
