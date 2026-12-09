@@ -4,6 +4,10 @@ import { Link } from 'react-router-dom';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 import { PageHead } from '../../components/landing/r369/pages/sections';
+import { Glyph, type GlyphName } from '../../components/icons';
+import { LinkRowCard, StickyToc, usePageSections } from '../public-kit/kit';
+// r405 (ember-public · W2): the document sheets' editorial additions.
+import '../../styles/r405/public-editorial.css';
 // r369 slice B — the sheet rides the warm world: PublicShell chrome
 // (the landing's nav + footer), the kit's PageHead, and the T1 article
 // grammar. The lg-* names stay as the API the nine pages and their
@@ -88,6 +92,7 @@ export function LegalSheet({
   title,
   lede,
   updated,
+  icon = 'shield',
   children,
 }: {
   /** The page's ONE h1 (Arabic, no tashkeel). */
@@ -96,23 +101,41 @@ export function LegalSheet({
   lede: ReactNode;
   /** The آخر تحديث date (LEGAL_UPDATED — one stamp for the whole suite). */
   updated: string;
+  /** r405 · W2 — each document carries its own glyph (the family shared
+   * one shield; the pages now read apart at a glance). */
+  icon?: GlyphName;
   children: ReactNode;
 }) {
   /* r369 — the T1 article: PublicShell chrome, the kit's head, then the
      numbered sections as world cards. Same words, same colophon, same
      stamp; the drafting frame is retired. */
+  /* r405 · W2 — the document rail: the sheet's own numbered sections,
+   * clickable with scroll-spy (the ScrollSpine chip keeps the progress
+   * story on every viewport; the rail gives agency on wide screens). */
+  const sections = usePageSections();
   return (
     <PublicShell>
+      <StickyToc items={sections} label="محتويات الوثيقة" />
       <div className="lg p369-t1">
         <PageHead
           n="01"
-          icon="shield"
+          icon={icon}
           kicker="وثيقة سياسة"
           title={title}
           lead={lede}
           actions={(
             <>
               <Link to="/contact" className="w369-btn w369-btn-primary">قناة التواصل</Link>
+              {/* r405 · W2 — the print affordance the help page promises:
+                  a real control that does exactly what it says. */}
+              <button
+                type="button"
+                className="w369-btn w369-btn-ghost"
+                onClick={() => window.print()}
+              >
+                <Glyph name="print" size={16} aria-hidden />
+                طباعة الوثيقة
+              </button>
               <Link to="/" className="w369-btn w369-btn-ghost">الصفحة الرئيسية</Link>
             </>
           )}
@@ -205,4 +228,26 @@ export function CodeRun({ children }: { children: string }) {
       {children}
     </bdi>
   );
+}
+
+
+/* ═══ r405 · W2 — «اقرأ أيضًا»: the family cross-links ═══════════════
+ * Each policy sheet closes with its siblings' honest one-liners (the
+ * same ledes the pages themselves carry), so a reader inside one
+ * document can walk the family without going back to the footer. */
+const LEGAL_FAMILY = [
+  { to: '/legal/privacy', icon: 'shield', title: 'سياسة الخصوصية', body: 'ما تجمعه أُلارا ولماذا، وأين يُخزَّن، وحقوقك.' },
+  { to: '/legal/terms', icon: 'file', title: 'شروط الاستخدام', body: 'ما هي أُلارا وما ليست، وقواعد الحساب والمحتوى.' },
+  { to: '/legal/cookies', icon: 'settings', title: 'ملفات تعريف الارتباط', body: 'الكوكي الوحيد ومفاتيح التخزين التسعة، وما يُحذف عند الرفض.' },
+  { to: '/legal/accessibility', icon: 'users', title: 'بيان إمكانية الوصول', body: 'ما نطبّقه فعلًا للوصولية وما لم يُقيَّم بعد.' },
+  { to: '/legal/security', icon: 'lock', title: 'الأمن والإفصاح المسؤول', body: 'الضوابط المطبَّقة فعليًا وطريق الإبلاغ عن الثغرات.' },
+  { to: '/legal/data', icon: 'layers', title: 'البيانات وبيانات العرض', body: 'الحدّ بين بيانات العرض الاصطناعية وبياناتك الحقيقية.' },
+] as const;
+
+export function LegalAlsoSee({ current, exclude = [] }: { current: string; exclude?: string[] }) {
+  const links = LEGAL_FAMILY
+    .filter((l) => l.to !== current && !exclude.includes(l.to))
+    .slice(0, 3)
+    .map((l) => ({ ...l }));
+  return <LinkRowCard title="اقرأ أيضًا" links={links} />;
 }

@@ -192,6 +192,11 @@ export const GLYPHS = {
   file: {
     stroke: ['M13.4 3.8H6.6a1.2 1.2 0 00-1.2 1.2v14a1.2 1.2 0 001.2 1.2h10.8a1.2 1.2 0 001.2-1.2V8.6z', 'M13.4 3.8v4.8h5.2', 'M8.4 12.6h7.2', 'M8.4 15.8h7.2'],
   },
+  /* r405 (ember-public · additive): the print affordance the legal
+     sheets' help answer promises. */
+  print: {
+    stroke: ['M7.2 15.6H5.6a1.2 1.2 0 01-1.2-1.2v-4.8a1.2 1.2 0 011.2-1.2h12.8a1.2 1.2 0 011.2 1.2v4.8a1.2 1.2 0 01-1.2 1.2h-1.6', 'M7.2 5.2V3.6h9.6v1.6', 'M7.2 13.2h9.6v7.2H7.2z'],
+  },
   check: {
     stroke: ['M5.2 12.6l4.4 4.4 9.2-10'],
   },

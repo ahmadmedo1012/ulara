@@ -114,14 +114,18 @@ export function Callout({
   children: ReactNode;
   tone?: 'note' | 'warn';
 }) {
+  /* r405: a styled <div> with an explicit note role — NOT an <aside>:
+   * repeated callouts would form duplicate unnamed landmarks (axe
+   * landmark-unique on the legal sheets, measured at 390). role="note"
+   * names the intent without claiming landmark status. */
   return (
-    <aside className="r405-callout" data-tone={tone} data-w2-reveal>
+    <div className="r405-callout" role="note" data-tone={tone} data-w2-reveal>
       <p className="r405-callout-head">
         <Glyph name={icon} size={16} aria-hidden />
         {title}
       </p>
       <div className="r405-callout-body">{children}</div>
-    </aside>
+    </div>
   );
 }
 
@@ -136,7 +140,10 @@ export interface RowLink {
 export function LinkRowCard({ links, title }: { links: RowLink[]; title: string }) {
   return (
     <section className="r405-onward" aria-label={title} data-w2-reveal>
-      <h2 className="r405-onward-head">{title}</h2>
+      {/* the r380 footer-column ruling: a styled <p>, not a phantom h2 —
+       * the section's aria-label carries the name, and the policy sheets'
+       * heading-order contracts stay exactly as pinned. */}
+      <p className="r405-onward-head">{title}</p>
       <ul>
         {links.map((l) => (
           <li key={l.to}>
@@ -153,4 +160,34 @@ export function LinkRowCard({ links, title }: { links: RowLink[]; title: string 
       </ul>
     </section>
   );
+}
+
+/* ── usePageSections — the TOC source for document sheets: the mounted
+ * DOM's own named sections (h2.lg-bar[id], section[id][aria-label]),
+ * collected after mount with one settled re-scan (lazy chunks), never
+ * a poller. What the ScrollSpine indexes is what the rail offers. */
+export function usePageSections(): TocItem[] {
+  const [items, setItems] = useState<TocItem[]>([]);
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const scope = document.querySelector('main') ?? document;
+    const collect = () => {
+      const bars = [...scope.querySelectorAll<HTMLElement>('h2.lg-bar[id], h2[id][data-spine]')];
+      const secs = [...scope.querySelectorAll<HTMLElement>('section[id][aria-label]')];
+      const seen = new Set<string>();
+      const out: TocItem[] = [];
+      for (const el of [...bars, ...secs]) {
+        const id = el.id;
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        const label = el.getAttribute('aria-label') ?? el.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+        if (label) out.push({ id, label: label.slice(0, 42) });
+      }
+      setItems((prev) => (JSON.stringify(prev) === JSON.stringify(out) ? prev : out));
+    };
+    collect();
+    const t = window.setTimeout(collect, 400);
+    return () => window.clearTimeout(t);
+  }, []);
+  return items;
 }

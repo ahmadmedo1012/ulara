@@ -11,8 +11,9 @@
  * register form IS the channel today, stated plainly.
  */
 import { Link } from 'react-router-dom';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Glyph } from '../components/icons';
+import { normalizeArabicSearch } from '../lib/search';
 import { LIVE_CAPABILITIES, LIVE_COUNT } from '../data/landing-ledger';
 import {
   LegalCell,
@@ -26,7 +27,7 @@ import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
 import { EditorialAboutPlate } from '../components/landing/ink/editorial-about';
 import { EditorialHelpPlate } from '../components/landing/ink/editorial-help';
-import { FactRow, LinkRowCard, StickyToc } from './public-kit/kit';
+import { Callout, FactRow, LinkRowCard, StickyToc } from './public-kit/kit';
 import '../styles/r405/public-editorial.css';
 
 /* ═══ [C-04] عن أُلارا ═══════════════════════════════════════════════ */
@@ -214,18 +215,21 @@ export function AboutPage() {
  * build explicitly made with VITE_PILOT_HELP_ACCOUNTS=1 for the pilot
  * cohort. Default production builds get the honest credential-free
  * variants — a public help page never publishes a working password. */
-const faqs = (showPilotAccounts: boolean): ReadonlyArray<{ q: string; a: ReactNode }> => [
+/* r405 · W2 — each question carries its honest category; the chips row
+ * derives from this table (never a second list). */
+const faqs = (showPilotAccounts: boolean): ReadonlyArray<{ q: string; cat: string; a: ReactNode }> => [
   {
     q: 'كيف أجرّب المنصّة؟',
+    cat: 'التجربة',
     a: showPilotAccounts ? (
       <>
-        بحسابات الاختبار الموزّعة على المختبرين: بريد ينتهي بـ <bdi className="lg-code lg-mono" dir="ltr">@test.ly</bdi> وكلمة المرور <bdi className="lg-code lg-mono" dir="ltr">12345678</bdi> —
+        بحسابات الاختبار الموزّعة على المختبرين: بريد ينتهي بـ <bdi className="lg-code lg-mono" dir="ltr">@test.ly</bdi> وكلمة المرور <bdi className="lg-code lg-mono" dir="ltr">12345678</bdi>؛
         حساب واحد لكل دور، معروضة في لوحة «حسابات تجريبية» على صفحة الدخول في بيئة التطوير (زر «تعبئة»
         يملأ الحقول ثم «دخول» يدخل بها).
       </>
     ) : (
       <>
-        حسابات التجربة تُوزّع على فريق المختبرين عند فتح كل مرحلة — إن كنت من المختبرين فاستخدم
+        حسابات التجربة تُوزّع على فريق المختبرين عند فتح كل مرحلة. إن كنت من المختبرين فاستخدم
         الحساب الذي وصلك من فريق أُلارا، وإن لم يصل بعدُ فانتظر فتح التسجيل من
         {' '}<Link to="/auth/register" className="lg-link">نموذج إنشاء الحساب</Link>.
       </>
@@ -233,21 +237,23 @@ const faqs = (showPilotAccounts: boolean): ReadonlyArray<{ q: string; a: ReactNo
   },
   {
     q: 'ما الأدوار المتاحة في المنصّة؟',
+    cat: 'المنصّة والبيانات',
     a: (
       <>
         خمسة أدوار: <strong>طالب</strong> و<strong>أستاذ</strong> (ومعه المناصب القيادية: رئيس قسم وعميد)
         و<strong>إدارة المؤسسة</strong> (ومناصبها الإدارية: المسجل العام ومسجل كلية) و<strong>أخصائي جودة</strong> و<strong>مالك
-        المنصّة</strong> — لكل دور لوحته وصلاحياته المفروضة في الخادم.
+        المنصّة</strong>؛ لكل دور لوحته وصلاحياته المفروضة في الخادم.
       </>
     ),
   },
   {
-    q: 'نسيت كلمة المرور — ماذا أفعل؟',
+    q: 'نسيت كلمة المرور، ماذا أفعل؟',
+    cat: 'الدخول',
     a: showPilotAccounts ? (
       <>
         الحقيقة كاملة: لا يوجد بريد يُرسَل من المنصّة بعد. حسابات <bdi className="lg-code lg-mono" dir="ltr">@test.ly</bdi> كلمة مرورها
         معروفة (<bdi className="lg-code lg-mono" dir="ltr">12345678</bdi>) فتُملأ من صفحة الدخول مباشرة؛ وإن كان حسابك الخاص فقدنا كلمة
-        مروره فالطريق اليوم <Link to="/contact" className="lg-link">قناة التواصل</Link> — لا نعدك بغير ما
+        مروره فالطريق اليوم <Link to="/contact" className="lg-link">قناة التواصل</Link>، ولا نعدك بغير ما
         يعمل.
       </>
     ) : (
@@ -255,62 +261,68 @@ const faqs = (showPilotAccounts: boolean): ReadonlyArray<{ q: string; a: ReactNo
         الحقيقة كاملة: لا يوجد بريد يُرسَل من المنصّة بعد. حساب تجريبي؟ استخدم بيانات الحساب الذي وصلك
         من فريق التجربة وادخل بها مباشرة من
         {' '}<Link to="/auth" className="lg-link">صفحة الدخول</Link>؛ وإن كان حسابك الخاص فقدنا كلمة
-        مروره فالطريق اليوم <Link to="/contact" className="lg-link">قناة التواصل</Link> — لا نعدك بغير ما
+        مروره فالطريق اليوم <Link to="/contact" className="lg-link">قناة التواصل</Link>، ولا نعدك بغير ما
         يعمل.
       </>
     ),
   },
   {
     q: 'ما المتصفحات المدعومة؟',
+    cat: 'الجهاز والمتصفح',
     a: (
       <>
         المتصفحات الحديثة بإصداراتها الأخيرة (<bdi>Chrome</bdi> و<bdi>Edge</bdi> و<bdi>Firefox</bdi>
-        و<bdi>Safari</bdi>) مع تشغيل الجافاسكربت — وإن
+        و<bdi>Safari</bdi>) مع تشغيل الجافاسكربت، وإن
         كانت معطلة فستقابلك رسالة عربية واحدة تطلب تفعيلها وإعادة التحميل.
       </>
     ),
   },
   {
     q: 'هل يمكن تخفيف الحركة في الواجهة؟',
+    cat: 'الجهاز والمتصفح',
     a: (
       <>
-        نعم: فعّل «تقليل الحركة» في إعدادات نظامك وستنهار كل حركات الواجهة إلى ظهور هادئ — لا يحتاج
+        نعم: فعّل «تقليل الحركة» في إعدادات نظامك وستنهار كل حركات الواجهة إلى ظهور هادئ، ولا يحتاج
         أي إعداد داخل المنصّة.
       </>
     ),
   },
   {
     q: 'كيف أبدّل المظهر الفاتح والداكن؟',
+    cat: 'الجهاز والمتصفح',
     a: (
       <>
-        بمفتاح المظهر في الشريط الجانبي داخل المنصّة، وعلى الشاشات الصغيرة من أعلى صفحة البداية —
+        بمفتاح المظهر في الشريط الجانبي داخل المنصّة، وعلى الشاشات الصغيرة من أعلى صفحة البداية،
         واختيارك يُحفظ على جهازك ويُستعاد في الزيارة التالية.
       </>
     ),
   },
   {
     q: 'ماذا تكتبون على جهازي؟',
+    cat: 'المنصّة والبيانات',
     a: (
       <>
-        كوكي واحد وتسعة مفاتيح تخزين محلي، لكل واحد غرض معلن — الجدول الكامل مع ما يُحذف عند الرفض في
+        كوكي واحد وتسعة مفاتيح تخزين محلي، لكل واحد غرض معلن؛ والجدول الكامل مع ما يُحذف عند الرفض في
         {' '}<Link to="/legal/cookies" className="lg-link">صفحة التخزين المحلي</Link>.
       </>
     ),
   },
   {
     q: 'ما الذي يعمل فعلًا وما الذي محاكاة؟',
+    cat: 'المنصّة والبيانات',
     a: (
       <>
-        سجلّ القدرات يفصل بصدق: <Link to="/capabilities" className="lg-link">«ما يعمل اليوم»</Link> — كل
+        سجلّ القدرات يفصل بصدق: <Link to="/capabilities" className="lg-link">«ما يعمل اليوم»</Link>؛ كل
         سطر فيه حقيقة نظام يمكن التحقق منها، وما هو محاكاة أو قيد التطوير موسوم كذلك.
       </>
     ),
   },
   {
     q: 'هل يمكن طباعة السياسات؟',
+    cat: 'المنصّة والبيانات',
     a: (
       <>
-        نعم — صفحات <bdi className="lg-code lg-mono" dir="ltr">/legal/*</bdi> مصمّمة للطباعة كوثيقة نظيفة بعمود واحد: أرسل أمر الطباعة
+        نعم؛ صفحات <bdi className="lg-code lg-mono" dir="ltr">/legal/*</bdi> مصمّمة للطباعة كوثيقة نظيفة بعمود واحد: أرسل أمر الطباعة
         من متصفحك مباشرة وستحصل على النص والإطارات الحاكمة وتاريخ آخر تحديث دون أي زخرفة شاشة.
       </>
     ),
@@ -321,7 +333,7 @@ export function HelpPage() {
   useLegalMeta({
     title: 'المساعدة والأسئلة الشائعة',
     path: '/help',
-    description: 'إجابات قصيرة وصادقة عن أُلارا — كل جواب يشير إلى سطح حقيقي في المنصّة، لا إلى وعود.',
+    description: 'إجابات قصيرة وصادقة عن أسئلة زوّار أُلارا، كل جواب يشير إلى سطح حقيقي في المنصّة، لا إلى وعود.',
   });
 
   /* r324 X15 — the credential-bearing FAQ variants render on dev/preview
@@ -331,6 +343,26 @@ export function HelpPage() {
   const showPilotAccounts =
     import.meta.env.DEV || import.meta.env.VITE_PILOT_HELP_ACCOUNTS === '1';
   const faqList = faqs(showPilotAccounts);
+
+  /* r405 · W2 — the help sheet gets reader agency: a client-side search
+   * over the SAME nine answers (normalized Arabic, the lib/search fold),
+   * honest category chips derived from the table itself, and matched
+   * words highlighted in the questions. Nothing new is claimed; the
+   * answers stay exactly what they were. */
+  const [query, setQuery] = useState('');
+  const [cat, setCat] = useState('الكل');
+  const cats = useMemo(() => ['الكل', ...new Set(faqList.map((f) => f.cat))], [faqList]);
+  const visible = useMemo(() => {
+    const q = normalizeArabicSearch(query);
+    const norm = (t: string) => normalizeArabicSearch(t);
+    return faqList.filter((f) => {
+      if (cat !== 'الكل' && f.cat !== cat) return false;
+      if (!q) return true;
+      const answerText = typeof f.a === 'string' ? f.a : '';
+      return norm(f.q).includes(q) || norm(f.cat).includes(q) || norm(answerText).includes(q);
+    });
+  }, [faqList, query, cat]);
+  const searchId = 'p369-faq-search';
 
   /* r376 R4 — FAQPage structured data, derived from what the sheet ACTUALLY
    * renders (the same nine questions, the same answers, including the
@@ -377,7 +409,7 @@ export function HelpPage() {
           icon="info"
           kicker="أسئلة الزوّار"
           title={<>المساعدة و<Em>الأسئلة الشائعة</Em></>}
-          lead="تسعة أسئلة هي ما يسأله الزوار فعلًا — وكل جواب يستند إلى ما يعمل اليوم في المنصّة، بلا تجميل."
+          lead="تسعة أسئلة يسألها الزوار فعلًا، وكل جواب يستند إلى ما يعمل اليوم في المنصّة، بلا تجميل."
           actions={(
             <>
               <Link to="/capabilities" className="w369-btn w369-btn-primary">سجلّ القدرات</Link>
@@ -387,22 +419,87 @@ export function HelpPage() {
         />
 
         <EditorialHelpPlate />
-        <div className="p369-faq" data-w2-reveal>
-          {faqList.map((f, i) => (
-            <details className="p369-faq-item" key={f.q} open={i === 0}>
-              <summary className="p369-faq-q">
-                <span className="p369-article-num" dir="ltr" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <h2 className="p369-faq-q-text">{f.q}</h2>
-                <span className="p369-faq-caret" aria-hidden="true">
-                  <Glyph name="chevronDown" size={18} />
-                </span>
-              </summary>
-              <p className="p369-faq-a">{f.a}</p>
-            </details>
-          ))}
+
+        {/* r405 · W2 — the search seat + the category chips (44px floor,
+            aria-pressed state, derived from the faqs table). */}
+        <div className="r405-help-controls" data-w2-reveal>
+          <div className="r405-help-search">
+            <span className="r405-help-search-icon" aria-hidden="true"><Glyph name="search" size={17} /></span>
+            <input
+              id={searchId}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="ابحث في الأسئلة"
+              aria-label="ابحث في الأسئلة الشائعة"
+              autoComplete="off"
+            />
+          </div>
+          <div className="r405-help-chips" role="group" aria-label="تصنيف الأسئلة">
+            {cats.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className="r405-help-chip"
+                aria-pressed={cat === c}
+                data-on={cat === c || undefined}
+                onClick={() => setCat(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          <p className="r405-help-count" role="status">
+            {visible.length === faqList.length
+              ? `عدد الأسئلة: ${visible.length}`
+              : `نتائج البحث: ${visible.length} من ${faqList.length}`}
+          </p>
         </div>
+
+        <div className="p369-faq" data-w2-reveal>
+          {visible.map((f) => {
+            /* highlight the matched run inside the question (raw
+               occurrence; the normalized fold already decided the
+               match). */
+            const at = query.trim().length > 0 ? f.q.indexOf(query.trim()) : -1;
+            const mark = at >= 0 ? f.q.slice(at, at + query.trim().length) : null;
+            const parts = mark
+              ? [f.q.slice(0, at), mark, f.q.slice(at + mark.length)]
+              : null;
+            const idx = faqList.indexOf(f);
+            return (
+              <details className="p369-faq-item" key={f.q} open={idx === 0 && !query}>
+                <summary className="p369-faq-q">
+                  <span className="p369-article-num" dir="ltr" aria-hidden="true">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <h2 className="p369-faq-q-text">
+                    {parts ? (
+                      <>{parts[0]}<mark className="r405-mark">{parts[1]}</mark>{parts[2]}</>
+                    ) : f.q}
+                  </h2>
+                  <span className="p369-faq-caret" aria-hidden="true">
+                    <Glyph name="chevronDown" size={18} />
+                  </span>
+                </summary>
+                <p className="p369-faq-a">{f.a}</p>
+              </details>
+            );
+          })}
+          {visible.length === 0 && (
+            <p className="r405-help-empty">
+              لا نتائج تطابق بحثك. جرّب كلمة أخرى، أو تواصل معنا من صفحة التواصل.
+            </p>
+          )}
+        </div>
+
+        {/* r405 · W2 — the honest closing door: the search may not
+         * answer everything; the one real channel is a click away. */}
+        <p className="r405-help-still" data-w2-reveal>
+          لم تجد جوابك؟ اكتب لنا من
+          {' '}<Link to="/contact" className="lg-link">صفحة التواصل</Link>،
+          وما يصل عبرها يقرؤه المشغّل.
+        </p>
 
         <footer className="lg-colophon">
           <p className="lg-colophon-line">منصّة مستقلّة · بيانات العرض اصطناعية بالكامل</p>
@@ -421,47 +518,66 @@ export function ContactPage() {
   useLegalMeta({
     title: 'التواصل والتسجيل المبكر',
     path: '/contact',
-    description: 'قناة التواصل المتاحة مع منصّة أُلارا — التسجيل المبكر، بلا بريد ولا هواتف مخترعة.',
+    description: 'قناة التواصل المتاحة مع منصّة أُلارا: التسجيل المبكر، بلا بريد ولا هواتف مخترعة.',
   });
 
+  /* r405 · W2 — the channel map: the same honest four sections, now
+   * designed — the one channel as the primary CTA card (verb + object,
+   * the register form it actually is), the not-yet list as a calm
+   * negative card, the response window as an honest pending note, and
+   * the security path as a link row. No channel is invented; the pinned
+   * sentence stays verbatim where it always was. */
   return (
     <LegalSheet
       title="التواصل والتسجيل المبكر"
-      lede="لا نخترع قنوات تواصل — هذه هي القناة المتاحة فعلًا اليوم، مكتوبة كما هي."
+      lede="لا نخترع قنوات تواصل. هذه هي القناة المتاحة فعلًا اليوم، مكتوبة كما هي."
       updated={LEGAL_UPDATED}
     >
       <LegalSectionBar index={1} title="القناة المتاحة" id="contact-channel" />
-      <LegalCell>
-        <p className="lg-p">
-          التسجيل المبكر من صفحة البداية هو قناة التواصل المتاحة حاليًا — لا بريد عام في
-          مرحلة الإطلاق. اطلب من
-          {' '}<Link to="/auth/register" className="lg-link">نموذج إنشاء الحساب الجامعي</Link>،
-          وما يصل عبره هو ما يقرؤه المشغّل.
-        </p>
-      </LegalCell>
+      <div className="r405-channel-card" data-w2-reveal>
+        <div className="r405-channel-copy">
+          <p className="lg-p">
+            التسجيل المبكر من صفحة البداية هو قناة التواصل المتاحة حاليًا، ولا بريد عام في
+            مرحلة الإطلاق. اطلب من
+            {' '}<Link to="/auth/register" className="lg-link">نموذج إنشاء الحساب الجامعي</Link>،
+            وما يصل عبره هو ما يقرؤه المشغّل.
+          </p>
+        </div>
+        <Link to="/auth/register" className="w369-btn w369-btn-primary r405-channel-cta">
+          <Glyph name="mail" size={16} />
+          افتح نموذج إنشاء الحساب
+        </Link>
+      </div>
 
       <LegalSectionBar index={2} title="ما لا نملكه بعد" id="contact-none" />
-      <LegalCell>
-        <p className="lg-p">
-          لا بريد عام ولا هاتف ولا حسابات اجتماعية اليوم. أي قناة تُضاف ستُعلن هنا أولًا —
-          ولن نطلب بياناتك عبر أي طريق آخر.
-        </p>
-      </LegalCell>
+      <ul className="r405-notyet" data-w2-reveal>
+        <li><Glyph name="close" size={14} aria-hidden /> بريد عام</li>
+        <li><Glyph name="close" size={14} aria-hidden /> هاتف للدعم</li>
+        <li><Glyph name="close" size={14} aria-hidden /> حسابات على منصات التواصل</li>
+      </ul>
+      <p className="lg-p r405-notyet-note">
+        أي قناة تُضاف ستُعلن هنا أولًا، ولن نطلب بياناتك عبر أي طريق آخر.
+      </p>
 
       <LegalSectionBar index={3} title="زمن الاستجابة" id="contact-sla" />
-      <LegalCell>
-        <p className="lg-p">
-          لا نعد بمدة استجابة لم تُقرّ بعد — نافذة الرد الملتزمة <PendingTag />.
+      <Callout icon="clock" title="ما لم يُستكمل بعد">
+        <p>
+          لا نعد بمدة استجابة لم تُقرّ بعد. نافذة الرد الملتزمة <PendingTag />.
         </p>
-      </LegalCell>
+      </Callout>
 
       <LegalSectionBar index={4} title="الأمور الأمنية" id="contact-security" />
-      <LegalCell>
-        <p className="lg-p">
-          بلاغات الثغرات الأمنية تصل عبر القناة نفسها — وسياسة الإفصاح المسؤول في
-          {' '}<Link to="/legal/security" className="lg-link">صفحة الأمن</Link>.
-        </p>
-      </LegalCell>
+      <LinkRowCard
+        title="بلاغات الأمن"
+        links={[
+          {
+            to: '/legal/security',
+            icon: 'shield',
+            title: 'صفحة الأمن والإفصاح المسؤول',
+            body: 'الضوابط المطبَّقة فعليًا وطريق الإبلاغ عن الثغرات.',
+          },
+        ]}
+      />
     </LegalSheet>
   );
 }

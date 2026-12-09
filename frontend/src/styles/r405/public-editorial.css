@@ -27,7 +27,14 @@
     inset-block-start: 116px;
     inset-inline-end: max(24px, calc((100% - 1180px) / 2));
     inline-size: 208px;
+    padding: var(--sp-3) var(--sp-2);
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    border: 1px solid var(--w369-line, var(--rule));
+    border-radius: var(--r-xl, 16px);
+    box-shadow: var(--shadow-card);
     z-index: 40;
+    max-block-size: calc(100vh - 160px);
+    overflow-y: auto;
   }
   .r405-toc ol {
     list-style: none;
@@ -343,4 +350,166 @@
     max-inline-size: 480px;
     justify-self: center;
   }
+}
+
+/* ═══ r405 · W2 — the help sheet's reader agency ════════════════════ */
+
+/* the search seat: one quiet field, 44px floor, the world's focus ring */
+.w369 .r405-help-controls {
+  margin-block: var(--sp-6) 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+.w369 .r405-help-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.w369 .r405-help-search-icon {
+  position: absolute;
+  inset-inline-start: var(--sp-4);
+  color: var(--text-muted);
+  display: inline-flex;
+  pointer-events: none;
+}
+.w369 .r405-help-search input {
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding-inline: calc(var(--sp-4) * 2 + 8px) var(--sp-4);
+  border-radius: var(--r-full, 999px);
+  border: 1px solid var(--w369-line, var(--rule));
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-body);
+  font-family: inherit;
+}
+.w369 .r405-help-search input::placeholder { color: var(--text-muted); }
+.w369 .r405-help-search input:focus-visible {
+  outline: none;
+  border-color: var(--gold-ink);
+  box-shadow: var(--w-ring, 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent));
+}
+
+/* the chips: 44px touch floor, aria-pressed carries the data-on skin */
+.w369 .r405-help-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.w369 .r405-help-chip {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--sp-4);
+  border-radius: var(--r-full, 999px);
+  border: 1px solid var(--w369-line, var(--rule));
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease),
+    color var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease);
+}
+.w369 .r405-help-chip[data-on] {
+  background: color-mix(in srgb, var(--gold) 16%, var(--surface));
+  border-color: color-mix(in srgb, var(--gold-ink) 45%, transparent);
+  color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .w369 .r405-help-chip { transition: none; }
+}
+.w369 .r405-help-count {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* highlighted matches inside questions */
+.w369 .r405-mark {
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+  color: inherit;
+  border-radius: 4px;
+  padding-inline: 2px;
+}
+.w369 .r405-help-empty {
+  margin-block: var(--sp-6);
+  padding: var(--sp-6) var(--sp-5);
+  text-align: center;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--w369-line, var(--rule));
+  border-radius: var(--r-2xl, 20px);
+}
+
+/* the animated accordion — height interpolates where the engine allows
+   (interpolate-size); everywhere else the native details stays instant.
+   Reduced motion keeps the discrete behavior. */
+@supports (interpolate-size: allow-keywords) {
+  .w369 .p369-faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size var(--motion-duration-medium, 380ms) var(--motion-ease-out, ease),
+      content-visibility var(--motion-duration-medium, 380ms) allow-discrete;
+    transition-behavior: allow-discrete;
+  }
+  .w369 .p369-faq details[open]::details-content {
+    block-size: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .w369 .p369-faq details::details-content {
+      transition: none;
+    }
+  }
+}
+
+/* ═══ r405 · W2 — the contact channel map ═══════════════════════════ */
+.w369 .r405-channel-card {
+  display: grid;
+  gap: var(--sp-4);
+  align-items: center;
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--w369-line, var(--rule));
+  border-radius: var(--r-2xl, 20px);
+  box-shadow: var(--shadow-card);
+}
+@media (min-width: 780px) {
+  .w369 .r405-channel-card { grid-template-columns: minmax(0, 1fr) auto; }
+}
+.w369 .r405-channel-copy .lg-p { margin: 0; }
+.w369 .r405-channel-cta {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.w369 .r405-notyet {
+  list-style: none;
+  margin: 0;
+  padding: var(--sp-4) var(--sp-5);
+  display: grid;
+  gap: var(--sp-2);
+  background: var(--surface);
+  border: 1px solid var(--w369-line, var(--rule));
+  border-radius: var(--r-2xl, 20px);
+}
+.w369 .r405-notyet li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-secondary);
+}
+.w369 .r405-notyet li .ui-glyph { color: var(--danger, #C23A3A); }
+.w369 .r405-notyet-note { margin-block-start: var(--sp-3); }
+
+/* the help sheet's closing door */
+.w369 .r405-help-still {
+  margin-block: var(--sp-6) 0;
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--r-2xl, 20px);
+  background: color-mix(in srgb, var(--gold) 7%, var(--surface));
+  color: var(--text-secondary);
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
 }
