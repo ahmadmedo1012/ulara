@@ -544,3 +544,30 @@
 }
 .w369 .r405-404-results a .lg-mono { color: var(--text-muted); font-size: var(--fs-xs); }
 .w369 .r405-404-none { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+
+/* ═══ r405 · W5 — the browser install offer (app sheet) ═════════════ */
+.w369 .r405-install-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  margin-block: var(--sp-5) calc(-1 * var(--sp-2));
+  padding: var(--sp-4) var(--sp-5);
+  background: color-mix(in srgb, var(--gold) 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+  border-radius: var(--r-2xl, 20px);
+}
+.w369 .r405-install-copy { margin: 0; flex: 1 1 260px; color: var(--text-secondary); }
+
+/* ═══ r405 · W5 — the phone exhibit's resting frame ══════════════════
+   AppFlowDemo's screens rest at opacity:0 (the loop fades them in), so
+   every NON-animating context — the capture harness, weak devices the
+   life gate holds static, and the moment before the IO gate fires —
+   showed an EMPTY phone. The dashboard beat now rests visible (the RM
+   twin's own courtesy, extended to the resting state); the animation
+   still plays over it when the gate runs. Scoped to .w369 — the demo
+   mounts only on /app. */
+.w369 .w2-flow-screen[data-beat='dashboard'] {
+  opacity: 1;
+  transform: none;
+}

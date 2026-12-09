@@ -52,6 +52,7 @@ export function AboutPage() {
   useLegalMeta({
     title: 'عن أُلارا',
     path: '/about',
+    ogImage: 'product',
     description: 'بيان منصّة أُلارا المستقلّة كما هو، وما يعمل فيها اليوم، وروابط سياساتها.',
   });
 
@@ -333,6 +334,7 @@ export function HelpPage() {
   useLegalMeta({
     title: 'المساعدة والأسئلة الشائعة',
     path: '/help',
+    ogImage: 'product',
     description: 'إجابات قصيرة وصادقة عن أسئلة زوّار أُلارا، كل جواب يشير إلى سطح حقيقي في المنصّة، لا إلى وعود.',
   });
 

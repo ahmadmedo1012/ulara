@@ -264,6 +264,7 @@ export function CollegesIndexPage() {
   useLegalMeta({
     title: 'الكليات',
     path: '/colleges',
+    ogImage: 'colleges',
     description:
       'دليل كليات أُلارا وأقسامها وبرامجها، من داخل المؤسسة، ببيانات المنصّة لا ببطاقات دعائية.',
   });

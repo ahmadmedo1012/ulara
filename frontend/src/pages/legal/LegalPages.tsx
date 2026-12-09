@@ -42,6 +42,7 @@ export function PrivacyPage() {
   useLegalMeta({
     title: 'سياسة الخصوصية',
     path: '/legal/privacy',
+    ogImage: 'legal',
     description: 'ما تجمعه منصّة أُلارا من بيانات، ولماذا، وأين تُخزَّن، وحقوقك، مكتوبة من سلوك المنصّة الفعلي لا من قوالب.',
   });
 
@@ -160,6 +161,7 @@ export function TermsPage() {
   useLegalMeta({
     title: 'شروط الاستخدام',
     path: '/legal/terms',
+    ogImage: 'legal',
     description: 'شروط استخدام منصّة أُلارا التعليمية التجريبية: ما هي المنصّة وما ليست، وقواعد الحساب والمحتوى.',
   });
 
@@ -254,6 +256,7 @@ export function CookiesPage() {
   useLegalMeta({
     title: 'ملفات تعريف الارتباط والتخزين المحلي',
     path: '/legal/cookies',
+    ogImage: 'legal',
     description: 'الكوكي الوحيد ومفاتيح التخزين المحلي التسعة التي تكتبها منصّة أُلارا: الجدول الكامل وما يُحذف عند الرفض.',
   });
 
@@ -357,6 +360,7 @@ export function AccessibilityPage() {
   useLegalMeta({
     title: 'بيان إمكانية الوصول',
     path: '/legal/accessibility',
+    ogImage: 'legal',
     description: 'ما تطبّقه منصّة أُلارا فعلًا لإمكانية الوصول: لوحة مفاتيح، تقليل الحركة، تباين، وما لم يُقيَّم بعد.',
   });
 
@@ -415,6 +419,7 @@ export function SecurityPage() {
   useLegalMeta({
     title: 'الأمن والإفصاح المسؤول',
     path: '/legal/security',
+    ogImage: 'legal',
     description: 'الضوابط الأمنية المطبَّقة فعلًا في منصّة أُلارا: تجزئة كلمات المرور، دوران الجلسات، الحدود، وما لا ندّعيه.',
   });
 
@@ -474,6 +479,7 @@ export function DataPage() {
   useLegalMeta({
     title: 'البيانات وبيانات العرض',
     path: '/legal/data',
+    ogImage: 'legal',
     description: 'الفصل بين البيانات الاصطناعية المبذورة وبياناتك الحقيقية داخل منصّة أُلارا التجريبية.',
   });
 

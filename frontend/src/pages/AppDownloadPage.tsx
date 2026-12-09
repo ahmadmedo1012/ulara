@@ -5,6 +5,8 @@ import { apiBaseURL } from '../lib/api';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
 import AppFlowDemo from '../components/landing/world/AppFlowDemo';
+import { StickyToc } from './public-kit/kit';
+import '../styles/r405/public-editorial.css';
 import { LegalCell, LegalSectionBar } from './legal/LegalSheet';
 import { formatNum } from '../utils/numbers';
 import { APK_RELEASE_META } from '../data/apk-release.generated';
@@ -67,15 +69,29 @@ function formatApkSize(bytes: number): string {
 
 export function AppDownloadPage() {
   useLegalMeta({
-    title: 'تطبيق أُلارا — التنزيل والتحديث',
+    title: 'تطبيق أُلارا: التنزيل والتحديث',
     path: '/app',
+    ogImage: 'product',
     description:
-      'تنزيل تطبيق أُلارا لأندرويد، حالة iOS، قنوات التحديث، والحد الأدنى للإصدار — مباشرة وبدون وسيط.',
+      'تنزيل تطبيق أُلارا لأندرويد مباشرة، حالة iOS، خطوات التثبيت، وقنوات التحديث.',
   });
 
   // The live floor — the same status the app's version gate reads (M0.7).
   const [status, setStatus] = useState<StatusShape | null>(null);
   const [statusState, setStatusState] = useState<'loading' | 'ok' | 'error'>('loading');
+  /* r405 · W5 — the browser's own install offer, surfaced honestly:
+   * the card renders ONLY when the browser fired beforeinstallprompt
+   * (Chrome/Edge PWA install); everywhere else it never exists. */
+  const [installPrompt, setInstallPrompt] = useState<(() => Promise<void>) | null>(null);
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      const ev = e as Event & { prompt: () => Promise<void> };
+      setInstallPrompt(() => ev.prompt.bind(ev));
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
   useEffect(() => {
     const ctrl = new AbortController();
     fetch(`${apiBaseURL}/status`, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
@@ -97,12 +113,25 @@ export function AppDownloadPage() {
 
   return (
     <PublicShell>
+      <StickyToc
+        label="محتويات الصفحة"
+        items={[
+          { id: 'app-flow', label: 'داخل التطبيق' },
+          { id: 'app-android', label: 'تنزيل أندرويد' },
+          { id: 'app-install', label: 'خطوات التثبيت' },
+          { id: 'app-qr', label: 'رمز QR' },
+          { id: 'app-ios', label: 'نسخة iOS' },
+          { id: 'app-updates', label: 'التحديثات' },
+          { id: 'app-min-version', label: 'الحد الأدنى للإصدار' },
+          { id: 'app-requirements', label: 'المتطلبات' },
+        ]}
+      />
       <div className="lg p369-t1">
         <PageHead
           n="03"
           icon="download"
           kicker="وثيقة التوزيع"
-          title={<>تطبيق <Em>أُلارا</Em> — التنزيل والتحديث</>}
+          title={<>تطبيق <Em>أُلارا</Em>: التنزيل والتحديث</>}
           lead={<>تنزيل أندرويد المباشر مع حجم الملف وبصمته وإصداره، خطوات التثبيت، حالة <bdi dir="ltr">iOS</bdi>، وكيف تصل التحديثات.</>}
           actions={(
             <>
@@ -111,6 +140,22 @@ export function AppDownloadPage() {
             </>
           )}
         />
+
+          {installPrompt && (
+            <div className="r405-install-card" data-w2-reveal>
+              <p className="r405-install-copy">متصفحك يعرض الآن خيار التثبيت المباشر للتطبيق على جهازك.</p>
+              <button
+                type="button"
+                className="w369-btn w369-btn-primary"
+                onClick={() => {
+                  void installPrompt()?.catch(() => undefined);
+                  setInstallPrompt(null);
+                }}
+              >
+                ثبّت التطبيق من المتصفح
+              </button>
+            </div>
+          )}
 
           {/* LIFE ROUND: the phone plays the real student flow in HTML/CSS
               (rebuilt, never captured) — see AppFlowDemo. */}
@@ -124,10 +169,10 @@ export function AppDownloadPage() {
           </section>
 
           <section aria-labelledby="app-android">
-            <LegalSectionBar index={2} title="تنزيل أندرويد (APK) — حقائق الملف" id="app-android" />
+            <LegalSectionBar index={2} title="تنزيل أندرويد (APK): حقائق الملف" id="app-android" />
             <LegalCell>
               <p className="lg-p">
-                أحدث بناء موقّع تلقائيًا من أحدث شيفرة — نفس الرابط دائمًا،
+                أحدث بناء موقّع تلقائيًا من أحدث شيفرة؛ نفس الرابط دائمًا،
                 والتوقيع ثابت فتُثبَّت التحديثات فوق النسخة السابقة مباشرة.
               </p>
               <dl className="p369-rail" aria-label="حقائق ملف التنزيل">
@@ -138,9 +183,9 @@ export function AppDownloadPage() {
                       <span className="lg-mono" dir="ltr">v{shownVersion}</span>
                     ) : '—'}
                     {liveVersion ? null : shownVersion ? (
-                      <span className="lg-pending"> — من آخر بناء عند نشر هذه الصفحة</span>
+                      <span className="lg-pending"> (من آخر بناء عند نشر هذه الصفحة)</span>
                     ) : (
-                      <span className="lg-pending"> — تعذّر قراءته الآن؛ صفحة الإصدارات أدناه هي المرجع</span>
+                      <span className="lg-pending"> (تعذّر قراءته الآن؛ صفحة الإصدارات أدناه هي المرجع)</span>
                     )}
                   </dd>
                 </div>
@@ -162,7 +207,7 @@ export function AppDownloadPage() {
                       <bdi className="lg-mono p369-rail-sha" dir="ltr">{APK_RELEASE_META.sha256}</bdi>
                     ) : '—'}
                     {APK_RELEASE_META.sha256 ? (
-                      <span className="lg-pending"> — من ملف SHA256SUMS المرفق بالإصدار</span>
+                      <span className="lg-pending"> (من ملف SHA256SUMS المرفق بالإصدار)</span>
                     ) : null}
                   </dd>
                 </div>
@@ -192,7 +237,7 @@ export function AppDownloadPage() {
                 </li>
                 <li className="lg-step">
                   <span className="lg-step-num lg-mono gfx-shape-octagram" dir="ltr" aria-hidden="true">3</span>
-                  <span className="lg-step-text">اسمح بـ«التثبيت من مصادر غير معروفة» حين يسألك النظام أول مرة — مرة واحدة فقط.</span>
+                  <span className="lg-step-text">اسمح بـ«التثبيت من مصادر غير معروفة» حين يسألك النظام أول مرة، ومرة واحدة فقط.</span>
                 </li>
                 <li className="lg-step">
                   <span className="lg-step-num lg-mono gfx-shape-octagram" dir="ltr" aria-hidden="true">4</span>
@@ -203,7 +248,7 @@ export function AppDownloadPage() {
           </section>
 
           <section aria-labelledby="app-qr">
-            <LegalSectionBar index={4} title="رمز QR — الرابط المباشر للملف" id="app-qr" />
+            <LegalSectionBar index={4} title="رمز QR: الرابط المباشر للملف" id="app-qr" />
             <LegalCell>
               <div className="lg-qr">
                 <img
@@ -212,7 +257,7 @@ export function AppDownloadPage() {
                    * starts the download without typing. Same construction
                    * as the page QR (R355): TRUE single-path SVG,
                    * crispEdges, fixed white scan plate + the approved
-                   * ink; regenerated by scripts/generate-apk-qr.mjs. */
+                   * ink; regenerated by the vite apk-release-plugin. */
                   src="/media/app/qr-apk.svg"
                   alt="رمز QR يؤدي إلى رابط تنزيل حزمة أندرويد المباشر"
                   width={168}
@@ -220,7 +265,7 @@ export function AppDownloadPage() {
                   loading="lazy"
                 />
                 <p className="lg-p lg-p-note">
-                  امسح الرمز بكاميرا هاتفك — يبدأ تنزيل ملف APK مباشرة من صفحة الإصدارات، بلا وسيط.
+                  امسح الرمز بكاميرا هاتفك فيبدأ تنزيل ملف APK مباشرة من صفحة الإصدارات، بلا وسيط.
                   لفتح هذه الصفحة نفسها على الجوال، استخدم الرابط المطبوع في تذييلها.
                 </p>
               </div>
@@ -231,7 +276,7 @@ export function AppDownloadPage() {
             <LegalSectionBar index={5} title="نسخة iPhone وiPad" id="app-ios" />
             <LegalCell>
               <p className="lg-p">
-                نسخة <bdi dir="ltr">iOS</bdi> قيد الاستعدارات — سنبّلغك عند توفرها. تطبيق أندرويد
+                نسخة <bdi dir="ltr">iOS</bdi> قيد الاستعدارات وسنبّلغك عند توفرها. تطبيق أندرويد
                 متاح الآن للتنزيل المباشر، وكل حسابك وبياناتك واحد في النسختين.
               </p>
             </LegalCell>
@@ -241,20 +286,20 @@ export function AppDownloadPage() {
             <LegalSectionBar index={6} title="كيف أحدّث التطبيق؟" id="app-updates" />
             <LegalCell>
               <p className="lg-p">
-                على أندرويد، نزّل النسخة الجديدة من هذه الصفحة وثبّتها فوق نسختك الحالية للاحتفاظ ببياناتك —
+                على أندرويد، نزّل النسخة الجديدة من هذه الصفحة وثبّتها فوق نسختك الحالية للاحتفاظ ببياناتك؛
                 الحجم والبصمة أعلاه يحدّثان مع كل نشر لهذه الصفحة.
               </p>
             </LegalCell>
           </section>
 
           <section aria-labelledby="app-min-version">
-            <LegalSectionBar index={7} title="الحد الأدنى للإصدار — قراءة حيّة" id="app-min-version" />
+            <LegalSectionBar index={7} title="الحد الأدنى للإصدار: قراءة حيّة" id="app-min-version" />
             <LegalCell>
               {statusState === 'loading' ? (
                 <p className="lg-p">جارٍ قراءة حالة الخادم…</p>
               ) : statusState === 'error' ? (
                 <p className="lg-p">
-                  تعذّر قراءة الحالة الآن — الخادم المجاني قد يكون نائمًا؛ حدّث الصفحة بعد لحظات.
+                  تعذّر قراءة الحالة الآن؛ الخادم المجاني قد يكون نائمًا، فحدّث الصفحة بعد لحظات.
                   كل حقائق الملف أعلاه صحيحة كما نُشرت مع هذه الصفحة.
                 </p>
               ) : (
@@ -263,12 +308,12 @@ export function AppDownloadPage() {
                     {status?.minAppVersion ? (
                       <>
                         الخادم يفرض الآن حدًا أدنى{' '}
-                        <span className="lg-mono" dir="ltr">{status.minAppVersion}</span> — إن كان
+                        <span className="lg-mono" dir="ltr">{status.minAppVersion}</span>؛ إن كان
                         تطبيقك أقدم يعيدك إلى هذه الصفحة حتى تُحدّث.
                       </>
                     ) : (
                       <>
-                        لا حدّ أدنى مفروض حاليًا — عند فرضه مستقبلًا تظهر قيمته هنا فورًا.
+                        لا حدّ أدنى مفروض حاليًا؛ عند فرضه مستقبلًا تظهر قيمته هنا فورًا.
                       </>
                     )}
                   </p>
@@ -290,7 +335,7 @@ export function AppDownloadPage() {
             <LegalSectionBar index={8} title="المتطلبات والدعم" id="app-requirements" />
             <LegalCell>
               <p className="lg-p">
-                أندرويد <bdi className="lg-mono" dir="ltr">8.0+</bdi> و<bdi className="lg-mono" dir="ltr">iOS 15+</bdi> — عربية بالكامل، بالوضعين الفاتح والداكن. للبلاغ عن
+                أندرويد <bdi className="lg-mono" dir="ltr">8.0+</bdi> و<bdi className="lg-mono" dir="ltr">iOS 15+</bdi>، عربية بالكامل بالوضعين الفاتح والداكن. للبلاغ عن
                 مشكلة: <Link to="/contact" className="lg-link">قناة التواصل</Link>.
               </p>
             </LegalCell>
@@ -299,7 +344,9 @@ export function AppDownloadPage() {
         <footer className="lg-colophon">
           <p className="lg-colophon-line">منصّة مستقلّة · بيانات العرض اصطناعية بالكامل</p>
           <p className="lg-colophon-stamp">
-            آخر تحديث: <span className="lg-mono" dir="ltr">2026-11-11</span>
+            {/* r405 · W5 — the real build stamp (generated with the
+                release facts), not a hardcoded date that goes stale. */}
+            آخر تحديث: <span className="lg-mono" dir="ltr">{APK_RELEASE_META.generatedAt.slice(0, 10)}</span>
           </p>
         </footer>
       </div>

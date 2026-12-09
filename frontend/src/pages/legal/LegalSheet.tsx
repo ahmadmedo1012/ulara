@@ -41,6 +41,18 @@ function setMeta(selector: string, attr: string, value: string): string | null {
   return previous;
 }
 
+/* r405 · W5 — the six family share cards (scripts/art/build-og-family.mjs)
+ * exist on every deploy but no route ever pointed at them; this seat
+ * wires the family card per page so a shared link shows the page it
+ * is, not the global card. Same set/restore contract as the rest. */
+const OG_FAMILY_IMAGE: Record<string, string> = {
+  legal: '/og/ulara-og-legal-1200x630.png',
+  product: '/og/ulara-og-product-1200x630.png',
+  campus: '/og/ulara-og-campus-1200x630.png',
+  auth: '/og/ulara-og-auth-1200x630.png',
+  colleges: '/og/ulara-og-colleges-1200x630.png',
+};
+
 export function useLegalMeta(opts: {
   /** The page's Arabic title (the tab context, usePageTitle's contract). */
   title: string;
@@ -48,8 +60,11 @@ export function useLegalMeta(opts: {
   path: string;
   /** The honest one-line description (its own words, never the landing's). */
   description: string;
+  /** r405 · W5 — the family share card (legal/product/campus/auth/colleges);
+   * the global card stays when omitted. */
+  ogImage?: keyof typeof OG_FAMILY_IMAGE;
 }): void {
-  const { title, path, description } = opts;
+  const { title, path, description, ogImage } = opts;
   usePageTitle(title);
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
@@ -58,6 +73,9 @@ export function useLegalMeta(opts: {
     const prevCanonical = setMeta('link[rel="canonical"]', 'href', canonical);
     const prevOgTitle = setMeta('meta[property="og:title"]', 'content', title);
     const prevOgUrl = setMeta('meta[property="og:url"]', 'content', canonical);
+    const prevOgImage = ogImage
+      ? setMeta('meta[property="og:image"]', 'content', `${CANONICAL_BASE}${OG_FAMILY_IMAGE[ogImage]}`)
+      : null;
     return () => {
       if (typeof document === 'undefined') return;
       if (prevDescription !== null) {
@@ -72,8 +90,11 @@ export function useLegalMeta(opts: {
       if (prevOgUrl !== null) {
         setMeta('meta[property="og:url"]', 'content', prevOgUrl);
       }
+      if (prevOgImage !== null) {
+        setMeta('meta[property="og:image"]', 'content', prevOgImage);
+      }
     };
-  }, [title, path, description]);
+  }, [title, path, description, ogImage]);
 }
 
 /* ═══ The shell ══════════════════════════════════════════════════════ */

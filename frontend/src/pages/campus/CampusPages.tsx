@@ -30,6 +30,7 @@ export function CampusLifePage() {
   useLegalMeta({
     title: 'بيئة العمل الرقمية',
     path: '/campus',
+    ogImage: 'campus',
     description:
       'واجهات المنصّة نفسها مرسومة حيّة من مكوّناتها، وبيئة كل مؤسسة تُبنى من بياناتها بعد انضمامها.',
   });

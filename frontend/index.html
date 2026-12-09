@@ -19,7 +19,13 @@
          applies with the parsed HTML). CSP allows inline styles
          (style-src 'unsafe-inline'). -->
     <style>html{min-height:100%}</style>
+    <!-- r405 · W5 (ember-public): the SVG stays first (modern browsers);
+         the ICO carries 16/32/48 PNG cells for the browsers and legacy
+         contexts that never read SVG favicons (same single source:
+         favicon.ico is rendered from favicon.svg by
+         scripts/brand/build-favicon-ico.mjs). -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" sizes="16x16 32x32 48x48" href="/favicon.ico" />
     <!-- R320 §D (PAGES-GAP P2-8): the web-app identity — the manifest
          (أُلارا · ar · rtl · standalone · the cream ground #FBF6EC, r371)
          with the maskable PNG icons rendered from the one brand mark, and
