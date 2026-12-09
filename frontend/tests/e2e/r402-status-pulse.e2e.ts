@@ -9,11 +9,14 @@
  *                 `ulara-pulse-ring`;
  *   · DEGRADED  → both layers are FROZEN (`animation-name: none`) — a
  *                 failure must never fake life;
- *   · RM        → both layers are silent under prefers-reduced-motion.
+ *   · RM        → both layers are silent under prefers-reduced-motion;
+ *   · PENDING   → both layers are FROZEN while the page's data is still in
+ *                 flight, and the settled live band RESUMES them.
  *
- * Pending is the third terminal state; its DOM/CSS contract is pinned in the
- * unit belt because the hermetic transport has no per-route delay, and a
- * timing race in the browser would be a flaky assertion, not a proof.
+ * Pending is deterministic, not timed: the spec holds /owner/stats behind a
+ * gate it releases itself (a page-level route that awaits the test), so the
+ * pending frame cannot slip between the assertion and the read. No sleeps,
+ * no retries, no timing margin.
  */
 import { test, expect } from './fixtures/e2e';
 
@@ -66,6 +69,40 @@ test.describe('r402 · a failed status freezes the pulse', () => {
     const layers = await readLayers(page);
     expect(layers.dot.name).toBe('none');
     expect(layers.ring.name).toBe('none');
+  });
+});
+
+test.describe('r402 · a pending status holds the pulse still', () => {
+  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 } });
+
+  test('pending freezes both layers; the settled band resumes them', async ({ page }) => {
+    /* The gate: the page's stats call waits until THIS test releases it, so
+       the pending band cannot resolve under the assertion. page.route runs
+       before the context's mock transport; fallback() hands the request to
+       it once released. */
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    await page.route('**/*owner/stats*', async (route) => {
+      await gate;
+      await route.fallback();
+    });
+
+    await page.goto('/owner/dashboard');
+    const pendingBand = page.locator('.owner-live-status.is-pending').first();
+    await expect(pendingBand).toBeVisible({ timeout: 30_000 });
+
+    const pendingLayers = await readLayers(page);
+    expect(pendingLayers.dot.name).toBe('none');
+    expect(pendingLayers.ring.name).toBe('none');
+
+    /* release the transport; the band must settle into its live state */
+    release();
+    await expect(page.locator('.owner-live-status.is-pending')).toHaveCount(0, { timeout: 30_000 });
+
+    const settled = await readLayers(page);
+    expect(settled.dot.name).toBe('ulara-heartbeat');
+    expect(settled.ring.name).toBe('ulara-pulse-ring');
+    expect(settled.dot.state).toBe('running');
   });
 });
 

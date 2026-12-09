@@ -128,10 +128,10 @@
   transform-box: view-box;
   transform-origin: center;
 }
-.w2-auth-panel-art[data-life-on='true'] [data-life-depth='far'] {
-  animation: w2-auth-drift-far var(--life-ambient-drift) var(--w-ease-in-out) infinite alternate;
-  animation-delay: -7s;
-}
+/* r402 ambient-budget round: the FAR phase is retired — the farthest, least
+   perceptible depth layer — so the panel's ONE ambient group declares two
+   phases (mid 14s / near) instead of three. The far layer keeps its static
+   composition and its place in the depth stack. */
 .w2-auth-panel-art[data-life-on='true'] [data-life-depth='mid'] {
   animation: w2-auth-drift-mid var(--life-ambient-drift) var(--w-ease-in-out) infinite alternate;
   animation-delay: -3s;
@@ -139,10 +139,6 @@
 .w2-auth-panel-art[data-life-on='true'] [data-life-depth='near'] {
   animation: w2-auth-drift-near var(--life-ambient-drift) var(--w-ease-in-out) infinite alternate;
   animation-delay: -11s;
-}
-@keyframes w2-auth-drift-far {
-  from { transform: translate(0, 0) rotate(0deg); }
-  to { transform: translate(calc(var(--life-ambient-amplitude) * 0.4), calc(var(--life-ambient-amplitude) * -0.3)) rotate(0.8deg); }
 }
 @keyframes w2-auth-drift-mid {
   from { transform: translate(0, 0) rotate(0deg); }

@@ -151,12 +151,13 @@ motion renders no animation at all).
 
 ## Recorded debt (measured, not hidden)
 
-- **`check-life` census** — named ambient loops per sheet: landing/life.css 8,
-  illustrations.css 7, owner.css 4, auth/world-auth.css 3, landing/r369.css 2,
-  icons.css 2, components.css 1, polish.css 1, student/map-live.css 1. The
-  per-viewport cap (2) is a doctrine rule the gate reports; owner.css's four
-  loops are the documented first retirement candidates (back-office = response
-  tier only).
+- **`check-life` census** — now: landing/life.css **2**, auth/world-auth.css
+  **2**, illustrations.css 4, student/map-live.css 1; owner.css is **absent**
+  (its pulse is signal, not ambience — see the classifier section). Both
+  landing/life.css and auth/world-auth.css are at the cap; the full retirement
+  record is the section below. illustrations.css keeps 4 named loops because
+  the doctrine gives illustrations "1–3 ambient parts per scene" and those
+  four belong to four different scenes — they are per-scene, not per-viewport.
 - **The remaining 40 raw hex literals were audited, not skipped.** Every one
   is an intentional, documented seat carrying a `color-gate: allow` reason:
   the print contract (`legal.css`: pure white paper / black ink — print must
@@ -177,3 +178,41 @@ motion renders no animation at all).
   environment (software raster); both lanes recorded that honestly.
 - **Vercel previews for `life/*` branches were never created** (the Git
   integration's branch scope); local verification stood in.
+
+## Ambient budget closed (r402 follow-up)
+
+The documented cap is **2 ambient groups per viewport**; the census reports
+**named ambient loops per sheet**. Both sheets that were over it are now at
+the cap, and every retirement followed the doctrine's own priority —
+state-communicating first, brand-defining second, decoration last. Nothing was
+renamed to hide a loop and no threshold moved.
+
+| Seat | Before | After | Why it went / stayed |
+|---|---|---|---|
+| `landing/life.css` hero art, `far` phase | drift 26s | retired | least perceptible layer (farthest, smallest amplitude). Brand-defining drift **stays** on the mid (19s) and near (14s) phases, still desynced; ALL three layers keep pointer parallax and their static composition |
+| `landing/life.css` hero eyebrow dot | `w2-breathe` 7s | retired | decoration: no state, no depth. The dot keeps its amber mark seat (`10px` + soft ring) and reads still |
+| `landing/life.css` product-window exam timer | `w2-breathe` 7s | retired | the exam screen states "live session" in words and a running countdown; the breathe only decorated that state. The window keeps ONE loop (the lecture play bar) |
+| `landing/life.css` motion exhibit blob + arc | breathe 7s + drift 14s | retired | the exhibit demonstrates **springs**, which still run live on its buttons; the ambient ring now holds its resting frame and the spec line beside it was rewritten to say so (it used to claim the ring loops) |
+| `landing/life.css` `/plates` divider arc | `w2-ill-breathe` 7s | retired | the divider already draws once on the gate and then holds; the dot field's pointer mask is the plates page's living pattern |
+| `auth/world-auth.css` panel art, `far` phase | drift 14s | retired | same rule as the hero: the farthest, least perceptible layer. Mid + near still drift in depth — the auth surface's ONE ambient group |
+
+Reduced motion is untouched: the RM blocks that named the retired seats were
+tightened (dead selectors removed), and every remaining loop still resolves to
+`animation: none` under `prefers-reduced-motion` — the `check-life` RM-twin
+rule and the global motion belt both still hold.
+
+**Pending pulse, in the browser.** The unit belt pinned pending only because
+the hermetic transport answered instantly. `tests/e2e/r402-status-pulse.e2e.ts`
+now holds `/owner/stats` behind a page-level route that the TEST releases, so
+the pending frame cannot resolve between the assertion and the read: pending
+freezes both layers (`animation-name: none` on the dot and its `::after` ring),
+then the settled band resumes `ulara-heartbeat` + `ulara-pulse-ring` running.
+No sleeps, no retries, no timing margin.
+
+**Stale pins.** `tests/e2e/guest-landing.e2e.ts` still measured the retired
+andrew landing (`h1.w369-h1`, `.w369-footer`) and was in fact failing on its
+first test. It now reads what `/` really ships: the world hero
+(`aria-label` «جامعتك كلّها في مسارٍ واحد.» over two kinetic lines), the header
+wordmark + «ابدأ» door, the hero lede, and the world footer's real copy —
+«منصّة أكاديمية متكاملة، عربية أولًا», the «بيانات تجريبية لبيئة العرض»
+disclosure, the «المنصّة» column's «المزايا» link, and «جميع الحقوق محفوظة».

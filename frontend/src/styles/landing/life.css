@@ -34,11 +34,11 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* the eyebrow dot is the system's quiet pulse — one of the hero's two
-   ambient groups (the art drift is the other) */
-.w2-root .w2-eyebrow-dot {
-  animation: w2-breathe var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
-}
+/* r402 ambient-budget round: the eyebrow dot's breathe loop is RETIRED.
+   It carried no state and no depth — a decorative pulse competing with the
+   hero's brand-defining depth drift for the same viewport's two-loop budget.
+   The dot keeps its amber seat and reads as the eyebrow's mark, still.
+   (Doctrine order: state-communicating > brand-defining > decorative.) */
 
 /* ── 1 · hero art: depth layers, drift phases, pointer parallax ───── */
 
@@ -47,9 +47,12 @@
   --par-y: 0;
 }
 .w2-hero-art {
-  /* the drift band 9s–26s (contract §ambient), one phase per layer —
-     never in sync (definition site of the loop lengths) */
-  --drift-far: 26s;
+  /* the drift band 9s–26s (contract §ambient), one phase per moving layer —
+     never in sync (definition site of the loop lengths). r402: the FAR phase
+     is retired — it was the least perceptible layer (smallest amplitude,
+     farthest from the statement) — so the hero's one ambient group declares
+     two phases instead of three. The far layer keeps its pointer parallax
+     and its static composition. */
   --drift-mid: 19s;
   --drift-near: 14s;
 }
@@ -67,10 +70,6 @@
 
 /* drift starts only when the art is 60% visible, pauses offscreen,
    hidden tab, or reduced motion (gate sets data-life-on) */
-.w2-hero-art[data-life-on='true'] [data-life-depth='far'] {
-  animation: w2-drift-far var(--drift-far) var(--w-ease-in-out) infinite alternate;
-  animation-delay: -7s;
-}
 .w2-hero-art[data-life-on='true'] [data-life-depth='mid'] {
   animation: w2-drift-mid var(--drift-mid) var(--w-ease-in-out) infinite alternate;
   animation-delay: -3s;
@@ -80,10 +79,6 @@
   animation-delay: -11s;
 }
 
-@keyframes w2-drift-far {
-  from { transform: translate(0, 0) rotate(0deg); }
-  to { transform: translate(calc(var(--life-ambient-amplitude) * 0.4), calc(var(--life-ambient-amplitude) * -0.3)) rotate(0.8deg); }
-}
 @keyframes w2-drift-mid {
   from { transform: translate(0, 0) rotate(0deg); }
   to { transform: translate(calc(var(--life-ambient-amplitude) * -0.35), calc(var(--life-ambient-amplitude) * 0.4)) rotate(-1.1deg); }
@@ -195,13 +190,11 @@
   100% { transform: scaleX(1); }
 }
 
-/* exam: the timer breathes (state: a live session) */
-.w2-window[data-life-on='true'] .w2-timer {
-  animation: w2-breathe var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
-}
-@keyframes w2-breathe {
-  50% { transform: scale(1.03); }
-}
+/* exam: the timer's breathe loop is RETIRED (r402 ambient-budget round).
+   The exam screen still states "live session" in words and in the running
+   countdown value, which is the state the breathe was only decorating; the
+   timer now holds its static frame and the window keeps its ONE loop (the
+   lecture play bar). */
 
 /* grading: the pending grade ARRIVES — a small lively stamp (rare,
    small amplitude — the contract's lively budget) */
@@ -282,11 +275,10 @@
    itself — motion off means the finished composition, not a void. */
 @media (prefers-reduced-motion: reduce) {
   .w2-hero-w,
-  .w2-root .w2-eyebrow-dot,
   .w2-window-body > .w2-scr,
   .w2-hero-art [data-life-depth],
   .w2-hero-art[data-life-on='true'] [data-life-draw='ribbon'],
-  .w2-window[data-life-on='true'] :is(.w2-ring-fill, .w2-progress i[data-life-demo='fill'], .w2-lecture-live::after, .w2-timer, .w2-chip[data-life-demo='publish'], .w2-toast),
+  .w2-window[data-life-on='true'] :is(.w2-ring-fill, .w2-progress i[data-life-demo='fill'], .w2-lecture-live::after, .w2-chip[data-life-demo='publish'], .w2-toast),
   .w2-journey-art[data-life-on='true'] [data-life-draw='ribbon'] {
     animation: none;
   }
@@ -368,12 +360,11 @@
   border-radius: 50%;
   background: var(--w-shape-ink);
 }
-.w2-motion-stage[data-life-on='true'] .w2-motion-blob {
-  animation: w2-breathe var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
-}
-.w2-motion-stage[data-life-on='true'] .w2-motion-arc {
-  animation: w2-ill-drift var(--life-ambient-drift) var(--w-ease-in-out) infinite;
-}
+/* r402 ambient-budget round: the exhibit's two sample loops (blob breathe,
+   arc drift) are RETIRED. The section demonstrates SPRINGS, which still run
+   live on their buttons; the ambient ring now holds its resting frame — the
+   static composition still shows the shapes the band describes, and the
+   spec line beside it names the tokens instead of claiming they loop. */
 .w2-motion-spec { color: var(--w2-ink-3); font-size: var(--w-fs-caption, 0.8125rem); }
 
 /* ── 6 · /app: the live student flow ──────────────────────────────── */
@@ -512,8 +503,6 @@
   }
   /* specificity-matched (not !important): each selector keeps its animating
      rule's compound shape, and this block sits later in the sheet */
-  .w2-motion-stage[data-life-on='true'] .w2-motion-blob,
-  .w2-motion-stage[data-life-on='true'] .w2-motion-arc,
   .w2-flow-phone[data-life-on='true'] .w2-flow-screen[data-beat='course'],
   .w2-flow-phone[data-life-on='true'] .w2-flow-toast,
   .w2-flow-phone[data-life-on='true'] .w2-flow-progress i {
@@ -583,9 +572,9 @@
 .w2-gallery-block[data-life-on='true'] .w2-lp-divider svg path[data-life-draw] {
   animation: w2-draw-in var(--life-shared-dur) var(--life-spring-gentle) both;
 }
-.w2-gallery-block[data-life-on='true'] .w2-lp-arc {
-  animation: w2-ill-breathe var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
-}
+/* r402 ambient-budget round: the divider arc's breathe is RETIRED — the
+   divider already draws once on the gate (the one-shot above) and then
+   holds; the dot field's pointer mask is the plates page's living pattern. */
 
 /* the seamless ground */
 .w2-lp-ground { display: grid; }
