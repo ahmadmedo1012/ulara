@@ -1705,7 +1705,7 @@ export function SocialPage() {
                 {createPost.isError && (
                   <div className="social-compose-error" role="alert">
                     <Icon icon={AlertTriangle} size={16} aria-hidden />
-                    <span>تعذّر نشر المنشور — نصّك ما زال محفوظاً بالأعلى.</span>
+                    <span>تعذّر نشر المنشور. نصّك ما زال محفوظاً بالأعلى.</span>
                     <button type="button" className="btn ghost sm" onClick={publish}>
                       إعادة المحاولة
                     </button>
@@ -1724,6 +1724,10 @@ export function SocialPage() {
                     type="submit"
                     className="btn primary sm"
                     disabled={!draft.trim() || createPost.isPending}
+                    /* r405 W6: the empty-draft state explains itself
+                       (the click law's disabled-with-reason seat). */
+                    aria-disabled={!draft.trim() || undefined}
+                    title={!draft.trim() ? 'اكتب نصّ المنشور أولاً' : undefined}
                   >
                     {createPost.isPending ? 'جارٍ النشر…' : 'نشر'}
                   </button>
