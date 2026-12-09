@@ -282,13 +282,27 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
       inputRef.current?.blur();
       return;
     }
+    /* r410 (ARIA combobox pattern): Tab dismisses the open listbox — it
+       used to stay open under the tab path (only outside-click closed
+       it); the palette twin is owned by its focus trap. */
+    if (e.key === 'Tab') {
+      if (showDropdown) setOpen(false);
+      return;
+    }
     if (!flatOptions.length) return;
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      setActiveIdx((i) => (i + 1) % flatOptions.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActiveIdx((i) => (i - 1 + flatOptions.length) % flatOptions.length);
+      const len = flatOptions.length;
+      const next = e.key === 'ArrowDown' ? (activeIdx + 1) % len : (activeIdx - 1 + len) % len;
+      setActiveIdx(next);
+      /* r410: the active row scrolls into view — the pill clipped every
+         row past the fold (overflow was hidden; the palette twin always
+         scrolled), so aria-activedescendant pointed at invisible rows. */
+      requestAnimationFrame(() => {
+        document
+          .getElementById(`${listboxId}-opt-${next}`)
+          ?.scrollIntoView({ block: 'nearest' });
+      });
     } else if (e.key === 'Enter' && flatOptions[activeIdx]) {
       e.preventDefault();
       const opt = flatOptions[activeIdx]!;

@@ -304,7 +304,12 @@ export function Topbar({ scrolled = false, onOpenCommandPalette, title }: Topbar
     null;
 
   return (
-    <header className={`topbar${scrolled ? ' scrolled' : ''}`}>
+    /* r410: explicit role="banner" — the topbar renders INSIDE <main>
+    (it must stay sticky inside the .content scroll container, so moving
+    it out would break the sticky scoping), which strips the implicit
+    banner landmark from every authenticated page. The explicit role
+    restores the landmark for SR users without touching layout. */
+    <header role="banner" className={`topbar${scrolled ? ' scrolled' : ''}`}>
       <button
         type="button"
         className="topbar-mobile-toggle"

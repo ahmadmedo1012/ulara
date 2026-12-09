@@ -25,9 +25,13 @@ export function useMobileMenu() {
     burgerRef.current?.focus();
   }, [toggle]);
   useEffect(() => {
+    // r410 (WCAG 2.4.3/3.2.1): the listener is registered ONLY while the
+    // menu is open — it used to fire on every page, yanking focus to the
+    // burger whenever the user pressed Escape in any form field.
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [close]);
+  }, [open, close]);
   return { open, mounted, toggle, burgerRef, state: open ? 'open' : 'closing' } as const;
 }

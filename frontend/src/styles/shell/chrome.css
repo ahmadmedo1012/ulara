@@ -329,7 +329,11 @@
 @media (hover: hover) and (pointer: fine) {
   .has-shell .btn.accent:hover,
   .has-shell .btn.primary:hover {
-    transform: translateX(-0.1875rem);
+    /* r410: direction-aware — the raw -0.1875rem moved LEFT in both
+       directions (backward under [dir=ltr], a supported state); the
+       house form (layout.css's icon nudge) multiplies --motion-direction
+       (1 LTR / -1 RTL) so the nudge mirrors with the reading flow. */
+    transform: translateX(calc(var(--motion-direction) * -0.1875rem));
     border-block-end-color: var(--accent-strong);
   }
   /* r369 slice 05 (evidence press-cdp): a held press is ALWAYS also a

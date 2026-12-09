@@ -1903,7 +1903,13 @@ const FOOTER_COLS = [
     links: [
       { to: ROUTES.capabilities, label: 'القدرات' },
       { to: ROUTES.colleges, label: 'الكليات' },
-      { to: ROUTES.community, label: 'المجتمع' },
+      /* r410: «المجتمع» RETIRES from the PUBLIC footer — /community sits
+         behind ProtectedRoute allow=['STUDENT'] and is NOT in App.tsx's
+         documented guest-bounce list (/vision, /document, /competitions):
+         every guest click bounced to login with no rationale. The
+         community is an authed product surface; the login CTA carries
+         guests to it. /competitions stays (documented intentional
+         bounce). */
       { to: ROUTES.competitions, label: 'المسابقات' },
     ],
   },
@@ -1913,7 +1919,7 @@ const FOOTER_COLS = [
       { to: '/help', label: 'مركز المساعدة' },
       { to: '/contact', label: 'اتصل بنا' },
       { to: '/about', label: 'عن أُلارا' },
-      { to: '/app-download', label: 'حمّل التطبيق' },
+      { to: '/app', label: 'حمّل التطبيق' },
     ],
   },
 ];
@@ -1971,7 +1977,7 @@ export function Footer({ year }: { year: number }) {
       {/* FooterUI channels: the plan's app + contact doors inside jittered
           Perlin plates that flash crimson on hover/focus. */}
       <nav className="w369-footer-tiles" aria-label="قنوات التواصل والتطبيق">
-        <Link to="/app-download" className="w369-footer-tile">
+        <Link to="/app" className="w369-footer-tile">
           <PerlinBorder seed={21} />
           <span>التطبيق</span>
         </Link>

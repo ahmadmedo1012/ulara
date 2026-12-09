@@ -90,10 +90,14 @@
 .has-shell .sidebar .sidebar-tour-trigger {
   color: color-mix(in srgb, var(--w-paper) 72%, var(--w-ink));
 }
-.has-shell .sidebar .sidebar-collapse-btn:hover,
-.has-shell .sidebar .sidebar-tour-trigger:hover {
-  background: color-mix(in srgb, var(--w-paper) 12%, transparent);
-  color: var(--w-paper);
+@media (hover: hover) and (pointer: fine) {
+  /* r410: hover washes are fine-pointer-only (R319) — on touch these
+     stuck after every tap; the wash's :active twin stays for everyone. */
+  .has-shell .sidebar .sidebar-collapse-btn:hover,
+  .has-shell .sidebar .sidebar-tour-trigger:hover {
+    background: color-mix(in srgb, var(--w-paper) 12%, transparent);
+    color: var(--w-paper);
+  }
 }
 .has-shell .sidebar .sidebar-role-code {
   color: color-mix(in srgb, var(--w-paper) 72%, var(--w-ink));
@@ -225,8 +229,18 @@
   background: color-mix(in srgb, var(--w-paper) 18%, transparent);
   color: var(--w-paper);
 }
-/* retire the legacy square tick on every row — one marker only */
+/* retire the legacy square tick on every row — one marker only.
+   r410: the kill now carries MATCHING specificity — the bare ::before form
+   (0,2,1) lost the cascade war to r397-identity.css's re-assertions
+   (0,3,1: .on + [aria-current] on the rail, .active/[aria-current] on the
+   dock), so the active row painted the amber travelling pill AND the
+   legacy crimson tick — two markers, two colours, against the one-marker
+   law. Same-seat kills, later unlayered sheet (r404 imports LAST). */
 .has-shell .nav-item::before { content: none; }
+.has-shell .nav-item.on::before,
+.has-shell .nav-item[aria-current='page']::before,
+.has-shell .bottom-nav-item[aria-current='page']::before,
+.has-shell .bottom-nav-item.active::before { content: none; }
 /* the badge pops in on the lively spring */
 .has-shell .nav-badge {
   animation: r404-badge-in var(--life-spring-lively-dur)
@@ -332,9 +346,12 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   color: var(--w-ink-2);
   transition: background-color var(--r404-t-fast) var(--w-ease-out), color var(--r404-t-fast) var(--w-ease-out);
 }
-.r404-crumb-home:hover {
-  background: color-mix(in srgb, var(--w-amber) 12%, transparent);
-  color: var(--w-amber-text);
+@media (hover: hover) and (pointer: fine) {
+  /* r410: fine-pointer-only (R319) — the wash stuck on touch after tap */
+  .r404-crumb-home:hover {
+    background: color-mix(in srgb, var(--w-amber) 12%, transparent);
+    color: var(--w-amber-text);
+  }
 }
 .r404-crumb-sep {
   color: var(--w-ink-3);
@@ -379,9 +396,12 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
     color var(--r404-t-fast) var(--w-ease-out),
     transform var(--r404-t-fast) var(--life-spring-snappy);
 }
-.r404-topbtn:hover {
-  background: color-mix(in srgb, var(--w-amber) 12%, transparent);
-  color: var(--w-amber-text);
+@media (hover: hover) and (pointer: fine) {
+  /* r410: fine-pointer-only (R319) — the wash stuck on touch after tap */
+  .r404-topbtn:hover {
+    background: color-mix(in srgb, var(--w-amber) 12%, transparent);
+    color: var(--w-amber-text);
+  }
 }
 .r404-topbtn:active { transform: translateY(var(--w-press-travel, 1px)); }
 .r404-topbtn[aria-pressed='true'] {
@@ -428,9 +448,12 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   .has-shell .topbar .r404-topbtn {
     color: color-mix(in srgb, var(--w-paper) 78%, var(--w-ink));
   }
-  .has-shell .topbar .r404-topbtn:hover {
-    background: color-mix(in srgb, var(--w-paper) 12%, transparent);
-    color: var(--w-paper);
+  @media (hover: hover) and (pointer: fine) {
+    /* r410: fine-pointer-only (R319) — this band is the touch band */
+    .has-shell .topbar .r404-topbtn:hover {
+      background: color-mix(in srgb, var(--w-paper) 12%, transparent);
+      color: var(--w-paper);
+    }
   }
   /* the dock joins the frame — its ground rules ride AFTER §11's
      paper dock (same specificity, later wins), so they live in §11b
@@ -557,8 +580,14 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   }
 }
 
-/* ── §12 · DENSITY — the compact register (tables drink it in W4) ── */
-html[data-density='compact'] .has-shell .nav-item { min-block-size: 38px; }
+/* ── §12 · DENSITY — the compact register (tables drink it in W4) ──
+   r410: the 38px row shrink is FINE-POINTER-ONLY — unlayered it beat the
+   (hover:none) 44px floor (layout.css) on every touch device, incl. iPad
+   landscape ≥921px: a compact-density user got 38px targets on the whole
+   rail, under the platform's own documented --w-touch floor (WCAG 2.5.8). */
+@media (hover: hover) and (pointer: fine) {
+  html[data-density='compact'] .has-shell .nav-item { min-block-size: 38px; }
+}
 html[data-density='compact'] .has-shell .card {
   padding: var(--w-s2);
 }

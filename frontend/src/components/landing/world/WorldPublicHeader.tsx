@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../lib/routes';
 import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
+import { useFocusTrap } from '../../overlays/useFocusTrap';
 
 export const PUBLIC_SECTIONS = [
   { id: 'product', label: 'المنصّة' },
@@ -27,6 +28,18 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
   const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
   const pendingSectionRef = useRef<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  /* r410 (WCAG 2.4.3): the sheet declares aria-modal="true" but nothing
+     contained Tab — keyboard users tabbed behind the 32%-ink scrim to
+     content they could not see. Every authed modal in the app mounts this
+     same primitive; the public menu now speaks it too. */
+  useFocusTrap({
+    open: menuOpen,
+    containerRef: menuRef,
+    closeOnEscape: true,
+    onClose: () => setMenuOpen(false),
+    overlayKind: 'w2-menu',
+  });
 
   /* one rAF-gated scroll read: progress hairline + scrolled state */
   useEffect(() => {
@@ -134,6 +147,7 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
           role="dialog"
           aria-modal="true"
           aria-label="قائمة الأقسام"
+          ref={menuRef}
           onClick={(e) => { if (e.target === e.currentTarget) setMenuOpen(false); }}
         >
           <div className="w2-menu-panel">

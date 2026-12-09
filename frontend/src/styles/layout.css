@@ -990,7 +990,11 @@
     padding: var(--sp-2);
     border: 1px solid var(--rule);
     border-radius: var(--r-xs);
-    overflow: hidden;
+    /* r410: the results list SCROLLS — overflow:hidden rendered every row
+       past ~8 unreachable (aria-activedescendant pointed at invisible
+       rows); the palette twin (.cmd-list) always scrolled. */
+    overflow-x: hidden;
+    overflow-y: auto;
     /* Override any generic popover animation; this one's bespoke */
     animation: ulara-search-pop var(--motion-duration-medium) var(--ease-spring-soft) both;
     transform-origin: top center;

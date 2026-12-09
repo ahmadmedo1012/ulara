@@ -206,10 +206,11 @@
   }
   /* chrome.css §10's two-channel CTA hover (translateX + accent-strong
      border) stays the ONE sanctioned hover motion — re-asserted after
-     this sheet's blunt transform:none so the CTA keeps its nudge. */
+     this sheet's blunt transform:none so the CTA keeps its nudge.
+     r410: direction-aware (chrome.css §10 carries the same fix). */
   .has-shell .btn.accent:hover:not(:disabled):not([aria-disabled='true']),
   .has-shell .btn.primary:hover:not(:disabled):not([aria-disabled='true']) {
-    transform: translateX(-0.1875rem);
+    transform: translateX(calc(var(--motion-direction) * -0.1875rem));
   }
 }
 

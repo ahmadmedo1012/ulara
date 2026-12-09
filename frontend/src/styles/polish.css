@@ -908,6 +908,16 @@
      clearance relaxes to the safe-area rung. useKeyboardDockHide owns
      the class; restored instantly on keyboard close. */
   .has-keyboard-open .bottom-nav { transform: translateY(110%); }
+  /* r410: the hide-on-scroll dock FINALLY has a rule — useHideOnScroll
+     (BottomNav) has been toggling `.is-hidden` on scroll direction for
+     zero effect (no stylesheet ever defined it; base.css §499 even
+     admits it). The dock slides fully below the fold (safe-area
+     included) on the same compositor-only transform the keyboard rule
+     uses; the dock's own transition (polish.css §bottom-nav) animates
+     the return on the snappy spring. */
+  .bottom-nav.is-hidden {
+    transform: translateY(calc(100% + env(safe-area-inset-bottom, 0px)));
+  }
   /* the same selector the 64px clearance rule (below) owns — relaxed to
      the safe-area rung while the dock is away */
   /* the same .page selector the 64px clearance rule below owns — relaxed

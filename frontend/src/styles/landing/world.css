@@ -266,7 +266,10 @@ html:has(.w2-root) { font-size: 16px; }
   border-radius: var(--w-r-sm);
   transition: color var(--w-dur-fast) var(--w-ease-out), background-color var(--w-dur-fast) var(--w-ease-out);
 }
-.w2-header-link:hover { color: var(--w2-ink); background: var(--w2-ground-2); }
+@media (hover: hover) and (pointer: fine) {
+  /* r410: fine-pointer-only (R319) — the wash stuck after tap on phones */
+  .w2-header-link:hover { color: var(--w2-ink); background: var(--w2-ground-2); }
+}
 
 .w2-header-nav .w2-btn { min-block-size: 44px; padding-inline: var(--w-s5); }
 
@@ -344,7 +347,10 @@ html:has(.w2-root) { font-size: 16px; }
   border-radius: var(--w-r-md);
   transition: background-color var(--w-dur-fast) var(--w-ease-out);
 }
-.w2-menu-nav a:hover { background: var(--w2-ground-2); }
+@media (hover: hover) and (pointer: fine) {
+  /* r410: fine-pointer-only (R319) — the phone menu sheet is the touch band */
+  .w2-menu-nav a:hover { background: var(--w2-ground-2); }
+}
 .w2-menu-num {
   font-family: var(--w2-display);
   color: var(--w-amber-deep);

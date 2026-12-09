@@ -310,10 +310,12 @@ describe('r305 nav maps — BottomNav (destinations, «المزيد», drawer, a
         .getAllByRole('link')
         .map((l) => l.getAttribute('href'));
       expect(hrefs, role).toEqual(BOTTOM_NAV_BY_ROLE[role].slice(0, 4).map((i) => i.to));
-      expect(within(nav).getByRole('button', { name: 'المزيد — فتح القائمة الكاملة' })).toHaveAttribute(
-        'aria-haspopup',
-        'true',
-      );
+      /* r410: aria-haspopup is RETIRED from the «المزيد» trigger — the token
+         announced a *menu* while openSidebar opens the full nav DRAWER (a
+         <nav> sheet, not a menu); SRs announced a menu that never appeared.
+         The accessible label carries the relationship. */
+      const moreBtn = within(nav).getByRole('button', { name: 'المزيد — فتح القائمة الكاملة' });
+      expect(moreBtn).not.toHaveAttribute('aria-haspopup');
       unmount();
     }
   });

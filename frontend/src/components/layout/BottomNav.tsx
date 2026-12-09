@@ -188,12 +188,15 @@ export function BottomNav() {
           <span className="bottom-nav-label">{item.label}</span>
         </NavLink>
       ))}
+      {/* r410: aria-haspopup RETIRES — the token announces a *menu*, but
+          openSidebar opens the full nav DRAWER (a <nav> sheet, not a menu);
+          SRs announced a menu that never appeared. The label carries the
+          relationship. */}
       <button
         type="button"
         className="bottom-nav-item"
         onClick={openSidebar}
         aria-label="المزيد — فتح القائمة الكاملة"
-        aria-haspopup="true"
       >
         <span className="bottom-nav-icon">
           <Icon icon={MoreHorizontal} size={20} />
