@@ -9,7 +9,7 @@
 import { chromium } from '@playwright/test';
 
 const FIX = '../../../frontend/tests/e2e/fixtures';
-const { installMockApi } = await import(`${FIX}/mock-transport.ts`);
+const { installMockApi, seedSession } = await import(`${FIX}/mock-transport.ts`);
 const { FIXED_NOW_ISO } = await import(`${FIX}/api-fixtures.ts`);
 
 export { FIXED_NOW_ISO };
@@ -42,6 +42,10 @@ export async function bootGuest(browser, {
     } catch { /* storage denied */ }
   });
   await installMockApi(context, {});
+  /* the app's theme store defaults to LIGHT regardless of the UA's
+     color scheme — seed the persisted `ulara-theme` key for a real
+     dark capture (one-shot; a guest theme seed, no user). */
+  if (theme === 'dark') await seedSession(context, null, { theme: 'dark' });
   const page = await context.newPage();
   await page.clock.setFixedTime(FIXED_NOW_ISO);
   return { context, page };

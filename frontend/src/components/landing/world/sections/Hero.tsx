@@ -11,9 +11,9 @@
  * underline, and a count-up stat strip that paints its truthful, labelled
  * fixture values first.
  *
- * Contracts kept (r404/public/PLAN.md): 1×ROUTES.authRegister + 1×ROUTES.auth,
+ * Contracts kept (r404/public/PLAN.md + r405 W1): 1×ROUTES.authRegister + 1×ROUTES.auth,
  * h1.w2-hero-title aria-label, two .w2-hero-line, .w2-lede copy. The art is
- * aria-hidden; the demo cluster carries «نموذج توضيحي»; the trust row keeps
+ * aria-hidden; the demo cluster carries «نموذج توضيحي»; the stats row keeps
  * its «بيانات تجريبية» label. RM/coarse pointers get the finished still
  * composition — nothing is hidden without JS.
  */
@@ -25,12 +25,15 @@ import { countTo, reducedMotion, scrollProgress } from '../../../../lib/life/lif
 import { arDigits } from '../preview/preview-data';
 import { splitWords, useLifeGate, useParallax } from '../life/hooks';
 import '../../../../styles/r404/landing-hero.css';
+import '../../../../styles/r405/landing-hero.css';
 
 /* countTo streams raw floats into the formatter; round per frame so the
    strip never flashes long decimals (Arabic-Indic digits, tabular). */
 const arCount = (n: number) => arDigits(Math.round(n));
 
-const TITLE_LINES = ['جامعتك كلّها', 'في مسارٍ واحد.'] as const;
+/* r405 W1 — the headline says the thing: not a «مسار» of nothing, but
+   the account every member of the university actually has. */
+const TITLE_LINES = ['جامعتك كلّها', 'في حسابٍ واحد.'] as const;
 const STATS = [
   { to: 1042, label: 'طالبًا' },
   { to: 137, label: 'مدرّسًا' },
@@ -74,27 +77,19 @@ export default function Hero() {
           aria-hidden="true"
           style={{ overflow: 'visible' }}
         >
-          {/* far: ground disc, dotted orbit, the two rolling hills */}
+          {/* far: the ground disc + dotted orbit live on the VISUAL
+              side (r405 W1: they sat behind the copy column and the
+              orbit's lower arc crossed the CTA row); rolling hills */}
           <g data-depth="far">
-            <circle cx="1050" cy="430" r="330" fill="var(--w-shape-mint)" opacity="0.45" />
-            <circle cx="1050" cy="430" r="262" stroke="var(--w-ink)" strokeWidth="2.5" opacity="0.35" strokeDasharray="1 12" strokeLinecap="round" fill="none" />
+            <circle cx="430" cy="470" r="300" fill="var(--w-shape-mint)" opacity="0.45" />
+            <circle cx="430" cy="470" r="205" stroke="var(--w-ink)" strokeWidth="2.5" opacity="0.32" strokeDasharray="1 12" strokeLinecap="round" fill="none" />
             <path d="M-60 790 C 200 650, 430 830, 720 764 C 1000 702, 1250 838, 1520 748 L 1520 960 L -60 960 Z" fill="var(--w-shape-sky)" opacity="0.7" />
             <path d="M-80 856 C 260 766, 580 906, 920 836 C 1190 784, 1370 862, 1520 836 L 1520 990 L -80 990 Z" fill="var(--w-shape-peach)" opacity="0.75" />
           </g>
-          {/* mid: the giant sun arc, the ribbon river, the campus plates */}
+          {/* mid: the giant sun arc, the campus plates */}
           <g data-depth="mid">
             <path d="M440 96 A200 200 0 0 0 240 296 L 440 296 Z" fill="var(--w-shape-sun)" opacity="0.9" />
             <circle cx="474" cy="130" r="13" fill="var(--w-shape-ink)" />
-            <path
-              d="M110 470 c 62 0 62 -54 124 -54 s 62 54 124 54 62 -54 124 -54"
-              stroke="var(--w-shape-lilac)"
-              strokeWidth="16"
-              strokeLinecap="round"
-              fill="none"
-              pathLength={100}
-              data-life-draw="ribbon"
-              opacity="0.9"
-            />
             <rect x="318" y="568" width="238" height="58" rx="18" fill="var(--w-shape-lilac)" opacity="0.8" />
             <rect x="342" y="522" width="186" height="58" rx="18" fill="var(--w-shape-sky)" opacity="0.85" />
             <rect x="366" y="476" width="134" height="58" rx="18" fill="var(--w-shape-sun)" opacity="0.85" />
@@ -118,7 +113,7 @@ export default function Hero() {
         <div className="w2-hero-copy">
           <p className="w2-eyebrow" data-w2-reveal>
             <span className="w2-eyebrow-dot" aria-hidden="true" />
-            منصّة أكاديمية متكاملة · عربية أولًا
+            للجامعات ومؤسسات التعليم العالي
           </p>
           {/* the kinetic monumental headline: Jomhuria at display scale, word
               springs unchanged; line 2 draws its own amber underline. */}
@@ -146,38 +141,34 @@ export default function Hero() {
             ))}
           </h1>
           <p className="w2-lede" data-w2-reveal data-w2-delay="2">
-            أُلارا تجمع المقررات والجداول والاختبارات والنتائج في نظامٍ واحد هادئ —
-            من أول محاضرة إلى الشهادة. صُمّمت للجامعات العربية، بالعربية، ولأجلها.
+            المقررات والجداول والاختبارات والنتائج لجامعتك، في حساب واحد. الطالب يتابع درسه،
+            والأستاذ يصحّح ويتابع طلابه، والإدارة تتابع أرقام فصلها.
           </p>
           <div className="w2-hero-actions" data-w2-reveal data-w2-delay="3">
             <Link ref={magnet} to={ROUTES.authRegister} className="w2-btn w2-btn--accent w2-btn--lg">
-              ابدأ الآن
+              أنشئ حسابك
             </Link>
             <Link to={ROUTES.auth} className="w2-btn w2-btn--quiet w2-btn--lg">
               تسجيل الدخول
             </Link>
           </div>
-          <p className="w2-hero-trust" data-w2-reveal data-w2-delay="4">
-            <bdi dir="rtl">
-              <span
-                className="r4-num"
-                ref={(el) => { numRefs.current[0] = el; }}
-              >
-                {arDigits(STATS[0].to)}
-              </span>{' '}
-              {STATS[0].label} و
-              <span className="r4-num" ref={(el) => { numRefs.current[1] = el; }}>
-                {arDigits(STATS[1].to)}
-              </span>{' '}
-              {STATS[1].label} و
-              <span className="r4-num" ref={(el) => { numRefs.current[2] = el; }}>
-                {arDigits(STATS[2].to)}
-              </span>{' '}
-              {STATS[2].label} في بيئة العرض
-            </bdi>
-            <span className="w2-hero-sample">بيانات تجريبية</span>
-          </p>
         </div>
+      </div>
+
+      {/* r405 W1 — the stats band: the hero's closing hairline row. It
+          spans BOTH columns at the bottom of the composition (the copy
+          column no longer carries it), so the CTA zone breathes and the
+          fold lands on a designed edge. */}
+      <div className="w2-hero-stats" data-w2-reveal data-w2-delay="4">
+        {STATS.map((s, i) => (
+          <span className="w2-hero-stat" key={s.label}>
+            <b className="r4-num" ref={(el) => { numRefs.current[i] = el; }}>
+              {arDigits(s.to)}
+            </b>
+            <span className="w2-hero-stat-label">{s.label}</span>
+          </span>
+        ))}
+        <span className="w2-hero-sample">بيانات تجريبية من بيئة العرض</span>
       </div>
 
       {/* ── the floating product cards: a demo snapshot of real skins ── */}
@@ -200,7 +191,7 @@ export default function Hero() {
           </svg>
           <div className="r4-card-body">
             <b>مسار الإتقان</b>
-            <span>المحطة 12 من 20 محطة · <bdi>60٪</bdi></span>
+            <span><bdi>12</bdi> من <bdi>20</bdi> محطة · <bdi>60٪</bdi></span>
           </div>
         </div>
         <div className="r4-card r4-card--lecture" data-float="b">

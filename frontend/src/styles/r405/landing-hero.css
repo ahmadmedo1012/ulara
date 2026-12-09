@@ -1,0 +1,165 @@
+/* ════════════════════════════════════════════════════════════════════
+   r405 W1 — landing hero, the craft pass (ember-landing).
+   OWNED BY: sections/Hero.tsx (imported from the component module —
+   never from main.tsx). Everything here is an override scoped under
+   .w2-hero.r4-hero / .w2-hero-stats / .w2-header — the r404 sheets
+   stay untouched below this one.
+
+   What changed and why (the hostile-art-director pass):
+   · the headline gets AIR below the drawn underline (it kissed the
+     lede's first line) and a wider line box for Arabic descenders;
+   · the stats become a real strip — three cells on hairlines, the
+     demo disclosure riding the row's end quietly, instead of one
+     grey run-on sentence;
+   · the four floating cards stop being confetti and become ONE
+     cascade: a notification desk on the same visual track, sized
+     alike, staggered like papers on a board, the demo chip at its
+     base labelling the whole cluster;
+   · the scroll cue becomes a real target (44px, shrink-to-fit — it
+     used to span 1440px with its content at the edge, so its own
+     centre was empty and the hit-test missed);
+   · the phone hero re-stacks: the sky recedes to top/bottom bands
+     (no mid-depth shapes behind the copy), the two cards sit in a
+     tidy row under the stats, nothing covers the CTA row.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · headline air + underline clearance ─────────────────────── */
+.w2-hero.r4-hero .w2-hero-title {
+  line-height: 1.18;
+  margin-block-end: calc(var(--w-s7) + 4px);
+}
+.r4-underline {
+  bottom: -0.22em;
+  block-size: 0.11em;
+}
+
+/* ── 2 · the stats band: the hero's closing hairline edge ─────── */
+.w2-hero-stats {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 0;
+  /* r405 W1.2 — a full-bleed paper band on a top hairline: the fold
+     lands on a designed edge, the hills read BEHIND it, and the
+     numerals never fight a blob for contrast. The content keeps the
+     page's 1200px measure through the max() padding. */
+  margin-block: var(--w-s7) 0;
+  padding-inline: max(calc((100% - 1200px) / 2 + var(--w-s5)), var(--w-s5));
+  padding-block: var(--w-s4) calc(var(--w-s4) + 2px);
+  background: var(--w-paper);
+  border-block-start: 1px solid var(--w-line);
+}
+.w2-hero-stat {
+  display: grid;
+  gap: 1px;
+  padding-inline: var(--w-s5);
+  border-inline-start: 1px solid var(--w-line);
+}
+.w2-hero-stat:first-child {
+  padding-inline-start: 0;
+  border-inline-start: none;
+}
+.w2-hero-stat .r4-num {
+  /* Geist Mono carries no Arabic-Indic glyphs — the digits rendered
+     in a fallback mid-number (the «two values» read). The UI sans
+     has tabular Arabic-Indic digits. */
+  font-family: var(--font-sans);
+  font-size: 1.3em;
+  line-height: 1.15;
+}
+.w2-hero-stat-label {
+  color: var(--w2-ink-2);
+  font-size: var(--w-fs-caption, 0.8125rem);
+  line-height: var(--w-lh-caption);
+}
+.w2-hero-stats .w2-hero-sample {
+  align-self: center;
+  margin-inline-start: auto;
+  font-weight: 600;
+  color: var(--w2-ink, var(--w-ink));
+}
+
+/* ── 3 · the floating cards: one pinned-paper family ───────────── */
+.w2-hero.r4-hero .r4-card {
+  max-inline-size: 236px;
+  box-shadow: var(--w-shadow-1);
+  rotate: -1.1deg;
+}
+/* one PINNED-PAPER family: same tilt (a board leaned against the
+   sky), same size family, one shadow depth, one ink pin at each
+   card's crown; the demo chip labels the cluster at its base. */
+.w2-hero.r4-hero .r4-card::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -5px;
+  inset-inline-start: calc(50% - 5px);
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--w-ink);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--w-ink) 25%, transparent);
+}
+.w2-hero.r4-hero .r4-card--notif  { inset-inline-end: 8.5%;  top: 11%; }
+.w2-hero.r4-hero .r4-card--lecture{ inset-inline-end: 24%;   top: 29.5%; }
+.w2-hero.r4-hero .r4-card--ring   { inset-inline-end: 5.5%;  top: 48%; }
+.w2-hero.r4-hero .r4-card--sched  { inset-inline-end: 21%;   top: 67%; }
+.w2-hero.r4-hero .r4-demo-chip {
+  inset-inline-end: 9%;
+  bottom: 17%;
+}
+/* keep the cascade clear of the copy column on narrow desktops */
+@media (max-width: 1200px) {
+  .w2-hero.r4-hero .r4-card--notif  { inset-inline-end: 5%; top: 9%; }
+  .w2-hero.r4-hero .r4-card--lecture{ inset-inline-end: 26%; top: 28%; }
+  .w2-hero.r4-hero .r4-card--ring   { inset-inline-end: 3%; top: 47%; }
+  .w2-hero.r4-hero .r4-card--sched  { inset-inline-end: 19%; top: 66%; }
+  .w2-hero.r4-hero .r4-demo-chip { inset-inline-end: 6%; bottom: 15%; }
+}
+
+/* the drawn stroke stops short of the sentence period and sits
+   clear of the baseline descenders */
+.r4-underline {
+  inset-inline-start: 2%;
+  inset-inline-end: 16%;
+  inline-size: auto;
+  bottom: -0.26em;
+}
+
+/* ── 4 · the scroll cue: a real target ──────────────────────────── */
+.w2-hero.r4-hero .w2-hero-more {
+  inset-inline: 0;
+  translate: 0 0;
+  justify-content: center;
+  inline-size: max-content;
+  margin-inline: auto;
+  min-block-size: 44px;
+  padding-inline: var(--w-s4);
+}
+
+/* ── 5 · the phone: text first, sky as top+bottom bands ─────────── */
+@media (max-width: 720px) {
+  .w2-hero.r4-hero .r4-sky-svg g[data-depth='mid'],
+  .w2-hero.r4-hero .r4-sky-svg g[data-depth='near'] {
+    opacity: 0.35;
+  }
+  /* the band wraps its cells; the card cluster follows at a
+     comfortable distance — one demo surface, two honest labels */
+  .w2-hero.r4-hero .w2-hero-stats {
+    padding-inline: var(--w-s4);
+    margin-block-start: var(--w-s6);
+    justify-content: space-between;
+  }
+  .w2-hero.r4-hero .w2-hero-stat { padding-inline: 0; }
+  .w2-hero.r4-hero .w2-hero-stat + .w2-hero-stat { padding-inline-start: var(--w-s4); }
+  .w2-hero.r4-hero .w2-hero-stats .w2-hero-sample { margin-inline-start: 0; }
+  .w2-hero.r4-hero .r4-cards {
+    margin-block-start: var(--w-s6);
+    gap: var(--w-s3);
+  }
+  .w2-hero.r4-hero .r4-card { padding: 10px 12px; }
+}
+
+/* ── 6 · reduced motion: the still composition (r404 twin holds) ── */
+@media (prefers-reduced-motion: reduce) {
+  .w2-hero-more-arrow { animation: none; }
+}

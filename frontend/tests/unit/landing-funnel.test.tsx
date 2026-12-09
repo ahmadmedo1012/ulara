@@ -182,13 +182,13 @@ describe('landing funnel — rendered guest DOM (r164b → world/2)', () => {
     expect(primary?.getAttribute('href')).toBe('/auth/register');
   });
 
-  it('the hero primary carries the start promise: «ابدأ الآن» → /auth/register, quiet → /auth', async () => {
+  it('the hero primary carries the start promise: «أنشئ حسابك» → /auth/register, quiet → /auth', async () => {
     const { container } = await renderLandingFull();
     const actions = container.querySelector('.w2-hero-actions');
     expect(actions).not.toBeNull();
     const primary = actions?.querySelector<HTMLAnchorElement>('.w2-btn:not(.w2-btn--quiet)');
     const ghost = actions?.querySelector<HTMLAnchorElement>('.w2-btn--quiet');
-    expect(primary?.textContent).toContain('ابدأ الآن');
+    expect(primary?.textContent).toContain('أنشئ حسابك');
     expect(primary?.getAttribute('href')).toBe('/auth/register');
     expect(ghost?.textContent).toContain('تسجيل الدخول');
     expect(ghost?.getAttribute('href')).toBe('/auth');
