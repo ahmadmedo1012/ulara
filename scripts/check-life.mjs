@@ -70,7 +70,18 @@ for (const path of walk(SRC)) {
     // 1. named-ambient infinite loops outside the band (CSS only)
     if (ext === 'css' && !wholesale && /animation[^;]*infinite/.test(line)) {
       const dur = line.match(/(\d+(?:\.\d+)?)s/);
-      const isAmbient = AMBIENT_NAME.test(line);
+      // The rule is "whose NAME or SELECTOR speaks ambient" — so read the
+      // line with its var() references removed. Before this, the DURATION
+      // TOKEN did the talking: `animation: ulara-heartbeat
+      // var(--motion-duration-ambient)` matched on the string "ambient"
+      // inside the token name and the honest status pulses in owner.css
+      // were counted as ambient decoration (four false doctrine flags).
+      // A status pulse is signal, not ambience: it runs only while its
+      // state says "live", freezes on pending/degraded, and stops under
+      // reduced motion — all proven in
+      // frontend/tests/unit/r402-status-pulse.test.ts.
+      const sansVars = line.replace(/var\([^)]*\)/g, '');
+      const isAmbient = AMBIENT_NAME.test(sansVars);
       if (isAmbient) {
         ambientGroups.set(rel, (ambientGroups.get(rel) ?? 0) + 1);
         if (dur) {
