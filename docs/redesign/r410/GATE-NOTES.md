@@ -61,3 +61,18 @@ contract twins); commit the JSON with `r410` in the reason.
 - The tablet band (641–920) stacked-table twins for >6-col rosters:
   scroll wraps are present and focusable; column-priority hiding is the
   candidate enhancement.
+
+## Visual verification (post-wave)
+
+4 Playwright shots (landing 390 light/dark, auth 390, auth 1440) reviewed
+by the VLM fresh-eyes pass: landing light/dark PASS (the dark amber CTA
+now shows the dark on-amber ink — the wave-1 fix rendering live); auth
+390 PASS. The VLM flagged four auth-page claims (broken heading shaping,
+8px subtitles, clipped toggle, garbled glyphs) — the DOM forensic
+(`/scripts/r410-auth-forensic.cjs` pattern, scratch) DISPROVED all four:
+the heading renders Reem Kufi 600 38px (the preload re-pin working), every
+text seat is px-floored 15–16px, `hits: []` on the button/toggle overlap
+sweep, no non-Arabic glyphs exist in the source. Recorded here so the
+next reviewer does not re-chase them: **the VLM misread the geometric
+Kufi aesthetic as a shaping bug** — verify claims with computed styles
+before acting.
