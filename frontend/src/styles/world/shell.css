@@ -190,7 +190,7 @@
     transition: background-color var(--w-dur-fast) var(--w-ease-out);
   }
   .bottom-nav-label {
-    font-size: 0.6875rem;
+    font-size: var(--fs-xxs);  /* r410: the 13px Arabic app-ladder rung — the raw 0.6875rem was saved only by a later pages-layer re-seat (notifications.css); one layer reorder would have re-broken every phone nav label */
     font-weight: 600;
     line-height: 1.4;
     max-inline-size: 100%;

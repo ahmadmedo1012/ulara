@@ -483,8 +483,11 @@
     --type-display-weight:         var(--fw-black);        /* r369 — 800 (Baloo ships it) */
     /* 1.28 is the proven-safe Arabic display floor for Alexandria —
        tight enough for impact, open enough that diacritic stacks never
-       collide across wrapped lines (r192, measured). */
-    --type-display-line-height:    1.16;
+       collide across wrapped lines (r192, measured).
+       r410: the VALUE now matches the comment — 1.16 measured below the
+       documented floor (diacritics collided on wrapped display lines at
+       200% zoom); dark already shipped 1.30. Both themes unify on 1.28. */
+    --type-display-line-height:    1.28;
     --type-display-letter-spacing: var(--ls-normal);      /* 0 */
 
     /* Headline — page titles, section titles, modal headers.
@@ -873,10 +876,10 @@
      counterpart, never a cold inversion.
      ════════════════════════════════════════════════════════════════════ */
   [data-theme="dark"] {
-    /* One more leading step for light-on-dark display text (compensate
-       on all perceptual axes; tracking/weight are banned on Arabic
-       cursive, leading is the legal one). */
-    --type-display-line-height: 1.30;
+    /* r410: the dark extra leading step (1.30) unifies with light on the
+       documented 1.28 Arabic display floor — one value, both themes; the
+       light/dark leading inconsistency on wrapped display lines is gone. */
+    --type-display-line-height: 1.28;
 
     /* The charcoal night ramp (r305): the page ground IS the
        reference's charcoal #262019; surfaces sit one cool step up; the
@@ -1221,8 +1224,11 @@
     /* Display-weight honesty: the self-hosted IBM Plex Sans Arabic ships
        400/500/600/700 only (public/fonts/, verified) — the family has no
        true 800 anywhere. --fw-black resolves to the real 700 so the
-       token says what renders. Alexandria (display) ships 500/600/700. */
-    --fw-black: 800;
+       token says what renders. Alexandria (display) ships 500/600/700.
+       r410: the VALUE now matches the comment (800 never rendered —
+       font-synthesis:none + a 700 face made the browser synthesize or
+       clamp; 700 is what shipped). */
+    --fw-black: 700;
 
     /* no-JS elevation defaults: --elev-1..5 are defined under the
        :root[data-theme] blocks, so with JS disabled (data-theme never set)

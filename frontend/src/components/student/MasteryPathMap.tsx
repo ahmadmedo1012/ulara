@@ -141,7 +141,7 @@ export function MasteryPathMap({ current, names, groups }: MasteryPathMapProps) 
       </div>
       <span className="visually-hidden">
         {current > 0
-          ? `المحطة ${formatNum(current)} من ٢٠`
+          ? `المحطة ${formatNum(current)} من ${formatNum(20)}`
           : 'لم يبدأ المسار بعد'}
       </span>
     </div>

@@ -29,9 +29,14 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
 
   it('index.html preloads the critical arabic subsets (body + headings + monumental)', () => {
     const html = read('index.html');
-    // r397 Ink & Lapis — IBM Plex Sans Arabic 400 (body) + Reem Kufi 700 (headings)
+    // r397 Ink & Lapis — IBM Plex Sans Arabic 400 (body) + Reem Kufi (headings).
+    // r410: the heading preload re-pins 700 → 600 — every h1–h6 renders at
+    // --fw-semibold 600 (base.css), so the preloaded face must be the one
+    // the LCP heading actually uses (the R322 §7-4 note documented the
+    // re-pin; the href never followed it until now).
     expect(html).toContain('rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"');
-    expect(html).toContain('rel="preload" href="/fonts/reem-kufi-arabic-700-normal.woff2"');
+    expect(html).toContain('rel="preload" href="/fonts/reem-kufi-arabic-600-normal.woff2"');
+    expect(html).not.toContain('rel="preload" href="/fonts/reem-kufi-arabic-700-normal.woff2"');
     // r397 F-012: the brand plates' monumental face (CLS-critical display swap)
     expect(html).toContain('rel="preload" href="/fonts/jomhuria-arabic-400-normal.woff2"');
     expect(html).not.toContain('rel="preload" href="/fonts/readex-pro-arabic-700-normal.woff2"');

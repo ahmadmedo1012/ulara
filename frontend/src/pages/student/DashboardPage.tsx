@@ -1159,7 +1159,7 @@ export default function StudentDashboardPage() {
               {d.kpi.attendancePct === null
                 ? 'لا سجلات حضور بعد — تظهر النسبة بعد أول محاضرة تُسجَّل.'
                 : d.kpi.attendancePct >= 80
-                  ? 'انتظام ثابت فوق حدّ المتابعة (٨٠٪).'
+                  ? `انتظام ثابت فوق حدّ المتابعة (${formatPctValue(80, 0)}).`
                   : d.kpi.attendancePct >= 60
                     ? 'قريب من حدّ المتابعة — محاضرة إضافية تكفي.'
                     : 'تحت حدّ المتابعة — راجع الجدول مع المرشد.'}

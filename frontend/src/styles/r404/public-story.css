@@ -295,7 +295,7 @@
 .w2-skin-ring-cap {
   position: absolute;
   inset-block-end: -4px;
-  font-size: 0.6875rem;
+  font-size: 13px;  /* r410: the Arabic caption floor (was 0.6875rem = 11px under the 16px w2 root — under the repo's own 13px --fs-xxs floor) */
   color: var(--w2-ink-3, var(--w-ink));
   white-space: nowrap;
 }
@@ -384,7 +384,7 @@
 .w2-skin-state {
   padding: 1px var(--w-s2);
   border-radius: var(--w-r-pill);
-  font-size: 0.6875rem;
+  font-size: 13px;  /* r410: «محاضرتك الآن» carries Arabic — the 13px floor (was 11px) */
   font-weight: 700;
   background: var(--w2-ground-2, var(--w-amber-soft));
   color: var(--w2-ink-2, var(--w-ink));

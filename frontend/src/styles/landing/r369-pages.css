@@ -892,7 +892,7 @@
 .p369 .auth-form-header { display: grid; gap: var(--sp-2); text-align: start; }
 .p369 .auth-meta {
   color: var(--gold-ink); font-size: var(--fs-chrome); line-height: var(--lh-normal);
-  font-weight: var(--fw-semibold); letter-spacing: .04em;
+  font-weight: var(--fw-semibold); letter-spacing: 0;  /* r410: the meta carries Arabic («بوابة المنصّة») — tracking breaks joining; unlayered sheet, so the polish belt cannot zero it */
 }
 .p369 .auth-form-title {
   font-family: var(--font-display);

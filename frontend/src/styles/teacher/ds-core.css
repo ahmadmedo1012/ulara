@@ -796,7 +796,7 @@
 .td-hero-date {
   font-family: var(--font-mono);
   font-size: var(--fs-mono-xs);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;  /* r410: the weekday+date is Arabic — never tracked */
   color: var(--text-muted);
   white-space: nowrap;
 }

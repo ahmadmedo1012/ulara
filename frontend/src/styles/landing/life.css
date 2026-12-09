@@ -413,10 +413,13 @@
   border-radius: var(--w-r-md);
   padding: var(--w-s2);
   box-shadow: var(--w-shadow-1);
-  font-size: 0.6875rem;
+  /* r410: px floors — the flow demo also mounts on /app OUTSIDE the
+     16px .w2-root, where rem rides the fluid app root (0.6875rem read
+     5.73px @1440); 13px is the Arabic caption floor (tokens.css --fs-xxs). */
+  font-size: 13px;
   color: var(--w2-ink-2);
 }
-.w2-flow-kpis b { font-size: 1rem; color: var(--w2-ink); }
+.w2-flow-kpis b { font-size: 16px; color: var(--w2-ink); }
 .w2-flow-row {
   display: flex;
   align-items: center;
@@ -437,15 +440,15 @@
   background: var(--w-ok-soft);
   color: var(--w-ok);
   font-style: normal;
-  font-size: 0.75rem;
+  font-size: 12px;  /* r410: px floor — digits/dots only (Latin mono micro tier) */
   font-weight: 700;
 }
 .w2-flow-row i[data-dot='ok'] { background: var(--w-ok-soft); }
 .w2-flow-row i[data-dot='next'] { background: var(--w-shape-sky); }
 .w2-flow-row i[data-num] { background: var(--w2-ground-2); color: var(--w2-ink-2); }
 .w2-flow-row div { display: grid; min-inline-size: 0; }
-.w2-flow-row b { font-size: 0.8125rem; }
-.w2-flow-row span { font-size: 0.6875rem; color: var(--w2-ink-3); }
+.w2-flow-row b { font-size: 13px; }
+.w2-flow-row span { font-size: 13px; color: var(--w2-ink-3); }  /* r410: px floors — «حضور» / «09:00 · قاعة A2» carry Arabic; 13px = the caption floor, root-independent */
 .w2-flow-progress {
   block-size: 10px;
   border-radius: var(--w-r-pill);

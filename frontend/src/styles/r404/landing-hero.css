@@ -167,7 +167,7 @@
   padding: 1px var(--w-s2);
   border-radius: var(--w-r-pill);
   background: var(--w2-ground-2);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;  /* r410: 13px — the chips carry Arabic («الإحصاء», «مختبر العلوم»); 12px sat under the repo's own caption floor */
   white-space: nowrap;
 }
 .r4-demo-chip {
@@ -178,7 +178,7 @@
   border-radius: var(--w-r-pill);
   background: var(--w2-ground-2);
   color: var(--w2-ink-2, var(--w-ink));
-  font-size: 0.75rem;
+  font-size: 0.8125rem;  /* r410: 13px Arabic floor (was 12px) — «نموذج توضيحي» */
   font-weight: 600;
 }
 

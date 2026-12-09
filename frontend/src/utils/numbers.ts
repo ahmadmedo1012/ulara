@@ -197,7 +197,10 @@ export function formatDate(
   // spelling was byte-identical output — pure locale drift, now closed).
   // Dates keep the ar-LY pattern: no separator ambiguity exists in
   // «12 مارس 2025», and the Arabic month names are the point.
-  return new Intl.DateTimeFormat('ar-LY', options).format(d);
+  // r410: -u-nu-latn is now PINNED (formatTime always did) — CLDR's default
+  // numbering system for ar-LY is latn today, but the pin makes the Latin
+  // digits law load-bearing at the ICU level, not an ICU-version accident.
+  return new Intl.DateTimeFormat('ar-LY-u-nu-latn', options).format(d);
 }
 
 export function formatTime(

@@ -607,7 +607,7 @@ export default function MatrixPage() {
                   its word. */}
               {mappedCourses.length > 0 && (
                 <div className="r404-matrix-legend" aria-hidden="true">
-                  <span className="r404-legend-key is-ok">مُتقن (٨٠٪+)</span>
+                  <span className="r404-legend-key is-ok">مُتقن ({formatPctValue(80, 0)}+)</span>
                   <span className="r404-legend-key is-mid">قيد التقدّم</span>
                   <span className="r404-legend-key is-none">لم تبدأ</span>
                   <span className="r404-legend-note">مرّر المؤشر أو ركّز على أي مفهوم لتفاصيله</span>

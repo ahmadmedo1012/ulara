@@ -4391,7 +4391,7 @@ html:not([data-theme='dark']) .w369-footer {
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 0.08em;
+  letter-spacing: 0;  /* r410: the kicker is Arabic («التجربة») — tracking breaks joining */
   color: var(--text-on-accent); /* r397 P4.6: the kicker rides the taste band's accent ground — on-accent ink (5.53:1 light / 4.76:1 dark), the mono voice over the crimson */
 }
 

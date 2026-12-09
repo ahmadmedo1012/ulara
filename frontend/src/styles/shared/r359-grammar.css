@@ -403,7 +403,7 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
   font-size: var(--fs-xs);
   line-height: var(--lh-base);
   font-family: var(--font-mono);
-  letter-spacing: 0.01em;
+  letter-spacing: 0;  /* r410: the sub-lines carry Arabic — never tracked */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -450,7 +450,7 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
     content: attr(data-label);
     font-family: var(--font-mono);
     font-size: var(--fs-mono-xs);
-    letter-spacing: 0.06em;
+    letter-spacing: 0;  /* r410: the data-labels are Arabic («الطالب», «الدرجة») — tracking breaks joining; the mono voice stays in the family/size */
     text-transform: uppercase;
     color: var(--text-secondary);
   }
@@ -631,7 +631,7 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
   letter-spacing: 0.08em;
   color: var(--accent);
 }
-html[lang='ar'] .pf-eyebrow { letter-spacing: 0.02em; }
+html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is sacred — tracking breaks the cursive joins (the 0.02em remnant still split them) */
 .pf-eyebrow-index {
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
@@ -654,7 +654,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0.02em; }
 .pf-page-meta {
   font-family: var(--font-mono);
   font-size: var(--fs-mono-xs);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;  /* r410: Arabic meta (department names) — never tracked */
   color: var(--text-muted);
 }
 .pf-breadcrumbs ol li,
@@ -662,7 +662,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0.02em; }
 .pf-breadcrumbs ol li span {
   font-family: var(--font-mono);
   font-size: var(--fs-mono-xs);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;  /* r410: Arabic breadcrumbs — never tracked */
   color: var(--text-secondary);
 }
 

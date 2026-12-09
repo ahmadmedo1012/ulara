@@ -119,7 +119,7 @@ export function timeAgoAr(iso: string): string {
   if (h < 24) return `منذ ${arUnit(h, 'ساعة', 'ساعتين', 'ساعات')}`;
   const d = Math.round(h / 24);
   if (d < 7) return `منذ ${arUnit(d, 'يوم', 'يومين', 'أيام')}`;
-  return new Date(iso).toLocaleDateString('ar-LY', { day: 'numeric', month: 'short' });
+  return new Date(iso).toLocaleDateString('ar-LY-u-nu-latn', { day: 'numeric', month: 'short' });  // r410: pin the Latin digits law (was raw 'ar-LY')
 }
 
 /**
