@@ -33,6 +33,11 @@ test.describe('تسجيل الدخول', () => {
        identity + real-data proof, on the shipped anatomy. */
     await expect(page.locator('h1.pf-page-title')).toHaveText('لوحة التحكم');
     await expect(page.locator('.pf-page-desc').first()).toContainText('أحمد');
+    /* r402: the KPI band sits BELOW the fold on the shipped dashboard and its
+       section is armed by the reveal observer (`.life-arm` → `life-in` on
+       intersect), so a real reader scrolls to it — the belt does the same
+       instead of asking an off-screen group to be "visible". */
+    await page.locator('.dash-momentum').scrollIntoViewIfNeeded();
     await expect(page.getByText('نسبة الحضور')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'اليوم', exact: true })).toBeVisible();
   });

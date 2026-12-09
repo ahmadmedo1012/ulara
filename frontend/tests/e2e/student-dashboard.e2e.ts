@@ -27,6 +27,9 @@ test.describe('لوحة تحكم الطالب', () => {
     await expect(page.locator('.pf-page-meta')).toBeVisible();
 
     // صفّ المؤشرات — التسميات الخمس الحقيقية (الأرقام تتظاهر عبر CountIn).
+    /* r402: the band is below the fold and its section reveals on intersect
+       (`.life-arm` → `life-in`), so scroll to it the way a reader does. */
+    await page.locator('.dash-momentum').scrollIntoViewIfNeeded();
     for (const label of ['المعدل التراكمي', 'نسبة الحضور', 'مهام معلّقة', 'نقاط الإنجاز', 'إنجاز المقرّرات']) {
       await expect(page.getByText(label, { exact: true })).toBeVisible();
     }

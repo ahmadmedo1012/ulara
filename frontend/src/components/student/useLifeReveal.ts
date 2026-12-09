@@ -14,7 +14,7 @@
  * own attach — a plain `useRef` effect would run once against `null`
  * and the group would silently never reveal.
  */
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { reducedMotion, revealOnce } from '../../lib/life/life';
 
 export function useLifeReveal<T extends HTMLElement>(): (el: T | null) => void {
@@ -36,6 +36,14 @@ export function useLifeReveal<T extends HTMLElement>(): (el: T | null) => void {
       });
     }
   }, []);
-  useEffect(() => () => disposeRef.current?.(), []);
+  /* The observer's lifetime belongs to the ELEMENT, not to this component's
+   * effect pass: React calls the callback ref with `null` on unmount, which
+   * disposes it (see the top of `ref`). An extra effect cleanup used to
+   * dispose it too — and under StrictMode's dev double-invoke
+   * (setup → cleanup → setup) that cleanup ran AFTER the ref had attached,
+   * while the second setup did nothing, so the observer was gone and every
+   * revealed group stayed `.life-arm` (`visibility: hidden`) FOREVER. That
+   * is the state every browser belt runs against (StrictMode is on in
+   * main.tsx), so the learning surfaces read blank below the hero. */
   return ref;
 }

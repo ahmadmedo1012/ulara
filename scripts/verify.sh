@@ -113,18 +113,21 @@ done
 step "eslint (src trees)"
 if npm run lint > /tmp/verify-lint.log 2>&1; then ok "lint"; else fail "lint"; tail -8 /tmp/verify-lint.log; fi
 
-# 6. e2e (scoped with --specs for the touched files; default = the two
-#    landing-relevant suites CI runs on every push)
-step "playwright e2e (hermetic)"
-E2E_TARGETS=""
+# 6. e2e — THE WHOLE SUITE by default: the same file list
+#    `npm run test:e2e` runs and CI's three shards split. The old default ran
+#    ONE spec (`r309-recovery`), so every other shipped spec — including the
+#    pins landed last round (`guest-landing`, `r402-status-pulse`) — was never
+#    executed by the belt and could rot unnoticed. `--specs a,b` still scopes
+#    it to the touched files for a fast inner loop; nothing is skipped here.
+#    The count on the ok line is read from THIS run, never copied from prose.
+step "playwright e2e (hermetic — every shipped spec)"
+E2E_ARGS=("tests/e2e")
 if [[ -n "$SPECS" ]]; then
   E2E_ARGS=()
   for s in ${SPECS//,/ }; do E2E_ARGS+=("tests/e2e/${s}.e2e.ts"); done
-else
-  E2E_ARGS=("tests/e2e/r309-recovery.e2e.ts")
 fi
 if (cd frontend && npx playwright test "${E2E_ARGS[@]}" --project=e2e > /tmp/verify-e2e.log 2>&1); then
-  ok "e2e"
+  ok "e2e ($(grep -oE '[0-9]+ passed' /tmp/verify-e2e.log | tail -1), $(grep -oE '[0-9]+ skipped' /tmp/verify-e2e.log | tail -1); $(grep -oE '[0-9]+ (passed|skipped)' /tmp/verify-e2e.log | awk '{s+=$1} END {print s}') tests across $(ls frontend/tests/e2e/*.e2e.ts | wc -l) spec files)"
 else
   fail "e2e"; grep -E "✘|failed|passed" /tmp/verify-e2e.log | tail -8
 fi
