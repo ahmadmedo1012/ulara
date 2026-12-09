@@ -404,6 +404,7 @@ html:has(.w2-root) { font-size: 16px; }
   font-weight: 600;
   line-height: var(--w-lh-display);
   margin-block-end: var(--w-s6);
+  text-wrap: balance;
 }
 .w2-lede {
   font-size: var(--w-fs-lead, 1.1875rem);
@@ -411,6 +412,7 @@ html:has(.w2-root) { font-size: 16px; }
   color: var(--w2-ink-2);
   max-inline-size: 38ch;
   margin-block-end: var(--w-s6);
+  text-wrap: pretty;
 }
 .w2-hero-actions {
   display: flex;

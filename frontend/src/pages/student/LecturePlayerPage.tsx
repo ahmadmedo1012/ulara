@@ -15,7 +15,7 @@ import { PageFrame } from '../../components/patterns';
  * Latin mono caption + the aside count slot). The player ENGINE is
  * untouched — only the seating around it. */
 import { SheetSection } from '../../components/patterns';
-import { BarCount, EmptyCell } from '../../components/student';
+import { BarCount, EmptyCell, CourseBar, CompletionTick } from '../../components/student';
 import { Icon } from '../../components/Icon';
 import { Modal } from '../../components/overlays/Modal';
 import { VideoPlayerChrome } from '../../components/player/VideoPlayerChrome';
@@ -209,6 +209,14 @@ export default function LecturePlayerPage() {
   const [answerError, setAnswerError] = useState(false);
   // Set when the video ENDS — drives the next-lecture pulse (below).
   const [pulseNext, setPulseNext] = useState(false);
+  /* r403 (A5 · lane B) — the completion moment: one calm reward beat
+   * when THIS session's watch actually lands as complete (the server
+   * confirmed, the lecture refetch carried the flag back). Armed only
+   * by onEnded (justEndedRef) so reopening an already-completed
+   * lecture mounts its banner settled — nothing animates while the
+   * student is reading; the moment belongs to the ending. */
+  const justEndedRef = useRef(false);
+  const [doneMoment, setDoneMoment] = useState(false);
   /* r152a (A4 P3): the onEnded report is the ONLY event that marks the
    * lecture complete — a network blip at video end used to silently
    * lose the «مكتملة» badge, XP and invalidations (the 10s ticker
@@ -240,8 +248,24 @@ export default function LecturePlayerPage() {
     setAnswerError(false);
     setPulseNext(false);
     setFailedReport(null);
+    /* r403 (A5): the moment belongs to the lecture that ended —
+     * navigating prev/next resets it with every other per-lecture
+     * state. */
+    justEndedRef.current = false;
+    setDoneMoment(false);
     resumeSeekedRef.current = false;
   }, [lectureId]);
+
+  /* r403 (A5): the completion moment fires exactly once per lecture
+   * session — when the completed flag flips false→true AND this
+   * session ended the video (justEndedRef), i.e. the server confirmed
+   * the watch we just reported. A completion that arrives while the
+   * student is still on the page (the 10s ticker path) rides the same
+   * flip, still only from a report this session armed. */
+  useEffect(() => {
+    if (completed && justEndedRef.current) setDoneMoment(true);
+    if (!completed) justEndedRef.current = false;
+  }, [completed]);
 
   /* r157 (W2-F7 / audit 6A5): server answer memory seed — checkpoints
    * answered in a PREVIOUS session (CheckpointAnswer rows, projected
@@ -544,6 +568,16 @@ export default function LecturePlayerPage() {
   const nextLec = lecIdx >= 0 && lecIdx < siblings.length - 1 ? siblings[lecIdx + 1] : undefined;
   const siblingsLoading = siblingsQ.isPending;
 
+  /* r403 (A5) — the course-bar's honest value at the moment of
+   * completion: the sibling payload (the SAME cache the course cards
+   * read, invalidated with the watch report) counts the student's
+   * completed lectures against the offering's real total. No invented
+   * data: without the payload the bar simply doesn't render. The
+   * refetch that confirms THIS completion updates it — the §B2 fill
+   * then extends to the new value on its own transform transition. */
+  const doneSiblings = siblings.filter((l) => l.watchEvents?.some((e) => e.completed)).length;
+  const courseDonePct = siblings.length > 0 ? Math.round((doneSiblings / siblings.length) * 100) : null;
+
   return (
     /* R321 (c1 · WP-B3) — the page joins the sheet system: ONE
      * .r321p-page opt-in root (the r321-exams.css contract) + the
@@ -647,6 +681,11 @@ export default function LecturePlayerPage() {
                 // PP-X2 (audit P1-7): the moment the lecture ends, the
                 // dominant next action is the NEXT lecture — pulse it.
                 setPulseNext(true);
+                /* r403 (A5): arm the completion moment — the reward beat
+                 * runs only once the server CONFIRMS the completion (the
+                 * refetch below carries the flag back), never on the raw
+                 * ended event. */
+                justEndedRef.current = true;
               }}
               poster={data.posterUrl ?? undefined}
             />
@@ -842,10 +881,22 @@ export default function LecturePlayerPage() {
               checkpoint answered (or none exist). The completion closes
               its loop by naming the next step — the same moment the
               nav's next button pulses on `ended`. Token-styled inline
-              banner (the pending banner's grammar, success key). */}
+              banner (the pending banner's grammar, success key).
+              r403 (A5 · lane B): the banner is the completion MOMENT —
+              one calm reward beat, armed only when THIS session ended
+              the video and the server confirmed (doneMoment):
+              the tick draws itself (stroke-dashoffset, the LIFE
+              snappy spring), the course-bar fills to the new value
+              (the §B2 CourseBar, refetched truth), and the «التالي»
+              next-up CTA slides in a beat behind (gentle spring).
+              Without the moment (returning to a completed lecture)
+              the same banner mounts settled — nothing animates while
+              the student reads; reduced motion ships it drawn and in
+              place (the contract tokens + the base belt). */}
           {completed && (checkpointsTotal === 0 || allCheckpointsAnswered) && (
             <div
               role="status"
+              className={`lecture-done${doneMoment ? ' lecture-done--moment' : ''}`}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -860,16 +911,25 @@ export default function LecturePlayerPage() {
               }}
             >
               <span className="flex items-center gap-2">
-                <Icon icon={CheckCircle2} size={16} />
+                <CompletionTick label="مكتملة" />
                 أنهيت هذه المحاضرة{checkpointsTotal > 0 ? ' — ونقاط تفاعلها كلّها مُجابة' : ''}.
               </span>
+              {courseDonePct !== null && (
+                <span className="lecture-done-bar" style={{ flex: '1 1 176px', minWidth: '148px' }}>
+                  <CourseBar
+                    code={data.offering.course.code}
+                    pct={courseDonePct}
+                    ariaLabel={`تقدّم مقرّر ${data.offering.course.name}: ${courseDonePct}%`}
+                  />
+                </span>
+              )}
               {nextLec ? (
-                <Link to={`/student/lectures/${nextLec.id}`} className="btn sm">
+                <Link to={`/student/lectures/${nextLec.id}`} className="btn sm lecture-done-cta">
                   المحاضرة التالية · <bdi>{nextLec.ordinal}</bdi>
                   <Icon icon={ChevronLeft} size={16} />
                 </Link>
               ) : (
-                <Link to={`/student/courses/${data.offering.id}`} className="btn sm">
+                <Link to={`/student/courses/${data.offering.id}`} className="btn sm lecture-done-cta">
                   عُد إلى المقرّر
                   <Icon icon={ChevronLeft} size={16} />
                 </Link>
