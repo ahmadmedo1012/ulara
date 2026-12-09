@@ -71,7 +71,64 @@ try {
             await settle(page);
             const file = path.join(out, `${s.id}.${vp.name}.${theme}.png`);
             await mkdir(path.dirname(file), { recursive: true });
-            await page.screenshot({ path: file, animations: 'disabled', timeout: 15000 });
+            /* The app scrolls an INNER container (.content), never the
+               document — Playwright's fullPage only grows the document,
+               so below-the-fold content would never be captured. With
+               content-visibility:auto the initial scrollHeight can read
+               as one screen until the lazy sections render, so WAKE the
+               page first (bottom→top), then stitch deterministically. */
+            const steps = await page.evaluate(async () => {
+              const el = document.querySelector('.content');
+              if (!el) return null;
+              el.scrollTop = el.scrollHeight;
+              await new Promise((r) => setTimeout(r, 350));
+              el.scrollTop = 0;
+              await new Promise((r) => setTimeout(r, 250));
+              return { sh: el.scrollHeight, ch: el.clientHeight };
+            });
+            let wrote = false;
+            if (steps && steps.sh > steps.ch + 40) {
+              const n = Math.min(Math.ceil(steps.sh / steps.ch), 8);
+              const parts = [];
+              for (let i = 0; i < n; i++) {
+                await page.evaluate((y) => {
+                  const el = document.querySelector('.content');
+                  if (el) el.scrollTop = y;
+                }, i * steps.ch);
+                await page.waitForTimeout(160);
+                parts.push(await page.screenshot({ animations: 'disabled', timeout: 15000 }));
+              }
+              await page.evaluate(() => {
+                const el = document.querySelector('.content');
+                if (el) el.scrollTop = 0;
+              });
+              const b64 = await page.evaluate(async (b64s) => {
+                const load = (src) => new Promise((resolve, reject) => {
+                  const img = new Image();
+                  img.onload = () => resolve(img);
+                  img.onerror = () => reject(new Error('decode'));
+                  img.src = `data:image/png;base64,${src}`;
+                });
+                const imgs = await Promise.all(b64s.map(load));
+                const w = imgs[0].naturalWidth;
+                const c = document.createElement('canvas');
+                c.width = w;
+                c.height = imgs[0].naturalHeight * imgs.length;
+                const x = c.getContext('2d');
+                imgs.forEach((img, i) => x.drawImage(img, 0, i * img.naturalHeight));
+                return c.toDataURL('image/png').split(',')[1];
+              }, parts.map((b) => b.toString('base64')));
+              await writeFile(file, Buffer.from(b64, 'base64'));
+              wrote = true;
+            }
+            if (!wrote) {
+              await page.screenshot({
+                path: file,
+                fullPage: true,
+                animations: 'disabled',
+                timeout: 15000,
+              });
+            }
             const overflow = await page.evaluate(
               () =>
                 document.documentElement.scrollWidth - document.documentElement.clientWidth,

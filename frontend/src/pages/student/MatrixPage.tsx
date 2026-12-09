@@ -27,6 +27,9 @@ import '../../styles/student/ds-schedule.css';
  * academic family's harmonics (the matrix course-head mastery bar). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
+/* r404 W2 — the student home's own sheet: the matrix heat grid, its
+   hover/focus detail popovers and the legend. */
+import '../../styles/r404/app-student.css';
 /* r395 — product-surface scoped fixes (the badge contrast re-key). */
 import '../../styles/surfaces/r395-student.css';
 /* r403 (B2 · lane B): the course → course-detail shared element —
@@ -507,15 +510,34 @@ export default function MatrixPage() {
                         %), so the heatmap reads linearly without a pointer.
                         Gap cells stay real links (r164d contract). */}
                     <div className="matrix-cells" aria-label={`مفاهيم مقرر ${c.courseName}`}>
-                      {c.concepts.map((k) => {
+                      {c.concepts.map((k, ki) => {
                         const cls = levelClass(k.level, k.attempts);
                         const dimmed = filter !== 'all' && cls !== filter;
                         const pctText = k.attempts > 0 ? formatPctValue(k.level * 100, 0) : '—';
                         const statusText = levelLabel(k.level, k.attempts);
                         const cellAria = `${k.name} — ${statusText}${k.attempts > 0 ? ` (${pctText})` : ''}`;
                         const titleBase = `${k.name} — ${statusText}${k.attempts > 0 ? ` (${pctText})` : ''}`;
+                        /* r164d: only the GAP levels link (weak/poor — the
+                         * same «سدّ الفجوة» contract the rows above carry);
+                         * strong/good/untouched tiles stay informational. */
+                        const remediation = cls === 'lvl-weak' || cls === 'lvl-poor'
+                          ? gapLectureByConcept.get(k.id)
+                          : undefined;
+                        /* r404 W2: the heat fill (a real level-backed wash
+                         * that draws in) + the hover/focus detail popover
+                         * (attempts + the remediation lecture when the
+                         * concept is a gap). Both decorative — the aria
+                         * + title carry the same truth. */
                         const body = (
                           <>
+                            <span
+                              className="r404-heat"
+                              aria-hidden="true"
+                              style={{
+                                ['--r404-heat' as string]: String(Math.max(0, Math.min(1, k.level))),
+                                ['--r404-heat-i' as string]: String(ki),
+                              }}
+                            />
                             <div className="matrix-name">{k.name}</div>
                             <div className="matrix-meta">
                               <span className={`r305s-chip matrix-status-chip${LEVEL_CHIP_TONE[cls] ? ` ${LEVEL_CHIP_TONE[cls]}` : ''}`}>
@@ -524,14 +546,19 @@ export default function MatrixPage() {
                               </span>
                               <span className="matrix-meta-pct">{pctText}</span>
                             </div>
+                            <span className="r404-cell-pop" aria-hidden="true">
+                              <span className="r404-cell-pop-title">{k.name}</span>
+                              <span className="r404-cell-pop-line">
+                                {statusText}{k.attempts > 0 ? ` · ${pctText}` : ''} · المحاولات: {formatInt(k.attempts)}
+                              </span>
+                              {remediation && (
+                                <span className="r404-cell-pop-cta">
+                                  راجع: {remediation.lectureTitle ?? 'المحاضرة الموصى بها'}
+                                </span>
+                              )}
+                            </span>
                           </>
                         );
-                        /* r164d: only the GAP levels link (weak/poor — the
-                         * same «سدّ الفجوة» contract the rows above carry);
-                         * strong/good/untouched tiles stay informational. */
-                        const remediation = cls === 'lvl-weak' || cls === 'lvl-poor'
-                          ? gapLectureByConcept.get(k.id)
-                          : undefined;
                         if (remediation) {
                           /* r164d + r304: the cell link's aria-name is the
                            * ACTION, not just the state — «سدّ فجوة» + the
@@ -573,6 +600,18 @@ export default function MatrixPage() {
                   {countAr(unmappedCount, ['مقرّر واحد آخر في قائمتك', 'مقرّران آخران في قائمتك', 'مقرّرات أخرى في قائمتك', 'مقرّراً آخر في قائمتك'])}
                   {' '}بلا مفاهيم محدَّدة بعد — تظهر خرائطها هنا فور إضافتها من الأستاذ.
                 </p>
+              )}
+              {/* r404 W2: the heat legend — the one line that reads the
+                  ramp: ok for mastered, amber for in-progress, hairline
+                  for untouched. Never colour alone: every key carries
+                  its word. */}
+              {mappedCourses.length > 0 && (
+                <div className="r404-matrix-legend" aria-hidden="true">
+                  <span className="r404-legend-key is-ok">مُتقن (٨٠٪+)</span>
+                  <span className="r404-legend-key is-mid">قيد التقدّم</span>
+                  <span className="r404-legend-key is-none">لم تبدأ</span>
+                  <span className="r404-legend-note">مرّر المؤشر أو ركّز على أي مفهوم لتفاصيله</span>
+                </div>
               )}
             </div>
           )}

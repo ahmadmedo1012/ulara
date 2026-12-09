@@ -63,7 +63,9 @@ import {
   EmptyCell, dueChip, type StatusChipTone,
 } from '../../components/student';
 import '../../styles/student/pages.css';
-
+/* r404 W2 — the student home's own sheet (the انتظام الدراسة ribbon
+   rides the momentum band). */
+import '../../styles/r404/app-student.css';
 /* ═══════════════════════════════════════════════════════════════════
    R304 (student workspace) — the dashboard reads like a workspace, not
    a report: masthead → the ONE next-learning-action hero band (the
@@ -821,7 +823,7 @@ export default function StudentDashboardPage() {
       deltaDir: tone.trend === 'up' ? 'up' : tone.trend === 'down' ? 'down' : undefined,
     },
     {
-      label: 'نسبة الحضور',
+      label: 'انتظام الدراسة',
       value: d.kpi.attendancePct !== null ? <CountIn value={d.kpi.attendancePct} /> : '—',
       unit: '٪',
       delta: d.kpi.attendancePct !== null
@@ -1122,6 +1124,58 @@ export default function StudentDashboardPage() {
             order and honest-empty register are unchanged from the
             StatLine era; the flags only ride REAL directions. */}
         <KpiBand items={momentumKpis} label="زخم الفصل" />
+        {/* r404 W2: «انتظام الدراسة» — the ribbon instrument: a drawn
+            ring + a ten-tick strip carrying the SAME real attendance
+            datum (never a fabricated week); its honest-empty register
+            (— + «لا سجلات») mirrors the KPI cell it sits beside. */}
+        <section aria-label="انتظام الدراسة" className="r404-ribbon">
+          <div
+            className="r404-ribbon-ring"
+            role="img"
+            aria-label={d.kpi.attendancePct !== null
+              ? `انتظام الدراسة: ${formatPctValue(d.kpi.attendancePct, 0)} في المئة`
+              : 'انتظام الدراسة: لا سجلات حضور بعد'}
+          >
+            <svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+              <circle className="r404-ring-track" cx="36" cy="36" r="31" />
+              <circle
+                className="r404-ring-fill"
+                cx="36" cy="36" r="31"
+                pathLength={100}
+                style={{
+                  strokeDasharray: 100,
+                  strokeDashoffset: 100 - (d.kpi.attendancePct ?? 0),
+                }}
+              />
+            </svg>
+            <span className="r404-ribbon-num" dir="ltr">
+              {d.kpi.attendancePct !== null ? <CountIn value={d.kpi.attendancePct} /> : '—'}
+              {d.kpi.attendancePct !== null && <span className="r404-ribbon-unit">٪</span>}
+            </span>
+          </div>
+          <div className="r404-ribbon-body">
+            <span className="r404-ribbon-title">انتظام الدراسة</span>
+            <span className="r404-ribbon-note">
+              {d.kpi.attendancePct === null
+                ? 'لا سجلات حضور بعد — تظهر النسبة بعد أول محاضرة تُسجَّل.'
+                : d.kpi.attendancePct >= 80
+                  ? 'انتظام ثابت فوق حدّ المتابعة (٨٠٪).'
+                  : d.kpi.attendancePct >= 60
+                    ? 'قريب من حدّ المتابعة — محاضرة إضافية تكفي.'
+                    : 'تحت حدّ المتابعة — راجع الجدول مع المرشد.'}
+            </span>
+            <div className="r404-ribbon-ticks" aria-hidden="true">
+              {Array.from({ length: 10 }, (_, i) => (
+                <span
+                  key={i}
+                  className="r404-tick"
+                  data-on={(d.kpi.attendancePct ?? 0) >= (i + 1) * 10 ? 'true' : 'false'}
+                  style={{ ['--r404-tick-i' as string]: i }}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
         <details className="dash-disclosure">
           <summary>توزيع الدرجات والنشاط</summary>
           {/* r351 A2 (Q3): the AVG CourseBar retired — it re-printed the
