@@ -151,7 +151,14 @@
   }
   .w2-hero.r4-hero .w2-hero-stat { padding-inline: 0; }
   .w2-hero.r4-hero .w2-hero-stat + .w2-hero-stat { padding-inline-start: var(--w-s4); }
-  .w2-hero.r4-hero .w2-hero-stats .w2-hero-sample { margin-inline-start: 0; }
+  /* the disclosure chip takes its OWN row always — a wrap that
+     depends on the loaded font's metrics is a layout shift under the
+     cards (the CLS probe caught it at 0.064) */
+  .w2-hero.r4-hero .w2-hero-stats .w2-hero-sample {
+    margin-inline-start: 0;
+    flex-basis: 100%;
+    margin-block-start: 2px;
+  }
   .w2-hero.r4-hero .r4-cards {
     margin-block-start: var(--w-s6);
     gap: var(--w-s3);
