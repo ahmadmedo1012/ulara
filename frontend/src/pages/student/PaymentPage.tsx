@@ -162,7 +162,7 @@ export default function PaymentPage() {
             <ContactRow icon={Phone} label="الهاتف" value="+218 23 762659" mono />
             <ContactRow icon={Phone} label="هاتف بديل" value="+218 23 762882" mono />
             <ContactRow icon={Mail} label="البريد الإلكترونيّ" value="info@demo.ulara.ly" mono />
-            <ContactRow icon={Building2} label="العنوان" value="مساحة عمل أُلارا التجريبية — بيانات عرض" />
+            <ContactRow icon={Building2} label="العنوان" value="مساحة عمل أُلارا التجريبية · بيانات عرض" />
           </div>
           <div>
             <span className="sg-label">WORK HOURS</span>

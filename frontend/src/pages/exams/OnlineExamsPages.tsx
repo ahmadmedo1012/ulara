@@ -1480,7 +1480,7 @@ export function ExamTakerPage() {
             <p className="oex-cover-note text-sm text-muted">
               {hasLiveAttempt
                 ? 'الوقت لم يتوقف منذ البدء، وإجاباتك المحفوظة ستظهر كما تركتها.'
-                : 'بمجرد الضغط على «بدء الاختبار» سيبدأ المؤقت ولا يمكنك إيقافه. اقرأ كل سؤال جيداً قبل الإجابة. تُسجَّل إجابات الاختيار فور اختيارها، والإجابات النصية عند مغادرة الحقل — ويُسلَّم الاختبار تلقائياً عند انتهاء الوقت.'}
+                : 'بمجرد الضغط على «بدء الاختبار» سيبدأ المؤقت ولا يمكنك إيقافه. اقرأ كل سؤال جيداً قبل الإجابة. تُسجَّل إجابات الاختيار فور اختيارها، والإجابات النصية عند مغادرة الحقل. ويُسلَّم الاختبار تلقائياً عند انتهاء الوقت.'}
             </p>
             <footer className="oex-cover-actions">
               {startError && (
@@ -1698,7 +1698,7 @@ export function ExamTakerPage() {
                 type="button"
                 className={`oex-qmap-dot${qAnswered ? ' answered' : ''}${qFailed ? ' failed' : ''}${qCurrent ? ' current' : ''}`}
                 aria-current={qCurrent ? 'true' : undefined}
-                aria-label={`السؤال ${i + 1} من ${attempt.questions.length} — ${qFailed ? 'تعذَّر الحفظ' : qAnswered ? 'مُجاب' : 'بدون إجابة'}`}
+                aria-label={`السؤال ${i + 1} من ${attempt.questions.length} · ${qFailed ? 'تعذَّر الحفظ' : qAnswered ? 'مُجاب' : 'بدون إجابة'}`}
                 onClick={() => jumpToQuestion(q.id)}
               >
                 <bdi dir="ltr">[{i + 1}]</bdi>

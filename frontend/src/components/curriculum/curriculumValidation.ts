@@ -87,13 +87,13 @@ const optionalOrdinal = z
 /* ── Lecture form ─────────────────────────────────────────────── */
 
 export const lectureFormSchema = z.object({
-  title: z.string().trim().min(1, 'عنوان المحاضرة مطلوب').max(200, 'العنوان طويل — الحد 200 حرف'),
-  description: z.string().max(4000, 'الوصف طويل — الحد 4000 حرف'),
+  title: z.string().trim().min(1, 'عنوان المحاضرة مطلوب').max(200, 'العنوان طويل. الحد 200 حرف'),
+  description: z.string().max(4000, 'الوصف طويل. الحد 4000 حرف'),
   videoUrl: z
     .string()
     .trim()
     .min(1, 'رابط الفيديو مطلوب')
-    .max(500, 'الرابط طويل — الحد 500 حرف')
+    .max(500, 'الرابط طويل. الحد 500 حرف')
     .refine(
       (s) => LECTURE_MEDIA_URL_PATTERN.test(s),
       'يجب أن يبدأ الرابط بـ https:// أو أن يكون مسار ملف داخل المنصة (/api/v1/files/papers/)',
@@ -149,7 +149,7 @@ export function lectureFormToPatchPayload(
 
 export const chapterFormSchema = z
   .object({
-    title: z.string().trim().min(1, 'عنوان الفصل مطلوب').max(200, 'العنوان طويل — الحد 200 حرف'),
+    title: z.string().trim().min(1, 'عنوان الفصل مطلوب').max(200, 'العنوان طويل. الحد 200 حرف'),
     start: timeString,
     end: timeString,
   })
@@ -171,14 +171,14 @@ export const CORRECT_INDEX_UNCHANGED = -1;
 
 export const checkpointFormSchema = z
   .object({
-    question: z.string().trim().min(1, 'نص السؤال مطلوب').max(1000, 'السؤال طويل — الحد 1000 حرف'),
+    question: z.string().trim().min(1, 'نص السؤال مطلوب').max(1000, 'السؤال طويل. الحد 1000 حرف'),
     trigger: timeString,
     /** Object rows ({value}) — react-hook-form useFieldArray works with
      *  arrays of objects; the API payload is flattened on submit. */
     options: z
       .array(
         z.object({
-          value: z.string().trim().min(1, 'نص الخيار مطلوب').max(300, 'الخيار طويل — الحد 300 حرف'),
+          value: z.string().trim().min(1, 'نص الخيار مطلوب').max(300, 'الخيار طويل. الحد 300 حرف'),
         }),
       )
       .min(MIN_CHECKPOINT_OPTIONS, 'خياران على الأقل')

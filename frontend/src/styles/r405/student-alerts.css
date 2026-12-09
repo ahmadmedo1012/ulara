@@ -65,3 +65,59 @@
     }
   }
 }
+
+/* ═════════════════════════════════════════════════════════════════════
+   r405 W6 — the AI assistant's welcome register (the greeting-only
+   canvas). Scope: /student/ai only (the page's own sheet, imported by
+   AiAssistantPage after ai.css). The lone-greeting void was the
+   screen's weakest read; the suggestions now live as real cards
+   INSIDE the chat canvas until the first question lands.
+   ═════════════════════════════════════════════════════════════════════ */
+@layer pages {
+  .r405-ai-welcome {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    margin-block: var(--sp-4) var(--sp-6);
+  }
+  .r405-ai-welcome-eyebrow {
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+  .r405-ai-welcome-card {
+    /* the quiet card register: hairline frame, surface ground, one
+       amber chevron ONLY on hover (fine pointers) — the suggestions
+       are secondary until touched. */
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-align: start;
+    cursor: pointer;
+    min-block-size: 44px;
+    transition: border-color var(--motion-duration-short) var(--ease);
+  }
+  .r405-ai-welcome-card .r405-ai-welcome-go {
+    margin-inline-start: auto;
+    color: var(--text-faint);
+    opacity: 0;
+    transition: opacity var(--motion-duration-short) var(--ease);
+  }
+  .r405-ai-welcome-card:focus-visible {
+    outline: 2px solid var(--state-focus-ring-color);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .r405-ai-welcome-card:hover { border-color: var(--border-strong); }
+    .r405-ai-welcome-card:hover .r405-ai-welcome-go { opacity: 1; }
+  }
+  .r405-ai-welcome-card:active { transform: scale(0.99); }
+}

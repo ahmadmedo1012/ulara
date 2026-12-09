@@ -1,0 +1,7 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA r405 — the AI assistant's welcome register (ember-student · W6).
+   Scope: /student/ai only (imported by AiAssistantPage after ai.css).
+   The lone-greeting void was the screen's weakest read (the W6 VLM
+   critique); the suggestions now live as real cards INSIDE the chat
+   canvas until the first question lands.
+   ═════════════════════════════════════════════════════════════════════ */

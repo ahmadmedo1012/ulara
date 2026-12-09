@@ -54,7 +54,7 @@ const LINKS: AcademicLink[] = [
   {
     key: 'research-gate',
     title: 'ResearchGate',
-    description: 'منصة عالمية لمشاركة البحوث ومتابعتها — يمكنك حفظ رابط ملفك هنا للرجوع إليه.',
+    description: 'منصة عالمية لمشاركة البحوث ومتابعتها. يمكنك حفظ رابط ملفك هنا للرجوع إليه.',
     hint: 'https://www.researchgate.net/profile/...',
   },
   {
@@ -66,7 +66,7 @@ const LINKS: AcademicLink[] = [
   {
     key: 'orcid',
     title: 'ORCID',
-    description: 'معرّف الباحث الدولي — يُنصح به عند النشر الأكاديمي.',
+    description: 'معرّف الباحث الدولي. يُنصح به عند النشر الأكاديمي.',
     hint: '0000-0000-0000-0000',
   },
 ];

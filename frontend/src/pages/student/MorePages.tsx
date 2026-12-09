@@ -130,7 +130,7 @@ export function GamificationPage() {
       const name = LEVEL_NAMES[Math.min(Math.max(levelNow, 1), LEVEL_NAMES.length) - 1];
       setCelebration({
         id: `${key}:${levelNow}`,
-        label: `تحديث المستوى: بلغت المستوى ${levelNow} — ${name}`,
+        label: `تحديث المستوى: بلغت المستوى ${levelNow} · ${name}`,
       });
       /* r369 tone: a quiet text notice only — no sound, no rise counter. */
     }
@@ -263,7 +263,7 @@ export function GamificationPage() {
           no streak row renders; the gap rides the LEDGER. */}
       <SheetSection
         title="مسار الإتقان"
-        desc="أربع مراحل أكاديمية وعشرون محطة، من القراءة إلى التخرّج — تُقرأ من نقاط التطوير الذاتي المسجَّلة."
+        desc="أربع مراحل أكاديمية وعشرون محطة، من القراءة إلى التخرّج. تُقرأ من نقاط التطوير الذاتي المسجَّلة."
       >
         {(() => {
           /* The real level, clamped to the ladder's twenty rungs — a
@@ -280,7 +280,7 @@ export function GamificationPage() {
                 <SheetEmpty
                   code="ERROR"
                   title="تعذّر تحميل المستوى"
-                  desc="لم نستطع قراءة مستواك الحالي — المسار يظهر كاملاً دون تحديد."
+                  desc="لم نستطع قراءة مستواك الحالي. المسار يظهر كاملاً دون تحديد."
                   action={<button type="button" className="btn ghost sm" onClick={() => training.refetch()}>إعادة المحاولة</button>}
                 />
               )}
@@ -292,7 +292,7 @@ export function GamificationPage() {
               <div className="g369-progress">
                 <div className="g369-progress-read">
                   <span className="g369-progress-name">
-                    {name ? `المحطة ${formatNum(real)} — ${name}` : 'لم يبدأ المسار بعد'}
+                    {name ? `المحطة ${formatNum(real)} · ${name}` : 'لم يبدأ المسار بعد'}
                   </span>
                   {group && me?.level && (
                     <span className="g369-progress-tier">
@@ -311,8 +311,8 @@ export function GamificationPage() {
                     />
                     <p className="g369-progress-note">
                       {me.level.toNext > 0 && real < 20
-                        ? `متبقّي ${masteryPointsAr(me.level.toNext)} حتى «${LEVEL_NAMES[real]}» — المحطة ${formatNum(real + 1)}.`
-                        : 'بلغت آخر محطة في المسار — إتقان موثّق.'}
+                        ? `متبقّي ${masteryPointsAr(me.level.toNext)} حتى «${LEVEL_NAMES[real]}». المحطة ${formatNum(real + 1)}.`
+                        : 'بلغت آخر محطة في المسار. إتقان موثّق.'}
                     </p>
                   </>
                 )}
@@ -484,8 +484,8 @@ export function SkillsPage() {
                 <canvas> is opaque to screen readers; same treatment as
                 the results bar chart further down the file). */}
             <ChartFrame
-              ariaLabel="خريطة مهاراتك التقنية — مستوى الإتقان لكل مهارة"
-              summary={topSkill ? `أعلى إتقان: ${topSkill.skill.name} — ${formatPctValue(topSkill.progressPct)}` : undefined}
+              ariaLabel="خريطة مهاراتك التقنية · مستوى الإتقان لكل مهارة"
+              summary={topSkill ? `أعلى إتقان: ${topSkill.skill.name} · ${formatPctValue(topSkill.progressPct)}` : undefined}
               height={300}
               table={{
                 caption: 'مستوى الإتقان لكل مهارة',
@@ -1568,7 +1568,7 @@ export function ArVrPage() {
       <PatternPageHeader
         eyebrow="المعامل والتقنيات"
         title="تجارب AR / VR"
-        description="فهرس تجارب AR/VR للمقرّرات العمليّة — التشغيل غير متاح بعد."
+        description="فهرس تجارب AR/VR للمقرّرات العمليّة. التشغيل غير متاح بعد."
         /* R342-08 — the [01] numeral + eyebrow seat this page on the
            family grammar (live/map's header precedent), and the CTA
            pair rides the masthead (the D11/D8 measured seat; the
@@ -2138,7 +2138,7 @@ export function UniversityInfoPage() {
         <PatternPageHeader
           eyebrow="خدمات المؤسّسة"
           title={inst.name}
-          description="مؤسّستك على منصّة أُلارا — تعرض هذه الصفحة الكليّات المسجَّلة في مؤسستك، وهي التي تبنيها من بياناتها."
+          description="مؤسّستك على منصّة أُلارا. تعرض هذه الصفحة الكليّات المسجَّلة في مؤسستك، وهي التي تبنيها من بياناتها."
           /* R342-08 — the header CTA pair rides the masthead (the
              D11/D8 measured seat; the phone band hides the topbar
              «اسأل AI» ≤920, D6): the university-services family's
@@ -2251,7 +2251,7 @@ export function UniversityInfoPage() {
       <PatternPageHeader
         eyebrow="خدمات المؤسّسة"
         title="مساحة عمل أُلارا التجريبية"
-        description="مساحة عرض تجريبية — بيانات اصطناعية لا تحاكي أي جامعة." /* r351 A2 (Q3): the ONE disclosure; the eight per-row repeats below shrank to their data word. */
+        description="مساحة عرض تجريبية · بيانات اصطناعية لا تحاكي أي جامعة." /* r351 A2 (Q3): the ONE disclosure; the eight per-row repeats below shrank to their data word. */
         /* R342-08 — the [01] numeral + eyebrow seat this page on the
            family grammar (map/live's header precedent), and the CTA
            pair rides the masthead (the D11/D8 measured seat; the
@@ -2360,7 +2360,7 @@ export function UniversityInfoPage() {
                 ))}
               </div>
             ) : facCountNum === 0 ? (
-              <EmptyState illustration="empty-list" title="لا توجد بيانات" description="لم تُسجَّل كليّات في هذه المؤسّسة بعد — تُبنى الكليّات من بيانات كل مؤسسة بعد انضمامها." />
+              <EmptyState illustration="empty-list" title="لا توجد بيانات" description="لم تُسجَّل كليّات في هذه المؤسّسة بعد. تُبنى الكليّات من بيانات كل مؤسسة بعد انضمامها." />
             ) : (
               <div className="grid-auto-200" style={{ gap: 'var(--sp-2)' }}>
                 {faculties.map((f) => (

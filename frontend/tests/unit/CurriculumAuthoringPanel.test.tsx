@@ -621,7 +621,7 @@ describe('CheckpointBuilder — option removal keeps the correct mark honest (11
     // nudge instead of silently pointing at a neighbor.
     fireEvent.click(screen.getByRole('button', { name: 'إزالة الخيار 3' }));
     expect(
-      screen.getByText('حُذِف الخيار المحدَّد كإجابة صحيحة — حدِّد الإجابة الصحيحة من جديد'),
+      screen.getByText('حُذِف الخيار المحدَّد كإجابة صحيحة. حدِّد الإجابة الصحيحة من جديد'),
     ).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'تعيين الخيار 1 إجابةً صحيحة' })).not.toBeChecked();
     expect(screen.getByRole('radio', { name: 'تعيين الخيار 2 إجابةً صحيحة' })).not.toBeChecked();
@@ -632,7 +632,7 @@ describe('CheckpointBuilder — option removal keeps the correct mark honest (11
     await waitFor(() => {
       expect(screen.getByRole('radio', { name: 'تعيين الخيار 2 إجابةً صحيحة' })).toBeChecked();
       expect(
-        screen.queryByText('حُذِف الخيار المحدَّد كإجابة صحيحة — حدِّد الإجابة الصحيحة من جديد'),
+        screen.queryByText('حُذِف الخيار المحدَّد كإجابة صحيحة. حدِّد الإجابة الصحيحة من جديد'),
       ).toBeNull();
     });
   });

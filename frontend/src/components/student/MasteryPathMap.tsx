@@ -104,7 +104,7 @@ export function MasteryPathMap({ current, names, groups }: MasteryPathMapProps) 
           style={{ strokeDasharray: '1', strokeDashoffset: String(1 - drawnFrac) }}
         />
       </svg>
-      <ol className="r404-map-stations" aria-label="مسار الإتقان — عشرون محطة">
+      <ol className="r404-map-stations" aria-label="مسار الإتقان · عشرون محطة">
         {names.map((n, i) => {
           const s = i + 1;
           const { row, col } = stationPos(s);

@@ -920,7 +920,7 @@ export default function PdfViewer({ src, title, fill = true, controlRef, onPageC
       a.click();
       a.remove();
     } catch {
-      toast.error('تعذّر تنزيل المستند — تحقّق من اتصالك ثم أعد المحاولة.');
+      toast.error('تعذّر تنزيل المستند. تحقّق من اتصالك ثم أعد المحاولة.');
     } finally {
       setIsDownloading(false);
     }

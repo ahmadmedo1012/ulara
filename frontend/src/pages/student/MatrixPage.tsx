@@ -302,7 +302,7 @@ export default function MatrixPage() {
                 mark="alert"
                 label={gapsStatus === 403 ? 'لا تملك صلاحية عرض فجوات الإتقان' : 'تعذّر تحميل فجواتك'}
                 note={gapsStatus === 403
-                  ? 'فجوات الإتقان تُحسب من نقاط تفاعلك واختباراتك — إن ظننت أن هذا خطأ، تواصل مع الدعم.'
+                  ? 'فجوات الإتقان تُحسب من نقاط تفاعلك واختباراتك. إن ظننت أن هذا خطأ، تواصل مع الدعم.'
                   : 'انقطع الاتصال أثناء جلب فجوات الإتقان من الخادم.'}
                 action={gapsStatus === 403 ? undefined : (
                   <button type="button" className="btn ghost sm" onClick={() => gaps.refetch()}>
@@ -372,7 +372,7 @@ export default function MatrixPage() {
               mark="alert"
               label={matrixStatus === 403 ? 'لا تملك صلاحية عرض المصفوفة التعليمية' : 'تعذّر تحميل المصفوفة التعليميّة'}
               note={matrixStatus === 403
-                ? 'المصفوفة تُحسب من نقاط تفاعلك واختباراتك — إن ظننت أن هذا خطأ، تواصل مع الدعم.'
+                ? 'المصفوفة تُحسب من نقاط تفاعلك واختباراتك. إن ظننت أن هذا خطأ، تواصل مع الدعم.'
                 : 'انقطع الاتصال أثناء جلب خريطة إتقانك من الخادم.'}
               action={matrixStatus === 403 ? undefined : (
                 <button type="button" className="btn ghost sm" onClick={() => matrix.refetch()}>
@@ -416,6 +416,11 @@ export default function MatrixPage() {
                         aria-pressed={filter === key}
                         onClick={() => setFilter(key)}
                         disabled={levelCounts[key] === 0}
+                        /* r405 W6: the zero-count filter explains itself —
+                           the count badge already says 0; the title completes
+                           the why for pointer users. */
+                        aria-disabled={levelCounts[key] === 0 || undefined}
+                        title={levelCounts[key] === 0 ? 'لا مفاهيم في هذا المستوى بعد' : undefined}
                       >
                         {FILTER_LABEL[key]}
                         <span className="matrix-filter-count" aria-hidden>{formatInt(levelCounts[key])}</span>
@@ -571,8 +576,8 @@ export default function MatrixPage() {
                               to={`/student/lectures/${remediation.lectureId}`}
                               className={`matrix-cell ${cls}${dimmed ? ' is-dim' : ''}`}
                               style={{ cursor: 'pointer' }}
-                              title={`${titleBase} — راجع في: ${remediation.lectureTitle ?? 'المحاضرة الموصى بها'}`}
-                              aria-label={`سدّ فجوة: ${k.name} — انتقل إلى المحاضرة${remediation.lectureTitle ? ` «${remediation.lectureTitle}»` : ''}`}
+                              title={`${titleBase} · راجع في: ${remediation.lectureTitle ?? 'المحاضرة الموصى بها'}`}
+                              aria-label={`سدّ فجوة: ${k.name} · انتقل إلى المحاضرة${remediation.lectureTitle ? ` «${remediation.lectureTitle}»` : ''}`}
                               key={k.id}
                             >
                               {body}

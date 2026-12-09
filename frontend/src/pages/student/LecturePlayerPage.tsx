@@ -426,7 +426,7 @@ export default function LecturePlayerPage() {
           icon={ListVideo}
           title="لم يتم تحديد محاضرة"
           illustration="not-found"
-          description="الرابط لا يتضمّن محاضرة — اختر محاضرة من المقرر للمتابعة."
+          description="الرابط لا يتضمّن محاضرة. اختر محاضرة من المقرر للمتابعة."
           action={<Link className="btn ghost sm" to="/student/courses">العودة إلى مقرراتي</Link>}
         />
       </PageFrame>
@@ -927,7 +927,7 @@ export default function LecturePlayerPage() {
             >
               <span className="flex items-center gap-2">
                 <CompletionTick label="مكتملة" />
-                أنهيت هذه المحاضرة{checkpointsTotal > 0 ? ' — ونقاط تفاعلها كلّها مُجابة' : ''}.
+                أنهيت هذه المحاضرة{checkpointsTotal > 0 ? ' · ونقاط تفاعلها كلّها مُجابة' : ''}.
               </span>
               {courseDonePct !== null && (
                 <span className="lecture-done-bar" style={{ flex: '1 1 176px', minWidth: '148px' }}>
@@ -1120,7 +1120,7 @@ export default function LecturePlayerPage() {
                 // R321 B3 — the honest no-chapters copy, the sheet’s
                 // hatched EmptyCell in the framed body’s inset.
                 <div className="sg-pad-in">
-                  <EmptyCell label="لا فصول مقسَّمة" note="لم تُقسَّم هذه المحاضرة إلى فصول — شاهدها كاملة دون تنقّل." />
+                  <EmptyCell label="لا فصول مقسَّمة" note="لم تُقسَّم هذه المحاضرة إلى فصول. شاهدها كاملة دون تنقّل." />
                 </div>
               )}
               </SheetSection>

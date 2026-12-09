@@ -702,7 +702,7 @@ export default function StudentDashboardPage() {
           <PageHeader
             title="لوحة التحكم"
             icon={GraduationCap}
-            description="معاينة لوحة الطالب — يحتاج هذا العرض إلى ملف طالب فعليّ."
+            description="معاينة لوحة الطالب. يحتاج هذا العرض إلى ملف طالب فعليّ."
           />
           <div className="card">
             <EmptyState

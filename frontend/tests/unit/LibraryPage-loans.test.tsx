@@ -129,7 +129,7 @@ describe('LibraryPage — borrow affordance per availability', () => {
     renderPage();
 
     const btn = screen.getByRole('button', {
-      name: 'استعارة أمن المعلومات — لا توجد نسخ متاحة حالياً',
+      name: 'استعارة أمن المعلومات. لا توجد نسخ متاحة حالياً',
     });
     expect(btn).toBeDisabled();
     expect(btn).toHaveAttribute('title', 'لا توجد نسخ متاحة للاستعارة حالياً');
@@ -219,7 +219,7 @@ describe('LibraryPage — active loans list + return action', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
     // Non-API failure → the caller's Arabic fallback, never Latin prose.
     expect(toast.error).toHaveBeenCalledWith(
-      'تعذَّر الإرجاع — تحقّق من اتصالك وحاول مرة أخرى.',
+      'تعذَّر الإرجاع. تحقّق من اتصالك وحاول مرة أخرى.',
     );
   });
 

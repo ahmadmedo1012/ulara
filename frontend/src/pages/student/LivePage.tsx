@@ -145,7 +145,7 @@ export default function LivePage() {
       />
 
       {joined && (
-        <section className="live-embed" ref={embedRef} aria-label={`جلسة مباشرة — ${joined.title}`}>
+        <section className="live-embed" ref={embedRef} aria-label={`جلسة مباشرة · ${joined.title}`}>
           <div className="live-embed-head">
             <span className="live-chip">
               <span className="live-dot" aria-hidden />
@@ -175,7 +175,7 @@ export default function LivePage() {
           <div className="live-embed-frame">
             <iframe
               src={joined.joinUrl ?? undefined}
-              title={`غرفة البث المباشر — ${joined.title}`}
+              title={`غرفة البث المباشر · ${joined.title}`}
               allow="camera; microphone; fullscreen; display-capture; autoplay"
               loading="lazy"
             />

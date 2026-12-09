@@ -72,7 +72,7 @@ export const PRIVACY_DISCLOSURE =
 /* The daily-quota card's fallback note (the server's own rejection
  * copy wins when one arrived). */
 export const DAILY_QUOTA_FALLBACK_NOTE =
-  'انتهت حصّتك اليوميّة من الأسئلة — عُد غدًا.';
+  'انتهت حصّتك اليوميّة من الأسئلة. عُد غدًا.';
 /** The streamed-turn quota sentinel: `done.remaining` omitted = unknown. */
 export const QUOTA_UNKNOWN = -1;
 
