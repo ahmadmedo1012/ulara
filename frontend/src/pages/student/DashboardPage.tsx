@@ -22,6 +22,9 @@ import {
 } from '../../components/patterns/indicators';
 import { CountIn } from '../../components/motion/CountIn';
 import { useLifeReveal } from '../../components/student/useLifeReveal';
+/* r405 W1 — FLIP list life for the deadlines list (reorders slide,
+ * new rows rise; reduced-motion no-op by construction). */
+import { useFlipList } from '../../lib/life/flip';
 /* r403 (B2 · lane B): the course → course-detail shared element —
    the VT-armed navigation for the «مقرّراتك» rows + its scoped VT CSS. */
 import { courseVtName, useCourseVtNavigate } from '../../components/student';
@@ -563,6 +566,10 @@ export default function StudentDashboardPage() {
   const learnLife = useLifeReveal<HTMLDivElement>();
   const momentumLife = useLifeReveal<HTMLElement>();
   const aiLife = useLifeReveal<HTMLElement>();
+  /* r405 W1 — the deadlines list's FLIP: when the agenda re-sorts (a
+   * live slot passes, a deadline lands) the rows slide to their new
+   * places instead of teleporting. */
+  const todayFlip = useFlipList<HTMLUListElement>();
 
   /* P2.5 — the week's real timetable for the [02] ScheduleStrip: every
      enrollment's own schedule slots (dayOfWeek 0=Sunday … the
@@ -715,7 +722,7 @@ export default function StudentDashboardPage() {
       kind: 'class', id: `c-${c.id}`,
       whenMs: classWhenMs(c),
       to: `/student/courses/${c.offeringId}`,
-      title: <>{c.courseName}{c.room ? <> — <bdi>{c.room}</bdi></> : ''}</>,
+      title: <>{c.courseName}{c.room ? <> · قاعة <bdi>{c.room}</bdi></> : ''}</>,
       meta: <>{DAY_LABEL[c.when]} · <bdi>{c.startTime}–{c.endTime}</bdi></>,
       tone: c.when === 'today' ? 'accent' : 'gold',
     })),
@@ -939,6 +946,7 @@ export default function StudentDashboardPage() {
             muted dash per day, never a fabricated timetable. */}
         <ScheduleStrip columns={scheduleColumns} />
         <TodayList
+          listRef={todayFlip}
           items={[
             ...today.map((item) => {
               const chip = agendaChip(item, now.getTime());
@@ -1019,9 +1027,9 @@ export default function StudentDashboardPage() {
               <ListSkeleton rows={2} />
             ) : enrollments.isError ? (
               <div className="ledger-row ledger-row-flat" role="alert">
-                <span className="ledger-lead"><b>مقرّراتك</b>—</span>
+                <span className="ledger-lead"><b>مقرّراتك</b></span>
                 <span className="ledger-what">
-                  تعذَّر تحميل مقرّراتك —{' '}
+                  تعذَّر تحميل مقرّراتك.{' '}
                   <button type="button" className="btn ghost sm" onClick={() => enrollments.refetch()}>إعادة المحاولة</button>
                 </span>
               </div>
@@ -1030,7 +1038,7 @@ export default function StudentDashboardPage() {
                  catalog link as its ONE action. */
               <EmptyCell
                 label="لا مقرّرات بعد"
-                note="لم تُسجَّل في مقرّرات هذا الفصل بعد — دليل المقرّرات يعرض ما تقدّمه كلّيّتك."
+                note="لم تُسجَّل في مقرّرات هذا الفصل بعد. دليل المقرّرات يعرض ما تقدّمه كلّيّتك."
                 action={<Link to="/student/catalog" className="btn ghost sm">دليل المقرّرات</Link>}
               />
             ) : (
@@ -1052,16 +1060,16 @@ export default function StudentDashboardPage() {
               <ListSkeleton rows={2} />
             ) : gaps.isError ? (
               <div className="ledger-row ledger-row-flat" role="alert">
-                <span className="ledger-lead"><b>فجوات</b>—</span>
+                <span className="ledger-lead"><b>فجوات</b></span>
                 <span className="ledger-what">
-                  تعذَّر تحميل فجواتك —{' '}
+                  تعذَّر تحميل فجواتك.{' '}
                   <button type="button" className="btn ghost sm" onClick={() => gaps.refetch()}>إعادة المحاولة</button>
                 </span>
               </div>
             ) : topGaps.length === 0 ? (
               <EmptyCell
                 label="لا فجوات بعد"
-                note="لا فجوات مكتشفة بعد — أجب عن نقاط التفاعل في محاضراتك لترسم خريطة إتقانك."
+                note="لا فجوات مكتشفة بعد. أجب عن نقاط التفاعل في محاضراتك لترسم خريطة إتقانك."
               />
             ) : (
               <RowList aria-label="فجوات الإتقان">
@@ -1157,12 +1165,12 @@ export default function StudentDashboardPage() {
             <span className="r404-ribbon-title">انتظام الدراسة</span>
             <span className="r404-ribbon-note">
               {d.kpi.attendancePct === null
-                ? 'لا سجلات حضور بعد — تظهر النسبة بعد أول محاضرة تُسجَّل.'
+                ? 'لا سجلات حضور بعد. تظهر النسبة بعد أول محاضرة تُسجَّل.'
                 : d.kpi.attendancePct >= 80
                   ? `انتظام ثابت فوق حدّ المتابعة (${formatPctValue(80, 0)}).`
                   : d.kpi.attendancePct >= 60
-                    ? 'قريب من حدّ المتابعة — محاضرة إضافية تكفي.'
-                    : 'تحت حدّ المتابعة — راجع الجدول مع المرشد.'}
+                    ? 'قريب من حدّ المتابعة: محاضرة إضافية تكفي.'
+                    : 'تحت حدّ المتابعة. راجع الجدول مع المرشد.'}
             </span>
             <div className="r404-ribbon-ticks" aria-hidden="true">
               {Array.from({ length: 10 }, (_, i) => (

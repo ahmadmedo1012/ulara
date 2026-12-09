@@ -786,7 +786,7 @@ export function AchievementsPage() {
           انضبط على تركيب العائلة الواحد. */}
       <PageHeader icon={Award}
         title="الإنجازات"
-        description="رحلتك في التطوير الذاتي — نقاطك، إنجازاتك، شهاداتك، وترتيبك بين الزملاء."
+        description="نقاطك وإنجازاتك وشهاداتك وترتيبك بين الزملاء."
         tabs={
           /* Tabs — manual role/aria annotation (the tabs carry icons, which the
               shared Tabs primitive's string-only labels don't support yet).

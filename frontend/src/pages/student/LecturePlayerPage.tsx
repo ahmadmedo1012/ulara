@@ -1295,7 +1295,7 @@ export default function LecturePlayerPage() {
             <div className={`checkpoint-result ${revealResult.correct ? 'correct' : 'incorrect'}`} role="status">
               <div className="flex items-center gap-2">
                 <Icon icon={revealResult.correct ? CheckCircle2 : XCircle} size={16} />
-                <strong>{revealResult.correct ? 'إجابة صحيحة!' : 'ليست الإجابة الصحيحة.'}</strong>
+                <strong>{revealResult.correct ? 'إجابة صحيحة.' : 'ليست الإجابة الصحيحة.'}</strong>
               </div>
               {revealResult.explanation && (
                 <div className="checkpoint-result-note">{revealResult.explanation}</div>

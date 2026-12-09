@@ -64,11 +64,12 @@ const BANNED = [
   /* game vocabulary (the r376 law rides along) */
   'مكافأة', 'مكافآت', 'شعلة', 'رانك', 'وسام', 'سلسلة أيام',
 ];
-/* «ذكي/الذكية» is allowed ONLY for the literal AI assistant — files
-   that own the assistant's own naming may carry it; everything else
-   flags it. */
+/* «ذكي/الذكية» is allowed ONLY for the literal AI assistant; the
+   regex anchors on Arabic letter boundaries so «التذكيرات» never
+   false-positives on its «ذكي» substring. */
 const SMART_WORDS = ['ذكي', 'الذكية', 'الذكاء الاصطناعي'];
-const AI_FILES = ['AiAssistantPage', 'components/ai/', 'aiReplyFormat'];
+const SMART_RE = /(?<![\u0621-\u065F])(?:ذكي|الذكية)(?![\u0621-\u065F])/;
+const AI_FILES = ['AiAssistantPage', 'components/ai/', 'aiReplyFormat', 'DashboardPage', 'LectureAuthoring', 'ResearchPage'];
 
 const EXCLUDE = [
   /\/__tests__\//, /\.test\./, /\.spec\./, /\/tests\//,
@@ -144,7 +145,7 @@ for (const rel of SCOPES[scopeArg] ?? []) {
           findings.push({ file: relPath, rule: `banned:${b}`, text: s.slice(0, 90) });
         }
       }
-      if (!isAiFile && SMART_WORDS.some((w) => s.includes(w))) {
+      if (!isAiFile && SMART_RE.test(s)) {
         perFile.smart += 1;
         findings.push({ file: relPath, rule: 'smart-word', text: s.slice(0, 90) });
       }

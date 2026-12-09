@@ -181,7 +181,7 @@ export default function WebinarsPage() {
         )}
       </SheetSection>
 
-      <SheetSection title="أين أجد الفعاليّات الحقيقيّة؟">
+      <SheetSection title="أماكن الفعاليّات الرسميّة">
         <p className="r319sp-sec-note">الفعاليّات الرسميّة تُنشر على لوحة المجتمع، وجلسات مقرّراتك تعيش في صفحة البثّ.</p>
         {/* R305 DS: the two destinations fold from card tiles into the
             copper-edged rails (the shared .r305s-next emphasis) — quiet

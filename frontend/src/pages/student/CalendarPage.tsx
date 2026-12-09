@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  CalendarDays, ChevronLeft, ChevronRight,
+  CalendarDays, ChevronLeft, ChevronRight, ListTree, LayoutGrid, Columns3,
   Presentation, ClipboardList, ClipboardCheck, Radio,
   type LucideIcon,
 } from 'lucide-react';
@@ -12,9 +12,6 @@ import { PageFrame, PageHeader } from '../../components/patterns';
  * BarCount register (the roster exemplar's recomposition). */
 import { SheetSection, KpiBand, SheetEmpty } from '../../components/patterns';
 import { EmptyCoursesPlate } from '../../components/illustrations/ink/empty-courses';
-/* R319 (c3-S2) — the today week strip (the page's genuine week context)
- * keeps its seat above the framed sheet. */
-import { WeekStrip } from '../../components/student';
 import { Icon } from '../../components/Icon';
 import { useStudentDashboard, useMyEnrollments, useMyExams } from '../../hooks/useResources';
 import { WEEKDAY_NAMES_AR, arUnit } from '../../lib/format';
@@ -65,6 +62,61 @@ import '../../styles/student/academic-pages.css';
  * navigation on the head rule's aside slot). The cal-* grid anatomy
  * is untouched.
  */
+
+/* r405 W1 — the page's own sheet (the three views' new anatomy). */
+import '../../styles/r405/student-calendar.css';
+
+/* r405 W1 — the three calendar views: month grid, week columns, agenda
+ * list. One `mode` state; the tabs ride the shared `.tabs` tablist
+ * grammar (roving tabindex + arrow keys, the TrainingPages twin). */
+type CalMode = 'month' | 'week' | 'agenda';
+const CAL_MODES: Array<{ key: CalMode; label: string; icon: LucideIcon }> = [
+  { key: 'month', label: 'شهر', icon: LayoutGrid },
+  { key: 'week', label: 'أسبوع', icon: Columns3 },
+  { key: 'agenda', label: 'أجندة', icon: ListTree },
+];
+
+/* The week containing a civil day key — seven CalendarCell rows
+ * (Sunday-first, the same contract monthGrid rides). Pure UTC math. */
+function weekCellsOf(anchorKey: string): Array<{ key: string; dow: number; day: number; month: number; inMonth: boolean }> {
+  const parts = civilDayParts(anchorKey);
+  if (!parts) return [];
+  const anchor = new Date(Date.UTC(parts.year, parts.month, parts.day, 12));
+  const start = new Date(anchor);
+  start.setUTCDate(anchor.getUTCDate() - anchor.getUTCDay());
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(start);
+    d.setUTCDate(start.getUTCDate() + i);
+    return {
+      key: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`,
+      dow: d.getUTCDay(),
+      day: d.getUTCDate(),
+      month: d.getUTCMonth(),
+      inMonth: d.getUTCMonth() === parts.month,
+    };
+  });
+}
+
+/* «12 – 18 يناير» · «28 يناير – 3 فبراير» — the week's range title
+ * (Latin digits, short months, the en-dash range form). */
+function weekTitleAr(cells: ReturnType<typeof weekCellsOf>): string {
+  if (cells.length < 7) return '';
+  const fmt = (d: Date) => formatDate(d, { day: 'numeric', month: 'short' });
+  const first = cells[0];
+  const last = cells[6];
+  if (!first || !last) return '';
+  const toDate = (c: { day: number; month: number }) => new Date(Date.UTC(2026, c.month, c.day, 12));
+  return `${fmt(toDate(first))} – ${fmt(toDate(last))}`;
+}
+
+/* Shift a civil key ±n days (the week navigation's pure helper). */
+function shiftDayKey(key: string, days: number): string {
+  const parts = civilDayParts(key);
+  if (!parts) return key;
+  const d = new Date(Date.UTC(parts.year, parts.month, parts.day, 12));
+  d.setUTCDate(d.getUTCDate() + days);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
 
 const KIND_LEGEND: Array<{ kind: CalendarEventKind; label: string }> = [
   { kind: 'class', label: 'حصص ومحاضرات' },
@@ -142,8 +194,17 @@ export default function StudentCalendarPage() {
     return { year: t.year, month: t.month };
   });
   const [selectedKey, setSelectedKey] = useState(todayKey);
+  /* r405 W1 — the view mode (month grid / week columns / agenda list)
+   * and the week anchor (the displayed week's own day key; only the
+   * week view reads it, and the «اليوم» quick-return re-anchors it). */
+  const [mode, setMode] = useState<CalMode>('month');
+  const [weekAnchor, setWeekAnchor] = useState(todayKey);
 
   const cells = useMemo<CalendarCell[]>(() => monthGrid(view.year, view.month), [view]);
+  /* r405 W1 — the displayed week's seven columns (the selected day's
+   * week; today's before anything is selected). */
+  const weekCells = useMemo(() => weekCellsOf(weekAnchor), [weekAnchor]);
+  const weekTitle = useMemo(() => weekTitleAr(weekCells), [weekCells]);
 
   // The four sources, merged per audience-calendar day. The schedule
   // expansion is grid-scoped (recurring); the dated/exam sources are
@@ -190,6 +251,23 @@ export default function StudentCalendarPage() {
   }, [cells, enrollments.data, dash.data, exams.data]);
 
   const byDay = useMemo(() => eventsByDay(events), [events]);
+  /* r405 W1 — the week + agenda derivations (the same events, grouped
+   * by the active view's own window). */
+  const weekEventTotal = useMemo(
+    () => weekCells.reduce((n, c) => n + (byDay.get(c.key)?.length ?? 0), 0),
+    [weekCells, byDay],
+  );
+  const agendaDays = useMemo(() => {
+    const horizon = shiftDayKey(todayKey, 30);
+    return [...byDay.entries()]
+      .filter(([k]) => k >= todayKey && k <= horizon)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([key, evs]) => ({ key, events: [...evs].sort((a, b) => (a.time ?? '').localeCompare(b.time ?? '')) }));
+  }, [byDay, todayKey]);
+  const agendaEventTotal = useMemo(
+    () => agendaDays.reduce((n, d) => n + d.events.length, 0),
+    [agendaDays],
+  );
   // Which kinds land on each cell (drives the dots, one per kind).
   const kindsByDay = useMemo(() => {
     const map = new Map<string, Set<CalendarEventKind>>();
@@ -230,12 +308,31 @@ export default function StudentCalendarPage() {
   const todayParts = civilDayParts(todayKey);
   const awayFromToday = todayParts !== null &&
     (view.year !== todayParts.year || view.month !== todayParts.month || selectedKey !== todayKey);
+  const awayFromThisWeek = weekAnchor !== todayKey;
   const goToday = () => {
     const t = tripoliToday();
     const key = civilKeyOf(t);
     setTodayKey(key);
     setView({ year: t.year, month: t.month });
     setSelectedKey(key);
+    setWeekAnchor(key);
+  };
+
+  /* r405 W1 — the mode tablist's keyboard contract (RTL arrows, roving
+   * tabindex — the TrainingPages twin). */
+  const onModeTabsKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    const idx = CAL_MODES.findIndex((m) => m.key === mode);
+    let next: number | null = null;
+    if (e.key === 'ArrowLeft') next = (idx + 1) % CAL_MODES.length;
+    else if (e.key === 'ArrowRight') next = (idx - 1 + CAL_MODES.length) % CAL_MODES.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = CAL_MODES.length - 1;
+    if (next === null) return;
+    const entry = CAL_MODES[next];
+    if (!entry) return;
+    e.preventDefault();
+    setMode(entry.key);
+    document.getElementById(`cal-mode-${entry.key}`)?.focus();
   };
 
   /* The month navigation cluster — R359: it rides the framed sheet's
@@ -280,9 +377,6 @@ export default function StudentCalendarPage() {
       <div className="r319s-page">
       <PageFrame width="default">
         <PageHeader icon={CalendarDays} eyebrow="طلاب الجامعة" title="التقويم الأكاديمي" description="جارٍ جمع مواعيدك…" />
-        {/* R319 (c3-S2): the week strip — the page's genuine today/week
-            context (the grid's today cell anchors on it). */}
-        <WeekStrip />
         {/* R359 — the pending mirror holds the SAME framed month sheet
             (the month title is view state, not payload — it reads
             honestly while the sources load); the body is the footprint
@@ -327,16 +421,67 @@ export default function StudentCalendarPage() {
   // kind dots — the same legend dots the grid cells carry).
   const selectedKindSet = new Set(selectedEvents.map((ev) => ev.kind));
 
+  /* r405 W1 — the mode switcher row: the tablist (three views) + the
+   * mode's own honest totals, sitting between the KPI band and the
+   * sheet (a metadata row, not a card). */
+  const modeTabs = (
+    <div className="cal-mode-row">
+      <div className="tabs cal-mode-tabs" role="tablist" aria-label="أوضاع التقويم" onKeyDown={onModeTabsKeyDown}>
+        {CAL_MODES.map((m) => (
+          <button
+            key={m.key}
+            id={`cal-mode-${m.key}`}
+            type="button"
+            role="tab"
+            aria-selected={mode === m.key}
+            aria-controls="cal-mode-panel"
+            tabIndex={mode === m.key ? 0 : -1}
+            className={`tab${mode === m.key ? ' on' : ''}`}
+            onClick={() => setMode(m.key)}
+          >
+            <Icon icon={m.icon} size={16} aria-hidden /> {m.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  /* r405 W1 — the week view's navigation (the month cluster's twin:
+   * prev/next shift the week anchor ±7 days; «هذا الأسبوع» appears only
+   * while away from today's week). */
+  const weekNav = (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        className="btn ghost sm cal-nav-btn"
+        onClick={() => setWeekAnchor((k) => shiftDayKey(k, -7))}
+        aria-label="الأسبوع السابق"
+      >
+        <Icon icon={ChevronRight} size={16} aria-hidden />
+      </button>
+      {awayFromThisWeek && (
+        <button type="button" className="btn ghost sm cal-nav-btn" onClick={goToday}>
+          هذا الأسبوع
+        </button>
+      )}
+      <button
+        type="button"
+        className="btn ghost sm cal-nav-btn"
+        onClick={() => setWeekAnchor((k) => shiftDayKey(k, 7))}
+        aria-label="الأسبوع التالي"
+      >
+        <Icon icon={ChevronLeft} size={16} aria-hidden />
+      </button>
+    </div>
+  );
+
   return (
     <div className="r319s-page">
     <PageFrame width="default">
       <PageHeader icon={CalendarDays}
         eyebrow="طلاب الجامعة"
         title="التقويم الأكاديمي"
-        description={
-          'كل مواعيدك في نظرة واحدة: الحصص الأسبوعية، ومواعيد تسليم الواجبات، ' +
-          'ونوافذ الاختبارات، والبث المباشر — بتوقيت ليبيا.'
-        }
+        description="حصصك الأسبوعية ومواعيد الواجبات ونوافذ الاختبارات والبث المباشر، بتوقيت ليبيا."
         /* r341 D7a — the header's action seat: the honest cross-route
            verb on the accent register (the quality pages' «لوحة الجودة»
            precedent). The calendar is a read-only composition — its one
@@ -361,9 +506,13 @@ export default function StudentCalendarPage() {
             value: enrollments.data?.length ?? 0,
           },
           {
-            label: 'مواعيد في الشهر المعروض',
-            value: monthEventTotal,
-            delta: monthEventCount > 0
+            label: mode === 'month'
+              ? 'مواعيد في الشهر المعروض'
+              : mode === 'week'
+                ? 'مواعيد في الأسبوع المعروض'
+                : 'مواعيد في الأجندة',
+            value: mode === 'month' ? monthEventTotal : mode === 'week' ? weekEventTotal : agendaEventTotal,
+            delta: mode === 'month' && monthEventCount > 0
               ? countAr(monthEventCount, ['يوم واحد له مواعيد', 'يومان لهما مواعيد', 'أيام لها مواعيد', 'يوماً له مواعيد'])
               : undefined,
           },
@@ -378,23 +527,106 @@ export default function StudentCalendarPage() {
         ]}
       />
 
-      {/* R319 (c3-S2): the week strip — the page's genuine today/week
-          context: the current week as one hairline row of 7 cells with
-          today inked, above the month grid whose today cell anchors it. */}
-      <WeekStrip />
+      {/* r405 W1 — the mode switcher: شهر / أسبوع / أجندة (the shared
+          tablist grammar; the sheet below answers the aria-controls).
+          The retired WeekStrip lived here — the new WEEK view carries
+          the same datum with its events, so the strip was a third time
+          surface on one page (the r351 lesson applied one screen late). */}
+      {modeTabs}
 
-      {/* R359 — the framed month sheet: the [01] MONTH SHEET section
-          carries the month readout as its title (aria-live preserved)
-          and the month navigation on the head rule's aside slot. The
-          legend / weekday row / 42-cell grid / day detail keep their
-          cal-* anatomy inside the frame — pad=none because the grid IS
-          the body. */}
+      {/* R359 — the framed calendar sheet: the title + aside follow the
+          active mode (month readout + month nav · week range + week nav ·
+          agenda title, no nav). The legend / weekday row / 42-cell grid /
+          day detail keep their cal-* anatomy inside the frame — pad=none
+          because the grid IS the body. */}
       <SheetSection
         size="lg"
-        title={<span aria-live="polite">{monthTitleAr(view.year, view.month)}</span>}
-        aside={monthNav}
+        title={
+          <span aria-live="polite">
+            {mode === 'month'
+              ? monthTitleAr(view.year, view.month)
+              : mode === 'week'
+                ? weekTitle
+                : 'الأجندة القادمة'}
+          </span>
+        }
+        aside={mode === 'month' ? monthNav : mode === 'week' ? weekNav : undefined}
         pad="none"
       >
+        {mode === 'week' ? (
+          /* r405 W1 — WEEK VIEW: the seven days of the anchored week as
+             columns (a stacked day list below 760px), every event a link
+             row in the cal-event grammar. Today inks; quiet days say so. */
+          <div className="cal-week" id="cal-mode-panel" role="tabpanel" aria-label={`أسبوع ${weekTitle}`}>
+            {weekCells.map((c) => {
+              const evs = byDay.get(c.key) ?? [];
+              const isToday = c.key === todayKey;
+              const isWeekend = c.dow === 5 || c.dow === 6;
+              return (
+                <section key={c.key} className="cal-wday" data-today={isToday || undefined} data-weekend={isWeekend || undefined}>
+                  <h4 className="cal-wday-head">
+                    <span className="cal-wday-name">{isToday ? 'اليوم' : WEEKDAY_NAMES_AR[c.dow]}</span>
+                    <bdi className="cal-wday-num">{c.day}</bdi>
+                  </h4>
+                  {evs.length === 0 ? (
+                    <p className="cal-wday-empty">لا مواعيد</p>
+                  ) : (
+                    <div className="cal-wday-events">
+                      {evs.map((ev) => (
+                        <Link key={ev.id} to={ev.to} className="cal-wchip" data-kind={ev.kind}>
+                          <i className="cal-dot" data-kind={ev.kind} aria-hidden />
+                          <span className="cal-wchip-time">{ev.time ? <bdi>{ev.time}</bdi> : '—'}</span>
+                          <span className="cal-wchip-title">{ev.title}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        ) : mode === 'agenda' ? (
+          /* r405 W1 — AGENDA VIEW: today forward, 30 days, one grouped
+             list in the cal-event-row grammar (times in mono, kind icons,
+             every row a link). Day groups stay flat — no nesting. */
+          <div className="cal-agenda" id="cal-mode-panel" role="tabpanel" aria-label="مواعيد الأيام الثلاثين القادمة">
+            {agendaDays.length === 0 ? (
+              <SheetEmpty
+                code="NO-EVENTS"
+                title="لا مواعيد قادمة"
+                desc="لا مواعيد خلال 30 يوماً قادمة. عد إلى وضع الشهر لاستعراض مواعيد أبعد من ذلك."
+                art={<EmptyCoursesPlate />}
+              />
+            ) : agendaDays.map(({ key, events }) => (
+              <section key={key} className="cal-agenda-day" data-today={key === todayKey || undefined}>
+                <h4 className="cal-agenda-head">
+                  <span className="cal-agenda-date">{key === todayKey ? `اليوم · ${selectedDayLabel(key)}` : selectedDayLabel(key)}</span>
+                  <span className="sg-flag" data-tone="signal">{arUnit(events.length, 'حدث واحد', 'حدثان', 'أحداث')}</span>
+                </h4>
+                <div className="cal-detail-list">
+                  {events.map((ev) => (
+                    <Link key={ev.id} to={ev.to} className="cal-event-row">
+                      <span className="cal-event-icon" data-kind={ev.kind}>
+                        <Icon icon={KIND_ICON[ev.kind]} size={18} aria-hidden />
+                      </span>
+                      <span className="cal-event-time">
+                        {ev.time ? <bdi>{ev.time}</bdi> : '—'}
+                      </span>
+                      <span className="cal-event-title">
+                        {ev.title}
+                        {ev.phase && (
+                          <span className="cal-event-phase">{examPhaseLabel(ev.phase)}</span>
+                        )}
+                      </span>
+                      <Icon icon={ChevronLeft} size={16} className="cal-event-chevron" aria-hidden />
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <>
         {/* the reference micro-label: the legend is a metadata block — classify
             it (the chips below carry the kinds; tone on the dot only). */}
         <div className="cal-legend" aria-label="مفتاح الرموز">
@@ -445,7 +677,7 @@ export default function StudentCalendarPage() {
                 data-today={isToday || undefined}
                 data-selected={selectedKey === cell.key || undefined}
                 aria-pressed={selectedKey === cell.key}
-                aria-label={`${dayName} ${cell.day}${eventCount > 0 ? ` — ${arUnit(eventCount, 'حدث واحد', 'حدثان', 'أحداث')}` : ''}`}
+                aria-label={`${dayName} ${cell.day}${eventCount > 0 ? ` · ${arUnit(eventCount, 'حدث واحد', 'حدثان', 'أحداث')}` : ''}`}
                 onClick={() => setSelectedKey(cell.key)}
               >
                 <span className="cal-day-num">{cell.day}</span>
@@ -471,14 +703,14 @@ export default function StudentCalendarPage() {
             <SheetEmpty
               code="NO-EVENTS"
               title="شهر هادئ"
-              desc={`لا مواعيد في ${monthTitleAr(view.year, view.month)} — جرّب شهرًا آخر، أو راجع جدولك ومقرّراتك.`}
+              desc={`لا مواعيد في ${monthTitleAr(view.year, view.month)}. جرّب شهرًا آخر، أو راجع جدولك ومقرّراتك.`}
               art={<EmptyCoursesPlate />}
             />
           ) : selectedEvents.length === 0 ? (
             <EmptyState
               icon={CalendarDays}
               title={selectedKey ? selectedDayLabel(selectedKey) : 'اختر يومًا'}
-              description="لا أحداث في هذا اليوم — اختر يومًا آخر من الشبكة أعلاه."
+              description="لا أحداث في هذا اليوم. اختر يومًا آخر من الشبكة أعلاه."
             />
           ) : (
             <>
@@ -525,6 +757,8 @@ export default function StudentCalendarPage() {
             </>
           )}
         </div>
+          </>
+        )}
       </SheetSection>
     </PageFrame>
     </div>

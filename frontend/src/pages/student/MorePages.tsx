@@ -64,6 +64,9 @@ import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
 /* r395 — product-surface scoped fixes (the social like-pair restructure). */
 import '../../styles/surfaces/r395-student.css';
+/* r405 W1 — the alerts surface's own harmonics (the unread rail + the
+   body's legibility step), scoped under .r405-alerts. */
+import '../../styles/r405/student-alerts.css';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, RadialLinearScale, PointElement, LineElement, Filler);
 
@@ -605,7 +608,7 @@ export function AlertsPage() {
   };
 
   return (
-    <div className="r319s-page">
+    <div className="r319s-page r405-alerts">
     <PageFrame width="default">
       <PatternPageHeader
         eyebrow="طلاب الجامعة"
@@ -652,13 +655,15 @@ export function AlertsPage() {
             empty: feed.isPending,
           },
           {
-            label: 'غير مقروءة (من الخادم)',
+            /* r405 W1 voice: «من الخادم» was engineering speak — the
+               student reads the count, not its transport. */
+            label: 'غير مقروءة',
             value: feed.isPending ? 0 : feed.isError ? '—' : unreadCount,
             empty: feed.isPending,
           },
           {
-            label: 'مُحمَّلة في هذه الصفحة',
-            value: items.length,
+            label: 'مقروءة',
+            value: feed.isPending ? 0 : feed.isError ? '—' : total - unreadCount,
             empty: feed.isPending,
           },
         ]}
@@ -2011,7 +2016,7 @@ export function DownloadsPage() {
       <PatternPageHeader
         eyebrow="طلاب الجامعة"
         title="مركز التحميلات"
-        description="ملفّات مقرّراتك في مكان واحد — وحالة كل رابط معلَنة."
+        description="ملفّات مقرّراتك كلّها هنا، وحالة كل رابط معلَنة."
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6):
            «مقرّراتي الدراسية» is where the files originate,

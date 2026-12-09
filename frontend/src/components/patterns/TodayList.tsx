@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 /**
  * TodayList — «ما ينتظرك اليوم» (عقد Agent S — r210).
@@ -31,10 +31,15 @@ export function TodayList({
   title,
   items,
   emptyState,
+  listRef,
 }: {
   title?: string;
   items: TodayItem[];
   emptyState?: ReactNode;
+  /** r405 (ember-student, cross-scope additive): optional ref onto the
+   *  rows' <ul> — lets the dashboard mount the FLIP list life (reorders
+   *  slide, new rows rise). No behavior change for other callers. */
+  listRef?: Ref<HTMLUListElement>;
 }) {
   return (
     <section className="pf-today" aria-label={title}>
@@ -42,7 +47,7 @@ export function TodayList({
       {items.length === 0 ? (
         emptyState ?? null
       ) : (
-        <ul className="pf-today-list">
+        <ul className="pf-today-list" ref={listRef}>
           {items.map((item) => (
             <li key={item.id} className="pf-today-item">
               <span className={`pf-today-urgency ${item.urgency ?? 'later'}`} aria-hidden="true" />

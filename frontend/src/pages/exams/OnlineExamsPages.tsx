@@ -1404,7 +1404,7 @@ export function ExamTakerPage() {
                     h1 moment and carries the page-index mono label like
                     every pattern-library header on the sheet. */}
                 <span className="page-index" aria-hidden="true" dir="ltr">[01]</span>
-                {hasLiveAttempt ? 'لديك محاولة قيد التقدم' : 'هل أنت مستعد للبدء؟'}
+                {hasLiveAttempt ? 'لديك محاولة قيد التقدم' : 'قبل أن تبدأ'}
               </p>
               {/* PI-REC contract reconciliation: the D5 resume contract
                   pins the begin screen's h1 as the honest resume/ready
