@@ -412,3 +412,18 @@
   .r319s-coursebar-fill,
   .r319s-coursebar-tick { transition: none; }
 }
+
+/* ═════════════════════════════════════════════════════════════════════
+   r405 (ember-student · W5) — the touch floor reaches the compact
+   controls. The shared .tab / .pill grammars measured 40px tall on
+   desktop (44 only via the coarse-pointer media); the r405 click
+   contract is pointer-independent: hit area ≥ 44×44 on every control
+   this scope renders. Scoped to the student sheet's pages (other
+   roles' surfaces keep their shared look for Agent 4 to converge).
+   ═════════════════════════════════════════════════════════════════════ */
+/* Unlayered on purpose: the .tab/.pill base anatomy rides unlayered
+   sheets, and a layered override would lose that cascade. */
+.r319s-page .tab,
+.r319s-page .pill {
+  min-block-size: 44px;
+}

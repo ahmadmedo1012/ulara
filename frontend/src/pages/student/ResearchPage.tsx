@@ -84,16 +84,16 @@ function nextStepFor(paper: ResearchPaper, isScanning: boolean): { k: string; hi
   switch (paper.status) {
     case 'UPLOADED':
       return isScanning
-        ? { k: 'جارٍ الآن', hint: 'الفحص الأوتوماتيكي يجري — النتائج تظهر هنا تلقائياً.' }
+        ? { k: 'جارٍ الآن', hint: 'الفحص الأوتوماتيكي يجري. النتائج تظهر هنا تلقائياً.' }
         : { k: 'الخطوة التالية', hint: 'ابدأ الفحص الأوتوماتيكي (انتحال + محتوى ذكاء اصطناعي).' };
     case 'SCANNING':
-      return { k: 'جارٍ الآن', hint: 'الفحص الأوتوماتيكي يجري — النتائج تظهر هنا تلقائياً.' };
+      return { k: 'جارٍ الآن', hint: 'الفحص الأوتوماتيكي يجري. النتائج تظهر هنا تلقائياً.' };
     case 'CHECKS_PASSED':
-      return { k: 'الخطوة التالية', hint: 'بانتظار تقييم أستاذك — لا إجراء مطلوب منك الآن.' };
+      return { k: 'الخطوة التالية', hint: 'بانتظار تقييم أستاذك. لا إجراء مطلوب منك الآن.' };
     case 'CHECKS_FAILED':
-      return { k: 'الخطوة التالية', hint: 'ارفع نسخة معدّلة — عنوانك وملخّصك يُعبّآن مسبقاً.' };
+      return { k: 'الخطوة التالية', hint: 'ارفع نسخة معدّلة. عنوانك وملخّصك يُعبّآن مسبقاً.' };
     case 'GRADED':
-      return { k: 'التقييم وصل', hint: 'راجع الدرجة والملاحظات — النشر قرار الأستاذ.' };
+      return { k: 'التقييم وصل', hint: 'راجع الدرجة والملاحظات. النشر قرار الأستاذ.' };
     case 'PUBLISHED':
       return { k: 'مكتمل', hint: 'البحث متاح للجميع في مكتبة الجامعة.' };
   }
@@ -140,7 +140,7 @@ export default function StudentResearchPage() {
     try {
       await scan.mutateAsync(id);
     } catch (e) {
-      setScanError(apiErrorMessage(e, 'تعذَّر بدء الفحص — تحقّق من اتصالك وحاول مرة أخرى.'));
+      setScanError(apiErrorMessage(e, 'تعذَّر بدء الفحص. تحقّق من اتصالك وحاول مرة أخرى.'));
     } finally {
       setScanningId(null);
     }
@@ -365,7 +365,7 @@ export default function StudentResearchPage() {
               // generic «تحقّق من اتصالك» fallback; the quota 413 keeps
               // its own honest backend message.
               setUploadError(
-                pdfUploadErrorMessage(e, 'تعذَّر رفع البحث — تحقّق من اتصالك وحاول مرة أخرى.'),
+                pdfUploadErrorMessage(e, 'تعذَّر رفع البحث. تحقّق من اتصالك وحاول مرة أخرى.'),
               );
             }
           }}
@@ -720,7 +720,7 @@ function UploadModal({
         <FormField
           label="ملف البحث (PDF، اختياري)"
           id={fileId}
-          hint="ملفات PDF فقط، بحد أقصى 20 ميغابايت — بدون ملف يسجّل البحث بعنوانه وملخصه فقط."
+          hint="ملفات PDF فقط، بحد أقصى 20 ميغابايت. بدون ملف يسجّل البحث بعنوانه وملخصه فقط."
           error={fileError ?? undefined}
         >
           <input

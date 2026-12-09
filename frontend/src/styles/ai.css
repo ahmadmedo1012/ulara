@@ -207,12 +207,19 @@
    drives it (headless audits measure fine-pointer at 360px; real touch
    laptops at wide viewports keep the coarse arm). The design-tokens
    touchFloor (44) is an absolute floor, not a pointer-type privilege. */
-@media (pointer: coarse), (max-width: 767px) {
-  .ai-surface .chat-input { min-block-size: 44px; }
-  .ai-surface .chat-send { min-inline-size: 44px; min-block-size: 44px; }
-  .ai-surface .ai-quick-chip { min-block-size: 44px; }
-  .ai-surface .chat-retry { min-block-size: 44px; }
-}
+/* r405 (ember-student · the click law): the conversation delete is an
+   icon-only seat — its 44px floor rides the same law (the .btn.sm
+   compact register measured 43.5px on subpixel layouts). */
+.ai-surface .ai-conv-actions .btn { min-block-size: 44px; min-inline-size: 44px; }
+/* r405 (ember-student · the click law): the touch floor is
+   pointer-independent now — the send/stop slot, the quick chips and
+   the retry seat carry 44px both axes at every viewport and pointer
+   (the mouse rhythm keeps its compact padding around the larger hit
+   box). */
+.ai-surface .chat-input { min-block-size: 44px; }
+.ai-surface .chat-send { min-inline-size: 44px; min-block-size: 44px; }
+.ai-surface .ai-quick-chip { min-block-size: 44px; }
+.ai-surface .chat-retry { min-block-size: 44px; }
 /* r387 H153 — the failed-reply bubble. .chat-error, .r305ai-err-meta and
    .r305ai-err-code had no rule: the server message, the support code and
    the retry button ran together as inline text. A column with a danger

@@ -72,9 +72,11 @@ const AUDIT_FN = `async () => {
   const label = (el) => {
     const t = (el.getAttribute('aria-label') || '').trim();
     if (t) return t;
-    const lbl = el.closest('[aria-labelledby]');
-    if (lbl) {
-      const src = document.getElementById(lbl.getAttribute('aria-labelledby'));
+    /* only the element's OWN labelledby (an ancestor's points at the
+       GROUP title and mislabels every nested control — the library
+       filter drawer's chips all read «الكتب» before this fix). */
+    if (el.hasAttribute('aria-labelledby')) {
+      const src = document.getElementById(el.getAttribute('aria-labelledby'));
       if (src) return src.textContent.trim().slice(0, 80);
     }
     if (el.hasAttribute('title')) return el.getAttribute('title').trim().slice(0, 80);
@@ -108,7 +110,7 @@ const AUDIT_FN = `async () => {
       dead: isDead && !ariaDisabled,
       small: (r.width > 0 && r.height > 0) && (r.width < 44 || r.height < 44) && !el.closest('nav[data-density="compact"]') && el.getAttribute('data-audit-allow-small') === null && el.type !== 'radio' && el.type !== 'checkbox',
       disabledNoReason: ariaDisabled && !hasReason,
-      iconOnly,
+      iconOnly, cls: (el.className && typeof el.className === 'string' ? el.className.split(' ')[0] : ''),
       ariaCurrent: el.getAttribute('aria-current') || null,
     });
   }

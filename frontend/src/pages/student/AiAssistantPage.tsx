@@ -583,7 +583,7 @@ export default function AiAssistantPage() {
           refetch={() => void conversations.refetch()}
           deleteError={
             delConversation.isError
-              ? apiErrorMessage(delConversation.error, 'لم تُحذف المحادثة — حاول مرة أخرى.')
+              ? apiErrorMessage(delConversation.error, 'لم تُحذف المحادثة. حاول مرة أخرى.')
               : null
           }
           deletePending={delConversation.isPending}
