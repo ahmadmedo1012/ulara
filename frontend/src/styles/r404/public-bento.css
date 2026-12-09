@@ -1,0 +1,204 @@
+/* ════════════════════════════════════════════════════════════════════
+   r404 W3 — the bento (Pillars.tsx). Imported from the component
+   module, never from main.tsx. Scoped under .w2-pillars.r4-bento.
+
+   Eight tiles of different sizes: the three pillar statements own the
+   wide cells; the small cells carry fixture-fed micro-demos. Fine
+   pointers get a cursor-following amber spotlight through --mx/--my
+   (written per slot by usePointerVars) and a 4px hover lift; hover
+   moves nothing else. RM/coarse: no spotlight, no lift.
+   ════════════════════════════════════════════════════════════════════ */
+
+.w2-pillars.r4-bento .r4-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--w-s3);
+}
+.r4-tile-slot {
+  display: grid;
+}
+.r4-tile-slot--w2 {
+  grid-column: span 2;
+}
+
+/* ── the tile seat ────────────────────────────────────────────────── */
+.r4-tile-slot .r4-tile {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-content: start;
+  gap: var(--w-s2);
+  block-size: 100%;
+  padding: var(--w-s4);
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-1);
+  transition:
+    transform 0.25s var(--w-ease-out),
+    box-shadow 0.25s var(--w-ease-out);
+}
+/* the cursor spotlight: one radial wash per tile, driven by --mx/--my */
+.r4-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    var(--w-amber-soft),
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 0.3s var(--w-ease-out);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .r4-tile-slot:hover .r4-tile {
+    transform: translateY(-4px);
+    box-shadow: var(--w-shadow-2);
+  }
+  .r4-tile-slot:hover .r4-tile::after { opacity: 0.55; }
+}
+
+/* ── pillar tiles (the wide cells) ────────────────────────────────── */
+.r4-tile--pillar { gap: var(--w-s2); }
+.r4-tile--pillar .w2-pillar-question {
+  margin: 0;
+  color: var(--w-amber-text);
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+}
+.r4-tile--pillar .w2-pillar-claim {
+  margin: 0 0 var(--w-s1);
+  font-family: var(--font-display, inherit);
+  font-size: clamp(22px, 1.9vw, 30px);
+  line-height: 1.4;
+  color: var(--w-ink);
+  text-wrap: balance;
+}
+.r4-tile--pillar .w2-pillar-body {
+  margin: 0 0 var(--w-s3);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--w2-ink-2, var(--w-ink));
+  text-wrap: pretty;
+  padding-inline-end: 92px; /* keep the corner art out of the text */
+}
+.r4-tile-art {
+  position: absolute;
+  inset-block-end: var(--w-s2);
+  inset-inline-end: var(--w-s2);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* ── demo tiles ───────────────────────────────────────────────────── */
+.r4-tile-tag {
+  justify-self: start;
+  padding: 1px var(--w-s2);
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2, var(--w-amber-soft));
+  color: var(--w2-ink-2, var(--w-ink));
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.r4-tile-cap {
+  font-size: 0.75rem;
+  color: var(--w2-ink-3, var(--w-ink));
+}
+.r4-tile--ring { align-content: center; justify-items: center; text-align: center; }
+.r4-tile--ring .r4-tile-tag { justify-self: center; }
+.r4-tile-ring { inline-size: 88px; block-size: 88px; }
+.r4-tile-ring-track { fill: none; stroke: var(--w-amber-soft); stroke-width: 7; }
+.r4-tile-ring-val { fill: none; stroke: var(--w-amber); stroke-width: 7; stroke-linecap: round; }
+.r4-tile--ring b {
+  font-family: var(--font-mono, inherit);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  color: var(--w-ink);
+  margin-block-start: calc(-58px);
+}
+.r4-tile--ring .r4-tile-cap { margin-block-start: var(--w-s2); }
+
+.r4-tile-rows { display: grid; gap: var(--w-s2); align-content: center; block-size: 100%; }
+.r4-tile-row { display: flex; align-items: center; gap: 10px; }
+.r4-tile-row i {
+  flex: none;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--w-ok);
+}
+.r4-tile-row i[data-dot='next'] { background: var(--w-shape-sky); }
+.r4-tile-row b { display: block; font-size: 0.8125rem; color: var(--w-ink); }
+.r4-tile-row span { display: block; font-size: 0.75rem; color: var(--w2-ink-3, var(--w-ink)); }
+
+.r4-tile-chips { display: flex; flex-wrap: wrap; gap: var(--w-s2); align-content: center; block-size: 100%; }
+.r4-tile-chip {
+  padding: 3px var(--w-s3);
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2, var(--w-amber-soft));
+  color: var(--w2-ink-2, var(--w-ink));
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.r4-tile-chip[data-state='published'] {
+  background: color-mix(in srgb, var(--w-ok) 14%, var(--w-surface));
+  color: var(--w-ok-text, var(--w-ok));
+}
+
+.r4-tile-bars { display: grid; gap: 8px; align-content: center; block-size: 100%; }
+.r4-tile-bars i {
+  display: block;
+  block-size: 10px;
+  border-radius: var(--w-r-pill);
+  background: var(--w-shape-sky);
+}
+.r4-tile-bars i[data-tone='ok'] { background: var(--w-ok); }
+.r4-tile-bars i + i { opacity: 0.75; }
+
+.r4-tile-nums {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--w-s2);
+  align-content: center;
+  block-size: 100%;
+  text-align: center;
+}
+.r4-tile-nums b {
+  display: block;
+  font-family: var(--font-mono, inherit);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.375rem;
+  color: var(--w-ink);
+}
+.r4-tile-nums span { font-size: 0.75rem; color: var(--w2-ink-3, var(--w-ink)); }
+
+.r4-tile--type { align-content: center; justify-items: center; text-align: center; }
+.r4-tile-word {
+  font-family: var(--font-monumental, var(--font-display, inherit));
+  font-size: clamp(44px, 4vw, 64px);
+  line-height: 1.1;
+  color: var(--w-ink);
+}
+.r4-tile-word i { color: var(--w-amber); font-style: normal; }
+
+/* ── responsive ───────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .w2-pillars.r4-bento .r4-bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .r4-tile-slot--w2 { grid-column: span 2; }
+  .r4-tile--pillar .w2-pillar-body { padding-inline-end: 0; }
+  .r4-tile--pillar .r4-tile-art { display: none; }
+}
+@media (max-width: 560px) {
+  .w2-pillars.r4-bento .r4-bento-grid { grid-template-columns: 1fr; }
+  .r4-tile-slot--w2 { grid-column: auto; }
+  .r4-tile-slot .r4-tile { min-block-size: 150px; }
+}
+
+/* ── reduced motion: no lift, no spotlight fade ───────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .r4-tile-slot .r4-tile { transition: none; }
+  .r4-tile::after { transition: none; }
+  .r4-tile-slot:hover .r4-tile { transform: none; }
+}

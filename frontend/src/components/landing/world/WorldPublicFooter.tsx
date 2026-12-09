@@ -1,18 +1,32 @@
 /**
- * WorldPublicFooter — the one public footer for the world surfaces.
+ * WorldPublicFooter — r404 W3 «the mega footer».
  *
- * Owns the funnel's closing doors: ONE primary register («أنشئ حسابك»)
- * and ONE ghost login («تسجيل الدخول») — plus the honest sitemap of the
- * real public routes and the «بيانات تجريبية» disclosure line for the
- * preview surfaces. No invented entities: every link points to a route
- * that exists.
+ * Kept by contract (funnel + e2e): ONE primary register door
+ * («أنشئ حسابك»), ONE ghost login, the honest sitemap of real routes,
+ * the .w2-wordmark, and both disclosure lines. Added: the GIANT
+ * Jomhuria wordmark band that closes the page (cropped at the seam),
+ * a light/dark/system theme toggle riding the real theme store, and a
+ * magnetic back-to-top key on fine pointers.
  */
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../lib/routes';
+import { useThemeStore } from '../../../stores/theme.store';
+import { usePointerLife } from '../../../lib/life/useLife';
+import '../../../styles/r404/public-footer.css';
+
+const MODE_LABEL: Record<'light' | 'dark' | 'system', string> = {
+  light: 'النهاري',
+  dark: 'الليلي',
+  system: 'حسب النظام',
+};
 
 export default function WorldPublicFooter() {
+  const mode = useThemeStore((s) => s.mode);
+  const cycle = useThemeStore((s) => s.cycle);
+  const magnet = usePointerLife<HTMLAnchorElement>('magnet');
+
   return (
-    <footer className="w2-footer">
+    <footer className="w2-footer r4-footer">
       <div className="w2-footer-cta">
         <div className="w2-footer-cta-copy">
           <h2 className="w2-footer-title">ابدأ مسارك في أُلارا اليوم</h2>
@@ -62,9 +76,61 @@ export default function WorldPublicFooter() {
         </nav>
       </div>
 
+      {/* the giant wordmark closes the page — decorative, cropped at the seam */}
+      <div className="r4-footer-giant" aria-hidden="true">
+        <span className="r4-footer-halo" data-tone="peach" />
+        <span className="r4-footer-halo" data-tone="sky" />
+        <span className="r4-footer-giant-word">أُلارا<i>.</i></span>
+      </div>
+
       <div className="w2-footer-fine">
         <p>© <span dir="ltr">2026</span> أُلارا — جميع الحقوق محفوظة.</p>
         <p>البيانات الظاهرة في نُسخ العرض على هذه الصفحة بيانات تجريبية لبيئة العرض.</p>
+        <div className="r4-footer-tools">
+          <button
+            type="button"
+            className="r4-footer-theme"
+            onClick={cycle}
+            aria-label={`تبديل المظهر — الحالي: ${MODE_LABEL[mode]}`}
+          >
+            {/* sun / moon / auto glyph follows the mode */}
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              {mode === 'light' && <circle cx="10" cy="10" r="4.5" className="r4-theme-core" />}
+              {mode === 'light' && (
+                <g className="r4-theme-rays">
+                  <line x1="10" y1="1.5" x2="10" y2="3.6" />
+                  <line x1="10" y1="16.4" x2="10" y2="18.5" />
+                  <line x1="1.5" y1="10" x2="3.6" y2="10" />
+                  <line x1="16.4" y1="10" x2="18.5" y2="10" />
+                  <line x1="4" y1="4" x2="5.5" y2="5.5" />
+                  <line x1="14.5" y1="14.5" x2="16" y2="16" />
+                  <line x1="4" y1="16" x2="5.5" y2="14.5" />
+                  <line x1="14.5" y1="5.5" x2="16" y2="4" />
+                </g>
+              )}
+              {mode === 'dark' && (
+                <path
+                  className="r4-theme-core"
+                  d="M15.5 12.3A6.6 6.6 0 0 1 7.7 4.5a6.6 6.6 0 1 0 7.8 7.8Z"
+                  transform="translate(0 0)"
+                />
+              )}
+              {mode === 'system' && (
+                <g className="r4-theme-auto">
+                  <rect x="2.5" y="4" width="15" height="10" rx="2" fill="none" strokeWidth="1.6" />
+                  <line x1="6.5" y1="16.8" x2="13.5" y2="16.8" strokeWidth="1.6" />
+                </g>
+              )}
+            </svg>
+            <span>المظهر: {MODE_LABEL[mode]}</span>
+          </button>
+          <a href="#top" className="r4-footer-top" ref={magnet}>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 16V4.8M10 4.8 5.4 9.4M10 4.8l4.6 4.6" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>إلى الأعلى</span>
+          </a>
+        </div>
       </div>
     </footer>
   );

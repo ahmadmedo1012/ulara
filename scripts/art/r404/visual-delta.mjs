@@ -1,98 +1,62 @@
+#!/usr/bin/env node
 /**
- * r404 visual-delta — the visible-change gate. Compares every
- * matching pair of PNGs in two capture directories (before/after
- * atlases from shoot.mjs) pixel-by-pixel in a headless Chromium
- * canvas (no native deps): a pixel counts as changed when its ΔRGB
- * per-channel distance exceeds 24. Screens are compared at their
- * native viewport size; a size mismatch normalizes to the smaller
- * pair.
- *
- *   npx tsx scripts/art/r404/visual-delta.mjs \
- *     --before ../../art/r404/before --after ../../art/r404/after \
- *     [--ids student-dashboard,admin-dashboard] [--min 15] [--pair a.png,b.png]
- *
- * Prints one JSON object per line {screen, changedPct} + a summary;
- * exit 1 when any screen lands below --min (default 15 — the r404
- * gate; the landing hero's 35 belongs to the other agent's scope).
+ * r404 visual-delta.mjs — THE GATE. Counts pixels whose ΔRGB > 24 between
+ * a "before" and an "after" capture of the same screen (resized to match).
+ * Usage:
+ *   node scripts/art/r404/visual-delta.mjs --before DIR1 --after DIR2 [--only home,auth]
+ * Prints JSON: [{screen, beforePx, afterPx, changedPct, verdict}]
+ * Verdict: pass if changedPct >= min (default 15; use --min 35 for the hero).
  */
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { chromium } from '@playwright/test';
+import { createRequire } from 'node:module';
 
-function arg(name, fallback = undefined) {
-  const i = process.argv.indexOf(`--${name}`);
-  if (i === -1) return fallback;
-  const v = process.argv[i + 1];
-  return v && !v.startsWith('--') ? v : true;
-}
-const list = (v) => (typeof v === 'string' ? v.split(',').map((s) => s.trim()) : undefined);
+const reqS = createRequire('/home/z/.npm-global/lib/node_modules/sharp/');
+const sharp = reqS('sharp');
 
-const beforeDir = path.resolve(arg('before', 'art/r404/before'));
-const afterDir = path.resolve(arg('after', 'art/r404/after'));
-const idFilter = list(arg('ids'));
-const min = Number(arg('min', 15));
+const arg = (k, d = '') => {
+  const m = process.argv.find((a) => a.startsWith(`--${k}=`));
+  if (m) return m.slice(k.length + 3);
+  const i = process.argv.indexOf(`--${k}`);
+  return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : d;
+};
+const BEFORE = arg('before');
+const AFTER = arg('after');
+const ONLY = arg('only', '').split(',').filter(Boolean);
+const MIN = parseFloat(arg('min', '15'));
 
-const pairs = [];
-if (arg('pair')) {
-  const [a, b] = String(arg('pair')).split(',').map((p) => p.trim());
-  pairs.push({ name: path.basename(a, '.png'), a: path.resolve(a), b: path.resolve(b) });
-} else {
-  const after = new Set(await readdir(afterDir));
-  for (const f of await readdir(beforeDir)) {
-    if (!f.endsWith('.png') || !after.has(f)) continue;
-    if (idFilter && !idFilter.some((id) => f.startsWith(`${id}.`))) continue;
-    pairs.push({ name: f.replace(/\.png$/, ''), a: path.join(beforeDir, f), b: path.join(afterDir, f) });
+const list = async (dir) => (await readdir(dir)).filter((f) => f.endsWith('.png'));
+const [bFiles, aFiles] = await Promise.all([list(BEFORE), list(AFTER)]);
+const pairs = bFiles.filter((f) => aFiles.includes(f) && (!ONLY.length || ONLY.some((o) => f.startsWith(o))));
+
+const rows = [];
+for (const f of pairs) {
+  const screen = f.replace(/\.png$/, '');
+  const a = sharp(path.join(BEFORE, f));
+  const b = sharp(path.join(AFTER, f));
+  const [metaA, metaB] = [await a.metadata(), await b.metadata()];
+  const W = Math.min(metaA.width, metaB.width);
+  const H = Math.min(metaA.height, metaB.height);
+  const [ra, rb] = await Promise.all([
+    a.resize(W, H, { fit: 'fill' }).removeAlpha().raw().toBuffer(),
+    b.resize(W, H, { fit: 'fill' }).removeAlpha().raw().toBuffer(),
+  ]);
+  let changed = 0;
+  const total = W * H;
+  for (let i = 0; i < ra.length; i += 3) {
+    const d = Math.abs(ra[i] - rb[i]) + Math.abs(ra[i + 1] - rb[i + 1]) + Math.abs(ra[i + 2] - rb[i + 2]);
+    if (d > 24) changed += 1;
   }
+  const changedPct = (changed / total) * 100;
+  rows.push({
+    screen,
+    beforePx: `${metaA.width}x${metaA.height}`,
+    afterPx: `${metaB.width}x${metaB.height}`,
+    changedPct: Number(changedPct.toFixed(2)),
+    verdict: changedPct >= MIN ? 'PASS' : 'FAIL',
+  });
 }
-
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
-await page.goto('about:blank');
-
-async function readDataUrl(file) {
-  return `data:image/png;base64,${(await readFile(file)).toString('base64')}`;
-}
-
-const results = [];
-for (const pair of pairs) {
-  const changedPct = await page.evaluate(
-    async ([aUrl, bUrl]) => {
-      const load = (src) => new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error('decode failed'));
-        img.src = src;
-      });
-      const [a, b] = await Promise.all([load(aUrl), load(bUrl)]);
-      const w = Math.min(a.naturalWidth, b.naturalWidth);
-      const h = Math.min(a.naturalHeight, b.naturalHeight);
-      if (w === 0 || h === 0) return -1;
-      const ca = new OffscreenCanvas(w, h);
-      const cb = new OffscreenCanvas(w, h);
-      const xa = ca.getContext('2d', { willReadFrequently: true });
-      const xb = cb.getContext('2d', { willReadFrequently: true });
-      xa.drawImage(a, 0, 0, w, h);
-      xb.drawImage(b, 0, 0, w, h);
-      const da = xa.getImageData(0, 0, w, h).data;
-      const db = xb.getImageData(0, 0, w, h).data;
-      let changed = 0;
-      for (let i = 0; i < da.length; i += 4) {
-        const d =
-          Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]);
-        if (d / 3 > 24) changed++;
-      }
-      return (changed * 100) / (w * h);
-    },
-    [await readDataUrl(pair.a), await readDataUrl(pair.b)],
-  );
-  results.push({ screen: pair.name, changedPct: Math.round(changedPct * 10) / 10 });
-  console.log(JSON.stringify(results.at(-1)));
-}
-await browser.close();
-
-const under = results.filter((r) => r.changedPct < min);
-console.log(
-  `\ndelta: ${results.length} pairs · ${results.length - under.length}/${results.length} ≥ ${min}%` +
-    (under.length ? ` · UNDER: ${under.map((u) => `${u.screen} ${u.changedPct}%`).join(', ')}` : ''),
-);
-process.exit(under.length > 0 ? 1 : 0);
+rows.sort((x, y) => x.screen.localeCompare(y.screen));
+const fails = rows.filter((r) => r.verdict === 'FAIL');
+console.log(JSON.stringify({ min: MIN, pass: rows.length - fails.length, fail: fails.length, rows }, null, 2));
+process.exitCode = fails.length ? 1 : 0;

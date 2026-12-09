@@ -1,0 +1,264 @@
+/* ════════════════════════════════════════════════════════════════════
+   r404 W1 — the landing hero reborn («the university world»).
+   OWNED BY: sections/Hero.tsx (imported from the component module —
+   never from main.tsx). Extends the world/life sheets; overrides are
+   scoped under .w2-hero.r4-hero so no other surface moves.
+
+   The hero becomes a full-viewport illustrated world: a three-depth
+   sky (pointer + scroll parallax through --par-x/--par-y/--scroll-p),
+   floating demo product cards on gated ambient loops, a Jomhuria
+   monumental headline with a self-drawing amber underline, a scaled
+   tactile CTA pair, and a frosted scrolled header. Everything is
+   transform/opacity, token-fed, and collapses to the finished still
+   composition under prefers-reduced-motion.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · the seat: the hero owns the whole first screen ──────────── */
+.w2-hero.r4-hero {
+  min-block-size: min(100svh, 980px);
+  overflow: clip;
+}
+
+.w2-hero.r4-hero .w2-hero-inner,
+.w2-hero.r4-hero .w2-hero-more {
+  position: relative;
+  z-index: 2;
+}
+
+/* ── 2 · the sky: three parallax depths ──────────────────────────── */
+.r4-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.r4-sky-svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.r4-sky-svg g[data-depth] {
+  will-change: transform;
+  transform: translate3d(
+    calc(var(--par-x, 0) * var(--r4-par, -10px)),
+    calc(var(--par-y, 0) * var(--r4-par, -10px) + (var(--scroll-p, 0.45) - 0.45) * var(--r4-drift, 30px)),
+    0
+  );
+}
+.r4-sky-svg g[data-depth='far']  { --r4-par: -10px; --r4-drift: 34px; }
+.r4-sky-svg g[data-depth='mid']  { --r4-par: -22px; --r4-drift: 62px; }
+.r4-sky-svg g[data-depth='near'] { --r4-par: -38px; --r4-drift: 92px; }
+
+/* the sky ribbon draws itself in once the sky is alive (own gate) */
+.r4-sky [data-life-draw='ribbon'] {
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+}
+.r4-sky[data-life-on='true'] [data-life-draw='ribbon'] {
+  animation: r4-draw 1.1s var(--life-spring-gentle, ease-out) 0.35s forwards;
+}
+
+/* ── 3 · the floating product cards (demo snapshot, aria-hidden) ── */
+.r4-cards {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.r4-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  max-inline-size: 252px;
+  padding: 10px 14px;
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-2);
+}
+.r4-card-body {
+  display: grid;
+  gap: 2px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--w2-ink-2, var(--w-ink));
+}
+.r4-card-body b {
+  font-size: 0.875rem;
+  color: var(--w-ink);
+  font-weight: 700;
+}
+.r4-card--ring { inset-inline-end: 9%; top: 17%; }
+.r4-card--lecture { inset-inline-end: 27%; top: 50%; }
+.r4-card--sched { inset-inline-end: 3.5%; top: 61%; }
+.r4-card--notif { inset-inline-end: 31%; top: 9%; }
+
+.r4-ring {
+  inline-size: 44px;
+  block-size: 44px;
+  flex: none;
+}
+.r4-card-ico {
+  inline-size: 34px;
+  block-size: 34px;
+  flex: none;
+  border-radius: var(--w-r-md);
+  background: var(--w-shape-sky);
+}
+.r4-card-ico[data-tone='sky']::after {
+  content: '';
+  display: block;
+  margin: 8px auto;
+  inline-size: 16px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--w-shape-ink);
+  box-shadow: 0 7px 0 var(--w-shape-ink);
+}
+.r4-card-dot {
+  inline-size: 10px;
+  block-size: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--w-amber);
+  box-shadow: 0 0 0 4px var(--w-amber-soft);
+}
+.r4-card-bar {
+  display: block;
+  block-size: 5px;
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2, var(--w-amber-soft));
+  overflow: hidden;
+}
+.r4-card-bar > i {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--w-amber);
+}
+.r4-chip {
+  justify-self: start;
+  padding: 1px var(--w-s2);
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.r4-demo-chip {
+  position: absolute;
+  inset-inline-end: 13%;
+  bottom: 21%;
+  padding: 2px var(--w-s2);
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2);
+  color: var(--w2-ink-2, var(--w-ink));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* gated ambient float loops: only while the card cluster is on screen,
+   the tab is visible, and motion is allowed (useLifeGate drives it) */
+@keyframes r4-float-a { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-11px); } }
+@keyframes r4-float-b { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(9px); } }
+@keyframes r4-float-c { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes r4-float-d { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.r4-cards[data-life-on='true'] .r4-card[data-float='a'] { animation: r4-float-a 7s var(--w-ease-in-out, ease-in-out) infinite; }
+.r4-cards[data-life-on='true'] .r4-card[data-float='b'] { animation: r4-float-b 8.5s var(--w-ease-in-out, ease-in-out) -1.4s infinite; }
+.r4-cards[data-life-on='true'] .r4-card[data-float='c'] { animation: r4-float-c 9.5s var(--w-ease-in-out, ease-in-out) -3.1s infinite; }
+.r4-cards[data-life-on='true'] .r4-card[data-float='d'] { animation: r4-float-d 6.5s var(--w-ease-in-out, ease-in-out) -2.2s infinite; }
+
+/* ── 4 · the monumental headline + the drawn underline ───────────── */
+.w2-hero.r4-hero .w2-hero-title {
+  font-family: var(--font-monumental, var(--font-display, inherit));
+  font-weight: 400;
+  font-size: clamp(76px, 9.4vw, 152px);
+  line-height: 1.12;
+  margin-block-end: var(--w-s5);
+}
+.r4-hero-line-u {
+  position: relative;
+  display: block;
+}
+.r4-underline {
+  position: absolute;
+  inset-inline: 3%;
+  bottom: -0.16em;
+  inline-size: 94%;
+  block-size: 0.13em;
+  overflow: visible;
+  pointer-events: none;
+}
+.r4-underline-path {
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  animation: r4-draw 0.9s var(--life-spring-gentle, ease-out) 1.15s forwards;
+}
+@keyframes r4-draw { to { stroke-dashoffset: 0; } }
+
+/* ── 5 · the stat strip numerals + the scaled tactile CTAs ───────── */
+.r4-num {
+  font-family: var(--font-mono, inherit);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--w-ink);
+  font-size: 1.08em;
+}
+.w2-hero.r4-hero .w2-btn--lg {
+  min-block-size: 58px;
+  padding-block: 15px 17px;
+  font-size: 1.1875rem;
+  border-radius: var(--w-r-lg);
+}
+
+/* ── 6 · the header: frosted once scrolled (additive to world.css) ─ */
+.w2-header[data-scrolled='true'] {
+  background: color-mix(in srgb, var(--w-paper) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+
+/* ── 7 · the phone: art above the fold, one CTA row, no clutter ──── */
+@media (max-width: 720px) {
+  .w2-hero.r4-hero {
+    min-block-size: auto;
+    padding-block: calc(80px + var(--w-s5)) var(--w-s8);
+  }
+  .w2-hero.r4-hero .w2-hero-title {
+    font-size: clamp(58px, 17vw, 84px);
+    line-height: 1.16;
+  }
+  .r4-cards {
+    position: static;
+    inset: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-inline-size: 360px;
+    margin-inline: auto;
+    padding-inline: var(--w-s4);
+    pointer-events: none;
+  }
+  .r4-card {
+    position: static;
+    max-inline-size: none;
+    padding: 9px 12px;
+  }
+  .r4-card--lecture,
+  .r4-card--sched { display: none; }
+  .r4-demo-chip {
+    position: static;
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-block-start: 2px;
+  }
+}
+
+/* ── 8 · reduced motion: the finished still composition ──────────── */
+@media (prefers-reduced-motion: reduce) {
+  .r4-sky-svg g[data-depth] { transform: none; }
+  .r4-sky [data-life-draw='ribbon'] { animation: none; stroke-dashoffset: 0; }
+  .r4-cards .r4-card { animation: none; }
+  .r4-underline-path { animation: none; stroke-dashoffset: 0; }
+}
