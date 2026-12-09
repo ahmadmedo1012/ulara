@@ -7,4 +7,9 @@
  *  14/20, pills 9999" per the radius $doc). The 20px card failures the
  *  r319 shell-chrome journey reported were this stale fixture, not
  *  markup drift: the calendar cards ride --r-xl = 20px, on the scale. */
-export const R369_RADII = ['8px', '10px', '14px', '16px', '20px', '24px', '28px', '9999px'] as const;
+export const R369_RADII = ['8px', '10px', '14px', '16px', '20px', '24px', '28px', '9999px', '999px'] as const;
+// '999px' — the WORLD contract's pill rung (--w-r-pill, world-contract.css
+// is byte-pinned across the four lanes). The world sheet retargets the
+// shared chip/seat surfaces onto it, so a pill on a world surface
+// measures 999px while a legacy --r-full circle still measures 9999px.
+// Both are contract values; neither is an off-scale literal.

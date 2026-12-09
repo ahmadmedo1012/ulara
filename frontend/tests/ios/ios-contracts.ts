@@ -48,11 +48,19 @@ export const IPHONE_PROJECTS: ReadonlySet<string> = new Set(['webkit-iphone', 'c
 /** The owner's exact ghost row («مقرّراتي الدراسية») from the B1 screenshot. */
 export const GHOST_ROW_TEXT = 'مقرّراتي الدراسية';
 
-/** The theme's own paper ground (tokens.css --bg: r397 canon #F3F1E9 /
- * #121212) — the only ground the sheet may paint. */
+/** The theme's own paper ground (the WORLD canon: --w-paper light
+ *  #FBF6EC / dark #141126 — world-contract.css). The APP SHELL (the
+ *  page behind the drawer) paints --w-paper; the DRAWER itself paints
+ *  --w-paper-2 (light #F4ECDC / dark #1B1733) — one step in from the
+ *  page, the sheet grammar's depth cue. The drawer-assertion uses the
+ *  drawer's own paper; the dock assertion uses the page paper. */
 export const PAPER: Record<'light' | 'dark', string> = {
-  light: 'rgb(243, 241, 233)',
-  dark: 'rgb(18, 18, 18)',
+  light: 'rgb(251, 246, 236)',
+  dark: 'rgb(20, 17, 38)',
+};
+export const DRAWER_PAPER: Record<'light' | 'dark', string> = {
+  light: 'rgb(244, 236, 220)',
+  dark: 'rgb(27, 23, 51)',
 };
 
 /** Runtime artifacts (gitignored) — plain screenshots, never pinned. */
