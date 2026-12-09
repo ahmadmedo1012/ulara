@@ -51,7 +51,7 @@ export const changePasswordPolicy = z
   .min(12, '12 حرفًا على الأقل')
   .max(72, '72 حرفًا كحدّ أقصى')
   .refine((pw) => !isCommonPassword(pw), {
-    message: 'كلمة المرور شائعة جدًا — اختر واحدة أقل توقّعًا',
+    message: 'كلمة المرور شائعة جدًا؛ اختر واحدة أقل توقّعًا',
   });
 
 export function useChangePassword() {
