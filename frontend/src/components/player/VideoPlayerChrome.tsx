@@ -563,8 +563,8 @@ export function VideoPlayerChrome({
           onKeyDown={onTrackKeyDown}
         >
           <span className="vpc-rail" aria-hidden>
-            <span className="vpc-buffered" style={{ inlineSize: `${bufferedPct}%` }} />
-            <span className="vpc-played" style={{ inlineSize: `${playedPct}%` }} />
+            <span className="vpc-buffered" style={{ transform: `scaleX(${bufferedPct / 100})` }} />
+            <span className="vpc-played" style={{ transform: `scaleX(${playedPct / 100})` }} />
             {duration > 0 && checkpointTimes.map((t, i) => (
               <span
                 key={i}

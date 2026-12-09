@@ -17,8 +17,10 @@ test.describe('forced-colors: حدود الأزرار وحلقة التركيز'
 
   test('أزرار الهبوط الأساسية والشبحية تستعيد حدودها', async ({ page }) => {
     await page.goto('/');
-    const primary = page.locator('.w369-btn-primary').first();
-    const ghost = page.locator('.w369-btn-ghost').first();
+    /* r402: `/` ships the world landing — the same two control systems the
+       r383 fix targets, under the world button names. */
+    const primary = page.locator('.w2-btn--primary').first();
+    const ghost = page.locator('.w2-btn--quiet').first();
     await expect(primary).toBeVisible();
     await expect(ghost).toBeVisible();
     for (const el of [primary, ghost]) {

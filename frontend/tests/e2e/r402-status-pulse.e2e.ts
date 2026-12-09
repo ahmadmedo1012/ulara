@@ -1,0 +1,126 @@
+/**
+ * r402 — the owner console's status pulse, in a real browser.
+ *
+ * The unit belt (tests/unit/r402-status-pulse.test.ts) pins the stylesheet
+ * contract and the markup-derived state. This belt proves the same contract
+ * on the running app, where computed styles decide:
+ *
+ *   · LIVE      → the dot runs `ulara-heartbeat`, its ring runs
+ *                 `ulara-pulse-ring`;
+ *   · DEGRADED  → both layers are FROZEN (`animation-name: none`) — a
+ *                 failure must never fake life;
+ *   · RM        → both layers are silent under prefers-reduced-motion;
+ *   · PENDING   → both layers are FROZEN while the page's data is still in
+ *                 flight, and the settled live band RESUMES them.
+ *
+ * Pending is deterministic, not timed: the spec holds /owner/stats behind a
+ * gate it releases itself (a page-level route that awaits the test), so the
+ * pending frame cannot slip between the assertion and the read. No sleeps,
+ * no retries, no timing margin.
+ */
+import { test, expect } from './fixtures/e2e';
+
+type Layer = { name: string; state: string };
+
+/** Read the computed animation of the dot and its ring. */
+async function readLayers(page: import('@playwright/test').Page): Promise<{ dot: Layer; ring: Layer }> {
+  return page.evaluate(() => {
+    const el = document.querySelector('.owner-live-status .owner-live-pulse') as HTMLElement | null;
+    if (!el) throw new Error('the live-status pulse is not rendered');
+    const dot = getComputedStyle(el);
+    const ring = getComputedStyle(el, '::after');
+    return {
+      dot: { name: dot.animationName, state: dot.animationPlayState },
+      ring: { name: ring.animationName, state: ring.animationPlayState },
+    };
+  });
+}
+
+test.describe('r402 · the owner status pulse is honest', () => {
+  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 } });
+
+  test('a live status pulses: the dot and its ring both animate', async ({ page }) => {
+    await page.goto('/owner/dashboard');
+    const band = page.locator('.owner-live-status').first();
+    await expect(band).toBeVisible({ timeout: 30_000 });
+    await expect(band).not.toHaveClass(/is-pending|is-degraded/);
+
+    const layers = await readLayers(page);
+    expect(layers.dot.name).toBe('ulara-heartbeat');
+    expect(layers.ring.name).toBe('ulara-pulse-ring');
+    expect(layers.dot.state).toBe('running');
+  });
+});
+
+test.describe('r402 · a failed status freezes the pulse', () => {
+  test.use({
+    e2eRole: 'OWNER',
+    viewport: { width: 1280, height: 900 },
+    apiOverrides: [
+      { method: 'GET', path: '/owner/alerts', status: 500, json: { error: { code: 'INTERNAL_SERVER_ERROR', message: 'تعذّر جلب حالة التنبيهات' } } },
+    ],
+  });
+
+  test('the degraded band stops both layers (never a fake life)', async ({ page }) => {
+    await page.goto('/owner/dashboard');
+    const band = page.locator('.owner-live-status.is-degraded').first();
+    await expect(band).toBeVisible({ timeout: 30_000 });
+
+    const layers = await readLayers(page);
+    expect(layers.dot.name).toBe('none');
+    expect(layers.ring.name).toBe('none');
+  });
+});
+
+test.describe('r402 · a pending status holds the pulse still', () => {
+  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 } });
+
+  test('pending freezes both layers; the settled band resumes them', async ({ page }) => {
+    /* The gate: the page's stats call waits until THIS test releases it, so
+       the pending band cannot resolve under the assertion. page.route runs
+       before the context's mock transport; fallback() hands the request to
+       it once released. */
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    await page.route('**/*owner/stats*', async (route) => {
+      await gate;
+      await route.fallback();
+    });
+
+    await page.goto('/owner/dashboard');
+    const pendingBand = page.locator('.owner-live-status.is-pending').first();
+    await expect(pendingBand).toBeVisible({ timeout: 30_000 });
+
+    const pendingLayers = await readLayers(page);
+    expect(pendingLayers.dot.name).toBe('none');
+    expect(pendingLayers.ring.name).toBe('none');
+
+    /* release the transport; the band must settle into its live state */
+    release();
+    await expect(page.locator('.owner-live-status.is-pending')).toHaveCount(0, { timeout: 30_000 });
+
+    const settled = await readLayers(page);
+    expect(settled.dot.name).toBe('ulara-heartbeat');
+    expect(settled.ring.name).toBe('ulara-pulse-ring');
+    expect(settled.dot.state).toBe('running');
+  });
+});
+
+test.describe('r402 · reduced motion gets a still dot', () => {
+  test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+
+  test('the live band renders with no animation at all', async ({ page }) => {
+    await page.goto('/owner/dashboard');
+    await expect(page.locator('.owner-live-status').first()).toBeVisible({ timeout: 30_000 });
+
+    const layers = await readLayers(page);
+    expect(layers.dot.name).toBe('none');
+    expect(layers.ring.name).toBe('none');
+    /* the global motion belt also zeroes the duration — either seat holds */
+    const duration = await page.evaluate(() => {
+      const el = document.querySelector('.owner-live-status .owner-live-pulse') as HTMLElement;
+      return getComputedStyle(el).animationDuration;
+    });
+    expect(duration).toMatch(/^0(\.0*1)?m?s$/);
+  });
+});

@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { create } from "zustand";
 import CheckCircle2 from "lucide-react-native/icons/circle-check";
 import CircleAlert from "lucide-react-native/icons/circle-alert";
@@ -6,6 +7,8 @@ import Info from "lucide-react-native/icons/info";
 import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { sp } from "@/design/tokens";
+import { useReduceMotion } from "@/hooks/useReduceMotion";
+import { toastEnter, fadeOutUp, usePressDip } from "@/motion";
 
 /**
  * R334 2-c — toast with a QUEUE.
@@ -138,13 +141,29 @@ function iconForKind(kind: ToastKind, color: string) {
   return <Info size={18} color={color} />;
 }
 
+/** Animated Pressable — module scope so the component type stays stable. */
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 export function ToastHost() {
   const toasts = useToastStore((s) => s.toasts);
   const hide = useToastStore((s) => s.hide);
   const p = usePalette();
   const tones = useStatusTones();
+  const reduced = useReduceMotion();
   const t = toasts[0];
   const tone = t ? toneForKind(t.kind, tones) : null;
+
+  /* LIFE: the toast ARRIVES (snappy spring, a 6dp contract rise) and
+   * LEAVES faster than it came (160ms, the ds exit law); under reduced
+   * motion both builders vanish — the toast still communicates state
+   * through colour/icon, never "nothing happens". Builders come from the
+   * motion kit (the raw-preset law); press feedback rides the ONE kit
+   * dip (the ds recipe, gated — the same physical answer as every row
+   * and card in the app). */
+  const entering = reduced ? undefined : toastEnter();
+  const exiting = reduced ? undefined : fadeOutUp();
+  const dip = usePressDip(true);
+
   return (
     <View
       pointerEvents="box-none"
@@ -159,14 +178,19 @@ export function ToastHost() {
       }}
     >
       {t && tone ? (
-        <Pressable
+        <AnimatedPressable
           key={t.id}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
           accessibilityLabel={`${t.title ? `${t.title}. ` : ""}${t.message}`}
           onPress={hide}
+          onPressIn={dip.onPressIn}
+          onPressOut={dip.onPressOut}
+          entering={entering}
+          exiting={exiting}
           style={[
             styles.toast,
+            dip.style,
             {
               backgroundColor: p.surface,
               borderColor: tone.ink,
@@ -183,7 +207,7 @@ export function ToastHost() {
             ) : null}
             <Text style={{ fontFamily: "Body-Regular", fontSize: 13, color: p.text }}>{t.message}</Text>
           </View>
-        </Pressable>
+        </AnimatedPressable>
       ) : null}
     </View>
   );

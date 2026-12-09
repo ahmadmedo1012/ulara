@@ -166,6 +166,11 @@ const RULES: Rule[] = [
     pattern: /\b(?:Fade(?:In|Out)\w*|Slide(?:In|Out)\w*|Zoom(?:In|Out)\w*|Flip(?:In|Out)\w*|Bounce(?:In|Out)\w*|LinearTransition)\b/g,
     allow: {
       "src/motion/entrance.ts": "THE entrance kit: wraps every preset behind useReduceMotion",
+      // LIFE round: the contract file is mandated BYTE-FOR-BYTE by the life
+      // brief (§4.4) — its FadeInDown IS the contract's enter(i, n) (the
+      // springified entrance every list child rides, via the kit). Kit
+      // factories (riseIn, toastEnter) re-use the same physics.
+      "src/brand/life.ts": "THE LIFE CONTRACT mobile mirror (§4.4, byte-for-byte) — enter(i,n) itself",
     },
   },
   {

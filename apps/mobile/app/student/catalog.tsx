@@ -17,7 +17,6 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import Animated from "react-native-reanimated";
 import BookOpen from "lucide-react-native/icons/book-open";
 import Check from "lucide-react-native/icons/check";
 import Info from "lucide-react-native/icons/info";
@@ -37,7 +36,7 @@ import { DataList, makeRow, usePagedList } from "@/components/ui/data";
 import { EmptyState, ErrorState, OfflineState, SkeletonList } from "@/components/ui/states";
 import { AppSheet, FilterSheet } from "@/components/ui/sheet";
 import { StackHeader } from "@/components/shell/AppTopBar";
-import { PressableScale, useStaggerEntrance, pressFeedback } from "@/motion";
+import { PressableScale, pressFeedback } from "@/motion";
 import { haptics } from "@/haptics";
 import { humanizeError } from "@/lib/errors";
 import { latn } from "@/lib/format";
@@ -46,15 +45,6 @@ import { CourseWell } from "@/features/student/components";
 import { catalogDepartmentGroups } from "@/features/student/coursesLogic";
 
 const PAGE_SIZE = 20;
-
-/** Entrance stagger cap — beyond 8 children the rhythm stops (motion doc). */
-const STAGGER_CAP = 8;
-
-/** Map-safe stagger for one card (hook: one call per card component). */
-function useCardEntrance(index: number) {
-  const enter = useStaggerEntrance({ base: 60, step: 60 });
-  return index < STAGGER_CAP ? enter(index) : undefined;
-}
 
 /** The transport's offline failure code (src/api/client.ts ApiError). */
 function isNetworkFailure(e: unknown): boolean {
@@ -68,9 +58,8 @@ const CatalogCard = makeRow<
   { index: number; onOpen: (c: CourseCatalogRow) => void }
 >(({ item, index, onOpen }) => {
   const p = usePalette();
-  const entering = useCardEntrance(index);
   return (
-    <Animated.View entering={entering}>
+    <View>
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`بطاقة مقرّر ${item.name} — ${item.code}`}
@@ -108,7 +97,7 @@ const CatalogCard = makeRow<
           </T>
         ) : null}
       </PressableScale>
-    </Animated.View>
+    </View>
   );
 });
 

@@ -51,7 +51,7 @@ export default function Exams() {
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"templates" | "bank">("templates");
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
 
   const templates = useQuery({
     queryKey: ["exams", "templates", scope],

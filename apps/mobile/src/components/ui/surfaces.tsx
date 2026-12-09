@@ -1,4 +1,4 @@
-import { Children, type ReactNode } from "react";
+import { Children, useLayoutEffect, type ReactNode } from "react";
 import {
   Modal,
   Platform,
@@ -9,14 +9,18 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 // The controller's KeyboardAvoidingView (per-pixel UI-thread tracking — the
 // KeyboardProvider mounted at the app root drives it). The legacy Modal Sheet
 // family seats text inputs too; without it the keyboard covers the lower
 // fields/footer of short (non-scrolling) forms on iOS.
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import { life as lifeContract, springConfig as lifeSpring } from "@/brand/life";
+import { haptics } from "@/haptics";
 import { usePalette, useTheme, useStatusTones } from "@/design/theme";
 import { radius, sp, type StatusToneName } from "@/design/tokens";
+import { dsLayout, PressableScale, usePressDip, useReduceMotion, useStaggerEntrance } from "@/motion";
 import { T } from "./text";
 import { Button } from "./pressables";
 
@@ -49,7 +53,8 @@ export function HairlineRows({ children, style }: { children: ReactNode; style?:
 }
 
 /** Card — the world contract's card: warm surface, hairline frame,
- * radius lg (22dp), the licensed world shadow-1 tier. */
+ * radius lg (22dp), the licensed world shadow-1 tier. LIFE: a pressable
+ * card answers with the ds press dip (scale + fade, spring release). */
 export function Card({
   children,
   style,
@@ -63,6 +68,7 @@ export function Card({
 }) {
   const p = usePalette();
   const { name } = useTheme();
+  const dip = usePressDip(true);
   const box: StyleProp<ViewStyle> = [
     {
       backgroundColor: p.surface,
@@ -82,14 +88,22 @@ export function Card({
     style,
   ];
   if (!onPress) return <View style={box}>{children}</View>;
+  /* A reanimated component cannot take a function style — the frame keeps
+   * the pressed render-prop for the colour swap while the dip lives on the
+   * inner Animated.View (the same split the tactile Button uses). */
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={({ pressed }) => [box, { backgroundColor: pressed ? p.surfaceHover : p.surface }]}
+      onPressIn={dip.onPressIn}
+      onPressOut={dip.onPressOut}
     >
-      {children}
+      {({ pressed }: { pressed: boolean }) => (
+        <Animated.View style={[box, dip.style, { backgroundColor: pressed ? p.surfaceHover : p.surface }]}>
+          {children}
+        </Animated.View>
+      )}
     </Pressable>
   );
 }
@@ -199,7 +213,10 @@ export function Sheet({
   );
 }
 
-/** Confirm dialog for destructive actions. */
+/** Confirm dialog for destructive actions. LIFE: the panel ARRIVES — it
+ *  scales 0.96 → 1 on the contract's snappy spring (from its own centre,
+ *  nothing teleports); the backdrop keeps the plain fade. Reduced motion:
+ *  the panel appears at rest, colour still says "you must decide". */
 export function ConfirmDialog({
   open,
   title,
@@ -220,10 +237,26 @@ export function ConfirmDialog({
   loading?: boolean;
 }) {
   const p = usePalette();
+  const reduced = useReduceMotion();
+  const scale = useSharedValue(1);
+  // useLayoutEffect: the 0.96 seed lands BEFORE the first paint — the
+  // dialog is never seen full-size and then dipped (review round 1, #8).
+  useLayoutEffect(() => {
+    if (!open) return;
+    if (reduced) {
+      scale.value = 1;
+      return;
+    }
+    scale.value = lifeContract.scaleFrom;
+    scale.value = withSpring(1, lifeSpring("snappy"));
+  }, [open, reduced, scale]);
+  const arriveStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.backdrop}>
-        <View style={[styles.dialog, { backgroundColor: p.surface, borderColor: p.rule }]}>
+        <Animated.View style={[styles.dialog, arriveStyle, { backgroundColor: p.surface, borderColor: p.rule }]}>
           <T variant="h4" weight="bold">{title}</T>
           {message ? (
             <T variant="body" color="secondary" style={{ marginTop: sp[8] }}>
@@ -244,13 +277,17 @@ export function ConfirmDialog({
               />
             </View>
           </View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
 }
 
-/** Bottom-sheet picker for enumerated choices (institutions, faculties…). */
+/** Bottom-sheet picker for enumerated choices (institutions, faculties…).
+ *  LIFE: the rows speak the SAME language as their functional twin
+ *  PickerSheet — the capped cascade on enter, the ds press dip, and the
+ *  quiet selection tick on a pick (review round 1, #3: one interaction,
+ *  one physics). */
 export function OptionSheet({
   open,
   onClose,
@@ -271,6 +308,7 @@ export function OptionSheet({
   emptyLabel?: string;
 }) {
   const p = usePalette();
+  const childEntering = useStaggerEntrance({ base: 60, count: options.length });
   return (
     <Sheet open={open} onClose={onClose} title={title}>
       {loading ? (
@@ -278,34 +316,33 @@ export function OptionSheet({
       ) : options.length === 0 ? (
         <T variant="body" color="muted">{emptyLabel}</T>
       ) : (
-        options.map((o) => (
-          <Pressable
-            key={o.id}
-            accessibilityRole="button"
-            accessibilityLabel={o.label}
-            onPress={() => {
-              onSelect(o.id);
-              onClose();
-            }}
-            style={({ pressed }) => ({
-              minHeight: 48,
-              justifyContent: "center",
-              backgroundColor: pressed ? p.surfaceHover : "transparent",
-              paddingHorizontal: sp[8],
-            })}
-          >
-            <View style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: p.border, paddingVertical: sp[8] }}>
-              <T variant="body" weight={o.id === selectedId ? "bold" : "medium"}>
-                {o.label}
-              </T>
-              {o.sub ? (
-                <T variant="sm" color="muted">
-                  {o.sub}
-                </T>
-              ) : null}
-            </View>
-          </Pressable>
-        ))
+        <Animated.View>
+          {options.map((o, i) => (
+            <Animated.View key={o.id} entering={childEntering(i)} layout={dsLayout()}>
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={o.label}
+                onPress={() => {
+                  haptics.selection();
+                  onSelect(o.id);
+                  onClose();
+                }}
+                style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: sp[8] }}
+              >
+                <View style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: p.border, paddingVertical: sp[8] }}>
+                  <T variant="body" weight={o.id === selectedId ? "bold" : "medium"}>
+                    {o.label}
+                  </T>
+                  {o.sub ? (
+                    <T variant="sm" color="muted">
+                      {o.sub}
+                    </T>
+                  ) : null}
+                </View>
+              </PressableScale>
+            </Animated.View>
+          ))}
+        </Animated.View>
       )}
     </Sheet>
   );

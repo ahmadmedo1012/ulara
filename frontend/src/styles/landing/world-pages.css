@@ -17,6 +17,7 @@
    ════════════════════════════════════════════════════════════════════ */
 @import './world.css';
 @import '../tokens/world-contract.css'; /* duplicate import: harmless per contract §3.1 */
+@import '../tokens/life-contract.css'; /* LIFE CONTRACT v1 — identical in every lane */
 
 .w369 {
   /* the world palette, expressed through the house token seats the
@@ -230,7 +231,6 @@
   overscroll-behavior: contain;
   border-radius: var(--w-r-sm);
 }
-.w369 .auth-demo-row { break-inside: avoid; }
 .w369 .auth-demo-row code,
 .w369 .auth-demo-row .lg-mono {
   font-family: var(--font-mono);
@@ -257,8 +257,6 @@
   }
 }
 .w369 .auth-field-error { color: var(--w-danger); }
-/* the form title: 600 weight (the world weight law), no collisions */
-.w369 .auth-form-title { font-weight: 600; }
 /* the forgot link: royal (the link seat), AA on surface */
 .w369 .auth-forgot,
 .w369 a.auth-link { color: var(--w-royal); }
@@ -339,7 +337,7 @@
 
 /* P7: the auth display title breathes — tall Reem Kufi ligatures need
    the extra leading; the census flagged glyph collisions at lh-tight. */
-.w369 .auth-form-title { line-height: 1.5; }
+.w369 .auth-form-title { font-weight: 600; line-height: 1.5; }
 
 
 /* P7: the PageHead gains the world's seam ornament on the end side —
@@ -367,9 +365,9 @@
 /* P7 fix: the demo credentials NEVER stack letter-by-letter — the
    email line always takes its own full-width row (break-word as the
    last resort, never `anywhere` which shrinks min-content to a glyph). */
-.w369 .auth-demo-row { flex-wrap: wrap; }
+.w369 .auth-demo-row { break-inside: avoid; flex-wrap: wrap; }
 .w369 .auth-demo-row .auth-demo-row-job { flex: 1 1 auto; }
-.w369 .auth-demo-row .auth-demo-row-creds { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; gap: var(--sp-3); align-items: baseline; }
+.w369 .auth-demo-row .auth-demo-row-creds { flex: 1 1 100%; flex-direction: column; flex-wrap: wrap; gap: var(--sp-1); align-items: baseline; }
 .w369 .auth-demo-cred { overflow-wrap: break-word; word-break: normal; white-space: nowrap; }
 .w369 .auth-demo-cred:where(.auth-demo-cred-pw) { white-space: nowrap; }
 
@@ -395,4 +393,4 @@
 .w369 .p369 .auth-card:has(.auth-demo-hint) .auth-demo-table {
   grid-template-columns: 1fr;
 }
-.w369 .auth-demo-row .auth-demo-row-creds { flex: 1 1 100%; flex-direction: column; gap: var(--sp-1); }
+

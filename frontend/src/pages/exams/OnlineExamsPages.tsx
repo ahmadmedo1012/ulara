@@ -56,6 +56,8 @@ import '../../styles/teacher/ds-core.css'; // R305 — the ds layer (oex2- secti
  * D1b auth.css precedent: same @layer homes, unlayered tails stay
  * unlayered, class names unchanged — the belt pins hold). ── */
 import '../../styles/student/pages.css';
+/* r404 W3 — the learning flow's own sheet (timer ring, map grammar, player springs). */
+import '../../styles/r404/app-learn.css';
 
 const KIND_LABEL: Record<string, string> = {
   QUIZ: 'اختبار قصير', MIDTERM: 'نصفي', FINAL: 'نهائي', PRACTICE: 'تدريبي',
@@ -1659,13 +1661,26 @@ export function ExamTakerPage() {
         )}
         {/* role=timer names the countdown for assistive tech without
             announcing every tick; the urgency threshold crossing is
-            announced once via the live region below. */}
+            announced once via the live region below. r404 W3: the
+            countdown drinks from a RING — the window draining around
+            the digits (stroke = the consumed fraction, one-time amber→
+            danger shift under two minutes; the painted bar height is
+            UNTOUCHED — the IO band math pins on it). */}
         <div
           className={`oex-timer${timeUrgent ? ' urgent' : ''}`}
           role="timer"
           aria-label={`الوقت المتبقي: ${countAr(m, ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'])} و${countAr(s, ['ثانية', 'ثانيتين', 'ثوانٍ', 'ثانية'])}`}
         >
-          <Icon icon={Clock} size={16} />
+          <svg className="oex-timer-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+            <circle className="oex-timer-ring-track" cx="18" cy="18" r="15" />
+            <circle
+              className="oex-timer-ring-fill"
+              cx="18" cy="18" r="15"
+              pathLength={100}
+              strokeDasharray={100}
+              strokeDashoffset={consumedFrac * 100}
+            />
+          </svg>
           <span className="font-mono" dir="ltr">{m.toString().padStart(2, '0')}:{s.toString().padStart(2, '0')}</span>
         </div>
         {/* 5-A6 P2-2 — the question map: one dot per question, answered /

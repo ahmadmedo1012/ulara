@@ -22,8 +22,7 @@
   .sg-flag[data-tone='positive'] { color: var(--w-ok-text) !important; }
 
   /* attendance toggles — the success on-state text */
-  .att-toggle.on[data-tone='success'],
-  .att-toggle[data-tone='success'].on { color: var(--w-ok-text) !important; }
+  .att-toggle.on[data-tone='success'] { color: var(--w-ok-text) !important; }
 
   /* risk rows — the ok-severity percentage */
   .hr-scope .risk-row[data-severity='ok'] .risk-row-pct { color: var(--w-ok-text) !important; }

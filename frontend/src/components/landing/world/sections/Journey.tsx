@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../../lib/routes';
 import { ArtRibbon, SeamArt } from '../worldArt';
 import { arDigits } from '../preview/preview-data';
+import { useLifeGate } from '../life/hooks';
 
 const STEPS = [
   {
@@ -31,9 +32,10 @@ const STEPS = [
 ] as const;
 
 export default function Journey() {
+  const ribbonGate = useLifeGate<HTMLDivElement>(0.5);
   return (
     <section className="w2-journey" id="journey" aria-labelledby="w2-journey-title">
-      <div className="w2-sheet-seam" aria-hidden="true">
+      <div className="w2-sheet-seam" data-w2-reveal aria-hidden="true">
         <SeamArt />
       </div>
       <div className="w2-section-head" data-w2-reveal>
@@ -53,7 +55,7 @@ export default function Journey() {
           ))}
         </ol>
         <div className="w2-journey-aside" data-w2-reveal data-w2-delay="1">
-          <div className="w2-journey-art" aria-hidden="true">
+          <div className="w2-journey-art" aria-hidden="true" data-life-demo="ribbon" ref={ribbonGate}>
             <ArtRibbon w={220} h={56} />
           </div>
           <p className="w2-journey-aside-note">

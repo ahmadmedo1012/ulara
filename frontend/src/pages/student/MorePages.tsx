@@ -39,13 +39,17 @@ import { SheetSection, KpiBand, DataSheet, SheetEmpty, type DataSheetColumn } fr
 /* r369 slice 03 — the 20-level ladder: the landing's generated badge
  * rule (same geometry, extracted) driven by the REAL training level —
  * never a mock ladder. */
-import { LevelBadge, LEVEL_NAMES, LEVEL_TIER_GROUPS } from '../../components/gamification/LevelBadge';
+import { LEVEL_NAMES, LEVEL_TIER_GROUPS } from '../../components/gamification/LevelBadge';
 import { Celebrate } from '../../components/gamification/Celebrate';
 /* R319 (c3-S2) — the §B2 kit: the BarCount meta, the mono status chip +
  * the today week strip (the pages-B sweep's shared barrel for this
  * file's pages; the SectionBar seats retire onto the framed sheets). */
 import { BarCount, EmptyCell, StatusChip, WeekStrip } from '../../components/student';
 import '../../styles/training.css'; // gamification .tier-orb/.xp-*/.leaderboard-*/.achievement-* families (D11 css split, 12-15)
+/* r404 W2 — the student home's own sheet: the living mastery map, the
+   matrix heat grid, the انتظام الدراسة ribbon. */
+import '../../styles/r404/app-student.css';
+import { MasteryPathMap } from '../../components/student/MasteryPathMap';
 import { formatDate } from '../../utils/numbers';
 /* ── r305-c (schedule family) + r305-d (supplemental family) imports —
    collapsed by the R305 integrator (handoff N1): the duplicated
@@ -137,7 +141,7 @@ export function GamificationPage() {
      two playful panels keep their system grammar (training.css §
      gamification: the tier orb and gold ride achievements ONLY). */
   return (
-    <div className="r319s-page">
+    <div className="r319s-page r404-gamif">
     <PageFrame width="default">
       <PatternPageHeader
         eyebrow="طلاب الجامعة"
@@ -312,24 +316,11 @@ export function GamificationPage() {
               </div>
             );
           })()}
-          <ol className="g369-ladder" aria-label="مسار الإتقان — عشرون محطة">
-            {LEVEL_NAMES.map((n, i) => {
-              const rung = i + 1;
-              return (
-                <li
-                  key={n}
-                  className="g369-level"
-                  data-earned={rung <= current ? 'true' : 'false'}
-                  data-current={rung === current ? 'true' : 'false'}
-                  aria-current={rung === current ? 'true' : undefined}
-                >
-                  <LevelBadge level={i} size={34} />
-                  <span className="g369-level-idx">{formatNum(rung)}</span>
-                  <span className="g369-level-name">{n}</span>
-                </li>
-              );
-            })}
-          </ol>
+          {/* r404 W2: THE LIVING MAP — the flat rung list became a
+              serpentine map with a drawn-in trail, sealed stations and
+              the one amber pulse on the current station (the ol stays
+              the semantic surface inside the component). */}
+          <MasteryPathMap current={current} names={LEVEL_NAMES} groups={LEVEL_TIER_GROUPS} />
             </>
           );
         })()}

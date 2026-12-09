@@ -39,6 +39,7 @@ import {
 } from '../brand/mark';
 import '../styles/shared/brand.css';
 import { EditorialBrandPlate } from '../components/landing/ink/editorial-brand';
+import MotionShowcase from '../components/landing/world/MotionShowcase';
 
 /* the grid the construction is judged on: hairlines every 4 units on the
  * 64-unit mark grid; the anchors below are the points the mark is built on. */
@@ -384,6 +385,11 @@ export default function BrandPage(): React.JSX.Element {
           شيء: الشعار كامل من اللحظة الأولى.
         </p>
       </section>
+
+      {/* LIFE ROUND: the motion system itself — the three springs, the
+          ambient band, and the magnetic pull, live from the contract
+          engine. */}
+      <MotionShowcase />
     </main>
   );
 }

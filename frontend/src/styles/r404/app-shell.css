@@ -1,0 +1,594 @@
+/* ═════════════════════════════════════════════════════════════════════
+   r404 · app-shell — WAVE 1: the shell reborn (Agent 2 · ember-app)
+   ─────────────────────────────────────────────────────────────────────
+   One sheet, one scope: the authenticated product's chrome — sidebar,
+   topbar, route transitions, skeletons, the phone dock. It extends the
+   WORLD canon (warm paper, deep ink, one amber signal) and the LIFE
+   motion contract (three spring families, tokens only); it does not
+   fork either.
+
+   CASCADE CONTRACT — the house precedent (shell.css / chrome.css /
+   r397-identity.css): imported ONLY by AppShell.tsx, LAST in its
+   import block, deliberately UNLAYERED so it takes the shell cascade's
+   last word. Tokens only; logical properties; transform/opacity motion
+   (the width resize + the spotlight repaint are the sanctioned
+   structural exceptions); every motion carries a reduced-motion
+   substitute; dark rides the same --w-* tokens (no second sheet).
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ── §0 · SHELL SEATS — wider rail, taller band, the wave's own
+   duration rungs (declared once here so no raw time rides a
+   transition/animation value — the r394 token-routing law) ────── */
+.has-shell {
+  --sidebar-w: 300px;
+  --sidebar-w-collapsed: 78px;
+  --app-topbar-h: 64px;
+  --r404-t-seat: 160ms;
+  --r404-t-fast: 140ms;
+  --r404-t-pill: 200ms;
+  --r404-dur-orbit: 26s;
+  --r404-dur-bell: 620ms;
+  --r404-dur-theme: 560ms;
+  --r404-dur-collapse: 420ms;
+}
+
+/* ── §1 · SIDEBAR GROUND — THE INK PANEL: the world's deep-ink board
+   stands beside the warm page — the boldest contrast in the canon's
+   own palette (ink on paper), with pastel illustration shapes
+   breathing behind the rows and the amber key as the one signal. */
+.has-shell > .sidebar {
+  background: var(--w-ink);
+  color: var(--w-paper);
+  border-inline-end: 0;
+  box-shadow: var(--w-shadow-2);
+  transition: inline-size var(--r404-dur-collapse) var(--life-spring-gentle);
+}
+/* the illustrated shapes: a peach sun high behind the brand, a sky
+   arc low above the footer — pastel on ink, static, transparent to
+   the pointer */
+.has-shell .sidebar-nav::before,
+.has-shell .sidebar-nav::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+.has-shell .sidebar-nav::before {
+  inline-size: 240px;
+  block-size: 240px;
+  inset-inline-start: -110px;
+  inset-block-start: -130px;
+  background: color-mix(in srgb, var(--w-shape-peach) 18%, transparent);
+}
+.has-shell .sidebar-nav::after {
+  inline-size: 300px;
+  block-size: 300px;
+  inset-inline-end: -150px;
+  inset-block-end: -170px;
+  background: color-mix(in srgb, var(--w-shape-sky) 14%, transparent);
+}
+/* the panel's own chrome reads paper-on-ink (the stock seats were
+   authored for the light panel) */
+.has-shell .sidebar .sidebar-collapse-btn,
+.has-shell .sidebar .sidebar-mobile-close,
+.has-shell .sidebar .sidebar-tour-trigger {
+  color: color-mix(in srgb, var(--w-paper) 72%, var(--w-ink));
+}
+.has-shell .sidebar .sidebar-collapse-btn:hover,
+.has-shell .sidebar .sidebar-tour-trigger:hover {
+  background: color-mix(in srgb, var(--w-paper) 12%, transparent);
+  color: var(--w-paper);
+}
+.has-shell .sidebar .sidebar-role-code {
+  color: color-mix(in srgb, var(--w-paper) 72%, var(--w-ink));
+}
+.has-shell .sidebar .theme-toggle {
+  border-color: color-mix(in srgb, var(--w-paper) 22%, transparent);
+}
+.has-shell .sidebar .theme-toggle-option {
+  color: color-mix(in srgb, var(--w-paper) 72%, var(--w-ink));
+}
+.has-shell .sidebar .theme-toggle-option.is-active {
+  background: color-mix(in srgb, var(--w-paper) 16%, transparent);
+  color: var(--w-paper);
+}
+
+/* ── §2 · BRAND MEDALLION — the mark inside an amber orbit ─────── */
+.has-shell .sidebar-brand {
+  min-block-size: 84px;
+  padding-block: var(--w-s3);
+  border-block-end: 1px solid color-mix(in srgb, var(--w-paper) 14%, transparent);
+}
+.has-shell .sidebar-brand-mark {
+  position: relative;
+  inline-size: 54px;
+  block-size: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--w-shape-peach) 40%, var(--w-ink));
+  box-shadow: var(--w-shadow-1);
+}
+/* the rotating dashed amber arc — ambient, transform-only, RM-still */
+.has-shell .sb-medal-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px dashed color-mix(in srgb, var(--w-amber) 75%, transparent);
+  animation: r404-medal-orbit var(--r404-dur-orbit) linear infinite;
+}
+@keyframes r404-medal-orbit {
+  to { transform: rotate(360deg); }
+}
+.has-shell .sidebar-brand-mark > svg {
+  position: relative;
+  z-index: 1;
+}
+.has-shell .sidebar-brand-name {
+  font-family: var(--font-monumental);
+  font-size: 34px;
+  line-height: 0.9;
+  letter-spacing: 0;
+  color: var(--w-paper);
+}
+.has-shell .sidebar-brand-sub {
+  font-size: var(--w-fs-caption);
+  color: var(--w-amber);
+  font-weight: 700;
+}
+
+/* ── §3 · NAV SECTIONS + ROWS — tick rhythm, touch floor, spotlight ─ */
+.has-shell .sidebar-nav {
+  position: relative;
+  padding-block: var(--w-s2) var(--w-s3);
+}
+.has-shell .nav-section-label {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s1);
+  letter-spacing: 0;
+  font-size: var(--w-fs-caption);
+  color: color-mix(in srgb, var(--w-paper) 66%, var(--w-ink));
+}
+/* the section's hairline runs from the label to the panel edge */
+.has-shell .nav-section-label::after {
+  content: '';
+  flex: 1;
+  block-size: 1px;
+  background: color-mix(in srgb, var(--w-paper) 16%, transparent);
+  margin-inline-start: var(--w-s1);
+}
+.has-shell .nav-group-toggle {
+  letter-spacing: 0;
+  font-size: var(--w-fs-caption);
+}
+/* the amber tick that gives every section its rhythm */
+.has-shell .nav-section-label::before {
+  content: '';
+  inline-size: 3px;
+  block-size: 12px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--w-amber) 75%, transparent);
+  margin-inline-end: 2px;
+  flex: none;
+}
+.has-shell .nav-group-toggle .nav-group-chevron { flex: none; }
+.has-shell .nav-item {
+  min-block-size: 48px;
+  border-radius: var(--w-r-pill);
+  font-size: var(--w-fs-body);
+  font-weight: 500;
+  color: color-mix(in srgb, var(--w-paper) 82%, var(--w-ink));
+  transition:
+    background-color var(--r404-t-seat) var(--w-ease-out),
+    color var(--r404-t-seat) var(--w-ease-out);
+}
+.has-shell .nav-item .nav-icon {
+  color: color-mix(in srgb, var(--w-paper) 82%, var(--w-ink));
+}
+/* the row's icon grows to the product's nav register */
+.has-shell .nav-item .nav-icon svg {
+  inline-size: 19px;
+  block-size: 19px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .has-shell .nav-item:not(.on):hover {
+    background: color-mix(in srgb, var(--w-paper) 12%, transparent);
+    background-image: radial-gradient(
+      130px 64px at var(--nx, 50%) var(--ny, 50%),
+      color-mix(in srgb, var(--w-amber) 16%, transparent),
+      transparent 72%
+    );
+    color: var(--w-paper);
+  }
+  .has-shell .nav-item:not(.on):hover .nav-icon {
+    color: var(--w-paper);
+  }
+}
+.has-shell .nav-item:not(.on):active {
+  background: color-mix(in srgb, var(--w-paper) 18%, transparent);
+  color: var(--w-paper);
+}
+/* retire the legacy square tick on every row — one marker only */
+.has-shell .nav-item::before { content: none; }
+/* the badge pops in on the lively spring */
+.has-shell .nav-badge {
+  animation: r404-badge-in var(--life-spring-lively-dur)
+    var(--life-spring-lively) both;
+}
+@keyframes r404-badge-in {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ── §4 · THE SLIDING ACTIVE PILL — one AMBER KEY that travels ── */
+/* A real pressable key on the panel: amber ground, amber-safe ink,
+   its own shadow. The per-row static washes (r369 §1) retire; the one
+   seat travels on the snappy spring. */
+.has-shell .sb-pill {
+  position: absolute;
+  inset-inline: var(--w-s2);
+  block-size: 48px;
+  top: 0;
+  border-radius: var(--w-r-pill);
+  background: color-mix(in srgb, var(--w-amber) 92%, var(--w-paper));
+  box-shadow: var(--w-shadow-1), var(--w-press-primary, 0 2px 0 color-mix(in srgb, var(--w-amber-deep) 45%, transparent));
+  transform: translateY(var(--sb-pill-y, 0px));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--life-spring-snappy-dur) var(--life-spring-snappy),
+    height var(--r404-t-seat) var(--w-ease-out),
+    opacity var(--r404-t-pill) var(--w-ease-out);
+}
+.has-shell .sb-pill[data-state='ready'] { opacity: 1; }
+.has-shell .nav-item.on,
+.has-shell .nav-item[aria-current='page'] {
+  background: transparent;
+  background-image: none;
+  color: var(--w-amber-text);
+  font-weight: 700;
+}
+.has-shell .nav-item.on .nav-icon,
+.has-shell .nav-item[aria-current='page'] .nav-icon {
+  color: var(--w-amber-text);
+}
+.has-shell .nav-item.on .nav-label,
+.has-shell .nav-item[aria-current='page'] .nav-label {
+  color: var(--w-amber-text);
+}
+.has-shell .nav-item.on:active {
+  background: transparent;
+  background-image: none;
+  transform: translateY(var(--w-press-travel, 1px));
+}
+@media (hover: hover) and (pointer: fine) {
+  .has-shell .nav-item.on,
+  .has-shell .nav-item.on:hover {
+    background: transparent;
+    background-image: none;
+    color: var(--w-amber-text);
+  }
+}
+
+/* ── §5 · RAIL (collapsed) — the key becomes an edge slab ─────── */
+html[data-sidebar-collapsed] .has-shell .sb-pill {
+  inset-inline: 12px;
+  border-radius: var(--w-r-md);
+  background: color-mix(in srgb, var(--w-amber) 88%, var(--w-paper));
+}
+html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
+
+/* ── §6 · TOPBAR BAND — taller, translucent, blur ─────────────────── */
+.has-shell .topbar {
+  min-block-size: var(--app-topbar-h);
+  background: color-mix(in srgb, var(--w-paper) 78%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-block-end: 1px solid var(--w-line);
+}
+/* breadcrumb trail: home › group › page */
+.has-shell .topbar-title {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s1);
+  min-inline-size: 0;
+}
+.r404-crumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+  flex-wrap: nowrap;
+}
+.r404-crumb-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: var(--w-r-sm);
+  color: var(--w-ink-2);
+  transition: background-color var(--r404-t-fast) var(--w-ease-out), color var(--r404-t-fast) var(--w-ease-out);
+}
+.r404-crumb-home:hover {
+  background: color-mix(in srgb, var(--w-amber) 12%, transparent);
+  color: var(--w-amber-text);
+}
+.r404-crumb-sep {
+  color: var(--w-ink-3);
+  display: inline-flex;
+  flex: none;
+}
+.has-shell .topbar-kicker {
+  font-family: var(--font-sans);
+  font-size: var(--w-fs-caption);
+  color: var(--w-ink-2);
+  border-inline-end: 0;
+  padding-inline-end: 0;
+  white-space: nowrap;
+}
+.r404-crumb-page {
+  font-size: var(--w-fs-body);
+  font-weight: 700;
+  color: var(--w-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 42ch;
+}
+@media (max-width: 920px) {
+  .r404-crumb-sep,
+  .has-shell .topbar-kicker { display: none; }
+  .r404-crumb-page { max-inline-size: 55vw; }
+}
+
+/* the topbar's own quick toggles (theme · density) — 44px seats */
+.r404-topbtn {
+  inline-size: 44px;
+  block-size: 44px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--w-r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--w-ink-2);
+  transition:
+    background-color var(--r404-t-fast) var(--w-ease-out),
+    color var(--r404-t-fast) var(--w-ease-out),
+    transform var(--r404-t-fast) var(--life-spring-snappy);
+}
+.r404-topbtn:hover {
+  background: color-mix(in srgb, var(--w-amber) 12%, transparent);
+  color: var(--w-amber-text);
+}
+.r404-topbtn:active { transform: translateY(var(--w-press-travel, 1px)); }
+.r404-topbtn[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--w-amber) 16%, transparent);
+  color: var(--w-amber-text);
+  border-color: color-mix(in srgb, var(--w-amber) 34%, transparent);
+}
+@media (max-width: 640px) { .r404-topbtn { display: none; } }
+
+/* ── §6b · THE PHONE BAND — the ink frame: ≤920px the sidebar is a
+   drawer, so the ink panel's identity wraps the page instead: an
+   ink app-bar above and an ink dock below, paper content between.
+   The one coherent system — desktop's ink rail, phone's ink frame. */
+@media (max-width: 920px) {
+  .has-shell .topbar {
+    background: var(--w-ink);
+    color: var(--w-paper);
+    border-block-end: 0;
+  }
+  .has-shell .topbar .topbar-mobile-toggle {
+    color: var(--w-paper);
+  }
+  .has-shell .topbar .topbar-search-toggle {
+    color: var(--w-paper);
+  }
+  .has-shell .topbar .topbar-title {
+    color: var(--w-paper);
+  }
+  .has-shell .topbar .r404-crumb-home {
+    color: color-mix(in srgb, var(--w-paper) 78%, var(--w-ink));
+  }
+  .has-shell .topbar .r404-crumb-page {
+    color: var(--w-paper);
+  }
+  .has-shell .topbar .topbar-scope {
+    color: color-mix(in srgb, var(--w-paper) 82%, var(--w-ink));
+    border-color: color-mix(in srgb, var(--w-paper) 26%, transparent);
+  }
+  .has-shell .topbar .topbar-user-name {
+    color: var(--w-paper);
+  }
+  /* the topbar's own quick seats ride the ink band too (hidden
+     ≤640 by §6's floor rule; the 641–920 band keeps them) */
+  .has-shell .topbar .r404-topbtn {
+    color: color-mix(in srgb, var(--w-paper) 78%, var(--w-ink));
+  }
+  .has-shell .topbar .r404-topbtn:hover {
+    background: color-mix(in srgb, var(--w-paper) 12%, transparent);
+    color: var(--w-paper);
+  }
+  /* the dock joins the frame — its ground rules ride AFTER §11's
+     paper dock (same specificity, later wins), so they live in §11b
+     below. */
+}
+
+/* ── §7 · THE BELL — swing on open ───────────────────────────────── */
+.has-shell .topbar-notif[aria-expanded='true'] svg {
+  animation: r404-bell-swing var(--r404-dur-bell) var(--life-spring-lively);
+  transform-origin: 50% 18%;
+}
+@keyframes r404-bell-swing {
+  0% { transform: rotate(0deg); }
+  28% { transform: rotate(13deg); }
+  56% { transform: rotate(-9deg); }
+  80% { transform: rotate(4deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* ── §8 · THEME CIRCULAR REVEAL — the VT wheel from the pressed seat ─ */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) {
+  animation: r404-theme-circle var(--r404-dur-theme) var(--life-spring-gentle) both;
+}
+@keyframes r404-theme-circle {
+  from { clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%)); }
+  to { clip-path: circle(142% at var(--vt-x, 50%) var(--vt-y, 50%)); }
+}
+
+/* ── §9 · ROUTE TRANSITIONS — LIFE springs, directional, RTL-aware ── */
+/* The theme.css VT choreography stays the engine; this seat retimes
+   the content-level twin (the r351 paper strips retire — one
+   choreography, not two) and lets the keyed remount travel on the
+   same spring, in the same direction, at the same instant. */
+.page-transition-inner::before,
+.page-transition-inner::after { content: none; }
+.page-transition-inner {
+  animation: r404-route-in var(--life-spring-gentle-dur)
+    var(--life-spring-gentle) both;
+}
+@keyframes r404-route-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--w-route-sign, 1) * var(--life-rise, 14px)));
+  }
+}
+
+/* ── §10 · SKELETONS — shaped like the page, shimmering on the clock ─ */
+.has-shell .skeleton {
+  border-radius: var(--w-r-sm);
+  background: color-mix(in srgb, var(--w-ink) 7%, transparent);
+  animation: r404-skel-shimmer var(--life-shimmer) ease-in-out infinite;
+}
+.has-shell .page > *:nth-child(2) .skeleton { animation-delay: 80ms; }
+.has-shell .page > *:nth-child(3) .skeleton { animation-delay: 160ms; }
+@keyframes r404-skel-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* ── §11 · PHONE DOCK — blur ground + travelling pill + icon lift ─── */
+.has-shell .bottom-nav {
+  background: color-mix(in srgb, var(--w-paper) 86%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-block-start: 1px solid var(--w-line);
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--w-ink) 8%, transparent);
+}
+.has-shell .r404-dock-pill {
+  position: absolute;
+  block-size: calc(100% - 12px);
+  inset-block-start: 6px;
+  border-radius: var(--w-r-md);
+  background: color-mix(in srgb, var(--w-amber) 18%, transparent);
+  transform: translateX(var(--r404-dock-x, 0px));
+  opacity: 0;
+  transition:
+    transform var(--life-spring-snappy-dur) var(--life-spring-snappy),
+    opacity var(--r404-t-fast) var(--w-ease-out);
+  pointer-events: none;
+}
+.has-shell .r404-dock-pill[data-state='ready'] { opacity: 1; }
+.has-shell .bottom-nav-item[aria-current='page'],
+.has-shell .bottom-nav-item.active {
+  background: transparent;
+  --_bg: transparent;
+}
+.has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
+.has-shell .bottom-nav-item.active .bottom-nav-icon {
+  color: var(--w-amber-text);
+  animation: r404-dock-lift var(--life-spring-lively-dur)
+    var(--life-spring-lively);
+}
+@keyframes r404-dock-lift {
+  0% { transform: translateY(0); }
+  45% { transform: translateY(-3px); }
+  100% { transform: translateY(-1px); }
+}
+
+/* ── §11b · THE INK DOCK (the phone band's half of the frame) ───── */
+@media (max-width: 920px) {
+  .has-shell .bottom-nav {
+    background: var(--w-ink);
+    border-block-start: 1px solid color-mix(in srgb, var(--w-paper) 14%, transparent);
+    box-shadow: none;
+  }
+  .has-shell .bottom-nav-item {
+    color: color-mix(in srgb, var(--w-paper) 78%, var(--w-ink));
+  }
+  .has-shell .bottom-nav-item .bottom-nav-label {
+    color: color-mix(in srgb, var(--w-paper) 78%, var(--w-ink));
+  }
+  .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-label,
+  .has-shell .bottom-nav-item.active .bottom-nav-label {
+    color: var(--w-paper);
+    font-weight: 700;
+  }
+  .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
+  .has-shell .bottom-nav-item.active .bottom-nav-icon {
+    color: var(--w-amber);
+  }
+  .has-shell .r404-dock-pill {
+    background: color-mix(in srgb, var(--w-amber) 30%, transparent);
+  }
+}
+
+/* ── §12 · DENSITY — the compact register (tables drink it in W4) ── */
+html[data-density='compact'] .has-shell .nav-item { min-block-size: 38px; }
+html[data-density='compact'] .has-shell .card {
+  padding: var(--w-s2);
+}
+
+/* ── §14 · THE ⌘K PALETTE — alive: the panel springs in, the rows
+   stagger behind it (the LIFE entrance ladder, capped at 8 rows so a
+   long result list never waits). Scoped AND bare: the panel is
+   portaled to document.body by the anchored primitive. */
+.search-dropdown {
+  animation: r404-palette-in var(--life-spring-snappy-dur)
+    var(--life-spring-snappy) both;
+}
+@keyframes r404-palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--w-route-sign, 1) * -10px))
+      scale(var(--life-scale-from));
+  }
+}
+.search-row {
+  animation: r404-palette-row var(--life-spring-gentle-dur)
+    var(--life-spring-gentle) both;
+}
+.search-row:nth-child(1) { animation-delay: calc(var(--life-stagger) * 0); }
+.search-row:nth-child(2) { animation-delay: var(--life-stagger); }
+.search-row:nth-child(3) { animation-delay: calc(var(--life-stagger) * 2); }
+.search-row:nth-child(4) { animation-delay: calc(var(--life-stagger) * 3); }
+.search-row:nth-child(5) { animation-delay: calc(var(--life-stagger) * 4); }
+.search-row:nth-child(6) { animation-delay: calc(var(--life-stagger) * 5); }
+.search-row:nth-child(7) { animation-delay: calc(var(--life-stagger) * 6); }
+.search-row:nth-child(8) { animation-delay: calc(var(--life-stagger) * 7); }
+@keyframes r404-palette-row {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm)); }
+}
+
+/* ── §13 · REDUCED MOTION — every move above has its still twin ──── */
+@media (prefers-reduced-motion: reduce) {
+  .has-shell > .sidebar { transition: none; }
+  .search-dropdown,
+  .search-row,
+  .has-shell .sb-medal-ring,
+  .has-shell .nav-badge,
+  .has-shell .topbar-notif[aria-expanded='true'] svg,
+  .page-transition-inner,
+  .has-shell .skeleton,
+  .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
+  .has-shell .bottom-nav-item.active .bottom-nav-icon {
+    animation: none !important;
+  }
+  .has-shell .sb-pill,
+  .has-shell .r404-dock-pill { transition: none; }
+  ::view-transition-new(root) { animation: none; }
+}

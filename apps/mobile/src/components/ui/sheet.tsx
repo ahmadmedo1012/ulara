@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, type ComponentProps, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
-import { Easing } from "react-native-reanimated";
+import Animated, { Easing, ReduceMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Check from "lucide-react-native/icons/check";
 import X from "lucide-react-native/icons/x";
 import type { BottomSheetFooterProps } from "@gorhom/bottom-sheet";
+import { springs as lifeSprings } from "@/brand/life";
+import { haptics } from "@/haptics";
+import { dsLayout, useStaggerEntrance } from "@/motion";
 import { usePalette } from "@/design/theme";
 import { radius, dsEase, motion, sp, touchFloor, type } from "@/design/tokens";
 import { contentColumn } from "@/design/layout";
@@ -176,14 +179,25 @@ export function AppSheet({
       ? snap
       : [`${Math.round((fraction ?? SNAP_FRACTIONS.md) * 100)}%`];
 
-  // Tunable motion with the reduced-motion fast path.
-  const animationConfigs = useMemo(
-    () => ({
-      duration: durationMs ?? (reduced ? SHEET_ANIMATION.reducedDurationMs : SHEET_ANIMATION.durationMs),
-      easing: SHEET_ANIMATION.easing,
-    }),
-    [durationMs, reduced],
-  );
+  /* Tunable motion. LIFE: present/dismiss ride REAL spring physics (the
+   * contract's snappy — sheets/menus) so the settle carries the drag's
+   * velocity and never dies mid-air; reduced motion keeps the honest
+   * near-instant timing; an explicit durationMs still wins. */
+  const animationConfigs = useMemo(() => {
+    if (durationMs) {
+      return { duration: durationMs, easing: SHEET_ANIMATION.easing };
+    }
+    if (reduced) {
+      return { duration: SHEET_ANIMATION.reducedDurationMs, easing: SHEET_ANIMATION.easing };
+    }
+    const s = lifeSprings.snappy;
+    return {
+      stiffness: s.stiffness,
+      damping: s.damping,
+      mass: s.mass,
+      reduceMotion: ReduceMotion.System,
+    };
+  }, [durationMs, reduced]);
 
   // Controlled open ↔ present/dismiss.
   useEffect(() => {
@@ -451,7 +465,10 @@ export interface ActionSheetProps {
   cancelLabel?: string;
 }
 
-/** ActionSheet — icon+label rows over hairlines, «إلغاء» underneath. */
+/** ActionSheet — icon+label rows over hairlines, «إلغاء» underneath.
+ *  LIFE: the rows cascade in with the capped contract stagger and reflow
+ *  with a spring when the action set changes; a pick answers with the
+ *  quiet selection tick. */
 export function ActionSheet({
   open,
   onClose,
@@ -460,16 +477,18 @@ export function ActionSheet({
   cancelLabel = "إلغاء",
 }: ActionSheetProps) {
   const p = usePalette();
+  const childEntering = useStaggerEntrance({ base: 60, count: actions.length });
   return (
     <AppSheet open={open} onClose={onClose} title={title} snap="md" dynamic>
       <View style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: p.border }}>
         {actions.map((a, i) => (
-          <View key={a.label}>
+          <Animated.View key={a.label} entering={childEntering(i)} layout={dsLayout()}>
             {i > 0 ? <Hairline /> : null}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={a.label}
               onPress={() => {
+                haptics.selection();
                 onClose();
                 a.onPress();
               }}
@@ -494,7 +513,7 @@ export function ActionSheet({
                 </T>
               </View>
             </Pressable>
-          </View>
+          </Animated.View>
         ))}
       </View>
       <View style={{ paddingTop: sp[12] }}>
@@ -570,7 +589,9 @@ export interface PickerSheetProps {
   emptyLabel?: string;
 }
 
-/** PickerSheet — single-select rows with a check mark (RTL: العلامة تنتهي الصف). */
+/** PickerSheet — single-select rows with a check mark (RTL: العلامة تنتهي الصف).
+ *  LIFE: rows cascade with the capped stagger, reflow on data change, and a
+ *  pick answers with the selection tick. */
 export function PickerSheet({
   open,
   onClose,
@@ -582,6 +603,7 @@ export function PickerSheet({
   emptyLabel = "لا توجد خيارات",
 }: PickerSheetProps) {
   const p = usePalette();
+  const childEntering = useStaggerEntrance({ base: 60, count: options.length });
   return (
     <AppSheet open={open} onClose={onClose} title={title} snap="md" dynamic>
       {loading ? (
@@ -597,13 +619,14 @@ export function PickerSheet({
           {options.map((o, i) => {
             const selected = o.id === selectedId;
             return (
-              <View key={o.id}>
+              <Animated.View key={o.id} entering={childEntering(i)} layout={dsLayout()}>
                 {i > 0 ? <Hairline /> : null}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={o.label}
                   accessibilityState={{ selected }}
                   onPress={() => {
+                    haptics.selection();
                     onSelect(o.id);
                     onClose();
                   }}
@@ -635,7 +658,7 @@ export function PickerSheet({
                     {selected ? <Check size={20} color={p.accentInk} /> : null}
                   </View>
                 </Pressable>
-              </View>
+              </Animated.View>
             );
           })}
         </View>

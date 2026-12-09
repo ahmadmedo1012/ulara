@@ -50,8 +50,10 @@ CI mirrors the local gates (all runners `ubuntu-24.04`):
 - **Bundle**: `scripts/check-bundle-size.mjs`, gz, all `dist/assets/*.js` including async
   chunks. Read the numbers from that file, never from prose.
 - **Design gates**: `check-icons.sh`, `check-colors.sh --strict`, `check-raw-css.sh --strict`,
-  `check-motion-tokens.sh`, `check-csp-hash.sh` (update the hash in `backend/src/app.ts`
-  when `frontend/index.html` changes), `tokens/build.mjs --check`, `verify-parity-export.mjs`.
+  `check-motion-tokens.sh`, `check-life.mjs` (the LIFE doctrine: ambient band 9–26s,
+  WAAPI easings must be tokens, RM twins, ambient census), `check-csp-hash.sh` (update the
+  hash in `backend/src/app.ts` when `frontend/index.html` changes), `tokens/build.mjs --check`,
+  `verify-parity-export.mjs`.
 - **Ratchets**: stylelint/CSS counts (`scripts/gates/`), knip + jscpd (`scripts/deadcode/`),
   size gate (`scripts/gates/size-gate.sh`). They only move down, with a measured reason.
 - **E2E and contract tests are LAW**: reconcile the markup, never the test.
@@ -87,8 +89,14 @@ mobile track. The historical landing seat map is in the reference file.
 - `tokens/world-aliases.css` re-keys EVERY legacy token name onto the
   contract — new work uses `--w-*` names directly; never introduce raw
   colours outside the contract file.
+- **Motion is a contract too (LIFE v1)**: `tokens/life-contract.css` — `--life-*` springs
+  (sampled `linear()`, gentle/snappy/lively + settle durations), stagger/rise/scale,
+  parallax/tilt/magnet limits, ambient band, shimmer, route/shared durations, with its
+  reduced-motion twins. The engine is `frontend/src/lib/life/` (`life.ts`, `useLife.ts`,
+  `flip.ts`, `shared.ts`); mobile mirrors it in `apps/mobile/src/brand/life.ts`. Never
+  hand-roll a duration or a curve: use the token, and only `transform`/`opacity`.
 - Order: `layers.css` → `fonts.css` → `tokens.generated.css` → `tokens.css`
-  → `tokens/world-contract.css` → `tokens/world-aliases.css` → `motion.css`
+  → `tokens/world-contract.css` → `tokens/life-contract.css` → `tokens/world-aliases.css` → `motion.css`
   → `base.css` → `components.css` → `layout.css` → `patterns.css`
   → per-feature sheets → `polish.css` → **`styles/world/index.css` (the
   capstone — the last word on shared surfaces)**.

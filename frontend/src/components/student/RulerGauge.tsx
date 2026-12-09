@@ -23,7 +23,9 @@
  * term (end ≤ start / unparseable) degrades to a single-week ruler
  * rather than NaN.
  */
+import { useEffect, useRef } from 'react';
 import { formatPctValue } from '../../utils/numbers';
+import { revealOnce } from '../../lib/life/life';
 
 const DAY_MS = 86_400_000;
 
@@ -73,6 +75,18 @@ export function RulerGauge({
   ariaLabel?: string;
 }) {
   const { week, totalWeeks } = semesterWeeks(startsAt, endsAt, now);
+  /* LIFE v1 — the fill draws to its REAL value once, when the ruler is
+   * seen (lib/life revealOnce — the keyframe only supplies the empty
+   * start; the end is the element's own computed fill, so a pending or
+   * poisoned payload can never invent a sweep). The week head arrives
+   * after the fill settles (CSS in the LIFE v1 layer). Reduced motion:
+   * the contract tokens collapse the animation to 1ms. */
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    return revealOnce([el], () => el.classList.add('life-draw-run'));
+  }, []);
   const pct = Number.isFinite(progressPct)
     ? Math.min(100, Math.max(0, progressPct))
     : 0;
@@ -81,6 +95,7 @@ export function RulerGauge({
   return (
     <div
       className="r319s-ruler"
+      ref={rootRef}
       role="meter"
       aria-valuemin={0}
       aria-valuemax={100}

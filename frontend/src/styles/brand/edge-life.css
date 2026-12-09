@@ -1,0 +1,50 @@
+/* ════════════════════════════════════════════════════════════════════
+   أُلارا — brand/edge-life.css — LANE-2 EDGE-PAGE LIFE (life round).
+   The routed error sheets (404/403/500/maintenance) arrive, they don't
+   pop: the sheet itself rises once on the snappy spring, the scene
+   content follows with the gentle one. The mk-ill scene INSIDE carries
+   its own IO-gated ambient verbs (see illustrations.css) — this sheet
+   only owns the ARRIVAL. Reduced motion: the finished frame, instantly.
+   ════════════════════════════════════════════════════════════════════ */
+@import '../tokens/world-contract.css';
+@import '../tokens/life-contract.css'; /* LIFE CONTRACT v1 — identical in every lane */
+
+.nf-shell .nf-scene {
+  animation: w2-edge-arrive var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+.nf-shell .nf-scene > * {
+  animation: w2-edge-rise var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+}
+.nf-shell .nf-scene > *:nth-child(2) { animation-delay: calc(1 * var(--life-stagger, 48ms)); }
+.nf-shell .nf-scene > *:nth-child(3) { animation-delay: calc(2 * var(--life-stagger, 48ms)); }
+.nf-shell .nf-scene > *:nth-child(4) { animation-delay: calc(3 * var(--life-stagger, 48ms)); }
+.nf-shell .nf-scene > *:nth-child(5) { animation-delay: calc(4 * var(--life-stagger, 48ms)); }
+.nf-shell .nf-scene > *:nth-child(6) { animation-delay: calc(5 * var(--life-stagger, 48ms)); }
+.nf-shell .nf-scene > *:nth-child(7) { animation-delay: calc(6 * var(--life-stagger, 48ms)); }
+
+@keyframes w2-edge-arrive {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)) scale(var(--life-scale-from, 0.96)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes w2-edge-rise {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* the scene art leans toward the way-home CTA on hover (empty-state
+   lean, direction-aware) */
+.nf-scene:hover .nf-illustration svg {
+  transform: rotate(-2deg) translateY(-3px);
+  transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
+}
+[dir='ltr'] .nf-scene:hover .nf-illustration svg {
+  transform: rotate(2deg) translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-shell .nf-scene,
+  .nf-shell .nf-scene > * {
+    animation: none;
+  }
+  .nf-scene:hover .nf-illustration svg { transform: none; transition: none; }
+}

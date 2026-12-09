@@ -1,0 +1,152 @@
+/* ═════════════════════════════════════════════════════════════════════
+   r404 · app-learn — WAVE 3: the learning flow (Agent 2 · ember-app)
+   ─────────────────────────────────────────────────────────────────────
+   The exam taker's instruments (the timer RING, the question map's
+   state grammar, the autosave chip's arrival) and the lecture player
+   chrome. Same house contract: imported ONLY by the flow's pages
+   (lazy chunks), UNLAYERED, tokens only, transform/opacity motion, RM
+   twins, dark rides the same tokens.
+   ═════════════════════════════════════════════════════════════════════ */
+
+.has-shell {
+  --r404-t-tick: 140ms;
+  --r404-t-drain: 1s;
+}
+
+/* ── §1 · THE TIMER RING — the window draining around the digits ─── */
+.oex-timer-ring {
+  inline-size: 26px;
+  block-size: 26px;
+  flex: none;
+  transform: rotate(-90deg);
+}
+.oex-timer-ring-track {
+  fill: none;
+  stroke: var(--w-line);
+  stroke-width: 3.5;
+}
+.oex-timer-ring-fill {
+  fill: none;
+  stroke: var(--w-amber);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--r404-t-drain) var(--w-ease-in-out), stroke var(--r404-t-tick) var(--w-ease-out);
+}
+/* the one-time urgency shift (color-only — the documented no-pulse
+   decision stands; this is a state change, not an attractor) */
+.oex-timer.urgent .oex-timer-ring-fill {
+  stroke: var(--w-danger);
+}
+
+/* ── §2 · THE QUESTION MAP — the state grammar ────────────────────── */
+.oex-qmap-dot {
+  border-radius: var(--w-r-sm);
+  transition:
+    background-color var(--r404-t-tick) var(--w-ease-out),
+    color var(--r404-t-tick) var(--w-ease-out),
+    border-color var(--r404-t-tick) var(--w-ease-out),
+    transform var(--r404-t-tick) var(--life-spring-snappy);
+}
+/* answered: the ok fill sweeps in once (scaleX from inline-start) */
+.oex-qmap-dot.answered {
+  background: color-mix(in srgb, var(--w-ok) 22%, transparent);
+  border-color: color-mix(in srgb, var(--w-ok) 55%, transparent);
+  color: var(--w-ok-text, var(--w-ink));
+}
+.oex-qmap-dot.answered::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 2px;
+  inset-inline: 3px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--w-ok) 70%, transparent);
+  transform-origin: var(--r404-dote-origin, 100%) 50%;
+  animation: r404-dot-sweep var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+}
+[dir='ltr'] .oex-qmap-dot.answered::after { --r404-dote-origin: 0%; }
+@keyframes r404-dot-sweep {
+  from { transform: scaleX(0); }
+}
+/* the current question: the one amber seat, popped once on arrival */
+.oex-qmap-dot.current {
+  background: color-mix(in srgb, var(--w-amber) 26%, transparent);
+  border-color: color-mix(in srgb, var(--w-amber) 80%, transparent);
+  color: var(--w-amber-text);
+  font-weight: 700;
+  animation: r404-dot-pop var(--life-spring-lively-dur) var(--life-spring-lively);
+}
+@keyframes r404-dot-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+/* save-failed: the danger edge, never a flash */
+.oex-qmap-dot.failed {
+  border-color: color-mix(in srgb, var(--w-danger) 70%, transparent);
+  color: var(--w-danger);
+}
+.oex-qmap-dot:hover { transform: translateY(-1px); }
+
+/* ── §3 · THE AUTOSAVE CHIP — the saved moment arrives ───────────── */
+.oex-q-foot .sg-flag[data-tone='positive'] {
+  animation: r404-save-in var(--life-spring-lively-dur) var(--life-spring-lively) both;
+}
+@keyframes r404-save-in {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm)); }
+}
+
+/* ── §4 · THE PLAYER — progress on the LIFE register ──────────────── */
+/* the watch bar's fill rides a spring when it moves; the marks sit
+   above it; the % value counts up (the page's own CountIn already
+   carries the number — this seats the bar). */
+.lecture-progress-fill {
+  transition: inline-size var(--life-spring-gentle-dur) var(--life-spring-gentle);
+}
+.lecture-progress-mark {
+  transition: transform var(--r404-t-tick) var(--life-spring-snappy),
+    background-color var(--r404-t-tick) var(--w-ease-out),
+    border-color var(--r404-t-tick) var(--w-ease-out);
+}
+.lecture-progress-mark.done {
+  background: color-mix(in srgb, var(--w-ok) 65%, transparent);
+  border-color: color-mix(in srgb, var(--w-ok) 80%, transparent);
+  animation: r404-mark-pop var(--life-spring-lively-dur) var(--life-spring-lively);
+}
+@keyframes r404-mark-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+/* chapters stagger in behind their section (the page's own --ch-i
+   seat — the r319 stagger index the rows already carry) */
+.chapter-row {
+  animation: r404-chapter-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  animation-delay: calc(var(--ch-i, 0) * var(--life-stagger));
+}
+@keyframes r404-chapter-in {
+  from { opacity: 0; transform: translateX(calc(var(--w-route-sign, -1) * var(--life-rise-sm))); }
+}
+/* the watched chapter's state seal */
+.chapter-row.watched .chapter-state {
+  color: var(--w-ok-text, var(--w-ok));
+}
+
+/* ── §5 · REDUCED MOTION — still twins ───────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .oex-timer-ring-fill { transition: none; }
+  .oex-qmap-dot,
+  .oex-qmap-dot.current,
+  .oex-qmap-dot.answered::after,
+  .oex-q-foot .sg-flag[data-tone='positive'] {
+    animation: none;
+    transition: none;
+  }
+  .lecture-progress-fill,
+  .lecture-progress-mark,
+  .lecture-progress-mark.done,
+  .chapter-row {
+    animation: none;
+    transition: none;
+  }
+}

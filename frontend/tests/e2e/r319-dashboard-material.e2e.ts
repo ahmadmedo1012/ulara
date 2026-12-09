@@ -77,9 +77,12 @@ for (const theme of THEMES) {
       // The meter contract for assistive tech.
       await expect(ruler).toHaveAttribute('role', 'meter');
       await expect(ruler).toHaveAttribute('aria-valuetext', 'أسبوع 7 من 16 · 45%');
-      // The orange fill reaches exactly the term's progress.
-      const fill = await ruler.locator('.r319s-ruler-fill').evaluate((el) => el.style.inlineSize);
-      expect(fill).toBe('45%');
+      // The orange fill reaches exactly the term's progress. The LIFE
+      // canvas moved the fill to a composited scaleX (--fill-scale,
+      // transform-origin at the inline-start edge) — the old inline
+      // inline-size is retired with the layout-property fill.
+      const fill = await ruler.locator('.r319s-ruler-fill').evaluate((el) => el.style.getPropertyValue('--fill-scale'));
+      expect(fill).toBe('0.45');
     });
 
     test('course bars: per-course hairline + end-tick + the AVG KPI summary bar', async ({ page }) => {
@@ -193,11 +196,13 @@ test.describe('the hatched empty bucket', () => {
     await expect(empty).toContainText('لا مقرّرات بعد');
     // The ONE action — a quiet ghost link to the catalog.
     await expect(empty.locator('.r319s-empty-action a')).toHaveAttribute('href', '/student/catalog');
-    // The hatch cell: the 45° repeating hairline (never bare text).
-    const hatch = empty.locator('.r319s-empty-hatch');
-    await expect(hatch).toHaveAttribute('aria-hidden', 'true');
-    const bg = await hatch.evaluate((el) => getComputedStyle(el).backgroundImage);
-    expect(bg).toContain('repeating-linear-gradient');
+    // The world empty mark: the shape-palette trio (mint/peach/sun
+    // circles over paper) instead of the retired 45° hatch — the
+    // reserved seat keeps its dashed hairline frame.
+    const mark = empty.locator('.r319s-empty-hatch');
+    await expect(mark).toHaveAttribute('aria-hidden', 'true');
+    const bg = await mark.evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(bg).toContain('radial-gradient');
     // The dashed reserved-region rule on the cell itself.
     const border = await empty.evaluate((el) => getComputedStyle(el).borderStyle);
     expect(border).toContain('dashed');

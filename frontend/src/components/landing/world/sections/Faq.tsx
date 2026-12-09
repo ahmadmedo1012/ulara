@@ -49,7 +49,7 @@ export default function Faq() {
 
   return (
     <section className="w2-faq" id="faq" aria-labelledby="w2-faq-title">
-      <div className="w2-sheet-seam" aria-hidden="true">
+      <div className="w2-sheet-seam" data-w2-reveal aria-hidden="true">
         <SeamArt />
       </div>
       <div className="w2-section-head" data-w2-reveal>

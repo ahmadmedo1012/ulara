@@ -15,7 +15,9 @@
  * `pct` clamps to [0,100] so a poisoned payload can never draw a
  * 150%-wide fill or a negative width.
  */
+import { useEffect, useRef } from 'react';
 import { formatPctValue } from '../../utils/numbers';
+import { revealOnce } from '../../lib/life/life';
 
 export function CourseBar({
   code,
@@ -29,9 +31,20 @@ export function CourseBar({
   ariaLabel?: string;
 }) {
   const v = Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 0;
+  /* LIFE v1 — the fill draws to its REAL value once, when the bar is
+   * seen (lib/life revealOnce); the end-tick (the reading) arrives
+   * after the fill settles. Reduced motion: instant via the contract
+   * tokens (docs/life/lane3/LIFE.md). */
+  const rootRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    return revealOnce([el], () => el.classList.add('life-draw-run'));
+  }, []);
   return (
     <span
       className="r319s-coursebar"
+      ref={rootRef}
       role="meter"
       aria-valuemin={0}
       aria-valuemax={100}

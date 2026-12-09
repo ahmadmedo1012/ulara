@@ -226,3 +226,58 @@
 .r321p-page .lecture-meta-badges .badge {
   color: var(--neutral-900);
 }
+
+/* ══════ r403 (A5 · lane B) — the lesson-completion moment ══════
+   One calm reward beat when a lecture completes for real (the
+   server confirmed, THIS session ended the video): the tick draws
+   itself, the §B2 CourseBar fills to the refetched course value,
+   and the «التالي» CTA arrives a beat behind. Everything rides the
+   LIFE contract springs; only transform/opacity/stroke-offset
+   move — the banner never animates as a whole and nothing moves
+   while body text is read (the moment arms on `ended` only).
+   Reduced motion: the belt below ships the banner settled — the
+   tick drawn, the CTA in place (the communicate-without-motion
+   twin; nothing is withheld). */
+.stu-done-tick {
+  display: inline-flex;
+  flex: none;
+  color: inherit;
+}
+/* The Lucide Check path's true length is ≈22.6 — a dash pattern one
+   step past it hides the stroke whole at the offset start, so the
+   draw reads as a stroke, not a wipe. */
+.stu-done-tick svg path,
+.stu-done-tick svg polyline {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+}
+.lecture-done--moment .stu-done-tick svg path,
+.lecture-done--moment .stu-done-tick svg polyline {
+  animation: r403-tick-draw var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+@keyframes r403-tick-draw {
+  from { stroke-dashoffset: 24; }
+}
+/* «التالي» enters with the reading direction (RTL: travel lands
+   leftward), one stagger-beat behind the tick — support overlaps the
+   lead's tail, never queues behind it (choreograph §2). The travel
+   rides the LIFE rise token, so the RM twin collapses to 0px. */
+.lecture-done--moment .lecture-done-cta {
+  animation: r403-next-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  animation-delay: calc(var(--life-stagger) * 3);
+}
+@keyframes r403-next-in {
+  from { opacity: 0; transform: translate3d(var(--life-rise), 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* r403 (A5) — the completion moment's RM twin: no draw, no slide,
+     the banner ships settled and complete (the tick drawn, the CTA
+     seated) — the twin still communicates everything, just without
+     the motion. */
+  .lecture-done--moment .stu-done-tick svg path,
+  .lecture-done--moment .stu-done-tick svg polyline,
+  .lecture-done--moment .lecture-done-cta {
+    animation: none;
+  }
+}

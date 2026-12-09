@@ -9,6 +9,10 @@
    the four-lane world-class rebuild. Lane 3 entry: imported here so
    every learning surface composes against the same --w-* names. */
 @import './tokens/world-contract.css';
+/* LIFE CONTRACT v1 (§4 of the life brief) — additive spring/choreography
+   tokens on top of the world contract. Lane 3 entry import; identical
+   file in every lane; lane 1 owns its evolution. */
+@import './tokens/life-contract.css';
 /* WORLD LAYER (docs/world/lane3) — the learning-surfaces identity sheet
    (unlayered: wins over every @layer pages family sheet at equal
    specificity; loads with the global bundle). See its header. */
@@ -1972,4 +1976,184 @@
      The contents anchor (≤1024px only — desktop's panel sits beside
      the video) and the keyboard-contract legend that closes the side
      panel. Both ride the existing lecture-* surface; no colors. */
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   LIFE v1 (docs/life/lane3) — the learning-surfaces motion layer.
+   Response + light narrative on the LIFE CONTRACT springs ONLY
+   (tokens/life-contract.css): compositor-only (transform + opacity),
+   no layout property ever animates, hovers keep the fine-pointer
+   guard, reduced motion collapses through the contract tokens (1ms +
+   linear(0,1)) — a static sheet, never a broken one.
+   Per-surface plan and springs: docs/life/lane3/LIFE.md.
+   ════════════════════════════════════════════════════════════════════ */
+@layer pages {
+
+  @keyframes life-rise-in {
+    from { opacity: 0; transform: translate3d(0, var(--life-rise-sm), 0); }
+  }
+
+  @keyframes life-fade-in {
+    from { opacity: 0; }
+  }
+
+  @keyframes life-draw-fill {
+    from { transform: scaleX(0); }
+  }
+
+  /* Revealed groups (useLifeReveal → lib/life revealOnce: seen-once,
+     never re-hidden; groups already in view run at mount). Variants
+     pick WHAT moves — never both block and rows in one group:
+     children = the section's own blocks settle in order;
+     rows = the list rows cascade (the «next actions» contract);
+     meter = the instrument draws instead of the block flying in.
+     `life-arm` is the pre-paint seat (review r1): the callback ref
+     sets it in the commit phase so an in-view group is hidden at
+     first paint (no flash), then the observer's first tick swaps it
+     for `life-in` and the cascade runs. Reduced motion never arms. */
+  .life-arm { visibility: hidden; }
+
+  [data-life-reveal='children'].life-in > * {
+    animation: life-rise-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  }
+  [data-life-reveal='children'].life-in > *:nth-child(2) { animation-delay: var(--life-stagger); }
+  [data-life-reveal='children'].life-in > *:nth-child(3) { animation-delay: calc(var(--life-stagger) * 2); }
+  [data-life-reveal='children'].life-in > *:nth-child(4) { animation-delay: calc(var(--life-stagger) * 3); }
+  [data-life-reveal='children'].life-in > *:nth-child(n+5) { animation-delay: var(--life-stagger-max); }
+
+  [data-life-reveal='rows'].life-in > .ind-sched {
+    animation: life-rise-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  }
+  [data-life-reveal='rows'].life-in .pf-today-item {
+    animation: life-rise-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+  }
+  [data-life-reveal='rows'].life-in .pf-today-item:nth-child(2) { animation-delay: var(--life-stagger); }
+  [data-life-reveal='rows'].life-in .pf-today-item:nth-child(3) { animation-delay: calc(var(--life-stagger) * 2); }
+  [data-life-reveal='rows'].life-in .pf-today-item:nth-child(4) { animation-delay: calc(var(--life-stagger) * 3); }
+  [data-life-reveal='rows'].life-in .pf-today-item:nth-child(5) { animation-delay: calc(var(--life-stagger) * 4); }
+  [data-life-reveal='rows'].life-in .pf-today-item:nth-child(n+6) { animation-delay: var(--life-stagger-max); }
+
+  /* The meter variant rises everything EXCEPT the instrument seat —
+     the RulerGauge draws its own fill (below) instead of flying in. */
+  [data-life-reveal='meter'].life-in > *:not(.r319s-term) {
+    animation: life-rise-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  }
+
+  /* Instruments draw to their REAL value once, on reveal (never a fake
+     0→100 sweep: the keyframe only supplies the empty start — the end
+     is the element's own computed fill). The reading (tick / week head)
+     arrives after the fill settles. */
+  .r319s-ruler.life-draw-run .r319s-ruler-fill {
+    animation: life-draw-fill var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  }
+  .r319s-ruler.life-draw-run .r319s-ruler-head {
+    animation: life-fade-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+    animation-delay: calc(var(--life-spring-gentle-dur) - 2 * var(--life-stagger));
+  }
+  .r319s-coursebar.life-draw-run .r319s-coursebar-fill {
+    animation: life-draw-fill var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  }
+  .r319s-coursebar.life-draw-run .r319s-coursebar-tick {
+    animation: life-fade-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+    animation-delay: calc(var(--life-spring-gentle-dur) - 2 * var(--life-stagger));
+  }
+
+  /* ── Exam runner (RESPONSE TIER ONLY — calm, silent; zero ambient,
+     zero parallax, nothing moves while a paper scrolls) ───────────── */
+  /* Answer press: the row tints instantly (patterns.css :active) and
+     the row itself settles with the snappy spring. The transition
+     shorthand is RE-LISTED (background/border first, exactly as
+     patterns.css declares them) so the r387 scroll discipline keeps
+     its semantics; while the scroller moves the .is-scrolling kills
+     below snap every one of these (the discipline's own grammar,
+     extended to the two surfaces the runner gained). */
+  .oex-choice {
+    transition: background var(--t-fast) var(--motion-ease-standard),
+                border-color var(--t-fast) var(--motion-ease-standard),
+                transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
+  }
+  /* Press-IN is fast (the sheet's micro token); the release settles
+     with the spring (the base rule) — instant tactile leg, springy
+     handback (review r1: the full spring on the attack felt laggy). */
+  .oex-choice:active {
+    transition-duration: var(--t-fast);
+    transform: scale(0.992);
+  }
+  /* The time rail drains with the gentle spring instead of stepping
+     once a second (compositor-only transform on a 2px hairline; the
+     urgent re-ink stays instant). */
+  .oex-time-rail > span {
+    transition: transform var(--life-spring-gentle-dur) var(--life-spring-gentle);
+  }
+  .is-scrolling .oex-choice,
+  .is-scrolling .oex-time-rail > span { transition: none; }
+
+  /* Selection is the surface's ONE signal moment (lively spring, small
+     amplitude): the filled check pops in when it lands. */
+  @keyframes life-check-pop {
+    from { transform: scale(0.6); }
+  }
+  .oex-choice.selected .oex-choice-check {
+    animation: life-check-pop var(--life-spring-lively-dur) var(--life-spring-lively);
+  }
+
+  /* Map dots: same tactile grammar (36px pills, spring settle). */
+  .oex-qmap-dot {
+    transition: background var(--t-fast) var(--motion-ease-standard),
+                border-color var(--t-fast) var(--motion-ease-standard),
+                color var(--t-fast) var(--motion-ease-standard),
+                transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
+  }
+  .oex-qmap-dot:active {
+    transition-duration: var(--t-fast);
+    transform: scale(0.94);
+  }
+
+  /* ── Messages (the shared inbox, student + teacher) ────────────────
+     Day headers fade, rows cascade in DOM order (= chronological); a
+     row mounting later — a new message or the next page — rises with
+     the same spring because the rule matches on insertion. */
+  [data-life-reveal='rows'].life-in > .msg-day-group {
+    animation: life-fade-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+  }
+  [data-life-reveal='rows'].life-in > .list-row {
+    animation: life-rise-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+  }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(2),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(2) { animation-delay: var(--life-stagger); }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(3),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(3) { animation-delay: calc(var(--life-stagger) * 2); }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(4),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(4) { animation-delay: calc(var(--life-stagger) * 3); }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(5),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(5) { animation-delay: calc(var(--life-stagger) * 4); }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(6),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(6) { animation-delay: calc(var(--life-stagger) * 5); }
+  [data-life-reveal='rows'].life-in > .msg-day-group:nth-child(n+7),
+  [data-life-reveal='rows'].life-in > .list-row:nth-child(n+7) { animation-delay: var(--life-stagger-max); }
+
+  /* ── Teacher upload (curriculum VideoUploadField) ───────────────────
+     The meter already rides scaleX (patterns.css); each progress chunk
+     settles with the gentle spring instead of stepping. */
+  .vid-up-meter-fill {
+    transition: transform var(--life-spring-gentle-dur) var(--life-spring-gentle);
+  }
+}
+
+/* LIFE v1 — overrides layer (review r2): the constitution's layer order
+   is tokens < base < layout < components < pages < overrides — the
+   generic page-enter fade lives in polish.css's @layer overrides, so NO
+   pages-layer rule can ever retire it regardless of specificity (r1's
+   scoped pages-layer attempt was provably dead CSS). The doctrine's
+   one-entrance-per-container wins: pages that own LIFE groups run their
+   own cascade INSTEAD of the root fade. Scoped to roots that actually
+   contain tagged groups (the learning pages, the shared-inbox hosts);
+   polish.css is untouched — adjudication recorded in
+   docs/life/lane3/{GATE-NOTES,REQUESTS}. */
+@layer overrides {
+  .content-inner > .r319s-page:has([data-life-reveal]),
+  .content-inner > .page:has([data-life-reveal]),
+  .content-inner > .hr-scope:has([data-life-reveal]) {
+    animation: none;
+  }
 }

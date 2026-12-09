@@ -32,6 +32,15 @@ const SANCTIONED_HEX = new Set([
   'fonts.css',
   'unified-parity.css',
   'shared-design-system.css',
+  // The world/life contract sheets ARE token sources (docs/world/lane1/
+  // CONTRACT-CHANGES.md): world-contract.css defines the --w-* palette
+  // (paper/ink/amber/shape hexes) and the aliases re-key legacy names onto
+  // it. They were added after this list was written, so the counter charged
+  // the palette itself as raw literals (48 of the 88). Same category as
+  // tokens.css — counted as the definitions, not as consumers.
+  'world-contract.css',
+  'world-aliases.css',
+  'life-contract.css',
 ]);
 const SANCTIONED_Z = new Set(['tokens.css', 'tokens.generated.css']);
 

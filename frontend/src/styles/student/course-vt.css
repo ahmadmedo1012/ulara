@@ -1,0 +1,38 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA — r403 (B2 · lane B) — course → course-detail shared element
+   ------------------------------------------------------------------
+   Scope: the ONE named view transition the student course surfaces
+   run (components/student/CourseVt.tsx arms it with the `vt-course`
+   class on <html> for the transition's lifetime; the origin and
+   destination pair the same `view-transition-name`:
+   vt-course-<offeringId>).
+
+   The world contract's own route choreography (world/theme.css) is
+   keyed on `[data-w-route='vt']` and — to keep the page's own atoms
+   out of unrelated captures — sets `view-transition-name: none` on
+   :root. That is correct for a named-elements-only transition, but
+   our course nav RIDES the contract's page choreography (the
+   directional slide + cross-fade), which needs the root capture:
+   for this transition's lifetime the root name is re-armed (the
+   class scoping keeps every other — today theme-only — transition
+   byte-identical).
+
+   Durations/easings: LIFE contract tokens only (--life-shared-dur is
+   the contract's shared-element value). Reduced motion never starts
+   this transition (the helper navigates plainly); the tokens' RM
+   block + the base.css belt bound anything that slips through.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* The root capture rides along (see header) — the class is present
+   only while a course shared-element transition is in flight. */
+html.vt-course[data-w-route='vt'] {
+  view-transition-name: root;
+}
+
+/* The named pair's morph rides the LIFE shared-element duration —
+   the UA default (≈250ms) reads rushed against the world route
+   slide it sits inside. Scoped to the armed class so the theme
+   transition (the only other live VT) keeps its own pacing. */
+html.vt-course::view-transition-group(*) {
+  animation-duration: var(--life-shared-dur);
+}

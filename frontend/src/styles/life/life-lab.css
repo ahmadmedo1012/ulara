@@ -1,0 +1,190 @@
+/* life-lab.css — the /__design/life Life Lab (lane 1).
+   Page-scoped sheet per the D11 page-split: every class is `ll-`-prefixed
+   and imported only by LifeLabPage.tsx, so the cascade stays collision-free.
+   All motion here goes through the life contract tokens (--life-*) or the
+   world contract rungs (--w-*) — no magic durations, no ad-hoc curves. */
+
+.ll-root {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--w-s5, 24px) var(--w-s4, 16px) 96px;
+  color: var(--w-ink);
+  background: var(--w-paper);
+  min-height: 100dvh;
+}
+
+/* ── header ─────────────────────────────────────────────────────── */
+.ll-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--w-s3, 12px); margin-block-start: var(--w-s5, 24px); }
+.ll-eyebrow {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--w-amber-text); text-transform: uppercase;
+}
+.ll-title {
+  font-size: var(--w-fs-masthead, 2.5rem); line-height: var(--w-lh-masthead, 1.15);
+  font-weight: 600; margin: var(--w-s2, 8px) 0;
+  text-wrap: balance;
+}
+.ll-lead { font-size: var(--w-fs-lead, 1.0625rem); line-height: var(--w-lh-lead, 1.8); color: var(--w-ink-2); max-width: 62ch; margin: 0 0 var(--w-s4, 16px); }
+
+/* lab controls */
+.ll-controls { display: flex; flex-wrap: wrap; gap: var(--w-s2, 8px); align-items: center; margin-block-end: var(--w-s4, 16px); }
+.ll-control {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--w-line); border-radius: var(--w-r-pill, 999px);
+  background: var(--w-paper-2); color: var(--w-ink);
+  padding: 12px 18px; font: inherit; font-size: 0.875rem; cursor: pointer;
+  min-block-size: 44px;
+  transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
+}
+.ll-control:hover { transform: translateY(-1px); }
+.ll-control[aria-pressed='true'] { background: var(--w-amber-soft); border-color: var(--w-amber); }
+
+/* scroll progress (transform-only, RTL-safe origin) */
+.ll-progress {
+  position: fixed; inset-block-start: 0; inset-inline: 0; height: 3px;
+  background: var(--w-amber); transform: scaleX(0);
+  transform-origin: 50% 50%; z-index: var(--z-dropdown); pointer-events: none;
+}
+
+/* ── sections ───────────────────────────────────────────────────── */
+.ll-section { margin-block-start: var(--w-s7, 48px); }
+.ll-section > h2 { font-size: var(--w-fs-h2, 1.5rem); line-height: var(--w-lh-h2, 1.4); font-weight: 600; margin: 0 0 var(--w-s2, 8px); text-wrap: balance; }
+.ll-note { font-size: 0.875rem; line-height: 1.75; color: var(--w-ink-2); margin: 0 0 var(--w-s3, 12px); max-width: 70ch; }
+.ll-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--w-s3, 12px); }
+.ll-card {
+  background: var(--w-paper-2); border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg, 16px); padding: var(--w-s4, 16px);
+  box-shadow: var(--w-shadow-1);
+}
+.ll-card h3 { font-size: var(--w-fs-h4, 1.0625rem); font-weight: 600; margin: 0 0 6px; }
+.ll-chip { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--w-ink-2); border: 1px solid var(--w-line); border-radius: var(--w-r-pill, 999px); padding: 3px 10px; margin-block-end: 8px; }
+
+/* ── springs ────────────────────────────────────────────────────── */
+.ll-lane { margin-block-end: var(--w-s4, 16px); }
+.ll-track { position: relative; height: 44px; background: var(--w-paper-3); border-radius: var(--w-r-md, 12px); overflow: hidden; }
+.ll-ball {
+  position: absolute; inset-block-start: 8px; inset-inline-start: 8px;
+  inline-size: 28px; block-size: 28px; border-radius: 50%;
+  background: var(--w-amber); box-shadow: var(--w-shadow-2);
+  will-change: transform;
+}
+.ll-meta { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--w-ink-2); margin-block-start: 6px; font-variant-numeric: tabular-nums; }
+.ll-curve { display: block; inline-size: 100%; block-size: 120px; margin-block-end: 6px; background: var(--w-paper-3); border-radius: var(--w-r-md, 12px); }
+
+/* ── choreography demos ─────────────────────────────────────────── */
+.ll-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; margin-block: var(--w-s3, 12px); }
+.ll-tile {
+  min-height: 56px; display: grid; place-items: center; font-size: 0.75rem; font-weight: 700;
+  background: var(--w-paper-3); border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md, 12px); color: var(--w-ink-2); will-change: transform, opacity;
+}
+
+/* reveal-on-view twin (CSS half; JS arms it via revealOnce) */
+[data-ll-reveal] { opacity: 0; transform: translateY(var(--life-rise, 14px)); }
+[data-ll-reveal].ll-in {
+  opacity: 1; transform: none;
+  transition:
+    opacity var(--life-spring-gentle-dur) var(--life-spring-gentle),
+    transform var(--life-spring-gentle-dur) var(--life-spring-gentle);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ll-reveal] { opacity: 1; transform: none; transition: none; }
+}
+
+/* ── ambient ────────────────────────────────────────────────────── */
+.ll-stage {
+  position: relative; min-height: 160px; overflow: hidden;
+  background: var(--w-paper-2); border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg, 16px);
+}
+.ll-shape { position: absolute; will-change: transform; }
+.ll-shape--sun { background: var(--w-shape-sun); }
+.ll-shape--mint { background: var(--w-shape-mint); }
+.ll-shape--sky { background: var(--w-shape-sky); }
+.ll-shape--lilac { background: var(--w-shape-lilac); }
+.ll-shape--peach { background: var(--w-shape-peach); }
+
+/* ── FLIP list ──────────────────────────────────────────────────── */
+.ll-flip { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ll-flip-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  background: var(--w-paper-2); border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md, 12px); will-change: transform;
+}
+
+/* ── shared element ─────────────────────────────────────────────── */
+.ll-overlay {
+  position: fixed; inset: 0; z-index: var(--z-sheet); display: grid; place-items: center;
+  background: color-mix(in srgb, var(--w-ink) 42%, transparent); padding: var(--w-s4, 16px);
+}
+.ll-overlay-card {
+  inline-size: min(560px, 100%); background: var(--w-paper-2);
+  border-radius: var(--w-r-xl, 22px); padding: var(--w-s5, 24px);
+  box-shadow: var(--w-shadow-3);
+}
+
+/* ── tokens table ───────────────────────────────────────────────── */
+.ll-tok { inline-size: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.ll-tok th, .ll-tok td { text-align: start; padding: 6px 10px; border-block-end: 1px solid var(--w-line); }
+.ll-tok th { color: var(--w-ink-3); font-weight: 700; }
+.ll-tok td:last-child { font-variant-numeric: tabular-nums; color: var(--w-ink-2); overflow-wrap: anywhere; font-size: 0.75rem; }
+
+/* ── type specimens ─────────────────────────────────────────────── */
+.ll-type-sample { border-block-end: 1px dashed var(--w-line); padding-block: 10px; }
+.ll-type-sample small { color: var(--w-ink-2); font-size: 0.8125rem; display: block; }
+
+/* kinetic heading words: the shared .life-word seat lives in
+   styles/life/life.css (LifeHeading emits it on any surface). */
+
+/* ── reduced-motion SIMULATION (lab-only) ─────────────────────────
+   The toggle writes this class on <html>. The engine reads the SAME
+   custom properties from the computed style, so the simulation goes
+   through the real code path — not a parallel demo path. The OS-level
+   preference below stays authoritative for real users. */
+:root.life-rm-force {
+  --life-spring-gentle: linear(0, 1);
+  --life-spring-snappy: linear(0, 1);
+  --life-spring-lively: linear(0, 1);
+  --life-spring-gentle-dur: 1ms;
+  --life-spring-snappy-dur: 1ms;
+  --life-spring-lively-dur: 1ms;
+  --life-stagger: 0ms;
+  --life-rise: 0px;
+  --life-rise-sm: 0px;
+  --life-scale-from: 1;
+  --life-parallax-near: 0px;
+  --life-parallax-far: 0px;
+  --life-tilt-max: 0deg;
+  --life-magnet: 0px;
+  --life-ambient-amplitude: 0px;
+  --life-route-dur: 1ms;
+  --life-shared-dur: 1ms;
+}
+
+.ll-foot {
+  margin-block-start: var(--w-s7, 48px); padding-block-start: var(--w-s4, 16px);
+  border-block-start: 1px solid var(--w-line);
+  font-size: 0.75rem; color: var(--w-ink-3);
+}
+.ll-foot a { color: var(--w-royal); }
+
+/* ── demo sub-seats (moved inline spacing here per the raw-css gate) ── */
+.ll-sec-track { height: 6px; margin-block: var(--w-s2, 8px) var(--w-s4, 16px); }
+.ll-mbs-3 { margin-block-start: var(--w-s3, 12px); }
+.ll-mbe-2 { margin-block-end: var(--w-s2, 8px); }
+.ll-type-wrap { margin-block-start: var(--w-s4, 16px); }
+.ll-shared-face {
+  background: var(--w-paper-3);
+  border-radius: var(--w-r-md, 12px);
+  padding: var(--w-s3, 12px);
+  cursor: pointer;
+}
+.ll-note-tight { margin: var(--w-s1, 4px) 0 0; }
+.ll-num-xl { font-size: 2rem; font-weight: 800; margin: var(--w-s1, 4px) 0; font-variant-numeric: tabular-nums; }
+.ll-num-lg { font-size: 1.5rem; font-weight: 700; margin: var(--w-s1, 4px) 0; font-variant-numeric: tabular-nums; }
+.ll-tilt-face {
+  background: var(--w-paper-3);
+  border-radius: var(--w-r-md, 12px);
+  padding: var(--w-s4, 16px);
+  margin-block-end: var(--w-s3, 12px);
+}

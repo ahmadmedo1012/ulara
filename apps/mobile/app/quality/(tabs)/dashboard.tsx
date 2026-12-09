@@ -44,7 +44,7 @@ export default function QualityDashboard() {
   const p = usePalette();
   const scope = useInstitutionScope();
   /* Entrance stagger — base 40, step 60 → 6th block lands at 340ms (cap 400). */
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
   const overview = useQuery({
     queryKey: ["quality", "overview", scope],
     queryFn: () => qualityApi.overview(),

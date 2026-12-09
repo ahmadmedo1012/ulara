@@ -1,6 +1,7 @@
-import { memo, useCallback, useMemo, type ReactElement, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, type ReactElement, type ReactNode } from "react";
 import {
   FlatList,
+  I18nManager,
   Platform,
   Pressable,
   RefreshControl,
@@ -11,8 +12,15 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import Animated, {
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { FlashList, type FlashListProps, type RenderTarget } from "@shopify/flash-list";
 import { useInfiniteQuery, type InfiniteData, type UseInfiniteQueryResult } from "@tanstack/react-query";
+import { durations, easings, usePressDip, useReduceMotion } from "@/motion";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { radius, sp, type Spacing, touchFloor } from "@/design/tokens";
 import { scaledTouchFloor } from "@/design/type";
@@ -115,7 +123,11 @@ export function KpiCard({
   );
 }
 
-/** Hairline progress bar (ds: ink bar + hairline track). */
+/** Hairline progress bar (ds: ink bar + hairline track). LIFE: the fill
+ *  DRAWS itself — scaleX from the reading-start edge (transform-only; the
+ *  width never animates), the ds ease, once per value change. A new value
+ *  re-animates from the CURRENT fill so the bar never teleports; reduced
+ *  motion lands at the final fill instantly (state still communicated). */
 export function ProgressBar({
   ratio,
   height = 4,
@@ -128,20 +140,42 @@ export function ProgressBar({
   label?: string;
 }) {
   const p = usePalette();
+  const reduced = useReduceMotion();
   const w = Math.min(1, Math.max(0, Number.isFinite(ratio) ? ratio : 0));
+  const draw = useSharedValue(0);
+  useEffect(() => {
+    // start every mount from empty (the draw is the arrival); value
+    // CHANGES animate from wherever the bar currently stands. The native
+    // reduce-motion switch rides the config too (double coverage with the
+    // JS gate — a reduced user never sees even one animated frame).
+    const from = draw.value === 0 ? 0 : draw.value;
+    draw.value = from;
+    draw.value = reduced
+      ? w
+      : withTiming(w, { duration: durations.slow, easing: easings.ds, reduceMotion: ReduceMotion.System });
+  }, [w, reduced, draw]);
+  const fillStyle = useAnimatedStyle(() => ({
+    transform: [{ scaleX: Math.max(draw.value, 0.0001) }],
+  }));
+  const isRTL = I18nManager.isRTL;
   // r369: the pill track — both ends round (the hairline square track retired).
   return (
     <View
       accessibilityLabel={label}
       style={{ height, backgroundColor: p.border, borderRadius: height / 2, overflow: "hidden" }}
     >
-      <View
-        style={{
-          height,
-          width: `${w * 100}%`,
-          borderRadius: height / 2,
-          backgroundColor: accent ? p.accent : p.primary,
-        }}
+      <Animated.View
+        style={[
+          {
+            height,
+            width: "100%",
+            borderRadius: height / 2,
+            backgroundColor: accent ? p.accent : p.primary,
+            // scaleX grows from the reading-start edge (right under RTL)
+            transformOrigin: isRTL ? "right" : "left",
+          },
+          fillStyle,
+        ]}
       />
     </View>
   );
@@ -188,7 +222,9 @@ export function RowList({ children, style }: { children: ReactNode; style?: Styl
   );
 }
 
-/** LedgerRow — one row inside a RowList (hairline separated, optional press). */
+/** LedgerRow — one row inside a RowList (hairline separated, optional press).
+ *  LIFE: a pressable row answers with the ds press dip (scale + fade,
+ *  spring release) — the same physical answer as Card and the chips. */
 export function LedgerRow({
   children,
   onPress,
@@ -203,6 +239,7 @@ export function LedgerRow({
   style?: StyleProp<ViewStyle>;
 }) {
   const p = usePalette();
+  const dip = usePressDip(!onPress);
   const base: StyleProp<ViewStyle> = [
     {
       paddingHorizontal: sp[16],
@@ -223,9 +260,11 @@ export function LedgerRow({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
+      onPressIn={dip.onPressIn}
+      onPressOut={dip.onPressOut}
       style={({ pressed }) => [base, { backgroundColor: pressed ? p.surfaceHover : "transparent" }]}
     >
-      {children}
+      <Animated.View style={dip.style}>{children}</Animated.View>
     </Pressable>
   );
 }

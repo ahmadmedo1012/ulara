@@ -46,6 +46,14 @@ export function WorldRouteTransitions() {
   const action = useNavigationType();
 
   useEffect(() => {
+    // LIFE v1 (lane 1) — directional, RTL-aware route choreography.
+    // PUSH = forward (the page travels toward the inline-start),
+    // POP = back (inverse), REPLACE = pure cross-fade. The physical
+    // sign flips via --w-route-sign under [dir='rtl'] (theme.css), so
+    // the SAME tokens drive both directions — no magic numbers here.
+    document.documentElement.dataset.wRouteDir =
+      action === 'PUSH' ? 'forward' : action === 'POP' ? 'back' : 'replace';
+
     if (prefersReducedMotion()) return;
     const main = document.getElementById('main') ?? document.querySelector('main');
     if (!main) return;
@@ -65,6 +73,5 @@ export function WorldRouteTransitions() {
     const timer = window.setTimeout(() => main.classList.remove(ENTER_CLASS), 700);
     return () => window.clearTimeout(timer);
   }, [location, action]);
-
   return null;
 }

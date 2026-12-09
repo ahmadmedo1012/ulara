@@ -20,6 +20,7 @@ import {
 } from '../../components/patterns';
 import {
   BarCount, CourseBar, StatusChip, EmptyCell, dueChip, dueDays,
+  useCourseVtTitle,
 } from '../../components/student';
 import { useReducedMotion } from '../../components/motion';
 import { Icon } from '../../components/Icon';
@@ -36,6 +37,9 @@ import '../../styles/student/ds-courses.css';
  * family's own harmonics (r319-student-pages.css). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
+/* r403 (B2 · lane B): the course → course-detail shared element —
+   the destination side of the named pair + its scoped VT CSS. */
+import '../../styles/student/course-vt.css';
 
 /* courseIcon + DEFAULT_COURSE_TINT (via courseTint) + the assignment-kind
  * labels live in lib/courseMeta.ts; countAr, formatDateAr + WEEKDAY_NAMES_AR
@@ -123,6 +127,9 @@ function useCountUp(target: number): number {
 
 export default function CourseDetailPage() {
   const { offeringId } = useParams<{ offeringId: string }>();
+  /* r403 (B2): the destination side of the course shared-element pair
+     — tags the rendered header title (see useCourseVtTitle). */
+  const vtTitleRef = useCourseVtTitle(offeringId);
   const { data, isPending, isError, error, refetch } = useOfferingFull(offeringId);
   // r183-B6 (A4 P3-4): the tab names the COURSE, not the pattern —
   // null while pending leaves the shell's «تفاصيل المقرّر» in place.
@@ -317,6 +324,11 @@ export default function CourseDetailPage() {
   return (
     <div className="r319s-page">
     <PageFrame width="default">
+      {/* r403 (B2): the display:contents wrapper holds the ref the VT
+          title hook reads — the header's own h1 carries the offering's
+          shared-element name (useCourseVtTitle), pairing the clicked
+          course card's tag. Inert without a transition. */}
+      <div ref={vtTitleRef} style={{ display: 'contents' }}>
       <PageHeader icon={NotebookText}
         eyebrow="طلاب الجامعة"
         title={data.course.name}
@@ -332,6 +344,7 @@ export default function CourseDetailPage() {
         }
         meta={<><Badge><bdi className="font-mono">{data.course.code}</bdi></Badge> · {data.course.department.name}</>}
       />
+      </div>
 
       {/* The continue strip — one unmistakable next action (the
           Coursera/edX course-home rule). Progress rides beside it.

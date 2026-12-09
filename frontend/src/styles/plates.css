@@ -403,6 +403,7 @@
    legacy capture stage. Contract tokens only. */
 
 .w2-gallery {
+  inline-size: 100%;
   max-inline-size: 1200px;
   margin-inline: auto;
   padding: clamp(24px, 5vw, 64px) clamp(16px, 5vw, 64px) 64px;  /* spacing-gate: allow - fluid clamp rung of the plates page (measured) */

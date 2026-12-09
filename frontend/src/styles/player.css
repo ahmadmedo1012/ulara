@@ -190,16 +190,37 @@
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
+    /* LIFE v1 — the fill rides scaleX (compositor-only) instead of a
+       layout inlineSize: the timeupdate/scrub paints never reflow.
+       Origin pins the inline-start edge (right under dir=rtl); the
+       [dir=ltr] twin keeps a Latin shell honest (the .oex-time-rail
+       grammar). */
+    inline-size: 100%;
+    transform: scaleX(0);
+    transform-origin: right center;
     border-radius: inherit;
     background: color-mix(in srgb, var(--vpc-mist) 35%, transparent);          /* mist 35% */
   }
+
+  [dir='ltr'] .vpc-buffered { transform-origin: left center; }
   .vpc-played {
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
+    /* LIFE v1 — scaleX fill (see .vpc-buffered); the playback updates
+       ease with the motion token so the 4Hz timeupdate reads as one
+       continuous drain, while scrubbing snaps (the scrub must lead). */
+    inline-size: 100%;
+    transform: scaleX(0);
+    transform-origin: right center;
     border-radius: inherit;
     background: var(--vpc-accent);
+    transition: transform var(--motion-duration-short) var(--motion-ease-standard);
   }
+
+  [dir='ltr'] .vpc-played { transform-origin: left center; }
+
+  .vpc[data-scrubbing="true"] .vpc-played { transition: none; }
   /* Playhead — the 8×8 square handle (R313: no rounded knobs, no
      glow). `inset-inline-start` is set inline (RTL: measured from the
      RIGHT edge — the reading start). */
@@ -468,6 +489,7 @@
     .vpc-menu { animation: none; }
     .vpc-play-big,
     .vpc-btn,
-    .vpc-head { transition: none; }
+    .vpc-head,
+    .vpc-played { transition: none; }
   }
 }

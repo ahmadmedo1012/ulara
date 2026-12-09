@@ -12,12 +12,12 @@ export default function SuccessSubmitted() {
   return (
     <IllSvg>
       {/* the flight trail */}
-      <path d="M40 140c26-6 44-18 58-34" fill="none" stroke={SKY} strokeWidth="5" strokeDasharray="1 9" strokeLinecap="round" />
+      <path d="M40 140c26-6 44-18 58-34" fill="none" stroke={SKY} strokeWidth="5" strokeDasharray="1 9" strokeLinecap="round" data-life="dash" style={{ ['--dash-to' as string]: '-20' }} />
       {/* the plane */}
-      <path d="M98 60l44 18-44 18 12-18Z" fill={MINT} stroke={SHAPE_INK} strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M98 60l44 18-44 18 12-18Z" fill={MINT} stroke={SHAPE_INK} strokeWidth="2.5" strokeLinejoin="round" data-life="drift" />
       {/* the check seal */}
-      <circle cx="58" cy="146" r="18" fill={SUN} />
-      <path d="M50 146l5 5 10-11" fill="none" stroke={SHAPE_INK} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="58" cy="146" r="18" fill={SUN} data-life="stamp" />
+      <path d="M50 146l5 5 10-11" fill="none" stroke={SHAPE_INK} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" pathLength={100} data-life="draw" />
     </IllSvg>
   );
 }

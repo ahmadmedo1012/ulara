@@ -130,7 +130,14 @@ const showTestAccounts = () => import.meta.env.VITE_SHOW_TEST_ACCOUNTS !== '0';
 
 /** The demo panel's initial state: OPEN in every build (the owner's
  *  2026-11-12 rule — see showTestAccounts above). */
-const demoOpenByDefault = () => true;
+/** r403 A2 — the demo panel opens by default only where it has room.
+ *  At ≤920 (the phone/portrait sheet) it starts CLOSED behind the
+ *  «الحسابات التجريبية» button directly under the submit: the panel is
+ *  388px tall, so an open one was always sliced mid-row by the 844px
+ *  fold, with a credentials line cut in half. Closed, the first screen
+ *  ends with the form's own end; opened, the panel renders whole. */
+const demoOpenByDefault = () =>
+  typeof window === 'undefined' ? true : !window.matchMedia('(max-width: 920px)').matches;
 
 /** Deep link a visitor was trying to reach when ProtectedRoute bounced
  *  them here (ProtectedRoute passes `state={{ from: location }}`). Only

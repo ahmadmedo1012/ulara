@@ -143,7 +143,7 @@ export default function TeacherIntelligence() {
   const offerings = offs.data ?? [];
   const [offeringId, setOfferingId] = useState<string>("");
   const effectiveId = offeringId || offerings[0]?.id || "";
-  const entering = useStaggerEntrance({ base: 40, step: 60 });
+  const entering = useStaggerEntrance({ base: 40 });
 
   const risks = useQuery({
     queryKey: ["teacher", "risks", scope],

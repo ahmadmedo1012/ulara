@@ -785,19 +785,21 @@
    The r369 hook arms [data-reveal='pending'|'in']; the global
    shared-design-system rule keys on the OLD data-revealed="true"
    contract and would hide these blocks forever, so the kit owns its
-   states here with winning specificity. */
+   states here with winning specificity.
+   LIFE ROUND: the same pending→in grammar now settles on the gentle
+   spring (real physics), rise rides the contract token. */
 .w369.p369 .p369-article-sec[data-reveal],
 .w369.p369 .p369-doors[data-reveal],
 .w369.p369 .p369-band [data-reveal] {
   transition:
-    opacity var(--motion-duration-reveal) var(--motion-ease-decelerate),
-    transform var(--motion-duration-reveal) var(--motion-ease-decelerate);
+    opacity var(--life-spring-gentle-dur) var(--life-spring-gentle),
+    transform var(--life-spring-gentle-dur) var(--life-spring-gentle);
 }
 .w369.p369 .p369-article-sec[data-reveal='pending'],
 .w369.p369 .p369-doors[data-reveal='pending'],
 .w369.p369 .p369-band [data-reveal='pending'] {
   opacity: 0;
-  transform: translateY(var(--motion-distance-medium, 16px));
+  transform: translateY(var(--life-rise, 14px));
 }
 .w369.p369 .p369-article-sec[data-reveal='in'],
 .w369.p369 .p369-doors[data-reveal='in'],

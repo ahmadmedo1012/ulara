@@ -1,6 +1,6 @@
 import { useMemo, useState, useRef } from 'react';
-import { Menu, MessageSquarePlus, LogOut, User as UserIcon, Sun, Moon, Search, Building2, Sparkles } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Menu, MessageSquarePlus, LogOut, User as UserIcon, Sun, Moon, Search, Building2, Sparkles, Home, ChevronLeft } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../Icon';
 import { UserAvatar } from '../primitives';
 import { GlobalSearch } from './GlobalSearch';
@@ -13,7 +13,9 @@ import { useLogout, useMe, useSelectInstitution } from '../../hooks/useAuth';
 import { useMyProfile, apiErrorMessage } from '../../hooks/useResources';
 import { useStudentDashboard } from '../../hooks/resources/student';
 import { countAr } from '../../lib/format';
-import { NAV_BY_ROLE, ROLE_LABELS, displayRoleLabel } from '../../lib/nav';
+import { NAV_BY_ROLE, ROLE_LABELS, ROLE_HOME, displayRoleLabel } from '../../lib/nav';
+import { setThemeWithReveal } from './themeReveal';
+import { initDensity, toggleDensity, type Density } from '../../lib/r404Density';
 // R320 §B: role display names come from the one source of truth
 // (lib/roleLabels.ts, shared with the backend twin).
 import { roleLabel } from '../../lib/roleLabels';
@@ -28,6 +30,22 @@ interface TopbarProps {
    *  (4-A2 P1-3): the search pill is display:none ≤1200px, so the
    *  topbar's search icon button and the "/" chord both route here. */
   onOpenCommandPalette?: () => void;
+  /** r404 W1: the resolved page name for the breadcrumb trail
+   *  (AppShell's resolveTitle — nav.ts remains the single source). */
+  title?: string;
+}
+
+/** r404 W1: the density control's own glyph — tight rows vs airy
+ * rows; an inline SVG (18px, currentColor) so no new icon dependency. */
+function DensityGlyph({ compact }: { compact: boolean }) {
+  const ys = compact ? [5.5, 10, 14.5, 19] : [5, 12, 19];
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      {ys.map((y) => (
+        <line key={y} x1="4" y1={y} x2="20" y2={y} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      ))}
+    </svg>
+  );
 }
 
 /** The quiet group-context kicker (R305-A4 the reference pass): the section
@@ -229,7 +247,7 @@ function InstitutionChip() {
   );
 }
 
-export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) {
+export function Topbar({ scrolled = false, onOpenCommandPalette, title }: TopbarProps) {
   const toggle = useUiStore((s) => s.toggleSidebar);
   // 15-g P2-7: the burger must REFLECT the drawer state — an
   // always-«فتح» label hid the open/closed state from screen readers.
@@ -242,6 +260,9 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
   const location = useLocation();
   const navigate = useNavigate();
   const logoutM = useLogout();
+  // r404 W1: setThemeMode stays read for the store contract; the
+  // actual flips ride setThemeWithReveal (circular VT reveal).
+  void setThemeMode;
   // R305-A4: the sidebar-section context for the title block (null on
   // any path that is not exactly one of this role's nav destinations).
   const navGroupKicker = useNavGroupKicker(role, location.pathname);
@@ -257,6 +278,9 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
     : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const userMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  /* r404 W1: the density register — boots from localStorage once per
+   * topbar mount; the toggle flips html[data-density] + persists. */
+  const [density, setDensity] = useState<Density>(() => initDensity());
 
   /* r351 A2 (Q1a — the ≤4-control topbar): the visible control set is
    * search · bell · user (the ONE identity element; theme + feedback
@@ -313,7 +337,41 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
           reference chrome (logo + controls, no title). document.title
           still derives from nav.ts via AppShell's resolveTitle. */}
       <div className="topbar-title" tabIndex={-1}>
-        {navGroupKicker && <span className="topbar-kicker">{navGroupKicker}</span>}
+        {/* r404 W1: THE BREADCRUMB TRAIL — home › nav-group › page, the
+            honest location read (kicker semantics preserved: only a
+            nav-exact path carries the group; detail pages fall back to
+            home › page). The page's own h1 stays THE title — this is
+            the quiet location line, not a second title. */}
+        <nav className="r404-crumb" aria-label="مسار الصفحة">
+          {role && (
+            <Link
+              to={ROLE_HOME[role]}
+              className="r404-crumb-home"
+              aria-label="البداية"
+              title="العودة إلى البداية"
+            >
+              <Icon icon={Home} size={14} />
+            </Link>
+          )}
+          {navGroupKicker && (
+            <>
+              <span className="r404-crumb-sep" aria-hidden>
+                <Icon icon={ChevronLeft} size={12} />
+              </span>
+              <span className="topbar-kicker">{navGroupKicker}</span>
+            </>
+          )}
+          {title && (
+            <>
+              {navGroupKicker && (
+                <span className="r404-crumb-sep" aria-hidden>
+                  <Icon icon={ChevronLeft} size={12} />
+                </span>
+              )}
+              <span className="r404-crumb-page">{title}</span>
+            </>
+          )}
+        </nav>
         {role === 'STUDENT' && <StudentScopeChip />}
         {/* r351 A2 (Q1a): the institution chip moved from the actions
             cluster into the title block — it is context, not a control;
@@ -335,6 +393,29 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
       <GlobalSearch onOpenCommandPalette={onOpenCommandPalette} />
 
       <div className="topbar-actions">
+        {/* r404 W1: the shell's own quick seats — density + theme.
+            Hidden ≤640px (the user menu keeps both there); the theme
+            flip rides the circular View-Transition reveal from the
+            pressed control. */}
+        <button
+          type="button"
+          className="r404-topbtn"
+          onClick={() => setDensity(toggleDensity())}
+          aria-pressed={density === 'compact'}
+          aria-label={density === 'compact' ? 'تبديل إلى كثافة مريحة' : 'تبديل إلى كثافة مضغوطة'}
+          title={density === 'compact' ? 'الكثافة: مضغوطة — اضغط للراحة' : 'الكثافة: مريحة — اضغط للضغط'}
+        >
+          <DensityGlyph compact={density === 'compact'} />
+        </button>
+        <button
+          type="button"
+          className="r404-topbtn"
+          onClick={(e) => setThemeWithReveal(resolved === 'dark' ? 'light' : 'dark', e.currentTarget)}
+          aria-label={resolved === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'}
+          title={resolved === 'dark' ? 'المظهر: داكن — اضغط للفاتح' : 'المظهر: فاتح — اضغط للداكن'}
+        >
+          <Icon icon={resolved === 'dark' ? Sun : Moon} size={18} />
+        </button>
         {/* Mobile-band search entry point (4-A2 P1-3): the pill is
             display:none ≤1200px (r351 A2: the band moved from 920px —
             the pill + six controls did not fit 1024 tablets), so the
@@ -441,7 +522,10 @@ export function Topbar({ scrolled = false, onOpenCommandPalette }: TopbarProps) 
               {/* 4-A2 P2-10: the theme item used to leave the menu
                   open (aria-expanded stuck true) while the sibling
                   items closed — match their behavior. */}
-              <DropdownItem onSelect={() => { setMenuOpen(false); setThemeMode(resolved === 'dark' ? 'light' : 'dark'); }}>
+              {/* r404 W1: the flip now rides the circular reveal —
+                  origin: the identity seat (the menu lives anchored
+                  to it). */}
+              <DropdownItem onSelect={() => { setMenuOpen(false); setThemeWithReveal(resolved === 'dark' ? 'light' : 'dark', userMenuTriggerRef.current); }}>
                 <Icon icon={resolved === 'dark' ? Sun : Moon} size={16} />
                 {resolved === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
               </DropdownItem>

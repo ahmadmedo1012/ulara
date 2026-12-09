@@ -1,0 +1,483 @@
+/* ═════════════════════════════════════════════════════════════════════
+   r404 · app-student — WAVE 2: the student's home (Agent 2 · ember-app)
+   ─────────────────────────────────────────────────────────────────────
+   The student family's own sheet: the LIVING MASTERY MAP (مسار
+   الإتقان), the matrix HEAT GRID with its detail popovers + legend,
+   and the «انتظام الدراسة» ribbon. Same house contract as
+   app-shell.css: imported ONLY by the three student pages (lazy
+   chunks), UNLAYERED (last word over their own chains), tokens only,
+   transform/opacity motion, an RM twin for every move, dark rides
+   the same --w-* tokens.
+   ═════════════════════════════════════════════════════════════════════ */
+
+.has-shell {
+  --r404-t-pop: 140ms;
+  --r404-dur-map: 900ms;
+}
+
+/* ── §1 · THE LIVING MASTERY MAP — مسار الإتقان ───────────────────── */
+.r404-map {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: stretch;
+  gap: var(--w-s2);
+  padding: var(--w-s4) var(--w-s4) var(--w-s3);
+  margin-block-start: var(--w-s3);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+}
+.r404-map-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--w-s2);
+}
+.r404-map-head-title {
+  font-family: var(--font-display);
+  font-size: var(--w-fs-h3);
+  color: var(--w-ink);
+}
+.r404-map-head-tier {
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  color: var(--w-amber-text);
+}
+.r404-map-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--w-s2);
+  align-items: stretch;
+}
+.r404-map-svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+/* the hairline track under the whole serpentine */
+.r404-map-track {
+  fill: none;
+  stroke: var(--w-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the drawn progress run — draws itself in on the gentle spring (the
+   dashoffset keyframe travels from 1 (empty) to the element's own
+   computed fraction) */
+.r404-map-progress {
+  fill: none;
+  stroke: var(--w-amber);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--w-amber) 45%, transparent));
+  animation: r404-map-draw var(--r404-dur-map) var(--life-spring-gentle) both;
+}
+@keyframes r404-map-draw {
+  from { stroke-dashoffset: 1; }
+}
+/* the stations grid — five per row, serpentine via per-item columns */
+.r404-map-stations {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: var(--w-s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-block-size: 420px;
+}
+.r404-map-station {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: var(--w-r-md);
+  /* each station rises in behind the trail's draw (staggered ladder;
+     transform/opacity only) */
+  animation: r404-station-in var(--life-spring-gentle-dur)
+    var(--life-spring-gentle) both;
+  animation-delay: calc(var(--r404-station-i, 0) * var(--life-stagger));
+}
+@keyframes r404-station-in {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm)); }
+}
+.r404-map-station[data-earned='false'] { opacity: 0.72; }
+.r404-map-idx {
+  font-family: var(--font-mono);
+  font-size: var(--w-fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--w-ink-2);
+}
+.r404-map-name {
+  font-size: var(--w-fs-caption);
+  color: var(--w-ink-2);
+  text-align: center;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r404-map-station[data-current='true'] .r404-map-name { color: var(--w-ink); font-weight: 700; }
+/* the current station's amber halo — the one pulse on the map */
+.r404-map-station[data-current='true'] > svg,
+.r404-map-station[data-current='true'] > .level-badge {
+  animation: r404-current-glow var(--life-ambient-breathe, 7s) ease-in-out infinite;
+}
+@keyframes r404-current-glow {
+  0%, 100% { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--w-amber) 40%, transparent)); }
+  50% { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--w-amber) 75%, transparent)); }
+}
+/* the phase rail — the four academic phase labels at the edge, each
+   on its own tinted band */
+.r404-map-phases {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: var(--w-s2);
+  align-items: center;
+}
+.r404-map-phases span {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  border-radius: var(--w-r-sm);
+  background: color-mix(in srgb, var(--w-amber) 7%, transparent);
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  color: var(--w-ink-2);
+  writing-mode: vertical-rl;
+  letter-spacing: 0;
+  border-inline-start: 3px solid color-mix(in srgb, var(--w-amber) 55%, transparent);
+  padding-inline: var(--w-s1);
+}
+@media (max-width: 920px) {
+  .r404-map-phases { display: none; }
+  .r404-map-stations { min-block-size: 480px; }
+}
+
+/* ── §2 · THE MATRIX HEAT GRID — مصفوفة الإتقان ─────────────────── */
+/* the heat wash rides the cell's own --r404-heat (a real 0..1
+   mastery fraction from the payload); ok = mastered (80%+), amber =
+   in progress — the single signal, hairline = untouched */
+/* the course block becomes a bento card with an INK head strip —
+   the matrix reads as the map family (ink chrome, paper body, one
+   amber signal). The head's inline color: var(--text) flips by
+   REDEFINING --text on the strip — no !important, no markup change. */
+.matrix-course {
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-xl);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+  padding-block-end: var(--w-s4);
+}
+.matrix-course-head {
+  --text: var(--w-paper);
+  --text-subtle: color-mix(in srgb, var(--w-paper) 72%, var(--w-ink));
+  background: var(--w-ink);
+  color: var(--w-paper);
+  border-start-start-radius: calc(var(--w-r-xl) - 1px);
+  border-start-end-radius: calc(var(--w-r-xl) - 1px);
+  padding: var(--w-s4);
+  margin-block-end: var(--w-s3);
+}
+.matrix-course-head .btn.ghost {
+  color: var(--w-paper);
+  border-color: color-mix(in srgb, var(--w-paper) 32%, transparent);
+}
+.matrix-course-head .btn.ghost:hover {
+  background: color-mix(in srgb, var(--w-paper) 12%, transparent);
+  color: var(--w-paper);
+}
+/* the bento cell register: hairline tiles, roomier than the old
+   chips, the name one rung louder */
+.matrix-cells { gap: var(--w-s2); padding-inline: var(--w-s4); }
+.matrix-cell {
+  position: relative;
+  min-block-size: 88px;
+  padding: var(--w-s3);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md);
+  background: var(--w-surface);
+}
+.matrix-cell .matrix-name {
+  font-size: var(--w-fs-body);
+  font-weight: 600;
+  color: var(--w-ink);
+}
+/* the heat instrument: the wash (level-weighted) + a SOLID bottom
+   bar whose length IS the mastery fraction (scaleX = level, drawn
+   from the inline-start on the gentle spring, staggered) */
+.r404-heat {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--w-amber) calc(var(--r404-heat, 0) * 22%), transparent);
+  transform-origin: var(--r404-heat-origin, 100%) 50%;
+  animation: r404-heat-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  animation-delay: calc(var(--r404-heat-i, 0) * var(--life-stagger));
+}
+.r404-heat::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 7px;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--w-amber) 72%, var(--w-surface));
+  transform: scaleX(var(--r404-heat, 0));
+  transform-origin: var(--r404-heat-origin, 100%) 50%;
+  animation: r404-heatbar-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  animation-delay: calc(var(--r404-heat-i, 0) * var(--life-stagger));
+}
+[dir='ltr'] .r404-heat { --r404-heat-origin: 0%; }
+/* mastered concepts read in the semantic ok, not the signal amber */
+.matrix-cell.lvl-strong .r404-heat,
+.matrix-cell.lvl-good .r404-heat {
+  background: color-mix(in srgb, var(--w-ok) calc(var(--r404-heat, 0) * 18%), transparent);
+}
+.matrix-cell.lvl-strong .r404-heat::after,
+.matrix-cell.lvl-good .r404-heat::after {
+  background: color-mix(in srgb, var(--w-ok) 72%, var(--w-surface));
+}
+@keyframes r404-heat-in {
+  from { transform: scaleX(0); }
+}
+@keyframes r404-heatbar-in {
+  from { transform: scaleX(0); }
+}
+/* the cell answers the hand: a quiet lift on hover/focus */
+@media (hover: hover) and (pointer: fine) {
+  .matrix-cell:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--w-shadow-2);
+    transition: transform var(--r404-t-pop) var(--life-spring-snappy),
+      box-shadow var(--r404-t-pop) var(--w-ease-out);
+  }
+}
+/* the detail popover — hover/focus reveals, spring-scaled, clipped
+   never (portaled look via high z + shadow) */
+.r404-cell-pop {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--w-s2);
+  border-radius: var(--w-r-sm);
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+  box-shadow: var(--w-shadow-2);
+  opacity: 0;
+  transform: translateY(var(--life-rise-sm)) scale(var(--life-scale-from));
+  pointer-events: none;
+  transition:
+    opacity var(--r404-t-pop) var(--w-ease-out),
+    transform var(--r404-t-pop) var(--life-spring-snappy);
+}
+.matrix-cell:hover .r404-cell-pop,
+.matrix-cell:focus-visible .r404-cell-pop,
+.matrix-cell:focus-within .r404-cell-pop {
+  opacity: 1;
+  transform: none;
+}
+.r404-cell-pop-title { font-weight: 700; font-size: var(--w-fs-body); color: var(--w-ink); }
+.r404-cell-pop-line { font-size: var(--w-fs-caption); color: var(--w-ink-2); }
+.r404-cell-pop-cta {
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  color: var(--w-amber-text);
+}
+/* the legend — one honest line; never colour alone */
+.r404-matrix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--w-s3);
+  margin-block-start: var(--w-s3);
+  padding-block-start: var(--w-s2);
+  border-block-start: 1px solid var(--w-line);
+  font-size: var(--w-fs-caption);
+  color: var(--w-ink-2);
+}
+.r404-legend-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.r404-legend-key::before {
+  content: '';
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 4px;
+  border: 1px solid var(--w-line);
+}
+.r404-legend-key.is-ok::before { background: color-mix(in srgb, var(--w-ok) 20%, transparent); }
+.r404-legend-key.is-mid::before { background: color-mix(in srgb, var(--w-amber) 24%, transparent); }
+.r404-legend-key.is-none::before { background: transparent; }
+.r404-legend-note { margin-inline-start: auto; }
+
+/* ── §3 · «انتظام الدراسة» — the ribbon instrument ─────────────── */
+.r404-ribbon {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s4);
+  padding: var(--w-s3) var(--w-s4);
+  margin-block-start: var(--w-s3);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  background: var(--w-surface);
+}
+.r404-ribbon-ring {
+  position: relative;
+  inline-size: 72px;
+  block-size: 72px;
+  flex: none;
+}
+.r404-ribbon-ring svg {
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+}
+.r404-ring-track {
+  fill: none;
+  stroke: var(--w-line);
+  stroke-width: 6;
+}
+.r404-ring-fill {
+  fill: none;
+  stroke: var(--w-amber);
+  stroke-width: 6;
+  stroke-linecap: round;
+  animation: r404-ring-draw var(--r404-dur-map) var(--life-spring-gentle) both;
+}
+@keyframes r404-ring-draw {
+  from { stroke-dashoffset: 100; }
+}
+.r404-ribbon-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--w-fs-h4);
+  font-weight: 700;
+  color: var(--w-ink);
+}
+.r404-ribbon-unit { font-size: var(--w-fs-caption); margin-inline-start: 2px; }
+.r404-ribbon-body { display: flex; flex-direction: column; gap: var(--w-s1); min-inline-size: 0; }
+.r404-ribbon-title { font-weight: 700; font-size: var(--w-fs-h4); color: var(--w-ink); }
+.r404-ribbon-note { font-size: var(--w-fs-caption); color: var(--w-ink-2); }
+.r404-ribbon-ticks {
+  display: flex;
+  gap: 4px;
+  margin-block-start: 2px;
+}
+.r404-tick {
+  inline-size: 18px;
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--w-line);
+  animation: r404-tick-in var(--life-spring-lively-dur) var(--life-spring-lively) both;
+  animation-delay: calc(var(--r404-tick-i, 0) * var(--life-stagger));
+}
+.r404-tick[data-on='true'] { background: var(--w-amber); }
+@keyframes r404-tick-in {
+  from { transform: scaleX(0); }
+}
+@media (max-width: 640px) {
+  .r404-ribbon { flex-direction: row; }
+}
+
+/* ── §5 · THE BENTO REGISTER — the student home's pages ──────────── */
+/* Framed surface cards, display numerals, air. The pages' own grids
+   stay; the CARDS and the KPI band change register — one calm
+   bento family for both surfaces. */
+.r404-dash .card,
+.r404-gamif .card {
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-xl);
+  padding: var(--w-s5);
+  box-shadow: var(--w-shadow-1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .r404-dash .card,
+  .r404-gamif .card {
+    transition: transform var(--r404-t-pop) var(--life-spring-snappy),
+      box-shadow var(--r404-t-pop) var(--w-ease-out);
+  }
+  .r404-dash .card:hover,
+  .r404-gamif .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--w-shadow-2);
+  }
+}
+/* the KPI cells: white bento tiles with display-face numerals */
+.r404-dash .sg-kpis,
+.r404-gamif .sg-kpis {
+  gap: var(--w-s3);
+}
+.r404-dash .sg-kpi,
+.r404-gamif .sg-kpi {
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  padding: var(--w-s4) var(--w-s4) var(--w-s3);
+  box-shadow: var(--w-shadow-1);
+}
+.r404-dash .sg-kpi-value,
+.r404-gamif .sg-kpi-value {
+  font-family: var(--font-monumental);
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--w-ink);
+  font-variant-numeric: tabular-nums;
+}
+.r404-dash .sg-kpi-label,
+.r404-gamif .sg-kpi-label {
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  color: var(--w-ink-2);
+}
+/* the sections breathe */
+.r404-dash .dash-section,
+.r404-gamif section {
+  margin-block-start: var(--w-s6);
+}
+/* the hero card's course name takes the display face */
+.r404-dash .dash-resume-course-name {
+  font-family: var(--font-display);
+  font-size: var(--w-fs-h2);
+}
+
+/* ── §4 · REDUCED MOTION — still twins for every move ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .r404-map-progress,
+  .r404-map-station,
+  .r404-heat,
+  .r404-ring-fill,
+  .r404-tick {
+    animation: none;
+  }
+  .r404-map-station[data-current='true'] > svg,
+  .r404-map-station[data-current='true'] > .level-badge {
+    animation: none;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--w-amber) 45%, transparent));
+  }
+  .r404-cell-pop { transition: none; }
+}

@@ -16,10 +16,10 @@ export default function ExamComplete() {
       <rect x="62" y="70" width="52" height="8" rx="4" fill={MINT} />
       <rect x="62" y="88" width="72" height="8" rx="4" fill={MINT} opacity="0.7" />
       {/* the ribbon tails */}
-      <path d="M92 134l-6 24 12-8 10 8-4-24Z" fill={PEACH} />
+      <path d="M92 134l-6 24 12-8 10 8-4-24Z" fill={PEACH} data-life="sway" />
       {/* the seal */}
-      <circle cx="126" cy="122" r="16" fill={SUN} stroke={SHAPE_INK} strokeWidth="2.5" />
-      <path d="M120 122l4 4 8-9" fill="none" stroke={SHAPE_INK} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="126" cy="122" r="16" fill={SUN} stroke={SHAPE_INK} strokeWidth="2.5" data-life="breathe" />
+      <path d="M120 122l4 4 8-9" fill="none" stroke={SHAPE_INK} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" pathLength={100} data-life="draw" />
     </IllSvg>
   );
 }

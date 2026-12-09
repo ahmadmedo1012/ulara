@@ -1,49 +1,63 @@
 /**
- * guest-landing.e2e.ts — رحلة الزائر على صفحة الهبوط (r164-k).
+ * guest-landing.e2e.ts — رحلة الزائر على صفحة الهبوط (r164-k → world/2).
  *
  * Hermetic: لا خلفية — نقل وهمي (mock-transport) + خادم Vite للتطبيق
  * الحقيقي. الصفحة عامة فلا بذرة جلسة.
+ *
+ * r402: أُعيد تثبيت هذا الملف على سطح world الذي يخدمه `/` فعلًا
+ * (WorldLanding). التثبيت السابق كان لا يزال يقيس واجهة andrew المتقاعدة
+ * (`h1.w369-h1` و `.w369-footer`) فكان يقيس نصًّا لم يعد يُشحن. الآن كل
+ * تأكيد يقرأ النص المنشور: عنوان الهيرو الحركي، علامة الترويسة، بوابة
+ * «ابدأ»، وتذييل العالم بعموديه ودفتر صدقه.
  */
 import { test, expect } from './fixtures/e2e';
 
 test.describe('الصفحة العامة للزوار', () => {
-  test('الهبوط يعرض مشهد أُلارا: العنوان الجوهري وهوية المنصّة المستقلّة (r188)', async ({ page }) => {
+  test('الهبوط يعرض مشهد أُلارا: عنوان الهيرو وهوية المنصّة (world/2)', async ({ page }) => {
     await page.goto('/');
 
-    // العنوان الرئيسي — إعادة تثبيت R315 (B1·A.2): الهيرو صار عنوان
-    // العرض ذا السطرين «رحلة تعلم واحدة / من المحاضرة إلى الإتقان»
-    // (بلا تشكيل على سلّم --fs-h1)؛ التثبيت القديم «كلُّ معرفةٍ…» كان
-    // لعنوان جُهّز قبل r306. وهوية «أُلارا» نفسها في خلية العلامة بالترويسة.
-    await expect(page.locator('h1.w369-h1')).toContainText('في نظام واحد');
-    await expect(page.locator('h1.w369-h1')).toContainText('جامعةٌ تعمل');
-    await expect(page.getByRole('banner').locator('.w369-brand-word')).toContainText('أُلارا');
-    // هوية المنصّة في الترويسة (r188: لا جامعة حقيقية — الاستقلالية؛ r191: العبارة المحذوفة صُنعت في ليبيا لم تعد اسم المنتج)
-    await expect(page.locator('.w369-nav-actions')).toBeVisible();
-    await page.locator('.w369-footer').scrollIntoViewIfNeeded();
-    await expect(page.locator('.w369-footer').getByText('منصّة تعليمية تقنية مستقلّة').first()).toBeVisible();
-    // بيان الاستقلالية يسمّي المؤسّسة التجريبية الاصطناعية بالاسم
-    await expect(page.getByText('مساحة عمل أُلارا التجريبية').first()).toBeVisible();
-    // دفتر الصدق: التذييل يربط بسجلّ القدرات (ما يعمل اليوم فعلًا)
-    await expect(page.locator('.w369-footer').getByRole('link', { name: 'القدرات' })).toBeVisible();
-    // RTL بالهيكل — التطبيق عربي بالكامل (قفل index.html)
+    /* العنوان الجوهري المنشور: «جامعتك كلّها / في مسارٍ واحد.» — كلماته
+       spans بلا مسافات في الـDOM (المسافات بصرية عبر الفاصل)، والجملة
+       الكاملة على aria-label، فهو النص المنشور الذي يُقرأ. */
+    const h1 = page.locator('h1.w2-hero-title');
+    await expect(h1).toHaveAttribute('aria-label', 'جامعتك كلّها في مسارٍ واحد.');
+    await expect(h1.locator('.w2-hero-line')).toHaveCount(2);
+    await expect(h1.locator('.w2-hero-line').first()).toContainText('جامعتك');
+    await expect(h1.locator('.w2-hero-line').last()).toContainText('مسار');
+
+    /* العلامة في الترويسة + بوابة البدء الأساسية */
+    await expect(page.getByRole('banner').locator('.w2-wordmark').first()).toContainText('أُلارا');
+    await expect(page.getByRole('banner').getByRole('link', { name: 'ابدأ' })).toBeVisible();
+
+    /* الوعد الأساسي للهيرو، ثم التذييل المنشور */
+    await expect(page.locator('.w2-lede')).toContainText('في نظامٍ واحد هادئ');
+    const footer = page.locator('footer.w2-footer');
+    await footer.scrollIntoViewIfNeeded();
+    await expect(footer.getByText('منصّة أكاديمية متكاملة، عربية أولًا')).toBeVisible();
+    /* دفتر الصدق: التذييل يفصح أن ما يُعرض بيانات تجريبية */
+    await expect(footer.getByText('بيانات تجريبية لبيئة العرض')).toBeVisible();
+    /* خريطة الموقع الحقيقية: عمود «المنصّة» يربط بالمزايا */
+    await expect(footer.getByRole('navigation', { name: 'المنصّة' }).getByRole('link', { name: 'المزايا' })).toBeVisible();
+    await expect(footer.getByText('جميع الحقوق محفوظة')).toBeVisible();
+
+    /* RTL بالهيكل — التطبيق عربي بالكامل (قفل index.html) */
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   });
 
-  test('الدعوة الأساسية: «أنشئ حسابك» تقود مباشرةً إلى إنشاء الحساب (r164-b)', async ({ page }) => {
+  test('الدعوة الأساسية: «ابدأ الآن» تقود مباشرةً إلى إنشاء الحساب (r164-b)', async ({ page }) => {
     await page.goto('/');
 
-    // r164-b: كل أزرار البدء الرئيسيّة تقود الزائر الجديد مباشرةً إلى
-    // نموذج إنشاء الحساب — لا إلى بوابة الدخول (كان الوصل مكسورًا).
-    await page.getByRole('link', { name: 'أنشئ حسابك' }).first().click();
+    /* الفعل الأساسي المنشور في الهيرو هو «ابدأ الآن» — وأزرار البدء كلها
+       تقود الزائر الجديد إلى نموذج إنشاء الحساب، لا إلى بوابة الدخول. */
+    await page.getByRole('link', { name: 'ابدأ الآن' }).first().click();
     await expect(page).toHaveURL(/\/auth\/register$/);
-    // الخطوة الأولى في صفحة التسجيل: اختيار الدور «من أنت؟»
+    /* الخطوة الأولى في صفحة التسجيل: اختيار الدور «من أنت؟» */
     await expect(page.getByRole('heading', { name: 'من أنت؟' })).toBeVisible();
 
-    // والعائد بصحبة حسابٍ يجد باب الدخول من صفحة التسجيل (القمع بالاتجاهين).
+    /* والعائد بصحبة حسابٍ يجد باب الدخول من صفحة التسجيل (القمع بالاتجاهين). */
     await page.getByRole('link', { name: /تسجيل الدخول/ }).first().click();
     await expect(page).toHaveURL(/\/auth$/);
-    // R315 (K-I): عنوان بوابة الدخول صار «مرحبا بعودتك» — بلا تشكيل
-    // (قانون العرض الخالي من الحركات؛ كان «مرحباً بعودتك»).
+    /* R315 (K-I): عنوان بوابة الدخول «مرحبا بعودتك» — بلا تشكيل. */
     await expect(page.getByRole('heading', { name: 'مرحبا بعودتك' })).toBeVisible();
   });
 });

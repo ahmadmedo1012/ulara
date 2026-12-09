@@ -55,13 +55,26 @@ beforeEach(() => {
 });
 
 describe("stagger arithmetic", () => {
-  it("steps 60ms per index by default (durations.staggerStep)", () => {
+  it("steps 48ms per index by default (durations.staggerStep = life.staggerMs)", () => {
     expect(staggerDelay(0)).toBe(0);
-    expect(staggerDelay(3)).toBe(180);
+    expect(staggerDelay(3)).toBe(144);
   });
 
   it("honours base and step overrides", () => {
     expect(staggerDelay(2, { base: 80, step: 100 })).toBe(280);
+  });
+
+  it("caps the whole sequence at base + life.staggerMaxMs (480)", () => {
+    expect(staggerDelay(30)).toBe(480);
+    expect(staggerDelay(30, { base: 80 })).toBe(560);
+  });
+
+  it("with count, the step compresses to fit the cap exactly (no tail clump)", () => {
+    // 12 children, 480ms cap: per = min(48, 480/11) ≈ 43.6 → child 11 lands exactly at 480
+    expect(staggerDelay(11, { count: 12 })).toBeCloseTo(480);
+    expect(staggerDelay(5, { count: 12 })).toBeCloseTo(5 * (480 / 11));
+    // small counts keep the full 48ms step
+    expect(staggerDelay(1, { count: 3 })).toBe(48);
   });
 });
 
@@ -95,6 +108,8 @@ describe("factories route to the right builders (RTL-aware)", () => {
     expect(enterStagger(0, { preset: "fade" })).toBe(FadeIn);
     expect(enterStagger(0, { preset: "fadeUp" })).toBe(FadeInUp);
     expect(enterStagger(0, { preset: "fadeDown" })).toBe(FadeInDown);
+    // the DEFAULT is the LIFE CONTRACT spring entrance ("rise")
+    expect(enterStagger(0)).toBe(FadeInDown);
     withRTL(false, () => {
       expect(enterStagger(0, { preset: "slideStart" })).toBe(SlideInLeft);
     });
@@ -116,7 +131,7 @@ describe("the reduced-motion gates", () => {
   it("useStaggerEntrance builds per-child entrances that gate on reduced motion", async () => {
     const { result } = await renderHook(() => useStaggerEntrance({ base: 40, step: 20 }));
     const childEntering = result.current;
-    expect(childEntering(1)).toBe(FadeInUp);
+    expect(childEntering(1)).toBe(FadeInDown);
 
     mockReduced.mockReturnValue(true);
     const gated = await renderHook(() => useStaggerEntrance({ base: 40, step: 20 }));

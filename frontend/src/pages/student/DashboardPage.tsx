@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, type MouseEvent, type ReactNode } from 'react';
 import { Play, Eye, AlertCircle, ArrowLeft, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -21,6 +21,11 @@ import {
   ScheduleStrip, GradeBars, groupSlotsByDay, watchState, gradeBands,
 } from '../../components/patterns/indicators';
 import { CountIn } from '../../components/motion/CountIn';
+import { useLifeReveal } from '../../components/student/useLifeReveal';
+/* r403 (B2 · lane B): the course → course-detail shared element —
+   the VT-armed navigation for the «مقرّراتك» rows + its scoped VT CSS. */
+import { courseVtName, useCourseVtNavigate } from '../../components/student';
+import '../../styles/student/course-vt.css';
 import { Num } from '../../components/primitives/Num';
 import { Icon } from '../../components/Icon';
 import { useAuthStore } from '../../stores/auth.store';
@@ -58,7 +63,9 @@ import {
   EmptyCell, dueChip, type StatusChipTone,
 } from '../../components/student';
 import '../../styles/student/pages.css';
-
+/* r404 W2 — the student home's own sheet (the انتظام الدراسة ribbon
+   rides the momentum band). */
+import '../../styles/r404/app-student.css';
 /* ═══════════════════════════════════════════════════════════════════
    R304 (student workspace) — the dashboard reads like a workspace, not
    a report: masthead → the ONE next-learning-action hero band (the
@@ -340,6 +347,11 @@ function formatClock(totalSec: number): string {
    currentColor inks make it deep-band-proof by construction; the side
    note keeps the course code + lecture clock (data, never decoration). */
 function DashResumeHero({ focus }: { focus: ResumeFocus }) {
+  /* LIFE v1 — the hero is the sheet's ONE primary action: it settles
+   * first (children cascade), its ruler draws to the real value once
+   * seen (RulerGauge life-draw). Response tier, one-time, reduced
+   * motion collapses through the contract tokens (docs/life/lane3). */
+  const heroLife = useLifeReveal<HTMLElement>();
   /* P2.5 — the course-completion instrument row: the resume offering's
    * lectures as ONE SegmentedProgress run (full=watched through,
    * partial=begun, empty=untouched — the real watch events), mounted
@@ -363,7 +375,7 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
   if (focus.kind === 'lecture') {
     const doneCount = segments ? segments.filter((s) => s === 'full').length : 0;
     return (
-      <section aria-label="الخطوة التعليمية التالية">
+      <section aria-label="الخطوة التعليمية التالية" ref={heroLife} data-life-reveal="children">
         <div className="dash-resume-card stu-hero r305s-band--deep dash-hero-deep">
           <div className="dash-resume-main">
             <span className="dash-resume-eyebrow r305s-eyebrow">{focus.continuing ? 'تابع' : 'الخطوة التالية'}</span>
@@ -429,7 +441,7 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
     );
   }
   return (
-    <section aria-label="الخطوة التعليمية التالية">
+    <section aria-label="الخطوة التعليمية التالية" ref={heroLife} data-life-reveal="children">
       <div className="dash-resume-card stu-hero r305s-band--deep dash-hero-deep">
         <div className="dash-resume-main">
           <span className="dash-resume-eyebrow r305s-eyebrow">{focus.started ? 'تابع' : 'الخطوة التالية'}</span>
@@ -470,9 +482,27 @@ function DashCourseRow({ e }: { e: MyEnrollment }) {
   const Cmp = courseIcon(c.code ?? c.name);
   const tint = courseTint(c.themeColor);
   const teacher = `د. ${e.offering.teacher.firstName} ${e.offering.teacher.lastName}`;
+  /* r403 (B2 · lane B): the row is the clicked course card — its
+   * whole-line link (RowItem to) rides the course → course-detail
+   * shared-element transition: the row itself carries the offering's
+   * view-transition-name (the recorded RowItem vtName pass-through),
+   * and the click-capture wrapper intercepts the inner Link's plain
+   * activation to run the VT-armed navigation (modified clicks and
+   * default-prevented ones fall through untouched). */
+  const navigateWithVt = useCourseVtNavigate();
+  const interceptRowClick = (ev: MouseEvent<HTMLDivElement>) => {
+    const anchor = (ev.target as Element | null)?.closest('a[href]');
+    if (!anchor) return;
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    navigateWithVt(`/student/courses/${e.offering.id}`);
+  };
   return (
-    <RowItem
-      to={`/student/courses/${e.offering.id}`}
+    <div onClickCapture={interceptRowClick}>
+      <RowItem
+        to={`/student/courses/${e.offering.id}`}
+        vtName={courseVtName(e.offering.id)}
       leading={
         <span
           className="courses-row-icon"
@@ -499,7 +529,8 @@ function DashCourseRow({ e }: { e: MyEnrollment }) {
           </span>
         </span>
       }
-    />
+      />
+    </div>
   );
 }
 
@@ -521,6 +552,17 @@ export default function StudentDashboardPage() {
   // (the graded works' own scores + the headline average marking the
   // student's band). Independent query — renders when it lands.
   const results = useStudentResults();
+
+  /* LIFE v1 — the resolved sheet reveals in deliberate order: the
+   * semester ruler draws, the hero settles, today's rows cascade, the
+   * two disclosures and the momentum band follow with the contract
+   * stagger. One-time, seen-once, never re-hidden; reduced motion
+   * collapses through the contract tokens (docs/life/lane3/LIFE.md). */
+  const semesterLife = useLifeReveal<HTMLElement>();
+  const todayLife = useLifeReveal<HTMLElement>();
+  const learnLife = useLifeReveal<HTMLDivElement>();
+  const momentumLife = useLifeReveal<HTMLElement>();
+  const aiLife = useLifeReveal<HTMLElement>();
 
   /* P2.5 — the week's real timetable for the [02] ScheduleStrip: every
      enrollment's own schedule slots (dayOfWeek 0=Sunday … the
@@ -781,7 +823,7 @@ export default function StudentDashboardPage() {
       deltaDir: tone.trend === 'up' ? 'up' : tone.trend === 'down' ? 'down' : undefined,
     },
     {
-      label: 'نسبة الحضور',
+      label: 'انتظام الدراسة',
       value: d.kpi.attendancePct !== null ? <CountIn value={d.kpi.attendancePct} /> : '—',
       unit: '٪',
       delta: d.kpi.attendancePct !== null
@@ -831,7 +873,7 @@ export default function StudentDashboardPage() {
      mono meta (same datum, same Latin digits, one home). */
 
   return (
-    <div className="r319s-page">
+    <div className="r319s-page r404-dash">
       <PageFrame width="default">
         {/* r351 A2 (Q3): the header carries the title + date alone —
             the greeting + identity line retired (identity lives in the
@@ -850,7 +892,7 @@ export default function StudentDashboardPage() {
             start/end dates, and the API's % as quiet mono meta. The
             term code rides the SectionBar's meta seat (data, never
             decoration). */}
-        <section aria-label="الفصل الدراسي" className="dash-section">
+        <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
           <SectionBar
             title="الفصل الدراسي"
             meta={<bdi className="r319s-mono" dir="ltr">{d.term.code}</bdi>}
@@ -877,7 +919,7 @@ export default function StudentDashboardPage() {
           current week as 7 hairline cells, today INKED (the app's own
           Sunday-first order flowing RTL). Every row carries its mono
           StatusChip; the pattern list below keeps the urgency dots. */}
-      <section aria-label="اليوم" className="dash-section">
+      <section aria-label="اليوم" className="dash-section" ref={todayLife} data-life-reveal="rows">
         <SectionBar
           title="اليوم"
           meta={
@@ -957,7 +999,7 @@ export default function StudentDashboardPage() {
           Every gap row with a recommendation is a WHOLE-ROW
           link — the matrix page's سدّ الفجوة contract, now one voice
           across both surfaces. */}
-      <div className="grid-2-1">
+      <div className="grid-2-1" ref={learnLife} data-life-reveal="children">
         <details className="dash-disclosure">
           <summary>مقرّراتك الحالية</summary>
           <section aria-label="مقرّراتك الحالية">
@@ -1076,12 +1118,64 @@ export default function StudentDashboardPage() {
           (the weekly study log — NO daily datum exists in the API yet,
           so the row renders its honest empty register: seven empty
           ticks, today outlined). */}
-      <section aria-label="زخم الفصل" className="dash-momentum">
+      <section aria-label="زخم الفصل" className="dash-momentum" ref={momentumLife} data-life-reveal="children">
         {/* r365 — the KPI-band register: huge numerals + flat delta flags
             in hairline cells (the reference's KPI grammar). The facts,
             order and honest-empty register are unchanged from the
             StatLine era; the flags only ride REAL directions. */}
         <KpiBand items={momentumKpis} label="زخم الفصل" />
+        {/* r404 W2: «انتظام الدراسة» — the ribbon instrument: a drawn
+            ring + a ten-tick strip carrying the SAME real attendance
+            datum (never a fabricated week); its honest-empty register
+            (— + «لا سجلات») mirrors the KPI cell it sits beside. */}
+        <section aria-label="انتظام الدراسة" className="r404-ribbon">
+          <div
+            className="r404-ribbon-ring"
+            role="img"
+            aria-label={d.kpi.attendancePct !== null
+              ? `انتظام الدراسة: ${formatPctValue(d.kpi.attendancePct, 0)} في المئة`
+              : 'انتظام الدراسة: لا سجلات حضور بعد'}
+          >
+            <svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+              <circle className="r404-ring-track" cx="36" cy="36" r="31" />
+              <circle
+                className="r404-ring-fill"
+                cx="36" cy="36" r="31"
+                pathLength={100}
+                style={{
+                  strokeDasharray: 100,
+                  strokeDashoffset: 100 - (d.kpi.attendancePct ?? 0),
+                }}
+              />
+            </svg>
+            <span className="r404-ribbon-num" dir="ltr">
+              {d.kpi.attendancePct !== null ? <CountIn value={d.kpi.attendancePct} /> : '—'}
+              {d.kpi.attendancePct !== null && <span className="r404-ribbon-unit">٪</span>}
+            </span>
+          </div>
+          <div className="r404-ribbon-body">
+            <span className="r404-ribbon-title">انتظام الدراسة</span>
+            <span className="r404-ribbon-note">
+              {d.kpi.attendancePct === null
+                ? 'لا سجلات حضور بعد — تظهر النسبة بعد أول محاضرة تُسجَّل.'
+                : d.kpi.attendancePct >= 80
+                  ? 'انتظام ثابت فوق حدّ المتابعة (٨٠٪).'
+                  : d.kpi.attendancePct >= 60
+                    ? 'قريب من حدّ المتابعة — محاضرة إضافية تكفي.'
+                    : 'تحت حدّ المتابعة — راجع الجدول مع المرشد.'}
+            </span>
+            <div className="r404-ribbon-ticks" aria-hidden="true">
+              {Array.from({ length: 10 }, (_, i) => (
+                <span
+                  key={i}
+                  className="r404-tick"
+                  data-on={(d.kpi.attendancePct ?? 0) >= (i + 1) * 10 ? 'true' : 'false'}
+                  style={{ ['--r404-tick-i' as string]: i }}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
         <details className="dash-disclosure">
           <summary>توزيع الدرجات والنشاط</summary>
           {/* r351 A2 (Q3): the AVG CourseBar retired — it re-printed the
@@ -1112,7 +1206,7 @@ export default function StudentDashboardPage() {
           hatch hover is its only flourish) pointing at the assistant the
           sidebar already carries. The mono AI mark is the route's own
           badge identity (nav.ts), never a new colour. */}
-      <section aria-label="المساعد الذكي" className="dash-ai">
+      <section aria-label="المساعد الذكي" className="dash-ai" ref={aiLife} data-life-reveal="children">
         <Link to="/student/ai" className="dash-ai-row">
           <span className="dash-ai-mark" dir="ltr" aria-hidden="true">AI</span>
           <span className="dash-ai-body">

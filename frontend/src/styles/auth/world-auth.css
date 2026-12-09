@@ -4,11 +4,24 @@
    inside the auth chunk. WORLD CONTRACT tokens only.
    ════════════════════════════════════════════════════════════════════ */
 @import '../tokens/world-contract.css';
+@import '../tokens/life-contract.css'; /* LIFE CONTRACT v1 — identical in every lane */
 
 /* the desktop auth split: form column + demo column, no overlap —
    the T5 wrapper is the real width seat (r397 caps it at sp-15×5). */
 .p369 .p369-t5:has(.auth-demo-hint) { max-inline-size: 1280px; }
 .p369 .auth-card:has(.auth-demo-hint) { max-inline-size: 820px; }
+
+/* r403 A2 — the demo split at 1000–1279 (no side panel yet): one track,
+   the card keeps its 820 contract width instead of the sheet padding
+   squeezing it. */
+@media (min-width: 1000px) {
+  .p369 .auth-center:has(.auth-card:has(.auth-demo-hint)) {
+    padding-inline: clamp(16px, 2vw, 24px);
+    grid-template-columns: minmax(0, 820px);
+    justify-content: center;
+    align-items: start;
+  }
+}
 .p369 .auth-card:has(.auth-demo-hint) .auth-form {
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
 }
@@ -34,11 +47,22 @@
   max-inline-size: 100%;
   font-size: clamp(11px, 0.9vw, 13px);
 }
-.auth-demo-row { min-inline-size: 0; }
+.auth-demo-row {
+  min-inline-size: 0;
+  /* the demo credentials table rows enter once, staggered (delays below) */
+  animation: w2-auth-rise var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+}
 .auth-demo-row-job { font-size: 13px; }
 
 /* the world touch/legibility layer */
-.auth-input { border-radius: var(--w-r-md); }
+.auth-input {
+  border-radius: var(--w-r-md);
+  /* the lane-2 life seat: the ring blooms on focus (spring), border stays
+     on the world fast rung — one rule, no duplicate selector */
+  transition:
+    box-shadow var(--life-spring-snappy-dur) var(--life-spring-snappy),
+    border-color var(--w-dur-fast) var(--w-ease-out);
+}
 .auth-input:focus-visible {
   outline: none;
   border-color: var(--w-royal);
@@ -46,20 +70,33 @@
 }
 .auth-input-wrap.has-toggle .auth-input { padding-inline-end: 56px; }
 .auth-input-wrap.has-toggle .auth-input-toggle { inset-inline-end: 6px; }
-.auth-field-error { color: var(--w-danger); }
+.auth-field-error {
+  color: var(--w-danger);
+  /* invalid fields get ONE gentle nudge; the message rises in beneath */
+  animation: w2-auth-rise var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
 .auth-form-title { line-height: 1.5; }
 
 /* the illustrated side panel (desktop only) */
 .w2-auth-panel { display: none; }
 @media (min-width: 1280px) {
-  /* deterministic grid: panel track + card track (RTL: panel = start) */
+  /* deterministic grid: panel track + card track (RTL: panel = start).
+     r403 A2: the old pair (380 + a 40–88px gap + 24–64px padding) left
+     1053px for two tracks at 1440, so the card could never reach its
+     820 contract width — it measured 680. The panel seat is 300 and the
+     gap/padding rungs are tightened; the card track now gets its 820 at
+     1440×900 (380→300 is a side illustration, not a form column). */
   .w369 .auth-center {
     display: grid;
-    grid-template-columns: 380px minmax(680px, 820px);
+    /* the card track is FIXED at its contract width; the panel takes what
+       is left (down to 240) — a shrink-to-fit pair is what returned 680/787
+       depending on the scrollbar. No inline padding: the T5 column already
+       owns the page gutter, and doubling it was the squeeze. */
+    grid-template-columns: minmax(0, 1fr) 820px;
     justify-content: center;
     align-items: center;
-    gap: clamp(40px, 5vw, 88px);
-    padding-inline: clamp(24px, 4vw, 64px);
+    gap: clamp(16px, 1.8vw, 28px);
+    padding-inline: 0;
   }
   .w2-auth-panel {
     display: flex;
@@ -89,4 +126,115 @@
   }
   .w2-auth-panel-list b { font-family: var(--font-display); font-weight: 600; color: var(--w-ink); }
   .w2-auth-panel-list span { color: var(--w-ink-2); font-size: var(--fs-caption, 0.8125rem); line-height: 1.7; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LIFE ROUND — calm life on the auth surfaces
+   (P5: arrival, response tier, one ambient group on the side panel;
+   every rule degrades to a static frame under reduced motion — the
+   form never blocks input and nothing waits.) ═══════════════════════ */
+
+/* the card ARRIVES once: scale 0.96→1 on the snappy spring */
+.p369 .auth-card,
+.auth-center .auth-card {
+  animation: w2-auth-card var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+@keyframes w2-auth-card {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)) scale(var(--life-scale-from, 0.96)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* the side panel's art drifts in depth layers while visible */
+.w2-auth-panel-art [data-life-depth] {
+  transform-box: view-box;
+  transform-origin: center;
+}
+/* r402 ambient-budget round: the FAR phase is retired — the farthest, least
+   perceptible depth layer — so the panel's ONE ambient group declares two
+   phases (mid 14s / near) instead of three. The far layer keeps its static
+   composition and its place in the depth stack. */
+.w2-auth-panel-art[data-life-on='true'] [data-life-depth='mid'] {
+  animation: w2-auth-drift-mid var(--life-ambient-drift) var(--w-ease-in-out) infinite alternate;
+  animation-delay: -3s;
+}
+.w2-auth-panel-art[data-life-on='true'] [data-life-depth='near'] {
+  animation: w2-auth-drift-near var(--life-ambient-drift) var(--w-ease-in-out) infinite alternate;
+  animation-delay: -11s;
+}
+@keyframes w2-auth-drift-mid {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(calc(var(--life-ambient-amplitude) * -0.35), calc(var(--life-ambient-amplitude) * 0.4)) rotate(-1.1deg); }
+}
+@keyframes w2-auth-drift-near {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(calc(var(--life-ambient-amplitude) * 0.25), calc(var(--life-ambient-amplitude) * -0.5)) rotate(1.4deg); }
+}
+
+.auth-cell:focus-within .form-label { color: var(--w2-ink); }
+
+/* the password toggle answers with snappy press physics */
+.auth-input-toggle { transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy), background-color var(--w-dur-fast) var(--w-ease-out); }
+.auth-input-toggle:active { transform: scale(0.94); }
+
+/* invalid fields get ONE gentle nudge (never a violent shake) and the
+   message rises in beneath them */
+.auth-input[aria-invalid='true'] {
+  animation: w2-auth-nudge var(--life-spring-snappy-dur) var(--life-spring-snappy);
+}
+@keyframes w2-auth-nudge {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(3px); }
+  70% { transform: translateX(-2px); }
+}
+@keyframes w2-auth-rise {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)); }
+  to { opacity: 1; transform: none; }
+}
+.auth-form-summary {
+  animation: w2-auth-rise var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+}
+
+.auth-demo-group .auth-demo-row:nth-child(2) { animation-delay: calc(1 * var(--life-stagger, 48ms)); }
+.auth-demo-group .auth-demo-row:nth-child(3) { animation-delay: calc(2 * var(--life-stagger, 48ms)); }
+.auth-demo-group .auth-demo-row:nth-child(4) { animation-delay: calc(3 * var(--life-stagger, 48ms)); }
+.auth-demo-group .auth-demo-row:nth-child(5) { animation-delay: calc(4 * var(--life-stagger, 48ms)); }
+.auth-demo-group .auth-demo-row:nth-child(6) { animation-delay: calc(5 * var(--life-stagger, 48ms)); }
+
+/* register steps: the keyed panel slides in from the reading-ahead
+   edge (forward) or the way it came (back) — data-dir is already set
+   by the page; RM = instant swap, no direction, no motion */
+.auth-step-panel {
+  animation: w2-auth-step-fwd var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+.auth-step-panel[data-dir='back'] {
+  animation-name: w2-auth-step-back;
+}
+@keyframes w2-auth-step-fwd {
+  from { opacity: 0; transform: translateX(calc(-1 * var(--life-rise, 14px))); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes w2-auth-step-back {
+  from { opacity: 0; transform: translateX(var(--life-rise, 14px)); }
+  to { opacity: 1; transform: none; }
+}
+.auth-step-dot {
+  transition:
+    background-color var(--life-spring-snappy-dur) var(--life-spring-snappy),
+    color var(--life-spring-snappy-dur) var(--life-spring-snappy),
+    transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
+}
+.auth-step[data-state='current'] .auth-step-dot { transform: scale(1.06); }
+
+/* the reduced-motion twin: everything above holds its finished frame */
+@media (prefers-reduced-motion: reduce) {
+  .p369 .auth-card,
+  .auth-center .auth-card,
+  .auth-input[aria-invalid='true'],
+  .auth-field-error,
+  .auth-form-summary,
+  .auth-demo-row,
+  .auth-step-panel {
+    animation: none;
+  }
+  .w2-auth-panel-art [data-life-depth] { animation: none; }
 }
