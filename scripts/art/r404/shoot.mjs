@@ -28,6 +28,7 @@ const FULL = has('full');
 const RM = has('rm');
 const SETTLE = has('settle'); /* wait for the entrance choreography to finish before capture */
 const AT = arg('at', ''); /* scroll to this selector before capture (band-level deltas) */
+const AT_OFFSET = parseInt(arg('at-offset', '0'), 10) || 0; /* extra px past the anchor */
 const MID = has('mid'); /* tall pinned tracks: park at mid-travel (the relaxing state) */
 const END = has('end'); /* tall pinned tracks: park at end-travel (the clean still state) */
 
@@ -92,15 +93,19 @@ async function shoot(page, name, route, w, h, theme) {
        the same frame a reduced-motion visitor sees); otherwise the
        band top anchors near the top. */
     await page.evaluate(
-      ({ sel, mid, end }) => {
+      ({ sel, mid, end, off }) => {
         const el = document.querySelector(sel);
         if (!el) return;
         const top = el.getBoundingClientRect().top + window.scrollY;
         const travel = el.getBoundingClientRect().height - window.innerHeight;
-        const y = end && travel > 60 ? top + travel : mid && travel > 60 ? top + travel / 2 : Math.max(0, top - 90);
+        const y = end && travel > 60
+          ? top + travel
+          : mid && travel > 60
+            ? top + travel / 2
+            : Math.max(0, top - 90 + off);
         window.scrollTo(0, y);
       },
-      { sel: AT, mid: MID, end: END },
+      { sel: AT, mid: MID, end: END, off: AT_OFFSET },
     );
     await page.waitForTimeout(380); /* sticky pin + one scrub frame settle */
   }
