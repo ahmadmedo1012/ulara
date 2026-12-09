@@ -1238,8 +1238,11 @@
   .campus-city-list { display: flex; flex-direction: column; }
   .campus-city-row {
     display: grid;
-    /* city name | proportional track | count */
-    grid-template-columns: minmax(84px, max-content) minmax(64px, 1fr) max-content;
+    /* city name | proportional track | count
+       r410: the name track caps at 40vw on the narrow band — long city
+       names pushed the row's min-content past the 280px content box
+       (sideways overflow with no scroll wrapper). */
+    grid-template-columns: minmax(84px, min(max-content, 40vw)) minmax(64px, 1fr) max-content;
     align-items: center;
     gap: var(--sp-3);
     inline-size: 100%;
@@ -1265,6 +1268,9 @@
     font-size: var(--type-label-size);
     line-height: var(--type-label-line-height);
     color: var(--text);
+    overflow: hidden;      /* r410: the capped name track ellipsizes */
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .campus-city-row.on .campus-city-name {
     color: var(--accent-strong);

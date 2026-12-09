@@ -1,3 +1,11 @@
+/* r410: the experience spreads mount OUTSIDE the 16px worlds — the
+   .exp-root has no re-anchor (unlike html:has(.w2-root), world.css:17),
+   so every rem-bound clamp below rode the app's fluid root and the
+   spread micro-type read 4–7px on phones («مطبوعة» = 5.5px @390 /
+   3.9px @280 — far under the 13px Arabic floor). The same 16px
+   re-anchor the w2 pages use; app pages keep their own ladder. */
+html:has(.exp-root) { font-size: 16px; }
+
 @layer pages {
   .exp-root {
     position: relative;
@@ -1974,10 +1982,10 @@ body.w369-exp-open .w369 {
   align-self: flex-start;
   background: var(--sp-ink);
   color: var(--sp-paper);
-  font-size: clamp(0.6rem, 0.72vw, 0.9rem);
+  font-size: clamp(0.8125rem, 0.72vw, 0.9rem);  /* r410: 13px floor — the badge carries Arabic */
 }
 .exp-spread-lead .exp-mini-row {
-  font-size: clamp(0.75rem, 1vw, 1.3rem);
+  font-size: clamp(0.8125rem, 1vw, 1.3rem);  /* r410: 13px floor — Arabic data rows */
   gap: 1.2vw;
 }
 .exp-spread-lead .exp-mini-bar {
@@ -2034,7 +2042,7 @@ body.w369-exp-open .w369 {
 }
 .exp-spread-index .exp-plate-num {
   font-family: var(--font-mono);
-  font-size: clamp(0.62rem, 0.78vw, 0.95rem);
+  font-size: clamp(0.6875rem, 0.78vw, 0.95rem);  /* r410: 11px Latin-mono floor (plate numerals) */
   color: var(--sp-accent);
   flex: 0 0 auto;
 }
@@ -2047,7 +2055,7 @@ body.w369-exp-open .w369 {
 .exp-spread-index .exp-plate-desc {
   flex: 1 1 100%;
   inline-size: 100%;
-  font-size: clamp(0.66rem, 0.82vw, 1rem);
+  font-size: clamp(0.8125rem, 0.82vw, 1rem);  /* r410: 13px floor — the descriptions carry Arabic */
   color: var(--sp-muted);
   padding-inline-start: 0;
   overflow-wrap: anywhere;
@@ -2058,7 +2066,7 @@ body.w369-exp-open .w369 {
   text-underline-offset: 0.22em;
 }
 .exp-plate-flag {
-  font-size: clamp(0.55rem, 0.66vw, 0.85rem);
+  font-size: clamp(0.8125rem, 0.66vw, 0.85rem);  /* r410: 13px floor — «مطبوعة» is Arabic */
   color: var(--sp-accent);
   border: 1px solid currentColor;
   border-radius: var(--r-full);
@@ -2085,7 +2093,7 @@ body.w369-exp-open .w369 {
 }
 .exp-spread-folio {
   font-family: var(--font-mono);
-  font-size: clamp(0.62rem, 0.78vw, 0.95rem);
+  font-size: clamp(0.6875rem, 0.78vw, 0.95rem);  /* r410: 11px Latin-mono floor (folio numerals) */
   color: var(--sp-accent);
   font-variant-numeric: tabular-nums;
 }
@@ -2096,7 +2104,7 @@ body.w369-exp-open .w369 {
 }
 .exp-spread-caption {
   margin: 0;
-  font-size: clamp(0.68rem, 0.84vw, 1.02rem);
+  font-size: clamp(0.8125rem, 0.84vw, 1.02rem);  /* r410: 13px floor — the caption carries Arabic */
   color: var(--sp-muted);
 }
 

@@ -85,4 +85,63 @@ commit messages.
 - tokens.css's superseded crimson canon (armed-but-overridden) — big
   deletion, separate commit after the nav/responsive waves land.
 - Amiri 208KB editorial face subsetting — perf wave (needs measurement
-  against the 25KB/surface budget before touching font loading again).
+  against the 25KB/surface budget before touching font loading again.
+
+## Wave 3 — navigation (15 defects, from the parallel agent audit)
+
+(1) the public footer's «حمّل التطبيق» linked `/app-download`, a route that
+has never existed — every guest hit the 404 sheet (re-pointed to `/app`);
+(2) compact density shrunk rail rows to 38px below the 44px touch floor on
+every touch device — now fine-pointer-only; (3) the hide-on-scroll dock got
+its missing `.is-hidden` rule (the hook toggled a class no stylesheet
+defined); (4) the active rail/dock rows painted TWO markers (amber
+travelling pill + legacy crimson tick) — the r404 kill lost the specificity
+war to r397-identity's re-assertions; same-seat kills now match; (5) Escape
+on public pages yanked focus to the burger from any form field — the
+listener now registers only while the menu is open; the aria-modal w2-menu
+sheet mounts the platform's `useFocusTrap` (Tab was uncontained, users
+tabbed behind the scrim); the topbar gains the banner landmark (explicit
+role — it must stay sticky inside the scroll container); (6) the search
+pill's dropdown clipped every row past ~8 while aria-activedescendant
+pointed at them — it now scrolls + scrollIntoView; Tab dismisses it;
+(7) the «المزيد» trigger drops aria-haspopup (announced a menu that never
+appeared — the drawer is a nav); (8) raw `<a href>` footer links → SPA
+`<Link>`s (full-reload + theme flash); «المجتمع» retired from the public
+footer (STUDENT-gated, outside the documented guest-bounce list); (9) the
+rail's world/shell.css z-write (200) retired — it outranked every anchored
+dropdown; base.css's documented rung owns it; (10) the CTA hover nudge is
+direction-aware (`--motion-direction`); six hover washes gained the R319
+fine-pointer guard.
+
+## Wave 4 — responsive (from the second parallel agent audit)
+
+- **`/experience` P0:** the spreads had NO 16px re-anchor (unlike the w2
+  world) — every rem clamp rode the fluid root and the micro-type read
+  **4–7px on phones** («مطبوعة» 5.5px @390). Re-anchored
+  `html:has(.exp-root)`, then floored every text seat: Arabic 13px /
+  Latin-mono numerals 11px.
+- **Buttons:** `block-size: 40/48px` → `min-block-size` (pixel-identical at
+  rest; 200–300% text zoom no longer clips) + the label-wrap band widens
+  420→640 (two long CTAs in an action row overflowed UNREACHABLE at
+  421–640 under `.content { overflow-x: clip }`).
+- **Six fixed-height controls → min-*:** admin input 36px, pdf pill 32/44,
+  page-number input 28, pdf search 32, topbar search 44 — all clipped at
+  200% text-only zoom.
+- **PDF viewer on tablets:** the 44px touch law now applies at
+  `@media (pointer: coarse)` (iPad/Android tablets held 32px targets in the
+  641–1024 band).
+- **Topbar:** min-height + `env(safe-area-inset-top)` — it was the only
+  chrome seat with no notch inset (landscape cutouts).
+- **280px:** two grid overflows fixed (`ll-grid` 300px floor →
+  `min(100%, 260px)`; campus-city-row name track capped at 40vw with
+  ellipsis).
+- **Sticky CTA + demo credential:** min-height (was fixed 56px, clipped at
+  200%); the credential's inert `overflow-wrap` under `nowrap` → ellipsis.
+
+## The push credential
+
+The owner-sent GitHub PAT arrives masked by the IM gateway (literal `xxx`
+run inside the token; API answers 401 Bad credentials). All four commits
+are validated locally (gates below) and will push the moment a usable
+token lands.
+

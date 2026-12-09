@@ -69,7 +69,10 @@ describe('BottomNav — OWNER branch', () => {
     ]);
     // The fifth slot is the drawer trigger — a named button, not a link.
     const more = within(nav).getByRole('button', { name: 'المزيد — فتح القائمة الكاملة' });
-    expect(more).toHaveAttribute('aria-haspopup', 'true');
+    /* r410: aria-haspopup is RETIRED (the drawer is a nav sheet, not a
+       menu — SRs announced a menu that never appeared; see the r410
+       navigation wave notes in docs/redesign/r410/CHANGES.md). */
+    expect(more).not.toHaveAttribute('aria-haspopup');
   });
 
   it('the notifications slot is the personal inbox, not the operational board (r183-B6, A4 P3-9)', () => {

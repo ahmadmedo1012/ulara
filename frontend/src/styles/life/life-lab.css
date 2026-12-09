@@ -50,7 +50,7 @@
 .ll-section { margin-block-start: var(--w-s7, 48px); }
 .ll-section > h2 { font-size: var(--w-fs-h2, 1.5rem); line-height: var(--w-lh-h2, 1.4); font-weight: 600; margin: 0 0 var(--w-s2, 8px); text-wrap: balance; }
 .ll-note { font-size: 0.875rem; line-height: 1.75; color: var(--w-ink-2); margin: 0 0 var(--w-s3, 12px); max-width: 70ch; }
-.ll-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--w-s3, 12px); }
+.ll-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--w-s3, 12px); }  /* r410: min(100%,…) — the 300px floor clipped horizontal overflow at 280–320px (no mobile override existed) */
 .ll-card {
   background: var(--w-paper-2); border: 1px solid var(--w-line);
   border-radius: var(--w-r-lg, 16px); padding: var(--w-s4, 16px);

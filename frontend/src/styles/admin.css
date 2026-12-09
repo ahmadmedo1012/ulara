@@ -166,7 +166,7 @@
   box-shadow: none;
 }
 .admin-students-input {
-  height: 36px;
+  min-block-size: 36px;  /* r410: min-* — the fixed 36px clipped 200% text-only zoom (line-box 44.8px) */
   padding: 0 var(--sp-3);
   border-radius: var(--r-md);
   background: var(--surface-2);

@@ -252,7 +252,11 @@
     align-items: center;
     justify-content: center;
     gap: var(--sp-2);
-    block-size: 40px;
+    /* r410: min-block-size — the fixed 40px clipped wrapped/wrapped-
+       longer labels at 200–300% text-only zoom (the line-box outgrew the
+       box; overflow:hidden hid it). One-line labels stay pixel-identical;
+       only grown content grows the box. */
+    min-block-size: 40px;
     padding-inline: var(--sp-5);
     font-size: var(--type-label-size);
     /* Arabic hierarchy rides weight (600) — the reference's uppercase
@@ -277,8 +281,12 @@
    narrowest phones instead of overflowing (or clipping) the button —
    the base recipe keeps nowrap for desktop bar layouts; only ≤420px
    flips to normal wrapping. Icon-only buttons keep their shape. */
-@media (max-width: 420px) {
-  /* r383 (E-06 follow-up): r176f let the label wrap but left the fixed
+@media (max-width: 640px) {
+  /* r410: the band widens 420 → 640 — the responsive audit measured
+     two long Arabic CTAs in a non-wrapping action row OVERFLOWING and
+     unreachable at 421–640 (flex-shrink:0 + .content overflow-x:clip
+     hides what escapes); the wrap allowance now owns the whole phone
+     band. (r383:) r176f let the label wrap but left the fixed
      block-size (40/32/48px) with overflow:hidden — a wrapped Arabic
      label clipped its second line («تعيين مسجل عام» on
      /owner/institutions @320: clientHeight 42 vs scrollHeight 49, «عام»
@@ -482,7 +490,7 @@
   /* r351 A2 (Q6): the 44px target floor over the 32px visual — same
      min-* growth the topbar cluster uses (chrome.css). */
   .btn.sm  { min-block-size: 44px; min-inline-size: 44px; block-size: 32px; padding-inline: var(--sp-3); font-size: var(--type-label-size-sm); border-radius: var(--r-sm); }
-  .btn.lg  { block-size: 48px; padding-inline: var(--sp-6); font-size: var(--type-body-size); border-radius: var(--r-md); }
+  .btn.lg  { min-block-size: 48px; padding-inline: var(--sp-6); font-size: var(--type-body-size); border-radius: var(--r-md); }  /* r410: min-* — the fixed 48 clipped 3× zoom labels */
   /* r157 dead-selector sweep (audit 6A11 #8, fresh-rg verified): .btn.xl
      and .btn.pill deleted — zero TSX consumers render either modifier
      (the Button primitive caps at sm/md/lg; pill radii live on

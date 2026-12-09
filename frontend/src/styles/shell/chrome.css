@@ -210,7 +210,7 @@
   min-block-size: 44px;
 }
 .topbar-search input {
-  block-size: 44px;
+  min-block-size: 44px;  /* r410: min-* — the fixed 44 clipped ≥250% zoom */
 }
 /* r351 A2 (Q1a): the standalone .topbar-theme seat is RETIRED — the
    one-tap theme flip lives in the user menu (the §R325.a inventory

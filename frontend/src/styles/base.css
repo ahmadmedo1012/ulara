@@ -442,7 +442,13 @@
     position: sticky;
     inset-block-start: 0;
     z-index: var(--z-dropdown);
-    block-size: var(--topbar-h);
+    /* r410: min-* + the notch inset — the fixed 56px band clipped the
+       title row at ≥250% text zoom AND ignored env(safe-area-inset-top)
+       under viewport-fit=cover (landscape notch: the only chrome seat
+       with no inset; dock/drawer/CTA all carry theirs). One-line rows
+       stay pixel-identical. */
+    min-block-size: var(--topbar-h);
+    padding-block-start: max(0px, env(safe-area-inset-top));
     backdrop-filter: blur(var(--glass-blur)) saturate(140%);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
     /* R329 (gate:clean): background + border-block-end + transition
