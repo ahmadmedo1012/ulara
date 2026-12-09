@@ -1,29 +1,37 @@
 /**
- * Journey — r404 W2 «من الفوضى إلى الوضوح» pinned storytelling band.
+ * Journey — r405 W2 «قبل أُلارا، وبعدها» the pinned storytelling band.
  *
- * Before: a flat four-step numbered track. After: three sticky scroll
- * chapters — طالب · أستاذ · مؤسسة — where a cluttered, tilted composition
- * (scattered papers, stray notes) visibly RELAXES into a clean, spacious
- * one as you scrub the section, revealing a real product skin built from
- * the hermetic preview fixtures (preview-data.ts, labelled «بيانات تجريبية»).
+ * r404 built the pin, the role tabs and the scrub engine (--p drives
+ * everything through CSS calc). What the hostile-eye pass found was
+ * the REST state: four ghost chips on an almost-empty card — the
+ * emptiest area of the page. The r405 rebuild:
  *
- * Mechanics: the track is 220vh on desktop; a pin-aware progress var
- * (--p, 0..1 across the pin travel) drives EVERYTHING through CSS calc —
- * transform/opacity only, no JS animation loop beyond one rAF-gated read.
- * Below the travel threshold (phones, no-JS, reduced motion) --p resolves
- * to 1: the finished still composition. Role tabs swap the chapter with a
- * View Transition when the API exists (fallback: instant swap).
+ * · the clutter is now a real desk: ELEVEN tilted, overlapping notes
+ *   per chapter, each a concrete academic friction someone actually
+ *   lives (a missed deadline, a weak topic found the night before an
+ *   exam, a grading backlog) — fully legible at rest;
+ * · the scrub is unmistakable and two-phase: the notes STRAIGHTEN and
+ *   ALIGN through the first half of the travel, then hand the stage to
+ *   the role's real product skin as it rises (visibility from p>0.2 —
+ *   a ghost-faint text layer is a contrast lie);
+ * · every claim is a real feature name verified in the codebase:
+ *   مسار الإتقان (MasteryPathMap, عشرون محطة), المصفوفة التعليمية
+ *   (MatrixPage «المصفوفة حسب المقرّر»), لوحة الجودة (QualityPages),
+ *   التصحيح التلقائي للموضوعي, بحوث الطلاب (teacher research);
+ * · phones get the stacked variant: the notes as a labelled «قبل»
+ *   strip above the product skin (the same before → after, un-pinned);
+ *   reduced motion and no-JS see the resolved end state.
  *
- * Contracts kept (tests/unit/landing-funnel.test.tsx): the section keeps
- * id="journey", the `.w2-journey-cta` register door — ONE primary
- * «ابدأ الآن» → ROUTES.authRegister, and zero other auth routes.
+ * Contracts kept (tests/unit/landing-funnel.test.tsx): the section
+ * keeps id="journey", the `.w2-journey-cta` register door — ONE
+ * primary «أنشئ حسابك» → ROUTES.authRegister, zero other auth routes.
  */
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../../lib/routes';
 import { reducedMotion } from '../../../../lib/life/life';
-import { ArtDots, ArtStack, SeamArt } from '../worldArt';
+import { SeamArt } from '../worldArt';
 import {
   arDigits,
   arPct,
@@ -33,6 +41,7 @@ import {
   PREVIEW_STUDENT,
 } from '../preview/preview-data';
 import '../../../../styles/r404/public-story.css';
+import '../../../../styles/r405/landing-story.css';
 
 interface Chapter {
   id: 'student' | 'teacher' | 'admin';
@@ -49,28 +58,76 @@ const CHAPTERS: readonly Chapter[] = [
     id: 'student',
     tab: 'طالب',
     kicker: 'الدور الأول · الطالب',
-    title: 'من مبعثرٍ إلى مسار.',
-    body: 'الجدول صورةٌ في الهاتف، والواجب رسالةٌ تائهة، والمحتوى مبعثرٌ بين منصّات — أُلارا تجمع يومك الأكاديمي كله في مكانٍ واحدٍ هادئ.',
-    points: ['جدول اليوم بمحاضراته وقاعاته', 'تقدّمك في كل مقرر بنسبةٍ مرئية', 'تنبيهٌ هادئ قبل كل استحقاق'],
-    problems: ['ملفات مبعثرة', 'الجدول صورة', 'واجب بلا موعد', 'تنبيهات متأخرة'],
+    title: 'من أوراقٍ متفرقة إلى مسار إتقان.',
+    body: 'المقررات والواجبات والاختبارات تُرتَّب في مسارٍ واحد لكل فصل، والمصفوفة التعليمية تعرض تقدّمك في كل مقرر، وتنبيهٌ يسبق كل استحقاق موعده.',
+    points: [
+      'مسار الإتقان: عشرون محطة لكل مقرر',
+      'المصفوفة التعليمية تجمع تقدّمك حسب المقرر',
+      'الواجبات والاختبارات داخل المقرر نفسه',
+    ],
+    problems: [
+      'استحقاق فات موعده',
+      'موضوع ضعيف اكتُشف ليلة الاختبار',
+      'الجدول صورة في مجموعة',
+      'الواجب في ملف لا يُفتح',
+      'نتيجة متأخرة بلا موعد',
+      'محاضرة في رابط وأخرى في قرص',
+      'تنبيه وصل بعد فوات الوقت',
+      'مراجعة الاختبار في ساعة مكتب',
+      'المحاضرات مبدّدة بين تطبيقات',
+      'تقدّمك موزّع بلا ملف',
+      'الفصل ينتهي ولا حصيلة',
+    ],
   },
   {
     id: 'teacher',
     tab: 'أستاذ',
     kicker: 'الدور الثاني · الأستاذ',
-    title: 'من تصحيحٍ مرهقٍ إلى قرارٍ واعٍ.',
-    body: 'الاختبارات تُصحّح تلقائيًا، والواجبات تصلك في مسارٍ واحد مع تتبّعٍ لكل طالب — يبقى وقتك للتدريس، لا للأوراق.',
-    points: ['تصحيح تلقائي للموضوعي', 'مصفوفة إتقان لكل مقرّر', 'مراجعة معلَّمة لبحوث الطلاب'],
-    problems: ['أوراقٌ بانتظار التصحيح', 'درجاتٌ على أوراقٍ سائبة', 'إتقانُ كل طالب؟ لا أحد يعلم'],
+    title: 'من كومة تصحيح إلى لوحة متابعة.',
+    body: 'الاختبارات الموضوعية تُصحَّح تلقائيًا، ودرجات كل شعبة تجتمع في جدول واحد، ومراجعة بحوث الطلاب تسير في مسارٍ معلَّم من الاستلام إلى التسليم.',
+    points: [
+      'تصحيح تلقائي للاختبارات الموضوعية',
+      'درجات كل شعبة في جدول واحد',
+      'مراجعة بحوث الطلاب في مسارٍ معلَّم',
+    ],
+    problems: [
+      'أوراق بانتظار التصحيح منذ أسبوع',
+      'درجات على أوراق سائبة',
+      'إتقان كل طالب؟ لا أحد يعلم',
+      'كشوف الحضور ورقية',
+      'إرسال واجب عبر رسالة خاصة',
+      'أسئلة الاختبار في ملفات متفرقة',
+      'توزيع الدرجات بحساب يدوي',
+      'بحث طالب بلا مسار مراجعة',
+      'إحصاء الشعبة يُبنى بالعين',
+      'مراجعة نهاية الفصل تتأخر شهرًا',
+      'إعلان يصل نصف الطلاب',
+    ],
   },
   {
     id: 'admin',
     tab: 'مؤسسة',
     kicker: 'الدور الثالث · المؤسسة',
-    title: 'من تقاريرٍ متأخرةٍ إلى قراراتٍ فورية.',
-    body: 'تقارير الحضور والأداء وجودة الاختبارات تُبنى من بيانات المنصّة نفسها، بصلاحياتٍ دقيقةٍ لكل دور — من الإدارة إلى ضمان الجودة.',
-    points: ['تقارير تُبنى من بيانات المنصّة نفسها', 'صلاحياتٌ دقيقة لكل دور', 'نظرةٌ فورية على صحة الفصل'],
-    problems: ['تقريرٌ متأخر', 'أرقامٌ متعارضة', 'من يملك الصلاحية؟'],
+    title: 'من تقارير متأخرة إلى لوحة أرقام حاضرة.',
+    body: 'لوحة الجودة تُبنى من بيانات المنصّة نفسها: الحضور والأداء وسير العملية التعليمية، بصلاحيةٍ دقيقة لكل دور من الإدارة إلى الجودة.',
+    points: [
+      'لوحة الجودة: رؤية لحظية لسير العملية التعليمية',
+      'صلاحيات محددة لكل دور',
+      'تقارير تُبنى من بيانات المنصّة نفسها',
+    ],
+    problems: [
+      'تقرير الحضور متأخر أسبوعين',
+      'أرقام متعارضة بين إدارتين',
+      'من يملك الصلاحية؟ لا أحد يعلم',
+      'مؤشرات الجودة بلا لوحة',
+      'جودة الاختبارات تُقاس بالانطباع',
+      'تعميم يصل متأخرًا للشعب',
+      'قرار بلا رقم يستند إليه',
+      'القبول والتسجيل في ملفات متفرقة',
+      'مراجعة المناهج بلا سجل',
+      'خطة تطوير على الورق',
+      'اجتماع لأجل رقمٍ يستغرق دقيقة',
+    ],
   },
 ] as const;
 
@@ -152,7 +209,7 @@ function SkinTeacher() {
 function SkinAdmin() {
   return (
     <div className="w2-skin" data-skin="admin">
-      <SkinBar title={`تقارير الفصل · ${PREVIEW_ADMIN.faculty}`} />
+      <SkinBar title={`لوحة الجودة · ${PREVIEW_ADMIN.faculty}`} />
       <div className="w2-skin-stats">
         {PREVIEW_ADMIN.stats.map((s) => (
           <div className="w2-skin-stat" key={s.label}>
@@ -184,9 +241,6 @@ export default function Journey() {
   const [role, setRole] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const chapter = CHAPTERS[role] ?? CHAPTERS[0];
-  if (!chapter) return null;
-  const Skin = SKINS[chapter.id];
 
   /* pin-aware scrub: --p = 0 when the track's top reaches the viewport top,
      1 when its bottom reaches the viewport bottom. Below the travel
@@ -209,9 +263,10 @@ export default function Journey() {
       const travel = r.height - vh;
       const p = travel > 60 ? Math.max(0, Math.min(1, -r.top / travel)) : 1;
       stage.style.setProperty('--p', p.toFixed(3));
-      /* the skin only EXISTS (visibility, not just opacity) once the scrub
-         truly begins — a ghost-faint text layer at rest is a contrast lie */
-      stage.dataset.p = p > 0.3 ? 'live' : 'rest';
+      /* r405: the skin EXISTS (visibility, not just opacity) from the
+         first sixth of the scrub — a ghost-faint text layer at rest is
+         a contrast lie, and the straightened notes carry the mid-scrub */
+      stage.dataset.p = p > 0.15 ? 'live' : 'rest';
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
     window.addEventListener('scroll', on, { passive: true });
@@ -235,14 +290,18 @@ export default function Journey() {
     }
   };
 
+  const chapter = CHAPTERS[role] ?? CHAPTERS[0];
+  if (!chapter) return null;
+  const Skin = SKINS[chapter.id];
+
   return (
     <section className="w2-journey r4-story" id="journey" aria-labelledby="w2-journey-title">
       <div className="w2-sheet-seam" data-w2-reveal aria-hidden="true">
         <SeamArt />
       </div>
       <div className="w2-section-head" data-w2-reveal>
-        <h2 className="w2-section-title" id="w2-journey-title">من الفوضى إلى الوضوح.</h2>
-        <p className="w2-section-lede">ثلاثة أدوار تعيشها كل يوم — مرّر لتشاهد كيف يهدأ كلٌّ منها داخل أُلارا.</p>
+        <h2 className="w2-section-title" id="w2-journey-title">قبل أُلارا، وبعدها.</h2>
+        <p className="w2-section-lede">لكل دورٍ مكتبُه. مرّر لترى أوراقه تُرتَّب داخل شاشة واحدة منظمة.</p>
       </div>
 
       <div className="w2-story-tabs" role="group" aria-label="اختر الدور" data-w2-reveal>
@@ -277,7 +336,7 @@ export default function Journey() {
             </ul>
             <div className="w2-journey-cta">
               <Link to={ROUTES.authRegister} className="w2-btn w2-btn--primary w2-btn--lg">
-                ابدأ الآن
+                أنشئ حسابك
               </Link>
             </div>
           </div>
@@ -287,19 +346,19 @@ export default function Journey() {
             <span className="w2-story-halo" data-tone="peach" aria-hidden="true" />
             <span className="w2-story-halo" data-tone="sky" aria-hidden="true" />
             <div className="w2-story-stage" ref={stageRef}>
-            {/* the clutter: tilted problem notes that relax away with --p */}
-            <div className="w2-story-clutter" aria-hidden="true">
-              <span className="w2-story-dots"><ArtDots w={6} h={4} /></span>
-              <span className="w2-story-stack"><ArtStack /></span>
-              {chapter.problems.map((t, i) => (
-                <span className="w2-story-mess" data-m={i % 4} key={t}>{t}</span>
-              ))}
-            </div>
-            {/* the skin: the real product answer, revealed by --p */}
-            <div className="w2-story-skin">
-              <Skin />
-            </div>
-            <span className="w2-story-flag">بيانات تجريبية</span>
+              {/* the desk: eleven tilted, overlapping problem notes that
+                  straighten, align and hand the stage to the product */}
+              <div className="w2-story-clutter" aria-hidden="true">
+                <span className="w2-story-clutter-cap">قبل أُلارا</span>
+                {chapter.problems.map((t, i) => (
+                  <span className="w2-story-mess" data-m={i} key={t}>{t}</span>
+                ))}
+              </div>
+              {/* the skin: the real product answer, risen by --p */}
+              <div className="w2-story-skin">
+                <Skin />
+              </div>
+              <span className="w2-story-flag">بيانات تجريبية</span>
             </div>
           </div>
         </div>

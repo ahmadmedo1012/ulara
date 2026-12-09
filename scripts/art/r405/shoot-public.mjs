@@ -103,10 +103,20 @@ try {
 
         /* ── the per-band viewport plates (band top at viewport top) ── */
         for (const s of sections) {
-          await page.evaluate((sel) => {
-            const el = document.querySelector(sel);
-            if (el) el.scrollIntoView({ block: 'start' });
-          }, s.sel);
+          await page.evaluate((step) => {
+            /* on phones a scrub band's story lives at its STAGE — center
+               it; everywhere else the band's top edge leads */
+            const anchorSel = step.selM && window.innerWidth < 720 ? step.selM : step.sel;
+            const el = document.querySelector(anchorSel);
+            if (el) el.scrollIntoView({ block: anchorSel === step.selM ? 'center' : 'start' });
+            /* a scrub band (step.scroll) is captured at that fraction of
+               its pin travel — the moment its story lives in */
+            if (typeof step.scroll === 'number' && el) {
+              const track = el.querySelector('.w2-story-track') ?? el;
+              const travel = track.getBoundingClientRect().height - window.innerHeight;
+              if (travel > 60) window.scrollBy(0, travel * step.scroll);
+            }
+          }, { sel: s.sel, selM: s.selM, scroll: s.scroll });
           await page.waitForTimeout(650);
           await page.screenshot({
             path: path.join(out, `${s.id}.${vp.name}.${theme}.png`),

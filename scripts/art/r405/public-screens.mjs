@@ -9,7 +9,10 @@ export const SECTIONS = [
   { id: 'hero', sel: '#top' },
   { id: 'product', sel: '#product' },
   { id: 'pillars', sel: '#pillars' },
-  { id: 'journey', sel: '#journey' },
+  /* the story band is a SCRUB: the section top shows its rest state,
+     but the state a scroller LIVES in is mid-travel — the frame where
+     the notes are aligned and the product skin is rising. */
+  { id: 'journey', sel: '#journey', selM: '.w2-story-stage', scroll: 0.45 },
   { id: 'institutions', sel: '#institutions' },
   { id: 'principles', sel: '.w2-principles' },
   { id: 'faq', sel: '#faq' },

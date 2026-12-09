@@ -195,12 +195,12 @@ describe('landing funnel — rendered guest DOM (r164b → world/2)', () => {
     expect(actions?.querySelectorAll('.w2-btn:not(.w2-btn--quiet)')).toHaveLength(1);
   });
 
-  it('the journey scene owns its register door: «ابدأ الآن» → /auth/register', async () => {
+  it('the journey scene owns its register door: «أنشئ حسابك» → /auth/register', async () => {
     const { container } = await renderLandingFull();
     const actions = container.querySelector('.w2-journey-cta');
     expect(actions).not.toBeNull();
     const primary = actions?.querySelector<HTMLAnchorElement>('.w2-btn');
-    expect(primary?.textContent).toContain('ابدأ الآن');
+    expect(primary?.textContent).toContain('أنشئ حسابك');
     expect(primary?.getAttribute('href')).toBe('/auth/register');
     expect(actions?.querySelectorAll('.w2-btn--quiet')).toHaveLength(0);
   });
