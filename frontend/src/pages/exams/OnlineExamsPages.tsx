@@ -1671,7 +1671,7 @@ export function ExamTakerPage() {
           role="timer"
           aria-label={`الوقت المتبقي: ${countAr(m, ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'])} و${countAr(s, ['ثانية', 'ثانيتين', 'ثوانٍ', 'ثانية'])}`}
         >
-          <svg className="oex-timer-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <svg className="oex-timer-ring" viewBox="0 0 36 36" aria-hidden="true" focusable="false"> {/* allow-emoji: the exam timer's progress ring is chart-class media (progressbar contract + real data), not iconography */}
             <circle className="oex-timer-ring-track" cx="18" cy="18" r="15" />
             <circle
               className="oex-timer-ring-fill"

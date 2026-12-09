@@ -1,5 +1,5 @@
 import { useMemo, useState, useRef } from 'react';
-import { Menu, MessageSquarePlus, LogOut, User as UserIcon, Sun, Moon, Search, Building2, Sparkles, Home, ChevronLeft } from 'lucide-react';
+import { Menu, MessageSquarePlus, LogOut, User as UserIcon, Sun, Moon, Search, Building2, Sparkles, Home, ChevronLeft, Rows3, AlignJustify } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../Icon';
 import { UserAvatar } from '../primitives';
@@ -35,17 +35,9 @@ interface TopbarProps {
   title?: string;
 }
 
-/** r404 W1: the density control's own glyph — tight rows vs airy
- * rows; an inline SVG (18px, currentColor) so no new icon dependency. */
+/** r404 W1: the density control's Lucide glyph — compact vs roomy rows. */
 function DensityGlyph({ compact }: { compact: boolean }) {
-  const ys = compact ? [5.5, 10, 14.5, 19] : [5, 12, 19];
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      {ys.map((y) => (
-        <line key={y} x1="4" y1={y} x2="20" y2={y} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      ))}
-    </svg>
-  );
+  return <Icon icon={compact ? AlignJustify : Rows3} size={18} />;
 }
 
 /** The quiet group-context kicker (R305-A4 the reference pass): the section

@@ -54,20 +54,21 @@ interface MasteryPathMapProps {
 export function MasteryPathMap({ current, names, groups }: MasteryPathMapProps) {
   const { pathD, totalLen, drawnLen } = useMemo(() => {
     const pts = names.map((_, i) => stationPos(i + 1));
-    let d = `M ${pts[0]!.x} ${pts[0]!.y}`;
-    for (let i = 1; i < pts.length; i++) {
-      const b = pts[i]!;
-      d += ` L ${b.x} ${b.y}`;
+    const segmentLengths: number[] = [];
+    let d = '';
+    let previous: ReturnType<typeof stationPos> | undefined;
+    for (const point of pts) {
+      d += `${previous ? ' L' : 'M'} ${point.x} ${point.y}`;
+      if (previous) {
+        segmentLengths.push(Math.hypot(point.x - previous.x, point.y - previous.y));
+      }
+      previous = point;
     }
-    const total = pts.slice(1).reduce(
-      (s, p, i) => s + Math.hypot(p.x - pts[i]!.x, p.y - pts[i]!.y),
-      0,
-    );
+    const total = segmentLengths.reduce((sum, length) => sum + length, 0);
     const clamped = Math.max(0, Math.min(current, names.length));
-    let drawn = 0;
-    for (let i = 1; i < clamped; i++) {
-      drawn += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y);
-    }
+    const drawn = segmentLengths
+      .slice(0, Math.max(0, clamped - 1))
+      .reduce((sum, length) => sum + length, 0);
     return { pathD: d, totalLen: total, drawnLen: drawn };
   }, [names, current]);
   const drawnFrac = totalLen > 0 ? drawnLen / totalLen : 0;
@@ -89,7 +90,7 @@ export function MasteryPathMap({ current, names, groups }: MasteryPathMapProps) 
           phase rail — the svg spans exactly this board, never the
           head line */}
       <div className="r404-map-board">
-      <svg
+      <svg // allow-emoji: the drawn serpentine trail is diagram authoring (the landing light-path class), not UI iconography
         className="r404-map-svg"
         viewBox={`0 0 ${W} ${H}`}
         aria-hidden="true"

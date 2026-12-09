@@ -1136,7 +1136,7 @@ export default function StudentDashboardPage() {
               ? `انتظام الدراسة: ${formatPctValue(d.kpi.attendancePct, 0)} في المئة`
               : 'انتظام الدراسة: لا سجلات حضور بعد'}
           >
-            <svg viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+            <svg viewBox="0 0 72 72" aria-hidden="true" focusable="false"> {/* allow-emoji: the attendance ring is chart-class media (role=progressbar + real data), not iconography */}
               <circle className="r404-ring-track" cx="36" cy="36" r="31" />
               <circle
                 className="r404-ring-fill"
