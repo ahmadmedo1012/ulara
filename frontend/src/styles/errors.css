@@ -120,11 +120,17 @@
 }
 .nf-illustration {
   inline-size: clamp(280px, 42vw, 420px);
+  /* r405 · W4 — the scene svg arrives as a lazy chunk; the square seat
+     is RESERVED before it lands so the sheet never shifts (the /404 CLS
+     e2e was failing on main for exactly this pop-in). */
+  aspect-ratio: 1 / 1;
 }
 .p369-notfound-ill {
   inline-size: clamp(280px, 42vw, 420px);
   margin-inline: auto;
   margin-block-start: var(--sp-8);
+  /* r405 · W4 — same reserved square as .nf-illustration (CLS seat). */
+  aspect-ratio: 1 / 1;
 }
 /* the mk-ill wrapper caps at 220px square — error ink plates ride
    the full .nf / .p369 seat instead (fixed 400:260, CLS-safe). */
@@ -142,3 +148,28 @@
    highlight in amber-ink (no red-on-gold tangle), generous leading. */
 .nf-title { line-height: 1.45; }
 .nf-title :is(em, i, span) { font-style: inherit; }
+
+/* ═══ r405 · W4 (ember-public) — the crash net joins the family ══════
+   ErrorBoundary's bare .nf-shell (no .nf-sheet) renders on real render
+   crashes — it must not look like a different product: the same paper
+   ground, centered column and typography the routed sheets carry, one
+   rule set scoped to the boundary's exact shape (bare shell, no sheet
+   chrome, no pseudo decorations). */
+.nf-shell:not(.nf-sheet) {
+  min-block-size: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-6) var(--sp-4);
+  text-align: center;
+}
+.nf-shell:not(.nf-sheet) h1 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-app-h1);
+  line-height: 1.2;
+  color: var(--text);
+  margin: 0;
+  text-wrap: balance;
+}

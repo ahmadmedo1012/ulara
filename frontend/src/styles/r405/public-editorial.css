@@ -513,3 +513,34 @@
   color: var(--text-secondary);
   border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
 }
+
+/* ═══ r405 · W4 — the 404 recovery search ═══════════════════════════ */
+.w369 .r405-404-search {
+  margin-block: var(--sp-6) 0;
+  display: grid;
+  gap: var(--sp-2);
+  max-inline-size: 560px;
+}
+.w369 .r405-404-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+.w369 .r405-404-results a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-block-size: 48px;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--w369-line, var(--rule));
+  border-radius: var(--r-lg, 12px);
+  text-decoration: none;
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+.w369 .r405-404-results a .lg-mono { color: var(--text-muted); font-size: var(--fs-xs); }
+.w369 .r405-404-none { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
