@@ -14,9 +14,9 @@ export const SECTIONS = [
      the notes are aligned and the product skin is rising. */
   { id: 'journey', sel: '#journey', selM: '.w2-story-stage', scroll: 0.45 },
   { id: 'institutions', sel: '#institutions' },
-  { id: 'principles', sel: '.w2-principles' },
-  { id: 'faq', sel: '#faq' },
-  { id: 'footer', sel: '.w2-footer' },
+  { id: 'principles', sel: '.w2-principles-list', selM: '.w2-principles-list' },
+  { id: 'faq', sel: '.w2-faq-list', selM: '.w2-faq-list' },
+  { id: 'footer', sel: '.w2-footer-cta', selM: '.w2-footer-cta' },
 ]
 
 export const VIEWPORTS = [

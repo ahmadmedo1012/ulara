@@ -1,0 +1,24 @@
+/* ════════════════════════════════════════════════════════════════════
+   r405 W4 — the mega footer, tamed (WorldPublicFooter.tsx).
+   OWNED BY the component; imported from it, never from main.tsx.
+
+   The giant wordmark keeps its idea (the page closes on the mark,
+   cropped at the seam) but stops eating a full screen of dead
+   space: ~45% of its r404 footprint, the halos pulled in with it.
+   ════════════════════════════════════════════════════════════════════ */
+
+.w2-footer.r4-footer .r4-footer-giant-word {
+  /* was clamp(120px, 24vw, 320px) — a whole extra screen of ink */
+  font-size: clamp(72px, 14vw, 180px);
+  line-height: 1.1;
+}
+.w2-footer.r4-footer .r4-footer-giant {
+  margin-block-start: var(--w-s5);
+}
+.w2-footer.r4-footer .r4-footer-halo {
+  inline-size: 38%;
+  opacity: 0.16;
+}
+@media (max-width: 560px) {
+  .w2-footer.r4-footer .r4-footer-halo { inline-size: 58%; }
+}

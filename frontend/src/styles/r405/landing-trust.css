@@ -1,0 +1,46 @@
+/* ════════════════════════════════════════════════════════════════════
+   r405 W4 — the trust band, the FAQ and the closing rows
+   (Principles.tsx + Faq.tsx · ember-landing). OWNED BY those
+   components; imported from them, never from main.tsx.
+
+   · the principles list stops being a 2×2 of boxed cards with
+     oversized titles (the cramped read): it becomes a calm editorial
+     column — hairline-separated rows, one measure, no boxes;
+   · the FAQ's open item keeps the SAME chrome as its closed siblings
+     (a hairline + the amber icon rotation is the only delta) — the
+     open card used to read as a different species.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── the principles: an editorial column, not a card grid ────────── */
+.w2-principles .w2-principles-list {
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin-block-start: var(--w-s5);
+}
+.w2-principles .w2-principles-list li {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: var(--w-s5) 0;
+  border-block-start: 1px solid var(--w-line);
+  display: grid;
+  gap: var(--w-s2);
+}
+.w2-principles .w2-principles-list li:first-child { border-block-start: none; }
+.w2-principles .w2-principles-list h3 {
+  font-size: var(--w-fs-h4, 1.375rem);
+  line-height: 1.5;
+}
+.w2-principles .w2-principles-list p {
+  max-inline-size: 56ch;
+  line-height: 1.9;
+}
+
+/* ── the FAQ: one species of row, open or closed ──────────────────── */
+.w2-faq .w2-faq-item {
+  border: 1px solid transparent;
+}
+.w2-faq .w2-faq-item[data-open='true'] {
+  box-shadow: var(--w-shadow-1);
+  border-color: var(--w-line);
+}
