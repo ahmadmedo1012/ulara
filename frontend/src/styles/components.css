@@ -602,6 +602,12 @@
     align-items: center;
     gap: var(--sp-1-5); /* r149 (R3-A2 #1) */
     padding: 7px 14px; /* spacing-gate: allow — pill grade 7/14 — compact control padding below the sp-3 rung */
+    /* r405 W1 (the hit-area law): the 44px floor moves onto the base
+       rule — the mission's "every clickable ≥44×44" beat the old
+       pointer:coarse twin (desktop chips measured 40px). The paint
+       stays compact (7/14 padding + centred alignment); only the
+       box grows, so dense rows read unchanged. */
+    min-block-size: 44px;
     /* R359 final — the square chip register: the reference's filter
        chips are square (radius 0); a pill is a control, not a circular
        primitive — the --r-full exception is reserved for avatars and
@@ -625,10 +631,11 @@
       outline-width var(--motion-duration-short) var(--ease),
       outline-offset var(--motion-duration-short) var(--ease);
   }
-  /* R359 final — the touch floor: on coarse pointers the chip grows to
-     the 44px target band (the desktop chip keeps its compact 30px). */
+  /* R359 final → r405 W1: the touch floor's min-block-size moved onto
+     the base rule above (44px on every pointer); coarse pointers keep
+     only the wider inline padding for finger landing. */
   @media (pointer: coarse) {
-    .pill { min-block-size: 44px; padding-inline: var(--sp-4); }
+    .pill { padding-inline: var(--sp-4); }
   }
   .pill.on {
     background: var(--accent);

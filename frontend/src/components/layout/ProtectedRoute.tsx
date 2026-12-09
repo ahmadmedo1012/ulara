@@ -16,7 +16,7 @@ import { ROLE_HOME } from '../../lib/roleHome';
  * byte-identical to the AppShell.tsx original (the same hydration
  * window, the same denied-role notice, the same navigation). */
 
-const DENIED_ROLE_MESSAGE = 'هذه الصفحة غير متاحة لدور حسابك — أُعيدك إلى لوحتك'; /* the AppShell.tsx original's own wording (byte-identical) */
+const DENIED_ROLE_MESSAGE = 'هذه الصفحة غير متاحة لدور حسابك. أُعيدك إلى لوحتك.'; /* the AppShell.tsx original's own wording (byte-identical) */
 
 function DeniedRoleNotice() {
   const announced = useRef(false);

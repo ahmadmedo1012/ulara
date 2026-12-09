@@ -81,7 +81,7 @@ export function FeedbackWidget() {
     if (!f) return;
     const data = await downscaleScreenshot(f);
     if (!data) {
-      setError('تعذّر تجهيز اللقطة — جرّب صورة أصغر أو أرسل بغيرها.');
+      setError('تعذّر تجهيز اللقطة. جرّب صورة أصغر أو أرسل بغيرها.');
       return;
     }
     setError(null);
@@ -91,7 +91,7 @@ export function FeedbackWidget() {
 
   const submit = () => {
     if (note.trim().length < 10) {
-      setError('الوصف قصير جدًا — 10 أحرف على الأقل.');
+      setError('الوصف قصير جدًا. اكتب 10 أحرف على الأقل.');
       return;
     }
     setError(null);
@@ -105,7 +105,7 @@ export function FeedbackWidget() {
       },
       {
         onSuccess: () => setSent(true),
-        onError: () => setError('تعذّر الإرسال — تحقّق من اتصالك ثم أعد المحاولة.'),
+        onError: () => setError('تعذّر الإرسال. تحقّق من اتصالك ثم أعد المحاولة.'),
       },
     );
   };

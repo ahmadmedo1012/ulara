@@ -26,7 +26,7 @@ import { useLoaderState } from '../../lib/loaderOrchestrator';
 
 /** The rotating status lines — honest, calm, first-person plural. */
 const STATUS_LINES: readonly string[] = [
-  'الخادم يستيقظ… — عادةً يستغرق 30–60 ثانية',
+  'الخادم يستيقظ… عادةً يستغرق 30 إلى 60 ثانية.',
   'لا تقلق، بياناتك محفوظة',
   'التحميل ما زال جاريًا، لحظات من فضلك',
 ];

@@ -109,8 +109,8 @@ function StudentXpChip() {
       type="button"
       className="topbar-xp"
       onClick={() => navigate('/student/gamification')}
-      title={`رصيدك: ${label} — افتح صفحة الإنجازات`}
-      aria-label={`${label} — افتح صفحة الإنجازات`}
+      title={`رصيدك: ${label}. افتح صفحة الإنجازات`}
+      aria-label={`${label}. افتح صفحة الإنجازات`}
     >
       <Icon icon={Sparkles} size={16} />
       {label}
@@ -165,7 +165,7 @@ function InstitutionChip() {
           // D17-3: the backend's Arabic message (403 INSTITUTION_
           // CONTEXT_INVALID «عضوية المؤسسة غير نشطة أو غير صالحة»…).
           toast.error(
-            apiErrorMessage(error, 'تعذّر تبديل المؤسسة — حاول مجدداً.'),
+            apiErrorMessage(error, 'تعذّر تبديل المؤسسة. حاول مجدداً.'),
             { title: 'تعذّر التبديل' },
           );
         },
@@ -400,7 +400,7 @@ export function Topbar({ scrolled = false, onOpenCommandPalette, title }: Topbar
           onClick={() => setDensity(toggleDensity())}
           aria-pressed={density === 'compact'}
           aria-label={density === 'compact' ? 'تبديل إلى كثافة مريحة' : 'تبديل إلى كثافة مضغوطة'}
-          title={density === 'compact' ? 'الكثافة: مضغوطة — اضغط للراحة' : 'الكثافة: مريحة — اضغط للضغط'}
+          title={density === 'compact' ? 'الكثافة مضغوطة. اضغط للراحة' : 'الكثافة مريحة. اضغط للضغط'}
         >
           <DensityGlyph compact={density === 'compact'} />
         </button>
@@ -409,7 +409,7 @@ export function Topbar({ scrolled = false, onOpenCommandPalette, title }: Topbar
           className="r404-topbtn"
           onClick={(e) => setThemeWithReveal(resolved === 'dark' ? 'light' : 'dark', e.currentTarget)}
           aria-label={resolved === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'}
-          title={resolved === 'dark' ? 'المظهر: داكن — اضغط للفاتح' : 'المظهر: فاتح — اضغط للداكن'}
+          title={resolved === 'dark' ? 'المظهر داكن. اضغط للفاتح' : 'المظهر فاتح. اضغط للداكن'}
         >
           <Icon icon={resolved === 'dark' ? Sun : Moon} size={18} />
         </button>

@@ -57,7 +57,10 @@ export const STUDENT_NAV: NavGroup[] = [
     ],
   },
   {
-    label: 'التعلم الذكي',
+    /* r405 W1 (voice): the group name claimed intelligence («التعلم
+       الذكي») while its rows are library/research/exams — the honest
+       noun for the family. The AI assistant keeps its own row badge. */
+    label: 'الدروس والمكتبة',
     items: [
       { to: ROUTES.studentMatrix, icon: Compass, label: 'المصفوفة التعليمية' },
       { to: ROUTES.studentOnlineExams, icon: ClipboardCheck, label: 'الاختبارات الإلكترونية' },

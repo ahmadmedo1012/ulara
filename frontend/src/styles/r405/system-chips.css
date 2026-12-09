@@ -1,0 +1,23 @@
+/* ═══ r405-system W1 · the 44px chip floor ════════════════════════════
+   One law from the mission sheet: every clickable target ≥44×44px.
+   The shared .pill family measured 40px on fine-pointer ≥768px (the
+   r404 compact-desktop decision in styles/student/world.css §filter
+   bars). This sheet raises the floor for the FILTER pills on every
+   role surface, at any pointer type — the paint stays compact (the
+   count rides the same line, centred), only the hit box grows.
+
+   Import chain: FilterBar.tsx (the pattern that owns the markup).
+   Cascade note: the 40px declaration in student/world.css is
+   UNLAYERED, so this sheet stays unlayered too — same specificity
+   (0,3,0), later in document order (a component-module import lands
+   after the main.tsx chain), so the floor wins without !important. */
+.content-inner .pf-filterbar .pill {
+  min-block-size: 44px;
+}
+/* the phone-band (≤767px) rule in student/world.css already pins
+   --w-touch (44px); re-declared here so the pair travels together. */
+@media (max-width: 767px) {
+  .content-inner .pf-filterbar .pill {
+    min-block-size: var(--w-touch, 44px);
+  }
+}

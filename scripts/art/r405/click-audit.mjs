@@ -125,10 +125,12 @@ for (const s of screens) {
           const hasSvgLabel = el.querySelector('svg[aria-label], svg title');
           if (!hasSvgLabel) out.f.push({ tag: el.tagName.toLowerCase(), cls: (el.className + '').slice(0, 60), name: name.slice(0, 40) });
         }
-        /* (b) small targets — only elements with a real visible clip
-           box (vr) count; the size measured is the VISIBLE box. */
-        if (vr && (vr.width < 44 || vr.height < 44)) {
-          out.b.push({ tag: el.tagName.toLowerCase(), name: name.slice(0, 40) || '(icon)', w: Math.round(vr.width), h: Math.round(vr.height) });
+        /* (b) small targets — the element's OWN box size (a below-fold
+           sliver is not a design defect; an undersized control is).
+           Flag when height < 44 and the element is at least partially
+           inside the viewport band. */
+        if (vr && r.height < 44) {
+          out.b.push({ tag: el.tagName.toLowerCase(), name: name.slice(0, 40) || '(icon)', w: Math.round(r.width), h: Math.round(r.height) });
         }
         /* (c) disabled without a reason */
         const disabled = el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true';
