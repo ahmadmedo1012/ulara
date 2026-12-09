@@ -873,7 +873,7 @@ export default function StudentDashboardPage() {
      mono meta (same datum, same Latin digits, one home). */
 
   return (
-    <div className="r319s-page">
+    <div className="r319s-page r404-dash">
       <PageFrame width="default">
         {/* r351 A2 (Q3): the header carries the title + date alone —
             the greeting + identity line retired (identity lives in the

@@ -141,7 +141,7 @@ export function GamificationPage() {
      two playful panels keep their system grammar (training.css §
      gamification: the tier orb and gold ride achievements ONLY). */
   return (
-    <div className="r319s-page">
+    <div className="r319s-page r404-gamif">
     <PageFrame width="default">
       <PatternPageHeader
         eyebrow="طلاب الجامعة"

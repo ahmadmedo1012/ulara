@@ -171,6 +171,21 @@
    mastery fraction from the payload); ok = mastered (80%+), amber =
    in progress — the single signal, hairline = untouched */
 .matrix-cell { position: relative; }
+/* the bento cell register: hairline tiles, roomier than the old
+   chips, the name one rung louder */
+.matrix-cells { gap: var(--w-s2); }
+.matrix-cell {
+  min-block-size: 88px;
+  padding: var(--w-s3);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md);
+  background: var(--w-surface);
+}
+.matrix-cell .matrix-name {
+  font-size: var(--w-fs-body);
+  font-weight: 600;
+  color: var(--w-ink);
+}
 /* the heat instrument: the wash (level-weighted) + a SOLID bottom
    bar whose length IS the mastery fraction (scaleX = level, drawn
    from the inline-start on the gentle spring, staggered) */
@@ -358,6 +373,72 @@
 @media (max-width: 640px) {
   .r404-ribbon { flex-direction: row; }
 }
+
+/* ── §5 · THE BENTO REGISTER — the student home's pages ──────────── */
+/* Framed surface cards, display numerals, air. The pages' own grids
+   stay; the CARDS and the KPI band change register — one calm
+   bento family for both surfaces. */
+.r404-dash .card,
+.r404-gamif .card {
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-xl);
+  padding: var(--w-s5);
+  box-shadow: var(--w-shadow-1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .r404-dash .card,
+  .r404-gamif .card {
+    transition: transform var(--r404-t-pop) var(--life-spring-snappy),
+      box-shadow var(--r404-t-pop) var(--w-ease-out);
+  }
+  .r404-dash .card:hover,
+  .r404-gamif .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--w-shadow-2);
+  }
+}
+/* the KPI cells: white bento tiles with display-face numerals */
+.r404-dash .sg-kpis,
+.r404-gamif .sg-kpis {
+  gap: var(--w-s3);
+}
+.r404-dash .sg-kpi,
+.r404-gamif .sg-kpi {
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  padding: var(--w-s4) var(--w-s4) var(--w-s3);
+  box-shadow: var(--w-shadow-1);
+}
+.r404-dash .sg-kpi-value,
+.r404-gamif .sg-kpi-value {
+  font-family: var(--font-monumental);
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--w-ink);
+  font-variant-numeric: tabular-nums;
+}
+.r404-dash .sg-kpi-label,
+.r404-gamif .sg-kpi-label {
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  color: var(--w-ink-2);
+}
+/* the sections breathe */
+.r404-dash .dash-section,
+.r404-gamif section {
+  margin-block-start: var(--w-s6);
+}
+/* the hero card's course name takes the display face */
+.r404-dash .dash-resume-course-name {
+  font-family: var(--font-display);
+  font-size: var(--w-fs-h2);
+}
+
+/* the map owns the page: taller stations, larger seals */
+.r404-map-stations { min-block-size: 420px; }
+.r404-map-name { font-size: var(--w-fs-caption); }
 
 /* ── §4 · REDUCED MOTION — still twins for every move ───────────── */
 @media (prefers-reduced-motion: reduce) {
