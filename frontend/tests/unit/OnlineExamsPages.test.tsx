@@ -244,7 +244,7 @@ describe('ExamTakerPage resume (D5)', () => {
 
     // Live exam bar — not the entry prompt, not the terminal state.
     expect(screen.getByText('اختبار الشبكات', { selector: 'h1' })).toBeTruthy();
-    expect(screen.queryByText('هل أنت مستعد للبدء؟')).toBeNull();
+    expect(screen.queryByText('قبل أن تبدأ')).toBeNull();
     expect(screen.queryByText('لقد أكملت هذا الاختبار مسبقاً')).toBeNull();
 
     // Saved answers restored into the form.
@@ -305,7 +305,7 @@ describe('ExamTakerPage resume (D5)', () => {
 
     renderTaker();
 
-    expect(screen.getByText('هل أنت مستعد للبدء؟')).toBeTruthy();
+    expect(screen.getByText('قبل أن تبدأ')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'بدء الاختبار' })).toBeTruthy();
     expect(screen.queryByText('لقد أكملت هذا الاختبار مسبقاً')).toBeNull();
     // 6A6-finding-1: the begin copy tells the real autosave contract —
@@ -398,7 +398,7 @@ describe('ExamTakerPage resume (D5)', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('radio', { name: 'الخيار الأول' }));
     });
-    expect(screen.getByText('تعذَّر حفظ إجابة السؤال 1 — أعد الإجابة عليه')).toBeTruthy();
+    expect(screen.getByText('تعذَّر حفظ إجابة السؤال 1. أعد الإجابة عليه.')).toBeTruthy();
 
     await act(async () => {
       fireEvent.click(screen.getByRole('radio', { name: 'الخيار الثاني' }));
@@ -955,13 +955,13 @@ describe('ExamTakerPage submit & autosave integrity (16-E1)', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('radio', { name: 'الخيار الأول' }));
     });
-    expect(screen.getByText('تعذَّر حفظ إجابة السؤال 1 — أعد الإجابة عليه')).toBeTruthy();
+    expect(screen.getByText('تعذَّر حفظ إجابة السؤال 1. أعد الإجابة عليه.')).toBeTruthy();
 
     // Q2 (short answer) saves fine — Q1's failure must persist.
     await act(async () => {
       fireEvent.blur(screen.getByPlaceholderText('اكتب إجابتك هنا…'));
     });
-    expect(screen.getByText('تعذَّر حفظ إجابة السؤال 1 — أعد الإجابة عليه')).toBeTruthy();
+    expect(screen.getByText('تعذَّر حفظ إجابة السؤال 1. أعد الإجابة عليه.')).toBeTruthy();
 
     // Re-answering Q1 succeeds — now the chip clears.
     await act(async () => {
@@ -1121,7 +1121,7 @@ describe('ExamTakerPage submit & autosave integrity (16-E1)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'تسليم الاختبار' }));
     });
     expect(
-      screen.getByText(/بعد التسليم لا يمكنك تعديل إجاباتك — يمكنك بدء محاولة تدريبية جديدة لاحقاً./),
+      screen.getByText(/بعد التسليم لا يمكنك تعديل إجاباتك. يمكنك بدء محاولة تدريبية جديدة لاحقاً./),
     ).toBeTruthy();
     expect(screen.queryByText(/أو إعادة المحاولة/)).toBeNull();
   });
@@ -1207,7 +1207,7 @@ describe('ExamTakerPage submit & autosave integrity (16-E1)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'بدء الاختبار' }));
     });
 
-    expect(screen.getByText(/لم يفتح باب هذا الاختبار بعد — يفتح /)).toBeTruthy();
+    expect(screen.getByText(/لم يفتح باب هذا الاختبار بعد. يفتح /)).toBeTruthy();
     // The enriched copy won — not the generic refusal fallback.
     expect(screen.queryByText(/تحقّق من اتصالك/)).toBeNull();
   });

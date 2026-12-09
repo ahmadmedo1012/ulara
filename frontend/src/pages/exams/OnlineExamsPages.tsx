@@ -143,9 +143,9 @@ export function examWindowState(
 function startErrorAr(error: unknown, exam: MyExam | undefined): string {
   const detail = apiErrorDetailRaw(error);
   if (detail === 'لم يفتح باب هذا الاختبار بعد' && exam?.openAt) {
-    return `لم يفتح باب هذا الاختبار بعد — يفتح ${formatDateTimeAr(exam.openAt)}.`;
+    return `لم يفتح باب هذا الاختبار بعد. يفتح ${formatDateTimeAr(exam.openAt)}.`;
   }
-  return apiErrorMessage(error, 'تعذَّر بدء الاختبار — تحقّق من اتصالك وحاول مرة أخرى.');
+  return apiErrorMessage(error, 'تعذَّر بدء الاختبار. تحقّق من اتصالك وحاول مرة أخرى.');
 }
 
 /* r165a — a submit answer the backend rejected as TERMINAL. The submit
@@ -365,8 +365,8 @@ export default function OnlineExamsPage() {
                 label="لا توجد اختبارات متاحة حالياً"
                 note={
                   unavailable.length > 0
-                    ? 'بعض اختباراتك لم يفتح بابها بعد أو أُغلق — مواعيدها في القائمة أدناه.'
-                    : 'سماؤك صافية الليلة — ستُضيء النجوم هنا فور اعتماد مكتب الجودة ومُقرِّريك الاختبارات.'
+                    ? 'بعض اختباراتك لم يفتح بابها بعد أو أُغلق. مواعيدها في القائمة أدناه.'
+                    : 'لا اختبارات قادمة الآن. ستظهر الاختبارات هنا فور اعتماد مكتب الجودة ومُقرِّريك لها.'
                 }
               />
             )}
@@ -513,7 +513,7 @@ function ExamCard({ exam, canStart, actNow }: { exam: MyExam; canStart: boolean;
                   burning) on the shared chip register. */
               <span className="r305s-chip r305s-chip--warning">
                 <i className="r305s-chip-dot" aria-hidden />
-                {ws === 'closed' ? 'محاولة قيد التقدم' : 'محاولة قيد التقدم — متابعة'}
+                {ws === 'closed' ? 'محاولة قيد التقدم' : 'محاولة قيد التقدم · متابعة'}
               </span>
             )}
             {verdict && (
@@ -816,7 +816,7 @@ const ExamQuestionCell = memo(function ExamQuestionCell({ q, index: i, total, an
               />
               {saveState === 'failed'
                 ? overCap
-                  ? 'الإجابة أطول من الحد (4000 حرفًا) — اختصرها ليُحفظ'
+                  ? 'الإجابة أطول من الحد (4000 حرفًا). اختصرها ليُحفظ.'
                   : 'تعذَّر الحفظ'
                 : saveState === 'saving'
                   ? 'جارٍ الحفظ…'
@@ -920,7 +920,7 @@ export function ExamTakerPage() {
   // payload — a rare deep link before the list resolves keeps the
   // conservative non-practice copy.
   const finalityNote = listedExam?.kind === 'PRACTICE'
-    ? 'بعد التسليم لا يمكنك تعديل إجاباتك — يمكنك بدء محاولة تدريبية جديدة لاحقاً.'
+    ? 'بعد التسليم لا يمكنك تعديل إجاباتك. يمكنك بدء محاولة تدريبية جديدة لاحقاً.'
     : 'بعد التسليم لا يمكنك تعديل إجاباتك أو إعادة المحاولة.';
 
   const onStart = async () => {
@@ -1025,7 +1025,7 @@ export function ExamTakerPage() {
         void examsQ.refetch();
         return;
       }
-      setSubmitError(apiErrorMessage(e, 'تعذَّر تسليم الاختبار — حاول مرة أخرى.'));
+      setSubmitError(apiErrorMessage(e, 'تعذَّر تسليم الاختبار. حاول مرة أخرى.'));
       // A failed manual submit must not block the countdown's later
       // auto-submit — only success settles the attempt (15-e P0-2).
       finishingRef.current = false;
@@ -1104,7 +1104,7 @@ export function ExamTakerPage() {
   useEffect(() => {
     if (!attempt || autoSubmittedRef.current) return;
     if (secondsLeft > 0 && secondsLeft <= 120 && urgentNote === null) {
-      setUrgentNote('تبقّى أقلّ من دقيقتين — سيُسلَّم الاختبار تلقائياً عند انتهاء الوقت.');
+      setUrgentNote('تبقّى أقلّ من دقيقتين. سيُسلَّم الاختبار تلقائياً عند انتهاء الوقت.');
     }
   }, [attempt, secondsLeft, urgentNote]);
 
@@ -1328,7 +1328,7 @@ export function ExamTakerPage() {
                 </div>
                 <p className="oex-result-note">
                   {myAttempt.status === 'SUBMITTED'
-                    ? 'درجتك الأولية من الأسئلة الآلية — الدرجات المقالية بانتظار تقييم الأستاذ.'
+                    ? 'درجتك الأولية من الأسئلة الآلية. الدرجات المقالية بانتظار تقييم الأستاذ.'
                     : 'لا يمكن إعادة المحاولة بعد التسليم.'}
                 </p>
                 {/* 5-D3 (5-B3 hand-off #1 / A6 P2-4): the deep-link
@@ -1655,8 +1655,8 @@ export function ExamTakerPage() {
           <span className="oex-save-warn" role="status">
             <Icon icon={AlertTriangle} size={16} />
             {failedNumbers.length === 1
-              ? `تعذَّر حفظ إجابة السؤال ${failedNumbers[0]} — أعد الإجابة عليه`
-              : `تعذَّر حفظ إجابات الأسئلة ${failedNumbers.slice(0, 3).join(' و')}${failedNumbers.length > 3 ? ' وأخرى' : ''} — أعد الإجابة عليها`}
+              ? `تعذَّر حفظ إجابة السؤال ${failedNumbers[0]}. أعد الإجابة عليه.`
+              : `تعذَّر حفظ إجابات الأسئلة ${failedNumbers.slice(0, 3).join(' و')}${failedNumbers.length > 3 ? ' وأخرى' : ''} · أعد الإجابة عليها`}
           </span>
         )}
         {/* role=timer names the countdown for assistive tech without
@@ -1739,7 +1739,7 @@ export function ExamTakerPage() {
         {attempt.questions.length === 0 && (
           <EmptyCell
             label="لا توجد أسئلة في هذا الاختبار"
-            note="لم يُعتمد أي سؤال لهذه الورقة بعد — يمكنك تسليم المحاولة كما هي أو مراجعة قائمة الاختبارات."
+            note="لم يُعتمد أي سؤال لهذه الورقة بعد. يمكنك تسليم المحاولة كما هي أو مراجعة قائمة الاختبارات.."
           />
         )}
         {attempt.questions.length > 0 && (
@@ -1897,7 +1897,7 @@ function TemplateQuestionsPreview({ templateId }: { templateId: string }) {
         <div className="form-error" role="alert">
           <Icon icon={AlertTriangle} size={16} />
           <span className="form-error-msg">
-            {apiErrorMessage(tplQ.error, 'تعذَّر تحميل أسئلة القالب — راجع الأسئلة قبل القرار.')}
+            {apiErrorMessage(tplQ.error, 'تعذَّر تحميل أسئلة القالب. راجع الأسئلة قبل القرار.')}
           </span>
           <button type="button" className="btn ghost sm" onClick={() => void tplQ.refetch()}>
             إعادة المحاولة
@@ -2010,7 +2010,7 @@ export function ExamModerationPage() {
       setOpen(null);
       setNote('');
     } catch (e) {
-      setActionError({ id, approve, message: apiErrorMessage(e, 'تعذَّر تنفيذ القرار — تحقّق من اتصالك وحاول مرة أخرى.') });
+      setActionError({ id, approve, message: apiErrorMessage(e, 'تعذَّر تنفيذ القرار. تحقّق من اتصالك وحاول مرة أخرى.') });
     } finally {
       setActing(null);
     }
@@ -2042,7 +2042,7 @@ export function ExamModerationPage() {
       <PatternPageHeader
         eyebrow="طابور الاعتماد"
         title="مراجعة الاختبارات"
-        description="مراجعة قوالب الاختبارات الموحَّدة قبل اعتمادها وإتاحتها للطلاب — صلاحية حصرية لمكتب الجودة."
+        description="مراجعة قوالب الاختبارات الموحَّدة قبل اعتمادها وإتاحتها للطلاب. صلاحية حصرية لمكتب الجودة.."
         /* R342-11: the header CTA pair (the D10 quality-family grammar,
          * navigation-only — the queue's own decisions live on the rows).
          * The accent seat is the measured hover surface (.has-shell
