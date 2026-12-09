@@ -162,6 +162,12 @@ html:has(.w2-root) { font-size: 16px; }
   font-weight: 600;
   border-radius: var(--w-r-xs);
   padding: var(--w-s1) 0;
+  /* the touch floor (the sweep's SMALL_TAP_TARGETS P1: measured 37px
+     tall at 390) — padding grows the invisible seat, the text never
+     moves. */
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--w-touch, 44px);
   transition: color var(--w-dur-fast) var(--w-ease-out);
 }
 .w2-quiet-link:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -233,6 +239,13 @@ html:has(.w2-root) { font-size: 16px; }
   color: var(--w2-ink);
   text-decoration: none;
   line-height: 1;
+  /* the touch floor: the brand link measured 35×24 (the product sweep's
+     SMALL_TAP_TARGETS P1) — an invisible hit-area seat, the glyph itself
+     never moves. */
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: var(--w-touch, 44px);
+  min-block-size: var(--w-touch, 44px);
 }
 .w2-wordmark i {
   font-style: normal;
@@ -594,8 +607,9 @@ html:has(.w2-root) { font-size: 16px; }
   border: none;
   border-radius: var(--w-r-pill);
   padding: 0 var(--w-s4);
-  min-block-size: 40px;
-  block-size: 40px;
+  /* the touch floor (the sweep's SMALL_TAP_TARGETS P1: measured 40px) */
+  min-block-size: var(--w-touch, 44px);
+  block-size: var(--w-touch, 44px);
   display: inline-flex;
   align-items: center;
   cursor: pointer;
@@ -1129,7 +1143,11 @@ html:has(.w2-root) { font-size: 16px; }
   opacity: 0.82;
   text-decoration: none;
   font-size: var(--w-fs-caption, 0.8125rem);
-  padding: var(--w-s1) 0;
+  /* the touch floor (the sweep's SMALL_TAP_TARGETS P1: 31px measured
+     at 390) — stacked footer links are prime thumb targets; the
+     padding grows the invisible seat only (caption line ~18px +
+     2×16px = 50, over the floor). */
+  padding-block: calc(var(--w-s3) + var(--w-s1));
   border-radius: var(--w-r-xs);
   transition: opacity var(--w-dur-fast) var(--w-ease-out);
 }

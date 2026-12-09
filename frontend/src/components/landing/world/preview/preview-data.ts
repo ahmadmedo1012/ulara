@@ -130,14 +130,18 @@ export const PREVIEW_INSTITUTIONS: PreviewInstitution[] = [
   { name: 'كلية الرافدين', slug: 'rafidayn', note: 'نموذج كلية', about: 'كلية واحدة بسيطة لعرض تشغيل مؤسسةٍ أصغر حجمًا.' },
 ];
 
-/** The public-surface numeral formatter — WORLD integration ruling:
- *  Latin digits everywhere (the platform-wide one-numeral-system law,
- *  utils/numbers.ts formatNum). Keeps the Arabic decimal mark and
- *  percent sign (٫ ٪) — the typography stays Arabic, the DIGITS are
- *  Latin. («78٫4٪» with 78.4 in Latin digits). */
+/** The public-surface numeral formatter — platform-wide law
+ *  (utils/numbers.ts formatNum: Latin digits, WESTERN separators — the
+ *  «one-numeral-system» law). The landing preview's earlier «keep the
+ *  Arabic decimal mark» ruling printed mixed-convention numerals
+ *  («3٫42»: Latin digits + Arabic separator) that the real product
+ *  never prints — the P4 product sweep lists them as the
+ *  NUMBER_ARABIC_SEPARATORS finding. The demo skin now matches the
+ *  real convention («3.42»); ٪ stays (the platform idiom: 78.4٪ —
+ *  the sweep's policy exempts a ٪ glued to its digits). */
 export function arDigits(n: number | string): string {
   const s = typeof n === 'number' ? String(n) : n;
-  return s.replace('.', '٫');
+  return s.replace('٫', '.');
 }
 
 export function arPct(n: number): string {

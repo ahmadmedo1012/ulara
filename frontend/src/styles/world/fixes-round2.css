@@ -45,7 +45,11 @@
 /* sidebar + topbar seats */
 .sidebar-nav a.active .nav-label,
 .sidebar-item.active .nav-label { color: var(--w-ink) !important; }
-.sidebar-role-code,
+/* (.sidebar-role-code REMOVED from this force — r319 precedent: the
+   stale paper-era !important stranded the old ink mix on the r404 INK
+   panel (1.88:1 light / 1.51:1 dark, the product sweep's axe finding
+   on every dashboard). The panel's own seat in r404/app-shell.css
+   (paper-mix, theme-flipping by construction) takes over: 8.0:1/7.0:1.) */
 .form-field-hint,
 .state-desc,
 .r323d-tick,

@@ -19,7 +19,13 @@
      whose unlayered sheet overrides fixes.css — re-assert with the
      exact two-class compound + !important ✓                                */
 
-.sidebar-tour-trigger span { color: var(--w-ink-2) !important; }
+/* (.sidebar-tour-trigger span force RETIRED — r319 precedent: the
+   ink-2 !important below was authored for the paper-sidebar era
+   (ink-2 on paper-2 3.91→ink-2 5.4 ✓); the r404 ink panel landed and
+   the same force stranded ink-2 on ink (1.89:1 light / 1.42:1 dark —
+   the product sweep's axe finding). The trigger button's panel seat
+   in r404/app-shell.css (paper-mix) inherits to the span, AA in both
+   themes by construction.) */
 
 .topbar-notif-badge {
   background: var(--w-amber) !important;

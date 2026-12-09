@@ -33,6 +33,13 @@
      (the -1 decorative ground above uses the global --z-behind rung,
      documented exactly for it). */
   --r404-z-mark: 1;
+  /* amber accent TEXT on the ink panel — the panel is theme-INVERTED
+     (bg is always --w-ink, so it flips light↔dark against the page):
+     plain --w-amber strands 1.72:1 in dark (on the light panel, the
+     sweep's axe finding on .sidebar-brand-sub). Mixing amber toward the
+     panel's OWN paper keeps AA in both themes by construction
+     (55%: 9.95:1 light panel / 4.95:1 dark panel, measured). */
+  --r404-amber-on-ink: color-mix(in srgb, var(--w-amber) 50%, var(--w-paper));
 }
 
 /* ── §1 · SIDEBAR GROUND — THE INK PANEL: the world's deep-ink board
@@ -142,7 +149,7 @@
 }
 .has-shell .sidebar-brand-sub {
   font-size: var(--w-fs-caption);
-  color: var(--w-amber);
+  color: var(--r404-amber-on-ink);
   font-weight: 700;
 }
 
@@ -314,8 +321,13 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 30px;
-  block-size: 30px;
+  /* the shell-wide 44px touch floor (r351): the crumb home is an icon
+     button — its measured 30×30 was the product sweep's SMALL_TAP_TARGETS
+     P1 on every app surface. flex:none: the nowrap crumb row used to
+     SHRINK the fixed target back under 44 at phone widths. */
+  inline-size: var(--w-touch);
+  block-size: var(--w-touch);
+  flex: none;
   border-radius: var(--w-r-sm);
   color: var(--w-ink-2);
   transition: background-color var(--r404-t-fast) var(--w-ease-out), color var(--r404-t-fast) var(--w-ease-out);

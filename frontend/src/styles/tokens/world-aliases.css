@@ -84,7 +84,12 @@
   --primary-fg: var(--w-paper);
   --success: var(--w-ok);
   --success-soft: var(--w-ok-soft);
-  --success-ink: var(--w-ok);
+  /* the semantic text tier rides the AA twins (the tokens.css law: "light
+     uses the deeper shades so status text stays ≥4.5:1 on paper") — the
+     world re-key once pointed --success-ink at the SIGNAL green --w-ok
+     (3.78:1 on paper, the r404 product sweep's axe finding on
+     /institution); --w-ok-text is the same canon's text-safe twin. */
+  --success-ink: var(--w-ok-text);
   --warning: var(--w-amber-deep);
   --warning-soft: var(--w-amber-soft);
   --warning-ink: var(--w-amber-deep);

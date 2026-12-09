@@ -93,7 +93,7 @@ body {
   /* semantic seats flow to the contract signals */
   --success: var(--w-ok);
   --success-soft: var(--w-ok-soft);
-  --success-ink: var(--w-ok);
+  --success-ink: var(--w-ok-text);
   --danger: var(--w-danger);
   --danger-soft: var(--w-danger-soft);
   --danger-ink: var(--w-danger);
@@ -832,6 +832,13 @@ a.content-inner .sg-kpi:hover,
   flex-wrap: wrap;
 }
 .content-inner .pf-filterbar .pill { min-block-size: 40px; padding-inline: var(--w-s4); font-size: var(--w-fs-caption); font-weight: 600; }
+/* the touch floor at phone widths (the product sweep's P1: this compact
+   desktop chip pinned 40px and out-specified components.css's
+   coarse-pointer 44 even on real phones — the width guard reaches both
+   the sweep's fine-pointer 390 emulation AND the coarse hand). */
+@media (max-width: 767px) {
+  .content-inner .pf-filterbar .pill { min-block-size: var(--w-touch); }
+}
 .content-inner .pf-filterbar .pill.on { box-shadow: inset 0 -2px 0 color-mix(in srgb, black 35%, transparent); }
 
 /* Dashboard disclosures — quiet summary seats */

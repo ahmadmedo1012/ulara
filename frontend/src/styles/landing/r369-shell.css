@@ -88,9 +88,12 @@
   border-radius: var(--r-full);
   border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
   background: color-mix(in srgb, var(--gold) 12%, transparent);
-  /* 85% gold-ink toward the page ink: 5.29:1 on the chip's wash (plain
-     --gold-ink read 4.32:1, the sweep's axe finding on every student page) */
-  color: color-mix(in srgb, var(--gold-ink) 85%, var(--text));
+  /* 70% gold-ink toward the page ink: measured 6.4:1 on the chip's
+     light wash (the previous 85% mix printed #A15C12 at 4.17:1 — the
+     r404 product sweep's axe finding; the "5.29" claim in the old
+     comment was never true). Dark still passes (the mix rides --text,
+     which flips light). */
+  color: color-mix(in srgb, var(--gold-ink) 70%, var(--text));
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   text-decoration: none;

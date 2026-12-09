@@ -21,7 +21,7 @@ export default function AppFlowDemo() {
           <b className="w2-flow-name">أحمد الزاوي</b>
           <span className="w2-flow-sub">الفصل 2026S · كلية الهندسة</span>
           <div className="w2-flow-kpis">
-            <span><b>3٫42</b>المعدّل</span>
+            <span><b>3.42</b>المعدّل</span>
             <span><b>87٪</b>الحضور</span>
             <span><b>4</b>المقررات</span>
           </div>
