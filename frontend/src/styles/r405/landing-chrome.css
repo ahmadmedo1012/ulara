@@ -41,7 +41,9 @@
     background: var(--w-amber);
     transform: scaleX(0);
     transform-origin: inline-start;
-    transition: transform var(--life-dur-3, 240ms) var(--life-spring-snappy, cubic-bezier(0.2, 0.9, 0.25, 1.2));
+    /* the LIFE contract sheet always loads with the landing styles —
+     no raw fallback literals (the motion-token gate reads them) */
+  transition: transform var(--life-dur-3) var(--life-spring-snappy);
   }
   .w2-header-link:hover::after { transform: scaleX(0.5); }
   .w2-header-link:focus-visible::after { transform: scaleX(1); }
