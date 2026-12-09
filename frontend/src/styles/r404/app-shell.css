@@ -29,7 +29,6 @@
   --r404-dur-orbit: 26s;
   --r404-dur-bell: 620ms;
   --r404-dur-theme: 560ms;
-  --r404-dur-collapse: 420ms;
 }
 
 /* ── §1 · SIDEBAR GROUND — THE INK PANEL: the world's deep-ink board
@@ -41,7 +40,12 @@
   color: var(--w-paper);
   border-inline-end: 0;
   box-shadow: var(--w-shadow-2);
-  transition: inline-size var(--r404-dur-collapse) var(--life-spring-gentle);
+  /* the collapse re-seats INSTANTLY, by law (4-A11 P2-10 / the motion
+     gate: layout-property animation = reflow on interaction). The
+     retired inline-size ease also spilled the slab over the page for
+     its whole 420ms while the grid track had already moved — a snap
+     is honest, and the shell keeps its living motion on the
+     compositor (the orbiting medallion ring, the bell spring). */
 }
 /* the illustrated shapes: a peach sun high behind the brand, a sky
    arc low above the footer — pastel on ink, static, transparent to
@@ -116,7 +120,7 @@
   inset: -4px;
   border-radius: 50%;
   border: 2px dashed color-mix(in srgb, var(--w-amber) 75%, transparent);
-  animation: r404-medal-orbit var(--r404-dur-orbit) linear infinite;
+  animation: r404-medal-orbit var(--r404-dur-orbit) var(--ease-linear) infinite;
 }
 @keyframes r404-medal-orbit {
   to { transform: rotate(360deg); }
@@ -462,7 +466,7 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
 .has-shell .skeleton {
   border-radius: var(--w-r-sm);
   background: color-mix(in srgb, var(--w-ink) 7%, transparent);
-  animation: r404-skel-shimmer var(--life-shimmer) ease-in-out infinite;
+  animation: r404-skel-shimmer var(--life-shimmer) var(--w-ease-in-out) infinite;
 }
 .has-shell .page > *:nth-child(2) .skeleton { animation-delay: 80ms; }
 .has-shell .page > *:nth-child(3) .skeleton { animation-delay: 160ms; }
@@ -576,7 +580,7 @@ html[data-density='compact'] .has-shell .card {
 
 /* ── §13 · REDUCED MOTION — every move above has its still twin ──── */
 @media (prefers-reduced-motion: reduce) {
-  .has-shell > .sidebar { transition: none; }
+  /* (the sidebar seat is instant by law above — no transition to kill) */
   .search-dropdown,
   .search-row,
   .has-shell .sb-medal-ring,

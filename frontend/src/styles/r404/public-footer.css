@@ -10,6 +10,12 @@
    button and a static wordmark.
    ════════════════════════════════════════════════════════════════════ */
 
+.w2-footer.r4-footer {
+  /* duration rungs (the r394 token-routing law: raw time lives here
+     and only here) */
+  --r4-t-foot: 200ms;   /* the theme/top buttons' ink + edge settle */
+}
+
 /* ── 1 · the giant wordmark band ──────────────────────────────────── */
 .r4-footer-giant {
   position: relative;
@@ -86,7 +92,7 @@
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  transition: border-color 0.2s var(--w-ease-out), color 0.2s var(--w-ease-out);
+  transition: border-color var(--r4-t-foot) var(--w-ease-out), color var(--r4-t-foot) var(--w-ease-out);
 }
 .r4-footer-theme:hover,
 .r4-footer-top:hover {

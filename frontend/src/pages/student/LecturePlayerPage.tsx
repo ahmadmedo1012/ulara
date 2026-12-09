@@ -801,21 +801,24 @@ export default function LecturePlayerPage() {
                 blockSize: 'var(--sp-2)',
                 background: 'var(--surface-2)',
                 borderRadius: 'var(--r-sm)',
+                overflow: 'hidden',
               }}
             >
-              {/* The value anchors at inline-start (RTL-correct by
-                  construction — same anatomy as .progress-track); the
-                  one-second cadence rides a motion token. */}
+              {/* The fill anchors at inline-start (RTL-correct by
+                  construction — same anatomy as .progress-track), spans
+                  the FULL track and carries the value on scaleX —
+                  compositor-only per the vid-up-meter precedent; the
+                  spring lives in the .lecture-progress-fill class
+                  seat (app-learn.css), single-authored. */}
               <span
                 className="lecture-progress-fill"
                 style={{
                   position: 'absolute',
                   insetBlock: 0,
                   insetInlineStart: 0,
-                  inlineSize: `${watchPct}%`,
+                  inlineSize: '100%',
                   background: 'var(--accent)',
-                  borderRadius: 'var(--r-sm)',
-                  transition: 'inline-size var(--motion-duration-stat) var(--motion-ease-standard)',
+                  transform: `scaleX(${watchPct / 100})`,
                 }}
               />
               {data.checkpoints.map((c) => (

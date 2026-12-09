@@ -9,6 +9,14 @@
    moves nothing else. RM/coarse: no spotlight, no lift.
    ════════════════════════════════════════════════════════════════════ */
 
+.w2-pillars.r4-bento {
+  /* duration rungs (the r394 token-routing law: raw time lives here
+     and only here — the sheet's transition/animation values reference
+     these seats; the old raw 0.25s/0.3s literals are retired) */
+  --r4-t-tile: 250ms;    /* the hover lift + spotlight wash */
+  --r4-t-spot: 300ms;   /* the spotlight's opacity arrival */
+}
+
 .w2-pillars.r4-bento .r4-bento-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -35,8 +43,8 @@
   border-radius: var(--w-r-lg);
   box-shadow: var(--w-shadow-1);
   transition:
-    transform 0.25s var(--w-ease-out),
-    box-shadow 0.25s var(--w-ease-out);
+    transform var(--r4-t-tile) var(--w-ease-out),
+    box-shadow var(--r4-t-tile) var(--w-ease-out);
 }
 /* the cursor spotlight: one radial wash per tile, driven by --mx/--my */
 .r4-tile::after {
@@ -49,7 +57,7 @@
     transparent 72%
   );
   opacity: 0;
-  transition: opacity 0.3s var(--w-ease-out);
+  transition: opacity var(--r4-t-spot) var(--w-ease-out);
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {

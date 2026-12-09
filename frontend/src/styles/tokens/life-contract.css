@@ -20,7 +20,7 @@
   --life-magnet: 6px;            /* magnetic pull of primary CTAs, fine pointer only */
   /* ambient (always-on, slow, paused offscreen/hidden/reduced) */
   --life-ambient-drift: 14s;     /* slowest-to-fastest ambient loop band: 9s–26s */
-  --life-ambient-breathe: 7s;
+  --life-ambient-breathe: 9s;    /* the band's floor — the breathe rung itself must live inside the band it declares */
   --life-ambient-amplitude: 10px;
   --life-ambient-max-per-view: 2;  /* documentation token: at most two ambient animated groups per viewport */
   /* shimmer / skeleton */

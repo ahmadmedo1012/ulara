@@ -203,8 +203,11 @@ export function Sidebar() {
   // useLayoutEffect lands the attribute before the browser ever
   // paints the shell, so a returning user's persisted collapsed state
   // applies from pixel one — exactly like the pre-paint theme script.
-  // User-initiated toggles still animate (the .has-shell transition
-  // is the sanctioned structural-resize exception, 5-C1).
+  // The toggle re-seats the rail INSTANTLY: layout-property animation
+  // is banned by the motion gate (reflow on interaction), and the old
+  // 420ms inline-size ease spilled the slab over the already-moved
+  // grid track. The shell's living motion stays compositor-only
+  // (medallion orbit, bell spring, pill seats).
   useLayoutEffect(() => {
     const root = document.documentElement;
     if (sidebarCollapsed) root.setAttribute('data-sidebar-collapsed', '');

@@ -86,7 +86,7 @@ export default function MotionShowcase() {
           <span className="w2-motion-arc" data-life="drift" />
         </div>
         <p className="w2-motion-spec">
-          الحلقة المحيطة هنا ساكنة: <code dir="ltr">--life-ambient-breathe (7s)</code> و
+          الحلقة المحيطة هنا ساكنة: <code dir="ltr">--life-ambient-breathe (9s)</code> و
           <code dir="ltr">--life-ambient-drift (14s)</code> نطاق متحرك محفوظ للهيرو ولوحة الدخول
           فقط — حماية لميزانية الحركة المحيطة (حلقتان لكل شاشة).
         </p>

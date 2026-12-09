@@ -1685,12 +1685,11 @@
   /* (4-A11 P2-10 shotgun fix, then 23-b retired this mirror: the
      canonical .progress-fill now transitions transform: scaleX() at
      its definition site (components.css — the value is set inline by
-     the ProgressBar primitive), and .lecture-progress-fill owns its
-     authored inline-size transition in student.css, which this
-     overrides-layer width mirror used to clobber (the lecture fill
-     silently never animated). No fill timing is mirrored here any
-     more; the remaining width/inline-size fill debt lives at its
-     definition sites with the gate's debt entries.) */
+     the ProgressBar primitive), and .lecture-progress-fill was since
+     converted to the same composited scaleX seat in r404 app-learn
+     (its width-ease predecessor animated a layout property and
+     carried two competing transition authors). No fill timing is
+     mirrored here any more.) */
 
 
   /* ╔═══════════════════════════════════════════════════════════════╗

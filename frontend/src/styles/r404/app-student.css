@@ -133,7 +133,7 @@
 /* the current station's amber halo — the one pulse on the map */
 .r404-map-station[data-current='true'] > svg,
 .r404-map-station[data-current='true'] > .level-badge {
-  animation: r404-current-glow var(--life-ambient-breathe, 7s) ease-in-out infinite;
+  animation: r404-current-glow var(--life-ambient-breathe) var(--w-ease-in-out) infinite;
 }
 @keyframes r404-current-glow {
   0%, 100% { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--w-amber) 40%, transparent)); }

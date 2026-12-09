@@ -99,10 +99,18 @@
 /* ── §4 · THE PLAYER — progress on the LIFE register ──────────────── */
 /* the watch bar's fill rides a spring when it moves; the marks sit
    above it; the % value counts up (the page's own CountIn already
-   carries the number — this seats the bar). */
+   carries the number — this seats the bar). The fill is COMPOSITED
+   (the vid-up-meter precedent): a full-width seat, the value rides
+   scaleX — no reflow per timeupdate. The retired inline-size ease
+   was double-authored too (the element's inline
+   var(--motion-duration-stat) seat silently overrode this class
+   spring) and animated a layout property (4-A11 P2-10). The track
+   clips the fill (overflow hidden, set on the seat above). */
 .lecture-progress-fill {
-  transition: inline-size var(--life-spring-gentle-dur) var(--life-spring-gentle);
+  transform-origin: left center;
+  transition: transform var(--life-spring-gentle-dur) var(--life-spring-gentle);
 }
+[dir='rtl'] .lecture-progress-fill { transform-origin: right center; }
 .lecture-progress-mark {
   transition: transform var(--r404-t-tick) var(--life-spring-snappy),
     background-color var(--r404-t-tick) var(--w-ease-out),
