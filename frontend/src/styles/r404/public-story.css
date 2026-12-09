@@ -1,0 +1,451 @@
+/* ════════════════════════════════════════════════════════════════════
+   r404 W2 — pinned storytelling «من الفوضى إلى الوضوح» (Journey.tsx).
+   OWNED BY: sections/Journey.tsx (imported from the component module —
+   never from main.tsx). Extends the world sheet; every override is
+   scoped under .w2-journey.r4-story so no other surface moves.
+
+   The scrub: one pin-aware progress var --p (0..1, written once per
+   scroll frame by Journey.tsx) drives the clutter→clean relaxation
+   through CSS calc. transform/opacity only. No-JS, reduced motion,
+   and short tracks (phones) never write --p, so everything defaults
+   to 1 — the finished still composition.
+   ════════════════════════════════════════════════════════════════════ */
+
+.w2-journey.r4-story {
+  --story-top: clamp(64px, 8vh, 92px);
+  overflow: clip;
+}
+
+/* ── 1 · role tabs: sticky pills that ride the pin ────────────────── */
+.w2-story-tabs {
+  position: sticky;
+  top: var(--story-top);
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  gap: var(--w-s2);
+  inline-size: fit-content;
+  margin-inline: auto;
+  margin-block-end: var(--w-s5);
+  padding: 6px;
+  background: color-mix(in srgb, var(--w-surface) 86%, transparent);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-pill);
+  box-shadow: var(--w-shadow-2);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+}
+.w2-story-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--w-touch);
+  padding-inline: var(--w-s4);
+  border: 0;
+  border-radius: var(--w-r-pill);
+  background: transparent;
+  color: var(--w2-ink-2, var(--w-ink));
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.w2-story-tab[data-on] {
+  background: var(--w-amber);
+  color: var(--w-ink-on-amber, var(--w-ink));
+}
+.w2-story-tab-ico {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--w-shape-peach);
+}
+.w2-story-tab-ico[data-role='teacher'] { background: var(--w-shape-sky); border-radius: 3px; }
+.w2-story-tab-ico[data-role='admin']   { background: var(--w-shape-lilac); border-radius: 3px; }
+.w2-story-tab[data-on] .w2-story-tab-ico { background: var(--w-ink-on-amber, var(--w-ink)); }
+
+/* ── 2 · the pin: a 220vh track whose inner scene holds still ─────── */
+.w2-story-track {
+  min-block-size: 230vh;
+}
+.w2-story-pin {
+  position: sticky;
+  top: calc(var(--story-top) + 58px);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--w-s6);
+  align-items: center;
+  min-block-size: calc(100svh - var(--story-top) - 118px);
+}
+
+/* ── 3 · the copy column ──────────────────────────────────────────── */
+.w2-story-kicker {
+  margin: 0 0 var(--w-s2);
+  color: var(--w-amber-text);
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+}
+.w2-story-title {
+  margin: 0 0 var(--w-s3);
+  font-family: var(--font-display, inherit);
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1.35;
+  color: var(--w-ink);
+  text-wrap: balance;
+}
+.w2-story-body {
+  margin: 0 0 var(--w-s4);
+  font-size: var(--w-fs-body);
+  line-height: 1.9;
+  color: var(--w2-ink-2, var(--w-ink));
+  text-wrap: pretty;
+}
+.w2-story-points {
+  display: grid;
+  gap: var(--w-s2);
+  margin: 0 0 var(--w-s5);
+  padding: 0;
+  list-style: none;
+}
+.w2-story-points li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 1rem;
+  color: var(--w-ink);
+}
+.w2-story-pt-dot {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--w-amber);
+  translate: 0 -2px;
+}
+/* the register door keeps its natural width — never a full-column bar */
+.w2-journey.r4-story .w2-journey-cta { display: flex; }
+.w2-journey.r4-story .w2-journey-cta .w2-btn {
+  inline-size: fit-content;
+  min-inline-size: 230px;
+}
+
+/* ── 4 · the stage: clutter relaxes, skin takes over ─────────────── */
+.w2-story-stage-wrap {
+  position: relative;
+}
+.w2-story-halo {
+  position: absolute;
+  z-index: 0;
+  inline-size: 46%;
+  aspect-ratio: 1;
+  border-radius: 58% 42% 55% 45% / 48% 55% 45% 52%;
+  filter: blur(2px);
+  opacity: 0.55;
+}
+.w2-story-halo[data-tone='peach'] {
+  background: var(--w-shape-peach);
+  inset-block-start: -5%;
+  inset-inline-start: -7%;
+}
+.w2-story-halo[data-tone='sky'] {
+  background: var(--w-shape-sky);
+  inset-block-end: -6%;
+  inset-inline-end: -5%;
+}
+:root[data-theme='dark'] .w2-story-halo { opacity: 0.4; }
+.w2-story-stage {
+  position: relative;
+  z-index: 1;
+  block-size: clamp(440px, 56vh, 600px);
+  border-radius: var(--w-r-xl);
+  background: var(--w-surface);
+  border: 1px solid color-mix(in srgb, var(--w-ink) 16%, var(--w-line));
+  box-shadow: var(--w-shadow-3);
+  view-transition-name: w2-story-stage;
+}
+.w2-story-clutter {
+  position: absolute;
+  inset: 10px;
+  z-index: 0;
+  pointer-events: none;
+}
+.w2-story-dots,
+.w2-story-stack {
+  position: absolute;
+  opacity: calc(0.55 * (1 - var(--p, 1)));
+}
+.w2-story-dots { inset-block-start: 12%; inset-inline-start: 6%; }
+.w2-story-stack { inset-block-end: 10%; inset-inline-end: 8%; }
+.w2-story-mess {
+  position: absolute;
+  max-inline-size: 60%;
+  padding: 9px 14px;
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-2);
+  color: var(--w2-ink-2, var(--w-ink));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  opacity: calc(0.96 * (1 - var(--p, 1)));
+  transform: rotate(calc(var(--tilt, 5deg) * (1 - var(--p, 1))))
+             translateY(calc(var(--dy, 24px) * (1 - var(--p, 1))));
+}
+.w2-story-mess[data-m='0'] { inset-block-start: 8%;  inset-inline-start: 6%;  --tilt: -7deg; --dy: 30px; }
+.w2-story-mess[data-m='1'] { inset-block-start: 18%; inset-inline-end: 5%;   --tilt: 5deg;  --dy: 44px; }
+.w2-story-mess[data-m='2'] { inset-block-end: 26%;   inset-inline-start: 12%; --tilt: 4deg; --dy: 22px; }
+.w2-story-mess[data-m='3'] { inset-block-end: 9%;   inset-inline-end: 13%;  --tilt: -5deg; --dy: 36px; }
+.w2-story-flag {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: 14px;
+  inset-inline-end: 14px;
+  padding: 2px var(--w-s2);
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2, var(--w-amber-soft));
+  color: var(--w2-ink-2, var(--w-ink));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.w2-story-skin {
+  position: relative;
+  z-index: 1;
+  block-size: 100%;
+  opacity: calc(0.16 + 0.84 * var(--p, 1));
+  transform: translateY(calc(16px * (1 - var(--p, 1))))
+             scale(calc(0.96 + 0.04 * var(--p, 1)));
+}
+/* before the scrub begins the skin is hidden outright (visibility, not
+   just opacity) — no ghost-faint text for readers or the contrast
+   auditor; no-JS visitors (no data-p attr) always see it */
+.w2-story-stage[data-p='rest'] .w2-story-skin { visibility: hidden; }
+/* the dark stage bathes in the canon's warm amber wash — the same
+   «calm product» light the hero rides; visibly its own surface */
+:root[data-theme='dark'] .w2-story-stage {
+  background: color-mix(in srgb, var(--w-amber-soft) 30%, var(--w-surface));
+}
+
+/* ── 5 · the skins: window chrome + honest fixture content ───────── */
+.w2-skin {
+  display: grid;
+  gap: var(--w-s4);
+  align-content: center;
+  block-size: 100%;
+  padding: var(--w-s5);
+}
+.w2-skin-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-block-end: var(--w-s2);
+  border-block-end: 1px solid var(--w-line);
+}
+.w2-skin-bar i {
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--w-shape-peach);
+}
+.w2-skin-bar i:nth-child(2) { background: var(--w-shape-sky); }
+.w2-skin-bar i:nth-child(3) { background: var(--w-shape-lilac); }
+.w2-skin-bar span {
+  margin-inline-start: auto;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--w2-ink-3, var(--w-ink));
+}
+.w2-skin-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--w-s4);
+  align-items: center;
+}
+.w2-skin-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 104px;
+}
+.w2-skin-ring svg { inline-size: 104px; block-size: 104px; }
+.w2-skin-ring-track { fill: none; stroke: var(--w-amber-soft); stroke-width: 7; }
+.w2-skin-ring-val {
+  fill: none;
+  stroke: var(--w-amber);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.w2-skin-ring-pct {
+  position: absolute;
+  font-family: var(--font-mono, inherit);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.125rem;
+  color: var(--w-ink);
+}
+.w2-skin-ring-cap {
+  position: absolute;
+  inset-block-end: -4px;
+  font-size: 0.6875rem;
+  color: var(--w2-ink-3, var(--w-ink));
+  white-space: nowrap;
+}
+.w2-skin-lects {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.w2-skin-lects li {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding-block: 3px;
+  font-size: 0.9375rem;
+  color: var(--w2-ink-2, var(--w-ink));
+}
+.w2-skin-dot {
+  flex: none;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--w-line);
+  background: transparent;
+  translate: 0 -1px;
+}
+.w2-skin-lects li[data-done] .w2-skin-dot { background: var(--w-ok); border-color: var(--w-ok); }
+.w2-skin-lects li[data-current] { color: var(--w-ink); font-weight: 700; }
+.w2-skin-lects li[data-current] .w2-skin-dot { border-color: var(--w-amber); box-shadow: 0 0 0 3px var(--w-amber-soft); }
+.w2-skin-lects li[data-current] .w2-skin-lect-t::after {
+  content: 'محاضرتك الآن';
+  margin-inline-start: 8px;
+  padding: 1px var(--w-s2);
+  border-radius: var(--w-r-pill);
+  background: var(--w-amber-soft);
+  color: var(--w-amber-text);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+.w2-skin-min {
+  margin-inline-start: auto;
+  font-family: var(--font-mono, inherit);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  color: var(--w2-ink-3, var(--w-ink));
+  white-space: nowrap;
+}
+.w2-skin-chips { display: flex; flex-wrap: wrap; gap: var(--w-s2); }
+.w2-skin-chip {
+  padding: 3px var(--w-s3);
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2, var(--w-amber-soft));
+  color: var(--w2-ink-2, var(--w-ink));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.w2-skin-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.w2-skin-rows li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: baseline;
+  gap: var(--w-s3);
+  padding-block: 13px;
+  border-block-end: 1px dashed var(--w-line);
+  font-size: 0.9375rem;
+}
+.w2-skin-rows b { color: var(--w-ink); font-weight: 700; }
+.w2-skin-id {
+  font-family: var(--font-mono, inherit);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  color: var(--w2-ink-3, var(--w-ink));
+}
+.w2-skin-grade {
+  font-family: var(--font-mono, inherit);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--w-ink);
+}
+.w2-skin-state {
+  padding: 1px var(--w-s2);
+  border-radius: var(--w-r-pill);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  background: var(--w2-ground-2, var(--w-amber-soft));
+  color: var(--w2-ink-2, var(--w-ink));
+}
+.w2-skin-rows li[data-status='published'] .w2-skin-state {
+  background: color-mix(in srgb, var(--w-ok) 14%, var(--w-surface));
+  color: var(--w-ok-text, var(--w-ok));
+}
+.w2-skin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--w-s2);
+}
+.w2-skin-stat {
+  display: grid;
+  gap: 2px;
+  padding: var(--w-s2);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md);
+  background: var(--w2-ground, var(--w-paper));
+  text-align: center;
+}
+.w2-skin-stat b {
+  font-family: var(--font-mono, inherit);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.4375rem;
+  color: var(--w-ink);
+}
+.w2-skin-stat span { font-size: 0.75rem; color: var(--w2-ink-3, var(--w-ink)); }
+.w2-skin-bars {
+  display: grid;
+  gap: 8px;
+}
+.w2-skin-bars i {
+  display: block;
+  block-size: 10px;
+  border-radius: var(--w-r-pill);
+  background: var(--w-shape-sky);
+}
+.w2-skin-bars i[data-tone='ok'] { background: var(--w-ok); }
+.w2-skin-bars i + i { opacity: 0.75; }
+
+/* ── 6 · tablet & phone: the scene rests in its clean end state ──── */
+@media (max-width: 960px) {
+  .w2-story-track { min-block-size: auto; }
+  .w2-story-pin {
+    position: static;
+    grid-template-columns: 1fr;
+    min-block-size: 0;
+    gap: var(--w-s5);
+  }
+  .w2-story-stage { min-block-size: 0; block-size: auto; }
+  .w2-story-mess { max-inline-size: 70%; }
+}
+@media (max-width: 560px) {
+  .w2-story-tabs {
+    position: static;
+    inline-size: auto;
+    margin-inline: var(--w-s3);
+  }
+  .w2-story-tab { padding-inline: var(--w-s3); font-size: 0.9375rem; }
+  .w2-skin-grid { grid-template-columns: 1fr; justify-items: center; }
+  .w2-skin-stats { grid-template-columns: repeat(2, 1fr); }
+  .w2-skin-rows li { grid-template-columns: 1fr auto; }
+  .w2-skin-rows .w2-skin-id { display: none; }
+  .w2-skin-rows .w2-skin-state { grid-column: 1; justify-self: start; }
+}
+
+/* ── 7 · reduced motion: the finished still composition, always ──── */
+@media (prefers-reduced-motion: reduce) {
+  .w2-story-mess { opacity: 0; }
+  .w2-story-dots, .w2-story-stack { opacity: 0; }
+  .w2-story-skin { opacity: 1; transform: none; }
+}

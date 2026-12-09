@@ -27,6 +27,9 @@ const ONLY = arg('only', '').split(',').filter(Boolean);
 const FULL = has('full');
 const RM = has('rm');
 const SETTLE = has('settle'); /* wait for the entrance choreography to finish before capture */
+const AT = arg('at', ''); /* scroll to this selector before capture (band-level deltas) */
+const MID = has('mid'); /* tall pinned tracks: park at mid-travel (the relaxing state) */
+const END = has('end'); /* tall pinned tracks: park at end-travel (the clean still state) */
 
 /* name → route (public face of the product) */
 const ROUTES = {
@@ -81,6 +84,25 @@ async function shoot(page, name, route, w, h, theme) {
       )
       .catch(() => {});
     await page.waitForTimeout(140);
+  }
+  if (AT) {
+    /* band-level capture: bring the selector's band into the viewport.
+       --mid parks at half the pin travel (the scrub's relaxing state);
+       --end parks at full travel (the clean, finished still state —
+       the same frame a reduced-motion visitor sees); otherwise the
+       band top anchors near the top. */
+    await page.evaluate(
+      ({ sel, mid, end }) => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        const travel = el.getBoundingClientRect().height - window.innerHeight;
+        const y = end && travel > 60 ? top + travel : mid && travel > 60 ? top + travel / 2 : Math.max(0, top - 90);
+        window.scrollTo(0, y);
+      },
+      { sel: AT, mid: MID, end: END },
+    );
+    await page.waitForTimeout(380); /* sticky pin + one scrub frame settle */
   }
   const file = path.join(OUT, `${name}-${w}x${h}-${theme}.png`);
   await page.screenshot({ path: file, fullPage: FULL });

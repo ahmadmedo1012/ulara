@@ -200,29 +200,29 @@ export default function Hero() {
           </svg>
           <div className="r4-card-body">
             <b>مسار الإتقان</b>
-            <span>المحطة ١٢ من ٢٠ محطة · <bdi>٦٠٪</bdi></span>
+            <span>المحطة 12 من 20 محطة · <bdi>60٪</bdi></span>
           </div>
         </div>
         <div className="r4-card r4-card--lecture" data-float="b">
           <span className="r4-card-ico" data-tone="sky" aria-hidden="true" />
           <div className="r4-card-body">
             <b>التحليل الرياضي</b>
-            <span>محاضرة اليوم · <bdi>١٠:٣٠</bdi></span>
+            <span>محاضرة اليوم · <bdi>10:30</bdi></span>
             <i className="r4-card-bar" aria-hidden="true"><i style={{ inlineSize: '64%' }} /></i>
           </div>
         </div>
         <div className="r4-card r4-card--sched" data-float="c">
           <div className="r4-card-body">
             <b>جدول اليوم</b>
-            <span className="r4-chip">الإحصاء · <bdi>١٢:٠٠</bdi></span>
-            <span className="r4-chip">مختبر العلوم · <bdi>١٤:٣٠</bdi></span>
+            <span className="r4-chip">الإحصاء · <bdi>12:00</bdi></span>
+            <span className="r4-chip">مختبر العلوم · <bdi>14:30</bdi></span>
           </div>
         </div>
         <div className="r4-card r4-card--notif" data-float="d">
           <span className="r4-card-dot" aria-hidden="true" />
           <div className="r4-card-body">
             <b>صدرت نتيجة الاختبار</b>
-            <span>التحليل الرياضي · <bdi>١٨/٢٠</bdi></span>
+            <span>التحليل الرياضي · <bdi>18/20</bdi></span>
           </div>
         </div>
         <span className="r4-demo-chip">نموذج توضيحي</span>
