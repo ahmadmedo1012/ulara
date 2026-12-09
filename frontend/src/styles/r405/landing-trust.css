@@ -44,3 +44,9 @@
   box-shadow: var(--w-shadow-1);
   border-color: var(--w-line);
 }
+
+/* r405 W6 (2x crop pass): the open/close glyph was optically heavier
+   than its question weight — one step down */
+.w2-faq .w2-faq-icon {
+  font-size: 1.05rem;
+}

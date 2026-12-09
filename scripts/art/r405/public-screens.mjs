@@ -16,7 +16,7 @@ export const SECTIONS = [
   { id: 'institutions', sel: '#institutions' },
   { id: 'principles', sel: '.w2-principles-list', selM: '.w2-principles-list' },
   { id: 'faq', sel: '.w2-faq-list', selM: '.w2-faq-list' },
-  { id: 'footer', sel: '.w2-footer-cta', selM: '.w2-footer-cta' },
+  { id: 'footer', sel: '.w2-footer', selM: '.w2-footer' },
 ]
 
 export const VIEWPORTS = [

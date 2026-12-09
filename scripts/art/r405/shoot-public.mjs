@@ -117,7 +117,9 @@ try {
               if (travel > 60) window.scrollBy(0, travel * step.scroll);
             }
           }, { sel: s.sel, selM: s.selM, scroll: s.scroll });
-          await page.waitForTimeout(650);
+          /* 850ms: the reveal springs are ~500-700ms; a 650ms settle caught
+             mid-flight frames and made the delta gate noisy */
+          await page.waitForTimeout(850);
           await page.screenshot({
             path: path.join(out, `${s.id}.${vp.name}.${theme}.png`),
             animations: 'disabled', timeout: 15000,
