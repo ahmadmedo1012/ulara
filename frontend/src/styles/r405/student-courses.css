@@ -1,0 +1,34 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA r405 — the courses family's own sheet (ember-student · W2).
+   Scope: /student/courses, /student/catalog, /student/courses/:id,
+   /student/lectures/:id — imported by the family's pages.
+
+   1 · The LECTURE shared-element pair's pacing (the vt-course twin —
+       the helper arms `vt-lecture` on <html> for the transition's
+       lifetime; the root re-arm + the LIFE-contract duration mirror
+       styles/student/course-vt.css exactly, scoped to this class).
+   2 · The catalogue's searching register: the result-count flag.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* 1 · The lecture shared-element transition (see header). */
+html.vt-lecture[data-w-route='vt'] {
+  view-transition-name: root;
+}
+html.vt-lecture::view-transition-group(*) {
+  animation-duration: var(--life-shared-dur);
+}
+
+@layer pages {
+
+  /* 2 · The catalogue's searching register — the count flag sits
+     beside the summary line (the flat hairline flag grammar; the
+     count is the SERVER's meta.total for the query, never the
+     loaded page's length). */
+  .catalog-search-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    flex-wrap: wrap;
+  }
+  .catalog-search-summary .sg-flag { flex: none; }
+}

@@ -15,7 +15,7 @@ import { PageFrame } from '../../components/patterns';
  * Latin mono caption + the aside count slot). The player ENGINE is
  * untouched — only the seating around it. */
 import { SheetSection } from '../../components/patterns';
-import { BarCount, EmptyCell, CourseBar, CompletionTick } from '../../components/student';
+import { BarCount, EmptyCell, CourseBar, CompletionTick, useLectureVtTitle } from '../../components/student';
 import { Icon } from '../../components/Icon';
 import { Modal } from '../../components/overlays/Modal';
 import { VideoPlayerChrome } from '../../components/player/VideoPlayerChrome';
@@ -160,6 +160,11 @@ function LectureSkeleton() {
 export default function LecturePlayerPage() {
   const { lectureId } = useParams<{ lectureId: string }>();
   const { data, isPending, isError, error, refetch } = useLecture(lectureId);
+
+  /* r405 W2 — the destination side of the lecture shared-element pair:
+     the band's h1 answers the curriculum row's tagged title (the pair
+     is symmetric — back navigations morph home too). */
+  const vtTitleRef = useLectureVtTitle(data?.id ?? undefined);
   // r183-B6 (A4 P3-4): the tab names the LECTURE, not «مشغّل المحاضرة».
   useEntityPageTitle(data?.title ?? null);
   /* r365 (4-a · §6.5): the player's own narrow band — the panel re-flows
@@ -735,11 +740,15 @@ export default function LecturePlayerPage() {
               secondary runs re-derived from the band's own ink ramp
               (.r305s-band-secondary + the family-sheet override). */}
           <div
+            ref={vtTitleRef}
             className="lecture-meta r305s-band r305s-band--deep r305c-now"
             /* r365 (4-a): the band's vertical rhythm rides the shared
              * flex column (the .lecture-meta layout rules are
              * comment-only on this tree); the pinned band classes
-             * (R305 re-pin) are untouched. */
+             * (R305 re-pin) are untouched.
+             * r405 W2: the ref is the lecture VT title hook's query
+             * root (it tags the h1 below — display stays exactly the
+             * flex band it always was). */
             style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}
           >
             <div className="lecture-meta-badges flex flex-wrap items-center gap-2">

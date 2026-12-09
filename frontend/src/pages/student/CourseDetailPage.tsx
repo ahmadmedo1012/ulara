@@ -20,7 +20,7 @@ import {
 } from '../../components/patterns';
 import {
   BarCount, CourseBar, StatusChip, EmptyCell, dueChip, dueDays,
-  useCourseVtTitle,
+  useCourseVtTitle, LectureVtLink, lectureVtName,
 } from '../../components/student';
 import { useReducedMotion } from '../../components/motion';
 import { Icon } from '../../components/Icon';
@@ -223,17 +223,24 @@ export default function CourseDetailPage() {
     {
       key: 'lecture',
       label: 'المحاضرة',
-      render: (lec) => (
-        <span className="sg-cell-stack">
-          <Link className="sg-cell-title" to={`/student/lectures/${lec.id}`}>
-            {/* world layer — the padded [0N] mono register retires for the
-               ONE numeral formatter (formatInt). «المحاضرة N —» rides ONE
-               unbroken run (no-break spaces; the link's own text stays
-               flat): line breaks land inside the lecture title, never
-               between the ordinal, the dash, or the title's first word. */}
-            المحاضرة{'\u00A0'}<bdi>{formatInt(lec.ordinal)}</bdi>{'\u00A0—\u00A0'}
-            {lec.title}
-          </Link>
+      render: (lec) => {
+        /* r405 W2 — the lecture title rides the LECTURE shared-element
+         * pair — the player band's h1 answers the same name, so the row
+         * morphs into the player title (and back). The ONE exception:
+         * the next-lecture row cedes its name to the continue strip's
+         * CTA (two live elements can never share one name — the UA
+         * aborts the whole transition on a duplicate). */
+        const vtName = data.lectures.indexOf(lec) === nextLecIdx
+          ? undefined
+          : lectureVtName(lec.id);
+        return (
+          <span className="sg-cell-stack">
+            <LectureVtLink className="sg-cell-title" to={`/student/lectures/${lec.id}`}>
+              <span style={vtName ? { viewTransitionName: vtName } : undefined}>
+                المحاضرة{'\u00A0'}<bdi>{formatInt(lec.ordinal)}</bdi>{'\u00A0—\u00A0'}
+                {lec.title}
+              </span>
+            </LectureVtLink>
           <span className="sg-cell-sub">
             <bdi dir="ltr">{fmtDuration(lec.durationSec)}</bdi>
             {' · '}
@@ -242,7 +249,8 @@ export default function CourseDetailPage() {
             {countAr(lec._count.checkpoints, ['نقطة تفاعل واحدة', 'نقطتا تفاعل', 'نقاط تفاعل', 'نقطة تفاعل'])}
           </span>
         </span>
-      ),
+        );
+      },
     },
     {
       key: 'progress',
@@ -387,14 +395,18 @@ export default function CourseDetailPage() {
             CTA). */}
         {nextLec ? (
           <div className="course-continue-next flex flex-col items-start gap-1">
-            <Link to={`/student/lectures/${nextLec.id}`} className="btn primary" title={nextLec.title}>
+            {/* r405 W2: the ONE primary CTA rides the lecture shared-element
+                pair — the strip's destination is the player band. */}
+            <LectureVtLink to={`/student/lectures/${nextLec.id}`} className="btn primary" title={nextLec.title}>
               <Icon icon={Play} size={16} />
-              التالي: المحاضرة <bdi>{nextLec.ordinal}</bdi>
+              <span style={{ viewTransitionName: lectureVtName(nextLec.id) }}>
+                التالي: المحاضرة <bdi>{nextLec.ordinal}</bdi>
+              </span>
               {/* world layer — the trailing chevron retires: the play glyph
                   + the verb carry the affordance (one directional glyph per
                   control; the round-2 reviewer census read the pair as
                   competing signals). */}
-            </Link>
+            </LectureVtLink>
             <div
               className="course-hero-progress-note text-sm text-muted"
               style={nextPending > 0

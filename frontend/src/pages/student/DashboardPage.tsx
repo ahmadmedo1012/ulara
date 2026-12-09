@@ -27,7 +27,7 @@ import { useLifeReveal } from '../../components/student/useLifeReveal';
 import { useFlipList } from '../../lib/life/flip';
 /* r403 (B2 · lane B): the course → course-detail shared element —
    the VT-armed navigation for the «مقرّراتك» rows + its scoped VT CSS. */
-import { courseVtName, useCourseVtNavigate } from '../../components/student';
+import { courseVtName, useCourseVtNavigate, LectureVtLink, lectureVtName } from '../../components/student';
 import '../../styles/student/course-vt.css';
 import { Num } from '../../components/primitives/Num';
 import { Icon } from '../../components/Icon';
@@ -292,6 +292,8 @@ type ResumeFocus =
      * SegmentedProgress (the course-completion instrument row). */
     offeringId: string;
     to: string;
+    /* r405 W2 — the lecture's own id (the VT pair's name key). */
+    lectureId: string;
   }
   | {
     kind: 'track';
@@ -316,6 +318,9 @@ function resumeFocus(
       lectureTitle: r.lecture.title,
       ordinal: r.lecture.ordinal,
       durationSec: r.lecture.durationSec,
+    /* r405 W2 — the raw lecture id, so the hero's CTA can pair the
+     * lecture shared-element name with the player's h1. */
+    lectureId: r.lecture.id,
       offeringId: r.lecture.offeringId,
       to: `/student/lectures/${r.lecture.id}`,
     };
@@ -384,7 +389,9 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
             <span className="dash-resume-eyebrow r305s-eyebrow">{focus.continuing ? 'تابع' : 'الخطوة التالية'}</span>
             <span className="dash-resume-course-name">{focus.courseName}</span>
             <span className="dash-resume-lecture">
-              المحاضرة <bdi>{formatInt(focus.ordinal)}</bdi> · {focus.lectureTitle}
+              <span style={{ viewTransitionName: lectureVtName(focus.lectureId) }}>
+                المحاضرة <bdi>{formatInt(focus.ordinal)}</bdi> · {focus.lectureTitle}
+              </span>
             </span>
             {/* P2.5 — the lecture's watched share as the drafting ruler
                 (ink fill + the orange end-tick at the reading). The
@@ -429,10 +436,13 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
             ) : null}
           </div>
           <div className="dash-resume-cta stu-hero-side">
-            <Link to={focus.to} className="btn accent lg">
+            {/* r405 W2: the hero's ONE primary action rides the lecture
+                shared-element pair — the band's lecture line morphs into
+                the player's title. */}
+            <LectureVtLink to={focus.to} className="btn accent lg">
               <Icon icon={Play} size={16} />
               {focus.continuing ? 'متابعة' : 'ابدأ المشاهدة'}
-            </Link>
+            </LectureVtLink>
             <span className="dash-resume-side-note r305s-meta-row">
               <bdi className="font-mono">{focus.courseCode}</bdi>
               <span className="r305s-meta-sep" aria-hidden="true" />
