@@ -29,6 +29,10 @@
   --r404-dur-orbit: 26s;
   --r404-dur-bell: 620ms;
   --r404-dur-theme: 560ms;
+  /* the brand mark rides above its orbiting ring — one local seat
+     (the -1 decorative ground above uses the global --z-behind rung,
+     documented exactly for it). */
+  --r404-z-mark: 1;
 }
 
 /* ── §1 · SIDEBAR GROUND — THE INK PANEL: the world's deep-ink board
@@ -56,7 +60,7 @@
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  z-index: -1;
+  z-index: var(--z-behind);
 }
 .has-shell .sidebar-nav::before {
   inline-size: 240px;
@@ -127,7 +131,7 @@
 }
 .has-shell .sidebar-brand-mark > svg {
   position: relative;
-  z-index: 1;
+  z-index: var(--r404-z-mark);
 }
 .has-shell .sidebar-brand-name {
   font-family: var(--font-monumental);
@@ -590,7 +594,12 @@ html[data-density='compact'] .has-shell .card {
   .has-shell .skeleton,
   .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-icon,
   .has-shell .bottom-nav-item.active .bottom-nav-icon {
-    animation: none !important;
+    /* plain `none` suffices: this sheet is unlayered and the block
+       sits later in source than every animation it kills (cascade
+       wins without !important), and base.css's global RM belt
+       (0.01ms/iteration-1 !important on *) is the real guarantee —
+       the ratchet holds at 140. */
+    animation: none;
   }
   .has-shell .sb-pill,
   .has-shell .r404-dock-pill { transition: none; }

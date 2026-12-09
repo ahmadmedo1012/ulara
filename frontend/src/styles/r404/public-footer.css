@@ -14,6 +14,10 @@
   /* duration rungs (the r394 token-routing law: raw time lives here
      and only here) */
   --r4-t-foot: 200ms;   /* the theme/top buttons' ink + edge settle */
+  /* the band's stacking ladder: halos behind, the giant word front —
+     local composite order, declared once. */
+  --r4-z-halo: 0;
+  --r4-z-word: 1;
 }
 
 /* ── 1 · the giant wordmark band ──────────────────────────────────── */
@@ -28,7 +32,7 @@
 /* ambient washes: the world's shapes haloing the mark (like the story stage) */
 .r4-footer-halo {
   position: absolute;
-  z-index: 0;
+  z-index: var(--r4-z-halo);
   inline-size: 46%;
   aspect-ratio: 1;
   border-radius: 58% 42% 55% 45% / 48% 55% 45% 52%;
@@ -48,7 +52,7 @@
 :root[data-theme='dark'] .r4-footer-halo { opacity: 0.32; }
 .r4-footer-giant-word {
   position: relative;
-  z-index: 1;
+  z-index: var(--r4-z-word);
   display: inline-block;
   font-family: var(--font-monumental, var(--font-display, inherit));
   font-weight: 400;

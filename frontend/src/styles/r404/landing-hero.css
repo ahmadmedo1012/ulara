@@ -33,19 +33,27 @@
   --r4-float-b-delay: -1.4s;
   --r4-float-c-delay: -3.1s;
   --r4-float-d-delay: -2.2s;
+  /* the section's own stacking ladder — the band's local composite
+     order (sky → floats → copy), isolated inside the hero section; the
+     global r369 ladder governs interruption order only, so these
+     seats live here, declared once (the z-ratchet law: no raw
+     z-index literal in a consumer line). */
+  --r4-z-sky: 0;
+  --r4-z-cards: 1;
+  --r4-z-front: 2;
 }
 
 .w2-hero.r4-hero .w2-hero-inner,
 .w2-hero.r4-hero .w2-hero-more {
   position: relative;
-  z-index: 2;
+  z-index: var(--r4-z-front);
 }
 
 /* ── 2 · the sky: three parallax depths ──────────────────────────── */
 .r4-sky {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: var(--r4-z-sky);
   pointer-events: none;
 }
 .r4-sky-svg {
@@ -79,7 +87,7 @@
 .r4-cards {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: var(--r4-z-cards);
   pointer-events: none;
 }
 .r4-card {
