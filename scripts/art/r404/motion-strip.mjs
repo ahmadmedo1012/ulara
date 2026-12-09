@@ -95,8 +95,9 @@ await context.close();
 await browser.close();
 
 // Compose the strip 5×N on a canvas page (no native image deps).
-const valid = shots.filter(Boolean);
-const composePage = await (await launch()).newPage();
+const valid = (await Promise.all(shots)).filter(Boolean);
+const composeBrowser = await launch();
+const composePage = await composeBrowser.newPage();
 await composePage.goto('about:blank');
 const stripPath = path.join(out, `${id}.${action}.${vp.name}.${theme}.png`);
 const stripB64 = await composePage.evaluate(
@@ -124,7 +125,7 @@ const stripB64 = await composePage.evaluate(
   },
   [valid.map((b) => b.toString('base64')), 5],
 );
-await (await composePage.browser()).close();
+await composeBrowser.close();
 
 await mkdir(out, { recursive: true });
 await writeFile(stripPath, Buffer.from(stripB64, 'base64'));

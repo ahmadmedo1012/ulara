@@ -13,7 +13,7 @@ shift
 if [ "${1:-}" = "--" ]; then shift; fi
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 
-( cd "$ROOT/frontend" && "$ROOT/node_modules/.bin/vite" --port "$PORT" --strictPort ) >/tmp/r404-vite-$PORT.log 2>&1 &
+( cd "$ROOT/frontend" && "$ROOT/node_modules/.bin/vite" ${R404_PREVIEW:+preview} --port "$PORT" --strictPort ) >/tmp/r404-vite-$PORT.log 2>&1 &
 VITE_PID=$!
 for i in $(seq 1 120); do
   if curl -sf "http://localhost:$PORT" >/dev/null 2>&1; then break; fi

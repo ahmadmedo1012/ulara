@@ -543,9 +543,42 @@ html[data-density='compact'] .has-shell .card {
   padding: var(--w-s2);
 }
 
+/* ── §14 · THE ⌘K PALETTE — alive: the panel springs in, the rows
+   stagger behind it (the LIFE entrance ladder, capped at 8 rows so a
+   long result list never waits). Scoped AND bare: the panel is
+   portaled to document.body by the anchored primitive. */
+.search-dropdown {
+  animation: r404-palette-in var(--life-spring-snappy-dur)
+    var(--life-spring-snappy) both;
+}
+@keyframes r404-palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--w-route-sign, 1) * -10px))
+      scale(var(--life-scale-from));
+  }
+}
+.search-row {
+  animation: r404-palette-row var(--life-spring-gentle-dur)
+    var(--life-spring-gentle) both;
+}
+.search-row:nth-child(1) { animation-delay: calc(var(--life-stagger) * 0); }
+.search-row:nth-child(2) { animation-delay: var(--life-stagger); }
+.search-row:nth-child(3) { animation-delay: calc(var(--life-stagger) * 2); }
+.search-row:nth-child(4) { animation-delay: calc(var(--life-stagger) * 3); }
+.search-row:nth-child(5) { animation-delay: calc(var(--life-stagger) * 4); }
+.search-row:nth-child(6) { animation-delay: calc(var(--life-stagger) * 5); }
+.search-row:nth-child(7) { animation-delay: calc(var(--life-stagger) * 6); }
+.search-row:nth-child(8) { animation-delay: calc(var(--life-stagger) * 7); }
+@keyframes r404-palette-row {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm)); }
+}
+
 /* ── §13 · REDUCED MOTION — every move above has its still twin ──── */
 @media (prefers-reduced-motion: reduce) {
   .has-shell > .sidebar { transition: none; }
+  .search-dropdown,
+  .search-row,
   .has-shell .sb-medal-ring,
   .has-shell .nav-badge,
   .has-shell .topbar-notif[aria-expanded='true'] svg,
