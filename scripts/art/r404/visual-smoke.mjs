@@ -98,8 +98,8 @@ async function smoke(page, name, route) {
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--no-sandbox', '--force-color-profile=srgb'] });
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, locale: 'ar' });
-await ctx.emulateMedia({ colorScheme: THEME });
 const page = await ctx.newPage();
+await page.emulateMedia({ colorScheme: THEME }); /* emulateMedia lives on the Page, not the Context */
 const rows = [];
 for (const [name, route] of Object.entries(ROUTES)) {
   if (ONLY.length && !ONLY.includes(name)) continue;

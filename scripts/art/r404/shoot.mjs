@@ -26,6 +26,7 @@ const OUT = arg('out', '/home/z/my-project/art/r404/shots');
 const ONLY = arg('only', '').split(',').filter(Boolean);
 const FULL = has('full');
 const RM = has('rm');
+const SETTLE = has('settle'); /* wait for the entrance choreography to finish before capture */
 
 /* name → route (public face of the product) */
 const ROUTES = {
@@ -64,6 +65,23 @@ async function shoot(page, name, route, w, h, theme) {
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')).catch(() => {});
   }
   await page.waitForTimeout(theme === 'dark' ? 450 : 250); /* colour transitions settle */
+  if (SETTLE) {
+    /* entrance choreography: wait for the LAST staged animation (the drawn
+       amber underline — it finishes after the word springs and the count-up);
+       capped at 3 s, then a single frame of rest. */
+    await page
+      .waitForFunction(
+        () => {
+          const p = document.querySelector('.r4-underline-path');
+          if (!p) return true;
+          const off = parseFloat(getComputedStyle(p).strokeDashoffset);
+          return Number.isNaN(off) || off < 1;
+        },
+        { timeout: 3000 },
+      )
+      .catch(() => {});
+    await page.waitForTimeout(140);
+  }
   const file = path.join(OUT, `${name}-${w}x${h}-${theme}.png`);
   await page.screenshot({ path: file, fullPage: FULL });
   return { name, route, file };
