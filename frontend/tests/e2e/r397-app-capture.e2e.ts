@@ -20,6 +20,12 @@ const surfaces: CaptureSurface[] = [
       ['help', '/help'],
       ['privacy', '/privacy'],
       ['not-found', '/404'],
+      ['forbidden', '/403'],
+      /* r403: the face of the product was missing from its own capture
+         instrument — the atlas could not show the landing at all. */
+      ['landing', '/'],
+      ['colleges', '/colleges'],
+      ['faq', '/faq'],
     ],
   },
   {
