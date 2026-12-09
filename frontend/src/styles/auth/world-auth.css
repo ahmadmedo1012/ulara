@@ -10,6 +10,18 @@
    the T5 wrapper is the real width seat (r397 caps it at sp-15×5). */
 .p369 .p369-t5:has(.auth-demo-hint) { max-inline-size: 1280px; }
 .p369 .auth-card:has(.auth-demo-hint) { max-inline-size: 820px; }
+
+/* r403 A2 — the demo split at 1000–1279 (no side panel yet): one track,
+   the card keeps its 820 contract width instead of the sheet padding
+   squeezing it. */
+@media (min-width: 1000px) {
+  .p369 .auth-center:has(.auth-card:has(.auth-demo-hint)) {
+    padding-inline: clamp(16px, 2vw, 24px);
+    grid-template-columns: minmax(0, 820px);
+    justify-content: center;
+    align-items: start;
+  }
+}
 .p369 .auth-card:has(.auth-demo-hint) .auth-form {
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
 }
@@ -68,14 +80,23 @@
 /* the illustrated side panel (desktop only) */
 .w2-auth-panel { display: none; }
 @media (min-width: 1280px) {
-  /* deterministic grid: panel track + card track (RTL: panel = start) */
+  /* deterministic grid: panel track + card track (RTL: panel = start).
+     r403 A2: the old pair (380 + a 40–88px gap + 24–64px padding) left
+     1053px for two tracks at 1440, so the card could never reach its
+     820 contract width — it measured 680. The panel seat is 300 and the
+     gap/padding rungs are tightened; the card track now gets its 820 at
+     1440×900 (380→300 is a side illustration, not a form column). */
   .w369 .auth-center {
     display: grid;
-    grid-template-columns: 380px minmax(680px, 820px);
+    /* the card track is FIXED at its contract width; the panel takes what
+       is left (down to 240) — a shrink-to-fit pair is what returned 680/787
+       depending on the scrollbar. No inline padding: the T5 column already
+       owns the page gutter, and doubling it was the squeeze. */
+    grid-template-columns: minmax(0, 1fr) 820px;
     justify-content: center;
     align-items: center;
-    gap: clamp(40px, 5vw, 88px);
-    padding-inline: clamp(24px, 4vw, 64px);
+    gap: clamp(16px, 1.8vw, 28px);
+    padding-inline: 0;
   }
   .w2-auth-panel {
     display: flex;
