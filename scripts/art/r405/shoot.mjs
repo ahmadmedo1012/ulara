@@ -10,7 +10,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { launch, boot, listenErrors, settle, wake } from './lib.mjs';
+import { launch, boot, listenErrors, settle, capture } from './lib.mjs';
 import { SCREENS, VIEWPORTS } from './screens.mjs';
 
 function arg(name, fallback = undefined) {
@@ -59,15 +59,9 @@ try {
           try {
             await page.goto(s.route, { waitUntil: 'load', timeout: 30000 });
             await settle(page);
-            await wake(page);
             const file = path.join(out, `${s.id}.${vp.name}.${theme}.png`);
             await mkdir(path.dirname(file), { recursive: true });
-            await page.screenshot({
-              path: file,
-              fullPage: true,
-              animations: 'disabled',
-              timeout: 20000,
-            });
+            await capture(page, file);
             const overflow = await page.evaluate(
               () =>
                 document.documentElement.scrollWidth - document.documentElement.clientWidth,

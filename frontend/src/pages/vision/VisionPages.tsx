@@ -9,7 +9,7 @@ import { useLegalMeta } from '../legal/LegalSheet';
    وشبكات المفاهيم تصير قوائم صفوف بتفصيل على الصف. G النهائية:
    الإطار والترويسة على عقد patterns (PageFrame/PageHeader) وأسلوب
    الصفحة ينتقل من السطري إلى vision.css. */
-import { PageFrame, PageHeader, RowList, RowItem, StatLine } from '../../components/patterns';
+import { PageFrame, PageHeader, RowList, RowItem, StatLine, type StatLineItem } from '../../components/patterns';
 import { EmptyState } from '../../components/primitives/States';
 import { Icon } from '../../components/Icon';
 import { VISION_CONCEPTS, STATUS_LABEL, STATUS_COLOR, type VisionConcept } from '../../lib/vision';
@@ -83,7 +83,7 @@ export function VisionGalleryPage() {
     title: 'مساحات الابتكار',
     path: '/vision',
     description:
-      'ابتكارات قادمة في أُلارا: ما هو قيد التطوير الآن وما حالته — معلن كحالة لا كوعد.',
+      'ابتكارات قادمة في أُلارا: ما هو قيد التطوير الآن وما حالته، معلنًا كحالة لا كوعد.',
   });
   const grouped = {
     beta: VISION_CONCEPTS.filter((c) => c.status === 'beta'),
@@ -94,6 +94,17 @@ export function VisionGalleryPage() {
   // Count truth: the headline number derives from the data — never a
   // hardcoded digit (audit 0-b P1-10 pattern).
   const total = VISION_CONCEPTS.length;
+  /* r405 · W1: zero-count states leave the strip instead of rendering
+   * as ominous zeros — each concept card still carries its precise
+   * stage badge, so the strip shows what actually exists. */
+  const statusItems: StatLineItem[] = [
+    { label: 'نموذج أولي', value: formatNum(grouped.prototype.length), tone: 'signal' },
+    { label: 'قيد التخطيط', value: formatNum(grouped.planning.length), tone: 'warning' },
+    { label: 'قيد البحث', value: formatNum(grouped.research.length) },
+  ];
+  if (grouped.beta.length > 0) {
+    statusItems.unshift({ label: 'إصدار تجريبي', value: formatNum(grouped.beta.length), tone: 'positive' });
+  }
 
   return (
     <div className="vision-page">
@@ -118,14 +129,7 @@ export function VisionGalleryPage() {
       ) : (
         <>
           {/* r266: ملخّص الحالات شريط أرقام هادئ (القيم من البيانات). */}
-          <StatLine
-            items={[
-              { label: 'إصدار تجريبي', value: formatNum(grouped.beta.length), tone: 'positive' },
-              { label: 'نموذج أولي', value: formatNum(grouped.prototype.length), tone: 'signal' },
-              { label: 'قيد التخطيط', value: formatNum(grouped.planning.length), tone: 'warning' },
-              { label: 'قيد البحث', value: formatNum(grouped.research.length) },
-            ]}
-          />
+          <StatLine items={statusItems} />
 
           {/* The hub tells a status story (A12 P3-4): the LIVE concepts
               lead under «جرّبها الآن», everything in development follows
@@ -179,7 +183,7 @@ export function VisionGalleryPage() {
             <div className="flex items-center gap-3">
               <Icon icon={Sparkles} size={20} className="text-accent" />
               <p className="text-sm text-muted flex-1 vision-note-copy">
-                خارطة طريق لا وعود: كل بطاقة تصف مرحلتها الفعلية — لا نتائج
+                خارطة طريق لا وعود: كل بطاقة تصف مرحلتها الفعلية. لا نتائج
                 مقيسة ولا مواعيد إطلاق.
               </p>
             </div>
@@ -333,11 +337,14 @@ export function VisionDetailPage() {
             <div className="text-md font-semibold vision-notify-title">
               نبّهني عند إطلاق هذه الميزة
             </div>
-            <div className="text-xs text-subtle vision-notify-hint">
-              خدمة التنبيه على البريد قيد التطوير — تابع صفحة الرؤية: حالة كل ابتكار تُحدَّث هنا فور تغيّرها.
+            <div className="text-xs text-subtle vision-notify-hint" id="vision-notify-reason">
+              خدمة التنبيه على البريد قيد التطوير. تابع صفحة الرؤية: حالة كل ابتكار تُحدَّث هنا فور تغيّرها.
             </div>
           </div>
-          <button type="button" className="btn outline" disabled>
+          {/* r405 (click-audit c): the disabled state now carries its reason
+              programmatically — aria-describedby points at the honest note
+              the reader already sees beside the button. */}
+          <button type="button" className="btn outline" disabled aria-describedby="vision-notify-reason">
             <Icon icon={Bell} size={16} />
             قريباً
           </button>

@@ -184,6 +184,14 @@ export const GLYPHS = {
     accent: 'M12 5.4l5.8 2v6.2c0 3.2-2.4 5.4-5.8 6.6-3.4-1.2-5.8-3.4-5.8-6.6V7.4z',
     stroke: ['M12 3.4l7 2.4v6.6c0 4-3 6.6-7 8.2-4-1.6-7-4.2-7-8.2V5.8z'],
   },
+  /* r405 (ember-public · additive): two editorial seats the public
+     sheets' link rows cite — the data-separation and the document. */
+  layers: {
+    stroke: ['M4 8.4l8-3.8 8 3.8-8 3.8-8-3.8z', 'M4 12.4l8 3.8 8-3.8', 'M4 16.4l8 3.8 8-3.8'],
+  },
+  file: {
+    stroke: ['M13.4 3.8H6.6a1.2 1.2 0 00-1.2 1.2v14a1.2 1.2 0 001.2 1.2h10.8a1.2 1.2 0 001.2-1.2V8.6z', 'M13.4 3.8v4.8h5.2', 'M8.4 12.6h7.2', 'M8.4 15.8h7.2'],
+  },
   check: {
     stroke: ['M5.2 12.6l4.4 4.4 9.2-10'],
   },

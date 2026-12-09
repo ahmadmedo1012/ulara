@@ -1,0 +1,346 @@
+/* ════════════════════════════════════════════════════════════════════
+   r405 — PUBLIC EDITORIAL (Agent 2 · ember-public)
+   The additive editorial layer for the public lane: the sticky
+   contents rail, the hero fact row, the honest callout, the onward
+   link rows. Scoped under .w369 (the public shell root) so the world
+   remap + dark theme ride for free. Imported from the pages that use
+   it — never from main.tsx.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── anchored sections jump under the nav, not under it ─────────── */
+.w369 :is(section[id], h2[id], [data-spine-section]) {
+  scroll-margin-block-start: 104px;
+}
+
+/* ── StickyToc — the clickable contents rail (≥1280px only) ────────
+   Fixed (zero layout shift — the ScrollSpine placement contract),
+   inline-end side (the reading column's free margin at 1440 is
+   ~290px each side; the rail takes 216 and stays clear of the 860px
+   column until 1280). */
+.r405-toc {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .r405-toc {
+    display: block;
+    position: fixed;
+    inset-block-start: 116px;
+    inset-inline-end: max(24px, calc((100% - 1180px) / 2));
+    inline-size: 208px;
+    z-index: 40;
+  }
+  .r405-toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .r405-toc-title {
+    margin: 0 0 var(--sp-2);
+    padding-inline: var(--sp-4);
+    font-size: var(--fs-chrome);
+    font-weight: var(--fw-semibold);
+    color: var(--text-muted);
+    letter-spacing: 0;
+  }
+  .r405-toc a {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-block-size: 40px;
+    padding-inline: var(--sp-4);
+    border-radius: var(--r-lg, 12px);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-snug, 1.45);
+    text-decoration: none;
+    position: relative;
+    transition: background-color var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease),
+      color var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease);
+  }
+  /* the amber rail marker — a transform, never a layout shift */
+  .r405-toc a::before {
+    content: '';
+    flex: none;
+    inline-size: 3px;
+    block-size: 18px;
+    border-radius: var(--r-full, 999px);
+    background: transparent;
+    transition: background-color var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease);
+  }
+  .r405-toc a:hover {
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    color: var(--text);
+  }
+  .r405-toc a[data-current] {
+    background: color-mix(in srgb, var(--gold) 14%, transparent);
+    color: var(--text);
+    font-weight: var(--fw-semibold);
+  }
+  .r405-toc a[data-current]::before {
+    background: var(--gold-ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r405-toc a,
+  .r405-toc a::before {
+    transition: none;
+  }
+}
+
+/* ── FactRow — the hero's real numbers ───────────────────────────── */
+.w369 .r405-fact-n {
+  font-family: var(--font-mono);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  color: var(--gold-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Callout — the honest note, one seat per section ─────────────── */
+.w369 .r405-callout {
+  border-radius: var(--r-2xl, 20px);
+  background: var(--surface);
+  border: 1px solid var(--w369-line, var(--rule));
+  border-inline-start: 3px solid var(--gold-ink);
+  box-shadow: var(--shadow-card);
+  padding: var(--sp-4) var(--sp-5);
+  margin-block: var(--sp-5) 0;
+  max-inline-size: 68ch;
+}
+.w369 .r405-callout[data-tone='warn'] {
+  border-inline-start-color: var(--danger, var(--danger));
+}
+.w369 .r405-callout-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-body);
+}
+.w369 .r405-callout-head .ui-glyph { color: var(--gold-ink); }
+.w369 .r405-callout-body {
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+  line-height: var(--lh-base, 1.7);
+}
+.w369 .r405-callout-body p { margin: 0; }
+
+/* ── Onward link rows — quiet card links, 44px floor ──────────────── */
+.w369 .r405-onward {
+  margin-block: var(--sp-8) 0;
+  max-inline-size: 68ch;
+}
+.w369 .r405-onward-head {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-d3);
+  color: var(--text);
+  margin: 0 0 var(--sp-4);
+}
+.w369 .r405-onward ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+/* single column: three policy rows read as one aligned list — the
+   2-up grid left a ragged third card (measured at 1440) */
+.w369 .r405-linkrow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: 60px;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--w369-line, var(--rule));
+  border-radius: var(--r-xl, 16px);
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+  transition: transform var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease),
+    box-shadow var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease);
+}
+.w369 .r405-linkrow:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-raised, var(--shadow-card));
+}
+@media (prefers-reduced-motion: reduce) {
+  .w369 .r405-linkrow { transition: none; }
+  .w369 .r405-linkrow:hover { transform: none; }
+}
+.w369 .r405-linkrow-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+  color: var(--gold-ink);
+}
+.w369 .r405-linkrow-text {
+  flex: 1;
+  min-inline-size: 0;
+  display: grid;
+  gap: 2px;
+}
+.w369 .r405-linkrow-title { color: var(--text); font-weight: var(--fw-semibold); }
+.w369 .r405-linkrow-body {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug, 1.45);
+}
+.w369 .r405-linkrow-go { flex: none; color: var(--gold-ink); }
+
+/* ── print: the rail and the pills are screen furniture ───────────── */
+@media print {
+  .r405-toc { display: none !important; }
+}
+
+/* ═══ r405 · W1 additions — density the pages were missing ══════════ */
+
+/* ── the about statement: plate beside the paragraph (≥900px) ──────
+   the engraved plate was stacked above the text; side-by-side reads
+   as one editorial statement instead of two blocks. */
+.w369 .r405-statement {
+  display: grid;
+  gap: var(--sp-6);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .w369 .r405-statement {
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  }
+}
+
+/* ── the roles grid — the five real roles from the help sheet ────── */
+.w369 .r405-roles {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .w369 .r405-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .w369 .r405-roles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.w369 .r405-role {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--w369-line, var(--rule));
+  border-radius: var(--r-xl, 16px);
+  box-shadow: var(--shadow-card);
+}
+.w369 .r405-role-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+  color: var(--gold-ink);
+}
+.w369 .r405-role-title { color: var(--text); font-weight: var(--fw-semibold); margin: 0; }
+.w369 .r405-role-body {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug, 1.45);
+  margin: 0;
+}
+
+/* ── the capability rows: one glyph per capability (≥880px: 2-up) ── */
+.w369 .p369-cap-lead {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gold) 12%, var(--surface));
+  color: var(--gold-ink);
+}
+@media (min-width: 880px) {
+  .w369 .p369-cap-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* about's list rides the same two-up grammar */
+
+/* ── the colleges how-track: three numbered cards (r405 W1) ────────
+   Token-seat styling only (works in the guest world register and the
+   authed app register alike — the world remap changes the values,
+   never the seats). */
+.r405-how {
+  display: grid;
+  gap: var(--sp-3);
+  margin-block: var(--sp-4);
+}
+@media (min-width: 880px) {
+  .r405-how { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.r405-how-card {
+  position: relative;
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-5) var(--sp-5) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--w369-line, var(--border));
+  border-radius: var(--r-2xl, 20px);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.r405-how-num {
+  position: absolute;
+  inset-inline-end: var(--sp-3);
+  inset-block-start: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  color: color-mix(in srgb, var(--gold, var(--accent)) 16%, transparent);
+}
+.r405-how-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gold, var(--accent)) 14%, var(--surface));
+  color: var(--gold-ink, var(--accent));
+}
+.r405-how-title { margin: 0; font-family: var(--font-display); font-weight: var(--fw-bold); font-size: var(--fs-h3, 18px); color: var(--text); }
+.r405-how-body { margin: 0; color: var(--text-secondary); font-size: var(--fs-sm); line-height: var(--lh-base, 1.6); }
+
+/* ── r405 · W1 — the guest colleges hero: text beside the plate ──────
+   Scoped under .p369 (the guest PublicShell root only): the authed
+   branch keeps its AppShell register untouched. At ≥1024px the
+   engraved how-plate sits beside the header text instead of below it —
+   the fold reads as one composed hero instead of a stacked wireframe. */
+@media (min-width: 1024px) {
+  .p369 .inx-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: var(--sp-6);
+    align-items: center;
+  }
+  .p369 .inx-head .pf-page-header {
+    grid-column: 1;
+  }
+  .p369 .inx-head .ink-plate {
+    grid-column: 2;
+    grid-row: 1;
+    max-inline-size: 480px;
+    justify-self: center;
+  }
+}

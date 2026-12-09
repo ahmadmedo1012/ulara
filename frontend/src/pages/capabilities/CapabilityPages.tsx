@@ -4,6 +4,9 @@ import { Glyph } from '../../components/icons';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 import { Em, PageHead, ArticleSection } from '../../components/landing/r369/pages/sections';
 import { useLegalMeta } from '../legal/LegalSheet';
+import { Callout, FactRow, StickyToc } from '../public-kit/kit';
+import { EditorialLedgerPlate } from '../public-kit/plates';
+import '../../styles/r405/public-editorial.css';
 
 /** /capabilities — «السجلّ» (R313 · WP-A1 · r369 slice B).
  *
@@ -21,18 +24,35 @@ import { useLegalMeta } from '../legal/LegalSheet';
  * mono-bracket indices and hairline grammar are retired. Every word
  * stays as the system states it.
  */
+/* r405 · W1 — one glyph per capability (the differentiation the
+ * monotonous rows lacked); the icons map to the capability's own
+ * subject: live lecture, exams, the matrix, research upload, messaging,
+ * the weekly schedule. */
+const CAP_ICONS = ['live', 'graduation', 'layers', 'upload', 'chat', 'calendar'] as const;
+
 export function CapabilitiesPage() {
   /* r376 R4 — a public page answers a crawler with its own title,
    * description and canonical (the SPA inherits index.html's landing set
    * otherwise). */
   useLegalMeta({
-    title: 'سجلّ القدرات — ما يعمل اليوم',
+    title: 'سجلّ القدرات: ما يعمل اليوم',
     path: '/capabilities',
     description:
-      'سجلّ صادق لقدرات أُلارا: ما يعمل اليوم، وما هو محاكاة، وما هو قيد التطوير — بلا تجميل ولا وعود.',
+      'سجلّ صادق لقدرات أُلارا: ما يعمل اليوم، وما هو محاكاة، وما هو قيد التطوير. بلا تجميل ولا وعود.',
   });
+  /* the count of non-live statuses is derived from the same table the
+     section renders — no invented numbers */
+  const notLive = VISION_STATUS.filter((s) => !s.live).length;
   return (
     <PublicShell>
+      <StickyToc
+        label="محتويات الصفحة"
+        items={[
+          { id: 'cap-live', label: 'ما يعمل اليوم' },
+          { id: 'cap-next', label: 'محاكاة وقيد التطوير' },
+          { id: 'cap-demo', label: 'مساحة العمل التجريبية' },
+        ]}
+      />
       <div className="lg p369-t1">
         {/* r390 — the Arabic comma rides INSIDE the emphasised span so the line
             breaker cannot orphan it at the 1440 wrap (measured: it landed at the
@@ -40,21 +60,29 @@ export function CapabilitiesPage() {
         <PageHead
           n="05"
           icon="check"
-          kicker="ما يعمل اليوم"
-          title={<>قدرات <Em>موثَّقة،</Em> لا ادّعاءات</>}
-          lead="كل رقم يُحسب من حالة الميزات في النظام — يتغيّر مع التحديثات، لا مع الحملات."
+          kicker="سجلّ القدرات"
+          title={<>ما يعمل <Em>اليوم،</Em> وما هو محاكاة</>}
+          lead="كل رقم يُحسب من حالة الميزات في النظام: يتغيّر مع التحديثات، لا مع الحملات."
           actions={(
             <>
-              <Link to="/campus" className="w369-btn w369-btn-primary" aria-label="بيئة العمل الرقمية — لقطات من المنصّة">بيئة العمل الرقمية</Link>
+              <Link to="/campus" className="w369-btn w369-btn-primary" aria-label="بيئة العمل الرقمية: لقطات من المنصّة">بيئة العمل الرقمية</Link>
               <Link to="/colleges" className="w369-btn w369-btn-ghost">كيف تُبنى الكليات</Link>
             </>
           )}
         />
+        <FactRow
+          facts={[
+            { n: String(LIVE_COUNT).padStart(2, '0'), label: 'قدرات تعمل الآن', icon: 'check' },
+            { n: String(notLive).padStart(2, '0'), label: 'محاكاة أو قيد التطوير', icon: 'clock' },
+          ]}
+        />
+        <EditorialLedgerPlate />
 
         <ArticleSection n="01" title="ما يعمل اليوم" id="cap-live">
           <ol className="p369-cap-list">
-            {LIVE_CAPABILITIES.map((cap) => (
+            {LIVE_CAPABILITIES.map((cap, i) => (
               <li key={cap} className="p369-cap-row">
+                <span className="p369-cap-lead" aria-hidden><Glyph name={CAP_ICONS[i % CAP_ICONS.length] ?? 'check'} size={17} /></span>
                 <span className="p369-cap-text">{cap}</span>
                 <span className="p369-cap-check" aria-hidden><Glyph name="check" size={16} /></span>
               </li>
@@ -63,10 +91,10 @@ export function CapabilitiesPage() {
           <p className="p369-cap-foot"><bdi dir="ltr">[{String(LIVE_COUNT).padStart(2, '0')}]</bdi> قدرات تعمل الآن · المصدر: حالة الميزات في النظام</p>
         </ArticleSection>
 
-        <ArticleSection n="02" title="إلى أين — نحو تعليمٍ يعرف كلَّ طالب" id="cap-next">
+        <ArticleSection n="02" title="محاكاة وقيد التطوير" id="cap-next">
           <p>
-            منظومة تتذكّر ما شاهده وما أخطأ فيه —
-            ثم تقترح الخطوة التالية. كل حالة أدناه كما هي في النظام اليوم.
+            الحالات أدناه من النظام كما هو اليوم: ما يعمل، وما هو محاكاة موسومة بوضوح، وما هو قيد
+            التطوير.
           </p>
           <ul className="p369-status">
             {VISION_STATUS.map((s) => (
@@ -83,8 +111,8 @@ export function CapabilitiesPage() {
           </ul>
         </ArticleSection>
 
-        <ArticleSection n="03" title={<>مساحة العمل التجريبية — <Em>وكلياتك تُبنى بعد انضمامك</Em></>} id="cap-demo">
-          <p>موسومة بوضوح، لا تشبه جامعة — والبنية الكاملة تُبنى من بيانات مؤسستك.</p>
+        <ArticleSection n="03" title={<>مساحة العمل التجريبية، <Em>وكلياتك</Em> تُبنى بعد انضمامك</>} id="cap-demo">
+          <p>بياناتها موسومة بوضوح ولا تشبه جامعة؛ والبنية الكاملة تُبنى من بيانات مؤسستك.</p>
           <dl className="p369-rail" aria-label="بيانات السجلّ">
             <div className="p369-rail-row">
               <dt className="p369-rail-label">السجلّ</dt>
@@ -93,7 +121,7 @@ export function CapabilitiesPage() {
             <div className="p369-rail-row">
               <dt className="p369-rail-label">الكليات</dt>
               <dd className="p369-rail-value">
-                <span className="lg-mono" dir="ltr">3</span> للعرض — علوم الحاسوب، الهندسة، إدارة الأعمال
+                <span className="lg-mono" dir="ltr">3</span> للعرض: علوم الحاسوب، الهندسة، إدارة الأعمال
               </dd>
             </div>
             <div className="p369-rail-row">
@@ -101,10 +129,13 @@ export function CapabilitiesPage() {
               <dd className="p369-rail-value">بيانات موسومة بوضوح لأغراض العرض</dd>
             </div>
           </dl>
-          <p className="p369-captures-foot">
-            بيانات العرض تخصّ «مساحة عمل أُلارا التجريبية» — مساحةً موسومة لأغراض العرض، لا جامعة ولا انتماء،
-            وأُلارا منصّة مستقلّة متعددة المستأجرين لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها.
-          </p>
+          <Callout icon="info" title="بيانات للعرض، لا أكثر">
+            <p>
+              بيانات العرض تخصّ «مساحة عمل أُلارا التجريبية»، وهي مساحة موسومة لأغراض العرض، لا جامعة
+              ولا انتماء. أُلارا منصّة مستقلّة متعددة المستأجرين لا تنتمي إلى أيّ مؤسّسة تعليمية ولا
+              تمثّلها.
+            </p>
+          </Callout>
         </ArticleSection>
       </div>
     </PublicShell>

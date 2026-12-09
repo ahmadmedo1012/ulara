@@ -82,15 +82,69 @@ export async function settle(page, { timeout = 20000, extra = 700 } = {}) {
   if (extra > 0) await page.waitForTimeout(extra);
 }
 
-/** Wake a WINDOW-scrolled page so content-visibility sections and the
- *  world reveal engine (data-w2-reveal, initWorldReveal) arm before a
- *  fullPage capture — the public pages scroll the window, not .content. */
+/** Wake the page so content-visibility sections and the reveal engines
+ *  arm before capture — the PUBLIC pages scroll the WINDOW, the authed
+ *  AppShell pages scroll the INNER `.content` container (r404's own
+ *  law). Returns the scroller geometry when an inner scroller exists. */
 export async function wake(page) {
-  await page.evaluate(async () => {
+  return page.evaluate(async () => {
+    const inner = document.querySelector('.content');
+    if (inner && inner.scrollHeight > inner.clientHeight + 2) {
+      inner.scrollTop = inner.scrollHeight;
+      await new Promise((r) => setTimeout(r, 350));
+      inner.scrollTop = 0;
+      await new Promise((r) => setTimeout(r, 250));
+      return { scroller: 'content', sh: inner.scrollHeight, ch: inner.clientHeight };
+    }
     const el = document.scrollingElement || document.documentElement;
     el.scrollTop = el.scrollHeight;
     await new Promise((r) => setTimeout(r, 350));
     el.scrollTop = 0;
     await new Promise((r) => setTimeout(r, 250));
+    return { scroller: 'window', sh: el.scrollHeight, ch: el.clientHeight };
   });
+}
+
+/** Capture a full scroll surface: fullPage when the WINDOW scrolls,
+ *  the r404 stitch (part-per-screen + canvas join) when `.content`
+ *  scrolls — Playwright's fullPage only grows the document, never the
+ *  inner container. */
+export async function capture(page, file) {
+  const geo = await wake(page);
+  if (geo.scroller === 'content' && geo.sh > geo.ch + 40) {
+    const n = Math.min(Math.ceil(geo.sh / geo.ch), 8);
+    const parts = [];
+    for (let i = 0; i < n; i++) {
+      await page.evaluate((y) => {
+        const el = document.querySelector('.content');
+        if (el) el.scrollTop = y;
+      }, i * geo.ch);
+      await page.waitForTimeout(160);
+      parts.push(await page.screenshot({ animations: 'disabled', timeout: 15000 }));
+    }
+    await page.evaluate(() => {
+      const el = document.querySelector('.content');
+      if (el) el.scrollTop = 0;
+    });
+    const b64 = await page.evaluate(async (b64s) => {
+      const load = (src) => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('decode'));
+        img.src = `data:image/png;base64,${src}`;
+      });
+      const imgs = await Promise.all(b64s.map(load));
+      const w = imgs[0].naturalWidth;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = imgs[0].naturalHeight * imgs.length;
+      const x = c.getContext('2d');
+      imgs.forEach((img, i) => x.drawImage(img, 0, i * img.naturalHeight));
+      return c.toDataURL('image/png').split(',')[1];
+    }, parts.map((b) => b.toString('base64')));
+    const { writeFile } = await import('node:fs/promises');
+    await writeFile(file, Buffer.from(b64, 'base64'));
+    return;
+  }
+  await page.screenshot({ path: file, fullPage: true, animations: 'disabled', timeout: 20000 });
 }

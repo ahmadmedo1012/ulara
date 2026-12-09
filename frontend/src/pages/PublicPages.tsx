@@ -13,6 +13,7 @@
 import { Link } from 'react-router-dom';
 import { useEffect, type ReactNode } from 'react';
 import { Glyph } from '../components/icons';
+import { LIVE_CAPABILITIES, LIVE_COUNT } from '../data/landing-ledger';
 import {
   LegalCell,
   LegalSectionBar,
@@ -25,14 +26,32 @@ import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
 import { EditorialAboutPlate } from '../components/landing/ink/editorial-about';
 import { EditorialHelpPlate } from '../components/landing/ink/editorial-help';
+import { FactRow, LinkRowCard, StickyToc } from './public-kit/kit';
+import '../styles/r405/public-editorial.css';
 
 /* ═══ [C-04] عن أُلارا ═══════════════════════════════════════════════ */
+
+/* r405 · W1 — the about sheet's own table of contents (the sections
+ * below) and its real hero facts, derived from the same sources the
+ * pages render (LIVE_COUNT from the ledger; the roles/docs counts from
+ * the FAQ text and the nine public sheets themselves). */
+/* r405 · W1 — the capability rows carry their own subject glyphs (the
+ * same mapping as /capabilities). */
+const ABOUT_CAP_ICONS = ['live', 'graduation', 'layers', 'upload', 'chat', 'calendar'] as const;
+
+const ABOUT_TOC = [
+  { id: 'about-statement', label: 'البيان' },
+  { id: 'about-works', label: 'ما يعمل اليوم' },
+  { id: 'about-roles', label: 'الأدوار' },
+  { id: 'about-builders', label: 'من يبنيها' },
+  { id: 'about-data', label: 'البيانات والسياسات' },
+] as const;
 
 export function AboutPage() {
   useLegalMeta({
     title: 'عن أُلارا',
     path: '/about',
-    description: 'منصّة تعليمية تقنية مستقلّة — البيان كاملًا كما هو في صفحة البداية، بلا إضافات.',
+    description: 'بيان منصّة أُلارا المستقلّة كما هو، وما يعمل فيها اليوم، وروابط سياساتها.',
   });
 
   /* r369 slice B — the about sheet rides the warm world: PublicShell
@@ -42,13 +61,14 @@ export function AboutPage() {
    * mono-bracket indices are retired. */
   return (
     <PublicShell>
+      <StickyToc items={[...ABOUT_TOC]} label="محتويات الصفحة" />
       <div className="lg p369-t1">
         <PageHead
           n="01"
           icon="spark"
           kicker="بيان المنصّة"
           title={<>عن <Em>أُلارا</Em></>}
-          lead="كل ما يمكن قوله بصدق اليوم موجود في فقرة واحدة — نضعها هنا كما هي في صفحة البداية، حرفيًا."
+          lead="بيان المنصّة كما هو في صفحة البداية، ثم ما يعمل فيها اليوم، وروابط سياساتها."
           actions={(
             <>
               <Link to="/capabilities" className="w369-btn w369-btn-primary">سجلّ القدرات</Link>
@@ -56,53 +76,119 @@ export function AboutPage() {
             </>
           )}
         />
+        <FactRow
+          facts={[
+            { n: String(LIVE_COUNT).padStart(2, '0'), label: 'قدرات تعمل اليوم', icon: 'check' },
+            { n: '05', label: 'أدوار للمستخدمين', icon: 'users' },
+            { n: '09', label: 'وثائق وصفحات عامة', icon: 'file' },
+          ]}
+        />
 
         <section aria-labelledby="about-statement" data-w2-reveal>
-          <EditorialAboutPlate />
-          <LegalSectionBar index={1} title="البيان" id="about-statement" />
-          <LegalCell>
-            {/* The landing's own identity paragraph, VERBATIM
-                (LandingPage.tsx:1346-1350 — the r188 honesty pin keeps
-                «اصطناعية بالكامل» contiguous on one source line; the same
-                discipline holds here). LEGAL-TODO row 14: nothing may be
-                added about who builds أُلارا until the owner states it. */}
-            <p className="lg-p lg-p-statement">
-              منصّة تعليمية تقنية مستقلّة. لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها؛ وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا التجريبية» — مساحة اصطناعية بالكامل لأغراض العرض، لا تحاكي أي جامعة.
-            </p>
-          </LegalCell>
+          <div className="r405-statement">
+            <EditorialAboutPlate />
+            <div>
+              <LegalSectionBar index={1} title="البيان" id="about-statement" />
+              <LegalCell>
+                {/* The landing's own identity paragraph, VERBATIM
+                    (LandingPage.tsx:1346-1350 — the r188 honesty pin keeps
+                    «اصطناعية بالكامل» contiguous on one source line; the same
+                    discipline holds here). LEGAL-TODO row 14: nothing may be
+                    added about who builds أُلارا until the owner states it. */}
+                <p className="lg-p lg-p-statement">
+                  منصّة تعليمية تقنية مستقلّة. لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها؛ وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا التجريبية» — مساحة اصطناعية بالكامل لأغراض العرض، لا تحاكي أي جامعة.
+                </p>
+              </LegalCell>
+            </div>
+          </div>
         </section>
 
         <section aria-labelledby="about-works" data-w2-reveal>
-          <LegalSectionBar index={2} title="ما الذي يعمل اليوم" id="about-works" />
+          <LegalSectionBar index={2} title="ما يعمل اليوم" id="about-works" />
           <LegalCell>
-            <p className="lg-p">
-              المحاضرات التفاعلية، الاختبارات ذاتية التصحيح للموضوعي، مصفوفة الإتقان، مكتبة البحوث برفع
-              <bdi className="lg-code lg-mono" dir="ltr">PDF</bdi> والمراجعة، الرسائل والإشعارات، والجدول الأسبوعي — والسجلّ الكامل الصادق
-              (ما يعمل حقيقة وما هو محاكاة) في <Link to="/capabilities" className="lg-link">صفحة السجلّ</Link>.
+            <ol className="p369-cap-list" aria-label="القدرات التي تعمل الآن">
+              {LIVE_CAPABILITIES.map((cap, i) => (
+                <li key={cap} className="p369-cap-row">
+                  <span className="p369-cap-lead" aria-hidden><Glyph name={ABOUT_CAP_ICONS[i % ABOUT_CAP_ICONS.length] ?? 'check'} size={17} /></span>
+                  <span className="p369-cap-text">{cap}</span>
+                  <span className="p369-cap-check" aria-hidden><Glyph name="check" size={16} /></span>
+                </li>
+              ))}
+            </ol>
+            <p className="p369-cap-foot">
+              <bdi dir="ltr">[{String(LIVE_COUNT).padStart(2, '0')}]</bdi> قدرات تعمل الآن. السجلّ الكامل، بما هو محاكاة وقيد التطوير، في
+              {' '}<Link to="/capabilities" className="lg-link">صفحة السجلّ</Link>.
             </p>
           </LegalCell>
         </section>
 
+        <section aria-labelledby="about-roles" data-w2-reveal>
+          <LegalSectionBar index={3} title="خمسة أدوار، خمس مساحات" id="about-roles" />
+          <ul className="r405-roles" aria-label="أدوار المنصّة">
+            <li className="r405-role">
+              <span className="r405-role-icon" aria-hidden><Glyph name="student" size={18} /></span>
+              <p className="r405-role-title">الطالب</p>
+              <p className="r405-role-body">مقرّراته وجدوله واختباراته ونتائجه، ومصفوفة إتقانه.</p>
+            </li>
+            <li className="r405-role">
+              <span className="r405-role-icon" aria-hidden><Glyph name="teacher" size={18} /></span>
+              <p className="r405-role-title">الأستاذ</p>
+              <p className="r405-role-body">يبني المحاضرات والاختبارات، ويرى تقدّم صفّه في مصفوفة واحدة.</p>
+            </li>
+            <li className="r405-role">
+              <span className="r405-role-icon" aria-hidden><Glyph name="admin" size={18} /></span>
+              <p className="r405-role-title">إدارة المؤسسة</p>
+              <p className="r405-role-body">المسجّلون يبنون الهيكل: الكليات والأقسام والقيد والتقارير.</p>
+            </li>
+            <li className="r405-role">
+              <span className="r405-role-icon" aria-hidden><Glyph name="quality" size={18} /></span>
+              <p className="r405-role-title">أخصائي الجودة</p>
+              <p className="r405-role-body">مؤشّرات المقرّرات والبرامج، ومراجعة الاختبارات.</p>
+            </li>
+            <li className="r405-role">
+              <span className="r405-role-icon" aria-hidden><Glyph name="owner" size={18} /></span>
+              <p className="r405-role-title">مالك المنصّة</p>
+              <p className="r405-role-body">تشغيل المنصّة ومؤسّساتها وصلاحياتها.</p>
+            </li>
+          </ul>
+        </section>
+
         <section aria-labelledby="about-builders" data-w2-reveal>
-          <LegalSectionBar index={3} title="من يبنيها" id="about-builders" />
+          <LegalSectionBar index={4} title="من يبنيها" id="about-builders" />
           <LegalCell>
             <p className="lg-p">
-              لا نضيف هنا شيئًا لم يقله المالك بعد — ما يمكن نشره عن من يبني أُلارا (خلفية، فريق، تمويل)
+              ما يمكن نشره عن من يبني أُلارا (الخلفية والفريق والتمويل) يُستكمل قبل الإطلاق؛
+              لا نكتب هنا شيئًا قبل أن يقوله المالك.
               <PendingTag />
             </p>
           </LegalCell>
         </section>
 
         <section aria-labelledby="about-data" data-w2-reveal>
-          <LegalSectionBar index={4} title="البيانات" id="about-data" />
-          <LegalCell>
-            <p className="lg-p">
-              الفصل الكامل بين بيانات العرض الاصطناعية وبياناتك الحقيقية في
-              {' '}<Link to="/legal/data" className="lg-link">صفحة البيانات</Link>،
-              وسياسات المنصّة في <Link to="/legal/privacy" className="lg-link">سياسة الخصوصية</Link> و
-              <Link to="/legal/terms" className="lg-link">شروط الاستخدام</Link>.
-            </p>
-          </LegalCell>
+          <LegalSectionBar index={5} title="البيانات والسياسات" id="about-data" />
+          <LinkRowCard
+            title="اقرأ السياسات"
+            links={[
+              {
+                to: '/legal/data',
+                icon: 'layers',
+                title: 'صفحة البيانات',
+                body: 'الحدّ بين بيانات العرض الاصطناعية وبياناتك الحقيقية.',
+              },
+              {
+                to: '/legal/privacy',
+                icon: 'shield',
+                title: 'سياسة الخصوصية',
+                body: 'ما تجمعه أُلارا ولماذا، وأين يُخزَّن، وحقوقك.',
+              },
+              {
+                to: '/legal/terms',
+                icon: 'file',
+                title: 'شروط الاستخدام',
+                body: 'ما هي أُلارا بالضبط وما ليست، وقواعد الحساب والمحتوى.',
+              },
+            ]}
+          />
         </section>
 
         <footer className="lg-colophon">
