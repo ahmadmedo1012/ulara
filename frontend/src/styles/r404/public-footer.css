@@ -1,0 +1,111 @@
+/* ════════════════════════════════════════════════════════════════════
+   r404 W3 — the mega footer (WorldPublicFooter.tsx). Imported from the
+   component module, never from main.tsx. Scoped under .w2-footer.r4-
+   footer — the funnel doors, sitemap and disclosure lines are untouched.
+
+   Added: the giant Jomhuria wordmark band (cropped at the seam, the
+   amber dot lit), a light/dark/system theme toggle riding the real
+   theme store, and a magnetic back-to-top key (pointerLife, fine
+   pointers only). Motion: transform/opacity only; RM gets a plain
+   button and a static wordmark.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · the giant wordmark band ──────────────────────────────────── */
+.r4-footer-giant {
+  position: relative;
+  overflow: hidden;
+  margin-block-start: var(--w-s6);
+  text-align: center;
+  line-height: 0;
+  pointer-events: none;
+}
+/* ambient washes: the world's shapes haloing the mark (like the story stage) */
+.r4-footer-halo {
+  position: absolute;
+  z-index: 0;
+  inline-size: 46%;
+  aspect-ratio: 1;
+  border-radius: 58% 42% 55% 45% / 48% 55% 45% 52%;
+  filter: blur(2px);
+  opacity: 0.22;
+}
+.r4-footer-halo[data-tone='peach'] {
+  background: var(--w-shape-peach);
+  inset-block-start: -18%;
+  inset-inline-start: 2%;
+}
+.r4-footer-halo[data-tone='sky'] {
+  background: var(--w-shape-sky);
+  inset-block-end: -24%;
+  inset-inline-end: 0;
+}
+:root[data-theme='dark'] .r4-footer-halo { opacity: 0.32; }
+.r4-footer-giant-word {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  font-family: var(--font-monumental, var(--font-display, inherit));
+  font-weight: 400;
+  font-size: clamp(120px, 24vw, 320px);
+  line-height: 1.06;
+  /* the footer flips the palette (cream on ink) — inherit, never re-derive */
+  color: inherit;
+  translate: 0 0.14em; /* crop the descender row at the seam, calmly */
+  user-select: none;
+}
+.r4-footer-giant-word i {
+  color: var(--w-amber);
+  opacity: 1;
+  font-style: normal;
+}
+
+@media (max-width: 560px) {
+  .r4-footer-halo { inline-size: 62%; }
+}
+
+/* ── 2 · the fine row tools: theme toggle + back-to-top ───────────── */
+.r4-footer-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s3);
+  flex-wrap: wrap;
+}
+.r4-footer-theme,
+.r4-footer-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--w-touch);
+  padding-inline: var(--w-s3);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-pill);
+  background: var(--w-surface);
+  color: var(--w2-ink-2, var(--w-ink));
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.2s var(--w-ease-out), color 0.2s var(--w-ease-out);
+}
+.r4-footer-theme:hover,
+.r4-footer-top:hover {
+  border-color: var(--w-amber);
+  color: var(--w-ink);
+}
+.r4-footer-theme svg,
+.r4-footer-top svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+.r4-theme-core { fill: var(--w-amber); stroke: none; }
+.r4-theme-rays line,
+.r4-theme-auto line { stroke: var(--w-amber); stroke-linecap: round; }
+.r4-theme-auto rect { stroke: var(--w-amber); }
+.r4-footer-top path { stroke: var(--w-ink); }
+
+/* ── 3 · reduced motion: plain tools, still wordmark ──────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .r4-footer-theme,
+  .r4-footer-top { transition: none; }
+}
