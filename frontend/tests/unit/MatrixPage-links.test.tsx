@@ -165,8 +165,15 @@ describe('MatrixPage — heatmap cells link gaps to lectures (r164d)', () => {
 
     for (const name of ['مقابض الإرسال', 'نوافذ الانزلاق', 'خوارزمية الجوار', 'ضبط المؤقتات']) {
       expect(screen.queryByRole('link', { name: new RegExp(name) })).toBeNull();
-      // …but the tile still renders its mastery state.
-      expect(screen.getByText(name)).toBeInTheDocument();
+      // …but the tile still renders its mastery state — its own name
+      // seat (`.matrix-name`) exactly; the r404 hover pop carries an
+      // aria-hidden duplicate of the title that must never satisfy
+      // this seat.
+      expect(
+        Array.from(document.querySelectorAll('.matrix-name')).some(
+          (seat) => seat.textContent === name,
+        ),
+      ).toBe(true);
     }
   });
 
