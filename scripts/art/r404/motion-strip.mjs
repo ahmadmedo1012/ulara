@@ -1,63 +1,134 @@
-#!/usr/bin/env node
 /**
- * r404 motion-strip.mjs — records a 1–2 s interaction into an 8–12 frame
- * strip + the getAnimations() census, so motion is reviewable as pixels.
- * Usage:
- *   node scripts/art/r404/motion-strip.mjs --url http://localhost:5179/ \
- *        --action hover:.w2-btn--accent --frames 10 --interval 140 --out DIR
- * Actions: hover:SEL · click:SEL · scroll:Y · load
+ * r404 motion-strip — record a 1–2s interaction as an 8–12 frame
+ * filmstrip + a getAnimations() inventory, so a wave's motion is
+ * reviewable in the PR without video.
+ *
+ *   npx tsx scripts/art/r404/motion-strip.mjs \
+ *     --id student-dashboard --role STUDENT --action hover \
+ *     --target ".nav-item.on" [--viewport 1440] [--theme light] \
+ *     [--out ../../art/r404/motion] [--frames 10]
+ *
+ * actions: hover · press · route --nav ".nav-item:nth-child(3)" ·
+ * open --target "selector" (click). Output:
+ * <out>/<id>.<action>.<viewport>.<theme>.png (the strip) + .json
+ * (animations: name/effect/duration at capture time).
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 
-const req = createRequire('/home/z/my-project/ulara/package.json');
-const { chromium } = req('playwright');
+import { launch, boot, settle } from './lib.mjs';
+import { SCREENS, VIEWPORTS } from './screens.mjs';
 
-const arg = (k, d = '') => {
-  const m = process.argv.find((a) => a.startsWith(`--${k}=`));
-  if (m) return m.slice(k.length + 3);
-  const i = process.argv.indexOf(`--${k}`);
-  return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : d;
-};
-const URL_ = arg('url', 'http://localhost:5179/');
-const ACTION = arg('action', 'load');
-const FRAMES = parseInt(arg('frames', '10'), 10);
-const STEP = parseInt(arg('interval', '140'), 10);
-const OUT = arg('out', '/home/z/my-project/art/r404/motion');
-const [W, H] = arg('viewport', '1440x900').split('x').map(Number);
-
-await mkdir(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--no-sandbox'] });
-const page = await browser.newPage({ viewport: { width: W, height: H } });
-await page.goto(URL_, { waitUntil: 'networkidle', timeout: 20000 }).catch(() => {});
-await page.evaluate(() => document.fonts?.ready).catch(() => {});
-await page.waitForTimeout(300);
-
-const animsBefore = await page.evaluate(() =>
-  document.getAnimations().slice(0, 40).map((a) => ({
-    name: a.animationName ?? a.id ?? 'transition',
-    dur: a.effect?.getTiming?.().duration ?? null,
-    play: a.playState,
-  })),
-);
-
-const [kind, sel] = ACTION.split(/:(.+)/);
-if (kind === 'hover') await page.hover(sel, { timeout: 3000 }).catch(() => {});
-if (kind === 'click') await page.click(sel, { timeout: 3000 }).catch(() => {});
-if (kind === 'scroll') await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), Number(sel));
-
-for (let i = 0; i < FRAMES; i += 1) {
-  await page.screenshot({ path: path.join(OUT, `f${String(i).padStart(2, '0')}.png`) });
-  await page.waitForTimeout(STEP);
+function arg(name, fallback = undefined) {
+  const i = process.argv.indexOf(`--${name}`);
+  if (i === -1) return fallback;
+  const v = process.argv[i + 1];
+  return v && !v.startsWith('--') ? v : true;
 }
-const animsAfter = await page.evaluate(() =>
-  document.getAnimations().slice(0, 40).map((a) => ({
-    name: a.animationName ?? a.id ?? 'transition',
-    dur: a.effect?.getTiming?.().duration ?? null,
-    play: a.playState,
-  })),
+
+const id = arg('id', 'student-dashboard');
+const role = arg('role', 'STUDENT');
+const action = arg('action', 'hover');
+const target = arg('target');
+const navSel = arg('nav', '.nav-item');
+const theme = arg('theme', 'light');
+const frames = Number(arg('frames', 10));
+const baseURL = arg('base-url', 'http://localhost:5173');
+const out = path.resolve(arg('out', 'art/r404/motion'));
+const vp = VIEWPORTS.find((v) => v.name === String(arg('viewport', '1440')));
+
+const screen = SCREENS.find((s) => s.id === id) ?? { route: '/student/dashboard' };
+
+const browser = await launch();
+const { context, page } = await boot(browser, {
+  baseURL, role, theme, viewport: { width: vp.width, height: vp.height },
+});
+await page.goto(screen.route, { waitUntil: 'load', timeout: 30000 });
+await settle(page, { extra: 300 });
+
+// Fire the interaction, then sweep frames (~110ms apart).
+const shots = [];
+const snap = () => shots.push(page.screenshot({ timeout: 8000 }).catch(() => null));
+
+const el = target ? page.locator(target).first() : null;
+if (action === 'hover' && el) {
+  await el.hover();
+} else if (action === 'press' && el) {
+  await el.hover();
+  void page.mouse.down();
+} else if (action === 'open' && el) {
+  await el.click().catch(() => undefined);
+} else if (action === 'route') {
+  await page.locator(navSel).first().click().catch(() => undefined);
+}
+await snap();
+for (let i = 1; i < frames; i++) {
+  await page.waitForTimeout(110);
+  await snap();
+}
+if (action === 'press') void page.mouse.up();
+
+const animations = await page.evaluate(() =>
+  document
+    .getAnimations()
+    .slice(0, 24)
+    .map((a) => {
+      const effect = a.effect;
+      const timing = effect?.getTiming?.() ?? {};
+      const targetEl = effect?.target;
+      return {
+        kind: a instanceof CSSAnimation ? 'css-animation'
+          : a instanceof CSSTransition ? 'css-transition' : 'waapi',
+        name:
+          a.transitionProperty ??
+          a.animationName ??
+          (a.id || ''),
+        property: effect?.getKeyframes?.().map((k) => k.transform ?? k.opacity ?? '').filter(Boolean)[0] ?? '',
+        duration: timing.duration,
+        easing: timing.easing,
+        target: targetEl ? (targetEl.className?.toString?.().slice(0, 60) || targetEl.tagName) : '',
+      };
+    }),
 );
-await writeFile(path.join(OUT, 'anims.json'), JSON.stringify({ before: animsBefore, after: animsAfter }, null, 2));
+
+await context.close();
 await browser.close();
-console.log(JSON.stringify({ frames: FRAMES, stepMs: STEP, action: kind, target: sel ?? '(page)' }));
+
+// Compose the strip 5×N on a canvas page (no native image deps).
+const valid = (await Promise.all(shots)).filter(Boolean);
+const composeBrowser = await launch();
+const composePage = await composeBrowser.newPage();
+await composePage.goto('about:blank');
+const stripPath = path.join(out, `${id}.${action}.${vp.name}.${theme}.png`);
+const stripB64 = await composePage.evaluate(
+  async ([b64s, cols]) => {
+    const load = (src) => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('decode'));
+      img.src = `data:image/png;base64,${src}`;
+    });
+    const imgs = await Promise.all(b64s.map(load));
+    const w = imgs[0].naturalWidth / 2;
+    const h = imgs[0].naturalHeight / 2;
+    const rows = Math.ceil(imgs.length / cols);
+    const c = document.createElement('canvas');
+    c.width = w * cols;
+    c.height = h * rows;
+    const x = c.getContext('2d');
+    imgs.forEach((img, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      x.drawImage(img, col * w, row * h, w, h);
+    });
+    return c.toDataURL('image/png').split(',')[1];
+  },
+  [valid.map((b) => b.toString('base64')), 5],
+);
+await composeBrowser.close();
+
+await mkdir(out, { recursive: true });
+await writeFile(stripPath, Buffer.from(stripB64, 'base64'));
+const metaPath = stripPath.replace(/\.png$/, '.json');
+await writeFile(metaPath, JSON.stringify({ id, action, target, animations }, null, 2));
+console.log(`motion-strip: ${stripPath} · ${animations.length} animations @capture`);

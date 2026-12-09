@@ -1,142 +1,168 @@
-#!/usr/bin/env node
 /**
- * r404 shoot.mjs — before/after captures for the public-face round.
- * Usage:
- *   node scripts/art/r404/shoot.mjs --base http://localhost:5179 \
- *        --out /home/z/my-project/art/r404/before [--only home,auth] [--full] [--rm]
- * Screens: 1440x900 + 390x844, light + dark. Waits on load + fonts, never sleeps > 3s.
+ * r404 shoot — capture the authenticated app's screens against the
+ * r397 mock harness (seedSession + installMockApi + frozen clock),
+ * WITHOUT the Playwright test runner. Run through tsx:
+ *
+ *   npx tsx scripts/art/r404/shoot.mjs \
+ *     --out ../../art/r404/before \
+ *     [--ids student-dashboard,teacher-dashboard] \
+ *     [--roles STUDENT,TEACHER] [--viewports 1440,390] \
+ *     [--themes light,dark] [--with-dark] [--base-url http://localhost:5173]
+ *
+ * Output: <out>/<id>.<viewport>.<theme>.png + <out>/manifest.json
+ * (per-screen console errors recorded; they FAIL nothing here —
+ * visual-smoke is the failing gate).
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 
-const req = createRequire('/home/z/my-project/ulara/package.json');
-const { chromium } = req('playwright');
+import { launch, boot, listenErrors, settle } from './lib.mjs';
+import { SCREENS, VIEWPORTS } from './screens.mjs';
 
-const arg = (k, d = '') => {
-  const m = process.argv.find((a) => a.startsWith(`--${k}=`));
-  if (m) return m.slice(k.length + 3);
-  const i = process.argv.indexOf(`--${k}`);
-  return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : d;
-};
-const has = (k) => process.argv.includes(`--${k}`);
-
-const BASE = arg('base', 'http://localhost:5179');
-const OUT = arg('out', '/home/z/my-project/art/r404/shots');
-const ONLY = arg('only', '').split(',').filter(Boolean);
-const FULL = has('full');
-const RM = has('rm');
-const SETTLE = has('settle'); /* wait for the entrance choreography to finish before capture */
-const AT = arg('at', ''); /* scroll to this selector before capture (band-level deltas) */
-const AT_OFFSET = parseInt(arg('at-offset', '0'), 10) || 0; /* extra px past the anchor */
-const MID = has('mid'); /* tall pinned tracks: park at mid-travel (the relaxing state) */
-const END = has('end'); /* tall pinned tracks: park at end-travel (the clean still state) */
-
-/* name → route (public face of the product) */
-const ROUTES = {
-  home: '/', about: '/about', help: '/help', contact: '/contact',
-  app: '/app', universities: '/universities', features: '/features',
-  campus: '/campus', capabilities: '/capabilities', vision: '/vision',
-  competitions: '/competitions', colleges: '/colleges',
-  'legal-privacy': '/legal/privacy', 'legal-terms': '/legal/terms',
-  'legal-accessibility': '/legal/accessibility',
-  auth: '/auth', register: '/auth/register', forgot: '/auth/forgot-password',
-  reset: '/auth/reset-password',
-  'err-404': '/404', 'err-403': '/403', 'err-500': '/500',
-  maintenance: '/maintenance', brand: '/__brand', plates: '/__plates',
-};
-
-const VIEWPORTS = [
-  [1440, 900],
-  [390, 844],
-];
-const THEMES = ['light', 'dark'];
-
-async function shoot(page, name, route, w, h, theme) {
-  await page.setViewportSize({ width: w, height: h });
-  if (theme === 'dark') await page.emulateMedia({ colorScheme: 'dark' });
-  else await page.emulateMedia({ colorScheme: 'light' });
-  let ok = true;
-  try {
-    await page.goto(BASE + route, { waitUntil: 'networkidle', timeout: 20000 });
-  } catch {
-    try { await page.goto(BASE + route, { waitUntil: 'load', timeout: 20000 }); } catch { ok = false; }
-  }
-  if (!ok) return { name, route, error: 'navigation failed' };
-  await page.evaluate(() => document.fonts?.ready).catch(() => {});
-  if (theme === 'dark') {
-    /* theme store resolves 'system' → media; force the token sheet to be sure */
-    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')).catch(() => {});
-  }
-  await page.waitForTimeout(theme === 'dark' ? 450 : 250); /* colour transitions settle */
-  if (SETTLE) {
-    /* entrance choreography: wait for the LAST staged animation (the drawn
-       amber underline — it finishes after the word springs and the count-up);
-       capped at 3 s, then a single frame of rest. */
-    await page
-      .waitForFunction(
-        () => {
-          const p = document.querySelector('.r4-underline-path');
-          if (!p) return true;
-          const off = parseFloat(getComputedStyle(p).strokeDashoffset);
-          return Number.isNaN(off) || off < 1;
-        },
-        { timeout: 3000 },
-      )
-      .catch(() => {});
-    await page.waitForTimeout(140);
-  }
-  if (AT) {
-    /* band-level capture: bring the selector's band into the viewport.
-       --mid parks at half the pin travel (the scrub's relaxing state);
-       --end parks at full travel (the clean, finished still state —
-       the same frame a reduced-motion visitor sees); otherwise the
-       band top anchors near the top. */
-    await page.evaluate(
-      ({ sel, mid, end, off }) => {
-        const el = document.querySelector(sel);
-        if (!el) return;
-        const top = el.getBoundingClientRect().top + window.scrollY;
-        const travel = el.getBoundingClientRect().height - window.innerHeight;
-        const y = end && travel > 60
-          ? top + travel
-          : mid && travel > 60
-            ? top + travel / 2
-            : Math.max(0, top - 90 + off);
-        window.scrollTo(0, y);
-      },
-      { sel: AT, mid: MID, end: END, off: AT_OFFSET },
-    );
-    await page.waitForTimeout(380); /* sticky pin + one scrub frame settle */
-  }
-  const file = path.join(OUT, `${name}-${w}x${h}-${theme}.png`);
-  await page.screenshot({ path: file, fullPage: FULL });
-  return { name, route, file };
+function arg(name, fallback = undefined) {
+  const i = process.argv.indexOf(`--${name}`);
+  if (i === -1) return fallback;
+  const v = process.argv[i + 1];
+  return v && !v.startsWith('--') ? v : true;
 }
+const list = (v) => (typeof v === 'string' ? v.split(',').map((s) => s.trim()) : undefined);
+
+const out = path.resolve(arg('out', 'art/r404/before'));
+const idFilter = list(arg('ids'));
+const roleFilter = list(arg('roles'))?.map((r) => r.toUpperCase());
+const vpFilter = list(arg('viewports'));
+const withDark = arg('with-dark') === true;
+const themes = list(arg('themes')) ?? ['light'];
+const baseURL = arg('base-url', 'http://localhost:5173');
+
+let screens = SCREENS;
+if (idFilter) screens = screens.filter((s) => idFilter.includes(s.id));
+if (roleFilter) screens = screens.filter((s) => roleFilter.includes(s.role));
 
 const manifest = [];
-const browser = await chromium.launch({ args: ['--no-sandbox', '--force-color-profile=srgb'] });
-const ctx = await browser.newContext({ deviceScaleFactor: 1, locale: 'ar' });
-const page = await ctx.newPage();
-await page.emulateMedia({ reducedMotion: RM ? 'reduce' : 'no-preference' });
+const browser = await launch();
 
-await mkdir(OUT, { recursive: true });
-for (const [name, route] of Object.entries(ROUTES)) {
-  if (ONLY.length && !ONLY.includes(name)) continue;
-  for (const [w, h] of VIEWPORTS) {
-    for (const theme of THEMES) {
-      const suffix = RM ? '-rm' : '';
-      const key = `${name}${suffix}`;
-      try {
-        const r = await shoot(page, key, route, w, h, theme);
-        manifest.push(r);
-      } catch (e) {
-        manifest.push({ name: key, route, error: String(e).slice(0, 120) });
+try {
+  for (const vp of VIEWPORTS) {
+    if (vpFilter && !vpFilter.includes(vp.name)) continue;
+    for (const theme of themes) {
+      // The dark pass covers the flagged top-20 (screens.mjs `dark:
+      // true`) unless --with-dark widens it; light covers everything.
+      const themeScreens = theme === 'dark' && !withDark
+        ? screens.filter((s) => s.dark)
+        : screens;
+      if (themeScreens.length === 0) continue;
+      const byRole = new Map();
+      for (const s of themeScreens) {
+        if (!byRole.has(s.role)) byRole.set(s.role, []);
+        byRole.get(s.role).push(s);
+      }
+      for (const [role, roleScreens] of byRole) {
+        const { context, page } = await boot(browser, {
+          baseURL, role, theme, viewport: { width: vp.width, height: vp.height },
+        });
+        const errors = listenErrors(page);
+        const errorsBefore = () => errors.length;
+
+        for (const s of roleScreens) {
+          const errCount = errorsBefore();
+          try {
+            await page.goto(s.route, { waitUntil: 'load', timeout: 30000 });
+            await settle(page);
+            const file = path.join(out, `${s.id}.${vp.name}.${theme}.png`);
+            await mkdir(path.dirname(file), { recursive: true });
+            /* The app scrolls an INNER container (.content), never the
+               document — Playwright's fullPage only grows the document,
+               so below-the-fold content would never be captured. With
+               content-visibility:auto the initial scrollHeight can read
+               as one screen until the lazy sections render, so WAKE the
+               page first (bottom→top), then stitch deterministically. */
+            const steps = await page.evaluate(async () => {
+              const el = document.querySelector('.content');
+              if (!el) return null;
+              el.scrollTop = el.scrollHeight;
+              await new Promise((r) => setTimeout(r, 350));
+              el.scrollTop = 0;
+              await new Promise((r) => setTimeout(r, 250));
+              return { sh: el.scrollHeight, ch: el.clientHeight };
+            });
+            let wrote = false;
+            if (steps && steps.sh > steps.ch + 40) {
+              const n = Math.min(Math.ceil(steps.sh / steps.ch), 8);
+              const parts = [];
+              for (let i = 0; i < n; i++) {
+                await page.evaluate((y) => {
+                  const el = document.querySelector('.content');
+                  if (el) el.scrollTop = y;
+                }, i * steps.ch);
+                await page.waitForTimeout(160);
+                parts.push(await page.screenshot({ animations: 'disabled', timeout: 15000 }));
+              }
+              await page.evaluate(() => {
+                const el = document.querySelector('.content');
+                if (el) el.scrollTop = 0;
+              });
+              const b64 = await page.evaluate(async (b64s) => {
+                const load = (src) => new Promise((resolve, reject) => {
+                  const img = new Image();
+                  img.onload = () => resolve(img);
+                  img.onerror = () => reject(new Error('decode'));
+                  img.src = `data:image/png;base64,${src}`;
+                });
+                const imgs = await Promise.all(b64s.map(load));
+                const w = imgs[0].naturalWidth;
+                const c = document.createElement('canvas');
+                c.width = w;
+                c.height = imgs[0].naturalHeight * imgs.length;
+                const x = c.getContext('2d');
+                imgs.forEach((img, i) => x.drawImage(img, 0, i * img.naturalHeight));
+                return c.toDataURL('image/png').split(',')[1];
+              }, parts.map((b) => b.toString('base64')));
+              await writeFile(file, Buffer.from(b64, 'base64'));
+              wrote = true;
+            }
+            if (!wrote) {
+              await page.screenshot({
+                path: file,
+                fullPage: true,
+                animations: 'disabled',
+                timeout: 15000,
+              });
+            }
+            const overflow = await page.evaluate(
+              () =>
+                document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            );
+            manifest.push({
+              id: s.id, role: s.role, route: s.route, viewport: vp.name, theme,
+              overflowPx: overflow,
+              consoleErrors: errors.slice(errCount),
+            });
+            console.log(
+              `✓ ${s.id} ${vp.name} ${theme}${overflow > 0 ? ` (overflow ${overflow}px)` : ''}`,
+            );
+          } catch (e) {
+            manifest.push({
+              id: s.id, role: s.role, route: s.route, viewport: vp.name, theme,
+              error: String(e).slice(0, 300),
+              consoleErrors: errors.slice(errCount),
+            });
+            console.log(`✗ ${s.id} ${vp.name} ${theme} — ${String(e).slice(0, 140)}`);
+          }
+        }
+        await context.close();
       }
     }
   }
+} finally {
+  await browser.close();
 }
-await browser.close();
-await writeFile(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2));
-const bad = manifest.filter((m) => m.error);
-console.log(JSON.stringify({ done: manifest.length - bad.length, failed: bad.length, errors: bad }, null, 2));
+
+await mkdir(out, { recursive: true });
+await writeFile(
+  path.join(out, 'manifest.json'),
+  JSON.stringify({ generatedAt: new Date().toISOString(), baseURL, screens: manifest }, null, 2),
+);
+const failed = manifest.filter((m) => m.error).length;
+console.log(`\nshoot done — ${manifest.length - failed}/${manifest.length} captured → ${out}`);
+process.exit(failed > 0 ? 1 : 0);

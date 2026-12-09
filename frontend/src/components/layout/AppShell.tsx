@@ -63,6 +63,12 @@ import '../../styles/landing/r369-app.css';
  * onto the canon: crimson signal · ink hairlines · flat fields. See the
  * sheet header for the retired-seat → canon table. */
 import '../../styles/shell/r397-identity.css';
+/* r404 W1 (ember-app) — THE SHELL REBORN sheet: the travelling active
+   pill, the medallion brand, the breadcrumb band, the circular theme
+   reveal, the directional route springs, shaped skeletons, the dock's
+   pill. LAST import of the shell block = the cascade's last word
+   (the same house contract every sheet above documents). */
+import '../../styles/r404/app-shell.css';
 import { SheetFrame, SheetGrain } from './SheetFrame';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
@@ -225,28 +231,13 @@ export function useEntityPageTitle(entityName?: string | null): void {
 }
 
 /* ───────────────────────────────────────────────────────────
-   THEME TRANSITION GUARD — opt into View Transitions API for
-   buttery cross-fades when the theme attribute changes.
+   THEME TRANSITION — retired in r404 W1: the MutationObserver guard
+   started the View Transition AFTER the DOM had already flipped
+   (old and new snapshots identical — a silent no-op). The circular
+   reveal now lives in components/layout/themeReveal.ts, where the
+   store write runs INSIDE the transition callback and the circle
+   grows from the pressed control.
    ─────────────────────────────────────────────────────────── */
-function useThemeTransitionGuard() {
-  useEffect(() => {
-    const html = document.documentElement;
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.type !== 'attributes' || m.attributeName !== 'data-theme') continue;
-        const doc = document as unknown as { startViewTransition?: (cb: () => void) => { finished?: Promise<void> } };
-        if (typeof doc.startViewTransition !== 'function') return;
-        html.setAttribute('data-theme-swapping', '');
-        const vt = doc.startViewTransition(() => { /* DOM already reflects swap */ });
-        vt?.finished?.finally?.(() => {
-          html.removeAttribute('data-theme-swapping');
-        });
-      }
-    });
-    observer.observe(html, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
-  }, []);
-}
 
 /* ───────────────────────────────────────────────────────────
    CARD POINTER GLOW — single delegated pointermove listener
@@ -302,7 +293,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
   useThemeSync();
   useThemeProfileSync();
   useRoleAccent();
-  useThemeTransitionGuard();
   useCardPointerGlow();
   // (useLayoutMetrics deleted in wave 7-b — audit 0-c P2-6: it wrote
   // --measured-sidebar-w/--measured-topbar-h on <html> that zero CSS/TSX
@@ -533,7 +523,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
           {/* r378 WP1: ScrollProgress retired — the ScrollSpine above
               owns the progress line for the .content scroller (one
               rAF-throttled listener, DOM-direct fill). */}
-          <Topbar onOpenCommandPalette={openPalette} />
+          {/* r404 W1: the breadcrumb drinks the resolved title —
+              nav.ts stays the single source of page names. */}
+          <Topbar title={title} onOpenCommandPalette={openPalette} />
           {/* WCAG 2.1.1 / axe scrollable-region-focusable: `.content` is
               the app's ONLY scroll container (body never scrolls — see
               layout.css's note on the .content listeners), so keyboard

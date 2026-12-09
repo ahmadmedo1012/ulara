@@ -9,7 +9,8 @@
  *
  * Routes verified against App.tsx so every link points to a real page.
  */
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
+import { useLayoutEffect, useRef } from 'react';
 import {
   Home,
   BookOpen,
@@ -135,6 +136,30 @@ export function BottomNav() {
   const openSidebar = useUiStore((s) => s.openSidebar);
   const hidden = useHideOnScroll();
   useKeyboardDockHide();
+  const location = useLocation();
+
+  /* r404 W1: the travelling dock pill — one amber seat slides under
+     the active destination on the snappy spring (transform only),
+     mirroring the sidebar's .sb-pill grammar. */
+  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const pill = pillRef.current;
+    if (!nav || !pill) return;
+    const active = nav.querySelector<HTMLElement>(
+      '.bottom-nav-item[aria-current="page"], .bottom-nav-item.active',
+    );
+    if (!active) {
+      pill.dataset.state = 'empty';
+      return;
+    }
+    const navRect = nav.getBoundingClientRect();
+    const r = active.getBoundingClientRect();
+    pill.dataset.state = 'ready';
+    pill.style.inlineSize = `${r.width - 14}px`;
+    pill.style.setProperty('--r404-dock-x', `${r.left - navRect.left + 7}px`);
+  }, [location.pathname, role]);
 
   if (!role) return null;
   // Hide while the sidebar drawer is open on phone — they would otherwise stack.
@@ -143,7 +168,9 @@ export function BottomNav() {
   const items = BOTTOM_NAV_BY_ROLE[role] ?? STUDENT;
 
   return (
-    <nav className={`bottom-nav${hidden ? ' is-hidden' : ''}`} aria-label="التنقّل السريع" data-role={role.toLowerCase()}>
+    <nav ref={navRef} className={`bottom-nav${hidden ? ' is-hidden' : ''}`} aria-label="التنقّل السريع" data-role={role.toLowerCase()}>
+      {/* r404 W1: the travelling active seat (decorative). */}
+      <span className="r404-dock-pill" ref={pillRef} aria-hidden />
       {/* r211: the first FOUR slots are the prioritized destinations;
           the fifth slot is always «المزيد» → the sidebar drawer, where
           every curated route keeps its grouped home. */}

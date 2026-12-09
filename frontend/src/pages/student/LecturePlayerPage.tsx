@@ -45,6 +45,8 @@ import '../../styles/student/pages.css';
  * opt-in root, the retired panel wall + the inner-scale masthead
  * re-seat (the r321-exams.css contract); family-unique rules only. */
 import '../../styles/student/lecture-player.css';
+/* r404 W3 — the learning flow's own sheet (timer ring, map grammar, player springs). */
+import '../../styles/r404/app-learn.css';
 
 /* fmtTime (the m:ss media clock) is lib/format.formatMmSs (13-15 fold,
  * audit 11-f P2-1) — deliberately NOT curriculumValidation.formatSec,

@@ -281,11 +281,17 @@
     padding: var(--w-s4) var(--w-s5);
     padding-block-end: calc(var(--w-s4) + env(safe-area-inset-bottom, 0px));
   }
-  .sheet-frame, .drawer {
-    background: var(--w-surface);
-    border-radius: var(--w-r-xl) var(--w-r-xl) 0 0;
-    box-shadow: var(--w-shadow-3);
-  }
+  /* r404 W1 (ember-app): `.sheet-frame, .drawer` — RETIRED, both
+     selectors. `.sheet-frame` is the SHELL's drafting frame (a fixed
+     1px hairline at the 7px inset, z 150, SheetFrame.tsx — the one
+     element in the tree carrying the class); giving it an opaque
+     surface background + radius + shadow turned it into a white
+     cover over the topbar/content/dock app-wide (the sidebar rides
+     above at z 299, which is why only the rail stayed visible — the
+     r404 atlas caught it: "pixels are the truth"). `.drawer` styled
+     nothing (the mobile drawer is nav.sidebar). The world's sheet
+     components already carry their own grounds via .modal-card /
+     .sheet-body above. */
 
   /* ═══ ACCORDION ════════════════════════════════════════════════ */
 
