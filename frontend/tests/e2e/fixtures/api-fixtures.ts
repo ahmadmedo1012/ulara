@@ -60,6 +60,9 @@ export interface FixtureUser {
   avatarColor: string | null;
   avatarInitials: string | null;
   scopeFacultyId: string | null;
+  /* r405 closeout: institution-bound staff fixtures carry the demo
+   * membership; the interface owns it so TS stays honest about it. */
+  memberships?: Array<{ institution: { id: string; name: string; slug: string; status: 'ACTIVE' } }>;
 }
 
 
