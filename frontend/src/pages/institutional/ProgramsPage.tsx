@@ -59,7 +59,7 @@ export function InstitutionProgramsPage() {
     {
       kind: 'select', name: 'credentialTypeCode', label: 'الشهادة الممنوحة',
       options: (credentialTypesQuery.data ?? []).map((c) => ({ value: c.code, label: c.nameAr })),
-      hint: 'أنواع الشهادات تعرضها كما يعيدها دليل الخدمة — لا قائمة محلية.',
+      hint: 'أنواع الشهادات تعرضها كما يعيدها دليل الخدمة. لا قائمة محلية.',
     },
     { kind: 'number', name: 'durationMonths', label: 'المدة (بالأشهر)', min: 1, max: 96 },
     { kind: 'number', name: 'totalCreditHours', label: 'إجمالي الساعات المعتمدة', min: 0, max: 999 },
@@ -127,7 +127,7 @@ export function InstitutionProgramsPage() {
       <PageHeader icon={Compass}
         title="البرامج والخطط الدراسية"
         eyebrow="مساحة العمل المؤسسية"
-        description="البرامج الأكاديمية والتقنية والمهنية، وإصدارات الخطط الدراسية المعتمدة، والفصول الدراسية — المقررات تُدار في مقررات المنصة وترتبط بالخطة هنا."
+        description="البرامج الأكاديمية والتقنية والمهنية، وإصدارات الخطط الدراسية المعتمدة، والفصول الدراسية. المقررات تُدار في مقررات المنصة وترتبط بالخطة هنا."
         meta={canManage ? (
           <span className="inst-actions">
             <button type="button" className="btn ghost sm" onClick={() => setTermOpen(true)}>فصل دراسي</button>

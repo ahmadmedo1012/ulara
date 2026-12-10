@@ -185,7 +185,7 @@ function OwnerActionStrip({ alerts }: { alerts: OperationalAlert[] }) {
       icon: AlertTriangle,
       title: 'تنبيهات تشغيليّة',
       desc: critical > 0
-        ? `${countAr(alerts.length, OPEN_ALERT_FORMS)} — منها ${countAr(critical, CRITICAL_ALERT_FORMS)}`
+        ? `${countAr(alerts.length, OPEN_ALERT_FORMS)}. منها ${countAr(critical, CRITICAL_ALERT_FORMS)}`
         : countAr(alerts.length, OPEN_ALERT_FORMS),
       to: '/owner/alerts',
       hint: 'فتح التنبيهات التشغيليّة',

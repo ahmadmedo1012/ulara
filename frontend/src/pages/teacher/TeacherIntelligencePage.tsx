@@ -539,7 +539,7 @@ export function TeacherOfferingDetailPage() {
       />
 
       {tab === 'students' && (
-        <SheetSection title="قائمة الطلاب — تحليل لحظي">
+        <SheetSection title="قائمة الطلاب. تحليل لحظي">
           {students.isPending ? (
             <ListSkeleton rows={4} />
           ) : students.isError ? (
@@ -624,7 +624,7 @@ export function TeacherOfferingDetailPage() {
             <EmptyState
               icon={Lightbulb}
               title="ابدأ باقتراح ذكي"
-              description="اقتراح قالبيّ لهيكل منهج بمطابقة اسم المقرّر — لا تحليل ذكيّ للمحتوى (محاكاة حتى نموذج حقيقي)."
+              description="اقتراح قالبيّ لهيكل منهج بمطابقة اسم المقرّر. لا تحليل ذكيّ للمحتوى (محاكاة حتى نموذج حقيقي)."
             />
           )}
           {suggest.data && (

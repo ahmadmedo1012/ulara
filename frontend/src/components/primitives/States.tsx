@@ -87,7 +87,7 @@ export function EmptyState({
    * user what to do next. Pass an explicit description to override;
    * pass '' to opt out entirely (nothing renders).
    */
-  description = 'تعال لاحقاً — أو حدّث الصفحة للتحقق من وجود محتوى جديد.',
+  description = 'تعال لاحقاً. أو حدّث الصفحة للتحقق من وجود محتوى جديد.',
   action,
   variant = 'default',
 }: {

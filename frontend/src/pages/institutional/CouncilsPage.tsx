@@ -97,7 +97,7 @@ export function InstitutionCouncilsPage() {
     setBusy(true);
     try {
       await mutations.setStatus({ id: transitionTarget.id, status: transitionStatus });
-      toast.success(transitionStatus === 'DISSOLVED' ? 'حُلّ المجلس — بقي في السجل التاريخي' : transitionStatus === 'CANCELLED' ? 'أُلغي المجلس (إجراء كتابي — قابل للتراجع)' : 'أُعيد تفعيل المجلس');
+      toast.success(transitionStatus === 'DISSOLVED' ? 'حُلّ المجلس. بقي في السجل التاريخي' : transitionStatus === 'CANCELLED' ? 'أُلغي المجلس (إجراء كتابي. قابل للتراجع)' : 'أُعيد تفعيل المجلس');
       setTransitionTarget(null);
     } catch (err) {
       toast.error(serverError(err, 'تعذّر تغيير حالة المجلس.'));
@@ -180,7 +180,7 @@ export function InstitutionCouncilsPage() {
       <PageHeader icon={UsersRound}
         title="المجالس واللجان"
         eyebrow="مساحة العمل المؤسسية"
-        description="مجالس الجامعة والكليات والأقسام والمجالس العلمية ومجالس التأديب واللجان الدائمة — بالنصاب، والاجتماعات، والمحاضر، والقرارات، والمتابعة."
+        description="مجالس الجامعة والكليات والأقسام والمجالس العلمية ومجالس التأديب واللجان الدائمة. بالنصاب، والاجتماعات، والمحاضر، والقرارات، والمتابعة."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setFormOpen(true)}>
             <Icon icon={Plus} size={16} /> مجلس جديد
@@ -284,7 +284,7 @@ export function InstitutionCouncilsPage() {
             ? `إلغاء «${transitionTarget?.nameAr ?? ''}» (إجراء كتابي)`
             : `إعادة تفعيل «${transitionTarget?.nameAr ?? ''}»`}
         description={transitionStatus === 'DISSOLVED'
-          ? 'الحلّ نهائي (D16) — يبقى المجلس في السجل التاريخي؛ الخَلَف مجلسٌ جديد يُنشأ بقرار.'
+          ? 'الحلّ نهائي (D16). يبقى المجلس في السجل التاريخي؛ الخَلَف مجلسٌ جديد يُنشأ بقرار.'
           : transitionStatus === 'CANCELLED'
             ? 'الإلغاء الكتابي قابل للتراجع (إعادة التفعيل)، بعكس الحلّ.'
             : 'يُعاد المجلس إلى الحالة القائمة.'}

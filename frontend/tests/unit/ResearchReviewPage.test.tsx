@@ -174,12 +174,12 @@ describe('ReviewWorkspace — the selection discard guard (15-e P1-6, r304 recom
 
 /* ── r157 / 6A8 — GRADED rides the queue; the publish loop is reachable ── */
 describe('ResearchReviewPage — the GRADED queue section (r157 / 6A8)', () => {
-  it('a GRADED paper renders the «مُقيَّمة — جاهزة للنشر» section with the gold status chip, the publish CTA in the workspace and an honest KPI', async () => {
+  it('a GRADED paper renders the «مُقيَّمة. جاهزة للنشر» section with the gold status chip, the publish CTA in the workspace and an honest KPI', async () => {
     mocks.queue.data = [GRADED_PAPER];
     renderPage();
 
     // The section (label per the queue grammar)…
-    expect(screen.getByText('مُقيَّمة — جاهزة للنشر')).toBeInTheDocument();
+    expect(screen.getByText('مُقيَّمة. جاهزة للنشر')).toBeInTheDocument();
     // …the status chip on the row (R305-A7: dot+label chip — the tone
     // rides the dot modifier, the Arabic label rides beside it; state
     // is never color alone)…
@@ -283,7 +283,7 @@ describe('ReviewWorkspace — error language (15-j P0-1)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'تأكيد التقييم' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('تعذَّر حفظ التقييم — تحقّق من اتصالك ثم أعد المحاولة.');
+    expect(alert).toHaveTextContent('تعذَّر حفظ التقييم. تحقّق من اتصالك ثم أعد المحاولة.');
     expect(alert).not.toHaveTextContent('Already submitted');
     // The workspace stays put — the failure is never silent and the
     // draft is never destroyed by it.
@@ -318,7 +318,7 @@ describe('ResearchReviewPage — queue state coherence (r164f)', () => {
     // the same words also label the KPI cell above)
     expect(screen.getByText('بانتظار تقييمك', { selector: '.pf-section-title' })).toBeInTheDocument();
     expect(screen.getByText('رفضها الفحص التجريبي (محاكاة)')).toBeInTheDocument();
-    expect(screen.getByText('مُقيَّمة — جاهزة للنشر')).toBeInTheDocument();
+    expect(screen.getByText('مُقيَّمة. جاهزة للنشر')).toBeInTheDocument();
 
     // …the pending row's warning status chip with the shared label
     // (R305-A7: the .badge amber class retired for the dot+label chip —

@@ -100,7 +100,7 @@ export function InstitutionFacilitiesPage() {
   const eqFields: InstField[] = [
     { kind: 'text', name: 'nameAr', label: 'اسم الجهاز/المعدة', required: true, maxLength: 160 },
     { kind: 'text', name: 'code', label: 'الرمز', maxLength: 40 },
-    { kind: 'select', name: 'facilityId', label: 'المنشأة', options: facilitiesOptions, hint: 'اختياري — يمكن ربط الجهاز بوحدة لاحقًا.' },
+    { kind: 'select', name: 'facilityId', label: 'المنشأة', options: facilitiesOptions, hint: 'اختياري. يمكن ربط الجهاز بوحدة لاحقًا.' },
     { kind: 'text', name: 'category', label: 'الفئة', maxLength: 120 },
     { kind: 'text', name: 'serialNumber', label: 'الرقم التسلسلي', maxLength: 120 },
     {
@@ -153,7 +153,7 @@ export function InstitutionFacilitiesPage() {
       <PageHeader icon={Wrench}
         title="المعامل والورش والموارد"
         eyebrow="مساحة العمل المؤسسية"
-        description="المنشآت المادية — معامل وورش وقاعات تدريب عملي — وأجهزتها ومعداتها، وأوامر الصيانة، والحجوزات، وسجلات السلامة. مستقلة عن المعامل الافتراضية في منصة التعلم."
+        description="المنشآت المادية. معامل وورش وقاعات تدريب عملي. وأجهزتها ومعداتها، وأوامر الصيانة، والحجوزات، وسجلات السلامة. مستقلة عن المعامل الافتراضية في منصة التعلم."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setFacOpen(true)}>
             <Icon icon={Plus} size={16} /> منشأة جديدة
@@ -215,7 +215,7 @@ export function InstitutionFacilitiesPage() {
         index="02"
         caption="EQUIPMENT"
         title="الأجهزة والمعدات"
-        description="جرد الأصول وحالتها الفنية ومسؤوليها — وربطها بالبرامج التي تخدمها من صفحة تفاصيل المنشأة."
+        description="جرد الأصول وحالتها الفنية ومسؤوليها. وربطها بالبرامج التي تخدمها من صفحة تفاصيل المنشأة."
         actions={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setEqOpen(true)}>
             <Icon icon={Plus} size={16} /> جهاز جديد
@@ -303,7 +303,7 @@ export function InstitutionFacilityDetailPage() {
       options: programOptions,
       hint: linkMode === 'link'
         ? 'الربط يوثّق أن هذا الجهاز يخدم البرنامج المحدد (معايير التدريب العملي).'
-        : 'يفصل الجهاز عن البرنامج المحدد — اختر البرنامج الذي تعرفه مربوطًا (الخادم يرفض غير المربوط).',
+        : 'يفصل الجهاز عن البرنامج المحدد. اختر البرنامج الذي تعرفه مربوطًا (الخادم يرفض غير المربوط).',
     },
   ];
 
@@ -467,7 +467,7 @@ export function InstitutionFacilityDetailPage() {
               index="02"
               caption="EQUIPMENT"
               title="أجهزة المنشأة"
-              description="جرد المنشأة — كل جهاز يوثّق البرامج التي يخدمها (معايير التدريب العملي)."
+              description="جرد المنشأة. كل جهاز يوثّق البرامج التي يخدمها (معايير التدريب العملي)."
             >
               <InstStates
                 isLoading={equipmentQuery.isLoading}

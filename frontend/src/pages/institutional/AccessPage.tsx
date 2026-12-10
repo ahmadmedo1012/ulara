@@ -71,9 +71,9 @@ export function InstitutionAccessPage() {
       options: (Object.keys(CAPABILITY_LABELS) as InstCapability[]).map((c) => ({
         value: c, label: CAPABILITY_LABELS[c] ?? c,
       })),
-      hint: 'منحة واحدة لقدرة واحدة (D5) — نطاقها شجرة الوحدة المحددة أو المؤسسة ككل، وتُدمج مع قدرات العضوية. النقض الصريح يظل أقوى من أي منح.',
+      hint: 'منحة واحدة لقدرة واحدة (D5). نطاقها شجرة الوحدة المحددة أو المؤسسة ككل، وتُدمج مع قدرات العضوية. النقض الصريح يظل أقوى من أي منح.',
     },
-    { kind: 'select', name: 'orgUnitId', label: 'نطاق الوحدة', options: unitOptions, placeholder: '— على مستوى المؤسسة —' },
+    { kind: 'select', name: 'orgUnitId', label: 'نطاق الوحدة', options: unitOptions, placeholder: '. على مستوى المؤسسة. ' },
     { kind: 'text', name: 'reason', label: 'سبب المنح', maxLength: 240 },
   ];
 
@@ -117,7 +117,7 @@ export function InstitutionAccessPage() {
       <PageHeader icon={KeyRound}
         title="الصلاحيات والأدوار"
         eyebrow="مساحة العمل المؤسسية"
-        description="من يملك ماذا ولماذا — دور المنصة، العضوية المؤسسية، منح النطاق، والقدرات الفعّالة كما تحسبها الخدمة. التعيين الوظيفي ليس مصدر صلاحية."
+        description="من يملك ماذا ولماذا. دور المنصة، العضوية المؤسسية، منح النطاق، والقدرات الفعّالة كما تحسبها الخدمة. التعيين الوظيفي ليس مصدر صلاحية."
         meta={canAssign ? (
           <button type="button" className="btn primary sm" onClick={() => setGrantOpen(true)}>
             <Icon icon={Plus} size={16} /> منح صلاحية
@@ -166,13 +166,13 @@ export function InstitutionAccessPage() {
               { label: 'دور المنصة', value: user ? PLATFORM_ROLE_LABELS[user.role] ?? user.role : null },
               {
                 label: 'المؤسسة الحالية',
-                value: currentInstitution ? currentInstitution.name : 'لا يوجد سياق — اختر مؤسستك.',
+                value: currentInstitution ? currentInstitution.name : 'لا يوجد سياق. اختر مؤسستك.',
               },
               {
                 label: 'دور العضوية هنا',
                 value: membershipRole ? PLATFORM_ROLE_LABELS[membershipRole] ?? membershipRole : '—',
               },
-              { label: 'تعيينك الوظيفي', value: 'يُعرض في صفحة تفاصيلك بدليل الأفراد — مستقل عن الصلاحيات.' },
+              { label: 'تعيينك الوظيفي', value: 'يُعرض في صفحة تفاصيلك بدليل الأفراد. مستقل عن الصلاحيات.' },
             ]}
           />
         </InstSection>
@@ -206,7 +206,7 @@ export function InstitutionAccessPage() {
           index="03"
           caption="MY GRANTS"
           title="منح صلاحياتي على الوحدات"
-          description="منح نطاقها وحدة تنظيمية أو المؤسسة ككل — قدرة واحدة لكل منحة (GET /me/unit-capabilities)."
+          description="منح نطاقها وحدة تنظيمية أو المؤسسة ككل. قدرة واحدة لكل منحة (GET /me/unit-capabilities)."
         >
           <InstStates
             isLoading={myGrantsQuery.isLoading}
@@ -283,7 +283,7 @@ export function InstitutionAccessPage() {
       <InstFormDialog
         open={grantOpen}
         title="منح صلاحية نطاق"
-        description="منحة واحدة لقدرة واحدة ضمن النطاق المحدد — شجرة الوحدة أو المؤسسة ككل. النقض الصريح يظل أقوى من أي منح."
+        description="منحة واحدة لقدرة واحدة ضمن النطاق المحدد. شجرة الوحدة أو المؤسسة ككل. النقض الصريح يظل أقوى من أي منح."
         fields={grantFields}
         submitLabel="منح"
         busy={busy}

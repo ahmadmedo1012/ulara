@@ -70,7 +70,7 @@ function failedSavesLabel(n: number): string {
  * fields absent → amber «لم يُتحقق بعد». The LOCAL warning treatment
  * is unchanged. */
 const STORAGE_DRIVER_LABEL: Record<string, string> = {
-  local: 'محليّ — قرص الخادم',
+  local: 'محليّ. قرص الخادم',
   s3: 'تخزين كائنات (S3-متوافق)',
 };
 
@@ -120,7 +120,7 @@ export function OwnerSystemPage() {
         Object.fromEntries(Object.entries(prev).filter(([key]) => failedKeys.has(key))),
       );
       toast.error(
-        `تعذّر حفظ ${failedSavesLabel(failedKeys.size)} — أُبقيت قيمه في المحرّر، حاول مجدداً.`,
+        `تعذّر حفظ ${failedSavesLabel(failedKeys.size)}. أُبقيت قيمه في المحرّر، حاول مجدداً.`,
         // r134 فشل→تعذّر family canon (cross-repo audit): the toast title
         // was the last فشل error verb on this surface.
         { title: 'تعذّر حفظ الإعدادات' },
@@ -332,7 +332,7 @@ export function OwnerSystemPage() {
               <AlertRow
                 color="red"
                 icon={AlertTriangle}
-                title="مخزن الكائنات لا يستجيب — الرفعات الجديدة ستفشل حتى يعود"
+                title="مخزن الكائنات لا يستجيب. الرفعات الجديدة ستفشل حتى يعود"
                 description={(
                   <>
                     السائق مهيّأ بـ<bdi>S3</bdi> لكن آخر فحص لم يتلقَّ ردًّا. تحقّق من متغيّرات{' '}
@@ -347,7 +347,7 @@ export function OwnerSystemPage() {
               <AlertRow
                 color="amber"
                 icon={AlertTriangle}
-                title="الرفعات لا تنجو من إعادة النشر — يتطلب إعداد تخزين دائم (S3)"
+                title="الرفعات لا تنجو من إعادة النشر. يتطلب إعداد تخزين دائم (S3)"
                 description={(
                   <>
                     أوراق البحث وملفات المقرّرات المرفوعة ستُفقد عند كل نشر جديد. دوامها يتطلب
@@ -413,7 +413,7 @@ export function OwnerSystemPage() {
               {toggleFlag.isError && (
                 <div className="form-error" role="alert">
                   <span className="form-error-msg">
-                    {`تعذّر تحديث العلم «${toggleFlag.variables?.slug ?? ''}» — القيمة المعروضة هي آخر حالة محفوظة.`}
+                    {`تعذّر تحديث العلم «${toggleFlag.variables?.slug ?? ''}». القيمة المعروضة هي آخر حالة محفوظة.`}
                   </span>
                   <button type="button" className="btn ghost sm" onClick={retryFlagToggle}>
                     إعادة المحاولة
@@ -559,6 +559,7 @@ export function OwnerSystemPage() {
                   className="btn primary"
                   onClick={handleSaveSettings}
                   disabled={savingSettings || updateSetting.isPending || Object.keys(editedSettings).length === 0}
+                  title={Object.keys(editedSettings).length === 0 && !savingSettings ? 'عدّل قيمة أولاً ثم احفظ' : undefined}
                 >
                   <Icon icon={CheckCircle2} size={16} />
                   {savingSettings ? 'جارٍ الحفظ…' : 'حفظ الإعدادات'}

@@ -68,7 +68,7 @@ describe('BottomNav — OWNER branch', () => {
       '/owner/notifications',
     ]);
     // The fifth slot is the drawer trigger — a named button, not a link.
-    const more = within(nav).getByRole('button', { name: 'المزيد — فتح القائمة الكاملة' });
+    const more = within(nav).getByRole('button', { name: 'المزيد: فتح القائمة الكاملة' });
     /* r410: aria-haspopup is RETIRED (the drawer is a nav sheet, not a
        menu — SRs announced a menu that never appeared; see the r410
        navigation wave notes in docs/redesign/r410/CHANGES.md). */

@@ -131,7 +131,7 @@ export function OwnerRealtimePage() {
             <div className="owner-live-pulse" />
             <span className="status-text">
               {refreshFailed
-                ? 'تعذّر تحديث القراءات — آخر قراءة محفوظة'
+                ? 'تعذّر تحديث القراءات. آخر قراءة محفوظة'
                 : alerts.isPending
                   ? 'جارٍ جلب حالة التنبيهات…'
                   : alerts.isError

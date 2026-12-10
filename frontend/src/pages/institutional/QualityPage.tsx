@@ -102,7 +102,7 @@ export function InstitutionQualityPage() {
 
   const saFields: InstField[] = [
     { kind: 'text', name: 'periodLabel', label: 'دورة التقييم', required: true, maxLength: 60, hint: 'مثال: 2026/2027.' },
-    { kind: 'select', name: 'orgUnitId', label: 'الوحدة', options: unitOptions, placeholder: '— المؤسسة ككل —' },
+    { kind: 'select', name: 'orgUnitId', label: 'الوحدة', options: unitOptions, placeholder: '. المؤسسة ككل. ' },
     { kind: 'select', name: 'criteriaSetId', label: 'حزمة المعايير', options: criteriaOptions },
     { kind: 'textarea', name: 'summary', label: 'الملخص', rows: 3, maxLength: 1000 },
   ];
@@ -272,7 +272,7 @@ export function InstitutionQualityPage() {
       <PageHeader icon={Award}
         title="الجودة والاعتماد"
         eyebrow="مساحة العمل المؤسسية"
-        description="ضمان الجودة الداخلي والتقييم الذاتي لمكتب جودة مؤسستك — منفصلان عن اعتماد الجهات الخارجية (المركز الوطني لضمان الجودة) وحزمة معاييره المعتمدة."
+        description="ضمان الجودة الداخلي والتقييم الذاتي لمكتب جودة مؤسستك. منفصلان عن اعتماد الجهات الخارجية (المركز الوطني لضمان الجودة) وحزمة معاييره المعتمدة."
         meta={
           <span className="inst-actions">
             {canInternal && (
@@ -327,7 +327,7 @@ export function InstitutionQualityPage() {
         index="01"
         caption="SELF-ASSESSMENT"
         title="التقييم الذاتي الداخلي (مكتب ضمان الجودة)"
-        description="دورة مكتب الجودة الداخلية: مسودة ← مُقدمة ← قيد المراجعة ← معتمدة ← مؤرشفة. الكتابة تتطلب منحًا صريحًا لقدرة «إدارة التقييم الذاتي الداخلي» — لا يملكها أحد افتراضيًا."
+        description="دورة مكتب الجودة الداخلية: مسودة ← مُقدمة ← قيد المراجعة ← معتمدة ← مؤرشفة. الكتابة تتطلب منحًا صريحًا لقدرة «إدارة التقييم الذاتي الداخلي». لا يملكها أحد افتراضيًا."
         pad="none"
       >
         {!canInternal && (
@@ -395,7 +395,7 @@ export function InstitutionQualityPage() {
         index="03"
         caption="CRITERIA SETS"
         title="حزم معايير الاعتماد"
-        description="المعايير المعتمدة كما يعيدها الدليل (الجهة + الإصدار + المعايير الفرعية) — لا نصوص مخترعة."
+        description="المعايير المعتمدة كما يعيدها الدليل (الجهة + الإصدار + المعايير الفرعية). لا نصوص مخترعة."
       >
         <InstStates
           isLoading={criteriaSetsQuery.isLoading}

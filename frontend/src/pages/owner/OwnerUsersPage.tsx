@@ -144,7 +144,7 @@ export function OwnerUsersPage() {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30_000);
       if (rows != null && rows === 0) {
-        setActionError({ title: 'الملف فارغ', detail: 'لا حسابات في هذا النطاق — جرّب تصدير فئة أخرى.' });
+        setActionError({ title: 'الملف فارغ', detail: 'لا حسابات في هذا النطاق. جرّب تصدير فئة أخرى.' });
       }
     } catch (e) {
       setActionError({ title: 'تعذّر التصدير', detail: apiErrorMessage(e, 'حاول مرة أخرى بعد لحظات.') });
@@ -615,6 +615,7 @@ export function OwnerUsersPage() {
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={page <= 1}
                       aria-label="الصفحة السابقة"
+                      title={page <= 1 ? 'لا صفحة قبل هذه' : undefined}
                     >
                       <Icon icon={ChevronRight} size={16} aria-hidden />
                       السابق
@@ -639,6 +640,7 @@ export function OwnerUsersPage() {
                       onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                       disabled={page >= totalPages}
                       aria-label="الصفحة التالية"
+                      title={page >= totalPages ? 'لا صفحة بعد هذه' : undefined}
                     >
                       التالي
                       <Icon icon={ChevronLeft} size={16} aria-hidden />

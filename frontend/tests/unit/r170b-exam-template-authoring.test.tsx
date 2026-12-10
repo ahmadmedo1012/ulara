@@ -330,7 +330,7 @@ describe('ExamTemplateDetailPage — r170b author actions', () => {
     fireEvent.change(await screen.findByLabelText('عنوان القالب'), { target: { value: 'قص' } });
     fireEvent.click(screen.getByRole('button', { name: 'حفظ التعديل' }));
 
-    expect(await screen.findByText('العنوان قصير — 3 أحرف على الأقل.')).toBeTruthy();
+    expect(await screen.findByText('العنوان قصير. 3 أحرف على الأقل.')).toBeTruthy();
     expect(mocks.apiPatch).not.toHaveBeenCalled();
   });
 

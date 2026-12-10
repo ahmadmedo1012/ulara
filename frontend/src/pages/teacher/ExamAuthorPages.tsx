@@ -233,11 +233,11 @@ export function publishGateReason(
     case 'APPROVED':
       return null;
     case 'PENDING_REVIEW':
-      return 'بانتظار مراجعة الجودة — يُفتح النشر بعد اعتمادها.';
+      return 'بانتظار مراجعة الجودة. يُفتح النشر بعد اعتمادها.';
     case 'REJECTED':
       return template.moderationNote
-        ? 'رفضته الجودة — طالِع ملاحظتها أدناه، وعدّل القالب ليعود إلى المراجعة.'
-        : 'رفضته الجودة — عدّل القالب ليعود إلى المراجعة.';
+        ? 'رفضته الجودة. طالِع ملاحظتها أدناه، وعدّل القالب ليعود إلى المراجعة.'
+        : 'رفضته الجودة. عدّل القالب ليعود إلى المراجعة.';
     case 'PUBLISHED':
       return 'هذا الاختبار منشور بالفعل.';
     case 'CLOSED':
@@ -276,8 +276,8 @@ export type EditTemplateDraftErrors = Partial<Record<'title' | 'durationMin' | '
 export function validateEditTemplateDraft(d: EditTemplateDraftState): EditTemplateDraftErrors {
   const errors: EditTemplateDraftErrors = {};
   const title = d.title.trim();
-  if (title.length < 3) errors.title = 'العنوان قصير — 3 أحرف على الأقل.';
-  else if (title.length > 200) errors.title = 'العنوان طويل — الحد 200 حرف.';
+  if (title.length < 3) errors.title = 'العنوان قصير. 3 أحرف على الأقل.';
+  else if (title.length > 200) errors.title = 'العنوان طويل. الحد 200 حرف.';
   const dur = Number(d.durationMin);
   if (d.durationMin.trim() === '' || !Number.isInteger(dur) || dur < 5 || dur > 480) {
     errors.durationMin = 'المدة عدد صحيح بين 5 و 480 دقيقة.';
@@ -457,8 +457,8 @@ export function validateQuestionDraft(d: QuestionDraftState): QuestionDraftError
   const errors: QuestionDraftErrors = {};
   if (!d.categoryId) errors.categoryId = 'اختر تصنيف السؤال.';
   const prompt = d.prompt.trim();
-  if (prompt.length < 5) errors.prompt = 'نص السؤال قصير جداً — 5 أحرف على الأقل.';
-  else if (prompt.length > 2000) errors.prompt = 'نص السؤال طويل — الحد 2000 حرف.';
+  if (prompt.length < 5) errors.prompt = 'نص السؤال قصير جداً. 5 أحرف على الأقل.';
+  else if (prompt.length > 2000) errors.prompt = 'نص السؤال طويل. الحد 2000 حرف.';
   if (d.type === 'MCQ' || d.type === 'TRUE_FALSE') {
     if (d.choices.some((c) => c.trim() === '')) errors.choices = 'أكمل نص كل الخيارات.';
     else if (d.choices.length < 2) errors.choices = 'خياران على الأقل.';
@@ -530,8 +530,8 @@ export type TemplateDraftErrors = Partial<
 export function validateTemplateDraft(d: TemplateDraftState): TemplateDraftErrors {
   const errors: TemplateDraftErrors = {};
   const title = d.title.trim();
-  if (title.length < 3) errors.title = 'العنوان قصير — 3 أحرف على الأقل.';
-  else if (title.length > 200) errors.title = 'العنوان طويل — الحد 200 حرف.';
+  if (title.length < 3) errors.title = 'العنوان قصير. 3 أحرف على الأقل.';
+  else if (title.length > 200) errors.title = 'العنوان طويل. الحد 200 حرف.';
   if (d.scope === 'offering' && !d.offeringId) errors.scope = 'اختر المقرّر الذي يُخصَّص له الاختبار.';
   if (d.scope === 'faculty' && !d.facultyId) errors.scope = 'اختر الكلّيّة التي يُخصَّص لها الاختبار.';
   const dur = Number(d.durationMin);
@@ -672,7 +672,7 @@ function PermissionDeniedBlock() {
   return (
     <PermissionDeniedState
       title="صلاحية التأليف غير مفعَّلة لحسابك"
-      detail="إنشاء الأسئلة وقوالب الاختبارات يتطلب صلاحية «إنشاء اختبارات» — تواصل مع إدارة المنصة لمنحها."
+      detail="إنشاء الأسئلة وقوالب الاختبارات يتطلب صلاحية «إنشاء اختبارات». تواصل مع إدارة المنصة لمنحها."
       onBack={() => navigate('/teacher/dashboard')}
     />
   );
@@ -696,7 +696,7 @@ function MyTemplatesSection({ onBuild }: { onBuild: () => void }) {
             <span className="sg-label">
               {q.isPending
                 ? 'جارٍ التحميل…'
-                : `${countAr(q.data.length, ['قالب واحد', 'قالبان', 'قوالب', 'قالباً'])} — يُفتح النشر بعد اعتماد الجودة.`}
+                : `${countAr(q.data.length, ['قالب واحد', 'قالبان', 'قوالب', 'قالباً'])}. يُفتح النشر بعد اعتماد الجودة.`}
             </span>
           )}
           {/* R342-09: the tab's build action rides the accent register
@@ -747,7 +747,7 @@ function MyTemplatesSection({ onBuild }: { onBuild: () => void }) {
 function TemplateRow({ template }: { template: ExamTemplateRow }) {
   // A6 P3 (22-a): one label for the general scope everywhere — the row
   // used to say «عام» while the detail said «عام — كل الكلّيّات».
-  const GENERAL_SCOPE = 'عام — كل الكلّيّات';
+  const GENERAL_SCOPE = 'عام. كل الكلّيّات';
   const scope = template.offering
     ? `${template.offering.course.name} · ${template.offering.course.code}`
     : template.faculty
@@ -896,7 +896,7 @@ function PublishButton({
       </Button>
       {publish.isError && (
         <span role="alert" className="text-xs exa-error-line exa-error-center">
-          {apiErrorMessage(publish.error, 'تعذَّر النشر — حاول مرة أخرى.')}
+          {apiErrorMessage(publish.error, 'تعذَّر النشر. حاول مرة أخرى.')}
         </span>
       )}
       <ConfirmDialog
@@ -1035,7 +1035,7 @@ function QuestionBankSection() {
           description={
             filtered
               ? 'جرّب كلمات بحث مختلفة أو أزل بعض عوامل التصفية.'
-              : 'أنشئ أول سؤال — بعد اعتماده من الجودة سيظهر هنا ويصبح متاحاً للقوالب.'
+              : 'أنشئ أول سؤال. بعد اعتماده من الجودة سيظهر هنا ويصبح متاحاً للقوالب.'
           }
           action={
             !filtered ? (
@@ -1276,7 +1276,7 @@ function CreateQuestionModal({ onClose }: { onClose: () => void }) {
               label="تصنيف السؤال"
               htmlFor="newq-category"
               error={errors.categoryId}
-              hint={categoriesEmpty ? 'تصنيفات الأسئلة تنشئها إدارة المنصة — تواصل معهم لإضافتها.' : undefined}
+              hint={categoriesEmpty ? 'تصنيفات الأسئلة تنشئها إدارة المنصة. تواصل معهم لإضافتها.' : undefined}
             >
               <select
                 id="newq-category"
@@ -1358,7 +1358,7 @@ function CreateQuestionModal({ onClose }: { onClose: () => void }) {
               <Field
                 label="معيار التصحيح (اختياري)"
                 htmlFor="newq-rubric"
-                hint="الأسئلة المقالية تُصحَّح يدوياً — يظهر المعيار للمصحح"
+                hint="الأسئلة المقالية تُصحَّح يدوياً. يظهر المعيار للمصحح"
               >
                 <textarea
                   id="newq-rubric"
@@ -1414,7 +1414,7 @@ function CreateQuestionModal({ onClose }: { onClose: () => void }) {
 
             {create.isError && (
               <p role="alert" className="text-xs exa-error-line">
-                {apiErrorMessage(create.error, 'تعذَّر حفظ السؤال — تحقّق من البيانات وحاول مرة أخرى.')}
+                {apiErrorMessage(create.error, 'تعذَّر حفظ السؤال. تحقّق من البيانات وحاول مرة أخرى.')}
               </p>
             )}
 
@@ -1664,7 +1664,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
                 value={draft.title}
                 error={!!errors.title}
                 maxLength={200}
-                placeholder="مثال: اختبار نصفي — الشبكات"
+                placeholder="مثال: اختبار نصفي. الشبكات"
                 onChange={(e) => patch({ title: e.target.value })}
               />
             </Field>
@@ -1707,7 +1707,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
                 label="المقرّر"
                 htmlFor="tpl-offering"
                 error={errors.scope}
-                hint={offeringsEmpty ? 'لا مقرّرات مسندة إليك هذا الفصل — اختر نطاقاً آخر.' : undefined}
+                hint={offeringsEmpty ? 'لا مقرّرات مسندة إليك هذا الفصل. اختر نطاقاً آخر.' : undefined}
               >
                 <select
                   id="tpl-offering"
@@ -1809,7 +1809,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
                 htmlFor="tpl-open"
                 hint={draft.openAt
                   ? `المحدَّد: ${formatDateTimeAr(draft.openAt)}`
-                  : 'اختر من تقويم الحقل — ترتيب الصيغة داخله يتبع إعدادات المتصفح.'}
+                  : 'اختر من تقويم الحقل. ترتيب الصيغة داخله يتبع إعدادات المتصفح.'}
               >
                 <input
                   id="tpl-open"
@@ -1825,7 +1825,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
                 htmlFor="tpl-close"
                 hint={draft.closeAt
                   ? `المحدَّد: ${formatDateTimeAr(draft.closeAt)}`
-                  : 'اختر من تقويم الحقل — ترتيب الصيغة داخله يتبع إعدادات المتصفح.'}
+                  : 'اختر من تقويم الحقل. ترتيب الصيغة داخله يتبع إعدادات المتصفح.'}
               >
                 <input
                   id="tpl-close"
@@ -1859,7 +1859,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
 
             {create.isError && (
               <p role="alert" className="text-xs exa-error-line">
-                {apiErrorMessage(create.error, 'تعذَّر إنشاء القالب — تحقّق من البيانات وحاول مرة أخرى.')}
+                {apiErrorMessage(create.error, 'تعذَّر إنشاء القالب. تحقّق من البيانات وحاول مرة أخرى.')}
               </p>
             )}
 
@@ -1953,7 +1953,7 @@ function QuestionPicker({
           on (the pick order seeds the per-student shuffle). */}
       <p className="text-xs text-muted">
         {draft.randomized
-          ? 'ترتيب اختيارك يحدّد ترتيب الأسئلة في الاختبار — ويُخلط عشوائياً لكل طالب عند بدئه.'
+          ? 'ترتيب اختيارك يحدّد ترتيب الأسئلة في الاختبار. ويُخلط عشوائياً لكل طالب عند بدئه.'
           : 'ترتيب اختيارك يحدّد ترتيب الأسئلة في الاختبار.'}
       </p>
 
@@ -2108,7 +2108,7 @@ function ModerationQueueSection() {
         <EmptyState illustration="empty-list"
           icon={CheckCircle2}
           title="لا شيء بانتظار المراجعة"
-          description="كل قوالب الاختبارات المرسلة اجتازت المراجعة — ستظهر القوالب الجديدة هنا فور إرسالها."
+          description="كل قوالب الاختبارات المرسلة اجتازت المراجعة. ستظهر القوالب الجديدة هنا فور إرسالها."
         />
       ) : (
         <div className="exa-rows">
@@ -2299,7 +2299,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
                 ) : template.faculty ? (
                   <>كلّيّة {template.faculty.name}</>
                 ) : (
-                  'عام — كل الكلّيّات'
+                  'عام. كل الكلّيّات'
                 )}
               </DetailLine>
               <DetailLine label="المدة">
@@ -2416,7 +2416,7 @@ function AuthorActions({ template }: { template: ExamTemplateDetail }) {
             loading={clone.isPending}
             disabled={clone.isPending}
             onClick={() => void onClone()}
-            title="نسخة كاملة من القالب بأسئلته — تُرسل إلى مراجعة الجودة"
+            title="نسخة كاملة من القالب بأسئلته. تُرسل إلى مراجعة الجودة"
           >
             <Icon icon={Copy} size={16} /> {clone.isPending ? 'جارٍ الاستنساخ…' : 'استنساخ'}
           </Button>
@@ -2424,7 +2424,7 @@ function AuthorActions({ template }: { template: ExamTemplateDetail }) {
         <PublishButton template={template} authorId={template.authorId} explainGate />
         {cloneFailed && (
           <p role="alert" className="text-xs exa-error-line">
-            {apiErrorMessage(clone.error, 'تعذَّر الاستنساخ — تحقّق من اتصالك وحاول مرة أخرى.')}
+            {apiErrorMessage(clone.error, 'تعذَّر الاستنساخ. تحقّق من اتصالك وحاول مرة أخرى.')}
           </p>
         )}
       </div>
@@ -2522,7 +2522,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
             <Icon icon={CheckCircle2} size={16} />
             <span className="flex-1">
               {resetNotice
-                ? 'حُفظ التعديل — القالب الآن بانتظار مراجعة الجودة.'
+                ? 'حُفظ التعديل. القالب الآن بانتظار مراجعة الجودة.'
                 : 'حُفظت التعديلات على القالب.'}
             </span>
           </div>
@@ -2593,7 +2593,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
                 htmlFor="edit-tpl-open"
                 hint={draft.openAt
                   ? `المحدَّد: ${formatDateTimeAr(draft.openAt)}`
-                  : 'غير محدَّد — يفتح فور النشر. مسح الحقل يزيل الموعد.'}
+                  : 'غير محدَّد. يفتح فور النشر. مسح الحقل يزيل الموعد.'}
               >
                 <input
                   id="edit-tpl-open"
@@ -2609,7 +2609,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
                 htmlFor="edit-tpl-close"
                 hint={draft.closeAt
                   ? `المحدَّد: ${formatDateTimeAr(draft.closeAt)}`
-                  : 'غير محدَّد — بلا إغلاق تلقائي. مسح الحقل يزيل الموعد.'}
+                  : 'غير محدَّد. بلا إغلاق تلقائي. مسح الحقل يزيل الموعد.'}
               >
                 <input
                   id="edit-tpl-close"
@@ -2648,7 +2648,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
 
             {update.isError && (
               <p role="alert" className="text-xs exa-error-line">
-                {apiErrorMessage(update.error, 'تعذَّر حفظ التعديل — تحقّق من البيانات وحاول مرة أخرى.')}
+                {apiErrorMessage(update.error, 'تعذَّر حفظ التعديل. تحقّق من البيانات وحاول مرة أخرى.')}
               </p>
             )}
 
@@ -2819,7 +2819,7 @@ function AttemptsSection({ template }: { template: ExamTemplateDetail }) {
               title={onlyPending ? 'لا محاولات بانتظار التصحيح' : 'لا محاولات بعد'}
               description={
                 onlyPending
-                  ? 'كل المحاولات المسلَّمة مُصحَّحة — ستظهر المحاولات الجديدة هنا فور تسليمها.'
+                  ? 'كل المحاولات المسلَّمة مُصحَّحة. ستظهر المحاولات الجديدة هنا فور تسليمها.'
                   : 'يبدأ الطلاب المحاولات من صفحة الاختبارات الخاصة بهم؛ تظهر محاولاتهم هنا لحظة بدئها.'
               }
             />
@@ -2997,12 +2997,12 @@ function GradeAttemptModal({
     <Modal
       open
       onClose={requestClose}
-      ariaLabel={`تصحيح محاولة — ${attempt.studentName}`}
+      ariaLabel={`تصحيح محاولة: ${attempt.studentName}`}
       closeOnOverlayClick={!grade.isPending}
       closeOnEscape={!escapeLocked}
     >
       <div className="modal-header">
-        <div className="modal-title">تصحيح محاولة — {attempt.studentName}</div>
+        <div className="modal-title">تصحيح محاولة: {attempt.studentName}</div>
         <button type="button" className="icon-btn" onClick={requestClose} aria-label="إغلاق" disabled={grade.isPending}>
           <Icon icon={X} size={16} />
         </button>
@@ -3068,7 +3068,7 @@ function GradeAttemptModal({
             )}
             {grade.isError && (
               <p role="alert" className="text-xs exa-error-line">
-                {apiErrorMessage(grade.error, 'تعذَّر حفظ التصحيح — تحقّق من اتصالك وحاول مرة أخرى.')}
+                {apiErrorMessage(grade.error, 'تعذَّر حفظ التصحيح. تحقّق من اتصالك وحاول مرة أخرى.')}
               </p>
             )}
 
@@ -3173,7 +3173,7 @@ function QuestionModerationActions({ questionId, isApproved }: { questionId: str
       {failed && (
         <div className="form-error" role="alert">
           <Icon icon={AlertTriangle} size={16} />
-          <span className="form-error-msg">{apiErrorMessage(failed.error, 'تعذَّر تنفيذ القرار — حاول مرة أخرى.')}</span>
+          <span className="form-error-msg">{apiErrorMessage(failed.error, 'تعذَّر تنفيذ القرار. حاول مرة أخرى.')}</span>
           <button type="button" className="btn ghost sm" onClick={() => void run(failed.approve)}>
             إعادة المحاولة
           </button>
@@ -3250,7 +3250,7 @@ function TemplateModerationPanel({ template }: { template: ExamTemplateDetail })
       {failed && (
         <div className="form-error tq-feedback" role="alert">
           <Icon icon={AlertTriangle} size={16} />
-          <span className="form-error-msg">{apiErrorMessage(failed.error, 'تعذَّر تنفيذ القرار — تحقّق من اتصالك وحاول مرة أخرى.')}</span>
+          <span className="form-error-msg">{apiErrorMessage(failed.error, 'تعذَّر تنفيذ القرار. تحقّق من اتصالك وحاول مرة أخرى.')}</span>
           <button type="button" className="btn ghost sm" onClick={() => void run(failed.approve)}>
             إعادة المحاولة
           </button>

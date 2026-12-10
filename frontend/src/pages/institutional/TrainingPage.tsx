@@ -147,7 +147,7 @@ export function InstitutionTrainingPage() {
       <PageHeader icon={Briefcase}
         title="التدريب العملي والتطبيقي"
         eyebrow="مساحة العمل المؤسسية"
-        description="تدريبات العمل الميدانية والورشية لدى وحدات المؤسسة أو جهات خارجية — بالإشراف والتقييم وتوثيق الكفاءات."
+        description="تدريبات العمل الميدانية والورشية لدى وحدات المؤسسة أو جهات خارجية. بالإشراف والتقييم وتوثيق الكفاءات."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => { void loadLearners(); setOpen(true); }}>
             <Icon icon={Plus} size={16} /> تدريب جديد

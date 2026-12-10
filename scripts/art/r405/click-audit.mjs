@@ -129,11 +129,13 @@ for (const s of screens) {
            sliver is not a design defect; an undersized control is).
            Flag when height < 44 and the element is at least partially
            inside the viewport band. */
-        if (vr && r.height < 44) {
+        if (vr && r.height < 43.5) { /* 0.5px flex rounding tolerance */
           out.b.push({ tag: el.tagName.toLowerCase(), name: name.slice(0, 40) || '(icon)', w: Math.round(r.width), h: Math.round(r.height) });
         }
-        /* (c) disabled without a reason */
-        const disabled = el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true';
+        /* (c) disabled without a reason — a loading spinner is its own
+           reason (data-loading/aria-busy); skip those. */
+        const busy = el.getAttribute('data-loading') === 'true' || el.getAttribute('aria-busy') === 'true';
+        const disabled = (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') && !busy;
         if (disabled) {
           const described = el.getAttribute('aria-describedby') && document.getElementById(el.getAttribute('aria-describedby'));
           const titleHint = el.getAttribute('title');

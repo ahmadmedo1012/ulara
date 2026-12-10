@@ -47,7 +47,7 @@ const personFormFields = (
     kind: 'select', name: 'category', label: 'الفئة', required: true,
     options: Object.entries(STAFF_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
   },
-  { kind: 'text', name: 'staffNumber', label: 'الرقم الوظيفي', maxLength: 40, hint: 'اختياري — يجب أن يكون فريدًا داخل المؤسسة.' },
+  { kind: 'text', name: 'staffNumber', label: 'الرقم الوظيفي', maxLength: 40, hint: 'اختياري. يجب أن يكون فريدًا داخل المؤسسة.' },
   { kind: 'select', name: 'primaryOrgUnitId', label: 'الوحدة الأساسية', options: unitOptions },
   { kind: 'date', name: 'hiredAt', label: 'تاريخ التعيين' },
   { kind: 'text', name: 'email', label: 'البريد الإلكتروني', maxLength: 160 },
@@ -165,7 +165,7 @@ export function InstitutionPeoplePage() {
       <PageHeader icon={Users}
         title="الأفراد والكوادر"
         eyebrow="مساحة العمل المؤسسية"
-        description="دليل الكادر التعليمي والوظيفي حسب الفئات القانونية — عضو هيئة التدريس، المعيد، المدرب، مساعد المدرب، المعلم، الموجه الفني، الموظف، الفني، المهني."
+        description="دليل الكادر التعليمي والوظيفي حسب الفئات القانونية. عضو هيئة التدريس، المعيد، المدرب، مساعد المدرب، المعلم، الموجه الفني، الموظف، الفني، المهني."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setFormOpen(true)}>
             <Icon icon={Plus} size={16} /> إضافة فرد
@@ -254,7 +254,7 @@ export function InstitutionPeoplePage() {
       <InstFormDialog
         open={formOpen}
         title="إضافة فرد إلى الدليل"
-        description="سجل التوظيف المؤسسي — ربط حساب منصة مستقل يتم من قسم الصلاحيات والأدوار."
+        description="سجل التوظيف المؤسسي. ربط حساب منصة مستقل يتم من قسم الصلاحيات والأدوار."
         fields={fields}
         submitLabel="إضافة"
         busy={busy}
@@ -330,7 +330,7 @@ export function InstitutionPersonDetailPage() {
       <PageHeader icon={User}
         title={person?.fullNameAr ?? 'تفاصيل الفرد'}
         eyebrow="دليل الأفراد"
-        description="المسؤوليات المؤسسية لهذا الفرد — منفصلة عن دوره في المنصة."
+        description="المسؤوليات المؤسسية لهذا الفرد. منفصلة عن دوره في المنصة."
         meta={person ? <StatusFlag value={person.staffStatus} labels={STAFF_STATUS_LABELS} /> : null}
       />
       <InstStates isLoading={query.isLoading} error={query.error} isEmpty={!person}>
@@ -363,7 +363,7 @@ export function InstitutionPersonDetailPage() {
                   {
                     label: 'حساب المنصة المرتبط',
                     value: person.userId
-                      ? 'مرتبط بحساب — إدارة الدور من قسم الصلاحيات والأدوار'
+                      ? 'مرتبط بحساب. إدارة الدور من قسم الصلاحيات والأدوار'
                       : 'لا يوجد حساب منصة مرتبط',
                   },
                 ]}
@@ -372,7 +372,7 @@ export function InstitutionPersonDetailPage() {
 
             <InstSection
               title="التعيينات القيادية"
-              description="المنصب القانوني/المؤسسي — مستقل عن الرتبة الأكاديمية ودور المنصة."
+              description="المنصب القانوني/المؤسسي. مستقل عن الرتبة الأكاديمية ودور المنصة."
             >
               {appointments.length === 0 ? (
                 <div className="inst-state">
@@ -406,7 +406,7 @@ export function InstitutionPersonDetailPage() {
 
             <InstSection
               title="منح صلاحيات إضافية على وحدات"
-              description="منح نطاقها وحدة تنظيمية أو المؤسسة ككل — قدرة واحدة لكل منحة؛ تُدار من قسم الصلاحيات."
+              description="منح نطاقها وحدة تنظيمية أو المؤسسة ككل. قدرة واحدة لكل منحة؛ تُدار من قسم الصلاحيات."
             >
               {grants.length === 0 ? (
                 <div className="inst-state">
@@ -435,7 +435,7 @@ export function InstitutionPersonDetailPage() {
       <InstFormDialog
         open={editOpen}
         title={`تعديل سجل: ${person?.fullNameAr ?? ''}`}
-        description="تعديل بيانات الدليل — النقاط الإلزامية كما في الإضافة؛ الأخطاء تصل بنص الخادم."
+        description="تعديل بيانات الدليل. النقاط الإلزامية كما في الإضافة؛ الأخطاء تصل بنص الخادم."
         fields={editFields}
         submitLabel="حفظ التعديلات"
         busy={busy}

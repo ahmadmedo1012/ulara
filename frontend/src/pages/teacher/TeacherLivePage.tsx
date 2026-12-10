@@ -258,7 +258,7 @@ export default function TeacherLivePage() {
                       disabled={offerings.isError}
                     >
                       <option value="">
-                        {offerings.isPending ? 'جارٍ تحميل مقرّراتك…' : '— اختر مقرراً —'}
+                        {offerings.isPending ? 'جارٍ تحميل مقرّراتك…' : '. اختر مقرراً. '}
                       </option>
                       {offerings.data?.map((o) => (
                         <option key={o.id} value={o.id}>
@@ -281,7 +281,7 @@ export default function TeacherLivePage() {
                     id="live-when"
                     hint={form.scheduledAt
                       ? <>المحدَّد: {formatDateTimeAr(form.scheduledAt)}</>
-                      : 'اختر التاريخ والوقت من تقويم الحقل — ترتيب الصيغة داخله يتبع إعدادات المتصفح.'}
+                      : 'اختر التاريخ والوقت من تقويم الحقل. ترتيب الصيغة داخله يتبع إعدادات المتصفح.'}
                   >
                     <input
                       type="datetime-local"
@@ -297,7 +297,7 @@ export default function TeacherLivePage() {
                   <input
                     type="text"
                     className="input"
-                    placeholder="مثال: شرح الوحدة الثالثة — التعلم الآلي"
+                    placeholder="مثال: شرح الوحدة الثالثة. التعلم الآلي"
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                     required

@@ -216,7 +216,7 @@ export default function FeedbackInboxPage() {
     <div className="page r305ao">
       <PageHeader icon={Inbox}
         title="صندوق التغذية الراجعة"
-        description="كل «أبلغ عن مشكلة / اقتراح» وصل من مستخدمي المنصّة — مع سياقه الكامل."
+        description="كل «أبلغ عن مشكلة / اقتراح» وصل من مستخدمي المنصّة. مع سياقه الكامل."
         eyebrow="المنصّة · التشغيل"
         /* R341 D11: the [12] nav-order gutter numeral (OWNER_NAV
          * register — the D10 quality precedent). */
@@ -315,7 +315,7 @@ export default function FeedbackInboxPage() {
       <SheetSection index="02" caption="CLIENT ERRORS" title="أخطاء تطبيق الجوّال">
         <p className="fb-lead text-sm text-muted">
           {errMeta
-            ? `${formatNum(errMeta.unreviewed)} خطأً غير مراجَع — تصل تلقائيًا من التطبيق عند حدوث انهيار أو خلل.`
+            ? `${formatNum(errMeta.unreviewed)} خطأً غير مراجَع. تصل تلقائيًا من التطبيق عند حدوث انهيار أو خلل.`
             : 'تقارير الأعطال التي يرسلها تطبيق الجوّال تلقائيًا مع مسارها وجهازها وإصدارها.'}
         </p>
         <div className="fb-status-actions" style={{ marginInlineStart: 0, marginBottom: 'var(--sp-2-5)' }}>
@@ -346,7 +346,7 @@ export default function FeedbackInboxPage() {
           <EmptyState
             icon={Smartphone}
             title="لا أخطاء تطبيق هنا"
-            description="عندما ينهار التطبيق أو يتعثّر، يصل التقرير هنا تلقائيًا — لا يحتاج المستخدم شيئًا."
+            description="عندما ينهار التطبيق أو يتعثّر، يصل التقرير هنا تلقائيًا. لا يحتاج المستخدم شيئًا."
           />
         ) : (
           <div className="fb-inbox">

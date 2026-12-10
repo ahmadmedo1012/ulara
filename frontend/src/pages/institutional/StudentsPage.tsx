@@ -105,7 +105,7 @@ export function InstitutionStudentsPage() {
         { value: 'STUDENT', label: LEARNER_CATEGORY_LABELS.STUDENT },
         { value: 'TRAINEE', label: LEARNER_CATEGORY_LABELS.TRAINEE },
       ],
-      hint: 'قانون 21/2023 م2 — طالب (برامج دراسية) أو متدرب (تكوين/تدريب مهني).',
+      hint: 'قانون 21/2023 م2. طالب (برامج دراسية) أو متدرب (تكوين/تدريب مهني).',
     },
     { kind: 'text', name: 'learnerNumber', label: 'الرقم الأكاديمي', required: true, maxLength: 64, hint: 'فريد داخل المؤسسة.' },
     { kind: 'text', name: 'fullNameAr', label: 'الاسم الكامل (بالعربية)', required: true, maxLength: 200 },
@@ -150,7 +150,7 @@ export function InstitutionStudentsPage() {
     {
       kind: 'select', name: 'learnerProfileId', label: 'الطالب/المتدرب', required: true,
       options: learnerOptions,
-      hint: 'سجل المتعلمين العام (طلاب ومتدربون) — الحساب اختياري والمتدرب بلا كليات/أقسام.',
+      hint: 'سجل المتعلمين العام (طلاب ومتدربون). الحساب اختياري والمتدرب بلا كليات/أقسام.',
     },
     { kind: 'select', name: 'programId', label: 'البرنامج', required: true, options: programOptions },
     { kind: 'date', name: 'expectedCompletionAt', label: 'الإنجاز المتوقع' },
@@ -294,7 +294,7 @@ export function InstitutionStudentsPage() {
       <PageHeader icon={GraduationCap}
         title="الطلاب والمتدربون"
         eyebrow="مساحة العمل المؤسسية"
-        description="التسجيل في البرامج ودورة التقدم (مرشح ← نشط ← مكتمل ← متخرج)، والشهادات القانونية (منحًا وسحبًا) — الطالب وفق قانون 21/2023 غير المتدرب، والملفات من ملفات منصتك القائمة."
+        description="التسجيل في البرامج ودورة التقدم (مرشح ← نشط ← مكتمل ← متخرج)، والشهادات القانونية (منحًا وسحبًا). الطالب وفق قانون 21/2023 غير المتدرب، والملفات من ملفات منصتك القائمة."
         meta={canManagePrograms || canManageCredentials || canManagePeople ? (
           <span className="inst-actions">
             {canManagePrograms && (
@@ -399,7 +399,7 @@ export function InstitutionStudentsPage() {
             index="01"
             caption="CREDENTIAL TYPES"
             title="أنواع الشهادات القانونية"
-            description="كما يعيدها دليل الخدمة — شهادة التدريب المهني، شهادة التكوين الأساسي، الدبلوم الفني المتوسط، الدبلوم المهني التخصصي، الدبلوم التقني العالي، البكالوريوس التقني، الإجازة العالية (الماجستير)، الإجازة الدقيقة (الدكتوراه) — وأي أنواع أخرى معتمدة."
+            description="كما يعيدها دليل الخدمة. شهادة التدريب المهني، شهادة التكوين الأساسي، الدبلوم الفني المتوسط، الدبلوم المهني التخصصي، الدبلوم التقني العالي، البكالوريوس التقني، الإجازة العالية (الماجستير)، الإجازة الدقيقة (الدكتوراه). وأي أنواع أخرى معتمدة."
           >
             <InstStates
               isLoading={credentialTypesQuery.isLoading}
@@ -437,7 +437,7 @@ export function InstitutionStudentsPage() {
 
       <InstFormDialog open={enrollOpen} title="تسجيل طالب/متدرب في برنامج" fields={enrollFields} submitLabel="تسجيل" busy={busy} onCancel={() => setEnrollOpen(false)} onSubmit={submitEnroll} />
       <InstFormDialog open={awardOpen} title="منح شهادة" fields={awardFields} submitLabel="منح" busy={busy} wide onCancel={() => setAwardOpen(false)} onSubmit={submitAward} />
-      <InstFormDialog open={intakeOpen} title="متعلم جديد (سجل عام)" description="التسجيل في السجل العام — الحساب اختياري (متدرب بلا حساب منصة)، وبلا كليات/أقسام." fields={intakeFields} submitLabel="إضافة" busy={busy} wide onCancel={() => setIntakeOpen(false)} onSubmit={submitIntake} />
+      <InstFormDialog open={intakeOpen} title="متعلم جديد (سجل عام)" description="التسجيل في السجل العام. الحساب اختياري (متدرب بلا حساب منصة)، وبلا كليات/أقسام." fields={intakeFields} submitLabel="إضافة" busy={busy} wide onCancel={() => setIntakeOpen(false)} onSubmit={submitIntake} />
     </PageFrame>
   );
 }

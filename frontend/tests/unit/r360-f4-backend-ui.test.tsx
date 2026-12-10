@@ -131,12 +131,12 @@ describe('F4 · the settings register speaks the REAL preference endpoint', () =
     // state (enabled toggle) before asserting server state — without
     // it the row's aria-pressed is the pre-data default.
     await waitFor(() => {
-      expect((screen.getByRole('button', { name: 'العاجل — مفعّل' }) as HTMLButtonElement).disabled).toBe(false);
+      expect((screen.getByRole('button', { name: 'العاجل. مفعّل' }) as HTMLButtonElement).disabled).toBe(false);
     });
     // the row's state derives from the payload: pushSocial=false → موقوف
-    const social = screen.getByRole('button', { name: 'الاجتماعي — موقوف' });
+    const social = screen.getByRole('button', { name: 'الاجتماعي. موقوف' });
     expect(social).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByRole('button', { name: 'العاجل — مفعّل' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'العاجل. مفعّل' })).toHaveAttribute('aria-pressed', 'true');
     expect(log.some((l) => l.startsWith('get /me/notification-preferences'))).toBe(true);
   });
 
@@ -169,15 +169,15 @@ describe('F4 · the settings register speaks the REAL preference endpoint', () =
     // the label renders while pending and the button is disabled, so
     // clicking it would be a no-op (r382 react-query scheduling note).
     await waitFor(() => {
-      expect((screen.getByRole('button', { name: 'الاجتماعي — موقوف' }) as HTMLButtonElement).disabled).toBe(false);
+      expect((screen.getByRole('button', { name: 'الاجتماعي. موقوف' }) as HTMLButtonElement).disabled).toBe(false);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'الاجتماعي — موقوف' }));
+    fireEvent.click(screen.getByRole('button', { name: 'الاجتماعي. موقوف' }));
     // the optimistic flip answers instantly and SURVIVES the settle
-    await waitFor(() => expect(screen.getByRole('button', { name: 'الاجتماعي — مفعّل' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'الاجتماعي. مفعّل' })).toBeInTheDocument());
     await waitFor(() => expect(puts).toEqual([{ pushSocial: true }]));
     // and it survives the invalidation refetch too (the server truth)
-    await waitFor(() => expect(screen.getByRole('button', { name: 'الاجتماعي — مفعّل' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'الاجتماعي. مفعّل' })).toBeInTheDocument());
   });
 });
 

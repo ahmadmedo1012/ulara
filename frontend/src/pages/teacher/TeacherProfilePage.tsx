@@ -214,7 +214,7 @@ export default function TeacherProfilePage() {
     } catch (err) {
       // Keep the edit open with the entered values; the Arabic error
       // renders inline so the teacher can retry without losing work.
-      setSaveError(apiErrorMessage(err, 'تعذَّر حفظ تعديلات الملف — تحقّق من اتصالك ثم أعد المحاولة.'));
+      setSaveError(apiErrorMessage(err, 'تعذَّر حفظ تعديلات الملف. تحقّق من اتصالك ثم أعد المحاولة.'));
     }
   };
 

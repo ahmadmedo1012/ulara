@@ -58,7 +58,7 @@ function readPoints(name: SpringName): number[] {
 const SPRINGS: Array<{ name: SpringName; k: number; c: number; overshoot: string; note: string }> = [
   { name: 'gentle', k: 170, c: 26, overshoot: '0%', note: 'الاستقرار والدخول' },
   { name: 'snappy', k: 380, c: 30, overshoot: '2.3%', note: 'التحكم والقوائم' },
-  { name: 'lively', k: 240, c: 17, overshoot: '12.7%', note: 'الوصول والنجاح — نادرًا وبسعة صغيرة' },
+  { name: 'lively', k: 240, c: 17, overshoot: '12.7%', note: 'الوصول والنجاح. نادرًا وبسعة صغيرة' },
 ];
 
 function SpringLane({

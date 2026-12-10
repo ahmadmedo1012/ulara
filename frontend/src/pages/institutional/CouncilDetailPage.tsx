@@ -109,13 +109,13 @@ export function InstitutionCouncilDetailPage() {
   const meetingFields: InstField[] = [
     { kind: 'date', name: 'scheduledAt', label: 'تاريخ الاجتماع', required: true, hint: 'الوقت يُدخل كتاريخ؛ الخادم يقبل ISO الكامل.' },
     { kind: 'text', name: 'location', label: 'المكان', maxLength: 120 },
-    { kind: 'number', name: 'seqNumber', label: 'الرقم التسلسلي', min: 1, hint: 'اختياري — فريد داخل المجلس.' },
+    { kind: 'number', name: 'seqNumber', label: 'الرقم التسلسلي', min: 1, hint: 'اختياري. فريد داخل المجلس.' },
     { kind: 'textarea', name: 'agendaSummary', label: 'ملخص جدول الأعمال', rows: 2, maxLength: 400 },
   ];
 
   const docFields: InstField[] = [
     { kind: 'text', name: 'titleAr', label: 'عنوان المستند', required: true, maxLength: 160 },
-    { kind: 'text', name: 'fileUrl', label: 'رابط الملف', maxLength: 300, hint: 'مرجع/رابط — رفع البايتات غير مشمول في هذا العقد.' },
+    { kind: 'text', name: 'fileUrl', label: 'رابط الملف', maxLength: 300, hint: 'مرجع/رابط. رفع البايتات غير مشمول في هذا العقد.' },
     { kind: 'text', name: 'kind', label: 'النوع', maxLength: 60 },
   ];
 
@@ -225,7 +225,7 @@ export function InstitutionCouncilDetailPage() {
               index="02"
               caption="MEMBERSHIP"
               title="العضوية"
-              description="الرئيس ونائبه وأمين المجلس والأعضاء والمراقبون — بمراجع قرارات التشكيل ومدد العضوية."
+              description="الرئيس ونائبه وأمين المجلس والأعضاء والمراقبون. بمراجع قرارات التشكيل ومدد العضوية."
               actions={canManage ? (
                 <button type="button" className="btn primary sm" onClick={() => setMemberOpen(true)}>
                   <Icon icon={Plus} size={16} /> إضافة عضو
@@ -573,7 +573,7 @@ export function InstitutionMeetingDetailPage() {
             <InstSection
               index="01"
               caption="AGENDA"
-              title="التحضير — جدول الأعمال"
+              title="التحضير. جدول الأعمال"
               description="بنود جدول الأعمال وحالاتها قبل الانعقاد."
               actions={canManage && (
                 <span className="inst-actions">
@@ -593,7 +593,7 @@ export function InstitutionMeetingDetailPage() {
                   <SheetEmpty
                     code="NO AGENDA"
                     title="جدول الأعمال فارغ"
-                    desc="أضف البنود قبل الانعقاد — الترتيب والعنوان والتفصيل."
+                    desc="أضف البنود قبل الانعقاد. الترتيب والعنوان والتفصيل."
                   />
                 </div>
               ) : (
@@ -628,7 +628,7 @@ export function InstitutionMeetingDetailPage() {
               index="02"
               caption="ATTENDANCE"
               title="الحضور"
-              description="سجل الحضور الدقيق: حاضر، غائب، بعذر، متأخر — لكل مشارك صنفه: عضو (يُتحقق من عضويته) أو ضيف (مشارك خارجي موثّق). يُحفظ دفعة واحدة (upsert)."
+              description="سجل الحضور الدقيق: حاضر، غائب، بعذر، متأخر. لكل مشارك صنفه: عضو (يُتحقق من عضويته) أو ضيف (مشارك خارجي موثّق). يُحفظ دفعة واحدة (upsert)."
             >
               {meeting.attendance.length > 0 && (
                 <DetailList
@@ -666,7 +666,7 @@ export function InstitutionMeetingDetailPage() {
                             className="inst-attend-opt"
                             aria-pressed={(attendeeKindDraft[p.id] ?? 'MEMBER') === k}
                             onClick={() => setAttendeeKindDraft((prev) => ({ ...prev, [p.id]: k }))}
-                            title={k === 'MEMBER' ? 'عضو — يُتحقق من عضوية نشطة في المجلس' : 'ضيف — مشارك خارجي موثّق من المؤسسة'}
+                            title={k === 'MEMBER' ? 'عضو. يُتحقق من عضوية نشطة في المجلس' : 'ضيف. مشارك خارجي موثّق من المؤسسة'}
                           >
                             {k === 'MEMBER' ? 'عضو' : 'ضيف'}
                           </button>
@@ -702,7 +702,7 @@ export function InstitutionMeetingDetailPage() {
               index="03"
               caption="RESOLUTIONS"
               title="القرارات والتوصيات"
-              description="قرارات المجلس وتوصياته وإجراءات المتابعة — بحالاتها (مسودة ← معتمد ← منفَّذ)."
+              description="قرارات المجلس وتوصياته وإجراءات المتابعة. بحالاتها (مسودة ← معتمد ← منفَّذ)."
               actions={canManage && (
                 <button type="button" className="btn ghost sm" onClick={() => setResolutionOpen(true)}>
                   <Icon icon={Plus} size={16} /> قرار جديد
@@ -814,12 +814,12 @@ export function InstitutionMeetingDetailPage() {
               index="05"
               caption="DOCUMENTS"
               title="مستندات الاجتماع"
-              description="الملفات والمراجع المرتبطة بهذا الاجتماع — التنزيل يجري عبر قناة الخدمة المصرّح بها (نطاق مؤسستك)."
+              description="الملفات والمراجع المرتبطة بهذا الاجتماع. التنزيل يجري عبر قناة الخدمة المصرّح بها (نطاق مؤسستك)."
             >
               <GovernanceDocuments
                 documents={meeting.documents ?? []}
                 emptyNote={canManage
-                  ? 'لا مستندات مرتبطة بهذا الاجتماع بعد — ارفع ملف PDF أو أضف مرجعًا أدناه.'
+                  ? 'لا مستندات مرتبطة بهذا الاجتماع بعد. ارفع ملف PDF أو أضف مرجعًا أدناه.'
                   : 'لا مستندات مرتبطة بهذا الاجتماع بعد.'}
               />
               {canManage && (

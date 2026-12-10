@@ -16,7 +16,7 @@ import { apiErrorMessage } from '../../hooks/useResources';
 import { formatDate } from '../../utils/numbers';
 
 function scopeLabel(inv: InviteRow): string {
-  if (inv.offering) return `مقرر ${inv.offering.course.code} — ${inv.offering.course.name}`;
+  if (inv.offering) return `مقرر ${inv.offering.course.code}. ${inv.offering.course.name}`;
   if (inv.department) return `قسم ${inv.department.name}`;
   if (inv.faculty) return `كلية ${inv.faculty.name}`;
   return 'بلا هدف';
@@ -47,13 +47,13 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
           setCopied(inv.id);
           setTimeout(() => setCopied(null), 2500);
         },
-        onError: (e) => setError(apiErrorMessage(e, 'تعذّر توليد الكود — أعد المحاولة')),
+        onError: (e) => setError(apiErrorMessage(e, 'تعذّر توليد الكود. أعد المحاولة')),
       },
     );
   };
 
   return (
-    <Card title="أكواد الدعوة" subtitle="كود واحد يُسجّل الطلاب في هذا المقرّر ذاتيًا — صلاحية محدودة وعدد محدود.">
+    <Card title="أكواد الدعوة" subtitle="كود واحد يُسجّل الطلاب في هذا المقرّر ذاتيًا. صلاحية محدودة وعدد محدود.">
       <div className="inv-form">
         <label className="inv-field">
           <span>الصلاحية</span>
@@ -85,7 +85,7 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
       ) : scoped.length === 0 ? (
         <EmptyState
           title="لا أكواد لهذا المقرّر بعد"
-          description="ولّد كودًا وشاركه مع طلابك — يسجّلون به أنفسهم في المقرّر مباشرة."
+          description="ولّد كودًا وشاركه مع طلابك. يسجّلون به أنفسهم في المقرّر مباشرة."
         />
       ) : (
         <div className="inv-list" role="list">

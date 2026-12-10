@@ -121,7 +121,7 @@ describe('OwnerDashboardPage — action strip (5-D3)', () => {
     expect(row).toHaveAttribute('href', '/owner/alerts');
     const item = row!.closest('.pf-today-item');
     expect(item!.querySelector('.pf-today-urgency')).toHaveClass('now');
-    expect(screen.getByText(/تنبيهان مفتوحان — منها تنبيه حرج واحد/)).toBeInTheDocument();
+    expect(screen.getByText(/تنبيهان مفتوحان. منها تنبيه حرج واحد/)).toBeInTheDocument();
   });
 
   it('keeps the brand tone when every open alert is non-critical', async () => {

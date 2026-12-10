@@ -543,7 +543,7 @@ describe('publish gate — APPROVED-only, per the backend', () => {
     await screen.findByText('قرار المراجعة');
     const btn = await screen.findByRole('button', { name: 'نشر' });
     expect(btn).toBeDisabled();
-    expect(screen.getByText('بانتظار مراجعة الجودة — يُفتح النشر بعد اعتمادها.')).toBeTruthy();
+    expect(screen.getByText('بانتظار مراجعة الجودة. يُفتح النشر بعد اعتمادها.')).toBeTruthy();
     fireEvent.click(btn);
     await waitFor(() => {
       expect(postsTo('/exams/templates/t1/publish')).toHaveLength(0);
@@ -1054,7 +1054,7 @@ describe('attempts section — list states (the read half)', () => {
 });
 
 describe('GradeAttemptModal — verdicts → payload → finalize', () => {
-  async function openGradeModal(name = 'تصحيح محاولة — آمنة العبيدي') {
+  async function openGradeModal(name = 'تصحيح محاولة: آمنة العبيدي') {
     renderAt('/teacher/exams/t1');
     fireEvent.click(await screen.findByRole('button', { name: 'تصحيح' }));
     return screen.findByRole('dialog', { name: `${name}` });
@@ -1193,7 +1193,7 @@ describe('GradeAttemptModal — verdicts → payload → finalize', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'التخلّي عن التعديلات' }));
     await waitFor(() => {
-      expect(screen.queryByRole('dialog', { name: 'تصحيح محاولة — آمنة العبيدي' })).toBeNull();
+      expect(screen.queryByRole('dialog', { name: 'تصحيح محاولة: آمنة العبيدي' })).toBeNull();
     });
   });
 
