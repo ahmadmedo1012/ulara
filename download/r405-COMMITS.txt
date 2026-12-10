@@ -52,3 +52,5 @@ size-gate: 0453c4b0 completed success
 deadcode: 0453c4b0 completed success
 deploy: 504696dd completed success
 VERCEL: READY
+=== FINAL RE-READ (head 9d61cf01) ===
+VERCEL: READY. size-gate SUCCESS · deadcode SUCCESS · web-quality SUCCESS (504696dd) · deploy SUCCESS (504696dd). pixel-check failure = 45/48 baselines diffing — EXPECTED (the four lanes changed every surface); next session re-pins from the CI artifact. ci/product-sweep/deploy-smoke in progress/pending at cutoff.
