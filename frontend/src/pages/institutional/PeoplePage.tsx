@@ -165,7 +165,7 @@ export function InstitutionPeoplePage() {
       <PageHeader icon={Users}
         title="الأفراد والكوادر"
         eyebrow="مساحة العمل المؤسسية"
-        description="دليل الكادر التعليمي والوظيفي حسب الفئات القانونية. عضو هيئة التدريس، المعيد، المدرب، مساعد المدرب، المعلم، الموجه الفني، الموظف، الفني، المهني."
+        description="دليل الكادر حسب الفئات القانونية: من عضو هيئة التدريس إلى الفني والمهني."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setFormOpen(true)}>
             <Icon icon={Plus} size={16} /> إضافة فرد

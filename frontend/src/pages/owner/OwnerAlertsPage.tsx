@@ -284,7 +284,7 @@ export function OwnerAlertsPage() {
         confirmLabel="حلّ التنبيه"
         danger
         message={resolveTarget
-          ? `سيُغلَق التنبيه «${resolveTarget.title}» نهائيًّا، ويُسجَّل الحل باسمك في سجلّ النشاط. إذا استمر السبب الذي أنشأه فقد يُرفع تنبيه جديد. لا يمكن التراجع عن الإغلاق من هذه الصفحة.`
+          ? `سيُغلَق التنبيه «${resolveTarget.title}» نهائيًّا ويُسجَّل الحل باسمك. إن استمر سببه يُرفع تنبيه جديد.`
           : ''}
         onConfirm={() => (resolveTarget ? confirmResolve(resolveTarget) : Promise.resolve())}
         onCancel={() => setResolveTarget(null)}

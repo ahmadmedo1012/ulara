@@ -94,7 +94,7 @@ export function InstitutionAuditLogPage() {
       <PageHeader icon={ScrollText}
         title="سجل التدقيق"
         eyebrow="مساحة العمل المؤسسية"
-        description="كل كتابة مؤسسية كما سجّلتها الخدمة لحظة حدوثها. للفاعل، وعلى المورد، ومن أي عنوان. للقراءة فقط: صلاحية التصفّح (AUDIT_BROWSE) من الدور أو المنحة."
+        description="كل كتابة مؤسسية كما سجّلتها الخدمة: الفاعل والمورد والعنوان. للقراءة فقط بصلاحية AUDIT_BROWSE."
       />
 
       {/* R359 (W2-e) — the KPI band: the real counts from the paged

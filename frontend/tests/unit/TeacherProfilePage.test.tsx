@@ -96,26 +96,16 @@ afterEach(() => {
 });
 
 describe('TeacherProfilePage — countAr card subtitles (r157 / 6A9)', () => {
-  it('3 certifications → the plural form «3 شهادات» (the old template said «3 شهادة»)', () => {
+  it('the merged السجل العلمي aside counts certs+publications+awards (r405 closeout)', () => {
     mocks.profile.data = teacherProfile();
     renderPage();
 
-    expect(screen.getByText('3 شهادات')).toBeInTheDocument();
-  });
-
-  it('zero publications → the honest zero subtitle «لم تُضف منشورات»', () => {
-    mocks.profile.data = teacherProfile();
-    renderPage();
-
-    expect(screen.getByText('لم تُضف منشورات')).toBeInTheDocument();
+    /* teacherProfile(): 3 certs + 0 publications + 0 awards → 3 قيود.
+       The old per-card subtitles (3 شهادات / لم تُضف منشورات / لم تُضف
+       جائزة) retired with the r405 h2-merge: the section's subheads
+       now carry the honest empty states inline. */
+    expect(screen.getByText('3 قيود')).toBeInTheDocument();
     expect(screen.queryByText('0 منشور')).toBeNull();
-  });
-
-  it('zero awards → the honest zero subtitle «لم تُضف جائزة»', () => {
-    mocks.profile.data = teacherProfile();
-    renderPage();
-
-    expect(screen.getByText('لم تُضف جائزة')).toBeInTheDocument();
     expect(screen.queryByText('0 جائزة')).toBeNull();
   });
 });

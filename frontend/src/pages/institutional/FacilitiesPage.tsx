@@ -153,7 +153,7 @@ export function InstitutionFacilitiesPage() {
       <PageHeader icon={Wrench}
         title="المعامل والورش والموارد"
         eyebrow="مساحة العمل المؤسسية"
-        description="المنشآت المادية. معامل وورش وقاعات تدريب عملي. وأجهزتها ومعداتها، وأوامر الصيانة، والحجوزات، وسجلات السلامة. مستقلة عن المعامل الافتراضية في منصة التعلم."
+        description="المعامل والورش وقاعات التدريب العملي: أجهزتها وصيانتها وحجوزاتها وسجلات سلامتها."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setFacOpen(true)}>
             <Icon icon={Plus} size={16} /> منشأة جديدة

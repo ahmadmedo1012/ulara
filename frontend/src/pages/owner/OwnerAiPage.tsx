@@ -338,7 +338,7 @@ export function OwnerAiPage() {
                    * state: metrics arrive with the first recorded
                    * request; the service's availability is decided by
                    * the server's provider configuration. */
-                  description="تظهر مؤشّرات الاستخدام هنا فور تسجيل أوّل طلب. جهوزيّة خدمة الذكاء الاصطناعيّ تحدّدها إعدادات المزوّد على الخادم. أعلام الميزات وإعدادات المنصّة تُسجَّل ولا يستهلكها أيّ مسار تشغيل بعد."
+                  description="مؤشّرات الاستخدام تظهر فور تسجيل أوّل طلب. الجهوزيّة تحدّدها إعدادات المزوّد على الخادم لا هذه الصفحة."
                 />
               ) : (
                 <ChartFrame

@@ -191,7 +191,7 @@ export function InstitutionPositionsPage() {
       <PageHeader icon={UserPlus}
         title="المناصب والتعيينات"
         eyebrow="مساحة العمل المؤسسية"
-        description="دليل المناصب القانونية وتعيين شاغليها. المسمى الرسمي، نطاق الوحدة، جهة التعيين، ومرجع القرار. المسمى المؤسسي مستقل عن الرتبة الأكاديمية ودور المنصة."
+        description="المناصب القانونية وتعيين شاغليها: المسمى ونطاق الوحدة ومرجع القرار."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setFormOpen(true)}>
             <Icon icon={Plus} size={16} /> تعيين جديد

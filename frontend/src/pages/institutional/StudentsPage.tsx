@@ -294,7 +294,7 @@ export function InstitutionStudentsPage() {
       <PageHeader icon={GraduationCap}
         title="الطلاب والمتدربون"
         eyebrow="مساحة العمل المؤسسية"
-        description="التسجيل في البرامج ودورة التقدم (مرشح ← نشط ← مكتمل ← متخرج)، والشهادات القانونية (منحًا وسحبًا). الطالب وفق قانون 21/2023 غير المتدرب، والملفات من ملفات منصتك القائمة."
+        description="التسجيل في البرامج ودورة التقدم، والشهادات القانونية منحًا وسحبًا. الطالب هنا غير المتدرب."
         meta={canManagePrograms || canManageCredentials || canManagePeople ? (
           <span className="inst-actions">
             {canManagePrograms && (
@@ -399,7 +399,7 @@ export function InstitutionStudentsPage() {
             index="01"
             caption="CREDENTIAL TYPES"
             title="أنواع الشهادات القانونية"
-            description="كما يعيدها دليل الخدمة. شهادة التدريب المهني، شهادة التكوين الأساسي، الدبلوم الفني المتوسط، الدبلوم المهني التخصصي، الدبلوم التقني العالي، البكالوريوس التقني، الإجازة العالية (الماجستير)، الإجازة الدقيقة (الدكتوراه). وأي أنواع أخرى معتمدة."
+            description="أنواع الشهادات القانونية كما يعيدها الدليل، من التدريب المهني إلى الإجازة الدقيقة (الدكتوراه)."
           >
             <InstStates
               isLoading={credentialTypesQuery.isLoading}

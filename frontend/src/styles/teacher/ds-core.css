@@ -1544,6 +1544,16 @@
   gap: var(--sp-1) var(--sp-2);
   font-size: var(--fs-h3);
 }
+/* r405 closeout: the merged profile subheads (h3) — the four micro
+   sections became two groups; these name the pieces inside them. */
+.profile-subhead {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-app-h3);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
+  color: var(--text);
+}
 .teacher-verified {
   display: inline-flex;
   align-items: center;

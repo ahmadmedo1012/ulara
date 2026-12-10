@@ -163,7 +163,7 @@ export function InstitutionResearchPage() {
       <PageHeader icon={Microscope}
         title="البحث العلمي المؤسسي"
         eyebrow="مساحة العمل المؤسسية"
-        description="مشاريع مراكز ووحدات البحث وفرقها (الباحث الرئيس والأعضاء ونسب التفرغ)، ومخرجاتها من منشورات وبراءات ونماذج أولية. إلى جانب دورة بحوث المنصة القائمة لا بديلًا عنها."
+        description="مشاريع مراكز البحث وفرقها ومخرجاتها من منشورات وبراءات، إلى جانب دورة البحوث القائمة."
         meta={canManage ? (
           <span className="inst-actions">
             <button type="button" className="btn ghost sm" onClick={() => setOutOpen(true)}><Icon icon={Plus} size={16} /> مخرج بحثي</button>
