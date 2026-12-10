@@ -699,7 +699,7 @@ function PositionAssignmentCard({
   };
 
   return (
-    <Card title="المنصب القياديّ" icon={Crown} subtitle="يُمنح المنصب بالتعيين الإداريّ — يضاف فوق دور الأستاذ ولا يستبدله">
+    <Card title="المنصب القياديّ" icon={Crown} subtitle="يُمنح المنصب بالتعيين الإداريّ. يضاف فوق دور الأستاذ ولا يستبدله">
       {teacher.position && teacher.appointedAt && (
         <div className="text-xxs text-subtle" style={{ marginBlockEnd: 'var(--sp-2)' }}>
           تمّ التعيين في {formatDate(teacher.appointedAt, { dateStyle: 'medium' })}
@@ -1144,7 +1144,7 @@ export function AdminPermissionsPage() {
           <AlertRow
             color="amber"
             icon={ShieldCheck}
-            title="هذه صلاحياتك أنت — لا يمكن تعديلها من هنا"
+            title="هذه صلاحياتك أنت. لا يمكن تعديلها من هنا"
             description="حرس الحاكمية يمنع تعديل صلاحياتك بنفسك (خطأ 403 من الخادم)؛ اطلب من مالك أو إداري آخر تطبيق التغيير من صفحتك هذه."
           />
         )}

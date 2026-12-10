@@ -372,6 +372,7 @@ export function OwnerActivityPage() {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page <= 1}
                   aria-label="الصفحة السابقة"
+                  title={page <= 1 ? 'لا صفحة قبل هذه' : undefined}
                 >
                   <Icon icon={ChevronRight} size={16} aria-hidden />
                   السابق

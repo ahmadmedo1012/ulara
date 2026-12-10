@@ -94,7 +94,7 @@ export function InstitutionAuditLogPage() {
       <PageHeader icon={ScrollText}
         title="سجل التدقيق"
         eyebrow="مساحة العمل المؤسسية"
-        description="كل كتابة مؤسسية كما سجّلتها الخدمة لحظة حدوثها — للفاعل، وعلى المورد، ومن أي عنوان. للقراءة فقط: صلاحية التصفّح (AUDIT_BROWSE) من الدور أو المنحة."
+        description="كل كتابة مؤسسية كما سجّلتها الخدمة: الفاعل والمورد والعنوان. للقراءة فقط بصلاحية AUDIT_BROWSE."
       />
 
       {/* R359 (W2-e) — the KPI band: the real counts from the paged
@@ -140,7 +140,7 @@ export function InstitutionAuditLogPage() {
                   type="text"
                   value={action}
                   onChange={(e) => { setAction(e.target.value.trim()); setPage(1); }}
-                  placeholder="الإجراء بالضبط — مثل council.document.create"
+                  placeholder="الإجراء بالضبط. مثل council.document.create"
                   aria-label="تصفية بالإجراء"
                   className="inst-action-input font-mono"
                   dir="ltr"
@@ -167,8 +167,8 @@ export function InstitutionAuditLogPage() {
               <p className="state-title">لا سجلات في هذا النطاق</p>
               <p className="state-desc">
                 {search || action
-                  ? 'لا شيء يطابق تصفيتك — وسّعها أو امسحها.'
-                  : 'السجل يبدأ من أول كتابة مؤسسية — الأحداث تتراكم هنا لحظة حدوثها.'}
+                  ? 'لا شيء يطابق تصفيتك. وسّعها أو امسحها.'
+                  : 'السجل يبدأ من أول كتابة مؤسسية. الأحداث تتراكم هنا لحظة حدوثها.'}
               </p>
             </div>
           )}

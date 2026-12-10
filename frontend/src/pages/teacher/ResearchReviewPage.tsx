@@ -276,7 +276,7 @@ export default function ResearchReviewPage() {
         title: 'تمّ حفظ التقييم',
       });
     } catch (err) {
-      setGradeError(apiErrorMessage(err, 'تعذَّر حفظ التقييم — تحقّق من اتصالك ثم أعد المحاولة.'));
+      setGradeError(apiErrorMessage(err, 'تعذَّر حفظ التقييم. تحقّق من اتصالك ثم أعد المحاولة.'));
       setGradeErrorCode(errorCodeOf(err));
     }
   };
@@ -291,7 +291,7 @@ export default function ResearchReviewPage() {
         title: 'تمّ نشر البحث',
       });
     } catch (err) {
-      setPublishError(apiErrorMessage(err, 'تعذَّر نشر البحث في المكتبة — تحقّق من اتصالك ثم أعد المحاولة.'));
+      setPublishError(apiErrorMessage(err, 'تعذَّر نشر البحث في المكتبة. تحقّق من اتصالك ثم أعد المحاولة.'));
       setPublishErrorCode(errorCodeOf(err));
     }
   };
@@ -441,7 +441,7 @@ export default function ResearchReviewPage() {
                   {graded.length > 0 && (
                     <section className="flex-col gap-2" aria-label="بحوث جاهزة للنشر">
                       <SectionHeader
-                        title="مُقيَّمة — جاهزة للنشر"
+                        title="مُقيَّمة. جاهزة للنشر"
                         /* r351 A2 (Q3): description retired — the title
                          * states both the state and the action. */
                         as="h2"
@@ -604,7 +604,7 @@ function QueueItem({ paper, selected, onSelect }: {
         <StatusChip status={paper.status} />
         {waiting && (
           <span className={`rs-wait${late ? ' is-old' : ''}`}>
-            بانتظار {timeAgoAr(paper.uploadedAt)}{late ? ' — متأخر' : ''}
+            بانتظار {timeAgoAr(paper.uploadedAt)}{late ? '. متأخر' : ''}
           </span>
         )}
         {(paper.status === 'GRADED' || paper.status === 'PUBLISHED') && paper.grade != null && (
@@ -706,7 +706,7 @@ function ReviewWorkspace({
           <ScanResults
             plagiarismPct={paper.plagiarismPct}
             aiContentPct={paper.aiContentPct}
-            note="قيم الفحص تجريبية معلنة — ليست قياساً فعلياً حتى تفعيل كشف حقيقي."
+            note="قيم الفحص تجريبية معلنة. ليست قياساً فعلياً حتى تفعيل كشف حقيقي."
           />
         </section>
 
@@ -990,7 +990,7 @@ function MyPublications() {
                      assistive tech, not only to sighted users who see
                      the new tab (G201). */
                   <a href={p.url} target="_blank" rel="noreferrer" className="btn ghost sm"
-                    aria-label="فتح — يفتح في نافذة جديدة">
+                    aria-label="فتح. يفتح في نافذة جديدة">
                     فتح
                   </a>
                 ) : undefined}

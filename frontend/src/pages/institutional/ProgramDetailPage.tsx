@@ -91,7 +91,7 @@ export function InstitutionProgramDetailPage() {
     {
       kind: 'select', name: 'courseId', label: 'المقرر', required: true,
       options: courseOptions.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` })),
-      hint: 'المقررات المعروضة من مقررات مؤسستك القائمة — لا تُنشأ نسخ مكررة هنا.',
+      hint: 'المقررات المعروضة من مقررات مؤسستك القائمة. لا تُنشأ نسخ مكررة هنا.',
     },
     { kind: 'number', name: 'termNo', label: 'الفصل داخل الخطة', min: 1, max: 16 },
     {
@@ -274,7 +274,7 @@ export function InstitutionProgramDetailPage() {
               index="02"
               caption="CURRICULUM VERSIONS"
               title="إصدارات الخطة الدراسية"
-              description="إصدار واحد نشط لكل برنامج (قاعدة الخادم) — انتقالات: مسودة ← معتمدة ← سارية ← متقاعدة."
+              description="إصدار واحد نشط لكل برنامج (قاعدة الخادم). انتقالات: مسودة ← معتمدة ← سارية ← متقاعدة."
               actions={canManage && (
                 <button type="button" className="btn primary sm" onClick={() => setVersionOpen(true)}>
                   <Icon icon={Plus} size={16} /> إصدار جديد
@@ -286,7 +286,7 @@ export function InstitutionProgramDetailPage() {
                   <SheetEmpty
                     code="NO VERSIONS"
                     title="لا إصدارات بعد"
-                    desc="أنشئ الإصدار الأول من الخطة الدراسية — يبدأ مسودة، ثم اعتماد، ثم سريان."
+                    desc="أنشئ الإصدار الأول من الخطة الدراسية. يبدأ مسودة، ثم اعتماد، ثم سريان."
                   />
                 </div>
               ) : (
@@ -305,7 +305,7 @@ export function InstitutionProgramDetailPage() {
                 index="03"
                 caption="PLAN COURSES"
                 title={`مقررات الخطة: ${activeVersion.label}`}
-                description="ربط المقررات القائمة بالخطة — المقرر نفسه يُدار من إدارة المقررات."
+                description="ربط المقررات القائمة بالخطة. المقرر نفسه يُدار من إدارة المقررات."
                 actions={canManage && (
                   <button type="button" className="btn primary sm" onClick={() => { void loadCourseOptions(); setCourseOpen(true); }}>
                     <Icon icon={Plus} size={16} /> ربط مقرر
@@ -320,7 +320,7 @@ export function InstitutionProgramDetailPage() {
                     <SheetEmpty
                       code="NO COURSES"
                       title="لا مقررات في هذه الخطة"
-                      desc="اربط مقررات مؤسستك القائمة بالخطة من زر «ربط مقرر» — لا تُنشأ نسخ مكررة هنا."
+                      desc="اربط مقررات مؤسستك القائمة بالخطة من زر «ربط مقرر». لا تُنشأ نسخ مكررة هنا."
                     />
                   )}
                 >

@@ -53,7 +53,7 @@ function DocumentDownload({ doc }: { doc: CouncilDocument }) {
       const status = (err as { response?: { status?: number } })?.response?.status;
       toast.error(status === 501 || status === 503
         ? 'تنزيل المستند غير متاح على هذا الخادم حاليًا.'
-        : serverError(err, 'تعذَّر جلب الملف — أعد المحاولة أو تواصل مع إدارة المؤسسة.'));
+        : serverError(err, 'تعذَّر جلب الملف. أعد المحاولة أو تواصل مع إدارة المؤسسة.'));
     } finally {
       setBusy(false);
     }
@@ -205,7 +205,7 @@ export function GovernanceUploadForm({
       const msg = status === 501 || status === 503 ? '' : serverError(err, err instanceof Error ? err.message : '');
       setError(
         msg ||
-          'تعذَّر رفع الملف — ميزة رفع وثائق الحوكمة غير متاحة على هذا الخادم حاليًا؛ استخدم «إضافة مرجع» (بيانات وصفية) أو تواصل مع إدارة المؤسسة.',
+          'تعذَّر رفع الملف. ميزة رفع وثائق الحوكمة غير متاحة على هذا الخادم حاليًا؛ استخدم «إضافة مرجع» (بيانات وصفية) أو تواصل مع إدارة المؤسسة.',
       );
     } finally {
       setBusy(false);

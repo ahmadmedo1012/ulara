@@ -523,7 +523,7 @@ describe('ResearchReviewPage — the margin-notes thread and the external link',
     render(page(<ResearchReviewPage />));
 
     fireEvent.click(screen.getByRole('tab', { name: 'منشوراتي' }));
-    const link = await screen.findByRole('link', { name: 'فتح — يفتح في نافذة جديدة' });
+    const link = await screen.findByRole('link', { name: 'فتح. يفتح في نافذة جديدة' });
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noreferrer');
     // The visible label stays the single verb; the disclosure rides the

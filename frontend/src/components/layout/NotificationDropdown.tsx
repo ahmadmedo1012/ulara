@@ -143,7 +143,7 @@ export function NotificationDropdown({ alertsPath }: { alertsPath: string }) {
         className="topbar-notif"
         aria-label={
           unread > 0
-            ? `${arUnit(unread, 'إشعار غير مقروء', 'إشعاران غير مقروءان', 'إشعارات غير مقروءة')} — ${unread > 99 ? '99+' : unread}`
+            ? `${arUnit(unread, 'إشعار غير مقروء', 'إشعاران غير مقروءان', 'إشعارات غير مقروءة')}: ${unread > 99 ? '99+' : unread}`
             : 'الإشعارات'
         }
         aria-expanded={open}
@@ -331,7 +331,7 @@ function NotificationPanelContent({
       {markAllRead.isError && (
         <div className="form-feedback fail" role="alert" style={{ margin: 'var(--sp-3) var(--sp-4)' }}>
           <Icon icon={X} size={16} />
-          <span className="flex-1">تعذَّر تعليم الإشعارات كمقروءة — تحقّق من اتصالك ثم أعد المحاولة.</span>
+          <span className="flex-1">تعذَّر تعليم الإشعارات كمقروءة. تحقّق من اتصالك ثم أعد المحاولة.</span>
           <button
             type="button"
             className="btn ghost sm"

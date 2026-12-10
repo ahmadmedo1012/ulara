@@ -408,7 +408,9 @@ export function TeacherDashboardPage() {
           r390 (before#1): the disclosure now carries ONLY the chart (the
           feed moved out — the screen ends on content, never on a closed
           row), and its summary names what it holds. */}
-      <details className="dash-disclosure">
+      {/* r405 W5: open by default — the trend is the page's one visual; a
+          dashboard whose only chart is born folded shows a 47px stub. */}
+      <details className="dash-disclosure" open>
         <summary>الأداء</summary>
         <SheetSection title="الأداء والحضور">
           {!coverage.drawable ? (
@@ -418,8 +420,8 @@ export function TeacherDashboardPage() {
                 title="لا تتوفّر بيانات كافية بعد لرسم الاتجاه"
                 description={
                   coverage.weeksRecorded === 0
-                    ? 'لم يُسجَّل أي أسبوع حتى الآن — يُرسم المخطط تلقائياً بعد اكتمال أسبوعين على الأقل.'
-                    : `${countAr(coverage.weeksRecorded, ['أسبوع واحد مسجَّل', 'أسبوعان مسجَّلان', 'أسابيع مسجَّلة', 'أسبوعاً مسجَّلاً'])} حتى الآن — يُرسم المخطط تلقائياً بعد اكتمال أسبوعين على الأقل.`
+                    ? 'لم يُسجَّل أي أسبوع حتى الآن. يُرسم المخطط تلقائياً بعد اكتمال أسبوعين على الأقل.'
+                    : `${countAr(coverage.weeksRecorded, ['أسبوع واحد مسجَّل', 'أسبوعان مسجَّلان', 'أسابيع مسجَّلة', 'أسبوعاً مسجَّلاً'])} حتى الآن. يُرسم المخطط تلقائياً بعد اكتمال أسبوعين على الأقل.`
                 }
               />
               {/* r351 A2 (Q3): the not-enough-data fallback keeps its

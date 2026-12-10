@@ -40,7 +40,7 @@ export type ChartStateProps = {
 };
 
 const DEFAULT_EMPTY_TITLE = 'لا توجد بيانات كافية للرسم بعد';
-const DEFAULT_EMPTY_DESC = 'سيظهر المخطط تلقائيًّا بمجرد توفر البيانات — لا يُرسم شيء من بيانات مُختلقة.';
+const DEFAULT_EMPTY_DESC = 'سيظهر المخطط تلقائيًّا بمجرد توفر البيانات. لا يُرسم شيء من بيانات مُختلقة.';
 
 export function ChartState({
   state,

@@ -94,7 +94,7 @@ function CreateInstitutionCard({
   const [draft, setDraft] = useState<CreateDraft>(EMPTY_CREATE_DRAFT);
 
   const nameProblem = draft.name.length > 0 && draft.name.trim().length < 2
-    ? 'الاسم قصير جدًا — حرفان على الأقل'
+    ? 'الاسم قصير جدًا. حرفان على الأقل'
     : undefined;
   const canSubmit = draft.name.trim().length >= 2 && !isPending;
 
@@ -145,7 +145,7 @@ function CreateInstitutionCard({
           />
         </FormField>
         <FormField
-          label="المعرّف (slug — اختياري)"
+          label="المعرّف (slug. اختياري)"
           /* r351 A2 (Q3): hint trimmed — the auto-derive rule stays,
            * the charset explainer retired (the placeholder shows it). */
           hint="يُشتق تلقائيًا إن تُرك فارغًا"
@@ -160,7 +160,7 @@ function CreateInstitutionCard({
             maxLength={64}
           />
         </FormField>
-        <button type="submit" className="btn primary sm owner-inst-create-submit" disabled={!canSubmit} aria-busy={isPending}>
+        <button type="submit" className="btn primary sm owner-inst-create-submit" disabled={!canSubmit} aria-busy={isPending} title={!canSubmit ? 'أكمل الحقول المطلوبة أولاً' : undefined}>
           <Icon icon={Plus} size={16} />
           {isPending ? 'جارٍ الإنشاء…' : 'إنشاء المؤسسة'}
         </button>
@@ -389,7 +389,7 @@ function ProvisionAdminModal({
                   />
                 </FormField>
               </div>
-              <FormField label="كلمة المرور" error={passwordProblem} hint="مطلوبة — 12 حرفًا على الأقل">
+              <FormField label="كلمة المرور" error={passwordProblem} hint="مطلوبة. 12 حرفًا على الأقل">
                 <PasswordControl
                   value={draft.password}
                   onChange={(v) => setDraft((d) => ({ ...d, password: v }))}
@@ -487,7 +487,7 @@ export function OwnerInstitutionsPage() {
             },
             onError: (error) => {
               toast.error(
-                apiErrorMessage(error, 'تعذّر تحديث حالة المؤسسة — حاول مجدداً.'),
+                apiErrorMessage(error, 'تعذّر تحديث حالة المؤسسة. حاول مجدداً.'),
                 { title: 'تعذّر التحديث' },
               );
             },
@@ -544,7 +544,7 @@ export function OwnerInstitutionsPage() {
             },
             onError: (error) => {
               toast.error(
-                apiErrorMessage(error, 'تعذّر إلغاء العضوية — حاول مجدداً.'),
+                apiErrorMessage(error, 'تعذّر إلغاء العضوية. حاول مجدداً.'),
                 { title: 'تعذّر الإلغاء' },
               );
             },
@@ -566,7 +566,7 @@ export function OwnerInstitutionsPage() {
         },
         onError: (error) => {
           toast.error(
-            apiErrorMessage(error, 'تعذّرت استعادة العضوية — حاول مجدداً.'),
+            apiErrorMessage(error, 'تعذّرت استعادة العضوية. حاول مجدداً.'),
             { title: 'تعذّرت الاستعادة' },
           );
         },

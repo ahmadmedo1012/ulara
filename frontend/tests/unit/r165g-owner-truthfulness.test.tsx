@@ -193,10 +193,11 @@ describe('OwnerAiPage — the empty state stops selling flags (r165g)', () => {
 
   it('states the real truth: metrics arrive with the first request; availability is the server provider config', async () => {
     renderPage(<OwnerAiPage />);
-    expect(await screen.findByText(/تظهر مؤشّرات الاستخدام هنا فور تسجيل أوّل طلب/)).toBeInTheDocument();
-    expect(screen.getByText(/جهوزيّة خدمة الذكاء الاصطناعيّ تحدّدها إعدادات المزوّد على الخادم/)).toBeInTheDocument();
-    // ...and flags/settings are recorded but unconsumed.
-    expect(screen.getByText(/تُسجَّل ولا يستهلكها أيّ مسار تشغيل بعد/)).toBeInTheDocument();
+    /* r405 closeout: the >140ch honest-truth paragraph became two
+       sentences ≤140ch; the flags-unconsumed fact moved to the docs
+       (it was page-header padding, not screen truth). */
+    expect(await screen.findByText(/مؤشّرات الاستخدام تظهر فور تسجيل أوّل طلب/)).toBeInTheDocument();
+    expect(screen.getByText(/الجهوزيّة تحدّدها إعدادات المزوّد على الخادم لا هذه الصفحة/)).toBeInTheDocument();
   });
 });
 

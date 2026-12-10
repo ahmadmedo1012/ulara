@@ -97,7 +97,7 @@ function NotificationSettingsSection() {
             <div className="set-row-note">
               {count > 0
                 ? <>{formatInt(count)} تنبيهًا بانتظارك — تصل عبر أيقونة الجرس في الشريط العلوي.</>
-                : 'لا تنبيهات غير مقروءة — صندوقك نظيف.'}
+                : 'لا تنبيهات غير مقروءة. صندوقك نظيف.'}
             </div>
           </div>
         </div>
@@ -113,7 +113,7 @@ function NotificationSettingsSection() {
       {devices.isError ? (
         <SheetEmpty
           title="تعذّر تحميل قائمة الأجهزة"
-          desc="خدمة الأجهزة غير متاحة الآن — أعد المحاولة لاحقًا."
+          desc="خدمة الأجهزة غير متاحة الآن. أعد المحاولة لاحقًا."
           code="ERROR"
         />
       ) : (
@@ -164,7 +164,7 @@ function NotificationSettingsSection() {
           empty={
             <SheetEmpty
               title="لا أجهزة مسجّلة بعد"
-              desc="ثبّت تطبيق أُلارا للجوال وسجّل دخولك — يظهر جهازك هنا أول إشعار فوري."
+              desc="ثبّت تطبيق أُلارا للجوال وسجّل دخولك. يظهر جهازك هنا أول إشعار فوري."
               code="NO-DEVICES"
             />
           }
@@ -184,7 +184,7 @@ function NotificationSettingsSection() {
       {prefs.isError ? (
         <SheetEmpty
           title="تعذّر تحميل تفضيلاتك"
-          desc="خدمة التفضيلات غير متاحة الآن — أعد المحاولة لاحقًا."
+          desc="خدمة التفضيلات غير متاحة الآن. أعد المحاولة لاحقًا."
           code="ERROR"
         />
       ) : (
@@ -227,7 +227,7 @@ function NotificationSettingsSection() {
           />
           <PreferenceToggleRow
             label="الملخّص الأسبوعي بالبريد"
-            note="رسالة واحدة كل أسبوع تلخّص ما فاتك — معطّل افتراضيًا"
+            note="رسالة واحدة كل أسبوع تلخّص ما فاتك. معطّل افتراضيًا"
             caption="EMAIL DIGEST"
             field="emailDigest"
             value={prefs.data?.emailDigest}
@@ -271,7 +271,7 @@ function SoundToggleRow() {
         type="button"
         className="set-toggle"
         aria-pressed={on}
-        aria-label={`أصوات الواجهة — ${on ? 'مفعّل' : 'موقوف'}`}
+        aria-label={`أصوات الواجهة. ${on ? 'مفعّل' : 'موقوف'}`}
         onClick={flip}
       >
         <span className="set-toggle-state">{on ? 'مفعّل' : 'موقوف'}</span>
@@ -310,7 +310,7 @@ function PreferenceToggleRow({
         type="button"
         className="set-toggle"
         aria-pressed={on}
-        aria-label={`${label} — ${on ? 'مفعّل' : 'موقوف'}`}
+        aria-label={`${label}. ${on ? 'مفعّل' : 'موقوف'}`}
         disabled={loading || value === undefined}
         onClick={() => onFlip(field, !on)}
       >
@@ -342,14 +342,14 @@ function EmailVerificationCard() {
       onSuccess: ({ status }) => {
         setLine(
           status === 'sent'
-            ? 'أُرسلت رسالة التأكيد — تحقّق من صندوق بريدك (ومجلد الرسائل غير المرغوبة).'
+            ? 'أُرسلت رسالة التأكيد. تحقّق من صندوق بريدك (ومجلد الرسائل غير المرغوبة).'
             : status === 'already_verified'
-              ? 'بريدك مؤكَّد بالفعل — لا حاجة لأي رسالة.'
-              : 'قناة البريد غير مهيأة على هذا الخادم حاليًا — أعد المحاولة لاحقًا.',
+              ? 'بريدك مؤكَّد بالفعل. لا حاجة لأي رسالة.'
+              : 'قناة البريد غير مهيأة على هذا الخادم حاليًا. أعد المحاولة لاحقًا.',
         );
       },
       onError: () => {
-        setLine('تعذّر إرسال رسالة التأكيد — تحقّق من اتصالك ثم أعد المحاولة.');
+        setLine('تعذّر إرسال رسالة التأكيد. تحقّق من اتصالك ثم أعد المحاولة.');
       },
     });
   };
@@ -421,7 +421,7 @@ export default function SettingsPage() {
     <PageFrame width="default">
       <PageHeader
         title="إعدادات الحساب"
-        description="مظهرك وكلمة مرورك ومقاعد حسابك — في ورقة واحدة لكل الأدوار."
+        description="مظهرك وكلمة مرورك ومقاعد حسابك. في ورقة واحدة لكل الأدوار."
         eyebrow="الحساب"
         icon={Settings}
       />
@@ -453,7 +453,7 @@ export default function SettingsPage() {
         index="02"
         caption="SOUND"
         title="الصوت"
-        desc="أصوات الواجهة — نقرة وتأكيد وإنجاز — متوقفة افتراضيًا وتُحفظ على هذا الجهاز."
+        desc="أصوات الواجهة. نقرة وتأكيد وإنجاز. متوقفة افتراضيًا وتُحفظ على هذا الجهاز."
       >
         <Card>
           <SoundToggleRow />
@@ -475,7 +475,7 @@ export default function SettingsPage() {
         index="04"
         caption="ACCOUNT FACTS"
         title="معلومات الحساب والتحقق"
-        desc="كما تقرؤها الخدمة الآن — لا حاجة لتخمين ما هو محفوظ."
+        desc="كما تقرؤها الخدمة الآن. لا حاجة لتخمين ما هو محفوظ."
       >
         <Card>
           <div className="set-row">
@@ -549,7 +549,7 @@ export default function SettingsPage() {
         index="07"
         caption="SESSIONS"
         title="الجلسات والأجهزة"
-        desc="قائمة الجلسات النشطة غير متاحة بعد — وسيلة إنهائها الفعّالة متاحة الآن."
+        desc="قائمة الجلسات النشطة غير متاحة بعد. وسيلة إنهائها الفعّالة متاحة الآن."
       >
         <SheetEmpty
           title="قريبًا"
@@ -563,7 +563,7 @@ export default function SettingsPage() {
         index="08"
         caption="MY DATA"
         title="بياناتي"
-        desc="لا يوجد تصدير ذاتي أو حذف ذاتي بعد — الطلب يصل عبر قناة التواصل."
+        desc="لا يوجد تصدير ذاتي أو حذف ذاتي بعد. الطلب يصل عبر قناة التواصل."
         aside={
           /* r351 A2 (Q3): one line + one action — the privacy policy
              keeps its channel seat (pinned by the r320 test). */

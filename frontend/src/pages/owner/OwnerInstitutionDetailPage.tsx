@@ -149,7 +149,7 @@ function OwnerFacultyCard({
           <span className="admin-faculty-name">{faculty.name}</span>
           {duplicateCount > 1 && (
             <span
-              title={`${duplicateCount} سجلات متطابقة بلا محتوى في قاعدة البيانات — تُعرض هنا مجمّعةً في بطاقة واحدة، والسجلات كما هي`}
+              title={`${duplicateCount} سجلات متطابقة بلا محتوى في قاعدة البيانات. تُعرض هنا مجمّعةً في بطاقة واحدة، والسجلات كما هي`}
             >
               <Badge>سجلّ مكرّر ×{duplicateCount}</Badge>
             </span>
@@ -677,7 +677,7 @@ export function OwnerInstitutionDetailPage() {
                           {entry.duplicateCount > 1 && (
                             <>
                               {' · '}
-                              <span title={`${entry.duplicateCount} سجلات متطابقة بلا محتوى في قاعدة البيانات — تُعرض هنا مجمّعةً، والسجلات كما هي`}>
+                              <span title={`${entry.duplicateCount} سجلات متطابقة بلا محتوى في قاعدة البيانات. تُعرض هنا مجمّعةً، والسجلات كما هي`}>
                                 سجلّ مكرّر ×{entry.duplicateCount}
                               </span>
                             </>
@@ -703,7 +703,7 @@ export function OwnerInstitutionDetailPage() {
               <EmptyState
                 icon={Building2}
                 title="لا كليات بعد في هذه المؤسسة"
-                description="أنشئ أول كلّيّة من الزر أعلاه — بعدها يمكنك إضافة الأقسام والمقرّرات وشُعبها."
+                description="أنشئ أول كلّيّة من الزر أعلاه. بعدها يمكنك إضافة الأقسام والمقرّرات وشُعبها."
               />
             )}
           </div>
@@ -755,7 +755,7 @@ export function OwnerInstitutionDetailPage() {
                 <EmptyState
                   icon={BookOpen}
                   title="لا مقرّرات بعد"
-                  description="أضف أول مقرّر بعد إنشاء كلّيّة وقسم له — الشُّعب تُفتح من صف المقرّر."
+                  description="أضف أول مقرّر بعد إنشاء كلّيّة وقسم له. الشُّعب تُفتح من صف المقرّر."
                 />
               )}
             />
@@ -828,7 +828,7 @@ export function OwnerInstitutionDetailPage() {
           <FormField
             label="المدينة"
             id="owner-faculty-city"
-            hint="مطلوب — الكلّيّات تتميّز بالاسم داخل كل مدينة؛ الزرّ يبقى معطّلًا بدونه"
+            hint="مطلوب. الكلّيّات تتميّز بالاسم داخل كل مدينة؛ الزرّ يبقى معطّلًا بدونه"
           >
             <input
               className="input"
@@ -935,7 +935,7 @@ export function OwnerInstitutionDetailPage() {
           <p className="text-sm text-muted" style={{ marginBlockEnd: 'var(--sp-3)' }}>
             سيُضاف المقرّر إلى «{institution.name}».
           </p>
-          <FormField label="كود المقرّر" id="owner-course-code" hint="مثال: CS101 — يظهر بخط أحادي في السجلّ">
+          <FormField label="كود المقرّر" id="owner-course-code" hint="مثال: CS101. يظهر بخط أحادي في السجلّ">
             <input
               className="input"
               value={courseForm.code}
@@ -954,7 +954,7 @@ export function OwnerInstitutionDetailPage() {
           <FormField
             label="القسم"
             id="owner-course-dept"
-            hint={`أقسام «${institution.name}» فقط — القسم يحدّد الكلّيّة`}
+            hint={`أقسام «${institution.name}» فقط. القسم يحدّد الكلّيّة`}
           >
             <select
               className="input"
@@ -975,7 +975,7 @@ export function OwnerInstitutionDetailPage() {
           <FormField
             label="الساعات المعتمدة"
             id="owner-course-credits"
-            hint="بين 1 و10 — الحدّ الذي يقبله الخادم؛ الزرّ يبقى معطّلًا خارجه"
+            hint="بين 1 و10. الحدّ الذي يقبله الخادم؛ الزرّ يبقى معطّلًا خارجه"
           >
             <input
               className="input"
@@ -1034,7 +1034,7 @@ export function OwnerInstitutionDetailPage() {
               سيُدرَّس مقرّر «{offeringCourse.name}» (<bdi>{offeringCourse.code}</bdi>) في الشعبة الجديدة داخل «{institution.name}».
             </p>
           )}
-          <FormField label="الفصل الدراسي" id="owner-offering-term" hint="نص حرّ من 1 إلى 50 حرفًا — مثال: 2024-FALL">
+          <FormField label="الفصل الدراسي" id="owner-offering-term" hint="نص حرّ من 1 إلى 50 حرفًا. مثال: 2024-FALL">
             <input
               className="input"
               value={offeringForm.term}
@@ -1046,7 +1046,7 @@ export function OwnerInstitutionDetailPage() {
           <FormField
             label="الأستاذ"
             id="owner-offering-teacher"
-            hint="أساتذة هذه المؤسسة فقط — لا تُسند الشُّعب إلا لعضو هيئة تدريس نشط فيها"
+            hint="أساتذة هذه المؤسسة فقط. لا تُسند الشُّعب إلا لعضو هيئة تدريس نشط فيها"
           >
             <select
               className="input"

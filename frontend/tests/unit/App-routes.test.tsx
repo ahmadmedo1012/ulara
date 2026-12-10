@@ -422,7 +422,7 @@ describe('AppRoutes — cross-role deny fires one explanatory toast (r183-B6, A4
     // Exactly one toast, naming the cause and the destination.
     const items = useToastStore.getState().items;
     expect(items).toHaveLength(1);
-    expect(items[0]?.message).toBe('هذه الصفحة غير متاحة لدور حسابك — أُعيدك إلى لوحتك');
+    expect(items[0]?.message).toBe('هذه الصفحة غير متاحة لدور حسابك. أُعيدك إلى لوحتك.');
     expect(items[0]?.variant).toBe('info');
   });
 

@@ -37,8 +37,8 @@ function aiTier(pct?: number | null): ScanTier {
 
 const TIER_NOTE: Record<ScanTier, string> = {
   ok: 'داخل الحد المقبول',
-  warn: 'قرب الحد — المقبول أقل من',
-  bad: 'فوق الحد المقبول — الحد عند',
+  warn: 'قرب الحد المقبول أقل من',
+  bad: 'فوق الحد المقبول عند',
 };
 
 function Meter({ pct, tier, threshold }: { pct: number; tier: ScanTier; threshold: number }) {

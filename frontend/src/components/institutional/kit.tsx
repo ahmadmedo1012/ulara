@@ -96,7 +96,7 @@ function ContextRequiredState() {
         <SheetEmpty
           code="NO CONTEXT"
           title="اختر مؤسستك أولاً"
-          desc="مساحة العمل المؤسسية تعمل داخل سياق مؤسسة محددة — افتح مبدّل المؤسسات في الشريط العلوي ثم عُد إلى هنا."
+          desc="مساحة العمل المؤسسية تعمل داخل سياق مؤسسة محددة. افتح مبدّل المؤسسات في الشريط العلوي ثم عُد إلى هنا."
           art={<EmptyLearningPlate />}
         />
       </div>
@@ -110,7 +110,7 @@ function ContextRequiredState() {
         title={isOwner ? 'لم تُنشأ مؤسسات بعد' : 'لا عضوية مؤسسية لحسابك'}
         desc={
           isOwner
-            ? 'أنشئ المؤسسة الأولى من لوحة المالك — المؤسسات، ثم اربط مديريها وحدودها التنظيمية.'
+            ? 'أنشئ المؤسسة الأولى من لوحة المالك. المؤسسات، ثم اربط مديريها وحدودها التنظيمية.'
             : 'حسابك غير مرتبط بأي مؤسسة حالياً. يربط مالك المنصّة الحسابات بالمؤسسات عند إنشائها.'
         }
         action={
@@ -589,7 +589,7 @@ export function InstFormDialog({
                     value={String(values[f.name] ?? '')}
                     onChange={(e) => set(f.name, e.target.value)}
                   >
-                    <option value="">{f.placeholder ?? '— اختر —'}</option>
+                    <option value="">{f.placeholder ?? '. اختر. '}</option>
                     {f.options.map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
                     ))}

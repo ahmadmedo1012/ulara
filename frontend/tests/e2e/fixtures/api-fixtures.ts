@@ -144,6 +144,12 @@ export const ADMIN_USER: FixtureUser = {
   avatarColor: '#059669',
   avatarInitials: 'سق',
   scopeFacultyId: null,
+  /* r405 closeout: the demo admin is institution-bound (the workspace's
+     primary persona) — the same demo membership the teacher/quality
+     fixtures carry. Without it /me returns no memberships and every
+     /institution/* page lands on the honest no-membership sheet in
+     every audit. */
+  memberships: [{ institution: { id: 'ins_e2e_1', name: 'مساحة عمل أُلارا التجريبية', slug: 'ulara-demo', status: 'ACTIVE' as const } }],
 };
 
 export const QUALITY_USER: FixtureUser = {

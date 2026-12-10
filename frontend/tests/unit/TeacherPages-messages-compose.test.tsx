@@ -165,7 +165,7 @@ describe('validateMessageDraft — the zod contract mirrored client-side', () =>
     const at = 'ا'.repeat(MESSAGE_MAX_CHARS);
     expect(validateMessageDraft('s1', at)).toEqual({});
     expect(validateMessageDraft('s1', ` ${at} `)).toEqual({}); // trim-aware
-    expect(validateMessageDraft('s1', `${at}ا`).body).toBe('الرسالة طويلة — الحد الأقصى 4000 حرف.');
+    expect(validateMessageDraft('s1', `${at}ا`).body).toBe('الرسالة طويلة. الحد الأقصى 4000 حرف.');
   });
 
   it('MESSAGE_MAX_CHARS pins the backend cap (sendMessageSchema max)', () => {
@@ -176,7 +176,7 @@ describe('validateMessageDraft — the zod contract mirrored client-side', () =>
 describe('sendErrorMessage — status → Arabic copy mapping', () => {
   it('429 (the per-user limiter) gets its own Arabic line — the limiter default is Latin-only', () => {
     expect(sendErrorMessage({ response: { status: 429, data: { error: { message: 'Too many requests.' } } } }))
-      .toBe('طلبات إرسال كثيرة — انتظر قليلاً ثم أعد المحاولة.');
+      .toBe('طلبات إرسال كثيرة. انتظر قليلاً ثم أعد المحاولة.');
   });
 
   it('the route\'s own Arabic 400 message rides verbatim (self-send)', () => {
@@ -191,9 +191,9 @@ describe('sendErrorMessage — status → Arabic copy mapping', () => {
 
   it('Latin-only bodies and network failures fall back to the Arabic connectivity line', () => {
     expect(sendErrorMessage({ response: { status: 500, data: { error: { message: 'Internal error' } } } }))
-      .toBe('تعذَّر إرسال الرسالة — تحقّق من اتصالك ثم أعد المحاولة.');
+      .toBe('تعذَّر إرسال الرسالة. تحقّق من اتصالك ثم أعد المحاولة.');
     expect(sendErrorMessage(new Error('network down')))
-      .toBe('تعذَّر إرسال الرسالة — تحقّق من اتصالك ثم أعد المحاولة.');
+      .toBe('تعذَّر إرسال الرسالة. تحقّق من اتصالك ثم أعد المحاولة.');
   });
 });
 
@@ -335,7 +335,7 @@ describe('MessagesPage — compose (r170a)', () => {
     };
     const { rerender } = render(<MemoryRouter><MessagesPage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'رسالة جديدة' }));
-    expect(screen.getByText('طلبات إرسال كثيرة — انتظر قليلاً ثم أعد المحاولة.')).toBeInTheDocument();
+    expect(screen.getByText('طلبات إرسال كثيرة. انتظر قليلاً ثم أعد المحاولة.')).toBeInTheDocument();
 
     mocks.send = {
       mutateAsync: vi.fn(),

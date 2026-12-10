@@ -104,7 +104,7 @@ export function moduleHiddenReason(
   const kind = profile?.kind?.code ?? null;
   const mod = INST_MODULES.find((m) => m.to === path);
   if (mod && mod.foreignToKind?.(kind)) {
-    return 'هذا القسم غير مفعّل لنوع مؤسستك — البحث المؤسسي من مهام قطاع التعليم العالي والبحث العلمي.';
+    return 'هذا القسم غير مفعّل لنوع مؤسستك. البحث المؤسسي من مهام قطاع التعليم العالي والبحث العلمي.';
   }
   return null;
 }

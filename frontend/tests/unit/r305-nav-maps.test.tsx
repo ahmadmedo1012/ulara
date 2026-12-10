@@ -314,7 +314,7 @@ describe('r305 nav maps — BottomNav (destinations, «المزيد», drawer, a
          announced a *menu* while openSidebar opens the full nav DRAWER (a
          <nav> sheet, not a menu); SRs announced a menu that never appeared.
          The accessible label carries the relationship. */
-      const moreBtn = within(nav).getByRole('button', { name: 'المزيد — فتح القائمة الكاملة' });
+      const moreBtn = within(nav).getByRole('button', { name: 'المزيد: فتح القائمة الكاملة' });
       expect(moreBtn).not.toHaveAttribute('aria-haspopup');
       unmount();
     }
@@ -323,7 +323,7 @@ describe('r305 nav maps — BottomNav (destinations, «المزيد», drawer, a
   it('«المزيد» opens the sidebar drawer (the fifth curated slot keeps its drawer home)', () => {
     renderBottomNavAt('/', 'STUDENT');
     expect(useUiStore.getState().sidebarOpen).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'المزيد — فتح القائمة الكاملة' }));
+    fireEvent.click(screen.getByRole('button', { name: 'المزيد: فتح القائمة الكاملة' }));
     expect(useUiStore.getState().sidebarOpen).toBe(true);
   });
 

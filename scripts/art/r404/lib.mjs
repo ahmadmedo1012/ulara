@@ -42,8 +42,11 @@ export async function boot(browser, {
       } catch { /* non-configurable engine */ }
     } catch { /* storage denied */ }
   });
-  await seedSession(context, user, { theme });
-  await installMockApi(context, { sessionUser: user });
+  /* r405 closeout: seed the institution context too (the workspace
+     pages read currentInstitution/memberships from the store; without
+     it every /institution/* audit lands on the no-context sheet). */
+  await seedSession(context, user, { theme, selectedInstitution: true });
+  await installMockApi(context, { sessionUser: user, selectedInstitution: true });
   const page = await context.newPage();
   await page.clock.setFixedTime(FIXED_NOW_ISO);
   return { context, page, user };

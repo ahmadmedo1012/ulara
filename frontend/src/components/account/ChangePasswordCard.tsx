@@ -72,7 +72,7 @@ export function ChangePasswordCard() {
       // its tokens (still logged in), the OTHER devices were signed
       // out by the tokenVersion bump.
       toast.success(
-        'تمّ تغيير كلمة المرور — قد تحتاج الجلسات الأخرى إلى تسجيل الدخول مجددًا.',
+        'تمّ تغيير كلمة المرور. قد تحتاج الجلسات الأخرى إلى تسجيل الدخول مجددًا.',
         { title: 'تمّ التغيير' },
       );
     } catch {
@@ -120,7 +120,7 @@ export function ChangePasswordCard() {
         <FormField
           label="كلمة المرور الجديدة"
           id="pw-new"
-          hint="12 حرفًا على الأقل وحتى 72 حرفًا — تجنّب كلمات المرور الشائعة."
+          hint="12 حرفًا على الأقل وحتى 72 حرفًا. تجنّب كلمات المرور الشائعة."
           error={reveal ? (nextError ?? undefined) : undefined}
         >
           <input

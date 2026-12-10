@@ -72,6 +72,7 @@ export function TablePaginationFooter({
           onClick={() => onPage(Math.max(1, page - 1))}
           disabled={page <= 1}
           aria-label="الصفحة السابقة"
+          title={page <= 1 ? 'لا صفحة قبل هذه' : undefined}
         >
           <Icon icon={ChevronRight} size={16} />
           السابق
@@ -96,6 +97,7 @@ export function TablePaginationFooter({
           onClick={() => onPage(Math.min(totalPages, page + 1))}
           disabled={page >= totalPages}
           aria-label="الصفحة التالية"
+          title={page >= totalPages ? 'لا صفحة بعد هذه' : undefined}
         >
           التالي
           <Icon icon={ChevronLeft} size={16} />

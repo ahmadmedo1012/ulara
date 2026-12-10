@@ -150,7 +150,7 @@ export function OwnerAlertsPage() {
       <PatternsPageHeader icon={Bell}
         title="التنبيهات التشغيليّة"
         eyebrow="مالك المنصّة"
-        description="إدارة ومراقبة التنبيهات والحوادث التشغيليّة — مباشرة من سجلّ المنصّة."
+        description="إدارة ومراقبة التنبيهات والحوادث التشغيليّة. مباشرة من سجلّ المنصّة."
         breadcrumbs={[{ label: 'لوحة المالك', to: '/owner/dashboard' }, { label: 'التنبيهات التشغيليّة' }]}
         /* R341 D11: the [11] nav-order gutter numeral (OWNER_NAV
          * register — the D10 quality precedent). */
@@ -207,7 +207,7 @@ export function OwnerAlertsPage() {
           <EmptyState illustration="empty-list"
             icon={CheckCircle2}
             title="لا توجد تنبيهات مفتوحة"
-            description="كل أنظمة المنصّة تعمل بشكل طبيعيّ — تابع آخر العمليّات من سجلّ النشاط."
+            description="كل أنظمة المنصّة تعمل بشكل طبيعيّ. تابع آخر العمليّات من سجلّ النشاط."
             action={(
               <Link to="/owner/activity" className="btn ghost sm">
                 <Icon icon={Activity} size={16} />
@@ -284,7 +284,7 @@ export function OwnerAlertsPage() {
         confirmLabel="حلّ التنبيه"
         danger
         message={resolveTarget
-          ? `سيُغلَق التنبيه «${resolveTarget.title}» نهائيًّا، ويُسجَّل الحل باسمك في سجلّ النشاط. إذا استمر السبب الذي أنشأه فقد يُرفع تنبيه جديد. لا يمكن التراجع عن الإغلاق من هذه الصفحة.`
+          ? `سيُغلَق التنبيه «${resolveTarget.title}» نهائيًّا ويُسجَّل الحل باسمك. إن استمر سببه يُرفع تنبيه جديد.`
           : ''}
         onConfirm={() => (resolveTarget ? confirmResolve(resolveTarget) : Promise.resolve())}
         onCancel={() => setResolveTarget(null)}

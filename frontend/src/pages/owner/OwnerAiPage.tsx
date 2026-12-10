@@ -338,12 +338,12 @@ export function OwnerAiPage() {
                    * state: metrics arrive with the first recorded
                    * request; the service's availability is decided by
                    * the server's provider configuration. */
-                  description="تظهر مؤشّرات الاستخدام هنا فور تسجيل أوّل طلب. جهوزيّة خدمة الذكاء الاصطناعيّ تحدّدها إعدادات المزوّد على الخادم — أعلام الميزات وإعدادات المنصّة تُسجَّل ولا يستهلكها أيّ مسار تشغيل بعد."
+                  description="مؤشّرات الاستخدام تظهر فور تسجيل أوّل طلب. الجهوزيّة تحدّدها إعدادات المزوّد على الخادم لا هذه الصفحة."
                 />
               ) : (
                 <ChartFrame
-                  ariaLabel="مخطط أعمدة — عدد طلبات الذكاء الاصطناعيّ لكل ميزة"
-                  summary={`أكثر الميزات استخداماً: ${FEATURE_LABELS[data.byFeature.reduce((a, b) => (b.count > a.count ? b : a)).feature] ?? '—'}.`}
+                  ariaLabel="مخطط أعمدة. عدد طلبات الذكاء الاصطناعيّ لكل ميزة"
+                  summary={`أكثر الميزات استخداماً: ${FEATURE_LABELS[data.byFeature.reduce((a, b) => (b.count > a.count ? b : a)).feature] ?? '. '}.`}
                   table={{
                     caption: 'الطلبات حسب الميزة',
                     columns: ['الميزة', 'الطلبات'],
@@ -361,7 +361,7 @@ export function OwnerAiPage() {
                 <EmptyState illustration="empty-list" title="لا توجد بيانات بعد" description="يُرسم الاتّجاه فور تسجيل أوّل طلب." />
               ) : (
                 <ChartFrame
-                  ariaLabel="مخطط خطّي لاتّجاه الاستخدام — الطلبات اليوميّة على مدى 7 أيّام"
+                  ariaLabel="مخطط خطّي لاتّجاه الاستخدام. الطلبات اليوميّة على مدى 7 أيّام"
                   summary={`ذروة الاستخدام ${formatNum(Math.max(...data.trend.map((t) => t.count)))} طلب في يوم واحد.`}
                   table={{
                     caption: 'اتّجاه الاستخدام اليومي',

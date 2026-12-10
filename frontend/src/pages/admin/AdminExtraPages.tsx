@@ -380,7 +380,7 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
       toast.success('تمّ التسجيل في المقرّر');
       setSelectedOffering('');
     } catch (e) {
-      setError(apiErrorMessage(e, 'تعذَّر التسجيل — حاول مرة أخرى.'));
+      setError(apiErrorMessage(e, 'تعذَّر التسجيل. حاول مرة أخرى.'));
     }
   };
 
@@ -464,7 +464,7 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
                   return (
                     <option key={o.id} value={o.id} disabled={full}>
                       {o.course.name} ({o.course.code}) · {o.term} · {o.teacher.firstName} {o.teacher.lastName}
-                      {full ? ' — مكتمل' : ` — ${o._count.enrollments}/${o.capacity}`}
+                      {full ? '. مكتمل' : ` — ${o._count.enrollments}/${o.capacity}`}
                     </option>
                   );
                 })}
@@ -512,7 +512,7 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
             await drop.mutateAsync({ enrollmentId: target.enrollmentId, studentId: student.id });
             toast.success('تمّ إلغاء التسجيل');
           } catch (e) {
-            setError(apiErrorMessage(e, 'تعذَّر إلغاء التسجيل — حاول مرة أخرى.'));
+            setError(apiErrorMessage(e, 'تعذَّر إلغاء التسجيل. حاول مرة أخرى.'));
           }
         }}
       />
@@ -767,15 +767,15 @@ export function AdminSettingsPage() {
                 أُحيل أيضاً — سُقِط نظام zu-sync من المنبع فلم يعد وجهةً.)
                 بقية الأزرار (التصدير/البثّ/فحص الصحّة) ما تزال ملك لوحة
                 المالك — التعليقة صادقة بشأنها. */}
-            <button type="button" className="btn ghost sm" disabled>
+            <button type="button" className="btn ghost sm" disabled title="متاح في لوحة المالك فقط">
               <Icon icon={Download} size={16} />
               تصدير سجلّ النشاط
             </button>
-            <button type="button" className="btn ghost sm" disabled>
+            <button type="button" className="btn ghost sm" disabled title="متاح في لوحة المالك فقط">
               <Icon icon={Mail} size={16} />
               بثّ إعلان عامّ
             </button>
-            <button type="button" className="btn ghost sm" disabled>
+            <button type="button" className="btn ghost sm" disabled title="متاح في لوحة المالك فقط">
               <Icon icon={Radio} size={16} />
               فحص الصحّة العامّة
             </button>
