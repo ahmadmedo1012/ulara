@@ -17,7 +17,7 @@ KNOWN OPEN (next session):
 - Next-lowest cells: entry CSS split (LCP lever), student TBT 550ms, majors one-at-a-time (react 19, vite, TS 7) with full gates after each.
 - pdfjs-dist 4→6 and react 18→19 and typescript 5.9→7 are MAJORS — one at a time, never batch.
 
-## النقطة الأخيرة (11:56 UTC)
-main = cc7e25d2 (مدفوع). Vercel READY (2e59df23 هو أحدث بناء منتج؛ الرؤوس بعده وثائق فقط).
-capture-v2 (74f39a56) ما زال in_progress — أول عمل للجلسة القادمة: قراءة خلاصته.
-ci/product-sweep queued على cc7e25d2.
+## الإقفال النهائي 11:56 UTC — main = 01ee4985
+منتج جاهز ومنشور: Vercel READY (بناء 2e59df23)، deploy SUCCESS، web-quality SUCCESS، size-gate SUCCESS، deadcode SUCCESS، pixel أعيد تثبيته مرتين (45 ثم 4 خلايا) — الرؤوس بعد 2e59df23 وثائق فقط.
+قيد الانتظار عند قطع الجلسة (طبيعي — دفعات متتالية): ci/product-sweep/deploy-smoke queued على الرأس الأخير؛ capture-v2 (74f39a56) in_progress.
+الجلسة القادمة تبدأ من: download/HANDOFF-session2.md (قراءة خلاصات capture-v2 ثم تقسيم CSS الإدخالي ثم الترقيات الكبرى واحدًا-واحدًا).
