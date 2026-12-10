@@ -1,0 +1,362 @@
+/* ═══════════════════════════════════════════════════════════════════
+   r404 · app-back — WAVE 4: the back-office grammar, ONE system.
+   ─────────────────────────────────────────────────────────────────────
+   Teacher · admin · quality · owner tables speak the same dialect: the
+   ink-headed ledger (the sidebar's ink rides the table head — the ONE
+   chrome family), the amber signal only on the live seat (selection,
+   the active chip, the focus mark), and every move on the LIFE
+   springs. Extends the WORLD canon + the r359 sheet grammar; forks
+   neither. Imported ONLY by AppShell.tsx, last in its import block
+   (the shell cascade's last word after app-shell.css).
+
+   Tokens only; logical properties; transform/opacity motion; every
+   motion carries its reduced-motion twin in §8; dark rides the same
+   --w-* tokens (no second sheet).
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── §0 · THE WAVE'S DURATION SEATS (no raw time below) ─────────── */
+.has-shell {
+  --r404-t-check: 200ms;
+  --r404-dur-bulk: 380ms;
+  --r404-dur-tick: 240ms;
+  --r404-dur-shake: 360ms;
+}
+
+/* ── §1 · THE INK-HEADED LEDGER — the table gets the sidebar's ink ── */
+.has-shell .sg-table thead th {
+  background: var(--w-ink);
+  color: color-mix(in srgb, var(--w-paper) 88%, var(--w-ink));
+  font-size: var(--w-fs-caption);
+  letter-spacing: 0;
+  border-block-end: 2px solid color-mix(in srgb, var(--w-amber) 72%, transparent);
+}
+.has-shell .sg-table thead th.sg-no-label,
+.has-shell .sg-table thead th[aria-hidden='true'] {
+  background: var(--w-ink);
+}
+/* the pinned head cell keeps its ground while the body scrolls under it */
+.has-shell .sg-sheet-wrap {
+  border-radius: var(--w-r-md);
+  overflow: hidden clip;
+}
+.has-shell .sg-table tbody tr {
+  transition: background-color var(--r404-t-check) var(--w-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .has-shell .sg-table tbody tr:hover {
+    background: color-mix(in srgb, var(--w-amber) 7%, transparent);
+  }
+}
+/* the row's inline-start pin grows on hover — the amber signal wakes */
+.has-shell .sg-table tbody .sg-row-pin {
+  transition: inline-size var(--life-spring-snappy-dur) var(--life-spring-snappy);
+}
+.has-shell .sg-table tbody tr:hover .sg-row-pin,
+.has-shell .sg-table tbody tr[data-selected] .sg-row-pin {
+  inline-size: 4px;
+}
+
+/* ── §1b · SELECTION — the amber wash + the drawn tick ───────────── */
+.has-shell .sg-table tbody tr[data-selected] {
+  background: color-mix(in srgb, var(--w-amber) 13%, transparent);
+}
+.has-shell .sg-table tbody tr[data-selected] td {
+  color: var(--w-ink);
+}
+.has-shell .r404-check-col {
+  inline-size: 44px;
+  min-inline-size: 44px;
+  text-align: center;
+}
+.has-shell .r404-check {
+  position: absolute;
+  opacity: 0;
+  inline-size: 22px;
+  block-size: 22px;
+  cursor: pointer;
+}
+.r404-rowcheck {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+}
+.r404-check-box,
+.r404-check-mark {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: var(--w-r-xs);
+  pointer-events: none;
+}
+/* the resting box: hairline ink; the check draws on the lively spring */
+.r404-check-box {
+  border: 1.5px solid var(--w-line-strong);
+  background: var(--w-surface);
+  transition: border-color var(--r404-t-fast) var(--w-ease-out),
+    background-color var(--r404-t-fast) var(--w-ease-out);
+}
+.r404-check-mark {
+  background: transparent;
+  color: var(--w-ink-on-amber);
+  opacity: 0;
+}
+.r404-rowcheck input:checked ~ .r404-check-box {
+  background: var(--w-amber);
+  border-color: var(--w-amber);
+}
+.r404-rowcheck input:checked ~ .r404-check-mark {
+  opacity: 1;
+  animation: r404-tick-in var(--r404-dur-tick) var(--life-spring-lively) both;
+}
+.r404-rowcheck input:focus-visible ~ .r404-check-box {
+  outline: 2px solid var(--w-amber-text);
+  outline-offset: 2px;
+}
+.r404-rowcheck:hover input:not(:checked) ~ .r404-check-box {
+  border-color: var(--w-ink-2);
+  background: var(--w-surface-2);
+}
+@keyframes r404-tick-in {
+  from { transform: scale(0.35); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+/* the indeterminate select-all: the box fills, the mark dashes */
+.r404-rowcheck input[aria-checked='mixed'] ~ .r404-check-box {
+  border-color: var(--w-amber);
+  background: color-mix(in srgb, var(--w-amber) 28%, var(--w-surface));
+}
+/* the whole selected row answers the click — one amber pop */
+.has-shell .sg-table tbody tr[data-selected] > td:first-child {
+  animation: r404-row-pop var(--life-spring-lively-dur) var(--life-spring-lively) both;
+}
+@keyframes r404-row-pop {
+  from { background-color: color-mix(in srgb, var(--w-amber) 30%, transparent); }
+  to { background-color: color-mix(in srgb, var(--w-amber) 13%, transparent); }
+}
+
+/* ── §1c · DENSITY — the compact register drinks into the tables ─── */
+html[data-density='compact'] .has-shell .sg-table thead th {
+  font-size: 12px;
+}
+html[data-density='compact'] .has-shell .sg-table tbody td {
+  font-size: var(--w-fs-caption);
+  padding-block: 6px;
+}
+html[data-density='compact'] .has-shell .r404-check-col,
+html[data-density='compact'] .has-shell .r404-check-box,
+html[data-density='compact'] .has-shell .r404-check-mark {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+/* ── §2 · THE BULK BAR — slides up on the snappy spring ──────────── */
+.r404-bulkbar {
+  position: sticky;
+  bottom: var(--w-s3);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  margin-block-start: var(--w-s3);
+  padding: var(--w-s2) var(--w-s3);
+  border-radius: var(--w-r-md);
+  background: var(--w-ink);
+  color: var(--w-paper);
+  box-shadow: var(--w-shadow-2);
+  animation: r404-bulk-in var(--r404-dur-bulk) var(--life-spring-snappy) both;
+}
+@keyframes r404-bulk-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.r404-bulkbar-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--w-s2);
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.r404-bulkbar-badge {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 26px;
+  block-size: 26px;
+  padding-inline: var(--w-s2);
+  border-radius: var(--w-r-pill);
+  background: var(--w-amber);
+  color: var(--w-ink-on-amber);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  animation: r404-tick-in var(--life-spring-lively-dur) var(--life-spring-lively) both;
+}
+/* the bar's ghost buttons read paper-on-ink */
+.r404-bulkbar .btn.ghost,
+.r404-bulkbar .btn.ghost:hover {
+  color: color-mix(in srgb, var(--w-paper) 86%, var(--w-ink));
+  border-color: color-mix(in srgb, var(--w-paper) 26%, transparent);
+  background: transparent;
+}
+.r404-bulkbar .btn.ghost:hover {
+  background: color-mix(in srgb, var(--w-paper) 12%, transparent);
+  color: var(--w-paper);
+}
+
+/* ── §3 · FILTER CHIPS — the amber key, the rolling count ────────── */
+.has-shell .filter-pill {
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-pill);
+  font-size: var(--w-fs-caption);
+  letter-spacing: 0;
+}
+.has-shell .filter-pill[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--w-amber) 92%, var(--w-paper));
+  border-color: var(--w-amber-deep);
+  color: var(--w-amber-text);
+  font-weight: 700;
+}
+@media (hover: hover) and (pointer: fine) {
+  .has-shell .filter-pill[aria-pressed='true']:hover {
+    background: var(--w-amber);
+    color: var(--w-ink-on-amber);
+  }
+}
+/* the count digit block — one roll per value change (keyed remount) */
+.bo-count,
+.has-shell .filter-pill-count {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 24px;
+  padding-inline: var(--w-s2);
+  block-size: 22px;
+  border-radius: var(--w-r-pill);
+  background: color-mix(in srgb, var(--w-ink) 8%, transparent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  animation: r404-count-roll var(--life-spring-lively-dur) var(--life-spring-lively) both;
+}
+.has-shell .filter-pill[aria-pressed='true'] .filter-pill-count,
+.has-shell .filter-pill[aria-pressed='true'] .bo-count {
+  background: color-mix(in srgb, var(--w-ink-on-amber) 16%, transparent);
+}
+@keyframes r404-count-roll {
+  from { opacity: 0; transform: translateY(calc(var(--w-route-sign, 1) * 9px)) scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── §4 · FORM VALIDATION — the error arrives, the field answers ─── */
+.has-shell .form-field-error {
+  animation: r404-error-in var(--life-spring-lively-dur) var(--life-spring-lively) both;
+}
+@keyframes r404-error-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+/* the invalid field shakes ONCE (a polite refusal), then holds */
+.has-shell .input[aria-invalid='true'],
+.has-shell input[aria-invalid='true'],
+.has-shell select[aria-invalid='true'],
+.has-shell textarea[aria-invalid='true'] {
+  animation: r404-field-refuse var(--r404-dur-shake) var(--life-spring-gentle) both;
+}
+@keyframes r404-field-refuse {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(calc(var(--w-route-sign, 1) * -6px)); }
+  45% { transform: translateX(calc(var(--w-route-sign, 1) * 5px)); }
+  70% { transform: translateX(calc(var(--w-route-sign, 1) * -3px)); }
+  100% { transform: translateX(0); }
+}
+/* the grade ledger's per-row errors: the cell's input rides the same
+   one-time refusal + the row's error line arrives on the lively spring */
+.has-shell .tpg-grade-table input[aria-invalid='true'] {
+  border-color: var(--w-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-danger) 18%, transparent);
+}
+
+/* ── §5 · DIALOGS & DRAWERS — the overlays ride the LIFE springs ─── */
+.modal-overlay .modal-card {
+  animation: r404-dialog-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+@keyframes r404-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--w-route-sign, 1) * 16px)) scale(0.97);
+  }
+  to { opacity: 1; transform: none; }
+}
+.modal-overlay {
+  animation: ulara-fade var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+}
+/* the side drawer (Sheet) retimes onto the gentle spring — the
+   original per-side keyframes stay (they already carry the RTL edge
+   direction); only the curve and duration swap. */
+.sheet-panel-end,
+.sheet-panel-start,
+.sheet-panel-bottom {
+  animation-duration: var(--life-spring-gentle-dur);
+  animation-timing-function: var(--life-spring-gentle);
+}
+
+/* ── §6 · TOASTS — the stack lands on the lively spring ──────────── */
+.toast-stack .toast {
+  animation: r404-toast-in var(--life-spring-lively-dur) var(--life-spring-lively) both;
+}
+@keyframes r404-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--w-route-sign, 1) * 18px)) scale(0.96);
+  }
+  to { opacity: 1; transform: none; }
+}
+/* the amber signal rail on the toast's inline-start edge */
+.toast-stack .toast::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 0;
+  inline-size: 3px;
+  border-radius: var(--w-r-pill);
+  background: var(--w-amber);
+}
+
+/* ── §7 · ZERO / EMPTY — the ledger's quiet zero case ────────────── */
+.has-shell .sg-sheet-wrap tbody tr[data-tone='danger'] .sg-row-pin,
+.has-shell .sg-table tbody tr[data-tone='danger'] .sg-row-pin {
+  background: var(--w-danger);
+}
+.has-shell .sg-table tbody tr[data-tone='warning'] .sg-row-pin {
+  background: color-mix(in srgb, var(--w-amber-deep) 80%, transparent);
+}
+.has-shell .sg-table tbody tr[data-tone='positive'] .sg-row-pin {
+  background: var(--w-ok);
+}
+
+/* ── §8 · REDUCED MOTION — every move above has its still twin ───── */
+@media (prefers-reduced-motion: reduce) {
+  .r404-check-mark,
+  .has-shell .sg-table tbody tr[data-selected] > td:first-child,
+  .r404-bulkbar,
+  .r404-bulkbar-badge,
+  .bo-count,
+  .has-shell .filter-pill-count,
+  .has-shell .form-field-error,
+  .has-shell .input[aria-invalid='true'],
+  .has-shell input[aria-invalid='true'],
+  .has-shell select[aria-invalid='true'],
+  .has-shell textarea[aria-invalid='true'],
+  .modal-overlay .modal-card,
+  .modal-overlay,
+  .toast-stack .toast {
+    animation: none !important;
+  }
+  .has-shell .sg-table tbody tr,
+  .has-shell .sg-table tbody .sg-row-pin {
+    transition: none;
+  }
+}

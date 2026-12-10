@@ -26,6 +26,7 @@ import '../../styles/teacher/ds-core.css'; // R305 DS: §0 hr- primitives + §A 
 import '../../styles/landing/inner.css';
 import { ChartFrame } from '../../components/charts';
 import { Icon } from '../../components/Icon';
+import { AnimCount } from '../../components/backoffice/BackOffice';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS, CategoryScale, LinearScale,
@@ -472,7 +473,7 @@ export function TeacherDashboardPage() {
                   onClick={() => setFilter(o.value)}
                 >
                   {o.label}
-                  <span className="filter-pill-count">{filterCounts[o.value]}</span>
+                  <AnimCount value={filterCounts[o.value]} className="filter-pill-count" />
                 </button>
               ))}
             </div>

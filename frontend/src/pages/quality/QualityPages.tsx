@@ -32,6 +32,7 @@ import { useCompactRosterBand } from '../admin/AdminPages'; // R341 deadcode rec
 import { Icon } from '../../components/Icon';
 import { api, unwrap } from '../../lib/api';
 import { formatRelativeArShort, WEEKDAY_NAMES_AR, countAr } from '../../lib/format';
+import { AnimCount } from '../../components/backoffice/BackOffice';
 import '../../styles/training.css'; // .filter-pill family (D11 css split, 12-15)
 import { bidiProse, formatDate, formatNum, formatPctValue } from '../../utils/numbers';
 // R304: the teacher & quality family sheet (tq-/tpg-/qlt-/exa-/oex-/cur-)
@@ -1147,7 +1148,7 @@ export function QualityProfessorsPage() {
               title={lowOnly ? 'عرض جميع الأساتذة' : 'عرض الأساتذة بحاجة لمتابعة فقط'}
             >
               بحاجة لمتابعة
-              <span className="filter-pill-count">{lowComp}</span>
+              <AnimCount value={lowComp} className="filter-pill-count" />
             </button>
           )}
         </div>
@@ -1580,7 +1581,7 @@ export function QualityCurriculumPage() {
             onClick={() => setLevel('all')}
           >
             {LEVEL_LABEL.all}
-            <span className="filter-pill-count">{total}</span>
+            <AnimCount value={total} className="filter-pill-count" />
           </button>
           {(['strong', 'weak', 'poor'] as const).map((key) => (
             <button
@@ -1592,7 +1593,7 @@ export function QualityCurriculumPage() {
               disabled={levelCounts[key] === 0}
             >
               {LEVEL_LABEL[key]}
-              <span className="filter-pill-count">{levelCounts[key]}</span>
+              <AnimCount value={levelCounts[key]} className="filter-pill-count" />
             </button>
           ))}
         </div>
@@ -1910,7 +1911,7 @@ export function QualityAlertsPage() {
               onClick={() => setSeverityFilter('all')}
             >
               الكل
-              <span className="filter-pill-count">{formatNum(q.data.alerts.length)}</span>
+              <AnimCount value={q.data.alerts.length} className="filter-pill-count" />
             </button>
             {(['critical', 'warning', 'info'] as const).map((sev) => (
               <button
@@ -1921,7 +1922,7 @@ export function QualityAlertsPage() {
                 onClick={() => setSeverityFilter(sev)}
               >
                 {SEVERITY_LABEL[sev]}
-                <span className="filter-pill-count">{formatNum(severityCounts?.[sev] ?? 0)}</span>
+                <AnimCount value={severityCounts?.[sev] ?? 0} className="filter-pill-count" />
               </button>
             ))}
           </div>

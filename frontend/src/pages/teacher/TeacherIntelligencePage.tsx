@@ -23,6 +23,7 @@ import { Badge, UserAvatar, Tabs } from '../../components/primitives';
 import { SheetSection, KpiBand } from '../../components/patterns';
 import { DetailSkeleton, ErrorState, EmptyState, ListSkeleton, Skeleton } from '../../components/primitives/States';
 import { Icon } from '../../components/Icon';
+import { AnimCount } from '../../components/backoffice/BackOffice';
 import { PageGlyph } from '../../components/primitives/PageGlyph';
 import { EmojiIcon } from '../../components/EmojiIcon';
 import { CurriculumAuthoringPanel } from '../../components/curriculum';
@@ -576,7 +577,7 @@ export function TeacherOfferingDetailPage() {
                     onClick={() => setRiskFilter(o.v)}
                   >
                     {o.label}
-                    <span className="filter-pill-count">{riskCounts[o.v]}</span>
+                    <AnimCount value={riskCounts[o.v]} className="filter-pill-count" />
                   </button>
                 ))}
               </div>

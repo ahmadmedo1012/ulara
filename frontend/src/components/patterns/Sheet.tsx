@@ -5,6 +5,7 @@ import { Reveal } from '../motion/Reveal';
 import { CountIn } from '../motion/CountIn';
 import { RegCross } from './RegCross';
 import { DuotoneScene } from '../landing/plates/DuotoneScene';
+import { RowCheck, type SheetSelectionApi } from '../backoffice/BackOffice';
 
 /* ═══════════════════════════════════════════════════════════════════
    R359 (A3) — THE SHEET GRAMMAR patterns.
@@ -231,6 +232,21 @@ export interface DataSheetColumn<Row> {
   render: (row: Row, index: number) => ReactNode;
 }
 
+/* ── r404 W4 — row selection (additive): the back-office tables pass
+   this to get the leading checkbox column, the select-all seat and
+   the data-selected row register. Keys are page-authored ids (never
+   indices) so filtering can never select the wrong row. The bulk bar
+   itself is the page's own <BulkBar /> (components/backoffice). */
+export interface DataSheetSelection<Row> {
+  /** The selection store — useSheetSelection's return value. */
+  api: SheetSelectionApi;
+  keyOf: (row: Row, index: number) => string;
+  /** The checkbox's accessible name — the row's identity. */
+  labelOf: (row: Row, index: number) => string;
+  /** The select-all checkbox's accessible name (e.g. «تحديد كل الطلاب»). */
+  allLabel: string;
+}
+
 export function DataSheet<Row>({
   columns,
   rows,
@@ -240,6 +256,7 @@ export function DataSheet<Row>({
   onRowClick,
   empty,
   loading,
+  selection,
   className,
 }: {
   columns: DataSheetColumn<Row>[];
@@ -255,6 +272,8 @@ export function DataSheet<Row>({
   onRowClick?: (row: Row, index: number) => void;
   empty?: ReactNode;
   loading?: boolean;
+  /** r404 W4 — row selection + the data-selected register (additive). */
+  selection?: DataSheetSelection<Row>;
   className?: string;
 }) {
   if (loading) {
@@ -290,12 +309,29 @@ export function DataSheet<Row>({
     return <>{empty ?? <SheetEmpty title="لا بيانات بعد" desc="ستظهر السجلات هنا فور توفرها." />}</>;
   }
   const clickable = rowTo !== undefined || onRowClick !== undefined;
+  /* r404 W4 — the selection seats: leading checkbox column + select-all. */
+  const sel = selection;
+  const allKeys = sel ? rows.map((r, i) => sel.keyOf(r, i)) : [];
+  const checkedCount = sel ? allKeys.filter((k) => sel.api.selected.has(k)).length : 0;
+  const allChecked = sel ? checkedCount === allKeys.length && allKeys.length > 0 : false;
+  const someChecked = sel ? checkedCount > 0 && !allChecked : false;
   return (
-    <div className={`sg-sheet-wrap${className ? ` ${className}` : ''}`} role="region" aria-label={caption} tabIndex={0}>
+    <>
+    <div className={`sg-sheet-wrap${sel ? ' sg-sheet-wrap--select' : ''}${className ? ` ${className}` : ''}`} role="region" aria-label={caption} tabIndex={0}>
       <table className="sg-table">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
+            {sel && (
+              <th scope="col" className="r404-check-col">
+                <RowCheck
+                  checked={allChecked}
+                  indeterminate={someChecked}
+                  label={sel.allLabel}
+                  onChange={(checked) => sel.api.toggleAll(allKeys, checked)}
+                />
+              </th>
+            )}
             <th scope="col" aria-hidden="true" style={{ inlineSize: '1rem' }} />
             {columns.map((c) => (
               /* R359 final: a noLabel column (actions/pin cells) renders an
@@ -316,8 +352,19 @@ export function DataSheet<Row>({
           {rows.map((row, i) => {
             const tone = rowTone?.(row, i);
             const to = rowTo?.(row, i);
+            const rowKey = sel?.keyOf(row, i);
+            const isSelected = sel && rowKey ? sel.api.selected.has(rowKey) : false;
             const cells = (
               <>
+                {sel && rowKey !== undefined && (
+                  <td className="r404-check-col">
+                    <RowCheck
+                      checked={isSelected}
+                      label={sel.labelOf(row, i)}
+                      onChange={(checked) => sel.api.toggle(rowKey, checked)}
+                    />
+                  </td>
+                )}
                 <td className="sg-no-label" aria-hidden="true">
                   <span className="sg-row-pin" />
                 </td>
@@ -341,7 +388,7 @@ export function DataSheet<Row>({
             );
             if (to !== undefined) {
               return (
-                <tr key={i} data-tone={tone} data-clickable="true">
+                <tr key={i} data-tone={tone} data-clickable="true" data-selected={isSelected || undefined}>
                   {cells}
                 </tr>
               );
@@ -365,13 +412,14 @@ export function DataSheet<Row>({
                       onRowClick(row, i);
                     }
                   }}
+                  data-selected={isSelected || undefined}
                 >
                   {cells}
                 </tr>
               );
             }
             return (
-              <tr key={i} data-tone={tone}>
+              <tr key={i} data-tone={tone} data-selected={isSelected || undefined}>
                 {cells}
               </tr>
             );
@@ -379,6 +427,7 @@ export function DataSheet<Row>({
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

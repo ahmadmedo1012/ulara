@@ -61,6 +61,8 @@ import { useInstitutionScope } from '../../stores/auth.store';
 import { withInstitutionScope } from '../../lib/queryClient';
 import { countAr } from '../../lib/format';
 import { formatNum } from '../../utils/numbers';
+import { useSheetSelection, BulkBar, toCsv, downloadCsv } from '../../components/backoffice/BackOffice';
+import { toast } from '../../lib/toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../../stores/auth.store';
 import { useEntityPageTitle } from '../../components/layout/AppShell';
@@ -263,6 +265,9 @@ export function AdminTeachersPage() {
   const meta = roster.data?.meta;
   const totalPages = meta?.totalPages ?? 1;
   const isSearching = debouncedSearch !== '';
+  /* r404 W4 — the roster's selection register: rows key the user id,
+     the bulk bar exports the picked slice client-real. */
+  const selection = useSheetSelection(teachers, (t) => t.id);
 
   // KPI honesty: '…' while loading, '—' on error — never a fake zero.
   // The count query's meta is the only server-backed teacher total.
@@ -432,7 +437,32 @@ export function AdminTeachersPage() {
                 loading={roster.isPending}
                 empty={teacherListEmpty}
                 rowTone={(t) => (selectedId === t.id ? 'signal' : undefined)}
+                selection={{
+                  api: selection,
+                  keyOf: (t) => t.id,
+                  labelOf: (t) => `تحديد ${t.firstName} ${t.lastName}`,
+                  allLabel: 'تحديد كل الأساتذة الظاهرين',
+                }}
               />
+
+              {selection.count > 0 && (
+                <BulkBar
+                  count={selection.count}
+                  onClear={selection.clear}
+                  exportLabel="تصدير المحدد CSV"
+                  onExport={() => {
+                    const picked = teachers.filter((t) => selection.selected.has(t.id));
+                    downloadCsv(
+                      'ulara-teachers.csv',
+                      toCsv(
+                        ['الاسم الأول', 'اسم العائلة', 'البريد الإلكتروني', 'الحالة'],
+                        picked.map((t) => [t.firstName, t.lastName, t.email, t.isActive ? 'نشط' : 'موقوف']),
+                      ),
+                    );
+                    toast.success('نُزِّل ملف CSV بالصفوف المحددة.', { title: 'جاهز للتنزيل' });
+                  }}
+                />
+              )}
 
               {/* r299: Server-side pagination — the family's canonical
                   TablePaginationFooter (windowed page numbers, RTL-correct

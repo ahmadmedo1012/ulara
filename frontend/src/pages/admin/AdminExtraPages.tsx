@@ -18,6 +18,7 @@ import { api, unwrap } from '../../lib/api';
 import { useInstitutionScope } from '../../stores/auth.store';
 import { withInstitutionScope } from '../../lib/queryClient';
 import { toast } from '../../lib/toast';
+import { useSheetSelection, BulkBar, AnimCount, toCsv, downloadCsv } from '../../components/backoffice/BackOffice';
 import { useFaculties, useCurrentInstitutionSlug, useStudentEnrollments, useEnrollmentOfferings, useEnrollStudent, useDropEnrollment, apiErrorMessage } from '../../hooks/useResources';
 import { ConfirmDialog } from '../../components/owner/ConfirmDialog';
 import { BulkImportModal } from '../../components/admin/BulkImportModal';
@@ -136,6 +137,19 @@ export function AdminStudentsPage() {
     },
     placeholderData: (prev) => prev,
   });
+
+  /* r404 W4 — the roster's status chips: real client-side narrowing of
+     the loaded page, with honest counts the chips roll. The selection
+     store keys the student id (never the index) so a chip flip or a
+     page turn can never carry a ghost into the bulk bar. */
+  const rosterRows = studentsQ.data?.data ?? [];
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'suspended'>('all');
+  const visibleStudents = statusFilter === 'all'
+    ? rosterRows
+    : rosterRows.filter((s) => (statusFilter === 'active' ? s.isActive : !s.isActive));
+  const activeCount = rosterRows.filter((s) => s.isActive).length;
+  const suspendedCount = rosterRows.length - activeCount;
+  const selection = useSheetSelection(visibleStudents, (s) => s.id);
 
   /* R359 final — the roster columns: every academic fact visible at a
    * glance (the RowItem expansion dies; the table IS the expansion),
@@ -306,6 +320,24 @@ export function AdminStudentsPage() {
             <ErrorState error={studentsQ.error} message="تعذّر تحميل قائمة الطلاب" onRetry={() => studentsQ.refetch()} />
           </div>
         )}
+        {/* r404 W4 — the status chips: narrowing is client-side and
+            honest (counts read the loaded page). */}
+        {!studentsQ.isPending && rosterRows.length > 0 && (
+          <div className="filter-pill-row hr-toolbar" role="group" aria-label="تصفية السجلّ بحسب الحالة">
+            <button type="button" className="filter-pill" aria-pressed={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>
+              الكلّ
+              <AnimCount value={rosterRows.length} className="filter-pill-count" />
+            </button>
+            <button type="button" className="filter-pill" aria-pressed={statusFilter === 'active'} onClick={() => setStatusFilter('active')}>
+              نشط
+              <AnimCount value={activeCount} className="filter-pill-count" />
+            </button>
+            <button type="button" className="filter-pill" aria-pressed={statusFilter === 'suspended'} onClick={() => setStatusFilter('suspended')}>
+              موقوف
+              <AnimCount value={suspendedCount} className="filter-pill-count" />
+            </button>
+          </div>
+        )}
         {/* 5-b (loading mirror §3/§6-4): the cold load used to render an
          * EMPTY sheet body (the section collapsed, then the table popped
          * in) because the body was gated on studentsQ.data. The DataSheet
@@ -315,15 +347,21 @@ export function AdminStudentsPage() {
         <DataSheet
           caption="سجلّ الطلاب"
           columns={columns}
-          rows={studentsQ.data?.data ?? []}
+          rows={visibleStudents}
           loading={studentsQ.isPending}
+          selection={{
+            api: selection,
+            keyOf: (s) => s.id,
+            labelOf: (s) => `تحديد ${s.firstName} ${s.lastName}`,
+            allLabel: 'تحديد كل الطلاب الظاهرين',
+          }}
           empty={(
             <EmptyState
               illustration="empty-search"
               title="لا توجد نتائج"
               description=""
-              action={hasActiveFilters ? (
-                <button type="button" className="btn ghost sm" onClick={clearSearch}>
+              action={hasActiveFilters || statusFilter !== 'all' ? (
+                <button type="button" className="btn ghost sm" onClick={() => { clearSearch(); setStatusFilter('all'); }}>
                   <Icon icon={X} size={16} />
                   مسح البحث
                 </button>
@@ -331,6 +369,26 @@ export function AdminStudentsPage() {
             />
           )}
         />
+        {selection.count > 0 && (
+          <div className="sg-pad-in" style={{ paddingTop: 0 }}>
+            <BulkBar
+              count={selection.count}
+              onClear={selection.clear}
+              exportLabel="تصدير المحدد CSV"
+              onExport={() => {
+                const picked = visibleStudents.filter((s) => selection.selected.has(s.id));
+                downloadCsv(
+                  'ulara-students.csv',
+                  toCsv(
+                    ['الاسم الأول', 'اسم العائلة', 'البريد الإلكتروني', 'الرقم الجامعي', 'الحالة'],
+                    picked.map((s) => [s.firstName, s.lastName, s.email, s.studentProfile?.universityId ?? '', s.isActive ? 'نشط' : 'موقوف']),
+                  ),
+                );
+                toast.success('نُزِّل ملف CSV بالصفوف المحددة.', { title: 'جاهز للتنزيل' });
+              }}
+            />
+          </div>
+        )}
         {studentsQ.data && studentsQ.data.data.length > 0 && (
           <div className="sg-pad-in">
             <TablePaginationFooter

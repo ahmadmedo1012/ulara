@@ -47,6 +47,7 @@ import {
 import { MessagesInbox } from '../../components/messages/MessagesInbox';
 import { MessageComposeModal } from '../../components/messages/MessageComposeModal';
 import { toast } from '../../lib/toast';
+import { useSheetSelection, BulkBar, toCsv, downloadCsv } from '../../components/backoffice/BackOffice';
 import {
   countAr,
   formatRelativeArShort,
@@ -1794,6 +1795,11 @@ export function StudentsListPage() {
     );
   }
 
+  /* r404 W4 — the roster's row selection: the bulk bar rides the
+     sheet's amber register; the CSV export is the page's OWN verb
+     (client-real over the loaded roster, keyed by university id). */
+  const selection = useSheetSelection(sortedStudents, (s) => s.universityId);
+
   /* R359 (A3 · W2-c) — the class-roster ledger: the name is the row's
    * door (ONE tap to the offering's intelligence deep dive), the mono
    * id + percentages, and the TWO classifications as hairline flags —
@@ -1916,17 +1922,43 @@ export function StudentsListPage() {
             <ErrorState error={stuQ.error} onRetry={() => stuQ.refetch()} />
           </div>
         ) : (
+          <>
           <DataSheet
             caption="قائمة الطلاب"
             columns={columns}
             rows={sortedStudents}
             loading={stuQ.isPending}
             rowTone={(s) => RISK_ROW_TONE[s.riskLevel]}
+            selection={{
+              api: selection,
+              keyOf: (s) => s.universityId,
+              labelOf: (s) => `تحديد ${s.name}`,
+              allLabel: 'تحديد كل الطلاب الظاهرين',
+            }}
             empty={(
               /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
               <EmptyState title="لا يوجد طلاب مسجَّلون" description="" illustration="empty-list" />
             )}
           />
+          {selection.count > 0 && (
+            <BulkBar
+              count={selection.count}
+              onClear={selection.clear}
+              exportLabel="تصدير المحدد CSV"
+              onExport={() => {
+                const picked = sortedStudents.filter((s) => selection.selected.has(s.universityId));
+                downloadCsv(
+                  `ulara-roster-${effectiveOfferingId || 'offering'}.csv`,
+                  toCsv(
+                    ['الاسم', 'الرقم الجامعي', 'الحضور', 'المتوسط', 'التقدير', 'المخاطرة'],
+                    picked.map((s) => [s.name, s.universityId, formatPctValue(s.attendancePct), formatPctValue(s.avgGrade), gradeBand(s.avgGrade).label, STUDENT_RISK_LABEL[s.riskLevel]]),
+                  ),
+                );
+                toast.success('نُزِّل ملف CSV بالصفوف المحددة.', { title: 'جاهز للتنزيل' });
+              }}
+            />
+          )}
+          </>
         )}
       </SheetSection>
 

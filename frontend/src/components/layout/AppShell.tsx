@@ -69,6 +69,11 @@ import '../../styles/shell/r397-identity.css';
    pill. LAST import of the shell block = the cascade's last word
    (the same house contract every sheet above documents). */
 import '../../styles/r404/app-shell.css';
+/* r404 W4 — the back-office grammar (the ink-headed ledger, the bulk
+   bar, the filter chips, the form-validation motion, the dialog/toast
+   retiming). Same cascade seat as app-shell: last word of the shell
+   block. */
+import '../../styles/r404/app-back.css';
 import { SheetFrame, SheetGrain } from './SheetFrame';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
