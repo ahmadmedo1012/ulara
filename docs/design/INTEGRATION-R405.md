@@ -31,3 +31,6 @@ Live CI verdicts read on the merge head: size-gate SUCCESS · deadcode SUCCESS �
 - naming: 21 sheets styles/r404|r405 → styles/{landing,public,student,shell}; 34 importers rewritten; landing-hero = base+updates pair; gates green (3692be02).
 - contracts: --w/--life byte-identical to pre-r405-integration (md5 both).
 - Lighthouse measured on PROD (mobile, 4x CPU, 3 runs): / perf 0.82 · LCP 2.4s (landing's «1.9s» claim is FALSE on production — recorded) · CLS 0.024 · TBT 510ms; /auth LCP 4.1s; /student/dashboard perf 0.67. Lever identified: entry CSS 113KB gzip blocking (>50% unused on /) + react chunk 280ms scripting. CSS-split surgery = next round. Budgets pinned in lighthouserc (LCP<3000, CLS<0.05, TBT<800).
+
+## Session 2 (continued)
+- S2-7 mobile parity: android-smoke root cause = IME swallowed the login-password tap (password typed INTO email field; forensics step-025) → flow hardened per-field. foojay-resolver fix = pluginManagement injection post-prebuild. Voice parity in app copy. World-parity twin fixed at the REAL seat (brand/world.ts + paper pole in design-tokens + builder resolver) — jest 2299/2299, semantic pin re-pinned. 4add802e pushed. Capture rig dispatched once on main for the foojay verify.
