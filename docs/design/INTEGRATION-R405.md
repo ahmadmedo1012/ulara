@@ -16,3 +16,8 @@ pre-r405-integration tag pushed at ee59d8a3.
 
 ## I1 progress
 - system merged (a58a5156 → 10c0d7fc): 120 files; NO textual conflicts (the generated file restored first — root cause fixed at once: emit() is fact-stable now, two consecutive builds verified clean). F1: tsc 0 · build green · vitest 283 files / 3332 tests pass · motion OK · colors strict OK · raw-css PASS · life OK · stylelint 0e/172w.
+
+## I2 progress (voice + instruments)
+- instruments unified: scripts/audit/{voice,click} (union rules, one schema, README); check:voice static green across 4 scopes; click static 0 findings; .vid-up-tabs floor fixed.
+- voice law site-wide: BEFORE banned 14 · long 52 · Q 17 · ! 6 / AFTER 0/0/0/0 (em-dash ≤3.55% landing). 6 test pins re-pinned with reasons. vitest 3335/3335, tsc 0.
+- apk-release plugin fact-stable (I2-f done at merge time). Landing claim LCP 1.9s@4x — NOT yet verified (I3).
