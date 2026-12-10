@@ -13,3 +13,6 @@ pre-r405-integration tag pushed at ee59d8a3.
 - check-life: OK (ambient band, WAAPI tokens, RM twins; r404 landing-hero ×4 + student map-live flagged) · check-motion-tokens: OK · check-colors: report-only OK (32 suppressed) · check-raw-css: PASS
 - stylelint: 0 errors / 172 warnings (baseline ceiling)
 - npm ci: root 580 pkgs · frontend 218 · mobile in bg
+
+## I1 progress
+- system merged (a58a5156 → 10c0d7fc): 120 files; NO textual conflicts (the generated file restored first — root cause fixed at once: emit() is fact-stable now, two consecutive builds verified clean). F1: tsc 0 · build green · vitest 283 files / 3332 tests pass · motion OK · colors strict OK · raw-css PASS · life OK · stylelint 0e/172w.
