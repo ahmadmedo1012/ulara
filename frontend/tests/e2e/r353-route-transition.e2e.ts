@@ -1,40 +1,47 @@
 /**
  * r353-route-transition.e2e.ts — the REAL route-transition belt.
  *
- * r351 shipped the paper-strip route transition with two silent
- * defects (fixed in motion.css's r353 block): the strips lived on the
- * PERSISTENT `.page-transition` wrapper, so the open leg ran ONCE on
- * shell mount and never again, and `animation-fill-mode: backwards`
- * held no end state — after that single run the strips fell back to
- * their base `translateY(0)`: an opaque, full-viewport cover at
-  * `var(--bg)` on the --pt-z rung. Every routed page rendered BLANK
- * to the eye while the DOM stayed perfectly healthy underneath
- * (`pointer-events: none` kept clicks landing; Playwright's
- * box-based `toBeVisible` stayed green). That is exactly why every
- * pre-existing belt passed while a human saw an empty owner console.
+ * HISTORY — why this file exists (r351/r353): r351 shipped the
+ * paper-strip route transition with two silent defects (fixed in
+ * motion.css's r353 block): the strips lived on the PERSISTENT
+ * `.page-transition` wrapper, so the open leg ran ONCE on shell mount
+ * and never again, and `animation-fill-mode: backwards` held no end
+ * state — after that single run the strips fell back to their base
+ * `translateY(0)`: an opaque, full-viewport cover at `var(--bg)` on
+ * the --pt-z rung. Every routed page rendered BLANK to the eye while
+ * the DOM stayed perfectly healthy underneath (`pointer-events: none`
+ * kept clicks landing; Playwright's box-based `toBeVisible` stayed
+ * green). That is exactly why every pre-existing belt passed while a
+ * human saw an empty owner console. This spec is the instrument the
+ * transition never had — it refuses the DOM-presence shortcut and
+ * proves ACTUAL VISUAL APPEARANCE.
  *
- * This spec is the instrument the transition never had — it refuses
- * the DOM-presence shortcut and proves ACTUAL VISUAL APPEARANCE:
+ * r412 RECONCILIATION — the instrument's mechanism now follows the
+ * LIVE surface: the r404 shell reborn (shell/app-shell.css §9)
+ * deliberately RETIRED the r351/r353 paper strips — `content: none`
+ * on the pseudo-elements — and shipped ONE choreography instead of
+ * two: `.page-transition-inner` (the node PageTransition keys on the
+ * pathname) travels on the `r404-route-in` LIFE spring (opacity 0→1,
+ * translateX(--life-rise)→0, --life-spring-gentle-dur 570ms, fill
+ * both) on EVERY remount of the keyed node. The strips' probes retire
+ * WITH the strips; every r353 INVARIANT is kept at unchanged strength:
  *
- *  1. THE OPEN LEG EXISTS — on first load, internal navigation and
- *     back/forward, a live `pt-open-*` CSS animation on the strips
- *     (`.page-transition-inner::before/::after`, the r353 keyed
- *     seat) is observed RUNNING (Web Animations API), then awaited
- *     to `finished`.
- *  2. NOTHING COVERS THE PAGE AT REST — after the open leg finishes,
- *     the computed transforms of BOTH strips are off-screen
- *     (|ty| ≥ ½ viewport height, correct signs), the strips are
- *     pointer-transparent, and no `pt-*` animation is still running.
- *  3. PIXEL PROOF — the content region is screenshot-decoded (a
- *     minimal in-spec PNG reader: zlib inflate + scanline
- *     unfiltering) and its `--bg`-colored pixel fraction is compared
- *     against a SAME-CLIP blank probe (a `--bg` overlay div — the
- *     pixel-true image of the r351 blank-page defect): the rendered
- *     region must be decisively non-blank, and the two screenshots'
- *     bytes must differ.
- *  4. REDUCED MOTION — with `reducedMotion: 'reduce'` the strips are
- *     `display: none`, no `pt-*` animation ever runs, and the content
- *     is pixel-proven immediately.
+ *  1. THE LEG EXISTS PER NAVIGATION — on first load, internal
+ *     navigation and back/forward, an `r404-route-in` animation is
+ *     observed on the CURRENT keyed inner node (Web Animations API,
+ *     target-identity-checked so a previous route's leg can never
+ *     satisfy this navigation's proof), then awaited to `finished`.
+ *  2. NOTHING COVERS THE PAGE AT REST — after settle the inner node
+ *     is back at its base state (opacity 1, identity transform).
+ *  3. PIXEL PROOF — unchanged: the content region is screenshot-
+ *     decoded (the minimal in-spec PNG reader: zlib inflate +
+ *     scanline unfiltering) and its `--bg`-colored pixel fraction is
+ *     compared against a SAME-CLIP blank probe (the pixel-true image
+ *     of the r351 blank-page defect): the rendered region must be
+ *     decisively non-blank, and the two screenshots' bytes must differ.
+ *  4. REDUCED MOTION — app-shell.css §13's still twin sets
+ *     `animation: none` on the inner node: zero route animations ever
+ *     run, and the content is pixel-proven immediately.
  *
  * The hermetic pattern is the suite's own: real router, hooks, stores
  * and render tree against the mock transport — only the /api/v1 wire
@@ -128,106 +135,89 @@ function bgPixelFraction(img: PngImage, bg: readonly [number, number, number], t
   return total === 0 ? 1 : n / total;
 }
 
-/* ── the in-page probes (computed styles + Web Animations) ───────── */
+/* ── the in-page probes (the LIVE route leg) ──────────────────────── */
 
-interface StripState {
-  beforeTransform: string;
-  afterTransform: string;
-  beforeDisplay: string;
-  afterDisplay: string;
-  beforePointerEvents: string;
-  afterPointerEvents: string;
+interface RouteLeg {
+  found: boolean;
+  anims: { state: string }[];
 }
 
-async function readStrips(page: Page): Promise<StripState> {
+/** The `r404-route-in` legs belonging to the CURRENT keyed inner node.
+ *  Target-identity makes the exclusion airtight: the previous route's
+ *  node is unmounted on every navigation, but a lingering finished leg
+ *  can never satisfy THIS navigation's proof even if it were still
+ *  listed — only animations whose effect targets the live node count.
+ *  NON-THROWING by design: before the shell commits (cold Vite
+ *  transform, chunk load) the keyed seat does not exist yet, and
+ *  `expect.poll` fails instantly on a throw — `found: false` lets the
+ *  poll ride the pre-mount window instead of dying in it. */
+async function readRouteLeg(page: Page): Promise<RouteLeg> {
   return page.evaluate(() => {
     const inner = document.querySelector('.page-transition-inner');
-    if (!inner) throw new Error('r353: .page-transition-inner not found — the strips\' keyed seat is gone');
-    const before = getComputedStyle(inner, '::before');
-    const after = getComputedStyle(inner, '::after');
-    return {
-      beforeTransform: before.transform,
-      afterTransform: after.transform,
-      beforeDisplay: before.display,
-      afterDisplay: after.display,
-      beforePointerEvents: before.pointerEvents,
-      afterPointerEvents: after.pointerEvents,
-    };
+    if (!inner) return { found: false, anims: [] };
+    const anims = document.getAnimations()
+      .filter((a) => (a as unknown as { animationName?: string }).animationName === 'r404-route-in')
+      .filter((a) => (a.effect as unknown as { target?: unknown } | null)?.target === inner)
+      .map((a) => ({ state: a.playState }));
+    return { found: true, anims };
   });
 }
 
-/** Parse the y-translation out of a computed `matrix(1, 0, 0, 1, x, y)`. */
-function matrixY(transform: string): number {
-  const m = /matrix\(([^)]+)\)/.exec(transform);
-  if (!m) return Number.NaN;
-  const parts = (m[1] ?? '').split(',').map((s) => parseFloat(s.trim()));
-  return parts.length >= 6 ? parts[5] ?? Number.NaN : Number.NaN;
-}
-
-/** True while any `pt-*` strip animation is running/unfinished. */
-async function ptAnimations(page: Page): Promise<{ name: string; state: string; current: number }[]> {
-  return page.evaluate(() => {
-    const out: { name: string; state: string; current: number }[] = [];
-    for (const a of document.getAnimations()) {
-      const name = (a as unknown as { animationName?: string }).animationName;
-      if (typeof name === 'string' && name.startsWith('pt-')) {
-        out.push({ name, state: a.playState, current: Number(a.currentTime ?? -1) });
-      }
-    }
-    return out;
-  });
-}
-
-/** Poll until a `pt-open-*` animation is observed (deadline ms). */
-async function waitForOpenLeg(page: Page, deadline = 4_000): Promise<void> {
+/** Poll until the keyed seat mounts AND an `r404-route-in` leg is
+ *  observed on it (any play state: running proves it is live, finished
+ *  proves it already completed — both mean the transition exists for
+ *  THIS navigation). */
+async function waitForRouteLeg(page: Page, deadline = 6_000): Promise<void> {
   await expect
-    .poll(async () => (await ptAnimations(page)).some((a) => a.name.startsWith('pt-open')), {
+    .poll(async () => {
+      const leg = await readRouteLeg(page);
+      return leg.found && leg.anims.length > 0;
+    }, {
       timeout: deadline,
-      message: 'r353: the open leg (pt-open-*) never started — the route transition is dead',
+      message: 'r412: the route leg (r404-route-in) never started on the keyed node — the route transition is dead',
     })
     .toBe(true);
 }
 
-/** Wait until every `pt-*` animation reached `finished`. */
-async function waitForStripsSettled(page: Page): Promise<void> {
+/** Wait until the leg finished — the page must not stay mid-transition. */
+async function waitForRouteSettled(page: Page): Promise<void> {
   await expect
     .poll(async () => {
-      const anims = await ptAnimations(page);
-      /* The OPEN leg must itself be present and finished. "Every pt-* is
-       * finished" alone is also true in the instant between the close leg
-       * ending and the open leg being created (CI saw the strips still at
-       * transform 0 then: the one r353 flake), so settle on the open leg. */
-      const open = anims.filter((a) => a.name.startsWith('pt-open'));
-      return open.length > 0 && anims.every((a) => a.state === 'finished');
+      const leg = await readRouteLeg(page);
+      return leg.found && leg.anims.length > 0 && leg.anims.every((a) => a.state === 'finished');
     }, {
       timeout: 8_000,
-      message: 'r353: the strip animations never finished — the page may stay covered',
+      message: 'r412: the route animation never finished — the page may stay covered',
     })
     .toBe(true);
 }
 
-/** THE assertion set: strips off-screen at rest + never block + the
- *  transition really replayed for THIS navigation. */
-async function assertStripsRetreated(page: Page): Promise<void> {
-  const vh = page.viewportSize()?.height ?? 800;
-  /* Poll to the rest state: after history back a lingering finished
-   * pt-open from the previous route can satisfy the settle poll while the
-   * new close leg is still at transform 0 (the one CI flake). The strips
-   * must still END off-screen, so wait for that, with the same bounds. */
+/** THE rest assertion: the keyed node is back at its base state —
+ *  opacity 1, identity transform — nothing veils the page. */
+async function assertInnerAtRest(page: Page): Promise<void> {
   await expect
-    .poll(async () => {
-      const s = await readStrips(page);
-      return matrixY(s.beforeTransform) <= -vh / 2 && matrixY(s.afterTransform) >= vh / 2;
-    }, { timeout: 6_000, message: `r353: the strips never came to rest off-screen (want ::before ≤ -${vh / 2}px, ::after ≥ ${vh / 2}px)` })
+    .poll(async () => page.evaluate(() => {
+      const inner = document.querySelector('.page-transition-inner');
+      if (!inner) return false;
+      const cs = getComputedStyle(inner);
+      if (cs.opacity !== '1') return false;
+      const t = cs.transform;
+      if (t === 'none') return true;
+      const m = /matrix\(([^)]+)\)/.exec(t);
+      if (!m || !m[1]) return false;
+      const parts = m[1].split(',').map((s) => parseFloat(s.trim()));
+      return parts.length === 6
+        && Math.abs((parts[0] ?? 0) - 1) < 0.01
+        && Math.abs(parts[1] ?? 0) < 0.01
+        && Math.abs(parts[2] ?? 0) < 0.01
+        && Math.abs((parts[3] ?? 0) - 1) < 0.01
+        && Math.abs(parts[4] ?? 0) < 0.01
+        && Math.abs(parts[5] ?? 0) < 0.01;
+    }), {
+      timeout: 6_000,
+      message: 'r412: the keyed node never came to rest at its base state (opacity 1 + identity transform)',
+    })
     .toBe(true);
-  const strips = await readStrips(page);
-  const tyBefore = matrixY(strips.beforeTransform);
-  const tyAfter = matrixY(strips.afterTransform);
-  expect(tyBefore, `::before transform at rest (want ≤ -${vh / 2}px): ${strips.beforeTransform}`).toBeLessThanOrEqual(-vh / 2);
-  expect(tyAfter, `::after transform at rest (want ≥ ${vh / 2}px): ${strips.afterTransform}`).toBeGreaterThanOrEqual(vh / 2);
-  // The never-blocks guarantees.
-  expect(strips.beforePointerEvents).toBe('none');
-  expect(strips.afterPointerEvents).toBe('none');
 }
 
 /** The pixel-truth: decode the content-region screenshot and compare
@@ -276,12 +266,13 @@ async function assertContentPainted(page: Page, label: string): Promise<void> {
   expect(painted.equals(blank), `${label}: the painted screenshot must differ from the blank probe`).toBe(false);
 }
 
-/** One full navigation cycle: open leg observed → finished → strips
- *  retreated → h1 present → content pixel-painted. */
+/** One full navigation cycle: the leg is observed on the keyed node →
+ *  finished → the node rests at base state → h1 present → content
+ *  pixel-painted. */
 async function assertNavigationTransition(page: Page, label: string): Promise<void> {
-  await waitForOpenLeg(page);
-  await waitForStripsSettled(page);
-  await assertStripsRetreated(page);
+  await waitForRouteLeg(page);
+  await waitForRouteSettled(page);
+  await assertInnerAtRest(page);
   await expect(page.locator('main h1'), `${label}: the page carries its one h1`).toBeVisible();
   await assertContentPainted(page, label);
 }
@@ -301,42 +292,43 @@ async function sidebarLink(page: Page, href: string): Promise<Locator> {
 }
 
 /* ═══ 1 — the OWNER console (the reported victim): load, internal
-       navigation, and back/forward all replay + all reveal ═════════ */
+        navigation, and back/forward all replay + all reveal ═════════ */
 
 test.describe('r353 route transition — the OWNER console', () => {
   test.use({ e2eRole: 'OWNER', viewport: { width: 1280, height: 800 } });
 
-  test('first load: the strips open once and the dashboard is PIXEL-visible after the transition', async ({ page }) => {
+  test('first load: the route leg runs once and the dashboard is PIXEL-visible after the transition', async ({ page }) => {
     await page.goto('/owner/dashboard');
     await settleDashboard(page);
     await assertNavigationTransition(page, 'OWNER first load');
     await expect(page).toHaveURL(/\/owner\/dashboard/);
   });
 
-  test('internal navigation: the open leg REPLAYS and the activity page is PIXEL-visible', async ({ page }) => {
+  test('internal navigation: the leg REPLAYS on the new keyed node and the activity page is PIXEL-visible', async ({ page }) => {
     await page.goto('/owner/dashboard');
     await settleDashboard(page);
-    // Baseline: the dashboard's open leg settles before we navigate.
-    await waitForOpenLeg(page);
-    await waitForStripsSettled(page);
-    await assertStripsRetreated(page);
+    // Baseline: the dashboard's leg settles before we navigate.
+    await waitForRouteLeg(page);
+    await waitForRouteSettled(page);
+    await assertInnerAtRest(page);
 
     await (await sidebarLink(page, '/owner/activity')).click();
     await expect(page).toHaveURL(/\/owner\/activity/);
     await assertNavigationTransition(page, 'OWNER internal nav → /owner/activity');
   });
 
-  test('back navigation: the open leg REPLAYS on history back and the dashboard is PIXEL-visible', async ({ page }) => {
+  test('back navigation: the leg REPLAYS on history back and the dashboard is PIXEL-visible', async ({ page }) => {
     await page.goto('/owner/dashboard');
     await settleDashboard(page);
-    await waitForOpenLeg(page);
-    await waitForStripsSettled(page);
+    await waitForRouteLeg(page);
+    await waitForRouteSettled(page);
+    await assertInnerAtRest(page);
 
     await (await sidebarLink(page, '/owner/activity')).click();
     await expect(page).toHaveURL(/\/owner\/activity/);
-    await waitForOpenLeg(page);
-    await waitForStripsSettled(page);
-    await assertStripsRetreated(page);
+    await waitForRouteLeg(page);
+    await waitForRouteSettled(page);
+    await assertInnerAtRest(page);
 
     await page.goBack();
     await expect(page).toHaveURL(/\/owner\/dashboard/);
@@ -353,9 +345,9 @@ test.describe('r353 route transition — the STUDENT surface', () => {
   test('internal navigation from the dashboard to the schedule replays and reveals', async ({ page }) => {
     await page.goto('/student/dashboard');
     await settleDashboard(page);
-    await waitForOpenLeg(page);
-    await waitForStripsSettled(page);
-    await assertStripsRetreated(page);
+    await waitForRouteLeg(page);
+    await waitForRouteSettled(page);
+    await assertInnerAtRest(page);
 
     await (await sidebarLink(page, '/student/schedule')).click();
     await expect(page).toHaveURL(/\/student\/schedule/);
@@ -363,21 +355,27 @@ test.describe('r353 route transition — the STUDENT surface', () => {
   });
 });
 
-/* ═══ 3 — reduced motion: no strips, no animations, content
-       immediately pixel-visible ═════════════════════════════════════ */
+/* ═══ 3 — reduced motion: the still twin kills the leg, content
+        immediately pixel-visible ═══════════════════════════════════ */
 
 test.describe('r353 route transition — reduced motion', () => {
   test.use({ e2eRole: 'OWNER', reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
 
-  test('the strips never render and the dashboard is PIXEL-visible without any pt animation', async ({ page }) => {
+  test('no route animation ever runs and the dashboard is PIXEL-visible', async ({ page }) => {
     await page.goto('/owner/dashboard');
     await settleDashboard(page);
 
-    const strips = await readStrips(page);
-    expect(strips.beforeDisplay, 'reduced motion: ::before strip is display:none').toBe('none');
-    expect(strips.afterDisplay, 'reduced motion: ::after strip is display:none').toBe('none');
-    const anims = await ptAnimations(page);
-    expect(anims, 'reduced motion: zero pt-* animations ever run').toEqual([]);
+    // Ride the pre-mount window first: the seat must exist before the
+    // zero-animation assertion means anything.
+    await expect
+      .poll(async () => (await readRouteLeg(page)).found, {
+        timeout: 10_000,
+        message: 'r412: the keyed seat never mounted — the shell did not render',
+      })
+      .toBe(true);
+    const leg = await readRouteLeg(page);
+    expect(leg.found, 'the keyed seat still renders — the still twin kills only the animation').toBe(true);
+    expect(leg.anims, 'reduced motion: zero r404-route-in animations ever run').toEqual([]);
     await expect(page.locator('main h1')).toBeVisible();
     await assertContentPainted(page, 'OWNER reduced-motion');
   });
