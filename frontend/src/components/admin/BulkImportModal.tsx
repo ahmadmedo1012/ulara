@@ -22,10 +22,12 @@ import { api, unwrap } from '../../lib/api';
 import { apiErrorMessage } from '../../lib/format';
 import { toast } from '../../lib/toast';
 
-const TEMPLATE_CSV =
+// slop-gate: allow — the latin commas are the CSV delimiter itself (the
+// downloaded template must stay machine-parseable), not prose punctuation.
+const TEMPLATE_CSV = // slop-gate: allow — CSV delimiter, not prose punctuation
   'الاسم الأول,اسم العائلة,البريد الإلكتروني,الرقم الجامعي,الكلية,القسم,السنة\n' +
-  'أحمد,المصري,ahmed@example.ly,20240001,كلية الهندسة,قسم الحاسبات,1\n' +
-  'سارة,علي,sara@example.ly,20240002,كلية الهندسة,قسم الحاسبات,1\n';
+  'أحمد,المصري,ahmed@example.ly,20240001,كلية الهندسة,قسم الحاسبات,1\n' + // slop-gate: allow
+  'سارة,علي,sara@example.ly,20240002,كلية الهندسة,قسم الحاسبات,1\n'; // slop-gate: allow
 
 interface PreviewRow {
   line: number;
@@ -281,8 +283,9 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
               type="button"
               className="btn primary"
               onClick={() => downloadCsv(
+                // slop-gate: allow — CSV delimiter, not prose
                 'كلمات-المرور-المؤقتة.csv',
-                'الاسم,البريد الإلكتروني,الرقم الجامعي,كلمة المرور المؤقتة\n' +
+                'الاسم,البريد الإلكتروني,الرقم الجامعي,كلمة المرور المؤقتة\n' + // slop-gate: allow — CSV delimiter
                   sheet.sheet.map((s) => `${s.name},${s.email},${s.universityId},${s.tempPassword}`).join('\n'),
               )}
             >
