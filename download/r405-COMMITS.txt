@@ -1,0 +1,21 @@
+7abcea63 docs(design): ledger I2 rows
+b4f013c4 feat(voice): site-wide law pass — banned 0 / >140: 0 / ؟: 0 / !: 0 / em-dash ≤3.55% (was: 14 banned, 52 long, 17 questions); glossary unified (نقاط الإتقان everywhere, درجات for exam marks, الواجب, الحذف عند الرفض); onboarding exclamations retired; 6 stale test pins re-pinned in-commit (milestone, exam note, r305 XP, dom-sections لحظية→مباشرة, legal columnheader, exam drجات label); tsc 0 + 3335/3335 tests green
+7cd62b9a fix(click): .vid-up-tabs button gets the 44px floor — the unified static audit's first catch
+6492dfee feat(audit): the ONE toolkit — voice scanner + rules (union of the 4 lane copies: 64 banned terms, review list, glossary flip-map, 4 scope maps) + static/live click audit; one README, one JSON schema
+dc4b0101 fix(r405): the three semantic failures close — FAQ accordion rides grid-template-rows 0fr→1fr (compositor-safe, reduced-motion twin kept, native snap below the feature); bento .r5-demo-nums span and hero .r4-underline merged into their canonical seats; stylelint 0 errors / 177w · motion gate OK · build+tests green
+6adc6289 merge(r405): landing lane — hero/story/bento/trust/footer, motion budget
+76d3ddad test(merge): re-pin r327/r371 offline retry — public lane's click law made it a real reload <button>; stale pins expected the dead <a href="">; both files green (14/14)
+464eb84e merge(r405): public lane — editorial kit, legal/help/contact, auth family, system pages, favicon/OG/email, /app
+70a7051f merge(r405): student lane — home/calendar/courses/player, shared-element lecture, exams, AI canvas, 44px floor
+78e800e4 docs(design): ledger I1 system-merged row
+051ed8b1 docs(design): INTEGRATION-R405 ledger — I0 baseline (main ee59d8a3: tsc 0, build green, 3334 tests pass, checks OK, stylelint 0e/172w; CI failure = 6 product-sweep jobs, P1 amber 4.11:1 on /admin/settings link)
+10c0d7fc fix(build): apk-release.generated.ts becomes fact-stable — same facts keep the committed timestamp, a bare generatedAt tick never dirties the tree (two consecutive builds verified clean); kills the recurring merge conflict
+a58a5156 merge(r405): system lane — shell/navigation architecture, interaction laws, back-office tables/forms, charts, the instruments
+0a8585fb docs(r405-student): the closing evidence set — six before/after stills (WebP) and the surface ledger for the final state
+40f29e57 fix(r405-student): the header CTA seats reach the pointer-independent 44px floor — the audit caught the gamification/skills pairs at 43.5px on subpixel layouts, the same class ai.css floored for the conversation actions
+2e25613e test(r405-student): the pins follow the r405 registers — the exam-map dots, the countAr voices, the retired sheet indexes; the AI canvas keeps ONE starter seat and the matrix block returns to the radius canon
+
+--- CI read this session on main head ee59d8a3: CI failure (6 product-sweep jobs; P1 amber 4.11:1 /admin/settings link), Pixel failure, Product sweep failure, Web quality SUCCESS, deadcode SUCCESS, Size gate SUCCESS, Deploy Vercel SUCCESS + Deploy smoke SUCCESS, Mobile builds ledger SUCCESS (stale 42 commits), mobile-capture red (foojay-resolver), Mobile workflow red
+--- Voice measured BEFORE→AFTER: banned 14→0 · long>140 52→0 · rhetorical ؟ 17→0 · ! 6→0 · em-dash max 4.24CI read this session (main head ee59d8a3): CI failure (6 product-sweep jobs; P1 amber 4.11:1 on /admin/settings link), Pixel failure, Product sweep failure, Web quality SUCCESS, deadcode SUCCESS, Size gate SUCCESS, Deploy Vercel SUCCESS + Deploy smoke SUCCESS, Mobile builds ledger SUCCESS (stale 42 commits), mobile-capture red (foojay-resolver), Mobile workflow red.
+Voice measured BEFORE→AFTER (this session, unified scanner): banned 14→0 · long>140 52→0 · rhetorical ؟ 17→0 · ! 6→0 · em-dash max 4.24%→3.55% (budget 5%).
+Verified locally on integrate/r405 (head 1dc...): tsc 0 · vite build green · vitest 283 files / 3335 tests ALL PASS · stylelint 0 errors/177w · motion gate OK · life OK · raw-css PASS · colors strict OK.
