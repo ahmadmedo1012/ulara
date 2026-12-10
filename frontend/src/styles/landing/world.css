@@ -621,13 +621,17 @@ html:has(.w2-root) { font-size: 16px; }
   cursor: pointer;
   transition:
     background-color var(--w-dur-fast) var(--w-ease-out),
-    color var(--w-dur-fast) var(--w-ease-out);
+    color var(--w-dur-fast) var(--w-ease-out),
+    /* the press rides the same fast token as the w2-btn grammar —
+       `translate` (not transform) so it composes with any transform
+       written elsewhere and doesn't jump instantly */
+    translate var(--w-dur-fast) var(--w-ease-out);
 }
 .w2-window-tab[aria-selected='true'] {
   background: var(--w2-ink);
   color: var(--w-paper);
 }
-.w2-window-tab:active { transform: translateY(1px); }
+.w2-window-tab:active { translate: 0 1px; }
 
 .w2-window-body {
   background: var(--w-surface-2);
