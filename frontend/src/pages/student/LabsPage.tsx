@@ -31,6 +31,8 @@ import '../../styles/student/ds-supplemental.css';
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
 
+/* r405 — the family's header CTA touch floor (pointer-independent). */
+import '../../styles/r405/student-touchfloor.css';
 interface LabExperiment {
   title: string;
   description: string;

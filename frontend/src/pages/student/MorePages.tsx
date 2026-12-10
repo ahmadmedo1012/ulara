@@ -68,6 +68,8 @@ import '../../styles/surfaces/r395-student.css';
    body's legibility step), scoped under .r405-alerts. */
 import '../../styles/r405/student-alerts.css';
 
+/* r405 — the family's header CTA touch floor (pointer-independent). */
+import '../../styles/r405/student-touchfloor.css';
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, RadialLinearScale, PointElement, LineElement, Filler);
 
 /** Counted Arabic noun for point values (D17-2): ar-LY grouping with the

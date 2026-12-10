@@ -23,6 +23,8 @@ import '../../styles/student/pages.css';
  * r321-exams.css contract); family-unique rules only. */
 import '../../styles/student/map-live.css';
 
+/* r405 — the family's header CTA touch floor (pointer-independent). */
+import '../../styles/r405/student-touchfloor.css';
 /**
  * Honest institution directory (Phase Ω — identity purity).
  *

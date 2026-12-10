@@ -40,6 +40,8 @@ import '../../styles/surfaces/r395-student.css';
    the VT-armed navigation for the matrix's course blocks + its VT CSS. */
 import '../../styles/student/course-vt.css';
 
+/* r405 — the family's header CTA touch floor (pointer-independent). */
+import '../../styles/r405/student-touchfloor.css';
 /* courseIcon + DEFAULT_COURSE_TINT (via courseTint) live in
  * lib/courseMeta.ts (wave 9-a). */
 
