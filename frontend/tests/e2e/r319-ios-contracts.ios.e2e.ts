@@ -66,8 +66,8 @@ import type { Browser } from '@playwright/test';
 
 import {
   GHOST_ROW_TEXT,
+  INK,
   IPHONE_PROJECTS,
-  PAPER,
   bottomBarMetrics,
   closeDrawer,
   contrastRatio,
@@ -173,7 +173,7 @@ for (const theme of THEMES) {
 
       // the owner's exact row, at rest, before any gesture
       const rest = await navRowPair(page, GHOST_ROW_TEXT);
-      expect(rest.drawerBg, 'the drawer IS the opaque theme sheet').toBe(PAPER[theme]);
+      expect(rest.drawerBg, 'the drawer IS the opaque ink panel (r404 §6b)').toBe(INK[theme]);
       expect(rest.bg, 'at-rest row paints NO wash (transparent ground)').toBe(
         'rgba(0, 0, 0, 0)',
       );
@@ -246,10 +246,10 @@ for (const theme of THEMES) {
       await openStudentDashboard(page);
 
       const before = await bottomBarMetrics(page);
-      // OPAQUE paper — alpha 1, the theme's own ground: page text never
+      // OPAQUE ink — alpha 1, the phone frame's own ground: page text never
       // reads through the dock (the owner's second screenshot defect)
       expect(before.alpha, `dock bg ${before.bg} — alpha must be 1`).toBe(1);
-      expect(before.bg, 'the dock paints the opaque theme paper').toBe(PAPER[theme]);
+      expect(before.bg, 'the dock paints the opaque ink (r404 §11b)').toBe(INK[theme]);
       // the content column reserves the dock height + breathing room
       expect(
         before.contentPadBottom,

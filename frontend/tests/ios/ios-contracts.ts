@@ -48,19 +48,15 @@ export const IPHONE_PROJECTS: ReadonlySet<string> = new Set(['webkit-iphone', 'c
 /** The owner's exact ghost row («مقرّراتي الدراسية») from the B1 screenshot. */
 export const GHOST_ROW_TEXT = 'مقرّراتي الدراسية';
 
-/** The theme's own paper ground (the WORLD canon: --w-paper light
- *  #FBF6EC / dark #141126 — world-contract.css). The APP SHELL (the
- *  page behind the drawer) paints --w-paper; the DRAWER itself paints
- *  --w-paper-2 (light #F4ECDC / dark #1B1733) — one step in from the
- *  page, the sheet grammar's depth cue. The drawer-assertion uses the
- *  drawer's own paper; the dock assertion uses the page paper. */
-export const PAPER: Record<'light' | 'dark', string> = {
-  light: 'rgb(251, 246, 236)',
-  dark: 'rgb(20, 17, 38)',
-};
-export const DRAWER_PAPER: Record<'light' | 'dark', string> = {
-  light: 'rgb(244, 236, 220)',
-  dark: 'rgb(27, 23, 51)',
+/** The INK panel ground (r404 §6b/§11b — the deliberate phone frame):
+ *  the phone drawer AND the dock both paint --w-ink (light #1E1A3C /
+ *  dark #F5EFE2 — world-contract.css), the ink frame that wraps the
+ *  page between paper content. The paper-era PAPER / DRAWER_PAPER seats
+ *  are retired with the ink frame; the drawer- and dock-assertions read
+ *  this ink ground (measured exact at 390, both themes). */
+export const INK: Record<'light' | 'dark', string> = {
+  light: 'rgb(30, 26, 60)',
+  dark: 'rgb(245, 239, 226)',
 };
 
 /** Runtime artifacts (gitignored) — plain screenshots, never pinned. */
@@ -253,31 +249,48 @@ export async function drawerRowContracts(page: Page): Promise<IosRowContract[]> 
       return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
     };
     const drawerBg = getComputedStyle(document.querySelector('nav.sidebar')!).backgroundColor;
+    /* R412 pill-aware ground: the ACTIVE row rides the travelling amber
+     * .sb-pill (a sibling absolute element, opacity 1) as its painted
+     * ground — the row's own paint stays transparent (r404 §4). Resolve
+     * the pill once; each active row checks whether it actually covers. */
+    const pillEl = document.querySelector('.sb-pill');
+    const pillCs = pillEl ? getComputedStyle(pillEl) : null;
+    const pillRect = pillEl ? pillEl.getBoundingClientRect() : null;
     return [...document.querySelectorAll('.sidebar .nav-item')].map((el) => {
       const cs = getComputedStyle(el);
       const label = el.querySelector('.nav-label');
       const fg = getComputedStyle((label ?? el) as Element).color;
       const own = cs.backgroundColor;
       const painted = own !== 'rgba(0, 0, 0, 0)';
-      /* R326 fill-aware ground: the R325 P2.3 active row paints its ink
-       * slab as a DEDICATED CHILD (.nav-fill, z-index -1) — the row's own
-       * background stays transparent by design. The effective ground for
-       * the label is therefore: the row's own paint, else the FIRST
-       * painted full-cover child (.nav-fill), else the drawer sheet.
-       * (Without this, the active row reads paper-on-paper ≈1:1 while the
-       * user sees paper-on-ink — a probe gap, not a paint bug.) */
+      /* Effective ground: the row's own paint, else the amber pill behind
+       * an ACTIVE row, else the retired fill-wipe slab (.nav-fill), else
+       * the ink drawer sheet. (Without the pill leg the active row reads
+       * ink-on-ink ≈1:1 while the user sees ink-on-amber — a probe gap.) */
       let bg = own;
       if (!painted) {
-        const fill = el.querySelector('.nav-fill');
-        const fillBg = fill ? getComputedStyle(fill).backgroundColor : '';
-        if (fill && fillBg !== 'rgba(0, 0, 0, 0)') {
-          // Only when the wipe has actually landed (scaleX ≥ 0.5 — the
-          // 200ms transition may be mid-flight on a just-activated route;
-          // scaleX(0) is the at-rest invisible rail).
-          const t = getComputedStyle(fill).transform;
-          const m = /matrix\(([\d.eE+-]+),/.exec(t);
-          const sx = m ? Math.abs(parseFloat(m[1]!)) : t === 'none' ? 1 : 0;
-          if (sx >= 0.5) bg = fillBg;
+        const active = el.classList.contains('on') || el.getAttribute('aria-current') === 'page';
+        if (active && pillEl && pillCs && pillRect) {
+          const rr = el.getBoundingClientRect();
+          const covers = !(
+            pillRect.right <= rr.left ||
+            pillRect.left >= rr.right ||
+            pillRect.bottom <= rr.top ||
+            pillRect.top >= rr.bottom
+          );
+          if (covers && parseFloat(pillCs.opacity) >= 0.5) bg = pillCs.backgroundColor;
+        }
+        if (bg === 'rgba(0, 0, 0, 0)') {
+          const fill = el.querySelector('.nav-fill');
+          const fillBg = fill ? getComputedStyle(fill).backgroundColor : '';
+          if (fill && fillBg !== 'rgba(0, 0, 0, 0)') {
+            // Only when the wipe has actually landed (scaleX ≥ 0.5 — the
+            // 200ms transition may be mid-flight on a just-activated route;
+            // scaleX(0) is the at-rest invisible rail).
+            const t = getComputedStyle(fill).transform;
+            const m = /matrix\(([\d.eE+-]+),/.exec(t);
+            const sx = m ? Math.abs(parseFloat(m[1]!)) : t === 'none' ? 1 : 0;
+            if (sx >= 0.5) bg = fillBg;
+          }
         }
       }
       if (bg === 'rgba(0, 0, 0, 0)') bg = drawerBg;
@@ -299,7 +312,7 @@ export async function drawerRowContracts(page: Page): Promise<IosRowContract[]> 
 export async function navRowPair(
   page: Page,
   text: string,
-): Promise<{ bg: string; fill: string | null; fg: string; drawerBg: string }> {
+): Promise<{ bg: string; fill: string | null; pill: string | null; fg: string; drawerBg: string }> {
   return page.evaluate(
     (needle) => {
       const el = [...document.querySelectorAll('.sidebar .nav-item')].find((n) =>
@@ -315,9 +328,29 @@ export async function navRowPair(
         const sx = m ? Math.abs(parseFloat(m[1]!)) : t === 'none' ? 1 : 0;
         if (fb !== 'rgba(0, 0, 0, 0)' && sx >= 0.5) fill = fb;
       }
+      /* R412 pill-aware ground: the ACTIVE row rides the travelling amber
+       * .sb-pill (a sibling absolute element, opacity 1) as its painted
+       * ground — the row's own paint stays transparent by design (r404 §4).
+       * Read the pill only when THIS row is the active one and the pill
+       * actually covers it (settled, not mid-flight). */
+      let pill: string | null = null;
+      const active = el.classList.contains('on') || el.getAttribute('aria-current') === 'page';
+      if (active) {
+        const pillEl = document.querySelector('.sb-pill');
+        if (pillEl) {
+          const pcs = getComputedStyle(pillEl);
+          const pr = pillEl.getBoundingClientRect();
+          const rr = el.getBoundingClientRect();
+          const covers = !(
+            pr.right <= rr.left || pr.left >= rr.right || pr.bottom <= rr.top || pr.top >= rr.bottom
+          );
+          if (covers && parseFloat(pcs.opacity) >= 0.5) pill = pcs.backgroundColor;
+        }
+      }
       return {
         bg: getComputedStyle(el).backgroundColor,
         fill,
+        pill,
         fg: getComputedStyle(label).color,
         drawerBg: getComputedStyle(document.querySelector('nav.sidebar')!).backgroundColor,
       };
@@ -326,11 +359,17 @@ export async function navRowPair(
   );
 }
 
-/** The label's effective ground: the row's own paint, else the landed
- * fill-wipe slab, else the drawer sheet (R326 fill-aware contract). */
-export function effectiveGround(pair: { bg: string; fill: string | null; drawerBg: string }): string {
+/** The label's effective ground: the row's own paint, else the amber
+ * traveling pill behind an ACTIVE row (R412), else the retired fill-wipe
+ * slab, else the ink drawer sheet (R326 fill-aware contract). */
+export function effectiveGround(pair: {
+  bg: string;
+  fill: string | null;
+  pill?: string | null;
+  drawerBg: string;
+}): string {
   if (pair.bg !== 'rgba(0, 0, 0, 0)') return pair.bg;
-  return pair.fill ?? pair.drawerBg;
+  return pair.pill ?? pair.fill ?? pair.drawerBg;
 }
 
 /** The engine's own hover/pointer media truth (annotated per test). */

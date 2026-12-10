@@ -206,6 +206,14 @@
 .has-shell .nav-item .nav-icon {
   color: color-mix(in srgb, var(--w-paper) 82%, var(--w-ink));
 }
+/* R412 (iOS drawer contrast): the world/fixes-round2 `span.nav-label`
+   ink seat is a PAPER-surface seat — on this INK panel it read ≈1.9:1
+   (light) / ≈1.4:1 (dark). This shell-scoped rule (0,2,1) re-keys the
+   label onto the same readable paper-on-ink seat the row already rides,
+   so every at-rest drawer row clears AA on the ink ground (r319 B1). */
+.has-shell .nav-item .nav-label {
+  color: color-mix(in srgb, var(--w-paper) 82%, var(--w-ink));
+}
 /* the row's icon grows to the product's nav register */
 .has-shell .nav-item .nav-icon svg {
   inline-size: 19px;
@@ -276,16 +284,22 @@
 .has-shell .nav-item[aria-current='page'] {
   background: transparent;
   background-image: none;
-  color: var(--w-amber-text);
+  /* R412 (iOS drawer contrast): the active row rides the travelling
+     amber .sb-pill (opacity 1) as its painted ground — NOT the ink
+     drawer sheet. --w-amber-text is the amber-on-PAPER seat and read
+     2.5:1 (light) / 1.95:1 (dark) on the amber pill. The amber-safe
+     ink seat --w-ink-on-amber (#1E1A3C, theme-stable per r401) reads
+     ~7.3:1 on the amber ground in BOTH themes (r319 B1). */
+  color: var(--w-ink-on-amber);
   font-weight: 700;
 }
 .has-shell .nav-item.on .nav-icon,
 .has-shell .nav-item[aria-current='page'] .nav-icon {
-  color: var(--w-amber-text);
+  color: var(--w-ink-on-amber);
 }
 .has-shell .nav-item.on .nav-label,
 .has-shell .nav-item[aria-current='page'] .nav-label {
-  color: var(--w-amber-text);
+  color: var(--w-ink-on-amber);
 }
 .has-shell .nav-item.on:active {
   background: transparent;
