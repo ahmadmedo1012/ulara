@@ -64,10 +64,10 @@ import '../../styles/student/academic-pages.css';
  */
 
 /* r405 W1 — the page's own sheet (the three views' new anatomy). */
-import '../../styles/r405/student-calendar.css';
+import '../../styles/student/student-calendar.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
-import '../../styles/r405/student-touchfloor.css';
+import '../../styles/student/student-touchfloor.css';
 /* r405 W1 — the three calendar views: month grid, week columns, agenda
  * list. One `mode` state; the tabs ride the shared `.tabs` tablist
  * grammar (roving tabindex + arrow keys, the TrainingPages twin). */

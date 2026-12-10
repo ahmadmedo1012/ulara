@@ -28,7 +28,7 @@ import { Em, PageHead } from '../components/landing/r369/pages/sections';
 import { EditorialAboutPlate } from '../components/landing/ink/editorial-about';
 import { EditorialHelpPlate } from '../components/landing/ink/editorial-help';
 import { Callout, FactRow, LinkRowCard, StickyToc } from './public-kit/kit';
-import '../styles/r405/public-editorial.css';
+import '../styles/public/public-editorial.css';
 
 /* ═══ [C-04] عن أُلارا ═══════════════════════════════════════════════ */
 

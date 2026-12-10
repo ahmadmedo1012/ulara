@@ -55,7 +55,7 @@ import '../../styles/student/pages.css';
 import '../../styles/student/map-live.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
-import '../../styles/r405/student-touchfloor.css';
+import '../../styles/student/student-touchfloor.css';
 export default function LivePage() {
   const { data: sessions, isPending, isError, error, refetch } = useLiveSessions();
   const join = useJoinLiveSession();

@@ -35,7 +35,7 @@ import '../../styles/student/ds-supplemental.css';
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
 /* r405 — the family's header CTA touch floor (pointer-independent). */
-import '../../styles/r405/student-touchfloor.css';
+import '../../styles/student/student-touchfloor.css';
 import { formatNum, formatPctValue } from '../../utils/numbers';
 import { countAr } from '../../lib/format';
 /* R319 C1-C — visible-text hygiene on data-field values (§B2): the

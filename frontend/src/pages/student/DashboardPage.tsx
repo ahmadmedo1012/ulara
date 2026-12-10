@@ -68,7 +68,7 @@ import {
 import '../../styles/student/pages.css';
 /* r404 W2 — the student home's own sheet (the انتظام الدراسة ribbon
    rides the momentum band). */
-import '../../styles/r404/app-student.css';
+import '../../styles/student/app-student.css';
 /* ═══════════════════════════════════════════════════════════════════
    R304 (student workspace) — the dashboard reads like a workspace, not
    a report: masthead → the ONE next-learning-action hero band (the

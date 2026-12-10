@@ -2,8 +2,8 @@ import type { FormEvent, ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { Icon } from '../Icon';
 // r405 W1: the 44px hit floor for the filter pills this pattern hosts
-// (styles/r405/system-chips.css — imported here, never from main.tsx).
-import '../../styles/r405/system-chips.css';
+// (styles/shell/system-chips.css — imported here, never from main.tsx).
+import '../../styles/shell/system-chips.css';
 
 /**
  * FilterBar — شريط التصفية (عقد Agent S — r210).

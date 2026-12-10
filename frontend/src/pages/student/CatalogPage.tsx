@@ -25,10 +25,10 @@ import '../../styles/student/ds-courses.css';
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
 /* r405 W2 — the catalogue's own harmonics (the searching register). */
-import '../../styles/r405/student-courses.css';
+import '../../styles/student/student-courses.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
-import '../../styles/r405/student-touchfloor.css';
+import '../../styles/student/student-touchfloor.css';
 /**
  * r180-F4 — «دليل المقررات»: the student-facing catalogue of their
  * CURRENT institution (GET /courses?institutionSlug=…, q + pagination).

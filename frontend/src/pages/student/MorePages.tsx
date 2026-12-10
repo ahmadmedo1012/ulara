@@ -48,7 +48,7 @@ import { BarCount, EmptyCell, StatusChip, WeekStrip } from '../../components/stu
 import '../../styles/training.css'; // gamification .tier-orb/.xp-*/.leaderboard-*/.achievement-* families (D11 css split, 12-15)
 /* r404 W2 — the student home's own sheet: the living mastery map, the
    matrix heat grid, the انتظام الدراسة ribbon. */
-import '../../styles/r404/app-student.css';
+import '../../styles/student/app-student.css';
 import { MasteryPathMap } from '../../components/student/MasteryPathMap';
 import { formatDate } from '../../utils/numbers';
 /* ── r305-c (schedule family) + r305-d (supplemental family) imports —
@@ -66,10 +66,10 @@ import '../../styles/student/academic-pages.css';
 import '../../styles/surfaces/r395-student.css';
 /* r405 W1 — the alerts surface's own harmonics (the unread rail + the
    body's legibility step), scoped under .r405-alerts. */
-import '../../styles/r405/student-alerts.css';
+import '../../styles/student/student-alerts.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
-import '../../styles/r405/student-touchfloor.css';
+import '../../styles/student/student-touchfloor.css';
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, RadialLinearScale, PointElement, LineElement, Filler);
 
 /** Counted Arabic noun for point values (D17-2): ar-LY grouping with the

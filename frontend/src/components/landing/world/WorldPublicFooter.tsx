@@ -12,8 +12,8 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../lib/routes';
 import { useThemeStore } from '../../../stores/theme.store';
 import { usePointerLife } from '../../../lib/life/useLife';
-import '../../../styles/r404/public-footer.css';
-import '../../../styles/r405/landing-footer.css';
+import '../../../styles/public/public-footer.css';
+import '../../../styles/landing/landing-footer.css';
 
 const MODE_LABEL: Record<'light' | 'dark' | 'system', string> = {
   light: 'النهاري',

@@ -40,8 +40,8 @@ import {
   PREVIEW_GRADING,
   PREVIEW_STUDENT,
 } from '../preview/preview-data';
-import '../../../../styles/r404/public-story.css';
-import '../../../../styles/r405/landing-story.css';
+import '../../../../styles/public/public-story.css';
+import '../../../../styles/landing/landing-story.css';
 
 interface Chapter {
   id: 'student' | 'teacher' | 'admin';

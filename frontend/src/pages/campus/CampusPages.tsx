@@ -4,7 +4,7 @@ import { Em, PageHead, BandSection } from '../../components/landing/r369/pages/s
 import { DashboardSeat, LibrarySeat, PlayerSeat, MatrixSeat } from '../../components/campus/SurfaceShowcase';
 import { useLegalMeta } from '../legal/LegalSheet';
 import { Callout, FactRow, StickyToc } from '../public-kit/kit';
-import '../../styles/r405/public-editorial.css';
+import '../../styles/public/public-editorial.css';
 
 /**
  * /campus — «بيئة العمل الرقمية» (Phase Ω · r369 slice B).

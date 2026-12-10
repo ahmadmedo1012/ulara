@@ -3,7 +3,7 @@
  *
  * One small module, one HTML attribute (html[data-density="compact"]),
  * one localStorage seat («ulara-density»). The shell's own sheet
- * (styles/r404/app-shell.css §12) reads the attribute for the nav
+ * (styles/shell/app-shell.css §12) reads the attribute for the nav
  * rhythm and card padding; W4's table system drinks the same register
  * for row height. Pure client state — the SPA runs no SSR, and jsdom
  * carries localStorage for the unit pins.

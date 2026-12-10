@@ -5,7 +5,7 @@
  * of contents with scroll-spy, the hero fact row (the r369 `.p369-facts`
  * grammar, finally filled), the honest callout, and the onward link
  * rows. Every block rides existing world tokens; new styles live in
- * styles/r405/public-editorial.css imported from the pages that use
+ * styles/public/public-editorial.css imported from the pages that use
  * them (never from main.tsx).
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';

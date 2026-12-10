@@ -29,11 +29,11 @@ import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
 /* r404 W2 — the student home's own sheet: the matrix heat grid, its
    hover/focus detail popovers and the legend. */
-import '../../styles/r404/app-student.css';
+import '../../styles/student/app-student.css';
 /* r405 W6 — the matrix family's own sheet (the course block's radius
    returns to the r369 canon; imported AFTER the r404 world sheet so
    its unlayered rule wins the same cascade seat). */
-import '../../styles/r405/student-matrix.css';
+import '../../styles/student/student-matrix.css';
 /* r395 — product-surface scoped fixes (the badge contrast re-key). */
 import '../../styles/surfaces/r395-student.css';
 /* r403 (B2 · lane B): the course → course-detail shared element —
@@ -41,7 +41,7 @@ import '../../styles/surfaces/r395-student.css';
 import '../../styles/student/course-vt.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
-import '../../styles/r405/student-touchfloor.css';
+import '../../styles/student/student-touchfloor.css';
 /* courseIcon + DEFAULT_COURSE_TINT (via courseTint) live in
  * lib/courseMeta.ts (wave 9-a). */
 

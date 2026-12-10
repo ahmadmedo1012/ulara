@@ -7,7 +7,7 @@ import { PageHead } from '../../components/landing/r369/pages/sections';
 import { Glyph, type GlyphName } from '../../components/icons';
 import { LinkRowCard, StickyToc, usePageSections } from '../public-kit/kit';
 // r405 (ember-public · W2): the document sheets' editorial additions.
-import '../../styles/r405/public-editorial.css';
+import '../../styles/public/public-editorial.css';
 // r369 slice B — the sheet rides the warm world: PublicShell chrome
 // (the landing's nav + footer), the kit's PageHead, and the T1 article
 // grammar. The lg-* names stay as the API the nine pages and their

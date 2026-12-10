@@ -6,7 +6,7 @@ import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
 import AppFlowDemo from '../components/landing/world/AppFlowDemo';
 import { StickyToc } from './public-kit/kit';
-import '../styles/r405/public-editorial.css';
+import '../styles/public/public-editorial.css';
 import { LegalCell, LegalSectionBar } from './legal/LegalSheet';
 import { formatNum } from '../utils/numbers';
 import { APK_RELEASE_META } from '../data/apk-release.generated';

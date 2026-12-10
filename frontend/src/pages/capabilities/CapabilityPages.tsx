@@ -6,7 +6,7 @@ import { Em, PageHead, ArticleSection } from '../../components/landing/r369/page
 import { useLegalMeta } from '../legal/LegalSheet';
 import { Callout, FactRow, StickyToc } from '../public-kit/kit';
 import { EditorialLedgerPlate } from '../public-kit/plates';
-import '../../styles/r405/public-editorial.css';
+import '../../styles/public/public-editorial.css';
 
 /** /capabilities — «السجلّ» (R313 · WP-A1 · r369 slice B).
  *

@@ -28,7 +28,7 @@ import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
-import '../../styles/r405/student-touchfloor.css';
+import '../../styles/student/student-touchfloor.css';
 const TYPE_LABELS: Record<string, string> = {
   FULL_TIME: 'دوام كامل',
   PART_TIME: 'دوام جزئي',

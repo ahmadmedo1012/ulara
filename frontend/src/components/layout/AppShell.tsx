@@ -68,7 +68,7 @@ import '../../styles/shell/r397-identity.css';
    reveal, the directional route springs, shaped skeletons, the dock's
    pill. LAST import of the shell block = the cascade's last word
    (the same house contract every sheet above documents). */
-import '../../styles/r404/app-shell.css';
+import '../../styles/shell/app-shell.css';
 import { SheetFrame, SheetGrain } from './SheetFrame';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';

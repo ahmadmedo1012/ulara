@@ -39,7 +39,7 @@ import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
 
 /* r405 — the family's header CTA touch floor (pointer-independent). */
-import '../../styles/r405/student-touchfloor.css';
+import '../../styles/student/student-touchfloor.css';
 const STATUS_LABEL: Record<PaperStatus, string> = {
   UPLOADED: 'بانتظار الفحص',
   SCANNING: 'جارٍ الفحص',

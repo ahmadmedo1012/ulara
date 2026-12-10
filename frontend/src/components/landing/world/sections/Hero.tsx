@@ -24,8 +24,8 @@ import { usePointerLife } from '../../../../lib/life/useLife';
 import { countTo, reducedMotion, scrollProgress } from '../../../../lib/life/life';
 import { arDigits } from '../preview/preview-data';
 import { splitWords, useLifeGate, useParallax } from '../life/hooks';
-import '../../../../styles/r404/landing-hero.css';
-import '../../../../styles/r405/landing-hero.css';
+import '../../../../styles/landing/landing-hero-base.css';
+import '../../../../styles/landing/landing-hero-updates.css';
 
 /* countTo streams raw floats into the formatter; round per frame so the
    strip never flashes long decimals (Arabic-Indic digits, tabular). */

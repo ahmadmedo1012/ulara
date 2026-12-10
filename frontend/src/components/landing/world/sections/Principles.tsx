@@ -6,7 +6,7 @@
  * RTL first, self-hosted privacy, calm honest copy, AA themes).
  */
 import { ArtStack } from '../worldArt';
-import '../../../../styles/r405/landing-trust.css';
+import '../../../../styles/landing/landing-trust.css';
 
 const PRINCIPLES = [
   {

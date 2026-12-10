@@ -13,7 +13,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../lib/routes';
 import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
 import { useFocusTrap } from '../../overlays/useFocusTrap';
-import '../../../styles/r405/landing-chrome.css';
+import '../../../styles/landing/landing-chrome.css';
 
 export const PUBLIC_SECTIONS = [
   { id: 'product', label: 'المنصّة' },

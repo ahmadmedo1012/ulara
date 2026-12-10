@@ -55,7 +55,7 @@ import '../../styles/ai.css'; /* r261: سطح المحادثة المركّز �
 import '../../styles/shared/ds-research.css'; /* R305-A7 «ds»: لغة العائلة التقنيّة — يُستورد مباشرة بعد ai.css (عقد §0؛ يغذّي .r305rp .r305ai-* و سكة الإدخال) */
 import '../../styles/student/pages.css'; /* EmptyCell (البطاقة المفرّغة للائحة المحادثات الفارغة) */
 /* r405 W6 — the welcome register (the greeting-only canvas). */
-import '../../styles/r405/student-ai.css';
+import '../../styles/student/student-ai.css';
 
 /** A conversation switch in flight / failed. */
 type ConvLoad =

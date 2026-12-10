@@ -36,7 +36,7 @@ export function courseVtName(offeringId: string): string {
  * The SAME pairing grammar extended one level deeper: the course
  * detail's curriculum row → the lecture player's h1 (and back — the
  * pair is symmetric). Arming class `vt-lecture` (its own pacing CSS
- * lives in styles/r405/student-courses.css); everything else (the
+ * lives in styles/student/student-courses.css); everything else (the
  * plain-navigate fallbacks, the flushSync commit, the modified-click
  * fallthrough) is the course helper's contract, reused verbatim. */
 

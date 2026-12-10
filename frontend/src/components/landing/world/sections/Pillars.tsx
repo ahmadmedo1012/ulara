@@ -31,8 +31,8 @@ import {
   PREVIEW_COURSE,
   PREVIEW_STUDENT,
 } from '../preview/preview-data';
-import '../../../../styles/r404/public-bento.css';
-import '../../../../styles/r405/landing-bento.css';
+import '../../../../styles/public/public-bento.css';
+import '../../../../styles/landing/landing-bento.css';
 
 interface Pillar {
   kind: 0 | 1 | 2;

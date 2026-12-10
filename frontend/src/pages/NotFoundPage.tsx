@@ -22,7 +22,7 @@ import { normalizeArabicSearch } from '../lib/search';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { PageHead } from '../components/landing/r369/pages/sections';
 import '../styles/errors.css';
-import '../styles/r405/public-editorial.css';
+import '../styles/public/public-editorial.css';
 
 /* r405 · W4 — the recovery search: every route below is REAL (the
  * public family the sitemap itself lists). A stale deep link usually
