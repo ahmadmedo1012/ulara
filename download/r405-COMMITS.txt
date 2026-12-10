@@ -24,3 +24,21 @@ PR #123 opened + MERGED: main = 504696dd (merge commit, four lanes ONE product).
 CI on 504696dd read live: size-gate SUCCESS · deadcode SUCCESS · web-quality/pixel-check/deploy/ci/product-sweep/deploy-smoke in progress at cutoff · Vercel BUILDING (was READY on previous head; watch until READY).
 All 4 lane PRs #119-122: will show merged once their commits are in main (they are — 504696dd contains all).
 Not finished (next session): I2-c chrome dedup, I2-d naming semantic seats, I2-e contracts byte-diff, I3 Lighthouse + landing LCP claim verification, I4 branch cleanup + docs fold, I6 mobile parity + foojay fix, I5/I7 scorecard.
+=== FINAL CI VERDICT ON 504696dd (read live) ===
+ci: queued None
+product-sweep: queued None
+web-quality: completed success
+pixel-check: completed failure
+deploy-smoke: queued None
+size-gate: completed success
+deadcode: completed success
+deploy: completed success
+VERCEL: READY
+--- pixel-check failure detail:
+Pixel check (48 baselines) failure
+2026-12-10T10:37:12.6294851Z       47 |           // app pixels themselves are stable (world integration).
+2026-12-10T10:37:12.6294952Z       48 |           const ratio = p.name === 'landing' ? 0.03 : 0.002;
+2026-12-10T10:37:12.6297165Z     test-results/pages.pixel.ts-owner-activity-·-1280-·-dark-pixel-pixel/test-failed-1.png
+2026-12-10T10:37:12.6298629Z   45 failed
+2026-12-10T10:37:12.6308418Z   3 passed (1.1m)
+2026-12-10T10:37:16.7209397Z Removing SSH command configuration
