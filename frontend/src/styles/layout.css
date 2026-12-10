@@ -1641,3 +1641,15 @@
     animation: none !important;
   }
 }
+
+/* r406 — the sidebar footer's segmented theme control keeps its
+   designed size: as a column-flex child it collapsed to a 56px
+   fit-content pill at the inline-end edge (its three 30×28 options
+   squeezing to 20px slivers — measured live at 944px, light+dark).
+   The footer's align-items:normal does not stretch this control, so
+   the stretch is explicit; flex:none keeps the row geometry stable. */
+.sidebar .theme-toggle {
+  flex: none;
+  align-self: stretch;
+  inline-size: 100%;
+}

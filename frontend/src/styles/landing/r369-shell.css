@@ -202,12 +202,15 @@
   .has-shell .nav-section-label::before { content: none; }
 }
 
-/* ── 7 · the theme toggle's hit floor ───────────────────────────────
-   The sidebar's segmented theme control shipped 30×28 options — under
-   the 44px hit floor the slice's measured facts demand (the authed
-   overlap audit caught it at 1024/1440/1920, both themes). min-* so
-   the collapsed-rail twin keeps its own geometry contract. */
-.has-shell .theme-toggle-option {
-  min-inline-size: 44px;
-  min-block-size: 44px;
-}
+/* ── 7 · the theme toggle's hit floor — RETIRED (r406) ──────────────
+   This block set `.has-shell .theme-toggle-option { min-size: 44px }`
+   for the ANDREW landing's own shell — a surface retired from the
+   route in r402. It leaked into the authed AppShell (which imports
+   this sheet) and stomped the shell's OWN segmented geometry from
+   layout.css (30×28 options, r313/R359): the sidebar footer squeezed
+   the control to 56px while three 44px options demanded 132px —
+   measured live at 944px, the options painted OVER each other (the
+   owner's «المبدّل متداخل ومشوه»). The hit floor for the toggle is
+   owned where it belongs: the ≤920px mobile band in layout.css and
+   the topbar's own theme seat (r350: the collapsed rail ships NO
+   toggle — the topbar owns the flip). */
