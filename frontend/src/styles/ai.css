@@ -95,7 +95,11 @@
   min-inline-size: 0;
 }
 @media (max-width: 760px) {
-  .ai-surface { block-size: clamp(430px, 64dvh, 640px); }
+  /* r411: the phone dock (fixed, ~82px, --r404-dock-h in app-shell.css
+     §11b) covers the column's end — the composer's send button measured
+     8px UNDER the dock at 390×844 and the page has no scroll to spare.
+     The surface's dvh clamp pays the dock's seat. */
+  .ai-surface { block-size: clamp(360px, calc(64dvh - var(--r404-dock-h, 82px)), 560px); }
 }
 .ai-surface-head {
   display: flex;

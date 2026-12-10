@@ -554,6 +554,12 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
 }
 
 /* ── §11b · THE INK DOCK (the phone band's half of the frame) ───── */
+:root {
+  /* the phone dock's measured height (padding 12 + row 58 + 12; live
+     390×844 probe) — the reserve seat the shell's phone band pays in
+     .main padding and the AI surface's dvh clamp. */
+  --r404-dock-h: 82px;
+}
 @media (max-width: 920px) {
   .has-shell .bottom-nav {
     background: var(--w-ink);
@@ -578,6 +584,22 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   .has-shell .r404-dock-pill {
     background: color-mix(in srgb, var(--w-amber) 30%, transparent);
   }
+  /* r411 · DOCK CLEARANCE — the dock is position:fixed (polish.css §v22)
+     but NOTHING reserved its height, so the page's last ~82px scrolled
+     under it: measured live at 390×844 on /student/ai — the composer's
+     send button sat at y=770 while the dock's top edge is y=762 (8px
+     buried, page has no scroll left to reach it). Every page's last
+     row was at risk, not just the AI one. Reserve the dock's height
+     (+ the home-indicator safe area it already pads for) on the shell's
+     own content column — the same page-frame rhythm the drawer's
+     safe-area padding uses. Desktop is untouched (display:none there). */
+  .has-shell > .main {
+    padding-block-end: calc(var(--r404-dock-h, 82px) + env(safe-area-inset-bottom));
+  }
+  /* the fixed-frame page's dock payment lives in ai.css's own ≤760
+     block (it loads after this sheet, so a same-specificity override
+     here would be dead weight — r411 measured the send button 8px
+     under the dock at 390×844). */
 }
 
 /* ── §12 · DENSITY — the compact register (tables drink it in W4) ──

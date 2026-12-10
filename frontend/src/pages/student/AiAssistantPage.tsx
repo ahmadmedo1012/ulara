@@ -56,6 +56,11 @@ import '../../styles/shared/ds-research.css'; /* R305-A7 «ds»: لغة العا
 import '../../styles/student/pages.css'; /* EmptyCell (البطاقة المفرّغة للائحة المحادثات الفارغة) */
 /* r405 W6 — the welcome register (the greeting-only canvas). */
 import '../../styles/student/student-ai.css';
+// r405 W6 contract: the welcome register (.r405-ai-welcome-*) lives in
+// student-alerts.css whose header says «imported by AiAssistantPage» —
+// the import was missing, so the welcome cards shipped unstyled
+// (inline-block stack, clipped reads). Scoped selectors, safe here.
+import '../../styles/student/student-alerts.css';
 
 /** A conversation switch in flight / failed. */
 type ConvLoad =

@@ -498,7 +498,7 @@
   gap: var(--sp-2);
   color: var(--text-secondary);
 }
-.w369 .r405-notyet li .ui-glyph { color: var(--danger, #C23A3A); }
+.w369 .r405-notyet li .ui-glyph { color: var(--danger); }
 .w369 .r405-notyet-note { margin-block-start: var(--sp-3); }
 
 /* the help sheet's closing door */

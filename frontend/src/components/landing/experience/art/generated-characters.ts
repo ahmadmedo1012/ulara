@@ -9,6 +9,5 @@
 import { buildCharacterArt, type CharacterArt, type FaceArt } from './engraver';
 
 export type { CharacterArt, FaceArt };
-export { CHARACTER_ART_SEED } from './engraver';
 
 export const CHARACTER_ART: readonly CharacterArt[] = buildCharacterArt();
