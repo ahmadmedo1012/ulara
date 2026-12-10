@@ -408,7 +408,9 @@ export function TeacherDashboardPage() {
           r390 (before#1): the disclosure now carries ONLY the chart (the
           feed moved out — the screen ends on content, never on a closed
           row), and its summary names what it holds. */}
-      <details className="dash-disclosure">
+      {/* r405 W5: open by default — the trend is the page's one visual; a
+          dashboard whose only chart is born folded shows a 47px stub. */}
+      <details className="dash-disclosure" open>
         <summary>الأداء</summary>
         <SheetSection title="الأداء والحضور">
           {!coverage.drawable ? (

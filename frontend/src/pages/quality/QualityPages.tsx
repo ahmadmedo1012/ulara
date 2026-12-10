@@ -567,7 +567,11 @@ export function QualityDashboardPage() {
           </SheetSection>
         </div>
         <div>
-          <details className="dash-disclosure">
+          {/* r405 W5: the side rail's three data disclosures open by
+              default — a quality dashboard whose charts and KPI ledger
+              are born folded reads as empty; folding is for secondary
+              counts (تنبيهات أخرى stays folded). */}
+          <details className="dash-disclosure" open>
             <summary>النشاط الأسبوعي</summary>
             <SheetSection index="02" caption="WEEKLY ACTIVITY" title="النشاط الأسبوعي" className="qlt-sec">
               <ChartFrame
@@ -613,7 +617,7 @@ export function QualityDashboardPage() {
               progressbars as a calm list (hairline rows, mono tabular
               values, thin rails). Labels/values/aria contract unchanged
               (WS-F6 pins the four progressbar names). */}
-          <details className="dash-disclosure">
+          <details className="dash-disclosure" open>
             <summary>تفصيل المؤشرات</summary>
             <SheetSection index="03" caption="KPI LEDGER" title="مؤشرات الجودة الأساسية" className="qlt-sec">
               <div className="qlt-kpi-ledger">
@@ -624,7 +628,7 @@ export function QualityDashboardPage() {
               </div>
             </SheetSection>
           </details>
-          <details className="dash-disclosure">
+          <details className="dash-disclosure" open>
             <summary>توزيع الحضور</summary>
             <SheetSection index="04" caption="ATTENDANCE MIX" title="توزيع الحضور" className="qlt-sec">
             {/* Degenerate distribution (5-A8 P2-4): one ProgressBar + the
