@@ -19,3 +19,8 @@ a58a5156 merge(r405): system lane — shell/navigation architecture, interaction
 --- Voice measured BEFORE→AFTER: banned 14→0 · long>140 52→0 · rhetorical ؟ 17→0 · ! 6→0 · em-dash max 4.24CI read this session (main head ee59d8a3): CI failure (6 product-sweep jobs; P1 amber 4.11:1 on /admin/settings link), Pixel failure, Product sweep failure, Web quality SUCCESS, deadcode SUCCESS, Size gate SUCCESS, Deploy Vercel SUCCESS + Deploy smoke SUCCESS, Mobile builds ledger SUCCESS (stale 42 commits), mobile-capture red (foojay-resolver), Mobile workflow red.
 Voice measured BEFORE→AFTER (this session, unified scanner): banned 14→0 · long>140 52→0 · rhetorical ؟ 17→0 · ! 6→0 · em-dash max 4.24%→3.55% (budget 5%).
 Verified locally on integrate/r405 (head 1dc...): tsc 0 · vite build green · vitest 283 files / 3335 tests ALL PASS · stylelint 0 errors/177w · motion gate OK · life OK · raw-css PASS · colors strict OK.
+=== SESSION 1 FINAL (merged to main) ===
+PR #123 opened + MERGED: main = 504696dd (merge commit, four lanes ONE product).
+CI on 504696dd read live: size-gate SUCCESS · deadcode SUCCESS · web-quality/pixel-check/deploy/ci/product-sweep/deploy-smoke in progress at cutoff · Vercel BUILDING (was READY on previous head; watch until READY).
+All 4 lane PRs #119-122: will show merged once their commits are in main (they are — 504696dd contains all).
+Not finished (next session): I2-c chrome dedup, I2-d naming semantic seats, I2-e contracts byte-diff, I3 Lighthouse + landing LCP claim verification, I4 branch cleanup + docs fold, I6 mobile parity + foojay fix, I5/I7 scorecard.
