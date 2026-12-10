@@ -122,6 +122,29 @@
   .w2-hero.r4-hero .r4-demo-chip { inset-inline-end: 6%; bottom: 15%; }
 }
 
+/* ── the single-column hero (≤980): the floating cluster becomes a
+   FLOW strip under the stats band. The % pin seats assume the two-
+   column sky; once the grid collapses to 1fr the full-width copy
+   owns the hero and the pinned cards landed ON it — measured at
+   944px, the sched card covered the login CTA's left third. In flow
+   the cluster cannot collide with anything at any width, and the
+   ≤720 gap/margin rules below finally mean something (they were
+   dead on an absolute layer). Nothing is hidden: the same four
+   pinned cards keep their tilt, pin dot and shadow in the strip. */
+@media (max-width: 980px) {
+  .w2-hero.r4-hero .r4-cards {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--w-s3);
+    padding-inline: var(--w-s4);
+    margin-block-start: var(--w-s5);
+  }
+  .w2-hero.r4-hero .r4-card { position: static; }
+  .w2-hero.r4-hero .r4-demo-chip { position: static; align-self: center; }
+}
+
 
 /* ── 4 · the scroll cue: a real target ──────────────────────────── */
 .w2-hero.r4-hero .w2-hero-more {
