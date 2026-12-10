@@ -54,3 +54,4 @@ deploy: 504696dd completed success
 VERCEL: READY
 === FINAL RE-READ (head 9d61cf01) ===
 VERCEL: READY. size-gate SUCCESS · deadcode SUCCESS · web-quality SUCCESS (504696dd) · deploy SUCCESS (504696dd). pixel-check failure = 45/48 baselines diffing — EXPECTED (the four lanes changed every surface); next session re-pins from the CI artifact. ci/product-sweep/deploy-smoke in progress/pending at cutoff.
+NOTE (harness limit): stopping here by budget, not by choice. The endless ascent loop continues in the next session from download/HANDOFF-r405.md + download/QUEUE-r405.md.

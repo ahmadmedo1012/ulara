@@ -14,3 +14,13 @@
 | 11 | I2f | hygiene | apk-release.generated.ts never dirty by build; CI clean-tree check | ulara-repo-ops | build leaves tree clean | I2f done; d/e next session | | 
 | 12 | I3 | gates | full pass; PR integrate→main; pixel re-pin; Lighthouse + smoke | vercel-optimize | conclusions green; deploy READY | pending | | |
 | 13 | I6 | mobile | voice/glossary/48dp parity + fix capture rig (foojay) + mobile workflow red | expo-native-ui | typecheck+jest green; capture green once | pending | | |
+
+## Session-2 priorities (in order)
+1. Pixel re-pin from CI artifact (45/48 cells; list changed cells in the ledger) — dispatch pixel-baseline workflow or pull the artifact.
+2. I2-c chrome dedup: footer links ×2 on every page (public lane found it), one header/footer/shell, one 404/403/500 family; measure click-audit --live after vite preview.
+3. I2-d naming semantic seats: styles/r404|r405 → styles/{landing,public,student,shell}; r4-/r5- codemod; pins+baselines SAME commit.
+4. I2-e contracts byte-diff --w/--life vs main.
+5. I3 Lighthouse on / /auth /student/dashboard (mobile profile); VERIFY landing LCP 1.9s@4x claim.
+6. I4: delete stale branches (feat/r404-app; keep stars+heron-identity forever), close PRs #119-122 with merge SHAs, docs fold r4xx → docs/design.
+7. I6 mobile parity + foojay fix (add mavenCentral pluginManagement to the generated settings.gradle after expo prebuild, in the build-apk step).
+8. I5/I7 scorecard atlas + lowest-cell loop.
