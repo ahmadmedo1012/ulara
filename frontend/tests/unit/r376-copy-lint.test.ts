@@ -1,7 +1,7 @@
 /**
  * r376 — the tone law as a test.
  *
- * `docs/redesign/r376/copy-lint.mjs` is the deterministic checker (banned
+ * `scripts/audit/voice/copy-lint.mjs` is the deterministic checker (banned
  * game vocabulary, mixed Arabic-Indic/Latin numerals, shouty copy). This
  * spec runs it as a child process and asserts a clean tree, so the r374
  * voice amendment cannot silently regress: a page that starts calling a
@@ -20,9 +20,9 @@ import { describe, expect, it } from 'vitest';
  * depends on how vitest was invoked (`cd frontend && npx vitest` vs
  * `npx vitest --root frontend`). Find the repo by the tool itself. */
 const repoRoot = [process.cwd(), resolve(process.cwd(), '..')].find((dir) =>
-  existsSync(resolve(dir, 'docs/redesign/r376/copy-lint.mjs')),
+  existsSync(resolve(dir, 'scripts/audit/voice/copy-lint.mjs')),
 ) ?? resolve(process.cwd(), '..');
-const lintPath = resolve(repoRoot, 'docs/redesign/r376/copy-lint.mjs');
+const lintPath = resolve(repoRoot, 'scripts/audit/voice/copy-lint.mjs');
 
 const runLint = (): { status: number; out: string } => {
   try {

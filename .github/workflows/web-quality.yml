@@ -15,9 +15,7 @@ on:
       - 'frontend/**'
       - 'shared/design-tokens.json'
       - 'DESIGN.md'
-      - 'docs/redesign/r369/audit.mjs'
-      - 'docs/redesign/r374/census-numbers.mjs'
-      - 'docs/redesign/r376/**'
+      - 'scripts/audit/**'
       - '.github/workflows/web-quality.yml'
   push:
     branches: [main, 'r378/**']
@@ -25,9 +23,7 @@ on:
       - 'frontend/**'
       - 'shared/design-tokens.json'
       - 'DESIGN.md'
-      - 'docs/redesign/r369/audit.mjs'
-      - 'docs/redesign/r374/census-numbers.mjs'
-      - 'docs/redesign/r376/**'
+      - 'scripts/audit/**'
       - '.github/workflows/web-quality.yml'
   workflow_dispatch:
 
@@ -52,7 +48,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - run: node docs/redesign/r376/copy-lint.mjs --strict
+      - run: node scripts/audit/voice/copy-lint.mjs --strict
 
   browser-checks:
     name: Metadata, numerals, overlap
@@ -80,9 +76,9 @@ jobs:
       - name: Run the three browser checks in parallel
         run: |
           fail=0
-          node docs/redesign/r376/check-meta.mjs http://localhost:4173 > /tmp/meta.log 2>&1 & p1=$!
-          node docs/redesign/r374/census-numbers.mjs http://localhost:4173 > /tmp/census.log 2>&1 & p2=$!
-          node docs/redesign/r369/audit.mjs http://localhost:4173/ > /tmp/audit.log 2>&1 & p3=$!
+          node scripts/audit/web/check-meta.mjs http://localhost:4173 > /tmp/meta.log 2>&1 & p1=$!
+          node scripts/audit/web/census-numbers.mjs http://localhost:4173 > /tmp/census.log 2>&1 & p2=$!
+          node scripts/audit/web/audit.mjs http://localhost:4173/ > /tmp/audit.log 2>&1 & p3=$!
           wait $p1 || { echo "::error::metadata check failed"; fail=1; }
           wait $p2 || { echo "::error::numeral census failed"; fail=1; }
           wait $p3 || { echo "::error::overlap audit failed"; fail=1; }
