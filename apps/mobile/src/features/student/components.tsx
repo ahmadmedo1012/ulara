@@ -630,7 +630,7 @@ export interface NextStep {
   title: string;
   /** Supporting line (lecture ordinal, due label, window, room…). */
   subline: string;
-  /** CTA copy — «متابعة المحاضرة» / «فتح التكليف» / … */
+  /** CTA copy — «متابعة المحاضرة» / «فتح الواجب» / … */
   actionLabel: string;
   /** Route the CTA pushes. */
   href: string;
@@ -688,9 +688,9 @@ export function nextStep(
       kind: "assignment",
       title: soonest.courseCode ? `${soonest.title} (${soonest.courseCode})` : soonest.title,
       subline: `تسليم ${due.text}`,
-      actionLabel: "فتح التكليف",
+      actionLabel: "فتح الواجب",
       href: "/student/assignments",
-      a11y: `التكليف التالي: ${soonest.title}، تسليم ${due.text}`,
+      a11y: `الواجب التالي: ${soonest.title}، تسليم ${due.text}`,
     };
   }
 

@@ -93,6 +93,10 @@ function refValue(ref, theme) {
   if (typeof ref !== 'string' || !ref) fail(`bad ref: ${JSON.stringify(ref)}`);
   if (ref.startsWith('#')) return ref;
   if (ref.startsWith('neutral.')) return data.color.neutral[theme][ref.slice(8)];
+  /* r405 parity fix: the paper family = the world contract poles
+     (world-contract.css --w-surface/-2 + the paper ladder), so the
+     semantic surface seats can point at the contract verbatim. */
+  if (ref.startsWith('paper.')) return data.color.paper[theme][ref.slice(6)];
   if (ref.startsWith('triad.')) {
     const [, fam, part] = ref.split('.');
     return data.color.triad[fam]?.[theme]?.[part];

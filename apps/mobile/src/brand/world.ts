@@ -37,7 +37,9 @@ export const worldLight = {
   paper: "#FBF6EC",
   paper2: "#F4ECDC",
   paper3: "#EBE0CB",
-  surface: "#FFFFFF",
+  /* r405 parity fix: equals the css world contract --w-surface #FFFDF8
+     (was #FFFFFF — the pre-existing drift the web-parity twin caught). */
+  surface: "#FFFDF8",
   surface2: "#FFFCF6",
   ink: "#1E1A3C",
   ink2: "#4B4768",

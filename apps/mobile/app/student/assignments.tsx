@@ -171,7 +171,7 @@ export default function AssignmentsScreen() {
           </View>
         }
         emptyTitle="لا تكاليف بانتظارك"
-        emptyMessage="ستظهر هنا التكليفات المستحقة فور إضافتها من أساتذة مقرّراتك."
+        emptyMessage="ستظهر هنا الواجبات المستحقة فور إضافتها من أساتذة مقرّراتك."
         contentPadding={{ horizontal: 16, top: 12, bottom: 24 }}
         extraData={now}
       />

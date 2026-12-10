@@ -91,13 +91,13 @@
     --c-coral-deep: var(--c-peach-deep);
 
     /* Role tokens — components consume these */
-    --bg: var(--neutral-50);
-    --surface: var(--neutral-0);
-    --surface-1: var(--neutral-0);
-    --surface-2: var(--neutral-100);
-    --surface-3: var(--neutral-150);
+    --bg: var(--paper.2);
+    --surface: var(--paper.0);
+    --surface-1: var(--paper.0);
+    --surface-2: var(--paper.2);
+    --surface-3: var(--paper.3);
     --bg-soft: var(--surface-2);
-    --surface-elevated: var(--neutral-0);
+    --surface-elevated: var(--paper.0);
     --text: #1E1A3C;
     --text-strong: #1E1A3C;
     --text-secondary: #4B4768;
@@ -172,11 +172,11 @@
     --c-coral-deep: var(--c-peach-deep);
 
     /* Role tokens — components consume these */
-    --bg: var(--neutral-50);
-    --surface: var(--neutral-0);
-    --surface-1: var(--neutral-0);
-    --surface-2: var(--neutral-100);
-    --surface-3: var(--neutral-150);
+    --bg: var(--paper.4);
+    --surface: var(--paper.0);
+    --surface-1: var(--paper.0);
+    --surface-2: var(--paper.1);
+    --surface-3: var(--paper.4);
     --bg-soft: var(--surface-2);
     --surface-elevated: var(--surface-2);
     --text: #F5EFE2;

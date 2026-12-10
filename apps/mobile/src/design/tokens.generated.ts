@@ -11,7 +11,7 @@
 export const ds = {
   light: {
     bg: "#FBF6EC",
-    surface: "#FFFFFF",
+    surface: "#FFFDF8",
     surfaceHover: "#F4ECDC",
     overlay: "#FFFFFF",
     text: "#1E1A3C",

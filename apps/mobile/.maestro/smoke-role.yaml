@@ -120,12 +120,25 @@ appId: ly.ulara.app
 # 2 ── the real login (POST /auth/login; the testID fields are grounded
 #      in app/auth/login.tsx — Field testID="login-email", SecretField
 #      testID="login-password")
+# r405 fix (android-smoke forensics, run 00:20:26): the hierarchy showed
+# the email field holding EMAIL+PASSWORD concatenated and «هذا الحقل
+# مطلوب» live — the login-password tap was swallowed by the IME overlay,
+# so inputText typed the password INTO the email field. Sequence hardened:
+# focus → verify focused testID → type, per field, with an assert between.
 - tapOn:
+    id: "login-email"
+- assertVisible:
     id: "login-email"
 - inputText: "${EMAIL}"
 - tapOn:
     id: "login-password"
+- assertVisible:
+    id: "login-password"
 - inputText: "${PASSWORD}"
+- extendedWaitUntil:
+    visible:
+      text: "دخول"
+    timeout: 8000
 # R336 E — submit by tapping the form's OWN sticky primary action
 # («دخول», FormScreen's KeyboardStickyView actionBar) with the keyboard
 # OPEN and settled. Both previous mechanisms are retired with forensics:

@@ -218,6 +218,31 @@ say "expo prebuild -p android --no-install (regenerates android/ from app.config
 (cd "$MOBILE_DIR" && npx expo prebuild -p android --no-install)
 ok "android/ regenerated"
 
+# r405 fix (mobile-capture-r366 build-apk failure): the prebuild template's
+# settings.gradle resolves the foojay-resolver convention plugin from Gradle
+# Plugin Portal ONLY, which 404s in this environment (run 48168640455 log:
+# "Plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version:
+# '1.0.0'] was not found"). Inject google()+mavenCentral() into
+# pluginManagement.repositories so the plugin resolves from the same seats
+# every other dependency uses.
+SETTINGS="$MOBILE_DIR/android/settings.gradle"
+if [ -f "$SETTINGS" ] && ! grep -q "ulara-r405-foojay" "$SETTINGS"; then
+  node - "$SETTINGS" <<'FOOJAY'
+const fs = require("fs");
+const f = process.argv[2];
+let s = fs.readFileSync(f, "utf8");
+if (!s.includes("pluginManagement {")) {
+  s = `/* ulara-r405-foojay: plugin repositories the whole build uses */\npluginManagement {\n  repositories {\n    google()\n    mavenCentral()\n    gradlePluginPortal()\n  }\n}\n` + s;
+} else if (!s.includes("google()")) {
+  s = s.replace("pluginManagement {", "pluginManagement {\n  /* ulara-r405-foojay */\n  repositories {\n    google()\n    mavenCentral()\n    gradlePluginPortal()\n  }\n");
+}
+fs.writeFileSync(f, s);
+FOOJAY
+  ok "settings.gradle: foojay-resolver pluginManagement repositories injected"
+else
+  ok "settings.gradle: already carries the r405 foojay repositories"
+fi
+
 # prebuild rewrites the `android`/`ios` npm scripts to `expo run:*`; restore
 # the repo's committed CNG scripts so `git status` stays clean.
 (cd "$MOBILE_DIR" && npm pkg set scripts.android="expo start --android" scripts.ios="expo start --ios")

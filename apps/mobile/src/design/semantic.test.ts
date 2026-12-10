@@ -38,7 +38,7 @@ describe("semanticColorsFor — light/dark resolution", () => {
   it("surfaces follow the two-surface rule (paper ground / card surface / sunken paper-3)", () => {
     const light = semanticColorsFor("light");
     expect(light.surface).toBe("#FBF6EC"); // --w-paper
-    expect(light.surfaceElevated).toBe("#FFFFFF"); // --w-surface
+    expect(light.surfaceElevated).toBe("#FFFDF8"); // --w-surface (r405 parity: the contract pole, was #FFFFFF)
     expect(light.sunken).toBe("#EBE0CB"); // --w-paper-3
 
     const dark = semanticColorsFor("dark");

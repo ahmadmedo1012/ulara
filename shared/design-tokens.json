@@ -167,13 +167,13 @@
     },
     "semantic": {
       "light": {
-        "bg": "neutral.50",
-        "surface": "neutral.0",
-        "surface1": "neutral.0",
-        "surface2": "neutral.100",
-        "surface3": "neutral.150",
+        "bg": "paper.2",
+        "surface": "paper.0",
+        "surface1": "paper.0",
+        "surface2": "paper.2",
+        "surface3": "paper.3",
         "bgSoft": "surface2",
-        "surfaceElevated": "neutral.0",
+        "surfaceElevated": "paper.0",
         "text": "#1E1A3C",
         "textStrong": "#1E1A3C",
         "textSecondary": "#4B4768",
@@ -215,11 +215,11 @@
         "frameBase": "#252045"
       },
       "dark": {
-        "bg": "neutral.50",
-        "surface": "neutral.0",
-        "surface1": "neutral.0",
-        "surface2": "neutral.100",
-        "surface3": "neutral.150",
+        "bg": "paper.4",
+        "surface": "paper.0",
+        "surface1": "paper.0",
+        "surface2": "paper.1",
+        "surface3": "paper.4",
         "bgSoft": "surface2",
         "surfaceElevated": "surface2",
         "text": "#F5EFE2",
@@ -297,7 +297,24 @@
       "c-coral-ink": "var(--c-peach-ink)",
       "c-coral-deep": "var(--c-peach-deep)"
     },
-    "$doc": "world canon «الورق والحبر والكهرمان» (r401 re-key of the r397 crimson era): warm paper #FBF6EC ground, ink #1E1A3C text, ONE amber signal #F29A1F whose fills always carry ink text, amber-deep #B8680A for glyph/hover AA, royal #2540D9 for links/info only, ok #1F8F5F / danger #C23A3A. Night: #141126 ground with the cream-paper ink #F5EFE2. Source of truth for web + mobile; the runtime web sheets ride world-contract.css + world-aliases.css on top."
+    "$doc": "world canon «الورق والحبر والكهرمان» (r401 re-key of the r397 crimson era): warm paper #FBF6EC ground, ink #1E1A3C text, ONE amber signal #F29A1F whose fills always carry ink text, amber-deep #B8680A for glyph/hover AA, royal #2540D9 for links/info only, ok #1F8F5F / danger #C23A3A. Night: #141126 ground with the cream-paper ink #F5EFE2. Source of truth for web + mobile; the runtime web sheets ride world-contract.css + world-aliases.css on top.",
+    "paper": {
+      "light": {
+        "0": "#FFFDF8",
+        "1": "#FFFCF6",
+        "2": "#FBF6EC",
+        "3": "#F4ECDC",
+        "4": "#EBE0CB"
+      },
+      "dark": {
+        "0": "#1F1A3A",
+        "1": "#262046",
+        "2": "#2C2650",
+        "3": "#3A2A10",
+        "4": "#141126"
+      },
+      "$doc": "world-contract.css poles verbatim (r405 parity fix): --w-surface/-2 and the paper family the contract defines; the semantic surface seats re-point here so the mobile twin equals the css contract (web-parity test)."
+    }
   },
   "spacing": {
     "webRungs": {

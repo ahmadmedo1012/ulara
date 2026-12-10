@@ -395,7 +395,7 @@ export const VISION_CONCEPTS: VisionConcept[] = [
     ],
     steps: [
       { title: "إنشاء الأفاتار", desc: "الطالب يخصّص شخصيته الافتراضية." },
-      { title: "دخول القاعة", desc: "بنقرة من المنصة أو نظارة VR." },
+      { title: "دخول القاعة", desc: "من داخل المنصة أو عبر نظارة VR." },
       { title: "التفاعل", desc: "محاضرة، نقاش، أو تجربة عملية." },
     ],
     useCases: [
