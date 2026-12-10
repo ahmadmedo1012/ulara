@@ -24,3 +24,13 @@ pre-r405-integration tag pushed at ee59d8a3.
 
 ## Session-1 close (main 504696dd, PR #123 merged)
 Live CI verdicts read on the merge head: size-gate SUCCESS · deadcode SUCCESS · web-quality SUCCESS · deploy SUCCESS · Vercel READY. pixel-check FAILURE with 45/48 cells diffing (expected: the four lanes changed every surface — re-pin from the CI artifact next session, list the changed cells here). ci/product-sweep/deploy-smoke still queued at cutoff. Mobile workflows red before this round and not yet fixed (foojay-resolver in build-apk).
+
+## Session 2 (in order)
+- pixel re-pin: 45/48 cells from artifact 16398340138 (e27630ec).
+- chrome audit: footer NOT duplicated — lg-colophon is the legal-pages colophon (last-updated stamp), WorldPublicFooter is the one product footer. The ×2-links claim was pre-merge.
+- naming: 21 sheets styles/r404|r405 → styles/{landing,public,student,shell}; 34 importers rewritten; landing-hero = base+updates pair; gates green (3692be02).
+- contracts: --w/--life byte-identical to pre-r405-integration (md5 both).
+- Lighthouse measured on PROD (mobile, 4x CPU, 3 runs): / perf 0.82 · LCP 2.4s (landing's «1.9s» claim is FALSE on production — recorded) · CLS 0.024 · TBT 510ms; /auth LCP 4.1s; /student/dashboard perf 0.67. Lever identified: entry CSS 113KB gzip blocking (>50% unused on /) + react chunk 280ms scripting. CSS-split surgery = next round. Budgets pinned in lighthouserc (LCP<3000, CLS<0.05, TBT<800).
+
+## Session 2 (continued)
+- S2-7 mobile parity: android-smoke root cause = IME swallowed the login-password tap (password typed INTO email field; forensics step-025) → flow hardened per-field. foojay-resolver fix = pluginManagement injection post-prebuild. Voice parity in app copy. World-parity twin fixed at the REAL seat (brand/world.ts + paper pole in design-tokens + builder resolver) — jest 2299/2299, semantic pin re-pinned. 4add802e pushed. Capture rig dispatched once on main for the foojay verify.
