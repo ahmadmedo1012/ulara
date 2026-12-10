@@ -11,7 +11,7 @@
  *     سفلي + درجٌ بستارة يفتح ويُغلق (نقرة الستارة وEscape مع إعادة
  *     التركيز إلى البرغر).
  *  3. سكة الحاسوب المطموسة/الموسّعة: html[data-sidebar-collapsed]،
- *     عرض 64⇄256، aria-label في المطموس، Ctrl+B، الثبات عبر إعادة
+ *     عرض 78⇄300، aria-label في المطموس، Ctrl+B، الثبات عبر إعادة
  *     التحميل (zustand persist ula-ui).
  *  4. صدق المسار النشط: ‏.nav-item.on واحدة بالضبط بعنوانها في الشريط
  *     والترويسة وdocument.title (nav.ts مصدرًا واحدًا) + استعادة
@@ -74,13 +74,14 @@ async function assertNoHorizontalOverflow(page: Page, label: string): Promise<vo
 }
 
 /* ─── مساعدات القشرة ───────────────────────────────────────────── */
-/* R326 re-pin: the R325 P2.3 app shell moved the sidebar to the
- * r325-shell.css ladder — 264px expanded / 72px rail (was 256/64 in
- * tokens.css; --sidebar-w / --sidebar-w-collapsed now route through
- * --app-sidebar-w / --app-sidebar-rail). The e2e contract tracks the
- * shipped design; the width assertions below follow the new ladder. */
-const SIDEBAR_W_EXPANDED = 264;
-const SIDEBAR_W_COLLAPSED = 72;
+/* r404 re-pin: the r404 app shell re-seats the sidebar ladder at 300px
+ * expanded / 78px rail — app-shell.css `.has-shell` declares
+ * --sidebar-w / --sidebar-w-collapsed directly (300/78), overriding the
+ * R326 --app-sidebar-w / --app-sidebar-rail route of 264/72. The e2e
+ * contract tracks the shipped design; the width assertions below follow
+ * the r404 ladder (measured: expanded 300, collapsed 78). */
+const SIDEBAR_W_EXPANDED = 300;
+const SIDEBAR_W_COLLAPSED = 78;
 
 async function sidebarWidth(page: Page): Promise<number> {
   const box = await page.locator('nav.sidebar').boundingBox();
@@ -232,7 +233,7 @@ for (const { role, home } of STAFF_MATRIX) {
 test.describe('السكّة المطموسة (الحاسوب ≥921)', () => {
   test.use({ e2eRole: 'STUDENT', themeSeed: 'light', viewport: { width: 1440, height: 844 } });
 
-  test('الزر يبدّل data-sidebar-collapsed وعرض 256⇄64 وaria-label وCtrl+B والثبات', async ({ page }) => {
+  test('الزر يبدّل data-sidebar-collapsed وعرض 300⇄78 وaria-label وCtrl+B والثبات', async ({ page }) => {
     await page.goto('/student/dashboard');
     await expect(page.locator('h1.pf-page-title')).toBeVisible();
 
@@ -246,12 +247,12 @@ test.describe('السكّة المطموسة (الحاسوب ≥921)', () => {
     const collapsedAria = await firstItem.getAttribute('aria-label');
     expect(collapsedAria, 'المطموس: aria-label على الروابط').toBeTruthy();
 
-    // الزر يوسّع: تزول السمة ويعود العرض 256 وتُرفع aria-label.
+    // الزر يوسّع: تزول السمة ويعود العرض 300 وتُرفع aria-label.
     // (انتقال المسار الهيكلي المُصرّح به يحرّك المسار — انتظر استقراره.)
     await page.locator('.sidebar-collapse-btn').click();
     expect(await isCollapsed(page)).toBe(false);
     await expect
-      .poll(sidebarWidth.bind(null, page), { timeout: 3000, message: 'السكّة تستقر موسّعة (256px)' })
+      .poll(sidebarWidth.bind(null, page), { timeout: 3000, message: 'السكّة تستقر موسّعة (300px)' })
       .toBe(SIDEBAR_W_EXPANDED);
     await expect(firstItem).not.toHaveAttribute('aria-label');
 
@@ -265,7 +266,7 @@ test.describe('السكّة المطموسة (الحاسوب ≥921)', () => {
     await page.keyboard.press('Control+b');
     expect(await isCollapsed(page)).toBe(true);
     await expect
-      .poll(sidebarWidth.bind(null, page), { timeout: 3000, message: 'السكّة تستقر مطموسة (64px)' })
+      .poll(sidebarWidth.bind(null, page), { timeout: 3000, message: 'السكّة تستقر مطموسة (78px)' })
       .toBe(SIDEBAR_W_COLLAPSED);
     await page.reload();
     await expect(page.locator('h1.pf-page-title')).toBeVisible();
@@ -291,12 +292,12 @@ test.describe('المسار النشط واستعادة التمرير', () => {
     await expect(active).toHaveCount(1);
     await expect(active).toContainText('مقرّراتي الدراسية');
 
-    // r350 (B1 — the one-title law): the topbar no longer repeats the
-    // page title; the h1 is the single visible name and the TAB still
-    // reads nav.ts's label. The topbar block may carry the section
-    // kicker, but it must NOT duplicate the page's h1 text.
+    // r404 W1 (breadcrumb trail): the topbar carries home › group › page
+    // as the quiet LOCATION read — the page name rides the crumb, while
+    // the h1 in the content stays THE single visible title (the crumb is
+    // not a second title). The TAB still reads nav.ts's label.
     await expect(page.locator('h1.pf-page-title')).toContainText('مقرّراتي الدراسية');
-    await expect(page.locator('.topbar-title')).not.toContainText('مقرّراتي الدراسية');
+    await expect(page.locator('.r404-crumb-page')).toContainText('مقرّراتي الدراسية');
     await expect(page).toHaveTitle('مقرّراتي الدراسية · أُلارا');
 
     // 2) الرجوع يستعيد التمرير على صفحة طويلة (مراقب POP المحدود ~1s).

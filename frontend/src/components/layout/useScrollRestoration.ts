@@ -78,7 +78,22 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
     const node = scrollRef.current;
     if (!node) return;
 
+    // r412: navigating away commits the new (often shorter) route DOM
+    // BEFORE the persist effect runs, and the browser clamps scrollTop
+    // down in the same frame — that clamp fires a scroll event and
+    // overwrites previousScrollTop with the clamped value (measured:
+    // the user reached 600, the store persisted 274). A scroll event
+    // whose scrollHeight SHRANK is the browser clamping, not the user;
+    // ignoring it keeps previousScrollTop at the position actually
+    // reached, so the outgoing persist writes the real offset.
+    let lastHeight = node.scrollHeight;
     const onScroll = () => {
+      const h = node.scrollHeight;
+      if (h < lastHeight) {
+        lastHeight = h;
+        return; // container shrank — clamp on route commit, not user scroll
+      }
+      lastHeight = h;
       previousScrollTop.current = node.scrollTop;
     };
 
