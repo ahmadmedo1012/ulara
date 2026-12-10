@@ -5478,6 +5478,8 @@ a.list-row:active {
 }
 .vid-up-tabs button {
   display: inline-flex; align-items: center; gap: var(--sp-2);
+  /* r405 click law: real target floor (was padding-only, could sit under 44px) */
+  min-block-size: 44px;
   padding-block: var(--sp-1-5, var(--sp-2)); padding-inline: var(--sp-4);
   border: 0; border-radius: var(--r-full); background: transparent;
   color: var(--text-muted); font: inherit; font-size: var(--fs-sm); cursor: pointer;
