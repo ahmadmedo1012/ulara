@@ -70,13 +70,16 @@ export default function WorldLanding() {
         <Institutions />
         <Principles />
         <Faq />
+        {/* r405 W1 — the sticky phone CTA lives INSIDE the main landmark
+            (axe: content outside landmarks). Fixed positioning is unaffected
+            by its DOM seat. */}
+        <Link to={ROUTES.authRegister} className="w2-sticky-cta" aria-label="أنشئ حسابك">
+          أنشئ حسابك
+        </Link>
       </main>
       <Suspense fallback={<div className="w2-footer-skeleton" aria-hidden="true" />}>
         <WorldPublicFooter />
       </Suspense>
-      <Link to={ROUTES.authRegister} className="w2-sticky-cta" aria-label="ابدأ — أنشئ حسابك">
-        ابدأ الآن
-      </Link>
     </div>
   );
 }

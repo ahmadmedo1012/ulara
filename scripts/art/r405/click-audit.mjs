@@ -1,169 +1,212 @@
+#!/usr/bin/env node
 /**
- * r405 click-audit — the navigation/click contract probe for the
- * public lane (Agent 2 · ember-public). For each route in scope it
- * enumerates interactive elements in the live DOM and reports:
- *   (a) links/buttons that go nowhere (a without href, href="#", href="javascript:")
- *   (b) visible targets under 44×44 px (hit-test via elementFromPoint)
- *   (c) disabled controls without a reason (no title/aria-describedby/visible hint)
- *   (d) clickable-looking non-interactive elements (cursor:pointer, no role/handler tag)
- *   (e) duplicate visible labels inside one nav/landmark
- *   (f) icon-only controls without an accessible name
+ * r405 click-audit — agent 1's interaction audit for `/` and the
+ * public chrome (ember-landing). Two halves, one report:
  *
- *   scripts/art/r404/serve-and.sh 5173 -- npx tsx scripts/art/r405/click-audit.mjs \
- *     [--routes /auth,/about] [--out ~/ulara-evidence/r405/public/click.json]
+ * SOURCE half (static, my scope): <button> without an onClick, <a>
+ * without href/to — a dead control at birth.
+ *
+ * DOM half (boot guest → `/`): every interactive element gets
+ *   (b) size + hit-test at its centre (targets < 44px or blocked),
+ *   (c) disabled/aria-disabled without an accessible reason,
+ *   (d) clickable-LOOKING non-interactive (cursor:pointer on a div),
+ *   (e) duplicate accessible labels inside ONE nav/menu,
+ *   (f) icon-only controls without an accessible name.
+ *
+ *   npx tsx scripts/art/r405/click-audit.mjs [--json] [--base-url http://localhost:5173]
+ * Writes ~/ulara-evidence/r405/landing/click.json (always).
  */
-import { mkdir, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
 
-import { launch, boot, settle } from './lib.mjs';
-import { SCREENS } from './screens.mjs';
+const here = dirname(fileURLToPath(import.meta.url));
+const repoRoot = resolve(here, '../../..');
+const json = process.argv.includes('--json');
+const baseURLArg = process.argv.indexOf('--base-url');
+const baseURL = baseURLArg >= 0 ? process.argv[baseURLArg + 1] : 'http://localhost:5173';
 
-function arg(name, fallback = undefined) {
-  const i = process.argv.indexOf(`--${name}`);
-  if (i === -1) return fallback;
-  const v = process.argv[i + 1];
-  return v && !v.startsWith('--') ? v : true;
+const SCOPE = [
+  'frontend/src/pages/LandingPage.tsx',
+  'frontend/src/components/landing/world/WorldLanding.tsx',
+  'frontend/src/components/landing/world/WorldPublicHeader.tsx',
+  'frontend/src/components/landing/world/WorldPublicFooter.tsx',
+  'frontend/src/components/landing/world/sections/Hero.tsx',
+  'frontend/src/components/landing/world/sections/ProductWindows.tsx',
+  'frontend/src/components/landing/world/sections/Pillars.tsx',
+  'frontend/src/components/landing/world/sections/Journey.tsx',
+  'frontend/src/components/landing/world/sections/Institutions.tsx',
+  'frontend/src/components/landing/world/sections/Principles.tsx',
+  'frontend/src/components/landing/world/sections/Faq.tsx',
+];
+
+/* ── source half: dead-at-birth controls ─────────────────────────── */
+const stripComments = (src) =>
+  src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ''))
+    .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+
+const sourceDead = [];
+for (const rel of SCOPE) {
+  const clean = stripComments(readFileSync(resolve(repoRoot, rel), 'utf8'));
+  const lines = clean.split('\n');
+  lines.forEach((l, i) => {
+    const ln = i + 1;
+    if (/<button(?![^>]*onClick)[^>]*>/.test(l) && !/type="submit"/.test(l)) {
+      sourceDead.push({ file: rel, line: ln, kind: 'button-without-onclick', text: l.trim().slice(0, 100) });
+    }
+    if (/<a(?![a-zA-Z])(?![^>]*\b(href|to)\b)[^>]*>/.test(l) && !/aria-hidden/.test(l)) {
+      sourceDead.push({ file: rel, line: ln, kind: 'a-without-href', text: l.trim().slice(0, 100) });
+    }
+  });
 }
-const list = (v) => (typeof v === 'string' ? v.split(',').map((s) => s.trim()) : undefined);
 
-const baseURL = arg('base-url', 'http://localhost:5173');
-const routeFilter = list(arg('routes'));
-const outPath = arg('out', process.env.HOME + '/ulara-evidence/r405/public/click.json');
-
-const screens = SCREENS.filter((s) => !s.skip && !['brand-guide', 'plates'].includes(s.id));
-const routes = routeFilter
-  ? screens.filter((s) => routeFilter.some((r) => s.route.startsWith(r) || s.id === r))
-  : screens;
-
-/* The DOM probe — runs inside the page. */
-const PROBE = () => {
-  const results = { a: [], b: [], c: [], d: [], e: [], f: [], totals: {} };
-  const CLICKABLE = 'a, button, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"], input[type="submit"], input[type="button"]';
-  const els = [...document.querySelectorAll(CLICKABLE)];
-  results.totals.interactive = els.length;
-
-  const visible = (el) => {
-    const r = el.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) return false;
-    const st = getComputedStyle(el);
-    if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) < 0.05) return false;
-    return true;
-  };
-  const hitTest = (el) => {
-    const r = el.getBoundingClientRect();
-    if (!visible(el)) return null;
-    const pt = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    if (!pt) return null;
-    return el.contains(pt) || pt.contains(el);
-  };
-  const accName = (el) =>
-    (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').trim();
-
-  for (const el of els) {
-    const tag = el.tagName.toLowerCase();
-    const role = el.getAttribute('role');
-    const label = accName(el).slice(0, 80);
-    const vis = visible(el);
-
-    if (tag === 'a') {
-      const href = el.getAttribute('href');
-      if (!href || href === '#' || href.startsWith('javascript:')) {
-        results.a.push({ label, href, visible: vis });
-      }
-    }
-    if (role === 'button' || role === 'link') {
-      const hasHandler = tag === 'button' || tag === 'a' || el.hasAttribute('onclick') || el.hasAttribute('tabindex');
-      if (!hasHandler) results.a.push({ label, role, visible: vis });
-    }
-    if (vis) {
-      const r = el.getBoundingClientRect();
-      /* hit-area padding is legal (the 44px law counts the box). Count
-         an element as small only when the PAINTED box is under 44 AND
-         the effective target is under 44 too. */
-      const hit = hitTest(el);
-      if ((r.width < 44 || r.height < 44) && hit !== false) {
-        results.b.push({ label: label || `(${el.getAttribute('aria-label') || tag})`, w: Math.round(r.width), h: Math.round(r.height) });
-      }
-      if (!label) results.f.push({ tag, cls: (el.className || '').toString().slice(0, 60) });
-      const disabled = el.disabled || el.getAttribute('aria-disabled') === 'true';
-      if (disabled) {
-        const reason = el.getAttribute('title') || el.getAttribute('aria-describedby')
-          || (el.closest('[aria-describedby]') ? el.closest('[aria-describedby]').getAttribute('aria-describedby') : null)
-          || el.parentElement?.querySelector('.field-hint, .hint, .auth-field-error, [data-disabled-reason]')?.textContent;
-        if (!reason) results.c.push({ tag, label, cls: (el.className || '').toString().slice(0, 60) });
-      }
-    }
-  }
-  /* clickable-looking non-interactive: cursor pointer on div/span/li
-     without a role or tabindex */
-  for (const el of document.querySelectorAll('div, span, li, p')) {
-    if (el.closest(CLICKABLE)) continue;
-    const st = getComputedStyle(el);
-    if (st.cursor === 'pointer' && !el.hasAttribute('role') && el.tabIndex !== 0 && !el.hasAttribute('onclick')) {
-      const txt = (el.textContent || '').trim().slice(0, 60);
-      results.d.push({ tag: el.tagName.toLowerCase(), cls: (el.className || '').toString().slice(0, 60), txt });
-    }
-  }
-  /* duplicate labels inside one nav/landmark */
-  for (const scope of document.querySelectorAll('nav, [role="navigation"], header, footer')) {
-    const seen = new Map();
-    for (const el of scope.querySelectorAll('a, button')) {
-      if (!visible(el)) continue;
-      const label = accName(el).trim();
-      if (!label) continue;
-      const key = `${scope.tagName}:${label}`;
-      if (seen.has(key)) {
-        results.e.push({ scope: scope.tagName.toLowerCase(), label, count: (seen.get(key) || 1) + 1 });
-      } else seen.set(key, 1);
-    }
-  }
-  return results;
-};
+/* ── DOM half ───────────────────────────────────────────────────── */
+const { launch, bootGuest, listenErrors, settle, wake } = await import('./public-lib.mjs');
 
 const browser = await launch();
-const report = [];
+const dom = { small: [], blocked: [], disabledNoReason: [], fakeClickable: [], dupLabels: [], iconOnly: [], interactive: 0 };
 try {
-  const byRole = new Map();
-  for (const s of routes) {
-    const key = s.role ?? null;
-    if (!byRole.has(key)) byRole.set(key, []);
-    byRole.get(key).push(s);
-  }
-  for (const [role, roleRoutes] of byRole) {
-    const { context, page } = await boot(browser, { baseURL, role, theme: 'light' });
-    for (const s of roleRoutes) {
-      try {
-        await page.goto(s.route, { waitUntil: 'load', timeout: 30000 });
-        await settle(page, { extra: 400 });
-        const r = await page.evaluate(PROBE);
-        const counts = {
-          a: r.a.length, b: r.b.length, c: r.c.length,
-          d: r.d.length, e: r.e.length, f: r.f.length,
-        };
-        report.push({ id: s.id, route: s.route, counts, details: r });
-        console.log(
-          `${counts.a + counts.c + counts.f > 0 ? '✗' : '·'} ${s.id.padEnd(22)} a=${counts.a} b=${counts.b} c=${counts.c} d=${counts.d} e=${counts.e} f=${counts.f}`,
-        );
-      } catch (e) {
-        report.push({ id: s.id, route: s.route, error: String(e).slice(0, 200) });
-        console.log(`✗ ${s.id} — ${String(e).slice(0, 120)}`);
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { context, page } = await bootGuest(browser, { baseURL, viewport, theme: 'light' });
+    const errors = listenErrors(page);
+    await page.goto('/', { waitUntil: 'load', timeout: 30000 });
+    await settle(page, { extra: 900 });
+    await wake(page);
+    await page.waitForTimeout(250);
+
+    const r = await page.evaluate(() => {
+      const vw = { w: innerWidth, h: innerHeight };
+      const small = [];
+      const blocked = [];
+      const disabledNoReason = [];
+      const fakeClickable = [];
+      const dupLabels = [];
+      const iconOnly = [];
+      let interactive = 0;
+
+      const labelOf = (el) =>
+        (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+
+      const all = [...document.querySelectorAll('a, button, [role="button"], [role="tab"], [role="link"], [role="switch"], [role="menuitem"], summary')];
+      for (const el of all) {
+        if (el.closest('[aria-hidden="true"]')) continue;
+        interactive += 1;
+        const rect = el.getBoundingClientRect();
+        const inView = rect.bottom > 0 && rect.top < vw.h && rect.width > 0;
+        const label = labelOf(el);
+        const role = el.getAttribute('role') ?? el.tagName.toLowerCase();
+        const at = { label, role, tag: el.tagName.toLowerCase(), cls: (el.className || '').toString().split(' ')[0] ?? '', inView };
+
+        /* (f) icon-only without a name */
+        if (!label && (el.tagName === 'BUTTON' || el.getAttribute('role'))) iconOnly.push(at);
+
+        /* (b) size + hit area — only what is actually on screen now */
+        if (inView) {
+          if (rect.width < 44 || rect.height < 44) {
+            small.push({ ...at, w: Math.round(rect.width), h: Math.round(rect.height) });
+          }
+          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          if (!hit || (hit !== el && !el.contains(hit) && !hit.contains(el))) {
+            blocked.push({ ...at, x: Math.round(rect.left), y: Math.round(rect.top) });
+          }
+        }
+
+        /* (c) disabled without an accessible reason */
+        if (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') {
+          const reason = el.getAttribute('title') || el.getAttribute('aria-describedby');
+          if (!reason) disabledNoReason.push(at);
+        }
       }
+
+      /* (d) clickable-looking non-interactive elements */
+      for (const el of document.querySelectorAll('div, span, li, td, p, h1, h2, h3, h4')) {
+        if (el.closest('[aria-hidden="true"]')) continue;
+        if (el.closest('a, button, summary, [role="button"], [role="tab"], label')) continue; /* the cursor belongs to the interactive ancestor */
+        if (el.querySelector('a, button, [role="button"], [role="tab"]')) continue;
+        const cs = getComputedStyle(el);
+        if (cs.cursor === 'pointer') {
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 8 && rect.height > 8) {
+            fakeClickable.push({ tag: el.tagName.toLowerCase(), cls: (el.className || '').toString().split(' ')[0] ?? '', text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50) });
+          }
+        }
+      }
+
+      /* (e) duplicate labels inside one nav/menu */
+      for (const nav of document.querySelectorAll('nav, [role="menubar"], [role="tablist"], footer')) {
+        const seen = new Map();
+        for (const el of nav.querySelectorAll('a, button')) {
+          if (el.closest('[aria-hidden="true"]')) continue;
+          const label = labelOf(el);
+          if (!label) continue;
+          const key = label;
+          if (seen.has(key)) dupLabels.push({ nav: (nav.getAttribute('aria-label') || nav.tagName.toLowerCase()), label });
+          else seen.set(key, true);
+        }
+      }
+
+      return { small, blocked, disabledNoReason, fakeClickable, dupLabels, iconOnly, interactive };
+    });
+    dom.interactive += r.interactive;
+    for (const k of ['small', 'blocked', 'disabledNoReason', 'fakeClickable', 'dupLabels', 'iconOnly']) {
+      dom[k].push(...r[k].map((x) => ({ ...x, vp: viewport.width })));
     }
+    if (errors.length) dom.consoleErrors = [...(dom.consoleErrors ?? []), ...errors];
     await context.close();
   }
 } finally {
   await browser.close();
 }
 
-await mkdir(path.dirname(outPath), { recursive: true });
-await writeFile(outPath, JSON.stringify({ generatedAt: new Date().toISOString(), report }, null, 2));
-const totals = report.reduce(
-  (acc, r) => ({
-    a: acc.a + (r.counts?.a || 0), b: acc.b + (r.counts?.b || 0), c: acc.c + (r.counts?.c || 0),
-    d: acc.d + (r.counts?.d || 0), e: acc.e + (r.counts?.e || 0), f: acc.f + (r.counts?.f || 0),
-  }),
-  { a: 0, b: 0, c: 0, d: 0, e: 0, f: 0 },
-);
-console.log(`\nTOTALS  a(dead)=${totals.a} b(<44px)=${totals.b} c(disabled-no-reason)=${totals.c} d(fake-clickable)=${totals.d} e(dup-labels)=${totals.e} f(icon-no-name)=${totals.f}`);
-console.log(`Full report → ${outPath}`);
-process.exit(0);
+const report = {
+  generatedAt: new Date().toISOString(),
+  route: '/',
+  sourceDead,
+  dom: {
+    interactiveTotal: dom.interactive,
+    smallTargets: dom.small,
+    blockedTargets: dom.blocked,
+    disabledNoReason: dom.disabledNoReason,
+    fakeClickable: dom.fakeClickable,
+    duplicateLabels: dom.dupLabels,
+    iconOnlyWithoutName: dom.iconOnly,
+    consoleErrors: dom.consoleErrors ?? [],
+  },
+  /* the contract: zero dead-at-birth, zero disabled-without-reason,
+     zero nameless icon controls */
+  verdict: {
+    a: sourceDead.length,
+    c: dom.disabledNoReason.length,
+    f: dom.iconOnly.length,
+    pass: sourceDead.length === 0 && dom.disabledNoReason.length === 0 && dom.iconOnly.length === 0,
+  },
+};
+
+const outDir = resolve(homedir(), 'ulara-evidence/r405/landing');
+mkdirSync(outDir, { recursive: true });
+writeFileSync(resolve(outDir, 'click.json'), JSON.stringify(report, null, 2));
+
+if (json) {
+  console.log(JSON.stringify(report, null, 2));
+} else {
+  const v = report.verdict;
+  console.log(`click-audit — / interactive: ${dom.interactive}`);
+  console.log(`  (a) dead-at-birth      : ${v.a}${v.a ? '  ✗' : '  ✓'}`);
+  for (const d of sourceDead) console.log(`    ${d.file.replace('frontend/src/', '')}:${d.line} ${d.kind}`);
+  console.log(`  (b) targets < 44px     : ${dom.small.length}`);
+  for (const s of dom.small.slice(0, 12)) console.log(`    [${s.vp}] ${s.cls || s.tag} «${s.label}» ${s.w}×${s.h}`);
+  console.log(`      blocked at centre : ${dom.blocked.length}`);
+  for (const s of dom.blocked.slice(0, 8)) console.log(`    [${s.vp}] ${s.cls || s.tag} «${s.label}»`);
+  console.log(`  (c) disabled no reason : ${v.c}${v.c ? '  ✗' : '  ✓'}`);
+  for (const s of dom.disabledNoReason) console.log(`    [${s.vp}] ${s.cls || s.tag} «${s.label}»`);
+  console.log(`  (d) fake clickable    : ${dom.fakeClickable.length}`);
+  for (const s of dom.fakeClickable.slice(0, 10)) console.log(`    [${s.vp}] ${s.cls || s.tag} «${s.text}»`);
+  console.log(`  (e) duplicate labels   : ${dom.dupLabels.length}`);
+  for (const s of dom.dupLabels.slice(0, 10)) console.log(`    [${s.vp}] ${s.nav}: «${s.label}»`);
+  console.log(`  (f) icon-only nameless : ${v.f}${v.f ? '  ✗' : '  ✓'}`);
+  for (const s of dom.iconOnly) console.log(`    [${s.vp}] ${s.cls || s.tag}`);
+  console.log(`  console errors         : ${(dom.consoleErrors ?? []).length}`);
+  console.log(`→ ${outDir}/click.json`);
+}
+process.exitCode = report.verdict.pass ? 0 : 1;

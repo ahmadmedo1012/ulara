@@ -34,7 +34,7 @@ test.describe('r403 W1 — the landing is non-blank and its doors work', () => {
     const title = page.locator('h1.w2-hero-title');
     await expect(title).toHaveAttribute('aria-label', /جامعتك/);
     await expect(page.locator('.w2-header')).toBeVisible();
-    await expect(title).toHaveAttribute('aria-label', /مسار/);
+    await expect(title).toHaveAttribute('aria-label', /حساب/);
 
     const accent = page.locator('.w2-btn--accent').first();
     const quiet = page.locator('.w2-btn--quiet').first();

@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../lib/routes';
 import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
 import { useFocusTrap } from '../../overlays/useFocusTrap';
+import '../../../styles/r405/landing-chrome.css';
 
 export const PUBLIC_SECTIONS = [
   { id: 'product', label: 'المنصّة' },
@@ -28,6 +29,7 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
   const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
   const pendingSectionRef = useRef<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   /* r410 (WCAG 2.4.3): the sheet declares aria-modal="true" but nothing
      contained Tab — keyboard users tabbed behind the 32%-ink scrim to
@@ -41,7 +43,11 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
     overlayKind: 'w2-menu',
   });
 
-  /* one rAF-gated scroll read: progress hairline + scrolled state */
+  /* one rAF-gated scroll read: progress hairline + scrolled state
+     + scroll-spy (r405 W1: «where am I» — the section whose band
+     crosses the 38% line of the viewport is the current one). The
+     section list is re-queried on resize so late-mounted bands
+     (the lazy footer) never leave a stale array. */
   useEffect(() => {
     let raf = 0;
     const read = () => {
@@ -57,6 +63,21 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
          hero has been passed and hides again at the top */
       const root = bar?.closest('.w2-root') ?? bar;
       if (root) (root as HTMLElement).dataset.pastHero = window.scrollY > window.innerHeight * 0.7 ? 'true' : 'false';
+      /* scroll-spy: the band crossing the reading line wins */
+      const line = window.innerHeight * 0.38;
+      let current: string | null = null;
+      for (const s of PUBLIC_SECTIONS) {
+        const el = document.getElementById(s.id);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top <= line && r.bottom > line) {
+          current = s.id;
+          break;
+        }
+      }
+      if (current !== null || window.scrollY > window.innerHeight * 0.5) {
+        setActiveSection((prev) => (prev === current ? prev : current));
+      }
     };
     const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(read); };
     read();
@@ -109,12 +130,17 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
             <i />
           </span>
         )}
-        <Link to={ROUTES.root} className="w2-wordmark" aria-label="أُلارا — الصفحة الرئيسية">
+        <Link to={ROUTES.root} className="w2-wordmark" aria-label="أُلارا. الصفحة الرئيسية">
           أُلارا<i>.</i>
         </Link>
         <nav className="w2-header-nav" aria-label="أقسام الصفحة">
           {PUBLIC_SECTIONS.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className="w2-header-link">
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className="w2-header-link"
+              aria-current={activeSection === s.id ? 'true' : undefined}
+            >
               {s.label}
             </a>
           ))}
@@ -165,6 +191,7 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
                   key={s.id}
                   href={`#${s.id}`}
                   ref={i === 0 ? firstMenuLinkRef : undefined}
+                  aria-current={activeSection === s.id ? 'true' : undefined}
                   onClick={() => {
                     /* the jump must run AFTER the body scroll lock releases
                        (the r309 fragment contract) — the cleanup reads this

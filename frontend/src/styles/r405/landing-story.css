@@ -1,0 +1,172 @@
+/* ════════════════════════════════════════════════════════════════════
+   r405 W2 — the story band's desk and its two-phase scrub
+   (Journey.tsx · ember-landing). OWNED BY the component; imported
+   from it, never from main.tsx. Everything scopes under
+   .w2-journey.r4-story — the r404 sheet stays untouched below.
+
+   The r404 scrub was honest but its REST state was the emptiest
+   place on the page: four ghost chips on a blank card. Now:
+
+   · the clutter is a real DESK — eleven tilted, overlapping notes
+     per chapter (data-m 0..10), each naming a concrete academic
+     friction, fully legible at rest, on two tints of the surface;
+   · the scrub is two-phase through the same single --p:
+       phase 1 (p 0 → .55): the notes STRAIGHTEN (tilt→0) and
+         ALIGN (each drifts to its grid target, scale .78);
+       phase 2 (p .35 → .85): the aligned notes fade as the real
+         product skin RISES (visible from p .2, full at .75);
+   · phones keep the same before → after, un-pinned: the notes as a
+     labelled two-column «قبل أُلارا» strip above the risen skin;
+   · reduced motion / no-JS: the resolved end state (the skin), the
+     notes at rest still render for one frame before... no — they
+     collapse instantly, matching the r404 contract.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · the desk at rest: eleven pinned problem notes ───────────── */
+/* the band's rhythm: every other band reads copy-right/visual-left;
+   the story band FLIPS — the moving stage owns the reading-start side
+   (the eye lands on the scrub, the words follow). */
+.w2-story-pin {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+}
+.w2-story-copy { order: 2; }
+.w2-story-stage-wrap { order: 1; }
+
+.w2-story-stage {
+  block-size: clamp(500px, 58vh, 640px);
+  /* the handoff layer order (r405): the notes sit ABOVE the skin, so
+     the risen product reads UNDER the fading notes — a layered
+     crossfade, never an empty card (r404 had the skin on top, which
+     occluded the notes into a broken mid-state) */
+  --r4-z-clutter: 2;
+  --r4-z-skin: 1;
+}
+.w2-story-clutter {
+  inset: 0;
+}
+.w2-story-clutter-cap {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 14px;
+  z-index: 1;
+  padding: 2px var(--w-s2);
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2, var(--w-amber-soft));
+  color: var(--w2-ink-2, var(--w-ink));
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: calc(1 - var(--f, 0));
+}
+
+/* the notes: one size family, two surface tints, tilted like papers
+   pinned in a hurry; positions are the scatter (inline % of the
+   stage), --ax/--ay are the ALIGN targets (physical px toward the
+   stage's grid). */
+.w2-story-mess {
+  max-inline-size: 176px;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  /* two lines max — a three-line rotated micro-note is noise, not a
+     problem statement */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--w-shape-peach) 12%, var(--w-surface));
+  box-shadow: var(--w-shadow-1);
+  /* s: the straighten+align factor (done by p=.55) · f: the fade
+     factor (holds until p=.4, staggered by --fd, gone by ~.85 — the
+     skin is FULL at p=.5, so the handoff is layered, never empty) */
+  --s: clamp(0, calc(var(--p, 1) / 0.55), 1);
+  --f: clamp(0, calc((var(--p, 1) - 0.4 - var(--fd, 0)) / 0.35), 1);
+  opacity: calc(1 - var(--f));
+  transform:
+    rotate(calc(var(--tilt, 5deg) * (1 - var(--s))))
+    translate(calc(var(--ax, 0px) * var(--s)), calc(var(--ay, 0px) * var(--s)))
+    scale(calc(1 - 0.22 * var(--s)));
+}
+.w2-story-mess:nth-child(odd) {
+  background: var(--w-surface);
+}
+
+/* the scatter (rest) — a corkboard, not a grid: tilts capped at ±4deg
+   (rotation beyond that made the small type shimmer), fades
+   staggered by --fd so the desk dissolves in waves, not all at once */
+.w2-story-mess[data-m='0']  { inset-block-start: 9%;  inset-inline-start: 5%;  --tilt: -4deg; --ax: -190px; --ay: 160px; --fd: 0.12; }
+.w2-story-mess[data-m='1']  { inset-block-start: 5%;  inset-inline-start: 38%; --tilt: 3deg;  --ax: -50px;  --ay: 190px; --fd: 0.04; }
+.w2-story-mess[data-m='2']  { inset-block-start: 12%; inset-inline-start: 66%; --tilt: -3deg; --ax: 150px;  --ay: 150px; --fd: 0.1; }
+.w2-story-mess[data-m='3']  { inset-block-start: 32%; inset-inline-start: 12%; --tilt: 4deg;  --ax: -170px; --ay: 70px;  --fd: 0.06; }
+.w2-story-mess[data-m='4']  { inset-block-start: 27%; inset-inline-start: 44%; --tilt: -4deg; --ax: -30px;  --ay: 80px;  --fd: 0; }
+.w2-story-mess[data-m='5']  { inset-block-start: 36%; inset-inline-start: 71%; --tilt: 3deg;  --ax: 140px;  --ay: 50px;  --fd: 0.14; }
+.w2-story-mess[data-m='6']  { inset-block-start: 60%; inset-inline-start: 7%;  --tilt: -4deg; --ax: -160px; --ay: -50px; --fd: 0.02; }
+.w2-story-mess[data-m='7']  { inset-block-start: 55%; inset-inline-start: 37%; --tilt: 4deg;  --ax: -20px;  --ay: -60px; --fd: 0.08; }
+.w2-story-mess[data-m='8']  { inset-block-start: 62%; inset-inline-start: 68%; --tilt: -3deg; --ax: 130px;  --ay: -70px; --fd: 0.16; }
+.w2-story-mess[data-m='9']  { inset-block-start: 84%; inset-inline-start: 15%; --tilt: 3deg;  --ax: -140px; --ay: -150px; --fd: 0.05; }
+.w2-story-mess[data-m='10'] { inset-block-start: 82%; inset-inline-start: 47%; --tilt: -3deg; --ax: 0px;    --ay: -160px; --fd: 0.11; }
+
+/* ── 2 · the skin rises early (full at p=.5): the handoff layer is
+     the finished product with the last notes fading OVER it — never a
+     half-empty card ──────────────────────────────────────────── */
+.w2-story-skin {
+  opacity: clamp(0, calc((var(--p, 1) - 0.15) / 0.35), 1);
+  transform: translateY(calc(22px * (1 - clamp(0, calc((var(--p, 1) - 0.15) / 0.35), 1))))
+             scale(calc(0.965 + 0.035 * clamp(0, calc((var(--p, 1) - 0.15) / 0.35), 1)));
+}
+
+/* ── 3 · phones: the same before → after, stacked and un-pinned ──── */
+@media (max-width: 960px) {
+  .w2-story-stage {
+    block-size: auto;
+    min-block-size: 0;
+    display: grid;
+  }
+  .w2-story-clutter {
+    position: static;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    padding: var(--w-s4) var(--w-s4) var(--w-s3);
+    border-block-end: 1px dashed var(--w-line);
+  }
+  .w2-story-clutter-cap {
+    position: static;
+    grid-column: 1 / -1;
+    justify-self: start;
+    opacity: 1;
+  }
+  .w2-story-mess {
+    position: static;
+    max-inline-size: none;
+    padding: 7px 10px;
+    font-size: 0.75rem;
+    opacity: 1;
+    transform: none;
+  }
+  .w2-story-skin {
+    opacity: 1;
+    transform: none;
+    min-block-size: 360px;
+  }
+  /* the skin's matching «بعد» caption — the stacked pair reads as
+     one before → after sentence even mid-scroll */
+  .w2-story-skin::before {
+    content: 'بعد أُلارا';
+    display: block;
+    margin-block: calc(-1 * var(--w-s2)) 0 var(--w-s3);
+    padding: 2px var(--w-s2);
+    border-radius: var(--w-r-pill);
+    background: var(--w2-ground-2, var(--w-amber-soft));
+    color: var(--w2-ink-2, var(--w-ink));
+    font-size: 0.75rem;
+    font-weight: 700;
+    inline-size: fit-content;
+  }
+}
+
+/* ── 4 · reduced motion: the resolved end state ──────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .w2-story-mess,
+  .w2-story-clutter-cap { opacity: 0; }
+  .w2-story-skin { opacity: 1; transform: none; }
+}

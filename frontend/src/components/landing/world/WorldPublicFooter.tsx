@@ -13,6 +13,7 @@ import { ROUTES } from '../../../lib/routes';
 import { useThemeStore } from '../../../stores/theme.store';
 import { usePointerLife } from '../../../lib/life/useLife';
 import '../../../styles/r404/public-footer.css';
+import '../../../styles/r405/landing-footer.css';
 
 const MODE_LABEL: Record<'light' | 'dark' | 'system', string> = {
   light: 'النهاري',
@@ -29,9 +30,9 @@ export default function WorldPublicFooter() {
     <footer className="w2-footer r4-footer">
       <div className="w2-footer-cta">
         <div className="w2-footer-cta-copy">
-          <h2 className="w2-footer-title">ابدأ مسارك في أُلارا اليوم</h2>
+          <h2 className="w2-footer-title">ابدأ من حساب واحد.</h2>
           <p className="w2-footer-lede">
-            حساب واحد لكل شيء: المقررات، الجداول، الاختبارات، والنتائج — من أول يوم حتى التخرّج.
+            حساب واحد لكل شيء: المقررات والجداول والاختبارات والنتائج، من أول يوم حتى التخرّج.
           </p>
         </div>
         <div className="w2-footer-cta-actions">
@@ -50,7 +51,7 @@ export default function WorldPublicFooter() {
             أُلارا<i>.</i>
           </Link>
           <p className="w2-footer-note">
-            منصّة أكاديمية متكاملة، عربية أولًا، تعمل لخدمة الجامعات ومؤسسات التعليم العالي.
+            منصّة عربية للجامعات ومؤسسات التعليم العالي.
           </p>
         </div>
         <nav className="w2-footer-col" aria-label="المنصّة">
@@ -87,14 +88,14 @@ export default function WorldPublicFooter() {
       </div>
 
       <div className="w2-footer-fine">
-        <p>© <span dir="ltr">2026</span> أُلارا — جميع الحقوق محفوظة.</p>
+        <p>© <span dir="ltr">2026</span> أُلارا. جميع الحقوق محفوظة.</p>
         <p>البيانات الظاهرة في نُسخ العرض على هذه الصفحة بيانات تجريبية لبيئة العرض.</p>
         <div className="r4-footer-tools">
           <button
             type="button"
             className="r4-footer-theme"
             onClick={cycle}
-            aria-label={`تبديل المظهر — الحالي: ${MODE_LABEL[mode]}`}
+            aria-label={`المظهر: ${MODE_LABEL[mode]} · تبديل`}
           >
             {/* sun / moon / auto glyph follows the mode */}
             <svg viewBox="0 0 20 20" aria-hidden="true">
