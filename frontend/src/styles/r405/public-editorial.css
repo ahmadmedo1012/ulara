@@ -55,7 +55,7 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    min-block-size: 40px;
+    min-block-size: 44px;
     padding-inline: var(--sp-4);
     border-radius: var(--r-lg, 12px);
     color: var(--text-secondary);
@@ -63,8 +63,8 @@
     line-height: var(--lh-snug, 1.45);
     text-decoration: none;
     position: relative;
-    transition: background-color var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease),
-      color var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease);
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
+      color var(--motion-duration-fast) var(--motion-ease-out);
   }
   /* the amber rail marker — a transform, never a layout shift */
   .r405-toc a::before {
@@ -74,7 +74,7 @@
     block-size: 18px;
     border-radius: var(--r-full, 999px);
     background: transparent;
-    transition: background-color var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease);
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
   }
   .r405-toc a:hover {
     background: color-mix(in srgb, var(--surface) 70%, transparent);
@@ -168,8 +168,8 @@
   border-radius: var(--r-xl, 16px);
   box-shadow: var(--shadow-card);
   text-decoration: none;
-  transition: transform var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease),
-    box-shadow var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease);
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-out);
 }
 .w369 .r405-linkrow:hover {
   transform: translateY(-1px);
@@ -409,8 +409,8 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   cursor: pointer;
-  transition: background-color var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease),
-    color var(--motion-duration-fast, 160ms) var(--motion-ease-out, ease);
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
+    color var(--motion-duration-fast) var(--motion-ease-out);
 }
 .w369 .r405-help-chip[data-on] {
   background: color-mix(in srgb, var(--gold) 16%, var(--surface));
@@ -450,8 +450,8 @@
   .w369 .p369-faq details::details-content {
     block-size: 0;
     overflow: clip;
-    transition: block-size var(--motion-duration-medium, 380ms) var(--motion-ease-out, ease),
-      content-visibility var(--motion-duration-medium, 380ms) allow-discrete;
+    transition: block-size var(--motion-duration-medium) var(--motion-ease-out),
+      content-visibility var(--motion-duration-medium) allow-discrete;
     transition-behavior: allow-discrete;
   }
   .w369 .p369-faq details[open]::details-content {

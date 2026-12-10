@@ -114,7 +114,7 @@ export function PrivacyPage() {
       <LegalSectionBar index={6} title="الأطراف الثالثة" id="privacy-third-parties" />
       <LegalCell>
         <p className="lg-p">
-          طرف واحد محتمل فقط: <strong>المساعد الأكاديمي الذكي</strong>. وهو ميزة اختيارية تعمل عبر مزوّد متوافق مع <CodeRun>OpenAI</CodeRun> يحدده المشغّل بالإعداد — ويُوسم المزوّد بصدق في الواجهة
+          طرف واحد محتمل فقط: <strong>المساعد الأكاديمي</strong>. وهو ميزة اختيارية تعمل عبر مزوّد متوافق مع <CodeRun>OpenAI</CodeRun> يحدده المشغّل بالإعداد، ويُوسم المزوّد بصدق في الواجهة
           (<CodeRun>openai</CodeRun> أو <CodeRun>openrouter</CodeRun> أو <CodeRun>groq</CodeRun> حسب المضيف الفعلي).
           عند تعطيل المزوّد تعمل أداة محلية بسيطة داخل الخادم دون إرسال أي بيانات إلى الخارج.
         </p>
@@ -248,8 +248,8 @@ export const STORAGE_LEDGER = [
   { key: 'ula-auth', purpose: 'جلسة الدخول: المستخدم ورمز الوصول القصير وسياق المؤسسة', kind: 'أساسي', purge: 'لا' },
   { key: 'ula-ui', purpose: 'طيّ الشريط الجانبي وآخر اللوحات المفتوحة (4 على الأكثر)', kind: 'تفضيل', purge: 'نعم' },
   { key: 'ula-doc-side-w', purpose: 'عرض اللوحة الجانبية في عارض المستندات', kind: 'تفضيل', purge: 'نعم' },
-  { key: 'ula-academic-links', purpose: 'روابطك الأكاديمية التي تحفظها بنفسك — بياناتك أنت', kind: 'بيانات مستخدم', purge: 'لا: لا تُدمَّر أبدًا' },
-  { key: 'ula-auth::probe', purpose: 'فحص توفر التخزين — يُكتب ويُحذف في اللحظة نفسها', kind: 'عابر', purge: 'ينظّف نفسه' },
+  { key: 'ula-academic-links', purpose: 'روابطك الأكاديمية التي تحفظها بنفسك، بياناتك أنت', kind: 'بيانات مستخدم', purge: 'لا: لا تُدمَّر أبدًا' },
+  { key: 'ula-auth::probe', purpose: 'فحص توفر التخزين، يُكتب ويُحذف في اللحظة نفسها', kind: 'عابر', purge: 'ينظّف نفسه' },
 ] as const;
 
 export function CookiesPage() {
@@ -271,7 +271,7 @@ export function CookiesPage() {
       <LegalCell>
         <p className="lg-p">
           كل التخزين المحلي يبقى على جهازك ولا يُرسل إلى الخادم إلا ما يلزم طلبك نفسه. لا نحمّل أي سكربتات
-          تحليلات أو إعلانات أو تتبّع من أي طرف ثالث — الخطوط نفسها مستضافة داخل المنصّة.
+          تحليلات أو إعلانات أو تتبّع من أي طرف ثالث. الخطوط نفسها مستضافة داخل المنصّة.
         </p>
       </LegalCell>
 
@@ -279,7 +279,7 @@ export function CookiesPage() {
       <LegalCell>
         <div className="lg-table-wrap">
           <table className="lg-table">
-            <caption className="lg-table-caption">مفاتيح التخزين المحلي التي تكتبها المنصّة — كاملة</caption>
+            <caption className="lg-table-caption">مفاتيح التخزين المحلي التي تكتبها المنصّة: القائمة كاملة</caption>
             <thead>
               <tr>
                 <th scope="col">المفتاح</th>
@@ -306,7 +306,7 @@ export function CookiesPage() {
         </div>
         <p className="lg-p">
           «يُحذف عند الرفض» تعني: عند الضغط على «أرفض» في لافتة التخزين تُمسح مفاتيح التفضيلات التي تعيد
-          المنصّة اشتقاقها تلقائيًا — بينما تُترك بياناتك أنت كما هي (التفصيل في القسم 04).
+          المنصّة اشتقاقها تلقائيًا، بينما تُترك بياناتك أنت كما هي (التفصيل في القسم 04).
         </p>
       </LegalCell>
 
@@ -490,16 +490,16 @@ export function DataPage() {
       updated={LEGAL_UPDATED}
       icon="layers"
     >
-      <LegalSectionBar index={1} title="ما الذي نجمعه — النوعان" id="data-types" />
+      <LegalSectionBar index={1} title="ما الذي نجمعه: النوعان" id="data-types" />
       <LegalCell>
         <p className="lg-p">
           <strong>بيانات مبذورة اصطناعية بالكامل:</strong> «مساحة عمل أُلارا التجريبية» بكلياتها ومقرراتها
-          وخططها الدراسية، والمستخدمون التجريبيون وحسابات الاختبار <CodeRun>@test.ly</CodeRun> ونتائجهم —
+          وخططها الدراسية، والمستخدمون التجريبيون وحسابات الاختبار <CodeRun>@test.ly</CodeRun> ونتائجهم؛
           كلها وُلدت من سكربت البذرة لأغراض العرض ولا تمثّل أي شخص أو مؤسسة حقيقية.
         </p>
         <p className="lg-p">
           <strong>بياناتك الحقيقية:</strong> ما تدخله أنت عند التسجيل (بريدك واسمك وملفك الأكاديمي)، وما
-          تكتبه أو ترفعه داخل المنصّة — رسائلك، بحوثك، موادك، إجاباتك.
+          تكتبه أو ترفعه داخل المنصّة: رسائلك، بحوثك، موادك، إجاباتك.
         </p>
       </LegalCell>
 

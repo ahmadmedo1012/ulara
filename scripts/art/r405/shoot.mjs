@@ -24,6 +24,13 @@ const list = (v) => (typeof v === 'string' ? v.split(',').map((s) => s.trim()) :
 const out = path.resolve(arg('out', 'art/r405/before'));
 const idFilter = list(arg('ids'));
 const vpFilter = list(arg('viewports'));
+/* r405 · W6 — extra viewport sizes for the finish atlas:
+ * --vps "360x800,430x932,1920x1080" merges custom sizes into the pass. */
+const extraVps = (list(arg('vps')) ?? []).map((v) => {
+  const [name, w, h] = v.split(':');
+  const [width, height] = name.split('x').map(Number);
+  return { name, width, height };
+});
 const withDark = arg('with-dark') === true;
 const themes = list(arg('themes')) ?? ['light'];
 const baseURL = arg('base-url', 'http://localhost:5173');
@@ -35,7 +42,7 @@ const manifest = [];
 const browser = await launch();
 
 try {
-  for (const vp of VIEWPORTS) {
+  for (const vp of [...VIEWPORTS, ...extraVps]) {
     if (vpFilter && !vpFilter.includes(vp.name)) continue;
     for (const theme of themes) {
       const themeScreens =

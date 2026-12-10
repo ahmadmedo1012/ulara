@@ -104,29 +104,29 @@ function ConstructionPlate(): React.JSX.Element {
 
 const VARIANT_ROWS: ReadonlyArray<readonly [string, React.JSX.Element, string]> = [
   [
-    'lockup — الافتراضي',
+    'lockup: الافتراضي',
     <Logo key="lockup" variant="lockup" size={32} />,
     'alt: <Logo /> · horizontal RTL — mark RIGHT, wordmark LEFT',
   ],
   [
-    'mark — الرمز وحده',
+    'mark: الرمز وحده',
     <Logo key="mark" variant="mark" size={32} />,
     'alt: <Logo variant="mark" /> · sidebar/badge seat',
   ],
   [
-    'wordmark — الكلمة المفرّغة',
+    'wordmark: الكلمة المفرّغة',
     <Logo key="wordmark" variant="wordmark" size={24} />,
     'alt: <Logo variant="wordmark" /> · size = the word ink height',
   ],
   [
-    'stacked — التكوين الرأسي',
+    'stacked: التكوين الرأسي',
     <Logo key="stacked" variant="stacked" size={44} />,
     'alt: <Logo variant="stacked" /> · mark / أُلارا / ULARA',
   ],
 ];
 
 const TONE_ROWS: ReadonlyArray<readonly [string, string, React.JSX.Element]> = [
-  ['auto', 'currentColor للساق والكلمة + var(--mark-star) للنجمة — أي أرضية نظام', <Logo key="t1" variant="lockup" size={28} />],
+  ['auto', 'currentColor للساق والكلمة + var(--mark-star) للنجمة، على أي أرضية نظام', <Logo key="t1" variant="lockup" size={28} />],
   ['ink', 'حبر صريح على ورق/صور فاتحة', <Logo key="t2" variant="lockup" size={28} tone="ink" />],
   ['paper', 'على الأرضيات الداكنة (صف دركي في الصفحة)', <Logo key="t3" variant="lockup" size={28} tone="paper" />],
   ['mono', 'لون واحد (طباعة، ختم، نقش)', <Logo key="t4" variant="mark" size={28} tone="mono" />],
@@ -136,7 +136,7 @@ const SWATCHES: ReadonlyArray<readonly [string, string, string, string]> = [
   ['الورق · paper', 'r323b-chip-paper', MARK_COLORS.paper, 'الأرضية (فاتح) + النسخ الساكنة'],
   ['الحبر · ink', 'r323b-chip-ink', MARK_COLORS.ink, 'الساق والكلمة، يركب currentColor (داكن: #F3F1E9)'],
   ['القرمزي · crimson', 'r323b-chip-sienna', MARK_COLORS.gold, 'النجمة والإشارة الوحيدة، var(--mark-star) (داكن: #EA564F)'],
-  ['الذهبي النقشي · gold', 'r323b-chip-gold-engraved', MARK_COLORS.accentGold, 'درجة الإنجاز النقشية فقط — var(--gold) (داكن: #E0CFA6)'],
+  ['الذهبي النقشي · gold', 'r323b-chip-gold-engraved', MARK_COLORS.accentGold, 'درجة الإنجاز النقشية فقط: var(--gold) (داكن: #E0CFA6)'],
 ];
 
 export default function BrandPage(): React.JSX.Element {
@@ -148,7 +148,7 @@ export default function BrandPage(): React.JSX.Element {
         <h1>نظام العلامة</h1>
         <p className="r323b-mono">R323 · BRAND SYSTEM · /__brand</p>
         <p className="r323b-lead">
-          الشعار: حرف U مفتوح من الأعلى — إناء، كتاب مفتوح، وعاء للمعرفة —
+          الشعار حرف U مفتوح من الأعلى: إناء، كتاب مفتوح، وعاء للمعرفة.
           يُرسم بضربة حبر واحدة سميكة بأطراف round، وتجلس فوق ساقه اليمنى
           نجمة قرمزية واحدة مائلة. الألوان من الرموز: الحبر والقرمزي، ويتبدلان
           وحدهما في الوضع الداكن. المرجع المكتوب:{' '}
@@ -165,7 +165,7 @@ export default function BrandPage(): React.JSX.Element {
         <p className="r323b-lead">
           سطح العلامة العام يعمل بالعقد العالمي المشترك: ورق دافئ وحبر عميق وإشارة
           كهرمانية، أزرار لمسية بالوصفة الموحّدة، وأشكال مسطّحة أصلية من لوحة
-          <span className="r323b-mono" dir="ltr"> --w-shape-*</span> — المعروض حيًّا في
+          <span className="r323b-mono" dir="ltr"> --w-shape-*</span>، معروضة حيًّا في
           {' '}<a href="/__plates">معرض الألواح</a>.
         </p>
         <div className="r323b-world-grid">
@@ -174,7 +174,7 @@ export default function BrandPage(): React.JSX.Element {
               <img src="/brand/lockup.svg" alt="شعار أُلارا الأفقي" loading="lazy" />
               <img src="/brand/lockup-stacked.svg" alt="شعار أُلارا المكدّس" loading="lazy" />
             </div>
-            <figcaption>الشعارات المرخّصة: أفقي ومكدّس — ملفات SVG أصلية في
+            <figcaption>الشعارات المرخّصة: أفقي ومكدّس، ملفات SVG أصلية في
               <span className="r323b-mono" dir="ltr"> public/brand/</span>.</figcaption>
           </figure>
           <figure className="r323b-plate">
@@ -183,7 +183,7 @@ export default function BrandPage(): React.JSX.Element {
               <img src="/brand/icon-512.png" alt="أيقونة التطبيق 512" loading="lazy" />
               <img src="/brand/icon-192-maskable.png" alt="أيقونة قابلة للإخفاء 192" loading="lazy" />
             </div>
-            <figcaption>أيقونات التطبيق والمساحة الآمنة (maskable) — مصادر PNG من نفس الشبكة.</figcaption>
+            <figcaption>أيقونات التطبيق والمساحة الآمنة (maskable): مصادر PNG من نفس الشبكة.</figcaption>
           </figure>
         </div>
         <div className="r323b-world-og">
@@ -197,7 +197,7 @@ export default function BrandPage(): React.JSX.Element {
         <p className="r323b-lead">
           مجموعة صور المشاركة لكل عائلة صفحات (الأصل المشترك
           <span className="r323b-mono" dir="ltr"> /brand/ulara-og.jpg</span> يخدم
-          <span className="r323b-mono" dir="ltr"> index.html</span>) — جميعها رسوم أصلية
+          <span className="r323b-mono" dir="ltr"> index.html</span>)، وهي جميعها رسوم أصلية
           بلغة العالم نفسها.
         </p>
       </section>
@@ -253,7 +253,7 @@ export default function BrandPage(): React.JSX.Element {
         </div>
         <p>
           المقعد `var(--mark-star)` يعيد ضبط نفسه في النسق الداكن (القرمزي
-          المضيء #EA564F) — لا «نسخة داكنة» ثانية من الشعار، ولا خلفية
+          المضيء #EA564F). لا «نسخة داكنة» ثانية من الشعار، ولا خلفية
           ملوّنة تحت الرمز أبدًا.
         </p>
       </section>
@@ -270,7 +270,7 @@ export default function BrandPage(): React.JSX.Element {
             </span>
             <figcaption>
               الإطار المتقطع هو الحد الأدنى: ½ ارتفاع الرمز من كل جهة (هنا
-              8px حول رمز 16px) — لا نص ولا حافة ولا شعرة جدول داخله.
+              8px حول رمز 16px)؛ لا نص ولا حافة ولا شعرة جدول داخله.
             </figcaption>
           </figure>
         </div>
@@ -279,7 +279,7 @@ export default function BrandPage(): React.JSX.Element {
       {/* 5 · min sizes */}
       <section className="r323b-sec" aria-labelledby="r323b-min">
         <h2 id="r323b-min">
-          الحد الأدنى <span className="r323b-mono">· MIN SIZES — MARK 16PX · LOCKUP 88PX</span>
+          الحد الأدنى <span className="r323b-mono">· MIN SIZES · MARK 16PX · LOCKUP 88PX</span>
         </h2>
         <div className="r323b-ladder">
           <figure>
@@ -330,8 +330,8 @@ export default function BrandPage(): React.JSX.Element {
           ))}
         </div>
         <p>
-          لا تدرّجات، لا توهّج، ولا نحاسي — الرمزان المتقاعدان
-          موثّقان في <code>AUDIT.md §2</code> — ولا لون رابع خارج العائلات الخمس
+          لا تدرّجات، لا توهّج، ولا نحاسي؛ الرمزان المتقاعدان
+          موثّقان في <code>AUDIT.md §2</code>، ولا لون رابع خارج العائلات الخمس
           (الورق · الحبر · القرمزي · الذهبي النقشي · الانقسام). البوابة:
           اختبار <code>r323-brand-system.test.ts</code>.
         </p>
@@ -347,10 +347,10 @@ export default function BrandPage(): React.JSX.Element {
             <span className="r323b-mono">DO · افعل</span>
             <ul className="r323b-do">
               <li>ابدأ من الشبكة: شبكة الـ64 وحدة، والمراسي نقاط على الضربة.</li>
-              <li>ضربة واحدة متّصلة بأطراف ووصلات round — بلا ظل.</li>
+              <li>ضربة واحدة متّصلة بأطراف ووصلات round، بلا ظل.</li>
               <li>نجمة قرمزية واحدة فوق الساق اليمنى (50.5,14.5).</li>
               <li>الفراغ الأمان ½ ارتفاع الرمز؛ الحد الأدنى 16px / 88px.</li>
-              <li>currentColor + var(--mark-star) — والداكن يتكيف وحده.</li>
+              <li>currentColor + var(--mark-star)، والداكن يتكيف وحده.</li>
               <li>inline SVG فقط، مع title و data-logo على الجذر.</li>
             </ul>
           </div>
@@ -358,11 +358,11 @@ export default function BrandPage(): React.JSX.Element {
             <span className="r323b-mono">DON'T · لا تفعل</span>
             <ul className="r323b-dont">
               <li>لا تدرّج، لا توهّج، لا ظل، ولا لون خارج عائلات الهوية الخمس.</li>
-              <li>لا وصلات miter — الشعار ضربة واحدة بأطراف round.</li>
+              <li>لا وصلات miter؛ الشعار ضربة واحدة بأطراف round.</li>
               <li>لا تدوير للشعار ولا تغيير نسبه (ميل النجمة جزء من الرسم).</li>
               <li>لا حشو للحرف U ولا نجمة بلون مختلف.</li>
               <li>لا تباعد أحرف على العربية (الكلمة مخطّطة جاهزة، والضمة إلزامية في أُلارا).</li>
-              <li>لا هويات قديمة (StarMark / BrandMark / نجم EdgeTab / لوحة الإقلاع) — قائمة R323-PENDING تبدّل في التكامل.</li>
+              <li>لا هويات قديمة (StarMark / BrandMark / نجم EdgeTab / لوحة الإقلاع)؛ قائمة R323-PENDING تبدّل في التكامل.</li>
             </ul>
           </div>
         </div>
@@ -371,7 +371,7 @@ export default function BrandPage(): React.JSX.Element {
       {/* 8 · animation */}
       <section className="r323b-sec" aria-labelledby="r323b-anim">
         <h2 id="r323b-anim">
-          الرسم المتحرك <span className="r323b-mono">· ANIMATED — STAR LAST</span>
+          الرسم المتحرك <span className="r323b-mono">· ANIMATED · STAR LAST</span>
         </h2>
         <div className="r323b-anim">
           <Logo variant="lockup" size={44} animated />

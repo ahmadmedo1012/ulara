@@ -160,7 +160,7 @@ export function AppDownloadPage() {
           {/* LIFE ROUND: the phone plays the real student flow in HTML/CSS
               (rebuilt, never captured) — see AppFlowDemo. */}
           <section aria-labelledby="app-flow">
-            <LegalSectionBar index={1} title="ماذا يجد الطالب في التطبيق؟" id="app-flow" />
+            <LegalSectionBar index={1} title="ما يجده الطالب في التطبيق" id="app-flow" />
             <LegalCell>
               <div className="w2-flow-host">
                 <AppFlowDemo />
@@ -283,7 +283,7 @@ export function AppDownloadPage() {
           </section>
 
           <section aria-labelledby="app-updates">
-            <LegalSectionBar index={6} title="كيف أحدّث التطبيق؟" id="app-updates" />
+            <LegalSectionBar index={6} title="تحديث التطبيق" id="app-updates" />
             <LegalCell>
               <p className="lg-p">
                 على أندرويد، نزّل النسخة الجديدة من هذه الصفحة وثبّتها فوق نسختك الحالية للاحتفاظ ببياناتك؛

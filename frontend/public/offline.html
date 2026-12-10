@@ -38,15 +38,17 @@
     .mark b { color: var(--amber); font-weight: 700; }
     h1 { font-size: 1.25rem; font-weight: 600; margin: 18px 0 8px; }
     p { font-size: 0.95rem; line-height: 1.9; color: var(--soft); margin: 0 0 22px; }
-    a {
+    /* r405 · W6 — the retry is a real action (reload), so it is a
+       real <button>, never an <a> without a destination. */
+    button {
       display: inline-grid; min-height: 44px; box-sizing: border-box; place-items: center;
-      text-decoration: none; font: inherit; font-weight: 600; font-size: 0.95rem;
+      font: inherit; font-weight: 600; font-size: 0.95rem;
       padding: 10px 22px; background: var(--ink); color: var(--bg);
       border: 1px solid var(--ink); border-radius: 18px; cursor: pointer;
     }
-    a:hover { /* canon fill law: the amber signal fill carries the ink */
+    button:hover { /* canon fill law: the amber signal fill carries the ink */
       background: var(--amber-fill); border-color: var(--amber-fill); color: var(--ink); }
-    a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+    button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 
     /* r389A · Q8 — the last screen wears the graphic system's first light:
        the amber wash, the dot lattice and the mark halo are the standalone
@@ -118,7 +120,7 @@
     <p>انقطعت الشبكة بينك وبين المنصّة. الصفحات التي زرتها للتوّ قد تعمل
        من الذاكرة المؤقتة، أما الجديد فيحتاج اتصالًا. أعد المحاولة بعد
        استعادة الشبكة.</p>
-    <a href="">أعد المحاولة</a>
+    <button type="button" onclick="location.reload()">أعد المحاولة</button>
   </main>
 </body>
 </html>

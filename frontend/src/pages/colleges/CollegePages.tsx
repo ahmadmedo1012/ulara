@@ -987,7 +987,7 @@ export function CollegesLeaderboardPage() {
         /* r351 A2 (Q3): trimmed to the honest scoring source. */
         <EmptyState
           title="لوحة منافسة الكلّيّات فارغة"
-          description="النقاط من نشاط الطلاب المسجّل — أول نشاط هذا الفصل يفتح الترتيب."
+          description="النقاط من نشاط الطلاب المسجّل، وأول نشاط هذا الفصل يفتح الترتيب."
         />
       )}
 
@@ -1056,7 +1056,7 @@ export function CollegesLeaderboardPage() {
                           type="button"
                           className="leaderboard-sort"
                           onClick={() => toggleSort(m.key)}
-                          aria-label={`ترتيب حسب ${m.label}${active ? (sort.dir === -1 ? ' — تنازليّ' : ' — تصاعديّ') : ''}`}
+                          aria-label={`ترتيب حسب ${m.label}${active ? (sort.dir === -1 ? '، تنازليّ' : '، تصاعديّ') : ''}`}
                         >
                           <span className="leaderboard-th">
                             <Icon icon={m.icon} size={16} />

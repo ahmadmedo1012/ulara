@@ -217,6 +217,9 @@
 }
 
 .cs-search-glyph { display: inline-flex; color: var(--text-muted); }
+/* the demo pill marks the search state — it is not a control, so it
+   must not borrow the .pill pointer cursor (r405 W6 click-audit d=0). */
+.cs-search .pill { cursor: default; }
 
 .cs-search-text {
   font-size: var(--fs-sm);

@@ -137,7 +137,10 @@ vi.mock('../../src/hooks/useInstitutions', () => ({
   }),
 }));
 
-import RegisterPage, { passwordStrengthTier, registerPasswordSchema } from '../../src/pages/RegisterPage';
+import RegisterPage, { registerPasswordSchema } from '../../src/pages/RegisterPage';
+/* r405 · W3 moved the tier heuristic to pages/auth/password-strength —
+ * the pin follows the module's new seat (same function, same boundaries). */
+import { passwordStrengthTier } from '../../src/pages/auth/password-strength';
 import { isCommonPassword } from '../../src/lib/commonPasswords';
 
 const PW_LABEL = 'كلمة المرور (12 حرفًا على الأقل)';
