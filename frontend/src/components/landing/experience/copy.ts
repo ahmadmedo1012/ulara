@@ -79,7 +79,7 @@ export const ROLE_CHOICES: ReadonlyArray<{
 
 export const EXPERIENCE_COPY = {
   act0: {
-    audioPrompt: 'تشغيل الصوت؟',
+    audioPrompt: 'تشغيل الصوت',
     audioYes: 'نعم',
     audioNo: 'لا',
     skip: 'تخطّي',

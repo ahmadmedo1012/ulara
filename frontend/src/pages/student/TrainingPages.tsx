@@ -835,7 +835,7 @@ export function AchievementsPage() {
           <KpiBand
             items={[
               {
-                label: 'مجموع النقاط',
+                label: 'مجموع نقاط الإتقان',
                 value: me.points,
                 delta: `المستوى ${me.level.level} · ${TIER_LABEL[me.level.tier]}`,
               },
@@ -986,12 +986,12 @@ export function AchievementsPage() {
               /* R319 (c3-S2): the hatched EmptyCell (same copy + action). */
               <EmptyCell
                 label="لا يوجد ترتيب بعد"
-                note="اكسب النقاط بإكمال الدروس والمسارات. يظهر ترتيبك فور تسجيل أول نقطة."
+                note="اكسب نقاط الإتقان بإكمال الدروس والمسارات. يظهر ترتيبك فور تسجيل أول نقطة."
                 action={<Link to="/training" className="btn primary sm">ابدأ من التطوير الذاتي</Link>}
               />
             ) : (
               <>
-              <ol className="leaderboard-list" id="ach-leaderboard-list" aria-label="ترتيب الطلاب بالنقاط">
+              <ol className="leaderboard-list" id="ach-leaderboard-list" aria-label="ترتيب الطلاب بنقاط الإتقان">
                 {lbVisible.map((r, i) => (
                   <li
                     key={r.userId}

@@ -311,7 +311,9 @@ describe('ExamTakerPage resume (D5)', () => {
     // 6A6-finding-1: the begin copy tells the real autosave contract —
     // choices save on pick, text saves on leaving the field, and the
     // exam auto-submits when the clock runs out.
-    expect(screen.getByText(/تُسجَّل إجابات الاختيار فور اختيارها، والإجابات النصية عند مغادرة الحقل/)).toBeTruthy();
+    /* r405 voice pass: the note is one sentence (the 140 law split it
+       inside a single string); the pin reads the merged line. */
+    expect(screen.getByText(/تُسجَّل إجابات الاختيار فور اختيارها، والنصية عند مغادرة الحقل/)).toBeTruthy();
     expect(screen.getByText(/ويُسلَّم الاختبار تلقائياً عند انتهاء الوقت/)).toBeTruthy();
     expect(screen.queryByText(/الأسئلة تُسجَّل تلقائياً عند تغيير الإجابة/)).toBeNull();
   });

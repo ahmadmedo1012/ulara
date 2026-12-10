@@ -55,7 +55,7 @@ export const BEAT_ART: readonly BeatArt[] = [
   { index: 2, mode: 'desk-chaos', archetype: 'desk', tone: 'split', figure: 'student', pose: 'upright', ghost: 'أوراق', band: 'none', layout: 'wide' },
   { index: 3, mode: 'paper-mountain', archetype: 'desk', tone: 'ink', figure: 'professor', pose: 'bowed', ghost: 'جبل', band: 'none', layout: 'wide' },
   { index: 4, mode: 'date-block', archetype: 'desk', tone: 'crimson', figure: 'student', pose: 'upright', ghost: 'موعد', band: 'none', layout: 'wide' },
-  { index: 5, mode: 'lamp-scan', archetype: 'desk', tone: 'ink', figure: 'professor', pose: 'lean', ghost: 'مَن؟', band: 'none', layout: 'wide' },
+  { index: 5, mode: 'lamp-scan', archetype: 'desk', tone: 'ink', figure: 'professor', pose: 'lean', ghost: 'مَن', band: 'none', layout: 'wide' },
   { index: 6, mode: 'night-window', archetype: 'desk', tone: 'ink', figure: 'student', pose: 'weary', ghost: 'ليلة', band: 'none', layout: 'wide' },
   { index: 7, mode: 'field-mantra', archetype: 'field', tone: 'crimson', figure: 'none', pose: 'upright', ghost: 'ثلاث جمل', band: 'none', layout: 'wide' },
   // ── Act II · اختيار الخيط ───────────────────────────────────────────

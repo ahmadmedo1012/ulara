@@ -161,7 +161,7 @@ export function FeedbackWidget() {
                   onChange={(e) => setNote(e.target.value)}
                   rows={5}
                   maxLength={2000}
-                  placeholder="ماذا حدث؟ وماذا توقّعت؟"
+                  placeholder="صف ما حدث وما توقّته"
                 />
               </label>
 

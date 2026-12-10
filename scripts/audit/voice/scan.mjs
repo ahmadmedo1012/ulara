@@ -91,20 +91,39 @@ for (const scope of scopes) {
   for (const f of uniq) {
     const rel = path.relative(FE, f);
     const src = await readFile(f, 'utf8');
-    const strings = extractStrings(src);
+    const strings = extractStrings(src).flatMap((t) => t.split('\n')).map((t) => t.trim()).filter((t) => t.length >= 2 && /[\u0600-\u06FF]/.test(t));
     if (!strings.length) continue;
     const per = { file: rel, strings: 0, banned: [], dash: [], questions: [], exclam: [], long: [], review: [], glossary: [] };
     for (const t of strings) {
+      /* copy only: majority-Arabic, no JSX/code tokens — a backtick template
+         full of JSX/TS code is not visible copy (the r405 merge lesson). */
+      const arabic = (t.match(/[\u0600-\u06FF]/g) ?? []).length;
+      const looksCode = /\b(function|return|=>|<\w|\${|className|onClick|\bimport\b|\bexport\b)/.test(t);
+      if (arabic < t.length * 0.4 || looksCode) continue;
       per.strings++; totals.strings++;
       for (const b of BANNED) if (t.includes(b)) { per.banned.push({ term: b, str: t.slice(0, 90) }); totals.banned.push({ file: rel, term: b, str: t.slice(0, 90) }); }
       for (const r of REVIEW) {
         if (t.includes(r) && !AI_OK.test(t)) { per.review.push({ term: r, str: t.slice(0, 90) }); totals.review.push({ file: rel, term: r, str: t.slice(0, 90) }); }
       }
-      for (const g of GLOSSARY_FLIP) if (t.includes(g.banned)) { per.glossary.push({ use: g.banned, want: g.canon, str: t.slice(0, 70) }); totals.glossary.push({ file: rel, use: g.banned, want: g.canon, str: t.slice(0, 70) }); }
+      /* training lessons (الدرس) are their own concept — not course
+         lectures; the glossary flip skips the training surface. */
+      const trainingFile = /TrainingPages|training/.test(rel);
+      for (const g of GLOSSARY_FLIP) if (!trainingFile && t.includes(g.banned)) { per.glossary.push({ use: g.banned, want: g.canon, str: t.slice(0, 70) }); totals.glossary.push({ file: rel, use: g.banned, want: g.canon, str: t.slice(0, 70) }); }
       if (t.includes('—')) { per.dash.push(t.slice(0, 60)); totals.withDash++; }
-      if (/؟\s*$/.test(t) && t.length < QUESTION_MAX) { per.questions.push(t.slice(0, 90)); totals.questions.push({ file: rel, str: t.slice(0, 90) }); }
-      if (t.includes('!')) { per.exclam.push(t.slice(0, 60)); totals.exclam.push({ file: rel, str: t.slice(0, 60) }); }
-      if (t.trim().length > MAX_CHUNK) { per.long.push({ len: t.trim().length, str: t.slice(0, 90) }); totals.long.push({ file: rel, len: t.trim().length, str: t.slice(0, 90) }); }
+      if (/؟\s*$/.test(t) && t.length < QUESTION_MAX) {
+        const faqFile = /Faq\.tsx|r369\/index/.test(rel);
+        const isFaqSeat = faqFile || /faq|question|accordion|details/i.test(src.slice(Math.max(0, src.indexOf(t) - 200), src.indexOf(t) + 200));
+        if (isFaqSeat) { per.review.push({ term: 'faq-question', str: t.slice(0, 90) }); totals.review.push({ file: rel, term: 'faq-question', str: t.slice(0, 90) }); }
+        else { per.questions.push(t.slice(0, 90)); totals.questions.push({ file: rel, str: t.slice(0, 90) }); }
+      }
+      /* the ! law measures visible copy — JS assertions/operators inside
+         ${...} are code, not prose. */
+      const visibleForBang = t.replace(/\$\{[^}]*\}/g, '');
+      if (visibleForBang.includes('!')) { per.exclam.push(visibleForBang.slice(0, 60)); totals.exclam.push({ file: rel, str: visibleForBang.slice(0, 60) }); }
+      /* the 140 law measures what the READER sees — interpolations render
+         short numbers; strip ${...} before judging the chunk. */
+      const visible = t.replace(/\$\{[^}]*\}/g, '').trim();
+      if (visible.length > MAX_CHUNK) { per.long.push({ len: visible.length, str: visible.slice(0, 90) }); totals.long.push({ file: rel, len: visible.length, str: visible.slice(0, 90) }); }
     }
     if (per.banned.length || per.dash.length || per.questions.length || per.exclam.length || per.long.length || per.review.length || per.glossary.length) perFile.push(per);
   }

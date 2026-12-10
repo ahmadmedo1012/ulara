@@ -42,7 +42,7 @@ type ForgotInputs = z.infer<typeof forgotSchema>;
  * after-submit state (the generic API message alone would imply a mail
  * that never leaves; the platform says what it is). */
 const MAIL_NOT_CONFIGURED_NOTE =
-  'إرسال البريد الفعلي غير مُهيّأ بعد [يُستكمل قبل الإطلاق]. حتى تهيئته، حسابات @test.ly التجريبية تستلم رابط الاستعادة هنا مباشرةً، وللحسابات الأخرى استخدم قناة التواصل في صفحة «اتصل بنا».';
+  'إرسال البريد الفعلي غير مُهيّأ بعد [يُستكمل قبل الإطلاق]. حتى تهيئته: حسابات @test.ly تستلم رابط الاستعادة مباشرةً، وغيرها عبر «اتصل بنا».';
 
 /** Generic refusal ONLY for failures the server never answered (network). */
 const GENERIC_REQUEST_ERROR =

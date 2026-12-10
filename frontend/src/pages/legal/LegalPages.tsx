@@ -49,7 +49,8 @@ export function PrivacyPage() {
   return (
     <LegalSheet
       title="سياسة الخصوصية"
-      lede="هذه الصفحة تصف ما تجمعه أُلارا فعلًا، مكتوبة من سلوك المنصّة كما هو في النظام اليوم، بلا مبالغة وبلا وعود. ما لا نعرفه بعد نكتبه بوضوح: [يُستكمل قبل الإطلاق]."
+      lede="هذه الصفحة تصف ما تجمعه أُلارا فعلًا، مكتوبة من سلوك المنصّة كما هو اليوم.
+بلا مبالغة وبلا وعود؛ وما لا نعرفه بعد نكتبه بوضوح: [يُستكمل قبل الإطلاق]."
       updated={LEGAL_UPDATED}
       icon="shield"
     >
@@ -285,7 +286,7 @@ export function CookiesPage() {
                 <th scope="col">المفتاح</th>
                 <th scope="col">الغرض</th>
                 <th scope="col">الصنف</th>
-                <th scope="col">يُحذف عند الرفض؟</th>
+                <th scope="col">الحذف عند الرفض</th>
               </tr>
             </thead>
             <tbody>
@@ -298,7 +299,7 @@ export function CookiesPage() {
                   <td className="lg-table-key" dir="ltr" data-label="المفتاح">{row.key}</td>
                   <td data-label="الغرض">{row.purpose}</td>
                   <td data-label="الصنف">{row.kind}</td>
-                  <td data-label="يُحذف عند الرفض؟">{row.purge}</td>
+                  <td data-label="الحذف عند الرفض">{row.purge}</td>
                 </tr>
               ))}
             </tbody>

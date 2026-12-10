@@ -895,7 +895,7 @@ interface LeaderboardData {
 }
 
 const METRICS = [
-  { key: 'totalXp' as const, label: 'إجمالي نقاط الخبرة', icon: Award, format: (n: number) => formatNum(n) },
+  { key: 'totalXp' as const, label: 'إجمالي نقاط الإتقان', icon: Award, format: (n: number) => formatNum(n) },
   { key: 'avgGpa' as const, label: 'المعدّل العام', icon: BarChart3, format: (n: number) => formatNum(n, { maximumFractionDigits: 2 }) /* r197 §7: no forced trailing zero */ },
   { key: 'publishedPapers' as const, label: 'الأبحاث المنشورة', icon: Microscope, format: (n: number) => formatNum(n) },
   { key: 'examAttempts' as const, label: 'محاولات الاختبارات', icon: ClipboardCheck, format: (n: number) => formatNum(n) },
@@ -987,7 +987,7 @@ export function CollegesLeaderboardPage() {
         /* r351 A2 (Q3): trimmed to the honest scoring source. */
         <EmptyState
           title="لوحة منافسة الكلّيّات فارغة"
-          description="النقاط من نشاط الطلاب المسجّل، وأول نشاط هذا الفصل يفتح الترتيب."
+          description="نقاط الإتقان من نشاط الطلاب المسجّل، وأول نشاط هذا الفصل يفتح الترتيب."
         />
       )}
 

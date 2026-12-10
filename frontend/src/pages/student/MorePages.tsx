@@ -196,7 +196,7 @@ export function GamificationPage() {
             label: 'نقاط الإنجاز',
             value: xp ?? 0,
             empty: xp === null,
-            delta: dash.isError ? 'تعذّر تحميل النقاط' : undefined,
+            delta: dash.isError ? 'تعذّر تحميل نقاط الإتقان' : undefined,
             deltaTone: dash.isError ? 'danger' : undefined,
           },
           {
@@ -236,13 +236,13 @@ export function GamificationPage() {
       {(dash.isError || training.isError) && (
         <div className="flex items-center gap-2 flex-wrap text-xs text-muted">
           <span>
-            تعذّر تحميل {dash.isError ? 'النقاط' : ''}
+            تعذّر تحميل {dash.isError ? 'نقاط الإتقان' : ''}
             {dash.isError && training.isError ? ' و' : ''}
             {training.isError ? 'المستوى' : ''} — بيانات القسمين أعلاه قد تكون ناقصة.
           </span>
           {dash.isError && (
             <button type="button" className="btn ghost sm" onClick={() => dash.refetch()}>
-              إعادة تحميل النقاط
+              إعادة تحميل نقاط الإتقان
             </button>
           )}
           {training.isError && (
@@ -1402,7 +1402,7 @@ export function ResultsPage() {
                       <Link
                         to={`/student/courses/${p.offeringId}`}
                         className="btn ghost sm"
-                        title="الرجوع إلى سياق المقرّر حيث يظهر هذا التكليف"
+                        title="الرجوع إلى سياق المقرّر حيث يظهر هذا الواجب"
                       >
                         <Icon icon={ArrowLeft} size={16} />
                         المقرّر
@@ -1517,7 +1517,7 @@ export function ResultsPage() {
                       <Link
                         to={`/student/courses/${a.offeringId}`}
                         className="btn ghost sm"
-                        title="الرجوع إلى سياق المقرّر حيث يظهر هذا التكليف"
+                        title="الرجوع إلى سياق المقرّر حيث يظهر هذا الواجب"
                       >
                         <Icon icon={ArrowLeft} size={16} />
                         المقرّر

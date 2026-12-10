@@ -32,7 +32,7 @@ const PROBLEMS = [
   },
   {
     problem: 'تقارير متفرقة دون ربط',
-    solution: 'لوحة الجودة والعمادة اللحظية',
+    solution: 'لوحة الجودة والعمادة المباشرة',
     role: 'quality / dean',
     icon: 'quality',
   },
@@ -148,7 +148,7 @@ const TRACKS = [
   {
     id: 'quality',
     title: 'الجودة والعمادة',
-    body: 'المؤشّرات والبرامج والاعتماد في لوحة لحظية واحدة.',
+    body: 'المؤشّرات والبرامج والاعتماد في لوحة مباشرة واحدة.',
     icon: 'quality',
     tone: 'yellow',
   },

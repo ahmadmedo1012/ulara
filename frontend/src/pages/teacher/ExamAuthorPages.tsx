@@ -475,7 +475,7 @@ export function validateQuestionDraft(d: QuestionDraftState): QuestionDraftError
   }
   const pts = Number(d.points);
   if (d.points.trim() === '' || !Number.isInteger(pts) || pts < 1 || pts > 20) {
-    errors.points = 'النقاط عدد صحيح بين 1 و 20.';
+    errors.points = 'درجات السؤال عدد صحيح بين 1 و 20.';
   }
   const tags = normalizeTags(d.tagsRaw);
   if (tags.length > 8) errors.tags = 'الحد 8 وسوم.';
@@ -1373,7 +1373,7 @@ function CreateQuestionModal({ onClose }: { onClose: () => void }) {
             )}
 
             <div className="flex gap-3 flex-wrap">
-              <Field label="النقاط" htmlFor="newq-points" error={errors.points}>
+              <Field label="درجات السؤال" htmlFor="newq-points" error={errors.points}>
                 <Input
                   id="newq-points"
                   type="number"
@@ -1773,7 +1773,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
                   onChange={(e) => patch({ durationMin: e.target.value })}
                 />
               </Field>
-              <Field label="درجة النجاح (%)" htmlFor="tpl-pass" error={errors.passingScore} hint="نسبة من مجموع النقاط">
+              <Field label="درجة النجاح (%)" htmlFor="tpl-pass" error={errors.passingScore} hint="نسبة من مجموع الدرجات">
                 <Input
                   id="tpl-pass"
                   type="number"
@@ -2237,7 +2237,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
             empty: template.questions.length === 0,
           },
           {
-            label: 'مجموع النقاط',
+            label: 'مجموع الدرجات',
             value: totalPoints,
             empty: totalPoints === 0,
           },
@@ -2259,7 +2259,7 @@ function TemplateDetailBody({ template }: { template: ExamTemplateDetail }) {
             title="أسئلة القالب"
             aside={(
               <span className="sg-label">
-                {countAr(template.questions.length, ['سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالاً'])} · مجموع النقاط {countAr(totalPoints, ['نقطة واحدة', 'نقطتان', 'نقاط', 'نقطة'])}
+                {countAr(template.questions.length, ['سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالاً'])} · مجموع الدرجات {countAr(totalPoints, ['درجة واحدة', 'درجتان', 'درجات', 'درجة'])}
               </span>
             )}
           >
@@ -2563,7 +2563,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
                   onChange={(e) => patch({ durationMin: e.target.value })}
                 />
               </Field>
-              <Field label="درجة النجاح (%)" htmlFor="edit-tpl-pass" error={errors.passingScore} hint="نسبة من مجموع النقاط">
+              <Field label="درجة النجاح (%)" htmlFor="edit-tpl-pass" error={errors.passingScore} hint="نسبة من مجموع الدرجات">
                 <Input
                   id="edit-tpl-pass"
                   type="number"

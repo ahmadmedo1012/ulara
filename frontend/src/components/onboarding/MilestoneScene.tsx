@@ -63,8 +63,8 @@ import { readMotionDurationMs } from '../overlays/useDelayedUnmount';
 const HEADLINE_BY_ID: Record<string, string> = {
   // تهانينا — the formal register (15-j P2-12: مبروك is colloquial);
   // مادة → مقرّر per D17-1.
-  'first-assignment-complete': 'تهانينا على أوّل واجب!',
-  'first-course-complete': 'تهانينا على إتمام أوّل مقرّر!',
+  'first-assignment-complete': 'تمّ إنجاز أوّل واجب.',
+  'first-course-complete': 'تمّ إنجاز أوّل مقرّر.',
 };
 
 const BODY_BY_ID: Record<string, string> = {
@@ -76,7 +76,7 @@ function describe(id: string): { headline: string; body: string } {
   if (id.startsWith('exam-window-opens:')) {
     return {
       headline: 'فُتحت نافذة اختبارك',
-      body: 'بالتوفيق! حان وقت عرض ما تعلّمته بثقة.',
+      body: 'حان وقت عرض ما تعلّمته بثقة.',
     };
   }
   return {

@@ -639,7 +639,7 @@ export default function LibraryPage() {
         title="المكتبة الإلكترونية"
         description={
           /* 22-c (A3 P3-10): honest scope — no «آلاف الكتب» overclaim. */
-          'كتب المكتبة الأكاديمية وبحوث طلاب الجامعة المنشورة، متاحة للاستعارة الفورية والاطّلاع المرجعي.'
+          'كتب المكتبة الأكاديمية وبحوث طلاب الجامعة المنشورة، متاحة للاستعارة في نفس اليوم والاطّلاع المرجعي.'
         }
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6):
