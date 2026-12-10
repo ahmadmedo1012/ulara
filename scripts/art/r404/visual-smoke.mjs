@@ -109,6 +109,15 @@ for (const s of screens) {
         const r = el.getBoundingClientRect();
         if (r.width < 8 || r.height < 8) return null;
         if (r.bottom < 0 || r.top > vw.h || r.right < 0 || r.left > vw.w) return null;
+        /* r405 (ember-student, cross-scope fix): a partially-visible
+           element whose CENTER sits below the fold cannot be hit-tested
+           by elementFromPoint (the point is off-screen) — it read
+           "blocked" although scrolling brings it fully into reach.
+           Only elements whose test point is inside the viewport are
+           candidates. */
+        const cy = r.top + r.height / 2;
+        const cx = r.left + r.width / 2;
+        if (cy < 0 || cy > vw.h || cx < 0 || cx > vw.w) return null;
         return r;
       };
       const test = (el) => {

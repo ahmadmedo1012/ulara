@@ -840,11 +840,11 @@ a.content-inner .sg-kpi:hover,
   gap: var(--w-s3);
   flex-wrap: wrap;
 }
-.content-inner .pf-filterbar .pill { min-block-size: 40px; padding-inline: var(--w-s4); font-size: var(--w-fs-caption); font-weight: 600; }
-/* the touch floor at phone widths (the product sweep's P1: this compact
-   desktop chip pinned 40px and out-specified components.css's
-   coarse-pointer 44 even on real phones — the width guard reaches both
-   the sweep's fine-pointer 390 emulation AND the coarse hand). */
+/* r405 (ember-student · the click law): the compact 40px desktop chip
+   retired — the touch floor is pointer-independent (44px both axes,
+   every control this scope renders). The phone band keeps its own
+   token read; nothing else changes. */
+.content-inner .pf-filterbar .pill { min-block-size: var(--w-touch); padding-inline: var(--w-s4); font-size: var(--w-fs-caption); font-weight: 600; }
 @media (max-width: 767px) {
   .content-inner .pf-filterbar .pill { min-block-size: var(--w-touch); }
 }

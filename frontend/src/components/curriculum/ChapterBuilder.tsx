@@ -168,7 +168,7 @@ function ChapterFormModal({
             </p>
           )}
 
-          <MutationError error={error} fallback="تعذَّر حفظ الفصل — تحقّق من البيانات وحاول مرة أخرى." />
+          <MutationError error={error} fallback="تعذَّر حفظ الفصل. تحقّق من البيانات وحاول مرة أخرى." />
 
           <ModalActions
             pending={pending}
@@ -222,7 +222,7 @@ export function ChapterList({
       await reorder.mutateAsync({ lectureId: lecture.id, ids: next.map((c) => c.id) });
     } catch (error) {
       toast.error(
-        apiErrorMessage(error, 'تعذَّر تحديث ترتيب الفصول — حاول مرة أخرى.'),
+        apiErrorMessage(error, 'تعذَّر تحديث ترتيب الفصول. حاول مرة أخرى.'),
         { title: 'تعذّر إعادة الترتيب' },
       );
     } finally {
@@ -238,7 +238,7 @@ export function ChapterList({
       // Close the dialog on failure so the error is never trapped behind
       // the overlay — the toast (z-index above the modal) reports it and
       // the inline list banner below persists the context (audit 11-f P1-2).
-      toast.error(apiErrorMessage(error, 'تعذَّر حذف الفصل — حاول مرة أخرى.'), {
+      toast.error(apiErrorMessage(error, 'تعذَّر حذف الفصل. حاول مرة أخرى.'), {
         title: 'تعذّر حذف الفصل',
       });
     } finally {
@@ -329,7 +329,7 @@ export function ChapterList({
 
       {del.isError && (
         <div className="auth-error" role="alert">
-          {apiErrorMessage(del.error, 'تعذَّر حذف الفصل — حاول مرة أخرى.')}
+          {apiErrorMessage(del.error, 'تعذَّر حذف الفصل. حاول مرة أخرى.')}
         </div>
       )}
 

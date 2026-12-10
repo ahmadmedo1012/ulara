@@ -1,0 +1,20 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA r405 — the student family's touch floor (ember-student · W5/W6).
+   Scope: EVERY student-surface page header (`.r319s-page` is the
+   student/exam/community family's own root wrapper — this sheet never
+   reaches another lane's surface). Imported by the page modules whose
+   PageHeader `actions` slot renders the CTA pairs.
+
+   1 · The header CTA seats floor at 44px at every pointer. The r290
+       belts floor `.btn.sm` on coarse pointers and ≤640px widths only;
+       on fine-pointer desktops the compact register measured 43.5px
+       on subpixel layouts (the same class of miss ai.css already
+       floored for the conversation actions) — the audit caught the
+       gamification/skills pairs at 158×43.5 and 90×43.5. The r405
+       click law is pointer-independent: the hit box clears 44×44
+       everywhere; min-* only grows it, so the visual rhythm keeps
+       its compact padding inside the larger box.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* 1 · The header action seats (see header). */
+.r319s-page .pf-page-actions .btn { min-block-size: 44px; }

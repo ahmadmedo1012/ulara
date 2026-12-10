@@ -25,6 +25,10 @@ interface AiSidebarProps {
   confirmDeleteId: string | null;
   busy: boolean;
   suggestions: readonly string[];
+  /* r405 W6 — false while the canvas carries the welcome deck (the
+   * greeting-only state): the starters get ONE seat, the in-canvas
+   * deck; this card returns with the first real exchange. */
+  showSuggestions?: boolean;
   onOpen: (id: string) => void;
   onNew: () => void;
   onAskDelete: (id: string | null) => void;
@@ -43,6 +47,7 @@ export function AiSidebar({
   confirmDeleteId,
   busy,
   suggestions,
+  showSuggestions = true,
   onOpen,
   onNew,
   onAskDelete,
@@ -161,23 +166,27 @@ export function AiSidebar({
         )}
       </Card>
 
-      <h2 className="ai-side-label">أسئلة مقترحة</h2>
-      <Card>
-        <div className="flex-col gap-2">
-          {suggestions.map((q) => (
-            <button
-              key={q}
-              type="button"
-              onClick={() => onSuggestion(q)}
-              className="list-row"
-              disabled={busy}
-            >
-              <Icon icon={Sparkles} size={16} />
-              <span className="list-row-body text-sm ai-suggestion-text">{q}</span>
-            </button>
-          ))}
-        </div>
-      </Card>
+      {showSuggestions && (
+        <>
+          <h2 className="ai-side-label">أسئلة مقترحة</h2>
+          <Card>
+            <div className="flex-col gap-2">
+              {suggestions.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => onSuggestion(q)}
+                  className="list-row"
+                  disabled={busy}
+                >
+                  <Icon icon={Sparkles} size={16} />
+                  <span className="list-row-body text-sm ai-suggestion-text">{q}</span>
+                </button>
+              ))}
+            </div>
+          </Card>
+        </>
+      )}
     </div>
   );
 }

@@ -27,6 +27,8 @@ import '../../styles/student/ds-supplemental.css';
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
 
+/* r405 — the family's header CTA touch floor (pointer-independent). */
+import '../../styles/r405/student-touchfloor.css';
 const TYPE_LABELS: Record<string, string> = {
   FULL_TIME: 'دوام كامل',
   PART_TIME: 'دوام جزئي',
@@ -104,7 +106,7 @@ function JobActions({ job, applied }: { job: Job; applied: boolean }) {
       </button>
       {apply.isError && (
         <p className="job-apply-error" role="alert">
-          {apiErrorMessage(apply.error, 'تعذّر إرسال طلب التقديم — حاول مرة أخرى.')}
+          {apiErrorMessage(apply.error, 'تعذّر إرسال طلب التقديم. حاول مرة أخرى.')}
         </p>
       )}
     </span>
@@ -295,7 +297,7 @@ export default function JobsPage() {
               <SheetEmpty
                 code="NO-MATCH"
                 title="لا توجد فرص ضمن هذا النوع"
-                desc="اختر نوعاً آخر من الأزرار أعلاه — كل الفرص المفتوحة تظهر تحت «الكل»."
+                desc="اختر نوعاً آخر من الأزرار أعلاه. كل الفرص المفتوحة تظهر تحت «الكل»."
                 art={<EmptyResultsPlate />}
               />
             ) : (

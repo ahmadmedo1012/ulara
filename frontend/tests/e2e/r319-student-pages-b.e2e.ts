@@ -67,12 +67,18 @@ async function expectSheetContract(page: import('@playwright/test').Page) {
 test.describe('student pages B — §B2 sheet grammar (chromium · light)', () => {
   test.use({ themeSeed: 'light' });
 
-  test('/student/profile — indexed sheet sections, غير مرتبط chips, scale-radius cards', async ({ page }) => {
+  test('/student/profile — sheet sections (r405: the numbered indexes retired), غير مرتبط chips, scale-radius cards', async ({ page }) => {
     await page.goto('/student/profile');
     await expect(page.locator('h1.pf-page-title')).toBeVisible({ timeout: 20000 });
     /* The default academic tab shows its bar; the account-level password
-     * block below the tabs closes the sheet with the second bar. */
-    await expectSheetSections(page, [['01', 'المعلومات الأكاديمية'], ['04', 'تغيير كلمة المرور']]);
+     * block below the tabs closes the sheet with the second bar. r405 —
+     * the numbered [nn] indexes retired (the tabs own the facet order);
+     * the heads carry the titles alone. */
+    const profileHeads = page.locator('section.sg-section > header.sg-head');
+    await expect(profileHeads.locator('h2.sg-title'))
+      .toHaveText(['المعلومات الأكاديمية', 'تغيير كلمة المرور']);
+    await expect(profileHeads.locator('.sg-index[aria-hidden="true"]')).toHaveCount(0);
+    await expect(profileHeads.first()).toHaveCSS('border-bottom-style', 'none');
 
     /* The links tab — the §B2 indicator contract: the three unlinked
      * accounts ride the mono chip register + the bar's linked/total
@@ -141,10 +147,12 @@ test.describe('student pages B — §B2 sheet grammar (chromium · light)', () =
      * its mono meta carry the section alone. */
     expect(bars[0]!.index).toBe('');
 
-    /* The bar's mono meta — the honest total (02) + the UNREAD 1
-     * summary chip (the same register the rows ride). */
+    /* The bar's mono meta — r405: the padded `02` register retired for
+     * the academic voice; the honest total reads as countAr («رسالتان»,
+     * visible and accessible in one text) + the UNREAD 1 summary chip
+     * (the same register the rows ride). */
     const meta = page.locator('.r319s-bar-meta');
-    await expect(meta.locator('.r319s-count')).toHaveText('02');
+    await expect(meta.locator('.r319s-count')).toHaveText('رسالتان');
     await expect(meta.locator('.r319s-chip')).toHaveText('غير مقروءة 1');
 
     /* The unread incoming row carries its §B2 mono chip; the sent row
@@ -216,8 +224,13 @@ test.describe('student pages B — §B2 sheet grammar (chromium · light)', () =
      * labels own the sections instead. */
     await expect(page.locator('.r319s-bar')).toHaveCount(0, { timeout: 15000 });
     const labels = page.locator('.ai-side-label, .ai-gaps-head .ai-side-label');
-    await expect(labels).toHaveCount(3, { timeout: 15000 });
-    expect(await labels.allTextContents()).toEqual(['فجواتك', 'محادثاتك', 'أسئلة مقترحة']);
+    /* r405 W6 — the landing opens greeting-only, so the canvas carries
+     * the welcome deck and the sidebar's «أسئلة مقترحة» card rests (one
+     * seat per state — the same starters may not own two seats). The
+     * quiet-label contract itself is unchanged. */
+    await expect(labels).toHaveCount(2, { timeout: 15000 });
+    expect(await labels.allTextContents()).toEqual(['فجواتك', 'محادثاتك']);
+    await expect(page.locator('.r405-ai-welcome-card')).toHaveCount(3, { timeout: 15000 });
     /* The gaps strip still renders its measured cards (top-3). */
     await expect(page.locator('.ai-gap-card')).toHaveCount(2, { timeout: 15000 });
 
@@ -246,8 +259,11 @@ test.describe('student pages B — §B2 sheet grammar (chromium · light)', () =
      * 11:00) — today-first rotation: الأحد (TODAY chip, 01 slot) then
      * الثلاثاء (01 slot). */
     const heads = await expectSheetSections(page, [['00', 'الأحد'], ['02', 'الثلاثاء']]);
+    /* r405: the day counts speak in the academic voice — the padded `01`
+     * register retired for countAr («حصة واحدة»), visible and
+     * accessible in one text. */
     const counts = await heads.locator('.r319s-count').allTextContents();
-    expect(counts).toEqual(['01', '01']);
+    expect(counts).toEqual(['حصة واحدة', 'حصة واحدة']);
 
     // Today's marker — the §B2 mono chip register.
     await expect(page.locator('.r319s-chip', { hasText: 'اليوم' })).toHaveCount(1);

@@ -31,6 +31,8 @@ import '../../styles/student/ds-supplemental.css';
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
 
+/* r405 — the family's header CTA touch floor (pointer-independent). */
+import '../../styles/r405/student-touchfloor.css';
 interface LabExperiment {
   title: string;
   description: string;
@@ -158,7 +160,7 @@ export default function LabsPage() {
             eyebrow="طلاب الجامعة"
             title="المعامل الافتراضية"
             description={
-              'تجارب علمية تفاعلية بدون الحاجة لمعدات حقيقية — شغّل التجربة خطوة بخطوة وراقب النتائج في طرفية المحاكاة.'
+              'تجارب علمية تفاعلية بدون الحاجة لمعدات حقيقية. شغّل التجربة خطوة بخطوة وراقب النتائج في طرفية المحاكاة.'
             }
             /* R342-08 — the header CTA pair (the D11/D8 measured
                seat; the phone band hides the topbar «اسأل AI» ≤920,
@@ -240,7 +242,7 @@ export default function LabsPage() {
              <SheetEmpty
                code="NO-LABS"
                title="لا معامل متاحة"
-               desc="لم تُسجّل معامل في دليل المنصّة بعد — ستظهر هنا فور إضافتها."
+               desc="لم تُسجّل معامل في دليل المنصّة بعد. ستظهر هنا فور إضافتها."
              />
            ) : (
             <div className="grid-3">
@@ -276,6 +278,8 @@ export default function LabsPage() {
                         style={{ marginTop: 'var(--sp-3)' }}
                         onClick={() => setActiveLab(l)}
                         disabled={!hasExperiment}
+                        aria-disabled={!hasExperiment || undefined}
+                        title={!hasExperiment ? 'لم تُضف تجارب هذا المعمل بعد' : undefined}
                       >
                         <Icon icon={Play} size={16} />
                         {hasExperiment ? 'ابدأ تجربة' : 'قريباً'}

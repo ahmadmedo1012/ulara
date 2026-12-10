@@ -1,196 +1,206 @@
 #!/usr/bin/env node
 /**
- * r405 voice-scan — the AI-voice detector for the SYSTEM scope
- * (Agent 4 · ember-system). Static scan of .tsx/.ts files in the
- * scope's file set for:
- *   - banned filler phrases (Part 3 list)
- *   - em-dash «—» density in visible Arabic strings (headings/buttons
- *     are flagged at ANY occurrence; body copy is the ≤5% budget)
- *   - headings/labels ending in «؟» (rhetorical questions)
- *   - exclamation marks in Arabic strings
- *   - Arabic strings > 140 chars (one-idea law)
+ * r405 voice-scan — the AI-sound detector for ONE scope's visible copy.
  *
- * Writes ~/ulara-evidence/r405/system/voice.json + prints a summary.
+ * Scans the scope's .tsx/.ts files for visible Arabic strings and reports:
+ *   · banned filler phrases (the r405 voice law, Part 3)
+ *   · em-dash «—» density per file and across the scope (target ≤ 5 % of
+ *     text nodes; allowed only for ranges/attributions/placeholders)
+ *   · headings/labels/buttons/tabs/toasts that END with «؟» (rhetorical
+ *     questions) or carry «!»
+ *   · visible strings > 140 characters (labels should be short)
+ *   · game vocabulary (inherits the r376 law)
  *
- *   node scripts/art/r405/voice-scan.mjs [--paths a.tsx,b.tsx] [--json]
- *         [--min-dash 5] [--list-files]
+ *   node scripts/art/r405/voice-scan.mjs --scope student [--json] [--strict]
  *
- * By default it scans the SYSTEM scope file set (the agent-4 lane:
- * layout, primitives, patterns, overlays, feedback, messages, charts,
- * account, paper, motion, admin, owner, institutional, teacher, campus
- * components + the back-office pages + lib/{nav,roleHome,routes,search,
- * toast} + App.tsx + SettingsPage/DesignPage/LifeLabPage).
+ * Writes ~/ulara-evidence/r405/<scope>/voice.json and prints a compact
+ * table. --strict exits 1 on any banned phrase; default exits 0 (report
+ * only). Em-dash ratio > 5 % is ALWAYS a failure line in the summary.
  */
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import path from 'node:path';
-import { glob } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, relative, resolve, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
 
-const FRONTEND = path.resolve(import.meta.dirname, '../../../frontend/src');
-const FE = (p) => path.join(FRONTEND, p);
+const here = dirname(fileURLToPath(import.meta.url));
+const repoRoot = resolve(here, '../../../');
+const srcRoot = join(repoRoot, 'frontend/src');
+const argv = process.argv.slice(2);
+const scopeArg = argv.find((a) => a.startsWith('--scope='))?.slice(8)
+  ?? argv[argv.indexOf('--scope') + 1] ?? 'student';
+const json = argv.includes('--json');
+const strict = argv.includes('--strict');
 
-/* ── the scope file set (agent-4 lane) ─────────────────────────── */
-const SCOPE_DIRS = [
-  'components/layout', 'components/primitives', 'components/patterns',
-  'components/overlays', 'components/feedback', 'components/messages',
-  'components/charts', 'components/account', 'components/paper',
-  'components/motion', 'components/admin', 'components/owner',
-  'components/institutional', 'components/teacher', 'components/campus',
-];
-const SCOPE_FILES = [
-  'lib/nav.ts', 'lib/roleHome.ts', 'lib/routes.ts', 'lib/search.ts',
-  'lib/toast.ts', 'lib/roleLabels.ts', 'lib/ownerLabels.ts',
-  'App.tsx', 'pages/SettingsPage.tsx', 'pages/DesignPage.tsx',
-  'pages/LifeLabPage.tsx',
-];
-const SCOPE_PAGES = ['pages/teacher', 'pages/admin', 'pages/quality', 'pages/owner', 'pages/institutional'];
-
-function walk(dir, acc) {
-  if (!existsSync(dir)) return acc;
-  for (const e of readdirSync(dir)) {
-    const p = path.join(dir, e);
-    const st = statSync(p);
-    if (st.isDirectory()) walk(p, acc);
-    else if (/\.(tsx|ts)$/.test(e) && !/\.test\./.test(e)) acc.push(p);
-  }
-  return acc;
-}
-function collect() {
-  const files = [];
-  for (const d of [...SCOPE_DIRS, ...SCOPE_PAGES]) files.push(...walk(FE(d), []));
-  for (const f of SCOPE_FILES) if (existsSync(FE(f))) files.push(FE(f));
-  return files;
-}
-
-/* ── the banned list (Part 3, applied to Arabic strings) ──────────
-   Short stems that collide with real words (سلس → تسلسلي serial,
-   ذكيّة → الذكية AI) are matched as whole words only via word
-   boundaries; Arabic joins particles onto words so the boundary
-   class includes the common clitics. */
-const WORD = (s) => new RegExp(`(^|[\\s\\u060C،؛:«()\\[\\n\"'${'`'}])${s}($|[\\s\\u060C،؛:.»()\\[\\n"'!؟])`);
-const BANNED = [
-  'في مكان واحد', 'بنقرة واحدة', 'بلمسة واحدة', 'تجربة سلسة', 'تجربة متكاملة',
-  'بسلاسة', 'بكل سهولة', 'كل ما تحتاجه', 'كل ماتحتاجه', 'رحلتك', 'رحلة التعلّم',
-  'رحلة التعلم', 'عالم متكامل', 'منظومة متكاملة', 'نظام متكامل', 'نمكّنك',
-  'يمكّنك', 'نساعدك على', 'نساعدك في', 'ليس فقط', 'مبتكر', 'ثورة', 'رائد',
-  'الأفضل', 'ارتقِ', 'اكتشف', 'استكشف', 'انطلق', 'ذكيّة', 'سلس', 'شامل',
-  'متكامل',
-];
-/* «ذكي/الذكية» kept only for the literal AI assistant — flagged as
-   REVIEW items, not hard bans: الذكي المساعد / المساعد الذكي are
-   allowed (the AI assistant), other uses need a rewrite. */
-const AI_OK = /(مساعد\s*ذكي|الذكي المساعد|الذكاء الاصطناعي|الذكاء الأكاديمي)/;
-
-const args = process.argv.slice(2);
-const flag = (n) => args.includes(`--${n}`);
-const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
-const MIN_DASH = parseFloat(opt('min-dash', '5'));
-const OUT = path.join(process.env.HOME || '/home/z', 'ulara-evidence/r405/system/voice.json');
-
-/* Extract string literals from a source file. Handles '…' "…" `…` and
-   JSX text nodes minimally: we scan template/quote runs of ≥2 Arabic
-   chars. Comments are excluded (// and /* *\/ lines) to avoid counting
-   code comments as copy. */
-function extractStrings(src) {
-  // strip comments first (rough but effective for copy scanning)
-  const noComments = src
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
-  const out = [];
-  const re = /(['"`])((?:\\.|(?!\1)[^\\])*)\1/gs;
-  let m;
-  while ((m = re.exec(noComments))) {
-    const s = m[2];
-    if (/[\u0600-\u06FF]/.test(s) && s.trim().length >= 2) out.push(s);
-  }
-  return out;
-}
-
-const AR = /[\u0600-\u06FF]/;
-const results = [];
-const files = opt('paths') ? opt('paths').split(',').map((p) => path.resolve(p)) : collect();
-
-let totals = { strings: 0, withDash: 0, banned: 0, questions: 0, exclam: 0, long: 0, aiReview: 0 };
-
-for (const file of files) {
-  const src = await readFile(file, 'utf8');
-  const rel = path.relative(FRONTEND, file);
-  const strs = extractStrings(src);
-  const per = { file: rel, strings: 0, banned: [], dash: [], questions: [], exclam: [], long: [], aiReview: [] };
-  for (const s of strs) {
-    const t = s.trim();
-    if (!AR.test(t) || t.length < 2) continue;
-    per.strings++;
-    totals.strings++;
-    const dashCount = (t.match(/—/g) || []).length;
-    if (dashCount > 0) { per.dash.push(t.slice(0, 120)); totals.withDash++; }
-    for (const b of BANNED) {
-      const hit = b.length <= 5 ? WORD(b).test(` ${t} `) : t.includes(b);
-      if (hit) {
-        per.banned.push({ phrase: b, str: t.slice(0, 120) });
-        totals.banned++;
-      }
-    }
-    if (/(مساعد|الذكية|الذكي)\s/.test(` ${t} `) && !AI_OK.test(t)) {
-      per.aiReview.push(t.slice(0, 120)); totals.aiReview++;
-    }
-    if (/؟\s*$/.test(t) && t.length < 80) { per.questions.push(t.slice(0, 120)); totals.questions++; }
-    /* exclamation marks: '!' inside ${…} runs is TS code (non-null
-       assertions, ternaries) — not copy. Multi-line template literals
-       are truncated by the quote-regex; only flag strings where the
-       '!' sits in ARABIC-prose context (adjacent Arabic word chars or
-       followed by Arabic). A lone '!' mid-latin (JS operator context)
-       is skipped. */
-    const noTpl = t.replace(/\$\{[^}]*\}/g, '…');
-    if (/[\u0600-\u06FF]\s*!|!\s*[\u0600-\u06FF]/.test(noTpl) || /!/.test(noTpl.replace(/[A-Za-z$_][\w$.]*/g, ''))) {
-      per.exclam.push(t.slice(0, 120)); totals.exclam++;
-    }
-    if (noTpl.trim().length > 140) { per.long.push({ len: t.length, str: t.slice(0, 120) }); totals.long++; }
-    /* Em-dash in a HEADING/BUTTON/LABEL context (short string, no
-       sentence ender) is a hard flag; body copy counts toward the
-       ≤5% budget. Template ${…} runs are replaced so their length
-       does not distort the 140-char law either. */
-  }
-  if (per.strings > 0) results.push(per);
-}
-
-const dashPct = totals.strings ? +((totals.withDash / totals.strings) * 100).toFixed(1) : 0;
-const summary = {
-  scope: 'system',
-  files: results.length,
-  strings: totals.strings,
-  emDash: { count: totals.withDash, pct: dashPct, budget: MIN_DASH },
-  bannedPhrases: totals.banned,
-  aiReview: totals.aiReview,
-  questionHeadings: totals.questions,
-  exclamations: totals.exclam,
-  over140: totals.long,
-  verdict: {
-    emDashOk: dashPct <= MIN_DASH,
-    bannedOk: totals.banned === 0,
-  },
+/* ── the scope → the file roots it owns (r405 Part 8, agent 3) ──── */
+const SCOPES = {
+  student: [
+    'pages/student',
+    'pages/exams',
+    'pages/community',
+    'pages/DocumentViewerPage.tsx',
+    'components/student',
+    'components/player',
+    'components/pdf',
+    'components/gamification',
+    'components/community',
+    'components/curriculum',
+    'components/ai',
+  ],
 };
 
-await mkdir(path.dirname(OUT), { recursive: true });
-await writeFile(OUT, JSON.stringify({ summary, perFile: results.filter((r) => r.banned.length || r.dash.length || r.questions.length || r.exclam.length || r.long.length || r.aiReview.length) }, null, 2));
+/* ── the law (r405 Part 3) ─────────────────────────────────────── */
+const BANNED = [
+  'في مكان واحد',
+  'بنقرة واحدة', 'بلمسة واحدة', 'بنقرة', 'بلمسة',
+  'تجربة سلسة', 'تجربة متكاملة', 'تجربة سلسة وممتعة',
+  'بسلاسة', 'بكل سهولة', 'بسهولة',
+  'كل ما تحتاجه', 'كل ما تحتاج إليه',
+  'رحلتك', 'رحلة التعلّم', 'رحلة التعلم', 'رحلتك التعليمية',
+  'عالم متكامل', 'منظومة متكاملة', 'نظام متكامل',
+  'مبتكر', 'ثورة', 'رائد', 'الأفضل', 'قوة',
+  'ارتقِ', 'اكتشف', 'استكشف', 'انطلق',
+  'نمكّنك', 'يمكّنك', 'نساعدك على',
+  'ليس فقط', 'بل أيضاً', 'بل أيضًا',
+  /* game vocabulary (the r376 law rides along) */
+  'مكافأة', 'مكافآت', 'شعلة', 'رانك', 'وسام', 'سلسلة أيام',
+];
+/* «ذكي/الذكية» is allowed ONLY for the literal AI assistant; the
+   regex anchors on Arabic letter boundaries so «التذكيرات» never
+   false-positives on its «ذكي» substring. */
+const SMART_WORDS = ['ذكي', 'الذكية', 'الذكاء الاصطناعي'];
+const SMART_RE = /(?<![\u0621-\u065F])(?:ذكي|الذكية)(?![\u0621-\u065F])/;
+const AI_FILES = ['AiAssistantPage', 'components/ai/', 'aiReplyFormat', 'DashboardPage', 'LectureAuthoring', 'ResearchPage'];
 
-if (flag('list-files')) console.log(results.map((r) => r.file).join('\n'));
-if (flag('json')) { console.log(JSON.stringify(summary, null, 2)); }
-else {
-  console.log(`── r405 voice-scan · system scope ──`);
-  console.log(`files: ${results.length}  strings: ${totals.strings}`);
-  console.log(`em-dash: ${totals.withDash} (${dashPct}% of strings, budget ≤${MIN_DASH}%) ${dashPct <= MIN_DASH ? 'OK' : 'FAIL'}`);
-  console.log(`banned phrases: ${totals.banned} ${totals.banned === 0 ? 'OK' : 'FAIL'}`);
-  console.log(`AI-voice review («ذكي/سلس/شامل» outside the AI assistant): ${totals.aiReview}`);
-  console.log(`«؟» headings: ${totals.questions} · exclamation marks: ${totals.exclam} · >140ch: ${totals.long}`);
-  console.log(`report: ${OUT}`);
-  if (!flag('quiet')) {
-    const top = results.filter((r) => r.banned.length).slice(0, 12);
-    for (const r of top) {
-      console.log(`  ✗ ${r.file}`);
-      for (const b of r.banned.slice(0, 4)) console.log(`     «${b.phrase}» in: ${b.str.slice(0, 90)}`);
+const EXCLUDE = [
+  /\/__tests__\//, /\.test\./, /\.spec\./, /\/tests\//,
+  /\/fixtures\//, /type[A-Z]\.ts$/, /types\.ts$/,
+];
+
+/* a "visible string" heuristic: single-line quoted runs carrying Arabic */
+const STRING_RE = /(['"`])((?:\\.|(?!\1)[^\n])*?)\1/g;
+const AR_RUN = /[\u0600-\u06FF]/;
+
+function isCodeish(s) {
+  /* classNames, ids, keys, enum values, hex, URLs: not visible copy */
+  if (/^[a-z0-9\-_.:/\\ ]+$/i.test(s) && !AR_RUN.test(s)) return true;
+  if (/^(aria-|data-|var\(--|@|[.#/]|[a-z]+[-_])[a-z0-9-]*$/i.test(s) && !AR_RUN.test(s)) return true;
+  return false;
+}
+
+function* walk(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    const st = statSync(p);
+    if (st.isDirectory()) {
+      if (name === 'node_modules' || name.startsWith('.')) continue;
+      yield* walk(p);
+    } else if (/\.(tsx|ts)$/.test(name)) {
+      yield p;
     }
   }
 }
-process.exit(0);
+
+const findings = [];
+let totalNodes = 0;
+let emDashNodes = 0;
+const files = [];
+
+for (const rel of SCOPES[scopeArg] ?? []) {
+  const abs = join(srcRoot, rel);
+  if (!existsSync(abs)) continue;
+  const isFile = statSync(abs).isFile();
+  const paths = isFile ? [abs] : [...walk(abs)];
+  for (const p of paths) {
+    const relPath = relative(repoRoot, p);
+    if (EXCLUDE.some((re) => re.test(relPath))) continue;
+    const src = readFileSync(p, 'utf8');
+    const lines = src.split('\n');
+    const perFile = { file: relPath, nodes: 0, emDash: 0, banned: [], questions: 0, excl: 0, long: 0, smart: 0 };
+    let m;
+    STRING_RE.lastIndex = 0;
+    while ((m = STRING_RE.exec(src))) {
+      const s = m[2];
+      if (!AR_RUN.test(s)) continue;
+      if (isCodeish(s)) continue;
+        /* comments are not visible copy — drop the line's commented part */
+  let line = src.slice(src.indexOf(m[0]) - 0, 0);
+  void line;
+  const before = src.slice(0, m.index);
+  const lineStart = before.lastIndexOf('\n') + 1;
+  const lineHead = src.slice(lineStart, m.index);
+  if (/^(\s*(\/\/|\/\*|\*))/.test(lineHead)) continue;
+  if (lineHead.includes('//') && !lineHead.includes('http')) continue;
+  if (s.trim().length < 2) continue;
+      totalNodes += 1;
+      perFile.nodes += 1;
+      const isAiFile = AI_FILES.some((f) => relPath.includes(f));
+      if (s.includes('—')) {
+        emDashNodes += 1;
+        perFile.emDash += 1;
+        findings.push({ file: relPath, rule: 'em-dash', text: s.slice(0, 90) });
+      }
+      for (const b of BANNED) {
+        if (s.includes(b)) {
+          perFile.banned.push({ term: b, text: s.slice(0, 90) });
+          findings.push({ file: relPath, rule: `banned:${b}`, text: s.slice(0, 90) });
+        }
+      }
+      if (!isAiFile && SMART_RE.test(s)) {
+        perFile.smart += 1;
+        findings.push({ file: relPath, rule: 'smart-word', text: s.slice(0, 90) });
+      }
+      if (/[؟?]\s*['"`]?\s*$/.test(s.trim()) || /؟\s*$/.test(s.trim())) {
+        if (s.trim().length < 60) {
+          perFile.questions += 1;
+          findings.push({ file: relPath, rule: 'question-heading', text: s.slice(0, 90) });
+        }
+      }
+      if (/!\s*$/.test(s.trim()) && AR_RUN.test(s)) {
+        perFile.excl += 1;
+        findings.push({ file: relPath, rule: 'exclamation', text: s.slice(0, 90) });
+      }
+      if (s.trim().length > 140) {
+        perFile.long += 1;
+        findings.push({ file: relPath, rule: 'too-long', text: `${s.trim().length}ch: ${s.slice(0, 70)}` });
+      }
+    }
+    if (perFile.nodes > 0 || perFile.banned.length) files.push(perFile);
+  }
+}
+
+const emDashPct = totalNodes ? Math.round((emDashNodes / totalNodes) * 1000) / 10 : 0;
+const summary = {
+  scope: scopeArg,
+  files: files.length,
+  textNodes: totalNodes,
+  emDashNodes,
+  emDashPct,
+  emDashTarget: '≤ 5%',
+  emDashPass: emDashPct <= 5,
+  bannedCount: findings.filter((f) => f.rule.startsWith('banned')).length,
+  questionHeadings: findings.filter((f) => f.rule === 'question-heading').length,
+  exclamations: findings.filter((f) => f.rule === 'exclamation').length,
+  overlong: findings.filter((f) => f.rule === 'too-long').length,
+  smartWords: findings.filter((f) => f.rule === 'smart-word').length,
+  strict,
+};
+
+const evDir = join(homedir(), 'ulara-evidence/r405', scopeArg);
+mkdirSync(evDir, { recursive: true });
+writeFileSync(join(evDir, 'voice.json'), JSON.stringify({ summary, files, findings }, null, 2));
+
+if (json) {
+  console.log(JSON.stringify({ summary, files, findings }, null, 2));
+} else {
+  const worst = files.filter((f) => f.banned.length || f.emDash || f.questions || f.excl || f.long || f.smart)
+    .sort((a, b) => b.banned.length - a.banned.length || b.emDash - a.emDash).slice(0, 40);
+  console.log(`\nvoice-scan · scope=${scopeArg} · ${files.length} files · ${totalNodes} text nodes`);
+  console.log(`em-dash: ${emDashNodes}/${totalNodes} = ${emDashPct}% ${summary.emDashPass ? '(ok)' : '(FAIL > 5%)'}`);
+  console.log(`banned: ${summary.bannedCount} · question-headings: ${summary.questionHeadings} · exclamations: ${summary.exclamations} · overlong: ${summary.overlong} · smart-words: ${summary.smartWords}\n`);
+  for (const f of worst) {
+    console.log(`${f.file} — nodes:${f.nodes} em-dash:${f.emDash} banned:${f.banned.length} ؟:${f.questions} !:${f.excl} long:${f.long} smart:${f.smart}`);
+    for (const b of f.banned.slice(0, 6)) console.log(`   ✗ «${b.term}» — ${b.text}`);
+  }
+}
+const fail = summary.bannedCount > 0 || !summary.emDashPass;
+if (strict && fail) process.exit(1);

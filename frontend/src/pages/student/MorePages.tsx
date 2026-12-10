@@ -64,7 +64,12 @@ import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
 /* r395 — product-surface scoped fixes (the social like-pair restructure). */
 import '../../styles/surfaces/r395-student.css';
+/* r405 W1 — the alerts surface's own harmonics (the unread rail + the
+   body's legibility step), scoped under .r405-alerts. */
+import '../../styles/r405/student-alerts.css';
 
+/* r405 — the family's header CTA touch floor (pointer-independent). */
+import '../../styles/r405/student-touchfloor.css';
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, RadialLinearScale, PointElement, LineElement, Filler);
 
 /** Counted Arabic noun for point values (D17-2): ar-LY grouping with the
@@ -127,7 +132,7 @@ export function GamificationPage() {
       const name = LEVEL_NAMES[Math.min(Math.max(levelNow, 1), LEVEL_NAMES.length) - 1];
       setCelebration({
         id: `${key}:${levelNow}`,
-        label: `تحديث المستوى: بلغت المستوى ${levelNow} — ${name}`,
+        label: `تحديث المستوى: بلغت المستوى ${levelNow} · ${name}`,
       });
       /* r369 tone: a quiet text notice only — no sound, no rise counter. */
     }
@@ -260,7 +265,7 @@ export function GamificationPage() {
           no streak row renders; the gap rides the LEDGER. */}
       <SheetSection
         title="مسار الإتقان"
-        desc="أربع مراحل أكاديمية وعشرون محطة، من القراءة إلى التخرّج — تُقرأ من نقاط التطوير الذاتي المسجَّلة."
+        desc="أربع مراحل أكاديمية وعشرون محطة، من القراءة إلى التخرّج. تُقرأ من نقاط التطوير الذاتي المسجَّلة."
       >
         {(() => {
           /* The real level, clamped to the ladder's twenty rungs — a
@@ -277,7 +282,7 @@ export function GamificationPage() {
                 <SheetEmpty
                   code="ERROR"
                   title="تعذّر تحميل المستوى"
-                  desc="لم نستطع قراءة مستواك الحالي — المسار يظهر كاملاً دون تحديد."
+                  desc="لم نستطع قراءة مستواك الحالي. المسار يظهر كاملاً دون تحديد."
                   action={<button type="button" className="btn ghost sm" onClick={() => training.refetch()}>إعادة المحاولة</button>}
                 />
               )}
@@ -289,7 +294,7 @@ export function GamificationPage() {
               <div className="g369-progress">
                 <div className="g369-progress-read">
                   <span className="g369-progress-name">
-                    {name ? `المحطة ${formatNum(real)} — ${name}` : 'لم يبدأ المسار بعد'}
+                    {name ? `المحطة ${formatNum(real)} · ${name}` : 'لم يبدأ المسار بعد'}
                   </span>
                   {group && me?.level && (
                     <span className="g369-progress-tier">
@@ -308,8 +313,8 @@ export function GamificationPage() {
                     />
                     <p className="g369-progress-note">
                       {me.level.toNext > 0 && real < 20
-                        ? `متبقّي ${masteryPointsAr(me.level.toNext)} حتى «${LEVEL_NAMES[real]}» — المحطة ${formatNum(real + 1)}.`
-                        : 'بلغت آخر محطة في المسار — إتقان موثّق.'}
+                        ? `متبقّي ${masteryPointsAr(me.level.toNext)} حتى «${LEVEL_NAMES[real]}». المحطة ${formatNum(real + 1)}.`
+                        : 'بلغت آخر محطة في المسار. إتقان موثّق.'}
                     </p>
                   </>
                 )}
@@ -481,8 +486,8 @@ export function SkillsPage() {
                 <canvas> is opaque to screen readers; same treatment as
                 the results bar chart further down the file). */}
             <ChartFrame
-              ariaLabel="خريطة مهاراتك التقنية — مستوى الإتقان لكل مهارة"
-              summary={topSkill ? `أعلى إتقان: ${topSkill.skill.name} — ${formatPctValue(topSkill.progressPct)}` : undefined}
+              ariaLabel="خريطة مهاراتك التقنية · مستوى الإتقان لكل مهارة"
+              summary={topSkill ? `أعلى إتقان: ${topSkill.skill.name} · ${formatPctValue(topSkill.progressPct)}` : undefined}
               height={300}
               table={{
                 caption: 'مستوى الإتقان لكل مهارة',
@@ -605,7 +610,7 @@ export function AlertsPage() {
   };
 
   return (
-    <div className="r319s-page">
+    <div className="r319s-page r405-alerts">
     <PageFrame width="default">
       <PatternPageHeader
         eyebrow="طلاب الجامعة"
@@ -652,13 +657,15 @@ export function AlertsPage() {
             empty: feed.isPending,
           },
           {
-            label: 'غير مقروءة (من الخادم)',
+            /* r405 W1 voice: «من الخادم» was engineering speak — the
+               student reads the count, not its transport. */
+            label: 'غير مقروءة',
             value: feed.isPending ? 0 : feed.isError ? '—' : unreadCount,
             empty: feed.isPending,
           },
           {
-            label: 'مُحمَّلة في هذه الصفحة',
-            value: items.length,
+            label: 'مقروءة',
+            value: feed.isPending ? 0 : feed.isError ? '—' : total - unreadCount,
             empty: feed.isPending,
           },
         ]}
@@ -1563,7 +1570,7 @@ export function ArVrPage() {
       <PatternPageHeader
         eyebrow="المعامل والتقنيات"
         title="تجارب AR / VR"
-        description="فهرس تجارب AR/VR للمقرّرات العمليّة — التشغيل غير متاح بعد."
+        description="فهرس تجارب AR/VR للمقرّرات العمليّة. التشغيل غير متاح بعد."
         /* R342-08 — the [01] numeral + eyebrow seat this page on the
            family grammar (live/map's header precedent), and the CTA
            pair rides the masthead (the D11/D8 measured seat; the
@@ -1700,7 +1707,7 @@ export function SocialPage() {
                 {createPost.isError && (
                   <div className="social-compose-error" role="alert">
                     <Icon icon={AlertTriangle} size={16} aria-hidden />
-                    <span>تعذّر نشر المنشور — نصّك ما زال محفوظاً بالأعلى.</span>
+                    <span>تعذّر نشر المنشور. نصّك ما زال محفوظاً بالأعلى.</span>
                     <button type="button" className="btn ghost sm" onClick={publish}>
                       إعادة المحاولة
                     </button>
@@ -1719,6 +1726,10 @@ export function SocialPage() {
                     type="submit"
                     className="btn primary sm"
                     disabled={!draft.trim() || createPost.isPending}
+                    /* r405 W6: the empty-draft state explains itself
+                       (the click law's disabled-with-reason seat). */
+                    aria-disabled={!draft.trim() || undefined}
+                    title={!draft.trim() ? 'اكتب نصّ المنشور أولاً' : undefined}
                   >
                     {createPost.isPending ? 'جارٍ النشر…' : 'نشر'}
                   </button>
@@ -2011,7 +2022,7 @@ export function DownloadsPage() {
       <PatternPageHeader
         eyebrow="طلاب الجامعة"
         title="مركز التحميلات"
-        description="ملفّات مقرّراتك في مكان واحد — وحالة كل رابط معلَنة."
+        description="ملفّات مقرّراتك كلّها هنا، وحالة كل رابط معلَنة."
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6):
            «مقرّراتي الدراسية» is where the files originate,
@@ -2133,7 +2144,7 @@ export function UniversityInfoPage() {
         <PatternPageHeader
           eyebrow="خدمات المؤسّسة"
           title={inst.name}
-          description="مؤسّستك على منصّة أُلارا — تعرض هذه الصفحة الكليّات المسجَّلة في مؤسستك، وهي التي تبنيها من بياناتها."
+          description="مؤسّستك على منصّة أُلارا. تعرض هذه الصفحة الكليّات المسجَّلة في مؤسستك، وهي التي تبنيها من بياناتها."
           /* R342-08 — the header CTA pair rides the masthead (the
              D11/D8 measured seat; the phone band hides the topbar
              «اسأل AI» ≤920, D6): the university-services family's
@@ -2246,7 +2257,7 @@ export function UniversityInfoPage() {
       <PatternPageHeader
         eyebrow="خدمات المؤسّسة"
         title="مساحة عمل أُلارا التجريبية"
-        description="مساحة عرض تجريبية — بيانات اصطناعية لا تحاكي أي جامعة." /* r351 A2 (Q3): the ONE disclosure; the eight per-row repeats below shrank to their data word. */
+        description="مساحة عرض تجريبية · بيانات اصطناعية لا تحاكي أي جامعة." /* r351 A2 (Q3): the ONE disclosure; the eight per-row repeats below shrank to their data word. */
         /* R342-08 — the [01] numeral + eyebrow seat this page on the
            family grammar (map/live's header precedent), and the CTA
            pair rides the masthead (the D11/D8 measured seat; the
@@ -2355,7 +2366,7 @@ export function UniversityInfoPage() {
                 ))}
               </div>
             ) : facCountNum === 0 ? (
-              <EmptyState illustration="empty-list" title="لا توجد بيانات" description="لم تُسجَّل كليّات في هذه المؤسّسة بعد — تُبنى الكليّات من بيانات كل مؤسسة بعد انضمامها." />
+              <EmptyState illustration="empty-list" title="لا توجد بيانات" description="لم تُسجَّل كليّات في هذه المؤسّسة بعد. تُبنى الكليّات من بيانات كل مؤسسة بعد انضمامها." />
             ) : (
               <div className="grid-auto-200" style={{ gap: 'var(--sp-2)' }}>
                 {faculties.map((f) => (

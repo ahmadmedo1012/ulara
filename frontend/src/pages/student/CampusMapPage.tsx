@@ -23,6 +23,8 @@ import '../../styles/student/pages.css';
  * r321-exams.css contract); family-unique rules only. */
 import '../../styles/student/map-live.css';
 
+/* r405 — the family's header CTA touch floor (pointer-independent). */
+import '../../styles/r405/student-touchfloor.css';
 /**
  * Honest institution directory (Phase Ω — identity purity).
  *
@@ -66,7 +68,7 @@ export default function CampusMapPage() {
         eyebrow="خدمات المؤسّسة"
         title="دليل كليات مؤسستك"
         description={
-          'لا خريطة جاهزة على أُلارا — الدليل يُقرأ مباشرة من بيانات مؤسستك: الهيكل الأكاديمي (كليات، أقسام، مقرّرات) ينشئه المسجّل العام، وهذه الصفحة تعرضه كما هو في قاعدة بياناتك.'
+          'لا خريطة جاهزة على أُلارا. الدليل يُقرأ مباشرة من بيانات مؤسستك: الهيكل الأكاديمي (كليات، أقسام، مقرّرات) ينشئه المسجّل العام، وهذه الصفحة تعرضه كما هو في قاعدة بياناتك.'
         }
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6):

@@ -144,7 +144,7 @@ describe('AnnotationsPanel — mutation failure surfacing (audit 11-f P1-1)', ()
     fireEvent.click(screen.getByRole('button', { name: 'إضافة ملاحظة' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'تعذّر حفظ الملاحظة — تحقّق من اتصالك ثم أعد المحاولة.',
+      'تعذّر حفظ الملاحظة. تحقّق من اتصالك ثم أعد المحاولة.',
     );
   });
 
@@ -165,7 +165,7 @@ describe('AnnotationsPanel — mutation failure surfacing (audit 11-f P1-1)', ()
 
     expect(screen.queryByText(/Duplicate value/)).toBeNull();
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'تعذّر حفظ الملاحظة — تحقّق من اتصالك ثم أعد المحاولة.',
+      'تعذّر حفظ الملاحظة. تحقّق من اتصالك ثم أعد المحاولة.',
     );
   });
 
@@ -196,7 +196,7 @@ describe('AnnotationsPanel — mutation failure surfacing (audit 11-f P1-1)', ()
     renderPanel();
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'تعذّر حذف الملاحظة — تحقّق من اتصالك ثم أعد المحاولة.',
+      'تعذّر حذف الملاحظة. تحقّق من اتصالك ثم أعد المحاولة.',
     );
     // Honest state: the server still has the annotation — it stays in
     // the list and the delete remains retryable.

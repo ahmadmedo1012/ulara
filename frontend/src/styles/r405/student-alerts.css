@@ -1,0 +1,123 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA r405 — the student notifications surface (ember-student · W1).
+   Scope: /student/alerts only (the .r405-alerts root rides the page
+   wrapper in MorePages.tsx); the shared np-* anatomy in
+   notifications.css stays untouched (Agent 4's lane) — these are
+   page-scoped harmonics on top.
+
+   The W1 VLM critique's two findings: the unread state reads too
+   quietly (a text flag + bold title), and the notification body sits
+   on the faintest ink rung. Both fixed with existing tokens only.
+   ═════════════════════════════════════════════════════════════════════ */
+
+@layer pages {
+
+  /* ── 1 · The unread rail ───────────────────────────────────────────
+     An unread row carries a 3px ink edge on its inline-start — the
+     same rail grammar the r305s-next emphasis seats use, in INK (a
+     state mark, not a second signal: amber stays the action colour).
+     The rail spans the row's text block, so the eye sweeps the list
+     and reads unread-ness before any flag. */
+  .r405-alerts .np-row { position: relative; }
+  .r405-alerts .np-row.unread::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--sp-4));
+    inset-block: var(--sp-3);
+    inline-size: 3px;
+    border-radius: 2px;
+    background: var(--text);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* the rail draws in with the row's entrance — one gentle grow,
+       token-timed; reduced motion renders it at full height. */
+    .r405-alerts .np-row.unread::before {
+      animation: r405-np-rail var(--motion-duration-short) var(--ease) both;
+    }
+    @keyframes r405-np-rail {
+      from { transform: scaleY(0.4); opacity: 0; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .r405-alerts .np-row.unread::before { animation: none; }
+  }
+
+  /* ── 2 · The body's legibility ────────────────────────────────────
+     The notification body (np-desc) sat on --text-faint's rung; at
+     --fs-sm that reads as noise on the contract paper (the W1
+     critique: «the gray sub-line is very low contrast»). One step up
+     to the secondary rung — still subordinate to the title. */
+  .r405-alerts .np-desc { color: var(--text-secondary); }
+  /* the timestamp keeps its faint register (it is the row's least
+     important datum) but gains tabular numerals so mixed times align. */
+  .r405-alerts .np-time { font-variant-numeric: tabular-nums; }
+
+  /* the unread sweep's affordance: the row's own well + flag answer the
+     mark-all button; the read row's check sits quiet. No hover theatre
+     beyond the shared grammar. */
+  @media (max-width: 520px) {
+    /* the rail's negative offset rides the list container's own
+       padding — keep it inside the card on the phone band (the card's
+       inline padding is smaller there). */
+    .r405-alerts .np-row.unread::before {
+      inset-inline-start: calc(-1 * var(--sp-2));
+    }
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   r405 W6 — the AI assistant's welcome register (the greeting-only
+   canvas). Scope: /student/ai only (the page's own sheet, imported by
+   AiAssistantPage after ai.css). The lone-greeting void was the
+   screen's weakest read; the suggestions now live as real cards
+   INSIDE the chat canvas until the first question lands.
+   ═════════════════════════════════════════════════════════════════════ */
+@layer pages {
+  .r405-ai-welcome {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    margin-block: var(--sp-4) var(--sp-6);
+  }
+  .r405-ai-welcome-eyebrow {
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+  .r405-ai-welcome-card {
+    /* the quiet card register: hairline frame, surface ground, one
+       amber chevron ONLY on hover (fine pointers) — the suggestions
+       are secondary until touched. */
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-align: start;
+    cursor: pointer;
+    min-block-size: 44px;
+    transition: border-color var(--motion-duration-short) var(--ease);
+  }
+  .r405-ai-welcome-card .r405-ai-welcome-go {
+    margin-inline-start: auto;
+    color: var(--text-faint);
+    opacity: 0;
+    transition: opacity var(--motion-duration-short) var(--ease);
+  }
+  .r405-ai-welcome-card:focus-visible {
+    outline: 2px solid var(--state-focus-ring-color);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .r405-ai-welcome-card:hover { border-color: var(--border-strong); }
+    .r405-ai-welcome-card:hover .r405-ai-welcome-go { opacity: 1; }
+  }
+  .r405-ai-welcome-card:active { transform: scale(0.99); }
+}

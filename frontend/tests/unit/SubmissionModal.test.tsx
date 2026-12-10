@@ -148,7 +148,7 @@ describe('SubmitAssignmentModal validation wiring', () => {
     fireEvent.click(screen.getByRole('button', { name: 'تسليم الواجب' }));
     await flush();
 
-    expect(screen.getByText('تمّ التسليم — بعد الموعد النهائي')).toBeInTheDocument();
+    expect(screen.getByText('تمّ التسليم · بعد الموعد النهائي')).toBeInTheDocument();
     expect(screen.getByText(/سيُعلَّم تسليمك كمتأخر/)).toBeInTheDocument();
   });
 });

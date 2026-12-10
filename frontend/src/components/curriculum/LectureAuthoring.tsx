@@ -164,7 +164,7 @@ export function LectureFormModal({
             </FormField>
           </div>
 
-          <MutationError error={error} fallback="تعذَّر حفظ المحاضرة — تحقّق من البيانات وحاول مرة أخرى." />
+          <MutationError error={error} fallback="تعذَّر حفظ المحاضرة. تحقّق من البيانات وحاول مرة أخرى." />
 
           <ModalActions
             pending={pending}
@@ -222,7 +222,7 @@ export function LectureAuthoringList({
       });
     } catch (error) {
       toast.error(
-        apiErrorMessage(error, 'تعذَّر تحديث ترتيب المحاضرات — حاول مرة أخرى.'),
+        apiErrorMessage(error, 'تعذَّر تحديث ترتيب المحاضرات. حاول مرة أخرى.'),
         { title: 'تعذّر إعادة الترتيب' },
       );
     } finally {
@@ -240,7 +240,7 @@ export function LectureAuthoringList({
       // it and the inline list banner below persists the context
       // (audit 11-f P1-2).
       toast.error(
-        apiErrorMessage(error, 'تعذَّر حذف المحاضرة — تحقّق من اتصالك وحاول مرة أخرى.'),
+        apiErrorMessage(error, 'تعذَّر حذف المحاضرة. تحقّق من اتصالك وحاول مرة أخرى.'),
         { title: 'تعذّر حذف المحاضرة' },
       );
     } finally {
@@ -352,7 +352,7 @@ export function LectureAuthoringList({
         <div className="auth-error" role="alert">
           {apiErrorMessage(
             del.error,
-            'تعذَّر حذف المحاضرة — تحقّق من اتصالك وحاول مرة أخرى.',
+            'تعذَّر حذف المحاضرة. تحقّق من اتصالك وحاول مرة أخرى.',
           )}
         </div>
       )}
@@ -389,7 +389,7 @@ function TranscriptField({ lectureId, existingUrl }: { lectureId: string; existi
         const row = data as { transcriptStatus: string; transcriptError: string | null };
         if (row.transcriptStatus === 'DONE') {
           stopPolling(); setStt('DONE'); setSttError(null);
-          toast.success('اكتمل توليد النص المكتوب — متاح الآن للمشغل والمساعد الذكي');
+          toast.success('اكتمل توليد النص المكتوب. متاح الآن للمشغل والمساعد الذكي');
         } else if (row.transcriptStatus === 'FAILED') {
           stopPolling(); setStt('FAILED'); setSttError(row.transcriptError ?? 'فشل التحويل.');
         }
@@ -405,7 +405,7 @@ function TranscriptField({ lectureId, existingUrl }: { lectureId: string; existi
       setStt('QUEUED');
       startPolling();
     } catch (err) {
-      setSttError(apiErrorMessage(err, 'تعذر بدء التوليد — أعد المحاولة'));
+      setSttError(apiErrorMessage(err, 'تعذر بدء التوليد. أعد المحاولة'));
     }
   };
 
@@ -425,9 +425,9 @@ function TranscriptField({ lectureId, existingUrl }: { lectureId: string; existi
       const content = await file.text();
       await api.put(`/lectures/${lectureId}/transcript`, { content });
       setDone(true);
-      toast.success('تم حفظ النص المكتوب — سيستفيد مساعد الذكاء منه بعد الفهرسة');
+      toast.success('تم حفظ النص المكتوب. سيستفيد مساعد الذكاء منه بعد الفهرسة');
     } catch (err) {
-      setError(apiErrorMessage(err, 'تعذر رفع النص — أعد المحاولة'));
+      setError(apiErrorMessage(err, 'تعذر رفع النص. أعد المحاولة'));
     } finally {
       setBusy(false);
     }

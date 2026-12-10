@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { Sparkles, AlertCircle } from 'lucide-react';
+import { Sparkles, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Icon } from '../../components/Icon';
 import { AlertRow, Badge } from '../../components/primitives';
 import { Skeleton } from '../../components/primitives/States';
 import { PageFrame, PageHeader } from '../../components/patterns';
@@ -53,6 +54,8 @@ import {
 import '../../styles/ai.css'; /* r261: سطح المحادثة المركّز — البنية الجديدة فقط */
 import '../../styles/shared/ds-research.css'; /* R305-A7 «ds»: لغة العائلة التقنيّة — يُستورد مباشرة بعد ai.css (عقد §0؛ يغذّي .r305rp .r305ai-* و سكة الإدخال) */
 import '../../styles/student/pages.css'; /* EmptyCell (البطاقة المفرّغة للائحة المحادثات الفارغة) */
+/* r405 W6 — the welcome register (the greeting-only canvas). */
+import '../../styles/r405/student-ai.css';
 
 /** A conversation switch in flight / failed. */
 type ConvLoad =
@@ -418,7 +421,7 @@ export default function AiAssistantPage() {
   };
 
   const askAboutGap = (conceptName: string) => {
-    void send(`اشرح لي مفهوم «${conceptName}» — لديّ فجوة فيه.`);
+    void send(`اشرح لي مفهوم «${conceptName}»: لديّ فجوة فيه.`);
   };
 
   const convList = conversations.data ?? [];
@@ -496,6 +499,29 @@ export default function AiAssistantPage() {
               </div>
             ) : (
               <>
+                {/* r405 W6 — the welcome register: while the transcript
+                 * holds nothing but the greeting, the chat body carries
+                 * the suggestions as real cards INSIDE the canvas (the
+                 * void under a lone greeting was the screen's weakest
+                 * read — the VLM critique). They vanish with the first
+                 * question; the sidebar list keeps its seat either way. */}
+                {greetingOnly && !busy && (
+                  <div className="r405-ai-welcome" aria-label="أسئلة مقترحة للبدء">
+                    <span className="r405-ai-welcome-eyebrow">ابدأ من هنا</span>
+                    {suggestions.map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        className="r405-ai-welcome-card"
+                        onClick={() => void send(q)}
+                      >
+                        <Icon icon={Sparkles} size={16} aria-hidden />
+                        <span>{q}</span>
+                        <Icon icon={ArrowLeft} size={16} className="r405-ai-welcome-go" aria-hidden />
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {transcript.map((m, i) => (
                   <AiMessage
                     key={i}
@@ -583,7 +609,7 @@ export default function AiAssistantPage() {
           refetch={() => void conversations.refetch()}
           deleteError={
             delConversation.isError
-              ? apiErrorMessage(delConversation.error, 'لم تُحذف المحادثة — حاول مرة أخرى.')
+              ? apiErrorMessage(delConversation.error, 'لم تُحذف المحادثة. حاول مرة أخرى.')
               : null
           }
           deletePending={delConversation.isPending}
@@ -591,6 +617,11 @@ export default function AiAssistantPage() {
           confirmDeleteId={confirmDeleteId}
           busy={busy}
           suggestions={suggestions}
+          /* r405 W6 — one seat per state: while the canvas carries the
+           * welcome deck, the sidebar suggestion card rests (the same
+           * prompts may not own two visible seats); it returns with the
+           * first real exchange. */
+          showSuggestions={!(greetingOnly && !busy)}
           onOpen={(id: string) => void openConversation(id)}
           onNew={startNewConversation}
           onAskDelete={setConfirmDeleteId}
