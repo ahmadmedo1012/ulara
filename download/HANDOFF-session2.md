@@ -27,3 +27,15 @@ main = f935a202 (مدفوع). المنتج منشور وجاهز: Vercel READY.
 - الويب: 3335/3335 اختبارًا · الجوال: 2299/2299 · 0 ثغرات أمنية.
 - المسرد والعقود والصوت موحّدة قياسًا؛ 72 خلية أطلس under44=0.
 - الودائع في download/ (7 ملفات). أكمل من HANDOFF-session2.md.
+
+## إنهاء الجلسة (حدد الخطوات)
+main = fa8ee155. الحالة النهائية:
+- منشور وجاهز: https://ulara.vercel.app (Vercel READY، بناء 2e59df23؛ الرؤوس بعده وثائق فقط).
+- كل القياسات موثقة في download/SCORECARD.md + r405-COMMITS.txt.
+ما لم يُقرأ بعد (عند القطع): خلاصة capture-v2 (كانت in_progress)، وci/product-sweep/deploy-smoke على آخر رأس (queued — دفعات وثائق متتالية).
+أولويات الجلسة القادمة بالترتيب:
+1. قراءة خلاصة capture-v2 (workflow mobile-capture-r366) — إن فشل: فحص مسار @react-native/gradle-plugin على الـrunner.
+2. تقسيم CSS الإدخالي (113KB gzip؛ أكثر من نصفه غير مستخدم على /) — هدف LCP < 2s.
+3. TBT لوحة الطالب (550ms) — react-entry 280ms.
+4. الترقيات الكبرى واحدًا-واحدًا: typescript 5.9→7 ثم vite 8.4.2 ثم react 18→19 (بالبوابات كاملة بعد كل واحدة؛ ممنوع الجمع).
+5. pdfjs-dist 4→6 (major — يحتاج مراجعة breaking changes).
