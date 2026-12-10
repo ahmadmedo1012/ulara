@@ -131,6 +131,8 @@ const kebab = (s) =>
 function webVar(ref) {
   if (ref.startsWith('#')) return ref;
   if (ref.startsWith('neutral.')) return `var(--neutral-${ref.slice(8)})`;
+  /* r405: paper.X → var(--paper-X) (css vars cannot carry dots) */
+  if (ref.startsWith('paper.')) return `var(--paper-${ref.slice(6).replace('.', '-')})`;
   if (ref.startsWith('triad.')) {
     const [, fam, part] = ref.split('.');
     return `var(--c-${fam}-${part})`;
@@ -185,6 +187,11 @@ function buildCss() {
     B.push(...selectorLines);
     B.push(`    /* The warm vintage-paper neutral ramp (${theme}) */`);
     for (const [k, v] of Object.entries(data.color.neutral[theme])) B.push(`    --neutral-${k}: ${v};`);
+    /* r405 parity fix: the paper ladder = the world-contract poles, so the
+       semantic surface seats can resolve to hex (the snapshot test demands
+       literals, and the mobile twin reads the same values). */
+    B.push(`    /* r405 — the paper ladder (world contract --w-* poles) */`);
+    for (const [k, v] of Object.entries(data.color.paper[theme])) B.push(`    --paper-${k.replace('.', '-')}: ${v};`);
     B.push('');
     B.push('    /* The 9 section families — soft ground · saturated ink · deep text */');
     for (const [fam, tri] of Object.entries(data.color.triad)) {

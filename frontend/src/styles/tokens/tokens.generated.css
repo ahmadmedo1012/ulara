@@ -72,6 +72,12 @@
     --neutral-700: #4B4768;
     --neutral-800: #4B4768;
     --neutral-900: #1E1A3C;
+    /* r405 — the paper ladder (world contract --w-* poles) */
+    --paper-0: #FFFDF8;
+    --paper-1: #FFFCF6;
+    --paper-2: #FBF6EC;
+    --paper-3: #F4ECDC;
+    --paper-4: #EBE0CB;
 
     /* The 9 section families — soft ground · saturated ink · deep text */
     --c-lavender-bg: #EDE7F7;  --c-lavender-ink: #6B4FA8;  --c-lavender-deep: #412F6E;
@@ -91,13 +97,13 @@
     --c-coral-deep: var(--c-peach-deep);
 
     /* Role tokens — components consume these */
-    --bg: var(--paper.2);
-    --surface: var(--paper.0);
-    --surface-1: var(--paper.0);
-    --surface-2: var(--paper.2);
-    --surface-3: var(--paper.3);
+    --bg: var(--paper-2);
+    --surface: var(--paper-0);
+    --surface-1: var(--paper-0);
+    --surface-2: var(--paper-2);
+    --surface-3: var(--paper-3);
     --bg-soft: var(--surface-2);
-    --surface-elevated: var(--paper.0);
+    --surface-elevated: var(--paper-0);
     --text: #1E1A3C;
     --text-strong: #1E1A3C;
     --text-secondary: #4B4768;
@@ -153,6 +159,12 @@
     --neutral-700: #CFC8D8;
     --neutral-800: #CFC8D8;
     --neutral-900: #F5EFE2;
+    /* r405 — the paper ladder (world contract --w-* poles) */
+    --paper-0: #1F1A3A;
+    --paper-1: #262046;
+    --paper-2: #2C2650;
+    --paper-3: #3A2A10;
+    --paper-4: #141126;
 
     /* The 9 section families — soft ground · saturated ink · deep text */
     --c-lavender-bg: #2A2350;  --c-lavender-ink: #B49BF5;  --c-lavender-deep: #DED2FF;
@@ -172,11 +184,11 @@
     --c-coral-deep: var(--c-peach-deep);
 
     /* Role tokens — components consume these */
-    --bg: var(--paper.4);
-    --surface: var(--paper.0);
-    --surface-1: var(--paper.0);
-    --surface-2: var(--paper.1);
-    --surface-3: var(--paper.4);
+    --bg: var(--paper-4);
+    --surface: var(--paper-0);
+    --surface-1: var(--paper-0);
+    --surface-2: var(--paper-1);
+    --surface-3: var(--paper-4);
     --bg-soft: var(--surface-2);
     --surface-elevated: var(--surface-2);
     --text: #F5EFE2;
