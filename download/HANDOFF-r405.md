@@ -5,7 +5,7 @@ DONE this session (all measured, pushed):
 3. Naming: 21 sheets styles/r404|r405 → styles/{landing,public,student,shell}; 34 importers; hero = base+updates pair; gates green.
 4. Contracts: --w/--life byte-identical to pre-r405 (md5).
 5. Lighthouse on PROD (mobile 4x): / perf .82 LCP 2.4s CLS .024 TBT 510ms (landing's 1.9s claim DISPROVED); budgets pinned in lighthouserc (LCP<3s CLS<.05 TBT<800). Lever identified: entry CSS 113KB gzip (>50% unused on /) + react chunk 280ms.
-6. Branches: 6 deleted (0 unique commits); PRs #119-123 all merged; remote = main + heron-identity + stars only.
+6. Branches: 6 deleted (0 unique commits); PRs #119-123 all merged; remote = main + stars only.
 7. Docs fold: docs/redesign (63 rounds, 38MB) DELETED → docs 2.7MB; tools moved to scripts/audit/{web,voice} (audit, census, probe-scroll, check-meta, copy-lint) with refs rewritten; voice-law.md + tooling.md in docs/design.
 8. Mobile parity: world twin fixed at the REAL seat (brand/world.ts #FFFDF8 + paper pole in design-tokens.json + builder paper resolver + --paper-N css emission); jest 2299/2299; smoke flow hardened (IME forensics); foojay v2 (sed removal of the convention pin in @react-native/gradle-plugin) — capture-v2 dispatched.
 9. Scorecard atlas: 72 cells, under44=0 (inline-sentence exemption r376 R1 verified live).

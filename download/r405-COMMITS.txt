@@ -93,7 +93,7 @@ main = 5604881f (مدفوع). Vercel READY على بناء المنتج 2e59df23
 3. التسمية: 21 ورقة من r404/r405 → مقاعد دلالية (landing/public/student/shell) + 34 مستوردًا.
 4. العقود: --w/--life متطابقة بايت-بايت (md5).
 5. Lighthouse إنتاج: LCP 2.4s (ادّعاء 1.9s دُحض بالقياس) + ميزانيات مقفلة.
-6. الفروع الستة حُذفت (0 commit فريد)؛ البعيد: main + heron-identity + stars فقط.
+6. الفروع الستة حُذفت (0 commit فريد)؛ البعيد: main + stars فقط.
 7. الوثائق: 63 جولة (38MB) → docs/design + scripts/audit؛ docs الآن 2.7MB.
 8. الجوال: تطابق التوأم العالمي أُصلح في مقعده الحقيقي (#FFFDF8 + عمود paper) — jest 2299/2299؛ تدفق smoke قُوّي (شرطة الـIME)؛ foojay v2.
 9. الأطلس: 72 خلية، under44=0.
