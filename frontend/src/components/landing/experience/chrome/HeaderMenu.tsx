@@ -16,7 +16,7 @@ import { ROUTES } from '../../../../lib/routes';
 import { PerlinBorder } from './PerlinBorder';
 import { CHAPTERS, type ChapterMeta } from '../chapters';
 
-export interface HeaderMenuProps {
+interface HeaderMenuProps {
   audioOn: boolean;
   audioLevel?: number;
   onToggleAudio: () => void;
@@ -27,7 +27,7 @@ export interface HeaderMenuProps {
   onChapter: (index: number) => void;
 }
 
-export function AudioEqualizer({ on, level = 0 }: { on: boolean; level?: number }) {
+function AudioEqualizer({ on, level = 0 }: { on: boolean; level?: number }) {
   return (
     <span className={`exp-eq${on ? ' is-on' : ''}`} aria-hidden="true">
       {[0, 1, 2, 3].map((i) => (

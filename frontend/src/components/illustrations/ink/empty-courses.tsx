@@ -72,4 +72,3 @@ export function EmptyCoursesPlate({ title }: { title?: string }): JSX.Element {
   );
 }
 
-export default EmptyCoursesPlate;

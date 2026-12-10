@@ -1,6 +1,6 @@
 /** useLife.ts — React bindings for life.ts (identical in every lane; lane 1 owns evolution). */
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { ambientLoop, countTo, pointerLife, reducedMotion, revealOnce, staggerIn, type SpringName } from './life';
+import { ambientLoop, countTo, pointerLife, reducedMotion, revealOnce } from './life';
 
 export function useReducedMotion(): boolean {
   const [rm, setRm] = useState(() => reducedMotion());
@@ -14,18 +14,6 @@ export function useReducedMotion(): boolean {
 }
 
 /** Children of the ref'd container (or [data-life-item] descendants) rise in once, staggered, when seen. */
-export function useStaggerIn<T extends HTMLElement>(spring: SpringName = 'gentle'): RefObject<T> {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return;
-    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-life-item]'));
-    const targets = items.length ? items : Array.from(root.children);
-    targets.forEach((t) => ((t as HTMLElement).style.opacity = '0'));
-    return revealOnce([root], () => void staggerIn(targets, spring));
-  }, [spring]);
-  return ref;
-}
 
 export function useCountUp<T extends HTMLElement>(to: number, format: (n: number) => string, from = 0): RefObject<T> {
   const ref = useRef<T>(null);

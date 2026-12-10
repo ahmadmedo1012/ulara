@@ -44,7 +44,7 @@ import { Icon } from '../Icon';
 import { useFocusTrap } from './useFocusTrap';
 import { useDelayedUnmount } from './useDelayedUnmount';
 
-export type SheetSide = 'start' | 'end' | 'bottom';
+type SheetSide = 'start' | 'end' | 'bottom';
 
 /** Block-size control.
  *  - 'fit'  — the panel hugs its content: bottom sheets cap at
@@ -54,12 +54,12 @@ export type SheetSide = 'start' | 'end' | 'bottom';
  *             height (the elevation contract's filter/detail panel
  *             look — the default there), bottom sheets fill their
  *             85dvh cap. */
-export type SheetSize = 'fit' | 'full';
+type SheetSize = 'fit' | 'full';
 
 /** Downward travel (px) after which a grabber drag dismisses the sheet. */
 const DRAG_DISMISS_THRESHOLD_PX = 72;
 
-export interface SheetProps {
+interface SheetProps {
   open: boolean;
   onClose: () => void;
   /** Edge from which the sheet slides in. Default 'end'. */

@@ -68,7 +68,7 @@ export function submissionStatusAr(status: SubmissionStatusFE): {
   }
 }
 
-export interface SubmitAssignmentInput {
+interface SubmitAssignmentInput {
   textAnswer?: string;
   fileUrl?: string;
 }

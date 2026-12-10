@@ -48,7 +48,7 @@ function foldChar(ch: string): string {
   return c;
 }
 
-export interface FoldedText {
+interface FoldedText {
   /** The folded string (same chain as lib/search.normalizeArabicSearch). */
   folded: string;
   /** origOf[i] = index in the ORIGINAL string of the character that
@@ -145,7 +145,7 @@ function itemStr(item: unknown): string {
   return typeof str === 'string' ? str : '';
 }
 
-export interface PageScan {
+interface PageScan {
   /** Non-overlapping occurrences on the page. */
   count: number;
   /** Original-text context around the first occurrence. */

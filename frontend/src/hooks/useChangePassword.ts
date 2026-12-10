@@ -31,7 +31,7 @@ import { isCommonPassword } from '../lib/commonPasswords';
  * re-resolves the institution context the same way refresh does).
  */
 
-export interface ChangePasswordInput {
+interface ChangePasswordInput {
   currentPassword: string;
   newPassword: string;
 }

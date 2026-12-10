@@ -39,7 +39,7 @@ import { useAnchorFocusReturn } from './useAnchorFocusReturn';
 import { useDelayedUnmount } from './useDelayedUnmount';
 import { useOverlayRegistration } from './useOverlayRegistration';
 
-export interface NotificationPanelProps {
+interface NotificationPanelProps {
   open: boolean;
   onClose: () => void;
   anchorRef: RefObject<HTMLElement | null>;

@@ -52,7 +52,7 @@ function renderNode(n: ArtNode, i: number): ReactNode {
   return <T key={i} {...p}>{n.c.map(renderNode)}</T>;
 }
 
-export interface ArtSvgProps extends ArtPlateProps {
+interface ArtSvgProps extends ArtPlateProps {
   build: ArtBuilder;
 }
 

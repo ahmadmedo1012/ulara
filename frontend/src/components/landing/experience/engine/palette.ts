@@ -24,7 +24,7 @@ export interface InkPalette {
   readonly track: Readonly<Record<ExperienceRole, Rgb>>;
 }
 
-export const INK_FALLBACK_HEX = {
+const INK_FALLBACK_HEX = {
   ink: '#121212',
   paper: '#F3F1E9',
   inkStroke: '#111111',

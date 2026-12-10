@@ -20,7 +20,7 @@ import { HoldRing } from '../engine/hold';
 export const HOLD_MS = 1400;
 export const CLICKS_TO_CONFIRM = 3;
 
-export interface HoldSelectionButtonProps {
+interface HoldSelectionButtonProps {
   label: string;
   onConfirm: () => void;
   onClickStep?: () => void;

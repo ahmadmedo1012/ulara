@@ -16,8 +16,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
 /* the kit's world palette bindings — the ONLY colours pieces use */
-export const INK = 'var(--w-ink)';
-export const INK_SOFT = 'var(--w-ink-2)';
+const INK = 'var(--w-ink)';
 export const PAPER = 'var(--w-paper)';
 export const PEACH = 'var(--w-shape-peach)';
 export const MINT = 'var(--w-shape-mint)';

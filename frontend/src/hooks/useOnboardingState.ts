@@ -30,7 +30,7 @@ import { useOnboardingStore, type OnboardingFrame } from '../stores/onboarding.s
 
 export type { OnboardingFrame };
 
-export interface OnboardingState {
+interface OnboardingState {
   /** True when the server says this user has never completed onboarding. */
   shouldAutoStart: boolean;
   /** True while the flow is mounted (auto-started or opened from help). */

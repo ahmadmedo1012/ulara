@@ -30,7 +30,7 @@ export interface ToastAction {
   onClick: () => void;
 }
 
-export interface ToastOptions {
+interface ToastOptions {
   /** Overrides the variant's default Arabic title. */
   title?: string;
   /** Auto-dismiss delay in ms. Ignored for `error` (manual dismiss). */

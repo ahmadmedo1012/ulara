@@ -79,7 +79,7 @@ const STATUS_LABELS: Record<OwnerInstitution['status'], string> = {
 /** One renderable faculty card: the row + how many identical empty
  * seed rows were folded into it (1 = nothing folded). Exported pure
  * so the fold rule is pinned DB-free (the pageList precedent). */
-export interface FacultyCensusEntry {
+interface FacultyCensusEntry {
   faculty: AdminFaculty;
   duplicateCount: number;
 }

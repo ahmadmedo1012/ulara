@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PerlinBorder } from './PerlinBorder';
 
-export interface LoaderViewProps {
+interface LoaderViewProps {
   /** ms the plate stays visible once mounted; reduced motion and skip force 0 */
   minVisibleMs?: number;
   /** hold the plate fully opaque while the tier settles beneath (the T2 → T0

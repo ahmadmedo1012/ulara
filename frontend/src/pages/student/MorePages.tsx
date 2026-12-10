@@ -7,6 +7,7 @@ import {
   CheckCircle2, Check, Heart, GraduationCap, Printer,
   Hourglass, ArrowLeft, X,
   Library, BadgeCheck, FlaskConical, Radio, MapPin, Wallet,
+  Sparkles,
 } from 'lucide-react';
 /* r395 — the paper kit (lead lane D): the transcript print seat on the
  * results page and the weekly-schedule sheet on the schedule page.
@@ -169,7 +170,7 @@ export function GamificationPage() {
               الإنجازات والشهادات
             </Link>
             <Link to="/student/skills" className="btn ghost sm">
-              <Icon icon={BadgeCheck} size={16} />
+              <Icon icon={Sparkles} size={16} />
               مهاراتي
             </Link>
             {xp !== null && (

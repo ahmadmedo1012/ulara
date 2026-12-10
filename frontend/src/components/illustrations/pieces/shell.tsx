@@ -22,12 +22,9 @@ import type { ReactElement, ReactNode } from 'react';
  * on-accent ink. These are the ONLY colour tokens the pieces use. */
 export const ILL_STROKE = 'var(--ill-stroke)';
 export const ILL_PAPER = 'var(--ill-paper)';
-export const ACCENT = 'var(--accent)';
-export const NEUTRAL_100 = 'var(--neutral-100)';
 export const GOLD = 'var(--gold)';
 export const GOLD_INK = 'var(--gold-ink)';
 export const GOLD_SOFT = 'var(--gold-soft)';
-export const TEXT_ON_ACCENT = 'var(--text-on-accent)';
 
 /* ── the shared 200×200 decorative shell ──────────────────────────── */
 export function IllSvg({

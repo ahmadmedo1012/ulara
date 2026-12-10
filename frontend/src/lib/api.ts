@@ -28,7 +28,7 @@ export interface AuthSessionResponse {
 /** GET /institutions (PUBLIC) row — active institutions, ordered by
  *  name, minimal projection. Used by the register page's institution
  *  step and anywhere a light institution list is needed. */
-export interface PublicInstitution {
+interface PublicInstitution {
   id: string;
   name: string;
   nameEn?: string | null;
@@ -119,7 +119,7 @@ export interface ForgotPasswordResponse {
 }
 
 /** POST /auth/reset-password response body (`data` envelope unwrapped). */
-export interface ResetPasswordResponse {
+interface ResetPasswordResponse {
   ok: boolean;
 }
 
@@ -131,8 +131,8 @@ export interface ResetPasswordResponse {
  *  same 200 as a sent mail — no account-state oracle), 'unavailable'
  *  (the mail channel is not configured on this server / the address
  *  is suppressed — the honest refusal). */
-export type ResendVerificationStatus = 'sent' | 'already_verified' | 'unavailable';
-export interface ResendVerificationResponse {
+type ResendVerificationStatus = 'sent' | 'already_verified' | 'unavailable';
+interface ResendVerificationResponse {
   status: ResendVerificationStatus;
 }
 
@@ -147,7 +147,7 @@ export function resendVerification(): Promise<ResendVerificationResponse> {
 /** The export's filterable role union (the backend's nativeEnum). */
 export type ExportRole = 'STUDENT' | 'TEACHER' | 'ADMIN' | 'QUALITY' | 'OWNER';
 
-export interface UsersExportResult {
+interface UsersExportResult {
   blob: Blob;
   /** The caller-side filename (the backend sets no
    *  Content-Disposition; X-Export-Rows carries the count). */
@@ -323,7 +323,7 @@ export class ApiError<T = unknown> extends Error {
 
 /** The transport seam tests install to simulate the network (the
  *  session suite used to reach for `api.defaults.adapter` on axios). */
-export type ApiTransport = (config: ApiRequestConfig) => Promise<ApiResponse<unknown>>;
+type ApiTransport = (config: ApiRequestConfig) => Promise<ApiResponse<unknown>>;
 
 type InternalConfig = ApiRequestConfig & { __retried?: boolean };
 

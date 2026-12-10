@@ -14,7 +14,7 @@
  * `?seed=&t=` frozen-time chains rely on.
  */
 
-export interface InkAttackOptions {
+interface InkAttackOptions {
   /** damped-spring attack: stiffness and damping (0..1 per 60fps tick) */
   readonly stiffness?: number;
   readonly damping?: number;
@@ -30,7 +30,7 @@ export interface InkAttackOptions {
   readonly bleedPixelRadius?: number;
 }
 
-export interface InkSample {
+interface InkSample {
   /** viewport-normalised distance moved since the previous sample */
   readonly distance: number;
   /** stylus pressure 0..1 (a mouse reads the caller's fallback, 0.65) */
@@ -39,7 +39,7 @@ export interface InkSample {
   readonly dtMs?: number;
 }
 
-export interface InkDrop {
+interface InkDrop {
   /** WebGL splat radius (viewport units) */
   readonly radius: number;
   /** WebGL splat strength */
@@ -52,7 +52,7 @@ export interface InkDrop {
   readonly speed: number;
 }
 
-export interface InkBleed {
+interface InkBleed {
   readonly radius: number;
   readonly strength: number;
   readonly pixelRadius: number;

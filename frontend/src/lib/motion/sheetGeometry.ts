@@ -10,14 +10,14 @@
  * real and testable, independent of React or the DOM.
  */
 
-export interface Rect {
+interface Rect {
   left: number;
   top: number;
   width: number;
   height: number;
 }
 
-export interface FitResult {
+interface FitResult {
   /** uniform display scale of the viewBox inside the container */
   scale: number;
   /** offsets of the letterboxed content box inside the container */
@@ -132,7 +132,7 @@ export function rectContains(r: Rect, x: number, y: number): boolean {
  * cards appear and disappear (R309 §2.4: "The layout must remain
  * stable as cards appear"). */
 
-export interface CardAnchor {
+interface CardAnchor {
   id: string;
   /** the marker dot's position in frame coordinates */
   x: number;
@@ -142,7 +142,7 @@ export interface CardAnchor {
   h: number;
 }
 
-export interface CardPlacement {
+interface CardPlacement {
   id: string;
   left: number;
   top: number;

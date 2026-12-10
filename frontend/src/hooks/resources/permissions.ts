@@ -23,7 +23,7 @@ export type AppCapability =
   | 'ANNOUNCE_PLATFORM' | 'ANNOUNCE_FACULTY'
   | 'COMPETITIONS_RUN' | 'EVENTS_RUN';
 
-export interface MyPermissions {
+interface MyPermissions {
   // Same wire truth as MyProfile.role (15-c P1-4): the backend echoes
   // req.user.role raw, OWNER included.
   role: AppRole;

@@ -14,4 +14,3 @@ export function EditorialAboutPlate({ title }: { title?: string }): JSX.Element 
   ]} gold={[19]} />;
 }
 
-export default EditorialAboutPlate;

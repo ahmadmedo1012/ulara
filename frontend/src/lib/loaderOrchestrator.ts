@@ -79,7 +79,7 @@ export type LoaderPhase = 'boot' | 'hydrating' | 'ready';
  * The full-screen layers the orchestrator arbitrates. At most ONE is
  * active at any instant (the seat); `FullscreenSeat` adds null.
  */
-export type FullscreenLayer = 'splash' | 'sheet-loader' | 'slow-server';
+type FullscreenLayer = 'splash' | 'sheet-loader' | 'slow-server';
 export type FullscreenSeat = FullscreenLayer | null;
 
 /** Immutable snapshot for useSyncExternalStore consumers. */
@@ -398,7 +398,7 @@ export function isPersistedAuthenticated(): boolean {
   }
 }
 
-export interface IntroDecisionContext {
+interface IntroDecisionContext {
   /** Defaults to the live localStorage. */
   storage?: StorageLike | null;
   /** Defaults to the live sessionStorage (legacy suppressors). */

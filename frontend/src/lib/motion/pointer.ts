@@ -42,7 +42,7 @@ export function shouldStop(dist: number, eps: number): boolean {
   return dist <= eps;
 }
 
-export type PointerPoint = { x: number; y: number };
+type PointerPoint = { x: number; y: number };
 
 /**
  * PointerTracker — one follow element (the dot, or the construction

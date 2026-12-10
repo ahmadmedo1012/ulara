@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
  *   ─────────────────────────────────
  *   <div class="pf-page" data-width="reading">…</div>
  */
-export type PageFrameWidth = 'reading' | 'default' | 'wide' | 'full';
+type PageFrameWidth = 'reading' | 'default' | 'wide' | 'full';
 
 export function PageFrame({
   width = 'default',

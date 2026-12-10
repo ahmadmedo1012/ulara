@@ -49,7 +49,7 @@ interface IllustrationBaseProps {
  * must not carry alt text; non-decorative scenes are role="img" and
  * REQUIRE a non-empty Arabic alt string (audit 11-e P2-18).
  */
-export type IllustrationProps =
+type IllustrationProps =
   | (IllustrationBaseProps & { decorative: true; alt?: undefined })
   | (IllustrationBaseProps & { decorative?: false; alt: string });
 

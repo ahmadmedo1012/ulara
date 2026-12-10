@@ -20,7 +20,7 @@ import { createPortal } from 'react-dom';
 import { useFocusTrap } from './useFocusTrap';
 import { useDelayedUnmount } from './useDelayedUnmount';
 
-export interface ModalProps {
+interface ModalProps {
   open: boolean;
   onClose: () => void;
   /** Set false to disable click-outside dismissal. Defaults to true. */

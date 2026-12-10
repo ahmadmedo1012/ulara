@@ -77,4 +77,3 @@ export function EmptyResultsPlate({ title }: { title?: string }): JSX.Element {
   );
 }
 
-export default EmptyResultsPlate;

@@ -20,7 +20,7 @@ import { EmptyState, ListSkeleton } from '../primitives/States';
  * renders `empty` or the honest default EmptyState. The 44px row floor
  * is CSS-enforced (.pf-row min-block-size).
  */
-export type RowListProps = {
+type RowListProps = {
   children?: ReactNode;
   density?: 'comfortable' | 'compact';
   'aria-label'?: string;
@@ -51,7 +51,7 @@ export function RowList({
   );
 }
 
-export type RowItemProps = {
+type RowItemProps = {
   /** Leading slot: icon, avatar, checkbox — 24px-ish, never a color well. */
   leading?: ReactNode;
   title: ReactNode;

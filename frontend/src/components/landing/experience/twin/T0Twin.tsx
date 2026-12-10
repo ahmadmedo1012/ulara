@@ -16,7 +16,7 @@ import { PrintmakingBackdrop } from '../art/PrintmakingBackdrop';
 import { CHARACTER_ART, type CharacterArt } from '../art/generated-characters';
 import { INKED_PANEL_FRAMES, STATION_SEALS } from '../art/generated-art';
 
-export function getCharacterArt(kind: string, state: string): CharacterArt | undefined {
+function getCharacterArt(kind: string, state: string): CharacterArt | undefined {
   return CHARACTER_ART.find((a) => a.kind === kind && a.state === state);
 }
 import { PHASES, STATIONS } from '../copy';
@@ -24,7 +24,7 @@ import { STORY_BEATS, STORY_DEMO_LABEL, type StoryBeat } from '../story';
 
 const CLOSE_UP_BEATS = new Set([2, 3, 7, 23]);
 
-export interface TwinPanelProps {
+interface TwinPanelProps {
   readonly beat: StoryBeat;
   readonly panelIndex: number;
   readonly showPicker?: boolean;
@@ -38,7 +38,7 @@ function sceneForBeat(index: number) {
   return 'door';
 }
 
-export function CharacterPortrait({ beat }: { beat: StoryBeat }) {
+function CharacterPortrait({ beat }: { beat: StoryBeat }) {
   const art = getCharacterArt(beat.character, beat.state);
   if (!art) return null;
   const hullInk = beat.index === 23 ? 'var(--accent)' : 'var(--ink)';
@@ -119,7 +119,7 @@ export function CharacterPortrait({ beat }: { beat: StoryBeat }) {
   );
 }
 
-export function TwinStationPicker() {
+function TwinStationPicker() {
   const [sealed, setSealed] = useState<readonly number[]>([]);
   const last = sealed[sealed.length - 1];
   const lastName = last === undefined ? '' : (STATIONS[last]?.name ?? '');
@@ -232,10 +232,6 @@ export function T0TwinPanel({ beat, panelIndex, showPicker }: TwinPanelProps) {
   );
 }
 
-export function T0TwinPanelForAct({ act }: { act: number }) {
-  const beat = STORY_BEATS.find((b) => b.act === act) ?? STORY_BEATS[0]!;
-  return <T0TwinPanel beat={beat} panelIndex={beat.index} showPicker={act === 3} />;
-}
 
 export function T0TwinStrip() {
   return (

@@ -24,7 +24,7 @@ import { useReducedMotion } from '../motion/useReducedMotion';
  * Direct-import member (the CountIn precedent) — NOT a barrel key:
  * tests/motion/Skeleton.test.tsx pins the motion barrel's exact keys.
  */
-export interface CelebrateProps {
+interface CelebrateProps {
   /** Stable event id (e.g. `ula-level:<user>:4`) — re-renders with the
       same id never replay; a mounted Celebrate plays exactly once. */
   id: string;

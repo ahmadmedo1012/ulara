@@ -13,9 +13,6 @@ import type { ReactNode } from 'react';
 
 /* ── primitives ─────────────────────────────────────────────── */
 
-export function ArtDot({ fill, r = 3 }: { fill: string; r?: number }) {
-  return <circle cx={r} cy={r} r={r} fill={fill} />;
-}
 
 /** A grid of ink dots — the "registration" texture of the system. */
 export function ArtDots({ w = 7, h = 5, gap = 14, fill = 'var(--w-ink)', opacity = 0.22 }: { w?: number; h?: number; gap?: number; fill?: string; opacity?: number }) {

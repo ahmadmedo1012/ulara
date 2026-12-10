@@ -33,7 +33,7 @@ import { ScribeCursor } from './ScribeCursor';
 import type { ExperienceAct, ExperienceRole, ExperienceTier, Point2D } from './engine/types';
 import '../../../styles/landing/experience.css';
 
-export interface ExperienceShellProps {
+interface ExperienceShellProps {
   onExitToDocument: () => void;
 }
 

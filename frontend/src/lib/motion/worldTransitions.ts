@@ -16,11 +16,10 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
-export const ENTER_CLASS = 'w-route-enter';
-export const EXIT_CLASS = 'w-route-exit';
+const ENTER_CLASS = 'w-route-enter';
 
 /** True when the runtime supports same-document view transitions. */
-export function supportsViewTransitions(): boolean {
+function supportsViewTransitions(): boolean {
   return typeof document !== 'undefined' && 'startViewTransition' in document;
 }
 

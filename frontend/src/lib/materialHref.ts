@@ -43,13 +43,13 @@
 import { ROUTES } from './routes';
 
 /** A material row subset: everything the helper needs. */
-export interface MaterialHrefInput {
+interface MaterialHrefInput {
   url: string;
   /** Material display name — feeds the viewer's `?title=`. */
   name?: string | null;
 }
 
-export type MaterialHref =
+type MaterialHref =
   | { kind: 'viewer'; to: string }
   | { kind: 'external'; href: string }
   | { kind: 'unavailable' };

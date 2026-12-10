@@ -27,7 +27,7 @@ import { createPortal } from 'react-dom';
 import { useFocusTrap } from './useFocusTrap';
 import { useDelayedUnmount } from './useDelayedUnmount';
 
-export interface CommandPaletteProps {
+interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
   /** Set false to disable backdrop click dismissal. Defaults to true. */

@@ -51,7 +51,7 @@ import { useAnchorFocusReturn } from './useAnchorFocusReturn';
 import { useDelayedUnmount } from './useDelayedUnmount';
 import { useOverlayRegistration } from './useOverlayRegistration';
 
-export interface DropdownProps {
+interface DropdownProps {
   open: boolean;
   onClose: () => void;
   anchorRef: RefObject<HTMLElement | null>;
@@ -72,7 +72,7 @@ export interface DropdownProps {
   children: ReactNode;
 }
 
-export interface DropdownItemProps {
+interface DropdownItemProps {
   onSelect: () => void;
   disabled?: boolean;
   children: ReactNode;

@@ -24,7 +24,7 @@
  * their own listeners (the React effects own their lifecycle).
  */
 
-export type SheetFrameFn = (now: number) => void;
+type SheetFrameFn = (now: number) => void;
 
 const subscribers = new Set<SheetFrameFn>();
 

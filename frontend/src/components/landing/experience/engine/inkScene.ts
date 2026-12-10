@@ -28,7 +28,7 @@ interface MeshEntry {
   readonly mesh: Mesh;
 }
 
-export interface InkSceneState {
+interface InkSceneState {
   readonly role: ExperienceRole;
   /** 0..17 — the story chapter; drives per-beat scene variation */
   readonly chapter: number;

@@ -182,7 +182,7 @@ export function canStreamAi(): boolean {
   );
 }
 
-export interface AiStreamRequest {
+interface AiStreamRequest {
   conversationId?: string;
   message: string;
   signal: AbortSignal;

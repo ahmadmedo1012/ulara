@@ -38,7 +38,7 @@ import { useAnchorFocusReturn } from './useAnchorFocusReturn';
 import { useDelayedUnmount } from './useDelayedUnmount';
 import { useOverlayRegistration } from './useOverlayRegistration';
 
-export interface PopoverProps {
+interface PopoverProps {
   open: boolean;
   onClose: () => void;
   /** Element to anchor against. The popover is positioned below it. */

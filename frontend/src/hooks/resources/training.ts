@@ -16,7 +16,7 @@ import { api, unwrap } from '../../lib/api';
  * classification. */
 
 // ── Achievements / Skills / Leaderboard ────────────────────────
-export interface UserAchievement {
+interface UserAchievement {
   unlockedAt: string;
   achievement: { id: string; name: string; description?: string; icon?: string | null; xp: number };
 }
@@ -27,7 +27,7 @@ export function useMyAchievements() {
   });
 }
 
-export interface UserSkill {
+interface UserSkill {
   level: number;
   progressPct: number;
   skill: { id: string; name: string; category?: string | null; icon?: string | null };
@@ -39,15 +39,6 @@ export function useMySkills() {
   });
 }
 
-export interface LeaderEntry {
-  id: string;
-  firstName: string;
-  lastName: string;
-  avatarInitials?: string | null;
-  avatarColor?: string | null;
-  totalXp: number;
-  level: number;
-}
 
 // ── Training (Self-Development) ───────────────────────────────
 export type TrainingCategory =
@@ -94,7 +85,7 @@ export interface TrainingLessonView {
   quizQuestion?: string | null;
   isCompleted: boolean;
 }
-export interface TrainingTrackDetail {
+interface TrainingTrackDetail {
   id: string;
   slug: string;
   title: string;
@@ -134,7 +125,7 @@ export function useEnrollTrack() {
   });
 }
 
-export interface CompleteLessonResult {
+interface CompleteLessonResult {
   newlyCompleted: boolean;
   pointsAwarded: number;
   totalPoints: number;
@@ -161,7 +152,7 @@ export function useCompleteLesson() {
   });
 }
 
-export interface TrainingMeSummary {
+interface TrainingMeSummary {
   points: number;
   level: { level: number; tier: Tier; toNext: number; pctIntoLevel: number };
   badgeCount: number;
@@ -177,7 +168,7 @@ export function useTrainingMe() {
   });
 }
 
-export interface UserBadgeRow {
+interface UserBadgeRow {
   slug: string;
   title: string;
   description: string;
@@ -212,7 +203,7 @@ export function useMyTrainingCerts() {
   });
 }
 
-export interface LeaderboardRow {
+interface LeaderboardRow {
   rank: number;
   userId: string;
   name: string;

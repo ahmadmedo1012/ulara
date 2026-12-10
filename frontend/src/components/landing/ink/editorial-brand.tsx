@@ -20,4 +20,3 @@ export function EditorialBrandPlate({ title }: { title?: string } = {}): JSX.Ele
   );
 }
 
-export default EditorialBrandPlate;

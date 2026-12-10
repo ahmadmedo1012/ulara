@@ -5,7 +5,7 @@
  * on a dark/crimson scene it is paper; on a paper scene it is ink. Pure DOM,
  * so T1/T0 render the same thumb without a second GL context.
  */
-export interface EngravedScrollbarProps {
+interface EngravedScrollbarProps {
   /** 0..1 progress through the story */
   progress: number;
   /** 0..1 luminance of the scene behind; < 0.35 flips the thumb to paper */

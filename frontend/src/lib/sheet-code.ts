@@ -28,4 +28,3 @@ export const PUBLIC_SHEET_CODES = {
   help: 'C-05',
 } as const;
 
-export type PublicSheetKey = keyof typeof PUBLIC_SHEET_CODES;

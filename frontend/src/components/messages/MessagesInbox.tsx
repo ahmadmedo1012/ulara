@@ -152,7 +152,7 @@ export function collectCorrespondents(
 /** One rendered day group: a stable machine key (group identity for
  * React reconciliation + the unit suite — never shown) + the
  * deterministic Arabic label + the group's rows in server order. */
-export interface MessageDayGroup<T extends { createdAt: string }> {
+interface MessageDayGroup<T extends { createdAt: string }> {
   key: string;
   label: string;
   rows: T[];
@@ -223,7 +223,7 @@ export function groupMessagesByDay<T extends { createdAt: string }>(
 /** What renderCompose receives: the reply preset (null = a fresh
  * compose), the inbox-derived correspondents pool, and the close
  * callback that owns the inbox's compose state (null = closed). */
-export interface ComposeRenderArgs {
+interface ComposeRenderArgs {
   preset: { id: string; name: string } | null;
   correspondents: Array<{ id: string; name: string }>;
   onClose: () => void;

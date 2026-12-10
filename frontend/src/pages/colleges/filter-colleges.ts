@@ -22,7 +22,7 @@ export type FilterState = {
   query: string;
 };
 
-export type FilterResult<T> = {
+type FilterResult<T> = {
   items: T[];
   total: number;
 };

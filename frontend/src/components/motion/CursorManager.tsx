@@ -74,9 +74,9 @@ import './cursor.css';
    mount → cleanup → mount leaves zero listeners and zero rAFs.
    ═════════════════════════════════════════════════════════════════════ */
 
-export type CursorState = 'default' | 'link' | 'text' | 'drag' | 'hidden';
+type CursorState = 'default' | 'link' | 'text' | 'drag' | 'hidden';
 
-export type CursorManagerProps = {
+type CursorManagerProps = {
   /** R311 §1.3 — while true the layer renders null and its pointer
    * pipeline is fully torn down (the landing route owns the pointer
    * with its square instrument; no circular glyph may compete). */

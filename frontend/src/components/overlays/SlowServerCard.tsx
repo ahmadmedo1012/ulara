@@ -33,7 +33,7 @@ const STATUS_LINES: readonly string[] = [
 
 const ROTATE_MS = 4000;
 
-export interface SlowServerCardProps {
+interface SlowServerCardProps {
   /** Re-fired by the retry button (the wiring re-issues its probe). */
   onRetry?: () => void;
   /** Rotation cadence — exposed for tests. */

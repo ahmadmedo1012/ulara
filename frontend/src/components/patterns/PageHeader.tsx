@@ -21,7 +21,7 @@ import { Icon } from '../Icon';
  * (teacher dashboard 02→01→03) and sequential-in-DOM cannot be kept
  * honest across filtered states. The h1 is the name, alone.
  */
-export type PageBreadcrumb = {
+type PageBreadcrumb = {
   label: string;
   to?: string;
 };

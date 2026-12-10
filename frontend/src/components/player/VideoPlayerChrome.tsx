@@ -67,7 +67,7 @@ type FsDocument = Document & {
 };
 type FsElement = HTMLElement & { webkitRequestFullscreen?: () => void };
 
-export interface VideoPlayerChromeProps {
+interface VideoPlayerChromeProps {
   /** The host page's video ref — the chrome drives THE SAME element. */
   videoRef: RefObject<HTMLVideoElement>;
   /** Checkpoint trigger times (sec) — rendered as gold notches on the rail. */

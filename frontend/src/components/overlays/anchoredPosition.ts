@@ -32,9 +32,9 @@
  */
 import { useLayoutEffect, useState, type RefObject } from 'react';
 
-export type AnchorPlacement = 'start' | 'end';
+type AnchorPlacement = 'start' | 'end';
 
-export interface AnchoredPosition {
+interface AnchoredPosition {
   top: number;
   left: number;
   /** Vertical px cap so tall panels scroll instead of clipping. */

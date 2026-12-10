@@ -79,7 +79,7 @@ export function useAnnouncements() {
   });
 }
 
-export interface CreateAnnouncementInput {
+interface CreateAnnouncementInput {
   scope: 'PLATFORM' | 'FACULTY' | 'DEPARTMENT' | 'OFFERING';
   scopeId?: string;
   title: string;
@@ -118,7 +118,7 @@ export function useCompetitions() {
   });
 }
 
-export interface CompetitionDetail extends CompetitionRow {
+interface CompetitionDetail extends CompetitionRow {
   organizerId: string;
   entries: Array<{
     id: string;
@@ -143,7 +143,7 @@ export function useCompetition(id: string | undefined) {
   });
 }
 
-export interface CreateCompetitionInput {
+interface CreateCompetitionInput {
   title: string;
   description: string;
   category: string;
@@ -161,7 +161,7 @@ export function useCreateCompetition() {
   });
 }
 
-export interface EnterCompetitionInput {
+interface EnterCompetitionInput {
   title: string;
   body: string;
   fileUrl?: string;
@@ -241,7 +241,7 @@ export function useCampusEvents() {
   });
 }
 
-export interface CreateCampusEventInput {
+interface CreateCampusEventInput {
   title: string;
   description: string;
   location: string;
@@ -298,7 +298,7 @@ export function useStudyRooms() {
   });
 }
 
-export interface CreateStudyRoomInput {
+interface CreateStudyRoomInput {
   /** 1..120 حرفاً بعد التقليم (createStudyRoomSchema). */
   name: string;
   /** اختياري — ≤300 حرفاً. */
@@ -324,7 +324,7 @@ export function useCreateStudyRoom() {
 /** Join/leave input — the route needs `roomId`; `name` rides along only
  *  so the feedback toast can name the room (the rsvp/enter pattern in
  *  this domain passes the viewer context the same way). */
-export interface StudyRoomMembershipInput {
+interface StudyRoomMembershipInput {
   roomId: string;
   name: string;
 }

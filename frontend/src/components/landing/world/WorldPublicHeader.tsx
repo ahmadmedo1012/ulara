@@ -15,7 +15,7 @@ import { acquireScrollLock, releaseScrollLock } from '../../../lib/scrollLock';
 import { useFocusTrap } from '../../overlays/useFocusTrap';
 import '../../../styles/landing/landing-chrome.css';
 
-export const PUBLIC_SECTIONS = [
+const PUBLIC_SECTIONS = [
   { id: 'product', label: 'المنصّة' },
   { id: 'pillars', label: 'لماذا أُلارا' },
   { id: 'journey', label: 'كيف تبدأ' },

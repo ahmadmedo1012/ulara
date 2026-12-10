@@ -98,7 +98,7 @@ const HOLD_MS = 4000;
  * onboarding modal's fade short (mirrors useDelayedUnmount's math). */
 const HANDOFF_SLACK_MS = 80;
 
-export interface MilestoneSceneProps {
+interface MilestoneSceneProps {
   /** Override the auto-dismiss hold (ms). Default 4000. */
   holdMs?: number;
 }

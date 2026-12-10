@@ -13,18 +13,10 @@
  */
 import type { CharacterKind } from './engine/geometry';
 import type { ExperienceRole } from './engine/types';
-import { MANTRA_LINES, MANTRA_SENTENCE } from './copy';
+import { MANTRA_SENTENCE } from './copy';
 
 export const STORY_DEMO_LABEL = 'نموذج توضيحي';
 
-export const STORY_ACT_LABELS = [
-  'الانطلاق',
-  'الطاولتان',
-  'اختيار الخيط',
-  'رسم المسار',
-  'المجموعة',
-  'الباب',
-] as const;
 
 export type HardshipId = 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' | 'T1' | 'T2' | 'T3' | 'D1';
 
@@ -100,23 +92,12 @@ export const STORY_BEATS: readonly StoryBeat[] = [
 ];
 
 export const STORY_COUNT = STORY_BEATS.length;
-export const MANTRA = MANTRA_LINES;
 
-export function beatAt(index: number): StoryBeat {
-  const found = STORY_BEATS[index];
-  if (!found) throw new Error(`story: beat ${index} out of range`);
-  return found;
-}
 
 export function beatsForAct(act: number): readonly StoryBeat[] {
   return STORY_BEATS.filter((b) => b.act === act);
 }
 
-export function beatByHardship(id: HardshipId): StoryBeat {
-  const found = STORY_BEATS.find((b) => b.hardship === id);
-  if (!found) throw new Error(`story: hardship ${id} has no beat`);
-  return found;
-}
 
 /**
  * Where each hardship is RESOLVED in the story (beat index). T3 shares

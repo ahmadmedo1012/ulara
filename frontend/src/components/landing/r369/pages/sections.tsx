@@ -59,13 +59,6 @@ export function PageHead({
 /* ── Shimmer rows: token-correct loading placeholder (until slice E) ── */
 
 /* ── DoorGrid: T2 cards linking onward ── */
-export interface Door {
-  to: string;
-  icon: GlyphName;
-  title: string;
-  body: string;
-  tint?: string;
-}
 
 /* ── ArticleBody: T1 prose in the world's voice ── */
 export function ArticleSection({

@@ -32,15 +32,11 @@ import { formatPctValue } from '../../utils/numbers';
 export type ThemeColor = 'green' | 'amber' | 'red' | 'purple' | 'gold' | 'brand';
 
 export { Button, Input, FormField } from './Form';
-export type { ButtonVariant, ButtonSize } from './Form';
 export { PageHeader } from './PageHeader';
 // r351 A2 (Q2): the one bidi-isolate helper for numbers + units/percent.
 /* R189 «سجلّ أُلارا» — the ledger product language (see Ledger.tsx). */
 export {
   StatStrip, Sparkline, ProgressRing, LedgerPanel, LedgerRow,
-} from './Ledger';
-export type {
-  StatTone, StatCellData, SparkTone, ZoneTone, LedgerRowProps,
 } from './Ledger';
 
 /* ─── Card ──────────────────────────────────────────────── */
@@ -314,7 +310,7 @@ export function ProgressBar({
 }
 
 /* ─── Alert row (color = colored dot, body neutral) ──── */
-export type AlertColor = 'red' | 'amber' | 'green' | 'purple' | 'gold' | 'brand';
+type AlertColor = 'red' | 'amber' | 'green' | 'purple' | 'gold' | 'brand';
 
 export function AlertRow({
   color = 'brand',

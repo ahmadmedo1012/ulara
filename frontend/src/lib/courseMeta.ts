@@ -62,7 +62,7 @@ export const ASSIGNMENT_KIND_LABEL: Record<AssignmentKind, string> = {
  * shared home the dashboard agenda + the calendar needed; the exams
  * page keeps its local copy until its own fold (no cosmetic refactor).
  */
-export type ExamKindKey = 'QUIZ' | 'MIDTERM' | 'FINAL' | 'PRACTICE';
+type ExamKindKey = 'QUIZ' | 'MIDTERM' | 'FINAL' | 'PRACTICE';
 
 export const EXAM_KIND_LABEL: Record<ExamKindKey, string> = {
   QUIZ: 'اختبار قصير',
@@ -107,7 +107,7 @@ export const MATERIAL_TYPE_LABEL: Record<MaterialType, string> = {
 
 export type GradeBandKey = 'EXCELLENT' | 'VERY_GOOD' | 'GOOD' | 'PASS' | 'WEAK';
 
-export interface GradeBand {
+interface GradeBand {
   key: GradeBandKey;
   /** Arabic band label — the shared vocabulary. */
   label: string;

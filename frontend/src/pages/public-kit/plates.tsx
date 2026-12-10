@@ -10,7 +10,7 @@ import { EditorialPlate } from '../../components/landing/ink/EditorialPlate';
 
 /** The capabilities ledger: a checked sheet with a tally rail —
  *  one check per live capability, the [06] count at its foot. */
-export const EDITORIAL_LEDGER_SEED = 20261210;
+const EDITORIAL_LEDGER_SEED = 20261210;
 
 export function EditorialLedgerPlate({ title }: { title?: string }): JSX.Element {
   return <EditorialPlate seed={EDITORIAL_LEDGER_SEED} title={title} paths={[

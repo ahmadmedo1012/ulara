@@ -55,12 +55,12 @@ import { useSyncExternalStore } from 'react';
 
 /* ─── Opt-in plugin option types (augment Chart.js plugin options) ─── */
 
-export type UlaraGradientFillOptions = {
+type UlaraGradientFillOptions = {
   /** Fill line-dataset areas with accent-fading canvas gradients. */
   enabled: boolean;
 };
 
-export type UlaraCenterLabelOptions = {
+type UlaraCenterLabelOptions = {
   /** Big value rendered with --type-metric tokens. */
   value: string;
   /** Optional caption under the value (--type-label tokens). */
@@ -347,7 +347,7 @@ export function lineFillGradient(color: string) {
 
 /* ─── Motion profile ───────────────────────────────────────────────── */
 
-export type ChartAnimationProfile = { duration: number; easing: 'easeOutQuart' };
+type ChartAnimationProfile = { duration: number; easing: 'easeOutQuart' };
 
 /**
  * Shared animation profile for every chart.

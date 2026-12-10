@@ -24,7 +24,7 @@ const LEAD_BY_MODE: Record<string, number> = {
   'community-table': 1,
 };
 
-export interface CollectionDemosProps {
+interface CollectionDemosProps {
   chapter: number;
   activePlate: number | null;
   onSelectPlate: (idx: number | null) => void;

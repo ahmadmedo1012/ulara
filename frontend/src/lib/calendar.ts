@@ -57,7 +57,7 @@ export function tripoliTime(input: Date | string): string {
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 /** A civil date in the audience calendar (month is 0-based, Date-style). */
-export interface CivilDate {
+interface CivilDate {
   year: number;
   month: number; // 0 = January … 11 = December
   day: number;
@@ -160,7 +160,7 @@ export interface CalendarEvent {
 }
 
 /** Structural subset of MyEnrollment the schedule expansion reads. */
-export interface ScheduleSourceInput {
+interface ScheduleSourceInput {
   offeringId: string;
   courseName: string;
   slots: Array<{ dayOfWeek: number; startTime: string }>;
@@ -198,7 +198,7 @@ export function classEventsFromSchedule(
 }
 
 /** Structural input of datedEvents — one wire row with an instant. */
-export interface DatedEventInput {
+interface DatedEventInput {
   id: string;
   title: string;
   at: string; // ISO instant
@@ -222,7 +222,7 @@ export function datedEvents(
 }
 
 /** Structural input of examEvents — the /exams/me row subset. */
-export interface ExamEventInput {
+interface ExamEventInput {
   id: string;
   title: string;
   openAt: string | null;

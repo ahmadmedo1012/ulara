@@ -12,7 +12,7 @@ export type Density = 'comfortable' | 'compact';
 
 const KEY = 'ulara-density';
 
-export function readDensity(): Density {
+function readDensity(): Density {
   try {
     return localStorage.getItem(KEY) === 'compact' ? 'compact' : 'comfortable';
   } catch {
@@ -20,7 +20,7 @@ export function readDensity(): Density {
   }
 }
 
-export function applyDensity(d: Density): void {
+function applyDensity(d: Density): void {
   const html = document.documentElement;
   if (d === 'compact') html.setAttribute('data-density', 'compact');
   else html.removeAttribute('data-density');

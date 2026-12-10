@@ -19,7 +19,7 @@ import '../../styles/charts/ul-chart.css';
 
 type ChartStateKind = 'loading' | 'empty' | 'error';
 
-export type ChartStateProps = {
+type ChartStateProps = {
   /** Which non-data seat to render. */
   state: ChartStateKind;
   /** The chart's accessible name AND its visible heading — the same

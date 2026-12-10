@@ -19,7 +19,7 @@ import { formatPctValue } from '../../utils/numbers';
  * faking numbers (the scan endpoint reports no increments).
  */
 
-export type ScanTier = 'ok' | 'warn' | 'bad';
+type ScanTier = 'ok' | 'warn' | 'bad';
 
 function plagiarismTier(pct?: number | null): ScanTier {
   if (pct == null) return 'ok';

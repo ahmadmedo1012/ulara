@@ -94,6 +94,14 @@
 .r404-map-stations {
   position: relative;
   z-index: var(--r404-z-map-stations);
+  /* the stations own the 1fr track (board column 2) — the phase rail
+     takes the narrow auto column at the inline-start edge. Without the
+     explicit placement, auto-placement put the stations <ol> (first
+     child) into the auto track and stretched the rail across the 1fr
+     rest: the serpentine collapsed to its content width and the phase
+     bands painted as wide tinted stripes (measured 370px vs 965px). */
+  grid-column: 2;
+  grid-row: 1;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   grid-template-rows: repeat(4, 1fr);
@@ -148,6 +156,11 @@
 /* the phase rail — the four academic phase labels at the edge, each
    on its own tinted band */
 .r404-map-phases {
+  /* explicit placement: the narrow rail rides board column 1 (the
+     inline-start edge — right in RTL, left in LTR), the stations the
+     1fr column 2 (see the stations' note). */
+  grid-column: 1;
+  grid-row: 1;
   display: grid;
   grid-template-rows: repeat(4, 1fr);
   gap: var(--w-s2);
@@ -201,9 +214,13 @@
   color: var(--w-paper);
   border-color: color-mix(in srgb, var(--w-paper) 32%, transparent);
 }
-.matrix-course-head .btn.ghost:hover {
-  background: color-mix(in srgb, var(--w-paper) 12%, transparent);
-  color: var(--w-paper);
+/* the head's ghost hover is a color step, guarded per the motion
+   contract (a bare :hover sticks on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .matrix-course-head .btn.ghost:hover {
+    background: color-mix(in srgb, var(--w-paper) 12%, transparent);
+    color: var(--w-paper);
+  }
 }
 /* the bento cell register: hairline tiles, roomier than the old
    chips, the name one rung louder */
@@ -294,7 +311,12 @@
     opacity var(--r404-t-pop) var(--w-ease-out),
     transform var(--r404-t-pop) var(--life-spring-snappy);
 }
-.matrix-cell:hover .r404-cell-pop,
+/* hover arm guarded per the motion contract; the focus arms stay
+   unguarded — a touch user's tap focuses the cell and must still open
+   the popover */
+@media (hover: hover) and (pointer: fine) {
+  .matrix-cell:hover .r404-cell-pop { opacity: 1; transform: none; }
+}
 .matrix-cell:focus-visible .r404-cell-pop,
 .matrix-cell:focus-within .r404-cell-pop {
   opacity: 1;

@@ -35,12 +35,12 @@ import {
 import { LOCKUP, STACKED, WORDMARK_VIEWBOX } from './lockups';
 import { WORDMARK_AR, WORDMARK_LATIN } from './wordmark.generated';
 
-export type LogoVariant = 'lockup' | 'mark' | 'wordmark' | 'stacked';
+type LogoVariant = 'lockup' | 'mark' | 'wordmark' | 'stacked';
 /** 'auto' themes by tokens; 'ink' / 'paper' are literal settings for fixed
  *  grounds; 'mono' is one colour (currentColor everywhere). 'royal' and
  *  'sienna' are retired spellings kept as aliases of 'ink' (the star keeps
  *  its gold) so older callers keep rendering. */
-export type LogoTone = 'auto' | 'ink' | 'paper' | 'mono' | 'royal' | 'sienna';
+type LogoTone = 'auto' | 'ink' | 'paper' | 'mono' | 'royal' | 'sienna';
 
 export function Logo(props: {
   /** default 'lockup' (horizontal, RTL order: mark right, wordmark left) */

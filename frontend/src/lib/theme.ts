@@ -9,7 +9,7 @@
  * gate only — no new state machinery.
  */
 
-export type ThemeSurface = 'light' | 'dark';
+type ThemeSurface = 'light' | 'dark';
 
 interface RGB { r: number; g: number; b: number }
 

@@ -2,7 +2,7 @@ import { cloneElement, isValidElement } from 'react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 /** Column headers + data rows for the screen-reader fallback table. */
-export type ChartTable = {
+type ChartTable = {
   /** Screen readers announce the caption before the data. */
   caption: string;
   /** Column headers in reading order. */
@@ -11,7 +11,7 @@ export type ChartTable = {
   rows: readonly (readonly (string | number)[])[];
 };
 
-export type ChartFrameProps = {
+type ChartFrameProps = {
   /**
    * Accessible name for the chart (WCAG 1.1.1 — a canvas is opaque to
    * assistive tech without it). Required; summarise the series, e.g.

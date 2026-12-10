@@ -69,7 +69,7 @@ export function chapterAt(index: number): ChapterMeta {
 /** The T2 WebGL2 renderer a chapter's act runs on: the engraved scene for
  * acts 0–2, its ink-dye continuation for acts 3–5. Both are WebGL2, so every
  * chapter renders through the T2 path. */
-export type T2SceneName = 'engraved' | 'dye';
+type T2SceneName = 'engraved' | 'dye';
 
 export function t2SceneForAct(act: ExperienceAct): T2SceneName {
   return act <= 2 ? 'engraved' : 'dye';

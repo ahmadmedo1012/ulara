@@ -23,7 +23,7 @@ export type MilestoneId =
   | 'first-course-complete'
   | `exam-window-opens:${string}`;
 
-export interface MilestoneState {
+interface MilestoneState {
   pendingScene: MilestoneId | null;
   dismissPending(): void;
 }

@@ -302,15 +302,16 @@ describe('r172a §2 → r188 — the landing CTA rides the canonical accent pair
   });
 
   it('the landing CTA markup consumes the shared primitive (no private colour class)', () => {
-    /* r369 — the hero/finale/nav CTAs are `.w369-btn` + `.w369-btn-primary`
-     * from the landing sheet, and the sheet paints them from tokens only
-     * (asserted above). The funnel contract hooks are the same seats the
-     * funnel test reads. */
-    const bands = read('src/components/landing/r369/index.tsx');
-    expect(bands).toContain('w369-hero-actions');
-    expect(bands).toContain('w369-cta-actions');
-    expect(bands).toContain('w369-nav-actions');
-    expect(bands).not.toContain('ln-btn-gold');
+    /* world/2 reconciliation: the w369 composition is retired from the
+     * route (r402) — the live funnel CTAs are the world surface's
+     * .w2-btn family painted from tokens only (asserted above). The
+     * funnel contract hooks are the same seats the funnel test reads. */
+    const hero = read('src/components/landing/world/sections/Hero.tsx');
+    const header = read('src/components/landing/world/WorldPublicHeader.tsx');
+    expect(hero).toContain('w2-hero-actions');
+    expect(hero).toContain('w2-btn--accent'); // the primary registration door
+    expect(header).toContain('w2-header-cta');
+    expect(header + hero).not.toContain('ln-btn-gold');
   });
 });
 

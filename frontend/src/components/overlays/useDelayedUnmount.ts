@@ -40,7 +40,7 @@ export function readMotionDurationMs(token: string, fallbackMs: number): number 
   return Number.isFinite(ms) ? ms : fallbackMs;
 }
 
-export interface DelayedUnmount {
+interface DelayedUnmount {
   /** Render the overlay while this is true (includes the exit window). */
   rendered: boolean;
   /** Call from the exit animation's onAnimationEnd — immediate unmount. */

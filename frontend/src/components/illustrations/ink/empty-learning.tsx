@@ -68,4 +68,3 @@ export function EmptyLearningPlate({ title }: { title?: string }): JSX.Element {
   );
 }
 
-export default EmptyLearningPlate;

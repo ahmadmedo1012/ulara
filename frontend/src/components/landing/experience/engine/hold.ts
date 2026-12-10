@@ -13,7 +13,7 @@
  * spring itself is mechanical state, not decoration.
  */
 
-export interface HoldRingOptions {
+interface HoldRingOptions {
   /** threshold the hold must reach (the advance intent is ≥ 450 ms) */
   readonly holdMs: number;
   /** fire-once flag; when it returns true the ring stops accepting holds */

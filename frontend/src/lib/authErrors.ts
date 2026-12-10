@@ -16,7 +16,7 @@
  */
 import { apiErrorDetail } from './format';
 
-export interface AuthErrorView {
+interface AuthErrorView {
   /**
    * رسالة الخلفية العربية كما كتبها الخادم (verbatim)، أو undefined حين
    * لا استجابة (شبكة) أو حين يرفضها الحارس العربي (نص لاتيني خالص).

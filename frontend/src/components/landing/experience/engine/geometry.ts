@@ -22,7 +22,7 @@ export type CharacterKind = 'student' | 'professor' | 'dean';
 /** every mesh kind the scene can build — the renderer caches one per kind */
 export const CHARACTER_MESH_KINDS: readonly CharacterKind[] = ['student', 'professor', 'dean'];
 
-export interface Transform {
+interface Transform {
   sx?: number;
   sy?: number;
   sz?: number;
@@ -32,17 +32,9 @@ export interface Transform {
   tz?: number;
 }
 
-const EMPTY: Mesh = {
-  positions: new Float32Array(0),
-  normals: new Float32Array(0),
-  uvs: new Float32Array(0),
-  indices: new Uint32Array(0),
-  vertexCount: 0,
-  triangleCount: 0,
-};
 
 /** Revolve a [radius, y] profile around the Y axis (closed top/bottom rings). */
-export function lathe(profile: ReadonlyArray<readonly [number, number]>, segments = 32): Mesh {
+function lathe(profile: ReadonlyArray<readonly [number, number]>, segments = 32): Mesh {
   if (profile.length < 2) throw new Error('lathe needs at least two profile points');
   const rings = profile.length;
   const positions: number[] = [];
@@ -81,7 +73,7 @@ export function lathe(profile: ReadonlyArray<readonly [number, number]>, segment
 }
 
 /** A UV sphere; the head of every character. */
-export function sphere(radius: number, rings = 16, segments = 24): Mesh {
+function sphere(radius: number, rings = 16, segments = 24): Mesh {
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
@@ -113,7 +105,7 @@ export function sphere(radius: number, rings = 16, segments = 24): Mesh {
 }
 
 /** An axis-aligned box (books, the professor's ledger, the dean's plinth). */
-export function box(w: number, h: number, d: number): Mesh {
+function box(w: number, h: number, d: number): Mesh {
   const x = w / 2;
   const y = h / 2;
   const z = d / 2;
@@ -142,7 +134,7 @@ export function box(w: number, h: number, d: number): Mesh {
   return finalize(positions, normals, uvs, indices);
 }
 
-export function transform(mesh: Mesh, t: Transform): Mesh {
+function transform(mesh: Mesh, t: Transform): Mesh {
   const { sx = 1, sy = 1, sz = 1, rz = 0, tx = 0, ty = 0, tz = 0 } = t;
   const cos = Math.cos(rz);
   const sin = Math.sin(rz);
@@ -167,7 +159,7 @@ export function transform(mesh: Mesh, t: Transform): Mesh {
   return { ...mesh, positions, normals };
 }
 
-export function merge(meshes: readonly Mesh[]): Mesh {
+function merge(meshes: readonly Mesh[]): Mesh {
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
@@ -247,4 +239,3 @@ export function characterMesh(kind: CharacterKind): Mesh {
 }
 
 /** The stage's static meshes are intentionally absent — screen passes draw it. */
-export const EMPTY_MESH = EMPTY;

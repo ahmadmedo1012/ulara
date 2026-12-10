@@ -25,7 +25,7 @@ import { Icon } from '../Icon';
 import { useFocusTrap } from './useFocusTrap';
 import { useDelayedUnmount } from './useDelayedUnmount';
 
-export interface LightboxProps {
+interface LightboxProps {
   open: boolean;
   onClose: () => void;
   /** Set false to disable backdrop click dismissal. Defaults to true. */

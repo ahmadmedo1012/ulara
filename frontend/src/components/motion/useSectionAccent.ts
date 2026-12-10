@@ -37,14 +37,14 @@ import { useReducedMotion } from './useReducedMotion';
 
 export type AccentKind = 'scene-paint';
 
-export interface UseSectionAccentOpts {
+interface UseSectionAccentOpts {
   /** IntersectionObserver threshold. Default 0.4. */
   threshold?: number;
   /** Disable the accent (e.g. while a parent is in skeleton state). */
   disabled?: boolean;
 }
 
-export interface UseSectionAccentResult<E extends HTMLElement = HTMLElement> {
+interface UseSectionAccentResult<E extends HTMLElement = HTMLElement> {
   ref: React.RefObject<E | null>;
   fired: boolean;
 }

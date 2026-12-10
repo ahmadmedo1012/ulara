@@ -21,7 +21,7 @@
  * or system state (QUIET_ROUTE below).
  */
 
-export type SoundName = 'tap' | 'confirm' | 'milestone';
+type SoundName = 'tap' | 'confirm' | 'milestone';
 
 const PREF_KEY = 'ula-sound';
 const SOURCES: Record<SoundName, string> = {

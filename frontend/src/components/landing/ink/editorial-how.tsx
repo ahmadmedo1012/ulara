@@ -14,4 +14,3 @@ export function EditorialHowPlate({ title }: { title?: string } = {}): JSX.Eleme
   ]} gold={[21]} />;
 }
 
-export default EditorialHowPlate;

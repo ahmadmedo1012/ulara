@@ -23,7 +23,7 @@ import { mulberry32 } from './prng';
 import type { CharacterKind } from './geometry';
 import type { ExperienceRole, Point2D } from './types';
 
-export interface CharacterDefinition {
+interface CharacterDefinition {
   readonly kind: CharacterKind;
   readonly role: ExperienceRole;
   /** the learning track whose hue lights the figure after the choice */
@@ -37,7 +37,7 @@ export interface CharacterDefinition {
   readonly rig: RigProfile;
 }
 
-export interface RigProfile {
+interface RigProfile {
   /** unit-space bone lengths (body height ≈ 1) */
   readonly spine: number;
   readonly head: number;
@@ -216,7 +216,7 @@ export function blendExpressions(
 }
 
 /** engraved face strokes in unit face space (centre = 0,0; width ≈ 1) */
-export interface FaceStrokes {
+interface FaceStrokes {
   readonly brows: readonly (readonly Point2D[])[];
   readonly eyes: readonly (readonly Point2D[])[];
   readonly lids: readonly (readonly Point2D[])[];
@@ -319,7 +319,7 @@ export function faceStrokes(m: FaceMarks): FaceStrokes {
 
 /* ── 2. cut-out skeleton: joint angles → Bézier hulls ──────────────── */
 
-export interface JointAngles {
+interface JointAngles {
   /** torso lean (radians, + leans forward) */
   readonly spine: number;
   readonly headTilt: number;
@@ -329,7 +329,7 @@ export interface JointAngles {
   readonly legRight: readonly [number, number];
 }
 
-export interface RigJoints {
+interface RigJoints {
   readonly pelvis: Point2D;
   readonly chest: Point2D;
   readonly head: Point2D;
@@ -348,7 +348,7 @@ export interface RigJoints {
 }
 
 /** one limb outline: a cubic through the joint, with the joint corner kept */
-export interface BezierHull {
+interface BezierHull {
   readonly start: Point2D;
   readonly c1: Point2D;
   readonly c2: Point2D;
@@ -596,7 +596,7 @@ export class VerletChain {
   }
 }
 
-export interface PaperParticle {
+interface PaperParticle {
   readonly x: number;
   readonly y: number;
   readonly rot: number;
@@ -701,7 +701,7 @@ export function eyeFollow(cursor: Point2D | null, face: Point2D, max = 0.028): P
 
 /* ── 5. the rig facade ─────────────────────────────────────────────── */
 
-export interface RigFrameInput {
+interface RigFrameInput {
   readonly t: number;
   /** live pointer in unit space (eye-follow), or null at rest */
   readonly cursor?: Point2D | null;
@@ -717,7 +717,7 @@ export interface RigFrameInput {
   readonly lighten?: number;
 }
 
-export interface RigFrame {
+interface RigFrame {
   readonly face: FaceMarks & { blink: number; gaze: Point2D };
   readonly joints: RigJoints;
   readonly hulls: readonly BezierHull[];

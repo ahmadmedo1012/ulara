@@ -38,7 +38,7 @@ function edgePath(seed: number, step: number, edge: 'top' | 'right' | 'bottom' |
   }
 }
 
-export interface PerlinBorderProps {
+interface PerlinBorderProps {
   /** a stable identity for the jitter; two borders on one page must differ */
   seed?: number;
   /** px of hand wobble on the 100×100 viewBox */

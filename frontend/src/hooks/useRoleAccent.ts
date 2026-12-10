@@ -19,7 +19,7 @@
 import { useEffect } from 'react';
 import { useMe } from './useAuth';
 
-export type RoleAccentKey =
+type RoleAccentKey =
   | 'student'
   | 'faculty'
   | 'department-head'

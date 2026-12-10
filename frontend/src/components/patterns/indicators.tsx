@@ -112,7 +112,7 @@ export function masteryLevel(mastery: number): 0 | 1 | 2 | 3 | 4 {
 /** The visual mark of one attendance record. EXCUSED joins ABSENT —
  *  the tick row's three states are presence-shaped, and an excused
  *  absence is honestly «not present». */
-export type AttendanceMark = 'present' | 'late' | 'absent';
+type AttendanceMark = 'present' | 'late' | 'absent';
 
 export function attendanceMark(status: string): AttendanceMark {
   if (status === 'PRESENT') return 'present';
@@ -334,7 +334,7 @@ export function MasteryCells({
  * a daily-log datum ships, `days` (Sunday-first, ≤7) lights the row up
  * unchanged.
  */
-export type StreakDay = 'done' | 'missed' | 'none';
+type StreakDay = 'done' | 'missed' | 'none';
 
 export function StreakTicks({
   days,
@@ -367,7 +367,7 @@ export function StreakTicks({
 }
 
 /** One class slot of the week timetable (real schedule data). */
-export interface ScheduleSlotView {
+interface ScheduleSlotView {
   id: string;
   start: string;
   end?: string;

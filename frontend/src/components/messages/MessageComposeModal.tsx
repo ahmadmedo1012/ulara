@@ -34,12 +34,12 @@ export interface RecipientOption {
 
 /** A role-specific discovery optgroup (the teacher's «طلاب المقرّر»,
  * the student's «أساتذة مقرّراتي»). */
-export interface RecipientGroup {
+interface RecipientGroup {
   label: string;
   options: Array<RecipientOption>;
 }
 
-export interface MessageComposeModalProps {
+interface MessageComposeModalProps {
   /** The reply target; the parent derives it from the clicked row so
    * the option is guaranteed present in the correspondents optgroup. */
   presetRecipient: { id: string; name: string } | null;

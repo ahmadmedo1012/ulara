@@ -56,7 +56,7 @@ export function planUploadMode(sizeBytes: number): 'single' | 'multipart' {
   return sizeBytes <= VIDEO_SINGLE_MAX_BYTES ? 'single' : 'multipart';
 }
 
-export interface UploadProgress {
+interface UploadProgress {
   /** 0…1 — the fraction of TOTAL bytes confirmed by the store. */
   fraction: number;
   /** Human line the UI may show («الجزء 3 من 12»). */

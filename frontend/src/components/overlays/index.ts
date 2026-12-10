@@ -32,26 +32,17 @@
  *     on <body>; Esc/Tab/outside-click paths are untouched).
  */
 export { Modal } from './Modal';
-export type { ModalProps } from './Modal';
 
 export { Sheet } from './Sheet';
-export type { SheetProps, SheetSide } from './Sheet';
 
-export type { ToastProps, ToastVariant } from './Toast';
 
 export { Popover } from './Popover';
-export type { PopoverProps } from './Popover';
 
 export { Dropdown, DropdownItem, DropdownSeparator } from './Dropdown';
-export type { DropdownProps, DropdownItemProps } from './Dropdown';
 
 export { Tooltip } from './Tooltip';
-export type { TooltipProps } from './Tooltip';
 
-export type { LightboxProps } from './Lightbox';
 
 export { CommandPalette } from './CommandPalette';
-export type { CommandPaletteProps } from './CommandPalette';
 
 export { NotificationPanel } from './NotificationPanel';
-export type { NotificationPanelProps } from './NotificationPanel';

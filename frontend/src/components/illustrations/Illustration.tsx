@@ -83,7 +83,7 @@ interface IllustrationBaseProps {
  * Discriminated by `title`: a titled piece is labelled content
  * (role="img"); everything else is decoration (aria-hidden).
  */
-export type IllustrationProps =
+type IllustrationProps =
   | (IllustrationBaseProps & { decorative?: true; title?: undefined })
   | (IllustrationBaseProps & { decorative: false; title: string })
   | (IllustrationBaseProps & { title: string; decorative?: undefined });

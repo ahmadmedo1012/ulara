@@ -17,7 +17,7 @@ import { Glyph, type GlyphName } from '../../components/icons';
  * rail gives the READER agency on wide screens: jump between the named
  * sections, see where you are. Fixed-positioned (zero layout shift,
  * no CLS — the ScrollSpine placement contract), pointer-events on. */
-export interface TocItem {
+interface TocItem {
   id: string;
   label: string;
 }
@@ -82,7 +82,7 @@ export function StickyToc({ items, label = 'محتويات الصفحة' }: { it
 /* ── FactRow: the hero's pill facts — every number derived from the
  * page's own real data at render time (LIVE_COUNT, real routes…).
  * The r369 grammar (`.p369-facts` / `.p369-fact`) is already styled. */
-export interface Fact {
+interface Fact {
   n: string;
   label: string;
   icon?: GlyphName;
@@ -130,7 +130,7 @@ export function Callout({
 }
 
 /* ── LinkRowCard: onward reading rows (icon + title + one-line body) ── */
-export interface RowLink {
+interface RowLink {
   to: string;
   icon: GlyphName;
   title: string;

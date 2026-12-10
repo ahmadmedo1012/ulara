@@ -13,7 +13,7 @@
  */
 import { isCommonPassword } from '../../lib/commonPasswords';
 
-export type PasswordTier = 'weak' | 'medium' | 'strong';
+type PasswordTier = 'weak' | 'medium' | 'strong';
 
 export function passwordStrengthTier(password: string): PasswordTier | null {
   if (password.length === 0) return null; // empty → no announcement

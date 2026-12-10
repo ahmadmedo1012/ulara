@@ -16,12 +16,11 @@
 
 import { mulberry32 } from '../engine/prng';
 
-export { mulberry32 };
 
 const r = (n: number): number => Math.round(n);
 
 /** {n/k} star polygon SVG path centred at (cx, cy). */
-export function starPolygonPath(
+function starPolygonPath(
   cx: number,
   cy: number,
   points: number,
@@ -41,7 +40,7 @@ export function starPolygonPath(
 }
 
 /** Regular polygon SVG path. */
-export function polygonPath(cx: number, cy: number, sides: number, radius: number, rotDeg = 0): string {
+function polygonPath(cx: number, cy: number, sides: number, radius: number, rotDeg = 0): string {
   const rot = (rotDeg * Math.PI) / 180;
   const cmds: string[] = [];
   for (let i = 0; i < sides; i += 1) {
@@ -52,7 +51,7 @@ export function polygonPath(cx: number, cy: number, sides: number, radius: numbe
 }
 
 /** Irregular inked comic panel frame (0..w × 0..h space). */
-export function inkedFrame(w: number, h: number, seed: number): string {
+function inkedFrame(w: number, h: number, seed: number): string {
   const rand = mulberry32(seed);
   const segs = 16;
   const pts: Array<[number, number]> = [];
@@ -240,4 +239,4 @@ export function buildCharacterArt(): CharacterArt[] {
   });
 }
 
-export const CHARACTER_ART_SEED = 20261206;
+const CHARACTER_ART_SEED = 20261206;

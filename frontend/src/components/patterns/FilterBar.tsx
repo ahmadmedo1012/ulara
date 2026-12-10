@@ -14,7 +14,7 @@ import '../../styles/shell/system-chips.css';
  * (.content — the ONLY scroll container in the app) with an opaque
  * background; body never scrolls so plain `position: sticky` is enough.
  */
-export type FilterBarSearch = {
+type FilterBarSearch = {
   value: string;
   onChange(v: string): void;
   placeholder?: string;

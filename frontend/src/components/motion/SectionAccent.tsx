@@ -19,7 +19,7 @@
 import type { ElementType, ReactNode } from 'react';
 import { useSectionAccent, type AccentKind } from './useSectionAccent';
 
-export interface SectionAccentProps {
+interface SectionAccentProps {
   kind: AccentKind;
   /** HTML tag to render. Defaults to 'section'. */
   as?: ElementType;

@@ -50,7 +50,7 @@ import { useBottomStackLayer } from '../../hooks/useBottomStackLayer';
 // re-exported so existing `from './Toast'` type imports keep working.
 export type { ToastVariant };
 
-export interface ToastProps {
+interface ToastProps {
   open: boolean;
   onClose: () => void;
   variant?: ToastVariant;

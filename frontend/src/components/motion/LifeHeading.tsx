@@ -18,7 +18,7 @@
 import { useEffect, useRef, type Ref } from 'react';
 import { reducedMotion, revealOnce, staggerIn } from '../../lib/life/life';
 
-export type LifeHeadingTag = 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'span';
+type LifeHeadingTag = 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'span';
 
 type LifeHeadingProps = {
   as?: LifeHeadingTag;

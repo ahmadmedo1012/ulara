@@ -35,7 +35,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { Logo } from '../../brand/Logo';
 import '../../styles/illustrations.css';
 
-export interface BrandLoaderProps {
+interface BrandLoaderProps {
   /** Arabic status text announced to assistive tech (required when
    * not decorative — a role="status" without a name violates the
    * 11-e P2-18 rule the kit enforces everywhere else). */

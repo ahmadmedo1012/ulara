@@ -9,7 +9,7 @@ import { useInstitutionScope } from '../../stores/auth.store';
 import { withInstitutionScope } from '../../lib/queryClient';
 
 // ── Admin stats ───────────────────────────────────────────────
-export interface AdminStats {
+interface AdminStats {
   totalStudents: number;
   totalTeachers: number;
   totalCourses: number;
@@ -59,7 +59,7 @@ export function useAdminFaculties(
   });
 }
 
-export interface AdminReports {
+interface AdminReports {
   headline: { totalPapers: number; publishedPapers: number; totalUsers: number; activeStudents: number };
   paperTrend: Array<{ month: string; submitted: number; graded: number; published: number }>;
   topCourses: Array<{ code: string; name: string; enrollments: number; lectures: number }>;
@@ -92,7 +92,7 @@ export interface AdminCourse {
   recentOfferings: Array<{ id: string; term: string; enrollments: number; lectures: number; teacher: string | null }>;
 }
 /** GET /admin/courses meta (5-B1: server-side page/limit/q/facultyId). */
-export interface AdminCoursesMeta {
+interface AdminCoursesMeta {
   page: number;
   limit: number;
   total: number;
@@ -310,7 +310,7 @@ export interface OfferingFormInput {
 /** The teacher picker's row (GET /admin/users?role=TEACHER) — the same
  * wire the governance roster reads; name is the joined display string
  * the <select> options render. */
-export interface AdminTeacherOption {
+interface AdminTeacherOption {
   id: string;
   name: string;
   email: string;
@@ -415,7 +415,7 @@ export interface AdminPaper {
   reviewer: { id: string; firstName: string; lastName: string } | null;
   offering: { course: { name: string; code: string } } | null;
 }
-export interface AdminPapersMeta {
+interface AdminPapersMeta {
   page: number;
   limit: number;
   total: number;
@@ -444,7 +444,7 @@ export function useAdminPapers(
 }
 
 // ── Smart professor onboarding (admin) ────────────────────────
-export interface TeacherSuggestionResponse {
+interface TeacherSuggestionResponse {
   teacher: {
     id: string;
     name: string;
@@ -519,7 +519,7 @@ export function useAssignUserScope(userId: string) {
 // (enrollments.routes.ts); these are the frontend half — the hooks the
 // /admin/students page never had.
 
-export interface StudentEnrollment {
+interface StudentEnrollment {
   id: string;
   progressPct: number;
   status: string;
@@ -544,7 +544,7 @@ export function useStudentEnrollments(studentId: string | null) {
   });
 }
 
-export interface EnrollmentOffering {
+interface EnrollmentOffering {
   id: string; term: string; room: string | null; capacity: number;
   course: { id: string; name: string; code: string; iconEmoji: string | null };
   teacher: { id: string; firstName: string; lastName: string };

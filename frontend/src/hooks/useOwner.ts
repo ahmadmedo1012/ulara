@@ -119,7 +119,7 @@ export function useToggleUserStatus() {
 }
 
 // ── Enterprise Types ─────────────────────────────────────────────
-export interface RealtimeMetrics {
+interface RealtimeMetrics {
   activeSessions: number;
   aiRequestsPerMin: number;
   liveBroadcasts: number;
@@ -147,7 +147,7 @@ export interface OperationalAlert {
   createdAt: string;
 }
 
-export interface LoginAnalytics {
+interface LoginAnalytics {
   total: number;
   successCount: number;
   failureCount: number;
@@ -155,7 +155,7 @@ export interface LoginAnalytics {
   topReasons: Array<{ reason: string; count: number }>;
 }
 
-export interface PlatformSetting {
+interface PlatformSetting {
   id: string;
   key: string;
   value: string;
@@ -175,7 +175,7 @@ export interface FeatureFlag {
   updatedBy: string | null;
 }
 
-export interface GovernanceMetrics {
+interface GovernanceMetrics {
   permissionChanges: number;
   roleChanges: number;
   newUsersThisMonth: number;
@@ -228,7 +228,7 @@ export function useOwnerLoginAnalytics() {
   });
 }
 
-export interface OwnerEducation {
+interface OwnerEducation {
   totals: { totalCourses: number; totalOfferings: number; teachers: number; avgEnrolment: number };
   byFaculty: Array<{ name: string; courseCount: number }>;
   topCourses: Array<{ code: string; name: string; facultyName: string; enrolled: number }>;
@@ -243,7 +243,7 @@ export function useOwnerEducation() {
   });
 }
 
-export interface OwnerSystem {
+interface OwnerSystem {
   /* r342 t13: the `sync` block (lastRunAt + recent runs) is retired —
    * the zu-sync system was dropped upstream (SyncRun gone from the
    * DB; GET /owner/system no longer ships a sync feed). The System

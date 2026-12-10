@@ -45,7 +45,7 @@ export interface ShaderProgram {
 }
 
 /** fullscreen-triangle vertex stage shared by every screen-space program */
-export const SCREEN_VERT = `#version 300 es
+const SCREEN_VERT = `#version 300 es
 precision highp float;
 in vec2 aPos;
 out vec2 vUv;

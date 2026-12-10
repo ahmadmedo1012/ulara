@@ -100,7 +100,7 @@ export function useUnregisterPushDevice() {
  * upserts the caller's own row. The push fan-out consults these
  * BEFORE any Expo traffic; the weekly email digest reads emailDigest
  * (opt-in, default false). */
-export interface NotificationPreferences {
+interface NotificationPreferences {
   userId: string;
   pushUrgent: boolean;
   pushAcademic: boolean;
@@ -177,7 +177,7 @@ export function useUnreadNotifications() {
  *  GET /me/notifications (me.routes.ts) answers:
  *  `{ data: Notification[], meta: { page, limit, total, totalPages, unread } }`
  *  (meta built by lib/pagination.buildMeta; `unread` rides the meta). */
-export interface NotificationsFeedPage {
+interface NotificationsFeedPage {
   data: Notification[];
   meta: { page: number; limit: number; total: number; totalPages: number; unread: number };
 }

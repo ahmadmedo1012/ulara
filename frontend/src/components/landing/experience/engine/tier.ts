@@ -18,7 +18,7 @@ export interface ExperienceEnv {
   readonly viewportWidth: number;
 }
 
-export const NARROW_VIEWPORT = 768;
+const NARROW_VIEWPORT = 768;
 
 export function resolveExperienceTier(env: ExperienceEnv): ExperienceTier {
   if (!env.hasWindow) return 'T0';

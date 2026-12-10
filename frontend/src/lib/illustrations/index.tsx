@@ -48,7 +48,7 @@ export const V1_ILLUSTRATION_NAMES: ReadonlyArray<IllustrationName> = [
   'onboarding-role-intro',
 ];
 
-export interface SceneProps {
+interface SceneProps {
   /** Layout direction passed by the <Illustration> wrapper. */
   dir?: 'ltr' | 'rtl';
   /**

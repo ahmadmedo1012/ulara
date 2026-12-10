@@ -99,10 +99,14 @@ describe('r168b — landing copy claims only what ships', () => {
     /* P2-0 (r335 split): the identity seat (footer) + the resolve
      * section (vision) ride their section files — the pin reads the
      * composer plus both bands. */
+    /* world/2 reconciliation: the landmark identity + distinct labels
+     * pin reads the LIVE public surface — the world header, the
+     * window chrome's tablist, and the sheet dialog. */
     const page =
       stripJsx(read('src/pages/LandingPage.tsx')) +
-      stripJsx(read('src/components/landing/r369/index.tsx'));
-    expect(page).toContain('aria-label="أُلارا — الصفحة الرئيسية"');
+      stripJsx(read('src/components/landing/world/WorldPublicHeader.tsx')) +
+      stripJsx(read('src/components/landing/world/sections/ProductWindows.tsx'));
+    expect(page).toContain('aria-label="أُلارا. الصفحة الرئيسية"');
     /* every landmark that repeats must be told apart by its label */
     const labels = [...page.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1]);
     expect(labels.length).toBeGreaterThanOrEqual(4);

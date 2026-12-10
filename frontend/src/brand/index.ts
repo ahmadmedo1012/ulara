@@ -18,5 +18,4 @@
  * the U-vessel + star geometry, lockup composition, wordmark outlines
  * — is internal to frontend/src/brand.
  */
-export type { LogoVariant, LogoTone } from './Logo';
 export { Logo } from './Logo';

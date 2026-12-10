@@ -9,7 +9,7 @@
  * The UI marks the whole preview «بيانات تجريبية» (sample data).
  */
 
-export interface PreviewClass {
+interface PreviewClass {
   course: string;
   code: string;
   time: string;
@@ -17,7 +17,7 @@ export interface PreviewClass {
   tomorrow?: boolean;
 }
 
-export interface PreviewLecture {
+interface PreviewLecture {
   n: number;
   title: string;
   minutes: number;
@@ -25,7 +25,7 @@ export interface PreviewLecture {
   current?: boolean;
 }
 
-export interface PreviewSubmissionRow {
+interface PreviewSubmissionRow {
   student: string;
   id: string;
   grade: number;
@@ -117,7 +117,7 @@ export const PREVIEW_ADMIN = {
   faculty: 'كلية الهندسة',
 } as const;
 
-export interface PreviewInstitution {
+interface PreviewInstitution {
   name: string;
   slug: string;
   note: string;

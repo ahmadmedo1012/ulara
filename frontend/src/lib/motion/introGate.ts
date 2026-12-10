@@ -44,7 +44,7 @@ export const INTRO_SEEN_KEY = 'ulara-intro-seen';
 /** R313 — the hermetic-context opt-out (see the fixture's init script). */
 export const INTRO_SKIP_KEY = 'ulara-intro-skip';
 
-export interface SessionLike {
+interface SessionLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }
@@ -78,7 +78,7 @@ export function resetIntroDocumentGateForTests(): void {
  * networks and ≤2-core devices get the page straight away (the
  * previous R313 replay-always pin is re-pinned per the R318 owner
  * order — an honest override, documented here and in the e2e). */
-export interface IntroEnvironment {
+interface IntroEnvironment {
   /** navigator.connection.saveData — the visitor asked for restraint. */
   saveData?: boolean;
   /** effectiveType is slow-2g or 2g. */
@@ -89,17 +89,6 @@ export interface IntroEnvironment {
 
 /** Read the live navigator environment (test-safe: absent APIs read
  * as permissive — the entrance plays). */
-export function introEnvironment(): IntroEnvironment {
-  if (typeof navigator === 'undefined') return {};
-  const conn = (navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string };
-  }).connection;
-  return {
-    saveData: !!conn?.saveData,
-    slowNetwork: conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g',
-    lowCores: (navigator.hardwareConcurrency || 8) <= 2,
-  };
-}
 
 /** Should the entrance sequence play for this visitor?
  *

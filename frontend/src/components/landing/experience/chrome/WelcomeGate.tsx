@@ -8,7 +8,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { PerlinBorder } from './PerlinBorder';
 
-export interface WelcomeGateProps {
+interface WelcomeGateProps {
   title: string;
   caption: string;
   audioPrompt: string;

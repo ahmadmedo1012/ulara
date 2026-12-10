@@ -48,13 +48,13 @@ export interface Book {
   totalCopies: number;
   availableCopies: number;
 }
-export interface BooksMeta {
+interface BooksMeta {
   page: number;
   limit: number;
   total: number;
   totalPages: number;
 }
-export interface BooksPage {
+interface BooksPage {
   data: Book[];
   meta: BooksMeta;
 }
@@ -125,7 +125,7 @@ export function useMyLoans() {
 /** ردّ POST /library/loans و POST /library/loans/:id/return — صفّ Loan
  *  المجرد (لا علاقة `book` على السلك؛ الواجهة تعيد الجلب عبر
  *  GET /me/loans بعد الإبطال). */
-export interface LoanWriteResult {
+interface LoanWriteResult {
   id: string;
   bookId: string;
   status: MyLoan['status'];
@@ -164,7 +164,7 @@ export function useReturnLoan() {
   });
 }
 
-export interface MyLabStats {
+interface MyLabStats {
   active: number;
   completed: number;
   total: number;
@@ -240,7 +240,7 @@ export interface Job {
  *  the jobs ON THE CURRENT PAGE the viewer already applied to
  *  (page-scoped, so the set stays correct under future pagination;
  *  computed for every authenticated caller). */
-export interface JobsPayload {
+interface JobsPayload {
   data: Job[];
   meta: { page: number; limit: number; total: number; totalPages: number };
   appliedJobIds: string[];
@@ -288,7 +288,7 @@ export interface VirtualLab {
 export function useLabs() {
   return useQuery({ queryKey: ['labs'], queryFn: () => unwrap<VirtualLab[]>(api.get('/labs')) });
 }
-export interface ArExperience {
+interface ArExperience {
   id: string;
   title: string;
   subject: string;
@@ -305,7 +305,7 @@ export function useArExperiences() {
 }
 
 // ── Faculties (for register form) ─────────────────────────────
-export interface Faculty {
+interface Faculty {
   id: string;
   name: string;
   iconEmoji?: string | null;

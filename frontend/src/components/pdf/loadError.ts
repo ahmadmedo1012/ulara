@@ -20,14 +20,14 @@
  * the machine signal) while every user-facing string is Arabic.
  */
 
-export type PdfLoadFailureKind =
+type PdfLoadFailureKind =
   | 'password'
   | 'unauthorized'
   | 'forbidden'
   | 'not-found'
   | 'unreachable';
 
-export interface PdfLoadFailure {
+interface PdfLoadFailure {
   kind: PdfLoadFailureKind;
   /** Arabic title — ErrorState's `message`. */
   message: string;

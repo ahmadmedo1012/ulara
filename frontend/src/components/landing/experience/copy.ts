@@ -1,6 +1,6 @@
 import type { ExperienceRole } from './engine/types';
 
-export interface StationMeta {
+interface StationMeta {
   readonly index: number;
   readonly phaseIndex: number;
   readonly phaseName: string;
@@ -44,7 +44,6 @@ export const STATIONS: readonly StationMeta[] = STATION_NAMES.map((name, i) => {
   };
 });
 
-export const MANTRA_LINES = ['اقرأ بعمق', 'مارس بدقّة', 'أتقن بثبات'] as const;
 export const MANTRA_SENTENCE = 'أقرأ بعمق، وأمارس بدقّة، وأتقن بثبات.';
 
 export const ROLE_CHOICES: ReadonlyArray<{

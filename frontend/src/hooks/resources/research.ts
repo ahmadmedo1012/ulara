@@ -85,7 +85,7 @@ export function useResearchSearch(query: string) {
 }
 
 // ── Paper annotations ─────────────────────────────────────────
-export interface PaperAnnotation {
+interface PaperAnnotation {
   id: string;
   paperId: string;
   page: number;
@@ -156,7 +156,7 @@ export function useUploadPaper() {
  *     20MB on a slow campus uplink is minutes, not seconds; aborting
  *     mid-body was a false «تعذّر الرفع» for a healthy upload. Uploads
  *     get their own honest 5-minute budget. */
-export interface UploadPaperFileVars {
+interface UploadPaperFileVars {
   file: File;
   /** Optional progress sink — receives the uploaded fraction (0..1). */
   onUploadProgress?: (fraction: number) => void;

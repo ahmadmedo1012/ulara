@@ -39,7 +39,7 @@ import {
 import { createPortal } from 'react-dom';
 import { overlayStack } from '../../lib/overlayStack';
 
-export interface TooltipProps {
+interface TooltipProps {
   /** The trigger element. Must be a single element that accepts a ref. */
   children: ReactElement<{
     onMouseEnter?: (e: React.MouseEvent) => void;

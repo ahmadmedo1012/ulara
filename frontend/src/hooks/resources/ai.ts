@@ -56,7 +56,7 @@ export function useAiChat() {
  * r175: `provider` is the honest LABEL — 'local', 'openai',
  * 'openrouter', or a compatible host's name (string, not a union):
  * routing via openrouter.ai is OpenRouter, not OpenAI. */
-export interface AiConfig {
+interface AiConfig {
   provider: string;
   model: string | null;
 }

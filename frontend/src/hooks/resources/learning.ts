@@ -64,7 +64,7 @@ export interface LectureCheckpoint {
    * answerIndex/correct (privacy of attempts). */
   answers?: Array<{ checkpointId: string }>;
 }
-export interface LectureDetail extends Lecture {
+interface LectureDetail extends Lecture {
   chapters: LectureChapter[];
   checkpoints: LectureCheckpoint[];
   offering: {
@@ -223,12 +223,12 @@ export function useDeleteLecture() {
   });
 }
 
-export interface ChapterWriteInput {
+interface ChapterWriteInput {
   title: string;
   startSec: number;
   endSec: number;
 }
-export interface ChapterPatchInput {
+interface ChapterPatchInput {
   chapterId: string;
   title?: string;
   startSec?: number;
@@ -286,7 +286,7 @@ export function useDeleteChapter() {
   });
 }
 
-export interface CheckpointWriteInput {
+interface CheckpointWriteInput {
   /** NOTE: the API field is `question` (not `prompt`) — model invariant. */
   question: string;
   triggerSec: number;
@@ -295,7 +295,7 @@ export interface CheckpointWriteInput {
   conceptId?: string;
   explanation?: string;
 }
-export interface CheckpointPatchInput {
+interface CheckpointPatchInput {
   checkpointId: string;
   question?: string;
   triggerSec?: number;
@@ -344,7 +344,7 @@ export function useDeleteCheckpoint() {
 }
 
 // ── Course offering detail (full) ──────────────────────────────
-export interface OfferingFull {
+interface OfferingFull {
   id: string;
   term: string;
   room?: string | null;

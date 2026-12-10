@@ -99,7 +99,7 @@ const ROLE_FRAME_BODY: Record<string, string> = {
   OWNER: 'تشرف على المنصّة كلّها: المؤشرات الكبرى، حالة الخدمات، وكل ما يلزم لاتخاذ القرار.',
 };
 
-export interface OnboardingFlowProps {
+interface OnboardingFlowProps {
   /** Override frame copy (defaults to the Arabic generic set). */
   frames?: FrameCopy[];
   /** Override role-frame copy keyed by AppRole. */

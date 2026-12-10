@@ -36,9 +36,9 @@ import type { CSSProperties, ReactNode } from 'react';
  *     sparkline is static ink.
  */
 
-export type StatTone = 'up' | 'down' | 'flat';
+type StatTone = 'up' | 'down' | 'flat';
 
-export interface StatCellData {
+interface StatCellData {
   /** Mono label — the fact's name («المعدل التراكمي»). */
   label: ReactNode;
   /** The value — metric typography is applied by CSS. */
@@ -97,7 +97,7 @@ export function StatStrip({
 }
 
 /* ─── Sparkline ──────────────────────────────────────────────────── */
-export type SparkTone = 'accent' | 'mint' | 'sky' | 'rose';
+type SparkTone = 'accent' | 'mint' | 'sky' | 'rose';
 
 const SPARK_STROKE: Record<SparkTone, string> = {
   accent: 'var(--accent)',
@@ -219,7 +219,7 @@ export function ProgressRing({
 }
 
 /* ─── LedgerPanel + LedgerRow ────────────────────────────────────── */
-export type ZoneTone = 'sky' | 'rose' | 'mint' | 'copper' | 'lavender';
+type ZoneTone = 'sky' | 'rose' | 'mint' | 'copper' | 'lavender';
 
 export function LedgerPanel({
   title,
@@ -271,7 +271,7 @@ export function LedgerPanel({
   );
 }
 
-export interface LedgerRowProps {
+interface LedgerRowProps {
   /** First column — mono data (time, count, code). A plain string
    *  renders mono-muted; pass {lead, leadLabel} for the bold label
    *  over mono detail anatomy, or any ReactNode for full control. */

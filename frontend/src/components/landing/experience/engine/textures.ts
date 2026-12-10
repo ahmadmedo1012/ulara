@@ -9,7 +9,7 @@
 
 export type InkTextureId = 'hatch' | 'noise' | 'atlas';
 
-export interface InkTextureSpec {
+interface InkTextureSpec {
   readonly id: InkTextureId;
   readonly file: string;
   readonly width: number;
@@ -19,7 +19,7 @@ export interface InkTextureSpec {
   readonly role: string;
 }
 
-export const INK_TEXTURE_DIR = '/experience/textures';
+const INK_TEXTURE_DIR = '/experience/textures';
 
 export const INK_TEXTURES: readonly InkTextureSpec[] = [
   {

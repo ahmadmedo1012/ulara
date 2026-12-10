@@ -11,7 +11,7 @@ import type { ReactNode, Ref } from 'react';
  * the page pass its honest empty (defaults to nothing — the dashboard
  * composes the surrounding sections itself).
  */
-export type TodayItem = {
+type TodayItem = {
   id: string;
   title: string;
   meta?: ReactNode;

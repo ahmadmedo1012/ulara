@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GLYPHS, GLYPH_NAMES, Glyph } from '../../src/components/icons';
@@ -89,27 +90,36 @@ describe('r369 §S1 — the icon set', () => {
 });
 
 describe('r369 §S1 — the landing speaks the language', () => {
-  it('the public surface imports our set, not the stock library', () => {
-    const landing = read('src/components/landing/r369/index.tsx');
-    expect(landing).not.toContain("from 'lucide-react'");
-    expect(landing).toContain("import { Glyph, type GlyphName } from '../../icons'");
+  /* world/2 reconciliation: the r369 composition this file pinned was
+   * retired from the route (r402) and its dead exports were paid down
+   * (r406 deadcode closeout). The live public surface is
+   * components/landing/world/** — its marks are hand-drawn SVG
+   * (worldArt) and CSS shapes; the AGENTS §6 icon contract (Lucide via
+   * Icon.tsx) governs wherever it NEEDS an icon. The invariant kept:
+   * the public surface never bypasses the language with a raw library
+   * import, and role marks stay drawn (no stock glyph double duty). */
+  it('the public surface imports no icon library directly', () => {
+    const worldDir = path.join(ROOT, 'src/components/landing/world');
+    const files = (function walk(d): string[] {
+      return fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
+        const p = path.join(d, e.name);
+        return e.isDirectory() ? walk(p) : (e.name.endsWith('.tsx') || e.name.endsWith('.ts') ? [p] : []);
+      });
+    })(worldDir);
+    expect(files.length).toBeGreaterThan(8);
+    for (const f of files) {
+      const src = readFileSync(f, 'utf8');
+      expect(src, `${f}: raw lucide-react import bypasses Icon.tsx`).not.toContain("from 'lucide-react'");
+      expect(src, `${f}: raw <img> icon request`).not.toMatch(/<img /);
+    }
   });
 
-  it('one meaning per glyph on the landing (no double duty)', () => {
-    /* The defect this pins: the same star used for the jar, the brand
-     * mark, the stat, the streak and the ladder — placeholder energy.
-     * Role glyphs must differ; the star appears only as the star. */
-    const landing = read('src/components/landing/r369/index.tsx');
-    for (const role of ['student', 'teacher', 'admin']) {
-      expect(landing, `the ${role} role needs its own glyph`).toContain(`icon: '${role}'`);
-    }
-    expect(landing).toContain("icon: 'medal'");
-    expect(landing).toContain("icon: 'certificate'");
-    /* r374: the achievement standing card drew a TROPHY — a game cue. It now
-     * speaks the same chart glyph as the progress band, because what it shows
-     * is a course standing computed from mastery points, not a prize. */
-    expect(landing).not.toContain("icon: 'trophy'");
-    // the progress band is the chart, not a star
-    expect(landing).toContain('icon="leaderboard"');
+  it('role marks are drawn (CSS shapes), not stock glyphs', () => {
+    /* the pillars' student/campus/admin marks ride the .r5-card-role
+     * CSS shape language — one role, one mark, no glyph reuse */
+    const pillars = read('src/components/landing/world/sections/Pillars.tsx');
+    expect(pillars).toContain('r5-card-role');
+    const css = read('src/styles/landing/landing-bento.css');
+    expect(css).toMatch(/\.r5-card-role/);
   });
 });

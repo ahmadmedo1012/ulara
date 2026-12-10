@@ -26,7 +26,7 @@
 import type { ReactElement } from 'react';
 import type { AppRole } from '../../../../stores/auth.store';
 
-export interface SceneOnboardingRoleIntroProps {
+interface SceneOnboardingRoleIntroProps {
   role?: AppRole;
 }
 

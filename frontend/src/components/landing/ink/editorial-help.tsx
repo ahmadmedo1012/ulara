@@ -13,4 +13,3 @@ export function EditorialHelpPlate({ title }: { title?: string } = {}): JSX.Elem
   ]} gold={[16]} />;
 }
 
-export default EditorialHelpPlate;

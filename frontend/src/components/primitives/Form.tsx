@@ -67,7 +67,7 @@ import type {
  *
  * See specs/001-premium-motion-system/contracts/interaction-tokens.md
  */
-export type ButtonVariant =
+type ButtonVariant =
   | 'default'
   | 'primary'
   | 'accent'
@@ -77,7 +77,7 @@ export type ButtonVariant =
   | 'danger'
   | 'success';
 
-export type ButtonSize = 'sm' | 'md' | 'lg';
+type ButtonSize = 'sm' | 'md' | 'lg';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & DisabledReasonProps & {
   variant?: ButtonVariant;
