@@ -21,3 +21,6 @@ pre-r405-integration tag pushed at ee59d8a3.
 - instruments unified: scripts/audit/{voice,click} (union rules, one schema, README); check:voice static green across 4 scopes; click static 0 findings; .vid-up-tabs floor fixed.
 - voice law site-wide: BEFORE banned 14 · long 52 · Q 17 · ! 6 / AFTER 0/0/0/0 (em-dash ≤3.55% landing). 6 test pins re-pinned with reasons. vitest 3335/3335, tsc 0.
 - apk-release plugin fact-stable (I2-f done at merge time). Landing claim LCP 1.9s@4x — NOT yet verified (I3).
+
+## Session-1 close (main 504696dd, PR #123 merged)
+Live CI verdicts read on the merge head: size-gate SUCCESS · deadcode SUCCESS · web-quality SUCCESS · deploy SUCCESS · Vercel READY. pixel-check FAILURE with 45/48 cells diffing (expected: the four lanes changed every surface — re-pin from the CI artifact next session, list the changed cells here). ci/product-sweep/deploy-smoke still queued at cutoff. Mobile workflows red before this round and not yet fixed (foojay-resolver in build-apk).
