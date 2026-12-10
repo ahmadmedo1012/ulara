@@ -11,7 +11,7 @@
  * register form IS the channel today, stated plainly.
  */
 import { Link } from 'react-router-dom';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Glyph } from '../components/icons';
 import {
   LegalCell,
@@ -23,6 +23,14 @@ import {
 import { LEGAL_UPDATED } from './legal/LegalPages';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
+import {
+  FaqSearch,
+  RegisterRequestForm,
+  SheetFrame,
+  SheetToc,
+  faqMatches,
+  withHighlight,
+} from '../components/landing/world/pages/PublicPageKit';
 import { EditorialAboutPlate } from '../components/landing/ink/editorial-about';
 import { EditorialHelpPlate } from '../components/landing/ink/editorial-help';
 
@@ -57,7 +65,8 @@ export function AboutPage() {
           )}
         />
 
-        <section aria-labelledby="about-statement" data-w2-reveal>
+        <SheetFrame toc={<SheetToc title="في هذه الصفحة" />}>
+          <section aria-labelledby="about-statement" data-w2-reveal>
           <EditorialAboutPlate />
           <LegalSectionBar index={1} title="البيان" id="about-statement" />
           <LegalCell>
@@ -104,6 +113,7 @@ export function AboutPage() {
             </p>
           </LegalCell>
         </section>
+        </SheetFrame>
 
         <footer className="lg-colophon">
           <p className="lg-colophon-line">منصّة مستقلّة · بيانات العرض اصطناعية بالكامل</p>
@@ -246,6 +256,14 @@ export function HelpPage() {
     import.meta.env.DEV || import.meta.env.VITE_PILOT_HELP_ACCOUNTS === '1';
   const faqList = faqs(showPilotAccounts);
 
+  /* r404 W4 — the client search: the page owns the query, filters the
+   * nine answers (question OR answer text), highlights every match,
+   * and hides non-matching items in place ([hidden] — the DOM keeps
+   * every h2 and the FAQPage JSON-LD below keeps every answer, since
+   * highlight marks preserve textContent exactly). */
+  const [faqQuery, setFaqQuery] = useState('');
+  const faqHits = faqList.filter((f) => faqMatches(f, faqQuery)).length;
+
   /* r376 R4 — FAQPage structured data, derived from what the sheet ACTUALLY
    * renders (the same nine questions, the same answers, including the
    * credential-free production variants). Reading the mounted DOM keeps one
@@ -301,22 +319,30 @@ export function HelpPage() {
         />
 
         <EditorialHelpPlate />
+        <SheetFrame toc={<SheetToc title="في هذه الصفحة" />}>
+        <FaqSearch
+          query={faqQuery}
+          onQuery={setFaqQuery}
+          itemsCount={faqList.length}
+          hits={faqHits}
+        />
         <div className="p369-faq" data-w2-reveal>
           {faqList.map((f, i) => (
-            <details className="p369-faq-item" key={f.q} open={i === 0}>
+            <details className="p369-faq-item" key={f.q} open={i === 0} hidden={!faqMatches(f, faqQuery)}>
               <summary className="p369-faq-q">
                 <span className="p369-article-num" dir="ltr" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <h2 className="p369-faq-q-text">{f.q}</h2>
+                <h2 className="p369-faq-q-text">{withHighlight(f.q, faqQuery, `faq-${i}-q`)}</h2>
                 <span className="p369-faq-caret" aria-hidden="true">
                   <Glyph name="chevronDown" size={18} />
                 </span>
               </summary>
-              <p className="p369-faq-a">{f.a}</p>
+              <p className="p369-faq-a">{withHighlight(f.a, faqQuery, `faq-${i}-a`)}</p>
             </details>
           ))}
         </div>
+        </SheetFrame>
 
         <footer className="lg-colophon">
           <p className="lg-colophon-line">منصّة مستقلّة · بيانات العرض اصطناعية بالكامل</p>
@@ -375,6 +401,15 @@ export function ContactPage() {
           بلاغات الثغرات الأمنية تصل عبر القناة نفسها — وسياسة الإفصاح المسؤول في
           {' '}<Link to="/legal/security" className="lg-link">صفحة الأمن</Link>.
         </p>
+      </LegalCell>
+
+      {/* r404 W4 — the register-request instrument: the ONE channel that
+          exists (نموذج إنشاء الحساب الجامعي), prepared not pretended.
+          Floating labels + inline validation motion; the prepared state
+          opens the real door — nothing is sent and nothing is invented. */}
+      <LegalSectionBar index={5} title="جهّز طلبك ثم افتح القناة" id="contact-prepare" />
+      <LegalCell>
+        <RegisterRequestForm />
       </LegalCell>
     </LegalSheet>
   );

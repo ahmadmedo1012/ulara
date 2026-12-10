@@ -16,6 +16,9 @@ import { VISION_CONCEPTS, STATUS_LABEL, STATUS_COLOR, type VisionConcept } from 
 import { countAr } from '../../lib/format';
 import { formatNum } from '../../utils/numbers';
 import '../../styles/vision.css';
+/* r404 W4 — the public family grammar: the monumental head band + the
+   world-canvas reading column, last so the family's word wins. */
+import '../../styles/r404/public-pages.css';
 
 /* 5-C5 (A12 P2-7): the detail page is a READING surface. Every value
  * below consumes the same grammar the platform's card headers use
@@ -100,13 +103,17 @@ export function VisionGalleryPage() {
     <PageFrame>
       {/* r262 family grammar (G): patterns PageHeader — the same header
           contract every recomposed index rides (community/competitions/
-          colleges); the authored vision statement stays the h1. */}
+          colleges); the authored vision statement stays the h1.
+          r404 W4 — the inx-head family bridge joins the hero band to the
+          public family grammar (same bridge colleges/competitions ride). */}
+      <div className="inx-head">
       <PageHeader
         title="الابتكارات القادمة"
         icon={Sparkles}
         /* r351 A2 (Q3): header description retired — the concept rows
          * carry their own subjects. */
       />
+      </div>
 
       {total === 0 ? (
         /* r351 A2 (Q3): empty-state prose retired — the title speaks. */

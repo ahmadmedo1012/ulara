@@ -17,14 +17,18 @@ export type PageFrameWidth = 'reading' | 'default' | 'wide' | 'full';
 
 export function PageFrame({
   width = 'default',
+  className,
   children,
 }: {
   /** reading 760px · default 1080px · wide 1320px · full = whatever .content-inner allows. */
   width?: PageFrameWidth;
+  /** r404 W4 — additive family hook (the public family grammar opts in
+   *  per page; every other page renders byte-identical). */
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="pf-page" data-width={width}>
+    <div className={className ? `pf-page ${className}` : 'pf-page'} data-width={width}>
       {children}
     </div>
   );

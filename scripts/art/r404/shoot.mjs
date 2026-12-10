@@ -16,7 +16,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { launch, boot, listenErrors, settle } from './lib.mjs';
+import { launch, boot, listenErrors, settle, FIXED_NOW_ISO } from './lib.mjs';
 import { SCREENS, VIEWPORTS } from './screens.mjs';
 
 function arg(name, fallback = undefined) {
@@ -34,6 +34,85 @@ const vpFilter = list(arg('viewports'));
 const withDark = arg('with-dark') === true;
 const themes = list(arg('themes')) ?? ['light'];
 const baseURL = arg('base-url', 'http://localhost:5173');
+
+/* r404 W4 — the PUBLIC atlas: the guest public-face screens (no role,
+   no mock transport — the real public shell, window-scrolled, the
+   theme store's data-theme attribute drives light/dark). Additive:
+   the default app atlas below is untouched. */
+const PUBLIC_SCREENS = [
+  { id: 'about', route: '/about' },
+  { id: 'help', route: '/help' },
+  { id: 'contact', route: '/contact' },
+  { id: 'app', route: '/app' },
+  { id: 'campus', route: '/campus' },
+  { id: 'capabilities', route: '/capabilities' },
+  { id: 'colleges', route: '/colleges' },
+  { id: 'legal-privacy', route: '/legal/privacy' },
+  { id: 'legal-terms', route: '/legal/terms' },
+  { id: 'legal-data', route: '/legal/data' },
+];
+
+if (arg('atlas') === 'public') {
+  const idFilterPub = idFilter;
+  let screens = PUBLIC_SCREENS;
+  if (idFilterPub) screens = screens.filter((s) => idFilterPub.includes(s.id));
+  const vpFilterPub = vpFilter;
+  const manifest = [];
+  const browser = await launch();
+  try {
+    for (const vp of VIEWPORTS) {
+      if (vpFilterPub && !vpFilterPub.includes(vp.name)) continue;
+      for (const theme of themes) {
+        const context = await browser.newContext({
+          baseURL,
+          viewport: { width: vp.width, height: vp.height },
+          timezoneId: 'UTC',
+          colorScheme: theme === 'dark' ? 'dark' : 'light',
+        });
+        await context.addInitScript(() => {
+          try {
+            sessionStorage.setItem('ulara-intro-skip', '1');
+          } catch { /* storage denied */ }
+        });
+        const page = await context.newPage();
+        await page.clock.setFixedTime(FIXED_NOW_ISO);
+        for (const s of screens) {
+          try {
+            await page.goto(s.route, { waitUntil: 'load', timeout: 30000 });
+            await page.evaluate((t) => {
+              document.documentElement.setAttribute('data-theme', t);
+            }, theme).catch(() => {});
+            await settle(page);
+            /* let the world reveal engine finish its rise before the shot */
+            await page.waitForTimeout(theme === 'dark' ? 500 : 300);
+            const overflow = await page.evaluate(
+              () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            );
+            const file = path.join(out, `${s.id}.${vp.name}.${theme}.png`);
+            await mkdir(path.dirname(file), { recursive: true });
+            await page.screenshot({ path: file, fullPage: true, animations: 'disabled', timeout: 20000 });
+            manifest.push({ id: s.id, route: s.route, viewport: vp.name, theme, overflowPx: overflow });
+            console.log(`✓ ${s.id} ${vp.name} ${theme}${overflow > 0 ? ` (overflow ${overflow}px)` : ''}`);
+          } catch (e) {
+            manifest.push({ id: s.id, route: s.route, viewport: vp.name, theme, error: String(e).slice(0, 300) });
+            console.log(`✗ ${s.id} ${vp.name} ${theme} — ${String(e).slice(0, 140)}`);
+          }
+        }
+        await context.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+  await mkdir(out, { recursive: true });
+  await writeFile(
+    path.join(out, 'manifest.json'),
+    JSON.stringify({ generatedAt: new Date().toISOString(), baseURL, atlas: 'public', screens: manifest }, null, 2),
+  );
+  const failed = manifest.filter((m) => m.error).length;
+  console.log(`\nshoot (public) done — ${manifest.length - failed}/${manifest.length} captured → ${out}`);
+  process.exit(failed > 0 ? 1 : 0);
+}
 
 let screens = SCREENS;
 if (idFilter) screens = screens.filter((s) => idFilter.includes(s.id));

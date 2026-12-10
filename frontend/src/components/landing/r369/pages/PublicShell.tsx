@@ -24,6 +24,9 @@ import { initWorldReveal } from '../../world/reveal';
 import '../../../../styles/landing/r369.css';
 import '../../../../styles/landing/r369-pages.css';
 import '../../../../styles/landing/world-pages.css';
+/* r404 W4 — the public pages family sheet loads LAST: the monumental
+   hero, the world-canvas reading column, the TOC/search/form seats. */
+import '../../../../styles/r404/public-pages.css';
 import { useMobileMenu } from '../useMobileMenu';
 
 

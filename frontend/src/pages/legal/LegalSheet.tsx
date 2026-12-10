@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 import { PageHead } from '../../components/landing/r369/pages/sections';
-// r369 slice B — the sheet rides the warm world: PublicShell chrome
-// (the landing's nav + footer), the kit's PageHead, and the T1 article
-// grammar. The lg-* names stay as the API the nine pages and their
+import { SheetFrame, SheetToc } from '../../components/landing/world/pages/PublicPageKit';
+import '../../styles/r404/public-pages.css';
+/* The lg-* names stay as the API the nine pages and their
 // tests already speak; their LOOK is re-keyed in legal.css to tokens +
 // world shapes (22px cards, circled numbers, no hairline drafting
 // frame, no mono-bracket indices, no grain). The public chunk never
@@ -100,7 +100,11 @@ export function LegalSheet({
 }) {
   /* r369 — the T1 article: PublicShell chrome, the kit's head, then the
      numbered sections as world cards. Same words, same colophon, same
-     stamp; the drafting frame is retired. */
+     stamp; the drafting frame is retired.
+     r404 W4 — the sheet gains the family frame: the reading body rides
+     the two-column grid with the sticky scroll-spy TOC (≥1100px; the
+     TOC is built from the sheet's own named h2 seats, never a second
+     copy of the headings). */
   return (
     <PublicShell>
       <div className="lg p369-t1">
@@ -118,7 +122,7 @@ export function LegalSheet({
           )}
         />
 
-        {children}
+        <SheetFrame toc={<SheetToc title="مواد الوثيقة" />}>{children}</SheetFrame>
 
         <footer className="lg-colophon">
           <p className="lg-colophon-line">منصّة مستقلّة · بيانات العرض اصطناعية بالكامل</p>

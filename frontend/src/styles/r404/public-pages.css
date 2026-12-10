@@ -1,0 +1,454 @@
+/* ════════════════════════════════════════════════════════════════════
+   r404 W4 — the public pages family (the editorial template).
+   Imported from the owning components (PublicShell, the authed family
+   pages, CollegesPages) — never from main.tsx. World tokens only
+   (--w-*), LIFE springs only, RM twins for every motion.
+
+   The family grammar, one template for every public sheet:
+   · the monumental page hero — a ghost Jomhuria numeral at the
+     inline-start edge, the display-face title, an enlarged world
+     illustration cluster on the end side, and a soft band wash;
+   · the reading column re-keyed onto the world canvas (radius, ink,
+     hairlines) with amber-ticked section bars;
+   · the sticky sheet TOC with scroll-spy (help + the legal family);
+   · the FAQ client search with live count + match highlighting;
+   · the contact register-request instrument (floating labels +
+     inline validation motion + the honest single door to the real
+     channel — نموذج إنشاء الحساب);
+   · the family head grammar on the authed hubs (vision / colleges /
+     competitions) so the whole public face reads as one system.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · the monumental page hero ─────────────────────────────────── */
+/* the wash bleeds to the viewport edges: clip the horizontal residue
+   (scrollbar-width 50vw overshoot) so the page never grows a h-scrollbar */
+.w369 .p369-main { overflow-x: clip; }
+.w369 .p369-head {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(112px, 13vw, 200px) clamp(56px, 7vw, 112px);
+}
+/* the soft band wash: full-bleed paper-2 → paper, horizon-soft */
+.w369 .p369-head::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  background:
+    radial-gradient(
+      58vw 30vw at 18% 8%,
+      color-mix(in srgb, var(--w-amber-soft) 34%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      to bottom,
+      var(--w-paper-2),
+      color-mix(in srgb, var(--w-paper-2) 45%, transparent) 62%,
+      transparent
+    );
+  pointer-events: none;
+}
+/* the ghost Jomhuria numeral — the page's index as a monumental mark */
+.w369 .p369-head .w369-band-num {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: clamp(4px, 1vw, 16px);
+  inset-inline-start: calc(50vw - 50% - clamp(-24px, 2vw, 56px));
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: color-mix(in srgb, var(--w-ink) 9%, transparent);
+  font-family: var(--font-monumental, var(--font-display));
+  font-weight: 400;
+  font-size: clamp(150px, 19vw, 280px);
+  line-height: 0.9;
+  pointer-events: none;
+  user-select: none;
+}
+.w369 .p369-head .w369-band-kicker {
+  color: var(--w-amber-text);
+  font-weight: var(--fw-semibold, 600);
+}
+.w369 .p369-head .p369-h1 {
+  max-inline-size: 18ch;
+  font-family: var(--font-monumental, var(--font-display));
+  font-weight: 400;
+  font-size: clamp(52px, 6.4vw, 104px);
+  line-height: 1.22; /* Arabic floor: ≥1.35× the fs at the small rung */
+  text-wrap: balance;
+}
+.w369 .p369-head .w369-lead {
+  font-size: var(--w-fs-lead);
+  color: var(--w-ink-2);
+  max-inline-size: 52ch;
+}
+/* the enlarged illustration cluster (the head's end-side counterweight) */
+.w369 .p369-head::after {
+  inline-size: clamp(180px, 24vw, 340px);
+  block-size: clamp(140px, 18vw, 260px);
+  opacity: 1;
+  filter: saturate(1.05);
+}
+@media (max-width: 720px) {
+  .w369 .p369-head::after { opacity: 0.7; inline-size: 132px; block-size: 100px; }
+  .w369 .p369-head .w369-band-num { font-size: 118px; }
+}
+
+/* ── 2 · the reading column on the world canvas ───────────────────── */
+.w369 .lg-cell,
+.w369 .p369-article-body .w369-card {
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-1);
+}
+.w369 .lg-bar,
+.w369 .p369-article-head {
+  position: relative;
+  padding-inline-start: calc(var(--w-s5));
+  font-size: var(--w-fs-h3);
+  line-height: 1.4;
+}
+.w369 .lg-bar::before,
+.w369 .p369-article-head::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 0.18em;
+  inline-size: 5px;
+  border-radius: var(--w-r-pill);
+  background: var(--w-amber);
+  transform: scaleY(0.86);
+}
+.w369 .lg-bar .p369-article-num {
+  font-family: var(--font-mono);
+  color: var(--w-amber-text);
+}
+
+/* ── 3 · the sticky sheet TOC (scroll-spy) ────────────────────────── */
+.r4-sheet-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--w-s6);
+}
+@media (min-width: 1100px) {
+  .r4-sheet-grid { grid-template-columns: minmax(0, 1fr) 232px; }
+  .r4-sheet-grid > .r4-sheet-body { grid-column: 1; min-inline-size: 0; }
+}
+.r4-toc {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .r4-toc {
+    display: block;
+    position: sticky;
+    inset-block-start: 96px;
+    align-self: start;
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    padding: var(--w-s3);
+    background: var(--w-surface);
+    border: 1px solid var(--w-line);
+    border-radius: var(--w-r-md);
+    box-shadow: var(--w-shadow-1);
+  }
+}
+.r4-toc-title {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  margin: 0 0 var(--w-s2);
+  color: var(--w-ink-2);
+  font-size: var(--w-fs-caption);
+  font-weight: var(--fw-semibold, 600);
+  letter-spacing: 0;
+}
+.r4-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.r4-toc a {
+  position: relative;
+  display: block;
+  padding: 6px var(--w-s3) 6px 6px;
+  border-radius: var(--w-r-xs);
+  color: var(--w-ink-2);
+  font-size: var(--w-fs-caption);
+  line-height: 1.55;
+  text-decoration: none;
+  transition:
+    color var(--w-dur-fast) var(--w-ease-out),
+    background-color var(--w-dur-fast) var(--w-ease-out),
+    transform var(--life-spring-snappy) var(--life-spring-snappy-dur);
+}
+.r4-toc a::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -1px;
+  inset-block: 25%;
+  inline-size: 3px;
+  border-radius: var(--w-r-pill);
+  background: var(--w-amber);
+  opacity: 0;
+  transform: scaleY(0.5);
+  transition:
+    opacity var(--w-dur-fast) var(--w-ease-out),
+    transform var(--life-spring-snappy) var(--life-spring-snappy-dur);
+}
+.r4-toc a:hover { color: var(--w-ink); background: var(--w-amber-soft); }
+.r4-toc a[aria-current='true'] {
+  color: var(--w-ink);
+  background: color-mix(in srgb, var(--w-amber-soft) 55%, transparent);
+  font-weight: var(--fw-semibold, 600);
+  margin-inline-start: calc(var(--w-s1) * -1);
+  padding-inline-start: calc(6px + var(--w-s2));
+}
+.r4-toc a[aria-current='true']::before { opacity: 1; transform: scaleY(1); }
+.r4-toc a:focus-visible { outline: none; box-shadow: var(--w-ring); }
+@media (prefers-reduced-motion: reduce) {
+  .r4-toc a,
+  .r4-toc a::before { transition: none; }
+}
+
+/* ── 4 · the FAQ client search ────────────────────────────────────── */
+.r4-faq-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--w-s3);
+  margin-block: 0 var(--w-s4);
+}
+.r4-faq-field {
+  position: relative;
+  flex: 1 1 260px;
+  min-inline-size: 0;
+}
+.r4-faq-input {
+  inline-size: 100%;
+  block-size: var(--w-control-h);
+  padding-inline: calc(var(--w-s5)) var(--w-s5);
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-pill);
+  background: var(--w-surface);
+  color: var(--w-ink);
+  font: inherit;
+  font-size: var(--w-fs-body);
+  transition: box-shadow var(--w-dur-fast) var(--w-ease-out);
+}
+.r4-faq-input:focus-visible {
+  outline: none;
+  border-color: var(--w-amber-deep);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-amber) 28%, transparent);
+}
+.r4-faq-glyph {
+  position: absolute;
+  inset-inline-start: var(--w-s3);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  color: var(--w-ink-3);
+  pointer-events: none;
+}
+.r4-faq-clear {
+  position: absolute;
+  inset-inline-end: var(--w-s2);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--w-paper-3);
+  color: var(--w-ink-2);
+  cursor: pointer;
+}
+.r4-faq-clear:hover { background: var(--w-amber-soft); color: var(--w-amber-text); }
+.r4-faq-count {
+  color: var(--w-ink-2);
+  font-size: var(--w-fs-caption);
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 4ch;
+}
+.r4-faq-empty {
+  padding: var(--w-s4);
+  border: 1px dashed var(--w-line-strong);
+  border-radius: var(--w-r-md);
+  color: var(--w-ink-2);
+  font-size: var(--w-fs-body);
+}
+.r4-mark {
+  background: color-mix(in srgb, var(--w-amber) 32%, transparent);
+  color: var(--w-ink);
+  border-radius: 4px;
+  padding: 0 2px;
+  box-decoration-break: clone;
+}
+
+/* ── 5 · the contact register-request instrument ──────────────────── */
+.r4-form {
+  position: relative;
+  display: grid;
+  gap: var(--w-s4);
+  padding: var(--w-s5);
+  background: var(--w-surface);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-2);
+  max-inline-size: 620px;
+}
+.r4-field {
+  position: relative;
+  display: block;
+}
+/* the floating label: rests inside, rises on focus/filled (LTR/RTL-safe) */
+.r4-field .r4-label {
+  position: absolute;
+  inset-block-start: 17px;
+  inset-inline-start: var(--w-s4);
+  color: var(--w-ink-3);
+  font-size: var(--w-fs-body);
+  line-height: 1;
+  pointer-events: none;
+  transform-origin: top right; /* RTL: grows toward the inline start */
+  transition:
+    transform var(--life-spring-snappy) var(--life-spring-snappy-dur),
+    color var(--w-dur-fast) var(--w-ease-out);
+}
+.r4-field .r4-input,
+.r4-field .r4-textarea {
+  inline-size: 100%;
+  padding: 24px var(--w-s4) 10px;
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-sm);
+  background: var(--w-paper);
+  color: var(--w-ink);
+  font: inherit;
+  font-size: var(--w-fs-body);
+  transition:
+    border-color var(--w-dur-fast) var(--w-ease-out),
+    box-shadow var(--w-dur-fast) var(--w-ease-out);
+}
+.r4-field .r4-textarea { min-block-size: 96px; resize: vertical; }
+.r4-field .r4-input:focus-visible,
+.r4-field .r4-textarea:focus-visible {
+  outline: none;
+  border-color: var(--w-amber-deep);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-amber) 28%, transparent);
+}
+.r4-field .r4-input:focus + .r4-label,
+.r4-field .r4-textarea:focus + .r4-label,
+.r4-field .r4-input:not(:placeholder-shown) + .r4-label,
+.r4-field .r4-textarea:not(:placeholder-shown) + .r4-label {
+  transform: translateY(-11px) scale(0.72);
+  color: var(--w-amber-text);
+}
+.r4-field[data-state='invalid'] .r4-input,
+.r4-field[data-state='invalid'] .r4-textarea {
+  border-color: var(--w-danger);
+}
+.r4-field[data-state='valid'] .r4-input,
+.r4-field[data-state='valid'] .r4-textarea {
+  border-color: color-mix(in srgb, var(--w-ok) 55%, var(--w-line-strong));
+}
+/* the inline validation note: slides in on the snappy spring, never layout shift */
+.r4-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 6px;
+  font-size: var(--w-fs-caption);
+  line-height: 1.6;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--w-dur-base) var(--w-ease-out),
+    transform var(--life-spring-snappy) var(--life-spring-snappy-dur);
+}
+.r4-note[data-show='true'] { opacity: 1; transform: translateY(0); }
+.r4-note[data-tone='error'] { color: var(--w-danger); }
+.r4-note[data-tone='ok'] { color: var(--w-ok-text); }
+/* the prepared state: the card flips to the summary + the honest door */
+.r4-form[data-prepared='true'] .r4-form-fields {
+  display: none;
+}
+.r4-prepared {
+  display: grid;
+  gap: var(--w-s3);
+}
+.r4-prepared-summary {
+  margin: 0;
+  padding: var(--w-s3) var(--w-s4);
+  border-radius: var(--w-r-sm);
+  background: var(--w-amber-soft);
+  color: var(--w-ink);
+  font-size: var(--w-fs-body);
+  display: grid;
+  gap: 4px;
+  list-style: none;
+}
+.r4-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--w-s3);
+  align-items: center;
+}
+.r4-form-note {
+  margin: 0;
+  color: var(--w-ink-2);
+  font-size: var(--w-fs-caption);
+  line-height: 1.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4-field .r4-label,
+  .r4-note,
+  .r4-faq-input,
+  .r4-field .r4-input,
+  .r4-field .r4-textarea { transition: none; }
+  .r4-field .r4-input:focus + .r4-label,
+  .r4-field .r4-input:not(:placeholder-shown) + .r4-label,
+  .r4-field .r4-textarea:focus + .r4-label,
+  .r4-field .r4-textarea:not(:placeholder-shown) + .r4-label { transform: translateY(-11px) scale(0.72); }
+  .r4-note[data-show='true'] { transform: none; }
+}
+
+/* ── 6 · the family head on the authed hubs ───────────────────────── */
+/* One head grammar for every public-family page that rides the app
+   shell or the guest colleges chrome: the ghost numeral band + the
+   display-face title, same as the PublicShell hero, scoped to the
+   family roots only. */
+:where(.vision-page, .college-page, .r4-family) .inx-head {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(40px, 5vw, 72px) var(--w-s6);
+}
+:where(.vision-page, .college-page, .r4-family) .inx-head::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: calc(-1 * var(--w-s6) - 8px) calc(-1 * var(--w-s4));
+  inset-inline: calc(50% - 50vw);
+  background:
+    radial-gradient(
+      46vw 24vw at 14% 0%,
+      color-mix(in srgb, var(--w-amber-soft) 26%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(to bottom, var(--w-paper-2), transparent 88%);
+  pointer-events: none;
+}
+:where(.vision-page, .college-page, .r4-family) .inx-head h1,
+:where(.vision-page, .college-page, .r4-family) .inx-head h2 {
+  font-family: var(--font-monumental, var(--font-display));
+  font-weight: 400;
+  font-size: clamp(40px, 4.6vw, 72px);
+  line-height: 1.3;
+  text-wrap: balance;
+}

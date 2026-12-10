@@ -45,6 +45,9 @@ import '../../styles/colleges.css';
 // the d2 display title + the [01] gutter index (after colleges.css so the
 // bridge's unlayered rules land last in the chunk-shared CSS).
 import '../../styles/landing/inner.css';
+/* r404 W4 — the public family grammar: the monumental head band + the
+   world-canvas reading column, last so the family's word wins. */
+import '../../styles/r404/public-pages.css';
 import { formatDate } from '../../utils/numbers';
 import { EditorialHowPlate } from '../../components/landing/ink/editorial-how';
 

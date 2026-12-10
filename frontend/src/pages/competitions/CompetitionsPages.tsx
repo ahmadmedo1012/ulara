@@ -34,6 +34,9 @@ import '../../styles/colleges.css'; // .comp-* index/hero/entry/modal families (
 // the d2 display title + the [01] gutter index (after colleges.css so the
 // bridge's unlayered rules land last in the chunk-shared CSS).
 import '../../styles/landing/inner.css';
+/* r404 W4 — the public family grammar: the monumental head band + the
+   world-canvas reading column, last so the family's word wins. */
+import '../../styles/r404/public-pages.css';
 import { formatDate, formatNum } from '../../utils/numbers';
 
 /* Payload document title (A12 P3-6): the h1 carries the competition's
@@ -161,7 +164,7 @@ export function CompetitionsIndexPage() {
   const kpiValue = (n: number) => (q.isPending ? '…' : q.isError ? '—' : formatNum(n));
 
   return (
-    <PageFrame>
+    <PageFrame className="r4-family">
       {/* R332 W10b — .inx-head: the page-opening hairline + d2 display
           title + [01] gutter index (the inner-public sheet bridge). */}
       <div className="inx-head">
