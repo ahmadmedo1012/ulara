@@ -1950,7 +1950,7 @@ export function Footer({ year }: { year: number }) {
           </Link>
           {/* the honest identity statement — the SAME sentence /about and
               /legal render (one text, three seats; tests pin the equality). */}
-          <p className="w369-footer-note">منصّة تعليمية تقنية مستقلّة. لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها؛ وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا التجريبية» — مساحة اصطناعية بالكامل لأغراض العرض، لا تحاكي أي جامعة.</p>
+          <p className="w369-footer-note">منصّة تعليمية تقنية مستقلّة. لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها؛ وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا التجريبية»: مساحة اصطناعية بالكامل لأغراض العرض، لا تحاكي أي جامعة.</p>
           <div className="w369-footer-cta">
             <Link to={ROUTES.authRegister} className="w369-btn w369-btn-primary">أنشئ حسابك</Link>
             <Link to={ROUTES.auth} className="w369-btn w369-btn-ghost">تسجيل الدخول</Link>
@@ -1985,10 +1985,14 @@ export function Footer({ year }: { year: number }) {
           <PerlinBorder seed={22} />
           <span>اتصل بنا</span>
         </Link>
-        <a href="#faq" className="w369-footer-tile">
+        {/* r405 (ember-public · cross-scope, additive): the FAQ tile was a
+            dead `#faq` anchor on every inner public page (the id exists
+            only on the landing) — it now goes to the help sheet, the
+            questions' real home. */}
+        <Link to="/help" className="w369-footer-tile">
           <PerlinBorder seed={23} />
           <span>الأسئلة الشائعة</span>
-        </a>
+        </Link>
       </nav>
       <div className="w369-footer-legal">
         <span>© {year} أُلارا — جميع الحقوق محفوظة.</span>

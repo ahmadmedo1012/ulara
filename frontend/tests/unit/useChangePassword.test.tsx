@@ -206,7 +206,7 @@ describe('changePasswordPolicy — the register-policy mirror (r170g parity)', (
     const out = changePasswordPolicy.safeParse('password1234');
     expect(out.success).toBe(false);
     if (!out.success) {
-      expect(out.error.issues[0]?.message).toBe('كلمة المرور شائعة جدًا — اختر واحدة أقل توقّعًا');
+      expect(out.error.issues[0]?.message).toBe('كلمة المرور شائعة جدًا؛ اختر واحدة أقل توقّعًا');
     }
   });
 

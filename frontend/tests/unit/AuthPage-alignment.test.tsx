@@ -256,7 +256,7 @@ describe('AuthPage — journey alignment (imm-5)', () => {
     // The panel is dismissible (and the quiet reopen chip returns).
     fireEvent.click(screen.getByRole('button', { name: 'إخفاء لوحة الحسابات التجريبية' }));
     await waitFor(() => {
-      expect(screen.queryByText('حسابات تجريبية — دخول مباشر بلمسة')).toBeNull();
+      expect(screen.queryByText('حسابات تجريبية للتجربة السريعة')).toBeNull();
     });
     expect(screen.getByRole('button', { name: 'الحسابات التجريبية' })).toBeInTheDocument();
   });
@@ -265,7 +265,7 @@ describe('AuthPage — journey alignment (imm-5)', () => {
     renderPage();
 
     // All 12 jobs visible on load — in EVERY build (dev AND production).
-    expect(screen.getByText('حسابات تجريبية — دخول مباشر بلمسة')).toBeInTheDocument();
+    expect(screen.getByText('حسابات تجريبية للتجربة السريعة')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /^دخول سريع بحساب / })).toHaveLength(12);
 
     // Dismissible — the quiet reopen chip returns after a dismiss.
@@ -275,7 +275,7 @@ describe('AuthPage — journey alignment (imm-5)', () => {
 
     // One honest click brings it back.
     fireEvent.click(reopen);
-    expect(screen.getByText('حسابات تجريبية — دخول مباشر بلمسة')).toBeInTheDocument();
+    expect(screen.getByText('حسابات تجريبية للتجربة السريعة')).toBeInTheDocument();
   });
 
   it('a pending login disables the submit button and says so honestly', () => {

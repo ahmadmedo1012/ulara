@@ -23,6 +23,8 @@ import {
   PendingTag,
   useLegalMeta,
 } from './LegalSheet';
+import { Callout } from '../public-kit/kit';
+import { LegalAlsoSee } from './LegalSheet';
 
 /** The suite's build stamp — LEGAL-TODO row 9's interim rule: the build
  * stamps the REAL date the pages land; a pre-launch review pass
@@ -40,23 +42,25 @@ export function PrivacyPage() {
   useLegalMeta({
     title: 'سياسة الخصوصية',
     path: '/legal/privacy',
-    description: 'ما تجمعه منصّة أُلارا من بيانات، ولماذا، وأين تُخزَّن، وحقوقك — مكتوبة من سلوك المنصّة الفعلي لا من قوالب.',
+    ogImage: 'legal',
+    description: 'ما تجمعه منصّة أُلارا من بيانات، ولماذا، وأين تُخزَّن، وحقوقك، مكتوبة من سلوك المنصّة الفعلي لا من قوالب.',
   });
 
   return (
     <LegalSheet
       title="سياسة الخصوصية"
-      lede="هذه الصفحة تصف ما تجمعه أُلارا فعلًا — مكتوبة من سلوك المنصّة كما هو في النظام اليوم، بلا مبالغة وبلا وعود. ما لا نعرفه بعد، نكتبه بوضوح: [يُستكمل قبل الإطلاق]."
+      lede="هذه الصفحة تصف ما تجمعه أُلارا فعلًا، مكتوبة من سلوك المنصّة كما هو في النظام اليوم، بلا مبالغة وبلا وعود. ما لا نعرفه بعد نكتبه بوضوح: [يُستكمل قبل الإطلاق]."
       updated={LEGAL_UPDATED}
+      icon="shield"
     >
       <LegalSectionBar index={1} title="ما الذي نجمعه" id="privacy-collect" />
       <LegalCell>
         <p className="lg-p">
           عند إنشاء حساب نجمع <strong>البريد الإلكتروني، الاسم الأول والأخير، الدور</strong> (طالب أو أستاذ أو مسجل عام…)
-          ولون الصورة الرمزية وحروفها الأولى. للطالب: الكلية والقسم والسنة الدراسية ورقم التسجيل. للأستاذ: المسمّى الأكاديمي.
+          ولون الصورة الرمزية وحروفها الأولى. للطالب: الكلية والقسم والسنة الدراسية ورقم التسجيل. وللأستاذ: المسمّى الأكاديمي.
         </p>
         <p className="lg-p">
-          <strong>كلمة المرور لا تُخزَّن نصًا أبدًا</strong> — تُحوَّل عند إنشائها إلى تجزئة عبر خوارزمية <CodeRun>argon2</CodeRun>.
+          <strong>كلمة المرور لا تُخزَّن نصًا أبدًا</strong>: تُحوَّل عند إنشائها إلى تجزئة عبر خوارزمية <CodeRun>argon2</CodeRun>.
         </p>
         <p className="lg-p">
           وما تكتبه داخل المنصّة يُخزَّن مع حسابك: الرسائل المباشرة والإشعارات، محادثاتك مع المساعد الأكاديمي،
@@ -67,7 +71,7 @@ export function PrivacyPage() {
       <LegalSectionBar index={2} title="لماذا نجمعه" id="privacy-why" />
       <LegalCell>
         <p className="lg-p">
-          لغرض واحد: تشغيل منصّة تعليمية تجريبية — تسجيلك في المقررات، متابعة تقدّمك ومصفوفة إتقانك،
+          لغرض واحد: تشغيل منصّة تعليمية تجريبية. تسجيلك في المقررات، متابعة تقدّمك ومصفوفة إتقانك،
           الرسائل بينك وبين أساتذتك وزملائك، تصحيح الاختبارات، وحفظ موادك. لا نبيع بياناتك ولا نشاركها
           لأي غرض آخر، ولا نُشغّل أي أدوات تحليلات أو إعلانات.
         </p>
@@ -86,32 +90,39 @@ export function PrivacyPage() {
       <LegalCell>
         <p className="lg-p">
           الآليات الموجودة اليوم صريحة: رمز الوصول ينتهي خلال <CodeRun>15m</CodeRun> ورمز تحديث الجلسة خلال
-          <CodeRun> 7d</CodeRun>، وسجل قرارك على لافتة التخزين يبقى حتى تغيير قرارك. أما سياسة الاحتفاظ الكاملة
-          بالبيانات وطلب حذف الحساب <PendingTag /> — وحتى ذلك الحين تُعامل جميع البيانات كبيانات عرض تجريبية.
+          <CodeRun>7d</CodeRun>، وسجل قرارك على لافتة التخزين يبقى حتى تغيير قرارك.
         </p>
+        <Callout icon="clock" title="ما لم يُستكمل بعد">
+          <p>
+            سياسة الاحتفاظ الكاملة بالبيانات وطلب حذف الحساب <PendingTag />؛ وحتى ذلك الحين تُعامل جميع
+            البيانات كبيانات عرض تجريبية.
+          </p>
+        </Callout>
       </LegalCell>
 
       <LegalSectionBar index={5} title="حقوقك" id="privacy-rights" />
       <LegalCell>
         <p className="lg-p">
           يمكنك تعديل بيانات ملفك من صفحتك داخل المنصّة، وتغيير كلمة مرورك في أي وقت (تُنهي التغييرة جلساتك
-          على كل الأجهزة). ولطلب تصدير بياناتك أو حذف حسابك فالطريق اليوم هو قناة التواصل (القسم 08) —
-          آلية التنفيذ ومدة الاستجابة <PendingTag />.
+          على كل الأجهزة). ولطلب تصدير بياناتك أو حذف حسابك فالطريق اليوم هو قناة التواصل (القسم 08).
         </p>
+        <Callout icon="clock" title="ما لم يُستكمل بعد">
+          <p>آلية تنفيذ التصدير والحذف ومدة الاستجابة <PendingTag />.</p>
+        </Callout>
       </LegalCell>
 
       <LegalSectionBar index={6} title="الأطراف الثالثة" id="privacy-third-parties" />
       <LegalCell>
         <p className="lg-p">
-          طرف واحد محتمل فقط: <strong>المساعد الأكاديمي الذكي</strong>. وهو ميزة اختيارية تعمل عبر مزوّد
-          متوافق مع <CodeRun>OpenAI</CodeRun> يحدده المشغّل بالإعداد — ويُوسم المزوّد بصدق في الواجهة
+          طرف واحد محتمل فقط: <strong>المساعد الأكاديمي</strong>. وهو ميزة اختيارية تعمل عبر مزوّد متوافق مع <CodeRun>OpenAI</CodeRun> يحدده المشغّل بالإعداد، ويُوسم المزوّد بصدق في الواجهة
           (<CodeRun>openai</CodeRun> أو <CodeRun>openrouter</CodeRun> أو <CodeRun>groq</CodeRun> حسب المضيف الفعلي).
-          عند تعطيل المزوّد تعمل أداة محلية بسيطة داخل الخادم دون إرسال أي بيانات إلى الخارج. المزوّد الفعلي
-          المُعد في الإنتاج <PendingTag />، وشروط معالجة المزوّد لمحتوى المحادثات <PendingTag />.
+          عند تعطيل المزوّد تعمل أداة محلية بسيطة داخل الخادم دون إرسال أي بيانات إلى الخارج.
         </p>
+        <Callout icon="clock" title="ما لم يُستكمل بعد">
+          <p>المزوّد الفعلي المُعد في الإنتاج <PendingTag />، وشروط معالجة المزوّد لمحتوى المحادثات <PendingTag />.</p>
+        </Callout>
         <p className="lg-p">
-          غير ذلك: لا تحليلات، لا إعلانات، لا برامج تتبّع، لا خطوط من خدمات خارجية — الصفحة تحمّل خطوطها من
-          المنصّة نفسها.
+          غير ذلك: لا تحليلات، لا إعلانات، لا برامج تتبّع، ولا خطوط من خدمات خارجية؛ الصفحة تحمّل خطوطها من المنصّة نفسها.
         </p>
       </LegalCell>
 
@@ -119,15 +130,14 @@ export function PrivacyPage() {
       <LegalCell>
         <p className="lg-p">
           تكتب أُلارا على جهازك <strong>كوكي واحدًا</strong> (كوكي الجلسة <CodeRun>ulara_refresh</CodeRun>) و
-          <strong> تسعة مفاتيح تخزين محلي</strong> — لكل مفتاح غرض معلن، والجدول الكامل مع ما يُحذف عند
-          الرفض في <Link to="/legal/cookies" className="lg-link">صفحة التخزين المحلي</Link>.
+          <strong>تسعة مفاتيح تخزين محلي</strong>: لكل مفتاح غرض معلن، والجدول الكامل مع ما يُحذف عند الرفض في <Link to="/legal/cookies" className="lg-link">صفحة التخزين المحلي</Link>.
         </p>
       </LegalCell>
 
       <LegalSectionBar index={8} title="التواصل" id="privacy-contact" />
       <LegalCell>
         <p className="lg-p">
-          التسجيل المبكر من صفحة البداية هو قناة التواصل المتاحة حاليًا — لا بريد عام في مرحلة الإطلاق
+          التسجيل المبكر من صفحة البداية هو قناة التواصل المتاحة حاليًا، ولا بريد عام في مرحلة الإطلاق
           التجريبي. التفاصيل في <Link to="/contact" className="lg-link">صفحة التواصل</Link>.
         </p>
       </LegalCell>
@@ -139,6 +149,8 @@ export function PrivacyPage() {
           الإطلاق الفعلي وقبل أي تعديل جوهري.
         </p>
       </LegalCell>
+          <LegalAlsoSee current="/legal/privacy" />
+
     </LegalSheet>
   );
 }
@@ -149,7 +161,8 @@ export function TermsPage() {
   useLegalMeta({
     title: 'شروط الاستخدام',
     path: '/legal/terms',
-    description: 'شروط استخدام منصّة أُلارا التعليمية التجريبية — ما هي المنصّة وما ليست، وقواعد الحساب والمحتوى.',
+    ogImage: 'legal',
+    description: 'شروط استخدام منصّة أُلارا التعليمية التجريبية: ما هي المنصّة وما ليست، وقواعد الحساب والمحتوى.',
   });
 
   return (
@@ -157,15 +170,16 @@ export function TermsPage() {
       title="شروط الاستخدام"
       lede="شروط قصيرة وصادقة لمنصّة تجريبية: نقول ما هي أُلارا بالضبط، وما ليست، وما الذي نطلبه منك مقابل حسابك."
       updated={LEGAL_UPDATED}
+      icon="file"
     >
       <LegalSectionBar index={1} title="ما هي أُلارا" id="terms-what" />
       <LegalCell>
         <p className="lg-p">
           أُلارا منصّة تعليمية تقنية مستقلّة. لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها؛
-          وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا التجريبية» — مساحة اصطناعية بالكامل لأغراض العرض، لا تحاكي أي جامعة.
+          وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا التجريبية»: مساحة اصطناعية بالكامل لأغراض العرض، لا تحاكي أي جامعة.
         </p>
         <p className="lg-p">
-          <strong>أُلارا ليست جامعة معتمدة ولا تمنح درجات</strong> — لا شهادات ولا صكوك أكاديمية، وما يظهر
+          <strong>أُلارا ليست جامعة معتمدة ولا تمنح درجات</strong>: لا شهادات ولا صكوك أكاديمية، وما يظهر
           داخلها من كليات ومقررات ونتائج هو محتوى عرض تجريبي.
         </p>
       </LegalCell>
@@ -178,7 +192,7 @@ export function TermsPage() {
         </p>
         <p className="lg-p">
           للتجربة ننشر <strong>حسابات اختبار</strong> على نطاق <CodeRun>@test.ly</CodeRun> بكلمة مرور واحدة
-          معروفة — هذه حسابات عرض مكشوفة بتصميمها، فلا تضع فيها أي بيانات حقيقية ولا تتوقع لها خصوصية.
+          معروفة، وهي حسابات عرض مكشوفة بتصميمها: لا تضع فيها أي بيانات حقيقية ولا تتوقع لها خصوصية.
         </p>
       </LegalCell>
 
@@ -186,7 +200,7 @@ export function TermsPage() {
       <LegalCell>
         <p className="lg-p">
           ما ترفعه وتكتبه أنت (بحوثك، موادك، رسائلك) يبقى لك. وبيانات العرض (الجامعة التجريبية ومحتواها)
-          اصطناعية بالكامل — والفصل بينهما موثّق في <Link to="/legal/data" className="lg-link">صفحة البيانات</Link>.
+          اصطناعية بالكامل، والفصل بينهما موثّق في <Link to="/legal/data" className="lg-link">صفحة البيانات</Link>.
         </p>
       </LegalCell>
 
@@ -201,18 +215,22 @@ export function TermsPage() {
       <LegalSectionBar index={5} title="المشغّل والقانون الحاكم" id="terms-operator" />
       <LegalCell>
         <p className="lg-p">
-          تُشغَّل أُلارا حاليًا كمشروع تقني تجريبي مستقل؛ الهوية القانونية للمشغّل <PendingTag />، والقانون
-          الحاكم لهذه الشروط <PendingTag />.
+          تُشغَّل أُلارا حاليًا كمشروع تقني تجريبي مستقل.
         </p>
+        <Callout icon="clock" title="ما لم يُستكمل بعد">
+          <p>الهوية القانونية للمشغّل <PendingTag />، والقانون الحاكم لهذه الشروط <PendingTag />.</p>
+        </Callout>
       </LegalCell>
 
       <LegalSectionBar index={6} title="تعديل الشروط" id="terms-changes" />
       <LegalCell>
         <p className="lg-p">
-          قد نحدّث هذه الشروط مع تطوير المنصّة — وتاريخ آخر تحديث في أسفل الصفحة هو المرجع. آخر تحديث:
+          قد نحدّث هذه الشروط مع تطوير المنصّة، وتاريخ آخر تحديث في أسفل الصفحة هو المرجع. آخر تحديث:
           {' '}<CodeRun>{LEGAL_UPDATED}</CodeRun>.
         </p>
       </LegalCell>
+          <LegalAlsoSee current="/legal/terms" />
+
     </LegalSheet>
   );
 }
@@ -223,35 +241,37 @@ export function TermsPage() {
  * writer. The table the cookies page is WRITTEN FROM: same keys, same
  * purposes, same purge story as the code. */
 export const STORAGE_LEDGER = [
-  { key: 'ulara.consent', purpose: 'قرارك على لافتة التخزين (موافق/أرفض)', kind: 'أساسي', purge: 'لا — هو القرار نفسه' },
+  { key: 'ulara.consent', purpose: 'قرارك على لافتة التخزين (موافق/أرفض)', kind: 'أساسي', purge: 'لا: هو القرار نفسه' },
   { key: 'ulara.consent.record', purpose: 'سجل القرار مع طابعه الزمني (JSON)', kind: 'أساسي', purge: 'لا' },
   { key: 'ulara-theme', purpose: 'اختيارك للمظهر: فاتح أو داكن أو النظام', kind: 'أساسي', purge: 'لا' },
   { key: 'ula-theme-profile', purpose: 'ذاكرة المظهر قبل تحميل الصفحة', kind: 'أساسي', purge: 'لا' },
   { key: 'ula-auth', purpose: 'جلسة الدخول: المستخدم ورمز الوصول القصير وسياق المؤسسة', kind: 'أساسي', purge: 'لا' },
   { key: 'ula-ui', purpose: 'طيّ الشريط الجانبي وآخر اللوحات المفتوحة (4 على الأكثر)', kind: 'تفضيل', purge: 'نعم' },
   { key: 'ula-doc-side-w', purpose: 'عرض اللوحة الجانبية في عارض المستندات', kind: 'تفضيل', purge: 'نعم' },
-  { key: 'ula-academic-links', purpose: 'روابطك الأكاديمية التي تحفظها بنفسك — بياناتك أنت', kind: 'بيانات مستخدم', purge: 'لا — لا تُدمَّر أبدًا' },
-  { key: 'ula-auth::probe', purpose: 'فحص توفر التخزين — يُكتب ويُحذف في اللحظة نفسها', kind: 'عابر', purge: 'ينظّف نفسه' },
+  { key: 'ula-academic-links', purpose: 'روابطك الأكاديمية التي تحفظها بنفسك، بياناتك أنت', kind: 'بيانات مستخدم', purge: 'لا: لا تُدمَّر أبدًا' },
+  { key: 'ula-auth::probe', purpose: 'فحص توفر التخزين، يُكتب ويُحذف في اللحظة نفسها', kind: 'عابر', purge: 'ينظّف نفسه' },
 ] as const;
 
 export function CookiesPage() {
   useLegalMeta({
     title: 'ملفات تعريف الارتباط والتخزين المحلي',
     path: '/legal/cookies',
-    description: 'الكوكي الوحيد ومفاتيح التخزين المحلي التسعة التي تكتبها منصّة أُلارا — الجدول الكامل وما يُحذف عند الرفض.',
+    ogImage: 'legal',
+    description: 'الكوكي الوحيد ومفاتيح التخزين المحلي التسعة التي تكتبها منصّة أُلارا: الجدول الكامل وما يُحذف عند الرفض.',
   });
 
   return (
     <LegalSheet
       title="ملفات تعريف الارتباط والتخزين المحلي"
-      lede="هذه هي القائمة الكاملة لما تكتبه أُلارا على جهازك: كوكي واحد وتسعة مفاتيح تخزين محلي — لا شيء غيرها، ولا تحليلات ولا تتبّع."
+      lede="هذه هي القائمة الكاملة لما تكتبه أُلارا على جهازك: كوكي واحد وتسعة مفاتيح تخزين محلي. لا شيء غيرها، ولا تحليلات ولا تتبّع."
       updated={LEGAL_UPDATED}
+      icon="settings"
     >
       <LegalSectionBar index={1} title="المبدأ" id="cookies-principle" />
       <LegalCell>
         <p className="lg-p">
           كل التخزين المحلي يبقى على جهازك ولا يُرسل إلى الخادم إلا ما يلزم طلبك نفسه. لا نحمّل أي سكربتات
-          تحليلات أو إعلانات أو تتبّع من أي طرف ثالث — الخطوط نفسها مستضافة داخل المنصّة.
+          تحليلات أو إعلانات أو تتبّع من أي طرف ثالث. الخطوط نفسها مستضافة داخل المنصّة.
         </p>
       </LegalCell>
 
@@ -259,7 +279,7 @@ export function CookiesPage() {
       <LegalCell>
         <div className="lg-table-wrap">
           <table className="lg-table">
-            <caption className="lg-table-caption">مفاتيح التخزين المحلي التي تكتبها المنصّة — كاملة</caption>
+            <caption className="lg-table-caption">مفاتيح التخزين المحلي التي تكتبها المنصّة: القائمة كاملة</caption>
             <thead>
               <tr>
                 <th scope="col">المفتاح</th>
@@ -286,14 +306,14 @@ export function CookiesPage() {
         </div>
         <p className="lg-p">
           «يُحذف عند الرفض» تعني: عند الضغط على «أرفض» في لافتة التخزين تُمسح مفاتيح التفضيلات التي تعيد
-          المنصّة اشتقاقها تلقائيًا — بينما تُترك بياناتك أنت كما هي (التفصيل في القسم 04).
+          المنصّة اشتقاقها تلقائيًا، بينما تُترك بياناتك أنت كما هي (التفصيل في القسم 04).
         </p>
       </LegalCell>
 
       <LegalSectionBar index={3} title="الكوكي الوحيد" id="cookies-the-cookie" />
       <LegalCell>
         <p className="lg-p">
-          كوكي واحد فقط: <CodeRun>ulara_refresh</CodeRun> — يحمل رمز تحديث الجلسة، بسمات <CodeRun>httpOnly</CodeRun>
+          كوكي واحد فقط: <CodeRun>ulara_refresh</CodeRun>، يحمل رمز تحديث الجلسة بسمات <CodeRun>httpOnly</CodeRun>
           (لا تقرؤه سكربتات الصفحة) و<CodeRun>sameSite=strict</CodeRun>، ومحصور في المسار <CodeRun>/api/v1/auth</CodeRun>،
           وينتهي خلال <CodeRun>7d</CodeRun> مع دوران الرمز. حذفك له من المتصفح يعني تسجيل خروجك من هذا الجهاز.
         </p>
@@ -302,12 +322,12 @@ export function CookiesPage() {
       <LegalSectionBar index={4} title="الرفض وما يحدث عنده" id="cookies-reject" />
       <LegalCell>
         <p className="lg-p">
-          عند الرفض تُحذف مفاتيح التفضيلات <CodeRun>ula-ui</CodeRun> و<CodeRun>ula-doc-side-w</CodeRun> —
-          كلاهما تُعيد المنصّة اشتقاقه من قيمه الافتراضية عند الحاجة، فلا يتعطل شيء. ويُحفظ قرار الرفض نفسه
+          عند الرفض تُحذف مفاتيح التفضيلات <CodeRun>ula-ui</CodeRun> و<CodeRun>ula-doc-side-w</CodeRun>،
+          وكلاهما تُعيد المنصّة اشتقاقه من قيمه الافتراضية عند الحاجة فلا يتعطل شيء. ويُحفظ قرار الرفض نفسه
           حتى لا تُسأل في كل زيارة.
         </p>
         <p className="lg-p">
-          أما <CodeRun>ula-academic-links</CodeRun> — روابطك الأكاديمية المحفوظة — <strong>فلا يُمس أبدًا عند
+          أما <CodeRun>ula-academic-links</CodeRun> (روابطك الأكاديمية المحفوظة) <strong>فلا يُمس أبدًا عند
           الرفض</strong>: بياناتك التي كتبتَها بنفسك تبقى ملكك، والرفض لا يدمّر محتوى المستخدم. وكذلك تبقى
           جلسة الدخول واختيار المظهر وذاكرته.
         </p>
@@ -316,7 +336,7 @@ export function CookiesPage() {
       <LegalSectionBar index={5} title="المتصفح" id="cookies-browser" />
       <LegalCell>
         <p className="lg-p">
-          يمكنك في أي وقت مسح التخزين المحلي والكوكيز من إعدادات متصفحك — أدوات المنصّة نفسها لا تحتاج
+          يمكنك في أي وقت مسح التخزين المحلي والكوكيز من إعدادات متصفحك. أدوات المنصّة نفسها لا تحتاج
           أكثر من الجدول أعلاه لتعمل من جديد.
         </p>
       </LegalCell>
@@ -324,10 +344,12 @@ export function CookiesPage() {
       <LegalSectionBar index={6} title="آخر تحديث" id="cookies-updated" />
       <LegalCell>
         <p className="lg-p">
-          آخر تحديث لهذه الصفحة: <CodeRun>{LEGAL_UPDATED}</CodeRun> — الجدول يُحدَّث في الوقت نفسه مع أي مفتاح
+          آخر تحديث لهذه الصفحة: <CodeRun>{LEGAL_UPDATED}</CodeRun>. الجدول يُحدَّث في الوقت نفسه مع أي مفتاح
           جديد يضيفه التطوير.
         </p>
       </LegalCell>
+          <LegalAlsoSee current="/legal/cookies" />
+
     </LegalSheet>
   );
 }
@@ -338,14 +360,16 @@ export function AccessibilityPage() {
   useLegalMeta({
     title: 'بيان إمكانية الوصول',
     path: '/legal/accessibility',
-    description: 'ما تطبّقه منصّة أُلارا فعلًا لإمكانية الوصول — لوحة مفاتيح، تقليل الحركة، تباين — وما لم يُقيَّم بعد.',
+    ogImage: 'legal',
+    description: 'ما تطبّقه منصّة أُلارا فعلًا لإمكانية الوصول: لوحة مفاتيح، تقليل الحركة، تباين، وما لم يُقيَّم بعد.',
   });
 
   return (
     <LegalSheet
       title="بيان إمكانية الوصول"
-      lede="هذا البيان يذكر ما يشحنه التطبيق فعلًا اليوم — لا ادّعاء اجتياز أي معيار رسمي قبل أن يحدث."
+      lede="هذا البيان يذكر ما يشحنه التطبيق فعلًا اليوم، ولا يدّعي اجتياز أي معيار رسمي قبل أن يحدث."
       updated={LEGAL_UPDATED}
+      icon="users"
     >
       <LegalSectionBar index={1} title="ما نطبّقه اليوم" id="a11y-ships" />
       <LegalCell>
@@ -361,16 +385,18 @@ export function AccessibilityPage() {
 
       <LegalSectionBar index={2} title="الحدود المعروفة" id="a11y-limits" />
       <LegalCell>
-        <p className="lg-p">
-          لم يُجرَ تقييم رسمي لإمكانية الوصول بعد، ومستوى الالتزام المستهدف (مثل <CodeRun>WCAG 2.1 AA</CodeRun>)
-          <PendingTag /> — لا نعلن اجتياز معيار لم نُختبر عليه رسميًا.
-        </p>
+        <Callout icon="clock" title="ما لم يُستكمل بعد">
+          <p>
+            لم يُجرَ تقييم رسمي لإمكانية الوصول بعد، ومستوى الالتزام المستهدف (مثل <CodeRun>WCAG 2.1 AA</CodeRun>)
+            <PendingTag />. لا نعلن اجتياز معيار لم نُختبر عليه رسميًا.
+          </p>
+        </Callout>
       </LegalCell>
 
       <LegalSectionBar index={3} title="الإبلاغ عن عائق" id="a11y-report" />
       <LegalCell>
         <p className="lg-p">
-          إن واجهت عائقًا فأخبرنا عبر <Link to="/contact" className="lg-link">قناة التواصل</Link> — وصف الخطوة
+          إن واجهت عائقًا فأخبرنا عبر <Link to="/contact" className="lg-link">قناة التواصل</Link>، فوصف الخطوة
           والمتصفح يساعدنا على الإصلاح أسرع.
         </p>
       </LegalCell>
@@ -381,6 +407,8 @@ export function AccessibilityPage() {
           آخر تحديث لهذه الصفحة: <CodeRun>{LEGAL_UPDATED}</CodeRun>.
         </p>
       </LegalCell>
+          <LegalAlsoSee current="/legal/accessibility" />
+
     </LegalSheet>
   );
 }
@@ -391,23 +419,25 @@ export function SecurityPage() {
   useLegalMeta({
     title: 'الأمن والإفصاح المسؤول',
     path: '/legal/security',
-    description: 'الضوابط الأمنية المطبَّقة فعلًا في منصّة أُلارا — تجزئة كلمات المرور، دوران الجلسات، الحدود — وما لا ندّعيه.',
+    ogImage: 'legal',
+    description: 'الضوابط الأمنية المطبَّقة فعلًا في منصّة أُلارا: تجزئة كلمات المرور، دوران الجلسات، الحدود، وما لا ندّعيه.',
   });
 
   return (
     <LegalSheet
       title="الأمن والإفصاح المسؤول"
-      lede="قائمة الضوابط التي يشحنها النظام فعلًا — لا شهادات ولا اعتمادات: لا ندّعي ما ليس لدينا."
+      lede="قائمة الضوابط التي يشحنها النظام فعلًا. لا شهادات ولا اعتمادات، ولا ندّعي ما ليس لدينا."
       updated={LEGAL_UPDATED}
+      icon="lock"
     >
       <LegalSectionBar index={1} title="الضوابط المطبَّقة" id="sec-controls" />
       <LegalCell>
         <ul className="lg-list">
           <li>كلمات المرور تُجزَّأ بـ <CodeRun>argon2</CodeRun>، وسياستها <CodeRun>12-72</CodeRun> محرفًا مع قائمة منع للكلمات الشائعة.</li>
           <li>رمز وصول قصير (<CodeRun>15m</CodeRun>) ورمز تحديث (<CodeRun>7d</CodeRun>) يدور عند كل تجديد، وتغيير كلمة المرور يُبطل جلسات كل الأجهزة فورًا.</li>
-          <li>رمز التحديث في كوكي <CodeRun>httpOnly</CodeRun> بسمة <CodeRun>sameSite=strict</CodeRun> محصور في <CodeRun>/api/v1/auth</CodeRun> — لا يستطيع أي سكربت في الصفحة قراءته.</li>
+          <li>رمز التحديث في كوكي <CodeRun>httpOnly</CodeRun> بسمة <CodeRun>sameSite=strict</CodeRun> محصور في <CodeRun>/api/v1/auth</CodeRun>، فلا يستطيع أي سكربت في الصفحة قراءته.</li>
           <li>تحديد معدل المحاولات لكل عنوان IP، وقفل الحساب مؤقتًا بعد المحاولات الفاشلة المتكررة.</li>
-          <li>الأذونات تُفرض في الخادم لكل مسار حسب الدور والقدرة — الوصول المرفوض يعيد <CodeRun>403</CodeRun> من الخادم نفسه، لا من الواجهة فقط.</li>
+          <li>الأذونات تُفرض في الخادم لكل مسار حسب الدور والقدرة: الوصول المرفوض يعيد <CodeRun>403</CodeRun> من الخادم نفسه، لا من الواجهة فقط.</li>
           <li>رؤوس سياسة أمان المحتوى (<CodeRun>CSP</CodeRun>) تُرسل مع الصفحة.</li>
         </ul>
       </LegalCell>
@@ -415,18 +445,20 @@ export function SecurityPage() {
       <LegalSectionBar index={2} title="ما لا ندّعيه" id="sec-no-claims" />
       <LegalCell>
         <p className="lg-p">
-          لا شهادة <CodeRun>ISO</CodeRun> ولا <CodeRun>SOC</CodeRun> ولا اعتماد <CodeRun>GDPR</CodeRun> — لا يوجد
-          أي منها اليوم، ولا نضع شعاراتها. إن أُضيف اعتماد فعلًا يومًا ما فسيُعلن هنا مع وثيقته.
+          لا شهادة <CodeRun>ISO</CodeRun> ولا <CodeRun>SOC</CodeRun> ولا اعتماد <CodeRun>GDPR</CodeRun>؛ لا يوجد
+          أي منها اليوم ولا نضع شعاراتها. إن أُضيف اعتماد فعلًا يومًا ما فسيُعلن هنا مع وثيقته.
         </p>
       </LegalCell>
 
       <LegalSectionBar index={3} title="الإفصاح المسؤول" id="sec-disclosure" />
       <LegalCell>
         <p className="lg-p">
-          إن رصدت ثغرة فبلّغنا عبر <Link to="/contact" className="lg-link">قناة التواصل</Link> — نقدّر الإبلاغ
-          المسؤول ونتعامل معه بجدّية. سياسة الإفصاح التفصيلية (النطاق ومدة الاستجابة والملاذ الآمن)
-          <PendingTag />.
+          إن رصدت ثغرة فبلّغنا عبر <Link to="/contact" className="lg-link">قناة التواصل</Link>، فنقدّر الإبلاغ
+          المسؤول ونتعامل معه بجدّية.
         </p>
+        <Callout icon="clock" title="ما لم يُستكمل بعد">
+          <p>سياسة الإفصاح التفصيلية (النطاق ومدة الاستجابة والملاذ الآمن) <PendingTag />.</p>
+        </Callout>
       </LegalCell>
 
       <LegalSectionBar index={4} title="آخر تحديث" id="sec-updated" />
@@ -435,6 +467,8 @@ export function SecurityPage() {
           آخر تحديث لهذه الصفحة: <CodeRun>{LEGAL_UPDATED}</CodeRun>.
         </p>
       </LegalCell>
+          <LegalAlsoSee current="/legal/security" />
+
     </LegalSheet>
   );
 }
@@ -445,25 +479,27 @@ export function DataPage() {
   useLegalMeta({
     title: 'البيانات وبيانات العرض',
     path: '/legal/data',
+    ogImage: 'legal',
     description: 'الفصل بين البيانات الاصطناعية المبذورة وبياناتك الحقيقية داخل منصّة أُلارا التجريبية.',
   });
 
   return (
     <LegalSheet
       title="البيانات وبيانات العرض"
-      lede="صفحة واحدة تجيب عن سؤال واحد: ما الذي داخل أُلارا اصطناعي للعرض، وما الذي هو بيانات حقيقية كتبتها أنت؟"
+      lede="صفحة واحدة تفصل بين نوعين من البيانات داخل أُلارا: بيانات العرض الاصطناعية، وبياناتك الحقيقية التي كتبتها أنت."
       updated={LEGAL_UPDATED}
+      icon="layers"
     >
-      <LegalSectionBar index={1} title="ما الذي نجمعه — النوعان" id="data-types" />
+      <LegalSectionBar index={1} title="ما الذي نجمعه: النوعان" id="data-types" />
       <LegalCell>
         <p className="lg-p">
           <strong>بيانات مبذورة اصطناعية بالكامل:</strong> «مساحة عمل أُلارا التجريبية» بكلياتها ومقرراتها
-          وخططها الدراسية، والمستخدمون التجريبيون وحسابات الاختبار <CodeRun>@test.ly</CodeRun> ونتائجهم —
-          كلها وُلدت من سكربت البذرة لأغراض العرض، ولا تمثّل أي شخص أو مؤسسة حقيقية.
+          وخططها الدراسية، والمستخدمون التجريبيون وحسابات الاختبار <CodeRun>@test.ly</CodeRun> ونتائجهم؛
+          كلها وُلدت من سكربت البذرة لأغراض العرض ولا تمثّل أي شخص أو مؤسسة حقيقية.
         </p>
         <p className="lg-p">
           <strong>بياناتك الحقيقية:</strong> ما تدخله أنت عند التسجيل (بريدك واسمك وملفك الأكاديمي)، وما
-          تكتبه أو ترفعه داخل المنصّة — رسائلك، بحوثك، موادك، إجاباتك.
+          تكتبه أو ترفعه داخل المنصّة: رسائلك، بحوثك، موادك، إجاباتك.
         </p>
       </LegalCell>
 
@@ -471,7 +507,7 @@ export function DataPage() {
       <LegalCell>
         <p className="lg-p">
           سجلّ القدرات <Link to="/capabilities" className="lg-link">«ما يعمل اليوم»</Link> يفصل بصدق بين ما
-          يعمل حقيقة وما هو محاكاة أو قيد التطوير — والمبدأ نفسه يسري على البيانات: ما لم يُذكر أنه حقيقي
+          يعمل حقيقة وما هو محاكاة أو قيد التطوير. والمبدأ نفسه يسري على البيانات: ما لم يُذكر أنه حقيقي
           فهو عرض تجريبي.
         </p>
       </LegalCell>
@@ -481,15 +517,17 @@ export function DataPage() {
         <p className="lg-p">
           النوعان في المكان نفسه: خدمة الويب على <strong>Vercel (fra1)</strong> وقاعدة <CodeRun>PostgreSQL</CodeRun>
           على <strong>Neon</strong> (التفصيل في <Link to="/legal/privacy" className="lg-link">سياسة الخصوصية</Link>).
-          وتُعامل جميع البيانات كبيانات عرض تجريبية حتى استكمال سياسة الاحتفاظ <PendingTag />.
         </p>
+        <Callout icon="clock" title="ما لم يُستكمل بعد">
+          <p>تُعامل جميع البيانات كبيانات عرض تجريبية حتى استكمال سياسة الاحتفاظ <PendingTag />.</p>
+        </Callout>
       </LegalCell>
 
       <LegalSectionBar index={4} title="الأطراف الثالثة" id="data-third" />
       <LegalCell>
         <p className="lg-p">
           المساعد الأكاديمي وحده قد يغادر الخادم (مزوّد متوافق مع <CodeRun>OpenAI</CodeRun> حسب الإعداد، أو
-          أداة محلية عند تعطيله) — والتفصيل في سياسة الخصوصية. لا تحليلات ولا إعلانات.
+          أداة محلية عند تعطيله)، والتفصيل في سياسة الخصوصية. لا تحليلات ولا إعلانات.
         </p>
       </LegalCell>
 
@@ -499,6 +537,8 @@ export function DataPage() {
           آخر تحديث لهذه الصفحة: <CodeRun>{LEGAL_UPDATED}</CodeRun>.
         </p>
       </LegalCell>
+          <LegalAlsoSee current="/legal/data" />
+
     </LegalSheet>
   );
 }

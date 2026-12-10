@@ -19,6 +19,7 @@ import { ROLE_HOME } from '../lib/nav';
 import { countAr } from '../lib/format';
 import { authErrorView } from '../lib/authErrors';
 import { isCommonPassword } from '../lib/commonPasswords';
+import { PasswordStrengthHint } from './auth/password-strength';
 // R320 §D (c2-LEGAL): the consent line under the submit — the register
 // seat PAGES-GAP §4 maps (RegisterPage.tsx:655 area), both role forms.
 import { ConsentLine } from '../components/ConsentLine';
@@ -48,7 +49,7 @@ export const registerPasswordSchema = z
   .min(12, '12 حرفًا على الأقل')
   .max(72)
   .refine((pw) => !isCommonPassword(pw), {
-    message: 'كلمة المرور شائعة جدًا — اختر واحدة أقل توقّعًا',
+    message: 'كلمة المرور شائعة جدًا؛ اختر واحدة أقل توقّعًا',
   });
 
 const studentSchema = z.object({
@@ -83,8 +84,8 @@ const studentSchema = z.object({
   inviteCode: z
     .string()
     .trim()
-    .max(16, 'الكود أطول من اللازم — 16 حرفًا كحدّ أقصى')
-    .refine((v) => v === '' || v.length >= 4, 'الكود قصير جدًا — 4 أحرف على الأقل'),
+    .max(16, 'الكود أطول من اللازم: 16 حرفًا كحدّ أقصى')
+    .refine((v) => v === '' || v.length >= 4, 'الكود قصير جدًا: 4 أحرف على الأقل'),
 });
 
 const teacherSchema = z.object({
@@ -118,13 +119,13 @@ type StepDir = 'forward' | 'back';
  *  DID answer, its own Arabic message shows verbatim (authErrorView,
  *  r157 F5 / D17-3), and a 409 adds the login link. */
 const GENERIC_REGISTER_ERROR =
-  'تعذَّر إنشاء الحساب. راجع البيانات المدخلة وتأكَّد من اتصالك بالشبكة ثم أعد المحاولة.';
+  'تعذّر إنشاء الحساب. راجع البيانات المدخلة وتأكّد من اتصالك بالشبكة ثم أعد المحاولة.';
 
 /** r157 F5: honest empty state for a faculty whose department list is
  *  empty — 21 of 25 live faculties ship zero departments; the old dead
  *  select promised a choice that does not exist. */
 const NO_DEPARTMENTS_TEXT =
-  'لا توجد أقسام مسجّلة في هذه الكلّيّة بعد — اختر كلّيّة أخرى أو تواصل مع المسجل العام.';
+  'لا توجد أقسام مسجّلة في هذه الكلّيّة بعد. اختر كلّيّة أخرى أو تواصل مع المسجل العام.';
 
 /** r305 (2-a): the institution lookup gets the same honesty contract
  *  (audit 0-b P0-4 — never a silently empty select): a ready-but-empty
@@ -132,44 +133,11 @@ const NO_DEPARTMENTS_TEXT =
  *  «اختر…» select that promises options no deployment can offer.
  *  Platform-administration voice per r177 (إدارة المنصّة). */
 const NO_INSTITUTIONS_TEXT =
-  'لا توجد مؤسسات تعليمية متاحة للتسجيل بعد — تواصل مع إدارة المنصّة.';
+  'لا توجد مؤسسات تعليمية متاحة للتسجيل بعد؛ تواصل مع إدارة المنصّة.';
 
-/* ═─ r170-e: password strength hint (ASVS 2.1.8 advisory) ────────────
- *
- * A live, dependency-free heuristic under the password input, shared
- * by BOTH role forms. Tier rules (documented contract):
- *   - blocklist hit (lib/commonPasswords.ts mirror) → ALWAYS ضعيفة;
- *   - length < 8 → ضعيفة; 8–11 → متوسطة; ≥ 12 → قوية.
- * ADVISORY ONLY — never blocks submit: the zod schema
- * (registerPasswordSchema) still enforces the real rules; this hint
- * exists so the visitor gets feedback while typing, before the first
- * failed submit. role="status" = polite live region (announced on
- * change, never interrupts — same pattern as auth-form-summary). */
-export type PasswordTier = 'weak' | 'medium' | 'strong';
-
-export function passwordStrengthTier(password: string): PasswordTier | null {
-  if (password.length === 0) return null; // empty → no announcement
-  if (isCommonPassword(password)) return 'weak';
-  if (password.length < 8) return 'weak';
-  if (password.length < 12) return 'medium';
-  return 'strong';
-}
-
-const TIER_TEXT: Record<PasswordTier, string> = {
-  weak: 'قوة كلمة المرور: ضعيفة',
-  medium: 'قوة كلمة المرور: متوسطة',
-  strong: 'قوة كلمة المرور: قوية',
-};
-
-function PasswordStrengthHint({ password }: { password: string }) {
-  const tier = passwordStrengthTier(password);
-  if (tier === null) return null;
-  return (
-    <p className="auth-form-summary" role="status" aria-live="polite">
-      {TIER_TEXT[tier]}
-    </p>
-  );
-}
+/* r405 · W3 — the strength hint moved to pages/auth/password-strength
+ * so the RESET page shares it; the tier rules and the polite live
+ * region are unchanged. */
 
 /** Submit-level banner (r157 F5 finding 5 keeps role="alert" here — the
  *  server's answer IS worth an announcement). D17-3 via authErrorView:
@@ -185,7 +153,7 @@ function RegisterErrorBanner({ error }: { error: unknown }) {
         {serverMessage ?? GENERIC_REGISTER_ERROR}
         {isConflict && (
           <>
-            {' — '}
+            {'؛ '}
             <Link to="/auth" className="auth-error-link">سجِّل الدخول</Link>
           </>
         )}
@@ -564,10 +532,10 @@ function useInviteHint(): InviteHint {
       const res = await validateInvitePublic(code, 'STUDENT');
       setState({
         kind: 'ok',
-        text: res.scopeLabel ? `الكود صحيح — ستُضاف تلقائيًا إلى ${res.scopeLabel}.` : 'الكود صحيح.',
+        text: res.scopeLabel ? `الكود صحيح: ستُضاف تلقائيًا إلى ${res.scopeLabel}.` : 'الكود صحيح.',
       });
     } catch (e) {
-      setState({ kind: 'bad', text: authErrorView(e).serverMessage ?? 'تعذّر التحقق من الكود — الحسم عند إنشاء الحساب.' });
+      setState({ kind: 'bad', text: authErrorView(e).serverMessage ?? 'تعذّر التحقق من الكود؛ الحسم عند إنشاء الحساب.' });
     }
   };
   return { ...state, check };
@@ -678,7 +646,10 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
       <Field index="[05]" label="رقم القيد الجامعي" error={form.formState.errors.universityId?.message} micro="TEXT · 48PX">
         {/* dir="ltr": university IDs are Latin/digit runs (2024-CS-1234)
             that bidi-scramble inside an RTL input. */}
-        <input className="input auth-input" type="text" placeholder="مثلاً 2024-CS-1234" dir="ltr" {...form.register('universityId')} />
+        {/* r405 · W3 — explicit autocomplete="off": a university
+            registration number is never a browser-autofill concept;
+            the explicit token prevents false offers. */}
+        <input className="input auth-input" type="text" placeholder="مثلاً 2024-CS-1234" dir="ltr" autoComplete="off" {...form.register('universityId')} />
       </Field>
 
       {/* r178: institution step — BEFORE the faculty select (the
@@ -701,7 +672,7 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
         {faculties.status === 'error' && (
           <div className="auth-error" role="alert">
             <Icon icon={AlertCircle} size={16} />
-            <span>تعذّر تحميل الكلّيّات — تحقّق من اتصالك بالشبكة.</span>
+            <span>تعذّر تحميل الكلّيّات؛ تحقّق من اتصالك بالشبكة.</span>
             <button type="button" className="auth-retry-link" onClick={faculties.retry}>
               إعادة المحاولة
             </button>
@@ -757,7 +728,7 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
 
       {issueCount > 0 && (
         <p className="auth-form-summary" role="status" aria-live="polite">
-          {countAr(issueCount, ['مشكلة واحدة', 'مشكلتان', 'مشاكل', 'مشكلة'])} في النموذج — راجع الحقول المعلّمة ثم أعد المحاولة.
+          {countAr(issueCount, ['مشكلة واحدة', 'مشكلتان', 'مشاكل', 'مشكلة'])} في النموذج؛ راجع الحقول المعلّمة ثم أعد المحاولة.
         </p>
       )}
 
@@ -880,7 +851,7 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
         {faculties.status === 'error' && (
           <div className="auth-error" role="alert">
             <Icon icon={AlertCircle} size={16} />
-            <span>تعذّر تحميل الكلّيّات — تحقّق من اتصالك بالشبكة.</span>
+            <span>تعذّر تحميل الكلّيّات؛ تحقّق من اتصالك بالشبكة.</span>
             <button type="button" className="auth-retry-link" onClick={faculties.retry}>
               إعادة المحاولة
             </button>
@@ -910,7 +881,7 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
       </Field>
 
       <Field index="[08]" label="التخصص العلمي" error={form.formState.errors.specialty?.message} micro="TEXT · 48PX">
-        <input className="input auth-input" type="text" placeholder="مثلاً: الذكاء الاصطناعي" {...form.register('specialty')} />
+        <input className="input auth-input" type="text" placeholder="مثلاً: الذكاء الاصطناعي" autoComplete="off" {...form.register('specialty')} />
       </Field>
       </div>
 
@@ -925,7 +896,7 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
 
       {issueCount > 0 && (
         <p className="auth-form-summary" role="status" aria-live="polite">
-          {countAr(issueCount, ['مشكلة واحدة', 'مشكلتان', 'مشاكل', 'مشكلة'])} في النموذج — راجع الحقول المعلّمة ثم أعد المحاولة.
+          {countAr(issueCount, ['مشكلة واحدة', 'مشكلتان', 'مشاكل', 'مشكلة'])} في النموذج؛ راجع الحقول المعلّمة ثم أعد المحاولة.
         </p>
       )}
 
@@ -1044,7 +1015,7 @@ function InstitutionField({
       {institutions.status === 'error' && (
         <div className="auth-error" role="alert">
           <Icon icon={AlertCircle} size={16} />
-          <span>تعذّر تحميل المؤسسات — تحقّق من اتصالك بالشبكة.</span>
+          <span>تعذّر تحميل المؤسسات؛ تحقّق من اتصالك بالشبكة.</span>
           <button type="button" className="auth-retry-link" onClick={institutions.retry}>
             إعادة المحاولة
           </button>

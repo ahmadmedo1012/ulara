@@ -60,6 +60,8 @@ function isRateLimitError(error: unknown): boolean {
 function rateLimitMessage(error: unknown): string {
   const ax = error as ApiError<LoginErrorBody> | null;
   const serverMessage = ax?.response?.data?.error?.message;
+  /* r405: the backend's verbatim lockout line (D17-3) — the string and its
+     em-dash are backend-owned, mirrored by api-fixtures; not mine to reword. */
   return serverMessage ?? 'محاولات دخول كثيرة — انتظر قليلاً ثم أعد المحاولة.';
 }
 
@@ -83,7 +85,7 @@ function isWakingError(error: unknown): boolean {
 }
 
 const WAKING_MESSAGE =
-  'الخادم يستيقظ من السبات — أول طلب بعد فترة خمول قد يستغرق لحظات. أعد المحاولة بعد قليل.';
+  'الخادم يستيقظ من السبات: أول طلب بعد فترة خمول قد يستغرق لحظات. أعد المحاولة بعد قليل.';
 
 const COLD_RETRIES = 2;
 const COLD_RETRY_DELAYS_MS = [2500, 5000] as const;
@@ -321,7 +323,7 @@ export default function AuthPage() {
                 <span className="auth-meta">(اختيار المؤسسة)</span>
                 <h1 className="auth-form-title">اختر مؤسستك</h1>
                 <p className="auth-form-sub">
-                  حسابك عضو في أكثر من مؤسسة تعليمية — اختر المؤسسة التي ستعمل ضمنها في هذه الجلسة.
+                  حسابك عضو في أكثر من مؤسسة تعليمية. اختر المؤسسة التي ستعمل ضمنها في هذه الجلسة.
                 </p>
               </div>
 
@@ -503,7 +505,7 @@ export default function AuthPage() {
                     {institutions.isError ? (
                       <div className="auth-error" role="alert">
                         <Icon icon={AlertCircle} size={16} />
-                        <span>تعذّر تحميل المؤسسات — تحقّق من اتصالك بالشبكة.</span>
+                        <span>تعذّر تحميل المؤسسات؛ تحقّق من اتصالك بالشبكة.</span>
                         <button
                           type="button"
                           className="auth-retry-link"
@@ -563,7 +565,7 @@ export default function AuthPage() {
                 on the register page). */}
             {issueCount > 0 && (
               <p className="auth-form-summary" role="status" aria-live="polite">
-                {countAr(issueCount, ['مشكلة واحدة', 'مشكلتان', 'مشاكل', 'مشكلة'])} في النموذج — راجع الحقول المعلّمة ثم أعد المحاولة.
+                {countAr(issueCount, ['مشكلة واحدة', 'مشكلتان', 'مشاكل', 'مشكلة'])} في النموذج؛ راجع الحقول المعلّمة ثم أعد المحاولة.
               </p>
             )}
 
@@ -622,7 +624,7 @@ export default function AuthPage() {
               <div className="auth-demo-hint">
                 <div className="auth-demo-hint-head">
                   <Icon icon={FlaskConical} size={16} />
-                  <span>حسابات تجريبية — دخول مباشر بلمسة</span>
+                  <span>حسابات تجريبية للتجربة السريعة</span>
                   <button
                     type="button"
                     className="auth-demo-hint-close"
@@ -633,7 +635,7 @@ export default function AuthPage() {
                   </button>
                 </div>
                 <p className="auth-demo-hint-body">
-                  حساب واحد لكل دور — اضغط «دخول سريع» للدخول فورًا، أو عبّئ الحقول يدويًا.
+                  حساب واحد لكل دور: اضغط «دخول سريع» لتدخل به فورًا، أو عبّئ الحقول يدويًا.
                 </p>
                 {/* R320 §C — the hairline-cell account table (ds sheet
                     grammar: 1px hairline rows, square cells, radius 0,

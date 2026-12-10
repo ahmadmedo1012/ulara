@@ -217,7 +217,7 @@ describe('R320 cycle-3 — the routed error sheets (P2-3/4/5)', () => {
     // R321 §A5 re-pin: the em-dash is NBSP-glued to the word before it
     // (it can never start its own line; text-wrap:balance pairs it).
     expect(
-      screen.getByRole('heading', { level: 1, name: 'خللٌ من جانبنا\u00A0— لا من جانبك' }),
+      screen.getByRole('heading', { level: 1, name: 'خللٌ من جانبنا، لا من جانبك' }),
     ).toBeInTheDocument();
     // r324 X10: no ERR-code eyebrow — the Arabic title carries it alone
     expect(screen.queryByText('ERR [500]')).toBeNull();

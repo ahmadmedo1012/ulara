@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#FBF6EC" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#141126" media="(prefers-color-scheme: dark)" />
-  <title>أُلارا — لا يوجد اتصال</title>
+  <title>أُلارا · لا يوجد اتصال</title>
   <link rel="icon" href="/brand/icon-192.png" />
   <style>
     /* r401 — the final offline plate uses the world canon (the paper+ink+amber
@@ -23,6 +23,10 @@
     body {
       margin: 0; min-height: 100dvh; display: grid; place-items: center;
       box-sizing: border-box;
+      /* r405 · W4: the lattice layer bleeds past the sheet by design —
+         clip it so the 390px viewport never grows a horizontal scrollbar
+         (measured 12px of overflow before this line). */
+      overflow-x: clip;
       padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
                max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
       background: var(--bg); color: var(--ink);
@@ -34,15 +38,17 @@
     .mark b { color: var(--amber); font-weight: 700; }
     h1 { font-size: 1.25rem; font-weight: 600; margin: 18px 0 8px; }
     p { font-size: 0.95rem; line-height: 1.9; color: var(--soft); margin: 0 0 22px; }
-    a {
+    /* r405 · W6 — the retry is a real action (reload), so it is a
+       real <button>, never an <a> without a destination. */
+    button {
       display: inline-grid; min-height: 44px; box-sizing: border-box; place-items: center;
-      text-decoration: none; font: inherit; font-weight: 600; font-size: 0.95rem;
+      font: inherit; font-weight: 600; font-size: 0.95rem;
       padding: 10px 22px; background: var(--ink); color: var(--bg);
       border: 1px solid var(--ink); border-radius: 18px; cursor: pointer;
     }
-    a:hover { /* canon fill law: the amber signal fill carries the ink */
+    button:hover { /* canon fill law: the amber signal fill carries the ink */
       background: var(--amber-fill); border-color: var(--amber-fill); color: var(--ink); }
-    a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+    button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 
     /* r389A · Q8 — the last screen wears the graphic system's first light:
        the amber wash, the dot lattice and the mark halo are the standalone
@@ -60,7 +66,11 @@
     .sheet::before {
       content: '';
       position: absolute;
-      inset: -28px -36px;
+      /* r405 · W4: the inline bleed is retired — even clipped, the
+         negative inline inset still widened body.scrollWidth at 390
+         (12px, then 2px phantom). The lattice reads just as well
+         edge-to-edge of the card. */
+      inset: -28px 0;
       z-index: -1;
       pointer-events: none;
       background-image: radial-gradient(color-mix(in srgb, var(--ink) 10%, transparent) 1px, transparent 1px);
@@ -68,7 +78,10 @@
       -webkit-mask-image: radial-gradient(72% 72% at 50% 42%, black, transparent 82%);
       mask-image: radial-gradient(72% 72% at 50% 42%, black, transparent 82%);
     }
-    .mark { position: relative; isolation: isolate; }
+    .scene { display: block; margin: 0 auto 6px; }
+    /* r405 · W4: the mark is sized to its own word (not the sheet's
+       full width) so its halo never widens the page at 390. */
+    .mark { position: relative; isolation: isolate; inline-size: fit-content; margin-inline: auto; }
     .mark::before {
       content: '';
       position: absolute;
@@ -84,17 +97,30 @@
         -webkit-mask-image: none;
         mask-image: none;
       }
+      .scene { display: none; }
     }
   </style>
 </head>
 <body>
   <main class="sheet">
+    <!-- r405 · W4 — the offline scene: the app's signal arcs with the
+         connection interrupted; one amber accent (the recovering dot).
+         Inline SVG, no assets — the document must survive no network. -->
+    <svg class="scene" viewBox="0 0 120 64" width="120" height="64" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" opacity="0.88">
+        <path d="M20 38a28 28 0 0 1 80 0" />
+        <path d="M35 47a17 17 0 0 1 50 0" stroke-dasharray="18 12" opacity="0.42" />
+        <path d="M52 55a6 6 0 0 1 16 0" opacity="0.28" />
+      </g>
+      <circle cx="60" cy="55" r="5" fill="var(--amber)" />
+      <path d="M96 30l8 8M104 30l-8 8" stroke="var(--amber)" stroke-width="3.5" stroke-linecap="round" fill="none" />
+    </svg>
     <div class="mark" aria-hidden="true">أُلارا<b>.</b></div>
     <h1>لا يوجد اتصال</h1>
     <p>انقطعت الشبكة بينك وبين المنصّة. الصفحات التي زرتها للتوّ قد تعمل
-       من الذاكرة المؤقتة — أما الجديد فيحتاج اتصالًا. أعد المحاولة بعد
+       من الذاكرة المؤقتة، أما الجديد فيحتاج اتصالًا. أعد المحاولة بعد
        استعادة الشبكة.</p>
-    <a href="">أعد المحاولة</a>
+    <button type="button" onclick="location.reload()">أعد المحاولة</button>
   </main>
 </body>
 </html>

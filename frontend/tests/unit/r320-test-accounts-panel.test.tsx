@@ -137,7 +137,7 @@ describe('R320 §C — the test-account login panel', () => {
     renderPage();
 
     expect(screen.queryByRole('button', { name: 'الحسابات التجريبية' })).toBeNull();
-    expect(screen.queryByText('حسابات تجريبية — دخول مباشر بلمسة')).toBeNull();
+    expect(screen.queryByText('حسابات تجريبية للتجربة السريعة')).toBeNull();
     expect(screen.queryAllByRole('button', { name: /^دخول سريع بحساب / })).toHaveLength(0);
   });
 
@@ -146,7 +146,7 @@ describe('R320 §C — the test-account login panel', () => {
 
     // The panel is the first thing a visitor sees — all jobs visible,
     // no opener chip needed, in EVERY build (dev AND production).
-    expect(screen.getByText('حسابات تجريبية — دخول مباشر بلمسة')).toBeInTheDocument();
+    expect(screen.getByText('حسابات تجريبية للتجربة السريعة')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'الحسابات التجريبية' })).toBeNull();
     expect(screen.getAllByRole('button', { name: /^دخول سريع بحساب / })).toHaveLength(
       TEST_ACCOUNTS.length,
@@ -154,14 +154,14 @@ describe('R320 §C — the test-account login panel', () => {
 
     // Dismissible: the quiet close returns the reopen chip.
     fireEvent.click(screen.getByRole('button', { name: 'إخفاء لوحة الحسابات التجريبية' }));
-    expect(screen.queryByText('حسابات تجريبية — دخول مباشر بلمسة')).toBeNull();
+    expect(screen.queryByText('حسابات تجريبية للتجربة السريعة')).toBeNull();
     expect(screen.getByRole('button', { name: 'الحسابات التجريبية' })).toHaveClass(
       'auth-demo-hint-reopen',
     );
 
     // …and the chip re-opens it (the r157 F5 affordance keeps working).
     fireEvent.click(screen.getByRole('button', { name: 'الحسابات التجريبية' }));
-    expect(screen.getByText('حسابات تجريبية — دخول مباشر بلمسة')).toBeInTheDocument();
+    expect(screen.getByText('حسابات تجريبية للتجربة السريعة')).toBeInTheDocument();
   });
 
   /* OWNER RULE (2026-11-12) — the R322 collapsed-chip production
@@ -171,7 +171,7 @@ describe('R320 §C — the test-account login panel', () => {
     vi.stubEnv('DEV', false);
     renderPage();
 
-    expect(screen.getByText('حسابات تجريبية — دخول مباشر بلمسة')).toBeInTheDocument();
+    expect(screen.getByText('حسابات تجريبية للتجربة السريعة')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'الحسابات التجريبية' })).toBeNull();
     expect(screen.getAllByRole('button', { name: /^دخول سريع بحساب / })).toHaveLength(
       TEST_ACCOUNTS.length,
