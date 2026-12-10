@@ -218,29 +218,23 @@ say "expo prebuild -p android --no-install (regenerates android/ from app.config
 (cd "$MOBILE_DIR" && npx expo prebuild -p android --no-install)
 ok "android/ regenerated"
 
-# r405 fix (mobile-capture-r366 build-apk failure): the prebuild template's
-# settings.gradle resolves the foojay-resolver convention plugin from Gradle
-# Plugin Portal ONLY, which 404s in this environment (run 48168640455 log:
-# "Plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version:
-# '1.0.0'] was not found"). Inject google()+mavenCentral() into
-# pluginManagement.repositories so the plugin resolves from the same seats
-# every other dependency uses.
-SETTINGS="$MOBILE_DIR/android/settings.gradle"
-if [ -f "$SETTINGS" ] && ! grep -q "ulara-r405-foojay" "$SETTINGS"; then
-  node - "$SETTINGS" <<'FOOJAY'
-const fs = require("fs");
-const f = process.argv[2];
-let s = fs.readFileSync(f, "utf8");
-if (!s.includes("pluginManagement {")) {
-  s = `/* ulara-r405-foojay: plugin repositories the whole build uses */\npluginManagement {\n  repositories {\n    google()\n    mavenCentral()\n    gradlePluginPortal()\n  }\n}\n` + s;
-} else if (!s.includes("google()")) {
-  s = s.replace("pluginManagement {", "pluginManagement {\n  /* ulara-r405-foojay */\n  repositories {\n    google()\n    mavenCentral()\n    gradlePluginPortal()\n  }\n");
-}
-fs.writeFileSync(f, s);
-FOOJAY
-  ok "settings.gradle: foojay-resolver pluginManagement repositories injected"
+# r405 fix v2 (capture run 48535307278): the foojay pin lives NOT in the
+# template's settings.gradle but in @react-native/gradle-plugin's own
+# settings.gradle.kts (pulled via includeBuild) — its repositories are
+# Portal-only and the runner cannot resolve from there. The v1 patch to the
+# root settings.gradle was verified injected yet useless (run 48535307278
+# failed at the SAME step). The supported lever: REMOVE the convention pin
+# from the included build — toolchains then resolve on the ambient JDK
+# (JAVA_HOME is pinned by the CI job), which is deterministic here.
+RN_GP_SETTINGS="$(cd "$MOBILE_DIR" && node --print "require.resolve('@react-native/gradle-plugin/package.json', { paths: [require.resolve('react-native/package.json')] )" 2>/dev/null | xargs dirname)/settings.gradle.kts"
+if [ -f "$RN_GP_SETTINGS" ] && grep -q "foojay-resolver-convention" "$RN_GP_SETTINGS"; then
+  sed -i.bak 's|plugins { id("org.gradle.toolchains.foojay-resolver-convention").version("1.0.0") }|plugins { /* ulara-r405: the convention pin removed — the runner cannot resolve the Portal artifact; the job pins JAVA_HOME so toolchains resolve locally */ }|' "$RN_GP_SETTINGS"
+  rm -f "$RN_GP_SETTINGS.bak"
+  ok "RN gradle-plugin: foojay convention pin removed (v2)"
+elif [ -f "$RN_GP_SETTINGS" ]; then
+  ok "RN gradle-plugin: no foojay pin (already clean)"
 else
-  ok "settings.gradle: already carries the r405 foojay repositories"
+  warn "RN gradle-plugin settings not found — prebuild layout changed; check manually"
 fi
 
 # prebuild rewrites the `android`/`ios` npm scripts to `expo run:*`; restore
