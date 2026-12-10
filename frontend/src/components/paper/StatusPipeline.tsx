@@ -117,7 +117,7 @@ export function StatusPipeline({ status, paper }: { status: PaperStatus; paper?:
             </span>
             <span className="rs-pipe-label">
               {s.label}
-              {s.state === 'failed' ? ' — تعذّر اجتياز الفحص' : ''}
+              {s.state === 'failed' ? ' · تعذّر اجتياز الفحص' : ''}
               {when && <span className="rs-pipe-when"><bdi>{when}</bdi></span>}
             </span>
           </li>

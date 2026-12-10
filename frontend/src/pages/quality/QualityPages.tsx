@@ -567,18 +567,22 @@ export function QualityDashboardPage() {
           </SheetSection>
         </div>
         <div>
-          <details className="dash-disclosure">
+          {/* r405 W5: the side rail's three data disclosures open by
+              default — a quality dashboard whose charts and KPI ledger
+              are born folded reads as empty; folding is for secondary
+              counts (تنبيهات أخرى stays folded). */}
+          <details className="dash-disclosure" open>
             <summary>النشاط الأسبوعي</summary>
             <SheetSection index="02" caption="WEEKLY ACTIVITY" title="النشاط الأسبوعي" className="qlt-sec">
               <ChartFrame
-                ariaLabel={`مخطط خطّي للنشاط الأسبوعي — جلسات نشطة يومياً${e.weeklyActiveEstimated ? ' (منحنى تقديري)' : ''}`}
+                ariaLabel={`مخطط خطّي للنشاط الأسبوعي. جلسات نشطة يومياً${e.weeklyActiveEstimated ? ' (منحنى تقديري)' : ''}`}
                 summary={
                   e.weeklyActive.length > 0
                     ? `الذروة ${countAr(Math.max(...e.weeklyActive), ['جلسة واحدة', 'جلستان', 'جلسات', 'جلسة'])}`
                     : 'لا بيانات نشاط لهذا الأسبوع.'
                 }
                 table={{
-                  caption: 'النشاط الأسبوعي — جلسات نشطة يومياً',
+                  caption: 'النشاط الأسبوعي. جلسات نشطة يومياً',
                   columns: ['اليوم', 'جلسات'],
                   rows: WEEKDAY_NAMES_AR.map((day, i) => [day, e.weeklyActive[i] ?? 0]),
                 }}
@@ -613,7 +617,7 @@ export function QualityDashboardPage() {
               progressbars as a calm list (hairline rows, mono tabular
               values, thin rails). Labels/values/aria contract unchanged
               (WS-F6 pins the four progressbar names). */}
-          <details className="dash-disclosure">
+          <details className="dash-disclosure" open>
             <summary>تفصيل المؤشرات</summary>
             <SheetSection index="03" caption="KPI LEDGER" title="مؤشرات الجودة الأساسية" className="qlt-sec">
               <div className="qlt-kpi-ledger">
@@ -624,7 +628,7 @@ export function QualityDashboardPage() {
               </div>
             </SheetSection>
           </details>
-          <details className="dash-disclosure">
+          <details className="dash-disclosure" open>
             <summary>توزيع الحضور</summary>
             <SheetSection index="04" caption="ATTENDANCE MIX" title="توزيع الحضور" className="qlt-sec">
             {/* Degenerate distribution (5-A8 P2-4): one ProgressBar + the
@@ -867,7 +871,7 @@ export function QualityCoursesPage() {
                   {/* A8 P2-4: this is an estimated completion index, not
                       a measured “quality” — renamed + weights surfaced so
                       the number names its own formula. */}
-                  <th scope="col" title="تقدير اكتمال المحتوى: كل محاضرة 20 نقطة، كل ملف 5، كل واجب 10 — بحدّ أقصى 100">اكتمال المحتوى</th>
+                  <th scope="col" title="تقدير اكتمال المحتوى: كل محاضرة 20 نقطة، كل ملف 5، كل واجب 10. بحدّ أقصى 100">اكتمال المحتوى</th>
                 </tr>
               </thead>
               <tbody>
@@ -1201,7 +1205,7 @@ export function QualityProfessorsPage() {
             inside this wrap, so keyboard users get focus + arrow-scroll
             parity (the universal focus ring rides base.css). Same
             contract as the landing's snap belt. */}
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="جدول هيئة التدريس — قابل للتمرير جانبيًا">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="جدول هيئة التدريس. قابل للتمرير جانبيًا">
           <table className="table tbl-stack qlt-roster hr-table">
             <thead>
               <tr>
@@ -1210,8 +1214,8 @@ export function QualityProfessorsPage() {
                 {!compact && <th scope="col">الرتبة</th>}
                 {!compact ? <th scope="col">المقرّرات</th> : <th scope="col" title="المقرّرات التي يدرّسها والملفات المرفوعة">النشاط التعليميّ</th>}
                 {!compact && <th scope="col">الملفات المرفوعة</th>}
-                <th scope="col" title="قيمة تقديرية — ليست قياساً فعلياً حتى تفعيل استطلاعات الطلاب">رضا الطلاب <span className="text-xxs text-subtle">تقديري</span></th>
-                <th scope="col" title="قيمة تقديرية — ليست قياساً فعلياً حتى تفعيل قياس أزمنة الردّ">زمن الاستجابة <span className="text-xxs text-subtle">تقديري</span></th>
+                <th scope="col" title="قيمة تقديرية. ليست قياساً فعلياً حتى تفعيل استطلاعات الطلاب">رضا الطلاب <span className="text-xxs text-subtle">تقديري</span></th>
+                <th scope="col" title="قيمة تقديرية. ليست قياساً فعلياً حتى تفعيل قياس أزمنة الردّ">زمن الاستجابة <span className="text-xxs text-subtle">تقديري</span></th>
                 <th scope="col">الالتزام</th>
               </tr>
             </thead>
@@ -1419,7 +1423,7 @@ export function QualityEngagementPage() {
           <ULChart
             bare
             values
-            title="النشاط الأسبوعي — عدد الجلسات النشطة يومياً"
+            title="النشاط الأسبوعي. عدد الجلسات النشطة يومياً"
             caption={
               peak !== null
                 ? `ذروة النشاط ${countAr(peak, ['جلسة نشطة واحدة', 'جلستان نشطتان', 'جلسات نشطة', 'جلسة نشطة'])}.`
@@ -1468,9 +1472,9 @@ const LEVEL_LABEL: Record<CurriculumLevel | 'all', string> = {
   poor: 'متأخر',
 };
 const LEVEL_LEGEND: Record<CurriculumLevel, string> = {
-  strong: 'مكتمل — 70% فأكثر',
-  weak: 'جزئي — 40 إلى 69%',
-  poor: 'متأخر — أقلّ من 40%',
+  strong: 'مكتمل. 70% فأكثر',
+  weak: 'جزئي. 40 إلى 69%',
+  poor: 'متأخر. أقلّ من 40%',
 };
 
 export function QualityCurriculumPage() {

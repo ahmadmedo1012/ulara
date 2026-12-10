@@ -140,7 +140,24 @@ function emit(meta: ApkReleaseMeta): void {
  */
 export const APK_RELEASE_META = ${JSON.stringify(meta, null, 2)} as const;
 `;
-  writeFileSync(OUT, body);
+  /* r405 hygiene: the FACTS (version/size/sha256) decide the bytes; a
+     bare generatedAt tick must never dirty the tree. If the committed
+     file already carries the same facts, keep its timestamp instead of
+     rewriting — a clean checkout stays clean after a build (the same
+     convention as the deterministic QR below). */
+  const facts = (m: ApkReleaseMeta) => `${m.version}|${m.sizeBytes}|${m.sha256}`;
+  let existing: ApkReleaseMeta | null = null;
+  try {
+    existing = JSON.parse(readFileSync(OUT, 'utf8').match(/APK_RELEASE_META = ([\s\S]*?) as const;/)?.[1] ?? 'null');
+  } catch { existing = null; }
+  const bodyWith = (m: ApkReleaseMeta) =>
+    body.replace(/export const APK_RELEASE_META = [\s\S]* as const;/,
+      `export const APK_RELEASE_META = ${JSON.stringify(m, null, 2)} as const;`);
+  if (existing && facts(existing) === facts(meta)) {
+    writeFileSync(OUT, bodyWith(existing));
+  } else {
+    writeFileSync(OUT, bodyWith(meta));
+  }
   /* the QR is deterministic — only rewrite when the bytes differ, so a
    * clean checkout stays clean after a build */
   const qr = buildApkQrSvg();

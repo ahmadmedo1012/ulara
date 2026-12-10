@@ -42,11 +42,11 @@ type ForgotInputs = z.infer<typeof forgotSchema>;
  * after-submit state (the generic API message alone would imply a mail
  * that never leaves; the platform says what it is). */
 const MAIL_NOT_CONFIGURED_NOTE =
-  'إرسال البريد الفعلي غير مُهيّأ بعد [يُستكمل قبل الإطلاق] — حتى تهيئته، حسابات @test.ly التجريبية تستلم رابط الاستعادة هنا مباشرةً، وللحسابات الأخرى استخدم قناة التواصل في صفحة «اتصل بنا».';
+  'إرسال البريد الفعلي غير مُهيّأ بعد [يُستكمل قبل الإطلاق]. حتى تهيئته: حسابات @test.ly تستلم رابط الاستعادة مباشرةً، وغيرها عبر «اتصل بنا».';
 
 /** Generic refusal ONLY for failures the server never answered (network). */
 const GENERIC_REQUEST_ERROR =
-  'تعذّر إرسال الطلب — تحقّق من اتصالك بالشبكة ثم أعد المحاولة.';
+  'تعذّر إرسال الطلب؛ تحقّق من اتصالك بالشبكة ثم أعد المحاولة.';
 
 export default function ForgotPasswordPage() {
   useThemeSync();
@@ -90,7 +90,7 @@ export default function ForgotPasswordPage() {
             <span className="auth-meta">(استعادة الحساب)</span>
             <h1 className="auth-form-title">استعادة كلمة المرور</h1>
             <p className="auth-form-sub">
-              أدخل بريدك الإلكتروني المسجّل — إذا كان موجودًا فستصلك رسالة خلال دقائق.
+              أدخل بريدك الإلكتروني المسجّل؛ إذا كان موجودًا فستصلك رسالة خلال دقائق.
             </p>
           </div>
 
@@ -151,9 +151,9 @@ export default function ForgotPasswordPage() {
                 {sent.devInbox && (
                   <div className="fp-dev-inbox" data-mode={sent.devInbox.mode}>
                     <p className="fp-dev-inbox-head">
-                      وضع الاختبار — رابط الاستعادة <span dir="ltr">(test mode)</span>
+                      وضع الاختبار: رابط الاستعادة <span dir="ltr">(test mode)</span>
                     </p>
-                    <p className="fp-dev-inbox-note">لا يُرسل بريد فعلي — الرابط معروض هنا لأن الحساب تجريبي (@test.ly).</p>
+                    <p className="fp-dev-inbox-note">لا يُرسل بريد فعلي؛ الرابط معروض هنا لأن الحساب تجريبي (@test.ly).</p>
                     <div className="fp-dev-inbox-link-row">
                       <a
                         className="fp-dev-inbox-link"
@@ -191,7 +191,7 @@ export default function ForgotPasswordPage() {
 
             {form.formState.errors.email && (
               <p className="auth-form-summary" role="status" aria-live="polite">
-                مشكلة واحدة في النموذج — راجع الحقل المعلّم ثم أعد المحاولة.
+                مشكلة واحدة في النموذج؛ راجع الحقل المعلّم ثم أعد المحاولة.
               </p>
             )}
 

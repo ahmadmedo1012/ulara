@@ -103,7 +103,7 @@ export default function WebinarsPage() {
           <span className="sg-label">{countAr(sessions.length, ['جلسة واحدة', 'جلستان', 'جلسات', 'جلسة'])}</span>
         ) : undefined}
       >
-        <p className="r319sp-sec-note">البثوث المرتبطة بمقرّراتك — المباشرة منها تُعلَّم بنبضة حمراء</p>
+        <p className="r319sp-sec-note">البثوث المرتبطة بمقرّراتك؛ المباشرة منها تُعلَّم بنبضة حمراء</p>
         {live.isPending ? (
           <div className="flex-col gap-2" aria-busy="true" aria-live="polite">
             {[0, 1, 2].map((i) => (
@@ -126,7 +126,7 @@ export default function WebinarsPage() {
           <SheetEmpty
             code="NO-SESSIONS"
             title="لا توجد جلسات مباشرة مجدولة الآن"
-            desc="عندما يبدأ أستاذك بثّاً مباشراً ستجده هنا وفي صفحة البثّ — مع التسجيلات بعد انتهاء الجلسة."
+            desc="عندما يبدأ أستاذك بثّاً مباشراً ستجده هنا وفي صفحة البثّ، مع التسجيلات بعد انتهاء الجلسة."
             action={<Link to="/student/live" className="btn outline sm">زيارة صفحة البثّ</Link>}
           />
         ) : (
@@ -181,7 +181,7 @@ export default function WebinarsPage() {
         )}
       </SheetSection>
 
-      <SheetSection title="أين أجد الفعاليّات الحقيقيّة؟">
+      <SheetSection title="أماكن الفعاليّات الرسميّة">
         <p className="r319sp-sec-note">الفعاليّات الرسميّة تُنشر على لوحة المجتمع، وجلسات مقرّراتك تعيش في صفحة البثّ.</p>
         {/* R305 DS: the two destinations fold from card tiles into the
             copper-edged rails (the shared .r305s-next emphasis) — quiet

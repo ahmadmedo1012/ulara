@@ -91,8 +91,8 @@ function StudyRoomCard({ room }: { room: StudyRoomRow }) {
               className="btn outline sm"
               onClick={() => leave.mutate({ roomId: room.id, name: room.name })}
               disabled={leavePending}
-              title={mine ? 'أنت مالك هذه الغرفة — لا يمكن مغادرتها' : undefined}
-              aria-label={mine ? `مغادرة ${room.name} — أنت مالكها` : `مغادرة ${room.name}`}
+              title={mine ? 'أنت مالك هذه الغرفة. لا يمكن مغادرتها' : undefined}
+              aria-label={mine ? `مغادرة ${room.name}: أنت مالكها` : `مغادرة ${room.name}`}
             >
               <Icon icon={UserMinus} size={16} />
               {leavePending ? 'جارٍ المغادرة…' : 'مغادرة'}
@@ -145,8 +145,8 @@ export function StudyRoomsPanel() {
 /* ─────────────────── Create-study-room modal ────────────────────── */
 
 const studyRoomSchema = z.object({
-  name: z.string().trim().min(1, 'اسم الغرفة مطلوب').max(120, 'الاسم طويل — الحد 120 حرفاً'),
-  topic: z.string().trim().max(300, 'الموضوع طويل — الحد 300 حرفاً').optional(),
+  name: z.string().trim().min(1, 'اسم الغرفة مطلوب').max(120, 'الاسم طويل. الحد 120 حرفاً'),
+  topic: z.string().trim().max(300, 'الموضوع طويل. الحد 300 حرفاً').optional(),
 });
 type StudyRoomInputs = z.infer<typeof studyRoomSchema>;
 

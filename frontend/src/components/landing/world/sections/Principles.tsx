@@ -6,6 +6,7 @@
  * RTL first, self-hosted privacy, calm honest copy, AA themes).
  */
 import { ArtStack } from '../worldArt';
+import '../../../../styles/r405/landing-trust.css';
 
 const PRINCIPLES = [
   {
@@ -14,7 +15,7 @@ const PRINCIPLES = [
   },
   {
     title: 'خصوصيتك داخل أسوار جامعتك',
-    body: 'أُلارا نظام مستقل يستضيفه مالك المؤسسة بنفسه — بيانات الطلاب لا تُرسل إلى خدمات إعلانية ولا إلى طرفٍ ثالث.',
+    body: 'أُلارا نظام مستقل يستضيفه مالك المؤسسة بنفسه. بيانات الطلاب لا تُرسل إلى خدمات إعلانية ولا إلى طرفٍ ثالث.',
   },
   {
     title: 'هادئة بلا ضجيج',
@@ -35,7 +36,7 @@ export default function Principles() {
       <div className="w2-principles-copy" data-w2-reveal data-w2-delay="1">
         <h2 className="w2-section-title" id="w2-principles-title">مبادئ لا نتخلى عنها</h2>
         <p className="w2-section-lede">
-          نُوثّق وعودنا في صفحاتٍ حقيقية — اطّلع عليها بنفسك.
+          وعودنا موثّقة في صفحات حقيقية، اطّلع عليها بنفسك.
         </p>
         <ul className="w2-principles-list">
           {PRINCIPLES.map((p) => (

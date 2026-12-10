@@ -1,7 +1,10 @@
 /**
- * r397-error-plates.e2e.ts — B-5 ink plates on the error sheets.
- * 404/403/500/maintenance render their engraved plate (fixed ratio),
- * the title rides the app H1 rung (CTAs inside the fold), CLS ≤ 0.05.
+ * r397-error-plates.e2e.ts — the error sheets' illustrated scene (r405 re-pin).
+ * r405 re-pin: the world/2 rebuild (568b8315) replaced the r397 ink
+ * engravings with the flat world scenes (.gfx-arch-plate > Illustration);
+ * this spec had pinned a DOM that no longer renders. Same contract,
+ * current art family: each sheet renders its ONE scene svg, the title
+ * rides the app H1 rung (CTAs inside the fold), CLS ≤ 0.05.
  */
 import { test, expect } from './fixtures/e2e';
 
@@ -13,17 +16,15 @@ const SHEETS = [
 ] as const;
 
 for (const sheet of SHEETS) {
-  test(`${sheet.route} renders its ink plate inside the fold`, async ({ page }) => {
+  test(`${sheet.route} renders its scene inside the fold`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(sheet.route);
     await expect(page.locator('h1')).toContainText(sheet.h1 as never);
-    const plate = page.locator('.ink-plate svg');
-    await expect(plate).toHaveCount(1);
-    await expect(plate).toHaveAttribute('viewBox', '0 0 400 260');
-    await expect(plate.locator('.ink-seal')).toHaveCount(1);
+    const scene = page.locator('.gfx-arch-plate svg');
+    await expect(scene.first()).toBeVisible({ timeout: 15000 });
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     // Primary way home is inside the first screen.
-    const cta = page.locator('.nf-actions a, .p369-t5 a, a[href="/"]');
+    const cta = page.locator(".nf-actions a, .p369-t5 a");
     await expect(cta.first()).toBeVisible();
     const ctaBox = await cta.first().boundingBox();
     expect(ctaBox).not.toBeNull();

@@ -45,6 +45,8 @@ import '../../styles/colleges.css';
 // the d2 display title + the [01] gutter index (after colleges.css so the
 // bridge's unlayered rules land last in the chunk-shared CSS).
 import '../../styles/landing/inner.css';
+// r405 (ember-public · W1): the how-track cards + the r405 editorial kit.
+import '../../styles/r405/public-editorial.css';
 import { formatDate } from '../../utils/numbers';
 import { EditorialHowPlate } from '../../components/landing/ink/editorial-how';
 
@@ -217,7 +219,7 @@ function GuestJoinRow() {
   const from = { from: { pathname } };
   return (
     <div className="guest-join-row">
-      <span className="guest-join-note">مؤسستك على أُلارا؟</span>
+      <span className="guest-join-note">مؤسستك على أُلارا</span>
       <Link to="/auth" state={from} className="btn ghost sm">تسجيل الدخول</Link>
       <Link to="/auth/register" state={from} className="btn primary sm">أنشئ حسابك</Link>
     </div>
@@ -233,9 +235,9 @@ function GuestClosingBand() {
   const from = { from: { pathname } };
   return (
     <section className="guest-cta-band" aria-labelledby="guest-cta-title" data-w2-reveal>
-      <h2 id="guest-cta-title" className="guest-cta-title">مؤسستك، كلياتك… على أُلارا</h2>
+      <h2 id="guest-cta-title" className="guest-cta-title">هيكل مؤسستك الأكاديمي على أُلارا</h2>
       <p className="guest-cta-note">
-        انضم بمنصّة أُلارا وابنِ الهيكل الأكاديمي الذي يناسب مؤسستك — كلية، قسمًا، مقرّرًا.
+        انضم بمنصّة أُلارا وابنِ الهيكل الأكاديمي الذي يناسب مؤسستك: كلية، قسمًا، مقرّرًا.
       </p>
       <div className="guest-cta-actions">
         <Link to="/auth/register" state={from} className="btn primary">أنشئ حسابك</Link>
@@ -262,8 +264,9 @@ export function CollegesIndexPage() {
   useLegalMeta({
     title: 'الكليات',
     path: '/colleges',
+    ogImage: 'colleges',
     description:
-      'دليل كليات أُلارا وأقسامها وبرامجها — من داخل المؤسسة، ببيانات المنصّة لا ببطاقات دعائية.',
+      'دليل كليات أُلارا وأقسامها وبرامجها، من داخل المؤسسة، ببيانات المنصّة لا ببطاقات دعائية.',
   });
   const inst = useInstitutionScope(); // r180: scoped key
   const q = useQuery({
@@ -291,12 +294,12 @@ export function CollegesIndexPage() {
           title + [01] gutter index (the inner-public sheet bridge). */}
       <div className="inx-head">
         <PageHeader
-          title="مؤسستك، كلياتك… على أُلارا"
+          title="كلياتك تُبنى على أُلارا"
           icon={Building2}
           /* r351 A2 (Q3): the multi-tenancy explainer description trimmed
            * to the honest showcase note — the «كيف تُبنى» section below
            * carries the how. */
-          description="ما تراه هنا هيكل مساحة العرض الموسومة — لا كتالوج جامعات."
+          description="ما تراه هنا هيكل مساحة العرض الموسومة، لا كتالوج جامعات."
           actions={isGuest ? <GuestJoinRow /> : undefined}
         />
 
@@ -435,29 +438,34 @@ export function CollegesIndexPage() {
           )}
 
           {/* Phase Ω — the multi-tenancy how: the admin faculties
-              workflow, honestly named (no invented registry). */}
+              workflow, honestly named (no invented registry).
+              r405 · W1: the three steps graduate from stacked rows to a
+              numbered card track — the same content, a wider read. */}
           <Reveal as="section" className="college-city-section" distance="medium">
             <header className="college-city-header">
               <h2 className="college-city-name">كيف تُبنى كليات مؤسستك</h2>
               <span className="college-city-count">ثلاث خطوات</span>
             </header>
-            <RowList aria-label="كيف تُبنى الكليات">
-              <RowItem
-                leading={<span aria-hidden><Icon icon={Building2} size={22} /></span>}
-                title="1 · الهيكل الأكاديمي"
-                meta={<span className="cp-meta-row">من لوحة المسجّل العام تُنشأ الكليات والأقسام — الاسم واللغة والهيكل قرار مؤسستك، لا قالبًا جاهزًا.</span>}
-              />
-              <RowItem
-                leading={<span aria-hidden><Icon icon={BookOpen} size={22} /></span>}
-                title="2 · المقرّرات والمحتوى"
-                meta={<span className="cp-meta-row">الأستاذ يبني المحاضرات والاختبارات والمواد داخل كلياته — والبيانات تبقى ملك مؤسستك.</span>}
-              />
-              <RowItem
-                leading={<span aria-hidden><Icon icon={ShieldCheck} size={22} /></span>}
-                title="3 · العزل والملكية"
-                meta={<span className="cp-meta-row">كل مؤسسة تعمل في فضائها: رموز المقرّرات وأرقام القيد فريدة على مستواها، والبيانات لا تغادر مؤسستها.</span>}
-              />
-            </RowList>
+            <div className="r405-how">
+              <div className="r405-how-card">
+                <span className="r405-how-num" dir="ltr" aria-hidden="true">01</span>
+                <span className="r405-how-icon" aria-hidden="true"><Icon icon={Building2} size={20} /></span>
+                <h3 className="r405-how-title">الهيكل الأكاديمي</h3>
+                <p className="r405-how-body">من لوحة المسجّل العام تُنشأ الكليات والأقسام: الاسم واللغة والهيكل قرار مؤسستك، لا قالبًا جاهزًا.</p>
+              </div>
+              <div className="r405-how-card">
+                <span className="r405-how-num" dir="ltr" aria-hidden="true">02</span>
+                <span className="r405-how-icon" aria-hidden="true"><Icon icon={BookOpen} size={20} /></span>
+                <h3 className="r405-how-title">المقرّرات والمحتوى</h3>
+                <p className="r405-how-body">الأستاذ يبني المحاضرات والاختبارات والمواد داخل كلياته، والبيانات تبقى ملك مؤسستك.</p>
+              </div>
+              <div className="r405-how-card">
+                <span className="r405-how-num" dir="ltr" aria-hidden="true">03</span>
+                <span className="r405-how-icon" aria-hidden="true"><Icon icon={ShieldCheck} size={20} /></span>
+                <h3 className="r405-how-title">العزل والملكية</h3>
+                <p className="r405-how-body">كل مؤسسة تعمل في فضائها: رموز المقرّرات وأرقام القيد فريدة على مستواها، والبيانات لا تغادر مؤسستها.</p>
+              </div>
+            </div>
           </Reveal>
 
           <div className="leaderboard-cta">
@@ -595,7 +603,7 @@ export function CollegeDetailPage() {
           because it is real. */}
       {isGuest && statCells.length === 0 && (
         <p className="college-coming-soon text-sm text-muted">
-          كلّيّة حديثة التأسيس — تُحدَّث بياناتها مع بدء التسجيل.
+          كلّيّة حديثة التأسيس، تُحدَّث بياناتها مع بدء التسجيل.
         </p>
       )}
 
@@ -887,7 +895,7 @@ interface LeaderboardData {
 }
 
 const METRICS = [
-  { key: 'totalXp' as const, label: 'إجمالي نقاط الخبرة', icon: Award, format: (n: number) => formatNum(n) },
+  { key: 'totalXp' as const, label: 'إجمالي نقاط الإتقان', icon: Award, format: (n: number) => formatNum(n) },
   { key: 'avgGpa' as const, label: 'المعدّل العام', icon: BarChart3, format: (n: number) => formatNum(n, { maximumFractionDigits: 2 }) /* r197 §7: no forced trailing zero */ },
   { key: 'publishedPapers' as const, label: 'الأبحاث المنشورة', icon: Microscope, format: (n: number) => formatNum(n) },
   { key: 'examAttempts' as const, label: 'محاولات الاختبارات', icon: ClipboardCheck, format: (n: number) => formatNum(n) },
@@ -979,7 +987,7 @@ export function CollegesLeaderboardPage() {
         /* r351 A2 (Q3): trimmed to the honest scoring source. */
         <EmptyState
           title="لوحة منافسة الكلّيّات فارغة"
-          description="النقاط من نشاط الطلاب المسجّل — أول نشاط هذا الفصل يفتح الترتيب."
+          description="نقاط الإتقان من نشاط الطلاب المسجّل، وأول نشاط هذا الفصل يفتح الترتيب."
         />
       )}
 
@@ -994,9 +1002,8 @@ export function CollegesLeaderboardPage() {
           <div className="leaderboard-zero-body">
             <h2 className="leaderboard-zero-title" id="leaderboard-zero-title">اللوحة تنتظر أول نقطة</h2>
             <p className="leaderboard-zero-desc">
-              نقاط المنافسة تُحتسب من نشاط الطلاب المسجّلين — الاختبارات، المعامل،
-              والأبحاث. لا كلّيّة جمعت نقاطًا بعد هذا الفصل، لذا يقف الجميع على خط
-              الانطلاق: أول نشاط مسجّل يفتح الترتيب.
+              نقاط المنافسة تُحتسب من نشاط الطلاب المسجّلين: الاختبارات، المعامل،
+              والأبحاث. لا كلّيّة جمعت نقاطًا بعد هذا الفصل؛ أول نشاط مسجّل يفتح الترتيب.
             </p>
           </div>
           <div className="leaderboard-zero-actions">
@@ -1049,7 +1056,7 @@ export function CollegesLeaderboardPage() {
                           type="button"
                           className="leaderboard-sort"
                           onClick={() => toggleSort(m.key)}
-                          aria-label={`ترتيب حسب ${m.label}${active ? (sort.dir === -1 ? ' — تنازليّ' : ' — تصاعديّ') : ''}`}
+                          aria-label={`ترتيب حسب ${m.label}${active ? (sort.dir === -1 ? '، تنازليّ' : '، تصاعديّ') : ''}`}
                         >
                           <span className="leaderboard-th">
                             <Icon icon={m.icon} size={16} />

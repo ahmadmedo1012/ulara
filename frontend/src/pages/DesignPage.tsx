@@ -191,7 +191,7 @@ function BottomStackDemo(): React.JSX.Element {
           ref={fabRef}
           type="button"
           className="r323d-stackdemo-fab"
-          onClick={() => toast.success('الزر العائم يجلس فوق التوست — رتبة الكومة.')}
+          onClick={() => toast.success('الزر العائم يجلس فوق التوست. رتبة الكومة.')}
         >
           <Icon icon={Inbox} size={16} />
           أبلغ
@@ -302,7 +302,7 @@ export default function DesignPage(): React.JSX.Element {
         <Section
           index="00"
           title="أيقونات أُلارا"
-          note={`${GLYPH_NAMES.length} أيقونة — شبكة 24 · سكتة 2 · دو-تون بلون النص، تُرسم في الثيمين`}
+          note={`${GLYPH_NAMES.length} أيقونة. شبكة 24 · سكتة 2 · دو-تون بلون النص، تُرسم في الثيمين`}
         >
           <div className="r323d-grid">
             {GLYPH_NAMES.map((name) => (
@@ -324,7 +324,7 @@ export default function DesignPage(): React.JSX.Element {
           </div>
         </Section>
 
-        <Section index="01" title="الأزرار" note="Button — 8 صيغ · تحويم/ضغط/تركيز تُفرَض على البوابة">
+        <Section index="01" title="الأزرار" note="Button. 8 صيغ · تحويم/ضغط/تركيز تُفرَض على البوابة">
           <div className="r323d-grid">
             {BTN_VARIANTS.map(({ v, label }) => (
               <Cell key={v} label={`variant=${v}`}>
@@ -360,17 +360,17 @@ export default function DesignPage(): React.JSX.Element {
           </div>
         </Section>
 
-        <Section index="02" title="الحقول" note="Input · FormField — التسمية فوق، 16px، الخطأ إشارة لا وردي">
+        <Section index="02" title="الحقول" note="Input · FormField. التسمية فوق، 16px، الخطأ إشارة لا وردي">
           <div className="r323d-grid r323d-grid-2">
-            <Cell label="Input — افتراضي · placeholder">
+            <Cell label="Input. افتراضي · placeholder">
               <Input placeholder="ابحث في المقررات…" aria-label="بحث" />
             </Cell>
-            <Cell label="FormField — تلميح 13px">
+            <Cell label="FormField. تلميح 13px">
               <FormField label="البريد الجامعي" hint="البريد المؤسسي ينتهي بـ .ly">
                 <Input defaultValue="s.tariq@ulara.ly" />
               </FormField>
             </Cell>
-            <Cell label="FormField — خطأ تحقق (الإشارة)">
+            <Cell label="FormField. خطأ تحقق (الإشارة)">
               <FormField label="كلمة المرور" error="ثمانية أحرف على الأقل">
                 <Input type="password" defaultValue="1234" />
               </FormField>
@@ -411,7 +411,7 @@ export default function DesignPage(): React.JSX.Element {
                 <Pill trailing={<span className="r323d-count">12</span>} onClick={() => {}}>ملزقات</Pill>
               </div>
             </Cell>
-            <Cell label="StatusChip — سجل r319s الأحادي">
+            <Cell label="StatusChip. سجل r319s الأحادي">
               <div className="r323d-row">
                 <StatusChip label="مباشر" tone="live" />
                 <StatusChip label={dueChip(3).label} tone={dueChip(3).tone} />
@@ -420,15 +420,15 @@ export default function DesignPage(): React.JSX.Element {
                 <StatusChip label="مؤرشف" />
               </div>
             </Cell>
-            <Cell label="§R325.f — محور النقطة (تجمّد/مستقر/انتظار)">
+            <Cell label="§R325.f. محور النقطة (تجمّد/مستقر/انتظار)">
               <ChipAxis />
             </Cell>
           </div>
         </Section>
 
-        <Section index="04" title="البطاقات" note="Card · MetricCard — التحويم يُفصَل §R325.c">
+        <Section index="04" title="البطاقات" note="Card · MetricCard. التحويم يُفصَل §R325.c">
           <div className="r323d-grid r323d-grid-2">
-            <Cell label="Card — تلميح + إجراء">
+            <Cell label="Card. تلميح + إجراء">
               <Card
                 title="مقرر قواعد البيانات"
                 subtitle="CS301 · الفصل الخامس"
@@ -463,7 +463,7 @@ export default function DesignPage(): React.JSX.Element {
                 <MetricCard icon={BookOpen} label="ملتقى قادم" value="الأحد" change="بعد يومين" />
               </div>
             </Cell>
-            <Cell label="§R325.c — هدف التحويم: تظليل تسبيك فقط">
+            <Cell label="§R325.c. هدف التحويم: تظليل تسبيك فقط">
               <div className="r323d-hover-target pat-hatch" aria-hidden="true">
                 <span>مرّر فوقي — 120ms عند ‎--app-t-hover</span>
               </div>
@@ -530,14 +530,14 @@ export default function DesignPage(): React.JSX.Element {
 
         <Section index="06" title="التقدّم" note="ProgressBar · ProgressRing · StatStrip">
           <div className="r323d-grid r323d-grid-2">
-            <Cell label="ProgressBar — قيم متعددة + علامة الصفر">
+            <Cell label="ProgressBar. قيم متعددة + علامة الصفر">
               <div className="r323d-stack r323d-fill">
                 <ProgressBar value={72} label="تقدّم المقرر" />
                 <ProgressBar value={38} label="الفصل الحالي" />
                 <ProgressBar value={0} label="لم يبدأ" showValue={false} />
               </div>
             </Cell>
-            <Cell label="ProgressRing — مع المركز">
+            <Cell label="ProgressRing. مع المركز">
               <div className="r323d-row">
                 <ProgressRing value={82} size={72} ariaLabel="الالتزام 82 بالمئة" center="82%" />
                 <ProgressRing value={45} size={72} ariaLabel="الواجبات 45 بالمئة" center="45%" />
@@ -558,7 +558,7 @@ export default function DesignPage(): React.JSX.Element {
             <LedgerPanel title="سجلّ الأسبوع" tag="06" ariaLabel="سجلّ الأسبوع">
               <LedgerRow
                 lead="09:00"
-                title="محاضرة قواعد البيانات — التطبيع"
+                title="محاضرة قواعد البيانات. التطبيع"
                 subtitle="القاعة بـ2 · د. الطرابلسي"
                 tail={<StatusChip label="مباشر" tone="live" />}
               />
@@ -571,14 +571,14 @@ export default function DesignPage(): React.JSX.Element {
               <LedgerRow
                 leadLabel="أسبوع 7"
                 lead="W07"
-                title="ورشة المشاريع — مناقشة أولى"
+                title="ورشة المشاريع. مناقشة أولى"
                 tail={<StatusChip label="مُقيَّم" tone="done" />}
               />
             </LedgerPanel>
           </div>
         </Section>
 
-        <Section index="07" title="التبويبات" note="Tabs — roving tabstop · الحالة المحدّدة">
+        <Section index="07" title="التبويبات" note="Tabs. roving tabstop · الحالة المحدّدة">
           <Tabs
             value={tab}
             onChange={setTab}
@@ -589,7 +589,7 @@ export default function DesignPage(): React.JSX.Element {
             ]}
           />
           <p className="r323d-p r323d-mt">
-            {tab === 'a' ? 'لوحة المحاضرات — ستة عناصر.' : tab === 'b' ? 'لوحة الواجبات — عنصران قيد التصحيح.' : 'لوحة الملزقات — أربعة ملفات.'}
+            {tab === 'a' ? 'لوحة المحاضرات. ستة عناصر.' : tab === 'b' ? 'لوحة الواجبات. عنصران قيد التصحيح.' : 'لوحة الملزقات. أربعة ملفات.'}
           </p>
         </Section>
 
@@ -612,11 +612,11 @@ export default function DesignPage(): React.JSX.Element {
             <Cell label="EmptyState — hatch (§R325.g)">
               <EmptyState variant="hatch" title="الخلية فارغة" description="الحقل المُسبَّك هو سجل الفراغ." />
             </Cell>
-            <Cell label="ErrorState — إشارة + إعادة 44px">
-              <ErrorState message="تعذّر تحميل الملاحظات — حاول مجددًا." onRetry={() => {}} />
+            <Cell label="ErrorState. إشارة + إعادة 44px">
+              <ErrorState message="تعذّر تحميل الملاحظات. حاول مجددًا." onRetry={() => {}} />
             </Cell>
-            <Cell label="PermissionDeniedState — الممنوع 403">
-              <PermissionDeniedState detail="هذا القسم لأدوار محددة — اطلب الصلاحية من المسجل." onBack={() => {}} />
+            <Cell label="PermissionDeniedState. الممنوع 403">
+              <PermissionDeniedState detail="هذا القسم لأدوار محددة. اطلب الصلاحية من المسجل." onBack={() => {}} />
             </Cell>
             <Cell label="Skeleton family">
               <div className="r323d-stack r323d-fill">
@@ -641,7 +641,7 @@ export default function DesignPage(): React.JSX.Element {
           </div>
         </Section>
 
-        <Section index="09" title="الهويات" note="UserAvatar — المربع النظامي + بوابات الحبر">
+        <Section index="09" title="الهويات" note="UserAvatar. المربع النظامي + بوابات الحبر">
           <div className="r323d-row">
             <UserAvatar initials="ط م" size={44} />
             <UserAvatar initials="أ.س" size={36} />
@@ -651,7 +651,7 @@ export default function DesignPage(): React.JSX.Element {
           </div>
         </Section>
 
-        <Section index="10" title="رؤوس الصفحات" note="patterns/PageHeader — تشققات · شارة · فهرس · إجراءات">
+        <Section index="10" title="رؤوس الصفحات" note="patterns/PageHeader. تشققات · شارة · فهرس · إجراءات">
           <PatternsPageHeader
             eyebrow="مسجل الطالب"
             title="مقررات الفصل"
@@ -660,7 +660,7 @@ export default function DesignPage(): React.JSX.Element {
                keeps its single page h1. Exact look (class-based
                voice), honest outline. */
             headingLevel={2}
-            description="قائمة مسجلك لهذا الفصل — تُحدَّث عند كل تعديل خطة."
+            description="قائمة مسجلك لهذا الفصل. تُحدَّث عند كل تعديل خطة."
             meta="الفصل الخامس · 6 مقررات · 17 ائتمانًا"
             breadcrumbs={[
               { label: 'لوحة الطالب', to: '/__design' },
@@ -677,7 +677,7 @@ export default function DesignPage(): React.JSX.Element {
           <div className="r323d-mt">
             <SectionHeader
               title="قسم داخل الصفحة"
-              description="SectionHeader — ترويسة القسم بعقد الأنماط."
+              description="SectionHeader. ترويسة القسم بعقد الأنماط."
               actions={<Button size="sm" variant="ghost">الكل</Button>}
             />
           </div>
@@ -709,7 +709,7 @@ export default function DesignPage(): React.JSX.Element {
             <Button variant="ghost" ref={popAnchor} aria-expanded={pop} onClick={() => setPop((p) => !p)}>
               Popover
             </Button>
-            <Tooltip content="تلميح النظام — 44px هدفًا أدنى">
+            <Tooltip content="تلميح النظام. 44px هدفًا أدنى">
               <Button variant="ghost">مرّر فوقي</Button>
             </Tooltip>
           </div>
@@ -751,7 +751,7 @@ export default function DesignPage(): React.JSX.Element {
             onClose={() => setSheetBottom(false)}
             side="bottom"
             title="لوحة الجوال"
-            ariaLabel="لوحة سفلية — سجل الحوار ≤920"
+            ariaLabel="لوحة سفلية. سجل الحوار ≤920"
           >
             <p className="r323d-p">عند ≤920 يصبح الحوار ورقة سفلية بعرض كامل — نفس العقد بلا ظلّ.</p>
           </Sheet>
@@ -778,12 +778,12 @@ export default function DesignPage(): React.JSX.Element {
           </Popover>
         </Section>
 
-        <Section index="13" title="التوست" note="lib/toast → ToastStack الحقيقي — الخطأ يدوي فقط">
+        <Section index="13" title="التوست" note="lib/toast → ToastStack الحقيقي. الخطأ يدوي فقط">
           <div className="r323d-row">
             <Button variant="outline" onClick={() => toast.success('حُفظت التعديلات بنجاح.')}>نجاح</Button>
             <Button variant="outline" onClick={() => toast.info('تذكير: الاختبار النصفي الأحد القادم.')}>معلومة</Button>
             <Button variant="outline" onClick={() => toast.warning('مساحة التخزين تقترب من الحد.')}>تنبيه</Button>
-            <Button variant="danger" onClick={() => toast.error('تعذّر الرفع — الخادم لم يستجب.')}>خطأ (يدوي)</Button>
+            <Button variant="danger" onClick={() => toast.error('تعذّر الرفع. الخادم لم يستجب.')}>خطأ (يدوي)</Button>
           </div>
           <p className="r323d-p r323d-mt">
             الأربعة تنطلق عبر المخزن البرمجي نفسه الذي تستخدمه الصفحات —
@@ -791,9 +791,9 @@ export default function DesignPage(): React.JSX.Element {
           </p>
         </Section>
 
-        <Section index="14" title="الرسوم" note="§R325.i — محاور شعرية · نقوش أحادية · علامات مربعة">
+        <Section index="14" title="الرسوم" note="§R325.i. محاور شعرية · نقوش أحادية · علامات مربعة">
           <div className="r323d-grid r323d-grid-2">
-            <Cell label="Sparkline — السلسلة الأولى إشارة">
+            <Cell label="Sparkline. السلسلة الأولى إشارة">
               <div className="r323d-row">
                 <Sparkline points={[4, 9, 6, 12, 8, 14]} ariaLabel="الحضور خلال ستة أسابيع" />
                 <Sparkline points={[12, 10, 11, 7, 8, 5]} tone="mint" ariaLabel="الدرجات خلال ستة أسابيع" />
@@ -802,27 +802,27 @@ export default function DesignPage(): React.JSX.Element {
             <Cell label="المحور الشعري + النقش الأحادي + العلامة المربعة">
               <AxisDemo />
             </Cell>
-            <Cell label="ChartSkeleton — هيكل الرسم">
+            <Cell label="ChartSkeleton. هيكل الرسم">
               <ChartSkeleton height={140} />
             </Cell>
           </div>
         </Section>
 
-        <Section index="15" title="الأنماط" note=".pat-* — حبر العنصر نفسه، بلا ألوان جديدة">
+        <Section index="15" title="الأنماط" note=".pat-*. حبر العنصر نفسه، بلا ألوان جديدة">
           <div className="r323d-grid">
-            <Cell label=".pat-hatch — فراغ/تحويم">
+            <Cell label=".pat-hatch. فراغ/تحويم">
               <div className="r323d-pat pat-hatch" aria-hidden="true" />
             </Cell>
-            <Cell label=".pat-dots — عناصر الوسائط">
+            <Cell label=".pat-dots. عناصر الوسائط">
               <div className="r323d-pat pat-dots" aria-hidden="true" />
             </Cell>
-            <Cell label=".pat-cross — مقفول/ممنوع">
+            <Cell label=".pat-cross. مقفول/ممنوع">
               <div className="r323d-pat pat-cross" aria-hidden="true" />
             </Cell>
-            <Cell label=".pat-skeleton — تسبيك + لمعة">
+            <Cell label=".pat-skeleton. تسبيك + لمعة">
               <div className="r323d-pat pat-skeleton" aria-hidden="true" />
             </Cell>
-            <Cell label="الحبر المكتوم — currentColor يرث">
+            <Cell label="الحبر المكتوم. currentColor يرث">
               <div className="r323d-pat pat-hatch r323d-pat-muted" aria-hidden="true" />
             </Cell>
             <Cell label=".pat-cross على خلية جدول">
@@ -833,12 +833,12 @@ export default function DesignPage(): React.JSX.Element {
           </div>
         </Section>
 
-        <Section index="15b" title="النظام الرسومي — r389" note="gfx-* — جوّ/أنماط/أشكال/فواصل، أوريجينال أُلارا، طبقات رقيقة لا تُضعف AA">
+        <Section index="15b" title="النظام الرسومي. r389" note="gfx-*. جوّ/أنماط/أشكال/فواصل، أوريجينال أُلارا، طبقات رقيقة لا تُضعف AA">
           <div className="r323d-grid">
-            <Cell label=".gfx-atmosphere — حقل الهواء">
+            <Cell label=".gfx-atmosphere. حقل الهواء">
               <div className="gfx-atmosphere r323d-pat" aria-hidden="true" style={{minBlockSize: '5rem'}} />
             </Cell>
-            <Cell label=".gfx-ground-01..04 — أراضي الأقسام">
+            <Cell label=".gfx-ground-01. 04. أراضي الأقسام">
               <div aria-hidden="true" style={{display: 'grid', gap: 'var(--sp-2)'}}>
                 <div className="gfx-ground-01 r323d-pat" />
                 <div className="gfx-ground-02 r323d-pat" />
@@ -846,22 +846,22 @@ export default function DesignPage(): React.JSX.Element {
                 <div className="gfx-ground-04 r323d-pat" />
               </div>
             </Cell>
-            <Cell label=".gfx-pattern-ruled — خطوط مسطرة">
+            <Cell label=".gfx-pattern-ruled. خطوط مسطرة">
               <div className="r323d-pat" aria-hidden="true" style={{position: 'relative', overflow: 'hidden'}}>
                 <div className="gfx-pattern-ruled" style={{position: 'absolute', inset: 0}} />
               </div>
             </Cell>
-            <Cell label=".gfx-pattern-dots — شبكة نقاط">
+            <Cell label=".gfx-pattern-dots. شبكة نقاط">
               <div className="r323d-pat" aria-hidden="true" style={{position: 'relative', overflow: 'hidden'}}>
                 <div className="gfx-pattern-dots" style={{position: 'absolute', inset: 0}} />
               </div>
             </Cell>
-            <Cell label=".gfx-pattern-geo — تفصيل هندسي">
+            <Cell label=".gfx-pattern-geo. تفصيل هندسي">
               <div className="r323d-pat" aria-hidden="true" style={{position: 'relative', overflow: 'hidden'}}>
                 <div className="gfx-pattern-geo" style={{position: 'absolute', inset: 0}} />
               </div>
             </Cell>
-            <Cell label=".gfx-divider-ruled — فاصل شعري">
+            <Cell label=".gfx-divider-ruled. فاصل شعري">
               <div aria-hidden="true" style={{paddingBlock: 'var(--sp-4)'}}>
                 <span className="gfx-divider-ruled" />
               </div>
@@ -869,7 +869,7 @@ export default function DesignPage(): React.JSX.Element {
           </div>
         </Section>
 
-        <Section index="16" title="هويات الأدوار" note="§R325.m — نمط + رمز أحادي، المالك وحده الإشارة">
+        <Section index="16" title="هويات الأدوار" note="§R325.m. نمط + رمز أحادي، المالك وحده الإشارة">
           <div className="r323d-grid">
             {ROLE_SEATS.map((r) => (
               <Cell key={r.key} label={`--app-role-pat-${r.key}`}>
@@ -883,11 +883,11 @@ export default function DesignPage(): React.JSX.Element {
           </div>
         </Section>
 
-        <Section index="17" title="طبقة الأسفل" note="§R325 — كومة الأسفل: لافتة ← توست ← زر عائم">
+        <Section index="17" title="طبقة الأسفل" note="§R325. كومة الأسفل: لافتة ← توست ← زر عائم">
           <BottomStackDemo />
         </Section>
 
-        <Section index="18" title="قواعد الورقة — §R359" note="SheetSection · KpiBand · DataSheet · CalloutTag · SheetEmpty — لغة الصفحات خلف تسجيل الدخول">
+        <Section index="18" title="قواعد الورقة. §R359" note="SheetSection · KpiBand · DataSheet · CalloutTag · SheetEmpty. لغة الصفحات خلف تسجيل الدخول">
           <div className="r323d-grid">
             <Cell label="SheetSection">
               <SheetSection index="01" caption="DEMO / SECTION" title="مقطع مؤطّر" pad="tight">
@@ -929,9 +929,9 @@ export default function DesignPage(): React.JSX.Element {
             measured chrome (the RegCross crosshair, the tick ruler, the
             slash-tick dimension chain, the drafting line-grid), forced
             states, §15's tile grammar. */}
-        <Section index="19" title="أثاث المساحة" note="RegCross · RulerStrip · DimensionLine · pat-linegrid — عدّاد الورقة المشترك (P3)">
+        <Section index="19" title="أثاث المساحة" note="RegCross · RulerStrip · DimensionLine · pat-linegrid. عدّاد الورقة المشترك (P3)">
           <div className="r323d-grid">
-            <Cell label="RegCross — زوايا الإطار (corner register)">
+            <Cell label="RegCross. زوايا الإطار (corner register)">
               <div className="r323d-furn-frame" aria-hidden="true">
                 <RegCross corner="tl" />
                 <RegCross corner="tr" />
@@ -939,7 +939,7 @@ export default function DesignPage(): React.JSX.Element {
                 <RegCross corner="br" />
               </div>
             </Cell>
-            <Cell label="RegCross — النغمات (ink · muted)">
+            <Cell label="RegCross. النغمات (ink · muted)">
               <div className="r323d-furn-row" aria-hidden="true">
                 <div className="r323d-furn-frame r323d-furn-frame--sm">
                   <RegCross corner="tl" tone="ink" />
@@ -951,7 +951,7 @@ export default function DesignPage(): React.JSX.Element {
                 </div>
               </div>
             </Cell>
-            <Cell label="RulerStrip — أفقي · رأسي (orientation)">
+            <Cell label="RulerStrip. أفقي · رأسي (orientation)">
               <div className="r323d-furn-row" aria-hidden="true">
                 <div className="r323d-furn-ruler">
                   <RulerStrip />
@@ -961,7 +961,7 @@ export default function DesignPage(): React.JSX.Element {
                 </div>
               </div>
             </Cell>
-            <Cell label="RulerStrip — النغمات والنبض (tones · pitch var)">
+            <Cell label="RulerStrip. النغمات والنبض (tones · pitch var)">
               <div className="r323d-furn-stack" aria-hidden="true">
                 <div className="r323d-furn-ruler">
                   <RulerStrip tone="ink" />
@@ -974,7 +974,7 @@ export default function DesignPage(): React.JSX.Element {
                 </div>
               </div>
             </Cell>
-            <Cell label="DimensionLine — أفقي (slash ticks + mono label)">
+            <Cell label="DimensionLine. أفقي (slash ticks + mono label)">
               <div className="r323d-furn-stack" aria-hidden="true">
                 <div className="r323d-furn-dim">
                   <DimensionLine label="54.0" />
@@ -984,7 +984,7 @@ export default function DesignPage(): React.JSX.Element {
                 </div>
               </div>
             </Cell>
-            <Cell label="DimensionLine — رأسي (vertical run)">
+            <Cell label="DimensionLine. رأسي (vertical run)">
               <div className="r323d-furn-row" aria-hidden="true">
                 <div className="r323d-furn-dimcol">
                   <DimensionLine label="2550" orientation="vertical" />
@@ -994,7 +994,7 @@ export default function DesignPage(): React.JSX.Element {
                 </div>
               </div>
             </Cell>
-            <Cell label=".pat-linegrid — الشبكة الخطية (32px sheet pitch)">
+            <Cell label=".pat-linegrid. الشبكة الخطية (32px sheet pitch)">
               <div className="r323d-stack r323d-fill" aria-hidden="true">
                 <div className="r323d-pat pat-linegrid" />
                 <div className="r323d-pat pat-linegrid r323d-pat-muted" />
@@ -1009,22 +1009,22 @@ export default function DesignPage(): React.JSX.Element {
             states (hover/pressed) live on the interactive cells — a
             reader feels them; the matrix pins the non-pointer seats
             (selected/disabled/loading/invalid) so the gate sees them. */}
-        <Section index="18" title="مصفوفة الحالات الموحّدة" note="r393 — عائلة × حالة على سجل واحد: طبقة التحويم 5% والضغط 8% من التوكنات · التحديد مقعد --accent-soft · التحميل/العجز بمقعديهما">
+        <Section index="18" title="مصفوفة الحالات الموحّدة" note="r393. عائلة × حالة على سجل واحد: طبقة التحويم 5% والضغط 8% من التوكنات · التحديد مقعد --accent-soft · التحميل/العجز بمقعديهما">
           <div className="r323d-grid">
-            <Cell label="Button — ساكن · محمّل · معطّل">
+            <Cell label="Button. ساكن · محمّل · معطّل">
               <div className="r323d-row">
                 <Button variant="primary">حفظ</Button>
                 <Button variant="primary" data-loading="true">جارٍ الحفظ…</Button>
                 <Button variant="primary" disabled>محفوظ</Button>
               </div>
             </Cell>
-            <Cell label="Button ghost — ساكن · معطّل">
+            <Cell label="Button ghost. ساكن · معطّل">
               <div className="r323d-row">
                 <Button variant="ghost">فتح</Button>
                 <Button variant="ghost" disabled>مغلق</Button>
               </div>
             </Cell>
-            <Cell label="زر أيقونة — ساكن · معطّل (44px)">
+            <Cell label="زر أيقونة. ساكن · معطّل (44px)">
               <div className="r323d-row">
                 <button type="button" className="icon-btn" aria-label="تحديث">
                   <Glyph name="star" size={20} />
@@ -1034,13 +1034,13 @@ export default function DesignPage(): React.JSX.Element {
                 </button>
               </div>
             </Cell>
-            <Cell label="Pill — محدّدة · غير محدّدة">
+            <Cell label="Pill. محدّدة · غير محدّدة">
               <div className="r323d-row">
                 <Pill on onClick={() => {}}>الكل</Pill>
                 <Pill onClick={() => {}}>محاضرات</Pill>
               </div>
             </Cell>
-            <Cell label="Tabs — roving tabstop · الحالة المحدّدة (ضع التركيز بالTab)">
+            <Cell label="Tabs. roving tabstop · الحالة المحدّدة (ضع التركيز بالTab)">
               <Tabs
                 value={tab}
                 onChange={setTab}
@@ -1050,14 +1050,14 @@ export default function DesignPage(): React.JSX.Element {
                 ]}
               />
             </Cell>
-            <Cell label="Input — ساكن · معطّل · خطأ تحقق">
+            <Cell label="Input. ساكن · معطّل · خطأ تحقق">
               <div className="r323d-stack">
                 <Input placeholder="ابحث…" aria-label="بحث تجريبي" />
                 <Input defaultValue="رقم ثابت" disabled aria-label="معطّل" />
                 <Input defaultValue="1234" aria-invalid="true" aria-label="غير صالح" />
               </div>
             </Cell>
-            <Cell label="checkbox · radio — محدّد · غير محدّد">
+            <Cell label="checkbox · radio. محدّد · غير محدّد">
               <div className="r323d-stack">
                 <label className="r323d-inline"><input type="checkbox" defaultChecked /> مُحدَّد</label>
                 <label className="r323d-inline"><input type="checkbox" /> غير محدَّد</label>

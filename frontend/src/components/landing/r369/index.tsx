@@ -1239,7 +1239,8 @@ export function EmblemsBand() {
       n="04" jar="04" tint="coral" icon="medal" id="progress" stage="2" rail={{ count: WALLET_MAX, on: wallet, unit: 'نقطة' }}
       kicker="من التقدّم إلى التوثيق"
       title={<>والتقدّم؟<br /><span className="w369-em">يُوثَّق</span></>}
-      body="عندما يتراكم الإتقان تصبح له علامات موثّقة: شارة إنجاز مسجَّلة، وموضع في لوحة تقدّم المقرّر، وشهادة عند إكماله. لا تُشترى ولا تُمنح يدويًّا — تُفتح عند عتباتها."
+      body="عندما يتراكم الإتقان تصبح له علامات موثّقة: شارة إنجاز، وموضع في لوحة تقدّم المقرّر، وشهادة عند إكماله.
+لا تُشترى ولا تُمنح يدويًّا — تُفتح عند عتباتها."
     >
       <div className="w369-wallet" data-opened={String(opened)}>
         <div className="w369-wallet-head">
@@ -1304,7 +1305,8 @@ export function HabitsBand() {
       n="05" jar="05" tint="sky" icon="flame" id="rewards" stage="3" rail={{ count: WEEK.length, on, unit: 'أيام' }}
       kicker="من التوثيق إلى الانتظام"
       title={<>والانتظام<br /><span className="w369-em">لا الضغط</span></>}
-      body="انتظام الدراسة ليس عدّادًا للضغط، بل قياسًا هادئًا للاستمرار. أُلارا تحفظ وتيرتك، وتتوقّف بلا عقوبة إن انقطع يوم، وتُظهر الصورة الأسبوعية كما هي."
+      body="انتظام الدراسة قياس هادئ للاستمرار، لا عدّاد ضغط.
+أُلارا تحفظ وتيرتك، وتتوقّف بلا عقوبة إن انقطع يوم، والصورة الأسبوعية تظهر كما هي."
     >
       <div className="w369-streak">
         <div className="w369-streak-head">
@@ -1565,7 +1567,7 @@ const SLIDES = [
   { title: 'لوحة تقدّم المقرّر', body: 'تقدّم الصفّ بنقاط الإتقان، يراه عضو الهيئة ويتابعه.', screen: 'leaderboard' },
   { title: 'مسار الإتقان', body: 'أربع مراحل أكاديمية وعشرون محطة.', screen: 'levels' },
   { title: 'مساحة عضو الهيئة', body: 'الصفّ كاملًا في شاشة، والمتابعة بخطوة.', screen: 'teacher' },
-  { title: 'لوحة الجودة', body: 'مؤشّرات البرنامج والمقرّر في مكان واحد.', screen: 'quality' },
+  { title: 'لوحة الجودة', body: 'مؤشّرات البرنامج والمقرّر في لوحة واحدة.', screen: 'quality' },
 ] as const;
 
 /**
@@ -1766,7 +1768,7 @@ export function PrinciplesBand() {
 /* ── together: the three views ── */
 
 const ROLES = [
-  { icon: 'student', title: 'الطالب', body: 'يرى مهامّه ونقاط إتقانه وتقدّمه في مكان واحد — ويعرف الخطوة التالية دائمًا.' },
+  { icon: 'student', title: 'الطالب', body: 'يرى مهامّه ونقاط إتقانه وتقدّمه في لوحة واحدة — ويعرف الخطوة التالية دائمًا.' },
   { icon: 'teacher', title: 'عضو الهيئة', body: 'يرى صفّه كاملًا: من أنجز، ومن يحتاج متابعة، وأين يقع الإتقان الحقيقي، بمصفوفة واحدة.' },
   { icon: 'admin', title: 'الإدارة والجودة', body: 'ترى المقرّرات والبرامج والمؤشّرات، وتُدير الصلاحيات والتقارير من مساحة واحدة.' },
 ] as const;
@@ -1812,7 +1814,7 @@ const FAQ = [
     a: 'نعم. لكل مقرّر تقدّمه الخاص، ومصفوفة الإتقان تُظهر الدرجات والمواضيع التي أتقنتها والتي تحتاج مراجعة.',
   },
   {
-    q: 'ماذا يحدث لسلسلة النشاط إن غاب الطالب يومًا؟',
+    q: 'ماذا يحدث لتتابع النشاط إن غاب الطالب يومًا؟',
     a: 'تتوقّف ولا تُعاقب: تعود من حيث توقّفت مع اليوم التالي. الغاية قياس الانتظام، لا معاقبة الانقطاع.',
   },
   {
@@ -1950,7 +1952,7 @@ export function Footer({ year }: { year: number }) {
           </Link>
           {/* the honest identity statement — the SAME sentence /about and
               /legal render (one text, three seats; tests pin the equality). */}
-          <p className="w369-footer-note">منصّة تعليمية تقنية مستقلّة. لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها؛ وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا التجريبية» — مساحة اصطناعية بالكامل لأغراض العرض، لا تحاكي أي جامعة.</p>
+          <p className="w369-footer-note">منصّة تعليمية تقنية مستقلّة. لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها؛ وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا التجريبية»: مساحة اصطناعية بالكامل لأغراض العرض، لا تحاكي أي جامعة.</p>
           <div className="w369-footer-cta">
             <Link to={ROUTES.authRegister} className="w369-btn w369-btn-primary">أنشئ حسابك</Link>
             <Link to={ROUTES.auth} className="w369-btn w369-btn-ghost">تسجيل الدخول</Link>
@@ -1985,10 +1987,14 @@ export function Footer({ year }: { year: number }) {
           <PerlinBorder seed={22} />
           <span>اتصل بنا</span>
         </Link>
-        <a href="#faq" className="w369-footer-tile">
+        {/* r405 (ember-public · cross-scope, additive): the FAQ tile was a
+            dead `#faq` anchor on every inner public page (the id exists
+            only on the landing) — it now goes to the help sheet, the
+            questions' real home. */}
+        <Link to="/help" className="w369-footer-tile">
           <PerlinBorder seed={23} />
           <span>الأسئلة الشائعة</span>
-        </a>
+        </Link>
       </nav>
       <div className="w369-footer-legal">
         <span>© {year} أُلارا — جميع الحقوق محفوظة.</span>

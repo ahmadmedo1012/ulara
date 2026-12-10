@@ -43,9 +43,9 @@ export const LIVE_COUNT = LIVE_CAPABILITIES.length;
  * became the closing CTA — the status matrix keeps its honest home on
  * the ledger page). */
 export const VISION_STATUS = [
-  { k: 'المساعد الأكاديمي', v: 'يعمل الآن — داخل المنصّة بلا خدمات خارجية', live: true },
-  { k: 'فحص نزاهة البحوث', v: 'محاكاة — النتائج معلَّمة بوضوح', live: false },
-  { k: 'المعامل الافتراضية', v: 'قيد التطوير — فهرس للاستعراض دون تشغيل بعد', live: false },
-  { k: 'مزامنة بيانات المؤسّسات', v: 'وضع محدود — قيد التوسعة', live: false },
+  { k: 'المساعد الأكاديمي', v: 'يعمل الآن: داخل المنصّة بلا خدمات خارجية', live: true },
+  { k: 'فحص نزاهة البحوث', v: 'محاكاة: النتائج معلَّمة بوضوح', live: false },
+  { k: 'المعامل الافتراضية', v: 'قيد التطوير: فهرس للاستعراض دون تشغيل بعد', live: false },
+  { k: 'مزامنة بيانات المؤسّسات', v: 'وضع محدود: قيد التوسعة', live: false },
 ] as const;
 

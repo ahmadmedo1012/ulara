@@ -97,7 +97,7 @@ function PlatesPage(): React.JSX.Element {
       <PlateScene id="quality-dashboard" title="مكتب الجودة">
         <FragmentQuality />
       </PlateScene>
-      <PlateScene id="ai-tutor" title="المساعد الذكيّ">
+      <PlateScene id="ai-tutor" title="المساعد الأكاديمي">
         <FragmentAiTutor />
       </PlateScene>
       <PlateScene id="exam-active" title="مركز الاختبارات">
@@ -123,7 +123,7 @@ function ArtLibrary(): React.JSX.Element {
   return (
     <section className="artlib" aria-label="مكتبة الرسوم r359">
       <header className="artlib-bar">
-        <span className="artlib-title">[R359] ART LIBRARY — مكتبة الرسوم</span>
+        <span className="artlib-title">[R359] ART LIBRARY · مكتبة الرسوم</span>
         <div className="artlib-controls" role="group" aria-label="ضبط العرض">
           <span className="artlib-ctl">
             {(['light', 'dark'] as const).map((t) => (
@@ -378,7 +378,7 @@ function FragmentQuality() {
           <span role="columnheader">الحالة</span>
         </div>
         {[
-          ['اختبار قصير — الوحدة الثانية', 'هندسة البرمجيات', 'معتمد'],
+          ['اختبار قصير، الوحدة الثانية', 'هندسة البرمجيات', 'معتمد'],
           ['اختبار المعمل الأول', 'قواعد البيانات', 'تحت المراجعة'],
           ['اختبار الفصل', 'الخوارزميات', 'معتمد'],
         ].map(([e, c, s]) => (
@@ -409,7 +409,7 @@ function FragmentAiTutor() {
       <div className="plate-chat">
         <div className="plate-bubble plate-user">ما الفرق بين تعلّم الآلة والتعلّم العميق؟</div>
         <div className="plate-bubble plate-bot">
-          يرصد محرّك المنصّة إتقانك لكل مفهوم: التعلّم العميق طبقات من الشبكات العصبية تُشتق الخصائص بنفسها، بينما تستخدم خوارزميات تعلّم الآلة خصائص انتقائيّة تعِدّها مسبقًا.
+          يرصد محرّك المنصّة إتقانك لكل مفهوم. التعلّم العميق يشتق الخصائص بنفسه من طبقات الشبكات العصبية، وخوارزميات تعلّم الآلة تستخدم خصائص انتقائيّة تُعَدّ مسبقًا.
         </div>
       </div>
       <div className="plate-row plate-inputrow">
@@ -426,7 +426,7 @@ function FragmentExamActive() {
     <div className="plate-frag plate-col">
       <div className="plate-row plate-examtop">
         <span className="plate-mono plate-strong">29:55</span>
-        <span className="plate-muted">اختبار قصير — هندسة البرمجيات</span>
+        <span className="plate-muted">اختبار قصير، هندسة البرمجيات</span>
       </div>
       <div className="plate-dots" role="img" aria-label="خمسة أسئلة">
         <span className="plate-dot is-on" /><span className="plate-dot" /><span className="plate-dot" /><span className="plate-dot" /><span className="plate-dot" />
@@ -455,7 +455,7 @@ function FragmentCheckpoint() {
           <span className="plate-opt plate-muted">الأمثل عالميًّا</span>
         </div>
       </div>
-      <AlertRow color="green" title="إجابة صحيحة — تابع المشاهدة" description="أُعيد التشغيل من ثانية نقطة الفحص" />
+      <AlertRow color="green" title="إجابة صحيحة، تابع المشاهدة" description="أُعيد التشغيل من ثانية نقطة الفحص" />
     </div>
   );
 }

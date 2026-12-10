@@ -3,13 +3,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { Icon } from '../../components/Icon';
 import { useResetPassword } from '../../hooks/useAuth';
 import { useThemeSync } from '../../components/layout/ThemeToggle';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { authErrorView } from '../../lib/authErrors';
 import { isCommonPassword } from '../../lib/commonPasswords';
+import { PasswordStrengthHint } from './password-strength';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 
 /**
@@ -39,7 +40,7 @@ const newPasswordSchema = z
   .min(12, '12 حرفًا على الأقل')
   .max(72, '72 حرفًا كحدّ أقصى')
   .refine((pw) => !isCommonPassword(pw), {
-    message: 'كلمة المرور شائعة جدًا — اختر واحدة أقل توقّعًا',
+    message: 'كلمة المرور شائعة جدًا؛ اختر واحدة أقل توقّعًا',
   });
 
 const resetFormSchema = z
@@ -57,11 +58,11 @@ type ResetInputs = z.infer<typeof resetFormSchema>;
  * are indistinguishable by design (PAGES-GAP §5: no token-oracle). */
 const INVALID_TOKEN_TITLE = 'الرابط غير صالح أو انتهت صلاحيته';
 const INVALID_TOKEN_BODY =
-  'روابط الاستعادة تُستخدم مرة واحدة وتنتهي صلاحيتها بعد 30 دقيقة — اطلب رابطًا جديدًا وأعد المحاولة.';
+  'روابط الاستعادة تُستخدم مرة واحدة وتنتهي صلاحيتها بعد 30 دقيقة. اطلب رابطًا جديدًا وأعد المحاولة.';
 
 /** Generic refusal ONLY for failures the server never answered (network). */
 const GENERIC_RESET_ERROR =
-  'تعذّر تحديث كلمة المرور — تحقّق من اتصالك بالشبكة ثم أعد المحاولة.';
+  'تعذّر تحديث كلمة المرور؛ تحقّق من اتصالك بالشبكة ثم أعد المحاولة.';
 
 /** Success → back to the login sheet: fast enough to feel guided, slow
  * enough to read the confirmation (2.4s). */
@@ -75,6 +76,10 @@ export default function ResetPasswordPage() {
   const navigate = useNavigate();
   const resetPassword = useResetPassword();
   const [succeeded, setSucceeded] = useState(false);
+  /* r405 · W3 — the same show/hide states the login/register sheets
+   * carry; each password cell owns its own toggle. */
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const form = useForm<ResetInputs>({
     resolver: zodResolver(resetFormSchema),
@@ -124,13 +129,13 @@ export default function ResetPasswordPage() {
                 <span className="auth-meta">(تمّ بنجاح)</span>
                 <h1 className="auth-form-title">تمّ تغيير كلمة المرور</h1>
                 <p className="auth-form-sub">
-                  كلمة المرور الجديدة أصبحت سارية، وأُبطلت كل الجلسات المفتوحة على جميع الأجهزة — سجّل الدخول من جديد للمتابعة.
+                  كلمة المرور الجديدة أصبحت سارية، وأُبطلت كل الجلسات المفتوحة على جميع الأجهزة. سجّل الدخول من جديد للمتابعة.
                 </p>
               </div>
               {/* The redirect fires 2.4s after success (setTimeout above);
                   the link is the same door, immediate for the impatient. */}
               <p className="fp-sent-message" role="status">
-                سيُعاد توجيهك إلى صفحة تسجيل الدخول بعد لحظات — أو{' '}
+                سيُعاد توجيهك إلى صفحة تسجيل الدخول بعد لحظات، أو{' '}
                 <Link to="/auth" className="auth-register-link">سجّل الدخول الآن</Link>
               </p>
             </>
@@ -149,7 +154,7 @@ export default function ResetPasswordPage() {
                     terminal panel is the sheet's single content row). */}
                 <span className="auth-cell-index" aria-hidden="true">[01]</span>
                 <Icon icon={AlertCircle} size={16} />
-                <span>{INVALID_TOKEN_TITLE} — اطلب رابطًا جديدًا.</span>
+                <span>{INVALID_TOKEN_TITLE}: اطلب رابطًا جديدًا.</span>
               </div>
               {/* R341/D1: .auth-primary-link names the state's primary
                   door for the hover contract (the fill-wipe already
@@ -177,7 +182,7 @@ export default function ResetPasswordPage() {
                 <span className="auth-meta">(كلمة مرور جديدة)</span>
                 <h1 className="auth-form-title">عيّن كلمة مرور جديدة</h1>
                 <p className="auth-form-sub">
-                  اختر كلمة مرور قوية لحسابك — من 12 إلى 72 حرفًا، ليست من الكلمات الشائعة.
+                  اختر كلمة مرور قوية لحسابك: من 12 إلى 72 حرفًا، وليست من الكلمات الشائعة.
                 </p>
               </div>
 
@@ -187,20 +192,37 @@ export default function ResetPasswordPage() {
                     <span className="auth-cell-index" aria-hidden="true">[01]</span>
                     <label htmlFor="reset-password" className="form-label">كلمة المرور الجديدة</label>
                     <div className="auth-cell-control">
-                      <input
-                        id="reset-password"
-                        type="password"
-                        dir="ltr"
-                        className="input auth-input"
-                        placeholder="••••••••••••"
-                        autoComplete="new-password"
-                        aria-invalid={!!form.formState.errors.password}
-                        aria-describedby={form.formState.errors.password ? 'reset-password-error' : undefined}
-                        {...form.register('password')}
-                      />
+                      <div className="auth-input-wrap has-toggle">
+                        <input
+                          id="reset-password"
+                          type={showPassword ? 'text' : 'password'}
+                          dir="ltr"
+                          className="input auth-input"
+                          placeholder="••••••••••••"
+                          autoComplete="new-password"
+                          aria-invalid={!!form.formState.errors.password}
+                          aria-describedby={form.formState.errors.password ? 'reset-password-error' : undefined}
+                          {...form.register('password')}
+                        />
+                        {/* r405 · W3 — the same show/hide contract the login
+                            and register sheets carry, missing here until now:
+                            44px floor, aria-pressed, label swap. */}
+                        <button
+                          type="button"
+                          className="auth-input-toggle"
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-pressed={showPassword}
+                          aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                        >
+                          <Icon icon={showPassword ? EyeOff : Eye} size={16} />
+                        </button>
+                      </div>
                       {/* r359 grammar #6 — the tiny mono caption under the
                           control (Latin run, dir=ltr, decorative). */}
                       <span className="auth-micro" dir="ltr" aria-hidden="true">PASS · 48PX</span>
+                      {/* r405 · W3 — the same live strength advisory the
+                          register forms carry (pages/auth/password-strength). */}
+                      <PasswordStrengthHint password={form.watch('password') ?? ''} />
                       {form.formState.errors.password && (
                         <span id="reset-password-error" className="auth-field-error">
                           {form.formState.errors.password.message}
@@ -213,17 +235,28 @@ export default function ResetPasswordPage() {
                     <span className="auth-cell-index" aria-hidden="true">[02]</span>
                     <label htmlFor="reset-confirm" className="form-label">تأكيد كلمة المرور</label>
                     <div className="auth-cell-control">
-                      <input
-                        id="reset-confirm"
-                        type="password"
-                        dir="ltr"
-                        className="input auth-input"
-                        placeholder="••••••••••••"
-                        autoComplete="new-password"
-                        aria-invalid={!!form.formState.errors.confirm}
-                        aria-describedby={form.formState.errors.confirm ? 'reset-confirm-error' : undefined}
-                        {...form.register('confirm')}
-                      />
+                      <div className="auth-input-wrap has-toggle">
+                        <input
+                          id="reset-confirm"
+                          type={showConfirm ? 'text' : 'password'}
+                          dir="ltr"
+                          className="input auth-input"
+                          placeholder="••••••••••••"
+                          autoComplete="new-password"
+                          aria-invalid={!!form.formState.errors.confirm}
+                          aria-describedby={form.formState.errors.confirm ? 'reset-confirm-error' : undefined}
+                          {...form.register('confirm')}
+                        />
+                        <button
+                          type="button"
+                          className="auth-input-toggle"
+                          onClick={() => setShowConfirm((v) => !v)}
+                          aria-pressed={showConfirm}
+                          aria-label={showConfirm ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                        >
+                          <Icon icon={showConfirm ? EyeOff : Eye} size={16} />
+                        </button>
+                      </div>
                       {/* r359 grammar #6 — the tiny mono caption under the
                           control (Latin run, dir=ltr, decorative). */}
                       <span className="auth-micro" dir="ltr" aria-hidden="true">PASS · 48PX</span>
@@ -259,7 +292,7 @@ export default function ResetPasswordPage() {
                   <p className="auth-form-summary" role="status" aria-live="polite">
                     {(() => {
                       const n = [form.formState.errors.password, form.formState.errors.confirm].filter(Boolean).length;
-                      return n === 1 ? 'مشكلة واحدة في النموذج — راجع الحقل المعلّم ثم أعد المحاولة.' : 'مشكلتان في النموذج — راجع الحقلين المعلّمين ثم أعد المحاولة.';
+                      return n === 1 ? 'مشكلة واحدة في النموذج؛ راجع الحقل المعلّم ثم أعد المحاولة.' : 'مشكلتان في النموذج؛ راجع الحقلين المعلّمين ثم أعد المحاولة.';
                     })()}
                   </p>
                 )}

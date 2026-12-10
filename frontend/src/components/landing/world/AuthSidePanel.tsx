@@ -9,10 +9,13 @@
 import { HeroArt } from './worldArt';
 import { useLifeGate } from './life/hooks';
 
+/* r405 · W3 (ember-public) — the honest copy, de-AI'd: «في مكان واحد»
+ * retired (banned filler), the em-dash in the privacy line became a
+ * comma. Same three truths, same tone, nothing invented. */
 const POINTS = [
-  { title: 'حساب واحد لكل شيء', body: 'المقررات والجداول والاختبارات والنتائج في مكان واحد.' },
+  { title: 'حساب واحد لكل شيء', body: 'المقررات والجداول والاختبارات والنتائج في حساب واحد.' },
   { title: 'عربية أولًا', body: 'كل شاشة مصمّمة من اليمين إلى اليسار أصلًا.' },
-  { title: 'خصوصيتك أمانة', body: 'بياناتك داخل مؤسستك — لا إعلانات ولا تتبّع.' },
+  { title: 'خصوصيتك أمانة', body: 'بياناتك داخل مؤسستك، بلا إعلانات ولا تتبّع.' },
 ] as const;
 
 export default function AuthSidePanel() {

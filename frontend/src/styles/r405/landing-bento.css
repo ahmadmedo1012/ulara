@@ -1,0 +1,230 @@
+/* ════════════════════════════════════════════════════════════════════
+   r405 W3 — the bento rebalanced (Pillars.tsx · ember-landing).
+   OWNED BY the component; imported from it, never from main.tsx.
+   Scoped under .w2-pillars.r5-pillars — the r404 tile/spotlight
+   sheet stays untouched below this one.
+
+   The r404 9-slot bento read as «three cramped cards + an orphaned
+   half-band of demo leftovers». The r405 composition is ONE idea:
+   three equal cards, one per audience, each carrying its own live
+   demo (ring + lecture rail · day schedule · faculty stats), closed
+   by a full-width type strip that carries the band's disclosure.
+   ════════════════════════════════════════════════════════════════════ */
+
+.w2-pillars.r5-pillars .r5-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--w-s4);
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(var(--w-s4), 5vw, var(--w-s8));
+}
+
+/* the card: one column, a calm ladder — kicker, claim, body, demo,
+   link. r405: the decorative corner art is retired here — the live
+   demos ARE the visual content; two visual systems in one card read
+   as sloppiness, not richness. */
+.w2-pillars.r5-pillars .r5-card {
+  display: grid;
+  align-content: start;
+  gap: var(--w-s3);
+  block-size: 100%;
+  padding: var(--w-s6);
+  grid-template-rows: auto auto auto 1fr auto;
+}
+.w2-pillars.r5-pillars .r5-card-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--w-amber-text);
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+}
+/* the role shape: peach (student) / sky (campus) / lilac (admin) — the
+   same language the story tabs speak, so a role keeps its color
+   across bands */
+.r5-card-role {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--w-shape-peach);
+}
+.r5-card-role[data-kind='1'] { background: var(--w-shape-sky); border-radius: 3px; }
+.r5-card-role[data-kind='2'] { background: var(--w-shape-lilac); border-radius: 3px; }
+.w2-pillars.r5-pillars .r5-card-claim {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: clamp(21px, 1.8vw, 28px);
+  line-height: 1.4;
+  color: var(--w-ink);
+  text-wrap: balance;
+}
+.w2-pillars.r5-pillars .r5-card-body {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--w2-ink-2, var(--w-ink));
+  text-wrap: pretty;
+}
+.w2-pillars.r5-pillars .r5-card-link {
+  justify-self: start;
+  margin-block-start: var(--w-s2);
+}
+/* r405: the retired art override — keep the sheet honest */
+.w2-pillars.r5-pillars .r4-tile-art { display: none; }
+
+/* ── the live demo panels (fixture-fed, aria-hidden, flagged) ─────── */
+.r5-demo {
+  position: relative;
+  display: grid;
+  gap: var(--w-s3);
+  align-self: end;
+  margin-block-start: var(--w-s2);
+  padding: var(--w-s4);
+  border: 1px dashed var(--w-line);
+  border-radius: var(--w-r-md);
+  /* the warm ground tone: in light mode a near-white panel on a white
+     card had no edge to read — the beige ground makes the demo read
+     as «a screen inside the card» at a glance */
+  background: var(--w2-ground-2, var(--w-amber-soft));
+}
+.r5-demo-flag {
+  position: absolute;
+  inset-block-start: -9px;
+  inset-inline-start: var(--w-s3);
+  padding: 1px var(--w-s2);
+  border-radius: var(--w-r-pill);
+  background: var(--w2-ground-2, var(--w-amber-soft));
+  color: var(--w2-ink-2, var(--w-ink));
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+/* demo 1 · the mastery rail: ring beside the lecture stations */
+.r5-demo-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 76px;
+}
+.r5-demo-ring-svg { inline-size: 76px; block-size: 76px; }
+.r5-demo-ring-track { fill: none; stroke: var(--w-amber-soft); stroke-width: 7; }
+.r5-demo-ring-val { fill: none; stroke: var(--w-amber); stroke-width: 7; stroke-linecap: round; }
+.r5-demo-ring b {
+  position: absolute;
+  font-family: var(--font-sans, inherit);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9375rem;
+  color: var(--w-ink);
+}
+.r5-demo-lects {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.r5-demo-lects li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--w2-ink-2, var(--w-ink));
+}
+.r5-demo-lects li i {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--w-line);
+  translate: 0 -1px;
+}
+.r5-demo-lects li[data-done] i { background: var(--w-ok); border-color: var(--w-ok); }
+.r5-demo-lects li[data-current] { color: var(--w-ink); font-weight: 700; }
+.r5-demo-lects li[data-current] i { border-color: var(--w-amber); }
+.r5-demo-lects li em { margin-inline-start: auto; font-style: normal; font-size: 0.75rem; color: var(--w2-ink-3, var(--w-ink)); white-space: nowrap; }
+
+/* demo 2 · the day: schedule rows + the next assignment */
+.r5-demo-rows { display: grid; gap: var(--w-s2); }
+.r5-demo-row { display: flex; align-items: center; gap: 10px; }
+.r5-demo-row i {
+  flex: none;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--w-ok);
+}
+.r5-demo-row i[data-next] { background: var(--w-shape-sky); }
+.r5-demo-row i[data-todo] { background: var(--w-amber); box-shadow: 0 0 0 3px var(--w-amber-soft); }
+.r5-demo-row b { display: block; font-size: 0.8125rem; color: var(--w-ink); }
+.r5-demo-row span { display: block; font-size: 0.75rem; color: var(--w2-ink-3, var(--w-ink)); }
+
+/* demo 3 · the faculty block: three stats + the term bars */
+.r5-demo-nums {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--w-s2);
+  text-align: center;
+}
+.r5-demo-nums span { display: grid; gap: 2px; font-size: 0.75rem; color: var(--w2-ink-3, var(--w-ink)); }
+.r5-demo-nums b {
+  font-family: var(--font-sans, inherit);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  color: var(--w-ink);
+}
+.r5-demo-bars { display: grid; gap: 8px; }
+.r5-demo-bars i {
+  display: block;
+  block-size: 10px;
+  border-radius: var(--w-r-pill);
+  background: var(--w-shape-sky);
+}
+.r5-demo-bars i[data-tone='ok'] { background: var(--w-ok); }
+
+/* the demo grid inside a card: side-by-side on wide cards, stacked
+   under 1200 where the columns shrink */
+.r5-demo:not(.r5-demo--stats) {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+/* ── the closing type strip: the band's sign-off — the monumental
+   wordmark and the Arabic-first statement on one hairline ─────── */
+.r5-type-strip {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--w-s3) var(--w-s6);
+  max-inline-size: 1200px;
+  margin: var(--w-s7) auto 0;
+  padding-block: var(--w-s6) calc(var(--w-s6) + 2px);
+  padding-inline: clamp(var(--w-s4), 5vw, var(--w-s8));
+  border-block-start: 1px solid var(--w-line);
+}
+.r5-type-word {
+  font-family: var(--font-monumental, var(--font-display, inherit));
+  font-size: clamp(48px, 5vw, 68px);
+  line-height: 1.05;
+  color: var(--w-ink);
+}
+.r5-type-word i { color: var(--w-amber); font-style: normal; }
+.r5-type-cap {
+  color: var(--w2-ink-2, var(--w-ink));
+  font-size: 0.9375rem;
+}
+
+/* ── responsive ──────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .w2-pillars.r5-pillars .r5-pillars-grid { grid-template-columns: 1fr; }
+  .r5-demo:not(.r5-demo--stats) { grid-template-columns: auto 1fr; }
+}
+@media (max-width: 560px) {
+  .r5-demo { padding: var(--w-s4) var(--w-s3); }
+  .r5-demo-lects { gap: 10px; }
+  .r5-demo:not(.r5-demo--stats) { grid-template-columns: 1fr; justify-items: start; }
+  .r5-demo-ring { justify-self: center; }
+  .r5-type-strip { flex-direction: column; align-items: center; gap: var(--w-s2); }
+}

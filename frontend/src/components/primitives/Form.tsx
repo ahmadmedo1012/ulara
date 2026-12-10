@@ -79,7 +79,7 @@ export type ButtonVariant =
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & DisabledReasonProps & {
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** Show in-button spinner; disables click; sets aria-busy. */
@@ -119,6 +119,22 @@ const SIZE_CLASS: Partial<Record<ButtonSize, string>> = {
   lg: 'lg',
 };
 
+/* r405 W2 — stable per-instance id for the sr-only reason node. */
+function useBtnReasonId(): string {
+  return `btn-reason-${useId()}`.replace(/:/g, '');
+}
+
+/* r405 W2 — the disabled-with-reason law: a disabled control must say
+   WHY (mission Part 4). One prop, zero visual change when absent:
+   `reason` renders as the native title tooltip + an sr-only hint span
+   (aria-describedby wiring), so hover users and SR users both get the
+   explanation. Consumers stay free to hand-write title= for other
+   purposes; `reason` only fires when the button is actually disabled. */
+type DisabledReasonProps = {
+  /** Why this button is disabled right now (shown on hover + SR). */
+  reason?: string;
+};
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
     variant = 'default',
@@ -128,11 +144,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     leadingIcon,
     labelMotion = true,
     iconRight,
+    reason,
+    title: titleProp,
     children,
     className,
     type = 'button',
     'aria-busy': ariaBusyProp,
-    ...rest
+    ...restWithoutTitle
   },
   ref,
 ) {
@@ -159,6 +177,16 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   // width behavior.
   const isBusy = loading || ariaBusyProp === true || ariaBusyProp === 'true';
   const isDisabled = disabled === true || loading === true;
+  /* r405 W2: the reason fires ONLY on a genuinely-disabled button
+     (never during loading — the spinner is its own explanation) and
+     only when the consumer passed one. title= rides the native
+     tooltip; the sr-only span rides aria-describedby so the reason
+     reaches screen readers without a visual reflow. */
+  /* hooks stay unconditional (rules of hooks): the id is minted once
+     and used only when showReason flips it on. */
+  const btnReasonId = useBtnReasonId();
+  const showReason = Boolean(reason && isDisabled && !loading);
+  const reasonId = showReason ? btnReasonId : null;
 
   return (
     <button
@@ -168,11 +196,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={isDisabled}
       aria-disabled={isDisabled || undefined}
       aria-busy={isBusy || undefined}
+      aria-describedby={showReason ? reasonId! : undefined}
       data-loading={loading || undefined}
       data-motion-label={rollLabel || undefined}
       data-motion-icon={iconRight != null || undefined}
-      {...rest}
+      {...restWithoutTitle}
+      title={showReason ? titleProp ?? reason! : titleProp}
     >
+      {showReason && (
+        <span id={reasonId!} className="sr-only">
+          {reason}
+        </span>
+      )}
       {loading ? (
         <>
           <span className="spinner" aria-hidden="true" />

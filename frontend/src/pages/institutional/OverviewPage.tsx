@@ -101,7 +101,7 @@ export function InstitutionOverviewPage() {
         title="نظرة عامة على المؤسسة"
         icon={School}
         eyebrow="مساحة العمل المؤسسية"
-        description="الهوية القانونية والتشغيلية لمؤسستك — منفصلة عن هوية منصّة أُلارا التعريفية."
+        description="الهوية القانونية والتشغيلية لمؤسستك. منفصلة عن هوية منصّة أُلارا التعريفية."
         meta={inst ? <EnumChip value={inst.status} labels={INSTITUTION_STATUS_LABELS} /> : null}
       />
 
@@ -149,7 +149,7 @@ export function InstitutionOverviewPage() {
               index="01"
               caption="LEGAL IDENTITY"
               title="الهوية القانونية"
-              description="التصنيف القانوني للمؤسسة كما تعيده الخدمة — لا تُخترع أي قيم في الواجهة."
+              description="التصنيف القانوني للمؤسسة كما تعيده الخدمة. لا تُخترع أي قيم في الواجهة."
               actions={canClassify ? (
                 <button type="button" className="btn primary sm" onClick={openEdit}>
                   تعديل التصنيف
@@ -182,7 +182,7 @@ export function InstitutionOverviewPage() {
               index="02"
               caption="LICENSES"
               title="التراخيص وأذون المزاولة"
-              description="أحدث سجلات الترخيص لدى الجهات المانحة — التفاصيل الكاملة في قسم التراخيص والتفتيش."
+              description="أحدث سجلات الترخيص لدى الجهات المانحة. التفاصيل الكاملة في قسم التراخيص والتفتيش."
               actions={<Link className="btn ghost sm" to={ROUTES.institutionLicenses}>عرض الكل</Link>}
             >
               <InstStates

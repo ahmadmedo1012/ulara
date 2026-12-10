@@ -204,7 +204,7 @@ describe('OwnerGovernancePage — growth window from weeklyGrowth.length (6A10-8
     expect(await screen.findByText('نموّ المستخدمين (آخر 8 أسابيع)')).toBeInTheDocument();
     // …and so does the chart's accessible name.
     expect(
-      screen.getByRole('img', { name: 'مخطط خطّي لنموّ المستخدمين — مستخدمون جدد أسبوعياً على مدى آخر 8 أسابيع' }),
+      screen.getByRole('img', { name: 'مخطط خطّي لنموّ المستخدمين. مستخدمون جدد أسبوعياً على مدى آخر 8 أسابيع' }),
     ).toBeInTheDocument();
   });
 
@@ -221,7 +221,7 @@ describe('OwnerGovernancePage — growth window from weeklyGrowth.length (6A10-8
     expect(screen.getByText('نموّ المستخدمين', { exact: true })).toBeInTheDocument();
     expect(screen.queryByText(/نموّ المستخدمين \(/)).toBeNull();
     // The accessible name stays windowless too.
-    const chart = screen.getByRole('img', { name: 'مخطط خطّي لنموّ المستخدمين — مستخدمون جدد أسبوعياً' });
+    const chart = screen.getByRole('img', { name: 'مخطط خطّي لنموّ المستخدمين. مستخدمون جدد أسبوعياً' });
     expect(chart.getAttribute('aria-label')).not.toMatch(/آخر|أسابيع/);
   });
 });
@@ -305,7 +305,7 @@ describe('OwnerDashboardPage — error-as-critical strip (6A10-2)', () => {
     expect(row).not.toBeNull();
     expect(row).toHaveClass('pf-today-link');
     expect(row!.closest('.pf-today-item')!.querySelector('.pf-today-urgency')).toHaveClass('now');
-    expect(screen.getByText(/تنبيه مفتوح واحد — منها تنبيه حرج واحد/)).toBeInTheDocument();
+    expect(screen.getByText(/تنبيه مفتوح واحد. منها تنبيه حرج واحد/)).toBeInTheDocument();
   });
 });
 

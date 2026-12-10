@@ -24,7 +24,11 @@ import '../../styles/student/ds-courses.css';
  * re-seat + the masthead re-seat via the .r319s-page wrapper). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
+/* r405 W2 — the catalogue's own harmonics (the searching register). */
+import '../../styles/r405/student-courses.css';
 
+/* r405 — the family's header CTA touch floor (pointer-independent). */
+import '../../styles/r405/student-touchfloor.css';
 /**
  * r180-F4 — «دليل المقررات»: the student-facing catalogue of their
  * CURRENT institution (GET /courses?institutionSlug=…, q + pagination).
@@ -176,8 +180,8 @@ export default function CatalogPage() {
         eyebrow="مرجع للقراءة فقط"
         description={
           institutionName
-            ? `فهرس مقرّرات ${institutionName} — للبحث والاطّلاع على الخطة الدراسية.`
-            : 'فهرس مقرّرات مؤسستك — للبحث والاطّلاع على الخطة الدراسية.'
+            ? `فهرس مقرّرات ${institutionName}، للبحث والاطّلاع على الخطة الدراسية.`
+            : 'فهرس مقرّرات مؤسستك، للبحث والاطّلاع على الخطة الدراسية.'
         }
         actions={
           <Link to="/student/courses" className="btn accent sm">
@@ -257,14 +261,17 @@ export default function CatalogPage() {
           <EmptyCell
             label={searching ? 'لا توجد مقرّرات تطابق البحث' : 'لا توجد مقرّرات بعد'}
             note={searching
-              ? `لم نجد مقرّراً يطابق «${debouncedQ}» — جرّب كلمات أخرى.`
-              : 'لم تُضف مقرّرات إلى دليل مؤسستك حتى الآن — ستظهر هنا فور إضافتها من المسجل العام.'}
+              ? `لم نجد مقرّراً يطابق «${debouncedQ}». جرّب كلمات أخرى.`
+              : 'لم تُضف مقرّرات إلى دليل مؤسستك حتى الآن. ستظهر هنا فور إضافتها من المسجل العام.'}
           />
         ) : (
           <>
-            {searching && (
-              <p className="courses-summary">
+            {searching && meta && (
+              <p className="courses-summary catalog-search-summary">
                 نتائج البحث عن «<bdi>{debouncedQ}</bdi>»
+                <span className="sg-flag" data-tone="signal">
+                  {countAr(meta.total, COURSE_UNIT)}
+                </span>
               </p>
             )}
             <div className="grid-3 courses-grid">

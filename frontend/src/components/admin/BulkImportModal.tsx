@@ -107,7 +107,7 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
       setPreview(payload);
       setStage('preview');
     } catch (err) {
-      setError(apiErrorMessage(err, 'تعذر تجهيز العرض المسبق — أعد المحاولة'));
+      setError(apiErrorMessage(err, 'تعذر تجهيز العرض المسبق. أعد المحاولة'));
     } finally {
       setBusy(false);
     }
@@ -122,7 +122,7 @@ export function BulkImportModal({ onClose }: { onClose: () => void }) {
       setStage('done');
       toast.success(`تم إنشاء ${payload.created} حساب طالب`);
     } catch (err) {
-      setError(apiErrorMessage(err, 'تعذر إتمام الاستيراد — راجع العرض المسبق وأعد المحاولة'));
+      setError(apiErrorMessage(err, 'تعذر إتمام الاستيراد. راجع العرض المسبق وأعد المحاولة'));
     } finally {
       setBusy(false);
     }

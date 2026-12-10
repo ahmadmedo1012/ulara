@@ -196,7 +196,7 @@ export function BottomNav() {
         type="button"
         className="bottom-nav-item"
         onClick={openSidebar}
-        aria-label="المزيد — فتح القائمة الكاملة"
+        aria-label="المزيد: فتح القائمة الكاملة"
       >
         <span className="bottom-nav-icon">
           <Icon icon={MoreHorizontal} size={20} />

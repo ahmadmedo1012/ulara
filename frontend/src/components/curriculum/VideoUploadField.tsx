@@ -69,7 +69,7 @@ export function VideoUploadField({
       onChange(url);
     } catch (err) {
       if ((err as DOMException)?.name !== 'AbortError') {
-        setError(err instanceof Error ? err.message : 'تعذر الرفع — أعد المحاولة');
+        setError(err instanceof Error ? err.message : 'تعذر الرفع. أعد المحاولة');
       }
     } finally {
       setBusy(false);
@@ -133,7 +133,7 @@ export function VideoUploadField({
           {!busy && !done && (
             <button type="button" className="vid-up-pick" onClick={() => inputRef.current?.click()}>
               <FileVideo size={18} aria-hidden="true" />
-              <span>{fileName ?? 'اختر ملف فيديو (mp4 أو webm — حتى 4 جيجابايت)'}</span>
+              <span>{fileName ?? 'اختر ملف فيديو (mp4 أو webm، حتى 4 جيجابايت)'}</span>
             </button>
           )}
           {busy && (

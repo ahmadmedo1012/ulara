@@ -296,7 +296,7 @@ export default function StudentCoursesPage() {
         )}
         {!isError && !data?.length && !isPending && (
           <div className="sg-pad-in">
-            <EmptyState illustration="empty-courses" icon={BookOpen} title="لم تسجّل في أي مقرّر بعد" description="تواصل مع المسجل العام لإكمال تسجيل مقرّرات الفصل — ستظهر هنا فور اعتمادها." />
+            <EmptyState illustration="empty-courses" icon={BookOpen} title="لم تسجّل في أي مقرّر بعد" description="تواصل مع المسجل العام لإكمال تسجيل مقرّرات الفصل. ستظهر هنا فور اعتمادها." />
           </div>
         )}
         {!isError && ((data?.length ?? 0) > 0 || isPending) && (
@@ -522,7 +522,7 @@ export function SubmitAssignmentModal({
           >
             <div className="flex items-center gap-2 font-semibold text-sm">
               <Icon icon={late ? AlertTriangle : CheckCircle2} size={16} />
-              {late ? 'تمّ التسليم — بعد الموعد النهائي' : 'تمّ التسليم بنجاح'}
+              {late ? 'تمّ التسليم · بعد الموعد النهائي' : 'تمّ التسليم بنجاح'}
             </div>
             <p className="text-xs" style={{ color: 'var(--text-muted)', lineHeight: 'var(--lh-base)' }}>
               {late
@@ -565,7 +565,7 @@ export function SubmitAssignmentModal({
             <FormField
               label="رابط ملف (اختياري)"
               id="submit-file"
-              hint="رابط خارجي اختياري يبدأ بـ https:// إن توفّر لديك (مثل ملف على Drive) — إجابتك النصيّة وحدها تكفي للتسليم."
+              hint="رابط خارجي اختياري يبدأ بـ https:// إن توفّر لديك (مثل ملف على Drive). إجابتك النصيّة وحدها تكفي للتسليم."
             >
               <input
                 type="text"
@@ -582,7 +582,7 @@ export function SubmitAssignmentModal({
 
             {submit.isError && (
               <p role="alert" className="text-xs" style={{ color: 'var(--danger-ink)', marginTop: 'var(--sp-2)' }}>
-                {apiErrorMessage(submit.error, 'تعذَّر تسليم الواجب — تحقّق من اتصالك وحاول مرة أخرى.')}
+                {apiErrorMessage(submit.error, 'تعذَّر تسليم الواجب. تحقّق من اتصالك وحاول مرة أخرى.')}
               </p>
             )}
           </>

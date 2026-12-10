@@ -75,7 +75,7 @@ export default function ProductWindows() {
       <div className="w2-section-head" data-w2-reveal>
         <h2 className="w2-section-title" id="w2-windows-title">أُلارا من الداخل</h2>
         <p className="w2-section-lede">
-          كيف تبدو المنصّة في يومٍ دراسي عادي؟ خمس شاشات حقيقية من بيئة العرض — انقر بينها.
+          كيف تبدو المنصّة في يوم دراسي عادي؟ خمس شاشات حقيقية من بيئة العرض، بدّل بينها.
         </p>
       </div>
 
@@ -258,7 +258,7 @@ function ExamView() {
           </div>
         ))}
       </div>
-      <p className="w2-scr-note">عرض توضيحي لبيئة الاختبار المؤقّت — لا يُحتسب ضمن أي نتيجة.</p>
+      <p className="w2-scr-note">عرض توضيحي لبيئة الاختبار المؤقّت، لا يُحتسب ضمن أي نتيجة.</p>
     </div>
   );
 }
@@ -332,7 +332,7 @@ function AdminView() {
         <span className="w2-toast-dot" />
         <span>نُشرت درجة «{PREVIEW_EXAM.title}» للشعبة</span>
       </div>
-      <p className="w2-scr-note">مؤشرات بيئة العرض — أرقام تجريبية لغرض الاستعراض.</p>
+      <p className="w2-scr-note">مؤشرات بيئة العرض: أرقام تجريبية لغرض الاستعراض.</p>
     </div>
   );
 }

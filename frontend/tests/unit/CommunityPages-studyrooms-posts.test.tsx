@@ -152,7 +152,7 @@ describe('CommunityPage — «غرف الدراسة» tab', () => {
     expect(screen.getByText('4 أعضاء')).toBeInTheDocument();
 
     // r2 — the viewer's own room and a member → «مغادرة» + «غرفتك».
-    expect(screen.getByRole('button', { name: 'مغادرة غرفة الخوارزميات — أنت مالكها' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'مغادرة غرفة الخوارزميات: أنت مالكها' })).toBeInTheDocument();
     expect(screen.getByText('غرفتك')).toBeInTheDocument();
   });
 
@@ -170,7 +170,7 @@ describe('CommunityPage — «غرف الدراسة» tab', () => {
     fireEvent.click(screen.getByRole('tab', { name: /غرف الدراسة/ }));
     fireEvent.click(screen.getByRole('button', { name: 'انضمام إلى مجموعة مراجعة الشبكات' }));
     expect(h.join.mutate).toHaveBeenCalledWith({ roomId: 'r1', name: 'مجموعة مراجعة الشبكات' });
-    fireEvent.click(screen.getByRole('button', { name: 'مغادرة غرفة الخوارزميات — أنت مالكها' }));
+    fireEvent.click(screen.getByRole('button', { name: 'مغادرة غرفة الخوارزميات: أنت مالكها' }));
     expect(h.leave.mutate).toHaveBeenCalledWith({ roomId: 'r2', name: 'غرفة الخوارزميات' });
   });
 

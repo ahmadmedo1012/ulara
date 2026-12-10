@@ -41,7 +41,8 @@ describe('r371 — install and offline surfaces speak the r369 canon', () => {
     expect(offline).toContain(`--bg: ${NIGHT}`);
     expect(offline).toContain('--amber: #B8680A'); // r401 world re-key: the amber-deep glyph register
     // honest retry action, still a real link
-    expect(offline).toContain('<a href="">أعد المحاولة</a>');
+    /* r405 merge pin: real reload <button> (public lane click law), was dead <a href=""> */
+    expect(offline).toContain('<button type="button" onclick="location.reload()">أعد المحاولة</button>');
     // notch-safe: the card pads by the device insets it can see
     expect(offline).toContain('env(safe-area-inset-top)');
     expect(offline).toContain('viewport-fit=cover');

@@ -497,12 +497,18 @@ export function VideoPlayerChrome({
       {/* The host page's <video> — untouched, handlers and all. */}
       {children}
 
-      {/* Click surface: toggle play; double-click fullscreen. */}
-      <div
+      {/* Click surface: toggle play; double-click fullscreen.
+          r405 W3 — a real <button> (the click law: never a clickable
+          div), labeled with the toggle state; tabIndex −1 keeps the
+          keyboard contract where it already lives (Space/K on the
+          chrome container — the host's onHostKeyDown). */}
+      <button
+        type="button"
         className="vpc-surface"
         onClick={onSurfaceClick}
         onDoubleClick={toggleFullscreen}
-        aria-hidden
+        aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}
+        tabIndex={-1}
       />
 
       {/* Poster gate — before the first play (the video's own poster

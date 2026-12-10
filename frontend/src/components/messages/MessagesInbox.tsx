@@ -87,7 +87,7 @@ export function validateMessageDraft(
   const trimmed = body.trim();
   if (trimmed.length < 1) errors.body = 'نص الرسالة مطلوب.';
   else if (trimmed.length > MESSAGE_MAX_CHARS) {
-    errors.body = `الرسالة طويلة — الحد الأقصى ${MESSAGE_MAX_CHARS} حرف.`;
+    errors.body = `الرسالة طويلة. الحد الأقصى ${MESSAGE_MAX_CHARS} حرف.`;
   }
   return errors;
 }
@@ -100,8 +100,8 @@ export function validateMessageDraft(
  * for the unit suite. */
 export function sendErrorMessage(error: unknown): string {
   const status = (error as { response?: { status?: number } })?.response?.status;
-  if (status === 429) return 'طلبات إرسال كثيرة — انتظر قليلاً ثم أعد المحاولة.';
-  return apiErrorMessage(error, 'تعذَّر إرسال الرسالة — تحقّق من اتصالك ثم أعد المحاولة.');
+  if (status === 429) return 'طلبات إرسال كثيرة. انتظر قليلاً ثم أعد المحاولة.';
+  return apiErrorMessage(error, 'تعذَّر إرسال الرسالة. تحقّق من اتصالك ثم أعد المحاولة.');
 }
 
 /** The inbox-side recipient pool: every OTHER party on the loaded rows

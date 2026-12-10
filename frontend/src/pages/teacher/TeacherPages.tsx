@@ -563,7 +563,7 @@ export function AttendancePage() {
                * midnight and would echo the previous day west of
                * Greenwich; the teacher picked a calendar DAY. */
               ? <>المحدَّد: {formatDateWithYearAr(`${date}T12:00:00`)}</>
-              : 'اختر التاريخ من تقويم الحقل — ترتيب الصيغة داخل الحقل يتبع إعدادات المتصفح.'}
+              : 'اختر التاريخ من تقويم الحقل. ترتيب الصيغة داخل الحقل يتبع إعدادات المتصفح.'}
           >
             <input
               type="date"
@@ -1037,12 +1037,12 @@ function SemesterGradeEntry({
       return;
     }
     if (dirtyRows.length === 0) {
-      setFormError('أدخل درجة واحدة على الأقل — الصفوف الفارغة لا تُرسَل ولا تمسّ الدرجات المسجَّلة.');
+      setFormError('أدخل درجة واحدة على الأقل. الصفوف الفارغة لا تُرسَل ولا تمسّ الدرجات المسجَّلة.');
       return;
     }
     if (dirtyRows.length > 200) {
       // gradesUpsertSchema caps the array at 200 — the roster can exceed it.
-      setFormError('الحدّ الأقصى 200 درجة في الحفظة الواحدة — احفظ على دفعات.');
+      setFormError('الحدّ الأقصى 200 درجة في الحفظة الواحدة. احفظ على دفعات.');
       return;
     }
     /* Per-row validation mirrors GradeSubmissionModal's copy: a valid
@@ -1271,7 +1271,7 @@ function SemesterGradeEntry({
           <div className="form-feedback fail" role="alert" style={{ marginBlockStart: 'var(--sp-3)' }}>
             <Icon icon={AlertTriangle} size={16} />
             <span className="flex-1">
-              {apiErrorMessage(upsert.error, 'تعذَّر حفظ الدرجات — حاول مرة أخرى.')}
+              {apiErrorMessage(upsert.error, 'تعذَّر حفظ الدرجات. حاول مرة أخرى.')}
             </span>
           </div>
         )}
@@ -1461,7 +1461,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
             </Pill>
           </div>
 
-          <FormField label="المقرّر" error={list.length === 0 ? 'لا توجد مقرّرات مرتبطة بحسابك — تواصل مع المسجل العام.' : undefined}>
+          <FormField label="المقرّر" error={list.length === 0 ? 'لا توجد مقرّرات مرتبطة بحسابك. تواصل مع المسجل العام.' : undefined}>
             <select
               className="input"
               value={effectiveOfferingId}
@@ -1485,7 +1485,7 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
               className="input"
               value={name}
               onChange={(e) => { setName(e.target.value); setNameAuto(false); }}
-              placeholder='مثال: محاضرة الأسبوع الثالث — الشرائح'
+              placeholder='مثال: محاضرة الأسبوع الثالث. الشرائح'
               maxLength={200}
               disabled={pending}
             />
@@ -1604,8 +1604,8 @@ function MaterialFormModal({ onClose }: { onClose: () => void }) {
                     generic fallback; the link mode keeps
                     apiErrorMessage. */}
                 {mode === 'file'
-                  ? pdfUploadErrorMessage(uploadMaterial.error, 'تعذّرت إضافة المادة — حاول مرة أخرى.')
-                  : apiErrorMessage(create.error, 'تعذّرت إضافة المادة — حاول مرة أخرى.')}
+                  ? pdfUploadErrorMessage(uploadMaterial.error, 'تعذّرت إضافة المادة. حاول مرة أخرى.')
+                  : apiErrorMessage(create.error, 'تعذّرت إضافة المادة. حاول مرة أخرى.')}
               </span>
               <button
                 type="button"
@@ -2097,7 +2097,7 @@ export function PerformancePage() {
               the [01] GRADE DISTRIBUTION frame; the band ledger lines
               (label + range · tabular share · the quiet bar) stay. */}
           <SheetSection
-            title={offering ? `توزيع الدرجات — ${offering.course.name}` : 'توزيع الدرجات'}
+            title={offering ? `توزيع الدرجات: ${offering.course.name}` : 'توزيع الدرجات'}
           >
             {students.length === 0 ? (
               /* r351 A2 (Q3): empty-state prose retired — the title speaks. */
@@ -2250,7 +2250,7 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
       <div className="hr-scope">
       <form onSubmit={(e) => { e.preventDefault(); void onSubmit(); }} noValidate>
         <div className="modal-body">
-          <FormField label="المقرّر" error={list.length === 0 ? 'لا توجد مقرّرات مرتبطة بحسابك — تواصل مع المسجل العام.' : undefined}>
+          <FormField label="المقرّر" error={list.length === 0 ? 'لا توجد مقرّرات مرتبطة بحسابك. تواصل مع المسجل العام.' : undefined}>
             <select
               className="input"
               value={effectiveOfferingId}
@@ -2274,7 +2274,7 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
               className="input"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="مثال: واجب الأسبوع الأول — مقدمة في الموضوع"
+              placeholder="مثال: واجب الأسبوع الأول. مقدمة في الموضوع"
               maxLength={200}
               disabled={create.isPending}
             />
@@ -2306,7 +2306,7 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
             error={validationError && !dueAt ? validationError : undefined}
             hint={dueAt
               ? `المحدَّد: ${formatDateTimeAr(dueAt)}`
-              : 'اختر من تقويم الحقل — ترتيب الصيغة داخله يتبع إعدادات المتصفح.'}
+              : 'اختر من تقويم الحقل. ترتيب الصيغة داخله يتبع إعدادات المتصفح.'}
           >
             <input
               type="datetime-local"
@@ -2344,7 +2344,7 @@ function AssignmentFormModal({ onClose }: { onClose: () => void }) {
 
           {create.isError && (
             <p role="alert" className="text-xs text-red" style={{ marginBlockStart: 'var(--sp-2)' }}>
-              {apiErrorMessage(create.error, 'تعذّر إنشاء الواجب — حاول مرة أخرى.')}
+              {apiErrorMessage(create.error, 'تعذّر إنشاء الواجب. حاول مرة أخرى.')}
             </p>
           )}
         </div>
@@ -2782,7 +2782,7 @@ function NeedsReviewCard({
                 </span>
               </div>
               <DataSheet
-                caption={`تسليمات بانتظار التقييم — ${g.assignmentTitle}`}
+                caption={`تسليمات بانتظار التقييم: ${g.assignmentTitle}`}
                 columns={columns}
                 rows={g.rows}
                 rowTone={(p) => (p.late ? 'warning' : undefined)}
@@ -2989,7 +2989,7 @@ function GradeSubmissionModal({
 
               {grade.isError && (
                 <p role="alert" className="text-xs text-red" style={{ marginBlockStart: 'var(--sp-2)' }}>
-                  {apiErrorMessage(grade.error, 'تعذَّر حفظ الدرجة — حاول مرة أخرى.')}
+                  {apiErrorMessage(grade.error, 'تعذَّر حفظ الدرجة. حاول مرة أخرى.')}
                 </p>
               )}
             </>
@@ -3084,7 +3084,7 @@ function TeacherMessageCompose({
         options: roster.map((s) => ({ id: s.studentId, name: s.name, detail: s.universityId })),
       }] : undefined}
       statusOptions={statusOptions}
-      noRecipientsHint="لا يوجد مستلمون متاحون بعد — اختر مقرّراً لطلابه."
+      noRecipientsHint="لا يوجد مستلمون متاحون بعد. اختر مقرّراً لطلابه."
       extraDirty={preset ? false : offeringId !== ''}
       extraFields={offerings.length > 0 && !preset ? ({ sendPending }) => (
         <FormField

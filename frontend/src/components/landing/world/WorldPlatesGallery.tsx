@@ -36,7 +36,7 @@ export default function WorldPlatesGallery() {
       <header className="w2-gallery-head">
         <h1 className="w2-gallery-title">ألواح النظام العالمي</h1>
         <p className="w2-gallery-lede">
-          معرض حيّ لعناصر الهوية: الألوان، الأزرار اللمسية، الأشكال الأصلية، ومشاهد الحالات الستّة عشر —
+          معرض حيّ لعناصر الهوية: الألوان، الأزرار اللمسية، الأشكال الأصلية، ومشاهد الحالات الستّة عشر،
           كلها مرسومة من مكوّنات المنصّة نفسها.
         </p>
       </header>
@@ -81,14 +81,14 @@ export default function WorldPlatesGallery() {
         <h2>الأنماط الحية</h2>
         <p className="w2-gallery-note">
           الأنماط تجري وتتنفّس بقواعد ثابتة: طبقة واحدة متحركة لكل عيّنة، حلقات في نطاق 9–26 ثانية،
-          وتوقّف كامل خارج الشاشة أو عند تقليل الحركة. المؤشر يحرّك حقل النقاط عبر متغيّر CSS واحد —
+          وتوقّف كامل خارج الشاشة أو عند تقليل الحركة. المؤشر يحرّك حقل النقاط عبر متغيّر CSS واحد،
           بلا أي JavaScript لكل نقطة.
         </p>
         <div className="w2-lp-grid">
           <figure className="w2-lp">
             <div className="w2-lp-dotfield" ref={dotField} aria-hidden="true" />
             <figcaption>
-              حقل نقاط يتفاعل مع المؤشر — قناع واحد
+              حقل نقاط يتفاعل مع المؤشر بقناع واحد
               <code dir="ltr"> mask-image: radial-gradient(at var(--mx) var(--my))</code>
             </figcaption>
           </figure>
@@ -98,7 +98,7 @@ export default function WorldPlatesGallery() {
               <span className="w2-lp-arc" data-life="breathe"><ArtArc size={72} /></span>
             </div>
             <figcaption>
-              فاصل ينساب — الشريط يسير بنقاطه وقوس يتنفّس
+              فاصل ينساب: الشريط يسير بنقاطه وقوس يتنفّس
               <code dir="ltr"> --life-ambient-drift (14s)</code>
             </figcaption>
           </figure>
@@ -108,7 +108,7 @@ export default function WorldPlatesGallery() {
               <div className="w2-lp-ground-b"><SeamArt flip /></div>
             </div>
             <figcaption>
-              أرض متصلة بلا فواصل — الزخرفة تعبر الحدّ بقاعدة واحدة
+              أرض متصلة بلا فواصل: الزخرفة تعبر الحدّ بقاعدة واحدة
               <code dir="ltr"> data-w2-reveal</code>
             </figcaption>
           </figure>
@@ -134,7 +134,7 @@ export default function WorldPlatesGallery() {
         <img
           className="w2-gallery-og"
           src="/og/ulara-og-world-1200x630.png"
-          alt="صورة مشاركة أُلارا — جامعتك كلّها في مسار واحد"
+          alt="صورة مشاركة أُلارا: جامعتك كلّها في مسار واحد"
           width={1200}
           height={630}
           loading="lazy"

@@ -71,7 +71,7 @@ export function classifyPdfLoadError(err: unknown): PdfLoadFailure {
     return {
       kind: 'not-found',
       message: 'الملف غير موجود',
-      hint: 'ربما حُذف البحث أو لم يعد ملفه متاحاً — عد إلى صفحة البحوث للتأكد من الرابط.',
+      hint: 'ربما حُذف البحث أو لم يعد ملفه متاحاً. عد إلى صفحة البحوث للتأكد من الرابط.',
       retryable: false,
     };
   }

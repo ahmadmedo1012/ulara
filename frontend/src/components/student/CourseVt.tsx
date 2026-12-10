@@ -32,6 +32,82 @@ export function courseVtName(offeringId: string): string {
   return `vt-course-${offeringId}`;
 }
 
+/* ── r405 W2 (ember-student) — the lecture twin ──────────────────────
+ * The SAME pairing grammar extended one level deeper: the course
+ * detail's curriculum row → the lecture player's h1 (and back — the
+ * pair is symmetric). Arming class `vt-lecture` (its own pacing CSS
+ * lives in styles/r405/student-courses.css); everything else (the
+ * plain-navigate fallbacks, the flushSync commit, the modified-click
+ * fallthrough) is the course helper's contract, reused verbatim. */
+
+/** The shared-element name for one lecture (unique per lecture id). */
+export function lectureVtName(lectureId: string): string {
+  return `vt-lecture-${lectureId}`;
+}
+
+/** useLectureVtTitle — the DESTINATION side of the lecture pair; tags
+ *  the player band's h1 (.lecture-meta-title) imperatively. */
+export function useLectureVtTitle(lectureId: string | undefined): RefObject<HTMLDivElement> {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = ref.current;
+    const title = root?.querySelector<HTMLElement>('.lecture-meta-title');
+    if (!title || !lectureId) return;
+    title.style.setProperty('view-transition-name', lectureVtName(lectureId));
+    return () => {
+      title.style.removeProperty('view-transition-name');
+    };
+  }, [lectureId]);
+  return ref;
+}
+
+/** Run `navigate(to)` inside the LECTURE view transition (the vt-course
+ *  twin — only the <html> arming class differs, so the pair's pacing
+ *  CSS can live beside the course's). */
+export function useLectureVtNavigate(): (to: string) => void {
+  const navigate = useNavigate();
+  return (to: string) => {
+    if (typeof document === 'undefined' || !supportsSharedTransitions() || reducedMotion()) {
+      navigate(to);
+      return;
+    }
+    const html = document.documentElement;
+    html.classList.add('vt-lecture');
+    const vt = document.startViewTransition(() => {
+      flushSync(() => navigate(to));
+    });
+    vt.finished
+      .catch(() => undefined)
+      .finally(() => html.classList.remove('vt-lecture'));
+  };
+}
+
+/** LectureVtLink — the curriculum row's title link, riding the lecture
+ *  shared-element transition on plain activation. */
+export function LectureVtLink({
+  to,
+  className,
+  title,
+  children,
+}: {
+  to: string;
+  className?: string;
+  title?: string;
+  children: ReactNode;
+}) {
+  const navigateWithVt = useLectureVtNavigate();
+  const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!isPlainActivation(e)) return;
+    e.preventDefault();
+    navigateWithVt(to);
+  };
+  return (
+    <Link to={to} className={className} title={title} onClick={onClick}>
+      {children}
+    </Link>
+  );
+}
+
 /**
  * useCourseVtTitle — the DESTINATION side of the pair. PageHeader's
  * `title` is a string contract (patterns ownership), so the hook tags

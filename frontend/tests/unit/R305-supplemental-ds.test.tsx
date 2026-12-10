@@ -329,7 +329,8 @@ describe('R305 achievements — the KPI strip wears the deep register around the
     expect(band).not.toBeNull();
     expect(band!.getAttribute('aria-label')).toBe('مؤشرات');
     const labels = Array.from(band!.querySelectorAll('.sg-kpi-label')).map((l) => l.textContent);
-    expect(labels).toEqual(['مجموع النقاط', 'الإنجازات المحقّقة', 'الشهادات']);
+    /* r405 glossary pass: XP reads «نقاط الإتقان» everywhere (was «النقاط») */
+    expect(labels).toEqual(['مجموع نقاط الإتقان', 'الإنجازات المحقّقة', 'الشهادات']);
     expect(band!.querySelectorAll('.sg-kpi-value')).toHaveLength(3);
     // The numerals are the REAL payload values (320 / 2 / 1).
     const values = Array.from(band!.querySelectorAll('.sg-kpi-value')).map((l) => l.textContent);

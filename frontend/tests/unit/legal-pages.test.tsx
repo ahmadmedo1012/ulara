@@ -193,7 +193,7 @@ describe('R320 §D — titles + per-page head metadata', () => {
 
     const { unmount } = renderPage(PrivacyPage);
     expect(desc.getAttribute('content')).toBe(
-      'ما تجمعه منصّة أُلارا من بيانات، ولماذا، وأين تُخزَّن، وحقوقك — مكتوبة من سلوك المنصّة الفعلي لا من قوالب.',
+      'ما تجمعه منصّة أُلارا من بيانات، ولماذا، وأين تُخزَّن، وحقوقك، مكتوبة من سلوك المنصّة الفعلي لا من قوالب.',
     );
     expect(canonical.getAttribute('href')).toBe('https://ulara.vercel.app/legal/privacy');
     expect(ogTitle.getAttribute('content')).toBe('سياسة الخصوصية');
@@ -305,7 +305,8 @@ describe('R320 §D — the real facts (every sentence from real code)', () => {
     expect(screen.getByRole('columnheader', { name: 'المفتاح' })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: 'الغرض' })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: 'الصنف' })).toBeTruthy();
-    expect(screen.getByRole('columnheader', { name: 'يُحذف عند الرفض؟' })).toBeTruthy();
+    /* r405 voice pass: question-heading retired → statement */
+    expect(screen.getByRole('columnheader', { name: 'الحذف عند الرفض' })).toBeTruthy();
   });
 
   it('STORAGE_LEDGER exports EXACTLY the 9 real keys, in the §2 inventory order', () => {

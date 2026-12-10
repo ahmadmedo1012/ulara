@@ -55,7 +55,7 @@ describe('EmptyState', () => {
     // now tells the user what to do next.
     render(<EmptyState title="empty" />);
     expect(
-      screen.getByText('تعال لاحقاً — أو حدّث الصفحة للتحقق من وجود محتوى جديد.'),
+      screen.getByText('تعال لاحقاً. أو حدّث الصفحة للتحقق من وجود محتوى جديد.'),
     ).toBeInTheDocument();
   });
 

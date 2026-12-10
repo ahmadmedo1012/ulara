@@ -195,12 +195,12 @@ export function InstitutionOrganizationPage() {
     {
       kind: 'select', name: 'type', label: 'نوع الوحدة', required: true,
       options: Object.entries(ORG_UNIT_TYPE_LABELS).map(([value, label]) => ({ value, label })),
-      hint: 'اعرض أنواع الوحدات المتاحة في هيكل مؤسستك — الخادم يتحقق من الملاءمة.',
+      hint: 'اعرض أنواع الوحدات المتاحة في هيكل مؤسستك. الخادم يتحقق من الملاءمة.',
     },
-    { kind: 'text', name: 'code', label: 'الرمز', maxLength: 40, hint: 'اختياري — يجب أن يكون فريدًا داخل المؤسسة.' },
+    { kind: 'text', name: 'code', label: 'الرمز', maxLength: 40, hint: 'اختياري. يجب أن يكون فريدًا داخل المؤسسة.' },
     {
       kind: 'select', name: 'parentId', label: 'الوحدة الأصل',
-      options: parentOptions, placeholder: '— بلا أصل (مستوى أعلى) —',
+      options: parentOptions, placeholder: '. بلا أصل (مستوى أعلى). ',
       hint: 'لا يمكن اختيار الوحدة نفسها أو أي وحدة تابعة لها (منع الحلقات).',
     },
     { kind: 'text', name: 'location', label: 'الموقع', maxLength: 120 },
@@ -289,7 +289,7 @@ export function InstitutionOrganizationPage() {
       <PageHeader icon={Network}
         title="الهيكل التنظيمي"
         eyebrow="مساحة العمل المؤسسية"
-        description="الهرم الفعلي لمؤسستك — كليات وأقسام علمية ومعاهد ومراكز بحثية وإدارات عامة ومكاتب وفروع ووحدات تدريب ومعامل وورش."
+        description="الهرم الفعلي لمؤسستك. كليات وأقسام علمية ومعاهد ومراكز بحثية وإدارات عامة ومكاتب وفروع ووحدات تدريب ومعامل وورش."
         meta={
           <span className="inst-actions">
             <div
@@ -385,7 +385,7 @@ export function InstitutionOrganizationPage() {
           error={treeQuery.error}
           isEmpty={tree.length === 0}
         >
-          <ul className="inst-tree" aria-label="شجرة الوحدات التنظيمية (قائمة متداخلة — زر الطي لكل وحدة لها فروع)">
+          <ul className="inst-tree" aria-label="شجرة الوحدات التنظيمية (قائمة متداخلة. زر الطي لكل وحدة لها فروع)">
             {tree.map((n) => (
               <TreeNode
                 key={n.id}

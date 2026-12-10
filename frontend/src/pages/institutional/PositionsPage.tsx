@@ -100,7 +100,7 @@ export function InstitutionPositionsPage() {
     { kind: 'date', name: 'decisionDate', label: 'تاريخ القرار' },
     { kind: 'date', name: 'startDate', label: 'تاريخ بدء المباشرة', required: true },
     { kind: 'date', name: 'endDate', label: 'تاريخ الانتهاء (اختياري)' },
-    { kind: 'number', name: 'termMonths', label: 'مدة النيابة (بالأشهر)', min: 1, max: 96, hint: 'اختياري — للمناصب ذات المدة القانونية.' },
+    { kind: 'number', name: 'termMonths', label: 'مدة النيابة (بالأشهر)', min: 1, max: 96, hint: 'اختياري. للمناصب ذات المدة القانونية.' },
     { kind: 'checkbox', name: 'acting', label: 'تكليف بالوكالة', hint: 'الوكالة لا تحجز المقصود الأصلي للمنصب.' },
   ];
 
@@ -191,7 +191,7 @@ export function InstitutionPositionsPage() {
       <PageHeader icon={UserPlus}
         title="المناصب والتعيينات"
         eyebrow="مساحة العمل المؤسسية"
-        description="دليل المناصب القانونية وتعيين شاغليها — المسمى الرسمي، نطاق الوحدة، جهة التعيين، ومرجع القرار. المسمى المؤسسي مستقل عن الرتبة الأكاديمية ودور المنصة."
+        description="المناصب القانونية وتعيين شاغليها: المسمى ونطاق الوحدة ومرجع القرار."
         meta={canManage ? (
           <button type="button" className="btn primary sm" onClick={() => setFormOpen(true)}>
             <Icon icon={Plus} size={16} /> تعيين جديد
@@ -253,7 +253,7 @@ export function InstitutionPositionsPage() {
         index="02"
         caption="POSITION CATALOG"
         title="دليل المناصب المعتمدة"
-        description="القوالب القانونية العائدة للدليل — تُعرض كما تعيدها الخدمة، مؤهلةً لنوع مؤسستك."
+        description="القوالب القانونية العائدة للدليل. تُعرض كما تعيدها الخدمة، مؤهلةً لنوع مؤسستك."
       >
         <InstStates
           isLoading={templatesQuery.isLoading}
@@ -354,7 +354,7 @@ export function InstitutionAppointmentDetailPage() {
       <PageHeader icon={UserPlus}
         title={a ? (a.position?.titleAr ?? 'سجل تعيين') : 'سجل تعيين'}
         eyebrow="المناصب والتعيينات"
-        description="السجل الكامل للتعيين — الحامل، المنصب القانوني، نطاق الوحدة، مراجع القرار، ومدة الشغل."
+        description="السجل الكامل للتعيين. الحامل، المنصب القانوني، نطاق الوحدة، مراجع القرار، ومدة الشغل."
         meta={a ? (
           <span className="inst-actions">
             <EnumChip value={a.status} labels={APPOINTMENT_STATUS_LABELS} />

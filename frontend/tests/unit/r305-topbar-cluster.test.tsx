@@ -237,7 +237,7 @@ describe('InstitutionChip — passive pill vs switcher', () => {
     // fallback copy must win (15-j P0-1).
     act(() => onError(new Error('NETWORK_DOWN')));
     expect(state.toastError).toHaveBeenCalledWith(
-      'تعذّر تبديل المؤسسة — حاول مجدداً.',
+      'تعذّر تبديل المؤسسة. حاول مجدداً.',
       { title: 'تعذّر التبديل' },
     );
   });

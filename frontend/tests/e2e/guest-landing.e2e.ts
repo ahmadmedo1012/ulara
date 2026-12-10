@@ -16,24 +16,24 @@ test.describe('الصفحة العامة للزوار', () => {
   test('الهبوط يعرض مشهد أُلارا: عنوان الهيرو وهوية المنصّة (world/2)', async ({ page }) => {
     await page.goto('/');
 
-    /* العنوان الجوهري المنشور: «جامعتك كلّها / في مسارٍ واحد.» — كلماته
+    /* العنوان الجوهري المنشور: «جامعتك كلّها / في حسابٍ واحد.» — كلماته
        spans بلا مسافات في الـDOM (المسافات بصرية عبر الفاصل)، والجملة
        الكاملة على aria-label، فهو النص المنشور الذي يُقرأ. */
     const h1 = page.locator('h1.w2-hero-title');
-    await expect(h1).toHaveAttribute('aria-label', 'جامعتك كلّها في مسارٍ واحد.');
+    await expect(h1).toHaveAttribute('aria-label', 'جامعتك كلّها في حسابٍ واحد.');
     await expect(h1.locator('.w2-hero-line')).toHaveCount(2);
     await expect(h1.locator('.w2-hero-line').first()).toContainText('جامعتك');
-    await expect(h1.locator('.w2-hero-line').last()).toContainText('مسار');
+    await expect(h1.locator('.w2-hero-line').last()).toContainText('حساب');
 
     /* العلامة في الترويسة + بوابة البدء الأساسية */
     await expect(page.getByRole('banner').locator('.w2-wordmark').first()).toContainText('أُلارا');
     await expect(page.getByRole('banner').getByRole('link', { name: 'ابدأ' })).toBeVisible();
 
     /* الوعد الأساسي للهيرو، ثم التذييل المنشور */
-    await expect(page.locator('.w2-lede')).toContainText('في نظامٍ واحد هادئ');
+    await expect(page.locator('.w2-lede')).toContainText('في حساب واحد');
     const footer = page.locator('footer.w2-footer');
     await footer.scrollIntoViewIfNeeded();
-    await expect(footer.getByText('منصّة أكاديمية متكاملة، عربية أولًا')).toBeVisible();
+    await expect(footer.getByText('منصّة عربية للجامعات ومؤسسات التعليم العالي')).toBeVisible();
     /* دفتر الصدق: التذييل يفصح أن ما يُعرض بيانات تجريبية */
     await expect(footer.getByText('بيانات تجريبية لبيئة العرض')).toBeVisible();
     /* خريطة الموقع الحقيقية: عمود «المنصّة» يربط بالمزايا */
@@ -44,12 +44,12 @@ test.describe('الصفحة العامة للزوار', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   });
 
-  test('الدعوة الأساسية: «ابدأ الآن» تقود مباشرةً إلى إنشاء الحساب (r164-b)', async ({ page }) => {
+  test('الدعوة الأساسية: «أنشئ حسابك» تقود مباشرةً إلى إنشاء الحساب (r164-b → r405)', async ({ page }) => {
     await page.goto('/');
 
-    /* الفعل الأساسي المنشور في الهيرو هو «ابدأ الآن» — وأزرار البدء كلها
-       تقود الزائر الجديد إلى نموذج إنشاء الحساب، لا إلى بوابة الدخول. */
-    await page.getByRole('link', { name: 'ابدأ الآن' }).first().click();
+    /* الفعل الأساسي المنشور في الهيرو هو «أنشئ حسابك» — فعلٌ ومفعول،
+       وأزرار البدء كلها تقود الزائر الجديد إلى نموذج إنشاء الحساب. */
+    await page.getByRole('link', { name: 'أنشئ حسابك' }).first().click();
     await expect(page).toHaveURL(/\/auth\/register$/);
     /* الخطوة الأولى في صفحة التسجيل: اختيار الدور «من أنت؟» */
     await expect(page.getByRole('heading', { name: 'من أنت؟' })).toBeVisible();

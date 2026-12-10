@@ -3,6 +3,8 @@ import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 import { Em, PageHead, BandSection } from '../../components/landing/r369/pages/sections';
 import { DashboardSeat, LibrarySeat, PlayerSeat, MatrixSeat } from '../../components/campus/SurfaceShowcase';
 import { useLegalMeta } from '../legal/LegalSheet';
+import { Callout, FactRow, StickyToc } from '../public-kit/kit';
+import '../../styles/r405/public-editorial.css';
 
 /**
  * /campus — «بيئة العمل الرقمية» (Phase Ω · r369 slice B).
@@ -26,20 +28,29 @@ import { useLegalMeta } from '../legal/LegalSheet';
  */
 export function CampusLifePage() {
   useLegalMeta({
-    title: 'الحياة الجامعية',
+    title: 'بيئة العمل الرقمية',
     path: '/campus',
+    ogImage: 'campus',
     description:
-      'الحياة الجامعية في أُلارا: الأنشطة والمساحات والخدمات الطلابية كما تعرضها المنصّة اليوم.',
+      'واجهات المنصّة نفسها مرسومة حيّة من مكوّناتها، وبيئة كل مؤسسة تُبنى من بياناتها بعد انضمامها.',
   });
   return (
     <PublicShell>
+      <StickyToc
+        label="محتويات الصفحة"
+        items={[
+          { id: 'campus-life', label: 'لوحة الطالب' },
+          { id: 'campus-surfaces', label: 'أسطح المنصّة' },
+          { id: 'campus-roles', label: 'أدوار المنصّة' },
+        ]}
+      />
       <div className="p369-t4">
         <PageHead
           n="04"
           icon="campus"
           kicker="بيئة العمل الرقمية"
-          title={<>لا حرمَ جامعيًّا — <Em>بيئة تُبنى من بياناتك</Em></>}
-          lead="أُلارا منصّة مستقلة متعددة المستأجرين: لا جامعة ولا حرم ولا صور جامعات. ما تراه هنا واجهات المنصّة نفسها مرسومة حيّة من مكوّناتها — وبيئة مؤسستك تكتمل من بياناتها بعد انضمامها."
+          title={<>لا حرمَ جامعيًّا. بيئة <Em>رقمية</Em> تكتمل من بيانات مؤسستك</>}
+          lead="أُلارا منصّة مستقلة متعددة المستأجرين: لا جامعة ولا حرم ولا صور جامعات. واجهاتها هنا حيّة ببيانات موسومة، وبيئة مؤسستك تكتمل من بياناتها."
           actions={(
             <>
               <Link to="/colleges" className="w369-btn w369-btn-primary">كيف تُبنى الكليات</Link>
@@ -47,8 +58,14 @@ export function CampusLifePage() {
             </>
           )}
         />
+        <FactRow
+          facts={[
+            { n: '04', label: 'أسطح مرسومة حيّة', icon: 'campus' },
+            { n: '05', label: 'أدوار، لكلٍّ واجهته', icon: 'users' },
+          ]}
+        />
 
-        <section id="campus-life" aria-label="لوحة الطالب — من واجهات المنصّة">
+        <section id="campus-life" aria-label="لوحة الطالب من واجهات المنصّة">
           <div className="cs-lead">
             <DashboardSeat />
           </div>
@@ -59,11 +76,13 @@ export function CampusLifePage() {
             <PlayerSeat />
             <MatrixSeat />
           </div>
-          <p className="p369-captures-foot">
-            كل مقعد هنا مرسوم من مكوّنات المنصّة نفسها — ببيانات مساحة العرض التجريبية الموسومة بوضوح
-            («مساحة عمل أُلارا التجريبية»). لا جامعة في هذه الواجهات ولا انتماء: أُلارا مستقلّة،
-            وبيئة كل مؤسسة تُبنى من بياناتها.
-          </p>
+          <Callout icon="info" title="هذه لقطات من المنصّة نفسها">
+            <p>
+              كل مقعد هنا مرسوم من مكوّنات المنصّة ببيانات مساحة العرض التجريبية الموسومة بوضوح
+              («مساحة عمل أُلارا التجريبية»). لا جامعة في هذه الواجهات ولا انتماء: أُلارا مستقلّة،
+              وبيئة كل مؤسسة تُبنى من بياناتها.
+            </p>
+          </Callout>
         </section>
 
         <BandSection
@@ -72,7 +91,7 @@ export function CampusLifePage() {
           kicker="لكل دور واجهته"
           title="أدوار المنصّة"
           id="campus-roles"
-          body="الطالب والأستاذ والمسجل وضمان الجودة ومالك المنصّة — كلٌّ يعمل في بيئته داخل مؤسسته، وبعزل كامل بين المؤسسات."
+          body="الطالب والأستاذ والمسجل وأخصائي الجودة ومالك المنصّة: كلٌّ يعمل في بيئته داخل مؤسسته، وبعزل كامل بين المؤسسات."
         >
           <p className="w369-body">
             تعرّف على مساحة العمل المتاحة لكل دور في

@@ -158,8 +158,8 @@ export function OwnerGovernancePage() {
     : null;
   const growthTitle = growthWindow ? `نموّ المستخدمين (${growthWindow})` : 'نموّ المستخدمين';
   const growthAriaLabel = growthWindow
-    ? `مخطط خطّي لنموّ المستخدمين — مستخدمون جدد أسبوعياً على مدى ${growthWindow}`
-    : 'مخطط خطّي لنموّ المستخدمين — مستخدمون جدد أسبوعياً';
+    ? `مخطط خطّي لنموّ المستخدمين. مستخدمون جدد أسبوعياً على مدى ${growthWindow}`
+    : 'مخطط خطّي لنموّ المستخدمين. مستخدمون جدد أسبوعياً';
 
   /* R359 (W2-e) — the daily/reason register columns: mono dates and
    * reasons (bidi-isolated Latin runs), numeric counts. */
@@ -257,7 +257,7 @@ export function OwnerGovernancePage() {
               className="owner-chart-container"
               ariaLabel={growthAriaLabel}
               summary={(govData.weeklyGrowth ?? []).length === 1
-                ? `أسبوع واحد من البيانات حتى الآن — ${countAr(govData.weeklyGrowth[0]!.count, ['مستخدم جديد واحد', 'مستخدمان جديدان', 'مستخدمين جدد', 'مستخدماً جديداً'])} في أسبوعه الأول، ويُرسم المنحنى فور تسجيل الأسبوع القادم.`
+                ? `أسبوع واحد من البيانات حتى الآن. ${countAr(govData.weeklyGrowth[0]!.count, ['مستخدم جديد واحد', 'مستخدمان جديدان', 'مستخدمين جدد', 'مستخدماً جديداً'])} في أسبوعه الأول، ويُرسم المنحنى فور تسجيل الأسبوع القادم.`
                 : `أعلى نموّ ${countAr(Math.max(...(govData.weeklyGrowth ?? []).map((w) => w.count)), ['مستخدم جديد واحد', 'مستخدمان جديدان', 'مستخدمين جدد', 'مستخدماً جديداً'])} في أسبوع واحد.`}
               table={{
                 caption: 'نموّ المستخدمين الأسبوعي',

@@ -131,7 +131,7 @@ function CheckpointFormModal({
     form.setValue('correctIndex', next);
     if (next === CORRECT_INDEX_UNCHANGED) {
       form.setError('correctIndex', {
-        message: 'حُذِف الخيار المحدَّد كإجابة صحيحة — حدِّد الإجابة الصحيحة من جديد',
+        message: 'حُذِف الخيار المحدَّد كإجابة صحيحة. حدِّد الإجابة الصحيحة من جديد',
       });
     }
   };
@@ -295,7 +295,7 @@ function CheckpointFormModal({
             )}
           </div>
 
-          <MutationError error={error} fallback="تعذَّر حفظ السؤال التفاعلي — تحقّق من البيانات وحاول مرة أخرى." />
+          <MutationError error={error} fallback="تعذَّر حفظ السؤال التفاعلي. تحقّق من البيانات وحاول مرة أخرى." />
 
           <ModalActions
             pending={pending}
@@ -331,7 +331,7 @@ export function CheckpointList({
       // Close the dialog on failure so the error is never trapped behind
       // the overlay — the toast (z-index above the modal) reports it and
       // the inline list banner below persists the context (audit 11-f P1-2).
-      toast.error(apiErrorMessage(error, 'تعذَّر حذف السؤال — حاول مرة أخرى.'), {
+      toast.error(apiErrorMessage(error, 'تعذَّر حذف السؤال. حاول مرة أخرى.'), {
         title: 'تعذّر حذف السؤال',
       });
     } finally {
@@ -396,7 +396,7 @@ export function CheckpointList({
 
       {del.isError && (
         <div className="auth-error" role="alert">
-          {apiErrorMessage(del.error, 'تعذَّر حذف السؤال — حاول مرة أخرى.')}
+          {apiErrorMessage(del.error, 'تعذَّر حذف السؤال. حاول مرة أخرى.')}
         </div>
       )}
 

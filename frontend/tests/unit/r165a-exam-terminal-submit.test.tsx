@@ -279,7 +279,8 @@ describe('ExamTakerPage terminal submit answers (r165a)', () => {
 
     // The honest error paints and the attempt STAYS mounted — a
     // network fault is retryable, only terminal answers settle it.
-    expect(screen.getByText('تعذَّر تسليم الاختبار — حاول مرة أخرى.')).toBeTruthy();
+    // r405 voice law: the em-dash seat became a full stop.
+    expect(screen.getByText('تعذَّر تسليم الاختبار. حاول مرة أخرى.')).toBeTruthy();
     expect(screen.getByText('سؤال اختيار من متعدد')).toBeTruthy();
     // No list re-read was forced (nothing changed server-side).
     expect(mocks.refetch).not.toHaveBeenCalled();

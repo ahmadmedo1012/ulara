@@ -11,6 +11,8 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../../lib/routes';
 import { SeamArt } from '../worldArt';
+import '../../../../styles/r405/landing-trust.css';
+import '../../../../styles/r405/landing-trust.css';
 
 interface FaqItem {
   q: string;
@@ -21,10 +23,10 @@ interface FaqItem {
 const QA: FaqItem[] = [
   {
     q: 'هل أستطيع استخدام أُلارا كطالبٍ بمفردي؟',
-    a: 'نعم — أنشئ حسابك واختر مؤسسة عرضٍ لتجربة المنصّة كاملةً من مقعد الطالب. الحساب الكامل يرتبط بمؤسستك الجامعية حين تنضمّ إليها.',
+    a: 'نعم. أنشئ حسابًا واختر مؤسسة عرض لتجرّب المنصّة كما يراها الطالب. الحساب الكامل يرتبط بمؤسستك الجامعية حين تنضمّ إليها.',
   },
   {
-    q: 'أنا مدرّس — كيف أصحّح وأتابع طلابي؟',
+    q: 'أنا مدرّس، كيف أصحّح وأتابع طلابي؟',
     a: 'لوحة المدرّس تجمع الإرسالات والدرجات وحضور كل شعبة، مع أدوات تصحيحٍ منظمة وإحصاءات صفّية جاهزة. سجّل كمدرّس في مؤسسة العرض لتجربتها.',
   },
   {
@@ -34,7 +36,7 @@ const QA: FaqItem[] = [
   },
   {
     q: 'هل تعمل المنصّة على الجوال؟',
-    a: 'نعم، للطلاب تطبيق جوال على نظام أندرويد بحسابٍ واحد، والمنصّة كلها تعمل في متصفّح الجوال بتجربةٍ كاملة العربية.',
+    a: 'نعم. للطلاب تطبيق جوال على أندرويد بحساب واحد، والمنصّة كلها تعمل في متصفّح الجوال بالعربية كاملةً.',
     link: { to: '/app', label: 'صفحة تطبيق الجوال' },
   },
   {
@@ -54,7 +56,7 @@ export default function Faq() {
       </div>
       <div className="w2-section-head" data-w2-reveal>
         <h2 className="w2-section-title" id="w2-faq-title">أسئلة يسألها الجميع</h2>
-        <p className="w2-section-lede">إجابات قصيرة صريحة — والتفاصيل دائمًا في صفحاتها.</p>
+        <p className="w2-section-lede">إجابات قصيرة صريحة، والتفاصيل دائمًا في صفحاتها.</p>
       </div>
       <div className="w2-faq-list" ref={listRef}>
         {QA.map((item, i) => {
@@ -95,7 +97,7 @@ export default function Faq() {
         })}
       </div>
       <p className="w2-faq-more" data-w2-reveal>
-        سؤالٌ آخر؟ <Link to="/help">مركز المساعدة</Link> يستقبلك، أو <Link to={ROUTES.auth}>سجّل دخولك</Link> إن كان لديك حساب.
+        مركز المساعدة يستقبل سؤالك: <Link to="/help">زُر مركز المساعدة</Link>، أو <Link to={ROUTES.auth}>سجّل دخولك</Link> إن كان لديك حساب.
       </p>
     </section>
   );

@@ -1,0 +1,15 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA r405 — the matrix family's own sheet (ember-student · W6).
+   Scope: /student/matrix (مصفوفة الإتقان) — imported by MatrixPage AFTER
+   the r404 world sheet, so this sheet's unlayered rules win the same
+   cascade seat app-student.css took.
+
+   1 · The course block's radius rides the r369 canon: the r404 world
+       sheet pins .matrix-course unlayered at --w-r-xl (32px), off the
+       canon scale (cards 14/20 per the radius $doc). The block is a
+       card — it takes the canon's 20px (--r-xl), not the landing
+       world's feature-panel 32px.
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* 1 · The canon radius (see header). */
+.matrix-course { border-radius: var(--r-xl); }

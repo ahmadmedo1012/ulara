@@ -92,7 +92,9 @@ describe('r327 E2 — the honest pilot service worker contract', () => {
     expect(html).toContain('lang="ar"');
     expect(html).toContain('dir="rtl"');
     expect(html).toContain('لا يوجد اتصال');
-    expect(html).toContain('<a href="">أعد المحاولة</a>');
+    /* r405 merge pin: the retry is a real reload <button> (public lane's
+       click law — no dead href="" anchors); was '<a href="">' */
+    expect(html).toContain('<button type="button" onclick="location.reload()">أعد المحاولة</button>');
     // r397 — Ink & Lapis offline plate: aged paper ground · calligraphic ink · 18px pill.
     expect(html).toContain('--bg: #FBF6EC'); // r401 world re-key
     expect(html).toContain('--ink: #1E1A3C'); // r401 world re-key

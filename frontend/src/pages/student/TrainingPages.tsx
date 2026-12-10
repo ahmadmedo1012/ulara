@@ -436,7 +436,7 @@ export function TrainingTrackPage() {
           <ProgressBar
             value={Math.round((completedCount / track.lessons.length) * 100)}
             color={accent}
-            label={track.isCompleted ? 'هذا المسار مكتمل — شهادة جاهزة' : `${completedCount} / ${countAr(track.lessons.length, ['درس مكتمل', 'درسان مكتملان', 'دروس مكتملة', 'درساً مكتملًا'])}`}
+            label={track.isCompleted ? 'هذا المسار مكتمل · شهادة جاهزة' : `${completedCount} / ${countAr(track.lessons.length, ['درس مكتمل', 'درسان مكتملان', 'دروس مكتملة', 'درساً مكتملًا'])}`}
             ariaLabel={`تقدّم مسار ${track.title}`}
           />
         </Card>
@@ -584,7 +584,7 @@ export function TrainingLessonPage() {
       if (res.newlyCompleted) {
         setFeedback({
           ok: true,
-          msg: `تمّ — حصلت على ${pointsAr(res.pointsAwarded)}.`,
+          msg: `تمّ. حصلت على ${pointsAr(res.pointsAwarded)}.`,
           reward: {
             points: res.pointsAwarded,
             level: res.level.level,
@@ -597,7 +597,7 @@ export function TrainingLessonPage() {
       }
     } catch (err: unknown) {
       // Arabic-first guard (15-j P0-1): an English API message never renders raw.
-      setFeedback({ ok: false, msg: apiErrorMessage(err, 'تعذّر احتساب الدرس — تحقّق من اتصالك وحاول مرة أخرى.') });
+      setFeedback({ ok: false, msg: apiErrorMessage(err, 'تعذّر احتساب الدرس. تحقّق من اتصالك وحاول مرة أخرى.') });
     }
   };
 
@@ -709,7 +709,7 @@ export function TrainingLessonPage() {
             onClick={onComplete}
             disabled={complete.isPending || lesson.isCompleted}
           >
-            {lesson.isCompleted ? 'تم الإكمال' : complete.isPending ? 'جارٍ الإرسال…' : 'أكملت — احتساب الدرس'}
+            {lesson.isCompleted ? 'تم الإكمال' : complete.isPending ? 'جارٍ الإرسال…' : 'أكملت · احتساب الدرس'}
           </button>
           {next && (
             <button
@@ -786,7 +786,7 @@ export function AchievementsPage() {
           انضبط على تركيب العائلة الواحد. */}
       <PageHeader icon={Award}
         title="الإنجازات"
-        description="رحلتك في التطوير الذاتي — نقاطك، إنجازاتك، شهاداتك، وترتيبك بين الزملاء."
+        description="نقاطك وإنجازاتك وشهاداتك وترتيبك بين الزملاء."
         tabs={
           /* Tabs — manual role/aria annotation (the tabs carry icons, which the
               shared Tabs primitive's string-only labels don't support yet).
@@ -835,7 +835,7 @@ export function AchievementsPage() {
           <KpiBand
             items={[
               {
-                label: 'مجموع النقاط',
+                label: 'مجموع نقاط الإتقان',
                 value: me.points,
                 delta: `المستوى ${me.level.level} · ${TIER_LABEL[me.level.tier]}`,
               },
@@ -986,12 +986,12 @@ export function AchievementsPage() {
               /* R319 (c3-S2): the hatched EmptyCell (same copy + action). */
               <EmptyCell
                 label="لا يوجد ترتيب بعد"
-                note="اكسب النقاط بإكمال الدروس والمسارات — يظهر ترتيبك فور تسجيل أول نقطة."
+                note="اكسب نقاط الإتقان بإكمال الدروس والمسارات. يظهر ترتيبك فور تسجيل أول نقطة."
                 action={<Link to="/training" className="btn primary sm">ابدأ من التطوير الذاتي</Link>}
               />
             ) : (
               <>
-              <ol className="leaderboard-list" id="ach-leaderboard-list" aria-label="ترتيب الطلاب بالنقاط">
+              <ol className="leaderboard-list" id="ach-leaderboard-list" aria-label="ترتيب الطلاب بنقاط الإتقان">
                 {lbVisible.map((r, i) => (
                   <li
                     key={r.userId}
@@ -1025,7 +1025,7 @@ export function AchievementsPage() {
                 >
                   {lbExpanded
                     ? 'عرض أفضل 10 فقط'
-                    : `عرض الترتيب كاملًا — ${countAr(lbRows.length, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}`}
+                    : `عرض الترتيب كاملًا · ${countAr(lbRows.length, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}`}
                 </button>
               )}
               </>

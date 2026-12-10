@@ -150,10 +150,10 @@ describe('OwnerSystemPage — storage block (r164-l additive field, defensive re
       storage: { driver: 'local', persistent: false },
     };
     renderPage(<OwnerSystemPage />);
-    expect(await screen.findByText('محليّ — قرص الخادم')).toBeInTheDocument();
+    expect(await screen.findByText('محليّ. قرص الخادم')).toBeInTheDocument();
     expect(screen.getByText('لا تنجو من إعادة النشر')).toBeInTheDocument();
     expect(
-      screen.getByText('الرفعات لا تنجو من إعادة النشر — يتطلب إعداد تخزين دائم (S3)'),
+      screen.getByText('الرفعات لا تنجو من إعادة النشر. يتطلب إعداد تخزين دائم (S3)'),
     ).toBeInTheDocument();
     // The fix is named: the env var + the documented owner step.
     expect(screen.getByText(/STORAGE_DRIVER=s3/)).toBeInTheDocument();
@@ -190,7 +190,7 @@ describe('OwnerSystemPage — storage block (r164-l additive field, defensive re
     };
     renderPage(<OwnerSystemPage />);
     expect(await screen.findByText('azure-blob')).toBeInTheDocument();
-    expect(screen.queryByText('محليّ — قرص الخادم')).toBeNull();
+    expect(screen.queryByText('محليّ. قرص الخادم')).toBeNull();
   });
 });
 
@@ -296,7 +296,7 @@ describe('AdminPermissionsPage — self-edit guard (blocked-action explanation)'
     useAuthStore.setState({ user: ME });
     renderPermissionsPage('me1');
     expect(
-      await screen.findByText('هذه صلاحياتك أنت — لا يمكن تعديلها من هنا'),
+      await screen.findByText('هذه صلاحياتك أنت. لا يمكن تعديلها من هنا'),
     ).toBeInTheDocument();
     expect(screen.getByText(/حرس الحاكمية يمنع تعديل صلاحياتك بنفسك/)).toBeInTheDocument();
     // Every grant/revoke affordance is disabled — no dead clicks
@@ -312,7 +312,7 @@ describe('AdminPermissionsPage — self-edit guard (blocked-action explanation)'
     useAuthStore.setState({ user: ME });
     renderPermissionsPage('other1');
     expect(await screen.findByText('صلاحيات فعلية')).toBeInTheDocument();
-    expect(screen.queryByText('هذه صلاحياتك أنت — لا يمكن تعديلها من هنا')).toBeNull();
+    expect(screen.queryByText('هذه صلاحياتك أنت. لا يمكن تعديلها من هنا')).toBeNull();
     const grantButtons = screen.getAllByRole('button', { name: 'منح' });
     expect(grantButtons.length).toBeGreaterThan(0);
     for (const b of grantButtons) expect(b).toBeEnabled();
@@ -322,7 +322,7 @@ describe('AdminPermissionsPage — self-edit guard (blocked-action explanation)'
   it('no session user → the guard stays silent (no false positive)', async () => {
     renderPermissionsPage('other1');
     expect(await screen.findByText('صلاحيات فعلية')).toBeInTheDocument();
-    expect(screen.queryByText('هذه صلاحياتك أنت — لا يمكن تعديلها من هنا')).toBeNull();
+    expect(screen.queryByText('هذه صلاحياتك أنت. لا يمكن تعديلها من هنا')).toBeNull();
     await waitFor(() => {
       expect(screen.getAllByRole('button', { name: 'منح' })[0]).toBeEnabled();
     });

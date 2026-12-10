@@ -1,0 +1,26 @@
+{
+  "system": {
+    "banned": 0,
+    "long": 0,
+    "questions": 0,
+    "dashPct": 0.03
+  },
+  "student": {
+    "banned": 0,
+    "long": 0,
+    "questions": 0,
+    "dashPct": 0.18
+  },
+  "public": {
+    "banned": 0,
+    "long": 0,
+    "questions": 0,
+    "dashPct": 0
+  },
+  "landing": {
+    "banned": 0,
+    "long": 0,
+    "questions": 0,
+    "dashPct": 3.55
+  }
+}

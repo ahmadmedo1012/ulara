@@ -1,0 +1,196 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA r405 — the student calendar's three views (ember-student · W1).
+   Scope: /student/calendar only, imported by CalendarPage.tsx.
+
+   New anatomy: the mode switcher row (the shared .tabs grammar, scoped
+   sizing), the WEEK grid (seven day columns; a stacked day list below
+   780px) and the AGENDA list (day groups in the frozen .cal-event-row
+   grammar — no new row language).
+   Token law: colours ride the re-mapped aliases only; type/radius/
+   spacing ride the token ladders; motion tokens only, hover inside
+   the hover media, reduced-motion respected.
+   ═════════════════════════════════════════════════════════════════════ */
+
+@layer pages {
+
+  /* ── 1 · The mode switcher row ─────────────────────────────────────
+     The tabs DOCK onto the sheet's top edge (margin-bottom −1px): the
+     tab row's own bottom rule merges into the frame's border, and the
+     active tab's accent underline paints on that merged edge — the
+     tab-sheet metaphor, so the switcher never reads as a stranded
+     floating row (the W1 VLM critique). The tabs are quiet toggles;
+     the header's accent link stays the page's ONE primary action. */
+  .cal-mode-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    /* The PageFrame is a flex column with its own 32px child gap
+       (--w-s6), so the −1px dock must first eat that gap: the tab
+       row lands flush on the sheet frame's top border, the tab row's
+       bottom rule and the frame border become ONE line. */
+    margin-block: 0 calc(-1 * var(--w-s6) - 1px);
+    /* the sheet body's own inline inset — the tab row and the frame's
+       content share one alignment axis. */
+    padding-inline: var(--sp-5);
+    position: relative;
+    z-index: 1;
+  }
+  .cal-mode-tabs {
+    /* the shared tabs grammar, one step quieter on this page: the
+       calendar's register is an instrument, not a form. */
+    flex-wrap: wrap;
+    margin-block-end: 0;
+  }
+
+  /* ── 2 · WEEK VIEW — seven day columns ────────────────────────────
+     Wide: a 7-column grid of day cards separated by hairlines (the
+     ledger rhythm). Narrow (below 780px): the days stack as a
+     vertical list — a column of 7 chips is unreadable on a phone. */
+  .cal-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding: var(--sp-3);
+    gap: var(--sp-2);
+  }
+  .cal-wday {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border: 1px solid var(--surface-divider);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    padding: var(--sp-2);
+    gap: var(--sp-2);
+  }
+  /* today's column: one quiet amber edge — the same single-signal
+     discipline the today cells carry. */
+  .cal-wday[data-today] {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .cal-wday-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-1);
+    margin: 0;
+    padding-inline: var(--sp-1);
+    padding-block-end: var(--sp-1-5);
+    border-block-end: 1px solid var(--surface-divider);
+  }
+  .cal-wday[data-today] .cal-wday-head {
+    color: var(--accent-strong);
+  }
+  .cal-wday-name {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    font-weight: var(--fw-semibold);
+  }
+  .cal-wday-num {
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+  }
+  /* the weekend column takes the same quiet ink step the month grid
+     cells take — presentational only. */
+  .cal-wday[data-weekend] .cal-wday-name { opacity: 0.75; }
+  .cal-wday-empty {
+    margin: 0;
+    padding: var(--sp-1) var(--sp-1);
+    font-size: var(--fs-xs);
+    color: var(--text-faint);
+  }
+  .cal-wday-events {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+  /* the event chip: a real link row (the frozen cal-event grammar in
+     miniature — kind dot + mono time + title; hover lifts the
+     hairline only, no shadow theatre). */
+  .cal-wchip {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-1);
+    padding: var(--sp-1) var(--sp-1-5);
+    border: 1px solid var(--surface-divider);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color var(--t-fast) var(--ease);
+    min-block-size: 44px;
+  }
+  .cal-wchip .cal-dot { margin-block-start: 5px; }
+  .cal-wchip-time {
+    flex: none;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    margin-block-start: 2px;
+  }
+  .cal-wchip-title {
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .cal-wchip:focus-visible {
+    outline: 2px solid var(--state-focus-ring-color);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cal-wchip:hover { border-color: var(--border-strong); }
+  }
+
+  /* the phone turn: below 780px the seven columns stack into a day
+     list (each day a full-width card; chips keep the 44px floor). */
+  @media (max-width: 780px) {
+    .cal-week { grid-template-columns: 1fr; }
+  }
+
+  /* ── 3 · AGENDA VIEW — the chronological list ────────────────────
+     Day groups: a date head row (the same hairline-flag anatomy as the
+     month detail head), then the FROZEN .cal-event-row list — one
+     language for event rows everywhere on the page. */
+  .cal-agenda {
+    display: flex;
+    flex-direction: column;
+    padding: var(--sp-2) var(--sp-3) var(--sp-3);
+    gap: var(--sp-3);
+  }
+  .cal-agenda-day {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+  .cal-agenda-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    margin: 0;
+    padding-block-end: var(--sp-1-5);
+    border-block-end: 1px solid var(--surface-divider);
+  }
+  .cal-agenda-date {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+  }
+  .cal-agenda-day[data-today] .cal-agenda-date { color: var(--accent-strong); }
+
+  /* ── 4 · Motion ────────────────────────────────────────────────────
+     One gentle rise on mode switch — token-eased, transform+opacity
+     only, fully collapsed under reduced motion. */
+  .cal-week,
+  .cal-agenda {
+    animation: r405-cal-view var(--motion-duration-short) var(--ease) both;
+  }
+  @keyframes r405-cal-view {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cal-week,
+    .cal-agenda { animation: none; }
+  }
+}

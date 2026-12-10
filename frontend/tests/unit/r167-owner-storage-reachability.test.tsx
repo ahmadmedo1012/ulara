@@ -125,7 +125,7 @@ describe('OwnerSystemPage — storage card, s3 + reachable:false', () => {
     expect(screen.queryByText('دائمة')).toBeNull();
     // The alert names the damage and the fix path.
     expect(
-      screen.getByText('مخزن الكائنات لا يستجيب — الرفعات الجديدة ستفشل حتى يعود'),
+      screen.getByText('مخزن الكائنات لا يستجيب. الرفعات الجديدة ستفشل حتى يعود'),
     ).toBeInTheDocument();
     expect(screen.getByText(/S3_\*/)).toBeInTheDocument();
     // R357: the pointer must be a REAL doc — the numbered docs/12-* tree
@@ -184,10 +184,10 @@ describe('OwnerSystemPage — storage card, local (unchanged by r167)', () => {
     };
     renderPage(<OwnerSystemPage />);
 
-    expect(await screen.findByText('محليّ — قرص الخادم')).toBeInTheDocument();
+    expect(await screen.findByText('محليّ. قرص الخادم')).toBeInTheDocument();
     expect(screen.getByText('لا تنجو من إعادة النشر')).toBeInTheDocument();
     expect(
-      screen.getByText('الرفعات لا تنجو من إعادة النشر — يتطلب إعداد تخزين دائم (S3)'),
+      screen.getByText('الرفعات لا تنجو من إعادة النشر. يتطلب إعداد تخزين دائم (S3)'),
     ).toBeInTheDocument();
     // The r167 surfaces never appear for local.
     expect(screen.queryByText(/آخر تحقّق:/)).toBeNull();

@@ -34,6 +34,8 @@ import '../../styles/student/ds-supplemental.css';
  * their pinned registers). */
 import '../../styles/student/pages.css';
 import '../../styles/student/academic-pages.css';
+/* r405 — the family's header CTA touch floor (pointer-independent). */
+import '../../styles/r405/student-touchfloor.css';
 import { formatNum, formatPctValue } from '../../utils/numbers';
 import { countAr } from '../../lib/format';
 /* R319 C1-C — visible-text hygiene on data-field values (§B2): the
@@ -54,7 +56,7 @@ const LINKS: AcademicLink[] = [
   {
     key: 'research-gate',
     title: 'ResearchGate',
-    description: 'منصة عالمية لمشاركة البحوث ومتابعتها — يمكنك حفظ رابط ملفك هنا للرجوع إليه.',
+    description: 'منصة عالمية لمشاركة البحوث ومتابعتها. يمكنك حفظ رابط ملفك هنا للرجوع إليه.',
     hint: 'https://www.researchgate.net/profile/...',
   },
   {
@@ -66,7 +68,7 @@ const LINKS: AcademicLink[] = [
   {
     key: 'orcid',
     title: 'ORCID',
-    description: 'معرّف الباحث الدولي — يُنصح به عند النشر الأكاديمي.',
+    description: 'معرّف الباحث الدولي. يُنصح به عند النشر الأكاديمي.',
     hint: '0000-0000-0000-0000',
   },
 ];

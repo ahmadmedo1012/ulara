@@ -214,7 +214,7 @@ export default function TeacherProfilePage() {
     } catch (err) {
       // Keep the edit open with the entered values; the Arabic error
       // renders inline so the teacher can retry without losing work.
-      setSaveError(apiErrorMessage(err, 'تعذَّر حفظ تعديلات الملف — تحقّق من اتصالك ثم أعد المحاولة.'));
+      setSaveError(apiErrorMessage(err, 'تعذَّر حفظ تعديلات الملف. تحقّق من اتصالك ثم أعد المحاولة.'));
     }
   };
 
@@ -280,14 +280,14 @@ export default function TeacherProfilePage() {
             size={75}
           />
           <div className="flex-1">
-            <h2 className="teacher-name">
+            <p className="teacher-name">
               د. {profile.name}
               {profile.verifiedAt && (
                 <span className="teacher-verified" title={`موثَّق منذ ${formatDate(profile.verifiedAt)}`}>
                   <Icon icon={ShieldCheck} size={16} /> موثَّق
                 </span>
               )}
-            </h2>
+            </p>
             <div className="teacher-meta">
               <Badge color="brand">{RANK_LABEL[profile.rank] ?? profile.rank}</Badge>
               <span>{profile.specialty}</span>
@@ -328,7 +328,7 @@ export default function TeacherProfilePage() {
       />
 
       {/* Bio + contact (editable) — R359: [02] BIO. */}
-      <SheetSection title="نبذة شخصية">
+      <SheetSection title="الملف المهني">
         {editing && draft ? (
           /* r152c (A2): the four edit-mode controls were placeholder-ONLY
              — no accessible name at all. FormField gives each a real
@@ -351,7 +351,7 @@ export default function TeacherProfilePage() {
       </SheetSection>
 
       <div className="grid-2">
-        <SheetSection title="المكتب وساعات العمل">
+        <SheetSection><h3 className="profile-subhead">المكتب وساعات العمل</h3>
           {editing && draft ? (
             <div className="flex-col gap-2">
               <FormField label="موقع المكتب" id="teacher-office-location-field">
@@ -393,7 +393,7 @@ export default function TeacherProfilePage() {
           )}
         </SheetSection>
 
-        <SheetSection title="الموقع الإلكتروني">
+        <SheetSection><h3 className="profile-subhead">الموقع الإلكتروني</h3>
           {editing && draft ? (
             <FormField label="الموقع الإلكتروني" id="teacher-website-field">
               <input
@@ -416,7 +416,7 @@ export default function TeacherProfilePage() {
 
       {/* Subject keywords + degree summary */}
       <div className="grid-2">
-        <SheetSection title="مجالات الاهتمام البحثي">
+        <SheetSection><h3 className="profile-subhead">مجالات الاهتمام البحثي</h3>
           {profile.subjectKeywords.length === 0 ? (
             <div className="text-sm text-muted">لم تُسجَّل مجالات بحثية بعد.</div>
           ) : (
@@ -426,15 +426,16 @@ export default function TeacherProfilePage() {
           )}
         </SheetSection>
         <SheetSection
-          title="الشهادات والاعتمادات"
+          title="السجل العلمي"
           /* r157 / 6A9 — countAr grammar: «3 شهادات» (the old
            * `${n} شهادة` template broke at 0 and 2); the zero case
            * names the reality like the body copy does. */
           aside={(
             <span className="sg-label">
-              {profile.certifications.length === 0
-                ? 'لم تُضف شهادة'
-                : countAr(profile.certifications.length, ['شهادة واحدة', 'شهادتان', 'شهادات', 'شهادة'])}
+              {profile.certifications.length + profile.publications.length + profile.awards.length === 0
+                ? 'سجل فارغ'
+                : countAr(profile.certifications.length + profile.publications.length + profile.awards.length,
+                    ['قيد واحد', 'قيشان', 'قيود', 'قيدًا'])}
             </span>
           )}
         >
@@ -457,16 +458,7 @@ export default function TeacherProfilePage() {
       </div>
 
       {/* Publications & awards — R359: [07] PUBLICATIONS. */}
-      <SheetSection
-        title="المنشورات العلمية"
-        aside={(
-          <span className="sg-label">
-            {profile.publications.length === 0
-              ? 'لم تُضف منشورات'
-              : countAr(profile.publications.length, ['منشور واحد', 'منشوران', 'منشورات', 'منشوراً'])}
-          </span>
-        )}
-      >
+      <SheetSection><h3 className="profile-subhead">المنشورات العلمية</h3>
         {profile.publications.length === 0 ? (
           <EmptyState illustration="empty-research"
             icon={FileText}
@@ -495,16 +487,7 @@ export default function TeacherProfilePage() {
         )}
       </SheetSection>
 
-      <SheetSection
-        title="التكريمات والجوائز"
-        aside={(
-          <span className="sg-label">
-            {profile.awards.length === 0
-              ? 'لم تُضف جائزة'
-              : countAr(profile.awards.length, ['جائزة واحدة', 'جائزتان', 'جوائز', 'جائزة'])}
-          </span>
-        )}
-      >
+      <SheetSection><h3 className="profile-subhead">التكريمات والجوائز</h3>
         {profile.awards.length === 0 ? (
           /* r351 A2 (Q3): the managed-by note retired — the publications
              * card directly above already states the registrar manages

@@ -436,7 +436,7 @@ export function AdminDashboardPage() {
             </div>
           ) : (
             <ChartFrame
-              ariaLabel={`توزيع الطلاب حسب الكلّيّة — أعلى ${countAr(topByStudents.length, ['كلّيّة', 'كلّيّتين', 'كلّيّات', 'كلّيّة'])} عددًا`}
+              ariaLabel={`توزيع الطلاب حسب الكلّيّة. أعلى ${countAr(topByStudents.length, ['كلّيّة', 'كلّيّتين', 'كلّيّات', 'كلّيّة'])} عددًا`}
               summary={topFaculty ? `أعلى كلّيّة عددًا للطلاب: ${topFaculty.name} بـ${countAr(topFaculty.studentCount, ['طالب واحد', 'طالبين', 'طلاب', 'طالباً'])}.` : undefined}
               height={Math.max(180, topByStudents.length * 36)}
               table={{
@@ -518,7 +518,7 @@ export function AdminDashboardPage() {
         <SheetSection
           index="03"
           caption="RESEARCH OUTPUT"
-          title="نشاط الإنتاج العلميّ — آخر 6 أشهر"
+          title="نشاط الإنتاج العلميّ. آخر 6 أشهر"
           aside={<span className="text-sm text-muted">أبحاث مقدَّمة، مقيَّمة، ومنشورة شهرياً</span>}
         >
           {r.paperTrend.length === 0 || r.paperTrend.every((m) => m.submitted + m.graded + m.published === 0) ? (
@@ -529,7 +529,7 @@ export function AdminDashboardPage() {
             />
           ) : (
             <ChartFrame
-              ariaLabel="نشاط الإنتاج العلمي في الأشهر الستة الأخيرة — أبحاث مقدَّمة ومقيَّمة ومنشورة شهرياً"
+              ariaLabel="نشاط الإنتاج العلمي في الأشهر الستة الأخيرة. أبحاث مقدَّمة ومقيَّمة ومنشورة شهرياً"
               summary="مقارنة حركة البحوث المرفوعة والمقيَّمة والمنشورة على مدى الأشهر الستة الأخيرة."
               height={240}
               table={{
@@ -2176,7 +2176,7 @@ export function AdminCoursesPage() {
             await deleteCourse.mutateAsync(target.id);
             toast.success(`حُذف «${target.name}» من السجلّ.`, { title: 'تمّ الحذف' });
           } catch (err) {
-            toast.error(apiErrorMessage(err, 'تعذّر حذف المقرّر — قد تكون له شُعب أو مفاهيم مرتبطة.'), {
+            toast.error(apiErrorMessage(err, 'تعذّر حذف المقرّر. قد تكون له شُعب أو مفاهيم مرتبطة.'), {
               title: 'فشل الحذف',
             });
           }

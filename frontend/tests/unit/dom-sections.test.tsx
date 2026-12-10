@@ -80,7 +80,8 @@ describe('plan §5 DOM funnel — the five named surfaces', () => {
     expect(text).toContain('جبال الورق والتصحيح');
     expect(text).toContain('استوديو الأستاذ وبنك الأسئلة');
     expect(text).toContain('تقارير متفرقة دون ربط');
-    expect(text).toContain('لوحة الجودة والعمادة اللحظية');
+    /* r405 voice pass: «لحظية» retired (no instant-promises) → «المباشرة» */
+    expect(text).toContain('لوحة الجودة والعمادة المباشرة');
 
     const tracks = [...(section?.querySelectorAll('.w369-prod') ?? [])].map((n) =>
       n.getAttribute('data-track'),

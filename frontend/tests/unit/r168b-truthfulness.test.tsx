@@ -135,7 +135,9 @@ describe('r168b — AR/VR page subtitle is a catalog disclosure', () => {
   it('the subtitle names the index + unavailable launch', () => {
     const page = stripJsx(read('src/pages/student/MorePages.tsx'));
     expect(page).not.toContain('محتوى تفاعليّ ثلاثيّ الأبعاد');
-    expect(page).toContain('فهرس تجارب AR/VR للمقرّرات العمليّة — التشغيل غير متاح بعد');
+    /* r405 voice law — the em-dash seat retired for a full stop; the
+       disclosure contract (the index + the unavailable launch) holds. */
+    expect(page).toContain('فهرس تجارب AR/VR للمقرّرات العمليّة. التشغيل غير متاح بعد.');
   });
 });
 

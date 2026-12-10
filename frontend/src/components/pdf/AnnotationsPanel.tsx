@@ -199,7 +199,7 @@ export default function AnnotationsPanel({ paperId, currentPage, numPages, onJum
           {createA.isError && (
             <div className="form-error" role="alert" style={{ marginTop: 'var(--sp-2)' }}>
               <span className="form-error-msg">
-                {apiErrorMessage(createA.error, 'تعذّر حفظ الملاحظة — تحقّق من اتصالك ثم أعد المحاولة.')}
+                {apiErrorMessage(createA.error, 'تعذّر حفظ الملاحظة. تحقّق من اتصالك ثم أعد المحاولة.')}
               </span>
             </div>
           )}
@@ -232,7 +232,7 @@ export default function AnnotationsPanel({ paperId, currentPage, numPages, onJum
         {deleteA.isError && (
           <div className="form-error" role="alert" style={{ marginBlockEnd: 'var(--sp-2)' }}>
             <span className="form-error-msg">
-              {apiErrorMessage(deleteA.error, 'تعذّر حذف الملاحظة — تحقّق من اتصالك ثم أعد المحاولة.')}
+              {apiErrorMessage(deleteA.error, 'تعذّر حذف الملاحظة. تحقّق من اتصالك ثم أعد المحاولة.')}
             </span>
           </div>
         )}
