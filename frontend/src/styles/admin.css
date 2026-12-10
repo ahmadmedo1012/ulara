@@ -351,7 +351,9 @@
   background: var(--surface-2);
 }
 .pf-row:has(.govx-row-select[aria-pressed='true']) .pf-row-title {
-  color: var(--accent-ink, var(--accent));
+  /* r405 CI fix (I0's P1): was var(--accent-ink) → #B8680A = 4.11:1 on
+     #FFFDF8 (axe serious). The measured AA deep amber (5.8:1). */
+  color: #965A07; /* color-gate: allow — measured AA deep amber (probe 5.8:1) */
 }
 
 /* ════════════════════════════════════════════════════════════════
