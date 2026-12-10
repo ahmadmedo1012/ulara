@@ -203,3 +203,9 @@ __pycache__/
 
 # delta screenshots live on disk only (heavy evidence out of git)
 docs/appearance/delta/shots-*/
+
+# local-only skill assets (size gate rule 1) — untracked r406
+.agents/skills/impeccable/scripts/data/font-index.json
+.agents/skills/impeccable/scripts/live-browser.js
+.agents/skills/taste-skill/assets/
+.agents/skills/taste-skill/scripts/consistency.mjs
