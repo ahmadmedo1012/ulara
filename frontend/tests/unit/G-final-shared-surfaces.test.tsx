@@ -277,25 +277,34 @@ describe('G · AiAssistantPage — the header rides the family patterns contract
   });
 });
 
-describe('G · ai.css — the chat controls meet the 44px touch floor on real touch devices', () => {
+describe('G · ai.css — the chat controls meet the 44px touch floor on every device', () => {
   const ai = stripComments(read('src/styles/ai.css'));
 
-  it('the coarse-pointer belt floors every chat control (the r290 class of fix)', () => {
-    /* R355: the belt now also covers the phone band —
-       `@media (pointer: coarse), (max-width: 767px)` — a ≤767px surface
-       is phone-class even when a mouse drives it. The extraction keys
-       on the block that floors .chat-input (ai.css carries several
-       bare coarse blocks for other controls). */
-    const belt =
-      ai.match(/@media \(pointer: coarse\)(?:, \(max-width: 767px\))? \{[\s\S]*?\n\}/)?.[0] ?? '';
-    expect(belt).toContain('.ai-surface .chat-input');
-    expect(belt).toContain('.ai-surface .chat-send');
-    expect(belt).toContain('.ai-surface .ai-quick-chip');
-    expect(belt).toContain('.ai-surface .chat-retry');
-    expect(belt).toContain('min-block-size: 44px');
+  it('the chat seats floor at 44px at every pointer — the r405 pointer-independent law', () => {
+    /* r405 (ember-student · the click law): the r290/R355 belt —
+       `@media (pointer: coarse), (max-width: 767px)` — retired for
+       UNCONDITIONAL floors: the send/stop slot, the quick chips and
+       the retry seat carry 44px on every viewport and pointer (a
+       fine-pointer desktop mouse gets the same hit box; the compact
+       visual rhythm survives around it via min-* only). The floor is
+       strictly stronger than the belt it replaced. The extraction
+       keys on the TOP-LEVEL rule (media-block rules are indented in
+       this sheet) so the belt's shape can never shadow the law. */
+    const topRule = (sel: string) =>
+      ai.match(new RegExp(`^${sel.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')} \\{[^}]*\\}`, 'm'))?.[0] ?? '';
+    /* The floor seats may pin the literal or ride the design token
+       (its fallback IS 44px) — both are the same floor. */
+    const floor44 = /min-block-size: (?:44px|var\(--touch-floor(?:, 44px)?\));/;
+    expect(topRule('.ai-surface .chat-input')).toMatch(floor44);
+    expect(topRule('.ai-surface .chat-send')).toMatch(floor44);
+    expect(topRule('.ai-surface .ai-quick-chip')).toMatch(floor44);
+    expect(topRule('.ai-surface .chat-retry')).toMatch(floor44);
     // min-* only grows the hit box — the 40px desktop rhythm stays
-    // (no bare block-size/inline-size floor in the belt).
-    expect(belt).not.toMatch(/\n\s+(block-size|inline-size): 44px/);
+    // (no bare block-size/inline-size floor on any of the four seats).
+    for (const sel of ['.ai-surface .chat-input', '.ai-surface .chat-send',
+      '.ai-surface .ai-quick-chip', '.ai-surface .chat-retry']) {
+      expect(topRule(sel)).not.toMatch(/(^|\s)(block-size|inline-size): 44px/);
+    }
   });
 
   it('the de-inlined composer bits live as classes now', () => {

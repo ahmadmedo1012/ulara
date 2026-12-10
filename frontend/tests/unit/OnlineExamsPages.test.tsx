@@ -454,8 +454,8 @@ describe('Exam taker ergonomics (5-A6 P2-2/P2-3)', () => {
     // One dot per question, all initially unanswered.
     const map = screen.getByRole('navigation', { name: 'خريطة الأسئلة' });
     expect(within(map).getAllByRole('button')).toHaveLength(2);
-    expect(within(map).getByRole('button', { name: 'السؤال 1 من 2 — بدون إجابة' })).toBeTruthy();
-    expect(within(map).getByRole('button', { name: 'السؤال 2 من 2 — بدون إجابة' })).toBeTruthy();
+    expect(within(map).getByRole('button', { name: 'السؤال 1 من 2 · بدون إجابة' })).toBeTruthy();
+    expect(within(map).getByRole('button', { name: 'السؤال 2 من 2 · بدون إجابة' })).toBeTruthy();
     expect(screen.getByText(/سؤال · أُجيب عن/)).toBeTruthy();
 
     // Answer Q1 → its dot flips to answered, the count follows, the
@@ -464,8 +464,8 @@ describe('Exam taker ergonomics (5-A6 P2-2/P2-3)', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('radio', { name: 'الخيار الأول' }));
     });
-    expect(within(map).getByRole('button', { name: 'السؤال 1 من 2 — مُجاب' })).toBeTruthy();
-    expect(within(map).getByRole('button', { name: 'السؤال 2 من 2 — بدون إجابة' })).toBeTruthy();
+    expect(within(map).getByRole('button', { name: 'السؤال 1 من 2 · مُجاب' })).toBeTruthy();
+    expect(within(map).getByRole('button', { name: 'السؤال 2 من 2 · بدون إجابة' })).toBeTruthy();
     expect(screen.getByText('محفوظة')).toBeTruthy();
     expect(screen.getByText('سؤال واحد بدون إجابة')).toBeTruthy();
   });
@@ -485,7 +485,7 @@ describe('Exam taker ergonomics (5-A6 P2-2/P2-3)', () => {
         fireEvent.click(screen.getByRole('button', { name: 'بدء الاختبار' }));
       });
 
-      fireEvent.click(screen.getByRole('button', { name: 'السؤال 2 من 2 — بدون إجابة' }));
+      fireEvent.click(screen.getByRole('button', { name: 'السؤال 2 من 2 · بدون إجابة' }));
       expect(scrollIntoView).toHaveBeenCalledTimes(1);
       expect(document.activeElement?.id).toBe('exam-q-q2');
     } finally {
@@ -508,7 +508,7 @@ describe('Exam taker ergonomics (5-A6 P2-2/P2-3)', () => {
     // Footer chip at the point of action (P2-3)…
     expect(screen.getByText('تعذَّر الحفظ')).toBeTruthy();
     // …and the map dot names the failure (P2-2).
-    expect(screen.getByRole('button', { name: 'السؤال 1 من 2 — تعذَّر الحفظ' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'السؤال 1 من 2 · تعذَّر الحفظ' })).toBeTruthy();
   });
 
   it('counts the per-question points with countAr — نقطة / نقطتان / N نقاط (22-c)', async () => {
@@ -571,10 +571,10 @@ describe('Exam taker ergonomics (5-A6 P2-2/P2-3)', () => {
         instances[0]!([] as IntersectionObserverEntry[], {} as IntersectionObserver);
       });
 
-      const dot2 = screen.getByRole('button', { name: 'السؤال 2 من 2 — بدون إجابة' });
+      const dot2 = screen.getByRole('button', { name: 'السؤال 2 من 2 · بدون إجابة' });
       expect(dot2.getAttribute('aria-current')).toBe('true');
       expect(dot2.className).toContain('current');
-      const dot1 = screen.getByRole('button', { name: 'السؤال 1 من 2 — بدون إجابة' });
+      const dot1 = screen.getByRole('button', { name: 'السؤال 1 من 2 · بدون إجابة' });
       expect(dot1.getAttribute('aria-current')).toBeNull();
       expect(dot1.className).not.toContain('current');
     } finally {

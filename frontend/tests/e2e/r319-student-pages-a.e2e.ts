@@ -80,6 +80,18 @@ async function expectSheetContract(page: import('@playwright/test').Page) {
   expect(pageText).not.toContain('SHEET S-01');
 }
 
+/* r405 — the section heads dropped their numbered [nn] indexes on the
+ * pages whose facets/tabs own the order (course detail, matrix,
+ * library); this belt pins titles + the zero-index contract there.
+ * expectSheetSections (indexed) stays for the pages that kept them. */
+async function expectSheetTitles(page: import('@playwright/test').Page, titles: string[]) {
+  const heads = page.locator('section.sg-section > header.sg-head');
+  await expect(heads.locator('h2.sg-title')).toHaveText(titles);
+  await expect(heads.locator('.sg-index[aria-hidden="true"]')).toHaveCount(0);
+  await expect(heads.first()).toHaveCSS('border-bottom-style', 'none');
+  return heads;
+}
+
 test.describe('student pages A — §B2 sheet grammar (chromium · light)', () => {
   test.use({ themeSeed: 'light' });
 
@@ -88,7 +100,9 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
     await expect(page.locator('h1.pf-page-title')).toBeVisible({ timeout: 20000 });
     const heads = await expectSheetSections(page, [['01', 'مقرّراتك'], ['02', 'الواجبات القادمة']]);
     await expect(page.getByRole('table', { name: 'قائمة المقرّرات المسجّلة' }).getByRole('row')).toHaveCount(3);
-    await expect(heads.nth(1).locator('.r319s-count')).toHaveText('01');
+    /* r405 — the padded `01` register retired; the academic voice reads
+     * the honest countAr phrase (the fixture carries ONE upcoming). */
+    await expect(heads.nth(1).locator('.r319s-count')).toHaveText('واجب واحد قادم');
 
     // The per-course CourseBars — the fixture's two enrollments (62% and
     // 100%), hairline track + end-tick + mono pct readout.
@@ -114,7 +128,7 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
   test('/student/courses/:offeringId — [01]…[05] course sections, lecture CourseBar, DUE chip', async ({ page }) => {
     await page.goto(`/student/courses/${OFFERING_ID}`);
     await expect(page.locator('h1.pf-page-title')).toBeVisible({ timeout: 20000 });
-    const heads = await expectSheetSections(page, [['01', 'مؤشرات المقرّر'], ['02', 'المحاضرات'], ['03', 'المواد المرفقة'], ['04', 'الجدول الأسبوعي'], ['05', 'الواجبات']]);
+    const heads = await expectSheetTitles(page, ['مؤشرات المقرّر', 'المحاضرات', 'المواد المرفقة', 'الجدول الأسبوعي', 'الواجبات']);
     await expect(heads.nth(1).locator('.r319s-count')).toBeVisible();
 
     const lecBar = page.getByRole('table', { name: 'قائمة محاضرات المقرر' }).getByRole('meter');
@@ -152,8 +166,10 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
 
     await page.goto('/student/matrix');
     await expect(page.locator('h1.pf-page-title')).toBeVisible({ timeout: 20000 });
-    const heads = await expectSheetSections(page, [['01', 'فجواتك ذات الأولوية'], ['02', 'مصفوفتك حسب المقرّر']]);
-    await expect(heads.locator('.r319s-count')).toHaveText(['01', '03']);
+    const heads = await expectSheetTitles(page, ['فجواتك ذات الأولوية', 'مصفوفتك حسب المقرّر']);
+    /* r405 — the counts speak in the academic voice: the fixture's one
+     * gap + three measured concepts as countAr phrases. */
+    await expect(heads.locator('.r319s-count')).toHaveText(['فجوة واحدة', '3 مفاهيم مُقاسة']);
 
     // The per-course mastery CourseBar — (0.9 + 0.5 + 0.2) / 3 → 53%.
     const mastery = page.locator('.r319sp-matrix-bar .r319s-coursebar');
@@ -203,9 +219,11 @@ test.describe('student pages A — §B2 sheet grammar (chromium · light)', () =
 
     await page.goto('/student/library');
     await expect(page.locator('h1.pf-page-title')).toBeVisible({ timeout: 20000 });
-    const heads = await expectSheetSections(page, [['01', 'استعاراتي'], ['02', 'الكتب']]);
+    const heads = await expectSheetTitles(page, ['استعاراتي', 'الكتب']);
     const booksBar = heads.nth(1);
-    await expect(booksBar.locator('.r319s-count')).toHaveText('02');
+    /* r405 — the mono `02` retired; the fixture's two books read as
+     * «كتابان» (countAr, visible + accessible in one text). */
+    await expect(booksBar.locator('.r319s-count')).toHaveText('كتابان');
 
     // The honest empty loans region renders (no fabricated rows) — the
     // indicator/empty contract: the page carries its §B2 count meta

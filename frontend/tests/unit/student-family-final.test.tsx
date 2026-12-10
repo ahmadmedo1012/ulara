@@ -153,7 +153,10 @@ describe('r299 — the student-learning family rides the patterns contract', () 
 
     const h1 = screen.getByRole('heading', { level: 1, name: 'التقويم الأكاديمي' });
     expect(h1).toHaveClass('pf-page-title');
-    expect(screen.getByText(/كل مواعيدك في نظرة واحدة/)).toBeInTheDocument();
+    /* r405 — the vague «كل مواعيدك في نظرة واحدة» retired for the
+       concrete surface inventory (slots, assignments, exam windows,
+       live streams, Libya clock). */
+    expect(screen.getByText(/حصصك الأسبوعية ومواعيد الواجبات ونوافذ الاختبارات والبث المباشر، بتوقيت ليبيا/)).toBeInTheDocument();
     // the month grid contract the page is known for is untouched.
     expect(container.querySelectorAll('.cal-grid button.cal-cell')).toHaveLength(42);
     expect(container.querySelector('.page')).toBeNull();

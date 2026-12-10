@@ -617,6 +617,11 @@ export default function AiAssistantPage() {
           confirmDeleteId={confirmDeleteId}
           busy={busy}
           suggestions={suggestions}
+          /* r405 W6 — one seat per state: while the canvas carries the
+           * welcome deck, the sidebar suggestion card rests (the same
+           * prompts may not own two visible seats); it returns with the
+           * first real exchange. */
+          showSuggestions={!(greetingOnly && !busy)}
           onOpen={(id: string) => void openConversation(id)}
           onNew={startNewConversation}
           onAskDelete={setConfirmDeleteId}
