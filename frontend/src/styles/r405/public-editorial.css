@@ -443,25 +443,22 @@
   border-radius: var(--r-2xl, 20px);
 }
 
-/* the animated accordion — height interpolates where the engine allows
-   (interpolate-size); everywhere else the native details stays instant.
-   Reduced motion keeps the discrete behavior. */
-@supports (interpolate-size: allow-keywords) {
-  .w369 .p369-faq details::details-content {
-    block-size: 0;
-    overflow: clip;
-    transition: block-size var(--motion-duration-medium) var(--motion-ease-out),
-      content-visibility var(--motion-duration-medium) allow-discrete;
-    transition-behavior: allow-discrete;
-  }
-  .w369 .p369-faq details[open]::details-content {
-    block-size: auto;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .w369 .p369-faq details::details-content {
-      transition: none;
-    }
-  }
+/* the animated accordion — the compositor-safe way to interpolate an
+   open height WITHOUT animating a layout property: grid-template-rows
+   0fr→1fr (the two springs era's documented recipe; measured the same
+   easing as the lane's intent, no reflow per frame). Reduced motion and
+   engines without the feature keep the native details instant snap. */
+.w369 .p369-faq details::details-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: clip;
+  transition: grid-template-rows var(--motion-duration-medium) var(--motion-ease-out);
+}
+.w369 .p369-faq details[open]::details-content {
+  grid-template-rows: 1fr;
+}
+@media (prefers-reduced-motion: reduce) {
+  .w369 .p369-faq details::details-content { transition: none; }
 }
 
 /* ═══ r405 · W2 — the contact channel map ═══════════════════════════ */

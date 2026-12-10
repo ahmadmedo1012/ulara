@@ -167,14 +167,13 @@
   gap: var(--w-s2);
   text-align: center;
 }
-.r5-demo-nums span { display: grid; gap: 2px; }
+.r5-demo-nums span { display: grid; gap: 2px; font-size: 0.75rem; color: var(--w2-ink-3, var(--w-ink)); }
 .r5-demo-nums b {
   font-family: var(--font-sans, inherit);
   font-variant-numeric: tabular-nums;
   font-size: 1.25rem;
   color: var(--w-ink);
 }
-.r5-demo-nums span { font-size: 0.75rem; color: var(--w2-ink-3, var(--w-ink)); }
 .r5-demo-bars { display: grid; gap: 8px; }
 .r5-demo-bars i {
   display: block;

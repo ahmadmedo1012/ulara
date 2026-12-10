@@ -29,7 +29,13 @@
   margin-block-end: calc(var(--w-s7) + 4px);
 }
 .r4-underline {
-  bottom: -0.22em;
+  /* merged canonical seat (was duplicated at §5): the drawn stroke stops
+     short of the sentence period, sits clear of the descenders, and no
+     longer spans the whole word — width auto with side insets. */
+  inset-inline-start: 2%;
+  inset-inline-end: 16%;
+  inline-size: auto;
+  bottom: -0.26em;
   block-size: 0.11em;
 }
 
@@ -116,14 +122,6 @@
   .w2-hero.r4-hero .r4-demo-chip { inset-inline-end: 6%; bottom: 15%; }
 }
 
-/* the drawn stroke stops short of the sentence period and sits
-   clear of the baseline descenders */
-.r4-underline {
-  inset-inline-start: 2%;
-  inset-inline-end: 16%;
-  inline-size: auto;
-  bottom: -0.26em;
-}
 
 /* ── 4 · the scroll cue: a real target ──────────────────────────── */
 .w2-hero.r4-hero .w2-hero-more {
