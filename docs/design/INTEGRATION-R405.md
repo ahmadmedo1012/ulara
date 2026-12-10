@@ -34,3 +34,6 @@ Live CI verdicts read on the merge head: size-gate SUCCESS · deadcode SUCCESS �
 
 ## Session 2 (continued)
 - S2-7 mobile parity: android-smoke root cause = IME swallowed the login-password tap (password typed INTO email field; forensics step-025) → flow hardened per-field. foojay-resolver fix = pluginManagement injection post-prebuild. Voice parity in app copy. World-parity twin fixed at the REAL seat (brand/world.ts + paper pole in design-tokens + builder resolver) — jest 2299/2299, semantic pin re-pinned. 4add802e pushed. Capture rig dispatched once on main for the foojay verify.
+
+## Session-2 close (final)
+main=f935a202. Vercel READY (product build 2e59df23). Web 3335/3335 · mobile 2299/2299 · 0 vulns. 72-cell atlas under44=0. Branches: main+heron-identity+stars. docs 2.7MB. Pending: capture-v2 conclusion; queued ci/sweep/smoke on docs-only heads; next levers: entry-CSS split (LCP 2.4s→target <2s), student TBT, majors one-at-a-time.
