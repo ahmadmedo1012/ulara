@@ -362,4 +362,82 @@ describe('useScrollRestoration — POP restores through the late content height 
       remove();
     }
   });
+
+  /* ── r415 — the watcher's write is gated on height actually arriving ──
+   *
+   * r377 removed every cutoff, so the re-apply loop ran apply() — a
+   * programmatic scrollTo (layout write + scroll read) — on EVERY
+   * frame for as long as the stored offset stayed un-honored. A
+   * permanently short destination (data that refetched smaller, a
+   * filtered list) burned that loop at 60fps forever. r415 keeps the
+   * determinism (no cutoffs) but only re-applies when the container's
+   * scrollHeight changed since the last apply. */
+  it('an unchanged height never re-writes — one apply while the destination stays short', async () => {
+    const { layout, mountLate, resolveContent } = makeLateHarness();
+    mountLate();
+    const remove = installClampingStub(layout);
+    /* Count the programmatic writes: the clamping stub itself, wrapped
+     * with a counter (the stub is what the hook calls). */
+    const proto = HTMLElement.prototype as unknown as { scrollTo: (opts?: ScrollToOptions) => void };
+    const realScrollTo = proto.scrollTo;
+    let writes = 0;
+    proto.scrollTo = function (this: HTMLElement, opts?: ScrollToOptions) {
+      writes += 1;
+      return realScrollTo.call(this, opts);
+    };
+    try {
+      // Grow /list, reach 800, leave — the entry persists 800.
+      act(() => resolveContent());
+      scrollToPosition(800);
+      fireEvent.click(document.querySelector<HTMLButtonElement>('button')!);
+      await flushFrame();
+      scrollToPosition(300);
+
+      // POP: /list remounts SHORT (max scroll 0) — the stored 800 can
+      // never be honored by the first apply.
+      fireEvent.click(document.querySelectorAll<HTMLButtonElement>('button')[1]!);
+      await flushFrame();
+      expect(scrollerOf().textContent).toContain('late list short');
+      const writesAfterFirstApply = writes; // the clamped apply already ran
+
+      // 40 frames of an unchanged height: the watcher stays armed but
+      // must not re-write the same clamped position each frame.
+      await flushFrames(40);
+      expect(writes).toBe(writesAfterFirstApply);
+      expect(scrollerOf().scrollTop).toBe(0);
+
+      // The moment the height DOES arrive, the restore re-applies.
+      layout.contentHeight = 2000;
+      await flushFrames(4);
+      expect(writes).toBe(writesAfterFirstApply + 1);
+      expect(scrollerOf().scrollTop).toBe(800);
+    } finally {
+      proto.scrollTo = realScrollTo;
+      remove();
+    }
+  });
+
+  it('a corrupted stored row (NaN) degrades to the top instead of arming a NaN loop', async () => {
+    const { mountLate } = makeLateHarness();
+    mountLate();
+    try {
+      // Reach /detail, then corrupt the outgoing entry's row.
+      fireEvent.click(document.querySelector<HTMLButtonElement>('button')!);
+      await flushFrame();
+      const key = Object.keys(sessionStorage).find((k) =>
+        k.startsWith('ulara.scroll:'),
+      )!;
+      sessionStorage.setItem(key, 'NaN');
+
+      // POP with the corrupted row: no stored position → the top, and
+      // the restore machinery stands down immediately (no NaN target).
+      fireEvent.click(document.querySelectorAll<HTMLButtonElement>('button')[1]!);
+      await flushFrame();
+      await flushFrames(3);
+      expect(Number.isNaN(scrollerOf().scrollTop)).toBe(false);
+      expect(scrollerOf().scrollTop).toBe(0);
+    } finally {
+      sessionStorage.clear();
+    }
+  });
 });

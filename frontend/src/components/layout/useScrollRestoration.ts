@@ -11,7 +11,14 @@ const SCROLL_STORAGE_KEY_PREFIX = 'ulara.scroll:';
 const readStoredScroll = (key: string): number | null => {
   try {
     const stored = sessionStorage.getItem(SCROLL_STORAGE_KEY_PREFIX + key);
-    return stored ? Number(stored) : null;
+    if (!stored) return null;
+    const parsed = Number(stored);
+    /* r415: a corrupted row ("NaN", "8e3x", truncation) parses to NaN —
+     * `?? 0` never catches it, and every comparison against NaN is
+     * false, so the watcher below could never honour (or stand down
+     * from) a NaN restore target. Non-finite rows read as "no stored
+     * position" and fall back to the top, exactly like a missing row. */
+    return Number.isFinite(parsed) ? parsed : null;
   } catch {
     return null;
   }
@@ -147,8 +154,12 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
       if (node.scrollTop !== expected) stopWatching(); // user intent wins
     };
 
+    // r415 — the scrollHeight the last apply() saw; the watcher's gate.
+    let lastApplyHeight = -1;
+
     const apply = () => {
       node.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+      lastApplyHeight = node.scrollHeight;
       expected = node.scrollTop;
       if (expected >= top - 1) {
         honored = true;
@@ -161,12 +172,23 @@ export function useScrollRestoration(scrollRef: React.RefObject<HTMLElement | nu
       if (honored) return;
       // r377 — deterministic: no wall-clock cutoff. The r363 4000ms budget
       // still stranded restores when height arrived after 4s under CI load.
-      // Keep re-applying until honored, user intent, or unmount/navigation
+      // Keep watching until honored, user intent, or unmount/navigation
       // (stopWatching on teardown). Height arrival is now inevitable, not timed.
+      //
+      // r415 — but the WATCH is not the WRITE. The r377 loop called apply()
+      // every frame — a programmatic scrollTo (style write + scroll read)
+      // 60×/s for as long as the offset stayed un-honored (a permanently
+      // short destination burns that loop forever). A frame whose scrollHeight
+      // equals the height at the last apply is a no-op: the write is gated on
+      // the height actually arriving, so the idle loop costs one cached layout
+      // read per frame and never re-writes the same clamped position. The
+      // determinism contract is untouched — the first height change still
+      // re-applies within one frame of arriving.
+      const heightAtLastApply = lastApplyHeight;
       watchRaf = requestAnimationFrame(() => {
         watchRaf = 0;
         if (honored) return;
-        apply();
+        if (node.scrollHeight !== heightAtLastApply) apply();
         tick();
       });
     };
