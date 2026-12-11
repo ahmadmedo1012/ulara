@@ -312,12 +312,20 @@ const COLOR_SAMPLES: ReadonlyArray<[string, string, boolean]> = [
    * — the ground sample never shipped; it no longer gates. */
   ['body', 'body', false],
   /* r369: the landing's warm-anatomy hooks join current-first (the
-   * w369 hero H1 + lead, the band cards) — same r291 convention. */
-  ['page-title', 'h1.pf-page-title, h1.page-title, h1.w369-h1, h1.p369-h1, h1.w369-h1, h1.auth-form-title, h1.nf-title', true],
-  ['page-subtitle', '.pf-page-desc, .page-subtitle, .w369-lead', true],
+   * w369 hero H1 + lead, the band cards) — same r291 convention.
+   * r416: the world landing re-keyed the hero anatomy (Hero.tsx
+   * h1.w2-hero-title + p.w2-lede, floating .r4-card surfaces), so
+   * `/` matched only `body` and tripped coverage-regression ×6
+   * against the r369-era baseline floor — current-anatomy hooks
+   * join, legacy fallbacks stay. The hero H1's text lives in
+   * word-split spans (.w2-hero-w, aria-hidden under the h1's
+   * aria-label), so the title sample targets a word span — the
+   * direct-text node that actually paints the headline. */
+  ['page-title', 'h1.w2-hero-title .w2-hero-w, h1.pf-page-title, h1.page-title, h1.w369-h1, h1.p369-h1, h1.w369-h1, h1.auth-form-title, h1.nf-title', true],
+  ['page-subtitle', '.w2-lede, .pf-page-desc, .page-subtitle, .w369-lead', true],
   ['metric-value', '.pf-stat-value, .metric-value', true],
   ['metric-label', '.pf-stat-label, .metric-label', true],
-  ['card', '.card, .hro-work-item, .rl-row, .w369-band, .w369-progress-card', false],
+  ['card', '.r4-card, .card, .hro-work-item, .rl-row, .w369-band, .w369-progress-card', false],
   ['sidebar-item', '.nav-item.on, .sidebar .nav-item', true],
   ['text-subtle', '.text-subtle', true],
 ];

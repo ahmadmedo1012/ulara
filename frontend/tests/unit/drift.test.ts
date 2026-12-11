@@ -143,6 +143,18 @@ describe('detectDrift', () => {
           motionTreatments: [
             { selector: '.x', durationMs: 220, easing: 'ease' },
             { selector: '.y', durationMs: 380, easing: 'ease' },
+            // r416: LIFE v1 rungs + hero scoped seat (see the fold-in
+            // note on KNOWN_DURATIONS_MS) — canonical token motion.
+            { selector: '.snappy', durationMs: 375, easing: 'linear()' },
+            { selector: '.gentle', durationMs: 570, easing: 'linear()' },
+            { selector: '.lively', durationMs: 600, easing: 'linear()' },
+            { selector: '.route', durationMs: 360, easing: 'linear()' },
+            { selector: '.draw', durationMs: 900, easing: 'linear()' },
+            { selector: '.float-a', durationMs: 9_500, easing: 'ease' },
+            { selector: '.float-b', durationMs: 11_000, easing: 'ease' },
+            { selector: '.float-c', durationMs: 12_500, easing: 'ease' },
+            { selector: '.breathe', durationMs: 9_000, easing: 'ease' },
+            { selector: '.drift', durationMs: 14_000, easing: 'ease' },
           ],
         }),
       ]),

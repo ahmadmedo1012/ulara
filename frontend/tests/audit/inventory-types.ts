@@ -278,4 +278,24 @@ export const KNOWN_DURATIONS_MS: ReadonlyArray<number> = [
   // .hi-tag's 0.35s opacity/transform seat — the inspection chip's
   // own entrance, same authored-cinematic convention as r331/r341.
   350,
+  // r416 integration (LIFE v1 fold-in — same one-cycle convention):
+  // the LIFE contract's spring settle rungs (life-contract.css
+  // --life-spring-snappy-dur 375ms / --life-spring-gentle-dur 570ms /
+  // --life-spring-lively-dur 600ms) and route rung
+  // (--life-route-dur 360ms) were authored after this list; every
+  // consumer references the vars (measured easings are the sampled
+  // linear() curves verbatim — sb-pill, hero words, auth card), so
+  // the audit flagged canonical LIFE motion as "ad-hoc" (×200 of the
+  // 246 motion findings on the r416 slice). The LIFE gate
+  // (scripts/check-life.mjs) sanctions the same rungs independently.
+  // Plus the landing hero's scoped rung seat (landing-hero-base.css
+  // .w2-hero.r4-hero — "raw time lives here and only here"): the
+  // 0.9s headline-underline draw (--r4-dur-draw-2, captured on the
+  // hero path) and the four float periods retimed INTO the LIFE
+  // ambient band 9–26s (--r4-float-a/b/c/d 9.5/11/12.5/9s), and the
+  // LIFE ambient rungs themselves (--life-ambient-breathe 9s — the
+  // illustrations.css breathe/blink loops; --life-ambient-drift 14s
+  // — drift/sway/rise loops + auth drift). Ad-hoc literals still
+  // flag; only the authored token values join.
+  375, 570, 600, 360, 900, 9_500, 11_000, 12_500, 9_000, 14_000,
 ];
