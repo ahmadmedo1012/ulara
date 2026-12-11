@@ -67,8 +67,8 @@ import {
  * Streaming: POST /ai/chat?stream=1 over XHR-SSE (./stream) — tokens render
  * the moment they arrive; the `done` frame's reply replaces the client
  * buffer (a transport drop can never truncate the answer on screen); the
- * stop button aborts (the server persists NOTHING for an aborted turn —
- * the kept partial text is labeled «أُوقف الردّ», honestly). When XHR
+ * stop button aborts and keeps partial text without claiming whether a
+ * server write had already completed before the connection closed. When XHR
  * streaming is unavailable the JSON grammar (aiApi.chat) takes over with
  * the typing shimmer — same engine, no streaming pretense.
  *
@@ -101,6 +101,11 @@ export function Assistant(props: AssistantProps = {}) {
   return (
     <ScopedAssistant key={JSON.stringify([userId, membershipRole, scope])} {...props} userId={userId} scope={scope} />
   );
+}
+
+// A completed turn can fall back even when the configured provider is external.
+function aiNotice(reply: object): string | undefined {
+  return "notice" in reply && typeof reply.notice === "string" ? reply.notice : undefined;
 }
 
 const MAX_CHAT_LENGTH = 4000;
@@ -284,6 +289,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
               messageId: final.messageId,
               engine: final.engine,
               model: final.model,
+              notice: aiNotice(final),
               citations: final.citations,
             }),
           );
@@ -304,6 +310,7 @@ function ScopedAssistant({ role = "student", stacked = false, onBack, userId, sc
             messageId: res.messageId,
             engine: res.engine,
             model: res.model,
+            notice: aiNotice(res),
             citations: (res.citations as AiCitation[] | undefined) ?? [],
           }),
         );
@@ -831,11 +838,14 @@ function TurnBubble({
             citations={turn.status === "done" ? citations : undefined}
             onCitationPress={onCitationPress}
           />
+          {turn.status === "done" && turn.notice ? (
+            <T variant="xs" color="muted">{turn.notice}</T>
+          ) : null}
           {turn.status === "streaming" || turn.status === "stopped" ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6], paddingTop: sp[4] }}>
               {turn.status === "streaming" ? <Skeleton width={10} height={14} radius={2} /> : null}
               <T variant="xs" color="faint">
-                {turn.status === "streaming" ? "يكتب…" : "أُوقف الردّ — لم يُحفظ في السجلّ"}
+                {turn.status === "streaming" ? "يكتب…" : "أُوقف الردّ قبل تأكيد حفظه في السجلّ"}
               </T>
             </View>
           ) : null}

@@ -16,7 +16,7 @@ import { RefreshControl, ScrollView, View, useWindowDimensions, type StyleProp, 
 import { router } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { teacherApi } from "@/api/teacher";
-import { ApiError } from "@/api/client";
+import { humanizeError } from "@/lib/errors";
 import type { KnowledgeGap, ResumeCard, Submission } from "@/api/types";
 import type { MaterialRow, ResultCourse, StudentDashboard } from "@/api/student";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -279,6 +279,11 @@ export interface SubmitTarget {
   courseName?: string | null;
 }
 
+/** Same two URL prefixes accepted by the submission route's wire schema. */
+export function isAssignmentAttachmentUrl(url: string): boolean {
+  return url.startsWith("https://") || url.startsWith("/api/v1/files/papers/");
+}
+
 /** «تسليم الواجب» — text answer + optional file URL, web validation copy. */
 export function AssignSubmitSheet({
   open,
@@ -315,18 +320,19 @@ export function AssignSubmitSheet({
       qc.invalidateQueries({ queryKey: ["offerings", offeringId] });
     },
     onError: (e) => {
-      setValidationError((e as ApiError).message);
+      setValidationError(humanizeError(e));
     },
   });
 
   const onSubmit = () => {
+    if (submit.isPending) return;
     const text = textAnswer.trim();
     const file = fileUrl.trim();
     if (!text && !file) {
       setValidationError("أدخل إجابة نصية أو رابط ملف على الأقل قبل التسليم.");
       return;
     }
-    if (file && !(/^https?:\/\//.test(file) || file.startsWith("/api/v1/files/papers/"))) {
+    if (file && !isAssignmentAttachmentUrl(file)) {
       setValidationError("رابط الملف يجب أن يبدأ بـ https:// — وإجابتك النصيّة وحدها تكفي للتسليم.");
       return;
     }
@@ -367,6 +373,8 @@ export function AssignSubmitSheet({
 
         {done ? (
           <View
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
             style={{
               gap: sp[6],
               borderWidth: 1,
@@ -389,8 +397,8 @@ export function AssignSubmitSheet({
             <Field
               label="إجابتك النصيّة"
               value={textAnswer}
-              onChangeText={setTextAnswer}
-              error={validationError}
+              onChangeText={(value) => { setTextAnswer(value); setValidationError(null); }}
+              editable={!submit.isPending}
               multiline
               placeholder="اكتب إجابتك هنا…"
               maxLength={8000}
@@ -398,7 +406,8 @@ export function AssignSubmitSheet({
             <Field
               label="رابط ملف (اختياري)"
               value={fileUrl}
-              onChangeText={setFileUrl}
+              onChangeText={(value) => { setFileUrl(value); setValidationError(null); }}
+              editable={!submit.isPending}
               hint="رابط خارجي اختياري يبدأ بـ https:// (مثل ملف على Drive) — إجابتك النصيّة وحدها تكفي للتسليم."
               keyboardType="url"
               autoCapitalize="none"
@@ -406,8 +415,8 @@ export function AssignSubmitSheet({
               placeholder="https://…"
               maxLength={500}
             />
-            {submit.isError && validationError ? (
-              <T variant="sm" color="danger">
+            {validationError ? (
+              <T variant="sm" color="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">
                 {validationError}
               </T>
             ) : null}

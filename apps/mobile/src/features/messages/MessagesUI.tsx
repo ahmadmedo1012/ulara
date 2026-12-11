@@ -25,7 +25,7 @@
  *   · Send failures: humanizeError + haptics.notify('error'); the draft
  *     stays in the field, send = retry.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
@@ -36,7 +36,6 @@ import Check from "lucide-react-native/icons/check";
 import CheckCheck from "lucide-react-native/icons/check-check";
 import Send from "lucide-react-native/icons/send";
 import ArrowRight from "lucide-react-native/icons/arrow-right";
-import { ApiError } from "@/api/client";
 import { studentApi } from "@/api/student";
 import type { Message } from "@/api/types";
 import { useSession } from "@/auth/session";
@@ -63,6 +62,7 @@ import {
 } from "@/features/messages/logic";
 
 const LIMIT = 30;
+const MAX_MESSAGE_LENGTH = 4000;
 
 /**
  * MutedChip — M8: the messages unread counts ride M1's SECONDARY chip
@@ -96,15 +96,18 @@ function MutedChip({ label }: { label: string }) {
  *  natively; disk caching is on by default). */
 
 export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
+  const scope = useInstitutionScope();
+  const myId = useSession((s) => s.user?.id ?? "");
+  return <ScopedMessages key={JSON.stringify([myId, scope])} onBack={onBack} myId={myId} scope={scope} />;
+}
+
+function ScopedMessages({ onBack, myId, scope }: { onBack?: () => void; myId: string; scope: string | null }) {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
-  const scope = useInstitutionScope();
-  const me = useSession((s) => s.user);
-  const myId = me?.id ?? "";
 
   const list = usePagedList<Message>({
-    queryKey: ["me", "messages", "cursor", LIMIT, scope],
+    queryKey: ["me", "messages", "cursor", LIMIT, myId, scope],
     fetchPage: (page) => studentApi.messages(page, LIMIT),
     fetchCursor: (cursor) => studentApi.messagesCursor(cursor, LIMIT),
     limit: LIMIT,
@@ -306,16 +309,13 @@ function useThreadComposer(user: Correspondent) {
   const qc = useQueryClient();
   const [reply, setReply] = useState("");
   const [replyError, setReplyError] = useState<string | null>(null);
+  const submitting = useRef(false);
 
   const send = useMutation({
-    mutationFn: async () => {
-      const body = reply.trim();
-      if (body === "") throw new ApiError("EMPTY", "اكتب نص الرسالة قبل الإرسال.", 400);
-      return studentApi.sendMessage({ toUserId: user.id, body });
-    },
-    onSuccess: () => {
+    mutationFn: (body: string) => studentApi.sendMessage({ toUserId: user.id, body }),
+    onSuccess: (_result, body) => {
       haptics.notify("success");
-      setReply("");
+      setReply((current) => current.trim() === body ? "" : current);
       setReplyError(null);
       qc.invalidateQueries({ queryKey: ["me", "messages"] });
     },
@@ -323,18 +323,22 @@ function useThreadComposer(user: Correspondent) {
       haptics.notify("error");
       setReplyError(humanizeError(e));
     },
+    onSettled: () => { submitting.current = false; },
   });
 
+  const canSend = reply.trim().length > 0 && reply.trim().length <= MAX_MESSAGE_LENGTH;
   const onSend = () => {
+    if (!canSend || submitting.current) return;
+    submitting.current = true;
     haptics.impact("light");
     setReplyError(null);
-    send.mutate();
+    send.mutate(reply.trim());
   };
   const onChange = (v: string) => {
     setReply(v);
     setReplyError(null);
   };
-  return { reply, onChange, replyError, send, onSend };
+  return { reply, onChange, replyError, send, onSend, canSend };
 }
 
 type ThreadComposer = ReturnType<typeof useThreadComposer>;
@@ -368,6 +372,7 @@ function SendButton({ c }: { c: ThreadComposer }) {
       kind="accent"
       small
       loading={c.send.isPending}
+      disabled={!c.canSend}
       onPress={c.onSend}
       icon={<Send size={14} color={p.accentFg} />}
       accessibilityLabel="إرسال الرد"
@@ -450,6 +455,7 @@ function ThreadSheet({
                   placeholder="اكتب ردّك…"
                   accessibilityLabel="نص الرد"
                   multiline
+                  maxLength={MAX_MESSAGE_LENGTH}
                   onSubmitEditing={c.onSend}
                   returnKeyType="send"
                 />
@@ -538,6 +544,7 @@ function ThreadPane({
             placeholderTextColor={p.textFaint}
             accessibilityLabel="نص الرد"
             multiline
+            maxLength={MAX_MESSAGE_LENGTH}
             onSubmitEditing={c.onSend}
             returnKeyType="send"
             style={{

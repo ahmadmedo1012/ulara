@@ -90,3 +90,16 @@ it("keeps the active thread on failed delete and clears only after success", asy
   expect(aiApi.deleteConversation).toHaveBeenNthCalledWith(1, "a1");
   expect(aiApi.deleteConversation).toHaveBeenNthCalledWith(2, "a1");
 });
+
+
+it("discloses the server's per-answer template fallback despite an external provider badge", async () => {
+  jest.mocked(aiApi.config).mockResolvedValue({ provider: "openrouter" });
+  const reply = { conversationId: "a1", messageId: "m1", reply: "رد قالبي", notice: "تعذّر المزوّد الخارجي. هذا رد قالبي." };
+  jest.mocked(aiApi.chat).mockResolvedValue(reply);
+  const r = await mount();
+  await r.findByText("مزوّد: openrouter");
+  await fireEvent.changeText(r.getByLabelText("سؤالك للمساعد"), "سؤال");
+  await fireEvent.press(r.getByLabelText("إرسال"));
+  await r.findByText(reply.notice);
+  expect(r.getByText(reply.reply)).toBeTruthy();
+});
