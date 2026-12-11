@@ -50,7 +50,10 @@ export function SplitView({
   return (
     <div className={`pf-split${listWidth === 'narrow' ? ' narrow' : ''}`}>
       <div className="pf-split-list">{list}</div>
-      <div className="pf-split-detail" aria-label={detailTitle}>
+      {/* r415: role="region" — an aria-label on a role-less <div> is
+       * ignored by AT; the desktop detail pane is a navigable
+       * landmark exactly like DataSheet's own labelled wrapper. */}
+      <div className="pf-split-detail" role="region" aria-label={detailTitle}>
         {desktopDetail}
       </div>
       {narrow && (
