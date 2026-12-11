@@ -10,9 +10,11 @@ Judged by viewed pixels and measured numbers, not by gates.
    («قبل / بعد أُلارا»), and a phone variant that reads words → before → after
    with no pinned hijack. *Still open under T1:* the live fixture demo beyond
    the mastery path, and the mega footer.
-2. **T6 · Performance users feel** — split the entry CSS by page family,
-   cut the react entry scripting, cut dashboard TBT. *Target:* production
-   mobile `/` perf ≥ 0.92, LCP ≤ 2.0 s, TBT ≤ 300 ms, CLS ≤ 0.05.
+2. **T6 · Performance users feel — landing part DONE (wave 3).** The first
+   fold no longer waits for the reveal engine: production mobile `/` perf
+   **0.80 → 0.95**, LCP **4.3 s → 0.8–1.0 s**, TBT 220–240 ms, CLS ≤0.005.
+   *Remaining:* entry CSS 104.6 KB gz split by page family (landing critical
+   ≤~40 KB), student-dashboard TBT ≤350 ms (needs an authed Lighthouse run).
 3. **T4 · Flagship screens** — student dashboard, mastery matrix, lecture
    player, exam, teacher grading, admin/owner dashboards. Two variants each,
    pick one, finish states + dark + 360/390/430. *Target:* rubric ≥ 9.

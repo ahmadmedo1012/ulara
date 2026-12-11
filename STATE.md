@@ -1,37 +1,30 @@
 # r413 · wave log (rewritten each wave — ≤30 lines)
 
-`main` = T1 commit (this wave) · working branch `world/r413`
-Rollback tags: `pre-wave0` = `33087555` · `pre-wave1-r413` = `2788d4ae` ·
-`pre-t1-r413` = `b24765d8`
+`main` = T6 landing-paint commit · working branch `world/r413`
+Tags: `pre-wave0` `33087555` · `pre-wave1-r413` `2788d4ae` · `pre-t1-r413`
+`b24765d8` · `pre-t6-r413` `86c76a69`
 
-## Wave 0 — r412 promoted (verified)
-- Fast-forward of `wip/r412-slop` (+ skip-link focus fix, APK meta refresh).
-- tsc 0 · build 0 · landing overlap audit 0 · booked screenshots.
+## Waves 0–2 (done, verified)
+- r412 promoted. Hero mastery path: draggable 20-station card (44px, keyboard,
+  RTL). T1 rhythm: one band cadence, ink gaps 126–150px at 1440 / 87–107px at
+  390 (was 200–235); story named «قبل / بعد أُلارا»; phone story stacked, skin
+  visible, words → before → after; sticky CTA absent at the top.
 
-## Wave 1 — the hero's interactive mastery path
-- `MasteryPath.tsx` replaces the static «مسار الإتقان» card: a native range
-  (44px, keyboard, RTL) fills the ring, the count and the dot row; at 20 it
-  reads «أتممت المسار». Demo label kept.
-
-## Wave 2 — T1: landing rhythm + role narrative
-- One band cadence: every sheet's seam is 64px of padding either side of the
-  24px overlap (was 112 → measured ink gaps 200–235px, now 126–150px at 1440
-  and 87–107px at 390). Head → body is one rung (--w-s5).
-- The story band joins the page measure (it was the one full-bleed section).
-- Role narrative: the stage names both poles — «قبل أُلارا» on the desk,
-  a new «بعد أُلارا» chip that fades in on the same --p; the desk cap leaves
-  as the after state arrives.
-- Phone fixes found by looking: the pin stayed two-column at ≤960 (cascade
-  order — the later sheet's unconditional grid beat the earlier media rule),
-  so the copy ran off the edge; the stacked skin stayed hidden at rest
-  (blank white card); phones now read words → before → after.
-- Sticky phone CTA is absent at the top instead of sliding out of the fold
-  (its exit overlapped the hero card — the audit's text-over-text).
-- Verified: tsc 0 · build 0 · funnel unit 17/17 · stylelint/colour/raw-CSS/
-  motion 0 findings · overlap audit clean 320–1920 both themes · no blank
-  viewport at 390/1440 · screenshots viewed 1440 + 390, light + dark.
+## Wave 3 — T6: the landing's first fold paints (verified on production)
+- Cause: the eyebrow, lede and both doors began at opacity:0 until the reveal
+  engine ran. The lede was the LCP element with 1.49s element-render delay.
+- Fix: those four nodes no longer carry `data-w2-reveal`; the headline words
+  and the art keep their motion.
+- Production Lighthouse (mobile, simulate), `/` run 1 / run 2:
+  perf **0.80 → 0.95 / 0.95**, LCP **4.3s → 1.0s / 0.8s**, TBT 250 → 220/240ms,
+  CLS 0.004 → 0.005/0.001, a11y 1.0. All `/` targets met (≥0.92, ≤2.0s,
+  ≤300ms, ≤0.05).
+- Local built app: element render delay 1.49s → 0.245s, perf 0.97.
+- `/auth`: perf 0.85, LCP 4.2s, CLS 0, a11y 1.0 — its form is a lazy route
+  chunk; open (not in the exit scorecard, which asks a11y 1.0 there).
 
 ## Open
-- Playwright e2e cannot start in this clone (two `playwright` copies) —
-  pre-existing; the built-app smoke is a direct browser script.
-- Next: T6 entry CSS + dashboard TBT, then T4 flagship screens (atlas first).
+- T6 remainder: entry CSS 104.6 KB gz split by page family (landing critical
+  ≤~40 KB), student-dashboard TBT ≤350ms (needs an authed Lighthouse session).
+- Playwright e2e cannot start in this clone (two `playwright` copies).
+- Next: T4 flagship screens (atlas first), then T3 motion, T2 art, T5 grammar.
