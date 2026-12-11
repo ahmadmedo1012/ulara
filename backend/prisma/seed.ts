@@ -61,35 +61,13 @@
  * accounts (never real users' data). The backend boot path can also
  * run it by setting ULARA_TEST_ACCOUNTS=1 (see backend/src/index.ts).
  *
- * NOTE (final-polish audit, 2026-09-28): the PRODUCTION database was
- * seeded by older generations of this file whose demo passwords differ
- * — those legacy accounts still authenticate with their old password
- * until the owner re-runs this seed. The ensure pass creates/resets
- * the CURRENT @test.ly set regardless of that legacy state.
- *
- * r180 — DEPLOY-TIME SEEDING + r183 — ESTABLISHED-DB GUARD: the root
- * `npm run build` chains `db:seed` after `db:deploy` (Render runs it in
- * the service's build environment), so a FRESH install migrates then
- * self-initializes the two-workspace demo data. Since r183 a NORMAL
- * redeploy of an ESTABLISHED database (any users exist) SKIPS the seed
- * entirely — zero writes: passwords, settings and academic records are
- * not even read for update. The deliberate demo-reset path is explicit
- * and operator-invoked ONLY: `ULARA_SEED_FORCE=1` (`npm run
- * db:seed:force`), which re-runs the full create-only body including the
- * documented demo-password resets and demo-freshness refreshes. CI
- * never runs the root build, so this only executes on Render deploys.
- *
- * The seed body itself is fully NON-DESTRUCTIVE (the r145
- * production-refusal guard is retired — its premise, the wipe-and-reseed
- * of exams/announcements/competitions/events/chapters/lessons, is
- * gone): every section is create-once, so teacher-authored exams and
- * questions, student attempts, admin announcements, live competitions
- * with entries, RSVP'd events, curriculum chapters, training progress,
- * grades, mastery, watch events and skill levels ALL survive re-runs.
- * The only deliberately repeating writes (force path): (a) demo
- * passwords are reset to the documented value (keeps demo credentials
- * usable), (b) notification timestamps + training-track catalogue
- * metadata are refreshed (deliberate demo freshness).
+ * Runtime policy: production runs reference catalogs and legacy backfills.
+ * Only the canonical test-account seeder may maintain demo accounts there,
+ * with its explicit production opt-in and categorical OWNER refusal.
+ * Forced seeding is rejected in production before database work begins.
+ * On disposable non-production databases, a fresh install (or an explicit
+ * ULARA_SEED_FORCE=1) runs the full demo corpus. An established database
+ * without FORCE runs only the canonical test-account and reference paths.
  *
  * NOTE (r183 brand voice): all seed copy speaks in the ULARA
  * platform voice («منصّة أُلارا») — the demo workspace is DATA
@@ -109,6 +87,8 @@ import {
   Role,
   NotificationType,
 } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
+import { pathToFileURL } from 'node:url';
 import { hashPassword } from '../src/lib/password.js';
 import { utcDayStart } from '../src/lib/dates.js';
 import { ensureTestAccounts, testAccountsRuntimePolicy } from '../src/modules/auth/test-accounts.js';
@@ -123,34 +103,22 @@ import {
 import { seedPilotCohort } from './seed-pilot.js';
 import { TEST_PASSWORD } from '../src/modules/auth/test-accounts.data.js';
 
-const prisma = new PrismaClient();
-
-async function main() {
-  // ─── r183 — established-database guard ────────────────────────
-  // A NORMAL redeploy must never touch an established database: with
-  // any users present the seed skips ENTIRELY (zero writes). Fresh
-  // installs (no users) self-bootstrap. The deliberate demo reset is
-  // explicit and conscious: ULARA_SEED_FORCE=1 (npm run
-  // db:seed:force) — guarded so no accidental production path sets it.
+/** Production can seed reference data and run the canonical demo policy,
+ * but must never enter the full legacy fixture path. */
+export async function seedDatabase(prisma: PrismaClient) {
+  const policy = testAccountsRuntimePolicy();
   const force = process.env.ULARA_SEED_FORCE === '1';
-  const existingUsers = await prisma.user.count();
-  if (existingUsers > 0 && !force) {
-    // R320 §C — the test accounts are the ONE explicit exception to
-    // the r183 zero-writes rule: idempotent upserts keyed by the fixed
-    // @test.ly emails (password/lock-state reset + the extra jobs),
-    // touching nothing else. See src/modules/auth/test-accounts.ts.
-    const ensured = await ensureTestAccounts(prisma);
-    // r352 — the reference catalogs are the SECOND explicit exception:
-    // additive upserts (authorities, institution types, credential
-    // types, position templates, criteria sets) + the guarded mirror
-    // backfills. Established databases gain the new catalogs on their
-    // next deploy without touching any existing row's content.
+  if (policy.production && force) {
+    throw new Error('Forced demo seeding is not allowed in production.');
+  }
+
+  const existingUsers = policy.production ? null : await prisma.user.count();
+  if (policy.production || (existingUsers !== null && existingUsers > 0 && !force)) {
+    const ensured = policy.demoAllowed ? await ensureTestAccounts(prisma) : 0;
     await ensureR352Catalogs(prisma);
     await backfillOrgUnitsFromLegacy(prisma);
     await backfillLegacyAppointments(prisma);
-    console.log(
-      `ℹ بذرة r183: القاعدة مؤسَّسة (${existingUsers} مستخدمًا) — التشغيل العادي للنشر لا يكتب شيئًا أصلًا، باستثناء حسابات الاختبار الموثقة (${ensured} حسابًا على نطاق test.ly) وكتالوجات r352 الإضافية / seed skipped: established database, zero writes except the documented @test.ly test accounts and the additive r352 catalogs.`,
-    );
+    console.log(`Reference catalogs and legacy backfills completed. Canonical demo accounts ensured: ${ensured}. Full demo seed skipped.`);
     return;
   }
   if (force) {
@@ -227,7 +195,7 @@ async function main() {
     create: { name: 'علوم الحاسوب', nameEn: 'Computer Science', facultyId: csFaculty.id },
     update: {},
   });
-  const isDept = await prisma.department.upsert({
+  await prisma.department.upsert({
     where: { facultyId_name: { facultyId: csFaculty.id, name: 'نظم المعلومات' } },
     create: { name: 'نظم المعلومات', nameEn: 'Information Systems', facultyId: csFaculty.id },
     update: {},
@@ -1850,7 +1818,7 @@ async function main() {
         body: 'مكتب ضمان الجودة سيبدأ جولته الفصلية لمراجعة المقررات والمحاضرات المنشورة. جميع البيانات متاحة في لوحة الجودة.',
         iconEmoji: '✅',
       },
-  ];
+  ] satisfies Prisma.AnnouncementUncheckedCreateInput[];
   for (const ann of announcementDefs) {
     const existingannouncement = await prisma.announcement.findFirst({ where: { authorId: ann.authorId, title: ann.title }, select: { id: true } });
     if (!existingannouncement) await prisma.announcement.create({ data: ann });
@@ -1952,23 +1920,16 @@ async function main() {
   console.log('✅ Seed complete.');
 }
 
-// r180 — the r145 fail-closed production guard is RETIRED: its
-// premise (the seed wiped exam attempts, curriculum, announcements,
-// competitions and events on every run) no longer holds — every
-// section is now create-once (see the r180 notes at the top of this
-// file). Deploy-time seeding on Render runs with NODE_ENV=production
-// BY DESIGN; the only deliberately repeating writes are the
-// documented demo-password resets and catalogue metadata refreshes.
-if (process.env.NODE_ENV === 'production') {
-  console.log(
-    'ℹ بذرة r183: إنشاء-فقط عند التشغيل الأولي أو الواعي (FORCE) — كلمات مرور العرض تُضبط للقيمة الموثقة في مسار FORCE فقط، والقاعدة المؤسَّسة تُتخطى بالكامل في النشر العادي.',
-  );
-}
+const invokedDirectly = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 
-main()
-  .catch(async (err) => {
+if (invokedDirectly) {
+  const prisma = new PrismaClient();
+  try {
+    await seedDatabase(prisma);
+  } catch (err) {
     console.error(err);
+    process.exitCode = 1;
+  } finally {
     await prisma.$disconnect();
-    process.exit(1);
-  })
-  .finally(async () => prisma.$disconnect());
+  }
+}
