@@ -38,6 +38,9 @@ test.describe('r415 · public-surface baselines', () => {
       for (const route of PUBLIC_ROUTES) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(route, { waitUntil: 'load' });
+        // The SPA mounts client-side — under parallel load a fixed wait
+        // races the mount (measured r415). Wait for the shell itself.
+        await page.waitForSelector('main', { timeout: 20_000 });
         await page.waitForTimeout(300); // settle entrance motion
         const m = await page.evaluate(() => ({
           sw: document.documentElement.scrollWidth,
@@ -56,6 +59,7 @@ test.describe('r415 · public-surface baselines', () => {
     test(`keyboard/name/landmark baseline on ${route}`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(route, { waitUntil: 'load' });
+      await page.waitForSelector('main', { timeout: 20_000 });
       await page.waitForTimeout(400);
       const res = await page.evaluate(() => {
         const skip = document.querySelector('a[href^="#"]');
@@ -90,6 +94,7 @@ test.describe('r415 · public-surface baselines', () => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/', { waitUntil: 'load' });
+    await page.waitForSelector('main', { timeout: 20_000 });
     await page.waitForTimeout(400);
     const m = await page.evaluate(() => ({
       sw: document.documentElement.scrollWidth,
