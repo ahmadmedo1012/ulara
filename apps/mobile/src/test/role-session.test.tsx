@@ -13,7 +13,7 @@
  * that runs on every push.
  */
 import React from "react";
-import { render, act } from "@testing-library/react-native";
+import { cleanup, render, act } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { POISON, type PoisonKind } from "./poison";
@@ -67,17 +67,25 @@ async function flushAsyncWork(rounds = 3): Promise<void> {
   }
 }
 
-/** The post-login mount: session set → hostile API → assert the contract. */
-async function mountSignedIn(
-  Component: React.ComponentType,
-  role: AppRole,
-): Promise<Awaited<ReturnType<typeof render>>> {
-  const queryClient = new QueryClient({
+// Keep the caches reachable until all their mounted observers are gone.
+const queryClients = new Set<QueryClient>();
+function makeClient() {
+  const client = new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: 0 },
       mutations: { retry: false },
     },
   });
+  queryClients.add(client);
+  return client;
+}
+
+/** The post-login mount: session set → hostile API → assert the contract. */
+async function mountSignedIn(
+  Component: React.ComponentType,
+  role: AppRole,
+): Promise<Awaited<ReturnType<typeof render>>> {
+  const queryClient = makeClient();
   useSession.setState({
     user: makeUser(role),
     accessToken: "test-access",
@@ -138,7 +146,11 @@ describe("A2 — post-login survival, per role (hostile /me and everything else)
     spy = jest.spyOn(console, "error").mockImplementation(() => undefined);
     warnSpy = jest.spyOn(console, "warn").mockImplementation(() => undefined);
   });
-  afterEach(() => {
+  afterEach(async () => {
+    // Cleanup must run before the scheduler changes back to real timers.
+    await cleanup();
+    for (const client of queryClients) client.clear();
+    queryClients.clear();
     jest.useRealTimers();
     spy.mockRestore();
     warnSpy.mockRestore();
@@ -178,9 +190,7 @@ describe("A2 — post-login survival, per role (hostile /me and everything else)
     "%s without institution → /select-institution renders, never white",
     async (role) => {
       POISON.kind = "missing-fields";
-      const queryClient = new QueryClient({
-        defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
-      });
+      const queryClient = makeClient();
       useSession.setState({
         user: { ...makeUser(role), currentInstitution: null, memberships: [] },
         accessToken: "t",
