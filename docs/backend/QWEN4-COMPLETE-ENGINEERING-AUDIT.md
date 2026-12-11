@@ -147,7 +147,7 @@ Fresh runs on this box (HEAD `da71ce79`):
 | `cd backend && npm run test` (`vitest run`) | **139 files passed \| 1 skipped (140); 2525 tests passed \| 19 skipped (2544); 7.72 s** |
 | `node node_modules/eslint/bin/eslint.js backend/tests/modules/institution-dto.test.ts` | **exit 0** (file outside lint scope by ignore pattern; CI lint covers `src` trees) |
 | `gitleaks detect --no-git --source backend/tests/modules/institution-dto.test.ts` | **exit 0 — no leaks found** |
-| `npm audit` (full) | **0 vulnerabilities** (info/low/moderate/high/critical all 0) |
+| `npm audit` (full) | **3 moderate** (`svgo` → `css-select`/`css-what`, dev-only) — re-measured 2026-12-11 on `wip/final-backend-20261211` (the earlier "0" claim here was wrong; the s3rver chain's 7 findings ARE gone) |
 | `npm audit --omit=dev` | **0 vulnerabilities** |
 
 Coverage shipped this branch:
@@ -181,7 +181,7 @@ No route, schema, or frontend source changed. Production runtime unaffected.
 | R1 | 196 of 206 mutations lack a **per-route** limiter | Medium | Covered by global 1000/15 min + auth on all 371 non-public routes; sensitive ops have strict limiters. Design choice. Monitor via `SLOW_QUERY_MS`. |
 | R2 | Lockout bounded overshoot (attempts mid-argon2 complete past the lock check) | Low | Documented in `lockout.ts`; bounded, not a bypass. |
 | R3 | IP-keyed limiters spoofable via `X-Forwarded-For` when not behind exactly one appending proxy | Low | Production topology (Vercel/Render edge) is safe; only direct/dev exposure affected. Probe-verified. |
-| R4 | `svgo` → `css-select`/`css-what` dev-only advisories | Low→**Closed** | Fresh `npm audit` = **0**; the moderate chain is no longer reported (upstream advisory DB updated). Dev-only, first-party SVG input regardless. |
+| R4 | `svgo` → `css-select`/`css-what` dev-only advisories | Low — **accepted, not closed** | Fresh `npm audit` (2026-12-11) still reports the 3-moderate dev-only chain; no non-breaking fix exists (`svgo@4.1.0` is latest). Dev-only, first-party SVG input regardless. The s3rver chain (7 findings) is closed by this branch. |
 | R5 | No composite tenant-ownership FK constraints | Low | Guard layer proves membership per op; cross-tenant misses are `notFound`. Defense-in-depth gap only. |
 | R6 | deadcode baseline drifted behind main | Info | Pre-existing, frontend/deadcode owner's item. Not this PR's regression (confirmed by stash test on clean `origin/main`). |
 | R7 | 132 unbounded `findMany` / 237 mutation `where` without `institutionId` | Info | Candidate lists (§7), not verdicts; need route-level ownership confirmation before reporting. |
@@ -221,5 +221,6 @@ Measured on `origin/main` @ `4e0b4447` and re-confirmed by stashing this branch'
 - **deadcode ratchet** regressed on clean `origin/main` (frontend identical to main; this PR touches no frontend source).
 - **CI on main**: failures = Product sweep, Pixel check, CI E2E shards; `Surface drift` is `continue-on-error: true` (advisory, r397 owner order). These predate this branch.
 
-This PR removes one gate condition (the s3rver advisory chain → `npm audit` 0) and fixes one script
+This PR removes one gate condition (the s3rver advisory chain — 7 findings gone;
+3 dev-only `svgo` moderates remain, production audit 0) and fixes one script
 defect (license-gate non-ASCII root). It does not worsen any gate.
