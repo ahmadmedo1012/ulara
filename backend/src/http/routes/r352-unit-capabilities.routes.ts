@@ -306,15 +306,27 @@ router.post(
 // narrows to that unit's grants — with includeSubtree=true also every
 // descendant unit's grants (the authority-covers-unit mirror). The unit
 // is tenant-verified against the resolved institution scope.
+/**
+ * Query boolean, parsed STRICTLY from its string form. The previous
+ * `z.coerce.boolean()` turned ANY non-empty query string into true —
+ * `?includeSubtree=false` widened the listing to every descendant
+ * unit's grants instead of narrowing it (zod coerce semantics: only
+ * ''/0/false coerce false). `z.stringbool()` accepts the canonical
+ * spellings ('true'/'false'/'1'/'0'/…) and `.catch(false)` fails
+ * closed on junk — the same ruling as PUSH_ENABLED in env.ts.
+ * Exported for DB-free tests (tests/modules/unit-capabilities-query.test.ts).
+ */
+export const unitCapabilitiesListQuerySchema = paginationSchema.extend({
+  unitId: z.string().trim().min(1).optional(),
+  userId: z.string().trim().min(1).optional(),
+  includeSubtree: z.stringbool().catch(false).default(false).optional(),
+});
+
 router.get(
   '/admin/unit-capabilities',
   requireCapability('UNIT_CAPABILITIES_ASSIGN'),
   requireInstitutionUnlessOwner,
-  validate(paginationSchema.extend({
-    unitId: z.string().trim().min(1).optional(),
-    userId: z.string().trim().min(1).optional(),
-    includeSubtree: z.coerce.boolean().default(false).optional(),
-  })),
+  validate(unitCapabilitiesListQuerySchema),
   async (req, res, next) => {
     try {
       const scope = resolveAdminInstitutionScope(req);

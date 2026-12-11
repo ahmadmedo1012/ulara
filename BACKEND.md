@@ -3,7 +3,7 @@
 Express 4.22.3 (TypeScript, ESM) + Prisma 5.22 over Neon PostgreSQL.
 All endpoints are mounted under the base path **`/api/v1`** and return a
 `{ data: T }` envelope (errors return `{ error: { code, message } }`).
-The complete, code-accurate endpoint contract (376 operations over 304
+The complete, code-accurate endpoint contract (391 operations over 318
 paths, measured from the generated spec) lives in
 [`docs/api/openapi.json`](docs/api/openapi.json) (regenerated from the code
 with `npm run api:openapi`) — the tables below are a
