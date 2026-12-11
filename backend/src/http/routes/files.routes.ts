@@ -851,6 +851,26 @@ router.post('/uploads/complete', uploadPresignLimiter, requireRole(Role.TEACHER,
 });
 
 /**
+ * The authorizing-row predicate for the lectures serving route: the
+ * row whose stored VIDEO url matches, OR whose stored TRANSCRIPT url
+ * matches (the `<lectureId>.vtt` sidecar's serving path —
+ * modules/ai/transcript.ts transcriptServingPathFor). The r342 t14
+ * gate resolved by videoUrl alone, which silently 404'd every
+ * transcript: a `.vtt` serving path can never equal a videoUrl (the
+ * video column holds a container key or an external https URL), so
+ * the player's <track> fetch always landed on FILE_NOT_FOUND even
+ * after the Bearer header rode along (r416 web fix). Both columns
+ * name the SAME lecture row, so the grant predicate widened here is
+ * exactly the lecture the bytes belong to — assertOfferingAccess +
+ * assertOfferingInCallerInstitution below stay unchanged.
+ *
+ * Exported pure for DB-free tests (tests/modules/transcript.test.ts).
+ */
+export function lectureServingWhere(servingPath: string): Prisma.LectureWhereInput {
+  return { OR: [{ videoUrl: servingPath }, { transcriptUrl: servingPath }] };
+}
+
+/**
  * GET /lectures/:filename — the lecture video serving route.
  * r342 t14 (lecture-video serving gate — closed 2026-11-23): the
  * stream rides the SAME course-level access matrix as every other
@@ -859,7 +879,8 @@ router.post('/uploads/complete', uploadPresignLimiter, requireRole(Role.TEACHER,
  * QUALITY read-only oversight). Before this gate ANY authenticated
  * user of ANY institution could stream ANY lecture whose URL they
  * learned — an unguessable key is not an access control. The lecture
- * row is resolved by the stored videoUrl (this route's serving path):
+ * row is resolved by the stored videoUrl OR transcriptUrl (see
+ * lectureServingWhere above):
  * a storage object with no owning Lecture row is not streamable at
  * all — an upload becomes servable exactly when it is attached to an
  * offering.
@@ -875,7 +896,7 @@ router.get('/lectures/:filename', async (req, res, next) => {
     if (!isServableLectureFile(filename)) throw AppError.badRequest('اسم الملف غير صالح');
     const servingPath = lectureFilenameToServingPath(filename);
     const lecture = await prisma.lecture.findFirst({
-      where: { videoUrl: servingPath },
+      where: lectureServingWhere(servingPath),
       select: { offeringId: true },
     });
     if (!lecture) throw AppError.notFound(FILE_NOT_FOUND_MESSAGE);
