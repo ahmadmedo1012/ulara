@@ -79,7 +79,7 @@ export function ConfirmDialog({
       closeOnEscape={!loading}
     >
       <div className="modal-header">
-        <h3 id={titleId} className="modal-title">{title}</h3>
+        <h3 id={titleId} className="modal-title owner-confirm-title">{title}</h3>
       </div>
       <div className="modal-body">
         <p id={messageId} className="owner-confirm-message">{message}</p>
