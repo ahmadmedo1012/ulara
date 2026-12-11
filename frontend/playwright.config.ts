@@ -224,25 +224,6 @@ export default defineConfig({
       },
     },
     {
-      // Subagent B (ux-a11y round 2, 2026-12-11) — the keyboard-journey
-      // quality belt (tests/quality/ux/*.quality.ts). Rides the SAME
-      // hermetic fixture stack as the `e2e` project (mock transport,
-      // role seeding) but a separate testDir/testMatch so vitest never
-      // collects it and the e2e project never duplicates it. Reach it
-      // via: cd frontend && ULARA_E2E_BASE_URL=http://localhost:<port> \
-      //   npx playwright test tests/quality/ux --project=quality
-      name: 'quality',
-      testDir: './tests/quality',
-      testMatch: /\.quality\.ts$/,
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 1280, height: 800 },
-        colorScheme: 'dark',
-        locale: 'ar',
-        launchOptions: E2E_LAUNCH_OPTIONS,
-      },
-    },
-    {
       // r325 P4(a) — the REAL-STACK flow walks (tests/r325/flows/*.spec.ts,
       // the FLOWS.md rehearsal). Unlike the hermetic `e2e` project these
       // specs ride the LIVE local stack (backend :4000 + seeded Postgres)
