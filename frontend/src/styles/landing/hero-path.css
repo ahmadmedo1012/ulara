@@ -91,11 +91,12 @@
   margin: 0;
   accent-color: var(--w-amber);
   cursor: pointer;
+  border-radius: var(--w-r-sm, 6px);
 }
+/* the ring is outline-only (r394 law: focus never mutates geometry) */
 .r4-path-range:focus-visible {
   outline: 2px solid var(--w-royal);
   outline-offset: 3px;
-  border-radius: var(--w-r-sm, 6px);
 }
 
 .r4-path-dots {

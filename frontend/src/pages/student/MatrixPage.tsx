@@ -13,6 +13,7 @@ import {
  * the mastery facts the PageHeader's meta line used to prose). */
 import { SheetSection, KpiBand } from '../../components/patterns';
 import { BarCount, CourseBar, EmptyCell, CourseVtLink, courseVtName } from '../../components/student';
+import MasteryAtlas from '../../components/student/MasteryAtlas';
 import { Link } from 'react-router-dom';
 import { Num } from '../../components/primitives/Num';
 import { Icon } from '../../components/Icon';
@@ -397,6 +398,19 @@ export default function MatrixPage() {
             />
           ) : (
             <div className="flex-col gap-4">
+              {/* r413 T4 — the atlas: the cross-course read of the same
+                  payload, before the per-course heat blocks. It answers
+                  «where is my mastery?» in one glance; choosing a course
+                  jumps to its block below (the page's own anchor move). */}
+              <MasteryAtlas
+                courses={mappedCourses.map((c) => ({
+                  courseId: c.courseId,
+                  courseName: c.courseName,
+                  concepts: c.concepts,
+                }))}
+                onJump={jumpToCourse}
+              />
+
               {/* Level filter — dimming non-matching cells animates the
                   heatmap's shade transitions (the page's signature moment).
                   r299: the FilterBar + shared .pill grammar (the CoursesPage

@@ -1,0 +1,205 @@
+/* ════════════════════════════════════════════════════════════════════
+   r413 T4 — the mastery atlas (components/student/MasteryAtlas.tsx).
+   OWNED BY the component; imported from it, never from main.tsx.
+
+   One row per course: the name, a 100% bar split by mastery level, the
+   concept total, and a direct-label line naming only the levels that
+   course actually has. Tokens only; no colour-only encoding (the words
+   carry the meaning, the tone dots anchor the eye).
+   ════════════════════════════════════════════════════════════════════ */
+
+.atlas {
+  display: grid;
+  gap: var(--sp-3);
+  padding-block-end: var(--sp-5);
+  border-block-end: 1px solid var(--line);
+  margin-block-end: var(--sp-5);
+}
+
+.atlas-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+}
+.atlas-title {
+  margin: 0;
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  color: var(--text);
+}
+.atlas-note {
+  margin: 0;
+  max-inline-size: 62ch;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  color: var(--text-subtle);
+}
+
+/* ── the key: words first, the dot only anchors ─────────────────── */
+.atlas-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--text-subtle);
+}
+.atlas-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.atlas-legend i,
+.atlas-breakdown i {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: var(--r-full);
+  background: var(--text-subtle);
+  flex: none;
+}
+.atlas-legend-range {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-subtle);
+}
+
+/* ── the rows ───────────────────────────────────────────────────── */
+.atlas-rows {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.atlas-row {
+  inline-size: 100%;
+  min-block-size: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.atlas-row:hover {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+/* the ring is outline-only (r394 law: focus never mutates geometry) */
+.atlas-row:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.atlas-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.atlas-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* body face, not the mono one: the label carries an Arabic word and the
+   mono stack has no Arabic glyphs (it broke «مفاهيم» into pieces) */
+.atlas-count {
+  flex: none;
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.atlas-bar {
+  display: flex;
+  gap: 2px;
+  block-size: 16px;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.atlas-bar i {
+  display: block;
+  block-size: 100%;
+  min-inline-size: 4px;
+  border-radius: var(--r-full);
+}
+
+/* the five tones — the same five the heat cells and the page key use */
+.atlas-bar i[data-tone='ok'],
+.atlas-legend li[data-tone='ok'] i,
+.atlas-breakdown span[data-tone='ok'] i { background: var(--success); }
+.atlas-bar i[data-tone='good'],
+.atlas-legend li[data-tone='good'] i,
+.atlas-breakdown span[data-tone='good'] i { background: var(--accent); }
+.atlas-bar i[data-tone='warn'],
+.atlas-legend li[data-tone='warn'] i,
+.atlas-breakdown span[data-tone='warn'] i { background: var(--warning); }
+.atlas-bar i[data-tone='bad'],
+.atlas-legend li[data-tone='bad'] i,
+.atlas-breakdown span[data-tone='bad'] i { background: var(--danger); }
+/* untouched is a hatch, not a hue — the sheet's reserved-but-empty mark */
+.atlas-bar i[data-tone='none'],
+.atlas-legend li[data-tone='none'] i,
+.atlas-breakdown span[data-tone='none'] i {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--line) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+.atlas-breakdown {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--text-subtle);
+}
+.atlas-breakdown span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* ── phones: the name owns its line, the bar runs full width ────── */
+@media (max-width: 720px) {
+  .atlas-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-1);
+  }
+  .atlas-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-2);
+  }
+  .atlas-name-text { white-space: normal; }
+  .atlas-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .atlas-breakdown {
+    grid-row: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-row { transition: none; }
+}
