@@ -41,7 +41,7 @@ import { Badge } from "@/components/ui/surfaces";
 import { IconButton } from "@/components/ui/pressables";
 import { AppSheet } from "@/components/ui/sheet";
 import { LedgerRow, RowList } from "@/components/ui/data";
-import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
+import { EmptyState, ErrorState, OfflineState, SkeletonList } from "@/components/ui/states";
 import { AR_DAYS, timeOf, useNumerals } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
@@ -106,6 +106,10 @@ export default function CalendarScreen() {
 
   const cells = useMemo(() => monthGridCells(view.y, view.m), [view]);
 
+  const agenda = dash.data?.agenda;
+  const incompleteAgenda = dash.isSuccess && (!agenda ||
+    !Array.isArray(agenda.assignments) || !Array.isArray(agenda.exams) || !Array.isArray(agenda.live));
+
   /* Merge the four sources per civil day (recurring classes expand grid-scoped). */
   const byDay = useMemo(() => {
     const map = new Map<string, CalEvent[]>();
@@ -130,7 +134,7 @@ export default function CalendarScreen() {
         }
       }
     }
-    for (const a of dash.data?.agenda.assignments ?? []) {
+    for (const a of Array.isArray(agenda?.assignments) ? agenda.assignments : []) {
       if (!a.dueAt) continue;
       push(civilKey(civilOf(a.dueAt)), {
         key: `a-${a.id}`,
@@ -140,7 +144,7 @@ export default function CalendarScreen() {
         to: "/student/assignments",
       });
     }
-    for (const e of dash.data?.agenda.exams ?? []) {
+    for (const e of Array.isArray(agenda?.exams) ? agenda.exams : []) {
       const at = e.openAt ?? e.closeAt;
       if (!at) continue;
       push(civilKey(civilOf(at)), {
@@ -151,7 +155,7 @@ export default function CalendarScreen() {
         to: "/student/online-exams",
       });
     }
-    for (const l of dash.data?.agenda.live ?? []) {
+    for (const l of Array.isArray(agenda?.live) ? agenda.live : []) {
       push(civilKey(civilOf(l.scheduledAt)), {
         key: `l-${l.id}`,
         kind: "live",
@@ -162,7 +166,7 @@ export default function CalendarScreen() {
     }
     for (const list of map.values()) list.sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
     return map;
-  }, [cells, enrollments.data, dash.data]);
+  }, [cells, enrollments.data, agenda]);
 
   const kindsFor = (key: string): CalKind[] => {
     const events = byDay.get(key) ?? [];
@@ -190,6 +194,7 @@ export default function CalendarScreen() {
 
   const monthEventCells = cells.filter((c) => c.inMonth && byDay.has(c.key)).length;
   const loading = enrollments.isLoading || dash.isLoading;
+  const offline = (enrollments.isPending && enrollments.isPaused) || (dash.isPending && dash.isPaused);
 
   return (
     <>
@@ -232,12 +237,16 @@ export default function CalendarScreen() {
         ))}
       </Animated.View>
 
-      {loading ? (
+      {offline ? (
+        <OfflineState />
+      ) : loading ? (
         <SkeletonList rows={6} rowHeight={56} />
       ) : enrollments.isError ? (
         <ErrorState message={humanizeError(enrollments.error)} onRetry={() => enrollments.refetch()} />
       ) : dash.isError ? (
         <ErrorState message={humanizeError(dash.error)} onRetry={() => dash.refetch()} />
+      ) : incompleteAgenda ? (
+        <ErrorState message="تعذّر تحميل كل مواعيد التقويم." onRetry={() => dash.refetch()} />
       ) : (
         <>
           {/* Month navigation — RTL: السابق sits on the right. The month swap
