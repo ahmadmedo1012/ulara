@@ -78,7 +78,12 @@
  * marker entries.
  */
 
-export interface OverlayStackEntry {
+/* r415: both types are module-private now — nothing outside this
+ * file imports them (the one historical consumer, GlobalSearch, read
+ * the registry through a structural type), so exporting them kept two
+ * entries on knip's unusedExportedTypes ledger while the only real
+ * import was the frozen `overlayStack` value itself. */
+interface OverlayStackEntry {
   /** Unique per-overlay-instance id (a React useId string). */
   id: string;
   /**
@@ -92,7 +97,7 @@ export interface OverlayStackEntry {
   kind: string;
 }
 
-export interface OverlayStackApi {
+interface OverlayStackApi {
   /** Pushes the overlay on top. Re-registering a known id moves it to
    *  the top instead of duplicating it (idempotent under StrictMode's
    *  double-invoked effects). */

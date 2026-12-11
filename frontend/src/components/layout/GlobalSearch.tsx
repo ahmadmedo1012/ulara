@@ -67,6 +67,17 @@ function focusTrappedOverlayOpen(): boolean {
   return document.querySelector('[aria-modal="true"]') !== null;
 }
 
+/* r415: the search-hit accent gate — the DB-sourced themeColor is a
+ * REAL colour on a real surface, so it is gated for contrast per
+ * active theme exactly like college accents and avatar inks
+ * (A12 P1-2). A hex that cannot clear the surface falls back to the
+ * royal accent instead of painting an unreadable icon in either
+ * theme. One helper shared by the pill's rows and the palette body
+ * (the twin inline blocks were a jscpd clone). */
+const gatedHitAccent = (hit: SearchHit, theme: 'light' | 'dark'): string =>
+  (hit.themeColor != null ? gateCollegeAccent(hit.themeColor, theme, 3) : null)
+  ?? 'var(--accent)';
+
 interface SearchHit {
   id: string;
   title: string;
@@ -487,16 +498,7 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
                   /* wave 2-b (0-c P2-9): `${accent}1a` produced invalid CSS
                      whenever themeColor was null (`var(--accent)1a`). A
                      color-mix tint is valid for both hex and var() accents. */
-                  /* r415: the DB-sourced themeColor is a REAL colour on a
-                   * real surface — gated for contrast per active theme
-                   * exactly like college accents and avatar inks
-                   * (A12 P1-2). A hex that cannot clear the surface
-                   * falls back to the royal accent instead of painting
-                   * an unreadable icon in either theme. */
-                  const gatedAccent = hit.themeColor != null
-                    ? gateCollegeAccent(hit.themeColor, resolvedTheme, 3)
-                    : null;
-                  const accent = gatedAccent ?? 'var(--accent)';
+                  const accent = gatedHitAccent(hit, resolvedTheme);
                   return (
                     <button
                       key={hit.id}
@@ -887,12 +889,9 @@ export function CommandPaletteBody({ onClose }: { onClose: () => void }) {
               {items.map((hit) => {
                 const idx = visibleRecents.length + actions.length + runningIdx++;
                 const isActive = idx === activeIdx;
-                /* r415: same contrast gate as the pill's rows — the
-                 * palette body shares the hits and the risk. */
-                const gatedAccent = hit.themeColor != null
-                  ? gateCollegeAccent(hit.themeColor, resolvedTheme, 3)
-                  : null;
-                const accent = gatedAccent ?? 'var(--accent)';
+                /* r415: the shared gate — the palette body shares the
+                 * hits and the risk (see gatedHitAccent above). */
+                const accent = gatedHitAccent(hit, resolvedTheme);
                 return (
                   <button
                     key={hit.id}
