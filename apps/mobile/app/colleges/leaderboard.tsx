@@ -44,7 +44,7 @@ export default function CollegesLeaderboard() {
           لوحة المتصدّرين
         </T>
         <T variant="body" color="secondary">
-          مقارنة الكلّيّات على مؤشّرات الأداء الأكاديميّ والنشاط الرقميّ.
+          ترتيب الكلّيّات بحسب مجموع نقاط طلابها.
         </T>
       </View>
 
@@ -57,7 +57,7 @@ export default function CollegesLeaderboard() {
       ) : rows.length === 0 ? (
         <EmptyState
           title="لوحة منافسة الكلّيّات فارغة"
-          message="تُحتسب النقاط من نشاط الطلاب المسجّل؛ ستظهر أولى النتائج مع بداية النشاط هذا الفصل."
+          message="لا توجد نتائج ترتيب متاحة للكلّيّات حالياً."
           icon={<Medal size={20} color={p.textMuted} />}
         />
       ) : (
@@ -101,7 +101,7 @@ export default function CollegesLeaderboard() {
           </RowList>
 
           <T variant="xs" color="faint" style={{ textAlign: "center" }}>
-            تُحتسب النقاط من نشاط الطلاب المسجّل في كل كلّيّة — بيانات تجريبية.
+            يعرض الجدول مجموع نقاط طلاب كل كلّيّة.
           </T>
         </>
       )}

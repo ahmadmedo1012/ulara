@@ -37,6 +37,8 @@ it("shows tied server ranks and real zero points without positional guesses", as
   ]);
   expect(view.getAllByText("1")).toHaveLength(2);
   expect(view.getByText("0")).toBeTruthy();
+  expect(view.getByText("يعرض الجدول مجموع نقاط طلاب كل كلّيّة.")).toBeTruthy();
+  expect(view.queryByText(/بيانات تجريبية/)).toBeNull();
   await fireEvent.press(view.getByRole("button", { name: /الكلّيّة باء/ }));
   expect(router.push).toHaveBeenCalledWith("/colleges/first-b");
 });
