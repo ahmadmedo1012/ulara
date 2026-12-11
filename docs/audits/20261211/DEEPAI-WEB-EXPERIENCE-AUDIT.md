@@ -54,9 +54,20 @@ No second GLM worktree or branch was found locally or on the remote at inspectio
 
 ## 6. Subagent deliverables
 
-### Subagent A — visual engineering (`agent/deepai/visual-engineering-20261211`)
+### Subagent A — visual engineering (`agent/deepai/visual-engineering-20261211`) — INTEGRATED
 
-(Report lands here at integration; round 1 was cancelled after ~1 h with zero file changes, round 2 running with full access.)
+Round 1 cancelled after ~1 h with zero file changes; round 2 (full access) shipped the visual audit + fixes; a short round 3 committed the in-flight M4 work after the original A run ran out of turns mid-milestone (handoff verified; final commit `866850c2` pushed).
+
+| commit | content |
+|---|---|
+| `4b9d9ce4` | 16-screenshot capture wave (4 routes × 375/1440 × light/dark) |
+| `e341a588` | measured audit F1–F8 (getComputedStyle / getBoundingClientRect values) |
+| `e35d7ccc` | **F1 (MED)** /404 `h1` rode line-height 1.12 < the Arabic 1.35 floor → `var(--lh-normal)`; **F2 (MED)** shell topbar title had a raw `line-height: 1.2` (under-floor AND outside the token sheets) → `var(--lh-normal)`; pinned by `lh-floor-css.test.ts` (5 specs) |
+| `866850c2` | visual belt: 16 capture tests + 24 zero-overflow tests (320/375/1920 × 2 themes) — **40/40 green**; post-fix evidence refresh |
+
+Key verified-good findings (measured, not assumed): F3 journey-section «dead space» is a scroll-pinned capture artifact, not a layout defect; F4 sticky CTA is centered (12.9/14.1 px); F5 focus rings grow intentionally (r392 transition) and land at the token ring; F7 zero document-level horizontal overflow everywhere.
+
+Lead verification (independent): vitest `tests/quality/visual` 5/5 in A's tree; after merge the combined belt runs **63/63** (`--project=quality`). Merged at `ac53992a` (config dedupe followed).
 
 ### Subagent B — UX + accessibility (`agent/deepai/ux-accessibility-20261211`) — INTEGRATED
 
@@ -73,4 +84,18 @@ Lead verification (independent, in the subagent's own worktree): vitest `tests/q
 
 ## 7. Remaining defects and deferred fixes
 
-(To be completed at integration time.)
+| # | item | owner | evidence |
+|---|---|---|---|
+| D1 | `h1.w2-hero-title` renders at ratio 1.18 (`--w-lh-display`) — under the 1.35 Arabic floor on the biggest type in the product. Fixing = changing a WORLD-contract token rung: a design-leadership decision, not a task-scoped patch | design lead / contract owner | A's F6, measured 63.8/75.2 @375, 135.4/159.7 @1440 |
+| D2 | A's F2 fix displaces the r380 pixel baselines of the 9 shell-riding pages (~1.6 px; landing/login untouched). Regenerate via the authorized `pixel-baseline.yml` CI workflow on the pinned Ubuntu renderer — never locally | integrator (CI) | A's commit note + tests/pixel/pages.pixel.ts |
+| D3 | 404 route chunk graph carries app-common/api shared chunks (~60 KB avoidable in principle) | deferred — refactor risk vs. small win; `public-editorial.css` is polish/r414-protected | lead L2 |
+| D4 | GLM-protected paths (AppShell, GlobalSearch, ScrollSpine, Topbar, patterns, theme lib, r359/r369 CSS) audited read-only; no defect claimed against them. The GLM branch was ACTIVE during the op (new r415 commits observed on `origin/agent/glm53-public-platform-20261211`) | GLM lanes | protected inventory §4 |
+
+## 8. Final verification (measured on the fully merged lead tree, 2026-12-11)
+
+- vitest full tree: **286 files / 3348 tests passed** (3336 at baseline; +12 new)
+- Playwright `--project=quality`: **63/63 passed** (17 shared + 6 ux + 40 visual)
+- `tsc -b --noEmit` + `tsc -p tsconfig.test.json`: clean
+- production build: ✓ built (2.8 s)
+- design gates on the merged tree: check-colors --strict OK, check-raw-css --strict PASS, check-icons OK, bundle 874.0 KB gz (advisory)
+- lab perf on the merged build: `/` LCP 216 ms / CLS 0.0005 · `/auth` LCP 164 ms / CLS 0 · `/nope` LCP 140 ms — all within CWV good thresholds

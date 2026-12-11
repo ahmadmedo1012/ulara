@@ -3,3 +3,6 @@
 {"route":"/nope","url":"http://localhost:5390/nope","ttfb":2,"domContentLoaded":58,"load":67,"lcp":240,"cls":0.0156,"longTasks":[],"jsBytesKB":378,"requests":51,"error":null}
 {"route":"/","url":"http://localhost:5390/","ttfb":10,"domContentLoaded":49,"load":55,"lcp":252,"cls":0.0161,"longTasks":[156],"inpProxyMs":null,"jsBytesKB":77,"requests":32,"error":null}
 {"route":"/auth","url":"http://localhost:5390/auth","ttfb":2,"domContentLoaded":25,"load":63,"lcp":172,"cls":0,"longTasks":[],"inpProxyMs":null,"jsBytesKB":146,"requests":36,"error":null}
+{"route":"/","url":"http://localhost:5390/","ttfb":8,"domContentLoaded":45,"load":49,"lcp":216,"cls":0.0005,"longTasks":[131],"inpProxyMs":null,"jsBytesKB":301,"requests":32,"error":null}
+{"route":"/auth","url":"http://localhost:5390/auth","ttfb":2,"domContentLoaded":28,"load":67,"lcp":164,"cls":0,"longTasks":[],"inpProxyMs":null,"jsBytesKB":146,"requests":36,"error":null}
+{"route":"/nope","url":"http://localhost:5390/nope","ttfb":2,"domContentLoaded":33,"load":40,"lcp":140,"cls":0.0156,"longTasks":[],"inpProxyMs":null,"jsBytesKB":157,"requests":51,"error":null}
