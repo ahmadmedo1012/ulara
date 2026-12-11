@@ -20,6 +20,11 @@
   --r4-z-word: 1;
 }
 
+/* r416: the footer carries the legacy w369-footer hook class for the
+   r323 belt; graphics-system.css paints a 1px seam ::before on that
+   class — silenced here so the world footer paints exactly as before. */
+.w2-footer.w369-footer::before { content: none; }
+
 /* ── 1 · the giant wordmark band ──────────────────────────────────── */
 .r4-footer-giant {
   position: relative;
