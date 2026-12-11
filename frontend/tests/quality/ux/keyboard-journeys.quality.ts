@@ -114,7 +114,7 @@ async function unnamedFocusables(page: import('@playwright/test').Page): Promise
           !!el.getAttribute('aria-label') ||
           !!el.getAttribute('aria-labelledby') ||
           !!el.textContent?.trim() ||
-          (!!el.labels && el.labels.length > 0);
+          (!!('labels' in el) && !!((el as HTMLInputElement).labels?.length));
         return !named;
       })
       .map((el) => `${el.tagName.toLowerCase()}[class=${String(el.className).slice(0, 50)}]`),

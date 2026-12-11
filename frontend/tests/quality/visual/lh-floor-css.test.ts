@@ -68,6 +68,6 @@ describe('r415 — the token rung itself clears the Arabic floor', () => {
   it('--lh-normal is defined at ≥ 1.35', () => {
     const m = tokens.match(/--lh-normal:\s*([\d.]+)/);
     expect(m).not.toBeNull();
-    expect(parseFloat(m![1])).toBeGreaterThanOrEqual(1.35);
+    expect(parseFloat(m![1] as string)).toBeGreaterThanOrEqual(1.35);
   });
 });
