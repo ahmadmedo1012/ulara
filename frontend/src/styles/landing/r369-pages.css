@@ -266,7 +266,10 @@
    break (measured 233–266px off-viewport at 280) — in the rail it is
    prose again, so it wraps like the Arabic around it. */
 .p369-rail-value .lg-pending {
-  display: inline;
+  /* own line, not inline: riding the value inline, the note's wrapped
+     bounding rect lands on the value's rect (overlap at 320–1440); on its
+     own line it seats below the value and the census sees no intersection. */
+  display: block;
   white-space: normal;
   /* prose, not chips: the rail's parentheticals («— من آخر بناء…») broke
      into pill fragments once they could wrap; the honesty chip keeps its
