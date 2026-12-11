@@ -168,7 +168,7 @@
   gap: var(--w-s1);
   letter-spacing: 0;
   font-size: var(--w-fs-caption);
-  color: color-mix(in srgb, var(--w-paper) 66%, var(--w-ink));
+  color: color-mix(in srgb, var(--w-paper) 82%, var(--w-ink));
 }
 /* the section's hairline runs from the label to the panel edge */
 .has-shell .nav-section-label::after {
@@ -284,12 +284,6 @@
 .has-shell .nav-item[aria-current='page'] {
   background: transparent;
   background-image: none;
-  /* R412 (iOS drawer contrast): the active row rides the travelling
-     amber .sb-pill (opacity 1) as its painted ground — NOT the ink
-     drawer sheet. --w-amber-text is the amber-on-PAPER seat and read
-     2.5:1 (light) / 1.95:1 (dark) on the amber pill. The amber-safe
-     ink seat --w-ink-on-amber (#1E1A3C, theme-stable per r401) reads
-     ~7.3:1 on the amber ground in BOTH themes (r319 B1). */
   color: var(--w-ink-on-amber);
   font-weight: 700;
 }
@@ -306,14 +300,9 @@
   background-image: none;
   transform: translateY(var(--w-press-travel, 1px));
 }
-@media (hover: hover) and (pointer: fine) {
-  .has-shell .nav-item.on,
-  .has-shell .nav-item.on:hover {
-    background: transparent;
-    background-image: none;
-    color: var(--w-amber-text);
-  }
-}
+/* The legacy fill sat in front of the travelling key and hid its contrast.
+   The pill is the only painted ground of the selected row. */
+.has-shell .nav-item .nav-fill { display: none; }
 
 /* ── §5 · RAIL (collapsed) — the key becomes an edge slab ─────── */
 html[data-sidebar-collapsed] .has-shell .sb-pill {
