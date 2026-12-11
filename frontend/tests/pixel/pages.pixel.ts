@@ -76,11 +76,11 @@ for (const theme of THEMES) {
               const style = document.createElement('style');
               style.textContent = '.r4-cards .r4-card { animation: none !important; }';
               document.head.appendChild(style);
-              for (const a of document.getAnimations({ subtree: true })) {
+              for (const a of document.getAnimations()) {
                 try {
                   const t = a.effect?.getComputedTiming();
-                  const dur = t?.duration ?? 0;
-                  const iter = t?.iterations ?? 1;
+                  const dur = Number(t?.duration ?? 0);
+                  const iter = Number(t?.iterations ?? 1);
                   if (Number.isFinite(iter) && dur > 0) a.currentTime = dur * iter;
                   else if (iter === Infinity) a.currentTime = 0;
                   a.pause();
