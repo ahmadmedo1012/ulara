@@ -18,12 +18,9 @@ import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
  *
  * قواعد الصفحة (ملزمة):
  *  - لا تمييز بين بريد مسجّل وغير مسجّل: الخلفية تجيب دائمًا بالرسالة
- *    العامة نفسها، والصفحة تعرضها كما هي — لا تكذب ولا تُلمّح.
- *  - أمانة «قريبًا»: مُزوّد البريد غير مُهيّأ بعد (لا شيء يُرسَل فعليًا)،
- *    فالصفحة تقول ذلك صراحةً قبل الإرسال وبعده مع وسم
- *    [يُستكمل قبل الإطلاق] — نفس سجل أمانة صفحات /legal (LEGAL-TODO 7/8).
- *  - وضع الاختبار: حين تعيد الخلفية رابط devInbox (حسابات @test.ly
- *    الموجودة فقط) تُعرض لوحة mono واضحة العنوان بالرابط — لا شيء يُخفى.
+ *    العامة نفسها، والصفحة تعرض رسالة موحّدة لا تكشف حالة الحساب.
+ *  - لا تعد الصفحة بالتسليم؛ إتاحة البريد تعتمد على إعداد البيئة.
+ *  - رابط وضع الاختبار يُعرض فقط إذا أعادته الخلفية خارج الإنتاج.
  *
  * The sheet grammar is AuthPage's own (frame + grain + the short-code AUTH mono
  * line + hairline numbered cells + the fill-wipe submit) — no new
@@ -38,11 +35,9 @@ const forgotSchema = z.object({
 });
 type ForgotInputs = z.infer<typeof forgotSchema>;
 
-/** Honest mail-delivery copy — shown BEFORE submit and again inside the
- * after-submit state (the generic API message alone would imply a mail
- * that never leaves; the platform says what it is). */
-const MAIL_NOT_CONFIGURED_NOTE =
-  'إرسال البريد الفعلي غير مُهيّأ بعد [يُستكمل قبل الإطلاق]. حتى تهيئته: حسابات @test.ly تستلم رابط الاستعادة مباشرةً، وغيرها عبر «اتصل بنا».';
+/* Mail transport varies by deployment; no delivery guarantee or account hint. */
+const MAIL_DELIVERY_NOTE =
+  'إذا لم تصلك الرسالة، فتحقّق من مجلد البريد غير المرغوب فيه أو راجع';
 
 /** Generic refusal ONLY for failures the server never answered (network). */
 const GENERIC_REQUEST_ERROR =
@@ -52,8 +47,7 @@ export default function ForgotPasswordPage() {
   useThemeSync();
   usePageTitle('استعادة كلمة المرور');
   const requestReset = useRequestPasswordReset();
-  /** The server's generic answer — kept for the after-submit state (the
-   * page re-renders it verbatim, never rephrases it). */
+  /** Keep the response for the after-submit state and optional test link. */
   const [sent, setSent] = useState<ForgotPasswordResponse | null>(null);
 
   const form = useForm<ForgotInputs>({
@@ -90,7 +84,7 @@ export default function ForgotPasswordPage() {
             <span className="auth-meta">(استعادة الحساب)</span>
             <h1 className="auth-form-title">استعادة كلمة المرور</h1>
             <p className="auth-form-sub">
-              أدخل بريدك الإلكتروني المسجّل؛ إذا كان موجودًا فستصلك رسالة خلال دقائق.
+              أدخل البريد الإلكتروني الذي تستخدمه للدخول لطلب رابط الاستعادة.
             </p>
           </div>
 
@@ -126,24 +120,15 @@ export default function ForgotPasswordPage() {
               </div>
             </div>
 
-            {/* The honest «no mail yet» note — BEFORE submit (the visitor
-                must know what asking will and will not do). r390: once
-                `sent`, its own note below carries the caveat — rendering
-                both duplicated the paragraph in the sent state. */}
-            {!sent && (
-              <div className="fp-mail-note" role="note">
-                {MAIL_NOT_CONFIGURED_NOTE}
-              </div>
-            )}
-
             {sent && (
               <div className="fp-sent" role="status" aria-live="polite">
-                {/* The backend's generic no-enumeration copy, verbatim —
-                    the SAME words for every visitor, existing or not. */}
-                <p className="fp-sent-message">{sent.message}</p>
-                {/* …and the honest caveat again AFTER submit: a mail that
-                    «ستصلك خلال دقائق» is not configured yet — say so. */}
-                <p className="fp-sent-note">{MAIL_NOT_CONFIGURED_NOTE}</p>
+                {/* Every successful request shows the same confirmation,
+                    regardless of whether an account or mail transport exists. */}
+                <p className="fp-sent-message">تم استلام طلب استعادة كلمة المرور.</p>
+                <p className="fp-sent-note">
+                  {MAIL_DELIVERY_NOTE}{' '}
+                  <Link to="/contact" className="auth-register-link">صفحة التواصل</Link>
+                </p>
 
                 {/* Dev-inbox — ONLY when the API answered with a link
                     (@test.ly demo accounts): a clearly-marked test-mode
@@ -153,7 +138,7 @@ export default function ForgotPasswordPage() {
                     <p className="fp-dev-inbox-head">
                       وضع الاختبار: رابط الاستعادة <span dir="ltr">(test mode)</span>
                     </p>
-                    <p className="fp-dev-inbox-note">لا يُرسل بريد فعلي؛ الرابط معروض هنا لأن الحساب تجريبي (@test.ly).</p>
+                    <p className="fp-dev-inbox-note">الرابط معروض هنا لأن البيئة في وضع الاختبار والحساب تجريبي.</p>
                     <div className="fp-dev-inbox-link-row">
                       <a
                         className="fp-dev-inbox-link"
