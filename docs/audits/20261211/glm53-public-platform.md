@@ -211,7 +211,13 @@ gate keeps its measured result above. The E2E shard failures on the same runs
 are environment-class — main itself (4e0b4447, the exact base) failed E2E 2/3
 and 3/3 the same day with the same per-test signature (the r383 check-target
 belt failing identically on main), and several agent lanes were pushing
-concurrently onto a shared runner pool.
+concurrently onto a shared runner pool. **Surface drift** fails with 255
+findings — byte-identical to origin/main's own CI failure the same day (the
+committed surface baseline is stale against main's current surfaces; the
+re-pin belongs to the integrator, and this lane changed no surfaces the
+detector counts beyond main's own drift). **Web quality** failed once on the
+first attempt of the purged history (a `packages.microsoft.com` apt 403 while
+installing browsers — infrastructure, not code) and passed its re-run.
 
 Playwright note: STATE.md's "e2e cannot start in this clone (two playwright copies)"
 is resolved here — the browser cache held `chromium_headless_shell-1200` while the
