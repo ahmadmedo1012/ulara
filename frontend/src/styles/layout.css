@@ -708,7 +708,14 @@
     font-weight: var(--fw-semibold);
     color: var(--text);
     letter-spacing: 0; /* r148 (AUDIT-3 M8): عناوين صفحات عربية — لا تتبّع سالب */
-    line-height: 1.2;
+    /* r415 (SUBAGENT-A F2): the raw 1.2 literal was under the Arabic
+       line-height floor (AGENTS §6: max(dsLh, 1.35×fs)) AND a raw value
+       outside the token sheets — both laws in one declaration
+       (measured 19.2/16 @375, 38.4/32 @1440). --lh-normal (1.4) is the
+       nearest token rung at/above the floor; the bar keeps its 64px
+       box. NOTE for the integrator: the r380 pixel baselines of the
+       dashboard pages drift ~1.6px — regenerate via pixel-baseline.yml. */
+    line-height: var(--lh-normal);
     display: flex; align-items: baseline; gap: var(--sp-3);
     min-inline-size: 0; overflow: hidden;
     /* A9 P1-2: pin height so the skeleton→real swap doesn't shift layout */
