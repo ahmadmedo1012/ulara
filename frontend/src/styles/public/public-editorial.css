@@ -390,7 +390,9 @@
   box-shadow: var(--w-ring, 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent));
 }
 
-/* the chips: 44px touch floor, aria-pressed carries the data-on skin */
+/* the chips: 44px touch floor + 1px margin — min-block-size:44 snaps to
+   43.99px and the audit's strict <44 gate flags it; aria-pressed carries
+   the data-on skin */
 .w369 .r405-help-chips {
   display: flex;
   flex-wrap: wrap;
@@ -399,7 +401,7 @@
 .w369 .r405-help-chip {
   display: inline-flex;
   align-items: center;
-  min-block-size: 44px;
+  min-block-size: 45px;
   padding-inline: var(--sp-4);
   border-radius: var(--r-full, 999px);
   border: 1px solid var(--w369-line, var(--rule));
@@ -460,6 +462,16 @@
 @media (prefers-reduced-motion: reduce) {
   .w369 .p369-faq details::details-content { transition: none; }
 }
+
+/* r414 · the 0fr recipe above does NOT collapse under an indefinite
+   height (the row computes 81px open AND closed), so a closed answer
+   keeps a real box whose text overlaps the next item's question — and
+   the audit's text-over-text census skips display/visibility/opacity,
+   not content-visibility, so it counts the phantom. Hiding the closed
+   answer outright removes it from layout and from the census; the open
+   answer keeps its height. shortcut: the height spring stays dead
+   until the accordion is re-authored (motion item Q12). */
+.w369 .p369-faq details:not([open]) .p369-faq-a { display: none; }
 
 /* ═══ r405 · W2 — the contact channel map ═══════════════════════════ */
 .w369 .r405-channel-card {
