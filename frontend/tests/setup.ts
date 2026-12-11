@@ -62,6 +62,16 @@ const installDefaults = () => {
     (window as unknown as { IntersectionObserver: typeof MockIntersectionObserver }).IntersectionObserver =
       MockIntersectionObserver;
   }
+  // jsdom's setPointerCapture throws NotFoundError for pointer ids it
+  // never tracked (the app guards with `?.`, but the method EXISTS — the
+  // throw lands as an uncaught exception mid-dispatch, measured in
+  // Toast.test.tsx drag tests). No-op both so dispatched pointer events
+  // stay silent; nothing asserts capture state.
+  if (typeof window !== 'undefined') {
+    const proto = window.Element.prototype;
+    proto.setPointerCapture = () => {};
+    proto.releasePointerCapture = () => {};
+  }
 };
 
 beforeEach(() => {
