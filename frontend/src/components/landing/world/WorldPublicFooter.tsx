@@ -26,8 +26,12 @@ export default function WorldPublicFooter() {
   const cycle = useThemeStore((s) => s.cycle);
   const magnet = usePointerLife<HTMLAnchorElement>('magnet');
 
+  /* r416: w369-footer hook retained — the r323 loader-overlap belt
+     polls for the footer seat by this class (its consent leg keys
+     off the mounted footer); public-footer.css silences the legacy
+     graphics-system seam pseudo so the world footer paints unchanged. */
   return (
-    <footer className="w2-footer r4-footer">
+    <footer className="w2-footer r4-footer w369-footer">
       <div className="w2-footer-cta">
         <div className="w2-footer-cta-copy">
           <h2 className="w2-footer-title">ابدأ من حساب واحد.</h2>
