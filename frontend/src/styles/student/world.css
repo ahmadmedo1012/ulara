@@ -660,16 +660,25 @@ body {
 }
 .dash-resume-eyebrow { color: var(--w-amber); font-size: var(--w-fs-caption); font-weight: 700; }
 .dash-resume-course-name { color: inherit; font-weight: 600; }
-/* On-band quiet voices re-seated: the deep band is the INK PANEL in both
-   themes now (the world band, above), so the legacy neutral color-mix
-   recipes (85/15 and 72/28 of --neutral-0 → dark-on-dark #3D3D3B in
-   dark, measured 1.5:1) retire for the cream ramp — 4.5:1+ on the band
-   in both poles. */
-.dash-hero-deep .dash-resume-lecture,
-.dash-hero-deep .dash-resume-side-note,
-.dash-hero-deep .dash-resume-side-note .font-mono,
-.dash-hero-deep .ind-microlabel {
-  color: color-mix(in srgb, var(--w-paper) 78%, var(--w-ink));
+/* The Continue card stays on a dark surface in both themes, but the
+   paper and ink ramps flip. Derive quiet copy from the card's own text
+   color over its actual surface, rather than from either global ramp. */
+.dash-resume-card.dash-hero-deep {
+  --dash-resume-ground: var(--w-ink);
+  --dash-resume-ink: var(--w-paper);
+}
+:root[data-theme='dark'] .dash-resume-card.dash-hero-deep {
+  --dash-resume-ground: var(--w-surface-2);
+  --dash-resume-ink: var(--w-ink);
+}
+.dash-resume-card.dash-hero-deep :is(
+  .dash-resume-lecture,
+  .dash-resume-side-note,
+  .dash-resume-side-note .font-mono,
+  .dash-resume-segments .ind-microlabel,
+  .dash-resume-segcount
+) {
+  color: color-mix(in srgb, var(--dash-resume-ink) 78%, var(--dash-resume-ground));
 }
 .r305s-band--deep .ind-microlabel,
 .r305s-band--deep .ind-ruler-num,
@@ -956,6 +965,15 @@ body {
 :root[data-theme='dark'] .r305s-band--deep .ind-segment { background: color-mix(in srgb, var(--w-ink) 16%, transparent); }
 .content-inner .ind-segment--full { background: var(--w-amber); }
 .content-inner .ind-segment--partial { background: var(--w-amber-soft); }
+
+/* Keep the Continue instrument's watched and partial states distinct
+   from the dark band's neutral empty pill. */
+:root[data-theme='dark'] .dash-resume-card.dash-hero-deep .ind-segment--full {
+  background: var(--w-amber);
+}
+:root[data-theme='dark'] .dash-resume-card.dash-hero-deep .ind-segment--partial {
+  background: color-mix(in srgb, var(--w-amber) 60%, var(--dash-resume-ground));
+}
 
 /* Schedule strip — the week at a glance, warm cells, today amber-soft */
 .content-inner .ind-sched {
