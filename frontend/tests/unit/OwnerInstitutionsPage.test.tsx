@@ -66,6 +66,7 @@ const SECONDARY = {
 };
 
 const mocks = vi.hoisted(() => ({
+  toastSuccess: vi.fn(),
   listing: {
     data: null as typeof PRIMARY[] | null,
     isPending: false,
@@ -95,6 +96,11 @@ const mocks = vi.hoisted(() => ({
   revoke: { mutate: vi.fn(), isPending: false },
   restore: { mutate: vi.fn(), isPending: false },
 }));
+
+vi.mock('../../src/lib/toast', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/lib/toast')>();
+  return { ...actual, toast: { ...actual.toast, success: mocks.toastSuccess } };
+});
 
 vi.mock('../../src/hooks/useInstitutions', () => ({
   useOwnerInstitutions: () => mocks.listing,
@@ -371,6 +377,35 @@ describe('OwnerInstitutionsPage — keep edits on provision failure (r183-B5)', 
 
     await waitFor(() => expect(mocks.provision.mutateAsync).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('names only the institution membership for an existing account before and after saving', async () => {
+    mocks.listing.data = [PRIMARY];
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /تعيين مسجل عام/ }));
+    const initial = screen.getByRole('dialog', { name: 'تعيين مسجل عام للمؤسسة' });
+    fireEvent.change(within(initial).getByLabelText('نوع المستخدم'), { target: { value: 'existing' } });
+
+    const dialog = screen.getByRole('dialog', { name: 'عضوية المسجل العام' });
+    const view = within(dialog);
+    expect(view.getByText(/حفظ العضوية لا يغيّر دور الحساب على المنصّة ولا يضمن الوصول إلى أدوات المسجل/)).toBeInTheDocument();
+    expect(view.queryByLabelText('كلمة المرور')).not.toBeInTheDocument();
+    expect(view.queryByRole('button', { name: 'تعيين عضو إدارة المؤسسة' })).not.toBeInTheDocument();
+    fireEvent.change(view.getByLabelText(/البريد الإلكتروني/), { target: { value: 'Member@example.test' } });
+    mocks.provision.mutateAsync.mockResolvedValueOnce({
+      user: { firstName: 'نور', lastName: 'علي', role: 'TEACHER' },
+    });
+    fireEvent.click(view.getByRole('button', { name: 'حفظ العضوية' }));
+
+    await waitFor(() => expect(mocks.provision.mutateAsync).toHaveBeenCalledExactlyOnceWith({
+      institutionId: PRIMARY.id,
+      body: { mode: 'existing', email: 'member@example.test' },
+    }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(mocks.toastSuccess).toHaveBeenCalledExactlyOnceWith(
+      `«نور علي» في «${PRIMARY.name}».`,
+      { title: 'تم حفظ عضوية المسجل العام' },
+    );
   });
 
   it('the provision failure is named inline inside the modal', () => {
