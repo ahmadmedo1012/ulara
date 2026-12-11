@@ -12,6 +12,9 @@ import { ChipGroup } from "@/components/ui/fields";
 import { SkeletonList, EmptyState, ErrorState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { socialApi } from "@/api/social";
+import { useSession } from "@/auth/session";
+import { useInstitutionScope } from "@/hooks/useInstitutionScope";
+import { sameScopePlaceholder } from "@/features/institutional/queries";
 import type { PilotFeedback } from "@/api/types";
 import { fromNow, latn } from "@/lib/format";
 import {
@@ -27,20 +30,30 @@ import {
 const PAGE_LIMIT = 30;
 
 /**
- * FeedbackInbox — the registrar/owner triage inbox (web
+ * FeedbackInbox — the registrar/quality/owner triage inbox (web
  * FeedbackInboxPage parity): kind chip, note, route, one-way status
  * grammar open → triage → fixed | dismissed.
  */
 export function FeedbackInbox({ kicker }: { kicker: string }) {
+  const scope = useInstitutionScope();
+  const userId = useSession((s) => s.user?.id);
+  const role = useSession((s) => s.user?.role);
+  // The backend gives the owner a platform-wide view and scopes admin/quality
+  // to the verified institution. Remount local filters at a context boundary.
+  const identity = JSON.stringify([userId, role, scope]);
+  return <ScopedFeedbackInbox key={identity} kicker={kicker} identity={identity} scope={scope} />;
+}
+
+function ScopedFeedbackInbox({ kicker, identity, scope }: { kicker: string; identity: string; scope: string | null }) {
   const qc = useQueryClient();
   const [status, setStatus] = useState<string>("all");
   const [page, setPage] = useState(1);
 
   const inbox = useQuery({
-    queryKey: ["feedback", "inbox", { page, status }],
+    queryKey: ["feedback", "inbox", identity, { page, status }, scope],
     queryFn: async () =>
       pageOf<PilotFeedback>(await socialApi.feedback(page, PAGE_LIMIT, status === "all" ? undefined : status)),
-    placeholderData: (prev) => prev,
+    placeholderData: sameScopePlaceholder(scope),
   });
 
   const update = useMutation({
@@ -133,7 +146,7 @@ export function FeedbackInbox({ kicker }: { kicker: string }) {
                               label={`→ ${feedbackStatusLabel(s)}`}
                               kind="ghost"
                               small
-                              disabled={update.isPending}
+                              disabled={update.isPending || inbox.isPlaceholderData}
                               onPress={() => update.mutate({ id: f.id, status: s })}
                             />
                           </View>
