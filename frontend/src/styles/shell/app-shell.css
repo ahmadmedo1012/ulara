@@ -331,6 +331,15 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   -webkit-backdrop-filter: blur(14px);
   border-block-end: 1px solid var(--w-line);
 }
+/* the skip-link drops BELOW the band, not over it: the r393 focus
+   contract flags any focused control whose rect overlaps the sticky
+   band, and the pill parked at inset 8px sits inside the 64px band.
+   Focus translates it clear of the band; the idle -150% rest pose
+   (fully hidden) is untouched. */
+.has-shell .skip-link:focus,
+.has-shell .skip-link:focus-visible {
+  transform: translateX(-50%) translateY(calc(var(--topbar-h) + var(--sp-2)));
+}
 /* breadcrumb trail: home › group › page */
 .has-shell .topbar-title {
   display: flex;
