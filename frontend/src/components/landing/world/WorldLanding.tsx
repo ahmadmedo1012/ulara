@@ -41,17 +41,17 @@ export default function WorldLanding() {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
-    const fine = window.matchMedia?.('(pointer: fine)').matches ?? true;
+    const smooth = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
     const onClick = (e: MouseEvent) => {
-      /* menu section links are handled by WorldPublicHeader (after the
-         scroll lock releases) — skip them here */
-      const a = (e.target as HTMLElement).closest?.('a[href^="#"]:not([data-w2-menu-link])') as HTMLAnchorElement | null;
+      /* Leave focus transfer to the browser for the skip link. The menu
+         moves focus after the scroll lock releases. */
+      const a = (e.target as HTMLElement).closest?.('a[href^="#"]:not(.w2-skip):not([data-w2-menu-link])') as HTMLAnchorElement | null;
       if (!a) return;
       const id = a.getAttribute('href')!.slice(1);
       const el = document.getElementById(id);
       if (!el) return;
       e.preventDefault();
-      el.scrollIntoView({ behavior: fine ? 'smooth' : 'auto', block: 'start' });
+      el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
       history.replaceState(null, '', `#${id}`);
     };
     root.addEventListener('click', onClick);

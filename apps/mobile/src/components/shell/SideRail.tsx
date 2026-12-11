@@ -73,7 +73,7 @@ export function RoleSideRail({
             key={route.key}
             accessibilityRole="tab"
             accessibilityLabel={tab.label}
-            accessibilityState={{ selected: active }}
+            aria-selected={active}
             onPress={() => {
               if (active) return;
               haptics.selection();

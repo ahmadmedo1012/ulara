@@ -60,6 +60,8 @@ test.describe('لوحة تحكم الطالب', () => {
 
     /* R189 re-pin: the agenda is the TODAY ledger + the week ledger.
        حصة اليوم تقود سجلّ اليوم؛ والمهمة بعد 3 أيام تسكن سجلّ الأسبوع. */
+    // The agenda may start below the fold and reveal when a reader scrolls to it.
+    await page.locator('section[aria-label="اليوم"]').scrollIntoViewIfNeeded();
     await expect(page.getByRole('heading', { name: 'اليوم', exact: true })).toBeVisible();
     await expect(page.getByText('المهام والفصول القادمة', { exact: true })).toHaveCount(0);
 

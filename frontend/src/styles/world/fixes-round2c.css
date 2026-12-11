@@ -21,18 +21,12 @@
 /* the amber tile behind quality KPI progress rows */
 .progress-track { background: var(--w-paper-3); }
 
-/* w369 ghost: quiet paper register on the owner route */
+/* w369 ghost: readable ink on the quiet surface in both themes. */
 a.w369-btn.w369-btn-ghost,
 button.w369-btn.w369-btn-ghost {
   background: var(--w-surface) !important;
   color: var(--w-ink) !important;
   border: 1px solid var(--w-line-strong) !important;
-}
-:root[data-theme='dark'] a.w369-btn.w369-btn-ghost,
-:root[data-theme='dark'] button.w369-btn.w369-btn-ghost {
-  background: var(--w-surface) !important;
-  color: var(--w-paper) !important;
-  border-color: var(--w-line-strong) !important;
 }
 
 .sg-tag .sg-tag-pin {

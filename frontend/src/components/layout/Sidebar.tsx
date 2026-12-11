@@ -444,7 +444,6 @@ export function Sidebar() {
                     font: 'inherit',
                     fontWeight: 'var(--fw-semibold)',
                     letterSpacing: 'inherit',
-                    color: 'inherit',
                     cursor: 'pointer',
                     textAlign: 'start',
                     borderRadius: 'var(--r-sm)',
@@ -456,7 +455,7 @@ export function Sidebar() {
                     size={14}
                     aria-hidden
                     style={{
-                      color: 'var(--text-muted)',
+                      color: 'currentColor',
                       flexShrink: 0,
                       transition: 'transform var(--t-base) var(--ease)',
                       transform: groupOpen ? 'rotate(180deg)' : 'none',

@@ -109,6 +109,15 @@
 }
 .w369 .w369-brand-word { font-family: var(--font-display); }
 
+/* Public navigation renders three explicit options, not a binary switch. */
+.w369 .w369-nav .theme-toggle {
+  inline-size: max-content;
+  block-size: auto;
+  padding: var(--w-s1);
+  background: var(--w-paper-2);
+}
+.w369 .w369-nav .theme-toggle::after { content: none; }
+
 /* ── template surfaces — world radii + shadows ─────────────────── */
 .w369 .p369-t1,
 .w369 .p369-t2,
@@ -184,6 +193,7 @@
   box-shadow: var(--w-shadow-3);
 }
 .w369 .w369-mobile-link { color: var(--w-ink); }
+.w369 .w369-mobile-link[aria-current='page'] { background: var(--w-amber-soft); }
 
 /* ── form seats on public pages (help/contact) ─────────────────── */
 .w369 input,
@@ -240,9 +250,10 @@
   overflow-wrap: break-word;
   min-inline-size: 0;
 }
-/* the password eye never overlaps the dots: its 44px seat sits outside
-   the input's text box (padding already reserves it) */
+/* Match the LTR password field so the eye and reserved padding share
+   the same logical end, even on an RTL page. */
 .w369 .auth-input { border-radius: var(--w-r-md); }
+.w369 .auth-input-wrap.has-toggle { direction: ltr; }
 .w369 .auth-input-wrap.has-toggle .auth-input { padding-inline-end: 56px; }
 .w369 .auth-input-wrap.has-toggle .auth-input-toggle { inset-inline-end: 6px; }
 .w369 .auth-input:focus-visible {

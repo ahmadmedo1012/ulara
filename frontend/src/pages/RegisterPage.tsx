@@ -620,7 +620,7 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
         <input className="input auth-input" type="email" dir="ltr" placeholder="بريدك الإلكتروني" autoComplete="email" {...form.register('email')} />
       </Field>
 
-      <Field index="[04]" label="كلمة المرور (12 حرفًا على الأقل)" error={form.formState.errors.password?.message} micro="PASS · 48PX">
+      <Field index="[04]" label="كلمة المرور (12 حرفًا على الأقل)" hasToggle error={form.formState.errors.password?.message} micro="PASS · 48PX">
         {/* dir="ltr": passwords are overwhelmingly Latin runs; the caret
             and masked glyphs must not bidi-flip in RTL. The 12-dot
             placeholder carries the length floor (and marks the field
@@ -808,7 +808,7 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
         <input className="input auth-input" type="email" dir="ltr" placeholder="بريدك الإلكتروني" autoComplete="email" {...form.register('email')} />
       </Field>
 
-      <Field index="[04]" label="كلمة المرور (12 حرفًا على الأقل)" error={form.formState.errors.password?.message} micro="PASS · 48PX">
+      <Field index="[04]" label="كلمة المرور (12 حرفًا على الأقل)" hasToggle error={form.formState.errors.password?.message} micro="PASS · 48PX">
         {/* dir="ltr": passwords are overwhelmingly Latin runs; the caret
             and masked glyphs must not bidi-flip in RTL. The 12-dot
             placeholder carries the length floor (and marks the field
@@ -935,6 +935,7 @@ interface FieldProps {
    *  (Latin run, dir=ltr, decorative; names the control's kind and
    *  measured height). */
   micro?: string;
+  hasToggle?: boolean;
   children: React.ReactNode;
 }
 
@@ -955,7 +956,7 @@ interface FieldProps {
  *
  *  R315 (K-I): the field renders as a ruled CELL row (index + label +
  *  control) — same ARIA contract, new seat. */
-function Field({ index, label, error, micro, children }: FieldProps) {
+function Field({ index, label, error, micro, hasToggle, children }: FieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
   const wired = Children.map(children, (child) => {
@@ -973,7 +974,7 @@ function Field({ index, label, error, micro, children }: FieldProps) {
       <span className="auth-cell-index" aria-hidden="true">{index}</span>
       <label htmlFor={id} className="form-label">{label}</label>
       <div className="auth-cell-control">
-        <div className="auth-input-wrap">{wired}</div>
+        <div className={hasToggle ? 'auth-input-wrap has-toggle' : 'auth-input-wrap'}>{wired}</div>
         {micro && <span className="auth-micro" dir="ltr" aria-hidden="true">{micro}</span>}
         {error && <span id={errorId} className="auth-field-error">{error}</span>}
       </div>

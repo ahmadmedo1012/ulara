@@ -62,6 +62,18 @@ interface CollegeListItem {
   courseCount: number;
 }
 
+/** Same-name faculties can be distinct campuses. Add a location only
+ * where the name alone does not identify a row. */
+function duplicateFacultyNames(rows: readonly { name: string }[]) {
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const { name } of rows) {
+    if (seen.has(name)) repeated.add(name);
+    seen.add(name);
+  }
+  return repeated;
+}
+
 interface UserMini {
   id: string;
   firstName: string;
@@ -283,6 +295,7 @@ export function CollegesIndexPage() {
   );
 
   const hasActiveFilters = state.query.trim() !== '';
+  const sharedNames = useMemo(() => duplicateFacultyNames(q.data ?? []), [q.data]);
 
   return (
     <div className="college-page">
@@ -425,6 +438,7 @@ export function CollegesIndexPage() {
                       title={c.name}
                       meta={
                         <span className="cp-meta-row">
+                          {sharedNames.has(c.name) && c.city && <span>{c.city}</span>}
                           {c.nameEn && <span title={c.nameEn}>{c.nameEn}</span>}
                           {stats.length > 0 && <span className="cp-meta-stats">{stats}</span>}
                         </span>
@@ -921,6 +935,8 @@ export function CollegesLeaderboardPage() {
     staleTime: 5 * 60_000,
   });
 
+  const sharedNames = useMemo(() => duplicateFacultyNames(q.data?.colleges ?? []), [q.data]);
+
   // Sort affordance (A8 leaderboard polish): every metric column is a
   // real sort control with aria-sort — the table used to be silently
   // hard-wired to totalXp.
@@ -1102,6 +1118,7 @@ export function CollegesLeaderboardPage() {
                                 `<> · {…}</>` fragments left a dangling
                                 leading separator at the meta line's start. */}
                             {[
+                              ...(sharedNames.has(c.name) && c.city ? [c.city] : []),
                               ...((!isGuest || c.studentCount > 0)
                                 ? [countedGroupedAr(c.studentCount, 'طالب واحد', 'طالبان', 'طلاب', 'طالباً')]
                                 : []),

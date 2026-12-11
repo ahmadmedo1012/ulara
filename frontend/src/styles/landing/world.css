@@ -1269,9 +1269,11 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-skip {
   position: fixed;
   inset-block-start: var(--w-s3);
-  inset-inline-start: 50%;
-  translate: -50% 0;
-  z-index: 100;
+  inset-inline: 0;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - var(--w-s5));
+  margin-inline: auto;
+  z-index: var(--z-nav);
   background: var(--w2-ink);
   color: var(--w-paper);
   padding: var(--w-s3) var(--w-s5);

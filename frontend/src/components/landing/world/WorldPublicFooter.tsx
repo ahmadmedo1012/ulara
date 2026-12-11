@@ -61,7 +61,7 @@ export default function WorldPublicFooter() {
           {/* r410: SPA <Link> — the raw <a> triggered a full document reload
               (losing SPA state; theme flash via the boot script) while the
               adjacent columns ride react-router. */}
-          <Link to="/campus">الحرم الجامعي</Link>
+          <Link to="/campus">بيئة العمل الرقمية</Link>
           <Link to={ROUTES.vision}>الرؤية</Link>
         </nav>
         <nav className="w2-footer-col" aria-label="الدعم">
