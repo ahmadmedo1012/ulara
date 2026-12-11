@@ -109,6 +109,15 @@
 }
 .w369 .w369-brand-word { font-family: var(--font-display); }
 
+/* Public navigation renders three explicit options, not a binary switch. */
+.w369 .w369-nav .theme-toggle {
+  inline-size: max-content;
+  block-size: auto;
+  padding: var(--w-s1);
+  background: var(--w-paper-2);
+}
+.w369 .w369-nav .theme-toggle::after { content: none; }
+
 /* ── template surfaces — world radii + shadows ─────────────────── */
 .w369 .p369-t1,
 .w369 .p369-t2,

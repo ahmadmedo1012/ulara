@@ -75,7 +75,13 @@ function PublicNav() {
       </div>
 
       {mounted && (
-        <div className="w369-mobile-menu" id="p369-mobile-menu" data-state={state}>
+        <div
+          className="w369-mobile-menu"
+          id="p369-mobile-menu"
+          data-state={state}
+          aria-hidden={!open || undefined}
+          {...(open ? {} : { inert: '' })}
+        >
           <Link to={ROUTES.root} className="w369-mobile-link">الصفحة الرئيسية</Link>
           {PAGE_LINKS.map((l) => (
             <Link key={l.to} to={l.to} className="w369-mobile-link" onClick={() => toggle(false)}>{l.label}</Link>
