@@ -65,6 +65,22 @@ The [exact path ledger](INSTINCT-MOBILE-TRACKED-FILES-20261211.tsv) and the [joi
 - Mobile configuration sets the Android package and iOS identifier to `ly.ulara.app`. Expo plugins configure secure storage, notifications, Android navigation-bar contrast, document picking with iCloud disabled, video and localized Face ID. These are source declarations, not generated Android permissions, iOS entitlements, privacy manifests, signing, or a measured consent prompt. Review generated manifests and entitlements and test allow, deny and restricted modes on the respective platforms before release. Confirm the push project configuration and actual device receipt separately.
 - A signed Android release and an unsigned SideStore IPA are different artifacts. Verify commit, certificate where applicable, build provenance and distribution before relying on either. No release workflow dispatch, APK/IPA build or installation, Android emulator, iOS simulator, physical device, TalkBack, or VoiceOver was completed for this checkpoint. Web pixels, renderer checks and bundles do not substitute for that proof. See [test and release verification](TESTS-AND-RELEASE-VERIFICATION.md) for evidence boundaries.
 
+## Final source and export evidence
+
+The feature merge and first audit commit were rechecked before publishing. A follow-up audit-only receipt does not change any executable source, test, toolchain or export configuration. Final `git ls-tree` has 537 tracked mobile paths and still 147 route/layout paths. The baseline ledgers intentionally record their fixed 527-path snapshot; the 10 added files are the helper, six tests and three audit files. No screen or layout was added or removed.
+
+| Gate | Result |
+| --- | --- |
+| Static gates | All six source stages passed: TypeScript; lint (0 errors, 80 warnings); contract (242 recognized, 390 registered, none unmatched); verification scripts (5/5); token, icon and dark splash check; API generation byte-identical. |
+| Jest | Six shards exited 0 naturally, covering 112 distinct suites and 2,413 tests. Shards 4 and 6 printed the one-second open-handle warning and then exited. |
+| Full wrapper | Timed out with Jest active after the source stages. No complete wrapper pass. |
+| Android Expo export | Exit 0; one Hermes chunk, 7,965,988 bytes against 8,388,608. |
+| iOS Expo export | Timed out before a completed re-export for this tree. The older verified baseline iOS receipt is not a final candidate receipt. |
+| Expo Doctor | 19/20, exit 1; 15 SDK compatibility recommendations remain. No package exclusions were added. |
+| Native builds and release | No Android SDK, adb, emulator or KVM in this Linux environment and no Xcode or iOS simulator. No APK/IPA, signing, install, hardware, assistive technology, release or deployment proof. |
+
+At comparison base `4e0b444796d31ab26e285fc6546091ffd3b91542`, the candidate has 117 changed mobile paths and 31 inherited non-mobile changes (+269/-154). No nextwave change lands outside `apps/mobile`. The inherited paths are visible in a direct comparison to main and are not represented as new mobile work.
+
 ## Open checkpoints
 
 1. Carry the verified paired leaderboard and lane histories into PR review. Keep results tied to the exact tested tree and the observed fixture scope.
