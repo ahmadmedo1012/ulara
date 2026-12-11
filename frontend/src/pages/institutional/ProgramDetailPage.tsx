@@ -11,6 +11,7 @@ import { PageFrame, PageHeader, DataSheet, SheetEmpty, type DataSheetColumn } fr
 import { toast } from '../../lib/toast';
 import { formatDate, formatInt } from '../../utils/numbers';
 import { api, unwrap } from '../../lib/api';
+import { useCurrentInstitutionSlug } from '../../hooks/useResources';
 import { serverError,
   DetailList, InstFormDialog, InstSection, InstStates, StatusFlag,
   type InstField, type InstFormValues,
@@ -61,6 +62,14 @@ export function InstitutionProgramDetailPage() {
   const [courseOpen, setCourseOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [courseOptions, setCourseOptions] = useState<CourseOption[]>([]);
+  /* r416: the catalog request is INSTITUTION-SCOPED and its failure is
+   * named — the old loader sent no institutionSlug (GET /courses only
+   * scopes when it is present, courses.routes.ts), so the plan-course
+   * picker offered OTHER institutions' courses while its hint claimed
+   * «المقررات المعروضة من مقررات مؤسستك», and a failed request fell
+   * into the same empty list as an empty catalog. */
+  const institutionSlug = useCurrentInstitutionSlug();
+  const [coursesError, setCoursesError] = useState(false);
 
   const program = programQuery.data;
   const versions = program?.versions ?? [];
@@ -70,14 +79,17 @@ export function InstitutionProgramDetailPage() {
 
   const loadCourseOptions = async () => {
     try {
-      // The existing courses surface's catalog endpoint (institution-scoped
-      // read) — the same data the admin courses page consumes.
+      setCoursesError(false);
+      // The existing courses surface's catalog endpoint — the same data
+      // the admin courses page consumes, scoped to THIS institution.
       const rows = await unwrap<{ id: string; name: string; code: string }[]>(
-        api.get('/courses', { params: { limit: 100 } }),
+        api.get('/courses', { params: { limit: 100, institutionSlug } }),
       );
       setCourseOptions(rows);
     } catch {
+      setCoursesError(true);
       setCourseOptions([]);
+      toast.error('تعذّر تحميل قائمة المقرّرات — أغلق النافذة وافتحها من جديد للمحاولة.');
     }
   };
 
@@ -91,7 +103,9 @@ export function InstitutionProgramDetailPage() {
     {
       kind: 'select', name: 'courseId', label: 'المقرر', required: true,
       options: courseOptions.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` })),
-      hint: 'المقررات المعروضة من مقررات مؤسستك القائمة. لا تُنشأ نسخ مكررة هنا.',
+      hint: coursesError
+        ? 'تعذّر تحميل المقرّرات — أغلق النافذة وافتحها من جديد للمحاولة.'
+        : 'المقررات المعروضة من مقررات مؤسستك القائمة. لا تُنشأ نسخ مكررة هنا.',
     },
     { kind: 'number', name: 'termNo', label: 'الفصل داخل الخطة', min: 1, max: 16 },
     {

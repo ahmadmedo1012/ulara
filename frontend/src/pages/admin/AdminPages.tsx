@@ -973,7 +973,10 @@ export function AdminFacultiesPage() {
               className="input"
               value={facultyForm.city}
               onChange={(e) => setFacultyForm({ ...facultyForm, city: e.target.value })}
-              placeholder="كلية العلوم"
+              /* r416: the city example finally names a city — the old
+                   placeholder said «كلية العلوم» (a faculty name), on a
+                   field that is part of the uniqueness key. */
+              placeholder="طرابلس"
             />
           </FormField>
           {/* r351 A2 (Q3): icon hint retired — decorative explanation. */}

@@ -545,7 +545,20 @@ export function AttendancePage() {
       <SheetSection title="الجلسة" className="tpg-session">
         <div className="form-row-3">
           <FormField label="المقرّر">
-            <select className="input" value={effectiveOfferingId} onChange={(e) => setOfferingId(e.target.value)}>
+            {/* r416: the attendance sheet is one record per (offering,
+                date) — the backend's `@@unique([offeringId, date])` upsert
+                replaces the whole session. Marks picked for another
+                offering (or another day) used to leak into the new
+                session's payload and silently pre-decide students' status
+                — the roster resets on both switches now. */}
+            <select
+              className="input"
+              value={effectiveOfferingId}
+              onChange={(e) => {
+                setOfferingId(e.target.value);
+                setStatusByStudent({});
+              }}
+            >
               {offerings.length === 0 && <option value="">— لا توجد مقرّرات —</option>}
               {offerings.map((o) => (
                 <option key={o.id} value={o.id}>{o.course.name} ({o.course.code} · {o.term})</option>
@@ -575,6 +588,9 @@ export function AttendancePage() {
               onChange={(e) => {
                 setDate(e.target.value);
                 setDateError(null);
+                /* r416: same per-session contract as the offering switch —
+                   marks belong to (offering, date). */
+                setStatusByStudent({});
               }}
             />
           </FormField>

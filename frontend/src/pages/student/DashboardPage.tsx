@@ -403,7 +403,13 @@ function DashResumeHero({ focus }: { focus: ResumeFocus }) {
             <div className="dash-resume-progress">
               <RulerGauge
                 value={focus.continuing ? focus.progressPct : 0}
-                ariaLabel={focus.continuing ? `تقدّم مشاهدة المحاضرة: ${focus.progressPct}%` : 'المحاضرة الأولى لم تُشاهد بعد'}
+                /* r416: /me/resume mode 'start' names the FIRST UNCOMPLETED
+                   lecture — a student who finished 1–4 reads «المحاضرة 5»
+                   visually but was told «المحاضرة الأولى لم تُشاهد بعد»
+                   under aria (the dishonesty the endpoint's own comment
+                   bans). The not-started copy is reserved for mode
+                   'fresh' (ordinal 1, progress 0). */
+                ariaLabel={focus.continuing ? `تقدّم مشاهدة المحاضرة: ${focus.progressPct}%` : 'هذه المحاضرة لم تُشاهد بعد'}
               />
             </div>
             {segments ? (

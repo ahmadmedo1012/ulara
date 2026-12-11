@@ -331,7 +331,12 @@ export function AdminStudentsPage() {
             />
           )}
         />
-        {studentsQ.data && studentsQ.data.data.length > 0 && (
+        {/* r416 (role-workspaces audit): the footer follows the family
+            contract (totalPages > 1 — AdminPages:1515, the governance
+            roster, InstPagedTable) instead of length > 0: a one-page
+            roster used to render a «الصفحة 1 من 1» footer no sibling
+            shows. */}
+        {studentsQ.data && studentsQ.data.meta.totalPages > 1 && (
           <div className="sg-pad-in">
             <TablePaginationFooter
               page={studentsQ.data.meta.page}
@@ -456,9 +461,9 @@ function EnrollmentModal({ student, onClose }: { student: AdminStudentRow; onClo
                 value={selectedOffering}
                 onChange={(ev) => setSelectedOffering(ev.target.value)}
                 disabled={busy}
-                aria-label="اختر مقرًّا للتسجيل"
+                aria-label="اختر مقررًا للتسجيل"
               >
-                <option value="">— اختر مقرًّا —</option>
+                <option value="">— اختر مقررًا —</option>
                 {offerings.data.map((o) => {
                   const full = o._count.enrollments >= o.capacity;
                   return (

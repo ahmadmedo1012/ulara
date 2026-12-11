@@ -14,6 +14,10 @@ export const ROUTES = {
   adminCommunity: '/admin/community',
   adminCourses: '/admin/courses',
   adminDashboard: '/admin/dashboard',
+  // r416: the permissions editor's path finally rides the single
+  // source of truth (App.tsx:617 and the teachers roster's link both
+  // hand-rolled the literal — the file's own header contract).
+  adminPermissions: '/admin/permissions/:id',
   adminDigital: '/admin/digital',
   adminFaculties: '/admin/faculties',
   adminReports: '/admin/reports',

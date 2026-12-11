@@ -1055,7 +1055,9 @@ function ResearchHitRow({ paper, hit }: {
            (the numeral carries the data). */
         hit ? (
           <span className="sg-flag">
-            {hit.matchedIn === 'title' ? 'تطاقق في العنوان' : hit.matchedIn === 'abstract' ? 'تطاقق في الملخص' : 'تطاقق في المتن'}
+            {/* r416: the U+0642/0628 typo «تطاقق» fixed to «تطابق» on all
+                three seats (the file's own :871 spelling was correct). */}
+            {hit.matchedIn === 'title' ? 'تطابق في العنوان' : hit.matchedIn === 'abstract' ? 'تطابق في الملخص' : 'تطابق في المتن'}
           </span>
         ) : paper.grade != null ? (
           <span className="sg-flag" data-tone={paper.grade >= 17 ? 'positive' : undefined}>

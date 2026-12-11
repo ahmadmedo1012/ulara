@@ -382,9 +382,13 @@ type PlacementQuery = { status?: string; studentProfileId?: ID; page?: number; l
 export const listPlacements = (params: PlacementQuery) =>
   getList<TrainingPlacement>('/academic/training-placements', cleanParams(params));
 
+/* r416: learnerProfileId is the schema's native path — the backend
+ * accepts EITHER learnerProfileId OR studentProfileId (its .strict()
+ * refine demands exactly one); the generalized register the workspace
+ * pickers read carries learner ids. */
 export const createPlacement = (input: {
-  studentProfileId: ID; programEnrollmentId?: ID; hostOrgUnitId?: ID; externalHost?: string;
-  supervisorPersonId?: ID; startsAt: string; endsAt?: string;
+  learnerProfileId?: ID; studentProfileId?: ID; programEnrollmentId?: ID; hostOrgUnitId?: ID;
+  externalHost?: string; supervisorPersonId?: ID; startsAt: string; endsAt?: string;
 }) => post<TrainingPlacement>('/academic/training-placements', input);
 
 export const updatePlacement = (id: ID, input: {
@@ -506,7 +510,12 @@ export const linkEquipmentProgram = (equipmentId: ID, input: { programId: ID; cr
 export const unlinkEquipmentProgram = (equipmentId: ID, programId: ID) =>
   del<{ ok: boolean }>(`/operations/equipment/${equipmentId}/programs/${programId}`);
 
-export const listWorkOrders = (params: { status?: string; equipmentId?: ID; page?: number; limit?: number }) =>
+/* r416: facilityId rides the list queries — the backend supports it on
+ * both endpoints (r352-operations.routes.ts workOrderListSchema /
+ * incidentListSchema), and the facility detail page used to fetch the
+ * institution-wide latest slice then client-filter, so older records
+ * for THE facility silently vanished from its own register. */
+export const listWorkOrders = (params: { status?: string; facilityId?: ID; equipmentId?: ID; page?: number; limit?: number }) =>
   getList<MaintenanceWorkOrder>('/operations/work-orders', cleanParams(params));
 
 export const createWorkOrder = (input: {
@@ -524,7 +533,7 @@ export const createReservation = (input: {
 export const updateReservation = (id: ID, input: { status?: string }) =>
   patch<FacilityReservation>(`/operations/reservations/${id}`, input);
 
-export const listSafetyIncidents = (params: { status?: string; page?: number; limit?: number }) =>
+export const listSafetyIncidents = (params: { status?: string; facilityId?: ID; page?: number; limit?: number }) =>
   getList<SafetyIncident>('/operations/safety-incidents', cleanParams(params));
 
 export const createSafetyIncident = (input: {

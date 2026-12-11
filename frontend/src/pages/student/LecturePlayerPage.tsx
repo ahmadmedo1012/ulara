@@ -402,13 +402,22 @@ export default function LecturePlayerPage() {
   /* r323 B2.2 — pull + parse the transcript once the lecture is known.
      (Hooks-live rule: this effect sits ABOVE every early return — a
      conditional useEffect after the pending/error branches is exactly
-     the rules-of-hooks violation lint caught.) */
+     the rules-of-hooks violation lint caught.)
+     r416 (role-workspaces audit): the serving path is an authed route
+     (files.routes mounts behind `router.use(authMiddleware)` and the
+     token rides the Authorization header only — the exact contract the
+     pagehide flush below and PdfViewer's httpHeaders already follow).
+     The bare fetch 401'd on every real teacher-uploaded transcript, so
+     the panel lived on its permanent error state with a retry that
+     could never succeed. The header rides the request now; the retry
+     stays meaningful. */
   useEffect(() => {
     const url = data?.transcriptUrl;
     if (!url) { setCues(null); setTranscriptError(false); return; }
     let alive = true;
     setTranscriptError(false);
-    fetch(url)
+    const token = useAuthStore.getState().accessToken;
+    fetch(url, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined)
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error('transcript fetch failed'))))
       .then((text) => { if (alive) setCues(parseVttCues(text)); })
       .catch(() => { if (alive) { setCues(null); setTranscriptError(true); } });

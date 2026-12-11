@@ -256,9 +256,9 @@ export function InstitutionFacilityDetailPage() {
 
   const facilityQuery = useFacility(id ?? null);
   const equipmentQuery = useEquipment({ facilityId: id ?? undefined, limit: 50 });
-  const workOrdersQuery = useWorkOrders({ limit: 50 });
+  const workOrdersQuery = useWorkOrders({ facilityId: id ?? undefined, limit: 50 });
   const reservationsQuery = useReservations({ facilityId: id ?? undefined, limit: 20 });
-  const incidentsQuery = useSafetyIncidents({ limit: 20 });
+  const incidentsQuery = useSafetyIncidents({ facilityId: id ?? undefined, limit: 20 });
   // Programs for the equipment↔program linkage (the PR handoff's
   // documented follow-up: TVET equipment serves specific programs).
   const programsQuery = usePrograms({ page: 1, limit: 100, status: 'ACTIVE' });
@@ -331,12 +331,13 @@ export function InstitutionFacilityDetailPage() {
   };
 
   const facility = facilityQuery.data;
-  const workOrders = (workOrdersQuery.data?.data ?? []).filter(
-    (w) => !facility || w.facilityId === facility.id,
-  );
-  const incidents = (incidentsQuery.data?.data ?? []).filter(
-    (i) => !facility || i.facilityId === facility.id,
-  );
+  /* r416: the registers query THIS facility server-side (the backend's
+   * facilityId filter) — the old fetches read the institution-wide latest
+   * slice then client-filtered, so an older order/incident for this
+   * facility vanished whenever newer OTHER-facility records filled the
+   * slice (a silent «لا أوامر صيانة مسجلة» while real orders existed). */
+  const workOrders = workOrdersQuery.data?.data ?? [];
+  const incidents = incidentsQuery.data?.data ?? [];
 
   const woFields: InstField[] = [
     { kind: 'text', name: 'titleAr', label: 'عنوان أمر العمل', required: true, maxLength: 160 },

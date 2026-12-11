@@ -258,7 +258,11 @@ export default function TeacherLivePage() {
                       disabled={offerings.isError}
                     >
                       <option value="">
-                        {offerings.isPending ? 'جارٍ تحميل مقرّراتك…' : '. اختر مقرراً. '}
+                        {/* r416: the stray Latin period + padding spaces
+                            (". اختر مقرراً. ") cleaned to the sibling
+                            pickers' register — a leading neutral punct
+                            lands on the wrong side under RTL. */}
+                        {offerings.isPending ? 'جارٍ تحميل مقرّراتك…' : 'اختر المقرّر…'}
                       </option>
                       {offerings.data?.map((o) => (
                         <option key={o.id} value={o.id}>
