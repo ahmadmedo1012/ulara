@@ -479,7 +479,13 @@ export function AppShell({ children }: { children?: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
-      if (e.key !== 'k' && e.key !== 'K') return;
+      /* r415: e.code first — e.key is LAYOUT-DEPENDENT, and this is an
+       * Arabic-first product: on the Arabic keyboard the ⌘/Ctrl+K
+       * chord types ك, so `e.key !== 'k' && e.key !== 'K'` refused it
+       * and the palette's headline chord silently did not exist for
+       * Arabic typists. e.code is the physical key; the e.key checks
+       * stay for engines without a code. */
+      if (e.code !== 'KeyK' && e.key !== 'k' && e.key !== 'K') return;
       e.preventDefault();
       if (paletteOpenRef.current) {
         setPaletteOpen(false); // toggle: the palette itself owns the open state

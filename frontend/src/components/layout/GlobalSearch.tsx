@@ -35,8 +35,10 @@ import { api, unwrap } from '../../lib/api';
 import { matchesQueryTokens } from '../../lib/search';
 import { useAuthStore } from '../../stores/auth.store';
 import { useThemeStore, resolveTheme } from '../../stores/theme.store';
+import { gateCollegeAccent } from '../../lib/theme';
 import { useUiStore } from '../../stores/ui.store';
 import { NAV_BY_ROLE } from '../../lib/nav';
+import { overlayStack } from '../../lib/overlayStack';
 // r351 A2 (Q1f): the palette's feedback door (the FAB is retired).
 import { openFeedback } from '../feedback/feedbackSeat';
 
@@ -50,36 +52,18 @@ import { openFeedback } from '../feedback/feedbackSeat';
    Two signals, OR'd so either can veto:
    1. The overlay-stack platform (lib/overlayStack, batch 12-14) —
       any registered open layer (incl. anchored dropdowns) owns the
-      keyboard. Resolved through an eager import.meta.glob so this
-      build stays valid whether or not that parallel batch has
-      merged: an absent file compiles to an empty record and the
-      DOM fallback below carries the guard alone. Verified: the
-      glob resolves to the same module singleton a static import
-      would (registry identity is preserved).
+      keyboard. r415: resolved through a plain static import — the
+      coordination-era eager import.meta.glob indirection (kept while
+      batch 12-14 might not have merged) is long retired; AppShell
+      imports the same module singleton directly, and the registry
+      identity is what the shortcut-guard test pins.
    2. DOM fallback: any live [aria-modal="true"] dialog — the marker
       every focus-trapped overlay renders, and the only signal that
       also covers the exit-animation window after a modal starts
       closing but is still mounted. */
 
-type OverlayStackModule = { overlayStack: { isEmpty(): boolean } };
-
-declare global {
-  interface ImportMeta {
-    /** Only the import.meta.glob member this file consumes — declared
-     *  locally because the project's tsconfig does not reference
-     *  vite/client (src/vite-env.d.ts hand-rolls ImportMeta). Both
-     *  overloads mirror vite/client's shapes: lazy globs map to a
-     *  loader, eager globs ({ eager: true }) inline the module. */
-    glob<M = Record<string, unknown>>(pattern: string): Record<string, () => Promise<M>>;
-    glob<M = Record<string, unknown>>(pattern: string, options: { eager: true }): Record<string, M>;
-  }
-}
-
-const overlayStackModules = import.meta.glob<OverlayStackModule>('../../lib/overlayStack.ts', { eager: true });
-const overlayStack = overlayStackModules['../../lib/overlayStack.ts']?.overlayStack ?? null;
-
 function focusTrappedOverlayOpen(): boolean {
-  if (overlayStack && !overlayStack.isEmpty()) return true;
+  if (!overlayStack.isEmpty()) return true;
   return document.querySelector('[aria-modal="true"]') !== null;
 }
 
@@ -129,6 +113,8 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
   const containerRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
   const role = useAuthStore((s) => s.user?.role);
+  const themeMode = useThemeStore((s) => s.mode);
+  const resolvedTheme = resolveTheme(themeMode);
 
   // Debounce the query
   useEffect(() => {
@@ -244,7 +230,13 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
       const inTextField =
         ['INPUT', 'TEXTAREA'].includes(target?.tagName ?? '') ||
         target?.isContentEditable === true;
-      if (e.key === '/' && !inTextField) {
+      /* r415: e.code first — e.key is LAYOUT-DEPENDENT, and this is an
+       * Arabic-first product: on the Arabic keyboard the physical /
+       * key types ض, so `e.key === '/'` never matched and the app's
+       * headline shortcut silently did not exist for Arabic typists.
+       * e.code is the physical key; the e.key check stays for engines
+       * without a code. */
+      if ((e.code === 'Slash' || e.key === '/') && !inTextField) {
         e.preventDefault();
         if (mobileBand) {
           onOpenCommandPalette?.();
@@ -495,7 +487,16 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
                   /* wave 2-b (0-c P2-9): `${accent}1a` produced invalid CSS
                      whenever themeColor was null (`var(--accent)1a`). A
                      color-mix tint is valid for both hex and var() accents. */
-                  const accent = hit.themeColor ?? 'var(--accent)';
+                  /* r415: the DB-sourced themeColor is a REAL colour on a
+                   * real surface — gated for contrast per active theme
+                   * exactly like college accents and avatar inks
+                   * (A12 P1-2). A hex that cannot clear the surface
+                   * falls back to the royal accent instead of painting
+                   * an unreadable icon in either theme. */
+                  const gatedAccent = hit.themeColor != null
+                    ? gateCollegeAccent(hit.themeColor, resolvedTheme, 3)
+                    : null;
+                  const accent = gatedAccent ?? 'var(--accent)';
                   return (
                     <button
                       key={hit.id}
@@ -886,7 +887,12 @@ export function CommandPaletteBody({ onClose }: { onClose: () => void }) {
               {items.map((hit) => {
                 const idx = visibleRecents.length + actions.length + runningIdx++;
                 const isActive = idx === activeIdx;
-                const accent = hit.themeColor ?? 'var(--accent)';
+                /* r415: same contrast gate as the pill's rows — the
+                 * palette body shares the hits and the risk. */
+                const gatedAccent = hit.themeColor != null
+                  ? gateCollegeAccent(hit.themeColor, resolvedTheme, 3)
+                  : null;
+                const accent = gatedAccent ?? 'var(--accent)';
                 return (
                   <button
                     key={hit.id}
