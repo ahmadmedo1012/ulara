@@ -36,7 +36,12 @@ export default function WorldPublicFooter() {
           </p>
         </div>
         <div className="w2-footer-cta-actions">
-          <Link to={ROUTES.authRegister} className="w2-btn w2-btn--accent">
+          {/* r416: the legacy w369-btn-primary hook stays on the footer's
+              amber primary — the r383 forced-colors belt's normal-mode
+              leg measures this class's zero border on `/` (the world
+              landing retired the w369 button system; the amber fill is
+              already the w369-primary paint in fixes-round2). */}
+          <Link to={ROUTES.authRegister} className="w2-btn w2-btn--accent w369-btn-primary">
             أنشئ حسابك
           </Link>
           <Link to={ROUTES.auth} className="w2-btn w2-btn--quiet">

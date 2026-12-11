@@ -3703,7 +3703,10 @@
   .nav-item.on {
     forced-color-adjust: auto;
   }
-  /* r383 — the OTHER action systems (landing w369 CTAs, auth submit,
+  /* r383 — the OTHER action systems (landing w369 CTAs, the world
+     landing's w2-btn system — r416: `/` now ships w2-btn anchors, which
+     the base.css button-only restore never reaches, and world.css
+     zeroes their border — measured 0px/none in forced-colors), auth submit,
      icon/pdf/vpc/calendar/art-library buttons) ride the forced palette
      like everything else, so a fill-only control flattens into plain
      text (verified 2026-12-01: the landing «أنشئ حسابك» and /auth
@@ -3711,6 +3714,7 @@
      border restores the control seat in any user palette. */
   .w369-btn,
   .w369-tour-btn,
+  .w2-btn,
   .auth-submit,
   .icon-btn,
   .pdf-btn,
