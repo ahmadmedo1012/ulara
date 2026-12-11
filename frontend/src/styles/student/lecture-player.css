@@ -238,6 +238,9 @@
    selectors outrank the world rules. Toned badges keep their soft
    pill + ink (green «مكتملة» stays green). */
 .r321p-page .r305c-now .lecture-meta-title { color: inherit; }
+.r321p-page .r305c-now .lecture-meta-ordinal {
+  color: color-mix(in srgb, currentColor 85%, transparent);
+}
 .r321p-page .r305c-now .lecture-meta-badges .badge:not(.green):not(.amber):not(.red):not(.brand):not(.gold):not(.purple) {
   color: inherit;
   border-color: color-mix(in srgb, currentColor 32%, transparent);

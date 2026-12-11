@@ -735,10 +735,8 @@ export default function LecturePlayerPage() {
 
           {/* R305 (the reference): the now-playing block — the page's ONE deep
               band. The meta under the video reads as the player chrome
-              world: ink ground in light, paper ground in dark (the
-              foundation band flips with the theme), with the h1 and the
-              secondary runs re-derived from the band's own ink ramp
-              (.r305s-band-secondary + the family-sheet override). */}
+              world: a dark ground in both themes, with the title and metadata
+              taking their ink from the band. */}
           <div
             ref={vtTitleRef}
             className="lecture-meta r305s-band r305s-band--deep r305c-now"
@@ -753,7 +751,7 @@ export default function LecturePlayerPage() {
           >
             <div className="lecture-meta-badges flex flex-wrap items-center gap-2">
               <Badge><bdi>{data.offering.course.code}</bdi></Badge>
-              <span className="text-xs text-subtle r305s-band-secondary">المحاضرة {data.ordinal}</span>
+              <span className="text-xs lecture-meta-ordinal">المحاضرة {data.ordinal}</span>
               {completed && <Badge color="green" icon={CheckCircle2}>مكتملة</Badge>}
             </div>
             {/* R321 B3: the [01] mono gutter index rides the h1 the
