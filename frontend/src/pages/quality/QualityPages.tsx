@@ -567,11 +567,14 @@ export function QualityDashboardPage() {
           </SheetSection>
         </div>
         <div>
-          {/* r405 W5: the side rail's three data disclosures open by
-              default — a quality dashboard whose charts and KPI ledger
-              are born folded reads as empty; folding is for secondary
-              counts (تنبيهات أخرى stays folded). */}
-          <details className="dash-disclosure" open>
+          {/* r405 W5 opened these by default, but r416 measured the
+              r351 word budget at 212 words @1440 (limit 180): the open
+              disclosures render their section titles + the charts'
+              visually-hidden data tables into body.innerText (~60
+              words). Folding them (simulated 152) restores the budget;
+              the KPI band + alerts above stay fully visible, and each
+              disclosure still opens in place from its summary. */}
+          <details className="dash-disclosure">
             <summary>النشاط الأسبوعي</summary>
             <SheetSection index="02" caption="WEEKLY ACTIVITY" title="النشاط الأسبوعي" className="qlt-sec">
               <ChartFrame
@@ -617,7 +620,7 @@ export function QualityDashboardPage() {
               progressbars as a calm list (hairline rows, mono tabular
               values, thin rails). Labels/values/aria contract unchanged
               (WS-F6 pins the four progressbar names). */}
-          <details className="dash-disclosure" open>
+          <details className="dash-disclosure">
             <summary>تفصيل المؤشرات</summary>
             <SheetSection index="03" caption="KPI LEDGER" title="مؤشرات الجودة الأساسية" className="qlt-sec">
               <div className="qlt-kpi-ledger">
@@ -628,7 +631,7 @@ export function QualityDashboardPage() {
               </div>
             </SheetSection>
           </details>
-          <details className="dash-disclosure" open>
+          <details className="dash-disclosure">
             <summary>توزيع الحضور</summary>
             <SheetSection index="04" caption="ATTENDANCE MIX" title="توزيع الحضور" className="qlt-sec">
             {/* Degenerate distribution (5-A8 P2-4): one ProgressBar + the
