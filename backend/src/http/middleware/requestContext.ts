@@ -12,8 +12,8 @@
  * structured log line emitted when the response finishes. The log line
  * deliberately contains NO query string, cookie, token, email or IP:
  *   { requestId, method, path, status, durationMs, userId? }
- * `path` is the URL path only (Express strips the query string) and is
- * capped/sanitised, so a crafted URL cannot inject log content.
+ * `path` is the URL path only (Express strips the query string), with
+ * sensitive route parameters replaced before it is capped and sanitised.
  *
  * API responses also get `Cache-Control: no-store` unless a handler has
  * already chosen a policy: they are user-scoped and often carry personal
@@ -37,7 +37,13 @@ export function normalizeRequestId(raw: unknown): string | null {
   return SAFE_REQUEST_ID.test(trimmed) ? trimmed : null;
 }
 
-/** Path only, control characters removed, bounded. Never the query. */
+// `GET /api/v1/invites/:code/validate` uses a credential as a path
+// parameter. Match the raw segment (including any percent encoding),
+// case-insensitively and with an optional trailing slash, like the route.
+const INVITE_VALIDATION_PATH = /^\/api\/v1\/invites\/[^/]+\/validate\/?$/i;
+const INVITE_VALIDATION_LOG_PATH = '/api/v1/invites/:code/validate';
+
+/** Path only, sensitive segments replaced, control characters removed, bounded. */
 export function sanitizeLogPath(path: string): string {
   // Explicit code-point filter (no control-character regex — the repo's
   // lint rule forbids one, and a suppression would be the wrong fix).
@@ -46,6 +52,7 @@ export function sanitizeLogPath(path: string): string {
     const code = ch.charCodeAt(0);
     if (code > 0x1f && code !== 0x7f) cleaned += ch;
   }
+  if (INVITE_VALIDATION_PATH.test(cleaned)) return INVITE_VALIDATION_LOG_PATH;
   cleaned = cleaned.slice(0, REQUEST_PATH_MAX_LENGTH);
   return cleaned.length > 0 ? cleaned : '/';
 }
