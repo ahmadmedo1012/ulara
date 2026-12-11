@@ -113,7 +113,7 @@ beforeEach(() => {
     useAuthStore.setState({
       user: { id: 'a1', email: 'admin@test.ly', firstName: 'أ', lastName: 'ب', role: 'ADMIN' },
       accessToken: 'tok',
-      memberships: [{ id: 'm1', institutionId: 'i1', role: 'ADMIN', isActive: true }],
+      memberships: [{ institutionId: 'i1', name: 'الجامعة الوطنية', slug: 'national', role: 'ADMIN', isActive: true }],
       currentInstitution: { id: 'i1', name: 'الجامعة الوطنية', slug: 'national' },
     });
   });

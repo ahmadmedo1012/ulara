@@ -109,7 +109,7 @@ describe('r416 — attendance marks reset on the session switches (T-D3)', () =>
     await waitFor(() => {
       expect(mocks.record.mutate).toHaveBeenCalledTimes(1);
     });
-    const payload = mocks.record.mutate.mock.calls[0][0];
+    const payload = mocks.record.mutate.mock.calls[0]![0];
     expect(payload.offeringId).toBe('offB');
     expect(payload.records).toEqual([
       { studentId: 's1', status: 'PRESENT' },

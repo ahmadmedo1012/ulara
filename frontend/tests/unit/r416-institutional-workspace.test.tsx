@@ -31,7 +31,7 @@ const mocks = vi.hoisted(() => ({
   createPlacement: vi.fn().mockResolvedValue(undefined),
   addOutput: vi.fn().mockResolvedValue(undefined),
   updateUnit: vi.fn().mockResolvedValue(undefined),
-  learners: { data: [], meta: { page: 1, limit: 100, total: 0, totalPages: 1 } },
+  learners: { data: [] as Array<Record<string, unknown>>, meta: { page: 1, limit: 100, total: 0, totalPages: 1 } },
   projects: { data: [] as Array<Record<string, unknown>>, meta: { page: 1, limit: 20, total: 0, totalPages: 1 } },
   outputs: { data: [] as Array<Record<string, unknown>>, meta: { page: 1, limit: 10, total: 0, totalPages: 1 } },
   outputsCalls: [] as Array<Record<string, unknown>>,
@@ -90,7 +90,7 @@ beforeEach(() => {
   useAuthStore.setState({
     user: { id: 'a1', email: 'admin@test.ly', firstName: 'أ', lastName: 'ب', role: 'ADMIN' },
     accessToken: 'tok',
-    memberships: [{ id: 'm1', institutionId: 'i1', role: 'ADMIN', isActive: true }],
+    memberships: [{ institutionId: 'i1', name: 'الجامعة الوطنية', slug: 'national', role: 'ADMIN', isActive: true }],
     currentInstitution: { id: 'i1', name: 'الجامعة الوطنية', slug: 'national' },
   });
   mocks.createPlacement.mockClear().mockResolvedValue(undefined);
@@ -129,7 +129,7 @@ describe('r416 — the training-placement picker (O-D1)', () => {
     // The legacy surface never appears on the wire (the fixture mock
     // answers only the register hook; any /admin/students call would
     // have gone through the real api and failed loudly).
-    const payload = mocks.createPlacement.mock.calls[0][0] as Record<string, unknown>;
+    const payload = mocks.createPlacement.mock.calls[0]![0] as Record<string, unknown>;
     expect(payload.studentProfileId).toBeUndefined();
   });
 });
@@ -240,7 +240,7 @@ describe('r416 — the organization deep link + edit prefill (O-D4/O-D11)', () =
     await waitFor(() => {
       expect(mocks.updateUnit).toHaveBeenCalledTimes(1);
     });
-    const input = mocks.updateUnit.mock.calls[0][0].input as Record<string, unknown>;
+    const input = mocks.updateUnit.mock.calls[0]![0].input as Record<string, unknown>;
     expect(input.parentId).toBe('u-root');
     expect(input.nameAr).toBe('قسم الشبكات');
   });
