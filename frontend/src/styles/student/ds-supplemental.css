@@ -63,16 +63,28 @@
   .r305p-hero-name {
     font-size: var(--fs-h3);
     font-weight: var(--fw-bold);
-    color: var(--neutral-0);
+    /* r416 a11y (sweep P1): the ink rode the neutral ramp — in DARK the
+       ramp inverts (neutral-0 = the dark surface) and the name read
+       1.08:1 on the band's surface-2 ground. The band's own text token
+       is theme-stable BY CONSTRUCTION: --w-paper on the light theme's
+       deep pole, --w-ink on the dark theme's surface-2 pole (the same
+       recipe the r327 band-safe repair uses). Both poles ≥13:1. */
+    color: var(--w-paper);
     line-height: var(--lh-snug);
   }
+  :root[data-theme='dark'] .r305p-hero-name { color: var(--w-ink); }
   .r305p-hero-mail {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--sp-1) var(--sp-2);
     font-size: var(--fs-sm);
-    color: color-mix(in srgb, var(--neutral-0) 85%, var(--neutral-900));
+    /* r416 a11y: same band-safe pair as the name above (was the
+       neutral-ramp mix — dark read 1.08:1). */
+    color: color-mix(in srgb, var(--w-paper) 85%, var(--w-ink));
+  }
+  :root[data-theme='dark'] .r305p-hero-mail {
+    color: color-mix(in srgb, var(--w-ink) 85%, var(--w-surface-2));
   }
   /* Completeness meter column — the band's trailing fact. */
   .r305p-hero-meter {
@@ -97,8 +109,10 @@
     font-family: var(--font-mono);
     font-weight: var(--fw-semibold);
     font-variant-numeric: tabular-nums;
-    color: var(--neutral-0);
+    /* r416 a11y: band-safe pair (was var(--neutral-0) — dark 1.08:1). */
+    color: var(--w-paper);
   }
+  :root[data-theme='dark'] .r305p-hero-meter-value { color: var(--w-ink); }
   /* The progress rail on the deep ground: a hairline track so the
      semantic fill (accent/success/warning, unchanged) reads in both
      themes without repainting the tokens.

@@ -349,9 +349,12 @@ export default function ProfilePage() {
           <div className="text-xxs text-subtle" style={{ marginTop: 'var(--sp-4)', padding: 'var(--sp-2) var(--sp-3)', background: 'var(--surface-2)', borderRadius: 'var(--r-sm)' }}>
             هذه البيانات مصدرها سجلات الجامعة. لتحديثها تواصل مع شؤون الطلاب على{' '}
             {/* 5-D1 (A11 P2-2): 11px mono accent-as-text measured 3.52:1
-                on surface-2 — --accent-ink is the text-safe accent (10.72:1
-                on surface); dark already passed either way. */}
-            <bdi dir="ltr" className="font-mono" style={{ color: 'var(--accent-ink)' }}>info@demo.ulara.ly</bdi>.
+                on surface-2 — the r416 sweep re-measured --accent-ink at
+                3.55:1 on surface-2 (the amber re-key moved it), so the
+                seat rides --w-amber-text (#8A4E05, 5.64:1 on surface-2,
+                AA) — the same rung fixes-round3.css sanctions for every
+                amber TEXT seat. */}
+            <bdi dir="ltr" className="font-mono" style={{ color: 'var(--w-amber-text)' }}>info@demo.ulara.ly</bdi>.
           </div>
         </SheetSection>
       )}

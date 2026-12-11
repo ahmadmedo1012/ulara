@@ -245,7 +245,7 @@
   block-size: 100%;
   background: var(--success-ink);
 }
-.rs-scan-meter-fill.is-warn { background: var(--warning-ink); }
+.rs-scan-meter-fill.is-warn { background: var(--warning); } /* r416: the FILL keeps the deep tone (--warning-ink moved to the AA text rung) */
 .rs-scan-meter-fill.is-bad { background: var(--danger); }
 .rs-scan-meter-tick {
   position: absolute;
@@ -394,7 +394,7 @@
   block-size: 100%;
   background: var(--accent);
 }
-.rs-loan-due-fill.is-warn { background: var(--warning-ink); }
+.rs-loan-due-fill.is-warn { background: var(--warning); } /* r416: fill keeps the deep tone (see --warning-ink alias note) */
 .rs-loan-due-fill.is-bad { background: var(--danger); }
 .rs-loan-due-text {
   font-size: var(--fs-xs);

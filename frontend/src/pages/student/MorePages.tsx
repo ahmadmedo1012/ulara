@@ -1813,10 +1813,12 @@ export function SocialPage() {
                         // numeric-mono costume (same ruling as the library
                         // labels) — the chip keeps the accent-ink colour
                         // only. 5-C5 (A12 P2-5): --accent on white is
-                        // 3.8:1 at 11px — --accent-ink is the designed
-                        // text-grade pair (same family as A11 P2-2's
-                        // profile fix).
-                        <span key={t} className="text-xxs" style={{ color: 'var(--accent-ink, var(--accent))' }}>#{t}</span>
+                        // 3.8:1 at 11px — r416 re-measure: --accent-ink
+                        // (the amber re-key) reads 4.11:1 on paper at
+                        // text-xxs, still sub-AA; --w-amber-text is the
+                        // AA amber TEXT rung (6.51:1 light / 8.28:1 dark,
+                        // same family as A11 P2-2's profile fix).
+                        <span key={t} className="text-xxs" style={{ color: 'var(--w-amber-text)' }}>#{t}</span>
                       ))}
                     </div>
                   )}

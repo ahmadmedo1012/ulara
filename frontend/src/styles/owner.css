@@ -345,7 +345,7 @@
    warning-ink family lands ≈ #AE8222 ≈ 3.5:1 in light; in dark the
    mix is a no-op (--warning and --warning-ink resolve to the same
    light amber, already 11:1) so both themes pass from one rule. */
-.owner-health-dot.amber { background: color-mix(in srgb, var(--warning) 62%, var(--warning-ink)); }
+.owner-health-dot.amber { background: var(--warning); } /* r416: the dot is a FILL — keeps the deep tone (--warning-ink moved to the AA text rung; the old mix was a no-op of the same value) */
 
 .owner-health-dot.red { background: var(--danger); }
 

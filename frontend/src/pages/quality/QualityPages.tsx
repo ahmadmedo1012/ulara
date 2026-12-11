@@ -1275,7 +1275,7 @@ export function QualityProfessorsPage() {
                         one-decimal 0-5 scale (the KPI band's «من 5.0»
                         convention), and the response time reads as a
                         counted noun instead of the clipped «6س». */}
-                    <td className="tbl-num" data-label="رضا الطلاب" style={{ color: 'var(--gold-ink, var(--c-yellow-deep))' }}><Icon icon={Star} size={16} /> {formatNum(t.satisfaction, { maximumFractionDigits: 1 })}</td>
+                    <td className="tbl-num" data-label="رضا الطلاب" style={{ color: 'var(--w-amber-text)' }}><Icon icon={Star} size={16} /> {formatNum(t.satisfaction, { maximumFractionDigits: 1 })}</td>
                     <td className="tbl-num" data-label="زمن الاستجابة">{countAr(t.responseHours, ['ساعة', 'ساعتين', 'ساعات', 'ساعة'])}</td>
                     <td data-label="الالتزام">
                       <div className="q-compliance">
