@@ -78,9 +78,13 @@ export function ConfirmDialog({
       closeOnOverlayClick={!loading}
       closeOnEscape={!loading}
     >
-      <h3 id={titleId} className="owner-confirm-title">{title}</h3>
-      <p id={messageId} className="owner-confirm-message">{message}</p>
-      <div className="owner-confirm-actions">
+      <div className="modal-header">
+        <h3 id={titleId} className="modal-title">{title}</h3>
+      </div>
+      <div className="modal-body">
+        <p id={messageId} className="owner-confirm-message">{message}</p>
+      </div>
+      <div className="modal-footer owner-confirm-actions">
         {/* Both buttons stay disabled while an async confirm runs, and the
             modal's overlay-click + Esc paths are gated too
             (closeOnOverlayClick / closeOnEscape above) — a pending

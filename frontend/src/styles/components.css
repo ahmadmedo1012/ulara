@@ -1895,6 +1895,9 @@
     padding: var(--sp-6);
   }
 
+  .owner-confirm-message { margin: 0; overflow-wrap: anywhere; }
+  .owner-confirm-actions { flex: none; flex-wrap: wrap; }
+
   /* r387 H63: lecture transcript field (.tr-field) — label, button row,
      status chips, divider and error lines had no rules: the row ran
      chips into buttons with no gap and errors read as body text. */
