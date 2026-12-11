@@ -356,7 +356,10 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   display: flex;
   align-items: center;
   gap: 4px;
+  /* Let the optional scope chip give up space before the trail. */
+  flex-shrink: 0;
   min-inline-size: 0;
+  max-inline-size: 100%;
   flex-wrap: nowrap;
 }
 .r404-crumb-home {
@@ -392,7 +395,10 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   color: var(--w-ink-2);
   border-inline-end: 0;
   padding-inline-end: 0;
+  flex: 1 1 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .r404-crumb-page {
   font-size: var(--w-fs-body);
