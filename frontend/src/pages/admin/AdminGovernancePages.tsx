@@ -116,6 +116,22 @@ const CAP_LABEL: Record<AppCapability, string> = {
   ANNOUNCE_FACULTY: 'إعلانات الكلّيّة',
   COMPETITIONS_RUN: 'إنشاء مسابقات',
   EVENTS_RUN: 'إنشاء فعاليات',
+  /* r416: the 12 r352 institutional capabilities join the matrix —
+   * labels are the institutional workspace's own vocabulary
+   * (lib/institutional/labels.ts CAPABILITY_LABELS, the same strings
+   * the grants surface and /institution/access already render). */
+  ORG_STRUCTURE_MANAGE: 'إدارة الهيكل التنظيمي',
+  PEOPLE_MANAGE: 'إدارة الأفراد',
+  APPOINTMENTS_MANAGE: 'إدارة التعيينات',
+  COUNCILS_MANAGE: 'إدارة المجالس واللجان',
+  PROGRAMS_MANAGE: 'إدارة البرامج',
+  CREDENTIALS_MANAGE: 'منح الشهادات وسحبها',
+  ACCREDITATION_MANAGE: 'إدارة الاعتماد والتراخيص الخارجية',
+  QUALITY_INTERNAL_MANAGE: 'إدارة التقييم الذاتي الداخلي',
+  FACILITIES_MANAGE: 'إدارة المعامل والموارد',
+  RESEARCH_PROJECTS_MANAGE: 'إدارة المشاريع البحثية',
+  UNIT_CAPABILITIES_ASSIGN: 'منح صلاحيات النطاق',
+  AUDIT_BROWSE: 'تصفّح سجل التدقيق',
 };
 
 
@@ -921,11 +937,13 @@ function ScopeAssignmentCard({
 /* ═══════════════ Per-user permissions editor ═══════════════ */
 
 /** Domain grouping for the permission matrix (r250 — Superlist
- *  recomposition): the flat 17-row wall becomes six titled domains.
+ *  recomposition): the flat wall becomes titled domains.
  *  `Record<AppCapability, …>` makes a missed key a compile error the
  *  moment the capability union grows — the grouping cannot silently
- *  drop a capability. Labels carry the domain story, not the enum. */
-type CapDomain = 'research' | 'exams' | 'curriculum' | 'governance' | 'quality' | 'community';
+ *  drop a capability. Labels carry the domain story, not the enum.
+ *  r416: the seventh domain carries the r352 institutional-core set —
+ *  the caps the institutional workspace gates every write on. */
+type CapDomain = 'research' | 'exams' | 'curriculum' | 'governance' | 'quality' | 'community' | 'institutional';
 
 const CAP_DOMAIN: Record<AppCapability, CapDomain> = {
   RESEARCH_GRADE_OWN: 'research',
@@ -945,12 +963,27 @@ const CAP_DOMAIN: Record<AppCapability, CapDomain> = {
   ANNOUNCE_FACULTY: 'community',
   COMPETITIONS_RUN: 'community',
   EVENTS_RUN: 'community',
+  // r416 — the r352 institutional core, its own domain.
+  ORG_STRUCTURE_MANAGE: 'institutional',
+  PEOPLE_MANAGE: 'institutional',
+  APPOINTMENTS_MANAGE: 'institutional',
+  COUNCILS_MANAGE: 'institutional',
+  PROGRAMS_MANAGE: 'institutional',
+  CREDENTIALS_MANAGE: 'institutional',
+  ACCREDITATION_MANAGE: 'institutional',
+  QUALITY_INTERNAL_MANAGE: 'institutional',
+  FACILITIES_MANAGE: 'institutional',
+  RESEARCH_PROJECTS_MANAGE: 'institutional',
+  UNIT_CAPABILITIES_ASSIGN: 'institutional',
+  AUDIT_BROWSE: 'institutional',
 };
 
 /** Fixed domain order — the matrix reads like the platform's org chart
- *  (academic output first, governance last). Same order every render. */
+ *  (academic output first, governance last). Same order every render.
+ *  r416: the institutional core sits right before the user/governance
+ *  block — it IS governance of the institution's own structure. */
 const CAP_DOMAIN_ORDER: CapDomain[] = [
-  'research', 'exams', 'curriculum', 'quality', 'community', 'governance',
+  'research', 'exams', 'curriculum', 'quality', 'community', 'institutional', 'governance',
 ];
 
 const CAP_DOMAIN_LABEL: Record<CapDomain, string> = {
@@ -959,6 +992,7 @@ const CAP_DOMAIN_LABEL: Record<CapDomain, string> = {
   curriculum: 'المناهج والمقرّرات',
   quality: 'ضمان الجودة',
   community: 'الإعلانات والمجتمع',
+  institutional: 'الهيكل المؤسسي والحوكمية',
   governance: 'المستخدمون والحاكمية',
 };
 

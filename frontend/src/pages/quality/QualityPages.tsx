@@ -1032,8 +1032,16 @@ export function QualityProfessorsPage() {
 
   const professors = p.data.data;
   const total = p.data.meta?.total;
-  const avgSat = professors.length ? professors.reduce((s, t) => s + t.satisfaction, 0) / professors.length : 0;
-  const avgResp = professors.length ? professors.reduce((s, t) => s + t.responseHours, 0) / professors.length : 0;
+  /* r416: a zero-roster (an institution with no teachers at all) is the
+   * honest '—' seat, never a fabricated «رضا الطلاب 0 من 5.0» band — the
+   * same never-a-fake-zero discipline the sector's own KPI strips follow
+   * ('…' while pending, '—' when there is nothing to average). */
+  const avgSat = professors.length
+    ? professors.reduce((s, t) => s + t.satisfaction, 0) / professors.length
+    : null;
+  const avgResp = professors.length
+    ? professors.reduce((s, t) => s + t.responseHours, 0) / professors.length
+    : null;
   const lowComp = professors.filter((t) => t.compliance < 50).length;
   const visible = lowOnly ? professors.filter((t) => t.compliance < 50) : professors;
   const searching = debouncedQ !== '';
@@ -1080,15 +1088,17 @@ export function QualityProfessorsPage() {
             index: '01',
             caption: 'SATISFACTION',
             label: 'متوسط رضا الطلاب',
-            value: Math.round(avgSat * 10) / 10,
+            /* r416: '—' when there is no roster to average (KpiCell
+               renders a string value verbatim). */
+            value: avgSat == null ? '—' : Math.round(avgSat * 10) / 10,
             delta: 'من 5.0',
           },
           {
             index: '02',
             caption: 'RESPONSE',
             label: 'متوسط الاستجابة',
-            value: Math.round(avgResp),
-            unit: 'س',
+            value: avgResp == null ? '—' : Math.round(avgResp),
+            unit: avgResp == null ? undefined : 'س',
             delta: 'على رسائل الطلاب',
           },
           {

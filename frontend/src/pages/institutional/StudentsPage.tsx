@@ -19,7 +19,7 @@ import {
   type InstColumn, type InstField, type InstFormValues,
 } from './scaffold';
 import { GraduationCap } from 'lucide-react';
-import { StatusFlag } from '../../components/institutional/kit';
+import { InstConfirm, StatusFlag } from '../../components/institutional/kit';
 import { KpiBand } from '../../components/patterns';
 import { useInstitutionScope } from '../../stores/auth.store';
 import {
@@ -44,6 +44,12 @@ const ENROLLMENT_TRANSITIONS: Record<string, string[]> = {
   GRADUATED: [],
 };
 
+/* r416 (role-workspaces audit): the two verbs that must ask before they
+ * fire — WITHDRAWN is terminal (no transitions out, server table) and
+ * SUSPENDED is the legal-discipline seat. Every other step is routine
+ * progression and keeps its one-click flow. */
+const ENROLLMENT_CONFIRM_NEXT = new Set(['WITHDRAWN', 'SUSPENDED']);
+
 const LEARNER_UNIT: [string, string, string, string] = ['متعلم واحد', 'متعلمان', 'متعلمون', 'متعلم'];
 const ENROLL_UNIT: [string, string, string, string] = ['تسجيل واحد', 'تسجيلان', 'تسجيلات', 'تسجيل'];
 const CRED_UNIT: [string, string, string, string] = ['شهادة واحدة', 'شهادتان', 'شهادات', 'شهادة'];
@@ -61,10 +67,24 @@ export function InstitutionStudentsPage() {
   const [tab, setTab] = useState<'register' | 'enrollments' | 'credentials'>('enrollments');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
+  /* r416: the register's own status filter — the "general register"
+ * hardcoded status='ACTIVE' and its status column could only ever
+ * show «نشط»; CANDIDATE/SUSPENDED/WITHDRAWN learners were invisible on
+ * the register built to list them (the backend fully supports ?status).
+ * Empty filter = every status — the register reads as a register now. */
+  const [registerStatus, setRegisterStatus] = useState('');
   /* The register/credentials tabs own their page state — the footers
    * must actually page (the old no-op onPage rendered a dead footer). */
   const [registerPage, setRegisterPage] = useState(1);
   const [credPage, setCredPage] = useState(1);
+  /* r416: the destructive-verb gate — credential revoke (irreversible,
+ * audited server-side) and the terminal enrollment steps ask first
+ * (InstConfirm, the workspace's own legal-copy seat). */
+  const [confirmAction, setConfirmAction] = useState<
+    | { kind: 'revoke-credential'; target: AwardedCredential }
+    | { kind: 'advance-enrollment'; target: ProgramEnrollment; next: string }
+    | null
+  >(null);
 
   const enrollmentsQuery = useEnrollments({ status: tab === 'enrollments' ? status || undefined : undefined, page, limit: 20 });
   const credentialsQuery = useCredentials({ page: credPage, limit: 20 });
@@ -81,9 +101,14 @@ export function InstitutionStudentsPage() {
     revoke: (i: { id: string; notes?: string }) => instApi.revokeCredential(i.id, i.notes),
   });
 
-  // The generalized learner register (the pickers' source of truth).
-  const learnersQuery = useLearners({ page: registerPage, limit: 100, status: 'ACTIVE' });
-  const learnerOptions = (learnersQuery.data?.data ?? []).map((l) => ({
+  // The generalized learner register (r416: all statuses by default, the
+  // filter narrows it) — the REGISTER's source of truth.
+  const learnersQuery = useLearners({ page: registerPage, limit: 100, status: registerStatus || undefined });
+  // The pickers' own source of truth — ACTIVE only: the backend's
+  // resolveLearner gate 400s a non-ACTIVE learner on enroll/award, so a
+  // picker that lists them would offer dead choices.
+  const activeLearnersQuery = useLearners({ page: 1, limit: 100, status: 'ACTIVE' });
+  const learnerOptions = (activeLearnersQuery.data?.data ?? []).map((l) => ({
     value: l.id,
     label: `${l.fullNameAr} — ${LEARNER_CATEGORY_LABELS[l.category]} (${l.learnerNumber})`,
   }));
@@ -263,7 +288,21 @@ export function InstitutionStudentsPage() {
       cell: (e) => canManagePrograms ? (
         <span className="inst-actions">
           {(ENROLLMENT_TRANSITIONS[e.status] ?? []).map((next) => (
-            <button key={next} type="button" className="btn ghost sm" disabled={busy} onClick={() => advanceEnrollment(e, next)}>
+            <button
+              key={next}
+              type="button"
+              className="btn ghost sm"
+              disabled={busy}
+              onClick={() => {
+                /* r416: the terminal/legal verbs ask first — the gate
+                 * holds the mutation until the confirm. */
+                if (ENROLLMENT_CONFIRM_NEXT.has(next)) {
+                  setConfirmAction({ kind: 'advance-enrollment', target: e, next });
+                } else {
+                  void advanceEnrollment(e, next);
+                }
+              }}
+            >
               {ENROLLMENT_STATUS_LABELS[next as keyof typeof ENROLLMENT_STATUS_LABELS]}
             </button>
           ))}
@@ -284,7 +323,7 @@ export function InstitutionStudentsPage() {
     {
       head: 'إجراءات', mobileHidden: true,
       cell: (c) => canManageCredentials && c.status === 'AWARDED' ? (
-        <button type="button" className="btn ghost sm" disabled={busy} onClick={() => revokeCredential(c)}>سحب</button>
+        <button type="button" className="btn ghost sm" disabled={busy} onClick={() => setConfirmAction({ kind: 'revoke-credential', target: c })}>سحب</button>
       ) : <span className="inst-na">—</span>,
     },
   ];
@@ -324,7 +363,9 @@ export function InstitutionStudentsPage() {
           {
             index: '01',
             caption: 'LEARNERS',
-            label: 'المتعلمون النشطون (الاستعلام الحالي)',
+            /* r416: the register lists every status now — the KPI names
+               the register, not the old ACTIVE-only window. */
+            label: 'المتعلمون المسجَّلون (الاستعلام الحالي)',
             value: learnersQuery.data?.meta.total ?? 0,
             empty: learnersQuery.data == null,
           },
@@ -359,17 +400,30 @@ export function InstitutionStudentsPage() {
       </div>
 
       {tab === 'register' ? (
-        <InstSection index="01" caption="LEARNER REGISTER" title="السجل العام للمتعلمين" pad="none">
-        <InstPagedTable
-          query={learnersQuery}
-          columns={learnerColumns}
-          rowKey={(l) => l.id}
-          ariaLabel="سجل المتعلمين العام"
-          unit={LEARNER_UNIT}
-          onPage={setRegisterPage}
-          empty={null}
-        />
-        </InstSection>
+        <>
+          {/* r416: the register's status filter — the "general register"
+              hardcoded ACTIVE and hid every other lifecycle state. */}
+          <InstFilters>
+            <InstSelect
+              ariaLabel="تصفية سجل المتعلمين بحالتهم"
+              anyLabel="كل الحالات"
+              value={registerStatus}
+              onChange={(v) => { setRegisterStatus(v); setRegisterPage(1); }}
+              options={Object.entries(LEARNER_STATUS_LABELS).map(([value, label]) => ({ value, label }))}
+            />
+          </InstFilters>
+          <InstSection index="01" caption="LEARNER REGISTER" title="السجل العام للمتعلمين" pad="none">
+          <InstPagedTable
+            query={learnersQuery}
+            columns={learnerColumns}
+            rowKey={(l) => l.id}
+            ariaLabel="سجل المتعلمين العام"
+            unit={LEARNER_UNIT}
+            onPage={setRegisterPage}
+            empty={null}
+          />
+          </InstSection>
+        </>
       ) : tab === 'enrollments' ? (
         <>
           <InstFilters>
@@ -438,6 +492,39 @@ export function InstitutionStudentsPage() {
       <InstFormDialog open={enrollOpen} title="تسجيل طالب/متدرب في برنامج" fields={enrollFields} submitLabel="تسجيل" busy={busy} onCancel={() => setEnrollOpen(false)} onSubmit={submitEnroll} />
       <InstFormDialog open={awardOpen} title="منح شهادة" fields={awardFields} submitLabel="منح" busy={busy} wide onCancel={() => setAwardOpen(false)} onSubmit={submitAward} />
       <InstFormDialog open={intakeOpen} title="متعلم جديد (سجل عام)" description="التسجيل في السجل العام. الحساب اختياري (متدرب بلا حساب منصة)، وبلا كليات/أقسام." fields={intakeFields} submitLabel="إضافة" busy={busy} wide onCancel={() => setIntakeOpen(false)} onSubmit={submitIntake} />
+
+      {/* r416: the destructive-verb gate — one confirm seat for the two
+          verbs that must name their consequence before firing. */}
+      <InstConfirm
+        open={confirmAction !== null}
+        danger={confirmAction?.kind === 'revoke-credential' || confirmAction?.next === 'WITHDRAWN'}
+        title={confirmAction?.kind === 'revoke-credential'
+          ? 'سحب شهادة ممنوحة'
+          : confirmAction?.kind === 'advance-enrollment'
+            ? `تحويل الحالة إلى «${ENROLLMENT_STATUS_LABELS[confirmAction.next as keyof typeof ENROLLMENT_STATUS_LABELS] ?? confirmAction.next}»`
+            : ''}
+        description={confirmAction?.kind === 'revoke-credential'
+          ? `يُسجَّل سحب الشهادة رقم ${confirmAction.target.serialNumber ?? confirmAction.target.id} في السجل القانوني ولا يمكن التراجع عنه. الشهادة تصبح غير سارية فورًا.`
+          : confirmAction?.kind === 'advance-enrollment' && confirmAction.next === 'WITHDRAWN'
+            ? 'الانسحاب من البرنامج حالة نهائية لا يمكن التراجع عنها وفق جدول دورة الحياة. يُسجَّل القرار في سجل التدقيق.'
+            : confirmAction?.kind === 'advance-enrollment' && confirmAction.next === 'SUSPENDED'
+              ? 'إيقاف الالتحاق إجراء نظامي مؤقت. يُسجَّل في سجل التدقيق ويبقى العودة إلى «نشط» متاحة.'
+              : undefined}
+        confirmLabel={confirmAction?.kind === 'revoke-credential' ? 'سحب الشهادة' : 'تأكيد التحويل'}
+        busy={busy}
+        onConfirm={() => {
+          if (!confirmAction) return;
+          if (confirmAction.kind === 'revoke-credential') {
+            setConfirmAction(null);
+            void revokeCredential(confirmAction.target);
+          } else {
+            const { target, next } = confirmAction;
+            setConfirmAction(null);
+            void advanceEnrollment(target, next);
+          }
+        }}
+        onCancel={() => setConfirmAction(null)}
+      />
     </PageFrame>
   );
 }
