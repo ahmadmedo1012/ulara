@@ -94,7 +94,10 @@ function formatDue(iso: string): string {
   const d = new Date(iso);
   const diff = d.getTime() - Date.now();
   const days = Math.round(diff / 86400000);
-  const time = formatTime(d, { hour: '2-digit', minute: '2-digit' });
+  /* r413 W5 — the clock and its period marker stay one run: the plain
+     space between «10:30» and «ص» is a line-break opportunity, and a
+     narrow KPI chip left the lone «ص» dangling on a second line. */
+  const time = formatTime(d, { hour: '2-digit', minute: '2-digit' }).replace(' ', '\u00A0');
   /* 22-c (A3 P3-2): a PAST-due assignment read «اليوم» (days <= 0) —
      "due today" for something due yesterday. Overdue gets its own
      label with the date; same-day (days === 0, incl. a passed hour)
@@ -852,7 +855,10 @@ export default function StudentDashboardPage() {
     {
       label: 'مهام معلّقة',
       value: <CountIn value={d.kpi.pendingAssignmentsCount} />,
-      delta: d.agenda.assignments[0] ? formatDue(d.agenda.assignments[0].dueAt) : 'لا مهام قريبة',
+      /* r413 W5 — the cell carries the GLANCE (the relative day); the
+         exact clock wrapped the 210px chip onto two lines. The Today
+         list below keeps the full «··· · 10:30 ص». */
+      delta: d.agenda.assignments[0] ? formatDue(d.agenda.assignments[0].dueAt).split(' · ')[0] : 'لا مهام قريبة',
       deltaTone: d.kpi.pendingAssignmentsCount === 0 ? 'positive' : 'neutral',
       deltaDir: d.kpi.pendingAssignmentsCount === 0 ? 'flat' : undefined,
     },
@@ -1018,9 +1024,12 @@ export default function StudentDashboardPage() {
           link — the matrix page's سدّ الفجوة contract, now one voice
           across both surfaces. */}
       <div className="grid-2-1" ref={learnLife} data-life-reveal="children">
-        <details className="dash-disclosure">
-          <summary>مقرّراتك الحالية</summary>
-          <section aria-label="مقرّراتك الحالية">
+        {/* r413 W5 — born OPEN. The page's learning body (courses, gaps,
+            grades) sat folded into four 44px bars: the dashboard read as
+            an empty sheet. The learning band is a plain region now — the
+            SectionBar inside already names it and carries its count and
+            its door, so a disclosure summary repeated that head. */}
+        <section aria-label="مقرّراتك الحالية" className="dash-panel">
             <SectionBar
               title="مقرّراتك"
               meta={
@@ -1056,12 +1065,9 @@ export default function StudentDashboardPage() {
                 {sortedEnrollments.map((e) => <DashCourseRow key={e.id} e={e} />)}
               </RowList>
             )}
-          </section>
-        </details>
+        </section>
 
-        <details className="dash-disclosure">
-          <summary>فجوات الإتقان</summary>
-          <section aria-label="فجوات الإتقان">
+        <section aria-label="فجوات الإتقان" className="dash-panel">
             <SectionBar
               title="فجوات الإتقان"
               action={<Link to="/student/matrix" className="btn ghost sm">المصفوفة</Link>}
@@ -1123,8 +1129,7 @@ export default function StudentDashboardPage() {
                 ))}
               </RowList>
             )}
-          </section>
-        </details>
+        </section>
       </div>
 
       {/* الحالة — the momentum strip (r220 facts, r365 register): the
@@ -1194,7 +1199,7 @@ export default function StudentDashboardPage() {
             </div>
           </div>
         </section>
-        <details className="dash-disclosure">
+        <details className="dash-disclosure" open>
           <summary>توزيع الدرجات والنشاط</summary>
           {/* r351 A2 (Q3): the AVG CourseBar retired — it re-printed the
               «إنجاز المقرّرات» KPI's exact datum one section earlier. */}

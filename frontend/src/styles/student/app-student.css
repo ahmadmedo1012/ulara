@@ -493,6 +493,24 @@
   font-size: var(--w-fs-h2);
 }
 
+/* ── §3b · THE LEARNING BAND'S ROWS (r413 W5) ───────────────────────
+   A row wraps on ITS container, not the viewport. The gaps rail is a
+   ~345px column on desktop: the shared row grammar only wraps ≤640px,
+   so «البرمجة الديناميكية» was squeezed one word per line under a
+   fixed trailing cluster. Allowing wrap + a real text basis lets the
+   trailing cluster drop to its own line in a narrow column, and
+   changes nothing in the wide one. */
+.r404-dash .dash-panel .pf-row-line {
+  flex-wrap: wrap;
+  row-gap: var(--w-s2);
+}
+.r404-dash .dash-panel .pf-row-main {
+  flex: 1 1 14ch;
+}
+.r404-dash .dash-panel .pf-row-meta {
+  line-height: var(--w-lh-body);
+}
+
 /* ── §4 · REDUCED MOTION — still twins for every move ───────────── */
 @media (prefers-reduced-motion: reduce) {
   .r404-map-progress,
