@@ -520,6 +520,8 @@ body {
 .r319s-chip--new { background: var(--w-royal-soft); color: var(--w-royal); }
 .r319s-chip--done { background: var(--w-ok-soft); color: var(--w-ok); }
 .r319s-chip--quiet { background: var(--w-paper-3); color: var(--w-ink-3); }
+/* The light agenda's beige chip needs the stronger quiet-text rung. */
+:root:not([data-theme='dark']) .dash-section .pf-today-item .r319s-chip--quiet { color: var(--w-ink-2); }
 
 /* WeekStrip — the 7-cell week: one rounded strip, today = amber-soft
    (never the ink slab), quiet separators. */

@@ -105,5 +105,23 @@ for (const theme of ['light','dark'] as const) {
         }
       }
     });
+    test('quiet class chip stays readable without changing its meaning', async ({ page }, info) => {
+      await page.setViewportSize({ width: 1280, height: 844 });
+      await page.goto('/student/dashboard');
+      const row = page.locator('.pf-today-item').filter({ hasText: 'قاعة A2' }).first();
+      const selector = '.r319s-chip--quiet';
+      const chip = row.locator(selector);
+      await expect(chip).toHaveText('محاضرة', { timeout: 30_000 });
+      await row.scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.fonts.ready);
+      const result = (await measure(row, [selector]))[0]!.result;
+      console.log(`${theme} 1280 ${selector} ${result.toFixed(2)}:1`);
+      const png = await row.screenshot({ scale: 'css', animations: 'disabled' });
+      await info.attach(`quiet-chip-${theme}`, { body: png, contentType: 'image/png' });
+      if (process.env.ULARA_RESUME_EVIDENCE) {
+        await row.screenshot({ path: `${process.env.ULARA_RESUME_EVIDENCE}/quiet-chip-${theme}.png`, scale: 'css', animations: 'disabled' });
+      }
+      expect(result).toBeGreaterThanOrEqual(4.5);
+    });
   });
 }
