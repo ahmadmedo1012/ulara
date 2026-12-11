@@ -2,7 +2,8 @@
 
 ## Reproduce source checks
 
-Use Node 22 and the independent mobile lockfile. From `apps/mobile`, run
+Use Node 22.x (22.13.0 or newer within the 22.x series) and the independent
+mobile lockfile. The mobile checks were run on Node 22.23.5. From `apps/mobile`, run
 `npm ci`, then `bash scripts/fast-lane.sh`. Logs and default export artifacts
 are grouped in a fresh directory printed at startup. `--tests`, `--exports`,
 and `SKIP_EXPORT=1` are partial checks. A partial pass does not mean the full

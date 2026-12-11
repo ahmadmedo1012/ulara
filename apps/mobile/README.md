@@ -12,6 +12,8 @@ Push Expo project id — pending (EXPO_PUBLIC_PUSH_PROJECT_ID; zero placeholder 
 
 ## Quick start
 
+Use Node 22.x, minimum 22.13.0. The mobile checks were run on 22.23.5.
+
 ```bash
 cd apps/mobile
 npm ci                 # independent lockfile — NOT part of the root workspace
