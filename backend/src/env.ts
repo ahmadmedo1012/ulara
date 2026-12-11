@@ -154,7 +154,12 @@ const schema = z
     // ── r326 M2.6 — Expo push fan-out switch ── dark until the project
     // is fully configured on the Expo dashboard (FCM/APNs credentials);
     // registration routes are always on, only the send path is gated.
-    PUSH_ENABLED: z.coerce.boolean().default(false),
+    // Env vars are strings. Unknown values fail closed without taking
+    // unrelated API routes down; unset and blank also keep push off.
+    PUSH_ENABLED: z.preprocess(
+      (value) => typeof value === 'string' ? value.trim() : value,
+      z.stringbool().catch(false).default(false),
+    ),
     // ── r379 — optional Expo push authentication ── expo-server-sdk
     // sends anonymously when unset (rate-limited). Setting
     // EXPO_ACCESS_TOKEN (expo.dev → Account → Access Tokens) enables
