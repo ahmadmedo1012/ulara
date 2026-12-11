@@ -1,6 +1,6 @@
 # Ulara native mobile engineering audit
 
-Status: **In progress.** Review, integration and device verification are independent milestones. No release or deployment is authorized by this document.
+Status: **Coordinator candidate published; final review and device verification open.** Main is unchanged.
 
 ## Scope and branches
 
@@ -19,8 +19,8 @@ The coordinator starts at audit commit `a348816dc13f2ca485386ff7d8093259ff087746
 
 - `git ls-files apps/mobile` identifies 505 baseline paths. A: 147; B: 62; C: 41; D: 159; E: 91; coordinator: 5. This is an inventory count, not a completed review or proof of route reachability. Status, dependencies, defects, fixes, tests and gaps will be tracked for every path; unreviewed paths remain explicit.
 - **Cold deep-link Back:** controlled Expo Web at 390×680 reproduced five cold-entry detail screens with no useful in-app Back history; all five returned correctly after the same route was entered from inside the app. Protected layout edits remain held pending scope decision. Native hardware Back, gestures and platform-specific cold start remain unverified. Authentication/institution continuation is a separate design decision.
-- **Protected changes pending:** `CONTRACTS.md` freezes shared UI and shell, design, transport/shared types, session and utilities, notification hook and named shared routes/layouts. Treat the new named-branch/commit workflow separately from behavioral changes. Review one scope exception before editing protected files. Proposals cover navigation anchors, native text scaling and screen semantics, toast and controlled sheet close, defensive auth generation, offline-cache binding and request compatibility. No gate or threshold changes are proposed.
-- **Cross-lane integration:** D's crash fallback adopts a standard typography token. E must remove the two obsolete ErrorBoundary exception entries (sub-12 and size 15) from the design-law allowlist in the same verified integration. Preserve the scanner, stale-exception assertion and floor. Test the combined tree before either lands on the coordinator.
+- **Protected changes pending:** `CONTRACTS.md` freezes shared UI and shell, design, transport/shared types, session and utilities, notification hook and named shared routes/layouts. Treat the new named-branch/commit workflow separately from behavioral changes. Only the explicitly approved login packaging change is included. The other scope proposals remain separate. Proposals cover navigation anchors, native text scaling and screen semantics, toast and controlled sheet close, defensive auth generation, offline-cache binding and request compatibility. No gate or threshold changes are proposed.
+- **Cross-lane integration:** D's crash fallback adopts a standard typography token. The combined integration removes the two obsolete ErrorBoundary exception entries (sub-12 and size 15) from the design-law allowlist, leaving the scanner, stale-exception assertion and floor in place.
 - **Generator note:** the root RnArt generator/template and mobile output diverge. Preserve the existing rendered RTL fix. Root regeneration or template policy is outside the mobile assignment and requires separate coordination.
 
 ## Route and feature matrix
@@ -39,7 +39,7 @@ The [per-file inventory](MOBILE-ENGINEERING-FILE-INVENTORY-20261211.md) records 
 
 ## Exact local integration references
 
-The local review merge `3f08c6df3d8b900fe79a5cf3e16236ebdfddf91f` preserves all five lane commits listed below as parents. Paired patches are included in that same review merge; the test-only Boot proposal is excluded from its recorded tree. None is integrated to the remote coordinator or to main.
+The local review merge `3f08c6df3d8b900fe79a5cf3e16236ebdfddf91f` preserves all five lane commits listed below as parents. Paired patches are included in that same review merge; the test-only Boot proposal is excluded from its recorded tree. The mobile combination was published on the coordinator branch at `e3078c64d2922580486266ebf10873cab88dba16`, with the separately approved public Help and sign-in cleanup. Main remains unchanged.
 
 | Lane | Exact parent in local review merge |
 | --- | --- |
@@ -63,13 +63,13 @@ The local review merge `3f08c6df3d8b900fe79a5cf3e16236ebdfddf91f` preserves all 
 
 ## Published work and combined verification checkpoint
 
-Lane tips and selected evidence. Lane publication is not integration into the coordinator. No PR has been opened or merged.
+Lane tips and selected evidence. The tested candidate was published to the coordinator branch at `e3078c64d2922580486266ebf10873cab88dba16`. No PR has been opened or merged at this checkpoint.
 
 | Lane | Tip / candidate | Evidence and limits |
 | --- | --- | --- |
 | A | `29ef9168` | Lane A confirmed 50/50 Expo Web tab clicks across five roles, five destinations per role and compact/expanded layouts: expected URL and selected state, no page exceptions. Controlled checks additionally cover direct detail recovery and in-app Back, Tripoli calendar/schedule, exam failure and assignment-feed states. A separate six-route fixture matrix passed retry/recovery and empty/unavailable cases. Meeting detail still displays the server UTC timestamp rather than formatting the Tripoli day/time. The tab sweep does not cover every detail, guest/OAuth, emulator or physical-device route. Its replacement 147-row ledger exactly matches A4: 134 route files and 13 layouts, all with path-specific source traces; 44 have targeted lane runtime evidence, 2 have paired-only evidence, and 101 remain source-only. This is not a line-by-line audit, exhaustive journey proof, or device sign-off. The guest college null state is also open. |
 | B | `8499bb5e` | 65 paths matched the lane tree. 229 tests passed in 22 scoped suites; 883/1501 source lines instrumented and covered (58.82%), excluding test/generated declarations. Network and file behavior was tested with controlled transports, not production credentials or device storage. |
-| C | `f0a4c9ad` published; `b7cb1d1b` local candidate | Candidate ledger matches 48 tracked paths. 161 tests passed in 21 feature suites; 897/1655 scoped lines covered, 757/1617 branches, 252/549 functions. Expo Web confirmed the changed notification action and neutral recovery copy in controlled views. Native and live service behavior remains unverified. |
+| C | `f0a4c9ad` on lane; `b7cb1d1b` integrated on coordinator | Candidate ledger matches 48 tracked paths. 161 tests passed in 21 feature suites; 897/1655 scoped lines covered, 757/1617 branches, 252/549 functions. Expo Web confirmed the changed notification action and neutral recovery copy in controlled views. Native and live service behavior remains unverified. |
 | D | `17fda5e1` (includes `0c20b455`) | 161 scoped paths matched. 44 generated art wrappers rendered in both themes, 36 colocated test files, 70 other source reviews, 8 image checks and 3 WAV metadata checks. Nine source files had zero measured instrumentation. Expo Web confirmed the crash/retry and progress states and a reduced-motion plan and press case. No hardware, screen-reader or launcher proof. |
 | E | `f5d2c401` (includes `78540706` and `3f23e201`) | Scoped script fixtures 5/5 and route render net 134/134. Authenticated net 268/268 in isolation; the E3 isolated cleanup cases passed 314 assertions. The full Jest run was not observed exiting successfully; do not count it as green. 21 of 333 tracked runtime TypeScript candidates lacked instrumentation; default reported entries include helpers. |
 
@@ -83,7 +83,11 @@ These checks used disposable evaluation tree `ee89b41ab34c2f401d9770239e56b9f1cf
 - All six deterministic Jest shards exited 0 with 106/106 distinct suites and 2,380/2,380 tests. The first cold monolithic run timed out before a summary. Shards 4 and 6 emitted a one-second open-handle warning before exiting 0. A later monolithic tests-only wrapper also exited 0 with 106 suites and 2,380 tests and no shutdown warning. It correctly reported PARTIAL PASS because it skipped source checks and exports. Neither result is a complete fast lane or a result for an integrated boot change.
 - Exact evaluation coverage also completed with natural exit 0: 106 suites and 2,380 tests; 6,845/11,766 lines (58.17%), 4,537/12,281 branches (36.94%), 1,797/4,216 functions and 7,477/13,186 statements. The default instrumenter measured 313 of 333 tracked runtime TypeScript/TSX candidates; 20 had no instrumented entry. Aggregate totals can include supporting files instrumented by the existing settings. The appendix records exact candidate-file counts and gaps; these figures do not measure route, state or device completeness.
 - The export-only fast lane exited 0 and reported **PARTIAL PASS**. Android: 7,953,007 bytes. iOS: 7,945,214 bytes. One Hermes chunk per platform, each below the 8 MiB budget. These are Expo exports, not native APK/IPA builds or app runs. This export result does not verify artifact hygiene.
-- Final platform checks and full release verification are outstanding. No APK/IPA was built or installed by the coordinator. A release-sensitive issue is tracked in the private handoff; no related specifics belong in public PR notes.
+- Device and full release verification are outstanding. No APK/IPA was built or installed by the coordinator. A release-sensitive issue and the artifact checks are tracked separately; no sensitive details belong in public PR notes.
+
+### Final candidate artifact checks
+
+On exact coordinator candidate `e3078c64d2922580486266ebf10873cab88dba16`, flag-off Web, Android and iOS Expo exports passed targeted absence checks for the known removed sign-in strings. The old native control confirmed demo identifiers; a raw substring alone did not establish a full matching access string or runtime inclusion. The new Android and iOS exports remain within the 8 MiB ceiling. These are export checks, not signed or installed builds, a general secrets audit, or proof about earlier releases. The ordinary Web sign-in and Help controls were inspected without submitting a request. Targeted Help and session-boundary Jest passed 6/6. The 2,380-test evaluation receipt above belongs to the earlier disposable tree and did not include the final login cleanup.
 
 ## Coordinator feedback review
 
