@@ -2,11 +2,13 @@ import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/ui/screen";
 import { StackHeader } from "@/components/shell/AppTopBar";
+import { meetingDate } from "@/components/meetingDate";
 import { RowList, LedgerRow, StatLine } from "@/components/ui/data";
 import { T } from "@/components/ui/text";
 import { Badge } from "@/components/ui/surfaces";
 import { SkeletonList, ErrorState, EmptyState } from "@/components/ui/states";
 import { sp } from "@/design/tokens";
+import { fullDate } from "@/lib/format";
 import { useMeeting } from "@/features/institutional/queries";
 import {
   MEETING_STATUS_LABELS, AGENDA_STATUS_LABELS, ATTENDANCE_LABELS,
@@ -49,7 +51,7 @@ export default function InstitutionMeetingDetail() {
           <>
             <View style={{ gap: sp[6] }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8], flexWrap: "wrap" }}>
-                <T variant="h3" weight="bold">{data.scheduledAt.slice(0, 16).replace("T", " ")}</T>
+                <T variant="h3" weight="bold">{meetingDate(data.scheduledAt)}</T>
                 <Badge label={labelOf(MEETING_STATUS_LABELS, data.status)} tone={toneOf(data.status)} />
               </View>
               {data.location ? (
@@ -117,7 +119,7 @@ export default function InstitutionMeetingDetail() {
                       </View>
                       <T variant="xs" color="muted" numberOfLines={4}>{r.textAr}</T>
                       {r.dueDate ? (
-                        <T variant="xs" color="faint">موعد التنفيذ: {r.dueDate.slice(0, 10)}</T>
+                        <T variant="xs" color="faint">موعد التنفيذ: {fullDate(r.dueDate)}</T>
                       ) : null}
                     </View>
                   </LedgerRow>
@@ -131,10 +133,10 @@ export default function InstitutionMeetingDetail() {
               <View style={{ gap: sp[6] }}>
                 <StatLine label="حالة المحضر" value={labelOf(MINUTES_STATUS_LABELS, minutes.status)} />
                 {minutes.approvedAt ? (
-                  <T variant="xs" color="faint">اعتُمد: {minutes.approvedAt.slice(0, 10)}</T>
+                  <T variant="xs" color="faint">اعتُمد: {fullDate(minutes.approvedAt)}</T>
                 ) : null}
                 {minutes.signedAt ? (
-                  <T variant="xs" color="faint">وُقِّع: {minutes.signedAt.slice(0, 10)}</T>
+                  <T variant="xs" color="faint">وُقِّع: {fullDate(minutes.signedAt)}</T>
                 ) : null}
                 {minutes.contentAr ? (
                   <T variant="sm" color="muted" numberOfLines={12}>{minutes.contentAr}</T>

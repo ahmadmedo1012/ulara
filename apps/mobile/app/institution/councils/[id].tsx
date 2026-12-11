@@ -2,6 +2,7 @@ import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/ui/screen";
 import { StackHeader } from "@/components/shell/AppTopBar";
+import { meetingDate } from "@/components/meetingDate";
 import { DataList, LedgerRow, makeRow } from "@/components/ui/data";
 import { T } from "@/components/ui/text";
 import { Badge } from "@/components/ui/surfaces";
@@ -19,18 +20,20 @@ import {
 /** The meeting row — memoized at module scope (FlashList purity). */
 const MeetingRow = makeRow<CouncilMeeting>(({ item }) => {
   const p = usePalette();
+  const schedule = meetingDate(item.scheduledAt);
+  const title = item.seqNumber == null ? "اجتماع" : `الاجتماع رقم ${latn(item.seqNumber)}`;
   return (
     <LedgerRow
-      accessibilityLabel={`اجتماع ${item.seqNumber ?? ""} ${item.scheduledAt}`}
+      accessibilityLabel={`${title} · ${schedule}`}
       onPress={() => router.push(`/institution/councils/${item.councilId}/meetings/${item.id}` as never)}
       style={{ backgroundColor: p.surface }}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
         <View style={{ flex: 1, gap: 2 }}>
           <T variant="body" weight="medium">
-            {item.seqNumber ? `الاجتماع رقم ${item.seqNumber}` : "اجتماع"}
+            {title}
             {" · "}
-            {item.scheduledAt.slice(0, 16).replace("T", " ")}
+            {schedule}
           </T>
           {item.location ? (
             <T variant="xs" color="muted">{item.location}</T>
