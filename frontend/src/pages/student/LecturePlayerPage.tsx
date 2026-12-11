@@ -751,7 +751,7 @@ export default function LecturePlayerPage() {
           >
             <div className="lecture-meta-badges flex flex-wrap items-center gap-2">
               <Badge><bdi>{data.offering.course.code}</bdi></Badge>
-              <span className="text-xs lecture-meta-ordinal">المحاضرة {data.ordinal}</span>
+              <span className="text-xs r305s-band-secondary lecture-meta-ordinal">المحاضرة {data.ordinal}</span>
               {completed && <Badge color="green" icon={CheckCircle2}>مكتملة</Badge>}
             </div>
             {/* R321 B3: the [01] mono gutter index rides the h1 the
