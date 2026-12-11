@@ -1219,6 +1219,10 @@ export default function LecturePlayerPage() {
             {/* R321 B3: flush with the boards' paper edge (the family
                 sheet's §3). */}
             <div className="lecture-keys flex flex-col gap-2 text-sm text-muted" aria-label="اختصارات لوحة المفاتيح">
+              {/* r413 W6 — the key list floated unlabeled under the
+                  boards (four key caps with no name). It now opens with
+                  the same microlabel its sibling blocks use. */}
+              <span className="ind-microlabel">اختصارات لوحة المفاتيح</span>
               <span className="lecture-keys-row flex items-center gap-2">
                 <kbd className="kbd" dir="ltr">Space</kbd>
                 <span>تشغيل / إيقاف</span>
