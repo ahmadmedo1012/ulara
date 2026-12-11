@@ -3,7 +3,7 @@
  * conversation opens inline in the detail pane (no sheet); on a phone the
  * pane never mounts and the sheet flow is unchanged.
  */
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { studentApi } from "@/api/student";
 import type { Message } from "@/api/types";
@@ -36,8 +36,11 @@ jest.mock("@/api/student", () => ({
   },
 }));
 
+const clients: QueryClient[] = [];
+
 function mount() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
+  clients.push(qc);
   return render(
     <QueryClientProvider client={qc}>
       <MessagesUI />
@@ -49,7 +52,9 @@ describe("MessagesUI master-detail", () => {
   beforeEach(() => {
     useSession.setState({ user: { id: "u-me" } as never, isHydrated: true });
   });
-  afterEach(() => {
+  afterEach(async () => {
+    await cleanup();
+    for (const qc of clients.splice(0)) qc.clear();
     mockWidth.width = 1280;
     return act(async () => useSession.setState({ user: null, accessToken: null, refreshCookie: null, activeInstitutionId: null, isHydrated: true }));
   });
@@ -92,4 +97,65 @@ describe("MessagesUI master-detail", () => {
     expect(r.queryByTestId("thread-pane")).toBeNull();
     expect(r.queryByTestId("master-detail")).toBeNull();
   });
+
+  it.each([390, 1280])("%i px: loads older inbox pages inside the thread, dedupes taps and retries a failed page", async (width) => {
+    mockWidth.width = width;
+    const cursor = jest.mocked(studentApi.messagesCursor);
+    cursor.mockClear();
+    let rejectPage!: (error: Error) => void;
+    const initial = { data: mockMsgs as Message[], meta: { nextCursor: "older", unread: 1, page: 1, limit: 30, total: 2, totalPages: 2 } };
+    const older = {
+      ...initial,
+      data: [{ ...initial.data[0]!, id: "m0", body: "رسالة قديمة", createdAt: "2026-12-01T09:00:00.000Z" }],
+      meta: { ...initial.meta, nextCursor: null },
+    };
+    cursor.mockResolvedValueOnce(initial)
+      .mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectPage = reject; }))
+      .mockResolvedValueOnce(older);
+    const r = await mount();
+    await fireEvent.press(await r.findByLabelText(/محادثة سارة/));
+    const button = await r.findByRole("button", { name: "تحميل رسائل أقدم" });
+    expect(r.queryByText("رسالة قديمة")).toBeNull();
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    await r.findByRole("button", { name: "جارٍ تحميل الرسائل الأقدم…" });
+    expect(cursor.mock.calls).toEqual([["", 30], ["older", 30]]);
+    await act(async () => rejectPage(new Error("offline")));
+    expect(r.getAllByText("مرحبا").length).toBeGreaterThan(0);
+    await fireEvent.press(await r.findByRole("button", { name: "إعادة محاولة تحميل الرسائل الأقدم" }));
+    await r.findByText("رسالة قديمة");
+    expect(cursor.mock.calls).toEqual([["", 30], ["older", 30], ["older", 30]]);
+    expect(r.queryByRole("button", { name: "تحميل رسائل أقدم" })).toBeNull();
+  });
+
+  it("shows an empty inbox rather than thread or pagination controls on an empty first page", async () => {
+    const cursor = jest.mocked(studentApi.messagesCursor);
+    let finish!: (page: Awaited<ReturnType<typeof studentApi.messagesCursor>>) => void;
+    cursor.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    const r = await mount();
+    await waitFor(() => expect(finish).toBeDefined());
+    expect(r.queryByText("لا رسائل بعد")).toBeNull();
+    expect(r.queryByRole("button", { name: "تحميل رسائل أقدم" })).toBeNull();
+    await act(async () => finish({
+      data: [], meta: { nextCursor: null, unread: 0, page: 1, limit: 30, total: 0, totalPages: 1 },
+    }));
+    await r.findByText("لا رسائل بعد");
+    expect(r.queryByRole("button", { name: "تحميل رسائل أقدم" })).toBeNull();
+    expect(r.queryByTestId("thread-pane")).toBeNull();
+  });
+
+  it("offers inbox retry after a first-page failure, then lets the thread open", async () => {
+    const cursor = jest.mocked(studentApi.messagesCursor);
+    cursor.mockClear();
+    cursor.mockRejectedValueOnce(new Error("offline"));
+    const r = await mount();
+    const retry = await r.findByRole("button", { name: "إعادة المحاولة" });
+    expect(r.queryByText("لا رسائل بعد")).toBeNull();
+    expect(r.queryByTestId("thread-pane")).toBeNull();
+    await fireEvent.press(retry);
+    await fireEvent.press(await r.findByLabelText(/محادثة سارة/));
+    await r.findByTestId("thread-pane");
+    expect(cursor.mock.calls).toEqual([["", 30], ["", 30]]);
+  });
+
 });
