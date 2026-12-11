@@ -96,6 +96,23 @@ export default defineConfig({
   // 270 runs. This is harness plumbing, not an assertion: the timeout
   // absorbs runner load, never a failing expectation.
   timeout: 90_000,
+  // Web-first expect budget 5s → 15s (r416, same ledger note as the
+  // test timeout above): the first navigation pays the Vite dev-server
+  // cold transform of that route's lazy chunk, and under shard load
+  // (2-core CI runner, 2 workers + the dev server sharing it) the
+  // page's first heading/title routinely lands after the 5s default —
+  // measured locally on a cold .vite cache with default parallelism:
+  // 7 r305-shell-ds tests failed at their FIRST h1 assertion
+  // (element-not-found while the shell already rendered and the chunk
+  // was still transforming), then passed isolated (390px drawer 5.5s,
+  // keyboard 9.4s total) and passed 31/31 cold at --workers=2.
+  // PR #132 CI shard 1/3 hit the same wall in the collapse test
+  // (its only toBeVisible is the first h1). The predicate is
+  // unchanged — the element must still appear with the exact text /
+  // visibility asserted; only the wait for the cold transform is
+  // budgeted, mirroring the ±60px poll windows the r305 spec itself
+  // pins for scroll restoration under load.
+  expect: { timeout: 15_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // retries 1 → 2 in CI (same ledger note): the measured flake census
