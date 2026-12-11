@@ -260,6 +260,24 @@ export default defineConfig({
         locale: 'ar',
       },
     },
+    {
+      // r415 — DeepAI web-experience overhaul (lead + subagents A/B):
+      // visual baselines, UX/keyboard sweeps and shared regression specs
+      // under tests/quality/**. Hermetic — reuses the e2e mock-transport
+      // fixtures (tests/e2e/fixtures/e2e.ts) so no backend or database is
+      // needed; specs self-scale viewports/themes like the r325 probe.
+      // The `.quality.ts` suffix keeps vitest from collecting browser-only
+      // specs (same convention as `.e2e.ts`). Reach it via:
+      //   npx playwright test tests/quality --project=quality
+      name: 'quality',
+      testDir: './tests/quality',
+      testMatch: /\.quality\.ts$/,
+      use: {
+        ...devices['Desktop Chrome'],
+        colorScheme: 'light',
+        locale: 'ar',
+      },
+    },
   ],
   webServer: process.env.ULARA_E2E_BASE_URL
     ? undefined
