@@ -1239,7 +1239,12 @@ function CreateQuestionModal({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const categoriesEmpty = !categories.isPending && (categories.data?.length ?? 0) === 0;
+  /* r416: a failed categories request is no longer folded into the
+   * "empty catalog" branch — the two states read differently and the
+   * error names itself (the old conflation told the teacher to go ask
+   * the platform admin to add categories on a dead request). */
+  const categoriesEmpty =
+    !categories.isPending && !categories.isError && (categories.data?.length ?? 0) === 0;
 
   return (
     <Modal
@@ -1276,17 +1281,23 @@ function CreateQuestionModal({ onClose }: { onClose: () => void }) {
               label="تصنيف السؤال"
               htmlFor="newq-category"
               error={errors.categoryId}
-              hint={categoriesEmpty ? 'تصنيفات الأسئلة تنشئها إدارة المنصة. تواصل معهم لإضافتها.' : undefined}
+              hint={categories.isError
+                ? 'تعذّر تحميل التصنيفات. أغلق النافذة وافتحها من جديد للمحاولة.'
+                : categoriesEmpty
+                  ? 'تصنيفات الأسئلة تنشئها إدارة المنصة. تواصل معهم لإضافتها.'
+                  : undefined}
             >
               <select
                 id="newq-category"
                 className="input"
                 value={draft.categoryId}
                 onChange={(e) => patch({ categoryId: e.target.value })}
-                disabled={categories.isPending || categoriesEmpty}
+                disabled={categories.isPending || categories.isError || categoriesEmpty}
               >
                 {categories.isPending ? (
                   <option value="">جارٍ التحميل…</option>
+                ) : categories.isError ? (
+                  <option value="">تعذّر تحميل التصنيفات</option>
                 ) : categoriesEmpty ? (
                   <option value="">لا توجد تصنيفات بعد</option>
                 ) : (
@@ -1735,16 +1746,27 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
             )}
 
             {draft.scope === 'faculty' && (
-              <Field label="الكلّيّة" htmlFor="tpl-faculty" error={errors.scope}>
+              <Field
+                label="الكلّيّة"
+                htmlFor="tpl-faculty"
+                error={errors.scope}
+                /* r416: a dead faculties request is the request's failure,
+                   not the author's — named + a way out (reopen refetches),
+                   instead of a blank select that submit-validation then
+                   blamed on the author's choice. */
+                hint={faculties.isError ? 'تعذّر تحميل قائمة الكليّات. أغلق النافذة وافتحها من جديد للمحاولة، أو اختر نطاقاً آخر.' : undefined}
+              >
                 <select
                   id="tpl-faculty"
                   className="input"
                   value={draft.facultyId}
-                  disabled={faculties.isPending}
+                  disabled={faculties.isPending || faculties.isError}
                   onChange={(e) => patch({ facultyId: e.target.value })}
                 >
                   {faculties.isPending ? (
                     <option value="">جارٍ التحميل…</option>
+                  ) : faculties.isError ? (
+                    <option value="">تعذّر تحميل الكليّات</option>
                   ) : (
                     <>
                       <option value="">اختر الكلّيّة…</option>

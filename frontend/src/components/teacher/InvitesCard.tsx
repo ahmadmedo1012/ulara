@@ -5,12 +5,22 @@
  * selected offering), pick the life (7/14/30 days) + the cap, mint the
  * 8-char code, copy it, watch the usage counter, revoke when done. The
  * register page consumes the code (single flow, one truth).
+ *
+ * r416 (role-workspaces audit): two honesty seats this card was missing —
+ * a failed GET /invites renders the family ErrorState with retry (the
+ * old code fell into the «لا أكواد لهذا المقرّر بعد» empty state and
+ * fabricated a no-codes read on API-down), and the revoke verb rides the
+ * canonical ConfirmDialog with a named consequence, a pending lock and a
+ * visible failure + retry (an undoless DELETE used to fire per click with
+ * no lock — a double-click sent two DELETEs, the second a 404 — and a
+ * failed revoke changed nothing on screen).
  */
 import { useMemo, useState } from 'react';
 import { Check, Copy, Link2, Plus, Trash2 } from 'lucide-react';
 import { Card } from '../primitives';
-import { EmptyState } from '../primitives/States';
+import { EmptyState, ErrorState } from '../primitives/States';
 import { Icon } from '../Icon';
+import { ConfirmDialog } from '../owner/ConfirmDialog';
 import { useCreateInvite, useInvites, useRevokeInvite, type InviteRow } from '../../hooks/resources/invites';
 import { apiErrorMessage } from '../../hooks/useResources';
 import { formatDate } from '../../utils/numbers';
@@ -30,6 +40,10 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
   const [maxUses, setMaxUses] = useState(60);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  /* r416: the revoke flow's state — the target row under the confirm
+   * gate, and its failure surface (named, retriable). */
+  const [revokeTarget, setRevokeTarget] = useState<InviteRow | null>(null);
+  const [revokeError, setRevokeError] = useState<string | null>(null);
 
   const scoped = useMemo(
     () => (invitesQ.data ?? []).filter((i) => (offeringId ? i.offeringId === offeringId : true)),
@@ -50,6 +64,20 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
         onError: (e) => setError(apiErrorMessage(e, 'تعذّر توليد الكود. أعد المحاولة')),
       },
     );
+  };
+
+  /* r416: the revoke only fires from the confirm gate; the dialog's own
+   * pending lock keeps a slow DELETE from double-firing or dismissing
+   * mid-flight, and the failure lands as a named, retriable alert. */
+  const confirmRevoke = async () => {
+    if (!revokeTarget) return;
+    setRevokeError(null);
+    try {
+      await revoke.mutateAsync(revokeTarget.id);
+      setRevokeTarget(null);
+    } catch (e) {
+      setRevokeError(apiErrorMessage(e, 'تعذّر إلغاء الكود. أعد المحاولة'));
+    }
   };
 
   return (
@@ -82,6 +110,10 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
 
       {invitesQ.isPending ? (
         <p className="inv-note">جارٍ تحميل الأكواد…</p>
+      ) : invitesQ.isError ? (
+        /* r416: API-down is an error with a way out — never a fabricated
+         * «no codes yet» read (the family's honest-failure seat). */
+        <ErrorState error={invitesQ.error} onRetry={() => invitesQ.refetch()} />
       ) : scoped.length === 0 ? (
         <EmptyState
           title="لا أكواد لهذا المقرّر بعد"
@@ -117,7 +149,10 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
                   <button
                     type="button"
                     className="btn ghost sm"
-                    onClick={() => revoke.mutate(inv.id)}
+                    /* r416: the gate first — and a pending revoke locks
+                     * the verb (no double-DELETE). */
+                    onClick={() => { setRevokeError(null); setRevokeTarget(inv); }}
+                    disabled={revoke.isPending}
                     aria-label={`ألغِ الكود ${inv.code}`}
                   >
                     <Icon icon={Trash2} size={16} /> إلغاء
@@ -128,9 +163,31 @@ export function InviteCodesCard({ offeringId }: { offeringId?: string | null }) 
           })}
         </div>
       )}
+      {revokeError && (
+        <p className="inv-error" role="alert">
+          {revokeError}{' '}
+          <button
+            type="button"
+            className="btn ghost sm"
+            onClick={() => { if (revokeTarget) void confirmRevoke(); }}
+          >
+            أعد المحاولة
+          </button>
+        </p>
+      )}
       <p className="inv-note">
         <Icon icon={Link2} size={16} /> يُدخل الطلاب الكود في صفحة إنشاء الحساب — تُسجَّل تلقائيًا في المقرّر.
       </p>
+
+      <ConfirmDialog
+        open={!!revokeTarget}
+        title="إلغاء كود دعوة"
+        message={`سيُلغى الكود ${revokeTarget ? revokeTarget.code : ''} فورًا ولا يمكن لأي طالب استخدامه بعد ذلك. الإجراء لا يمكن التراجع عنه.`}
+        confirmLabel="إلغاء الكود"
+        danger
+        onConfirm={confirmRevoke}
+        onCancel={() => { setRevokeTarget(null); setRevokeError(null); }}
+      />
     </Card>
   );
 }
