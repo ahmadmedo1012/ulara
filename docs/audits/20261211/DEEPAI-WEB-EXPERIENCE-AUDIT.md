@@ -38,13 +38,27 @@ Field/user data (RUM) is not available in this environment; lab numbers only, st
 Unmerged `polish/r414` touches: `styles/landing/r369-pages.css`, `styles/public/public-editorial.css`.
 No second GLM worktree or branch was found locally or on the remote at inspection time (branches, `git worktree list --porcelain`, dirty status of every worktree checked).
 
-## 5. Subagent deliverables
+## 5. Lead findings (measured, 2026-12-11)
 
-(Subagent sections appended below as their reports land.)
+| # | finding | evidence | severity | action |
+|---|---|---|---|---|
+| L1 | Landing route shows one **360 ms long task**; CPU profiler attributes ~386 ms to native `(program)` (script parse/compile) — React render itself is tiny (`onContentResize` 37 ms is the largest app frame) | CDP Profiler trace, `vite preview`, 2026-12-11 | low | no cheap fix; entry graph already lazy (r360 F1). Recorded as the next optimization lead |
+| L2 | 404 route pulls **378 KB / 51 requests** — more than `/auth`. Chunk graph: NotFoundPage → PublicShell (r369) → app-common → Modal/overlays/useResources → schemas/api → pdfUpload/useChangePassword/commonPasswords. The 404 page does not need password-strength lists or PDF-upload validation | request log, `vite preview` | low | structural (shared-chunk grouping via `lib/institutional/api.ts` barrel); deferred — refactor risk outweighs the ~60 KB win, and `public-editorial.css` is polish/r414-protected |
+| L3 | The **authenticated app shell ships header/nav/main but no footer landmark** (public shells do). Verified intentional; regression suites now pin exactly this shape | authenticated-surface-baselines.quality.ts (measured) | info | pinned in tests |
+| L4 | **Lighthouse (desktop, local lab): Performance 100 · Accessibility 100 · Best Practices 100 · SEO 100** on the landing; TBT 60 ms, LCP 0.2 s, CLS 0.015 | lh-landing-desktop.json (committed evidence) | info | baseline pinned |
+| L5 | **No horizontal overflow at 320/375 px across all 22 public routes**; skip link + full landmarks + zero unnamed focusables on /, /auth, /404 | overflow sweep + keyboard probe, 2026-12-11 | info | pinned in tests |
+| L6 | Under 6-way parallel first-hit load, a page measure can race the client-side mount (harness artifact, not product behavior — the DOM renders complete) | flaky-run screenshots vs. rendering screenshots | info | suites wait on the shell before measuring |
+| L7 | Design gates (colors/raw-css/icons) and bundle measurement all green at baseline; 3336/3336 vitest tests green | gate outputs, 2026-12-11 | info | — |
 
-## 6. Lead findings and changes
+## 6. Subagent deliverables
 
-(To be completed at integration time with commit hashes.)
+### Subagent A — visual engineering (`agent/deepai/visual-engineering-20261211`)
+
+(Report lands here at integration; round 1 was cancelled after ~1 h with zero file changes, round 2 running with full access.)
+
+### Subagent B — UX + accessibility (`agent/deepai/ux-accessibility-20261211`)
+
+(Report lands here at integration; round 1 was cancelled after ~1 h with zero file changes, round 2 running with full access.)
 
 ## 7. Remaining defects and deferred fixes
 
