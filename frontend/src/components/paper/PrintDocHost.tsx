@@ -13,10 +13,11 @@
  * freeze) stays polish.css v22's; this sheet only adds the
  * document-specific seats in styles/paper/print-docs.css.
  */
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Printer } from 'lucide-react';
 import { Icon } from '../Icon';
+import { useFocusTrap } from '../overlays/useFocusTrap';
 import '../../styles/paper/print-docs.css';
 
 const PRINT_DOC_BODY_CLASS = 'ulara-print-doc-open';
@@ -81,9 +82,28 @@ export function PrintDocHost({
   label: string;
   children: ReactNode;
 }): JSX.Element | null {
+  /* F-1 (ux-a11y 2026-12-11): this host declares a BLOCKING dialog
+   * (aria-modal) but skipped the shared overlay contract — no initial
+   * focus, no Tab containment, no Esc, no focus restore (WCAG 2.1.2 /
+   * 2.4.3). The shared useFocusTrap now rides it: the layer registers
+   * as kind 'print-doc' (a blocking layer, so it owns a history entry
+   * like its modal/sheet siblings), Esc closes, Tab cycles inside,
+   * focus restores to the invoker on close. tabIndex={-1} on the
+   * surface is the view-only initial-focus policy (the toolbar's
+   * «طباعة» — not the close X — is the first Tab stop). Hooks run
+   * unconditionally; the portal renders null while closed, but the
+   * trap's open-state effect must own mount/unmount. */
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  useFocusTrap({
+    open,
+    containerRef: hostRef,
+    closeOnEscape: true,
+    onClose,
+    overlayKind: 'print-doc',
+  });
   if (!open || typeof document === 'undefined') return null;
   return createPortal(
-    <div className="print-doc-host" role="dialog" aria-modal="true" aria-label={label}>
+    <div className="print-doc-host" role="dialog" aria-modal="true" aria-label={label} ref={hostRef} tabIndex={-1}>
       <div className="print-doc-toolbar">
         <span className="print-doc-toolbar-title">{label}</span>
         <span className="print-doc-toolbar-actions">
