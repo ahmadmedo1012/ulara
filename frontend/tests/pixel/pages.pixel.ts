@@ -53,6 +53,17 @@ for (const theme of THEMES) {
           // entrances at their end state, infinite ambient loops at
           // t=0 (their keyframe rest).
           await page.waitForTimeout(1_600);
+          // Force-load EVERY declared @font-face now: fonts.ready only
+          // covers fonts whose load has STARTED — a late-mounted node
+          // (the resume band's display title) can request its face
+          // after ready resolved, and the font-display swap then lands
+          // between passes (measured: the band title rendered bold in
+          // one pass, the lighter fallback in the other — the CI
+          // determinism check's stable 1200px delta).
+          await page.evaluate(async () => {
+            await Promise.all(Array.from(document.fonts, (f) => f.load().catch(() => undefined)));
+            await document.fonts.ready;
+          });
           await page.evaluate(() => {
             for (const a of document.getAnimations()) {
               try {
