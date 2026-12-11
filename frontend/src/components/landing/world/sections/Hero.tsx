@@ -112,7 +112,14 @@ export default function Hero() {
 
       <div className="w2-hero-inner r4-inner">
         <div className="w2-hero-copy">
-          <p className="w2-eyebrow" data-w2-reveal>
+          {/* r413 T6 — the first fold is NOT revealed. The eyebrow, the
+              lede and the two doors used to start at opacity:0 and wait
+              for the reveal engine (mount → IO → spring): the lede was
+              the measured LCP element and its element-render-delay was
+              1.49s of a 1.77s LCP. Above-the-fold clarity is the target;
+              the hero's motion now belongs to the art and the headline
+              words, never to a hidden paragraph. */}
+          <p className="w2-eyebrow">
             <span className="w2-eyebrow-dot" aria-hidden="true" />
             للجامعات ومؤسسات التعليم العالي
           </p>
@@ -141,11 +148,11 @@ export default function Hero() {
               </span>
             ))}
           </h1>
-          <p className="w2-lede" data-w2-reveal data-w2-delay="2">
+          <p className="w2-lede">
             المقررات والجداول والاختبارات والنتائج لجامعتك، في حساب واحد. الطالب يتابع درسه،
             والأستاذ يصحّح ويتابع طلابه، والإدارة تتابع أرقام فصلها.
           </p>
-          <div className="w2-hero-actions" data-w2-reveal data-w2-delay="3">
+          <div className="w2-hero-actions">
             <Link ref={magnet} to={ROUTES.authRegister} className="w2-btn w2-btn--accent w2-btn--lg">
               أنشئ حسابك
             </Link>
