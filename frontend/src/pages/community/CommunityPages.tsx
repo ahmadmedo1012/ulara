@@ -224,13 +224,17 @@ export default function CommunityPage() {
               id/aria-controls ↔ tabpanel wiring (audit 0-f P2-18). */
           <div className="tabs" role="tablist" aria-label="أقسام المجتمع الجامعي" onKeyDown={onTabsKeyDown}>
             {COMMUNITY_TABS.map((t) => (
+              /* r415: only the ACTIVE tab points at its panel — the
+               * panels unmount on switch, so inactive tabs carried
+               * aria-controls ids that do not exist in the DOM
+               * (invalid ARIA: every aria-controls must resolve). */
               <button
                 key={t.key}
                 id={`community-tab-${t.key}`}
                 type="button"
                 role="tab"
                 aria-selected={tab === t.key}
-                aria-controls={`community-panel-${t.key}`}
+                {...(tab === t.key ? { 'aria-controls': `community-panel-${t.key}` } : {})}
                 tabIndex={tab === t.key ? 0 : -1}
                 className={`tab${tab === t.key ? ' on' : ''}`}
                 onClick={() => setTab(t.key)}
@@ -484,8 +488,15 @@ function EventCard({ event: e }: { event: CampusEventRow }) {
   /* RSVP reflection — 5-B1 ships `myRsvp` per viewer on /events (the
      viewerReacted pattern), so the pressed state now SURVIVES RELOAD
      (A12 P2-2): the server truth seeds the local state, and a
-     successful mutate updates it optimistically on top. */
+     successful mutate updates it optimistically on top.
+     r415: the seed is also a SYNC — a refetch that changes the
+     server's myRsvp (RSVP from another device, an admin reset) used
+     to leave the pressed chip frozen at the once-seeded value until
+     the card remounted. */
   const [mine, setMine] = useState<'GOING' | 'MAYBE' | 'NO' | null>(e.myRsvp ?? null);
+  useEffect(() => {
+    setMine(e.myRsvp ?? null);
+  }, [e.myRsvp]);
   const [failed, setFailed] = useState(false);
   const failTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(failTimer.current), []);
@@ -626,7 +637,7 @@ function ComposerModal({ title, requestClose, escapeLocked, pending, onSubmit, f
           <Icon icon={X} size={16} />
         </button>
       </header>
-      <form onSubmit={onSubmit} className="comp-modal-form" style={{ overflowY: 'auto' }}>
+      <form onSubmit={onSubmit} noValidate className="comp-modal-form" style={{ overflowY: 'auto' }}>
         {children}
       </form>
       {footer}
@@ -977,10 +988,13 @@ function CreateEventModal({ onClose }: { onClose: () => void }) {
         </FormField>
         <div className="comp-form-row">
           <FormField label="البداية" error={form.formState.errors.startsAt?.message}>
-            <input type="datetime-local" {...form.register('startsAt')} className="auth-input" />
+            {/* r415: dir="ltr" — the datetime-local widget's own
+             dd/mm ordering bidi-flips under RTL without it (the
+             competitions create modal already carries the same fix). */}
+            <input type="datetime-local" dir="ltr" {...form.register('startsAt')} className="auth-input" />
           </FormField>
           <FormField label="النهاية" error={form.formState.errors.endsAt?.message}>
-            <input type="datetime-local" {...form.register('endsAt')} className="auth-input" />
+            <input type="datetime-local" dir="ltr" {...form.register('endsAt')} className="auth-input" />
           </FormField>
         </div>
         <div className="comp-form-row">

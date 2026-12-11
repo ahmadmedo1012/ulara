@@ -1056,7 +1056,11 @@ a.comp-card {
   font-size: var(--fs-d2);
   font-weight: var(--fw-semibold);
   margin: 0;
-  line-height: 1.2;
+  /* r415 — the 1.2 leading clipped Reem Kufi ascenders/shadda at the
+     d2 rung; the file's own world/2 (P7) round already lifted the
+     twin display seats (.guest-cta-title/.college-hero-name) to 1.45
+     and missed this one. */
+  line-height: 1.45;
 }
 .comp-hero-desc {
   /* r305: the hero description is the detail page's body voice — 16px

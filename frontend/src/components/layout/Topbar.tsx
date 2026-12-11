@@ -25,7 +25,6 @@ import { toast } from '../../lib/toast';
 import { openFeedback } from '../feedback/feedbackSeat';
 
 interface TopbarProps {
-  scrolled?: boolean;
   /** Opens the ⌘K command palette — the mobile-band search surface
    *  (4-A2 P1-3): the search pill is display:none ≤1200px, so the
    *  topbar's search icon button and the "/" chord both route here. */
@@ -239,22 +238,23 @@ function InstitutionChip() {
   );
 }
 
-export function Topbar({ scrolled = false, onOpenCommandPalette, title }: TopbarProps) {
+export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
   const toggle = useUiStore((s) => s.toggleSidebar);
   // 15-g P2-7: the burger must REFLECT the drawer state — an
   // always-«فتح» label hid the open/closed state from screen readers.
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
   const user = useAuthStore((s) => s.user);
   const role = user?.role;
+  /* r415: the dead `scrolled` prop is retired. The shell DOM-toggles
+   * the .scrolled class on this header from its own scroll listener
+   * (AppShell owns the cadence); the prop's only render site passed
+   * nothing, and any future caller passing it would have React
+   * re-write className and silently erase the manual class. */
   const themeMode = useThemeStore((s) => s.mode);
-  const setThemeMode = useThemeStore((s) => s.setMode);
   const resolved = resolveTheme(themeMode);
   const location = useLocation();
   const navigate = useNavigate();
   const logoutM = useLogout();
-  // r404 W1: setThemeMode stays read for the store contract; the
-  // actual flips ride setThemeWithReveal (circular VT reveal).
-  void setThemeMode;
   // R305-A4: the sidebar-section context for the title block (null on
   // any path that is not exactly one of this role's nav destinations).
   const navGroupKicker = useNavGroupKicker(role, location.pathname);
@@ -309,7 +309,7 @@ export function Topbar({ scrolled = false, onOpenCommandPalette, title }: Topbar
     it out would break the sticky scoping), which strips the implicit
     banner landmark from every authenticated page. The explicit role
     restores the landmark for SR users without touching layout. */
-    <header role="banner" className={`topbar${scrolled ? ' scrolled' : ''}`}>
+    <header role="banner" className="topbar">
       <button
         type="button"
         className="topbar-mobile-toggle"

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ROUTES } from '../../lib/routes';
 import { AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { Icon } from '../../components/Icon';
 import { useResetPassword } from '../../hooks/useAuth';
@@ -70,6 +71,10 @@ const SUCCESS_REDIRECT_MS = 2_400;
 
 export default function ResetPasswordPage() {
   useThemeSync();
+  /* r415: the success redirect timer is cancellable — an unmount (the
+   * visitor clicked through manually, navigated away) must not fire a
+   * redundant navigate() from a dead page. */
+  const redirectTimer = useRef(0);
   usePageTitle('تعيين كلمة مرور جديدة');
   const [params] = useSearchParams();
   const token = (params.get('token') ?? '').trim();
@@ -90,12 +95,17 @@ export default function ResetPasswordPage() {
     try {
       await resetPassword.mutateAsync({ token, password: values.password });
       setSucceeded(true);
-      window.setTimeout(() => navigate('/auth', { replace: true }), SUCCESS_REDIRECT_MS);
+      redirectTimer.current = window.setTimeout(
+        () => navigate(ROUTES.auth, { replace: true }),
+        SUCCESS_REDIRECT_MS,
+      );
     } catch {
       /* banner below — the backend's ONE generic Arabic refusal for every
        * dead token (D17-3: verbatim), or the network line */
     }
   });
+
+  useEffect(() => () => window.clearTimeout(redirectTimer.current), []);
 
   /* A structurally-absent token never reaches the form: our links carry
    * ?token=<43 chars>; an empty/garbage query is the terminal invalid
@@ -103,9 +113,17 @@ export default function ResetPasswordPage() {
    * message, no oracle — so the page saves the round trip).
    * A REFUSED submit (the backend's generic 400) flips the same terminal
    * state; a network failure (server never answered) keeps the form +
-   * its banner — a dead transport is not a dead link. */
+   * its banner — a dead transport is not a dead link.
+   * r415: a 429 is also not a dead link — the endpoint is rate-limited
+   * (resetPasswordRateLimiter), and the throttle's Arabic message must
+   * reach the visitor ON the form («عدد كبير من المحاولات…»), not
+   * destroy a page whose token is perfectly valid. */
+  const refusedStatus =
+    ((resetPassword.error as { response?: { status?: number } } | null)?.response?.status) ?? 0;
   const serverRefused =
-    resetPassword.isError && authErrorView(resetPassword.error).serverMessage !== undefined;
+    resetPassword.isError &&
+    refusedStatus !== 429 &&
+    authErrorView(resetPassword.error).serverMessage !== undefined;
   const linkIsDead = !token || (serverRefused && !succeeded);
 
   return (

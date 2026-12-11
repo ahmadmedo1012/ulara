@@ -252,10 +252,13 @@ export function ScrollSpine({
   const activeLabel = sections[Math.min(active, total - 1)]?.label ?? '';
 
   /* over the footer the chip would sit on the legal row (the landing
-   * jar's contract): one observer, opacity only. */
+   * jar's contract): one observer, opacity only. r415: gated on the
+   * public variant — the `.w369-footer` class only exists on the
+   * landing's own footer, so the shell variant ran a dead IO setup
+   * (query misses, effect returns) on every role page. */
   const [atFooter, setAtFooter] = useState(false);
   useEffect(() => {
-    if (!showChip) return undefined;
+    if (!showChip || variant !== 'public') return undefined;
     const footer = document.querySelector('.w369-footer');
     if (!footer || typeof IntersectionObserver === 'undefined') return undefined;
     const io = new IntersectionObserver(
@@ -264,7 +267,7 @@ export function ScrollSpine({
     );
     io.observe(footer);
     return () => io.disconnect();
-  }, [showChip]);
+  }, [showChip, variant]);
 
   if (!showRail && !showChip) return null;
 

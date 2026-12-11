@@ -26,6 +26,13 @@
  */
 import { Icon } from '../../Icon';
 import { MoveDownLeft } from 'lucide-react';
+/* r415 — the scene owns its own grammar: the duo-scene/fs-* seats live
+ * ONLY in styles/landing/art-v2.css, which no page imports (the sheet
+ * consumers render this scene as atmosphere, never a page section), so
+ * the classes painted against an empty stylesheet. The component-import
+ * convention (pdf.css / owner.css / training.css) now applies here too:
+ * loading the scene loads its styles. */
+import '../../../styles/landing/art-v2.css';
 
 type DuoVariant = 'stage' | 'strip';
 

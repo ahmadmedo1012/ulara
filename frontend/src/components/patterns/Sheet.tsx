@@ -1,10 +1,20 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Reveal } from '../motion/Reveal';
 import { CountIn } from '../motion/CountIn';
 import { RegCross } from './RegCross';
-import { DuotoneScene } from '../landing/plates/DuotoneScene';
+
+/* r415 — the art-v2 string seat is now lazy: DuotoneScene owns its own
+ * stylesheet (styles/landing/art-v2.css — the duo-scene/fs-* grammar
+ * loads nowhere today, so a string `art` rendered unstyled), and the
+ * component graph it drags would otherwise ride EVERY SheetEmpty
+ * consumer. Every current caller passes a ReactNode, so the boundary
+ * costs nothing until a string scene is actually requested — then the
+ * scene AND its CSS arrive as one late chunk. */
+const DuotoneScene = lazy(() =>
+  import('../landing/plates/DuotoneScene').then((m) => ({ default: m.DuotoneScene })),
+);
 
 /* ═══════════════════════════════════════════════════════════════════
    R359 (A3) — THE SHEET GRAMMAR patterns.
@@ -248,7 +258,11 @@ export function DataSheet<Row>({
   caption: string;
   /** Row tone → the inline-start pin colour. */
   rowTone?: (row: Row, index: number) => KpiTone | undefined;
-  /** Row link target — makes rows clickable with the arrow register. */
+  /** Row link target — makes rows clickable with the arrow register.
+   * r415: the FIRST column's rendered content becomes a real <Link>
+   * (the AT/keyboard/open-in-new-tab target), and the row delegates
+   * plain primary clicks to the same destination — the painted row
+   * affordance (cursor, hover, arrow) never lies again. */
   rowTo?: (row: Row, index: number) => string | undefined;
   /** R359 final · W3 — click handler (the workspace's dialog-opening
    * rows): the clickable + cursor register without a navigation. */
@@ -257,28 +271,41 @@ export function DataSheet<Row>({
   loading?: boolean;
   className?: string;
 }) {
+  const clickable = rowTo !== undefined || onRowClick !== undefined;
   if (loading) {
+    /* r415: the skeleton table renders the SAME column count as the
+     * populated one — the leading pin cell and (when clickable) the
+     * trailing arrow cell exist in both branches, and the busy table
+     * rides the same labelled scrollable region, so the skeleton →
+     * data handoff never shifts every column (it shifted by one/two
+     * cells on every institutional table load before). */
     return (
-      <div className="sg-sheet-wrap" aria-busy="true">
+      <div className="sg-sheet-wrap" role="region" aria-label={caption} tabIndex={0} aria-busy="true">
         <table className="sg-table">
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
+              <th scope="col" aria-hidden="true" style={{ inlineSize: '1rem' }} />
               {columns.map((c) => (
                 <th key={c.key} scope="col">
                   {c.label}
                 </th>
               ))}
+              {clickable && <th scope="col" aria-hidden="true" style={{ inlineSize: '1rem' }} />}
             </tr>
           </thead>
           <tbody>
             {Array.from({ length: 6 }).map((_, r) => (
               <tr key={r}>
+                <td className="sg-no-label" aria-hidden="true">
+                  <span className="sg-row-pin" />
+                </td>
                 {columns.map((c) => (
                   <td key={c.key}>
                     <span className="pat-skeleton" style={{ display: 'inline-block', inlineSize: '60%', blockSize: '0.9em' }} />
                   </td>
                 ))}
+                {clickable && <td className="sg-no-label" aria-hidden="true" />}
               </tr>
             ))}
           </tbody>
@@ -289,7 +316,6 @@ export function DataSheet<Row>({
   if (rows.length === 0) {
     return <>{empty ?? <SheetEmpty title="لا بيانات بعد" desc="ستظهر السجلات هنا فور توفرها." />}</>;
   }
-  const clickable = rowTo !== undefined || onRowClick !== undefined;
   return (
     <div className={`sg-sheet-wrap${className ? ` ${className}` : ''}`} role="region" aria-label={caption} tabIndex={0}>
       <table className="sg-table">
@@ -321,13 +347,25 @@ export function DataSheet<Row>({
                 <td className="sg-no-label" aria-hidden="true">
                   <span className="sg-row-pin" />
                 </td>
-                {columns.map((c) => (
+                {columns.map((c, ci) => (
                   <td
                     key={c.key}
                     data-label={c.noLabel ? '' : c.label}
                     className={`${c.numeric ? 'sg-num' : ''} ${c.mono ? 'sg-mono' : ''} ${c.noLabel ? 'sg-no-label' : ''}`.trim() || undefined}
                   >
-                    {c.render(row, i)}
+                    {/* r415: rowTo's target — the first column's
+                     * content rides a REAL link (focusable, announced,
+                     * middle-click/modifier friendly); the row below
+                     * delegates plain clicks to the same destination.
+                     * The first column's render must therefore stay
+                     * non-interactive content. */}
+                    {to !== undefined && ci === 0 ? (
+                      <Link to={to} className="sg-row-link">
+                        {c.render(row, i)}
+                      </Link>
+                    ) : (
+                      c.render(row, i)
+                    )}
                   </td>
                 ))}
                 {clickable && (
@@ -340,8 +378,29 @@ export function DataSheet<Row>({
               </>
             );
             if (to !== undefined) {
+              /* r415: the row used to paint the full clickable register
+               * (cursor, hover, arrow cell) with NO behaviour — the
+               * `to` branch rendered a plain <tr>. The anchor above is
+               * the target; the row now delegates plain primary clicks
+               * TO THE ANCHOR ITSELF (one navigation source — the
+               * Link's own handler, so the row never needs router
+               * context of its own). Modifier/middle clicks and anything
+               * landing inside the anchor fall through to the anchor's
+               * own contract. */
               return (
-                <tr key={i} data-tone={tone} data-clickable="true">
+                <tr
+                  key={i}
+                  data-tone={tone}
+                  data-clickable="true"
+                  onClick={(e) => {
+                    if (e.defaultPrevented) return;
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    if (e.button !== 0) return;
+                    const target = e.target as HTMLElement | null;
+                    if (target?.closest('a') != null) return;
+                    (e.currentTarget.querySelector('a.sg-row-link') as HTMLElement | null)?.click();
+                  }}
+                >
                   {cells}
                 </tr>
               );
@@ -480,7 +539,9 @@ export function SheetEmpty({
       {art !== undefined && (
         <div className="sg-empty-art" aria-hidden="true">
           {typeof art === 'string' ? (
-            <DuotoneScene src={art} alt={artAlt ?? ''} variant="strip" />
+            <Suspense fallback={null}>
+              <DuotoneScene src={art} alt={artAlt ?? ''} variant="strip" />
+            </Suspense>
           ) : (
             art
           )}

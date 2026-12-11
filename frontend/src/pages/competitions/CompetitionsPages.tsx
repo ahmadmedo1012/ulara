@@ -659,12 +659,14 @@ function ScoreInput({
         )}
       </div>
       {/* Save failures were completely silent before (audit 0-e
-          P1-30) — surface inline with a working retry. */}
+          P1-30) — surface inline with a working retry. r415: the retry
+          button is also pending-disabled — a double click could queue
+          two mutations (the input beside it was already disabled). */}
       {score.isError && (
         <div className="form-error" id={`${inputId}-err`} role="alert" style={{ marginBlockStart: 'var(--sp-1-5)' /* r157: 6px → token */ }}>
           <Icon icon={AlertTriangle} size={16} />
           <span className="form-error-msg">تعذَّر حفظ التقييم.</span>
-          <button type="button" className="btn ghost sm" onClick={save}>إعادة المحاولة</button>
+          <button type="button" className="btn ghost sm" onClick={save} disabled={score.isPending}>إعادة المحاولة</button>
         </div>
       )}
     </div>
@@ -733,8 +735,10 @@ function CreateCompetitionModal({ onClose }: { onClose: () => void }) {
       </header>
       {/* 5-C4 (A10 P2-3): the fields ride the platform FormField —
           aria-invalid + aria-describedby land on the controls (the
-          hand-rolled rows rendered visible errors with zero ARIA). */}
-      <form onSubmit={onSubmit} className="comp-modal-form" style={{ overflowY: 'auto' }}>
+          hand-rolled rows rendered visible errors with zero ARIA).
+          r415: noValidate — the browser's own constraint bubbles fire
+          in the browser's language, breaking the Arabic-only surface. */}
+      <form onSubmit={onSubmit} noValidate className="comp-modal-form" style={{ overflowY: 'auto' }}>
         <FormField label="العنوان" error={form.formState.errors.title?.message}>
           <input type="text" {...form.register('title')} className="input" />
         </FormField>
@@ -849,8 +853,10 @@ function EnterCompetitionModal({
       {/* 5-C4 (A10 P2-3): platform FormField — aria-invalid +
           aria-describedby on every control (the entry body is
           long-form prose; its error state must re-announce on
-          re-focus, not only as a one-shot alert). */}
-      <form onSubmit={onSubmit} className="comp-modal-form" style={{ overflowY: 'auto' }}>
+          re-focus, not only as a one-shot alert). r415: noValidate —
+          the url field would otherwise raise the browser's own
+          English-language bubble before zod's Arabic line. */}
+      <form onSubmit={onSubmit} noValidate className="comp-modal-form" style={{ overflowY: 'auto' }}>
         <FormField label="عنوان المشاركة" error={form.formState.errors.title?.message}>
           <input type="text" {...form.register('title')} className="input" />
         </FormField>

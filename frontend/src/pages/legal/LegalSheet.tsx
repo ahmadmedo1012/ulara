@@ -18,7 +18,17 @@ import '../../styles/public/public-editorial.css';
 import '../../styles/legal.css';
 
 /** The canonical public URL every page's canonical/OG:url derives from
- * (index.html:33 — the one absolute base the site declares). */
+ * (index.html:33 — the one absolute base the site declares).
+ *
+ * r415 finding (documented in docs/audits/20261211/glm53-public-platform.md,
+ * NOT applied): RouteCanonical (App.tsx) rewrites link[rel=canonical]
+ * to window.location.origin on every route while this hook ran with
+ * the fixed vercel.app base, so og:url permanently declared
+ * ulara.vercel.app on custom domains and canonical fought between two
+ * writers. The runtime-origin fix is a one-line change but the pinned
+ * assertion lives in tests/unit/legal-pages.test.tsx — a file owned by
+ * the parallel audit/eyes-20261211 branch — so the patch is left for
+ * that branch's integrator. */
 const CANONICAL_BASE = 'https://ulara.vercel.app';
 
 /* ═══ useLegalMeta — per-page head metadata ══════════════════════════

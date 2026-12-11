@@ -79,7 +79,17 @@ const GENERIC_LOGIN_ERROR =
  *  any error is shown (the owner's rule: waking is not a user problem). */
 function isWakingError(error: unknown): boolean {
   const ax = error as ApiError<LoginErrorBody> | null;
-  if (!ax?.response) return true; // network silence — cold boot / wake
+  if (!ax?.response) {
+    /* r415: network silence is ONLY a cold boot when the client itself
+     * is online — an offline visitor was auto-retried twice and then
+     * shown «الخادم يستيقظ من السبات», blaming a sleeping server for
+     * the visitor's own dead connection. Offline falls through to the
+     * honest generic error, which already names the network
+     * («تأكَّد من اتصالك بالشبكة»). navigator.onLine is best-effort;
+     * a false "online" degrades to the old waking path. */
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+    return true; // network silence while online — cold boot / wake
+  }
   const status = ax.response.status;
   return (status ?? 0) >= 500 || ax.response.data?.error?.code === 'DB_UNAVAILABLE';
 }
