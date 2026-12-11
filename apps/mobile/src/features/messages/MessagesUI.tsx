@@ -25,7 +25,7 @@
  *   · Send failures: humanizeError + haptics.notify('error'); the draft
  *     stays in the field, send = retry.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
@@ -36,7 +36,6 @@ import Check from "lucide-react-native/icons/check";
 import CheckCheck from "lucide-react-native/icons/check-check";
 import Send from "lucide-react-native/icons/send";
 import ArrowRight from "lucide-react-native/icons/arrow-right";
-import { ApiError } from "@/api/client";
 import { studentApi } from "@/api/student";
 import type { Message } from "@/api/types";
 import { useSession } from "@/auth/session";
@@ -63,6 +62,15 @@ import {
 } from "@/features/messages/logic";
 
 const LIMIT = 30;
+const MAX_MESSAGE_LENGTH = 4000;
+
+type ThreadHistory = {
+  hasMore: boolean;
+  fetching: boolean;
+  loadingMore: boolean;
+  error: string | null;
+  load: () => void;
+};
 
 /**
  * MutedChip — M8: the messages unread counts ride M1's SECONDARY chip
@@ -96,19 +104,37 @@ function MutedChip({ label }: { label: string }) {
  *  natively; disk caching is on by default). */
 
 export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
+  const scope = useInstitutionScope();
+  const myId = useSession((s) => s.user?.id ?? "");
+  return <ScopedMessages key={JSON.stringify([myId, scope])} onBack={onBack} myId={myId} scope={scope} />;
+}
+
+function ScopedMessages({ onBack, myId, scope }: { onBack?: () => void; myId: string; scope: string | null }) {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
-  const scope = useInstitutionScope();
-  const me = useSession((s) => s.user);
-  const myId = me?.id ?? "";
 
   const list = usePagedList<Message>({
-    queryKey: ["me", "messages", "cursor", LIMIT, scope],
+    queryKey: ["me", "messages", "cursor", LIMIT, myId, scope],
     fetchPage: (page) => studentApi.messages(page, LIMIT),
     fetchCursor: (cursor) => studentApi.messagesCursor(cursor, LIMIT),
     limit: LIMIT,
   });
+
+  // One global cursor for inbox and both thread layouts. Share the same
+  // action and refuse to restart an in-flight page on rapid taps/scrolls.
+  const { fetchNextPage, isFetching } = list.query;
+  const { hasNextPage, isFetchingNextPage, loadMoreError } = list;
+  const loadOlder = useCallback(() => {
+    if (hasNextPage && !isFetching) void fetchNextPage({ cancelRefetch: false });
+  }, [fetchNextPage, hasNextPage, isFetching]);
+  const history: ThreadHistory = {
+    hasMore: hasNextPage,
+    fetching: isFetching,
+    loadingMore: isFetchingNextPage,
+    error: loadMoreError ? humanizeError(list.query.error) : null,
+    load: loadOlder,
+  };
 
   const [openUser, setOpenUser] = useState<Correspondent | null>(null);
   /** Pixel Tablet / expanded width: the thread opens in a pane beside the list, not a sheet. */
@@ -201,7 +227,7 @@ export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
         emptyMessage="تظهر هنا رسائل المحادثة المفتوحة وحقل الرد."
         detail={
           openUser ? (
-            <ThreadPane key={openUser.id} user={openUser} rows={list.items} myId={myId} onClose={() => setOpenUser(null)} />
+            <ThreadPane key={openUser.id} user={openUser} rows={list.items} myId={myId} history={history} onClose={() => setOpenUser(null)} />
           ) : null
         }
         master={
@@ -221,11 +247,11 @@ export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
         onRetry={() => list.refetch()}
         refetch={list.refetch}
         isRefetching={list.isRefetching}
-        onEndReached={list.onEndReached}
+        onEndReached={loadMoreError ? undefined : loadOlder}
         isFetchingNextPage={list.isFetchingNextPage}
         hasNextPage={list.hasNextPage}
         loadMoreError={list.loadMoreError}
-        onRetryLoadMore={list.retryLoadMore}
+        onRetryLoadMore={loadOlder}
         emptyTitle="لا رسائل بعد"
         emptyMessage="ستظهر الرسائل الواردة فور وصولها."
         contentPadding={{ horizontal: 16, top: 12, bottom: 24 }}
@@ -241,6 +267,7 @@ export function MessagesUI({ onBack }: { onBack?: () => void } = {}) {
           user={openUser}
           rows={list.items}
           myId={myId}
+          history={history}
           onClose={() => setOpenUser(null)}
         />
       ) : null}
@@ -306,16 +333,13 @@ function useThreadComposer(user: Correspondent) {
   const qc = useQueryClient();
   const [reply, setReply] = useState("");
   const [replyError, setReplyError] = useState<string | null>(null);
+  const submitting = useRef(false);
 
   const send = useMutation({
-    mutationFn: async () => {
-      const body = reply.trim();
-      if (body === "") throw new ApiError("EMPTY", "اكتب نص الرسالة قبل الإرسال.", 400);
-      return studentApi.sendMessage({ toUserId: user.id, body });
-    },
-    onSuccess: () => {
+    mutationFn: (body: string) => studentApi.sendMessage({ toUserId: user.id, body }),
+    onSuccess: (_result, body) => {
       haptics.notify("success");
-      setReply("");
+      setReply((current) => current.trim() === body ? "" : current);
       setReplyError(null);
       qc.invalidateQueries({ queryKey: ["me", "messages"] });
     },
@@ -323,18 +347,22 @@ function useThreadComposer(user: Correspondent) {
       haptics.notify("error");
       setReplyError(humanizeError(e));
     },
+    onSettled: () => { submitting.current = false; },
   });
 
+  const canSend = reply.trim().length > 0 && reply.trim().length <= MAX_MESSAGE_LENGTH;
   const onSend = () => {
+    if (!canSend || submitting.current) return;
+    submitting.current = true;
     haptics.impact("light");
     setReplyError(null);
-    send.mutate();
+    send.mutate(reply.trim());
   };
   const onChange = (v: string) => {
     setReply(v);
     setReplyError(null);
   };
-  return { reply, onChange, replyError, send, onSend };
+  return { reply, onChange, replyError, send, onSend, canSend };
 }
 
 type ThreadComposer = ReturnType<typeof useThreadComposer>;
@@ -368,10 +396,29 @@ function SendButton({ c }: { c: ThreadComposer }) {
       kind="accent"
       small
       loading={c.send.isPending}
+      disabled={!c.canSend}
       onPress={c.onSend}
       icon={<Send size={14} color={p.accentFg} />}
       accessibilityLabel="إرسال الرد"
     />
+  );
+}
+
+function ThreadHistoryControl({ history }: { history: ThreadHistory }) {
+  if (!history.hasMore && !history.loadingMore && !history.error) return null;
+  const error = history.loadingMore ? null : history.error;
+  return (
+    <View style={{ gap: sp[6], paddingBottom: sp[12] }}>
+      <T variant="xs" color="muted">يبحث التحميل في الرسائل الأقدم في صندوق الوارد كله.</T>
+      {error ? <T variant="sm" color="danger" accessibilityRole="alert">{error}</T> : null}
+      <Button
+        label={history.loadingMore ? "جارٍ تحميل الرسائل الأقدم…" : error ? "إعادة محاولة تحميل الرسائل الأقدم" : "تحميل رسائل أقدم"}
+        kind="ghost"
+        loading={history.loadingMore}
+        disabled={history.fetching}
+        onPress={history.load}
+      />
+    </View>
   );
 }
 
@@ -421,11 +468,13 @@ function ThreadSheet({
   user,
   rows,
   myId,
+  history,
   onClose,
 }: {
   user: Correspondent;
   rows: readonly Message[];
   myId: string;
+  history: ThreadHistory;
   onClose: () => void;
 }) {
   const c = useThreadComposer(user);
@@ -450,6 +499,7 @@ function ThreadSheet({
                   placeholder="اكتب ردّك…"
                   accessibilityLabel="نص الرد"
                   multiline
+                  maxLength={MAX_MESSAGE_LENGTH}
                   onSubmitEditing={c.onSend}
                   returnKeyType="send"
                 />
@@ -462,6 +512,7 @@ function ThreadSheet({
           </View>
         }
       >
+        <ThreadHistoryControl history={history} />
         <ThreadBubbles user={user} rows={rows} myId={myId} onPreview={setPreviewUrl} />
       </AppSheet>
       <ImagePreviewSheet url={previewUrl} onClose={() => setPreviewUrl(null)} />
@@ -477,11 +528,13 @@ function ThreadPane({
   user,
   rows,
   myId,
+  history,
   onClose,
 }: {
   user: Correspondent;
   rows: readonly Message[];
   myId: string;
+  history: ThreadHistory;
   onClose: () => void;
 }) {
   const p = usePalette();
@@ -517,6 +570,7 @@ function ThreadPane({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        <ThreadHistoryControl history={history} />
         <ThreadBubbles user={user} rows={rows} myId={myId} onPreview={setPreviewUrl} />
       </ScrollView>
       <View
@@ -538,6 +592,7 @@ function ThreadPane({
             placeholderTextColor={p.textFaint}
             accessibilityLabel="نص الرد"
             multiline
+            maxLength={MAX_MESSAGE_LENGTH}
             onSubmitEditing={c.onSend}
             returnKeyType="send"
             style={{

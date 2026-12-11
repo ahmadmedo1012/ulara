@@ -231,3 +231,15 @@ describe("isOfferingAnnouncement", () => {
     expect(isOfferingAnnouncement({ id: "a5", scope: "OFFERING", title: "بلا معرّف", publishedAt: "2026-01-05" }, "off-1")).toBe(false);
   });
 });
+
+
+it("keeps catalog filters available when native Arabic collation cannot initialize", () => {
+  const collator = jest.spyOn(Intl, "Collator").mockImplementation(() => { throw new RangeError("unavailable"); });
+  try {
+    expect(catalogDepartmentGroups([{
+      id: "faculty", name: "كلية", departments: [{ id: "2", name: "ب" }, { id: "1", name: "أ" }],
+    }])[0]?.departments.map((d) => d.id)).toEqual(["1", "2"]);
+  } finally {
+    collator.mockRestore();
+  }
+});

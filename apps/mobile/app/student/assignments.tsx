@@ -30,6 +30,7 @@ import { Screen, SectionBar } from "@/components/ui/screen";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { Badge } from "@/components/ui/surfaces";
 import { Button } from "@/components/ui/pressables";
+import { OfflineState } from "@/components/ui/states";
 import { DataList, makeRow } from "@/components/ui/data";
 import { dueLabel, latn } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
@@ -124,7 +125,9 @@ export default function AssignmentsScreen() {
     queryFn: () => studentApi.dashboard(),
   });
 
-  const pending = feed.data?.agenda.assignments ?? [];
+  const assignments = feed.data?.agenda?.assignments;
+  const pending = Array.isArray(assignments) ? assignments : [];
+  const incomplete = feed.isSuccess && !Array.isArray(assignments);
   const [target, setTarget] = useState<SubmitTarget | null>(null);
 
   const openSubmit = useCallback((a: AssignmentLike) => {
@@ -141,14 +144,14 @@ export default function AssignmentsScreen() {
     <Screen scroll={false} padded={false}>
       <StackHeader title="التكاليف" kicker="واجباتك المستحقة فعلياً ولم تُسلّمها بعد" />
       <DataList
-        data={pending as AssignmentLike[]}
+        data={pending}
         renderItem={(info) => (
           <AssignmentRow item={info.item} now={now} onSubmit={openSubmit} />
         )}
         keyExtractor={(a) => a.id}
         isLoading={feed.isLoading}
-        isError={feed.isError}
-        errorMessage={feed.isError ? humanizeError(feed.error) : null}
+        isError={feed.isError || incomplete}
+        errorMessage={incomplete ? "تعذّر عرض التكليفات." : feed.isError ? humanizeError(feed.error) : null}
         onRetry={() => feed.refetch()}
         refetch={feed.refetch}
         isRefetching={feed.isRefetching}
@@ -170,6 +173,7 @@ export default function AssignmentsScreen() {
             </T>
           </View>
         }
+        emptySlot={feed.isPending && feed.isPaused ? <OfflineState /> : undefined}
         emptyTitle="لا تكاليف بانتظارك"
         emptyMessage="ستظهر هنا الواجبات المستحقة فور إضافتها من أساتذة مقرّراتك."
         contentPadding={{ horizontal: 16, top: 12, bottom: 24 }}

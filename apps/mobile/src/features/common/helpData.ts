@@ -59,21 +59,11 @@ export interface FaqItem {
   a: string;
 }
 
-/**
- * r326 X15-parity — the pilot CREDENTIALS (@test.ly / the shared password)
- * ride `showPilotAccounts`: true on dev builds and on a production build
- * explicitly made with EXPO_PUBLIC_PILOT_HELP_ACCOUNTS=1 for the pilot
- * cohort (same policy as the web's VITE_PILOT_HELP_ACCOUNTS). Default
- * production builds get the honest credential-free variants — a public
- * help page never publishes a working password.
- */
-export function faqs(showPilotAccounts: boolean): FaqItem[] {
-  return [
+/** Help never includes shared sign-in details, regardless of the build. */
+export const FAQS: FaqItem[] = [
   {
     q: "كيف أجرّب المنصّة؟",
-    a: showPilotAccounts
-      ? "بحسابات الاختبار الموزّعة على المختبرين: بريد ينتهي بـ @test.ly وكلمة المرور 12345678 — حساب واحد لكل دور، تُعرض في لوحة «حسابات العرض» على شاشة الدخول في بنية التطوير."
-      : "حسابات التجربة تُوزّع على فريق المختبرين عند فتح كل مرحلة — إن كنت من المختبرين فاستخدم الحساب الذي وصلك من فريق أُلارا، وإن لم يصل بعدُ فانتظر فتح التسجيل من شاشة إنشاء الحساب.",
+    a: "إذا كنت ضمن فريق الاختبار، استخدم الحساب الذي وصلك من فريق أُلارا عبر القناة المعتمدة. إذا لم يصلك حساب، تواصل مع فريق الاختبار أو انتظر فتح التسجيل من شاشة إنشاء الحساب.",
   },
   {
     q: "ما الأدوار المتاحة في المنصّة؟",
@@ -81,9 +71,7 @@ export function faqs(showPilotAccounts: boolean): FaqItem[] {
   },
   {
     q: "نسيت كلمة المرور — ماذا أفعل؟",
-    a: showPilotAccounts
-      ? "الحقيقة كاملة: لا يوجد بريد يُرسَل من المنصّة بعد. حسابات @test.ly كلمة مرورها معروفة (12345678) فتُملأ من شاشة الدخول مباشرة؛ وإن كان حسابك الخاص فقدنا كلمة مروره فالطريق اليوم قناة التواصل — لا نعدك بغير ما يعمل."
-      : "لا يوجد بريد يُرسَل من المنصّة بعد. إن فقدت كلمة مرور حسابك فالطريق اليوم قناة التواصل — نعالج الطلبات يدويًا ولا نعدك بغير ما يعمل فعلًا.",
+    a: "من شاشة الدخول اضغط «نسيت كلمة المرور؟» واتبع التعليمات. إذا لم تصلك رسالة، راجع مجلد الرسائل غير المرغوب فيها أو تواصل مع فريق الاختبار. لا تؤكد المنصّة وجود حساب لهذا البريد.",
   },
   {
     q: "ما المتصفحات المدعومة؟",
@@ -109,13 +97,7 @@ export function faqs(showPilotAccounts: boolean): FaqItem[] {
     q: "هل يمكن طباعة السياسات؟",
     a: "نعم — من موقع أُلارا على الويب: صفحات السياسات هناك مصمّمة للطباعة كوثيقة نظيفة بعمود واحد، فتصل إلى النص وتاريخ آخر تحديث دون زخرفة الشاشة.",
   },
-  ];
-}
-
-/** Convenience for existing imports — same variant policy as the web. */
-export const FAQS: FaqItem[] = faqs(
-  __DEV__ || process.env.EXPO_PUBLIC_PILOT_HELP_ACCOUNTS === "1",
-);
+];
 
 /* ═══ [C-03] التواصل والتسجيل المبكر ═══ */
 

@@ -207,7 +207,7 @@ function ViewToggle({ view, onChange }: { view: CourseView; onChange: (v: Course
             key={key}
             accessibilityRole="tab"
             accessibilityLabel={`عرض ${label}`}
-            accessibilityState={{ selected: active }}
+            aria-selected={active}
             onPress={() => {
               if (view !== key) {
                 haptics.selection();
@@ -386,24 +386,9 @@ export default function StudentCourses() {
     <Screen scroll={false} padded={false}>
       <AppTopBar alertsPath="/student/alerts" />
       <View style={{ paddingHorizontal: sp[20], gap: sp[12] }}>
-        {/* R341 M7 — the section bar carries the honest enrolled count
-            as its quiet mono meta (the web BarCount seat), view toggle
-            stays the trailing control. */}
-        <SectionBar
-          index={1}
-          title="مقرّراتي الدراسية"
-          action={
-            <View style={{ flexDirection: "row", alignItems: "center", gap: sp[12] }}>
-              <BarCount n={rows.length} a11y={enrolledLabel} />
-              <ViewToggle view={view} onChange={setView} />
-            </View>
-          }
-        />
-        <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
-          <T variant="sm" color="muted" style={{ flex: 1 }}>
-            {enrolledLabel}
-            {activeCount > 0 ? ` · ${latn(filtered.length)} بعد التصفية` : ""}
-          </T>
+        <SectionBar index={1} title="مقرّراتي الدراسية" />
+        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: sp[8] }}>
+          <ViewToggle view={view} onChange={setView} />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={activeCount > 0 ? `تصفية المقرّرات — ${latn(activeCount)} مُفعّلة` : "تصفية المقرّرات"}
@@ -426,6 +411,12 @@ export default function StudentCourses() {
             {activeCount > 0 ? <MonoCount value={activeCount} /> : null}
           </Pressable>
         </View>
+        {feed.isSuccess ? (
+          <T variant="sm" color="muted">
+            {enrolledLabel}
+            {activeCount > 0 ? ` · ${latn(filtered.length)} بعد التصفية` : ""}
+          </T>
+        ) : null}
       </View>
 
       {view === "grid" ? gridBody(filtered) : listBody(filtered)}
@@ -485,17 +476,6 @@ export default function StudentCourses() {
         </FilterSheet>
       ) : null}
     </Screen>
-  );
-}
-
-/** R341 M7 — the section bar's quiet mono meta (web BarCount grammar):
- *  the honest row count as padded Latin digits in the faint mono voice —
- *  data riding the [01] bar, never a second accent. */
-function BarCount({ n, a11y }: { n: number; a11y: string }) {
-  return (
-    <T variant="monoSm" color="faint" accessibilityLabel={a11y}>
-      {latn(n).padStart(2, "0")}
-    </T>
   );
 }
 

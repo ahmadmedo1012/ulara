@@ -78,23 +78,24 @@ export default function DocumentViewer() {
   } | null>(null);
 
   useEffect(() => {
-    let alive = true;
+    const controller = new AbortController();
     (async () => {
       try {
-        const local = await downloadAuthenticated(remotePath, `${params.filename}`);
-        if (alive) setAttempt({ path: remotePath, file: local, error: null });
+        const local = await downloadAuthenticated(remotePath, `${params.filename}`, controller.signal);
+        if (controller.signal.aborted) {
+          // If completion raced cancellation, this file never became visible
+          // to the route or viewer and has no other owner.
+          try { local.delete(); } catch { /* Best-effort cache cleanup. */ }
+          return;
+        }
+        setAttempt({ path: remotePath, file: local, error: null });
       } catch (err) {
-        if (alive)
-          setAttempt({
-            path: remotePath,
-            file: null,
-            error: humanizeError(err),
-          });
+        if (!controller.signal.aborted)
+          setAttempt({ path: remotePath, file: null, error: humanizeError(err) });
       }
     })();
-    return () => {
-      alive = false;
-    };
+    // Abort this attempt, not a completed file already handed to a viewer.
+    return () => controller.abort();
   }, [remotePath, params.filename, retryKey]);
 
   const file = attempt?.path === remotePath ? attempt.file : null;

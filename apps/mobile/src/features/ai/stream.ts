@@ -37,6 +37,8 @@ export interface AiStreamDone {
   reply: string;
   engine?: string;
   model?: string;
+  /** The server discloses when the external provider fell back to templates. */
+  notice?: string;
   inputTokens?: number;
   outputTokens?: number;
   /** Per-user daily ask quota left AFTER this turn (omitted = unknown). */
@@ -81,11 +83,11 @@ export function createAiSseParser(onEvent: (ev: AiSseEvent) => void): {
 } {
   let buffer = "";
   const dispatch = (frame: string): void => {
-    const lines = frame.split("\n");
+    const lines = frame.split(/\r\n|[\r\n]/);
     let eventName = "message";
     const dataLines: string[] = [];
     for (const raw of lines) {
-      const line = raw.replace(/\r$/, "");
+      const line = raw;
       if (line.startsWith("event:")) eventName = line.slice("event:".length).trim();
       else if (line.startsWith("data:")) dataLines.push(line.slice("data:".length).trim());
       // `: comment` and unknown fields are ignored (SSE grammar).
@@ -104,11 +106,14 @@ export function createAiSseParser(onEvent: (ev: AiSseEvent) => void): {
       return;
     }
     if (eventName === "done") {
-      onEvent({ kind: "done", final: parsed as AiStreamDone });
+      const final = readFinalTurn(parsed);
+      if (final) onEvent({ kind: "done", final });
       return;
     }
     if (eventName === "error") {
-      const p = parsed as Partial<AiStreamErrorPayload>;
+      const p = parsed !== null && typeof parsed === "object"
+        ? (parsed as Partial<AiStreamErrorPayload>)
+        : {};
       onEvent({
         kind: "error",
         error: {
@@ -185,31 +190,41 @@ export interface AiStreamRequest {
  */
 export function streamAiChat(req: AiStreamRequest): Promise<AiStreamDone> {
   return new Promise<AiStreamDone>((resolve, reject) => {
+    if (req.signal.aborted) {
+      reject(makeAbortError());
+      return;
+    }
     const session = useSession.getState();
     const xhr = new XMLHttpRequest();
     let settled = false;
     let consumed = 0;
     let sawTokens = false;
     let frameError: AiStreamErrorPayload | null = null;
-    let stalled = false;
     let stallTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const abortRequest = () => {
+      settle(() => {
+        try { xhr.abort(); } catch { /* already closed */ }
+        reject(makeAbortError());
+      });
+    };
 
     const settle = (fn: () => void) => {
       if (settled) return;
       settled = true;
       if (stallTimer) clearTimeout(stallTimer);
+      req.signal.removeEventListener("abort", abortRequest);
       fn();
     };
 
     const armStall = () => {
+      if (settled) return;
       if (stallTimer) clearTimeout(stallTimer);
       stallTimer = setTimeout(() => {
-        stalled = true;
-        try {
-          xhr.abort();
-        } catch {
-          settle(() => reject(makeError("TIMEOUT", "انتهت مهلة الردّ — الخادم بطيء، أعد المحاولة", 0)));
-        }
+        settle(() => {
+          try { xhr.abort(); } catch { /* already closed */ }
+          reject(makeError("TIMEOUT", "انتهت مهلة الردّ — الخادم بطيء، أعد المحاولة", 0));
+        });
       }, STALL_TIMEOUT_MS);
     };
 
@@ -217,6 +232,7 @@ export function streamAiChat(req: AiStreamRequest): Promise<AiStreamDone> {
       settle(() => reject(makeError(code, message, status)));
 
     const parser = createAiSseParser((ev) => {
+      if (settled) return;
       if (ev.kind === "token") {
         sawTokens = true;
         req.onToken(ev.delta);
@@ -247,6 +263,7 @@ export function streamAiChat(req: AiStreamRequest): Promise<AiStreamDone> {
     };
 
     const finish = () => {
+      if (settled) return;
       feed();
       parser.end();
       if (settled) return;
@@ -289,32 +306,14 @@ export function streamAiChat(req: AiStreamRequest): Promise<AiStreamDone> {
     // RN fires onabort for xhr.abort(); onerror for transport failures.
     xhr.onabort = () => {
       if (settled) return;
-      if (req.signal.aborted) {
-        settle(() => reject(makeAbortError()));
-      } else if (stalled) {
-        settle(() => reject(makeError("TIMEOUT", "انتهت مهلة الردّ — الخادم بطيء، أعد المحاولة", 0)));
-      } else {
-        settle(() => reject(makeError("NETWORK", "تعذّر الاتصال بالخادم — تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.", 0)));
-      }
+      settle(() => reject(makeError("NETWORK", "تعذّر الاتصال بالخادم — تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.", 0)));
     };
     xhr.onerror = () => {
       if (settled) return;
       settle(() => reject(makeError("NETWORK", "تعذّر الاتصال بالخادم — تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.", 0)));
     };
 
-    req.signal.addEventListener(
-      "abort",
-      () => {
-        if (settled) return;
-        stalled = false; // the user's stop is a cancellation, never a stall
-        try {
-          xhr.abort();
-        } catch {
-          settle(() => reject(makeAbortError()));
-        }
-      },
-      { once: true },
-    );
+    req.signal.addEventListener("abort", abortRequest, { once: true });
 
     armStall();
     try {
@@ -361,19 +360,19 @@ function tryParseJson(text: string): unknown {
   }
 }
 
+function readFinalTurn(value: unknown): AiStreamDone | null {
+  if (value === null || typeof value !== "object") return null;
+  const turn = value as Partial<AiStreamDone>;
+  if (typeof turn.reply !== "string" || typeof turn.conversationId !== "string" || !turn.conversationId
+    || typeof turn.messageId !== "string" || !turn.messageId) return null;
+  if (turn.citations !== undefined && !Array.isArray(turn.citations)) return null;
+  return turn as AiStreamDone;
+}
+
 /** `{ data: { reply } }` (mobile envelope) or a bare `{ reply }` object. */
 function readJsonReply(json: unknown): AiStreamDone | null {
   if (json === null || typeof json !== "object") return null;
-  const obj = json as { data?: unknown; reply?: unknown; conversationId?: unknown; messageId?: unknown };
-  const inner =
-    obj.data !== null && typeof obj.data === "object" ? (obj.data as Record<string, unknown>) : obj;
-  const reply = (inner as { reply?: unknown }).reply;
-  const conversationId = (inner as { conversationId?: unknown }).conversationId;
-  const messageId = (inner as { messageId?: unknown }).messageId;
-  if (typeof reply !== "string" || typeof conversationId !== "string" || typeof messageId !== "string") {
-    return null;
-  }
-  return inner as unknown as AiStreamDone;
+  return readFinalTurn("data" in json ? json.data : json);
 }
 
 /** The backend's `{ error: { code, message } }` envelope, when present. */

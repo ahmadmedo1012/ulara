@@ -6,10 +6,12 @@ r326/r327 shipped the proposal verbatim: the `PushDevice` model, the three
 completed the send path: Expo **delivery receipts** (ticket check +
 `PushDeliveryReceipt` rows), **per-user category preferences**
 (`GET/PUT /me/notification-preferences`, consulted before every fan-out), and
-the **stale-device pruning** sweeper (180d `lastSeenAt`). The remaining steps
-are OWNER configuration, not code: live fan-out stays dark behind
-`PUSH_ENABLED=false` until an Expo push project id is registered and set as
-`EXPO_PUBLIC_PUSH_PROJECT_ID` (see `docs/mobile.md` §7 + roadmap item 3).
+the **stale-device pruning** sweeper (180d `lastSeenAt`). The native config
+already supplies the Expo push project ID; `EXPO_PUBLIC_PUSH_PROJECT_ID`
+is an optional build-time override. The send path has a separate backend
+`PUSH_ENABLED` gate (off by default), and delivery requires working FCM/APNs
+credentials for the relevant app and device. A configured project or successful
+device registration does not establish delivery.
 Nothing here changes any existing web API behavior.
 
 ## Why the inbox is REST-polled today
@@ -87,9 +89,8 @@ the inbox), fan out the same payload via Expo's push API
 
 ## What is explicitly NOT claimed
 
-- No store credentials (FCM/APNs) are configured on the Expo account yet, so
-  **no end-to-end push delivery has been demonstrated.**
-- The historical caveat that sat here — "a design + contract, not deployed
-  code" — is retired: the model, routes, receipts, category preferences and
-  pruning are implemented (r326/r327 + r359 A4). Only the owner's Expo push
-  project id + `PUSH_ENABLED` stand between this code and live delivery.
+- This repository does not verify the production deployment’s live flag,
+  Expo FCM/APNs credential state, or end-to-end push delivery. A separate
+  controlled native test must establish receipt on each platform.
+- In-app inbox notifications are a separate REST path and do not depend on
+  successful native push registration or delivery.

@@ -92,6 +92,7 @@ export interface ChatTurn {
   messageId?: string;
   engine?: string;
   model?: string;
+  notice?: string;
   citations?: AiCitation[];
 }
 
@@ -130,7 +131,7 @@ export function appendDelta(messages: ChatTurn[], key: string, delta: string): C
 export function completeTurn(
   messages: ChatTurn[],
   key: string,
-  final: { reply: string; messageId: string; engine?: string; model?: string; citations?: AiCitation[] },
+  final: { reply: string; messageId: string; engine?: string; model?: string; notice?: string; citations?: AiCitation[] },
 ): ChatTurn[] {
   return mapTurn(messages, key, (t) =>
     t.role === "assistant"
@@ -142,6 +143,7 @@ export function completeTurn(
           messageId: final.messageId,
           engine: final.engine,
           model: final.model,
+          ...(final.notice ? { notice: final.notice } : {}),
           citations: final.citations ?? [],
         }
       : t,

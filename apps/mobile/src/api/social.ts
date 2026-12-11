@@ -1,6 +1,6 @@
 /** Social: posts, announcements, events, study rooms, competitions, notifications. */
-import { get, post, patch, del } from "./client";
-import type { Announcement, CampusEvent, Competition, Paginated, PilotFeedback, Post, Message } from "./types";
+import { get, getPaged, post, patch, del } from "./client";
+import type { Announcement, CampusEvent, Competition, PilotFeedback, Post, Message } from "./types";
 
 export interface StudyRoom {
   id: string;
@@ -33,7 +33,7 @@ export const socialApi = {
   scoreEntry: (competitionId: string, entryId: string, score: number) =>
     post<unknown>(`/competitions/${competitionId}/entries/${entryId}/score`, { score }),
   // feedback inbox (owner/admin/quality)
-  feedback: (page = 1, limit = 30, status?: string) => get<Paginated<PilotFeedback>>("/feedback", { page, limit, status }),
+  feedback: (page = 1, limit = 30, status?: string) => getPaged<PilotFeedback>("/feedback", { page, limit, status }),
   updateFeedback: (id: string, status: string) => patch<PilotFeedback>(`/feedback/${id}`, { status }),
 };
 

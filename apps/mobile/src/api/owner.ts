@@ -1,6 +1,5 @@
 /** Platform owner endpoints. */
-import { get, post, put, patch } from "./client";
-import type { Paginated } from "./types";
+import { get, getPaged, post, put, patch } from "./client";
 
 export interface OwnerStats {
   [k: string]: unknown;
@@ -21,10 +20,10 @@ export interface OwnerInstitution {
 export const ownerApi = {
   stats: () => get<OwnerStats>("/owner/stats"),
   users: (q?: { page?: number; limit?: number; q?: string; role?: string }) =>
-    get<Paginated<unknown>>("/owner/users", { ...q, limit: q?.limit ?? 50 }),
+    getPaged<unknown>("/owner/users", { ...q, limit: q?.limit ?? 50 }),
   setUserRole: (userId: string, role: string) => post<unknown>(`/owner/users/${userId}/role`, { role }),
   setUserStatus: (userId: string, isActive: boolean) => patch<unknown>(`/owner/users/${userId}/status`, { isActive }),
-  activity: (page = 1, limit = 30) => get<Paginated<unknown>>("/owner/activity", { page, limit }),
+  activity: (page = 1, limit = 30) => getPaged<unknown>("/owner/activity", { page, limit }),
   realtime: () => get<Record<string, unknown>>("/owner/realtime"),
   aiMetrics: () => get<Record<string, unknown>>("/owner/ai-metrics"),
   alerts: () => get<{ id: string; severity?: string; category?: string; title: string; message?: string; resolvedAt?: string | null; createdAt?: string }[]>("/owner/alerts"),

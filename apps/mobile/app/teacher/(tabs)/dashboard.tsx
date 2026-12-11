@@ -29,6 +29,8 @@ import Radio from "lucide-react-native/icons/radio";
 import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { LargeTitleScreen } from "@/components/shell/LargeTitleScreen";
 import { teacherApi } from "@/api/teacher";
+import { useNow } from "@/hooks/useNow";
+import { civilDow, civilOf } from "@/features/student/components";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { humanizeError } from "@/lib/errors";
 import { fromNow, latn, pct } from "@/lib/format";
@@ -38,7 +40,7 @@ import { T } from "@/components/ui/text";
 import { SectionBar } from "@/components/ui/screen";
 import { Badge, Card, Hairline } from "@/components/ui/surfaces";
 import { LedgerRow, RowList, StatLine } from "@/components/ui/data";
-import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
+import { EmptyState, ErrorState, OfflineState, SkeletonList } from "@/components/ui/states";
 import { Segmented } from "@/components/ui/fields";
 import { CountUp, PressableScale, RingProgress, useStaggerEntrance } from "@/motion";
 import { haptics } from "@/haptics";
@@ -73,7 +75,7 @@ type TodaySlot = {
 
 /** One today slot composed from the offerings' schedules (web todaySlots). */
 function todaySlots(offerings: Awaited<ReturnType<typeof teacherApi.offerings>>, now: Date): TodaySlot[] {
-  const dow = now.getDay();
+  const dow = civilDow(civilOf(now));
   const rows: TodaySlot[] = [];
   for (const o of offerings) {
     for (const slot of o.schedule ?? []) {
@@ -92,20 +94,34 @@ function todaySlots(offerings: Awaited<ReturnType<typeof teacherApi.offerings>>,
   return rows;
 }
 
-function slotPhase(start: string, end: string, now: Date): "done" | "ongoing" | "upcoming" {
+function slotPhase(start: string, end: string, currentMinute: number): "done" | "ongoing" | "upcoming" {
   const mins = (hhmm: string) => {
     const [h, m] = hhmm.split(":").map(Number);
     return (h || 0) * 60 + (m || 0);
   };
-  const cur = now.getHours() * 60 + now.getMinutes();
-  if (cur >= mins(end)) return "done";
-  if (cur >= mins(start)) return "ongoing";
+  if (currentMinute >= mins(end)) return "done";
+  if (currentMinute >= mins(start)) return "ongoing";
   return "upcoming";
+}
+
+let classClock: Intl.DateTimeFormat | undefined;
+function minutesInTripoli(now: Date): number {
+  try {
+    classClock ??= new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Tripoli", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    });
+    const parts = classClock.formatToParts(now);
+    return Number(parts.find((part) => part.type === "hour")?.value) * 60 +
+      Number(parts.find((part) => part.type === "minute")?.value);
+  } catch {
+    return now.getHours() * 60 + now.getMinutes();
+  }
 }
 
 export default function TeacherDashboard() {
   const p = usePalette();
   const scope = useInstitutionScope();
+  const now = useNow();
   const [filter, setFilter] = useState<FeedFilter>("all");
   /* Entrance stagger — base 40, step 60 → 7th block lands at 400ms (cap). */
   const entering = useStaggerEntrance({ base: 40 });
@@ -133,7 +149,16 @@ export default function TeacherDashboard() {
   );
 
   const offerings = offs.data ?? NO_OFFERINGS;
-  const slots = useMemo(() => todaySlots(offerings, new Date()), [offerings]);
+  const slots = useMemo(() => todaySlots(offerings, new Date(now)), [now, offerings]);
+  const currentMinute = minutesInTripoli(new Date(now));
+
+  if (dash.isPending && dash.isPaused) {
+    return (
+      <LargeTitleScreen title="لوحة الأستاذ" alertsPath="/teacher/alerts">
+        <OfflineState />
+      </LargeTitleScreen>
+    );
+  }
 
   if (dash.isLoading) {
     return (
@@ -142,7 +167,7 @@ export default function TeacherDashboard() {
       </LargeTitleScreen>
     );
   }
-  if (dash.isError || !d) {
+  if (!d) {
     return (
       <LargeTitleScreen title="لوحة الأستاذ" alertsPath="/teacher/alerts">
         <ErrorState message={humanizeError(dash.error)} onRetry={() => dash.refetch()} />
@@ -335,7 +360,7 @@ export default function TeacherDashboard() {
           contentContainerStyle={{ gap: sp[8], paddingBottom: sp[4] }}
         >
           {slots.map((s) => {
-            const phase = slotPhase(s.startTime, s.endTime, new Date());
+            const phase = slotPhase(s.startTime, s.endTime, currentMinute);
             return (
               <PressableScale
                 key={s.key}

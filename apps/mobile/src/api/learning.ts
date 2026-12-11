@@ -1,5 +1,5 @@
 /** Learning: enrollments, offerings, lectures, checkpoints, transcripts. */
-import { get, post, patch, del } from "./client";
+import { get, getPaged, post, patch, del } from "./client";
 import type { EnrollmentRow, Lecture, LectureChapter, Material, Assignment, WatchEvent, CheckpointAnswerFeedback } from "./types";
 
 export interface OfferingFull {
@@ -34,7 +34,7 @@ export const learningApi = {
   offering: (id: string) => get<OfferingFull>(`/offerings/${id}`),
   offeringFull: (id: string) => get<OfferingFull>(`/offerings/${id}/full`),
   courses: (q?: { page?: number; limit?: number; q?: string; institutionSlug?: string; departmentId?: string }) =>
-    get<{ data: CourseCatalogRow[]; meta: { page: number; limit: number; total: number; totalPages: number } }>("/courses", q),
+    getPaged<CourseCatalogRow>("/courses", q),
   lectures: (offeringId: string) => get<Lecture[]>(`/offerings/${offeringId}/lectures`),
   lecture: (id: string) => get<Lecture>(`/lectures/${id}`),
   watch: (id: string, payload: { watchedSec: number; totalSec: number; completed?: boolean }) =>

@@ -6,9 +6,8 @@
  * emphasized cell: accent-soft wash + copper hairline edge + the
  * numeral as a filled accent chip):
  * a real month grid on the audience calendar (Africa/Tripoli) uniting the
- * four deadline surfaces — recurring weekly classes (/enrollments/me
- * schedule slots), assignment due dates, exam windows and live sessions
- * (the dashboard agenda) — with per-kind dots (class=ink, assignment=
+ * four deadline surfaces — recurring weekly classes, assignment due dates, published exam windows
+ * and live sessions returned by the bounded calendar endpoint — with per-kind dots (class=ink, assignment=
  * accent, exam=gold, live=lavender).
  *
  * R334 Round 2 (3-h Comms):
@@ -24,14 +23,13 @@ import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { router } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import ClipboardCheck from "lucide-react-native/icons/clipboard-check";
 import ClipboardList from "lucide-react-native/icons/clipboard-list";
 import Presentation from "lucide-react-native/icons/presentation";
 import Radio from "lucide-react-native/icons/radio";
-import { learningApi } from "@/api/learning";
 import { studentApi } from "@/api/student";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useStatusTones } from "@/design/theme";
@@ -41,7 +39,7 @@ import { Badge } from "@/components/ui/surfaces";
 import { IconButton } from "@/components/ui/pressables";
 import { AppSheet } from "@/components/ui/sheet";
 import { LedgerRow, RowList } from "@/components/ui/data";
-import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
+import { EmptyState, ErrorState, OfflineState, SkeletonList } from "@/components/ui/states";
 import { AR_DAYS, timeOf, useNumerals } from "@/lib/format";
 import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
@@ -83,6 +81,38 @@ interface DaySheet {
   events: CalEvent[];
 }
 
+let calendarClock: Intl.DateTimeFormat | undefined;
+
+/** Convert civil midnight to an instant in the named audience timezone. */
+function tripoliMidnight(year: number, month: number): number {
+  calendarClock ??= new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Tripoli", year: "numeric", month: "numeric", day: "numeric",
+    hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23",
+  });
+  const target = Date.UTC(year, month - 1, 1);
+  let candidate = target;
+  for (let i = 0; i < 3; i += 1) {
+    const parts = Object.fromEntries(calendarClock.formatToParts(new Date(candidate))
+      .map(({ type, value }) => [type, Number(value)]));
+    const actual = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+    if (actual === target) return candidate;
+    candidate += target - actual;
+  }
+  throw new RangeError("Could not resolve the calendar month boundary");
+}
+
+function monthWindow(year: number, month: number): { from: string; to: string } | null {
+  try {
+    return {
+      from: new Date(tripoliMidnight(year, month)).toISOString(),
+      to: new Date(tripoliMidnight(year, month + 1) - 1).toISOString(),
+    };
+  } catch {
+    // Never silently ask for a UTC/device month when Tripoli is unavailable.
+    return null;
+  }
+}
+
 export default function CalendarScreen() {
   const scope = useInstitutionScope();
   const p = usePalette();
@@ -90,21 +120,19 @@ export default function CalendarScreen() {
   const tones = useStatusTones();
   const { formatNumber } = useNumerals();
 
-  const enrollments = useQuery({
-    queryKey: ["enrollments", "me", scope],
-    queryFn: () => learningApi.enrollments(),
-  });
-  const dash = useQuery({
-    queryKey: ["me", "dashboard", scope],
-    queryFn: () => studentApi.dashboard(),
-  });
-
   const today = tripoliToday();
   const todayKey = civilKey(today);
   const [view, setView] = useState({ y: today.y, m: today.m });
   const [daySheet, setDaySheet] = useState<DaySheet | null>(null);
-
   const cells = useMemo(() => monthGridCells(view.y, view.m), [view]);
+  const range = useMemo(() => monthWindow(view.y, view.m), [view]);
+  const calendar = useQuery({
+    queryKey: ["me", "calendar", range?.from, range?.to, scope],
+    queryFn: range ? () => studentApi.calendar(range) : skipToken,
+  });
+  const agenda = calendar.data;
+  const complete = agenda && Array.isArray(agenda.schedule) && Array.isArray(agenda.assignments) &&
+    Array.isArray(agenda.exams) && Array.isArray(agenda.live) ? agenda : undefined;
 
   /* Merge the four sources per civil day (recurring classes expand grid-scoped). */
   const byDay = useMemo(() => {
@@ -114,55 +142,57 @@ export default function CalendarScreen() {
       list.push(ev);
       map.set(key, list);
     };
+    if (!complete) return map;
     for (const cell of cells) {
       if (!cell.inMonth) continue;
-      for (const e of enrollments.data ?? []) {
-        for (const slot of e.offering.schedule ?? []) {
-          if (slot.dayOfWeek === cell.dow) {
-            push(cell.key, {
-              key: `c-${e.id}-${slot.id}-${cell.key}`,
-              kind: "class",
-              title: `${e.offering.course.code} — ${e.offering.course.name}`,
-              time: `${slot.startTime}–${slot.endTime}${slot.room ? ` · ${slot.room}` : ""}`,
-              to: `/student/courses/${e.offering.id}`,
-            });
-          }
-        }
+      for (const slot of complete.schedule) {
+        if (slot.dayOfWeek !== cell.dow) continue;
+        push(cell.key, {
+          key: `c-${slot.id}-${cell.key}`,
+          kind: "class",
+          title: `${slot.courseCode} — ${slot.courseName}`,
+          time: `${slot.startTime}–${slot.endTime}${slot.room ? ` · ${slot.room}` : ""}`,
+          to: `/student/courses/${slot.offeringId}`,
+        });
       }
     }
-    for (const a of dash.data?.agenda.assignments ?? []) {
+    for (const a of complete.assignments) {
       if (!a.dueAt) continue;
       push(civilKey(civilOf(a.dueAt)), {
         key: `a-${a.id}`,
         kind: "assignment",
         title: `واجب: ${a.title}${a.courseCode ? ` (${a.courseCode})` : ""}`,
         time: timeOf(a.dueAt),
-        to: "/student/assignments",
+        to: `/student/courses/${a.offeringId}`,
       });
     }
-    for (const e of dash.data?.agenda.exams ?? []) {
-      const at = e.openAt ?? e.closeAt;
-      if (!at) continue;
-      push(civilKey(civilOf(at)), {
-        key: `e-${e.id}`,
-        kind: "exam",
-        title: `اختبار: ${e.title}`,
-        time: timeOf(at),
-        to: "/student/online-exams",
-      });
+    for (const e of complete.exams) {
+      const edges: { at: string | null; label: string; end?: string }[] = e.openAt && e.closeAt && civilKey(civilOf(e.openAt)) === civilKey(civilOf(e.closeAt))
+        ? [{ at: e.openAt, label: "اختبار", end: e.closeAt }]
+        : [{ at: e.openAt, label: "فتح الاختبار" }, { at: e.closeAt, label: "آخر موعد للاختبار" }];
+      for (const edge of edges) {
+        if (!edge.at) continue;
+        push(civilKey(civilOf(edge.at)), {
+          key: `e-${e.id}-${edge.at}`,
+          kind: "exam",
+          title: `${edge.label}: ${e.title}`,
+          time: edge.end ? `${timeOf(edge.at)}–${timeOf(edge.end)}` : timeOf(edge.at),
+          to: "/student/online-exams",
+        });
+      }
     }
-    for (const l of dash.data?.agenda.live ?? []) {
+    for (const l of complete.live) {
       push(civilKey(civilOf(l.scheduledAt)), {
         key: `l-${l.id}`,
         kind: "live",
-        title: `بث مباشر: ${l.title}`,
+        title: `${l.status === "CANCELLED" ? "بث ملغى" : "بث مباشر"}: ${l.title}`,
         time: timeOf(l.scheduledAt),
         to: "/student/live",
       });
     }
     for (const list of map.values()) list.sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
     return map;
-  }, [cells, enrollments.data, dash.data]);
+  }, [cells, complete]);
 
   const kindsFor = (key: string): CalKind[] => {
     const events = byDay.get(key) ?? [];
@@ -177,6 +207,7 @@ export default function CalendarScreen() {
     view.y !== today.y || view.m !== today.m;
   const shiftMonth = (delta: number) => {
     haptics.selection();
+    setDaySheet(null);
     setView((v) => {
       const d = new Date(Date.UTC(v.y, v.m - 1 + delta, 1));
       return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 };
@@ -185,22 +216,19 @@ export default function CalendarScreen() {
   const goToday = () => {
     haptics.selection();
     const t = tripoliToday();
+    setDaySheet(null);
     setView({ y: t.y, m: t.m });
   };
 
   const monthEventCells = cells.filter((c) => c.inMonth && byDay.has(c.key)).length;
-  const loading = enrollments.isLoading || dash.isLoading;
 
   return (
     <>
       <PushFrame
         title="التقويم"
         kicker="كل مواعيدك في نظرة واحدة — بتوقيت ليبيا"
-        refreshing={(enrollments.isFetching || dash.isFetching) && !loading}
-        onRefresh={() => {
-          void enrollments.refetch();
-          void dash.refetch();
-        }}
+        refreshing={calendar.isRefetching}
+        onRefresh={range ? () => { void calendar.refetch(); } : undefined}
       >
       {/* Legend — the chip register: one quiet hairline chip per kind
           (web .cal-legend grammar — sunken ground, hairline frame, 0
@@ -232,43 +260,41 @@ export default function CalendarScreen() {
         ))}
       </Animated.View>
 
-      {loading ? (
+      <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
+        <IconButton label="الشهر السابق" onPress={() => shiftMonth(-1)}>
+          <ChevronRight size={20} color={p.text} />
+        </IconButton>
+        <View style={{ flex: 1, alignItems: "center" }}>
+          <T variant="h4" weight="bold">
+            {monthTitle(view.y, view.m)}
+          </T>
+        </View>
+        {awayFromToday ? (
+          <IconButton label="العودة إلى اليوم" onPress={goToday}>
+            <T variant="xs" color="accentInk">
+              اليوم
+            </T>
+          </IconButton>
+        ) : null}
+        <IconButton label="الشهر التالي" onPress={() => shiftMonth(1)}>
+          <ChevronLeft size={20} color={p.text} />
+        </IconButton>
+      </View>
+
+      {!range ? (
+        <ErrorState message="يتعذّر حساب مواعيد التقويم بتوقيت ليبيا على هذا الجهاز." />
+      ) : calendar.isPending && calendar.isPaused ? (
+        <OfflineState />
+      ) : calendar.isLoading ? (
         <SkeletonList rows={6} rowHeight={56} />
-      ) : enrollments.isError ? (
-        <ErrorState message={humanizeError(enrollments.error)} onRetry={() => enrollments.refetch()} />
-      ) : dash.isError ? (
-        <ErrorState message={humanizeError(dash.error)} onRetry={() => dash.refetch()} />
+      ) : !complete ? (
+        <ErrorState
+          message={calendar.isError ? humanizeError(calendar.error) : "تعذّر تحميل كل مواعيد التقويم."}
+          onRetry={() => calendar.refetch()}
+        />
       ) : (
         <>
-          {/* Month navigation — RTL: السابق sits on the right. The month swap
-              re-keys this block, so it re-enters through the SAME gated
-              contract builder as the legend (fadeIn() was the one ungated
-              preset in the lane — reduce-motion users got motion). */}
-          <Animated.View
-            key={`${view.y}-${view.m}`}
-            entering={entering(0)}
-            style={{ gap: sp[8] }}
-          >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
-            <IconButton label="الشهر السابق" onPress={() => shiftMonth(-1)}>
-              <ChevronRight size={20} color={p.text} />
-            </IconButton>
-            <View style={{ flex: 1, alignItems: "center" }}>
-              <T variant="h4" weight="bold">
-                {monthTitle(view.y, view.m)}
-              </T>
-            </View>
-            {awayFromToday ? (
-              <IconButton label="العودة إلى اليوم" onPress={goToday}>
-                <T variant="xs" color="accentInk">
-                  اليوم
-                </T>
-              </IconButton>
-            ) : null}
-            <IconButton label="الشهر التالي" onPress={() => shiftMonth(1)}>
-              <ChevronLeft size={20} color={p.text} />
-            </IconButton>
-          </View>
+          <Animated.View key={`${view.y}-${view.m}`} entering={entering(0)} style={{ gap: sp[8] }}>
           {/* Weekday header — Sunday-first, RTL flow (starts at the right). */}
           <View style={{ flexDirection: "row" }}>
             {AR_DAYS.map((name) => (
@@ -295,6 +321,13 @@ export default function CalendarScreen() {
                   const weekend = cell.dow === 5 || cell.dow === 6;
                   const dayInk =
                     !cell.inMonth || (weekend && !isToday) ? p.textMuted : p.text;
+                  if (!cell.inMonth) {
+                    return (
+                      <View key={cell.key} style={[styles.cell, { borderColor: p.border }]}>
+                        <T variant="sm" color="muted">{formatNumber(cell.day)}</T>
+                      </View>
+                    );
+                  }
                   return (
                     <Pressable
                       key={cell.key}

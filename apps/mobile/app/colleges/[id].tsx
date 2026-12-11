@@ -1,9 +1,9 @@
 import { View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import Building2 from "lucide-react-native/icons/building-complex";
 import { collegesApi } from "@/api/catalog";
-import type { Faculty } from "@/api/types";
+import { ApiError } from "@/api/client";
 import { useSession } from "@/auth/session";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
@@ -39,45 +39,64 @@ const STAT_LABELS: Record<string, string> = {
 export default function CollegeDetail() {
   const p = usePalette();
   const params = useLocalSearchParams<{ id: string }>();
+  const id = typeof params.id === "string" && params.id.trim() === params.id && params.id ? params.id : null;
   const scope = useInstitutionScope();
   const user = useSession((s) => s.user);
   const isGuest = !user;
 
   const q = useQuery({
-    queryKey: ["colleges", params.id, scope],
-    queryFn: () => collegesApi.detail(params.id),
-    enabled: !!params.id,
+    queryKey: ["colleges", "detail", id, scope],
+    enabled: id !== null,
+    queryFn: async () => {
+      if (id === null) throw new Error("Missing college ID");
+      const data = await collegesApi.detail(encodeURIComponent(id));
+      if (!data || data.id !== id || typeof data.name !== "string" || !data.name.trim()
+        || (data.city != null && typeof data.city !== "string") || !isDepartments(data.departments)) {
+        throw new Error("Invalid college detail response");
+      }
+      return { ...data, departments: data.departments, city: data.city?.trim() || null, nameEn: data.nameEn };
+    },
     staleTime: 60_000,
   });
 
-  if (q.isLoading) {
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/colleges");
+  };
+  const notFound = q.error instanceof ApiError && q.error.status === 404;
+  if (!id || q.isPending || q.isError) {
     return (
       <Screen scroll>
-        <StackHeader title="كلّيّة" kicker="مساحة عمل أُلارا التجريبية" />
-        <SkeletonList rows={5} />
-      </Screen>
-    );
-  }
-  if (q.isError || !q.data) {
-    return (
-      <Screen scroll>
-        <StackHeader title="كلّيّة" kicker="مساحة عمل أُلارا التجريبية" />
-        <ErrorState message={apiMessage(q.error)} onRetry={() => q.refetch()} />
+        <StackHeader title="كلّيّة" kicker="مساحة عمل أُلارا التجريبية" onBack={goBack} />
+        {!id || notFound ? (
+          <EmptyState
+            title={id ? "الكلّيّة غير متاحة" : "رابط الكلّيّة غير مكتمل"}
+            message={id ? "لم نجد الكلّيّة المطلوبة في الدليل." : "اختر كلّيّة من الدليل لعرض بياناتها."}
+            actionLabel="عرض دليل الكلّيّات"
+            onAction={() => router.replace("/colleges")}
+          />
+        ) : q.isError ? (
+          <ErrorState message={apiMessage(q.error, "تعذّر تحميل بيانات الكلّيّة.")} onRetry={() => q.refetch()} />
+        ) : q.fetchStatus === "paused" ? (
+          <EmptyState title="أنت غير متصل بالإنترنت" message="تُحمَّل بيانات الكلّيّة عند عودة الاتصال." />
+        ) : (
+          <SkeletonList rows={5} />
+        )}
       </Screen>
     );
   }
 
   const c = q.data;
-  const stats = c.stats ?? {};
+  const stats = c.stats && typeof c.stats === "object" && !Array.isArray(c.stats) ? c.stats : {};
   const statEntries = Object.entries(stats).filter(
-    ([, v]) => typeof v === "number" && (isGuest ? v > 0 : true),
+    ([, v]) => typeof v === "number" && Number.isFinite(v) && (isGuest ? v > 0 : true),
   );
-  const faculties = (c.faculties ?? []) as Faculty[];
+  const departments = c.departments;
   const programs = normalizePrograms(c.programs);
 
   return (
     <Screen scroll>
-      <StackHeader title={c.name} kicker={c.city ?? "مساحة عمل أُلارا التجريبية"} />
+      <StackHeader title={c.name} kicker={c.city ?? "مساحة عمل أُلارا التجريبية"} onBack={goBack} />
 
       {/* Identity band — the honest eyebrow (web parity). */}
       <View style={{ gap: sp[4], paddingBottom: sp[8] }}>
@@ -112,37 +131,22 @@ export default function CollegeDetail() {
         ) : null
       )}
 
-      {/* Faculties */}
-      {faculties.length > 0 ? (
-        <>
-          <T variant="h4" weight="bold">
-            الأقسام
-          </T>
-          <RowList>
-            {faculties.map((f, i) => (
-              <LedgerRow
-                key={f.id}
-                last={i === faculties.length - 1}
-                accessibilityLabel={f.name}
-              >
-                <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
-                  <T variant="body">{f.iconEmoji ?? "🏛️"}</T>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <T variant="body" weight="medium">
-                      {f.name}
-                    </T>
-                    {f.city ? (
-                      <T variant="sm" color="muted">
-                        {f.city}
-                      </T>
-                    ) : null}
-                  </View>
-                </View>
-              </LedgerRow>
-            ))}
-          </RowList>
-        </>
-      ) : null}
+      <T variant="h4" weight="bold">الأقسام</T>
+      {departments.length > 0 ? (
+        <RowList>
+          {departments.map((department, i) => (
+            <LedgerRow
+              key={department.id}
+              last={i === departments.length - 1}
+              accessibilityLabel={department.name}
+            >
+              <T variant="body" weight="medium">{department.name}</T>
+            </LedgerRow>
+          ))}
+        </RowList>
+      ) : (
+        <T variant="sm" color="muted">لا توجد أقسام مدرجة لهذه الكلّيّة.</T>
+      )}
 
       {/* Programs */}
       {programs.length > 0 ? (
@@ -176,13 +180,16 @@ export default function CollegeDetail() {
         </>
       ) : null}
 
-      {programs.length === 0 && faculties.length === 0 && statEntries.length === 0 && !isGuest ? (
-        <EmptyState
-          title="لا توجد بيانات لهذه الكلّيّة بعد"
-          message="تُحدَّث بياناتها مع بدء التسجيل وإضافة الأقسام والبرامج."
-        />
-      ) : null}
     </Screen>
+  );
+}
+
+type Department = { id: string; name: string };
+
+function isDepartments(raw: unknown): raw is Department[] {
+  return Array.isArray(raw) && raw.every((row: Department | null) =>
+    row !== null && typeof row?.id === "string" && !!row.id.trim() &&
+    typeof row.name === "string" && !!row.name.trim(),
   );
 }
 

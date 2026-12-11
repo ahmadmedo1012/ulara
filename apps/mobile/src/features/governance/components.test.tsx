@@ -142,12 +142,12 @@ describe("R334 governance kit — UserAvatar fallback contract", () => {
 });
 
 describe("r371 — audit day labels ride the one date door (Latin digits)", () => {
-  const NOW = new Date(2026, 4, 20, 12, 0, 0);
+  const NOW = new Date("2026-05-20T12:00:00+02:00");
 
   it("today / yesterday are words, older days are formatted dates", () => {
-    expect(auditDayLabel(new Date(2026, 4, 20, 9).toISOString(), NOW)).toBe("اليوم");
-    expect(auditDayLabel(new Date(2026, 4, 19, 23).toISOString(), NOW)).toBe("أمس");
-    const older = auditDayLabel(new Date(2026, 3, 2, 8).toISOString(), NOW);
+    expect(auditDayLabel("2026-05-20T09:00:00+02:00", NOW)).toBe("اليوم");
+    expect(auditDayLabel("2026-05-19T23:00:00+02:00", NOW)).toBe("أمس");
+    const older = auditDayLabel("2026-04-02T08:00:00+02:00", NOW);
     expect(older).not.toBe("اليوم");
     expect(older).not.toBe("أمس");
     // the contract: Western digits only, whatever the device locale is.
@@ -158,4 +158,12 @@ describe("r371 — audit day labels ride the one date door (Latin digits)", () =
     expect(auditDayLabel(null, NOW)).toBe("بدون تاريخ");
     expect(auditDayLabel("not-a-date", NOW)).toBe("بدون تاريخ");
   });
+});
+
+
+it("uses the Tripoli civil day, not the device offset, for governance audit headings", () => {
+  const now = new Date("2026-12-11T22:30:00Z");
+  expect(auditDayLabel("2026-12-11T22:10:00Z", now)).toBe("اليوم");
+  expect(auditDayLabel("2026-12-11T21:50:00Z", now)).toBe("أمس");
+  expect(auditDayLabel("not a date", now)).toBe("بدون تاريخ");
 });

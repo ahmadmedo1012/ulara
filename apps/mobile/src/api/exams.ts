@@ -104,7 +104,7 @@ export const examsApi = {
     post<unknown>(`/exams/attempts/${attemptId}/grade`, { answers }),
   moderationQueue: () => get<ExamTemplateRow[]>("/exams/moderation-queue"),
   questionBank: (q?: { categoryId?: string; difficulty?: string; type?: string; q?: string }) =>
-    get<{ data: ExamQuestionRow[]; meta: unknown }>("/question-bank", q),
+    get<ExamQuestionRow[]>("/question-bank", q),
   questionCategories: () => get<unknown[]>("/question-bank/categories"),
   createQuestion: (payload: { categoryId?: string; type: string; prompt: string; choices?: string[]; correctAnswer?: unknown; difficulty: string; points: number; tags?: string[] }) =>
     post<ExamQuestionRow>("/question-bank", payload),

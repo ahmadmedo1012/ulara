@@ -22,6 +22,7 @@ import Ellipsis from "lucide-react-native/icons/ellipsis";
 import Presentation from "lucide-react-native/icons/presentation";
 import Share2 from "lucide-react-native/icons/share-2";
 import Video from "lucide-react-native/icons/video";
+import { ApiError } from "@/api/client";
 import { learningApi } from "@/api/learning";
 import { socialApi } from "@/api/social";
 import type { Announcement, Lecture, Material } from "@/api/types";
@@ -32,7 +33,7 @@ import { T, MonoLabel } from "@/components/ui/text";
 import { Screen } from "@/components/ui/screen";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { DataList, makeRow } from "@/components/ui/data";
-import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
+import { EmptyState, ErrorState, OfflineState, SkeletonList } from "@/components/ui/states";
 import { ActionSheet } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { StackHeader } from "@/components/shell/AppTopBar";
@@ -76,7 +77,7 @@ function CourseTabs({ tab, onChange }: { tab: CourseTab; onChange: (t: CourseTab
             key={key}
             accessibilityRole="tab"
             accessibilityLabel={label}
-            accessibilityState={{ selected: active }}
+            aria-selected={active}
             onPress={() => {
               if (tab !== key) {
                 haptics.selection();
@@ -302,7 +303,12 @@ const AnnouncementRow = makeRow<ScopedAnnouncement, { index: number }>(({ item, 
 /* ══ the screen ═══════════════════════════════════════════════════════ */
 
 export default function CourseDetailScreen() {
-  const { offeringId } = useLocalSearchParams<{ offeringId: string }>();
+  const params = useLocalSearchParams<{ offeringId?: string | string[] }>();
+  const offeringId = typeof params.offeringId === "string" ? params.offeringId.trim() : "";
+  const leaveCourse = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/student/courses");
+  };
   const scope = useInstitutionScope();
   const p = usePalette();
 
@@ -359,21 +365,43 @@ export default function CourseDetailScreen() {
     }
   };
 
-  /* ── first-load tri-state for the whole screen ── */
+  if (!offeringId || (full.isSuccess && !full.data?.course) ||
+    (full.error instanceof ApiError && full.error.status === 404)) {
+    return (
+      <Screen scroll>
+        <StackHeader title="تفاصيل المقرّر" onBack={leaveCourse} />
+        <EmptyState
+          title={offeringId ? "المقرّر غير متاح" : "الرابط غير مكتمل"}
+          message="افتح المقرّر من قائمة مقرراتك."
+          actionLabel="عرض المقرّرات"
+          onAction={() => router.replace("/student/courses")}
+        />
+      </Screen>
+    );
+  }
+  if (full.isPending && full.isPaused) {
+    return (
+      <Screen scroll>
+        <StackHeader title="تفاصيل المقرّر" onBack={leaveCourse} />
+        <OfflineState />
+      </Screen>
+    );
+  }
+  /* First load; a refresh failure must not replace usable cached content. */
   if (full.isLoading) {
     return (
       <Screen scroll={false} padded={false}>
-        <StackHeader title="تفاصيل المقرّر" />
+        <StackHeader title="تفاصيل المقرّر" onBack={leaveCourse} />
         <View style={{ paddingHorizontal: sp[20], paddingTop: sp[8] }}>
           <SkeletonList rows={6} rowHeight={72} />
         </View>
       </Screen>
     );
   }
-  if (full.isError || !full.data) {
+  if (!full.data) {
     return (
       <Screen scroll={false} padded={false}>
-        <StackHeader title="تفاصيل المقرّر" onBack={() => router.back()} />
+        <StackHeader title="تفاصيل المقرّر" onBack={leaveCourse} />
         <View style={{ paddingHorizontal: sp[20], paddingTop: sp[8] }}>
           <ErrorState message={humanizeError(full.error)} onRetry={() => full.refetch()} />
         </View>
@@ -385,6 +413,7 @@ export default function CourseDetailScreen() {
     <Screen scroll={false} padded={false}>
       <StackHeader
         title={course?.name ?? "تفاصيل المقرّر"}
+        onBack={leaveCourse}
         kicker={course?.code}
         right={
           <Pressable
@@ -516,13 +545,15 @@ export default function CourseDetailScreen() {
             onRetry={() => announcements.refetch()}
             refetch={() => announcements.refetch()}
             isRefetching={announcements.isRefetching}
-            emptySlot={
+            emptySlot={announcements.isPending && announcements.isPaused ? (
+              <OfflineState />
+            ) : (
               <EmptyState
                 room="building"
                 title="لا توجد إعلانات"
                 message="ستظهر إعلانات هذا المقرّر هنا فور نشرها."
               />
-            }
+            )}
             contentPadding={{ horizontal: 20, bottom: 24 }}
           />
         )}

@@ -44,6 +44,13 @@ export default function TrainingLesson() {
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const [quizAnswer, setQuizAnswer] = useState("");
+  const trackHref = params.slug
+    ? ({ pathname: "/training/[slug]", params: { slug: params.slug } } as const)
+    : "/training";
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace(trackHref);
+  };
 
   const q = useQuery({
     queryKey: ["training", "track", params.slug, scope],
@@ -65,7 +72,7 @@ export default function TrainingLesson() {
         haptics.notify("success");
         toast.success("تمّ احتساب الدرس.", "درس مكتمل");
       }
-      router.back();
+      router.dismissTo(trackHref);
     },
     onError: (e) =>
       toast.error(apiMessage(e, "تعذّر احتساب الدرس — تحقّق من اتصالك وحاول مرة أخرى.")),
@@ -75,7 +82,7 @@ export default function TrainingLesson() {
     // R327 A4: broken deep link → honest state, never a white screen.
     return (
       <Screen scroll>
-        <StackHeader title="درس" kicker="التطوير الذاتي" />
+        <StackHeader onBack={goBack} title="درس" kicker="التطوير الذاتي" />
         <EmptyState
           title="الرابط غير مكتمل"
           message="لا يوجد درس في هذا الرابط — افتح المسار من قائمة التطوير الذاتي."
@@ -88,7 +95,7 @@ export default function TrainingLesson() {
   if (q.isLoading) {
     return (
       <Screen scroll>
-        <StackHeader title="درس" kicker="التطوير الذاتي" />
+        <StackHeader onBack={goBack} title="درس" kicker="التطوير الذاتي" />
         <SkeletonList rows={5} />
       </Screen>
     );
@@ -96,7 +103,7 @@ export default function TrainingLesson() {
   if (q.isError) {
     return (
       <Screen scroll>
-        <StackHeader title="درس" kicker="التطوير الذاتي" />
+        <StackHeader onBack={goBack} title="درس" kicker="التطوير الذاتي" />
         {isUnauthError(q.error) ? (
           <SignInPrompt message="دروس التطوير الذاتي تحتاج حسابًا — سجّل الدخول لقراءتها واحتساب تقدّمك." />
         ) : (
@@ -109,7 +116,7 @@ export default function TrainingLesson() {
     // Success-but-null — honest emptiness, never a white screen (R327 A4).
     return (
       <Screen scroll>
-        <StackHeader title="درس" kicker="التطوير الذاتي" />
+        <StackHeader onBack={goBack} title="درس" kicker="التطوير الذاتي" />
         <EmptyState
           title="لا توجد بيانات لهذا المسار"
           message="ربما أُزيل المسار أو أن الرابط قديم."
@@ -127,7 +134,7 @@ export default function TrainingLesson() {
   if (!lesson) {
     return (
       <Screen scroll>
-        <StackHeader title="درس" kicker={track.title} />
+        <StackHeader onBack={goBack} title="درس" kicker={track.title} />
         <EmptyState
           title="الدرس غير موجود"
           message="ربما تم حذفه أو أن الرابط غير صحيح."
@@ -152,7 +159,7 @@ export default function TrainingLesson() {
 
   return (
     <Screen scroll>
-      <StackHeader title={lesson.title} kicker={track.title} />
+      <StackHeader onBack={goBack} title={lesson.title} kicker={track.title} />
 
       {/* Lesson kicker: order · minutes */}
       <View style={{ gap: sp[4], paddingBottom: sp[8] }}>

@@ -5,7 +5,7 @@
  * properties; native swaps them at render time).
  */
 import React, { memo, useMemo, useState } from 'react';
-import { LayoutChangeEvent, Text, View } from 'react-native';
+import { LayoutChangeEvent, Platform, Text, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Line, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { fonts } from '@/design/fonts';
 import type { ArtBuilder, ArtDoc, ArtNode, ArtPlateProps } from './shared/grammar';
@@ -77,6 +77,8 @@ function renderNode(n: ArtNode, i: React.Key, pal: Pal): React.JSX.Element {
     p[CAMEL[k] ?? k] = color(v, pal);
   }
   if (n.t === 'text') {
+    // On web a Latin label's start anchor must not inherit the app's RTL direction.
+    if (Platform.OS === 'web' && !ARABIC.test(n.s ?? '')) p.style = { direction: 'ltr' };
     return (
       <SvgText key={i} {...(p as object)}>
         {n.s}

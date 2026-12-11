@@ -4,6 +4,7 @@ import { RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { humanizeError } from "@/lib/errors";
 import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { T } from "@/components/ui/text";
 import { Badge } from "@/components/ui/surfaces";
@@ -44,7 +45,12 @@ export default function QualityAlerts() {
 
   return (
     <View style={{ flex: 1, backgroundColor: p.bg, paddingTop: insets.top }}>
-      <StackHeader title="تنبيهات الجودة" kicker="قطاع ضمان الجودة" />
+      <StackHeader title="تنبيهات الجودة" kicker="قطاع ضمان الجودة"
+        onBack={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace("/quality/dashboard");
+        }}
+      />
       <View style={{ paddingHorizontal: sp[20], paddingVertical: sp[12] }}>
         <Segmented
           options={[
