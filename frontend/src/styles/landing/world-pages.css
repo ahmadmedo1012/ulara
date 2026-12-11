@@ -193,6 +193,7 @@
   box-shadow: var(--w-shadow-3);
 }
 .w369 .w369-mobile-link { color: var(--w-ink); }
+.w369 .w369-mobile-link[aria-current='page'] { background: var(--w-amber-soft); }
 
 /* ── form seats on public pages (help/contact) ─────────────────── */
 .w369 input,
