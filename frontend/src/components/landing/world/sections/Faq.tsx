@@ -80,6 +80,8 @@ export default function Faq() {
                 id={`w2-faq-a-${i}`}
                 role="region"
                 aria-labelledby={`w2-faq-q-${i}`}
+                aria-hidden={!isOpen || undefined}
+                {...(isOpen ? {} : { inert: '' })}
               >
                 <div className="w2-faq-a-inner">
                   <p>{item.a}</p>
