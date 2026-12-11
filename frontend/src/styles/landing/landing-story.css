@@ -52,7 +52,7 @@
   position: absolute;
   inset-block-start: 12px;
   inset-inline-start: 14px;
-  z-index: 1;
+  z-index: var(--r4-z-skin);
   padding: 2px var(--w-s2);
   border-radius: var(--w-r-pill);
   background: var(--w2-ground-2, var(--w-amber-soft));

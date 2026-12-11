@@ -32,7 +32,8 @@
     border: 1px solid var(--w369-line, var(--rule));
     border-radius: var(--r-xl, 16px);
     box-shadow: var(--shadow-card);
-    z-index: 40;
+    --r405-toc-z: 40;
+    z-index: var(--r405-toc-z);
     max-block-size: calc(100vh - 160px);
     overflow-y: auto;
   }
@@ -206,7 +207,7 @@
 
 /* ── print: the rail and the pills are screen furniture ───────────── */
 @media print {
-  .r405-toc { display: none !important; }
+  .r405-toc { display: none; } /* same specificity as the ≥1280px block rule and later in source — it wins in print without !important */
 }
 
 /* ═══ r405 · W1 additions — density the pages were missing ══════════ */

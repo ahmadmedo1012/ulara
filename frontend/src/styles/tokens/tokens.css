@@ -1341,6 +1341,7 @@
       --danger-ink:  #8A1B15;   /* 7.12:1 on paper — the AAA text tier */
       --info-ink:    var(--c-sky-deep);
       --gold-ink:    #7A5600;
+      --amber-ink-aa: #965A07; /* measured AA deep amber, 5.8:1 on #FFFDF8 (r405 pf-row title) — the one sanctioned seat for that literal */
       --danger-fg:   var(--w-surface);
     }
   }
