@@ -26,10 +26,14 @@ import {
 
 type AdminRow = NonNullable<InstitutionRow["admins"]>[number];
 
+const REGISTRAR_MEMBERSHIP_TITLE = "عضوية المسجل العام";
+const REGISTRAR_MEMBERSHIP_SCOPE =
+  "حفظ العضوية لا يغيّر دور الحساب على المنصّة ولا يضمن الوصول إلى أدوات المسجل.";
+
 /**
  * Pushed: /owner/institutions/:slug — «سياق المؤسسة» (web
  * OwnerInstitutionDetailPage parity, owner-scoped subset): identity facts
- * with a rename sheet (PATCH), the «تجهيز مسجل عام» flow, and the admin
+ * with a rename sheet (PATCH), the registrar membership flow, and the admin
  * memberships board (revoke/restore behind confirms). The row is resolved
  * from the owner listing by slug — the console's own source of truth.
  */
@@ -108,11 +112,9 @@ function InstitutionConsole({ inst }: { inst: InstitutionRow }) {
   });
 
   const provision = useMutation({
-    // Backend contract: mode='existing' attaches a KNOWN email to this
-    // institution as its «مسجل عام» (upsert: revoked memberships are
-    // reactivated and upgraded). The mobile API surface carries the
-    // three owner fields; the mode rides the same body, and EMPTY names
-    // are omitted (the DTO requires min(1) on present names).
+    // Existing mode upserts an active registrar membership for a known
+    // account in this institution. It does not change the platform role.
+    // Omit empty names because the DTO validates them when present.
     mutationFn: (payload: { email: string; firstName?: string; lastName?: string }) =>
       ownerApi.provisionAdmin(
         inst.id,
@@ -126,11 +128,11 @@ function InstitutionConsole({ inst }: { inst: InstitutionRow }) {
     onSuccess: (_d, payload) => {
       invalidate();
       toast.success(
-        `تمّ ربط «${payload.email}» بدور إدارة المؤسسة في «${inst.name}».`,
-        "تمّ التعيين",
+        `الحساب: ${payload.email}، المؤسسة: «${inst.name}». ${REGISTRAR_MEMBERSHIP_SCOPE}`,
+        "تم حفظ عضوية المسجل العام",
       );
     },
-    onError: (e) => toast.error(humanizeError(e), "تعذّر تعيين عضو الإدارة"),
+    onError: (e) => toast.error(humanizeError(e), "تعذّر حفظ عضوية المسجل العام"),
   });
 
   const revoke = useMutation({
@@ -203,14 +205,14 @@ function InstitutionConsole({ inst }: { inst: InstitutionRow }) {
           </RowList>
         </View>
 
-        {/* [02] تجهيز مسجل عام */}
+        {/* [02] Registrar membership */}
         <View>
           <SectionBar
             index={2}
-            title="تجهيز مسجل عام"
+            title={REGISTRAR_MEMBERSHIP_TITLE}
             action={
               <Button
-                label="تجهيز"
+                label="فتح النموذج"
                 kind="ghost"
                 small
                 icon={<UserPlus size={14} color={p.text} />}
@@ -219,7 +221,7 @@ function InstitutionConsole({ inst }: { inst: InstitutionRow }) {
             }
           />
           <T variant="body" color="muted">
-            يُمنح دور إدارة المؤسسة داخل هذه المؤسسة فقط — يُربط حساب قائم عبر بريده الإلكتروني.
+            احفظ عضوية المسجل العام لحساب قائم في هذه المؤسسة عبر بريده الإلكتروني.
           </T>
         </View>
 
@@ -423,11 +425,13 @@ function ProvisionSheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="تجهيز مسجل عام">
+    <Sheet open={open} onClose={onClose} title={REGISTRAR_MEMBERSHIP_TITLE}>
       <View style={{ gap: 12 }}>
         <T variant="sm" color="muted">
-          يُربط الحساب القائم (بالبريد) بدور المسجل العام داخل هذه المؤسسة فقط — إنشاء حساب جديد بكلمة
-          مرور يُدار من لوحة الويب.
+          {REGISTRAR_MEMBERSHIP_SCOPE}
+        </T>
+        <T variant="sm" color="muted">
+          لإنشاء حساب جديد بكلمة مرور، استخدم لوحة الويب.
         </T>
         <Field
           label="البريد الإلكتروني"
@@ -442,7 +446,7 @@ function ProvisionSheet({
         <Field label="الاسم الأول" value={firstName} onChangeText={setFirstName} />
         <Field label="اللقب" value={lastName} onChangeText={setLastName} />
         <Button
-          label={provision.isPending ? "جارٍ التعيين…" : "تعيين المسجل العام"}
+          label={provision.isPending ? "جارٍ الحفظ…" : "حفظ العضوية"}
           kind="primary"
           disabled={!canSubmit}
           onPress={() => {
