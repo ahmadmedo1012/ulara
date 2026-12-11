@@ -2,20 +2,23 @@
  * r388 — request correlation + access-log middleware pins.
  *
  * The REAL app boots on an ephemeral port (the ping.test.ts pattern) with
- * prisma mocked — no database. Five contracts:
+ * prisma mocked, no database. Contracts:
  *
  *   (a) every response carries a generated X-Request-Id (UUID shape);
  *   (b) a safe inbound X-Request-Id is echoed verbatim (trace continuity);
  *   (c) an unsafe/oversized inbound id is REPLACED, never reflected;
  *   (d) API responses carry Cache-Control: no-store (user-scoped data);
  *   (e) the finish log line carries the correlation id, path WITHOUT the
- *       query string, status and duration — and no client IP/query.
+ *       query string, status and duration, and no client IP/query;
+ *   (f) invite validation logs a route label, not a code.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { AddressInfo } from 'node:net';
 
+const { findInvite } = vi.hoisted(() => ({ findInvite: vi.fn() }));
+
 vi.mock('../../src/db.js', () => ({
-  prisma: { $queryRaw: vi.fn() },
+  prisma: { $queryRaw: vi.fn(), inviteCode: { findUnique: findInvite } },
   withRetry: vi.fn(),
 }));
 
@@ -59,6 +62,14 @@ describe('requestContext — pure helpers', () => {
     expect(sanitizeLogPath('/api/evil\u0000\u001b')).toBe('/api/evil');
     expect(sanitizeLogPath('')).toBe('/');
     expect(sanitizeLogPath(`/${'a'.repeat(500)}`)).toHaveLength(200);
+  });
+
+  it('labels invite validation without decoding or truncating the path parameter first', () => {
+    expect(sanitizeLogPath('/API/V1/Invites/%54ESTDATA/Validate/')).toBe('/api/v1/invites/:code/validate');
+    expect(sanitizeLogPath(`/api/v1/invites/${'a'.repeat(500)}/validate`)).toBe('/api/v1/invites/:code/validate');
+    expect(sanitizeLogPath('/api/v1/invites')).toBe('/api/v1/invites');
+    expect(sanitizeLogPath('/api/v1/invites/redeem')).toBe('/api/v1/invites/redeem');
+    expect(sanitizeLogPath('/api/v1/invites/fixture-row-id')).toBe('/api/v1/invites/fixture-row-id');
   });
 });
 
@@ -137,5 +148,40 @@ describe('requestContext — the running app', () => {
     // The query string (and any secret inside it) never reaches the log.
     const logged = JSON.stringify(vi.mocked(logger.warn).mock.calls);
     expect(logged).not.toContain('should-not-be-logged');
+  });
+
+  it.each([200, 400])('(f) logs the invite route label for status %s', async (status) => {
+    const fixtureCode = 'TESTDATA';
+    const requestId = `invite-log-fixture-${status}`;
+    findInvite.mockResolvedValueOnce(status === 200 ? {
+      id: 'fixture-invite', role: 'STUDENT', offeringId: null, departmentId: null,
+      facultyId: null, expiresAt: new Date(Date.now() + 60_000), maxUses: 1, usedCount: 0,
+    } : null);
+
+    const response = await fetch(`${baseUrl}/api/v1/invites/${fixtureCode}/validate?role=STUDENT`, {
+      headers: { 'x-request-id': requestId },
+    });
+    expect(response.status).toBe(status);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('x-request-id')).toBe(requestId);
+    if (status === 200) {
+      expect(await response.json()).toEqual({ data: { valid: true, role: 'STUDENT', scopeLabel: null } });
+    }
+
+    const log = status === 200 ? logger.info : logger.warn;
+    await vi.waitFor(() => {
+      expect(log).toHaveBeenCalledWith(expect.objectContaining({
+        requestId,
+        method: 'GET',
+        path: '/api/v1/invites/:code/validate',
+        status,
+        durationMs: expect.any(Number),
+      }), 'http_request');
+    });
+    const calls = vi.mocked(log).mock.calls.filter(([entry]) =>
+      (entry as { requestId?: string } | undefined)?.requestId === requestId,
+    );
+    expect(calls).toHaveLength(1);
+    expect(JSON.stringify(calls)).not.toContain(fixtureCode);
   });
 });
