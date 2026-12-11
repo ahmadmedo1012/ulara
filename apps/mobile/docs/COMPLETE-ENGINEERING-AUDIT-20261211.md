@@ -23,7 +23,33 @@ The coordinator starts at audit commit `a348816dc13f2ca485386ff7d8093259ff087746
 - **Cross-lane integration:** D's crash fallback adopts a standard typography token. E must remove the two obsolete ErrorBoundary exception entries (sub-12 and size 15) from the design-law allowlist in the same verified integration. Preserve the scanner, stale-exception assertion and floor. Test the combined tree before either lands on the coordinator.
 - **Generator note:** the root RnArt generator/template and mobile output diverge. Preserve the existing rendered RTL fix. Root regeneration or template policy is outside the mobile assignment and requires separate coordination.
 
-## Baseline verification
+## Route and feature matrix
+
+The [per-file inventory](MOBILE-ENGINEERING-FILE-INVENTORY-20261211.md) records exact paths, lane, source or runtime status, dependencies, defects/fixes, verification and remaining gaps. The route row is broader than its test examples. Each role has 10 tab spot-checks across compact and expanded Expo Web.
+
+| Route family | Features and relevant seats | Representative evidence | Remaining verification |
+| --- | --- | --- | --- |
+| Public, entry, institution picker and protected entry | Welcome, sign-in, recover, registration, search and institution choice | Route render and auth-boundary fixtures; Help recovery copy inspected in Expo Web | Real login, OAuth, cold authenticated handoff, scope selection, device launch and guest college null-state recovery |
+| Student | Courses and lessons, assignments, schedule, Calendar, research, grades, training | Two tab layouts, cold-linked course fallback, Calendar month-edge fixtures, assignment retry, exam failure return, scoped wire checks | Device back gestures, all detail URLs, live upload/reconnect and longitudinal completion |
+| Teacher | Schedule, grading, exams and question bank, materials, research review, alerts | Two tab layouts, Tripoli overnight scheduling, question bank response fixture, grade parsing unit checks | Real grading persistence, institution flow, file provider/viewer behavior and native keyboards |
+| Administrator | Faculties, users, registration, controls and alerts | Two tab layouts, status/empty render and paging metadata coverage | Live admin mutation outcomes, cross-role handoffs and device accessibility |
+| Quality | Courses, reporting, feedback and notifications | Two tab layouts, embedded notification action inspected and controlled mutation/refetch verified | Device gestures, production reports and full governance journey |
+| Owner | Users, system and operational views | Two tab layouts, controlled fallback and paging-metadata cases | Live owner actions and administrative operations |
+| Shared features | Messaging, AI, files, progress graphics, help, offline UI and telemetry | Scoped renderer, transport and source checks; progress/error and reduced-motion fixtures | Actual screen reader, push delivery, native audio/file providers and real offline queues |
+
+## Exact local integration references
+
+The local review merge `3f08c6df3d8b900fe79a5cf3e16236ebdfddf91f` preserves all five lane commits listed below as parents. Paired patches are included in that same review merge; the test-only Boot proposal is excluded from its recorded tree. None is integrated to the remote coordinator or to main.
+
+| Lane | Exact parent in local review merge |
+| --- | --- |
+| A | `29ef91682a9371e1e8bef9287fdceca29c7493ce` |
+| B | `8499bb5e6841e885f3b0eb5be0061e4026d17c56` |
+| C | `b7cb1d1b1b5fd931a568dd8506c42d6e1be60430` |
+| D | `17fda5e1a0a02d7c93b7985a97c799cd51e4dfab` |
+| E | `f5d2c4019b56c3867c5d5e03bdf4fc3e19eca1c1` |
+
+## Original baseline verification at `a348816d`
 
 | Check | Evidence |
 | --- | --- |
@@ -32,7 +58,7 @@ The coordinator starts at audit commit `a348816dc13f2ca485386ff7d8093259ff087746
 | Expo lint | 0 errors, 83 warnings on the established baseline invocation |
 | Tokens, icons, dark splash | Passed; generated assets unchanged |
 | Full Jest / fast lane | First local attempt timed out after setup checks, while Jest was running; not a pass |
-| Android/iOS exports and bundle budget | Pending; export is not an installed build |
+| Android/iOS exports and bundle budget | Not established in the original baseline run. See later combined receipts below. |
 | iOS simulator, Android emulator, physical devices | No verification on this candidate yet |
 
 ## Published work and combined verification checkpoint
@@ -54,7 +80,7 @@ The disposable A/B/C/D/E combination and paired Training, question bank and Stud
 These checks used disposable evaluation tree `ee89b41ab34c2f401d9770239e56b9f1cf10e6c6`, built from local combined commit `879ab0af` and one test-only boot teardown proposal. That proposal is not integrated; it leaves production boot and the test assertions unchanged.
 
 - Exact-tree source gates: TypeScript passed; Expo lint reported 0 errors and 80 warnings; static API contract matched 241 consumed methods and paths against 390 registered routes with 0 unmatched; script fixtures passed 5/5; token, icon and splash checks passed; OpenAPI type regeneration was byte-identical. The source-only wrapper reached Jest and was cut off, so it did not return a clean full exit.
-- All six deterministic Jest shards exited 0 with 106/106 distinct suites and 2,380/2,380 tests. The first cold monolithic run timed out before a summary. Shard 4 emitted a one-second open-handle warning before exiting 0. This is complete sharded evidence for that evaluation tree, not a successful monolithic run or full fast lane.
+- All six deterministic Jest shards exited 0 with 106/106 distinct suites and 2,380/2,380 tests. The first cold monolithic run timed out before a summary. Shards 4 and 6 emitted a one-second open-handle warning before exiting 0. A later monolithic tests-only wrapper also exited 0 with 106 suites and 2,380 tests and no shutdown warning. It correctly reported PARTIAL PASS because it skipped source checks and exports. Neither result is a complete fast lane or a result for an integrated boot change.
 - The export-only fast lane exited 0 and reported **PARTIAL PASS**. Android: 7,953,007 bytes. iOS: 7,945,214 bytes. One Hermes chunk per platform, each below the 8 MiB budget. These are Expo exports, not native APK/IPA builds or app runs. This export result does not verify artifact hygiene.
 - Final platform checks and full release verification are outstanding. No APK/IPA was built or installed by the coordinator. A release-sensitive issue is tracked in the private handoff; no related specifics belong in public PR notes.
 
