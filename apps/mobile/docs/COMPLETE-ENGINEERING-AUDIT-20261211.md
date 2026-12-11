@@ -35,6 +35,22 @@ The coordinator starts at audit commit `a348816dc13f2ca485386ff7d8093259ff087746
 | Android/iOS exports and bundle budget | Pending; export is not an installed build |
 | iOS simulator, Android emulator, physical devices | No verification on this candidate yet |
 
+## Published work and combined verification checkpoint
+
+Lane tips and selected evidence. Lane publication is not integration into the coordinator. No PR has been opened or merged.
+
+| Lane | Tip / candidate | Evidence and limits |
+| --- | --- | --- |
+| A | `29ef9168` | Controlled web checks for direct detail recovery and in-app Back, Tripoli calendar/schedule, exam failure and assignment-feed states. Its 147-row checkpoint contains 134 routes and 13 layouts: 12 source-traced with targeted verification, 23 source-traced with flow proof pending, 112 machine-inventoried without manual sign-off. |
+| B | `8499bb5e` | 65 paths matched the lane tree. 229 tests passed in 22 scoped suites; 883/1501 source lines instrumented and covered (58.82%), excluding test/generated declarations. Network and file behavior was tested with controlled transports, not production credentials or device storage. |
+| C | `f0a4c9ad` published; `b7cb1d1b` local candidate | Candidate ledger matches 48 tracked paths. 161 tests passed in 21 feature suites; 897/1655 scoped lines covered, 757/1617 branches, 252/549 functions. Expo Web confirmed the changed notification action and neutral recovery copy in controlled views. Native and live service behavior remains unverified. |
+| D | `17fda5e1` (includes `0c20b455`) | 161 scoped paths matched. 44 generated art wrappers rendered in both themes, 36 colocated test files, 70 other source reviews, 8 image checks and 3 WAV metadata checks. Nine source files had zero measured instrumentation. Expo Web confirmed the crash/retry and progress states and a reduced-motion plan and press case. No hardware, screen-reader or launcher proof. |
+| E | `3f23e201` (includes `78540706`) | Scoped script fixtures 5/5 and route render net 134/134. Authenticated net 268/268 in isolation. The full Jest run was not observed exiting successfully; do not count it as green. 21 of 333 tracked runtime TypeScript candidates lacked instrumentation; default reported entries include helpers. |
+
+The disposable A/B/C/D/E combination and paired Training and question bank changes passed TypeScript and focused tests. An earlier combination without the updated scanner missed calls routed through paging helpers. With the corrected scanner, B preserves exactly the same 240 method/path identities and 0 are unmatched against 390 backend routes. This remains a static comparison, not runtime or complete generated-route coverage. Paired dependencies (including the A route and E regression changes, D and E's two obsolete allowlist entries, and A/B contract shapes) must land together. Main and the inherited audit branch were left unchanged.
+
+The Android Expo export through A3 and the Training pair measured 7,957,573 bytes (7.59 MiB), below the 8 MiB ceiling; it excluded later work and is not a release candidate. No successful iOS export was confirmed at this checkpoint. No APK/IPA was built or installed by the coordinator. Final-platform checks, full tests, full path review and release hygiene evidence remain outstanding. Proof of any release-sensitive corrective work is kept in the private handoff, not in public PR notes.
+
 ## Coordinator feedback review
 
 | Path | Review and dependencies | Defect or change | Tests and uncovered behavior |
