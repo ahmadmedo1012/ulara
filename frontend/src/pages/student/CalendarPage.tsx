@@ -628,6 +628,10 @@ export default function StudentCalendarPage() {
             ))}
           </div>
         ) : (
+          /* The month view carries the SAME tabpanel seat as week/agenda
+             so every mode tab's aria-controls resolves to a mounted panel
+             (axe aria-valid-attr-value on #cal-mode-month). */
+          <div id="cal-mode-panel" role="tabpanel" aria-label={monthTitleAr(view.year, view.month)}>
           <>
         {/* the reference micro-label: the legend is a metadata block — classify
             it (the chips below carry the kinds; tone on the dot only). */}
@@ -760,6 +764,7 @@ export default function StudentCalendarPage() {
           )}
         </div>
           </>
+          </div>
         )}
       </SheetSection>
     </PageFrame>
