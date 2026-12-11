@@ -49,7 +49,13 @@ Lane tips and selected evidence. Lane publication is not integration into the co
 
 The disposable A/B/C/D/E combination and paired Training, question bank and Student Calendar changes passed TypeScript and focused tests. An earlier combination without the updated scanner missed calls routed through paging helpers. With the corrected scanner, B preserves exactly the same 240 method/path identities and 0 are unmatched against 390 backend routes. The Calendar pair uses one additional registered endpoint: 241 consumed and 0 unmatched after both sides applied. This remains a static comparison, not runtime or complete generated-route coverage. Paired dependencies (including the A route and E regression changes, D and E's two obsolete allowlist entries, and A/B contract shapes) must land together. Main and the inherited audit branch were left unchanged.
 
-The Android Expo export through A3 and the Training pair measured 7,957,573 bytes (7.59 MiB), below the 8 MiB ceiling; it excluded later work and is not a release candidate. No successful iOS export was confirmed at this checkpoint. No APK/IPA was built or installed by the coordinator. Final-platform checks, full tests, full path review and release hygiene evidence remain outstanding. Proof of any release-sensitive corrective work is kept in the private handoff, not in public PR notes.
+### Combined verification receipts
+
+These checks used disposable evaluation tree `ee89b41ab34c2f401d9770239e56b9f1cf10e6c6`, built from local combined commit `879ab0af` and one test-only boot teardown proposal. That proposal is not integrated; it leaves production boot and the test assertions unchanged.
+
+- All six deterministic Jest shards exited 0 with 106/106 distinct suites and 2,380/2,380 tests. The first cold monolithic run timed out before a summary. Shard 4 emitted a one-second open-handle warning before exiting 0. This is complete sharded evidence for that evaluation tree, not a successful monolithic run or full fast lane.
+- The export-only fast lane exited 0 and reported **PARTIAL PASS**. Android: 7,953,007 bytes. iOS: 7,945,214 bytes. One Hermes chunk per platform, each below the 8 MiB budget. These are Expo exports, not native APK/IPA builds or app runs. This export result does not verify artifact hygiene.
+- Final platform checks and full release verification are outstanding. No APK/IPA was built or installed by the coordinator. A release-sensitive issue is tracked in the private handoff; no related specifics belong in public PR notes.
 
 ## Coordinator feedback review
 
