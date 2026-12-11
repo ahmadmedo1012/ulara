@@ -4,6 +4,7 @@ import { humanizeError } from "@/lib/errors";
 import { useMutation, useQuery, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import HardDrive from "lucide-react-native/icons/hard-drive";
 import Settings from "lucide-react-native/icons/settings";
+import { router } from "expo-router";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { Screen, SectionBar } from "@/components/ui";
 import { T, MonoLabel } from "@/components/ui/text";
@@ -117,7 +118,12 @@ export default function OwnerSystem() {
 
   return (
     <Screen scroll>
-      <StackHeader title="النظام والتشغيل" kicker="لوحة المالك" />
+      <StackHeader title="النظام والتشغيل" kicker="لوحة المالك"
+        onBack={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace("/owner/dashboard");
+        }}
+      />
       <View style={{ gap: 16, paddingTop: 16 }}>
 
         {/* [01] حالة الخدمة */}

@@ -7,12 +7,16 @@ import { NotificationsScreen } from "@/features/notifications/NotificationsScree
  * + the bottom home-indicator inset (the teacher pattern — teacher/alerts).
  */
 export default function Alerts() {
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/admin/dashboard");
+  };
   return (
     <NotificationsScreen
       title="الإشعارات"
       kicker="بريدك"
       stacked
-      onBack={() => router.back()}
+      onBack={goBack}
     />
   );
 }
