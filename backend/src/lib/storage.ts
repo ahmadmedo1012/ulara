@@ -102,6 +102,33 @@ export function buildStorageKey(namespace: StorageNamespace, filename: string): 
 }
 
 /**
+ * The content-type a body PUT declares for its key (r166d extended,
+ * qwen4 platform audit 2026-12). The r166d premise — "the only put()
+ * producers are the two PDF upload routes" — went stale when the
+ * transcript sidecar (lectures/<id>.vtt, curriculum.routes PUT + the STT
+ * job) started writing TEXT through the same driver: a hardcoded
+ * application/pdf would store VTT captions as PDF, mislabeled on every
+ * S3-compatible store (and the serving route already answers .vtt as
+ * text/vtt, so the two layers disagreed).
+ *
+ * Key-driven truth: a `.pdf` key is application/pdf; a `.vtt` key is
+ * text/vtt; a known video extension is its container mime; anything
+ * else falls back to application/octet-stream (the store's own default —
+ * honest, never a wrong guess). Pure function, pinned by
+ * storage-sigv4.test.ts alongside the signing vector.
+ */
+export function contentTypeForStorageKey(key: string): string {
+  const filename = key.includes('/') ? key.slice(key.indexOf('/') + 1) : key;
+  const lower = filename.toLowerCase();
+  if (lower.endsWith('.pdf')) return 'application/pdf';
+  if (lower.endsWith('.vtt')) return 'text/vtt';
+  if (lower.endsWith('.mp4') || lower.endsWith('.m4v')) return 'video/mp4';
+  if (lower.endsWith('.webm')) return 'video/webm';
+  if (lower.endsWith('.ogg') || lower.endsWith('.ogv')) return 'video/ogg';
+  return 'application/octet-stream';
+}
+
+/**
  * Key shape gate: exactly `<papers|materials>/<filename>.pdf`, flat (no
  * nested segments), no traversal (`..`), no backslash, no absolute key.
  * This is the driver-side belt — routes gate the filename earlier, and
@@ -372,14 +399,16 @@ export class S3Driver implements StorageDriver {
       'x-amz-date': amzDate,
     };
     if (opts.body) {
-      // r166d: declare the body's type. The ONLY put() producers are the
-      // two PDF upload routes (files.routes papers + offerings.routes
-      // materials — both express.raw('application/pdf')), so a body always
-      // IS a PDF; without this header objects land as the store's default
-      // application/octet-stream. Signed like every other header (the
-      // canonical request picks it up through the sorted header set — the
-      // fixed vector in storage-sigv4.test.ts was recomputed for it).
-      headers['content-type'] = 'application/pdf';
+      // r166d: declare the body's type — KEY-DRIVEN (qwen4 audit fix):
+      // the put() producers are now four (papers/materials/governance
+      // PDFs + the lectures transcript sidecar), so the type comes from
+      // the key's extension, not a hardcoded PDF. Without it objects land
+      // as the store's default application/octet-stream; with a wrong
+      // type the store mislabels the bytes. Signed like every other
+      // header (the canonical request picks it up through the sorted
+      // header set — the fixed vector in storage-sigv4.test.ts pins the
+      // PDF case, which is unchanged for .pdf keys).
+      headers['content-type'] = contentTypeForStorageKey(key);
     }
     if (opts.range) headers.range = `bytes=${opts.range.start}-${opts.range.end}`;
 

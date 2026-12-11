@@ -103,6 +103,17 @@ describe('S3Driver.put — the write wire', () => {
     expect(calls[0]!.headers['content-type']).toBe('application/pdf');
   });
 
+  it('qwen4 audit: a .vtt key PUT declares text/vtt (the transcript sidecar stops landing as PDF)', async () => {
+    const driver = new S3Driver(CFG);
+    const calls = stubFetch(() => new Response(null, { status: 200 }));
+    const VTT = Buffer.from('WEBVTT\n\n00:00.000 --> 00:02.000\nمرحبا\n', 'utf8');
+    await driver.put('lectures/cmvwl5osh006k124x36ba8nec.vtt', VTT);
+
+    expect(calls[0]!.headers['content-type']).toBe('text/vtt');
+    // The bytes ride unchanged — only the declared type is key-driven.
+    expect(Buffer.from(calls[0]!.body!)).toEqual(VTT);
+  });
+
   it('a non-2xx PUT throws with the key + status in the message and the store diagnostics (truncated) as the cause', async () => {
     const driver = new S3Driver(CFG);
     stubFetch(() =>
