@@ -28,4 +28,13 @@
 /* 4 — touch floor: the sub-44px controls */
 .tabs > * { min-block-size: 44px; }
 .r323d-grid .r323d-cell { min-block-size: 44px; }
-input[type='checkbox'], input[type='radio'] { inline-size: 22px; block-size: 22px; }
+/* r416: the 22px glyph seat is for STANDALONE check/radio only. A
+   label-wrapped glyph keeps the native 13px box (the r383 contract in
+   components.css: the wrapping <label> carries the 24px/44px target
+   floor, the glyph keeps its look) — enlarging wrapped glyphs to 22px
+   broke the r383-check-target belt (measured glyph 22 vs pinned 13). */
+input[type='checkbox']:not(label > input), input[type='radio']:not(label > input) { inline-size: 22px; block-size: 22px; }
+/* r416: label-wrapped glyphs pin to the native 13px box — world/controls.css
+   sizes EVERY check/radio glyph at 20px, which would otherwise re-break
+   the r383 glyph pin (measured 20 after the 22px seat was scoped out). */
+label:has(> input:is([type='checkbox'], [type='radio'])) > input:is([type='checkbox'], [type='radio']) { inline-size: 13px; block-size: 13px; }
