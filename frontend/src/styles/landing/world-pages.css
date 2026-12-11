@@ -249,9 +249,10 @@
   overflow-wrap: break-word;
   min-inline-size: 0;
 }
-/* the password eye never overlaps the dots: its 44px seat sits outside
-   the input's text box (padding already reserves it) */
+/* Match the LTR password field so the eye and reserved padding share
+   the same logical end, even on an RTL page. */
 .w369 .auth-input { border-radius: var(--w-r-md); }
+.w369 .auth-input-wrap.has-toggle { direction: ltr; }
 .w369 .auth-input-wrap.has-toggle .auth-input { padding-inline-end: 56px; }
 .w369 .auth-input-wrap.has-toggle .auth-input-toggle { inset-inline-end: 6px; }
 .w369 .auth-input:focus-visible {
