@@ -95,7 +95,13 @@ export default function StudentDashboard() {
 
   const d = dash.data;
   const kpi = d?.kpi;
-  const agenda = d?.agenda;
+  // An incomplete agenda is unavailable, not empty.
+  const agendaData = d?.agenda;
+  const agenda = agendaData &&
+    Array.isArray(agendaData.classes) && Array.isArray(agendaData.assignments) &&
+    Array.isArray(agendaData.exams) && Array.isArray(agendaData.live)
+    ? agendaData
+    : undefined;
 
   /* The hero's single next step — resume lecture → soonest assignment →
      next exam window → today's first class (pure derivation, unit-pinned). */
@@ -465,17 +471,14 @@ export default function StudentDashboard() {
               <SkeletonText lines={2} />
               <SkeletonText lines={2} />
             </Card>
-          ) : dash.isError ? (
-            /* Honesty: a failed agenda must not masquerade as «استرح» —
-               the empty note only renders for a REAL empty agenda. */
+          ) : dash.isError || !agenda ? (
             <ErrorState
-              message={humanizeError(dash.error)}
+              message={dash.isError ? humanizeError(dash.error) : "تعذّر عرض الأجندة كاملة. حاول مرة أخرى."}
               onRetry={() => dash.refetch()}
               onReport={() => router.push("/report" as never)}
               compact
             />
-          ) : !agenda ||
-            (agenda.assignments.length === 0 && agenda.exams.length === 0 && agenda.live.length === 0) ? (
+          ) : agenda.assignments.length === 0 && agenda.exams.length === 0 && agenda.live.length === 0 ? (
             <SectionNote>لا تكليفات ولا اختبارات في النافذة القريبة — استرح أو راجع محاضراتك.</SectionNote>
           ) : (
             <RowList>

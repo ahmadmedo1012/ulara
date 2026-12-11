@@ -43,8 +43,11 @@ writeFileSync(join(OUT, 'RnArt.tsx'), `/**
  * properties; native swaps them at render time).
  */
 import React, { memo, useMemo } from 'react';
+import { Platform } from 'react-native';
 import Svg, { Circle, Ellipse, G, Line, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import type { ArtBuilder, ArtDoc, ArtNode, ArtPlateProps } from './shared/grammar';
+
+const ARABIC = /[\u0600-\u06FF]/;
 
 interface Pal {
   ink: string;
@@ -96,6 +99,8 @@ function renderNode(n: ArtNode, i: React.Key, pal: Pal): React.JSX.Element {
     p[CAMEL[k] ?? k] = color(v, pal);
   }
   if (n.t === 'text') {
+    // On web a Latin label's start anchor must not inherit the app's RTL direction.
+    if (Platform.OS === 'web' && !ARABIC.test(n.s ?? '')) p.style = { direction: 'ltr' };
     return (
       <SvgText key={i} {...(p as object)}>
         {n.s}
