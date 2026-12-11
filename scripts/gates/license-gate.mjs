@@ -7,9 +7,13 @@
 // Usage: node scripts/gates/license-gate.mjs [--write-notices]
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 
-const root = resolve(new URL("../..", import.meta.url).pathname);
+// fileURLToPath — NOT `.pathname`: the pathname stays percent-encoded, so a
+// repo dir with non-ASCII characters (e.g. Arabic) resolves to a path that
+// does not exist (ENOENT on the policy read). Confirmed locally 2026-12-11.
+const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const policy = JSON.parse(readFileSync(join(root, "scripts/gates/license-policy.json"), "utf8"));
 const lockfiles = [
   { label: "web + backend (root workspaces)", dir: "." },
