@@ -24,6 +24,7 @@ import { usePointerLife } from '../../../../lib/life/useLife';
 import { countTo, reducedMotion, scrollProgress } from '../../../../lib/life/life';
 import { arDigits } from '../preview/preview-data';
 import { splitWords, useLifeGate, useParallax } from '../life/hooks';
+import MasteryPath from './MasteryPath';
 import '../../../../styles/landing/landing-hero-base.css';
 import '../../../../styles/landing/landing-hero-updates.css';
 
@@ -173,27 +174,7 @@ export default function Hero() {
 
       {/* ── the floating product cards: a demo snapshot of real skins ── */}
       <div className="r4-cards" ref={cardsGate} aria-hidden="true">
-        <div className="r4-card r4-card--ring" data-float="a">
-          <svg viewBox="0 0 44 44" className="r4-ring" aria-hidden="true">
-            <circle cx="22" cy="22" r="18" fill="none" stroke="var(--w-amber-soft)" strokeWidth="6" />
-            <circle
-              cx="22"
-              cy="22"
-              r="18"
-              fill="none"
-              stroke="var(--w-amber)"
-              strokeWidth="6"
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray="60 40"
-              transform="rotate(-90 22 22)"
-            />
-          </svg>
-          <div className="r4-card-body">
-            <b>مسار الإتقان</b>
-            <span><bdi>12</bdi> من <bdi>20</bdi> محطة · <bdi>60٪</bdi></span>
-          </div>
-        </div>
+        
         <div className="r4-card r4-card--lecture" data-float="b">
           <span className="r4-card-ico" data-tone="sky" aria-hidden="true" />
           <div className="r4-card-body">
@@ -218,6 +199,11 @@ export default function Hero() {
         </div>
         <span className="r4-demo-chip">نموذج توضيحي</span>
       </div>
+
+      {/* r413 W1 — the one interactive moment: drag the path, fill the
+          ring. Outside .r4-cards on purpose (that layer is aria-hidden
+          and pointer-events:none — decoration, not a control). */}
+      <MasteryPath />
 
       <a href="#product" className="w2-hero-more" data-w2-reveal data-w2-delay="4">
         اطّلع على المنصّة
