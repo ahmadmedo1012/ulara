@@ -14,7 +14,7 @@
  * /me/onboarding/complete once per app run (web parity, errors ignored).
  */
 import { useEffect, useRef } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { router } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -126,7 +126,10 @@ export default function StudentDashboard() {
   };
 
   /* Entrance stagger — base 40, step 60 → 7th block lands at 400ms (cap). */
-  const entering = useStaggerEntrance({ base: 40 });
+  // RN-web's entering wrappers can paint out of flow after the first query
+  // resolves. Keep this screen in normal flow on web; native keeps its stagger.
+  const stagger = useStaggerEntrance({ base: 40 });
+  const entering = Platform.OS === "web" ? () => undefined : stagger;
 
   return (
     /* r351 N2 — the collapsing large title: the greeting (+ first name) is
