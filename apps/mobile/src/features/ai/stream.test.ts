@@ -141,3 +141,12 @@ describe("stream helpers", () => {
     expect(isStreamAbortError(null)).toBe(false);
   });
 });
+
+it("handles CR-only frames and never accepts an incomplete final turn", () => {
+  const { events, push } = collect();
+  push('event: done\rdata: {"reply":"لم يُحفظ"}\r\r');
+  push('event: error\rdata: null\r\r');
+  push('event: token\rdata: {"t":"نص"}\r\r');
+  push('event: done\rdata: {"conversationId":"c","messageId":"m","reply":"رد"}\r\r');
+  expect(events.map((event) => event.kind)).toEqual(["error", "token", "done"]);
+});

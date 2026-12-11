@@ -7,7 +7,7 @@ import { ReportProblemSheet } from "@/features/feedback/ReportProblem";
  * /report — «الإبلاغ عن مشكلة» (R331 A-App-Shell → R334 R2 sheet route).
  * The route IS the sheet: mounting presents the AppSheet (FilterSheet-
  * style scrollable + pinned send footer); every dismiss path (pan,
- * backdrop, «إغلاق», send) funnels back through router.back(). Reached
+ * backdrop, «إغلاق», send) returns to the prior screen, or to entry on a cold link. Reached
  * from the Profile menu, /settings, and every ErrorState «إبلاغ عن
  * مشكلة» affordance. Posts to POST /feedback.
  */
@@ -22,7 +22,8 @@ export default function ReportProblem() {
 
   const close = () => {
     setOpen(false);
-    router.back();
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
   };
 
   return (

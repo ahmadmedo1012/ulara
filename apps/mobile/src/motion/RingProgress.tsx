@@ -116,18 +116,19 @@ export function RingProgress({
   const circumference = 2 * Math.PI * radius;
   const arcColor = color ?? palette.accent;
   const railColor = trackColor ?? palette.border;
+  const hasProgress = !indeterminate && Number.isFinite(progress);
+  const target = hasProgress ? clamp(progress, 0, 1) : 0;
 
   /* determinate fill — 0..1 on the UI thread */
   const fill = useSharedValue(0);
   useEffect(() => {
     if (indeterminate) return;
-    const target = clamp(progress, 0, 1);
     if (reduced) {
       fill.value = target; // instant — no timing
     } else {
       fill.value = withTiming(target, { duration, easing: easings.ds });
     }
-  }, [progress, duration, reduced, indeterminate, fill]);
+  }, [target, duration, reduced, indeterminate, fill]);
 
   const circleProps = {
     cx: seat / 2,
@@ -164,8 +165,12 @@ export function RingProgress({
   return (
     <View
       testID={testID}
+      accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={accessibilityLabel ?? (indeterminate ? "جارٍ التحميل…" : undefined)}
+      accessibilityLabel={accessibilityLabel ?? (indeterminate ? "جارٍ التحميل…" : hasProgress ? "التقدّم" : "قيمة التقدّم غير متاحة")}
+      aria-valuemin={hasProgress ? 0 : undefined}
+      aria-valuemax={hasProgress ? 100 : undefined}
+      aria-valuenow={hasProgress ? Math.round(target * 100) : undefined}
       style={[{ width: seat, height: seat }, style]}
     >
       <Animated.View style={[styles.fill, indeterminate && !reduced ? spinStyle : null]}>

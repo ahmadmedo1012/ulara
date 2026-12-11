@@ -27,6 +27,7 @@ import { AppSheet, FilterSheet, SheetTextInput } from "@/components/ui/sheet";
 import { Avatar, DataList, LedgerRow, makeRow, ProgressBar, StatLine } from "@/components/ui/data";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
+import { parseGradeInput } from "./wire";
 
 /* ─── Arabic counted nouns (web lib/format.countAr parity) ─────────── */
 
@@ -382,12 +383,14 @@ export function QuickField({
   value,
   onChange,
   hint,
+  decimal = false,
   accessibilityLabel,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   hint?: string;
+  decimal?: boolean;
   accessibilityLabel?: string;
 }) {
   const p = usePalette();
@@ -400,7 +403,7 @@ export function QuickField({
         accessibilityLabel={accessibilityLabel ?? label}
         value={value}
         onChangeText={onChange}
-        keyboardType="number-pad"
+        keyboardType={decimal ? "decimal-pad" : "number-pad"}
         placeholderTextColor={p.textFaint}
         style={{
           backgroundColor: p.surface,
@@ -441,16 +444,16 @@ function QuickGradeForm({
 
   const save = useMutation({
     mutationFn: async () => {
-      const s = Number(score);
-      const mx = Number(maxScore);
-      const wt = Number(weight);
-      if (score.trim() === "" || Number.isNaN(s) || s < 0) {
+      const s = parseGradeInput(score);
+      const mx = parseGradeInput(maxScore);
+      const wt = parseGradeInput(weight);
+      if (s === null) {
         throw new ApiError("BAD_GRADE", "أدخل درجة صحيحة.", 400);
       }
-      if (Number.isNaN(mx) || !Number.isInteger(mx) || mx < 1 || mx > 100) {
+      if (mx === null || !Number.isInteger(mx) || mx < 1 || mx > 100) {
         throw new ApiError("BAD_MAX", "الدرجة العظمى عدد صحيح بين 1 و100.", 400);
       }
-      if (Number.isNaN(wt) || !Number.isInteger(wt) || wt < 0 || wt > 100) {
+      if (wt === null || !Number.isInteger(wt) || wt < 0 || wt > 100) {
         throw new ApiError("BAD_WEIGHT", "الوزن عدد صحيح بين 0 و100.", 400);
       }
       if (s > mx) {
@@ -481,11 +484,11 @@ function QuickGradeForm({
         onSelect={(id) => setKind(id)}
         sheetTitle="نوع التقييم"
       />
-      <QuickField label="الدرجة" value={score} onChange={setScore} hint="مثال: 85" />
+      <QuickField label="الدرجة" decimal value={score} onChange={setScore} hint="مثال: 85" />
       <QuickField label="الدرجة العظمى" value={maxScore} onChange={setMaxScore} hint="بين 1 و100" />
       <QuickField label="الوزن (% من الدرجات)" value={weight} onChange={setWeight} hint="بين 0 و100" />
       {error ? (
-        <T variant="sm" color="danger">
+        <T variant="sm" color="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">
           {error}
         </T>
       ) : null}

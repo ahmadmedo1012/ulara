@@ -2,7 +2,7 @@
  * wire.test — pins the teacher wire parsers (structural reads, no invented
  * keys, malformed rows dropped) + the fast-grading navigation helpers.
  */
-import { parseGradeRows, parseTrend, parseFeed, parsePendingGroups, nextIndex, isDirtyDraft } from "./wire";
+import { parseGradeInput, parseGradeRows, parseTrend, parseFeed, parsePendingGroups, nextIndex, isDirtyDraft } from "./wire";
 
 describe("parseGradeRows", () => {
   it("parses well-formed rows", () => {
@@ -92,4 +92,14 @@ describe("nextIndex / isDirtyDraft", () => {
     expect(isDirtyDraft({ score: "8", feedback: "" })).toBe(true);
     expect(isDirtyDraft({ score: " ", feedback: "ملاحظة" })).toBe(true);
   });
+});
+
+
+it("accepts decimal entries from Arabic keyboards but never turns a blank weight into zero", () => {
+  expect(parseGradeInput("٨٥٫٥")).toBe(85.5);
+  expect(parseGradeInput("۹۰")).toBe(90);
+  expect(parseGradeInput("0")).toBe(0);
+  expect(parseGradeInput(" ")).toBeNull();
+  expect(parseGradeInput("1e2")).toBeNull();
+  expect(parseGradeInput("1,000.00")).toBeNull();
 });

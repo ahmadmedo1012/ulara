@@ -143,14 +143,12 @@ const RULES: Rule[] = [
     pattern: /\bfontSize:\s*(?:9|10|11)\b/g,
     allow: {
       "src/components/shell/TabBar.tsx": "tab label 11/14, VLM-verified to fit the longest label in a 5-slot row at 360 dp",
-      "src/components/ErrorBoundary.tsx": "last-resort fallback screen, runs outside the token/theme tree",
     },
   },
   {
     name: "a fontSize literal off the type ladder (15; use type.body 14 or type.bodyLg 16)",
     pattern: /\bfontSize:\s*15\b/g,
     allow: {
-      "src/components/ErrorBoundary.tsx": "last-resort fallback screen, runs outside the token/theme tree",
       "src/lib/updates.tsx": "update-gate fallback screen, runs outside the token/theme tree",
     },
   },

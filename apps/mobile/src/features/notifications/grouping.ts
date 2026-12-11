@@ -36,6 +36,7 @@ function dayKeyOf(value: string | Date): string {
  * (numeric day + short Arabic month, Western digits per numerals policy).
  */
 export function daySectionLabel(iso: string, now: Date = new Date()): string {
+  if (!Number.isFinite(Date.parse(iso))) return "تاريخ غير متاح";
   const key = dayKeyOf(iso);
   if (key === dayKeyOf(now)) return "اليوم";
   // Yesterday on the civil calendar (UTC arithmetic keeps DST-free math).
@@ -54,14 +55,19 @@ export function groupNotificationsByDay(
   rows: readonly AppNotification[],
   now: Date = new Date(),
 ): NotificationSections {
-  const ordered = [...rows].sort((a, b) =>
-    (b.createdAt ?? "").localeCompare(a.createdAt ?? ""),
-  );
+  const ordered = rows.map((n) => {
+    const instant = Date.parse(n.createdAt);
+    return { n, time: Number.isFinite(instant) ? instant : null };
+  }).sort((a, b) => {
+    if (a.time === null) return b.time === null ? 0 : 1;
+    if (b.time === null) return -1;
+    return b.time - a.time;
+  });
   const items: NotificationSectionItem[] = [];
   const stickyIndices: number[] = [];
   let currentKey = "";
-  for (const n of ordered) {
-    const key = dayKeyOf(n.createdAt);
+  for (const { n, time } of ordered) {
+    const key = time === null ? "unknown" : dayKeyOf(new Date(time));
     if (key !== currentKey) {
       stickyIndices.push(items.length);
       items.push({ kind: "header", key: `h-${key}`, label: daySectionLabel(n.createdAt, now) });

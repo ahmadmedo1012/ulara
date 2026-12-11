@@ -14,9 +14,11 @@
 import { useState, type ReactNode } from "react";
 import { RefreshControl, ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
+import { API_BASE } from "@/api/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { teacherApi } from "@/api/teacher";
-import { ApiError } from "@/api/client";
+import { humanizeError } from "@/lib/errors";
 import type { KnowledgeGap, ResumeCard, Submission } from "@/api/types";
 import type { MaterialRow, ResultCourse, StudentDashboard } from "@/api/student";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
@@ -27,6 +29,7 @@ import { T, wrapLineLimit } from "@/components/ui/text";
 import { Button } from "@/components/ui/pressables";
 import { Sheet } from "@/components/ui/surfaces";
 import { Field } from "@/components/ui/fields";
+import { toast } from "@/components/ui/toast";
 import { LedgerRow, ProgressBar, RowList } from "@/components/ui/data";
 import { dateTime, dueLabel, latn, pct } from "@/lib/format";
 import { StackHeader } from "@/components/shell/AppTopBar";
@@ -279,6 +282,11 @@ export interface SubmitTarget {
   courseName?: string | null;
 }
 
+/** Same two URL prefixes accepted by the submission route's wire schema. */
+export function isAssignmentAttachmentUrl(url: string): boolean {
+  return url.startsWith("https://") || url.startsWith("/api/v1/files/papers/");
+}
+
 /** «تسليم الواجب» — text answer + optional file URL, web validation copy. */
 export function AssignSubmitSheet({
   open,
@@ -315,18 +323,19 @@ export function AssignSubmitSheet({
       qc.invalidateQueries({ queryKey: ["offerings", offeringId] });
     },
     onError: (e) => {
-      setValidationError((e as ApiError).message);
+      setValidationError(humanizeError(e));
     },
   });
 
   const onSubmit = () => {
+    if (submit.isPending) return;
     const text = textAnswer.trim();
     const file = fileUrl.trim();
     if (!text && !file) {
       setValidationError("أدخل إجابة نصية أو رابط ملف على الأقل قبل التسليم.");
       return;
     }
-    if (file && !(/^https?:\/\//.test(file) || file.startsWith("/api/v1/files/papers/"))) {
+    if (file && !isAssignmentAttachmentUrl(file)) {
       setValidationError("رابط الملف يجب أن يبدأ بـ https:// — وإجابتك النصيّة وحدها تكفي للتسليم.");
       return;
     }
@@ -367,6 +376,8 @@ export function AssignSubmitSheet({
 
         {done ? (
           <View
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
             style={{
               gap: sp[6],
               borderWidth: 1,
@@ -389,8 +400,8 @@ export function AssignSubmitSheet({
             <Field
               label="إجابتك النصيّة"
               value={textAnswer}
-              onChangeText={setTextAnswer}
-              error={validationError}
+              onChangeText={(value) => { setTextAnswer(value); setValidationError(null); }}
+              editable={!submit.isPending}
               multiline
               placeholder="اكتب إجابتك هنا…"
               maxLength={8000}
@@ -398,7 +409,8 @@ export function AssignSubmitSheet({
             <Field
               label="رابط ملف (اختياري)"
               value={fileUrl}
-              onChangeText={setFileUrl}
+              onChangeText={(value) => { setFileUrl(value); setValidationError(null); }}
+              editable={!submit.isPending}
               hint="رابط خارجي اختياري يبدأ بـ https:// (مثل ملف على Drive) — إجابتك النصيّة وحدها تكفي للتسليم."
               keyboardType="url"
               autoCapitalize="none"
@@ -406,8 +418,8 @@ export function AssignSubmitSheet({
               placeholder="https://…"
               maxLength={500}
             />
-            {submit.isError && validationError ? (
-              <T variant="sm" color="danger">
+            {validationError ? (
+              <T variant="sm" color="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">
                 {validationError}
               </T>
             ) : null}
@@ -420,27 +432,50 @@ export function AssignSubmitSheet({
 
 /* ══ Materials → document viewer route ═════════════════════════════ */
 
-export interface MaterialRoute {
-  filename: string;
-  path: string;
+export type MaterialDestination =
+  | { kind: "document"; filename: string; path: string }
+  | { kind: "browser"; url: string };
+
+/** Only a file on our own gated endpoint belongs in the authenticated viewer. */
+export function materialRoute(url: string, name: string, apiBase: string = API_BASE): MaterialDestination | null {
+  if (typeof url !== "string" || !url.trim()) return null;
+  const input = url.trim();
+  const relative = /^\/[A-Za-z0-9][A-Za-z0-9\-._~/]*$/.test(input) && !input.includes("..");
+  if (!relative && !/^https:\/\//i.test(input)) return null;
+  try {
+    const api = new URL(apiBase);
+    const target = new URL(input, api.origin);
+    if (target.username || target.password) return null;
+    if (target.origin === api.origin) {
+      const protectedPrefix = `${api.pathname.replace(/\/+$/, "")}/files/`;
+      if (target.pathname.startsWith(protectedPrefix)) {
+        const match = /^(materials|papers)\/([a-z0-9._~-]+\.pdf)$/i.exec(target.pathname.slice(protectedPrefix.length));
+        if (!match || match[2].includes("..")) return null;
+        const [, ns, filename] = match;
+        return { kind: "document", filename, path: `/document/${filename}?ns=${ns.toLowerCase()}&title=${encodeURIComponent(name)}` };
+      }
+    }
+    if (target.protocol === "https:" || (relative && target.origin === api.origin)) {
+      return { kind: "browser", url: target.href };
+    }
+  } catch {
+    // Malformed server URL: no navigation and no request.
+  }
+  return null;
 }
 
-/** /document/<filename>?ns=materials&title=<name> — filename = last URL segment. */
-export function materialRoute(url: string, name: string): MaterialRoute | null {
-  const clean = url.split("?")[0] ?? "";
-  const filename = clean.split("/").pop();
-  if (!filename) return null;
-  return {
-    filename,
-    path: `/document/${filename}?ns=materials&title=${encodeURIComponent(name)}`,
-  };
-}
-
-/** Open a course material in the authenticated PDF surface. */
+/** Use normal browser navigation for external materials without adding API credentials. */
 export function openMaterial(url: string, name: string): void {
-  const route = materialRoute(url, name);
-  if (!route) return;
-  router.push(route.path as never);
+  const target = materialRoute(url, name);
+  if (!target) {
+    toast.error("الرابط غير صالح أو غير متاح.", "تعذّر فتح المادة");
+    return;
+  }
+  if (target.kind === "document") {
+    router.push(target.path as never);
+    return;
+  }
+  void WebBrowser.openBrowserAsync(target.url).catch(() => toast.error("تعذّر فتح المادة"));
 }
 
 /** Course attribution for /me/materials rows (backend nests course, mobile type flattens). */

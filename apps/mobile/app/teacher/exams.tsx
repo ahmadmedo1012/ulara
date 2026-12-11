@@ -14,7 +14,7 @@ import { router } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StackHeader } from "@/components/shell/AppTopBar";
 import { examsApi } from "@/api/exams";
-import type { ExamQuestionRow, ExamTemplateRow } from "@/api/exams";
+import type { ExamTemplateRow } from "@/api/exams";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { dateTime, latn } from "@/lib/format";
 import { sp } from "@/design/tokens";
@@ -158,7 +158,7 @@ export default function Exams() {
   const categoryRows = (categories.data ?? []) as unknown as QuestionCategory[];
   const categoryOptions = categoryRows.map((c) => ({ id: c.id, label: c.title ?? c.name ?? "تصنيف" }));
 
-  const bankRows = (bank.data?.data ?? []) as ExamQuestionRow[];
+  const bankRows = bank.data ?? [];
 
   return (
     <Screen scroll>

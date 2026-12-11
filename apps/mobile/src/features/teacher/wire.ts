@@ -144,3 +144,15 @@ export function nextIndex(index: number, len: number, delta: number): number {
 export function isDirtyDraft(d: { score: string; feedback: string } | undefined): boolean {
   return d !== undefined && (d.score.trim() !== "" || d.feedback.trim() !== "");
 }
+
+
+/** Plain decimal form input, including the digits emitted by Arabic keyboards. */
+export function parseGradeInput(value: string): number | null {
+  const decimal = value.trim().replace(/[٠-٩۰-۹]/g, (digit) => {
+    const code = digit.charCodeAt(0);
+    return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
+  }).replace(/[٫,]/g, ".");
+  if (!/^\d+(?:\.\d+)?$/.test(decimal)) return null;
+  const parsed = Number(decimal);
+  return Number.isFinite(parsed) ? parsed : null;
+}

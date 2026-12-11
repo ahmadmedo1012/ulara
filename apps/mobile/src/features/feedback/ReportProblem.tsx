@@ -5,7 +5,6 @@ import Flag from "lucide-react-native/icons/flag";
 import Lightbulb from "lucide-react-native/icons/lightbulb";
 import { usePathname } from "expo-router";
 import { post } from "@/api/client";
-import { useSession } from "@/auth/session";
 import { usePalette } from "@/design/theme";
 import { sp, touchFloor, type } from "@/design/tokens";
 import { T } from "@/components/ui/text";
@@ -24,21 +23,20 @@ import { humanizeError } from "@/lib/errors";
  * itself onto AppSheet (FilterSheet-style scrollable body + pinned
  * footer): keyboard-aware via SheetTextInput, failures humanized via
  * humanizeError, outcomes confirmed with toast + haptics. Posts to the
- * existing POST /feedback endpoint (kind BUG|IDEA, note, route, role).
+ * existing POST /feedback endpoint (kind BUG|IDEA, note, route; role is server-derived).
  * Screenshot capture and browser-console tape are web instruments — the
  * mobile client sends route + note honestly.
  */
 export function ReportProblemSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const p = usePalette();
-  const user = useSession((s) => s.user);
   const pathname = usePathname();
   const [kind, setKind] = useState<"BUG" | "IDEA">("BUG");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const submit = useMutation({
-    mutationFn: () =>
-      post("/feedback", { kind, note: note.trim(), route: pathname, role: user?.role ?? undefined }),
+    mutationFn: (payload: { kind: "BUG" | "IDEA"; note: string; route: string }) =>
+      post("/feedback", payload),
     onSuccess: () => {
       haptics.notify("success");
       toast.success("وصلتنا ملاحظتك — شكرًا لمساعدتك في تحسين أُلارا.", "ملاحظة الطيار");
@@ -53,13 +51,15 @@ export function ReportProblemSheet({ open, onClose }: { open: boolean; onClose: 
   });
 
   const onSubmit = () => {
-    if (note.trim().length < 10) {
+    if (submit.isPending) return;
+    const trimmed = note.trim();
+    if (trimmed.length < 10) {
       haptics.notify("error");
       setError("اشرح الملاحظة في 10 أحرف على الأقل حتى نفهمها ونصلحها.");
       return;
     }
     setError(null);
-    submit.mutate();
+    submit.mutate({ kind, note: trimmed, route: pathname.slice(0, 300) });
   };
 
   return (
@@ -130,7 +130,11 @@ export function ReportProblemSheet({ open, onClose }: { open: boolean; onClose: 
           placeholder="اشرح المشكلة أو الاقتراح (10 أحرف على الأقل)…"
           placeholderTextColor={p.textFaint}
           value={note}
-          onChangeText={setNote}
+          onChangeText={(value) => {
+            setNote(value);
+            setError(null);
+          }}
+          editable={!submit.isPending}
           multiline
           maxLength={2000}
           style={{
@@ -146,7 +150,7 @@ export function ReportProblemSheet({ open, onClose }: { open: boolean; onClose: 
         />
 
         {error ? (
-          <T variant="sm" color="danger">
+          <T variant="sm" color="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">
             {error}
           </T>
         ) : null}

@@ -114,7 +114,11 @@ function fire(kind: FireKind, emit: () => void | Promise<void>): void {
   // Stamp ONLY on emit — a blocked attempt must never extend any window.
   lastFireAt = now;
   lastFireByKind.set(kind, now);
-  Promise.resolve(emit()).catch(() => undefined);
+  try {
+    void Promise.resolve(emit()).catch(() => undefined);
+  } catch {
+    // The native bridge can throw before returning a promise.
+  }
 }
 
 /**

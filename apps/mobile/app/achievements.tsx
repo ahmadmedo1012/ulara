@@ -13,7 +13,7 @@ import { trainingApi } from "@/api/training";
 import type { TrainingBadge } from "@/api/training";
 import { usePalette } from "@/design/theme";
 import { sp } from "@/design/tokens";
-import { fullDate, fromNow, initials, latn, num } from "@/lib/format";
+import { fullDate, fromNow, latn, num } from "@/lib/format";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { Screen } from "@/components/ui/screen";
 import { T } from "@/components/ui/text";
@@ -201,40 +201,33 @@ export default function Achievements() {
             </View>
             <RowList>
               {(board.data ?? []).map((r, i) => {
-                const rank = i + 1;
+                const { userId, rank, name, avatarColor, avatarInitials, points } = r;
                 const top3 = rank <= 3;
-                const name = `${r.firstName} ${r.lastName}`;
-                const avatarInitials =
-                  (r as unknown as { avatarInitials?: string | null }).avatarInitials ?? undefined;
-                const avatarColor = (r as unknown as { avatarColor?: string | null }).avatarColor ?? null;
                 return (
-                  <LedgerRow key={`${name}-${i}`} last={i === (board.data ?? []).length - 1} accessibilityLabel={`الترتيب ${latn(rank)}: ${name}`}>
+                  <LedgerRow key={userId} last={i === (board.data ?? []).length - 1}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
-                      <View style={{ width: 34, alignItems: "center" }}>
+                      <View accessible accessibilityLabel={`الترتيب ${latn(rank)}`} style={{ width: sp[40], alignItems: "center" }}>
                         {rank === 1 ? (
                           <Crown size={18} color={p.goldInk} />
                         ) : rank === 2 ? (
                           <Star size={18} color={p.goldInk} />
                         ) : rank === 3 ? (
                           <Medal size={18} color={p.goldInk} />
-                        ) : (
-                          <T variant="body" color="muted">
-                            {latn(rank)}
-                          </T>
-                        )}
+                        ) : null}
+                        <T variant="body" color="muted">{latn(rank)}</T>
                       </View>
                       <Avatar
-                        initials={avatarInitials ?? initials(r.firstName, r.lastName)}
+                        initials={avatarInitials ?? "—"}
                         color={avatarColor}
                         size={32}
                       />
-                      <T variant="body" weight={top3 ? "bold" : "medium"} style={{ flex: 1 }} numberOfLines={1}>
+                      <T variant="body" weight={top3 ? "bold" : "medium"} style={{ flex: 1 }}>
                         {name}
                       </T>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
                         <Sparkles size={14} color={p.goldInk} />
                         <T variant="body" weight="bold" color={top3 ? "gold" : "text"}>
-                          {num(r.points)}
+                          {num(points)}
                         </T>
                       </View>
                     </View>

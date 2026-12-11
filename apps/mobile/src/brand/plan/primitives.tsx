@@ -8,7 +8,7 @@
 import type { ReactNode } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import { Circle, G, Line, Path, Rect, Svg, Text as SvgText } from "react-native-svg";
-import { PLAN_ASPECT, PLAN_VIEWBOX, type PlanDrawHandle, type PlanProgress } from "./types";
+import { PLAN_ASPECT, PLAN_VIEWBOX, type PlanDrawHandle } from "./types";
 
 /**
  * The draw reveal is a plain-number progress resolved per frame by the
@@ -47,9 +47,18 @@ export function PlanSheet({
     <View
       style={[{ width, aspectRatio: PLAN_ASPECT }, style]}
       accessible={accessibilityLabel != null}
+      accessibilityRole={accessibilityLabel != null ? "image" : undefined}
       accessibilityLabel={accessibilityLabel}
     >
-      <Svg viewBox={PLAN_VIEWBOX} width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+      <Svg
+        viewBox={PLAN_VIEWBOX}
+        width="100%"
+        height="100%"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         {children}
       </Svg>
     </View>

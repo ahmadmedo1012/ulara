@@ -1,110 +1,142 @@
 #!/usr/bin/env bash
-# apps/mobile/scripts/fast-lane.sh — r371 (item 1): Lane A, locally.
-#
-# WHY: mobile.yml runs on push to main, on pull requests and on manual
-# dispatch — a push to a WORKING branch (r369/…, r371/…) gets no mobile
-# signal at all, so a red typecheck/export/budget could sit in the tree
-# for days and only surface after merge. This script is the
-# `mobile-gates` job, with one PASS/FAIL line per gate and the measured
-# bundle MB, so a branch owner gets the same verdict before pushing —
-# with NO gate weakened and no threshold restated: the numbers stay in
-# .github/workflows/mobile.yml, and this script reproduces them.
-#
-# Usage:
-#   bash apps/mobile/scripts/fast-lane.sh            # all gates
-#   bash apps/mobile/scripts/fast-lane.sh --tests    # jest only (fast loop)
-#   SKIP_EXPORT=1 bash apps/mobile/scripts/fast-lane.sh
-# Exit code: 0 only when every gate passed.
+# Local counterpart of mobile.yml's mobile-gates job. Export-only mode
+# can resume a local check without treating previously skipped checks as passed.
 set -u
 
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$HERE/.." || exit 1   # apps/mobile
+case "${1:-}" in
+  "") mode=full ;;
+  --tests) mode=tests ;;
+  --exports) mode=exports ;;
+  --help|-h) printf 'Usage: %s [--tests | --exports]\nSKIP_EXPORT=1 runs source gates only.\n' "$0"; exit 0 ;;
+  *) printf 'Unknown option: %s\n' "$1" >&2; exit 2 ;;
+esac
+if [ "$#" -gt 1 ] || { [ "$mode" = exports ] && [ "${SKIP_EXPORT:-0}" = 1 ]; }; then
+  printf 'Choose one verification mode.\n' >&2
+  exit 2
+fi
 
-ONLY_TESTS=0
-[ "${1:-}" = "--tests" ] && ONLY_TESTS=1
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$HERE/.." || exit 1
+REPO="$(git rev-parse --show-toplevel)" || exit 1
+RUN_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ulara-mobile-fast.XXXXXXXX")" || exit 1
+printf 'Logs and default exports: %s\n' "$RUN_DIR"
 
 FAIL=0
 FAILED=""
+PARTIAL=0
 START_ALL=$(date +%s)
-
 pass() { printf 'PASS  %-24s %s\n' "$1" "${2:-}"; }
+skip() { printf 'SKIP  %-24s %s\n' "$1" "$2"; PARTIAL=1; }
 fail() {
   printf 'FAIL  %-24s %s\n' "$1" "${2:-}"
   FAIL=1
   FAILED="$FAILED $1"
 }
-
-# run <gate-name> <command...> — capture output, print one line, keep the log.
 run() {
-  name="$1"; shift
-  log="/tmp/fast-lane-$name.log"
+  local name="$1" log t0 rc
+  shift
+  log="$RUN_DIR/$name.log"
   t0=$(date +%s)
   if "$@" >"$log" 2>&1; then
     pass "$name" "$(( $(date +%s) - t0 ))s"
     return 0
+  else
+    rc=$?
+    tail -n 5 "$log" | sed 's/^/      /'
+    fail "$name" "exit $rc; log: $log"
+    return "$rc"
   fi
-  # The tail is the evidence a reader needs; the full log is kept.
-  printf '      -> %s\n' "$(grep -E 'error|Error|failed|✖' "$log" | head -3 | tr '\n' ' ' | cut -c1-220)"
-  fail "$name" "log: $log"
-  return 1
 }
 
-if [ "$ONLY_TESTS" -eq 0 ]; then
-  run typecheck       npm run typecheck
-  # expo lint runs eslint with --cache=true into .expo/cache/eslint (r371
-  # measured: that flag is in `expo lint`'s own args). A cache written
-  # while node_modules was mid-install replays stale "unresolved module"
-  # errors forever — 7 phantom errors on src/design/fonts.ts in this
-  # session, while the same file linted clean. A CI runner is always
-  # cold; clearing the cache is what makes the local run match it.
-  rm -rf .expo/cache/eslint
-  run lint            npx expo lint -- --max-warnings 999
-  run contract-check  npm run contract-check
-  run tokens-check    npm run tokens:check
-
-  # Generated OpenAPI types: regenerate, then diff (mobile.yml step 4).
-  if npm run api:types >/tmp/fast-lane-api-types.log 2>&1 \
-     && git -C "$HERE/../.." diff --quiet -- apps/mobile/src/api/schema.generated.ts; then
-    pass api-types-drift "no drift"
-  else
-    fail api-types-drift "run: npm run api:types, then commit src/api/schema.generated.ts"
+api_types_drift() {
+  local path=apps/mobile/src/api/schema.generated.ts
+  git -C "$REPO" show "HEAD:$path" > "$RUN_DIR/schema.committed.ts" || return
+  npx --yes openapi-typescript@7.13.0 ../../docs/api/openapi.json --output "$RUN_DIR/schema.generated.ts" || return
+  if ! cmp -s "$RUN_DIR/schema.generated.ts" "$RUN_DIR/schema.committed.ts" ||
+     ! cmp -s "$RUN_DIR/schema.generated.ts" src/api/schema.generated.ts; then
+    echo 'Generated types differ from HEAD or the worktree. Run npm run api:types and review the diff.'
+    return 1
   fi
+}
+
+if [ "$mode" = full ]; then
+  run typecheck npm run typecheck
+  # `expo lint` reuses cached resolution errors after an interrupted install.
+  rm -rf .expo/cache/eslint
+  run lint npx expo lint -- --max-warnings 999
+  run contract-check npm run contract-check
+  run script-fixtures node --test scripts/contract-check.test.mjs scripts/fast-lane.test.mjs
+  run tokens-check npm run tokens:check
+  run api-types-drift api_types_drift
+else
+  skip source-checks "requested mode: $mode"
 fi
 
-run jest  npm test -- --ci
+if [ "$mode" != exports ]; then
+  run jest npm test -- --ci
+else
+  skip jest "requested mode: $mode"
+fi
 
-if [ "$ONLY_TESTS" -eq 0 ] && [ "${SKIP_EXPORT:-0}" != "1" ]; then
-  ANDROID_DIR="${FAST_LANE_ANDROID_DIR:-/tmp/fast-lane-export-android}"
-  IOS_DIR="${FAST_LANE_IOS_DIR:-/tmp/fast-lane-export-ios}"
-  rm -rf "$ANDROID_DIR" "$IOS_DIR"
-  run export-android npx expo export --platform android --output-dir "$ANDROID_DIR"
-  run export-ios     npx expo export --platform ios     --output-dir "$IOS_DIR"
+prepare_export_dir() {
+  local path=$1
+  # Preserve explicit output path support without deleting arbitrary paths
+  # or letting leftovers from a previous run count as a successful export.
+  if [ -e "$path" ] || [ -L "$path" ]; then
+    echo "Export destination already exists; choose a fresh path: $path"
+    return 1
+  fi
+  mkdir -p -- "$(dirname -- "$path")"
+}
 
-  budget_ok=1
-  for p in android ios; do
-    if [ "$p" = android ]; then dir="$ANDROID_DIR"; else dir="$IOS_DIR"; fi
-    size=$(du -sb "$dir"/_expo/static/js/"$p"/* 2>/dev/null | awk '{s+=$1} END {print s+0}')
-    files=$(find "$dir"/_expo/static/js/"$p" -type f 2>/dev/null | wc -l)
-    if [ "$files" -eq 0 ]; then
-      fail "bundle-$p" "no chunks exported (layout changed?)"
-      budget_ok=0
-      continue
+check_bundle() {
+  local platform=$1 dir=$2 files size=0 bytes chunk
+  local -a chunks
+  shopt -s nullglob
+  chunks=("$dir"/_expo/static/js/"$platform"/*)
+  shopt -u nullglob
+  files=${#chunks[@]}
+  if [ "$files" -eq 0 ]; then
+    echo "No exported $platform chunks; cannot measure the bundle budget."
+    return 1
+  fi
+  for chunk in "${chunks[@]}"; do
+    if [ ! -f "$chunk" ]; then
+      echo "Unexpected export entry: $chunk"
+      return 1
     fi
-    mb=$(awk "BEGIN {printf \"%.2f\", $size / 1048576}")
-    if awk "BEGIN {exit !($mb > 8)}"; then
-      fail "bundle-$p" "$mb MB / 8.00 (${files} chunks)"
-      budget_ok=0
+    bytes=$(wc -c < "$chunk") || return
+    size=$((size + bytes))
+  done
+  # Keep the same 8 MiB budget; compare bytes before rounding output.
+  printf '%s: %s bytes / 8388608 (%s chunks)\n' "$platform" "$size" "$files"
+  [ "$size" -gt 0 ] && [ "$size" -le 8388608 ]
+}
+
+if [ "$mode" = tests ] || [ "${SKIP_EXPORT:-0}" = 1 ]; then
+  skip android-ios-exports "requested mode: $mode (SKIP_EXPORT=${SKIP_EXPORT:-0})"
+else
+  android_dir="${FAST_LANE_ANDROID_DIR:-$RUN_DIR/android}"
+  ios_dir="${FAST_LANE_IOS_DIR:-$RUN_DIR/ios}"
+  for platform in android ios; do
+    if [ "$platform" = android ]; then dir="$android_dir"; else dir="$ios_dir"; fi
+    if run "prepare-$platform" prepare_export_dir "$dir" &&
+       run "export-$platform" npx expo export --platform "$platform" --output-dir "$dir"; then
+      run "bundle-$platform" check_bundle "$platform" "$dir"
+      sed 's/^/      /' "$RUN_DIR/bundle-$platform.log"
     else
-      pass "bundle-$p" "$mb MB / 8.00 (${files} chunks)"
+      skip "bundle-$platform" "export did not complete"
     fi
   done
-  [ "$budget_ok" -eq 0 ] && FAIL=1
 fi
 
-echo "-----------------------------------------------"
-if [ "$FAIL" -eq 0 ]; then
-  echo "FAST LANE PASS — $(( $(date +%s) - START_ALL ))s"
-  exit 0
+echo '-----------------------------------------------'
+if [ "$FAIL" -ne 0 ]; then
+  echo "FAST LANE FAIL —$FAILED"
+  exit 1
 fi
-echo "FAST LANE FAIL —$FAILED"
-exit 1
+if [ "$PARTIAL" -eq 1 ]; then
+  echo "FAST LANE PARTIAL PASS — selected checks only ($(( $(date +%s) - START_ALL ))s)"
+else
+  echo "FAST LANE PASS — $(( $(date +%s) - START_ALL ))s"
+fi
