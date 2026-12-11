@@ -50,6 +50,8 @@ No second GLM worktree or branch was found locally or on the remote at inspectio
 | L6 | Under 6-way parallel first-hit load, a page measure can race the client-side mount (harness artifact, not product behavior — the DOM renders complete) | flaky-run screenshots vs. rendering screenshots | info | suites wait on the shell before measuring |
 | L7 | Design gates (colors/raw-css/icons) and bundle measurement all green at baseline; 3336/3336 vitest tests green | gate outputs, 2026-12-11 | info | — |
 
+| L8 | **Zero dead internal links**: all 72 static internal targets (`to=`, `navigate()`, `href=` literals) resolve against the 159 route definitions (App.tsx literals + expanded `ROUTES.*` registry); the same sweep confirms routes ride the typed registry (`path={ROUTES.x}`), making drift unlikely by construction | /tmp sweep script, re-runnable | info | sweep noted for promotion into the shared suite |
+
 ## 6. Subagent deliverables
 
 ### Subagent A — visual engineering (`agent/deepai/visual-engineering-20261211`)
