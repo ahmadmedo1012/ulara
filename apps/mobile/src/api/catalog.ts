@@ -1,6 +1,6 @@
 /** Catalog: institutions, faculties, courses, library, mooc, jobs, labs, leaderboard. */
-import { get, post } from "./client";
-import type { Book, Faculty, Institution, JobPost, MoocCourse, Paginated } from "./types";
+import { get, getPaged, post } from "./client";
+import type { Book, Faculty, Institution, JobPost, MoocCourse } from "./types";
 
 export const catalogApi = {
   institutions: () => get<Institution[]>("/institutions"),
@@ -9,7 +9,7 @@ export const catalogApi = {
      route) left with the backend route; the /student/university screen
      went with it (it had no other consumer — its raw call site to the
      facts route was deleted with the screen). */
-  libraryBooks: (q?: { page?: number; limit?: number; q?: string }) => get<Paginated<Book>>("/library/books", q),
+  libraryBooks: (q?: { page?: number; limit?: number; q?: string }) => getPaged<Book>("/library/books", q),
   borrow: (bookId: string) => post<unknown>("/library/loans", { bookId }),
   returnBook: (loanId: string) => post<unknown>(`/library/loans/${loanId}/return`),
   mooc: (limit = 50) => get<MoocCourse[]>("/mooc", { limit }),

@@ -1,6 +1,6 @@
 /** /me + student projection endpoints (student-dashboard.routes + me.routes). */
-import { get, getPage, patch, post, put } from "./client";
-import type { AchievementBadge, MatrixCourse, KnowledgeGap, Loan, ResumeCard, ResearchPaper, Message, Paginated, AppNotification, AuthUser } from "./types";
+import { get, getPage, getPaged, patch, post, put } from "./client";
+import type { AchievementBadge, MatrixCourse, KnowledgeGap, Loan, ResumeCard, ResearchPaper, Message, AppNotification, AuthUser } from "./types";
 
 export interface StudentDashboard {
   preview?: boolean;
@@ -32,15 +32,16 @@ export const studentApi = {
   myResearch: () => get<ResearchPaper[]>("/me/research"),
   submitResearch: (payload: { title: string; abstract?: string; offeringId?: string; fileUrl?: string }) =>
     post<ResearchPaper>("/me/research", payload),
-  notifications: (page: number, limit = 30, q?: string) => get<Paginated<AppNotification>>("/notifications", { page, limit, q }),
-  messages: (page: number, limit = 30) => get<Paginated<Message>>("/messages", { page, limit }),
+  notifications: (page: number, limit = 30, q?: string) => getPaged<AppNotification>("/notifications", { page, limit, q }),
+  messages: (page: number, limit = 30) => getPaged<Message>("/messages", { page, limit }),
   /** Keyset page of the inbox. "" starts the walk (the literal `?cursor=` the server needs; buildUrl drops empty query values). */
   notificationsCursor: (cursor: string, limit = 30) =>
     getPage<AppNotification>(`/notifications?cursor=${encodeURIComponent(cursor)}`, { limit }),
   messagesCursor: (cursor: string, limit = 30) =>
     getPage<Message>(`/messages?cursor=${encodeURIComponent(cursor)}`, { limit }),
   sendMessage: (payload: { toUserId: string; body: string }) => post<Message>("/messages", payload),
-  readAllMessages: () => post("/messages/read-all"),
+  readAllMessages: (fromUserId?: string) =>
+    post<{ updated: number }>("/messages/read-all", fromUserId === undefined ? {} : { fromUserId }),
   readAllNotifications: () => post<{ updated: number }>("/notifications/read-all"),
   markNotification: (id: string) => patch<AppNotification>(`/notifications/${id}/read`),
   onboardingComplete: () => post("/me/onboarding/complete"),

@@ -1,6 +1,5 @@
 /** Admin (registrar) console + governance endpoints. */
-import { get, post, patch, del } from "./client";
-import type { Paginated } from "./types";
+import { get, getPaged, post, patch, del } from "./client";
 
 export interface AdminStats {
   totalStudents?: number;
@@ -55,16 +54,16 @@ export const adminApi = {
   createDepartment: (payload: { facultyId: string; name: string }) => post<unknown>("/admin/departments", payload),
   reports: () => get<unknown>("/admin/reports"),
   courses: (q?: { page?: number; limit?: number; q?: string; facultyId?: string; institutionSlug?: string }) =>
-    get<{ data: unknown[]; meta: unknown }>("/admin/courses", q),
+    getPaged<unknown>("/admin/courses", q),
   createCourse: (payload: { code: string; name: string; nameEn?: string; description?: string; credits?: number; departmentId: string; iconEmoji?: string; themeColor?: string }) =>
     post<unknown>("/courses", payload),
   updateCourse: (id: string, payload: Record<string, unknown>) => patch<unknown>(`/courses/${id}`, payload),
   deleteCourse: (id: string) => del<void>(`/courses/${id}`),
   createOffering: (payload: { courseId: string; teacherId: string; term: string; room?: string; capacity?: number }) =>
     post<unknown>("/offerings", payload),
-  papers: (page = 1, limit = 20) => get<Paginated<unknown>>("/admin/papers", { page, limit }),
+  papers: (page = 1, limit = 20) => getPaged<unknown>("/admin/papers", { page, limit }),
   users: (q?: { page?: number; limit?: number; q?: string; role?: string }) =>
-    get<Paginated<AdminUserRow>>("/admin/users", { q: q?.q, role: q?.role, page: q?.page, limit: q?.limit ?? 50 }),
+    getPaged<AdminUserRow>("/admin/users", { q: q?.q, role: q?.role, page: q?.page, limit: q?.limit ?? 50 }),
   /** Real contract: the permissions payload carries the full target user row
    *  (incl. governance scope) — there is no separate GET /admin/users/:id. */
   permissions: (userId: string) =>
