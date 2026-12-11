@@ -78,5 +78,32 @@ for (const theme of ['light','dark'] as const) {
         }
       }
     });
+    test('today remains distinct and readable in the week strip', async ({ page }, info) => {
+      await page.goto('/student/dashboard');
+      const strip = page.locator('.ind-sched');
+      const active = strip.locator('.ind-sched-day[aria-current="date"]');
+      const dayName = '.ind-sched-head > .ind-sched-dayname';
+      const dayDate = '.ind-sched-head > .ind-sched-date';
+      for (const width of [768, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        await expect(active).toHaveCount(1, { timeout: 30_000 });
+        await expect(active.locator(dayName)).toBeVisible();
+        await active.scrollIntoViewIfNeeded();
+        await page.evaluate(() => document.fonts.ready);
+        const ground = (locator: Locator) => locator.evaluate(el => getComputedStyle(el).backgroundColor);
+        expect(await ground(active.locator('.ind-sched-head'))).not.toBe(
+          await ground(strip.locator('.ind-sched-day:not([aria-current]) .ind-sched-head').first()),
+        );
+        for (const { selector, result } of await measure(active, [dayName, dayDate])) {
+          console.log(`${theme} ${width} ${selector} ${result.toFixed(2)}:1`);
+          expect.soft(result, `${theme} at ${width}px ${selector}`).toBeGreaterThanOrEqual(4.5);
+        }
+        const png = await strip.screenshot({ scale: 'css', animations: 'disabled' });
+        await info.attach(`schedule-${theme}-${width}`, { body: png, contentType: 'image/png' });
+        if (process.env.ULARA_RESUME_EVIDENCE) {
+          await strip.screenshot({ path: `${process.env.ULARA_RESUME_EVIDENCE}/schedule-${theme}-${width}.png`, scale: 'css', animations: 'disabled' });
+        }
+      }
+    });
   });
 }
