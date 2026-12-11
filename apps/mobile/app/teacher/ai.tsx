@@ -9,5 +9,9 @@ import { Assistant } from "@/features/ai/Assistant";
  * keeps its state alive for the return trip.
  */
 export default function Ai() {
-  return <Assistant role="teacher" stacked onBack={() => router.back()} />;
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/teacher/dashboard");
+  };
+  return <Assistant role="teacher" stacked onBack={goBack} />;
 }

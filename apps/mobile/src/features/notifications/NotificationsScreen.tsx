@@ -7,7 +7,7 @@
  *     (usePagedList: accumulate pages, honest load-more footer; the old
  *     replace-page + manual «تحميل المزيد» button is gone).
  *   · mark-all-read inline with haptics + toast + humanizeError; long-press
- *     toggles read on a single row (haptic selection tick). Swipe actions
+ *     marks unread notifications as read on a single row (haptic selection tick). Swipe actions
  *     were evaluated and skipped on purpose — see the honesty note in
  *     docs/mobile/screens/comms-agenda.md (RNGH v3's import-time native
  *     task is fatal under the jest render net; no delete API exists).
@@ -29,7 +29,8 @@ import ArrowRight from "lucide-react-native/icons/arrow-right";
 import CheckCheck from "lucide-react-native/icons/check-check";
 import Dot from "lucide-react-native/icons/dot";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { get } from "@/api/client";
+import { getPaged } from "@/api/client";
+import { useSession } from "@/auth/session";
 import { studentApi } from "@/api/student";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { sp, toneForNotificationType, touchFloor } from "@/design/tokens";
@@ -49,7 +50,7 @@ import {
   type NotificationSectionItem,
 } from "@/features/notifications/grouping";
 import { safeDeepLink, useMarkAllRead, useMarkRead } from "@/hooks/useNotifications";
-import type { AppNotification, Paginated } from "@/api/types";
+import type { AppNotification } from "@/api/types";
 import { pressFeedback } from "@/motion";
 
 const FEED_LIMIT = 30;
@@ -75,30 +76,33 @@ export function notificationTypeLabel(type: string): string {
   }
 }
 
-export function NotificationsScreen({
+export function NotificationsScreen(props: NotificationsProps) {
+  const userId = useSession((s) => s.user?.id ?? null);
+  return <ScopedNotificationsScreen key={userId} {...props} userId={userId} />;
+}
+
+type NotificationsProps = {
+  title?: string;
+  kicker?: string;
+  stacked?: boolean;
+  onBack?: () => void;
+  /** Headless seat (quality alerts): host owns chrome and safe-area insets. */
+  embedded?: boolean;
+};
+
+function ScopedNotificationsScreen({
   title,
   kicker,
   stacked = false,
   onBack,
   embedded = false,
-}: {
-  title?: string;
-  kicker?: string;
-  stacked?: boolean;
-  onBack?: () => void;
-  /**
-   * Headless seat: renders ONLY the list (+ push-activation card) — the
-   * host screen owns the header, back affordance and safe-area insets
-   * (see /quality/alerts' two-branch shell). No header block, no top
-   * inset, no bottom padding.
-   */
-  embedded?: boolean;
-}) {
+  userId,
+}: NotificationsProps & { userId: string | null }) {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const list = usePagedList<AppNotification>({
-    queryKey: ["notifications", "feed", "cursor", FEED_LIMIT],
-    fetchPage: (page) => get<Paginated<AppNotification>>("/notifications", { page, limit: FEED_LIMIT }),
+    queryKey: ["notifications", "feed", "cursor", FEED_LIMIT, userId],
+    fetchPage: (page) => getPaged<AppNotification>("/notifications", { page, limit: FEED_LIMIT }),
     fetchCursor: (cursor) => studentApi.notificationsCursor(cursor, FEED_LIMIT),
     limit: FEED_LIMIT,
   });
@@ -146,6 +150,18 @@ export function NotificationsScreen({
     });
   };
 
+  const markAllAction = unread > 0 ? (
+    <Button
+      kind="ghost"
+      small
+      label="تعليم الكل"
+      accessibilityLabel="تعليم الكل كمقروء"
+      disabled={markAll.isPending}
+      onPress={onMarkAll}
+      icon={<CheckCheck size={18} color={p.textSecondary} />}
+    />
+  ) : null;
+
   return (
     <View
       style={{
@@ -183,25 +199,7 @@ export function NotificationsScreen({
               {title ?? "الإشعارات"}
             </T>
           </View>
-          {/* M8 — mark-all is a SECONDARY header action (the web's ghost
-              button), not the accent: the screen's one orange stays on the
-              push-activation primary below. */}
-          {unread > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="تعليم الكل كمقروء"
-              onPress={onMarkAll}
-              disabled={markAll.isPending}
-              style={({ pressed }) => [{ minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <CheckCheck size={18} color={p.textSecondary} />
-                <T variant="sm" weight="medium" color="secondary">
-                  تعليم الكل
-                </T>
-              </View>
-            </Pressable>
-          ) : null}
+          {markAllAction}
         </View>
         {unread > 0 ? (
           <T variant="sm" color="muted">
@@ -210,6 +208,8 @@ export function NotificationsScreen({
         ) : null}
       </View>
       )}
+
+      {embedded && markAllAction ? <View style={{ paddingHorizontal: sp[16], alignItems: "flex-end" }}>{markAllAction}</View> : null}
 
       {/* THE LIST — sticky day headers + rows; accumulate pagination. */}
       <DataList
@@ -307,6 +307,7 @@ const NotificationRow = makeRow<
             borderWidth: StyleSheet.hairlineWidth,
             borderColor: n.readAt ? p.border : t.ink,
             padding: sp[12],
+            minHeight: touchFloor,
             gap: 4,
           },
         ]}
@@ -326,7 +327,7 @@ const NotificationRow = makeRow<
           <View style={{ flex: 1 }} />
           {n.readAt ? null : <Dot size={22} color={p.accentStrong} />}
           <T variant="xs" color="faint">
-            {fromNow(n.createdAt)}
+            {Number.isFinite(Date.parse(n.createdAt)) ? fromNow(n.createdAt) : "تاريخ غير متاح"}
           </T>
         </View>
         <T variant="body" weight="bold">

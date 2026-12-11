@@ -8,5 +8,9 @@ import { NotificationsScreen } from "@/features/notifications/NotificationsScree
  * longer re-renders per screen.
  */
 export default function Alerts() {
-  return <NotificationsScreen title="الإشعارات" kicker="بريدك" stacked onBack={() => router.back()} />;
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/teacher/dashboard");
+  };
+  return <NotificationsScreen title="الإشعارات" kicker="بريدك" stacked onBack={goBack} />;
 }

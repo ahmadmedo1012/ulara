@@ -1,6 +1,6 @@
 /** /me + student projection endpoints (student-dashboard.routes + me.routes). */
-import { get, getPage, patch, post, put } from "./client";
-import type { AchievementBadge, MatrixCourse, KnowledgeGap, Loan, ResumeCard, ResearchPaper, Message, Paginated, AppNotification, AuthUser } from "./types";
+import { get, getPage, getPaged, patch, post, put } from "./client";
+import type { AchievementBadge, MatrixCourse, KnowledgeGap, Loan, ResumeCard, ResearchPaper, Message, AppNotification, AuthUser } from "./types";
 
 export interface StudentDashboard {
   preview?: boolean;
@@ -16,8 +16,46 @@ export interface StudentDashboard {
   };
 }
 
+interface CalendarCourseEvent {
+  id: string;
+  offeringId: string;
+  courseName: string;
+  courseCode: string;
+}
+
+export interface StudentCalendarRange {
+  /** Inclusive ISO instant; the caller constructs its local civil boundary. */
+  from: string;
+  /** Inclusive ISO instant, strictly after from and at most 366 days later. */
+  to: string;
+}
+
+export interface StudentCalendar extends StudentCalendarRange {
+  assignments: (CalendarCourseEvent & { title: string; type: string; dueAt: string })[];
+  live: (CalendarCourseEvent & { title: string; scheduledAt: string; status: string })[];
+  exams: {
+    id: string;
+    title: string;
+    kind: string;
+    openAt: string | null;
+    closeAt: string | null;
+    courseName: string | null;
+    courseCode: string | null;
+    facultyName: string | null;
+  }[];
+  schedule: (CalendarCourseEvent & {
+    dayOfWeek: number;
+    startTime: string;
+    endTime: string;
+    room: string | null;
+  })[];
+}
+
 export const studentApi = {
   dashboard: () => get<StudentDashboard>("/me/dashboard"),
+  // The backend derives identity and the institution from the authenticated
+  // session. The only caller-provided inputs are the requested time window.
+  calendar: ({ from, to }: StudentCalendarRange) => get<StudentCalendar>("/me/calendar", { from, to }),
   resume: () => get<ResumeCard | null>("/me/resume"),
   matrix: () => get<MatrixCourse[]>("/me/matrix"),
   gaps: () => get<KnowledgeGap[]>("/me/gaps"),
@@ -32,15 +70,16 @@ export const studentApi = {
   myResearch: () => get<ResearchPaper[]>("/me/research"),
   submitResearch: (payload: { title: string; abstract?: string; offeringId?: string; fileUrl?: string }) =>
     post<ResearchPaper>("/me/research", payload),
-  notifications: (page: number, limit = 30, q?: string) => get<Paginated<AppNotification>>("/notifications", { page, limit, q }),
-  messages: (page: number, limit = 30) => get<Paginated<Message>>("/messages", { page, limit }),
+  notifications: (page: number, limit = 30, q?: string) => getPaged<AppNotification>("/notifications", { page, limit, q }),
+  messages: (page: number, limit = 30) => getPaged<Message>("/messages", { page, limit }),
   /** Keyset page of the inbox. "" starts the walk (the literal `?cursor=` the server needs; buildUrl drops empty query values). */
   notificationsCursor: (cursor: string, limit = 30) =>
     getPage<AppNotification>(`/notifications?cursor=${encodeURIComponent(cursor)}`, { limit }),
   messagesCursor: (cursor: string, limit = 30) =>
     getPage<Message>(`/messages?cursor=${encodeURIComponent(cursor)}`, { limit }),
   sendMessage: (payload: { toUserId: string; body: string }) => post<Message>("/messages", payload),
-  readAllMessages: () => post("/messages/read-all"),
+  readAllMessages: (fromUserId?: string) =>
+    post<{ updated: number }>("/messages/read-all", fromUserId === undefined ? {} : { fromUserId }),
   readAllNotifications: () => post<{ updated: number }>("/notifications/read-all"),
   markNotification: (id: string) => patch<AppNotification>(`/notifications/${id}/read`),
   onboardingComplete: () => post("/me/onboarding/complete"),

@@ -9,16 +9,27 @@ import { AccessibilityInfo } from "react-native";
 export function useReduceMotion(): boolean {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
+    let mounted = true;
+    let receivedChange = false;
     let sub: { remove: () => void } | null = null;
     try {
-      sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      sub = AccessibilityInfo.addEventListener("reduceMotionChanged", (next) => {
+        receivedChange = true;
+        if (mounted) setReduced(next);
+      });
     } catch {
-      /* some contexts (tests) have no accessibility bridge */
+      // Some contexts do not expose a native subscription.
     }
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(setReduced)
+    void Promise.resolve()
+      .then(() => AccessibilityInfo.isReduceMotionEnabled())
+      .then((initial) => {
+        if (mounted && !receivedChange) setReduced(initial);
+      })
       .catch(() => undefined);
-    return () => sub?.remove();
+    return () => {
+      mounted = false;
+      sub?.remove();
+    };
   }, []);
   return reduced;
 }

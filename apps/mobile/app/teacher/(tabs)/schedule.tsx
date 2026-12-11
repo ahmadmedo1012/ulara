@@ -12,7 +12,9 @@ import { T } from "@/components/ui/text";
 import { Screen, PageHeader, SectionBar } from "@/components/ui/screen";
 import { Badge } from "@/components/ui/surfaces";
 import { LedgerRow, RowList } from "@/components/ui/data";
-import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
+import { EmptyState, ErrorState, OfflineState, SkeletonList } from "@/components/ui/states";
+import { useNow } from "@/hooks/useNow";
+import { civilDow, civilOf } from "@/features/student/components";
 import { arCount, useTeacherOfferings } from "@/features/teacher/components";
 
 type Slot = {
@@ -51,15 +53,17 @@ export default function TeacherSchedule() {
       .sort((a, b) => a.dow - b.dow);
   }, [offs.data]);
 
-  const todayDow = new Date().getDay();
+  const todayDow = civilDow(civilOf(new Date(useNow())));
 
   return (
     <Screen scroll>
       <AppTopBar alertsPath="/teacher/alerts" />
       <PageHeader title="جدول المحاضرات" kicker="جدولك الأسبوعيّ مع القاعات والأوقات." />
-      {offs.isLoading ? (
+      {offs.isPending && offs.isPaused ? (
+        <OfflineState />
+      ) : offs.isLoading ? (
         <SkeletonList rows={5} />
-      ) : offs.isError ? (
+      ) : offs.isError && !offs.data ? (
         <ErrorState message={humanizeError(offs.error)} onRetry={() => offs.refetch()} />
       ) : days.length === 0 ? (
         <EmptyState

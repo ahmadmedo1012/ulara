@@ -85,8 +85,9 @@ export async function renderRoute(route: string, role: AppRole) {
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
   });
   const spy = jest.spyOn(console, "error").mockImplementation(() => undefined);
+  let tree: Awaited<ReturnType<typeof render>> | undefined;
   try {
-    const tree = await render(
+    tree = await render(
       <QueryClientProvider client={queryClient}>
         <SafeAreaProvider>
           <Component />
@@ -98,6 +99,11 @@ export async function renderRoute(route: string, role: AppRole) {
     });
     return tree.toJSON();
   } finally {
-    spy.mockRestore();
+    try {
+      await tree?.unmount();
+    } finally {
+      queryClient.clear();
+      spy.mockRestore();
+    }
   }
 }

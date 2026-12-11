@@ -290,8 +290,29 @@ export const ExamTimeBar = memo(function ExamTimeBar({
  * three-way result (passed | null while manual grading pends) and the
  * released-key review on GRADED attempts.
  */
+const returnToExams = () => router.dismissTo("/student/online-exams");
+
 export default function ExamTakerScreen() {
-  const { templateId } = useLocalSearchParams<{ templateId: string }>();
+  const { templateId: rawTemplateId } = useLocalSearchParams<{ templateId?: string | string[] }>();
+  const scope = useInstitutionScope();
+  const templateId = typeof rawTemplateId === "string" ? rawTemplateId.trim() : "";
+  if (!/^[A-Za-z0-9_-]+$/.test(templateId)) {
+    return (
+      <Screen scroll>
+        <StackHeader title="الاختبار" onBack={returnToExams} />
+        <EmptyState
+          title="رابط الاختبار غير صالح"
+          message="افتح الاختبار من قائمته في التطبيق."
+          actionLabel="عرض الاختبارات"
+          onAction={returnToExams}
+        />
+      </Screen>
+    );
+  }
+  return <ExamAttemptScreen key={JSON.stringify([scope, templateId])} templateId={templateId} />;
+}
+
+function ExamAttemptScreen({ templateId }: { templateId: string }) {
   const scope = useInstitutionScope();
   const qc = useQueryClient();
   const p = usePalette();
@@ -341,7 +362,9 @@ export default function ExamTakerScreen() {
   if (navOpen && !navEverOpened) setNavEverOpened(true);
   if (confirming && !confirmEverOpened) setConfirmEverOpened(true);
 
-  const startedRef = useRef(false);
+  // Retain the one pending request across development effect replays.
+  // A different template gets a fresh component and none of this state.
+  const startRequestRef = useRef<Promise<StartExamPayload> | null>(null);
   const autoSubmittedRef = useRef(false);
   const finishingRef = useRef(false);
   const pendingSavesRef = useRef(new Map<string, Promise<void>>());
@@ -350,12 +373,11 @@ export default function ExamTakerScreen() {
 
   /* ── start on mount (spec: on mount — the payload discriminates) ── */
   useEffect(() => {
-    if (startedRef.current || !templateId) return;
-    startedRef.current = true;
+    const request = (startRequestRef.current ??= examsApi.start(templateId));
     let alive = true;
     (async () => {
       try {
-        const r = await examsApi.start(templateId);
+        const r = await request;
         if (!alive) return;
         if (r.alreadyAttempted) {
           setPhase("terminal");
@@ -753,9 +775,9 @@ export default function ExamTakerScreen() {
   if (startError) {
     return (
       <Screen scroll>
-        <StackHeader title={listedExam?.title ?? "الاختبار"} />
-        <ErrorState message={startError} onRetry={() => router.push("/student/online-exams" as never)} />
-        <Button haptic={false} label="العودة للقائمة" kind="ghost" onPress={() => router.push("/student/online-exams" as never)} />
+        <StackHeader title={listedExam?.title ?? "الاختبار"} onBack={returnToExams} />
+        <ErrorState message={startError} />
+        <Button haptic={false} label="العودة للقائمة" kind="ghost" onPress={returnToExams} />
       </Screen>
     );
   }
@@ -764,7 +786,7 @@ export default function ExamTakerScreen() {
   if (!attempt || !clock) {
     return (
       <Screen scroll={false} padded={false}>
-        <StackHeader title={listedExam?.title ?? "الاختبار"} />
+        <StackHeader title={listedExam?.title ?? "الاختبار"} onBack={returnToExams} />
         <LoadingScreen label="جارٍ تحضير الاختبار…" />
       </Screen>
     );

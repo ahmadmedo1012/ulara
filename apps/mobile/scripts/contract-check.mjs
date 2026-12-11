@@ -12,12 +12,11 @@
  *               and backend/src/modules router.ts files, joined with the mount
  *               table in backend/src/app.ts.
  *
- * The check is fully offline/static (no production traffic, no credentials).
- * A live /health ping is included only to report the deployed buildId so a
- * failure can be read against the known deployment lag.
+ * The check compares source without credentials or API fixtures. The optional
+ * public /health read reports deployment lag and never decides the result.
  *
  * Usage:
- *   node scripts/contract-check.mjs          # from apps/mobile (auto-locates ../..)
+ *   node scripts/contract-check.mjs [--offline]
  * Exit codes: 0 = no drift, 1 = drift found (or unparsable baseline), 2 = usage.
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -34,7 +33,7 @@ const HEALTH_URL = "https://ulara.vercel.app/api/v1/health";
 
 /* ---------------------------------- helpers --------------------------------- */
 
-const METHODS = { get: "GET", post: "POST", patch: "PATCH", put: "PUT", del: "DELETE" };
+const METHODS = { get: "GET", getPage: "GET", getPaged: "GET", apiGet: "GET", post: "POST", patch: "PATCH", put: "PUT", del: "DELETE" };
 
 /** Normalize a path: strip query, collapse trailing slashes, unify `:param`. */
 function norm(p) {
@@ -49,12 +48,12 @@ function normPathLiteral(p) {
 
 /**
  * Extract (METHOD, path) consumed by the mobile app from one TS source.
- * Matches the typed client helpers: get/post/patch/put/del/api/apiWithCookieCapture.
+ * Matches the typed client helpers and the session store’s apiGet alias.
  */
 function consumedFrom(src) {
   const out = new Set();
   const call =
-    /\b(?:get|post|patch|put|del|apiWithCookieCapture|api)\s*(?:<[^(]*>)?\s*\(\s*(?:"([^"]+)"|'([^']+)'|`([^`]+)`)/g;
+    /\b(?:get|post|patch|put|del|getPage|getPaged|apiGet|apiWithCookieCapture|api)\s*(?:<[^(]*>)?\s*\(\s*(?:"([^"]+)"|'([^']+)'|`([^`]+)`)/g;
   let m;
   while ((m = call.exec(src))) {
     const raw = m[1] ?? m[2] ?? m[3];
@@ -98,6 +97,12 @@ function fail(...msgs) {
   console.error("\n✖ contract-check: FAIL");
   for (const x of msgs) console.error("  " + x);
   process.exit(1);
+}
+
+const args = process.argv.slice(2);
+if (args.length > 1 || (args.length === 1 && args[0] !== "--offline")) {
+  console.error("Usage: node scripts/contract-check.mjs [--offline]");
+  process.exit(2);
 }
 
 if (!existsSync(APP_TS) || !existsSync(ROUTES_DIR)) {
@@ -167,13 +172,15 @@ if (missing.length) {
 }
 
 // 5 — live /health buildId (informational only)
-try {
-  const r = await fetch(HEALTH_URL, { signal: AbortSignal.timeout(10000) });
-  const j = await r.json().catch(() => ({}));
-  const id = j?.data?.buildId ?? j?.buildId ?? "unknown";
-  console.log(`\nlive deployed buildId: ${id} (a missing endpoint may lag deployment, not source)`);
-} catch {
-  console.log("\nlive deployed buildId: unreachable (offline) — static comparison above is still valid");
+if (args[0] !== "--offline") {
+  try {
+    const r = await fetch(HEALTH_URL, { signal: AbortSignal.timeout(10000) });
+    const j = await r.json().catch(() => ({}));
+    const id = j?.data?.buildId ?? j?.buildId ?? "unknown";
+    console.log(`\nlive deployed buildId: ${id} (a missing endpoint may lag deployment, not source)`);
+  } catch {
+    console.log("\nlive deployed buildId: unreachable (offline) — static comparison above is still valid");
+  }
 }
 
 if (missing.length) {

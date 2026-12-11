@@ -21,12 +21,9 @@
  * role, so blankness is only asserted for routes whose own role prefix
  * matches the injected session — those screens own their states.
  *
- * Known wart (measured, not hidden): run ALONE, this suite's process does
- * not exit — `--detectOpenHandles` reports nothing, and the trigger is the
- * `student/(tabs)/dashboard` cases (bisected: student/ · (tabs)/ ·
- * dashboard; every other route group exits clean). In the real gate
- * (`npm test -- --ci`, all suites) the process exits in ~11 s, verified
- * 3/3 runs. Do not add --forceExit to the gate to hide it.
+ * The Student dashboard triggers a one-time onboarding mutation. Unmount
+ * its observers and clear the per-case cache while fake timers are active,
+ * before restoring real timers; otherwise isolated Jest runs can remain alive.
  */
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -158,10 +155,11 @@ describe("every authed route survives a broken API without leaking machine text"
           mutations: { retry: false },
         },
       });
+      let tree: Awaited<ReturnType<typeof render>> | undefined;
       const spy = jest.spyOn(console, "error").mockImplementation(() => undefined);
       const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => undefined);
       try {
-        const tree = await render(
+        tree = await render(
           <QueryClientProvider client={queryClient}>
             <SafeAreaProvider>
               <Component />
@@ -183,8 +181,13 @@ describe("every authed route survives a broken API without leaking machine text"
           }
         }
       } finally {
-        spy.mockRestore();
-        warnSpy.mockRestore();
+        try {
+          await tree?.unmount();
+        } finally {
+          queryClient.clear();
+          spy.mockRestore();
+          warnSpy.mockRestore();
+        }
       }
     },
   );

@@ -106,3 +106,15 @@ describe("notificationIconUrl", () => {
     expect(notificationIconUrl(undefined)).toBeNull();
   });
 });
+
+it("sorts actual instants across offsets and keeps undated rows in an honest section", () => {
+  const { items, stickyIndices } = groupNotificationsByDay([
+    n("no-date", "unavailable"),
+    n("new", "2026-01-14T22:30:00Z"),
+    n("previous", "2026-01-14T23:45:00+02:00"),
+    n("middle", "2026-01-15T00:20:00+02:00"),
+  ], NOW);
+  expect(items.map((row) => row.key)).toEqual(["h-2026-01-15", "new", "middle", "h-2026-01-14", "previous", "h-unknown", "no-date"]);
+  expect(stickyIndices).toEqual([0, 3, 5]);
+  expect(items[5]).toMatchObject({ label: "تاريخ غير متاح" });
+});

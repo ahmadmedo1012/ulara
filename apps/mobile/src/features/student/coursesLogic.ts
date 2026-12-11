@@ -10,6 +10,15 @@
 import type { Announcement, EnrollmentRow, Lecture } from "@/api/types";
 import { latn } from "@/lib/format";
 
+/** Arabic lexical order is preferred; an unavailable Intl engine must not crash a filter. */
+function compareCatalogNames(): (a: string, b: string) => number {
+  try {
+    return new Intl.Collator("ar", { numeric: true }).compare;
+  } catch {
+    return (a, b) => (a === b ? 0 : a < b ? -1 : 1);
+  }
+}
+
 /* ══ «مقرراتي» filters (the FilterSheet state machine) ════════════════ */
 
 /** Progress bucket — derived from the enrollment's progressPct. */
@@ -89,10 +98,10 @@ export function courseFilterFacets(rows: readonly EnrollmentRow[]): { terms: str
     const d = e.offering.course.department?.name;
     if (d) departments.add(d);
   }
-  const byAr = new Intl.Collator("ar", { numeric: true });
+  const byAr = compareCatalogNames();
   return {
-    terms: [...terms].sort(byAr.compare),
-    departments: [...departments].sort(byAr.compare),
+    terms: [...terms].sort(byAr),
+    departments: [...departments].sort(byAr),
   };
 }
 
@@ -157,15 +166,15 @@ export interface CatalogDepartmentGroup {
 export function catalogDepartmentGroups(
   faculties: readonly FacultyWithDepartments[],
 ): CatalogDepartmentGroup[] {
-  const byAr = new Intl.Collator("ar", { numeric: true });
+  const byAr = compareCatalogNames();
   return faculties
     .filter((f) => (f.departments?.length ?? 0) > 0)
     .map((f) => ({
       facultyId: f.id,
       facultyName: f.name,
-      departments: [...(f.departments ?? [])].sort((a, b) => byAr.compare(a.name, b.name)),
+      departments: [...(f.departments ?? [])].sort((a, b) => byAr(a.name, b.name)),
     }))
-    .sort((a, b) => byAr.compare(a.facultyName, b.facultyName));
+    .sort((a, b) => byAr(a.facultyName, b.facultyName));
 }
 
 /* ══ Grid pairing (the list/grid segmented toggle) ════════════════════ */
