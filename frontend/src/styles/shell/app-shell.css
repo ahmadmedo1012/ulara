@@ -102,7 +102,23 @@
 .has-shell .sidebar .sidebar-role-code {
   color: color-mix(in srgb, var(--w-paper) 72%, var(--w-ink));
 }
+/* The Settings and navigation pickers expose three explicit segments. */
+.has-shell .theme-toggle {
+  inline-size: max-content;
+  block-size: auto;
+  flex: none;
+  padding: var(--w-s1);
+  background: var(--w-paper-2);
+}
+.has-shell .theme-toggle::after { content: none; }
+.has-shell .theme-toggle-option {
+  min-inline-size: var(--w-touch);
+  min-block-size: var(--w-touch);
+}
+.has-shell .set-row:has(> .theme-toggle) { flex-wrap: wrap; }
+.has-shell .set-row:has(> .theme-toggle) > .set-row-main { flex-basis: 14ch; }
 .has-shell .sidebar .theme-toggle {
+  background: var(--w-ink);
   border-color: color-mix(in srgb, var(--w-paper) 22%, transparent);
 }
 .has-shell .sidebar .theme-toggle-option {
