@@ -1,9 +1,9 @@
 {
-  "_comment": "T-22 Track B ratchet baseline — measured analyzer output. Counts may only improve; when a count drops, re-pin it here in the SAME commit (scripts/deadcode/check.sh --update). Pinned tools: knip@5.88.1, jscpd@5.4.2, dependency-cruiser@18.7.2 (+ typescript@5.7.2 for depcruise); jscpd minTokens=70.",
+  "_comment": "T-22 Track B ratchet baseline — measured analyzer output. Counts may only improve; when a count drops, re-pin it here in the SAME commit (scripts/deadcode/check.sh --update). Pinned tools: knip@5.88.1, jscpd@5.4.2, dependency-cruiser@18.7.2 (+ typescript@5.7.2 for depcruise); jscpd minTokens=70. Final-takeover re-pin (measured on the integrated tree): unusedFiles 3->0 + unusedExports 3->2 are improvements (knip gains the tests/quality entries the #131 quality project runs under + the #128 paydown). unusedExportedTypes 31->32 + duplicateBlocks 229->231 reproduce byte-identical on pristine origin/main (measured before any takeover merge; the #128 handoff b292c12f flagged exactly this integrator re-pin) — main-own debt, the trajectory resumes from these floors. unlisted stays 0: perf-measure.mjs now imports the explicitly declared playwright devDependency.",
   "knip": {
-    "unusedFiles": 3,
-    "unusedExports": 3,
-    "unusedExportedTypes": 31,
+    "unusedFiles": 0,
+    "unusedExports": 2,
+    "unusedExportedTypes": 32,
     "unusedDependencies": 0,
     "unusedDevDependencies": 0,
     "unlisted": 0,
@@ -11,7 +11,7 @@
     "duplicates": 0
   },
   "jscpd": {
-    "duplicateBlocks": 229
+    "duplicateBlocks": 231
   },
   "depcruise": {
     "circularDependencies": 0

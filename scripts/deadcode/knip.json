@@ -11,6 +11,8 @@
     "tests/pixel/**/*.ts",
     "tests/ios/**/*.ts",
     "tests/motion/**/*.ts",
+    "tests/quality/**/*.ts",
+    "tests/quality/shared/perf-measure.mjs",
     "src/components/illustrations/r359/*.tsx"
   ],
   "ignoreDependencies": [
