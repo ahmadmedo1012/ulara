@@ -15,9 +15,15 @@ Judged by viewed pixels and measured numbers, not by gates.
    **0.80 → 0.95**, LCP **4.3 s → 0.8–1.0 s**, TBT 220–240 ms, CLS ≤0.005.
    *Remaining:* entry CSS 104.6 KB gz split by page family (landing critical
    ≤~40 KB), student-dashboard TBT ≤350 ms (needs an authed Lighthouse run).
-3. **T4 · Flagship screens** — student dashboard, mastery matrix, lecture
-   player, exam, teacher grading, admin/owner dashboards. Two variants each,
-   pick one, finish states + dark + 360/390/430. *Target:* rubric ≥ 9.
+3. **T4 · Flagship screens — mastery matrix DONE (wave 4).** The matrix now
+   opens with the **mastery atlas**: one 100% bar per course split by the five
+   levels, the concept total beside the name, a direct-label line, and a row
+   that jumps to its heat block. Shipped to production and driven there at
+   1440/390 in both themes (0 console errors, 0 failed requests); pending,
+   error and empty states forced locally. *Remaining:* student dashboard,
+   lecture player, exam, teacher grading, admin/owner dashboards — two
+   variants each, pick one, finish states + dark + 360/390/430. *Target:*
+   rubric ≥ 9.
 4. **T3 · Motion 2.0** — shared-element list → detail, FLIP reorders,
    skeleton → content, KPI tickers, sheet physics; every motion with a viewed
    strip and a reduced-motion twin.
@@ -36,5 +42,7 @@ ship to `main` when the built app smokes clean.
 
 ## Current numbers (measured)
 - Landing overlap audit: 0 findings at 320–1920, both themes.
-- Production mobile Lighthouse (r411 baseline): perf 0.82 · LCP 2.4 s ·
-  CLS 0.024 · TBT 510 ms. Re-measure after T6.
+- Production mobile Lighthouse `/` (after T6 + T4): perf **0.96** ·
+  LCP **0.88 s** · CLS **0.004** · TBT **206 ms** · a11y **1.0**.
+- Matrix atlas on production: 1 course, 8 concepts, row jump lands the block
+  at 140 px (390) / 307 px (1440); level filter dims 6 cells.
