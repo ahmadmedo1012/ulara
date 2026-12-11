@@ -988,8 +988,8 @@ body {
 .content-inner .ind-sched-dayname { color: var(--w-ink-2); font-size: var(--w-fs-caption); }
 .content-inner .ind-sched-date { color: var(--w-ink-3); font-variant-numeric: tabular-nums; }
 .content-inner .ind-sched-day--today .ind-sched-head { background: var(--w-amber-soft); }
-.content-inner .ind-sched-day--today .ind-sched-dayname { color: var(--w-amber-deep); font-weight: 700; }
-.content-inner .ind-sched-day--today .ind-sched-date { color: var(--w-amber-deep); font-weight: 600; }
+.content-inner .ind-sched-day--today .ind-sched-dayname { color: var(--w-amber-text); font-weight: 700; }
+.content-inner .ind-sched-day--today .ind-sched-date { color: var(--w-amber-text); font-weight: 600; }
 .content-inner .ind-sched-slots { padding: var(--w-s1) var(--w-s2) var(--w-s2); gap: var(--w-s1); }
 .content-inner .ind-sched-slot {
   border-block-start: 1px solid var(--w-line);
