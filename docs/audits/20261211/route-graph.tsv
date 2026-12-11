@@ -1,0 +1,53 @@
+/auth/forgot-password	ForgotPasswordPage	./pages/auth/ForgotPasswordPage
+/auth/reset-password	ResetPasswordPage	./pages/auth/ResetPasswordPage
+/register	Navigate	
+/universities	Navigate	
+/features	Navigate	
+/__brand	BrandPage	./pages/BrandPage
+/__design	DesignPage	./pages/DesignPage
+/__design/life	LifeLabPage	./pages/LifeLabPage
+/__plates	PlatesPage	./pages/PlatesPage
+/student/courses/:offeringId	CourseDetailPage	./pages/student/CourseDetailPage
+/student/lectures/:lectureId	LecturePlayerPage	./pages/student/LecturePlayerPage
+/student/exams	Navigate	
+/student/training	Navigate	
+/student/training/:slug	ParamRedirect	
+/student/training/:slug/lesson/:lessonId	ParamRedirect	
+/student/achievements	Navigate	
+/student/community	Navigate	
+/student/colleges	Navigate	
+/training/:slug	TrainingTrackPage	./pages/student/TrainingPages
+/training/:slug/lesson/:lessonId	TrainingLessonPage	./pages/student/TrainingPages
+/student/online-exams/:id	ExamTakerPage	./pages/exams/OnlineExamsPages
+/teacher/exams/:templateId	ExamTemplateDetailPage	./pages/teacher/ExamAuthorPages
+/teacher/intelligence/:offeringId	TeacherOfferingDetailPage	./pages/teacher/TeacherIntelligencePage
+/admin/permissions/:id	AdminPermissionsPage	./pages/admin/AdminGovernancePages
+/admin/analysis	AdminAnalysisPage	./pages/admin/AdminExtraPages
+/owner/institutions/:slug	OwnerInstitutionDetailPage	./pages/owner/OwnerPages
+/institution/people/:id	InstitutionPersonDetailPage	./pages/institutional/PeoplePage
+/institution/councils/:id	InstitutionCouncilDetailPage	./pages/institutional/CouncilDetailPage
+/institution/councils/:id/meetings/:meetingId	InstitutionMeetingDetailPage	./pages/institutional/CouncilDetailPage
+/institution/programs/:id	InstitutionProgramDetailPage	./pages/institutional/ProgramDetailPage
+/institution/facilities/:id	InstitutionFacilityDetailPage	./pages/institutional/FacilitiesPage
+/institution/research/:id	InstitutionResearchDetailPage	./pages/institutional/ResearchPage
+/colleges/leaderboard	CollegesLeaderboardPage	./pages/colleges/CollegePages
+/colleges/:id	CollegeDetailPage	./pages/colleges/CollegePages
+/campus	(outlet/children)	
+/legal/privacy	(outlet/children)	
+/legal/terms	(outlet/children)	
+/legal/cookies	(outlet/children)	
+/legal/accessibility	(outlet/children)	
+/legal/security	(outlet/children)	
+/legal/data	(outlet/children)	
+/about	(outlet/children)	
+/help	(outlet/children)	
+/contact	(outlet/children)	
+/app	(outlet/children)	
+/vision/:slug	VisionDetailPage	./pages/vision/VisionPages
+/document/:filename	DocumentViewerPage	./pages/DocumentViewerPage
+/competitions/:id	CompetitionDetailPage	./pages/competitions/CompetitionsPages
+/404	NotFoundPage	./pages/NotFoundPage
+/500	Error500Page	./pages/Error500Page
+/403	Error403Page	./pages/Error403Page
+/maintenance	MaintenancePage	./pages/MaintenancePage
+*	NotFoundPage	./pages/NotFoundPage
