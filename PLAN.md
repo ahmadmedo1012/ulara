@@ -15,13 +15,16 @@ Judged by viewed pixels and measured numbers, not by gates.
    **0.80 → 0.95**, LCP **4.3 s → 0.8–1.0 s**, TBT 220–240 ms, CLS ≤0.005.
    *Remaining:* entry CSS 104.6 KB gz split by page family (landing critical
    ≤~40 KB), student-dashboard TBT ≤350 ms (needs an authed Lighthouse run).
-3. **T4 · Flagship screens — mastery matrix DONE (wave 4).** The matrix now
+3. **T4 · Flagship screens — matrix (wave 4) and student dashboard
+   (wave 5) DONE.** The dashboard now shows its learning body open
+   (courses, gaps, grades read as an empty sheet before), wraps a row on
+   its own container, and its KPI chips read whole. *Matrix detail:* The matrix now
    opens with the **mastery atlas**: one 100% bar per course split by the five
    levels, the concept total beside the name, a direct-label line, and a row
    that jumps to its heat block. Shipped to production and driven there at
    1440/390 in both themes (0 console errors, 0 failed requests); pending,
-   error and empty states forced locally. *Remaining:* student dashboard,
-   lecture player, exam, teacher grading, admin/owner dashboards — two
+   error and empty states forced locally. *Remaining:* lecture player,
+   exam, teacher grading, admin/owner dashboards — two
    variants each, pick one, finish states + dark + 360/390/430. *Target:*
    rubric ≥ 9.
 4. **T3 · Motion 2.0** — shared-element list → detail, FLIP reorders,
@@ -46,3 +49,8 @@ ship to `main` when the built app smokes clean.
   LCP **0.88 s** · CLS **0.004** · TBT **206 ms** · a11y **1.0**.
 - Matrix atlas on production: 1 course, 8 concepts, row jump lands the block
   at 140 px (390) / 307 px (1440); level filter dims 6 cells.
+- Student dashboard on production (wave 5): courses, gaps and grades read
+  open; gap rows hold one line in the 345 px rail; 0 console errors and 0
+  failed requests at 1440/390 in both themes. Production mobile `/`
+  Lighthouse after wave 5: perf **0.95** · LCP **884 ms** · TBT **227 ms** ·
+  CLS **0.004** · a11y **1.0**.
