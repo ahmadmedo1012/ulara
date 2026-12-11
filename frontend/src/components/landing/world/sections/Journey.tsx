@@ -358,6 +358,12 @@ export default function Journey() {
               <div className="w2-story-skin">
                 <Skin />
               </div>
+              {/* r413 T1 — the story's two poles, named: the clutter is
+                  «قبل أُلارا» and the risen product skin is «بعد أُلارا».
+                  The after-chip fades in with the same --p the scrub
+                  writes, so the resolution is legible at a glance and
+                  the narrative reads without touching the tabs. */}
+              <span className="w2-story-after" aria-hidden="true">بعد أُلارا</span>
               <span className="w2-story-flag">بيانات تجريبية</span>
             </div>
           </div>

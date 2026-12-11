@@ -501,7 +501,9 @@ html:has(.w2-root) { font-size: 16px; }
   max-inline-size: 1200px;
   margin-inline: auto;
   padding-inline: clamp(var(--w-s4), 5vw, var(--w-s8));
-  margin-block-end: var(--w-s6);
+  /* r413 T1 rhythm: head → body is one step of air, not the same rung
+     as the band seam (the seam now carries the page's cadence). */
+  margin-block-end: var(--w-s5);
 }
 .w2-section-title {
   font-size: var(--w-fs-h1); /* type-gate: allow — world contract h1 clamp rung (shared tokens sheet) */
@@ -518,16 +520,27 @@ html:has(.w2-root) { font-size: 16px; }
 /* bands on the ladder: every band after the hero is a SHEET — rounded
    top corners overlapping the previous band by one seam (no cut edges,
    one continuous ground). */
-/* r403 A1 — every sheet band gets one more step of air, and its head
-   breathes before the body: the rhythm read cramped between bands
-   because padding and head gap sat on the same rung. */
+/* r413 T1 — ONE band cadence for the whole page. Measured before this
+   pass: every seam carried 200–235px of cream between the last text of
+   one band and the first text of the next (the brief's ceiling is
+   ~140px). The seam is now a single rung — 64px of padding either side
+   of the 24px sheet overlap — so every section reads as one continuous
+   act, and only the head → body gap (--w-s5) separates title from
+   content. */
 .w2-windows, .w2-pillars, .w2-institutions, .w2-principles, .w2-faq, .w2-journey {
   position: relative;
-  padding-block: calc(var(--w-s9) + var(--w-s4));
+  padding-block: var(--w-s8);
   border-start-start-radius: var(--w-r-xl);
   border-start-end-radius: var(--w-r-xl);
   margin-block-start: calc(-1 * var(--w-s5));
   box-shadow: 0 -8px 24px -20px color-mix(in srgb, var(--w-ink) 25%, transparent);
+}
+/* phones: the same cadence, one rung tighter — a 64px seam on a 390px
+   column is half a screen of paper between two cards */
+@media (max-width: 720px) {
+  .w2-windows, .w2-pillars, .w2-institutions, .w2-principles, .w2-faq, .w2-journey {
+    padding-block: var(--w-s7);
+  }
 }
 .w2-windows, .w2-institutions, .w2-faq { background: var(--w2-ground-2); }
 .w2-pillars, .w2-principles { background: var(--w2-ground); }
@@ -1213,9 +1226,15 @@ html:has(.w2-root) { font-size: 16px; }
   text-decoration: none;
   box-shadow: 0 -6px 24px -12px color-mix(in srgb, var(--w-ink) 40%, transparent);
   transform: translateY(100%);
+  /* r413 T1 — at the top the bar is GONE, not sliding away: its 300ms
+     exit left the fixed layer overlapping the hero's mastery card at
+     rest (the r369 overlap audit's text-over-text finding at 320–390).
+     Visibility flips with the state, so the door is absent from the
+     fold it does not belong to. */
+  visibility: hidden;
   transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
 }
-.w2-root[data-past-hero='true'] .w2-sticky-cta { transform: translateY(0); }
+.w2-root[data-past-hero='true'] .w2-sticky-cta { transform: translateY(0); visibility: visible; }
 @media (max-width: 720px) {
   .w2-sticky-cta { display: flex; }
 }

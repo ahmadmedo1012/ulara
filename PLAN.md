@@ -4,11 +4,12 @@ Judged by viewed pixels and measured numbers, not by gates.
 
 ## Ranked tracks (impact × reach)
 
-1. **T1 · Landing 3.0** — signature hero moment (done in wave 1: the
-   interactive mastery path), then a scroll narrative that resolves each role's
-   problem in view, a tight rhythm (no band over ~140 px), phone composition.
-   *Visible target:* a visitor can try one thing in the hero and each section
-   ends on content.
+1. **T1 · Landing 3.0 — DONE (waves 1–2).** Signature hero moment (the
+   interactive mastery path), one band cadence (measured ink gaps 126–150 px
+   at 1440, 87–107 px at 390, was 200–235), the role story naming both poles
+   («قبل / بعد أُلارا»), and a phone variant that reads words → before → after
+   with no pinned hijack. *Still open under T1:* the live fixture demo beyond
+   the mastery path, and the mega footer.
 2. **T6 · Performance users feel** — split the entry CSS by page family,
    cut the react entry scripting, cut dashboard TBT. *Target:* production
    mobile `/` perf ≥ 0.92, LCP ≤ 2.0 s, TBT ≤ 300 ms, CLS ≤ 0.05.

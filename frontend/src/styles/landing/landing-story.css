@@ -28,6 +28,10 @@
    (the eye lands on the scrub, the words follow). */
 .w2-story-pin {
   grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  /* r413 T1 rhythm: the story band follows the page's inline measure —
+     it was the one full-bleed section (measured: 0px inline padding),
+     so its copy touched the phone edge and the stage ran to the rim. */
+  padding-inline: clamp(var(--w-s4), 5vw, var(--w-s8));
 }
 .w2-story-copy { order: 2; }
 .w2-story-stage-wrap { order: 1; }
@@ -55,7 +59,10 @@
   color: var(--w2-ink-2, var(--w-ink));
   font-size: 0.75rem;
   font-weight: 700;
-  opacity: calc(1 - var(--f, 0));
+  /* r413 T1 — one label at a time: the desk's cap leaves as the
+     «بعد أُلارا» chip arrives (same --p the scrub writes). */
+  opacity: calc(1 - clamp(0, calc((var(--p, 1) - 0.35) / 0.3), 1));
+  transition: opacity var(--life-spring-gentle-dur) var(--life-spring-gentle);
 }
 
 /* the notes: one size family, two surface tints, tilted like papers
@@ -113,8 +120,50 @@
              scale(calc(0.965 + 0.035 * clamp(0, calc((var(--p, 1) - 0.15) / 0.35), 1)));
 }
 
+/* ── 2b · r413 T1 — the story's two poles, named on the stage ─────
+   «قبل أُلارا» marks the desk; «بعد أُلارا» marks the product skin and
+   fades in on the same --p the scrub writes. The section title says
+   «قبل أُلارا، وبعدها» — now the stage says which is which. */
+.w2-story-after {
+  position: absolute;
+  z-index: var(--r4-z-flag);
+  inset-block-start: 14px;
+  inset-inline-start: 14px;
+  padding: 2px var(--w-s2);
+  border-radius: var(--w-r-pill);
+  background: var(--w-amber);
+  color: var(--w-ink-on-amber, var(--w-ink));
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: clamp(0, calc((var(--p, 1) - 0.35) / 0.3), 1);
+  transform: translateY(calc(6px * (1 - clamp(0, calc((var(--p, 1) - 0.35) / 0.3), 1))));
+}
+@media (prefers-reduced-motion: reduce) {
+  .w2-story-after { opacity: 1; transform: none; }
+  .w2-story-clutter-cap { transition: none; }
+}
+
 /* ── 3 · phones: the same before → after, stacked and un-pinned ──── */
 @media (max-width: 960px) {
+  /* r413 T1 — the two-column flip above is UNCONDITIONAL and this
+     sheet loads after public-story.css, so its ≤960 single-column
+     override never won: measured at 390 the pin still laid out
+     199px + 166px and the copy column ran off the inline-start edge.
+     The stack is re-declared here, in the sheet that owns the flip. */
+  .w2-story-pin {
+    position: static;
+    grid-template-columns: 1fr;
+    min-block-size: 0;
+    gap: var(--w-s5);
+  }
+  /* phones read words → proof: the chapter's role, title and points
+     come before the before → after card (the desktop flip put the
+     stage first, which on a stack opened with unlabelled clutter) */
+  .w2-story-copy { order: 1; }
+  .w2-story-stage-wrap { order: 2; }
+  /* the skin's own «بعد أُلارا» caption (below) is the phone label —
+     the absolute chip would sit over the desk's cap */
+  .w2-story-after { display: none; }
   .w2-story-stage {
     block-size: auto;
     min-block-size: 0;
@@ -147,6 +196,11 @@
     opacity: 1;
     transform: none;
     min-block-size: 360px;
+    /* the scrub does not exist on the stacked layout: the shared rest
+       rule (visibility:hidden until p>.15) left the phone stage as a
+       blank white card below the before-strip. The phone composition
+       is the finished pair — notes then skin — always. */
+    visibility: visible;
   }
   /* the skin's matching «بعد» caption — the stacked pair reads as
      one before → after sentence even mid-scroll */
