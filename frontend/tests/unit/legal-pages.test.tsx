@@ -409,8 +409,9 @@ describe('R320 §D — the real facts (every sentence from real code)', () => {
     expect(text).toContain('@test.ly');
     expect(text).toContain('12345678');
     expect(text).toContain('خمسة أدوار');
-    // the forgot-password truth: no mail is sent yet (honest, no promise)
-    expect(text).toContain('لا يوجد بريد يُرسَل من المنصّة بعد');
+    const resetLink = screen.getByRole('link', { name: 'صفحة استعادة كلمة المرور' });
+    expect(resetLink).toHaveAttribute('href', '/auth/forgot-password');
+    expect(text).toContain('إذا لم تصلك الرسالة');
     expect(text).toContain('تقليل الحركة');
     expect(text).toContain('/legal/*');
     const ledgerLink = screen.getByRole('link', { name: /صفحة التخزين المحلي/ });
@@ -426,8 +427,10 @@ describe('R320 §D — the real facts (every sentence from real code)', () => {
       // the working password is NOT published on the public prod page
       expect(text).not.toContain('12345678');
       expect(text).not.toContain('@test.ly');
-      // the honest reset truth survives the gate — the promise, not the secret
-      expect(text).toContain('لا يوجد بريد يُرسَل من المنصّة بعد');
+      // Recovery and an honest fallback survive the credential gate.
+      expect(screen.getByRole('link', { name: 'صفحة استعادة كلمة المرور' }))
+        .toHaveAttribute('href', '/auth/forgot-password');
+      expect(text).toContain('إذا لم تصلك الرسالة');
       expect(text).toContain('الحساب الذي وصلك');
     } finally {
       (import.meta.env as { DEV: boolean }).DEV = dev;

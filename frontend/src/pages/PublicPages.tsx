@@ -250,20 +250,18 @@ const faqs = (showPilotAccounts: boolean): ReadonlyArray<{ q: string; cat: strin
   {
     q: 'نسيت كلمة المرور، ماذا أفعل؟',
     cat: 'الدخول',
-    a: showPilotAccounts ? (
+    a: (
       <>
-        الحقيقة كاملة: لا يوجد بريد يُرسَل من المنصّة بعد. حسابات <bdi className="lg-code lg-mono" dir="ltr">@test.ly</bdi> كلمة مرورها
-        معروفة (<bdi className="lg-code lg-mono" dir="ltr">12345678</bdi>) فتُملأ من صفحة الدخول مباشرة؛ وإن كان حسابك الخاص فقدنا كلمة
-        مروره فالطريق اليوم <Link to="/contact" className="lg-link">قناة التواصل</Link>، ولا نعدك بغير ما
-        يعمل.
-      </>
-    ) : (
-      <>
-        الحقيقة كاملة: لا يوجد بريد يُرسَل من المنصّة بعد. حساب تجريبي؟ استخدم بيانات الحساب الذي وصلك
-        من فريق التجربة وادخل بها مباشرة من
-        {' '}<Link to="/auth" className="lg-link">صفحة الدخول</Link>؛ وإن كان حسابك الخاص فقدنا كلمة
-        مروره فالطريق اليوم <Link to="/contact" className="lg-link">قناة التواصل</Link>، ولا نعدك بغير ما
-        يعمل.
+        اطلب رابط الاستعادة من <Link to="/auth/forgot-password" className="lg-link">صفحة استعادة كلمة المرور</Link>.
+        إذا لم تصلك الرسالة، فتحقّق من مجلد البريد غير المرغوب فيه أو استخدم
+        {' '}<Link to="/contact" className="lg-link">قناة التواصل</Link>.
+        {' '}{showPilotAccounts ? (
+          <>لحسابات <bdi className="lg-code lg-mono" dir="ltr">@test.ly</bdi> التجريبية، استخدم كلمة المرور
+            {' '}<bdi className="lg-code lg-mono" dir="ltr">12345678</bdi> من <Link to="/auth" className="lg-link">صفحة الدخول</Link>.</>
+        ) : (
+          <>لحساب تجريبي، استخدم بيانات الحساب الذي وصلك من فريق التجربة في
+            {' '}<Link to="/auth" className="lg-link">صفحة الدخول</Link>.</>
+        )}
       </>
     ),
   },
