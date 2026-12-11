@@ -130,8 +130,12 @@ export function InstitutionOrganizationPage() {
   const [typeFilter, setTypeFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
+  /* r416: the ?unit= deep link actually SELECTS the unit — the old
+   * code kept selectedId null (the tree highlighted the node via a
+   * separate activeId, but every detail query keyed on selectedId,
+   * so the UNIT FILE panel never rendered from a deep link). */
+  const [selectedId, setSelectedId] = useState<string | null>(() => searchParams.get('unit'));
 
   const treeQuery = useOrgUnitTree();
   const listQuery = useOrgUnits({
@@ -546,6 +550,23 @@ export function InstitutionOrganizationPage() {
         busy={busy}
         serverError={formError}
         wide
+        /* r416: the edit dialog PREFILLS its values — an untouched
+         * parent select used to submit '' → `?? null` → the PATCH sent
+         * parentId: null and silently RE-ROOTED the unit to top level
+         * (orgUnitUpdateSchema.parentId is .nullable(), so the server
+         * accepted it). With the current parent pre-selected, the
+         * `?? null` arm becomes the one deliberate path: only a user
+         * who EXPLICITLY picks «بلا أصل» sends null. */
+        initialValues={editing ? {
+          nameAr: editing.nameAr,
+          nameEn: editing.nameEn ?? '',
+          type: editing.type,
+          code: editing.code ?? '',
+          parentId: editing.parentId ?? '',
+          location: editing.location ?? '',
+          contactEmail: editing.contactEmail ?? '',
+          contactPhone: editing.contactPhone ?? '',
+        } : presetParent ? { parentId: presetParent } : undefined}
         onCancel={() => setFormOpen(false)}
         onSubmit={submitUnit}
       />

@@ -55,13 +55,17 @@ const personFormFields = (
 ];
 
 /** Form values → the person write input — shared by the create body
- *  and the update input object (was a literal twin). */
+ *  and the update input object (was a literal twin).
+ * r416: primaryOrgUnitId ships undefined when unset — the DTO's
+ * optionalId is .optional() (NOT .nullable(), dto.ts), so the old
+ * `?? null` answered a 400 on every person created without a unit,
+ * with the generic «تحقّق من البيانات المُدخلة» and no field named. */
 const personInput = (values: InstFormValues) => ({
   fullNameAr: values.fullNameAr as string,
   fullNameEn: values.fullNameEn as string | undefined,
   category: values.category as never,
   staffNumber: values.staffNumber as string | undefined,
-  primaryOrgUnitId: (values.primaryOrgUnitId as string | undefined) ?? null,
+  primaryOrgUnitId: values.primaryOrgUnitId as string | undefined,
   hiredAt: values.hiredAt as string | undefined,
   email: values.email as string | undefined,
   phone: values.phone as string | undefined,
