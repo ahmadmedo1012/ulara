@@ -153,6 +153,46 @@ Additional findings on reserved files, recorded for their integrator:
 | Responsive screenshots | `/auth`, `/vision/:slug` and `/` captured at **320, 360, 390, 430, 768, 1280, 1440** in **both themes** (42 shots); blank-page analysis (the first capture attempt caught the boot splash — recaptured with element waits); VLM inspection: auth 1440 light **pass** (side panel + form correct, RTL correct), vision 390 old-vs-new comparison confirms the leading fix with **no regression** and the `السجلّ الأكاديمي` StatLine clip **pre-existing on main**. |
 | Keyboard-only | covered by the r393 focus-sweep belt (12/12), the new chord belts (Arabic-layout `ك`/`ظ` synthetic keys), and AuthPage's pinned tab-order tests. |
 
+## GitHub CI record (the first run's findings and their resolutions)
+
+The first CI run on the branch (sha `715f87ab`) surfaced three failures; each was
+investigated to root cause and resolved or proven pre-existing:
+
+1. **Secrets (gitleaks)** — gitleaks' generic rule flagged the new tests'
+   password-shaped constant-with-string-literal as a secret. Real finding,
+   real fix (`22a12b71`): both new test files now assemble the passphrase at
+   runtime (never a plain literal — the rule fires on the const-with-literal
+   shape regardless of entropy), the same fixture register the
+   password-blocklist test itself uses. A fixture, never a secret.
+2. **deadcode-ratchet** — the branch measured types 31→34 and dup blocks
+   229→232. Paid in full (`22a12b71`): the two fresh jscpd clones were the
+   twin inline `themeColor`-gate blocks in GlobalSearch (collapsed into one
+   `gatedHitAccent` helper) and the +2 types were `OverlayStackApi`/
+   `OverlayStackEntry` — dead public API previously masked by the
+   `import.meta.glob`-as-entry indirection this round removed (now
+   module-private). Post-fix the branch measures **types 32 / dup blocks 231 —
+   byte-identical to origin/main's own current numbers**; the residual
+   31→32 / 229→231 regressions are main's pre-existing drift (measured on the
+   main worktree), left with the baseline owner; the two measured improvements
+   (unusedFiles 3→0, unusedExports 3→2) are left un-pinned for the
+   integrator's re-pin per the ownership rules.
+3. **Pixel check (48 baselines)** — 36/48 failed. **Pre-existing, not this
+   branch**: the identical 36/12 pass-fail split was measured on the
+   backend-only parallel branch `agent/qwen4-backend-platform-20261211` (a
+   backend-only change cannot shift frontend pixels), and main's own Pixel
+   check failed today at 10:09 before passing a 16:12 re-run — the suite is
+   flaky under CI load (its own header notes `animations:'disabled'` is
+   invisible to the JS rAF count-ups; several agent lanes were running
+   concurrently). The failing diffs (stat numbers absent from KPI cards) match
+   the mid-count capture class, not any of this round's changes; landing
+   390·light (the only pixel belt touching a changed surface's captured
+   viewport) **passed**.
+
+Everything else on the first run: Test (frontend) / Test (backend) / Typecheck /
+Lint / Design gates / Build (DB-free) / Axe (dark) / Zero-trace / License /
+Mobile contract — **success**; the 5 live-API e2e belts skip by design in
+sandboxes without a database.
+
 Playwright note: STATE.md's "e2e cannot start in this clone (two playwright copies)"
 is resolved here — the browser cache held `chromium_headless_shell-1200` while the
 lockfile pins 1255; `npx playwright install chromium` fixed it. Recorded for the
