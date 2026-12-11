@@ -25,7 +25,8 @@ export const trainingApi = {
   catalog: () => get<TrainingTrack[]>("/training/catalog"),
   track: (slug: string) => get<TrainingTrack & { lessons: TrainingLesson[] }>(`/training/tracks/${slug}`),
   enroll: (slug: string) => post<unknown>(`/training/tracks/${slug}/enroll`),
-  completeLesson: (lessonId: string, quizAnswer?: string) => post<unknown>(`/training/lessons/${lessonId}/complete`, quizAnswer ? { quizAnswer } : undefined),
+  completeLesson: (lessonId: string, quizAnswer?: string) =>
+    post<unknown>(`/training/lessons/${lessonId}/complete`, quizAnswer ? { quizAnswer } : {}),
   mine: () => get<TrainingEnrollment[]>("/training/me"),
   badges: () => get<TrainingBadge[]>("/training/me/badges"),
   certificates: () => get<{ id: string; title: string; issuer?: string; hours?: number; status?: string; issuedAt?: string | null }[]>("/training/me/certificates"),

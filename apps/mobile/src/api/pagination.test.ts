@@ -1,9 +1,11 @@
 import { adminApi } from "./admin";
 import { catalogApi } from "./catalog";
+import { learningApi } from "./learning";
 import { ownerApi } from "./owner";
 import { researchApi } from "./research";
 import { socialApi } from "./social";
 import { studentApi } from "./student";
+import { trainingApi } from "./training";
 
 const page = 2;
 const limit = 3;
@@ -16,6 +18,7 @@ const cases: [string, () => Promise<unknown>, Record<string, string>?][] = [
   ["/admin/papers", () => adminApi.papers(page, limit), {}],
   ["/admin/papers", () => researchApi.papersAdmin(page, limit, "علوم"), { q: "علوم" }],
   ["/admin/users", () => adminApi.users({ page, limit, role: "STUDENT" }), { role: "STUDENT" }],
+  ["/courses", () => learningApi.courses({ page, limit, institutionSlug: "test-college" }), { institutionSlug: "test-college" }],
   ["/library/books", () => catalogApi.libraryBooks({ page, limit, q: "علوم" }), { q: "علوم" }],
   ["/owner/users", () => ownerApi.users({ page, limit }), {}],
   ["/owner/activity", () => ownerApi.activity(page, limit), {}],
@@ -60,5 +63,22 @@ it.each([undefined, "ckdiy9p2k0000hf6qyc7e2rtg"])(
     expect(init.method).toBe("POST");
     expect(init.headers["Content-Type"]).toBe("application/json");
     expect(JSON.parse(init.body)).toEqual(fromUserId === undefined ? {} : { fromUserId });
+  },
+);
+
+
+it.each([undefined, "إجابة"])(
+  "sends a JSON object when completing a training lesson (answer %s)",
+  async (quizAnswer) => {
+    fetchMock.mockClear();
+    const result = { newlyCompleted: true, pointsAwarded: 5, totalPoints: 20, level: 1, newBadges: [] };
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, text: async () => JSON.stringify({ data: result }) });
+
+    await expect(trainingApi.completeLesson("lesson-1", quizAnswer)).resolves.toEqual(result);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toMatch(/\/api\/v1\/training\/lessons\/lesson-1\/complete$/);
+    expect(init.method).toBe("POST");
+    expect(init.headers["Content-Type"]).toBe("application/json");
+    expect(JSON.parse(init.body)).toEqual(quizAnswer === undefined ? {} : { quizAnswer });
   },
 );
