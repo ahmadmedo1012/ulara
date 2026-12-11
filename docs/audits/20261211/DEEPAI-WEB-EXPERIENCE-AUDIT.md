@@ -58,9 +58,18 @@ No second GLM worktree or branch was found locally or on the remote at inspectio
 
 (Report lands here at integration; round 1 was cancelled after ~1 h with zero file changes, round 2 running with full access.)
 
-### Subagent B — UX + accessibility (`agent/deepai/ux-accessibility-20261211`)
+### Subagent B — UX + accessibility (`agent/deepai/ux-accessibility-20261211`) — INTEGRATED
 
-(Report lands here at integration; round 1 was cancelled after ~1 h with zero file changes, round 2 running with full access.)
+Round 1 cancelled after ~1 h with zero file changes; round 2 (full access) shipped 4 milestones, pushed to origin. Lead review: diff inspected, no protected path touched, fixes ride the shared `useFocusTrap`/`overlayStack` contracts.
+
+| commit | content |
+|---|---|
+| `e14137ae` | measured route matrix (53 literal + 106 dynamic `ROUTES.*` = 159 routes) → SUBAGENT-B-UX-A11Y.md |
+| `3c9c4bf0` | measured keyboard audit: /auth tab order + `getByLabel` OK; bottom-nav targets 78×69 px (≥44); bell→panel traps focus, Esc restores; 0 unnamed focusables |
+| `b5c9082e` | **F-1 (HIGH)** PrintDocHost `aria-modal` dialog had no trap/Esc/initial focus → shared `useFocusTrap` + `print-doc` overlay kind; **F-2 (MED)** AuthPage demo panel → named region + Esc + focus restore |
+| `ab9d70e6` | keyboard-journeys quality belt (`tests/quality/ux/`), 6 Playwright specs |
+
+Lead verification (independent, in the subagent's own worktree): vitest `tests/quality` **7/7**, Playwright `--project=quality` **6/6** — both reproduced green before merge. Integrated into the lead branch at `5e942cbf` (playwright.config duplicate block deduped at `b1f11ebd`; combined belt **23/23**).
 
 ## 7. Remaining defects and deferred fixes
 
