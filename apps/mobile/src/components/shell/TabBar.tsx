@@ -258,7 +258,7 @@ function TabButton({
     <Pressable
       accessibilityRole="tab"
       accessibilityLabel={tab.label}
-      aria-selected={active}
+      accessibilityState={{ selected: active }}
       onPress={onPress}
       style={({ pressed }) => [{
         flex: 1,

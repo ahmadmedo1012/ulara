@@ -15,9 +15,8 @@
  *   · the large title fades out over [0, titleFadeAt] and (full motion
  *     only) drifts up by `drift` px;
  *   · the bar's brand word fades out over seatOut and the collapsed
- *     title fades in over seatIn. Their opacity windows meet without
- *     overlapping so the Arabic words never draw on top of each other.
- *     Both phases animate opacity only, including with reduced motion;
+ *     title fades in over seatIn — one seat, an opacity crossfade
+ *     (opacity-only = the reduced-motion degradation for free);
  *   · hairline rule under the bar stays (the drafting idiom).
  *
  * All values are px at scale 1.0 — visual rhythm, not layout contract.
@@ -27,12 +26,12 @@ export const COLLAPSE = {
   threshold: 72,
   /** how far the large title may drift up while fading (full motion only). */
   drift: 24,
-  /** Hide the greeting before its glyphs begin sliding under the fixed bar. */
-  titleFadeAt: 0.4,
+  /** the large title is fully faded at this fraction of the threshold. */
+  titleFadeAt: 0.75,
   /** the brand word's fade-out window (fractions of the threshold). */
-  seatOut: [0.4, 0.58] as const,
-  /** the collapsed title starts once the brand word is fully transparent. */
-  seatIn: [0.58, 0.8] as const,
+  seatOut: [0.4, 0.75] as const,
+  /** the collapsed title's fade-in window (fractions of the threshold). */
+  seatIn: [0.55, 0.95] as const,
 } as const;
 
 /** Collapse progress at a scroll offset — 0 (open) → 1 (collapsed).

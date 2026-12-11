@@ -14,7 +14,7 @@
  * /me/onboarding/complete once per app run (web parity, errors ignored).
  */
 import { useEffect, useRef } from "react";
-import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { router } from "expo-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -95,13 +95,7 @@ export default function StudentDashboard() {
 
   const d = dash.data;
   const kpi = d?.kpi;
-  // An incomplete agenda is unavailable, not empty.
-  const agendaData = d?.agenda;
-  const agenda = agendaData &&
-    Array.isArray(agendaData.classes) && Array.isArray(agendaData.assignments) &&
-    Array.isArray(agendaData.exams) && Array.isArray(agendaData.live)
-    ? agendaData
-    : undefined;
+  const agenda = d?.agenda;
 
   /* The hero's single next step — resume lecture → soonest assignment →
      next exam window → today's first class (pure derivation, unit-pinned). */
@@ -126,10 +120,7 @@ export default function StudentDashboard() {
   };
 
   /* Entrance stagger — base 40, step 60 → 7th block lands at 400ms (cap). */
-  // RN-web's entering wrappers can paint out of flow after the first query
-  // resolves. Keep this screen in normal flow on web; native keeps its stagger.
-  const stagger = useStaggerEntrance({ base: 40 });
-  const entering = Platform.OS === "web" ? () => undefined : stagger;
+  const entering = useStaggerEntrance({ base: 40 });
 
   return (
     /* r351 N2 — the collapsing large title: the greeting (+ first name) is
@@ -474,14 +465,17 @@ export default function StudentDashboard() {
               <SkeletonText lines={2} />
               <SkeletonText lines={2} />
             </Card>
-          ) : dash.isError || !agenda ? (
+          ) : dash.isError ? (
+            /* Honesty: a failed agenda must not masquerade as «استرح» —
+               the empty note only renders for a REAL empty agenda. */
             <ErrorState
-              message={dash.isError ? humanizeError(dash.error) : "تعذّر عرض الأجندة كاملة. حاول مرة أخرى."}
+              message={humanizeError(dash.error)}
               onRetry={() => dash.refetch()}
               onReport={() => router.push("/report" as never)}
               compact
             />
-          ) : agenda.assignments.length === 0 && agenda.exams.length === 0 && agenda.live.length === 0 ? (
+          ) : !agenda ||
+            (agenda.assignments.length === 0 && agenda.exams.length === 0 && agenda.live.length === 0) ? (
             <SectionNote>لا تكليفات ولا اختبارات في النافذة القريبة — استرح أو راجع محاضراتك.</SectionNote>
           ) : (
             <RowList>
