@@ -23,11 +23,17 @@ export default function AuthSidePanel() {
      depth layers while visible (IO + tab + RM gated) */
   const artGate = useLifeGate<HTMLDivElement>(0.4);
   return (
-    <aside className="w2-auth-panel" aria-hidden="true">
-      <div className="w2-auth-panel-art" ref={artGate}>
+    /* r415: aria-hidden used to wrap the WHOLE aside, hiding the three
+     * real selling points («حساب واحد لكل شيء»، «عربية أولًا»، «خصوصيتك
+     * أمانة») from screen readers on /auth and /auth/register — the
+     * docblock itself says "the copy is real". Only the art and the
+     * duplicated brand wordmark (the header already names the product)
+     * are decoration; the list is content and is exposed again. */
+    <aside className="w2-auth-panel">
+      <div className="w2-auth-panel-art" ref={artGate} aria-hidden="true">
         <HeroArt className="w2-auth-panel-svg" />
       </div>
-      <p className="w2-auth-panel-brand">
+      <p className="w2-auth-panel-brand" aria-hidden="true">
         أُلارا<i>.</i>
       </p>
       <ul className="w2-auth-panel-list">

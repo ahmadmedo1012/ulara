@@ -49,14 +49,26 @@ interface PerlinBorderProps {
 export function PerlinBorder({ seed = 1, jitter = 1.6, className }: PerlinBorderProps) {
   const ref = useRef<SVGSVGElement | null>(null);
   const [step, setStep] = useState(0);
+  /* r415: `visible` stays true-first — the observer reports the truth
+   * within a frame (at most 1-2 ticks before it does); the test env's
+   * silent no-op IO depends on the true-first start, and flipping it
+   * stranded the pinned 8fps contract. The real win below is the LIVE
+   * reduced-motion listener. */
   const [visible, setVisible] = useState(true);
+  /* r415: reduced motion is a LIVE state, not a mount-time sample —
+   * the OS setting can flip mid-session and the ticks must stop the
+   * moment it does (the old code sampled once at effect time, so a
+   * session that starts allowed and flips to reduced kept re-jittering
+   * until the footer scrolled out). */
+  const [reduced, setReduced] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    const reduced = typeof window.matchMedia === 'function'
-      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return undefined;
-
     const node = ref.current;
     let io: IntersectionObserver | null = null;
     if (node && typeof IntersectionObserver === 'function') {
@@ -65,17 +77,29 @@ export function PerlinBorder({ seed = 1, jitter = 1.6, className }: PerlinBorder
       });
       io.observe(node);
     }
-    return () => io?.disconnect();
+    let mq: MediaQueryList | null = null;
+    let onRm: (() => void) | null = null;
+    if (typeof window.matchMedia === 'function') {
+      mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      onRm = () => setReduced(mq!.matches);
+      setReduced(mq.matches);
+      if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onRm);
+      else mq.addListener(onRm); // Safari < 14
+    }
+    return () => {
+      io?.disconnect();
+      if (mq !== null && onRm !== null) {
+        if (typeof mq.removeEventListener === 'function') mq.removeEventListener('change', onRm);
+        else mq.removeListener(onRm);
+      }
+    };
   }, []);
 
   useEffect(() => {
-    if (!visible || typeof window === 'undefined') return undefined;
-    const reduced = typeof window.matchMedia === 'function'
-      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return undefined;
+    if (!visible || reduced || typeof window === 'undefined') return undefined;
     const id = window.setInterval(() => setStep((s) => s + 1), RATES);
     return () => window.clearInterval(id);
-  }, [visible]);
+  }, [visible, reduced]);
 
   return (
     <svg

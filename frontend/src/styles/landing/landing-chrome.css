@@ -41,9 +41,13 @@
     background: var(--w-amber);
     transform: scaleX(0);
     transform-origin: inline-start;
-    /* the LIFE contract sheet always loads with the landing styles —
-     no raw fallback literals (the motion-token gate reads them) */
-  transition: transform var(--life-dur-3) var(--life-spring-snappy);
+    /* r415: the token finally exists — --life-dur-3 was never defined
+     anywhere in the tree, so the declaration was invalid at
+     computed-value time and the nav tick SNAPPED with no transition
+     (the adjacent comment's motion-token gate never saw it: the gate
+     reads raw literals, and a var() pointing at nothing passes). The
+     snappy spring duration is the register this seat always meant. */
+  transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
   }
   .w2-header-link:hover::after { transform: scaleX(0.5); }
   .w2-header-link:focus-visible::after { transform: scaleX(1); }

@@ -1,10 +1,20 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Reveal } from '../motion/Reveal';
 import { CountIn } from '../motion/CountIn';
 import { RegCross } from './RegCross';
-import { DuotoneScene } from '../landing/plates/DuotoneScene';
+
+/* r415 — the art-v2 string seat is now lazy: DuotoneScene owns its own
+ * stylesheet (styles/landing/art-v2.css — the duo-scene/fs-* grammar
+ * loads nowhere today, so a string `art` rendered unstyled), and the
+ * component graph it drags would otherwise ride EVERY SheetEmpty
+ * consumer. Every current caller passes a ReactNode, so the boundary
+ * costs nothing until a string scene is actually requested — then the
+ * scene AND its CSS arrive as one late chunk. */
+const DuotoneScene = lazy(() =>
+  import('../landing/plates/DuotoneScene').then((m) => ({ default: m.DuotoneScene })),
+);
 
 /* ═══════════════════════════════════════════════════════════════════
    R359 (A3) — THE SHEET GRAMMAR patterns.
@@ -261,7 +271,6 @@ export function DataSheet<Row>({
   loading?: boolean;
   className?: string;
 }) {
-  const navigate = useNavigate();
   const clickable = rowTo !== undefined || onRowClick !== undefined;
   if (loading) {
     /* r415: the skeleton table renders the SAME column count as the
@@ -373,10 +382,11 @@ export function DataSheet<Row>({
                * (cursor, hover, arrow cell) with NO behaviour — the
                * `to` branch rendered a plain <tr>. The anchor above is
                * the target; the row now delegates plain primary clicks
-               * to the same destination so the painted affordance is
-               * honest row-wide. Modifier/middle clicks and anything
-               * landing inside the anchor itself fall through to the
-               * anchor's own contract. */
+               * TO THE ANCHOR ITSELF (one navigation source — the
+               * Link's own handler, so the row never needs router
+               * context of its own). Modifier/middle clicks and anything
+               * landing inside the anchor fall through to the anchor's
+               * own contract. */
               return (
                 <tr
                   key={i}
@@ -388,7 +398,7 @@ export function DataSheet<Row>({
                     if (e.button !== 0) return;
                     const target = e.target as HTMLElement | null;
                     if (target?.closest('a') != null) return;
-                    navigate(to);
+                    (e.currentTarget.querySelector('a.sg-row-link') as HTMLElement | null)?.click();
                   }}
                 >
                   {cells}
@@ -529,7 +539,9 @@ export function SheetEmpty({
       {art !== undefined && (
         <div className="sg-empty-art" aria-hidden="true">
           {typeof art === 'string' ? (
-            <DuotoneScene src={art} alt={artAlt ?? ''} variant="strip" />
+            <Suspense fallback={null}>
+              <DuotoneScene src={art} alt={artAlt ?? ''} variant="strip" />
+            </Suspense>
           ) : (
             art
           )}

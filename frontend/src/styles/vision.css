@@ -89,7 +89,11 @@
     /* سلّم المسح r304: عنوان الصفحة 24px display — درجة .pf-page-title
        و.comp-hero-title نفسها، لا بلاطة الـ30px اللوحية. */
     font-size: var(--fs-d2); /* r325 Y4 — the clamped d2 rung (the unclamped alias grows to 47.6px @390) */
-    line-height: var(--lh-snug);
+    /* r415 — the Arabic 1.35 leading floor (world/2 P7): --lh-snug is
+       1.26, tight enough to clip Reem Kufi ascenders/shadda on the
+       d2 rung — the same measured class the college hero seats
+       already fixed (1.45). */
+    line-height: 1.45;
     font-weight: var(--fw-semibold); /* r325 Y4 — 600 */
     letter-spacing: 0;
     color: var(--text);

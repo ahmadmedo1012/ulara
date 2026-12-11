@@ -35,7 +35,11 @@ export default function Institutions() {
               <span className="w2-chip">{inst.note}</span>
               <span className="w2-chip">بيانات تجريبية</span>
             </div>
-            <Link to={`/colleges/${inst.slug}`} className="w2-quiet-link">
+            {/* r415: the route-string seat (lib/routes.ts) — the literal
+                rode the template while ROUTES.colleges existed beside
+                it; a future colleges path change would break every
+                institution link silently. */}
+            <Link to={`${ROUTES.colleges}/${inst.slug}`} className="w2-quiet-link">
               صفحة المؤسسة
               <span aria-hidden="true"> ←</span>
             </Link>
