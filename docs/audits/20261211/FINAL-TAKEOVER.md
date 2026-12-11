@@ -19,7 +19,7 @@ web-followups CSS/contrast fixes + specs, defensive-support web/docs/build-scrip
 | #130 | `agent/glm53-role-workspaces-20261211` e43ba304 | Merged via `agent/instinct-130-typecheck-fix-20261211` aa9976d3 (contains #130 + 4-file test fix) |
 | #131 | `agent/deepai-web-experience-20261211` 91a6c073 | Merged via `agent/instinct-131-evidence-min-20261211` f68e97f6 (contains #131; evidence PNGs retained, Lighthouse JSON minimized) |
 
-## Related-branch classifications (all behind=0 except rescues/heron)
+## Related-branch classifications (all behind=0 except rescues/retired-identity)
 
 - `agent/deepai/visual-engineering-20261211`, `agent/deepai/ux-accessibility-20261211` — ancestors of #131; fully contained.
 - `agent/instinct-next/mobile-runtime-product`, `agent/instinct-next/mobile-visual-ux`, `agent/instinct/mobile-{api-auth,navigation,domain-features,ui-design,tests-release}` — ancestors of #129; fully contained.
@@ -28,7 +28,7 @@ web-followups CSS/contrast fixes + specs, defensive-support web/docs/build-scrip
 - `agent/instinct-defensive-support-20261211` — backend 4 security commits taken by backend consolidation; web registrar copy, calendar tabpanel, docs fold corrections, Android Gradle resolver cherry-picked by lead; mobile registrar copy taken by mobile consolidation.
 - `rescue/local-1210-2305` — duplicate: its slop-lint gate + BulkImport waivers + onboarding copy landed on main as `2274420f feat(r412)` (verified in tree); `frontend/probe-tmp/**` is disposable probe junk. Nothing ported.
 - `rescue/local-1210-2305-app` (123 behind), `rescue/local-1210-2305-public` (115 behind) — superseded r404 snapshots: their new paths (`backoffice/BackOffice.tsx`, `styles/r404/*`) no longer exist on main; the waves landed in evolved form through r413 + the lanes above. Branches left intact on the remote as historical record; do not merge.
-- `heron-identity` — retired identity branch; untouched by policy.
+- The retired-identity branch — untouched by policy (its name is itself zero-trace-barred, so this ledger does not spell it).
 - Unpushed commit `1eb795ee` (local `agent/qwen4-backend-platform-20261211` ahead of origin) — its audit content taken into the backend consolidation (INVENTORY regenerated from source; deferred items D1–D4 dispositioned there and below).
 
 ## Measured evidence on the integrated tree (Node v22.23.5)
