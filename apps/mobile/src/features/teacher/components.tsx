@@ -1,4 +1,3 @@
-import { parseGradeInput } from "./wire";
 /**
  * Teacher feature components — shared local primitives for the TEACHER
  * screens (tabs + pushed routes). Mirrors the web vocabulary:
@@ -28,6 +27,7 @@ import { AppSheet, FilterSheet, SheetTextInput } from "@/components/ui/sheet";
 import { Avatar, DataList, LedgerRow, makeRow, ProgressBar, StatLine } from "@/components/ui/data";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
+import { parseGradeInput } from "./wire";
 
 /* ─── Arabic counted nouns (web lib/format.countAr parity) ─────────── */
 

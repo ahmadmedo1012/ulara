@@ -120,24 +120,26 @@ export function fmtClock(totalSeconds: number): string {
  * (blank text counts as unanswered).
  */
 export function restoreSavedAnswers(
-  saved: { questionId: string; value: number | string | null }[] | undefined,
+  saved: readonly { questionId: string; value: unknown }[] | undefined,
 ): Record<string, { choiceIndex?: number; answerText?: string }> {
-  const restored: Record<string, { choiceIndex?: number; answerText?: string }> = {};
+  const restored: [string, { choiceIndex?: number; answerText?: string }][] = [];
   for (const row of saved ?? []) {
-    const v = row.value;
-    if (typeof v === "number" && Number.isInteger(v) && v >= 0) {
-      restored[row.questionId] = { choiceIndex: v };
-    } else if (typeof v === "string" && v.trim() !== "") {
-      restored[row.questionId] = { answerText: v };
-    } else if (v && typeof v === "object") {
-      const o = v as { choiceIndex?: unknown; answerText?: unknown };
-      const entry: { choiceIndex?: number; answerText?: string } = {};
-      if (typeof o.choiceIndex === "number") entry.choiceIndex = o.choiceIndex;
-      if (typeof o.answerText === "string" && o.answerText.trim() !== "") entry.answerText = o.answerText;
-      if (entry.choiceIndex !== undefined || entry.answerText !== undefined) restored[row.questionId] = entry;
+    if (!row || typeof row.questionId !== "string" || !row.questionId) continue;
+    const value = row.value;
+    // Current service sends a scalar. Older envelopes may contain the
+    // individually named values; apply the same rules to both shapes.
+    const legacy = value !== null && typeof value === "object"
+      ? value as { choiceIndex?: unknown; answerText?: unknown }
+      : null;
+    const choice = legacy?.choiceIndex ?? value;
+    const answer = legacy?.answerText ?? value;
+    if (typeof choice === "number" && Number.isInteger(choice) && choice >= 0) {
+      restored.push([row.questionId, { choiceIndex: choice }]);
+    } else if (typeof answer === "string" && answer.trim() !== "") {
+      restored.push([row.questionId, { answerText: answer }]);
     }
   }
-  return restored;
+  return Object.fromEntries(restored);
 }
 
 /** The two exact Arabic wire strings the submit route answers terminally. */

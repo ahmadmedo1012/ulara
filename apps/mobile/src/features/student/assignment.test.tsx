@@ -2,7 +2,7 @@ import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { teacherApi } from "@/api/teacher";
 import type { Submission } from "@/api/types";
-import { AssignSubmitSheet } from "./components";
+import { AssignSubmitSheet, materialRoute } from "./components";
 
 it("rejects a plaintext attachment before posting, then submits a trimmed HTTPS URL", async () => {
   const qc = new QueryClient({ defaultOptions: { mutations: { gcTime: Infinity } } });
@@ -22,4 +22,15 @@ it("rejects a plaintext attachment before posting, then submits a trimmed HTTPS 
     submit.mockRestore();
     qc.clear();
   }
+});
+
+
+it("keeps protected files on their own namespace and external documents on their exact origin", () => {
+  const api = "https://u.example/api/v1";
+  expect(materialRoute("/api/v1/files/materials/file.pdf", "مادة", api)).toMatchObject({ kind: "document", filename: "file.pdf" });
+  expect(materialRoute("https://u.example/api/v1/files/papers/paper.pdf", "بحث", api)).toMatchObject({ kind: "document", path: expect.stringContaining("?ns=papers&") });
+  expect(materialRoute("https://library.example/api/v1/files/materials/file.pdf?ref=course", "ملف", api)).toEqual({ kind: "browser", url: "https://library.example/api/v1/files/materials/file.pdf?ref=course" });
+  expect(materialRoute("/media/syllabus.docx", "مقرر", api)).toEqual({ kind: "browser", url: "https://u.example/media/syllabus.docx" });
+  expect(materialRoute("http://library.example/file.pdf", "ملف", api)).toBeNull();
+  expect(materialRoute("", "ملف", api)).toBeNull();
 });
