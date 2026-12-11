@@ -119,3 +119,80 @@ inside `<AppShell />` unless marked otherwise.
   path-bearing entry above is the complete tree.
 
 Sum: 53 literal + 106 dynamic = **159 path-bearing entries** (measured, matches the parse).
+
+---
+
+## Section 2 — Keyboard audit (measured, M2)
+
+Method: hermetic Playwright probes against the real Vite-served SPA (`vite --port 5322
+--strictPort`), mock transport + role seeding from `tests/e2e/fixtures/e2e.ts`. Probes ran
+as a temporary spec (`tests/e2e/ux-audit-tmp.e2e.ts` + probe files, removed after the
+audit); every number below is measured output, not copied.
+
+### 2.1 Verified-good surfaces (probes passed)
+
+| route | viewport / role | probe | measured result |
+|---|---|---|---|
+| `/auth` | 1280 dark guest | focusable census | 55 focusables; 2 flagged "unnamed" are the email/password inputs — false positive (labeled, `id=auth-email`, `getByLabel` matches 30 nodes) |
+| `/auth` | 1280 dark guest | Tab order (12 stops) | تخطَّ إلى المحتوى → brand → nav links (القدرات/الكليات/الحرم/المسابقات) → theme group (فاتح/داكن/تلقائي, `aria-pressed`) → تسجيل الدخول → أنشئ حسابك → form — every control reached |
+| `/auth` | 1280 dark guest | focus visibility | `outline: none` + 3px `box-shadow` ring (the token focus indicator) — visible ✓ |
+| `/auth` | 1280 dark guest | primary CTA | `button[type=submit]` focusable ✓ |
+| `/` | 1280 dark guest | Tab to CTA | skip link first → brand → nav anchors → تسجيل الدخول reachable within 8 stops ✓ |
+| `/student/dashboard` | 390×844 STUDENT | bottom-nav 44px contract | 5 targets, each **78×69 px** (padding 8px) — comfortably ≥44×44 ✓ |
+| `/student/dashboard` | 390×844 STUDENT | notification panel | bell click opens `.notification-panel`; focus moves INSIDE the panel (trap active); **Esc closes** and focus restores to the bell (`BUTTON:topbar-notif`) ✓ |
+| `/student/dashboard` | 390×844 STUDENT | unnamed focusables | **0** ✓ |
+| `/student/dashboard` | 390×844 STUDENT | skip link | present (1) ✓ |
+| `/settings` | STUDENT | unnamed focusables | **0** ✓ |
+| `/404` | STUDENT | unnamed focusables | **0** ✓ |
+
+### 2.2 Findings
+
+**F-1 · HIGH · `frontend/src/components/paper/PrintDocHost.tsx` (owned) — modal without
+focus trap/Esc/initial focus.** The print-preview overlay declares
+`role="dialog" aria-modal="true"` but: no focus moves into it on open, Tab walks the app
+behind it, Esc does nothing, no focus restore on close. Violates WCAG 2.1.2 (No Keyboard
+Trap) / 2.4.3 (Focus Order). Verified by source read + the overlay census: every other
+portal overlay (Modal, Sheet, CommandPalette, Lightbox, NotificationDropdown) rides the
+shared `useFocusTrap`; `PrintDocHost` is the only one that doesn't.
+→ **Fixed in M3 (FIX-1).**
+
+**F-2 · MEDIUM · `frontend/src/pages/AuthPage.tsx` (owned) — demo-accounts panel
+disclosure has no dismissal or landmark semantics.** The «الحسابات التجريبية» panel opens
+close to the form; the only close affordances are the small X button and the reopen chip.
+No Esc dismissal, no `role="region"`/label — SR users cannot jump to or make sense of the
+block, and keyboard users must Tab-hunt for the X. → **Fixed in M3 (FIX-2).**
+
+**F-3 · FALSE POSITIVE (documented to save the next auditor time).** At 1280 the census
+flags the mobile «فتح القائمة» button as a hidden focusable; measured at 390 it is a
+legitimate visible 44px control (`display:flex`), and at desktop widths it is
+`display:none` → not tabbable. No action.
+
+**Deferred — protected paths (findings only, per task law):** GlobalSearch, the AppShell
+sidebar drawer and the pattern primitives were not deep-probed this round (protected,
+GLM-owned). Their known contract (Modal/Sheet/CommandPalette/Lightbox all use
+`useFocusTrap`) verified by grep census; any Esc/trap drift there belongs to the shell
+owner's round.
+
+---
+
+## Section 3 — Fixes shipped (M3)
+
+- **FIX-1 (F-1)** `PrintDocHost.tsx`: wire the shared `useFocusTrap` (open-state ref on the
+  host dialog, `closeOnEscape`, focus restore), `tabIndex={-1}` on the dialog surface for
+  the view-only initial-focus policy; register the layer as overlay kind `print-doc` and
+  add `print-doc` to `HISTORY_PARTICIPATING_KINDS` (a blocking layer now owns a history
+  entry like its modal/sheet siblings — Back dismisses it). Visual output untouched.
+- **FIX-2 (F-2)** `AuthPage.tsx`: the demo panel gains `role="region"` + `aria-label`;
+  Esc anywhere inside the panel collapses it and restores focus to the reopen chip; the
+  close button restores focus to the reopen chip too. No visual change (pixel baselines
+  untouched).
+
+Both pinned by the new vitest suite `frontend/tests/quality/ux/ux-fixes.test.tsx`.
+
+## Section 4 — Quality Playwright spec (M4)
+
+`frontend/tests/quality/ux/keyboard-journeys.quality.ts` (project `quality`, added
+to `playwright.config.ts` — the brief's premise that the project already exists was
+stale; it did not exist in this tree and was created additively). Asserts: keyboard
+reaches the primary CTA on `/` and `/auth` with a visible focus indicator, zero unnamed
+focusables on `/auth` + `/student/dashboard`, Escape dismisses any open panel.
