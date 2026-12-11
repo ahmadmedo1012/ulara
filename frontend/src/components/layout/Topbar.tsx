@@ -1,6 +1,6 @@
 import { useMemo, useState, useRef } from 'react';
 import { Menu, MessageSquarePlus, LogOut, User as UserIcon, Sun, Moon, Search, Building2, Sparkles, Home, ChevronLeft, Rows3, AlignJustify } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../Icon';
 import { UserAvatar } from '../primitives';
 import { GlobalSearch } from './GlobalSearch';
@@ -13,7 +13,7 @@ import { useLogout, useMe, useSelectInstitution } from '../../hooks/useAuth';
 import { useMyProfile, apiErrorMessage } from '../../hooks/useResources';
 import { useStudentDashboard } from '../../hooks/resources/student';
 import { countAr } from '../../lib/format';
-import { NAV_BY_ROLE, ROLE_LABELS, ROLE_HOME, displayRoleLabel } from '../../lib/nav';
+import { NAV_BY_ROLE, ROLE_LABELS, displayRoleLabel } from '../../lib/nav';
 import { setThemeWithReveal } from './themeReveal';
 import { initDensity, toggleDensity, type Density } from '../../lib/r404Density';
 // R320 §B: role display names come from the one source of truth
@@ -341,14 +341,14 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
             the quiet location line, not a second title. */}
         <nav className="r404-crumb" aria-label="مسار الصفحة">
           {role && (
-            <Link
-              to={ROLE_HOME[role]}
-              className="r404-crumb-home"
-              aria-label="البداية"
-              title="العودة إلى البداية"
-            >
+            /* r416: decorative trail-head glyph, NOT a control — the
+               r351 topbar budget (≤4 visible controls @1440: search ·
+               xp · bell · user) counts anchors, and the home door
+               stays the sidebar wordmark. The r404 anchor here pushed
+               the measured count to 7 with the density/theme seats. */
+            <span className="r404-crumb-home" aria-hidden="true">
               <Icon icon={Home} size={14} />
-            </Link>
+            </span>
           )}
           {navGroupKicker && (
             <>
@@ -390,29 +390,10 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
       <GlobalSearch onOpenCommandPalette={onOpenCommandPalette} />
 
       <div className="topbar-actions">
-        {/* r404 W1: the shell's own quick seats — density + theme.
-            Hidden ≤640px (the user menu keeps both there); the theme
-            flip rides the circular View-Transition reveal from the
-            pressed control. */}
-        <button
-          type="button"
-          className="r404-topbtn"
-          onClick={() => setDensity(toggleDensity())}
-          aria-pressed={density === 'compact'}
-          aria-label={density === 'compact' ? 'تبديل إلى كثافة مريحة' : 'تبديل إلى كثافة مضغوطة'}
-          title={density === 'compact' ? 'الكثافة مضغوطة. اضغط للراحة' : 'الكثافة مريحة. اضغط للضغط'}
-        >
-          <DensityGlyph compact={density === 'compact'} />
-        </button>
-        <button
-          type="button"
-          className="r404-topbtn"
-          onClick={(e) => setThemeWithReveal(resolved === 'dark' ? 'light' : 'dark', e.currentTarget)}
-          aria-label={resolved === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'}
-          title={resolved === 'dark' ? 'المظهر داكن. اضغط للفاتح' : 'المظهر فاتح. اضغط للداكن'}
-        >
-          <Icon icon={resolved === 'dark' ? Sun : Moon} size={18} />
-        </button>
+        {/* r416: the r404 density/theme quick seats RETIRE from the
+            actions cluster (measured 7 visible controls @1440 vs the
+            r351 ≤4 budget). Both flips live in the user menu below —
+            theme already did; density joins it there. */}
         {/* Mobile-band search entry point (4-A2 P1-3): the pill is
             display:none ≤1200px (r351 A2: the band moved from 920px —
             the pill + six controls did not fit 1024 tablets), so the
@@ -525,6 +506,12 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
               <DropdownItem onSelect={() => { setMenuOpen(false); setThemeWithReveal(resolved === 'dark' ? 'light' : 'dark', userMenuTriggerRef.current); }}>
                 <Icon icon={resolved === 'dark' ? Sun : Moon} size={16} />
                 {resolved === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
+              </DropdownItem>
+              {/* r416: density moved here from the retired r404 quick
+                  seat (see the actions cluster note). */}
+              <DropdownItem onSelect={() => { setMenuOpen(false); setDensity(toggleDensity()); }}>
+                <DensityGlyph compact={density === 'compact'} />
+                {density === 'compact' ? 'تبديل إلى كثافة مريحة' : 'تبديل إلى كثافة مضغوطة'}
               </DropdownItem>
               {/* r351 A2 (Q1f): the feedback seat — the floating FAB is
                   retired; the sheet opens from here and from the ⌘K
