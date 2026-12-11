@@ -2705,7 +2705,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["r352UnitCapabilitiespaginationSchemaExtended"];
+                    "application/json": components["schemas"]["r352UnitCapabilitiesunitCapabilitiesListQuerySchema"];
                 };
             };
             responses: {
@@ -29618,7 +29618,7 @@ export interface components {
             verified: boolean;
             notes?: string;
         };
-        r352UnitCapabilitiespaginationSchemaExtended: {
+        r352UnitCapabilitiesunitCapabilitiesListQuerySchema: {
             /** @default 1 */
             page: number;
             /** @default 20 */
@@ -29626,8 +29626,7 @@ export interface components {
             q?: string;
             unitId?: string;
             userId?: string;
-            /** @default false */
-            includeSubtree: boolean;
+            includeSubtree?: string;
         };
         permissionssetOverrideSchema: {
             /** @enum {string} */
