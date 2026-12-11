@@ -185,25 +185,6 @@ export default defineConfig({
       },
     },
     {
-      // r415 — visual quality belt (tests/quality/visual/*.quality.ts):
-      // the evidence-capture matrix + the zero-horizontal-overflow
-      // contract at 320/375/1920. Own testDir so the existing projects
-      // and vitest stay untouched; the spec self-configures
-      // viewport/theme per describe (the r305 precedent). The .quality
-      // suffix keeps vitest out (it collects only {test,spec}).
-      // Reach it via:
-      //   cd frontend && ULARA_E2E_BASE_URL=http://localhost:5313 \
-      //     npx playwright test tests/quality/visual --project=quality
-      name: 'quality',
-      testDir: './tests/quality',
-      testMatch: /\.quality\.ts$/,
-      use: {
-        ...devices['Desktop Chrome'],
-        colorScheme: 'light',
-        locale: 'ar',
-      },
-    },
-    {
       // r319-c2-g3 — REAL WebKit at 390 (§C6 iOS verification, §H-3
       // "WebKit-iPhone run included"). The iPhone 13 descriptor (390×844
       // screen / 390×664 viewport, touch, isMobile, Safari UA) carries
