@@ -396,6 +396,10 @@ function scheduleConfirmProbe(): void {
       refreshNetInfo().catch(() => undefined);
     }
   }, delay);
+  // A module-scope confirm ladder must never hold a Node/jest process
+  // open (the client.ts retry-ladder rule): delays reach 15s and the
+  // ladder re-arms while the server stays unreachable.
+  (confirmProbeTimer as unknown as { unref?: () => void }).unref?.();
 }
 
 function publish(next: ConnState): void {

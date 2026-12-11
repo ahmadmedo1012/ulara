@@ -1,13 +1,13 @@
 # Ulara Mobile — أُلارا
 
 Native Arabic-first (RTL) mobile app for the Ulara education platform,
-built with **Expo SDK 58 / React Native 0.88.1 / expo-router / TypeScript**,
+built with **Expo SDK 58 / React Native 0.88.2 / expo-router / TypeScript**,
 wired to the live production API.
 
 ```
 API   https://ulara.vercel.app/api/v1
 App   ly.ulara.app · slug ulara
-Push Expo project id — pending (EXPO_PUBLIC_PUSH_PROJECT_ID; zero placeholder until the owner registers one — push stays honestly unavailable)
+Push Expo project id — registered (@rh2011s-team/ulara, r379; app.config.ts carries the real default, EXPO_PUBLIC_PUSH_PROJECT_ID overrides it, and the zero placeholder disables push honestly. Remote delivery still rides the backend PUSH_ENABLED flag — dark by default, see «Honest limits»)
 ```
 
 ## Quick start

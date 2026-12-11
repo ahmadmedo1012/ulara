@@ -16,7 +16,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { Text } from "react-native";
 import { render, waitFor, act } from "@testing-library/react-native";
 import { onlineManager } from "@tanstack/react-query";
-import { NetworkBanner, useNetworkStatus } from "../network";
+import { NetworkBanner, __networkInternals, useNetworkStatus } from "../network";
 import * as NetInfoModule from "@react-native-community/netinfo";
 
 /* ── the controlled NetInfo mock ─────────────────────────────────────── */
@@ -125,6 +125,37 @@ describe("NetworkBanner", () => {
     });
     await waitFor(() => getByText("عاد الاتصال بالخدمة"));
     expect(queryByText(/لا يوجد اتصال/)).toBeNull();
+  });
+
+  it("unrefs the confirm-probe timer so it cannot hold the process open", async () => {
+    // Regression: the module-scope confirm ladder (2s→15s, re-arming
+    // while unreachable) kept jest workers alive until force-exit.
+    const realSetTimeout = globalThis.setTimeout;
+    const timers: { delay?: number; unrefd: boolean }[] = [];
+    const spy = jest.spyOn(globalThis, "setTimeout").mockImplementation(((...args: unknown[]) => {
+      const t = (realSetTimeout as unknown as (...a: unknown[]) => ReturnType<typeof setTimeout>)(...args) as ReturnType<typeof setTimeout> & { unref?: () => void };
+      const rec = { delay: args[1] as number | undefined, unrefd: false };
+      timers.push(rec);
+      const origUnref = t.unref?.bind(t);
+      t.unref = (() => { rec.unrefd = true; origUnref?.(); return t; }) as typeof t.unref;
+      return t;
+    }) as unknown as typeof setTimeout);
+    try {
+      const { getByText } = await render(<Probe />);
+      await waitFor(() => getByText("true|true|wifi"));
+      // First unreachable reading while still online arms the ladder.
+      await act(async () => {
+        NetInfoMock.__setState({ isInternetReachable: false });
+      });
+      const firstRung = __networkInternals.confirmProbeDelayMs;
+      expect(timers.some((t) => t.delay === firstRung && t.unrefd)).toBe(true);
+    } finally {
+      spy.mockRestore();
+      __networkInternals.reset();
+      await act(async () => {
+        NetInfoMock.__setState({ isConnected: true, isInternetReachable: true, type: "wifi" });
+      });
+    }
   });
 
   it("bridges NetInfo into TanStack onlineManager (queries pause offline)", async () => {

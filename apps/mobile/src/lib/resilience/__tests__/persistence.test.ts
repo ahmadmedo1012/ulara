@@ -3,7 +3,7 @@
  * (round-trip, corrupt payloads, throttle) and persistQueryClient
  * (save → restore → hydrate, maxAge expiry, buster mismatch).
  */
-import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QueryClient } from "@tanstack/react-query";
 import {
@@ -142,6 +142,36 @@ describe("persistQueryClient", () => {
     const parsed = JSON.parse(raw as string) as PersistedClient;
     expect(parsed.buster).toBe(QUERY_CACHE_BUSTER);
     wiring.unsubscribe();
+  });
+});
+
+describe("createAsyncStoragePersister throttle timer", () => {
+  it("unrefs the throttled-write timer so it cannot hold the process open", async () => {
+    // Regression: the module-scope throttle timer held jest workers
+    // until force-exit — same rule client.ts already applies.
+    const payload: PersistedClient = {
+      buster: QUERY_CACHE_BUSTER,
+      timestamp: Date.now(),
+      clientState: { queries: [], mutations: [] } as never,
+    };
+    const persister = createAsyncStoragePersister({ key: KEY, throttleTime: 1000 });
+    await persister.persistClient(payload); // first write is immediate
+    const realSetTimeout = globalThis.setTimeout;
+    let unrefd = false;
+    const spy = jest.spyOn(globalThis, "setTimeout").mockImplementation(((...args: unknown[]) => {
+      const t = (realSetTimeout as unknown as (...a: unknown[]) => ReturnType<typeof setTimeout>)(...args) as ReturnType<typeof setTimeout> & { unref?: () => void };
+      const origUnref = t.unref?.bind(t);
+      t.unref = (() => { unrefd = true; origUnref?.(); return t; }) as typeof t.unref;
+      return t;
+    }) as unknown as typeof setTimeout);
+    try {
+      await persister.persistClient(payload); // inside the window: throttled timer
+      expect(unrefd).toBe(true);
+    } finally {
+      spy.mockRestore();
+      // Flush the throttled write so no timer outlives the suite.
+      await new Promise((r) => realSetTimeout(r, 1100));
+    }
   });
 });
 
