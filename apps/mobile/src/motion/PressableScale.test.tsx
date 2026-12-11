@@ -104,3 +104,15 @@ describe("PressableScale", () => {
     expect(JSON.stringify(toJSON())).toContain('"scale":1');
   });
 });
+
+it("clears an in-flight press when reduced motion changes, then returns enabled at rest", async () => {
+  const view = await render(<Fixture>{content}</Fixture>);
+  await userEvent.setup().press(screen.getByTestId("scale"));
+  mockReduced.mockReturnValue(true);
+  await view.rerender(<Fixture>{content}</Fixture>);
+  expect(JSON.stringify(view.toJSON())).toContain('"scale":1');
+  expect(JSON.stringify(view.toJSON())).toContain('"opacity":1');
+  mockReduced.mockReturnValue(false);
+  await view.rerender(<Fixture>{content}</Fixture>);
+  expect(JSON.stringify(view.toJSON())).toContain('"scale":1');
+});
