@@ -40,7 +40,7 @@ export const IDEMPOTENCY_KEY_MAX = 128;
  * handler again.
  *
  * Scope: ONE process. Horizontal scaling needs a shared claim (a
- * pending row / optimistic unique insert) — tracked in NOT-DONE.md.
+ * pending row / optimistic unique insert) — tracked in docs/backend/NOT-DONE.md.
  */
 const IN_PROGRESS = new Set<string>();
 

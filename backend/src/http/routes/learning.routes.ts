@@ -1796,6 +1796,60 @@ router.get('/quality/alerts', requireCapability('QUALITY_VIEW'), async (req, res
   } catch (e) { next(e); }
 });
 
+/**
+ * Attendance rates for the quality overview, from the groupBy counts.
+ * `total` is the RAW record count — the previous `|| 1` div-guard was
+ * shipped in the payload too, so a fresh institution reported
+ * «معدل الحضور 0٪ · سجل واحد» with zero records. The guard now lives
+ * only inside the division (rates read 0 when there are no records).
+ * Pure + exported for DB-free tests (tests/modules/quality-overview-logic.test.ts).
+ */
+export function attendanceRates(groups: readonly { status: string; _count: { _all: number } }[]): {
+  presentRate: number;
+  lateRate: number;
+  absentRate: number;
+  total: number;
+} {
+  const total = groups.reduce((s, x) => s + x._count._all, 0);
+  const denom = total || 1;
+  const rate = (status: string) => ((groups.find((g) => g.status === status)?._count._all ?? 0) / denom) * 100;
+  return { presentRate: rate('PRESENT'), lateRate: rate('LATE'), absentRate: rate('ABSENT'), total };
+}
+
+/**
+ * The 7-day weekly-active curve (oldest → newest) + its honesty flag.
+ * Two estimation paths exist: zero-sample days draw the deterministic
+ * pseudo-curve, and sampled days are SCALED UP against the student
+ * population when samples are thin (factor > 1). The previous code
+ * flagged only the pseudo-curve, so a 3-sample day scaled to ~100
+ * rendered as measured. `weeklyActiveEstimated` is now true when
+ * EITHER path estimated any day. Math is byte-identical to the inline
+ * version it replaces. Pure + exported for DB-free tests.
+ */
+export function buildWeeklyActiveCurve(
+  sampleByDay: ReadonlyMap<string, number>,
+  totalStudents: number,
+  today: Date,
+): { weeklyActive: number[]; weeklyActiveEstimated: boolean } {
+  const weeklyActive: number[] = [];
+  let estimated = false;
+  const totalSamples = [...sampleByDay.values()].reduce((s, n) => s + n, 0);
+  const scaleFactor = Math.max(1, Math.floor(totalStudents / Math.max(1, totalSamples)));
+  for (let i = 6; i >= 0; i--) {
+    const dayStart = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
+    const key = dayStart.toISOString().slice(0, 10);
+    const sample = sampleByDay.get(key) ?? 0;
+    if (sample > 0) {
+      if (scaleFactor > 1) estimated = true;
+      weeklyActive.push(Math.min(totalStudents, Math.round(sample * scaleFactor)));
+    } else {
+      estimated = true;
+      weeklyActive.push(Math.max(0, Math.min(totalStudents, Math.round(totalStudents * (0.45 + 0.4 * Math.sin((6 - i) * 0.9))))));
+    }
+  }
+  return { weeklyActive, weeklyActiveEstimated: estimated };
+}
+
 router.get('/quality/overview', requireCapability('QUALITY_VIEW'), async (req, res, next) => {
   try {
     // r179 (phase-5): the overview is institution-scoped (see
@@ -2311,10 +2365,7 @@ async function weeklyActiveDailyBuckets(institutionId: string | null): Promise<A
       weeklyActiveDailyBuckets(qualityInstitution),
     ]));
 
-    const totalAttendance = attendance.reduce((s, x) => s + x._count._all, 0) || 1;
-    const presentRate = ((attendance.find((a) => a.status === 'PRESENT')?._count._all ?? 0) / totalAttendance) * 100;
-    const lateRate = ((attendance.find((a) => a.status === 'LATE')?._count._all ?? 0) / totalAttendance) * 100;
-    const absentRate = ((attendance.find((a) => a.status === 'ABSENT')?._count._all ?? 0) / totalAttendance) * 100;
+    const { presentRate, lateRate, absentRate, total: attendanceTotal } = attendanceRates(attendance);
 
     const totalWatched = watchTotals._sum.watchedSec ?? 0;
     const totalDuration = watchTotals._sum.totalSec ?? 0;
@@ -2330,26 +2381,11 @@ async function weeklyActiveDailyBuckets(institutionId: string | null): Promise<A
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const sampleByDay = new Map<string, number>(weeklyActiveDaily.map((r) => [r.date, r.students]));
-    const weeklyActive: number[] = [];
-    let usedFallback = false;
-    const totalSamples = weeklyActiveDaily.reduce((s, r) => s + r.students, 0);
-    for (let i = 6; i >= 0; i--) {
-      const dayStart = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
-      const key = dayStart.toISOString().slice(0, 10);
-      const sample = sampleByDay.get(key) ?? 0;
-      // Scale up against total student population so the curve is meaningful
-      // even with limited demo data.
-      if (sample > 0) {
-        weeklyActive.push(Math.min(totalStudents, Math.round(sample * Math.max(1, Math.floor(totalStudents / Math.max(1, totalSamples))))));
-      } else {
-        usedFallback = true;
-        weeklyActive.push(Math.max(0, Math.min(totalStudents, Math.round(totalStudents * (0.45 + 0.4 * Math.sin((6 - i) * 0.9))))));
-      }
-    }
+    const { weeklyActive, weeklyActiveEstimated } = buildWeeklyActiveCurve(sampleByDay, totalStudents, today);
 
     res.json({
       data: {
-        attendance: { presentRate, lateRate, absentRate, total: totalAttendance },
+        attendance: { presentRate, lateRate, absentRate, total: attendanceTotal },
         videos: {
           totalLectures: lectures,
           totalEvents: watchTotals._count._all,
@@ -2360,7 +2396,7 @@ async function weeklyActiveDailyBuckets(institutionId: string | null): Promise<A
         totalStudents,
         papersByStatus: Object.fromEntries(papersByStatus.map((p) => [p.status, p._count._all])),
         weeklyActive,
-        weeklyActiveEstimated: usedFallback, // true when any day used the fallback curve
+        weeklyActiveEstimated, // true when any day was pseudo-curved OR scaled up from thin samples
       },
     });
   } catch (e) { next(e); }

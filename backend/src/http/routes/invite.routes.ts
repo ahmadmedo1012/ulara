@@ -8,6 +8,7 @@ import { consumeInvite, createInvite, listInvites, revokeInvite, validateInviteP
 import { prisma } from '../../db.js';
 import { resolveCallerInstitutionScope } from '../../lib/profile-scoping.js';
 import { institutionContextRequiredError } from '../../lib/profile-scoping.js';
+import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { AppError } from '../../lib/errors.js';
 
 /**
@@ -83,7 +84,20 @@ router.delete('/invites/:id', authMiddleware, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.get('/invites/:code/validate', async (req, res, next) => {
+/**
+ * 100 validations / min / IP — the public code oracle's own budget.
+ * The route answers «does this credential exist + what's its scope»
+ * to anyone, unauthenticated; the global 1000/15min limiter alone
+ * left a 1000-request burst budget per IP for code guessing (the
+ * register path's failed-only auth limiter never sees a validate
+ * call). 100/min still absorbs a classroom NAT registering in the
+ * same minute (one validate per student) while cutting the burst
+ * budget by an order of magnitude. Keyed per-IP by the factory
+ * (no req.user on a public route). Exported for DB-free tests.
+ */
+export const inviteValidateLimiter = createRouteLimiter({ max: 100, windowMs: 60_000 });
+
+router.get('/invites/:code/validate', inviteValidateLimiter, async (req, res, next) => {
   try {
     const roleQ = req.query.role;
     const role = typeof roleQ === 'string' && roleQ === 'TEACHER' ? 'TEACHER' : 'STUDENT';

@@ -12,7 +12,7 @@ import {
   transcriptServingPathFor,
   TRANSCRIPT_MAX_BYTES,
 } from '../../src/modules/ai/transcript.js';
-import { isServableLectureFile } from '../../src/http/routes/files.routes.js';
+import { isServableLectureFile, lectureServingWhere } from '../../src/http/routes/files.routes.js';
 
 const SRT = [
   '1',
@@ -64,6 +64,25 @@ describe('transcriptHasCues + constants', () => {
     expect(transcriptServingPathFor('lec1')).toBe('/api/v1/files/lectures/lec1.vtt');
     expect(isSrtOrVttFilename('a.SRT')).toBe(true);
     expect(isSrtOrVttFilename('a.mp4')).toBe(false);
+  });
+});
+
+describe('lectureServingWhere (the serving route authorizing-row predicate)', () => {
+  it('resolves a video serving path through videoUrl', () => {
+    const path = '/api/v1/files/lectures/cabc.mp4';
+    expect(lectureServingWhere(path)).toEqual({
+      OR: [{ videoUrl: path }, { transcriptUrl: path }],
+    });
+  });
+
+  it('resolves the .vtt transcript sidecar through transcriptUrl — the r342-gate 404 regression', () => {
+    // transcriptServingPathFor('lec1') is what Lecture.transcriptUrl
+    // stores; a videoUrl-only lookup can never match it (.vtt ≠ the
+    // video column's container key), so every transcript fetch 404'd.
+    const path = transcriptServingPathFor('lec1');
+    expect(lectureServingWhere(path)).toEqual({
+      OR: [{ videoUrl: path }, { transcriptUrl: path }],
+    });
   });
 });
 

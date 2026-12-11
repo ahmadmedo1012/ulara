@@ -17,6 +17,8 @@
  * a half-rolled XLSX reader would be worse than a documented save-as.
  */
 
+import { randomInt } from 'node:crypto';
+
 /** One file, ≤ 500 students — a registrar's class-list reality, and it
  *  keeps the preview table (and the transaction) bounded. */
 export const BULK_IMPORT_MAX_ROWS = 500;
@@ -207,10 +209,18 @@ export function parseBulkStudentCsv(grid: string[][]): ParsedBulkCsv | { fileErr
  */
 const TEMP_PASSWORD_ALPHABET = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-export function generateTempPassword(rng: () => number = Math.random): string {
+export function generateTempPassword(rng?: () => number): string {
   let out = '';
   for (let i = 0; i < 12; i += 1) {
-    out += TEMP_PASSWORD_ALPHABET[Math.floor(rng() * TEMP_PASSWORD_ALPHABET.length)];
+    // Default draw: crypto.randomInt bound to the alphabet length —
+    // every symbol equally likely, no modulo bias, and (unlike the
+    // old Math.random default) not predictable from observed outputs.
+    // A temp password gates a real account until first login, so its
+    // source must be a CSPRNG. The injected `rng` seam ([0,1) uniform)
+    // preserves the deterministic test path byte-for-byte.
+    out += rng
+      ? TEMP_PASSWORD_ALPHABET[Math.floor(rng() * TEMP_PASSWORD_ALPHABET.length)]
+      : TEMP_PASSWORD_ALPHABET[randomInt(TEMP_PASSWORD_ALPHABET.length)];
   }
   return out;
 }
