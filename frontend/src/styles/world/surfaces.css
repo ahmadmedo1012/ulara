@@ -319,16 +319,20 @@
 
   /* ═══ PROGRESS ═════════════════════════════════════════════════ */
 
-  .progress,
+  /* Standalone tracks only: the React wrapper and its named track
+     already own their geometry, fill transform and zero marker. */
+  .progress:not(:has(> .progress-track)),
   .progress-bar,
-  [role='progressbar'] {
+  [role='progressbar']:not(.progress-track) {
     inline-size: 100%;
     block-size: 8px;
     border-radius: var(--w-r-pill);
     background: var(--w-paper-3);
     overflow: hidden;
   }
-  .progress > *, .progress-bar > *, [role='progressbar'] > * {
+  .progress:not(:has(> .progress-track)) > *,
+  .progress-bar > *,
+  [role='progressbar']:not(.progress-track) > * {
     display: block;
     block-size: 100%;
     inline-size: 100%;
