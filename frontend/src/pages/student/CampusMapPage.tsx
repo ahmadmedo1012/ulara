@@ -7,6 +7,11 @@ import { ArrowLeft, Info, Building2, Download, Map } from 'lucide-react';
 import { SheetSection, KpiBand } from '../../components/patterns';
 import { PageFrame, PageHeader, RowList, RowItem } from '../../components/patterns';
 import { BarCount, EmptyCell } from '../../components/student';
+/* r416 (role-workspaces audit): the directory's failed load gets the
+ * family's honest failure seat (ErrorState + retry) — never a silent
+ * unmount of the section and never a solid «0 كلّيّات» KPI on a dead
+ * request (the WebinarsPage ruling #14 twin: masked zeros are out). */
+import { ErrorState } from '../../components/primitives/States';
 import { Icon } from '../../components/Icon';
 import { EmojiIcon } from '../../components/EmojiIcon';
 import { useFaculties, useCurrentInstitutionSlug } from '../../hooks/useResources';
@@ -95,12 +100,12 @@ export default function CampusMapPage() {
         items={[
           {
             label: 'كلّيّات في دليل مؤسستك',
-            value: faculties.length,
+            value: facs.isError ? '—' : faculties.length,
             empty: facs.isPending,
           },
           {
             label: 'أقسام أكاديمية تحتها',
-            value: departmentCount,
+            value: facs.isError ? '—' : departmentCount,
             empty: facs.isPending,
           },
         ]}
@@ -118,8 +123,12 @@ export default function CampusMapPage() {
       {/* [02] Directory — DB-driven, every row a door. R304: the RowList
           of whole-row links (`to` — the 44px row IS the tap target);
           R359: the framed sheet carries the honest count on the head
-          rule's aside slot. */}
-      {facs.isError ? null : (
+          rule's aside slot. r416: a failed fetch renders the family's
+          ErrorState with retry — the old branch silently dropped the
+          whole directory on API-down (a masked-zero read). */}
+      {facs.isError ? (
+        <ErrorState error={facs.error} onRetry={() => facs.refetch()} />
+      ) : (
         <SheetSection
           title="كليات مؤسستك"
           aside={facs.isSuccess ? (

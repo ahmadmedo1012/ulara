@@ -128,32 +128,41 @@ function MoocCard({ m, index }: { m: MoocCourse; index: number }) {
 }
 
 export default function MoocPage() {
+  /* r416 (role-workspaces audit): the hook now returns the server
+   * envelope — `rows` is the loaded page (≤50), `meta.total` is the
+   * catalog's true size. The KPI and the counted-results line read
+   * the true total; the grid keeps rendering the loaded slice with an
+   * honest cap note when more rows exist beyond the take (the r184
+   * books contract — the loaded slice must never present itself as
+   * the whole catalog). */
   const { data, isPending, isError, error, refetch } = useMoocs();
+  const rows = useMemo(() => data?.data ?? [], [data]);
+  const total = data?.meta.total ?? rows.length;
+  const capped = total > rows.length;
 
   /* Client-side search over the loaded catalog — title + organization,
      through the shared Arabic-aware normalizer (the same foldings the
      global search applies). No new hooks, no server round-trip. */
   const [query, setQuery] = useState('');
   const filtered = useMemo(() => {
-    const rows = data ?? [];
     const q = query.trim();
     if (!q) return rows;
     return rows.filter(
       (m) => matchesNormalizedQuery(m.title, q) || matchesNormalizedQuery(m.organization, q),
     );
-  }, [data, query]);
+  }, [rows, query]);
   const searching = query.trim().length > 0;
 
   /* R359 — the band's honest numerals: the catalog size, the distinct
    * categories actually present, and the courses that carry a
    * certificate — all derived from the same payload the grid renders. */
   const categoryCount = useMemo(
-    () => new Set((data ?? []).map((m) => m.category)).size,
-    [data],
+    () => new Set(rows.map((m) => m.category)).size,
+    [rows],
   );
   const certificateCount = useMemo(
-    () => (data ?? []).filter((m) => m.hasCertificate).length,
-    [data],
+    () => rows.filter((m) => m.hasCertificate).length,
+    [rows],
   );
 
   return (
@@ -173,7 +182,7 @@ export default function MoocPage() {
         <SheetSection title="الدورات المتاحة">
           <ErrorState error={error} onRetry={() => refetch()} />
         </SheetSection>
-      ) : !data?.length ? (
+      ) : !rows.length ? (
         /* R359: the empty catalog is the sheet's reserved-but-empty
            region — the hairline placeholder frame. */
         <SheetSection title="الدورات المتاحة">
@@ -190,7 +199,9 @@ export default function MoocPage() {
             items={[
               {
                 label: 'دورات مرتبطة بمقرّراتك',
-                value: data.length,
+                /* r416: the true catalog size from the server envelope —
+                   the loaded ≤50 slice understated the board before. */
+                value: total,
               },
               {
                 label: 'فئات معرفية على الكتالوج',
@@ -221,14 +232,21 @@ export default function MoocPage() {
                 <span className="r305s-chip r305s-chip--accent">
                   <span className="r305s-chip-dot" aria-hidden />
                   {searching ? (
-                    <bdi>{formatInt(filtered.length)} من {formatInt(data.length)} دورة</bdi>
+                    <bdi>{formatInt(filtered.length)} من {formatInt(rows.length)} دورة معروضة</bdi>
                   ) : (
-                    <bdi>{countAr(data.length, ['دورة خارجية واحدة', 'دورتان خارجيتان', 'دورات خارجية', 'دورة خارجية'])}</bdi>
+                    <bdi>{countAr(total, ['دورة خارجية واحدة', 'دورتان خارجيتان', 'دورات خارجية', 'دورة خارجية'])}</bdi>
                   )}
                 </span>
               </p>
             )}
           >
+            {capped && !searching && (
+              /* r416: the honest cap disclosure — the board holds more
+                 rows than the take; the loaded slice is not the whole. */
+              <p className="r305s-meta-row" role="note">
+                تُعرض أول {formatInt(rows.length)} دورة من {formatInt(total)} — توسيع اللوحة قيد التطوير.
+              </p>
+            )}
             {searching && filtered.length === 0 ? (
               /* R359: the no-hits search answer is the hairline
                  placeholder frame. */

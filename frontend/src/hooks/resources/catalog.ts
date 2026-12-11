@@ -219,7 +219,16 @@ export interface MoocCourse {
 export function useMoocs() {
   return useQuery({
     queryKey: ['mooc'],
-    queryFn: () => unwrap<MoocCourse[]>(api.get('/mooc?limit=50')),
+    /* r416 (role-workspaces audit): keep the server envelope — `unwrap`
+     * dropped `meta.total`, so the page's KPI read the loaded slice
+     * (≤50 rows) as the whole catalog and rows past the cap were
+     * unreachable with no disclosure. The page now reads the true
+     * total and discloses the cap (the r184 books contract, which
+     * pinned this exact defect class for the library). */
+    queryFn: async (): Promise<{ data: MoocCourse[]; meta: { page: number; limit: number; total: number; totalPages: number } }> => {
+      const res = await api.get<{ data: MoocCourse[]; meta: { page: number; limit: number; total: number; totalPages: number } }>('/mooc?limit=50');
+      return res.data;
+    },
   });
 }
 
