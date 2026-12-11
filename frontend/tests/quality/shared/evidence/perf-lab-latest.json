@@ -1,0 +1,32 @@
+[
+  {
+    "route": "/",
+    "url": "http://localhost:5390/",
+    "ttfb": 10,
+    "domContentLoaded": 49,
+    "load": 55,
+    "lcp": 252,
+    "cls": 0.0161,
+    "longTasks": [
+      156
+    ],
+    "inpProxyMs": null,
+    "jsBytesKB": 77,
+    "requests": 32,
+    "error": null
+  },
+  {
+    "route": "/auth",
+    "url": "http://localhost:5390/auth",
+    "ttfb": 2,
+    "domContentLoaded": 25,
+    "load": 63,
+    "lcp": 172,
+    "cls": 0,
+    "longTasks": [],
+    "inpProxyMs": null,
+    "jsBytesKB": 146,
+    "requests": 36,
+    "error": null
+  }
+]

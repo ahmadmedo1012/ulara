@@ -52,6 +52,23 @@ for (const route of routes) {
   try {
     await page.goto(url, { waitUntil: 'load', timeout: 30000 });
     await page.waitForTimeout(1500); // settle async chunks + observers
+    // INP proxy: measure the slowest interaction dispatch on the page's
+    // primary control (first visible button/link). Lab proxy only.
+    let inpProxy = null;
+    const target = page.locator('a:visible, button:visible').first();
+    if (await target.count()) {
+      await page.evaluate(() => {
+        window.__evts = [];
+        new PerformanceObserver((l) => {
+          for (const e of l.getEntries()) window.__evts.push(Math.round(e.duration));
+        }).observe({ type: 'event', buffered: true });
+      });
+      try {
+        await target.click({ timeout: 2000 });
+        await page.waitForTimeout(600);
+        inpProxy = await page.evaluate(() => window.__evts.length ? Math.max(...window.__evts) : 0);
+      } catch { /* click may navigate or be intercepted — proxy stays null */ }
+    }
     const perf = await page.evaluate(() => {
       const nav = performance.getEntriesByType('navigation')[0];
       return {
@@ -63,7 +80,7 @@ for (const route of routes) {
         longTasks: window.__perf.longTasks,
       };
     });
-    results.push({ route, url, ...perf, jsBytesKB: Math.round(jsBytes / 1024), requests: reqCount, error: null });
+    results.push({ route, url, ...perf, inpProxyMs: inpProxy, jsBytesKB: Math.round(jsBytes / 1024), requests: reqCount, error: null });
   } catch (e) {
     results.push({ route, url, error: String(e).slice(0, 300) });
   }
