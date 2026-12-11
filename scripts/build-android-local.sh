@@ -226,7 +226,14 @@ ok "android/ regenerated"
 # failed at the SAME step). The supported lever: REMOVE the convention pin
 # from the included build — toolchains then resolve on the ambient JDK
 # (JAVA_HOME is pinned by the CI job), which is deterministic here.
-RN_GP_SETTINGS="$(cd "$MOBILE_DIR" && node --print "require.resolve('@react-native/gradle-plugin/package.json', { paths: [require.resolve('react-native/package.json')] )" 2>/dev/null | xargs dirname)/settings.gradle.kts"
+RN_GP_SETTINGS="$(cd "$MOBILE_DIR" && node --print '
+  const { dirname, join } = require("node:path");
+  const reactNativeManifest = require.resolve("react-native/package.json");
+  const gradlePluginManifest = require.resolve("@react-native/gradle-plugin/package.json", {
+    paths: [dirname(reactNativeManifest)],
+  });
+  join(dirname(gradlePluginManifest), "settings.gradle.kts");
+')" || die "Unable to locate the React Native Gradle plugin. Run npm ci in apps/mobile and check the Node error above."
 if [ -f "$RN_GP_SETTINGS" ] && grep -q "foojay-resolver-convention" "$RN_GP_SETTINGS"; then
   sed -i.bak 's|plugins { id("org.gradle.toolchains.foojay-resolver-convention").version("1.0.0") }|plugins { /* ulara-r405: the convention pin removed — the runner cannot resolve the Portal artifact; the job pins JAVA_HOME so toolchains resolve locally */ }|' "$RN_GP_SETTINGS"
   rm -f "$RN_GP_SETTINGS.bak"
