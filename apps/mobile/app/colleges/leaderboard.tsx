@@ -1,7 +1,6 @@
 import { View } from "react-native";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import Crown from "lucide-react-native/icons/crown";
 import Medal from "lucide-react-native/icons/medal";
 import { collegesApi } from "@/api/catalog";
 import { usePalette } from "@/design/theme";
@@ -10,7 +9,6 @@ import { latn, num } from "@/lib/format";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { Screen } from "@/components/ui/screen";
 import { T, MonoLabel } from "@/components/ui/text";
-import { Card } from "@/components/ui/surfaces";
 import { RowList, LedgerRow } from "@/components/ui/data";
 import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
 import { StackHeader } from "@/components/shell/AppTopBar";
@@ -18,7 +16,7 @@ import { apiMessage } from "@/features/common/components";
 
 /**
  * /colleges/leaderboard — the inter-college comparison board. Ranked rows
- * (rank latn · name · score) with gold-tone accents on the leaders (the
+ * (rank latn · name · total XP) with gold-tone accents on the leaders (the
  * ds gold palette role — p.goldInk). Web twin: CollegesLeaderboardPage
  * (mobile keeps the ranked-list anatomy; the 7-column table is not a
  * phone surface).
@@ -35,7 +33,7 @@ export default function CollegesLeaderboard() {
 
   const rows = (q.data ?? [])
     .slice()
-    .sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity));
+    .sort((a, b) => a.ranks.totalXp - b.ranks.totalXp);
 
   return (
     <Screen scroll>
@@ -50,7 +48,9 @@ export default function CollegesLeaderboard() {
         </T>
       </View>
 
-      {q.isLoading ? (
+      {q.isPending && q.fetchStatus === "paused" ? (
+        <EmptyState title="أنت غير متصل بالإنترنت" message="تُحمَّل نتائج الكلّيّات عند عودة الاتصال." />
+      ) : q.isLoading ? (
         <SkeletonList rows={8} />
       ) : q.isError ? (
         <ErrorState message={apiMessage(q.error)} onRetry={() => q.refetch()} />
@@ -62,40 +62,20 @@ export default function CollegesLeaderboard() {
         />
       ) : (
         <>
-          {/* The leader podium band — gold ink carries the top story. */}
-          <Card style={{ gap: sp[8] }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
-              <Crown size={22} color={p.goldInk} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <T variant="body" weight="bold">
-                  {rows[0]?.name ?? "—"}
-                </T>
-                <T variant="sm" color="muted">
-                  {`${num(rows[0]?.score ?? 0)} نقطة`}
-                </T>
-              </View>
-              <MonoLabel>{latn(1)}</MonoLabel>
-            </View>
-          </Card>
-
           <RowList>
             {rows.map((c, i) => {
-              const rank = i + 1;
+              const rank = c.ranks.totalXp;
               const top3 = rank <= 3;
               return (
                 <LedgerRow
                   key={c.id}
                   last={i === rows.length - 1}
                   onPress={() => router.push(`/colleges/${c.id}` as never)}
-                  accessibilityLabel={`الترتيب ${latn(rank)}: ${c.name}`}
+                  accessibilityLabel={`الترتيب ${latn(rank)}: ${c.name}، ${num(c.totalXp)} نقطة`}
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
-                    <View style={{ width: 34, alignItems: "center" }} accessibilityLabel={`الترتيب ${latn(rank)}`}>
-                      {rank <= 3 ? (
-                        <Medal size={18} color={p.goldInk} />
-                      ) : (
-                        <MonoLabel>{latn(rank)}</MonoLabel>
-                      )}
+                    <View style={{ minWidth: 34, alignItems: "center" }}>
+                      <MonoLabel>{latn(rank)}</MonoLabel>
                     </View>
                     <View style={{ flex: 1, gap: 2 }}>
                       <T variant="body" weight={top3 ? "bold" : "medium"} numberOfLines={1}>
@@ -110,9 +90,9 @@ export default function CollegesLeaderboard() {
                     <T
                       variant="bodyLg"
                       weight="bold"
-                      color={top3 ? "gold" : "text"}
+                      color="text"
                     >
-                      {c.score === null || c.score === undefined ? "—" : num(c.score)}
+                      {num(c.totalXp)}
                     </T>
                   </View>
                 </LedgerRow>
