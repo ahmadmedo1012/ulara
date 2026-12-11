@@ -15,7 +15,7 @@ fleet notes): `docs/engineering/AGENTS-REFERENCE.md`. Section numbers below matc
 | `apps/mobile/` | Expo (React Native) app, own lockfile: `apps/mobile/README.md` |
 | `scripts/` | `verify.sh` (the ONE gate set), bundle/design/token gates, `gates/`, `deadcode/`, `brand/zero-trace.sh` |
 | `shared/` | `design-tokens.json` (source of generated tokens), `brand/`, `testAccounts.ts` |
-| `docs/` | Arabic topic files, `api/openapi.json` (generated), `engineering/`, `redesign/` (round ledgers; lost-doc key: `redesign/r357/LOST-DOCS.md`) |
+| `docs/` | Arabic topic files, `api/openapi.json` (generated), `engineering/`, `design/` (`voice-law.md` + `tooling.md` — where the `a0b9def0` docs fold moved the retired redesign tree's knowledge; its live tools moved to `scripts/audit/{web,voice}`), `redesign/r342/OWNERSHIP.md` (the standing ownership anchor — the sole surviving round file, restored by `f07b4a92`). Current round state: `STATE.md`; round history since 1.0: `CHANGELOG.md` |
 | `.github/workflows/` | CI, size gate, mobile, APK/IPA, deploy, smoke, deadcode, pixel, sweep, quality |
 
 Sources of truth (read, don't guess): endpoints → `backend/src/app.ts` + `http/routes/`
@@ -62,9 +62,9 @@ CI mirrors the local gates (all runners `ubuntu-24.04`):
 
 ## 4. Ownership
 
-Binding: `docs/redesign/r342/OWNERSHIP.md` plus the current round's HANDOFF files. Own ONLY
+Binding: `docs/redesign/r342/OWNERSHIP.md`. The per-round HANDOFF tree retired in the `a0b9def0` docs fold and no successor approval or request channel is named yet (owner decision). Own ONLY
 the files your task names. `.github/workflows`, ceilings, baselines and `scripts/` gates
-belong to the integrator; request changes in the round's HANDOFF. A ceiling or baseline
+belong to the integrator; the round HANDOFF request channel retired in the `a0b9def0` docs fold and no successor channel is named yet (owner decision), so gate-change requests wait for the owner's named route. A ceiling or baseline
 moves only with a measured reason in the commit message. `apps/mobile/**` belongs to the
 mobile track. The historical landing seat map is in the reference file.
 

@@ -22,7 +22,7 @@ runbook, roadmap); the generated English reference is `docs/api/openapi.json`
 | `scripts/conformance/` | NOT PRESENT in this repository (R342-final audit: never landed — no trace in git history; earlier AGENTS text described it aspirationally). The visual-verification instruments of record are the pixel-exact E2E belts (`tests/e2e/r309-*, r308-*, r311-*, r312-*`) + the r305/audit suites. Do not cite conformance percentages. |
 | `shared/` | `design-tokens.json` (source of generated tokens), `brand/`, `testAccounts.ts` |
 | `tools/` | `boot-pg.sh` (local postgres, used by the CI emulator jobs), `daemon.js`, `probes/` (one-off Playwright probes cited by ledgers), `package.json` (commit-msg hook deps) |
-| `docs/` | Arabic topic files (`architecture`, `deployment`, `mobile`, `testing`, `design-system`, `runbook`, `roadmap`) + `api/openapi.json` (generated) + `ops/` + `spec-kit/SUMMARY.md` (the retired r369 `specs/` planning set, summarised) + `redesign/` (`redesign/r384/` = the current integration round — ledger, dependencies, services; `redesign/r383/` = the latest visual round; `r342/` = wave log/BACKLOG/OWNERSHIP, the standing ownership anchor; `r352/` = the institutional program; rounds r305–r382 are on-disk history). LOST-DOC PATHS: citations to `specs/**`, the numbered `docs/12-*`/`docs/16-*` tree, `docs/design/`, and pre-squash `docs/redesign/r30x–r33x` files refer to contracts that were lost in the 1.0 squash — their collective key (what survived, what R357 reconstructed, where the living truth lives) is `docs/redesign/r357/LOST-DOCS.md`; three ledgers were reconstructed from their citing code (`r320/LEGAL-TODO.md`, `r320/PAGES-GAP.md`, `r323/brand/BRAND.md`) and are living docs again |
+| `docs/` | Arabic topic files (`architecture`, `deployment`, `mobile`, `testing`, `design-system`, `runbook`, `roadmap`) + `api/openapi.json` (generated) + `ops/` + `spec-kit/SUMMARY.md` (the retired r369 `specs/` planning set, summarised) + `design/` (`voice-law.md` + `tooling.md` — where commit `a0b9def0` folded the retired redesign tree's knowledge; its live tools moved to `scripts/audit/{web,voice}`) + `redesign/r342/OWNERSHIP.md` (the standing ownership anchor — the sole round file surviving the fold, restored by `f07b4a92`). LOST-DOC PATHS: citations to `specs/**` and the numbered `docs/12-*`/`docs/16-*` tree refer to contracts lost in the 1.0 squash; the whole `docs/redesign/**` round tree (r305–r384, including `r357/LOST-DOCS.md`, the r352 wave HANDOFFs and the r350 extraction record) retired in the `a0b9def0` fold — read the fold commit message and `docs/design/` instead of any `docs/redesign/` citation below that names a file other than `r342/OWNERSHIP.md`. Current round state: `STATE.md`; round history since 1.0: `CHANGELOG.md` |
 | `.github/workflows/` | `ci.yml` (full gate matrix), `size-gate.yml`, `mobile.yml`, `android-apk.yml`, `deploy.yml` (Vercel), `deploy-smoke.yml`, `build-ios-sidestore.yml`, `mobile-builds-ledger.yml`, `deadcode.yml`, `pixel-baseline.yml` + `pixel-check.yml` (pixel gate), `lighthouse-ci.yml`, `product-sweep.yml`, `web-quality.yml`, `mobile-soak.yml`, `mobile-capture-r366.yml` (capture rig) — 16 files, Linux runners pinned to `ubuntu-24.04` (the iOS jobs use a macOS image) |
 
 Sources of truth (don't guess, read): endpoints → `backend/src/app.ts` + `http/routes/`
@@ -104,8 +104,9 @@ mirrors these local gates — all runners pinned `ubuntu-24.04`:
 
 ## 4. Ownership (current wave)
 
-Binding: `docs/redesign/r342/OWNERSHIP.md` (the seat map) + the current round's
-`docs/redesign/r352/*/HANDOFF.md` (what each wave actually owns). The r342
+Binding: `docs/redesign/r342/OWNERSHIP.md` (the seat map). The per-round
+`docs/redesign/*/*/HANDOFF.md` files retired in the `a0b9def0` docs fold and no
+successor approval or request channel is named yet (owner decision). The r342
 `scripts/conformance/mapping/*.json` files never landed — that tree does not exist.
 Own ONLY the files your task names; everything else is a merge block. Historical seat
 map (the R338 rulings; each wave's OWNERSHIP.md supersedes it per-task):
@@ -125,13 +126,17 @@ map (the R338 rulings; each wave's OWNERSHIP.md supersedes it per-task):
 
 Other zones: inner pages (`pages/{auth,about,help,app}*`, `styles/auth.css`…) have a
 dedicated owner; `apps/mobile/**` + mobile workflows belong to the mobile track;
-`.github/workflows`, ceilings, baselines and `scripts/` gates are owned by the r384
-integrator (the single agent that applies and pushes everything to main in round r384);
-section agents never edit them, they request a change in `docs/redesign/r384/HANDOFF.md`.
+`.github/workflows`, ceilings, baselines and `scripts/` gates are owned by the round
+integrator (the single agent that applies and pushes everything to main); section
+agents never edit them. The per-round HANDOFF request channel
+(`docs/redesign/r384/HANDOFF.md` and its predecessors) retired in the `a0b9def0` docs
+fold and no successor is named yet — an owner decision; gate-change requests wait for
+the owner's named route rather than any inferred channel.
 A ceiling or baseline moves only with a measured reason in the commit message.
 Cross-dependency: problem's copy-driven line-counts live in platform-owned `Live.tsx`.
-Current round state (wave log, merges, rulings): `docs/redesign/r342/HANDOFF.md` + the
-queue/ownership in the same directory.
+Current round state (wave log, merges, rulings): `STATE.md` at the repo root +
+`docs/redesign/r342/OWNERSHIP.md` for the standing ownership anchor (the r342
+HANDOFF/QUEUE files retired in the `a0b9def0` docs fold).
 
 ## 5. Adding a section / page / mobile screen
 
@@ -185,8 +190,10 @@ queue/ownership in the same directory.
   add `continue-on-error`.
 - Never paste the retired reference site's NAME anywhere (files, prose,
   commits — the zero-trace gate calls it «the reference site»; its artifacts
-  live renamed under `docs/redesign/r350/reference/` as the extraction
-  record). AMENDED r350 (owner rule 4, 2026-11-21): reproducing the
+  renamed under `docs/redesign/r350/reference/` until that tree retired in the
+  `a0b9def0` docs fold — the extraction record no longer ships in-repo.
+  TECH_DEBT TD-05 stays OPEN until the owner closes it). AMENDED r350 (owner
+  rule 4, 2026-11-21): reproducing the
   reference's presentation and construction — layout, motion, timing,
   easing, scroll choreography, SVG/canvas/shader techniques, transitions —
   in our OWN code is explicitly allowed and encouraged, as closely as the
@@ -203,7 +210,9 @@ queue/ownership in the same directory.
   wipes demo content and refuses to run at `NODE_ENV=production`.
 - Never report conformance/test numbers you did not measure yourself; never self-close
   audit rows (r314 judges close them); impossible conformance cells are excused only
-  with a written reason in `docs/redesign/r338/excusals.md` (section target stays ≥90%).
+  with a written reason — `docs/redesign/r338/excusals.md` retired in the `a0b9def0`
+  docs fold and no successor ledger is named yet (owner decision); section target
+  stays ≥90%.
 - No cosmetic renames of routes/fields/models — names are part of the API contract.
 - Never write into `node_modules` (worktree installs are hardlink copies — re-copy from
   the main clone if broken).
