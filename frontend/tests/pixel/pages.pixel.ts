@@ -41,6 +41,55 @@ for (const theme of THEMES) {
           await page.goto(p.path);
           await page.waitForLoadState('networkidle');
           await page.evaluate(() => document.fonts.ready);
+          if (p.name === 'landing') {
+            // r416 landing determinism (capture setup only — the
+            // assertion and its ratio are untouched): the hero stat
+            // count-up is a JS rAF spring (life.ts countTo, 1300ms)
+            // that `animations: 'disabled'` cannot see, and the
+            // committed baselines bake mid-count frames (1032/136/339
+            // vs finals 1042/137/342 — measured locally: two
+            // consecutive captures of the same build differed by
+            // 2.24% of pixels, counters included). Wait for the
+            // final values, then park every running animation at a
+            // fixed phase: finite entrances at their end state,
+            // infinite ambient floats at t=0 (their keyframe rest).
+            await page.waitForFunction(
+              () => {
+                const finals = ['1042', '137', '342'];
+                const nums = Array.from(document.querySelectorAll('.r4-num')).map((el) => el.textContent?.trim());
+                return nums.length === 3 && finals.every((f, i) => nums[i] === f);
+              },
+              undefined,
+              { timeout: 15_000 },
+            );
+            // The life gate flips data-life-on via IntersectionObserver
+            // after load; park only once the float animations exist.
+            await page
+              .waitForFunction(() => document.querySelector('.r4-cards')?.getAttribute('data-life-on') === 'true', undefined, {
+                timeout: 5_000,
+              })
+              .catch(() => undefined);
+            await page.evaluate(() => {
+              // Float cards parked at their keyframe rest (none =
+              // translateY(0)): deterministic regardless of when the
+              // screenshot-time disable lands.
+              const style = document.createElement('style');
+              style.textContent = '.r4-cards .r4-card { animation: none !important; }';
+              document.head.appendChild(style);
+              for (const a of document.getAnimations({ subtree: true })) {
+                try {
+                  const t = a.effect?.getComputedTiming();
+                  const dur = t?.duration ?? 0;
+                  const iter = t?.iterations ?? 1;
+                  if (Number.isFinite(iter) && dur > 0) a.currentTime = dur * iter;
+                  else if (iter === Infinity) a.currentTime = 0;
+                  a.pause();
+                } catch {
+                  /* a finished/replaced animation — nothing to park */
+                }
+              }
+            });
+          }
           // The landing band's seeded perlin texture re-draws per render
           // (JS rAF, invisible to animations:'disabled') — the two landing
           // cells measured 0.02 ratio between consecutive frames; the
