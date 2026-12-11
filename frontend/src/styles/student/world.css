@@ -471,7 +471,7 @@ body {
   padding: var(--w-s1) var(--w-s2);
   font-size: var(--w-fs-caption);
   font-weight: 700;
-  color: var(--w-amber-deep);
+  color: var(--w-amber-text);
   box-shadow: 0 0 0 1px var(--w-line-strong), var(--w-shadow-1);
   white-space: nowrap;
   z-index: 1;
