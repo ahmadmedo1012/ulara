@@ -64,6 +64,14 @@ import {
 const LIMIT = 30;
 const MAX_MESSAGE_LENGTH = 4000;
 
+type ThreadHistory = {
+  hasMore: boolean;
+  fetching: boolean;
+  loadingMore: boolean;
+  error: string | null;
+  load: () => void;
+};
+
 /**
  * MutedChip — M8: the messages unread counts ride M1's SECONDARY chip
  * tier (hairline rule frame, transparent ground, muted medium ink) —
@@ -112,6 +120,21 @@ function ScopedMessages({ onBack, myId, scope }: { onBack?: () => void; myId: st
     fetchCursor: (cursor) => studentApi.messagesCursor(cursor, LIMIT),
     limit: LIMIT,
   });
+
+  // One global cursor for inbox and both thread layouts. Share the same
+  // action and refuse to restart an in-flight page on rapid taps/scrolls.
+  const { fetchNextPage, isFetching } = list.query;
+  const { hasNextPage, isFetchingNextPage, loadMoreError } = list;
+  const loadOlder = useCallback(() => {
+    if (hasNextPage && !isFetching) void fetchNextPage({ cancelRefetch: false });
+  }, [fetchNextPage, hasNextPage, isFetching]);
+  const history: ThreadHistory = {
+    hasMore: hasNextPage,
+    fetching: isFetching,
+    loadingMore: isFetchingNextPage,
+    error: loadMoreError ? humanizeError(list.query.error) : null,
+    load: loadOlder,
+  };
 
   const [openUser, setOpenUser] = useState<Correspondent | null>(null);
   /** Pixel Tablet / expanded width: the thread opens in a pane beside the list, not a sheet. */
@@ -204,7 +227,7 @@ function ScopedMessages({ onBack, myId, scope }: { onBack?: () => void; myId: st
         emptyMessage="تظهر هنا رسائل المحادثة المفتوحة وحقل الرد."
         detail={
           openUser ? (
-            <ThreadPane key={openUser.id} user={openUser} rows={list.items} myId={myId} onClose={() => setOpenUser(null)} />
+            <ThreadPane key={openUser.id} user={openUser} rows={list.items} myId={myId} history={history} onClose={() => setOpenUser(null)} />
           ) : null
         }
         master={
@@ -224,11 +247,11 @@ function ScopedMessages({ onBack, myId, scope }: { onBack?: () => void; myId: st
         onRetry={() => list.refetch()}
         refetch={list.refetch}
         isRefetching={list.isRefetching}
-        onEndReached={list.onEndReached}
+        onEndReached={loadMoreError ? undefined : loadOlder}
         isFetchingNextPage={list.isFetchingNextPage}
         hasNextPage={list.hasNextPage}
         loadMoreError={list.loadMoreError}
-        onRetryLoadMore={list.retryLoadMore}
+        onRetryLoadMore={loadOlder}
         emptyTitle="لا رسائل بعد"
         emptyMessage="ستظهر الرسائل الواردة فور وصولها."
         contentPadding={{ horizontal: 16, top: 12, bottom: 24 }}
@@ -244,6 +267,7 @@ function ScopedMessages({ onBack, myId, scope }: { onBack?: () => void; myId: st
           user={openUser}
           rows={list.items}
           myId={myId}
+          history={history}
           onClose={() => setOpenUser(null)}
         />
       ) : null}
@@ -380,6 +404,24 @@ function SendButton({ c }: { c: ThreadComposer }) {
   );
 }
 
+function ThreadHistoryControl({ history }: { history: ThreadHistory }) {
+  if (!history.hasMore && !history.loadingMore && !history.error) return null;
+  const error = history.loadingMore ? null : history.error;
+  return (
+    <View style={{ gap: sp[6], paddingBottom: sp[12] }}>
+      <T variant="xs" color="muted">يبحث التحميل في الرسائل الأقدم في صندوق الوارد كله.</T>
+      {error ? <T variant="sm" color="danger" accessibilityRole="alert">{error}</T> : null}
+      <Button
+        label={history.loadingMore ? "جارٍ تحميل الرسائل الأقدم…" : error ? "إعادة محاولة تحميل الرسائل الأقدم" : "تحميل رسائل أقدم"}
+        kind="ghost"
+        loading={history.loadingMore}
+        disabled={history.fetching}
+        onPress={history.load}
+      />
+    </View>
+  );
+}
+
 function ThreadBubbles({
   user,
   rows,
@@ -426,11 +468,13 @@ function ThreadSheet({
   user,
   rows,
   myId,
+  history,
   onClose,
 }: {
   user: Correspondent;
   rows: readonly Message[];
   myId: string;
+  history: ThreadHistory;
   onClose: () => void;
 }) {
   const c = useThreadComposer(user);
@@ -468,6 +512,7 @@ function ThreadSheet({
           </View>
         }
       >
+        <ThreadHistoryControl history={history} />
         <ThreadBubbles user={user} rows={rows} myId={myId} onPreview={setPreviewUrl} />
       </AppSheet>
       <ImagePreviewSheet url={previewUrl} onClose={() => setPreviewUrl(null)} />
@@ -483,11 +528,13 @@ function ThreadPane({
   user,
   rows,
   myId,
+  history,
   onClose,
 }: {
   user: Correspondent;
   rows: readonly Message[];
   myId: string;
+  history: ThreadHistory;
   onClose: () => void;
 }) {
   const p = usePalette();
@@ -523,6 +570,7 @@ function ThreadPane({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        <ThreadHistoryControl history={history} />
         <ThreadBubbles user={user} rows={rows} myId={myId} onPreview={setPreviewUrl} />
       </ScrollView>
       <View

@@ -1,5 +1,5 @@
 /** Catalog: institutions, faculties, courses, library, mooc, jobs, labs, leaderboard. */
-import { get, getPaged, post } from "./client";
+import { ApiError, get, getPaged, post } from "./client";
 import type { Book, Faculty, Institution, JobPost, MoocCourse } from "./types";
 
 export const catalogApi = {
@@ -30,8 +30,34 @@ export interface CollegeRow {
   [k: string]: unknown;
 }
 
+export interface CollegeLeaderboardRow {
+  id: string;
+  name: string;
+  city: string;
+  totalXp: number;
+  ranks: { totalXp: number };
+}
+
+function isCollegeLeaderboardRow(row: unknown): row is CollegeLeaderboardRow {
+  if (typeof row !== "object" || row === null) return false;
+  const { id, name, city, totalXp, ranks } = row as Partial<CollegeLeaderboardRow>;
+  return typeof id === "string" && id !== ""
+    && typeof name === "string" && name.trim() !== ""
+    && typeof city === "string"
+    && typeof totalXp === "number" && Number.isFinite(totalXp)
+    && typeof ranks?.totalXp === "number" && Number.isSafeInteger(ranks.totalXp) && ranks.totalXp > 0;
+}
+
 export const collegesApi = {
   list: () => get<CollegeRow[]>("/colleges"),
-  leaderboard: () => get<(CollegeRow & { score?: number })[]>("/colleges/leaderboard"),
+  leaderboard: async (): Promise<CollegeLeaderboardRow[]> => {
+    // The transport removes the outer `data`, not the endpoint's `colleges` key.
+    const payload = await get<{ colleges?: unknown } | null>("/colleges/leaderboard");
+    const rows = payload?.colleges;
+    if (!Array.isArray(rows) || !rows.every(isCollegeLeaderboardRow)) {
+      throw new ApiError("BAD_JSON", "استجابة غير صالحة من الخادم", 200);
+    }
+    return rows;
+  },
   detail: (id: string) => get<CollegeRow & { programs?: unknown[]; faculties?: Faculty[]; stats?: Record<string, number> }>(`/colleges/${id}`),
 };

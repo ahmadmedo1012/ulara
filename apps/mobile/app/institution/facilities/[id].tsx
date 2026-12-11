@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/pressables";
 import { toast } from "@/components/ui/toast";
 import { sp } from "@/design/tokens";
 import { humanizeError } from "@/lib/errors";
-import { latn } from "@/lib/format";
+import { fullDate, latn, timeOf } from "@/lib/format";
 import {
   useFacility, useEquipmentPaged, useReservationsPaged, useWorkOrdersPaged,
   useSafetyIncidentsPaged, useMyCapabilities, useCreateReservation,
@@ -22,6 +22,19 @@ import {
   EQUIPMENT_CONDITION_LABELS, RESERVATION_STATUS_LABELS, WORK_ORDER_STATUS_LABELS,
   WORK_ORDER_KIND_LABELS, labelOf, toneOf,
 } from "@/features/institutional/labels";
+
+function tripoliDate(value: string): string | null {
+  return Number.isFinite(Date.parse(value)) ? fullDate(value) : null;
+}
+
+function reservationTime(from: string, to: string): string {
+  const fromDay = tripoliDate(from);
+  const toDay = tripoliDate(to);
+  if (!fromDay || !toDay) return "موعد الحجز غير متاح.";
+  return fromDay === toDay
+    ? `${fromDay} · من ${timeOf(from)} إلى ${timeOf(to)}`
+    : `من ${fromDay} · ${timeOf(from)} إلى ${toDay} · ${timeOf(to)}`;
+}
 
 /**
  * /institution/facilities/[id] — the facility record (web
@@ -132,6 +145,7 @@ export default function InstitutionFacilityDetail() {
 
             {/* ── reservations + the gated booking write ── */}
             <T variant="h4" weight="bold">الحجوزات</T>
+            <T variant="sm" color="muted">تُعرض مواعيد السجل بتوقيت طرابلس.</T>
             {canBook ? (
               <BookingForm facilityId={id} />
             ) : (
@@ -153,7 +167,7 @@ export default function InstitutionFacilityDetail() {
                       <View style={{ flex: 1, gap: 2 }}>
                         <T variant="body" weight="medium">{r.purpose}</T>
                         <T variant="xs" color="muted">
-                          {r.startsAt.slice(0, 16).replace("T", " ")} → {r.endsAt.slice(0, 16).replace("T", " ")}
+                          {reservationTime(r.startsAt, r.endsAt)}
                         </T>
                       </View>
                       <Badge label={labelOf(RESERVATION_STATUS_LABELS, r.status)} tone={toneOf(r.status)} />
@@ -179,7 +193,7 @@ export default function InstitutionFacilityDetail() {
                         <T variant="xs" color="muted">
                           {labelOf(WORK_ORDER_KIND_LABELS, w.kind)}
                           {w.equipment ? ` · ${w.equipment.nameAr}` : ""}
-                          {w.scheduledDate ? ` · ${w.scheduledDate.slice(0, 10)}` : ""}
+                          {w.scheduledDate ? ` · ${tripoliDate(w.scheduledDate) ?? "موعد الصيانة غير متاح"}` : ""}
                         </T>
                       </View>
                       <Badge label={labelOf(WORK_ORDER_STATUS_LABELS, w.status)} tone={toneOf(w.status)} />
@@ -291,6 +305,7 @@ function BookingForm({ facilityId }: { facilityId: string }) {
 
   return (
     <View style={{ gap: sp[8] }}>
+      <T variant="sm" color="muted">أدخل وقت الحجز حسب التوقيت المحلي لجهازك.</T>
       <Field label="الغرض" value={purpose} onChangeText={setPurpose} placeholder="مثال: حصّة معمل الشبكات" />
       <Field label="يبدأ — التاريخ (YYYY-MM-DD)" value={startDate} onChangeText={setStartDate} placeholder="2027-03-01" />
       <Field label="يبدأ — الوقت (اختياري HH:MM)" value={startTime} onChangeText={setStartTime} placeholder="08:00" />
