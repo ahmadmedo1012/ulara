@@ -55,17 +55,16 @@ function contrastRatio(a: RGB, b: RGB): number {
  * this surface in the active theme.
  */
 const CHROME_BG: Record<ThemeSurface, RGB> = {
-  /* R313: mirrors tokens.css --bg (the reference FULL-parity foundation) —
-     light warm vintage paper #F5F1E8, dark charcoal night #262019. The
-     college-accent gate measures against the real shipped canvas in
-     both themes. (r305 values #F6F8FA/#262019 retired with the
-     blue-grey paper; r197 values #F3EEE4/#16140F before them.) */
-  light: { r: 246, g: 246, b: 238 },
-  /* r148 (AUDIT-5 M4): كان #17130E (حبر الفاتح القديم) بينما أرضية الليل
-     الفعلية أفتح — تقديرات gateCollegeAccent في الداكن كانت تنحرف ضد
-     سطح غير موجود. الاتجاه محافظ (يرفض ألوانًا قد تجتاز) لكن الثابت
-     الآن يطابق السطح الحقيقي. */
-  dark:  { r: 40, g: 40, b: 40 },
+  /* R313 → r415: mirrors tokens.css --bg. The values follow the LIVE
+     paper ladder (tokens.generated.css): light --bg = --paper-2
+     #FBF6EC, dark --bg = --paper-4 #141126. The r313 values
+     (#F6F6EE/#282828) and the docblock's cited pair (#F5F1E8/#262019)
+     were stale against the shipped canvas in BOTH themes — the dark
+     ground especially (grey #282828 vs the real violet-black #141126)
+     over-rejected valid college accents, forcing the --role-accent
+     fallback on colours that would have cleared the real surface. */
+  light: { r: 251, g: 246, b: 236 },
+  dark:  { r: 20, g: 17, b: 38 },
 };
 
 /**
