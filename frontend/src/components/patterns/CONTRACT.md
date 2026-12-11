@@ -32,8 +32,10 @@ RowList { children; density?: 'comfortable'|'compact'; 'aria-label'?: string;
 // loading → ListSkeleton · لا أبناء → empty ?? EmptyState الافتراضي الصادق.
 
 RowItem { leading?; title; meta?; trailing?; children?(جسم قابل للتوسيع);
-          defaultExpanded?; expandLabel? }
-// محلي حتى يهبط RowItem من 1B — عندها يعاد توجيه الداخل لنفس الـprops.
+          defaultExpanded?; expandLabel?; to?; style?; vtName? }
+// r415: 1B هبط — RowItem المشترك هو هذا المكوّن نفسه (لا نسخة محلية
+// بعد الآن). `to` يجعل السطر كله رابطًا (RowList)، و`vtName` اختصار
+// view-transition-name يُدمج في style.
 
 SplitView { list: ReactNode; detail: ReactNode | null; detailOpen: boolean;
             onDetailClose(): void; detailTitle?: string;
@@ -77,5 +79,7 @@ TodayList { title?: string;
   `main.tsx` بعد `layout.css`. عند أي تعارض استيراد: احتفظ بالسطر (الأنماط كلها
   ببادئة `pf-` منعومة الاصطدام).
 - عند هبوط 1B: استبدل `patterns/RowList` الداخلي بـ RowItem المشترك — نفس الـprops
-  (leading/title/meta/trailing + expandable body).
+  (leading/title/meta/trailing + expandable body). **r415: هذا الهبوط تمّ —
+  RowItem نفسه هو مكوّن patterns/RowList.tsx الآن، والاستبدال المذكور
+  تاريخي.**
 - طلبات توكن: لا شيء حتى الآن؛ الأنماط راضية عن سلّم r197 الحالي.

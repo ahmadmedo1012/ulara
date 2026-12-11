@@ -112,15 +112,14 @@ describe('ResetPasswordPage — the rate limit is not a dead link (r415)', () =>
      * hand back numeric ids OR Timer objects depending on the runtime,
      * so the pin is identity, not type. */
     const realSet = window.setTimeout.bind(window);
-    const realClear = window.clearTimeout.bind(window);
-    let redirectTimerId: ReturnType<typeof window.setTimeout> | undefined;
-    const setTimeoutSpy = vi
-      .spyOn(window, 'setTimeout')
-      .mockImplementation(((handler: TimerHandler, timeout?: number, ...rest: Parameters<typeof realSet>) => {
-        const id = realSet(handler, timeout, ...rest);
+    let redirectTimerId: number | object | undefined;
+    const setTimeoutSpy = vi.spyOn(window, 'setTimeout').mockImplementation(
+      ((handler: TimerHandler, timeout?: number, ...rest: unknown[]) => {
+        const id = realSet(handler, timeout, ...(rest as []));
         if (timeout === 2400) redirectTimerId = id;
         return id;
-      }) as typeof window.setTimeout);
+      }) as typeof window.setTimeout,
+    );
     const clearSpy = vi.spyOn(window, 'clearTimeout');
     try {
       resetMock.mutateAsync.mockResolvedValueOnce({ ok: true });
@@ -139,7 +138,7 @@ describe('ResetPasswordPage — the rate limit is not a dead link (r415)', () =>
       ).toBe(true);
     } finally {
       setTimeoutSpy.mockRestore();
-      realClear.call(window);
+      clearSpy.mockRestore();
     }
   });
 });
