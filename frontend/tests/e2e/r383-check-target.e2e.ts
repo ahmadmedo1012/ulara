@@ -14,7 +14,7 @@ import { TEACHER_USER, ADMIN_USER, type FixtureUser } from './fixtures/api-fixtu
 
 async function boot(browser: any, user: FixtureUser, coarse: boolean) {
   const context: BrowserContext = await browser.newContext({
-    baseURL: 'http://localhost:5173', locale: 'ar',
+    baseURL: process.env.ULARA_E2E_BASE_URL ?? 'http://localhost:5173', locale: 'ar',
     viewport: coarse ? { width: 390, height: 844 } : { width: 1280, height: 900 },
     hasTouch: coarse, timezoneId: 'UTC',
   });

@@ -19,7 +19,7 @@ test.describe('التنقّل السفلي على الجوال', () => {
     for (const label of ['الرئيسية', 'مقرراتي', 'المساعد', 'الإشعارات']) {
       await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
     }
-    await expect(nav.getByRole('button', { name: 'المزيد — فتح القائمة الكاملة' })).toBeVisible();
+    await expect(nav.getByRole('button', { name: 'المزيد: فتح القائمة الكاملة' })).toBeVisible();
 
     await nav.getByRole('link', { name: 'مقرراتي', exact: true }).click();
     await expect(page).toHaveURL(/\/student\/courses$/);

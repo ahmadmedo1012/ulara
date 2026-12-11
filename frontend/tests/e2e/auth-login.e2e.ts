@@ -38,7 +38,7 @@ test.describe('تسجيل الدخول', () => {
        intersect), so a real reader scrolls to it — the belt does the same
        instead of asking an off-screen group to be "visible". */
     await page.locator('.dash-momentum').scrollIntoViewIfNeeded();
-    await expect(page.getByText('نسبة الحضور')).toBeVisible();
+    await expect(page.locator('.sg-kpi-label').filter({ hasText: 'انتظام الدراسة' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'اليوم', exact: true })).toBeVisible();
   });
 

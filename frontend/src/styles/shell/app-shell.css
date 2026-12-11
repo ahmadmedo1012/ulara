@@ -579,6 +579,10 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
     background: var(--w-ink);
     border-block-start: 1px solid color-mix(in srgb, var(--w-paper) 14%, transparent);
     box-shadow: none;
+    /* the ink dock is OPAQUE — §11's glass blur is dead weight behind it
+       (the r319 dock contract: the translucent glass is dead) */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   .has-shell .bottom-nav-item {
     color: color-mix(in srgb, var(--w-paper) 78%, var(--w-ink));

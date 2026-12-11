@@ -48,19 +48,14 @@ const BASE_URL = process.env.ULARA_E2E_BASE_URL ?? 'http://localhost:5173';
 /* Evidence frames — the R319 board's owner-screenshot re-shoot mandate. */
 const EVIDENCE_DIR = path.resolve(process.cwd(), '..', 'audits', 'evidence', 'r319-shell');
 const THEMES = ['light', 'dark'] as const;
-/* The theme's own paper ground (tokens.css --bg: r397 canon #F3F1E9 /
- * #121212) — the ONLY grounds the sheet and the dock may paint. */
-/* r401 re-pin: the world contract paper moved. The DOCK rides
-   --w-paper (light #FBF6EC / dark #141126); the DRAWER sheet rides
-   --w-paper-2 (light #F4ECDC / dark #1B1733). Same assertion strength
-   — exact opaque rgb equality. */
-const PAPER: Record<(typeof THEMES)[number], string> = {
-  light: 'rgb(251, 246, 236)',
-  dark: 'rgb(20, 17, 38)',
-};
-const DRAWER_PAPER: Record<(typeof THEMES)[number], string> = {
-  light: 'rgb(244, 236, 220)',
-  dark: 'rgb(27, 23, 51)',
+/* r404 §6b/§11b re-pin: the phone frame is the theme-INVERTED ink
+   panel — the drawer sheet AND the bottom dock both paint --w-ink
+   (light #1E1A3C / dark #F5EFE2). Same assertion strength — exact
+   opaque rgb equality. (The paper-era sheet/dock grounds are retired;
+   the ios suite asserts the same INK seats and passes 8/8.) */
+const INK: Record<(typeof THEMES)[number], string> = {
+  light: 'rgb(30, 26, 60)',
+  dark: 'rgb(245, 239, 226)',
 };
 
 /* ─── WCAG contrast math (real in-page functions, computed values) ─── */
@@ -125,6 +120,22 @@ async function rowStates(page: Page): Promise<RowState[]> {
        * ground stays transparent by design. Without this the active
        * row reads paper-on-paper 1:1 while the user sees paper-on-ink. */
       let bg = painted ? own : '';
+      if (!bg) {
+        /* R412 pill-aware ground (the r404 §4 travelling amber .sb-pill):
+         * the ACTIVE row rides the pill as its painted ground — the row's
+         * own paint stays transparent. Without this leg the active row
+         * reads ink-on-ink ≈1:1 while the user sees ink-on-amber (the
+         * ios suite's exact probe gap, fixed there in 5bf23f71). */
+        const active = el.classList.contains('on') || el.getAttribute('aria-current') === 'page';
+        const pill = document.querySelector('.sb-pill');
+        if (active && pill) {
+          const pcs = getComputedStyle(pill);
+          const pr = pill.getBoundingClientRect();
+          const rr = el.getBoundingClientRect();
+          const covers = !(pr.right <= rr.left || pr.left >= rr.right || pr.bottom <= rr.top || pr.top >= rr.bottom);
+          if (covers && parseFloat(pcs.opacity) >= 0.5) bg = pcs.backgroundColor;
+        }
+      }
       if (!bg) {
         const fill = el.querySelector('.nav-fill');
         if (fill) {
@@ -206,7 +217,7 @@ async function openDrawer(page: Page): Promise<void> {
 /** The «مقرّراتي الدراسية» row — the owner's exact ghost row. */
 const GHOST_ROW_TEXT = 'مقرّراتي الدراسية';
 
-async function ghostRowState(page: Page): Promise<{ bg: string; fill: string | null; fg: string }> {
+async function ghostRowState(page: Page): Promise<{ bg: string; fill: string | null; fg: string; pill: string | null }> {
   return page.evaluate((needle) => {
     const el = [...document.querySelectorAll('.sidebar .nav-item')].find((n) =>
       n.textContent?.includes(needle),
@@ -223,7 +234,20 @@ async function ghostRowState(page: Page): Promise<{ bg: string; fill: string | n
       const sx = m ? Math.abs(parseFloat(m[1]!)) : t === 'none' ? 1 : 0;
       if (fb !== 'rgba(0, 0, 0, 0)' && sx >= 0.5) fill = fb;
     }
-    return { bg: getComputedStyle(el).backgroundColor, fill, fg: getComputedStyle(label).color };
+    /* R412: the tapped row becomes active and rides the amber pill —
+       the pill IS its effective ground (the fill slab underneath is the
+       retired ink wipe; reading it gives ink-on-amber fg ≈1:1). */
+    const pill = document.querySelector('.sb-pill');
+    let pillBg: string | null = null;
+    if (pill) {
+      const pcs = getComputedStyle(pill);
+      const pr = pill.getBoundingClientRect();
+      const rr = el.getBoundingClientRect();
+      const covers = !(pr.right <= rr.left || pr.left >= rr.right || pr.bottom <= rr.top || pr.top >= rr.bottom);
+      const active = el.classList.contains('on') || el.getAttribute('aria-current') === 'page';
+      if (active && covers && parseFloat(pcs.opacity) >= 0.5) pillBg = pcs.backgroundColor;
+    }
+    return { bg: getComputedStyle(el).backgroundColor, fill, fg: getComputedStyle(label).color, pill: pillBg };
   }, GHOST_ROW_TEXT);
 }
 
@@ -260,7 +284,7 @@ for (const theme of THEMES) {
       await page.locator('.sidebar .nav-item', { hasText: GHOST_ROW_TEXT }).first().hover();
       const hovered = await ghostRowState(page);
       expect(hovered.bg, 'hovered row paints NO wash under (hover: none)').toBe('rgba(0, 0, 0, 0)');
-      const hoverGround = hovered.bg !== 'rgba(0, 0, 0, 0)' ? hovered.bg : hovered.fill ?? (await drawerBg(page));
+      const hoverGround = hovered.bg !== 'rgba(0, 0, 0, 0)' ? hovered.bg : hovered.pill ?? hovered.fill ?? (await drawerBg(page));
       const hoverRatio = await contrast(page, hovered.fg, hoverGround);
       expect(hoverRatio, `hovered «${GHOST_ROW_TEXT}» label ≥4.5:1 (was ≈1.1:1 before the fix)`).toBeGreaterThanOrEqual(4.5);
 
@@ -273,7 +297,7 @@ for (const theme of THEMES) {
       let tapRatio = -1;
       for (let attempt = 0; attempt < 40 && tapRatio < 4.5; attempt += 1) {
         tapped = await ghostRowState(page);
-        tapGround = tapped.bg !== 'rgba(0, 0, 0, 0)' ? tapped.bg : tapped.fill ?? (await drawerBg(page));
+        tapGround = tapped.bg !== 'rgba(0, 0, 0, 0)' ? tapped.bg : tapped.pill ?? tapped.fill ?? (await drawerBg(page));
         tapRatio = await contrast(page, tapped.fg, tapGround);
         if (tapRatio < 4.5) await page.waitForTimeout(100);
       }
@@ -295,7 +319,7 @@ for (const theme of THEMES) {
    ═══════════════════════════════════════════════════════════════ */
 for (const theme of THEMES) {
   base.describe(`B1b drawer grammar @390 ${theme}`, () => {
-    base(`full-bleed paper panel, hairline rows, [01] indexes, ink scrim, no clipped groups — ${theme}`, async ({ browser }) => {
+    base(`full-bleed ink panel, hairline rows, [01] indexes, ink scrim, no clipped groups — ${theme}`, async ({ browser }) => {
       const { context, page } = await iphoneSuite(browser, theme);
       await openDrawer(page);
 
@@ -401,9 +425,9 @@ for (const theme of THEMES) {
         };
       });
 
-      // the sheet: opaque paper — the theme's own --bg ground, alpha 1
+      // the sheet: opaque ink — the r404 §6b phone frame, alpha 1
       // (never the 0.86 chrome glass, never a tint)
-      expect(sheet.drawerBg, 'the drawer IS the sheet — opaque theme paper').toBe(DRAWER_PAPER[theme]);
+      expect(sheet.drawerBg, 'the drawer IS the opaque ink sheet (r404 §6b)').toBe(INK[theme]);
 
       // dynamic viewport height, not the tall layout viewport
       expect(parseFloat(sheet.drawerH)).toBeLessThanOrEqual(sheet.viewportH + 0.5);
@@ -414,10 +438,11 @@ for (const theme of THEMES) {
       /* r369: drawer rows are radius-scale pills separated by spacing, not hairlines */
       expect(sheet.rowSep).toBe('0px');
 
-      /* r369: the [01] mono gutter indexes of the sheet-era drawer are retired
-         (the group labels carry no counter pseudo); the group labels still
-         render, which the groupCount/labelCount pins below keep. */
-      expect(sheet.firstIndexContent).toBe('none');
+      /* r404 §3: the section label's leading pseudo is the amber rhythm tick
+         (content '' — a decorative box), NOT a [01] counter. The sheet-era
+         mono gutter indexes stay retired; the group labels still render,
+         which the groupCount/labelCount pins below keep. */
+      expect(sheet.firstIndexContent).toBe('""');
 
       // every student group present — «المصفوفة التعليمية»'s group included
       expect(sheet.groupCount).toBeGreaterThanOrEqual(6);
@@ -432,12 +457,13 @@ for (const theme of THEMES) {
         `last group bottom ${sheet.lastGroupBottom} ≤ drawer bottom ${sheet.drawerBottom}`,
       ).toBeLessThanOrEqual(sheet.drawerBottom + 0.5);
 
-      // brand cell — r401 re-pin to the world shell grammar: the mark
-      // is the ONE opaque ink plate (the world's declared brand
-      // material — no stray tint), and the structural hairline moved
-      // to the brand ROW's end seam (world/shell.css .sidebar-brand).
-      // The invariant survives: ONE declared material, ONE hairline.
-      expect(sheet.brandBg, 'the brand mark is the opaque ink plate').toBe(theme === 'light' ? 'rgb(30, 26, 60)' : 'rgb(245, 239, 226)');
+      // brand cell — r404 re-pin to the world shell grammar: the mark
+      // is the ONE declared peach medal (color-mix(--w-shape-peach 40%,
+      // --w-ink)) riding the amber medal ring — the world's brand
+      // material, no stray tint — and the structural hairline moved to
+      // the brand ROW's end seam (app-shell.css .sidebar-brand). The
+      // invariant survives: ONE declared material, ONE hairline.
+      expect(sheet.brandBg, 'the brand mark is the peach medal').toBe(theme === 'light' ? 'color(srgb 0.456471 0.348235 0.392157)' : 'color(srgb 0.962353 0.849412 0.782745)');
       expect(sheet.brandRowBorderBottom, 'the brand row keeps its structural hairline').toBe('1px');
 
       // close button: 44px square on the hairline
@@ -496,7 +522,7 @@ for (const theme of THEMES) {
    ═══════════════════════════════════════════════════════════════ */
 for (const theme of THEMES) {
   base.describe(`B1b bottom dock + avatar @390 ${theme}`, () => {
-    base(`opaque paper dock, square cells, ink+2px-rule active, square avatar — ${theme}`, async ({ browser }) => {
+    base(`opaque ink dock, square cells, ink+2px-rule active, square avatar — ${theme}`, async ({ browser }) => {
       const { context, page } = await iphoneSuite(browser, theme);
       await page.goto('/student/dashboard');
       await expect(page.locator('h1.pf-page-title')).toBeVisible({ timeout: 20000 });
@@ -542,12 +568,13 @@ for (const theme of THEMES) {
         };
       });
 
-      // OPAQUE paper — alpha 1 (the translucent glass is dead)
+      // OPAQUE ink — alpha 1 (the translucent glass is dead; the r404
+      // §11b dock ground rules supersede §11's paper dock at same specificity)
       const m = dock.bg.match(/rgba?\(([^)]+)\)/)!;
       const parts = m[1]!.split(',').map((x) => parseFloat(x));
       const alpha = parts.length > 3 ? parts[3]! : 1;
       expect(alpha, `dock bg ${dock.bg} must be alpha 1`).toBe(1);
-      expect(dock.bg, 'the dock is the opaque theme paper').toBe(PAPER[theme]);
+      expect(dock.bg, 'the dock paints the opaque ink (r404 §11b)').toBe(INK[theme]);
       expect(dock.backdrop).toBe('none');
 
       // 1px structural top hairline
