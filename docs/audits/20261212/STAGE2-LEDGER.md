@@ -18,11 +18,30 @@ Live recon (production, read-only, 18 captures: 3 routes × 3 widths ×
 
 Gates: motion-tokens OK · raw-css strict PASS · colors strict OK ·
 unit `stage2-batch1-css` (4) + `landing-funnel` (17) pass.
-Not re-checked here: pixel baselines (landing cells will differ by the
-word-gap change — regenerate on the pinned CI renderer after merge,
-see Next). Type-scale note: `--w-fs-display` clamp caps at 88px but the
-live hero renders at 120px (fluid root × clamp) — recorded, not changed
-in this batch (owner-level scale decision, see Backlog).
+Type-scale note: `--w-fs-display` clamp caps at 88px but the live hero
+renders at 120px (fluid root × clamp) — recorded, not changed in this
+batch (owner-level scale decision, see Backlog).
+
+### Landing proof (PR #133 → main, 2026-12-12)
+
+- PR #133 merged into `main` (merge commit `fb5773533d`). All PR
+  checks passed (43 pass, 5 skipping); the one failure en route (a
+  surface-drift bundle count of 852,105B on `/student/dashboard`, no
+  code change behind it) was fixed by counting each resource URL
+  once (`surface-inventory.spec.ts`, commit `b2cf3565`).
+- Pixel check on the merge commit (`48931518277`): PASS against the
+  committed baselines.
+- Pixel baseline regeneration on the pinned CI renderer
+  (`pixel-baseline.yml` update=true, run `48931543416`): generate +
+  2 determinism passes green. All 48 regenerated files are
+  byte-identical (sha256) to the committed baselines, so no baseline
+  commit was needed. The word-gap pad (18.05px at 120px) lands inside
+  the balanced line box (529×284 unchanged) and under the landing
+  pixel tolerance (0.03), so the capture did not move; word boxes
+  measured locally confirm the gaps (جامعتك 270px incl. 18px pad,
+  كلّها at x=787 with 0 last-word pad).
+- `main` CI after merge: pixel check green (see above); production
+  `https://ulara.vercel.app/` re-checked HTTP 200 after the merge.
 
 ## Backlog (measured or observed, not yet fixed)
 
@@ -36,8 +55,9 @@ in this batch (owner-level scale decision, see Backlog).
 - **S2-BL-3 · authenticated recon.** Student/teacher/admin/quality/
   owner workspaces not yet captured live (needs test accounts on the
   demo env; production stays read-only).
-- **S2-BL-4 · held branches.** The `the held identity branch` branch (592 unique
-  branch (592 unique commits) and `rescue/local-1210-2305{,-app,-public}` kept by
-  decision; the local `agent/qwen4-backend-platform-20261211` keeps one
-  docs commit whose file is already identical in `main` (safe to
-  delete locally, kept for now).
+- **S2-BL-4 · held branches.** The held identity branch on the remote
+  (592 unique commits) and `rescue/local-1210-2305{,-app,-public}`
+  kept by decision, untouched; the local
+  `agent/qwen4-backend-platform-20261211` keeps one docs commit whose
+  file is already identical in `main` (safe to delete locally, kept
+  for now).
