@@ -207,6 +207,7 @@ export default function StudentDashboard() {
                       size={44}
                       thickness={4}
                       color={p.primary}
+                      gradientTo={p.royal}
                       progress={(step.progressPct ?? 0) / 100}
                       accessibilityLabel={`تقدّم المحاضرة ${pct(step.progressPct)}`}
                     />
@@ -256,6 +257,7 @@ export default function StudentDashboard() {
                   size={64}
                   thickness={5}
                   color={p.primary}
+                  gradientTo={p.royal}
                   progress={(kpi.attendancePct ?? 0) / 100}
                   accessibilityLabel={
                     kpi.attendancePct === null

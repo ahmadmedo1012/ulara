@@ -16,7 +16,7 @@
  * freezes to an honest static arc. Web: react-native-svg + reanimated both
  * run their web builds — same component, no platform fork.
  */
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -26,7 +26,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Circle } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { useTheme } from "@/design/theme";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { clamp, durations, easings } from "./presets";
@@ -46,6 +46,13 @@ export interface RingProgressProps {
   thickness?: number;
   /** arc color (default the accent signal). */
   color?: string;
+  /* r420 P6 — the living arc: opt-in gradient stroke. When set, the
+     determinate arc strokes a `color → gradientTo` linear gradient
+     (default off — every existing seat keeps its flat arc). Pure paint:
+     the dash-offset animation is untouched, reduced-motion behaviour
+     identical. Indeterminate mode ignores it (a spinning gradient reads
+     as noise behind the rotation). */
+  gradientTo?: string;
   /** full-circle track color (default the theme hairline). */
   trackColor?: string;
   /** busy mode — a fixed arc spins instead of a determinate fill. */
@@ -94,6 +101,7 @@ export function RingProgress({
   size = 48,
   thickness = 4,
   color,
+  gradientTo,
   trackColor,
   indeterminate = false,
   duration = durations.slow,
@@ -115,6 +123,10 @@ export function RingProgress({
   const radius = Math.max((seat - stroke) / 2, 0);
   const circumference = 2 * Math.PI * radius;
   const arcColor = color ?? palette.accent;
+  // r420: per-instance gradient id (useId colons stripped — url(#…) refs
+  // must be plain identifiers for every svg host).
+  const gradientId = `ring-grad-${useId().replace(/[^A-Za-z0-9_-]/g, "")}`;
+  const useGradient = !indeterminate && gradientTo != null;
   const railColor = trackColor ?? palette.border;
   const hasProgress = !indeterminate && Number.isFinite(progress);
   const target = hasProgress ? clamp(progress, 0, 1) : 0;
@@ -175,6 +187,14 @@ export function RingProgress({
     >
       <Animated.View style={[styles.fill, indeterminate && !reduced ? spinStyle : null]}>
         <Svg width={seat} height={seat} viewBox={`0 0 ${seat} ${seat}`}>
+          {useGradient ? (
+            <Defs>
+              <LinearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+                <Stop offset="0%" stopColor={arcColor} />
+                <Stop offset="100%" stopColor={gradientTo} />
+              </LinearGradient>
+            </Defs>
+          ) : null}
           <Circle
             {...circleProps}
             stroke={railColor}
@@ -192,7 +212,7 @@ export function RingProgress({
           ) : (
             <AnimatedCircle
               {...circleProps}
-              stroke={arcColor}
+              stroke={useGradient ? `url(#${gradientId})` : arcColor}
               strokeDasharray={`${circumference}`}
               animatedProps={animatedProps}
               transform={`rotate(-90 ${seat / 2} ${seat / 2})`}

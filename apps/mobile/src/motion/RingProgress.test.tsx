@@ -237,6 +237,36 @@ describe("r383 — labelInset big-text growth", () => {
     }
   });
 
+  /* r420 P6 — the living arc: opt-in gradient stroke. Default off keeps
+     every pre-existing seat's flat arc (pinned above); gradientTo swaps
+     the determinate stroke for url(#id) over a two-stop defs gradient
+     running color → gradientTo. Indeterminate ignores it. */
+  it("gradientTo strokes the arc with a two-stop linear gradient", async () => {
+    const { toJSON } = await render(
+      <RingProgress progress={0.5} size={SIZE} thickness={THICKNESS} color="#111111" gradientTo="#2540D9" />,
+    );
+    const json = toJSON() as JsonNode;
+    // svg hosts serialize the gradient id as `name` and the stops as a
+    // flat [offset, signedColor, …] array; the arc strokes a brush ref.
+    const grads = collectProps(json, (p) => typeof p.name === "string" && String(p.name).startsWith("ring-grad-"));
+    expect(grads).toHaveLength(1);
+    const stops = grads[0]?.gradient as number[];
+    expect(stops).toContain(processed("#111111").payload | 0);
+    expect(stops).toContain(processed("#2540D9").payload | 0);
+    const arc = arcCircle(json);
+    const stroke = arc?.stroke as { brushRef?: unknown } | undefined;
+    expect(typeof stroke?.brushRef).toBe("string");
+    expect(String(stroke?.brushRef)).toBe(String(grads[0]?.name));
+  });
+
+  it("without gradientTo there are no gradient defs and the stroke stays flat", async () => {
+    const { toJSON } = await render(<RingProgress progress={0.5} size={SIZE} thickness={THICKNESS} />);
+    const json = toJSON() as JsonNode;
+    expect(collectProps(json, (p) => typeof p.name === "string" && String(p.name).startsWith("ring-grad-"))).toHaveLength(0);
+    const arc = arcCircle(json);
+    expect(arc?.stroke).toEqual(processed(ds.light.accent));
+  });
+
   it("never grows a ring without labelInset (nothing inside it needs room)", async () => {
     setFontScale(2);
     const { toJSON } = await render(
