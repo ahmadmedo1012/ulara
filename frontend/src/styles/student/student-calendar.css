@@ -194,4 +194,27 @@
     .cal-week,
     .cal-agenda { animation: none; }
   }
+
+  /* ── 5 · Stage2-product — the mode tabs read as tabs ──────────────
+     The shared .tab grammar stacked icon over label in a narrow
+     block (~59×71px): the active شهر tab rendered as a big black
+     rounded slab. One row per tab (icon + word), 44px floor — the
+     switcher reads as a segmented control, not three blobs. */
+  .cal-mode-tabs .tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--w-s2);
+    min-block-size: var(--w-touch);
+    padding-inline: var(--w-s4);
+  }
+
+  /* ── 6 · Stage2-product — today is unmissable in the month grid ───
+     The 7% accent wash was invisible at desktop scale (an outline
+     only). The amber-soft ground + deep border is the one signal
+     the grid is allowed, per the single-signal discipline. */
+  .cal-cell[data-today='true'] {
+    background: var(--w-amber-soft);
+    border-color: var(--w-amber-deep);
+  }
 }
