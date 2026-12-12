@@ -84,6 +84,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # r420 P7 — fail-fast preflight (QA lane only; the release lane's
+      # secrets gate already runs first there): every input the build
+      # script needs must exist BEFORE the SDK/NDK download burns
+      # minutes. A missing file here is a repo-layout break, not a
+      # build failure — say so immediately.
+      - name: Preflight (build inputs exist)
+        run: |
+          MISSING=""
+          for f in scripts/build-android-local.sh apps/mobile/app.config.ts apps/mobile/package-lock.json apps/mobile/package.json; do
+            [ -f "$f" ] || MISSING="$MISSING $f"
+          done
+          [ -x scripts/build-android-local.sh ] || MISSING="$MISSING scripts/build-android-local.sh(not-executable)"
+          if [ -n "$MISSING" ]; then
+            echo "::error::QA preflight failed — missing build inputs:$MISSING"
+            exit 1
+          fi
+          echo "preflight OK — build inputs present"
+
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -167,13 +185,26 @@ jobs:
 
       - name: QA lane summary
         run: |
+          # r420 P7 — version + size join the SHA-256 (mirrors the release
+          # lane's metadata); the version comes from the resolved Expo
+          # config, same source as the release lane's meta step.
+          (cd apps/mobile && npx expo config --type public --json) > "$RUNNER_TEMP/qa-expo-config.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/qa-expo-config.json"
+          VERSION=$(node -p "require('$RUNNER_TEMP/qa-expo-config.json').version || 'unknown'")
+          SIZE_BYTES=$(stat -c%s ulara-qa.apk)
+          SIZE_MIB=$(awk -v bytes="$SIZE_BYTES" 'BEGIN { printf "%.2f", bytes / 1048576 }')
           {
             echo "## Android QA APK — debug-signed artifact (NOT for Play)"
             echo ""
             echo "- Artifact: \`ulara-qa-apk-${GITHUB_SHA}\` (this run's artifacts)"
+            echo "- App version: \`v${VERSION}\`"
+            echo "- Size: ${SIZE_BYTES} bytes (${SIZE_MIB} MiB)"
             echo "- SHA-256: \`$(cut -d' ' -f1 ulara-qa.apk.sha256)\`"
             echo "- Commit: \`${GITHUB_SHA}\`"
             echo "- Emulator install + login journey: the mobile.yml android-smoke lane"
+            echo ""
+            echo "Install: download \`ulara-qa.apk\` from this run's artifacts, then"
+            echo "\`adb install ulara-qa.apk\` (or open the file on the device and allow"
+            echo "«التثبيت من مصادر غير معروفة» when prompted)."
             echo ""
             echo "> This APK is signed with the DEBUG keystore (ALLOW_DEBUG_KEYSTORE) —"
             echo "> install it on emulators/test devices only; it is never published to"

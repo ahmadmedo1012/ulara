@@ -125,15 +125,26 @@ appId: ly.ulara.app
 # مطلوب» live — the login-password tap was swallowed by the IME overlay,
 # so inputText typed the password INTO the email field. Sequence hardened:
 # focus → verify focused testID → type, per field, with an assert between.
+# r420 P7 fix (run 49009643818 forensics — the r405 hardening did NOT
+# hold): the failure screenshot shows student@test.ly12345678 in the
+# email field and the password field empty + required — the SAME
+# signature. Root cause: with the IME open the password field sits
+# BEHIND the sticky «دخول» bar (FormScreen's KeyboardStickyView), so
+# tapOn login-password lands on the occluding bar/IME and focus never
+# moves — while assertVisible still passes (hierarchy visibility ≠
+# hit-testability). The backend log confirms zero POST /auth/login.
+# Fix mirrors the capture rig's proven seat (.maestro/shots-role.yaml
+# r383): move focus through the form's OWN return-key chain — Enter in
+# the email field fires onSubmitEditing → FormFieldsContext.focusNext
+# (ui/fields.tsx autoSubmit) into login-password. The IME is freshly
+# open inside the documented safe window (the R336-E BACK degeneracy
+# only bites once the IME hides; here it cannot hide mid-chain).
 - tapOn:
     id: "login-email"
 - assertVisible:
     id: "login-email"
 - inputText: "${EMAIL}"
-- tapOn:
-    id: "login-password"
-- assertVisible:
-    id: "login-password"
+- pressKey: Enter
 - inputText: "${PASSWORD}"
 - extendedWaitUntil:
     visible:

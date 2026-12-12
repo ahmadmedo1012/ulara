@@ -626,6 +626,15 @@ jobs:
       - name: Write the job summary
         if: success()
         run: |
+          # r420 P7 — version/size/SHA-256 from build-info.json (the same
+          # record the publish step reads), so the summary alone proves
+          # which IPA this run produced. Fail-soft: a missing field
+          # prints 'unknown' instead of failing a green build.
+          BUILD_INFO="apps/mobile/build/build-info.json"
+          VERSION=$(jq -r '.version // "unknown"' "$BUILD_INFO" 2>/dev/null || echo unknown)
+          BUILD_NUMBER=$(jq -r '.build_number // "unknown"' "$BUILD_INFO" 2>/dev/null || echo unknown)
+          SIZE_BYTES=$(jq -r '.size_bytes // "unknown"' "$BUILD_INFO" 2>/dev/null || echo unknown)
+          SHA256=$(jq -r '.sha256 // "unknown"' "$BUILD_INFO" 2>/dev/null || echo unknown)
           {
             echo "## Unsigned IPA built for SideStore"
             echo ""
@@ -633,10 +642,17 @@ jobs:
             echo "|---|---|"
             echo "| IPA | \`${IPA_NAME}.ipa\` |"
             echo "| Bundle ID | \`ly.ulara.app\` |"
+            echo "| Version | $VERSION ($BUILD_NUMBER) |"
+            echo "| Size | $SIZE_BYTES bytes |"
+            echo "| SHA-256 | \`$SHA256\` |"
             echo "| Commit | \`$GITHUB_SHA\` |"
             echo "| Platform | iPhoneOS / arm64 (not Simulator) |"
             echo "| Signed | No — ready for SideStore re-signing |"
             echo "| Artifact | \`Ulara-unsigned-ipa\` |"
             echo ""
             echo "Download the artifact from this run's **Artifacts** section."
+            echo ""
+            echo "Install: SideStore → My Apps → + → choose the downloaded IPA →"
+            echo "sign with your Apple ID → Install (trust the developer under"
+            echo "Settings → General → VPN & Device Management if iOS asks)."
           } >> "$GITHUB_STEP_SUMMARY"
