@@ -99,10 +99,13 @@
          preloaded so the display swap cannot shift the plate metrics
          (sweep r2 measured /__brand CLS 0.16–0.25 from the swap). -->
     <link rel="preload" href="/fonts/jomhuria-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- r398: the landing's script voice (Aref Ruqaa arabic 400) — the hero's
-         flowing hand over the serif display; preloaded so the editorial
-         swap never lands mid-reveal. -->
-    <link rel="preload" href="/fonts/aref-ruqaa-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- stage2 batch-5: Aref Ruqaa (the script voice) is NO LONGER
+         preloaded. Under Slow-3G the 38KB preload competed with the
+         entry JS/CSS on the student cold path and pushed the page
+         title past the 12,000ms paint budget; the @font-face swap
+         still loads it when a script-voice seat renders. The LCP
+         faces (Plex 400 body + Reem 600 headings + Jomhuria
+         monumental) stay preloaded. -->
     <!-- r369: no hero-image preload — the landing has no LCP image (the r369 hero is type + CSS). -->
     <script>
       (function () {

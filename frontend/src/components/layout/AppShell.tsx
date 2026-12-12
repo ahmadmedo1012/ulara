@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 // R305-A4 the reference shell layer — the shell's own r305 treatment, scoped
 // here and UNLAYERED by design so it is the cascade's last word after
 // polish.css's overrides. Imported ONLY by the shell (the file itself
@@ -88,10 +88,26 @@ import { useRoleAccent } from '../../hooks/useRoleAccent';
 import { useThemeProfileSync } from '../../hooks/useThemeProfileSync';
 import { ScrollSpine } from './ScrollSpine';
 import { useOnboardingState } from '../../hooks/useOnboardingState';
-import { OnboardingFlow } from '../onboarding/OnboardingFlow';
-// r323 B3.6 — the pilot's ears (the floating «أبلغ عن مشكلة / اقتراح»).
-import { FeedbackWidget } from '../feedback/FeedbackWidget';
-import { MilestoneScene } from '../onboarding/MilestoneScene';
+/* stage2 batch-5 — the onboarding flow + milestone scene are
+ * transient overlays, not first-paint content: they render null
+ * until their triggers fire, yet their static imports dragged their
+ * chunks into the shell graph ahead of the page title. Lazy
+ * boundaries (same batch-5 treatment as FeedbackWidget below);
+ * each still mounts in the shell and behaves identically. */
+const OnboardingFlow = lazy(() =>
+  import('../onboarding/OnboardingFlow').then((m) => ({ default: m.OnboardingFlow })),
+);
+const MilestoneScene = lazy(() =>
+  import('../onboarding/MilestoneScene').then((m) => ({ default: m.MilestoneScene })),
+);
+/* stage2 batch-5 — the feedback seat (the floating report/اقتراح
+ * button + its Modal) is NOT first-paint content: at Slow-3G its
+ * chunk queued behind the shell graph and delayed the page title
+ * past the paint budget. It rides a lazy boundary inside the shell
+ * (the r360 AppShell precedent); behavior is identical once loaded. */
+const FeedbackWidget = lazy(() =>
+  import('../feedback/FeedbackWidget').then((m) => ({ default: m.FeedbackWidget })),
+);
 import { overlayStack } from '../../lib/overlayStack';
 import { NAV_BY_ROLE, ROLE_HOME } from '../../lib/nav';
 // CONCRETE module import (r157 6A4-2/6A13-3): shell tests mock the
@@ -567,11 +583,17 @@ export function AppShell({ children }: { children?: ReactNode }) {
         </main>
         <BottomNav />
         <ServerWakePill />
-        <OnboardingFlow />
-        <MilestoneScene />
+        <Suspense fallback={null}>
+          <OnboardingFlow />
+        </Suspense>
+        <Suspense fallback={null}>
+          <MilestoneScene />
+        </Suspense>
         {/* r323 B3.6 — the floating feedback seat (the modal rides the
             shared Modal overlay). */}
-        <FeedbackWidget />
+        <Suspense fallback={null}>
+          <FeedbackWidget />
+        </Suspense>
         <CommandPalette open={paletteOpen} onClose={closePalette} ariaLabel="لوحة الأوامر والبحث">
           <CommandPaletteBody key={paletteSeq} onClose={closePalette} />
         </CommandPalette>
