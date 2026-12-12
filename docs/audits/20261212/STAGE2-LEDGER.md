@@ -50,16 +50,29 @@ batch (owner-level scale decision, see Backlog).
   HTTP 200 after both merges.
 - Product sweep on `main`: FAILED on the same three full lanes
   (PUBLIC, ADMIN, STUDENT) on every recent main commit — at
-  `f42f17bc` (before batch 1), `fb5773533d`, and `dd8d3c7389`
-  alike — so the failures pre-date batch 1 and are not caused by
-  it. The failing detectors are catalogued, not asserted away:
-  `RADIUS_OR_SHADOW` (574 hits in the STUDENT lane), `DENSITY_CROWDING`
-  (96), `ERROR_BANNER_MOUNTED` (14), and `CONSOLE_ERRORS` (14), all
-  P0:0/P1:0 per cell in the logs. This is a pre-existing mainline
-  defect set, kept open below as backlog; batch 1 neither caused
-  nor claims to fix it. (The workflow carries no
-  `continue-on-error`, so the run conclusion stays failure until
-  those findings are cleared.)
+  `f42f17bc` (before batch 1), `fb5773533d`, `dd8d3c7389`, and
+  `14422fb65d` (the PR #135 ledger merge) alike — so the failures
+  pre-date batch 1 and are not caused by it. Detector totals are
+  byte-identical run-to-run: ADMIN `RADIUS_OR_SHADOW` 462,
+  `DENSITY_CROWDING` 138, `AXE_VIOLATIONS` 1; PUBLIC
+  `RADIUS_OR_SHADOW` 336, `DENSITY_CROWDING` 17,
+  `NUMBER_GLUED_TO_LETTERS` 98, `SMALL_TAP_TARGETS` 6; STUDENT
+  `RADIUS_OR_SHADOW` 574, `DENSITY_CROWDING` 96,
+  `ERROR_BANNER_MOUNTED` 14, `CONSOLE_ERRORS` 14 — all P0:0/P1:0
+  per cell in the logs. This is a pre-existing mainline defect set,
+  kept open below as backlog; batch 1 neither caused nor claims to
+  fix it. (The workflow carries no `continue-on-error`, so the run
+  conclusion stays failure until those findings are cleared.)
+- `main` CI after the PR #135 ledger merge (`14422fb65d`): CI,
+  Deploy smoke, Size gate, and deadcode completed = success (runs
+  48939795474, 48939795526, 48939795489, 48939795469). Web quality
+  did not trigger on this docs-only merge — its path filter covers
+  `frontend/**`, design tokens, `DESIGN.md`, and audit scripts,
+  none of which changed; its last run on `dd8d3c7389` was success
+  (48936095592). Production `https://ulara.vercel.app/` re-checked
+  HTTP 200 after this merge. Final state: every check that ran on
+  the current tip is terminal; the only red is the pre-existing
+  product sweep above, unchanged from before batch 1.
 
 ## Backlog (measured or observed, not yet fixed)
 
@@ -76,9 +89,10 @@ batch (owner-level scale decision, see Backlog).
 - **S2-BL-5 · product sweep red on main (pre-existing).** The FULL
   lanes PUBLIC/ADMIN/STUDENT fail on every recent main commit with
   detector findings `RADIUS_OR_SHADOW`, `DENSITY_CROWDING`,
+  `NUMBER_GLUED_TO_LETTERS`, `SMALL_TAP_TARGETS`, `AXE_VIOLATIONS`,
   `ERROR_BANNER_MOUNTED`, and `CONSOLE_ERRORS` (P0:0/P1:0 per cell;
-  STUDENT lane totals 574/96/14/14). Pre-dates stage2 (red at
-  `f42f17bc`); needs its own triage batch — catalogs land as
+  totals byte-identical from `f42f17bc` through `14422fb65d`).
+  Pre-dates stage2; needs its own triage batch — catalogs land as
   `defects-<lane>.json` artifacts of the sweep runs.
 - **S2-BL-4 · held branches.** The held identity branch on the remote
   (592 unique commits) and `rescue/local-1210-2305{,-app,-public}`
