@@ -345,6 +345,7 @@ interface RawCapture {
   cls: number;
   fcpMs: number;
   bytesTransferred: number;
+  _dupes?: string[];
   actualTheme: string | null;
   actualDir: string | null;
 }
@@ -487,11 +488,15 @@ async function collectRaw(page: Page): Promise<RawCapture> {
        * tripping the 800KB budget on a count, not on payload. Each
        * distinct URL is charged once (max size seen): a real new
        * chunk still adds its full weight, a repeat adds nothing. */
-      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      const navs = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+      const nav = navs[0];
       const seen = new Map<string, number>();
+      const dupes: string[] = [];
       for (const e of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) {
-        const prev = seen.get(e.name) ?? 0;
         const size = e.transferSize ?? 0;
+        const prev = seen.get(e.name);
+        if (prev === undefined) { seen.set(e.name, size); continue; }
+        dupes.push(`${e.name.split('/').slice(-2).join('/')} ${prev}->${size}`);
         if (size > prev) seen.set(e.name, size);
       }
       let resBytes = 0;
@@ -512,6 +517,8 @@ async function collectRaw(page: Page): Promise<RawCapture> {
         cls,
         fcpMs: fcp,
         bytesTransferred: bytes,
+        /* stage2-debug: duplicate-entry evidence (empty when clean) */
+        _dupes: navs.length > 1 ? [`NAV:${navs.length}`] : dupes,
         actualTheme: document.documentElement.dataset.theme ?? null,
         actualDir: document.documentElement.dir || null,
       };
@@ -824,6 +831,9 @@ test('sweep AUDIT_ROUTES × viewports × themes × dirs → surface-inventory.js
             cls: Number(raw.cls.toFixed(3)),
             fcpMs: Math.round(raw.fcpMs),
             bytesTransferred: raw.bytesTransferred,
+            ...((raw as { _dupes?: string[] })._dupes?.length
+              ? { _dupes: (raw as { _dupes?: string[] })._dupes }
+              : {}),
           });
 
           // One reference screenshot per route (light / 1280) — regenerated each run, gitignored, for eyeballing during review.
