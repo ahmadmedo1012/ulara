@@ -172,7 +172,7 @@ export default defineConfig(({ command }) => ({
             {
               name: 'app-common',
               test: /src[\\/]components[\\/](patterns|primitives|illustrations|error|student|teacher|admin|owner|quality|institutional|community|exams|curriculum|account|charts|pdf|ai)[\\/]/,
-              minShareCount: 2,
+              minShareCount: 4,
               priority: 5,
               /* Keep the entry's own modules (toast, scrollLock,
                  stores, motion/overlays…) OUT of this chunk: they are

@@ -101,12 +101,13 @@ interface ThrottleRoute {
 }
 
 const PLAN: ThrottleRoute[] = [
-  /* r382 A1: the landing hero is h1.w369-h1 since r369 retired the old
-     drawing-sheet tree (the hro-title selector was stale — the probe
-     waited the full budget for an element that no longer exists and
-     reported the expiry as a paint time: 12,422ms measured locally).
-     The 12,000ms gate is UNCHANGED; the selector now names the real h1. */
-  { route: '/', role: 'PUBLIC', titleSel: 'h1.w369-h1', what: 'hero title' },
+  /* stage2 batch-5: the world rebuild retired h1.w369-h1 — the live
+     landing hero is h1.w2-hero-title (components/landing/world/
+     sections/Hero.tsx). The stale selector waited the full budget for
+     an element that no longer exists and reported the expiry as a
+     paint time. The 12,000ms gate is UNCHANGED; the selector now names
+     the real h1. */
+  { route: '/', role: 'PUBLIC', titleSel: 'h1.w2-hero-title', what: 'hero title' },
   { route: '/auth', role: 'PUBLIC', titleSel: 'h1.auth-form-title', what: 'auth form title' },
   { route: '/student/courses', role: 'STUDENT', titleSel: 'h1.pf-page-title', what: 'page title' },
 ];

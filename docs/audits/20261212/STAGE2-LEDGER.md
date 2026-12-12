@@ -118,6 +118,36 @@ kept its single P1:
 |---|---|---|---|---|---|
 | S2-B4-1 | `/admin/settings` linked-resources anchor 4.11:1 (needs 4.5:1 at 13px) — the lane's only gate-failing finding | Sweep `cb6da977f7` artifact: axe `color-contrast`/serious×1, target `li:nth-child(1) > a[href$="teachers"]`; local probe: cls="" anchor `rgb(184,104,10)` = #B8680A on #FFFDF8 | `.settings-links a` rode `--accent-ink` (= `--w-amber-deep` signal seat); text seats ride the AA twin `--accent-strong` (= `--w-amber-text`) per the fixes-round3 convention | `color: var(--accent-strong, var(--w-amber-text))` in `admin.css` | Probe after: `rgb(138,78,5)` (#8A4E05, 6.51:1); pins `stage2-batch4-settings-links` (2); raw-css strict PASS |
 
+## Batch 5 · ux-probes paint (stale selector + Slow-3G critical path) (2026-12-12)
+
+Post-batch-4 sweep on `68858f3ecb` (run `48963467228`): all six full
+lanes success; only the ux-probes job failed (attempt 1 and rerun
+alike): paints `/`=12454ms, `/auth`=10446ms,
+`/student/courses`=12451ms with `STALE_SELECTOR` for `/` and
+`/student/courses`. Diagnosis from the real probe + a throttled
+timeline replica on the production preview (Slow-3G 400ms RTT /
+400↓/100↑ kbps + CPU 4×):
+
+| # | Defect | Evidence | Root cause | Fix | Verification |
+|---|---|---|---|---|---|
+| S2-B5-1 | `/` cell waits the full budget for `h1.w369-h1` (12,421ms locally) | probe report (noMatch=true); live hero is `h1.w2-hero-title` (`Hero.tsx:128`) | The world rebuild retired `w369-h1`; the r382 selector went stale. Infra defect, not a paint defect | Probe PLAN → `h1.w2-hero-title`; budget unchanged at 12,000ms | Real probe: `/` paints 7,562–7,884ms; pin `stage2-batch5-throttle-selector` (3) |
+| S2-B5-2 | `/student/courses` title attaches @12,964ms / visible @13,058ms (over budget by ~1s) | Timeline replica: entry assets done ~8.2s (index css 638KB/105KB gz + index js 199KB/51KB gz + react 178KB/58KB gz + 3 font preloads 96KB), then ~30 shell-graph requests @8.3s→12.3s (AppShell 75KB/21KB gz, app-common 81KB/23KB gz, workspace/useResources/nav…); route chunk itself is 11KB/4KB gz and instant on arrival | Critical-path weight: `app-common` (components shared by ≥2 importers, incl. the eager landing graph) was preloaded on EVERY boot, and the shell statically imported three render-null-until-triggered overlays (FeedbackWidget, OnboardingFlow, MilestoneScene) plus an unneeded 38KB Aref Ruqaa font preload competed with entry JS/CSS. The student page's own classes (`h1.pf-page-title`) were never stale — at the 12s timeout the page simply had not painted yet | (a) `app-common` minShareCount 2→4 (chunk 81KB→73KB raw, OFF the entry preload graph: 9 modulepreloads, no app-common); (b) FeedbackWidget/OnboardingFlow/MilestoneScene lazy inside AppShell (same r360 precedent); (c) Aref Ruqaa preload dropped (LCP faces Plex 400 + Reem 600 + Jomhuria stay preloaded; `@font-face` swap still loads it when a script seat renders) | Real probe (2 consecutive runs, exit 0): `/`=7,562/7,884ms, `/auth`=9,830/9,821ms, `/student/courses`=11,548/11,552ms — all inside the unchanged 12,000ms budget; build + size census (entry 49.4KB gz) + pins pass |
+
+Not fixed here (measured, awaiting a later batch): entry CSS is
+638KB raw / 105KB gz and entry JS+react 377KB raw — the honest
+remaining critical path. Brotli would cut the CSS to ~80KB gz but
+neither `vite preview` nor the deploy serves `.br` siblings today;
+that is a serving change, not a probe change.
+
+Remaining sweep inventory — triage (no code change):
+`RADIUS_OR_SHADOW` (P3, non-gating inventory: STUDENT 574, ADMIN 462,
+PUBLIC 336, TEACHER 294, OWNER 196, QUALITY 140) and
+`DENSITY_CROWDING` (P2: STUDENT 104, ADMIN 138, TEACHER 100, OWNER
+70, QUALITY 64, PUBLIC 18). Neither is a proven per-element defect —
+no single provable real defect was measured in this batch, so both
+stay recorded inventory for a dedicated pattern-mining batch (see
+S2-BL-5).
+
 ## Backlog (measured or observed, not yet fixed)
 
 - **S2-BL-1 · light default vs OS dark.** `theme.store.ts` defaults
@@ -135,9 +165,13 @@ kept its single P1:
   detector findings `RADIUS_OR_SHADOW`, `DENSITY_CROWDING`,
   `NUMBER_GLUED_TO_LETTERS`, `SMALL_TAP_TARGETS`, `AXE_VIOLATIONS`,
   `ERROR_BANNER_MOUNTED`, and `CONSOLE_ERRORS` (P0:0/P1:0 per cell;
-  totals byte-identical from `f42f17bc` through `14422fb65d`; the PUBLIC findings were cleared in stage2 batch 2 — PUBLIC lane success on `fd353f87f5`; the STUDENT mooc crash was cleared in batch 3 — STUDENT lane success on `cb6da977f7`; the ADMIN settings contrast was cleared in batch 4).
-  Pre-dates stage2; needs its own triage batch — catalogs land as
-  `defects-<lane>.json` artifacts of the sweep runs.
+  totals byte-identical from `f42f17bc` through `14422fb65d`; the PUBLIC findings were cleared in stage2 batch 2 — PUBLIC lane success on `fd353f87f5`; the STUDENT mooc crash was cleared in batch 3 — STUDENT lane success on `cb6da977f7`; the ADMIN settings contrast was cleared in batch 4; the ux-probes paint cell was cleared in batch 5 — probe clean on the local preview at 7.6/9.8/11.5s vs the unchanged 12,000ms budget).
+  Remaining visible inventory is the non-gating `RADIUS_OR_SHADOW` (P3)
+  and `DENSITY_CROWDING` (P2) counts recorded in batch 5 — no proven
+  per-element defect measured; next step is a dedicated pattern-mining
+  batch. Pre-dates stage2 — batches 2–5 cleared every lane-gating
+  finding; the catalogs land as `defects-<lane>.json` artifacts of the
+  sweep runs.
 - **S2-BL-4 · held branches.** The held identity branch on the remote
   (592 unique commits) and `rescue/local-1210-2305{,-app,-public}`
   kept by decision, untouched; the local
