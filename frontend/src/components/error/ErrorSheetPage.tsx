@@ -8,6 +8,8 @@ import { RegCross } from '../patterns/RegCross';
 /* r420 P5 · kinetic display title — words rise on view, final
    punctuation bound to the last word (no orphan line). */
 import { KineticHeading } from '../kinetic/KineticHeading';
+/* r420 P5 · the way home, pinned in the phone thumb zone. */
+import { StickyCta } from '../../pages/public-kit/StickyCta';
 /* R341 D5 — the error sheets' own thin seat sheet: the edge390 mobile
  * inset + the primary way-home's hover channels (the .nf-* scene
  * family itself lives in patterns.css and is not touched here). */
@@ -90,6 +92,11 @@ export function ErrorSheetPage({
           </Link>
         </div>
       </div>
+      <StickyCta>
+        <Link to="/" className="btn primary lg">
+          العودة إلى الرئيسية
+        </Link>
+      </StickyCta>
     </main>
   );
 }

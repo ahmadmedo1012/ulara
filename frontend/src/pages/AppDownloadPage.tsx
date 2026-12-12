@@ -6,6 +6,8 @@ import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
 import AppFlowDemo from '../components/landing/world/AppFlowDemo';
 import { StickyToc } from './public-kit/kit';
+/* r420 P5 · the download action repeated in the phone thumb zone. */
+import { StickyCta } from './public-kit/StickyCta';
 import '../styles/public/public-editorial.css';
 import { LegalCell, LegalSectionBar } from './legal/LegalSheet';
 import { formatNum } from '../utils/numbers';
@@ -350,6 +352,9 @@ export function AppDownloadPage() {
           </p>
         </footer>
       </div>
+      <StickyCta>
+        <a className="w369-btn w369-btn-primary" href={ANDROID_APK_URL}>تنزيل <bdi dir="ltr">APK</bdi></a>
+      </StickyCta>
     </PublicShell>
   );
 }

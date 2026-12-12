@@ -248,6 +248,12 @@ describe('R320 cycle-3 — the routed error sheets (P2-3/4/5)', () => {
       .querySelectorAll('.nf-scene *')
       .forEach((el) =>
         [...el.childNodes]
+          // r420 gate fix (reason): KineticHeading fragments ONE
+          // sentence into per-word tiles, so a repeated WORD («من» ×2
+          // in the /500 title) is the sentence itself — not duplicated
+          // chrome. Skip kh-word tiles; the heading's full text is
+          // still pinned by the getByRole name assertion above.
+          .filter((n) => !(n.parentElement?.classList.contains('kh-word')))
           .filter((n) => n.nodeType === Node.TEXT_NODE && (n.textContent || '').trim())
           .forEach((n) => {
             const key = normalise(n.textContent || '');

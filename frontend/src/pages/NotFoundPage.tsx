@@ -22,6 +22,8 @@ import { normalizeArabicSearch } from '../lib/search';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 /* r420 P5 · kinetic display title (bound final punctuation). */
 import { KineticHeading } from '../components/kinetic/KineticHeading';
+/* r420 P5 · the way home, pinned in the phone thumb zone. */
+import { StickyCta } from './public-kit/StickyCta';
 import { PageHead } from '../components/landing/r369/pages/sections';
 import '../styles/errors.css';
 import '../styles/public/public-editorial.css';
@@ -114,6 +116,12 @@ export default function NotFoundPage() {
           )}
         </div>
       </div>
+      <StickyCta>
+        <Link to="/" className="w369-btn w369-btn-primary">
+          العودة إلى الرئيسية
+          <Glyph name="arrowLeft" size={16} />
+        </Link>
+      </StickyCta>
     </PublicShell>
   );
 }

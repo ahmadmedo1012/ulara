@@ -1,0 +1,38 @@
+/* r420 P5 · sticky thumb-reach CTA (pages/public-kit/StickyCta.tsx)
+   Phones only: the public head's primary action is repeated in the
+   thumb zone with the safe-area inset honored. Desktop never sees
+   it (display:none ≥921px) — the PageHead actions already sit there.
+   StickyCta stamps body.has-sticky-cta on mount so the footer
+   clears it (page roots keep their pinned class strings). */
+
+.sticky-cta {
+  display: none;
+}
+
+@media (max-width: 920px) {
+  .sticky-cta {
+    display: block;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 60;
+    padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+    background: var(--surface);
+    border-block-start: 1px solid var(--border);
+  }
+
+  .sticky-cta .w369-btn,
+  .sticky-cta .btn {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--fs-body, 1rem);
+  }
+
+  body.has-sticky-cta {
+    padding-block-end: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+}

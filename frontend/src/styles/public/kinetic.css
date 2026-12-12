@@ -6,11 +6,17 @@
 
 .kh { display: inline; }
 
+/* Words stay INLINE tiles: inline-block Arabic display words
+   overflow their boxes in Chromium (measured live on /auth — the
+   words smashed into each other), while inline + nowrap keeps the
+   glyph metrics honest and still forbids a break inside the word
+   (final punctuation can never orphan). The rise rides a relative
+   offset, which inline boxes honor. */
 .kh-word {
-  display: inline-block;
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(0.4em);
+  position: relative;
+  top: 0.35em;
 }
 
 .kh.is-in .kh-word {
@@ -19,17 +25,17 @@
 }
 
 @keyframes kh-word-in {
-  to { opacity: 1; transform: none; }
+  to { opacity: 1; top: 0; }
 }
 
-/* The cinematic auth/error seat: display-size Arabic with a short
-   amber rule under the last word's line — the same accent the public
-   kit's Em underline speaks, at sheet scale. */
+/* The cinematic auth/error seat: the HOST heading keeps its own
+   display size and line-height (the sheet faces carry tall Arabic
+   ascenders — a tighter leading collides lines, measured live);
+   the kinetic layer adds the rise and a short amber rule under the
+   last word's line — the same accent the public kit's Em underline
+   speaks, at sheet scale. */
 .kh-cine {
-  font-size: clamp(1.9rem, 6vw, 3.25rem);
-  line-height: 1.18;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: inherit;
 }
 
 .kh-cine::after {
@@ -46,6 +52,6 @@
 .nf-title .kh-cine::after { margin-block-end: 0.1em; }
 
 @media (prefers-reduced-motion: reduce) {
-  .kh-word { opacity: 1; transform: none; }
+  .kh-word { opacity: 1; top: 0; }
   .kh.is-in .kh-word { animation: none; }
 }
