@@ -738,7 +738,11 @@ body {
   display: grid;
   gap: var(--w-s1);
   align-content: start;
-  /* stage2-product: tighter cell — value+label read as one unit. */
+  /* stage2-product: tighter cell — value+label read as one unit. The
+     r359 layered floor (touch + sp-6) is retired at this home seat
+     (batch 4) so every role's tiles hug content; link cells keep
+     ≥44px by content (caption+value+label+delta). */
+  min-block-size: 0;
   padding: var(--w-s3) var(--w-s4);
   background: var(--w-surface);
   border: 1px solid var(--w-line);
