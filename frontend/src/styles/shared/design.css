@@ -306,6 +306,12 @@
   margin-inline: calc(var(--sg-reg-size, 11px) + var(--sp-1));
 }
 
+.r323d-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-floor, 44px);
+}
+
 @media (max-width: 640px) {
   .r323d .r323d-inline,
   .r323d button,
