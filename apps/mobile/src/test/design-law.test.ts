@@ -124,6 +124,7 @@ const RULES: Rule[] = [
     pattern: /<LinearGradient\b/g,
     allow: {
       "src/motion/Skeleton.tsx": "the skeleton shimmer (the one sanctioned gradient)",
+      "src/motion/RingProgress.tsx": "r420 living progress arc — opt-in two-stop gradient stroke (gradientTo, default off: every other seat keeps the flat arc)",
     },
   },
   {
