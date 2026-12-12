@@ -878,3 +878,30 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
 }
 .bimp-table tr[data-status='error'] td { color: var(--danger); }
 
+/* ═══ Stage2-product batch 2 — admin settings (/admin/settings) ═════
+   The four fact-group frames stretched to the tallest column,
+   leaving 40% dead air under shorter cards («الهويّة المؤسّسيّة»,
+   «البنية التشغيليّة»). Columns now hug their content; settings
+   rows step one padding rung down (label+value keep the ≥44px
+   reading rhythm via two-line content). Scoped to the page root
+   (.r305ao) — danger-zone overrides above stay untouched. */
+.r305ao .sg-cols {
+  align-items: start;
+}
+.r305ao .settings-row {
+  padding-block: var(--w-s3);
+}
+.r305ao .settings-label {
+  line-height: var(--w-lh-h4);
+}
+.r305ao .settings-value {
+  line-height: var(--w-lh-h4);
+}
+/* Masthead title: the Plex reading face at 600 (Kufi display smeared
+   at the h1 rung — same reseat as the student/quality titles). */
+.r305ao .pf-page-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
