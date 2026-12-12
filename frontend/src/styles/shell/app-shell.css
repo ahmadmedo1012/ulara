@@ -345,6 +345,18 @@ html[data-sidebar-collapsed] .has-shell .sb-pill {
   background: color-mix(in srgb, var(--w-amber) 88%, var(--w-paper));
 }
 html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
+/* stage2-lead: section labels have no room in the 78px rail — measured
+   live, «الرئيسية» clipped mid-word at the panel edge and «الدروس
+   والمكتبة» wrapped into two clipped lines. The label collapses to
+   its hairline (the ::after rule above), centered: the group divider
+   survives, the clipped words do not. font-size 0 (not display:none)
+   keeps accordion toggles focusable and named for AT. */
+html[data-sidebar-collapsed] .has-shell .nav-section-label {
+  font-size: 0;
+  padding-inline: var(--w-s3);
+  justify-content: center;
+}
+html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: none; }
 
 /* ── §6 · TOPBAR BAND — taller, translucent, blur ─────────────────── */
 .has-shell .topbar {
