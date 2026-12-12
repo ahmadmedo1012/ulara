@@ -59,6 +59,9 @@
 /* ── 4 · hero: flat instrument plates (tilt + pin retired) ──────── */
 .w2-hero.r4-hero .r4-card {
   rotate: 0deg;
+}
+.w2-hero.r4-hero .r4-card,
+.w2-pillars.r5-pillars .r5-card {
   border-radius: var(--w-r-md);
   border-color: var(--w-line-strong);
   box-shadow: var(--w-shadow-1);
@@ -108,11 +111,17 @@
   font-weight: 400;
 }
 
-/* ── 10 · institutions (colleges): squared plates + CTA panel ───── */
-.w2-institutions .w2-section-head {
+/* ── shared grammar: one tick, one title rung, one plate (grouped
+   selectors — the declarations live once, every surface wears them) ── */
+.w2-institutions .w2-section-head,
+.w2-principles .w2-principles-copy,
+.w2-pillars.r5-pillars .w2-section-head {
   position: relative;
 }
-.w2-institutions .w2-section-head::before {
+.w2-institutions .w2-section-head::before,
+.w2-principles .w2-principles-copy::before,
+.w2-footer.r4-footer .w2-footer-cta-copy::before,
+.w2-pillars.r5-pillars .w2-section-head::before {
   content: '';
   display: block;
   inline-size: var(--w-s8);
@@ -121,10 +130,33 @@
   background: var(--w-amber);
   border-radius: var(--w-r-pill);
 }
-.w2-institutions .w2-section-title {
+.w2-institutions .w2-section-title,
+.w2-principles .w2-section-title,
+.w2-pillars.r5-pillars .w2-section-title {
   font-size: var(--w-fs-h2);
   line-height: var(--w-lh-h2);
 }
+.w2-institutions .w2-inst-cta,
+.w2-footer.r4-footer .w2-footer-cta {
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-md);
+  padding: var(--w-s6) var(--w-s5);
+}
+.w2-pillars.r5-pillars .r5-card {
+  position: relative;
+}
+.w2-pillars.r5-pillars .r5-card::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: var(--w-s6);
+  inline-size: var(--w-s8);
+  block-size: var(--w-s1);
+  background: var(--w-amber);
+  border-radius: var(--w-r-pill);
+}
+
+/* ── 10 · institutions (colleges): squared plates + CTA panel ───── */
 .w2-institutions .w2-inst-card {
   border: 1px solid var(--w-line-strong);
   border-radius: var(--w-r-md);
@@ -142,30 +174,10 @@
 /* the closing door becomes an instrument panel, not a floating pill */
 .w2-institutions .w2-inst-cta {
   background: var(--w-surface);
-  border: 1px solid var(--w-line-strong);
-  border-radius: var(--w-r-md);
   box-shadow: var(--w-shadow-1);
-  padding: var(--w-s6) var(--w-s5);
 }
 
-/* ── 11 · principles (the proof band): ledger rows, one tick ────── */
-.w2-principles .w2-section-head,
-.w2-principles .w2-principles-copy {
-  position: relative;
-}
-.w2-principles .w2-principles-copy::before {
-  content: '';
-  display: block;
-  inline-size: var(--w-s8);
-  block-size: var(--w-s1);
-  margin-block-end: var(--w-s4);
-  background: var(--w-amber);
-  border-radius: var(--w-r-pill);
-}
-.w2-principles .w2-section-title {
-  font-size: var(--w-fs-h2);
-  line-height: var(--w-lh-h2);
-}
+/* ── 11 · principles (the proof band): ledger rows ───────────────── */
 .w2-principles .w2-principles-list li {
   border-block-start-color: var(--w-line-strong);
 }
@@ -186,10 +198,7 @@
 .w2-footer.r4-footer .w2-footer-cta {
   background: var(--w-paper);
   color: var(--w-ink);
-  border: 1px solid var(--w-line-strong);
-  border-radius: var(--w-r-md);
   box-shadow: var(--w-shadow-2);
-  padding: var(--w-s6) var(--w-s5);
 }
 .w2-footer.r4-footer .w2-footer-title {
   line-height: var(--w-lh-h2);
@@ -199,50 +208,8 @@
   color: var(--w-ink-2);
   opacity: 1;
 }
-.w2-footer.r4-footer .w2-footer-cta-copy::before {
-  content: '';
-  display: block;
-  inline-size: var(--w-s8);
-  block-size: var(--w-s1);
-  margin-block-end: var(--w-s4);
-  background: var(--w-amber);
-  border-radius: var(--w-r-pill);
-}
 
-/* ── 6 · pillars: restrained head, same tick grammar ────────────── */
-.w2-pillars.r5-pillars .w2-section-head {
-  position: relative;
-}
-.w2-pillars.r5-pillars .w2-section-head::before {
-  content: '';
-  display: block;
-  inline-size: var(--w-s8);
-  block-size: var(--w-s1);
-  margin-block-end: var(--w-s4);
-  background: var(--w-amber);
-  border-radius: var(--w-r-pill);
-}
-.w2-pillars.r5-pillars .w2-section-title {
-  font-size: var(--w-fs-h2);
-  line-height: var(--w-lh-h2);
-}
-/* ── 7 · pillars: squared plates with the amber tick ────────────── */
-.w2-pillars.r5-pillars .r5-card {
-  position: relative;
-  border-radius: var(--w-r-md);
-  border-color: var(--w-line-strong);
-  box-shadow: var(--w-shadow-1);
-}
-.w2-pillars.r5-pillars .r5-card::before {
-  content: '';
-  position: absolute;
-  inset-block-start: -1px;
-  inset-inline-start: var(--w-s6);
-  inline-size: var(--w-s8);
-  block-size: var(--w-s1);
-  background: var(--w-amber);
-  border-radius: var(--w-r-pill);
-}
+/* ── 7 · pillars: claim rung + inset demo window ─────────────────── */
 .w2-pillars.r5-pillars .r5-card-claim {
   font-size: var(--w-fs-h3);
   line-height: var(--w-lh-h3);

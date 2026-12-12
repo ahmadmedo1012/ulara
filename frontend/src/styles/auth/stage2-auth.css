@@ -14,16 +14,6 @@
   border-radius: var(--w-r-md);
   box-shadow: var(--w-shadow-2);
 }
-.p369 .auth-card::before {
-  content: '';
-  position: absolute;
-  inset-block-start: -1px;
-  inset-inline-start: var(--w-s6);
-  inline-size: var(--w-s8);
-  block-size: var(--w-s1);
-  background: var(--w-amber);
-  border-radius: var(--w-r-pill);
-}
 
 /* ── the form head: tick, then meta, then the h2-rung title ──────── */
 .p369 .auth-form-header::before {
