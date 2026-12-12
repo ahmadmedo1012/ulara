@@ -41,6 +41,24 @@ for (const theme of THEMES) {
           await page.goto(p.path);
           await page.waitForLoadState('networkidle');
           await page.evaluate(() => document.fonts.ready);
+          /* r416 determinism (fonts): the display faces are declared
+             font-display: optional, so a face that misses the block
+             period paints the fallback for the WHOLE page view — and
+             whether it misses depends on network timing. That is the
+             measured 2.6k-pixel login delta: the same page, once with
+             Jomhuria and once with the fallback. Warm EVERY declared
+             face into the cache, then reload so the first paint of the
+             captured view resolves to the real face on both passes. */
+          await page.evaluate(async () => {
+            const families = new Set<string>();
+            for (const f of document.fonts) families.add(f.family);
+            await Promise.all(
+              [...families].map((f) => document.fonts.load(`16px ${f}`).catch(() => undefined)),
+            );
+          });
+          await page.reload();
+          await page.waitForLoadState('networkidle');
+          await page.evaluate(() => document.fonts.ready);
           // r416 determinism (capture setup only — the assertions and
           // their ratios are untouched). EVERY page can carry JS rAF
           // springs that `animations: 'disabled'` cannot see (life.ts
