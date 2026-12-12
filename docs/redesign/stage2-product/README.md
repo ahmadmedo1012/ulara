@@ -7,7 +7,7 @@ no token-contract, landing, LIFE-engine, backend, workflow, or ceiling files tou
 
 - Dev server: Vite on port **5352** (`--strictPort`), hermetic mock transport
   (the repo's e2e fixture corpus — no production data read or written).
-- Shots: `shots/before-*.png` / `shots/after-*.png` — 40 files:
+- Shots: `shots/before-*.webp` / `shots/after-*.webp` (1200px-wide WebP q82, size-gate lean) — 40 files:
   student dashboard, matrix, calendar, courses + teacher dashboard,
   at 1440 and 390, light and dark, full-page (scroll containers expanded
   for capture only; both passes use the identical harness).
