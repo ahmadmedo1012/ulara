@@ -6,6 +6,10 @@ import { UserAvatar } from '../primitives';
 import { GlobalSearch } from './GlobalSearch';
 import { NotificationDropdown } from './NotificationDropdown';
 import { Dropdown, DropdownItem, DropdownSeparator } from '../overlays';
+// r420 P4: the full-screen route index — a CONCRETE import (the
+// AppShell precedent): shell tests mock the overlays barrel, and a
+// barrel import here would resolve this seat to undefined there.
+import { FullScreenMenu } from '../overlays/FullScreenMenu';
 import { useUiStore } from '../../stores/ui.store';
 import { useAuthStore, type MembershipInfo, type AppRole } from '../../stores/auth.store';
 import { useThemeStore, resolveTheme } from '../../stores/theme.store';
@@ -270,6 +274,10 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
     : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const userMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  /* r420 P4: the full-screen menu's open state lives here beside
+   * the trigger that owns it (aria-expanded never lies); the menu
+   * itself owns Esc/Tab/focus-return via useFocusTrap. */
+  const [fsmOpen, setFsmOpen] = useState(false);
   /* r404 W1: the density register — boots from localStorage once per
    * topbar mount; the toggle flips html[data-density] + persists. */
   const [density, setDensity] = useState<Density>(() => initDensity());
@@ -390,6 +398,26 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
       <GlobalSearch onOpenCommandPalette={onOpenCommandPalette} />
 
       <div className="topbar-actions">
+        {/* r420 P4: the full-screen menu trigger — visible at every
+            width (the word folds away ≤920px in fullscreen-menu.css,
+            where the burger + dock already speak). It AUGMENTS the
+            sidebar/drawer: same NAV_BY_ROLE routes, whole-viewport
+            grouped index. aria-controls carries the dialog id only
+            while open, so the attribute never points at nothing. */}
+        {role && (
+          <button
+            type="button"
+            className="btn ghost sm topbar-fsm-trigger"
+            onClick={() => setFsmOpen((v) => !v)}
+            aria-haspopup="dialog"
+            aria-expanded={fsmOpen}
+            {...(fsmOpen ? { 'aria-controls': 'fullscreen-menu' } : {})}
+            aria-label="القائمة الكاملة"
+          >
+            <Icon icon={Menu} size={18} />
+            <span className="topbar-fsm-word" aria-hidden="true">القائمة</span>
+          </button>
+        )}
         {/* r416: the r404 density/theme quick seats RETIRE from the
             actions cluster (measured 7 visible controls @1440 vs the
             r351 ≤4 budget). Both flips live in the user menu below —
@@ -547,6 +575,20 @@ export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
           </div>
         )}
       </div>
+      {/* r420 P4: the full-screen menu mounts OUTSIDE the actions
+          cluster (a portal to <body> anyway) — role groups from the
+          same NAV_BY_ROLE the sidebar renders; the context line is
+          the role's canonical label. Rendered only for a signed-in
+          role (the trigger above carries the same gate). */}
+      {role && (
+        <FullScreenMenu
+          open={fsmOpen}
+          onClose={() => setFsmOpen(false)}
+          groups={NAV_BY_ROLE[role]}
+          contextLine={ROLE_LABELS[role]}
+          onOpenCommandPalette={onOpenCommandPalette}
+        />
+      )}
     </header>
   );
 }

@@ -45,4 +45,6 @@ export { Tooltip } from './Tooltip';
 
 export { CommandPalette } from './CommandPalette';
 
+export { FullScreenMenu } from './FullScreenMenu';
+
 export { NotificationPanel } from './NotificationPanel';
