@@ -187,6 +187,23 @@ S2-BL-5).
 
 ## Backlog (measured or observed, not yet fixed)
 
+## Visual evolution — Wave 1 (2026-12-12)
+
+- **V1-1 · design-lab footer touch floor (FIXED, this wave).**
+  The `/__design` footer link to the Life Lab measured below the
+  44px touch floor at every width (42×8 at 1440, 44×8 at 360,
+  28×5 at 1024). `.r323d-foot a` in `styles/shared/design.css`
+  now rides `--touch-floor` (44px block floor, inline-flex).
+  Measured after: 42×44 at 1440. Pins:
+  `stage2-wave1-designlab-touch` (4). The 13px specimen
+  checkbox/radio glyphs on the same page are documented specimen
+  exhibits by design (`components.css` r383 note) — not a defect.
+- Wave 1 recon: landing and `/auth` at 320/360/390/430/768/1024/
+  1440/1920, light+dark — 0 horizontal overflow, 0 console
+  errors, 0 sub-44 targets on public+auth, Arabic letter-spacing
+  normal at every width. Full system audit and further waves
+  continue on this ledger.
+
 - **S2-BL-1 · light default vs OS dark.** `theme.store.ts` defaults
   `mode:'light'`; a first-visit dark-OS user gets light. Documented
   product choice (inline comment) — needs an owner call before change.
