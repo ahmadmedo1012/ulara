@@ -90,7 +90,12 @@ for (const theme of THEMES) {
               const links = FONT_PRELOADS.map(
                 (href) => `<link rel="preload" as="font" type="font/woff2" href="${href}" crossorigin>`,
               ).join('');
-              body = body.replace('</head>', `${links}</head>`);
+              /* r416 determinism (scrollbar gutter): a page that overflows
+                 by one pixel in one pass and not in the next lays out 15px
+                 narrower — the whole text column (and the balanced hero
+                 headline) then differs. Reserve the gutter always. */
+              const gutter = '<style>html{overflow-y:scroll!important;scrollbar-gutter:stable!important}</style>';
+              body = body.replace('</head>', `${links}${gutter}</head>`);
             }
             await route.fulfill({ response, body });
           });
@@ -211,11 +216,11 @@ for (const theme of THEMES) {
               const cs = getComputedStyle(el);
               return `${Math.round(r.width)}x${Math.round(r.height)}@${Math.round(r.top)} ${cs.fontFamily.split(',')[0]} ${cs.fontSize}`;
             };
-            return { notLoaded: all.filter((s) => !s.endsWith(':loaded')), h1: box(h), mark: box(w), ready: document.fonts.status };
+            return { notLoaded: all.filter((s) => !s.endsWith(':loaded')), h1: box(h), mark: box(w), ready: document.fonts.status, sb: `${document.documentElement.clientWidth}/${window.innerWidth} scroll=${document.documentElement.scrollHeight}/${window.innerHeight} body=${document.body.scrollHeight}` };
           });
           console.log(`[pix] ${p.name}-${width}-${theme} sheets=${sheets.length} ${sheets.join(' | ')}`);
           console.log(`[pix] ${p.name}-${width}-${theme} fonts=${probe.ready} notLoaded=${probe.notLoaded.length} ${probe.notLoaded.join(',')}`);
-          console.log(`[pix] ${p.name}-${width}-${theme} h1=${probe.h1} mark=${probe.mark}`);
+          console.log(`[pix] ${p.name}-${width}-${theme} h1=${probe.h1} mark=${probe.mark} ${probe.sb}`);
           await expect(page).toHaveScreenshot(`${p.name}-${width}-${theme}.png`, {
             fullPage: false,
             animations: 'disabled',
