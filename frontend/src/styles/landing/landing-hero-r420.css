@@ -1,0 +1,62 @@
+/* ════════════════════════════════════════════════════════════════════
+   r420 P1 — hero bug fixes (measured on a local build of b3693e7b).
+   OWNED BY: sections/Hero.tsx (LAST landing sheet it imports).
+
+   · The final period no longer detaches: splitWords() merges a
+     punctuation-only segment onto the last word (hooks.ts), and the
+     last word is nowrap so the sentence can never break there.
+   · The two display lines carried a huge internal gap (Jomhuria's
+     ascender space at line-height 1.18): tightened to 1.05 — Arabic
+     descenders still clear because the underline seat keeps its
+     own offset and the lede carries a full --w-s7 of air below.
+   · The lede kissed the CTA row: lede/actions now carry --w-s7.
+   · The floating cascade overlapped itself (path card over the
+     schedule card; demo chip printed over the path's own flag):
+     every card gets its own lane, the chip sits below the cascade
+     labelling the whole cluster once.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · headline: tight leading, bound final word ──────────────── */
+.w2-hero.r4-hero .w2-hero-title {
+  line-height: 0.98;
+  margin-block-end: var(--w-s7);
+}
+.w2-hero-line .w2-hero-w:last-child {
+  white-space: nowrap;
+}
+/* Jomhuria carries tall internal leading: pull line 2 up into it. */
+.w2-hero.r4-hero .r4-hero-line-u {
+  margin-block-start: -0.14em;
+}
+
+/* ── 2 · lede ↔ CTAs: real air ──────────────────────────────────── */
+.w2-hero.r4-hero .w2-lede {
+  margin-block-end: var(--w-s7);
+}
+.w2-hero.r4-hero .w2-hero-actions {
+  margin-block-start: var(--w-s2);
+  margin-block-end: 0;
+}
+
+/* ── 3 · floating cascade: one lane per card (desktop) ──────────── */
+@media (min-width: 721px) {
+  .w2-hero.r4-hero .r4-card--notif   { inset-inline-end: 7%;  top: 10%; }
+  .w2-hero.r4-hero .r4-card--lecture { inset-inline-end: 23%; top: 27%; }
+  .w2-hero.r4-hero .r4-path          { inset-inline-end: 5%;  top: 44%; }
+  .w2-hero.r4-hero .r4-card--sched   { inset-inline-end: 32%; top: 63%; }
+  /* the standalone cluster chip printed over the hills at the fold's
+     foot AND duplicated the mastery path's own «نموذج توضيحي» flag —
+     the path flag labels the cluster; the chip retires on desktop. */
+  .w2-hero.r4-hero .r4-demo-chip     { display: none; }
+}
+
+/* ── 4 · phone: tighter display leading (no waterfall gap) ──────── */
+@media (max-width: 720px) {
+  .w2-hero.r4-hero .w2-hero-title {
+    line-height: 1.08;
+    margin-block-end: var(--w-s6);
+  }
+  .w2-hero.r4-hero .w2-lede {
+    margin-block-end: var(--w-s6);
+  }
+}

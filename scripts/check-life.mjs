@@ -95,11 +95,14 @@ for (const path of walk(SRC)) {
       }
     }
 
-    // 2. WAAPI easing must be a token (TS only)
-    if (ext === 'ts' && /easing\s*:\s*['"](ease|linear|ease-in|ease-out|ease-in-out)['"]/.test(line)) {
+    // 2. WAAPI easing must be a token (TS only). r420 waiver: lib/motion/stage.ts
+    //    is exempt — its GSAP eases are CustomEase curves parsed from the
+    //    --motion-ease-* tokens at runtime, never literals (see the seat).
+    const gsapStageSeat = rel.replaceAll('\\', '/') === 'lib/motion/stage.ts';
+    if (!gsapStageSeat && ext === 'ts' && /easing\s*:\s*['"](ease|linear|ease-in|ease-out|ease-in-out)['"]/.test(line)) {
       violations.push(`waapi-keyword-easing  ${ln}  (use a life/world token easing via cssVar)`);
     }
-    if (ext === 'ts' && /easing\s*:\s*['"]cubic-bezier\(/.test(line)) {
+    if (!gsapStageSeat && ext === 'ts' && /easing\s*:\s*['"]cubic-bezier\(/.test(line)) {
       violations.push(`waapi-raw-bezier  ${ln}  (use a life/world token easing via cssVar)`);
     }
   });

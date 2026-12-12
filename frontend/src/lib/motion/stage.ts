@@ -1,0 +1,151 @@
+/**
+ * stage.ts — r420 P1: the GSAP stage for the public showpiece surfaces
+ * (landing, auth, app-download, 404/offline, mobile home). Work areas
+ * (exams, grading, admin, forms) stay on the response-tier house
+ * engine (lib/life, sheetConductor) — this module never mounts there.
+ *
+ * One registration, one Lenis sync, three matchMedia variants:
+ *  · desktop fine-pointer, motion allowed — full choreography
+ *  · phone/coarse — simplified pins, native-feel scroll (no Lenis
+ *    smoothing is forced; the guest engine already gates coarse)
+ *  · reduced-motion — NO timeline is built; callers paint the final
+ *    state (opacity-only swap). Every helper below bails to that.
+ *
+ * Lenis sync (the documented GSAP recipe): ScrollTrigger.update on
+ * lenis scroll, lenis.raf driven from gsap.ticker, lagSmoothing(0).
+ * The house guest engine (sheetLenis) also advances the same Lenis
+ * from the conductor clock; a duplicate raf() at the same timestamp
+ * is a zero-delta no-op inside Lenis, so the two clocks compose —
+ * but the ticker driver here is what keeps ScrollTrigger-bound
+ * scrubs frame-locked to the smooth scroll.
+ *
+ * Eases are TOKENS-derived: CustomEase curves are parsed at runtime
+ * from the computed --motion-ease-* values (lib/motion/tokens.ts),
+ * never hand-authored literals in this file (check-life waiver seat:
+ * lib/motion/stage.ts — r420: GSAP eases here are token-derived).
+ */
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import { CustomEase } from 'gsap/CustomEase';
+import { useGSAP } from '@gsap/react';
+import { getLenis } from './sheetLenis';
+import { getMotionEase } from './tokens';
+
+let registered = false;
+
+/** Register every plugin exactly once (idempotent, module-level). */
+export function registerStage(): void {
+  if (registered) return;
+  registered = true;
+  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, useGSAP);
+}
+
+/** Parse «cubic-bezier(a, b, c, d)» (computed token value) → CustomEase arg. */
+function bezierArg(tokenValue: string): string | null {
+  const nums = tokenValue.match(/-?\d+(?:\.\d+)?/g);
+  if (!nums || nums.length !== 4) return null;
+  return nums.join(',');
+}
+
+function ensureCustomEases(): void {
+  registerStage();
+  const wanted: Array<[string, ReturnType<typeof getMotionEase>]> = [
+    ['stage-out', getMotionEase('emphasized')],
+    ['stage-in-out', getMotionEase('standard')],
+  ];
+  for (const [name, token] of wanted) {
+    if (CustomEase.get(name)) continue;
+    const arg = bezierArg(token);
+    // Token read failed (no DOM / jsdom): fall back to a GSAP stock
+    // curve under the same name so call sites never branch.
+    if (arg) CustomEase.create(name, arg);
+    else CustomEase.create(name, name === 'stage-out' ? 'power3.out' : 'power2.inOut');
+  }
+}
+
+/** The token-derived ease names scenes animate with. */
+export function stageEase(name: 'out' | 'inOut' = 'out'): string {
+  ensureCustomEases();
+  return name === 'out' ? 'stage-out' : 'stage-in-out';
+}
+
+export function stageReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+export function stageFinePointer(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: fine)').matches
+  );
+}
+
+/**
+ * Wire the house guest Lenis to ScrollTrigger + the gsap ticker.
+ * Returns a cleanup fn. No-op without a live Lenis (reduced-motion,
+ * coarse pointers, tests) — ScrollTrigger then rides native scroll.
+ */
+export function syncStageScroll(): () => void {
+  registerStage();
+  ensureCustomEases();
+  gsap.ticker.lagSmoothing(0);
+  const lenis = getLenis();
+  if (!lenis) return () => undefined;
+  const onScroll = () => ScrollTrigger.update();
+  lenis.on('scroll', onScroll);
+  const raf = (time: number) => lenis.raf(time * 1000);
+  gsap.ticker.add(raf);
+  ScrollTrigger.refresh();
+  return () => {
+    lenis.off('scroll', onScroll);
+    gsap.ticker.remove(raf);
+  };
+}
+
+/**
+ * matchMedia variants for a scene. `desktop` gets the full pin/scrub
+ * choreography; `phone` gets the simplified native-scroll variant;
+ * `reduced` must paint the finished still (no hidden content).
+ */
+export function stageMatchMedia(
+  scene: (ctx: { isDesktop: boolean; isPhone: boolean }) => void,
+): () => void {
+  registerStage();
+  const mm = gsap.matchMedia();
+  mm.add(
+    {
+      desktop: '(min-width: 992px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+      phone: '(max-width: 991px) and (prefers-reduced-motion: no-preference)',
+      reduced: '(prefers-reduced-motion: reduce)',
+    },
+    (ctx) => {
+      if (ctx.conditions?.reduced) return;
+      scene({ isDesktop: Boolean(ctx.conditions?.desktop), isPhone: Boolean(ctx.conditions?.phone) });
+    },
+  );
+  return () => mm.revert();
+}
+
+/**
+ * Word-masked headline split (Arabic-safe: WORDS only, never chars —
+ * letter splitting would break joining). The h1 keeps its accessible
+ * name on the parent; SplitText sets aria-hidden on the split words.
+ * Returns the instance; callers revert() on unmount (useGSAP does).
+ */
+export function splitStageWords(target: Element): SplitText {
+  registerStage();
+  return new SplitText(target, {
+    type: 'words',
+    mask: 'words',
+    wordsClass: 'stage-w',
+    aria: 'hidden',
+  });
+}
+
+export { gsap, ScrollTrigger, SplitText, useGSAP };

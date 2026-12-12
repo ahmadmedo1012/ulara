@@ -57,17 +57,35 @@ export function useLifeGate<T extends HTMLElement>(threshold = 0.6): RefObject<T
  * break. Filters out standalone whitespace segments.
  */
 export function splitWords(text: string): string[] {
+  let words: string[];
   try {
     const Seg = (Intl as unknown as { Segmenter?: typeof Intl.Segmenter }).Segmenter;
     if (Seg) {
       const seg = new Seg('ar', { granularity: 'word' });
-      return Array.from(seg.segment(text), (s) => s.segment)
+      words = Array.from(seg.segment(text), (s) => s.segment)
         .filter((w) => w.trim().length > 0);
+    } else {
+      words = text.split(/\s+/).filter(Boolean);
     }
   } catch {
     /* fall through to the plain split */
+    words = text.split(/\s+/).filter(Boolean);
   }
-  return text.split(/\s+/).filter(Boolean);
+  // r420 P1 — punctuation binding: Intl.Segmenter (word granularity)
+  // emits a trailing «.»/«،»/«؟» as its OWN segment, so the hero's
+  // final period became a detached span («واحد» + gap + «.») — the
+  // orphan-punctuation bug shipped on desktop and phone. Merge any
+  // punctuation/symbol-only segment back onto the previous word so
+  // the sentence ends where it reads as ending.
+  const merged: string[] = [];
+  for (const w of words) {
+    if (merged.length > 0 && /^[\p{P}\p{S}]+$/u.test(w)) {
+      merged[merged.length - 1] += w;
+    } else {
+      merged.push(w);
+    }
+  }
+  return merged;
 }
 
 /**

@@ -28,6 +28,7 @@ import MasteryPath from './MasteryPath';
 import '../../../../styles/landing/landing-hero-base.css';
 import '../../../../styles/landing/landing-hero-updates.css';
 import '../../../../styles/landing/stage2-artdir.css';
+import '../../../../styles/landing/landing-hero-r420.css';
 
 /* countTo streams raw floats into the formatter; round per frame so the
    strip never flashes long decimals (Arabic-Indic digits, tabular). */
