@@ -92,6 +92,19 @@ landing+login (8 cells) pass. The PUBLIC sweep totals should fall by
 98 glued + 6 small-target hits on the next main run; the remaining
 S2-BL-5 detectors are untouched.
 
+## Batch 3 · mooc fixture envelope (STUDENT lane crash) (2026-12-12)
+
+Post-batch-2 confirmation on `fd353f87f5`: every main check terminal
+(CI, Deploy, Deploy smoke, Pixel, Web quality, Size gate, deadcode =
+success) and the PUBLIC sweep lane completed = **success** — the
+predicted −104 landed exactly (glued 98 and small-target 6 both
+gone). STUDENT still failed with its byte-identical totals, and the
+artifact of run `48954745536` named one root cause:
+
+| # | Defect | Evidence | Root cause | Fix | Verification |
+|---|---|---|---|---|---|
+| S2-B3-1 | `/student/mooc` renders the error boundary on all 14 cells (TypeError reading `total`) — 14 `ERROR_BANNER_MOUNTED` + 14 `CONSOLE_ERRORS`, the only P0/P1 pair left in STUDENT | Sweep artifact detail; local probe (banner + console error, 0 cards) | The r416 hook keeps the server envelope, but the e2e fixture served a bare array (`ok(MOOC_COURSES)`), so `meta` was undefined. The real route returns `{data, meta}` — fixture only, no product code | `MOOC_PAYLOAD` ({data, meta}) in `api-fixtures.ts`; transport serves it on `GET /mooc` | Local probe: h1 «دورات خارجية», 2 cards, 0 errors; pins `stage2-batch3-mooc-fixture` (2) + `r416-student-honesty` (6) |
+
 ## Batch 4 · settings-links amber contrast (2026-12-12)
 
 Post-batch-3 confirmation on `cb6da977f7`: CI, Deploy, Deploy smoke,
@@ -122,7 +135,7 @@ kept its single P1:
   detector findings `RADIUS_OR_SHADOW`, `DENSITY_CROWDING`,
   `NUMBER_GLUED_TO_LETTERS`, `SMALL_TAP_TARGETS`, `AXE_VIOLATIONS`,
   `ERROR_BANNER_MOUNTED`, and `CONSOLE_ERRORS` (P0:0/P1:0 per cell;
-  totals byte-identical from `f42f17bc` through `14422fb65d`; the PUBLIC glued/tap findings were cleared in stage2 batch 2).
+  totals byte-identical from `f42f17bc` through `14422fb65d`; the PUBLIC findings were cleared in stage2 batch 2 — PUBLIC lane success on `fd353f87f5`; the STUDENT mooc crash was cleared in batch 3 — STUDENT lane success on `cb6da977f7`; the ADMIN settings contrast was cleared in batch 4).
   Pre-dates stage2; needs its own triage batch — catalogs land as
   `defects-<lane>.json` artifacts of the sweep runs.
 - **S2-BL-4 · held branches.** The held identity branch on the remote

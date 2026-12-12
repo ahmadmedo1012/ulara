@@ -2010,11 +2010,18 @@ export const MY_LOANS = [
   },
 ];
 
-/** GET /mooc — MoocCourse[] (2 rows). */
+/** GET /mooc — the catalog envelope ({data, meta}) the real route
+ *  returns (stage2 batch 3: the bare-array fixture crashed MoocPage —
+ *  `meta.total` of undefined — on every STUDENT sweep cell). */
 export const MOOC_COURSES = [
   { id: 'moc_e2e_1', title: 'الخوارزميات: التصميم والتحليل', organization: 'جامعة ستانفورد', iconEmoji: null, category: 'خوارزميات', durationHours: 28, level: 'متوسط', rating: '4.8', enrolled: 320, hasCertificate: true, jobReady: false, externalUrl: null },
   { id: 'moc_e2e_2', title: 'أساسيات علم البيانات', organization: 'منصة مفتوحة', iconEmoji: null, category: 'بيانات', durationHours: 40, level: 'مبتدئ', rating: '4.5', enrolled: 210, hasCertificate: true, jobReady: true, externalUrl: null },
 ];
+
+export const MOOC_PAYLOAD = {
+  data: MOOC_COURSES,
+  meta: { page: 1, limit: 50, total: MOOC_COURSES.length, totalPages: 1 },
+};
 
 /** GET /jobs — JobsPayload ({data, meta, appliedJobIds}). */
 export const JOBS_PAYLOAD = {
