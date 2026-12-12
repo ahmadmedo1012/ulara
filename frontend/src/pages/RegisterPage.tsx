@@ -401,7 +401,7 @@ export default function RegisterPage() {
                       .auth-meta voice every auth sheet carries: login
                       «بوابة المنصّة», forgot «استعادة الحساب») — the
                       chooser step kept the sheet grammar incomplete. */}
-                  <span className="auth-meta">(إنشاء حساب)</span>
+                  <span className="auth-meta">إنشاء حساب</span>
                   <h1 className="auth-form-title" tabIndex={-1} ref={stepHeadingRef}><KineticHeading className="kh-cine" text="من أنت؟" /></h1>
                   <p className="auth-form-sub">
                     اختر نوع الحساب لإنشاء وصولك إلى منصّة أُلارا.
