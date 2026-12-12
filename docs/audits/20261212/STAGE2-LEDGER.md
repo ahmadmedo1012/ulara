@@ -166,6 +166,25 @@ S2-BL-5).
   `rescue/local-1210-2305-app`=`c2cd468b7b`,
   `rescue/local-1210-2305-public`=`5c259aaa73`.
 
+### Retried sweep on the ledger tip (2026-12-12)
+
+- On the ledger tip `a3a4084862` (PR #141), the push sweep
+  (run `48973720536`, attempt 2) completed = **success**: all six
+  full lanes success. The ux-probes job was skipped there by
+  workflow design: a docs-only push has no UX-affecting files, so
+  the detector sets `web=false` and the job does not run. That
+  skip is the designed path, not a failure.
+- To close that gap on the exact same tip, run `48978485350`
+  (workflow_dispatch, mode=`ux`) completed = **success**:
+  all six full lanes success and the ux-probes job success.
+- On the same tip: CI, Deploy smoke, Size gate, deadcode =
+  success. Production `https://ulara.vercel.app/` re-checked
+  HTTP 200. Held branches re-verified unchanged by SHA: reserved
+  `770b5896…`, `rescue/local-1210-2305`=`ceac03b8f1`,
+  `-app`=`c2cd468b7b`, `-public`=`5c259aaa73`. The sweep status
+  recorded above (green since `bd6da34e9a`) stands unchanged; no
+  code fix was needed.
+
 ## Backlog (measured or observed, not yet fixed)
 
 - **S2-BL-1 · light default vs OS dark.** `theme.store.ts` defaults
