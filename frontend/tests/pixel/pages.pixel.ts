@@ -115,12 +115,19 @@ for (const theme of THEMES) {
             park();
           });
           if (p.name === 'landing') {
-            // The landing's floats park at translateY(0) via a capture-
-            // only override: deterministic regardless of when the
-            // screenshot-time disable lands.
+            // The landing's ambient loops park at their resting base via
+            // a capture-only override: deterministic regardless of when
+            // the screenshot-time disable lands, and regardless of when
+            // the LIFE gate (data-life-on at 60% visibility) flips on.
+            // Measured: the same 40k/52k-pixel delta on every run — the
+            // hero's depth layers and ribbon at an animated phase vs
+            // their static base. A persistent rule removes the race.
             await page.evaluate(() => {
               const style = document.createElement('style');
-              style.textContent = '.r4-cards .r4-card { animation: none !important; }';
+              style.textContent = [
+                '.r4-cards .r4-card { animation: none !important; }',
+                '.w2-hero-art [data-life-depth], .w2-hero-art [data-life-draw] { animation: none !important; }',
+              ].join('\n');
               document.head.appendChild(style);
             });
           }
