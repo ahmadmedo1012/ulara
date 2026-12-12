@@ -76,7 +76,7 @@
 }
 .w2-hero.r4-hero.r420-hero .w2-hero-title {
   font-size: clamp(64px, 8.4vw, 148px);
-  line-height: 0.82;
+  line-height: 0.88;
   margin-block-end: var(--w-s6);
 }
 .r4-line-wrap {
@@ -253,8 +253,17 @@
    pull line 2 up into line 1's descent space and seat the drawn
    underline on line 2's own baseline (measured on device shots). */
 .w2-hero.r4-hero.r420-hero .r4-line-wrap[data-line='1'] {
-  margin-block-start: -0.4em;
+  margin-block-start: -0.32em;
 }
 .w2-hero.r4-hero.r420-hero .r4-underline {
   display: none; /* poster scale carries the line; the stroke collided with descenders */
+}
+
+/* ── 7 · live-audit fix: the sheet seam must whisper, not confetti ──
+   SeamArt sat at opacity .95 hard under the sticky header, reading
+   as stray dots/blobs at section tops (live 944px audit). Soften to
+   a watermark seat; the amber tick in section heads carries the
+   identity instead. */
+.w2-page .w2-sheet-seam {
+  opacity: 0.42;
 }
