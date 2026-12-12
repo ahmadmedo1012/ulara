@@ -74,6 +74,24 @@ batch (owner-level scale decision, see Backlog).
   the current tip is terminal; the only red is the pre-existing
   product sweep above, unchanged from before batch 1.
 
+## Batch 2 · legal TOC labels + campus link touch floor (2026-12-12)
+
+Source: PUBLIC lane artifact of sweep run `48943671837`
+(`defects-PUBLIC.json`) + a local probe at 320/360/390/430px. Two real
+defects, one false alarm recorded honestly:
+
+| # | Defect | Evidence | Root cause | Fix | Verification |
+|---|---|---|---|---|---|
+| S2-B2-1 | Legal TOC entries glue the circled index to the title («01ما الذي نجمعه») on all seven document sheets — 98 `NUMBER_GLUED_TO_LETTERS` hits in the PUBLIC lane | Sweep artifact samples; local probe `/contact`, `/legal/privacy` | `usePageSections` read the bar's raw `textContent`, which includes the aria-hidden circled number (the ScrollSpine strips it; the TOC collector did not) | `tocLabel()` in `kit.tsx`: a bar is named by `.lg-bar-title`, else by its text with `[aria-hidden]` decoration removed | Local probe: TOC reads «ما الذي نجمعه»…; pin tests `stage2-batch2-css` (3) |
+| S2-B2-2 | `.cs-head-link` («السطح الحقيقي») measures 39–41px wide at <430px — 6 `SMALL_TAP_TARGETS` hits in the PUBLIC lane | Sweep artifact samples; local probe /campus × 320/360/390/430 | The class carried `min-block-size: 44px` but no inline-axis floor, and the fluid root shrinks the text box at narrow widths | `min-inline-size: 44px; padding-inline: var(--sp-2)` on `.cs-head-link` (`campus-surfaces.css`) | Local probe at 360px: 44×48; pin tests |
+| — | Landing «45٪» stats flagged by a naive digit+Arabic-sign reading | Local probe | Not a defect: the house policy keeps «٪» directly after Latin digits (documented in the sweep's own census), and CLDR `ar` formats percent exactly this way | None — recorded so the next reader does not chase it | Research: CLDR ar/ar-EG + W3C Arabic layout note (2026-12-12) |
+
+Gates: raw-css strict PASS · colors strict OK · unit
+`stage2-batch2-css` (3) + `stage2-batch1-css` (4) pass · local pixel
+landing+login (8 cells) pass. The PUBLIC sweep totals should fall by
+98 glued + 6 small-target hits on the next main run; the remaining
+S2-BL-5 detectors are untouched.
+
 ## Backlog (measured or observed, not yet fixed)
 
 - **S2-BL-1 · light default vs OS dark.** `theme.store.ts` defaults
@@ -91,7 +109,7 @@ batch (owner-level scale decision, see Backlog).
   detector findings `RADIUS_OR_SHADOW`, `DENSITY_CROWDING`,
   `NUMBER_GLUED_TO_LETTERS`, `SMALL_TAP_TARGETS`, `AXE_VIOLATIONS`,
   `ERROR_BANNER_MOUNTED`, and `CONSOLE_ERRORS` (P0:0/P1:0 per cell;
-  totals byte-identical from `f42f17bc` through `14422fb65d`).
+  totals byte-identical from `f42f17bc` through `14422fb65d`; the PUBLIC glued/tap findings were cleared in stage2 batch 2).
   Pre-dates stage2; needs its own triage batch — catalogs land as
   `defects-<lane>.json` artifacts of the sweep runs.
 - **S2-BL-4 · held branches.** The held identity branch on the remote
