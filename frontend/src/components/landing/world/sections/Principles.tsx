@@ -7,6 +7,7 @@
  */
 import { ArtStack } from '../worldArt';
 import '../../../../styles/landing/landing-trust.css';
+import '../../../../styles/landing/stage2-artdir.css';
 
 const PRINCIPLES = [
   {
