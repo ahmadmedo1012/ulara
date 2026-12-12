@@ -11,6 +11,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Glyph, type GlyphName } from '../../components/icons';
+import '../../styles/public/stage2-public.css';
 
 /* ── StickyToc: the clickable contents rail (desktop ≥1280px) ────────
  * The ScrollSpine chip already covers progress on every viewport; this
