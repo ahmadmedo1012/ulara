@@ -148,6 +148,24 @@ no single provable real defect was measured in this batch, so both
 stay recorded inventory for a dedicated pattern-mining batch (see
 S2-BL-5).
 
+### Batch 5 landing proof (PR #140 → main, 2026-12-12)
+
+- PR #140 merged into `main` (merge commit `bd6da34e9a`).
+- Product sweep on the new tip `bd6da34e9a` (run `48969664034`):
+  completed = **success**. All six full lanes (PUBLIC, STUDENT,
+  ADMIN, TEACHER, QUALITY, OWNER) success, and the ux-probes job
+  success — the stale selector and the paint overrun are both gone
+  on the real CI cells. The full Product sweep is green on main
+  for the first time in this series.
+- On the same tip: CI, Deploy, Deploy smoke, Pixel, Web quality,
+  Size gate, deadcode all = success. Production
+  `https://ulara.vercel.app/` re-checked HTTP 200.
+- Held branches verified unchanged by SHA after the merge:
+  reserved `770b5896ef6df64ebaacdc50c0f788fd99efd99b`,
+  `rescue/local-1210-2305`=`ceac03b8f1`,
+  `rescue/local-1210-2305-app`=`c2cd468b7b`,
+  `rescue/local-1210-2305-public`=`5c259aaa73`.
+
 ## Backlog (measured or observed, not yet fixed)
 
 - **S2-BL-1 · light default vs OS dark.** `theme.store.ts` defaults
@@ -160,18 +178,16 @@ S2-BL-5).
 - **S2-BL-3 · authenticated recon.** Student/teacher/admin/quality/
   owner workspaces not yet captured live (needs test accounts on the
   demo env; production stays read-only).
-- **S2-BL-5 · product sweep red on main (pre-existing).** The FULL
-  lanes PUBLIC/ADMIN/STUDENT fail on every recent main commit with
-  detector findings `RADIUS_OR_SHADOW`, `DENSITY_CROWDING`,
-  `NUMBER_GLUED_TO_LETTERS`, `SMALL_TAP_TARGETS`, `AXE_VIOLATIONS`,
-  `ERROR_BANNER_MOUNTED`, and `CONSOLE_ERRORS` (P0:0/P1:0 per cell;
-  totals byte-identical from `f42f17bc` through `14422fb65d`; the PUBLIC findings were cleared in stage2 batch 2 — PUBLIC lane success on `fd353f87f5`; the STUDENT mooc crash was cleared in batch 3 — STUDENT lane success on `cb6da977f7`; the ADMIN settings contrast was cleared in batch 4; the ux-probes paint cell was cleared in batch 5 — probe clean on the local preview at 7.6/9.8/11.5s vs the unchanged 12,000ms budget).
-  Remaining visible inventory is the non-gating `RADIUS_OR_SHADOW` (P3)
-  and `DENSITY_CROWDING` (P2) counts recorded in batch 5 — no proven
-  per-element defect measured; next step is a dedicated pattern-mining
-  batch. Pre-dates stage2 — batches 2–5 cleared every lane-gating
-  finding; the catalogs land as `defects-<lane>.json` artifacts of the
-  sweep runs.
+- **S2-BL-5 · product sweep detector inventory (pre-existing).**
+  The sweep is GREEN on main since `bd6da34e9a` (run `48969664034`:
+  all six lanes + ux-probes success — see Batch 5 landing proof).
+  What remains visible is only the non-gating detector inventory
+  `RADIUS_OR_SHADOW` (P3) and `DENSITY_CROWDING` (P2) recorded in
+  batch 5 — no proven per-element defect measured; next step is a
+  dedicated pattern-mining batch. The earlier lane-gating history
+  stays recorded: PUBLIC findings cleared in batch 2, STUDENT mooc
+  crash in batch 3, ADMIN settings contrast in batch 4, ux-probes
+  paint in batch 5.
 - **S2-BL-4 · held branches.** The held identity branch on the remote
   (592 unique commits) and `rescue/local-1210-2305{,-app,-public}`
   kept by decision, untouched; the local
