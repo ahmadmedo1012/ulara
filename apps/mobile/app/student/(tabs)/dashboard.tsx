@@ -335,20 +335,35 @@ export default function StudentDashboard() {
               }}
               style={{
                 ...(largeTiles ? { flexBasis: "47%" as const, flexGrow: 1 } : { flex: 1 }),
-                minHeight: 72,
+                minHeight: 84,
                 alignItems: "center",
                 justifyContent: "center",
-                gap: sp[6],
+                gap: sp[8],
                 borderWidth: StyleSheet.hairlineWidth,
                 borderColor: p.border,
                 backgroundColor: p.surface,
                 borderRadius: radius.lg, // world card shape — the tiles match the cards
                 borderCurve: "continuous",
                 paddingHorizontal: sp[4],
+                paddingVertical: sp[10],
               }}
             >
-              <a.icon size={20} color={p.text} />
-              <T variant="xs" weight="medium" numberOfLines={2} align="center">
+              {/* stage2-product: the icon sits in the amber-soft well —
+                  a bare ink glyph floated on the tile with no seat;
+                  accentInk is the AA text-safe rung of the same hue. */}
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: radius.md,
+                  backgroundColor: p.accentSoft,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <a.icon size={20} color={p.accentInk} />
+              </View>
+              <T variant="sm" weight="bold" numberOfLines={2} align="center">
                 {a.label}
               </T>
             </PressableScale>
@@ -390,10 +405,16 @@ export default function StudentDashboard() {
                   style={{
                     minWidth: 150,
                     maxWidth: 220,
+                    minHeight: 64,
+                    justifyContent: "center",
                     gap: 2,
                     borderWidth: StyleSheet.hairlineWidth,
                     borderColor: p.border,
                     backgroundColor: p.surface,
+                    /* stage2-product: the world card radius — the chips
+                       were the only squared cards on the screen. */
+                    borderRadius: radius.lg,
+                    borderCurve: "continuous",
                     padding: sp[10],
                   }}
                 >
