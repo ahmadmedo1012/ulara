@@ -58,7 +58,11 @@
        the 28/24 masthead it answers to, off every rung on the phone
        band. §R324 app density: H2 20. */
     font-size: var(--fs-app-h2);
-    line-height: var(--lh-snug);
+    /* stage2-lead: Arabic diacritic floor — --lh-snug (1.26) crowds
+       shadda/diacritics against the line above when long course
+       names wrap (measured 50.4px on 40px live). 1.35 floor per
+       AGENTS (Arabic line-height ≥ 1.35×fs) for the wrapped line. */
+    line-height: 1.35;
     overflow-wrap: break-word;
   }
   /* Micro-label + secondary lines: the 85/15 band-fg mix (4.5:1+ on

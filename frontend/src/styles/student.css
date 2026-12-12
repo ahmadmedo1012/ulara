@@ -228,7 +228,14 @@
     gap: var(--sp-1);
   }
   .dash-resume-course-name {
-    font-family: var(--font-display);
+    /* stage2-lead: reseated off the display face. Measured live
+       (@1440, /student/dashboard): Reem Kufi 600 is a real loaded
+       face (document.fonts.check true), yet its Arabic subset
+       glyphs overlap at display sizes (advance metrics collide —
+       letters of «مقدّمة في الخوارزميات» stack). IBM Plex Sans
+       Arabic 600 renders clean at this seat (probe clips compared
+       head-to-head). Weight stays the world.css 600 rung. */
+    font-family: var(--font-sans);
     font-size: var(--type-headline-size-sm);
     font-weight: var(--type-headline-weight);
     line-height: var(--type-headline-line-height);
