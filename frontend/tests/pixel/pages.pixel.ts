@@ -61,7 +61,18 @@ for (const theme of THEMES) {
             '/fonts/geist-mono-400-normal-latin.woff2',
           ];
           await page.route('**/*', async (route, request) => {
-            if (request.resourceType() !== 'document') return route.continue();
+            const type = request.resourceType();
+            /* stills must show ONE face: font-display:optional lets the
+               same page paint webfont or fallback depending on arrival
+               timing (the 36k-pixel landing text delta). For the capture
+               only, promote every face to `block`: text waits for the
+               (already preloaded) font instead of racing its deadline. */
+            if (type === 'stylesheet') {
+              const response = await route.fetch();
+              const body = (await response.text()).replace(/font-display:\s*optional/g, 'font-display: block');
+              return route.fulfill({ response, body });
+            }
+            if (type !== 'document') return route.continue();
             const response = await route.fetch();
             let body = await response.text();
             if (body.includes('</head>') && !body.includes('rel="preload" as="font"')) {
