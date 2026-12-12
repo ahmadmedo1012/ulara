@@ -224,8 +224,10 @@ describe('TeacherDashboardPage — the daily-work trio (r164-h)', () => {
 
     renderDashboard();
 
-    // The queue card + its entries.
-    expect(screen.getByText('طابور التصحيح')).toBeInTheDocument();
+    // The queue card + its entries. (r420b: the heading rides
+    // KineticHeading word tiles — query the accessible NAME, which is
+    // the sentence itself, not a single text node.)
+    expect(screen.getByRole('heading', { name: 'طابور التصحيح' })).toBeInTheDocument();
     expect(screen.getByText('واجب UML')).toBeInTheDocument();
     expect(screen.getByText('مشروع الفصل')).toBeInTheDocument();
     // 2 entry rows + the section's «ابدأ التصحيح» CTA land on the
@@ -299,7 +301,8 @@ describe('TeacherDashboardPage — the daily-work trio (r164-h)', () => {
 
     renderDashboard();
 
-    expect(screen.getByText('محاضرات اليوم')).toBeInTheDocument();
+    // r420b: KineticHeading tiles — heading accessible name (see above).
+    expect(screen.getByRole('heading', { name: 'محاضرات اليوم' })).toBeInTheDocument();
     // The today slot's time range rides the row (bdi) — scoped INSIDE
     // the strip's own section (r348: the header's next-commitment block
     // legitimately renders the same range, so the page-level query

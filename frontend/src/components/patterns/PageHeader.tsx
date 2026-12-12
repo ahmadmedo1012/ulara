@@ -39,8 +39,10 @@ export function PageHeader({
   index,
   icon,
 }: {
-  /** Page title — rendered as the route's single semantic h1. */
-  title: string;
+  /** Page title — rendered as the route's single semantic h1.
+   *  r420b: ReactNode so a home hero can ride KineticHeading word-rise;
+   *  plain strings render verbatim (every existing caller unchanged). */
+  title: ReactNode;
   /** Title heading tag (default 1). Specimen surfaces that demonstrate
    *  the header INSIDE an already-titled page (/__design §10) pass 2
    *  so the demo never becomes the page's second h1 (D11 r379). The

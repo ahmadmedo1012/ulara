@@ -365,6 +365,12 @@
   stroke: var(--w-amber);
   stroke-width: 6;
   stroke-linecap: round;
+}
+/* r420b slice 1 — the ring DRAWS when its band is SEEN (the momentum
+   section's life-in), not unseen on mount below the fold. Pre-reveal
+   the fill simply rests at its real offset (the inline style); the
+   life-arm seat hides the band until the observer's first tick. */
+.life-in .r404-ring-fill {
   animation: r404-ring-draw var(--r404-dur-map) var(--life-spring-gentle) both;
 }
 @keyframes r404-ring-draw {
@@ -400,11 +406,34 @@
   block-size: 6px;
   border-radius: 3px;
   background: var(--w-line);
+}
+/* r420b slice 1 — the ticks land WITH the ring's draw (same life-in
+   gate), never on mount below the fold. */
+.life-in .r404-tick {
   animation: r404-tick-in var(--life-spring-lively-dur) var(--life-spring-lively) both;
   animation-delay: calc(var(--r404-tick-i, 0) * var(--life-stagger));
 }
 .r404-tick[data-on='true'] { background: var(--w-amber); }
 @keyframes r404-tick-in {
+  from { transform: scaleX(0); }
+}
+
+/* ── §3b · r420b slice 1 — the resume hero's ruler DRAWS to its reading ──
+   The hero instrument (indicators RulerGauge) rested at its final fill;
+   now the fill run grows scaleX from the inline-start edge (right in
+   RTL — the reading direction) once the hero's life-in lands, and the
+   orange end-tick fades in as the fill settles (the meter register's
+   own delayed-head grammar, student.css life-draw). Transform-only;
+   the fill's inline-size never animates. */
+.life-in .dash-resume-card .ind-ruler-fill {
+  transform-origin: right center;
+  animation: r420-hero-draw var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+}
+.life-in .dash-resume-card .ind-ruler-head {
+  animation: life-fade-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+  animation-delay: calc(var(--life-spring-gentle-dur) - 2 * var(--life-stagger));
+}
+@keyframes r420-hero-draw {
   from { transform: scaleX(0); }
 }
 @media (max-width: 640px) {
@@ -517,7 +546,11 @@
   .r404-map-station,
   .r404-heat,
   .r404-ring-fill,
-  .r404-tick {
+  .r404-tick,
+  .life-in .r404-ring-fill,
+  .life-in .r404-tick,
+  .life-in .dash-resume-card .ind-ruler-fill,
+  .life-in .dash-resume-card .ind-ruler-head {
     animation: none;
   }
   .r404-map-station[data-current='true'] > svg,

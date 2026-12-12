@@ -42,6 +42,13 @@ import {
 } from '../../hooks/useResources';
 import { countAr, WEEKDAY_NAMES_AR } from '../../lib/format';
 import { formatDate, formatNum } from '../../utils/numbers';
+/* r420b slice 1 — home-hero life (response tier only): kinetic section
+   headings + the attendance arc drawing itself in the header seat
+   (its sheet: styles/teacher/hero-ring.css, the student ribbon's draw
+   grammar on the LIFE spring tokens). */
+import { KineticHeading } from '../../components/kinetic/KineticHeading';
+import { CountIn } from '../../components/motion/CountIn';
+import '../../styles/teacher/hero-ring.css';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
@@ -188,6 +195,50 @@ export function slotPhase(slot: TodaySlot, now: Date = new Date()): 'done' | 'on
    shortcuts section (the feed + the intelligence page own the signals;
    the roster keeps its own risk chips). */
 
+/* r420b slice 1 — the teacher hero's ONE drawing instrument: the
+   attendance arc in the PageHeader actions seat. It mirrors the
+   student home's radiation ribbon datum-for-datum (the SAME real
+   attendancePct both homes draw — here d.kpi.attendancePct, the KPI
+   band's «الحضور» seat): the stroke draws once on first paint to the
+   datum and the centre numeral counts in beside it. Honest-empty:
+   no records → the empty track, a «—» centre, and the aria line says
+   «لا سجلات» — never a fabricated arc. */
+export function TeacherAttendanceRing({ attendancePct }: { attendancePct: number | null }) {
+  const pct = attendancePct === null ? null : Math.min(100, Math.max(0, attendancePct));
+  return (
+    <div
+      className="td-hero-ring"
+      role="img"
+      aria-label={pct === null
+        ? 'الحضور: لا سجلات بعد'
+        : `الحضور: ${formatNum(pct, { maximumFractionDigits: 1 })} في المئة`}
+    >
+      <span className="td-hero-ring-seat" aria-hidden="true">
+        <svg className="td-hero-ring-svg" viewBox="0 0 48 48" focusable="false"> {/* allow-emoji: the hero attendance arc is chart-class media (real data), not iconography */}
+          <circle className="td-hero-ring-track" cx="24" cy="24" r="20" />
+          <circle
+            className="td-hero-ring-fill"
+            cx="24"
+            cy="24"
+            r="20"
+            pathLength={100}
+            style={{ strokeDasharray: 100, strokeDashoffset: 100 - (pct ?? 0) }}
+          />
+        </svg>
+        <span className="td-hero-ring-num" dir="ltr">
+          {pct !== null ? (
+            <>
+              <CountIn value={pct} />
+              <span className="td-hero-ring-unit">٪</span>
+            </>
+          ) : '—'}
+        </span>
+      </span>
+      <span className="td-hero-ring-label" aria-hidden="true">الحضور</span>
+    </div>
+  );
+}
+
 export function TeacherDashboardPage() {
   const [filter, setFilter] = useState<FeedFilter>('all');
   const dash = useTeacherDashboard();
@@ -291,8 +342,9 @@ export function TeacherDashboardPage() {
     <div className="hr-scope">
     <PageFrame>
       <PageHeader
-        title="لوحة الأستاذ"
+        title={<KineticHeading text="لوحة الأستاذ" />}
         icon={Presentation}
+        actions={<TeacherAttendanceRing attendancePct={d.kpi.attendancePct} />}
         meta={
           /* r390 (before#2, the header cluster): the date line, the ONE
            * next commitment and the follow-up chip travel TOGETHER under
@@ -412,7 +464,7 @@ export function TeacherDashboardPage() {
           dashboard whose only chart is born folded shows a 47px stub. */}
       <details className="dash-disclosure" open>
         <summary>الأداء</summary>
-        <SheetSection title="الأداء والحضور">
+        <SheetSection title={<KineticHeading text="الأداء والحضور" />}>
           {!coverage.drawable ? (
             <>
               <EmptyState
@@ -602,7 +654,7 @@ function PendingGradingQueue({ entries }: { entries: TeacherDashboard['pendingGr
   return (
     <>
       <SectionHeader
-        title={<>طابور التصحيح</>}
+        title={<KineticHeading text="طابور التصحيح" />}
         description={undefined}
         actions={total > 0 ? (
           /* R305 DS: the ONE ember-flavored primary action of the
@@ -673,7 +725,7 @@ function TodayLectures() {
   return (
     <section aria-label="محاضرات اليوم">
       <SectionHeader
-        title={<>محاضرات اليوم</>}
+        title={<KineticHeading text="محاضرات اليوم" />}
         actions={
           <Link to="/teacher/schedule" className="btn ghost sm" aria-label="الجدول الأسبوعيّ">
             <Icon icon={Calendar} size={16} />

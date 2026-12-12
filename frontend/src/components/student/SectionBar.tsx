@@ -30,8 +30,10 @@ export function SectionBar({
   action,
   id,
 }: {
-  /** The Arabic section title (the section's h2). */
-  title: string;
+  /** The Arabic section title (the section's h2). r420b: ReactNode so
+   *  the student home's bars can ride KineticHeading; strings render
+   *  verbatim for every other caller. */
+  title: ReactNode;
   /** Quiet trailing metadata — a mono count, a code. Data only. */
   meta?: ReactNode;
   /** Optional trailing action (a ghost link — never the page's accent CTA). */

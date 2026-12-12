@@ -21,6 +21,11 @@ import {
   ScheduleStrip, GradeBars, groupSlotsByDay, watchState, gradeBands,
 } from '../../components/patterns/indicators';
 import { CountIn } from '../../components/motion/CountIn';
+/* r420b slice 1 — home-hero life: kinetic section headings + the GPA
+   cell counting once through lib/life countTo (its 2-decimal datum is
+   beyond CountIn's integer/1-decimal ceiling). Response tier only. */
+import { KineticHeading } from '../../components/kinetic/KineticHeading';
+import { useCountUp } from '../../lib/life/useLife';
 import { useLifeReveal } from '../../components/student/useLifeReveal';
 /* r405 W1 — FLIP list life for the deadlines list (reorders slide,
  * new rows rise; reduced-motion no-op by construction). */
@@ -181,6 +186,24 @@ function gpaTone(gpa: number): { label: string; color: 'green' | 'amber' | 'red'
   if (gpa >= 3.0) return { label: 'جيد جدّاً', color: 'green', trend: 'up' };
   if (gpa >= 2.0) return { label: 'جيد', color: 'amber', trend: 'flat' };
   return { label: 'بحاجة لتحسين', color: 'red', trend: 'down' };
+}
+
+/* r420b slice 1 — the GPA cell counts up ONCE through lib/life countTo
+   (useCountUp, reveal-gated): the momentum band sits below the fold on
+   both captures, so the count plays when SEEN, never unseen on mount;
+   reduced motion snaps to the settled value inside countTo. The
+   settled datum rides a visually-hidden twin — assistive tech reads
+   the real GPA, never a mid-count frame; the counting span hides. */
+const formatGpa = (n: number): string => formatNum(n, { maximumFractionDigits: 2 });
+
+export function GpaCount({ value }: { value: number }) {
+  const ref = useCountUp<HTMLSpanElement>(value, formatGpa);
+  return (
+    <>
+      <span className="visually-hidden">{formatGpa(value)}</span>
+      <span ref={ref} aria-hidden="true">{formatGpa(value)}</span>
+    </>
+  );
 }
 
 /* CountIn + motionTokenMs live in the motion kit now (the r341/A-Medic
@@ -689,7 +712,7 @@ export default function StudentDashboardPage() {
     return (
       <div className="r319s-page">
         <PageFrame width="default">
-          <PageHeader title="لوحة التحكم" icon={GraduationCap} />
+          <PageHeader title={<KineticHeading text="لوحة التحكم" />} icon={GraduationCap} />
           <ErrorState
             message="تعذَّر تحميل لوحة التحكّم"
             error={dash.error}
@@ -709,7 +732,7 @@ export default function StudentDashboardPage() {
       <div className="r319s-page">
         <PageFrame width="default">
           <PageHeader
-            title="لوحة التحكم"
+            title={<KineticHeading text="لوحة التحكم" />}
             icon={GraduationCap}
             description="معاينة لوحة الطالب. يحتاج هذا العرض إلى ملف طالب فعليّ."
           />
@@ -843,7 +866,7 @@ export default function StudentDashboardPage() {
   const momentumKpis: KpiItem[] = [
     {
       label: 'المعدل التراكمي',
-      value: formatNum(d.profile.gpa, { maximumFractionDigits: 2 }),
+      value: <GpaCount value={d.profile.gpa} />,
       delta: tone.label,
       deltaTone: tone.trend === 'up' ? 'positive' : tone.trend === 'down' ? 'danger' : 'neutral',
       deltaDir: tone.trend === 'up' ? 'up' : tone.trend === 'down' ? 'down' : undefined,
@@ -908,7 +931,7 @@ export default function StudentDashboardPage() {
             the greeting + identity line retired (identity lives in the
             shell's user menu; term dates live in the ruler's meta). */}
         <PageHeader
-          title="لوحة التحكم"
+          title={<KineticHeading text="لوحة التحكم" />}
           icon={GraduationCap}
           description={studentName ? <>مرحباً، <bdi>{studentName}</bdi></> : undefined}
           meta={<bdi>{dateLine}</bdi>}
@@ -923,7 +946,7 @@ export default function StudentDashboardPage() {
             decoration). */}
         <section aria-label="الفصل الدراسي" className="dash-section" ref={semesterLife} data-life-reveal="meter">
           <SectionBar
-            title="الفصل الدراسي"
+            title={<KineticHeading text="الفصل الدراسي" />}
             meta={<bdi className="r319s-mono" dir="ltr">{d.term.code}</bdi>}
           />
           <div className="r319s-term">
@@ -950,7 +973,7 @@ export default function StudentDashboardPage() {
           StatusChip; the pattern list below keeps the urgency dots. */}
       <section aria-label="اليوم" className="dash-section" ref={todayLife} data-life-reveal="rows">
         <SectionBar
-          title="اليوم"
+          title={<KineticHeading text="اليوم" />}
           meta={
             today.length + exams.length > 0 ? (
               <BarCount
@@ -1037,7 +1060,7 @@ export default function StudentDashboardPage() {
             its door, so a disclosure summary repeated that head. */}
         <section aria-label="مقرّراتك الحالية" className="dash-panel">
             <SectionBar
-              title="مقرّراتك"
+              title={<KineticHeading text="مقرّراتك" />}
               meta={
                 !enrollments.isPending && !enrollments.isError && sortedEnrollments.length > 0 ? (
                   <BarCount
@@ -1075,7 +1098,7 @@ export default function StudentDashboardPage() {
 
         <section aria-label="فجوات الإتقان" className="dash-panel">
             <SectionBar
-              title="فجوات الإتقان"
+              title={<KineticHeading text="فجوات الإتقان" />}
               action={<Link to="/student/matrix" className="btn ghost sm">المصفوفة</Link>}
             />
             {gaps.isPending ? (

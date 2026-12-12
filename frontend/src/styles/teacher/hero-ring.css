@@ -1,0 +1,77 @@
+/* hero-ring.css — r420b slice 1 · the teacher home hero's attendance arc.
+   The ONE drawing instrument of the teacher header (actions seat): the
+   track rests at hairline ink-mix, the arc stroke draws once on first
+   paint to the real attendance datum on the LIFE contract spring
+   (lib/life tokens — the student ribbon's own draw grammar). The centre
+   numeral rides the band's CountIn. No ambient motion, no loop:
+   response tier only, still under reduced motion. */
+
+/* The component column: ring seat + its quiet caption. */
+.td-hero-ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.td-hero-ring-seat {
+  position: relative;
+  inline-size: 52px;
+  block-size: 52px;
+  flex: none;
+}
+
+.td-hero-ring-svg {
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+}
+
+.td-hero-ring-track {
+  fill: none;
+  stroke: color-mix(in srgb, currentColor 16%, transparent);
+  stroke-width: 4;
+}
+
+.td-hero-ring-fill {
+  fill: none;
+  stroke: var(--hr-ember);
+  stroke-width: 4;
+  stroke-linecap: round;
+  animation: td-hero-ring-draw var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+}
+
+@keyframes td-hero-ring-draw {
+  from { stroke-dashoffset: 100; }
+}
+
+.td-hero-ring-num {
+  position: absolute;
+  inset: 0;
+  /* flex, not grid: the numeral + unit are TWO nodes (CountIn text +
+     the ٪ span) — a grid seat would stack them in two rows and push
+     the number onto the ring's top edge (measured live @1440/390). */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.td-hero-ring-unit {
+  font-size: calc(var(--fs-mono-xs) * 0.82);
+}
+
+.td-hero-ring-label {
+  font-size: var(--fs-mono-xs);
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .td-hero-ring-fill { animation: none; }
+}
