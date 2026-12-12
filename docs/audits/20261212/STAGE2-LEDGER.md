@@ -204,6 +204,25 @@ S2-BL-5).
   normal at every width. Full system audit and further waves
   continue on this ledger.
 
+## Visual evolution — Wave 2 (2026-12-12)
+
+- **V2-1 · settings prose links ride the 44px floor (FIXED, this
+  wave).** The two prose links in the /settings «بياناتي» note
+  («قناة التواصل», «سياسة الخصوصية») measured 63×19 and 91×19 at
+  1440 for STUDENT and TEACHER: the `.set-note a` / `.inst-crumb a`
+  floor lived inside a `max-width:767px` media query in
+  `styles/shared/r359-grammar.css`, so desktop widths were
+  sub-floor. The rule is now unconditional (inline-flex, glyphs
+  centred, prose rhythm unchanged). Measured after: 0 sub-44
+  targets on /settings at 1440 and 390, both roles, 0 overflow.
+  Pins: `stage2-wave2-settings-links` (3).
+- Authenticated recon setup: workspaces render against the
+  repo's hermetic mock corpus (`installMockApi` + `seedSession`,
+  the sweep's own contract) — a neutral stub body crashes the
+  dashboards, so all further role captures use the real corpus.
+  A local STUDENT-lane sweep (390/1440, light+dark) runs against
+  the built preview; its findings feed this ledger as V2-2+.
+
 - **S2-BL-1 · light default vs OS dark.** `theme.store.ts` defaults
   `mode:'light'`; a first-visit dark-OS user gets light. Documented
   product choice (inline comment) — needs an owner call before change.
