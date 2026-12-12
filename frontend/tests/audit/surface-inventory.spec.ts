@@ -477,13 +477,26 @@ async function collectRaw(page: Page): Promise<RawCapture> {
       /* FCP */
       const fcp = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0;
 
-      /* transferred bytes (doc + resources) */
+      /* transferred bytes (doc + resources).
+       * stage2 (2026-12-12): sum per distinct URL — a re-fetched chunk
+       * must not double-count. Workspace SPA navigations re-request
+       * entry chunks on some runners (HTTP cache disabled there), and
+       * the old blind sum charged the same file twice: one CI run
+       * measured /student/dashboard at 852,105B with no code change
+       * (local: 548,013B, identical at +400ms and +3000ms settle),
+       * tripping the 800KB budget on a count, not on payload. Each
+       * distinct URL is charged once (max size seen): a real new
+       * chunk still adds its full weight, a repeat adds nothing. */
       const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-      const bytes =
-        (nav?.transferSize ?? 0) +
-        performance
-          .getEntriesByType('resource')
-          .reduce((s, r) => s + ((r as PerformanceResourceTiming).transferSize ?? 0), 0);
+      const seen = new Map<string, number>();
+      for (const e of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) {
+        const prev = seen.get(e.name) ?? 0;
+        const size = e.transferSize ?? 0;
+        if (size > prev) seen.set(e.name, size);
+      }
+      let resBytes = 0;
+      for (const v of seen.values()) resBytes += v;
+      const bytes = (nav?.transferSize ?? 0) + resBytes;
 
       return {
         illustrations,
