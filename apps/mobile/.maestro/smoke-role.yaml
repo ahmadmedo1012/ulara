@@ -278,11 +278,21 @@ appId: ly.ulara.app
 # scrolling sheet (التفضيلات · الحساب · الأمان + password card · الدعم
 # first — app/settings.tsx) — tapOn does NOT auto-scroll, so drive the
 # scroll first and let it settle on the button before tapping.
+# r420 P7 (run 49034555299 forensics): the login fix landed (3/5 roles
+# completed the whole journey incl. logout) but TEACHER/OWNER timed out
+# at 25s — their settings sheets carry extra workspace rows (نطاق العمل
+# · العضويات) pushing «الجلسة» further down than STUDENT's. Stage the
+# scroll on the group header itself, then the button right beneath it.
+- scrollUntilVisible:
+    element:
+      text: "الجلسة"               # group [05] header (app/settings.tsx)
+    direction: DOWN
+    timeout: 60000
 - scrollUntilVisible:
     element:
       text: "تسجيل الخروج"          # the danger Button (app/settings.tsx)
     direction: DOWN
-    timeout: 25000
+    timeout: 30000
 - tapOn:
     text: "تسجيل الخروج"
 - tapOn:
