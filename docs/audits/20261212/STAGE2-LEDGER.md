@@ -92,6 +92,19 @@ landing+login (8 cells) pass. The PUBLIC sweep totals should fall by
 98 glued + 6 small-target hits on the next main run; the remaining
 S2-BL-5 detectors are untouched.
 
+## Batch 4 · settings-links amber contrast (2026-12-12)
+
+Post-batch-3 confirmation on `cb6da977f7`: CI, Deploy, Deploy smoke,
+Pixel, Web quality, Size gate, deadcode all = success, and the
+STUDENT sweep lane completed = **success** (its only P0/P1 pair gone;
+`DENSITY_CROWDING` 96→104 is the first true content read after the
+crash — the page now renders, so the count grew honestly). ADMIN
+kept its single P1:
+
+| # | Defect | Evidence | Root cause | Fix | Verification |
+|---|---|---|---|---|---|
+| S2-B4-1 | `/admin/settings` linked-resources anchor 4.11:1 (needs 4.5:1 at 13px) — the lane's only gate-failing finding | Sweep `cb6da977f7` artifact: axe `color-contrast`/serious×1, target `li:nth-child(1) > a[href$="teachers"]`; local probe: cls="" anchor `rgb(184,104,10)` = #B8680A on #FFFDF8 | `.settings-links a` rode `--accent-ink` (= `--w-amber-deep` signal seat); text seats ride the AA twin `--accent-strong` (= `--w-amber-text`) per the fixes-round3 convention | `color: var(--accent-strong, var(--w-amber-text))` in `admin.css` | Probe after: `rgb(138,78,5)` (#8A4E05, 6.51:1); pins `stage2-batch4-settings-links` (2); raw-css strict PASS |
+
 ## Backlog (measured or observed, not yet fixed)
 
 - **S2-BL-1 · light default vs OS dark.** `theme.store.ts` defaults

@@ -399,7 +399,11 @@
   min-block-size: 44px;
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-md);
-  color: var(--accent-ink, var(--accent));
+  /* stage2 batch-4: was --accent-ink → #B8680A = 4.11:1 on #FFFDF8
+     (axe serious color-contrast on /admin/settings). The link is TEXT
+     at 13px, so it rides the AA amber text rung (--w-amber-text
+     6.51:1), per the fixes-round3 convention. */
+  color: var(--accent-strong, var(--w-amber-text));
   text-decoration: none;
   font-size: var(--fs-sm);
   transition: background var(--t-fast) var(--ease);
