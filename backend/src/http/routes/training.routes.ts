@@ -156,9 +156,28 @@ async function totalPointsFor(userId: string): Promise<number> {
   return agg._sum.points ?? 0;
 }
 
-async function awardPoints(tx: Prisma.TransactionClient, userId: string, points: number, reason: string, refType?: string, refId?: string) {
+/**
+ * The ONE writer of live points (ledger rows) — and, since the XP
+ * split-brain fix, of the denormalized `StudentProfile.totalXp`
+ * column its readers (dashboard KPI, leaderboard ordering, colleges
+ * aggregates) sort and display. Before this, awards landed ONLY in
+ * the ledger: `/training/me` grew while the dashboard XP cell stayed
+ * frozen at its seed stamp. The increment rides the SAME transaction
+ * as the ledger row (both or neither) and is a no-op for users with
+ * no StudentProfile (teachers earning points have no column to sync).
+ * StudentProfile is per-MEMBERSHIP (r178), so updateMany syncs every
+ * membership profile the user holds — each institution-context read
+ * then sees the same earned total (training tracks are platform-
+ * global, not institution-scoped, so there is no single owner row).
+ * Exported for DB-free tests with a fake transaction client.
+ */
+export async function awardPoints(tx: Prisma.TransactionClient, userId: string, points: number, reason: string, refType?: string, refId?: string) {
   await tx.pointsLedger.create({
     data: { userId, points, reason, refType: refType ?? null, refId: refId ?? null },
+  });
+  await tx.studentProfile.updateMany({
+    where: { userId },
+    data: { totalXp: { increment: points } },
   });
 }
 

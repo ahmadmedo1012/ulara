@@ -96,6 +96,23 @@ export default defineConfig({
   // 270 runs. This is harness plumbing, not an assertion: the timeout
   // absorbs runner load, never a failing expectation.
   timeout: 90_000,
+  // Web-first expect budget 5s → 15s (r416, same ledger note as the
+  // test timeout above): the first navigation pays the Vite dev-server
+  // cold transform of that route's lazy chunk, and under shard load
+  // (2-core CI runner, 2 workers + the dev server sharing it) the
+  // page's first heading/title routinely lands after the 5s default —
+  // measured locally on a cold .vite cache with default parallelism:
+  // 7 r305-shell-ds tests failed at their FIRST h1 assertion
+  // (element-not-found while the shell already rendered and the chunk
+  // was still transforming), then passed isolated (390px drawer 5.5s,
+  // keyboard 9.4s total) and passed 31/31 cold at --workers=2.
+  // PR #132 CI shard 1/3 hit the same wall in the collapse test
+  // (its only toBeVisible is the first h1). The predicate is
+  // unchanged — the element must still appear with the exact text /
+  // visibility asserted; only the wait for the cold transform is
+  // budgeted, mirroring the ±60px poll windows the r305 spec itself
+  // pins for scroll restoration under load.
+  expect: { timeout: 15_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // retries 1 → 2 in CI (same ledger note): the measured flake census
@@ -150,7 +167,22 @@ export default defineConfig({
       testMatch: /\.pixel\.ts$/,
       snapshotPathTemplate: '{testDir}/__baselines__/{arg}{ext}',
       retries: 0,
-      use: { ...devices['Desktop Chrome'], locale: 'ar' },
+      /* r416: stills are captured on the design's reduced-motion twin —
+         the one state where no late-starting loop can paint a different
+         phase on the generate vs check pass (see the spec header). */
+      use: {
+        ...devices['Desktop Chrome'],
+        locale: 'ar',
+        reducedMotion: 'reduce',
+        /* r416: text antialiasing must not depend on the runner's
+           compositing path. The same glyphs rasterised with LCD subpixel
+           AA in one pass and greyscale AA in the next produced the
+           rotating 2k–40k text-only diffs. Pin greyscale, no hinting and
+           no subpixel positioning: one raster, every run. */
+        launchOptions: {
+          args: ['--disable-lcd-text', '--font-render-hinting=none', '--disable-font-subpixel-positioning'],
+        },
+      },
     },
     {
       // WS-F6 — surface-inventory producer (audit-script.md). Own testDir
@@ -254,6 +286,24 @@ export default defineConfig({
       name: 'r325',
       testDir: './tests/r325',
       testMatch: /bottom-stack\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        colorScheme: 'light',
+        locale: 'ar',
+      },
+    },
+    {
+      // r415 — DeepAI web-experience overhaul (lead + subagents A/B):
+      // visual baselines, UX/keyboard sweeps and shared regression specs
+      // under tests/quality/**. Hermetic — reuses the e2e mock-transport
+      // fixtures (tests/e2e/fixtures/e2e.ts) so no backend or database is
+      // needed; specs self-scale viewports/themes like the r325 probe.
+      // The `.quality.ts` suffix keeps vitest from collecting browser-only
+      // specs (same convention as `.e2e.ts`). Reach it via:
+      //   npx playwright test tests/quality --project=quality
+      name: 'quality',
+      testDir: './tests/quality',
+      testMatch: /\.quality\.ts$/,
       use: {
         ...devices['Desktop Chrome'],
         colorScheme: 'light',

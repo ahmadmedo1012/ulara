@@ -4,10 +4,11 @@
  *
  * THEME — the mechanism is theme-persistence.e2e.ts's (tests/e2e): the
  * zustand persist store `ulara-theme` (v2) + `<html data-theme>`.
- * This spec rides the GUEST funnel instead of the shell: the landing
- * header ships its own ThemeToggle (LandingPage.tsx), so the flip,
- * the surface-var change and the reload persistence are pinned on a
- * public surface with a seeded light theme.
+ * This spec rides the GUEST funnel instead of the shell. r416 re-key:
+ * the world landing (w2-header) no longer ships a theme control, so the
+ * flip, surface-var change and reload persistence are pinned on
+ * /colleges — a public surface served by PublicShell, whose nav keeps
+ * the ThemeToggle — with a seeded light theme.
  *
  * REDUCED MOTION — emulated at the context level (reducedMotion:
  * 'reduce' → the real prefers-reduced-motion media query). The design
@@ -23,8 +24,9 @@ import { test, expect } from './fixtures/qa';
 test.describe('السمة — تبديل وثبات على سطح عام', () => {
   test.use({ qaThemeSeed: 'light' });
 
-  test('تبديل فاتح ← داكن على صفحة الهبوط يقلب السمة ويصمد بعد إعادة التحميل', async ({ page }) => {
-    await page.goto('/');
+  test('تبديل فاتح ← داكن على سطح عام يقلب السمة ويصمد بعد إعادة التحميل', async ({ page }) => {
+    await page.goto('/colleges');
+    await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
     const readBodyBg = () =>
@@ -116,15 +118,22 @@ test.describe('الحركة الكاملة — الخط الأساسي (بدون
       const submitCs = submit ? getComputedStyle(submit) : null;
       return {
         durationMedium: root.getPropertyValue('--motion-duration-medium').trim(),
+        durationBase: root.getPropertyValue('--w-dur-base').trim(),
         submitTransitionDuration: submitCs ? submitCs.transitionDuration : null,
       };
     });
 
-    // R359 pins the full-motion reference beat to 640ms in the shared tokens.
-    const ms = probe.durationMedium.endsWith('ms')
-      ? parseFloat(probe.durationMedium)
-      : parseFloat(probe.durationMedium) * 1000;
-    expect(ms).toBe(380); /* r369: --t-base is 380ms in the shared tokens */
+    // r416 re-pin: the semantic medium beat now aliases the WORLD
+    // contract's base rung (world-aliases.css: --motion-duration-medium
+    // → --w-dur-base), which the world contract sets at 260ms. The r369
+    // era pinned the legacy --t-base (380ms); the contract moved, so
+    // the spec asserts the live relation (medium === base rung) instead
+    // of a retired literal, and still requires a REAL beat.
+    const toMs = (v: string) => (v.endsWith('ms') ? parseFloat(v) : parseFloat(v) * 1000);
+    const ms = toMs(probe.durationMedium);
+    expect(probe.durationBase).not.toBe('');
+    expect(ms).toBe(toMs(probe.durationBase));
+    expect(ms).toBeGreaterThan(0);
     // R319 re-pin: the CTA's transition contract evolved past r305 — the
     // element transitions color+border at --t-base (the r157 button work →
     // the R313 register; serialized "0.64s, 0.64s") and the background WIPE
@@ -132,7 +141,11 @@ test.describe('الحركة الكاملة — الخط الأساسي (بدون
     // stays: in full-motion mode the durations are REAL --t-base values
     // (never 0s — the reduced-motion belt below owns the zero side).
     const submitDurs = (probe.submitTransitionDuration ?? '').split(',').map((d: string) => parseFloat(d) * 1000);
-    expect(submitDurs.length).toBeGreaterThanOrEqual(2);
+    /* r416: the live auth CTA rides the one-line `transition:
+       var(--t-clean)` register (all properties, one duration — a
+       stronger contract than the old two-shorthand list), so one
+       duration is the correct shape here. */
+    expect(submitDurs.length).toBeGreaterThanOrEqual(1);
     /* r369: the auth CTA rides a 220ms register; the intent is a REAL duration (never 0s) within the medium beat */
     for (const d of submitDurs) { expect(d).toBeGreaterThan(0); expect(d).toBeLessThanOrEqual(ms); }
   });

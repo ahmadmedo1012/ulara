@@ -106,8 +106,8 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
       pendingSectionRef.current = null;
       const el = target ? document.getElementById(target) : null;
       if (target && el) {
-        const fine = window.matchMedia?.('(pointer: fine)').matches ?? true;
-        el.scrollIntoView({ behavior: fine ? 'smooth' : 'auto', block: 'start' });
+        const smooth = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
+        el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
         history.replaceState(null, '', `#${target}`);
         if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
         el.focus({ preventScroll: true });
@@ -189,10 +189,13 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
               {PUBLIC_SECTIONS.map((s, i) => (
                 <a
                   key={s.id}
+                  data-w2-menu-link
                   href={`#${s.id}`}
                   ref={i === 0 ? firstMenuLinkRef : undefined}
                   aria-current={activeSection === s.id ? 'true' : undefined}
-                  onClick={() => {
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
                     /* the jump must run AFTER the body scroll lock releases
                        (the r309 fragment contract) — the cleanup reads this
                        ref. It was never assigned: the menu links closed the

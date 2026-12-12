@@ -223,11 +223,12 @@ describe("BootStrip — the cold-boot measured strip (r351 N1)", () => {
     __resetBootSequenceForTests();
     const first = await render(<Boot label="أول إقلاع" />);
     expect(first.queryAllByText(/X:120 Y:120 · \d+%/).length).toBeGreaterThanOrEqual(1);
-    first.unmount();
+    await first.unmount();
     // the warm remount: the module flag is set — no strip, just the mark + label
     const second = await render(<Boot label="الإقلاع الثاني" />);
     expect(second.queryAllByText(/X:120 Y:120/)).toHaveLength(0);
     expect(second.queryAllByText("الإقلاع الثاني").length).toBeGreaterThanOrEqual(1);
+    await second.unmount();
   });
 
   it("the counter completes inside the 1.2s sequence ceiling (source pin)", () => {

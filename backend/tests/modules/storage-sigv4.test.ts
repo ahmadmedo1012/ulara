@@ -27,6 +27,7 @@ import {
   authorizationHeader,
   buildStorageKey,
   canonicalRequest,
+  contentTypeForStorageKey,
   generateStorageId,
   materialFilenameToServingPath,
   paperFilenameToFileUrl,
@@ -223,6 +224,36 @@ describe('buildStorageKey + storageKeyIsValid (key shape guards)', () => {
     expect(storageKeyIsValid('lectures/')).toBe(false);
     expect(storageKeyIsValid('lectures/../secret.pdf')).toBe(false);
     expect(storageKeyIsValid('lectures/..\\x.mp4')).toBe(false);
+  });
+});
+
+describe('contentTypeForStorageKey (the body-PUT content-type, qwen4 audit 2026-12)', () => {
+  it('declares application/pdf for every .pdf key (the r166d producers, unchanged)', () => {
+    expect(contentTypeForStorageKey('papers/cku5c2x9p0000upload.pdf')).toBe('application/pdf');
+    expect(contentTypeForStorageKey('materials/c8075677811f541b6b253cb797db2adc.pdf')).toBe('application/pdf');
+    expect(contentTypeForStorageKey('governance/cku5c2x9p0000upload/doc.pdf')).toBe('application/pdf');
+  });
+
+  it('declares text/vtt for the transcript sidecar (the stale r166d premise fixed)', () => {
+    expect(contentTypeForStorageKey('lectures/cmvwl5osh006k124x36ba8nec.vtt')).toBe('text/vtt');
+  });
+
+  it('declares the container mime for lecture video keys', () => {
+    expect(contentTypeForStorageKey('lectures/c1.mp4')).toBe('video/mp4');
+    expect(contentTypeForStorageKey('lectures/c1.m4v')).toBe('video/mp4');
+    expect(contentTypeForStorageKey('lectures/c1.webm')).toBe('video/webm');
+    expect(contentTypeForStorageKey('lectures/c1.ogg')).toBe('video/ogg');
+    expect(contentTypeForStorageKey('lectures/c1.ogv')).toBe('video/ogg');
+  });
+
+  it('falls back to application/octet-stream for unknown extensions (honest, never a wrong guess)', () => {
+    expect(contentTypeForStorageKey('lectures/c1.txt')).toBe('application/octet-stream');
+    expect(contentTypeForStorageKey('papers/notes.txt')).toBe('application/octet-stream');
+  });
+
+  it('is case-insensitive on the extension', () => {
+    expect(contentTypeForStorageKey('papers/UP.PDF')).toBe('application/pdf');
+    expect(contentTypeForStorageKey('lectures/SIDECAR.VTT')).toBe('text/vtt');
   });
 });
 

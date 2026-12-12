@@ -92,6 +92,12 @@ export function useOnboardingState(): OnboardingState {
     useOnboardingStore.getState().goTo(frame);
   }, []);
 
+  /* r415: the useCallback was a no-op — `completeMutation` is a new
+   * object every render, so the deps changed identity each time. The
+   * stable API is the mutation's own `mutate`; the hook shape stays
+   * (callers keep stable refs) by depending on it directly. */
+  const completeOnboarding = completeMutation.mutate;
+
   const skip = useCallback(() => {
     // Capture the replay flag atomically with the close.
     const { isReplay: replay, dismiss } = useOnboardingStore.getState();
@@ -99,17 +105,17 @@ export function useOnboardingState(): OnboardingState {
     if (!replay) {
       // Fire-and-forget. Backend is idempotent; failures retried on
       // next sign-in (column stays null).
-      completeMutation.mutate();
+      completeOnboarding();
     }
-  }, [completeMutation]);
+  }, [completeOnboarding]);
 
   const finish = useCallback(() => {
     const { isReplay: replay, complete } = useOnboardingStore.getState();
     complete();
     if (!replay) {
-      completeMutation.mutate();
+      completeOnboarding();
     }
-  }, [completeMutation]);
+  }, [completeOnboarding]);
 
   return {
     shouldAutoStart,

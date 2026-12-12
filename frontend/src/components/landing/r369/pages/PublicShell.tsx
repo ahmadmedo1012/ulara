@@ -7,7 +7,7 @@
  * keeps its own stage navigator; these pages get the public register.
  */
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Glyph } from '../../../icons';
 import { Logo } from '../../../../brand';
 import { ROUTES } from '../../../../lib/routes';
@@ -30,7 +30,7 @@ import { useMobileMenu } from '../useMobileMenu';
 const PAGE_LINKS = [
   { to: ROUTES.capabilities, label: 'القدرات' },
   { to: ROUTES.colleges, label: 'الكليات' },
-  { to: '/campus', label: 'الحرم الجامعي' },
+  { to: '/campus', label: 'بيئة العمل الرقمية' },
   { to: '/competitions', label: 'المسابقات' },
   { to: '/app', label: 'التطبيق' },
   { to: '/help', label: 'المساعدة' },
@@ -48,7 +48,7 @@ function PublicNav() {
 
         <nav className="w369-nav-links p369-nav-links" aria-label="صفحات المنصّة">
           {PAGE_LINKS.slice(0, 4).map((l) => (
-            <Link key={l.to} to={l.to} className="p369-nav-link">{l.label}</Link>
+            <NavLink key={l.to} to={l.to} className="p369-nav-link">{l.label}</NavLink>
           ))}
         </nav>
 
@@ -75,13 +75,19 @@ function PublicNav() {
       </div>
 
       {mounted && (
-        <div className="w369-mobile-menu" id="p369-mobile-menu" data-state={state}>
-          <Link to={ROUTES.root} className="w369-mobile-link">الصفحة الرئيسية</Link>
+        <div
+          className="w369-mobile-menu"
+          id="p369-mobile-menu"
+          data-state={state}
+          aria-hidden={!open || undefined}
+          {...(open ? {} : { inert: '' })}
+        >
+          <NavLink to={ROUTES.root} end className="w369-mobile-link">الصفحة الرئيسية</NavLink>
           {PAGE_LINKS.map((l) => (
-            <Link key={l.to} to={l.to} className="w369-mobile-link" onClick={() => toggle(false)}>{l.label}</Link>
+            <NavLink key={l.to} to={l.to} className="w369-mobile-link" onClick={() => toggle(false)}>{l.label}</NavLink>
           ))}
-          <Link to="/about" className="w369-mobile-link" onClick={() => toggle(false)}>عن أُلارا</Link>
-          <Link to="/contact" className="w369-mobile-link" onClick={() => toggle(false)}>التواصل</Link>
+          <NavLink to="/about" className="w369-mobile-link" onClick={() => toggle(false)}>عن أُلارا</NavLink>
+          <NavLink to="/contact" className="w369-mobile-link" onClick={() => toggle(false)}>التواصل</NavLink>
           <div
             className="w369-mobile-theme"
             onClick={(e) => e.stopPropagation()}

@@ -52,8 +52,6 @@
     "@ulara/backend": "our own workspace package (UNLICENSED, private)",
     "@ulara/frontend": "our own workspace package (UNLICENSED, private)",
     "backend": "our own workspace link",
-    "frontend": "our own workspace link",
-    "humanize-number": "no license field in package.json; Readme carries the MIT text; dev-only (s3rver local S3 emulator for backend tests), not shipped",
-    "only": "no license field in package.json; Readme carries the MIT text; dev-only (koa via s3rver local S3 emulator), not shipped"
+    "frontend": "our own workspace link"
   }
 }

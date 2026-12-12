@@ -182,6 +182,9 @@ export function AssistantMarkdown({
                     backgroundColor: colors.sunken,
                     paddingVertical: sp[6],
                     paddingHorizontal: sp[12],
+                    minHeight: touchFloor,
+                    minWidth: touchFloor,
+                    justifyContent: "center",
                   },
                   hairlines.border,
                 ], pressed && { opacity: pressFeedback.linkOpacity }]}

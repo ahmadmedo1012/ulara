@@ -14,6 +14,7 @@
  *   · every Pressable prop forwards untouched — accessibility included;
  *   · no ref mutation during render (React-Compiler-safe).
  */
+import { useEffect } from "react";
 import {
   Pressable,
   type GestureResponderEvent,
@@ -50,15 +51,21 @@ export function usePressDip(animates: boolean) {
   const reduced = useReduceMotion();
   const t = useSharedValue(0);
   const live = animates && !reduced;
-  const style = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - (1 - pressFeedback.scale) * t.value }],
-    opacity: 1 - (1 - pressFeedback.opacity) * t.value,
-  }));
+  useEffect(() => {
+    if (!live) t.set(0);
+  }, [live, t]);
+  const style = useAnimatedStyle(() => {
+    const progress = live ? t.value : 0;
+    return {
+      transform: [{ scale: 1 - (1 - pressFeedback.scale) * progress }],
+      opacity: 1 - (1 - pressFeedback.opacity) * progress,
+    };
+  });
   const onPressIn = () => {
-    if (live) t.value = withTiming(1, { duration: durations.press, easing: easings.outCubic });
+    if (live) t.set(withTiming(1, { duration: durations.press, easing: easings.outCubic }));
   };
   const onPressOut = () => {
-    if (live) t.value = withSpring(0, springs.snappy);
+    if (live) t.set(withSpring(0, springs.snappy));
   };
   return { style, onPressIn, onPressOut };
 }
@@ -77,8 +84,11 @@ export function PressableScale({
   const pressed = useSharedValue(0);
   const animates = !disabled && !reduced;
 
+  useEffect(() => {
+    if (!animates) pressed.set(0);
+  }, [animates, pressed]);
   const animatedStyle = useAnimatedStyle(() => {
-    const p = pressed.value;
+    const p = animates ? pressed.value : 0;
     return {
       transform: [{ scale: 1 + (pressedScale - 1) * p }],
       opacity: 1 + (pressedOpacity - 1) * p,
@@ -87,8 +97,8 @@ export function PressableScale({
 
   const handlePressIn = (event: GestureResponderEvent) => {
     if (animates) {
-      // deterministic down-beat: 120ms to the pressed state
-      pressed.value = withTiming(1, { duration: durations.press, easing: easings.outCubic });
+      // deterministic down-beat on the press token
+      pressed.set(withTiming(1, { duration: durations.press, easing: easings.outCubic }));
     }
     onPressIn?.(event);
   };
@@ -96,7 +106,7 @@ export function PressableScale({
   const handlePressOut = (event: GestureResponderEvent) => {
     if (animates) {
       // organic release: the snappy spring back to identity
-      pressed.value = withSpring(0, springs.snappy);
+      pressed.set(withSpring(0, springs.snappy));
     }
     onPressOut?.(event);
   };

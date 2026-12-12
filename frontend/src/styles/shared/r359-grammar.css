@@ -369,6 +369,17 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
 .sg-table tr[data-tone='warning'] .sg-row-pin { background: var(--warning); }
 .sg-table tr[data-tone='danger'] .sg-row-pin { background: var(--danger); }
 
+/* r415: rowTo's target — the first content column's anchor. The row
+   keeps its painted affordance (cursor/hover/arrow via
+   [data-clickable]); the anchor IS the contract for AT, keyboard and
+   modifier clicks, and the row delegates plain primary clicks to it.
+   Colors/typography inherit the table register; focus takes the
+   universal ring (the pf-row-link grammar). */
+a.sg-row-link {
+  color: inherit;
+  text-decoration: none;
+}
+
 /* the reference's row-action register: the LAST cell carries the
    inline-end arrow that slides in on hover (mechanical, 160ms) */
 .sg-table .sg-row-go {

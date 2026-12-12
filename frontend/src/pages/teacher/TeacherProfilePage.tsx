@@ -395,7 +395,17 @@ export default function TeacherProfilePage() {
 
         <SheetSection><h3 className="profile-subhead">الموقع الإلكتروني</h3>
           {editing && draft ? (
-            <FormField label="الموقع الإلكتروني" id="teacher-website-field">
+            <FormField
+              label="الموقع الإلكتروني"
+              id="teacher-website-field"
+              /* r416: the backend's updateProfileSchema runs the URL
+                 through isSanctionedMediaUrl — a bare domain (no https://)
+                 answers 400 with a wire message the Arabic error mapper
+                 drops, leaving «تحقّق من اتصالك» on a validation error.
+                 The MaterialFormModal twin guards the same contract
+                 client-side; the hint teaches the shape up front. */
+              hint="أدخل رابطاً كاملاً يبدأ بـ https:// — مثال: https://example.com/profile"
+            >
               <input
                 className="input"
                 dir="ltr"

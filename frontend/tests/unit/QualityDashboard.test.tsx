@@ -203,15 +203,18 @@ describe('QualityEngagementPage — fabricated interaction bar removed', () => {
   });
 });
 
-describe('QualityProfessorsPage — gold text uses the ink token', () => {
-  it('renders the satisfaction cell with var(--gold-ink)', async () => {
+describe('QualityProfessorsPage — gold text uses the AA ink token', () => {
+  it('renders the satisfaction cell with var(--w-amber-text)', async () => {
     renderPage(<QualityProfessorsPage />);
 
     await screen.findByText(/سالم/);
     const cells = Array.from(document.querySelectorAll<HTMLElement>('.tbl-num'));
-    const satCell = cells.find((c) => c.style.color.includes('gold-ink'));
+    /* r416 a11y: the seat rode --gold-ink (the amber-deep tone, measured
+       4.11:1 on paper — sub-AA at 13px) until the sweep flagged it; it
+       now rides the AA amber TEXT rung (6.51:1 light / 8.28:1 dark). */
+    const satCell = cells.find((c) => c.style.color.includes('w-amber-text'));
     expect(satCell).toBeDefined();
-    expect(satCell!.style.color).toBe('var(--gold-ink, var(--c-yellow-deep))');
+    expect(satCell!.style.color).toBe('var(--w-amber-text)');
     expect(satCell!.textContent).toContain('4.2');
   });
 });

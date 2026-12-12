@@ -2,12 +2,15 @@
  * R326 M1.1 — root + per-role error boundary.
  *
  * A render crash must never white-screen the app: this boundary shows a
- * branded Arabic fallback («حدث خلل») with retry / exit actions and reports
- * the failure (with route, role and breadcrumbs) to /client-errors.
+ * branded Arabic fallback with retry and requests diagnostic reporting to /client-errors.
  */
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, useContext, type ErrorInfo, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { themeFor } from "@/design/theme";
+import { initialWindowMetrics, SafeAreaInsetsContext } from "react-native-safe-area-context";
+import { usePalette } from "@/design/theme";
+import { fonts } from "@/design/fonts";
+import { contentColumn } from "@/design/layout";
+import { radius, sp, touchFloor, type } from "@/design/tokens";
 import { crumb, reportClientError, getTelemetryRoute } from "@/lib/telemetry";
 
 interface Props {
@@ -45,57 +48,75 @@ export class ErrorBoundary extends Component<Props, State> {
     const { error } = this.state;
     if (!error) return this.props.children;
 
-    const { palette } = themeFor("light");
-    return (
-      <View style={[styles.fill, { backgroundColor: palette.bg }]}>
-        <ScrollView
-          style={styles.fill}
-          contentContainerStyle={styles.content}
-          accessibilityLabel="حدث خلل غير متوقع"
-        >
-          <View style={[styles.rule, { backgroundColor: palette.accent }]} />
-          <Text style={[styles.index, { color: palette.textMuted }]}>خلل</Text>
-          <Text style={[styles.title, { color: palette.text }]}>حدث خلل غير متوقع</Text>
-          <Text style={[styles.body, { color: palette.textSecondary }]}>
-            نعتذر — حدث خطأ غير متوقع في هذه الشاشة. لم يتم فقدان بياناتك. أُرسل تقرير
-            الخطأ تلقائيًا لفريق أُلارا.
-          </Text>
-          {__DEV__ && error.message ? (
-            <Text style={[styles.stack, { color: palette.textFaint }]} selectable>
-              {error.message}
-            </Text>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="إعادة المحاولة"
-            onPress={this.reset}
-            style={({ pressed }) => [
-              styles.button,
-              { backgroundColor: pressed ? palette.accentHover : palette.accent },
-            ]}
-          >
-            {({ pressed }) => (
-              /* pressed label: the #4C63F0 night press fill takes the WHITE
-               * hover label (4.83:1 — accentHoverFg), not the resting #262019. */
-              <Text style={[styles.buttonText, { color: pressed ? palette.accentHoverFg : palette.accentFg }]}>
-                إعادة المحاولة
-              </Text>
-            )}
-          </Pressable>
-        </ScrollView>
-      </View>
-    );
+    return <CrashFallback error={error} onRetry={this.reset} />;
   }
+}
+
+function CrashFallback({ error, onRetry }: { error: Error; onRetry: () => void }) {
+  const p = usePalette();
+  // The root boundary must work even when the SafeAreaProvider itself failed.
+  const insets = useContext(SafeAreaInsetsContext) ?? initialWindowMetrics?.insets;
+
+  return (
+    <View style={[styles.fill, { backgroundColor: p.bg }]}>
+      <ScrollView
+        style={styles.fill}
+        contentContainerStyle={[
+          contentColumn,
+          styles.content,
+          {
+            paddingTop: sp[24] + (insets?.top ?? 0),
+            paddingBottom: sp[24] + (insets?.bottom ?? 0),
+            paddingHorizontal: sp[24] + Math.max(insets?.left ?? 0, insets?.right ?? 0),
+          },
+        ]}
+      >
+        <Text accessibilityRole="header" aria-live="polite" style={[styles.title, { color: p.text }]}>
+          تعذّر عرض هذه الصفحة
+        </Text>
+        <Text style={[styles.body, { color: p.textSecondary }]}>
+          أعد فتح الصفحة. إذا استمرت المشكلة، أغلق التطبيق وافتحه من جديد.
+        </Text>
+        {__DEV__ && error.message ? (
+          <Text style={[styles.stack, { color: p.textMuted }]} selectable>
+            {error.message}
+          </Text>
+        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="إعادة المحاولة"
+          onPress={onRetry}
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: pressed ? p.accentHover : p.accent },
+          ]}
+        >
+          {({ pressed }) => (
+            <Text style={[styles.buttonText, { color: pressed ? p.accentHoverFg : p.accentFg }]}>
+              إعادة المحاولة
+            </Text>
+          )}
+        </Pressable>
+      </ScrollView>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 12 },
-  rule: { alignSelf: "flex-end", width: 56, height: 3 },
-  index: { fontFamily: "Mono-Regular", fontSize: 11, letterSpacing: 1.5, writingDirection: "rtl" },
-  title: { fontFamily: "Body-SemiBold", fontSize: 22, writingDirection: "rtl", textAlign: "right" },
-  body: { fontFamily: "Body-Regular", fontSize: 15, lineHeight: 24, writingDirection: "rtl", textAlign: "right" },
-  stack: { fontFamily: "Mono-Regular", fontSize: 11, lineHeight: 16 },
-  button: { alignSelf: "flex-start", paddingHorizontal: 20, paddingVertical: 12, minWidth: 140, alignItems: "center" },
-  buttonText: { fontFamily: "Body-SemiBold", fontSize: 15 },
+  content: { flexGrow: 1, justifyContent: "center", gap: sp[12] },
+  title: { fontFamily: fonts.bodySemiBold, fontSize: type.h4, writingDirection: "rtl", textAlign: "right" },
+  body: { fontFamily: fonts.body, fontSize: type.body, writingDirection: "rtl", textAlign: "right" },
+  stack: { fontFamily: fonts.mono, fontSize: type.xs },
+  button: {
+    alignSelf: "flex-start",
+    paddingHorizontal: sp[20],
+    paddingVertical: sp[12],
+    minWidth: touchFloor,
+    minHeight: touchFloor,
+    borderRadius: radius.full,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonText: { fontFamily: fonts.bodySemiBold, fontSize: type.body },
 });

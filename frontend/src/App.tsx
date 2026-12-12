@@ -614,7 +614,7 @@ export function AppRoutes() {
             <Route path={ROUTES.adminDashboard} element={<AdminDashboardPage />} />
             <Route path={ROUTES.adminStudents} element={<AdminStudentsPage />} />
             <Route path={ROUTES.adminTeachers} element={<AdminTeachersPage />} />
-            <Route path="/admin/permissions/:id" element={<AdminPermissionsPage />} />
+            <Route path={ROUTES.adminPermissions} element={<AdminPermissionsPage />} />
             <Route path={ROUTES.adminCommunity} element={<CommunityPage />} />
             <Route path={ROUTES.adminFaculties} element={<AdminFacultiesPage />} />
             <Route path={ROUTES.adminCourses} element={<AdminCoursesPage />} />

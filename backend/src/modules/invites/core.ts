@@ -7,16 +7,27 @@
  * the register flow shows the scope honestly before submitting.
  */
 
-/** Crockford-ish alphabet — no 0/O/1/I/L confusions when read aloud. */
+import { randomInt } from 'node:crypto';
+
+/** Crockford-ish alphabet — 30 unique symbols: digits 2-9 plus A-Z
+ * without I/L/O/U (no 0/O/1/I/L confusions when read aloud). */
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
 
-/** An 8-char code (32^8 ≈ 1.1e12 — exhaustion is not the threat model;
- * the expiry + maxUses are). Uses crypto.getRandomValues when present,
- * falls back to Math.random in the test env. */
-export function generateInviteCode(rand: () => number = Math.random): string {
+/**
+ * An 8-char code (30^8 ≈ 6.6e11 — exhaustion is not the threat model;
+ * the expiry + maxUses are).
+ *
+ * Default draw: one crypto.randomInt(0, 30) per character — the bound
+ * IS the alphabet length, so every symbol is equally likely (no modulo
+ * bias). The optional `rand` seam ([0,1) uniform) preserves the legacy
+ * deterministic test path byte-for-byte.
+ */
+export function generateInviteCode(rand?: () => number): string {
   let out = '';
   for (let i = 0; i < 8; i++) {
-    out += ALPHABET[Math.floor(rand() * ALPHABET.length)];
+    out += rand
+      ? ALPHABET[Math.floor(rand() * ALPHABET.length)]
+      : ALPHABET[randomInt(ALPHABET.length)];
   }
   return out;
 }

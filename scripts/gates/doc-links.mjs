@@ -4,8 +4,9 @@
 // Zero broken is the target; the gate never has a baseline.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = resolve(new URL("../..", import.meta.url).pathname);
+const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const files = ["AGENTS.md", ...readdirSync(join(root, "docs/engineering")).filter((f) => f.endsWith(".md")).map((f) => `docs/engineering/${f}`)];
 const roots = ["frontend/", "backend/", "apps/", "scripts/", "shared/", "docs/", ".github/", ".agents/"];
 const skip = /[*<>{}$]|NN|rNNN|\bX\b|x\.css|X\.tsx|<|\[|…/;

@@ -54,26 +54,30 @@ expect(routes.length).toBeGreaterThan(100); // 111 route files as of r342 t13 (z
 
 /* ── the harness ────────────────────────────────────────────────────── */
 
-function mountRoute(Component: React.ComponentType): void {
+async function mountRoute(Component: React.ComponentType): Promise<void> {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: 0 },
       mutations: { retry: false },
     },
   });
-  render(
+  const tree = await render(
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <Component />
       </SafeAreaProvider>
     </QueryClientProvider>,
   );
-  // Auto-cleanup (RTL globals mode) unmounts after the test — the crash
-  // class usually lives in mount + the first async resolution.
+  try {
+    expect(tree.container).toBeDefined();
+  } finally {
+    await tree.unmount();
+    queryClient.clear();
+  }
 }
 
 describe("every route screen renders without crashing (the render net)", () => {
-  test.each(routes)("route: %s", (route) => {
+  test.each(routes)("route: $name", async (route) => {
      
     const mod = require(route.file) as { default?: unknown };
     const Component = mod.default;
@@ -83,7 +87,7 @@ describe("every route screen renders without crashing (the render net)", () => {
     const spy = jest.spyOn(console, "error").mockImplementation(() => undefined);
     const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
-      mountRoute(Component as React.ComponentType);
+      await mountRoute(Component as React.ComponentType);
     } finally {
       spy.mockRestore();
       warnSpy.mockRestore();

@@ -34,7 +34,7 @@ import { APK_RELEASE_META } from '../data/apk-release.generated';
  *     installs upgrade in place;
  *   · the file facts (size, sha256, version) come from the release
  *     itself — baked in at build time, refreshed with every deploy;
- *   · iOS: «قيد الاستعدارات» — the honest user-facing seat (nothing to
+ *   · iOS: «قيد الإعداد» — the honest user-facing seat (nothing to
  *     install today; we announce when it ships);
  *   · the version floor is read LIVE from /api/v1/status — the same
  *     endpoint the app's blocking gate consumes (M0.7).
@@ -276,7 +276,7 @@ export function AppDownloadPage() {
             <LegalSectionBar index={5} title="نسخة iPhone وiPad" id="app-ios" />
             <LegalCell>
               <p className="lg-p">
-                نسخة <bdi dir="ltr">iOS</bdi> قيد الاستعدارات وسنبّلغك عند توفرها. تطبيق أندرويد
+                نسخة <bdi dir="ltr">iOS</bdi> قيد الإعداد وسنبّلغك عند توفرها. تطبيق أندرويد
                 متاح الآن للتنزيل المباشر، وكل حسابك وبياناتك واحد في النسختين.
               </p>
             </LegalCell>

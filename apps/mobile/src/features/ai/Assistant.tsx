@@ -18,6 +18,8 @@ import ThumbsUp from "lucide-react-native/icons/thumbs-up";
 import Trash2 from "lucide-react-native/icons/trash";
 import * as WebBrowser from "expo-web-browser";
 import { aiApi } from "@/api/ai";
+import { useSession } from "@/auth/session";
+import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useSemanticTheme } from "@/design/theme";
 import { AppStatusBar } from "@/design/statusbar";
 import { radius, sp, type, touchFloor } from "@/design/tokens";
@@ -27,6 +29,7 @@ import { Button, IconButton } from "@/components/ui/pressables";
 import { ActionSheet, AppSheet, ConfirmSheet } from "@/components/ui/sheet";
 import { DataList } from "@/components/ui/data";
 import { toast } from "@/components/ui/toast";
+import { SkeletonList } from "@/components/ui/states";
 import { haptics } from "@/haptics";
 import { PressableScale, Skeleton, slideInFromEnd, useEntrance, useStaggerEntrance } from "@/motion";
 import { humanizeError } from "@/lib/errors";
@@ -64,8 +67,8 @@ import {
  * Streaming: POST /ai/chat?stream=1 over XHR-SSE (./stream) — tokens render
  * the moment they arrive; the `done` frame's reply replaces the client
  * buffer (a transport drop can never truncate the answer on screen); the
- * stop button aborts (the server persists NOTHING for an aborted turn —
- * the kept partial text is labeled «أُوقف الردّ», honestly). When XHR
+ * stop button aborts and keeps partial text without claiming whether a
+ * server write had already completed before the connection closed. When XHR
  * streaming is unavailable the JSON grammar (aiApi.chat) takes over with
  * the typing shimmer — same engine, no streaming pretense.
  *
@@ -83,22 +86,45 @@ import {
  * owns the home-indicator inset below the composer and shows a back
  * affordance (RTL: the arrow points right = the back edge).
  */
-export function Assistant({
-  role = "student",
-  stacked = false,
-  onBack,
-}: {
+interface AssistantProps {
   role?: AssistantRole;
   stacked?: boolean;
   onBack?: () => void;
-} = {}) {
+}
+
+// The wire scopes history to both the authenticated user and the selected
+// institution. A new context must not retain the previous transcript or draft.
+export function Assistant(props: AssistantProps = {}) {
+  const userId = useSession((s) => s.user?.id ?? null);
+  const membershipRole = useSession((s) => s.user?.role ?? null);
+  const scope = useInstitutionScope();
+  return (
+    <ScopedAssistant key={JSON.stringify([userId, membershipRole, scope])} {...props} userId={userId} scope={scope} />
+  );
+}
+
+// A completed turn can fall back even when the configured provider is external.
+function aiNotice(reply: object): string | undefined {
+  return "notice" in reply && typeof reply.notice === "string" ? reply.notice : undefined;
+}
+
+const MAX_CHAT_LENGTH = 4000;
+
+function ScopedAssistant({ role = "student", stacked = false, onBack, userId, scope }: AssistantProps & {
+  userId: string | null;
+  scope: string | null;
+}) {
   const p = usePalette();
   const { colors, hairlines } = useSemanticTheme();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
-  const inFlight = useRef(false);
+  const generation = useRef(0);
+  const pending = useRef<"history" | "send" | "delete" | null>(null);
+  const conversation = useRef<string | null>(null);
 
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [streamCanStop, setStreamCanStop] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatTurn[]>([]);
   const [quotaHit, setQuotaHit] = useState(false);
@@ -125,70 +151,116 @@ export function Assistant({
     staleTime: 5 * 60_000,
   });
   const provider = config.data?.provider ?? null;
-  const model = config.data?.model ?? null;
 
   /* ── conversation history (the AppSheet) ────────────────────────────── */
 
   const history = useQuery({
-    queryKey: ["ai", "conversations"],
+    queryKey: ["ai", "conversations", userId, scope],
     queryFn: () => aiApi.conversations(),
-    enabled: historyOpen,
+    enabled: historyOpen && userId !== null && scope !== null,
     staleTime: 30_000,
   });
 
-  const openConversation = useCallback(async (id: string) => {
-    setHistoryOpen(false);
-    setQuotaHit(false);
-    setConversationId(id);
-    try {
-      const rows = await aiApi.messages(id);
-      setMessages(
-        (rows ?? [])
-          .filter((m) => m.role === "USER" || m.role === "ASSISTANT")
-          .map((m, i) => ({
-            key: `h-${id}-${m.id ?? i}`,
-            role: (m.role === "USER" ? "user" : "assistant") as "user" | "assistant",
-            content: m.content ?? "",
-            status: "done" as const,
-            messageId: m.id,
-          })),
-      );
-    } catch (err) {
-      toast.error(humanizeError(err));
-    }
+  const cancelConversationWork = useCallback(() => {
+    generation.current += 1;
+    pending.current = null;
+    abortRef.current?.abort();
+    abortRef.current = null;
   }, []);
 
   const newConversation = useCallback(() => {
     haptics.selection();
-    abortRef.current?.abort();
+    cancelConversationWork();
+    conversation.current = null;
+    setHistoryLoading(false);
+    setStreamCanStop(false);
     setHistoryOpen(false);
     setConversationId(null);
     setMessages([]);
     setQuotaHit(false);
     setInput("");
-  }, []);
+    setMessageActions(null);
+  }, [cancelConversationWork]);
+
+  const openConversation = useCallback(async (id: string) => {
+    if (pending.current === "delete") return;
+    cancelConversationWork();
+    const current = generation.current;
+    pending.current = "history";
+    setStreamCanStop(false);
+    setHistoryOpen(false);
+    setHistoryLoading(true);
+    // A previously streaming turn was abandoned; do not leave a phantom
+    // stop button if reading the selected history subsequently fails.
+    setMessages((prev) => {
+      const key = streamingKey(prev);
+      return key ? stopTurn(prev, key) : prev;
+    });
+    try {
+      const rows = await aiApi.messages(id);
+      if (current !== generation.current) return;
+      conversation.current = id;
+      setConversationId(id);
+      setQuotaHit(false);
+      setInput("");
+      setMessageActions(null);
+      setMessages(
+        (rows ?? [])
+          .filter((m) => m.role === "USER" || m.role === "ASSISTANT")
+          .map((m, i) => ({
+            key: `h-${id}-${m.id ?? i}`,
+            role: m.role === "USER" ? "user" : "assistant",
+            content: m.content ?? "",
+            status: "done",
+            messageId: m.id,
+          })),
+      );
+    } catch (err) {
+      if (current === generation.current) {
+        toast.error(humanizeError(err), "تعذّر فتح المحادثة");
+        setHistoryOpen(true);
+      }
+    } finally {
+      if (current === generation.current) {
+        pending.current = null;
+        setHistoryLoading(false);
+      }
+    }
+  }, [cancelConversationWork]);
 
   const deleteConversation = useMutation({
     mutationFn: (id: string) => aiApi.deleteConversation(id),
     onSuccess: (_data, id) => {
       haptics.notify("success");
-      if (id === conversationId) newConversation();
-      void qc.invalidateQueries({ queryKey: ["ai", "conversations"] });
+      if (id === conversation.current) newConversation();
+      void qc.invalidateQueries({ queryKey: ["ai", "conversations", userId, scope] });
+      toast.success("حُذفت المحادثة.");
     },
     onError: (err) => {
       haptics.notify("error");
-      toast.error(humanizeError(err));
+      toast.error(humanizeError(err), "تعذّر حذف المحادثة");
+    },
+    onSettled: () => {
+      if (pending.current === "delete") pending.current = null;
     },
   });
+
+  const confirmDeletion = (id: string | null) => {
+    if (id === null || pending.current !== null) return;
+    pending.current = "delete";
+    deleteConversation.mutate(id);
+  };
 
   /* ── sending (streaming first, JSON grammar as the fallback) ────────── */
 
   const send = useCallback(
     async (rawText: string) => {
       const text = rawText.trim();
-      if (!text || inFlight.current) return;
+      if (!text || text.length > MAX_CHAT_LENGTH || pending.current !== null || scope === null || userId === null) return;
+      const current = generation.current;
+      pending.current = "send";
+      const targetId = conversation.current;
       haptics.impact("light");
-      inFlight.current = true;
       setQuotaHit(false);
       // The streaming turn's key is decided HERE — beginTurn plants it, the
       // token callbacks address it. No ref/effect race.
@@ -199,12 +271,17 @@ export function Assistant({
         if (canStreamAi()) {
           const controller = new AbortController();
           abortRef.current = controller;
+          setStreamCanStop(true);
           const final = await streamAiChat({
-            conversationId: conversationId ?? undefined,
+            conversationId: targetId ?? undefined,
             message: text,
             signal: controller.signal,
-            onToken: (delta) => setMessages((prev) => appendDelta(prev, key, delta)),
+            onToken: (delta) => {
+              if (current === generation.current) setMessages((prev) => appendDelta(prev, key, delta));
+            },
           });
+          if (current !== generation.current) return;
+          conversation.current = final.conversationId;
           setConversationId(final.conversationId);
           setMessages((prev) =>
             completeTurn(prev, key, {
@@ -212,6 +289,7 @@ export function Assistant({
               messageId: final.messageId,
               engine: final.engine,
               model: final.model,
+              notice: aiNotice(final),
               citations: final.citations,
             }),
           );
@@ -222,7 +300,9 @@ export function Assistant({
           void qc.invalidateQueries({ queryKey: ["ai", "conversations"] });
           return;
         }
-        const res = await aiApi.chat({ conversationId: conversationId ?? undefined, message: text });
+        const res = await aiApi.chat({ conversationId: targetId ?? undefined, message: text });
+        if (current !== generation.current) return;
+        conversation.current = res.conversationId;
         setConversationId(res.conversationId);
         setMessages((prev) =>
           completeTurn(prev, key, {
@@ -230,6 +310,7 @@ export function Assistant({
             messageId: res.messageId,
             engine: res.engine,
             model: res.model,
+            notice: aiNotice(res),
             citations: (res.citations as AiCitation[] | undefined) ?? [],
           }),
         );
@@ -237,6 +318,7 @@ export function Assistant({
         haptics.selection();
         void qc.invalidateQueries({ queryKey: ["ai", "conversations"] });
       } catch (err) {
+        if (current !== generation.current) return;
         if (isStreamAbortError(err)) {
           // the user's stop button — keep the partial text, label it honestly
           setMessages((prev) => stopTurn(prev, key));
@@ -249,11 +331,14 @@ export function Assistant({
           setMessages((prev) => failTurn(prev, key, humanizeError(err)));
         }
       } finally {
-        inFlight.current = false;
-        abortRef.current = null;
+        if (current === generation.current) {
+          pending.current = null;
+          abortRef.current = null;
+          setStreamCanStop(false);
+        }
       }
     },
-    [conversationId, qc],
+    [qc, scope, userId],
   );
 
   const stop = useCallback(() => {
@@ -262,15 +347,15 @@ export function Assistant({
   }, []);
 
   const retrySend = useCallback(() => {
-    if (!retry) return;
+    if (!retry || pending.current !== null) return;
     haptics.impact("light");
     const prompt = retry.prompt;
     setMessages((prev) => dropFailedTurn(prev, retry.key));
     void send(prompt);
   }, [retry, send]);
 
-  // An unmount mid-stream must not leak the XHR.
-  useEffect(() => () => abortRef.current?.abort(), []);
+  // Abort the XHR and discard any uncancellable history/JSON completions.
+  useEffect(() => cancelConversationWork, [cancelConversationWork]);
 
   const rate = useMutation({
     mutationFn: ({ messageId, rating }: { messageId: string; rating: 1 | -1 }) =>
@@ -300,6 +385,7 @@ export function Assistant({
   }, [mountSheets]);
 
   const askClear = useCallback(() => {
+    if (pending.current !== null) return;
     mountSheets();
     setConfirmClear(true);
   }, [mountSheets]);
@@ -349,8 +435,8 @@ export function Assistant({
               technical string: never user-visible. The provider badge above
               carries the provenance a user needs. */}
         </View>
-        {messages.length > 0 ? (
-          <IconButton accessibilityLabel="محادثة جديدة" onPress={newConversation}>
+        {messages.length > 0 || historyLoading ? (
+          <IconButton accessibilityLabel="محادثة جديدة" onPress={newConversation} disabled={deleteConversation.isPending}>
             <Plus size={20} color={p.textMuted} />
           </IconButton>
         ) : null}
@@ -358,7 +444,7 @@ export function Assistant({
           <Clock size={20} color={p.textMuted} />
         </IconButton>
         {conversationId ? (
-          <IconButton accessibilityLabel="مسح المحادثة" onPress={askClear}>
+          <IconButton accessibilityLabel="مسح المحادثة" onPress={askClear} disabled={historyLoading || isStreaming || deleteConversation.isPending}>
             <Trash2 size={20} color={p.textMuted} />
           </IconButton>
         ) : null}
@@ -371,7 +457,11 @@ export function Assistant({
         {/* The transcript — an inverted FlatList: the newest turn sits at
             the visual bottom by construction (streaming text appears with
             no scrollTo calls) and rows recycle on long conversations. */}
-        <FlatList
+        {historyLoading ? (
+          <View style={{ flex: 1, padding: sp[16] }}>
+            <SkeletonList rows={3} />
+          </View>
+        ) : <FlatList
           data={data}
           inverted
           keyExtractor={(item) => item.key}
@@ -404,6 +494,7 @@ export function Assistant({
                     <PressableScale
                       accessibilityRole="button"
                       accessibilityLabel={s.label}
+                      disabled={scope === null || deleteConversation.isPending}
                       onPress={() => {
                         haptics.selection();
                         void send(s.prompt);
@@ -448,7 +539,7 @@ export function Assistant({
               }}
             />
           )}
-        />
+        />}
 
         {/* Composer — the primary send is NEVER under the keyboard:
             KeyboardAvoidingView (keyboard-controller, UI-thread offset) +
@@ -484,6 +575,8 @@ export function Assistant({
               placeholder="اكتب سؤالك الأكاديمي…"
               placeholderTextColor={p.textFaint}
               multiline
+              maxLength={MAX_CHAT_LENGTH}
+              editable={!historyLoading && !deleteConversation.isPending && scope !== null}
               style={{
                 flex: 1,
                 minHeight: 48,
@@ -502,7 +595,7 @@ export function Assistant({
                 borderRadius: radius.none,
               }}
             />
-            {isStreaming ? (
+            {isStreaming && streamCanStop ? (
               <IconButton accessibilityLabel="إيقاف الردّ" onPress={stop}>
                 <Square size={18} color={p.text} fill={p.text} />
               </IconButton>
@@ -510,7 +603,7 @@ export function Assistant({
               <IconButton
                 accessibilityLabel="إرسال"
                 onPress={() => void send(input)}
-                disabled={input.trim().length === 0 || !canSendTurn(messages)}
+                disabled={input.trim().length === 0 || !canSendTurn(messages) || historyLoading || deleteConversation.isPending || scope === null}
               >
                 <Send size={22} color={input.trim().length === 0 ? p.textFaint : p.accent} />
               </IconButton>
@@ -541,6 +634,7 @@ export function Assistant({
                 label="محادثة جديدة"
                 kind="primary"
                 onPress={newConversation}
+                disabled={deleteConversation.isPending}
                 icon={<Plus size={16} color={p.primaryFg} />}
               />
             }
@@ -605,11 +699,7 @@ export function Assistant({
             destructive
             onConfirm={() => {
               setConfirmClear(false);
-              const id = conversationId;
-              if (id) {
-                aiApi.deleteConversation(id).catch(() => undefined);
-              }
-              newConversation();
+              confirmDeletion(conversationId);
             }}
           />
           <ConfirmSheet
@@ -620,7 +710,7 @@ export function Assistant({
             confirmLabel="حذف"
             destructive
             onConfirm={() => {
-              if (confirmDeleteId) deleteConversation.mutate(confirmDeleteId);
+              confirmDeletion(confirmDeleteId);
               setConfirmDeleteId(null);
             }}
           />
@@ -719,7 +809,7 @@ function TurnBubble({
     >
       {turn.status === "error" ? (
         <View style={{ gap: sp[8] }}>
-          <T variant="sm" color="danger">
+          <T variant="sm" color="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">
             {turn.error}
           </T>
           {canRetry ? (
@@ -748,11 +838,14 @@ function TurnBubble({
             citations={turn.status === "done" ? citations : undefined}
             onCitationPress={onCitationPress}
           />
+          {turn.status === "done" && turn.notice ? (
+            <T variant="xs" color="muted">{turn.notice}</T>
+          ) : null}
           {turn.status === "streaming" || turn.status === "stopped" ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6], paddingTop: sp[4] }}>
               {turn.status === "streaming" ? <Skeleton width={10} height={14} radius={2} /> : null}
               <T variant="xs" color="faint">
-                {turn.status === "streaming" ? "يكتب…" : "أُوقف الردّ — لم يُحفظ في السجلّ"}
+                {turn.status === "streaming" ? "يكتب…" : "أُوقف الردّ قبل تأكيد حفظه في السجلّ"}
               </T>
             </View>
           ) : null}

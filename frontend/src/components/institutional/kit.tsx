@@ -463,19 +463,25 @@ export function InstFormDialog({
 
   // Escape closes; Tab is TRAPPED inside the dialog (the platform's
   // overlay contract — the modal owns the keyboard until it closes).
+  // r416: a BUSY submit locks every dismissal path — the owner
+  // ConfirmDialog's own law (a pending mutation can neither double-fire
+  // nor be dismissed mid-flight; its Esc/overlay/إلغاء gates are pinned
+  // by ConfirmDialog-esc-pending). The old Esc here closed the dialog
+  // on a slow mutation and the returned error string landed on an
+  // unmounted dialog — invisible.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onCancel();
+        if (!busy) onCancel();
         return;
       }
       cycleFocusTrap(dialogRef.current, e);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, onCancel]);
+  }, [open, onCancel, busy]);
 
   if (!open) return null;
 
@@ -530,7 +536,7 @@ export function InstFormDialog({
   return (
     <div
       className="inst-dialog-backdrop"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onCancel(); }}
     >
       <div
         ref={dialogRef}
@@ -541,7 +547,7 @@ export function InstFormDialog({
       >
         <header className="inst-dialog-head">
           <h2>{title}</h2>
-          <button type="button" className="inst-dialog-close" onClick={onCancel} aria-label="إغلاق">
+          <button type="button" className="inst-dialog-close" onClick={busy ? undefined : onCancel} aria-label="إغلاق" disabled={busy}>
             <Icon icon={X} size={16} />
           </button>
         </header>
@@ -618,7 +624,7 @@ export function InstFormDialog({
             </p>
           )}
           <footer className="inst-dialog-actions">
-            <button type="button" className="btn ghost sm" onClick={onCancel}>إلغاء</button>
+            <button type="button" className="btn ghost sm" onClick={onCancel} disabled={busy}>إلغاء</button>
             <button type="submit" className="btn primary sm" disabled={busy}>
               {busy && <span className="spinner" aria-hidden="true" />}
               {submitLabel}
@@ -658,20 +664,23 @@ export function InstConfirm({
     if (restore && document.contains(restore)) restore.focus();
     return undefined;
   }, [open]);
+  // r416: the same busy lock as InstFormDialog (see above) — a pending
+  // confirm can neither double-fire nor be dismissed via Esc, the
+  // backdrop or the cancel verb.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !busy) onCancel(); };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, onCancel]);
+  }, [open, onCancel, busy]);
   if (!open) return null;
   return (
-    <div className="inst-dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
+    <div className="inst-dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onCancel(); }}>
       <div className="inst-dialog inst-dialog-sm" role="alertdialog" aria-modal="true" aria-label={title}>
         <header className="inst-dialog-head"><h2>{title}</h2></header>
         {description && <p className="inst-dialog-desc">{description}</p>}
         <footer className="inst-dialog-actions">
-          <button type="button" className="btn ghost sm" onClick={onCancel}>إلغاء</button>
+          <button type="button" className="btn ghost sm" onClick={onCancel} disabled={busy}>إلغاء</button>
           <button
             type="button"
             className={`btn sm ${danger ? 'danger' : 'primary'}`}

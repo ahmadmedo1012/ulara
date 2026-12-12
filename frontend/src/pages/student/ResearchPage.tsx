@@ -311,6 +311,10 @@ export default function StudentResearchPage() {
         <UploadModal
           enrollments={enrollments.data ?? []}
           enrollmentsPending={enrollments.isPending}
+          /* r416: the modal tells a failed /enrollments/me apart from a
+           * genuinely-empty enrollments list (the compose modal's
+           * sibling contract). */
+          enrollmentsError={enrollments.isError}
           isPending={upload.isPending || uploadFile.isPending}
           filePending={uploadFile.isPending}
           fileProgress={fileProgress}
@@ -562,10 +566,13 @@ function ProcessExplainer() {
 
 /* ─── Upload modal (shared Modal primitive: focus trap, Esc, portal) ── */
 function UploadModal({
-  enrollments, enrollmentsPending, isPending, filePending, fileProgress, error, initial, stagedFile, onClose, onSubmit,
+  enrollments, enrollmentsPending, enrollmentsError, isPending, filePending, fileProgress, error, initial, stagedFile, onClose, onSubmit,
 }: {
   enrollments: Array<{ offering: { id: string; course: { name: string; code: string } } }>;
   enrollmentsPending: boolean;
+  /** r416 — true when the enrollments query failed (a disabled status
+   * option renders instead of a silent empty list). */
+  enrollmentsError?: boolean;
   isPending: boolean;
   /** P3: the file-stage mutation is in flight (refines the submit
    * button's label; isPending already disables for both stages). */
@@ -710,6 +717,9 @@ function UploadModal({
             <option value="">— غير مرتبط بمقرّر محدّد —</option>
             {enrollmentsPending && (
               <option value="" disabled>جارٍ تحميل مقرراتك المسجَّلة…</option>
+            )}
+            {enrollmentsError && (
+              <option value="" disabled>تعذّر تحميل مقرّراتك — أعد فتح النافذة للمحاولة.</option>
             )}
             {enrollments.map((e) => (
               <option key={e.offering.id} value={e.offering.id}>

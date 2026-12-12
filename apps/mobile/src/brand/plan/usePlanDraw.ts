@@ -42,35 +42,30 @@ export function usePlanDraw(
   durationMs: number = motion.cinema,
 ): PlanDrawHandle {
   const reduced = useReduceMotion();
-  const controlled = progress != null;
-
-  // Resolve the starting value at FIRST render so static sheets never
-  // flash empty before the effect runs.
-  const [value, setValue] = useState<number>(() =>
-    controlled ? clamp01(progress as number) : autoplay && !reduced ? 0 : 1,
-  );
+  // Controlled and static art resolve on the current render, not one frame
+  // later. If the duration or controlled value is invalid, keep the artwork
+  // fully drawn instead of feeding NaN into the SVG or stranding its strokes.
+  const supplied = progress != null;
+  const canAnimate = !supplied && autoplay && !reduced && Number.isFinite(durationMs) && durationMs > 0;
+  const [animatedValue, setAnimatedValue] = useState(0);
+  const value = supplied
+    ? Number.isFinite(progress) ? clamp01(progress) : 1
+    : canAnimate ? animatedValue : 1;
 
   useEffect(() => {
-    if (controlled) {
-      setValue(clamp01(progress as number));
-      return;
-    }
-    if (!autoplay || reduced) {
-      setValue(1);
-      return;
-    }
+    if (!canAnimate) return;
+
     let raf = 0;
-    let start = 0;
-    setValue(0);
+    let start: number | undefined;
     const tick = (now: number) => {
-      if (!start) start = now;
+      start ??= now;
       const lin = clamp01((now - start) / durationMs);
-      setValue(dsBezier(lin));
+      setAnimatedValue(dsBezier(lin));
       if (lin < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [controlled, progress, autoplay, reduced, durationMs]);
+  }, [canAnimate, durationMs]);
 
   /** Clamped sub-range of the eased progress — RN interpolate([a,b]→[0,1]) semantics. */
   const seg = (a: number, b: number): number => {

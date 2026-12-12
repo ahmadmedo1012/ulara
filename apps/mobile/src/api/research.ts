@@ -1,6 +1,6 @@
 /** Research papers: submission, scan, review, publishing, annotations. */
-import { get, post, del } from "./client";
-import type { Paginated, ResearchPaper, PaperAnnotation } from "./types";
+import { get, getPaged, post, del } from "./client";
+import type { ResearchPaper, PaperAnnotation } from "./types";
 
 export const researchApi = {
   mine: () => get<ResearchPaper[]>("/me/research"),
@@ -16,5 +16,5 @@ export const researchApi = {
   addAnnotation: (paperId: string, payload: { page: number; comment: string; color?: string }) =>
     post<PaperAnnotation>(`/research/${paperId}/annotations`, payload),
   deleteAnnotation: (annotationId: string) => del<void>(`/research/annotations/${annotationId}`),
-  papersAdmin: (page = 1, limit = 20, q?: string) => get<Paginated<ResearchPaper>>("/admin/papers", { page, limit, q }),
+  papersAdmin: (page = 1, limit = 20, q?: string) => getPaged<ResearchPaper>("/admin/papers", { page, limit, q }),
 };

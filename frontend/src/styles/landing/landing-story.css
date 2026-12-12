@@ -52,7 +52,7 @@
   position: absolute;
   inset-block-start: 12px;
   inset-inline-start: 14px;
-  z-index: 1;
+  z-index: var(--r4-z-skin);
   padding: 2px var(--w-s2);
   border-radius: var(--w-r-pill);
   background: var(--w2-ground-2, var(--w-amber-soft));
@@ -223,4 +223,10 @@
   .w2-story-mess,
   .w2-story-clutter-cap { opacity: 0; }
   .w2-story-skin { opacity: 1; transform: none; }
+  /* r416 — reduced motion takes the plain flow: the 230vh track and its
+     sticky stage are scroll-linked movement, so they resolve to one
+     static band on every width (measured: position stayed «sticky» at
+     1440 under reduce, against the r305 contract). */
+  .w2-story-track { min-block-size: auto; }
+  .w2-story-pin { position: static; min-block-size: 0; }
 }

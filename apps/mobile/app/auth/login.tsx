@@ -1,30 +1,18 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { z } from "zod";
 import { useSession, ROLE_HOME } from "@/auth/session";
 import { sp, touchFloor } from "@/design/tokens";
 import { AppStatusBar } from "@/design/statusbar";
-import { usePalette } from "@/design/theme";
 import { FormScreen, useFormValidation } from "@/components/ui/form";
-import { T, MonoLabel } from "@/components/ui/text";
+import { T } from "@/components/ui/text";
 import { Field, SecretField } from "@/components/ui/fields";
-import { Hairline, Card } from "@/components/ui/surfaces";
 import { Logo } from "@/brand";
 import { resolveEntryDestination } from "@/components/ui/boot";
 import { humanizeError } from "@/lib/errors";
 import { haptics } from "@/haptics";
 import { pressFeedback } from "@/motion";
-
-const DEMO_ACCOUNTS = [
-  { email: "student@test.ly", label: "طالب" },
-  { email: "teacher@test.ly", label: "أستاذ" },
-  { email: "registrar@test.ly", label: "مسجل عام" },
-  { email: "quality@test.ly", label: "جودة" },
-  { email: "owner@test.ly", label: "مالك" },
-];
-const DEMO_PASSWORD = "12345678";
-const SHOW_DEMO = __DEV__ || process.env.EXPO_PUBLIC_SHOW_TEST_ACCOUNTS === "1";
 
 const schema = z.object({
   identifier: z.string().trim().min(1, { message: "أدخل البريد الإلكتروني أو رقم التسجيل." }),
@@ -45,7 +33,6 @@ const schema = z.object({
  * the email field.
  */
 export default function SignIn() {
-  const p = usePalette();
   const params = useLocalSearchParams<{ continue?: string }>();
   const login = useSession((s) => s.login);
   const [busy, setBusy] = useState(false);
@@ -147,40 +134,6 @@ export default function SignIn() {
           />
         </View>
 
-        {SHOW_DEMO ? (
-          <Card style={{ gap: sp[8] }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
-              <MonoLabel>[DEMO]</MonoLabel>
-              <T variant="sm" color="muted">حسابات العرض — كلمة المرور: {DEMO_PASSWORD}</T>
-            </View>
-            <Hairline />
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: sp[6] }}>
-              {DEMO_ACCOUNTS.map((a) => (
-                <Pressable
-                  key={a.email}
-                  accessibilityRole="button"
-                  accessibilityLabel={`حساب عرض: ${a.label}`}
-                  onPress={() => {
-                    form.setValue("identifier", a.email);
-                    form.setValue("password", DEMO_PASSWORD);
-                  }}
-                  style={({ pressed }) => [{
-                    borderWidth: StyleSheet.hairlineWidth,
-                    borderColor: p.rule,
-                    paddingHorizontal: sp[10],
-                    paddingVertical: 6,
-                    backgroundColor: p.surfaceHover,
-                  }, pressed && { opacity: pressFeedback.linkOpacity }]}
-                >
-                  <T variant="sm" weight="medium">
-                    {a.label} — {a.email}
-                  </T>
-                </Pressable>
-              ))}
-            </View>
-            <T variant="xs" color="faint">تظهر هذه اللوحة في بنيات التطوير والمعاينة فقط.</T>
-          </Card>
-        ) : null}
       </FormScreen>
     </>
   );

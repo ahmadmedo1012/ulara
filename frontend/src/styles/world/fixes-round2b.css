@@ -65,10 +65,6 @@ a.w369-btn.w369-btn-ghost,
 button.w369-btn.w369-btn-ghost {
   color: var(--w-ink) !important;
 }
-:root[data-theme='dark'] a.w369-btn.w369-btn-ghost,
-:root[data-theme='dark'] button.w369-btn.w369-btn-ghost {
-  color: var(--w-paper) !important;
-}
 
 /* the 7px «التطبيق» dark near-miss (ink on surface-2 1.11 — a
    tiny bottom-nav context label) */

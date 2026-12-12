@@ -102,7 +102,23 @@
 .has-shell .sidebar .sidebar-role-code {
   color: color-mix(in srgb, var(--w-paper) 72%, var(--w-ink));
 }
+/* The Settings and navigation pickers expose three explicit segments. */
+.has-shell .theme-toggle {
+  inline-size: max-content;
+  block-size: auto;
+  flex: none;
+  padding: var(--w-s1);
+  background: var(--w-paper-2);
+}
+.has-shell .theme-toggle::after { content: none; }
+.has-shell .theme-toggle-option {
+  min-inline-size: var(--w-touch);
+  min-block-size: var(--w-touch);
+}
+.has-shell .set-row:has(> .theme-toggle) { flex-wrap: wrap; }
+.has-shell .set-row:has(> .theme-toggle) > .set-row-main { flex-basis: 14ch; }
 .has-shell .sidebar .theme-toggle {
+  background: var(--w-ink);
   border-color: color-mix(in srgb, var(--w-paper) 22%, transparent);
 }
 .has-shell .sidebar .theme-toggle-option {
@@ -168,7 +184,7 @@
   gap: var(--w-s1);
   letter-spacing: 0;
   font-size: var(--w-fs-caption);
-  color: color-mix(in srgb, var(--w-paper) 66%, var(--w-ink));
+  color: color-mix(in srgb, var(--w-paper) 82%, var(--w-ink));
 }
 /* the section's hairline runs from the label to the panel edge */
 .has-shell .nav-section-label::after {
@@ -284,12 +300,6 @@
 .has-shell .nav-item[aria-current='page'] {
   background: transparent;
   background-image: none;
-  /* R412 (iOS drawer contrast): the active row rides the travelling
-     amber .sb-pill (opacity 1) as its painted ground — NOT the ink
-     drawer sheet. --w-amber-text is the amber-on-PAPER seat and read
-     2.5:1 (light) / 1.95:1 (dark) on the amber pill. The amber-safe
-     ink seat --w-ink-on-amber (#1E1A3C, theme-stable per r401) reads
-     ~7.3:1 on the amber ground in BOTH themes (r319 B1). */
   color: var(--w-ink-on-amber);
   font-weight: 700;
 }
@@ -306,14 +316,9 @@
   background-image: none;
   transform: translateY(var(--w-press-travel, 1px));
 }
-@media (hover: hover) and (pointer: fine) {
-  .has-shell .nav-item.on,
-  .has-shell .nav-item.on:hover {
-    background: transparent;
-    background-image: none;
-    color: var(--w-amber-text);
-  }
-}
+/* The legacy fill sat in front of the travelling key and hid its contrast.
+   The pill is the only painted ground of the selected row. */
+.has-shell .nav-item .nav-fill { display: none; }
 
 /* ── §5 · RAIL (collapsed) — the key becomes an edge slab ─────── */
 html[data-sidebar-collapsed] .has-shell .sb-pill {
@@ -351,7 +356,10 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   display: flex;
   align-items: center;
   gap: 4px;
+  /* Let the optional scope chip give up space before the trail. */
+  flex-shrink: 0;
   min-inline-size: 0;
+  max-inline-size: 100%;
   flex-wrap: nowrap;
 }
 .r404-crumb-home {
@@ -387,7 +395,10 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   color: var(--w-ink-2);
   border-inline-end: 0;
   padding-inline-end: 0;
+  flex: 1 1 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .r404-crumb-page {
   font-size: var(--w-fs-body);
@@ -524,6 +535,16 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   }
 }
 
+/* r416 — the route-in slide must not widen the shell's scroll area on
+   the phone band. Measured at 320: /training and /community reported
+   .content scrollWidth 308 vs clientWidth 304 while the 14px entrance
+   travel ran (it settles to 0 afterwards), i.e. a momentary horizontal
+   scroll seat no user asked for. Clipping the travel keeps the motion
+   and removes the seat. Phone band only: desktop gutters absorb it. */
+@media (max-width: 767px) {
+  .page-transition { overflow-x: clip; }
+}
+
 /* ── §10 · SKELETONS — shaped like the page, shimmering on the clock ─ */
 .has-shell .skeleton {
   border-radius: var(--w-r-sm);
@@ -611,18 +632,8 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   .has-shell .r404-dock-pill {
     background: color-mix(in srgb, var(--w-amber) 30%, transparent);
   }
-  /* r411 · DOCK CLEARANCE — the dock is position:fixed (polish.css §v22)
-     but NOTHING reserved its height, so the page's last ~82px scrolled
-     under it: measured live at 390×844 on /student/ai — the composer's
-     send button sat at y=770 while the dock's top edge is y=762 (8px
-     buried, page has no scroll left to reach it). Every page's last
-     row was at risk, not just the AI one. Reserve the dock's height
-     (+ the home-indicator safe area it already pads for) on the shell's
-     own content column — the same page-frame rhythm the drawer's
-     safe-area padding uses. Desktop is untouched (display:none there). */
-  .has-shell > .main {
-    padding-block-end: calc(var(--r404-dock-h, 82px) + env(safe-area-inset-bottom));
-  }
+  /* The scroll viewport reserves the dock in base.css. Do not reserve
+     it again on the parent column or content will clip a dock-height early. */
   /* the fixed-frame page's dock payment lives in ai.css's own ≤760
      block (it loads after this sheet, so a same-specificity override
      here would be dead weight — r411 measured the send button 8px

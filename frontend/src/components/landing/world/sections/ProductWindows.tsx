@@ -9,7 +9,7 @@
  * natively; the window body keeps its own scroll area with
  `overscroll-behavior: contain` so a swipe never hijacks the page.
  */
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { SeamArt } from '../worldArt';
 import { useCountUp } from '../../../../lib/life/useLife';
 import { useLifeGate } from '../life/hooks';
@@ -34,6 +34,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id'];
 
 export default function ProductWindows() {
+  const tabsId = useId();
   const [active, setActive] = useState<TabId>('student');
   const railRef = useRef<HTMLDivElement>(null);
   /* the life gate: demos + count-ups start at 60% visibility, pause
@@ -97,6 +98,8 @@ export default function ProductWindows() {
               key={t.id}
               type="button"
               role="tab"
+              id={`${tabsId}-${t.id}`}
+              aria-controls={`${tabsId}-panel`}
               data-tab={t.id}
               aria-selected={active === t.id ? 'true' : 'false'}
               tabIndex={active === t.id ? 0 : -1}
@@ -107,7 +110,13 @@ export default function ProductWindows() {
             </button>
           ))}
         </div>
-        <div className="w2-window-body" role="tabpanel" aria-live="polite">
+        <div
+          className="w2-window-body"
+          role="tabpanel"
+          id={`${tabsId}-panel`}
+          aria-labelledby={`${tabsId}-${active}`}
+          tabIndex={0}
+        >
           {active === 'student' && <StudentView />}
           {active === 'course' && <CourseView />}
           {active === 'exam' && <ExamView />}

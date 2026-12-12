@@ -119,6 +119,13 @@ export default function JobsPage() {
   // jobs — the «تمّ التقديم» badge starts from server truth.
   const jobs = useMemo(() => data?.data ?? [], [data]);
   const appliedJobIds = new Set(data?.appliedJobIds ?? []);
+  /* r416 (role-workspaces audit): the board's honest size — the KPI
+   * reads the server envelope's meta.total, not the loaded ≤50 slice;
+   * the cap note below discloses the take when rows exist beyond it
+   * (the r184 books contract — a loaded slice never poses as the
+   * whole board). */
+  const total = data?.meta.total ?? jobs.length;
+  const capped = total > jobs.length;
 
   /* Client-side filter over the loaded rows by النوع — the type
      column's own values. No new hooks, no server round-trip. */
@@ -226,13 +233,16 @@ export default function JobsPage() {
       ) : (
         <>
           {/* R359 — the KPI band: every numeral derives from the live
-              payload (the loaded rows · the distinct types actually on
-              the board · the server-truth applications count). */}
+              payload (the board's server-truth total · the distinct
+              types actually on the board · the server-truth
+              applications count). */}
           <KpiBand
             items={[
               {
                 label: 'فرص مفتوحة على اللوحة',
-                value: jobs.length,
+                /* r416: meta.total — the loaded ≤50 slice understated the
+                   board before. */
+                value: total,
               },
               {
                 label: 'أنواع عقود متاحة للتصفية',
@@ -290,6 +300,13 @@ export default function JobsPage() {
             )}
             pad="none"
           >
+            {capped && !isFiltering && (
+              /* r416: the honest cap disclosure — the board holds more
+                 rows than the take; the loaded slice is not the whole. */
+              <p className="r305s-meta-row" role="note">
+                تُعرض أول {formatInt(jobs.length)} فرصة من {formatInt(total)} — توسيع اللوحة قيد التطوير.
+              </p>
+            )}
             {filtered.length === 0 ? (
               /* R359: the empty filter bucket — the hairline
                  placeholder frame (the CoursesPage filter-bucket

@@ -96,10 +96,16 @@
 
 /* r397-B B-5 — /404 rides PublicShell (unlayered r369), so its title
    clamp must be unlayered too (the inner.css precedent: unlayered
-   wins over @layer pages without !important). Tokens only. */
+   wins over @layer pages without !important). Tokens only.
+   r415 (SUBAGENT-A F1): --lh-tight (1.12) is under the Arabic
+   line-height floor (AGENTS §6: max(dsLh, 1.35×fs)) — the title rode
+   1.12 at every viewport (measured 31.4/28 @375, 51.6/46.1 @1440).
+   --lh-normal (1.4) is the nearest token rung at/above the floor; the
+   r397 fold contract re-measured green after the bump (CTA y ≈852 <
+   900 at 1440×900). */
 .p369-t5.p369-t5-err .p369-h1 {
   font-size: var(--fs-app-h1);
-  line-height: var(--lh-tight);
+  line-height: var(--lh-normal);
 }
 /* r397 — same precedent for the sheet family: base.css sets `h1` at
    --fs-d1 UNLAYERED, so the layered .nf-title rule above (inside

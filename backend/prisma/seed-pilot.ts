@@ -25,6 +25,7 @@
  */
 import { AssignmentType, GradeKind, MaterialType, PrismaClient, Role } from '@prisma/client';
 // Same hash/dates helpers seed.ts rides (relative-to-prisma paths).
+import { isProductionRuntime } from '../src/modules/auth/test-accounts.js';
 import { hashPassword } from '../src/lib/password.js';
 import { utcDayStart } from '../src/lib/dates.js';
 
@@ -423,6 +424,7 @@ async function ensureDemoStudent(
 }
 
 export async function seedPilotCohort(prisma: PrismaClient): Promise<{ students: number; lectures: number }> {
+  if (isProductionRuntime()) throw new Error('The pilot demo seed is not allowed in production.');
   const institution = await prisma.institution.findUnique({ where: { slug: 'ulara-demo' } });
   const teacher = await prisma.user.findUnique({ where: { email: 'teacher@test.ly' }, select: { id: true } });
   if (!institution || !teacher) return { students: 0, lectures: 0 };

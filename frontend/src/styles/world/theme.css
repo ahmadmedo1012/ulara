@@ -75,9 +75,14 @@
     *,
     *::before,
     *::after {
-      animation-duration: var(--w-dur-instant) !important;
+      /* r416: the belt is the motion contract's 0.01ms floor (base.css
+         and motion.css say so), NOT the 1ms animation-event floor the
+         --w-dur-* contract uses — 1ms still reads as a live transition
+         to audit tools and to the reduced-motion contract's own probe.
+         0.01ms keeps events firing and is imperceptible. */
+      animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: var(--w-dur-instant) !important;
+      transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
   }

@@ -48,6 +48,7 @@ import {
   PrismaClient,
   Role,
 } from '@prisma/client';
+import { isProductionRuntime } from '../src/modules/auth/test-accounts.js';
 import { hashPassword } from '../src/lib/password.js';
 import { TEST_PASSWORD } from '../src/modules/auth/test-accounts.data.js';
 
@@ -358,6 +359,7 @@ interface DemoSummary {
 }
 
 export async function seedDemoR330(prisma: PrismaClient): Promise<DemoSummary> {
+  if (isProductionRuntime()) throw new Error('The r330 demo seed is not allowed in production.');
   const summary: DemoSummary = {
     institution: INSTITUTION_SLUG,
     courses: 0,

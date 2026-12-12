@@ -49,13 +49,6 @@ export function StickyToc({ items, label = 'محتويات الصفحة' }: { it
 
   if (items.length < 2) return null;
 
-  const jump = (id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  };
-
   return (
     <nav className="r405-toc" aria-label={label} ref={navRef}>
       <p className="r405-toc-title">{label}</p>
@@ -65,9 +58,12 @@ export function StickyToc({ items, label = 'محتويات الصفحة' }: { it
             <a
               href={`#${it.id}`}
               data-current={current === it.id || undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                jump(it.id);
+              aria-current={current === it.id ? 'location' : undefined}
+              onClick={() => {
+                // Let the fragment update the address and history; make
+                // the destination focusable for keyboard activation.
+                const section = document.getElementById(it.id);
+                if (section && !section.hasAttribute('tabindex')) section.tabIndex = -1;
               }}
             >
               {it.label}

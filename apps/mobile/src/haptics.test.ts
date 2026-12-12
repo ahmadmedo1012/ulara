@@ -304,6 +304,18 @@ describe("haptics — engine failures", () => {
     await flush(); // the swallowed rejection must not surface either
   });
 
+  it("a synchronous engine failure never escapes feedback or clears the cooldown", () => {
+    __hapticsInternals.setPlatform("ios");
+    mockSelection.mockImplementationOnce(() => { throw new Error("native bridge unavailable"); });
+    expect(() => haptics.selection()).not.toThrow();
+    tick(149);
+    haptics.selection();
+    expect(mockSelection).toHaveBeenCalledTimes(1);
+    tick(1);
+    haptics.selection();
+    expect(mockSelection).toHaveBeenCalledTimes(2);
+  });
+
   it("the throttle spends its slot even when the engine fails (no refund)", () => {
     __hapticsInternals.setPlatform("ios");
     mockImpact.mockImplementationOnce(() => Promise.reject(new Error("engine gone")));

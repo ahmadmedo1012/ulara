@@ -6,7 +6,6 @@
 import { useState } from 'react';
 import { Plus, Briefcase } from 'lucide-react';
 import { PageFrame, PageHeader } from '../../components/patterns';
-import { api, unwrap } from '../../lib/api';
 import { toast } from '../../lib/toast';
 import { formatDate, formatPctValue } from '../../utils/numbers';
 
@@ -18,16 +17,25 @@ import { KpiBand } from '../../components/patterns';
 import { useInstitutionScope } from '../../stores/auth.store';
 import { Icon } from '../../components/Icon';
 import {
-  useMyCapabilities, useOrgUnitTree, usePeople, usePlacements, useInstActions } from '../../hooks/institutional/queries';
+  useLearners, useMyCapabilities, useOrgUnitTree, usePeople, usePlacements, useInstActions } from '../../hooks/institutional/queries';
 import * as instApi from '../../lib/institutional/api';
-import { PLACEMENT_STATUS_LABELS } from '../../lib/institutional/labels';
+import { LEARNER_CATEGORY_LABELS, PLACEMENT_STATUS_LABELS } from '../../lib/institutional/labels';
 import type { TrainingPlacement } from '../../lib/institutional/types';
 import { flattenUnits } from '../../lib/institutional/orgUnitOptions';
 
 const PLACE_UNIT: [string, string, string, string] = ['تدريب واحد', 'تدريبان', 'تدريبات', 'تدريب'];
 
-interface LearnerOption { id: string; firstName: string; lastName: string }
-
+/* r416 (role-workspaces audit): the picker's source of truth is the
+ * generalized learner register — the StudentsPage contract (this
+ * file's own header note says the legacy /admin/students surface is
+ * NOT this register). The old loadLearners was dead three ways: the
+ * legacy surface caps limit at 50 so limit=100 was a 400 the catch
+ * swallowed (the REQUIRED picker stayed empty — the form could never
+ * submit); it returned USER ids while placementCreateSchema resolves
+ * a StudentProfile/LearnerProfile id; and it required ADMIN/OWNER, so
+ * a QUALITY member with PROGRAMS_MANAGE was 403'd anyway. The register
+ * query is capability-honest and the submit sends learnerProfileId —
+ * the schema's native path (either/or by .strict() refine). */
 export function InstitutionTrainingPage() {
   const caps = useMyCapabilities();
   const canManage = caps.data?.has('PROGRAMS_MANAGE') ?? false;
@@ -38,6 +46,7 @@ export function InstitutionTrainingPage() {
   const placementsQuery = usePlacements({ status: status || undefined, page, limit: 20 });
   const treeQuery = useOrgUnitTree();
   const peopleQuery = usePeople({ limit: 100, status: 'ACTIVE' });
+  const learnersQuery = useLearners({ page: 1, limit: 100, status: 'ACTIVE' });
   const mutations = useInstActions(['placements'], {
     create: (i: Parameters<typeof instApi.createPlacement>[0]) => instApi.createPlacement(i),
     update: (i: { id: string; input: Parameters<typeof instApi.updatePlacement>[1] }) =>
@@ -47,17 +56,21 @@ export function InstitutionTrainingPage() {
   const [open, setOpen] = useState(false);
   const [evaluateTarget, setEvaluateTarget] = useState<TrainingPlacement | null>(null);
   const [busy, setBusy] = useState(false);
-  const [learners, setLearners] = useState<LearnerOption[]>([]);
 
   const unitOptions = (treeQuery.data ? flattenUnits(treeQuery.data) : [])
     .filter((u) => u.status === 'ACTIVE')
     .map((u) => ({ value: u.id, label: u.nameAr }));
   const supervisorOptions = (peopleQuery.data?.data ?? []).map((p) => ({ value: p.id, label: p.fullNameAr }));
+  const learnerOptions = (learnersQuery.data?.data ?? []).map((l) => ({
+    value: l.id,
+    label: `${l.fullNameAr} — ${LEARNER_CATEGORY_LABELS[l.category]} (${l.learnerNumber})`,
+  }));
 
   const fields: InstField[] = [
     {
-      kind: 'select', name: 'studentProfileId', label: 'الطالب/المتدرب', required: true,
-      options: learners.map((s) => ({ value: s.id, label: `${s.firstName} ${s.lastName}` })),
+      kind: 'select', name: 'learnerProfileId', label: 'الطالب/المتدرب', required: true,
+      options: learnerOptions,
+      hint: 'سجل المتعلمين العام (طلاب ومتدربون) — النشطون فقط، لأنّ إسناد التدريب لمتعلم غير نشط يرفضه الخادم.',
     },
     { kind: 'select', name: 'hostOrgUnitId', label: 'الوحدة المستضيفة (داخليًا)', options: unitOptions },
     { kind: 'text', name: 'externalHost', label: 'الجهة المستضيفة الخارجية', maxLength: 160, hint: 'إن كان التدريب لدى جهة خارج المؤسسة.' },
@@ -72,20 +85,11 @@ export function InstitutionTrainingPage() {
     { kind: 'select', name: 'status', label: 'الحالة', options: Object.entries(PLACEMENT_STATUS_LABELS).map(([value, label]) => ({ value, label })) },
   ];
 
-  const loadLearners = async () => {
-    try {
-      const rows = await unwrap<LearnerOption[]>(api.get('/admin/students', { params: { limit: 100 } }));
-      setLearners(rows);
-    } catch {
-      setLearners([]);
-    }
-  };
-
   const submit = async (values: InstFormValues): Promise<string | void> => {
     setBusy(true);
     try {
       await mutations.create({
-        studentProfileId: values.studentProfileId as string,
+        learnerProfileId: values.learnerProfileId as string,
         hostOrgUnitId: values.hostOrgUnitId as string | undefined,
         externalHost: values.externalHost as string | undefined,
         supervisorPersonId: values.supervisorPersonId as string | undefined,
@@ -149,7 +153,7 @@ export function InstitutionTrainingPage() {
         eyebrow="مساحة العمل المؤسسية"
         description="تدريبات العمل الميدانية والورشية لدى وحدات المؤسسة أو جهات خارجية. بالإشراف والتقييم وتوثيق الكفاءات."
         meta={canManage ? (
-          <button type="button" className="btn primary sm" onClick={() => { void loadLearners(); setOpen(true); }}>
+          <button type="button" className="btn primary sm" onClick={() => setOpen(true)}>
             <Icon icon={Plus} size={16} /> تدريب جديد
           </button>
         ) : null}

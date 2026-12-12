@@ -1,6 +1,6 @@
 import { useMemo, useState, useRef } from 'react';
 import { Menu, MessageSquarePlus, LogOut, User as UserIcon, Sun, Moon, Search, Building2, Sparkles, Home, ChevronLeft, Rows3, AlignJustify } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../Icon';
 import { UserAvatar } from '../primitives';
 import { GlobalSearch } from './GlobalSearch';
@@ -13,7 +13,7 @@ import { useLogout, useMe, useSelectInstitution } from '../../hooks/useAuth';
 import { useMyProfile, apiErrorMessage } from '../../hooks/useResources';
 import { useStudentDashboard } from '../../hooks/resources/student';
 import { countAr } from '../../lib/format';
-import { NAV_BY_ROLE, ROLE_LABELS, ROLE_HOME, displayRoleLabel } from '../../lib/nav';
+import { NAV_BY_ROLE, ROLE_LABELS, displayRoleLabel } from '../../lib/nav';
 import { setThemeWithReveal } from './themeReveal';
 import { initDensity, toggleDensity, type Density } from '../../lib/r404Density';
 // R320 §B: role display names come from the one source of truth
@@ -25,7 +25,6 @@ import { toast } from '../../lib/toast';
 import { openFeedback } from '../feedback/feedbackSeat';
 
 interface TopbarProps {
-  scrolled?: boolean;
   /** Opens the ⌘K command palette — the mobile-band search surface
    *  (4-A2 P1-3): the search pill is display:none ≤1200px, so the
    *  topbar's search icon button and the "/" chord both route here. */
@@ -239,22 +238,23 @@ function InstitutionChip() {
   );
 }
 
-export function Topbar({ scrolled = false, onOpenCommandPalette, title }: TopbarProps) {
+export function Topbar({ onOpenCommandPalette, title }: TopbarProps) {
   const toggle = useUiStore((s) => s.toggleSidebar);
   // 15-g P2-7: the burger must REFLECT the drawer state — an
   // always-«فتح» label hid the open/closed state from screen readers.
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
   const user = useAuthStore((s) => s.user);
   const role = user?.role;
+  /* r415: the dead `scrolled` prop is retired. The shell DOM-toggles
+   * the .scrolled class on this header from its own scroll listener
+   * (AppShell owns the cadence); the prop's only render site passed
+   * nothing, and any future caller passing it would have React
+   * re-write className and silently erase the manual class. */
   const themeMode = useThemeStore((s) => s.mode);
-  const setThemeMode = useThemeStore((s) => s.setMode);
   const resolved = resolveTheme(themeMode);
   const location = useLocation();
   const navigate = useNavigate();
   const logoutM = useLogout();
-  // r404 W1: setThemeMode stays read for the store contract; the
-  // actual flips ride setThemeWithReveal (circular VT reveal).
-  void setThemeMode;
   // R305-A4: the sidebar-section context for the title block (null on
   // any path that is not exactly one of this role's nav destinations).
   const navGroupKicker = useNavGroupKicker(role, location.pathname);
@@ -309,7 +309,7 @@ export function Topbar({ scrolled = false, onOpenCommandPalette, title }: Topbar
     it out would break the sticky scoping), which strips the implicit
     banner landmark from every authenticated page. The explicit role
     restores the landmark for SR users without touching layout. */
-    <header role="banner" className={`topbar${scrolled ? ' scrolled' : ''}`}>
+    <header role="banner" className="topbar">
       <button
         type="button"
         className="topbar-mobile-toggle"
@@ -341,14 +341,14 @@ export function Topbar({ scrolled = false, onOpenCommandPalette, title }: Topbar
             the quiet location line, not a second title. */}
         <nav className="r404-crumb" aria-label="مسار الصفحة">
           {role && (
-            <Link
-              to={ROLE_HOME[role]}
-              className="r404-crumb-home"
-              aria-label="البداية"
-              title="العودة إلى البداية"
-            >
+            /* r416: decorative trail-head glyph, NOT a control — the
+               r351 topbar budget (≤4 visible controls @1440: search ·
+               xp · bell · user) counts anchors, and the home door
+               stays the sidebar wordmark. The r404 anchor here pushed
+               the measured count to 7 with the density/theme seats. */
+            <span className="r404-crumb-home" aria-hidden="true">
               <Icon icon={Home} size={14} />
-            </Link>
+            </span>
           )}
           {navGroupKicker && (
             <>
@@ -390,29 +390,10 @@ export function Topbar({ scrolled = false, onOpenCommandPalette, title }: Topbar
       <GlobalSearch onOpenCommandPalette={onOpenCommandPalette} />
 
       <div className="topbar-actions">
-        {/* r404 W1: the shell's own quick seats — density + theme.
-            Hidden ≤640px (the user menu keeps both there); the theme
-            flip rides the circular View-Transition reveal from the
-            pressed control. */}
-        <button
-          type="button"
-          className="r404-topbtn"
-          onClick={() => setDensity(toggleDensity())}
-          aria-pressed={density === 'compact'}
-          aria-label={density === 'compact' ? 'تبديل إلى كثافة مريحة' : 'تبديل إلى كثافة مضغوطة'}
-          title={density === 'compact' ? 'الكثافة مضغوطة. اضغط للراحة' : 'الكثافة مريحة. اضغط للضغط'}
-        >
-          <DensityGlyph compact={density === 'compact'} />
-        </button>
-        <button
-          type="button"
-          className="r404-topbtn"
-          onClick={(e) => setThemeWithReveal(resolved === 'dark' ? 'light' : 'dark', e.currentTarget)}
-          aria-label={resolved === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'}
-          title={resolved === 'dark' ? 'المظهر داكن. اضغط للفاتح' : 'المظهر فاتح. اضغط للداكن'}
-        >
-          <Icon icon={resolved === 'dark' ? Sun : Moon} size={18} />
-        </button>
+        {/* r416: the r404 density/theme quick seats RETIRE from the
+            actions cluster (measured 7 visible controls @1440 vs the
+            r351 ≤4 budget). Both flips live in the user menu below —
+            theme already did; density joins it there. */}
         {/* Mobile-band search entry point (4-A2 P1-3): the pill is
             display:none ≤1200px (r351 A2: the band moved from 920px —
             the pill + six controls did not fit 1024 tablets), so the
@@ -525,6 +506,12 @@ export function Topbar({ scrolled = false, onOpenCommandPalette, title }: Topbar
               <DropdownItem onSelect={() => { setMenuOpen(false); setThemeWithReveal(resolved === 'dark' ? 'light' : 'dark', userMenuTriggerRef.current); }}>
                 <Icon icon={resolved === 'dark' ? Sun : Moon} size={16} />
                 {resolved === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
+              </DropdownItem>
+              {/* r416: density moved here from the retired r404 quick
+                  seat (see the actions cluster note). */}
+              <DropdownItem onSelect={() => { setMenuOpen(false); setDensity(toggleDensity()); }}>
+                <DensityGlyph compact={density === 'compact'} />
+                {density === 'compact' ? 'تبديل إلى كثافة مريحة' : 'تبديل إلى كثافة مضغوطة'}
               </DropdownItem>
               {/* r351 A2 (Q1f): the feedback seat — the floating FAB is
                   retired; the sheet opens from here and from the ⌘K

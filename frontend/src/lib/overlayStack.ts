@@ -78,7 +78,12 @@
  * marker entries.
  */
 
-export interface OverlayStackEntry {
+/* r415: both types are module-private now — nothing outside this
+ * file imports them (the one historical consumer, GlobalSearch, read
+ * the registry through a structural type), so exporting them kept two
+ * entries on knip's unusedExportedTypes ledger while the only real
+ * import was the frozen `overlayStack` value itself. */
+interface OverlayStackEntry {
   /** Unique per-overlay-instance id (a React useId string). */
   id: string;
   /**
@@ -92,7 +97,7 @@ export interface OverlayStackEntry {
   kind: string;
 }
 
-export interface OverlayStackApi {
+interface OverlayStackApi {
   /** Pushes the overlay on top. Re-registering a known id moves it to
    *  the top instead of duplicating it (idempotent under StrictMode's
    *  double-invoked effects). */
@@ -133,6 +138,10 @@ const HISTORY_PARTICIPATING_KINDS: ReadonlySet<string> = new Set([
   'command-palette',
   'lightbox',
   'sidebar-drawer',
+  /* F-1 (ux-a11y 2026-12-11): the print-doc preview host is a blocking
+   * aria-modal dialog (PrintDocHost) and rides the shared focus trap —
+   * it owns a history entry like its modal/sheet siblings. */
+  'print-doc',
 ]);
 
 /** True while the browser is usable (SSR + old-jsdom degrade to the

@@ -34,7 +34,8 @@
        content share one alignment axis. */
     padding-inline: var(--sp-5);
     position: relative;
-    z-index: 1;
+    --cal-mode-z: 1;
+    z-index: var(--cal-mode-z);
   }
   .cal-mode-tabs {
     /* the shared tabs grammar, one step quieter on this page: the

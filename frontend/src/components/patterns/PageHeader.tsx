@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Icon } from '../Icon';
+import { PageGlyph } from '../primitives/PageGlyph';
 
 /**
  * PageHeader (patterns) — ترويسة الصفحة الكاملة (عقد Agent S — r210).
@@ -94,11 +95,11 @@ export function PageHeader({
         </nav>
       )}
       <div className="pf-page-header-main">
-        {icon !== undefined && (
-          <span className="page-glyph icon-container icon-container--lg icon-chip icon-duo" aria-hidden="true">
-            <Icon icon={icon} size={24} />
-          </span>
-        )}
+        {/* r415: the r389 PageGlyph primitive — this markup was its
+         * verbatim source but never consumed it (the twin inline in
+         * primitives/PageHeader stayed too; that file is frozen 4E
+         * and keeps its copy). */}
+        {icon !== undefined && <PageGlyph icon={icon} />}
         <div className="pf-page-header-text">
           {eyebrow !== undefined && (
             <p className="pf-eyebrow">

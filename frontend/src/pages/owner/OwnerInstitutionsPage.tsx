@@ -278,6 +278,8 @@ function ProvisionAdminModal({
   // toggle grammar — aria-pressed + the Eye/EyeOff pair, generic
   // .icon-btn chrome so no auth-scoped CSS leaks into the owner sheet).
   const [showPassword, setShowPassword] = useState(false);
+  const existingAccount = draft.mode === 'existing';
+  const dialogTitle = existingAccount ? 'عضوية المسجل العام' : 'تعيين مسجل عام للمؤسسة';
 
   const emailProblem =
     draft.email.length > 0 && !/.+@.+\..+/.test(draft.email.trim())
@@ -322,13 +324,11 @@ function ProvisionAdminModal({
   };
 
   return (
-    <Modal open={open} onClose={close} ariaLabel="تعيين مسجل عام للمؤسسة">
+    <Modal open={open} onClose={close} ariaLabel={dialogTitle}>
       <div className="modal-header">
         {/* r183-B5 (A9 P3): h3 — the owner modals' heading grammar (the
             four detail-page modals all use h3.modal-title). */}
-        {/* R320 §B: the provisioned account is Role.ADMIN — the
-            institution's «مسجل عام» (registrar general). */}
-        <h3 className="modal-title">تعيين مسجل عام للمؤسسة</h3>
+        <h3 className="modal-title">{dialogTitle}</h3>
       </div>
       <form
         onSubmit={(e) => {
@@ -340,7 +340,9 @@ function ProvisionAdminModal({
         <div className="modal-body">
           {institution && (
             <p className="owner-confirm-message" style={{ marginBlockEnd: 'var(--sp-4)' }}>
-              {institution.name} — يُمنح الدور داخل هذه المؤسسة فقط.
+              {institution.name}{existingAccount
+                ? ' — حفظ العضوية لا يغيّر دور الحساب على المنصّة ولا يضمن الوصول إلى أدوات المسجل.'
+                : ' — يُمنح الدور داخل هذه المؤسسة فقط.'}
             </p>
           )}
 
@@ -407,14 +409,16 @@ function ProvisionAdminModal({
           </button>
           <button type="submit" className="btn primary" disabled={!canSubmit} aria-busy={isPending}>
             <Icon icon={UserPlus} size={16} />
-            {isPending ? 'جارٍ التعيين…' : 'تعيين عضو إدارة المؤسسة'}
+            {isPending
+              ? (existingAccount ? 'جارٍ حفظ العضوية…' : 'جارٍ التعيين…')
+              : (existingAccount ? 'حفظ العضوية' : 'تعيين عضو إدارة المؤسسة')}
           </button>
         </div>
         {error != null && (
           <AlertRow
             color="red"
             icon={AlertTriangle}
-            title="تعذّر تعيين عضو إدارة المؤسسة"
+            title={existingAccount ? 'تعذّر حفظ العضوية' : 'تعذّر تعيين عضو إدارة المؤسسة'}
             description={apiErrorMessage(error, 'لم يستجب الخادم للطلب. إعادة المحاولة.')}
           />
         )}
@@ -514,10 +518,16 @@ export function OwnerInstitutionsPage() {
     if (!target) return false;
     try {
       const { user } = await provisionM.mutateAsync({ institutionId: target.id, body });
-      toast.success(
-        `تمّ تعيين ${user.firstName} ${user.lastName} مسجلاً عاماً لـ«${target.name}».`,
-        { title: 'تمّ التعيين' },
-      );
+      if (body.mode === 'existing') {
+        toast.success(`«${user.firstName} ${user.lastName}» في «${target.name}».`, {
+          title: 'تم حفظ عضوية المسجل العام',
+        });
+      } else {
+        toast.success(
+          `تمّ تعيين ${user.firstName} ${user.lastName} مسجلاً عاماً لـ«${target.name}».`,
+          { title: 'تمّ التعيين' },
+        );
+      }
       setProvisionTarget(null);
       return true;
     } catch {

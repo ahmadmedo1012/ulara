@@ -201,11 +201,36 @@ export async function expectImagesAudited(page: Page): Promise<void> {
  * state-focus-ring tokens. Keyboard focus must produce a VISIBLE
  * outline (style solid, width > 0). Returns the computed triple.
  */
-export async function readFocusRing(page: Page, selector: string): Promise<{ style: string; width: string; color: string }> {
+export async function readFocusRing(
+  page: Page,
+  selector: string,
+): Promise<{ style: string; width: string; color: string; boxShadow: string; focusVisible: boolean }> {
   return page.evaluate((sel) => {
     const el = document.querySelector<HTMLElement>(sel);
     if (!el) throw new Error(`focus-ring probe: no element for ${sel}`);
     const cs = window.getComputedStyle(el);
-    return { style: cs.outlineStyle, width: cs.outlineWidth, color: cs.outlineColor };
+    return {
+      style: cs.outlineStyle,
+      width: cs.outlineWidth,
+      color: cs.outlineColor,
+      /* r416 — the world ring (world/theme.css) paints as a box-shadow
+         of two 0-offset layers: 3px paper gap + 5px royal ring. Probed
+         here because the auth page's unlayered component shadows
+         replace outline-based rings in the live look. */
+      boxShadow: cs.boxShadow,
+      focusVisible: el.matches(':focus-visible'),
+    };
   }, selector);
+}
+
+/** The ring is painted if either ring register shows on the element. */
+export function ringPainted(ring: {
+  style: string;
+  width: string;
+  boxShadow: string;
+}): boolean {
+  const outline =
+    ring.style === 'solid' && Number.parseFloat(ring.width) > 0;
+  const world = /0px 0px 0px 3px/.test(ring.boxShadow) && /0px 0px 0px 5px/.test(ring.boxShadow);
+  return outline || world;
 }

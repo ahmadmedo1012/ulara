@@ -107,6 +107,9 @@ export function createAsyncStoragePersister(
       }
       if (!timer) {
         timer = setTimeout(() => void writeNow(), throttleTime - since);
+        // Same rule as client.ts's retry ladder: a throttle timer must
+        // never hold a Node/jest process open.
+        (timer as unknown as { unref?: () => void }).unref?.();
       }
     },
     async restoreClient(): Promise<PersistedClient | undefined> {

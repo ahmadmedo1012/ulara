@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -79,7 +79,17 @@ const GENERIC_LOGIN_ERROR =
  *  any error is shown (the owner's rule: waking is not a user problem). */
 function isWakingError(error: unknown): boolean {
   const ax = error as ApiError<LoginErrorBody> | null;
-  if (!ax?.response) return true; // network silence — cold boot / wake
+  if (!ax?.response) {
+    /* r415: network silence is ONLY a cold boot when the client itself
+     * is online — an offline visitor was auto-retried twice and then
+     * shown «الخادم يستيقظ من السبات», blaming a sleeping server for
+     * the visitor's own dead connection. Offline falls through to the
+     * honest generic error, which already names the network
+     * («تأكَّد من اتصالك بالشبكة»). navigator.onLine is best-effort;
+     * a false "online" degrades to the old waking path. */
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+    return true; // network silence while online — cold boot / wake
+  }
   const status = ax.response.status;
   return (status ?? 0) >= 500 || ax.response.data?.error?.code === 'DB_UNAVAILABLE';
 }
@@ -179,6 +189,35 @@ export default function AuthPage() {
   const [demoHintOpen, setDemoHintOpen] = useState(
     SHOW_TEST_ACCOUNTS && demoOpenByDefault(),
   );
+  /* F-2 (ux-a11y 2026-12-11): the demo panel had no keyboard dismissal
+   * and no landmark semantics — the only close affordances were the
+   * small X and the reopen chip. Esc inside the panel (or the close
+   * button) collapses it and returns focus to the reopen chip; the
+   * pending-focus effect below runs AFTER the chip re-mounts (the
+   * state flip unmounts the panel and mounts the chip in the same
+   * commit). role="region" + aria-label make the block a named,
+   * navigable landmark for SR users. No visual change. */
+  const demoReopenRef = useRef<HTMLButtonElement | null>(null);
+  const demoFocusChipRef = useRef(false);
+  useEffect(() => {
+    if (demoHintOpen || !demoFocusChipRef.current) return;
+    demoFocusChipRef.current = false;
+    demoReopenRef.current?.focus();
+  }, [demoHintOpen]);
+  const closeDemoHint = () => {
+    demoFocusChipRef.current = true;
+    setDemoHintOpen(false);
+  };
+  useEffect(() => {
+    if (!demoHintOpen) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      closeDemoHint();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [demoHintOpen]);
   // R320 §C — which test account's credentials currently fill the form
   // (that row's button flips from «تعبئة» to «دخول» — the second tap
   // submits). Null = nothing filled yet.
@@ -611,6 +650,7 @@ export default function AuthPage() {
 
             {SHOW_TEST_ACCOUNTS && !demoHintOpen && (
               <button
+                ref={demoReopenRef}
                 type="button"
                 className="auth-demo-hint-reopen"
                 onClick={() => setDemoHintOpen(true)}
@@ -621,14 +661,14 @@ export default function AuthPage() {
             )}
 
             {SHOW_TEST_ACCOUNTS && demoHintOpen && (
-              <div className="auth-demo-hint">
+              <div className="auth-demo-hint" role="region" aria-label="حسابات تجريبية للتجربة السريعة">
                 <div className="auth-demo-hint-head">
                   <Icon icon={FlaskConical} size={16} />
                   <span>حسابات تجريبية للتجربة السريعة</span>
                   <button
                     type="button"
                     className="auth-demo-hint-close"
-                    onClick={() => setDemoHintOpen(false)}
+                    onClick={closeDemoHint}
                     aria-label="إخفاء لوحة الحسابات التجريبية"
                   >
                     <Icon icon={X} size={16} />

@@ -358,6 +358,7 @@
 @keyframes w369-menu-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) {
   .w369-mobile-menu[data-state] { animation: none; }
+  .w369-mobile-menu[data-state='closing'] { visibility: hidden; }
 }
 
 /* the scroll lock puts overflow:hidden on html AND body; on the landing that

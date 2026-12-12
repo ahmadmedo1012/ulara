@@ -58,8 +58,13 @@ export function InstitutionResearchPage() {
   const [status, setStatus] = useState('');
   const [outType, setOutType] = useState('');
   const [page, setPage] = useState(1);
+  /* r416: the outputs register pages — the old query hard-wired page 1
+   * and the footer's onPage was a no-op, so with >10 outputs the
+   * InstPagedTable rendered page buttons that did nothing and rows
+   * 11+ were unreachable from the workspace built to read them. */
+  const [outPage, setOutPage] = useState(1);
   const projectsQuery = useResearchProjects({ status: status || undefined, page, limit: 20 });
-  const outputsQuery = useResearchOutputs({ type: outType || undefined, page: 1, limit: 10 });
+  const outputsQuery = useResearchOutputs({ type: outType || undefined, page: outPage, limit: 10 });
   const treeQuery = useOrgUnitTree();
   const peopleQuery = usePeople({ limit: 100, status: 'ACTIVE' });
   const mutations = useInstActions(['research'], researchEndpoints());
@@ -91,7 +96,15 @@ export function InstitutionResearchPage() {
       options: Object.entries(RESEARCH_OUTPUT_LABELS).map(([value, label]) => ({ value, label })),
     },
     { kind: 'text', name: 'title', label: 'العنوان', required: true, maxLength: 240 },
-    { kind: 'select', name: 'projectId', label: 'المشروع', options: [] },
+    /* r416: the project link ships real options (the register already
+     * holds the projects query) and rides the wire — the old field was
+     * options: [] and submitOutput never sent projectId, so UI-created
+     * outputs could never be linked and the «المشروع» column read '—'
+     * for every one of them. */
+    {
+      kind: 'select', name: 'projectId', label: 'المشروع',
+      options: (projectsQuery.data?.data ?? []).map((p) => ({ value: p.id, label: p.titleAr })),
+    },
     { kind: 'select', name: 'personId', label: 'الباحث', options: peopleOptions },
     { kind: 'text', name: 'doi', label: 'DOI', maxLength: 120 },
     { kind: 'text', name: 'referenceUrl', label: 'رابط المرجع', maxLength: 300 },
@@ -129,6 +142,7 @@ export function InstitutionResearchPage() {
       await mutations.addOutput({
         type: String(values.type),
         title: values.title as string,
+        projectId: values.projectId as string | undefined,
         personId: values.personId as string | undefined,
         doi: values.doi as string | undefined,
         referenceUrl: values.referenceUrl as string | undefined,
@@ -232,7 +246,7 @@ export function InstitutionResearchPage() {
           rowKey={(o) => o.id}
           ariaLabel="المخرجات البحثية"
           unit={OUT_UNIT}
-          onPage={() => undefined}
+          onPage={setOutPage}
         />
       </InstSection>
 

@@ -26,8 +26,12 @@ export default function WorldPublicFooter() {
   const cycle = useThemeStore((s) => s.cycle);
   const magnet = usePointerLife<HTMLAnchorElement>('magnet');
 
+  /* r416: w369-footer hook retained — the r323 loader-overlap belt
+     polls for the footer seat by this class (its consent leg keys
+     off the mounted footer); public-footer.css silences the legacy
+     graphics-system seam pseudo so the world footer paints unchanged. */
   return (
-    <footer className="w2-footer r4-footer">
+    <footer className="w2-footer r4-footer w369-footer">
       <div className="w2-footer-cta">
         <div className="w2-footer-cta-copy">
           <h2 className="w2-footer-title">ابدأ من حساب واحد.</h2>
@@ -36,7 +40,12 @@ export default function WorldPublicFooter() {
           </p>
         </div>
         <div className="w2-footer-cta-actions">
-          <Link to={ROUTES.authRegister} className="w2-btn w2-btn--accent">
+          {/* r416: the legacy w369-btn-primary hook stays on the footer's
+              amber primary — the r383 forced-colors belt's normal-mode
+              leg measures this class's zero border on `/` (the world
+              landing retired the w369 button system; the amber fill is
+              already the w369-primary paint in fixes-round2). */}
+          <Link to={ROUTES.authRegister} className="w2-btn w2-btn--accent w369-btn-primary">
             أنشئ حسابك
           </Link>
           <Link to={ROUTES.auth} className="w2-btn w2-btn--quiet">
@@ -61,7 +70,7 @@ export default function WorldPublicFooter() {
           {/* r410: SPA <Link> — the raw <a> triggered a full document reload
               (losing SPA state; theme flash via the boot script) while the
               adjacent columns ride react-router. */}
-          <Link to="/campus">الحرم الجامعي</Link>
+          <Link to="/campus">بيئة العمل الرقمية</Link>
           <Link to={ROUTES.vision}>الرؤية</Link>
         </nav>
         <nav className="w2-footer-col" aria-label="الدعم">

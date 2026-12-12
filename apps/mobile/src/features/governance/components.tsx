@@ -36,6 +36,7 @@ import { CountUp, RingProgress } from "@/motion";
 import { fonts } from "@/design/fonts";
 import { type as typeScale } from "@/design/tokens";
 import { fullDate, latn } from "@/lib/format";
+import { civilOf } from "@/features/student/components";
 
 /* ══════════════════════ Counted Arabic plurals ═══════════════════ */
 
@@ -930,7 +931,10 @@ export function auditDayLabel(iso?: string | null, now?: Date): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "بدون تاريخ";
   const ref = now ?? new Date();
-  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const startOf = (x: Date) => {
+    const day = civilOf(x);
+    return Date.UTC(day.y, day.m - 1, day.d);
+  };
   const days = Math.round((startOf(ref) - startOf(d)) / 86_400_000);
   if (days === 0) return "اليوم";
   if (days === 1) return "أمس";

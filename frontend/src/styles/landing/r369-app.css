@@ -189,7 +189,9 @@
 }
 .has-shell .g369-progress-tier {
   font-size: var(--fs-sm);
-  color: var(--gold-ink);
+  /* r416 a11y: --gold-ink (= --w-amber-deep) measured 4.11:1 on paper —
+     the AA amber TEXT rung reads 6.51:1 light / 8.28:1 dark. */
+  color: var(--w-amber-text);
   font-weight: var(--fw-semibold);
 }
 .has-shell .g369-progress-note {

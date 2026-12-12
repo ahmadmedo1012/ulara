@@ -1,24 +1,29 @@
 /**
- * band-scroll-stop.e2e.ts — every landing band's headline scene STOPS
- * the scroll, like the reference (measured: no scroll-snap, no wheel
- * handling; each scene is a tall track holding a position: sticky,
- * one-viewport stage at top 0).
+ * band-scroll-stop.e2e.ts — the landing's scroll grammar (r416 re-key).
  *
- * Real scroll: step the page by 20px and count how many pixels the
- * stage stays seated at the viewport top. Native scroll must stay:
- * html carries no scroll-snap, and wheel / keyboard moves are exact
- * (no hijack). Reduced motion gets the plain flow (no pinning). No
- * horizontal overflow at either width.
+ * The r369 landing (eight `#story…#roles` bands, each a tall track with
+ * a pinned .w369-band-stage) was replaced by the world landing (w2):
+ * sections `#top #product #pillars #journey #institutions #faq`, and
+ * ONE pinned scene — the #journey story (`.w2-story-pin` sticky, with
+ * `.w2-story-tabs` riding it). The r369 anchors stopped existing, so
+ * every assertion here waited on a selector no user can reach and the
+ * suite timed out (30 tests, shard 1).
+ *
+ * The contract that survives, re-keyed to the live DOM:
+ *   - every landing section anchor is present and has real height;
+ *   - #journey's story stage actually STOPS the scroll (native sticky,
+ *     no scroll-snap, no wheel handling) for a real stretch;
+ *   - wheel moves are exact (no hijack) at desktop;
+ *   - reduced motion flows normally (no pinned runway);
+ *   - no horizontal overflow at either width.
  */
 import { test, expect } from './fixtures/qa';
 
-const BANDS = ['story', 'progress', 'rewards', 'levels', 'handoff', 'showcase', 'principles', 'roles'] as const;
+/** The live world landing's section anchors (order = reading order). */
+const SECTIONS = ['top', 'product', 'pillars', 'journey', 'institutions', 'faq'] as const;
 
-async function pinnedPx(page: import('@playwright/test').Page, sectionSel: string, stageSel = '.w369-band-stage') {
+async function pinnedPx(page: import('@playwright/test').Page, sectionSel: string, stageSel: string) {
   return page.evaluate(async ({ sectionSel, stageSel }) => {
-    /* r394 (W5): generalized — any scene section + its effective stage;
-     * the seat check is inset-relative (the faq head seats below the
-     * bar, the band stages at 0), and a bare id normalizes to #id. */
     const norm = /^[.#]/.test(sectionSel) ? sectionSel : `#${sectionSel}`;
     const el = (norm.startsWith('#') ? document.getElementById(norm.slice(1)) : document.querySelector(norm)) as HTMLElement;
     const stage = el.querySelector(stageSel) as HTMLElement;
@@ -35,56 +40,53 @@ async function pinnedPx(page: import('@playwright/test').Page, sectionSel: strin
 }
 
 for (const vp of [{ name: '1440x900', width: 1440, height: 900 }, { name: '390x844', width: 390, height: 844 }]) {
-  test.describe(`band scroll stop ${vp.name}`, () => {
+  test.describe(`landing scroll grammar ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
-    for (const id of BANDS) {
-      test(`#${id} headline stage pins for a real stretch of scroll`, async ({ page }) => {
+    for (const id of SECTIONS) {
+      test(`#${id} section is present and lays out a real band`, async ({ page }) => {
         await page.goto('/');
-        await page.waitForSelector(`#${id} .w369-band-stage`);
-        const { pinned, vh } = await pinnedPx(page, id);
-        expect(pinned, `#${id} pinned ${pinned}px of ${vh}px viewport`).toBeGreaterThanOrEqual(Math.round(vh * 0.3));
+        await page.waitForSelector('h1.w2-hero-title');
+        const box = await page.evaluate((sid) => {
+          const el = document.getElementById(sid);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { h: Math.round(r.height), w: Math.round(r.width) };
+        }, id);
+        expect(box, `#${id} must exist on the live landing`).not.toBeNull();
+        expect(box!.h, `#${id} band height`).toBeGreaterThanOrEqual(200);
+        expect(box!.w, `#${id} band width`).toBeLessThanOrEqual(vp.width);
       });
     }
 
-    /* r394 (W5) — the stop grammar reaches the sections the original
-     * list omitted: the hero's arrival stage, the faq head, the night
-     * CTA and #stars (whose separate pin measured broken — the head had
-     * zero travel room and the body's sticky lost to the backdrop rule
-     * — and which now speaks the same grammar as its sibling bands).
-     * Same law, same threshold: the stage seats ≥ 30% of the viewport. */
-    const SCENES: { name: string; section: string; stage: string; desktopOnly?: boolean }[] = [
-      /* the hero: desktop pins the arrival stage; phones keep the r369
-       * phone-fold contract (~40% of the device above the fold — a pin
-       * there would fight it), so the phone hero asserts the fold, not
-       * a pin (measured: the stage is static at 390). */
-      { name: 'hero (arrival stage)', section: '.w369-hero', stage: '.w369-hero-stop', desktopOnly: true },
-      { name: '#faq (seated head)', section: '#faq', stage: '.w369-faq-head' },
-      { name: '.w369-cta (closing stage)', section: '.w369-cta', stage: '.w369-cta-stop' },
-      { name: '#stars (band grammar)', section: '#stars', stage: '.w369-band-stage' },
-    ];
-    for (const scene of SCENES) {
-      if (scene.desktopOnly && vp.width < 900) continue;
-      test(`${scene.name} seats for a real stretch of scroll`, async ({ page }) => {
-        await page.goto('/');
-        await page.waitForSelector(scene.section);
-        await page.waitForSelector(scene.stage);
-        const { pinned, vh } = await pinnedPx(page, scene.section, scene.stage);
-        expect(pinned, `${scene.name} pinned ${pinned}px of ${vh}px viewport`).toBeGreaterThanOrEqual(Math.round(vh * 0.3));
-      });
-    }
+    test('#journey story stage pins for a real stretch of scroll', async ({ page }) => {
+      await page.goto('/');
+      await page.waitForSelector('#journey .w2-story-pin');
+      await page.evaluate(() => document.fonts.ready);
+      if (vp.width <= 960) {
+        /* the ≤960 contract (public-story.css §6): the scene rests in its
+           clean end state — a static stack, never a pinned phone runway. */
+        const pos = await page.evaluate(
+          () => getComputedStyle(document.querySelector('#journey .w2-story-pin')!).position,
+        );
+        expect(pos, 'phones read the story as a flow, not a pin').not.toBe('sticky');
+        return;
+      }
+      const { pinned, vh } = await pinnedPx(page, 'journey', '.w2-story-pin');
+      expect(pinned, `journey pinned ${pinned}px of ${vh}px viewport`).toBeGreaterThanOrEqual(Math.round(vh * 0.3));
+    });
 
     test('native scroll: no scroll-snap, wheel moves are exact, no overflow', async ({ page }) => {
       await page.goto('/');
-      await page.waitForSelector('#progress .w369-band-stage');
+      await page.waitForSelector('h1.w2-hero-title');
       const snap = await page.evaluate(() => [
         getComputedStyle(document.documentElement).scrollSnapType,
         getComputedStyle(document.body).scrollSnapType,
       ]);
       expect(snap).toEqual(['none', 'none']);
       if (vp.width >= 1024) {
-        /* the 1.75s splash hold and the route mark own the viewport; a wheel
-         * sent under them is (correctly) not a page scroll — the one CI flake */
+        /* the splash layer owns the viewport for a moment — a wheel sent
+         * under it is (correctly) not a page scroll */
         await page.locator('[data-fullscreen-layer="splash"]').waitFor({ state: 'detached', timeout: 8_000 });
         await page.waitForTimeout(400);
         await page.mouse.move(vp.width / 2, vp.height / 2);
@@ -96,49 +98,12 @@ for (const vp of [{ name: '1440x900', width: 1440, height: 900 }, { name: '390x8
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
 
-    test('reduced motion: the band flows normally (no pinned runway)', async ({ page }) => {
+    test('reduced motion: the journey flows normally (no pinned runway)', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/');
-      await page.waitForSelector('#progress .w369-band-stage');
-      const pos = await page.evaluate(() => getComputedStyle(document.querySelector('#progress .w369-band-stage')!).position);
+      await page.waitForSelector('#journey .w2-story-pin');
+      const pos = await page.evaluate(() => getComputedStyle(document.querySelector('#journey .w2-story-pin')!).position);
       expect(pos).not.toBe('sticky');
     });
   });
 }
-
-test.describe('band subject card holds in the stage (tall desktop)', () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-  for (const id of ['progress', 'rewards', 'levels']) {
-    test(`#${id} subject card stays seated while the page scrolls past it`, async ({ page }) => {
-      await page.goto('/');
-      await page.waitForSelector(`#${id} .w369-band-body`);
-      // geometry is read once, so let fonts and the first layout passes land
-      // first (a late font swap above the band moves every offset by pixels)
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(600);
-      const readGeo = (bandId: string) => page.evaluate((bid) => {
-        const body = document.querySelector(`#${bid} .w369-band-body`) as HTMLElement;
-        const card = body.firstElementChild as HTMLElement;
-        return { top0: body.getBoundingClientRect().top + scrollY, bodyH: body.offsetHeight, cardH: card.offsetHeight, seat: parseFloat(getComputedStyle(card).top) };
-      }, bandId);
-      const geo0 = await readGeo(id);
-      expect(geo0.bodyH - geo0.cardH, `#${id} pin travel ${geo0.bodyH - geo0.cardH}px`).toBeGreaterThanOrEqual(300);
-      for (const f of [0.25, 0.5, 0.75]) {
-        // geometry is re-read for EVERY sample: a late font/layout pass on a
-        // loaded CI box moved the one-shot offsets by pixels (the flake)
-        const geo = await readGeo(id);
-        const travel = geo.bodyH - geo.cardH;
-        const y = geo.top0 - geo.seat + travel * f;
-        await page.evaluate((yy) => scrollTo({ top: yy, behavior: 'instant' }), y);
-        await page.waitForTimeout(700);
-        const rc = await page.evaluate((bandId) => {
-          const c = (document.querySelector(`#${bandId} .w369-band-body`) as HTMLElement).firstElementChild as HTMLElement;
-          const r = c.getBoundingClientRect();
-          return { top: r.top, bottom: r.bottom, vh: innerHeight };
-        }, id);
-        expect(Math.abs(rc.top - geo.seat), `#${id} at ${f}: card top ${rc.top} vs seat ${geo.seat}`).toBeLessThanOrEqual(6);
-        expect(rc.bottom, `#${id} card fits the viewport while pinned`).toBeLessThanOrEqual(rc.vh);
-      }
-    });
-  }
-});

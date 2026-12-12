@@ -242,6 +242,25 @@ export const RAG_UNGROUNDED_NOTE =
 type PrismaLike = Pick<PrismaClient, 'aiKnowledgeChunk' | '$queryRaw'>;
 
 /**
+ * Escape a user-supplied fragment for a LIKE/ILIKE pattern: the
+ * backslash (Postgres' default LIKE escape character) plus the two
+ * wildcards `%` and `_` become literals. Without this, a query token
+ * like `%` or `_` (or `a%`) widens the prefilter to EVERY chunk in
+ * the institution — the re-ranker still gates relevance, so this was
+ * retrieval pollution, not a tenant leak (institutionId stays pinned
+ * in the WHERE), but a search input must never silently become a
+ * wildcard. Exported pure for DB-free tests.
+ */
+export function escapeLikeLiteral(fragment: string): string {
+  return fragment.replace(/[\\%_]/g, '\\$&');
+}
+
+/** The `%token%` ILIKE patterns for one query, literals escaped. */
+export function knowledgeTokenPatterns(tokens: readonly string[]): string[] {
+  return tokens.map((t) => `%${escapeLikeLiteral(t)}%`);
+}
+
+/**
  * (Re)index ONE lecture's transcript windows into AiKnowledgeChunk.
  * Idempotent per source: the lecture's previous 'lecture' chunks are
  * deleted first (delete+recreate — bounded by one lecture's size).
@@ -303,7 +322,7 @@ export async function searchKnowledge(
   const trimmed = query.trim();
   if (trimmed.length < 3) return [];
   const tokens = [...new Set(trimmed.split(TOKEN_SPLIT).map((t) => t.trim()).filter((t) => t.length >= 3 && t.length <= 40))].slice(0, 6);
-  const tokenPatterns = tokens.map((t) => `%${t}%`);
+  const tokenPatterns = knowledgeTokenPatterns(tokens);
   const tokenClause =
     tokenPatterns.length > 0
       ? Prisma.sql` OR ("content" ILIKE ANY(${tokenPatterns}) OR title ILIKE ANY(${tokenPatterns}))`
@@ -313,7 +332,7 @@ export async function searchKnowledge(
            title, locator, url, content
     FROM "AiKnowledgeChunk"
     WHERE "institutionId" = ${institutionId}
-      AND ("content" % ${trimmed} OR "content" ILIKE ${'%' + trimmed.slice(0, 60) + '%'}${tokenClause})
+      AND ("content" % ${trimmed} OR "content" ILIKE ${'%' + escapeLikeLiteral(trimmed.slice(0, 60)) + '%'}${tokenClause})
     ORDER BY GREATEST(similarity("content", ${trimmed}), 0)
     LIMIT 60`;
   if (candidates.length === 0) return [];

@@ -106,6 +106,18 @@ describe("RingProgress — determinate", () => {
     }
   });
 
+  it.each([[0.536, 54], [-0.2, 0], [1.2, 100]])("exposes %s as an accessible %s percent", async (progress, now) => {
+    await render(<RingProgress progress={progress} accessibilityLabel="الحضور" />);
+    expect(screen.getByRole("progressbar", { name: "الحضور" }).props).toMatchObject({ "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": now });
+  });
+
+  it("does not announce a made-up percentage for a busy or non-finite value", async () => {
+    const result = await render(<RingProgress progress={0} indeterminate />);
+    expect(screen.getByRole("progressbar", { name: "جارٍ التحميل…" }).props["aria-valuenow"]).toBeUndefined();
+    await result.rerender(<RingProgress progress={Number.NaN} />);
+    expect(screen.getByRole("progressbar", { name: "قيمة التقدّم غير متاحة" }).props["aria-valuenow"]).toBeUndefined();
+  });
+
   it("the arc dash array spans the full circumference (offset motion is UI-thread)", async () => {
     const { toJSON } = await render(<RingProgress progress={0.5} size={SIZE} thickness={THICKNESS} />);
     const arc = arcCircle(toJSON());

@@ -471,7 +471,7 @@ body {
   padding: var(--w-s1) var(--w-s2);
   font-size: var(--w-fs-caption);
   font-weight: 700;
-  color: var(--w-amber-deep);
+  color: var(--w-amber-text);
   box-shadow: 0 0 0 1px var(--w-line-strong), var(--w-shadow-1);
   white-space: nowrap;
   z-index: 1;
@@ -519,7 +519,9 @@ body {
 .r319s-chip--due { background: var(--w-amber-soft); color: var(--w-amber-deep); }
 .r319s-chip--new { background: var(--w-royal-soft); color: var(--w-royal); }
 .r319s-chip--done { background: var(--w-ok-soft); color: var(--w-ok); }
-.r319s-chip--quiet { background: var(--w-paper-3); color: var(--w-ink-3); }
+.r319s-chip--quiet { background: var(--w-paper-3); /* r416 a11y: --w-ink-3 measured 4.43:1 on paper-3 (sub-AA at 9.8pt) — the deeper ink-2 rung reads 6.69:1 light / 10.77:1 dark */ color: var(--w-ink-2); }
+/* The light agenda's beige chip needs the stronger quiet-text rung. */
+:root:not([data-theme='dark']) .dash-section .pf-today-item .r319s-chip--quiet { color: var(--w-ink-2); }
 
 /* WeekStrip — the 7-cell week: one rounded strip, today = amber-soft
    (never the ink slab), quiet separators. */
@@ -535,8 +537,8 @@ body {
 .r319s-weekcell-name { font-size: var(--w-fs-caption); color: var(--w-ink-2); }
 .r319s-weekcell-date { font-variant-numeric: tabular-nums; color: var(--w-ink-3); font-size: var(--w-fs-caption); }
 .r319s-weekcell--today { background: var(--w-amber-soft); }
-.r319s-weekcell--today .r319s-weekcell-name { color: var(--w-amber-deep); font-weight: 700; }
-.r319s-weekcell--today .r319s-weekcell-date { color: var(--w-amber-deep); font-weight: 600; }
+.r319s-weekcell--today .r319s-weekcell-name { color: var(--w-amber-text); font-weight: 700; }
+.r319s-weekcell--today .r319s-weekcell-date { color: var(--w-amber-text); font-weight: 600; }
 
 /* EmptyCell — the warm reserved seat: dashed hairline, paper-2 panel,
    a quiet shape-palette mark instead of the old hatch. */
@@ -597,6 +599,13 @@ body {
 
 /* The eyebrow: quiet amber-deep classification line */
 .r305s-eyebrow { color: var(--w-ink-3); font-size: var(--w-fs-caption); font-weight: 700; }
+:root:not([data-theme='dark']) .r305s-band--deep .r305s-eyebrow {
+  /* r416 a11y: the eyebrow rode --w-ink-3 onto the deep pole — 2.85:1.
+     The r327 band-safe recipe (band fg mixed toward band ground) reads
+     5.32:1 on the deep pole; dark keeps the base (--w-ink-3 on the
+     dark surface is 6.38:1 there). */
+  color: color-mix(in srgb, var(--w-paper) 72%, var(--w-ink));
+}
 .r305s-eyebrow::before { background: var(--w-amber); }
 
 /* KPI band — huge quiet numerals on hairline cells */
@@ -660,16 +669,25 @@ body {
 }
 .dash-resume-eyebrow { color: var(--w-amber); font-size: var(--w-fs-caption); font-weight: 700; }
 .dash-resume-course-name { color: inherit; font-weight: 600; }
-/* On-band quiet voices re-seated: the deep band is the INK PANEL in both
-   themes now (the world band, above), so the legacy neutral color-mix
-   recipes (85/15 and 72/28 of --neutral-0 → dark-on-dark #3D3D3B in
-   dark, measured 1.5:1) retire for the cream ramp — 4.5:1+ on the band
-   in both poles. */
-.dash-hero-deep .dash-resume-lecture,
-.dash-hero-deep .dash-resume-side-note,
-.dash-hero-deep .dash-resume-side-note .font-mono,
-.dash-hero-deep .ind-microlabel {
-  color: color-mix(in srgb, var(--w-paper) 78%, var(--w-ink));
+/* The Continue card stays on a dark surface in both themes, but the
+   paper and ink ramps flip. Derive quiet copy from the card's own text
+   color over its actual surface, rather than from either global ramp. */
+.dash-resume-card.dash-hero-deep {
+  --dash-resume-ground: var(--w-ink);
+  --dash-resume-ink: var(--w-paper);
+}
+:root[data-theme='dark'] .dash-resume-card.dash-hero-deep {
+  --dash-resume-ground: var(--w-surface-2);
+  --dash-resume-ink: var(--w-ink);
+}
+.dash-resume-card.dash-hero-deep :is(
+  .dash-resume-lecture,
+  .dash-resume-side-note,
+  .dash-resume-side-note .font-mono,
+  .dash-resume-segments .ind-microlabel,
+  .dash-resume-segcount
+) {
+  color: color-mix(in srgb, var(--dash-resume-ink) 78%, var(--dash-resume-ground));
 }
 .r305s-band--deep .ind-microlabel,
 .r305s-band--deep .ind-ruler-num,
@@ -957,6 +975,15 @@ body {
 .content-inner .ind-segment--full { background: var(--w-amber); }
 .content-inner .ind-segment--partial { background: var(--w-amber-soft); }
 
+/* Keep the Continue instrument's watched and partial states distinct
+   from the dark band's neutral empty pill. */
+:root[data-theme='dark'] .dash-resume-card.dash-hero-deep .ind-segment--full {
+  background: var(--w-amber);
+}
+:root[data-theme='dark'] .dash-resume-card.dash-hero-deep .ind-segment--partial {
+  background: color-mix(in srgb, var(--w-amber) 60%, var(--dash-resume-ground));
+}
+
 /* Schedule strip — the week at a glance, warm cells, today amber-soft */
 .content-inner .ind-sched {
   border: 1px solid var(--w-line);
@@ -970,8 +997,8 @@ body {
 .content-inner .ind-sched-dayname { color: var(--w-ink-2); font-size: var(--w-fs-caption); }
 .content-inner .ind-sched-date { color: var(--w-ink-3); font-variant-numeric: tabular-nums; }
 .content-inner .ind-sched-day--today .ind-sched-head { background: var(--w-amber-soft); }
-.content-inner .ind-sched-day--today .ind-sched-dayname { color: var(--w-amber-deep); font-weight: 700; }
-.content-inner .ind-sched-day--today .ind-sched-date { color: var(--w-amber-deep); font-weight: 600; }
+.content-inner .ind-sched-day--today .ind-sched-dayname { color: var(--w-amber-text); font-weight: 700; }
+.content-inner .ind-sched-day--today .ind-sched-date { color: var(--w-amber-text); font-weight: 600; }
 .content-inner .ind-sched-slots { padding: var(--w-s1) var(--w-s2) var(--w-s2); gap: var(--w-s1); }
 .content-inner .ind-sched-slot {
   border-block-start: 1px solid var(--w-line);
@@ -1705,7 +1732,9 @@ body > .modal-overlay .comp-icon-picker {
 }
 .content-inner .badge-tile.locked .badge-tile-rarity {
   background: var(--w-paper-3);
-  color: var(--w-ink-3);
+  /* r416 a11y: --w-ink-3 measured 4.43:1 on paper-3 — ink-2 reads
+     6.69:1 light / 10.77:1 dark (theme-stable token, both AA). */
+  color: var(--w-ink-2);
 }
 
 /* The leaderboard — quiet rows; the top-3 medal seats become soft

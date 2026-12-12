@@ -402,13 +402,22 @@ export default function LecturePlayerPage() {
   /* r323 B2.2 — pull + parse the transcript once the lecture is known.
      (Hooks-live rule: this effect sits ABOVE every early return — a
      conditional useEffect after the pending/error branches is exactly
-     the rules-of-hooks violation lint caught.) */
+     the rules-of-hooks violation lint caught.)
+     r416 (role-workspaces audit): the serving path is an authed route
+     (files.routes mounts behind `router.use(authMiddleware)` and the
+     token rides the Authorization header only — the exact contract the
+     pagehide flush below and PdfViewer's httpHeaders already follow).
+     The bare fetch 401'd on every real teacher-uploaded transcript, so
+     the panel lived on its permanent error state with a retry that
+     could never succeed. The header rides the request now; the retry
+     stays meaningful. */
   useEffect(() => {
     const url = data?.transcriptUrl;
     if (!url) { setCues(null); setTranscriptError(false); return; }
     let alive = true;
     setTranscriptError(false);
-    fetch(url)
+    const token = useAuthStore.getState().accessToken;
+    fetch(url, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined)
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error('transcript fetch failed'))))
       .then((text) => { if (alive) setCues(parseVttCues(text)); })
       .catch(() => { if (alive) { setCues(null); setTranscriptError(true); } });
@@ -735,10 +744,8 @@ export default function LecturePlayerPage() {
 
           {/* R305 (the reference): the now-playing block — the page's ONE deep
               band. The meta under the video reads as the player chrome
-              world: ink ground in light, paper ground in dark (the
-              foundation band flips with the theme), with the h1 and the
-              secondary runs re-derived from the band's own ink ramp
-              (.r305s-band-secondary + the family-sheet override). */}
+              world: a dark ground in both themes, with the title and metadata
+              taking their ink from the band. */}
           <div
             ref={vtTitleRef}
             className="lecture-meta r305s-band r305s-band--deep r305c-now"
@@ -753,7 +760,7 @@ export default function LecturePlayerPage() {
           >
             <div className="lecture-meta-badges flex flex-wrap items-center gap-2">
               <Badge><bdi>{data.offering.course.code}</bdi></Badge>
-              <span className="text-xs text-subtle r305s-band-secondary">المحاضرة {data.ordinal}</span>
+              <span className="text-xs r305s-band-secondary lecture-meta-ordinal">المحاضرة {data.ordinal}</span>
               {completed && <Badge color="green" icon={CheckCircle2}>مكتملة</Badge>}
             </div>
             {/* R321 B3: the [01] mono gutter index rides the h1 the

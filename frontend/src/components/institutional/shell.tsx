@@ -12,7 +12,7 @@
  *    explanation (ModuleHiddenState), not a silent redirect.
  */
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useMyCapabilities, useMyInstitutionProfile } from '../../hooks/institutional/queries';
 import { moduleHiddenReason, visibleModules } from './modules';
 import { INSTITUTION_STATUS_LABELS, SECTOR_LABELS } from '../../lib/institutional/labels';
@@ -33,6 +33,25 @@ export function InstitutionWorkspaceLayout() {
   const caps = capsQuery.data ?? undefined;
   const sections = useMemo(() => visibleModules(profile, caps), [profile, caps]);
   const hiddenReason = moduleHiddenReason(location.pathname, profile);
+  const railRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const rail = railRef.current;
+    const current = rail?.querySelector('[aria-current="page"]');
+    if (!rail || !current || rail.scrollWidth <= rail.clientWidth) return;
+
+    // Center only when the active link is near a clipped edge. Move the
+    // rail itself, so deep links and in-app navigation do not move focus
+    // or scroll the surrounding page. Screen coordinates work in RTL too.
+    const railBox = rail.getBoundingClientRect();
+    const linkBox = current.getBoundingClientRect();
+    const padding = getComputedStyle(rail);
+    const left = railBox.left + (parseFloat(padding.paddingLeft) || 0);
+    const right = railBox.right - (parseFloat(padding.paddingRight) || 0);
+    if (linkBox.left < left || linkBox.right > right) {
+      rail.scrollBy({ left: (linkBox.left + linkBox.right - left - right) / 2, behavior: 'instant' });
+    }
+  }, [location.pathname, sections]);
 
   const institution = profileQuery.data ?? null;
   const masthead = (
@@ -57,7 +76,7 @@ export function InstitutionWorkspaceLayout() {
 
   return (
     <div className="inst-layout">
-      <nav className="inst-rail" aria-label="أقسام مساحة العمل المؤسسية">
+      <nav ref={railRef} className="inst-rail" aria-label="أقسام مساحة العمل المؤسسية">
         {sections.map((m) => (
           <NavLink key={m.to} to={m.to} end={m.to === ROUTES.institutionRoot}>
             <Icon icon={m.icon} size={16} />
