@@ -1,7 +1,7 @@
 # Stage 2 art direction — three prototypes, one winner
 
 Real Arabic copy, current world-contract palette (paper/ink/amber, royal links only).
-Shots: `shots/proto-{a,b,c}-1440.png` (1440, light). Implementation batch rides the
+Shots: `shots/proto-{a,b,c}-1440.webp` (1440, light). Implementation batch rides the
 winner on the landing hero + Pillars section, CSS-only via `--w-*` tokens.
 
 | Criterion (1–5) | A · Academic Editorial | B · Architectural Acad. Tech | C · Modern Academic Instrument |
