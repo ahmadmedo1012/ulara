@@ -65,7 +65,7 @@ import {
   ME_MATRIX,
   ME_RESULTS,
   MESSAGES_PAGE,
-  MOOC_COURSES,
+  MOOC_PAYLOAD,
   MODERATION_QUEUE,
   NOTIFICATION_PREFERENCES,
   AUDIT_LOGS_PAGE,
@@ -342,7 +342,7 @@ export function standardRoutes(): MockRouteDef[] {
     { method: 'GET', path: '/me/loans', json: ok(MY_LOANS) },
     { method: 'GET', path: '/library/books', json: { data: LIBRARY_BOOKS, meta: { page: 1, limit: 24, total: LIBRARY_BOOKS.length, totalPages: 1 } } },
     { method: 'GET', path: '/research/published', json: ok(LIBRARY_RESEARCH) },
-    { method: 'GET', path: '/mooc', json: ok(MOOC_COURSES) },
+    { method: 'GET', path: '/mooc', json: MOOC_PAYLOAD },
     { method: 'GET', path: '/jobs', json: JOBS_PAYLOAD },
     // training / gamification
     { method: 'GET', path: '/training/me', json: ok(TRAINING_ME_SUMMARY) },
