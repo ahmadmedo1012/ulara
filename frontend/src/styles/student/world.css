@@ -1025,10 +1025,12 @@ body {
 }
 .content-inner .ind-sched-code { color: var(--w-ink); font-weight: 700; }
 .content-inner .ind-sched-time { color: var(--w-ink-3); direction: ltr; unicode-bidi: isolate; }
-/* empty days keep their date digit but read as quiet markers, not strays */
+/* empty days keep their date digit but read as quiet markers, not strays.
+   No opacity dip: at 0.66 the composited digit measured 2.61:1 on
+   paper-2 (axe serious, P4 sweep STUDENT lane P1×8) — ink-3 at full
+   strength measures 4.94:1 light / 5.97:1 dark on paper-2. */
 .content-inner .ind-sched-day--empty .ind-sched-date {
   color: var(--w-ink-3);
-  opacity: 0.66;
   font-weight: 600;
 }
 
