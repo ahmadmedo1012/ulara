@@ -535,6 +535,16 @@ html[data-sidebar-collapsed] .has-shell .sb-pill::after { display: none; }
   }
 }
 
+/* r416 — the route-in slide must not widen the shell's scroll area on
+   the phone band. Measured at 320: /training and /community reported
+   .content scrollWidth 308 vs clientWidth 304 while the 14px entrance
+   travel ran (it settles to 0 afterwards), i.e. a momentary horizontal
+   scroll seat no user asked for. Clipping the travel keeps the motion
+   and removes the seat. Phone band only: desktop gutters absorb it. */
+@media (max-width: 767px) {
+  .page-transition { overflow-x: clip; }
+}
+
 /* ── §10 · SKELETONS — shaped like the page, shimmering on the clock ─ */
 .has-shell .skeleton {
   border-radius: var(--w-r-sm);

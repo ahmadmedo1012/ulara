@@ -326,5 +326,24 @@
    here — none today: color-mix over contract tokens re-resolves per
    theme on its own. */
 
-/* Reduced motion: the contract already zeroes --w-dur-*; the legacy
-   ladder rides on them, so nothing extra is needed. */
+/* Reduced motion: the contract floors --w-dur-* at 1ms (it keeps the
+   animation-event plumbing alive), but the SEMANTIC ladder's contract
+   (motion.css) collapses these names to 0ms. This sheet is unlayered
+   and loads before motion.css, so without this block the 1ms floor
+   wins over the semantic kill and the r305 reduced-motion contract
+   reads «1ms» instead of «0ms». Restate the semantic collapse here. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-micro: 0ms;
+    --motion-duration-short: 0ms;
+    --motion-duration-medium: 0ms;
+    --motion-duration-long: 0ms;
+    --motion-duration-stat: 0ms;
+    --motion-duration-skeleton: 0ms;
+    --motion-duration-ambient: 0ms;
+    --motion-duration-ambient-slow: 0ms;
+    --motion-duration-ambient-drift: 0ms;
+    --motion-duration-ambient-pulse: 0ms;
+    --motion-duration-ambient-scene: 0ms;
+  }
+}

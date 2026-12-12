@@ -21,7 +21,7 @@
  */
 import { test, expect } from './fixtures/qa';
 import { VALID_LOGIN } from './fixtures/qa-transport';
-import { readFocusRing } from './fixtures/qa-checks';
+import { readFocusRing, ringPainted } from './fixtures/qa-checks';
 
 test.describe('لوحة الدخول — لوحة المفاتيح', () => {
   test('أول Tab يصل إلى أول عنصر تفاعلي (رابط الصفحة الرئيسية)', async ({ page }) => {
@@ -74,12 +74,23 @@ test.describe('لوحة الدخول — لوحة المفاتيح', () => {
       await page.keyboard.press('Tab');
     }
     await expect(submit).toBeFocused();
+    /* The world ring blooms on a spring (world-auth.css), so wait for
+       the end state before reading it. */
+    await expect
+      .poll(async () => ringPainted(await readFocusRing(page, '.auth-submit')), { timeout: 5_000 })
+      .toBe(true);
     const kbRing = await readFocusRing(page, '.auth-submit');
-    expect(kbRing.style, ':focus-visible must paint the universal ring (outline-style solid)').toBe('solid');
+    /* r416 re-key: the world look owns ONE ring, drawn as a two-layer
+       box-shadow (3px paper gap + 5px royal) by world/theme.css; the
+       r305-era outline-only probe missed it and, worse, hid a real
+       defect (the auth CTA's card shadow replaced the ring entirely).
+       The intent is unchanged: keyboard focus MUST paint a visible
+       ring, mouse focus MUST NOT. */
+    expect(kbRing.focusVisible, ':focus-visible must match on the keyboard-focused CTA').toBe(true);
     expect(
-      parseFloat(kbRing.width),
-      `:focus-visible outline-width must be > 0 (got «${kbRing.width}»)`,
-    ).toBeGreaterThan(0);
+      ringPainted(kbRing),
+      `:focus-visible must paint the focus ring (outline «${kbRing.style} ${kbRing.width}», box-shadow «${kbRing.boxShadow}»)`,
+    ).toBe(true);
 
     // Mouse focus on a NON-submitting control: :focus:not(:focus-visible)
     // must suppress the ring (no outline on pointer focus). The seat
@@ -98,9 +109,9 @@ test.describe('لوحة الدخول — لوحة المفاتيح', () => {
     await expect(toggle).toBeFocused();
     const mouseRing = await readFocusRing(page, '.auth-input-toggle');
     expect(
-      mouseRing.style === 'none' || parseFloat(mouseRing.width) === 0,
-      `mouse focus must NOT paint the ring (got style=${mouseRing.style}, width=${mouseRing.width})`,
-    ).toBe(true);
+      ringPainted(mouseRing),
+      `mouse focus must NOT paint the ring (got style=${mouseRing.style}, width=${mouseRing.width}, box-shadow=${mouseRing.boxShadow})`,
+    ).toBe(false);
   });
 });
 
