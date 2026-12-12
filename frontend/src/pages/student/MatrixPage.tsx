@@ -626,18 +626,12 @@ export default function MatrixPage() {
                   {' '}بلا مفاهيم محدَّدة بعد — تظهر خرائطها هنا فور إضافتها من الأستاذ.
                 </p>
               )}
-              {/* r404 W2: the heat legend — the one line that reads the
-                  ramp: ok for mastered, amber for in-progress, hairline
-                  for untouched. Never colour alone: every key carries
-                  its word. */}
-              {mappedCourses.length > 0 && (
-                <div className="r404-matrix-legend" aria-hidden="true">
-                  <span className="r404-legend-key is-ok">مُتقن ({formatPctValue(80, 0)}+)</span>
-                  <span className="r404-legend-key is-mid">قيد التقدّم</span>
-                  <span className="r404-legend-key is-none">لم تبدأ</span>
-                  <span className="r404-legend-note">مرّر المؤشر أو ركّز على أي مفهوم لتفاصيله</span>
-                </div>
-              )}
+              {/* stage2-product: the second (aria-hidden) heat legend is
+                  RETIRED — it duplicated the page-top status key and the
+                  atlas key with CONTRADICTORY words («قيد التقدّم» /
+                  «لم تبدأ» vs the five-level key above). The top key +
+                  atlas legend carry the ramp; every cell keeps its
+                  status word + % as text. */}
             </div>
           )}
         </SheetSection>

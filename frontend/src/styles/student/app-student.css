@@ -329,34 +329,9 @@
   font-weight: 700;
   color: var(--w-amber-text);
 }
-/* the legend — one honest line; never colour alone */
-.r404-matrix-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--w-s3);
-  margin-block-start: var(--w-s3);
-  padding-block-start: var(--w-s2);
-  border-block-start: 1px solid var(--w-line);
-  font-size: var(--w-fs-caption);
-  color: var(--w-ink-2);
-}
-.r404-legend-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.r404-legend-key::before {
-  content: '';
-  inline-size: 14px;
-  block-size: 14px;
-  border-radius: 4px;
-  border: 1px solid var(--w-line);
-}
-.r404-legend-key.is-ok::before { background: color-mix(in srgb, var(--w-ok) 20%, transparent); }
-.r404-legend-key.is-mid::before { background: color-mix(in srgb, var(--w-amber) 24%, transparent); }
-.r404-legend-key.is-none::before { background: transparent; }
-.r404-legend-note { margin-inline-start: auto; }
+/* stage2-product: the duplicate heat legend (.r404-matrix-legend)
+   is retired with its markup — the page-top status key is the ONE
+   key (see MatrixPage). */
 
 /* ── §3 · «انتظام الدراسة» — the ribbon instrument ─────────────── */
 .r404-ribbon {
@@ -407,15 +382,20 @@
   color: var(--w-ink);
 }
 .r404-ribbon-unit { font-size: var(--w-fs-caption); margin-inline-start: 2px; }
-.r404-ribbon-body { display: flex; flex-direction: column; gap: var(--w-s1); min-inline-size: 0; }
+/* stage2-product: the body takes the band's width so the tick scale
+   below can fill it (was content-sized: a 216px tick cluster stranded
+   in a 1044px card). */
+.r404-ribbon-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--w-s1); min-inline-size: 0; }
 .r404-ribbon-title { font-weight: 700; font-size: var(--w-fs-h4); color: var(--w-ink); }
 .r404-ribbon-note { font-size: var(--w-fs-caption); color: var(--w-ink-2); }
 .r404-ribbon-ticks {
   display: flex;
+  flex: 1 1 auto;
   gap: 4px;
   margin-block-start: 2px;
 }
 .r404-tick {
+  flex: 1 1 0;
   inline-size: 18px;
   block-size: 6px;
   border-radius: 3px;
@@ -487,10 +467,30 @@
 .r404-gamif section {
   margin-block-start: var(--w-s6);
 }
-/* the hero card's course name takes the display face */
+/* stage2-product (Lead measurement): the FIRST section under the page
+   head was double-spaced (PageFrame gap s6 + this margin s6 = 64px of
+   dead air before «الفصل الدراسي»). The frame gap alone carries the
+   rhythm there; later sections keep the s6 breath. */
+.r404-dash .pf-page > section.dash-section:first-of-type {
+  margin-block-start: 0;
+}
+/* stage2-product (Lead measurement): empty week-strip days ride a
+   CALM paper-2 ground — the diagonal hatch read as error/no-data
+   (the r395 seat in ds-dashboard.css §7, overridden here because
+   this sheet is unlayered and loads after it). */
+.r404-dash .dash-section .ind-sched-day--empty {
+  background-color: var(--w-paper-2);
+  background-image: none;
+}
+/* stage2-product (Lead evidence): the hero course name rides the Plex
+   reading face at 600 on the h3 rung — the Kufi display face at
+   --w-fs-h2/600 rendered with smeared, colliding Arabic joins
+   (measured live @1440). Letter-spacing stays 0 (Arabic law). */
 .r404-dash .dash-resume-course-name {
-  font-family: var(--font-display);
-  font-size: var(--w-fs-h2);
+  font-family: var(--font-sans);
+  font-size: var(--w-fs-h3);
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 /* ── §3b · THE LEARNING BAND'S ROWS (r413 W5) ───────────────────────

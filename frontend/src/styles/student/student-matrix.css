@@ -13,3 +13,34 @@
 
 /* 1 · The canon radius (see header). */
 .matrix-course { border-radius: var(--r-xl); }
+
+/* ═══ Stage2-product — density + key discipline (2026-12-12) ═══════
+   This sheet loads AFTER app-student.css on /student/matrix only;
+   every rule stays scoped to the sheet-section seats so nothing
+   leaks to the dashboard's .r319s-page rows. */
+
+/* 2 · Gaps rows: the shared row padding (sp-4 block) made two-line
+   rows read as empty cards — title+meta at the start edge, the CTA
+   floating mid-row. Block padding steps down one rung; the row
+   keeps its ≥44px link target (content + padding). */
+.r319s-page .sg-section .pf-row-line {
+  padding-block: var(--w-s3);
+}
+
+/* 3 · Heat cells: name and its status meta form ONE unit — the meta
+   sits directly under the name (s2 step), never anchored to the
+   cell's stretched bottom edge. */
+.r319s-page .matrix-cell {
+  justify-content: flex-start;
+}
+.r319s-page .matrix-cell .matrix-meta {
+  margin-block-start: var(--w-s2);
+}
+
+/* 4 · The status key wraps instead of clipping at phone widths
+   (the sheet frame clips overflow — a nowrap key lost its last
+   levels at 390px). */
+.r319s-page .matrix-legend {
+  flex-wrap: wrap;
+  row-gap: var(--w-s2);
+}

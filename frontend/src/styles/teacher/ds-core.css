@@ -1602,3 +1602,73 @@
   min-block-size: var(--touch-floor, 44px);
   min-inline-size: var(--touch-floor, 44px);
 }
+
+/* ═══ Stage2-product — teacher dashboard density (2026-12-12) ════════
+   Unlayered on purpose: the student world sheet's .content-inner
+   seats are unlayered and would beat any @layer pages rule here;
+   this page chunk loads after the global bundle, so equal-
+   specificity unlayered rules win on order — the documented
+   cascade seat (layers.css). Scoped under .hr-scope throughout. */
+
+/* Section titles ride the Plex reading face at 600 — the Kufi display
+   face smeared Arabic joins at this rung (Lead measurement, student
+   hero analog; sg-title took the same seat in student/world.css). */
+.hr-scope .pf-section-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+/* Feed + grading-queue rows: one block-padding rung down and the
+   title line-height at the h4 rung (1.45 ≥ the 1.35×fs Arabic floor)
+   — rows were ~90px tall around a single-line title. */
+.hr-scope .pf-row-line {
+  padding-block: var(--w-s3);
+}
+.hr-scope .pf-row-title {
+  line-height: var(--w-lh-h4);
+}
+
+/* The feed rows' trailing action was an icon-only sm button under
+   the 44px floor; the row-end affordance now carries a real target. */
+.hr-scope .pf-row-trailing .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--w-touch);
+  min-inline-size: var(--w-touch);
+}
+
+/* ═══ Stage2-product batch 2 — quality lane (dashboard + reports) ═══
+   Same unlayered cascade seat as §A above. Quality-only classes
+   (.qlt-*, .quality-summary-band) plus the shared .hr-scope
+   masthead title (teacher titles take the same reseat). */
+
+/* Masthead titles ride the Plex reading face at 600 — the Kufi
+   display face smeared/collided Arabic joins at the h1 rung
+   («لوحة الجودة», «تقارير الجودة» measured in before-shots). */
+.hr-scope .pf-page-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* The KPI band's cells carried a 76px+ floor + sp-4 block padding:
+   caption, numeral and label read as three stranded rows. Content
+   (caption + value + label + delta ≥44px) carries the target. */
+.hr-scope .quality-summary-band .sg-kpi {
+  min-block-size: 0;
+  padding-block: var(--w-s3);
+}
+
+/* Alert + link-ledger rows: one padding rung down, title/desc at the
+   h4 line-height rung (1.45 ≥ the 1.35×fs Arabic floor) — the rows
+   were full-height cards around two short lines. */
+.hr-scope .qlt-alert-row,
+.hr-scope .qlt-link-row {
+  padding-block: var(--w-s2);
+}
+.hr-scope .qlt-alert-row-title,
+.hr-scope .qlt-alert-row-desc,
+.hr-scope .qlt-link-row-title {
+  line-height: var(--w-lh-h4);
+}

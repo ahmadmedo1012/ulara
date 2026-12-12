@@ -738,7 +738,12 @@ body {
   display: grid;
   gap: var(--w-s1);
   align-content: start;
-  padding: var(--w-s4);
+  /* stage2-product: tighter cell — value+label read as one unit. The
+     r359 layered floor (touch + sp-6) is retired at this home seat
+     (batch 4) so every role's tiles hug content; link cells keep
+     ≥44px by content (caption+value+label+delta). */
+  min-block-size: 0;
+  padding: var(--w-s3) var(--w-s4);
   background: var(--w-surface);
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-md);
@@ -764,6 +769,11 @@ body {
 .content-inner .sg-kpi[data-size='xl'] .sg-kpi-value { font-size: var(--w-fs-h2); }
 .content-inner .sg-kpi-label { font-size: var(--w-fs-caption); color: var(--w-ink-2); line-height: var(--w-lh-caption); }
 .content-inner .sg-kpi-delta {
+  /* stage2-product: hug the flag text (flex column ignores justify-self;
+     align-self keeps the pill compact instead of stretching full-cell —
+     the calendar delta blob). */
+  align-self: flex-start;
+  max-inline-size: 100%;
   justify-self: start;
   font-size: var(--w-fs-caption);
   font-weight: 600;
@@ -795,9 +805,13 @@ body {
   align-items: center;
 }
 .content-inner .sg-title {
+  /* stage2-product: section titles ride the Plex reading face at 600 —
+     the Kufi display face at 700 smeared Arabic joins at this rung
+     (Lead measurement, /student/dashboard hero analog). */
+  font-family: var(--font-sans);
   font-size: var(--w-fs-h4);
   line-height: var(--w-lh-h4);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--w-ink);
 }
 .content-inner .sg-caption { display: none; } /* Latin mono captions retired */
@@ -814,8 +828,11 @@ body {
   display: flex;
   align-items: center;
   gap: var(--w-s3);
-  min-block-size: 60px;
-  padding: var(--w-s3) var(--w-s4);
+  /* stage2-product: density — the row's own content (title + meta,
+     ≥44px link inside) carries the touch floor; the fixed 60px floor
+     only added dead air around two-line rows. */
+  min-block-size: var(--w-touch);
+  padding: var(--w-s2) var(--w-s4);
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-md);
   background: var(--w-surface);
@@ -1041,12 +1058,15 @@ body {
 
 /* Grade bars — amber own band, ink others, rounded tops */
 .content-inner .ind-grades { gap: var(--w-s3); }
-.content-inner .ind-grade-col { border-radius: var(--w-r-xs) var(--w-r-xs) 2px 2px; background: color-mix(in srgb, var(--w-ink) 26%, var(--w-paper-2)); }
+/* stage2-product: the empty-band track recedes (26% read as dead gray
+   blocks at phone scale); the own band keeps its amber ground. */
+.content-inner .ind-grade-col { border-radius: var(--w-r-xs) var(--w-r-xs) 2px 2px; background: color-mix(in srgb, var(--w-ink) 12%, var(--w-paper-2)); }
 .content-inner .ind-grade--own .ind-grade-col { background: var(--w-amber); box-shadow: inset 0 -3px 0 var(--w-amber-deep); }
 .content-inner .ind-grade-count { color: var(--w-ink-2); font-variant-numeric: tabular-nums; }
 .content-inner .ind-grade-label { color: var(--w-ink-3); font-family: inherit; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
   .content-inner .ind-sched-day { min-block-size: 64px; }
+  .content-inner .ind-grade-col { block-size: var(--w-s6); }
 }
 
 /* ════════════════════════════════════════════════════════════════════

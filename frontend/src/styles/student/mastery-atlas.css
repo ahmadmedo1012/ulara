@@ -25,7 +25,9 @@
 }
 .atlas-title {
   margin: 0;
-  font-size: var(--fs-h3);
+  /* stage2-product: one rung down — the streaming-root --fs-h3 printed
+     a masthead inside a section (36px+ at 1440). */
+  font-size: var(--w-fs-h4);
   font-weight: 600;
   color: var(--text);
 }
@@ -128,6 +130,7 @@
 
 .atlas-bar {
   display: flex;
+  inline-size: 100%;
   gap: 2px;
   block-size: 16px;
   border-radius: var(--r-full);
@@ -137,6 +140,10 @@
 .atlas-bar i {
   display: block;
   block-size: 100%;
+  /* stage2-product: segments size by their inline flexGrow counts —
+     basis 0 lets the grow factors split the FULL track (auto basis
+     left the bar partially unfilled). */
+  flex-basis: 0%;
   min-inline-size: 4px;
   border-radius: var(--r-full);
 }

@@ -146,14 +146,30 @@
      foundation sheet. R341 D7a: the .progress-fill / .ring-fill arms
      died with their zero-seat rules above — the block is retired. */
 
-  /* ── 7 · The week strip's EMPTY days — the instrument's own register
-     r395 recompose (BEFORE finding 8): at 1440 the strip's empty day
-     cells rendered as BLANK frames — 5/7 of the strip reading as dead
-     space. The indicators grammar's honest-edge law (§R325.l) already
-     owns this state: a datum the wire does not carry rides the HATCH
-     register, never a blank frame. Scoped to the dashboard's strip so
-     the other ScheduleStrip consumers keep their frozen recipe. */
+  /* ── 7 · The week strip's EMPTY days — calm paper, no alarm hatch
+     r395 seated the hatch register here; stage2-product reseats it
+     (Lead measurement @1440): diagonal hatching on 5/7 cells read as
+     error/no-data. The empty day now rides the quiet paper-2 ground
+     (the unlayered override lives in app-student.css §5, which loads
+     after this sheet); this layered seat keeps the same calm value
+     for cascade readers. */
   .dash-section .ind-sched-day--empty {
-    background-image: var(--app-hatch);
+    background-color: var(--w-paper-2);
+    background-image: none;
+  }
+
+  /* ── 8 · Stage2-product — the courses rows' progress gets its seat ──
+     The trailing cluster (code + bar + % + CTA) was squeezed into the
+     row's last third at desktop: the bar read ~110px with dead air
+     before it. A fixed 190px instrument (124px in the two-column
+     squeeze) keeps code · bar · % · CTA one scannable unit. The
+     ≤640 band keeps pages.css's phone rules (code hidden). */
+  .r404-dash .dash-panel .stu-course-progress .r319s-coursebar {
+    inline-size: 190px;
+  }
+  @media (max-width: 1100px) {
+    .r404-dash .dash-panel .stu-course-progress .r319s-coursebar {
+      inline-size: 124px;
+    }
   }
 }
