@@ -395,10 +395,21 @@ html:has(.w2-root) { font-size: 16px; }
 }
 .w2-hero-inner {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  /* r416: minmax(0, …) so the tracks are pure fractions. A bare `fr`
+     track is floored by its content's min-content width, which made the
+     copy column 17px narrower whenever the headline's line box measured
+     differently — the same page laid out at two widths inside one
+     renderer. The fractions now decide, and the headline wraps inside
+     them. */
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
   gap: var(--w-s8);
-  max-inline-size: 1200px;
+  /* r416: auto inline margins made this a shrink-to-fit grid item, so
+     the measure was decided by the headline's own max-content width
+     (1057px at 1280 — never the intended 1200). A definite width keeps
+     the designed measure and lays the fractions out identically on
+     every pass, whatever the scrollbar does. */
+  inline-size: min(100%, 1200px);
   margin-inline: auto;
   padding-inline: clamp(var(--w-s4), 5vw, var(--w-s8));
 }
