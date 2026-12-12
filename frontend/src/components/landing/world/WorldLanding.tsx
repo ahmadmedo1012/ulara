@@ -56,8 +56,8 @@ export default function WorldLanding() {
           const split = splitStageWords(title);
           const tween = gsap.from(split.words, {
             yPercent: 115,
-            duration: 0.85,
-            stagger: 0.06,
+            duration: 0.65,
+            stagger: 0.045,
             ease: stageEase('out'),
             scrollTrigger: {
               trigger: title,

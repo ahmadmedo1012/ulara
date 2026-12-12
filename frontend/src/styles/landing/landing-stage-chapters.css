@@ -165,3 +165,29 @@
 @media (prefers-reduced-motion: reduce) {
   .w2-window-body > * { animation: none; }
 }
+
+/* ── 6 · P8 polish: institutions + principles identity ─────────── */
+.w2-page .w2-inst-card .w2-quiet-link {
+  margin-block-start: auto;
+}
+.w2-page .w2-inst-name {
+  font-family: var(--font-display, inherit);
+  font-size: clamp(22px, 2vw, 28px);
+}
+.w2-page .w2-principles-list li {
+  position: relative;
+  transition: transform var(--w-dur-base) var(--w-ease-out), box-shadow var(--w-dur-base) var(--w-ease-out);
+}
+.w2-page .w2-principles-list li::before {
+  content: '';
+  display: block;
+  inline-size: var(--w-s7);
+  block-size: 3px;
+  border-radius: var(--w-r-pill);
+  background: var(--w-amber);
+  margin-block-end: var(--w-s3);
+}
+.w2-page .w2-principles-list li:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--w-shadow-2);
+}
