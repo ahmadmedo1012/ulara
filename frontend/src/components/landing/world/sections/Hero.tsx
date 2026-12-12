@@ -1,62 +1,61 @@
 /**
- * Hero — r404 W1 «the university world» reborn.
+ * Hero — r420 P2 «the poster stage». Replaces the r404 illustrated-sky
+ * clip-art (pastel blobs, dashed orbit, confetti cards) with an
+ * art-directed first viewport:
  *
- * Before: a clean two-column statement beside one art blob — a standard
- * SaaS opening. After: the hero IS the world — a full-viewport illustrated
- * sky (giant sun arc, dotted orbit, rolling hills, campus plates, ribbon
- * river) on THREE parallax depths driven by pointer AND scroll, with four
- * floating product cards (mastery ring, lecture card, schedule chip,
- * result notification) breathing on gated ambient loops, a Jomhuria
- * monumental headline whose second line draws its own hand-made amber
- * underline, and a count-up stat strip that paints its truthful, labelled
- * fixture values first.
+ * · a living MeshGradient ground in the world palette (static poster
+ *   twin for reduced-motion / no-WebGL — see HeroGround);
+ * · the monumental Arabic headline at poster scale, revealed WORD by
+ *   WORD with a masked rise (GSAP SplitText — words only, Arabic
+ *   joining never breaks; the h1 keeps its unsplit accessible name
+ *   and the no-JS render keeps the CSS word-settle);
+ * · the product as product: ONE layered window showing a real
+ *   ULARA dashboard slice (lecture today, progress, schedule, the
+ *   arrived grade), tilted by the pointer on fine pointers and
+ *   drifting on scroll, with the notification chip and the
+ *   interactive mastery path riding its edges as depth layers;
+ * · a ≤1.1s brand entrance, played once per session (skippable via
+ *   sessionStorage 'ulara-intro-skip'), opacity-only under RM.
  *
- * Contracts kept (r404/public/PLAN.md + r405 W1): 1×ROUTES.authRegister + 1×ROUTES.auth,
- * h1.w2-hero-title aria-label, two .w2-hero-line, .w2-lede copy. The art is
- * aria-hidden; the demo cluster carries «نموذج توضيحي»; the stats row keeps
- * its «بيانات تجريبية» label. RM/coarse pointers get the finished still
- * composition — nothing is hidden without JS.
+ * Contracts kept (r404/public + r405 W1 + funnel tests): 1× register +
+ * 1× login door in the hero, h1#w2-hero-title with aria-label, the
+ * lede copy, the labelled fixture stats strip, the interactive
+ * MasteryPath control (native range, keyboard + AT free).
  */
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../../lib/routes';
 import { usePointerLife } from '../../../../lib/life/useLife';
-import { countTo, reducedMotion, scrollProgress } from '../../../../lib/life/life';
+import { countTo, reducedMotion } from '../../../../lib/life/life';
 import { arDigits } from '../preview/preview-data';
-import { splitWords, useLifeGate, useParallax } from '../life/hooks';
+import { splitWords } from '../life/hooks';
+import {
+  gsap, splitStageWords, stageEase, stageFinePointer, useGSAP,
+} from '../../../../lib/motion/stage';
+import HeroGround from './HeroGround';
 import MasteryPath from './MasteryPath';
 import '../../../../styles/landing/landing-hero-base.css';
 import '../../../../styles/landing/landing-hero-updates.css';
 import '../../../../styles/landing/stage2-artdir.css';
 import '../../../../styles/landing/landing-hero-r420.css';
+import '../../../../styles/landing/landing-hero-stage.css';
 
 /* countTo streams raw floats into the formatter; round per frame so the
    strip never flashes long decimals (Arabic-Indic digits, tabular). */
 const arCount = (n: number) => arDigits(Math.round(n));
 
-/* r405 W1 — the headline says the thing: not a «مسار» of nothing, but
-   the account every member of the university actually has. */
 const TITLE_LINES = ['جامعتك كلّها', 'في حسابٍ واحد.'] as const;
 const STATS = [
   { to: 1042, label: 'طالبًا' },
   { to: 137, label: 'مدرّسًا' },
   { to: 342, label: 'مقررًا' },
 ] as const;
+const INTRO_KEY = 'ulara-intro-skip';
 
 export default function Hero() {
   const magnet = usePointerLife<HTMLAnchorElement>('magnet');
-  const parallax = useParallax<HTMLElement>();
-  const skyGate = useLifeGate<HTMLDivElement>(0.35);
-  const cardsGate = useLifeGate<HTMLDivElement>(0.3);
+  const root = useRef<HTMLElement>(null);
   const numRefs = useRef<(HTMLSpanElement | null)[]>([]);
-
-  /* scroll drift: one rAF-throttled read writes --scroll-p on the hero;
-     RM never writes, coarse pointers inherit pointer vars of zero. */
-  useEffect(() => {
-    const el = parallax.current;
-    if (!el || reducedMotion()) return undefined;
-    return scrollProgress(el, (p) => { el.style.setProperty('--scroll-p', p.toFixed(3)); });
-  }, []);
 
   /* count-up: the final truthful value paints immediately (honest LCP),
      then springs from zero once on mount. RM: countTo snaps to final. */
@@ -68,73 +67,99 @@ export default function Hero() {
     });
   }, []);
 
-  return (
-    <section className="w2-hero r4-hero" id="top" aria-labelledby="w2-hero-title" ref={parallax}>
-      {/* ── the illustrated sky: three parallax depths, decorative only ── */}
-      <div className="r4-sky" ref={skyGate} aria-hidden="true">
-        <svg
-          className="r4-sky-svg"
-          viewBox="0 0 1440 900"
-          preserveAspectRatio="xMidYMid slice"
-          fill="none"
-          aria-hidden="true"
-          style={{ overflow: 'visible' }}
-        >
-          {/* far: the ground disc + dotted orbit live on the VISUAL
-              side (r405 W1: they sat behind the copy column and the
-              orbit's lower arc crossed the CTA row); rolling hills */}
-          <g data-depth="far">
-            <circle cx="430" cy="470" r="300" fill="var(--w-shape-mint)" opacity="0.45" />
-            <circle cx="430" cy="470" r="205" stroke="var(--w-ink)" strokeWidth="2.5" opacity="0.32" strokeDasharray="1 12" strokeLinecap="round" fill="none" />
-            <path d="M-60 790 C 200 650, 430 830, 720 764 C 1000 702, 1250 838, 1520 748 L 1520 960 L -60 960 Z" fill="var(--w-shape-sky)" opacity="0.7" />
-            <path d="M-80 856 C 260 766, 580 906, 920 836 C 1190 784, 1370 862, 1520 836 L 1520 990 L -80 990 Z" fill="var(--w-shape-peach)" opacity="0.75" />
-          </g>
-          {/* mid: the giant sun arc, the campus plates */}
-          <g data-depth="mid">
-            <path d="M440 96 A200 200 0 0 0 240 296 L 440 296 Z" fill="var(--w-shape-sun)" opacity="0.9" />
-            <circle cx="474" cy="130" r="13" fill="var(--w-shape-ink)" />
-            <rect x="318" y="568" width="238" height="58" rx="18" fill="var(--w-shape-lilac)" opacity="0.8" />
-            <rect x="342" y="522" width="186" height="58" rx="18" fill="var(--w-shape-sky)" opacity="0.85" />
-            <rect x="366" y="476" width="134" height="58" rx="18" fill="var(--w-shape-sun)" opacity="0.85" />
-            <circle cx="544" cy="505" r="7" fill="var(--w-shape-ink)" />
-          </g>
-          {/* near: the peach page, the pen, the registration dots */}
-          <g data-depth="near">
-            <path d="M700 636 c 27 -37 94 -51 140 -26 45 25 72 82 61 131 -9 46 -57 81 -107 80 -52 -3 -100 -39 -110 -91 -6 -32 0 -68 16 -94 Z" fill="var(--w-shape-peach)" opacity="0.8" />
-            <rect x="620" y="706" width="66" height="14" rx="7" fill="var(--w-shape-ink)" transform="rotate(-24 620 706)" />
-            <circle cx="706" cy="690" r="8" fill="var(--w-shape-ink)" />
-            {Array.from({ length: 4 }).map((_, y) =>
-              Array.from({ length: 6 }).map((_, x) => (
-                <circle key={`d-${x}-${y}`} cx={960 + x * 22} cy={616 + y * 22} r="3" fill="var(--w-ink)" opacity="0.28" />
-              )),
-            )}
-          </g>
-        </svg>
-      </div>
+  useGSAP(
+    () => {
+      const hero = root.current;
+      if (!hero || reducedMotion()) return;
+      let skipped = false;
+      try { skipped = window.sessionStorage.getItem(INTRO_KEY) === '1'; } catch { /* private mode */ }
+      const fine = stageFinePointer();
+      const q = gsap.utils.selector(hero);
 
-      <div className="w2-hero-inner r4-inner">
-        <div className="w2-hero-copy">
-          {/* r413 T6 — the first fold is NOT revealed. The eyebrow, the
-              lede and the two doors used to start at opacity:0 and wait
-              for the reveal engine (mount → IO → spring): the lede was
-              the measured LCP element and its element-render-delay was
-              1.49s of a 1.77s LCP. Above-the-fold clarity is the target;
-              the hero's motion now belongs to the art and the headline
-              words, never to a hidden paragraph. */}
-          <p className="w2-eyebrow">
+      /* ── scroll drift: window and chip layer ride at different
+         rates while the hero leaves (scrub; no pin — the pin lives
+         in the P3 chapters). ── */
+      gsap.to(q('.r4-stage-wrap'), {
+        y: -28, ease: 'none',
+        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
+      });
+      gsap.to(q('.r4-cards'), {
+        y: -56, ease: 'none',
+        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
+      });
+
+      const cleanups: Array<() => void> = [];
+
+      /* ── pointer tilt on the product window (fine pointers only) ── */
+      if (fine) {
+        const win = q('.r4-window')[0];
+        if (win) {
+          gsap.set(win, { transformPerspective: 1100 });
+          const rx = gsap.quickTo(win, 'rotationX', { duration: 0.6, ease: stageEase('out') });
+          const ry = gsap.quickTo(win, 'rotationY', { duration: 0.6, ease: stageEase('out') });
+          const onMove = (e: PointerEvent) => {
+            const r = win.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width - 0.5;
+            const py = (e.clientY - r.top) / r.height - 0.5;
+            ry(px * 7); rx(-py * 6);
+          };
+          const onLeave = () => { rx(0); ry(0); };
+          hero.addEventListener('pointermove', onMove);
+          hero.addEventListener('pointerleave', onLeave);
+          cleanups.push(() => {
+            hero.removeEventListener('pointermove', onMove);
+            hero.removeEventListener('pointerleave', onLeave);
+          });
+        }
+      }
+      if (skipped) return () => cleanups.forEach((fn) => fn());
+
+      /* ── the entrance: masked word rise → window settles → chips
+         land. ~1.1s total, once per session. ── */
+      const splits: Array<ReturnType<typeof splitStageWords>> = [];
+      q('.w2-hero-line').forEach((line) => splits.push(splitStageWords(line as Element)));
+      const words = splits.flatMap((s) => s.words);
+      gsap.set(words, { yPercent: 120 });
+      gsap.set(q('.r4-window'), { y: 56, opacity: 0 });
+      gsap.set(q('.r4-card'), { opacity: 0 });
+      gsap.set(q('.r4-eyebrow-row, .w2-lede, .w2-hero-actions'), { opacity: 0, y: 18 });
+
+      const tl = gsap.timeline({
+        defaults: { ease: stageEase('out') },
+        onComplete: () => {
+          try { window.sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* private mode */ }
+        },
+      });
+      tl.to(words, { yPercent: 0, duration: 0.95, stagger: 0.07 }, 0.05)
+        .to(q('.r4-eyebrow-row, .w2-lede, .w2-hero-actions'), { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 }, 0.35)
+        .to(q('.r4-window'), { y: 0, opacity: 1, duration: 0.85 }, 0.45)
+        .to(q('.r4-card'), { opacity: 1, duration: 0.5, stagger: 0.1 }, 0.8);
+
+      return () => { cleanups.forEach((fn) => fn()); splits.forEach((s) => s.revert()); };
+    },
+    { scope: root },
+  );
+
+  return (
+    <section className="w2-hero r4-hero r420-hero" id="top" aria-labelledby="w2-hero-title" ref={root}>
+      <HeroGround />
+
+      <div className="w2-hero-inner r420-inner">
+        <div className="w2-hero-copy r420-copy">
+          <p className="w2-eyebrow r4-eyebrow-row">
             <span className="w2-eyebrow-dot" aria-hidden="true" />
             للجامعات ومؤسسات التعليم العالي
           </p>
-          {/* the kinetic monumental headline: Jomhuria at display scale, word
-              springs unchanged; line 2 draws its own amber underline. */}
           <h1 className="w2-hero-title" id="w2-hero-title" aria-label={TITLE_LINES.join(' ')}>
             {TITLE_LINES.map((line, li) => (
-              <span className={`w2-hero-line${li === 1 ? ' r4-hero-line-u' : ''}`} key={line} aria-hidden="true" data-line={li}>
-                {splitWords(line).map((w, i) => (
-                  <span className="w2-hero-w" key={`${w}-${i}`} style={{ '--wi': String(i) } as React.CSSProperties}>
-                    {w}
-                  </span>
-                ))}
+              <span className="r4-line-wrap" key={line} data-line={li}>
+                <span className="w2-hero-line" aria-hidden="true">
+                  {splitWords(line).map((w, i) => (
+                    <span className="w2-hero-w" key={`${w}-${i}`} style={{ '--wi': String(i) } as React.CSSProperties}>
+                      {w}
+                    </span>
+                  ))}
+                </span>
                 {li === 1 && (
                   <svg className="r4-underline" viewBox="0 0 300 26" fill="none" preserveAspectRatio="none" aria-hidden="true">
                     <path
@@ -163,12 +188,51 @@ export default function Hero() {
             </Link>
           </div>
         </div>
+
+        {/* ── the product window: a real dashboard slice, layered ── */}
+        <div className="r4-stage-wrap">
+          <div className="r4-window" data-cursor-label="نموذج توضيحي" aria-hidden="true">
+            <div className="r4-win-bar">
+              <span className="r4-win-title">لوحة الطالب</span>
+              <span className="r4-win-dots"><i /><i /><i /></span>
+            </div>
+            <div className="r4-win-body">
+              <div className="r4-win-main">
+                <b className="r4-win-course">التحليل الرياضي</b>
+                <span className="r4-win-sub">محاضرة اليوم · <bdi>10:30</bdi></span>
+                <i className="r4-card-bar r4-win-bar-fill" aria-hidden="true"><i style={{ inlineSize: '64%' }} /></i>
+                <span className="r4-win-sub">تقدّم المقرر · <bdi>64%</bdi></span>
+              </div>
+              <div className="r4-win-day">
+                <b>جدول اليوم</b>
+                <span className="r4-chip">الإحصاء · <bdi>12:00</bdi></span>
+                <span className="r4-chip">مختبر العلوم · <bdi>14:30</bdi></span>
+              </div>
+            </div>
+          </div>
+
+          {/* depth chips riding the window's edges (decorative) */}
+          <div className="r4-cards" aria-hidden="true">
+            <div className="r4-card r4-card--notif" data-float="d">
+              <span className="r4-card-dot" aria-hidden="true" />
+              <div className="r4-card-body">
+                <b>صدرت نتيجة الاختبار</b>
+                <span>التحليل الرياضي · <bdi>18/20</bdi></span>
+              </div>
+            </div>
+            <div className="r4-card r4-card--lecture" data-float="b">
+              <span className="r4-card-ico" data-tone="sky" aria-hidden="true" />
+              <div className="r4-card-body">
+                <b>التحليل الرياضي</b>
+                <span>محاضرة اليوم · <bdi>10:30</bdi></span>
+              </div>
+            </div>
+          </div>
+
+          <MasteryPath />
+        </div>
       </div>
 
-      {/* r405 W1 — the stats band: the hero's closing hairline row. It
-          spans BOTH columns at the bottom of the composition (the copy
-          column no longer carries it), so the CTA zone breathes and the
-          fold lands on a designed edge. */}
       <div className="w2-hero-stats" data-w2-reveal data-w2-delay="4">
         {STATS.map((s, i) => (
           <span className="w2-hero-stat" key={s.label}>
@@ -180,39 +244,6 @@ export default function Hero() {
         ))}
         <span className="w2-hero-sample">بيانات تجريبية من بيئة العرض</span>
       </div>
-
-      {/* ── the floating product cards: a demo snapshot of real skins ── */}
-      <div className="r4-cards" ref={cardsGate} aria-hidden="true">
-        
-        <div className="r4-card r4-card--lecture" data-float="b">
-          <span className="r4-card-ico" data-tone="sky" aria-hidden="true" />
-          <div className="r4-card-body">
-            <b>التحليل الرياضي</b>
-            <span>محاضرة اليوم · <bdi>10:30</bdi></span>
-            <i className="r4-card-bar" aria-hidden="true"><i style={{ inlineSize: '64%' }} /></i>
-          </div>
-        </div>
-        <div className="r4-card r4-card--sched" data-float="c">
-          <div className="r4-card-body">
-            <b>جدول اليوم</b>
-            <span className="r4-chip">الإحصاء · <bdi>12:00</bdi></span>
-            <span className="r4-chip">مختبر العلوم · <bdi>14:30</bdi></span>
-          </div>
-        </div>
-        <div className="r4-card r4-card--notif" data-float="d">
-          <span className="r4-card-dot" aria-hidden="true" />
-          <div className="r4-card-body">
-            <b>صدرت نتيجة الاختبار</b>
-            <span>التحليل الرياضي · <bdi>18/20</bdi></span>
-          </div>
-        </div>
-        <span className="r4-demo-chip">نموذج توضيحي</span>
-      </div>
-
-      {/* r413 W1 — the one interactive moment: drag the path, fill the
-          ring. Outside .r4-cards on purpose (that layer is aria-hidden
-          and pointer-events:none — decoration, not a control). */}
-      <MasteryPath />
 
       <a href="#product" className="w2-hero-more" data-w2-reveal data-w2-delay="4">
         اطّلع على المنصّة

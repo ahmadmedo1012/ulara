@@ -26,6 +26,8 @@ import Institutions from './sections/Institutions';
 import Principles from './sections/Principles';
 import Faq from './sections/Faq';
 import { initWorldReveal } from './reveal';
+import StageCursor from './sections/StageCursor';
+import { syncStageScroll } from '../../../lib/motion/stage';
 
 /* the footer rides a lazy chunk: the landing entry stays lean */
 const WorldPublicFooter = lazy(() => import('./WorldPublicFooter'));
@@ -35,6 +37,19 @@ export default function WorldLanding() {
 
   /* the reveal engine — scoped to this page's root */
   useEffect(() => initWorldReveal(rootRef.current), []);
+
+  /* r420 P2 — the GSAP stage sync: ScrollTrigger rides the house
+     guest Lenis (fine pointers; native scroll otherwise, and the
+     sync itself no-ops without a live Lenis). Refresh once fonts
+     land so pins/scrubs measure the monumental face, not fallback. */
+  useEffect(() => {
+    const fine = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
+    if (!fine) return undefined;
+    const off = syncStageScroll();
+    let stale = false;
+    document.fonts?.ready.then(() => { if (!stale) syncStageScroll(); }).catch(() => undefined);
+    return () => { stale = true; off(); };
+  }, []);
 
   /* anchor doors: native smooth scroll only on fine pointers (the
      phone rule: native jump, nothing hijacked) */
@@ -61,6 +76,7 @@ export default function WorldLanding() {
   return (
     <div className="w2-root" ref={rootRef} data-past-hero="false">
       <a href="#main" className="w2-skip">تخطَّ إلى المحتوى</a>
+      <StageCursor />
       <WorldPublicHeader />
       <main id="main" tabIndex={-1} className="w2-page">
         <Hero />

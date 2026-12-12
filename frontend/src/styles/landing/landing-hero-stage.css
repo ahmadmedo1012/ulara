@@ -1,0 +1,260 @@
+/* ════════════════════════════════════════════════════════════════════
+   r420 P2 — the poster stage (landing-hero-stage.css).
+   OWNED BY: sections/Hero.tsx (LAST sheet it imports, triple-scoped
+   under .w2-hero.r4-hero.r420-hero so it wins every earlier seat).
+
+   The r404 sky (clip-art blobs + dashed orbit) is RETIRED from the
+   markup; the ground is a living MeshGradient in the world palette
+   over a static token poster (the reduced-motion / no-WebGL render).
+   The copy becomes a centred poster column at monumental scale and
+   the product stops being confetti cards: ONE dashboard window with
+   the notification chip, lecture chip and the interactive mastery
+   path riding its edges as depth layers. Phones keep the same
+   composition stacked (poster type first, window second, chips in
+   flow) — nothing shrinks into illegibility.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 0 · the ground: poster + shader + veil ─────────────────────── */
+.w2-hero.r4-hero.r420-hero .r4-ground {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.r4-ground-poster {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(58% 46% at 78% 8%, var(--w-amber-soft) 0%, transparent 70%),
+    radial-gradient(52% 44% at 12% 26%, var(--w-shape-sky) 0%, transparent 72%),
+    radial-gradient(60% 50% at 88% 72%, var(--w-shape-peach) 0%, transparent 70%),
+    radial-gradient(46% 40% at 22% 88%, var(--w-shape-lilac) 0%, transparent 72%),
+    var(--w-paper);
+  opacity: 0.85;
+}
+.r4-ground-poster[data-dark] {
+  opacity: 0.55;
+}
+.r4-ground-shader {
+  position: absolute !important;
+  inset: 0;
+  opacity: 0.5;
+}
+.r4-ground-shader canvas {
+  inline-size: 100% !important;
+  block-size: 100% !important;
+}
+.r4-ground-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, var(--w-paper) 0%, transparent 18%, transparent 78%, var(--w-paper) 100%);
+  opacity: 0.35;
+}
+
+/* ── 1 · the poster column ──────────────────────────────────────── */
+.w2-hero.r4-hero.r420-hero {
+  min-block-size: auto;
+  padding-block-end: 0;
+}
+.w2-hero.r4-hero.r420-hero .w2-hero-inner.r420-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: min(100%, 1240px);
+}
+.w2-hero.r4-hero.r420-hero .w2-hero-copy.r420-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  inline-size: 100%;
+}
+.w2-hero.r4-hero.r420-hero .w2-eyebrow {
+  justify-content: center;
+}
+.w2-hero.r4-hero.r420-hero .w2-hero-title {
+  font-size: clamp(64px, 8.4vw, 148px);
+  line-height: 0.82;
+  margin-block-end: var(--w-s6);
+}
+.r4-line-wrap {
+  display: block;
+  position: relative;
+  white-space: nowrap;
+}
+.w2-hero.r4-hero.r420-hero .w2-lede {
+  margin-inline: auto;
+  max-inline-size: 52ch;
+  text-align: center;
+}
+.w2-hero.r4-hero.r420-hero .w2-hero-actions {
+  justify-content: center;
+}
+
+/* ── 2 · the stage: window + depth layers ───────────────────────── */
+.r4-stage-wrap {
+  position: relative;
+  z-index: var(--r4-z-front);
+  inline-size: min(920px, 94%);
+  margin-block-start: var(--w-s8);
+  margin-block-end: var(--w-s9);
+}
+.r4-window {
+  background: var(--w-surface);
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-xl);
+  box-shadow: var(--w-shadow-3);
+  padding: var(--w-s5) var(--w-s6);
+  text-align: start;
+  will-change: transform;
+}
+.r4-win-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--w-s3);
+  padding-block-end: var(--w-s3);
+  border-block-end: 1px solid var(--w-line);
+  margin-block-end: var(--w-s4);
+}
+.r4-win-title {
+  font-weight: 700;
+  font-size: var(--w-fs-h4);
+  color: var(--w-ink);
+}
+.r4-win-dots {
+  display: inline-flex;
+  gap: var(--w-s1);
+}
+.r4-win-dots i {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--w-line-strong);
+}
+.r4-win-dots i:last-child {
+  background: var(--w-amber);
+}
+.r4-win-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--w-s3);
+  align-items: start;
+}
+.r4-win-main {
+  display: grid;
+  gap: var(--w-s2);
+}
+.r4-win-course {
+  font-size: var(--w-fs-h3);
+  color: var(--w-ink);
+}
+.r4-win-sub {
+  color: var(--w-ink-2);
+  font-size: var(--w-fs-body);
+}
+.r4-win-bar-fill {
+  margin-block: var(--w-s2);
+}
+.r4-win-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--w-s2);
+}
+.r4-win-day b {
+  flex-basis: 100%;
+  color: var(--w-ink);
+}
+/* depth chips + mastery path ride the window's edges */
+.w2-hero.r4-hero.r420-hero .r4-cards {
+  z-index: 3;
+}
+.w2-hero.r4-hero.r420-hero .r4-card--notif {
+  inset-inline-start: 20px;
+  inset-inline-end: auto;
+  top: -26px;
+}
+.w2-hero.r4-hero.r420-hero .r4-card--lecture {
+  inset-inline-end: -42px;
+  inset-inline-start: auto;
+  top: -24px;
+}
+.w2-hero.r4-hero.r420-hero .r4-path {
+  inset-inline-end: -84px;
+  inset-inline-start: auto;
+  top: auto;
+  bottom: -58px;
+  inline-size: min(300px, 82%);
+  z-index: 4;
+}
+
+/* ── 3 · the cursor companion (StageCursor) ─────────────────────── */
+.stage-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+}
+.stage-cursor-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--w-ink);
+  transition: scale var(--w-dur-base) var(--w-ease-out), opacity var(--w-dur-fast) var(--w-ease-out);
+}
+.stage-cursor[data-state='hot'] .stage-cursor-ring { scale: 1.55; }
+.stage-cursor[data-state='label'] .stage-cursor-ring { scale: 0.4; opacity: 0; }
+.stage-cursor-label {
+  position: absolute;
+  padding: 7px 14px;
+  border-radius: var(--w-r-pill);
+  background: var(--w-ink);
+  color: var(--w-paper);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.7;
+  transition: opacity var(--w-dur-fast) var(--w-ease-out), scale var(--w-dur-base) var(--w-ease-out);
+}
+.stage-cursor[data-state='label'] .stage-cursor-label { opacity: 1; scale: 1; }
+
+/* ── 4 · tablet/phone: same poster, stacked, chips in flow ──────── */
+@media (max-width: 980px) {
+  .w2-hero.r4-hero.r420-hero .r4-path {
+    inset-inline-end: 0;
+    bottom: -24px;
+  }
+}
+@media (max-width: 720px) {
+  .w2-hero.r4-hero.r420-hero .w2-hero-title {
+    font-size: clamp(52px, 15vw, 74px);
+    line-height: 0.9;
+  }
+  .r4-win-body {
+    grid-template-columns: 1fr;
+  }
+  .r4-stage-wrap {
+    margin-block-start: var(--w-s7);
+    margin-block-end: var(--w-s8);
+  }
+  .w2-hero.r4-hero.r420-hero .r4-card--lecture { display: none; }
+}
+
+/* Jomhuria's internal leading still separates the lines at .82 —
+   pull line 2 up into line 1's descent space and seat the drawn
+   underline on line 2's own baseline (measured on device shots). */
+.w2-hero.r4-hero.r420-hero .r4-line-wrap[data-line='1'] {
+  margin-block-start: -0.4em;
+}
+.w2-hero.r4-hero.r420-hero .r4-underline {
+  display: none; /* poster scale carries the line; the stroke collided with descenders */
+}

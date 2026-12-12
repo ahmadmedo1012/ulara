@@ -48,6 +48,8 @@ function bezierArg(tokenValue: string): string | null {
   return nums.join(',');
 }
 
+const customEasesReady = new Set<string>();
+
 function ensureCustomEases(): void {
   registerStage();
   const wanted: Array<[string, ReturnType<typeof getMotionEase>]> = [
@@ -55,19 +57,21 @@ function ensureCustomEases(): void {
     ['stage-in-out', getMotionEase('standard')],
   ];
   for (const [name, token] of wanted) {
-    if (CustomEase.get(name)) continue;
+    if (customEasesReady.has(name)) continue;
     const arg = bezierArg(token);
-    // Token read failed (no DOM / jsdom): fall back to a GSAP stock
-    // curve under the same name so call sites never branch.
-    if (arg) CustomEase.create(name, arg);
-    else CustomEase.create(name, name === 'stage-out' ? 'power3.out' : 'power2.inOut');
+    // Token read failed (no DOM / jsdom): CustomEase.create rejects
+    // stock ease names, so leave it uncreated — stageEase() then
+    // returns the stock string directly. Never throws. (r420 fix:
+    // the jsdom funnel suite died on create(name, 'power3.out').)
+    if (arg) { CustomEase.create(name, arg); customEasesReady.add(name); }
   }
 }
 
 /** The token-derived ease names scenes animate with. */
 export function stageEase(name: 'out' | 'inOut' = 'out'): string {
   ensureCustomEases();
-  return name === 'out' ? 'stage-out' : 'stage-in-out';
+  const custom = name === 'out' ? 'stage-out' : 'stage-in-out';
+  return customEasesReady.has(custom) ? custom : name === 'out' ? 'power3.out' : 'power2.inOut';
 }
 
 export function stageReducedMotion(): boolean {
@@ -91,18 +95,23 @@ export function stageFinePointer(): boolean {
  * Returns a cleanup fn. No-op without a live Lenis (reduced-motion,
  * coarse pointers, tests) — ScrollTrigger then rides native scroll.
  */
+let stageSynced = false;
+
 export function syncStageScroll(): () => void {
   registerStage();
   ensureCustomEases();
   gsap.ticker.lagSmoothing(0);
+  if (stageSynced) return () => undefined;
   const lenis = getLenis();
   if (!lenis) return () => undefined;
+  stageSynced = true;
   const onScroll = () => ScrollTrigger.update();
   lenis.on('scroll', onScroll);
   const raf = (time: number) => lenis.raf(time * 1000);
   gsap.ticker.add(raf);
   ScrollTrigger.refresh();
   return () => {
+    stageSynced = false;
     lenis.off('scroll', onScroll);
     gsap.ticker.remove(raf);
   };
@@ -149,3 +158,8 @@ export function splitStageWords(target: Element): SplitText {
 }
 
 export { gsap, ScrollTrigger, SplitText, useGSAP };
+
+/* Register on import: scenes create ScrollTrigger tweens as their
+   first GSAP act, before any helper runs — registration must already
+   have happened (and must survive jsdom, where helpers bail). */
+registerStage();
