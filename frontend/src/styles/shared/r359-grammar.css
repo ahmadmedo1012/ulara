@@ -954,15 +954,17 @@ a.pf-stat:hover { background: var(--surface-2); }
 }
 
 /* Inline account and program actions keep their text rhythm on desktop.
-   On phones the link itself owns the touch area, including inside prose. */
-@media (max-width: 767px) {
-  .set-note a, .inst-crumb a {
-    display: inline-flex;
-    align-items: center;
-    vertical-align: middle;
-    min-block-size: var(--touch-floor, 44px);
-    min-inline-size: var(--touch-floor, 44px);
-  }
+   On phones the link itself owns the touch area, including inside prose.
+   VE2 (2026-12-12): the floor is unconditional — measured live on
+   /settings at 1440 the prose links were 63×19 / 91×19 (cap 13px),
+   sub-floor at desktop too. Inline-flex keeps the glyphs on the
+   baseline run; only the hit area grows. */
+.set-note a, .inst-crumb a {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  min-block-size: var(--touch-floor, 44px);
+  min-inline-size: var(--touch-floor, 44px);
 }
 
 /* Secondary dashboard readings open in place with native keyboard semantics. */
