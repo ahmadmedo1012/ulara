@@ -24,10 +24,18 @@
 
 .w2-hero-w {
   display: inline-block;
+  /* stage2 batch-1: the split words render back-to-back; the space
+     between neighbours is carried by the word itself (padding-inline-end)
+     so Arabic joining and layout stay honest — measure: neighbours sat
+     adjacent (جامعتك|كلّها) at display size. The trailing word's pad
+     is the line-end inset the balanced line already absorbs. */
+  padding-inline-end: 0.15em;
   animation: w2-word-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
   animation-delay: calc(var(--wi, 0) * var(--life-stagger, 48ms) + 90ms);
   will-change: transform, opacity;
 }
+/* the last word of a line carries no trailing pad (line-end inset) */
+.w2-hero-line .w2-hero-w:last-child { padding-inline-end: 0; }
 
 @keyframes w2-word-in {
   from { opacity: 0; transform: translateY(var(--life-rise, 14px)); }
