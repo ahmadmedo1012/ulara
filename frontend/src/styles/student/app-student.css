@@ -487,9 +487,13 @@
 .r404-gamif section {
   margin-block-start: var(--w-s6);
 }
-/* the hero card's course name takes the display face */
+/* the hero card's course name (stage2-lead): was the display face —
+   measured live, Reem Kufi 600's Arabic subset overlaps glyphs at
+   display sizes; Plex Sans Arabic 600 renders clean (probe clips).
+   This seat out-specifies the student.css base, so the reseat lands
+   here; the base seat carries the same face for non-r404 contexts. */
 .r404-dash .dash-resume-course-name {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: var(--w-fs-h2);
 }
 
