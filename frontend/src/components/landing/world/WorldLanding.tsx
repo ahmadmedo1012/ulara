@@ -40,6 +40,44 @@ export default function WorldLanding() {
   /* the reveal engine — scoped to this page's root */
   useEffect(() => initWorldReveal(rootRef.current), []);
 
+  /* r420 P3b — kinetic section titles: every .w2-section-title on
+     the landing rises word-by-word (masked) when its chapter
+     arrives. Runs after fonts land (real metrics); zero-height
+     titles (jsdom/tests) and RM keep the plain text seat. */
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let stale = false;
+    const cleanups: Array<() => void> = [];
+    const setup = () => {
+      void import('../../../lib/motion/stage').then(({ gsap, splitStageWords, stageEase }) => {
+        if (stale || !rootRef.current) return;
+        rootRef.current.querySelectorAll<HTMLElement>('.w2-section-title').forEach((title) => {
+          if (title.childElementCount > 0 || title.offsetHeight === 0) return;
+          const split = splitStageWords(title);
+          const tween = gsap.from(split.words, {
+            yPercent: 115,
+            duration: 0.85,
+            stagger: 0.06,
+            ease: stageEase('out'),
+            scrollTrigger: {
+              trigger: title,
+              start: 'top 86%',
+              toggleActions: 'play none none none',
+              once: true,
+            },
+          });
+          cleanups.push(() => { tween.scrollTrigger?.kill(); tween.kill(); split.revert(); });
+        });
+      }).catch(() => undefined);
+    };
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => { if (!stale) setup(); }).catch(() => setup());
+    } else {
+      setup();
+    }
+    return () => { stale = true; cleanups.forEach((fn) => fn()); };
+  }, []);
+
   /* r420 P2 — the GSAP stage sync: ScrollTrigger rides the house
      guest Lenis (fine pointers; native scroll otherwise, and the
      sync itself no-ops without a live Lenis). Refresh once fonts

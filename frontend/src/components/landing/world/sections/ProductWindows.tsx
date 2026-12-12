@@ -9,7 +9,9 @@
  * natively; the window body keeps its own scroll area with
  `overscroll-behavior: contain` so a swipe never hijacks the page.
  */
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { ScrollTrigger, stageMatchMedia } from '../../../../lib/motion/stage';
+import '../../../../styles/landing/landing-stage-chapters.css';
 import { SeamArt } from '../worldArt';
 import '../../../../styles/landing/stage2-artdir.css';
 import { useCountUp } from '../../../../lib/life/useLife';
@@ -42,7 +44,38 @@ export default function ProductWindows() {
      offscreen / hidden tab / reduced motion (static twin = final frame) */
   const lifeRef = useLifeGate<HTMLDivElement>(0.6);
 
-  const select = (id: TabId) => {
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+    return stageMatchMedia(({ isDesktop }) => {
+      if (!isDesktop) return;
+      const st = ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: () => `+=${window.innerHeight * 3.2}`,
+        pin: true,
+        onUpdate: (self) => {
+          if (manualRef.current) return;
+          const idx = Math.min(TABS.length - 1, Math.floor(self.progress * TABS.length));
+          if (idx !== morphIdxRef.current) {
+            morphIdxRef.current = idx;
+            select(TABS[idx]!.id, true);
+          }
+        },
+      });
+      return () => { st.kill(); };
+    });
+  }, []);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  /* r420 P3b — the pinned role morph: scroll advances the tabs on
+     desktop; ANY manual grab (click/keyboard) of the rail retires
+     the auto-advance for the rest of the visit (the visitor owns
+     the window the moment they touch it). */
+  const manualRef = useRef(false);
+  const morphIdxRef = useRef(0);
+  const select = (id: TabId, viaScroll = false) => {
+    if (!viaScroll) manualRef.current = true;
     setActive(id);
     /* keep the chosen tab chip visible in the scrolling rail */
     const rail = railRef.current;
@@ -70,7 +103,7 @@ export default function ProductWindows() {
   };
 
   return (
-    <section className="w2-windows" id="product" aria-labelledby="w2-windows-title">
+    <section className="w2-windows" id="product" aria-labelledby="w2-windows-title" ref={sectionRef}>
       <div className="w2-sheet-seam" data-w2-reveal aria-hidden="true">
         <SeamArt />
       </div>

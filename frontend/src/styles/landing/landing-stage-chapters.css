@@ -153,3 +153,15 @@
   .stage-progress { display: none; }
   .ink-line { opacity: 1; }
 }
+
+/* ── 5 · product window panel entrance (tab morph crossfade) ── */
+@keyframes stage-panel-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.w2-window-body > * {
+  animation: stage-panel-in var(--w-dur-slow) var(--w-ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .w2-window-body > * { animation: none; }
+}

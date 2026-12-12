@@ -134,8 +134,8 @@ export function stageMatchMedia(
       reduced: '(prefers-reduced-motion: reduce)',
     },
     (ctx) => {
-      if (ctx.conditions?.reduced) return;
-      scene({ isDesktop: Boolean(ctx.conditions?.desktop), isPhone: Boolean(ctx.conditions?.phone) });
+      if (ctx.conditions?.reduced) return undefined;
+      return scene({ isDesktop: Boolean(ctx.conditions?.desktop), isPhone: Boolean(ctx.conditions?.phone) });
     },
   );
   return () => mm.revert();
