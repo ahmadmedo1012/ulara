@@ -115,6 +115,28 @@ for (const theme of THEMES) {
           await page.reload();
           await page.waitForLoadState('networkidle');
           await page.evaluate(() => document.fonts.ready);
+          // determinism (late section data, capture setup only —
+          // assertions and ratios untouched): under CI load a section
+          // query occasionally resolves (or exhausts its retries)
+          // AFTER networkidle + the settle below, so one pass captures
+          // the ErrorBoundary plate («تعذّر تحميل هذا القسم») and the
+          // next the loaded section — measured rotating single-page
+          // determinism failures (teacher-dark, exams-dark/light,
+          // owner-dark across consecutive runs). Wait, bounded, for
+          // the plate to be absent BEFORE the settle+park; a plate
+          // that persists past the bound still captures (and reports)
+          // exactly as before. Text-scoped so the 404 page (same
+          // .nf-title class, different words) never waits.
+          await page
+            .waitForFunction(
+              () => {
+                const h = document.querySelector('.nf-title');
+                return !h || !(h.textContent ?? '').includes('تعذّر تحميل');
+              },
+              undefined,
+              { timeout: 15_000 },
+            )
+            .catch(() => undefined);
           // r416 determinism (capture setup only — the assertions and
           // their ratios are untouched). EVERY page can carry JS rAF
           // springs that `animations: 'disabled'` cannot see (life.ts
