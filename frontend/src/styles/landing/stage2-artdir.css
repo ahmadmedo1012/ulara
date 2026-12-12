@@ -60,6 +60,9 @@
 .w2-hero.r4-hero .r4-card {
   rotate: 0deg;
 }
+.w2-faq .w2-faq-item,
+.w2-journey .w2-skin,
+.r4-path,
 .w2-hero.r4-hero .r4-card,
 .w2-pillars.r5-pillars .r5-card {
   border-radius: var(--w-r-md);
@@ -113,11 +116,15 @@
 
 /* ── shared grammar: one tick, one title rung, one plate (grouped
    selectors — the declarations live once, every surface wears them) ── */
+.w2-faq .w2-section-head,
+.w2-windows .w2-section-head,
 .w2-institutions .w2-section-head,
 .w2-principles .w2-principles-copy,
 .w2-pillars.r5-pillars .w2-section-head {
   position: relative;
 }
+.w2-faq .w2-section-head::before,
+.w2-windows .w2-section-head::before,
 .w2-institutions .w2-section-head::before,
 .w2-principles .w2-principles-copy::before,
 .w2-footer.r4-footer .w2-footer-cta-copy::before,
@@ -130,6 +137,9 @@
   background: var(--w-amber);
   border-radius: var(--w-r-pill);
 }
+.w2-faq .w2-section-title,
+.w2-journey .w2-section-title,
+.w2-windows .w2-section-title,
 .w2-institutions .w2-section-title,
 .w2-principles .w2-section-title,
 .w2-pillars.r5-pillars .w2-section-title {
@@ -222,6 +232,30 @@
   background: var(--w-paper-2);
   border: 1px solid var(--w-line);
   border-radius: var(--w-r-sm);
+}
+
+/* ── 14 · batch 5 uniques: window corners, faq open shadow, tabular reads ── */
+.w2-windows .w2-window-chrome {
+  border-radius: var(--w-r-md) var(--w-r-md) 0 0;
+  border-color: var(--w-line-strong);
+}
+.w2-windows .w2-window-body {
+  border-radius: 0 0 var(--w-r-md) var(--w-r-md);
+  border-color: var(--w-line-strong);
+}
+.w2-faq .w2-faq-item[data-open='true'] {
+  box-shadow: var(--w-shadow-2);
+}
+.w2-faq .w2-faq-icon {
+  color: var(--w-amber-text);
+}
+.r4-path-pct,
+.r4-path-count,
+.w2-window-address,
+.w2-skin-min,
+.w2-skin-chip,
+.w2-skin-ring-pct {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── 13 · public header seam: the instrument rule when scrolled ──── */
