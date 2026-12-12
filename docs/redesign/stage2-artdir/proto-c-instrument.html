@@ -1,0 +1,53 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>ج — أداة أكاديمية حديثة</title><style>
+:root{--paper:#FBF6EC;--paper2:#F4ECDC;--surface:#FFFDF8;--ink:#1E1A3C;--ink2:#4B4768;--line:rgb(30 26 60/.14);--amber:#F29A1F;--amberT:#8A4E05;--royal:#2540D9;--ok:#14684A}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans Arabic','Noto Kufi Arabic',system-ui,sans-serif;line-height:1.8;padding:48px clamp(20px,6vw,90px)}
+.lab{font-size:12px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:10px}
+.lab::after{content:'';flex:1;border-block-start:1px solid var(--line)}
+.lab i{inline-size:8px;block-size:8px;background:var(--amber);border-radius:2px;flex:none}
+h1{font-size:clamp(46px,6.8vw,82px);line-height:1.28;font-weight:700;letter-spacing:0;margin-block:18px 12px;max-inline-size:13ch}
+h1 em{font-style:normal;color:var(--amberT);border-block-end:6px solid var(--amber)}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:start}
+.lede{font-size:19px;color:var(--ink2);max-inline-size:44ch}
+.cta{display:flex;gap:12px;margin-block-start:24px}
+.btn{padding:13px 26px;border-radius:12px;font-weight:700;text-decoration:none;font-size:17px}
+.btn.a{background:var(--ink);color:var(--paper);box-shadow:inset 0 -3px 0 rgb(0 0 0/.45),0 0 0 1px var(--ink)}
+.btn.q{background:var(--surface);color:var(--ink);box-shadow:inset 0 -4px 0 rgb(30 26 60/.07),0 0 0 1px var(--line)}
+.panel{background:var(--ink);color:#F5EFE2;border-radius:22px;padding:26px;box-shadow:0 18px 36px -18px rgb(30 26 60/.5)}
+.panel .lab{color:#CFC8D8}.panel .lab::after{border-color:rgb(245 239 226/.2)}
+.read{display:flex;justify-content:space-between;align-items:baseline;padding-block:14px;border-block-end:1px solid rgb(245 239 226/.16)}
+.read b{font-size:34px;font-variant-numeric:tabular-nums;line-height:1.2}
+.read span{font-size:13px;color:#CFC8D8}
+.read .dot{color:var(--amber);font-size:15px;font-weight:700}
+.panel p{font-size:13px;color:#9A94B3;padding-block-start:12px}
+h2{font-size:clamp(30px,3.4vw,44px);margin-block:54px 4px;line-height:1.35}
+.sub{color:var(--ink2);font-size:18px;margin-block-end:22px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 6px 18px -10px rgb(30 26 60/.18)}
+.card .tick{display:flex;justify-content:space-between;align-items:center;margin-block-end:12px}
+.card .tick i{inline-size:34px;block-size:34px;border-radius:10px;background:var(--paper2);display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--amberT);font-size:15px}
+.card .st{font-size:12px;color:var(--ok);font-weight:700}
+.card h3{font-size:23px;line-height:1.45;margin-block-end:8px}
+.card p{font-size:15px;color:var(--ink2)}
+.bar{block-size:6px;border-radius:99px;background:var(--paper2);margin-block:14px;overflow:hidden}
+.bar i{display:block;block-size:100%;background:var(--amber);border-radius:99px}
+.card a{color:var(--royal);font-weight:700;text-decoration:none;font-size:15px}
+@media(max-width:860px){.grid,.cards{grid-template-columns:1fr}}
+</style></head><body>
+<p class="lab"><i></i> للجامعات ومؤسسات التعليم العالي · قراءة مباشرة</p>
+<div class="grid"><div>
+<h1>جامعتك كلّها <em>في حسابٍ واحد.</em></h1>
+<p class="lede">المقررات والجداول والاختبارات والنتائج لجامعتك، في حساب واحد. الطالب يتابع درسه، والأستاذ يصحّح ويتابع طلابه، والإدارة تتابع أرقام فصلها.</p>
+<div class="cta"><a class="btn a" href="#">أنشئ حسابك</a><a class="btn q" href="#">تسجيل الدخول</a></div>
+</div>
+<aside class="panel"><p class="lab"><i></i> لوحة القياس — بيانات تجريبية</p>
+<div class="read"><div><b>١٬٠٤٢</b><br><span>طالبًا</span></div><span class="dot">● حيّ</span></div>
+<div class="read"><div><b>١٣٧</b><br><span>مدرّسًا</span></div><span class="dot">● حيّ</span></div>
+<div class="read"><div><b>٣٤٢</b><br><span>مقررًا</span></div><span class="dot">● حيّ</span></div>
+<p>أرقامٌ من بيئة العرض — تُستبدل ببيانات جامعتك عند الإطلاق.</p></aside></div>
+<h2>ما تتغيّره أُلارا</h2><p class="sub">ثلاثة عدادات، لكلّ جهةٍ عدادها — وكلّ عدادٍ يقرأ بيانات المنصّة نفسها.</p>
+<div class="cards">
+<div class="card"><div class="tick"><i>ط</i><span class="st">جاهز ●</span></div><h3>الطالب — مسارُ إتقانٍ مرئي</h3><p>المقررات والواجبات والاختبارات تجتمع في مسار إتقانٍ لكل مقرر، مع تنبيهٍ هادئ قبل كل استحقاق.</p><div class="bar"><i style="inline-size:68%"></i></div><a href="#">استعرض المزايا ←</a></div>
+<div class="card"><div class="tick"><i>ح</i><span class="st">جاهز ●</span></div><h3>بيئة العمل — لوحةٌ واحدة</h3><p>الجداول والحضور والمختبرات والمكتبة والإعلانات تعمل كنظامٍ واحد متصل بالتقويم الأكاديمي.</p><div class="bar"><i style="inline-size:82%"></i></div><a href="#">استكشف بيئة العمل ←</a></div>
+<div class="card"><div class="tick"><i>إ</i><span class="st">جاهز ●</span></div><h3>الإدارة — أرقامٌ تقود القرار</h3><p>تقارير الحضور والأداء وجودة الاختبارات تُبنى من بيانات المنصّة نفسها، بصلاحياتٍ دقيقة لكل دور.</p><div class="bar"><i style="inline-size:74%"></i></div><a href="#">عن المنصّة ←</a></div>
+</div></body></html>
