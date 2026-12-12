@@ -70,7 +70,12 @@ for (const theme of THEMES) {
             if (type === 'stylesheet') {
               const response = await route.fetch();
               const body = (await response.text()).replace(/font-display:\s*optional/g, 'font-display: block');
-              return route.fulfill({ response, body });
+              /* text() is already decoded: drop the original encoding /
+                 length or the browser truncates the rewritten sheet. */
+              const headers = { ...response.headers(), 'content-type': 'text/css; charset=utf-8' };
+              delete headers['content-encoding'];
+              delete headers['content-length'];
+              return route.fulfill({ status: response.status(), headers, body });
             }
             if (type !== 'document') return route.continue();
             const response = await route.fetch();
