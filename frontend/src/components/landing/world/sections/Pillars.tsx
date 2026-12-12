@@ -34,6 +34,12 @@ import {
 import '../../../../styles/public/public-bento.css';
 import '../../../../styles/landing/landing-bento.css';
 import '../../../../styles/landing/stage2-artdir.css';
+/* r420 P3 — the pillars become the horizontal gallery: pinned +
+   scrubbed on desktop fine pointers, snap-swipe on phones
+   (landing-stage-chapters.css §2–3). */
+import '../../../../styles/landing/landing-stage-chapters.css';
+import { useEffect, useRef } from 'react';
+import { gsap, stageMatchMedia } from '../../../../lib/motion/stage';
 
 interface Pillar {
   kind: 0 | 1 | 2;
@@ -163,9 +169,36 @@ export default function Pillars() {
   const c1 = usePointerVars<HTMLDivElement>();
   const c2 = usePointerVars<HTMLDivElement>();
   const refs = [c0, c1, c2];
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  /* r420 P3 — desktop: the section pins and the card track scrubs
+     sideways (RTL: content extends to the left, so x travels
+     positive). Phones/RM keep the static/snap composition. */
+  useEffect(() => {
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!section || !track) return undefined;
+    return stageMatchMedia(({ isDesktop }) => {
+      if (!isDesktop) return;
+      const dist = () => Math.max(0, track.scrollWidth - section.clientWidth);
+      gsap.to(track, {
+        x: () => dist(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: () => `+=${dist()}`,
+          pin: true,
+          scrub: 0.4,
+          invalidateOnRefresh: true,
+        },
+      });
+    });
+  }, []);
 
   return (
-    <section className="w2-pillars r4-bento r5-pillars" id="pillars" aria-labelledby="w2-pillars-title">
+    <section className="w2-pillars r4-bento r5-pillars" id="pillars" aria-labelledby="w2-pillars-title" ref={sectionRef}>
       <div className="w2-section-head" data-w2-reveal>
         <h2 className="w2-section-title" id="w2-pillars-title">ما تتغيّره أُلارا</h2>
         <p className="w2-section-lede">
@@ -174,7 +207,7 @@ export default function Pillars() {
       </div>
       {/* r4-bento-grid class kept for the atlas anchor (the capture tools
           target it across the redesign) */}
-      <div className="r4-bento-grid r5-pillars-grid">
+      <div className="r4-bento-grid r5-pillars-grid" ref={trackRef}>
         {PILLARS.map((p, i) => {
           const Demo = DEMOS[p.kind];
           return (

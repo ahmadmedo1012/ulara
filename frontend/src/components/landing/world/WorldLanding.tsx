@@ -27,6 +27,8 @@ import Principles from './sections/Principles';
 import Faq from './sections/Faq';
 import { initWorldReveal } from './reveal';
 import StageCursor from './sections/StageCursor';
+import StageProgress from './sections/StageProgress';
+import InkStage from './sections/InkStage';
 import { syncStageScroll } from '../../../lib/motion/stage';
 
 /* the footer rides a lazy chunk: the landing entry stays lean */
@@ -77,12 +79,14 @@ export default function WorldLanding() {
     <div className="w2-root" ref={rootRef} data-past-hero="false">
       <a href="#main" className="w2-skip">تخطَّ إلى المحتوى</a>
       <StageCursor />
+      <StageProgress />
       <WorldPublicHeader />
       <main id="main" tabIndex={-1} className="w2-page">
         <Hero />
         <ProductWindows />
         <Pillars />
         <Journey />
+        <InkStage />
         <Institutions />
         <Principles />
         <Faq />
