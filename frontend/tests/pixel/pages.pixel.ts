@@ -209,6 +209,11 @@ for (const theme of THEMES) {
             await document.fonts.ready;
             const all = Array.from(document.fonts).map((f) => `${f.family}/${f.weight}:${f.status}`);
             const h = document.querySelector('h1');
+            const chain: string[] = [];
+            for (let el = h as Element | null; el && chain.length < 6; el = el.parentElement) {
+              const r = el.getBoundingClientRect();
+              chain.push(`${el.tagName.toLowerCase()}.${(el.className || '').toString().split(' ')[0]}=${r.width.toFixed(1)}`);
+            }
             const w = document.querySelector('[class*="wordmark"], header a');
             const box = (el: Element | null) => {
               if (!el) return null;
@@ -216,11 +221,12 @@ for (const theme of THEMES) {
               const cs = getComputedStyle(el);
               return `${Math.round(r.width)}x${Math.round(r.height)}@${Math.round(r.top)} ${cs.fontFamily.split(',')[0]} ${cs.fontSize}`;
             };
-            return { notLoaded: all.filter((s) => !s.endsWith(':loaded')), h1: box(h), mark: box(w), ready: document.fonts.status, sb: `${document.documentElement.clientWidth}/${window.innerWidth} scroll=${document.documentElement.scrollHeight}/${window.innerHeight} body=${document.body.scrollHeight}` };
+            return { chain: chain.join('>'), notLoaded: all.filter((s) => !s.endsWith(':loaded')), h1: box(h), mark: box(w), ready: document.fonts.status, sb: `${document.documentElement.clientWidth}/${window.innerWidth} scroll=${document.documentElement.scrollHeight}/${window.innerHeight} body=${document.body.scrollHeight}` };
           });
           console.log(`[pix] ${p.name}-${width}-${theme} sheets=${sheets.length} ${sheets.join(' | ')}`);
           console.log(`[pix] ${p.name}-${width}-${theme} fonts=${probe.ready} notLoaded=${probe.notLoaded.length} ${probe.notLoaded.join(',')}`);
           console.log(`[pix] ${p.name}-${width}-${theme} h1=${probe.h1} mark=${probe.mark} ${probe.sb}`);
+          if (p.name === 'landing') console.log(`[pix] ${p.name}-${width}-${theme} chain=${probe.chain}`);
           await expect(page).toHaveScreenshot(`${p.name}-${width}-${theme}.png`, {
             fullPage: false,
             animations: 'disabled',
