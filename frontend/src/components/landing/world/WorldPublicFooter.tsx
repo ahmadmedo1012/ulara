@@ -14,6 +14,7 @@ import { useThemeStore } from '../../../stores/theme.store';
 import { usePointerLife } from '../../../lib/life/useLife';
 import '../../../styles/public/public-footer.css';
 import '../../../styles/landing/landing-footer.css';
+import '../../../styles/landing/stage2-artdir.css';
 
 const MODE_LABEL: Record<'light' | 'dark' | 'system', string> = {
   light: 'النهاري',

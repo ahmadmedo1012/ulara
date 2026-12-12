@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../../lib/routes';
 import { SeamArt } from '../worldArt';
 import '../../../../styles/landing/landing-trust.css';
+import '../../../../styles/landing/stage2-artdir.css';
 
 interface FaqItem {
   q: string;

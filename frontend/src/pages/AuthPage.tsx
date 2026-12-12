@@ -39,6 +39,7 @@ import type { ApiError } from '../lib/api';
 import AuthSidePanel from '../components/landing/world/AuthSidePanel';
 import '../styles/auth/r397-app.css';
 import '../styles/auth/world-auth.css';
+import '../styles/auth/stage2-auth.css';
 
 /** Login-error envelope the backend rejects with (lib/errors.ts):
  *  `{ error: { code, message } }` — the message is authored Arabic. */

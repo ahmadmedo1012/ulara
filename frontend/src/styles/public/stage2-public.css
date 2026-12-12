@@ -1,0 +1,64 @@
+/* ════════════════════════════════════════════════════════════════════
+   stage2-artdir — batch 4: colleges index/detail + public-kit pages
+   in the Modern Academic Instrument grammar. OWNED BY
+   CollegePages.tsx + public-kit/kit.tsx (imported last on those
+   surfaces). Tokens only (--w-*); shared declarations live once in
+   grouped selectors. Visual/typography only — no flow changes.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── one tick for the public heads (grouped) ─────────────────────── */
+.college-page .inx-head::before,
+.college-page .guest-cta-band::before,
+.w369 .r405-toc-title::before {
+  content: '';
+  display: block;
+  inline-size: var(--w-s8);
+  block-size: var(--w-s1);
+  margin-block-end: var(--w-s3);
+  background: var(--w-amber);
+  border-radius: var(--w-r-pill);
+}
+.college-page .inx-head {
+  position: relative;
+}
+
+/* ── one title rung for the public heads (grouped) ───────────────── */
+.college-page .college-city-name,
+.w369 .r405-onward-head {
+  font-size: var(--w-fs-h2);
+  line-height: var(--w-lh-h2);
+}
+
+/* ── one plate finish for the kit cards (grouped) ────────────────── */
+.w369 .r405-toc,
+.w369 .r405-callout,
+.w369 .r405-linkrow {
+  border-color: var(--w-line-strong);
+  border-radius: var(--w-r-md);
+  box-shadow: var(--w-shadow-1);
+}
+
+/* ── colleges: the closing band becomes a surface plate ──────────── */
+.college-page .guest-cta-band {
+  background: var(--w-surface);
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-md);
+  box-shadow: var(--w-shadow-1);
+}
+.college-page .guest-cta-note {
+  color: var(--w-ink-2);
+}
+.college-page .college-city-count {
+  color: var(--w-ink-3);
+}
+
+/* ── public-kit: measured numbers, quiet meta ────────────────────── */
+.w369 .r405-fact-n {
+  font-variant-numeric: tabular-nums;
+}
+.w369 .r405-toc-title {
+  color: var(--w-ink-3);
+}
+.w369 .r405-callout-body {
+  color: var(--w-ink-2);
+}

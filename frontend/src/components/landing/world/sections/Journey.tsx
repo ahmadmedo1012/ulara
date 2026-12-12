@@ -42,6 +42,7 @@ import {
 } from '../preview/preview-data';
 import '../../../../styles/public/public-story.css';
 import '../../../../styles/landing/landing-story.css';
+import '../../../../styles/landing/stage2-artdir.css';
 
 interface Chapter {
   id: 'student' | 'teacher' | 'admin';

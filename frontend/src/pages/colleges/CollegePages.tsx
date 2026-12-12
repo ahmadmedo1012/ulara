@@ -47,6 +47,7 @@ import '../../styles/colleges.css';
 import '../../styles/landing/inner.css';
 // r405 (ember-public · W1): the how-track cards + the r405 editorial kit.
 import '../../styles/public/public-editorial.css';
+import '../../styles/public/stage2-public.css';
 import { formatDate } from '../../utils/numbers';
 import { EditorialHowPlate } from '../../components/landing/ink/editorial-how';
 

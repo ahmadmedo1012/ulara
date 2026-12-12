@@ -1,0 +1,269 @@
+/* ════════════════════════════════════════════════════════════════════
+   stage2-artdir — C «Modern Academic Instrument» (first batch).
+   OWNED BY: landing Hero + Pillars (imported from those components,
+   after their sheets: Hero.tsx, Pillars.tsx). Everything is scoped
+   under .w2-hero.r4-hero / .w2-pillars.r5-pillars and fed only by
+   --w-* contract tokens — no raw colours, no raw motion, so the
+   light/dark twins ride the contract flips for free.
+
+   The idea: the hero's existing parts become instruments, not
+   confetti. The eyebrow is a labelled readout rule; the stats strip
+   is a ledger with one amber tick; the floating cards lose their
+   tilt and pin and sit as flat plates; the Pillars head drops one
+   type rung and its cards take the same tick + squared plate, so
+   hero and section speak one grammar. Heritage kept: warm paper,
+   ink, one amber signal; royal stays links/info only.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · hero: the labelled readout eyebrow ─────────────────────── */
+.w2-hero.r4-hero .w2-eyebrow {
+  font-size: var(--w-fs-caption);
+  line-height: var(--w-lh-caption);
+  font-weight: 700;
+  color: var(--w-ink-3);
+  letter-spacing: 0; /* Arabic: never tracked */
+}
+/* the instrument rule: a short amber segment after the label */
+.w2-hero.r4-hero .w2-eyebrow::after {
+  content: '';
+  inline-size: var(--w-s7);
+  block-size: 2px;
+  background: var(--w-amber);
+  border-radius: var(--w-r-pill);
+}
+
+/* ── 2 · hero: lede measure (one calmer sentence block) ─────────── */
+.w2-hero.r4-hero .w2-lede {
+  max-inline-size: 46ch;
+  color: var(--w-ink-2);
+}
+
+/* ── 2b · hero: the second line fits its own line again ───────────
+   Measured at 1440 (before/after shots): at the shipped
+   clamp(76px, 9.4vw, 152px) the line «في حسابٍ واحد.» wrapped
+   mid-sentence, so the monumental statement read as three lines
+   and the drawn underline (sized to line 2) orphaned under
+   «واحد.» alone. One rung down on desktop only; the phone clamp
+   in landing-hero-base.css is untouched. */
+@media (min-width: 721px) {
+  .w2-hero.r4-hero .w2-hero-title {
+    font-size: clamp(64px, 8vw, 128px); /* type-gate: allow — measured fit for the shipped hero lines (see above) */
+  }
+}
+
+/* ── 3 · hero: the sky recedes one step (copy leads, art follows) ─ */
+.w2-hero.r4-hero .r4-sky {
+  opacity: 0.72;
+}
+
+/* ── 4 · hero: flat instrument plates (tilt + pin retired) ──────── */
+.w2-hero.r4-hero .r4-card {
+  rotate: 0deg;
+}
+.w2-faq .w2-faq-item,
+.w2-journey .w2-skin,
+.r4-path,
+.w2-hero.r4-hero .r4-card,
+.w2-pillars.r5-pillars .r5-card {
+  border-radius: var(--w-r-md);
+  border-color: var(--w-line-strong);
+  box-shadow: var(--w-shadow-1);
+}
+.w2-hero.r4-hero .r4-card::before {
+  content: none; /* the r405 pin dot — plates, not papers */
+}
+.w2-hero.r4-hero .r4-card-body b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 5 · hero: the stats strip becomes a readout ledger ─────────── */
+.w2-hero.r4-hero .w2-hero-stats {
+  position: relative;
+  border-block-start-color: var(--w-line-strong);
+}
+/* one amber tick on the ledger's top rule — the instrument needle */
+.w2-hero.r4-hero .w2-hero-stats::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: max(calc((100% - 1200px) / 2 + var(--w-s5)), var(--w-s5));
+  inline-size: var(--w-s9);
+  block-size: var(--w-s1);
+  background: var(--w-amber);
+  border-radius: var(--w-r-pill);
+}
+.w2-hero.r4-hero .w2-hero-stat .r4-num {
+  font-size: 1.55em;
+  color: var(--w-ink);
+  font-variant-numeric: tabular-nums;
+}
+.w2-hero.r4-hero .w2-hero-stat-label {
+  color: var(--w-ink-3);
+}
+
+/* ══ batch 2 — the same grammar across the rest of the landing ══ */
+
+/* ── 9 · faux-bold guard: the monumental seat stays at its true 400 ──
+   Measured in-browser (batch 2): the hero h1 already computes to
+   400 on Jomhuria (400-only face) because landing-hero-base.css
+   out-specifies the world.css base seat (600). Pin the true weight
+   here anyway, in the last-imported landing sheet, so no future
+   base-seat change can smear the display glyphs synthetically. */
+.w2-hero.r4-hero .w2-hero-title,
+.w2-footer.r4-footer .r4-footer-giant-word {
+  font-weight: 400;
+}
+
+/* ── shared grammar: one tick, one title rung, one plate (grouped
+   selectors — the declarations live once, every surface wears them) ── */
+.w2-faq .w2-section-head,
+.w2-windows .w2-section-head,
+.w2-institutions .w2-section-head,
+.w2-principles .w2-principles-copy,
+.w2-pillars.r5-pillars .w2-section-head {
+  position: relative;
+}
+.w2-faq .w2-section-head::before,
+.w2-windows .w2-section-head::before,
+.w2-institutions .w2-section-head::before,
+.w2-principles .w2-principles-copy::before,
+.w2-footer.r4-footer .w2-footer-cta-copy::before,
+.w2-pillars.r5-pillars .w2-section-head::before {
+  content: '';
+  display: block;
+  inline-size: var(--w-s8);
+  block-size: var(--w-s1);
+  margin-block-end: var(--w-s4);
+  background: var(--w-amber);
+  border-radius: var(--w-r-pill);
+}
+.w2-faq .w2-section-title,
+.w2-journey .w2-section-title,
+.w2-windows .w2-section-title,
+.w2-institutions .w2-section-title,
+.w2-principles .w2-section-title,
+.w2-pillars.r5-pillars .w2-section-title {
+  font-size: var(--w-fs-h2);
+  line-height: var(--w-lh-h2);
+}
+.w2-institutions .w2-inst-cta,
+.w2-footer.r4-footer .w2-footer-cta {
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-md);
+  padding: var(--w-s6) var(--w-s5);
+}
+.w2-pillars.r5-pillars .r5-card {
+  position: relative;
+}
+.w2-pillars.r5-pillars .r5-card::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: var(--w-s6);
+  inline-size: var(--w-s8);
+  block-size: var(--w-s1);
+  background: var(--w-amber);
+  border-radius: var(--w-r-pill);
+}
+
+/* ── 10 · institutions (colleges): squared plates + CTA panel ───── */
+.w2-institutions .w2-inst-card {
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-md);
+  box-shadow: var(--w-shadow-1);
+}
+.w2-institutions .w2-inst-mark {
+  border-radius: var(--w-r-sm);
+}
+.w2-institutions .w2-inst-name {
+  line-height: var(--w-lh-h4);
+}
+.w2-institutions .w2-inst-about {
+  color: var(--w-ink-2);
+}
+/* the closing door becomes an instrument panel, not a floating pill */
+.w2-institutions .w2-inst-cta {
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+}
+
+/* ── 11 · principles (the proof band): ledger rows ───────────────── */
+.w2-principles .w2-principles-list li {
+  border-block-start-color: var(--w-line-strong);
+}
+.w2-principles .w2-principles-list h3 {
+  line-height: var(--w-lh-h4);
+}
+.w2-principles .w2-principles-list p {
+  color: var(--w-ink-2);
+}
+.w2-principles .w2-principles-art {
+  opacity: 0.65; /* the plates recede one step, like the hero sky */
+}
+
+/* ── 12 · footer band + final CTA: the closing instrument panel ───
+   The footer ground is ink (flips in dark), so the CTA panel is
+   paper — the one ground guaranteed to read as a plate on either
+   theme — with ink text re-seated explicitly. */
+.w2-footer.r4-footer .w2-footer-cta {
+  background: var(--w-paper);
+  color: var(--w-ink);
+  box-shadow: var(--w-shadow-2);
+}
+.w2-footer.r4-footer .w2-footer-title {
+  line-height: var(--w-lh-h2);
+  color: var(--w-ink);
+}
+.w2-footer.r4-footer .w2-footer-lede {
+  color: var(--w-ink-2);
+  opacity: 1;
+}
+
+/* ── 7 · pillars: claim rung + inset demo window ─────────────────── */
+.w2-pillars.r5-pillars .r5-card-claim {
+  font-size: var(--w-fs-h3);
+  line-height: var(--w-lh-h3);
+}
+.w2-pillars.r5-pillars .r5-card-kicker {
+  font-variant-numeric: tabular-nums;
+}
+/* the embedded demo reads as an inset instrument window */
+.w2-pillars.r5-pillars .r5-demo {
+  background: var(--w-paper-2);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-sm);
+}
+
+/* ── 14 · batch 5 uniques: window corners, faq open shadow, tabular reads ── */
+.w2-windows .w2-window-chrome {
+  border-radius: var(--w-r-md) var(--w-r-md) 0 0;
+  border-color: var(--w-line-strong);
+}
+.w2-windows .w2-window-body {
+  border-radius: 0 0 var(--w-r-md) var(--w-r-md);
+  border-color: var(--w-line-strong);
+}
+.w2-faq .w2-faq-item[data-open='true'] {
+  box-shadow: var(--w-shadow-2);
+}
+.w2-faq .w2-faq-icon {
+  color: var(--w-amber-text);
+}
+.r4-path-pct,
+.r4-path-count,
+.w2-window-address,
+.w2-skin-min,
+.w2-skin-chip,
+.w2-skin-ring-pct {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 13 · public header seam: the instrument rule when scrolled ──── */
+.w2-header[data-scrolled='true'] {
+  border-block-end: 1px solid var(--w-line-strong);
+}
+
+/* ── 8 · reduced motion: nothing here animates; still by construction */
+@media (prefers-reduced-motion: reduce) {
+  .w2-hero.r4-hero .r4-sky { opacity: 1; }
+}

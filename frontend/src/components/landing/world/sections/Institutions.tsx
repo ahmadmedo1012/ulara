@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../../lib/routes';
 import { PREVIEW_INSTITUTIONS } from '../preview/preview-data';
 import { SeamArt } from '../worldArt';
+import '../../../../styles/landing/stage2-artdir.css';
 
 export default function Institutions() {
   return (

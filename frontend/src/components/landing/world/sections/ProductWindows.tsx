@@ -11,6 +11,7 @@
  */
 import { useId, useRef, useState } from 'react';
 import { SeamArt } from '../worldArt';
+import '../../../../styles/landing/stage2-artdir.css';
 import { useCountUp } from '../../../../lib/life/useLife';
 import { useLifeGate } from '../life/hooks';
 import {

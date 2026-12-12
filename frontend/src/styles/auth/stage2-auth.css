@@ -1,0 +1,69 @@
+/* ════════════════════════════════════════════════════════════════════
+   stage2-artdir — batch 3: the public entry surfaces (login/register)
+   in the Modern Academic Instrument grammar. OWNED BY AuthPage.tsx +
+   RegisterPage.tsx (imported last on those routes, after
+   world-auth.css). Scoped under .p369 (the auth pages' root); every
+   value is a --w-* contract token. Visual/typography/states only —
+   no layout, flow or submit behaviour changes.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── the card becomes a riveted plate: squared, strong rule, tick ── */
+.p369 .auth-card {
+  position: relative;
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-md);
+  box-shadow: var(--w-shadow-2);
+}
+
+/* ── the form head: tick, then meta, then the h2-rung title ──────── */
+.p369 .auth-form-header::before {
+  content: '';
+  display: block;
+  inline-size: var(--w-s8);
+  block-size: var(--w-s1);
+  margin-block-end: var(--w-s2);
+  background: var(--w-amber);
+  border-radius: var(--w-r-pill);
+}
+.p369 .auth-meta {
+  color: var(--w-amber-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0; /* Arabic meta — never tracked */
+}
+.p369 .auth-form-title {
+  font-size: var(--w-fs-h2);
+  line-height: var(--w-lh-h2);
+}
+.p369 .auth-form-sub {
+  color: var(--w-ink-2);
+}
+
+/* ── fields: instrument seats (focus/error states untouched) ─────── */
+.p369 .auth-input {
+  border-color: var(--w-line-strong);
+  border-radius: var(--w-r-sm);
+}
+.p369 .auth-submit {
+  border-radius: var(--w-r-md);
+}
+
+/* ── role choices + step dots: squared, tabular indices ──────────── */
+.p369 .role-card {
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-md);
+}
+.p369 .role-card:hover {
+  border-color: var(--w-line-strong);
+}
+.p369 .role-card-index {
+  color: var(--w-amber-text);
+  font-variant-numeric: tabular-nums;
+}
+.p369 .auth-step-dot {
+  border-radius: var(--w-r-sm);
+}
+
+/* ── the side panel art recedes one step (copy leads, art follows) ─ */
+.w2-auth-panel-svg {
+  opacity: 0.8;
+}

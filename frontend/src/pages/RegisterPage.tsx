@@ -26,6 +26,7 @@ import { ConsentLine } from '../components/ConsentLine';
 import type { AppRole } from '../stores/auth.store';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import AuthSidePanel from '../components/landing/world/AuthSidePanel';
+import '../styles/auth/stage2-auth.css';
 
 /**
  * Self-serve registration is restricted to academic roles.
