@@ -170,7 +170,19 @@ export default defineConfig({
       /* r416: stills are captured on the design's reduced-motion twin —
          the one state where no late-starting loop can paint a different
          phase on the generate vs check pass (see the spec header). */
-      use: { ...devices['Desktop Chrome'], locale: 'ar', reducedMotion: 'reduce' },
+      use: {
+        ...devices['Desktop Chrome'],
+        locale: 'ar',
+        reducedMotion: 'reduce',
+        /* r416: text antialiasing must not depend on the runner's
+           compositing path. The same glyphs rasterised with LCD subpixel
+           AA in one pass and greyscale AA in the next produced the
+           rotating 2k–40k text-only diffs. Pin greyscale, no hinting and
+           no subpixel positioning: one raster, every run. */
+        launchOptions: {
+          args: ['--disable-lcd-text', '--font-render-hinting=none', '--disable-font-subpixel-positioning'],
+        },
+      },
     },
     {
       // WS-F6 — surface-inventory producer (audit-script.md). Own testDir
