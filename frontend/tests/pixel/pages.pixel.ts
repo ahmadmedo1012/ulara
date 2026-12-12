@@ -38,6 +38,33 @@ for (const theme of THEMES) {
           viewport: { width, height: width === 390 ? 844 : 800 },
         });
         test('pixel', async ({ page }) => {
+          /* r416 determinism (first paint): font-display:optional picks
+             the webfont only when it lands inside the ~100ms block
+             period, so the same page can paint either face. Preload the
+             faces the pages use so the document's first layout has them
+             in hand; the warm-up + reload below then always paints the
+             real face. */
+          const FONT_PRELOADS = [
+            '/fonts/jomhuria-arabic-400-normal.woff2',
+            '/fonts/jomhuria-latin-400-normal.woff2',
+            '/fonts/reem-kufi-arabic-600-normal.woff2',
+            '/fonts/reem-kufi-arabic-700-normal.woff2',
+            '/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2',
+            '/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2',
+            '/fonts/geist-mono-400-normal-latin.woff2',
+          ];
+          await page.route('**/*', async (route, request) => {
+            if (request.resourceType() !== 'document') return route.continue();
+            const response = await route.fetch();
+            let body = await response.text();
+            if (body.includes('</head>') && !body.includes('rel="preload" as="font"')) {
+              const links = FONT_PRELOADS.map(
+                (href) => `<link rel="preload" as="font" type="font/woff2" href="${href}" crossorigin>`,
+              ).join('');
+              body = body.replace('</head>', `${links}</head>`);
+            }
+            await route.fulfill({ response, body });
+          });
           await page.goto(p.path);
           await page.waitForLoadState('networkidle');
           await page.evaluate(() => document.fonts.ready);
