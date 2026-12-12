@@ -60,6 +60,10 @@ for (const theme of THEMES) {
             '/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2',
             '/fonts/geist-mono-400-normal-latin.woff2',
           ];
+          const sheets: string[] = [];
+          page.on('console', (m) => {
+            if (m.text().startsWith('[pix]')) console.log(m.text());
+          });
           await page.route('**/*', async (route, request) => {
             const type = request.resourceType();
             /* stills must show ONE face: font-display:optional lets the
@@ -69,7 +73,9 @@ for (const theme of THEMES) {
                (already preloaded) font instead of racing its deadline. */
             if (type === 'stylesheet') {
               const response = await route.fetch();
-              const body = (await response.text()).replace(/font-display:\s*optional/g, 'font-display: block');
+              const raw = await response.text();
+              const body = raw.replace(/font-display:\s*optional/g, 'font-display: block');
+              sheets.push(`${request.url().split('/').pop()} optional=${(raw.match(/font-display:\s*optional/g) || []).length} block=${(body.match(/font-display:\s*block/g) || []).length}`);
               /* text() is already decoded: drop the original encoding /
                  length or the browser truncates the rewritten sheet. */
               const headers = { ...response.headers(), 'content-type': 'text/css; charset=utf-8' };
@@ -191,6 +197,25 @@ for (const theme of THEMES) {
           // cells measured 0.02 ratio between consecutive frames; the
           // app pixels themselves are stable (world integration).
           const ratio = p.name === 'landing' ? 0.03 : 0.002;
+          // TEMP instrument (r416): report the font state and the display
+          // text metrics at capture time so the two captured states can
+          // be told apart from the workflow log.
+          const probe = await page.evaluate(async () => {
+            await document.fonts.ready;
+            const all = Array.from(document.fonts).map((f) => `${f.family}/${f.weight}:${f.status}`);
+            const h = document.querySelector('h1');
+            const w = document.querySelector('[class*="wordmark"], header a');
+            const box = (el: Element | null) => {
+              if (!el) return null;
+              const r = el.getBoundingClientRect();
+              const cs = getComputedStyle(el);
+              return `${Math.round(r.width)}x${Math.round(r.height)}@${Math.round(r.top)} ${cs.fontFamily.split(',')[0]} ${cs.fontSize}`;
+            };
+            return { notLoaded: all.filter((s) => !s.endsWith(':loaded')), h1: box(h), mark: box(w), ready: document.fonts.status };
+          });
+          console.log(`[pix] ${p.name}-${width}-${theme} sheets=${sheets.length} ${sheets.join(' | ')}`);
+          console.log(`[pix] ${p.name}-${width}-${theme} fonts=${probe.ready} notLoaded=${probe.notLoaded.length} ${probe.notLoaded.join(',')}`);
+          console.log(`[pix] ${p.name}-${width}-${theme} h1=${probe.h1} mark=${probe.mark}`);
           await expect(page).toHaveScreenshot(`${p.name}-${width}-${theme}.png`, {
             fullPage: false,
             animations: 'disabled',
