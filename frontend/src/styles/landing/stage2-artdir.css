@@ -257,6 +257,11 @@
   border-radius: var(--w-r-sm);
 }
 
+/* ── 13 · public header seam: the instrument rule when scrolled ──── */
+.w2-header[data-scrolled='true'] {
+  border-block-end: 1px solid var(--w-line-strong);
+}
+
 /* ── 8 · reduced motion: nothing here animates; still by construction */
 @media (prefers-reduced-motion: reduce) {
   .w2-hero.r4-hero .r4-sky { opacity: 1; }
