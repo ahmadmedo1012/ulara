@@ -167,7 +167,10 @@ export default defineConfig({
       testMatch: /\.pixel\.ts$/,
       snapshotPathTemplate: '{testDir}/__baselines__/{arg}{ext}',
       retries: 0,
-      use: { ...devices['Desktop Chrome'], locale: 'ar' },
+      /* r416: stills are captured on the design's reduced-motion twin —
+         the one state where no late-starting loop can paint a different
+         phase on the generate vs check pass (see the spec header). */
+      use: { ...devices['Desktop Chrome'], locale: 'ar', reducedMotion: 'reduce' },
     },
     {
       // WS-F6 — surface-inventory producer (audit-script.md). Own testDir

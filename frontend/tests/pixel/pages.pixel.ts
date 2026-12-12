@@ -5,6 +5,13 @@
  * tests/pixel/__baselines__ and are generated ONLY on the pinned CI
  * renderer (workflow pixel-baseline.yml, ubuntu-22.04 + the lockfile's
  * Playwright). Never regenerate them on another OS.
+ *
+ * r416: the project emulates `prefers-reduced-motion: reduce`. Every
+ * motion in the design has a documented resting twin, and only the RM
+ * path guarantees that no late-starting loop (the LIFE gate flips on at
+ * 60% visibility) can paint a different phase between the generate and
+ * the check pass — the measured 40k-pixel landing delta. Motion itself
+ * is covered by the motion strips, not by these stills.
  */
 import { test, expect } from '../e2e/fixtures/e2e';
 
@@ -154,6 +161,11 @@ for (const theme of THEMES) {
               style.textContent = [
                 '.r4-cards .r4-card { animation: none !important; }',
                 '.w2-hero-art [data-life-depth], .w2-hero-art [data-life-draw] { animation: none !important; }',
+                /* the pointer-parallax seat: the playwright capture can
+                   dispatch a pointer position, and --par-x/--par-y shift
+                   the depth layers by 8–16px (the stable 40k-pixel
+                   landing delta). Park the seat at 0 for the capture. */
+                '.w2-hero { --par-x: 0 !important; --par-y: 0 !important; }',
               ].join('\n');
               document.head.appendChild(style);
             });
