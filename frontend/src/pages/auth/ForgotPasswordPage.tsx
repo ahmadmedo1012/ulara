@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
 import { Icon } from '../../components/Icon';
+/* r420 P5 · cinematic kinetic display title. */
+import { KineticHeading } from '../../components/kinetic/KineticHeading';
 import { useRequestPasswordReset } from '../../hooks/useAuth';
 import { useThemeSync } from '../../components/layout/ThemeToggle';
 import { usePageTitle } from '../../hooks/usePageTitle';
@@ -82,7 +84,7 @@ export default function ForgotPasswordPage() {
 
           <div className="auth-form-header">
             <span className="auth-meta">(استعادة الحساب)</span>
-            <h1 className="auth-form-title">استعادة كلمة المرور</h1>
+            <h1 className="auth-form-title"><KineticHeading className="kh-cine" text="استعادة كلمة المرور" /></h1>
             <p className="auth-form-sub">
               أدخل البريد الإلكتروني الذي تستخدمه للدخول لطلب رابط الاستعادة.
             </p>

@@ -8,6 +8,8 @@ import {
   Eye, EyeOff, Check,
 } from 'lucide-react';
 import { Icon } from '../components/Icon';
+/* r420 P5 · cinematic kinetic display titles («من أنت؟» binds its ؟). */
+import { KineticHeading } from '../components/kinetic/KineticHeading';
 import { useRegister } from '../hooks/useAuth';
 import { useFaculties } from '../hooks/useResources';
 import { useInstitutions } from '../hooks/useInstitutions';
@@ -344,7 +346,7 @@ export default function RegisterPage() {
               <>
                 <div className="auth-form-header">
                   <h1 className="auth-form-title" tabIndex={-1} ref={stepHeadingRef}>
-                    {role === 'STUDENT' ? 'تسجيل طالب جديد' : 'تسجيل عضو هيئة تدريس'}
+                    <KineticHeading className="kh-cine" text={role === 'STUDENT' ? 'تسجيل طالب جديد' : 'تسجيل عضو هيئة تدريس'} />
                   </h1>
                   <p className="auth-form-sub">جميع الحقول مطلوبة لإتمام إنشاء الحساب.</p>
                 </div>
@@ -400,7 +402,7 @@ export default function RegisterPage() {
                       «بوابة المنصّة», forgot «استعادة الحساب») — the
                       chooser step kept the sheet grammar incomplete. */}
                   <span className="auth-meta">(إنشاء حساب)</span>
-                  <h1 className="auth-form-title" tabIndex={-1} ref={stepHeadingRef}>من أنت؟</h1>
+                  <h1 className="auth-form-title" tabIndex={-1} ref={stepHeadingRef}><KineticHeading className="kh-cine" text="من أنت؟" /></h1>
                   <p className="auth-form-sub">
                     اختر نوع الحساب لإنشاء وصولك إلى منصّة أُلارا.
                   </p>

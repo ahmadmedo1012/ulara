@@ -6,6 +6,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../lib/routes';
 import { AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { Icon } from '../../components/Icon';
+/* r420 P5 · cinematic kinetic display titles. */
+import { KineticHeading } from '../../components/kinetic/KineticHeading';
 import { useResetPassword } from '../../hooks/useAuth';
 import { useThemeSync } from '../../components/layout/ThemeToggle';
 import { usePageTitle } from '../../hooks/usePageTitle';
@@ -145,7 +147,7 @@ export default function ResetPasswordPage() {
             <>
               <div className="auth-form-header">
                 <span className="auth-meta">(تمّ بنجاح)</span>
-                <h1 className="auth-form-title">تمّ تغيير كلمة المرور</h1>
+                <h1 className="auth-form-title"><KineticHeading className="kh-cine" text="تمّ تغيير كلمة المرور" /></h1>
                 <p className="auth-form-sub">
                   كلمة المرور الجديدة أصبحت سارية، وأُبطلت كل الجلسات المفتوحة على جميع الأجهزة. سجّل الدخول من جديد للمتابعة.
                 </p>
@@ -163,7 +165,7 @@ export default function ResetPasswordPage() {
                   expired and used read identically here on purpose. */}
               <div className="auth-form-header">
                 <span className="auth-meta">(انتهت الصلاحية)</span>
-                <h1 className="auth-form-title">{INVALID_TOKEN_TITLE}</h1>
+                <h1 className="auth-form-title"><KineticHeading className="kh-cine" text={INVALID_TOKEN_TITLE} /></h1>
                 <p className="auth-form-sub">{INVALID_TOKEN_BODY}</p>
               </div>
               <div className="fp-invalid" role="alert">

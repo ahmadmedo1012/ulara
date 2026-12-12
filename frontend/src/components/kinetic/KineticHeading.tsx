@@ -1,0 +1,101 @@
+/**
+ * KineticHeading — r420 P5 (impeccable): big Arabic display headings
+ * whose words rise in sequence when scrolled into view, in the
+ * paper/ink/amber public language.
+ *
+ * Two contracts live here:
+ *  1. No orphan punctuation. A trailing «. ، ؛ ؟ !» (or a punctuation
+ *     TOKEN standing alone, the shape a segmenter produces) is bound
+ *     to the last word inside ONE nowrap span, so final punctuation
+ *     can never wrap onto its own line. The split is a plain
+ *     whitespace split — Intl.Segmenter word segments are never
+ *     trusted alone (they hand punctuation back as its own segment).
+ *  2. Motion honesty. Words start hidden and rise when the heading
+ *     enters the viewport (IntersectionObserver, once); under
+ *     `prefers-reduced-motion` the CSS retires the animation and
+ *     every word is simply present. Without IntersectionObserver
+ *     support the heading is visible immediately.
+ *
+ * The words stay real text nodes (no aria-hidden fanfare), so the
+ * heading's accessible name is the sentence itself, unchanged.
+ */
+import { Fragment, useEffect, useRef, useState } from 'react';
+import '../../styles/public/kinetic.css';
+
+/** Trailing sentence punctuation bound to the last word. */
+const TRAILING_PUNCT = /[.!؟?،؛:…]+$/;
+/** A token made of punctuation only — merges into its predecessor. */
+const PUNCT_ONLY_TOKEN = /^[.!؟?،؛:…»"«'()\[\]{}]+$/;
+
+/**
+ * Split a heading into display words with orphan punctuation bound.
+ * «هذه الصفحة تغيّبت عن الحضور.» → last word «الحضور.»; a lone «.»
+ * token («الحضور .») merges back onto «الحضور».
+ */
+export function splitKineticWords(text: string): string[] {
+  const tokens = text.trim().split(/\s+/).filter(Boolean);
+  const words: string[] = [];
+  for (const token of tokens) {
+    if (PUNCT_ONLY_TOKEN.test(token) && words.length > 0) {
+      words[words.length - 1] += token;
+    } else {
+      words.push(token);
+    }
+  }
+  // The bind is structural (punctuation already inside the word span),
+  // but keep the invariant explicit for any future token shape: a
+  // trailing run can never become its own entry.
+  if (words.length > 1) {
+    const last = words[words.length - 1]!;
+    if (TRAILING_PUNCT.test(last) && PUNCT_ONLY_TOKEN.test(last)) {
+      words[words.length - 2] += last;
+      words.pop();
+    }
+  }
+  return words;
+}
+
+interface KineticHeadingProps {
+  text: string;
+  /** Extra class on the wrapper (e.g. the cinematic auth seat). */
+  className?: string;
+}
+
+export function KineticHeading({ text, className }: KineticHeadingProps) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || inView) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [inView]);
+
+  const words = splitKineticWords(text);
+  return (
+    <span ref={ref} className={`kh${inView ? ' is-in' : ''}${className ? ` ${className}` : ''}`}>
+      {words.map((word, i) => (
+        <Fragment key={`${i}-${word}`}>
+          {i > 0 ? ' ' : null}
+          <span className="kh-word" style={{ '--kh-i': i } as React.CSSProperties}>
+            {word}
+          </span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}

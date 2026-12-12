@@ -34,6 +34,8 @@ import {
 // surface — this import + the footer line below are this branch's
 // ONLY AuthPage edits.
 import { ConsentLine } from '../components/ConsentLine';
+/* r420 P5 · cinematic kinetic display titles on the auth sheets. */
+import { KineticHeading } from '../components/kinetic/KineticHeading';
 import type { AppRole, MembershipInfo } from '../stores/auth.store';
 import type { ApiError } from '../lib/api';
 import AuthSidePanel from '../components/landing/world/AuthSidePanel';
@@ -361,7 +363,7 @@ export default function AuthPage() {
                   register page's chooser owns — no new styles). */}
               <div className="auth-form-header">
                 <span className="auth-meta">(اختيار المؤسسة)</span>
-                <h1 className="auth-form-title">اختر مؤسستك</h1>
+                <h1 className="auth-form-title"><KineticHeading className="kh-cine" text="اختر مؤسستك" /></h1>
                 <p className="auth-form-sub">
                   حسابك عضو في أكثر من مؤسسة تعليمية. اختر المؤسسة التي ستعمل ضمنها في هذه الجلسة.
                 </p>
@@ -424,7 +426,7 @@ export default function AuthPage() {
             {/* R315 (K-I): the heavy tight display heading — NO tashkeel
                 (the tanween on «مرحباً» is dropped per the owner sheet
                 rule), lh ~1, two lines max, joins never tracked. */}
-            <h1 className="auth-form-title">مرحبا بعودتك</h1>
+            <h1 className="auth-form-title"><KineticHeading className="kh-cine" text="مرحبا بعودتك" /></h1>
             <p className="auth-form-sub">
               {/* r183-B8 (A5 finding 2): journey-aware wall copy — a
                   visitor bounced here by a protected route (or a public

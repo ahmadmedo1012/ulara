@@ -6,6 +6,8 @@ import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 import { PageHead } from '../../components/landing/r369/pages/sections';
 import { Glyph, type GlyphName } from '../../components/icons';
 import { LinkRowCard, StickyToc, usePageSections } from '../public-kit/kit';
+/* r420 P5 · section titles rise word-by-word into view. */
+import { KineticHeading } from '../../components/kinetic/KineticHeading';
 // r405 (ember-public · W2): the document sheets' editorial additions.
 import '../../styles/public/public-editorial.css';
 // r369 slice B — the sheet rides the warm world: PublicShell chrome
@@ -212,7 +214,7 @@ export function LegalSectionBar({
       <span className="lg-bar-index p369-article-num" dir="ltr" aria-hidden="true">
         {String(index).padStart(2, '0')}
       </span>
-      <span className="lg-bar-title">{title}</span>
+      <span className="lg-bar-title"><KineticHeading text={title} /></span>
     </h2>
   );
 }

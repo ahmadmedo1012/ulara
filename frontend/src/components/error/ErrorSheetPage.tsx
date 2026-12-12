@@ -5,6 +5,9 @@ import { Icon } from '../Icon';
 import { Illustration } from '../illustrations/Illustration';
 import type { MkIllustrationName } from '../illustrations/names';
 import { RegCross } from '../patterns/RegCross';
+/* r420 P5 · kinetic display title — words rise on view, final
+   punctuation bound to the last word (no orphan line). */
+import { KineticHeading } from '../kinetic/KineticHeading';
 /* R341 D5 — the error sheets' own thin seat sheet: the edge390 mobile
  * inset + the primary way-home's hover channels (the .nf-* scene
  * family itself lives in patterns.css and is not touched here). */
@@ -71,7 +74,7 @@ export function ErrorSheetPage({
             own tab-title word, no code chrome (r324 X10 stands). */}
         <p className="pf-eyebrow">{kicker}</p>
 
-        <h1 className="nf-title">{title}</h1>
+        <h1 className="nf-title"><KineticHeading className="kh-cine" text={title} /></h1>
         <p className="nf-sub">{lead}</p>
         {note && <p className="nf-sub">{note}</p>}
 

@@ -20,6 +20,8 @@ import { Illustration } from '../components/illustrations/Illustration';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { normalizeArabicSearch } from '../lib/search';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
+/* r420 P5 · kinetic display title (bound final punctuation). */
+import { KineticHeading } from '../components/kinetic/KineticHeading';
 import { PageHead } from '../components/landing/r369/pages/sections';
 import '../styles/errors.css';
 import '../styles/public/public-editorial.css';
@@ -67,7 +69,7 @@ export default function NotFoundPage() {
           n="؟"
           icon="compass"
           kicker="الصفحة غير موجودة"
-          title="هذه الصفحة تغيّبت عن الحضور"
+          title={<KineticHeading className="kh-cine" text="هذه الصفحة تغيّبت عن الحضور" />}
           lead="الرابط الذي فتحته لا يطابق أيّ صفحة في أُلارا؛ ربّما تغيّر عنوانها أو وُرِد بشكل غير دقيق."
           actions={(
             <>
