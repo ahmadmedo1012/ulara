@@ -111,6 +111,50 @@ jest.mock("expo-local-authentication", () => ({
   cancelAuthenticate: jest.fn().mockResolvedValue(true),
 }));
 
+/* ── r420 P6 — the glass/blur material stack (TabBar backdrop):
+      deterministic passthroughs (plain Views; native-only props like
+      intensity/tint/glassEffectStyle are stripped). The glass check
+      reports UNAVAILABLE under jest, so suites exercise the blur path;
+      the pure platform-split logic is pinned in TabBar.test.tsx. ─ */
+
+jest.mock("expo-blur", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  const passthrough = (props: Record<string, unknown>) => {
+    const { blurMethod, experimentalBlurMethod, intensity, tint, ...rest } = props ?? {};
+    void blurMethod; void experimentalBlurMethod; void intensity; void tint;
+    return React.createElement(View, rest);
+  };
+  return { BlurView: passthrough, BlurTargetView: passthrough };
+});
+
+jest.mock("expo-glass-effect", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  const passthrough = (props: Record<string, unknown>) => {
+    const { glassEffectStyle, tintColor, colorScheme, isInteractive, ...rest } = props ?? {};
+    void glassEffectStyle; void tintColor; void colorScheme; void isInteractive;
+    return React.createElement(View, rest);
+  };
+  return {
+    GlassView: passthrough,
+    GlassContainer: passthrough,
+    isGlassEffectAPIAvailable: () => false,
+    isLiquidGlassAvailable: () => false,
+  };
+});
+
+jest.mock("expo-linear-gradient", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  const LinearGradient = (props: Record<string, unknown>) => {
+    const { colors, start, end, locations, ...rest } = props ?? {};
+    void colors; void start; void end; void locations;
+    return React.createElement(View, rest);
+  };
+  return { LinearGradient, default: LinearGradient };
+});
+
 /* ── reanimated: R327 C4 removed it; R331 A-App-Shell lays the foundation
       back in (reanimated 4 + worklets — deps only, no consumer yet:
       A-App-Motion owns the migration). The official mock keeps the render

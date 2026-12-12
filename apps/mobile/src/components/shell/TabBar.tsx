@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { I18nManager, Pressable, StyleSheet, View } from "react-native";
+import {
+  AccessibilityInfo,
+  I18nManager,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -7,7 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { springs, useReduceMotion, pressFeedback } from "@/motion";
 import { haptics } from "@/haptics";
-import { usePalette } from "@/design/theme";
+import { usePalette, useTheme } from "@/design/theme";
 import { T } from "@/components/ui/text";
 import { CONTENT_MAX_WIDTH } from "@/design/layout";
 import { useUnreadCount } from "@/hooks/useNotifications";
@@ -65,6 +72,137 @@ export function indicatorOffset(
   return isRTL ? -fromStart : fromStart;
 }
 
+/* ── r420 P6 — the glass backdrop: iOS 26 Liquid Glass where the OS
+   offers it, expo-blur everywhere else native, solid surface on web /
+   reduce-transparency. The native modules load LAZILY (the sheet.tsx
+   pattern): a missing/unlinked Blur or Glass module (jest, web, a
+   dev-client predating the install) degrades to the solid surface
+   instead of crashing the shell — the bar must NEVER take the app down.
+   ─────────────────────────────────────────────────────────────────── */
+
+/** Which material the bar's backdrop paints. Pure — unit-tested. */
+export type TabBarBackdropKind = "glass" | "blur" | "solid";
+
+/**
+ * Platform split (pure): Liquid Glass ONLY on iOS where the runtime
+ * reports the API (iOS 26+; the non-iOS build of the check always
+ * returns false, so Android can never enter the glass branch);
+ * expo-blur on both native platforms; solid on web and everything else.
+ */
+export function tabBarBackdropKind(
+  os: string,
+  glassAvailable: boolean,
+): TabBarBackdropKind {
+  if (os === "ios" && glassAvailable) return "glass";
+  if (os === "ios" || os === "android") return "blur";
+  return "solid";
+}
+
+type GlassModule = typeof import("expo-glass-effect");
+type BlurModule = typeof import("expo-blur");
+
+function loadGlass(): GlassModule | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy load: a missing native module degrades to blur/solid (see header)
+    return require("expo-glass-effect") as GlassModule;
+  } catch {
+    return null;
+  }
+}
+
+function loadBlur(): BlurModule | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy load: a missing native module degrades to solid (see header)
+    return require("expo-blur") as BlurModule;
+  } catch {
+    return null;
+  }
+}
+
+/** True only when the iOS 26+ Liquid Glass API exists on this device. */
+function glassApiAvailable(): boolean {
+  try {
+    return loadGlass()?.isGlassEffectAPIAvailable() ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The bar's material backdrop (r420): an absolute-fill layer BEHIND the
+ * tab row. GlassView (iOS 26+) / BlurView (native) carry a translucent
+ * wash of the theme surface so the Arabic labels keep their AA contrast
+ * over any content scrolling beneath; every failure path lands on the
+ * solid surface — pixel-identical to the pre-glass bar. Decorative:
+ * untouchable and hidden from assistive tech (the tabs carry the
+ * semantics).
+ */
+function TabBarBackdrop({
+  kind,
+  themeName,
+  surface,
+}: {
+  kind: TabBarBackdropKind;
+  themeName: "light" | "dark";
+  surface: string;
+}) {
+  const fill = StyleSheet.absoluteFill;
+  const hiddenProps = {
+    pointerEvents: "none" as const,
+    accessibilityElementsHidden: true,
+    importantForAccessibility: "no-hide-descendants" as const,
+  };
+  // A translucent wash of the surface over the material — AA insurance
+  // for the labels. Palette surfaces are 6-digit hex (#RRGGBB), so an
+  // alpha suffix is safe; anything else falls back to the solid color.
+  const wash = (alphaHex: string) =>
+    /^#[0-9a-fA-F]{6}$/.test(surface) ? `${surface}${alphaHex}` : surface;
+
+  if (kind === "glass") {
+    const GlassView = loadGlass()?.GlassView;
+    if (GlassView) {
+      return (
+        <View testID="tab-bar-backdrop-glass" style={fill} {...hiddenProps}>
+          <GlassView
+            glassEffectStyle="regular"
+            colorScheme={themeName}
+            style={fill}
+          />
+          <View style={[fill, { backgroundColor: wash("4D") }]} />
+        </View>
+      );
+    }
+    // module went missing between check and render — blur/solid below
+  }
+
+  if (kind !== "solid") {
+    const BlurView = loadBlur()?.BlurView;
+    if (BlurView) {
+      return (
+        <View testID="tab-bar-backdrop-blur" style={fill} {...hiddenProps}>
+          <BlurView
+            intensity={themeName === "dark" ? 32 : 36}
+            tint={themeName === "dark" ? "dark" : "light"}
+            // Android's real blur (SDK 31+; the module falls back to a
+            // translucent scrim below) — iOS ignores the prop.
+            blurMethod={Platform.OS === "android" ? "dimezisBlurViewSdk31Plus" : undefined}
+            style={fill}
+          />
+          <View style={[fill, { backgroundColor: wash("9E") }]} />
+        </View>
+      );
+    }
+  }
+
+  return (
+    <View
+      testID="tab-bar-backdrop-solid"
+      style={[fill, { backgroundColor: surface }]}
+      {...hiddenProps}
+    />
+  );
+}
+
 /**
  * RoleTabBar — THE shell's bottom bar (R331 A-App-Shell). Rendered ONCE
  * per role by the `(tabs)` layout via the `tabBar` prop of expo-router's
@@ -93,7 +231,28 @@ export function indicatorOffset(
  */
 export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false }: RoleTabBarProps) {
   const p = usePalette();
+  const { name: themeName } = useTheme();
   const reduced = useReduceMotion();
+
+  /* r420 P6 — glass backdrop: Liquid Glass on iOS 26+ where available,
+     blur on other native, solid on web / reduce-transparency (the OS
+     accessibility switch wins over the material — glass-effect's own
+     guidance). Checked once; the bar never re-materials mid-session. */
+  const [reduceTransparency, setReduceTransparency] = useState(false);
+  useEffect(() => {
+    let live = true;
+    AccessibilityInfo.isReduceTransparencyEnabled()
+      .then((v) => {
+        if (live) setReduceTransparency(v);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  const backdropKind: TabBarBackdropKind = reduceTransparency
+    ? "solid"
+    : tabBarBackdropKind(Platform.OS, glassApiAvailable());
   const { data: unread = 0 } = useUnreadCount();
   const tabs = ROLE_TABS[role];
   const routes = state.routes;
@@ -151,7 +310,10 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
         {
           borderTopWidth: StyleSheet.hairlineWidth,
           borderTopColor: p.rule,
-          backgroundColor: p.surface,
+          // r420: the surface now lives in TabBarBackdrop (glass/blur/
+          // solid) — the bar's own background stays transparent so the
+          // material shows through; the solid fallback paints the same
+          // surface, so the pre-glass look is preserved exactly. */
           paddingBottom,
         },
         // While hidden the bar leaves layout flow (the position-flip the
@@ -161,6 +323,7 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
         slideStyle,
       ]}
     >
+      <TabBarBackdrop kind={backdropKind} themeName={themeName} surface={p.surface} />
       {/* r383 tablet: cap the tab row at the same 640 content column the
           screens use, centered — a full-bleed row on a 768+ tablet spreads
           the slots thumb-hostile wide. Inert on phones (100% < cap). The
