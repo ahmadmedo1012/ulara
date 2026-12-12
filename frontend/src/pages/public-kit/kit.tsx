@@ -162,6 +162,17 @@ export function LinkRowCard({ links, title }: { links: RowLink[]; title: string 
  * DOM's own named sections (h2.lg-bar[id], section[id][aria-label]),
  * collected after mount with one settled re-scan (lazy chunks), never
  * a poller. What the ScrollSpine indexes is what the rail offers. */
+/* ── the honest section name: a bar's circled index is aria-hidden
+ * decoration (the ScrollSpine rule) — the TOC label is the title
+ * alone, never «01» glued to «ما الذي نجمعه». */
+function tocLabel(el: HTMLElement): string {
+  const titled = el.querySelector('.lg-bar-title');
+  if (titled) return (titled.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const clone = el.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+  return (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
+}
+
 export function usePageSections(): TocItem[] {
   const [items, setItems] = useState<TocItem[]>([]);
   useEffect(() => {
@@ -176,7 +187,7 @@ export function usePageSections(): TocItem[] {
         const id = el.id;
         if (!id || seen.has(id)) continue;
         seen.add(id);
-        const label = el.getAttribute('aria-label') ?? el.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+        const label = el.getAttribute('aria-label') ?? tocLabel(el);
         if (label) out.push({ id, label: label.slice(0, 42) });
       }
       setItems((prev) => (JSON.stringify(prev) === JSON.stringify(out) ? prev : out));
