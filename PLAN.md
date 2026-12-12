@@ -1,3 +1,5 @@
+> Superseded 2026-12: the r413 plan below is historical (full text preserved in git history). Live state: `docs/audits/20261212/STAGE2-LEDGER.md` · contract: `AGENTS.md` · index: `docs/README.md`.
+
 # r413 plan — world-class look, motion, feel, speed
 
 Judged by viewed pixels and measured numbers, not by gates.

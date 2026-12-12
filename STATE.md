@@ -1,3 +1,5 @@
+> Superseded 2026-12: the r413 wave log below is historical (full text preserved in git history). Live state: `docs/audits/20261212/STAGE2-LEDGER.md` · index: `docs/README.md`.
+
 # r413 · wave log (rewritten each wave — ≤30 lines)
 
 `main` = the dashboard body `3d391c3a` · working branch `world/r413`
