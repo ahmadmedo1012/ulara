@@ -36,8 +36,8 @@ in this batch (owner-level scale decision, see Backlog).
 - **S2-BL-3 · authenticated recon.** Student/teacher/admin/quality/
   owner workspaces not yet captured live (needs test accounts on the
   demo env; production stays read-only).
-- **S2-BL-4 · held branches.** `origin/heron-identity` (592 unique
-  commits) and `rescue/local-1210-2305{,-app,-public}` kept by
-  decision; local `agent/qwen4-backend-platform-20261211` keeps one
+- **S2-BL-4 · held branches.** The `the held identity branch` branch (592 unique
+  branch (592 unique commits) and `rescue/local-1210-2305{,-app,-public}` kept by
+  decision; the local `agent/qwen4-backend-platform-20261211` keeps one
   docs commit whose file is already identical in `main` (safe to
   delete locally, kept for now).
