@@ -40,8 +40,26 @@ batch (owner-level scale decision, see Backlog).
   pixel tolerance (0.03), so the capture did not move; word boxes
   measured locally confirm the gaps (جامعتك 270px incl. 18px pad,
   كلّها at x=787 with 0 last-word pad).
-- `main` CI after merge: pixel check green (see above); production
-  `https://ulara.vercel.app/` re-checked HTTP 200 after the merge.
+- `main` CI after the PR #133 merge: CI, Deploy, Deploy smoke, Size
+  gate, deadcode, Web quality, and Pixel check all completed =
+  success (runs on `fb5773533d`).
+- `main` CI after the PR #134 ledger merge (`dd8d3c7389`): CI,
+  Deploy smoke, Size gate, deadcode, and Web quality completed =
+  success (runs 48936095577, 48936095557, 48936095522, 48936095572,
+  48936095592). Production `https://ulara.vercel.app/` re-checked
+  HTTP 200 after both merges.
+- Product sweep on `main`: FAILED on the same three full lanes
+  (PUBLIC, ADMIN, STUDENT) on every recent main commit — at
+  `f42f17bc` (before batch 1), `fb5773533d`, and `dd8d3c7389`
+  alike — so the failures pre-date batch 1 and are not caused by
+  it. The failing detectors are catalogued, not asserted away:
+  `RADIUS_OR_SHADOW` (574 hits in the STUDENT lane), `DENSITY_CROWDING`
+  (96), `ERROR_BANNER_MOUNTED` (14), and `CONSOLE_ERRORS` (14), all
+  P0:0/P1:0 per cell in the logs. This is a pre-existing mainline
+  defect set, kept open below as backlog; batch 1 neither caused
+  nor claims to fix it. (The workflow carries no
+  `continue-on-error`, so the run conclusion stays failure until
+  those findings are cleared.)
 
 ## Backlog (measured or observed, not yet fixed)
 
@@ -55,6 +73,13 @@ batch (owner-level scale decision, see Backlog).
 - **S2-BL-3 · authenticated recon.** Student/teacher/admin/quality/
   owner workspaces not yet captured live (needs test accounts on the
   demo env; production stays read-only).
+- **S2-BL-5 · product sweep red on main (pre-existing).** The FULL
+  lanes PUBLIC/ADMIN/STUDENT fail on every recent main commit with
+  detector findings `RADIUS_OR_SHADOW`, `DENSITY_CROWDING`,
+  `ERROR_BANNER_MOUNTED`, and `CONSOLE_ERRORS` (P0:0/P1:0 per cell;
+  STUDENT lane totals 574/96/14/14). Pre-dates stage2 (red at
+  `f42f17bc`); needs its own triage batch — catalogs land as
+  `defects-<lane>.json` artifacts of the sweep runs.
 - **S2-BL-4 · held branches.** The held identity branch on the remote
   (592 unique commits) and `rescue/local-1210-2305{,-app,-public}`
   kept by decision, untouched; the local
