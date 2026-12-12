@@ -116,11 +116,18 @@ test.describe('r402 · reduced motion gets a still dot', () => {
     const layers = await readLayers(page);
     expect(layers.dot.name).toBe('none');
     expect(layers.ring.name).toBe('none');
-    /* the global motion belt also zeroes the duration — either seat holds */
+    /* the global motion belt also zeroes the duration — either seat holds.
+       r416: the belt is the contract's 0.01ms floor, and Chromium
+       serializes that as «1e-05s», so compare NUMERICALLY (same bound:
+       0.01ms) instead of pinning a unit string. */
     const duration = await page.evaluate(() => {
       const el = document.querySelector('.owner-live-status .owner-live-pulse') as HTMLElement;
       return getComputedStyle(el).animationDuration;
     });
-    expect(duration).toMatch(/^0(\.0*1)?m?s$/);
+    const ms = duration.trim().endsWith('ms')
+      ? parseFloat(duration)
+      : parseFloat(duration) * 1000;
+    expect(Number.isFinite(ms), `animationDuration «${duration}» must parse`).toBe(true);
+    expect(ms).toBeLessThanOrEqual(0.02);
   });
 });

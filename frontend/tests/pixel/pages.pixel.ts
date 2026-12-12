@@ -82,19 +82,37 @@ for (const theme of THEMES) {
             await Promise.all(Array.from(document.fonts, (f) => f.load().catch(() => undefined)));
             await document.fonts.ready;
           });
-          await page.evaluate(() => {
-            for (const a of document.getAnimations()) {
-              try {
-                const t = a.effect?.getComputedTiming();
-                const dur = Number(t?.duration ?? 0);
-                const iter = Number(t?.iterations ?? 1);
-                if (Number.isFinite(iter) && dur > 0) a.currentTime = dur * iter;
-                else if (iter === Infinity) a.currentTime = 0;
-                a.pause();
-              } catch {
-                /* a finished/replaced animation — nothing to park */
+          // r416 determinism (late-starting loops): the landing's LIFE
+          // gate turns [data-life-on] on when the art is 60% visible, so
+          // its drift loops can START after the settle — the measured
+          // 40k-pixel landing delta was exactly the mid/near drift
+          // layers at two arbitrary phases. Park on every frame for a
+          // beat: finite entrances jump to their end state, infinite
+          // loops CANCEL back to the design's documented static base
+          // (the same resting composition the reduced-motion twin uses).
+          await page.evaluate(async () => {
+            const park = () => {
+              for (const a of document.getAnimations()) {
+                try {
+                  const t = a.effect?.getComputedTiming();
+                  const dur = Number(t?.duration ?? 0);
+                  const iter = Number(t?.iterations ?? 1);
+                  if (iter === Infinity) a.cancel();
+                  else if (Number.isFinite(iter) && dur > 0) {
+                    a.currentTime = dur * iter;
+                    a.pause();
+                  } else a.pause();
+                } catch {
+                  /* a finished/replaced animation — nothing to park */
+                }
               }
+            };
+            const deadline = performance.now() + 1_200;
+            while (performance.now() < deadline) {
+              park();
+              await new Promise((r) => requestAnimationFrame(() => r(null)));
             }
+            park();
           });
           if (p.name === 'landing') {
             // The landing's floats park at translateY(0) via a capture-
