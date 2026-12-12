@@ -278,21 +278,45 @@ appId: ly.ulara.app
 # scrolling sheet (التفضيلات · الحساب · الأمان + password card · الدعم
 # first — app/settings.tsx) — tapOn does NOT auto-scroll, so drive the
 # scroll first and let it settle on the button before tapping.
-# r420 P7 (run 49034555299 forensics): the login fix landed (3/5 roles
-# completed the whole journey incl. logout) but TEACHER/OWNER timed out
-# at 25s — their settings sheets carry extra workspace rows (نطاق العمل
-# · العضويات) pushing «الجلسة» further down than STUDENT's. Stage the
-# scroll on the group header itself, then the button right beneath it.
-- scrollUntilVisible:
-    element:
-      text: "الجلسة"               # group [05] header (app/settings.tsx)
-    direction: DOWN
-    timeout: 60000
+# r420 P7 (runs 49034555299 + 49040215922 forensics): the login fix
+# landed (POST /auth/login 200; STUDENT completed the whole journey),
+# but the logout scroll stalls at the [03] password card — Maestro's
+# swipeFromCenter starts its drag ON the confirm-password TextInput
+# and the aware ScrollView swallows it (30 center swipes, zero travel;
+# the failure screenshot sits at [04] with «الجلسة» one swipe away).
+# Longer timeouts and anchor headers don't help a swallowed gesture.
+# Drive the travel with explicit low-anchor swipes instead (start
+# below the card, fast fling up), then let scrollUntilVisible finish
+# the last stretch to the button.
+- swipe:
+    startPoint: "50%, 88%"
+    endPoint: "50%, 12%"
+    duration: 300
+- swipe:
+    startPoint: "50%, 88%"
+    endPoint: "50%, 12%"
+    duration: 300
+- swipe:
+    startPoint: "50%, 88%"
+    endPoint: "50%, 12%"
+    duration: 300
+- swipe:
+    startPoint: "50%, 88%"
+    endPoint: "50%, 12%"
+    duration: 300
+- swipe:
+    startPoint: "50%, 88%"
+    endPoint: "50%, 12%"
+    duration: 300
+- swipe:
+    startPoint: "50%, 88%"
+    endPoint: "50%, 12%"
+    duration: 300
 - scrollUntilVisible:
     element:
       text: "تسجيل الخروج"          # the danger Button (app/settings.tsx)
     direction: DOWN
-    timeout: 30000
+    timeout: 60000
 - tapOn:
     text: "تسجيل الخروج"
 - tapOn:
