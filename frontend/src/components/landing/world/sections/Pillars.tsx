@@ -33,6 +33,7 @@ import {
 } from '../preview/preview-data';
 import '../../../../styles/public/public-bento.css';
 import '../../../../styles/landing/landing-bento.css';
+import '../../../../styles/landing/stage2-artdir.css';
 
 interface Pillar {
   kind: 0 | 1 | 2;
