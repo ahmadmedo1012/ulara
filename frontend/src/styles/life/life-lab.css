@@ -166,7 +166,14 @@
   border-block-start: 1px solid var(--w-line);
   font-size: 0.75rem; color: var(--w-ink-3);
 }
-.ll-foot a { color: var(--w-royal); }
+/* VE3 (2026-12-12): measured 82x10 at 1440, 97x11 at 390 — the back
+   link rode a text-only hit area. Same floor as V1-1/V2-1. */
+.ll-foot a {
+  color: var(--w-royal);
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-floor, 44px);
+}
 
 /* ── demo sub-seats (moved inline spacing here per the raw-css gate) ── */
 .ll-sec-track { height: 6px; margin-block: var(--w-s2, 8px) var(--w-s4, 16px); }

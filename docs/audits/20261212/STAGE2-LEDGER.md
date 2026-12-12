@@ -223,6 +223,34 @@ S2-BL-5).
   A local STUDENT-lane sweep (390/1440, light+dark) runs against
   the built preview; its findings feed this ledger as V2-2+.
 
+## Visual evolution — Wave 3 (2026-12-12)
+
+- **V3-1 · Life Lab back-link rides the 44px floor (FIXED, this
+  wave).** The `/__design/life` footer back-link measured 82×10
+  at 1440 and 97×11 at 390 — same text-link pattern as V1-1/V2-1.
+  `.ll-foot a` in `styles/life/life-lab.css` now rides
+  `--touch-floor`. Measured after: 0 sub-44 targets at both
+  widths. Pins: `stage2-wave3-lifelab-touch` (4).
+- **V3-2 · local STUDENT sweep read (recorded, no code change).**
+  Local full-lane sweep at 390/1440, light+dark (163 cells):
+  P0 1, P1 0, P2 197 (`RADIUS_OR_SHADOW` P3 ×163,
+  `DENSITY_CROWDING` P2 ×34) — the same non-gating inventory as
+  S2-BL-5. The single P0 was `NAVIGATION_ERROR` on
+  `/student/library` @390/light (`ERR_HTTP_RESPONSE_CODE_FAILURE`
+  on the local preview at that moment); the same route reloaded
+  clean locally (0 overflow, 0 small targets) and production
+  returns 200 — runner/preview noise on this machine, not a
+  product defect. No gate touched. Role captures (student/
+  teacher/admin/quality/owner dashboards, courses, settings):
+  0 overflow, 0 sub-44 targets after V2-1/V3-1.
+- **Technology decision (recorded):** motion stack stays the
+  existing LIFE engine + Lenis 1.3.30 (already installed,
+  `lib/motion/sheetLenis.ts`). No new motion dependency:
+  Motion/GSAP/react-spring/AutoAnimate would overlap the LIFE
+  contract; three/pixi would cost bundle for decoration CSS/SVG
+  already covers (r389 graphic system). Revisit only with a
+  measured need.
+
 - **S2-BL-1 · light default vs OS dark.** `theme.store.ts` defaults
   `mode:'light'`; a first-visit dark-OS user gets light. Documented
   product choice (inline comment) — needs an owner call before change.
