@@ -9,6 +9,12 @@
 /* the desktop auth split: form column + demo column, no overlap —
    the T5 wrapper is the real width seat (r397 caps it at sp-15×5). */
 .p369 .p369-t5:has(.auth-demo-hint) { max-inline-size: 1280px; }
+/* r420c · P8 loop — register mounts the same side panel but no demo
+ * hint, so the T5 wrapper kept its 560px focus cap and the ≥1280
+ * panel+820px-card grid squeezed both columns (measured at 1440:
+ * card ~290px, panel cards ~180px with titles wrapping to 3 lines).
+ * The panel's presence is the width contract, on both auth doors. */
+.p369 .p369-t5:has(.w2-auth-panel) { max-inline-size: 1280px; }
 .p369 .auth-card:has(.auth-demo-hint) { max-inline-size: 820px; }
 
 /* r403 A2 — the demo split at 1000–1279 (no side panel yet): one track,
@@ -33,6 +39,14 @@
   grid-template-columns: 1fr;
 }
 .auth-demo-row .auth-demo-row-job { flex: 1 1 auto; }
+/* r420c · P8 loop — the demo table's 240px scroll box cut the next
+ * row mid-glyph at its foot (orphan dots peeking under the last
+ * visible account). A short fade mask says "more below" without a
+ * half-row. */
+.auth-demo-table {
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 18px), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - 18px), transparent);
+}
 .auth-demo-row .auth-demo-row-creds {
   flex: 1 1 100%;
   flex-direction: row;

@@ -303,3 +303,27 @@
     color: var(--text);
   }
 }
+
+/* ═══ r420c · P8 weakest-surface loop — the document head breathes
+ * like a reading sheet, not a landing hero. The shared .p369-head
+ * seat (landing CSS, unlayered) gives every inner page
+ * clamp(96px,12vw,176px) above and clamp(48px,6vw,96px) below its
+ * actions; on the document sheets that left a ~170px dead lake
+ * between the action row and section 01 at 1440×900 (measured on
+ * /legal/privacy + /app frames). Scoped to .lg ancestors only — the
+ * landing keeps its full air. Unlayered on purpose: the landing
+ * seat is unlayered, and (0,2,0) wins the cascade without
+ * !important. Reading surfaces open sooner; the first section bar
+ * is the next thing the eye meets. */
+.lg .p369-head {
+  padding-block: clamp(48px, 6vw, 88px) var(--sp-6);
+}
+
+/* /app carries the mobile sticky download bar (StickyCta, r420 P5):
+ * the colophon stamp must clear it at the page foot instead of
+ * sliding under the thumb zone. */
+@media (max-width: 767px) {
+  .lg.app-sheet .lg-colophon {
+    margin-block-end: 5rem;
+  }
+}

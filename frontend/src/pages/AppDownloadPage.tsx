@@ -128,7 +128,7 @@ export function AppDownloadPage() {
           { id: 'app-requirements', label: 'المتطلبات' },
         ]}
       />
-      <div className="lg p369-t1">
+      <div className="lg app-sheet p369-t1">
         <PageHead
           n="03"
           icon="download"

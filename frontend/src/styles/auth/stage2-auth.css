@@ -67,3 +67,22 @@
 .w2-auth-panel-svg {
   opacity: 0.8;
 }
+
+/* ── r420c · P8 loop — register's squeeze lives HERE: RegisterPage
+ * imports only this sheet (world-auth.css rides AuthPage alone), so
+ * the panel-cap lift must sit in the shared last import. At ≥1280
+ * the panel+card pair takes the login seat: wrapper 1280, panel
+ * flexible to its 420 cap, card at its 720 wide-track — instead of
+ * the 560 focus cap crushing the card to ~282px and the panel to
+ * ~127px (panel card titles wrapping to three lines, measured).
+ * Scoped to panel presence: login's demo-hint grid is untouched. ── */
+.p369 .p369-t5:has(.w2-auth-panel) { max-inline-size: 1280px; }
+@media (min-width: 1280px) {
+  .p369 .auth-center:has(.auth-card--wide) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 720px);
+    gap: clamp(16px, 1.8vw, 28px);
+    align-items: center;
+    justify-content: center;
+  }
+}
