@@ -11,17 +11,22 @@ import { Button } from "@/components/ui/pressables";
 import { Logo } from "@/brand";
 import { Hairline } from "@/components/ui/surfaces";
 import { useStaggerEntrance } from "@/motion";
-import { PlanBuilding } from "@/brand/plan";
 import { HeroWash } from "@/components/ui/hero-wash";
 
 /**
  * /auth — the Welcome: the app's SIGNATURE MOMENT.
  *
- * The drafted architectural facade draws itself in on paper (the existing
- * plan library — strokeDash reveal via usePlanDraw, reduced-motion jumps
- * to the finished drawing), decisive Arabic display type, then the action
- * stack rises in a staggered entrance (base 120 · step 90 — well under
- * the 400ms rhythm cap; reduced-motion lands instantly). ONE orange CTA
+ * r420-B3: the wireframe facade elevation (PlanBuilding — axis letters
+ * A–F, dimension chain) RETIRES from this sheet: lead emulator
+ * measurement (Pixel_7_API_36, APK 40eddaff) scored it as the same
+ * clip-art wireframe class the web retired in bd7cb9d5, sitting over a
+ * ~35% dead void above a bottom-pinned CTA. The sheet is now a clean
+ * type plate — mark row, monumental title block centred in the middle
+ * of the sheet over the HeroWash ground, action stack at the foot —
+ * every word and flow contract unchanged. Decisive Arabic display
+ * type, then the action stack rises in a staggered entrance (base 120
+ * · step 90 — well under the 400ms rhythm cap; reduced-motion lands
+ * instantly). ONE orange CTA
  * («ابدأ الآن») + ONE quiet text link — no boxed cards, the paper is the
  * design.
  *
@@ -50,28 +55,29 @@ export default function Welcome() {
         <GridBackdrop color={text} />
 
         {/* r420-B2: the living wash — a slow-breathing amber-soft
-            gradient behind the hero drawing, dissolved before the
+            gradient behind the hero plate, dissolved before the
             title stack (reduced-motion static; paper fallback). */}
         <HeroWash />
 
         <View style={{ paddingHorizontal: sp[24], paddingTop: sp[40], paddingBottom: sp[16], flexGrow: 1 }}>
-          {/* quiet mark row — the drawing carries the brand from here */}
+          {/* quiet mark row */}
           <Animated.View entering={enter(0)} style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
             <Logo variant="mark" size={20} />
             <T variant="bodyLg" weight="bold">أُلارا</T>
           </Animated.View>
 
-          {/* the signature: the facade draws itself in */}
-          <PlanBuilding autoplay width="78%" style={{ marginTop: sp[40] }} />
-
-          {/* title stack — decisive display type */}
+          {/* title stack — decisive display type, centred in the
+              sheet's middle (r420-B3: the retired wireframe's seat;
+              two auto margins — this block's and the action stack's —
+              split the free height so the type carries the middle
+              instead of a void). */}
           {/* r362 P4 — the title stack no longer pins a line box: the
               hardcoded lineHeight:40 (ratio 0.91 against the 44px display
               size) clipped the glyphs the moment the reader raised the OS
               text size, and the fixed box refused to let the h4 wrap. The
               variant's own line height now rides the font scale, and
               flexShrink lets long Arabic wrap instead of overflowing. */}
-          <Animated.View entering={enter(1)} style={{ marginTop: sp[32], gap: sp[6], flexShrink: 1 }}>
+          <Animated.View entering={enter(1)} style={{ marginTop: "auto", paddingTop: sp[40], gap: sp[6], flexShrink: 1 }}>
             <T variant="display" weight="bold">رحلة تعلم واحدة</T>
             <T variant="h4" weight="medium" color="secondary">من المحاضرة إلى الإتقان</T>
           </Animated.View>
