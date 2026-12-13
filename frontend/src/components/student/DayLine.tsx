@@ -91,11 +91,13 @@ export function buildDayLine(slots: DaySlot[], nowMin: number): DayLineModel {
 
   let windowStart = 8 * 60;
   let windowEnd = 15 * 60;
-  if (parsed.length > 0) {
-    windowStart = Math.max(0, Math.floor(parsed[0].startMin / 60) * 60 - 30);
+  const firstSlot = parsed[0];
+  const lastSlot = parsed[parsed.length - 1];
+  if (firstSlot && lastSlot) {
+    windowStart = Math.max(0, Math.floor(firstSlot.startMin / 60) * 60 - 30);
     windowEnd = Math.min(
       DAY_MIN,
-      Math.ceil(parsed[parsed.length - 1].endMin / 60) * 60 + 30,
+      Math.ceil(lastSlot.endMin / 60) * 60 + 30,
     );
   }
   if (windowEnd - windowStart < 180) windowEnd = Math.min(DAY_MIN, windowStart + 180);
@@ -132,7 +134,8 @@ export function buildDayLine(slots: DaySlot[], nowMin: number): DayLineModel {
   const nowPct = nowMin >= windowStart && nowMin <= windowEnd ? pct(nowMin) : null;
   const upcoming = parsed.filter((p) => p.startMin > nowMin);
   const remaining = upcoming.length;
-  const next = upcoming.length > 0 ? upcoming[0].slot : null;
+  const nextSlot = upcoming[0];
+  const next = nextSlot ? nextSlot.slot : null;
   const running = parsed.find((p) => p.startMin <= nowMin && nowMin < p.endMin);
 
   return {
