@@ -307,3 +307,30 @@
     margin-block-start: var(--w-s4);
   }
 }
+
+/* ── 9 · r424 phone hero fit (A4 verified on device: window bottom
+   992 > 844 — cropped mid-frame, brief violation). ≤720 only: the
+   window becomes a clean teaser (course + progress, the day chips
+   repeat in chapter 2 where the full dashboard lives), tighter
+   stage margin/padding — the WHOLE window lands in the first
+   viewport. Desktop untouched. */
+@media (max-width: 720px) {
+  .w2-hero.r4-hero.r420-hero .r4-stage-wrap {
+    margin-block-start: var(--w-s4);
+  }
+  .w2-hero.r4-hero.r420-hero .r4-window {
+    padding: var(--w-s4);
+  }
+  .w2-hero.r4-hero.r420-hero .r4-win-day {
+    display: none;
+  }
+  .w2-hero.r4-hero.r420-hero .r4-win-course {
+    font-size: 1.35rem;
+  }
+  .w2-hero.r4-hero.r420-hero .w2-hero-title {
+    margin-block-end: var(--w-s3);
+  }
+  .w2-hero.r4-hero.r420-hero .r4-window .r4-win-body {
+    gap: var(--w-s2);
+  }
+}
