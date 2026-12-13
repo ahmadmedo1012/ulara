@@ -17,6 +17,7 @@ import { validateInvitePublic } from '../hooks/resources/invites';
 import { Skeleton } from '../components/motion';
 import { useThemeSync } from '../components/layout/ThemeToggle';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { useLegalMeta } from './legal/LegalSheet';
 import { ROLE_HOME } from '../lib/nav';
 import { countAr } from '../lib/format';
 import { authErrorView } from '../lib/authErrors';
@@ -171,6 +172,13 @@ function RegisterErrorBanner({ error }: { error: unknown }) {
 export default function RegisterPage() {
   useThemeSync();
   usePageTitle('إنشاء حساب جامعي');
+  /* r424 L5 — per-route share card (family 'auth') */
+  useLegalMeta({
+    title: 'إنشاء حساب جامعي',
+    path: '/auth/register',
+    ogImage: 'auth',
+    description: 'أنشئ حسابك في أُلارا بمؤسستك وكليتك: خطوتان، ثم كل شيء دراسي في مكان واحد.',
+  });
   const navigate = useNavigate();
   const register = useRegister();
   /* r178 (multi-institution): the institution step — the public

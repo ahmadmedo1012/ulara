@@ -86,6 +86,10 @@ export function useLegalMeta(opts: {
     const prevDescription = setMeta('meta[name="description"]', 'content', description);
     const prevCanonical = setMeta('link[rel="canonical"]', 'href', canonical);
     const prevOgTitle = setMeta('meta[property="og:title"]', 'content', title);
+    /* r424 L5 — the twitter card rides the same seat (was static home
+       copy on every route, so shares rendered the landing's title) */
+    const prevTwTitle = setMeta('meta[name="twitter:title"]', 'content', title);
+    const prevTwDesc = setMeta('meta[name="twitter:description"]', 'content', description);
     const prevOgUrl = setMeta('meta[property="og:url"]', 'content', canonical);
     const prevOgImage = ogImage
       ? setMeta('meta[property="og:image"]', 'content', `${CANONICAL_BASE}${OG_FAMILY_IMAGE[ogImage]}`)
@@ -100,6 +104,12 @@ export function useLegalMeta(opts: {
       }
       if (prevOgTitle !== null) {
         setMeta('meta[property="og:title"]', 'content', prevOgTitle);
+      }
+      if (prevTwTitle !== null) {
+        setMeta('meta[name="twitter:title"]', 'content', prevTwTitle);
+      }
+      if (prevTwDesc !== null) {
+        setMeta('meta[name="twitter:description"]', 'content', prevTwDesc);
       }
       if (prevOgUrl !== null) {
         setMeta('meta[property="og:url"]', 'content', prevOgUrl);

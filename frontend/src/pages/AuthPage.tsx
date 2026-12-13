@@ -15,6 +15,7 @@ import { listPublicInstitutions } from '../lib/api';
 import { apiErrorCode } from '../lib/format';
 import { useThemeSync } from '../components/layout/ThemeToggle';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { useLegalMeta } from './legal/LegalSheet';
 import { ROLE_HOME, ROLE_LABELS } from '../lib/nav';
 import { countAr } from '../lib/format';
 import { authErrorView } from '../lib/authErrors';
@@ -169,6 +170,13 @@ function readFromPath(state: unknown): string | null {
 export default function AuthPage() {
   useThemeSync();
   usePageTitle('تسجيل الدخول');
+  /* r424 L5 — per-route share card (was the landing's global card) */
+  useLegalMeta({
+    title: 'تسجيل الدخول',
+    path: '/auth',
+    ogImage: 'auth',
+    description: 'سجّل دخولك إلى أُلارا بحسابك الجامعي: مقرراتك وجدولك واختباراتك ونتائجك في مكان واحد.',
+  });
   const SHOW_TEST_ACCOUNTS = showTestAccounts();
   const navigate = useNavigate();
   const location = useLocation();
