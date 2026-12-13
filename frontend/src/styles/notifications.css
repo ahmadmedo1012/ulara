@@ -231,6 +231,22 @@
   font-size: var(--fs-xs);
   color: var(--text-muted);
 }
+/* r424-F7 — the day-group label (the Linear inbox law): a quiet
+   mono micro-label over each day's rows; the group carries the
+   accessible name, the label paints only. */
+.notif-group + .notif-group {
+  margin-block-start: var(--sp-3);
+}
+.notif-group-label {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0;
+  color: var(--text-muted);
+  border-block-end: 1px solid var(--border-faint);
+}
 .notif-empty-illustration {
   inline-size: calc(var(--sp-4) * 6);
   block-size: calc(var(--sp-4) * 6);

@@ -131,6 +131,24 @@ export function formatDateAr(iso?: string | null): string {
   return formatDate(new Date(iso), { day: 'numeric', month: 'short' });
 }
 
+/* r424-F7 — the day-group label for inbox-style lists (the
+   notifications drawer): same calendar day → «اليوم»; yesterday →
+   «أمس»; everything older → the short date. Pure and clock-free:
+   `nowIso` is explicit so tests pin the boundaries exactly. */
+export function dayGroupLabelAr(iso: string, nowIso?: string): string {
+  const d = new Date(iso);
+  const now = nowIso ? new Date(nowIso) : new Date();
+  const start = (x: Date) => {
+    const c = new Date(x);
+    c.setHours(0, 0, 0, 0);
+    return c.getTime();
+  };
+  const diffDays = Math.round((start(now) - start(d)) / 86_400_000);
+  if (diffDays === 0) return 'اليوم';
+  if (diffDays === 1) return 'أمس';
+  return formatDateAr(iso);
+}
+
 /**
  * Short ar-LY date with the year (day + month + year); "—" for
  * missing values — the research-upload wording on ResearchPage.

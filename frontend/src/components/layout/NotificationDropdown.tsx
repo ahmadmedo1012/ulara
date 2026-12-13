@@ -36,7 +36,7 @@ import { Skeleton } from '../primitives/States';
 import { NotificationPanel } from '../overlays';
 import { useFocusTrap } from '../overlays/useFocusTrap';
 import { useNotifications, useUnreadNotifications, useMarkNotifRead, useMarkAllNotifsRead, notifDeepLink, type Notification } from '../../hooks/useResources';
-import { arUnit, timeAgoAr } from '../../lib/format';
+import { arUnit, dayGroupLabelAr, timeAgoAr } from '../../lib/format';
 import type { LucideIcon } from 'lucide-react';
 
 const TYPE_ICON: Record<Notification['type'], LucideIcon> = {
@@ -191,6 +191,42 @@ export function NotificationDropdown({ alertsPath }: { alertsPath: string }) {
   );
 }
 
+function renderNotifItem(n: Notification, onItemClick: (n: Notification) => void) {
+  const IconCmp = TYPE_ICON[n.type];
+  return (
+    <button
+      key={n.id}
+      type="button"
+      className={`notif-item ${TYPE_TONE[n.type]}${n.readAt ? '' : ' unread'}`}
+      onClick={() => onItemClick(n)}
+    >
+      <span className="notif-item-icon">
+        <Icon icon={IconCmp} size={16} />
+      </span>
+      <span className="notif-item-body">
+        <span className="notif-item-title">{n.title}</span>
+        {n.body && <span className="notif-item-desc">{n.body}</span>}
+        <span className="notif-item-time">{timeAgoAr(n.createdAt)}</span>
+      </span>
+      {!n.readAt && <span className="notif-item-dot" aria-hidden />}
+    </button>
+  );
+}
+
+/* r424-F7 — day grouping (the Linear inbox law): consecutive rows
+   under one Arabic day label («اليوم» / «أمس» / short date). Rows keep
+   their newest-first order and their relative time. */
+function groupNotifications(items: Notification[]): Array<{ label: string; rows: Notification[] }> {
+  const grouped: Array<{ label: string; rows: Notification[] }> = [];
+  for (const n of items) {
+    const label = dayGroupLabelAr(n.createdAt);
+    const last = grouped[grouped.length - 1];
+    if (last && last.label === label) last.rows.push(n);
+    else grouped.push({ label, rows: [n] });
+  }
+  return grouped;
+}
+
 /** Panel body — mounted only while the panel is open, so the
  * notifications list query fires on first open (lazy), never on
  * shell mount. See the file docblock for the data split. */
@@ -296,27 +332,12 @@ function NotificationPanelContent({
           <p className="notif-empty-text">لا توجد إشعارات</p>
         </div>
       ) : (
-        items.map((n) => {
-          const IconCmp = TYPE_ICON[n.type];
-          return (
-            <button
-              key={n.id}
-              type="button"
-              className={`notif-item ${TYPE_TONE[n.type]}${n.readAt ? '' : ' unread'}`}
-              onClick={() => onItemClick(n)}
-            >
-              <span className="notif-item-icon">
-                <Icon icon={IconCmp} size={16} />
-              </span>
-              <span className="notif-item-body">
-                <span className="notif-item-title">{n.title}</span>
-                {n.body && <span className="notif-item-desc">{n.body}</span>}
-                <span className="notif-item-time">{timeAgoAr(n.createdAt)}</span>
-              </span>
-              {!n.readAt && <span className="notif-item-dot" aria-hidden />}
-            </button>
-          );
-        })
+        groupNotifications(items).map((g, gi) => (
+          <div key={`grp-${gi}-${g.label}`} className="notif-group" role="group" aria-label={g.label}>
+            <p className="notif-group-label" aria-hidden="true">{g.label}</p>
+            {g.rows.map((n) => renderNotifItem(n, onItemClick))}
+          </div>
+        ))
       )}
     </div>
 

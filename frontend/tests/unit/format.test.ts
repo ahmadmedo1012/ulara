@@ -32,6 +32,7 @@ import {
   apiErrorMessage,
   arUnit,
   countAr,
+  dayGroupLabelAr,
   formatDateAr,
   formatDateWithYearAr,
   formatDateTimeAr,
@@ -188,6 +189,25 @@ describe('formatMmSs (folded from LecturePlayerPage)', () => {
 
   it('floors fractional seconds like the former local fmtTime', () => {
     expect(formatMmSs(754.9)).toBe('12:34');
+  });
+});
+
+describe('dayGroupLabelAr (r424-F7 — the inbox day groups)', () => {
+  const nowIso = NOW.toISOString();
+  it('labels the same calendar day «اليوم» and yesterday «أمس»', () => {
+    expect(dayGroupLabelAr(ago(2 * 3600), nowIso)).toBe('اليوم');
+    expect(dayGroupLabelAr('2026-03-15T01:00:00Z', nowIso)).toBe('اليوم');
+    expect(dayGroupLabelAr('2026-03-14T23:59:59Z', nowIso)).toBe('أمس');
+    expect(dayGroupLabelAr('2026-03-14T12:00:00Z', nowIso)).toBe('أمس');
+  });
+
+  it('falls back to the short date for anything older', () => {
+    expect(dayGroupLabelAr('2026-03-13T12:00:00Z', nowIso)).toBe('13 مارس');
+    expect(dayGroupLabelAr('2026-02-01T12:00:00Z', nowIso)).toBe('1 فبراير');
+  });
+
+  it('defaults to the real clock when nowIso is omitted', () => {
+    expect(dayGroupLabelAr(new Date().toISOString())).toBe('اليوم');
   });
 });
 
