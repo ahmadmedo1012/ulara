@@ -566,8 +566,15 @@
 }
 .p369-notfound-ill svg {
   display: block;
-  inline-size: 118%;
-  margin-inline: -9%;
+  /* r420-live: the drawing's viewBox is cropped wide (164×116), so
+   * the seat hugs its true aspect instead of letterboxing it small
+   * at the top of a tall pink arch. The kit's 200px svg cap
+   * (components.css) lifts here; errors.css reserves the matching
+   * 164/116 box so the lazy svg chunk still cannot shift layout. */
+  inline-size: 100%;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
 }
 
 /* r389A · Q3/Q8 graphic adoption — the routed 404 joins the error

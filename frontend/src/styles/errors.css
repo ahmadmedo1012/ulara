@@ -135,8 +135,11 @@
   inline-size: clamp(280px, 42vw, 420px);
   margin-inline: auto;
   margin-block-start: var(--sp-8);
-  /* r405 · W4 — same reserved square as .nf-illustration (CLS seat). */
-  aspect-ratio: 1 / 1;
+  /* r405 · W4 — reserved box for the lazy svg chunk (CLS seat);
+   * r420-live: the ratio now matches the cropped drawing (164×116)
+   * instead of a square — a 1/1 reserve around a wide-short scene
+   * left a tall empty arch under the art. */
+  aspect-ratio: 164 / 116;
 }
 /* the mk-ill wrapper caps at 220px square — error ink plates ride
    the full .nf / .p369 seat instead (fixed 400:260, CLS-safe). */
