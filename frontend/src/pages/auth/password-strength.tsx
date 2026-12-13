@@ -31,10 +31,13 @@ const TIER_TEXT: Record<PasswordTier, string> = {
 
 export function PasswordStrengthHint({ password }: { password: string }) {
   const tier = passwordStrengthTier(password);
-  if (tier === null) return null;
+  /* r424-a · A6/A7: the seat ALWAYS mounts (empty = reserved height
+     via .auth-strength-seat in r424-auth.css) — the tier line rising
+     into place never shifts the cells below it. An empty polite
+     live region announces nothing, same as the old null. */
   return (
-    <p className="auth-form-summary" role="status" aria-live="polite">
-      {TIER_TEXT[tier]}
+    <p className="auth-form-summary auth-strength-seat" role="status" aria-live="polite">
+      {tier === null ? '' : TIER_TEXT[tier]}
     </p>
   );
 }

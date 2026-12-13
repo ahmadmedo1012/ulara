@@ -333,7 +333,10 @@ export default function RegisterPage() {
               line; the sheet number tells the two-step truth (01/02 at
               the role chooser, 02/02 on the data step). Decorative. */}
 
-          <ol className="auth-steps" aria-label="مراحل إنشاء الحساب">
+          {/* r424-a · A6: data-step keys the progress track's fill
+              (the connector between the two seats lights when step 2
+              is current — the Linear/Notion progress read). */}
+          <ol className="auth-steps" data-step={role ? '2' : '1'} aria-label="مراحل إنشاء الحساب">
             <li
               className="auth-step"
               data-state={role ? 'done' : 'current'}
@@ -585,12 +588,14 @@ function InviteCodeField({ index, error, hint, register }: {
         autoComplete="off"
         {...register}
       />
-      {hint.kind !== 'idle' && hint.text !== '' && (
-        <p className="auth-invite-hint" data-kind={hint.kind} role="status">
-          {hint.kind === 'bad' && <Icon icon={AlertCircle} size={16} />}
-          {hint.text}
-        </p>
-      )}
+      {/* r424-a · A6: the hint seat ALWAYS mounts (empty = reserved
+          height in r424-auth.css) — the advisory rising into place
+          never pushes the submit down (no CLS, same law as the
+          field-error seats A1 shipped). */}
+      <p className="auth-invite-hint" data-kind={hint.kind} role="status">
+        {hint.kind === 'bad' && <Icon icon={AlertCircle} size={16} />}
+        {hint.kind === 'idle' ? '' : hint.text}
+      </p>
     </Field>
   );
 }

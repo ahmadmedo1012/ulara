@@ -100,6 +100,150 @@
   color: var(--w-surface);
 }
 
+/* ════════════════════════════════════════════════════════════════════
+   r424-a · A6 — register cinematic parity with A1 (counterpart:
+   Linear/Notion sign-up). Measured deltas before this block:
+   1 · progress seat was two 8px dots with no track/fill — the done
+       check (16px icon in an 8px dot) was clipped invisible.
+   2 · the step change was a bare 14px fade (world-auth.css) — no
+       masked slide, no field cascade.
+   3 · the focus ring stacked TWO rings (3px paper + 5px royal
+       blue, computed live) that clashed with the amber cell wash.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 3 · ONE amber focus ring (this sheet also rides /auth) ── */
+.p369 .p369-t5 .auth-input:focus {
+  outline: none;
+  border-color: var(--w-amber-deep);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-amber-soft) 62%, transparent);
+}
+.p369 .p369-t5 .auth-input:focus[aria-invalid='true'] {
+  border-color: var(--w-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-danger) 20%, transparent);
+}
+
+/* ── 1 · the progress seat: readable dots + a connector that
+      fills when step 2 is current (data-step on the <ol>) ── */
+.p369 .p369-t5 .auth-steps {
+  align-items: center;
+}
+.p369 .p369-t5 .auth-step-dot {
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--w-surface);
+  color: var(--text-muted);
+  display: inline-grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  flex: none;
+}
+.p369 .p369-t5 .auth-step[data-state='current'] .auth-step-dot {
+  border-color: var(--w-amber-deep);
+  color: var(--w-amber-deep);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-amber-soft) 62%, transparent);
+}
+.p369 .p369-t5 .auth-step[data-state='done'] .auth-step-dot {
+  background: var(--w-amber-deep);
+  border-color: var(--w-amber-deep);
+  color: var(--w-surface);
+}
+.p369 .p369-t5 .auth-step[data-state='current'] {
+  color: var(--w-amber-text);
+  font-weight: var(--fw-semibold);
+}
+/* the connector between the seats — fills amber once step 2 opens */
+.p369 .p369-t5 .auth-step + .auth-step::before {
+  content: '';
+  inline-size: 34px;
+  block-size: 2px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  flex: none;
+  transition: background-color var(--w-dur-base) var(--w-ease-out);
+}
+.p369 .p369-t5 .auth-steps[data-step='2'] .auth-step + .auth-step::before {
+  background: var(--w-amber-deep);
+}
+
+/* ── 2 · masked slide between steps + the field cascade ──
+   The clip-path mask reveals the incoming step from its leading
+   edge while it travels (forward = from the reading-ahead side in
+   RTL), so the sheet reads as ONE surface turning, not a fade. */
+.auth-step-panel {
+  animation: r424-step-fwd var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+.auth-step-panel[data-dir='back'] {
+  animation-name: r424-step-back;
+}
+@keyframes r424-step-fwd {
+  from {
+    opacity: 0;
+    transform: translateX(-26px);
+    clip-path: inset(0 0 0 22%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes r424-step-back {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+    clip-path: inset(0 22% 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* fields cascade in behind the mask, reading order, 48ms apart */
+.auth-step-panel .auth-cells > .auth-cell,
+.auth-step-panel .role-card {
+  animation: r424-cell-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+.auth-step-panel .auth-cells > .auth-cell:nth-child(1) { animation-delay: calc(1 * 48ms); }
+.auth-step-panel .auth-cells > .auth-cell:nth-child(2) { animation-delay: calc(2 * 48ms); }
+.auth-step-panel .auth-cells > .auth-cell:nth-child(3) { animation-delay: calc(3 * 48ms); }
+.auth-step-panel .auth-cells > .auth-cell:nth-child(4) { animation-delay: calc(4 * 48ms); }
+.auth-step-panel .auth-cells > .auth-cell:nth-child(5) { animation-delay: calc(5 * 48ms); }
+.auth-step-panel .auth-cells > .auth-cell:nth-child(6) { animation-delay: calc(6 * 48ms); }
+.auth-step-panel .auth-cells > .auth-cell:nth-child(7) { animation-delay: calc(7 * 48ms); }
+.auth-step-panel .auth-cells > .auth-cell:nth-child(8) { animation-delay: calc(8 * 48ms); }
+.auth-step-panel .auth-cells > .auth-cell:nth-child(9) { animation-delay: calc(9 * 48ms); }
+.auth-step-panel .auth-cells > .auth-cell:nth-child(10) { animation-delay: calc(10 * 48ms); }
+.auth-step-panel .role-card-grid > .role-card:nth-child(1) { animation-delay: 80ms; }
+.auth-step-panel .role-card-grid > .role-card:nth-child(2) { animation-delay: 140ms; }
+@keyframes r424-cell-in {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)); }
+  to { opacity: 1; transform: none; }
+}
+/* card press: the chosen role row answers before the slide */
+.auth-step-panel .role-card:active {
+  transform: scale(0.99);
+}
+
+/* ── reserved seats (A6): strength + invite hints never shift ── */
+.auth-strength-seat {
+  display: block;
+  min-block-size: 1.6em;
+}
+.auth-strength-seat:empty {
+  visibility: hidden;
+}
+.auth-invite-hint {
+  min-block-size: 1.6em;
+}
+.auth-invite-hint:empty {
+  visibility: hidden;
+}
+
 /* ── reduced motion twins: finished frames, instantly ── */
 @media (prefers-reduced-motion: reduce) {
   .auth-cell,
@@ -116,5 +260,13 @@
   .auth-success-check path {
     animation: none;
     stroke-dashoffset: 0;
+  }
+  .auth-step-panel,
+  .auth-step-panel .auth-cells > .auth-cell,
+  .auth-step-panel .role-card {
+    animation: none;
+  }
+  .auth-step-panel .role-card:active {
+    transform: none;
   }
 }
