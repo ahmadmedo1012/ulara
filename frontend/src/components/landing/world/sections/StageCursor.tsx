@@ -13,11 +13,21 @@ export default function StageCursor() {
   const labelRef = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(false);
 
+  /* r420-live: gate first, THEN activate — the ring only exists in
+   * the DOM after `active` renders, so reading the ref before
+   * setActive bailed on mount forever and the cursor never
+   * appeared on any pointer (probe-verified absence). Wiring runs
+   * in the second effect once the ring is mounted. */
   useEffect(() => {
     if (stageReducedMotion() || !stageFinePointer()) return undefined;
+    setActive(true);
+    return undefined;
+  }, []);
+
+  useEffect(() => {
+    if (!active) return undefined;
     const ring = ringRef.current;
     if (!ring) return undefined;
-    setActive(true);
     gsap.set(ring, { xPercent: -50, yPercent: -50, scale: 1, opacity: 0 });
     const xTo = gsap.quickTo(ring, 'x', { duration: 0.45, ease: stageEase('out') });
     const yTo = gsap.quickTo(ring, 'y', { duration: 0.45, ease: stageEase('out') });
@@ -45,7 +55,7 @@ export default function StageCursor() {
       document.documentElement.removeEventListener('pointerleave', onLeave);
       gsap.killTweensOf(ring);
     };
-  }, []);
+  }, [active]);
 
   if (!active) return null;
   return (
