@@ -29,6 +29,9 @@ import type { AppRole } from '../stores/auth.store';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import AuthSidePanel from '../components/landing/world/AuthSidePanel';
 import '../styles/auth/stage2-auth.css';
+/* r424-a · A1 — the same auth cinematic layer as the login door:
+   focus choreography, reserved validation seats, success check. */
+import '../styles/auth/r424-auth.css';
 
 /**
  * Self-serve registration is restricted to academic roles.
@@ -192,6 +195,8 @@ export default function RegisterPage() {
     enabled: Boolean(selectedInstitution),
   });
   const [role, setRole] = useState<AcademicRole | null>(null);
+  /* r424-a · A1 — the register success beat (check draw, then route). */
+  const [registerSucceeded, setRegisterSucceeded] = useState(false);
   const [stepDir, setStepDir] = useState<StepDir>('forward');
   const facultiesState: FacultiesState = {
     status: facultiesQ.isLoading ? 'loading' : facultiesQ.isError ? 'error' : 'ready',
@@ -356,6 +361,7 @@ export default function RegisterPage() {
                     form={studentForm}
                     error={register.error}
                     isPending={register.isPending}
+                    succeeded={registerSucceeded}
                     faculties={facultiesState}
                     institutions={institutionsState}
                     institutionId={institutionId}
@@ -372,6 +378,8 @@ export default function RegisterPage() {
                           ...rest,
                           ...(inviteCode ? { inviteCode } : {}),
                         });
+                        setRegisterSucceeded(true);
+                        await new Promise((r) => setTimeout(r, 550));
                         navigate(ROLE_HOME[res.user.role], { replace: true });
                       } catch { /* surfaced below */ }
                     }}
@@ -381,6 +389,7 @@ export default function RegisterPage() {
                     form={teacherForm}
                     error={register.error}
                     isPending={register.isPending}
+                    succeeded={registerSucceeded}
                     faculties={facultiesState}
                     institutions={institutionsState}
                     institutionId={institutionId}
@@ -388,6 +397,8 @@ export default function RegisterPage() {
                     onSubmit={async (values) => {
                       try {
                         const res = await register.mutateAsync({ role: 'TEACHER', ...values });
+                        setRegisterSucceeded(true);
+                        await new Promise((r) => setTimeout(r, 550));
                         navigate(ROLE_HOME[res.user.role], { replace: true });
                       } catch { /* surfaced below */ }
                     }}
@@ -501,6 +512,9 @@ interface FacultiesState {
 interface RegisterFormProps {
   error: unknown;
   isPending: boolean;
+  /** r424-a · A1 — the success beat: the submit shows the drawn
+   *  check while the page holds the route for one moment. */
+  succeeded?: boolean;
   faculties: FacultiesState;
   /** r178: the institution step's data + controlled selection. */
   institutions: InstitutionsState;
@@ -573,7 +587,7 @@ function InviteCodeField({ index, error, hint, register }: {
   );
 }
 
-function StudentForm({ form, error, isPending, faculties, institutions, institutionId, onInstitutionChange, onSubmit }: StudentFormProps) {
+function StudentForm({ form, error, isPending, succeeded, faculties, institutions, institutionId, onInstitutionChange, onSubmit }: StudentFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const inviteHint = useInviteHint();
   const facultyId = form.watch('facultyId');
@@ -735,8 +749,16 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
         </p>
       )}
 
-      <button type="submit" className="auth-submit" disabled={isPending} aria-busy={isPending}>
-        {isPending && <span className="spinner" aria-hidden />}
+      <button type="submit" className="auth-submit" disabled={isPending || succeeded} aria-busy={isPending} data-success={succeeded || undefined}>
+        {succeeded ? (
+          <>
+            <span className="auth-success-check" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>
+            </span>
+            <span>تم إنشاء الحساب</span>
+          </>
+        ) : (<>
+        {!succeeded && isPending && <span className="spinner" aria-hidden />}
         {isPending ? 'جارٍ الإنشاء…' : (
           /* r359 grammar #4 — the primary's label ROLLS one line up on
              hover/focus (.auth-roll; the aria-hidden duplicate never
@@ -746,6 +768,7 @@ function StudentForm({ form, error, isPending, faculties, institutions, institut
             <span className="auth-roll-line" aria-hidden="true">إنشاء الحساب</span>
           </span>
         )}
+        </>)}
       </button>
       {/* R320 §D (c2-LEGAL · PAGES-GAP §4): the consent line under the
           submit — «بإنشاء الحساب أنت توافق على شروط الاستخدام وسياسة
@@ -769,7 +792,7 @@ interface TeacherFormProps extends RegisterFormProps {
   onSubmit: (values: TeacherInputs) => Promise<void>;
 }
 
-function TeacherForm({ form, error, isPending, faculties, institutions, institutionId, onInstitutionChange, onSubmit }: TeacherFormProps) {
+function TeacherForm({ form, error, isPending, succeeded, faculties, institutions, institutionId, onInstitutionChange, onSubmit }: TeacherFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const facultyId = form.watch('facultyId');
   // r170-e: same live strength contract as the student form.
@@ -903,8 +926,16 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
         </p>
       )}
 
-      <button type="submit" className="auth-submit" disabled={isPending} aria-busy={isPending}>
-        {isPending && <span className="spinner" aria-hidden />}
+      <button type="submit" className="auth-submit" disabled={isPending || succeeded} aria-busy={isPending} data-success={succeeded || undefined}>
+        {succeeded ? (
+          <>
+            <span className="auth-success-check" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>
+            </span>
+            <span>تم إنشاء الحساب</span>
+          </>
+        ) : (<>
+        {!succeeded && isPending && <span className="spinner" aria-hidden />}
         {isPending ? 'جارٍ الإنشاء…' : (
           /* r359 grammar #4 — the primary's label ROLLS one line up on
              hover/focus (.auth-roll; the student form's twin seat). */
@@ -913,6 +944,7 @@ function TeacherForm({ form, error, isPending, faculties, institutions, institut
             <span className="auth-roll-line" aria-hidden="true">إنشاء الحساب</span>
           </span>
         )}
+        </>)}
       </button>
       {/* R320 §D: the same consent line on the TEACHER step-2 form —
           both registration paths acknowledge the same two policies. */}
@@ -979,7 +1011,9 @@ function Field({ index, label, error, micro, hasToggle, children }: FieldProps) 
       <div className="auth-cell-control">
         <div className={hasToggle ? 'auth-input-wrap has-toggle' : 'auth-input-wrap'}>{wired}</div>
         {micro && <span className="auth-micro" dir="ltr" aria-hidden="true">{micro}</span>}
-        {error && <span id={errorId} className="auth-field-error">{error}</span>}
+        {/* r424-a · A1: the seat always mounts (empty = reserved
+            height) so validation messages never shift the form. */}
+        <span id={errorId} className="auth-field-error">{error}</span>
       </div>
     </div>
   );

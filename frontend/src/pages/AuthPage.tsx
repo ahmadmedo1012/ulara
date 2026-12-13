@@ -42,6 +42,9 @@ import AuthSidePanel from '../components/landing/world/AuthSidePanel';
 import '../styles/auth/r397-app.css';
 import '../styles/auth/world-auth.css';
 import '../styles/auth/stage2-auth.css';
+/* r424-a · A1: focus choreography, reserved validation seats, the
+   success check-draw moment (see the sheet's header). */
+import '../styles/auth/r424-auth.css';
 
 /** Login-error envelope the backend rejects with (lib/errors.ts):
  *  `{ error: { code, message } }` — the message is authored Arabic. */
@@ -172,6 +175,12 @@ export default function AuthPage() {
   const login = useLogin();
   const selectInstitution = useSelectInstitution();
   const [showPassword, setShowPassword] = useState(false);
+  /* r424-a · A1 — the success moment: on a granted login the submit
+     morphs into a drawn check for one beat (550ms, the sheet's
+     stroke animation) BEFORE the route changes — the success is
+     SEEN, not just navigated past. Failure paths never set it. */
+  const [succeeded, setSucceeded] = useState(false);
+  const SUCCESS_BEAT_MS = 550;
   // r178 (multi-institution): after a successful login whose session
   // carries MULTIPLE active memberships and NO auto-selected context,
   // the visitor must pick the institution for this session. The
@@ -280,6 +289,8 @@ export default function AuthPage() {
           setPendingSelection(result.user.memberships ?? []);
           return;
         }
+        setSucceeded(true);
+        await new Promise((r) => setTimeout(r, SUCCESS_BEAT_MS));
         navigateAfterLogin(result.user.role);
         return;
       } catch (err) {
@@ -305,6 +316,8 @@ export default function AuthPage() {
       const res = await selectInstitution.mutateAsync({
         institutionId: membership.institutionId,
       });
+      setSucceeded(true);
+      await new Promise((r) => setTimeout(r, SUCCESS_BEAT_MS));
       setPendingSelection(null);
       navigateAfterLogin(res.user.role);
     } catch { /* error displayed in the chooser */ }
@@ -471,11 +484,14 @@ export default function AuthPage() {
                   {/* describedby-only (r157 F5): the span keeps its id/contract
                       for aria-describedby wiring, but no longer role="alert" —
                       the ONE summary line below is the announcement. */}
-                  {loginForm.formState.errors.email && (
-                    <span id="auth-email-error" className="auth-field-error">
-                      {loginForm.formState.errors.email.message}
-                    </span>
-                  )}
+                  {/* r424-a · A1: the seat is ALWAYS mounted (empty =
+                      reserved min-height in r424-auth.css) so the
+                      message rises into place with zero layout shift;
+                      the id rides only via aria-describedby when an
+                      error actually exists (unchanged wiring). */}
+                  <span id="auth-email-error" className="auth-field-error">
+                    {loginForm.formState.errors.email?.message}
+                  </span>
                 </div>
               </div>
 
@@ -510,11 +526,9 @@ export default function AuthPage() {
                   {/* r359 grammar #6 — the tiny mono caption under the
                       control (Latin run, dir=ltr, decorative). */}
                   <span className="auth-micro" dir="ltr" aria-hidden="true">PASS · 48PX</span>
-                  {loginForm.formState.errors.password && (
-                    <span id="auth-password-error" className="auth-field-error">
-                      {loginForm.formState.errors.password.message}
-                    </span>
-                  )}
+                  <span id="auth-password-error" className="auth-field-error">
+                    {loginForm.formState.errors.password?.message}
+                  </span>
                   {/* the forgot-password action belongs to the password row
                       (R315 seat; the DOM order keeps the pinned
                       toggle → forgot keyboard sequence). R320 §D: the
@@ -614,10 +628,18 @@ export default function AuthPage() {
             <button
               type="submit"
               className="auth-submit"
-              disabled={login.isPending || wakingAttempt > 0}
+              disabled={login.isPending || wakingAttempt > 0 || succeeded}
               aria-busy={login.isPending || wakingAttempt > 0}
+              data-success={succeeded || undefined}
             >
-              {wakingAttempt > 0 ? (
+              {succeeded ? (
+                <>
+                  <span className="auth-success-check" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                  </span>
+                  <span>تم الدخول</span>
+                </>
+              ) : wakingAttempt > 0 ? (
                 <>
                   <span className="spinner" aria-hidden />
                   <span>الخادم يستيقظ… إعادة محاولة تلقائية</span>

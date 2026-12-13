@@ -1,0 +1,120 @@
+/* ════════════════════════════════════════════════════════════════════
+   r424-a · auth cinematic layer — loaded LAST by AuthPage/RegisterPage
+   (after world-auth.css) so these rules win the auth chunk by order.
+
+   What it adds over the r422 auth sheets:
+   · field-focus choreography on the ruled cells: the focused cell
+     washes, its label warms to the amber text token and steps toward
+     the reading start, its mono index takes the deep amber — the
+     eye lands where the caret is, in three quiet moves.
+   · validation WITHOUT layout shift or shake: the error seat is
+     always mounted (min-block-size reserved in the control column),
+     so a message fades/rises INTO its seat instead of pushing the
+     form down; the old input nudge is retired here (shake-free law).
+   · the success moment: the submit morphs into a drawn check
+     (stroke-dash, token duration) for one beat before the route
+     changes — the same spring language as the card arrival.
+   · kinetic title breathing room: consecutive display words keep a
+     measurable gap (the bare space measured 5px at 40px on /auth —
+     the two words read as one cursive mass in the monumental face).
+   Reduced motion: every move holds its finished frame.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── kinetic word gap (auth seats) ── */
+.auth-form-title .kh-word + .kh-word {
+  margin-inline-start: 0.22em;
+}
+
+/* ── field-focus choreography ── */
+.auth-cell {
+  transition: background-color var(--w-dur-base) var(--w-ease-out);
+}
+.auth-cell:focus-within {
+  background-color: color-mix(in srgb, var(--w-amber-soft) 42%, transparent);
+}
+.auth-cell .form-label {
+  transition:
+    color var(--w-dur-fast) var(--w-ease-out),
+    transform var(--w-dur-base) var(--w-ease-out);
+}
+/* .p369 prefix: world-auth.css's focus rule (plain .auth-cell…)
+   re-keys the label to ink — this sheet must outrank it by order
+   AND specificity or the warm-up never paints (measured live). */
+.p369 .auth-cell:focus-within .form-label {
+  color: var(--w-amber-text);
+  transform: translateX(var(--w-s1));
+}
+.auth-cell-index {
+  transition: color var(--w-dur-fast) var(--w-ease-out);
+}
+.auth-cell:focus-within .auth-cell-index {
+  color: var(--w-amber-deep);
+}
+
+/* ── validation seat: always mounted, reserved height, no shift ── */
+.auth-cell-control .auth-field-error {
+  display: block;
+  min-block-size: 1.6em;
+}
+.auth-cell-control .auth-field-error:empty {
+  visibility: hidden;
+}
+/* shake-free law: the message rises into its reserved seat; the
+   input itself never moves */
+.auth-input[aria-invalid='true'] {
+  animation: none;
+}
+.auth-cell-control .auth-field-error:not(:empty) {
+  animation: r424-auth-msg-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+@keyframes r424-auth-msg-in {
+  from { opacity: 0; transform: translateY(var(--life-rise-sm, 6px)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── success moment: the check draws itself in the submit ── */
+.auth-success-check {
+  display: inline-flex;
+  inline-size: 22px;
+  block-size: 22px;
+}
+.auth-success-check svg {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.auth-success-check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: r424-auth-check-draw var(--w-dur-slow) var(--w-ease-out) forwards;
+}
+@keyframes r424-auth-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+.auth-submit[data-success='true'] {
+  background-color: var(--w-ok);
+  color: var(--w-surface);
+}
+
+/* ── reduced motion twins: finished frames, instantly ── */
+@media (prefers-reduced-motion: reduce) {
+  .auth-cell,
+  .auth-cell .form-label,
+  .auth-cell-index {
+    transition: none;
+  }
+  .auth-cell:focus-within .form-label {
+    transform: none;
+  }
+  .auth-cell-control .auth-field-error:not(:empty) {
+    animation: none;
+  }
+  .auth-success-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
