@@ -176,7 +176,10 @@ jobs:
       - name: Upload the QA APK (30-day artifact)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ulara-qa-apk-${{ github.sha }}
+          # r422 B: stable artifact name (per-run namespace + the summary
+          # records the commit/SHA-256) — consumers download by this
+          # name from any run, no sha archaeology.
+          name: ulara-qa-apk
           path: |
             ulara-qa.apk
             ulara-qa.apk.sha256
@@ -195,7 +198,7 @@ jobs:
           {
             echo "## Android QA APK — debug-signed artifact (NOT for Play)"
             echo ""
-            echo "- Artifact: \`ulara-qa-apk-${GITHUB_SHA}\` (this run's artifacts)"
+            echo "- Artifact: \`ulara-qa-apk\` (this run's artifacts)"
             echo "- App version: \`v${VERSION}\`"
             echo "- Size: ${SIZE_BYTES} bytes (${SIZE_MIB} MiB)"
             echo "- SHA-256: \`$(cut -d' ' -f1 ulara-qa.apk.sha256)\`"
@@ -224,9 +227,13 @@ jobs:
     steps:
       # ── the secrets gate runs FIRST: all four, before ANY setup ──────
       # A missing secret is an EXTERNAL BLOCKER (the owner must
-      # provision the direct-channel key — docs/deployment.md §5), not a
-      # build failure. Skip with a visible notice; the QA lane still
-      # ships an installable APK. Never print secret VALUES.
+      # provision the direct-channel key — docs/deployment.md §5).
+      # r422 B contract: a skipped build reports RED, never success —
+      # the gate writes its summary, then exits 1, so a run whose
+      # release lane did not build can never read green. The QA lane
+      # still ships an installable APK on the same push. Never print
+      # secret VALUES. (Secrets present = this branch never fires;
+      # the lane builds and publishes as before.)
       - name: Signing secrets gate (all four, before any setup)
         id: secrets
         env:
@@ -241,7 +248,7 @@ jobs:
           [ -z "$STORE_PASS" ]   && MISSING="$MISSING ANDROID_KEYSTORE_PASSWORD"
           [ -z "$KEY_PASS" ]     && MISSING="$MISSING ANDROID_KEY_PASSWORD"
           if [ -n "$MISSING" ]; then
-            echo "::notice::Release lane SKIPPED — direct-channel signing secrets not provisioned:$MISSING. The rolling «latest» release keeps serving the previous verified build. QA lane artifacts remain available. Provision per docs/deployment.md §5 (the key must stay the ORIGINAL direct-channel identity — never generate a new one blindly: a new signature breaks in-place updates)."
+            echo "::error::Release lane SKIPPED — direct-channel signing secrets not provisioned:$MISSING. Reporting RED (a skipped build never reports success). The rolling «latest» release keeps serving the previous verified build; QA lane artifacts remain available. Provision per docs/deployment.md §5 (the key must stay the ORIGINAL direct-channel identity — never generate a new one blindly: a new signature breaks in-place updates)."
             echo "available=false" >> "$GITHUB_OUTPUT"
             {
               echo "## Android release lane — SKIPPED (external signing blocker)"
@@ -253,7 +260,7 @@ jobs:
               echo "verified signed build, and every push still produces a debug-signed QA APK"
               echo "artifact from the qa-apk lane."
             } >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            exit 1
           fi
           echo "available=true" >> "$GITHUB_OUTPUT"
 
