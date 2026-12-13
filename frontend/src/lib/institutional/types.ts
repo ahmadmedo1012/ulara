@@ -865,6 +865,11 @@ export interface ResearchProject {
   titleEn?: string | null;
   field?: string | null;
   principalInvestigatorId?: ID | null;
+  /** r424-F7: the PI relation the backend includes on the detail
+   *  aggregate (person_1's name rides it) — the detail page reads the
+   *  name first and falls back to the resolved people list, never
+   *  printing the raw id. */
+  principalInvestigator?: { id: ID; fullNameAr: string } | null;
   startsAt?: string | null;
   endsAt?: string | null;
   status: ResearchStatus;

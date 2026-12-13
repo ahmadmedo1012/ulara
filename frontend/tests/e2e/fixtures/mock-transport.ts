@@ -452,7 +452,9 @@ export function standardRoutes(): MockRouteDef[] {
     }) },
     { method: 'GET', path: '/research-projects/res_proj_1', json: ok({
       ...INSTITUTION_RESEARCH_PAGE.data[0], institutionId: MY_INSTITUTION_PROFILE.institution.id,
-      principalInvestigatorId: 'person_1', members: [],
+      principalInvestigatorId: 'person_1',
+      principalInvestigator: { id: 'person_1', fullNameAr: INSTITUTION_PEOPLE_PAGE.data[0]!.fullNameAr },
+      members: [],
     }) },
     { method: 'GET', path: '/competitions/cmp_e2e_1', json: ok({
       ...COMPETITION_ROWS[0], organizerId: ADMIN_USER.id, entries: [], _count: { entries: 0 },

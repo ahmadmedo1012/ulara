@@ -272,6 +272,15 @@ export function InstitutionResearchDetailPage() {
 
   const project = projectQuery.data;
 
+  /* r424-F7: the PI row prints the person's NAME — the relation when
+   * the aggregate carries it, else the already-loaded people list —
+   * never the raw principalInvestigatorId (the look caught
+   * «person_1» on the wire). */
+  const piName = project?.principalInvestigator?.fullNameAr
+    ?? (project?.principalInvestigatorId
+      ? peopleQuery.data?.data.find((p) => p.id === project.principalInvestigatorId)?.fullNameAr
+      : undefined)
+    ?? '—';
   const memberFields: InstField[] = [
     { kind: 'select', name: 'personId', label: 'العضو', required: true, options: (peopleQuery.data?.data ?? []).map((p) => ({ value: p.id, label: p.fullNameAr })) },
     {
@@ -357,7 +366,7 @@ export function InstitutionResearchDetailPage() {
               <DetailList
                 items={[
                   { label: 'الرمز', value: project.code ?? null },
-                  { label: 'الباحث الرئيس', value: project.principalInvestigatorId ?? '—' },
+                  { label: 'الباحث الرئيس', value: piName },
                   { label: 'البدء', value: project.startsAt ? formatDate(project.startsAt) : null },
                   { label: 'الانتهاء', value: project.endsAt ? formatDate(project.endsAt) : null },
                   { label: 'التمويل', value: project.fundingSource ?? null },
