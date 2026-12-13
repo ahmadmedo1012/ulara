@@ -419,6 +419,21 @@
 }
 .w2-gallery-lede { color: var(--w-ink-2); font-size: var(--w-fs-lead, 1.1875rem); line-height: 1.7; margin: 0; }
 
+/* r420 A7: the index line was style-less (inline links ran together);
+   flex with a token gap + the markup's dot separators seat it. */
+.w2-gallery-index {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--w-s2);
+  margin-block-end: var(--w-s5);
+  font-size: var(--w-fs-caption, 0.8125rem);
+}
+.w2-gallery-index-item { display: inline-flex; align-items: center; gap: var(--w-s2); }
+.w2-gallery-index a { color: var(--w-royal); text-decoration: none; }
+.w2-gallery-index a:hover { text-decoration: underline; }
+.w2-gallery-index-sep { color: var(--w-amber-deep); }
+
 .w2-gallery-block {
   background: var(--w-surface);
   border: 1px solid var(--w-line);

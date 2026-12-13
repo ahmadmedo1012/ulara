@@ -32,13 +32,19 @@ export default function WorldPlatesGallery() {
   const dotField = usePointerVars<HTMLDivElement>();
   return (
     <section className="w2-gallery" aria-label="معرض النظام العالمي">
+      {/* r420 A7 (lead probe): the six index links were JSX siblings
+          with no text-node separators and no sheet at all — raw
+          textContent read glued («الألوانالأزرارالأشكال…») and the
+          eyebrow rendered as one blue run. Separators now sit
+          between links (aria-hidden dots: AT reads the link words
+          spaced, sighted readers get the designed index line). */}
       <nav className="w2-gallery-index" aria-label="أقسام المعرض">
-        <a href="#g-tokens">الألوان</a>
-        <a href="#g-controls">الأزرار</a>
-        <a href="#g-shapes">الأشكال</a>
-        <a href="#g-life">الأنماط الحية</a>
-        <a href="#g-scenes">مشاهد الحالات</a>
-        <a href="#g-og">صورة المشاركة</a>
+        {([['#g-tokens', 'الألوان'], ['#g-controls', 'الأزرار'], ['#g-shapes', 'الأشكال'], ['#g-life', 'الأنماط الحية'], ['#g-scenes', 'مشاهد الحالات'], ['#g-og', 'صورة المشاركة']] as const).map(([href, label], i, arr) => (
+          <span key={href} className="w2-gallery-index-item">
+            <a href={href}>{label}</a>
+            {i < arr.length - 1 ? <span className="w2-gallery-index-sep" aria-hidden="true">·</span> : null}
+          </span>
+        ))}
       </nav>
       <header className="w2-gallery-head">
         <h1 className="w2-gallery-title">ألواح النظام العالمي</h1>
