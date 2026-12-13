@@ -429,6 +429,36 @@ describe('opt-in plugin flags + numeric tick typography', () => {
   });
 });
 
+/* ═══ r424-F7 — RTL numeric axis reversal (measured @390 on the admin
+ * distribution chart: the value axis read «0 400 300 200 100 0»). === */
+describe('rtll numeric-axis reversal (r424-F7)', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('dir');
+  });
+
+  it('reverses the numeric axis under [dir=rtl] so 0 seats at the right', () => {
+    document.documentElement.setAttribute('dir', 'rtl');
+    const v = cartesianOptions();
+    const h = cartesianOptions({ horizontal: true });
+    const vs = v.scales as Record<string, { reverse?: boolean }>;
+    const hs = h.scales as Record<string, { reverse?: boolean }>;
+    // Vertical: y carries the numbers → reversed; x carries categories.
+    expect(vs.y!.reverse).toBe(true);
+    expect(vs.x!.reverse).toBeFalsy();
+    // Horizontal: x carries the numbers → reversed; y keeps categories.
+    expect(hs.x!.reverse).toBe(true);
+    expect(hs.y!.reverse).toBeFalsy();
+  });
+
+  it('keeps LTR axis order when the document is not rtl', () => {
+    document.documentElement.removeAttribute('dir');
+    const v = cartesianOptions();
+    const vs = v.scales as Record<string, { reverse?: boolean }>;
+    expect(vs.y!.reverse).toBeFalsy();
+    expect(vs.x!.reverse).toBeFalsy();
+  });
+});
+
 /* ═══ Task 2-c — doughnut center label plugin ═══════════════════════ */
 
 describe('ularaCenterLabelPlugin — afterDraw center text', () => {

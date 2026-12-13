@@ -605,7 +605,18 @@ export function cartesianOptions(opts?: {
   gradientFill?: boolean;
 }): ChartOptions<'line' | 'bar'> {
   const c = chartColors();
+  const rtl = typeof document !== 'undefined'
+    && (document.documentElement.dir || document.body?.dir) === 'rtl';
   const axis = (showGrid: boolean, numeric: boolean, scaleId: 'x' | 'y') => ({
+    // r424-F7: the VALUE axis of an RTL chart grows from the right edge
+    // (axis origin at inline-start). Chart.js draws LTR by default, so
+    // on a horizontal bar the value axis read «0 400 300 200 100 0» —
+    // duplicated zero, bars anchored at the left while their value
+    // labels sat at the right (measured live @390 on the admin
+    // distribution chart). `reverse` on the numeric axis seats 0 at
+    // the right and the scale rises toward the left, matching the
+    // category axis that already reads from the right.
+    reverse: numeric && rtl,
     grid: showGrid
       ? {
           // Fading-axis treatment — scriptable so the gradient tracks the
@@ -792,9 +803,14 @@ export const valueLabels = {
         const v = (ds.data as (number | null)[])[i];
         if (v == null) return;
         const horizontal = barEl.width > barEl.height;
-        ctx.textAlign = horizontal ? 'left' : 'center';
+        // r424-F7: in RTL the horizontal bar's end faces inline-END
+        // (left) — the label goes past the end tip, never inside the
+        // bar's start edge where the old `x + 6` sat under the Arabic
+        // category label.
+        const rtlHost = document.documentElement.dir === 'rtl' || document.body?.dir === 'rtl';
+        ctx.textAlign = horizontal ? (rtlHost ? 'right' : 'left') : 'center';
         ctx.textBaseline = horizontal ? 'middle' : 'bottom';
-        const x = horizontal ? barEl.x + 6 : barEl.x;
+        const x = horizontal ? barEl.x + (rtlHost ? -6 : 6) : barEl.x;
         const y = horizontal ? barEl.y : barEl.y - 4;
         ctx.fillText(String(v), x, y);
       });
