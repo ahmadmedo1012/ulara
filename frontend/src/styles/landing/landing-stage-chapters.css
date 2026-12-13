@@ -191,3 +191,24 @@
   transform: translateY(-3px);
   box-shadow: var(--w-shadow-2);
 }
+
+/* ── 7 · pin-fit: the ProductWindows chapter must FIT the viewport
+ * while pinned (measured 1280×800: section 907px, window bottom
+ * 842px — 42px of every pane unreachable during the whole morph).
+ * Desktop-fine pin variant only: the body caps at 44svh and keeps
+ * its own scroll area (fade mask in life.css already signals
+ * "more below"); phones/RM keep the natural-height composition.
+ * Wheel over the pane still drives the morph (Lenis owns it);
+ * keyboard (tabpanel is focusable) and scrollbar reach the rest. ── */
+@media (min-width: 992px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .w2-windows .w2-window-body {
+    max-block-size: 44vh;
+    max-block-size: 44svh;
+    overflow-y: auto;
+    overscroll-behavior: auto;
+    scrollbar-width: thin;
+  }
+  .w2-windows {
+    padding-block-end: var(--w-s5);
+  }
+}

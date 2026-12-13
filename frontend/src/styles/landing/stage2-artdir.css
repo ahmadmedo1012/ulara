@@ -158,12 +158,12 @@
 .w2-pillars.r5-pillars .r5-card::before {
   content: '';
   position: absolute;
-  inset-block-start: -1px;
+  inset-block-start: 0;
   inset-inline-start: var(--w-s6);
   inline-size: var(--w-s8);
   block-size: var(--w-s1);
   background: var(--w-amber);
-  border-radius: var(--w-r-pill);
+  border-radius: 0 0 var(--w-r-pill) var(--w-r-pill);
 }
 
 /* ── 10 · institutions (colleges): squared plates + CTA panel ───── */
