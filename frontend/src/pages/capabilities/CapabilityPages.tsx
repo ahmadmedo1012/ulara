@@ -5,7 +5,6 @@ import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
 import { Em, PageHead, ArticleSection } from '../../components/landing/r369/pages/sections';
 import { useLegalMeta } from '../legal/LegalSheet';
 import { Callout, FactRow, StickyToc } from '../public-kit/kit';
-import { EditorialLedgerPlate } from '../public-kit/plates';
 import '../../styles/public/public-editorial.css';
 
 /** /capabilities — «السجلّ» (R313 · WP-A1 · r369 slice B).
@@ -76,7 +75,12 @@ export function CapabilitiesPage() {
             { n: String(notLive).padStart(2, '0'), label: 'محاكاة أو قيد التطوير', icon: 'clock' },
           ]}
         />
-        <EditorialLedgerPlate />
+        {/* r420e · A — the wireframe ledger plate is retired from
+         * this head: a 765px empty frame with a gold star doodle
+         * read as a placeholder and pushed the real ledger below
+         * the fold. Type-only head; the capability rows themselves
+         * are the composition. The plate component stays exported
+         * in the public kit — only this seat is removed. */}
 
         <ArticleSection n="01" title="ما يعمل اليوم" id="cap-live">
           <ol className="p369-cap-list">

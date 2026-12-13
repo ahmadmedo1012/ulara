@@ -62,8 +62,13 @@ describe('MT-B7 editorial ink plates — seed 20261206', () => {
   });
 
   it('pins the four editorial seats and keeps the canonical brand construction drawing', () => {
-    expect(src('pages/PublicPages.tsx')).toContain('<EditorialAboutPlate />');
-    expect(src('pages/PublicPages.tsx')).toContain('<EditorialHelpPlate />');
+    /* r420e · A — the about/help wireframe plate seats are retired
+     * (placeholder frames pushing real content below the fold; the
+     * heads are type-only now). The plate components and their
+     * render/seed contracts above stay pinned; the how/brand seats
+     * below stay pinned as seats. */
+    expect(src('pages/PublicPages.tsx')).not.toContain('<EditorialAboutPlate />');
+    expect(src('pages/PublicPages.tsx')).not.toContain('<EditorialHelpPlate />');
     expect(src('pages/colleges/CollegePages.tsx')).toContain('<EditorialHowPlate />');
     expect(src('pages/BrandPage.tsx')).toContain('<EditorialBrandPlate />');
     expect(src('pages/BrandPage.tsx')).toContain('MARK_VESSEL_PATH');

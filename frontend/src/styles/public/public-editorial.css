@@ -212,18 +212,14 @@
 
 /* ═══ r405 · W1 additions — density the pages were missing ══════════ */
 
-/* ── the about statement: plate beside the paragraph (≥900px) ──────
-   the engraved plate was stacked above the text; side-by-side reads
-   as one editorial statement instead of two blocks. */
+/* ── the about statement: the paragraph carries the seat alone ─────
+   r420e · A — the engraved plate beside it is retired (wireframe
+   placeholder read); the statement text is the composition, in one
+   full-width column at every width. */
 .w369 .r405-statement {
   display: grid;
   gap: var(--sp-6);
   align-items: center;
-}
-@media (min-width: 900px) {
-  .w369 .r405-statement {
-    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-  }
 }
 
 /* ── the roles grid — the five real roles from the help sheet ────── */

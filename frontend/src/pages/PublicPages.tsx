@@ -25,8 +25,6 @@ import {
 import { LEGAL_UPDATED } from './legal/LegalPages';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
 import { Em, PageHead } from '../components/landing/r369/pages/sections';
-import { EditorialAboutPlate } from '../components/landing/ink/editorial-about';
-import { EditorialHelpPlate } from '../components/landing/ink/editorial-help';
 import { Callout, FactRow, LinkRowCard, StickyToc } from './public-kit/kit';
 import '../styles/public/public-editorial.css';
 
@@ -88,7 +86,6 @@ export function AboutPage() {
 
         <section aria-labelledby="about-statement" data-w2-reveal>
           <div className="r405-statement">
-            <EditorialAboutPlate />
             <div>
               <LegalSectionBar index={1} title="البيان" id="about-statement" />
               <LegalCell>
@@ -418,8 +415,12 @@ export function HelpPage() {
           )}
         />
 
-        <EditorialHelpPlate />
-
+        {/* r420e · A — the engraved wireframe plate is retired from
+         * this head: it read as a placeholder frame and pushed the
+         * search seat below the fold at 1440. Type-only head now;
+         * the search and answers are the first thing the eye meets.
+         * The plate component stays in the ink family (how/brand
+         * seats unchanged) — only this seat is removed. */}
         {/* r405 · W2 — the search seat + the category chips (44px floor,
             aria-pressed state, derived from the faqs table). */}
         <div className="r405-help-controls" data-w2-reveal>

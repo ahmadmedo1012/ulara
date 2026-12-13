@@ -351,26 +351,15 @@
 .w369 .auth-form-title { font-weight: 600; line-height: 1.5; }
 
 
-/* P7: the PageHead gains the world's seam ornament on the end side —
-   the empty counterweight the campus review asked for (original art,
-   one entry rule like every other band boundary). */
+/* r420e · A — the P7 pastel-shapes "seam ornament" is RETIRED.
+   At display sizes it read as stray confetti clip-art floating over
+   the head (and behind the sticky TOC card on /campus), at 0.95
+   opacity in light — the legal.css `.p369-head-art` whisper never
+   targeted this pseudo-element, so the shapes never actually
+   dimmed. The monumental type, circled number and contained amber
+   underline are the head's whole composition now — a clean
+   type-only head on every inner page, campus included. */
 .w369 .p369-head { position: relative; }
-.w369 .p369-head::after {
-  content: '';
-  position: absolute;
-  inset-block-start: clamp(8px, 2vw, 24px);
-  inset-inline-end: clamp(0px, 2vw, 24px);
-  inline-size: clamp(120px, 18vw, 240px);
-  block-size: clamp(90px, 13vw, 180px);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 180' fill='none'%3E%3Ccircle cx='196' cy='46' r='38' fill='%23A3DBC6' opacity='0.55'/%3E%3Ccircle cx='150' cy='84' r='20' fill='%23F7D774'/%3E%3Crect x='60' y='120' width='56' height='56' rx='18' fill='%23F6B7A0' opacity='0.8' transform='rotate(14 60 120)'/%3E%3Ccircle cx='18' cy='150' r='9' fill='%23C2B5F4'/%3E%3Ccircle cx='214' cy='128' r='6' fill='%232B2654'/%3E%3C/svg%3E");
-  background-size: contain;
-  background-repeat: no-repeat;
-  pointer-events: none;
-  opacity: 0.95;
-}
-@media (max-width: 720px) {
-  .w369 .p369-head::after { opacity: 0.5; inline-size: 96px; block-size: 72px; }
-}
 
 
 /* P7 fix: the demo credentials NEVER stack letter-by-letter — the
