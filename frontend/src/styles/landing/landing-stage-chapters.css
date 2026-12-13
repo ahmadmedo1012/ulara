@@ -230,8 +230,9 @@
  * keyboard (tabpanel is focusable) and scrollbar reach the rest. ── */
 @media (min-width: 992px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .w2-windows .w2-window-body {
-    max-block-size: 44vh;
-    max-block-size: 44svh;
+    /* r422: the vh/svh pair merged into one min() declaration (stylelint
+       no-duplicate-properties); min() keeps the same progressive cap */
+    max-block-size: min(44svh, 44vh);
     overflow-y: auto;
     overscroll-behavior: auto;
     scrollbar-width: thin;
@@ -245,7 +246,11 @@
  * grid column read as a stray doodle over a void (live audit). The
  * column becomes a composed plate — the monumental word over the
  * stack, vertically centred against the editorial rows. Decorative
- * (aria-hidden in TSX); the section title carries the meaning. ── */
+ * (aria-hidden in TSX); the section title carries the meaning.
+ * r422: the formerly duplicated rule (opacity: 1) is merged here —
+ * stage2-artdir seats the whole column at .65 (the tiny stack
+ * receding); the poster word must carry full ink — opacity is a
+ * parent property, so the recede moves onto the svg alone. ── */
 .w2-principles .w2-principles-art {
   display: flex;
   flex-direction: column;
@@ -253,6 +258,7 @@
   align-items: flex-start;
   gap: var(--w-s6);
   padding-block-start: 0;
+  opacity: 1;
 }
 .w2-principles-word {
   font-family: var(--font-monumental, var(--font-display, inherit));
@@ -263,12 +269,6 @@
 .w2-principles-word i {
   color: var(--w-amber);
   font-style: normal;
-}
-.w2-principles .w2-principles-art {
-  /* stage2-artdir seats the whole column at .65 (the tiny stack
-   * receding); the poster word must carry full ink — opacity is a
-   * parent property, so the recede moves onto the svg alone. */
-  opacity: 1;
 }
 .w2-principles .w2-principles-art svg {
   width: min(300px, 90%);

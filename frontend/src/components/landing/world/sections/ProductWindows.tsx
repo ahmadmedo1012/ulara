@@ -1,19 +1,27 @@
 /**
- * ProductWindows — REAL ULARA screens inside window frames.
+ * ProductWindows — «أُلارا من الداخل»: THE HERO OBJECT of the page.
  *
- * Not screenshots: every tab is a real HTML/CSS mini-surface rendered
- * from the hermetic preview data (mirrored 1:1 from the e2e fixtures),
- * inside an original window chrome (tab rail + dot bar + address pill).
- * Keyboard: a real tablist (arrow keys, Home/End, the same a11y
- * contract the app's tabs use). On phones the tab rail scrolls
- * natively; the window body keeps its own scroll area with
- `overscroll-behavior: contain` so a swipe never hijacks the page.
+ * r422 W1: the chapter is re-composed around one monumental window —
+ * scaled to the poster grid (~1160px), seated in an INK frame with a
+ * deep cast shadow, its role rail reading as five labelled role chips
+ * with a sliding indicator, and the SAME window morphing between the
+ * five real screens (scroll drives the morph on desktop; any manual
+ * grab retires the auto-advance). A pointer tilt (fine pointers only)
+ * keeps the object alive under the cursor. Every tab is still a real
+ * HTML/CSS mini-surface rendered from the hermetic preview data —
+ * no screenshots.
+ *
+ * Keyboard: a real tablist (arrow keys, Home/End — the app's own a11y
+ * contract). On phones the rail scrolls natively; the window body
+ * keeps its own scroll area with `overscroll-behavior: contain` so a
+ * swipe never hijacks the page.
  */
 import { useEffect, useId, useRef, useState } from 'react';
-import { ScrollTrigger, stageMatchMedia } from '../../../../lib/motion/stage';
+import { gsap, ScrollTrigger, stageEase, stageFinePointer, stageMatchMedia, stageReducedMotion } from '../../../../lib/motion/stage';
 import '../../../../styles/landing/landing-stage-chapters.css';
 import { SeamArt } from '../worldArt';
 import '../../../../styles/landing/stage2-artdir.css';
+import '../../../../styles/landing/landing-hero-object.css';
 import { useCountUp } from '../../../../lib/life/useLife';
 import { useLifeGate } from '../life/hooks';
 import {
@@ -27,11 +35,11 @@ import {
 } from '../preview/preview-data';
 
 const TABS = [
-  { id: 'student', label: 'لوحة الطالب' },
-  { id: 'course', label: 'المقرر' },
-  { id: 'exam', label: 'الاختبار' },
-  { id: 'grading', label: 'تصحيح المدرّس' },
-  { id: 'admin', label: 'لوحة الإدارة' },
+  { id: 'student', label: 'لوحة الطالب', tone: 'lilac' },
+  { id: 'course', label: 'المقرر', tone: 'sky' },
+  { id: 'exam', label: 'الاختبار', tone: 'sun' },
+  { id: 'grading', label: 'تصحيح المدرّس', tone: 'peach' },
+  { id: 'admin', label: 'لوحة الإدارة', tone: 'mint' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -40,9 +48,55 @@ export default function ProductWindows() {
   const tabsId = useId();
   const [active, setActive] = useState<TabId>('student');
   const railRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   /* the life gate: demos + count-ups start at 60% visibility, pause
      offscreen / hidden tab / reduced motion (static twin = final frame) */
   const lifeRef = useLifeGate<HTMLDivElement>(0.6);
+
+  const activeIdx = Math.max(0, TABS.findIndex((t) => t.id === active));
+
+  /* r422 W1e — phone story: the body is a snap panel track; a swipe
+     selects the nearest panel (direction-agnostic: nearest centre).
+     The rail chips scroll the track; native scroll, never hijacked. */
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return undefined;
+    let raf = 0;
+    const sync = () => {
+      raf = 0;
+      const panels = [...body.querySelectorAll<HTMLElement>('.w2-win-panel')];
+      if (panels.length < 2) return;
+      const cx = body.getBoundingClientRect().left + body.clientWidth / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      panels.forEach((p, i) => {
+        const r = p.getBoundingClientRect();
+        const d = Math.abs(r.left + r.width / 2 - cx);
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      const id = TABS[best]?.id;
+      if (id && id !== activeRef.current) {
+        manualRef.current = true;
+        morphIdxRef.current = best;
+        setActive(id);
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(sync); };
+    body.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      body.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  const activeRef = useRef<TabId>('student');
+  activeRef.current = active;
+
+  /* r420 P3b — the pinned role morph (scroll advances the tabs on
+     desktop; ANY manual grab of the rail retires the auto-advance). */
+  const manualRef = useRef(false);
+  const morphIdxRef = useRef(0);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -52,7 +106,7 @@ export default function ProductWindows() {
       const st = ScrollTrigger.create({
         trigger: section,
         start: 'top top',
-        end: () => `+=${window.innerHeight * 3.2}`,
+        end: () => `+=${window.innerHeight * 2.6}`,
         pin: true,
         onUpdate: (self) => {
           if (manualRef.current) return;
@@ -67,17 +121,70 @@ export default function ProductWindows() {
     });
   }, []);
 
-  const sectionRef = useRef<HTMLElement>(null);
-  /* r420 P3b — the pinned role morph: scroll advances the tabs on
-     desktop; ANY manual grab (click/keyboard) of the rail retires
-     the auto-advance for the rest of the visit (the visitor owns
-     the window the moment they touch it). */
-  const manualRef = useRef(false);
-  const morphIdxRef = useRef(0);
+  /* the object enters with weight: rise + settle as the chapter
+     arrives (fine pointers, motion allowed; RM keeps the CSS reveal) */
+  useEffect(() => {
+    const section = sectionRef.current;
+    const frame = frameRef.current;
+    if (!section || !frame || stageReducedMotion()) return undefined;
+    const st = ScrollTrigger.create({
+      trigger: section,
+      start: 'top 82%',
+      once: true,
+      onEnter: () => {
+        gsap.fromTo(
+          frame,
+          { y: 64, scale: 0.955, opacity: 0.001 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.9, ease: stageEase('out'), clearProps: 'transform' },
+        );
+      },
+    });
+    return () => { st.kill(); };
+  }, []);
+
+  /* cursor tilt: the object leans toward the pointer (fine pointers
+     only; quickTo composites with the entrance via clearProps above) */
+  useEffect(() => {
+    const section = sectionRef.current;
+    const frame = frameRef.current;
+    if (!section || !frame || !stageFinePointer() || stageReducedMotion()) return undefined;
+    gsap.set(frame, { transformPerspective: 1400 });
+    const rx = gsap.quickTo(frame, 'rotationX', { duration: 0.7, ease: 'power3.out' });
+    const ry = gsap.quickTo(frame, 'rotationY', { duration: 0.7, ease: 'power3.out' });
+    const onMove = (e: PointerEvent) => {
+      const r = frame.getBoundingClientRect();
+      if (!r.height) return;
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      ry(px * 4.5);
+      rx(-py * 3.5);
+    };
+    const onLeave = () => { rx(0); ry(0); };
+    section.addEventListener('pointermove', onMove);
+    section.addEventListener('pointerleave', onLeave);
+    return () => {
+      section.removeEventListener('pointermove', onMove);
+      section.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
+
   const select = (id: TabId, viaScroll = false) => {
     if (!viaScroll) manualRef.current = true;
+    morphIdxRef.current = TABS.findIndex((t) => t.id === id);
     setActive(id);
-    /* keep the chosen tab chip visible in the scrolling rail */
+    /* the same window turns to its new screen: a small yaw + settle
+       sells the morph while the arriving blocks stagger in (CSS).
+       Reduced motion / jsdom: the state swap is the whole story. */
+    const frame = frameRef.current;
+    if (frame && !stageReducedMotion()) {
+      gsap.fromTo(
+        frame,
+        { rotateY: -5, scale: 0.988 },
+        { rotateY: 0, scale: 1, duration: 0.55, ease: stageEase('out'), overwrite: 'auto', clearProps: 'rotateY,scale' },
+      );
+    }
+    /* keep the chosen tab chip visible in the scrolling rail, and on
+       phones bring the chosen PANEL into the snap track */
     const rail = railRef.current;
     const chip = rail?.querySelector<HTMLElement>(`[data-tab="${id}"]`);
     if (rail && chip) {
@@ -85,6 +192,11 @@ export default function ProductWindows() {
       if (right > rail.scrollLeft + rail.clientWidth || chip.offsetLeft < rail.scrollLeft) {
         chip.scrollIntoView({ block: 'nearest', inline: 'center' });
       }
+    }
+    const body = bodyRef.current;
+    if (body && body.scrollWidth > body.clientWidth + 2) {
+      const panel = body.querySelectorAll<HTMLElement>('.w2-win-panel')[morphIdxRef.current];
+      panel?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     }
   };
 
@@ -103,59 +215,83 @@ export default function ProductWindows() {
   };
 
   return (
-    <section className="w2-windows" id="product" aria-labelledby="w2-windows-title" ref={sectionRef}>
+    <section className="w2-windows w2-object-chapter" id="product" aria-labelledby="w2-windows-title" ref={sectionRef}>
       <div className="w2-sheet-seam" data-w2-reveal aria-hidden="true">
         <SeamArt />
       </div>
-      <div className="w2-section-head" data-w2-reveal>
-        <h2 className="w2-section-title" id="w2-windows-title">أُلارا من الداخل</h2>
-        <p className="w2-section-lede">
-          كيف تبدو المنصّة في يوم دراسي عادي؟ خمس شاشات حقيقية من بيئة العرض، بدّل بينها.
+      <div className="w2-section-head w2-object-head" data-w2-reveal>
+        <div className="w2-object-head-copy">
+          <h2 className="w2-section-title" id="w2-windows-title">أُلارا من الداخل</h2>
+          <p className="w2-section-lede">
+            خمس شاشات حقيقية من بيئة العرض، داخل نافذة واحدة تتحوّل بين أدوار الجامعة.
+          </p>
+        </div>
+        <p className="w2-object-meta" aria-hidden="true">
+          <b dir="ltr">{String(activeIdx + 1).padStart(2, '0')}</b>
+          <span dir="ltr">/ {String(TABS.length).padStart(2, '0')}</span>
+          <em>{TABS[activeIdx]?.label}</em>
         </p>
       </div>
 
       <div className="w2-window" ref={lifeRef} data-w2-reveal data-w2-delay="1">
-        <div className="w2-window-chrome" aria-hidden="true">
-          <span className="w2-window-dots"><i /><i /><i /></span>
-          <span className="w2-window-address">ulara.app</span>
-          <span className="w2-window-sample-tag">بيانات تجريبية</span>
-        </div>
-        <div
-          className="w2-window-rail"
-          role="tablist"
-          aria-label="شاشات المنصّة"
-          ref={railRef}
-          onKeyDown={onKey}
-        >
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              id={`${tabsId}-${t.id}`}
-              aria-controls={`${tabsId}-panel`}
-              data-tab={t.id}
-              aria-selected={active === t.id ? 'true' : 'false'}
-              tabIndex={active === t.id ? 0 : -1}
-              className="w2-window-tab"
-              onClick={() => select(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <div
-          className="w2-window-body"
-          role="tabpanel"
-          id={`${tabsId}-panel`}
-          aria-labelledby={`${tabsId}-${active}`}
-          tabIndex={0}
-        >
-          {active === 'student' && <StudentView />}
-          {active === 'course' && <CourseView />}
-          {active === 'exam' && <ExamView />}
-          {active === 'grading' && <GradingView />}
-          {active === 'admin' && <AdminView />}
+        <div className="w2-window-frame3d" ref={frameRef}>
+          <div className="w2-window-chrome" aria-hidden="true">
+            <span className="w2-window-dots"><i /><i /><i /></span>
+            <span className="w2-window-address">ulara.app</span>
+            <span className="w2-window-sample-tag">بيانات تجريبية</span>
+          </div>
+          <div
+            className="w2-window-rail"
+            role="tablist"
+            aria-label="شاشات المنصّة"
+            ref={railRef}
+            onKeyDown={onKey}
+          >
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                id={`${tabsId}-${t.id}`}
+                aria-controls={`${tabsId}-panel`}
+                data-tab={t.id}
+                aria-selected={active === t.id ? 'true' : 'false'}
+                tabIndex={active === t.id ? 0 : -1}
+                className="w2-window-tab"
+                onClick={() => select(t.id)}
+              >
+                <i className="w2-window-tab-tone" data-tone={t.tone} aria-hidden="true" />
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div
+            className="w2-window-body"
+            role="tabpanel"
+            id={`${tabsId}-panel`}
+            aria-labelledby={`${tabsId}-${active}`}
+            tabIndex={0}
+            ref={bodyRef}
+          >
+            {/* r422 W1e — all five screens stay mounted: desktop shows the
+                active one (CSS), phones snap-swipe through them as panels
+                with one idea per screen. Inactive panels are aria-hidden;
+                the rail remains the keyboard/AT path. */}
+            {TABS.map((t) => (
+              <div
+                key={t.id}
+                className="w2-win-panel"
+                data-on={active === t.id || undefined}
+                aria-hidden={active === t.id ? undefined : 'true'}
+              >
+                {t.id === 'student' && <StudentView />}
+                {t.id === 'course' && <CourseView />}
+                {t.id === 'exam' && <ExamView />}
+                {t.id === 'grading' && <GradingView />}
+                {t.id === 'admin' && <AdminView />}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

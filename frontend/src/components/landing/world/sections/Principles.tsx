@@ -5,9 +5,10 @@
  * product properties, each verifiable in the product itself (Arabic
  * RTL first, self-hosted privacy, calm honest copy, AA themes).
  */
-import { ArtStack } from '../worldArt';
+import { PostArt } from '../worldArt';
 import '../../../../styles/landing/landing-trust.css';
 import '../../../../styles/landing/stage2-artdir.css';
+import '../../../../styles/landing/landing-rhythm-r422.css';
 
 const PRINCIPLES = [
   {
@@ -33,7 +34,7 @@ export default function Principles() {
     <section className="w2-principles" aria-labelledby="w2-principles-title">
       <div className="w2-principles-art" aria-hidden="true" data-w2-reveal>
         <span className="w2-principles-word">أُلارا<i>.</i></span>
-        <ArtStack />
+        <PostArt />
       </div>
       <div className="w2-principles-copy" data-w2-reveal data-w2-delay="1">
         <h2 className="w2-section-title" id="w2-principles-title">مبادئ لا نتخلى عنها</h2>

@@ -42,6 +42,7 @@ import {
 } from '../preview/preview-data';
 import '../../../../styles/public/public-story.css';
 import '../../../../styles/landing/landing-story.css';
+import '../../../../styles/landing/landing-story-r422.css';
 import '../../../../styles/landing/stage2-artdir.css';
 
 interface Chapter {
@@ -238,6 +239,18 @@ const SKINS: Record<Chapter['id'], () => JSX.Element | null> = {
   admin: SkinAdmin,
 };
 
+/* r422 W1 — the desk becomes PAPER: every note carries the document
+   type it actually is (a timetable, a grade sheet, an attendance
+   slip…) — the clutter names itself, the way a real desk does. */
+const DOC_TYPES = [
+  'جدول الحصص',
+  'كشف الدرجات',
+  'ورقة الحضور',
+  'إشعار إداري',
+  'محاضرة مسجّلة',
+  'تكليف واجب',
+] as const;
+
 export default function Journey() {
   const [role, setRole] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -343,16 +356,24 @@ export default function Journey() {
           </div>
 
           <div className="w2-story-stage-wrap">
-            {/* ambient washes: the world's shapes haloing the stage */}
-            <span className="w2-story-halo" data-tone="peach" aria-hidden="true" />
-            <span className="w2-story-halo" data-tone="sky" aria-hidden="true" />
+            {/* r422 W1 — the old peach/sky halo blobs are gone: the
+                stage's light is now one warm amber wash + paper grain
+                (see landing-story-r422.css), drawn from the desk itself */}
             <div className="w2-story-stage" ref={stageRef}>
+              {/* r422 W1 — the stage's light and paper grain: a soft warm
+                  glow behind the desk and a static turbulence grain over it
+                  (both aria-hidden, both static under reduced motion). */}
+              <span className="w2-story-light" aria-hidden="true" />
+              <span className="w2-story-grain" aria-hidden="true" />
               {/* the desk: eleven tilted, overlapping problem notes that
                   straighten, align and hand the stage to the product */}
               <div className="w2-story-clutter" aria-hidden="true">
                 <span className="w2-story-clutter-cap">قبل أُلارا</span>
                 {chapter.problems.map((t, i) => (
-                  <span className="w2-story-mess" data-m={i} key={t}>{t}</span>
+                  <span className="w2-story-mess" data-m={i} data-depth={i % 3} key={t}>
+                    <i className="w2-story-doc">{DOC_TYPES[i % DOC_TYPES.length]}</i>
+                    {t}
+                  </span>
                 ))}
               </div>
               {/* the skin: the real product answer, risen by --p */}

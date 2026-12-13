@@ -11,6 +11,7 @@
 import { useRef } from 'react';
 import { gsap, stageEase, stageReducedMotion, useGSAP } from '../../../../lib/motion/stage';
 import '../../../../styles/landing/landing-stage-chapters.css';
+import '../../../../styles/landing/landing-rhythm-r422.css';
 
 const LINES = [
   { idx: '01', role: 'الطالب', line: 'يتابع درسه', body: 'المقررات والواجبات والاختبارات تجتمع في مسار إتقانٍ لكل مقرر، مع تنبيهٍ هادئ قبل كل استحقاق.' },

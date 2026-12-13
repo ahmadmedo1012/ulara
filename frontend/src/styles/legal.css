@@ -243,14 +243,13 @@
   opacity: 0.35;
 }
 .p369-head-art { opacity: 0.4; }
-.p369-head h1 { line-height: 1.3; }
-
-/* ── r420-live · document heads: the Kufi counters run tight at display
- * sizes and adjacent words read as smashed on the live audit
- * (/capabilities h1). Widen the inter-word gap only — letter-spacing
- * stays forbidden (it breaks Arabic joining). The amber underline
- * keeps its own word: pull the r369 overshoot (-2%/104%) inside. ── */
-.p369-head h1 { word-spacing: 0.06em; }
+/* r422: the r420-live word-gap rung merged into the same rule (stylelint
+   no-duplicate-selectors) — line-height 1.3 + word-spacing 0.06em, one
+   seat for the document head. Letter-spacing stays forbidden. */
+.p369-head h1 {
+  line-height: 1.3;
+  word-spacing: 0.06em;
+}
 .p369-head .w369-underline {
   inset-inline: 3%;
   inline-size: 94%;

@@ -158,17 +158,63 @@ export function SealArt({ size = 92 }: { size?: number }) {
   );
 }
 
-/** Section-boundary ornament: shapes crossing the seam by one rule. */
+/** Section-boundary ornament — r422 W1: poster scale. The old cluster
+ *  (240×90) read as clip-art confetti; the seam is now ONE composed
+ *  plate: a big arch, an overlapping disc, a rotated slab and the dot
+ *  registration, joined by a thin ink rule — the system's shapes at
+ *  the size they were drawn for. (aria-hidden; sits at band seams.) */
 export function SeamArt({ flip = false }: { flip?: boolean }) {
   return (
-    <svg viewBox="0 0 240 90" width="240" height="90" fill="none" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
-      <circle cx="36" cy="10" r="26" fill="var(--w-shape-peach)" opacity="0.9" />
-      <circle cx="86" cy="16" r="12" fill="var(--w-shape-sky)" />
-      <rect x="120" y="-8" width="44" height="44" rx="14" fill="var(--w-shape-mint)" transform="rotate(18 120 -8)" />
-      <circle cx="196" cy="6" r="7" fill="var(--w-shape-sun)" />
-      {Array.from({ length: 6 }).map((_, i) => (
-        <circle key={i} cx={150 + (i % 3) * 12} cy={40 + Math.floor(i / 3) * 12} r="2" fill="var(--w-ink)" opacity="0.4" />
+    <svg viewBox="0 0 460 150" width="460" height="150" fill="none" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+      {/* the arch: the system's signature quarter-disc, ink-edged */}
+      <path d="M96 150 A96 96 0 0 0 0 54 L0 150 Z" fill="var(--w-shape-sun)" />
+      <path d="M96 150 A96 96 0 0 0 0 54" stroke="var(--w-shape-ink)" strokeWidth="2.5" fill="none" opacity="0.35" />
+      {/* the overlapping disc, warm peach */}
+      <circle cx="150" cy="52" r="54" fill="var(--w-shape-peach)" opacity="0.92" />
+      <circle cx="150" cy="52" r="54" stroke="var(--w-shape-ink)" strokeWidth="2" opacity="0.14" fill="none" />
+      {/* the slab: a rounded plate crossing the seam, sky */}
+      <rect x="228" y="18" width="132" height="66" rx="22" fill="var(--w-shape-sky)" transform="rotate(-10 228 18)" />
+      <circle cx="345" cy="30" r="7" fill="var(--w-shape-ink)" opacity="0.85" />
+      {/* the mint bead + the ink rule that ties the plate together */}
+      <circle cx="404" cy="96" r="20" fill="var(--w-shape-mint)" />
+      <path d="M118 128 H 400" stroke="var(--w-shape-ink)" strokeWidth="2" opacity="0.3" strokeLinecap="round" />
+      {/* the registration dots */}
+      {Array.from({ length: 8 }).map((_, i) => (
+        <circle key={i} cx={372 + (i % 4) * 14} cy={118 + Math.floor(i / 4) * 12} r="2.4" fill="var(--w-ink)" opacity="0.4" />
       ))}
+      <circle cx="86" cy="132" r="5" fill="var(--w-shape-ink)" opacity="0.8" />
+    </svg>
+  );
+}
+
+/** The principles poster — r422 W1: replaces the 140px stacked-bars
+ *  clip-art with a poster-scale composition in the shape palette:
+ *  arch over disc, a folded study sheet, the orbit ring and the dot
+ *  field — overlapping, shadowed, quiet. Decorative only. */
+export function PostArt() {
+  return (
+    <svg viewBox="0 0 320 340" width="100%" fill="none" aria-hidden="true" className="w2-post-art">
+      {/* far: the orbit ring */}
+      <circle cx="164" cy="150" r="118" stroke="var(--w-ink)" strokeWidth="2" opacity="0.35" fill="none" strokeDasharray="2 12" strokeLinecap="round" />
+      {/* the arch: amber quarter-disc anchoring the composition */}
+      <path d="M232 216 A104 104 0 0 0 128 112 L128 216 Z" fill="var(--w-shape-sun)" />
+      <circle cx="206" cy="140" r="8" fill="var(--w-shape-ink)" opacity="0.9" />
+      {/* the disc: peach, overlapping the arch's foot */}
+      <circle cx="110" cy="230" r="58" fill="var(--w-shape-peach)" opacity="0.92" />
+      <circle cx="110" cy="230" r="58" stroke="var(--w-shape-ink)" strokeWidth="2" opacity="0.12" fill="none" />
+      {/* the folded study sheet: lilac plate with ruled lines */}
+      <g transform="rotate(-8 196 262)">
+        <rect x="150" y="222" width="118" height="88" rx="16" fill="var(--w-shape-lilac)" />
+        <path d="M168 248h82M168 264h64M168 280h74" stroke="var(--w-shape-ink)" strokeWidth="5" strokeLinecap="round" opacity="0.55" />
+      </g>
+      {/* the bead + the dot field */}
+      <circle cx="286" cy="106" r="14" fill="var(--w-shape-sky)" />
+      {Array.from({ length: 12 }).map((_, i) => (
+        <circle key={i} cx={34 + (i % 4) * 15} cy={54 + Math.floor(i / 4) * 15} r="2.6" fill="var(--w-ink)" opacity="0.4" />
+      ))}
+      {/* the mint bead closing the orbit */}
+      <circle cx="56" cy="300" r="18" fill="var(--w-shape-mint)" />
+      <circle cx="56" cy="300" r="18" stroke="var(--w-shape-ink)" strokeWidth="2" opacity="0.15" fill="none" />
     </svg>
   );
 }

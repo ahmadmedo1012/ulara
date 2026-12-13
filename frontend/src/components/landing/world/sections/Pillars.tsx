@@ -29,6 +29,7 @@ import {
   arPct,
   PREVIEW_ADMIN,
   PREVIEW_COURSE,
+  PREVIEW_EXAM,
   PREVIEW_STUDENT,
 } from '../preview/preview-data';
 import '../../../../styles/public/public-bento.css';
@@ -40,35 +41,54 @@ import '../../../../styles/landing/stage2-artdir.css';
 import '../../../../styles/landing/landing-stage-chapters.css';
 import { useEffect, useRef } from 'react';
 import { gsap, stageMatchMedia } from '../../../../lib/motion/stage';
+import '../../../../styles/landing/landing-gallery-r422.css';
+import '../../../../styles/landing/landing-rhythm-r422.css';
 
 interface Pillar {
-  kind: 0 | 1 | 2;
+  kind: 0 | 1 | 2 | 3 | 4;
   kicker: string;
   claim: string;
   body: string;
   link: { to: string; label: string };
 }
 
+/* r422 W1 — the gallery is FIVE screens now (the three desks joined by
+   the document viewer and the exam shell), each one a composed screen
+   with a one-line caption, sliding under a scroll-linked progress rail. */
 const PILLARS: readonly Pillar[] = [
   {
     kind: 0,
     kicker: 'الطالب',
     claim: 'دراسة الطالب في مسارٍ مرئي',
-    body: 'المقررات والواجبات والاختبارات تجتمع في مسار إتقانٍ لكل مقرر، مع تنبيهٍ هادئ قبل كل استحقاق.',
+    body: 'المقررات والواجبات والاختبارات تجتمع في مسار إتقانٍ لكل مقرر.',
     link: { to: ROUTES.capabilities, label: 'استعرض المزايا' },
   },
   {
     kind: 1,
     kicker: 'بيئة العمل الرقمية',
     claim: 'أدوات الجامعة في لوحةٍ واحدة',
-    body: 'الجداول والحضور والمختبرات والمكتبة والإعلانات تعمل كنظامٍ واحد متصل بالتقويم الأكاديمي، فتصل المعلومة في وقتها.',
+    body: 'الجداول والحضور والمختبرات والإعلانات تعمل كنظامٍ واحد متصل.',
     link: { to: '/campus', label: 'استكشف بيئة العمل' },
+  },
+  {
+    kind: 3,
+    kicker: 'المكتبة والمستندات',
+    claim: 'كل مادة دراسية، مقروءة إلى آخر سطر',
+    body: 'المحاضرات والملفات تُقرأ داخل المنصّة مع علاماتك وتقدّم قرائك.',
+    link: { to: ROUTES.capabilities, label: 'اطّلع على العارض' },
+  },
+  {
+    kind: 4,
+    kicker: 'الاختبارات',
+    claim: 'اختبار هادئ، من السؤال الأول إلى النتيجة',
+    body: 'مؤقّت واضح، تنقّل بين الأسئلة، وحفظ تلقائي في كل خطوة.',
+    link: { to: ROUTES.capabilities, label: 'جرّب بيئة الاختبار' },
   },
   {
     kind: 2,
     kicker: 'الإدارة والجودة',
     claim: 'أرقامٌ حقيقية تقود القرار',
-    body: 'تقارير الحضور والأداء وجودة الاختبارات تُبنى من بيانات المنصّة نفسها، بصلاحياتٍ دقيقة لكل دور.',
+    body: 'تقارير الحضور والأداء تُبنى من بيانات المنصّة نفسها.',
     link: { to: '/about', label: 'عن المنصّة' },
   },
 ] as const;
@@ -156,25 +176,96 @@ function DemoFaculty() {
   );
 }
 
+/* ── r422 W1 · the two new screens ───────────────────────────────── */
+
+/** the document viewer: a real lecture file as the product renders it —
+ *  reading hairline, page, highlights, the annotations rail */
+function DemoDocs() {
+  const c = PREVIEW_COURSE;
+  return (
+    <div className="r5-demo r5-demo--docs" aria-hidden="true">
+      <span className="r5-demo-flag">بيانات تجريبية</span>
+      <div className="r5-docs-top">
+        <b>{c.title}</b>
+        <span>المحاضرة {arDigits(3)} · ملف المحاضرة</span>
+        <i className="r5-docs-hairline"><i style={{ inlineSize: '38%' }} /></i>
+      </div>
+      <div className="r5-docs-page">
+        <i className="r5-docs-line" data-w="82" />
+        <i className="r5-docs-line" data-w="96" />
+        <i className="r5-docs-line" data-w="64" />
+        <i className="r5-docs-line r5-docs-line--hl" data-w="72" />
+        <i className="r5-docs-line" data-w="90" />
+        <i className="r5-docs-line" data-w="58" />
+      </div>
+      <div className="r5-docs-side">
+        <b>علاماتك</b>
+        <span>«حالة الدراسة» — مراجعة قبل الاختبار</span>
+        <span>الصفحة {arDigits(7)} من {arDigits(18)}</span>
+      </div>
+    </div>
+  );
+}
+
+/** the exam shell: the calm focused room — timer chip, navigator,
+ *  one question with its options (fixture data only) */
+function DemoExam() {
+  const ex = PREVIEW_EXAM;
+  const q = ex.question;
+  return (
+    <div className="r5-demo r5-demo--exam" aria-hidden="true">
+      <span className="r5-demo-flag">بيانات تجريبية</span>
+      <div className="r5-exam-top">
+        <b>{ex.title}</b>
+        <span className="r5-exam-timer">مؤقّت · <bdi>45:12</bdi></span>
+      </div>
+      <div className="r5-exam-nav" data-n={q.of}>
+        {Array.from({ length: q.of }).map((_, i) => (
+          <i key={i} data-state={i + 1 === q.n ? 'now' : i + 1 < q.n ? 'done' : 'todo'} />
+        ))}
+      </div>
+      <p className="r5-exam-q">{q.text}</p>
+      <div className="r5-exam-opts">
+        {q.options.slice(0, 3).map((o, i) => (
+          <span key={o} data-state={i === 1 ? 'picked' : 'idle'}>
+            <i>{['أ', 'ب', 'ج'][i]}</i>
+            {o}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const DEMOS: Record<Pillar['kind'], () => JSX.Element> = {
   0: DemoMastery,
   1: DemoDay,
   2: DemoFaculty,
+  3: DemoDocs,
+  4: DemoExam,
 };
 
 export default function Pillars() {
   /* the cursor spotlight: --mx/--my per card (fine pointers only, one
      rAF-gated listener each; RM/coarse never write) */
-  const c0 = usePointerVars<HTMLDivElement>();
-  const c1 = usePointerVars<HTMLDivElement>();
-  const c2 = usePointerVars<HTMLDivElement>();
-  const refs = [c0, c1, c2];
+  const refs = [
+    usePointerVars<HTMLDivElement>(),
+    usePointerVars<HTMLDivElement>(),
+    usePointerVars<HTMLDivElement>(),
+    usePointerVars<HTMLDivElement>(),
+    usePointerVars<HTMLDivElement>(),
+  ];
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  /* the scroll-linked progress rail (desktop): the fill tracks the same
+     scrub that slides the track; the counter is a pure DOM write */
+  const fillRef = useRef<HTMLElement>(null);
+  const countRef = useRef<HTMLElement>(null);
 
-  /* r420 P3 — desktop: the section pins and the card track scrubs
-     sideways (RTL: content extends to the left, so x travels
-     positive). Phones/RM keep the static/snap composition. */
+  /* r420 P3 → r422 W1 — desktop: the section pins and the screen track
+     scrubs sideways (RTL: content extends to the left, so x travels
+     positive); the rail fill and the 01–05 counter ride the same
+     progress. Phones/RM keep the static/snap composition. */
   useEffect(() => {
     const section = sectionRef.current;
     const track = trackRef.current;
@@ -192,6 +283,15 @@ export default function Pillars() {
           pin: true,
           scrub: 0.4,
           invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (fillRef.current) {
+              fillRef.current.style.transform = `scaleX(${self.progress.toFixed(4)})`;
+            }
+            if (countRef.current) {
+              const n = PILLARS.length;
+              countRef.current.textContent = String(1 + Math.round(self.progress * (n - 1))).padStart(2, '0');
+            }
+          },
         },
       });
     });
@@ -199,11 +299,18 @@ export default function Pillars() {
 
   return (
     <section className="w2-pillars r4-bento r5-pillars" id="pillars" aria-labelledby="w2-pillars-title" ref={sectionRef}>
-      <div className="w2-section-head" data-w2-reveal>
-        <h2 className="w2-section-title" id="w2-pillars-title">ما تتغيّره أُلارا</h2>
-        <p className="w2-section-lede">
-          ثلاث بطاقات: لكل جهة واحدة، وتحتها عيّنة من واجهات المنصّة نفسها.
-        </p>
+      <div className="w2-section-head r5-head" data-w2-reveal>
+        <div>
+          <h2 className="w2-section-title" id="w2-pillars-title">ما تتغيّره أُلارا</h2>
+          <p className="w2-section-lede">
+            خمس شاشات من المنصّة نفسها، تنزلق أمامك: لكل جهة شاشتُها، ولكل شاشة سطرٌ واحد.
+          </p>
+        </div>
+        {/* the progress rail: counter + hairline, ride the scrub */}
+        <div className="r5-rail" aria-hidden="true">
+          <span className="r5-rail-count"><b ref={countRef}>01</b><i dir="ltr">/ {String(PILLARS.length).padStart(2, '0')}</i></span>
+          <span className="r5-rail-line"><i ref={fillRef} /></span>
+        </div>
       </div>
       {/* r4-bento-grid class kept for the atlas anchor (the capture tools
           target it across the redesign) */}
@@ -212,20 +319,31 @@ export default function Pillars() {
           const Demo = DEMOS[p.kind];
           return (
             <div key={p.kicker} className="r4-tile-slot r5-card-slot" ref={refs[i] as React.RefObject<HTMLDivElement>}>
-              <article className="r4-tile r5-card" data-w2-reveal data-w2-delay={String(i)}>
-                <p className="r5-card-kicker">
-                  {/* the role shape: the same peach/sky/lilac language the
-                      story tabs speak — one role, one color, across bands */}
-                  <i className="r5-card-role" data-kind={p.kind} aria-hidden="true" />
-                  {p.kicker}
-                </p>
-                <h3 className="r5-card-claim">{p.claim}</h3>
-                <p className="r5-card-body">{p.body}</p>
-                <Demo />
-                <Link to={p.link.to} className="w2-quiet-link r5-card-link">
-                  {p.link.label}
-                  <span aria-hidden="true"> ←</span>
-                </Link>
+              <article className="r4-tile r5-card r5-screen" data-w2-reveal data-w2-delay={String(Math.min(i, 3))}>
+                {/* the screen chrome: the same window voice as the chapter
+                    above — dots + the screen's name */}
+                <div className="r5-scr-bar" aria-hidden="true">
+                  <span className="r5-scr-dots"><i /><i /><i /></span>
+                  <span>{p.kicker}</span>
+                </div>
+                <div className="r5-screen-body">
+                  <Demo />
+                </div>
+                <div className="r5-screen-caption">
+                  <p className="r5-card-kicker">
+                    {/* the role shape: the same peach/sky/lilac language the
+                        story tabs speak — one role, one color, across bands
+                        (pinned by tests/unit/r369-icons.test.ts) */}
+                    <i className="r5-card-role" data-kind={p.kind} aria-hidden="true" />
+                    {p.kicker}
+                  </p>
+                  <h3 className="r5-card-claim">{p.claim}</h3>
+                  <p className="r5-card-body">{p.body}</p>
+                  <Link to={p.link.to} className="w2-quiet-link r5-card-link">
+                    {p.link.label}
+                    <span aria-hidden="true"> ←</span>
+                  </Link>
+                </div>
               </article>
             </div>
           );

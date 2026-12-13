@@ -1,0 +1,150 @@
+/* ════════════════════════════════════════════════════════════════════
+   r422 W1 — rhythm & scale (landing-rhythm-r422.css). The page's two
+   scale-contrast moments, the principles poster, and the footer's
+   closing beat. Tokens only; transform/opacity.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · scale moment A — the InkStage indices become giant amber
+   numerals: the dark chapter's numbers are the loudest voice on the
+   page (≥40vw at the biggest rung, aria-hidden decorative voice, the
+   role text stays the reading copy) ─────────────────────────────── */
+.w2-inkstage .ink-idx {
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(72px, 11vw, 168px);
+  font-weight: 500;
+  line-height: 0.9;
+  color: var(--w-amber);
+  opacity: 0.92;
+  min-inline-size: auto;
+  font-variant-numeric: tabular-nums;
+}
+.w2-inkstage .ink-line {
+  align-items: center;
+  gap: clamp(var(--w-s4), 4vw, var(--w-s8));
+}
+.w2-inkstage .ink-role {
+  font-size: clamp(30px, 3.6vw, 46px);
+}
+:root[data-theme='dark'] .w2-inkstage .ink-idx { color: var(--w-amber); }
+
+/* ── 2 · scale moment B — the gallery's closing type strip: the word
+   «أُلارا.» at poster scale, rising as the band settles ──────────── */
+.r5-type-strip {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--w-s5);
+  padding-block: var(--w-s4);
+}
+.r5-type-word {
+  font-family: var(--font-monumental, var(--font-display, inherit));
+  font-size: clamp(76px, 18vw, 256px);
+  line-height: 1;
+  color: var(--w-ink);
+}
+.r5-type-word i { color: var(--w-amber); font-style: normal; }
+.r5-type-cap {
+  color: var(--w2-ink-2, var(--w-ink));
+  font-size: clamp(15px, 1.3vw, 19px);
+  max-inline-size: 30ch;
+  line-height: 1.7;
+  text-align: end;
+}
+@media (max-width: 720px) {
+  .r5-type-strip { flex-direction: column; gap: var(--w-s2); }
+  .r5-type-cap { text-align: start; }
+}
+
+/* ── 3 · the principles poster column: PostArt at poster scale ───── */
+.w2-principles .w2-principles-art .w2-post-art {
+  inline-size: min(320px, 88%);
+  block-size: auto;
+  filter: drop-shadow(0 24px 32px color-mix(in srgb, var(--w-ink) 18%, transparent));
+  opacity: 1;
+}
+.w2-principles .w2-principles-art svg { opacity: 1; }
+@media (max-width: 900px) {
+  .w2-principles .w2-principles-art .w2-post-art {
+    inline-size: min(220px, 72%);
+    filter: none;
+  }
+  /* phone: the poster keeps one modest presence under the word */
+  .w2-principles .w2-principles-art svg.w2-post-art { display: block; }
+}
+
+/* ── 4 · the footer's closing beat: the account window folds into
+   the CTA (markup in WorldPublicFooter; scrub driven there) ─────── */
+.r4-close-beat {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin-block-end: var(--w-s5);
+  pointer-events: none;
+  /* the CTA row is a wrapped flex line: the beat takes its own full row
+     above the copy and the buttons */
+  flex: 1 1 100%;
+}
+.r4-close-window {
+  inline-size: min(300px, 62vw);
+  border-radius: var(--w-r-md);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-3);
+  overflow: clip;
+  border: 1px solid color-mix(in srgb, var(--w-ink) 12%, transparent);
+  will-change: transform;
+}
+.r4-close-window-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  padding: var(--w-s2) var(--w-s3);
+  background: var(--w-ink);
+  color: var(--w-paper);
+  font-size: var(--w-fs-caption);
+  font-weight: 600;
+}
+.r4-close-window-bar i {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--w-shape-sun);
+}
+.r4-close-window-bar i:nth-child(2) { background: var(--w-shape-peach); }
+.r4-close-window-bar i:nth-child(3) { background: var(--w-shape-mint); }
+.r4-close-window-body {
+  display: grid;
+  gap: var(--w-s2);
+  padding: var(--w-s3) var(--w-s4);
+  transform-origin: top center;
+}
+.r4-close-window-row {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  font-size: var(--w-fs-caption);
+  color: var(--w2-ink-2, var(--w-ink));
+}
+.r4-close-window-row::before {
+  content: '';
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 3px;
+  background: var(--w-shape-lilac);
+}
+.r4-close-window-row:nth-child(2)::before { background: var(--w-shape-sky); }
+.r4-close-window-row:nth-child(3)::before { background: var(--w-shape-mint); }
+.r4-close-window-row b { color: var(--w2-ink, var(--w-ink)); }
+/* the amber key the window folds into — the ONE action colour */
+.r4-close-key {
+  inline-size: min(180px, 46vw);
+  block-size: 44px;
+  margin-block-start: calc(-1 * var(--w-s4));
+  border-radius: var(--w-r-pill);
+  background: var(--w-amber);
+  opacity: 0.25;
+}
+:root[data-theme='dark'] .r4-close-window-bar { background: var(--w-paper); color: var(--w-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .r4-close-window { will-change: auto; }
+  .r4-close-key { opacity: 0.9; }
+}

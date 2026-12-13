@@ -1,0 +1,292 @@
+/* ════════════════════════════════════════════════════════════════════
+   r422 W1 — the pillars become the composed SCREEN GALLERY
+   (landing-gallery-r422.css · owned by Pillars.tsx, imported last).
+   Five screens in window chrome slide under a scroll-linked progress
+   rail; each screen is one idea with a one-line caption. Screens are
+   TALL (the demo is the hero, the words the caption). Tokens only;
+   transform/opacity; the same window voice as «من الداخل».
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · the head carries the progress rail ──────────────────────── */
+.w2-pillars.r5-pillars .r5-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--w-s5);
+}
+.w2-pillars.r5-pillars .r5-head > div:first-child { max-inline-size: 58ch; }
+.r5-rail {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--w-s4);
+  padding-block-end: var(--w-s2);
+}
+.r5-rail-count {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-mono, monospace);
+  line-height: 1;
+}
+.r5-rail-count b {
+  font-size: clamp(22px, 1.9vw, 30px);
+  font-weight: 500;
+  color: var(--w-amber-deep);
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 2ch;
+}
+.r5-rail-count i {
+  font-style: normal;
+  font-size: var(--w-fs-caption);
+  color: var(--w2-ink-3, var(--w-ink));
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.r5-rail-line {
+  inline-size: clamp(120px, 14vw, 220px);
+  block-size: 3px;
+  border-radius: var(--w-r-pill);
+  background: color-mix(in srgb, var(--w-ink) 14%, transparent);
+  overflow: hidden;
+}
+.r5-rail-line i {
+  display: block;
+  block-size: 100%;
+  inline-size: 100%;
+  background: linear-gradient(to left, var(--w-amber), var(--w-shape-sun));
+  transform: scaleX(0);
+  transform-origin: right center; /* RTL: the fill travels with the content */
+}
+@media (max-width: 960px) {
+  .w2-pillars.r5-pillars .r5-head { flex-direction: column; align-items: flex-start; gap: var(--w-s3); }
+}
+
+/* ── 2 · the screens: taller, chrome'd, caption below ────────────── */
+.w2-pillars.r5-pillars .r5-screen {
+  padding: 0;
+  gap: 0;
+  grid-template-rows: auto 1fr auto;
+  overflow: clip;
+  background: var(--w-surface);
+  border-radius: var(--w-r-lg);
+  box-shadow: var(--w-shadow-2);
+}
+.r5-scr-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s3);
+  padding: var(--w-s3) var(--w-s5);
+  border-block-end: 1px solid color-mix(in srgb, var(--w-ink) 10%, transparent);
+  color: var(--w2-ink-3, var(--w-ink));
+  font-size: var(--w-fs-caption);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--w-ink) 3%, var(--w-surface));
+}
+.r5-scr-dots { display: inline-flex; gap: 5px; }
+.r5-scr-dots i {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--w-shape-peach);
+}
+.r5-scr-dots i:nth-child(2) { background: var(--w-shape-sun); }
+.r5-scr-dots i:nth-child(3) { background: var(--w-shape-mint); }
+.r5-screen-body {
+  padding: var(--w-s5);
+  min-block-size: 340px;
+  display: grid;
+  align-content: center;
+  background:
+    radial-gradient(60% 46% at 50% 0%,
+      color-mix(in srgb, var(--w-amber) 7%, transparent) 0%,
+      transparent 70%),
+    var(--w-surface);
+}
+.r5-screen-caption {
+  display: grid;
+  gap: var(--w-s2);
+  padding: var(--w-s4) var(--w-s5) var(--w-s5);
+  border-block-start: 1px dashed color-mix(in srgb, var(--w-ink) 12%, transparent);
+}
+.w2-pillars.r5-pillars .r5-screen .r5-card-claim { font-size: clamp(20px, 1.8vw, 26px); }
+.w2-pillars.r5-pillars .r5-screen .r5-card-body { margin-block-end: var(--w-s1); }
+
+/* desktop gallery: five wide screens. NOTE (r422 fix): the r420 flex
+   declaration in landing-stage-chapters.css (0,3,0) lost the cascade
+   to the r4-bento grid rule (same specificity, later in the bundle) —
+   the gallery silently degraded to a static grid on main. Re-declared
+   here at (0,4,0), imported last; overflow clipped so the sliding
+   track never widens the document. */
+@media (min-width: 961px) {
+  .w2-pillars.r4-bento.r5-pillars .r4-bento-grid.r5-pillars-grid {
+    display: flex;
+    max-inline-size: none;
+    inline-size: max-content;
+  }
+  .w2-pillars.r5-pillars { overflow-x: clip; }
+  .w2-pillars.r5-pillars .r5-card-slot {
+    flex: 0 0 min(620px, 68vw);
+  }
+  .w2-pillars.r5-pillars .r5-screen-body { min-block-size: 340px; }
+}
+
+/* ── 3 · the document viewer screen ─────────────────────────────── */
+/* the two new screens join the role-shape map (bento ships 0/1/2) */
+.r5-card-role[data-kind='3'] { background: var(--w-shape-mint); border-radius: 3px; }
+.r5-card-role[data-kind='4'] { background: var(--w-shape-sun); border-radius: 3px; }
+.r5-demo--docs {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: var(--w-s4);
+  align-content: stretch;
+}
+.r5-demo--docs .r5-demo-flag { grid-column: 1 / -1; }
+.r5-docs-top {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+}
+.r5-docs-top b { font-size: var(--w-fs-lead, 1.1875rem); }
+.r5-docs-top span { color: var(--w2-ink-3, var(--w-ink)); font-size: var(--w-fs-caption); }
+.r5-docs-hairline {
+  display: block;
+  block-size: 3px;
+  margin-block-start: var(--w-s1);
+  border-radius: var(--w-r-pill);
+  background: color-mix(in srgb, var(--w-ink) 12%, transparent);
+  overflow: hidden;
+}
+.r5-docs-hairline i {
+  display: block;
+  block-size: 100%;
+  background: var(--w-royal, var(--w-info));
+  border-radius: inherit;
+}
+.r5-docs-page {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: var(--w-s4);
+  border: 1px solid color-mix(in srgb, var(--w-ink) 12%, transparent);
+  border-radius: var(--w-r-md);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+}
+.r5-docs-line {
+  display: block;
+  block-size: 7px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--w-ink) 14%, transparent);
+  inline-size: calc(var(--w, 90) * 1%);
+}
+.r5-docs-line--hl {
+  background: color-mix(in srgb, var(--w-amber) 55%, transparent);
+}
+.r5-docs-side {
+  display: grid;
+  gap: var(--w-s2);
+  align-content: start;
+  padding: var(--w-s4);
+  border-radius: var(--w-r-md);
+  background: color-mix(in srgb, var(--w-amber) 10%, var(--w-surface));
+  border: 1px dashed color-mix(in srgb, var(--w-amber-deep) 40%, transparent);
+}
+.r5-docs-side b { font-size: var(--w-fs-caption); }
+.r5-docs-side span {
+  font-size: var(--w-fs-caption);
+  color: var(--w2-ink-2, var(--w-ink));
+  line-height: 1.6;
+}
+
+/* ── 4 · the exam shell screen ──────────────────────────────────── */
+.r5-demo--exam { display: grid; gap: var(--w-s3); align-content: start; }
+.r5-exam-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--w-s3);
+}
+.r5-exam-top b { font-size: var(--w-fs-lead, 1.1875rem); }
+.r5-exam-timer {
+  flex: none;
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  color: var(--w-amber-deep);
+  background: color-mix(in srgb, var(--w-amber) 16%, transparent);
+  border-radius: var(--w-r-pill);
+  padding: 4px var(--w-s3);
+  font-variant-numeric: tabular-nums;
+}
+.r5-exam-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.r5-exam-nav i {
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--w-ink) 8%, transparent);
+}
+.r5-exam-nav i[data-state='done'] { background: color-mix(in srgb, var(--w-ok) 38%, transparent); }
+.r5-exam-nav i[data-state='now'] {
+  background: var(--w-ink);
+  outline: 2px solid color-mix(in srgb, var(--w-amber) 60%, transparent);
+  outline-offset: 1px;
+}
+.r5-exam-q {
+  font-size: var(--w-fs-lead, 1.1875rem);
+  font-weight: 600;
+  line-height: 1.7;
+  margin-block: var(--w-s1) 0;
+}
+.r5-exam-opts { display: grid; gap: var(--w-s2); }
+.r5-exam-opts span {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s3);
+  padding: var(--w-s3) var(--w-s4);
+  border-radius: var(--w-r-md);
+  border: 1px solid color-mix(in srgb, var(--w-ink) 12%, transparent);
+  font-size: var(--w-fs-body, 1rem);
+  background: var(--w-surface);
+}
+.r5-exam-opts span[data-state='picked'] {
+  border-color: var(--w-amber-deep);
+  outline: 1.5px solid var(--w-amber);
+  outline-offset: -1.5px;
+  font-weight: 600;
+}
+.r5-exam-opts i {
+  font-style: normal;
+  font-weight: 700;
+  inline-size: 26px;
+  block-size: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--w-ink) 8%, transparent);
+  font-size: var(--w-fs-caption);
+}
+
+/* ── 5 · phones: the snap gallery keeps the screens, one per swipe ─ */
+@media (max-width: 960px) {
+  .w2-pillars.r5-pillars .r5-card-slot { flex: 0 0 min(86vw, 430px); }
+  .r5-screen-body { min-block-size: 280px; }
+  .r5-demo--docs { grid-template-columns: 1fr; }
+}
+
+/* ── 6 · the pinned chapter must FIT the viewport: the pinned variant
+   compresses its own rhythm (head tight, strip tight) so the rail and
+   the screens stay fully visible during the whole scrub ───────────── */
+@media (min-width: 992px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .w2-pillars.r5-pillars {
+    padding-block: var(--w-s6) var(--w-s5);
+  }
+  .w2-pillars.r5-pillars .r5-head { margin-block-end: var(--w-s4); }
+  .w2-pillars.r5-pillars .r5-type-strip {
+    margin-block-start: var(--w-s4);
+    padding-block: var(--w-s3);
+  }
+}

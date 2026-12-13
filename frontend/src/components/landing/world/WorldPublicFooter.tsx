@@ -8,13 +8,16 @@
  * a light/dark/system theme toggle riding the real theme store, and a
  * magnetic back-to-top key on fine pointers.
  */
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../lib/routes';
 import { useThemeStore } from '../../../stores/theme.store';
 import { usePointerLife } from '../../../lib/life/useLife';
+import { gsap, stageReducedMotion, useGSAP } from '../../../lib/motion/stage';
 import '../../../styles/public/public-footer.css';
 import '../../../styles/landing/landing-footer.css';
 import '../../../styles/landing/stage2-artdir.css';
+import '../../../styles/landing/landing-rhythm-r422.css';
 
 const MODE_LABEL: Record<'light' | 'dark' | 'system', string> = {
   light: 'النهاري',
@@ -26,6 +29,39 @@ export default function WorldPublicFooter() {
   const mode = useThemeStore((s) => s.mode);
   const cycle = useThemeStore((s) => s.cycle);
   const magnet = usePointerLife<HTMLAnchorElement>('magnet');
+  const ctaRef = useRef<HTMLDivElement>(null);
+
+  /* r422 W1 — the closing beat: as the footer arrives, a small account
+     window rises, then FOLDS (body collapses, window sinks) into the
+     amber key that stands for the CTA below. Scrubbed by scroll, fine
+     and coarse pointers alike; reduced motion keeps the open window
+     and a fully visible key — the static equivalent, nothing hidden. */
+  useGSAP(
+    () => {
+      const beat = ctaRef.current;
+      if (!beat || stageReducedMotion()) return;
+      const win = beat.querySelector('.r4-close-window');
+      const key = beat.querySelector('.r4-close-key');
+      if (!win || !key) return;
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: beat,
+          start: 'top 92%',
+          end: 'top 30%',
+          scrub: 0.5,
+        },
+      });
+      /* arrive → fold flat (the whole window squashes toward its bar)
+         → fade → the amber key rises into the window's seat. Transform
+         and opacity only; the fold never touches layout height. */
+      tl.from(win, { y: 64, opacity: 0.001, scale: 0.95, duration: 0.45, ease: 'power2.out' })
+        .to(win, { scaleY: 0.05, transformOrigin: 'top center', duration: 0.3 }, 0.45)
+        .to(win, { opacity: 0, duration: 0.15 }, 0.72)
+        .to(key, { opacity: 1, scale: 1.04, y: -92, duration: 0.35, ease: 'power1.out' }, 0.55);
+    },
+    { scope: ctaRef },
+  );
 
   /* r416: w369-footer hook retained — the r323 loader-overlap belt
      polls for the footer seat by this class (its consent leg keys
@@ -33,7 +69,23 @@ export default function WorldPublicFooter() {
      graphics-system seam pseudo so the world footer paints unchanged. */
   return (
     <footer className="w2-footer r4-footer w369-footer">
-      <div className="w2-footer-cta">
+      <div className="w2-footer-cta" ref={ctaRef}>
+        {/* the closing beat: the account window folds into the amber key
+            (decorative — the real door is the primary button below) */}
+        <div className="r4-close-beat" aria-hidden="true">
+          <div className="r4-close-window">
+            <div className="r4-close-window-bar">
+              <i /><i /><i />
+              <span>ulara.app · حسابك</span>
+            </div>
+            <div className="r4-close-window-body">
+              <span className="r4-close-window-row"><b>المقررات</b> في مكانها</span>
+              <span className="r4-close-window-row"><b>الجدول</b> محدَّث</span>
+              <span className="r4-close-window-row"><b>النتائج</b> وصلت</span>
+            </div>
+          </div>
+          <span className="r4-close-key" />
+        </div>
         <div className="w2-footer-cta-copy">
           <h2 className="w2-footer-title">ابدأ من حساب واحد.</h2>
           <p className="w2-footer-lede">

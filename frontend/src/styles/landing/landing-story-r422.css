@@ -1,0 +1,165 @@
+/* ════════════════════════════════════════════════════════════════════
+   r422 W1 — the story stage becomes «الورق والحبر» (the signature
+   moment). landing-story-r422.css · owned by Journey.tsx, imported
+   after landing-story.css. Three depth layers of loose paper, a soft
+   warm light behind the desk, a static paper grain over it, and a
+   three-beat scrub through the SAME --p the house driver writes:
+     beat 1 (p 0→.35):  the sheets ARRIVE — each drifts in from its
+                        own angle (--ix/--iy/--it) while settling onto
+                        the desk (the rest state shows them mid-arrival:
+                        the desk is never empty — r405's lesson kept);
+     beat 2 (p .30→.62): the sheets STRAIGHTEN and ALIGN (--s), the
+                        old grammar kept;
+     beat 3 (p .48→.85): the aligned sheets fade INTO the account
+                        window as it rises (--f), which now blooms a
+                        deep shadow — the papers assemble into the
+                        one account.
+   Tokens only; transform/opacity; static filters never animated.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · the stage's light + grain (behind and over the desk) ────── */
+.w2-story-stage-wrap {
+  position: relative;
+}
+.w2-story-stage {
+  /* the r422 layer seats: light behind, grain over, near-sheets above —
+     var-seated so the raw-z ratchet holds */
+  --r422-z-light: 0;
+  --r422-z-grain: 3;
+  --r422-z-near: 2;
+}
+.w2-story-light {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--w-r-xl);
+  background:
+    radial-gradient(58% 52% at 62% 34%,
+      color-mix(in srgb, var(--w-amber) 18%, transparent) 0%,
+      color-mix(in srgb, var(--w-amber) 7%, transparent) 46%,
+      transparent 72%);
+  pointer-events: none;
+  z-index: var(--r422-z-light);
+}
+.w2-story-grain {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--w-r-xl);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: var(--r422-z-grain);
+}
+
+/* ── 2 · the sheets: real paper, three depth layers ──────────────── */
+.w2-story-mess {
+  /* arrival drift (beat 1) — each sheet starts slightly OFF its rest
+     seat, from its own angle; the desk at rest is mid-arrival */
+  --fly: clamp(0, calc(var(--p, 1) / 0.35), 1);
+  /* align (beat 2) — the r405 grammar, one beat later */
+  --s: clamp(0, calc((var(--p, 1) - 0.3) / 0.32), 1);
+  /* fade into the window (beat 3) — staggered by --fd */
+  --f: clamp(0, calc((var(--p, 1) - 0.48 - var(--fd, 0)) / 0.3), 1);
+  opacity: calc(1 - var(--f));
+  transform:
+    translate(calc(var(--ix, 0px) * (1 - var(--fly))), calc(var(--iy, 0px) * (1 - var(--fly))))
+    rotate(calc(var(--it, 0deg) * (1 - var(--fly)) + var(--tilt, 5deg) * (1 - var(--s))))
+    translate(calc(var(--ax, 0px) * var(--s)), calc(var(--ay, 0px) * var(--s)))
+    scale(calc(1 - 0.22 * var(--s)));
+  /* the paper: warm ground, ruled lines, a folded corner shadow, and
+     the document type naming itself */
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 26px,
+      color-mix(in srgb, var(--w-ink) 7%, transparent) 26px 27px),
+    color-mix(in srgb, var(--w-shape-peach) 10%, var(--w-surface));
+  padding-block-start: 30px;
+}
+.w2-story-mess:nth-child(odd) {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 26px,
+      color-mix(in srgb, var(--w-ink) 6%, transparent) 26px 27px),
+    var(--w-surface);
+}
+/* the document tag: every sheet names what it is */
+.w2-story-doc {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-style: normal;
+  color: var(--w-amber-deep);
+  opacity: 0.85;
+}
+
+/* depth layers: far recedes (lighter, softer), near advances (deeper
+   shadow, stronger ink) — static treatment, never animated */
+.w2-story-mess[data-depth='0'] {
+  box-shadow: var(--w-shadow-1);
+  color: color-mix(in srgb, var(--w2-ink-2, var(--w-ink)) 82%, transparent);
+}
+.w2-story-mess[data-depth='1'] {
+  box-shadow: var(--w-shadow-1);
+}
+.w2-story-mess[data-depth='2'] {
+  box-shadow: var(--w-shadow-2);
+  z-index: var(--r422-z-near, 2);
+}
+
+/* the arrival vectors (beat 1): each sheet drifts in from its own
+   angle — small enough that the rest state is a desk mid-arrival,
+   never an empty card */
+.w2-story-mess[data-m='0']  { --ix: 44px;  --iy: -34px; --it: -9deg; }
+.w2-story-mess[data-m='1']  { --ix: -52px; --iy: 40px;  --it: 7deg; }
+.w2-story-mess[data-m='2']  { --ix: -38px; --iy: -44px; --it: -8deg; }
+.w2-story-mess[data-m='3']  { --ix: 48px;  --iy: 30px;  --it: 9deg; }
+.w2-story-mess[data-m='4']  { --ix: 0px;   --iy: 52px;  --it: 6deg; }
+.w2-story-mess[data-m='5']  { --ix: -46px; --iy: -30px; --it: -7deg; }
+.w2-story-mess[data-m='6']  { --ix: 40px;  --iy: 44px;  --it: 8deg; }
+.w2-story-mess[data-m='7']  { --ix: -34px; --iy: -38px; --it: -6deg; }
+.w2-story-mess[data-m='8']  { --ix: 36px;  --iy: -42px; --it: 9deg; }
+.w2-story-mess[data-m='9']  { --ix: -44px; --iy: 36px;  --it: -8deg; }
+.w2-story-mess[data-m='10'] { --ix: 30px;  --iy: -36px; --it: 7deg; }
+
+/* ── 3 · the account window rises with weight ────────────────────── */
+.w2-story-skin {
+  --rise: clamp(0, calc((var(--p, 1) - 0.15) / 0.35), 1);
+  opacity: var(--rise);
+  transform:
+    translateY(calc(26px * (1 - var(--rise))))
+    scale(calc(0.94 + 0.06 * var(--rise)));
+  box-shadow: 0 44px 90px -46px color-mix(in srgb, var(--w-ink) 48%, transparent);
+  border-radius: var(--w-r-lg);
+}
+
+/* ── 4 · phones: the stacked pair keeps the paper look, drops the
+   scrub transforms ──────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .w2-story-mess {
+    opacity: 1;
+    transform: none;
+    padding-block-start: 28px;
+  }
+  .w2-story-doc { font-size: 12.5px; inset-block-start: 6px; inset-inline-start: 10px; }
+  .w2-story-mess[data-depth='0'] { color: var(--w2-ink-2, var(--w-ink)); }
+  .w2-story-skin {
+    opacity: 1;
+    transform: none;
+    box-shadow: var(--w-shadow-2);
+  }
+  .w2-story-grain { opacity: 0.04; }
+}
+
+/* ── 5 · reduced motion: the resolved end state, papers gone, the
+   window standing complete (the house RM block owns the rest) ────── */
+@media (prefers-reduced-motion: reduce) {
+  .w2-story-light { background: none; }
+  .w2-story-mess { opacity: 0; transform: none; }
+  .w2-story-skin { opacity: 1; transform: none; }
+}
