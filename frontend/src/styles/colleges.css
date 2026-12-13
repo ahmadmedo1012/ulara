@@ -115,6 +115,16 @@
      «طالب جديد في الجامعة؟» one unbroken question */
   white-space: nowrap;
 }
+/* r420a9 — at ≤400px the row wrapped the PRIMARY below the ghost
+   (measured @320 on /colleges: note top 377, login top 366, primary
+   dropped to top 418) — the funnel's main door read as an after-
+   thought. Primary leads visually at narrow widths; DOM order and
+   tab sequence stay untouched (r183 pins read the DOM). */
+@media (max-width: 400px) {
+  .guest-join-row .btn.primary {
+    order: -1;
+  }
+}
 
 .guest-cta-band {
   display: flex;
