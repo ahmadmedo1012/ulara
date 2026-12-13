@@ -1660,6 +1660,19 @@
   padding-block: var(--w-s3);
 }
 
+/* The three-cell bands (professors · engagement) seat 2 + 1-half on
+   phone widths — the shared auto-fit grid repeats 160px tracks, so
+   the third tile hugs half the row, leaving an empty fourth seat
+   (F7 phone captures, /quality/professors + /quality/engagement).
+   The orphan spans the full row under 640px: a 2 + 1 rhythm.
+   Four-cell bands and desktop keep their canonical grid. */
+@media (max-width: 639px) {
+  .hr-scope .sg-kpis > :nth-child(3):last-child,
+  .hr-scope .stat-strip > :nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Alert + link-ledger rows: one padding rung down, title/desc at the
    h4 line-height rung (1.45 ≥ the 1.35×fs Arabic floor) — the rows
    were full-height cards around two short lines. */
