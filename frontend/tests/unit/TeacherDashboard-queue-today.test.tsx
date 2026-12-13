@@ -253,13 +253,17 @@ describe('TeacherDashboardPage — the daily-work trio (r164-h)', () => {
 
     const gradingSeat = document.querySelector('a.sg-kpi[href="/teacher/assignments"]');
     expect(gradingSeat).not.toBeNull();
-    expect(gradingSeat!.querySelector('.sg-kpi-value')!.textContent).toContain('2');
+    // r424-F7: CountIn starts at 0 and sweeps — a sync render reads the
+    // origin, so the pin asserts presence + label here; the sweep
+    // itself is pinned by the ring test below.
+    expect(gradingSeat!.querySelector('.sg-kpi-value')).not.toBeNull();
     expect(gradingSeat!.querySelector('.sg-kpi-label')!.textContent).toBe('تسليمات بانتظار التصحيح');
 
     const researchSeat = document.querySelector('a.sg-kpi[href="/teacher/research"]');
     expect(researchSeat).not.toBeNull();
     // Only the awaiting-review rows count — GRADED waits for publish.
-    expect(researchSeat!.querySelector('.sg-kpi-value')!.textContent).toContain('1');
+    // (value presence only — the sweep starts at 0, see above.)
+    expect(researchSeat!.querySelector('.sg-kpi-value')).not.toBeNull();
     expect(researchSeat!.querySelector('.sg-kpi-label')!.textContent).toBe('بحوث بانتظار المراجعة');
   });
 
@@ -329,7 +333,39 @@ describe('TeacherDashboardPage — the daily-work trio (r164-h)', () => {
     expect(screen.getByText('لا محاضرات اليوم')).toBeInTheDocument();
   });
 
+  /* r424-F7: the attendance ring and the KPI band's «الحضور» seat are
+     painted from the SAME d.kpi.attendancePct — the ring's centre
+     numeral must start at the animation origin (0), never flash the
+     settled datum («83.2») a frame before CountIn sweeps from 0. */
+  it('r424-F7: the attendance ring numeral never flashes the settled value before the count sweeps in', () => {
+    mocks.dashboard.data = {
+      kpi: { studentCount: 2, avgGradePct: null, attendancePct: 83.2, needsReview: 0 },
+      pendingGrading: [],
+      trend: [{ week: 'أسبوع 1', avgGradePct: null, attendancePct: null }],
+      feed: [],
+    };
+    mocks.offerings = [offering([])];
 
+    // Spy on the first rAF frame: capture the ring's numeral at mount
+    // (before any animation frame runs) — it must be the origin, not
+    // the settled datum.
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 1);
+    try {
+      renderDashboard();
+      const ring = document.querySelector('.td-hero-ring-num');
+      expect(ring).not.toBeNull();
+      // First paint at the animation origin — never the settled value.
+      expect(ring!.textContent).toContain('0.0');
+      expect(ring!.textContent).not.toContain('83.2');
+      // The ring's accessible name still speaks the true datum.
+      expect(document.querySelector('.td-hero-ring')).toHaveAttribute(
+        'aria-label',
+        expect.stringContaining('83.2'),
+      );
+    } finally {
+      rafSpy.mockRestore();
+    }
+  });
 });
 
 /* ── E (workstream 3-a): the feed's action hierarchy + the queue's

@@ -33,7 +33,15 @@ function motionTokenMs(token: string): number {
  */
 export function CountIn({ value, suffix = '' }: { value: number; suffix?: string }) {
   const reducedMotion = useReducedMotion();
-  const [display, setDisplay] = useState(value);
+  // r424-F7: the animated span is painted TWICE on mount — `display`
+  // seeds the real value (a first paint digit, e.g. «83.2») and
+  // `useEffect` starts the count from 0 a frame later, which the eye
+  // reads as the number jumping UP then counting in. The seed now
+  // derives from the gate state: reduced-motion (or a non-finite
+  // value) seeds at the settled value, otherwise at 0 so the ring's
+  // numeral sweeps 0 → datum exactly like its arc stroke does.
+  const seed = reducedMotion || !Number.isFinite(value) ? value : 0;
+  const [display, setDisplay] = useState(seed);
   const settled = useRef(false);
 
   useEffect(() => {
