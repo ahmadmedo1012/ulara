@@ -82,6 +82,24 @@ describe('self-hosted fonts (perf fix: render-blocking Google Fonts)', () => {
     expect(css.match(/font-display:\s*swap/g)?.length).toBe(25);    // Amiri 4 + IBM Plex 8 + Geist 2 + F-012b fallbacks 3 + Amiri twins 4 + Aref Ruqaa 4
   });
 
+  it('r420a9: the Geist Mono faces are latin-range only — Arabic joins fall through the stack whole-run', () => {
+    // Measured defect (390px captures): the latin-subset Geist Mono
+    // faces declared NO unicode-range, so they claimed Arabic
+    // codepoints they do not carry and Chromium's per-cluster
+    // fallback broke Arabic joining in every mono seat (eyebrows,
+    // KPI deltas rendered as disconnected letterforms). The latin
+    // range below is the same one the other latin subsets declare;
+    // no Geist face may claim the Arabic block.
+    const css = stripComments(read('src/styles/fonts.css'));
+    const blocks = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]!);
+    const geist = blocks.filter((b) => b.includes("'Geist Mono"));
+    expect(geist.length).toBe(3); // Fallback local + 400 + 500 webfonts
+    for (const block of geist) {
+      expect(block).toContain('unicode-range: U+0000-00FF');
+      expect(block).not.toMatch(/U\+0[6-8]/);
+    }
+  });
+
   it('fonts.css is imported before tokens.css in main.tsx', () => {
     const main = read('src/main.tsx');
     const fonts = main.indexOf("import './styles/fonts.css'");
