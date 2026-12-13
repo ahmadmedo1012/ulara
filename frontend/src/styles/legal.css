@@ -172,6 +172,91 @@
     }
   }
 
+}
+
+
+/* ═══ R341 D5 — the document surface's scrollbar contract ═════════════
+ * Every guest sheet hides the window scrollbar while Lenis runs
+ * (base.css html[data-lenis-on], the R313 4-b D6 rule); /legal never
+ * mounts the engine (App.tsx DOCUMENT_SURFACE_PREFIXES — the document
+ * scrolls the raw window), so the same guest-fleet contract is
+ * expressed here for the policy sheets alone. Without it a classic-
+ * scrollbar viewport (the conformance harness's headless Chromium)
+ * reserves scrollbar-gutter: stable's 10px of the initial containing
+ * block and the 390 content edge reads 18px — the pages.mjs edge390
+ * law (8px ±2) can never hold. (0,1,1) beats polish v22's overrides-
+ * layer `*` scrollbar block (0,0,0) inside the SAME layer — the
+ * motion.css precedent for a non-polish sheet needing the last word,
+ * no !important. */
+@layer overrides {
+  html:has(.lg) {
+    scrollbar-width: none;
+  }
+
+  html:has(.lg)::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ══ R359 FINAL — THE LINK LAW (ink at rest, royal on hover — the
+     landing footer's grammar, D6's seat discipline). ═══════════════ */
+
+  .lg-link {
+    color: var(--text);
+    border-block-end-color: var(--rule-strong);
+  }
+
+  .lg-code {
+    color: var(--text);
+  }
+}
+
+/* ═══ r420c · P8 weakest-surface loop — the document head breathes
+ * like a reading sheet, not a landing hero. The shared .p369-head
+ * seat (landing CSS, unlayered) gives every inner page
+ * clamp(96px,12vw,176px) above and clamp(48px,6vw,96px) below its
+ * actions; on the document sheets that left a ~170px dead lake
+ * between the action row and section 01 at 1440×900 (measured on
+ * /legal/privacy + /app frames). Scoped to .lg ancestors only — the
+ * landing keeps its full air. Unlayered on purpose: the landing
+ * seat is unlayered, and (0,2,0) wins the cascade without
+ * !important. Reading surfaces open sooner; the first section bar
+ * is the next thing the eye meets. */
+.lg .p369-head {
+  padding-block: clamp(48px, 6vw, 88px) var(--sp-6);
+}
+
+/* /app carries the mobile sticky download bar (StickyCta, r420 P5):
+ * the colophon stamp must clear it at the page foot instead of
+ * sliding under the thumb zone. */
+@media (max-width: 767px) {
+  .lg.app-sheet .lg-colophon {
+    margin-block-end: 5rem;
+  }
+}
+
+/* ── r420-live · dark head art must whisper (dark audit): the
+ * pastel shapes in .p369-head art read as stray confetti against
+ * the ink ground at display sizes. Half-strength in dark only;
+ * light keeps its full poster art. ── */
+:root[data-theme='dark'] .lg .p369-head-art,
+:root[data-theme='dark'] .p369 .auth-side-art {
+  opacity: 0.35;
+}
+.p369-head-art { opacity: 0.4; }
+.p369-head h1 { line-height: 1.3; }
+
+/* ── r420-live · document heads: the Kufi counters run tight at display
+ * sizes and adjacent words read as smashed on the live audit
+ * (/capabilities h1). Widen the inter-word gap only — letter-spacing
+ * stays forbidden (it breaks Arabic joining). The amber underline
+ * keeps its own word: pull the r369 overshoot (-2%/104%) inside. ── */
+.p369-head h1 { word-spacing: 0.06em; }
+.p369-head .w369-underline {
+  inset-inline: 3%;
+  inline-size: 94%;
+}
+
+
   /* ══ 5 · PRINT — ONE clean column, the black-ink contract ════════ */
 
   @media print {
@@ -266,86 +351,3 @@
       break-inside: avoid;
     }
   }
-}
-
-
-/* ═══ R341 D5 — the document surface's scrollbar contract ═════════════
- * Every guest sheet hides the window scrollbar while Lenis runs
- * (base.css html[data-lenis-on], the R313 4-b D6 rule); /legal never
- * mounts the engine (App.tsx DOCUMENT_SURFACE_PREFIXES — the document
- * scrolls the raw window), so the same guest-fleet contract is
- * expressed here for the policy sheets alone. Without it a classic-
- * scrollbar viewport (the conformance harness's headless Chromium)
- * reserves scrollbar-gutter: stable's 10px of the initial containing
- * block and the 390 content edge reads 18px — the pages.mjs edge390
- * law (8px ±2) can never hold. (0,1,1) beats polish v22's overrides-
- * layer `*` scrollbar block (0,0,0) inside the SAME layer — the
- * motion.css precedent for a non-polish sheet needing the last word,
- * no !important. */
-@layer overrides {
-  html:has(.lg) {
-    scrollbar-width: none;
-  }
-
-  html:has(.lg)::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* ══ R359 FINAL — THE LINK LAW (ink at rest, royal on hover — the
-     landing footer's grammar, D6's seat discipline). ═══════════════ */
-
-  .lg-link {
-    color: var(--text);
-    border-block-end-color: var(--rule-strong);
-  }
-
-  .lg-code {
-    color: var(--text);
-  }
-}
-
-/* ═══ r420c · P8 weakest-surface loop — the document head breathes
- * like a reading sheet, not a landing hero. The shared .p369-head
- * seat (landing CSS, unlayered) gives every inner page
- * clamp(96px,12vw,176px) above and clamp(48px,6vw,96px) below its
- * actions; on the document sheets that left a ~170px dead lake
- * between the action row and section 01 at 1440×900 (measured on
- * /legal/privacy + /app frames). Scoped to .lg ancestors only — the
- * landing keeps its full air. Unlayered on purpose: the landing
- * seat is unlayered, and (0,2,0) wins the cascade without
- * !important. Reading surfaces open sooner; the first section bar
- * is the next thing the eye meets. */
-.lg .p369-head {
-  padding-block: clamp(48px, 6vw, 88px) var(--sp-6);
-}
-
-/* /app carries the mobile sticky download bar (StickyCta, r420 P5):
- * the colophon stamp must clear it at the page foot instead of
- * sliding under the thumb zone. */
-@media (max-width: 767px) {
-  .lg.app-sheet .lg-colophon {
-    margin-block-end: 5rem;
-  }
-}
-
-/* ── r420-live · dark head art must whisper (dark audit): the
- * pastel shapes in .p369-head art read as stray confetti against
- * the ink ground at display sizes. Half-strength in dark only;
- * light keeps its full poster art. ── */
-:root[data-theme='dark'] .lg .p369-head-art,
-:root[data-theme='dark'] .p369 .auth-side-art {
-  opacity: 0.35;
-}
-.p369-head-art { opacity: 0.4; }
-.p369-head h1 { line-height: 1.3; }
-
-/* ── r420-live · document heads: the Kufi counters run tight at display
- * sizes and adjacent words read as smashed on the live audit
- * (/capabilities h1). Widen the inter-word gap only — letter-spacing
- * stays forbidden (it breaks Arabic joining). The amber underline
- * keeps its own word: pull the r369 overshoot (-2%/104%) inside. ── */
-.p369-head h1 { word-spacing: 0.06em; }
-.p369-head .w369-underline {
-  inset-inline: 3%;
-  inline-size: 94%;
-}
