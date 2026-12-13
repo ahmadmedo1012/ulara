@@ -1748,3 +1748,98 @@
   color: var(--w-ink);
   border-color: var(--w-line-strong);
 }
+
+/* ── r421-F2 · the roster's heat cells + the header action cluster ────
+   Two measured compose fixes on /teacher/grades:
+   (a) the header actions wrapped into two ragged lines (the picker's
+       label made the row taller than the CTA) — align on the controls'
+       baseline and bound the select so the pair stays one row;
+   (b) the grade column was a plain numeral — a band wash lets a teacher
+       scan the weak row before reading any chip. Text values unchanged. */
+.hr-scope .pf-page-actions {
+  align-items: flex-end;
+}
+.hr-scope .pf-page-actions .course-select {
+  max-inline-size: 260px;
+}
+.hr-scope .tpg-grade-value {
+  display: inline-block;
+  min-inline-size: var(--w-s7);
+  padding-block: var(--w-s1);
+  padding-inline: var(--w-s2);
+  border-radius: var(--w-r-xs);
+  background: var(--w-paper-2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.hr-scope .tpg-grade-value[data-band='green'] {
+  background: var(--w-ok-soft);
+  color: var(--w-ok-text);
+}
+.hr-scope .tpg-grade-value[data-band='brand'] {
+  background: color-mix(in srgb, var(--w-shape-sky) 22%, var(--w-surface));
+}
+.hr-scope .tpg-grade-value[data-band='amber'] {
+  background: var(--w-amber-soft);
+  color: var(--w-amber-text);
+}
+.hr-scope .tpg-grade-value[data-band='gold'] {
+  background: color-mix(in srgb, var(--w-shape-sun) 24%, var(--w-surface));
+}
+.hr-scope .tpg-grade-value[data-band='red'] {
+  background: var(--w-danger-soft);
+  color: var(--w-danger-text);
+}
+
+/* One row at desktop: the CTA and the course picker never stack (the
+   pair is 420px wide inside a header that always holds more). */
+@media (min-width: 921px) {
+  .hr-scope .pf-page-actions {
+    flex-wrap: nowrap;
+  }
+  .hr-scope .pf-page-actions .course-select {
+    max-inline-size: 220px;
+  }
+}
+
+/* The picker's FormField wrapper is the flex item (the select itself is
+   100% of it) — bound the WRAPPER, or the row can never share a line. */
+@media (min-width: 921px) {
+  .hr-scope .pf-page-actions .form-field {
+    inline-size: 320px;
+    flex: none;
+  }
+  .hr-scope .pf-page-actions .form-field .course-select {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+}
+
+/* ── r421-F2 · the teacher header's action pair sits on ONE line ──────
+   The teacher pages render their own .page-header (the CTA and the
+   course picker are DIRECT siblings, so a 100%-wide FormField forced a
+   ragged two-line stack under the picker's label). Bound the field at
+   desktop, hold the row, keep the title flexible. */
+@media (min-width: 921px) {
+  .hr-scope .page-header {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .hr-scope .page-header .page-title-block {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+  .hr-scope .page-header .form-field {
+    inline-size: 320px;
+    flex: none;
+    margin-block-end: 0;
+  }
+  .hr-scope .page-header .form-field .course-select {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+  .hr-scope .page-header > .btn {
+    flex: none;
+  }
+}

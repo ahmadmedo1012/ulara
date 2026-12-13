@@ -829,7 +829,13 @@ export function GradesPage() {
       key: 'avg',
       label: 'متوسّط الدرجات',
       numeric: true,
-      render: (s) => <bdi>{formatPctValue(s.avgGrade)}</bdi>,
+      /* r421-F2 — the score reads as a heat cell (band-tinted wash, the
+         numeral unchanged): the eye finds the weak row before the chip. */
+      render: (s) => (
+        <bdi className="tpg-grade-value" data-band={gradeBand(s.avgGrade).color}>
+          {formatPctValue(s.avgGrade)}
+        </bdi>
+      ),
     },
     {
       key: 'att',
