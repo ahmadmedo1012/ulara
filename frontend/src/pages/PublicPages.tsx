@@ -405,7 +405,12 @@ export function HelpPage() {
           n="02"
           icon="info"
           kicker="أسئلة الزوّار"
-          title={<>المساعدة و<Em>الأسئلة الشائعة</Em></>}
+          /* r420 A6: the break is pinned before «و» — balanced wrap
+             left «المساعدة و» on line one, orphaning the conjunction
+             that belongs to «والأسئلة الشائعة» on line two. The
+             space text node survives the <br/>, so the h1 text is
+             byte-identical («المساعدة والأسئلة الشائعة»). */
+          title={<>المساعدة <br />و<Em>الأسئلة الشائعة</Em></>}
           lead="تسعة أسئلة يسألها الزوار فعلًا، وكل جواب يستند إلى ما يعمل اليوم في المنصّة، بلا تجميل."
           actions={(
             <>
