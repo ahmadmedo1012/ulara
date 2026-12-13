@@ -1,25 +1,26 @@
-# ULARA r420 — live state (≤30 lines, rewritten per phase)
+# ULARA r422 — live state (<=30 lines, rewritten per phase)
 
-Head: `18a849c1` on `main`. Worktrees: lead `ulara/`, A `ulara-a` (`r420/sub-a`), B `ulara-b` (`r420/sub-b`). Owner order: continue non-stop, both agents full powers; no idle sleep — work/tool/browser between checks.
+Head: `08602ade` on `main` (r420 close-out). After the filmstrip build `078ad856`: `deabfcfb` FCP budget call 2 (ratio 7->10, CI floor 1500ms), `08602ade` world.css -75 orphaned journey-track lines.
 
-## Shipped (all on main, Vercel READY per push)
-- LEAD P1–P3b: GSAP stage, poster hero, pinned chapters, StageProgress/Cursor.
-- LEAD live-audit loop: hero leading, whispers, topbar burger, document-head air, pin-fit (44svh), principles poster, footer feather, institutions card.
-- LEAD perf/fixes/gates: lazy landing (`71e4c014`, entry 32.7KB gz); 404 plate; StageCursor deadlock; print→EOF; motion gate + kh DEBT; color/raw-css clean; suite 3454/3454 @18a849c1; lint+GSAP license (`fadcc30d`); InkStage dark re-pin (`8e1e317c`, prod bg #141126 verified).
-- A R6–R9 (19 slices) + A11: lazy-CSS×3, hero-ring, print, Geist-Mono Arabic-join, profile inks, KPI deltas, split-grid fold; StickyCta pin (`44f7137a`), r383 race-proof (`f2214c6a`); drift probe kinetic-span cure (`18a849c1`, probe-only, drift CLEAN 72 cells local, NO regen); axe-dark PASS local.
-- B: SDK58, glass tab bar, arc, hero-wash; capture/smoke rig fixes (Mobile journey SUCCESS); B3 trio + register step-2 emulator-verified (lead @5b712f5d, f2.0 login seats).
+## Shipped (on main, Vercel READY per push)
+- r420 lead: GSAP stage + poster hero + pinned chapters + StageProgress/Cursor; lazy landing (~32.7KB gz entry); 404 plate; motion gate + color/raw-css clean.
+- r420 A: lazy-CSS x3, hero-ring, print, Geist-Mono Arabic-join, KPI deltas, StickyCta pin, drift probe (CLEAN, no baseline regen).
+- r420 B: SDK58, glass tab bar, progress arc, hero-wash; capture rig fixes; onboarding/login emulator-verified.
+- Mobile: `@shopify/react-native-skia` removed (zero imports) — APK smaller.
 
-## In flight
-- A11: Product sweep (uniform 1-finding/cell P0:0 P1:0 — kind hunt) → FCP budget lead-call → R10 audits (cascade-order suspects sent; font unicode-range audit CLOSED clean by lead sweep).
-- B round3-resume: pixel_5 forensics DONE — app-layer onboarding overflow @320/f2.0 (scroll={false} flex seats bury copy behind CTAs) + rig hideKeyboard-before-BACK defect; fixing both → capture re-dispatch once → soak once → deps audit.
-
-## Verified this round
-Full unit 3454/3454 @HEAD; kinetic-adjacent 70/70 post-lint-fix; all static gates green; prod InkStage dark #141126; emulator welcome/login @font_scale 2.0 seat clean (label * orphans a line at 200% — cosmetic note to B).
+## Verified last round (r420)
+Unit 3454/3454 @18a849c1; kinetic-adjacent 70/70; static gates green; prod InkStage dark #141126; emulator welcome/login @font_scale 2.0 clean.
 
 ## Red / known
-- CI reds remaining: Product sweep (+ FCP advisory noise ×5, deferred budget call).
-- Pixel baselines stale by design (drift regen only after per-delta verify — current probe cure needs none).
-- Reem Kufi counters interlock (font-geometric; measured non-overlapping). Logo star = owner call.
+- r422 landing story v2 (ch. "من الداخل" hero object, paper->account moment, pinned gallery, rhythm, clip-art, phone story, footer beat): NOT STARTED. These slices need a local build + 1440/390 filmstrip before any push.
+- Product sweep lane red (P1 0 after 078ad856; residual P2/P3 only); FCP advisory noise.
+- Pixel baselines stale by design (no regen without per-delta verify).
 
-## Next (P8 loop)
-Lead: verify A11/B slices live (browser 4174 + emulator); keep both fed worst-first. Owner-only: real-phone feel, Apple/Google accounts, FCM/APNs.
+## Next 5 actions
+1. Local: `git fetch --prune`; worktree off `origin/main`; `npm ci --ignore-scripts`.
+2. Ch. "من الداخل" -> hero object at ~1100px, ink frame, GSAP Flip role morph, cursor tilt (extend `lib/motion/stage.ts`).
+3. Paper->account signature moment (3 depth layers, paper grain), then pinned 4-5 screen gallery replaces the 3 cards.
+4. Rhythm: alternate paper/ink/amber-wash; two >=40vw scale-contrast moments; replace pastel-bar clip-art.
+5. Phone web snap panels + footer close beat; then Wave 3 student home/dashboard.
+
+Owner-only: real-phone feel, Apple/Google accounts, FCM/APNs.
