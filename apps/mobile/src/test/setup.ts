@@ -332,13 +332,32 @@ jest.mock("react-native-keyboard-controller", () => {
       global so every route renders. A per-file jest.mock still wins over
       this (last registration), so sheet.test.tsx is unaffected. ─────── */
 jest.mock("react-native-gesture-handler", () => {
-   
   const React = require("react");
-   
   const { View } = require("react-native");
+  /* r424-b — SwipeRow imports Gesture/GestureDetector; the chainable stub
+     keeps the render net booting without the native runtime (the real
+     gesture maths is pinned pure in swipe-row.test.tsx). */
+  const chain = (): any => {
+    const g: any = {};
+    const self = () => g;
+    [
+      "onBegin", "onUpdate", "onEnd", "onFinalize", "enabled", "activeOffsetX",
+      "failOffsetY", "runOnJS", "maxPointers", "withRef", "mouseButton",
+      "shouldCancelWhenOutside", "simultaneousWithExternalGesture",
+      "blocksExternalGesture", "requireExternalGestureToFail",
+    ].forEach((m) => { g[m] = self; });
+    return g;
+  };
   return {
     GestureHandlerRootView: ({ children, style }: { children?: React.ReactNode; style?: unknown }) =>
       React.createElement(View, { style, pointerEvents: "box-none" }, children),
+    GestureDetector: ({ children }: { children?: React.ReactNode }) =>
+      React.createElement(React.Fragment, null, children ?? null),
+    Gesture: { Pan: chain, Tap: chain, LongPress: chain, Fling: chain },
+    Swipeable: ({ children }: { children?: React.ReactNode }) =>
+      React.createElement(React.Fragment, null, children ?? null),
+    ReanimatedSwipeable: ({ children }: { children?: React.ReactNode }) =>
+      React.createElement(React.Fragment, null, children ?? null),
   };
 });
 

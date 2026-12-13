@@ -7,10 +7,11 @@
  *     (usePagedList: accumulate pages, honest load-more footer; the old
  *     replace-page + manual «تحميل المزيد» button is gone).
  *   · mark-all-read inline with haptics + toast + humanizeError; long-press
- *     marks unread notifications as read on a single row (haptic selection tick). Swipe actions
- *     were evaluated and skipped on purpose — see the honesty note in
- *     docs/mobile/screens/comms-agenda.md (RNGH v3's import-time native
- *     task is fatal under the jest render net; no delete API exists).
+ *     marks unread notifications as read on a single row (haptic selection tick).
+ *   · r424-b — unread rows also carry the SwipeRow reveal («وضع كمقروء»):
+ *     rubber-band pan + haptic detent + velocity snap firing this same
+ *     handler (components/ui/swipe-row.tsx; RNGH stays out of jest via
+ *     the setup stub). No delete API exists, so swipe = mark-read only.
  *   · deep links into safe in-app paths (unchanged contract).
  *   · unread tone border + dot; expo-image avatar when `icon` is a URL.
  *   · EmptyState building room «لا توجد تنبيهات».
@@ -52,6 +53,7 @@ import {
 import { safeDeepLink, useMarkAllRead, useMarkRead } from "@/hooks/useNotifications";
 import type { AppNotification } from "@/api/types";
 import { pressFeedback } from "@/motion";
+import { SwipeRow } from "@/components/ui/swipe-row";
 
 const FEED_LIMIT = 30;
 
@@ -296,6 +298,12 @@ const NotificationRow = makeRow<
     const t = tones[tone];
     const iconUrl = notificationIconUrl(n.icon);
     return (
+      <SwipeRow
+        enabled={!n.readAt}
+        actionLabel="وضع كمقروء"
+        actionIcon={<CheckCheck size={22} color={p.accentFg} />}
+        onAction={() => onToggleRead(n)}
+      >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={n.readAt ? n.title : `تنبيه غير مقروء: ${n.title}`}
@@ -339,6 +347,7 @@ const NotificationRow = makeRow<
           </T>
         ) : null}
       </Pressable>
+      </SwipeRow>
     );
   },
 );
