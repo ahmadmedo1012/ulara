@@ -32,7 +32,7 @@ import { Icon } from '../Icon';
 import { EmojiIcon } from '../EmojiIcon';
 import { Illustration as MkIllustration } from '../illustrations/Illustration';
 import { api, unwrap } from '../../lib/api';
-import { matchesQueryTokens } from '../../lib/search';
+import { matchesQueryTokens, rankPaletteActions } from '../../lib/search';
 import { useAuthStore } from '../../stores/auth.store';
 import { useThemeStore, resolveTheme } from '../../stores/theme.store';
 import { gateCollegeAccent } from '../../lib/theme';
@@ -709,7 +709,14 @@ export function CommandPaletteBody({ onClose }: { onClose: () => void }) {
        والاختبارات), 4+-letter words tolerate one edit («الطالب» →
        «الطلاب»), and the colloquial «امتحان*» folds to the product
        vocabulary «اختبار*» (nav.ts D17-1). */
-    if (debounced) return allActions.filter((a) => matchesQueryTokens(a.label, debounced));
+    /* r424-F3 (vs Linear · Raycast): the typed query now RANKS the
+       actions instead of filtering in nav order — scored by the shared
+       Arabic normalizer (prefix/token/substring/fuzzy affinity, the
+       same folds the backend search speaks), then by recency, then nav
+       order. The «الأخيرة» strip stays for the EMPTY query only; with a
+       term typed, a recently-run match outranks a cold one at the same
+       score inside this single ranked list. */
+    if (debounced) return rankPaletteActions(allActions, debounced, recentIds);
     // Empty query: the curated cap, minus the recents already shown in
     // their own section — section sizes stay stable, no row twice.
     return allActions

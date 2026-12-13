@@ -13,6 +13,8 @@ import {
   stripAlPrefix,
   matchesNormalizedQuery,
   matchesQueryTokens,
+  scoreQueryTokens,
+  rankPaletteActions,
 } from '../../src/lib/search';
 
 describe('normalizeArabicSearch (mirrors backend/src/modules/search/normalize.ts)', () => {
@@ -118,6 +120,84 @@ describe('matchesQueryTokens (quick-action word matching)', () => {
     expect(matchesQueryTokens('قائمة الطلاب', 'طلاب')).toBe(true); // plain substring
     expect(matchesQueryTokens('قائمة الطلاب', 'قائمة الطالب')).toBe(true); // transposition
     // «في» is too short to bridge by containment.
-    expect(matchesQueryTokens('الشبكة الاجتماعية', 'تصفية الواجهة')).toBe(false);
+    expect(matchesQueryTokens('الشبكة الاجتماعية', 'تصفيه الواجهه')).toBe(false);
+  });
+});
+
+/* ── r424-F3 · ranked palette actions (vs Linear · Raycast) ───────── */
+describe('scoreQueryTokens — affinity ranking (r424-F3)', () => {
+  it('exact token outranks substring', () => {
+    expect(scoreQueryTokens('الاختبارات', 'اختبارات')).toBeGreaterThan(
+      scoreQueryTokens('بنك الاسئله والاختبارات', 'اختبارات'),
+    );
+  });
+
+  it('word-start (prefix) outranks mid-word substring, same label set', () => {
+    expect(scoreQueryTokens('الرسائل', 'رسائل')).toBeGreaterThan(
+      scoreQueryTokens('ارسال الرسائل', 'رسائل'),
+    );
+  });
+
+  it('multiword requires EVERY word to match (order-free)', () => {
+    expect(scoreQueryTokens('بنك الاسئله والاختبارات', 'اختبارات بنك')).toBeGreaterThan(0);
+    expect(scoreQueryTokens('بنك الاسئله والاختبارات', 'اختبارات رسائل')).toBe(0);
+  });
+
+  it('no-match scores 0 and an empty query scores 0', () => {
+    expect(scoreQueryTokens('المقررات', 'جدول')).toBe(0);
+    expect(scoreQueryTokens('المقررات', '')).toBe(0);
+    expect(scoreQueryTokens('المقررات', '   ')).toBe(0);
+  });
+
+  it('Arabic folds carry into scoring: hamza, ة/ه, tashkeel', () => {
+    expect(scoreQueryTokens('المسابقات الاكاديميه', 'أكاديميه')).toBeGreaterThan(0);
+    expect(scoreQueryTokens('الاختبارات الالكترونيه', 'اختبارات الكترونيه')).toBeGreaterThan(0);
+    expect(scoreQueryTokens('المحاضرات', 'المحاضرات')).toBeGreaterThan(0);
+  });
+
+  it('the colloquial امتحان folds to the product vocabulary اختبار', () => {
+    expect(scoreQueryTokens('الاختبارات الالكترونيه', 'امتحان')).toBeGreaterThan(0);
+    expect(scoreQueryTokens('الاختبارات الالكترونيه', 'امتحانات')).toBeGreaterThan(0);
+  });
+
+  it('one-edit fuzzy still matches at 4+ letters', () => {
+    expect(scoreQueryTokens('الطلاب', 'الطالب')).toBeGreaterThan(0);
+  });
+});
+
+describe('rankPaletteActions — score, recency, nav order (r424-F3)', () => {
+  const acts = [
+    { id: 'nav:/a', label: 'الاختبارات' },
+    { id: 'nav:/b', label: 'بنك الاسئله والاختبارات' },
+    { id: 'nav:/c', label: 'المقررات' },
+    { id: 'nav:/d', label: 'الرسائل' },
+  ];
+
+  it('keeps only matches, best score first', () => {
+    const ranked = rankPaletteActions(acts, 'اختبارات', []);
+    expect(ranked.map((a) => a.id)).toEqual(['nav:/a', 'nav:/b']);
+  });
+
+  it('recency breaks score ties: recently run wins', () => {
+    const tied = [
+      { id: 'x', label: 'لوحه التحكم' },
+      { id: 'y', label: 'لوحه التحكم' },
+    ];
+    const ranked = rankPaletteActions(tied, 'لوحه', ['y', 'x']);
+    expect(ranked.map((a) => a.id)).toEqual(['y', 'x']);
+  });
+
+  it('nav order is the final tie-break (stable, no recents)', () => {
+    const tied = [
+      { id: 'x', label: 'لوحه التحكم' },
+      { id: 'y', label: 'لوحه التحكم' },
+    ];
+    expect(rankPaletteActions(tied, 'لوحه', []).map((a) => a.id)).toEqual(['x', 'y']);
+  });
+
+  it('a recently-run match stays listed behind a higher score', () => {
+    const ranked = rankPaletteActions(acts, 'اختبارات', ['nav:/b']);
+    expect(ranked.map((a) => a.id)).toContain('nav:/b');
+    expect(ranked[0]!.id).toBe('nav:/a');
   });
 });

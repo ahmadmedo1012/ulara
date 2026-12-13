@@ -197,3 +197,88 @@ export function matchesQueryTokens(haystack: string, rawQuery: string): boolean 
     }),
   );
 }
+
+/* ── r424-F3 · ranked palette actions (vs Linear · Raycast) ───────────
+   matchesQueryTokens answers YES/NO; the palette needs ORDER. These
+   pure helpers score every action against the query with the SAME
+   normalization (foldings, aliases, singular folds) and rank:
+   exact-prefix > word-start > substring > fuzzy, then recency (the
+   persisted last-run order), then nav order. A matching action that
+   was recently run outranks a cold one at the same score — type once,
+   hit Enter, land where you meant. No-match actions stay out (score
+   0 is never listed), so the surface never invents rows. */
+
+/** Token-level affinity of ONE query word against ONE label token:
+ *  4 = exact token, 3 = token starts with the word (prefix),
+ *  2 = containment either way (3+ letters), 1 = one-edit fuzzy
+ *  (4+ letters), 0 = no affinity. Both sides already normalized and
+ *  alias-folded by `scoreQueryTokens`. */
+function tokenAffinity(word: string, token: string): number {
+  if (word === token) return 4;
+  if (token.startsWith(word) || word.startsWith(token)) return 3;
+  const shorter = Math.min(word.length, token.length);
+  if (shorter >= 3 && (token.includes(word) || word.includes(token))) return 2;
+  if (word.length >= 4 && token.length >= 4 && withinOneEdit(word, token)) return 1;
+  if (word.length >= 4 && singularCandidates(word).some((c) => c !== word && token.includes(c))) return 1;
+  return 0;
+}
+
+/**
+ * Score a label against a raw query: 0 = no match (excluded), else
+ * 1–100. Every query word must match SOME label token (the same
+ * word-order-free contract as matchesQueryTokens); the score is the
+ * mean token affinity scaled, plus a whole-label prefix bonus, minus
+ * a small length penalty so «الاختبارات» beats «…والاختبارات الإلكترونية
+ * للمقرّرات» at equal affinity. Pure — unit-pinned.
+ */
+export function scoreQueryTokens(label: string, rawQuery: string): number {
+  const q = normalizeArabicSearch(rawQuery);
+  if (!q) return 0;
+  const words = q
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => QUERY_WORD_ALIASES[stripAlPrefix(w)] ?? stripAlPrefix(w));
+  if (words.length === 0) return 0;
+  const h = normalizeArabicSearch(label);
+  const tokens = h
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((t) => QUERY_WORD_ALIASES[stripAlPrefix(t)] ?? stripAlPrefix(t));
+  if (tokens.length === 0) return 0;
+  let total = 0;
+  for (const word of words) {
+    let best = 0;
+    for (const token of tokens) best = Math.max(best, tokenAffinity(word, token));
+    if (best === 0) return 0;
+    total += best;
+  }
+  const mean = total / words.length; // 1..4
+  const labelCompact = tokens.join(' ');
+  const prefixBonus =
+    labelCompact.startsWith(words[0] ?? '') || tokens[0] === words[0] ? 8 : 0;
+  const lengthPenalty = Math.min(6, Math.max(0, tokens.length - words.length));
+  return Math.max(1, Math.round(mean * 22 + prefixBonus - lengthPenalty));
+}
+
+/**
+ * Rank palette actions for a query: score desc, then recency (earlier
+ * in `recentIds` wins), then original (nav) order. Actions scoring 0
+ * never appear. Pure — the palette renders the returned order.
+ */
+export function rankPaletteActions<T extends { id: string; label: string }>(
+  actions: readonly T[],
+  rawQuery: string,
+  recentIds: readonly string[],
+): T[] {
+  const recency = new Map(recentIds.map((id, i) => [id, i]));
+  return actions
+    .map((action, index) => ({
+      action,
+      index,
+      score: scoreQueryTokens(action.label, rawQuery),
+      rec: recency.get(action.id) ?? Number.MAX_SAFE_INTEGER,
+    }))
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score || a.rec - b.rec || a.index - b.index)
+    .map((r) => r.action);
+}
