@@ -958,3 +958,17 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
   line-height: var(--w-lh-h4);
 }
 
+/* ═══ r421f (F4) — the owner-institutions KPI band's orphan cell ═══
+   The band carries three honest payload sums (institutions · members ·
+   faculties). The shared auto-fit grid repeats 160px tracks, so at
+   390px it seats two tiles in row one and leaves the third hugging
+   half the row — a visibly empty fourth seat (F7 phone capture,
+   /owner/institutions). The orphan third cell now spans the full row
+   on narrow widths: a 2 + 1 rhythm instead of 2 + 1-half. Five-cell
+   bands and every wider seat keep the canonical auto-fit grid. */
+@media (max-width: 639px) {
+  .r305ao .sg-kpis > :nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+}
+
