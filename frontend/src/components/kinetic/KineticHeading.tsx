@@ -25,7 +25,7 @@ import '../../styles/public/kinetic.css';
 /** Trailing sentence punctuation bound to the last word. */
 const TRAILING_PUNCT = /[.!؟?،؛:…]+$/;
 /** A token made of punctuation only — merges into its predecessor. */
-const PUNCT_ONLY_TOKEN = /^[.!؟?،؛:…»"«'()\[\]{}]+$/;
+const PUNCT_ONLY_TOKEN = /^[.!؟?،؛:…»"«'()[\]{}]+$/;
 
 /**
  * Split a heading into display words with orphan punctuation bound.

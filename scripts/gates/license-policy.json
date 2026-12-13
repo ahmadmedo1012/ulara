@@ -39,6 +39,18 @@
     "SEE LICENSE"
   ],
   "reviewed": {
+    "Standard": {
+      "packages": [
+        "gsap"
+      ],
+      "reason": "GSAP 3.15.1 (r420 stage) — its package.json license prose ('Standard no-charge license: gsap.com/standard-license') tokenizes to the atom 'Standard' in the gate parser. The GreenSock Standard License is free of charge including commercial use (all GSAP tooling free since the Webflow acquisition); bundling the built library into our app is permitted use. Scoped to the gsap package name only."
+    },
+    "SEE": {
+      "packages": [
+        "@gsap/react"
+      ],
+      "reason": "@gsap/react 2.1.2 (r420 stage) — its license prose ('SEE LICENSE AT gsap.com/standard-license') tokenizes to the atom 'SEE'. Same GreenSock Standard License as the gsap entry: free of charge including commercial use, bundling permitted. Scoped to the @gsap/react package name only; the deny-list SEE LICENSE prefix still blocks any other SEE LICENSE text whose first atom matches it."
+    },
     "LGPL-3.0-or-later": {
       "packages": [
         "@img/sharp-libvips-*",
