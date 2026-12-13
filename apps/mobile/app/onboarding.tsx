@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Screen } from "@/components/ui/screen";
 import { Button } from "@/components/ui/pressables";
 import { Hairline } from "@/components/ui/surfaces";
+import { HeroWash } from "@/components/ui/hero-wash";
 import { T, MonoLabel } from "@/components/ui/text";
 import { OnboardingArt } from "@/features/onboarding/OnboardingArt";
 import { onboardingScreens, ONBOARDING_SCREEN_COUNT } from "@/features/onboarding/onboardingContent";
@@ -15,6 +16,7 @@ import { requestAndRegisterPush, type PushPermissionState } from "@/lib/push";
 import Animated, {
   cancelAnimation,
   Easing,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -44,6 +46,15 @@ import { pressFeedback } from "@/motion";
  * arrive directionally (from the reading-end edge, RTL-aware) and the
  * old page leaves on the ds exit — no pager, no teleport (a tap-driven
  * tour is deterministic on every device, emulator and RTL included).
+ *
+ * r422 B — atmosphere: the header carries the Welcome's living
+ * gradient wash (HeroWash reused — the one sanctioned gradient seat,
+ * no second LinearGradient and no Skia re-add without a shader seat
+ * that justifies it), and two hairline rings behind the art plate
+ * parallax against the scroll seat (far ring lags at 0.22×, near at
+ * 0.45×, both dissolving as the copy scrolls up; static under
+ * reduced motion). Decorative by contract — the copy keeps the
+ * semantics.
  *
  * Completion: POST /me/onboarding/complete (idempotent server-side) →
  * the session user is stamped locally → router.replace("/") re-runs
@@ -116,6 +127,31 @@ export default function OnboardingScreen() {
   const pageEntrance = useEntrance(() => slideInFromEnd({ duration: 260 }));
   const pageExit = useEntrance(() => fadeOut({ duration: durations.exit }));
   const breath = useBreath();
+  // r422 B parallax: the middle ScrollView's offset drives the two
+  // decorative rings behind the art plate (see the header note).
+  // Reduced motion parks both rings at travel 0 — the offset still
+  // tracks, the shapes just never move.
+  const reducedMotion = useReduceMotion();
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      scrollY.value = e.contentOffset.y;
+    },
+  });
+  const ringTravel = (factor: number) => (reducedMotion ? 0 : factor);
+  const ringFarStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: scrollY.value * ringTravel(-0.22) }],
+    opacity: reducedMotion ? 1 : 1 - Math.min(0.55, scrollY.value / 600),
+  }));
+  const ringNearStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: scrollY.value * ringTravel(-0.45) }],
+    opacity: reducedMotion ? 1 : 1 - Math.min(0.55, scrollY.value / 600),
+  }));
+  useEffect(() => {
+    // every page's scroll seat starts at its top (the ScrollView is
+    // keyed by page) — park the parallax with it.
+    scrollY.value = 0;
+  }, [page, scrollY]);
   const screens = useMemo(() => onboardingScreens(user?.role ?? "STUDENT"), [user?.role]);
   const screen = screens[page]!;
   const isLast = page === ONBOARDING_SCREEN_COUNT - 1;
@@ -162,6 +198,12 @@ export default function OnboardingScreen() {
 
   return (
     <Screen scroll={false} padded={false}>
+      {/* r422 B gradient header: the living wash behind the top row +
+       * art plate (HeroWash's own seat rides the first 58% — behind
+       * every later sibling, untouchable, decorative). */}
+      <View testID="onboarding-gradient-header" pointerEvents="none">
+        <HeroWash />
+      </View>
       {/* top row: the skip escape (a tour is an offer) + the mono counter */}
       <View style={styles.topRow}>
         {/* one spoken unit: «الخطوة 2 من 4», not the bracket glyphs */}
@@ -221,16 +263,34 @@ export default function OnboardingScreen() {
        * the priming seat keep natural height inside the scroll seat
        * (keyed by page: every screen starts at its top), the footer
        * stays pinned, and at ordinary sizes nothing scrolls. */}
-      <ScrollView
+      <Animated.ScrollView
         key={page}
         testID="onboarding-scroll"
         style={styles.scroller}
         contentContainerStyle={styles.scrollerContent}
         showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
       <Animated.View testID="onboarding-page" accessibilityLiveRegion="polite" entering={pageEntrance} exiting={pageExit} style={[styles.page, wide && styles.pageWide]} key={page}>
         {wide ? null : (
           <View testID="onboarding-art-seat" style={styles.artSeat}>
+            {/* r422 B parallax rings — hairline shapes lagging the scroll
+             * behind the breathing plate (decorative, untouchable). */}
+            <Animated.View
+              testID="onboarding-parallax-ring-far"
+              pointerEvents="none"
+              accessible={false}
+              importantForAccessibility="no-hide-descendants"
+              style={[styles.ring, styles.ringFar, { borderColor: p.border }, ringFarStyle]}
+            />
+            <Animated.View
+              testID="onboarding-parallax-ring-near"
+              pointerEvents="none"
+              accessible={false}
+              importantForAccessibility="no-hide-descendants"
+              style={[styles.ring, styles.ringNear, { borderColor: p.accentSoft }, ringNearStyle]}
+            />
             {/* LIFE ambient #1 — the plate breathes (slow drift, transform-only). */}
             <Animated.View style={[styles.artBreath, breath.style]}>
               <OnboardingArt index={screen.art} maxHeight={artMaxHeight} />
@@ -278,7 +338,7 @@ export default function OnboardingScreen() {
           )}
         </View>
       ) : null}
-      </ScrollView>
+      </Animated.ScrollView>
 
       <Hairline />
       <View style={styles.footer}>
@@ -316,6 +376,12 @@ const styles = StyleSheet.create({
   copySeatWide: { flex: 1, flexShrink: 1, justifyContent: "center" },
   artSeat: { flex: 1.05, flexShrink: 1, justifyContent: "center", minHeight: 72 },
   artBreath: { alignItems: "center", justifyContent: "center", flex: 1 },
+  // r422 B parallax rings (decorative hairlines behind the plate):
+  // positions are physical corners — a shape, not content, has no
+  // reading direction.
+  ring: { position: "absolute", borderRadius: 999, borderWidth: 1 },
+  ringFar: { width: 132, height: 132, top: 4, right: 8 },
+  ringNear: { width: 76, height: 76, bottom: 10, left: 16 },
   copySeat: { flex: 1, flexShrink: 0, gap: 12, justifyContent: "flex-start" },
   pushSeat: { paddingHorizontal: 24, paddingVertical: 12, alignItems: "flex-start" },
   footer: { flexDirection: "row", padding: 20, paddingBottom: 28 },

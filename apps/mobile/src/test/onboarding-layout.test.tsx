@@ -97,6 +97,23 @@ describe("onboarding tour — wide/landscape layout (r383)", () => {
   });
 });
 
+describe("onboarding tour — r422 B gradient header + parallax rings", () => {
+  it("mounts the gradient-header seat and both decorative rings (phone portrait)", async () => {
+    mockUWD.mockReturnValue({ width: 360, height: 800, scale: 3, fontScale: 1 });
+    const { getByTestId } = await renderScreen();
+    expect(getByTestId("onboarding-gradient-header")).toBeTruthy();
+    // (the wash's own seat is pinned by hero-wash.test.tsx — here the
+    // wrapper seat + the rings are the contract.)
+    for (const id of ["onboarding-parallax-ring-far", "onboarding-parallax-ring-near"]) {
+      // decorative (accessible={false}) — the query must include hidden nodes.
+      const ring = getByTestId(id, { includeHiddenElements: true });
+      expect(ring).toBeTruthy();
+      expect(ring.props.accessible).toBe(false);
+      expect(ring.props.pointerEvents).toBe("none");
+    }
+  });
+});
+
 describe("OnboardingArt adapter — maxHeight keeps aspect", () => {
   it("caps wrapper width to maxHeight × aspect; no cap when omitted", async () => {
     jest.requireActual("react-native");
