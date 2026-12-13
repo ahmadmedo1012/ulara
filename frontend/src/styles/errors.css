@@ -208,3 +208,27 @@
   margin: 0;
   text-wrap: balance;
 }
+/* ═══ r422-a6 · error-sheets polish (403/500/maintenance screenshots
+   1440+390 light/dark) — unlayered seat rules (the .nf-title
+   precedent above: layered loses to unlayered graphics-system):
+   · the 403 way-back row (three lg buttons) wrapped 2+1 with the
+     login pill orphaned alone at desktop — the scene column caps
+     at 460px (patterns .nf-scene), too narrow for one row. Above
+     phone widths the scene widens to 600px and the row holds one
+     line; the 42ch sub cap and centered plate are untouched, and
+     ≤639px keeps the wrapped/stacked rhythm exactly as measured.
+   · the server-waking arch hugs its art at the foot (the tall
+     120:152 seat left a void of pink under the mint horizon bar).
+   · in dark the shared arch plate (lavender-ink 22%) rendered a
+     heavy brown slab on the charcoal ground; softened on THIS
+     register only (404's plate seat is untouched). */
+@media (min-width: 640px) {
+  .nf-shell.nf-sheet .nf-scene { max-inline-size: 600px; }
+  .nf-shell.nf-sheet .nf-actions { flex-wrap: nowrap; }
+}
+.nf-illustration[data-ill='server-waking']::before {
+  inset-block-end: calc(var(--sp-2) * -1);
+}
+[data-theme='dark'] .nf-shell.nf-sheet .gfx-arch-plate::before {
+  background: linear-gradient(180deg, color-mix(in oklch, var(--c-lavender-ink) 12%, transparent), color-mix(in oklch, var(--c-peach-ink) 6%, transparent));
+}

@@ -6,7 +6,7 @@
  * no database):
  *
  *   1. CAPTURES — the M1 evidence matrix is re-photographed by the
- *      belt itself so it can never rot silently: 4 routes × {375,
+ *      belt itself so it can never rot silently: 7 routes × {375,
  *      1440} × {light, dark} → 16 fullPage frames written to
  *      tests/quality/visual/evidence/ (the same filenames the M1
  *      capture wave committed).
@@ -48,6 +48,11 @@ const ROUTES: Array<{ path: string; name: string; role: Role; landmark: string }
      heading is the honest "the dashboard actually rendered" signal. */
   { path: '/student/dashboard', name: 'student-dashboard', role: 'STUDENT', landmark: 'h1.pf-page-title' },
   { path: '/404', name: 'not-found', role: 'guest', landmark: 'main h1' },
+  /* r422-a6 — the routed error register joins the matrix (guest
+     seats; landmark = the sheet's own h1, same signal as /404). */
+  { path: '/403', name: 'error-403', role: 'guest', landmark: 'main h1' },
+  { path: '/500', name: 'error-500', role: 'guest', landmark: 'main h1' },
+  { path: '/maintenance', name: 'maintenance', role: 'guest', landmark: 'main h1' },
 ];
 
 const CAPTURE_VIEWPORTS = [
