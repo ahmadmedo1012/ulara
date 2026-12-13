@@ -411,18 +411,6 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   isolation: isolate;
   min-block-size: calc(100svh - 76px);
 }
-/* the stage carries the hero's layout in every state (flow and pin) */
-.w369-hero-stop {
-  display: grid;
-  grid-template-columns: 1.18fr 0.82fr;
-  align-items: start;
-  gap: clamp(var(--sp-6), 4vw, var(--sp-11));
-  inline-size: min(100% - (var(--w369-gutter) * 2), var(--w369-max));
-  margin-inline: auto;
-  /* r369 §3 — the measured hero rhythm: 84px from the bar at 1440, a
-   * viewport-tall band (908px of 900), copy starts at the top edge. */
-  padding-block: clamp(var(--sp-9), 6vw, var(--sp-12)) clamp(var(--sp-9), 5vw, var(--sp-11));
-}
 
 /* the reference's hero ground: a full-bleed peach-to-lavender wash that
  * ends in the cream of the next band (token colors, so dark stays dark) */
@@ -750,10 +738,6 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 }
 
 @media (max-width: 900px) {
-  .w369-hero-stop {
-    grid-template-columns: 1fr;
-    padding-block: var(--sp-9) var(--sp-10);
-  }
   .w369-hero-copy { min-inline-size: 0; }
   .w369-phone { rotate: -2.5deg; }
   /* r374 S4 — the scroll cue was absolutely pinned to the hero's bottom
@@ -4127,10 +4111,6 @@ html:not([data-theme='dark']) .w369-footer {
   .w369-hero {
     min-block-size: 0;
   }
-  .w369-hero-stop {
-    gap: var(--sp-5);
-    padding-block: var(--sp-6) var(--sp-8);
-  }
   .w369-hero-copy .w369-h1 { margin-block-end: var(--sp-3); }
   .w369-hero-copy .w369-lead {
     font-size: var(--fs-sm);
@@ -4308,11 +4288,6 @@ html:not([data-theme='dark']) .w369-footer {
   .w369-hero {
     display: block;
     min-block-size: var(--stop-runway-arrive);
-  }
-  .w369-hero-stop {
-    position: sticky;
-    inset-block-start: 0;
-    min-block-size: calc(100svh - 76px);
   }
 }
 
