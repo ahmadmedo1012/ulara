@@ -12,6 +12,14 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { pointerLife, revealOnce, springTo, type SpringName } from '../../../lib/life/life';
 import { useLifeGate } from './life/hooks';
+/* r420 A7 (lazy-chunk audit) — the exhibit's seats (.w2-motion-*
+   stage/row/spec/pill/blob) live in landing/life.css, which loads
+   via the lazy landing chunk (and, since A6, via AppFlowDemo —
+   neither mounts on a DIRECT /__brand load). Bare, the spec rows
+   glued into their labels and the stage art collapsed to 0×0
+   (measured). The sheet rides the component; Vite dedupes it
+   where the landing already carries it. */
+import '../../../styles/landing/life.css';
 
 const SPRINGS: ReadonlyArray<{ id: SpringName; label: string; note: string }> = [
   { id: 'gentle', label: 'ناعم', note: 'gentle · 570ms · بلا تجاوز — الدخول والاستقرار' },

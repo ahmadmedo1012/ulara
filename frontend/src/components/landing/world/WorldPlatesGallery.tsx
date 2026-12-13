@@ -11,6 +11,13 @@ import { Illustration } from '../../illustrations/Illustration';
 import { MK_ILLUSTRATION_NAMES } from '../../illustrations/names';
 import { ArtArc, ArtBlob, ArtDots, ArtRibbon, ArtStack, HeroArt, PillarArt, SealArt, SeamArt } from './worldArt';
 import { useLifeGate, usePointerVars } from './life/hooks';
+/* r420 A7 (lazy-chunk audit) — the living-plate seats (.w2-lp-*
+   grid/divider/dotfield/arc) live in landing/life.css, which a
+   DIRECT /__plates load never fetches (landing chunk only, plus
+   AppFlowDemo's ride on /app). The gallery frame itself rides
+   plates.css (PlatesPage's import); the living plates now ride
+   the component, deduped by Vite where landing carries them. */
+import '../../../styles/landing/life.css';
 
 const SWATCHES = [
   ['--w-paper', 'ورق'], ['--w-paper-2', 'ورق 2'], ['--w-paper-3', 'ورق 3'],

@@ -16,6 +16,28 @@
    world root, so app pages keep their own ladder untouched. */
 html:has(.w2-root) { font-size: 16px; }
 
+/* r420 A7 (lazy-chunk audit) — the w2 alias rung at :root. The
+   tactile controls below (.w2-btn--primary and kin) are GLOBAL
+   rules, but their colors ride --w2-ink/--w2-body…, which until
+   now existed only inside .w2-root. w2 components that mount
+   OUTSIDE the landing root — MotionShowcase on /__brand,
+   WorldPlatesGallery on /__plates — therefore lost the primary
+   fill entirely on direct load: cream text on transparent,
+   an invisible button (measured: bg rgba(0,0,0,0) vs the landing
+   control's ink fill). The aliases mirror the .w2-root block
+   verbatim (same --w-* sources), so the landing reads identical
+   and off-root exhibits seat their controls. */
+:root {
+  --w2-ground: var(--w-paper);
+  --w2-ground-2: var(--w-paper-2);
+  --w2-ground-3: var(--w-paper-3);
+  --w2-ink: var(--w-ink);
+  --w2-ink-2: var(--w-ink-2);
+  --w2-ink-3: var(--w-ink-3);
+  --w2-display: 'Reem Kufi', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --w2-body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
 .w2-root {
   /* the world ground ladder, local to the public site */
   --w2-ground: var(--w-paper);
