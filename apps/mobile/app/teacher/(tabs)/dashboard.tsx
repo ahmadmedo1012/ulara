@@ -209,7 +209,12 @@ export default function TeacherDashboard() {
               size={84}
               thickness={8}
               progress={kpi?.attendancePct != null ? Math.min(1, Math.max(0, kpi.attendancePct / 100)) : 0}
+              /* r424-b: the living arc parity — the student's rings ride a
+                 two-stop gradient (r420); the teacher's attendance ring was
+                 the last flat seat. Deep→light amber keeps the screen's
+                 ONE accent (above) while the stroke gains the same life. */
               color={p.accentStrong}
+              gradientTo={p.accent}
               trackColor={p.border}
               accessibilityLabel={
                 kpi?.attendancePct != null

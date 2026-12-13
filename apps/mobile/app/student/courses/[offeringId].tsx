@@ -13,6 +13,7 @@ import { useMemo, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
+import Animated from "react-native-reanimated";
 import Archive from "lucide-react-native/icons/archive";
 import FileText from "lucide-react-native/icons/file-text";
 import Flag from "lucide-react-native/icons/flag";
@@ -434,7 +435,12 @@ export default function CourseDetailScreen() {
       <View style={{ paddingHorizontal: sp[20], gap: sp[12] }}>
         <Card style={{ gap: sp[10] }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
-            <CourseWell emoji={course?.iconEmoji} color={course?.themeColor} size={44} />
+            {/* r424-b shared element: this well is the list card's well
+                (courses.tsx seat, same tag) — Reanimated's own shared
+                transition carries it list→detail, no new dependency. */}
+            <Animated.View sharedTransitionTag={`course-well-${offeringId}`}>
+              <CourseWell emoji={course?.iconEmoji} color={course?.themeColor} size={44} />
+            </Animated.View>
             <View style={{ flex: 1, gap: 2 }}>
               {/* 2 lines, not 1 — long course titles survive a 200% font. */}
               <T variant="bodyLg" weight="bold" numberOfLines={2}>

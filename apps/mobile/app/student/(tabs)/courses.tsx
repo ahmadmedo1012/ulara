@@ -12,6 +12,8 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useMemo, useState } from "react";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
+import Animated from "react-native-reanimated";
+import { enter } from "@/brand/life";
 import Check from "lucide-react-native/icons/check";
 import LayoutGrid from "lucide-react-native/icons/layout-grid";
 import List from "lucide-react-native/icons/list";
@@ -69,7 +71,12 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
     .map((s) => `${dayName(s.dayOfWeek)} ${s.startTime}`)
     .join(" · ");
   return (
-    <View>
+    /* r424-b — Reanimated's own list entrance: the first window of rows
+       rises with the LIFE stagger (enter(i, n) from brand/life, capped
+       at 8 so virtualized recycling below the fold never replays it);
+       the course well carries the sharedTransitionTag the detail hero
+       answers with ([offeringId].tsx) — list→detail, no new dependency. */
+    <Animated.View entering={index < 8 ? enter(index, 8) : undefined}>
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`مقرّر ${c.name} — التقدّم ${pct(item.progressPct)}`}
@@ -83,7 +90,9 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: sp[10] }}>
-          <CourseWell emoji={c.iconEmoji} color={c.themeColor} />
+          <Animated.View sharedTransitionTag={`course-well-${item.offering.id}`}>
+            <CourseWell emoji={c.iconEmoji} color={c.themeColor} />
+          </Animated.View>
           <View style={{ flex: 1, gap: 2 }}>
             {/* 2 lines, not 1 — long course titles survive a 200% font. */}
             <T variant="bodyLg" weight="bold" numberOfLines={2}>
@@ -128,7 +137,7 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
           </T>
         </View>
       </PressableScale>
-    </View>
+    </Animated.View>
   );
 });
 
@@ -153,7 +162,9 @@ const CourseGridCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: sp[8] }}>
-          <CourseWell emoji={c.iconEmoji} color={c.themeColor} size={36} />
+          <Animated.View sharedTransitionTag={`course-well-${item.offering.id}`}>
+            <CourseWell emoji={c.iconEmoji} color={c.themeColor} size={36} />
+          </Animated.View>
           <View style={{ flex: 1 }} />
           <RingProgress
             size={40}
