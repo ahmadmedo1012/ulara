@@ -22,9 +22,16 @@ appId: ly.ulara.app
 # on the institution picker. WAIT for either screen first (the old optional
 # tap fired before the picker had rendered), then pick the workspace row if
 # the picker is the one showing.
+# r420-B2 forensics (capture run 49051555309, pixel_5 360x640 @font2.0
+# step-005 screenshot): the dashboard renders correctly at 200% text
+# (greeting + next-lecture card + tab bar all paint), but the
+# «أرقامك هذا الفصل» SectionBar sits BELOW the fold — a visibility
+# assert on it can never pass at f2.0. Anchor the wait on the tab
+# bar's always-rendered «الرئيسية» label instead, and scroll the
+# heading into view for the capture below.
 - extendedWaitUntil:
     visible:
-      text: "أرقامك هذا الفصل|اختيار المؤسّسة"   # the text property is the regex channel
+      text: "الرئيسية|اختيار المؤسّسة"   # the text property is the regex channel
     timeout: 60000
 - runFlow:
     when:
@@ -38,8 +45,11 @@ appId: ly.ulara.app
           timeout: 15000
       - tapOn:
           text: "مساحة عمل أُلارا التجريبية"
-- extendedWaitUntil:
-    visible:
-      text: "أرقامك هذا الفصل"      # the student dashboard's always-rendered SectionBar
-    timeout: 60000
+# the student dashboard's always-rendered SectionBar — below the
+# fold at font 2.0, so scroll it into view (no-op when already shown)
+- scrollUntilVisible:
+    element:
+      text: "أرقامك هذا الفصل"
+    direction: DOWN
+    timeout: 30000
 - takeScreenshot: "HOME-${SHOT}"

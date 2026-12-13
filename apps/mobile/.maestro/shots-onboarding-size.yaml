@@ -32,6 +32,18 @@ appId: ly.ulara.app
     visible:
       text: "تسجيل الدخول"
     timeout: 20000
+# r420-B2 forensics (capture run 49051555309, pixel_5 320x568 @font2.0
+# step-008 screenshot): at 200% text on the small viewport the form
+# fields sit BELOW the visible scroll window (the sticky action bar
+# owns the bottom third) — a bare tapOn login-email never sees the
+# field (the step-008 hierarchy carries no login-email node). Scroll
+# the field into view first; the f1.0 sizes pass through untouched
+# (already visible = no scroll).
+- scrollUntilVisible:
+    element:
+      id: "login-email"
+    direction: DOWN
+    timeout: 15000
 - tapOn:
     id: "login-email"
 - inputText: "${EMAIL}"
