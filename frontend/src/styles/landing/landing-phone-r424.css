@@ -1,0 +1,104 @@
+/* ════════════════════════════════════════════════════════════════════
+   r424-a · A4 — phone landing (≤768px ONLY), owned by sub-agent A.
+   Loaded by WorldLanding after landing.css; every rule is scoped
+   to the landing root (.w2-root) and the ≤768px band, so the
+   desktop landing (LEAD L1) is structurally untouched.
+
+   Measured before this sheet (390×844, 2026-12-13): the hero
+   product window spanned y647–992 — its foot was 148px below the
+   first viewport. The band below buys that back without hiding
+   anything: tighter poster type, shorter lede/action stack,
+   denser window internals. Native scroll stays native; snap is
+   PROXIMITY only (a tall section never traps the thumb).
+   ════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  /* ── the poster compresses to fit its window in viewport one ──
+     Round-2 measure (390×844): window foot sat at y1004, 164px
+     below the fold. Biggest leaks were the stack of two 66px
+     buttons and a 32px lede margin — both fixed below. */
+  .w2-root .r420-inner {
+    padding-block-start: 0;
+    padding-block-end: var(--w-s4);
+    gap: var(--w-s3);
+  }
+  .w2-root .w2-hero-title {
+    font-size: 42px;
+    line-height: 1.05;
+  }
+  .w2-root .w2-lede {
+    font-size: 15px;
+    line-height: 1.5;
+    margin-block-start: var(--w-s2);
+    margin-block-end: 0;
+  }
+  /* thumb-reach row: two 52px targets side by side, not a stack */
+  .w2-root .w2-hero-actions {
+    flex-direction: row;
+    margin-block-start: var(--w-s3);
+    gap: var(--w-s2);
+  }
+  .w2-root .w2-hero-actions .w2-btn {
+    flex: 1 1 0;
+    min-block-size: 48px;
+    padding-block: 8px;
+    padding-inline: var(--w-s3);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  /* ── the product window, denser: same slices, less air ── */
+  .w2-root .r4-stage-wrap {
+    margin-block-start: 0;
+  }
+  .w2-root .r4-window {
+    border-radius: var(--w-r-md);
+  }
+  .w2-root .r4-win-bar {
+    padding-block: 6px;
+    padding-inline: var(--w-s4);
+    margin-block-end: var(--w-s1);
+  }
+  .w2-root .r4-win-body {
+    padding: 10px;
+    gap: 6px;
+  }
+  .w2-root .r4-win-course {
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  .w2-root .r4-win-sub {
+    line-height: 1.5;
+  }
+  .w2-root .r4-chip {
+    padding-block: 6px;
+    padding-inline: var(--w-s3);
+  }
+
+  /* ── thumb-reach CTA: full-width 52px + safe-area seat ── */
+  .w2-root .w2-sticky-cta {
+    min-block-size: 52px;
+    inset-inline: var(--w-s4);
+    inset-block-end: calc(var(--w-s4) + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--w-r-pill);
+  }
+}
+
+/* ── one idea per screen: proximity snap between landing bands ──
+   ≤768px ONLY (desktop keeps native free scroll). :has scopes
+   the snap to the landing document — the sheet stays loaded
+   across SPA hops, the app shell never snaps. */
+@media (max-width: 768px) {
+  :root:has(.w2-root) {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 76px;
+  }
+  .w2-root .w2-page > section {
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  :root:has(.w2-root) {
+    scroll-snap-type: none;
+  }
+}

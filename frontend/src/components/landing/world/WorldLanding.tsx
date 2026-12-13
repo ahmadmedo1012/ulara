@@ -17,6 +17,9 @@ import { Suspense, lazy, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../lib/routes';
 import '../../../styles/landing.css';
+/* r424-a · A4 — phone landing band (≤768px): snap panels, hero
+   fits its window in viewport one. Scoped to .w2-root inside. */
+import '../../../styles/landing/landing-phone-r424.css';
 import WorldPublicHeader from './WorldPublicHeader';
 import Hero from './sections/Hero';
 import ProductWindows from './sections/ProductWindows';
