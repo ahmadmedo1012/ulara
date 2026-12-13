@@ -454,7 +454,16 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
      and the page segment takes the caption rung where it is the
      phone band's only title read. ~52px freed + 13px face: the
      longest name fits whole (pinned in r420-shell admin capture). */
-  .topbar-fsm-trigger { display: none; }
+  /* r422-a2 (measured 390 admin): the stand-down above never landed —
+     this single-class rule loses the cascade to the equally-specific
+     `display:inline-flex` seats (.topbar-fsm-trigger in
+     fullscreen-menu.css, .btn in components.css), so the trigger kept
+     its 44px + gap (actions = 200px, crumb seat 90px < the 104px the
+     longest page name needs at the caption rung) while its word was
+     already folded away — an invisible seat squeezing the only title
+     read. The shell-scoped selector (0-3-0) wins at any bundle order:
+     the seat frees 52px and «لوحة إدارة المؤسسة» fits whole. */
+  .has-shell .topbar .topbar-fsm-trigger { display: none; }
 }
 
 /* the topbar's own quick toggles (theme · density) — 44px seats */
@@ -501,6 +510,13 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
     color: var(--w-paper);
   }
   .has-shell .topbar .topbar-search-toggle {
+    color: var(--w-paper);
+  }
+  /* r422-a2 (measured 800 light): the fsm trigger missed this paper
+     list — its .btn ink (rgb(30,26,60) ≡ the band) left a visible-
+     seat/invisible-glyph button in the 641–920 band (word already
+     folded). Same paper seat as its siblings. */
+  .has-shell .topbar .topbar-fsm-trigger {
     color: var(--w-paper);
   }
   .has-shell .topbar .topbar-title {
