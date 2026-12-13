@@ -288,6 +288,21 @@ appId: ly.ulara.app
 # Drive the travel with explicit low-anchor swipes instead (start
 # below the card, fast fling up), then let scrollUntilVisible finish
 # the last stretch to the button.
+# r420-B2 forensics (Mobile run 49056934904, QUALITY leg): four swipes
+# strand the page at the [04] الدعم section with «تسجيل الخروج» one
+# swipe below the fold — QUALITY renders the longest settings page
+# (sections through [06]), and scrollUntilVisible's short slow swipes
+# (speed 40) burn the 60s budget without covering the remainder.
+# Two more fast low-anchor swipes (six total) restore the margin;
+# overshoot is harmless (the button sits at the page end).
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 12%"
+    duration: 300
 - swipe:
     start: "50%, 88%"
     end: "50%, 12%"
