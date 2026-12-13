@@ -208,11 +208,10 @@ html:has(.w2-root) { font-size: 16px; }
   font-weight: 600;
   white-space: nowrap;
 }
-.w2-chip--ok { background: var(--w-ok-soft); color: var(--w-ok); }
-/* r422 axe: the exam timer caption at caption size needs 4.5:1 —
-   --w-ok on --w-ok-soft measures 3.5:1 in light; deepen toward ink
-   (dark pole re-derives light-on-dark, still AA — gate-verified). */
-.w2-chip--ok.w2-timer { color: color-mix(in srgb, var(--w-ok) 78%, var(--w-ink)); }
+/* r422 axe: chip text rides the AA twin --w-ok-text (the contract's
+   signal-tier pattern, cf. --w-danger-text): raw --w-ok on
+   --w-ok-soft measures 3.5:1 at caption size in light. */
+.w2-chip--ok { background: var(--w-ok-soft); color: var(--w-ok-text); }
 .w2-chip--amber { background: var(--w-amber-soft); color: var(--w-amber-text); }
 :root[data-theme='dark'] .w2-chip--amber { color: var(--w-amber); }
 
