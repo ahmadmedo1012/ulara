@@ -99,7 +99,13 @@ jobs:
   # ── the release APK, built once (throwaway keystore, 10.0.2.2 base) ──
   build-apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # r420-B2: 45 → 75 — run 49046803440 built AND uploaded the APK,
+    # then died in the post-step Gradle-cache save at the 45m ceiling
+    # ("exceeded the maximum execution time" during Post cache; the
+    # device legs never started). A cold-cache release build plus
+    # cache save legitimately runs past 45; the ceiling must cover
+    # the post steps, not just the build step.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
