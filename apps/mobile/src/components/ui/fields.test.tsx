@@ -29,7 +29,9 @@ function inputProps(tree: Awaited<ReturnType<typeof render>>, testID: string) {
 describe("Field — the R334 B5 upgrade (additive)", () => {
   it("renders the Arabic label and the required marker", async () => {
     const tree = await render(<Field label="البريد الإلكتروني" required testID="f" />);
-    expect(tree.getByText("البريد الإلكتروني *")).toBeTruthy();
+    // NBSP-bound marker (r420 B3): the * rides the label's last word as
+    // one inline unit at 200% text instead of wrapping onto its own line
+    expect(tree.getByText("البريد الإلكتروني\u00A0*")).toBeTruthy();
   });
 
   it("shows the inline error and announces it (label + alert role)", async () => {

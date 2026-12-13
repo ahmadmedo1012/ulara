@@ -296,7 +296,10 @@ export function Field({
     <View style={[{ gap: sp[6] }, containerStyle]}>
       <T variant="sm" weight="medium" color={error ? "danger" : "secondary"}>
         {label}
-        {required ? " *" : ""}
+        {/* r420 B3 (lead emulator @200%): a plain space let the required
+         * marker wrap onto its own line away from the label at 200% text;
+         * NBSP binds it to the label's last word as one inline unit. */}
+        {required ? "\u00A0*" : ""}
       </T>
       <View>
         <Animated.View style={nudgeStyle}>

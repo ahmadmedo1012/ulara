@@ -80,6 +80,21 @@ describe("onboarding tour — wide/landscape layout (r383)", () => {
     expect(flat(getByTestId("onboarding-page")).flexDirection).toBeUndefined();
     expect(artProps.at(-1)?.maxHeight).toBe(400);
   });
+
+  // r420 B3 (capture 49065706951 @320x568 f2.0): the middle (page + priming
+  // seat) rides ONE scroll seat and the copy refuses to shrink below its
+  // natural height — the contract that keeps title/body in the tree at
+  // 200% text instead of collapsing under the footer. The art cap divides
+  // by fontScale² (copy height grows quadratically).
+  it("320dp @200% text: scroll seat wraps the page, copy never shrinks, art yields", async () => {
+    mockUWD.mockReturnValue({ width: 320, height: 568, scale: 1, fontScale: 2 });
+    const { getByTestId } = await renderScreen();
+    expect(getByTestId("onboarding-scroll")).toBeTruthy();
+    expect(flat(getByTestId("onboarding-copy-seat")).flexShrink).toBe(0);
+    expect(flat(getByTestId("onboarding-art-seat")).flexShrink).toBe(1);
+    expect(flat(getByTestId("onboarding-art-seat")).minHeight).toBe(72);
+    expect(artProps.at(-1)?.maxHeight).toBe(71);
+  });
 });
 
 describe("OnboardingArt adapter — maxHeight keeps aspect", () => {

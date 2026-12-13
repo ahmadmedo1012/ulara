@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Screen } from "@/components/ui/screen";
@@ -91,7 +91,13 @@ export default function OnboardingScreen() {
   // does not bind there, so phone output is unchanged.
   const { width: winW, height: winH, fontScale } = useWindowDimensions();
   const wide = winW > winH || winW >= 900;
-  const artMaxHeight = Math.round(winH * 0.5);
+  // r420 B3 forensics (capture 49065706951, pixel_5 320x568 @200% text):
+  // copy height grows ~quadratically with fontScale (glyphs double AND
+  // lines double), so the art cap divides by fontScale² — at 100% the cap
+  // is unchanged (half the viewport), at 200% the decorative plate gives
+  // way to the words. The scroll seat below is the correctness floor;
+  // this keeps the plate from eating the first screenful.
+  const artMaxHeight = Math.round((winH * 0.5) / Math.max(1, fontScale) ** 2);
   const [page, setPage] = useState(0);
   const [pushState, setPushState] = useState<PushPermissionState | null>(null);
   const [enabling, setEnabling] = useState(false);
@@ -206,6 +212,22 @@ export default function OnboardingScreen() {
        * Arabic glyphs to the start edge on every platform, where
        * Android resolves hard left/right against locale gravity
        * (capture 46695133046: title flipped left, kicker right). */}
+      {/* r420 B3 (capture 49065706951): the middle rides a ScrollView —
+       * the tour is scroll={false} with flex art/copy seats, so at
+       * 320dp + 200% text the seats compressed past intrinsic height:
+       * the copy seat collapsed to 18dp and the title/body left the
+       * accessibility tree entirely (step-020 hierarchy), with the
+       * glyphs drawing under the push/footer CTAs. Now the copy and
+       * the priming seat keep natural height inside the scroll seat
+       * (keyed by page: every screen starts at its top), the footer
+       * stays pinned, and at ordinary sizes nothing scrolls. */}
+      <ScrollView
+        key={page}
+        testID="onboarding-scroll"
+        style={styles.scroller}
+        contentContainerStyle={styles.scrollerContent}
+        showsVerticalScrollIndicator={false}
+      >
       <Animated.View testID="onboarding-page" accessibilityLiveRegion="polite" entering={pageEntrance} exiting={pageExit} style={[styles.page, wide && styles.pageWide]} key={page}>
         {wide ? null : (
           <View testID="onboarding-art-seat" style={styles.artSeat}>
@@ -256,6 +278,7 @@ export default function OnboardingScreen() {
           )}
         </View>
       ) : null}
+      </ScrollView>
 
       <Hairline />
       <View style={styles.footer}>
@@ -287,11 +310,13 @@ const styles = StyleSheet.create({
   page: { flex: 1, paddingHorizontal: 24, paddingTop: 16 },
   pageWide: { flexDirection: "row", alignItems: "center", gap: 32 },
   copyLine: { textAlign: "auto", alignSelf: "stretch" },
+  scroller: { flex: 1 },
+  scrollerContent: { flexGrow: 1 },
   seatWide: { flex: 1, minHeight: 0 },
-  copySeatWide: { flex: 1, justifyContent: "center" },
-  artSeat: { flex: 1.05, justifyContent: "center", minHeight: 120 },
+  copySeatWide: { flex: 1, flexShrink: 1, justifyContent: "center" },
+  artSeat: { flex: 1.05, flexShrink: 1, justifyContent: "center", minHeight: 72 },
   artBreath: { alignItems: "center", justifyContent: "center", flex: 1 },
-  copySeat: { flex: 1, gap: 12, justifyContent: "flex-start" },
+  copySeat: { flex: 1, flexShrink: 0, gap: 12, justifyContent: "flex-start" },
   pushSeat: { paddingHorizontal: 24, paddingVertical: 12, alignItems: "flex-start" },
   footer: { flexDirection: "row", padding: 20, paddingBottom: 28 },
   cta: { flex: 1 },
