@@ -24,6 +24,9 @@ import { initWorldReveal } from '../../world/reveal';
 import '../../../../styles/landing/r369.css';
 import '../../../../styles/landing/r369-pages.css';
 import '../../../../styles/landing/world-pages.css';
+/* r424-a · A5 — public chrome: topbar lift on scroll, .lg document
+   scrollbar restored under Lenis. Scoped selectors inside. */
+import '../../../../styles/public/public-chrome-r424.css';
 import { useMobileMenu } from '../useMobileMenu';
 
 

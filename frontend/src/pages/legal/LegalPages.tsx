@@ -25,6 +25,8 @@ import {
 } from './LegalSheet';
 import { Callout } from '../public-kit/kit';
 import { LegalAlsoSee } from './LegalSheet';
+/* r424-a · A5 — document scrollbar under Lenis (scoped :has(.lg)). */
+import '../../styles/public/public-chrome-r424.css';
 
 /** The suite's build stamp — LEGAL-TODO row 9's interim rule: the build
  * stamps the REAL date the pages land; a pre-launch review pass

@@ -1,0 +1,60 @@
+/* ════════════════════════════════════════════════════════════════════
+   r424-a · A5 — public chrome details, owned by sub-agent A.
+   Loaded by PublicShell (about/help/contact/app/colleges…) and
+   LegalPages (legal/*). The landing never imports this sheet.
+
+   Audit (2026-12-13, measured at 1440 + 390):
+   · landing topbar shadow-on-scroll ✓ (WorldPublicHeader data-scrolled)
+   · public topbar (.w369-nav) carried its shadow at scroll 0 —
+     below: the shadow now arrives WITH the scroll (scroll-timeline,
+     guarded by @supports; engines without it keep today's bar).
+   · focus-visible rings ✓ everywhere (one box-shadow recipe,
+     --w-ring; verified via real Tab presses on / and /about).
+   · skip link ✓ on every public route (PublicShell / legal shell).
+   · ::selection ✓ amber-soft/ink, both themes via tokens.
+   · scrollbar ✗ — the one gap: Lenis hides the window scrollbar
+     everywhere (base.css html[data-lenis-on]), including the long
+     .lg documents. Polish's thin styled scrollbar never shows.
+     Restored below for .lg document pages ONLY (higher specificity
+     inside the same @layer base wins over base.css's hide rule);
+     the landing keeps its hidden bar + progress hairline.
+   ════════════════════════════════════════════════════════════════════ */
+
+@layer base {
+  html[data-lenis-on]:has(.lg) {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--scrollbar-thumb, rgb(30 26 60 / 0.35)) transparent;
+  }
+  html[data-lenis-on]:has(.lg)::-webkit-scrollbar {
+    display: block !important;
+    inline-size: 10px;
+    block-size: 10px;
+  }
+  html[data-lenis-on]:has(.lg)::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  html[data-lenis-on]:has(.lg)::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb, rgb(30 26 60 / 0.35));
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+}
+
+/* ── public topbar lifts on scroll ─────────────────────────────────── */
+@keyframes p369-nav-lift {
+  from { box-shadow: 0 0 0 rgb(30 26 60 / 0); }
+  to { box-shadow: var(--w-shadow-1); }
+}
+@supports (animation-timeline: scroll()) {
+  .w369 .w369-nav {
+    animation: p369-nav-lift linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 96px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w369 .w369-nav {
+    animation: none;
+  }
+}
