@@ -1794,6 +1794,10 @@ a.pf-row-link {
     gap: var(--sp-2);
   }
   .fp-dev-inbox-head span[dir='ltr'] {
+    /* r420a9 — the Latin run stays whole: measured splitting across
+       lines («(test» / «mode)») at 390 inside the flex head. */
+    white-space: nowrap;
+    flex: none;
     color: var(--text-muted);
     font-weight: var(--fw-semibold);
     text-transform: uppercase;
@@ -1806,7 +1810,11 @@ a.pf-row-link {
   }
   .fp-dev-inbox-link-row {
     display: flex;
-    align-items: stretch;
+    /* r420a9 — flex-start (was stretch): the long reset URL wraps to
+       ~150px tall at 390 and stretch dragged the نسخ button to that
+       full height — a giant pill. The button keeps its own 44px
+       touch floor; the link keeps its wrapped height. */
+    align-items: flex-start;
     gap: var(--sp-2);
   }
   .fp-dev-inbox-link {
