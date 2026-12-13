@@ -72,6 +72,21 @@
     line-height: var(--lh-base);
     max-inline-size: var(--type-body-max-measure);
   }
+
+  /* ── 3 · the board entrance (r421f) ───────────────────────────────
+     Tab panels unmount on switch, so the incoming board mounts fresh:
+     one quiet rise on the LIFE gentle spring (transform + opacity
+     only, the life-rise-in contract student.css §LIFE owns) instead
+     of a silent swap. The panel IS the mount — no observer, no arm
+     class. Reduced motion gets the instant static board: the
+     contract tokens collapse durations to 1ms with linear(0,1),
+     and the explicit belt below kills the animation outright. */
+  .r321c-page .cp-sec {
+    animation: life-rise-in var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .r321c-page .cp-sec { animation: none; }
+  }
 }
 
 /* ═══ UNLAYERED TAIL — the masthead re-seat (cascade reasoning) ═══════
@@ -108,10 +123,13 @@
 
 /* Reduced-motion belt: this sheet's material is static texture (two
    spacing/type rungs — nothing animates, nothing to collapse). Kept as
-   the explicit contract, mirroring the family sheets. */
+   the explicit contract, mirroring the family sheets. The §3 board
+   entrance carries its own reduce belt above. */
 @media (prefers-reduced-motion: reduce) {
   .r321c-page .cp-sec .r319s-empty,
-  .r321c-page .cp-sec-note {
+  .r321c-page .cp-sec-note,
+  .r321c-page .cp-sec {
     transition: none;
+    animation: none;
   }
 }
