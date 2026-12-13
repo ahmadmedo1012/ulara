@@ -285,7 +285,11 @@
     .p369-t1 {
       max-inline-size: none;
       padding: 0;
-      break-after: page;
+      /* r420a8: the former break-after:page trailed a BLANK sheet
+         (measured: 5th PDF page empty — the sheet is the last
+         in-flow block once the footer stands down). Dropped; the
+         colophon stamp closes the document on its final page. */
+      break-after: auto;
     }
 
     .lg-cell,
@@ -349,5 +353,43 @@
     .lg-cell,
     .lg-colophon {
       break-inside: avoid;
+    }
+
+    /* r420a8 (print-render sweep, measured): the sheet's full-bleed
+       screen grounds (::before sky band / ::after ruled paper) and
+       any kit reveal still in its pre-intersection seat must not
+       fragment or fade the printed column — a cell whose reveal
+       ancestor keeps its rise transform splits at the page foot and
+       its tail lines never reach the next sheet (PDF proof: privacy
+       §02 clipped mid-sentence, remainder lost). Flatten both; the
+       black-ink contract above already owns the grounds. */
+    .lg.p369-t1::before,
+    .lg.p369-t1::after {
+      display: none;
+    }
+
+    .lg [data-w2-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    /* r420a8 (measured, same PDF proof): the screen cells are
+       display:grid (patterns.css hairline cell) — grid containers
+       do not fragment across printed pages in Chrome, so a cell
+       straddling a page foot clipped its bottom border and tail
+       lines instead of honouring break-inside:avoid above. Print
+       seats them as blocks and replays the grid gaps as margins
+       (cell gap sp-3, list gap sp-2 — the screen rhythms). */
+    .lg-cell,
+    .lg-list {
+      display: block;
+    }
+
+    .lg-cell > * + * {
+      margin-block-start: var(--sp-3);
+    }
+
+    .lg-list > * + * {
+      margin-block-start: var(--sp-2);
     }
   }

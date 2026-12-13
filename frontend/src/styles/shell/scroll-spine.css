@@ -203,3 +203,16 @@
     display: none;
   }
 }
+
+/* ── print: the spine is screen chrome ──────────────────────────────
+   r420a8 (print-render sweep, measured): the fixed chip repeated on
+   EVERY printed page of /legal/privacy, sitting over body text at
+   each page foot (PDF proof, /tmp/r420a8-shots/pdfp-1.png), and the
+   2px rail printed as a stray rule. The root is display:contents, so
+   the fixed seats themselves stand down. */
+@media print {
+  .ula-spine-chip,
+  .ula-spine-rail {
+    display: none !important;
+  }
+}

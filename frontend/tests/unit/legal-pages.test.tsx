@@ -743,6 +743,16 @@ describe('R320 §D — the legal.css contracts', () => {
     expect(block).not.toMatch(/\.lg-colophon[^{]*\{[^}]*display:\s*none/);
     // the document measure collapses to one full column (r369: the t1 wrapper)
     expect(block).toMatch(/\.p369-t1\s*\{[^}]*max-inline-size:\s*none/);
+    // r420a8 (print-render sweep, PDF-measured): no trailing blank
+    // sheet — the t1 wrapper must not break-after:page; the screen
+    // cells seat as blocks (grid containers do not fragment in
+    // Chrome print, so a straddling cell clipped its tail) with
+    // break-inside:avoid honoured, and the full-bleed grounds stand
+    // down. (The spine chip's print seat rides scroll-spine.css.)
+    expect(block).not.toMatch(/break-after:\s*page/);
+    expect(block).toMatch(/\.lg-cell[^}]*break-inside:\s*avoid/);
+    expect(block).toMatch(/\.lg-cell,\s*\.lg-list\s*\{[^}]*display:\s*block/);
+    expect(block).toMatch(/\.lg\.p369-t1::before[^}]*display:\s*none/);
   });
 
   it('radius from tokens only (the r313 ladder + the r369 card rung) — no raw literals', () => {
