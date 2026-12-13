@@ -321,7 +321,13 @@ const COLOR_SAMPLES: ReadonlyArray<[string, string, boolean]> = [
    * word-split spans (.w2-hero-w, aria-hidden under the h1's
    * aria-label), so the title sample targets a word span — the
    * direct-text node that actually paints the headline. */
-  ['page-title', 'h1.w2-hero-title .w2-hero-w, h1.pf-page-title, h1.page-title, h1.w369-h1, h1.p369-h1, h1.w369-h1, h1.auth-form-title, h1.nf-title', true],
+  /* r420a11: the kinetic titles word-split into .kh-word spans, so
+     the h1s themselves carry no direct text node and hasDirectText
+     rejected every one (coverage-regression ×24 on /auth,
+     /auth/register, /404, /student/dashboard — CI run
+     49069040300). Same remedy as the r416 hero hook above: target
+     the word span that actually paints, legacy h1 hooks stay. */
+  ['page-title', 'h1.w2-hero-title .w2-hero-w, h1.pf-page-title .kh-word, h1.pf-page-title, h1.page-title, h1.w369-h1, h1.p369-h1 .kh-word, h1.p369-h1, h1.w369-h1, h1.auth-form-title .kh-word, h1.auth-form-title, h1.nf-title .kh-word, h1.nf-title', true],
   ['page-subtitle', '.w2-lede, .pf-page-desc, .page-subtitle, .w369-lead', true],
   ['metric-value', '.pf-stat-value, .metric-value', true],
   ['metric-label', '.pf-stat-label, .metric-label', true],
@@ -456,8 +462,18 @@ async function collectRaw(page: Page): Promise<RawCapture> {
       const colorMatched: string[] = [];
       const colorNotFound: string[] = [];
       for (const [name, selector, needsText] of cfg.colorSamples as Array<[string, string, boolean]>) {
-        const el = document.querySelector<HTMLElement>(selector);
-        if (!el || (needsText && !hasDirectText(el))) {
+        /* r420a11: try each comma branch in LIST order (current-
+           anatomy first), not one document-order querySelector —
+           document order returns the h1 itself before its own
+           .kh-word descendant, and the h1 carries no direct text
+           (measured on /auth: bare-h1 branch shadowed the word
+           span, page-title stayed notFound). First branch that
+           exists (and carries direct text when required) wins. */
+        const el = selector
+          .split(',')
+          .map((branch) => document.querySelector<HTMLElement>(branch.trim()))
+          .find((cand) => cand && (!needsText || hasDirectText(cand)));
+        if (!el) {
           colorNotFound.push(name);
           continue;
         }
