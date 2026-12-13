@@ -12,6 +12,7 @@ import { Logo } from "@/brand";
 import { Hairline } from "@/components/ui/surfaces";
 import { useStaggerEntrance } from "@/motion";
 import { PlanBuilding } from "@/brand/plan";
+import { HeroWash } from "@/components/ui/hero-wash";
 
 /**
  * /auth — the Welcome: the app's SIGNATURE MOMENT.
@@ -47,6 +48,11 @@ export default function Welcome() {
       >
         {/* the drafting sheet: faint axis grid across the whole paper */}
         <GridBackdrop color={text} />
+
+        {/* r420-B2: the living wash — a slow-breathing amber-soft
+            gradient behind the hero drawing, dissolved before the
+            title stack (reduced-motion static; paper fallback). */}
+        <HeroWash />
 
         <View style={{ paddingHorizontal: sp[24], paddingTop: sp[40], paddingBottom: sp[16], flexGrow: 1 }}>
           {/* quiet mark row — the drawing carries the brand from here */}

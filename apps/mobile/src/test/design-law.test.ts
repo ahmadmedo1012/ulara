@@ -125,6 +125,7 @@ const RULES: Rule[] = [
     allow: {
       "src/motion/Skeleton.tsx": "the skeleton shimmer (the one sanctioned gradient)",
       "src/motion/RingProgress.tsx": "r420 living progress arc — opt-in two-stop gradient stroke (gradientTo, default off: every other seat keeps the flat arc)",
+      "src/components/ui/hero-wash.tsx": "r420-B2 living wash behind the Welcome hero — the one sanctioned expo-linear-gradient seat (lazy-loaded, reduced-motion static, plain-paper fallback)",
     },
   },
   {
