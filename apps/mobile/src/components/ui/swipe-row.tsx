@@ -29,7 +29,7 @@
  * gesture wrapper, no panel (read rows on the inbox).
  */
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import { I18nManager, Pressable, StyleSheet, View } from "react-native";
+import { I18nManager, PixelRatio, Pressable, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   interpolate,
@@ -124,9 +124,14 @@ export function SwipeRow({
     setOpen(next);
   }, []);
 
+  /* Gesture translations arrive in PHYSICAL px while actionWidth is dp
+     (emulator 2026-12-14: the 96dp reveal clamped at 96px = 36dp, so the
+     panel label stayed under the row). All worklet maths runs in px;
+     the panel style width stays dp and RN converts it. */
+  const widthPx = actionWidth * PixelRatio.get();
   const panelStyle = useAnimatedStyle(() => {
     "worklet";
-    return { opacity: interpolate(-Math.abs(tx.value), [-actionWidth, 0], [1, 0]) };
+    return { opacity: interpolate(-Math.abs(tx.value), [-widthPx, 0], [1, 0]) };
   });
   const rowStyle = useAnimatedStyle(() => {
     "worklet";
@@ -157,13 +162,13 @@ export function SwipeRow({
     .onBegin(() => {
       "worklet";
       startX.value = tx.value;
-      pastDetent.value = detentAt(rtl ? tx.value : -tx.value, actionWidth);
+      pastDetent.value = detentAt(rtl ? tx.value : -tx.value, widthPx);
     })
     .onUpdate((e) => {
       "worklet";
       const startLogical = rtl ? startX.value : -startX.value;
       const moved = rtl ? e.translationX : -e.translationX;
-      const l = clampSwipe(startLogical + moved, actionWidth);
+      const l = clampSwipe(startLogical + moved, widthPx);
       tx.value = rtl ? l : -l;
       const d = detentAt(l, actionWidth);
       if (d !== pastDetent.value) {
@@ -175,8 +180,8 @@ export function SwipeRow({
       "worklet";
       const l = rtl ? tx.value : -tx.value;
       const v = rtl ? e.velocityX : -e.velocityX;
-      if (shouldOpen(l, v, actionWidth)) {
-        tx.value = withSpring(rtl ? -actionWidth : actionWidth, snappy);
+      if (shouldOpen(l, v, widthPx)) {
+        tx.value = withSpring(rtl ? -widthPx : widthPx, snappy);
         runOnJS(fire)();
         runOnJS(settle)(true);
       } else {
