@@ -18,6 +18,8 @@ import '../../../styles/public/public-footer.css';
 import '../../../styles/landing/landing-footer.css';
 import '../../../styles/landing/stage2-artdir.css';
 import '../../../styles/landing/landing-rhythm-r422.css';
+/* r424 L3 — closing-beat composition (window settles, CTAs aligned). */
+import '../../../styles/landing/landing-footer-r424.css';
 
 const MODE_LABEL: Record<'light' | 'dark' | 'system', string> = {
   light: 'النهاري',
@@ -31,11 +33,12 @@ export default function WorldPublicFooter() {
   const magnet = usePointerLife<HTMLAnchorElement>('magnet');
   const ctaRef = useRef<HTMLDivElement>(null);
 
-  /* r422 W1 — the closing beat: as the footer arrives, a small account
-     window rises, then FOLDS (body collapses, window sinks) into the
-     amber key that stands for the CTA below. Scrubbed by scroll, fine
-     and coarse pointers alike; reduced motion keeps the open window
-     and a fully visible key — the static equivalent, nothing hidden. */
+  /* r422 W1 → r424 L3 — the closing beat: the account window arrives
+     and SETTLES beside the copy on its amber plinth (it used to fold
+     flat and vanish — the gesture read as a disappearance). Scrubbed
+     by scroll; reduced motion keeps the finished still beat. */
+  const giantRef = useRef<HTMLDivElement>(null);
+  const ctaMagnet = usePointerLife<HTMLAnchorElement>('magnet');
   useGSAP(
     () => {
       const beat = ctaRef.current;
@@ -52,15 +55,33 @@ export default function WorldPublicFooter() {
           scrub: 0.5,
         },
       });
-      /* arrive → fold flat (the whole window squashes toward its bar)
-         → fade → the amber key rises into the window's seat. Transform
-         and opacity only; the fold never touches layout height. */
-      tl.from(win, { y: 64, opacity: 0.001, scale: 0.95, duration: 0.45, ease: 'power2.out' })
-        .to(win, { scaleY: 0.05, transformOrigin: 'top center', duration: 0.3 }, 0.45)
-        .to(win, { opacity: 0, duration: 0.15 }, 0.72)
-        .to(key, { opacity: 1, scale: 1.04, y: -92, duration: 0.35, ease: 'power1.out' }, 0.55);
+      /* r424 L3 — arrive → SETTLE: the window lands beside the copy
+         and stays (soft overshoot as it seats on its amber plinth);
+         nothing folds away. Transform/opacity only. */
+      tl.from(win, { y: 72, opacity: 0.001, rotate: 2.5, scale: 0.92, duration: 0.5, ease: 'power3.out' })
+        .to(win, { y: -8, rotate: 0, duration: 0.18, ease: 'power2.out' }, 0.5)
+        .to(win, { y: 0, duration: 0.16, ease: 'power2.inOut' }, 0.68)
+        .from(key, { opacity: 0.001, scaleX: 0.4, duration: 0.4, ease: 'power2.out' }, 0.3);
     },
     { scope: ctaRef },
+  );
+
+  /* r424 L3 — the giant wordmark wipes up by mask as it enters the
+     viewport (clip-path only; RM keeps the finished word). */
+  useGSAP(
+    () => {
+      const giant = giantRef.current;
+      if (!giant || stageReducedMotion()) return;
+      const word = giant.querySelector('.r4-footer-giant-word');
+      if (!word) return;
+      gsap.fromTo(word,
+        { clipPath: 'inset(100% 0% 0% 0%)', y: 40 },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)', y: 0, ease: 'none',
+          scrollTrigger: { trigger: giant, start: 'top 95%', end: 'top 55%', scrub: 0.5 },
+        });
+    },
+    { scope: giantRef },
   );
 
   /* r416: w369-footer hook retained — the r323 loader-overlap belt
@@ -98,7 +119,7 @@ export default function WorldPublicFooter() {
               leg measures this class's zero border on `/` (the world
               landing retired the w369 button system; the amber fill is
               already the w369-primary paint in fixes-round2). */}
-          <Link to={ROUTES.authRegister} className="w2-btn w2-btn--accent w369-btn-primary">
+          <Link to={ROUTES.authRegister} className="w2-btn w2-btn--accent w369-btn-primary" ref={ctaMagnet}>
             أنشئ حسابك
           </Link>
           <Link to={ROUTES.auth} className="w2-btn w2-btn--quiet">
@@ -142,8 +163,9 @@ export default function WorldPublicFooter() {
         </nav>
       </div>
 
-      {/* the giant wordmark closes the page — decorative, cropped at the seam */}
-      <div className="r4-footer-giant" aria-hidden="true">
+      {/* the giant wordmark closes the page — decorative, cropped at the seam;
+          r424 L3: revealed by a masked wipe as it enters */}
+      <div className="r4-footer-giant" aria-hidden="true" ref={giantRef}>
         <span className="r4-footer-halo" data-tone="peach" />
         <span className="r4-footer-halo" data-tone="sky" />
         <span className="r4-footer-giant-word">أُلارا<i>.</i></span>
