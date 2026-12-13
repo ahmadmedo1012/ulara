@@ -137,6 +137,21 @@ for (const theme of THEMES) {
               { timeout: 15_000 },
             )
             .catch(() => undefined);
+          // r422 determinism (baseline run 49142430075, check 1:
+          // admin-dashboard 1280 dark, 2781px): the topbar full-menu
+          // trigger mounts only when the session role resolves, after
+          // networkidle — one pass captured it, the next had not
+          // mounted it yet (expected-vs-actual diff solders the seat
+          // beside search). On authed pages wait (bounded) for it to
+          // ATTACH before the settle park; display:none seats (≤640)
+          // never block; guest pages carry no trigger and skip.
+          if (p.role !== 'guest') {
+            await page
+              .locator('.topbar-fsm-trigger')
+              .first()
+              .waitFor({ state: 'attached', timeout: 8_000 })
+              .catch(() => undefined);
+          }
           // r416 determinism (capture setup only — the assertions and
           // their ratios are untouched). EVERY page can carry JS rAF
           // springs that `animations: 'disabled'` cannot see (life.ts
