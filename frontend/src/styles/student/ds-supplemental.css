@@ -100,7 +100,14 @@
     justify-content: space-between;
     gap: var(--sp-2);
     font-size: var(--fs-sm);
-    color: color-mix(in srgb, var(--neutral-0) 85%, var(--neutral-900));
+    /* r420a9 — the r416 band-safe pair, extended to the head label
+       (r416 re-seated name + value only): the neutral ramp inverts
+       in dark, so the old mix painted the label dark-on-deep-band
+       (measured invisible in the dark 390 capture). */
+    color: color-mix(in srgb, var(--w-paper) 85%, var(--w-ink));
+  }
+  :root[data-theme='dark'] .r305p-hero-meter-head {
+    color: color-mix(in srgb, var(--w-ink) 85%, var(--w-paper));
   }
   /* The % readout keeps the r180 traffic-light -ink pairs ON the meter
      head; on the deep ground they switch to the band's own ink so the
@@ -128,20 +135,30 @@
      above the bar already carries the state in ink; a colored fill
      here asserted a traffic-light the band never declared). */
   .r305p-hero-meter .progress {
-    background: color-mix(in srgb, var(--neutral-0) 14%, transparent);
+    /* r420a9 — band-safe pair (see the meter head): --neutral-0
+       inverts in dark while the deep ground does not, so rail+fill
+       vanished on the dark band (measured at 390 dark). */
+    background: color-mix(in srgb, var(--w-paper) 14%, transparent);
+  }
+  :root[data-theme='dark'] .r305p-hero-meter .progress {
+    background: color-mix(in srgb, var(--w-ink) 14%, transparent);
   }
   .r305p-hero-meter .progress-fill {
-    background: var(--neutral-0);
+    background: var(--w-paper);
+  }
+  :root[data-theme='dark'] .r305p-hero-meter .progress-fill {
+    background: var(--w-ink);
   }
   /* r395 round-0 fix (royal avatar seat): the avatar rode the payload's
      avatarColor (a royal-blue square — royal is reserved for
      info/links). The hero avatar re-keys to the band's own ink family:
-     a quiet translucent fg well + the band's fg initials. */
-  .r305p-hero .avatar {
-    background: color-mix(in srgb, var(--neutral-0) 14%, transparent);
-    color: var(--neutral-0);
-    border-color: color-mix(in srgb, var(--neutral-0) 32%, transparent);
-  }
+     a quiet translucent fg well + the band's fg initials. The rule
+     itself lives in the @layer overrides block at this sheet's foot
+     (r420a9): authored in @layer pages it lost its background to
+     polish.css's overrides-layer .avatar (var(--surface)) while the
+     band-inverted text token kept the initials paper — measured
+     white-on-white at 1440 (computed background = color, both the
+     paper value, initials invisible). */
   /* The hero email is an LTR run inside an RTL band — never let the
      address wrap mid-domain (the round-0 «zu. edu. ly» break class). */
   .r305p-hero-mail bdi { white-space: nowrap; }
@@ -348,5 +365,25 @@
      (hover:hover) and dies with the global RM belt. Explicit contract. */
   @media (prefers-reduced-motion: reduce) {
     .r305g-level .btn.ghost { transition: none; }
+  }
+}
+
+/* r420a9 — the §1 hero avatar seat, re-homed in the layer that wins:
+   polish.css's overrides-layer .avatar repaints background to
+   var(--surface) over EVERY @layer pages rule, so the r395
+   translucent-well seat must ride overrides too. Ink pair follows
+   the .r305p-hero-name recipe (theme-stable by construction:
+   w-paper on the light theme's deep pole, w-ink on the dark
+   theme's light band pole). */
+@layer overrides {
+  .r305p-hero .avatar {
+    background: color-mix(in srgb, var(--w-paper) 14%, transparent);
+    color: var(--w-paper);
+    border-color: color-mix(in srgb, var(--w-paper) 32%, transparent);
+  }
+  :root[data-theme='dark'] .r305p-hero .avatar {
+    background: color-mix(in srgb, var(--w-ink) 14%, transparent);
+    color: var(--w-ink);
+    border-color: color-mix(in srgb, var(--w-ink) 32%, transparent);
   }
 }

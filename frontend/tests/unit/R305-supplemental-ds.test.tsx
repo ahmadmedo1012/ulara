@@ -229,6 +229,28 @@ describe('R305 profile — the identity hero is the page’s ONE deep band', () 
     expect(meter!.querySelector('.progress')).not.toBeNull();
   });
 
+  it('r420a9: the hero avatar seat rides @layer overrides — the pages-layer seat lost its ground to polish (white-on-white measured)', () => {
+    // Measured @1440 light: computed background = color =
+    // rgb(255,253,248) — the r395 pages-layer translucent well lost
+    // its background to polish.css's overrides-layer .avatar
+    // (var(--surface)) while the band-inverted text token kept the
+    // initials paper, so the initials vanished. The seat now lives
+    // in an overrides block with the theme-stable w-paper/w-ink pair
+    // (the .r305p-hero-name recipe above).
+    const sheet = read('src/styles/student/ds-supplemental.css');
+    expect(sheet).toContain('@layer overrides');
+    expect(sheet).toContain('.r305p-hero .avatar');
+    expect(sheet).toContain('color-mix(in srgb, var(--w-paper) 14%, transparent)');
+    expect(sheet).toContain(':root[data-theme=\'dark\'] .r305p-hero .avatar');
+    // r420a9 (same band, same ramp-inversion class): the meter head
+    // label + rail/fill rode --neutral-0 mixes that invert in dark
+    // while the deep ground does not — label and 70% fill measured
+    // invisible on the dark band. They now ride the w-paper/w-ink
+    // pair like the name/value seats r416 re-seated.
+    expect(sheet).toContain('color-mix(in srgb, var(--w-paper) 85%, var(--w-ink))');
+    expect(sheet).toContain(':root[data-theme=\'dark\'] .r305p-hero-meter .progress-fill');
+  });
+
   it('the unverified email keeps the honest amber badge on the band', () => {
     useAuthStore.setState({ user: STUDENT });
     mocks.profile = {};
