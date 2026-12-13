@@ -1,0 +1,110 @@
+/* ══════════════════════════════════════════════════════════════════
+   r424 institutions compose pass.
+   BEFORE (rest shot): three half-empty white plates (name + one
+   caption line + chips, then air), and a wide empty CTA panel with
+   a lone floating pill — the section read as unfinished furniture.
+   NOW: plates are filled instruments — big mark, name, about at
+   readable size, a «what you can try» ledger pair (fixture-true,
+   see Institutions.tsx), chips pinned at the foot; the CTA is one
+   composed band (copy start, actions end) instead of a void panel
+   with a pill. No invented data: the only new words describe what
+   the linked demo actually contains (the section lede's own claim).
+   ══════════════════════════════════════════════════════════════════ */
+.w2-institutions .w2-inst-card {
+  min-block-size: 300px;
+  padding: var(--w-s6);
+  gap: var(--w-s3);
+  border-radius: 18px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    var(--w-shadow-1);
+}
+.w2-institutions .w2-inst-card:hover {
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 18px 40px -18px color-mix(in srgb, var(--w-ink) 28%, transparent);
+}
+.w2-institutions .w2-inst-mark {
+  inline-size: 64px;
+  block-size: 64px;
+  font-size: 1.9rem;
+  border-radius: 14px;
+}
+.w2-institutions .w2-inst-name { font-size: 1.45rem; font-weight: 700; }
+.w2-institutions .w2-inst-about {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--w-ink-2);
+  max-inline-size: 34ch;
+}
+.w2-institutions .w2-inst-try {
+  display: grid;
+  gap: 0;
+  margin-block-start: var(--w-s2);
+  border-block: 1px solid color-mix(in srgb, var(--w-ink) 10%, transparent);
+}
+.w2-institutions .w2-inst-try span {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s2);
+  padding-block: 9px;
+  font-size: 0.92rem;
+  color: var(--w-ink-2);
+}
+.w2-institutions .w2-inst-try span + span {
+  border-block-start: 1px dashed color-mix(in srgb, var(--w-ink) 10%, transparent);
+}
+.w2-institutions .w2-inst-try span::before {
+  content: '';
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--w-amber);
+  flex: none;
+}
+.w2-institutions .w2-inst-chips { margin-block-start: auto; }
+.w2-institutions .w2-inst-card .w2-quiet-link { font-size: 0.98rem; }
+
+/* beat the stage-chapters §9 centred-760px-card cap (0,2,0) and the
+   stage2 surface panel — this band supersedes both seats */
+.w2-page .w2-institutions .w2-inst-cta {
+  max-inline-size: 1200px;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: var(--w-s5) clamp(var(--w-s4), 5vw, var(--w-s8));
+  text-align: start;
+}
+
+/* the CTA band: one composed closing row, not a void panel */
+.w2-institutions .w2-inst-cta {
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  margin-block-start: var(--w-s6);
+  padding-inline: clamp(var(--w-s4), 5vw, var(--w-s8));
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--w-s5);
+  text-align: start;
+}
+.w2-institutions .w2-inst-cta-copy {
+  display: grid;
+  gap: 2px;
+}
+.w2-institutions .w2-inst-cta-copy b { font-size: 1.15rem; color: var(--w-ink); }
+.w2-institutions .w2-inst-cta-copy span { color: var(--w-ink-2); font-size: 0.98rem; }
+.w2-institutions .w2-inst-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--w-s4);
+}
+@media (max-width: 720px) {
+  .w2-institutions .w2-inst-card { min-block-size: 0; }
+  .w2-institutions .w2-inst-cta { flex-direction: column; align-items: flex-start; }
+}

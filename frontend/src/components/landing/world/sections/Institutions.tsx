@@ -11,6 +11,8 @@ import { ROUTES } from '../../../../lib/routes';
 import { PREVIEW_INSTITUTIONS } from '../preview/preview-data';
 import { SeamArt } from '../worldArt';
 import '../../../../styles/landing/stage2-artdir.css';
+/* r424 institutions compose pass — filled plates, one band CTA. */
+import '../../../../styles/landing/landing-institutions-r424.css';
 
 export default function Institutions() {
   return (
@@ -32,6 +34,10 @@ export default function Institutions() {
             </span>
             <h3 className="w2-inst-name">{inst.name}</h3>
             <p className="w2-inst-about">{inst.about}</p>
+            <p className="w2-inst-try">
+              <span>جرّب من مقعد الطالب</span>
+              <span>كليات ومقررات واختبارات كاملة</span>
+            </p>
             <div className="w2-inst-chips">
               <span className="w2-chip">{inst.note}</span>
               <span className="w2-chip">بيانات تجريبية</span>
@@ -48,12 +54,18 @@ export default function Institutions() {
         ))}
       </div>
       <div className="w2-inst-cta" data-w2-reveal>
-        <Link to={ROUTES.authRegister} className="w2-btn w2-btn--primary w2-btn--lg">
-          ابدأ مع مؤسستك
-        </Link>
-        <p className="w2-inst-fine">
-          لديك حساب؟ <Link to={ROUTES.auth}>سجّل دخولك</Link> واختر مؤسستك من لوحتك.
+        <p className="w2-inst-cta-copy">
+          <b>مؤسستك غير موجودة؟</b>
+          <span>أنشئ حسابك واختر مؤسستك من القائمة، أو ابدأ التجربة فورًا من أي بطاقة أعلاه.</span>
         </p>
+        <div className="w2-inst-cta-actions">
+          <Link to={ROUTES.authRegister} className="w2-btn w2-btn--primary w2-btn--lg">
+            ابدأ مع مؤسستك
+          </Link>
+          <p className="w2-inst-fine">
+            لديك حساب؟ <Link to={ROUTES.auth}>سجّل دخولك</Link> واختر مؤسستك من لوحتك.
+          </p>
+        </div>
       </div>
     </section>
   );
