@@ -29,7 +29,9 @@ export type TextColorRole =
   | "onAccent"
   | "gold"
   | "danger"
-  /* Royal blue — links and info ONLY (the world contract's link seat). */
+  /* Links ride the amber-ink rung (web parity — r420-B3: the royal
+     seat read as default browser blue on the login sheet at emulator
+     measure; royal stays reserved for info seats, never link text). */
   | "link"
   | "inherit";
 
@@ -124,7 +126,7 @@ export function T({ variant = "body", color = "text", weight, align, style, ...r
           onAccent: p.accentFg,
           gold: p.goldInk,
           danger: tones.rose.deep,
-          link: p.royal,
+          link: p.accentInk,
         }[color];
   /* r369 slice 04 — the display face carries the heading rungs, matching
      * the web canon (.pf-page-title rides var(--font-display) semibold):

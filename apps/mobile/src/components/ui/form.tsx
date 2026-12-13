@@ -265,7 +265,14 @@ export function FormScreen({
           <View style={{ gap: sp[16], flex: stickyAction && hasAction ? 1 : undefined }}>
             {children}
           </View>
-          {stickyAction && !hasAction ? actionBar : null}
+          {/* inline action bar: whenever the bar is NOT sticky-mounted
+              below (stickyAction off, or no submit/footer to pin) —
+              r420-B3: stickyAction={false} previously rendered NO bar
+              at all when an action existed, which stranded the login
+              submit pinned to the screen foot over a ~45% void
+              (lead emulator measure @40eddaff); the inline seat puts
+              the action directly under the fields. */}
+          {!stickyAction || !hasAction ? actionBar : null}
         </KeyboardAwareScrollView>
 
         {stickyAction && hasAction ? (

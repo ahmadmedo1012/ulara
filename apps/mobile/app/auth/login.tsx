@@ -70,6 +70,11 @@ export default function SignIn() {
         submitLoading={busy}
         submitKind="accent"
         error={error}
+        // r420-B3: the action flows directly under the fields (inline
+        // seat) instead of pinning to the foot over a ~45% void on
+        // tall screens (lead emulator measure @40eddaff). The centred
+        // content container keeps the whole block composed.
+        stickyAction={false}
         contentContainerStyle={{ justifyContent: "center" }}
         footer={
           <View style={{ gap: sp[12] }}>

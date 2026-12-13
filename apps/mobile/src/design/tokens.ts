@@ -72,7 +72,8 @@ export interface DsPalette {
   onSurface: string;
   onSurfaceMuted: string;
   /* ── additive world seats (the world rebuild) ─────────────────────────── */
-  /** Royal blue — links and info ONLY (never an action accent). */
+  /** Royal blue — info seats ONLY (never an action accent, never link
+   *  text — links ride accentInk, r420-B3 web parity). */
   royal: string;
   royalSoft: string;
   ok: string;
