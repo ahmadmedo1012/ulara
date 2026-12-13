@@ -74,6 +74,8 @@ import '../../styles/student/pages.css';
 /* r404 W2 — the student home's own sheet (the انتظام الدراسة ribbon
    rides the momentum band). */
 import '../../styles/student/app-student.css';
+/* r422 W3 — the masthead stage: the deep-band greeting header. */
+import '../../styles/student/s422-dash.css';
 /* ═══════════════════════════════════════════════════════════════════
    R304 (student workspace) — the dashboard reads like a workspace, not
    a report: masthead → the ONE next-learning-action hero band (the
@@ -827,10 +829,14 @@ export default function StudentDashboardPage() {
 
   const now = new Date();
   const dateLine = formatDate(now, { weekday: 'long', day: 'numeric', month: 'long' });
+  /* r422 W3 — the masthead greets by the hour again (the F1 brief's
+     living header; r351's minimalism kept the name — the hour word is
+     still zero invention, just the clock reading itself). */
+  const hour = now.getHours();
+  const greeting = hour < 5 ? 'مرحباً' : hour < 12 ? 'صباح الخير' : 'مساء الخير';
   /* r351 A2 × r164-k: the masthead keeps the learner's own name in the
-     description (the auth-login belt's real-data proof). The retired
-     time-of-day greeting and the identity segments stay dropped — the
-     name alone is the honest minimum the contract asks for. */
+     description (the auth-login belt's real-data proof). Identity
+     segments stay dropped — the name alone is what the contract asks. */
   const studentName = sanitizeVisibleText(user?.firstName ?? '');
   const termPct = d.term.progressPct;
 
@@ -927,13 +933,14 @@ export default function StudentDashboardPage() {
   return (
     <div className="r319s-page r404-dash">
       <PageFrame width="default">
-        {/* r351 A2 (Q3): the header carries the title + date alone —
-            the greeting + identity line retired (identity lives in the
-            shell's user menu; term dates live in the ruler's meta). */}
+        {/* r422 W3 — the masthead is the page's living stage: the deep
+            band recipe of the resume hero (ink ground light / paper dark,
+            the amber light wash) greeting the learner by the hour. The
+            pinned H1 text and class are untouched. */}
         <PageHeader
           title={<KineticHeading text="لوحة التحكم" />}
           icon={GraduationCap}
-          description={studentName ? <>مرحباً، <bdi>{studentName}</bdi></> : undefined}
+          description={studentName ? <>{greeting}، <bdi>{studentName}</bdi></> : undefined}
           meta={<bdi>{dateLine}</bdi>}
         />
 

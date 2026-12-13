@@ -1,27 +1,21 @@
 # ULARA r422 — live state (<=30 lines, rewritten per phase)
 
-Head: Wave 1 pushed from `wip/r422-wave1` (landing story v2). Base was `b2a9ea2f`.
+Head: Wave 1+2 pushed & Vercel READY; Wave 3 slice 1 (dashboard masthead) this push. Base `b2a9ea2f`.
 
 ## Shipped (on main, this round)
-- Ch. «أُلارا من الداخل» = hero object: ~1160px ink frame + deep shadow, tone-dot role chips, live 01–05 counter, pointer tilt, staggered morph (landing-hero-object.css).
-- Story band = «الورق والحبر»: ruled paper sheets w/ doc-type tags, 3 depth layers, amber light + grain; arrive→align→assemble into the account window.
-- Pillars = FIVE windowed screens (docs viewer + exam shell added) under a scroll-linked rail; FIXED the r420 cascade bug (bento grid rule beat the gallery flex — gallery was a static grid on main).
-- Rhythm: giant amber InkStage numerals + poster «أُلارا.» strip; poster SeamArt/PostArt replace clip-art; footer closing beat (window folds into amber key).
-- Phones: window body = snap panel track (one idea/screen), rail = one scroll row; overflow 0 at 390.
-- Engine: Flip registered in stage.ts. 4 stylelint errors fixed; ratchet re-pinned 115→121 / 63→68 (measured drift on pristine HEAD, reason in commit).
+- Wave 1 (40a5f8ee lineage): «أُلارا من الداخل» hero object (1160px ink frame, deep shadow, tone-dot chips, 01–05 counter, pointer tilt, stagger morph); story band = «الورق والحبر» (doc-tagged paper sheets, 3 depth layers, amber light + grain, arrive→align→assemble); pillars = 5 windowed screens + scroll rail (FIXED r420 cascade bug: bento grid rule beat gallery flex); giant InkStage numerals + poster «أُلارا.» strip; poster SeamArt/PostArt replace clip-art; footer close-beat; phone snap panels + rail sync.
+- Wave 2: menu stagger, overflow 0 @360/390/430, LCP 2.06s @4x throttle, swipe→tab sync, Flip registered.
+- Wave 3 s1: dashboard masthead = living stage (ink deep-band + amber light, hour greeting «صباح الخير، أحمد», pinned H1 untouched, s422-dash.css).
+- Gates: 4 stylelint errors fixed (2 pre-existing on main); ratchet re-pinned 115→121/63→68 (measured on pristine HEAD, reason in commit).
 
-## Verified this wave
-tsc, vite build, vitest 3454/3454, funnel+truthfulness+icons pins, check-raw-css/colors/motion-tokens/life gates green, stylelint ratchet green, filmstrips 1440+390 reviewed per slice, overflow 0 both.
-
-## Red / known
-- FCP advisory noise; pixel baselines stale by design (no regen).
-- Product sweep lane P2/P3 residual only.
+## Verified
+vitest 3454/3454; funnel/truthfulness/icons/agenda pins green; raw-css/colors/motion/life green; ratchet green; filmstrips 1440+390 reviewed per slice; dashboard 1440/390 light reviewed; overflow 0.
 
 ## Next 5 actions
-1. Wave 2: phone chrome — overlay menu stagger, route View Transitions, LCP check on mid phone.
-2. Wave 3: student home/dashboard flagship (living greeting header, timetable scrub, DrawSVG progress, exam plates, KPI count-ups, Chart.js crosshair).
-3. Auth + app-download + 404/403/500 in the kinetic language.
-4. F2/F3: teacher gradebook + admin command palette (Linear-grade, Arabic).
-5. Mobile: Reanimated 4 polish (splash hand-off, shared-element list→detail, haptic grammar).
+1. Dashboard dark-theme review (themeSeed 'dark' run) + streak/heat band polish.
+2. Wave 4: auth doors + /app download + 404/403/500 kinetic scenes.
+3. F2 teacher gradebook / F3 admin ⌘K palette polish.
+4. Mobile Reanimated polish (splash hand-off, shared-element, haptics).
+5. F7 loop: route×role×theme filmstrip sweep, juror scores, fix lowest.
 
 Owner-only: real-phone feel, Apple/Google accounts, FCM/APNs.

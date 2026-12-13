@@ -1,0 +1,96 @@
+/* ════════════════════════════════════════════════════════════════════
+   r422 W3 — the student dashboard masthead becomes the page's LIVING
+   STAGE (s422-dash.css · owned by student/DashboardPage.tsx, imported
+   last). The greeting header sits on the resume hero's deep-band
+   recipe (ink ground in light, paper ground in dark — the neutral ramp
+   inverts, so the band always contrasts its page) with ONE amber light
+   wash — the F1 brief's "ink stage with amber light". The pinned H1
+   (h1.pf-page-title «لوحة التحكم») keeps its text and class; only the
+   header's paint is restyled, scoped under .r404-dash. Work-screen
+   calm: no motion beyond the page's own entry (response tier only).
+   ════════════════════════════════════════════════════════════════════ */
+
+.r404-dash .pf-page-header {
+  position: relative;
+  overflow: clip;
+  background: var(--neutral-900);
+  color: var(--neutral-0);
+  border-radius: var(--r-md);
+  padding: var(--app-card-pad-lg, 24px) var(--app-card-pad, 16px);
+  margin-block-end: var(--w-s5, 20px);
+}
+
+/* the ONE amber light: a quiet radial glow from the inline-start
+   shoulder — decoration only (pseudo-element, never under text at a
+   density that hurts reading; the band's own AA pairs hold). */
+.r404-dash .pf-page-header::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -40%;
+  inset-inline-start: 8%;
+  inline-size: 60%;
+  aspect-ratio: 2.2;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent) 26%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 10%, transparent) 52%,
+    transparent 78%
+  );
+  pointer-events: none;
+}
+
+.r404-dash .pf-page-header-main {
+  position: relative;
+}
+
+/* the icon chip rides the amber: the ONE accent moment of the band */
+.r404-dash .pf-page-header .page-glyph {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* title + greeting + date re-derive from the band's own pair (the
+   85/15 band-fg mix — 4.5:1+ on both poles, the dash-hero-deep recipe).
+   The (0,3,0) compound outranks pages.css's .r319s-page rung, which
+   ships from a shared chunk that can land after this sheet. */
+.r404-dash .pf-page-title,
+.r404-dash .pf-page-desc,
+.r404-dash .pf-page-meta,
+.r404-dash .pf-page-header-text {
+  color: var(--neutral-0);
+}
+.r404-dash.r319s-page .pf-page-title,
+.r404-dash.r319s-page .pf-page-title .kh-word {
+  color: var(--neutral-0);
+}
+.r404-dash .pf-page-desc {
+  color: color-mix(in srgb, var(--neutral-0) 85%, var(--neutral-900));
+}
+.r404-dash .pf-page-meta {
+  color: color-mix(in srgb, var(--neutral-0) 72%, var(--neutral-900));
+}
+
+/* dark theme: the band inverts to the paper pole (same recipe as the
+   resume hero) — the glow keeps its amber, the inks re-derive. */
+:root[data-theme='dark'] .r404-dash .pf-page-header {
+  background: var(--neutral-0);
+  color: var(--neutral-900);
+}
+:root[data-theme='dark'] .r404-dash .pf-page-title,
+:root[data-theme='dark'] .r404-dash .pf-page-header-text {
+  color: var(--neutral-900);
+}
+:root[data-theme='dark'] .r404-dash .pf-page-desc {
+  color: color-mix(in srgb, var(--neutral-900) 85%, var(--neutral-0));
+}
+:root[data-theme='dark'] .r404-dash .pf-page-meta {
+  color: color-mix(in srgb, var(--neutral-900) 72%, var(--neutral-0));
+}
+
+@media (max-width: 720px) {
+  .r404-dash .pf-page-header {
+    border-radius: var(--r-sm);
+    padding: var(--app-card-pad, 16px);
+  }
+}
