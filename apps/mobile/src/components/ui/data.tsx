@@ -484,7 +484,7 @@ export function DataList<T>(props: DataListProps<T>) {
 
   /* ── the list itself ────────────────────────────────────────────────── */
   const refreshControl = refetch ? (
-    <RefreshControl refreshing={!!isRefetching} onRefresh={refetch} tintColor={p.accent} colors={[p.accent]} />
+    <RefreshControl refreshing={!!isRefetching} onRefresh={refetch} tintColor={p.accent} colors={[p.accent]} progressBackgroundColor={p.surface} />
   ) : undefined;
 
   const footer: FlashListProps<T>["ListFooterComponent"] =

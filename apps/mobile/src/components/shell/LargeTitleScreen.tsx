@@ -111,7 +111,7 @@ export function LargeTitleScreen({
         keyboardShouldPersistTaps="handled"
         refreshControl={
           onRefresh ? (
-            <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={p.accent} colors={[p.accent]} />
+            <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={p.accent} colors={[p.accent]} progressBackgroundColor={p.surface} />
           ) : undefined
         }
         contentContainerStyle={[
