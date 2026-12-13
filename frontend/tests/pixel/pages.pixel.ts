@@ -149,7 +149,7 @@ for (const theme of THEMES) {
             await page
               .locator('.topbar-fsm-trigger')
               .first()
-              .waitFor({ state: 'attached', timeout: 8_000 })
+              .waitFor({ state: width >= 641 ? 'visible' : 'attached', timeout: 20_000 })
               .catch(() => undefined);
           }
           // r416 determinism (capture setup only — the assertions and
