@@ -304,7 +304,16 @@
     gap: var(--w-s5);
     max-inline-size: 420px;
   }
-  .w369 .w2-auth-panel-art { inline-size: 100%; }
+  /* r420 A7 (auth dark sweep): the side-panel whisper from
+     world-auth.css (art .85 light / .3 dark — lead-measured
+     "must whisper", styles/auth/world-auth.css) never reached
+     /auth/register, which loads no world-auth sheet: its dark
+     art blasted at full strength beside the login's ghosted
+     twin. The same seat now rides this sheet (the one sheet
+     both doors share via PublicShell); AuthPage's copy keeps
+     identical values, so cascade order cannot change its read. */
+  .w369 .w2-auth-panel-art { inline-size: 100%; opacity: 0.85; }
+  :root[data-theme='dark'] .w369 .w2-auth-panel-art { opacity: 0.3; }
   .w369 .w2-auth-panel-svg { inline-size: 100%; block-size: auto; display: block; }
   .w369 .w2-auth-panel-brand {
     font-family: var(--font-display);
