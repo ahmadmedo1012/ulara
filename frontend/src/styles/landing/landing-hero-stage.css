@@ -267,3 +267,20 @@
 .w2-page .w2-sheet-seam {
   opacity: 0.42;
 }
+
+/* ── 3 · poster lift (r422): the first viewport should sell the
+   product, not the wash — at desktop widths the stage window
+   begins ~76px higher (denser top padding, tighter lede/stage
+   margins; measured: stage top 690→~614 of 900). Phone hero
+   untouched (stacked CTAs already fill the first viewport). ── */
+@media (min-width: 992px) {
+  .w2-hero.r4-hero.r420-hero {
+    padding-block-start: calc(76px + var(--w-s5));
+  }
+  .w2-hero.r4-hero.r420-hero .w2-lede {
+    margin-block-end: var(--w-s5);
+  }
+  .w2-hero.r4-hero.r420-hero .r4-stage-wrap {
+    margin-block-start: var(--w-s6);
+  }
+}
