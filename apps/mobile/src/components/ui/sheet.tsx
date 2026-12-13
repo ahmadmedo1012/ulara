@@ -105,6 +105,18 @@ const SNAP_FRACTIONS: Record<SheetSnap, number> = {
   full: 0.96,
 };
 
+/**
+ * r424-b — the rubber band: gorhom's over-drag resistance past the top
+ * snap point. The engine default (2.5) reads as a hard stop; 1.6 lets the
+ * sheet stretch visibly past its snap and spring back — the detent you
+ * FEEL at the end of a fling. Velocity snap itself is the engine's: a
+ * fling's velocity carries the sheet to the nearest snap (the snappy
+ * spring configs below keep that velocity through the settle), and
+ * `onChange` ticks a selection haptic once per settle. Exported so the
+ * contract is pinned in sheet.test.tsx, not buried in JSX.
+ */
+export const SHEET_OVERDRAG_RESISTANCE = 1.6;
+
 /** Tunable sheet motion (exported — screens may override via AppSheet props). */
 export const SHEET_ANIMATION = {
   /** ds nav cadence (tokens.motion.durationNav). */
@@ -171,6 +183,14 @@ export function AppSheet({
   const sheetRef = useRef<SheetModalHandle>(null);
   // The last `open` we acted on — keeps present/dismiss idempotent.
   const wasOpen = useRef(false);
+  // r424-b — the last settled snap index, so the velocity-snap settle
+  // ticks exactly once per landing (index −1 = closed: no tick).
+  const lastSnapIndex = useRef(-1);
+  const handleSnapChange = (index: number) => {
+    if (index < 0 || index === lastSnapIndex.current) return;
+    lastSnapIndex.current = index;
+    haptics.selection();
+  };
 
   const fraction = typeof snap === "string" ? SNAP_FRACTIONS[snap] : null;
   const snapPoints = dynamic
@@ -302,6 +322,12 @@ export function AppSheet({
       enableBlurKeyboardOnGesture
       android_keyboardInputMode="adjustResize"
       enablePanDownToClose
+      /* r424-b: explicit rubber band — over-drag past the top snap
+         stretches at SHEET_OVERDRAG_RESISTANCE instead of the engine's
+         hard 2.5 stop; fling velocity snaps (engine) + settle tick. */
+      enableOverDrag
+      overDragResistanceFactor={SHEET_OVERDRAG_RESISTANCE}
+      onChange={handleSnapChange}
       animationConfigs={animationConfigs}
       handleComponent={showHandle ? undefined : null}
       handleIndicatorStyle={{ backgroundColor: p.rule, width: 36, height: 4, borderRadius: 2 }}

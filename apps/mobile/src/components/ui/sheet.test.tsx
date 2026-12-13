@@ -29,6 +29,7 @@ import {
   FilterSheet,
   PickerSheet,
   SHEET_ANIMATION,
+  SHEET_OVERDRAG_RESISTANCE,
 } from "./sheet";
 import { T } from "./text";
 
@@ -229,6 +230,19 @@ describe("FilterSheet", () => {
     expect(onApply).toHaveBeenCalledTimes(1);
     fireEvent.press(view.getByText("إعادة تعيين"));
     expect(onReset).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("SHEET_OVERDRAG_RESISTANCE (r424-b rubber band)", () => {
+  test("looser than the engine's 2.5 hard stop, still resistive", () => {
+    expect(SHEET_OVERDRAG_RESISTANCE).toBeGreaterThan(0);
+    expect(SHEET_OVERDRAG_RESISTANCE).toBeLessThan(2.5);
+  });
+  test("the modal wires enableOverDrag + the factor + the settle tick", () => {
+    const src = readFileSync(join(__dirname, "sheet.tsx"), "utf8");
+    expect(src).toContain("overDragResistanceFactor={SHEET_OVERDRAG_RESISTANCE}");
+    expect(src).toContain("enableOverDrag");
+    expect(src).toContain("onChange={handleSnapChange}");
   });
 });
 
