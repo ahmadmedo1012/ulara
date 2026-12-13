@@ -71,9 +71,6 @@
   justify-self: start;
   margin-block-start: var(--w-s2);
 }
-/* r405: the retired art override — keep the sheet honest */
-.w2-pillars.r5-pillars .r4-tile-art { display: none; }
-
 /* ── the live demo panels (fixture-fed, aria-hidden, flagged) ─────── */
 .r5-demo {
   position: relative;

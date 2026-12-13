@@ -51,10 +51,10 @@
   }
 }
 
-/* ── 3 · hero: the sky recedes one step (copy leads, art follows) ─ */
-.w2-hero.r4-hero .r4-sky {
-  opacity: 0.72;
-}
+/* ── 3 · hero: the sky recedes one step (copy leads, art follows) ─
+   r422-a15: retired — .r4-sky has no element in corpus or live DOM
+   (the r420 poster hero replaced the r404 sky; .r4-sky-svg rules in
+   the hero sheets are untouched). */
 
 /* ── 4 · hero: flat instrument plates (tilt + pin retired) ──────── */
 .w2-hero.r4-hero .r4-card {
@@ -265,5 +265,5 @@
 
 /* ── 8 · reduced motion: nothing here animates; still by construction */
 @media (prefers-reduced-motion: reduce) {
-  .w2-hero.r4-hero .r4-sky { opacity: 1; }
+  /* r4-sky retired r422-a15 (see §3) — nothing to still here. */
 }

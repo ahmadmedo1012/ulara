@@ -256,14 +256,12 @@
 
 /* ── 3 · section hand-offs ────────────────────────────────────────── */
 
-/* ribbons draw in when their scene is alive (journey aside + hero) */
+/* ribbons draw in when their scene is alive (hero scene; the
+   journey-aside twin retired r422-a15 — .w2-journey-art has no
+   element in corpus or live DOM, the hero rule at §1 stands) */
 [data-life-draw='ribbon'] {
   stroke-dasharray: 100;
   stroke-dashoffset: 0;
-}
-.w2-journey-art[data-life-on='true'] [data-life-draw='ribbon'] {
-  animation: w2-draw-in var(--life-shared-dur) var(--life-spring-gentle) both;
-  animation-delay: 200ms;
 }
 @keyframes w2-draw-in {
   from { stroke-dashoffset: 100; }
@@ -286,8 +284,7 @@
   .w2-window-body > .w2-scr,
   .w2-hero-art [data-life-depth],
   .w2-hero-art[data-life-on='true'] [data-life-draw='ribbon'],
-  .w2-window[data-life-on='true'] :is(.w2-ring-fill, .w2-progress i[data-life-demo='fill'], .w2-lecture-live::after, .w2-chip[data-life-demo='publish'], .w2-toast),
-  .w2-journey-art[data-life-on='true'] [data-life-draw='ribbon'] {
+  .w2-window[data-life-on='true'] :is(.w2-ring-fill, .w2-progress i[data-life-demo='fill'], .w2-lecture-live::after, .w2-chip[data-life-demo='publish'], .w2-toast) {
     animation: none;
   }
   .w2-toast {
