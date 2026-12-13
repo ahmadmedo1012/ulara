@@ -254,3 +254,15 @@
   .w2-principles .w2-principles-art svg { display: none; }
   .w2-principles-word { font-size: clamp(44px, 13vw, 64px); }
 }
+
+/* ── 9 · institutions CTA panel: a closing card, not an empty band.
+ * The stage2 bordered panel spanned the full 1200px container around
+ * one centred button — a wide empty rectangle (live audit). Cap it
+ * at a centred 760px card with real padding; the button keeps its
+ * centre seat, the panel gains intention. ── */
+.w2-page .w2-inst-cta {
+  max-inline-size: 760px;
+  margin-inline: auto;
+  padding: var(--w-s8) var(--w-s6);
+  text-align: center;
+}
