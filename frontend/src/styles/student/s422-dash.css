@@ -81,6 +81,12 @@
 :root[data-theme='dark'] .r404-dash .pf-page-header-text {
   color: var(--neutral-900);
 }
+/* the kinetic word tiles carry their own (0,4,0) color rule above —
+   without this dark twin they stay neutral-0 on the inverted paper
+   band (1.00:1, CI drift 49129282734). (0,5,0) outranks it. */
+:root[data-theme='dark'] .r404-dash.r319s-page .pf-page-title .kh-word {
+  color: var(--neutral-900);
+}
 :root[data-theme='dark'] .r404-dash .pf-page-desc {
   color: color-mix(in srgb, var(--neutral-900) 85%, var(--neutral-0));
 }
