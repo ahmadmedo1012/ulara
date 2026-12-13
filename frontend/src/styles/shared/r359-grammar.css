@@ -258,6 +258,27 @@
   border-block-end: 3px solid currentColor;
   transform: translateY(1px);
 }
+/* r424-F3 (vs Stripe · Vercel dashboards) — the KPI sparkline ramp: a
+   flex-end bar row under the delta line, the last bar inked (the
+   current datum), the earlier ones resting at the track tone. Pure
+   paint — the series (and its aria spelling) rides the cell data. */
+.sg-kpi-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  block-size: 22px;
+  margin-block-start: 6px;
+}
+.sg-kpi-spark i {
+  display: block;
+  inline-size: 6px;
+  min-block-size: 4px;
+  border-block-start-radius: var(--w-r-xs);
+  background: var(--border);
+}
+.sg-kpi-spark i:last-child {
+  background: var(--text);
+}
 .sg-kpi[data-empty='true'] .sg-kpi-value {
   font-family: var(--font-sans);
   font-size: var(--fs-body-lg);

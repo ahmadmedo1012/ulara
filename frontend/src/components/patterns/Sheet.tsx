@@ -131,6 +131,11 @@ export function SheetSection({
 
 export type KpiTone = 'neutral' | 'positive' | 'warning' | 'danger' | 'signal';
 
+/* r424-F3 — the sparkline seat is additive: an item MAY carry `spark`
+   (a short numeric series); KpiCell renders a thin ink bar-ramp under
+   the delta line. The series is whatever the PAGE already derived
+   (per-faculty counts, per-kind shares…) — KpiBand invents nothing,
+   and an absent/empty series renders nothing. */
 export interface KpiItem {
   /** The bracketed mono index — explicit, page-authored. */
   index?: string;
@@ -157,6 +162,8 @@ export interface KpiItem {
   /** Turns the cell into a full-cell link. */
   to?: string;
   xl?: boolean;
+  /** r424-F3 — the sparkline series (page-derived numbers only). */
+  spark?: readonly number[];
 }
 
 const DELTA_TONE: Record<KpiTone, string | undefined> = {
@@ -201,6 +208,23 @@ function KpiCell({ item }: { item: KpiItem }) {
           data-dir={item.deltaDir}
         >
           {item.delta}
+        </span>
+      )}
+      {/* r424-F3 — the sparkline ramp: the last bar takes the ink, the
+          rest rest at the track tone; role=img carries the series to AT
+          (the numbers stay the page's own derivation, spelled out). */}
+      {!item.empty && item.spark && item.spark.length >= 2 && (
+        <span
+          className="sg-kpi-spark"
+          role="img"
+          aria-label={`${item.label}: ${item.spark.join('، ')}`}
+        >
+          {item.spark.map((v, i) => (
+            <i
+              key={i}
+              style={{ blockSize: `${Math.max(14, Math.min(100, v))}%` }}
+            />
+          ))}
         </span>
       )}
     </>

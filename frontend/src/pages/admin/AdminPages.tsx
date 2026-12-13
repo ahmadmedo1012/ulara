@@ -843,8 +843,16 @@ export function AdminFacultiesPage() {
         items={[
           { index: '01', caption: 'FACULTIES', label: 'الكلّيّات', value: data.length },
           { index: '02', caption: 'DEPARTMENTS', label: 'الأقسام', value: totalDepts },
-          { index: '03', caption: 'STUDENTS', label: 'إجمالي الطلاب', value: totalStudents },
-          { index: '04', caption: 'STAFF', label: 'هيئة التدريس', value: totalTeachers },
+          {
+            index: '03', caption: 'STUDENTS', label: 'إجمالي الطلاب', value: totalStudents,
+            /* r424-F3 — the per-faculty student counts (the directory's
+               own numbers) as the cell's sparkline ramp. */
+            spark: data.slice(0, 10).map((f) => f.studentCount),
+          },
+          {
+            index: '04', caption: 'STAFF', label: 'هيئة التدريس', value: totalTeachers,
+            spark: data.slice(0, 10).map((f) => f.teacherCount),
+          },
         ]}
       />
 
