@@ -1,20 +1,20 @@
 # ULARA r420 — live state (≤30 lines, rewritten per phase)
 
-Head: `221bd03e` on `main`. Worktrees: lead `ulara/`, A `ulara-a` (`r420/sub-a`), B `ulara-b` (`r420/sub-b`).
+Head: `d3cb2dc0` on `main`. Worktrees: lead `ulara/`, A `ulara-a` (`r420/sub-a`), B `ulara-b` (`r420/sub-b`).
 
 ## Shipped (all on main, Vercel READY per push)
 - LEAD P1–P3b: GSAP stage, poster hero, pinned chapters, StageProgress/Cursor.
 - LEAD live-audit loop: hero leading, whispers, topbar burger, document-head air, pin-fit (44svh), principles poster, footer feather, institutions card.
 - LEAD perf/fixes/gates: landing lazy chunk (`71e4c014`, entry 32.7KB gz); 404 plate; StageCursor deadlock; print→EOF; motion gate + kh DEBT; color/raw-css clean; suite 3440/3440.
-- A R6 (7 slices) + R7 complete: lazy-CSS audit #2/#3 (`a92ec449`, :root --w2 rung), plates index (`c1567f33`), register dark whisper (`221bd03e`); chapters-dark/error-dark/public-full-page measured CLEAN (dark contrast eyebrow 8.28); Kufi crowding = non-overlap 0.12em, no churn (lead call).
-- B: SDK58, glass tab bar, arc, hero-wash (`40eddaff`); capture rig f2.0 scroll fix (`62dce249`, tablet leg green, pixel_5 f2.0 asserts were visibility-bound); B3 welcome wireframe retired (`b67d370a`) — Mobile smoke journey FAILED @b67d370a, B forensics in flight.
+- A R6 (7) + R7 (3) + R8 (2): lazy-CSS audit×3, hero-ring numeral (`1b9d9c11`), print contract (`4fac577d`); tablet/RM/keyboard/error-dark/public-full measured CLEAN; Kufi crowding non-overlap, no churn.
+- B: SDK58, glass tab bar, arc, hero-wash (`40eddaff`); capture f2.0 rig fix (`62dce249`, tablet leg green); smoke logout-travel fix (`ef8ff47e`, Mobile journey green); B3 welcome wireframe retired (`b67d370a`, emulator-verified) + login void killed/links amber-ink (`d3cb2dc0`).
 
 ## In flight
-- A8 (dispatched): authed shell sweep, tablet widths, RM final states, print visual, keyboard/focus.
-- B3: smoke-failure forensics → login void + blue links slice (emulator-measured); then capture re-dispatch + soak (sequenced, once each).
+- A9 (dispatched): deeper authed pages, forgot/reset flows, offline boundary, 320px sweep, guest boot fallback.
+- B3: login verify on emulator when d3cb2dc0 QA APK lands (lane chain queued); then capture re-dispatch once + soak once (sequenced).
 
 ## Verified this round
-Emulator APKs 40eddaff screenshotted (welcome wireframe + login void/blue measured); B3 welcome awaiting fresh APK (lane in_progress @b67d370a). FSM coarse clean; /app card seated; register dark whisper live; production 200 no console errors; six gates green.
+Emulator @b67d370a welcome (wireframe gone, plate centred, /tmp/emu-b3.png); Mobile lane SUCCESS @ef8ff47e; A8 slices verified (ring test+shot, print emu); production 200; six gates green; widths 320–1440.
 
 ## Red / known
 - Pixel baselines stale by design (integrator regen later).
@@ -22,4 +22,4 @@ Emulator APKs 40eddaff screenshotted (welcome wireframe + login void/blue measur
 - Logo mark carries a star — brand asset, owner call.
 
 ## Next (P8 loop)
-Lead: verify A8 slices + B3 welcome on emulator; delegate B4 soak/capture when B3 lands. Owner-only: real-phone feel test, Apple/Google accounts, FCM/APNs.
+Lead: verify A9 slices + B3 login on emulator; B4 (capture+soak verdicts) when dispatched. Owner-only: real-phone feel test, Apple/Google accounts, FCM/APNs.
