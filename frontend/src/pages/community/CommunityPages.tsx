@@ -52,7 +52,7 @@ import {
 import { useAuthStore } from '../../stores/auth.store';
 import { useDiscardGuard } from '../../components/curriculum/AuthoringModal';
 import { formatDate, formatTime } from '../../utils/numbers';
-import { arUnit, countAr } from '../../lib/format';
+import { arUnit, countAr, formatRelativeArShort } from '../../lib/format';
 // r180-F3: the two new tab bodies + the create-room modal live in their
 // own file (components/community) — they mount ONLY when their tab is
 // active, so their hooks (useStudyRooms/usePosts…) never fire for a
@@ -384,17 +384,34 @@ export default function CommunityPage() {
 function AnnouncementCard({ announcement: a }: { announcement: AnnouncementRow }) {
   /* r262 (اتجاه Superlist): صفّ هادئ بتفصيل ملتصق — نصّ الإعلان يُعرض
      عند الفتح (المثبّت يفتح افتراضيًا)، والنطاق/التثبيت شارتان في
-     الطرف، والسطر الثانوي يحمل الكاتب والنطاق الزمني. */
+     الطرف، والسطر الثانوي يحمل الكاتب والنطاق الزمني.
+     r424-F7 (Telegram law): the secondary line carries the RELATIVE
+     stamp («منذ ساعتين») — an absolute short date hides how fresh an
+     announcement is (the 1440 capture read «15 مارس» for a today
+     post) — and a closed row previews the body clamped to one line
+     (full text rides the expand body + the title), so a reader can
+     triage the list without opening every row. When expanded, the
+     preview unmounts and the body paragraph is the only copy. */
+  const [expanded, setExpanded] = useState(a.pinned);
+  // RowItem owns its own disclosure WHENEVER children exist — pass the
+  // preview as meta content only while closed; expanded state is
+  // mirrored locally so the preview never duplicates the body.
   return (
+    <span onClickCapture={() => setExpanded((v) => !v)}>
     <RowItem
       leading={<EmojiIcon emoji={a.iconEmoji ?? '📢'} size={20} />}
       title={a.title}
       meta={
         <>
           {a.author.firstName} {a.author.lastName} · {roleBadgeLabel(a.author.role)} ·{' '}
-          <time dateTime={a.publishedAt}>
-            {formatDate(a.publishedAt, { day: 'numeric', month: 'short' })}
+          <time dateTime={a.publishedAt} title={formatDate(a.publishedAt, { day: 'numeric', month: 'short' })}>
+            {formatRelativeArShort(a.publishedAt)}
           </time>
+          {!expanded && (
+            <span className="cp-ann-preview cp-clamp1" title={a.body}>
+              {a.body}
+            </span>
+          )}
         </>
       }
       trailing={
@@ -410,6 +427,7 @@ function AnnouncementCard({ announcement: a }: { announcement: AnnouncementRow }
     >
       <p style={{ margin: 0 }}>{a.body}</p>
     </RowItem>
+    </span>
   );
 }
 

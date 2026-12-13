@@ -76,6 +76,20 @@ const h = vi.hoisted(() => {
        * must arrive from the server, not only from a fresh click. */
       myRsvp: 'GOING' as const,
     },
+    /* r424-F7: one announcement row — published 2 h ago, unpinned, so
+       the relative stamp + the one-line body preview are both visible
+       in the closed row; expanding shows the body paragraph instead. */
+    announcement: {
+      id: 'ann1',
+      scope: 'PLATFORM' as const,
+      scopeId: null,
+      title: 'فتح باب التقديم لمنافسة الكلّيّات',
+      body: 'التقديم متاح حتى نهاية الشهر عبر صفحة المسابقات.',
+      pinned: false,
+      publishedAt: new Date(now - 2 * 3600_000).toISOString(),
+      iconEmoji: null,
+      author: { firstName: 'سالم', lastName: 'القرضابي', avatarColor: null, avatarInitials: null, role: 'ADMIN' },
+    },
     offerings: [
       {
         id: 'off1',
@@ -91,7 +105,7 @@ const h = vi.hoisted(() => {
 });
 
 vi.mock('../../src/hooks/useResources', () => ({
-  useAnnouncements: () => ({ data: [], isPending: false, isError: false, error: null, refetch: vi.fn() }),
+  useAnnouncements: () => ({ data: [h.announcement], isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useCompetitions: () => ({ data: [h.competition, h.pastCompetition], isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useCampusEvents: () => ({ data: [h.event], isPending: false, isError: false, error: null, refetch: vi.fn() }),
   useRsvpEvent: () => ({ mutate: h.rsvpMutate, isPending: false, variables: undefined }),
@@ -182,6 +196,23 @@ describe('CommunityPage — EventCard RSVP reflection (5-B1 / A12 P2-2)', () => 
     expect(screen.getByRole('button', { name: 'سأحضر' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'ربما' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('button', { name: 'لن أحضر' })).toHaveAttribute('aria-pressed', 'false');
+  });
+});
+
+describe('CommunityPage — the announcement row rel time + preview (r424-F7)', () => {
+  it('closed row: relative stamp + one-line body preview (full text in title), no body paragraph yet', () => {
+    renderPage();
+    expect(screen.getByText('منذ ساعتين')).toBeInTheDocument();
+    const preview = screen.getByTitle('التقديم متاح حتى نهاية الشهر عبر صفحة المسابقات.');
+    expect(preview).toHaveClass('cp-ann-preview');
+    expect(screen.queryByText('التقديم متاح حتى نهاية الشهر عبر صفحة المسابقات.', { selector: 'p' })).toBeNull();
+  });
+
+  it('expanding the row opens the body paragraph and drops the preview', () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /عرض نص الإعلان/ }));
+    expect(screen.getByText('التقديم متاح حتى نهاية الشهر عبر صفحة المسابقات.', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.queryByTitle('التقديم متاح حتى نهاية الشهر عبر صفحة المسابقات.')).toBeNull();
   });
 });
 

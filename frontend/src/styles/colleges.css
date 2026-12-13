@@ -1370,6 +1370,7 @@ a.comp-card {
 
 /* one-line secondary text + inline icon/label pair (community + training rows;
    community does not load training.css, so the two rules live here too) */
+.cp-ann-preview{display:block;margin-block-start:var(--sp-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-clamp1 {
   display: block;
   min-inline-size: 0;
