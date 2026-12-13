@@ -7,7 +7,7 @@
  * keeps its own stage navigator; these pages get the public register.
  */
 import { useEffect, useRef } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Glyph } from '../../../icons';
 import { Logo } from '../../../../brand';
 import { ROUTES } from '../../../../lib/routes';
@@ -125,6 +125,26 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
      [data-w2-reveal] nodes rise once when seen (late-mounted async
      content admitted by the engine's MutationObserver). */
   useEffect(() => initWorldReveal(mainRef.current), []);
+  /* r422-a5 — the public route enter, replayed for real. Measured at
+     390 (2026-12): WorldRouteTransitions' VT branch never calls
+     document.startViewTransition (0 calls across an SPA navigation;
+     a post-commit effect cannot snapshot the old DOM anyway), so on
+     VT-capable engines public routes hard-cut with neither VT nor
+     the class fallback. The app shell keeps its own single mechanism
+     (PageTransition strips) — this replay is scoped to the public
+     shell's <main> and reuses the world contract's w-route-enter
+     keyframes (opacity/transform only; the theme.css RM belt
+     collapses it to none). */
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    el.classList.remove('w-route-enter');
+    void el.offsetWidth; // reflow to restart the animation
+    el.classList.add('w-route-enter');
+    const timer = window.setTimeout(() => el.classList.remove('w-route-enter'), 700);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
   const year = new Date().getFullYear();
   return (
     <div className="w369 p369">
