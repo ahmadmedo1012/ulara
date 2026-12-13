@@ -904,9 +904,20 @@ async function main() {
             // r360-F3 settle: dismiss mid-enter toasts, force-complete reveal
             // entrances (scaled rects lie to the tap/overlap geometry), let
             // transitions land.
+            // r420a11: force-complete the GSAP-scrubbed InkStage chapter the
+            // same way — its fromTo pins the lines at opacity .22 (and the
+            // stage at clip inset 100%) until scroll progress arrives, and
+            // this harness never scrolls: axe then blends the amber/cream
+            // ink at 22% over the deep ground and reports a contrast lie
+            // (×5-6 serious on / in BOTH themes, CI run 49069040281 PUBLIC
+            // lane; the a11y-gate's stepped walk + reduced-motion context
+            // measures the settled chapter clean). Settled state only —
+            // geometry is untouched (the stage sits below the fold here).
             await page.evaluate(() => {
               document.querySelectorAll('.toast-close').forEach((b) => { try { (b as HTMLElement).click(); } catch { /* already gone */ } });
               document.querySelectorAll('[class*="reveal"]').forEach((el) => { el.classList.add('in-view'); });
+              document.querySelectorAll('[data-ink-line]').forEach((el) => { (el as HTMLElement).style.opacity = '1'; });
+              document.querySelectorAll('.w2-inkstage').forEach((el) => { (el as HTMLElement).style.clipPath = 'none'; });
             }).catch(() => { });
             await page.waitForTimeout(900);
 
