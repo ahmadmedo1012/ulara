@@ -129,11 +129,16 @@ export function AppDownloadPage() {
         ]}
       />
       <div className="lg app-sheet p369-t1">
+        {/* r420e · A — the colon rides INSIDE the emphasised span
+         * (an inline-block): at 320–390 the break used to fall
+         * between the Em box and the colon, orphaning «:» at the
+         * start of line two. The words are unchanged; the title now
+         * breaks cleanly before «التنزيل» at any phone width. */}
         <PageHead
           n="03"
           icon="download"
           kicker="وثيقة التوزيع"
-          title={<>تطبيق <Em>أُلارا</Em>: التنزيل والتحديث</>}
+          title={<>تطبيق <Em>أُلارا:</Em> التنزيل والتحديث</>}
           lead={<>تنزيل أندرويد المباشر مع حجم الملف وبصمته وإصداره، خطوات التثبيت، حالة <bdi dir="ltr">iOS</bdi>، وكيف تصل التحديثات.</>}
           actions={(
             <>
