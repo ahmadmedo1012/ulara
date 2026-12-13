@@ -138,13 +138,18 @@ export default function OnboardingScreen() {
       scrollY.value = e.contentOffset.y;
     },
   });
-  const ringTravel = (factor: number) => (reducedMotion ? 0 : factor);
+  // primitives only inside the worklets below — a plain helper call
+  // from a useAnimatedStyle body is a remote-function call on the UI
+  // runtime and crashes the process on device (logcat 19:14, first
+  // emulator run of this slice; jest's reanimated mock cannot see it).
+  const ringFarFactor = reducedMotion ? 0 : -0.22;
+  const ringNearFactor = reducedMotion ? 0 : -0.45;
   const ringFarStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: scrollY.value * ringTravel(-0.22) }],
+    transform: [{ translateY: scrollY.value * ringFarFactor }],
     opacity: reducedMotion ? 1 : 1 - Math.min(0.55, scrollY.value / 600),
   }));
   const ringNearStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: scrollY.value * ringTravel(-0.45) }],
+    transform: [{ translateY: scrollY.value * ringNearFactor }],
     opacity: reducedMotion ? 1 : 1 - Math.min(0.55, scrollY.value / 600),
   }));
   useEffect(() => {
