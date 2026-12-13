@@ -122,4 +122,19 @@ appId: ly.ulara.app
     visible:
       text: "${ROLE == 'STUDENT' ? 'أرقامك هذا الفصل' : ROLE == 'TEACHER' ? 'لوحة الأستاذ' : ROLE == 'ADMIN' ? 'لوحة إدارة المؤسسة' : ROLE == 'QUALITY' ? 'لوحة الجودة' : 'لوحة التحكم'}"
     timeout: 45000
+# r422-B5 PTR proof (capture run 49134927298 forensics: 41 takeScreenshot
+# frames — onboarding/role-homes/calendar only, ZERO pull gestures, and
+# the build predated the branded disc 15330b4a, so the paper disc under
+# the accent arc was never exercised). ONE downward pull from the home
+# top: on homes whose shell wires onRefresh the RefreshControl paints
+# its disc+arc mid-refresh and Maestro's per-step debug screenshot
+# catches it; on a home without a refresh seat the swipe is a harmless
+# at-top no-op. Screenshot immediately (no wait — the seeded backend
+# settles refetch fast, a wait would shoot the settled list instead).
+# The ordinary HOME shot below still captures the settled screen.
+- swipe:
+    start: "50%, 18%"
+    end: "50%, 78%"
+    duration: 450
+- takeScreenshot: "PTR-${SHOT}"
 - takeScreenshot: "HOME-${SHOT}"
