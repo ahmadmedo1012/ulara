@@ -19,6 +19,31 @@
     padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
     background: var(--surface);
     border-block-start: 1px solid var(--border);
+    /* r420 A6 — the twin-visible retirement slides the bar away
+       (paint-only channels: transform + opacity + visibility). */
+    transition:
+      transform var(--motion-duration-medium) var(--ease-out),
+      opacity var(--motion-duration-medium) var(--ease-out),
+      visibility 0s linear var(--motion-duration-medium);
+  }
+
+  /* the in-flow primary is on screen — the repeat steps aside so
+     the same action never shows twice in one viewport. */
+  .sticky-cta--twin-visible {
+    transform: translateY(calc(100% + 1px));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform var(--motion-duration-medium) var(--ease-out),
+      opacity var(--motion-duration-medium) var(--ease-out),
+      visibility 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sticky-cta {
+      transition: none;
+    }
   }
 
   .sticky-cta .w369-btn,

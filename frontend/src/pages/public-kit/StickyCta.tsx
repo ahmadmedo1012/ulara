@@ -10,10 +10,35 @@
  * the r349 root pins keep their exact class strings). No new copy:
  * the caller passes the page's existing primary action verbatim.
  */
-import { Children, cloneElement, isValidElement, useEffect, type ReactNode } from 'react';
+import { Children, cloneElement, isValidElement, useEffect, useState, type ReactNode, type RefObject } from 'react';
 import '../../styles/public/sticky-cta.css';
 
-export function StickyCta({ children }: { children: ReactNode }) {
+/**
+ * r420 A6 — `twinRef` points at the in-flow primary the bar repeats:
+ * while that twin is on screen the bar retires (translated away),
+ * so a short sheet never shows the same action twice at once
+ * (390 error sheets + /404 + /app all duplicated their primary).
+ * The bar returns the moment the twin scrolls off — the landing
+ * tolerance lead noted (twin scrolls away, bar stays) is preserved
+ * by construction. No ref → the bar behaves exactly as before. */
+export function StickyCta({
+  children,
+  twinRef,
+}: {
+  children: ReactNode;
+  twinRef?: RefObject<HTMLElement | null>;
+}) {
+  const [twinVisible, setTwinVisible] = useState(false);
+  useEffect(() => {
+    const el = twinRef?.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      (entries) => setTwinVisible(entries[0]?.isIntersecting ?? false),
+      { threshold: 0.05 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [twinRef]);
   /* The sticky bar REPEATS the page's primary action for touch —
      it is a duplicate, so it stays out of the accessibility tree
      (aria-hidden) and out of the tab order (tabIndex -1 cloned
@@ -33,7 +58,7 @@ export function StickyCta({ children }: { children: ReactNode }) {
     return () => document.body.classList.remove('has-sticky-cta');
   }, []);
   return (
-    <div className="sticky-cta" aria-hidden="true">
+    <div className={`sticky-cta${twinVisible ? ' sticky-cta--twin-visible' : ''}`} aria-hidden="true">
       {seated}
     </div>
   );

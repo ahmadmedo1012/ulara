@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLegalMeta } from './legal/LegalSheet';
 import { apiBaseURL } from '../lib/api';
@@ -85,6 +85,9 @@ export function AppDownloadPage() {
    * the card renders ONLY when the browser fired beforeinstallprompt
    * (Chrome/Edge PWA install); everywhere else it never exists. */
   const [installPrompt, setInstallPrompt] = useState<(() => Promise<void>) | null>(null);
+  /* r420 A6: the sticky bar repeats the head's download action —
+     it retires while the in-flow button is on screen. */
+  const primaryRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
@@ -142,7 +145,7 @@ export function AppDownloadPage() {
           lead={<>تنزيل أندرويد المباشر مع حجم الملف وبصمته وإصداره، خطوات التثبيت، حالة <bdi dir="ltr">iOS</bdi>، وكيف تصل التحديثات.</>}
           actions={(
             <>
-              <a className="w369-btn w369-btn-primary" href={ANDROID_APK_URL}>تنزيل <bdi dir="ltr">APK</bdi></a>
+              <a className="w369-btn w369-btn-primary" href={ANDROID_APK_URL} ref={(el) => { primaryRef.current = el; }}>تنزيل <bdi dir="ltr">APK</bdi></a>
               <Link to="/" className="w369-btn w369-btn-ghost">الصفحة الرئيسية</Link>
             </>
           )}
@@ -357,7 +360,7 @@ export function AppDownloadPage() {
           </p>
         </footer>
       </div>
-      <StickyCta>
+      <StickyCta twinRef={primaryRef}>
         <a className="w369-btn w369-btn-primary" href={ANDROID_APK_URL}>تنزيل <bdi dir="ltr">APK</bdi></a>
       </StickyCta>
     </PublicShell>

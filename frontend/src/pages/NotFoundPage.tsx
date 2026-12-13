@@ -13,7 +13,7 @@
  *   - the explicit /404 route (used by the audit harness)
  *   - the catch-all *  route at the end of App.tsx
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Glyph } from '../components/icons';
 import { Illustration } from '../components/illustrations/Illustration';
@@ -54,6 +54,9 @@ const SEARCHABLE_ROUTES = [
 
 export default function NotFoundPage() {
   usePageTitle('الصفحة غير موجودة');
+  /* r420 A6: the sticky bar repeats this primary — it retires while
+     the in-flow button is on screen (no duplicate action at 390). */
+  const primaryRef = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState('');
   const results = useMemo(() => {
     const q = normalizeArabicSearch(query);
@@ -75,7 +78,7 @@ export default function NotFoundPage() {
           lead="الرابط الذي فتحته لا يطابق أيّ صفحة في أُلارا؛ ربّما تغيّر عنوانها أو وُرِد بشكل غير دقيق."
           actions={(
             <>
-              <Link to="/" className="w369-btn w369-btn-primary">
+              <Link to="/" className="w369-btn w369-btn-primary" ref={(el) => { primaryRef.current = el; }}>
                 العودة إلى الرئيسية
                 <Glyph name="arrowLeft" size={16} />
               </Link>
@@ -116,7 +119,7 @@ export default function NotFoundPage() {
           )}
         </div>
       </div>
-      <StickyCta>
+      <StickyCta twinRef={primaryRef}>
         <Link to="/" className="w369-btn w369-btn-primary">
           العودة إلى الرئيسية
           <Glyph name="arrowLeft" size={16} />

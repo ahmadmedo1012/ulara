@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Home, LogIn } from 'lucide-react';
 import { Icon } from '../Icon';
@@ -55,6 +55,9 @@ export function ErrorSheetPage({
   /** Extra action links (the primary way-home is always present). */
   children?: ReactNode;
 }) {
+  /* r420 A6: the sticky bar repeats this primary — it retires while
+     the in-flow button is on screen (no duplicate action at 390). */
+  const primaryRef = useRef<HTMLElement | null>(null);
   return (
     <main className="nf-shell nf-sheet">
       {/* §A6: the mark spans stay EMPTY (RegCross draws two CSS bars),
@@ -84,7 +87,7 @@ export function ErrorSheetPage({
         {note && <p className="nf-sub">{note}</p>}
 
         <div className="nf-actions">
-          <Link to="/" className="btn primary lg">
+          <Link to="/" className="btn primary lg" ref={(el) => { primaryRef.current = el; }}>
             <Icon icon={Home} size={16} />
             العودة إلى الرئيسية
           </Link>
@@ -95,7 +98,7 @@ export function ErrorSheetPage({
           </Link>
         </div>
       </div>
-      <StickyCta>
+      <StickyCta twinRef={primaryRef}>
         <Link to="/" className="btn primary lg">
           العودة إلى الرئيسية
         </Link>
