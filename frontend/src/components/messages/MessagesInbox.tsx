@@ -59,6 +59,19 @@ export function isUnreadIncoming(
   return Boolean(meId && m.toUser?.id === meId && !m.readAt);
 }
 
+/** r424-F7 — the sent-side receipt: an OUTGOING row the recipient has
+ * opened (readAt set) reads «شُوهدت». Only outgoing rows speak it —
+ * incoming rows already carry the unread chip, and a sent row with no
+ * readAt is honestly «مُرسلة» (silence, never a guessed receipt).
+ * Pure + exported for the unit suite. */
+export function outgoingSeenLabel(
+  m: { fromUser?: { id?: string } | null } & MessageRowWithRead,
+  meId: string | null,
+): 'شُوهدت' | 'مُرسلة' | null {
+  if (!meId || m.fromUser?.id !== meId) return null;
+  return m.readAt ? 'شُوهدت' : 'مُرسلة';
+}
+
 /* ── r170a: compose + reply (closing the read-only gap) ─────────
  *
  * RECIPIENT SCOPE — deliberately bounded, no fabricated lists: the
@@ -405,6 +418,18 @@ export function MessagesInbox({
                             natural landing spot in RTL. */}
                         <div className="flex items-center gap-2">
                           <div className="text-xxs text-subtle" title={formatDateTimeAr(m.createdAt)}>{formatRelativeArShort(m.createdAt)}</div>
+                          {/* r424-F7 — the sent-side receipt rides the row's
+                              trailing edge beside the stamp: readAt set →
+                              «شُوهدت» (the ink step the unread chip uses,
+                              so the pair reads as one read-state grammar);
+                              pending → «مُرسلة» at the muted step. Incoming
+                              rows never carry it (their truth is the chip). */}
+                          {(() => {
+                            const seen = outgoingSeenLabel(m, meId);
+                            return seen ? (
+                              <span className={seen === 'شُوهدت' ? 'msg-seen seen' : 'msg-seen'}>{seen}</span>
+                            ) : null;
+                          })()}
                           {incoming && (
                             <button
                               type="button"

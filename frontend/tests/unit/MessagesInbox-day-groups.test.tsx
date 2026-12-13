@@ -30,6 +30,7 @@ import { MemoryRouter } from 'react-router-dom';
 import {
   groupMessagesByDay,
   MessagesInbox,
+  outgoingSeenLabel,
 } from '../../src/components/messages/MessagesInbox';
 import { useAuthStore } from '../../src/stores/auth.store';
 import type { AuthUser } from '../../src/stores/auth.store';
@@ -287,6 +288,25 @@ describe('MessagesInbox — day-group headers in the rendered list (r173a)', () 
   });
 });
 
+/* ── 4 · r424-F7 sent-side receipts ─────────────────────────────── */
+
+describe('outgoingSeenLabel (r424-F7)', () => {
+  const me = 's1';
+  it('outgoing + readAt → «شُوهدت»; outgoing pending → «مُرسلة»', () => {
+    expect(outgoingSeenLabel({ fromUser: { id: me }, readAt: at(18, 10) }, me)).toBe('شُوهدت');
+    expect(outgoingSeenLabel({ fromUser: { id: me }, readAt: null }, me)).toBe('مُرسلة');
+  });
+
+  it('incoming rows never speak a receipt (the unread chip is their truth)', () => {
+    expect(outgoingSeenLabel({ fromUser: { id: 't1' }, readAt: at(18, 10) }, me)).toBeNull();
+    expect(outgoingSeenLabel({ fromUser: { id: 't1' }, readAt: null }, me)).toBeNull();
+  });
+
+  it('no session → no receipt', () => {
+    expect(outgoingSeenLabel({ fromUser: { id: me }, readAt: at(18, 10) }, null)).toBeNull();
+  });
+});
+
 /* ── 3 · The CSS half of the contract (source-pinned) ───────────── */
 
 describe('components.css — the .msg-day-group recipe (r173a)', () => {
@@ -296,5 +316,10 @@ describe('components.css — the .msg-day-group recipe (r173a)', () => {
     expect(componentsCss).toMatch(/\.msg-day-group\s*\{[^}]*color:\s*var\(--text-secondary\)/s);
     // The trailing hairline rides --rule (the canonical hairline family).
     expect(componentsCss).toMatch(/\.msg-day-group::after\s*\{[^}]*background:\s*var\(--rule\)/s);
+  });
+
+  it('r424-F7: the seen receipt rides the stamp inks (muted pending, secondary seen)', () => {
+    expect(componentsCss).toMatch(/\.msg-seen\s*\{[^}]*color:\s*var\(--text-muted\)/s);
+    expect(componentsCss).toMatch(/\.msg-seen\.seen\s*\{[^}]*color:\s*var\(--text-secondary\)/s);
   });
 });

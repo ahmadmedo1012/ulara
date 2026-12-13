@@ -4140,6 +4140,19 @@
   flex-shrink: 1;
 }
 
+/* r424-F7 — the sent-side receipt («مُرسلة» / «شُوهدت») beside the row
+   stamp: the unread chip's own ink step when seen, the muted stamp
+   step while pending — one read-state grammar for both directions. */
+.msg-seen {
+  font-size: var(--fs-xxs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.msg-seen.seen {
+  color: var(--text-secondary);
+  font-weight: var(--fw-semibold);
+}
+
 /* r166a — the unread alert's opt-in state: surface-2 wash + accent bar. */
 .alert.unread {
   background: var(--surface-2);
