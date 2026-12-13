@@ -425,6 +425,19 @@
     break-inside: avoid;
   }
 
+  /* r424-F6 — multi-page table hygiene (the transcript's own seat,
+     vs the browser's default): the head repeats on every sheet, the
+     summary row never strands alone at a page top, the document
+     head never orphans from its table, and no short widow/orphan
+     runs at a frame edge. Print-only — the screen preview is
+     untouched. */
+  .pdoc-table thead { display: table-header-group; }
+  .pdoc-table tfoot { display: table-footer-group; }
+  .pdoc-table tr { break-inside: avoid; }
+  .pdoc-table tfoot tr { break-before: avoid; }
+  .pdoc-head { break-after: avoid; }
+  .pdoc-foot p { orphans: 2; widows: 2; }
+
   /* the seal prints as ink: full-strength marks, no theme surprises */
   .seal-rim line,
   .seal-ring {
