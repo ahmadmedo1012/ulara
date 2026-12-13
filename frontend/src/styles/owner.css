@@ -215,17 +215,29 @@
    reads as a modal instead of floating unpadded text. */
 
 /* ── Action Bar ────────────────────────────────────────────── */
+/* r421-F3 — the four quick actions were a ragged flex row that wrapped
+   loose words across the card. One equal grid: every verb gets a cell,
+   the row reads left-to-right as a control deck, and the phone keeps a
+   two-column pair (no orphan button on a third line). */
 .owner-action-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-  padding: var(--sp-4) 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0 0;
 }
 
 .owner-action-bar .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--sp-1-5); /* r153h: 6px → --sp-1-5 */
+  min-block-size: var(--w-touch);
+}
+
+@media (max-width: 720px) {
+  .owner-action-bar {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* ── Color Swatch ──────────────────────────────────────────── */
