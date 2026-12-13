@@ -444,6 +444,19 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
   .has-shell .topbar-kicker { display: none; }
   .r404-crumb-page { max-inline-size: 55vw; }
 }
+/* r420d (shell audit): at phone width the decorative crumb-home glyph
+   (44px touch floor, flex:none) plus the crumb's flex-shrink:0 left
+   the current-page name ~42px — «لوح…» on every role at 390 (measured
+   in r420-shell captures; the h1 below is the real title, but a
+   truncated-to-nothing location read is a defect, not a style). The
+   glyph is aria-hidden decoration (r416: the home door is the sidebar
+   wordmark), so ≤640 it stands down, the crumb may shrink, and the
+   page segment ellipsizes gracefully instead of vanishing. */
+@media (max-width: 640px) {
+  .r404-crumb-home { display: none; }
+  .r404-crumb { flex-shrink: 1; }
+  .r404-crumb-page { min-inline-size: 0; }
+}
 
 /* the topbar's own quick toggles (theme · density) — 44px seats */
 .r404-topbtn {
