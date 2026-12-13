@@ -59,3 +59,24 @@
   color: var(--w2-ink, var(--w-ink));
   font-weight: 700;
 }
+
+/* r422 W2 — the menu arrives as a CHOREOGRAPHY, not a slide: the links
+   rise in one after another (masked, transform/opacity only), the amber
+   numbers riding their own beat. RM collapses the whole thing to the
+   finished sheet. */
+.w2-menu-nav a {
+  animation: w2-menu-link var(--w-dur-base) var(--w-ease-out) both;
+  animation-delay: calc(var(--w-dur-fast) + var(--mi, 0) * 45ms);
+}
+.w2-menu-nav a:nth-child(1) { --mi: 0; }
+.w2-menu-nav a:nth-child(2) { --mi: 1; }
+.w2-menu-nav a:nth-child(3) { --mi: 2; }
+.w2-menu-nav a:nth-child(4) { --mi: 3; }
+.w2-menu-nav a:nth-child(5) { --mi: 4; }
+@keyframes w2-menu-link {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w2-menu-nav a { animation: none; }
+}
