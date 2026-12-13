@@ -32,15 +32,19 @@
 .r5-rail-count b {
   font-size: clamp(22px, 1.9vw, 30px);
   font-weight: 500;
-  color: var(--w-amber-deep);
+  /* r422 axe: --w-amber-deep at 500-weight 22px is not "large text"
+     (needs 4.5:1); deepened toward ink so light theme clears AA
+     (dark pole re-derives from the flipped tokens). */
+  color: color-mix(in srgb, var(--w-amber-deep) 82%, var(--w-ink));
   font-variant-numeric: tabular-nums;
   min-inline-size: 2ch;
 }
 .r5-rail-count i {
   font-style: normal;
   font-size: var(--w-fs-caption);
-  color: var(--w2-ink-3, var(--w-ink));
-  opacity: 0.7;
+  /* r422 axe: ink-3 at 0.7 opacity blended below AA on the section
+     ground; solid ink-2 holds the hierarchy at full contrast. */
+  color: var(--w2-ink-2, var(--w-ink));
   font-variant-numeric: tabular-nums;
 }
 .r5-rail-line {

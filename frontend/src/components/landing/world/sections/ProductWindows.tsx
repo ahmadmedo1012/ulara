@@ -284,11 +284,11 @@ export default function ProductWindows() {
                 data-on={active === t.id || undefined}
                 aria-hidden={active === t.id ? undefined : 'true'}
               >
-                {t.id === 'student' && <StudentView />}
-                {t.id === 'course' && <CourseView />}
-                {t.id === 'exam' && <ExamView />}
-                {t.id === 'grading' && <GradingView />}
-                {t.id === 'admin' && <AdminView />}
+                {t.id === 'student' && <StudentView active={active === t.id} />}
+                {t.id === 'course' && <CourseView active={active === t.id} />}
+                {t.id === 'exam' && <ExamView active={active === t.id} />}
+                {t.id === 'grading' && <GradingView active={active === t.id} />}
+                {t.id === 'admin' && <AdminView active={active === t.id} />}
               </div>
             ))}
           </div>
@@ -312,10 +312,10 @@ function CountKpi({ to, format, label }: { to: number; format: (n: number) => st
   );
 }
 
-function StudentView() {
+function StudentView({ active }: { active: boolean }) {
   const s = PREVIEW_STUDENT;
   return (
-    <div className="w2-scr w2-scr--student">
+    <div className="w2-scr w2-scr--student" tabIndex={active ? 0 : -1} role="group" aria-label="لوحة الطالب">
       <header className="w2-scr-head">
         <span className="w2-avatar" aria-hidden="true">{s.initials}</span>
         <div>
@@ -369,10 +369,10 @@ function StudentView() {
   );
 }
 
-function CourseView() {
+function CourseView({ active }: { active: boolean }) {
   const c = PREVIEW_COURSE;
   return (
-    <div className="w2-scr w2-scr--course">
+    <div className="w2-scr w2-scr--course" tabIndex={active ? 0 : -1} role="group" aria-label="المقرر">
       <header className="w2-scr-head">
         <span className="w2-chip">{c.code}</span>
         <div>
@@ -405,11 +405,11 @@ function CourseView() {
   );
 }
 
-function ExamView() {
+function ExamView({ active }: { active: boolean }) {
   const ex = PREVIEW_EXAM;
   const q = ex.question;
   return (
-    <div className="w2-scr w2-scr--exam">
+    <div className="w2-scr w2-scr--exam" tabIndex={active ? 0 : -1} role="group" aria-label="الاختبار">
       <header className="w2-scr-head">
         <div>
           <b className="w2-scr-title">{ex.title}</b>
@@ -442,10 +442,10 @@ function ExamView() {
   );
 }
 
-function GradingView() {
+function GradingView({ active }: { active: boolean }) {
   const g = PREVIEW_GRADING;
   return (
-    <div className="w2-scr w2-scr--grading">
+    <div className="w2-scr w2-scr--grading" tabIndex={active ? 0 : -1} role="group" aria-label="تصحيح المدرّس">
       <header className="w2-scr-head">
         <span className="w2-avatar" aria-hidden="true">ل.ف</span>
         <div>
@@ -489,10 +489,10 @@ function PendingGrade({ grade, of: _of }: { grade: number; of: number }) {
   );
 }
 
-function AdminView() {
+function AdminView({ active }: { active: boolean }) {
   const a = PREVIEW_ADMIN;
   return (
-    <div className="w2-scr w2-scr--admin">
+    <div className="w2-scr w2-scr--admin" tabIndex={active ? 0 : -1} role="group" aria-label="لوحة الإدارة">
       <header className="w2-scr-head">
         <div>
           <b className="w2-scr-title">نظرة عامة</b>
