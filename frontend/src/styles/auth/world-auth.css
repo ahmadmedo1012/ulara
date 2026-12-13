@@ -139,9 +139,12 @@
   .w2-auth-panel-art { inline-size: 100%; }
   .w2-auth-panel-svg { inline-size: 100%; block-size: auto; display: block; }
   .w2-auth-panel-brand {
-    font-family: var(--font-display);
-    font-size: var(--fs-h3);
-    font-weight: 600;
+    font-family: var(--font-monumental, var(--font-display));
+    /* r422 W4 — the auth panel's brand is the surface's scale moment:
+       the poster word (the display ladder's top rung), not an h3 label. */
+    font-size: clamp(40px, 3.4vw, 56px);
+    line-height: 1.05;
+    font-weight: 400;
     color: var(--w-ink);
   }
   .w2-auth-panel-brand i { font-style: normal; color: var(--w-amber); }
@@ -156,8 +159,8 @@
     box-shadow: var(--w-shadow-1);
     padding: var(--w-s4) var(--w-s5);
   }
-  .w2-auth-panel-list b { font-family: var(--font-display); font-weight: 600; color: var(--w-ink); }
-  .w2-auth-panel-list span { color: var(--w-ink-2); font-size: var(--fs-caption, 0.8125rem); line-height: 1.7; }
+  .w2-auth-panel-list b { font-family: var(--font-display); font-weight: 600; color: var(--w-ink); font-size: var(--fs-lead, 1.1875rem); }
+  .w2-auth-panel-list span { color: var(--w-ink-2); font-size: var(--fs-body, 1rem); line-height: 1.7; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════
