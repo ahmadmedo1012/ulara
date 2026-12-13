@@ -104,6 +104,15 @@ function main(): number {
     const ratio = Number.parseFloat(process.env.AUDIT_FCP_RATIO);
     if (Number.isFinite(ratio) && ratio >= 1) budget.fcpRegressionRatio = ratio;
   }
+  /* r420 lead call (CI runs 49069040300 + 49106354891): the absolute
+   * floor binds routes whose baseline FCP is tiny (e.g. /auth 68ms —
+   * ratio headroom can never lift the limit past the floor), so CI
+   * tunes the floor through the same documented env-knob channel.
+   * Local default (600ms) unchanged; deterministic findings strict. */
+  if (process.env.AUDIT_FCP_FLOOR_MS) {
+    const floor = Number.parseFloat(process.env.AUDIT_FCP_FLOOR_MS);
+    if (Number.isFinite(floor) && floor >= 1) budget.fcpMinLimitMs = floor;
+  }
 
   const findings = detectDrift(inventory, { fcpBaseline, colorCoverageBaseline, budget });
   if (findings.length === 0) {

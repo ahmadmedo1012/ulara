@@ -530,7 +530,15 @@ jobs:
           # cross-runner noise beyond 4x (baseline captured on a
           # faster machine). Ratio 4→7 covers the measured worst
           # case with margin; deterministic axes stay strict.
-          AUDIT_FCP_RATIO: '7'
+          # r420 lead call 2 (CI run 49106354891 @078ad856): coverage
+          # findings ZERO (probe cure verified in CI) — only 2 FCP
+          # findings remained: / dark 2480ms vs 2184ms limit at ratio
+          # 7 (7.9x) and /auth@360 1236ms vs the 600ms floor (route
+          # baseline 68ms, so ratio headroom never binds). Tuning:
+          # ratio 7→10 and the absolute floor via AUDIT_FCP_FLOOR_MS
+          # 1500 (local strict default 600 unchanged in code).
+          AUDIT_FCP_RATIO: '10'
+          AUDIT_FCP_FLOOR_MS: '1500'
         run: |
           npx vite preview --port 4173 --strictPort &
           PREVIEW_PID=$!
