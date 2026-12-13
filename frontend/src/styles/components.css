@@ -33,15 +33,22 @@
      keeps 3-col .grid-3 / split .grid-2-1 layouts — ≥224px tiles at the
      band's narrowest (1025px viewport, 256px sidebar, 48px gutters),
      above the system's own 220px grid-auto floor. */
-  @media (max-width: 1024px) {
-    .grid-2-1, .grid-1-2 { grid-template-columns: 1fr; }
-  }
   /* r387 H68: the equal-column grid helpers had no rules — .grid-2,
      .grid-3, .grid-1-2 and the auto-fill tiles computed display:block, so
      their cards stacked full width at every size. Restored with tokens. */
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }
   .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: var(--sp-6); }
+  /* r420a9 — this fold MOVED below the base rules: it previously sat
+     above them, so the unconditional `1fr 2fr` (same layer, same
+     specificity, later) silently won at every width and the
+     documented ≤1024 collapse never applied — measured at 390 the
+     skills list column rendered fully off-screen (x=-106, w=135:
+     only orange-dot fragments peeked at the viewport edge, while
+     RTL overflow kept scrollWidth deceivingly clean). */
+  @media (max-width: 1024px) {
+    .grid-2-1, .grid-1-2 { grid-template-columns: 1fr; }
+  }
   .grid-auto-200 { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--sp-8) * 5), 1fr)); gap: var(--sp-4); }
   .grid-auto-260 { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--sp-8) * 6.5), 1fr)); gap: var(--sp-4); }
   @media (max-width: 1024px) {
