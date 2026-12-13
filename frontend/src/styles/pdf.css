@@ -786,6 +786,27 @@
 }
 .document-viewer-back { flex-shrink: 0; }
 
+/* r421f (F4) — the reading-progress hairline: a 2px amber line under
+   the reader head (transform scaleX only, RTL origin like the
+   .progress-fill idiom). Static seat — no transition, so reduced
+   motion needs no twin; the value just lands. The track reuses the
+   rule hairline so the paper owns the surface. */
+.doc-reading-progress {
+  block-size: var(--sp-0-5);
+  margin-block-end: var(--sp-2);
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--rule);
+}
+.doc-reading-progress-fill {
+  display: block;
+  block-size: 100%;
+  inline-size: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+}
+[dir="rtl"] .doc-reading-progress-fill { transform-origin: right center; }
+
 /* The annotations panel embedded in the mobile bottom Sheet — full
    width, natural height with an internal scroll; the fixed 320px side
    column is a desktop-only geometry. */

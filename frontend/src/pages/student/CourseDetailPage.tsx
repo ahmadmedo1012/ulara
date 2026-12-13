@@ -384,7 +384,12 @@ export default function CourseDetailPage() {
               raw API hue painted a purple bar over the wash (the
               reviewer census catch) and the tinted strip read muddy
               brown-purple in dark. */}
-          <ProgressBar value={lecProgress} showValue={false} ariaLabel="نسبة إكمال محاضرات المقرر" />
+          {/* r421f (F4): the fill rides the counting value (`progressValue`)
+              so the bar and the % readout move as one instrument — it
+              previously froze at the final `lecProgress` while the number
+              still counted up. Same rAF count-up, instant under reduced
+              motion (useCountUp guards it). */}
+          <ProgressBar value={progressValue} showValue={false} ariaLabel="نسبة إكمال محاضرات المقرر" />
           <div className="course-hero-progress-note text-sm text-muted">
             {countAr(watchedCount, ['محاضرة مكتملة', 'محاضرتان مكتملتان', 'محاضرات مكتملة', 'محاضرة مكتملة'])} من {data.lectures.length}
           </div>

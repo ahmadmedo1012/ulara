@@ -278,6 +278,28 @@ export default function DocumentViewerPage() {
           </span>
         )}
       </header>
+      {/* r421f (F4): the reading-progress hairline — the page counter's
+          silent twin. `numPages > 1` gates it (a one-page paper has
+          nowhere to travel); the fill rides transform scaleX only, and
+          reduced-motion gets the same value statically (no transition
+          to disable — the seat is a hairline, not an animation). */}
+      {numPages > 1 && (
+        <div
+          className="doc-reading-progress"
+          role="progressbar"
+          aria-label="تقدّم القراءة"
+          aria-valuemin={0}
+          aria-valuemax={numPages}
+          aria-valuenow={Math.min(currentPage, numPages)}
+          aria-valuetext={`الصفحة ${currentPage} من ${numPages}`}
+        >
+          <span
+            className="doc-reading-progress-fill"
+            style={{ transform: `scaleX(${Math.min(1, currentPage / numPages)})` }}
+            aria-hidden="true"
+          />
+        </div>
+      )}
 
       <div
         className="doc-reader"
