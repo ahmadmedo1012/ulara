@@ -174,7 +174,10 @@ describe('r168a — student dashboard leads its outline with its identity', () =
        pending mirror carries the literal h1, the error/preview/main
        states pass the title to the PageHeader pattern. */
     expect(page.match(/<h1 className="pf-page-title">لوحة التحكم<\/h1>/g)?.length).toBe(1);
-    expect(page.match(/title="لوحة التحكم"/g)?.length).toBe(3);
+    /* r420-live re-pin: the three PageHeader states now pass the title
+     * as a KineticHeading element (word-tile rise) — same identity
+     * contract, h1 text unchanged («لوحة التحكم» across tiles). */
+    expect(page.match(/title=\{<KineticHeading text="لوحة التحكم" \/>\}/g)?.length).toBe(3);
     // The greeting rides the masthead description (never a heading).
     expect(page).not.toMatch(/<h2 className="pf-page-title">/);
     // The welcome-hero is gone: no welcome-card anywhere.

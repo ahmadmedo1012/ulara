@@ -87,7 +87,10 @@ describe('ResetPasswordPage — the rate limit is not a dead link (r415)', () =>
     // the form is still there — the visitor can retry when the window clears
     expect(pwInput()).toBeInTheDocument();
     // and the terminal dead-link title never landed
-    expect(screen.queryByText('الرابط غير صالح أو انتهت صلاحيته')).toBeNull();
+    /* r420-live re-pin: the dead-link title renders via KineticHeading
+     * (word tiles) — getByText can no longer see the phrase; the h1
+     * accessible name carries it whole. */
+    expect(screen.queryByRole('heading', { level: 1, name: 'الرابط غير صالح أو انتهت صلاحيته' })).toBeNull();
   });
 
   it('a genuine token refusal (400 + the backend line) still lands the terminal dead-link state', async () => {
@@ -104,7 +107,7 @@ describe('ResetPasswordPage — the rate limit is not a dead link (r415)', () =>
       </MemoryRouter>,
     );
     await waitFor(() => {
-      expect(screen.getByText('الرابط غير صالح أو انتهت صلاحيته')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'الرابط غير صالح أو انتهت صلاحيته' })).toBeInTheDocument();
     });
     // the form is gone — the token is genuinely dead
     expect(screen.queryByLabelText(/كلمة المرور الجديدة/)).toBeNull();
@@ -130,7 +133,7 @@ describe('ResetPasswordPage — the rate limit is not a dead link (r415)', () =>
       const { unmount } = mount();
       await submitValidForm();
       await waitFor(() => {
-        expect(screen.getByText('تمّ تغيير كلمة المرور')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1, name: 'تمّ تغيير كلمة المرور' })).toBeInTheDocument();
       });
       expect(redirectTimerId).toBeDefined(); // the redirect timer was armed
       const clearedBefore = clearSpy.mock.calls.some((args) => args[0] === redirectTimerId);
