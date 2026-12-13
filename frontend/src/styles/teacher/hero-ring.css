@@ -56,14 +56,19 @@
   justify-content: center;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: var(--fs-mono-xs);
+  /* r420a8 (shell sweep, measured @1440/390): at the full mono-xs rung
+     (16px) the datum «83.2» + ٪ ran ~48px wide against the seat's
+     ~39px clear inner diameter (52px seat, r20/stroke4 in a 48 box) —
+     the digits crossed the arc stroke on both themes. 0.62× seats the
+     worst datum («100.0٪») inside the chord with margin. */
+  font-size: calc(var(--fs-mono-xs) * 0.62);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 
 .td-hero-ring-unit {
-  font-size: calc(var(--fs-mono-xs) * 0.82);
+  font-size: calc(var(--fs-mono-xs) * 0.52);
 }
 
 .td-hero-ring-label {
