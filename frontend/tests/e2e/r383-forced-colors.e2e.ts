@@ -45,6 +45,14 @@ test.describe('forced-colors: حدود الأزرار وحلقة التركيز'
 
   test('حلقة :focus-visible تقاس 3px مصمتة', async ({ page }) => {
     await page.goto('/');
+    /* r420a11: wait for the landing's own CTA to be visible BEFORE
+       tabbing — goto resolves at load, but under dev-server load the
+       React tree (and its first tabbables) mounts later; blind Tabs
+       fired into the boot plate/body read outline '' forever
+       (measured locally: deterministic fail at 8 workers, pass in
+       CI's 2-worker shard). The ring assertion below is unchanged:
+       the first real :focus-visible stop must measure 3px solid. */
+    await expect(page.locator('.w2-btn--primary').first()).toBeVisible();
     // Tab ينقل التركيز بأسلوب لوحة المفاتيح فيطابق :focus-visible؛ أيًّا
     // كان العنصر الذي يستقرّ عليه التركيز، قاعدة forced-colors العالمية
     // تفرض outline بسماكة 3px مصمتة.

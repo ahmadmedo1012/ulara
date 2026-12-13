@@ -37,6 +37,8 @@ async function settleDialog(page: Page) {
   });
 }
 
+type SeatRow = { cls: string; h: number; glyph: number | null };
+
 const SEAT_JS = `
 (() => {
   const out = [];
@@ -65,16 +67,23 @@ for (const coarse of [false, true]) {
     await page.getByRole('button', { name: 'سؤال جديد' }).first().click();
     await page.locator('.exa-choice-correct').first().waitFor({ state: 'visible' });
     await settleDialog(page); /* settle the dialog entrance scale — rects are transform-affected */
-    let rows: Array<{ cls: string; h: number; glyph: number | null }> = await page.evaluate(SEAT_JS);
-    expect(rows.length).toBeGreaterThan(0);
+    /* r420a11: poll for the seat rows instead of one instant read —
+       under shard load the first evaluate can land while the dialog
+       mounts (CI run 49069040300: rows.length===0 on the coarse
+       attempt, retry passed 22s; locally green). The floor loop
+       below is unchanged — only the mount wait is budgeted. */
+    await expect.poll(async () => (await page.evaluate<SeatRow[]>(SEAT_JS)).length).toBeGreaterThan(0);
+    let rows: SeatRow[] = await page.evaluate<SeatRow[]>(SEAT_JS);
     for (const r of rows) expect(r.h, `${r.cls} target height`).toBeGreaterThanOrEqual(floor);
     const glyphAuthor = rows.find((r) => r.glyph != null)?.glyph;
 
     /* مقعد 2: تفاصيل القالب — .exa-check الضابطة */
     await page.goto('/teacher/exams/tpl_e2e_quiz4', { waitUntil: 'domcontentloaded' });
     await page.waitForLoadState('networkidle').catch(() => {});
+    /* r420a11: same mount poll as seat 1 — networkidle can settle on
+       the skeleton before the template detail rows mount. */
+    await expect.poll(async () => (await page.evaluate<SeatRow[]>(SEAT_JS)).length).toBeGreaterThan(0);
     rows = await page.evaluate(SEAT_JS);
-    expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) expect(r.h, `${r.cls} target height`).toBeGreaterThanOrEqual(floor);
     await context.close();
 
