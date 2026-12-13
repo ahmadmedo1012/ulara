@@ -79,7 +79,11 @@ export function KineticHeading({ text, className }: KineticHeadingProps) {
           io.disconnect();
         }
       },
-      { threshold: 0.2 },
+      /* r424-a · A3 — pre-trigger: the rise begins as the heading's
+         foot crosses the viewport's lower fifth, so the word-rise
+         is underway when the eye arrives instead of starting cold
+         at 20% visibility. */
+      { threshold: 0.15, rootMargin: '0px 0px -12% 0px' },
     );
     io.observe(el);
     return () => io.disconnect();

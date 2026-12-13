@@ -10,6 +10,8 @@ import { LinkRowCard, StickyToc, usePageSections } from '../public-kit/kit';
 import { KineticHeading } from '../../components/kinetic/KineticHeading';
 // r405 (ember-public · W2): the document sheets' editorial additions.
 import '../../styles/public/public-editorial.css';
+/* r424-a · A3 — calm measure (≤70ch) + document type scale. */
+import '../../styles/public/legal-r424.css';
 // r369 slice B — the sheet rides the warm world: PublicShell chrome
 // (the landing's nav + footer), the kit's PageHead, and the T1 article
 // grammar. The lg-* names stay as the API the nine pages and their

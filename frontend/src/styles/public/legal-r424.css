@@ -1,0 +1,24 @@
+/* ════════════════════════════════════════════════════════════════════
+   r424-a · A3 — calm reading layer for the document sheets
+   (legal family + about/help/contact + /app, via LegalSheet).
+
+   Measured before this sheet (1440×900, 2026-12-13):
+   · the PageHead h1 painted at 84.96px/123px on policy sheets —
+     a landing-masthead size on a reading document. Calm scale:
+     the world h1 rung (≤56px), same lh contract.
+   · .lg-p measured 715px wide with no cap — on the widest cells
+     the measure drifts past a comfortable Arabic reading line.
+     Capped at 70ch; Arabic-first prose keeps its container rhythm.
+   The sticky contents rail (.r405-toc, fixed at 116px) already
+   rides these sheets — untouched here.
+   ════════════════════════════════════════════════════════════════════ */
+
+.lg .p369-h1 {
+  font-size: var(--w-fs-h1);
+  line-height: var(--w-lh-h1);
+}
+
+.lg-cell .lg-p,
+.lg .lg-p-statement {
+  max-inline-size: 70ch;
+}

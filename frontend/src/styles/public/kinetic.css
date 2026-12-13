@@ -19,6 +19,14 @@
   top: 0.35em;
 }
 
+/* r424-a · A3 — the bare space between inline display words
+   measured 5px at 40px on /auth (the monumental face's space is
+   narrow): consecutive words read as one cursive mass. A word-
+   level gap keeps the tiles distinct without touching the rise. */
+.kh-word + .kh-word {
+  margin-inline-start: 0.18em;
+}
+
 .kh.is-in .kh-word {
   animation: kh-word-in var(--motion-duration-brand-draw-word) var(--ease-soft) forwards;
   animation-delay: calc(var(--kh-i, 0) * 70ms);
@@ -52,6 +60,14 @@
 .nf-title .kh-cine::after { margin-block-end: 0.1em; }
 
 @media (prefers-reduced-motion: reduce) {
+  .kh-word { opacity: 1; top: 0; }
+  .kh.is-in .kh-word { animation: none; }
+}
+
+/* r424-a · A3 — no-JS safety: words start hidden ONLY because the
+   island observer will reveal them; scripting:none means no
+   observer exists, so the finished frame paints immediately. */
+@media (scripting: none) {
   .kh-word { opacity: 1; top: 0; }
   .kh.is-in .kh-word { animation: none; }
 }
