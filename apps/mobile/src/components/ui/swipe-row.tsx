@@ -29,7 +29,7 @@
  * gesture wrapper, no panel (read rows on the inbox).
  */
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import { I18nManager, PixelRatio, Pressable, StyleSheet, View } from "react-native";
+import { I18nManager, Pressable, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   interpolate,
@@ -124,11 +124,11 @@ export function SwipeRow({
     setOpen(next);
   }, []);
 
-  /* Gesture translations arrive in PHYSICAL px while actionWidth is dp
-     (emulator 2026-12-14: the 96dp reveal clamped at 96px = 36dp, so the
-     panel label stayed under the row). All worklet maths runs in px;
-     the panel style width stays dp and RN converts it. */
-  const widthPx = actionWidth * PixelRatio.get();
+  /* All gesture maths runs in dp: RNGH translations and Reanimated
+     transforms are both in points on Android (emulator 2026-12-14: the
+     row followed the finger 1:1 past a 252-unit clamp, proving dp).
+     actionWidth is dp everywhere — style, clamp, detent, spring. */
+  const widthPx = actionWidth;
   const panelStyle = useAnimatedStyle(() => {
     "worklet";
     return { opacity: interpolate(-Math.abs(tx.value), [-widthPx, 0], [1, 0]) };
@@ -170,7 +170,7 @@ export function SwipeRow({
       const moved = rtl ? e.translationX : -e.translationX;
       const l = clampSwipe(startLogical + moved, widthPx);
       tx.value = rtl ? l : -l;
-      const d = detentAt(l, actionWidth);
+      const d = detentAt(l, widthPx);
       if (d !== pastDetent.value) {
         pastDetent.value = d;
         runOnJS(tick)();
