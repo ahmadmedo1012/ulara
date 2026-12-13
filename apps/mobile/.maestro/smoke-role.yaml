@@ -289,28 +289,28 @@ appId: ly.ulara.app
 # below the card, fast fling up), then let scrollUntilVisible finish
 # the last stretch to the button.
 - swipe:
-    startPoint: "50%, 88%"
-    endPoint: "50%, 12%"
+    start: "50%, 88%"
+    end: "50%, 12%"
     duration: 300
 - swipe:
-    startPoint: "50%, 88%"
-    endPoint: "50%, 12%"
+    start: "50%, 88%"
+    end: "50%, 12%"
     duration: 300
 - swipe:
-    startPoint: "50%, 88%"
-    endPoint: "50%, 12%"
+    start: "50%, 88%"
+    end: "50%, 12%"
     duration: 300
 - swipe:
-    startPoint: "50%, 88%"
-    endPoint: "50%, 12%"
+    start: "50%, 88%"
+    end: "50%, 12%"
     duration: 300
 - swipe:
-    startPoint: "50%, 88%"
-    endPoint: "50%, 12%"
+    start: "50%, 88%"
+    end: "50%, 12%"
     duration: 300
 - swipe:
-    startPoint: "50%, 88%"
-    endPoint: "50%, 12%"
+    start: "50%, 88%"
+    end: "50%, 12%"
     duration: 300
 - scrollUntilVisible:
     element:
