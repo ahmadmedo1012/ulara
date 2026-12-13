@@ -540,7 +540,7 @@ export default function SettingsPage() {
         <SheetEmpty
           title="العربية (الوحيدة حاليًا)"
           desc="إضافة لغات أو نظام أرقام بديل قرار إطلاقٍ لاحق."
-          code="SINGLE-LANGUAGE"
+          code="AR"
         />
       </SheetSection>
 
@@ -554,7 +554,6 @@ export default function SettingsPage() {
         <SheetEmpty
           title="قريبًا"
           desc="اليوم: تغيير كلمة المرور (القسم [03]) يُنهي جلسات بقية الأجهزة فورًا."
-          code="PENDING"
         />
       </SheetSection>
 

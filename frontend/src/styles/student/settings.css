@@ -82,3 +82,16 @@
     font-weight: 600;
   }
 }
+
+/* ── r421-F5 · the honest seats are notes, not load frames ───────────
+   [06] اللغة and [07] الجلسات rendered the shared .sg-empty register at
+   its 96px load-state padding: two short settings notes read as two
+   broken empty cards on the same sheet as live rows. Compact them here
+   only (the :has() gate keeps other pages' empty states untouched). */
+.pf-page:has(.set-row) .sg-empty {
+  padding-block: var(--w-s6);
+  gap: var(--w-s2);
+}
+.pf-page:has(.set-row) .sg-empty-frame {
+  --sg-empty-size: var(--w-s8);
+}
