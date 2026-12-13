@@ -111,6 +111,34 @@
   line-height: var(--w-lh-body);
   max-inline-size: 58ch;
 }
+/* Dark re-pin (r420a10): --w-ink/--w-paper are theme POLES, so the
+   stage flipped to a cream band in dark while its amber seats stayed
+   tuned for the deep ground — measured 1.73:1 (eyebrow, idx and the
+   three claims) at 1440/390 dark. Re-pin to the stable pair the
+   footer already rides: in dark, background var(--w-paper) resolves
+   to the deep #141126 and var(--w-ink) to the light #F5EFE2, so the
+   chapter stays deep in both themes and amber keeps its ground.
+   Light theme untouched. */
+:root[data-theme='dark'] .w2-inkstage {
+  background: var(--w-paper);
+  color: var(--w-ink);
+}
+:root[data-theme='dark'] .w2-inkstage .ink-title,
+:root[data-theme='dark'] .w2-inkstage .ink-role {
+  color: var(--w-ink);
+}
+:root[data-theme='dark'] .ink-lede {
+  color: color-mix(in srgb, var(--w-ink) 78%, transparent);
+}
+:root[data-theme='dark'] .ink-line {
+  border-block-start-color: color-mix(in srgb, var(--w-ink) 18%, transparent);
+}
+:root[data-theme='dark'] .ink-line:last-child {
+  border-block-end-color: color-mix(in srgb, var(--w-ink) 18%, transparent);
+}
+:root[data-theme='dark'] .ink-line-text {
+  color: color-mix(in srgb, var(--w-ink) 74%, transparent);
+}
 
 /* ── 2 · pillars: pinned horizontal gallery (desktop) ───────────── */
 @media (min-width: 961px) {

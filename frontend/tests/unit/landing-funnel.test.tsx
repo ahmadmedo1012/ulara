@@ -158,6 +158,24 @@ describe('landing funnel — source contract (r164b → world/2)', () => {
     expect(cta).toContain('ROUTES.auth');
   });
 
+  it('the ink stage stays deep in dark: the amber seats keep their ground (r420a10)', () => {
+    /* --w-ink/--w-paper are theme poles: without the dark re-pin the
+       stage flipped cream in dark and the amber eyebrow/idx/claims
+       measured 1.73:1 against it. The re-pin rides the stable pair
+       (dark bg --w-paper = deep, fg --w-ink = light). */
+    const sheet = stripComments(read('src/styles/landing/landing-stage-chapters.css'));
+    expect(sheet).toContain(":root[data-theme='dark'] .w2-inkstage");
+    expect(sheet).toMatch(
+      /:root\[data-theme='dark'\] \.w2-inkstage\s*\{[^}]*background:\s*var\(--w-paper\)/,
+    );
+    expect(sheet).toMatch(
+      /:root\[data-theme='dark'\] \.ink-lede\s*\{[^}]*color:\s*color-mix\(in srgb, var\(--w-ink\) 78%, transparent\)/,
+    );
+    expect(sheet).toMatch(
+      /:root\[data-theme='dark'\] \.ink-line-text\s*\{[^}]*color:\s*color-mix\(in srgb, var\(--w-ink\) 74%, transparent\)/,
+    );
+  });
+
   it('the idle warm-up warms BOTH auth boundaries (r162 /auth + r164b /auth/register)', () => {
     const warmAt = landing.indexOf('const warm = () => {');
     expect(warmAt).toBeGreaterThanOrEqual(0);
