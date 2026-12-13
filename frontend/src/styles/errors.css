@@ -149,6 +149,15 @@
   inline-size: clamp(221px, 33vw, 331px);
   aspect-ratio: 120 / 152;
 }
+/* r422-a15 — /maintenance joins the /404 plate family (PublicShell
+   chrome above the seat): the server-waking drawing reserves its
+   true 120/152 ratio on the p369 seat too, sized narrower than the
+   bare nf sheet so the primary way home stays inside the first
+   fold under the public header (r397 contract, measured). */
+.p369-notfound-ill[data-ill='server-waking'] {
+  inline-size: clamp(176px, 22vw, 224px);
+  aspect-ratio: 120 / 152;
+}
 /* the drawing fills its reserved seat uncapped (the kit's 200px
    svg cap in components.css lifted here, as on /404). */
 .nf-illustration .illustration > svg {
