@@ -1,26 +1,27 @@
 # ULARA r422 — live state (<=30 lines, rewritten per phase)
 
-Head: `08602ade` on `main` (r420 close-out). After the filmstrip build `078ad856`: `deabfcfb` FCP budget call 2 (ratio 7->10, CI floor 1500ms), `08602ade` world.css -75 orphaned journey-track lines.
+Head: Wave 1 pushed from `wip/r422-wave1` (landing story v2). Base was `b2a9ea2f`.
 
-## Shipped (on main, Vercel READY per push)
-- r420 lead: GSAP stage + poster hero + pinned chapters + StageProgress/Cursor; lazy landing (~32.7KB gz entry); 404 plate; motion gate + color/raw-css clean.
-- r420 A: lazy-CSS x3, hero-ring, print, Geist-Mono Arabic-join, KPI deltas, StickyCta pin, drift probe (CLEAN, no baseline regen).
-- r420 B: SDK58, glass tab bar, progress arc, hero-wash; capture rig fixes; onboarding/login emulator-verified.
-- Mobile: `@shopify/react-native-skia` removed (zero imports) — APK smaller.
+## Shipped (on main, this round)
+- Ch. «أُلارا من الداخل» = hero object: ~1160px ink frame + deep shadow, tone-dot role chips, live 01–05 counter, pointer tilt, staggered morph (landing-hero-object.css).
+- Story band = «الورق والحبر»: ruled paper sheets w/ doc-type tags, 3 depth layers, amber light + grain; arrive→align→assemble into the account window.
+- Pillars = FIVE windowed screens (docs viewer + exam shell added) under a scroll-linked rail; FIXED the r420 cascade bug (bento grid rule beat the gallery flex — gallery was a static grid on main).
+- Rhythm: giant amber InkStage numerals + poster «أُلارا.» strip; poster SeamArt/PostArt replace clip-art; footer closing beat (window folds into amber key).
+- Phones: window body = snap panel track (one idea/screen), rail = one scroll row; overflow 0 at 390.
+- Engine: Flip registered in stage.ts. 4 stylelint errors fixed; ratchet re-pinned 115→121 / 63→68 (measured drift on pristine HEAD, reason in commit).
 
-## Verified last round (r420)
-Unit 3454/3454 @18a849c1; kinetic-adjacent 70/70; static gates green; prod InkStage dark #141126; emulator welcome/login @font_scale 2.0 clean.
+## Verified this wave
+tsc, vite build, vitest 3454/3454, funnel+truthfulness+icons pins, check-raw-css/colors/motion-tokens/life gates green, stylelint ratchet green, filmstrips 1440+390 reviewed per slice, overflow 0 both.
 
 ## Red / known
-- r422 landing story v2 (ch. "من الداخل" hero object, paper->account moment, pinned gallery, rhythm, clip-art, phone story, footer beat): NOT STARTED. These slices need a local build + 1440/390 filmstrip before any push.
-- Product sweep lane red (P1 0 after 078ad856; residual P2/P3 only); FCP advisory noise.
-- Pixel baselines stale by design (no regen without per-delta verify).
+- FCP advisory noise; pixel baselines stale by design (no regen).
+- Product sweep lane P2/P3 residual only.
 
 ## Next 5 actions
-1. Local: `git fetch --prune`; worktree off `origin/main`; `npm ci --ignore-scripts`.
-2. Ch. "من الداخل" -> hero object at ~1100px, ink frame, GSAP Flip role morph, cursor tilt (extend `lib/motion/stage.ts`).
-3. Paper->account signature moment (3 depth layers, paper grain), then pinned 4-5 screen gallery replaces the 3 cards.
-4. Rhythm: alternate paper/ink/amber-wash; two >=40vw scale-contrast moments; replace pastel-bar clip-art.
-5. Phone web snap panels + footer close beat; then Wave 3 student home/dashboard.
+1. Wave 2: phone chrome — overlay menu stagger, route View Transitions, LCP check on mid phone.
+2. Wave 3: student home/dashboard flagship (living greeting header, timetable scrub, DrawSVG progress, exam plates, KPI count-ups, Chart.js crosshair).
+3. Auth + app-download + 404/403/500 in the kinetic language.
+4. F2/F3: teacher gradebook + admin command palette (Linear-grade, Arabic).
+5. Mobile: Reanimated 4 polish (splash hand-off, shared-element list→detail, haptic grammar).
 
 Owner-only: real-phone feel, Apple/Google accounts, FCM/APNs.
