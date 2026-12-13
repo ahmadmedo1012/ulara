@@ -422,7 +422,7 @@ export default function AuthPage() {
                 (.auth-meta, mono metric role). A real Arabic phrase —
                 journey-meta precedent — so it stays in the accessibility
                 tree, unlike the bento's purely decorative code badges. */}
-            <span className="auth-meta">(بوابة المنصّة)</span>
+            <span className="auth-meta">بوابة المنصّة</span>
             {/* R315 (K-I): the heavy tight display heading — NO tashkeel
                 (the tanween on «مرحباً» is dropped per the owner sheet
                 rule), lh ~1, two lines max, joins never tracked. */}

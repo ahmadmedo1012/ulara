@@ -267,3 +267,11 @@
   }
   .w2-auth-panel-art [data-life-depth] { animation: none; }
 }
+
+/* ── r420-live · side-panel art must whisper: the HeroArt orbit reads
+ * as random planet shapes at full strength, worst in dark where it
+ * was never actually covered (the earlier dark rule targeted a
+ * stale .auth-side-art class). Light keeps presence at .85; dark
+ * drops to .3 so the panel reads as texture behind the brand list. ── */
+.w2-auth-panel-art { opacity: 0.85; }
+:root[data-theme='dark'] .w2-auth-panel-art { opacity: 0.3; }
