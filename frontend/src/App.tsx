@@ -52,14 +52,18 @@ import { destroyGuestLenis, getLenis, initGuestLenis } from './lib/motion/sheetL
    becomes its own chunk at build time, so the initial load
    only ships the shell + the first page the user lands on.
    ─────────────────────────────────────────────────────────── */
-/* r371 — the landing is EAGER again: its JS is 1.8KB gz (its CSS already
- * rides the entry graph), and the lazy boundary cost the LCP a full
- * dependency round-trip AFTER the entry executed — the r370 instrument
- * measured the hero's lead painting ~600ms after DCL on throttled 4G
- * while /auth (eager graph) painted its text at DCL+0. The landing is
- * the most-visited route; paying 1.8KB of the entry ceiling (50→52 of
- * 92) to delete the second wait is the documented trade. */
-import LandingPage from './pages/LandingPage';
+/* r420 — the landing is LAZY again, and its premise inverted: r371
+ * made it eager when its JS cost 1.8KB gz against a ~600ms measured
+ * round-trip. r420's stage (GSAP + ScrollTrigger + SplitText +
+ * paper shaders, ~60KB gz) now rides the landing, so eager taxed
+ * EVERY route's entry chunk (index gz 101.8 → landing-only seats
+ * leave it). Authed root hits pay nothing extra: HomeRedirect's
+ * gate never renders the landing subtree for a signed-in user, and
+ * guests get the shared BootAwareFallback splash while the chunk
+ * lands — the same trade every other public route already makes.
+ * The r370 LCP instrument's lesson stands if a future landing-only
+ * payload shrinks back to noise: re-eager it then, with numbers. */
+const LandingPage = lazy(() => import('./pages/LandingPage'));
 /* r152j (A7): NotFoundPage used to be the ONE static route import —
    violating this file's own lazy contract and dragging the
    Illustration + the whole 10-scene registry into the entry chunk
