@@ -217,4 +217,20 @@
     background: var(--w-amber-soft);
     border-color: var(--w-amber-deep);
   }
+
+  /* ── 7 · r421f F7 — the kind dots must stay distinguishable ─────
+     The base .cal-dot seats kind → --accent / --gold-ink /
+     --danger-ink / --chart-5 (student.css). Through the world
+     aliases, class and assignment collapse to two ambers
+     (#F5A93A / #C9801A in dark) and live lands on a muted grey
+     — the legend's four kinds read as one repeated amber dot
+     (dark sweep at 1440). The kinds now ride the decorative
+     shape palette (never text): amber for classes (the page's
+     primary kind), mint for assignments, coral-danger for
+     exams, sky for live — four seats a reader can tell apart
+     in both themes, no token file touched. */
+  .cal-dot[data-kind='class'] { background: var(--w-amber); }
+  .cal-dot[data-kind='assignment'] { background: var(--w-shape-mint); }
+  .cal-dot[data-kind='exam'] { background: var(--w-danger); }
+  .cal-dot[data-kind='live'] { background: var(--w-shape-sky); }
 }
