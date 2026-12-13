@@ -9,6 +9,10 @@ import { PostArt } from '../worldArt';
 import '../../../../styles/landing/landing-trust.css';
 import '../../../../styles/landing/stage2-artdir.css';
 import '../../../../styles/landing/landing-rhythm-r422.css';
+/* r424 L2 — composed principles poster + per-principle shape seats. */
+import '../../../../styles/landing/landing-principles-r424.css';
+import { useEffect, useRef } from 'react';
+import { gsap, stageMatchMedia } from '../../../../lib/motion/stage';
 
 const PRINCIPLES = [
   {
@@ -30,9 +34,37 @@ const PRINCIPLES = [
 ] as const;
 
 export default function Principles() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const artRef = useRef<HTMLDivElement>(null);
+
+  /* r424 L2 — slow poster parallax: the composition drifts against
+     the word as the band crosses the viewport (depth without noise).
+     Reduced motion keeps the static composed poster. */
+  useEffect(() => {
+    const section = sectionRef.current;
+    const art = artRef.current;
+    if (!section || !art) return undefined;
+    const svg = art.querySelector<SVGElement>('.w2-post-art');
+    const word = art.querySelector<HTMLElement>('.w2-principles-word');
+    if (!svg) return undefined;
+    return stageMatchMedia(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      });
+      tl.to(svg, { y: -34, ease: 'none' }, 0);
+      if (word) tl.to(word, { y: 22, ease: 'none' }, 0);
+      return undefined;
+    });
+  }, []);
+
   return (
-    <section className="w2-principles" aria-labelledby="w2-principles-title">
-      <div className="w2-principles-art" aria-hidden="true" data-w2-reveal>
+    <section className="w2-principles" aria-labelledby="w2-principles-title" ref={sectionRef}>
+      <div className="w2-principles-art" aria-hidden="true" data-w2-reveal ref={artRef}>
         <span className="w2-principles-word">أُلارا<i>.</i></span>
         <PostArt />
       </div>

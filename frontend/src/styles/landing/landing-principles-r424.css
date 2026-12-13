@@ -1,0 +1,66 @@
+/* ══════════════════════════════════════════════════════════════════
+   r424 L2 — the principles frame, composed.
+   BEFORE: pastel shapes floated small at the column foot on beige;
+   the four principles were typographically identical rows.
+   NOW: the poster IS the column — monumental word, a large overlap-
+   shadowed composition with slow scroll parallax (component), and
+   each principle carries its own shape seat (arch · disc · sheet ·
+   half-disc) in the palette, tied to its row like a poster legend.
+   ══════════════════════════════════════════════════════════════════ */
+@media (min-width: 961px) {
+  .w2-principles { grid-template-columns: 1.08fr 1fr; }
+}
+.w2-principles .w2-principles-art .w2-post-art {
+  inline-size: min(470px, 100%);
+  filter: drop-shadow(0 34px 44px color-mix(in srgb, var(--w-ink) 20%, transparent));
+  will-change: transform;
+}
+.w2-principles .w2-principles-word { will-change: transform; }
+.w2-principles-word { font-size: clamp(72px, 7.2vw, 124px); }
+
+/* each principle owns a shape — the poster legend, read top-to-bottom */
+.w2-principles .w2-principles-list { display: grid; gap: var(--w-s6); }
+.w2-principles .w2-principles-list li {
+  position: relative;
+  padding-inline-start: 34px;
+  padding-block-end: var(--w-s5);
+  border-block-end: 1px solid color-mix(in srgb, var(--w-ink) 9%, transparent);
+}
+.w2-principles .w2-principles-list li:last-child { border-block-end: 0; }
+.w2-principles .w2-principles-list li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 4px;
+  inline-size: 18px;
+  block-size: 18px;
+  background: var(--w-amber);
+}
+/* 1 · arch over the disc-seat (العربية أولًا) */
+.w2-principles .w2-principles-list li:nth-child(1)::before {
+  border-radius: 9px 9px 0 0;
+  background: var(--w-shape-sun);
+}
+/* 2 · the disc (داخل أسوار جامعتك) */
+.w2-principles .w2-principles-list li:nth-child(2)::before {
+  border-radius: 50%;
+  background: var(--w-shape-peach);
+}
+/* 3 · the folded sheet (هادئة بلا ضجيج) */
+.w2-principles .w2-principles-list li:nth-child(3)::before {
+  border-radius: 4px;
+  background: var(--w-shape-lilac);
+  transform: rotate(-8deg);
+}
+/* 4 · the half-disc (نهار وليل) */
+.w2-principles .w2-principles-list li:nth-child(4)::before {
+  border-radius: 9px 0 0 9px;
+  background: var(--w-shape-sky);
+}
+.w2-principles .w2-principles-list h3 { font-size: 1.28rem; line-height: 1.45; }
+.w2-principles .w2-principles-list p { font-size: 1.02rem; line-height: 1.85; max-inline-size: 52ch; }
+
+@media (max-width: 900px) {
+  .w2-principles .w2-principles-art .w2-post-art { inline-size: min(300px, 84%); }
+  .w2-principles .w2-principles-list { gap: var(--w-s5); }
+}
