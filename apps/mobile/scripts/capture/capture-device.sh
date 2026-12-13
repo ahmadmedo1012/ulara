@@ -98,9 +98,28 @@ case "$SET" in
     # the size-density matrix: HOME + calendar at 320/360 wide × font
     # 1.0/2.0, portrait locked (a minimum-WIDTH audit — the old single
     # 320 pass inherited the landscape combo's rotation lock). The
-    # session persists from the combo legs; the lightweight shots-size
-    # flow relaunches and waits for the dashboard, then shots-calendar-size
-    # opens the calendar and shoots it only once it is verified on screen.
+    # lightweight shots-size flow relaunches (session kept) and waits
+    # for the STUDENT dashboard, then shots-calendar-size opens the
+    # student calendar and shoots it only once it is verified on screen.
+    # r422 B forensics (capture run 49106291365, pixel_5 Object leg):
+    # ALL eight size combos failed at the same assert — the step-005
+    # hierarchy + screenshot of the first failure (131310 shots-size)
+    # show the OWNER dashboard («لوحة التحكم», tabs اللوحة/المستخدمون/
+    # الحيّ/الإشعارات/الحكومة — no «الرئيسية» tab at all), because the
+    # landscape combo above ends with OWNER and shots-role clearState
+    # logins replace the session per role. The app was correct; the
+    # persisted-session assumption was stale. Seed the student session
+    # explicitly (the proven shots-role login, portrait, font 1.0)
+    # before the matrix and fail fast if the seed does not land.
+    adb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1 || true
+    adb shell settings put system user_rotation 0 >/dev/null 2>&1 || true
+    adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+    adb shell cmd uimode night no >/dev/null 2>&1 || true
+    sleep 3
+    "$MAESTRO" test apps/mobile/.maestro/shots-role.yaml \
+        -e EMAIL=student@test.ly -e PASSWORD=12345678 -e ROLE=STUDENT -e SHOT="$DEVICE-size-seed" \
+      || { echo "::error::size-pass student session seed failed ($DEVICE) — shots-size assumes the student session persists"; exit 1; }
+    NODE_PATH=tools/node_modules node apps/mobile/scripts/capture/verify-login.js student@test.ly || exit 1
     for SIZE in 320x568 360x640; do
       for FONT in 1.0 2.0; do
         TAGSIZE="$DEVICE-${SIZE%x*}-f$FONT"
