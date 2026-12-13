@@ -280,8 +280,13 @@
 
 /* below 340px the side-by-side starves the value column (47px at 280 —
    the SHA-256 wraps into an 8-line tower). The label rides above the
-   value instead; desktop keeps the measured side-by-side. */
-@media (max-width: 340px) {
+   value instead; desktop keeps the measured side-by-side.
+   r422-a7 (/app at 390, measured): the starve persists to 480 — the
+   label column squeezes to 39px («بصمة الملف SHA-256» wraps 4 lines
+   incl. a hyphen break) while the value holds 161px (SHA 4 lines).
+   Stack below 480 so the label reads one line and the fingerprint
+   gets the row's full width; ≥481 keeps the side-by-side. */
+@media (max-width: 480px) {
   .p369-rail-row { flex-direction: column; align-items: stretch; }
 }
 .p369-rail-value {
