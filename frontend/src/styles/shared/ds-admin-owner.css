@@ -938,3 +938,23 @@ body:has(.r305ao) .owner-confirm-actions .btn.danger {
   align-items: start;
 }
 
+/* ═══ r421f (F4) — the attention strip stops reading as a banner ═══
+   «يحتاج انتباهك» renders a full-width LedgerPanel whose single
+   LedgerRow (title + one muted line) floated alone in a wide frame —
+   a title and one line in a near-empty card (F7 desktop capture).
+   The panel now hugs its rows: padding drops one rung and the row
+   content steps tighter, so the strip reads as one ledger line
+   instead of a banner with dead air. Rows with two entries keep the
+   same seat (the hairline between them stays). Scoped to the
+   dashboard's own class — the shared Ledger stays canonical
+   everywhere else. */
+.r305ao .admin-priorities .ledger-row {
+  padding-block: var(--w-s2);
+}
+.r305ao .admin-priorities .ledger-what {
+  line-height: var(--w-lh-h4);
+}
+.r305ao .admin-priorities .ledger-what small {
+  line-height: var(--w-lh-h4);
+}
+
