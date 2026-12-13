@@ -5480,6 +5480,19 @@ a.list-row:active {
 .r321x-page .oex-timer,
 .r321x-page .oex-save-warn { border-radius: 0; }
 
+/* r421f (F4) — the moderation queue's StatStrip seats 2 + 1-half on
+   phone widths: the shared auto-fit grid repeats tracks, so the
+   third cell («حالة النظام») hugs half the row, leaving an empty
+   fourth seat (F7 phone capture, /quality/exam-moderation). The
+   orphan spans the full row under 640px: a 2 + 1 rhythm. Scoped to
+   the exams family's root — the shared strip stays canonical
+   elsewhere. */
+@media (max-width: 639px) {
+  .r321x-page .stat-strip > :nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 /* r387 V3: the lecture video-source picker (VideoUploadField) shipped with
    no styles at all, so the tab row stacked icon over label and the hint ran
    into the next field in the add-lecture modal. Two-cell hairline tab row,
