@@ -58,40 +58,16 @@
      is honest, and the shell keeps its living motion on the
      compositor (the orbiting medallion ring, the bell spring). */
 }
-/* the illustrated shapes: a peach sun high behind the brand, a sky
-   arc low above the footer — pastel on ink, static, transparent to
-   the pointer */
-.has-shell .sidebar-nav::before,
-.has-shell .sidebar-nav::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: var(--z-behind);
-}
-.has-shell .sidebar-nav::before {
-  inline-size: 240px;
-  block-size: 240px;
-  inset-inline-start: -110px;
-  inset-block-start: -130px;
-  /* stage2-lead: the disc fades radially instead of ending in a hard
-     edge — the solid circle's rim sliced straight through the first
-     section label and the low rows, reading as a rendering glitch
-     behind live text (measured live @1440: rim crossing «الرئيسية»).
-     Same token, same seat; only the edge dissolves. */
-  background: radial-gradient(circle,
-    color-mix(in srgb, var(--w-shape-peach) 20%, transparent) 0%,
-    color-mix(in srgb, var(--w-shape-peach) 0%, transparent) 64%);
-}
-.has-shell .sidebar-nav::after {
-  inline-size: 300px;
-  block-size: 300px;
-  inset-inline-end: -150px;
-  inset-block-end: -170px;
-  background: radial-gradient(circle,
-    color-mix(in srgb, var(--w-shape-sky) 16%, transparent) 0%,
-    color-mix(in srgb, var(--w-shape-sky) 0%, transparent) 64%);
-}
+/* r420e · A — the peach/sky pastel discs behind the nav rows are
+   RETIRED. Two attempts to fade them (stage2-lead's radial dissolve,
+   then a tighter 48% stop) still left a hard-edged tinted patch in
+   the panel's top corner in the r420-shell captures: the disc
+   centres sit ~10px inside the nav's top corners, so the ellipse
+   clip (border-radius:50%) and the scroll container's overflow clip
+   both slice the radial fade mid-tint — a straight seam across live
+   rows no matter the stop. Flat ink is the panel's ground now; the
+   brand medallion's own peach disc + amber orbit (§2) remain the
+   panel's one ornament. */
 /* the panel's own chrome reads paper-on-ink (the stock seats were
    authored for the light panel) */
 .has-shell .sidebar .sidebar-collapse-btn,
@@ -202,6 +178,18 @@
   gap: var(--w-s1);
   letter-spacing: 0;
   font-size: var(--w-fs-caption);
+  color: color-mix(in srgb, var(--w-paper) 82%, var(--w-ink));
+}
+/* r420e · A (shell audit): the section labels rendered at
+   rgb(75,71,104) — --text-secondary, the PAGE ground's secondary ink
+   — sitting on the ink panel at ~1.6:1 (measured computed style +
+   crop in the r420-shell captures: «الرئيسية» barely legible beside
+   its paper rows). The r369-shell/r397 sheets' secondary-ink rules
+   win the cascade over the rule above in the built bundle, so the
+   panel's own seat takes the stronger (0,3,0) specificity: the
+   labels are panel furniture and must read paper-on-ink like every
+   other sidebar word. */
+.has-shell > .sidebar .nav-section-label {
   color: color-mix(in srgb, var(--w-paper) 82%, var(--w-ink));
 }
 /* the section's hairline runs from the label to the panel edge */
@@ -455,7 +443,18 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
 @media (max-width: 640px) {
   .r404-crumb-home { display: none; }
   .r404-crumb { flex-shrink: 1; }
-  .r404-crumb-page { min-inline-size: 0; }
+  .r404-crumb-page { min-inline-size: 0; font-size: var(--w-fs-caption); }
+  /* r420e · A (shell audit, measured): the r420d crumb fix fit
+     «لوحة التحكم» (90px seat) but the longest role name — admin's
+     «لوحة إدارة المؤسسة» (~148px at body size) — still ellipsized
+     to «لوحة إدارة ا…» at 390: burger 44 + actions 200 (incl. the
+     full-menu trigger) left the title a 90px seat. The phone burger
+     already opens the drawer nav, so the full-screen-menu trigger
+     stands down ≤640 (its destinations live in the drawer + dock),
+     and the page segment takes the caption rung where it is the
+     phone band's only title read. ~52px freed + 13px face: the
+     longest name fits whole (pinned in r420-shell admin capture). */
+  .topbar-fsm-trigger { display: none; }
 }
 
 /* the topbar's own quick toggles (theme · density) — 44px seats */

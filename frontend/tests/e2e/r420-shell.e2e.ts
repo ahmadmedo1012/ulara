@@ -149,5 +149,16 @@ test.describe('r420d shell audit — admin', () => {
   test('admin dashboard', async ({ page }) => {
     await capture(page, '/admin/dashboard', 'admin', { drawer: true });
     await expect(page.locator('.content h1')).toContainText('لوحة إدارة المؤسسة', { timeout: 15000 });
+    // r420e · A — the longest role name must also fit whole at 390
+    // (r420d's student pin held at a 90px seat; admin's 18-char name
+    // ellipsized to «لوحة إدارة ا…» until the fsm trigger stood down
+    // ≤640 and the segment took the caption rung — app-shell.css).
+    const crumb = await page.evaluate(() => {
+      const el = document.querySelector('.r404-crumb-page');
+      return el ? { text: el.textContent?.trim(), scrollW: el.scrollWidth, clientW: el.clientWidth } : null;
+    });
+    console.log(`[r420e-crumb] ${JSON.stringify(crumb)}`);
+    expect(crumb?.text, 'admin 390 crumb carries the full page name').toBe('لوحة إدارة المؤسسة');
+    expect(crumb?.scrollW ?? 0, 'admin 390 crumb-page truncated').toBeLessThanOrEqual((crumb?.clientW ?? 0) + 1);
   });
 });
