@@ -64,6 +64,20 @@
       inset-inline-start: calc(-1 * var(--sp-2));
     }
   }
+
+  /* ── 3 · the KPI band's orphan third cell (r421f) ─────────────────
+     The shared auto-fit grid repeats 160px tracks, so the three-cell
+     band (total · unread · read) seats 2 + 1-half at 390px — the
+     third tile hugs half the row, leaving an empty fourth seat
+     (F7 phone capture, /quality/notifications — the same AlertsPage
+     serves student · teacher · quality). The orphan spans the full
+     row under 640px: a 2 + 1 rhythm. Scoped to this page's root —
+     the shared band stays canonical elsewhere. */
+  @media (max-width: 639px) {
+    .r405-alerts .sg-kpis > :nth-child(3):last-child {
+      grid-column: 1 / -1;
+    }
+  }
 }
 
 /* ═════════════════════════════════════════════════════════════════════
