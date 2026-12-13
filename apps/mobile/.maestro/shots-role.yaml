@@ -51,7 +51,8 @@ appId: ly.ulara.app
 #   2. pressKey Enter (the R336 forensics' safe window: the IME is
 #      OPEN — the hardware enter submits the focused field; it only
 #      degenerates to BACK once the IME hides);
-#   3. the settled-form path: hideKeyboard (no-op when nothing is open)
+#   3. the settled-form path (hideKeyboard → scroll → tap), guarded to
+#      run ONLY while still on the login form (see the r420 note below)
 #      → scroll the resting submit into view → tap it (the regex rides
 #      the `text` property itself — this Maestro has no `textMatches`).
 # The dashboard extendedWaitUntil below remains the ONE verdict: the
@@ -67,29 +68,56 @@ appId: ly.ulara.app
 # degenerates to BACK exactly as its own comment warned — and BACK on
 # the login root FINISHES the activity (device evidence: task CLOSE
 # numActivities=0 at 09:56:50, both OWNER legs of the r372 sweeps died
-# here). hideKeyboard first instead: it closes the IME deterministically
-# so the settled-form path below owns the submit.
-- hideKeyboard:
-    optional: true
-- scrollUntilVisible:
-    element:
-      text: "^دخول$"     # the text property IS the regex channel (the
-                          # smoke flow's documented anti-collision seat —
-                          # this Maestro has no `textMatches` property)
-    direction: DOWN
-    timeout: 8000
-    optional: true
-- tapOn:
-    text: "^دخول$"
-    optional: true
+# here).
+# r420 B3 forensics (capture 49065706951, EVERY STUDENT combo leg): the
+# settled-form leg below ran UNCONDITIONALLY after the sticky taps —
+# when a sticky tap had already submitted, hideKeyboard's BACK lands on
+# the post-login root (picker/dashboard), whose BACK also finishes the
+# activity (logcat onBackKeyPressed 04:57:42.424 → CLOSE
+# numActivities=0; the assert then times out on the launcher drawer and
+# capture-combo's exit-1 skips every later role). hideKeyboard is NOT a
+# no-op with the IME closed — it is safe only while the IME is open ON
+# the login form. The settled path therefore runs only when «دخول» is
+# still on screen (login not yet submitted); a landed login skips it.
+# hideKeyboard first inside the guard: BACK is consumed by the open IME,
+# then the resting submit is scrolled into view and tapped.
+- runFlow:
+    when:
+      visible:
+        text: "^دخول$"
+    commands:
+      - hideKeyboard:
+          optional: true
+      - scrollUntilVisible:
+          element:
+            text: "^دخول$"     # the text property IS the regex channel (the
+                                # smoke flow's documented anti-collision seat —
+                                # this Maestro has no `textMatches` property)
+          direction: DOWN
+          timeout: 8000
+          optional: true
+      - tapOn:
+          text: "^دخول$"
+          optional: true
 - tapOn:
     text: "تخطي"                   # the tour escape, when still owed
     optional: true
 # r359 A4: the student's two memberships → /select-institution. Pick the
-# primary workspace (optional for single-membership roles).
-- tapOn:
-    text: "مساحة عمل أُلارا التجريبية"
-    optional: true
+# primary workspace — only when the picker is showing (single-membership
+# roles land straight on their home), scrolled into view first (the row
+# can sit below the fold at 200% text; same seat as shots-size.yaml).
+- runFlow:
+    when:
+      visible:
+        text: "اختيار المؤسّسة"
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "مساحة عمل أُلارا التجريبية"
+          direction: DOWN
+          timeout: 15000
+      - tapOn:
+          text: "مساحة عمل أُلارا التجريبية"
 - extendedWaitUntil:
     visible:
       text: "${ROLE == 'STUDENT' ? 'أرقامك هذا الفصل' : ROLE == 'TEACHER' ? 'لوحة الأستاذ' : ROLE == 'ADMIN' ? 'لوحة إدارة المؤسسة' : ROLE == 'QUALITY' ? 'لوحة الجودة' : 'لوحة التحكم'}"

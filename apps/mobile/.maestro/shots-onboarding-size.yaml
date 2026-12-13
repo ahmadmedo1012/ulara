@@ -57,29 +57,54 @@ appId: ly.ulara.app
 # The tour appears (the student fixture owes it) — capture all four at
 # this size/font, then stop. NO completion CTA: the tour must stay owed
 # for the main run.
+# r420 B3 forensics (capture 49065706951, 320x568 @f2.0): the tour's
+# middle is now a scroll seat (onboarding.tsx) — at 200% text the copy
+# sits BELOW the art under the pinned footer, so each title is scrolled
+# into view before its assert/shot (no-op when already shown, f1.0
+# unchanged). The footer «التالي» stays pinned, so paging never scrolls.
+- scrollUntilVisible:
+    element:
+      text: "أهلًا بك"              # onboardingContent screen 1 title
+    direction: DOWN
+    timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: "أهلًا بك"              # onboardingContent screen 1 title
+      text: "أهلًا بك"
     timeout: 30000
 - takeScreenshot: "ONBOARDING-SIZE-1-${SHOT}"
 - tapOn:
     text: "التالي"
+- scrollUntilVisible:
+    element:
+      text: "مساحتك كطالب"          # screen 2 (the student variant)
+    direction: DOWN
+    timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: "مساحتك كطالب"          # screen 2 (the student variant)
+      text: "مساحتك كطالب"
     timeout: 10000
 - takeScreenshot: "ONBOARDING-SIZE-2-${SHOT}"
 - tapOn:
     text: "التالي"
+- scrollUntilVisible:
+    element:
+      text: "إشعاراتك في مكانها"    # screen 3 (the priming screen)
+    direction: DOWN
+    timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: "إشعاراتك في مكانها"    # screen 3 (the priming screen)
+      text: "إشعاراتك في مكانها"
     timeout: 10000
 - takeScreenshot: "ONBOARDING-SIZE-3-${SHOT}"
 - tapOn:
     text: "التالي"
+- scrollUntilVisible:
+    element:
+      text: "كل شيء بانتظارك"       # screen 4
+    direction: DOWN
+    timeout: 15000
 - extendedWaitUntil:
     visible:
-      text: "كل شيء بانتظارك"       # screen 4
+      text: "كل شيء بانتظارك"
     timeout: 10000
 - takeScreenshot: "ONBOARDING-SIZE-4-${SHOT}"
