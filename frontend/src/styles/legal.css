@@ -222,7 +222,7 @@
  * !important. Reading surfaces open sooner; the first section bar
  * is the next thing the eye meets. */
 .lg .p369-head {
-  padding-block: clamp(48px, 6vw, 88px) var(--sp-6);
+  padding-block: clamp(var(--sp-9), 6vw, calc(var(--sp-11) + var(--sp-4))) var(--sp-6);
 }
 
 /* /app carries the mobile sticky download bar (StickyCta, r420 P5):

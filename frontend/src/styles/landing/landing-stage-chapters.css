@@ -36,7 +36,7 @@
   block-size: 70vmax;
   translate: 50% 0;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(242 154 31 / 0.32) 0%, rgb(242 154 31 / 0.08) 42%, transparent 68%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 32%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 42%, transparent 68%);
   pointer-events: none;
 }
 .ink-inner {

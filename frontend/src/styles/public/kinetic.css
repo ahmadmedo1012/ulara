@@ -44,7 +44,7 @@
   width: min(7.5rem, 42%);
   height: 3px;
   margin-block-start: 0.35em;
-  background: var(--gold, #a97b12);
+  background: var(--gold);
 }
 
 /* Error sheets: the display size rides the .nf-title seat; the
