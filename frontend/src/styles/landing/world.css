@@ -301,6 +301,15 @@ html:has(.w2-root) { font-size: 16px; }
 .w2-header[data-menu-open='true'] .w2-wordmark,
 .w2-header[data-menu-open='true'] .w2-header-nav > a { visibility: hidden; }
 .w2-header[data-menu-open='true'] .w2-menu-btn {
+  /* r420 A6: the sheet's own «إغلاق» pill is the one visible close
+     while open — this toggle sat ghosted (paper-on-paper) exactly
+     over it, its label slivering above the panel pill. Opacity
+     (not visibility) retires it visually while the r305 toggle-
+     close contract (click the bar control to close, any scroll
+     position) keeps working. The «double circle» seen in rig
+     captures was the fine-pointer StageCursor ring over this
+     corner — absent on coarse pointers (verified). */
+  opacity: 0;
   color: var(--w-paper);
   background: color-mix(in srgb, var(--w-paper) 16%, transparent);
   box-shadow: none;
