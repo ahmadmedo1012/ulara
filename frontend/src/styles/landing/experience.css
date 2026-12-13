@@ -193,7 +193,6 @@ html:has(.exp-root) { font-size: 16px; }
     text-align: center;
   }
 
-  .exp-act-head h2,
   .exp-act3-top h2,
   .exp-vortex-portal h2 {
     font-family: var(--font-display);
@@ -203,7 +202,6 @@ html:has(.exp-root) { font-size: 16px; }
     color: var(--text);
   }
 
-  .exp-act-head p,
   .exp-act3-top p,
   .exp-vortex-portal p {
     font-size: var(--fs-body-lg);
@@ -236,12 +234,6 @@ html:has(.exp-root) { font-size: 16px; }
     fill: currentColor;
   }
 
-  .exp-kicker {
-    font-family: var(--font-editorial);
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-  }
-
   .exp-audio-gate {
     display: flex;
     align-items: center;
@@ -256,53 +248,6 @@ html:has(.exp-root) { font-size: 16px; }
   }
 
   /* Act I */
-  .exp-panel-frame {
-    position: relative;
-    inline-size: 100%;
-    padding: var(--sp-7);
-    background: var(--surface);
-    border-radius: var(--r-xl);
-    box-shadow: var(--shadow-card);
-  }
-  .exp-panel-svg {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    color: var(--text);
-    pointer-events: none;
-  }
-
-  .exp-chaos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: var(--sp-4);
-    margin-block-end: var(--sp-6);
-  }
-  .exp-paper-slip {
-    padding: var(--sp-4);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--r-md);
-    background: var(--bg);
-    font-family: var(--font-editorial);
-    font-size: var(--fs-body);
-    transition: transform var(--t-slow) var(--ease-ink);
-  }
-  .exp-chaos-grid:not(.is-settled) .slip-0 { transform: rotate(-4deg) translateY(-6%); }
-  .exp-chaos-grid:not(.is-settled) .slip-1 { transform: rotate(3.5deg) translateY(8%); }
-  .exp-chaos-grid:not(.is-settled) .slip-2 { transform: rotate(-2.5deg) translateY(5%); }
-  .exp-chaos-grid:not(.is-settled) .slip-3 { transform: rotate(4.5deg) translateY(-4%); }
-  .exp-chaos-grid.is-settled .exp-paper-slip {
-    transform: none;
-    border-color: var(--gold);
-  }
-
-  .exp-caption-box {
-    padding: var(--sp-4);
-    border-inline-start: 3px solid var(--accent);
-    background: var(--bg);
-    text-align: start;
-  }
 
   /* the crimson band belongs to the mantra beat's plate; `exp-mantra-band`
      stays on every act-I body as the e2e contract marker */
@@ -317,13 +262,6 @@ html:has(.exp-root) { font-size: 16px; }
     gap: var(--sp-1);
     border: 1px solid var(--gold);
   }
-  .exp-mantra-line {
-    font-family: var(--font-monumental);
-    font-size: clamp(3rem, 9vw, 6.5rem);
-    line-height: 1.02;
-    letter-spacing: 0;
-  }
-
   .exp-hold-btn {
     display: inline-flex;
     align-items: center;
@@ -501,12 +439,6 @@ html:has(.exp-root) { font-size: 16px; }
   }
 
   /* Act IV */
-  .exp-plates-grid {
-    inline-size: 100%;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: var(--sp-4);
-  }
   .exp-plate {
     border: 1px solid var(--border-strong);
     border-radius: var(--r-xl);
@@ -887,55 +819,6 @@ html:has(.exp-root) { font-size: 16px; }
     color: var(--text-secondary);
   }
 
-  .exp-root[data-chapter="2"] .exp-panel-frame,
-  .exp-root[data-chapter="7"] .exp-panel-frame {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .exp-root[data-chapter="2"] .exp-panel-frame::before {
-    content: '';
-    position: absolute;
-    inset: 0 68% 0 0;
-    z-index: var(--z-exp-under);
-    background:
-      repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--ink) 16%, transparent) 14px 16px),
-      var(--paper);
-  }
-
-  .exp-root[data-chapter="2"] .exp-chaos-grid {
-    transform: translateX(-12%);
-  }
-
-  .exp-root[data-chapter="7"] .exp-panel-frame {
-    min-block-size: 62vh;
-    background: var(--accent);
-    border: 0;
-  }
-
-  .exp-root[data-chapter="7"] .exp-panel-frame .exp-caption-box {
-    align-self: stretch;
-    border-inline-start: 0;
-    background: transparent;
-  }
-
-  .exp-root[data-chapter="7"] .exp-panel-frame h2,
-  .exp-root[data-chapter="7"] .exp-panel-frame p {
-    color: var(--accent-fg);
-  }
-
-  .exp-root[data-chapter="7"] .exp-panel-frame h2 {
-    font-family: var(--font-monumental);
-    /* type-gate: allow — reviewed (lead, wave-3 close-out): the FIELD
-       hero frame's mantra line is deliberately HEIGHT-driven (the
-       three-mantra composition prints at ~13.5vh per line); the rem
-       rung resolver can't verify vh units, so this seat is a reviewed
-       literal — the type ladder's rem rungs still own every other
-       heading in the sheet. */
-    font-size: clamp(4rem, 30vh, 14rem); /* type-gate: allow — reviewed (the FIELD mantra line is deliberately height-driven; see the block note above) */
-    line-height: 0.82;
-  }
-
   .exp-root[data-chapter="23"] .exp-vortex-portal {
     position: relative;
     min-block-size: 72vh;
@@ -1071,12 +954,6 @@ html:has(.exp-root) { font-size: 16px; }
    unmounts — React keeps it composed and crawlers without JS see the
    full document; skipping the layer drops display:none and hands the
    page straight back, scroll intact. */
-.w369-exp-layer {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-lightbox);
-}
-
 body.w369-exp-open {
   overflow: hidden;
 }
@@ -1208,13 +1085,6 @@ body.w369-exp-open .w369 {
   .exp-beat-plate[data-archetype="door"] .exp-beat-plate-ghost {
     inset-inline-start: max(var(--sp-6), 6vw);
     inset-block-end: max(var(--sp-8), 14vh);
-  }
-
-  /* ── FIELD beat (chapter 7): three lines, paper on crimson ─────── */
-  .exp-beat-plate--mantra {
-    --plate-bg: var(--accent);
-    --plate-fg: var(--accent-fg);
-    --plate-accent: var(--gold);
   }
 
   /* ── T0 / reduced motion: ONE scroll surface ──────────────────────
@@ -1379,11 +1249,6 @@ body.w369-exp-open .w369 {
   .exp-root[data-tone="crimson"] .exp-chapter-beat p { color: var(--paper); }
   .exp-root[data-tone="ink"] .exp-chapter-index,
   .exp-root[data-tone="crimson"] .exp-chapter-index { color: var(--gold); }
-  .exp-beat-plate--deadline ~ .exp-chapter-beat,
-  .exp-beat-plate--door ~ .exp-chapter-beat {
-    color: var(--paper);
-  }
-
   /* ── the mantra beat's own control line ────────────────────────── */
   .exp-act-mantra {
     justify-content: flex-end;
@@ -1400,7 +1265,6 @@ body.w369-exp-open .w369 {
   }
 
   /* the calm paper panels keep their own ground on any field */
-  .exp-panel-frame,
   .exp-map-frame {
     position: relative;
   }
@@ -1704,14 +1568,6 @@ body.w369-exp-open .w369 {
 .exp-root[data-tone="ink"] .exp-chapter-beat em {
   color: color-mix(in srgb, var(--paper) 78%, transparent);
 }
-.exp-root[data-tone="crimson"] .exp-chapter-beat .exp-chapter-num,
-.exp-root[data-tone="ink"] .exp-chapter-beat .exp-chapter-num {
-  color: color-mix(in srgb, var(--paper) 66%, transparent);
-}
-.exp-root[data-tone="crimson"] .exp-act-1 .exp-act-title,
-.exp-root[data-tone="ink"] .exp-act-1 .exp-act-title {
-  color: var(--paper);
-}
 
 /* T0: the twin is a composed element centred inside the frame — merged
    with the earlier same-selector block (stylelint dedupe, cascade kept).
@@ -1734,20 +1590,6 @@ body.w369-exp-open .w369 {
    touched the band's own edges — the band now wraps its control. */
 .exp-root[data-tier="T0"] .exp-act-1 .exp-act-controls {
   padding-block: var(--sp-3);
-}
-
-/* act IV stage grid: four fields, none clipped at the frame edge */
-.exp-stage-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  inline-size: 100%;
-}
-.exp-stage-card {
-  min-inline-size: 0;
-}
-@media (max-width: 900px) {
-  .exp-stage-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* the webgl ride is a fixed frame, the way a printed sheet is: never a
