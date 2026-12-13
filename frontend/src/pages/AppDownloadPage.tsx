@@ -9,6 +9,8 @@ import { StickyToc } from './public-kit/kit';
 /* r420 P5 · the download action repeated in the phone thumb zone. */
 import { StickyCta } from './public-kit/StickyCta';
 import '../styles/public/public-editorial.css';
+/* r424-a · A2 — install plates, phone constants, honesty chip. */
+import '../styles/public/app-download-r424.css';
 import { LegalCell, LegalSectionBar } from './legal/LegalSheet';
 import { formatNum } from '../utils/numbers';
 import { APK_RELEASE_META } from '../data/apk-release.generated';
@@ -36,8 +38,9 @@ import { APK_RELEASE_META } from '../data/apk-release.generated';
  *     installs upgrade in place;
  *   · the file facts (size, sha256, version) come from the release
  *     itself — baked in at build time, refreshed with every deploy;
- *   · iOS: «قيد الإعداد» — the honest user-facing seat (nothing to
- *     install today; we announce when it ships);
+ *   · iOS (r424-a): the unsigned SideStore IPA from the rolling
+ *     `sidestore-latest` release — facts from its build-info.json,
+ *     honestly labelled unsigned (SideStore re-signs on device);
  *   · the version floor is read LIVE from /api/v1/status — the same
  *     endpoint the app's blocking gate consumes (M0.7).
  *
@@ -54,6 +57,20 @@ const ANDROID_APK_URL =
   'https://github.com/ahmadmedo1012/ulara/releases/latest/download/ulara.apk';
 const BUILDS_PAGE_URL =
   'https://github.com/ahmadmedo1012/ulara/releases';
+/* r424-a · A2 — the iOS facts ride the rolling `sidestore-latest`
+ * release's OWN build-info.json (assets read via gh, run 49147783999
+ * on commit abd35b9b): an UNSIGNED IPA — SideStore re-signs it on the
+ * device with the user's Apple ID; there is no App Store build.
+ * The rail below labels these as the latest published build, the
+ * same honesty grammar as the Android facts above. */
+const IOS_IPA_URL =
+  'https://github.com/ahmadmedo1012/ulara/releases/download/sidestore-latest/Ulara.ipa';
+const IOS_FACTS = {
+  version: '1.0.0',
+  sizeBytes: 16028708,
+  sha256: '15b1aef0953742421a05492b43c876f4f03e153d5a248a2e852c6730dce5beb7',
+  minOs: '16.4',
+} as const;
 
 interface StatusShape {
   ok: boolean;
@@ -241,24 +258,32 @@ export function AppDownloadPage() {
           <section aria-labelledby="app-install">
             <LegalSectionBar index={3} title="خطوات التثبيت على أندرويد" id="app-install" />
             <LegalCell>
-              <ol className="lg-steps">
-                <li className="lg-step">
-                  <span className="lg-step-num lg-mono gfx-shape-octagram" dir="ltr" aria-hidden="true">1</span>
-                  <span className="lg-step-text">نزّل ملف <bdi className="lg-mono" dir="ltr">ulara.apk</bdi> من الزر أعلاه.</span>
-                </li>
-                <li className="lg-step">
-                  <span className="lg-step-num lg-mono gfx-shape-octagram" dir="ltr" aria-hidden="true">2</span>
-                  <span className="lg-step-text">افتح الملف من شريط الإشعارات أو من مجلد «التنزيلات».</span>
-                </li>
-                <li className="lg-step">
-                  <span className="lg-step-num lg-mono gfx-shape-octagram" dir="ltr" aria-hidden="true">3</span>
-                  <span className="lg-step-text">اسمح بـ«التثبيت من مصادر غير معروفة» حين يسألك النظام أول مرة، ومرة واحدة فقط.</span>
-                </li>
-                <li className="lg-step">
-                  <span className="lg-step-num lg-mono gfx-shape-octagram" dir="ltr" aria-hidden="true">4</span>
-                  <span className="lg-step-text">أكمل التثبيت؛ عند التحديث لاحقًا ثبّت النسخة الجديدة فوق القديمة وتبقى بياناتك كما هي.</span>
-                </li>
-              </ol>
+              {/* r424-a · A2 — the four sentences ride THREE plates
+                  (download / open+allow / finish+update); the step
+                  numerals stay as the plate seats. */}
+              <div className="r424-plates">
+                <div className="r424-plate">
+                  <div className="r424-plate-head">
+                    <span className="r424-plate-num lg-mono" dir="ltr" aria-hidden="true">1</span>
+                    <span className="r424-plate-title">التنزيل</span>
+                  </div>
+                  <p>نزّل ملف <bdi className="lg-mono" dir="ltr">ulara.apk</bdi> من الزر أعلاه.</p>
+                </div>
+                <div className="r424-plate">
+                  <div className="r424-plate-head">
+                    <span className="r424-plate-num lg-mono" dir="ltr" aria-hidden="true">2</span>
+                    <span className="r424-plate-title">الفتح والسماح</span>
+                  </div>
+                  <p>افتح الملف من شريط الإشعارات أو من مجلد «التنزيلات». اسمح بـ«التثبيت من مصادر غير معروفة» حين يسألك النظام أول مرة، ومرة واحدة فقط.</p>
+                </div>
+                <div className="r424-plate">
+                  <div className="r424-plate-head">
+                    <span className="r424-plate-num lg-mono" dir="ltr" aria-hidden="true">3</span>
+                    <span className="r424-plate-title">الإكمال والتحديث</span>
+                  </div>
+                  <p>أكمل التثبيت؛ عند التحديث لاحقًا ثبّت النسخة الجديدة فوق القديمة وتبقى بياناتك كما هي.</p>
+                </div>
+              </div>
             </LegalCell>
           </section>
 
@@ -291,8 +316,47 @@ export function AppDownloadPage() {
             <LegalSectionBar index={5} title="نسخة iPhone وiPad" id="app-ios" />
             <LegalCell>
               <p className="lg-p">
-                نسخة <bdi dir="ltr">iOS</bdi> قيد الإعداد وسنبّلغك عند توفرها. تطبيق أندرويد
-                متاح الآن للتنزيل المباشر، وكل حسابك وبياناتك واحد في النسختين.
+                نسخة <bdi dir="ltr">iPhone</bdi> و<bdi dir="ltr">iPad</bdi> متاحة كملف <bdi className="lg-mono" dir="ltr">IPA</bdi> غير موقّع:
+                تطبيق <bdi dir="ltr">SideStore</bdi> يعيد توقيعه على جهازك بحسابك، فلا حاجة لمتجر تطبيقات
+                ولا حساب مطوّر مدفوع. كل حسابك وبياناتك واحد في النسختين.
+              </p>
+              <dl className="p369-rail" aria-label="حقائق ملف آيفون">
+                <div className="p369-rail-row">
+                  <dt className="p369-rail-label">الإصدار</dt>
+                  <dd className="p369-rail-value">
+                    <span className="lg-mono" dir="ltr">v{IOS_FACTS.version}</span>
+                    <span className="lg-pending"> (من آخر بناء منشور عند نشر هذه الصفحة)</span>
+                  </dd>
+                </div>
+                <div className="p369-rail-row">
+                  <dt className="p369-rail-label">حجم الملف</dt>
+                  <dd className="p369-rail-value">
+                    {formatApkSize(IOS_FACTS.sizeBytes)}{' '}
+                    <span className="lg-mono" dir="ltr">({formatNum(IOS_FACTS.sizeBytes)} bytes)</span>
+                  </dd>
+                </div>
+                <div className="p369-rail-row">
+                  <dt className="p369-rail-label">بصمة الملف SHA-256</dt>
+                  <dd className="p369-rail-value">
+                    <bdi className="lg-mono p369-rail-sha" dir="ltr">{IOS_FACTS.sha256}</bdi>
+                    <span className="lg-pending"> (من ملف SHA256SUMS المرفق بالإصدار)</span>
+                  </dd>
+                </div>
+                <div className="p369-rail-row">
+                  <dt className="p369-rail-label">الحالة</dt>
+                  <dd className="p369-rail-value">
+                    غير موقّع — <bdi dir="ltr">SideStore</bdi> يوقّعه على جهازك عند التثبيت؛ الحد الأدنى{' '}
+                    <span className="lg-mono" dir="ltr">iOS {IOS_FACTS.minOs}+</span>
+                  </dd>
+                </div>
+              </dl>
+              <p className="lg-p lg-actions">
+                <a className="btn primary sm" href={IOS_IPA_URL} dir="ltr">
+                  تنزيل IPA
+                </a>
+                <a className="btn ghost sm" href="https://github.com/ahmadmedo1012/ulara/releases/tag/sidestore-latest" target="_blank" rel="noreferrer" dir="ltr">
+                  صفحة الإصدارات (المرجع الدائم)
+                </a>
               </p>
             </LegalCell>
           </section>
@@ -350,7 +414,7 @@ export function AppDownloadPage() {
             <LegalSectionBar index={8} title="المتطلبات والدعم" id="app-requirements" />
             <LegalCell>
               <p className="lg-p">
-                أندرويد <bdi className="lg-mono" dir="ltr">8.0+</bdi> و<bdi className="lg-mono" dir="ltr">iOS 15+</bdi>، عربية بالكامل بالوضعين الفاتح والداكن. للبلاغ عن
+                أندرويد <bdi className="lg-mono" dir="ltr">8.0+</bdi> و<bdi className="lg-mono" dir="ltr">iOS {IOS_FACTS.minOs}+</bdi>، عربية بالكامل بالوضعين الفاتح والداكن. للبلاغ عن
                 مشكلة: <Link to="/contact" className="lg-link">قناة التواصل</Link>.
               </p>
             </LegalCell>
