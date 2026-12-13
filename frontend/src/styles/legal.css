@@ -334,5 +334,7 @@
  * light keeps its full poster art. ── */
 :root[data-theme='dark'] .lg .p369-head-art,
 :root[data-theme='dark'] .p369 .auth-side-art {
-  opacity: 0.45;
+  opacity: 0.35;
 }
+.lg .p369-head-art { opacity: 0.55; }
+.lg .p369-head h1 { line-height: 1.3; }
