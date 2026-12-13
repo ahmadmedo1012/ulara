@@ -1805,6 +1805,79 @@
   color: var(--w-danger-text);
 }
 
+/* ── r424-F2 · grade-entry grid (vs Airtable · Google Sheets) ───────
+   The entry roster is a keyboard grid now: arrows move the cursor
+   (calm response-tier motion only), the focused row's ink edge names
+   where the caret lives, the live share under each score reads its
+   band wash, and the per-student sparkline draws ONLY from stored
+   rows (score/maxScore per kind) — never invented motion or data.
+   Heat cells reuse the roster's band ramp; state is ink + edge. */
+.hr-scope .tpg-grade-table tbody tr {
+  transition: background-color var(--w-dur-fast) var(--w-ease-out);
+}
+.hr-scope .tpg-grade-table tbody tr[data-cursor-row] {
+  background: color-mix(in srgb, var(--w-paper-2) 62%, transparent);
+}
+.hr-scope .tpg-live-share {
+  display: inline-block;
+  margin-inline-start: var(--w-s2);
+  padding-block: var(--w-s1);
+  padding-inline: var(--w-s2);
+  border-radius: var(--w-r-xs);
+  background: var(--w-paper-2);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  color: var(--w-ink-2);
+}
+.hr-scope .tpg-live-share[data-band='green'] {
+  background: var(--w-ok-soft);
+  color: var(--w-ok-text);
+}
+.hr-scope .tpg-live-share[data-band='brand'] {
+  background: color-mix(in srgb, var(--w-shape-sky) 22%, var(--w-surface));
+  color: var(--w-ink);
+}
+.hr-scope .tpg-live-share[data-band='amber'] {
+  background: var(--w-amber-soft);
+  color: var(--w-amber-text);
+}
+.hr-scope .tpg-live-share[data-band='gold'] {
+  background: color-mix(in srgb, var(--w-shape-sun) 24%, var(--w-surface));
+  color: var(--w-ink);
+}
+.hr-scope .tpg-live-share[data-band='red'] {
+  background: var(--w-danger-soft);
+  color: var(--w-danger-text);
+}
+/* the sparkline: a thin ink column ramp under the roster name — the
+   stored shares drawn as bars, the last bar (current kind) inked. */
+.hr-scope .tpg-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  block-size: 18px;
+  margin-block-start: var(--w-s1);
+}
+.hr-scope .tpg-spark i {
+  display: block;
+  inline-size: 5px;
+  min-block-size: 3px;
+  border-radius: 1px;
+  background: var(--w-paper-2);
+  border: 1px solid var(--w-line);
+}
+.hr-scope .tpg-spark i:last-child {
+  background: var(--w-ink);
+  border-color: var(--w-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hr-scope .tpg-grade-table tbody tr {
+    transition: none;
+  }
+}
+
 /* One row at desktop: the CTA and the course picker never stack (the
    pair is 420px wide inside a header that always holds more). */
 @media (min-width: 921px) {

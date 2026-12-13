@@ -996,6 +996,14 @@ function SemesterGradeEntry({
   const [drafts, setDrafts] = useState<Record<string, GradeDraft>>({});
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  /* r424-F2 — the grid cursor: the [row, col] the keyboard is on.
+     Score inputs (col 0) and feedback inputs (col 1) are the two
+     editable columns; roving focus mirrors the cursor so arrows move
+     the real caret (no tabindex black hole). */
+  const [cursor, setCursor] = useState<[number, number]>([0, 0]);
+  /* r424-F2 — the pre-save snapshot: an undo toast rides the landed
+     save («تراجع» restores the exact drafts and re-sends nothing). */
+  const inputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
 
   const students = studentsQ.data ?? [];
   const pending = upsert.isPending;
@@ -1030,6 +1038,42 @@ function SemesterGradeEntry({
   }, [kind, existingByKind, scaleTouched]);
 
   const draftKey = (k: GradeKindFE, studentId: string) => `${k}:${studentId}`;
+
+  /* r424-F2 — the per-student sparkline datum: the stored score share
+     (score/maxScore) across kinds, oldest kind first — drawn with the
+     same ramp the roster's heat cells speak, never invented data. */
+  const sparkByStudent = useMemo(() => {
+    const m = new Map<string, number[]>();
+    for (const kindKey of GRADE_KINDS) {
+      for (const g of existingByKind.get(kindKey) ?? []) {
+        const arr = m.get(g.studentId) ?? [];
+        arr.push(g.maxScore > 0 ? Math.round((g.score / g.maxScore) * 100) : 0);
+        m.set(g.studentId, arr);
+      }
+    }
+    return m;
+  }, [existingByKind]);
+
+  /* r424-F2 — keyboard grid: plain arrows move the cell cursor (the
+     physical key names the direction the eye sees — Down = next row,
+     Right = previous column in RTL, Left = next column); Tab keeps
+     its native walk (never trapped). Focus follows the cursor. */
+  const moveCursor = useCallback((row: number, col: number) => {
+    const nextRow = Math.max(0, Math.min(students.length - 1, row));
+    const nextCol = Math.max(0, Math.min(1, col));
+    setCursor([nextRow, nextCol]);
+    const id = students[nextRow]?.studentId;
+    if (id) inputRefs.current.get(`${nextCol === 0 ? 'score' : 'fb'}:${id}`)?.focus();
+  }, [students]);
+
+  const onGridKeyDown = (row: number, col: number) => (e: React.KeyboardEvent) => {
+    switch (e.key) {
+      case 'ArrowDown': e.preventDefault(); moveCursor(row + 1, col); break;
+      case 'ArrowUp': e.preventDefault(); moveCursor(row - 1, col); break;
+      case 'ArrowRight': e.preventDefault(); moveCursor(row, col - 1); break;
+      case 'ArrowLeft': e.preventDefault(); moveCursor(row, col + 1); break;
+    }
+  };
 
   /* The rows the payload would carry: an edit under the CURRENT kind
    * whose score or feedback is non-empty. Both-empty drafts (a
@@ -1083,20 +1127,20 @@ function SemesterGradeEntry({
       return;
     }
     setFormError(null);
+    const savedPayload = dirtyRows.map((s) => {
+      const d = drafts[draftKey(kind, s.studentId)]!;
+      return {
+        studentId: s.studentId,
+        kind,
+        score: Number(d.score),
+        maxScore: maxVal,
+        weight: weightVal,
+        feedback: d.feedback.trim() || undefined,
+      };
+    });
+    const savedDrafts = { ...drafts };
     try {
-      await upsert.mutateAsync({
-        grades: dirtyRows.map((s) => {
-          const d = drafts[draftKey(kind, s.studentId)]!;
-          return {
-            studentId: s.studentId,
-            kind,
-            score: Number(d.score),
-            maxScore: maxVal,
-            weight: weightVal,
-            feedback: d.feedback.trim() || undefined,
-          };
-        }),
-      });
+      await upsert.mutateAsync({ grades: savedPayload });
       /* Landed: the drafts clear (the prefills now come from the
        * invalidated grades read) and the scale adoption re-arms — the
        * stored rows are the truth again. */
@@ -1104,7 +1148,18 @@ function SemesterGradeEntry({
       setRowErrors({});
       setFormError(null);
       setScaleTouched(false);
-      toast.success('حُفظت الدرجات وستظهر لطلاب المقرّر فوراً.', { title: 'تمّ الحفظ' });
+      toast.success('حُفظت الدرجات وستظهر لطلاب المقرّر فوراً.', {
+        title: 'تمّ الحفظ',
+        /* r424-F2 — undo to the exact pre-save drafts (re-send is the
+           teacher's verb, «حفظ الدرجات», not a silent second write). */
+        action: {
+          label: 'تراجع',
+          onClick: () => {
+            setDrafts(savedDrafts);
+            toast.info('استُعيدت مسودّة ما قبل الحفظ — لم تُرسَل أيّ تعديلات.', { title: 'تراجع' });
+          },
+        },
+      });
     } catch {
       // surfaced inline from upsert.isError below
     }
@@ -1190,6 +1245,7 @@ function SemesterGradeEntry({
             />
           </FormField>
         </div>
+        <p className="hr-note tpg-grid-hint">الأسهم تنقّل بين الخلايا · Enter يحفظ الكلّ</p>
 
         {!offeringId ? (
           /* r351 A2 (Q3): empty-state prose retired — the picker sits
@@ -1221,9 +1277,16 @@ function SemesterGradeEntry({
                 </tr>
               </thead>
               <tbody>
-                {students.map((s) => {
+                {students.map((s, ri) => {
                   const d = drafts[draftKey(kind, s.studentId)];
                   const existing = existingByStudent.get(s.studentId);
+                  /* r424-F2 — the live share under the cursor MAX: what
+                     this row's score means right now (band wash, calm). */
+                  const liveScore = d?.score ?? (existing !== undefined ? String(existing.score) : '');
+                  const liveNum = Number(liveScore);
+                  const livePct = liveScore.trim() !== '' && !Number.isNaN(liveNum) && maxVal > 0
+                    ? Math.round((liveNum / maxVal) * 100)
+                    : null;
                   /* Draft wins over the stored prefill; the first
                    * keystroke captures the prefill into the draft so
                    * editing feedback alone re-sends the stored score. */
@@ -1232,15 +1295,26 @@ function SemesterGradeEntry({
                   const err = rowErrors[s.studentId];
                   const errId = `grade-row-err-${s.studentId}`;
                   return (
-                    <tr key={s.studentId}>
+                    <tr key={s.studentId} data-cursor-row={cursor[0] === ri ? '' : undefined}>
                       <td className="tbl-strong" data-label="الطالب">
                         <div>{s.name}</div>
                         <div className="text-xs text-muted font-mono"><bdi>{s.universityId}</bdi></div>
+                        {(sparkByStudent.get(s.studentId)?.length ?? 0) >= 2 && (
+                          <span className="tpg-spark" role="img" aria-label={`مسار الدرجات المسجَّلة: ${sparkByStudent.get(s.studentId)!.join('٪، ')}٪`}>
+                            {sparkByStudent.get(s.studentId)!.map((v, i) => (
+                              <i key={i} style={{ blockSize: `${Math.max(12, Math.min(100, v))}%` }} />
+                            ))}
+                          </span>
+                        )}
                       </td>
                       <td data-label="الدرجة">
                         <input
                           type="number"
                           className="input input-narrow"
+                          ref={(el) => {
+                            if (el) inputRefs.current.set(`score:${s.studentId}`, el);
+                            else inputRefs.current.delete(`score:${s.studentId}`);
+                          }}
                           placeholder={`0 – ${maxInvalid ? 100 : maxVal}`}
                           min={0}
                           max={maxInvalid ? 100 : maxVal}
@@ -1250,11 +1324,16 @@ function SemesterGradeEntry({
                           aria-invalid={err ? true : undefined}
                           aria-describedby={err ? errId : undefined}
                           disabled={pending}
+                          onFocus={() => setCursor([ri, 0])}
+                          onKeyDown={onGridKeyDown(ri, 0)}
                           onChange={(e) => setDrafts({
                             ...drafts,
                             [draftKey(kind, s.studentId)]: { score: e.target.value, feedback: feedbackValue },
                           })}
                         />
+                        {livePct !== null && (
+                          <span className="tpg-live-share" data-band={gradeBand(livePct).color} dir="ltr">{livePct}%</span>
+                        )}
                         {err && (
                           <p id={errId} className="form-field-error" role="alert" style={{ marginBlockStart: 'var(--sp-1)' }}>
                             {err}
@@ -1265,10 +1344,16 @@ function SemesterGradeEntry({
                         <input
                           type="text"
                           className="input"
+                          ref={(el) => {
+                            if (el) inputRefs.current.set(`fb:${s.studentId}`, el);
+                            else inputRefs.current.delete(`fb:${s.studentId}`);
+                          }}
                           placeholder="ملاحظة قصيرة تصل الطالب مع الدرجة…"
                           maxLength={2000}
                           value={feedbackValue}
                           disabled={pending}
+                          onFocus={() => setCursor([ri, 1])}
+                          onKeyDown={onGridKeyDown(ri, 1)}
                           onChange={(e) => setDrafts({
                             ...drafts,
                             [draftKey(kind, s.studentId)]: { score: scoreValue, feedback: e.target.value },

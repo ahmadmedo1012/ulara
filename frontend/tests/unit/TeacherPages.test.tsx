@@ -1216,6 +1216,50 @@ describe('r180-F2 — GradesPage semester-grade entry', () => {
     unmount();
   });
 
+  it('r424-F2: arrows move the grid cursor and the live share reads its band', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <GradesPage />
+      </MemoryRouter>,
+    );
+    const scores = screen.getAllByPlaceholderText('0 – 100');
+    fireEvent.change(scores[0]!, { target: { value: '85' } });
+    /* the live share under the cursor MAX: 85/100 → 85% */
+    expect(screen.getByText('85%')).toBeInTheDocument();
+    /* ↓ moves to the second student's score field */
+    fireEvent.keyDown(scores[0]!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(scores[1]);
+    /* ← (RTL next column) moves to that row's feedback field */
+    const feedbacks = screen.getAllByPlaceholderText('ملاحظة قصيرة تصل الطالب مع الدرجة…');
+    fireEvent.keyDown(scores[1]!, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(feedbacks[1]);
+    /* ↑ back to the first row, still in feedback */
+    fireEvent.keyDown(feedbacks[1]!, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(feedbacks[0]);
+    unmount();
+  });
+
+  it('r424-F2: the landed save carries a «تراجع» undo to the pre-save drafts', async () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <GradesPage />
+      </MemoryRouter>,
+    );
+    const scores = screen.getAllByPlaceholderText('0 – 100');
+    fireEvent.change(scores[0]!, { target: { value: '72' } });
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ الدرجات' }));
+    await waitFor(() => {
+      expect(mocks.upsertGrades.mutateAsync).toHaveBeenCalledTimes(1);
+    });
+    const item = useToastStore.getState().items[0];
+    expect(item?.action?.label).toBe('تراجع');
+    act(() => { item?.action?.onClick(); });
+    /* the exact pre-save draft is back, nothing re-sent */
+    expect(scores[0]).toHaveValue(72);
+    expect(mocks.upsertGrades.mutateAsync).toHaveBeenCalledTimes(1);
+    unmount();
+  });
+
   it('blocks a score above the column ceiling inline — the wire never sees it', async () => {
     const { unmount } = render(
       <MemoryRouter>
