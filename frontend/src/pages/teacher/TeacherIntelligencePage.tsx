@@ -505,7 +505,9 @@ export function TeacherOfferingDetailPage() {
             {
               label: 'مسجَّلون',
               value: analytics.data.enrolled,
-              delta: 'تسجيلات نشطة في المقرّر',
+              /* r420a9 — «في المقرّر» dropped (measured 2-line pill @390):
+                 the band is this offering's own, the label says so. */
+              delta: 'تسجيلات نشطة',
             },
             {
               label: 'الحضور العام',

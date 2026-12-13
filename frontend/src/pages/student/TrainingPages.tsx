@@ -158,7 +158,11 @@ export default function TrainingCatalogPage() {
               label: 'الإنجازات',
               value: me.badgeCount,
               delta: badgesQ.data
-                ? `من ${countAr(badgesQ.data.length, ['إنجاز واحد', 'إنجازين', 'إنجازات', 'إنجازاً'])} في المنصة`
+                /* r420a9 — «في المنصة» dropped: measured 2-line pill wrap
+                   (@390) with the tail orphaned; the pool is platform-wide
+                   by construction (all badges), same phrasing the
+                   achievements band already speaks. */
+                ? `من ${countAr(badgesQ.data.length, ['إنجاز واحد', 'إنجازين', 'إنجازات', 'إنجازاً'])}`
                 : 'في مسارات التطوير الذاتي',
             },
             {

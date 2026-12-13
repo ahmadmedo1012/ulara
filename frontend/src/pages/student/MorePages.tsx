@@ -208,7 +208,11 @@ export function GamificationPage() {
             delta: training.isError
               ? 'تعذّر تحميل المستوى'
               : me?.level
-                ? `${TIER_LABEL[me.level.tier]} · متبقّي ${masteryPointsAr(me.level.toNext)} حتى المحطة التالية`
+                /* r420a9 — delta shortened (measured 4-line pill @390, 98px):
+                   the tier already reads in the ladder readout below and
+                   the remaining-points note repeats under the progress
+                   bar, so the pill carries the distance only. */
+                ? `متبقّي ${masteryPointsAr(me.level.toNext)}`
                 : 'لم يبدأ المسار بعد',
             deltaTone: training.isError ? 'danger' : undefined,
           },

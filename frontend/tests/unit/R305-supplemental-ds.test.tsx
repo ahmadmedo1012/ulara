@@ -291,6 +291,12 @@ describe('R305 gamification — the level statement is the ONE deep band', () =>
     /* r376 — the r374 voice law retires the XP / LEVEL / BADGES game labels;
        the same three facts now read in the mastery vocabulary. */
     expect(captions).toEqual(['نقاط الإتقان', 'المحطة', 'الإنجازات']);
+    // r420a9 — the level delta carries the distance only (the tier
+    // reads in the ladder readout, the note repeats below the bar):
+    // the long form measured a 4-line KPI pill at 390px.
+    const levelCell = Array.from(container.querySelectorAll('.sg-kpi')).find((c) => c.querySelector('.sg-kpi-label')?.textContent === 'محطة مسار الإتقان');
+    expect(levelCell!.querySelector('.sg-kpi-delta')!.textContent).toContain('متبقّي');
+    expect(levelCell!.querySelector('.sg-kpi-delta')!.textContent).not.toContain('حتى المحطة التالية');
 
     // The two lists are framed sheet sections with the same titles.
     // r374 re-voice: the mastery path «مسار الإتقان» joins as the FIRST
