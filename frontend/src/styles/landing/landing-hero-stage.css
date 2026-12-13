@@ -284,3 +284,26 @@
     margin-block-start: var(--w-s6);
   }
 }
+
+/* ── 8 · r424 hero counterpart pass (Linear, measured side-by-side):
+   their window chrome sits at ~470/900; ours was ~770 — the poster
+   was eating the product. Retune the ≥992 hero rhythm only: title
+   cap 148→118 (still monumental), tighter lede/stage margins and
+   top padding. ~120px recovered; the window's chrome, title row
+   and first content line now land inside the first viewport.
+   Phone hero untouched (A4 owns phone composition). ── */
+@media (min-width: 992px) {
+  .w2-hero.r4-hero.r420-hero {
+    padding-block-start: calc(76px + var(--w-s3));
+  }
+  .w2-hero.r4-hero.r420-hero .w2-hero-title {
+    font-size: clamp(64px, 7.4vw, 118px);
+    margin-block-end: var(--w-s4);
+  }
+  .w2-hero.r4-hero.r420-hero .w2-lede {
+    margin-block-end: var(--w-s3);
+  }
+  .w2-hero.r4-hero.r420-hero .r4-stage-wrap {
+    margin-block-start: var(--w-s4);
+  }
+}
