@@ -55,6 +55,7 @@ const RUBBER = 0.35;
  * with rubber-band easing past both ends. Pure — called per frame.
  */
 export function clampSwipe(x: number, width: number): number {
+  "worklet";
   const w = Math.max(0, width);
   if (x < -w) return -w + (x + w) * RUBBER;
   if (x > 0) return x * RUBBER;
@@ -63,6 +64,7 @@ export function clampSwipe(x: number, width: number): number {
 
 /** The detent: past 55% of the reveal width the row "clicks" open. */
 export function detentAt(x: number, width: number): boolean {
+  "worklet";
   return x <= -width * 0.55;
 }
 
@@ -72,6 +74,7 @@ export function detentAt(x: number, width: number): boolean {
  * opens; a slow drag short of the detent springs home.
  */
 export function shouldOpen(x: number, velocityX: number, width: number): boolean {
+  "worklet";
   const projected = clampSwipe(x, width) + velocityX * 0.16;
   return projected < -width * 0.5;
 }
@@ -130,9 +133,15 @@ export function SwipeRow({
     return { transform: [{ translateX: tx.value }] };
   });
 
+  // Precomputed on the JS thread: springConfig is a plain function and
+  // calling it inside a worklet is a Remote Function on Reanimated 4
+  // (crashed on emulator 2026-12-14 — helpers carry "worklet" for the
+  // same reason; plain objects capture cleanly).
+  const snappy = springConfig("snappy");
   const close = useCallback(() => {
-    tx.value = withSpring(0, springConfig("snappy"));
+    tx.value = withSpring(0, snappy);
     setOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- snappy is a stable literal config
   }, [tx]);
   const pressPanel = useCallback(() => {
     fire();
@@ -167,11 +176,11 @@ export function SwipeRow({
       const l = rtl ? tx.value : -tx.value;
       const v = rtl ? e.velocityX : -e.velocityX;
       if (shouldOpen(l, v, actionWidth)) {
-        tx.value = withSpring(rtl ? -actionWidth : actionWidth, springConfig("snappy"));
+        tx.value = withSpring(rtl ? -actionWidth : actionWidth, snappy);
         runOnJS(fire)();
         runOnJS(settle)(true);
       } else {
-        tx.value = withSpring(0, springConfig("snappy"));
+        tx.value = withSpring(0, snappy);
         runOnJS(settle)(false);
       }
     });
