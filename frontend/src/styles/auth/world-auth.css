@@ -55,12 +55,15 @@
   align-items: baseline;
 }
 .auth-demo-cred {
-  /* r410: nowrap RETIRES — it made the overflow-wrap inert and let a
-     long Latin credential bleed past its box at 200% text zoom on 320px;
-     ellipsis keeps the row single-line when it must clip. */
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* r420 A6: the r410 ellipsis RETIRES — at 390 the row's cred
+     column measured ~122px and clipped every demo address to
+     «student@test…», hiding the very credential the panel exists
+     to show. Credentials wrap (anywhere) instead of clipping:
+     a broken line stays readable, a truncated address does not.
+     Bleed past the column is still impossible — the column is
+     minmax(0,1fr) and the token breaks inside it. */
+  white-space: normal;
+  overflow-wrap: anywhere;
   max-inline-size: 100%;
   font-size: clamp(11px, 0.9vw, 13px);
 }

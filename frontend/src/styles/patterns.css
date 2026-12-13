@@ -1694,24 +1694,30 @@ a.pf-row-link {
   .auth-consent .auth-consent-link {
     color: var(--accent-ink);
     font-weight: var(--fw-semibold);
-    text-decoration: none;
+    /* r420 A6 — the hairline rides text-decoration now, not a
+       border: the inline-block hit-area box below (46px tall)
+       spans BOTH wrapped lines at 390, so its border-bottom
+       painted a stray amber dash beside line two's link.
+       A text underline follows its own words at any wrap. */
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    text-underline-offset: 0.22em;
     /* Hit-area floor — same padding-out/margin-in trick as the
        register prompt (44px targets, undisturbed rhythm). */
     display: inline-block;
     padding-block: var(--sp-3);
     margin-block: calc(-1 * var(--sp-3));
-    border-block-end: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   }
   @media (hover: hover) and (pointer: fine) {
     .auth-consent .auth-consent-link:hover {
       color: var(--accent-strong);
       background: transparent;
-      border-block-end-color: var(--accent);
+      text-decoration-color: var(--accent);
     }
     html[data-theme='dark'] .auth-consent .auth-consent-link:hover {
       color: var(--accent);
       background: transparent;
-      border-block-end-color: var(--accent);
+      text-decoration-color: var(--accent);
     }
   }
 

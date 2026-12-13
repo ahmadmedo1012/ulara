@@ -368,8 +368,12 @@
 .w369 .auth-demo-row { break-inside: avoid; flex-wrap: wrap; }
 .w369 .auth-demo-row .auth-demo-row-job { flex: 1 1 auto; }
 .w369 .auth-demo-row .auth-demo-row-creds { flex: 1 1 100%; flex-direction: column; flex-wrap: wrap; gap: var(--sp-1); align-items: baseline; }
-.w369 .auth-demo-cred { overflow-wrap: break-word; word-break: normal; white-space: nowrap; }
-.w369 .auth-demo-cred:where(.auth-demo-cred-pw) { white-space: nowrap; }
+/* r420 A6: nowrap retires here too — paired with the r410
+   ellipsis it clipped demo addresses at 390 («student@test…»).
+   Normal wrapping + break-word keeps the P7 intent (own row,
+   break only as last resort) without ever hiding a credential. */
+.w369 .auth-demo-cred { overflow-wrap: break-word; word-break: normal; white-space: normal; }
+.w369 .auth-demo-cred:where(.auth-demo-cred-pw) { white-space: normal; }
 
 /* P7 fix: display headlines never clip their ascenders/diacritics —
    generous leading + no vertical clipping inside the head seats. */
