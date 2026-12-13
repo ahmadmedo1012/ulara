@@ -176,3 +176,26 @@
 .r319s-page .pf-row-title {
   line-height: var(--w-lh-h4);
 }
+
+/* r421f F7 — the filter pills read as one row at 390. The base
+   .courses-filter wraps (student.css), and four pills with a live
+   count each did not fit one phone line: the fourth («تحتاج متابعة»)
+   dropped alone to a second line (dark sweep 390). The pills now
+   share the row equally and their labels may ellipsize instead of
+   wrapping; the count keeps its own seat. Scoped to the courses
+   page root only — the touch target stays ≥44px by the existing
+   ≤920px floor. */
+@media (max-width: 640px) {
+  .r319s-page .courses-filter { flex-wrap: nowrap; }
+  .r319s-page .courses-filter .pill {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    justify-content: center;
+  }
+  .r319s-page .courses-filter .pill > span:first-child {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
