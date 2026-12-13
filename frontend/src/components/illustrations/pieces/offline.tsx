@@ -10,7 +10,12 @@ import { IllSvg, SKY, SHAPE_INK, PAPER, PEACH } from './worldIll';
 
 export default function Offline() {
   return (
-    <IllSvg>
+    /* r420 A6: viewBox cropped to the drawing's true bounds
+     * (measured bbox x47–150.5, y32.9–171, +12 pad) — the shared
+     * 200×200 shell left ~50% empty bands (the 404 defect of
+     * 85a34438, same family). Square seats letterbox via the
+     * default meet; nothing else changes. */
+    <IllSvg viewBox="35 20 128 164">
       {/* the cloud */}
       <g data-life="drift"><path d="M66 108a26 26 0 0 1 6-51 30 30 0 0 1 56-8 24 24 0 0 1 8 46Z" fill={SKY} /></g>
       {/* the severed link */}

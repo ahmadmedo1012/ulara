@@ -10,7 +10,13 @@ import { IllSvg, SUN, SKY, SHAPE_INK, PAPER, MINT } from './worldIll';
 
 export default function ServerWaking() {
   return (
-    <IllSvg>
+    /* r420 A6: viewBox cropped to the drawing's true bounds
+     * (measured bbox x52–148, y30–158, +12 pad) — the shared
+     * 200×200 shell left ~55% empty bands, which on the
+     * maintenance arch plate read as a small stack floating over
+     * a tall pink void (the 404 defect of 85a34438, same family).
+     * Square seats letterbox via the default meet. */
+    <IllSvg viewBox="40 18 120 152">
       {/* the rising sun — half up, honestly half */}
       <circle cx="100" cy="118" r="34" fill={SUN} data-life="rise" />
       <rect x="52" y="118" width="96" height="34" fill={PAPER} />

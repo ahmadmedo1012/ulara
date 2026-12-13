@@ -68,7 +68,10 @@ export function ErrorSheetPage({
       <div className="auth-grain" aria-hidden="true" />
 
       <div className="nf-scene">
-        <div className="nf-illustration gfx-arch-plate">
+        {/* r420 A6: data-ill keys the seat's reserved aspect in
+            errors.css — each cropped piece reserves its own true
+            ratio (CLS-safe) instead of one shared square. */}
+        <div className="nf-illustration gfx-arch-plate" data-ill={illustration}>
           <Illustration name={illustration} />
         </div>
 
