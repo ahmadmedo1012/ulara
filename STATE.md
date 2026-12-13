@@ -1,22 +1,26 @@
 # ULARA r420 — live state (≤30 lines, rewritten per phase)
 
-Head: `3376bba7` on `main`. Worktrees: lead `ulara/`, A `ulara-a` (`r420/sub-a`), B `ulara-b` (`r420/sub-b`).
+Head: `96c9c204` on `main`. Worktrees: lead `ulara/`, A `ulara-a` (`r420/sub-a`), B `ulara-b` (`r420/sub-b`).
 
 ## Shipped (all on main, Vercel READY per push)
-- LEAD P1–P3b: GSAP stage (`lib/motion/stage.ts`), poster hero (MeshGradient, SplitText headline, product window), pinned chapters (ProductWindows morph, Pillars gallery, InkStage), StageProgress/Cursor.
-- LEAD live-audit loop: hero leading, footer/head/seam whispers, topbar mid-width burger, document-head air, auth eyebrow/side-art, pin-fit (ProductWindows fits 1280×800 while pinned, 44svh body cap), pillars tick flush, principles poster column (monumental word + stack; compact mark on phones), footer halos feathered (blur 48, dark .05), institutions CTA capped 760px card.
-- A rounds 1–5: overlay menu, kinetic auth/error/app sheets, sticky mobile CTA, self-drawing home heroes, register widen (`232ba84a`), phone crumb (`1bb39a2e`), admin numerals (`b17e7f9d`), wireframe plates retired (`bd7cb9d5`), `/app` 390 h1 colon (`00b9792c`). Shell-audit round in flight (app-shell.css + probes dirty in ulara-a).
-- B: SDK58 deps, glass tab bar, living arc, hero-wash (`40eddaff`); `mobile-capture-r366` fresh dispatch `49046803440` in flight.
+- LEAD P1–P3b: GSAP stage, poster hero, pinned chapters (ProductWindows morph, Pillars gallery, InkStage), StageProgress/Cursor.
+- LEAD live-audit loop: hero leading, whispers (seam/head/footer halos), topbar mid-width burger, document-head air, auth eyebrow/side-art, pin-fit (44svh body cap), pillars tick flush, principles poster column, footer halos feathered, institutions CTA card.
+- LEAD perf: landing lazy chunk (`71e4c014`) — index JS 335KB/101.8KB gz → 132.9KB/32.7KB gz; GSAP now landing-only. Deep-links + funnel 17/17 verified.
+- LEAD fixes: 404 arch plate hugs art (`85a34438`, viewBox crop + 164/116 CLS reserve); StageCursor mounts (`96c9c204` — ref-before-active deadlock since P2; hot/label states probe-verified).
+- A rounds 1–5: overlay menu, kinetic sheets, sticky CTA, home heroes, register widen, phone crumb, admin numerals, wireframe retire, /app colon, shell audit (`bc405b04`).
+- B: SDK58 deps, glass tab bar, living arc, hero-wash (`40eddaff`, Mobile lane SUCCESS).
 
 ## In flight
-- A5+: shell audit finish via `r420-shell.e2e.ts` probes (geometry defects hunt).
-- B2: capture-rig verdict + tablet-leg fix if red; mobile-soak verdict; next visible mobile slice.
-- LEAD: local Android emulator (Pixel_7_API_36 booted) — installing CI QA APK for real-app screenshots once download lands.
+- A6 (delegated): error-sheet family seats (500/403/maintenance/offline), retired-heads live verification, auth 390 first-screen.
+- B2: capture-rig run `49046803440` CANCELLED — B editing `mobile-capture-r366.yml`; Android QA run `49047600031` (40eddaff) still in progress. Lead relayed emulator findings to B (welcome/login voids, wireframe hero art, off-palette links, star in logo mark = owner call).
+
+## Verified this round
+Real app on local emulator (Pixel_7_API_36, CI QA APK 3fcc8a0f): welcome + login screens captured. RM landing paints final states. Widths 360/1024/1100/1280/1440 clean (no overflow, pins fit). Live site checked in browser (dark hero).
 
 ## Red / known
 - Pixel baselines stale by design (integrator regen later); Pixel check CI red expected.
-- Reem Kufi counters interlock at display sizes (font-geometric; word-spacing mitigation shipped).
-- Preview ports: 4173 = A's server, 4174 = lead's.
+- Reem Kufi counters interlock at display sizes (font-geometric; mitigations shipped).
+- Logo mark carries a star — brand asset, owner call (no-stars ruling).
 
 ## Next (P8 loop)
-Lead: verify mobile app on emulator; re-audit A5 shell fixes live; landing 360px sweep. Owner-only: real-phone feel test, Apple/Google accounts, FCM/APNs.
+Lead: install hero-wash APK when lane lands + verify wash/voids; re-audit A6 slices live. Owner-only: real-phone feel test, Apple/Google accounts, FCM/APNs.
