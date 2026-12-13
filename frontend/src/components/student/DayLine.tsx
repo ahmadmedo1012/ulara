@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { countAr } from '../../lib/format';
+import { useLifeReveal } from './useLifeReveal';
 
 /* ═════════════════════════════════════════════════════════════════════
    r421-F1 · خط اليوم — the student's day as a living timeline
@@ -16,6 +17,19 @@ import { countAr } from '../../lib/format';
    The rail is decorative (aria-hidden); the honest, readable copy lives
    in the visually-hidden list below it and in the head line. Reduced
    motion collapses to the static layout through the contract tokens.
+
+   r424-F1 · round 2 (vs Linear · Apple Fitness · Notion Calendar):
+   • a scrub slider over the fitted window — dragging it re-reads the
+     rail at ANY minute (the focus block takes the current register,
+     earlier blocks rest done, the amber «now» hairline never moves),
+     with an Arabic readout line and a «عودة إلى الآن» reset;
+   • the day ring: the share of today's class minutes already lived,
+     drawn once when the band is SEEN (the r404 ribbon's dashoffset
+     grammar on the gentle spring — the inline real offset IS the
+     settled state, reduced motion rests there too);
+   • block states (done / current / upcoming) by ink, never hue alone;
+   • the remaining numeral at the display rung (scale contrast against
+     the h3 title, Apple-Fitness style).
    ═════════════════════════════════════════════════════════════════════ */
 
 export interface DaySlot {
@@ -39,6 +53,8 @@ export interface DayBlock {
   index: number;
 }
 
+export type DayBlockState = 'done' | 'current' | 'upcoming';
+
 export interface DayLineModel {
   windowStart: number;
   windowEnd: number;
@@ -52,6 +68,14 @@ export interface DayLineModel {
   next: DaySlot | null;
   /** The slot running right now, if any. */
   current: DaySlot | null;
+  /** Slots fully ended by «now». */
+  finished: number;
+  /** Total scheduled class minutes today (real durations, overlaps counted per slot). */
+  totalClassMin: number;
+  /** Class minutes already lived by «now» (a running slot contributes its elapsed part). */
+  elapsedClassMin: number;
+  /** elapsedClassMin as a share of totalClassMin (0 when no slots). */
+  dayPct: number;
 }
 
 const DAY_MIN = 24 * 60;
@@ -138,6 +162,17 @@ export function buildDayLine(slots: DaySlot[], nowMin: number): DayLineModel {
   const next = nextSlot ? nextSlot.slot : null;
   const running = parsed.find((p) => p.startMin <= nowMin && nowMin < p.endMin);
 
+  /* r424-F1 — the day ring's datum: minutes lived over minutes scheduled.
+     A running slot contributes its elapsed part; a finished slot all of
+     it. Duration-weighted (a 3-hour lab counts more than a 1-hour talk). */
+  const totalClassMin = parsed.reduce((sum, p) => sum + (p.endMin - p.startMin), 0);
+  const elapsedClassMin = parsed.reduce(
+    (sum, p) => sum + Math.max(0, Math.min(p.endMin, nowMin) - p.startMin),
+    0,
+  );
+  const finished = parsed.filter((p) => p.endMin <= nowMin).length;
+  const dayPct = totalClassMin > 0 ? Math.round((elapsedClassMin / totalClassMin) * 100) : 0;
+
   return {
     windowStart,
     windowEnd,
@@ -147,7 +182,61 @@ export function buildDayLine(slots: DaySlot[], nowMin: number): DayLineModel {
     remaining,
     next,
     current: running ? running.slot : null,
+    finished,
+    totalClassMin,
+    elapsedClassMin,
+    dayPct,
   };
+}
+
+/** The block's register at a given minute: ended → done, spanning → current, ahead → upcoming. */
+export function blockStateAt(block: DayBlock, atMin: number): DayBlockState {
+  if (atMin >= block.endMin) return 'done';
+  if (atMin >= block.startMin) return 'current';
+  return 'upcoming';
+}
+
+export interface DayFocus {
+  block: DayBlock;
+  state: DayBlockState;
+}
+
+/**
+ * The slot the scrubber points at: the running slot when the minute is
+ * inside one, else the next slot ahead, else (past the last end) the
+ * final slot in its done register. Null only when there are no blocks.
+ */
+export function dayFocusAt(blocks: readonly DayBlock[], atMin: number): DayFocus | null {
+  const running = blocks.find((b) => atMin >= b.startMin && atMin < b.endMin);
+  if (running) return { block: running, state: 'current' };
+  const ahead = blocks.find((b) => b.startMin > atMin);
+  if (ahead) return { block: ahead, state: 'upcoming' };
+  const last = blocks[blocks.length - 1];
+  return last ? { block: last, state: 'done' } : null;
+}
+
+/** «قاعة A2» once: fixture wire rooms may already carry the word. */
+function roomText(room?: string | null): string {
+  if (!room) return '';
+  return room.trimStart().startsWith('قاعة') ? room : `قاعة ${room}`;
+}
+
+/** The readout line's Arabic copy for a focus (pure — unit-pinned). */
+export function dayReadout(focus: DayFocus | null, atMin: number, scrubbing: boolean): string {
+  if (!focus) return '';
+  const at = hhmm(atMin);
+  const { block, state } = focus;
+  const where = block.slot.room ? roomText(block.slot.room) : block.slot.code;
+  if (!scrubbing) {
+    return `المؤشر عند الآن (${at}). اسحب لتصفّح بقية اليوم.`;
+  }
+  if (state === 'current') {
+    return `الساعة ${at} — جارية: ${block.slot.title} · ${where} · تنتهي ${hhmm(block.endMin)}`;
+  }
+  if (state === 'upcoming') {
+    return `الساعة ${at} — التالية: ${block.slot.title} · تبدأ ${hhmm(block.startMin)} · ${where}`;
+  }
+  return `الساعة ${at} — انتهى دوام اليوم بعد ${block.slot.title}`;
 }
 
 /* Decorative tint per position — the shape palette, never the amber
@@ -169,6 +258,10 @@ interface DayLineProps {
 
 export default function DayLine({ name, slots, pending = false }: DayLineProps) {
   const [nowMin, setNowMin] = useState(() => clockMinutes(new Date()));
+  /* r424-F1 — the scrub minute; null = following the live clock. */
+  const [scrubMin, setScrubMin] = useState<number | null>(null);
+  /* The ring draws when the band is SEEN (the r404 ribbon gate). */
+  const revealRef = useLifeReveal<HTMLElement>();
 
   useEffect(() => {
     const id = window.setInterval(() => setNowMin(clockMinutes(new Date())), 60_000);
@@ -177,6 +270,21 @@ export default function DayLine({ name, slots, pending = false }: DayLineProps) 
 
   const model = useMemo(() => buildDayLine(slots, nowMin), [slots, nowMin]);
   const hasSlots = model.blocks.length > 0;
+
+  /* The displayed minute: the scrub position while scrubbing (clamped to
+     the fitted window), the live clock otherwise. Block registers follow
+     the displayed minute; the amber hairline and the ring stay on now. */
+  const focusMinRaw = scrubMin ?? nowMin;
+  const focusMin = Math.min(model.windowEnd, Math.max(model.windowStart, focusMinRaw));
+  const scrubbing = scrubMin !== null && focusMin !== nowMin;
+  const focus = useMemo(
+    () => dayFocusAt(model.blocks, focusMin),
+    [model.blocks, focusMin],
+  );
+  const readout = dayReadout(focus, focusMin, scrubbing);
+  const scrubPct = hasSlots
+    ? ((focusMin - model.windowStart) / (model.windowEnd - model.windowStart)) * 100
+    : 0;
 
   const title = !hasSlots
     ? 'يوم مفتوح'
@@ -190,13 +298,19 @@ export default function DayLine({ name, slots, pending = false }: DayLineProps) 
   const sub = !hasSlots
     ? 'لا محاضرات مجدولة اليوم. نافذة جيدة للمراجعة أو التقدّم في مقرّراتك.'
     : model.current
-      ? `تنتهي ${currentEnd !== null ? hhmm(currentEnd) : ''} — ${model.current.room ? `قاعة ${model.current.room}` : model.current.code}`
+      ? `تنتهي ${currentEnd !== null ? hhmm(currentEnd) : ''} — ${model.current.room ? roomText(model.current.room) : model.current.code}`
       : model.next
-        ? `${hhmm(toMinutes(model.next.start) ?? 0)} — ${model.next.room ? `قاعة ${model.next.room}` : model.next.code}`
+        ? `${hhmm(toMinutes(model.next.start) ?? 0)} — ${model.next.room ? roomText(model.next.room) : model.next.code}`
         : 'لا محاضرات أخرى اليوم. نافذة جيدة لمراجعة مقرّراتك.';
 
   return (
-    <section className="dline" aria-labelledby="dline-title" data-pending={pending || undefined}>
+    <section
+      className="dline"
+      aria-labelledby="dline-title"
+      data-pending={pending || undefined}
+      data-scrubbing={scrubbing || undefined}
+      ref={revealRef}
+    >
       <header className="dline-head">
         <div className="dline-head-text">
           <p className="dline-kicker">خط اليوم</p>
@@ -206,58 +320,125 @@ export default function DayLine({ name, slots, pending = false }: DayLineProps) 
           <p className="dline-sub">{name ? `${name} · ${sub}` : sub}</p>
         </div>
         {hasSlots && (
-          <p className="dline-beat">
-            <span className="dline-beat-num" dir="ltr">
-              {model.remaining}
-            </span>
-            <span className="dline-beat-label">
-              {countAr(model.remaining, [
-                'محاضرة متبقية',
-                'محاضرتان متبقيتان',
-                'محاضرات متبقية',
-                'محاضرة متبقية',
-              ])}
-            </span>
-            {model.nowPct !== null && (
-              <span className="dline-beat-now" dir="ltr">
-                الآن · {hhmm(nowMin)}
+          <div className="dline-beat">
+            {/* r424-F1 — the day ring: lived class minutes over scheduled,
+                drawn on the gentle spring when seen (dashoffset from the
+                full track to the real offset; RM rests at the real value). */}
+            <div
+              className="dline-ring"
+              role="img"
+              aria-label={`مضى ${model.dayPct}٪ من وقت محاضرات اليوم`}
+            >
+              <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+                <circle className="dline-ring-track" cx="28" cy="28" r="24" />
+                <circle
+                  className="dline-ring-fill"
+                  cx="28"
+                  cy="28"
+                  r="24"
+                  pathLength={100}
+                  style={{
+                    strokeDasharray: 100,
+                    strokeDashoffset: 100 - model.dayPct,
+                  }}
+                />
+              </svg>
+              <span className="dline-ring-num" dir="ltr">
+                {model.dayPct}
+                <span className="dline-ring-unit">٪</span>
               </span>
-            )}
-          </p>
+            </div>
+            <p className="dline-beat-text">
+              <span className="dline-beat-num" dir="ltr">
+                {model.remaining}
+              </span>
+              <span className="dline-beat-label">
+                {countAr(model.remaining, [
+                  'محاضرة متبقية',
+                  'محاضرتان متبقيتان',
+                  'محاضرات متبقية',
+                  'محاضرة متبقية',
+                ])}
+              </span>
+              {model.nowPct !== null && (
+                <span className="dline-beat-now" dir="ltr">
+                  الآن · {hhmm(nowMin)}
+                </span>
+              )}
+            </p>
+          </div>
         )}
       </header>
 
       {pending ? (
         <div className="dline-seat dline-seat--pending" aria-hidden="true">
           <span className="dline-skel" />
+          <span className="dline-skel-line" />
+          <span className="dline-skel-slider" />
         </div>
       ) : hasSlots ? (
-        <div className="dline-rail" aria-hidden="true">
-          {model.ticks.map((t) => (
-            <span key={t} className="dline-tick" style={{ insetInlineStart: `${((t - model.windowStart) / (model.windowEnd - model.windowStart)) * 100}%` }} />
-          ))}
-          {model.blocks.map((b) => (
-            <div
-              key={b.slot.id}
-              className="dline-block"
-              style={{
-                insetInlineStart: `${b.startPct}%`,
-                inlineSize: `${b.widthPct}%`,
-                '--dl-lane': b.lane,
-                '--dl-i': b.index,
-                '--dl-tint': TINTS[b.index % TINTS.length],
-              } as CSSProperties}
-            >
-              <bdi className="dline-block-title">{b.slot.title}</bdi>
-              <bdi className="dline-block-meta" dir="ltr">
-                {hhmm(b.startMin)}–{hhmm(b.endMin)}
-              </bdi>
-            </div>
-          ))}
-          {model.nowPct !== null && (
-            <span className="dline-now" style={{ insetInlineStart: `${model.nowPct}%` }} />
-          )}
-        </div>
+        <>
+          <div className="dline-rail" aria-hidden="true">
+            {model.ticks.map((t) => (
+              <span key={t} className="dline-tick" style={{ insetInlineStart: `${((t - model.windowStart) / (model.windowEnd - model.windowStart)) * 100}%` }} />
+            ))}
+            {model.nowPct !== null && (
+              <span className="dline-elapsed" style={{ insetInlineStart: 0, inlineSize: `${model.nowPct}%` }} />
+            )}
+            {model.blocks.map((b) => (
+              <div
+                key={b.slot.id}
+                className="dline-block"
+                data-state={blockStateAt(b, focusMin)}
+                style={{
+                  insetInlineStart: `${b.startPct}%`,
+                  inlineSize: `${b.widthPct}%`,
+                  '--dl-lane': b.lane,
+                  '--dl-i': b.index,
+                  '--dl-tint': TINTS[b.index % TINTS.length],
+                } as CSSProperties}
+              >
+                <bdi className="dline-block-title">{b.slot.title}</bdi>
+                <bdi className="dline-block-meta" dir="ltr">
+                  {hhmm(b.startMin)}–{hhmm(b.endMin)}
+                </bdi>
+              </div>
+            ))}
+            {model.nowPct !== null && (
+              <span className="dline-now" style={{ insetInlineStart: `${model.nowPct}%` }} />
+            )}
+          </div>
+
+          {/* r424-F1 — the scrubber: a native range (keyboard + AT free,
+              44px touch floor) over the fitted window. Its thumb at the
+              displayed minute; the readout names what lives there. */}
+          <div className="dline-scrub">
+            <p className="dline-readout" aria-live="polite">
+              <bdi>{readout}</bdi>
+            </p>
+            {scrubbing && (
+              <button
+                type="button"
+                className="btn ghost sm dline-now-btn"
+                onClick={() => setScrubMin(null)}
+              >
+                عودة إلى الآن
+              </button>
+            )}
+          </div>
+          <input
+            type="range"
+            className="dline-range"
+            min={model.windowStart}
+            max={model.windowEnd}
+            step={5}
+            value={focusMin}
+            onChange={(e) => setScrubMin(Number(e.currentTarget.value))}
+            aria-label="تصفّح خط اليوم"
+            aria-valuetext={readout}
+            style={{ '--dl-scrub-pct': `${scrubPct}%` } as CSSProperties}
+          />
+        </>
       ) : (
         <div className="dline-seat">
           <span className="dline-seat-rule" aria-hidden="true" />
@@ -269,7 +450,7 @@ export default function DayLine({ name, slots, pending = false }: DayLineProps) 
         {slots.map((s) => (
           <li key={s.id}>
             {s.title} — {s.code} — من {s.start} إلى {s.end}
-            {s.room ? ` — قاعة ${s.room}` : ''}
+            {s.room ? ` — ${roomText(s.room)}` : ''}
           </li>
         ))}
       </ol>

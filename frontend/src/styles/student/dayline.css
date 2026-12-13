@@ -5,6 +5,17 @@
    horizontal time rail, the «now» hairline in the single amber, and one
    big numeral for the classes still ahead. Tokens only; motion is
    transform/opacity with a static reduced-motion twin.
+
+   r424-F1 · round 2 (vs Linear · Apple Fitness · Notion Calendar):
+   • the scrub slider — a native range over the fitted window (44px
+     floor, royal focus ring, the thumb rides the displayed minute;
+     the readout line names the block under it, «عودة إلى الآن» resets);
+   • the day ring — lived class minutes drawn on the gentle spring when
+     the band is SEEN (the r404 ribbon's `.life-in` gate; the inline
+     real offset is the settled state, RM rests there too);
+   • block registers by ink (done rests quiet, current takes the ink
+     edge, upcoming keeps its tint) — never hue alone;
+   • the remaining numeral at the display rung (scale contrast).
    ═════════════════════════════════════════════════════════════════════ */
 
 .dline {
@@ -49,6 +60,7 @@
   font-size: var(--w-fs-h3);
   line-height: var(--w-lh-h3);
   color: var(--w-ink);
+  text-wrap: balance;
 }
 .dline-sub {
   margin: var(--w-s1) 0 0;
@@ -56,7 +68,16 @@
   color: var(--w-ink-2);
 }
 
+/* the beat: ring + remaining numeral (scale contrast: the numeral at
+   the display rung against the h3 title — Apple Fitness's big-number
+   register, drawn from the day's own minutes) */
 .dline-beat {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s4);
+  flex: none;
+}
+.dline-beat-text {
   display: grid;
   justify-items: end;
   gap: var(--w-s1);
@@ -65,8 +86,8 @@
 }
 .dline-beat-num {
   font-family: var(--font-mono);
-  font-size: var(--w-fs-h2);
-  line-height: var(--w-lh-h2);
+  font-size: var(--w-fs-display);
+  line-height: var(--w-lh-display);
   color: var(--w-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -82,6 +103,54 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* r424-F1 — the day ring (the r404 ribbon's grammar on this band):
+   the filled span = lived class minutes over scheduled. Amber is the
+   page's signal; the ring's numeral is the datum, readable text. */
+.dline-ring {
+  position: relative;
+  inline-size: 72px;
+  block-size: 72px;
+  flex: none;
+}
+.dline-ring svg {
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+}
+.dline-ring-track {
+  fill: none;
+  stroke: var(--w-line);
+  stroke-width: 6;
+}
+.dline-ring-fill {
+  fill: none;
+  stroke: var(--w-amber);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+/* the ring DRAWS when its band is SEEN (.life-in gate — same seat the
+   r404 ribbon uses); pre-reveal it rests at its real offset inline. */
+.dline.life-in .dline-ring-fill {
+  animation: dline-ring-draw var(--life-spring-gentle-dur) var(--life-spring-gentle) both;
+}
+@keyframes dline-ring-draw {
+  from { stroke-dashoffset: 100; }
+}
+.dline-ring-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--w-fs-h4);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--w-ink);
+}
+.dline-ring-unit { font-size: var(--w-fs-caption); margin-inline-start: 2px; }
+
 /* ── the rail ─────────────────────────────────────────────────────── */
 .dline-rail {
   position: relative;
@@ -92,6 +161,15 @@
   position: absolute;
   inset-block: 0;
   border-inline-start: 1px dashed var(--w-line);
+  pointer-events: none;
+}
+/* r424-F1 — the elapsed wash: paper-2 span from the window's start to
+   «now» (the day already lived rests quiet under the blocks). */
+.dline-elapsed {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: color-mix(in srgb, var(--w-paper-2) 72%, transparent);
   pointer-events: none;
 }
 .dline-block {
@@ -110,7 +188,20 @@
   gap: 0;
   overflow: hidden;
   animation: dline-rise var(--w-dur-slow) var(--w-ease-out) both;
-  animation-delay: calc(var(--dl-i, 0) * 60ms);
+  animation-delay: calc(var(--dl-i, 0) * var(--life-stagger));
+  transition: opacity var(--w-dur-fast) var(--w-ease-out),
+    border-color var(--w-dur-fast) var(--w-ease-out);
+}
+/* block registers at the DISPLAYED minute (the scrubber's minute, or
+   now): done rests quiet (ink desaturated), current takes the ink edge,
+   upcoming keeps its tint at full rest. State = ink + edge, never hue. */
+.dline-block[data-state='done'] {
+  opacity: 0.62;
+}
+.dline-block[data-state='current'] {
+  border-color: var(--w-ink);
+  border-width: 2px;
+  padding-inline: calc(var(--w-s2) - 1px);
 }
 .dline-block-title {
   display: block;
@@ -157,6 +248,85 @@
   border-radius: var(--w-r-pill);
 }
 
+/* ── r424-F1 · the scrubber ───────────────────────────────────────── */
+/* The readout line (aria-live) + the reset, then the native range.
+   The thumb's filled span rides --dl-scrub-pct; the control is 44px
+   tall (the touch floor) with the royal focus ring (links' colour,
+   outline-only — focus never mutates geometry). */
+.dline-scrub {
+  display: flex;
+  align-items: center;
+  gap: var(--w-s3);
+  margin-block-start: var(--w-s3);
+  min-block-size: var(--w-touch);
+}
+.dline-readout {
+  margin: 0;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: var(--w-fs-caption);
+  line-height: var(--w-lh-caption);
+  color: var(--w-ink-2);
+  text-wrap: pretty;
+}
+.dline-range {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--w-touch);
+  margin: var(--w-s1) 0 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border-radius: var(--w-r-sm);
+}
+.dline-range::-webkit-slider-runnable-track {
+  block-size: var(--w-s1);
+  border-radius: var(--w-r-pill);
+  background: linear-gradient(
+    to left,
+    var(--w-amber) var(--dl-scrub-pct, 0%),
+    var(--w-line) var(--dl-scrub-pct, 0%)
+  );
+}
+[dir='ltr'] .dline-range::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--w-amber) var(--dl-scrub-pct, 0%),
+    var(--w-line) var(--dl-scrub-pct, 0%)
+  );
+}
+.dline-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  inline-size: 20px;
+  block-size: 20px;
+  margin-block-start: calc((var(--w-s1) - 20px) / 2);
+  border-radius: var(--w-r-pill);
+  background: var(--w-surface);
+  border: 2px solid var(--w-amber-deep);
+}
+.dline-range::-moz-range-track {
+  block-size: var(--w-s1);
+  border-radius: var(--w-r-pill);
+  background: var(--w-line);
+}
+.dline-range::-moz-range-progress {
+  block-size: var(--w-s1);
+  border-radius: var(--w-r-pill);
+  background: var(--w-amber);
+}
+.dline-range::-moz-range-thumb {
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: var(--w-r-pill);
+  background: var(--w-surface);
+  border: 2px solid var(--w-amber-deep);
+}
+.dline-range:focus-visible {
+  outline: 2px solid var(--w-royal);
+  outline-offset: 3px;
+}
+
 /* ── the honest empty / pending seat ──────────────────────────────── */
 .dline-seat {
   margin-block-start: var(--w-s5);
@@ -182,6 +352,21 @@
   border-radius: var(--w-r-sm);
   background: var(--w-paper-2);
 }
+/* r424-F1 — the pending mirror holds the resolved seats: the readout
+   line and the slider's 44px track (same footprint, no post-resolve jump). */
+.dline-skel-line {
+  display: block;
+  inline-size: 62%;
+  block-size: var(--w-s3);
+  border-radius: var(--w-r-pill);
+  background: var(--w-paper-2);
+}
+.dline-skel-slider {
+  display: block;
+  block-size: var(--w-touch);
+  border-radius: var(--w-r-sm);
+  background: var(--w-paper-2);
+}
 
 .dline-sr {
   position: absolute;
@@ -204,6 +389,10 @@
     gap: var(--w-s3);
   }
   .dline-beat {
+    align-self: stretch;
+    justify-content: space-between;
+  }
+  .dline-beat-text {
     justify-items: start;
     text-align: start;
   }
@@ -216,5 +405,11 @@
 @media (prefers-reduced-motion: reduce) {
   .dline-block {
     animation: none;
+  }
+  .dline.life-in .dline-ring-fill {
+    animation: none;
+  }
+  .dline-block {
+    transition: none;
   }
 }
