@@ -212,3 +212,45 @@
     padding-block-end: var(--w-s5);
   }
 }
+
+/* ── 8 · principles poster column: the 140px stack alone in a tall
+ * grid column read as a stray doodle over a void (live audit). The
+ * column becomes a composed plate — the monumental word over the
+ * stack, vertically centred against the editorial rows. Decorative
+ * (aria-hidden in TSX); the section title carries the meaning. ── */
+.w2-principles .w2-principles-art {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--w-s6);
+  padding-block-start: 0;
+}
+.w2-principles-word {
+  font-family: var(--font-monumental, var(--font-display, inherit));
+  font-size: clamp(64px, 6.5vw, 104px);
+  line-height: 1;
+  color: var(--w-ink);
+}
+.w2-principles-word i {
+  color: var(--w-amber);
+  font-style: normal;
+}
+.w2-principles .w2-principles-art {
+  /* stage2-artdir seats the whole column at .65 (the tiny stack
+   * receding); the poster word must carry full ink — opacity is a
+   * parent property, so the recede moves onto the svg alone. */
+  opacity: 1;
+}
+.w2-principles .w2-principles-art svg {
+  width: min(300px, 90%);
+  height: auto;
+  opacity: 0.75;
+}
+@media (max-width: 900px) {
+  .w2-principles .w2-principles-art { align-items: center; gap: var(--w-s4); }
+  /* phone: the poster column becomes a compact chapter mark — the
+     stack would push every principle below the first screen */
+  .w2-principles .w2-principles-art svg { display: none; }
+  .w2-principles-word { font-size: clamp(44px, 13vw, 64px); }
+}

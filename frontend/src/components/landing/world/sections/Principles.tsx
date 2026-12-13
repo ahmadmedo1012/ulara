@@ -32,6 +32,7 @@ export default function Principles() {
   return (
     <section className="w2-principles" aria-labelledby="w2-principles-title">
       <div className="w2-principles-art" aria-hidden="true" data-w2-reveal>
+        <span className="w2-principles-word">أُلارا<i>.</i></span>
         <ArtStack />
       </div>
       <div className="w2-principles-copy" data-w2-reveal data-w2-delay="1">
