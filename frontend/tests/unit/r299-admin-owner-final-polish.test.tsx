@@ -195,6 +195,22 @@ describe('OwnerAlertsPage — error-severity cards read urgent (r299)', () => {
     );
     expect(sheet).toMatch(/\.owner-alert-card\.error\s*\{[^}]*var\(--danger\)/);
   });
+
+  it('r424-F7: the stamp reads relative, the absolute timestamp rides the title', async () => {
+    renderWithProviders(<OwnerAlertsPage />);
+    await screen.findByText('تعذّر الوصول إلى مخزن الملفات');
+    const zone = () => screen.queryByText(/منذ/);
+    const stamp = await vi.waitFor(() => {
+      const el = zone();
+      if (!el) throw new Error('relative stamp not yet rendered');
+      return el;
+    });
+    // ALERT_ERROR is 2026-10-01T10:00Z — in the real clock it is past,
+    // so the stamp is a counted «منذ …» line, never a bare calendar.
+    expect(stamp.textContent).toMatch(/^منذ /);
+    expect(stamp).toHaveAttribute('title', expect.stringContaining('2026'));
+    expect(screen.queryByText(/\d{4}\//)).toBeNull();
+  });
 });
 
 /* ═══ 3–4. OwnerUsersPage — honest «الفئة الأكبر» + red suspended chip */

@@ -22,6 +22,10 @@ import { useResolveAlert, type OperationalAlert } from '../../hooks/useOwner';
 import { SEVERITY_LABELS, SEVERITY_COLORS, CATEGORY_LABELS, isCriticalAlert } from '../../lib/ownerLabels';
 import { toast } from '../../lib/toast';
 import { formatDate, formatNum, formatTime } from '../../utils/numbers';
+/* r424-F7: the card's far-edge stamp reads RELATIVE («منذ 3 ساعات») —
+ * operational triage is «how fresh is this», and the absolute
+ * calendar stamp now rides the title tooltip only. */
+import { formatRelativeArShort } from '../../lib/format';
 
 /* severity 'error' added 17-a2 (15-a P1-6) and the maps hoisted to
  * lib/ownerLabels.ts by 22-b (4-A7 P1-1) so the System page renders
@@ -237,7 +241,7 @@ export function OwnerAlertsPage() {
                         Pill (a button the user can't actually press). */}
                     <Badge>{CATEGORY_LABELS[alert.category] ?? <bdi>{alert.category}</bdi>}</Badge>
                     <span className="title">{alert.title}</span>
-                    <span className="time">{formatTimestamp(alert.createdAt)}</span>
+                    <span className="time" title={formatTimestamp(alert.createdAt)}>{formatRelativeArShort(alert.createdAt)}</span>
                   </div>
                   <div className="message">{alert.message}</div>
                   <div className="actions">
