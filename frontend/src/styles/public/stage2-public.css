@@ -6,8 +6,14 @@
    grouped selectors. Visual/typography only — no flow changes.
    ════════════════════════════════════════════════════════════════════ */
 
-/* ── one tick for the public heads (grouped) ─────────────────────── */
-.college-page .inx-head::before,
+/* ── one tick for the public heads (grouped) ───────────────────────
+   r420 A6: the head tick rides .pf-page-header::before now, not
+   .inx-head::before — at ≥1024px .inx-head is a 2-col grid and the
+   container's ::before became an anonymous grid item, stranding
+   the tick alone at the plate's right edge, mid-void, far from
+   its title. On the header block it sits above the title at every
+   width (mobile rendering unchanged). */
+.college-page .inx-head .pf-page-header::before,
 .college-page .guest-cta-band::before,
 .w369 .r405-toc-title::before {
   content: '';
