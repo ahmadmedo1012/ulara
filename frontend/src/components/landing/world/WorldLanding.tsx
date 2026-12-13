@@ -29,7 +29,7 @@ import { initWorldReveal } from './reveal';
 import StageCursor from './sections/StageCursor';
 import StageProgress from './sections/StageProgress';
 import InkStage from './sections/InkStage';
-import { syncStageScroll } from '../../../lib/motion/stage';
+import { gsap, splitStageWords, stageEase, syncStageScroll } from '../../../lib/motion/stage';
 
 /* the footer rides a lazy chunk: the landing entry stays lean */
 const WorldPublicFooter = lazy(() => import('./WorldPublicFooter'));
@@ -49,26 +49,24 @@ export default function WorldLanding() {
     let stale = false;
     const cleanups: Array<() => void> = [];
     const setup = () => {
-      void import('../../../lib/motion/stage').then(({ gsap, splitStageWords, stageEase }) => {
-        if (stale || !rootRef.current) return;
-        rootRef.current.querySelectorAll<HTMLElement>('.w2-section-title').forEach((title) => {
-          if (title.childElementCount > 0 || title.offsetHeight === 0) return;
-          const split = splitStageWords(title);
-          const tween = gsap.from(split.words, {
-            yPercent: 115,
-            duration: 0.65,
-            stagger: 0.045,
-            ease: stageEase('out'),
-            scrollTrigger: {
-              trigger: title,
-              start: 'top 86%',
-              toggleActions: 'play none none none',
-              once: true,
-            },
-          });
-          cleanups.push(() => { tween.scrollTrigger?.kill(); tween.kill(); split.revert(); });
+      if (!rootRef.current) return;
+      rootRef.current.querySelectorAll<HTMLElement>('.w2-section-title').forEach((title) => {
+        if (title.childElementCount > 0 || title.offsetHeight === 0) return;
+        const split = splitStageWords(title);
+        const tween = gsap.from(split.words, {
+          yPercent: 115,
+          duration: 0.65,
+          stagger: 0.045,
+          ease: stageEase('out'),
+          scrollTrigger: {
+            trigger: title,
+            start: 'top 86%',
+            toggleActions: 'play none none none',
+            once: true,
+          },
         });
-      }).catch(() => undefined);
+        cleanups.push(() => { tween.scrollTrigger?.kill(); tween.kill(); split.revert(); });
+      });
     };
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => { if (!stale) setup(); }).catch(() => setup());
