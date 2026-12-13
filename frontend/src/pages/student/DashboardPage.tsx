@@ -33,7 +33,9 @@ import { useFlipList } from '../../lib/life/flip';
 /* r403 (B2 · lane B): the course → course-detail shared element —
    the VT-armed navigation for the «مقرّراتك» rows + its scoped VT CSS. */
 import { courseVtName, useCourseVtNavigate, LectureVtLink, lectureVtName } from '../../components/student';
+import DayLine, { type DaySlot } from '../../components/student/DayLine';
 import '../../styles/student/course-vt.css';
+import '../../styles/student/dayline.css';
 import { Num } from '../../components/primitives/Num';
 import { Icon } from '../../components/Icon';
 import { useAuthStore } from '../../stores/auth.store';
@@ -637,6 +639,27 @@ export default function StudentDashboardPage() {
     [enrollments.data],
   );
 
+  /* r421-F1 — «خط اليوم»: today's own slots from the live timetable
+     (dayOfWeek 0=Sunday), sorted by clock. The band answers «where am
+     I in my day?» before the lists do. */
+  const todaySlots = useMemo<DaySlot[]>(() => {
+    const today = new Date().getDay();
+    return (enrollments.data ?? [])
+      .flatMap((e) =>
+        e.offering.schedule
+          .filter((s) => s.dayOfWeek === today)
+          .map((s) => ({
+            id: s.id,
+            title: e.offering.course.name,
+            code: e.offering.course.code,
+            room: s.room ?? null,
+            start: s.startTime,
+            end: s.endTime,
+          })),
+      )
+      .sort((a, b) => a.start.localeCompare(b.start));
+  }, [enrollments.data]);
+
   const focus = resumeFocus(resume, trainingCatalog);
   if (dash.isPending) {
     /* r220 loading mirror — the resolved page leads with the PageHeader,
@@ -688,6 +711,7 @@ export default function StudentDashboardPage() {
               <Skeleton width={170} height={48} rounded="var(--r-full)" />
             </div>
           )}
+          <DayLine slots={[]} pending />
           <ListSkeleton rows={3} />
           {/* r365 — the momentum strip mirrors the RESOLVED register now:
               the KPI band's grid (same .sg-kpis class → same columns →
@@ -943,6 +967,8 @@ export default function StudentDashboardPage() {
           description={studentName ? <>{greeting}، <bdi>{studentName}</bdi></> : undefined}
           meta={<bdi>{dateLine}</bdi>}
         />
+
+        <DayLine name={studentName} slots={todaySlots} pending={enrollments.isPending} />
 
         {/* [01] الفصل الدراسي — the semester as the sheet's first
             section (§B2): the drafting RULER — one hairline tick per

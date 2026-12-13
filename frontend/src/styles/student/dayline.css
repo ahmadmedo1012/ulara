@@ -1,0 +1,220 @@
+/* ═════════════════════════════════════════════════════════════════════
+   r421-F1 · dayline — «خط اليوم» on the student home
+   ─────────────────────────────────────────────────────────────────────
+   One calm paper band under the masthead: the day's real slots as a
+   horizontal time rail, the «now» hairline in the single amber, and one
+   big numeral for the classes still ahead. Tokens only; motion is
+   transform/opacity with a static reduced-motion twin.
+   ═════════════════════════════════════════════════════════════════════ */
+
+.dline {
+  position: relative;
+  margin-block-start: var(--w-s3);
+  padding: var(--w-s5) var(--w-s5) var(--w-s4);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-lg);
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-1);
+  overflow: hidden;
+}
+/* the decorative shape accent — a short tint rule at the sheet's edge */
+.dline::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: var(--w-s9);
+  block-size: var(--w-s1);
+  background: var(--w-shape-sky);
+}
+
+.dline-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--w-s4);
+}
+.dline-head-text {
+  min-inline-size: 0;
+}
+.dline-kicker {
+  margin: 0;
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  color: var(--w-ink-2);
+}
+.dline-title {
+  margin: var(--w-s1) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--w-fs-h3);
+  line-height: var(--w-lh-h3);
+  color: var(--w-ink);
+}
+.dline-sub {
+  margin: var(--w-s1) 0 0;
+  font-size: var(--w-fs-caption);
+  color: var(--w-ink-2);
+}
+
+.dline-beat {
+  display: grid;
+  justify-items: end;
+  gap: var(--w-s1);
+  margin: 0;
+  text-align: end;
+}
+.dline-beat-num {
+  font-family: var(--font-mono);
+  font-size: var(--w-fs-h2);
+  line-height: var(--w-lh-h2);
+  color: var(--w-ink);
+  font-variant-numeric: tabular-nums;
+}
+.dline-beat-label {
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  color: var(--w-ink-2);
+}
+.dline-beat-now {
+  font-family: var(--font-mono);
+  font-size: var(--w-fs-caption);
+  color: var(--w-amber-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── the rail ─────────────────────────────────────────────────────── */
+.dline-rail {
+  position: relative;
+  margin-block-start: var(--w-s5);
+  block-size: calc(var(--w-s7) * 2);
+}
+.dline-tick {
+  position: absolute;
+  inset-block: 0;
+  border-inline-start: 1px dashed var(--w-line);
+  pointer-events: none;
+}
+.dline-block {
+  position: absolute;
+  inset-block-start: calc(var(--dl-lane, 0) * var(--w-s7));
+  block-size: calc(var(--w-s7) - var(--w-s2));
+  min-inline-size: var(--w-s7);
+  padding-block: 0;
+  padding-inline: var(--w-s2);
+  border: 1px solid color-mix(in srgb, var(--dl-tint, var(--w-shape-sky)) 42%, var(--w-line));
+  border-radius: var(--w-r-sm);
+  background: color-mix(in srgb, var(--dl-tint, var(--w-shape-sky)) 16%, var(--w-surface));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  overflow: hidden;
+  animation: dline-rise var(--w-dur-slow) var(--w-ease-out) both;
+  animation-delay: calc(var(--dl-i, 0) * 60ms);
+}
+.dline-block-title {
+  display: block;
+  font-size: var(--w-fs-caption);
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--w-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dline-block-meta {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--w-fs-caption);
+  line-height: 1.4;
+  color: var(--w-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@keyframes dline-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--w-s2));
+  }
+}
+
+/* the now hairline — the single amber on this surface */
+.dline-now {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 2px;
+  background: var(--w-amber);
+  pointer-events: none;
+}
+.dline-now::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: var(--w-s2);
+  block-size: var(--w-s2);
+  background: var(--w-amber);
+  border-radius: var(--w-r-pill);
+}
+
+/* ── the honest empty / pending seat ──────────────────────────────── */
+.dline-seat {
+  margin-block-start: var(--w-s5);
+  min-block-size: calc(var(--w-s7) * 2);
+  display: grid;
+  align-content: center;
+  gap: var(--w-s3);
+}
+.dline-seat-rule {
+  display: block;
+  block-size: var(--w-s1);
+  border-radius: var(--w-r-pill);
+  background: color-mix(in srgb, var(--w-shape-sky) 26%, var(--w-line));
+}
+.dline-seat-text {
+  margin: 0;
+  font-size: var(--w-fs-caption);
+  color: var(--w-ink-2);
+}
+.dline-seat--pending .dline-skel {
+  display: block;
+  block-size: calc(var(--w-s7) * 2);
+  border-radius: var(--w-r-sm);
+  background: var(--w-paper-2);
+}
+
+.dline-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 720px) {
+  .dline {
+    padding: var(--w-s4);
+  }
+  .dline-head {
+    flex-direction: column;
+    gap: var(--w-s3);
+  }
+  .dline-beat {
+    justify-items: start;
+    text-align: start;
+  }
+  .dline-block-title,
+  .dline-block-meta {
+    font-size: var(--w-fs-caption);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dline-block {
+    animation: none;
+  }
+}
