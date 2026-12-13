@@ -371,6 +371,7 @@ function StudentView({ active }: { active: boolean }) {
 
 function CourseView({ active }: { active: boolean }) {
   const c = PREVIEW_COURSE;
+  const nextSession = PREVIEW_STUDENT.today.find((cl) => cl.code === c.code);
   return (
     <div className="w2-scr w2-scr--course" tabIndex={active ? 0 : -1} role="group" aria-label="المقرر">
       <header className="w2-scr-head">
@@ -400,6 +401,18 @@ function CourseView({ active }: { active: boolean }) {
             {l.current && <span className="w2-chip w2-chip--amber">الحالية</span>}
           </div>
         ))}
+        {/* r422 fill: the course's own next session (same fixture day) —
+            closes the window body instead of trailing into void */}
+        {nextSession && (
+          <div className="w2-row w2-row--task">
+            <span className="w2-row-dot" data-todo="true" aria-hidden="true" />
+            <div className="w2-row-main">
+              <b>الجلسة القادمة</b>
+              <span>{nextSession.code} · {nextSession.room}</span>
+            </div>
+            <time className="w2-row-time" dir="ltr">{nextSession.time}</time>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -436,6 +449,18 @@ function ExamView({ active }: { active: boolean }) {
             {i === q.answerIndex && i !== 1 && <span className="w2-chip w2-chip--ok">الصحيح</span>}
           </div>
         ))}
+      </div>
+      {/* r422 fill: the question map + nav row — the fixture's own
+          n/of (4 من 12) rendered as segments; the demo screen's
+          bottom edge now reads as a real exam surface, not a void */}
+      <div className="w2-exam-segs" aria-hidden="true">
+        {Array.from({ length: q.of }, (_, i) => (
+          <span key={i} className="w2-exam-seg" data-state={i + 1 < q.n ? 'done' : i + 1 === q.n ? 'current' : 'todo'} />
+        ))}
+      </div>
+      <div className="w2-exam-nav" aria-hidden="true">
+        <span className="w2-exam-navbtn" data-kind="ghost">السابق</span>
+        <span className="w2-exam-navbtn" data-kind="primary">السؤال التالي</span>
       </div>
       <p className="w2-scr-note">عرض توضيحي لبيئة الاختبار المؤقّت، لا يُحتسب ضمن أي نتيجة.</p>
     </div>
@@ -504,6 +529,36 @@ function AdminView({ active }: { active: boolean }) {
         {a.stats.map((s) => (
           <CountKpi key={s.label} to={s.value} format={(n) => arDigits(Math.round(n))} label={s.label} />
         ))}
+      </div>
+      {/* r422 fill: the institution's day in fixture events (the exam
+          grade, the open assignment, the student) — the admin screen
+          now fills its window like the other four instead of voiding */}
+      <div className="w2-scr-rows">
+        <b className="w2-scr-rows-title">نشاط المؤسسة اليوم</b>
+        <div className="w2-row">
+          <span className="w2-row-dot" aria-hidden="true" />
+          <div className="w2-row-main">
+            <b>نُشرت درجة «{PREVIEW_EXAM.title}»</b>
+            <span>{PREVIEW_EXAM.course}</span>
+          </div>
+          <span className="w2-chip w2-chip--ok">درجة</span>
+        </div>
+        <div className="w2-row w2-row--task">
+          <span className="w2-row-dot" data-todo="true" aria-hidden="true" />
+          <div className="w2-row-main">
+            <b>{PREVIEW_STUDENT.assignment.title}</b>
+            <span>{PREVIEW_STUDENT.assignment.course} · الاستحقاق خلال {arDigits(PREVIEW_STUDENT.assignment.dueInDays)} أيام</span>
+          </div>
+          <span className="w2-chip w2-chip--amber">واجب</span>
+        </div>
+        <div className="w2-row">
+          <span className="w2-row-dot" aria-hidden="true" />
+          <div className="w2-row-main">
+            <b>{PREVIEW_STUDENT.name}</b>
+            <span>{PREVIEW_STUDENT.department} · {PREVIEW_STUDENT.faculty}</span>
+          </div>
+          <span className="w2-chip w2-chip--ok">طالب</span>
+        </div>
       </div>
       {/* the notification demo: a real fixture event slides in, holds,
           and hands the frame back — paused unless the window is alive */}
