@@ -141,6 +141,17 @@
   color: inherit;
 }
 
+/* ══════ r421f (F4) — the keyboard legend seats only where keys exist ══════
+   The legend documents VideoPlayerChrome's keyboard contract, so it
+   belongs on fine-pointer (keyboard-capable) devices. On coarse
+   pointers (phone/tablet captures, F7) it rendered as instruction
+   debris between the chapters and the materials — keys the viewer
+   cannot press. The content stays in the DOM (screen readers and
+   switch users keep it); only the visual seat drops. */
+@media (pointer: coarse) {
+  .r321p-page .lecture-keys { display: none; }
+}
+
 /* Reduced-motion belt: this sheet's material is static texture (one
    spacing rung + the type/ink seats — nothing animates, nothing to
    collapse). Kept as the explicit contract, mirroring the family
