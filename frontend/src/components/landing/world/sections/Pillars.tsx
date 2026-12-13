@@ -43,6 +43,8 @@ import { useEffect, useRef } from 'react';
 import { gsap, stageMatchMedia } from '../../../../lib/motion/stage';
 import '../../../../styles/landing/landing-gallery-r422.css';
 import '../../../../styles/landing/landing-rhythm-r422.css';
+/* r424 L1 — the pinned ink-stage chapter (dark stage, centred window). */
+import '../../../../styles/landing/landing-pillars-r424.css';
 
 interface Pillar {
   kind: 0 | 1 | 2 | 3 | 4;

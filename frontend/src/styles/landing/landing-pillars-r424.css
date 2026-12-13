@@ -1,0 +1,127 @@
+/* ══════════════════════════════════════════════════════════════════
+   r424 L1 — Pillars rebuilt as ONE pinned cinematic chapter.
+   BEFORE (filmstrip audit): five pale cards with tiny demos floated
+   on a beige void; the gallery read as a small rail, not a moment.
+   NOW (≥961px, the pinned/scrubbed form): a full-bleed INK stage —
+   one large window centred in the viewport band, its paper app
+   screen inset like ProductWindows above, the claim set big on the
+   dark below the screen, and an amber progress light riding the
+   scrub. Counterpart: Linear/Stripe product tours (dark stage,
+   centred product, one idea per beat). Phones ≤900px keep the
+   static snap cards (A4 owns the phone rebuild).
+   ══════════════════════════════════════════════════════════════════ */
+@media (min-width: 961px) {
+  .w2-pillars.r5-pillars {
+    background:
+      radial-gradient(52% 38% at 50% -4%,
+        color-mix(in srgb, var(--w-amber) 16%, transparent) 0%,
+        transparent 70%),
+      linear-gradient(180deg, #211a45 0%, #171233 58%, #120e29 100%);
+    color: #f3ecdd;
+    padding-block: calc(var(--w-s7) + 24px) var(--w-s7);
+    border-block: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .w2-pillars.r5-pillars .w2-section-title { color: #f7f0e1; }
+  .w2-pillars.r5-pillars .w2-section-lede { color: rgb(247 240 225 / 0.74); }
+
+  /* the amber light: progress fill glows as it travels */
+  .w2-pillars.r5-pillars .r5-rail-line { background: rgb(255 255 255 / 0.16); }
+  .w2-pillars.r5-pillars .r5-rail-line i {
+    background: var(--w-amber);
+    box-shadow: 0 0 14px 2px color-mix(in srgb, var(--w-amber) 65%, transparent);
+  }
+  .w2-pillars.r5-pillars .r5-rail-count b { color: var(--w-amber); }
+  .w2-pillars.r5-pillars .r5-rail-count i { color: rgb(247 240 225 / 0.6); }
+
+  /* one centred window per beat — wide, tall, dark frame */
+  .w2-pillars.r5-pillars .r5-card-slot { flex: 0 0 min(1020px, 86vw); }
+  .w2-pillars.r5-pillars .r5-screen {
+    background: linear-gradient(180deg, #262052 0%, #1b1538 100%);
+    border: 1px solid rgb(255 255 255 / 0.13);
+    border-radius: 22px;
+    box-shadow:
+      0 40px 90px -28px rgb(5 2 24 / 0.75),
+      0 12px 28px -10px rgb(5 2 24 / 0.5),
+      inset 0 1px 0 rgb(255 255 255 / 0.09);
+  }
+  .w2-pillars.r5-pillars .r5-scr-bar {
+    background: transparent;
+    border-block-end-color: rgb(255 255 255 / 0.1);
+    color: rgb(247 240 225 / 0.82);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    padding: var(--w-s4) var(--w-s5);
+  }
+  /* the paper app screen, inset inside the dark frame */
+  .w2-pillars.r5-pillars .r5-screen-body {
+    grid-template-rows: 1fr;
+    align-content: stretch;
+    margin: var(--w-s4) var(--w-s4) 0;
+    border-radius: 16px;
+    min-block-size: 400px;
+    padding: var(--w-s6);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 10px 26px -14px rgb(5 2 24 / 0.55);
+  }
+
+  /* demos scaled to the window (were sized for a 340px card) — and
+     STRETCHED to fill it: the first pass left the paper panel mostly
+     empty, content huddled at one edge (filmstrip qa). */
+  /* the paper screen IS the panel now — drop the dashed inner frame */
+  .w2-pillars.r5-pillars .r5-demo { border: 0; background: transparent; padding: 0; margin: 0; gap: var(--w-s5); inline-size: 100%; block-size: 100%; align-self: stretch; justify-self: stretch; }
+  .w2-pillars.r5-pillars .r5-demo-flag { background: var(--w-amber-soft); }
+  .w2-pillars.r5-pillars .r5-demo-lects li { border-block-end: 1px solid color-mix(in srgb, var(--w-ink) 8%, transparent); padding-block: var(--w-s2); }
+  .w2-pillars.r5-pillars .r5-demo-row { border-block-end: 1px solid color-mix(in srgb, var(--w-ink) 8%, transparent); padding-block: var(--w-s2); }
+  .w2-pillars.r5-pillars .r5-demo-ring { inline-size: 132px; }
+  .w2-pillars.r5-pillars .r5-demo-lects li i { inline-size: 13px; block-size: 13px; }
+  .w2-pillars.r5-pillars .r5-demo-lects { align-content: space-evenly; block-size: 100%; gap: var(--w-s4); }
+  .w2-pillars.r5-pillars .r5-demo-rows { align-content: space-evenly; block-size: 100%; }
+  .w2-pillars.r5-pillars .r5-demo--stats { align-content: space-evenly; }
+  .w2-pillars.r5-pillars .r5-demo--exam { align-content: space-evenly; }
+  .w2-pillars.r5-pillars .r5-demo-ring { align-self: center; }
+  .w2-pillars.r5-pillars .r5-rail-count { white-space: nowrap; }
+  .w2-pillars.r5-pillars .r5-demo-ring-svg { inline-size: 128px; block-size: 128px; }
+  .w2-pillars.r5-pillars .r5-demo-ring-track,
+  .w2-pillars.r5-pillars .r5-demo-ring-val { stroke-width: 8; }
+  .w2-pillars.r5-pillars .r5-demo-ring b { font-size: 1.45rem; }
+  .w2-pillars.r5-pillars .r5-demo-lects li { font-size: 1.02rem; padding-block: 3px; }
+  .w2-pillars.r5-pillars .r5-demo-lects li em { font-size: 0.85rem; }
+  .w2-pillars.r5-pillars .r5-demo-rows { gap: var(--w-s3); }
+  .w2-pillars.r5-pillars .r5-demo-row b { font-size: 1.05rem; }
+  .w2-pillars.r5-pillars .r5-demo-row span { font-size: 0.9rem; }
+  .w2-pillars.r5-pillars .r5-demo-row i { inline-size: 12px; block-size: 12px; }
+  .w2-pillars.r5-pillars .r5-demo-nums span { font-size: 0.92rem; }
+  .w2-pillars.r5-pillars .r5-demo-nums b { font-size: 2rem; }
+  .w2-pillars.r5-pillars .r5-demo-bars { gap: 12px; }
+  .w2-pillars.r5-pillars .r5-demo-bars i { block-size: 12px; }
+  .w2-pillars.r5-pillars .r5-exam-q { font-size: 1.3rem; }
+  .w2-pillars.r5-pillars .r5-exam-opts span { font-size: 1.02rem; padding: var(--w-s3) var(--w-s4); }
+  .w2-pillars.r5-pillars .r5-demo--docs { align-content: stretch; }
+  .w2-pillars.r5-pillars .r5-docs-page { gap: var(--w-s4); align-content: space-evenly; block-size: 100%; }
+  .w2-pillars.r5-pillars .r5-docs-line { block-size: 16px; }
+  .w2-pillars.r5-pillars .r5-docs-side span { font-size: 1rem; }
+
+  /* the caption lands on the dark, set big — one idea per beat */
+  .w2-pillars.r5-pillars .r5-screen-caption {
+    border-block-start: none;
+    padding: var(--w-s5) var(--w-s6) var(--w-s6);
+    gap: var(--w-s2);
+  }
+  .w2-pillars.r5-pillars .r5-card-kicker { color: var(--w-amber); font-size: 13px; }
+  .w2-pillars.r5-pillars .r5-screen .r5-card-claim {
+    color: #f7f0e1;
+    font-size: clamp(26px, 2.3vw, 34px);
+    line-height: 1.25;
+  }
+  .w2-pillars.r5-pillars .r5-screen .r5-card-body {
+    color: rgb(247 240 225 / 0.78);
+    font-size: 1.02rem;
+    max-inline-size: 56ch;
+  }
+  .w2-pillars.r5-pillars .r5-card-link { color: var(--w-amber); }
+  .w2-pillars.r5-pillars .r5-card-link:hover { color: #ffc65c; }
+
+  .w2-pillars.r5-pillars .r5-type-strip { color: rgb(247 240 225 / 0.85); }
+  .w2-pillars.r5-pillars .r5-type-word { color: #f7f0e1; }
+  .w2-pillars.r5-pillars .r5-type-word i { color: var(--w-amber); }
+  .w2-pillars.r5-pillars .r5-type-cap { color: rgb(247 240 225 / 0.66); }
+}
