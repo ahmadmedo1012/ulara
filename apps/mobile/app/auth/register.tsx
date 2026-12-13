@@ -162,6 +162,10 @@ export default function Register() {
         <FormScreen
           onSubmit={() => setStep(1)}
           submitLabel="التالي"
+          // r420-B3 slice-3: same grounding as login — the action flows
+          // under the footnote instead of pinning to the foot over a
+          // ~38% void (lead emulator measure, register step 1).
+          stickyAction={false}
           footer={
             <Pressable
               accessibilityRole="link"
