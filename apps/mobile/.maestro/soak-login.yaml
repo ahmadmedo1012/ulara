@@ -43,8 +43,14 @@ appId: ly.ulara.app
 - tapOn:
     id: "login-email"
 - inputText: "${EMAIL}"
-- tapOn:
-    id: "login-password"
+# r420-B2: focus the password field through the form's OWN return-key
+# chain («التالي» → FormFieldsContext.focusNext) — the same fix
+# smoke-role/shots-onboarding carry since capture run 46589277363's
+# hierarchy forensics (a direct tap on login-password can silently
+# keep focus in the email field: login-email ends up holding
+# email+password, login-password stays empty, zero logins recorded).
+# The soak bootstrap was the last flow still on the direct tap.
+- pressKey: Enter
 - inputText: "${PASSWORD}"
 - tapOn:
     text: "دخول"
