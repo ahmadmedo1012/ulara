@@ -1,0 +1,42 @@
+/* ══════════════════════════════════════════════════════════════════
+   r424 FAQ row pass (rest-shot audit):
+   1 · COLLISION — the question's flex span kept its min-content
+       width, so long questions ran INTO the + icon (visible in
+       every row). min-inline-size: 0 + balanced wrap fixes it.
+   2 · The answer was caption-small and washed out; now body-size
+       with real leading on the ink-2 token (AA on surface).
+   3 · Rows settle: 36px icon seat, tighter vertical rhythm, the
+       open row carries an amber hairline instead of a grey one.
+   ══════════════════════════════════════════════════════════════════ */
+.w2-faq .w2-faq-q span:first-child {
+  min-inline-size: 0;
+  text-wrap: balance;
+}
+/* the flex gap is physical padding here (button padding-inline-end
+   s5) — a long balanced line still kissed the icon; give the text
+   its own breathing room at the end edge */
+.w2-faq .w2-faq-q span:first-child {
+  padding-inline-end: var(--w-s4);
+}
+.w2-faq .w2-faq-q {
+  padding: var(--w-s4) var(--w-s5);
+  line-height: 1.5;
+}
+.w2-faq .w2-faq-icon {
+  inline-size: 36px;
+  block-size: 36px;
+  background: var(--w-amber-soft);
+  color: var(--w-amber-deep, var(--w-ink));
+}
+.w2-faq .w2-faq-item[data-open='true'] {
+  border-color: color-mix(in srgb, var(--w-amber) 45%, transparent);
+}
+.w2-faq .w2-faq-a-inner p {
+  font-size: 1rem;
+  line-height: 1.85;
+  max-inline-size: 62ch;
+}
+@media (max-width: 720px) {
+  .w2-faq .w2-faq-q { padding: var(--w-s4); }
+  .w2-faq .w2-faq-a-inner { padding-inline: var(--w-s4); }
+}

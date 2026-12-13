@@ -13,6 +13,8 @@ import { ROUTES } from '../../../../lib/routes';
 import { SeamArt } from '../worldArt';
 import '../../../../styles/landing/landing-trust.css';
 import '../../../../styles/landing/stage2-artdir.css';
+/* r424 FAQ row pass — question/icon collision fix, calmer rows. */
+import '../../../../styles/landing/landing-faq-r424.css';
 
 interface FaqItem {
   q: string;
