@@ -1,23 +1,25 @@
-# ULARA r422 — live state (≤30 lines, LEAD rewrites hourly)
+# ULARA r424 — live state (≤30 lines, LEAD rewrites hourly)
 
-Head: `2360905c` on main (churns fast; all agents ff-push). **Owner pause 19:5x — session closed, resume from Next rows.** Worktrees: lead `ulara/` :4174, A `ulara-a` :4173, B `ulara-b`, F `ulara-f` :4176. Board: ~/ulara-board.txt.
+Head: fast-churning main (agents ff-push). Worktrees: lead `ulara/` :4174, A `ulara-a` :4173, B `ulara-b`, F `ulara-f` :4176, H janitor lane. Board: ~/ulara-board.txt. Queue: .work/QUEUE.md.
 
-## Shipped this round (all verified, Vercel READY per push)
-- Landing v2 (250c50b8): hero object 1160 ink frame+tilt+Flip morph, paper→account desk, 5-screen gallery, scale beats, footer close-beat, phone snap panels. Lead: axe fixes (timer/rail AA, scr keyboard-scroll), demo screens fill (exam segs/nav, admin rows, course next session), hero lift (window 61%→83% first viewport).
-- A: orphan sweeps (journey/hero-stop/colleges/art-v2, pixel-identical proofs), admin crumb 390 (fsm cascade), phone-menu stagger + route-enter replay, error scenes 403/500/maintenance (maintenance→92 parity), /app FactRail 480.
-- B: capture green 49134927298 (session-seed fix), onboarding scroll@f2.0 + HeroWash/parallax rings, PTR branded disc, APK lane red-on-missing-secrets + stable artifact.
-- F: dashboard masthead living stage, roll-call/grades/heat, KPI orphan spans (student/owner/quality phone), DayLine guards.
-- CI cures: drift probe kinetic spans, FCP ratio10+floor1500, InkStage dark re-pin, GSAP license, lint, sweep InkStage settle, ok-chip AA twin (cbe07f7e), dashboard dark kh-word pole (4e0b1e1e), DayLine tsc guards.
+## Shipped r424 so far (visible, pushed)
+- LEAD L1 pillars ink-stage pinned chapter (1df768ca) — dark stage, centred window, amber scrub light; demos stretched, dark legible at full size.
+- LEAD L2 principles composed poster (5e9e5ed0) — big overlap art + parallax + per-principle shape seats.
+- LEAD L3 footer closing beat (3c884298) — window settles beside copy on amber plinth, giant wordmark mask wipe, magnetic primary CTA.
+- LEAD L4 route View Transitions FIRE (6c21e140) — history-patched startViewTransition + flushSync; verified in browser (push vt=1, pop vt=2, zero console errors); root-killing `view-transition-name:none` removed.
+- LEAD L5 share cards (b3e985f2) — /auth + /auth/register own og/twitter cards (auth family), twitter sync in useLegalMeta; LH mobile SEO 100, CLS 0, perf 77 (LCP 4.7s local-throttled).
+- LEAD L6 dark filmstrip audited at full size — no code defect (montage deception); demos legible via token flips.
+- A: A1 auth cinematic (f6069fe2), A2 /app honest SideStore facts+3 plates (78628f71). A round2 running: A3 pages kinetic, A4 phone landing, A5 chrome.
+- B: B5 test green, b1a living arc + courses stagger/shared-tag, b1c sheet rubber-band + SwipeRow (7ad2e1d0) — emulator rebuild verify next.
+- F: F7 visual-look tests + fixes rolling on product surfaces.
 
-## Red / pending verdicts (at pause)
-- Pixel baselines: dispatch #3 run 49145158758 — ON COMPLETION download `pixel-baselines` artifact, commit __baselines__ with reason (diffs verified = r422 surfaces only; fsm-trigger settle waits landed 48c6b006+6d7294ac).
-- CI/Product sweep: latest completed verdicts pending (churn cancels); locally verified by lead: axe PASS light+dark (24 cells after ok-text cbe07f7e), drift clean 72 captures, unit suite green, funnel 18/18.
-- A15 + B5 were running at pause (maintenance parity landed 23399341; B5 onboarding plate abd35b9b landed) — on resume check board + worktree status, respawn if stopped.
+## Red / pending
+- H owns: pixel baseline artifact commit (dispatch #3), Product-sweep reds, dead CSS (A→H board lines only).
+- Lighthouse mobile perf 77 local (LCP 4.7s under LH throttle; prod Vercel TBD by H/board).
 
-## Next rows (ranked)
-1. Lead: landing dark filmstrip audit → fix worst dark pole frame; then true router View-Transitions wiring (WorldRouteTransitions VT branch inert; class-replay is the interim).
-2. A15 running: orphan singles (bento/life/stage2) + experience.css + first r369 family (219 audit family-by-family).
-3. F: STATE Next-5 (teacher gradebook, ⌘K Arabic ranking, messages choreography, surface-score loop).
-4. B5 running (above). Shared-element: decided NO new dep this round (lead call).
+## Next rows
+1. LEAD: hero counterpart compare (Linear) → fix top-3 deltas; Journey desk at-rest dark check.
+2. A round2 (above). B: B2 Actions confirm + B3 30s tour frames.
+3. F: STATE Next-5 continues on product surfaces.
 
-Owner-only: real-phone feel, Apple/Google accounts (Play signed lane + iOS signed lane), FCM/APNs. Logo star = owner call. Kufi counters interlock = font trait, accepted.
+Owner-only: Apple/Google accounts (signed lanes), FCM/APNs, real-phone feel, logo star call. Shared-element app: Reanimated only (no new dep, lead ruling). Kufi counters interlock = font trait, accepted.
