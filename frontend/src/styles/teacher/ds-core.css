@@ -1672,3 +1672,79 @@
 .hr-scope .qlt-link-row-title {
   line-height: var(--w-lh-h4);
 }
+
+/* ── r421-F2 · the roll-call segmented control ────────────────────────
+   The four attendance states had only their SELECTED recipes in
+   components.css — no base rule existed, so the buttons rendered as
+   bare words (no shell, no target edge; measured on /teacher/attendance
+   at 1440: four loose labels per row). Give the control its body: one
+   hairline pill per state, the 44px floor, the tone wash on the press
+   register, and a focus ring that matches the shell. */
+.att-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--w-touch);
+  min-inline-size: var(--w-touch);
+  padding-block: var(--w-s1);
+  padding-inline: var(--w-s3);
+  border: 1px solid var(--w-line-strong);
+  border-radius: var(--w-r-pill);
+  background: var(--w-surface);
+  color: var(--w-ink-2);
+  font-size: var(--w-fs-caption);
+  font-weight: 700;
+  line-height: var(--w-lh-caption);
+  cursor: pointer;
+  transition:
+    background-color var(--w-dur-fast) var(--w-ease-out),
+    border-color var(--w-dur-fast) var(--w-ease-out),
+    color var(--w-dur-fast) var(--w-ease-out),
+    transform var(--w-dur-instant) var(--w-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .att-toggle:hover:not([aria-pressed='true']) {
+    background: var(--w-paper-2);
+    color: var(--w-ink);
+  }
+}
+.att-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--w-ring);
+}
+
+/* The four states read as ONE control: a hairline shell around the
+   group, the pills sitting inside it with one step of breathing room. */
+.tpg-att-toggles {
+  padding: var(--w-s1);
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r-pill);
+  background: var(--w-paper-2);
+}
+.tpg-att-toggles .att-toggle {
+  border-color: transparent;
+  background: transparent;
+}
+.tpg-att-toggles .att-toggle[aria-pressed='true'] {
+  box-shadow: var(--w-shadow-1);
+}
+
+/* The selected state keeps its tone INSIDE the group (the base pill's
+   neutral ink and transparent ground would otherwise win the cascade). */
+.tpg-att-toggles .att-toggle[aria-pressed='true'][data-tone='success'] {
+  background: var(--w-ok-soft);
+  color: var(--w-ok-text);
+}
+.tpg-att-toggles .att-toggle[aria-pressed='true'][data-tone='warning'] {
+  background: var(--w-amber-soft);
+  color: var(--w-amber-text);
+}
+.tpg-att-toggles .att-toggle[aria-pressed='true'][data-tone='danger'] {
+  background: var(--w-danger-soft);
+  color: var(--w-danger-text);
+}
+.tpg-att-toggles .att-toggle[aria-pressed='true'][data-tone='brand'] {
+  background: var(--w-surface);
+  color: var(--w-ink);
+  border-color: var(--w-line-strong);
+}
