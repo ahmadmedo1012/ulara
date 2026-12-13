@@ -199,6 +199,15 @@ WHOLESALE = {
 #     composited translateX(calc(var(--motion-direction) * 18px)) by
 #     21-b (A11 P2-10).
 DEBT = [
+    # r420-live (lead) — kinetic word rise rides `top` on INLINE tiles:
+    # inline Arabic display words cannot take transform (inline
+    # non-replaced boxes are not transformable), and inline-block
+    # measured smashed on /auth in Chromium (kinetic.css header).
+    # One-shot per heading, paint-cheap on a relative inline box.
+    # Unpick when the tiles become atomic boxes (e.g. -webkit-box
+    # or shaped-run split) that honor transform.
+    (r"public/kinetic\.css:\d+:@keyframes kh-word-in",
+     'kh-word-in animates top on inline tiles (transform inapplicable; measured inline-block smash) — r420-live debt'),
     # (empty again — the WORLD integration debt was PAID at integration:
     #  the four inline-size progress fills converted to composited
     #  scaleX(var(--fill-scale)) per the patterns.css .vid-up-meter

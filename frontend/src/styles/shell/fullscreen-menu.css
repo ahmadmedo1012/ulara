@@ -81,7 +81,7 @@
   gap: var(--sp-1);
 }
 
-.fsm-item { animation: fsm-row-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--fsm-i, 0) * 35ms); }
+.fsm-item { animation: fsm-row-in var(--motion-duration-short) var(--ease-soft) both; animation-delay: calc(var(--fsm-i, 0) * 35ms); }
 
 @keyframes fsm-row-in {
   from { opacity: 0; transform: translateY(10px); }
