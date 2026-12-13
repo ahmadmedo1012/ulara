@@ -10,6 +10,15 @@
  * تجريبية».
  */
 import { useLifeGate } from './life/hooks';
+/* r420 A6: the demo's sheet rides the component — landing.css
+   (which @imports landing/life.css, home of every .w2-flow rule)
+   loads only via WorldLanding, so a DIRECT /app navigation
+   rendered the phone unstyled: screens stacked as flat text and
+   the KPI/row values glued into their Arabic labels (measured:
+   «المعدل3.42الحضور4المقررات87٪»). Importing life.css here
+   (deduped by Vite where landing already carries it) seats the
+   phone frame + grid/flex separation on every mount. */
+import '../../../styles/landing/life.css';
 
 export default function AppFlowDemo() {
   const gate = useLifeGate<HTMLDivElement>(0.5);

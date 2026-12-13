@@ -179,7 +179,12 @@ export function AppDownloadPage() {
           </section>
 
           <section aria-labelledby="app-android">
-            <LegalSectionBar index={2} title="تنزيل أندرويد (APK): حقائق الملف" id="app-android" />
+            {/* r420 A6: the phone break pins before «حقائق» so the
+                colon closes line one with its parenthetical instead
+                of orphaning at line two's start (390 measured). The
+                space text node survives the <br className="lg-bar-br"/>,
+                so the heading text is byte-identical. */}
+            <LegalSectionBar index={2} title={<>تنزيل أندرويد (APK): <br className="lg-bar-br" />حقائق الملف</>} id="app-android" />
             <LegalCell>
               <p className="lg-p">
                 أحدث بناء موقّع تلقائيًا من أحدث شيفرة؛ نفس الرابط دائمًا،

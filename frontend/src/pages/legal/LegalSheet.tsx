@@ -202,7 +202,10 @@ export function LegalSectionBar({
 }: {
   /** 1-based — rendered zero-padded 01, 02… */
   index: number;
-  title: string;
+  /* r420 A6: ReactNode so a caller can pin a phone line-break
+     (the /app §02 colon seat); strings keep the KineticHeading
+     word-rise exactly as before. */
+  title: ReactNode;
   /** Optional anchor id (aria-labelledby wiring). */
   id?: string;
 }) {
@@ -214,7 +217,7 @@ export function LegalSectionBar({
       <span className="lg-bar-index p369-article-num" dir="ltr" aria-hidden="true">
         {String(index).padStart(2, '0')}
       </span>
-      <span className="lg-bar-title"><KineticHeading text={title} /></span>
+      <span className="lg-bar-title">{typeof title === 'string' ? <KineticHeading text={title} /> : title}</span>
     </h2>
   );
 }

@@ -511,6 +511,18 @@
   line-height: var(--lh-tight);
 }
 
+/* r420 A6 — a caller-pinned phone break inside a bar title
+   (the /app §02 colon seat): dormant above phone widths, where
+   the title reads on one line. */
+.lg-bar-br {
+  display: none;
+}
+@media (max-width: 560px) {
+  .lg-bar-br {
+    display: inline;
+  }
+}
+
 @media (min-width: 900px) {
   /* one short card sits under each bar, so on desktop the bar steps down
      from the landing's 85px scene head to the card-title rung (36px
