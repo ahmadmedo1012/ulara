@@ -327,3 +327,12 @@
     margin-block-end: 5rem;
   }
 }
+
+/* ── r420-live · dark head art must whisper (dark audit): the
+ * pastel shapes in .p369-head art read as stray confetti against
+ * the ink ground at display sizes. Half-strength in dark only;
+ * light keeps its full poster art. ── */
+:root[data-theme='dark'] .lg .p369-head-art,
+:root[data-theme='dark'] .p369 .auth-side-art {
+  opacity: 0.45;
+}
