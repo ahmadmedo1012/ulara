@@ -14,9 +14,102 @@
  * respected by construction: only transform/opacity participate.
  */
 import { useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
 const ENTER_CLASS = 'w-route-enter';
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (callback: () => void | Promise<void>) => unknown;
+};
+
+let vtPatched = false;
+
+/**
+ * r424 L4 — FIRE the transition. The stylesheet choreography below
+ * (theme.css ::view-transition pseudos) only paints if the UA is
+ * asked to snapshot, and declarative <BrowserRouter> never asks.
+ * So: wrap the router's own history mutations. push/replace run
+ * inside startViewTransition with flushSync so React commits the
+ * new route before the UA captures the "new" snapshot; POP (back/
+ * forward) starts in capture phase and holds the callback open
+ * until the router's commit lands. Unsupported/RM: untouched —
+ * the class-replay fallback in the effect below still drives.
+ */
+function patchHistoryForViewTransitions(): (() => void) | undefined {
+  if (vtPatched) return undefined;
+  const doc = document as ViewTransitionDocument;
+  if (typeof doc.startViewTransition !== 'function') return undefined;
+  if (prefersReducedMotion()) return undefined;
+  vtPatched = true;
+  const history = window.history;
+  const origPush = history.pushState.bind(history);
+  const origReplace = history.replaceState.bind(history);
+
+  const wrap = (
+    orig: History['pushState'],
+    data: unknown,
+    unused: string,
+    url?: string | URL | null,
+  ) => {
+    const run = () => orig.call(history, data, unused, url ?? undefined);
+    if (prefersReducedMotion() || typeof doc.startViewTransition !== 'function') {
+      run();
+      return;
+    }
+    try {
+      const vt = doc.startViewTransition(() => {
+        flushSync(run);
+      }) as { ready?: Promise<unknown>; updateCallbackDone?: Promise<unknown>; finished?: Promise<unknown> } | undefined;
+      /* a cold lazy chunk suspends past the UA's update window and
+         the transition aborts — graceful by spec, but its `finished`
+         rejection must never surface as a console error */
+      /* catch every promise of the triple — an aborted cold-chunk
+         transition rejects ready/updateCallbackDone too, and an
+         unhandled rejection here would read as a page error */
+      vt?.ready?.catch(() => undefined);
+      vt?.updateCallbackDone?.catch(() => undefined);
+      vt?.finished?.catch(() => undefined);
+    } catch {
+      run();
+    }
+  };
+  history.pushState = (data: unknown, unused: string, url?: string | URL | null) =>
+    wrap(origPush, data, unused, url);
+  history.replaceState = (data: unknown, unused: string, url?: string | URL | null) =>
+    wrap(origReplace, data, unused, url);
+
+  const onPop = () => {
+    if (prefersReducedMotion() || typeof doc.startViewTransition !== 'function') return;
+    try {
+      const before = document.title;
+      const vt = doc.startViewTransition(async () => {
+        /* hold the capture open until the router commits (title is
+           the route-commit tell; capped well inside the UA window) */
+        for (let i = 0; i < 6; i++) {
+          await new Promise((r) => requestAnimationFrame(r));
+          if (document.title !== before) break;
+        }
+      }) as { ready?: Promise<unknown>; updateCallbackDone?: Promise<unknown>; finished?: Promise<unknown> } | undefined;
+      /* catch every promise of the triple — an aborted cold-chunk
+         transition rejects ready/updateCallbackDone too, and an
+         unhandled rejection here would read as a page error */
+      vt?.ready?.catch(() => undefined);
+      vt?.updateCallbackDone?.catch(() => undefined);
+      vt?.finished?.catch(() => undefined);
+    } catch {
+      /* the router's own commit proceeds untouched */
+    }
+  };
+  window.addEventListener('popstate', onPop, true);
+
+  return () => {
+    history.pushState = origPush;
+    history.replaceState = origReplace;
+    window.removeEventListener('popstate', onPop, true);
+    vtPatched = false;
+  };
+}
 
 /** True when the runtime supports same-document view transitions. */
 function supportsViewTransitions(): boolean {
@@ -43,6 +136,8 @@ function prefersReducedMotion(): boolean {
 export function WorldRouteTransitions() {
   const location = useLocation();
   const action = useNavigationType();
+
+  useEffect(() => patchHistoryForViewTransitions(), []);
 
   useEffect(() => {
     // LIFE v1 (lane 1) — directional, RTL-aware route choreography.

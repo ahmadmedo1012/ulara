@@ -118,9 +118,9 @@ main.w-route-enter,
   #main.w-route-enter { animation: none; }
 }
 /* the UA-engine path: tag the root, style the pseudos */
-:root[data-w-route='vt'] {
-  view-transition-name: none;
-}
+/* r424 L4: the root group must EXIST for the transition to run —
+   `view-transition-name: none` here silently killed every route
+   transition (the engine was styled but never fired). Removed. */
 :root[data-w-route='vt']::view-transition-old(root) {
   animation: w-vt-out var(--w-dur-fast) var(--w-ease-in-out);
 }
