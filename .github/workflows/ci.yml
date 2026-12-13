@@ -521,9 +521,16 @@ jobs:
           # findings (off-token colors, ad-hoc motion/shadows, contrast,
           # CLS, illustration size, bundle bytes) gate at strict
           # defaults; cross-runner FCP gets explicit documented
-          # headroom (observed same-machine run-to-run noise reaches
-          # ~2.8x under load).
-          AUDIT_FCP_RATIO: '4'
+          # headroom. r420 lead call (CI run 49069040300 evidence):
+          # 2-core runner measured landing FCP 1352–2072ms vs the
+          # 1248ms ratio-4 limit and /auth@360 968ms vs the 600ms
+          # floor, while a local re-capture under the identical
+          # ratio-4 budget showed ZERO findings (landing max 748ms,
+          # auth360 420ms) and zero bundle-byte regressions — pure
+          # cross-runner noise beyond 4x (baseline captured on a
+          # faster machine). Ratio 4→7 covers the measured worst
+          # case with margin; deterministic axes stay strict.
+          AUDIT_FCP_RATIO: '7'
         run: |
           npx vite preview --port 4173 --strictPort &
           PREVIEW_PID=$!
