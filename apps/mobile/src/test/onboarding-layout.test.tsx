@@ -93,7 +93,9 @@ describe("onboarding tour — wide/landscape layout (r383)", () => {
     expect(flat(getByTestId("onboarding-copy-seat")).flexShrink).toBe(0);
     expect(flat(getByTestId("onboarding-art-seat")).flexShrink).toBe(1);
     expect(flat(getByTestId("onboarding-art-seat")).minHeight).toBe(72);
-    expect(artProps.at(-1)?.maxHeight).toBe(71);
+    // r422-B5: floored at 148 (was 71 — a postage stamp under the rings
+    // at this combo, local emulator screenshot); scroll seat carries it.
+    expect(artProps.at(-1)?.maxHeight).toBe(148);
   });
 });
 

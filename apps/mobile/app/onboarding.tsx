@@ -108,7 +108,12 @@ export default function OnboardingScreen() {
   // is unchanged (half the viewport), at 200% the decorative plate gives
   // way to the words. The scroll seat below is the correctness floor;
   // this keeps the plate from eating the first screenful.
-  const artMaxHeight = Math.round((winH * 0.5) / Math.max(1, fontScale) ** 2);
+  // r422-B5 polish (local emulator Pixel_7 @320dp/f2.0 screenshot): the
+  // uncapped division collapsed the plate to a 71dp postage stamp dwarfed
+  // by the 132dp parallax rings. Floor the cap at 148dp — below that the
+  // plate stops reading as the page's art at all; the overflow rides the
+  // scroll seat (the words never shrink, B3's contract is untouched).
+  const artMaxHeight = Math.max(148, Math.round((winH * 0.5) / Math.max(1, fontScale) ** 2));
   const [page, setPage] = useState(0);
   const [pushState, setPushState] = useState<PushPermissionState | null>(null);
   const [enabling, setEnabling] = useState(false);
