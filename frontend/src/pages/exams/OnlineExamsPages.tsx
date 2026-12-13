@@ -1260,6 +1260,40 @@ export function ExamTakerPage() {
     el.focus({ preventScroll: true });
   };
 
+  /* r424-F4 — the question map is a single-tab-stop radiogroup-ish
+     strip: ONE dot is tabbable (the current question, or the first
+     unanswered — the door the student most needs), arrows move
+     between dots (physical keys: Right = previous in RTL, Left =
+     next), Home/End jump to the ends, each arrow move lands focus
+     AND scrolls (the jumpToQuestion contract). Pure Tab walk stays
+     native (roving tabindex, never trapped). */
+  const rovingIndex = (() => {
+    if (!attempt) return 0;
+    const cur = attempt.questions.findIndex((qq) => qq.id === currentQid);
+    if (cur >= 0) return cur;
+    const unAns = attempt.questions.findIndex((qq) => !isAnswered(qq.id));
+    return unAns >= 0 ? unAns : 0;
+  })();
+
+  const onQmapKeyDown = (e: React.KeyboardEvent) => {
+    if (!attempt) return;
+    const total = attempt.questions.length;
+    if (total === 0) return;
+    const focusQ = (i: number) => {
+      const idx = Math.max(0, Math.min(total - 1, i));
+      const q = attempt.questions[idx];
+      if (q) jumpToQuestion(q.id);
+    };
+    switch (e.key) {
+      case 'ArrowRight': e.preventDefault(); focusQ(rovingIndex - 1); break;
+      case 'ArrowLeft': e.preventDefault(); focusQ(rovingIndex + 1); break;
+      case 'ArrowDown': e.preventDefault(); focusQ(rovingIndex + 1); break;
+      case 'ArrowUp': e.preventDefault(); focusQ(rovingIndex - 1); break;
+      case 'Home': e.preventDefault(); focusQ(0); break;
+      case 'End': e.preventDefault(); focusQ(total - 1); break;
+    }
+  };
+
   // Already-attempted honest state: real score from the exams list if
   // the attempt has been graded, otherwise "awaiting result". Reached
   // two ways — the server said alreadyAttempted on click, or (5-A6
@@ -1691,7 +1725,7 @@ export function ExamTakerPage() {
             save-failed states at a glance, click or keyboard to jump.
             flex-basis 100% wraps it onto its own bar row (the bar already
             wraps at 320px — 5-A5 measured the slot). */}
-        <nav className="oex-qmap" aria-label="خريطة الأسئلة">
+        <nav className="oex-qmap" aria-label="خريطة الأسئلة" onKeyDown={onQmapKeyDown}>
           {attempt.questions.map((q, i) => {
             const qFailed = failedQids.has(q.id);
             const qAnswered = isAnswered(q.id);
@@ -1700,6 +1734,7 @@ export function ExamTakerPage() {
               <button
                 key={q.id}
                 type="button"
+                tabIndex={i === rovingIndex ? 0 : -1}
                 className={`oex-qmap-dot${qAnswered ? ' answered' : ''}${qFailed ? ' failed' : ''}${qCurrent ? ' current' : ''}`}
                 aria-current={qCurrent ? 'true' : undefined}
                 aria-label={`السؤال ${i + 1} من ${attempt.questions.length} · ${qFailed ? 'تعذَّر الحفظ' : qAnswered ? 'مُجاب' : 'بدون إجابة'}`}

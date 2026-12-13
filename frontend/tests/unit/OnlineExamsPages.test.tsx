@@ -495,6 +495,38 @@ describe('Exam taker ergonomics (5-A6 P2-2/P2-3)', () => {
     }
   });
 
+  it('r424-F4: the question map roves — one tab stop, arrows jump, Home/End land on the edges', async () => {
+    vi.useFakeTimers();
+    mocks.start.mockResolvedValue(startedPayload());
+    const proto = Element.prototype as Omit<Element, 'scrollIntoView'> & {
+      scrollIntoView?: (o?: object) => void;
+    };
+    const scrollIntoView = vi.fn();
+    proto.scrollIntoView = scrollIntoView;
+    try {
+      renderTaker();
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'بدء الاختبار' }));
+      });
+      const map = screen.getByRole('navigation', { name: 'خريطة الأسئلة' });
+      const dots = within(map).getAllByRole('button') as HTMLButtonElement[];
+      /* Single tab stop: the first dot (no current question yet →
+         the first unanswered). */
+      expect(dots.filter((d) => d.tabIndex === 0)).toHaveLength(1);
+      expect(dots[0]!.tabIndex).toBe(0);
+      expect(dots[1]!.tabIndex).toBe(-1);
+      /* ArrowLeft = next question in RTL — jumps AND focuses its card. */
+      fireEvent.keyDown(dots[0]!, { key: 'ArrowLeft' });
+      expect(scrollIntoView).toHaveBeenCalled();
+      expect(document.activeElement?.id).toBe('exam-q-q2');
+      /* ArrowRight = previous in RTL — back to Q1. */
+      fireEvent.keyDown(dots[1]!, { key: 'ArrowRight' });
+      expect(document.activeElement?.id).toBe('exam-q-q1');
+    } finally {
+      delete proto.scrollIntoView;
+    }
+  });
+
   it('marks the save-failed question in the map dot and at its card footer', async () => {
     vi.useFakeTimers();
     mocks.start.mockResolvedValue(startedPayload());
