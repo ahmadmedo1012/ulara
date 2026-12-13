@@ -1,22 +1,23 @@
-# ULARA r422 — live state (<=30 lines, rewritten per phase)
+# ULARA r422 — live state (≤30 lines, LEAD rewrites hourly)
 
-Head: session 2 pushed (auth poster voice). Waves 1–3 on main, Vercel READY each push.
+Head: `56107b7c` on main (churns fast; all agents ff-push). Worktrees: lead `ulara/` :4174, A `ulara-a` :4173, B `ulara-b`, F `ulara-f` :4176. Board: ~/ulara-board.txt.
 
-## Shipped (on main, this round)
-- W1: landing story v2 — hero object (1160px ink frame, tilt, stagger morph), «الورق والحبر» desk (doc-tag sheets, 3 depths, grain), 5-screen gallery + rail (FIXED r420 cascade bug), giant numerals + poster strip, poster seams, footer close-beat, phone snap panels.
-- W2: menu stagger; overflow 0 @360/390/430; LCP 2.06s @4x throttle; swipe→tab sync; Flip registered.
-- W3: dashboard masthead = living stage (ink deep-band + amber light, hour greeting; H1 pinned seats untouched). Dark theme reviewed — inverts to paper pole correctly, no regressions.
-- W4: guest sweep reviewed (/auth, /auth/register, /app, /404) — all complete: live phone flow demo exists (AppFlowDemo), honest APK facts + QR, 404 branded plate; auth panel brand raised to poster voice + value-card scale bump.
-- Gates: 4 stylelint errors fixed (2 pre-existing on main); ratchet re-pinned 115→121/63→68 (measured on pristine HEAD, reason in commit).
+## Shipped this round (all verified, Vercel READY per push)
+- Landing v2 (250c50b8): hero object 1160 ink frame+tilt+Flip morph, paper→account desk, 5-screen gallery, scale beats, footer close-beat, phone snap panels. Lead: axe fixes (timer/rail AA, scr keyboard-scroll), demo screens fill (exam segs/nav, admin rows, course next session), hero lift (window 61%→83% first viewport).
+- A: orphan sweeps (journey/hero-stop/colleges/art-v2, pixel-identical proofs), admin crumb 390 (fsm cascade), phone-menu stagger + route-enter replay, error scenes 403/500/maintenance (maintenance→92 parity), /app FactRail 480.
+- B: capture green 49134927298 (session-seed fix), onboarding scroll@f2.0 + HeroWash/parallax rings, PTR branded disc, APK lane red-on-missing-secrets + stable artifact.
+- F: dashboard masthead living stage, roll-call/grades/heat, KPI orphan spans (student/owner/quality phone), DayLine guards.
+- CI cures: drift probe kinetic spans, FCP ratio10+floor1500, InkStage dark re-pin, GSAP license, lint, sweep InkStage settle.
 
-## Verified
-vitest 3454/3454 + agenda/exams 30/30; raw-css/colors/motion/life/ratchet green; filmstrips 1440+390 ×light/dark reviewed per surface; overflow 0 everywhere measured.
+## Red / pending verdicts
+- Pixel baselines: re-dispatch 49145158758 running (fsm-trigger settle fix in; failures map 1:1 to r422 redesign surfaces login/landing/dashboards).
+- CI/Product sweep @56107b7c in progress (axe+drift locally green verified by lead; E2E crumb fixed by A).
+- B5 running: PTR proof in capture artifacts, soak once, auth screens polish, APK/IPA confirm.
 
-## Next 5 actions
-1. F2 teacher gradebook polish (row hover, inline edit micro-feedback, heat cells).
-2. F3 admin: ⌘K palette Arabic ranking + saved views.
-3. F5 messages: bubble choreography + reactions.
-4. Mobile (Wave 6): splash hand-off, shared-element list→detail, haptics; capture rig once.
-5. F7 loop: score all surfaces, fix lowest; safe dep upgrades.
+## Next rows (ranked)
+1. Lead: landing dark filmstrip audit → fix worst dark pole frame; then true router View-Transitions wiring (WorldRouteTransitions VT branch inert; class-replay is the interim).
+2. A15 running: orphan singles (bento/life/stage2) + experience.css + first r369 family (219 audit family-by-family).
+3. F: STATE Next-5 (teacher gradebook, ⌘K Arabic ranking, messages choreography, surface-score loop).
+4. B5 running (above). Shared-element: decided NO new dep this round (lead call).
 
-Owner-only: real-phone feel, Apple/Google accounts, FCM/APNs.
+Owner-only: real-phone feel, Apple/Google accounts (Play signed lane + iOS signed lane), FCM/APNs. Logo star = owner call. Kufi counters interlock = font trait, accepted.
