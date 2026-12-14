@@ -272,9 +272,22 @@
   /* r410: the 44px touch law reaches the TABLET band — the old rule
      only grew at ≤640, so iPad Mini/Android tablets (641–1024) held
      32px targets on every PDF control. The components.css idiom
-     mirrored. min-* keeps 200% text zoom safe too. */
+     mirrored. min-* keeps 200% text zoom safe too.
+
+     r431-F1 (measured, r431 atom sweep + a touch pass): the zoom pill
+     was NOT in this list. Above 640px on a coarse pointer it stayed
+     **80×32** while every sibling button measured 44×44 — the one
+     interactive control in the viewer under the 44px law on tablets and
+     landscape phones (844×390, 768×1024, 1024×768, 2560×1440 touch all
+     reported exactly this one). Desktop fine pointers keep 32px: the
+     pixel baselines render with a fine pointer, so this changes nothing
+     they capture. */
   .pdf-btn,
   .pdf-btn.sm { min-inline-size: 44px; min-block-size: 44px; }
+  /* Two classes on purpose: the base .pdf-scale-pill rule sits LATER in
+     this sheet at the same specificity, so a single-class selector here
+     loses the cascade (measured: still 80×32 after the first attempt). */
+  .pdf-toolbar .pdf-scale-pill { min-block-size: 44px; }
 }
 @media (hover: hover) and (pointer: fine) {
   .pdf-btn:hover:not(:disabled):not(:has(*[disabled])) { background: var(--surface-2); color: var(--text); }
