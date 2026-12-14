@@ -82,7 +82,11 @@ concurrency:
   # queues behind (or blocks) the main push's release publication;
   # per-lane dispatch lanes keep their own queue as before.
   group: android-apk-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.lane || github.event_name }}
-  cancel-in-progress: false
+  # r430 B3: a superseded PR QA build cancels (its artifact is stale
+  # the moment a newer commit lands); main pushes and manual lanes
+  # keep the no-cancel queue so a release publication is never
+  # interrupted mid-flight.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NODE_VERSION: '22'

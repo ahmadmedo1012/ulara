@@ -47,7 +47,10 @@ concurrency:
   group: sidestore-ipa-${{ github.ref }}
   # A newer push to main supersedes an older in-flight build of the same ref.
   # Manual runs do not cancel an in-flight build.
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  # r430 B3: a newer PR synchronize likewise supersedes its own queued/
+  # running PR build (a superseded macOS IPA build is pure waste) —
+  # main-push publishing keeps its no-cancel guarantee.
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 env:
   CI: "1"
