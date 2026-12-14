@@ -18,8 +18,9 @@ test.describe('ثبات السمة', () => {
     /* نقطة البداية: فاتح (من البذرة) */
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    // The 1280px desktop sidebar starts expanded and owns the theme group.
-    await page.locator('.sidebar').getByRole('button', { name: 'داكن' }).click();
+    // The 1280px desktop sidebar starts expanded and owns the theme group
+    // (r424-F5: an acting radiogroup — its options carry role=radio).
+    await page.locator('.sidebar').getByRole('radio', { name: 'داكن' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     /* إعادة التحميل: الاختيار مدوّم في الستور */

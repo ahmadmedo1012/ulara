@@ -428,9 +428,10 @@ test.describe('ثبات السمة', () => {
     await expect(html).toHaveAttribute('data-theme', 'dark');
 
     expect(await isCollapsed(page)).toBe(false);
-    const themeGroup = page.getByRole('group', { name: 'السمة' });
+    // r424-F5: the control is an acting radiogroup (options are role=radio).
+    const themeGroup = page.getByRole('radiogroup', { name: 'السمة' });
     await expect(themeGroup).toBeVisible();
-    await themeGroup.getByRole('button', { name: 'فاتح', exact: true }).click();
+    await themeGroup.getByRole('radio', { name: 'فاتح', exact: true }).click();
     await expect(html).toHaveAttribute('data-theme', 'light');
 
     await page.reload();

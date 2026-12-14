@@ -136,8 +136,8 @@ describe('r350 B1 · the rail theme-toggle law', () => {
     const nav = document.querySelector('nav.sidebar');
     expect(nav).not.toBeNull();
     expect(nav!.className).toContain('rail');
-    // No theme-toggle group in the rail.
-    expect(within(nav as HTMLElement).queryByRole('group', { name: 'السمة' })).toBeNull();
+    // No theme-toggle control in the rail (r424-F5 role: radiogroup).
+    expect(within(nav as HTMLElement).queryByRole('radiogroup', { name: 'السمة' })).toBeNull();
   });
 
   it('the EXPANDED sidebar keeps the labeled 3-way control', () => {
@@ -149,6 +149,6 @@ describe('r350 B1 · the rail theme-toggle law', () => {
     mount(<Sidebar />);
     const nav = document.querySelector('nav.sidebar');
     expect(nav).not.toBeNull();
-    expect(within(nav as HTMLElement).getByRole('group', { name: 'السمة' })).toBeTruthy();
+    expect(within(nav as HTMLElement).getByRole('radiogroup', { name: 'السمة' })).toBeTruthy();
   });
 });

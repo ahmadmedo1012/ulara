@@ -52,6 +52,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import ProfilePage from '../../src/pages/student/ProfilePage';
+import { stubReducedMotion } from './reduced-motion-stub';
 import LabsPage from '../../src/pages/student/LabsPage';
 import { StudentMessagesPage } from '../../src/pages/student/MessagesPage';
 import { AlertsPage, GamificationPage } from '../../src/pages/student/MorePages';
@@ -176,6 +177,9 @@ function renderPage(ui: ReactElement) {
 }
 
 beforeEach(() => {
+  // KPI strips count in on rAF (r424-F7); the RM twin renders the
+  // settled numerals jsdom can assert on.
+  stubReducedMotion();
   mocks.profile = { emailVerifiedAt: new Date().toISOString() };
   mocks.enrollments = [];
   mocks.achievements = [];

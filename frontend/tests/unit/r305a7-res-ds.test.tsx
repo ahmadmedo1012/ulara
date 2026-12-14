@@ -34,6 +34,7 @@ import { readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import StudentResearchPage from '../../src/pages/student/ResearchPage';
 import { formatInt } from '../../src/utils/numbers';
+import { stubReducedMotion } from './reduced-motion-stub';
 
 const mocks = vi.hoisted(() => ({
   my: { data: [] as unknown[], isPending: false, isError: false, error: null as unknown, refetch: () => undefined },
@@ -63,6 +64,9 @@ afterEach(() => {
 });
 
 function renderPage() {
+  // The lifecycle band counts in on rAF (r424-F7); the RM twin renders
+  // the settled numerals jsdom can assert on.
+  stubReducedMotion();
   return render(
     <MemoryRouter>
       <StudentResearchPage />

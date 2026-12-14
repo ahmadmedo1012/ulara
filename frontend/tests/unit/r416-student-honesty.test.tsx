@@ -53,8 +53,12 @@ import JobsPage from '../../src/pages/student/JobsPage';
 import LibraryPage from '../../src/pages/student/LibraryPage';
 import StudentResearchPage from '../../src/pages/student/ResearchPage';
 import { useAuthStore } from '../../src/stores/auth.store';
+import { stubReducedMotion } from './reduced-motion-stub';
 
 beforeEach(() => {
+  // Envelope KPIs count in on rAF (r424-F7); the RM twin renders the
+  // settled numerals jsdom can assert on.
+  stubReducedMotion();
   mocks.table = {};
   mocks.failing = new Set();
   mocks.get.mockReset();

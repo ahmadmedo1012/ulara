@@ -25,6 +25,7 @@ import path from 'node:path';
 import { MemoryRouter } from 'react-router-dom';
 
 import StudentCoursesPage from '../../src/pages/student/CoursesPage';
+import { stubReducedMotion } from './reduced-motion-stub';
 
 const STYLES_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -87,6 +88,9 @@ const enrollment = (id: string, progressPct: number) => ({
 });
 
 beforeEach(() => {
+  // The KPI band counts in on rAF (r424-F7 seed-at-0); jsdom never drives
+  // rAF, so the band takes its reduced-motion twin — the settled numerals.
+  stubReducedMotion();
   mocks.enrollments = [
     enrollment('a', 100), // مكتملة
     enrollment('b', 62),  // قيد التقدّم

@@ -143,7 +143,9 @@ describe('R320 cycle-3 — SettingsPage (any-authed)', () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(screen.getByRole('group', { name: 'السمة' })).toBeInTheDocument();
+    // r424-F5 upgraded the control to a real radiogroup (roving stop) —
+    // the labeled 3-way law keeps its name, the role is the better one.
+    expect(screen.getByRole('radiogroup', { name: 'السمة' })).toBeInTheDocument();
     // The r180-F4 form — previously ONLY the student profile mounted it.
     expect(screen.getByLabelText('كلمة المرور الحالية')).toBeInTheDocument();
     expect(screen.getByLabelText('كلمة المرور الجديدة')).toBeInTheDocument();
