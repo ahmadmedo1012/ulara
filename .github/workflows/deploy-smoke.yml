@@ -336,7 +336,16 @@ jobs:
           print(f"org-units live: {len(units)} units")
           EOF
       - name: Install Playwright chromium (for the browser proof)
-        run: npx playwright install chromium --with-deps
+        # r427: --with-deps shells out to `apt-get update`, which 403s on
+        # the packages.microsoft.com mirror some days (2026-12-14 incident
+        # red the whole run before a pixel ever rendered). Install the
+        # shared libs ourselves with a retried, best-effort update (the
+        # runner image's existing lists are enough when the mirror is
+        # down), then fetch the browser — the comparison steps unchanged.
+        run: |
+          for i in 1 2 3; do sudo apt-get update && break || sleep 20; done || true
+          npx playwright install-deps chromium
+          npx playwright install chromium
       - name: login-all (12 accounts · manual typing · role dashboards · screenshots)
         # The owner's acceptance proof in a REAL browser — against the
         # ISOLATED environment (r352 final closure §5), never against
