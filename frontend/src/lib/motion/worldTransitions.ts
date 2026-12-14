@@ -1,119 +1,59 @@
 /**
- * worldTransitions.ts — WORLD LANE 1 · P2-S8
+ * worldTransitions.ts — WORLD LANE 1 · P2-S8 (r427-cured)
  *
- * The contract motion language for route changes, rendered with the
- * View Transitions API where supported and a CSS-class fallback
- * everywhere else. One choreography:
- *   old view fades out fast (--w-dur-fast, ease-in-out)
- *   new view rises 8px + fades in (--w-dur-base, ease-out)
- * Reduced motion: both collapse to instant (the token ladder already
- * zeroes --w-dur-*; the class fallback additionally checks the media
- * query so the fallback never animates for RM users).
+ * The contract motion language for route changes: the enter keyframe
+ * replays on every new page (w-route-enter), the component-level View
+ * Transitions (CourseVt/LectureVt) own their shared-element pairings
+ * where the UA supports them, and everything collapses to instant for
+ * reduced motion. Only transform/opacity participate.
  *
- * Reduced-motion twin, native touch scrolling, and the 60fps rule are
- * respected by construction: only transform/opacity participate.
+ * r427 cure: the L4 history patching (startViewTransition around
+ * push/replace/popstate) is retired — it dropped route renders for
+ * lazy chunks and crashed the tab on back. The full evidence lives in
+ * the cure note inside the file body.
  */
 import { useEffect } from 'react';
-import { flushSync } from 'react-dom';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
 const ENTER_CLASS = 'w-route-enter';
 
-type ViewTransitionDocument = Document & {
-  startViewTransition?: (callback: () => void | Promise<void>) => unknown;
-};
-
 let vtPatched = false;
 
 /**
- * r424 L4 — FIRE the transition. The stylesheet choreography below
- * (theme.css ::view-transition pseudos) only paints if the UA is
- * asked to snapshot, and declarative <BrowserRouter> never asks.
- * So: wrap the router's own history mutations. push/replace run
- * inside startViewTransition with flushSync so React commits the
- * new route before the UA captures the "new" snapshot; POP (back/
- * forward) starts in capture phase and holds the callback open
- * until the router's commit lands. Unsupported/RM: untouched —
- * the class-replay fallback in the effect below still drives.
+ * r427 cure — the L4 history VT wrap is retired in full.
+ * L4 (6c21e140) wrapped history.pushState/replaceState AND started a
+ * held-open transition on popstate. Measured unsound against
+ * react-router v7's async commits and this Chromium build:
+ *   · push/replace: the router's state update rides startTransition and
+ *     the route component is a lazy chunk — the flushSync inside the VT
+ *     callback flushed the history mutation only, and the route render
+ *     never committed (URL moved, DOM stayed on the old page, the lazy
+ *     chunk was never even fetched — reproduced on /student/courses,
+ *     motion on; reduced-motion unaffected);
+ *   · a component-level VT (CourseVt/LectureVt r403/r405) starting its
+ *     own transition nested a SECOND one via the patched pushState —
+ *     the UA skips the first, and repeated navigation could crash the
+ *     tab (compositor snapshot leak);
+ *   · POP: the held-open popstate transition crashes the tab outright
+ *     (page crash on the first in-app back after a client-side push).
+ * Push/replace/POP therefore all stay native: correctness first. The
+ * route choreography falls back to the w-route-enter class replay
+ * below (the pre-L4 behaviour), and the component-level VTs
+ * (CourseVt/LectureVt — they wrap navigate themselves and the UA
+ * skips gracefully over a cold lazy chunk) keep their shared-element
+ * pairings. A sound push-side re-introduction is React Router v7's
+ * own `viewTransition` prop on the shell's Links — a later wave. */
+/*
+ * r427: no history patching — the whole L4 patch retired. Kept as a
+ * documented no-op so the mount site and the vtPatched guard stay
+ * meaningful for the later sound re-introduction (see the cure note).
  */
 function patchHistoryForViewTransitions(): (() => void) | undefined {
   if (vtPatched) return undefined;
-  const doc = document as ViewTransitionDocument;
-  if (typeof doc.startViewTransition !== 'function') return undefined;
-  if (prefersReducedMotion()) return undefined;
   vtPatched = true;
-  const history = window.history;
-  const origPush = history.pushState.bind(history);
-  const origReplace = history.replaceState.bind(history);
-
-  const wrap = (
-    orig: History['pushState'],
-    data: unknown,
-    unused: string,
-    url?: string | URL | null,
-  ) => {
-    const run = () => orig.call(history, data, unused, url ?? undefined);
-    if (prefersReducedMotion() || typeof doc.startViewTransition !== 'function') {
-      run();
-      return;
-    }
-    try {
-      const vt = doc.startViewTransition(() => {
-        flushSync(run);
-      }) as { ready?: Promise<unknown>; updateCallbackDone?: Promise<unknown>; finished?: Promise<unknown> } | undefined;
-      /* a cold lazy chunk suspends past the UA's update window and
-         the transition aborts — graceful by spec, but its `finished`
-         rejection must never surface as a console error */
-      /* catch every promise of the triple — an aborted cold-chunk
-         transition rejects ready/updateCallbackDone too, and an
-         unhandled rejection here would read as a page error */
-      vt?.ready?.catch(() => undefined);
-      vt?.updateCallbackDone?.catch(() => undefined);
-      vt?.finished?.catch(() => undefined);
-    } catch {
-      run();
-    }
-  };
-  history.pushState = (data: unknown, unused: string, url?: string | URL | null) =>
-    wrap(origPush, data, unused, url);
-  history.replaceState = (data: unknown, unused: string, url?: string | URL | null) =>
-    wrap(origReplace, data, unused, url);
-
-  const onPop = () => {
-    if (prefersReducedMotion() || typeof doc.startViewTransition !== 'function') return;
-    try {
-      const before = document.title;
-      const vt = doc.startViewTransition(async () => {
-        /* hold the capture open until the router commits (title is
-           the route-commit tell; capped well inside the UA window) */
-        for (let i = 0; i < 6; i++) {
-          await new Promise((r) => requestAnimationFrame(r));
-          if (document.title !== before) break;
-        }
-      }) as { ready?: Promise<unknown>; updateCallbackDone?: Promise<unknown>; finished?: Promise<unknown> } | undefined;
-      /* catch every promise of the triple — an aborted cold-chunk
-         transition rejects ready/updateCallbackDone too, and an
-         unhandled rejection here would read as a page error */
-      vt?.ready?.catch(() => undefined);
-      vt?.updateCallbackDone?.catch(() => undefined);
-      vt?.finished?.catch(() => undefined);
-    } catch {
-      /* the router's own commit proceeds untouched */
-    }
-  };
-  window.addEventListener('popstate', onPop, true);
-
   return () => {
-    history.pushState = origPush;
-    history.replaceState = origReplace;
-    window.removeEventListener('popstate', onPop, true);
     vtPatched = false;
   };
-}
-
-/** True when the runtime supports same-document view transitions. */
-function supportsViewTransitions(): boolean {
-  return typeof document !== 'undefined' && 'startViewTransition' in document;
 }
 
 function prefersReducedMotion(): boolean {
@@ -125,13 +65,10 @@ function prefersReducedMotion(): boolean {
 
 /**
  * Route transition orchestrator. Mount ONCE inside the Router (next to
- * ScrollResetOnPush). On every location change:
- *  - View Transitions path: document.startViewTransition lets the UA
- *    cross-fade the old/new snapshots; we only tag the root with the
- *    contract animation names via ::view-transition pseudos (styled in
- *    motion seat below).
- *  - Fallback path: the main element gets ENTER_CLASS re-triggered
- *    (remove → reflow → add) so the keyframe plays on the new page.
+ * ScrollResetOnPush). On every location change the main element gets
+ * ENTER_CLASS re-triggered (remove → reflow → add) so the contract
+ * keyframe plays on the new page; the component-level VTs run beside
+ * this (they never touch the router's history).
  */
 export function WorldRouteTransitions() {
   const location = useLocation();
@@ -152,15 +89,10 @@ export function WorldRouteTransitions() {
     const main = document.getElementById('main') ?? document.querySelector('main');
     if (!main) return;
 
-    if (supportsViewTransitions()) {
-      // The UA snapshots around the DOM update; our CSS (world/theme.css
-      // ::view-transition seats) drives the choreography. Nothing to do
-      // in JS beyond marking the class the CSS targets.
-      document.documentElement.dataset.wRoute = 'vt';
-      return;
-    }
-
-    // Fallback: replay the enter animation on the new page's container.
+    /* r427: the class replay IS the route choreography now — the L4
+     * snapshot seats only paint for the component VTs (CourseVt/
+     * LectureVt), which tag themselves; this orchestrator never starts
+     * a transition, so replay the enter keyframe on every new page. */
     main.classList.remove(ENTER_CLASS);
     void (main as HTMLElement).offsetWidth; // reflow to restart the animation
     main.classList.add(ENTER_CLASS);
