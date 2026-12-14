@@ -352,6 +352,9 @@ export function GlobalSearch({ onOpenCommandPalette }: { onOpenCommandPalette?: 
           ref={inputRef}
           type="text"
           placeholder="ابحث في المنصة (مقررات، محاضرات، بحوث، مسارات)…"
+          name="q"
+          spellCheck={false}
+          autoCapitalize="off"
           aria-label="بحث"
           role="combobox"
           aria-haspopup="listbox"
@@ -836,6 +839,9 @@ export function CommandPaletteBody({ onClose }: { onClose: () => void }) {
           type="text"
           className="cmd-input"
           placeholder="ابحث أو نفّذ أمراً…"
+          name="q"
+          spellCheck={false}
+          autoCapitalize="off"
           aria-label="الأوامر والبحث"
           role="combobox"
           aria-haspopup="listbox"
@@ -846,7 +852,6 @@ export function CommandPaletteBody({ onClose }: { onClose: () => void }) {
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
           autoComplete="off"
-          spellCheck={false}
         />
         <span className="cmd-input-esc"><span className="kbd" dir="ltr">Esc</span></span>
       </div>

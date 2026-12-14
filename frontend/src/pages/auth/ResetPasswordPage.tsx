@@ -245,6 +245,7 @@ export default function ResetPasswordPage() {
                           className="input auth-input"
                           placeholder="••••••••••••"
                           autoComplete="new-password"
+                          spellCheck={false} autoCapitalize="off" autoCorrect="off"
                           aria-invalid={!!form.formState.errors.password}
                           aria-describedby={form.formState.errors.password ? 'reset-password-error' : undefined}
                           {...form.register('password')}
@@ -288,6 +289,7 @@ export default function ResetPasswordPage() {
                           className="input auth-input"
                           placeholder="••••••••••••"
                           autoComplete="new-password"
+                          spellCheck={false} autoCapitalize="off" autoCorrect="off"
                           aria-invalid={!!form.formState.errors.confirm}
                           aria-describedby={form.formState.errors.confirm ? 'reset-confirm-error' : undefined}
                           {...form.register('confirm')}
