@@ -33,8 +33,9 @@
  * mirrors via the RTL flex flow.
  *
  * Keyboard (on the chrome container, tabIndex 0): Space/K play-pause,
- * ArrowLeft/ArrowRight ±10s (see above), Home/End + the slider's own
- * keys on the track, F fullscreen, M mute. Keys are handled ONLY when
+ * J/L -10s/+10s (YouTube convention; arrows keep the RTL mapping),
+ * ArrowLeft/ArrowRight +/-10s (see above), Home/End + the slider's own
+ * keys on the track, F fullscreen, M mute, I picture-in-picture. Keys are handled ONLY when
  * the chrome itself is focused (e.target === e.currentTarget) — the
  * controls handle their own keys, and the checkpoint quiz lives in a
  * body-level Modal portal whose inputs can never be hijacked from
@@ -385,6 +386,8 @@ export function VideoPlayerChrome({
     // flows right→left, so ArrowLeft ADVANCES (see component doc).
     if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); skip(SKIP_SEC); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); skip(-SKIP_SEC); }
+    else if (e.code === 'KeyJ') { e.preventDefault(); e.stopPropagation(); skip(-SKIP_SEC); }
+    else if (e.code === 'KeyL') { e.preventDefault(); e.stopPropagation(); skip(SKIP_SEC); }
     else if (e.key === 'Home') { e.preventDefault(); e.stopPropagation(); seekTo(0); }
     else if (e.key === 'End') { e.preventDefault(); e.stopPropagation(); seekTo(duration); }
   };
@@ -397,6 +400,8 @@ export function VideoPlayerChrome({
     if (e.target !== e.currentTarget) return;
     // Letter shortcuts ride e.code (physical key) so Arabic-layout
     // keyboards get the same K/F/M shortcuts as Latin ones.
+    // J/L are the YouTube \u221310s/+10s pair — layout-independent via
+    // e.code, same as K/F/M above (r425 FS1).
     if (e.key === ' ' || e.code === 'KeyK') {
       e.preventDefault();
       togglePlay();
@@ -406,10 +411,18 @@ export function VideoPlayerChrome({
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
       skip(-SKIP_SEC);  // RTL: back
+    } else if (e.code === 'KeyJ') {
+      e.preventDefault();
+      skip(-SKIP_SEC);
+    } else if (e.code === 'KeyL') {
+      e.preventDefault();
+      skip(SKIP_SEC);
     } else if (e.code === 'KeyF') {
       toggleFullscreen();
     } else if (e.code === 'KeyM') {
       toggleMute();
+    } else if (e.code === 'KeyI') {
+      togglePip();
     }
   };
 
@@ -595,7 +608,7 @@ export function VideoPlayerChrome({
             className="vpc-btn"
             onClick={() => skip(-SKIP_SEC)}
             aria-label="إرجاع 10 ثوانٍ"
-            aria-keyshortcuts="ArrowRight"
+            aria-keyshortcuts="ArrowRight J"
             title="إرجاع 10 ثوانٍ"
           >
             <Icon icon={RotateCcw} size={20} />
@@ -615,7 +628,7 @@ export function VideoPlayerChrome({
             className="vpc-btn"
             onClick={() => skip(SKIP_SEC)}
             aria-label="تقديم 10 ثوانٍ"
-            aria-keyshortcuts="ArrowLeft"
+            aria-keyshortcuts="ArrowLeft L"
             title="تقديم 10 ثوانٍ"
           >
             <Icon icon={RotateCw} size={20} />
