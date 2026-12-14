@@ -139,6 +139,32 @@ function examPhaseLabel(phase: 'opens' | 'closes'): string {
   return phase === 'opens' ? 'يفتح' : 'آخر تسليم';
 }
 
+/* r425 FS5 — the legend is a FILTER: the month grid keeps its dots
+ * (they name what each day holds), but the day detail + the counts
+ * narrow to the chosen kind. 'all' is the honest default; the pure
+ * helpers are unit-tested directly. */
+export function visibleEventsByKind(
+  events: readonly CalendarEvent[],
+  kind: CalendarEventKind | 'all',
+): CalendarEvent[] {
+  return kind === 'all' ? [...events] : events.filter((ev) => ev.kind === kind);
+}
+
+/** The nearest upcoming event at/after `fromKey` (day-bucketed;
+ * timed events sort before untimed ones within the day). Null when
+ * the 30-day horizon holds nothing. */
+export function nextUpcomingEvent(
+  events: readonly CalendarEvent[],
+  fromKey: string,
+): CalendarEvent | null {
+  const sorted = [...events]
+    .filter((ev) => ev.dayKey >= fromKey)
+    .sort((a, b) => (a.dayKey === b.dayKey
+      ? (a.time ?? '').localeCompare(b.time ?? '')
+      : a.dayKey < b.dayKey ? -1 : 1));
+  return sorted[0] ?? null;
+}
+
 /** «الأربعاء · 14 يناير» for a selected civil day key. */
 function selectedDayLabel(key: string): string {
   const parts = civilDayParts(key);
@@ -200,6 +226,8 @@ export default function StudentCalendarPage() {
    * and the week anchor (the displayed week's own day key; only the
    * week view reads it, and the «اليوم» quick-return re-anchors it). */
   const [mode, setMode] = useState<CalMode>('month');
+  /* r425 FS5 — the legend filter (month view): null = كل الأنواع. */
+  const [kindFilter, setKindFilter] = useState<CalendarEventKind | 'all'>('all');
   const [weekAnchor, setWeekAnchor] = useState(todayKey);
 
   const cells = useMemo<CalendarCell[]>(() => monthGrid(view.year, view.month), [view]);
@@ -422,6 +450,10 @@ export default function StudentCalendarPage() {
   // The kinds landing on the selected day (drives the detail head's
   // kind dots — the same legend dots the grid cells carry).
   const selectedKindSet = new Set(selectedEvents.map((ev) => ev.kind));
+  /* r425 FS5 — the day detail narrows to the legend's chosen kind
+   * (dots stay unfiltered: they name the day's contents honestly). */
+  const filteredSelectedEvents = visibleEventsByKind(selectedEvents, kindFilter);
+  const nextEvent = nextUpcomingEvent(events, todayKey);
 
   /* r405 W1 — the mode switcher row: the tablist (three views) + the
    * mode's own honest totals, sitting between the KPI band and the
@@ -528,6 +560,26 @@ export default function StudentCalendarPage() {
           },
         ]}
       />
+
+      {/* r425 FS5 — «التالي»: the nearest upcoming commitment as one
+          calm link row (Google Calendar's next-event read). Honest
+          absence when the horizon holds nothing (agendaDays already
+          computed the 30-day window above). Tapping lands on the
+          event's own page (ev.to), never a dead chip. */}
+      {nextEvent && (
+        <Link to={nextEvent.to} className="cal-next-strip" aria-label={`الحدث التالي: ${nextEvent.title}`}>
+          <span className="cal-next-eyebrow">التالي</span>
+          <span className="cal-next-when">
+            {nextEvent.dayKey === todayKey ? 'اليوم' : selectedDayLabel(nextEvent.dayKey)}
+            {nextEvent.time ? <> · <bdi>{nextEvent.time}</bdi></> : null}
+          </span>
+          <span className="cal-next-title">{nextEvent.title}</span>
+          <span className="cal-next-kind">
+            <i className="cal-dot" data-kind={nextEvent.kind} aria-hidden />
+          </span>
+          <Icon icon={ChevronLeft} size={16} className="cal-event-chevron" aria-hidden />
+        </Link>
+      )}
 
       {/* r405 W1 — the mode switcher: شهر / أسبوع / أجندة (the shared
           tablist grammar; the sheet below answers the aria-controls).
@@ -638,11 +690,27 @@ export default function StudentCalendarPage() {
         <div className="cal-legend" aria-label="مفتاح الرموز">
           <span className="r305s-eyebrow">أنواع المواعيد</span>
           {KIND_LEGEND.map(({ kind, label }) => (
-            <span key={kind} className="cal-legend-item">
+            <button
+              key={kind}
+              type="button"
+              className={`cal-legend-item cal-legend-btn${kindFilter === kind ? ' on' : ''}`}
+              aria-pressed={kindFilter === kind}
+              aria-label={`تصفية: ${label}`}
+              onClick={() => setKindFilter((cur) => (cur === kind ? 'all' : kind))}
+            >
               <i className="cal-dot" data-kind={kind} aria-hidden />
               {label}
-            </span>
+            </button>
           ))}
+          {kindFilter !== 'all' && (
+            <button
+              type="button"
+              className="cal-legend-item cal-legend-btn cal-legend-clear"
+              onClick={() => setKindFilter('all')}
+            >
+              كل الأنواع
+            </button>
+          )}
         </div>
 
         {/* Weekday header — Sunday-first (WEEKDAY_NAMES_AR contract:
@@ -738,11 +806,37 @@ export default function StudentCalendarPage() {
                   )}
                   {/* R359: the day's event count rides the flat hairline
                       flag (the ONE signal tone) — never a tinted pill. */}
-                  <span className="sg-flag" data-tone="signal">{arUnit(selectedEvents.length, 'حدث واحد', 'حدثان', 'أحداث')}</span>
+                  <span className="sg-flag" data-tone="signal">{kindFilter === 'all'
+                    ? arUnit(selectedEvents.length, 'حدث واحد', 'حدثان', 'أحداث')
+                    : `${arUnit(filteredSelectedEvents.length, 'حدث واحد', 'حدثان', 'أحداث')} من نوع «${KIND_LEGEND.find((k) => k.kind === kindFilter)?.label ?? ''}»`}</span>
                 </span>
               </header>
+              {kindFilter === 'all' && selectedKindSet.size > 1 && (
+                <p className="cal-day-kindmix">
+                  {KIND_LEGEND.filter(({ kind }) => selectedKindSet.has(kind)).map(({ kind, label }) => {
+                    const n = selectedEvents.filter((ev) => ev.kind === kind).length;
+                    return (
+                      <span key={kind}>
+                        <i className="cal-dot" data-kind={kind} aria-hidden /> {label} {arUnit(n, 'حدث واحد', 'حدثان', 'أحداث')}
+                      </span>
+                    );
+                  })}
+                </p>
+              )}
+              {filteredSelectedEvents.length === 0 ? (
+                <EmptyState
+                  icon={CalendarDays}
+                  title="لا أحداث من هذا النوع في هذا اليوم"
+                  description="غيّر نوع التصفية أعلاه أو اختر يومًا آخر."
+                  action={(
+                    <button type="button" className="btn ghost sm" onClick={() => setKindFilter('all')}>
+                      كل الأنواع
+                    </button>
+                  )}
+                />
+              ) : (
               <div className="cal-detail-list">
-                {selectedEvents.map((ev) => (
+                {filteredSelectedEvents.map((ev) => (
                   <Link key={ev.id} to={ev.to} className="cal-event-row">
                     <span className="cal-event-icon" data-kind={ev.kind}>
                       <Icon icon={KIND_ICON[ev.kind]} size={18} aria-hidden />
@@ -760,6 +854,7 @@ export default function StudentCalendarPage() {
                   </Link>
                 ))}
               </div>
+              )}
             </>
           )}
         </div>

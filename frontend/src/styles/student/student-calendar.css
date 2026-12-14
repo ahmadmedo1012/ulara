@@ -234,3 +234,78 @@
   .cal-dot[data-kind='exam'] { background: var(--w-danger); }
   .cal-dot[data-kind='live'] { background: var(--w-shape-sky); }
 }
+
+/* ── r425 FS5 — next-event strip + legend filters + day kind-mix ───
+   The nearest upcoming commitment as one calm link row under the
+   KPI band (Google Calendar's next read); the legend chips become
+   toggle filters for the day detail; multi-kind days spell their
+   mix in words under the detail head. Token ink only; the amber
+   stays the ONE header CTA. */
+.cal-next-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-block-end: var(--sp-3);
+  padding: var(--sp-2-5) var(--sp-3-5);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: border-color var(--dur-fast) ease-out;
+}
+.cal-next-strip:hover { border-color: var(--text-secondary); }
+.cal-next-strip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.cal-next-eyebrow {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.cal-next-when {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.cal-next-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.cal-next-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.cal-legend-btn {
+  cursor: pointer;
+  font: inherit;
+}
+.cal-legend-btn.on {
+  border-color: var(--text-strong);
+  color: var(--text-primary);
+}
+.cal-legend-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.cal-day-kindmix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1-5) var(--sp-3);
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+.cal-day-kindmix .cal-dot { margin-inline-end: var(--sp-1); }
