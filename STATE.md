@@ -16,3 +16,8 @@ Head: fast-churning main. Worktrees: lead `ulara/` :4174, A `ulara-a` :4173, B `
 2. A round5 (cures first). B round2 running. F r425f. H: pixel baseline artifact. F-cluster DIAGNOSED by lead: CountIn seed-at-0 (F7) stales KPI pins — tests must drive rAF/RM stub (component correct); boarded to F.
 
 Owner-only: Apple/Google accounts, FCM/APNs, real-phone feel, logo star. Kufi counters = font trait. Old stash@{0} preserved.
+
+## r427 (GLM) — Wave A green lane @69f570a9 (deploy READY)
+- Shipped: L4 history-VT wrap retired (route renders were LOST for lazy chunks with motion on — the ux-probes b3 root cause; verified push/back/forward render + probe-keyboard 45/45) · icon-gate cures (auth check → Lucide Icon, day ring → charts/DrawnRing) · type-gate rung cure (.lecture-keys-sheet h2) · 44px tap floors on calendar strip+legend (sweep P1 6→0) · stale test pins driven (radiogroup law, CountIn RM twin via tests/unit/reduced-motion-stub.ts) · pixel baselines refreshed from dispatch 49242326060 (11 files, all r424 A-lane surfaces, verified side-by-side) · quality-evidence PNGs lossless re-encode + allowlist (size gate rule 1 green).
+- Verified: tsc -b, vite build, vitest 3523+2584 green, mobile tsc+jest 2447 green, contract-check, icons/colors/raw-css/motion/life/tokens gates, size gate, probe-keyboard, targeted sweep. Vercel 69f570a9 READY.
+- Next: 1) confirm all workflows green on 69f570a9 (CI/pixel/sweep) 2) Wave B deps audit (npm outdated/audit per workspace, patch/minor first) 3) Wave C docs archive + scripts index 4) Wave D lanes (D1 correctness, D2 perf, D3 a11y/Arabic) 5) Wave E release readiness.
