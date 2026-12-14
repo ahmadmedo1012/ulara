@@ -35,7 +35,7 @@
  *      from a platform served over TLS).
  *
  *   4. Real https URLs → `external` — the new-tab contract
- *      (target="_blank" rel="noreferrer").
+ *      (target="_blank" rel="noreferrer noopener").
  *
  * Pure: no React, no routing — the caller decides Link vs <a>.
  */

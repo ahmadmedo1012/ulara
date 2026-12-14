@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { normalizeArabicSearch } from '../../lib/search';
 import { Link } from 'react-router-dom';
 import { Users, ChevronLeft, ChevronRight, X, AlertCircle, Download, UserCog } from 'lucide-react';
 /* r252 (Phase B) → R359 (W2-e): the directory speaks the sheet
@@ -165,7 +166,7 @@ export function OwnerUsersPage() {
   const appliedSearch = useRef(debouncedSearch);
   useEffect(() => {
     const t = setTimeout(() => {
-      const next = search.trim();
+      const next = normalizeArabicSearch(search.trim());
       if (next === appliedSearch.current) return;
       appliedSearch.current = next;
       setDebouncedSearch(next);
@@ -502,10 +503,10 @@ export function OwnerUsersPage() {
                       title={`${user.firstName} ${user.lastName}`}
                       meta={(
                         <>
-                          <bdi className="owner-num" dir="ltr">{user.email}</bdi>
+                          <bdi className="owner-num ulara-break" dir="ltr">{user.email}</bdi>
                           {' · '}
                           {user.memberships.length === 0 ? (
-                            <span className="text-xs text-subtle">بلا مؤسسة</span>
+                            <span className="text-xs text-subtle ulara-break">بلا مؤسسة</span>
                           ) : (
                             /* r299: the utility-class + inline-style conflict
                                died — one owner-owned class owns the chips'

@@ -37,7 +37,7 @@ export function useOfferingLectures(offeringId: string | undefined) {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['offerings', offeringId, 'lectures'], inst),
-    queryFn: () => unwrap<Lecture[]>(api.get(`/offerings/${offeringId}/lectures`)),
+    queryFn: ({ signal }) => unwrap<Lecture[]>(api.get(`/offerings/${offeringId}/lectures`, { signal })),
     enabled: Boolean(offeringId),
   });
 }
@@ -77,7 +77,7 @@ export function useLecture(lectureId: string | undefined) {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['lectures', lectureId], inst),
-    queryFn: () => unwrap<LectureDetail>(api.get(`/lectures/${lectureId}`)),
+    queryFn: ({ signal }) => unwrap<LectureDetail>(api.get(`/lectures/${lectureId}`, { signal })),
     enabled: Boolean(lectureId),
   });
 }
@@ -369,7 +369,7 @@ export function useOfferingFull(offeringId: string | undefined) {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['offerings', offeringId, 'full'], inst),
-    queryFn: () => unwrap<OfferingFull>(api.get(`/offerings/${offeringId}/full`)),
+    queryFn: ({ signal }) => unwrap<OfferingFull>(api.get(`/offerings/${offeringId}/full`, { signal })),
     enabled: Boolean(offeringId),
   });
 }

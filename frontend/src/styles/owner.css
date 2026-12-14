@@ -1679,3 +1679,8 @@
   overflow-wrap: anywhere;
 }
 .r305ao .fb-status-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }
+
+/* r430 F2/F5 — long-text safety utilities (RTL-safe, logical) */
+.ulara-lc-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; }
+.ulara-lc-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; }
+.ulara-break { overflow-wrap: anywhere; word-break: break-word; }

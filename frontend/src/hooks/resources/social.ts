@@ -39,7 +39,7 @@ export function usePosts(limit: number = 20) {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['posts', limit], inst),
-    queryFn: () => unwrap<Post[]>(api.get(`/posts?limit=${limit}`)),
+    queryFn: ({ signal }) => unwrap<Post[]>(api.get(`/posts?limit=${limit}`, { signal }))
   });
 }
 export function useCreatePost() {
@@ -75,7 +75,7 @@ export function useAnnouncements() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['announcements', 'feed'], inst),
-    queryFn: () => unwrap<AnnouncementRow[]>(api.get('/announcements/feed')),
+    queryFn: ({ signal }) => unwrap<AnnouncementRow[]>(api.get('/announcements/feed', { signal }))
   });
 }
 
@@ -114,7 +114,7 @@ export function useCompetitions() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['competitions'], inst),
-    queryFn: () => unwrap<CompetitionRow[]>(api.get('/competitions')),
+    queryFn: ({ signal }) => unwrap<CompetitionRow[]>(api.get('/competitions', { signal }))
   });
 }
 
@@ -138,7 +138,7 @@ export function useCompetition(id: string | undefined) {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['competitions', id], inst),
-    queryFn: () => unwrap<CompetitionDetail>(api.get(`/competitions/${id}`)),
+    queryFn: ({ signal }) => unwrap<CompetitionDetail>(api.get(`/competitions/${id}`, { signal })),
     enabled: !!id,
   });
 }
@@ -237,7 +237,7 @@ export function useCampusEvents() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['campus-events'], inst),
-    queryFn: () => unwrap<CampusEventRow[]>(api.get('/events')),
+    queryFn: ({ signal }) => unwrap<CampusEventRow[]>(api.get('/events', { signal }))
   });
 }
 
@@ -294,7 +294,7 @@ export function useStudyRooms() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['study-rooms'], inst),
-    queryFn: () => unwrap<StudyRoomRow[]>(api.get('/study-rooms')),
+    queryFn: ({ signal }) => unwrap<StudyRoomRow[]>(api.get('/study-rooms', { signal }))
   });
 }
 

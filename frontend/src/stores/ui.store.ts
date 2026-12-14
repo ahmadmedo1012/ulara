@@ -1,5 +1,11 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { z } from 'zod';
+
+const UiPersistedSchema = z.object({
+  sidebarCollapsed: z.boolean().optional(),
+  recentPaletteIds: z.array(z.string()).optional(),
+});
 
 /** Most-recently-run command-palette actions, newest first (5-D3 /
  *  5-A10 P3-5). Ids are the palette's stable action ids (`nav:<to>` /
@@ -55,6 +61,14 @@ export const useUiStore = create<UiState>()(
        * (the retired pre-ULARA row fallback was removed — dev-phase
        * visitors re-toggle once). */
       storage: createJSONStorage(() => localStorage),
+      version: 1,
+      migrate: (persisted: unknown) => {
+        // F1: validate the persisted payload at the edge; fall back to
+        // defaults on a malformed/unknown shape.
+        const parsed = UiPersistedSchema.safeParse(persisted);
+        if (!parsed.success) return undefined;
+        return parsed.data;
+      },
       // Persist the desktop state + the palette recents — the mobile
       // drawer is session-scoped.
       partialize: (s) => ({

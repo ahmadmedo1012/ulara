@@ -11,6 +11,7 @@ import { Skeleton } from '../primitives/States';
 import { EmptyCell } from '../student';
 import { Icon } from '../Icon';
 import { formatRelativeAr } from '../../lib/format';
+import { normalizeArabicSearch } from '../../lib/search';
 import type { AiConversation } from '../../hooks/resources/ai';
 
 /* Local (de-exported in the r351 A3 debt-pay): no importer anywhere —
@@ -60,9 +61,9 @@ export function AiSidebar({
    * no fetch; the column already holds every conversation. */
   const [query, setQuery] = useState('');
   const visibleConversations = useMemo(() => {
-    const q = query.trim();
+    const q = normalizeArabicSearch(query.trim());
     if (!q) return conversations;
-    return conversations.filter((c) => (c.title ?? 'محادثة').includes(q));
+    return conversations.filter((c) => normalizeArabicSearch(c.title ?? 'محادثة').includes(q));
   }, [conversations, query]);
   return (
     /* R359 final: a plain div, not <aside> — the column lives INSIDE the

@@ -64,7 +64,7 @@ interface AiConfig {
 export function useAiConfig() {
   return useQuery({
     queryKey: ['ai', 'config'],
-    queryFn: () => unwrap<AiConfig>(api.get('/ai/config')),
+    queryFn: ({ signal }) => unwrap<AiConfig>(api.get('/ai/config', { signal })),
     staleTime: 5 * 60_000,
     retry: 1,
   });
@@ -96,7 +96,7 @@ export function useAiConversations() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['ai', 'conversations'], inst),
-    queryFn: () => unwrap<AiConversation[]>(api.get('/ai/conversations')),
+    queryFn: ({ signal }) => unwrap<AiConversation[]>(api.get('/ai/conversations', { signal }))
   });
 }
 
@@ -140,7 +140,7 @@ interface AiServiceStatus {
 export function useAiServiceStatus() {
   return useQuery({
     queryKey: ['ai', 'status'],
-    queryFn: () => unwrap<AiServiceStatus>(api.get('/ai/status')),
+    queryFn: ({ signal }) => unwrap<AiServiceStatus>(api.get('/ai/status', { signal })),
     staleTime: 30_000,
     retry: 1,
   });

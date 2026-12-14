@@ -82,8 +82,8 @@ function TreeNode({
           aria-pressed={selectedId === node.id}
           onClick={() => onSelect(node.id)}
         >
-          <span className="inst-tree-kind">{ORG_UNIT_TYPE_LABELS[node.type]}</span>
-          <span className="inst-tree-name">{node.nameAr}</span>
+          <span className="inst-tree-kind ulara-break">{ORG_UNIT_TYPE_LABELS[node.type]}</span>
+          <span className="inst-tree-name ulara-break">{node.nameAr}</span>
           <EnumChip value={node.status} labels={ORG_UNIT_STATUS_LABELS} />
         </button>
         {canManage && (
@@ -269,8 +269,8 @@ export function InstitutionOrganizationPage() {
 
 
   const listColumns: Array<InstColumn<OrgUnit>> = [
-    { head: 'الوحدة', cell: (u) => <span className="inst-tree-name">{u.nameAr}</span> },
-    { head: 'النوع', cell: (u) => <span className="inst-tree-kind">{ORG_UNIT_TYPE_LABELS[u.type]}</span> },
+    { head: 'الوحدة', cell: (u) => <span className="inst-tree-name ulara-break">{u.nameAr}</span> },
+    { head: 'النوع', cell: (u) => <span className="inst-tree-kind ulara-break">{ORG_UNIT_TYPE_LABELS[u.type]}</span> },
     { head: 'الرمز', mono: true, cell: (u) => (u.code ?? '—') },
     { head: 'الحالة', cell: (u) => <StatusFlag value={u.status} labels={ORG_UNIT_STATUS_LABELS} /> },
     {
@@ -284,7 +284,7 @@ export function InstitutionOrganizationPage() {
             تغيير الحالة
           </button>
         </span>
-      ) : <span className="inst-na">—</span>,
+      ) : <span className="inst-na ulara-break">—</span>,
     },
   ];
 
@@ -461,7 +461,7 @@ export function InstitutionOrganizationPage() {
           ) : null}
         >
           {detail.ancestors.length > 0 && (
-            <p className="inst-crumb" aria-label="مسار الوحدة في الشجرة">
+            <p className="inst-crumb ulara-break" aria-label="مسار الوحدة في الشجرة">
               {detail.ancestors.map((a) => a.nameAr).join(' ← ')}
             </p>
           )}

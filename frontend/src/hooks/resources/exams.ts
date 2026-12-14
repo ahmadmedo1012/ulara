@@ -35,7 +35,7 @@ export function useQuestionBank(filter?: { categoryId?: string; difficulty?: Dif
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['question-bank', filter], inst),
-    queryFn: () => unwrap<QuestionRow[]>(api.get('/question-bank' + query)),
+    queryFn: ({ signal }) => unwrap<QuestionRow[]>(api.get('/question-bank' + query, { signal }))
   });
 }
 
@@ -54,7 +54,7 @@ export function useQuestionCategories() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['question-bank', 'categories'], inst),
-    queryFn: () => unwrap<QuestionCategoryRow[]>(api.get('/question-bank/categories')),
+    queryFn: ({ signal }) => unwrap<QuestionCategoryRow[]>(api.get('/question-bank/categories', { signal }))
   });
 }
 
@@ -76,7 +76,7 @@ export function useExamTemplates() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['exams', 'templates'], inst),
-    queryFn: () => unwrap<ExamTemplateRow[]>(api.get('/exams/templates')),
+    queryFn: ({ signal }) => unwrap<ExamTemplateRow[]>(api.get('/exams/templates', { signal }))
   });
 }
 
@@ -132,7 +132,7 @@ export function useExamTemplate(id: string | undefined) {
   return useQuery({
     queryKey: withInstitutionScope(['exams', 'templates', id], inst),
     enabled: !!id,
-    queryFn: () => unwrap<ExamTemplateDetail>(api.get(`/exams/templates/${id}`)),
+    queryFn: ({ signal }) => unwrap<ExamTemplateDetail>(api.get(`/exams/templates/${id}`, { signal }))
   });
 }
 
@@ -240,7 +240,7 @@ export function useExamModerationQueue() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['exams', 'moderation-queue'], inst),
-    queryFn: () => unwrap<ModerationQueueItem[]>(api.get('/exams/moderation-queue')),
+    queryFn: ({ signal }) => unwrap<ModerationQueueItem[]>(api.get('/exams/moderation-queue', { signal }))
   });
 }
 
@@ -298,7 +298,7 @@ export function useExamAttempts(templateId: string | undefined) {
   return useQuery({
     queryKey: withInstitutionScope(['exams', 'templates', templateId, 'attempts'], inst),
     enabled: !!templateId,
-    queryFn: () => unwrap<ExamAttemptRow[]>(api.get(`/exams/templates/${templateId}/attempts`)),
+    queryFn: ({ signal }) => unwrap<ExamAttemptRow[]>(api.get(`/exams/templates/${templateId}/attempts`, { signal }))
   });
 }
 
@@ -346,7 +346,7 @@ export function useMyExams() {
     /* r180: GET /exams/me is institution-scoped server-side — the key
      * carries the scope segment (switch re-keys, no stale flash). */
     queryKey: withInstitutionScope(['exams', 'me'], inst),
-    queryFn: () => unwrap<MyExam[]>(api.get('/exams/me')),
+    queryFn: ({ signal }) => unwrap<MyExam[]>(api.get('/exams/me', { signal }))
   });
 }
 
@@ -508,6 +508,6 @@ export function useExamReview(attemptId: string, enabled: boolean) {
     // A graded attempt's answers are immutable — refetching on every
     // mount buys nothing.
     staleTime: 5 * 60_000,
-    queryFn: () => unwrap<AttemptReview>(api.get(`/exams/attempts/${attemptId}/review`)),
+    queryFn: ({ signal }) => unwrap<AttemptReview>(api.get(`/exams/attempts/${attemptId}/review`, { signal }))
   });
 }

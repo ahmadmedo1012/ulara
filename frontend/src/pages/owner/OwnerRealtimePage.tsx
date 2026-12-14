@@ -30,7 +30,7 @@ const ACTIVE_ALERT_FORMS: [string, string, string, string] = [
  *  re-settles (keyed remount) every time fresh data lands. */
 function liveLabel(text: string) {
   return (
-    <span className="owner-live-label">
+    <span className="owner-live-label ulara-break">
       {text}
       <span className="owner-live-tick" aria-hidden />
     </span>
@@ -129,7 +129,7 @@ export function OwnerRealtimePage() {
             role={anyDegraded ? 'alert' : undefined}
           >
             <div className="owner-live-pulse" />
-            <span className="status-text">
+            <span className="status-text ulara-break">
               {refreshFailed
                 ? 'تعذّر تحديث القراءات. آخر قراءة محفوظة'
                 : alerts.isPending

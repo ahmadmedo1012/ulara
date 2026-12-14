@@ -1,5 +1,12 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { z } from 'zod';
+
+const ThemeModeSchema = z.enum(['light', 'dark', 'system']);
+const ThemePersistedSchema = z.object({
+  mode: ThemeModeSchema.optional(),
+  modeUpdatedAt: z.number().optional(),
+});
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 type ResolvedTheme = 'light' | 'dark';
@@ -55,12 +62,16 @@ export const useThemeStore = create<ThemeState>()(
       storage: createJSONStorage(() => localStorage),
       version: 2,
       migrate: (persisted: unknown, version) => {
+        // F1: validate the persisted payload at the edge; fall back to
+        // defaults on a malformed/unknown shape (no crash, no stale).
+        const parsed = ThemePersistedSchema.safeParse(persisted);
+        if (!parsed.success) return undefined;
         // v1 → v2: add modeUpdatedAt = 0 so any saved server-side
         // theme wins on first sign-in after the upgrade.
-        if (version < 2 && persisted && typeof persisted === 'object') {
-          return { ...(persisted as Record<string, unknown>), modeUpdatedAt: 0 };
+        if (version < 2 && parsed.data && typeof parsed.data === 'object') {
+          return { ...parsed.data, modeUpdatedAt: 0 };
         }
-        return persisted;
+        return parsed.data;
       },
     },
   ),

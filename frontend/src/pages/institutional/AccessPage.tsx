@@ -197,7 +197,7 @@ export function InstitutionAccessPage() {
               </span>
             ))}
           </div>
-          <p className="inst-cap-note">
+          <p className="inst-cap-note ulara-break">
             القائمة أعلاه قراءة من <b>/me/permissions</b> — الواجهة لا تقرر الصلاحيات؛ إن غاب زرُّ فعلك فذلك لأن الخادم لم يمنحك قدرتها.
           </p>
         </InstSection>
@@ -221,8 +221,8 @@ export function InstitutionAccessPage() {
                     {g.orgUnit
                       ? `${g.orgUnit.nameAr} (${ORG_UNIT_TYPE_LABELS[g.orgUnit.type] ?? g.orgUnit.type})`
                       : 'على مستوى المؤسسة'}
-                    <span className="inst-tree-kind">من {formatDate(g.createdAt)}</span>
-                    {g.reason && <span className="inst-tree-kind">— {g.reason}</span>}
+                    <span className="inst-tree-kind ulara-break">من {formatDate(g.createdAt)}</span>
+                    {g.reason && <span className="inst-tree-kind ulara-break">— {g.reason}</span>}
                   </span>
                 ),
               }))}

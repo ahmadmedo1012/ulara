@@ -41,10 +41,10 @@ export function useFeedbackInbox(page: number, status: string | null) {
      * the API ENVELOPE `{data: […], meta}` as the rows array —
      * `rows.map is not a function` crashed the whole owner page into
      * the error boundary. Resolve the BODY (rows + meta together). */
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await api.get<{ data: FeedbackRow[]; meta: { total: number; totalPages: number; page: number } }>(
         '/feedback',
-        { params: { page, limit: 20, ...(status ? { status } : {}) } },
+        { params: { page, limit: 20, ...(status ? { status } : {}) }, signal },
       );
       return res.data;
     },
@@ -85,11 +85,11 @@ export interface ClientErrorRow {
 export function useClientErrors(page: number, reviewed: 'no' | 'yes' | 'all') {
   return useQuery({
     queryKey: ['client-errors', page, reviewed],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await api.get<{
         data: ClientErrorRow[];
         meta: { total: number; totalPages: number; page: number; unreviewed: number };
-      }>('/client-errors', { params: { page, limit: 20, reviewed } });
+      }>('/client-errors', { params: { page, limit: 20, reviewed }, signal });
       return res.data;
     },
     staleTime: 15_000,

@@ -31,7 +31,7 @@ export function useLiveSessions() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['live', 'sessions'], inst),
-    queryFn: () => unwrap<LiveSessionRow[]>(api.get('/live/sessions')),
+    queryFn: ({ signal }) => unwrap<LiveSessionRow[]>(api.get('/live/sessions', { signal })),
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
   });

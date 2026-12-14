@@ -19,7 +19,7 @@ export function useAdminStats() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['admin', 'stats'], inst),
-    queryFn: () => unwrap<AdminStats>(api.get('/admin/stats')),
+    queryFn: ({ signal }) => unwrap<AdminStats>(api.get('/admin/stats', { signal }))
   });
 }
 
@@ -50,10 +50,11 @@ export function useAdminFaculties(
       ['admin', 'faculties', { institutionSlug: institutionSlug ?? null }],
       inst,
     ),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       unwrap<AdminFaculty[]>(
         api.get('/admin/faculties', {
           params: institutionSlug ? { institutionSlug } : undefined,
+          signal,
         }),
       ),
   });
@@ -68,7 +69,7 @@ export function useAdminReports() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['admin', 'reports'], inst),
-    queryFn: () => unwrap<AdminReports>(api.get('/admin/reports')),
+    queryFn: ({ signal }) => unwrap<AdminReports>(api.get('/admin/reports', { signal }))
   });
 }
 
@@ -132,7 +133,7 @@ export function useAdminCourses(
       ],
       inst,
     ),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await api.get<{ data: AdminCourse[]; meta: AdminCoursesMeta }>('/admin/courses', {
         params: {
           page,
@@ -141,6 +142,7 @@ export function useAdminCourses(
           ...(facultyId ? { facultyId } : {}),
           ...(institutionSlug ? { institutionSlug } : {}),
         },
+        signal,
       });
       return { data: res.data.data, meta: res.data.meta };
     },
@@ -348,10 +350,10 @@ export function useCreateOffering() {
 export function useAdminTeachers(enabled: boolean) {
   return useQuery({
     queryKey: ['admin', 'users', { page: 1, limit: 200, q: null, role: 'TEACHER' }],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await api.get<{
         data: Array<{ id: string; email: string; firstName: string; lastName: string }>;
-      }>('/admin/users', { params: { page: 1, limit: 200, role: 'TEACHER' } });
+      }>('/admin/users', { params: { page: 1, limit: 200, role: 'TEACHER' }, signal });
       return res.data.data.map<AdminTeacherOption>((t) => ({
         id: t.id,
         name: `${t.firstName} ${t.lastName}`.trim(),
@@ -376,11 +378,12 @@ export function useAdminTeachers(enabled: boolean) {
 export function useOwnerInstitutionTeachers(institutionSlug: string | null, enabled: boolean) {
   return useQuery({
     queryKey: ['owner', 'users', { page: 1, limit: 200, q: null, role: 'TEACHER', institutionSlug }],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await api.get<{
         data: Array<{ id: string; email: string; firstName: string; lastName: string }>;
       }>('/owner/users', {
         params: { page: 1, limit: 200, role: 'TEACHER', institutionSlug: institutionSlug! },
+        signal,
       });
       return res.data.data.map<AdminTeacherOption>((t) => ({
         id: t.id,
@@ -428,7 +431,7 @@ export function useAdminPapers(
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['admin', 'papers', { page, limit, q: q ?? null, status: status ?? null }], inst),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await api.get<{ data: AdminPaper[]; meta: AdminPapersMeta }>('/admin/papers', {
         params: {
           page,
@@ -436,6 +439,7 @@ export function useAdminPapers(
           ...(q ? { q } : {}),
           ...(status ? { status } : {}),
         },
+        signal,
       });
       return { data: res.data.data, meta: res.data.meta };
     },
@@ -478,7 +482,7 @@ export function useTeacherSuggestions(teacherId: string | undefined) {
   return useQuery({
     queryKey: withInstitutionScope(['admin', 'teachers', teacherId, 'suggestions'], inst),
     enabled: !!teacherId,
-    queryFn: () => unwrap<TeacherSuggestionResponse>(api.get(`/admin/teachers/${teacherId}/suggestions`)),
+    queryFn: ({ signal }) => unwrap<TeacherSuggestionResponse>(api.get(`/admin/teachers/${teacherId}/suggestions`, { signal }))
   });
 }
 
@@ -539,7 +543,7 @@ export function useStudentEnrollments(studentId: string | null) {
      * segment so an institution switch re-keys instead of flashing the
      * previous institution's rows. */
     queryKey: withInstitutionScope(['enrollments', 'student', studentId], inst),
-    queryFn: () => unwrap<StudentEnrollment[]>(api.get('/enrollments', { params: { studentId } })),
+    queryFn: ({ signal }) => unwrap<StudentEnrollment[]>(api.get('/enrollments', { params: { studentId }, signal })),
     enabled: !!studentId,
   });
 }
@@ -558,7 +562,7 @@ export function useEnrollmentOfferings() {
     /* r180: institution-scoped server-side — scoped key (same reason as
      * useStudentEnrollments above). */
     queryKey: withInstitutionScope(['enrollments', 'offerings'], inst),
-    queryFn: () => unwrap<EnrollmentOffering[]>(api.get('/enrollments/offerings')),
+    queryFn: ({ signal }) => unwrap<EnrollmentOffering[]>(api.get('/enrollments/offerings', { signal })),
     staleTime: 60_000,
   });
 }

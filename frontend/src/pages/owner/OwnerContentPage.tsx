@@ -137,7 +137,7 @@ export function OwnerContentPage() {
           {/* r351 A2 (Q3): lead trimmed to the two pinned honesty phrases
              * (r165g) — the examples list + the restating final clause
              * retired. */}
-          <p className="owner-card-lead">
+          <p className="owner-card-lead ulara-break">
             تُسجَّل الحالة وتُوثَّق في سجلّ النشاط، ولا تستهلكها أيّ بوابة تشغيل بعد.
           </p>
           <Link to="/owner/system" className="btn primary sm">
@@ -162,10 +162,10 @@ export function OwnerContentPage() {
         <div className="owner-swatch-grid">
           {swatches.map((s, i) => (
             <div key={s.token} className="owner-swatch" style={{ '--swatch-i': i } as CSSProperties}>
-              <div className="text-xxs text-subtle">
+              <div className="text-xxs text-subtle ulara-break">
                 {s.label}{' '}
                 {/* The token's own name — the label names WHAT it reads. */}
-                <bdi className="font-mono" dir="ltr">{s.token}</bdi>
+                <bdi className="font-mono ulara-break" dir="ltr">{s.token}</bdi>
               </div>
               <div className="owner-swatch-row">
                 {s.value != null ? (

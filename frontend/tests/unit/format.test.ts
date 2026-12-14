@@ -168,7 +168,7 @@ describe('formatDateTimeAr (folded from CollegePages, twin of OwnerSystemPage’
   it('renders ar-LY medium date + short time with the exact option set', () => {
     const iso = '2026-03-12T19:30:00Z';
     expect(formatDateTimeAr(iso)).toBe(
-      new Date(iso).toLocaleString('ar-LY', { dateStyle: 'medium', timeStyle: 'short' }),
+      new Date(iso).toLocaleString('ar-LY-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman' }),
     );
   });
 });

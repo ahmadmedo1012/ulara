@@ -91,7 +91,7 @@ describe('r183-B5 [A9 P2] — OwnerContentPage swatches resolve from the live de
     // The applied-skin re-resolve: <html data-theme> is watched.
     expect(page).toContain("attributeFilter: ['data-theme']");
     // The token's own name rides the label (the label names WHAT it reads).
-    expect(page).toContain('<bdi className="font-mono" dir="ltr">{s.token}</bdi>');
+    expect(page).toContain('<bdi className="font-mono ulara-break" dir="ltr">{s.token}</bdi>');
   });
 });
 

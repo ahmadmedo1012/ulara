@@ -62,7 +62,7 @@ export function useTeacherDashboard() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['teacher', 'dashboard'], inst),
-    queryFn: () => unwrap<TeacherDashboard>(api.get('/teacher/dashboard')),
+    queryFn: ({ signal }) => unwrap<TeacherDashboard>(api.get('/teacher/dashboard', { signal })),
     staleTime: 60_000,
   });
 }
@@ -81,7 +81,7 @@ export function useTeacherOfferings() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['teacher', 'offerings'], inst),
-    queryFn: () => unwrap<TeacherOffering[]>(api.get('/teacher/me/offerings')),
+    queryFn: ({ signal }) => unwrap<TeacherOffering[]>(api.get('/teacher/me/offerings', { signal }))
   });
 }
 
@@ -108,7 +108,7 @@ export function useTeacherStudents(offeringId: string | undefined) {
   return useQuery({
     queryKey: withInstitutionScope(['teacher', 'offering', offeringId, 'students'], inst),
     enabled: !!offeringId,
-    queryFn: () => unwrap<TeacherStudentRow[]>(api.get(`/teacher/offerings/${offeringId}/students`)),
+    queryFn: ({ signal }) => unwrap<TeacherStudentRow[]>(api.get(`/teacher/offerings/${offeringId}/students`, { signal }))
   });
 }
 
@@ -126,7 +126,7 @@ export function useOfferingAnalytics(offeringId: string | undefined) {
   return useQuery({
     queryKey: withInstitutionScope(['teacher', 'offering', offeringId, 'analytics'], inst),
     enabled: !!offeringId,
-    queryFn: () => unwrap<OfferingAnalytics>(api.get(`/teacher/offerings/${offeringId}/analytics`)),
+    queryFn: ({ signal }) => unwrap<OfferingAnalytics>(api.get(`/teacher/offerings/${offeringId}/analytics`, { signal }))
   });
 }
 
@@ -176,7 +176,7 @@ export function useTeacherMaterials() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['teacher', 'me', 'materials'], inst),
-    queryFn: () => unwrap<TeacherMaterial[]>(api.get('/teacher/me/materials')),
+    queryFn: ({ signal }) => unwrap<TeacherMaterial[]>(api.get('/teacher/me/materials', { signal })),
     staleTime: 60_000,
   });
 }
@@ -196,7 +196,7 @@ export function useTeacherAssignments() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['teacher', 'me', 'assignments'], inst),
-    queryFn: () => unwrap<TeacherAssignmentRow[]>(api.get('/teacher/me/assignments')),
+    queryFn: ({ signal }) => unwrap<TeacherAssignmentRow[]>(api.get('/teacher/me/assignments', { signal })),
     staleTime: 60_000,
   });
 }
@@ -231,7 +231,7 @@ export function usePendingSubmissions() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['teacher', 'me', 'pending-submissions'], inst),
-    queryFn: () => unwrap<PendingSubmissionRow[]>(api.get('/teacher/me/pending-submissions')),
+    queryFn: ({ signal }) => unwrap<PendingSubmissionRow[]>(api.get('/teacher/me/pending-submissions', { signal })),
     staleTime: 30_000,
   });
 }
@@ -398,7 +398,7 @@ export function useTeacherRisks() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['teacher', 'risks'], inst),
-    queryFn: () => unwrap<TeacherRiskRow[]>(api.get('/teacher/risks')),
+    queryFn: ({ signal }) => unwrap<TeacherRiskRow[]>(api.get('/teacher/risks', { signal }))
   });
 }
 
@@ -463,7 +463,7 @@ export function useMyTeacherProfile() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['me', 'teacher-profile'], inst),
-    queryFn: () => unwrap<TeacherFullProfile>(api.get('/me/teacher-profile')),
+    queryFn: ({ signal }) => unwrap<TeacherFullProfile>(api.get('/me/teacher-profile', { signal }))
   });
 }
 
@@ -570,8 +570,8 @@ export function useOfferingGrades(offeringId: string | undefined) {
     // (the teacher-consumed per-offering family the upsert invalidates).
     queryKey: withInstitutionScope(['teacher', 'offering', offeringId, 'grades'], inst),
     enabled: !!offeringId,
-    queryFn: async () =>
-      (await unwrap<OfferingGradeWireRow[]>(api.get(`/offerings/${offeringId}/grades`)))
+    queryFn: async ({ signal }) =>
+      (await unwrap<OfferingGradeWireRow[]>(api.get(`/offerings/${offeringId}/grades`, { signal })))
         .map(normalizeOfferingGradeRow),
   });
 }

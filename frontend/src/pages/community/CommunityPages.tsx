@@ -261,7 +261,7 @@ export default function CommunityPage() {
           layout (announcement rows / track cards / event cards), never
           a bare spinner. */}
       {tab === 'announcements' && (
-        <section className="cp-sec" role="tabpanel" id="community-panel-announcements" aria-labelledby="community-tab-announcements">
+        <section className="cp-sec ulara-break" role="tabpanel" id="community-panel-announcements" aria-labelledby="community-tab-announcements">
           {/* R321 B4: the board opens with the §B2 title bar — the mono
               index is the tab's station in the tablist order, the
               BarCount prints the honest rows-this-board-shows number
@@ -290,7 +290,7 @@ export default function CommunityPage() {
         </section>
       )}
       {tab === 'competitions' && (
-        <section className="cp-sec" role="tabpanel" id="community-panel-competitions" aria-labelledby="community-tab-competitions">
+        <section className="cp-sec ulara-break" role="tabpanel" id="community-panel-competitions" aria-labelledby="community-tab-competitions">
           {/* R321 B4: the board opens with the §B2 title bar — the mono
               index is the tab's station in the tablist order, the
               BarCount prints the honest rows-this-board-shows number
@@ -321,7 +321,7 @@ export default function CommunityPage() {
         </section>
       )}
       {tab === 'events' && (
-        <section className="cp-sec" role="tabpanel" id="community-panel-events" aria-labelledby="community-tab-events">
+        <section className="cp-sec ulara-break" role="tabpanel" id="community-panel-events" aria-labelledby="community-tab-events">
           {/* R321 B4: the board opens with the §B2 title bar — the mono
               index is the tab's station in the tablist order, the
               BarCount prints the honest rows-this-board-shows number
@@ -408,7 +408,7 @@ function AnnouncementCard({ announcement: a }: { announcement: AnnouncementRow }
             {formatRelativeArShort(a.publishedAt)}
           </time>
           {!expanded && (
-            <span className="cp-ann-preview cp-clamp1" title={a.body}>
+            <span className="cp-ann-preview cp-clamp1 ulara-break" title={a.body}>
               {a.body}
             </span>
           )}
@@ -460,9 +460,9 @@ function CompetitionCard({ competition: c }: { competition: CompetitionRow }) {
       to={`/competitions/${c.id}`}
       leading={<EmojiIcon emoji={c.iconEmoji ?? '🏆'} size={20} />}
       title={c.title}
-      meta={<span className="cp-clamp2" title={c.description}>{c.category} · {c.description}</span>}
+      meta={<span className="cp-clamp2 ulara-break" title={c.description}>{c.category} · {c.description}</span>}
       trailing={
-        <span className="cp-trail">
+        <span className="cp-trail ulara-break">
           {/* 5-A12 P2-3: honest display state. The three states are
               exhaustive: open countdown / closed / judged / ended (OPEN
               but past deadline — awaiting the organizer's close). */}
@@ -478,13 +478,13 @@ function CompetitionCard({ competition: c }: { competition: CompetitionRow }) {
           {/* 5-D3: --gold measured 2.30:1 on the light card — the amber
               graphics tier (chart-6) instead. */}
           {c.prize && (
-            <span className="cp-inline">
+            <span className="cp-inline ulara-break">
               <Icon icon={Sparkles} size={16} style={{ color: 'var(--chart-6)' }} /> {c.prize}
             </span>
           )}
           {/* A8 §7.7: a zero here reads as a dead competition — while
               entries are still possible the honest line is an invitation. */}
-          <span className="cp-inline">
+          <span className="cp-inline ulara-break">
             <Icon icon={Users} size={16} />
             {c._count.entries === 0
               ? (isOpen ? 'كن أول المشاركين' : 'لا مشاركات')
@@ -544,7 +544,7 @@ function EventCard({ event: e }: { event: CampusEventRow }) {
       leading={<EmojiIcon emoji={e.iconEmoji ?? '📅'} size={20} />}
       title={e.title}
       meta={
-        <span className="event-meta">
+        <span className="event-meta ulara-break">
           <span><Icon icon={CalendarDays} size={16} /> {fmtDateVal(start)}</span>
           <span><Icon icon={Clock} size={16} /> {fmtTimeVal(start)} – {fmtTimeVal(end)}</span>
           <span><Icon icon={MapPin} size={16} /> {e.location}</span>
@@ -611,7 +611,7 @@ function EventRsvpControls({ mine, failed, rsvpPending, rsvpTo }: {
         لن أحضر
       </button>
       {failed && (
-        <span className="event-rsvp-fail" role="alert">
+        <span className="event-rsvp-fail ulara-break" role="alert">
           <Icon icon={AlertTriangle} size={16} aria-hidden /> تعذّر تسجيل ردّك
         </span>
       )}
@@ -871,7 +871,7 @@ function CreateAnnouncementModal({ canPlatform, canOffering, onClose }: {
             <label className="form-field-label pin-check-label" htmlFor={pinnedId}>تثبيت</label>
             <span className="flex items-center gap-2" style={{ marginBlockStart: 'var(--sp-2)' }}>
               <input id={pinnedId} type="checkbox" {...form.register('pinned')} />
-              <span className="text-sm text-muted">إبقاء الإعلان في أعلى التغذية</span>
+              <span className="text-sm text-muted ulara-break">إبقاء الإعلان في أعلى التغذية</span>
             </span>
           </div>
         </div>

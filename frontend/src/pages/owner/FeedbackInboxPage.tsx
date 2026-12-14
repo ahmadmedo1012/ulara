@@ -76,13 +76,13 @@ function FeedbackRowCard({ row }: { row: FeedbackRow }) {
       <div className="fb-row-head">
         <span className="fb-chip" data-kind={row.kind}>{KIND_LABELS[row.kind]}</span>
         <span className="fb-chip" data-status={row.status}>{STATUS_LABELS[row.status]}</span>
-        {row.route && <span className="fb-row-route" dir="ltr">{row.route}</span>}
-        <span className="fb-row-user">
+        {row.route && <span className="fb-row-route ulara-break" dir="ltr">{row.route}</span>}
+        <span className="fb-row-user ulara-break">
           {row.user ? `${row.user.firstName} ${row.user.lastName} · ${row.user.role} · ` : ''}
           {formatDate(row.createdAt, { day: 'numeric', month: 'short' })}
         </span>
       </div>
-      <p className="fb-row-note">{row.note}</p>
+      <p className="fb-row-note ulara-lc-3 ulara-break">{row.note}</p>
       {row.screenshot && <img className="fb-shot" src={row.screenshot} alt="لقطة من مُبلِّغ" loading="lazy" />}
       {(row.console?.length ?? 0) > 0 && (
         <>
@@ -144,7 +144,7 @@ function ClientErrorCard({ row }: { row: ClientErrorRow }) {
         ) : (
           <span className="fb-chip" data-status="open">جديد</span>
         )}
-        {row.route && <span className="fb-row-route" dir="ltr">{row.route}</span>}
+        {row.route && <span className="fb-row-route ulara-break" dir="ltr">{row.route}</span>}
         <span className="fb-row-user" dir="auto">
           {row.user ? `${row.user.firstName} ${row.user.lastName} · ` : 'مجهول · '}
           {row.deviceModel ?? 'جهاز غير معروف'}
@@ -155,7 +155,7 @@ function ClientErrorCard({ row }: { row: ClientErrorRow }) {
       {/* the crash message is a DIAGNOSTIC transcript — a real error string
           ("Cannot read properties of undefined…") belongs on this surface,
           so the number census reads past it (data-diagnostic). */}
-      <p className="fb-row-note" dir="auto" data-diagnostic>{row.message}</p>
+      <p className="fb-row-note ulara-lc-3 ulara-break" dir="auto" data-diagnostic>{row.message}</p>
       <div className="fb-status-actions">
         <button type="button" className="btn ghost sm" onClick={() => setShowStack((v) => !v)}>
           {showStack ? 'إخفاء التفاصيل' : 'التفاصيل'}
@@ -256,7 +256,7 @@ export default function FeedbackInboxPage() {
       />
 
       <SheetSection index="01" caption="REPORTS" title="التقارير">
-        <p className="fb-lead text-sm text-muted">
+        <p className="fb-lead text-sm text-muted ulara-break">
           الحالة تتحرّك باتجاه واحد: مفتوح → قيد المراجعة → أُصلح أو مُستبعد.
         </p>
         <div className="fb-status-actions" style={{ marginInlineStart: 0, marginBottom: 'var(--sp-2-5)' }}>
@@ -307,13 +307,13 @@ export default function FeedbackInboxPage() {
           />
         )}
 
-        <p className="inv-note">
+        <p className="inv-note ulara-break">
           <Icon icon={MessageSquarePlus} size={16} /> الودجت العائم على كل شاشة مسجّل الدخول هو مصدر هذه التقارير.
         </p>
       </SheetSection>
 
       <SheetSection index="02" caption="CLIENT ERRORS" title="أخطاء تطبيق الجوّال">
-        <p className="fb-lead text-sm text-muted">
+        <p className="fb-lead text-sm text-muted ulara-break">
           {errMeta
             ? `${formatNum(errMeta.unreviewed)} خطأً غير مراجَع. تصل تلقائيًا من التطبيق عند حدوث انهيار أو خلل.`
             : 'تقارير الأعطال التي يرسلها تطبيق الجوّال تلقائيًا مع مسارها وجهازها وإصدارها.'}
