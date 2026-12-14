@@ -16,38 +16,38 @@
       radial-gradient(52% 38% at 50% -4%,
         color-mix(in srgb, var(--w-amber) 16%, transparent) 0%,
         transparent 70%),
-      linear-gradient(180deg, #211a45 0%, #171233 58%, #120e29 100%);
-    color: #f3ecdd;
+      linear-gradient(180deg, var(--w-deep-1) 0%, var(--w-deep-2) 58%, var(--w-deep-3) 100%);
+    color: var(--w-cream-soft);
     padding-block: calc(var(--w-s7) + 24px) var(--w-s7);
-    border-block: 1px solid rgb(255 255 255 / 0.08);
+    border-block: 1px solid color-mix(in srgb, var(--w-white) 8%, transparent);
   }
-  .w2-pillars.r5-pillars .w2-section-title { color: #f7f0e1; }
-  .w2-pillars.r5-pillars .w2-section-lede { color: rgb(247 240 225 / 0.74); }
+  .w2-pillars.r5-pillars .w2-section-title { color: var(--w-cream); }
+  .w2-pillars.r5-pillars .w2-section-lede { color: color-mix(in srgb, var(--w-cream) 74%, transparent); }
 
   /* the amber light: progress fill glows as it travels */
-  .w2-pillars.r5-pillars .r5-rail-line { background: rgb(255 255 255 / 0.16); }
+  .w2-pillars.r5-pillars .r5-rail-line { background: color-mix(in srgb, var(--w-white) 16%, transparent); }
   .w2-pillars.r5-pillars .r5-rail-line i {
     background: var(--w-amber);
     box-shadow: 0 0 14px 2px color-mix(in srgb, var(--w-amber) 65%, transparent);
   }
   .w2-pillars.r5-pillars .r5-rail-count b { color: var(--w-amber); }
-  .w2-pillars.r5-pillars .r5-rail-count i { color: rgb(247 240 225 / 0.6); }
+  .w2-pillars.r5-pillars .r5-rail-count i { color: color-mix(in srgb, var(--w-cream) 60%, transparent); }
 
   /* one centred window per beat — wide, tall, dark frame */
   .w2-pillars.r5-pillars .r5-card-slot { flex: 0 0 min(1020px, 86vw); }
   .w2-pillars.r5-pillars .r5-screen {
-    background: linear-gradient(180deg, #262052 0%, #1b1538 100%);
-    border: 1px solid rgb(255 255 255 / 0.13);
+    background: linear-gradient(180deg, var(--w-deep-4) 0%, var(--w-deep-5) 100%);
+    border: 1px solid color-mix(in srgb, var(--w-white) 13%, transparent);
     border-radius: 22px;
     box-shadow:
-      0 40px 90px -28px rgb(5 2 24 / 0.75),
-      0 12px 28px -10px rgb(5 2 24 / 0.5),
-      inset 0 1px 0 rgb(255 255 255 / 0.09);
+      0 40px 90px -28px color-mix(in srgb, var(--w-void) 75%, transparent),
+      0 12px 28px -10px color-mix(in srgb, var(--w-void) 50%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--w-white) 9%, transparent);
   }
   .w2-pillars.r5-pillars .r5-scr-bar {
     background: transparent;
-    border-block-end-color: rgb(255 255 255 / 0.1);
-    color: rgb(247 240 225 / 0.82);
+    border-block-end-color: color-mix(in srgb, var(--w-white) 10%, transparent);
+    color: color-mix(in srgb, var(--w-cream) 82%, transparent);
     font-size: 13px;
     letter-spacing: 0.02em;
     padding: var(--w-s4) var(--w-s5);
@@ -60,7 +60,7 @@
     border-radius: 16px;
     min-block-size: 400px;
     padding: var(--w-s6);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 10px 26px -14px rgb(5 2 24 / 0.55);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--w-white) 50%, transparent), 0 10px 26px -14px color-mix(in srgb, var(--w-void) 55%, transparent);
   }
 
   /* demos scaled to the window (were sized for a 340px card) — and
@@ -108,20 +108,20 @@
   }
   .w2-pillars.r5-pillars .r5-card-kicker { color: var(--w-amber); font-size: 13px; }
   .w2-pillars.r5-pillars .r5-screen .r5-card-claim {
-    color: #f7f0e1;
+    color: var(--w-cream);
     font-size: clamp(26px, 2.3vw, 34px);
     line-height: 1.25;
   }
   .w2-pillars.r5-pillars .r5-screen .r5-card-body {
-    color: rgb(247 240 225 / 0.78);
+    color: color-mix(in srgb, var(--w-cream) 78%, transparent);
     font-size: 1.02rem;
     max-inline-size: 56ch;
   }
   .w2-pillars.r5-pillars .r5-card-link { color: var(--w-amber); }
-  .w2-pillars.r5-pillars .r5-card-link:hover { color: #ffc65c; }
+  .w2-pillars.r5-pillars .r5-card-link:hover { color: var(--w-amber-bright); }
 
-  .w2-pillars.r5-pillars .r5-type-strip { color: rgb(247 240 225 / 0.85); }
-  .w2-pillars.r5-pillars .r5-type-word { color: #f7f0e1; }
+  .w2-pillars.r5-pillars .r5-type-strip { color: color-mix(in srgb, var(--w-cream) 85%, transparent); }
+  .w2-pillars.r5-pillars .r5-type-word { color: var(--w-cream); }
   .w2-pillars.r5-pillars .r5-type-word i { color: var(--w-amber); }
-  .w2-pillars.r5-pillars .r5-type-cap { color: rgb(247 240 225 / 0.66); }
+  .w2-pillars.r5-pillars .r5-type-cap { color: color-mix(in srgb, var(--w-cream) 66%, transparent); }
 }

@@ -23,7 +23,10 @@
 @layer base {
   html[data-lenis-on]:has(.lg) {
     scrollbar-width: thin !important;
-    scrollbar-color: var(--scrollbar-thumb, rgb(30 26 60 / 0.35)) transparent;
+    /* r427: the frozen rgb fallback dropped — --scrollbar-thumb is
+       defined in tokens.css (both themes) and world-aliases.css, so the
+       literal fallback was drift that could silently lie after a retune. */
+    scrollbar-color: var(--scrollbar-thumb) transparent;
   }
   html[data-lenis-on]:has(.lg)::-webkit-scrollbar {
     display: block !important;
@@ -34,7 +37,7 @@
     background: transparent;
   }
   html[data-lenis-on]:has(.lg)::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb, rgb(30 26 60 / 0.35));
+    background: var(--scrollbar-thumb);
     border-radius: 999px;
     border: 3px solid transparent;
     background-clip: padding-box;
@@ -43,7 +46,7 @@
 
 /* ── public topbar lifts on scroll ─────────────────────────────────── */
 @keyframes p369-nav-lift {
-  from { box-shadow: 0 0 0 rgb(30 26 60 / 0); }
+  from { box-shadow: 0 0 0 transparent; }
   to { box-shadow: var(--w-shadow-1); }
 }
 @supports (animation-timeline: scroll()) {

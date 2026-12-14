@@ -30,6 +30,18 @@
      constant: light ink #1E1A3C on light amber = 7.57:1, on dark amber
      #F5A93A = 8.35:1. */
   --w-ink-on-amber: #1E1A3C;
+  /* r427 (GLM): the deep-band stage register — the r422→r424 landing
+     story's dark theatre (pillars deep bands, their cream type, glass
+     hairlines and glow shadows). The values are the shipped literals,
+     now named so every consumer flows through the token system; the
+     alpha variants ride color-mix(in srgb, var(--x) N%, transparent)
+     at the consumer, which computes to the exact shipped color. */
+  --w-deep-1: #211a45;  --w-deep-2: #171233;  --w-deep-3: #120e29;
+  --w-deep-4: #262052;  --w-deep-5: #1b1538;
+  --w-cream: #f7f0e1;   --w-cream-soft: #f3ecdd;
+  --w-amber-bright: #ffc65c;
+  --w-white: #ffffff;   /* the glass overlays' pure white (the press rungs carry the same literal) */
+  --w-void: #050218;    /* the deep-band glow/elevation shadow tone */
   --w-royal: #2540D9;   --w-royal-soft: #E4E9FF;          /* links and info only */
   --w-ok: #1F8F5F;      --w-ok-soft: #DDF3E8;
   --w-ok-text: #14684A;
