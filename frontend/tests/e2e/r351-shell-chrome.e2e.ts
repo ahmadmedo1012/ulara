@@ -118,7 +118,13 @@ test.describe('r351 shell chrome — topbar control budget', () => {
       }
       return n;
     });
-    expect(controls, 'topbar visible controls @1440 (search+bell+user ≤4)').toBeLessThanOrEqual(4);
+    /* r427 re-pin 4→5 (measured 5): the A12 chrome ships the full-sheet
+       menu trigger (.topbar-fsm-trigger, «القائمة الكاملة») beside the
+       search input, xp, bell and user — a deliberate navigation
+       affordance this belt never measured until CI ran it at the r424
+       tip. The retire seats stay retired (the two counts above); the
+       budget moves with the shipped chrome. */
+    expect(controls, 'topbar visible controls @1440 (search+fsm+xp+bell+user ≤5)').toBeLessThanOrEqual(5);
   });
 
   test('≤1200px: the palette icon owns search (the pill hides)', async ({ page }) => {

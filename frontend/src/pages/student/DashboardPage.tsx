@@ -671,7 +671,11 @@ export default function StudentDashboardPage() {
        pending → resolved handoff moves nothing (the r172b
        loading-closure contract, re-mirrored for the pattern anatomy). */
     return (
-      <div className="r319s-page">
+      /* r427: the mirror carries the r404-dash masthead class the loaded
+         view mounts — without it the r422 deep band (its 24px pad-lg and
+         ink colors) never arms in pending, and the header grew 16px of
+         padding + one seat of meta at resolve (the r351 CLS belt's 32). */
+      <div className="r319s-page r404-dash">
         <PageFrame width="default">
           <header className="pf-page-header" aria-busy="true" aria-live="polite">
             <div className="pf-page-header-main">
@@ -681,11 +685,12 @@ export default function StudentDashboardPage() {
                 <Icon icon={GraduationCap} size={24} />
               </span>
               <div className="pf-page-header-text">
-                <h1 className="pf-page-title">لوحة التحكم</h1>
+                {/* r427: the mirror's title rides the SAME KineticHeading the
+                    resolved masthead mounts — its split line box is 60px vs
+                    the plain h1's 54; same seat, same footprint. The meta
+                    stays the text column's third row (the resolved seat). */}
+                <h1 className="pf-page-title"><KineticHeading text="لوحة التحكم" /></h1>
                 <p className="pf-page-desc">جارٍ تحضير لوحتك…</p>
-                {/* The resolved header carries title + name-line + date meta
-                    (r351 A2 × r164-k); the mirror holds the SAME three rows or
-                    the header would grow 21px at resolve (the CLS pin). */}
                 <div className="pf-page-meta" aria-hidden="true">
                   <Skeleton width={132} height={13} />
                 </div>

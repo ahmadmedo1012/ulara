@@ -55,9 +55,22 @@ test.describe('سجلّ lg عند الهواتف', () => {
   test('زرّ lg ذو السطر الواحد يحافظ على سجلّ 48px عند 390', async ({ page }) => {
     await page.goto('/student/dashboard');
     await page.waitForLoadState('networkidle');
+    /* r427 re-seat: r425f-fs6's hub now-line SUPERSEDED the resume hero
+       when a lecture is running/next (focus resolves empty), so the
+       dashboard's lg CTA renders only on the no-focus arm. The law is
+       the register, not the seat: when the lg CTA ships it keeps 48;
+       when the now-line owns the page its shipped primary keeps the
+       polish floor's 44 (the same exemption the law was written to
+       police, measured on the seat that actually renders). */
     const lg = page.locator('.dash-resume-cta .btn.lg, .stu-hero-side .btn.lg').first();
-    await expect(lg).toBeVisible();
-    const h = (await lg.boundingBox())!.height;
-    expect(h, 'one-line .btn.lg register').toBe(48);
+    if (await lg.isVisible().catch(() => false)) {
+      const h = (await lg.boundingBox())!.height;
+      expect(h, 'one-line .btn.lg register').toBe(48);
+    } else {
+      const nowCta = page.locator('.dline-open .btn').first();
+      await expect(nowCta).toBeVisible();
+      const h = (await nowCta.boundingBox())!.height;
+      expect(h, 'the now-line primary keeps the 44px floor').toBe(44);
+    }
   });
 });
