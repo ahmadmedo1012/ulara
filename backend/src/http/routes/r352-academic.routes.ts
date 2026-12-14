@@ -8,12 +8,13 @@
  * context.
  */
 import { Router } from 'express';
-import { Prisma } from '@prisma/client';
+import { Prisma, Role } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireInstitution } from '../middleware/institution.js';
 import { requireCapability } from '../middleware/requireCapability.js';
+import { getEffectiveCapabilities } from '../../lib/permissions.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
 import { buildMeta } from '../../lib/pagination.js';
@@ -482,6 +483,49 @@ router.delete('/program-versions/:id/courses/:courseId', requireCapability('PROG
   }
 });
 
+async function canReadLearnerDirectoryPii(req: {
+  user?: { id: string; role: Role; institutionId: string | null };
+  institution?: { id: string };
+}): Promise<boolean> {
+  const role = req.user!.role;
+  if (role === Role.OWNER || role === Role.ADMIN || role === Role.QUALITY) return true;
+  const caps = await getEffectiveCapabilities(
+    req.user!.id,
+    role,
+    req.institution?.id ?? req.user!.institutionId,
+  );
+  return caps.has('PEOPLE_MANAGE') || caps.has('PROGRAMS_MANAGE');
+}
+
+function minimizeLearnerRow<
+  T extends {
+    userId: string | null;
+    birthDate?: Date | null;
+    nationality?: string | null;
+    nationalId?: string | null;
+    gender?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    notes?: string | null;
+    user?: { id: string; email: string; firstName: string; lastName: string } | null;
+  },
+>(row: T, callerUserId: string, fullPii: boolean): T {
+  if (fullPii || row.userId === callerUserId) return row;
+  return {
+    ...row,
+    birthDate: null,
+    nationality: null,
+    nationalId: null,
+    gender: null,
+    email: null,
+    phone: null,
+    address: null,
+    notes: null,
+    ...(row.user ? { user: { ...row.user, email: '' } } : {}),
+  };
+}
+
 // ── learners (r352 hardening §5 — the generalized learner) ─────────
 router.get('/learners', validate(learnerListSchema, 'query'), async (req, res, next) => {
   try {
@@ -501,7 +545,8 @@ router.get('/learners', validate(learnerListSchema, 'query'), async (req, res, n
           }
         : {}),
     };
-    const [total, data] = await Promise.all([
+    const [fullPii, total, rows] = await Promise.all([
+      canReadLearnerDirectoryPii(req),
       prisma.learnerProfile.count({ where }),
       prisma.learnerProfile.findMany({
         where,
@@ -514,6 +559,7 @@ router.get('/learners', validate(learnerListSchema, 'query'), async (req, res, n
         take: limit,
       }),
     ]);
+    const data = rows.map((r) => minimizeLearnerRow(r, req.user!.id, fullPii));
     res.json({ data, meta: buildMeta(page, limit, total) });
   } catch (e) {
     next(e);
@@ -603,18 +649,21 @@ router.post(
 
 router.get('/learners/:id', async (req, res, next) => {
   try {
-    const learner = await prisma.learnerProfile.findUnique({
-      where: { id: req.params.id! },
-      include: {
-        orgUnit: { select: { id: true, nameAr: true, type: true } },
-        user: { select: { id: true, email: true, firstName: true, lastName: true } },
-        _count: { select: { programEnrollments: true, trainingPlacements: true, awardedCredentials: true } },
-      },
-    });
+    const [fullPii, learner] = await Promise.all([
+      canReadLearnerDirectoryPii(req),
+      prisma.learnerProfile.findUnique({
+        where: { id: req.params.id! },
+        include: {
+          orgUnit: { select: { id: true, nameAr: true, type: true } },
+          user: { select: { id: true, email: true, firstName: true, lastName: true } },
+          _count: { select: { programEnrollments: true, trainingPlacements: true, awardedCredentials: true } },
+        },
+      }),
+    ]);
     if (!learner || learner.institutionId !== req.institution!.id) {
       throw AppError.notFound('ملف المتعلم المطلوب غير موجود');
     }
-    const { _count, ...row } = learner;
+    const { _count, ...row } = minimizeLearnerRow(learner, req.user!.id, fullPii);
     res.json({
       data: {
         ...row,
