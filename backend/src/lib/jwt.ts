@@ -138,10 +138,12 @@ export const verifyRefreshToken = (token: string): RefreshTokenPayload => {
  * tokens the client can no longer send.
  */
 export const parseDurationMs = (value: string): number => {
-  const match = /^(\d+)([smhd])$/.exec(value.trim());
+  const match = /^(\d+)\s*(ms|s|m|h|d)$/.exec(value.trim());
   if (!match) throw new Error(`Invalid duration string: "${value}" — expected e.g. "15m" or "7d"`);
   const amount = Number(match[1]);
   switch (match[2]) {
+    case 'ms':
+      return amount;
     case 's':
       return amount * 1_000;
     case 'm':
@@ -151,7 +153,7 @@ export const parseDurationMs = (value: string): number => {
     case 'd':
       return amount * 86_400_000;
     default:
-      // Unreachable: the regex only admits s/m/h/d.
+      // Unreachable: the regex only admits ms/s/m/h/d.
       throw new Error(`Unsupported duration unit: ${String(match[2])}`);
   }
 };
