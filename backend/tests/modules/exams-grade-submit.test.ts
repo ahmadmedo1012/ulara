@@ -190,7 +190,7 @@ const txNotificationCreate = vi.fn();
  *  its own notification.create spy. */
 const txClient = {
   examAttempt: { updateMany: examAttemptUpdateMany, findUnique: examAttemptFindUnique },
-  examAnswer: { update: examAnswerUpdate },
+  examAnswer: { update: examAnswerUpdate, updateMany: vi.fn(async () => ({ count: 1 })) },
   notification: { create: txNotificationCreate },
 };
 

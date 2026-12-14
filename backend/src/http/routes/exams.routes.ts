@@ -26,6 +26,41 @@ import { moderationQueueArgs, mcqKeyIndex, reviewChoices, releasedKey, answerTex
 export { shortAnswerMatches };
 
 /**
+ * r431-F5 — batched grading writes.
+ *
+ * Both grading paths used to `await tx.examAnswer.update({...})` once per
+ * answer inside the transaction. A 50-question auto-graded exam meant 50
+ * serial round-trips while the attempt row and its answers were locked,
+ * so the transaction (and the student's submit latency) grew with the
+ * question count.
+ *
+ * Auto-graded answers collapse into one `updateMany` per distinct
+ * (isCorrect, awardedPoints) pair — an MCQ exam writes 1–2 statements
+ * instead of N, and the write set is unchanged. Rows whose `feedback`
+ * differs per answer cannot be grouped; those keep one statement each.
+ *
+ * Pure bookkeeping: same columns, same values, same transaction.
+ */
+export async function writeGradedAnswers(
+  tx: Prisma.TransactionClient,
+  rows: readonly { id: string; isCorrect: boolean | null; awardedPoints: number }[],
+): Promise<void> {
+  const groups = new Map<string, { isCorrect: boolean | null; awardedPoints: number; ids: string[] }>();
+  for (const row of rows) {
+    const key = `${row.isCorrect === null ? 'null' : row.isCorrect ? '1' : '0'}|${row.awardedPoints}`;
+    const group = groups.get(key);
+    if (group) group.ids.push(row.id);
+    else groups.set(key, { isCorrect: row.isCorrect, awardedPoints: row.awardedPoints, ids: [row.id] });
+  }
+  for (const group of groups.values()) {
+    await tx.examAnswer.updateMany({
+      where: { id: { in: group.ids } },
+      data: { isCorrect: group.isCorrect, awardedPoints: group.awardedPoints },
+    });
+  }
+}
+
+/**
  * r179 (phase-5): the OWNER's explicit institution for exam-authoring
  * surfaces — ?institution=<slug>, validated to exist and be ACTIVE
  * (404 otherwise). Returns null when the OWNER did not name one (the
@@ -1439,12 +1474,7 @@ router.post('/exams/attempts/:id/submit', requireRole(Role.STUDENT), async (req,
         },
       });
       if (claim.count === 0) throw AppError.conflict('تم تسليم هذه المحاولة مسبقاً');
-      for (const ga of gradedAnswers) {
-        await tx.examAnswer.update({
-          where: { id: ga.id },
-          data: { isCorrect: ga.isCorrect, awardedPoints: ga.awardedPoints },
-        });
-      }
+      await writeGradedAnswers(tx, gradedAnswers);
       const updated = await tx.examAttempt.findUnique({ where: { id: attempt.id } });
       return { updated, finalStatus, totalAwarded, needsManual };
     });
