@@ -211,6 +211,14 @@ export function createApp() {
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     }),
   );
+  // Mirror vercel.json's Permissions-Policy on Express responses for standalone deployments.
+  app.use((_req, res, next) => {
+    res.setHeader(
+      'Permissions-Policy',
+      'camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=(), clipboard-write=(self), fullscreen=(self), picture-in-picture=(self)',
+    );
+    next();
+  });
   app.use(
     cors({
       origin: (origin, cb) => {
