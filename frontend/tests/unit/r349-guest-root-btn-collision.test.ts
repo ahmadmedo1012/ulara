@@ -78,12 +78,15 @@ describe('R349 · guest-sheet roots can never match buttons (the .lg collision)'
      * and the retired div.lg paint is neutralised in r369-pages.css.
      * r420-live re-pin: /app's root gained the `app-sheet` token
      * (StickyCta colophon clearance) — the <div>+lg+t1 invariant the
-     * tag qualification needs is unchanged. */
+     * tag qualification needs is unchanged.
+     * r424-a A8 re-pin: /help root carries the `r424-help` seat class
+     * (scoped head tightening) — still a <div> with lg+p369-t1, so the
+     * tag qualification stays sound. */
     const legalSheet = readFileSync(path.join(root, 'src/pages/legal/LegalSheet.tsx'), 'utf8');
     const publicPages = readFileSync(path.join(root, 'src/pages/PublicPages.tsx'), 'utf8');
     const appDownload = readFileSync(path.join(root, 'src/pages/AppDownloadPage.tsx'), 'utf8');
     expect(legalSheet).toMatch(/<div className="lg( app-sheet)? p369-t1">/);
-    expect(publicPages.match(/<div className="lg( app-sheet)? p369-t1">/g)!.length).toBe(2);
+    expect(publicPages.match(/<div className="lg( app-sheet)? p369-t1( [\w-]+)?">/g)!.length).toBe(2);
     /* r369 slice B re-key: /app joined the lg document family too. */
     expect(appDownload).toMatch(/<div className="lg( app-sheet)? p369-t1">/);
     // If any of these roots ever becomes a non-div element, the tag

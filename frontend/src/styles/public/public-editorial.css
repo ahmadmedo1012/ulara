@@ -375,7 +375,7 @@
   color: var(--text-muted);
   display: inline-flex;
   pointer-events: none;
-  transition: color var(--t-fast, 160ms) var(--ease-out, ease-out);
+  transition: color var(--t-fast) var(--ease-out);
 }
 .w369 .r405-help-search input {
   inline-size: 100%;
@@ -406,7 +406,7 @@
        ring — single amber ring, matching the auth sheets. */
 .w369 .r405-help-search {
   border-radius: var(--r-full, 999px);
-  transition: box-shadow var(--t-fast, 160ms) var(--ease-out, ease-out);
+  transition: box-shadow var(--t-fast) var(--ease-out);
 }
 .w369 .r405-help-search:focus-within {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 32%, transparent);
@@ -426,7 +426,7 @@
   margin-block-start: var(--sp-3);
 }
 .w369 .r424-help .p369-h1 {
-  animation: r424-help-head-in 480ms var(--ease-out, ease-out) both;
+  animation: r424-help-head-in var(--t-guest-reveal) var(--ease-out) both;
 }
 @keyframes r424-help-head-in {
   from { opacity: 0; transform: translateY(10px); }
