@@ -40,6 +40,9 @@ export interface DaySlot {
   /** HH:MM, Latin digits (the app's own wire shape). */
   start: string;
   end: string;
+  /* r425 FS6 — the course page this slot belongs to (the «افتح
+   * المحاضرة» target); absent keeps the slot a plain block. */
+  to?: string;
 }
 
 export interface DayBlock {
@@ -99,6 +102,20 @@ export function hhmm(minutes: number): string {
   const m = Math.max(0, Math.min(DAY_MIN, Math.round(minutes)));
   const h = Math.floor(m / 60);
   return `${h}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/** Minutes left in the running slot at `nowMin` (0 when it is not
+ * running) — the quiet «بقي X دقيقة» countdown of the hub's now-line. */
+export function minutesLeftInSlot(slot: DaySlot | null, nowMin: number): number {
+  if (!slot) return 0;
+  const end = toMinutes(slot.end);
+  if (end === null) return 0;
+  return Math.max(0, end - nowMin);
+}
+
+/** The slot's course-page target when it carries one; null otherwise. */
+export function slotTarget(slot: DaySlot | null): string | null {
+  return slot?.to ?? null;
 }
 
 export function buildDayLine(slots: DaySlot[], nowMin: number): DayLineModel {
@@ -317,7 +334,22 @@ export default function DayLine({ name, slots, pending = false }: DayLineProps) 
           <h2 id="dline-title" className="dline-title">
             {pending ? 'جارٍ تحميل جدول اليوم…' : title}
           </h2>
-          <p className="dline-sub">{name ? `${name} · ${sub}` : sub}</p>
+          <p className="dline-sub">
+            {name ? `${name} · ${sub}` : sub}
+            {model.current && minutesLeftInSlot(model.current, nowMin) > 0 && (
+              <>
+                {' · بقيت '}
+                {countAr(minutesLeftInSlot(model.current, nowMin), ['دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة'])}
+              </>
+            )}
+          </p>
+          {slotTarget(model.current ?? model.next) && (
+            <p className="dline-open">
+              <a className="btn accent sm" href={slotTarget(model.current ?? model.next) ?? undefined}>
+                {model.current ? 'افتح المحاضرة الجارية' : 'افتح المحاضرة التالية'}
+              </a>
+            </p>
+          )}
         </div>
         {hasSlots && (
           <div className="dline-beat">

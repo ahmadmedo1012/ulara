@@ -413,3 +413,10 @@
     transition: none;
   }
 }
+
+/* ── r425 FS6 — the hub now-line: open the running/next lecture ──
+   The band's ONE amber verb («افتح المحاضرة الجارية/التالية») under
+   the sub-line; token ink only, no new colour. */
+.dline-open {
+  margin: var(--sp-2) 0 0;
+}

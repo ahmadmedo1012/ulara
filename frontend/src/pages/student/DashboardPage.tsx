@@ -655,6 +655,8 @@ export default function StudentDashboardPage() {
             room: s.room ?? null,
             start: s.startTime,
             end: s.endTime,
+            /* r425 FS6 — the hub's now-line lands on the course page. */
+            to: `/student/courses/${e.offering.id}`,
           })),
       )
       .sort((a, b) => a.start.localeCompare(b.start));
