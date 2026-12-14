@@ -1,6 +1,10 @@
 {
   "$schema": "https://unpkg.com/knip@5.88.1/schema.json",
   "entry": [
+    "vite.config.ts",
+    "route-preload-html.ts",
+    "apk-release-plugin.ts",
+    "pdf-worker-backport.ts",
     "src/main.tsx",
     "src/components/landing/patterns/index.ts",
     "tests/e2e/**/*.ts",
