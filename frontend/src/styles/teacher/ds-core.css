@@ -1959,3 +1959,60 @@
   color: var(--warning-ink);
   font-weight: 600;
 }
+
+/* ── r425 FS4 — tier ladder filters ────────────────────────────────
+   Each severity seat is a toggle button (aria-pressed): numeral,
+   label, delta — the KpiBand anatomy, restyled as a filter. The ON
+   seat takes the paper-raised face + ink edge (one amber total on
+   the surface stays the header CTA); the warning/danger deltas
+   speak in their tone inks. Token ink only. */
+.hr-scope .tier-ladder {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-block-end: var(--sp-3);
+}
+.hr-scope .tier-seat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  padding: var(--w-s3) var(--w-s4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.hr-scope .tier-seat.on {
+  border-color: var(--text-strong);
+  color: var(--text-primary);
+}
+.hr-scope .tier-seat:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.hr-scope .tier-seat-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  color: var(--text-strong);
+}
+.hr-scope .tier-seat-label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+.hr-scope .tier-seat-delta {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+.hr-scope .tier-seat-delta.warning { color: var(--warning); }
+.hr-scope .tier-seat-delta.danger { color: var(--danger); }
+.hr-scope .risk-row-action {
+  margin-block-start: var(--sp-2);
+}

@@ -10,7 +10,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  BookOpen, Sparkles, ChevronRight, ChevronLeft,
+  BookOpen, ClipboardList, ChevronRight, ChevronLeft,
   Users, ClipboardCheck, BarChart3, Brain, Lightbulb, ArrowUpRight,
   CheckCircle2, RefreshCw, MessageSquare,
 } from 'lucide-react';
@@ -78,6 +78,11 @@ const RISK_LABEL: Record<RiskLevel, string> = {
 export default function TeacherIntelligencePage() {
   const offerings = useTeacherOfferings();
   const risks = useTeacherRisks();
+  /* r425 FS4 — the tier ladder IS the filter: tapping a tier narrows
+   * the board to that severity (the detail page's own move, now on
+   * the catalog). 'all' is the honest default; the ladder counts
+   * stay the same numbers the seats show. */
+  const [tierFilter, setTierFilter] = useState<RiskLevel | 'all'>('all');
 
   /* The flagged-tier ladder: honest counts of the rows this panel
    * actually holds (the /teacher/risks endpoint skips stable students,
@@ -154,9 +159,25 @@ export default function TeacherIntelligencePage() {
           />
         ) : (
           <>
-            <FlaggedLadder counts={flaggedCounts} />
+            <FlaggedLadder
+              counts={flaggedCounts}
+              active={tierFilter}
+              onSelect={(t) => setTierFilter((cur) => (cur === t ? 'all' : t))}
+            />
             <div className="flex-col gap-2">
-              {risks.data.map((r) => (
+              {tierFilter !== 'all' && visibleRisks(risks.data, tierFilter).length === 0 ? (
+                <EmptyState
+                  icon={CheckCircle2}
+                  title={`لا طلاب في مستوى «${RISK_LABEL[tierFilter]}»`}
+                  description="غيّر مستوى التصفية أو أعد تعيينه لعرض كل الطلاب."
+                  action={(
+                    <button type="button" className="btn ghost sm" onClick={() => setTierFilter('all')}>
+                      عرض الكل
+                    </button>
+                  )}
+                />
+              ) : null}
+              {visibleRisks(risks.data, tierFilter).map((r) => (
                 <div
                   key={r.studentId + r.offeringId}
                   className="risk-row hr-edge"
@@ -176,6 +197,15 @@ export default function TeacherIntelligencePage() {
                   <div className="risk-row-score">
                     <div className="risk-row-pct"><bdi>{formatPctValue(r.riskScore)}</bdi></div>
                     <span className="sg-flag" data-tone={RISK_FLAG_TONE[r.riskLevel]}>{RISK_LABEL[r.riskLevel]}</span>
+                    {(r.riskLevel === 'CRITICAL' || r.riskLevel === 'AT_RISK') && (
+                      <Link
+                        to="/teacher/messages"
+                        className="btn ghost sm risk-row-action"
+                        aria-label={`تواصل مع ${r.name}`}
+                      >
+                        <Icon icon={MessageSquare} size={16} /> تواصل
+                      </Link>
+                    )}
                   </div>
                 </div>
               ))}
@@ -229,35 +259,42 @@ export default function TeacherIntelligencePage() {
 }
 
 /** R359 (A3 · W2-c): the flagged-tier ladder on the KpiBand register —
- *  honest counts of what this panel holds (WATCH/AT_RISK/CRITICAL;
- *  the endpoint skips stable students, so «مستقر» is deliberately
- *  absent rather than a lying zero). The Latin captions carry the
- *  real classifications; a non-zero critical count reads its danger
- *  delta. */
-function FlaggedLadder({ counts }: {
+ * honest counts of what this panel holds (WATCH/AT_RISK/CRITICAL; the
+ * endpoint skips stable students, so «مستقر» is deliberately absent
+ * rather than a lying zero). r425 FS4: each tier is now a TOGGLE —
+ * pressing it narrows the board to that severity (aria-pressed), the
+ * same move the detail page's filter pills make. */
+export function visibleRisks<T extends { riskLevel: RiskLevel }>(rows: readonly T[], tier: RiskLevel | 'all'): T[] {
+  return tier === 'all' ? [...rows] : rows.filter((r) => r.riskLevel === tier);
+}
+
+function FlaggedLadder({ counts, active, onSelect }: {
   counts: { WATCH: number; AT_RISK: number; CRITICAL: number };
+  active: RiskLevel | 'all';
+  onSelect: (t: RiskLevel) => void;
 }) {
+  const tiers: Array<{ v: RiskLevel; delta?: string; deltaTone?: 'warning' | 'danger' }> = [
+    { v: 'WATCH' },
+    { v: 'AT_RISK', delta: counts.AT_RISK > 0 ? 'مراقبة مستمرّة' : undefined, deltaTone: counts.AT_RISK > 0 ? 'warning' : undefined },
+    { v: 'CRITICAL', delta: counts.CRITICAL > 0 ? 'تدخّل عاجل' : undefined, deltaTone: counts.CRITICAL > 0 ? 'danger' : undefined },
+  ];
   return (
-    <KpiBand
-      items={[
-        {
-          label: RISK_LABEL.WATCH,
-          value: counts.WATCH,
-        },
-        {
-          label: RISK_LABEL.AT_RISK,
-          value: counts.AT_RISK,
-          deltaTone: counts.AT_RISK > 0 ? 'warning' : undefined,
-          delta: counts.AT_RISK > 0 ? 'مراقبة مستمرّة' : undefined,
-        },
-        {
-          label: RISK_LABEL.CRITICAL,
-          value: counts.CRITICAL,
-          deltaTone: counts.CRITICAL > 0 ? 'danger' : undefined,
-          delta: counts.CRITICAL > 0 ? 'تدخّل عاجل' : undefined,
-        },
-      ]}
-    />
+    <div className="tier-ladder" role="group" aria-label="تصفية الطلاب بمستوى الخطر">
+      {tiers.map((t) => (
+        <button
+          key={t.v}
+          type="button"
+          className={`tier-seat${active === t.v ? ' on' : ''}`}
+          aria-pressed={active === t.v}
+          aria-label={`${RISK_LABEL[t.v]}: ${countAr(counts[t.v as 'WATCH' | 'AT_RISK' | 'CRITICAL'], ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'])}`}
+          onClick={() => onSelect(t.v)}
+        >
+          <span className="tier-seat-num" dir="ltr">{counts[t.v as 'WATCH' | 'AT_RISK' | 'CRITICAL']}</span>
+          <span className="tier-seat-label">{RISK_LABEL[t.v]}</span>
+          {t.delta && <span className={`tier-seat-delta ${t.deltaTone}`}>{t.delta}</span>}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -306,7 +343,7 @@ function OfferingRow({ offering }: { offering: TeacherOffering }) {
           <span><Icon icon={BookOpen} size={16} /> {offering._count.lectures === 0 ? 'لا محاضرات' : countAr(offering._count.lectures, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}</span>
           <span><Icon icon={ClipboardCheck} size={16} /> {offering._count.assignments === 0 ? 'لا واجبات' : countAr(offering._count.assignments, ['واجب واحد', 'واجبان', 'واجبات', 'واجباً'])}</span>
           {offering._count.examTemplates > 0 && (
-            <span><Icon icon={Sparkles} size={16} /> {countAr(offering._count.examTemplates, ['اختبار واحد', 'اختباران', 'اختبارات', 'اختباراً'])}</span>
+            <span><Icon icon={ClipboardList} size={16} /> {countAr(offering._count.examTemplates, ['اختبار واحد', 'اختباران', 'اختبارات', 'اختباراً'])}</span>
           )}
         </span>
       </span>
@@ -609,7 +646,7 @@ export function TeacherOfferingDetailPage() {
               disabled={suggest.isPending}
             >
               {suggest.isPending ? 'جارٍ الاقتراح…' : suggest.data ? 'إعادة الاقتراح' : 'اقتراح هيكل المنهج'}
-              <Icon icon={Sparkles} size={16} />
+              <Icon icon={RefreshCw} size={16} />
             </button>
           }
         >
