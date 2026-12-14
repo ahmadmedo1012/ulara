@@ -6,11 +6,11 @@
 > ONE rounded-cap ink stroke (an open vessel:
 > `M9 7L9 19Q9 27 16 27Q23 27 23 19L23 7`) with exactly ONE solid 4×4
 > royal-blue cornerstone at (21,3) — «the university in one system»; paper
-> `#F5F1E8`, ink `#1A1713`, royal-blue accent `#2540D9` (the 2026
-> «Parchment & Royal» palette), dark mode swaps via tokens (luminous
-> royal `#8AA0FF`). Guide:
+> `#FBF6EC`, ink `#1E1A3C`, the ONE amber signal `#F29A1F`, royal-blue
+> accent `#2540D9` (links/info only — the «Paper & Ink & Amber» canon),
+> dark mode swaps via tokens (luminous royal `#8AA0FF`). Guide:
 > `shared/brand.json` + `scripts/brand/ulara-kit.mjs`
-> · spec page: `/__brand`.
+> · spec page: `/__brand` · full canon: `DESIGN.md`.
 
 **Arabic-primary README lives here: [`README.md`](README.md).** This file
 is the English mirror for international readers and tooling.
