@@ -103,7 +103,8 @@ describe('revealOnce — the r427 never-hidden-forever seat', () => {
 
     // armed and observed, not yet revealed
     expect(el.classList.contains('life-in')).toBe(false);
-    expect(RecordingIO.instances[0].observed.has(el)).toBe(true);
+    const io = RecordingIO.instances[0];
+    expect(io?.observed.has(el)).toBe(true);
     expect(revealed).toBe(0);
 
     // the seat: no intersection, no scroll — the timer still reveals
@@ -121,7 +122,7 @@ describe('revealOnce — the r427 never-hidden-forever seat', () => {
       revealed += 1;
     });
 
-    RecordingIO.instances[0].intersect(el);
+    RecordingIO.instances[0]?.intersect(el);
     expect(revealed).toBe(1);
 
     // the fired seat must not reveal again
