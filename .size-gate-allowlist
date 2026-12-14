@@ -39,3 +39,14 @@ docs/redesign/r369/evidence/r369-tablet.png
 # them would break the skill's own consistency checks.
 .agents/skills/ui-ux-pro-max/data/google-fonts.csv
 .agents/skills/ui-ux-pro-max/data/phosphor-icons-upstream.json
+
+# r427 — the r415 quality belt's 1440 fullPage evidence frames (regenerated
+# by visual-captures.quality.ts on every belt run; kept in-tree per the
+# ADR-0004 evidence rule). Lossless re-encode bottoms out above the 500KB
+# line at this viewport; the belt re-photographs them, it never byte-compares.
+frontend/tests/quality/visual/evidence/error-403-1440-dark.png
+frontend/tests/quality/visual/evidence/error-403-1440-light.png
+frontend/tests/quality/visual/evidence/error-500-1440-dark.png
+frontend/tests/quality/visual/evidence/error-500-1440-light.png
+frontend/tests/quality/visual/evidence/maintenance-1440-dark.png
+frontend/tests/quality/visual/evidence/maintenance-1440-light.png
