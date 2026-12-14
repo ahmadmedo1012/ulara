@@ -311,3 +311,193 @@
     animation: none;
   }
 }
+
+/* ── r425 FS1 — tabbed room panel + notes + shortcut sheet ──────────
+   The aside becomes ONE instrument: a tab strip (المحتوى · النص
+   المكتوب · ملاحظاتي) over a single mounted panel. Tabs reuse the
+   shared `.tabs` geometry but re-tune alignment to the panel's
+   inline-start in RTL (the CalendarPage tabs centre their strip;
+   here the strip hugs the sheet's rule). All ink is token-only;
+   the amber signal fires ≤1 per screen (the active tab's rule IS
+   that one emission — it replaces any other per-screen amber).
+   Motion: 120ms ease-out fades on panel mount; reduced-motion twin
+   below kills it outright (the static layout is the fallback). ── */
+
+.lecture-tabs {
+  margin-block-end: var(--sp-3);
+}
+.lecture-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-lg);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out;
+}
+.lecture-tab:hover {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+.lecture-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.lecture-tab[aria-selected='true'] {
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border-color: var(--border-subtle);
+}
+.lecture-panel {
+  animation: lecturePanelIn var(--dur-normal) ease-out;
+}
+@keyframes lecturePanelIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lecture-panel { animation: none; }
+  .lecture-tab { transition: none; }
+}
+
+/* Notes at the playhead: the form reads as one inset field on the
+   sheet; saved notes are seek rows (time chip + text + delete). */
+.note-form {
+  margin-block-start: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.note-form-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.note-input {
+  width: 100%;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+  padding: var(--sp-2) var(--sp-3);
+  resize: vertical;
+}
+.note-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.note-form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.note-undo {
+  margin-block-start: var(--sp-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.note-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sp-1);
+  border-block-end: 1px solid var(--surface-divider);
+}
+.note-seek {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+.note-seek:hover { background: var(--surface-hover); }
+.note-text {
+  overflow-wrap: anywhere;
+}
+.note-del {
+  align-self: center;
+  margin-inline-end: var(--sp-2);
+  color: var(--text-secondary);
+}
+.note-del:hover { color: var(--danger-ink); }
+
+/* Live transcript cue: the cue under the playhead carries the
+   room's one calm emphasis (raised surface + inline-start rule),
+   never a second amber. */
+.tr-cue.on {
+  background: var(--surface-raised);
+  box-shadow: inset 3px 0 0 var(--border-strong);
+}
+[dir='rtl'] .tr-cue.on {
+  box-shadow: inset -3px 0 0 var(--border-strong);
+}
+
+/* Shortcut sheet («?»): the full keyboard map as a ruled list. */
+.lecture-keys-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.lecture-keys-sheet h2 {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+.lecture-keys-map {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lecture-keys-map li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-2) 0;
+  border-block-end: 1px solid var(--surface-divider);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.lecture-keys-map kbd {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 1px var(--sp-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-xs);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+.lecture-keys-note {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin: 0;
+}
+.lecture-keys-actions {
+  display: flex;
+  justify-content: flex-end;
+}

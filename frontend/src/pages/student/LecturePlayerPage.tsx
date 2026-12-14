@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  CheckCircle2, ChevronLeft, ChevronRight, ListVideo, Play, Sparkles, XCircle, AlertCircle,
+  Captions, CheckCircle2, ChevronLeft, ChevronRight, CircleHelp, ListVideo, NotebookPen, Play, Trash2, XCircle, AlertCircle,
 } from 'lucide-react';
 import { Badge } from '../../components/primitives';
 import { EmptyState, ErrorState, Skeleton } from '../../components/primitives/States';
@@ -20,6 +20,7 @@ import { Icon } from '../../components/Icon';
 import { Modal } from '../../components/overlays/Modal';
 import { VideoPlayerChrome } from '../../components/player/VideoPlayerChrome';
 import { formatCueClock, parseVttCues, type VttCue } from '../../lib/vtt';
+import { readLectureNotes, writeLectureNotes, type LectureNote } from '../../lib/lectureNotes';
 import { OfferingMaterialsCard } from '../../components/player/OfferingMaterialsCard';
 import { useLecture, useOfferingLectures, useReportWatch, useAnswerCheckpoint, type LectureCheckpoint } from '../../hooks/useResources';
 import { useEntityPageTitle } from '../../components/layout/AppShell';
@@ -180,6 +181,9 @@ export default function LecturePlayerPage() {
   const siblingsQ = useOfferingLectures(data?.offering.id);
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  /* r425 FS1: stable handle so the page-key effect (registered before
+   * the early returns) can seek without a hook-order violation. */
+  const seekToRef = useRef<(sec: number) => void>(() => {});
   /* r323 B2.2 — the transcript panel's cues: parsed ONCE per lecture
      from the same VTT bytes the <track> renders (lib/vtt), searched
      locally, and clicked through to the host's seekTo. */
@@ -190,6 +194,27 @@ export default function LecturePlayerPage() {
      never a silent unmount of the whole panel. */
   const [transcriptError, setTranscriptError] = useState(false);
   const [transcriptRetry, setTranscriptRetry] = useState(0);
+  /* r425 FS1 — «غرفة الدرس»: ONE tabbed side panel (المحتوى · النص
+   * المكتوب · ملاحظاتي) replaces the three stacked boards. The tab is
+   * local state (no URL) so a deep link never lands mid-panel; the
+   * notes tab binds to the playhead (see addNoteAtPlayhead below). */
+  type LecturePanelTab = 'outline' | 'transcript' | 'notes';
+  const [panelTab, setPanelTab] = useState<LecturePanelTab>('outline');
+  const [notes, setNotes] = useState<LectureNote[]>([]);
+  const [noteDraft, setNoteDraft] = useState('');
+  const [noteUndo, setNoteUndo] = useState<{ note: LectureNote; index: number } | null>(null);
+  const noteInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const [keysOpen, setKeysOpen] = useState(false);
+  /* Notes persist per lecture on this device only (no backend notes
+   * API exists — labelled honestly in the tab). Loaded on lecture
+   * change; the per-lecture reset effect below re-seeds them. */
+  useEffect(() => {
+    if (!lectureId) return;
+    setNotes(readLectureNotes(lectureId));
+    setNoteDraft('');
+    setNoteUndo(null);
+    setPanelTab('outline');
+  }, [lectureId]);
   // One-shot resume-seek guard: the saved position is applied on the
   // first loadedmetadata only — manual seeks and chapter clicks are
   // never affected (audit 11-f P1-6).
@@ -424,6 +449,80 @@ export default function LecturePlayerPage() {
     return () => { alive = false; };
   }, [data?.transcriptUrl, transcriptRetry]);
 
+  const saveNotes = (next: LectureNote[]) => {
+    setNotes(next);
+    if (lectureId) writeLectureNotes(lectureId, next);
+  };
+
+  const addNoteAtPlayhead = () => {
+    const text = noteDraft.trim();
+    if (!text) return;
+    const note: LectureNote = {
+      sec: Math.max(0, Math.floor(videoRef.current?.currentTime ?? currentSec)),
+      text,
+      savedAt: Date.now(),
+    };
+    const next = [...notes, note].sort((a, b) => a.sec - b.sec || a.savedAt - b.savedAt);
+    saveNotes(next);
+    setNoteDraft('');
+    setNoteUndo(null);
+  };
+
+  const focusNoteInput = () => {
+    setPanelTab('notes');
+    queueMicrotask(() => noteInputRef.current?.focus());
+  };
+
+  const deleteNote = (note: LectureNote) => {
+    const idx = notes.indexOf(note);
+    if (idx < 0) return;
+    saveNotes(notes.filter((_, i) => i !== idx));
+    setNoteUndo({ note, index: idx });
+  };
+
+  const undoDeleteNote = () => {
+    if (!noteUndo) return;
+    const next = [...notes];
+    next.splice(Math.min(noteUndo.index, next.length), 0, noteUndo.note);
+    saveNotes(next);
+    setNoteUndo(null);
+  };
+
+  /* r425 FS1 — page-level keys for the room: [ ] prev/next chapter,
+   * N new note at the playhead, ? shortcut help. Guarded like the
+   * chrome's own handler: never while typing in an input/textarea/
+   * select, never with modifiers, never while a checkpoint is open
+   * (the quiz owns the keyboard then). */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (activeCheckpoint) return;
+      if (e.code === 'BracketLeft' || e.code === 'BracketRight') {
+        e.preventDefault();
+        const chapters = data?.chapters ?? [];
+        if (!chapters.length) return;
+        const cur = videoRef.current?.currentTime ?? currentSec;
+        if (e.code === 'BracketRight') {
+          const next = chapters.find((c) => c.startSec > cur + 0.5);
+          if (next) seekToRef.current(next.startSec);
+        } else {
+          const prev = [...chapters].reverse().find((c) => c.startSec < cur - 0.5);
+          if (prev) seekToRef.current(prev.startSec);
+        }
+      } else if (e.code === 'KeyN') {
+        e.preventDefault();
+        focusNoteInput();
+      } else if (e.key === '?') {
+        e.preventDefault();
+        setKeysOpen((o) => !o);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [activeCheckpoint, data?.chapters, currentSec]);
+
   // No lecture id in the URL — the route normally guarantees one; this
   // branch keeps a malformed deep link honest instead of pending forever
   // (useLecture stays `enabled: false` → isPending never resolves).
@@ -464,6 +563,8 @@ export default function LecturePlayerPage() {
       void v.play();
     }
   };
+
+  seekToRef.current = seekTo;
 
   const submitAnswer = async (index: number) => {
     if (!activeCheckpoint || pickedIndex !== null) return;
@@ -767,7 +868,6 @@ export default function LecturePlayerPage() {
                 PageHeader grammar renders it in — on the band it
                 inherits the band's own ink (the family sheet's §3). */}
             <h1 className="lecture-meta-title">
-              <span className="page-index" aria-hidden="true" dir="ltr">[01]</span>
               {data.title}
             </h1>
             <div className="lecture-meta-sub r305s-band-secondary text-sm">
@@ -1022,8 +1122,39 @@ export default function LecturePlayerPage() {
             outline (h2 panel / h3 sections) — only the landmark role
             changes. */}
         <section className="lecture-aside" aria-label="محتويات المحاضرة" id="lecture-contents">
-          <div className="lecture-panel">
+          {/* r425 FS1 — the room's side panel: ONE tabbed instrument
+              (المحتوى · النص المكتوب · ملاحظاتي) instead of three
+              stacked boards. Tab order follows the learner's loop:
+              outline (where am I) → transcript (what was said) →
+              notes (what I keep). Only ONE panel mounts at a time,
+              so the sticky column tracks the video without a wall of
+              cards; the keyboard legend lives behind «?» (and the
+              inline strip under the panel on fine pointers). */}
+          <div className="tabs lecture-tabs" role="tablist" aria-label="أقسام غرفة الدرس" onKeyDown={(e) => {
+            const tabs = ['outline', 'transcript', 'notes'] as const;
+            const idx = tabs.indexOf(panelTab);
+            let target: (typeof tabs)[number] | undefined | null = null;
+            if (e.key === 'ArrowLeft') target = tabs[(idx + 1) % tabs.length];
+            else if (e.key === 'ArrowRight') target = tabs[(idx - 1 + tabs.length) % tabs.length];
+            else if (e.key === 'Home') target = tabs[0];
+            else if (e.key === 'End') target = tabs[tabs.length - 1];
+            if (target) { e.preventDefault(); setPanelTab(target); document.getElementById(`lecture-tab-${target}`)?.focus(); }
+          }}>
+            <button type="button" role="tab" id="lecture-tab-outline" aria-controls="lecture-panel-outline" aria-selected={panelTab === 'outline'} tabIndex={panelTab === 'outline' ? 0 : -1} className="lecture-tab" onClick={() => setPanelTab('outline')}>
+              <Icon icon={ListVideo} size={16} /> المحتوى
+            </button>
+            {data.transcriptUrl != null && (
+              <button type="button" role="tab" id="lecture-tab-transcript" aria-controls="lecture-panel-transcript" aria-selected={panelTab === 'transcript'} tabIndex={panelTab === 'transcript' ? 0 : -1} className="lecture-tab" onClick={() => setPanelTab('transcript')}>
+                <Icon icon={Captions} size={16} /> النص المكتوب
+              </button>
+            )}
+            <button type="button" role="tab" id="lecture-tab-notes" aria-controls="lecture-panel-notes" aria-selected={panelTab === 'notes'} tabIndex={panelTab === 'notes' ? 0 : -1} className="lecture-tab" onClick={() => setPanelTab('notes')}>
+              <Icon icon={NotebookPen} size={16} /> ملاحظاتي{notes.length > 0 ? ` (${notes.length})` : ''}
+            </button>
+          </div>
 
+          {panelTab === 'outline' && (
+          <div className="lecture-panel" role="tabpanel" id="lecture-panel-outline" aria-labelledby="lecture-tab-outline" tabIndex={0}>
             {data.checkpoints.length > 0 && (
               <section className="lecture-sec" aria-label="نقاط التفاعل">
                 <SheetSection
@@ -1031,20 +1162,11 @@ export default function LecturePlayerPage() {
                   pad="none"
                   aside={<BarCount n={checkpointsTotal} srLabel={countAr(checkpointsTotal, ['نقطة تفاعل واحدة', 'نقطتا تفاعل', 'نقاط تفاعل', 'نقطة تفاعل'])} />}
                 >
-                  {/* R321 B3: the honest answered-count copy the old
-                      section-title meta carried, verbatim — one quiet
-                      note in the framed body (the ml-sec-note register). */}
                   <div className="sg-pad-in">
                     <p className="lecture-sec-note">
                       أُجيب عن {formatInt(checkpointsAnswered)} من {formatInt(checkpointsTotal)}
                     </p>
                   </div>
-                  {/* r365 (4-a): the board rows re-seat on the shared
-                      .list-row grammar (the §B2 row anatomy — flex, wrap,
-                      44px floor, hairline separators) with the §B2 mono
-                      time chip (.r319s-chip); the state rules in
-                      student.css/ds-courses.css (.cp-row.done,
-                      .chapter-row.on/.watched) keep their hooks. */}
                   <div className="cp-list flex flex-col">
                   {data.checkpoints.map((c) => {
                     const answered = answeredCheckpointIds.has(c.id);
@@ -1124,24 +1246,18 @@ export default function LecturePlayerPage() {
                   })}
                 </div>
               ) : (
-                // R321 B3 — the honest no-chapters copy, the sheet’s
-                // hatched EmptyCell in the framed body’s inset.
                 <div className="sg-pad-in">
                   <EmptyCell label="لا فصول مقسَّمة" note="لم تُقسَّم هذه المحاضرة إلى فصول. شاهدها كاملة دون تنقّل." />
                 </div>
               )}
               </SheetSection>
             </section>
+          </div>
+          )}
 
-            {/* r323 B2.2 — the transcript panel: the SAME VTT bytes the
-                <track> renders, searched locally, click-to-seek through
-                the host's seekTo. r395 round-0b B3: when a transcript
-                URL EXISTS the panel is first-class in every state —
-                empty (0 cues) and degraded (fetch failed, with retry)
-                get honest seats instead of a silent unmount; only a
-                lecture with no transcript URL at all stays without it. */}
-            {data?.transcriptUrl != null && (
-              <section className="lecture-sec" aria-label="النص المكتوب">
+          {panelTab === 'transcript' && data.transcriptUrl != null && (
+          <div className="lecture-panel" role="tabpanel" id="lecture-panel-transcript" aria-labelledby="lecture-tab-transcript" tabIndex={0}>
+            <section className="lecture-sec" aria-label="النص المكتوب">
                 <SheetSection
                   title="النص المكتوب"
                   pad="none"
@@ -1194,19 +1310,23 @@ export default function LecturePlayerPage() {
                   {cues
                     .filter((c) => cueQuery.trim() === '' || c.text.includes(cueQuery.trim()))
                     .slice(0, 200)
-                    .map((c, idx) => (
+                    .map((c, idx) => {
+                      const isLive = currentSec >= c.start && currentSec < c.end;
+                      return (
                       <button
                         key={`${c.start}-${idx}`}
                         type="button"
-                        className="tr-cue"
+                        className={`tr-cue${isLive ? ' on' : ''}`}
                         role="listitem"
+                        aria-current={isLive ? 'true' : undefined}
                         onClick={() => seekTo(c.start)}
                         aria-label={`انتقل إلى ${formatCueClock(c.start)}: ${c.text.slice(0, 80)}`}
                       >
                         <span className="chapter-time" dir="ltr">{formatCueClock(c.start)}</span>
                         <span className="tr-cue-text">{c.text}</span>
                       </button>
-                    ))}
+                      );
+                    })}
                 </div>
                 {cueQuery.trim() !== '' &&
                   cues.filter((c) => c.text.includes(cueQuery.trim())).length === 0 && (
@@ -1218,35 +1338,116 @@ export default function LecturePlayerPage() {
                 )}
                 </SheetSection>
               </section>
-            )}
+          </div>
+          )}
 
-            {/* R304 — the keyboard contract of the chrome, surfaced where
-                the chapters live (Space/K play, arrows ±10s, F fullscreen,
-                M mute — the same keys VideoPlayerChrome handles). */}
-            {/* R321 B3: flush with the boards' paper edge (the family
-                sheet's §3). */}
-            <div className="lecture-keys flex flex-col gap-2 text-sm text-muted" aria-label="اختصارات لوحة المفاتيح">
-              {/* r413 W6 — the key list floated unlabeled under the
-                  boards (four key caps with no name). It now opens with
-                  the same microlabel its sibling blocks use. */}
-              <span className="ind-microlabel">اختصارات لوحة المفاتيح</span>
-              <span className="lecture-keys-row flex items-center gap-2">
-                <kbd className="kbd" dir="ltr">Space</kbd>
-                <span>تشغيل / إيقاف</span>
-              </span>
-              <span className="lecture-keys-row flex items-center gap-2">
-                <kbd className="kbd" dir="ltr">→ ←</kbd>
-                <span>تنقّل <bdi>10</bdi> ثوان</span>
-              </span>
-              <span className="lecture-keys-row flex items-center gap-2">
-                <kbd className="kbd" dir="ltr">F</kbd>
-                <span>ملء الشاشة</span>
-              </span>
-              <span className="lecture-keys-row flex items-center gap-2">
-                <kbd className="kbd" dir="ltr">M</kbd>
-                <span>كتم الصوت</span>
-              </span>
-            </div>
+          {panelTab === 'notes' && (
+          <div className="lecture-panel" role="tabpanel" id="lecture-panel-notes" aria-labelledby="lecture-tab-notes" tabIndex={0}>
+            <section className="lecture-sec" aria-label="ملاحظاتي">
+              <SheetSection
+                title="ملاحظاتي"
+                pad="none"
+                aside={notes.length > 0 ? <BarCount n={notes.length} srLabel={countAr(notes.length, ['ملاحظة واحدة', 'ملاحظتان', 'ملاحظات', 'ملاحظة'])} /> : undefined}
+              >
+                <div className="sg-pad-in">
+                  <p className="lecture-sec-note">
+                    تُحفظ على هذا الجهاز عند وقت المشاهدة — اضغط <bdi dir="ltr">N</bdi> لبدء ملاحظة جديدة.
+                  </p>
+                  <div className="note-form">
+                    <label className="note-form-label" htmlFor="lecture-note-input">
+                      ملاحظة عند <bdi dir="ltr">{formatMmSs(videoRef.current?.currentTime ?? currentSec)}</bdi>
+                    </label>
+                    <textarea
+                      id="lecture-note-input"
+                      ref={noteInputRef}
+                      className="note-input"
+                      value={noteDraft}
+                      onChange={(e) => setNoteDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); addNoteAtPlayhead(); }
+                      }}
+                      placeholder="اكتب ملاحظتك هنا…"
+                      rows={2}
+                    />
+                    <div className="note-form-row">
+                      <button type="button" className="btn primary sm" onClick={addNoteAtPlayhead} disabled={!noteDraft.trim()}>
+                        حفظ عند الوقت الحالي
+                      </button>
+                      <span className="text-xs text-subtle" dir="ltr">Ctrl+Enter</span>
+                    </div>
+                  </div>
+                  {noteUndo && (
+                    <div className="note-undo" role="status">
+                      <span>حُذفت ملاحظة.</span>
+                      <button type="button" className="btn ghost sm" onClick={undoDeleteNote}>تراجع</button>
+                    </div>
+                  )}
+                </div>
+                {notes.length === 0 ? (
+                  <div className="sg-pad-in">
+                    <EmptyCell label="لا ملاحظات بعد" note="اكتب أول ملاحظة عند لحظة المشاهدة الحالية وستظهر هنا مرتبة حسب الوقت." />
+                  </div>
+                ) : (
+                  <div className="note-list flex flex-col">
+                    {notes.map((n, i) => (
+                      <div key={`${n.savedAt}-${i}`} className="note-row">
+                        <button
+                          type="button"
+                          className="note-seek"
+                          onClick={() => seekTo(n.sec)}
+                          aria-label={`انتقل إلى ${formatMmSs(n.sec)}: ${n.text.slice(0, 80)}`}
+                        >
+                          <span className="chapter-time r319s-chip" dir="ltr">{formatMmSs(n.sec)}</span>
+                          <span className="note-text text-sm">{n.text}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn ghost sm note-del"
+                          onClick={() => deleteNote(n)}
+                          aria-label={`حذف الملاحظة عند ${formatMmSs(n.sec)}`}
+                        >
+                          <Icon icon={Trash2} size={16} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </SheetSection>
+            </section>
+          </div>
+          )}
+
+          {/* R304 — the keyboard contract, one calm strip under the
+              panel on fine pointers (the `?` sheet carries the full
+              map). Kept OUT of the tab panels so it never scrolls
+              away with the outline. */}
+          <div className="lecture-keys flex flex-col gap-2 text-sm text-muted" aria-label="اختصارات لوحة المفاتيح">
+            <span className="ind-microlabel">اختصارات لوحة المفاتيح — اضغط <bdi dir="ltr">?</bdi> أو الزر للخريطة الكاملة</span>
+            <span className="lecture-keys-row flex items-center gap-2">
+              <button type="button" className="btn ghost sm" onClick={() => setKeysOpen(true)}>
+                خريطة المفاتيح الكاملة
+              </button>
+            </span>
+            <span className="lecture-keys-row flex items-center gap-2">
+              <kbd className="kbd" dir="ltr">Space</kbd>
+              <span>تشغيل / إيقاف</span>
+            </span>
+            <span className="lecture-keys-row flex items-center gap-2">
+              <kbd className="kbd" dir="ltr">J</kbd><kbd className="kbd" dir="ltr">L</kbd>
+              <span>إرجاع / تقديم <bdi>10</bdi> ثوان</span>
+            </span>
+            <span className="lecture-keys-row flex items-center gap-2">
+              <kbd className="kbd" dir="ltr">[</kbd><kbd className="kbd" dir="ltr">]</kbd>
+              <span>الفصل السابق / التالي</span>
+            </span>
+            <span className="lecture-keys-row flex items-center gap-2">
+              <kbd className="kbd" dir="ltr">N</kbd>
+              <span>ملاحظة عند الوقت الحالي</span>
+            </span>
+            <span className="lecture-keys-row flex items-center gap-2">
+              <kbd className="kbd" dir="ltr">F</kbd>
+              <span>ملء الشاشة</span>
+            </span>
           </div>
 
           {/* r164d (course flow): the offering's materials, one scroll
@@ -1269,7 +1470,7 @@ export default function LecturePlayerPage() {
       >
         <div className="checkpoint-card">
           <div className="checkpoint-eyebrow">
-            <Icon icon={Sparkles} size={16} />
+            <Icon icon={CircleHelp} size={16} />
             نقطة تفاعل
           </div>
           <div className="checkpoint-question">{activeCheckpoint?.question}</div>
@@ -1338,6 +1539,41 @@ export default function LecturePlayerPage() {
                 متابعة المحاضرة
               </button>
             )}
+          </div>
+        </div>
+      </Modal>
+
+      {/* r425 FS1 — the full keyboard map behind «?»: every shortcut
+          the room and the chrome answer, in one honest sheet. The
+          player chrome must hold focus for Space/K/J/L/F/M/I (its
+          keys guard on the container being the event target); the
+          page-level keys ([ ] N ?) work from anywhere on the page
+          outside a text field. Esc closes. */}
+      <Modal open={keysOpen} onClose={() => setKeysOpen(false)} ariaLabel="اختصارات لوحة المفاتيح" labelledById="lecture-keys-title">
+        <div className="lecture-keys-sheet">
+          <h2 id="lecture-keys-title">اختصارات لوحة المفاتيح</h2>
+          <ul className="lecture-keys-map">
+            <li><span><kbd dir="ltr">Space</kbd> / <kbd dir="ltr">K</kbd></span><span>تشغيل / إيقاف مؤقت</span></li>
+            <li><span><kbd dir="ltr">J</kbd></span><span>إرجاع <bdi>10</bdi> ثوانٍ</span></li>
+            <li><span><kbd dir="ltr">L</kbd></span><span>تقديم <bdi>10</bdi> ثوانٍ</span></li>
+            <li><span><kbd dir="ltr">←</kbd><kbd dir="ltr">→</kbd></span><span>إرجاع / تقديم <bdi>10</bdi> ثوانٍ (اتجاه الواجهة)</span></li>
+            <li><span><kbd dir="ltr">[</kbd> / <kbd dir="ltr">]</kbd></span><span>الفصل السابق / التالي</span></li>
+            <li><span><kbd dir="ltr">N</kbd></span><span>ملاحظة جديدة عند الوقت الحالي</span></li>
+            <li><span><kbd dir="ltr">F</kbd></span><span>ملء الشاشة</span></li>
+            <li><span><kbd dir="ltr">M</kbd></span><span>كتم الصوت / إعادته</span></li>
+            <li><span><kbd dir="ltr">I</kbd></span><span>صورة داخل صورة</span></li>
+            <li><span><kbd dir="ltr">Home</kbd> / <kbd dir="ltr">End</kbd></span><span>بداية المحاضرة / نهايتها</span></li>
+            <li><span><kbd dir="ltr">?</kbd></span><span>فتح هذه الخريطة / إغلاقها</span></li>
+          </ul>
+          <p className="lecture-keys-note">
+            مفاتيح المشغّل (Space وJ وL وF وM وI) تعمل عندما يكون المشغّل
+            مركّزًا؛ مفاتيح الصفحة ([ و] وN و?) تعمل من أي مكان في الصفحة
+            خارج حقول الكتابة.
+          </p>
+          <div className="lecture-keys-actions">
+            <button type="button" className="btn primary sm" onClick={() => setKeysOpen(false)}>
+              إغلاق
+            </button>
           </div>
         </div>
       </Modal>
