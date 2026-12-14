@@ -101,7 +101,7 @@ describe('JobsPage — the honest applied state (18-G payload, 18-F2 consumption
   it('requests the full payload — the whole body is the query result', async () => {
     renderPage();
     await screen.findByText('محلل بيانات');
-    expect(mocks.get).toHaveBeenCalledWith('/jobs?limit=50');
+    expect(mocks.get).toHaveBeenCalledWith('/jobs?limit=50', { signal: expect.anything() });
   });
 
   it('applying lands the badge in-session (the optimistic path on top of server truth)', async () => {
