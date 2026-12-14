@@ -61,6 +61,12 @@ for (const theme of THEMES) {
 
     test('the semester ruler: «أسبوع 7/16» head, one tick per week, the 45% quiet meta', async ({ page }) => {
       await page.goto('/student/dashboard');
+      /* r421f + r425f-fs6 grew the masthead's now-line ABOVE the semester
+         band: on the belt's 1280×800 viewport the ruler's seat now sits
+         below the fold, where the LIFE contract keeps an armed group
+         hidden until seen. A real reader scrolls to it — the belt does
+         the same (the r402 doctrine the auth-login belt already rides). */
+      await page.locator('.r319s-ruler').scrollIntoViewIfNeeded();
       await expect(page.locator('.r319s-ruler')).toBeVisible({ timeout: 20000 });
 
       const ruler = page.locator('.r319s-ruler');
@@ -106,6 +112,9 @@ for (const theme of THEMES) {
     test('status chips: square mono Latin chips on the agenda rows', async ({ page }) => {
       await page.goto('/student/dashboard');
       await expect(page.locator('h1.pf-page-title')).toBeVisible({ timeout: 20000 });
+      // The TodayList's seat sits below the fold since r421f/r425f-fs6 —
+      // a real reader scrolls to it (the r402 reveal doctrine).
+      await page.locator('.pf-today-list').scrollIntoViewIfNeeded();
 
       const chips = page.locator('.r319s-chip');
       await expect(chips.first()).toBeVisible();
@@ -132,7 +141,10 @@ for (const theme of THEMES) {
        * into ScheduleStrip (indicators.tsx) — same 7-column Sunday-first
        * contract, same today ink-inversion (now on the head cell), the
        * timetable slots added under each day. The selectors follow the
-       * shipped component; the contract is unchanged. */
+       * shipped component; the contract is unchanged. r421f/r425f-fs6
+       * moved the strip's seat below the fold — the belt scrolls to it
+       * like a real reader (the r402 reveal doctrine). */
+      await page.locator('.ind-sched').scrollIntoViewIfNeeded();
       await expect(page.locator('.ind-sched')).toBeVisible({ timeout: 20000 });
 
       const strip = page.locator('.ind-sched');

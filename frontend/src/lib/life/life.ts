@@ -79,18 +79,52 @@ export function revealOnce(
     run(els);
     return () => undefined;
   }
+  const pending = new Set<Element>(els);
+  const see = (targets: Element[]) => {
+    targets.forEach((t) => {
+      pending.delete(t);
+      io.unobserve(t);
+    });
+    run(targets);
+  };
   const io = new IntersectionObserver(
     (entries) => {
       const vis = entries.filter((e) => e.isIntersecting).map((e) => e.target);
-      if (vis.length) {
-        vis.forEach((t) => io.unobserve(t));
-        run(vis);
-      }
+      if (vis.length) see(vis);
     },
     { rootMargin: opts.rootMargin ?? '0px 0px -8% 0px', threshold: opts.threshold ?? 0.1 },
   );
   els.forEach((e) => io.observe(e));
-  return () => io.disconnect();
+  /* Jump-scroll sweep (r427): an instant jump — End key, anchor, hash
+     deep-link, a belt's scrollIntoViewIfNeeded — can carry the viewport
+     PAST an armed group without it ever intersecting: the observer's
+     state never changes, its callback never fires, and the group stays
+     `.life-arm` (visibility:hidden) parked above the reader forever.
+     The sweep rides scroll (rAF-throttled) and reveals any armed group
+     the viewport has passed over — its top rides above the viewport's
+     top edge. Seen means seen, from either direction; never re-hidden. */
+  let raf = 0;
+  const sweep = () => {
+    raf = 0;
+    const passed: Element[] = [];
+    pending.forEach((t) => {
+      if (t.getBoundingClientRect().top <= 0) passed.push(t);
+    });
+    if (passed.length) see(passed);
+  };
+  const onScroll = () => {
+    if (!raf) raf = requestAnimationFrame(sweep);
+  };
+  /* The authenticated shell scrolls INSIDE .content (overflow-y: auto),
+     not the window — and scroll events don't bubble. A capture-phase
+     document listener receives every scroll in the tree (window scrolls
+     included), so the sweep rides both scroll origins. */
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  return () => {
+    io.disconnect();
+    document.removeEventListener('scroll', onScroll, { capture: true });
+    if (raf) cancelAnimationFrame(raf);
+  };
 }
 
 /** Count a number up/down with an ease-out spring-like curve. `format` is the ONE numeral formatter. */
