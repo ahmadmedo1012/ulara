@@ -45,6 +45,7 @@ import {
  * now (was AdminGovernancePages ↔ AdminPages cycle — deadcode baseline). */
 import { TablePaginationFooter, PAPER_UNIT } from './TablePaginationFooter';
 import { countAr, formatRelativeArShort } from '../../lib/format';
+import { normalizeArabicSearch } from '../../lib/search';
 import { formatNum, formatPctValue } from '../../utils/numbers';
 // R320 §B (c1-RENAME): the ADMIN dashboard's title/breadcrumb root is
 // «لوحة إدارة المؤسسة» — consumed from the ONE shared role-label source
@@ -793,13 +794,13 @@ export function AdminFacultiesPage() {
   const totalTeachers = data.reduce((s, f) => s + f.teacherCount, 0);
 
   const cities = Array.from(new Set(data.map((f) => f.city))).sort();
-  const needle = q.trim();
+  const needle = normalizeArabicSearch(q.trim());
   const visible = data.filter((f) => {
     if (city !== '' && f.city !== city) return false;
     if (needle === '') return true;
-    return f.name.includes(needle)
-      || (f.nameEn ?? '').toLowerCase().includes(needle.toLowerCase())
-      || f.departments.some((d) => d.name.includes(needle));
+    return normalizeArabicSearch(f.name).includes(needle)
+      || normalizeArabicSearch(f.nameEn ?? '').includes(needle)
+      || f.departments.some((d) => normalizeArabicSearch(d.name).includes(needle));
   });
   const hasFilters = needle !== '' || city !== '';
   const toggleDepts = (id: string) => {
