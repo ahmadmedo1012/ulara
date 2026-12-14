@@ -4,7 +4,8 @@
  * the suggested prompts. Quiet labels, no section numerals — the chat
  * page is one surface, not a numbered report.
  */
-import { AlertCircle, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AlertCircle, MessageSquareText, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { Card, AlertRow } from '../primitives';
 import { Skeleton } from '../primitives/States';
 import { EmptyCell } from '../student';
@@ -54,6 +55,15 @@ export function AiSidebar({
   onDelete,
   onSuggestion,
 }: AiSidebarProps) {
+  /* r425 FS2 — conversation search: the list filters by title as the
+   * student types (Arabic substring, case inherent). Local state —
+   * no fetch; the column already holds every conversation. */
+  const [query, setQuery] = useState('');
+  const visibleConversations = useMemo(() => {
+    const q = query.trim();
+    if (!q) return conversations;
+    return conversations.filter((c) => (c.title ?? 'محادثة').includes(q));
+  }, [conversations, query]);
   return (
     /* R359 final: a plain div, not <aside> — the column lives INSIDE the
      * route's <main>, and axe's landmark-complementary-is-top-level rule
@@ -68,6 +78,19 @@ export function AiSidebar({
           جديدة
         </button>
       </div>
+      {conversations.length > 0 && (
+        <div className="ai-conv-search">
+          <Icon icon={Search} size={16} aria-hidden />
+          <input
+            type="search"
+            className="ai-conv-search-input"
+            placeholder="ابحث في محادثاتك…"
+            aria-label="ابحث في محادثاتك"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+      )}
       <Card>
         {isPending ? (
           <div className="flex-col gap-2" aria-busy="true" aria-live="polite">
@@ -96,6 +119,8 @@ export function AiSidebar({
           /* The family's reserved-but-empty region (the §B2 hatched
            * cell) — r351 AI-3: the SHORT copy (one label, one note). */
           <EmptyCell label="لا محادثات بعد" note="ابدأ بسؤال وستظهر هنا." />
+        ) : visibleConversations.length === 0 ? (
+          <EmptyCell label="لا نتائج مطابقة" note="جرّب كلمة أخرى أو امسح البحث." />
         ) : (
           <div className="flex-col">
             {deleteError && (
@@ -103,7 +128,7 @@ export function AiSidebar({
                 <AlertRow color="red" icon={AlertCircle} title="تعذَّر حذف المحادثة" description={deleteError} />
               </div>
             )}
-            {conversations.map((c) => {
+            {visibleConversations.map((c) => {
               const current = c.id === conversationId;
               const title = c.title ?? 'محادثة';
               const confirming = confirmDeleteId === c.id;
@@ -179,7 +204,7 @@ export function AiSidebar({
                   className="list-row"
                   disabled={busy}
                 >
-                  <Icon icon={Sparkles} size={16} />
+                  <Icon icon={MessageSquareText} size={16} />
                   <span className="list-row-body text-sm ai-suggestion-text">{q}</span>
                 </button>
               ))}

@@ -496,3 +496,39 @@ a.ai-cite-chip:focus-visible {
 
 /* r369: the gap cards sit on the --r-* radius scale. */
 .ai-gap-card { border-radius: var(--r-md); }
+
+/* ── r425 FS2 — context line + conversation search ──────────────────
+   The assistant states what it can see (gaps it reads, questions
+   left today) in one calm line above the canvas; the sidebar gains
+   a title search over the conversations it already holds. Token ink
+   only; no new colour, no motion beyond the shared fast tier. */
+.ai-context-line {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.ai-conv-search {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-block-end: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+}
+.ai-conv-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+.ai-conv-search-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}

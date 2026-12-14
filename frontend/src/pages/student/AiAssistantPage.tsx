@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Sparkles, AlertCircle, ArrowLeft } from 'lucide-react';
+import { MessageSquareText, AlertCircle, ArrowLeft } from 'lucide-react';
 import { Icon } from '../../components/Icon';
 import { AlertRow, Badge } from '../../components/primitives';
 import { Skeleton } from '../../components/primitives/States';
@@ -464,7 +464,7 @@ export default function AiAssistantPage() {
         actions={
           /* The badge names the real model when one answers — an LLM
            * badge on template replies (or the reverse) is a lie. */
-          <Badge color="gold" icon={Sparkles}>{isRealLlm && aiConfig.data?.model ? aiConfig.data.model : 'AI'}</Badge>
+          <Badge color="gold" icon={MessageSquareText}>{isRealLlm && aiConfig.data?.model ? aiConfig.data.model : 'AI'}</Badge>
         }
       />
 
@@ -481,6 +481,16 @@ export default function AiAssistantPage() {
           {/* The one honest disclosure of the real-engine mode (one
            * quiet line — the old banded head duplicated the header). */}
           {isRealLlm && <p className="ai-privacy-line">{PRIVACY_DISCLOSURE}</p>}
+          {/* r425 FS2 — the context line: what the assistant can see,
+              in one honest line (the gaps it reads, for students).
+              The remaining-quota count already rides the composer
+              (AiComposer's counter) — stating it twice would spend
+              the screen's words for no new information. */}
+          {(isStudent && gaps.data && gaps.data.length > 0) && (
+            <p className="ai-context-line" role="status">
+              {`يرى المساعد ${countAr(Math.min(gaps.data.length, 3), ['فجوة إتقان واحدة', 'فجوتَي إتقان', 'فجوات إتقان', 'فجوة إتقان'])} من فجواتك`}
+            </p>
+          )}
           <div
             className="chat-area"
             ref={scroller}
@@ -520,7 +530,7 @@ export default function AiAssistantPage() {
                         className="r405-ai-welcome-card"
                         onClick={() => void send(q)}
                       >
-                        <Icon icon={Sparkles} size={16} aria-hidden />
+                        <Icon icon={MessageSquareText} size={16} aria-hidden />
                         <span>{q}</span>
                         <Icon icon={ArrowLeft} size={16} className="r405-ai-welcome-go" aria-hidden />
                       </button>
