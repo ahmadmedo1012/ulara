@@ -400,7 +400,9 @@ export function HelpPage() {
    * INSIDE the summary (valid: summary = one optional heading). */
   return (
     <PublicShell>
-      <div className="lg p369-t1">
+      {/* r424-a · A8: the r424-help seat — a tighter head so the
+          search + first answers own the first fold (public-editorial.css). */}
+      <div className="lg p369-t1 r424-help">
         <PageHead
           n="02"
           icon="info"

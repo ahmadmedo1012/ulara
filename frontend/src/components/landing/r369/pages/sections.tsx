@@ -10,6 +10,11 @@
 import type { ReactNode } from 'react';
 import { Glyph, type GlyphName } from '../../../icons';
 import { useReveal } from '..';
+/* r424-a · A8: string heads rise word-by-word like the section bars
+   below (LegalSheet precedent) — the head was the last static title
+   on the public sheets. ReactNode titles (pinned break + Em) keep
+   their authored shape untouched. */
+import { KineticHeading } from '../../../kinetic/KineticHeading';
 /* ── the emphasised word: colour + the hand-drawn underline ── */
 export function Em({ children }: { children: ReactNode }) {
   return (
@@ -45,7 +50,7 @@ export function PageHead({
     <header className="p369-head" ref={ref}>
       <span className="w369-band-num" aria-hidden="true">{n}</span>
       <p className="w369-band-kicker"><Glyph name={icon} size={16} />{kicker}</p>
-      <h1 className="w369-h2 p369-h1">{title}</h1>
+      <h1 className="w369-h2 p369-h1">{typeof title === 'string' ? <KineticHeading text={title} /> : title}</h1>
       {lead ? <p className="w369-lead">{lead}</p> : null}
       {actions ? <div className="p369-head-actions">{actions}</div> : null}
     </header>

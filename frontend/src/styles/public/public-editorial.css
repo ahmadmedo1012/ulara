@@ -365,9 +365,14 @@
 .w369 .r405-help-search-icon {
   position: absolute;
   inset-inline-start: var(--sp-4);
+  /* r424-a · A8: the input is a flex item with z-index 1 — it painted
+     OVER this icon (measured: elementFromPoint at the icon's centre
+     was the INPUT, the glyph invisible in every screenshot). */
+  z-index: 2;
   color: var(--text-muted);
   display: inline-flex;
   pointer-events: none;
+  transition: color var(--t-fast, 160ms) var(--ease-out, ease-out);
 }
 .w369 .r405-help-search input {
   inline-size: 100%;
@@ -385,6 +390,57 @@
   outline: none;
   border-color: var(--gold-ink);
   box-shadow: var(--w-ring, 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent));
+}
+
+/* ═══ r424-a · A8 — help/contact top polish (real gaps only) ═══
+   1 · the search focus ring STACKED (royal double ring around the
+       pill, measured live) — the wrap now owns ONE amber ring via
+       :focus-within and the input surrenders its own shadow.
+   2 · the help head burned ~554px before the search — tightened
+       (scoped .r424-help) so search + first answers own the fold;
+       the JSX title (pinned break + Em) rises as one on load.
+   3 · chips + the contact channel CTA wore the same double royal
+       ring — single amber ring, matching the auth sheets. */
+.w369 .r405-help-search {
+  border-radius: var(--r-full, 999px);
+  transition: box-shadow var(--t-fast, 160ms) var(--ease-out, ease-out);
+}
+.w369 .r405-help-search:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 32%, transparent);
+}
+.w369 .r405-help-search:focus-within .r405-help-search-icon {
+  color: var(--gold-ink);
+}
+.w369 .r405-help-search input:focus,
+.w369 .r405-help-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.w369 .r424-help .p369-head {
+  padding-block-start: clamp(32px, 4vw, 44px);
+}
+.w369 .r424-help .r405-help-controls {
+  margin-block-start: var(--sp-3);
+}
+.w369 .r424-help .p369-h1 {
+  animation: r424-help-head-in 480ms var(--ease-out, ease-out) both;
+}
+@keyframes r424-help-head-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.w369 .r405-help-chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 32%, transparent);
+}
+.w369 .r405-channel-cta.w369-btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 32%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .w369 .r424-help .p369-h1 { animation: none; }
+  .w369 .r405-help-search,
+  .w369 .r405-help-search-icon { transition: none; }
 }
 
 /* the chips: 44px touch floor + 1px margin — min-block-size:44 snaps to
