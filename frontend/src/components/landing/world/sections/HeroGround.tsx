@@ -11,6 +11,7 @@
  */
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { reducedMotion } from '../../../../lib/life/life';
+import { canAnimateShader } from '../../../../lib/gpu';
 
 const MeshGradient = lazy(() =>
   import('@paper-design/shaders-react').then((m) => ({ default: m.MeshGradient })),
@@ -24,9 +25,16 @@ export default function HeroGround() {
   const [visible, setVisible] = useState(false);
   const [dark, setDark] = useState(false);
   const [rm, setRm] = useState(true);
+  const [glOk, setGlOk] = useState(false);
 
   useEffect(() => {
     setRm(reducedMotion());
+    /* r427 D2 — the shader only promises frames where a REAL GPU
+     * answers: under SwiftShader/llvmpipe the animated MeshGradient
+     * rasterised on the CPU at ~250ms/frame (Lighthouse TBT 8–35 s on
+     * the no-GPU runner) and the poster below is the honest render.
+     * 'unknown' (renderer string hidden) also keeps the poster. */
+    setGlOk(canAnimateShader());
     const root = document.documentElement;
     const read = () => setDark(root.dataset.theme === 'dark');
     read();
@@ -46,7 +54,7 @@ export default function HeroGround() {
     return () => { mo.disconnect(); io?.disconnect(); };
   }, []);
 
-  const mountShader = visible && !rm;
+  const mountShader = visible && !rm && glOk;
 
   return (
     <div className="r4-ground" ref={ref} aria-hidden="true">
