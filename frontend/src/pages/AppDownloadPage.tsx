@@ -248,7 +248,7 @@ export function AppDownloadPage() {
                 <a className="btn primary sm" href={ANDROID_APK_URL} dir="ltr">
                   تنزيل APK
                 </a>
-                <a className="btn ghost sm" href={BUILDS_PAGE_URL} target="_blank" rel="noreferrer" dir="ltr">
+                <a className="btn ghost sm" href={BUILDS_PAGE_URL} target="_blank" rel="noreferrer noopener" dir="ltr">
                   صفحة الإصدارات (المرجع الدائم)
                 </a>
               </p>
@@ -354,7 +354,7 @@ export function AppDownloadPage() {
                 <a className="btn primary sm" href={IOS_IPA_URL} dir="ltr">
                   تنزيل IPA
                 </a>
-                <a className="btn ghost sm" href="https://github.com/ahmadmedo1012/ulara/releases/tag/sidestore-latest" target="_blank" rel="noreferrer" dir="ltr">
+                <a className="btn ghost sm" href="https://github.com/ahmadmedo1012/ulara/releases/tag/sidestore-latest" target="_blank" rel="noreferrer noopener" dir="ltr">
                   صفحة الإصدارات (المرجع الدائم)
                 </a>
               </p>
