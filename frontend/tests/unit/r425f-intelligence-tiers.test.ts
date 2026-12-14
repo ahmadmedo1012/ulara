@@ -31,4 +31,18 @@ describe('r425 FS4 — visibleRisks tier filter', () => {
     expect(visibleRisks(rows, 'CRITICAL', 'ليلى')).toHaveLength(0);
     expect(visibleRisks(rows, 'all', '  ')).toHaveLength(4);
   });
+
+  /* r427 D3 — the query rides the canonical Arabic fold (lib/search):
+   * hamza/alif variants, ى→ي, ة→ه, tashkeel, the «ال» tolerance. */
+  it('the query folds Arabic variants before matching (r427 D3)', () => {
+    const hamza = [{ studentId: '9', riskLevel: 'WATCH' as const, name: 'أمنة الفيتوري' }];
+    expect(visibleRisks(hamza, 'all', 'امنه')).toHaveLength(1); // ا vs أ
+    expect(visibleRisks(hamza, 'all', 'الفيتورى')).toHaveLength(1); // ى vs ي
+    const marbuta = [{ studentId: '8', riskLevel: 'AT_RISK' as const, name: 'خديجة المصرية' }];
+    expect(visibleRisks(marbuta, 'all', 'المصريه')).toHaveLength(1); // ة vs ه
+    const tashkeel = [{ studentId: '7', riskLevel: 'CRITICAL' as const, name: 'مُحَمَّود الشريف' }];
+    expect(visibleRisks(tashkeel, 'all', 'محمود')).toHaveLength(1); // diacritics stripped
+    const article = [{ studentId: '6', riskLevel: 'WATCH' as const, name: 'الشريف' }];
+    expect(visibleRisks(article, 'all', 'شريف')).toHaveLength(1); // «ال» tolerance
+  });
 });

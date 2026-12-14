@@ -43,6 +43,7 @@ import '../../styles/teacher/ds-core.css'; // R305 DS: §0 primitives + §E tax-
  * intelligence surfaces' section heads read on the numeral axis too. */
 import '../../styles/landing/inner.css';
 import { formatPctValue } from '../../utils/numbers';
+import { matchesNormalizedQuery } from '../../lib/search';
 
 /* The shared risk vocabulary (the dashboard mirrors these exact
  * strings — never reword). The chip tones are the reference §0 status
@@ -292,8 +293,12 @@ export function visibleRisks<T extends { riskLevel: RiskLevel; name: string }>(
   query = '',
 ): T[] {
   const q = query.trim();
+  /* r427 D3 — the name match rides the canonical Arabic search fold
+   * (lib/search.ts, the /search/global mirror): alif-hamza variants,
+   * ى→ي, ة→ه, tashkeel and the «ال» tolerance all answer — a raw
+   * includes() made «أمنة» unfindable as «امنه». */
   return rows.filter(
-    (r) => (tier === 'all' || r.riskLevel === tier) && (q === '' || r.name.includes(q)),
+    (r) => (tier === 'all' || r.riskLevel === tier) && (q === '' || matchesNormalizedQuery(r.name, q)),
   );
 }
 
