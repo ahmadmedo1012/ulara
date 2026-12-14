@@ -32,6 +32,7 @@ import { listUserSessions, revokeSessionForOwner } from '../../modules/auth/sess
 import { requestPasswordReset, resetPassword, TOKEN_TTL_MS } from '../../modules/auth/password-reset.service.js';
 import { isTestAccountEmail } from '../../modules/auth/test-accounts.data.js';
 import { mailConfig, renderResetEmail, sendMail } from '../../lib/mail.js';
+import { resolveTrustedAppOrigin } from '../../lib/sanctioned-url.js';
 import { parseDurationMs, verifyRefreshToken } from '../../lib/jwt.js';
 import { AppError } from '../../lib/errors.js';
 import { logger } from '../../logger.js';
@@ -289,17 +290,19 @@ router.post(
        * local dev (NODE_ENV=development/test) keeps the honest
        * dev-inbox link the demo workflow relies on. */
       if (token && isTestAccountEmail(email) && env.NODE_ENV !== 'production') {
-        // Test-mode link — @test.ly demo accounts only (reasoning in the
-        // route docblock above). Origin comes from the requesting web
-        // app itself (the browser always sends Origin on cross-origin
-        // POSTs — dev Vite → API), validated to http(s) shape so a
-        // garbage header can never reach the URL; the default is the
-        // Vite dev port for direct curl-style callers.
-        const rawOrigin =
-          typeof req.headers.origin === 'string' && /^https?:\/\/[^/]+/.test(req.headers.origin)
-            ? req.headers.origin
-            : 'http://localhost:5173';
-        const origin = rawOrigin.replace(/\/+$/, '');
+        // Test-mode link — @test.ly demo accounts only (non-production).
+        // Parse strictly as an http(s) origin without credentials/paths/queries.
+        let origin = 'http://localhost:5173';
+        if (typeof req.headers.origin === 'string') {
+          try {
+            const parsed = new URL(req.headers.origin.trim());
+            if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && !parsed.username && !parsed.password) {
+              origin = parsed.origin;
+            }
+          } catch {
+            // Fall back to default dev origin on malformed headers.
+          }
+        }
         data.devInbox = {
           mode: 'test',
           url: `${origin}/auth/reset-password?token=${encodeURIComponent(token)}`,
@@ -308,15 +311,15 @@ router.post(
       /* r323 B3.2 — the REAL delivery path: when a mail provider is
        * configured (MAIL_PROVIDER=resend|brevo + MAIL_API_KEY), the
        * token emails to ANY registered address through the brand RTL
-       * template. none-mode (the default) stays exactly as documented
-       * above — a provider refusal lands in the server log and the
-       * response stays the SAME generic 200 (never a leaky error). */
+       * template. Origin is pinned strictly to the server allowlist so
+       * an attacker cannot poison the outbound reset URL via Origin. */
       if (token !== null && mailConfig.provider !== 'none') {
-        const rawOrigin =
-          typeof req.headers.origin === 'string' && /^https?:\/\/[^/]+/.test(req.headers.origin)
-            ? req.headers.origin
-            : (env.APP_ORIGIN ?? 'http://localhost:5173');
-        const resetUrl = `${rawOrigin.replace(/\/+$/, '')}/auth/reset-password?token=${encodeURIComponent(token)}`;
+        const trustedOrigin = resolveTrustedAppOrigin(req.headers.origin, {
+          allowedOrigins: env.corsOrigins,
+          appOrigin: env.APP_ORIGIN,
+          isProduction: env.NODE_ENV === 'production',
+        });
+        const resetUrl = `${trustedOrigin}/auth/reset-password?token=${encodeURIComponent(token)}`;
         const mail = renderResetEmail(resetUrl, MAIL_TTL_MINUTES);
         const sent = await sendMail(mailConfig, { to: email, ...mail });
         // r370 (privacy): pseudonymous reference, never the raw address.
