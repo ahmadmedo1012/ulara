@@ -13,6 +13,6 @@ Head: fast-churning main. Worktrees: lead `ulara/` :4174, A `ulara-a` :4173, B `
 
 ## Next
 1. LEAD: lowest-surface loop on agent notifications; STATE hourly.
-2. A round5 (cures first). B round2 running. F r425f. H: KPI/format test cluster (F7) + pixel baseline artifact.
+2. A round5 (cures first). B round2 running. F r425f. H: pixel baseline artifact. F-cluster DIAGNOSED by lead: CountIn seed-at-0 (F7) stales KPI pins — tests must drive rAF/RM stub (component correct); boarded to F.
 
 Owner-only: Apple/Google accounts, FCM/APNs, real-phone feel, logo star. Kufi counters = font trait. Old stash@{0} preserved.
