@@ -255,7 +255,7 @@
   background: var(--surface-2);
   color: var(--text-secondary);
   text-decoration: none;
-  transition: border-color var(--dur-fast) ease-out;
+  transition: border-color var(--dur-fast) var(--ease-out);
 }
 .cal-next-strip:hover { border-color: var(--text-secondary); }
 .cal-next-strip:focus-visible {

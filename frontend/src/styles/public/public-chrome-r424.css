@@ -48,7 +48,7 @@
 }
 @supports (animation-timeline: scroll()) {
   .w369 .w369-nav {
-    animation: p369-nav-lift linear both;
+    animation: p369-nav-lift var(--ease-linear) both;
     animation-timeline: scroll(root block);
     animation-range: 0px 96px;
   }

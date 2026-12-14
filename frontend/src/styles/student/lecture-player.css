@@ -339,7 +339,7 @@
   font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: color var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 .lecture-tab:hover {
   color: var(--text-primary);
@@ -355,7 +355,7 @@
   border-color: var(--border-subtle);
 }
 .lecture-panel {
-  animation: lecturePanelIn var(--dur-normal) ease-out;
+  animation: lecturePanelIn var(--dur-normal) var(--ease-out);
 }
 @keyframes lecturePanelIn {
   from { opacity: 0; transform: translateY(2px); }
