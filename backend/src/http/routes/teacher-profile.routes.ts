@@ -7,7 +7,7 @@ import { requireRole } from '../middleware/requireRole.js';
 import { requireInstitution } from '../middleware/institution.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
-import { isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
+import { isSanctionedExternalWebsiteUrl, isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
 
 const router = Router();
 router.use(authMiddleware);
@@ -127,7 +127,12 @@ export const updateProfileSchema = z.object({
   bio: z.string().trim().max(2000).nullable().optional(),
   officeLocation: z.string().trim().max(200).nullable().optional(),
   officeHours: z.string().trim().max(200).nullable().optional(),
-  websiteUrl: z.string().trim().max(300).nullable().optional(),
+  websiteUrl: z.string().trim().max(300)
+    .refine((s) => isSanctionedExternalWebsiteUrl(s), {
+      message: 'websiteUrl must start with https:// or http://',
+    })
+    .nullable()
+    .optional(),
   publications: z.array(z.object({
     title: z.string().trim().min(2).max(300),
     venue: z.string().trim().max(200).optional(),
