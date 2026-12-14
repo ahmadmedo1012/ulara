@@ -247,6 +247,9 @@
   gap: var(--sp-3);
   margin-block-end: var(--sp-3);
   padding: var(--sp-2-5) var(--sp-3-5);
+  /* r427 sweep cure (P1 SMALL_TAP_TARGETS @320–390): the strip is a
+     navigable link — it carries the 44px touch floor at every band. */
+  min-block-size: 44px;
   border: 1px solid var(--surface-border);
   border-radius: var(--r-md);
   background: var(--surface-2);
@@ -291,6 +294,9 @@
 .cal-legend-btn {
   cursor: pointer;
   font: inherit;
+  /* r427 sweep cure (P1 SMALL_TAP_TARGETS @320–390): legend filters
+     are real buttons — the 44px touch floor at every band. */
+  min-block-size: 44px;
 }
 .cal-legend-btn.on {
   border-color: var(--text-strong);
