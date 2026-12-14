@@ -168,8 +168,25 @@ describe('formatDateTimeAr (folded from CollegePages, twin of OwnerSystemPage’
   it('renders ar-LY medium date + short time with the exact option set', () => {
     const iso = '2026-03-12T19:30:00Z';
     expect(formatDateTimeAr(iso)).toBe(
-      new Date(iso).toLocaleString('ar-LY-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman' }),
+      new Date(iso).toLocaleString('ar-LY-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Tripoli' }),
     );
+  });
+});
+
+describe('the audience calendar (r431-F4 — Africa/Tripoli, not Asia/Amman)', () => {
+  /* The web formatters pinned Asia/Amman (UTC+3) while the backend, the
+     mobile app and lib/calendar.ts all pin Africa/Tripoli (UTC+2). Every
+     timestamp rendered one hour late, and the civil DAY moved for instants
+     between 21:00 and 21:59 UTC: a 21:30Z event was «غداً» in the web UI. */
+
+  it('renders the Libyan day for an instant Amman would push to tomorrow', () => {
+    // 21:30 UTC → 23:30 Tripoli (same day), 00:30 Amman (next day).
+    expect(formatDateAr('2026-03-12T21:30:00Z')).toBe('12 مارس');
+  });
+
+  it('renders the Libyan wall clock, one hour behind Amman', () => {
+    // 21:30 UTC → 23:30 Tripoli, 00:30 Amman.
+    expect(formatDateTimeAr('2026-03-12T21:30:00Z')).toContain('11:30 م');
   });
 });
 

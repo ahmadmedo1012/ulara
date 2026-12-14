@@ -1,4 +1,4 @@
-import { formatDate, formatTime, formatNum } from '../utils/numbers';
+import { formatDate, formatTime, formatNum, AUDIENCE_TZ } from '../utils/numbers';
 
 /**
  * Shared Arabic formatting helpers (wave 9-a; extended in 13-15 per
@@ -119,7 +119,7 @@ export function timeAgoAr(iso: string): string {
   if (h < 24) return `منذ ${arUnit(h, 'ساعة', 'ساعتين', 'ساعات')}`;
   const d = Math.round(h / 24);
   if (d < 7) return `منذ ${arUnit(d, 'يوم', 'يومين', 'أيام')}`;
-  return new Date(iso).toLocaleDateString('ar-LY-u-nu-latn', { day: 'numeric', month: 'short', timeZone: 'Asia/Amman' });  // r410: pin the Latin digits law; F1: pin Asia/Amman
+  return new Date(iso).toLocaleDateString('ar-LY-u-nu-latn', { day: 'numeric', month: 'short', timeZone: AUDIENCE_TZ });  // r410: pin the Latin digits law; r431-F4: one audience zone (Africa/Tripoli)
 }
 
 /**
@@ -128,7 +128,7 @@ export function timeAgoAr(iso: string): string {
  */
 export function formatDateAr(iso?: string | null): string {
   if (!iso) return '—';
-  return formatDate(new Date(iso), { day: 'numeric', month: 'short', timeZone: 'Asia/Amman' });
+  return formatDate(new Date(iso), { day: 'numeric', month: 'short', timeZone: AUDIENCE_TZ });
 }
 
 /* r424-F7 — the day-group label for inbox-style lists (the
@@ -155,7 +155,7 @@ export function dayGroupLabelAr(iso: string, nowIso?: string): string {
  */
 export function formatDateWithYearAr(iso?: string | null): string {
   if (!iso) return '—';
-  return formatDate(new Date(iso), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Amman' });
+  return formatDate(new Date(iso), { day: 'numeric', month: 'short', year: 'numeric', timeZone: AUDIENCE_TZ });
 }
 
 /**
@@ -167,7 +167,7 @@ export function formatDateTimeAr(iso: string): string {
   const d = new Date(iso);
   // r197: composed from the ONE formatter path (utils/numbers) — the
   // combined Intl call rendered the same medium date + short time.
-  return `${formatDate(d, { dateStyle: 'medium', timeZone: 'Asia/Amman' })}، ${formatTime(d, { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman' })}`;
+  return `${formatDate(d, { dateStyle: 'medium', timeZone: AUDIENCE_TZ })}، ${formatTime(d, { hour: 'numeric', minute: '2-digit', timeZone: AUDIENCE_TZ })}`;
 }
 
 /**
