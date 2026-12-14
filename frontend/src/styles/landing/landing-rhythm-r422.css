@@ -9,7 +9,9 @@
    page (≥40vw at the biggest rung, aria-hidden decorative voice, the
    role text stays the reading copy) ─────────────────────────────── */
 .w2-inkstage .ink-idx {
-  font-family: var(--font-mono, monospace);
+  /* r424: the mono face's slashed zero read as Ø at poster size;
+     the display face's plain lining zero keeps the numeral honest */
+  font-family: var(--w2-display, var(--font-display, sans-serif));
   font-size: clamp(72px, 11vw, 168px);
   font-weight: 500;
   line-height: 0.9;
