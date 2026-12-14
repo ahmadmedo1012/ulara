@@ -463,7 +463,12 @@ async function request(config: ApiRequestConfig): Promise<ApiResponse<unknown>> 
     if (existing) return existing;
     const p = executeRequest(config);
     inFlightMutations.set(dedupeKey, p);
-    p.finally(() => inFlightMutations.delete(dedupeKey));
+    /* `.then(cleanup, cleanup)` not `.finally(...)`: finally's derived
+       promise REJECTS with p and nobody observes it (unhandled
+       rejection — vitest Errors + real console noise on every failed
+       deduped mutation). The two-arg then always resolves. */
+    const cleanup = () => { inFlightMutations.delete(dedupeKey); };
+    void p.then(cleanup, cleanup);
     return p;
   }
   return executeRequest(config);
