@@ -75,19 +75,25 @@ test.describe('/app — the distribution sheet (Pixel 7 · Android Chrome)', () 
     await page.goto('/app');
 
     /* the row locators key on the LABEL cell exactly — the value text
-     * also says «الإصدار» inside «المرفق بالإصدار» on the sha row. */
-    const versionRow = page.locator('.p369-rail-row').filter({
+     * also says «الإصدار» inside «المرفق بالإصدار» on the sha row.
+     * r427: the locators scope to the ANDROID facts rail — since r424-a
+     * (78628f71) the page renders a SECOND rail (honest iOS SideStore
+     * facts) whose rows carry the same «الإصدار»/«حجم الملف» labels,
+     * and an unscoped locator resolves to 2 elements (strict violation). */
+    const androidRail = page.locator('dl[aria-label="حقائق ملف التنزيل"]');
+    const versionRow = androidRail.locator('.p369-rail-row').filter({
       has: page.locator('.p369-rail-label', { hasText: /^الإصدار$/ }),
     });
-    const sizeRow = page.locator('.p369-rail-row').filter({
+    const sizeRow = androidRail.locator('.p369-rail-row').filter({
       has: page.locator('.p369-rail-label', { hasText: /^حجم الملف$/ }),
     });
     /* the size — a megabyte value AND the exact byte count (Latin digits) */
     await expect(sizeRow).toContainText(/ميغابايت/);
     await expect(sizeRow).toContainText(/\(1\d{2},\d{3},\d{3} bytes\)/);
 
-    /* the fingerprint — all 64 hex characters, LTR, breakable, complete */
-    const sha = await page.locator('.p369-rail-sha').textContent();
+    /* the fingerprint — all 64 hex characters, LTR, breakable, complete
+       (scoped to the android rail — the iOS rail carries its own sha) */
+    const sha = await androidRail.locator('.p369-rail-sha').textContent();
     expect(sha?.trim()).toMatch(/^[0-9a-f]{64}$/);
 
     /* the version seat — the fixture mirrors today's /status (no
@@ -110,9 +116,14 @@ test.describe('/app — the distribution sheet (Pixel 7 · Android Chrome)', () 
     };
     await installMockApi(context, { sessionUser: null, overrides: [statusRoute] });
     await page.goto('/app');
-    const row = page.locator('.p369-rail-row').filter({
-      has: page.locator('.p369-rail-label', { hasText: /^الإصدار$/ }),
-    });
+    /* r427: scoped to the ANDROID rail (the iOS facts rail shares the
+     * row grammar since r424-a — an unscoped locator matches twice). */
+    const row = page
+      .locator('dl[aria-label="حقائق ملف التنزيل"]')
+      .locator('.p369-rail-row')
+      .filter({
+        has: page.locator('.p369-rail-label', { hasText: /^الإصدار$/ }),
+      });
     await expect(row).toContainText('v9.9.9');
     /* the live value carries no «من آخر بناء» hedge — it IS the server's word */
     await expect(row).not.toContainText('من آخر بناء');
