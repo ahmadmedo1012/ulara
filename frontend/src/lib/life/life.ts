@@ -7,6 +7,10 @@
  */
 export type SpringName = 'gentle' | 'snappy' | 'lively';
 
+/* r427 — the never-hidden-forever seat's max wait (the landing lane-2
+   engine's rung, REVEAL_MAX_WAIT_MS there; one law on both engines). */
+const REVEAL_MAX_WAIT_MS = 3000;
+
 export const reducedMotion = (): boolean =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -80,10 +84,19 @@ export function revealOnce(
     return () => undefined;
   }
   const pending = new Set<Element>(els);
+  /* r427 — the never-hidden-forever seat's timers, keyed by element and
+     cleared in `see` and in the disposer (timers ride the disposer, the
+     landing engine's law). */
+  const timers = new Map<Element, ReturnType<typeof setTimeout>>();
   const see = (targets: Element[]) => {
     targets.forEach((t) => {
       pending.delete(t);
       io.unobserve(t);
+      const timer = timers.get(t);
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timers.delete(t);
+      }
     });
     run(targets);
   };
@@ -94,7 +107,25 @@ export function revealOnce(
     },
     { rootMargin: opts.rootMargin ?? '0px 0px -8% 0px', threshold: opts.threshold ?? 0.1 },
   );
-  els.forEach((e) => io.observe(e));
+  els.forEach((e) => {
+    io.observe(e);
+    /* r427 — the never-hidden-forever seat (the landing lane-2 engine's
+       twin, the doctrine b2a4b94d installed for the world reveal): an
+       armed group the observer never REPORTS and no scroll ever sweeps
+       — parked below the fold while the reader stays in the masthead,
+       a synthetic full-page capture racing the callback, a raced
+       observer — still reveals after MAX_WAIT. Content exists in the
+       a11y tree no matter how it is reached (visibility:hidden removes
+       the subtree from the tree; a screen reader that never scrolls
+       would otherwise read nothing below the fold). A real reader
+       always intersects long before the timer lands, so the
+       choreography never changes; the timer only replaces
+       never-revealed with revealed. */
+    timers.set(e, setTimeout(() => {
+      timers.delete(e);
+      if (pending.has(e)) see([e]);
+    }, REVEAL_MAX_WAIT_MS));
+  });
   /* Jump-scroll sweep (r427): an instant jump — End key, anchor, hash
      deep-link, a belt's scrollIntoViewIfNeeded — can carry the viewport
      PAST an armed group without it ever intersecting: the observer's
@@ -124,6 +155,8 @@ export function revealOnce(
     io.disconnect();
     document.removeEventListener('scroll', onScroll, { capture: true });
     if (raf) cancelAnimationFrame(raf);
+    for (const timer of timers.values()) clearTimeout(timer);
+    timers.clear();
   };
 }
 
