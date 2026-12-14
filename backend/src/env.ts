@@ -16,13 +16,14 @@ import { z } from 'zod';
 // optional in tests; a real boot with STORAGE_DRIVER=s3 fails closed).
 const isTest = process.env.NODE_ENV === 'test';
 
-const schema = z
+export function buildEnvSchema(testMode = isTest) {
+  return z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
     PORT: z.coerce.number().default(4000),
     // r395 — a Prisma operation slower than this many ms is logged as a
     // warning (model, action, duration only: never args or SQL). 0 turns it off.
-    SLOW_QUERY_MS: z.coerce.number().int().min(0).default(isTest ? 0 : 500),
+    SLOW_QUERY_MS: z.coerce.number().int().min(0).default(testMode ? 0 : 500),
     DATABASE_URL: z.string().url(),
     JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be ≥32 chars'),
     JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be ≥32 chars'),
@@ -183,23 +184,25 @@ const schema = z
     // message naming exactly which vars are missing. Test mode keeps the
     // placeholder-secret pattern and skips the check (vars stay optional
     // there — unit tests exercise buildDriver directly instead).
-    if (cfg.STORAGE_DRIVER !== 's3' || isTest) return;
-    const missing: string[] = [];
-    if (!cfg.S3_ENDPOINT) missing.push('S3_ENDPOINT');
-    if (!cfg.S3_BUCKET) missing.push('S3_BUCKET');
-    if (!cfg.S3_ACCESS_KEY_ID) missing.push('S3_ACCESS_KEY_ID');
-    if (!cfg.S3_SECRET_ACCESS_KEY) missing.push('S3_SECRET_ACCESS_KEY');
-    if (missing.length > 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: `STORAGE_DRIVER=s3 requires: ${missing.join(', ')}`,
-      });
+    if (testMode) return;
+    if (cfg.STORAGE_DRIVER === 's3') {
+      const missing: string[] = [];
+      if (!cfg.S3_ENDPOINT) missing.push('S3_ENDPOINT');
+      if (!cfg.S3_BUCKET) missing.push('S3_BUCKET');
+      if (!cfg.S3_ACCESS_KEY_ID) missing.push('S3_ACCESS_KEY_ID');
+      if (!cfg.S3_SECRET_ACCESS_KEY) missing.push('S3_SECRET_ACCESS_KEY');
+      if (missing.length > 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `STORAGE_DRIVER=s3 requires: ${missing.join(', ')}`,
+        });
+      }
     }
     // Same ruling for the AI provider: openai mode without key+model
     // would silently degrade to the local composer at request time
     // (getAiProvider's defensive branch) — the owner asked for a real
     // model, so boot must say what's missing instead.
-    if (cfg.AI_PROVIDER === 'openai' && !isTest) {
+    if (cfg.AI_PROVIDER === 'openai' && !testMode) {
       const aiMissing: string[] = [];
       if (!cfg.AI_API_KEY) aiMissing.push('AI_API_KEY');
       if (!cfg.AI_MODEL) aiMissing.push('AI_MODEL');
@@ -213,7 +216,7 @@ const schema = z
     // Same ruling for mail: a selected provider without its credentials
     // would silently degrade to drop-everything at send time — boot
     // must name the missing vars instead (r323 B3.2).
-    if (cfg.MAIL_PROVIDER !== 'none' && !isTest) {
+    if (cfg.MAIL_PROVIDER !== 'none' && !testMode) {
       const mailMissing: string[] = [];
       if (!cfg.MAIL_API_KEY) mailMissing.push('MAIL_API_KEY');
       if (!cfg.MAIL_FROM) mailMissing.push('MAIL_FROM');
@@ -225,6 +228,9 @@ const schema = z
       }
     }
   });
+}
+
+const schema = buildEnvSchema(isTest);
 
 // In test mode, supply deterministic placeholder secrets so importing
 // `env.ts` from a unit test doesn't crash the runner.

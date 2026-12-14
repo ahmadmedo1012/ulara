@@ -19,10 +19,16 @@ import { type Prisma, type PrismaClient } from '@prisma/client';
 
 const DEMO_EMAIL_SUFFIX = '@demo.ulara.ly';
 
-/** The demo users' ids — the ONLY selector the sweep may use. */
-export async function demoCohortIds(prisma: PrismaClient | Prisma.TransactionClient): Promise<string[]> {
+/** The demo users' ids — the ONLY selector the sweep may use, optionally pinned to an institution. */
+export async function demoCohortIds(
+  prisma: PrismaClient | Prisma.TransactionClient,
+  institutionId?: string | null,
+): Promise<string[]> {
   const rows = await prisma.user.findMany({
-    where: { email: { endsWith: DEMO_EMAIL_SUFFIX } },
+    where: {
+      email: { endsWith: DEMO_EMAIL_SUFFIX },
+      ...(institutionId ? { memberships: { some: { institutionId } } } : {}),
+    },
     select: { id: true },
   });
   return rows.map((r) => r.id);
@@ -30,8 +36,8 @@ export async function demoCohortIds(prisma: PrismaClient | Prisma.TransactionCli
 
 /** Preview for the confirm dialog: how many, and how much activity
  *  would go with them. */
-export async function demoCohortStats(prisma: PrismaClient) {
-  const ids = await demoCohortIds(prisma);
+export async function demoCohortStats(prisma: PrismaClient, institutionId?: string | null) {
+  const ids = await demoCohortIds(prisma, institutionId);
   if (ids.length === 0) return { students: 0, enrollments: 0, grades: 0, watchEvents: 0, submissions: 0 };
   const [enrollments, grades, watchEvents, submissions] = await Promise.all([
     prisma.enrollment.count({ where: { studentId: { in: ids } } }),
@@ -43,9 +49,12 @@ export async function demoCohortStats(prisma: PrismaClient) {
 }
 
 /** The ordered sweep. Returns the deleted-user count. */
-export async function removeDemoCohort(prisma: PrismaClient): Promise<number> {
+export async function removeDemoCohort(
+  prisma: PrismaClient,
+  institutionId?: string | null,
+): Promise<number> {
   return prisma.$transaction(async (tx) => {
-    const ids = await demoCohortIds(tx);
+    const ids = await demoCohortIds(tx, institutionId);
     if (ids.length === 0) return 0;
     const uid = { in: ids };
     const sid = { in: ids };

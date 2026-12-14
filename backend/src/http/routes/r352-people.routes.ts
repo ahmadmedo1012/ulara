@@ -8,12 +8,13 @@
  *   GET       /people/:id/appointments (history — appointments router)
  */
 import { Router } from 'express';
-import { Prisma } from '@prisma/client';
+import { Prisma, Role } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireInstitution } from '../middleware/institution.js';
 import { requireCapability } from '../middleware/requireCapability.js';
+import { getEffectiveCapabilities } from '../../lib/permissions.js';
 import { validate } from '../validate.js';
 import { AppError } from '../../lib/errors.js';
 import { buildMeta } from '../../lib/pagination.js';
@@ -50,6 +51,39 @@ async function requireOrgUnitInInstitution(institutionId: string, orgUnitId: str
   }
 }
 
+async function canReadPeoplePii(req: {
+  user?: { id: string; role: Role; institutionId: string | null };
+  institution?: { id: string };
+}): Promise<boolean> {
+  const role = req.user!.role;
+  if (role === Role.OWNER || role === Role.ADMIN || role === Role.QUALITY) return true;
+  const caps = await getEffectiveCapabilities(
+    req.user!.id,
+    role,
+    req.institution?.id ?? req.user!.institutionId,
+  );
+  return caps.has('PEOPLE_MANAGE');
+}
+
+function minimizePersonRow<
+  T extends {
+    userId: string | null;
+    email?: string | null;
+    phone?: string | null;
+    notes?: string | null;
+    staffNumber?: string | null;
+  },
+>(row: T, callerUserId: string, fullPii: boolean): T {
+  if (fullPii || row.userId === callerUserId) return row;
+  return {
+    ...row,
+    email: null,
+    phone: null,
+    notes: null,
+    staffNumber: null,
+  };
+}
+
 router.get('/people', validate(peopleListSchema, 'query'), async (req, res, next) => {
   try {
     const institutionId = req.institution!.id;
@@ -69,7 +103,8 @@ router.get('/people', validate(peopleListSchema, 'query'), async (req, res, next
           }
         : {}),
     };
-    const [total, data] = await Promise.all([
+    const [fullPii, total, rows] = await Promise.all([
+      canReadPeoplePii(req),
       prisma.institutionalPerson.count({ where }),
       prisma.institutionalPerson.findMany({
         where,
@@ -79,6 +114,7 @@ router.get('/people', validate(peopleListSchema, 'query'), async (req, res, next
         take: limit,
       }),
     ]);
+    const data = rows.map((r) => minimizePersonRow(r, req.user!.id, fullPii));
     res.json({ data, meta: buildMeta(page, limit, total) });
   } catch (e) {
     next(e);
@@ -182,7 +218,11 @@ async function requirePerson(institutionId: string, personId: string) {
 
 router.get('/people/:id', async (req, res, next) => {
   try {
-    const person = await requirePerson(req.institution!.id, req.params.id!);
+    const [fullPii, person] = await Promise.all([
+      canReadPeoplePii(req),
+      requirePerson(req.institution!.id, req.params.id!),
+    ]);
+    const allowGrants = fullPii || person.userId === req.user!.id;
     const [appointments, unitCapabilityGrants] = await Promise.all([
       prisma.positionAppointment.findMany({
         where: { personId: person.id, status: { in: ['SCHEDULED', 'ACTIVE'] } },
@@ -194,14 +234,20 @@ router.get('/people/:id', async (req, res, next) => {
         orderBy: { startDate: 'desc' },
         take: 20,
       }),
-      person.userId
+      person.userId && allowGrants
         ? prisma.unitCapabilityGrant.findMany({
             where: { userId: person.userId, institutionId: person.institutionId, isActive: true },
             select: { id: true, capability: true, orgUnitId: true, reason: true },
           })
         : Promise.resolve([]),
     ]);
-    res.json({ data: { person, appointments, unitCapabilityGrants } });
+    res.json({
+      data: {
+        person: minimizePersonRow(person, req.user!.id, fullPii),
+        appointments,
+        unitCapabilityGrants,
+      },
+    });
   } catch (e) {
     next(e);
   }
