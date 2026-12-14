@@ -361,6 +361,30 @@ export function HelpPage() {
   }, [faqList, query, cat]);
   const searchId = 'p369-faq-search';
 
+  /* r424-a · A12 — Ctrl/⌘K focuses the help search from anywhere on
+     the sheet (the Linear-docs/Stripe-support search-first pattern:
+     the field advertises its shortcut instead of hiding it). */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const el = document.getElementById(searchId);
+        if (el instanceof HTMLInputElement) { el.focus(); el.select(); }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  const clearSearch = () => {
+    setQuery('');
+    document.getElementById(searchId)?.focus();
+  };
+  const clearAll = () => {
+    setQuery('');
+    setCat('الكل');
+    document.getElementById(searchId)?.focus();
+  };
+
   /* r376 R4 — FAQPage structured data, derived from what the sheet ACTUALLY
    * renders (the same nine questions, the same answers, including the
    * credential-free production variants). Reading the mounted DOM keeps one
@@ -442,20 +466,46 @@ export function HelpPage() {
               aria-label="ابحث في الأسئلة الشائعة"
               autoComplete="off"
             />
+            {/* r424-a · A12 — the shortcut hint rides the field's end
+                until the reader types; the explicit clear (44px)
+                replaces it then (the native webkit × is suppressed in
+                CSS so one clear affordance exists in every engine). */}
+            {!query && (
+              <span className="r405-help-kbd" aria-hidden="true" dir="ltr">
+                <kbd>Ctrl</kbd><kbd>K</kbd>
+              </span>
+            )}
+            {query && (
+              <button
+                type="button"
+                className="r405-help-clear"
+                aria-label="مسح البحث"
+                onClick={clearSearch}
+              >
+                <Glyph name="close" size={16} />
+              </button>
+            )}
           </div>
           <div className="r405-help-chips" role="group" aria-label="تصنيف الأسئلة">
-            {cats.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className="r405-help-chip"
-                aria-pressed={cat === c}
-                data-on={cat === c || undefined}
-                onClick={() => setCat(c)}
-              >
-                {c}
-              </button>
-            ))}
+            {cats.map((c) => {
+              /* r424-a · A12 — per-category counts ride the chips,
+                 derived from the same faqs table (nothing invented);
+                 aria-hidden so the button's name stays the category. */
+              const n = c === 'الكل' ? faqList.length : faqList.filter((f) => f.cat === c).length;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  className="r405-help-chip"
+                  aria-pressed={cat === c}
+                  data-on={cat === c || undefined}
+                  onClick={() => setCat(c)}
+                >
+                  {c}
+                  <span className="r405-help-chip-n" dir="ltr" aria-hidden="true">{n}</span>
+                </button>
+              );
+            })}
           </div>
           <p className="r405-help-count" role="status">
             {visible.length === faqList.length
@@ -495,9 +545,24 @@ export function HelpPage() {
             );
           })}
           {visible.length === 0 && (
-            <p className="r405-help-empty">
-              لا نتائج تطابق بحثك. جرّب كلمة أخرى، أو تواصل معنا من صفحة التواصل.
-            </p>
+            /* r424-a · A12 — the empty state stops being a dead end:
+               glyph seat + heading + the recovery actions inline
+               (clear back to all nine, or the one real channel). */
+            <div className="r405-help-empty" role="status">
+              <span className="r405-help-empty-icon" aria-hidden="true">
+                <Glyph name="search" size={22} />
+              </span>
+              <h3 className="r405-help-empty-title">لا نتائج تطابق بحثك</h3>
+              <p className="r405-help-empty-copy">
+                جرّب كلمة أخرى، أو امسح البحث لعرض الأسئلة كلها، أو تواصل معنا من صفحة التواصل.
+              </p>
+              <div className="r405-help-empty-actions">
+                <button type="button" className="w369-btn w369-btn-primary" onClick={clearAll}>
+                  مسح البحث
+                </button>
+                <Link to="/contact" className="w369-btn w369-btn-ghost">صفحة التواصل</Link>
+              </div>
+            </div>
           )}
         </div>
 

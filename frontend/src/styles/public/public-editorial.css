@@ -380,7 +380,9 @@
 .w369 .r405-help-search input {
   inline-size: 100%;
   min-block-size: 48px;
-  padding-inline: calc(var(--sp-4) * 2 + 8px) var(--sp-4);
+  /* r424-a · A12: the end padding reserves the shortcut-hint /
+     clear cluster (44px seat) so typed text never slides under it. */
+  padding-inline: calc(var(--sp-4) * 2 + 8px) calc(var(--sp-4) + 48px);
   border-radius: var(--r-full, 999px);
   border: 1px solid var(--w369-line, var(--rule));
   background: var(--surface);
@@ -389,6 +391,13 @@
   font-family: inherit;
 }
 .w369 .r405-help-search input::placeholder { color: var(--text-muted); }
+/* r424-a · A12: the native webkit clear × is suppressed — the
+   explicit .r405-help-clear button below is the one clear
+   affordance in every engine (the native one is absent in some). */
+.w369 .r405-help-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
 .w369 .r405-help-search input:focus-visible {
   outline: none;
   border-color: var(--gold-ink);
@@ -406,6 +415,10 @@
        ring — single amber ring, matching the auth sheets. */
 .w369 .r405-help-search {
   border-radius: var(--r-full, 999px);
+  /* r424-a · A12: card elevation — the flat pill vanished into the
+     paper ground (measured in the A12 before-shots); the focus ring
+     replaces the shadow while focused, never stacks under it. */
+  box-shadow: var(--shadow-card);
   transition: box-shadow var(--t-fast) var(--ease-out);
 }
 .w369 .r405-help-search:focus-within {
@@ -413,6 +426,52 @@
 }
 .w369 .r405-help-search:focus-within .r405-help-search-icon {
   color: var(--gold-ink);
+}
+/* r424-a · A12 — the field's end cluster: the Ctrl+K hint (Latin
+   keys, dir=ltr) while empty, the explicit 44px clear once typed. */
+.w369 .r405-help-kbd {
+  position: absolute;
+  /* r424-a · A12: z-index over the input — measured live
+     (elementFromPoint at the clear button's centre returned the
+     INPUT; the button rendered invisible under its opaque ground,
+     the same disease A8 cured for the search icon). */
+  z-index: 3;
+  inset-inline-end: var(--sp-3);
+  display: inline-flex;
+  gap: var(--sp-1);
+  pointer-events: none;
+}
+.w369 .r405-help-kbd kbd {
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  padding-inline: var(--sp-2);
+  border: 1px solid var(--w369-line, var(--rule));
+  border-radius: var(--r-sm, 8px);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+.w369 .r405-help-clear {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: var(--sp-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-full, 999px);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out);
+}
+.w369 .r405-help-clear:hover { color: var(--text); }
+.w369 .r405-help-clear:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 32%, transparent);
 }
 .w369 .r405-help-search input:focus,
 .w369 .r405-help-search input:focus-visible {
@@ -457,6 +516,7 @@
 .w369 .r405-help-chip {
   display: inline-flex;
   align-items: center;
+  gap: var(--sp-2);
   min-block-size: 45px;
   padding-inline: var(--sp-4);
   border-radius: var(--r-full, 999px);
@@ -467,8 +527,20 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   cursor: pointer;
-  transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
-    color var(--motion-duration-fast) var(--motion-ease-out);
+  /* r424-a · A12: --motion-duration-fast/--motion-ease-out resolve
+     nowhere (measured empty) — the chip transition computed to
+     none; re-pointed at the live control pair. */
+  transition: background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+/* r424-a · A12 — per-category counts (derived in the JSX) */
+.w369 .r405-help-chip-n {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+}
+.w369 .r405-help-chip[data-on] .r405-help-chip-n {
+  color: var(--gold-ink);
 }
 .w369 .r405-help-chip[data-on] {
   background: color-mix(in srgb, var(--gold) 16%, var(--surface));
@@ -476,7 +548,8 @@
   color: var(--text);
 }
 @media (prefers-reduced-motion: reduce) {
-  .w369 .r405-help-chip { transition: none; }
+  .w369 .r405-help-chip,
+  .w369 .r405-help-clear { transition: none; }
 }
 .w369 .r405-help-count {
   margin: 0;
@@ -491,14 +564,50 @@
   border-radius: 4px;
   padding-inline: 2px;
 }
+/* r424-a · A12 — the empty state as a designed recovery seat
+   (glyph + heading + copy + actions), replacing the bare sentence
+   box that dead-ended the search. */
 .w369 .r405-help-empty {
   margin-block: var(--sp-6);
   padding: var(--sp-6) var(--sp-5);
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
   text-align: center;
   color: var(--text-secondary);
   background: var(--surface);
   border: 1px solid var(--w369-line, var(--rule));
   border-radius: var(--r-2xl, 20px);
+  box-shadow: var(--shadow-card);
+}
+.w369 .r405-help-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--r-full, 999px);
+  border: 1px solid color-mix(in srgb, var(--gold-ink) 35%, transparent);
+  background: color-mix(in srgb, var(--gold) 12%, var(--surface));
+  color: var(--gold-ink);
+}
+.w369 .r405-help-empty-title {
+  margin: 0;
+  font-size: var(--fs-h3, var(--fs-lg));
+  font-weight: var(--fw-bold);
+  color: var(--text);
+}
+.w369 .r405-help-empty-copy {
+  margin: 0;
+  max-inline-size: 46ch;
+  line-height: var(--lh-loose);
+}
+.w369 .r405-help-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-block-start: var(--sp-2);
 }
 
 /* the animated accordion — the compositor-safe way to interpolate an
