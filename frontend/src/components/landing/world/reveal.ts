@@ -57,6 +57,17 @@ export function initWorldReveal(root: HTMLElement | null): () => void {
          choreography never changes. */
       const t = window.setTimeout(() => {
         if (!el.dataset.w2In) {
+          /* r427 — the seat's reveal lands INSTANTLY: an inline
+             transition:none beats the stylesheet's spring, so the group
+             appears settled in the same frame, never mid-fade. The
+             Lighthouse artifact this cures (production dispatches 4–6):
+             the below-fold product/institutions/principles/faq bands
+             force-revealed at 3s and FADED for ~560ms after — the a11y
+             snapshot at ~3.3s composited the mid-fade opacities and
+             read 142 muted color-contrast failures (a11y 0.97 median).
+             Below the fold nobody sees the jump; the a11y tree is
+             settled for AT and capture alike. */
+          el.style.transition = 'none';
           el.dataset.w2In = 'true';
           io.unobserve(el);
         }
