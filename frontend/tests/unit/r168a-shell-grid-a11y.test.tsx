@@ -173,7 +173,15 @@ describe('r168a — student dashboard leads its outline with its identity', () =
        (pf-page-title) — same identity contract, one h1 per state: the
        pending mirror carries the literal h1, the error/preview/main
        states pass the title to the PageHeader pattern. */
-    expect(page.match(/<h1 className="pf-page-title">لوحة التحكم<\/h1>/g)?.length).toBe(1);
+    /* r427 re-pin: the pending mirror's h1 rides the SAME KineticHeading
+       the resolved masthead mounts — its split line box is 60px vs the
+       plain h1's 54, and the r351 skeleton-geometry belt measured the
+       mirror's header growing 32px at resolve until it did (the r422
+       deep band's pad + the kh rung). The identity contract stands:
+       every header state renders «لوحة التحكم», now across FOUR
+       KineticHeading tiles and zero plain literals. */
+    expect(page.match(/<h1 className="pf-page-title">لوحة التحكم<\/h1>/g)?.length ?? 0).toBe(0);
+    expect(page.match(/<h1 className="pf-page-title"><KineticHeading text="لوحة التحكم" \/><\/h1>/g)?.length ?? 0).toBe(1);
     /* r420-live re-pin: the three PageHeader states now pass the title
      * as a KineticHeading element (word-tile rise) — same identity
      * contract, h1 text unchanged («لوحة التحكم» across tiles). */

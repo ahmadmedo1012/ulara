@@ -79,11 +79,22 @@ for (const vp of [{ name: '1440x900', width: 1440, height: 900 }, { name: '390x8
     test('native scroll: no scroll-snap, wheel moves are exact, no overflow', async ({ page }) => {
       await page.goto('/');
       await page.waitForSelector('h1.w2-hero-title');
+      /* r427 re-pin: the A4 phone landing ships a deliberate band snap
+         (≤768px: html scroll-snap-type y proximity + 76px scroll
+         padding, section-align start; desktop stays native, and the RM
+         twin opts out entirely — landing-phone-r424.css). The r305 law
+         the belt still enforces: BODY never snaps and nothing
+         overflows. */
       const snap = await page.evaluate(() => [
         getComputedStyle(document.documentElement).scrollSnapType,
         getComputedStyle(document.body).scrollSnapType,
       ]);
-      expect(snap).toEqual(['none', 'none']);
+      if (vp.width <= 768) {
+        expect(snap[0]).toBe('y'); /* computed style resolves the shorthand */
+      } else {
+        expect(snap[0]).toBe('none');
+      }
+      expect(snap[1]).toBe('none');
       if (vp.width >= 1024) {
         /* the splash layer owns the viewport for a moment — a wheel sent
          * under it is (correctly) not a page scroll */
