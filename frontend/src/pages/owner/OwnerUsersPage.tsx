@@ -503,7 +503,7 @@ export function OwnerUsersPage() {
                       title={`${user.firstName} ${user.lastName}`}
                       meta={(
                         <>
-                          <bdi className="owner-num" dir="ltr">{user.email}</bdi>
+                          <bdi className="owner-num ulara-break" dir="ltr">{user.email}</bdi>
                           {' · '}
                           {user.memberships.length === 0 ? (
                             <span className="text-xs text-subtle">بلا مؤسسة</span>

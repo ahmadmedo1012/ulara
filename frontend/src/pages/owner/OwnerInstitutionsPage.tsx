@@ -339,7 +339,7 @@ function ProvisionAdminModal({
       >
         <div className="modal-body">
           {institution && (
-            <p className="owner-confirm-message" style={{ marginBlockEnd: 'var(--sp-4)' }}>
+            <p className="owner-confirm-message ulara-break" style={{ marginBlockEnd: 'var(--sp-4)' }}>
               {institution.name}{existingAccount
                 ? ' — حفظ العضوية لا يغيّر دور الحساب على المنصّة ولا يضمن الوصول إلى أدوات المسجل.'
                 : ' — يُمنح الدور داخل هذه المؤسسة فقط.'}
