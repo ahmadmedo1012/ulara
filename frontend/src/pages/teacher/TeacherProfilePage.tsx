@@ -415,7 +415,7 @@ export default function TeacherProfilePage() {
               />
             </FormField>
           ) : profile.websiteUrl ? (
-            <a href={profile.websiteUrl} target="_blank" rel="noreferrer" className="font-mono text-xs" dir="ltr">
+            <a href={profile.websiteUrl} target="_blank" rel="noreferrer noopener" className="font-mono text-xs" dir="ltr">
               {profile.websiteUrl}
             </a>
           ) : (
@@ -487,7 +487,7 @@ export default function TeacherProfilePage() {
                   {p.venue && <div className="text-xxs text-subtle">{p.venue}</div>}
                 </div>
                 {p.url && (
-                  <a href={p.url} target="_blank" rel="noreferrer" className="btn ghost sm">
+                  <a href={p.url} target="_blank" rel="noreferrer noopener" className="btn ghost sm">
                     عرض <Icon icon={ChevronLeft} size={16} />
                   </a>
                 )}

@@ -533,7 +533,7 @@ export function CompetitionDetailPage() {
                     <div className="comp-entry-text">{e.body}</div>
                   )}
                   {e.fileUrl && isOrganizer && (
-                    <a href={e.fileUrl} target="_blank" rel="noreferrer" className="comp-entry-file">
+                    <a href={e.fileUrl} target="_blank" rel="noreferrer noopener" className="comp-entry-file">
                       <Icon icon={FileText} size={16} /> ملف مُرفَق
                     </a>
                   )}

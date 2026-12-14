@@ -100,7 +100,7 @@ describe('WebinarsPage — LIVE rows join action (r157)', () => {
     const join = within(rowOf('مراجعة قبل الامتحان — خارجي')).getByRole('link', { name: 'انضمام' });
     expect(join.getAttribute('href')).toBe('https://meet.example-platform.edu/j/123456');
     expect(join.getAttribute('target')).toBe('_blank');
-    expect(join.getAttribute('rel')).toBe('noreferrer');
+    expect(join.getAttribute('rel')).toBe('noreferrer noopener');
   });
 
   it('a LIVE row without joinUrl joins via the internal /student/live route', () => {
