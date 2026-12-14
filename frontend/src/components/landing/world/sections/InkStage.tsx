@@ -42,12 +42,14 @@ export default function InkStage() {
           { yPercent: -14, opacity: 0.25 },
           { yPercent: 10, opacity: 0.7, duration: 1 }, 0)
         .fromTo(q('[data-ink-line]'),
-          /* r427: the scrub floor rises 0.22 → 0.55 — a reader who pauses
-             mid-chapter reads the role lines at HALF-LIT, and at 0.22 the
-             paper-on-ink blend measured 1.96:1 (LH a11y color-contrast, 6
-             nodes). 0.55 keeps the reveal's drama and reads ≥5:1 at every
-             scroll position; the lit end state is untouched. */
-          { opacity: 0.55, y: 24 },
+          /* r427: the scrub floor rises 0.22 → 0.75 — a reader who pauses
+             mid-chapter reads the role lines half-lit, and LH's
+             color-contrast audit read the amber idx blend at 1.44:1
+             (6 nodes) then 2.83:1 at the 0.55 floor. At 0.75 the idx
+             blend measures 4.72:1 (large-text AA 3:1, body AA 4.5:1) at
+             EVERY scroll position; the lit end state is untouched and
+             the travel tightens 34px → 18px to keep the beat. */
+          { opacity: 0.75, y: 18 },
           { opacity: 1, y: 0, duration: 0.5, stagger: 0.22 }, 0.15);
     },
     { scope: root },

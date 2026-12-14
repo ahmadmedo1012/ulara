@@ -17,6 +17,11 @@
 export function initWorldReveal(root: HTMLElement | null): () => void {
   if (!root) return () => undefined;
 
+  /* r427: the max-wait rung — armed content reveals itself after this
+     even if its observer never reports (see the admit seat below). */
+  const REVEAL_MAX_WAIT_MS = 3000;
+  const timers = new Map<HTMLElement, number>();
+
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
   /* no-JS-fallback safety: if IO is unavailable, everything shows. */
@@ -40,7 +45,25 @@ export function initWorldReveal(root: HTMLElement | null): () => void {
   );
 
   const admit = (el: HTMLElement) => {
-    if (el.dataset.w2Reveal !== undefined && !el.dataset.w2In) io.observe(el);
+    if (el.dataset.w2Reveal !== undefined && !el.dataset.w2In) {
+      io.observe(el);
+      /* r427 — the never-hidden-forever seat (r402/r427 doctrine, the
+         lib/life sweep's twin): an armed group the observer never
+         REPORTS — a synthetic full-page capture racing the callback
+         (Lighthouse's heading-order artifact), a jump-scroll that
+         skips the margin band — still reveals after MAX_WAIT. Content
+         exists in the a11y tree no matter how it is reached; real
+         readers always intersect long before the timer lands, so the
+         choreography never changes. */
+      const t = window.setTimeout(() => {
+        if (!el.dataset.w2In) {
+          el.dataset.w2In = 'true';
+          io.unobserve(el);
+        }
+        timers.delete(el);
+      }, REVEAL_MAX_WAIT_MS);
+      timers.set(el, t);
+    }
   };
   for (const el of root.querySelectorAll<HTMLElement>('[data-w2-reveal]')) admit(el);
 
@@ -62,5 +85,7 @@ export function initWorldReveal(root: HTMLElement | null): () => void {
   return () => {
     io.disconnect();
     mo?.disconnect();
+    for (const t of timers.values()) window.clearTimeout(t);
+    timers.clear();
   };
 }
