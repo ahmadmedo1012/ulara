@@ -184,14 +184,14 @@ describe('single-flight refresh', () => {
 
 describe('institution-context 403 (r431-F4 — the active-membership binding)', () => {
   /** An auth payload that re-resolves to a live institution context. */
-  const withContext = (user: AuthUser) => ({
-    ...user,
+  const extras = {
     memberships: [
-      { institutionId: 'inst-1', name: 'الجامعة التجريبية', slug: 'demo', role: 'STUDENT', isActive: true },
+      { institutionId: 'inst-1', name: 'الجامعة التجريبية', slug: 'demo', role: 'STUDENT' as const, isActive: true },
     ],
     currentInstitution: { id: 'inst-1', name: 'الجامعة التجريبية', slug: 'demo' },
-    membershipRole: 'STUDENT',
-  });
+    membershipRole: 'STUDENT' as const,
+  };
+  const withContext = (user: AuthUser) => ({ ...user, ...extras });
 
   it('re-resolves the context and retries the request with the fresh token', async () => {
     let refreshCalls = 0;

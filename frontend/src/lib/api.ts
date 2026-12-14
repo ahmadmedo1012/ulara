@@ -484,7 +484,7 @@ function mutationDedupeKey(cfg: InternalConfig): string | null {
   if (method === 'get' || method === 'head') return null;
   if (cfg.__retried) return null;
   const url = typeof cfg.url === 'string' ? cfg.url : '';
-  let body = '';
+  let body: string;
   try { body = JSON.stringify(cfg.data ?? null); } catch { body = String(cfg.data); }
   return `${method}|${url}|${body}`;
 }
