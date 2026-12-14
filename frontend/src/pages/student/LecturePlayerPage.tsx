@@ -32,6 +32,7 @@ import { useAuthStore } from '../../stores/auth.store';
 import { useIsNarrowLayout } from '../../hooks/useIsNarrowLayout';
 import { apiBaseURL } from '../../lib/api';
 import { countAr, formatMmSs } from '../../lib/format';
+import { normalizeArabicSearch } from '../../lib/search';
 import { formatInt, formatPctValue } from '../../utils/numbers';
 /* R305-A5 (the reference): the shared student vocabulary + this family's sheet.
  * The video/progress/checkpoint logic is untouched — this pass only
@@ -1308,7 +1309,7 @@ export default function LecturePlayerPage() {
                 </div>
                 <div className="tr-cue-list" role="list">
                   {cues
-                    .filter((c) => cueQuery.trim() === '' || c.text.includes(cueQuery.trim()))
+                    .filter((c) => cueQuery.trim() === '' || normalizeArabicSearch(c.text).includes(normalizeArabicSearch(cueQuery.trim())))
                     .slice(0, 200)
                     .map((c, idx) => {
                       const isLive = currentSec >= c.start && currentSec < c.end;
@@ -1329,7 +1330,7 @@ export default function LecturePlayerPage() {
                     })}
                 </div>
                 {cueQuery.trim() !== '' &&
-                  cues.filter((c) => c.text.includes(cueQuery.trim())).length === 0 && (
+                  cues.filter((c) => normalizeArabicSearch(c.text).includes(normalizeArabicSearch(cueQuery.trim()))).length === 0 && (
                     <div className="sg-pad-in">
                       <p className="lecture-sec-note">لا نتائج مطابقة في هذا النص.</p>
                     </div>
