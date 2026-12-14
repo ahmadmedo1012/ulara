@@ -117,7 +117,7 @@ export function monthGrid(year: number, month: number): CalendarCell[] {
   return cells;
 }
 
-const monthTitleFormatter = new Intl.DateTimeFormat('ar-LY', { month: 'long', year: 'numeric' });
+const monthTitleFormatter = new Intl.DateTimeFormat('ar-LY-u-nu-latn', { month: 'long', year: 'numeric' });
 
 /** The grid header title, e.g. «يناير 2026» (ar-LY, Latin digits). */
 export function monthTitleAr(year: number, month: number): string {
