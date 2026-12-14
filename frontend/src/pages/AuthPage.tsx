@@ -14,7 +14,6 @@ import { useLogin, useSelectInstitution } from '../hooks/useAuth';
 import { listPublicInstitutions } from '../lib/api';
 import { apiErrorCode } from '../lib/format';
 import { useThemeSync } from '../components/layout/ThemeToggle';
-import { usePageTitle } from '../hooks/usePageTitle';
 import { useLegalMeta } from './legal/LegalSheet';
 import { ROLE_HOME, ROLE_LABELS } from '../lib/nav';
 import { countAr } from '../lib/format';
@@ -169,8 +168,10 @@ function readFromPath(state: unknown): string | null {
 
 export default function AuthPage() {
   useThemeSync();
-  usePageTitle('تسجيل الدخول');
-  /* r424 L5 — per-route share card (was the landing's global card) */
+  /* r424 L5 — per-route share card (was the landing's global card).
+     r424-a · A7: the meta hook owns the tab title as its SINGLE
+     usePageTitle call — a second standalone call here broke the
+     restore-on-unmount chain (route-titles-coverage). */
   useLegalMeta({
     title: 'تسجيل الدخول',
     path: '/auth',

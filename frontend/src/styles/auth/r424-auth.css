@@ -244,6 +244,37 @@
   visibility: hidden;
 }
 
+/* ════════════════════════════════════════════════════════════════════
+   r424-a · A7 — forgot/reset sheets in the A1 language: the
+   confirmation panels rise in (they used to mount abruptly, pushing
+   the sheet), and the reset success lands with a drawn-check seal.
+   ════════════════════════════════════════════════════════════════════ */
+.fp-sent,
+.fp-invalid {
+  animation: r424-auth-msg-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+.fp-sent-message .auth-success-check {
+  vertical-align: -5px;
+  margin-inline-end: var(--sp-2);
+  color: var(--w-amber-deep);
+}
+.auth-success-seal {
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+  border: 1.5px solid var(--w-amber-deep);
+  background: color-mix(in srgb, var(--w-amber-soft) 45%, transparent);
+  color: var(--w-amber-deep);
+  margin-block-end: var(--sp-3);
+  animation: r424-auth-msg-in var(--life-spring-snappy-dur) var(--life-spring-snappy) both;
+}
+.auth-success-seal .auth-success-check {
+  inline-size: 28px;
+  block-size: 28px;
+}
+
 /* ── reduced motion twins: finished frames, instantly ── */
 @media (prefers-reduced-motion: reduce) {
   .auth-cell,
@@ -268,5 +299,10 @@
   }
   .auth-step-panel .role-card:active {
     transform: none;
+  }
+  .fp-sent,
+  .fp-invalid,
+  .auth-success-seal {
+    animation: none;
   }
 }

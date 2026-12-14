@@ -9,10 +9,16 @@ import { Icon } from '../../components/Icon';
 import { KineticHeading } from '../../components/kinetic/KineticHeading';
 import { useRequestPasswordReset } from '../../hooks/useAuth';
 import { useThemeSync } from '../../components/layout/ThemeToggle';
-import { usePageTitle } from '../../hooks/usePageTitle';
 import { authErrorView } from '../../lib/authErrors';
 import type { ForgotPasswordResponse } from '../../lib/api';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
+/* r424-a · A7 — the login sheet's own language, whole: split-screen
+   side panel + the r424 cinematic layer (focus choreography,
+   reserved validation seat, drawn success check). */
+import AuthSidePanel from '../../components/landing/world/AuthSidePanel';
+import { useLegalMeta } from '../legal/LegalSheet';
+import '../../styles/auth/stage2-auth.css';
+import '../../styles/auth/r424-auth.css';
 
 /**
  * R320 §D (PAGES-GAP §5) — خطوة 1 من استعادة كلمة المرور:
@@ -47,7 +53,15 @@ const GENERIC_REQUEST_ERROR =
 
 export default function ForgotPasswordPage() {
   useThemeSync();
-  usePageTitle('استعادة كلمة المرور');
+  /* r424-a · A7 (lead L5 follow-up) — per-route share card, family
+     'auth'; the description is this page's own sub copy. The hook
+     owns the tab title (single usePageTitle — restore chain). */
+  useLegalMeta({
+    title: 'استعادة كلمة المرور',
+    path: '/auth/forgot-password',
+    ogImage: 'auth',
+    description: 'أدخل البريد الإلكتروني الذي تستخدمه للدخول لطلب رابط الاستعادة.',
+  });
   const requestReset = useRequestPasswordReset();
   /** Keep the response for the after-submit state and optional test link. */
   const [sent, setSent] = useState<ForgotPasswordResponse | null>(null);
@@ -80,6 +94,7 @@ export default function ForgotPasswordPage() {
         </Link>
       </div>
       <div className="auth-center">
+        <AuthSidePanel />
         <div className="auth-card">
 
           <div className="auth-form-header">
@@ -113,11 +128,12 @@ export default function ForgotPasswordPage() {
                   {/* r359 grammar #6 — the tiny mono caption under the
                       control (Latin run, dir=ltr, decorative). */}
                   <span className="auth-micro" dir="ltr" aria-hidden="true">EMAIL · 48PX</span>
-                  {form.formState.errors.email && (
-                    <span id="forgot-email-error" className="auth-field-error">
-                      {form.formState.errors.email.message}
-                    </span>
-                  )}
+                  {/* r424-a · A7: the seat ALWAYS mounts (reserved
+                      height, A1 law) — the message rises into place
+                      instead of pushing the sheet down. */}
+                  <span id="forgot-email-error" className="auth-field-error">
+                    {form.formState.errors.email?.message}
+                  </span>
                 </div>
               </div>
             </div>
@@ -126,7 +142,15 @@ export default function ForgotPasswordPage() {
               <div className="fp-sent" role="status" aria-live="polite">
                 {/* Every successful request shows the same confirmation,
                     regardless of whether an account or mail transport exists. */}
-                <p className="fp-sent-message">تم استلام طلب استعادة كلمة المرور.</p>
+                <p className="fp-sent-message">
+                  {/* r424-a · A7: the success moment — the same drawn
+                      check as the login/register submits, sealing the
+                      confirmation as the panel rises in. */}
+                  <span className="auth-success-check" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                  </span>
+                  تم استلام طلب استعادة كلمة المرور.
+                </p>
                 <p className="fp-sent-note">
                   {MAIL_DELIVERY_NOTE}{' '}
                   <Link to="/contact" className="auth-register-link">صفحة التواصل</Link>

@@ -16,7 +16,6 @@ import { useInstitutions } from '../hooks/useInstitutions';
 import { validateInvitePublic } from '../hooks/resources/invites';
 import { Skeleton } from '../components/motion';
 import { useThemeSync } from '../components/layout/ThemeToggle';
-import { usePageTitle } from '../hooks/usePageTitle';
 import { useLegalMeta } from './legal/LegalSheet';
 import { ROLE_HOME } from '../lib/nav';
 import { countAr } from '../lib/format';
@@ -171,8 +170,8 @@ function RegisterErrorBanner({ error }: { error: unknown }) {
 
 export default function RegisterPage() {
   useThemeSync();
-  usePageTitle('إنشاء حساب جامعي');
-  /* r424 L5 — per-route share card (family 'auth') */
+  /* r424 L5 — per-route share card (family 'auth'). r424-a · A7:
+     single usePageTitle inside the meta hook (restore chain). */
   useLegalMeta({
     title: 'إنشاء حساب جامعي',
     path: '/auth/register',

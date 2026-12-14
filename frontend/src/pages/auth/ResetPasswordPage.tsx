@@ -10,11 +10,17 @@ import { Icon } from '../../components/Icon';
 import { KineticHeading } from '../../components/kinetic/KineticHeading';
 import { useResetPassword } from '../../hooks/useAuth';
 import { useThemeSync } from '../../components/layout/ThemeToggle';
-import { usePageTitle } from '../../hooks/usePageTitle';
 import { authErrorView } from '../../lib/authErrors';
 import { isCommonPassword } from '../../lib/commonPasswords';
 import { PasswordStrengthHint } from './password-strength';
 import { PublicShell } from '../../components/landing/r369/pages/PublicShell';
+/* r424-a · A7 — the login sheet's own language, whole: split-screen
+   side panel + the r424 cinematic layer (focus choreography,
+   reserved validation seats, drawn success check). */
+import AuthSidePanel from '../../components/landing/world/AuthSidePanel';
+import { useLegalMeta } from '../legal/LegalSheet';
+import '../../styles/auth/stage2-auth.css';
+import '../../styles/auth/r424-auth.css';
 
 /**
  * R320 §D (PAGES-GAP §5) — خطوة 2: /auth/reset-password?token=…
@@ -77,7 +83,15 @@ export default function ResetPasswordPage() {
    * visitor clicked through manually, navigated away) must not fire a
    * redundant navigate() from a dead page. */
   const redirectTimer = useRef(0);
-  usePageTitle('تعيين كلمة مرور جديدة');
+  /* r424-a · A7 (lead L5 follow-up) — per-route share card, family
+     'auth'; the description is this page's own sub copy. The hook
+     owns the tab title (single usePageTitle — restore chain). */
+  useLegalMeta({
+    title: 'تعيين كلمة مرور جديدة',
+    path: '/auth/reset-password',
+    ogImage: 'auth',
+    description: 'اختر كلمة مرور قوية لحسابك: من 12 إلى 72 حرفًا، وليست من الكلمات الشائعة.',
+  });
   const [params] = useSearchParams();
   const token = (params.get('token') ?? '').trim();
   const navigate = useNavigate();
@@ -141,12 +155,21 @@ export default function ResetPasswordPage() {
         </Link>
       </div>
       <div className="auth-center">
+        <AuthSidePanel />
         <div className="auth-card">
 
           {succeeded ? (
             <>
               <div className="auth-form-header">
                 <span className="auth-meta">(تمّ بنجاح)</span>
+                {/* r424-a · A7: the success moment — a drawn check
+                    seal as the confirmation lands (the A1 stroke,
+                    at seal scale). The 2.4s redirect is unchanged. */}
+                <span className="auth-success-seal" aria-hidden="true">
+                  <span className="auth-success-check">
+                    <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                  </span>
+                </span>
                 <h1 className="auth-form-title"><KineticHeading className="kh-cine" text="تمّ تغيير كلمة المرور" /></h1>
                 <p className="auth-form-sub">
                   كلمة المرور الجديدة أصبحت سارية، وأُبطلت كل الجلسات المفتوحة على جميع الأجهزة. سجّل الدخول من جديد للمتابعة.
@@ -200,7 +223,7 @@ export default function ResetPasswordPage() {
             <>
               <div className="auth-form-header">
                 <span className="auth-meta">(كلمة مرور جديدة)</span>
-                <h1 className="auth-form-title">عيّن كلمة مرور جديدة</h1>
+                <h1 className="auth-form-title"><KineticHeading className="kh-cine" text="عيّن كلمة مرور جديدة" /></h1>
                 <p className="auth-form-sub">
                   اختر كلمة مرور قوية لحسابك: من 12 إلى 72 حرفًا، وليست من الكلمات الشائعة.
                 </p>
@@ -243,11 +266,11 @@ export default function ResetPasswordPage() {
                       {/* r405 · W3 — the same live strength advisory the
                           register forms carry (pages/auth/password-strength). */}
                       <PasswordStrengthHint password={form.watch('password') ?? ''} />
-                      {form.formState.errors.password && (
-                        <span id="reset-password-error" className="auth-field-error">
-                          {form.formState.errors.password.message}
-                        </span>
-                      )}
+                      {/* r424-a · A7: reserved seats (A1 law) —
+                          messages rise into place, no layout shift. */}
+                      <span id="reset-password-error" className="auth-field-error">
+                        {form.formState.errors.password?.message}
+                      </span>
                     </div>
                   </div>
 
@@ -280,11 +303,9 @@ export default function ResetPasswordPage() {
                       {/* r359 grammar #6 — the tiny mono caption under the
                           control (Latin run, dir=ltr, decorative). */}
                       <span className="auth-micro" dir="ltr" aria-hidden="true">PASS · 48PX</span>
-                      {form.formState.errors.confirm && (
-                        <span id="reset-confirm-error" className="auth-field-error">
-                          {form.formState.errors.confirm.message}
-                        </span>
-                      )}
+                      <span id="reset-confirm-error" className="auth-field-error">
+                        {form.formState.errors.confirm?.message}
+                      </span>
                     </div>
                   </div>
                 </div>
