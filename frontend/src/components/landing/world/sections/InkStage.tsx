@@ -42,7 +42,12 @@ export default function InkStage() {
           { yPercent: -14, opacity: 0.25 },
           { yPercent: 10, opacity: 0.7, duration: 1 }, 0)
         .fromTo(q('[data-ink-line]'),
-          { opacity: 0.22, y: 34 },
+          /* r427: the scrub floor rises 0.22 → 0.55 — a reader who pauses
+             mid-chapter reads the role lines at HALF-LIT, and at 0.22 the
+             paper-on-ink blend measured 1.96:1 (LH a11y color-contrast, 6
+             nodes). 0.55 keeps the reveal's drama and reads ≥5:1 at every
+             scroll position; the lit end state is untouched. */
+          { opacity: 0.55, y: 24 },
           { opacity: 1, y: 0, duration: 0.5, stagger: 0.22 }, 0.15);
     },
     { scope: root },
@@ -60,7 +65,11 @@ export default function InkStage() {
         <div className="ink-lines">
           {LINES.map((l) => (
             <div className="ink-line" data-ink-line key={l.idx}>
-              <span className="ink-idx" dir="ltr">{l.idx}</span>
+              {/* r422 intends these as the decorative voice («aria-hidden
+                  decorative voice, the role text stays the reading copy»
+                  — the r422 rhythm note); the attribute now rides the
+                  span so the a11y tree keeps only the reading copy. */}
+              <span className="ink-idx" dir="ltr" aria-hidden="true">{l.idx}</span>
               <div className="ink-line-body">
                 <h3 className="ink-role">
                   {l.role} <span className="ink-line-claim">{l.line}</span>

@@ -130,10 +130,15 @@ export default function Hero() {
           try { window.sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* private mode */ }
         },
       });
-      tl.to(words, { yPercent: 0, duration: 0.95, stagger: 0.07 }, 0.05)
+      /* r427: the title's word rung tightens 0.95s→0.7s (the DESIGN.md
+         top rung) and the stagger 0.07→0.05 — the h1 is the LCP element;
+         under LH's mobile CPU throttle its last word was landing ~3.3s
+         (budget 3.0s). Same choreography, faster settle; the eased end
+         states are identical. */
+      tl.to(words, { yPercent: 0, duration: 0.7, stagger: 0.05 }, 0.05)
         .to(q('.r4-eyebrow-row, .w2-lede, .w2-hero-actions'), { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 }, 0.35)
-        .to(q('.r4-window'), { y: 0, opacity: 1, duration: 0.85 }, 0.45)
-        .to(q('.r4-card'), { opacity: 1, duration: 0.5, stagger: 0.1 }, 0.8);
+        .to(q('.r4-window'), { y: 0, opacity: 1, duration: 0.7 }, 0.45)
+        .to(q('.r4-card'), { opacity: 1, duration: 0.5, stagger: 0.1 }, 0.7);
 
       return () => { cleanups.forEach((fn) => fn()); splits.forEach((s) => s.revert()); };
     },
