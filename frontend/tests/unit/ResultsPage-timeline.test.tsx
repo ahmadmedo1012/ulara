@@ -163,7 +163,7 @@ describe('ResultsPage — تسليمات بانتظار التقييم (the time
     expect(screen.getByText(/وصلت إجابتك إلى قائمة تصحيح أستاذ المقرّر/)).toBeTruthy();
     // The submission timestamp (timeline step 1) with the full datetime
     // on the title attribute.
-    expect(screen.getByTitle(new Date(HOUR_AGO).toLocaleString('ar-LY-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Tripoli' }))).toBeTruthy();
+    expect(screen.getByTitle(new Date(HOUR_AGO).toLocaleString('ar-LY-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman' }))).toBeTruthy();
     // The course context the submission belongs to (also appears in
     // the KPI strip + chart table — at least the pending row's line).
     expect(screen.getAllByText(/قواعد البيانات/).length).toBeGreaterThanOrEqual(1);

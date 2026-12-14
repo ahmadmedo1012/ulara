@@ -141,10 +141,10 @@ describe('formatDate / formatTime (same file, Latin-digit pins)', () => {
   });
 
   it('formatTime renders the Arabic meridiem with Latin digits', () => {
-    // F1: numbers.ts now pins Africa/Tripoli, so build the instant so
-    // that it is 14:30 in Tripoli (UTC+2) regardless of the host TZ.
-    const tripoliAfternoon = '2026-03-05T12:30:00Z';
-    expect(formatTime(tripoliAfternoon, { hour: 'numeric', minute: '2-digit' })).toBe('2:30 م');
+    // F1: numbers.ts now pins Asia/Amman, so build the instant so
+    // that it is 14:30 in Amman (UTC+3) regardless of the host TZ.
+    const ammanAfternoon = '2026-03-05T11:30:00Z';
+    expect(formatTime(ammanAfternoon, { hour: 'numeric', minute: '2-digit' })).toBe('2:30 م');
   });
 
   it('both return "" for invalid dates instead of throwing', () => {
