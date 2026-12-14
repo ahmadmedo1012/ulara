@@ -40,7 +40,7 @@ import {
   type TeacherDashboard,
   type TeacherOffering,
 } from '../../hooks/useResources';
-import { countAr, WEEKDAY_NAMES_AR } from '../../lib/format';
+import { countAr, formatRelativeAr, WEEKDAY_NAMES_AR } from '../../lib/format';
 import { formatDate, formatNum } from '../../utils/numbers';
 /* r420b slice 1 — home-hero life (response tier only): kinetic section
    headings + the attendance arc drawing itself in the header seat
@@ -428,6 +428,20 @@ export function TeacherDashboardPage() {
         ]}
       />
 
+      {/* r425 FS3 — «العمل الآن»: the day's ONE decision strip above
+          the work board. It answers «what needs my pen/caution right
+          now» in a single calm line composed from data already in
+          flight (pending submissions + awaiting-review papers + the
+          feed's attendance rows): counts link to the exact queues
+          their KPI seats count, so the strip never promises a page
+          that disagrees with its number. Zero work renders nothing —
+          the board below still opens on its honest-empty win. */}
+      <WorkNowStrip
+        submissions={submissionsPending}
+        papers={papersPending}
+        attendanceAlerts={visibleAttendanceAlerts(d.feed)}
+      />
+
       {/* ── r164-h trio, recomposed r242 — actionable first: the
           pending-grading queue (the work that waits on the teacher's
           pen) + today's schedule strip, then the at-risk shortcuts.
@@ -620,10 +634,27 @@ function FeedRow({ item }: { item: TeacherDashboard['feed'][number] }) {
       }
       title={item.title}
       meta={
-        /* r391 — the row's title already names the author, the action and
-           the item; the timestamp lives on /teacher/alerts, where the
-           stream is the page's whole job. */
-        null
+        /* r425 FS3 — the row's title names the author; the meta line
+           carries what the title cannot: the course context (item.meta)
+           and WHEN it happened (relative Arabic). r391 hid both as
+           duplication; in the refactored home the feed is the
+           follow-up stream the teacher scans top-down, and a name-only
+           list forces a click per row to learn course or recency. */
+        <>
+          {item.meta ? <bdi>{item.meta}</bdi> : null}
+          {item.when ? (
+            <>
+              <span aria-hidden="true"> · </span>
+              <span>{formatRelativeAr(item.when)}</span>
+            </>
+          ) : null}
+          {item.kind === 'submissions' && item.late ? (
+            <>
+              <span aria-hidden="true"> · </span>
+              <span className="feed-late-chip">متأخر</span>
+            </>
+          ) : null}
+        </>
       }
       trailing={
         <Link
@@ -770,3 +801,67 @@ function TodayLectures() {
 }
 
 /* r351 A2 (Q3): AtRiskShortcuts retired with its section. */
+
+
+/* ── r425 FS3 — «العمل الآن» strip (pure + exported for tests) ── */
+
+/** Attendance alerts waiting in the follow-up feed — the caution arm
+ * of the WorkNow strip. Pure: counts feed rows of the attendance
+ * kind (the same rows the «حضور» filter pill counts). */
+export function visibleAttendanceAlerts(
+  feed: TeacherDashboard['feed'],
+): number {
+  return feed.filter((f) => f.kind === 'attendance').length;
+}
+
+/** The day's decision line: total waiting work across the three
+ * streams the home already counts. Pure + exported for tests. */
+export function workNowTotal(submissions: number, papers: number, attendanceAlerts: number): number {
+  return Math.max(0, submissions) + Math.max(0, papers) + Math.max(0, attendanceAlerts);
+}
+
+function WorkNowStrip({
+  submissions,
+  papers,
+  attendanceAlerts,
+}: {
+  submissions: number;
+  papers: number;
+  attendanceAlerts: number;
+}) {
+  const total = workNowTotal(submissions, papers, attendanceAlerts);
+  if (total === 0) return null;
+  const parts: string[] = [];
+  if (submissions > 0) {
+    parts.push(countAr(submissions, ['تسليم واحد بانتظار التصحيح', 'تسليمان بانتظار التصحيح', 'تسليمات بانتظار التصحيح', 'تسليماً بانتظار التصحيح']));
+  }
+  if (papers > 0) {
+    parts.push(countAr(papers, ['بحث واحد بانتظار المراجعة', 'بحثان بانتظار المراجعة', 'بحوث بانتظار المراجعة', 'بحثاً بانتظار المراجعة']));
+  }
+  if (attendanceAlerts > 0) {
+    parts.push(countAr(attendanceAlerts, ['تنبيه حضور واحد', 'تنبيها حضور', 'تنبيهات حضور', 'تنبيه حضور']));
+  }
+  return (
+    <div className="td-worknow" role="status">
+      <span className="td-worknow-lead">
+        <Icon icon={ClipboardCheck} size={16} aria-hidden="true" />
+        العمل الآن: {parts.join(' · ')}
+      </span>
+      {submissions > 0 && (
+        <Link to="/teacher/assignments" className="btn primary sm hr-cta">
+          ابدأ التصحيح
+        </Link>
+      )}
+      {papers > 0 && (
+        <Link to="/teacher/research" className="btn outline sm">
+          راجِع البحوث
+        </Link>
+      )}
+      {attendanceAlerts > 0 && (
+        <Link to="/teacher/alerts" className="btn ghost sm">
+          تنبيهات الحضور
+        </Link>
+      )}
+    </div>
+  );
+}

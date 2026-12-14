@@ -1929,3 +1929,33 @@
     flex: none;
   }
 }
+
+/* ── r425 FS3 — «العمل الآن» decision strip ─────────────────────────
+   One calm line above the work board: the day's waiting counts with
+   their direct queues. Token ink only; the primary «ابدأ التصحيح»
+   is the screen's one ember emission (it REPLACES the queue card's
+   own primary when both render — the queue card keeps its button
+   because its row scope differs; the strip is the summary). */
+.td-worknow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+  margin-block-end: var(--sp-4);
+}
+.td-worknow-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-inline-end: auto;
+}
+.feed-late-chip {
+  color: var(--warning-ink);
+  font-weight: 600;
+}
