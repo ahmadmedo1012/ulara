@@ -161,7 +161,7 @@ export default function LivePage() {
             </span>
             <div className="live-embed-actions">
               {joined.joinUrl != null && (
-                <a href={joined.joinUrl} target="_blank" rel="noreferrer noopener" className="btn sm ghost">
+                <a href={joined.joinUrl} target="_blank" rel="noreferrer" className="btn sm ghost">
                   <Icon icon={ExternalLink} size={16} /> نافذة مستقلة
                 </a>
               )}
@@ -185,7 +185,7 @@ export default function LivePage() {
           <p className="live-embed-note">
             إذا ظهرت الغرفة فارغة أو رفض المتصفح التضمين، افتحها في{' '}
             {joined.joinUrl != null
-              ? <a href={joined.joinUrl} target="_blank" rel="noreferrer noopener">نافذة مستقلة</a>
+              ? <a href={joined.joinUrl} target="_blank" rel="noreferrer">نافذة مستقلة</a>
               : 'نافذة مستقلة من رابط الجلسة'}.
           </p>
         </section>
@@ -423,7 +423,7 @@ function StudentSessionRow({
             </button>
           )}
           {ended && s.recordingUrl && (
-            <a href={s.recordingUrl} target="_blank" rel="noreferrer noopener" className="btn sm">
+            <a href={s.recordingUrl} target="_blank" rel="noreferrer" className="btn sm">
               <Icon icon={ExternalLink} size={16} /> التسجيل
             </a>
           )}

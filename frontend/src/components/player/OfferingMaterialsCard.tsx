@@ -78,7 +78,7 @@ export function OfferingMaterialsCard({ offeringId }: { offeringId: string | und
           }
           if (target.kind === 'external') {
             return (
-              <a key={m.id} className="list-row" href={target.href} target="_blank" rel="noreferrer noopener">
+              <a key={m.id} className="list-row" href={target.href} target="_blank" rel="noreferrer">
                 {body}
               </a>
             );

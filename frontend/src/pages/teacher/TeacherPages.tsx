@@ -1759,7 +1759,7 @@ export function MaterialsPage() {
         const TypeIcon = MATERIAL_TYPE_ICON[m.type] ?? FileText;
         return (
           <span className="sg-cell-stack">
-            <a href={m.url} target="_blank" rel="noreferrer noopener" className="text-link sg-cell-title">
+            <a href={m.url} target="_blank" rel="noreferrer" className="text-link sg-cell-title">
               <Icon icon={TypeIcon} size={16} className="text-subtle" /> <bdi>{m.name}</bdi>
             </a>
             <span className="sg-cell-sub">{m.course.name}</span>
@@ -2921,7 +2921,7 @@ function SubmissionFileLink({ fileUrl, assignmentTitle }: { fileUrl: string; ass
     );
   }
   return (
-    <a href={fileUrl} target="_blank" rel="noreferrer noopener" className="btn outline sm">
+    <a href={fileUrl} target="_blank" rel="noreferrer" className="btn outline sm">
       <Icon icon={ExternalLink} size={16} />
       فتح الملف الخارجي
     </a>

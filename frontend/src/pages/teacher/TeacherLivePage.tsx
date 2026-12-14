@@ -504,7 +504,7 @@ function SessionRow({
           {s.joinUrl && (
             <>
               {' · '}
-              <a className="live-session-link" href={s.joinUrl} target="_blank" rel="noreferrer noopener">رابط الانضمام</a>
+              <a className="live-session-link" href={s.joinUrl} target="_blank" rel="noreferrer">رابط الانضمام</a>
             </>
           )}
         </div>

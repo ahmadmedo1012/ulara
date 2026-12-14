@@ -160,7 +160,7 @@ export default function WebinarsPage() {
                         <a
                           href={externalJoin}
                           target="_blank"
-                          rel="noreferrer noopener"
+                          rel="noreferrer"
                           className="btn primary sm"
                         >
                           <Icon icon={ExternalLink} size={16} /> انضمام

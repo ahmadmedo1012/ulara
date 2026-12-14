@@ -1946,7 +1946,7 @@ function MaterialAction({ material }: { material: StudentMaterial }) {
   }
   if (target.kind === 'external') {
     return (
-      <a href={target.href} target="_blank" rel="noreferrer noopener" className="btn ghost sm">
+      <a href={target.href} target="_blank" rel="noreferrer" className="btn ghost sm">
         <Icon icon={Download} size={16} /> تحميل
       </a>
     );

@@ -989,7 +989,7 @@ function MyPublications() {
                   /* r305-a7 a11y: the off-app target is disclosed to
                      assistive tech, not only to sighted users who see
                      the new tab (G201). */
-                  <a href={p.url} target="_blank" rel="noreferrer noopener" className="btn ghost sm"
+                  <a href={p.url} target="_blank" rel="noreferrer" className="btn ghost sm"
                     aria-label="فتح. يفتح في نافذة جديدة">
                     فتح
                   </a>
