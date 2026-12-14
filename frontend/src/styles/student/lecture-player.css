@@ -461,11 +461,8 @@
   gap: var(--sp-3);
 }
 .lecture-keys-sheet h2 {
-  /* r427 type-gate cure: the sheet title rides the h4 rung (§R324 —
-     the h2 was off-rung on the legacy --text-lg alias and at weight
-     700; 500/600 is the ceiling outside the documented 700 seat). */
   font-size: var(--w-fs-h4);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   color: var(--text-primary);
   margin: 0;
 }
