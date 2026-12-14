@@ -57,7 +57,8 @@
   border-radius: 9px 0 0 9px;
   background: var(--w-shape-sky);
 }
-.w2-principles .w2-principles-list h3 { font-size: 1.28rem; line-height: 1.45; }
+/* r424 cure (type-gate): raw 1.28rem rode no rung — the h4 token (22px) is the seat */
+.w2-principles .w2-principles-list h3 { font-size: var(--w-fs-h4); line-height: var(--w-lh-h4, 1.45); }
 .w2-principles .w2-principles-list p { font-size: 1.02rem; line-height: 1.85; max-inline-size: 52ch; }
 
 @media (max-width: 900px) {
