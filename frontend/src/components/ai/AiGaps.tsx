@@ -47,11 +47,27 @@ interface AiGapsProps {
 }
 
 export function AiGaps({ gaps, busy, onAsk }: AiGapsProps) {
+  /* r425 FS2b — the weakest gap (lowest level) gets a one-tap ask in
+   * the head: the student need not hunt the smallest percentage. */
+  const weakest = gaps.reduce<AiGap | null>(
+    (acc, g) => (acc === null || g.level < acc.level ? g : acc),
+    null,
+  );
   return (
     <div className="ai-gaps">
       <div className="ai-gaps-head">
         <h2 className="ai-side-label">فجواتك</h2>
         <p className="ai-gaps-hint">اضغط مفهومًا لطرحه على المساعد</p>
+        {weakest && (
+          <button
+            type="button"
+            className="btn ghost sm ai-gaps-weakest"
+            onClick={() => onAsk(weakest.conceptName)}
+            disabled={busy}
+          >
+            اسأل عن الأضعف: {weakest.conceptName}
+          </button>
+        )}
       </div>
       <div className="ai-gaps-row">
         {gaps.slice(0, 3).map((g) => (

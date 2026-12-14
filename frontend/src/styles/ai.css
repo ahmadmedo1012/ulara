@@ -532,3 +532,10 @@ a.ai-cite-chip:focus-visible {
   outline-offset: 2px;
   border-radius: var(--r-xs);
 }
+
+/* ── r425 FS2b — «اسأل عن الأضعف» head action ─────────────────────
+   The weakest-gap ask rides the gaps head as a quiet ghost verb;
+   the cards keep their own taps. Token ink only. */
+.ai-gaps-weakest {
+  margin-inline-start: auto;
+}
