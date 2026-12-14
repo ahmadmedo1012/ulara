@@ -28,7 +28,10 @@
     inset-inline-end: max(24px, calc((100% - 1180px) / 2));
     inline-size: 208px;
     padding: var(--sp-3) var(--sp-2);
-    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    /* r424-a · A9: opaque — at 82% the rows scrolling beneath the
+       rail bled through its text (measured on /campus mid-scroll);
+       a contents rail is chrome, it must occlude cleanly. */
+    background: var(--surface);
     border: 1px solid var(--w369-line, var(--rule));
     border-radius: var(--r-xl, 16px);
     box-shadow: var(--shadow-card);

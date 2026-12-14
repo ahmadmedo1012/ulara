@@ -1,0 +1,34 @@
+/* ════════════════════════════════════════════════════════════════════
+   r424-a · A9 — the T1/T4 public sheets (capabilities · campus) join
+   the A3 document language. Imported by CapabilityPages/CampusPages
+   AFTER public-editorial.css — chunk-local, so the rung cannot depend
+   on the legal chunk having loaded first.
+
+   Measured before this sheet (1440×900, 2026-12-14):
+   · /campus .p369-h1 painted 84.96px/123px (--fs-d2 cap) while
+     /capabilities + the legal family ride the world h1 rung (56px,
+     legal-r424.css `.lg .p369-h1`) — campus is a reading/showcase
+     sheet with the same PageHead, so it takes the same rung. The
+     85px masthead pushed lead + actions below the first fold.
+   · the StickyToc rail (fixed, top 116px, 208px wide) clears the
+     860px T1 column at 1440, but the T4 column is 1240px wide:
+     at 1440 the rail's inset-end seat (130px) overlaps the column
+     by ~200px and floats translucently over the cs-grid seats
+     (screenshot-verified mid-scroll: it covers MatrixSeat bars).
+     Below 1600px the margin cannot hold column + rail, so the
+     rail retires on T4 sheets there — the ScrollSpine chip still
+     carries section progress on every viewport, and at ≥1600px
+     the margin (≥210px) seats the rail clear of the column.
+   ════════════════════════════════════════════════════════════════════ */
+
+.p369-t1 .p369-h1,
+.p369-t4 .p369-h1 {
+  font-size: var(--w-fs-h1);
+  line-height: var(--w-lh-h1);
+}
+
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .w369:has(.p369-t4) .r405-toc {
+    display: none;
+  }
+}

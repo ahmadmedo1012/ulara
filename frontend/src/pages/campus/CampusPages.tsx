@@ -5,6 +5,11 @@ import { DashboardSeat, LibrarySeat, PlayerSeat, MatrixSeat } from '../../compon
 import { useLegalMeta } from '../legal/LegalSheet';
 import { Callout, FactRow, StickyToc } from '../public-kit/kit';
 import '../../styles/public/public-editorial.css';
+/* r424-a · A9 — world h1 rung (85px → 56px measured) + the rail
+   retires below 1600px on this wide sheet (see sheet). */
+import '../../styles/public/public-sheets-r424.css';
+/* r424-a · A9 — the Em h1 rises word-by-word (rich kinetic contract). */
+import { KineticHeading } from '../../components/kinetic/KineticHeading';
 
 /**
  * /campus — «بيئة العمل الرقمية» (Phase Ω · r369 slice B).
@@ -49,7 +54,7 @@ export function CampusLifePage() {
           n="04"
           icon="campus"
           kicker="بيئة العمل الرقمية"
-          title={<>لا حرمَ جامعيًّا. بيئة <Em>رقمية</Em> تكتمل من بيانات مؤسستك</>}
+          title={<KineticHeading>لا حرمَ جامعيًّا. بيئة <Em>رقمية</Em> تكتمل من بيانات مؤسستك</KineticHeading>}
           lead="أُلارا منصّة مستقلة متعددة المستأجرين: لا جامعة ولا حرم ولا صور جامعات. واجهاتها هنا حيّة ببيانات موسومة، وبيئة مؤسستك تكتمل من بياناتها."
           actions={(
             <>

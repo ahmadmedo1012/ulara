@@ -13,6 +13,8 @@ import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { KineticHeading, splitKineticWords } from '../../components/kinetic/KineticHeading';
+/* r424-a · A9 — the rich contract's <Em> seat (public sheets). */
+import { Em } from '../../components/landing/r369/pages/sections';
 
 describe('splitKineticWords — bound punctuation', () => {
   it('binds a trailing period to the last word', () => {
@@ -38,6 +40,25 @@ describe('splitKineticWords — bound punctuation', () => {
   it('collapses whitespace and drops empties', () => {
     expect(splitKineticWords('  مرحبا   بعودتك  ')).toEqual(['مرحبا', 'بعودتك']);
     expect(splitKineticWords('')).toEqual([]);
+  });
+});
+
+describe('KineticHeading — rich children (r424-a A9)', () => {
+  it('word-splits text leaves in document order, preserving the Em wrapper + underline', () => {
+    const { container } = render(
+      <h1><KineticHeading>ما يعمل <Em>اليوم،</Em> وما هو محاكاة</KineticHeading></h1>,
+    );
+    const tiles = [...container.querySelectorAll('.kh-word')];
+    expect(tiles.map((t) => t.textContent)).toEqual(['ما', 'يعمل', 'اليوم،', 'وما', 'هو', 'محاكاة']);
+    // the emphasised word keeps its seat + hand-drawn underline svg
+    const em = container.querySelector('.w369-em');
+    expect(em?.querySelector('.kh-word')?.textContent).toBe('اليوم،');
+    expect(em?.querySelector('svg.w369-underline')).not.toBeNull();
+    // stagger indices run across the element boundary, in order
+    expect(tiles.map((t) => (t as HTMLElement).style.getPropertyValue('--kh-i')))
+      .toEqual(['0', '1', '2', '3', '4', '5']);
+    // the sentence reads verbatim (accessible name unchanged)
+    expect(container.querySelector('h1')?.textContent).toBe('ما يعمل اليوم، وما هو محاكاة');
   });
 });
 

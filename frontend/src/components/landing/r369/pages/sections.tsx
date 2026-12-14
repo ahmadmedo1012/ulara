@@ -84,7 +84,12 @@ export function ArticleSection({
     <section className="p369-article-sec" id={id} ref={ref}>
       <h2 className="p369-article-head">
         <span className="p369-article-num" aria-hidden="true">{n}</span>
-        {title}
+        {/* r424-a · A9: string section heads rise word-by-word like
+            the PageHead h1 (A8) and the legal bars (A3) — these were
+            the last static heads on the public sheets. ReactNode
+            titles keep their authored shape (callers who want the
+            rise pass a KineticHeading explicitly). */}
+        {typeof title === 'string' ? <KineticHeading text={title} /> : title}
       </h2>
       <div className="p369-article-body">{children}</div>
     </section>
@@ -118,7 +123,7 @@ export function BandSection({
       <div className="w369-band-head">
         <span className="w369-band-num" aria-hidden="true">{n}</span>
         <p className="w369-band-kicker"><Glyph name={icon} size={16} />{kicker}</p>
-        <h2 className="w369-h2">{title}</h2>
+        <h2 className="w369-h2">{typeof title === 'string' ? <KineticHeading text={title} /> : title}</h2>
         {body ? <p className="w369-body">{body}</p> : null}
       </div>
       {children ? <div className="w369-band-body" ref={ref}>{children}</div> : null}

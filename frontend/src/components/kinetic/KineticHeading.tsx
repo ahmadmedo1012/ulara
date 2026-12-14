@@ -19,7 +19,7 @@
  * The words stay real text nodes (no aria-hidden fanfare), so the
  * heading's accessible name is the sentence itself, unchanged.
  */
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, cloneElement, isValidElement, useEffect, useRef, useState, type ReactNode } from 'react';
 import '../../styles/public/kinetic.css';
 
 /** Trailing sentence punctuation bound to the last word. */
@@ -56,12 +56,56 @@ export function splitKineticWords(text: string): string[] {
 }
 
 interface KineticHeadingProps {
-  text: string;
+  /** Plain-string contract (every existing caller). */
+  text?: string;
+  /** r424-a · A9 — rich contract: authored nodes (an <Em> seat, a
+   * pinned break) keep their shape; only their TEXT nodes are
+   * word-split, in document order, so Em titles on the public
+   * sheets rise word-by-word like the string heads do. Element
+   * wrappers are cloned, never flattened — the Em underline svg
+   * and its inline-block box survive untouched. */
+  children?: ReactNode;
   /** Extra class on the wrapper (e.g. the cinematic auth seat). */
   className?: string;
 }
 
-export function KineticHeading({ text, className }: KineticHeadingProps) {
+/** Word-split a rich heading tree in place: text leaves become
+ *  .kh-word tiles (stagger index carried across element borders),
+ *  leading/trailing spaces at element seams survive as real text
+ *  nodes, whitespace-only leaves pass through verbatim. */
+function kineticize(node: ReactNode, counter: { n: number }): ReactNode {
+  if (typeof node === 'string') {
+    if (!node.trim()) return node;
+    const words = splitKineticWords(node);
+    const tiles = words.map((word) => {
+      const i = counter.n++;
+      return (
+        <span key={`${i}-${word}`} className="kh-word" style={{ '--kh-i': i } as React.CSSProperties}>
+          {word}
+        </span>
+      );
+    });
+    return (
+      <>
+        {/^\s/.test(node) ? ' ' : null}
+        {tiles.flatMap((tile, i) => (i > 0 ? [' ', tile] : [tile]))}
+        {/\s$/.test(node) ? ' ' : null}
+      </>
+    );
+  }
+  if (Array.isArray(node)) {
+    return node.map((child, i) => (
+      <Fragment key={i}>{kineticize(child, counter)}</Fragment>
+    ));
+  }
+  if (isValidElement(node)) {
+    const inner = (node.props as { children?: ReactNode }).children;
+    return cloneElement(node, undefined, kineticize(inner, counter));
+  }
+  return node;
+}
+
+export function KineticHeading({ text, children, className }: KineticHeadingProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const [inView, setInView] = useState(false);
 
@@ -89,10 +133,12 @@ export function KineticHeading({ text, className }: KineticHeadingProps) {
     return () => io.disconnect();
   }, [inView]);
 
-  const words = splitKineticWords(text);
+  const words = text !== undefined ? splitKineticWords(text) : null;
   return (
     <span ref={ref} className={`kh${inView ? ' is-in' : ''}${className ? ` ${className}` : ''}`}>
-      {words.map((word, i) => (
+      {words === null
+        ? kineticize(children, { n: 0 })
+        : words.map((word, i) => (
         <Fragment key={`${i}-${word}`}>
           {i > 0 ? ' ' : null}
           <span className="kh-word" style={{ '--kh-i': i } as React.CSSProperties}>

@@ -6,6 +6,11 @@ import { Em, PageHead, ArticleSection } from '../../components/landing/r369/page
 import { useLegalMeta } from '../legal/LegalSheet';
 import { Callout, FactRow, StickyToc } from '../public-kit/kit';
 import '../../styles/public/public-editorial.css';
+/* r424-a · A9 — world h1 rung on this sheet's own chunk (see sheet). */
+import '../../styles/public/public-sheets-r424.css';
+/* r424-a · A9 — the Em heads rise word-by-word (rich kinetic contract);
+   string heads ride ArticleSection's string case. */
+import { KineticHeading } from '../../components/kinetic/KineticHeading';
 
 /** /capabilities — «السجلّ» (R313 · WP-A1 · r369 slice B).
  *
@@ -60,7 +65,7 @@ export function CapabilitiesPage() {
           n="05"
           icon="check"
           kicker="سجلّ القدرات"
-          title={<>ما يعمل <Em>اليوم،</Em> وما هو محاكاة</>}
+          title={<KineticHeading>ما يعمل <Em>اليوم،</Em> وما هو محاكاة</KineticHeading>}
           lead="كل رقم يُحسب من حالة الميزات في النظام: يتغيّر مع التحديثات، لا مع الحملات."
           actions={(
             <>
@@ -115,7 +120,7 @@ export function CapabilitiesPage() {
           </ul>
         </ArticleSection>
 
-        <ArticleSection n="03" title={<>مساحة العمل التجريبية، <Em>وكلياتك</Em> تُبنى بعد انضمامك</>} id="cap-demo">
+        <ArticleSection n="03" title={<KineticHeading>مساحة العمل التجريبية، <Em>وكلياتك</Em> تُبنى بعد انضمامك</KineticHeading>} id="cap-demo">
           <p>بياناتها موسومة بوضوح ولا تشبه جامعة؛ والبنية الكاملة تُبنى من بيانات مؤسستك.</p>
           <dl className="p369-rail" aria-label="بيانات السجلّ">
             <div className="p369-rail-row">

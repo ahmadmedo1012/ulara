@@ -16,6 +16,15 @@ import { VISION_CONCEPTS, STATUS_LABEL, STATUS_COLOR, type VisionConcept } from 
 import { countAr } from '../../lib/format';
 import { formatNum } from '../../utils/numbers';
 import '../../styles/vision.css';
+/* r424-a · A9 — kinetic heads across the vision sheets (the string
+   contract, Dashboard precedent) + the app Reveal for the gallery
+   bands: `data-w2-reveal` is the PUBLIC shell's engine
+   (initWorldReveal mounts only in PublicShell/WorldLanding), so on
+   this AppShell page those bands stayed at opacity 0 forever —
+   the whole concept list was invisible (measured 2026-12-14).
+   Reveal owns its observer and cannot strand content. */
+import { KineticHeading } from '../../components/kinetic/KineticHeading';
+import { Reveal } from '../../components/motion/Reveal';
 
 /* 5-C5 (A12 P2-7): the detail page is a READING surface. Every value
  * below consumes the same grammar the platform's card headers use
@@ -113,7 +122,7 @@ export function VisionGalleryPage() {
           contract every recomposed index rides (community/competitions/
           colleges); the authored vision statement stays the h1. */}
       <PageHeader
-        title="الابتكارات القادمة"
+        title={<KineticHeading text="الابتكارات القادمة" />}
         icon={Sparkles}
         /* r351 A2 (Q3): header description retired — the concept rows
          * carry their own subjects. */
@@ -138,11 +147,11 @@ export function VisionGalleryPage() {
               in raw array order). The per-card badges keep the precise
               stage; the two bands give the scan order a lead story. */}
           {grouped.beta.length > 0 && (
-            <section aria-labelledby="vision-group-live" className="vision-group" data-w2-reveal>
+            <Reveal as="section" aria-labelledby="vision-group-live" className="vision-group">
               {/* baseline alignment keeps the counted-noun note on the
                   heading's rhythm (.vision-group-head). */}
               <header className="vision-group-head">
-                <h2 id="vision-group-live" className="vision-h2">جرّبها الآن</h2>
+                <h2 id="vision-group-live" className="vision-h2"><KineticHeading text="جرّبها الآن" /></h2>
                 <span className="text-xs text-subtle">
                   {countAr(grouped.beta.length, ['ابتكار متاح للتجربة', 'ابتكاران متاحان للتجربة', 'ابتكارات متاحة للتجربة', 'ابتكاراً متاحاً للتجربة'])}
                 </span>
@@ -152,12 +161,12 @@ export function VisionGalleryPage() {
                   <VisionConceptCard key={c.slug} concept={c} />
                 ))}
               </RowList>
-            </section>
+            </Reveal>
           )}
           {[...grouped.prototype, ...grouped.planning, ...grouped.research].length > 0 && (
-            <section aria-labelledby="vision-group-dev" className="vision-group" data-w2-reveal>
+            <Reveal as="section" aria-labelledby="vision-group-dev" className="vision-group">
               <header className="vision-group-head">
-                <h2 id="vision-group-dev" className="vision-h2">قيد التطوير</h2>
+                <h2 id="vision-group-dev" className="vision-h2"><KineticHeading text="قيد التطوير" /></h2>
                 <span className="text-xs text-subtle">
                   {countAr(
                     grouped.prototype.length + grouped.planning.length + grouped.research.length,
@@ -170,7 +179,7 @@ export function VisionGalleryPage() {
                   <VisionConceptCard key={c.slug} concept={c} />
                 ))}
               </RowList>
-            </section>
+            </Reveal>
           )}
 
           {/* Bottom note — honest framing (A8 P2-5): the old copy
@@ -244,7 +253,7 @@ export function VisionDetailPage() {
             {STATUS_LABEL[concept.status]}
           </Badge>
         </div>
-        <h1 className="vision-hero-title">{concept.title}</h1>
+        <h1 className="vision-hero-title"><KineticHeading text={concept.title} /></h1>
         <p className="page-subtitle">{concept.subtitle}</p>
       </div>
 
@@ -275,7 +284,7 @@ export function VisionDetailPage() {
         {/* Features — a real h2 (the page had zero heading levels under
             the h1; P2-7's reading-craft fix). */}
         <Card>
-          <h2 className="vision-h2">المميزات</h2>
+          <h2 className="vision-h2"><KineticHeading text="المميزات" /></h2>
           <div className="flex-col gap-2">
             {concept.features.map((f, i) => (
               <div key={i} className="list-row">
@@ -293,7 +302,7 @@ export function VisionDetailPage() {
         {/* How it works — numbered steps on gated tokens (was white-on-
             concept-gradient text, ungated). */}
         <Card>
-          <h2 className="vision-h2">كيف تعمل</h2>
+          <h2 className="vision-h2"><KineticHeading text="كيف تعمل" /></h2>
           <div className="flex-col gap-3">
             {concept.steps.map((s, i) => (
               <div key={i} className="flex gap-3 vision-step">
@@ -312,7 +321,7 @@ export function VisionDetailPage() {
 
       {/* Use cases */}
       <Card>
-        <h2 className="vision-h2">الاستخدامات المحتملة</h2>
+        <h2 className="vision-h2"><KineticHeading text="الاستخدامات المحتملة" /></h2>
         <div className="flex flex-wrap gap-2">
           {concept.useCases.map((u) => (
             <Badge key={u}>{u}</Badge>
