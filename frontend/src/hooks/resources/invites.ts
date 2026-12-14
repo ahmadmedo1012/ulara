@@ -26,7 +26,7 @@ export function useInvites() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['invites'], inst),
-    queryFn: () => unwrap<InviteRow[]>(api.get('/invites')),
+    queryFn: ({ signal }) => unwrap<InviteRow[]>(api.get('/invites', { signal })),
     staleTime: 15_000,
   });
 }

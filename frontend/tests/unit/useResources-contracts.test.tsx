@@ -372,7 +372,7 @@ describe('r164g — AI conversation hooks', () => {
     get.mockResolvedValueOnce({ data: rows });
     const { result } = renderHook(() => useAiConversations(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(get).toHaveBeenCalledWith('/ai/conversations');
+    expect(get).toHaveBeenCalledWith('/ai/conversations', { signal: expect.anything() });
     expect(result.current.data).toEqual(rows);
   });
 
@@ -475,7 +475,7 @@ describe('r180-F2 — offering grades entry pair', () => {
     });
     const { result } = renderHook(() => useOfferingGrades('off-1'), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(get).toHaveBeenCalledWith('/offerings/off-1/grades');
+    expect(get).toHaveBeenCalledWith('/offerings/off-1/grades', { signal: expect.anything() });
     expect(result.current.data?.map((g) => typeof g.score)).toEqual(['number', 'number']);
     expect(result.current.data?.[0]).toMatchObject({ score: 78.5, kind: 'MIDTERM' });
     expect(result.current.data?.[1]).toMatchObject({ score: 12, feedback: 'راجع الفصل الأول' });

@@ -163,8 +163,8 @@ export function useUnreadNotifications() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['notifications', 'unread-count'], inst),
-    queryFn: async () => {
-      const res = await api.get<{ data: Notification[]; meta: { unread: number } }>('/notifications?limit=1');
+    queryFn: async ({ signal }) => {
+      const res = await api.get<{ data: Notification[]; meta: { unread: number } }>('/notifications?limit=1', { signal });
       return res.data.meta?.unread ?? 0;
     },
     refetchInterval: 60_000, // refresh every minute

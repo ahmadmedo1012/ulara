@@ -36,7 +36,7 @@ export function useMyResearch() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['me', 'research'], inst),
-    queryFn: () => unwrap<ResearchPaper[]>(api.get('/me/research')),
+    queryFn: ({ signal }) => unwrap<ResearchPaper[]>(api.get('/me/research', { signal }))
   });
 }
 
@@ -44,7 +44,7 @@ export function useResearchQueue() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['research', 'queue'], inst),
-    queryFn: () => unwrap<ResearchPaper[]>(api.get('/research/queue')),
+    queryFn: ({ signal }) => unwrap<ResearchPaper[]>(api.get('/research/queue', { signal }))
   });
 }
 
@@ -52,7 +52,7 @@ export function usePublishedResearch() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['research', 'published'], inst),
-    queryFn: () => unwrap<ResearchPaper[]>(api.get('/research/published')),
+    queryFn: ({ signal }) => unwrap<ResearchPaper[]>(api.get('/research/published', { signal }))
   });
 }
 
@@ -71,9 +71,10 @@ export function useResearchSearch(query: string) {
      * papers server-side — scoped key (switch re-keys). */
     queryKey: withInstitutionScope(['research', 'search', trimmed], inst),
     enabled: trimmed.length >= 2,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await api.get<{ data: ResearchSearchHit[]; meta: { query: string; total: number } }>(
         `/research/search?q=${encodeURIComponent(trimmed)}`,
+        { signal },
       );
       return res.data;
     },
@@ -109,7 +110,7 @@ export function useAnnotations(paperId: string | undefined) {
   return useQuery({
     queryKey: withInstitutionScope(['annotations', paperId], inst),
     enabled: !!paperId,
-    queryFn: () => unwrap<PaperAnnotation[]>(api.get(`/research/${paperId}/annotations`)),
+    queryFn: ({ signal }) => unwrap<PaperAnnotation[]>(api.get(`/research/${paperId}/annotations`, { signal }))
   });
 }
 export function useCreateAnnotation(paperId: string | undefined) {

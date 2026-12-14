@@ -23,7 +23,7 @@ interface UserAchievement {
 export function useMyAchievements() {
   return useQuery({
     queryKey: ['me', 'achievements'],
-    queryFn: () => unwrap<UserAchievement[]>(api.get('/me/achievements')),
+    queryFn: ({ signal }) => unwrap<UserAchievement[]>(api.get('/me/achievements', { signal }))
   });
 }
 
@@ -35,7 +35,7 @@ interface UserSkill {
 export function useMySkills() {
   return useQuery({
     queryKey: ['me', 'skills'],
-    queryFn: () => unwrap<UserSkill[]>(api.get('/me/skills')),
+    queryFn: ({ signal }) => unwrap<UserSkill[]>(api.get('/me/skills', { signal }))
   });
 }
 
@@ -70,7 +70,7 @@ export interface TrainingTrackCard {
 export function useTrainingCatalog() {
   return useQuery({
     queryKey: ['training', 'catalog'],
-    queryFn: () => unwrap<TrainingTrackCard[]>(api.get('/training/catalog')),
+    queryFn: ({ signal }) => unwrap<TrainingTrackCard[]>(api.get('/training/catalog', { signal }))
   });
 }
 
@@ -106,7 +106,7 @@ export function useTrainingTrack(slug: string | undefined) {
   return useQuery({
     queryKey: ['training', 'track', slug],
     enabled: !!slug,
-    queryFn: () => unwrap<TrainingTrackDetail>(api.get(`/training/tracks/${slug}`)),
+    queryFn: ({ signal }) => unwrap<TrainingTrackDetail>(api.get(`/training/tracks/${slug}`, { signal }))
   });
 }
 
@@ -164,7 +164,7 @@ interface TrainingMeSummary {
 export function useTrainingMe() {
   return useQuery({
     queryKey: ['training', 'me'],
-    queryFn: () => unwrap<TrainingMeSummary>(api.get('/training/me')),
+    queryFn: ({ signal }) => unwrap<TrainingMeSummary>(api.get('/training/me', { signal }))
   });
 }
 
@@ -181,7 +181,7 @@ interface UserBadgeRow {
 export function useMyBadges() {
   return useQuery({
     queryKey: ['training', 'me', 'badges'],
-    queryFn: () => unwrap<UserBadgeRow[]>(api.get('/training/me/badges')),
+    queryFn: ({ signal }) => unwrap<UserBadgeRow[]>(api.get('/training/me/badges', { signal }))
   });
 }
 
@@ -199,7 +199,7 @@ export interface TrainingCertificate {
 export function useMyTrainingCerts() {
   return useQuery({
     queryKey: ['training', 'me', 'certificates'],
-    queryFn: () => unwrap<TrainingCertificate[]>(api.get('/training/me/certificates')),
+    queryFn: ({ signal }) => unwrap<TrainingCertificate[]>(api.get('/training/me/certificates', { signal }))
   });
 }
 
@@ -215,6 +215,6 @@ interface LeaderboardRow {
 export function useTrainingLeaderboard() {
   return useQuery({
     queryKey: ['training', 'leaderboard'],
-    queryFn: () => unwrap<LeaderboardRow[]>(api.get('/training/leaderboard')),
+    queryFn: ({ signal }) => unwrap<LeaderboardRow[]>(api.get('/training/leaderboard', { signal }))
   });
 }

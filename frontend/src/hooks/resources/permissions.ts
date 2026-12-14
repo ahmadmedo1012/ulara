@@ -52,6 +52,6 @@ export function useMyPermissions() {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['me', 'permissions'], inst),
-    queryFn: () => unwrap<MyPermissions>(api.get('/me/permissions')),
+    queryFn: ({ signal }) => unwrap<MyPermissions>(api.get('/me/permissions', { signal }))
   });
 }

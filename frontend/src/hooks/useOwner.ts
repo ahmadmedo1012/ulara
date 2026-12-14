@@ -58,7 +58,7 @@ interface PaginatedResponse<T> {
 export function useOwnerStats() {
   return useQuery({
     queryKey: ['owner', 'stats'],
-    queryFn: () => unwrap<OwnerStats>(api.get('/owner/stats')),
+    queryFn: ({ signal }) => unwrap<OwnerStats>(api.get('/owner/stats', { signal })),
     staleTime: 30_000,
   });
 }
@@ -71,9 +71,10 @@ export function useOwnerUsers(params: { page?: number; limit?: number; q?: strin
   const { page = 1, limit = 20, q, role } = params;
   return useQuery({
     queryKey: ['owner', 'users', { page, limit, q, role }],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await api.get<PaginatedResponse<OwnerUser>>('/owner/users', {
         params: { page, limit, q, role },
+        signal,
       });
       return res.data;
     },
@@ -85,9 +86,10 @@ export function useOwnerActivity(params: { page?: number; limit?: number } = {})
   const { page = 1, limit = 20 } = params;
   return useQuery({
     queryKey: ['owner', 'activity', { page, limit }],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await api.get<PaginatedResponse<AuditLogEntry>>('/owner/activity', {
         params: { page, limit },
+        signal,
       });
       return res.data;
     },
@@ -186,7 +188,7 @@ interface GovernanceMetrics {
 export function useOwnerRealtime() {
   return useQuery({
     queryKey: ['owner', 'realtime'],
-    queryFn: () => unwrap<RealtimeMetrics>(api.get('/owner/realtime')),
+    queryFn: ({ signal }) => unwrap<RealtimeMetrics>(api.get('/owner/realtime', { signal })),
     refetchInterval: 15_000,
     refetchIntervalInBackground: false,
     staleTime: 12_000,
@@ -196,7 +198,7 @@ export function useOwnerRealtime() {
 export function useOwnerAiMetrics() {
   return useQuery({
     queryKey: ['owner', 'ai-metrics'],
-    queryFn: () => unwrap<AiMetrics>(api.get('/owner/ai-metrics')),
+    queryFn: ({ signal }) => unwrap<AiMetrics>(api.get('/owner/ai-metrics', { signal })),
     staleTime: 60_000,
   });
 }
@@ -204,7 +206,7 @@ export function useOwnerAiMetrics() {
 export function useOwnerAlerts() {
   return useQuery({
     queryKey: ['owner', 'alerts'],
-    queryFn: () => unwrap<OperationalAlert[]>(api.get('/owner/alerts')),
+    queryFn: ({ signal }) => unwrap<OperationalAlert[]>(api.get('/owner/alerts', { signal })),
     staleTime: 30_000,
   });
 }
@@ -223,7 +225,7 @@ export function useResolveAlert() {
 export function useOwnerLoginAnalytics() {
   return useQuery({
     queryKey: ['owner', 'login-analytics'],
-    queryFn: () => unwrap<LoginAnalytics>(api.get('/owner/login-analytics')),
+    queryFn: ({ signal }) => unwrap<LoginAnalytics>(api.get('/owner/login-analytics', { signal })),
     staleTime: 60_000,
   });
 }
@@ -238,7 +240,7 @@ interface OwnerEducation {
 export function useOwnerEducation() {
   return useQuery({
     queryKey: ['owner', 'education'],
-    queryFn: () => unwrap<OwnerEducation>(api.get('/owner/education')),
+    queryFn: ({ signal }) => unwrap<OwnerEducation>(api.get('/owner/education', { signal })),
     staleTime: 60_000,
   });
 }
@@ -290,7 +292,7 @@ interface OwnerSystem {
 export function useOwnerSystem() {
   return useQuery({
     queryKey: ['owner', 'system'],
-    queryFn: () => unwrap<OwnerSystem>(api.get('/owner/system')),
+    queryFn: ({ signal }) => unwrap<OwnerSystem>(api.get('/owner/system', { signal })),
     staleTime: 30_000,
     /* r327 Y7 — the System console refreshes on ONE bounded cadence: a
      * 30s poll while the tab is visible (never in the background — an
@@ -308,7 +310,7 @@ export function useOwnerSystem() {
 export function useOwnerSettings() {
   return useQuery({
     queryKey: ['owner', 'settings'],
-    queryFn: () => unwrap<PlatformSetting[]>(api.get('/owner/settings')),
+    queryFn: ({ signal }) => unwrap<PlatformSetting[]>(api.get('/owner/settings', { signal }))
   });
 }
 
@@ -326,7 +328,7 @@ export function useUpdateSetting() {
 export function useOwnerFeatureFlags() {
   return useQuery({
     queryKey: ['owner', 'feature-flags'],
-    queryFn: () => unwrap<FeatureFlag[]>(api.get('/owner/feature-flags')),
+    queryFn: ({ signal }) => unwrap<FeatureFlag[]>(api.get('/owner/feature-flags', { signal }))
   });
 }
 
@@ -352,7 +354,7 @@ export function useToggleFeatureFlag() {
 export function useOwnerGovernance() {
   return useQuery({
     queryKey: ['owner', 'governance'],
-    queryFn: () => unwrap<GovernanceMetrics>(api.get('/owner/governance')),
+    queryFn: ({ signal }) => unwrap<GovernanceMetrics>(api.get('/owner/governance', { signal })),
     staleTime: 60_000,
   });
 }
