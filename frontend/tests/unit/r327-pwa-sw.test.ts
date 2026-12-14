@@ -93,12 +93,21 @@ describe('r327 E2 — the honest pilot service worker contract', () => {
     expect(html).toContain('dir="rtl"');
     expect(html).toContain('لا يوجد اتصال');
     /* r405 merge pin: the retry is a real reload <button> (public lane's
-       click law — no dead href="" anchors); was '<a href="">' */
-    expect(html).toContain('<button type="button" onclick="location.reload()">أعد المحاولة</button>');
-    // r397 — Ink & Lapis offline plate: aged paper ground · calligraphic ink · 18px pill.
+       click law — no dead href="" anchors); was '<a href="">'.
+       r424-a · A10: the reload rides a hashed inline script block, NOT
+       an onclick attribute — prod CSP (vercel.json script-src) carries
+       'self' + sha256 hashes only, so the attribute handler never ran
+       in production. The script also reloads on the 'online' event
+       (ErrorBoundary parity). Pins fail if either regresses. */
+    expect(html).toContain('<button type="button" id="retry">أعد المحاولة</button>');
+    expect(html).not.toContain('onclick=');
+    expect(html).toContain("getElementById('retry').addEventListener('click'");
+    expect(html).toContain("addEventListener('online'");
+    expect(html).toContain('<a class="home" href="/">العودة إلى الرئيسية</a>');
+    // r397 — Ink & Lapis offline plate: aged paper ground · calligraphic ink.
     expect(html).toContain('--bg: #FBF6EC'); // r401 world re-key
     expect(html).toContain('--ink: #1E1A3C'); // r401 world re-key
-    expect(html).toContain('border-radius: 18px');
+    expect(html).toContain('border-radius: 999px'); // r424-a · A10: pill actions, the .btn grammar
   });
 });
 

@@ -41,8 +41,12 @@ describe('r371 — install and offline surfaces speak the r369 canon', () => {
     expect(offline).toContain(`--bg: ${NIGHT}`);
     expect(offline).toContain('--amber: #B8680A'); // r401 world re-key: the amber-deep glyph register
     // honest retry action, still a real link
-    /* r405 merge pin: real reload <button> (public lane click law), was dead <a href=""> */
-    expect(offline).toContain('<button type="button" onclick="location.reload()">أعد المحاولة</button>');
+    /* r405 merge pin: real reload <button> (public lane click law), was dead <a href="">
+       r424-a · A10: reload rides the CSP-hashed inline script (the
+       onclick attribute is blocked by prod script-src) + 'online'
+       auto-retry — pinned in r327-pwa-sw.test.ts, mirrored here. */
+    expect(offline).toContain('<button type="button" id="retry">أعد المحاولة</button>');
+    expect(offline).not.toContain('onclick=');
     // notch-safe: the card pads by the device insets it can see
     expect(offline).toContain('env(safe-area-inset-top)');
     expect(offline).toContain('viewport-fit=cover');
@@ -53,7 +57,11 @@ describe('r371 — install and offline surfaces speak the r369 canon', () => {
     expect(offline).not.toContain('#2540D9'); // royal — info/link only now
     expect(offline).not.toContain('#F2F1EC'); // the retired paper ground
     expect(offline).not.toContain('border-radius: 0'); // the retired square
-    expect(offline).not.toContain('IBM Plex');
+    /* r424-a · A10: the Plex ban is RETIRED — the plate now loads the
+       self-hosted Plex/Reem faces for error-sheet parity (they ride
+       the SW runtime font cache; system-ui remains the fallback).
+       The retired identity stays retired: royal blue + old paper. */
+    expect(offline).toContain('@font-face { font-family: "IBM Plex Sans Arabic"');
   });
 
   it('iOS can open the home-screen icon as an app window (standalone trio)', () => {
