@@ -5,8 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  AlertCircle, ArrowLeft, Eye, EyeOff,
-  FlaskConical, X,
+  AlertCircle, ArrowLeft, Check, Eye, EyeOff, FlaskConical, X,
 } from 'lucide-react';
 import { Icon } from '../components/Icon';
 import { PublicShell } from '../components/landing/r369/pages/PublicShell';
@@ -644,7 +643,7 @@ export default function AuthPage() {
               {succeeded ? (
                 <>
                   <span className="auth-success-check" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                    <Icon icon={Check} size={22} strokeWidth={2.6} />
                   </span>
                   <span>تم الدخول</span>
                 </>

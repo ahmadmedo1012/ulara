@@ -3,7 +3,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowLeft } from 'lucide-react';
+import {
+  AlertCircle, ArrowLeft, Check,
+} from 'lucide-react';
 import { Icon } from '../../components/Icon';
 /* r420 P5 · cinematic kinetic display title. */
 import { KineticHeading } from '../../components/kinetic/KineticHeading';
@@ -147,7 +149,7 @@ export default function ForgotPasswordPage() {
                       check as the login/register submits, sealing the
                       confirmation as the panel rises in. */}
                   <span className="auth-success-check" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                    <Icon icon={Check} size={22} strokeWidth={2.6} />
                   </span>
                   تم استلام طلب استعادة كلمة المرور.
                 </p>

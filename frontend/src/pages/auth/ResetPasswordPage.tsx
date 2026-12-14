@@ -4,7 +4,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../lib/routes';
-import { AlertCircle, ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import {
+  AlertCircle, ArrowLeft, Check, Eye, EyeOff,
+} from 'lucide-react';
 import { Icon } from '../../components/Icon';
 /* r420 P5 · cinematic kinetic display titles. */
 import { KineticHeading } from '../../components/kinetic/KineticHeading';
@@ -167,7 +169,7 @@ export default function ResetPasswordPage() {
                     at seal scale). The 2.4s redirect is unchanged. */}
                 <span className="auth-success-seal" aria-hidden="true">
                   <span className="auth-success-check">
-                    <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                    <Icon icon={Check} size={22} strokeWidth={2.6} />
                   </span>
                 </span>
                 <h1 className="auth-form-title"><KineticHeading className="kh-cine" text="تمّ تغيير كلمة المرور" /></h1>

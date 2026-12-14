@@ -765,7 +765,7 @@ function StudentForm({ form, error, isPending, succeeded, faculties, institution
         {succeeded ? (
           <>
             <span className="auth-success-check" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>
+              <Icon icon={Check} size={22} strokeWidth={2.6} />
             </span>
             <span>تم إنشاء الحساب</span>
           </>
@@ -942,7 +942,7 @@ function TeacherForm({ form, error, isPending, succeeded, faculties, institution
         {succeeded ? (
           <>
             <span className="auth-success-check" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" /></svg>
+              <Icon icon={Check} size={22} strokeWidth={2.6} />
             </span>
             <span>تم إنشاء الحساب</span>
           </>

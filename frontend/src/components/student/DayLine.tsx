@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { countAr } from '../../lib/format';
+import { DrawnRing } from '../charts/DrawnRing';
 import { useLifeReveal } from './useLifeReveal';
 
 /* ═════════════════════════════════════════════════════════════════════
@@ -361,20 +362,7 @@ export default function DayLine({ name, slots, pending = false }: DayLineProps) 
               role="img"
               aria-label={`مضى ${model.dayPct}٪ من وقت محاضرات اليوم`}
             >
-              <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
-                <circle className="dline-ring-track" cx="28" cy="28" r="24" />
-                <circle
-                  className="dline-ring-fill"
-                  cx="28"
-                  cy="28"
-                  r="24"
-                  pathLength={100}
-                  style={{
-                    strokeDasharray: 100,
-                    strokeDashoffset: 100 - model.dayPct,
-                  }}
-                />
-              </svg>
+              <DrawnRing pct={model.dayPct} />
               <span className="dline-ring-num" dir="ltr">
                 {model.dayPct}
                 <span className="dline-ring-unit">٪</span>
