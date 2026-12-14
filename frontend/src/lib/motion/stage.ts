@@ -146,8 +146,12 @@ export function stageMatchMedia(
 
 /**
  * Word-masked headline split (Arabic-safe: WORDS only, never chars —
- * letter splitting would break joining). The h1 keeps its accessible
- * name on the parent; SplitText sets aria-hidden on the split words.
+ * letter splitting would break joining). r427: the split rides GSAP's
+ * aria:'auto' — the split words carry aria-hidden and the TARGET keeps
+ * its accessible name (aria-label = the original text) — the previous
+ * 'hidden' erased every split heading from the a11y tree (seven section
+ * titles + the hero lines went silent for assistive tech, and LH's
+ * heading-order read h1→h3 skips where the h2s used to be).
  * Returns the instance; callers revert() on unmount (useGSAP does).
  */
 export function splitStageWords(target: Element): SplitText {
@@ -156,7 +160,7 @@ export function splitStageWords(target: Element): SplitText {
     type: 'words',
     mask: 'words',
     wordsClass: 'stage-w',
-    aria: 'hidden',
+    aria: 'auto',
   });
 }
 
