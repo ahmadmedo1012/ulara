@@ -20,27 +20,36 @@ const OWNER_ROUTES = [
   '/owner/system',
 ];
 
-test.use({ e2eRole: 'OWNER' });
+const VIEWPORTS = [
+  { width: 1440, height: 900 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+];
 
-for (const theme of ['light', 'dark'] as const) {
-for (const route of OWNER_ROUTES) {
-  test(`axe clean (${theme}): ${route}`, async ({ page }) => {
-    await page.addInitScript((t) => {
-      try { localStorage.setItem('ulara-theme', JSON.stringify({ state: { mode: t, modeUpdatedAt: 0 }, version: 2 })); } catch {}
-    }, theme);
-    await page.goto(route, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(1500);
-    // inject axe-core
-    await page.addScriptTag({ path: '../node_modules/axe-core/axe.min.js' });
-    const results = await page.evaluate(async () => {
-      // @ts-ignore
-      return await (window as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] });
-    });
-    const violations = (results as any).violations || [];
-    if (violations.length) {
-      console.log('AXE VIOLATIONS', route, JSON.stringify(violations.map((v: any) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }))));
+const THEMES = ['light', 'dark'] as const;
+
+for (const theme of THEMES) {
+  for (const vp of VIEWPORTS) {
+    for (const route of OWNER_ROUTES) {
+      test(`axe clean (${theme} ${vp.width}): ${route}`, async ({ page }) => {
+        await page.addInitScript((t) => {
+          try { localStorage.setItem('ulara-theme', JSON.stringify({ state: { mode: t, modeUpdatedAt: 0 }, version: 2 })); } catch {}
+        }, theme);
+        await page.setViewportSize(vp);
+        await page.goto(route, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(1500);
+        await page.addScriptTag({ path: '../node_modules/axe-core/axe.min.js' });
+        const results = await page.evaluate(async () => {
+          // @ts-ignore
+          return await (window as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] });
+        });
+        const violations = (results as any).violations || [];
+        const serious = violations.filter((v: any) => v.impact === 'critical' || v.impact === 'serious');
+        if (serious.length) {
+          console.log('AXE VIOLATIONS', theme, vp.width, route, JSON.stringify(serious.map((v: any) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }))));
+        }
+        expect(serious).toEqual([]);
+      });
     }
-    expect(violations.filter((v: any) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
-  });
-}
+  }
 }
