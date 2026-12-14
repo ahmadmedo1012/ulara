@@ -4,7 +4,7 @@
 
 /* r422-a3 orphan sweep — the whole registry-strip grammar
    (.cg-strip / .cg-strip-label / .cg-strip-text / .cg-strip-links /
-   .fo-text-link) is proven-zero: no reference in src/**/*.tsx|ts or
-   tests, no template-literal construction (no `cg-` fragment), and
+   .fo-text-link) is proven-zero: no reference in any src tsx/ts file
+   or tests, no template-literal construction (no `cg-` fragment), and
    0 nodes in the live landing DOM at 1440+390. Rules removed; the
    file + import stay so the seat's history survives. */

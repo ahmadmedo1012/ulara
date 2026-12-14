@@ -11,11 +11,9 @@
 .w2-faq .w2-faq-q span:first-child {
   min-inline-size: 0;
   text-wrap: balance;
-}
-/* the flex gap is physical padding here (button padding-inline-end
-   s5) — a long balanced line still kissed the icon; give the text
-   its own breathing room at the end edge */
-.w2-faq .w2-faq-q span:first-child {
+  /* the flex gap is physical padding here (button padding-inline-end
+     s5) — a long balanced line still kissed the icon; give the text
+     its own breathing room at the end edge */
   padding-inline-end: var(--w-s4);
 }
 .w2-faq .w2-faq-q {

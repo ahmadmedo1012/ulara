@@ -405,12 +405,10 @@
 @media (prefers-reduced-motion: reduce) {
   .dline-block {
     animation: none;
+    transition: none;
   }
   .dline.life-in .dline-ring-fill {
     animation: none;
-  }
-  .dline-block {
-    transition: none;
   }
 }
 

@@ -364,6 +364,12 @@
   position: relative;
   display: flex;
   align-items: center;
+  border-radius: var(--r-full, 999px);
+  /* r424-a · A12: card elevation — the flat pill vanished into the
+     paper ground (measured in the A12 before-shots); the focus ring
+     replaces the shadow while focused, never stacks under it. */
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--t-fast) var(--ease-out);
 }
 .w369 .r405-help-search-icon {
   position: absolute;
@@ -412,15 +418,9 @@
        (scoped .r424-help) so search + first answers own the fold;
        the JSX title (pinned break + Em) rises as one on load.
    3 · chips + the contact channel CTA wore the same double royal
-       ring — single amber ring, matching the auth sheets. */
-.w369 .r405-help-search {
-  border-radius: var(--r-full, 999px);
-  /* r424-a · A12: card elevation — the flat pill vanished into the
-     paper ground (measured in the A12 before-shots); the focus ring
-     replaces the shadow while focused, never stacks under it. */
-  box-shadow: var(--shadow-card);
-  transition: box-shadow var(--t-fast) var(--ease-out);
-}
+       ring — single amber ring, matching the auth sheets.
+   r427: the A8 declarations on .r405-help-search merged into the
+   rule above (duplicate-selector cure, computed-identical). */
 .w369 .r405-help-search:focus-within {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 32%, transparent);
 }

@@ -69,23 +69,23 @@
   /* the paper screen IS the panel now — drop the dashed inner frame */
   .w2-pillars.r5-pillars .r5-demo { border: 0; background: transparent; padding: 0; margin: 0; gap: var(--w-s5); inline-size: 100%; block-size: 100%; align-self: stretch; justify-self: stretch; }
   .w2-pillars.r5-pillars .r5-demo-flag { background: var(--w-amber-soft); }
-  .w2-pillars.r5-pillars .r5-demo-lects li { border-block-end: 1px solid color-mix(in srgb, var(--w-ink) 8%, transparent); padding-block: var(--w-s2); }
   .w2-pillars.r5-pillars .r5-demo-row { border-block-end: 1px solid color-mix(in srgb, var(--w-ink) 8%, transparent); padding-block: var(--w-s2); }
-  .w2-pillars.r5-pillars .r5-demo-ring { inline-size: 132px; }
+  .w2-pillars.r5-pillars .r5-demo-ring { inline-size: 132px; align-self: center; }
   .w2-pillars.r5-pillars .r5-demo-lects li i { inline-size: 13px; block-size: 13px; }
   .w2-pillars.r5-pillars .r5-demo-lects { align-content: space-evenly; block-size: 100%; gap: var(--w-s4); }
-  .w2-pillars.r5-pillars .r5-demo-rows { align-content: space-evenly; block-size: 100%; }
+  .w2-pillars.r5-pillars .r5-demo-rows { align-content: space-evenly; block-size: 100%; gap: var(--w-s3); }
   .w2-pillars.r5-pillars .r5-demo--stats { align-content: space-evenly; }
   .w2-pillars.r5-pillars .r5-demo--exam { align-content: space-evenly; }
-  .w2-pillars.r5-pillars .r5-demo-ring { align-self: center; }
   .w2-pillars.r5-pillars .r5-rail-count { white-space: nowrap; }
   .w2-pillars.r5-pillars .r5-demo-ring-svg { inline-size: 128px; block-size: 128px; }
   .w2-pillars.r5-pillars .r5-demo-ring-track,
   .w2-pillars.r5-pillars .r5-demo-ring-val { stroke-width: 8; }
   .w2-pillars.r5-pillars .r5-demo-ring b { font-size: 1.45rem; }
-  .w2-pillars.r5-pillars .r5-demo-lects li { font-size: 1.02rem; padding-block: 3px; }
+  /* r427 duplicate-selector cure: the second «.r5-demo-lects li» rule
+     (font 1.02rem, padding 3px) rides the first — the later 3px padding
+     won the cascade, so the merged rule is computed-identical. */
+  .w2-pillars.r5-pillars .r5-demo-lects li { border-block-end: 1px solid color-mix(in srgb, var(--w-ink) 8%, transparent); padding-block: 3px; font-size: 1.02rem; }
   .w2-pillars.r5-pillars .r5-demo-lects li em { font-size: 0.85rem; }
-  .w2-pillars.r5-pillars .r5-demo-rows { gap: var(--w-s3); }
   .w2-pillars.r5-pillars .r5-demo-row b { font-size: 1.05rem; }
   .w2-pillars.r5-pillars .r5-demo-row span { font-size: 0.9rem; }
   .w2-pillars.r5-pillars .r5-demo-row i { inline-size: 12px; block-size: 12px; }
