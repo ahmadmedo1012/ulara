@@ -29,8 +29,8 @@ import { socialApi } from "@/api/social";
 import type { Announcement, Lecture, Material } from "@/api/types";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette } from "@/design/theme";
-import { sp, touchFloor } from "@/design/tokens";
-import { T, MonoLabel } from "@/components/ui/text";
+import { radius, sp, touchFloor } from "@/design/tokens";
+import { T } from "@/components/ui/text";
 import { Screen } from "@/components/ui/screen";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { DataList, makeRow } from "@/components/ui/data";
@@ -61,7 +61,11 @@ const COURSE_TABS: { key: CourseTab; label: string }[] = [
   { key: "announcements", label: "الإعلانات" },
 ];
 
-/* ══ segmented tabs (active state = the screen's one accent chrome) ═══ */
+/* ══ segmented tabs (active state = the screen's one accent chrome) ═══
+ * r424-r2 B6 — inset pill rail (Things 3 grammar): the selected segment
+ * is an accent-soft pill 2dp inside a rounded hairline container,
+ * instead of a flush full-bleed square block whose corners clashed
+ * with the identity card's radius below it. */
 
 function CourseTabs({ tab, onChange }: { tab: CourseTab; onChange: (t: CourseTab) => void }) {
   const p = usePalette();
@@ -69,7 +73,14 @@ function CourseTabs({ tab, onChange }: { tab: CourseTab; onChange: (t: CourseTab
     <View
       accessibilityRole="tablist"
       accessibilityLabel="أقسام المقرّر"
-      style={{ flexDirection: "row", borderWidth: StyleSheet.hairlineWidth, borderColor: p.border }}
+      style={{
+        flexDirection: "row",
+        padding: sp[2],
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: p.border,
+        borderRadius: radius.md,
+        backgroundColor: p.surface,
+      }}
     >
       {COURSE_TABS.map(({ key, label }) => {
         const active = tab === key;
@@ -87,11 +98,12 @@ function CourseTabs({ tab, onChange }: { tab: CourseTab; onChange: (t: CourseTab
             }}
             style={({ pressed }) => [{
               /* minHeight, not height — a 200% font may wrap the label;
-               * the 44pt floor stays. */
+               * the 48dp floor stays (2dp rail padding rides outside). */
               flex: 1,
               minHeight: touchFloor,
               alignItems: "center",
               justifyContent: "center",
+              borderRadius: radius.sm,
               backgroundColor: active ? p.accentSoft : "transparent",
             }, pressed && { opacity: pressFeedback.linkOpacity }]}
           >
@@ -150,11 +162,18 @@ const LectureRow = makeRow<Lecture, { index: number }>(({ item, index }) => {
                 borderColor: p.border,
               }}
             >
-              <MonoLabel>{String(item.ordinal).padStart(2, "0")}</MonoLabel>
+              {/* lining ink numerals (r424-r2 B6): the mono seat read as
+                  faint slashed zeros on surfaceHover — the ordinal is a
+                  title-adjacent numeral, inked like one. */}
+              <T variant="sm" weight="bold" style={{ color: p.text }}>
+                {String(item.ordinal).padStart(2, "0")}
+              </T>
             </View>
           )}
           <View style={{ flex: 1, gap: 2 }}>
-            <T variant="body" weight="bold" numberOfLines={1}>
+            {/* 2 lines (B6): long lecture titles wrap instead of clipping
+                mid-phrase against the watch-state badge. */}
+            <T variant="body" weight="bold" numberOfLines={2}>
               {item.title}
             </T>
             <T variant="xs" color="muted" numberOfLines={1}>
@@ -169,7 +188,9 @@ const LectureRow = makeRow<Lecture, { index: number }>(({ item, index }) => {
           <Badge label={chip.label} tone={chip.tone} />
         </View>
         {pending > 0 ? (
-          <T variant="xs" color="muted">
+          /* indented to the title column (72dp tile + 10dp gap) — flush
+             to the card edge it read as a stray caption (B6). */
+          <T variant="xs" color="muted" style={{ marginStart: 72 + sp[10] }}>
             {countAr(pending, [
               "نقطة تفاعل متبقية واحدة",
               "نقطتا تفاعل متبقيتان",
@@ -461,15 +482,19 @@ export default function CourseDetailScreen() {
             </RingProgress>
           </View>
 
-          <T variant="sm" color="secondary">
-            {teacher ? `د. ${teacher.firstName} ${teacher.lastName}` : "بلا أستاذ مسجَّل"}
-            {course?.credits
-              ? ` · ${countAr(course.credits, ["ساعة معتمدة واحدة", "ساعتان معتمدتان", "ساعات معتمدة", "ساعة معتمدة"])}`
-              : ""}
-          </T>
-          <T variant="xs" color="muted">
-            {`فصل ${full.data.term} · القاعة ${full.data.room ?? "تُحدَّد لاحقاً"}`}
-          </T>
+          {/* meta stack (B6): one caption block, uniform xs rung and
+              tight leading — was sm/xs tier jumps at card-gap rhythm. */}
+          <View style={{ gap: sp[2] }}>
+            <T variant="xs" weight="medium" color="secondary">
+              {teacher ? `د. ${teacher.firstName} ${teacher.lastName}` : "بلا أستاذ مسجَّل"}
+              {course?.credits
+                ? ` · ${countAr(course.credits, ["ساعة معتمدة واحدة", "ساعتان معتمدتان", "ساعات معتمدة", "ساعة معتمدة"])}`
+                : ""}
+            </T>
+            <T variant="xs" color="muted">
+              {`فصل ${full.data.term} · القاعة ${full.data.room ?? "تُحدَّد لاحقاً"}`}
+            </T>
+          </View>
           {course?.description ? (
             <T variant="body" color="secondary" numberOfLines={3}>
               {course.description}
@@ -495,8 +520,9 @@ export default function CourseDetailScreen() {
               ))}
             </View>
           ) : null}
+          {/* caption owns the count only — the ring already carries % (B6) */}
           <T variant="xs" color="muted">
-            {`${pct(progress)} · ${countAr(
+            {`${countAr(
               lectures.filter((l) => l.watchEvents?.[0]?.completed).length,
               ["محاضرة مكتملة", "محاضرتان مكتملتان", "محاضرات مكتملة", "محاضرة مكتملة"],
             )} من ${latn(lectures.length)}`}
