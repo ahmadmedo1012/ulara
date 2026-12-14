@@ -62,7 +62,7 @@ function FeatureDetailSheet({
     {
       key: 'feature',
       label: 'الميزة',
-      render: (f) => <span className="sg-cell-title">{featureLabel(f.feature)}</span>,
+      render: (f) => <span className="sg-cell-title ulara-lc-2 ulara-break">{featureLabel(f.feature)}</span>,
     },
     {
       key: 'count',
@@ -82,11 +82,11 @@ function FeatureDetailSheet({
       render: (f) => {
         const share = totalTokens > 0 ? (f.tokens / totalTokens) * 100 : 0;
         return (
-          <span className="owner-share" title={`${formatNum(f.tokens)} من ${formatNum(totalTokens)} توكن`}>
+          <span className="owner-share ulara-break" title={`${formatNum(f.tokens)} من ${formatNum(totalTokens)} توكن`}>
             <span className="owner-share-track" aria-hidden>
               <span className="owner-share-fill" style={{ inlineSize: `${share}%` }} />
             </span>
-            <bdi className="owner-num">{formatPctValue(share, 0)}</bdi>
+            <bdi className="owner-num ulara-break">{formatPctValue(share, 0)}</bdi>
           </span>
         );
       },
@@ -208,11 +208,11 @@ export function OwnerAiPage() {
           الوضع المحليّ يحمل تعليمات الإعداد بدل الأرقام. */}
       <SheetSection index="01" caption="PROVIDER" title="حالة المزوّد">
         {serviceStatus.isError ? (
-          <p className="text-sm text-muted">تعذّر جلب حالة المزوّد.</p>
+          <p className="text-sm text-muted ulara-break">تعذّر جلب حالة المزوّد.</p>
         ) : serviceStatus.data?.local ? (
           <div className="owner-ai-provider-local">
-            <p className="text-sm">الوضع المحليّ — الملحّن القالبيّ يجيب، بلا نموذج خارجيّ.</p>
-            <p className="text-xs text-muted">
+            <p className="text-sm ulara-break">الوضع المحليّ — الملحّن القالبيّ يجيب، بلا نموذج خارجيّ.</p>
+            <p className="text-xs text-muted ulara-break">
               للتفعيل: اضبط <code>AI_PROVIDER=openai</code> و<code>AI_BASE_URL</code> و<code>AI_API_KEY</code> و<code>AI_MODEL</code> — الوصفة الكاملة في docs/deployment.md §3.2.
             </p>
           </div>
@@ -220,23 +220,23 @@ export function OwnerAiPage() {
           <div className="owner-ai-provider-grid">
             <div>
               <span className="text-xs text-muted">المزوّد</span>
-              <p className="owner-num"><bdi>{serviceStatus.data.provider}</bdi></p>
+              <p className="owner-num ulara-break"><bdi>{serviceStatus.data.provider}</bdi></p>
             </div>
             <div>
               <span className="text-xs text-muted">المسار</span>
-              <p className="owner-num"><bdi>{serviceStatus.data.model ?? '—'}</bdi></p>
+              <p className="owner-num ulara-break"><bdi>{serviceStatus.data.model ?? '—'}</bdi></p>
             </div>
             <div>
               <span className="text-xs text-muted">المفتاح</span>
-              <p>{serviceStatus.data.keyPresent ? 'مضبوط' : 'غائب'}</p>
+              <p className="ulara-break">{serviceStatus.data.keyPresent ? 'مضبوط' : 'غائب'}</p>
             </div>
             <div>
               <span className="text-xs text-muted">توكنات اليوم</span>
-              <p className="owner-num"><bdi>{formatNum(serviceStatus.data.todayTokens)}</bdi></p>
+              <p className="owner-num ulara-break"><bdi>{formatNum(serviceStatus.data.todayTokens)}</bdi></p>
             </div>
             <div>
               <span className="text-xs text-muted">آخر فشل</span>
-              <p>{serviceStatus.data.lastError ? <bdi>{serviceStatus.data.lastError.kind ?? '—'}</bdi> : 'لا شيء'}</p>
+              <p className="ulara-break">{serviceStatus.data.lastError ? <bdi className="ulara-break">{serviceStatus.data.lastError.kind ?? '—'}</bdi> : 'لا شيء'}</p>
             </div>
             <div className="owner-ai-provider-check">
               <button

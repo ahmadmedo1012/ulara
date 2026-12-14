@@ -115,7 +115,7 @@ function actionLabel(action: string): ReactNode {
   const label = ACTION_LABEL[action];
   if (label) return label;
   return (
-    <span title={action} className="owner-cell-muted">عملية نظام</span>
+    <span title={action} className="owner-cell-muted ulara-break">عملية نظام</span>
   );
 }
 
@@ -124,7 +124,7 @@ function resourceLabel(resourceType: string | null): ReactNode {
   const label = RESOURCE_LABELS[resourceType];
   if (label) return label;
   return (
-    <span title={resourceType} className="owner-cell-muted">سجلّ</span>
+    <span title={resourceType} className="owner-cell-muted ulara-break">سجلّ</span>
   );
 }
 
@@ -324,7 +324,7 @@ export function OwnerDashboardPage() {
         />
         <div className="owner-live-status is-pending" aria-busy="true" aria-live="polite">
           <div className="owner-live-pulse" />
-          <span className="status-text">جارٍ جلب حالة التنبيهات…</span>
+          <span className="status-text ulara-break">جارٍ جلب حالة التنبيهات…</span>
         </div>
         <StripSkeleton title="يحتاج انتباهك" subtitle="جارٍ التحقق من حالات تحتاج انتباهك…" />
         {/* r253: the KPI placeholder is the StatLine shape (4 flat
@@ -405,7 +405,7 @@ export function OwnerDashboardPage() {
   const alertBand = alertsQuery.isError ? (
     <div className="owner-live-status is-degraded" role="alert">
       <div className="owner-live-pulse" />
-      <span className="status-text">تعذّر جلب حالة التنبيهات</span>
+      <span className="status-text ulara-break">تعذّر جلب حالة التنبيهات</span>
       <div className="owner-live-tools">
         <button type="button" className="btn ghost sm" onClick={() => alertsQuery.refetch()}>
           <Icon icon={RefreshCw} size={16} />
@@ -416,7 +416,7 @@ export function OwnerDashboardPage() {
   ) : (
     <div className={`owner-live-status${hasAlerts ? ' has-alerts' : ''}${alertsQuery.isPending ? ' is-pending' : ''}`}>
       <div className="owner-live-pulse" />
-      <span className="status-text">
+      <span className="status-text ulara-break">
         {alertsQuery.isPending
           ? 'جارٍ جلب حالة التنبيهات…'
           : hasAlerts
@@ -429,10 +429,10 @@ export function OwnerDashboardPage() {
           band actually wants (the QA finding: a near-empty strip). */}
       <span className="owner-live-meta">
         <span className="owner-live-meta-cell">
-          الجلسات النشطة <bdi className="font-mono">{formatNum(realtimeData.activeSessions)}</bdi>
+          الجلسات النشطة <bdi className="font-mono ulara-break">{formatNum(realtimeData.activeSessions)}</bdi>
         </span>
         <span className="owner-live-meta-cell">
-          آخر نشاط <bdi className="font-mono">{lastActivityLabel}</bdi>
+          آخر نشاط <bdi className="font-mono ulara-break">{lastActivityLabel}</bdi>
         </span>
       </span>
     </div>
@@ -554,7 +554,7 @@ export function OwnerDashboardPage() {
             <div className="owner-health-row">
               <div className={`owner-health-dot ${lastEventAt && !activity.isError ? 'green' : 'neutral'}`} />
               <span className="owner-health-label">آخر نشاط مسجَّل</span>
-              <span className="owner-health-value">{lastActivityLabel}</span>
+              <span className="owner-health-value ulara-break">{lastActivityLabel}</span>
             </div>
             <div className="owner-health-row">
               {/* 6A10-4: an empty 7-day log is the absence of signal, not

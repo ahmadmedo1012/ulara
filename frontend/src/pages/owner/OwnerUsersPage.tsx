@@ -506,7 +506,7 @@ export function OwnerUsersPage() {
                           <bdi className="owner-num ulara-break" dir="ltr">{user.email}</bdi>
                           {' · '}
                           {user.memberships.length === 0 ? (
-                            <span className="text-xs text-subtle">بلا مؤسسة</span>
+                            <span className="text-xs text-subtle ulara-break">بلا مؤسسة</span>
                           ) : (
                             /* r299: the utility-class + inline-style conflict
                                died — one owner-owned class owns the chips'

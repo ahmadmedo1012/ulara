@@ -158,8 +158,8 @@ export function OwnerEducationPage() {
   /* R359 (W2-e) — the top-courses register columns. */
   const topCourseColumns: DataSheetColumn<(typeof topCourses)[number]>[] = [
     { key: 'code', label: 'الرمز', mono: true, render: (c) => <bdi>{c.code}</bdi> },
-    { key: 'name', label: 'اسم المقرّر', render: (c) => <span className="sg-cell-title">{c.name}</span> },
-    { key: 'faculty', label: 'الكلّيّة', render: (c) => <span className="sg-cell-sub">{c.facultyName}</span> },
+    { key: 'name', label: 'اسم المقرّر', render: (c) => <span className="sg-cell-title ulara-lc-2 ulara-break">{c.name}</span> },
+    { key: 'faculty', label: 'الكلّيّة', render: (c) => <span className="sg-cell-sub ulara-break">{c.facultyName}</span> },
     { key: 'enrolled', label: 'المسجَّلون', numeric: true, render: (c) => formatNum(c.enrolled) },
   ];
 
