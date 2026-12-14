@@ -19,6 +19,13 @@ test('gradebook look — entry grid, keyboard walk', async ({ page }) => {
     await page.waitForTimeout(500);
   }
   await page.screenshot({ path: `${SHOTS}/grades-1440-entry.png` });
+  /* r427: the anchor target sits BELOW the first fold now (the page's
+     head grew its eyebrow/meta rows) — page.screenshot clips against
+     the current viewport, so an unscrolled clip lands outside the
+     image. A reader arrives by the «إدخال الدرجات» anchor; the belt
+     rides the same scroll, then clips. */
+  await page.locator('#grade-entry').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
   const box = await page.locator('#grade-entry').boundingBox();
   if (box) {
     await page.screenshot({
@@ -29,6 +36,8 @@ test('gradebook look — entry grid, keyboard walk', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${SHOTS}/grades-390-entry.png` });
+  await page.locator('#grade-entry').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
   const box2 = await page.locator('#grade-entry').boundingBox();
   if (box2) {
     await page.screenshot({
