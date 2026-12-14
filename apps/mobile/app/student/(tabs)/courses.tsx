@@ -14,6 +14,7 @@ import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import Animated from "react-native-reanimated";
 import { enter } from "@/brand/life";
+import { isEmulatorEntranceDisabled } from "@/lib/emulatorGate";
 import Check from "lucide-react-native/icons/check";
 import LayoutGrid from "lucide-react-native/icons/layout-grid";
 import List from "lucide-react-native/icons/list";
@@ -75,8 +76,13 @@ const CourseListCard = makeRow<EnrollmentRow, { index: number }>(({ item, index 
        rises with the LIFE stagger (enter(i, n) from brand/life, capped
        at 8 so virtualized recycling below the fold never replays it);
        the course well carries the sharedTransitionTag the detail hero
-       answers with ([offeringId].tsx) — list→detail, no new dependency. */
-    <Animated.View entering={index < 8 ? enter(index, 8) : undefined}>
+       answers with ([offeringId].tsx) — list→detail, no new dependency.
+       emulatorGate: brand/life's enter() is a raw builder — the motion
+        presets' emulator gate (entrance.ts) must guard it here too, or
+        delayed entrances strand the cards at opacity 0 on the software-
+        rendered emulator (verified 2026-12-14: count «6» over a blank
+        list). Real devices keep the stagger. */
+    <Animated.View entering={index < 8 && !isEmulatorEntranceDisabled() ? enter(index, 8) : undefined}>
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={`مقرّر ${c.name} — التقدّم ${pct(item.progressPct)}`}
