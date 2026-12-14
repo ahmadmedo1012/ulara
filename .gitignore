@@ -209,3 +209,6 @@ docs/appearance/delta/shots-*/
 .agents/skills/impeccable/scripts/live-browser.js
 .agents/skills/taste-skill/assets/
 .agents/skills/taste-skill/scripts/consistency.mjs
+
+# local lighthouse-ci artifacts (r427) — the gate runs against prod; local collect output is scratch
+.lighthouseci/
