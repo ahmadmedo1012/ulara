@@ -478,6 +478,8 @@ export function HelpPage() {
             <input
               id={searchId}
               type="search"
+              name="q"
+              spellCheck={false}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="ابحث في الأسئلة"
