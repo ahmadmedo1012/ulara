@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { normalizeArabicSearch } from '../../lib/search';
 import { Link } from 'react-router-dom';
 import { Users, ChevronLeft, ChevronRight, X, AlertCircle, Download, UserCog } from 'lucide-react';
 /* r252 (Phase B) → R359 (W2-e): the directory speaks the sheet
@@ -165,7 +166,7 @@ export function OwnerUsersPage() {
   const appliedSearch = useRef(debouncedSearch);
   useEffect(() => {
     const t = setTimeout(() => {
-      const next = search.trim();
+      const next = normalizeArabicSearch(search.trim());
       if (next === appliedSearch.current) return;
       appliedSearch.current = next;
       setDebouncedSearch(next);

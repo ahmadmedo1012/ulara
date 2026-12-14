@@ -200,7 +200,7 @@ export function formatDate(
   // r410: -u-nu-latn is now PINNED (formatTime always did) — CLDR's default
   // numbering system for ar-LY is latn today, but the pin makes the Latin
   // digits law load-bearing at the ICU level, not an ICU-version accident.
-  return new Intl.DateTimeFormat('ar-LY-u-nu-latn', options).format(d);
+  return new Intl.DateTimeFormat('ar-LY-u-nu-latn', { timeZone: 'Africa/Tripoli', ...options }).format(d);
 }
 
 export function formatTime(
@@ -209,5 +209,5 @@ export function formatTime(
 ): string {
   const d = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
   if (!d || isNaN(d.getTime())) return '';
-  return new Intl.DateTimeFormat('ar-LY-u-nu-latn', options).format(d);
+  return new Intl.DateTimeFormat('ar-LY-u-nu-latn', { timeZone: 'Africa/Tripoli', ...options }).format(d);
 }
