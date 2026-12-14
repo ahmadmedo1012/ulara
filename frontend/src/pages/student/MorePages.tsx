@@ -2330,13 +2330,13 @@ export function UniversityInfoPage() {
       <SheetSection title="الرؤية والرسالة">
         <div className="sg-split">
           <div>
-            <span className="sg-label">VISION</span>
+            <span className="sg-label">الرؤية</span>
             <p style={{ fontSize: 'var(--fs-md)', color: 'var(--text)', lineHeight: 'var(--lh-loose)', margin: 0, marginBlockStart: 'var(--sp-2)' }}>
               تعليم عالي منظَّم رقميًا — ببيانات اصطناعية آمنة.
             </p>
           </div>
           <div>
-            <span className="sg-label">MISSION</span>
+            <span className="sg-label">الرسالة</span>
             <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', lineHeight: 'var(--lh-loose)', margin: 0, marginBlockStart: 'var(--sp-2)' }}>
               سير العمل الأكاديمي كاملًا: الطالب، الأستاذ، والجودة.
             </p>

@@ -517,7 +517,10 @@ export default function ProfilePage() {
                       gamification numerals never ride colored orbs or
                       tinted badges; the gold seat stays on the medal
                       glyph alone). */}
-                  <span className="sg-label"><bdi dir="ltr">+{a.achievement.xp} XP</bdi></span>
+                  {/* r431-F2: the ONE unit for the achievement points —
+                      «نقطة تطوير», as the achievements surface spells it
+                      (the retired «XP» was game vocabulary). */}
+                  <span className="sg-label"><bdi dir="ltr">+{a.achievement.xp}</bdi> نقطة تطوير</span>
                 </div>
               ))}
             </div>

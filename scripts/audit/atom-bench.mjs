@@ -91,16 +91,43 @@ function measure(selectors) {
     };
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
   };
-  /** The first ancestor background that is not transparent. */
+  /** src over dst — the Porter-Duff "over" an RGBA stack needs. */
+  const over = (src, dst) => ({
+    r: src.r * src.a + dst.r * (1 - src.a),
+    g: src.g * src.a + dst.g * (1 - src.a),
+    b: src.b * src.a + dst.b * (1 - src.a),
+    a: 1,
+  });
+
+  /**
+   * The EFFECTIVE background behind the element's text: walk up the
+   * ancestors and composite every translucent layer (a chip on a tinted
+   * card on the paper) instead of taking the first opaque one. The old
+   * shortcut reported 1:1 "failures" for white text on a translucent
+   * dark chip, which buried the real offenders.
+   *
+   * Returns null when an ancestor paints a gradient/image: the pixel
+   * colour is not derivable from computed styles, so contrast is left
+   * unmeasured rather than guessed.
+   */
   const bgOf = (el) => {
+    const layers = [];
     let node = el;
     while (node && node !== document.documentElement) {
-      const c = parse(getComputedStyle(node).backgroundColor);
-      if (c && c.a > 0.9) return c;
+      const cs = getComputedStyle(node);
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') return null;
+      const c = parse(cs.backgroundColor);
+      if (c && c.a > 0.001) {
+        layers.push(c);
+        if (c.a >= 0.999) break;
+      }
       node = node.parentElement;
     }
-    const root = parse(getComputedStyle(document.body).backgroundColor);
-    return root ?? { r: 255, g: 255, b: 255, a: 1 };
+    let base = { r: 255, g: 255, b: 255, a: 1 };
+    if (layers.length && layers[layers.length - 1].a >= 0.999) base = layers.pop();
+    let out = base;
+    for (let i = layers.length - 1; i >= 0; i -= 1) out = over(layers[i], out);
+    return out;
   };
   const contrast = (fg, bg) => {
     const l1 = lum(fg);
@@ -129,6 +156,8 @@ function measure(selectors) {
       if (r.width === 0 && r.height === 0) return null;
       const fg = parse(cs.color);
       const bg = bgOf(el);
+      // A translucent text colour is painted over the background too.
+      const fgOnBg = fg && bg && fg.a < 0.999 ? over(fg, bg) : fg;
       const text = (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
       return {
         tag: el.tagName.toLowerCase(),
@@ -140,8 +169,8 @@ function measure(selectors) {
         pad: `${px(cs.paddingTop)} ${px(cs.paddingRight)} ${px(cs.paddingBottom)} ${px(cs.paddingLeft)}`,
         radius: radiusOf(cs),
         color: cs.color,
-        bg: `rgba(${bg.r}, ${bg.g}, ${bg.b}, ${bg.a})`,
-        contrast: fg && !(fg.a < 0.9) ? contrast(fg, bg) : null,
+        bg: bg ? `rgba(${Math.round(bg.r)}, ${Math.round(bg.g)}, ${Math.round(bg.b)}, ${bg.a})` : 'image',
+        contrast: fgOnBg && bg ? contrast(fgOnBg, bg) : null,
         shadow: cs.boxShadow === 'none' ? '0' : cs.boxShadow.slice(0, 60),
         transition: cs.transitionDuration === '0s' ? 'none' : cs.transitionDuration,
         ease: cs.transitionTimingFunction,
@@ -179,12 +208,14 @@ const context = await browser.newContext({
   reducedMotion: REDUCED ? 'reduce' : 'no-preference',
 });
 
-await installMockApi(context);
-if (ROLE !== 'guest') {
-  await seedSession(context, USERS[ROLE] ?? null, { theme: THEME === 'dark' ? 'dark' : 'light' });
-} else if (THEME === 'dark') {
-  await seedSession(context, null, { theme: 'dark' });
-}
+/* The mock must know the session AT INSTALL TIME: its dynamic /auth/me
+ * answers from `options.sessionUser`, so seeding ula-auth alone leaves
+ * every authed query on a 401 (the app clears the session and the run
+ * measures the signed-out screen instead of the page). Same wiring the
+ * e2e fixture uses. */
+const sessionUser = ROLE === 'guest' ? null : USERS[ROLE] ?? null;
+await installMockApi(context, { sessionUser });
+await seedSession(context, sessionUser, { theme: THEME === 'dark' ? 'dark' : 'light' });
 
 const page = await context.newPage();
 const consoleErrors = [];
@@ -196,19 +227,25 @@ page.on('pageerror', (e) => consoleErrors.push(`pageerror: ${String(e).slice(0, 
 await page.goto(URL_, { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(1400);
 
+let axeResult = null;
 if (RUN_AXE) {
   await page.addScriptTag({ path: resolve(REPO, 'node_modules/axe-core/axe.min.js') }).catch(() => {});
-  const axe = await page
+  axeResult = await page
     .evaluate(async () => {
       if (!window.axe) return null;
       const r = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] });
-      return r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }));
+      return r.violations.map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        nodes: v.nodes.length,
+        targets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')),
+      }));
     })
     .catch(() => null);
-  if (axe) {
-    const serious = axe.filter((v) => v.impact === 'critical' || v.impact === 'serious');
-    console.log(`axe: ${axe.length} rules, ${serious.length} serious/critical`);
-    for (const v of serious) console.log(`  · ${v.id} (${v.impact}) × ${v.nodes}`);
+  if (axeResult) {
+    const serious = axeResult.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+    console.log(`axe: ${axeResult.length} violation groups, ${serious.length} serious/critical`);
+    for (const v of serious) console.log(`  · ${v.id} (${v.impact}) × ${v.nodes} — ${v.targets[0] ?? ''}`);
   } else {
     console.log('axe: not available');
   }
@@ -217,6 +254,7 @@ if (RUN_AXE) {
 const data = await page.evaluate(measure, SELECTORS);
 data.page = { url: URL_, role: ROLE, theme: THEME, viewport: `${VW}x${VH}`, reducedMotion: REDUCED };
 data.consoleErrors = consoleErrors;
+data.axe = axeResult;
 
 console.log(`\n=== ${data.page.url} · ${ROLE} · ${THEME} · ${VW}x${VH} ===`);
 for (const [sel, v] of Object.entries(data.atoms)) {
@@ -232,9 +270,17 @@ for (const [sel, v] of Object.entries(data.atoms)) {
   );
 }
 
+/* Contrast is axe's verdict, not this tool's: computed styles cannot see
+ * pseudo-element paints, so a raw colour ratio reports false positives
+ * (a nav link inheriting ink on an ink bar). The bench reports the ratio
+ * as a lead; the exit code follows overflow, hit areas and axe. */
 const fails = [];
 if (data.overflow.overflows) fails.push(`horizontal overflow: ${data.overflow.scrollWidth} > ${data.overflow.clientWidth}`);
 if (data.small.length) fails.push(`${data.small.length} hit areas under 44px`);
+if (axeResult) {
+  const serious = axeResult.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+  if (serious.length) fails.push(`${serious.length} serious/critical axe violations`);
+}
 console.log(`\noverflow: ${data.overflow.overflows ? 'FAIL' : 'ok'} (${data.overflow.scrollWidth}/${data.overflow.clientWidth})`);
 if (data.small.length) {
   console.log(`hit areas < 44px: ${data.small.length}`);
