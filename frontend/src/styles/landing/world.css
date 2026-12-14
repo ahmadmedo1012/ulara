@@ -600,6 +600,18 @@ html:has(.w2-root) { font-size: 16px; }
   opacity: 0.95;
   pointer-events: none;
 }
+/* r430 LD1 — the seam svg is authored 460x150; at that size its box
+   spans the full headline band of the section below (measured: 54px
+   vertical overlap with every h2 at 1440, shapes crossing glyphs at
+   reading density — the HeroArt doctrine is "never behind the
+   statement"). Cap the drawn size at 240px wide (~78px tall) so the
+   cluster whispers in the seam gap above the head and clears the
+   h2 box at desktop and phone widths. */
+.w2-sheet-seam svg {
+  inline-size: min(240px, 62vw);
+  block-size: auto;
+  max-block-size: 66px;
+}
 .w2-sheet-seam[data-flip='true'] {
   inset-inline-start: auto;
   inset-inline-end: clamp(var(--w-s4), 12vw, 260px);
