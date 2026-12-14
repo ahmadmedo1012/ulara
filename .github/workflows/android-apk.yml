@@ -37,6 +37,12 @@
 # Triggers:
 #   push → main, when the app or its inputs change (JS changes ship a
 #          new APK too — the bundle is embedded in the binary)
+#   pull_request → QA lane ONLY (r430 B3): a branch/PR gets a real,
+#          installable debug-signed APK artifact to eyeball, while the
+#          release lane's `if` below excludes pull_request outright —
+#          a PR can never publish to the rolling «latest» release,
+#          move its tag, or touch signing secrets (fork PRs get a
+#          read-only token and the QA lane needs no secret at all).
 #   workflow_dispatch → lane selector: 'qa' | 'release' | 'both'
 #                       (default 'both')
 name: Android APK (direct)
@@ -44,6 +50,12 @@ name: Android APK (direct)
 on:
   push:
     branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - 'shared/**'
+      - 'scripts/build-android-local.sh'
+      - '.github/workflows/android-apk.yml'
+  pull_request:
     paths:
       - 'apps/mobile/**'
       - 'shared/**'
@@ -66,7 +78,10 @@ permissions:
 # the rolling release only after it has a complete artifact; QA builds
 # never block (or get blocked by) the release lane.
 concurrency:
-  group: android-apk-${{ github.event_name == 'workflow_dispatch' && inputs.lane || 'push' }}
+  # r430 B3: the ref rides the group so a PR/branch QA build never
+  # queues behind (or blocks) the main push's release publication;
+  # per-lane dispatch lanes keep their own queue as before.
+  group: android-apk-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.lane || github.event_name }}
   cancel-in-progress: false
 
 env:
@@ -223,7 +238,10 @@ jobs:
     timeout-minutes: 50
     permissions:
       contents: write
-    if: github.event_name != 'workflow_dispatch' || inputs.lane == 'release' || inputs.lane == 'both'
+    # r430 B3: pull_request NEVER runs this lane (QA-only on PRs — see
+    # the Triggers note); main pushes and explicit release dispatches
+    # keep their exact previous behaviour.
+    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.lane == 'release' || inputs.lane == 'both')
     steps:
       # ── the secrets gate runs FIRST: all four, before ANY setup ──────
       # A missing secret is an EXTERNAL BLOCKER (the owner must
