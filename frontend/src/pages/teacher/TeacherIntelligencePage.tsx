@@ -11,7 +11,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   BookOpen, ClipboardList, ChevronRight, ChevronLeft,
-  Users, ClipboardCheck, BarChart3, Brain, Lightbulb, ArrowUpRight,
+  Users, ClipboardCheck, BarChart3, Brain, Lightbulb, ArrowUpRight, Search,
   CheckCircle2, RefreshCw, MessageSquare,
 } from 'lucide-react';
 import { Badge, UserAvatar, Tabs } from '../../components/primitives';
@@ -83,6 +83,8 @@ export default function TeacherIntelligencePage() {
    * the catalog). 'all' is the honest default; the ladder counts
    * stay the same numbers the seats show. */
   const [tierFilter, setTierFilter] = useState<RiskLevel | 'all'>('all');
+  /* r425 FS4b — name search over the board (Arabic substring). */
+  const [riskQuery, setRiskQuery] = useState('');
 
   /* The flagged-tier ladder: honest counts of the rows this panel
    * actually holds (the /teacher/risks endpoint skips stable students,
@@ -159,25 +161,45 @@ export default function TeacherIntelligencePage() {
           />
         ) : (
           <>
+            {risks.data.length > 1 && (
+              <div className="risk-search">
+                <Icon icon={Search} size={16} aria-hidden />
+                <input
+                  type="search"
+                  className="risk-search-input"
+                  placeholder="ابحث باسم الطالب…"
+                  aria-label="ابحث باسم الطالب"
+                  value={riskQuery}
+                  onChange={(e) => setRiskQuery(e.target.value)}
+                />
+              </div>
+            )}
             <FlaggedLadder
               counts={flaggedCounts}
               active={tierFilter}
               onSelect={(t) => setTierFilter((cur) => (cur === t ? 'all' : t))}
             />
             <div className="flex-col gap-2">
-              {tierFilter !== 'all' && visibleRisks(risks.data, tierFilter).length === 0 ? (
+              {(tierFilter !== 'all' || riskQuery.trim() !== '') &&
+              visibleRisks(risks.data, tierFilter, riskQuery).length === 0 ? (
                 <EmptyState
                   icon={CheckCircle2}
-                  title={`لا طلاب في مستوى «${RISK_LABEL[tierFilter]}»`}
-                  description="غيّر مستوى التصفية أو أعد تعيينه لعرض كل الطلاب."
+                  title={riskQuery.trim() !== ''
+                    ? `لا نتائج لـ «${riskQuery.trim()}»`
+                    : `لا طلاب في مستوى «${tierFilter !== 'all' ? RISK_LABEL[tierFilter] : ''}»`}
+                  description="غيّر مستوى التصفية أو مصطلح البحث لعرض كل الطلاب."
                   action={(
-                    <button type="button" className="btn ghost sm" onClick={() => setTierFilter('all')}>
+                    <button
+                      type="button"
+                      className="btn ghost sm"
+                      onClick={() => { setTierFilter('all'); setRiskQuery(''); }}
+                    >
                       عرض الكل
                     </button>
                   )}
                 />
               ) : null}
-              {visibleRisks(risks.data, tierFilter).map((r) => (
+              {visibleRisks(risks.data, tierFilter, riskQuery).map((r) => (
                 <div
                   key={r.studentId + r.offeringId}
                   className="risk-row hr-edge"
@@ -264,8 +286,15 @@ export default function TeacherIntelligencePage() {
  * rather than a lying zero). r425 FS4: each tier is now a TOGGLE —
  * pressing it narrows the board to that severity (aria-pressed), the
  * same move the detail page's filter pills make. */
-export function visibleRisks<T extends { riskLevel: RiskLevel }>(rows: readonly T[], tier: RiskLevel | 'all'): T[] {
-  return tier === 'all' ? [...rows] : rows.filter((r) => r.riskLevel === tier);
+export function visibleRisks<T extends { riskLevel: RiskLevel; name: string }>(
+  rows: readonly T[],
+  tier: RiskLevel | 'all',
+  query = '',
+): T[] {
+  const q = query.trim();
+  return rows.filter(
+    (r) => (tier === 'all' || r.riskLevel === tier) && (q === '' || r.name.includes(q)),
+  );
 }
 
 function FlaggedLadder({ counts, active, onSelect }: {
