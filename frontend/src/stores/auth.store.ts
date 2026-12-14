@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
+import { z } from 'zod';
 
 /**
  * Session token architecture — orchestrator decision D4 (wave 12).
@@ -249,13 +250,39 @@ export const useAuthStore = create<AuthState>()(
       // context instead of the chip rendering a fabricated selection.
       version: 1,
       migrate: (persisted) => {
-        const old = (persisted ?? {}) as Partial<PersistedSession>;
+        // F1: validate the persisted payload at the edge; fall back to
+        // defaults on a malformed/unknown shape (no crash, no stale).
+        const AuthUserSchema = z.object({
+          id: z.string(),
+          email: z.string(),
+          firstName: z.string(),
+          lastName: z.string(),
+          role: z.enum(['STUDENT', 'TEACHER', 'ADMIN', 'QUALITY', 'OWNER']),
+        }).passthrough();
+        const PersistedSchema = z.object({
+          user: AuthUserSchema.nullable().optional(),
+          accessToken: z.string().nullable().optional(),
+          memberships: z.array(z.unknown()).optional(),
+          currentInstitution: z.unknown().nullable().optional(),
+          membershipRole: z.enum(['STUDENT', 'TEACHER', 'ADMIN', 'QUALITY', 'OWNER']).nullable().optional(),
+        });
+        const parsed = PersistedSchema.safeParse(persisted ?? {});
+        if (!parsed.success) {
+          return {
+            user: null,
+            accessToken: null,
+            memberships: [],
+            currentInstitution: null,
+            membershipRole: null,
+          } satisfies PersistedSession;
+        }
+        const old = parsed.data;
         return {
-          user: old.user ?? null,
+          user: (old.user ?? null) as PersistedSession['user'],
           accessToken: old.accessToken ?? null,
-          memberships: old.memberships ?? [],
-          currentInstitution: old.currentInstitution ?? null,
-          membershipRole: old.membershipRole ?? null,
+          memberships: (old.memberships ?? []) as PersistedSession['memberships'],
+          currentInstitution: (old.currentInstitution ?? null) as PersistedSession['currentInstitution'],
+          membershipRole: (old.membershipRole ?? null) as PersistedSession['membershipRole'],
         } satisfies PersistedSession;
       },
       partialize: (s) => ({
