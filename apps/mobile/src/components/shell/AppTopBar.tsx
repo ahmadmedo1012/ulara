@@ -196,7 +196,16 @@ export function StackHeader({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="رجوع"
-        onPress={() => (onBack ? onBack() : router.back())}
+        // r430 B1: a cold deep-link can land directly on a pushed
+        // screen with an empty back stack — `router.back()` then does
+        // nothing and the chrome's one back affordance is dead. Fall
+        // back to the boot route, which re-resolves to the role home
+        // (or the Welcome for guests).
+        onPress={() => {
+          if (onBack) onBack();
+          else if (router.canGoBack()) router.back();
+          else router.replace("/");
+        }}
         hitSlop={4}
         style={({ pressed }) => [{ width: touchFloor, height: touchFloor, alignItems: "center", justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
       >

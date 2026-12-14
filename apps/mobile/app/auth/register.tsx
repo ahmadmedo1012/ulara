@@ -173,7 +173,9 @@ export default function Register() {
           footer={
             <Pressable
               accessibilityRole="link"
-              onPress={() => router.back()}
+              // r430 B1: cold deep-link lands here with no back stack —
+              // رجوع must still reach the Welcome.
+              onPress={() => (router.canGoBack() ? router.back() : router.replace("/auth"))}
               style={({ pressed }) => [{ alignItems: "center", paddingVertical: sp[8], minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
             >
               <T variant="sm" color="muted">رجوع</T>
