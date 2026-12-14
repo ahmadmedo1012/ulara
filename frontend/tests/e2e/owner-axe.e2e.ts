@@ -1,4 +1,12 @@
-/* owner-axe.e2e.ts — F5 axe scan of the owner surface (hermetic, OWNER role). */
+/* owner-axe.e2e.ts — F5 axe scan of the owner surface (hermetic, seeded roles).
+ *
+ * Coverage:
+ *   · 16 owner routes × 6 spec breakpoints × light/dark, seeded OWNER.
+ *   · 16 owner routes × 3 non-owner roles (STUDENT/TEACHER/QUALITY) light,
+ *     which is where the permission-denied surface renders.
+ *
+ * The scan asserts zero critical/serious WCAG 2 A/AA violations. A role the
+ * guard redirects away from /owner is skipped (no owner UI to judge). */
 import { test, expect } from './fixtures/e2e';
 
 const OWNER_ROUTES = [
@@ -20,36 +28,76 @@ const OWNER_ROUTES = [
   '/owner/system',
 ];
 
+/** The six viewports the prompt pins (1440/1024/768/390/360/320). */
 const VIEWPORTS = [
   { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
   { width: 768, height: 1024 },
   { width: 390, height: 844 },
+  { width: 360, height: 740 },
+  { width: 320, height: 568 },
 ];
 
 const THEMES = ['light', 'dark'] as const;
+const FOREIGN_ROLES = ['STUDENT', 'TEACHER', 'QUALITY'] as const;
+
+async function scanSerious(page: import('@playwright/test').Page) {
+  await page.addScriptTag({ path: '../node_modules/axe-core/axe.min.js' });
+  const results = await page.evaluate(async () => {
+    // @ts-ignore — axe is injected above
+    return await (window as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] });
+  });
+  return ((results as any).violations || []).filter(
+    (v: any) => v.impact === 'critical' || v.impact === 'serious',
+  );
+}
 
 for (const theme of THEMES) {
   for (const vp of VIEWPORTS) {
-    for (const route of OWNER_ROUTES) {
-      test(`axe clean (${theme} ${vp.width}): ${route}`, async ({ page }) => {
-        await page.addInitScript((t) => {
-          try { localStorage.setItem('ulara-theme', JSON.stringify({ state: { mode: t, modeUpdatedAt: 0 }, version: 2 })); } catch {}
-        }, theme);
-        await page.setViewportSize(vp);
-        await page.goto(route, { waitUntil: 'domcontentloaded' });
-        await page.waitForTimeout(1500);
-        await page.addScriptTag({ path: '../node_modules/axe-core/axe.min.js' });
-        const results = await page.evaluate(async () => {
-          // @ts-ignore
-          return await (window as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] });
+    test.describe(`owner axe ${theme} ${vp.width}`, () => {
+      test.use({ e2eRole: 'OWNER', viewport: vp, themeSeed: theme });
+
+      for (const route of OWNER_ROUTES) {
+        test(route, async ({ page }) => {
+          await page.goto(route, { waitUntil: 'domcontentloaded' });
+          await page.waitForTimeout(1200);
+          const serious = await scanSerious(page);
+          if (serious.length) {
+            console.log(
+              'AXE',
+              theme,
+              vp.width,
+              route,
+              JSON.stringify(serious.map((v: any) => ({ id: v.id, nodes: v.nodes.length }))),
+            );
+          }
+          expect(serious).toEqual([]);
         });
-        const violations = (results as any).violations || [];
-        const serious = violations.filter((v: any) => v.impact === 'critical' || v.impact === 'serious');
+      }
+    });
+  }
+}
+
+for (const role of FOREIGN_ROLES) {
+  test.describe(`owner axe foreign ${role}`, () => {
+    test.use({ e2eRole: role, viewport: { width: 1440, height: 900 }, themeSeed: 'light' });
+
+    for (const route of OWNER_ROUTES) {
+      test(route, async ({ page }) => {
+        await page.goto(route, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(1000);
+        if (!page.url().includes('/owner')) test.skip(true, 'guard redirected away from /owner');
+        const serious = await scanSerious(page);
         if (serious.length) {
-          console.log('AXE VIOLATIONS', theme, vp.width, route, JSON.stringify(serious.map((v: any) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }))));
+          console.log(
+            'AXE-ROLE',
+            role,
+            route,
+            JSON.stringify(serious.map((v: any) => ({ id: v.id, nodes: v.nodes.length }))),
+          );
         }
         expect(serious).toEqual([]);
       });
     }
-  }
+  });
 }
