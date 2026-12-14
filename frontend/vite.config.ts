@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 /* r378 WP2 (D02): the /app sheet's release facts (APK size, sha256,
    version) baked in at build time from the release assets. */
 import { apkRelease } from './apk-release-plugin';
+import { routePreloadHtml } from './route-preload-html';
 
 // r360 F1 — the async stylesheet seat. The landing's boot plate is the
 // designed parse-time first frame (an opaque fixed cover with its own
@@ -65,6 +66,7 @@ export default defineConfig(({ command }) => ({
     asyncStylesheet(),
     pdfWorkerBackport(),
     apkRelease(),
+    routePreloadHtml(),
     ...(enableBundleReport
       ? [visualizer({ filename: 'dist/bundle-report.html', template: 'sunburst', gzipSize: true })]
       : []),

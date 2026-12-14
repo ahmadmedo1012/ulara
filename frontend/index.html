@@ -97,7 +97,15 @@
     <link rel="preload" href="/fonts/reem-kufi-arabic-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <!-- r397 F-012: the brand plates' monumental face (Jomhuria 43KB) —
          preloaded so the display swap cannot shift the plate metrics
-         (sweep r2 measured /__brand CLS 0.16–0.25 from the swap). -->
+         (sweep r2 measured /__brand CLS 0.16–0.25 from the swap).
+         r427 D2: the preload stays FULL priority here (the h1 IS
+         Jomhuria and font-display:optional never swaps a face that
+         misses its block window — a low-priority race would paint the
+         hero in the fallback for slow visitors). The WASTE is cured at
+         the document level instead: the per-route documents
+         (route-preload-html.ts + vercel.json) strip this preload on
+         routes that never paint Jomhuria (/help, /about), and the
+         authed shell keeps it for the sidebar brand mark. -->
     <link rel="preload" href="/fonts/jomhuria-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <!-- stage2 batch-5: Aref Ruqaa (the script voice) is NO LONGER
          preloaded. Under Slow-3G the 38KB preload competed with the
