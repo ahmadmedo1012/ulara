@@ -6,6 +6,21 @@ import type {
 } from '../stores/auth.store';
 import { queryClient } from './queryClient';
 import { wakeRequestStart, wakeRequestSettle } from './serverWake';
+import { z } from 'zod';
+
+/* ── F1: Zod validation at the API edge ────────────────────────────
+ *
+ * The wire envelope the backend ships is `{ data: T }` (unwrapped via
+ * `unwrap`). Validating it here — once, at the transport boundary —
+ * means a malformed payload fails loudly with a typed error instead of
+ * crashing a component deep in the tree. The envelope check is the
+ * baseline; callers may additionally pass `config.schema` to validate
+ * the payload shape (Zod). Validation is opt-in for payloads (backward
+ * compatible: no schema = no payload check) so existing callers keep
+ * working, but the envelope is always checked. */
+export const ApiEnvelopeSchema = z.object({ data: z.unknown() });
+
+export type ApiSchema<T> = z.ZodType<T>;
 
 /* ── r178: institution domain (multi-institution foundation) ────────
  *
@@ -287,6 +302,11 @@ export interface ApiRequestConfig {
   /** R359 final · D-6 — 'blob' returns the raw binary body (the
    * governance PDF stream); default keeps the JSON/text contract. */
   responseType?: 'json' | 'blob';
+  /** F1: optional Zod schema validating the parsed response body (or
+   *  the envelope's `data` when combined with `unwrap`). When set, a
+   *  parse failure rejects with a typed ApiError (code VALIDATION_ERROR)
+   *  instead of letting bad data reach the UI. */
+  schema?: ApiSchema<unknown>;
 }
 
 /** What every `api.*` method resolves — the axios response shape, so
@@ -391,7 +411,36 @@ const QUERY_PARAM_MAX_LENGTH = 120;
 // request — exactly the truth the user sees.
 let wakeSeq = 0;
 
+/* F1: in-flight mutation dedup (double-submit guard). While a POST/PUT/PATCH/DELETE
+ * with the same method+url+body is already in flight, a second identical call
+ * reuses the first promise instead of issuing a duplicate request. */
 async function request(config: ApiRequestConfig): Promise<ApiResponse<unknown>> {
+  const cfg: InternalConfig = { ...config };
+  const dedupeKey = mutationDedupeKey(cfg);
+  if (dedupeKey) {
+    const existing = inFlightMutations.get(dedupeKey);
+    if (existing) return existing;
+    const p = executeRequest(config);
+    inFlightMutations.set(dedupeKey, p);
+    p.finally(() => inFlightMutations.delete(dedupeKey));
+    return p;
+  }
+  return executeRequest(config);
+}
+
+const inFlightMutations = new Map<string, Promise<ApiResponse<unknown>>>();
+
+function mutationDedupeKey(cfg: InternalConfig): string | null {
+  const method = (cfg.method ?? 'get').toLowerCase();
+  if (method === 'get' || method === 'head') return null;
+  if (cfg.__retried) return null;
+  const url = typeof cfg.url === 'string' ? cfg.url : '';
+  let body = '';
+  try { body = JSON.stringify(cfg.data ?? null); } catch { body = String(cfg.data); }
+  return `${method}|${url}|${body}`;
+}
+
+async function executeRequest(config: ApiRequestConfig): Promise<ApiResponse<unknown>> {
   const cfg: InternalConfig = { ...config };
   const url = typeof cfg.url === 'string' ? cfg.url : '';
 
@@ -414,6 +463,14 @@ async function request(config: ApiRequestConfig): Promise<ApiResponse<unknown>> 
   wakeRequestStart(wakeId);
   try {
     const res = await rawRequest(cfg);
+    // F1: optional payload schema validation at the edge.
+    if (cfg.schema) {
+      const result = cfg.schema.safeParse(res.data);
+      if (!result.success) {
+        wakeRequestSettle(wakeId, false);
+        throw new ApiError('Invalid API response', cfg, 'VALIDATION_ERROR', res);
+      }
+    }
     wakeRequestSettle(wakeId);
     return res;
   } catch (error) {
@@ -673,7 +730,12 @@ function responseHeadersOf(xhr: XMLHttpRequest): Record<string, string> {
 // Helper to unwrap our `{ data }` envelope
 export async function unwrap<T>(promise: Promise<ApiResponse<{ data: T }>>): Promise<T> {
   const res = await promise;
-  return res.data.data;
+  // F1: validate the wire envelope at the edge.
+  const parsed = ApiEnvelopeSchema.safeParse(res.data);
+  if (!parsed.success) {
+    throw new ApiError('Invalid API envelope', res.config, 'VALIDATION_ERROR', res);
+  }
+  return (res.data as { data: T }).data;
 }
 
 /** Splits an r178 auth payload into the bare user + the institution

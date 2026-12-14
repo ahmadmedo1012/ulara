@@ -214,9 +214,10 @@ export function isArabicText(text: string): boolean {
  */
 export function apiErrorCode(error: unknown): string | null {
   const e = error as {
+    code?: unknown;
     response?: { data?: { error?: { code?: unknown } } };
   };
-  const code = e?.response?.data?.error?.code;
+  const code = e?.response?.data?.error?.code ?? e?.code;
   return typeof code === 'string' && code.length > 0 && code.length < 64 ? code : null;
 }
 
