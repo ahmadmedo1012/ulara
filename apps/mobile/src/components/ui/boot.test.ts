@@ -3,7 +3,7 @@
  * (`resolveEntryDestination`): the ONE rule `/` (cold start with a cached
  * session) and `/auth/login` (fresh login) share.
  */
-import { resolveEntryDestination, type EntryUserLike } from "./boot";
+import { resolveEntryDestination, safeContinueParam, type EntryUserLike } from "./boot";
 
 const ROLE_HOME: Record<string, string> = {
   STUDENT: "/student/dashboard",
@@ -108,5 +108,33 @@ describe("resolveEntryDestination — the boot/login handoff rule", () => {
 
   test("a blank continue param is ignored", () => {
     expect(resolveEntryDestination(user("STUDENT"), "", ROLE_HOME)).toBe("/student/dashboard");
+  });
+
+  // ── r430 B2: the continue param is untrusted input ─────────────────
+  test("a MALFORMED percent escape never throws — it reads as no intent", () => {
+    expect(() => safeContinueParam("%E0%A4%A")).not.toThrow();
+    expect(safeContinueParam("%E0%A4%A")).toBeNull();
+    expect(resolveEntryDestination(user("STUDENT"), "%E0%A4%A", ROLE_HOME)).toBe(
+      "/student/dashboard",
+    );
+  });
+
+  test("external / protocol-relative / backslash continues are dropped (no open redirect)", () => {
+    expect(safeContinueParam("https://evil.example/phish")).toBeNull();
+    expect(safeContinueParam("%2F%2Fevil.example%2Fphish")).toBeNull();
+    expect(safeContinueParam("/\\evil.example")).toBeNull();
+    expect(safeContinueParam("javascript:alert(1)")).toBeNull();
+    expect(
+      resolveEntryDestination(user("STUDENT"), "https://evil.example/phish", ROLE_HOME),
+    ).toBe("/student/dashboard");
+  });
+
+  test("an internal absolute path survives, encoded or plain", () => {
+    expect(safeContinueParam("/student/library")).toBe("/student/library");
+    expect(safeContinueParam("%2Fstudent%2Flibrary")).toBe("/student/library");
+    expect(safeContinueParam("")).toBeNull();
+    expect(safeContinueParam(null)).toBeNull();
+    expect(safeContinueParam(undefined)).toBeNull();
+    expect(safeContinueParam("/student/my courses")).toBeNull();
   });
 });
