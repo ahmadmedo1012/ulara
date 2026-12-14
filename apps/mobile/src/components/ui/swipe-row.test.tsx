@@ -54,6 +54,22 @@ function tree(node: Parameters<typeof render>[0]) {
   return render(node);
 }
 
+describe("SwipeRow panel anchor (r424-r2 B5)", () => {
+  it("anchors at the logical start edge so Yoga, not the JS RTL flag, seats the panel", async () => {
+    const { getByTestId } = await tree(
+      <SwipeRow actionLabel="وضع كمقروء" onAction={() => undefined}>
+        <View>
+          <Text>صف</Text>
+        </View>
+      </SwipeRow>,
+    );
+    const panelStyle = JSON.stringify(getByTestId("swipe-panel", { includeHiddenElements: true }).props.style);
+    expect(panelStyle).toContain('"start":0');
+    expect(panelStyle).not.toContain('"left":0');
+    expect(panelStyle).not.toContain('"right":0');
+  });
+});
+
 describe("SwipeRow render contract", () => {
   it("enabled: children + action panel; tapping the panel fires the action", async () => {
     const onAction = jest.fn();

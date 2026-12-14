@@ -192,11 +192,18 @@ export function SwipeRow({
 
   return (
     <View style={styles.root} testID={testID}>
-      {/* the revealed action — start edge (physical right in RTL) */}
+      {/* the revealed action — start edge (physical right in RTL).
+          Logical `start: 0`, NOT the JS-flagged left/right pair: Yoga
+          resolves `start` from the LAYOUT direction, so the panel sits
+          at the edge the row slides away from in both worlds — flagged
+          RTL and the capture-emulator mismatch alike (r424-r2 B5:
+          mid-drag frame 27 showed an empty revealed strip with the
+          panel stranded under the row while release still fired). */}
       <Animated.View
+        testID="swipe-panel"
         style={[
           styles.panel,
-          rtl ? { right: 0 } : { left: 0 },
+          { start: 0 },
           { width: actionWidth, backgroundColor: p.accent },
           panelStyle,
         ]}
