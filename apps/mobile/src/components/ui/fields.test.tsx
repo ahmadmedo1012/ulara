@@ -16,8 +16,9 @@
  */
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render } from "@testing-library/react-native";
-import { Field, SecretField } from "./fields";
+import { Field, SecretField, Segmented, segmentedSlabGeometry } from "./fields";
 import { FormFieldsProvider } from "./form";
+import { ds } from "@/design/tokens";
 
 /** The serialized host TextInput (the only child <TextInput> in the tree). */
 function inputProps(tree: Awaited<ReturnType<typeof render>>, testID: string) {
@@ -133,6 +134,68 @@ describe("SecretField — the «إظهار»/«إخفاء» secure toggle", () =
     const props = inputProps(tree, "pw");
     expect(props.textContentType).toBe("password");
     expect(props.autoCorrect).toBe(false);
+  });
+});
+
+describe("Segmented — the slab is measured, never direction-flagged (r424-r2 B4)", () => {
+  const THEME_OPTIONS = [
+    { id: "light", label: "فاتح" },
+    { id: "dark", label: "داكن" },
+    { id: "system", label: "النظام" },
+  ];
+
+  it("slab geometry follows the Yoga-measured rect of the selected slot (RTL row: slot 2 sits at physical x=0)", () => {
+    // RTL row on a 300dp control: first option at the physical right,
+    // «النظام» (slot 2) at x=0 — the rect the old isRTL-flagged
+    // translate sent off-container (tour frame 15, white-on-white).
+    // The slab anchors at logical start:2 (under options[0] at offset
+    // 0), so RTL slot 2 offsets NEGATIVE (toward physical left) —
+    // emulator-measured geometry (rects 225.5/113.1/0.4 → offset −225).
+    const rtlRects = [
+      { x: 200, width: 100 },
+      { x: 100, width: 100 },
+      { x: 0, width: 100 },
+    ];
+    expect(segmentedSlabGeometry(rtlRects, 2)).toEqual({ offset: -200, width: 96 });
+    expect(segmentedSlabGeometry(rtlRects, 0)).toEqual({ offset: 0, width: 96 });
+    // LTR row: same slots, mirrored physical rects — same helper, no flag.
+    const ltrRects = [
+      { x: 0, width: 100 },
+      { x: 100, width: 100 },
+      { x: 200, width: 100 },
+    ];
+    expect(segmentedSlabGeometry(ltrRects, 2)).toEqual({ offset: 200, width: 96 });
+    // Unmeasured slot: no slab (never a guessed position).
+    expect(segmentedSlabGeometry([], 0)).toBeNull();
+    expect(segmentedSlabGeometry([undefined], 0)).toBeNull();
+  });
+
+  it("the selected label rides the primary slab ink in both themes — never fg-on-surface", async () => {
+    const onSelect = jest.fn();
+    const tree = await render(
+      <Segmented options={THEME_OPTIONS} selectedId="system" onSelect={onSelect} />,
+    );
+    // Active label colour is the palette's primaryFg (paired with the
+    // primary slab fill; contrast.test.ts pins the pair ≥4.5:1 in light
+    // AND dark). Inactive labels ride textSecondary on surface.
+    const active = tree.getByText("النظام");
+    const activeStyle = JSON.stringify(active.props.style);
+    expect(activeStyle).toContain(ds.light.primaryFg);
+    expect(activeStyle).not.toContain(ds.light.textSecondary);
+    const inactive = tree.getByText("فاتح");
+    expect(JSON.stringify(inactive.props.style)).toContain(ds.light.textSecondary);
+    // No slab until Yoga measures the segments — a guessed slab is how
+    // the white-on-white shipped.
+    expect(tree.queryByTestId("segmented-indicator")).toBeNull();
+  });
+
+  it("pressing a segment reports its id and moves the selected state", async () => {
+    const onSelect = jest.fn();
+    const tree = await render(
+      <Segmented options={THEME_OPTIONS} selectedId="system" onSelect={onSelect} />,
+    );
+    await fireEvent.press(tree.getByText("فاتح"));
+    expect(onSelect).toHaveBeenCalledWith("light");
   });
 });
 

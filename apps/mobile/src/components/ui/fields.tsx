@@ -9,7 +9,6 @@ import {
   type Ref,
 } from "react";
 import {
-  I18nManager,
   Pressable,
   StyleSheet,
   TextInput,
@@ -569,11 +568,48 @@ export function SearchBar({
 }
 
 /**
+ * The slab geometry for a segment, from Yoga-measured rects.
+ *
+ * r424-r2 B4 — measured, NOT direction-flagged. The old seat keyed the
+ * slab's translate sign on `I18nManager.isRTL`, but on the capture
+ * emulator the JS flag disagrees with Yoga's direction (the r383
+ * onboarding note): the row laid out RTL while the flag said LTR, so
+ * slots ≥ 1 translated the slab off-container and the selected label
+ * (primaryFg white) sat on bare surface — «النظام» white-on-white in
+ * light theme (tour frame 15).
+ *
+ * The anchor contract (emulator-measured, Pixel_7_API_36): the slab
+ * keeps the logical `start: 2` anchor, so at translateX 0 it sits under
+ * the FIRST segment (options[0]) in either direction — right edge in
+ * RTL, left in LTR. `onLayout` rects are physical (options[0] reads
+ * x≈226 in RTL), so the target is simply the selected rect relative to
+ * options[0]'s rect: `rects[slot].x - rects[0].x` (negative toward the
+ * physical left in RTL, positive in LTR) — correct under either flag
+ * and either direction, with no flag consulted at all. (A physical
+ * `left: 0` anchor was tried first: Yoga/RN resolve absolute `left`
+ * against the start edge in RTL containers, which re-broke slot 0.)
+ * Returns null until both rects are measured (no guessed slab).
+ */
+export function segmentedSlabGeometry(
+  rects: ReadonlyArray<{ x: number; width: number } | undefined>,
+  slot: number,
+): { offset: number; width: number } | null {
+  const rect = rects[slot];
+  const first = rects[0];
+  if (!rect || !first || rect.width <= 4) return null;
+  return { offset: rect.x - first.x, width: rect.width - 4 };
+}
+
+/**
  * Segmented control — role tab pills. LIFE: the active slab is a REAL
  * sliding indicator — one primary pill that SPRINGS to the new segment
  * (transform-only, UI thread; the FLIP law's native form) instead of the
  * active background teleporting between items. Reduced motion: the slab
- * jumps instantly (colour still communicates the selection).
+ * jumps instantly (colour still communicates the selection). The slab
+ * (`primary` fill) always carries its paired `primaryFg` label ink —
+ * the AA-pinned pair (contrast.test.ts) in BOTH themes; the measured
+ * geometry above is what guarantees the fill is actually under the
+ * label it inks.
  */
 export function Segmented({
   options,
@@ -594,29 +630,32 @@ export function Segmented({
   const reduced = useReduceMotion();
 
   /* ── the sliding slab (UI thread, transform only) ─────────────────── */
-  const [width, setWidth] = useState(0);
-  const isRTL = I18nManager.isRTL;
+  const [rects, setRects] = useState<ReadonlyArray<{ x: number; width: number } | undefined>>([]);
   const slot = Math.max(
     options.findIndex((o) => o.id === selectedId),
     0,
   );
-  const segW = options.length > 0 ? width / options.length : 0;
+  const slabGeom = segmentedSlabGeometry(rects, slot);
+  const slabTargetX = slabGeom?.offset ?? 0;
   const slabX = useSharedValue(0);
+  const slabPlaced = useRef(false);
   useEffect(() => {
-    if (segW <= 0) return;
-    const target = (isRTL ? -1 : 1) * slot * segW;
-    slabX.value = reduced ? target : withSpring(target, lifeSpring("snappy"));
-  }, [slot, segW, isRTL, reduced, slabX]);
+    if (!slabGeom) return;
+    /* First measured frame: place instantly — springing from x=0 would
+     * sweep the slab across the control on every mount. */
+    if (!slabPlaced.current) {
+      slabPlaced.current = true;
+      slabX.value = slabTargetX;
+      return;
+    }
+    slabX.value = reduced ? slabTargetX : withSpring(slabTargetX, lifeSpring("snappy"));
+  }, [slabGeom, slabTargetX, reduced, slabX]);
   const slabStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: slabX.value }],
   }));
 
   return (
     <View
-      onLayout={(e) => {
-        const w = e.nativeEvent.layout.width;
-        if (w > 0) setWidth((prev) => (prev === w ? prev : w));
-      }}
       style={[
         {
           flexDirection: "row",
@@ -628,8 +667,11 @@ export function Segmented({
         style,
       ]}
     >
-      {/* the ONE sliding slab — under the labels (first child), 2dp inset */}
-      {segW > 0 ? (
+      {/* the ONE sliding slab — under the labels (first child), 2dp inset.
+          Logical `start: 2` anchor (under options[0] at translate 0) +
+          measured relative offset: correct in RTL and LTR regardless of
+          the JS direction flag (see segmentedSlabGeometry). */}
+      {slabGeom ? (
         <Animated.View
           testID="segmented-indicator"
           accessibilityElementsHidden
@@ -641,7 +683,7 @@ export function Segmented({
               top: 2,
               bottom: 2,
               start: 2,
-              width: segW - 4,
+              width: slabGeom.width,
               borderRadius: radius.md,
               backgroundColor: p.primary,
             },
@@ -649,13 +691,23 @@ export function Segmented({
           ]}
         />
       ) : null}
-      {options.map((o) => {
+      {options.map((o, i) => {
         const active = o.id === selectedId;
         return (
           <Pressable
             key={o.id}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
+            onLayout={(e) => {
+              const { x, width } = e.nativeEvent.layout;
+              setRects((prev) => {
+                const cur = prev[i];
+                if (cur && cur.x === x && cur.width === width) return prev;
+                const next = [...prev];
+                next[i] = { x, width };
+                return next;
+              });
+            }}
             onPress={() => onSelect(o.id)}
             style={({ pressed }) => [{
               flex: 1,
