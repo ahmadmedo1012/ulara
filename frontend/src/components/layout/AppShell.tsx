@@ -43,6 +43,15 @@ import '../../styles/shared/r359-grammar.css';
 // every ink is currentColor/theme-token, so the instruments are
 // theme-proof and deep-band-proof by construction.
 import '../../styles/shared/indicators.css';
+/* r427 D2 — notifications.css JOINED the shell chunk: its only consumers
+   (NotificationDropdown + Topbar bell + BottomNav) mount here, so the
+   sheet rides this chunk instead of the global render-blocking chain
+   (~8 KB gz off every guest first paint). Cascade-neutral by the R331
+   constitution — @layer pages rules compete by layer, not position;
+   world's unlayered bottom-nav beats it before and after, polish's
+   overrides-layer safe-area rules likewise. Proven computed-neutral by
+   the surface audit drift harness (npm run test:audit:drift). */
+import '../../styles/notifications.css';
 /* r369 slice 02 — the warm product shell: pill rail rows with the
  * amber active pill, the honest نقاط إتقان chip, and the mobile
  * dock's amber active destination. Imported LAST so its unlayered

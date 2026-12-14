@@ -70,7 +70,15 @@ import './styles/patterns.css';
 // so the atmosphere layer composes over the shared page pattern sheet.
 import './styles/graphics-system.css';
 import './styles/plates.css';
-import './styles/notifications.css';
+/* r427 D2 — notifications.css LEFT the global chain: its only consumers
+   (NotificationDropdown + Topbar bell + BottomNav) mount inside the lazy
+   AppShell, so the sheet now rides that chunk — ~8 KB gz of
+   render-blocking CSS off every guest first paint (landing/help/about
+   LCP path measured). Cascade-neutral by the R331 constitution: the
+   sheet's @layer pages rules compete only by LAYER (world's unlayered
+   bottom-nav beats it before and after; polish's overrides outrank it
+   before and after) and no other same-layer sheet targets .notif-* /
+   .bottom-nav-* (verified by grep + the audit drift harness). */
 import './styles/student.css';
 import './styles/polish.css';
 // WORLD LANE 1 — the world capstone chain. Loaded after polish.css so
