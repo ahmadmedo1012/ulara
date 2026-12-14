@@ -618,7 +618,12 @@ a.sg-row-link {
   font-family: var(--font-mono);
   font-size: var(--fs-mono-xs);
   font-weight: 400;
-  letter-spacing: 0.08em;
+  /* r431-F7: 0, not 0.08em. The eyebrow class carries Arabic copy in the
+     product («الرؤية», «كلّيّتان», the count asides) and the Arabic
+     letter-spacing law is 0 (AGENTS §6) — 0.08em measured 0.88px on
+     every Arabic eyebrow. The world layer already re-dresses its pill
+     variant with letter-spacing: 0; this brings the base rung in line. */
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
