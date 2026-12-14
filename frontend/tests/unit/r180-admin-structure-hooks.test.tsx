@@ -240,6 +240,7 @@ describe('useAdminTeachers — the offering modal picker (r180)', () => {
     expect(getMock).toHaveBeenCalledTimes(1);
     expect(getMock).toHaveBeenCalledWith('/admin/users', {
       params: { page: 1, limit: 200, role: 'TEACHER' },
+      signal: expect.anything(),
     });
     // The <select> consumes {id, name, email} — the name is the joined
     // display string, exactly the two rows on the wire.
