@@ -122,7 +122,14 @@ export default function Hero() {
       gsap.set(words, { yPercent: 120 });
       gsap.set(q('.r4-window'), { y: 56, opacity: 0 });
       gsap.set(q('.r4-card'), { opacity: 0 });
-      gsap.set(q('.r4-eyebrow-row, .w2-lede, .w2-hero-actions'), { opacity: 0, y: 18 });
+      /* r427 D2 — the LEDE never rides the fade group: LH's production
+         runs measured the lede as the LCP element and its fade seat
+         (opacity 0 until tl 0.35s) delayed the value proposition's first
+         paint to 3.4s median under the mobile throttle (budget 3.0s).
+         The lede now paints with the first frame (readable instantly —
+         the scan-ability doctrine), while the display headline keeps
+         the masked word rise and the eyebrow/actions keep the cascade. */
+      gsap.set(q('.r4-eyebrow-row, .w2-hero-actions'), { opacity: 0, y: 18 });
 
       const tl = gsap.timeline({
         defaults: { ease: stageEase('out') },
@@ -136,7 +143,7 @@ export default function Hero() {
          (budget 3.0s). Same choreography, faster settle; the eased end
          states are identical. */
       tl.to(words, { yPercent: 0, duration: 0.7, stagger: 0.05 }, 0.05)
-        .to(q('.r4-eyebrow-row, .w2-lede, .w2-hero-actions'), { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 }, 0.35)
+        .to(q('.r4-eyebrow-row, .w2-hero-actions'), { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 }, 0.35)
         .to(q('.r4-window'), { y: 0, opacity: 1, duration: 0.7 }, 0.45)
         .to(q('.r4-card'), { opacity: 1, duration: 0.5, stagger: 0.1 }, 0.7);
 
