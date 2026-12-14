@@ -4,7 +4,7 @@
 // original sections; the public surface is frozen by the barrel.
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, unwrap } from '../../lib/api';
+import { api, unwrap, createOptimisticUpdate } from '../../lib/api';
 import { useInstitutionScope } from '../../stores/auth.store';
 import { withInstitutionScope } from '../../lib/queryClient';
 
@@ -125,16 +125,11 @@ export function useUpdateNotificationPreference() {
   return useMutation({
     mutationFn: (patch: Partial<Omit<NotificationPreferences, 'userId'>>) =>
       unwrap<NotificationPreferences>(api.put('/me/notification-preferences', patch)),
-    onMutate: async (patch) => {
-      await qc.cancelQueries({ queryKey: ['notification-preferences'] });
-      const prev = qc.getQueryData<NotificationPreferences>(['notification-preferences']);
-      if (prev) qc.setQueryData(['notification-preferences'], { ...prev, ...patch });
-      return { prev };
-    },
-    onError: (_e, _patch, ctx) => {
-      if (ctx?.prev) qc.setQueryData(['notification-preferences'], ctx.prev);
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: ['notification-preferences'] }),
+    ...createOptimisticUpdate<NotificationPreferences, Partial<Omit<NotificationPreferences, 'userId'>>>(
+      qc,
+      ['notification-preferences'],
+      (prev, patch) => ({ ...prev, ...patch }),
+    ),
   });
 }
 export function useMarkNotifRead() {

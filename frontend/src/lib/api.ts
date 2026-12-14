@@ -7,6 +7,7 @@ import type {
 import { queryClient } from './queryClient';
 import { wakeRequestStart, wakeRequestSettle } from './serverWake';
 import { z } from 'zod';
+import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
 /* ── F1: Zod validation at the API edge ────────────────────────────
  *
@@ -348,6 +349,46 @@ type ApiTransport = (config: ApiRequestConfig) => Promise<ApiResponse<unknown>>;
 type InternalConfig = ApiRequestConfig & { __retried?: boolean };
 
 let transportOverride: ApiTransport | null = null;
+
+/* ── F1: optimistic update with rollback helper ─────────────────────
+ *
+ * Centralises the cancel → snapshot → apply → rollback → invalidate
+ * pattern so mutations can be optimistic without re-implementing the
+ * boilerplate (and getting the rollback wrong). Returns the React Query
+ * lifecycle handlers; spread them onto a useMutation config:
+ *
+ *   useMutation({
+ *     mutationFn: ..., ...createOptimisticUpdate(qc, key, (prev, vars) => next),
+ *   })
+ */
+export function createOptimisticUpdate<TData, TVariables>(
+  qc: QueryClient,
+  queryKey: QueryKey,
+  apply: (prev: TData, vars: TVariables) => TData,
+): {
+  onMutate: (vars: TVariables) => Promise<{ prev: TData | undefined }>;
+  onError: (
+    _e: unknown,
+    _vars: TVariables,
+    ctx: { prev: TData | undefined } | undefined,
+  ) => void;
+  onSettled: () => void;
+} {
+  return {
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey });
+      const prev = qc.getQueryData<TData>(queryKey);
+      if (prev !== undefined) qc.setQueryData(queryKey, apply(prev, vars));
+      return { prev };
+    },
+    onError: (_e, _vars, ctx) => {
+      if (ctx?.prev !== undefined) qc.setQueryData(queryKey, ctx.prev);
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey });
+    },
+  };
+}
 
 export const api = {
   defaults: {
