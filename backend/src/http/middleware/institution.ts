@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import type { Institution, InstitutionStatus, Membership, Role } from '@prisma/client';
+import { Role, type Institution, type InstitutionStatus, type Membership } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { AppError } from '../../lib/errors.js';
 
@@ -117,6 +117,12 @@ export const requireInstitution: RequestHandler = async (req, _res, next) => {
     req.institution = institution;
     req.studentProfile = studentProfile;
     req.teacherProfile = teacherProfile;
+    // Defense-in-depth (V2): bind req.user.role to the live DB membership role
+    // for non-OWNER callers so a mid-session membership demotion or cross-tenant
+    // role mismatch cannot elevate inside this institution.
+    if (req.user.role !== Role.OWNER) {
+      req.user.role = membership.role;
+    }
     next();
   } catch (e) {
     next(e);
