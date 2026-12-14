@@ -128,6 +128,14 @@
   color: var(--w-ink);
   box-shadow: none;
 }
+/* r424 A11 cure (boarded A→lead): the role tabs had NO visible
+   focus — the selected paper fill doubled as the only ring, so
+   keyboard focus was indistinguishable (measured outline:none).
+   Amber outline seats outside the fill in both states. */
+.w2-object-chapter .w2-window-tab:focus-visible {
+  outline: 2px solid var(--w-amber);
+  outline-offset: 2px;
+}
 .w2-object-chapter .w2-window-tab[aria-selected='true'] .w2-window-tab-tone {
   outline: 2px solid color-mix(in srgb, var(--w-ink) 18%, transparent);
   outline-offset: 1px;
