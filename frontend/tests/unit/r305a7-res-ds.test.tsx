@@ -36,6 +36,13 @@ import StudentResearchPage from '../../src/pages/student/ResearchPage';
 import { formatInt } from '../../src/utils/numbers';
 import { stubReducedMotion } from './reduced-motion-stub';
 
+// r424-F7 CountIn seeds at 0 and sweeps up; jsdom reads before the rAF
+// settles. These tests assert value-wiring, which the reduced-motion path
+// proves deterministically (CountIn seeds at the settled value there).
+vi.mock('../../src/components/motion/useReducedMotion', () => ({
+  useReducedMotion: () => true,
+}));
+
 const mocks = vi.hoisted(() => ({
   my: { data: [] as unknown[], isPending: false, isError: false, error: null as unknown, refetch: () => undefined },
   enrollments: { data: [] as unknown[], isPending: false, isError: false, error: null as unknown, refetch: () => undefined },

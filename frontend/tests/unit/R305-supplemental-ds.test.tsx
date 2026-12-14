@@ -60,6 +60,16 @@ import { AchievementsPage } from '../../src/pages/student/TrainingPages';
 import { useAuthStore } from '../../src/stores/auth.store';
 import type { AuthUser } from '../../src/stores/auth.store';
 
+// r424-F7 made CountIn seed at 0 and sweep up over ~700ms (the animated
+// reveal). jsdom reads the DOM before the rAF sweep settles, so the KPI
+// numerals paint 0. These tests assert the VALUE-WIRING contract (cells
+// carry the real payload), which the reduced-motion render path proves
+// deterministically — CountIn seeds at the settled value there. The
+// count-up animation itself is a separate visual concern, not this suite's.
+vi.mock('../../src/components/motion/useReducedMotion', () => ({
+  useReducedMotion: () => true,
+}));
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (p: string) => readFileSync(path.join(root, p), 'utf8');
 const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, '');
