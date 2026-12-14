@@ -114,10 +114,10 @@ export function InstitutionProgramsPage() {
   };
 
   const columns: Array<InstColumn<Program>> = [
-    { head: 'البرنامج', cell: (p) => <span className="inst-tree-name">{p.nameAr}</span> },
+    { head: 'البرنامج', cell: (p) => <span className="inst-tree-name ulara-break">{p.nameAr}</span> },
     /* R359 (W2-e) — the code is the register's mono datum (bidi-isolated). */
     { head: 'الرمز', mono: true, cell: (p) => <bdi>{p.code}</bdi> },
-    { head: 'الطبيعة', cell: (p) => <span className="inst-tree-kind">{PROGRAM_KIND_LABELS[p.kind]}</span> },
+    { head: 'الطبيعة', cell: (p) => <span className="inst-tree-kind ulara-break">{PROGRAM_KIND_LABELS[p.kind]}</span> },
     { head: 'الحالة', cell: (p) => <StatusFlag value={p.status} labels={PROGRAM_STATUS_LABELS} /> },
     { head: 'المدة', mobileHidden: true, cell: (p) => (p.durationMonths ? `${formatInt(p.durationMonths)} شهر` : '—') },
   ];
@@ -216,7 +216,7 @@ export function InstitutionProgramsPage() {
               value: (
                 <span className="inst-actions">
                   {t.isCurrent && <StatusFlag value="ACTIVE" labels={{ ACTIVE: 'الحالي' }} />}
-                  <span className="inst-tree-kind">من {formatDate(t.startsAt)}</span>
+                  <span className="inst-tree-kind ulara-break">من {formatDate(t.startsAt)}</span>
                 </span>
               ),
             }))}

@@ -151,9 +151,9 @@ export function InstitutionPositionsPage() {
     {
       head: 'المنصب',
       cell: (a) => (
-        <span className="inst-tree-name">
+        <span className="inst-tree-name ulara-break">
           {templateById.get(a.positionId)?.titleAr ?? '—'}
-          {a.acting && <span className="inst-tree-kind"> (وكالة)</span>}
+          {a.acting && <span className="inst-tree-kind ulara-break"> (وكالة)</span>}
         </span>
       ),
     },
@@ -182,7 +182,7 @@ export function InstitutionPositionsPage() {
             إلغاء
           </button>
         </span>
-      ) : <span className="inst-na">—</span>,
+      ) : <span className="inst-na ulara-break">—</span>,
     },
   ];
 
@@ -262,7 +262,7 @@ export function InstitutionPositionsPage() {
         >
           {catalogByCategory.map(([category, list]) => (
             <div key={category} className="inst-catalog-group">
-              <h4 className="inst-catalog-group-title">
+              <h4 className="inst-catalog-group-title ulara-break">
                 {POSITION_CATEGORY_LABELS[category as keyof typeof POSITION_CATEGORY_LABELS] ?? category}
               </h4>
               <DetailList
@@ -271,7 +271,7 @@ export function InstitutionPositionsPage() {
                   value: (
                     <span className="inst-actions">
                       {t.scopeRequirement && (
-                        <span className="inst-tree-kind">يتطلب: {ORG_UNIT_TYPE_LABELS[t.scopeRequirement]}</span>
+                        <span className="inst-tree-kind ulara-break">يتطلب: {ORG_UNIT_TYPE_LABELS[t.scopeRequirement]}</span>
                       )}
                       {t.isLocalVariant && <EnumChip value="DRAFT" labels={{ DRAFT: 'نسخة محلية' }} />}
                       <span className="font-mono inst-tree-kind">{t.code}</span>

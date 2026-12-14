@@ -262,7 +262,7 @@ export function InstitutionLicensesPage() {
             </button>
           ))}
         </span>
-      ) : <span className="inst-na">—</span>,
+      ) : <span className="inst-na ulara-break">—</span>,
     },
   ];
 
@@ -286,12 +286,12 @@ export function InstitutionLicensesPage() {
             <button type="button" className="btn ghost sm" disabled={busy} onClick={() => advanceInsp(i, 'COMPLETED', { conductedAt: new Date().toISOString().slice(0, 10) })}>إكمال</button>
           )}
         </span>
-      ) : <span className="inst-na">—</span>,
+      ) : <span className="inst-na ulara-break">—</span>,
     },
   ];
 
   const findColumns: Array<InstColumn<ComplianceFinding>> = [
-    { head: 'الملاحظة', cell: (f) => <span className="inst-tree-name">{f.titleAr}</span> },
+    { head: 'الملاحظة', cell: (f) => <span className="inst-tree-name ulara-break">{f.titleAr}</span> },
     { head: 'الخطورة', cell: (f) => <StatusFlag value={f.severity} labels={FINDING_SEVERITY_LABELS} /> },
     { head: 'الاستحقاق', cell: (f) => (f.dueDate ? formatDate(f.dueDate) : '—') },
     { head: 'الحالة', cell: (f) => <StatusFlag value={f.status} labels={FINDING_STATUS_LABELS} />, tone: (f) => rowToneFromStatus(f.status) },
@@ -306,7 +306,7 @@ export function InstitutionLicensesPage() {
           ))}
           <button type="button" className="btn ghost sm" disabled={busy} onClick={() => setCorrectiveTarget(f)}>خطة معالجة</button>
         </span>
-      ) : <span className="inst-na">—</span>,
+      ) : <span className="inst-na ulara-break">—</span>,
     },
   ];
 
@@ -428,11 +428,11 @@ export function InstitutionLicensesPage() {
               .map((f) => ({
                 label: `خطط معالجة: ${f.titleAr}`,
                 value: (
-                  <ul className="inst-minutes-body" style={{ margin: 0, paddingInlineStart: 'var(--sp-5)' }}>
+                  <ul className="inst-minutes-body ulara-break" style={{ margin: 0, paddingInlineStart: 'var(--sp-5)' }}>
                     {(f.correctiveActions ?? []).map((ca) => (
                       <li key={ca.id}>
                         {ca.planText} — <EnumChip value={ca.status} labels={CORRECTIVE_STATUS_LABELS} />
-                        {ca.targetDate && <span className="inst-tree-kind"> (بحلول {formatDate(ca.targetDate)})</span>}
+                        {ca.targetDate && <span className="inst-tree-kind ulara-break"> (بحلول {formatDate(ca.targetDate)})</span>}
                       </li>
                     ))}
                   </ul>

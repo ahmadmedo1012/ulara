@@ -1392,7 +1392,7 @@ export function ExamTakerPage() {
             ) : examsQ.isError ? (
               <div className="form-error" role="alert">
                 <Icon icon={AlertTriangle} size={16} />
-                <span className="form-error-msg">تعذَّر جلب نتيجتك — تحقّق من اتصالك.</span>
+                <span className="form-error-msg ulara-break">تعذَّر جلب نتيجتك — تحقّق من اتصالك.</span>
                 <button type="button" className="btn ghost sm" onClick={() => void examsQ.refetch()}>إعادة المحاولة</button>
               </div>
             ) : (
@@ -1524,7 +1524,7 @@ export function ExamTakerPage() {
               {startError && (
                 <div className="form-error oex-begin-error" role="alert">
                   <Icon icon={AlertTriangle} size={16} />
-                  <span className="form-error-msg">{startError}</span>
+                  <span className="form-error-msg ulara-break">{startError}</span>
                 </div>
               )}
               {/* While the list payload is still in flight we cannot yet
@@ -1674,7 +1674,7 @@ export function ExamTakerPage() {
           {/* 5-A6 P2-2 — answered progress rides the bar subline so the
               unanswered count is visible while scrolling, not only in
               the submit dialog. */}
-          <div className="text-xxs text-subtle">
+          <div className="text-xxs text-subtle ulara-break">
             <bdi>{attempt.questions.length}</bdi> سؤال · أُجيب عن <bdi>{answeredCount}</bdi>
           </div>
         </div>
@@ -1809,7 +1809,7 @@ export function ExamTakerPage() {
         {submitError && (
           <div className="form-error" role="alert">
             <Icon icon={AlertTriangle} size={16} />
-            <span className="form-error-msg">{submitError}</span>
+            <span className="form-error-msg ulara-break">{submitError}</span>
           </div>
         )}
         {/* P-G3b-r — the bar leaves its floating row: one hairline cell
@@ -1921,7 +1921,7 @@ function TemplateQuestionsPreview({ templateId }: { templateId: string }) {
     <div className="oex-mod-preview">
       <div className="oex-mod-preview-head">
         <Icon icon={ListChecks} size={16} />
-        <span className="text-xs text-muted">
+        <span className="text-xs text-muted ulara-break">
           أسئلة القالب —{' '}
           {tplQ.isPending
             ? 'جارٍ التحميل…'
@@ -1935,7 +1935,7 @@ function TemplateQuestionsPreview({ templateId }: { templateId: string }) {
       ) : tplQ.isError ? (
         <div className="form-error" role="alert">
           <Icon icon={AlertTriangle} size={16} />
-          <span className="form-error-msg">
+          <span className="form-error-msg ulara-break">
             {apiErrorMessage(tplQ.error, 'تعذَّر تحميل أسئلة القالب. راجع الأسئلة قبل القرار.')}
           </span>
           <button type="button" className="btn ghost sm" onClick={() => void tplQ.refetch()}>
@@ -1976,9 +1976,9 @@ function ModerationQuestionRow({
   return (
     <div className="list-row" style={{ alignItems: 'flex-start' }}>
       <bdi className="list-row-meta font-mono">{order}</bdi>
-      <div className="list-row-body">
-        <div className="list-row-title" title={q.prompt}>{q.prompt}</div>
-        <div className="list-row-sub" style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' }}>
+      <div className="list-row-body ulara-break">
+        <div className="list-row-title ulara-lc-2 ulara-break" title={q.prompt}>{q.prompt}</div>
+        <div className="list-row-sub ulara-break" style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' }}>
           <span className="sg-flag">{QTYPE_LABEL[q.type]}</span>
           <span className="sg-flag" data-tone={DIFFICULTY_TONE[q.difficulty]}>{DIFFICULTY_LABEL[q.difficulty]}</span>
           {q.category && <span>{q.category.title}</span>}
@@ -2167,16 +2167,16 @@ export function ExamModerationPage() {
                           the counted phrases are DATA, not status — quiet
                           meta text, counted-noun grammar preserved. */}
                       <span className="sg-flag">{KIND_LABEL[item.kind]}</span>
-                      {item.offering && <span className="text-xs text-muted">{item.offering.course.name}</span>}
+                      {item.offering && <span className="text-xs text-muted ulara-break">{item.offering.course.name}</span>}
                       {/* 22-c counted nouns — «N سؤال · N د» broke the
                           glossary for 2 (سؤالان/دقيقتين) and 3–10
                           (أسئلة/دقائق). */}
-                      <span className="text-xxs text-subtle">
+                      <span className="text-xxs text-subtle ulara-break">
                         {countAr(item._count.questions, ['سؤال', 'سؤالان', 'أسئلة', 'سؤالاً'])}
                         {' · '}
                         {countAr(item.durationMin, ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'])}
                       </span>
-                      <span className="text-xxs text-subtle">
+                      <span className="text-xxs text-subtle ulara-break">
                         قدّمه: {item.author.firstName} {item.author.lastName}
                       </span>
                       {/* The payload's createdAt finally renders — the
@@ -2185,7 +2185,7 @@ export function ExamModerationPage() {
                           long each template has been waiting.
                           formatRelativeArShort already carries the
                           «منذ» prefix — no second one here. */}
-                      <span className="text-xxs text-subtle">
+                      <span className="text-xxs text-subtle ulara-break">
                         بانتظار المراجعة {formatRelativeArShort(item.createdAt)}
                       </span>
                     </div>
@@ -2265,7 +2265,7 @@ export function ExamModerationPage() {
                       {actionError?.id === item.id && (
                         <div className="form-error oex-mod-error" role="alert">
                           <Icon icon={AlertTriangle} size={16} />
-                          <span className="form-error-msg">{actionError.message}</span>
+                          <span className="form-error-msg ulara-break">{actionError.message}</span>
                           <button
                             type="button"
                             className="btn ghost sm"

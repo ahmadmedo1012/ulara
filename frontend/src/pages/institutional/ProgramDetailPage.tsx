@@ -348,7 +348,7 @@ export function InstitutionProgramDetailPage() {
               </InstSection>
             )}
 
-            <p className="inst-crumb">
+            <p className="inst-crumb ulara-break">
               <Link to="/institution/students">التسجيل والمنح للبرنامج تتم من قسم الطلاب والمتدربين ←</Link>
             </p>
           </>

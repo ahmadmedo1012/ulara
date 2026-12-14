@@ -91,8 +91,8 @@ export function CapabilitiesPage() {
           <ol className="p369-cap-list">
             {LIVE_CAPABILITIES.map((cap, i) => (
               <li key={cap} className="p369-cap-row">
-                <span className="p369-cap-lead" aria-hidden><Glyph name={CAP_ICONS[i % CAP_ICONS.length] ?? 'check'} size={17} /></span>
-                <span className="p369-cap-text">{cap}</span>
+                <span className="p369-cap-lead ulara-break" aria-hidden><Glyph name={CAP_ICONS[i % CAP_ICONS.length] ?? 'check'} size={17} /></span>
+                <span className="p369-cap-text ulara-break">{cap}</span>
                 <span className="p369-cap-check" aria-hidden><Glyph name="check" size={16} /></span>
               </li>
             ))}
@@ -108,11 +108,11 @@ export function CapabilitiesPage() {
           <ul className="p369-status">
             {VISION_STATUS.map((s) => (
               <li key={s.k} className="p369-status-row" data-live={s.live || undefined}>
-                <span className="p369-status-k">
+                <span className="p369-status-k ulara-break">
                   <Glyph name={s.live ? 'check' : 'clock'} size={14} /> {s.k}
                 </span>
-                <span className="p369-status-v">{s.v}</span>
-                <span className="p369-status-tag" data-live={s.live || undefined}>
+                <span className="p369-status-v ulara-break">{s.v}</span>
+                <span className="p369-status-tag ulara-break" data-live={s.live || undefined}>
                   {s.live ? 'يعمل الآن' : 'محاكاة/قيد التطوير'}
                 </span>
               </li>
@@ -124,18 +124,18 @@ export function CapabilitiesPage() {
           <p>بياناتها موسومة بوضوح ولا تشبه جامعة؛ والبنية الكاملة تُبنى من بيانات مؤسستك.</p>
           <dl className="p369-rail" aria-label="بيانات السجلّ">
             <div className="p369-rail-row">
-              <dt className="p369-rail-label">السجلّ</dt>
-              <dd className="p369-rail-value">مساحة عمل أُلارا التجريبية</dd>
+              <dt className="p369-rail-label ulara-break">السجلّ</dt>
+              <dd className="p369-rail-value ulara-break">مساحة عمل أُلارا التجريبية</dd>
             </div>
             <div className="p369-rail-row">
-              <dt className="p369-rail-label">الكليات</dt>
-              <dd className="p369-rail-value">
+              <dt className="p369-rail-label ulara-break">الكليات</dt>
+              <dd className="p369-rail-value ulara-break">
                 <span className="lg-mono" dir="ltr">3</span> للعرض: علوم الحاسوب، الهندسة، إدارة الأعمال
               </dd>
             </div>
             <div className="p369-rail-row">
-              <dt className="p369-rail-label">الحالة</dt>
-              <dd className="p369-rail-value">بيانات موسومة بوضوح لأغراض العرض</dd>
+              <dt className="p369-rail-label ulara-break">الحالة</dt>
+              <dd className="p369-rail-value ulara-break">بيانات موسومة بوضوح لأغراض العرض</dd>
             </div>
           </dl>
           <Callout icon="info" title="بيانات للعرض، لا أكثر">

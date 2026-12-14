@@ -267,7 +267,7 @@ export function InstitutionStudentsPage() {
   };
 
   const learnerColumns: Array<InstColumn<LearnerProfileRow>> = [
-    { head: 'الاسم', cell: (l) => <span className="inst-tree-name">{l.fullNameAr}</span> },
+    { head: 'الاسم', cell: (l) => <span className="inst-tree-name ulara-break">{l.fullNameAr}</span> },
     { head: 'الصنف', cell: (l) => <StatusFlag value={l.category} labels={LEARNER_CATEGORY_LABELS} /> },
     { head: 'الرقم', mono: true, cell: (l) => <bdi>{l.learnerNumber}</bdi> },
     { head: 'الوحدة', mobileHidden: true, cell: (l) => l.orgUnit?.nameAr ?? '—' },
@@ -307,7 +307,7 @@ export function InstitutionStudentsPage() {
             </button>
           ))}
         </span>
-      ) : <span className="inst-na">—</span>,
+      ) : <span className="inst-na ulara-break">—</span>,
     },
   ];
 
@@ -324,7 +324,7 @@ export function InstitutionStudentsPage() {
       head: 'إجراءات', mobileHidden: true,
       cell: (c) => canManageCredentials && c.status === 'AWARDED' ? (
         <button type="button" className="btn ghost sm" disabled={busy} onClick={() => setConfirmAction({ kind: 'revoke-credential', target: c })}>سحب</button>
-      ) : <span className="inst-na">—</span>,
+      ) : <span className="inst-na ulara-break">—</span>,
     },
   ];
 
@@ -465,11 +465,11 @@ export function InstitutionStudentsPage() {
                   label: c.nameAr,
                   value: (
                     <span className="inst-actions">
-                      <span className="inst-tree-kind">مستوى {c.level}</span>
+                      <span className="inst-tree-kind ulara-break">مستوى {c.level}</span>
                       {c.grantsProgression
                         ? <StatusFlag value="ACTIVE" labels={{ ACTIVE: 'تؤهل لمواصلة الدراسة' }} />
                         : <StatusFlag value="CLOSED" labels={{ CLOSED: 'لا تسمح بمواصلة الدراسة' }} />}
-                      {c.legalBasis && <span className="inst-tree-kind">{c.legalBasis}</span>}
+                      {c.legalBasis && <span className="inst-tree-kind ulara-break">{c.legalBasis}</span>}
                     </span>
                   ),
                 }))}

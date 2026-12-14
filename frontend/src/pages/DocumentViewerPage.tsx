@@ -233,7 +233,7 @@ export default function DocumentViewerPage() {
               <Icon icon={ChevronRight} size={16} />
               {backLabel}
             </Link>
-            <h1 className="doc-reader-title">{title ?? 'مستند'}</h1>
+            <h1 className="doc-reader-title ulara-lc-2 ulara-break">{title ?? 'مستند'}</h1>
           </header>
           <div className="doc-reader">
             <div className="doc-reader-main">
@@ -271,7 +271,7 @@ export default function DocumentViewerPage() {
           <Icon icon={ChevronRight} size={16} />
           {backLabel}
         </Link>
-        <h1 className="doc-reader-title">{title ?? 'مستند'}</h1>
+        <h1 className="doc-reader-title ulara-lc-2 ulara-break">{title ?? 'مستند'}</h1>
         {numPages > 1 && (
           <span className="rs-count doc-reader-meta">
             {countAr(numPages, ['صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة'])}

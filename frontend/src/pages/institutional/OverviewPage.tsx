@@ -155,7 +155,7 @@ export function InstitutionOverviewPage() {
                   تعديل التصنيف
                 </button>
               ) : (
-                <span className="inst-cap-note">
+                <span className="inst-cap-note ulara-break">
                   تعديل التصنيف من صلاحيات <b>مالك المنصّة</b> فقط.
                 </span>
               )}
@@ -197,7 +197,7 @@ export function InstitutionOverviewPage() {
                       <span className="inst-actions">
                         <StatusFlag value={l.status} labels={LICENSE_STATUS_LABELS} />
                         {l.expiresAt && (
-                          <span className="inst-masthead-kind">
+                          <span className="inst-masthead-kind ulara-break">
                             ينتهي {formatDate(l.expiresAt)}
                           </span>
                         )}

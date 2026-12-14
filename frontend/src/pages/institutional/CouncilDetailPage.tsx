@@ -243,8 +243,8 @@ export function InstitutionCouncilDetailPage() {
                     value: (
                       <span className="inst-actions">
                         <StatusFlag value={m.status} labels={MEMBERSHIP_STATUS_LABELS} />
-                        <span className="inst-tree-kind">من {formatDate(m.startDate)}</span>
-                        {m.decisionRef && <span className="inst-tree-kind">بقرار <bdi>{m.decisionRef}</bdi></span>}
+                        <span className="inst-tree-kind ulara-break">من {formatDate(m.startDate)}</span>
+                        {m.decisionRef && <span className="inst-tree-kind ulara-break">بقرار <bdi>{m.decisionRef}</bdi></span>}
                         {canManage && m.status === 'ACTIVE' && (
                           <button type="button" className="btn ghost sm" disabled={busy} onClick={() => endMembership(m.id)}>
                             إنهاء العضوية
@@ -333,7 +333,7 @@ export function InstitutionCouncilDetailPage() {
                   }}
                 />
               ) : (
-                <p className="inst-section-desc">
+                <p className="inst-section-desc ulara-break">
                   رفع المستندات وتسجيل المراجع يتطلب قدرة «إدارة المجالس» — الجهة المانحة هي إدارة مؤسستك.
                 </p>
               )}
@@ -653,11 +653,11 @@ export function InstitutionMeetingDetailPage() {
               {canManage && meeting.meeting.status === 'HELD' && (
                 <>
                   <div className="inst-filters">
-                    <span className="inst-section-desc">تحديد الحضور الجديد/التعديل:</span>
+                    <span className="inst-section-desc ulara-break">تحديد الحضور الجديد/التعديل:</span>
                   </div>
                   {(peopleQuery.data?.data ?? []).slice(0, 25).map((p) => (
                     <div key={p.id} className="inst-attend-row">
-                      <span className="inst-attend-name">{p.fullNameAr}</span>
+                      <span className="inst-attend-name ulara-break">{p.fullNameAr}</span>
                       <span className="inst-attend-opts" role="group" aria-label={`صنف المشاركة: ${p.fullNameAr}`}>
                         {(['MEMBER', 'GUEST'] as const).map((k) => (
                           <button
@@ -693,7 +693,7 @@ export function InstitutionMeetingDetailPage() {
                 </>
               )}
               {meeting.meeting.status === 'SCHEDULED' && (
-                <p className="inst-cap-note">سجل الانعقاد أولًا لتفعيل تحرير الحضور (قاعدة الخادم).</p>
+                <p className="inst-cap-note ulara-break">سجل الانعقاد أولًا لتفعيل تحرير الحضور (قاعدة الخادم).</p>
               )}
             </InstSection>
 
@@ -719,7 +719,7 @@ export function InstitutionMeetingDetailPage() {
                 </div>
               ) : (
                 meeting.resolutions.map((r) => (
-                  <div key={r.id} className="inst-detail">
+                  <div key={r.id} className="inst-detail ulara-break">
                     <div className="inst-detail-row">
                       <dt>
                         {RESOLUTION_KIND_LABELS[r.kind]}{r.number ? ` — ${r.number}` : ''}
@@ -737,8 +737,8 @@ export function InstitutionMeetingDetailPage() {
                             <button type="button" className="btn ghost sm" disabled={busy} onClick={() => advanceResolution(r.id, 'IMPLEMENTED')}>تنفيذ</button>
                           )}
                         </div>
-                        <p className="inst-minutes-body" style={{ marginBlockStart: 'var(--sp-2)' }}>{r.textAr}</p>
-                        {r.dueDate && <p className="inst-tree-kind">استحقاق: {formatDate(r.dueDate)}</p>}
+                        <p className="inst-minutes-body ulara-break" style={{ marginBlockStart: 'var(--sp-2)' }}>{r.textAr}</p>
+                        {r.dueDate && <p className="inst-tree-kind ulara-break">استحقاق: {formatDate(r.dueDate)}</p>}
                       </dd>
                     </div>
                   </div>
@@ -754,7 +754,7 @@ export function InstitutionMeetingDetailPage() {
               description="المسودة تُحفظ بعد الانعقاد؛ الاعتماد ثم التوقيع خطوتان منفصلتان بتاريخيهما."
             >
               {!meeting.minutes && (
-                <p className="inst-cap-note">
+                <p className="inst-cap-note ulara-break">
                   لا محضر بعد. {canManage ? 'اكتب المسودة بعد تسجيل الانعقاد.' : 'سيدوّن أمين المجلس المحضر.'}
                 </p>
               )}
@@ -762,10 +762,10 @@ export function InstitutionMeetingDetailPage() {
                 <>
                   <div className="inst-actions">
                     <StatusFlag value={meeting.minutes.status} labels={MINUTES_STATUS_LABELS} />
-                    {meeting.minutes.approvedAt && <span className="inst-tree-kind">اعتُمد {formatDate(meeting.minutes.approvedAt)}</span>}
-                    {meeting.minutes.signedAt && <span className="inst-tree-kind">وُقِّع {formatDate(meeting.minutes.signedAt)}</span>}
+                    {meeting.minutes.approvedAt && <span className="inst-tree-kind ulara-break">اعتُمد {formatDate(meeting.minutes.approvedAt)}</span>}
+                    {meeting.minutes.signedAt && <span className="inst-tree-kind ulara-break">وُقِّع {formatDate(meeting.minutes.signedAt)}</span>}
                   </div>
-                  <p className="inst-minutes-body">{meeting.minutes.contentAr}</p>
+                  <p className="inst-minutes-body ulara-break">{meeting.minutes.contentAr}</p>
                 </>
               )}
               {canManage && meeting.minutes?.status === 'DRAFT' && !minutesEditing && (
@@ -780,10 +780,10 @@ export function InstitutionMeetingDetailPage() {
               )}
               {minutesEditing && (
                 <>
-                  <label htmlFor="inst-minutes-edit" className="inst-section-title">نص المحضر</label>
+                  <label htmlFor="inst-minutes-edit" className="inst-section-title ulara-break">نص المحضر</label>
                   <textarea
                     id="inst-minutes-edit"
-                    className="inst-minutes"
+                    className="inst-minutes ulara-break"
                     value={minutesText}
                     onChange={(e) => setMinutesText(e.target.value)}
                     rows={8}

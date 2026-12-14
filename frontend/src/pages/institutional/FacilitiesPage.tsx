@@ -132,7 +132,7 @@ export function InstitutionFacilitiesPage() {
   };
 
   const facColumns: Array<InstColumn<Facility>> = [
-    { head: 'المنشأة', cell: (f) => <span className="inst-tree-name">{f.nameAr}</span> },
+    { head: 'المنشأة', cell: (f) => <span className="inst-tree-name ulara-break">{f.nameAr}</span> },
     { head: 'النوع', cell: (f) => FACILITY_TYPE_LABELS[f.type] },
     { head: 'الوحدة', cell: (f) => f.orgUnit?.nameAr ?? '—' },
     { head: 'الموقع', mobileHidden: true, cell: (f) => [f.building, f.room].filter(Boolean).join(' · ') || '—' },
@@ -141,7 +141,7 @@ export function InstitutionFacilitiesPage() {
   ];
 
   const eqColumns: Array<InstColumn<Equipment>> = [
-    { head: 'الجهاز', cell: (e) => <span className="inst-tree-name">{e.nameAr}</span> },
+    { head: 'الجهاز', cell: (e) => <span className="inst-tree-name ulara-break">{e.nameAr}</span> },
     { head: 'الفئة', cell: (e) => e.category ?? '—' },
     { head: 'المنشأة', mobileHidden: true, cell: (e) => e.facility?.nameAr ?? '—' },
     { head: 'الحالة', cell: (e) => <EnumChip value={e.status} labels={EQUIPMENT_STATUS_LABELS} /> },
@@ -489,7 +489,7 @@ export function InstitutionFacilityDetailPage() {
                       <span className="inst-actions">
                         <EnumChip value={e.status} labels={EQUIPMENT_STATUS_LABELS} />
                         <EnumChip value={e.condition} labels={EQUIPMENT_CONDITION_LABELS} />
-                        {e.responsiblePerson && <span className="inst-tree-kind">{e.responsiblePerson.fullNameAr}</span>}
+                        {e.responsiblePerson && <span className="inst-tree-kind ulara-break">{e.responsiblePerson.fullNameAr}</span>}
                         {canManage && (
                           <>
                             <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { setLinkMode('link'); setLinkTarget(e); }}>ربط ببرنامج</button>
@@ -513,7 +513,7 @@ export function InstitutionFacilityDetailPage() {
               ) : null}
             >
               {workOrders.length === 0 ? (
-                <p className="inst-section-desc">لا أوامر صيانة مسجلة لهذه المنشأة.</p>
+                <p className="inst-section-desc ulara-break">لا أوامر صيانة مسجلة لهذه المنشأة.</p>
               ) : (
                 <DetailList
                   items={workOrders.map((w) => ({
@@ -521,8 +521,8 @@ export function InstitutionFacilityDetailPage() {
                     value: (
                       <span className="inst-actions">
                         <EnumChip value={w.status} labels={WORK_ORDER_STATUS_LABELS} />
-                        <span className="inst-tree-kind">{WORK_ORDER_KIND_LABELS[w.kind]}</span>
-                        {w.scheduledDate && <span className="inst-tree-kind">{formatDate(w.scheduledDate)}</span>}
+                        <span className="inst-tree-kind ulara-break">{WORK_ORDER_KIND_LABELS[w.kind]}</span>
+                        {w.scheduledDate && <span className="inst-tree-kind ulara-break">{formatDate(w.scheduledDate)}</span>}
                       </span>
                     ),
                   }))}
@@ -549,7 +549,7 @@ export function InstitutionFacilityDetailPage() {
                     value: (
                       <span className="inst-actions">
                         <EnumChip value={r.status} labels={RESERVATION_STATUS_LABELS} />
-                        <span className="inst-tree-kind">{formatDate(r.startsAt)} ← {formatDate(r.endsAt)}</span>
+                        <span className="inst-tree-kind ulara-break">{formatDate(r.startsAt)} ← {formatDate(r.endsAt)}</span>
                         {canManage && r.status === 'REQUESTED' && (
                           <>
                             <button type="button" className="btn ghost sm" disabled={busy} onClick={() => advanceReservation(r.id, 'APPROVED')}>اعتماد</button>
@@ -572,16 +572,16 @@ export function InstitutionFacilityDetailPage() {
               ) : null}
             >
               {incidents.length === 0 ? (
-                <p className="inst-section-desc">لا سجلات سلامة لهذه المنشأة.</p>
+                <p className="inst-section-desc ulara-break">لا سجلات سلامة لهذه المنشأة.</p>
               ) : (
                 <DetailList
                   items={incidents.map((i) => ({
                     label: i.titleAr,
                     value: (
                       <span className="inst-actions">
-                        <span className="inst-tree-kind">{INCIDENT_KIND_LABELS[i.kind]}</span>
+                        <span className="inst-tree-kind ulara-break">{INCIDENT_KIND_LABELS[i.kind]}</span>
                         {i.severity && <EnumChip value={i.severity} labels={INCIDENT_SEVERITY_LABELS} />}
-                        <span className="inst-tree-kind">{formatDate(i.occurredAt)}</span>
+                        <span className="inst-tree-kind ulara-break">{formatDate(i.occurredAt)}</span>
                       </span>
                     ),
                   }))}

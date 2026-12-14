@@ -894,8 +894,8 @@ export function QualityCoursesPage() {
                             code bidi-isolated under it. r299 (E item 8):
                             at ≤1024 the teacher folds under the identity
                             (the professors band's rank fold). */}
-                        <div className="qlt-course-name">{o.course.name}</div>
-                        <div className="qlt-course-code"><bdi>{o.course.code}</bdi></div>
+                        <div className="qlt-course-name ulara-lc-2 ulara-break">{o.course.name}</div>
+                        <div className="qlt-course-code ulara-break"><bdi>{o.course.code}</bdi></div>
                         {compact && (
                           <div className="text-xxs text-subtle">د. {o.teacher.firstName} {o.teacher.lastName}</div>
                         )}
@@ -1199,7 +1199,7 @@ export function QualityProfessorsPage() {
         ) : (
           <>
         {lowOnly && (
-          <div className="qlt-filter-note">
+          <div className="qlt-filter-note ulara-break">
             {/* R305 DS (§D): the filter state rides the chip lexicon. */}
             <span className="hr-chip" data-tone="danger">مصفّى: التزام أقلّ من 50%</span>
             <button type="button" className="btn ghost sm" onClick={() => setLowOnly(false)}>
@@ -1647,7 +1647,7 @@ export function QualityCurriculumPage() {
                   <div key={d.id}>
                     <div className="section-title">{d.name}</div>
                     {!d.courses.length ? (
-                      <div className="qlt-empty-note">لا مقرّرات</div>
+                      <div className="qlt-empty-note ulara-break">لا مقرّرات</div>
                     ) : (
                       <>
                         <div className="q-dept-stat">
@@ -1677,11 +1677,11 @@ export function QualityCurriculumPage() {
                                 data-severity={lvl === 'poor' ? 'overdue' : lvl === 'weak' ? 'soon' : undefined}
                               >
                                 <div className="qlt-course-main">
-                                  <div className="qlt-course-title">
+                                  <div className="qlt-course-title ulara-lc-2 ulara-break">
                                     {co.name}
-                                    <bdi className="qlt-course-code">{co.code}</bdi>
+                                    <bdi className="qlt-course-code ulara-break">{co.code}</bdi>
                                   </div>
-                                  <div className="qlt-course-meta">
+                                  <div className="qlt-course-meta ulara-break">
                                     {countAr(lectures, ['محاضرة واحدة', 'محاضرتان', 'محاضرات', 'محاضرة'])}
                                     {' · '}
                                     {countAr(materials, ['ملف واحد', 'ملفان', 'ملفات', 'ملفاً'])}
@@ -1690,7 +1690,7 @@ export function QualityCurriculumPage() {
                                   </div>
                                 </div>
                                 <div className="qlt-course-side">
-                                  <span className="qlt-course-pct"><bdi>{formatPctValue(completion)}</bdi></span>
+                                  <span className="qlt-course-pct ulara-break"><bdi>{formatPctValue(completion)}</bdi></span>
                                   <span className="hr-chip" data-tone={lvl === 'strong' ? 'ok' : lvl === 'weak' ? 'warn' : 'danger'}>
                                     {LEVEL_LABEL[lvl]}
                                   </span>
@@ -1798,7 +1798,7 @@ export function QualityReportsPage() {
               <span className="qlt-link-row-icon" aria-hidden="true">
                 <Icon icon={item.icon} size={16} />
               </span>
-              <span className="qlt-link-row-body">
+              <span className="qlt-link-row-body ulara-break">
                 <span className="qlt-link-row-title">{item.title}</span>
               </span>
               <Icon icon={ArrowLeft} size={16} className="qlt-link-row-chevron" />
@@ -1945,7 +1945,7 @@ export function QualityAlertsPage() {
           {visibleAlerts.length === 0 ? (
             /* r351 A2 (Q3): trimmed — the severity pills sit directly
                above; no instruction needed. */
-            <p className="qlt-empty-note hr-note">لا تنبيهات بهذه الشدّة.</p>
+            <p className="qlt-empty-note hr-note ulara-break">لا تنبيهات بهذه الشدّة.</p>
           ) : (
             <>
               {/* 4C-b: oversight rows — leading severity edge (2px inline-start:
@@ -1962,9 +1962,9 @@ export function QualityAlertsPage() {
                       <Icon icon={CATEGORY_ICON[a.category]} size={16} />
                     </span>
                     <div className="qlt-alert-row-body">
-                      <div className="qlt-alert-row-title">{a.title}</div>
-                      <div className="qlt-alert-row-desc">{a.description}</div>
-                      <div className="qlt-alert-row-time">{formatRelativeArShort(a.occurredAt)}</div>
+                      <div className="qlt-alert-row-title ulara-lc-2 ulara-break">{a.title}</div>
+                      <div className="qlt-alert-row-desc ulara-lc-3 ulara-break">{a.description}</div>
+                      <div className="qlt-alert-row-time ulara-break">{formatRelativeArShort(a.occurredAt)}</div>
                     </div>
                     <span className="hr-chip" data-tone={SEVERITY_CHIP_TONE[a.severity]}>{SEVERITY_LABEL[a.severity]}</span>
                   </div>

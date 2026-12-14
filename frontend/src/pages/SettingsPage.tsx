@@ -91,10 +91,10 @@ function NotificationSettingsSection() {
         <div className="set-row-main">
           <Icon icon={Bell} size={16} aria-hidden />
           <div>
-            <div className="set-row-title">
+            <div className="set-row-title ulara-lc-2 ulara-break">
               غير المقروءة الآن
             </div>
-            <div className="set-row-note">
+            <div className="set-row-note ulara-break">
               {count > 0
                 ? <>{formatInt(count)} تنبيهًا بانتظارك — تصل عبر أيقونة الجرس في الشريط العلوي.</>
                 : 'لا تنبيهات غير مقروءة. صندوقك نظيف.'}
@@ -106,7 +106,7 @@ function NotificationSettingsSection() {
 
       {/* The device register — the REAL push devices (r326 M2.6):
           the mobile app registers; the web lists + unregisters. */}
-      <div className="set-note">
+      <div className="set-note ulara-break">
         أجهزتك المسجّلة لاستلام الإشعارات الفورية — التسجيل يتم من تطبيق أُلارا للجوال؛
         وإلغاء التسجيل يوقف الإشعارات على الجهاز فورًا.
       </div>
@@ -177,7 +177,7 @@ function NotificationSettingsSection() {
           traffic, plus the weekly email digest's opt-in (default off).
           The toggle is the caller's own row — optimistic flip, server
           settle. */}
-      <div className="set-note">
+      <div className="set-note ulara-break">
         تفضيلات الفئات تتحكّم في الإشعارات الفورية قبل مغادرة الخادم —
         إيقاف فئة يوقفها على كل أجهزتك المسجّلة.
       </div>
@@ -261,8 +261,8 @@ function SoundToggleRow() {
       <div className="set-row-main">
         <Icon icon={Volume2} size={16} aria-hidden />
         <div>
-          <div className="set-row-title">أصوات الواجهة</div>
-          <div className="set-row-note">
+          <div className="set-row-title ulara-lc-2 ulara-break">أصوات الواجهة</div>
+          <div className="set-row-note ulara-break">
             متوقفة افتراضيًا — وتلتزم دائمًا بإعداد «تقليل الحركة» ووضع توفير البيانات.
           </div>
         </div>
@@ -274,7 +274,7 @@ function SoundToggleRow() {
         aria-label={`أصوات الواجهة. ${on ? 'مفعّل' : 'موقوف'}`}
         onClick={flip}
       >
-        <span className="set-toggle-state">{on ? 'مفعّل' : 'موقوف'}</span>
+        <span className="set-toggle-state ulara-break">{on ? 'مفعّل' : 'موقوف'}</span>
       </button>
     </div>
   );
@@ -302,8 +302,8 @@ function PreferenceToggleRow({
       <div className="set-row-main">
         {icon ?? <Icon icon={Bell} size={16} aria-hidden />}
         <div>
-          <div className="set-row-title">{label}</div>
-          <div className="set-row-note">{note}</div>
+          <div className="set-row-title ulara-lc-2 ulara-break">{label}</div>
+          <div className="set-row-note ulara-break">{note}</div>
         </div>
       </div>
       <button
@@ -314,7 +314,7 @@ function PreferenceToggleRow({
         disabled={loading || value === undefined}
         onClick={() => onFlip(field, !on)}
       >
-        <span className="set-toggle-state">{on ? 'مفعّل' : 'موقوف'}</span>
+        <span className="set-toggle-state ulara-break">{on ? 'مفعّل' : 'موقوف'}</span>
       </button>
     </div>
   );
@@ -362,10 +362,10 @@ function EmailVerificationCard() {
             ? <Icon icon={MailCheck} size={16} aria-hidden />
             : <Icon icon={Mail} size={16} aria-hidden />}
           <div>
-            <div className="set-row-title">
+            <div className="set-row-title ulara-lc-2 ulara-break">
               {verified ? 'البريد الإلكتروني مؤكَّد' : 'البريد الإلكتروني غير مؤكَّد'}
             </div>
-            <div className="set-row-note">
+            <div className="set-row-note ulara-break">
               {verified
                 ? 'مرتبط بحسابك ويمكنه استلام روابط الاستعادة والملخّص الأسبوعي.'
                 : 'أكِّد بريدك لتأمين استعادة كلمة المرور واستلام الملخّص الأسبوعي.'}
@@ -385,7 +385,7 @@ function EmailVerificationCard() {
         )}
       </div>
       {line && (
-        <p className="set-note" role="status">{line}</p>
+        <p className="set-note ulara-break" role="status">{line}</p>
       )}
     </Card>
   );
@@ -433,8 +433,8 @@ export default function SettingsPage() {
             <div className="set-row-main">
               <Icon icon={Palette} size={16} aria-hidden />
               <div>
-                <div className="set-row-title">السمة</div>
-                <div className="set-row-note">فاتح · داكن · تلقائي (يتبع نظام جهازك)</div>
+                <div className="set-row-title ulara-lc-2 ulara-break">السمة</div>
+                <div className="set-row-note ulara-break">فاتح · داكن · تلقائي (يتبع نظام جهازك)</div>
               </div>
             </div>
             <ThemeToggle />
@@ -482,8 +482,8 @@ export default function SettingsPage() {
             <div className="set-row-main">
               <Icon icon={MonitorSmartphone} size={16} aria-hidden />
               <div>
-                <div className="set-row-title">الاسم المعروض</div>
-                <div className="set-row-note">{displayName ?? '—'}</div>
+                <div className="set-row-title ulara-lc-2 ulara-break">الاسم المعروض</div>
+                <div className="set-row-note ulara-break">{displayName ?? '—'}</div>
               </div>
             </div>
           </div>
@@ -491,8 +491,8 @@ export default function SettingsPage() {
             <div className="set-row-main">
               <Icon icon={Languages} size={16} aria-hidden />
               <div>
-                <div className="set-row-title">البريد الإلكتروني</div>
-                <div className="set-row-note">
+                <div className="set-row-title ulara-lc-2 ulara-break">البريد الإلكتروني</div>
+                <div className="set-row-note ulara-break">
                   {me?.email ? <bdi dir="ltr" className="font-mono">{me.email}</bdi> : '—'}
                 </div>
               </div>
@@ -502,8 +502,8 @@ export default function SettingsPage() {
             <div className="set-row-main">
               <Icon icon={Moon} size={16} aria-hidden />
               <div>
-                <div className="set-row-title">الدور</div>
-                <div className="set-row-note">{role ? roleLabel(role) : '—'}</div>
+                <div className="set-row-title ulara-lc-2 ulara-break">الدور</div>
+                <div className="set-row-note ulara-break">{role ? roleLabel(role) : '—'}</div>
               </div>
             </div>
           </div>
@@ -512,8 +512,8 @@ export default function SettingsPage() {
               <div className="set-row-main">
                 <Icon icon={LifeBuoy} size={16} aria-hidden />
                 <div>
-                  <div className="set-row-title">المؤسسة الحالية</div>
-                  <div className="set-row-note">{institution}</div>
+                  <div className="set-row-title ulara-lc-2 ulara-break">المؤسسة الحالية</div>
+                  <div className="set-row-note ulara-break">{institution}</div>
                 </div>
               </div>
             </div>
@@ -569,7 +569,7 @@ export default function SettingsPage() {
           <Link to="/contact" className="btn ghost sm">فتح قناة التواصل</Link>
         }
       >
-        <p className="set-note">
+        <p className="set-note ulara-break">
           استخدم <Link to="/contact">قناة التواصل</Link> — وما نجمعه في <Link to="/legal/privacy">سياسة الخصوصية</Link>.
         </p>
       </SheetSection>

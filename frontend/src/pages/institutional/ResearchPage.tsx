@@ -158,14 +158,14 @@ export function InstitutionResearchPage() {
   };
 
   const columns: Array<InstColumn<ResearchProject>> = [
-    { head: 'المشروع', cell: (p) => <span className="inst-tree-name">{p.titleAr}</span> },
+    { head: 'المشروع', cell: (p) => <span className="inst-tree-name ulara-break">{p.titleAr}</span> },
     { head: 'المجال', cell: (p) => p.field ?? '—' },
     { head: 'البداية', cell: (p) => (p.startsAt ? formatDate(p.startsAt) : '—') },
     { head: 'الحالة', cell: (p) => <EnumChip value={p.status} labels={RESEARCH_STATUS_LABELS} /> },
   ];
 
   const outColumns: Array<InstColumn<ResearchOutput>> = [
-    { head: 'المخرج', cell: (o) => <span className="inst-tree-name">{o.title}</span> },
+    { head: 'المخرج', cell: (o) => <span className="inst-tree-name ulara-break">{o.title}</span> },
     { head: 'النوع', cell: (o) => RESEARCH_OUTPUT_LABELS[o.type] },
     { head: 'المشروع', cell: (o) => o.project?.titleAr ?? '—' },
     { head: 'النشر', cell: (o) => (o.publishedAt ? formatDate(o.publishedAt) : '—') },
@@ -387,15 +387,15 @@ export function InstitutionResearchDetailPage() {
               )}
             >
               {(project.members ?? []).length === 0 ? (
-                <p className="inst-section-desc">لم يُضف فريق بعد.</p>
+                <p className="inst-section-desc ulara-break">لم يُضف فريق بعد.</p>
               ) : (
                 <DetailList
                   items={project.members.map((m) => ({
                     label: `${RESEARCH_MEMBER_ROLE_LABELS[m.role]} — ${m.person?.fullNameAr ?? m.personId}`,
                     value: (
                       <span className="inst-actions">
-                        {m.allocationPct != null && <span className="inst-tree-kind">تفرغ {formatPctValue(m.allocationPct)}</span>}
-                        <span className="inst-tree-kind">من {formatDate(m.joinedAt)}</span>
+                        {m.allocationPct != null && <span className="inst-tree-kind ulara-break">تفرغ {formatPctValue(m.allocationPct)}</span>}
+                        <span className="inst-tree-kind ulara-break">من {formatDate(m.joinedAt)}</span>
                         {canManage && (
                           <button type="button" className="btn ghost sm" aria-label="إزالة العضو" disabled={busy} onClick={() => removeMember(m.personId)}>
                             <Icon icon={Trash2} size={16} />
