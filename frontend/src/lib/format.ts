@@ -234,7 +234,15 @@ export function apiErrorCode(error: unknown): string | null {
     response?: { data?: { error?: { code?: unknown } } };
   };
   const code = e?.response?.data?.error?.code ?? e?.code;
-  return typeof code === 'string' && code.length > 0 && code.length < 64 ? code : null;
+  if (typeof code !== 'string' || code.length === 0 || code.length >= 64) return null;
+  /* r431 — an axios TRANSPORT code is not a contract code. lib/api.ts tags
+     every 4xx ApiError with axios's own 'ERR_BAD_REQUEST', so r430's
+     `?? e.code` fallback fed that straight to the support chip: measured
+     `(ERR_BAD_REQUEST)` under five error cards and in 7 of 48 pixel cells.
+     The chip exists so support can grep the backend's envelope code; it
+     must never show the transport. */
+  if (/^ERR_[A-Z_]+$/.test(code)) return null;
+  return code;
 }
 
 /**

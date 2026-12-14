@@ -299,4 +299,16 @@ describe('apiError* — Arabic-first guard (15-j P0-1, 16-E10)', () => {
     expect(apiErrorCode(apiError('Too many requests', 'TOO_MANY_REQUESTS'))).toBe('TOO_MANY_REQUESTS');
     expect(apiErrorCode(new Error('Network Error'))).toBeNull();
   });
+
+  it('apiErrorCode never returns an axios transport code', () => {
+    /* lib/api.ts tags every 4xx ApiError with axios's 'ERR_BAD_REQUEST'.
+       That is the transport, not the refusal: the support chip would show
+       it (measured in 7 of 48 pixel cells). */
+    expect(apiErrorCode({ code: 'ERR_BAD_REQUEST', response: { data: {} } })).toBeNull();
+    expect(apiErrorCode({ code: 'ERR_NETWORK' })).toBeNull();
+    expect(apiErrorCode({ code: 'ERR_CANCELED' })).toBeNull();
+    /* the envelope's own code still wins over a transport tag */
+    expect(apiErrorCode({ code: 'ERR_BAD_REQUEST', response: { data: { error: { code: 'INSTITUTION_CONTEXT_REQUIRED' } } } }))
+      .toBe('INSTITUTION_CONTEXT_REQUIRED');
+  });
 });
