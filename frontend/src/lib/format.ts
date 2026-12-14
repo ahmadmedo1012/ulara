@@ -131,19 +131,35 @@ export function formatDateAr(iso?: string | null): string {
   return formatDate(new Date(iso), { day: 'numeric', month: 'short', timeZone: AUDIENCE_TZ });
 }
 
+/* r431-F4 — the 'YYYY-MM-DD' civil-day key of an instant in the audience
+   zone (Africa/Tripoli), via the en-CA formatting trick so the key is a
+   plain lexicographic/sortable day with no offset arithmetic. */
+const civilDayKeyFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: AUDIENCE_TZ,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+function civilDayNumber(d: Date): number {
+  const [y, m, day] = civilDayKeyFormatter.format(d).split('-').map(Number);
+  return Date.UTC(y!, m! - 1, day!);
+}
+
 /* r424-F7 — the day-group label for inbox-style lists (the
    notifications drawer): same calendar day → «اليوم»; yesterday →
    «أمس»; everything older → the short date. Pure and clock-free:
-   `nowIso` is explicit so tests pin the boundaries exactly. */
+   `nowIso` is explicit so tests pin the boundaries exactly.
+
+   r431-F4 — grouping follows the AUDIENCE civil day (Africa/Tripoli),
+   not the device clock: a notification at 23:59Z is 01:59 the same
+   morning in Tripoli, and a student on a laptop set to another zone
+   must still see «اليوم» for today's Libyan mail. */
 export function dayGroupLabelAr(iso: string, nowIso?: string): string {
   const d = new Date(iso);
   const now = nowIso ? new Date(nowIso) : new Date();
-  const start = (x: Date) => {
-    const c = new Date(x);
-    c.setHours(0, 0, 0, 0);
-    return c.getTime();
-  };
-  const diffDays = Math.round((start(now) - start(d)) / 86_400_000);
+  if (isNaN(d.getTime())) return '—';
+  const diffDays = Math.round((civilDayNumber(now) - civilDayNumber(d)) / 86_400_000);
   if (diffDays === 0) return 'اليوم';
   if (diffDays === 1) return 'أمس';
   return formatDateAr(iso);

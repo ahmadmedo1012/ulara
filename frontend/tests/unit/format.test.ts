@@ -214,8 +214,17 @@ describe('dayGroupLabelAr (r424-F7 — the inbox day groups)', () => {
   it('labels the same calendar day «اليوم» and yesterday «أمس»', () => {
     expect(dayGroupLabelAr(ago(2 * 3600), nowIso)).toBe('اليوم');
     expect(dayGroupLabelAr('2026-03-15T01:00:00Z', nowIso)).toBe('اليوم');
-    expect(dayGroupLabelAr('2026-03-14T23:59:59Z', nowIso)).toBe('أمس');
+    expect(dayGroupLabelAr('2026-03-14T20:00:00Z', nowIso)).toBe('أمس');
     expect(dayGroupLabelAr('2026-03-14T12:00:00Z', nowIso)).toBe('أمس');
+  });
+
+  it('groups by the Libyan civil day, not the device clock (r431-F4)', () => {
+    // 23:59:59Z on the 14th is 01:59:59 on the 15th in Tripoli — today
+    // for the audience, even though a UTC device calls it yesterday.
+    expect(dayGroupLabelAr('2026-03-14T23:59:59Z', nowIso)).toBe('اليوم');
+    // 21:30Z on the 14th is 23:30 on the 14th in Tripoli — yesterday.
+    // (Under the retired Asia/Amman pin it read 00:30 on the 15th: today.)
+    expect(dayGroupLabelAr('2026-03-14T21:30:00Z', nowIso)).toBe('أمس');
   });
 
   it('falls back to the short date for anything older', () => {
