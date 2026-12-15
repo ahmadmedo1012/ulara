@@ -1223,9 +1223,15 @@ describe('r180-F2 — GradesPage semester-grade entry', () => {
       </MemoryRouter>,
     );
     const scores = screen.getAllByPlaceholderText('0 – 100');
+    /* absent until a score is typed — the null livePct renders nothing */
+    expect(document.querySelector('.tpg-live-share')).toBeNull();
     fireEvent.change(scores[0]!, { target: { value: '85' } });
-    /* the live share under the cursor MAX: 85/100 → 85% */
-    expect(screen.getByText('85%')).toBeInTheDocument();
+    /* the live share under the cursor MAX: 85/100 → house formatter «85٪»
+       (formatPctValue(85, 0)), never the raw Latin «85%» */
+    const share = screen.getByText('85٪');
+    expect(share).toHaveClass('tpg-live-share');
+    expect(share).toHaveAttribute('data-band', 'green');
+    expect(screen.queryByText('85%')).toBeNull();
     /* ↓ moves to the second student's score field */
     fireEvent.keyDown(scores[0]!, { key: 'ArrowDown' });
     expect(document.activeElement).toBe(scores[1]);
