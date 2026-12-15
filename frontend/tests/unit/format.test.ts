@@ -36,6 +36,7 @@ import {
   formatDateAr,
   formatDateWithYearAr,
   formatDateTimeAr,
+  formatDinarAr,
   formatMmSs,
   formatRelativeAr,
   formatRelativeArShort,
@@ -298,6 +299,20 @@ describe('apiError* — Arabic-first guard (15-j P0-1, 16-E10)', () => {
     expect(apiErrorCode(apiError('Validation failed'))).toBe('VALIDATION_ERROR');
     expect(apiErrorCode(apiError('Too many requests', 'TOO_MANY_REQUESTS'))).toBe('TOO_MANY_REQUESTS');
     expect(apiErrorCode(new Error('Network Error'))).toBeNull();
+  });
+
+  it('formatDinarAr renders Libyan dinar the one sanctioned way', () => {
+    /* F4: ONE currency formatter — three decimals (1000 dirhams), Latin
+       digits, Western separators, the «د.ل» suffix after the amount. */
+    const s = formatDinarAr(1234.5);
+    expect(s.endsWith(' د.ل')).toBe(true);
+    expect(/[\u0660-\u0669]/.test(s)).toBe(false);
+    expect(s).toMatch(/1[,٬]?234\.500/);
+    expect(formatDinarAr('12.5')).toContain('.500');
+    expect(formatDinarAr(null)).toBe('');
+    expect(formatDinarAr(undefined)).toBe('');
+    expect(formatDinarAr('not a number')).toBe('');
+    expect(formatDinarAr(0)).toContain('0.000');
   });
 
   it('apiErrorCode never returns an axios transport code', () => {

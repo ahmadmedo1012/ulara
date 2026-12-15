@@ -20,7 +20,9 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
  * the payload shape (Zod). Validation is opt-in for payloads (backward
  * compatible: no schema = no payload check) so existing callers keep
  * working, but the envelope is always checked. */
-export const ApiEnvelopeSchema = z.object({ data: z.unknown() });
+/* r431: used only by this module's unwrap — exporting it made a public
+   surface with no importer (knip.unusedExports). */
+const ApiEnvelopeSchema = z.object({ data: z.unknown() });
 
 export type ApiSchema<T> = z.ZodType<T>;
 
