@@ -8,7 +8,8 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { EmptyState, ErrorState } from '../../src/components/primitives/States';
+import { EmptyState, ErrorState, LoadingState } from '../../src/components/primitives/States';
+import { BrandLoader } from '../../src/components/illustrations/BrandLoader';
 
 describe('EmptyState', () => {
   it('renders the Lucide icon when no illustration prop is given', () => {
@@ -135,6 +136,39 @@ describe('ErrorState', () => {
     expect(screen.getByText('لا تملك صلاحية الوصول')).toBeInTheDocument();
     expect(screen.queryByRole('button')).toBeNull();
     expect(document.querySelector('[data-mk-ill="forbidden"]')).not.toBeNull();
+  });
+});
+
+describe('LoadingState — single announcement (r431)', () => {
+  it('inline mounts exactly one role=status — the outer house region; BrandLoader rides decorative; label text once', () => {
+    const { container } = render(<LoadingState label="جارٍ تحميل المحاضرات…" />);
+    const regions = container.querySelectorAll('[role="status"]');
+    expect(regions).toHaveLength(1);
+    const region = regions[0];
+    expect(region).toHaveClass('state-loading');
+    expect(region).toHaveAttribute('aria-live', 'polite');
+    const loader = container.querySelector('.mk-loader') as HTMLElement;
+    expect(loader).not.toBeNull();
+    expect(loader).toHaveAttribute('aria-hidden', 'true');
+    expect(loader.getAttribute('role')).toBeNull();
+    expect(loader.getAttribute('aria-label')).toBeNull();
+    expect(screen.getAllByText('جارٍ تحميل المحاضرات…')).toHaveLength(1);
+    expect(region).toHaveTextContent('جارٍ تحميل المحاضرات…');
+  });
+
+  it('minimal variant carries exactly one role=status with the label as its aria-label (no visible duplicate)', () => {
+    render(<LoadingState label="جارٍ التحديث…" variant="minimal" />);
+    expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+    expect(screen.getByRole('status')).toHaveAttribute('aria-label', 'جارٍ التحديث…');
+    expect(screen.queryByText('جارٍ التحديث…')).toBeNull();
+  });
+
+  it('BrandLoader standalone (default) still announces itself — the fix is scoped to the LoadingState composition', () => {
+    render(<BrandLoader label="جارٍ تحميل لوحتك…" />);
+    expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+    expect(screen.getByRole('status')).toHaveAttribute('aria-label', 'جارٍ تحميل لوحتك…');
+    const loader = document.querySelector('.mk-loader') as HTMLElement;
+    expect(loader.getAttribute('aria-hidden')).toBeNull();
   });
 });
 

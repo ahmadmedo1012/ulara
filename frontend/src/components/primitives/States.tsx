@@ -70,7 +70,12 @@ export function LoadingState({
   }
   return (
     <div className={`state state-loading state-${variant}`} role="status" aria-live="polite">
-      <BrandLoader label={label} size={32} />
+      {/* r431: this outer region is the single announcement and the
+          visible desc below is its one text — BrandLoader rides
+          decorative (r280 mode, as in ServerWakePill) so its own
+          default role="status"/aria-label does not announce the same
+          phrase a second time. Standalone BrandLoader is unchanged. */}
+      <BrandLoader label={label} size={32} decorative />
       <div className="state-desc" style={{ marginTop: 'var(--sp-2)' }}>{label}</div>
     </div>
   );
