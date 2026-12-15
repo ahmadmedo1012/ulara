@@ -66,8 +66,8 @@ describe('stage2 batch-5 · first-paint critical path', () => {
     expect(shell).toMatch(/<Suspense fallback=\{null\}>\s*<MilestoneScene \/>/);
   });
 
-  it('vite keeps app-common off the entry boot path (minShareCount 4)', () => {
+  it('vite keeps app-common off the entry boot path (minShareCount 2)', () => {
     const vc = readFileSync(path.join(root, 'vite.config.ts'), 'utf8');
-    expect(vc).toMatch(/name: 'app-common',[\s\S]{0,400}minShareCount: 4/);
+    expect(vc).toMatch(/name: 'app-common',[\s\S]{0,400}minShareCount: 2/);
   });
 });
