@@ -23,6 +23,13 @@
  * (`.maestro/role-$ROLE.yaml`) is invisible to this gate by design — wire
  * flows with literal paths, or allowlist them with a reason.
  *
+ * Script reachability is explicitly OUT of this gate's scope: a flow
+ * referenced only by a script counts as referenced even if no workflow
+ * calls that script. (Slice-19 footnote, now closed: ci-visual-r373.sh
+ * referenced ci-visual-r373/shots-dark/check-numerals while itself having
+ * no workflow caller; it is wired into mobile.yml Lane B since slice 19.
+ * If it is ever unwired again, this gate alone will not notice.)
+ *
  * Usage:
  *   node scripts/gates/maestro-coverage.mjs
  */

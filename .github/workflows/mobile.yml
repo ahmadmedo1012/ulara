@@ -731,6 +731,19 @@ jobs:
             # gates by default on push, not on PRs. Lane D (full dispatch)
             # keeps its own guard line on the release variant.
             "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/deep-link-guard.yaml || { echo "::error::deep-link guard failed — see maestro-debug in the artifacts"; touch fail.flag; }
+            # ── r431 slice 19: the r373 visual smoke rides THIS lane's
+            # emulator (its header contract verbatim: maestro + adb, app
+            # installed, backend at 10.0.2.2:4000 — Lane B is the only
+            # lane provisioning all three). Unique coverage no other lane
+            # runs: digit-ink pixel guard (blank-CountUp class a Maestro
+            # text assert cannot see), dark flip, Arabic-Indic numerals,
+            # offline snackbar → reconnect. Runs LAST in the session: it
+            # ends in dark + Arabic-Indic preferences, and its flows' debug
+            # output rides the maestro-debug copy below. Pillow first: the
+            # script's own pip fallback lacks --break-system-packages and
+            # would die on ubuntu-24.04's externally-managed python.
+            python3 -c 'import PIL' 2>/dev/null || python3 -m pip install --quiet --break-system-packages pillow || pip3 install --quiet --break-system-packages pillow || touch fail.flag
+            MAESTRO="$HOME/.maestro/bin/maestro" bash apps/mobile/scripts/ci-visual-r373.sh || { echo "::error::ci-visual-r373 visual smoke failed — see r373 steps in the log; its maestro debug output rides the forensics artifact"; touch fail.flag; }
             "$ANDROID_HOME/platform-tools/adb" devices > adb-devices.txt 2>&1 || true
             timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > logcat.txt 2>&1; [ -s logcat.txt ] || echo "(logcat capture failed — adb device state follows:)" >> logcat.txt
             cat adb-devices.txt >> logcat.txt 2>/dev/null || true

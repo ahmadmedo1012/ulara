@@ -74,6 +74,16 @@ jobs:
       # or gate-script change always runs it.
       - name: Maestro coverage (no orphaned .maestro flows)
         run: node scripts/gates/maestro-coverage.mjs
+      # r431 slice 19 — typed-routes ratchet (dependency-free, static,
+      # same seat/reasoning as the maestro gate above): experiments.
+      # typedRoutes is on, but a `router.push("..." as never)` cast
+      # silences tsc per call site. Fails only if the same-line cast
+      # count rises above the baseline pinned in the gate (122 @
+      # 7780001a, 2026-12-15); removals pass with a lower-the-baseline
+      # note. Seat here so every push/PR runs it, not only mobile.yml's
+      # path-filtered pushes.
+      - name: Typed-router ratchet (no new 'as never' router casts)
+        run: node scripts/gates/typed-router-ratchet.mjs
       - name: API types drift (openapi.json to schema.generated.ts)
         run: |
           npx --yes openapi-typescript@7.13.0 docs/api/openapi.json --output apps/mobile/src/api/schema.generated.ts
