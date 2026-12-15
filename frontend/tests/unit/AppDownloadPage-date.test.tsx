@@ -45,10 +45,20 @@ afterEach(() => {
 });
 
 describe('r431 slice 16 — the /app stamp date speaks Arabic', () => {
-  it('fixed input: the committed generatedAt formats to «14 ديسمبر», never its raw ISO slice', () => {
-    expect(APK_RELEASE_META.generatedAt).toBe('2026-12-15T13:44:12.356Z');
-    expect(APK_RELEASE_META.generatedAt.slice(0, 10)).toBe('2026-12-15');
-    expect(formatDateAr(APK_RELEASE_META.generatedAt)).toBe('15 ديسمبر');
+  /* r436: the fixed ISO literal retired — the APK-release plugin
+   * legitimately re-stamps `generatedAt` whenever the release artifact
+   * moves (measured: the r435/r436 window moved sizeBytes + sha256 and
+   * the stamp with them), so pinning the literal broke on every APK
+   * update. The invariant checked here is unchanged and is now
+   * self-consistent: the COMMITTED stamp parses, renders as an Arabic
+   * day+month (Asia/Amman pinned inside the formatter — stable across
+   * runner timezones), and the raw ISO never reaches the sheet. */
+  const AR_STAMP = formatDateAr(APK_RELEASE_META.generatedAt);
+
+  it('fixed input: the committed generatedAt parses to an Arabic «day month» stamp', () => {
+    expect(APK_RELEASE_META.generatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(AR_STAMP).toMatch(/^\d{1,2} \S+$/u);
+    expect(AR_STAMP).not.toMatch(/\d{4}-\d{2}-\d{2}/);
   });
 
   it('renders the Arabic stamp date and no raw ISO anywhere on the sheet', () => {
@@ -60,10 +70,10 @@ describe('r431 slice 16 — the /app stamp date speaks Arabic', () => {
     const stamp = container.querySelector('.lg-colophon-stamp');
     expect(stamp).toBeTruthy();
     expect(stamp!.textContent).toContain('آخر تحديث:');
-    expect(stamp!.textContent).toContain('15 ديسمبر');
-    expect(stamp!.textContent).not.toContain('2026-12-15');
+    expect(stamp!.textContent).toContain(AR_STAMP);
+    expect(stamp!.textContent).not.toContain(APK_RELEASE_META.generatedAt.slice(0, 10));
     const body = document.body.textContent ?? '';
-    expect(body).not.toContain('2026-12-15');
+    expect(body).not.toContain(APK_RELEASE_META.generatedAt.slice(0, 10));
     expect(body).not.toContain(APK_RELEASE_META.generatedAt);
   });
 
