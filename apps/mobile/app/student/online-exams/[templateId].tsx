@@ -30,7 +30,7 @@ import { toast } from "@/components/ui/toast";
 import { PressableScale } from "@/motion";
 import { humanizeError } from "@/lib/errors";
 import { useNetworkStatus } from "@/lib/resilience/network";
-import { enqueueAnswer, flushAnswers, isPermanentAnswerError, peekAnswers, sendAnswerViaExamsApi, type FlushReport } from "@/lib/resilience/queue";
+import { enqueueAnswer, flushAnswers, isPermanentAnswerError, peekAnswers, QueueStorageError, sendAnswerViaExamsApi, type FlushReport } from "@/lib/resilience/queue";
 import { dateTime, latn } from "@/lib/format";
 import {
   AR_CHOICE_LETTERS,
@@ -134,6 +134,34 @@ export function failedQidsAfterFlush(
 /** Where an answer save goes: the durable queue whenever we're offline. */
 export function planAnswerSave(isOnline: boolean): "direct" | "queue" {
   return isOnline ? "direct" : "queue";
+}
+
+export type EnqueueOutcome = "queued" | "failed";
+
+export type SaveChipSets = "failed" | "queued" | "saved";
+
+/**
+ * Per-set truth after an enqueue settles (slice 6, durability honesty):
+ * a DURABLE enqueue puts the qid in `queued` only; a NON-durable one
+ * (QueueStorageError — the tap exists nowhere) puts it in `failed`
+ * only. `saved` always loses: neither outcome is a server save.
+ * Applied inside each set's functional updater by runAnswerSave for
+ * BOTH enqueue sites (offline plan + direct-send-failure fallback),
+ * so a failed durability can never leave a stale «queued» behind —
+ * deriveSaveChip's failed-first ladder then renders «failed».
+ */
+const ENQUEUE_OUTCOME_PRESENT: Record<EnqueueOutcome, Record<SaveChipSets, boolean>> = {
+  queued: { failed: false, queued: true, saved: false },
+  failed: { failed: true, queued: false, saved: false },
+};
+
+export function applyEnqueueOutcome(
+  prev: ReadonlySet<string>,
+  qid: string,
+  set: SaveChipSets,
+  outcome: EnqueueOutcome,
+): ReadonlySet<string> {
+  return withQid(prev, qid, ENQUEUE_OUTCOME_PRESENT[outcome][set]);
 }
 
 /** «لديك سؤالان بدون إجابة.» — the confirm-sheet warning (web grammar). */
@@ -470,9 +498,24 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
   /** Flush the durable queue (single-flight) and reconcile the chips. */
   const flushQueue = useCallback(
     async (attemptId: string, announce: boolean) => {
-      const report = await flushAnswers(sendAnswerViaExamsApi, {
-        shouldDrop: isPermanentAnswerError,
-      });
+      let report: FlushReport;
+      try {
+        report = await flushAnswers(sendAnswerViaExamsApi, {
+          shouldDrop: isPermanentAnswerError,
+        });
+      } catch (error) {
+        if (!(error instanceof QueueStorageError)) throw error;
+        // Writeback not durable (slice 6): storage still holds the
+        // pre-flush items, so they re-send next flush — never claim
+        // them sent/saved. Fall through with an empty report: the
+        // peek below reconciles `queued` from storage truth and the
+        // saved/failed helpers leave both sets untouched, and no
+        // «synced» toast fires. Resolving (vs rejecting into
+        // ExamNetGate's void onFlush / submit's race) keeps submit
+        // itself honest: it proceeds on the server truth, queued
+        // copies remain for the next flush.
+        report = { sent: 0, failed: 0, dropped: 0, remaining: 0, sentQueueIds: [], droppedQueueIds: [] };
+      }
       const after = await peekAnswers();
       const stillQueued = new Set(after.filter((q) => q.attemptId === attemptId).map((q) => q.questionId));
       setQueuedQids(stillQueued);
@@ -506,13 +549,23 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
       }
       const attemptId = attempt.attemptId;
 
+      // One settle path for both enqueue sites: durable → queued only,
+      // non-durable (QueueStorageError) → failed only (slice 6). A tap
+      // that did not persist must never show «queued».
+      const settleEnqueue = (outcome: EnqueueOutcome): void => {
+        setFailedQids((prev) => applyEnqueueOutcome(prev, qid, "failed", outcome));
+        setQueuedQids((prev) => applyEnqueueOutcome(prev, qid, "queued", outcome));
+        setSavedQids((prev) => applyEnqueueOutcome(prev, qid, "saved", outcome));
+      };
+
       if (planAnswerSave(isOnlineRef.current) === "queue") {
         // Offline: durable enqueue — flushAnswers picks it up on reconnect.
         setSavingQids((prev) => withQid(prev, qid, false));
         setSavedQids((prev) => withQid(prev, qid, false));
-        void enqueueAnswer({ attemptId, questionId: qid, ...payload })
-          .then(() => setQueuedQids((prev) => withQid(prev, qid, true)))
-          .catch(() => setFailedQids((prev) => withQid(prev, qid, true)));
+        void enqueueAnswer({ attemptId, questionId: qid, ...payload }).then(
+          () => settleEnqueue("queued"),
+          () => settleEnqueue("failed"),
+        );
         return;
       }
 
@@ -531,10 +584,11 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
             setSavedQids((prev) => withQid(prev, qid, false));
             try {
               await enqueueAnswer({ attemptId, questionId: qid, ...payload });
-              setQueuedQids((prev) => withQid(prev, qid, true));
-              setFailedQids((prev) => withQid(prev, qid, false));
+              settleEnqueue("queued");
             } catch {
-              setFailedQids((prev) => withQid(prev, qid, true));
+              // Fallback park was NOT durable either — failed chip,
+              // never queued (slice 6).
+              settleEnqueue("failed");
             }
           }
         })

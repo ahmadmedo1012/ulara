@@ -44,6 +44,32 @@
  *   · SESSION BOUNDARY: clearSession wipes this queue (session.ts
  *     purge), so one user's queued payloads never sit on-device for
  *     the next account.
+ *   · CORRUPTION (slice 6): an unparseable (or non-array) blob is
+ *     NEVER silently discarded — `readAll` quarantines the raw bytes
+ *     under the dead-letter key (ONE slot: a newer corruption
+ *     overwrites the older quarantined blob — bounded storage wins
+ *     over keeping every incident; the slot is a forensic copy, not
+ *     an auto-replay source) and records a `queue_corrupt_quarantined`
+ *     session diagnostic, then returns []. A parseable array with
+ *     structurally-invalid items keeps the valid entries, drops the
+ *     rest, and records ONE `queue_invalid_items_dropped` diagnostic
+ *     carrying the invalid count. Both reporters are deduped per raw
+ *     blob per process (repeated peeks of the same corrupt bytes do
+ *     not spam the bounded diagnostic ring) and reset on a clean read
+ *     or `clearAnswerQueue`. The main key is left untouched by reads:
+ *     the next legitimate writeAll overwrites it only AFTER the
+ *     quarantine copy exists, and the unlocked snapshot-read stays a
+ *     read (no removeItem race with a concurrent enqueue).
+ *   · DURABILITY HONESTY (slice 6): `writeAll` no longer swallows a
+ *     failed `setItem` — it records `queue_write_failed` and throws
+ *     `QueueStorageError`. `enqueueAnswer` therefore REJECTS when the
+ *     tap is not durable, so the exam screen's settle path
+ *     (`applyEnqueueOutcome` in [templateId].tsx) maps it to the FAILED
+ *     chip at BOTH enqueue sites, never «queued».
+ *     `flushAnswers` propagates the same error from its writeback
+ *     (sent items stay in storage and re-send harmlessly next flush
+ *     rather than the removal being lied about); the screen's
+ *     flushQueue catches it and reconciles chips from a fresh peek.
  *   · CONCURRENCY (slice 5): the whole queue is one JSON array under
  *     one AsyncStorage key, so every read-modify-write is serialized
  *     on a module-level promise-chain mutex (`withMutationLock`):
@@ -60,11 +86,37 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiError } from "@/api/client";
 import { examsApi } from "@/api/exams";
+import { recordSessionDiagnostic } from "@/lib/sessionDiagnostics";
 
 /** Storage key for the offline exam-answer queue — the ONLY spelling
  * (the retired pre-ULARA fallback was removed; a queued-but-unsent
  * answer from a dev-phase install re-sends from the exam screen). */
 export const ANSWER_QUEUE_STORAGE_KEY = "ula-mobile-exam-answer-queue";
+
+/** Dead-letter slot for a corrupt queue blob (slice 6): the raw bytes
+ * of the LAST unparseable/non-array blob, verbatim. Exactly ONE slot —
+ * a newer corruption overwrites the previous quarantined blob
+ * (documented policy: bounded on-device storage over an unbounded
+ * incident archive; the diagnostic ring records that it happened).
+ * `clearAnswerQueue` wipes it with the queue at the session boundary
+ * (it holds answer payloads). */
+export const ANSWER_QUEUE_DEADLETTER_STORAGE_KEY = `${ANSWER_QUEUE_STORAGE_KEY}:deadletter`;
+
+/** A queue storage write failed — the items are NOT durable. Thrown by
+ * `writeAll` (and therefore by `enqueueAnswer`/`removeAnswer` and the
+ * `flushAnswers` writeback) instead of the previous silent swallow:
+ * callers must surface it (the exam screen shows FAILED, never
+ * «queued», for a tap that did not persist). */
+export class QueueStorageError extends Error {
+  code: string;
+  cause?: unknown;
+  constructor(code: string, message: string, cause?: unknown) {
+    super(message);
+    this.name = "QueueStorageError";
+    this.code = code;
+    this.cause = cause;
+  }
+}
 
 /** One queued exam answer — mirrors examsApi.answer's payload. */
 export interface QueuedAnswer {
@@ -126,6 +178,43 @@ const isQueuedAnswer = (v: unknown): v is QueuedAnswer => {
   );
 };
 
+/* Per-process dedup for the corruption reporters: `readAll` runs on
+ * every peek/flush/enqueue, and the corrupt blob stays under the main
+ * key until the next legitimate writeAll — without this, every peek
+ * would re-quarantine and re-diagnose the same bytes and flood the
+ * bounded (100) diagnostic ring. Keyed by the exact raw blob; reset
+ * on a clean read (null or all-valid) and by `clearAnswerQueue`. */
+let lastCorruptRawQuarantined: string | null = null;
+let lastInvalidItemsRaw: string | null = null;
+
+function resetCorruptionReporters(): void {
+  lastCorruptRawQuarantined = null;
+  lastInvalidItemsRaw = null;
+}
+
+/** Quarantine one corrupt blob (dead-letter slot, overwrite policy on
+ * the key) + one diagnostic. Best-effort: a dead storage layer must
+ * not turn a READ into a throw — the diagnostic is still recorded
+ * (in-memory ring) and the write path surfaces the storage failure
+ * honestly with `QueueStorageError`. */
+async function quarantineCorruptBlob(raw: string): Promise<void> {
+  if (lastCorruptRawQuarantined === raw) return;
+  lastCorruptRawQuarantined = raw;
+  try {
+    await AsyncStorage.setItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY, raw);
+  } catch {
+    /* best-effort quarantine — see above */
+  }
+  recordSessionDiagnostic("queue", "queue_corrupt_quarantined", { source: "queue" });
+}
+
+/** One diagnostic per distinct raw blob carrying invalid items. */
+function reportInvalidItems(raw: string, invalidCount: number): void {
+  if (lastInvalidItemsRaw === raw) return;
+  lastInvalidItemsRaw = raw;
+  recordSessionDiagnostic("queue", "queue_invalid_items_dropped", { source: "queue", count: invalidCount });
+}
+
 async function readAll(): Promise<QueuedAnswer[]> {
   let raw: string | null = null;
   try {
@@ -133,26 +222,56 @@ async function readAll(): Promise<QueuedAnswer[]> {
   } catch {
     return [];
   }
-  if (!raw) return [];
+  if (!raw) {
+    resetCorruptionReporters();
+    return [];
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
+    // Corruption (slice 6): quarantine BEFORE any later writeAll can
+    // overwrite the blob, diagnose, then behave as an empty queue.
+    // Never silently wipe — the dead-letter copy is the evidence.
+    await quarantineCorruptBlob(raw);
     return [];
   }
-  if (!Array.isArray(parsed)) return [];
-  return parsed
-    .filter(isQueuedAnswer)
-    .sort((a, b) => a.enqueuedAt - b.enqueuedAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  if (!Array.isArray(parsed)) {
+    // Valid JSON, wrong shape: same corruption contract as above —
+    // there are no valid entries to keep, so nothing is silently lost.
+    await quarantineCorruptBlob(raw);
+    return [];
+  }
+  const valid = parsed.filter(isQueuedAnswer);
+  const invalidCount = parsed.length - valid.length;
+  if (invalidCount > 0) {
+    // Keep the valid entries (byte-identical path for them); the
+    // invalid ones are dropped LOUDLY (one diagnostic, counted) —
+    // never silently filtered. The blob parsed, so any earlier
+    // corruption report is stale.
+    lastCorruptRawQuarantined = null;
+    reportInvalidItems(raw, invalidCount);
+  } else {
+    resetCorruptionReporters();
+  }
+  return valid.sort((a, b) => a.enqueuedAt - b.enqueuedAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
 async function writeAll(items: QueuedAnswer[]): Promise<void> {
   try {
     await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, JSON.stringify(items));
-  } catch {
-    // Quota/transient native failure: the queue is best-effort durable —
-    // an un-writable enqueue surfaces via the returned in-memory state
-    // only for this session; we never crash the exam screen over it.
+  } catch (error) {
+    // Durability honesty (slice 6): a rejected setItem (quota/transient
+    // native failure) means these items are NOT durable. Record it and
+    // THROW — the previous swallow let enqueueAnswer resolve and the
+    // screen show «queued» for a tap that existed nowhere. Callers map
+    // QueueStorageError to the FAILED chip, never «queued».
+    recordSessionDiagnostic("queue", "queue_write_failed", { source: "queue" });
+    throw new QueueStorageError(
+      "QUEUE_STORAGE_WRITE_FAILED",
+      "answer queue storage write failed — items are not durable",
+      error,
+    );
   }
 }
 
@@ -186,6 +305,9 @@ function withMutationLock<T>(run: () => Promise<T>): Promise<T> {
 /**
  * Enqueue (or replace) an answer. Idempotent per (attemptId, questionId):
  * the newest answer for a question replaces any still-pending older one.
+ * REJECTS with `QueueStorageError` when the write is not durable
+ * (slice 6) — a resolved promise means the tap IS in storage; callers
+ * must never show «queued» for a rejection.
  */
 export async function enqueueAnswer(input: AnswerInput): Promise<QueuedAnswer> {
   const { attemptId, questionId, answerText, choiceIndex, now } = input;
@@ -246,7 +368,11 @@ export async function clearAnswerQueue(): Promise<void> {
   // by one. Idle fast path in `withMutationLock` keeps the slice-4
   // synchronous-issue ordering the session purge relies on.
   await withMutationLock(async () => {
+    resetCorruptionReporters();
     await AsyncStorage.removeItem(ANSWER_QUEUE_STORAGE_KEY).catch(() => undefined);
+    // The dead-letter blob holds answer payloads too — it dies with
+    // the session exactly like the live queue (slice 6).
+    await AsyncStorage.removeItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY).catch(() => undefined);
   });
 }
 
@@ -339,7 +465,10 @@ function mergeFlushWriteback(
  * definitive auth death (UNAUTHENTICATED 401 — see
  * `isDefinitiveAuthDeath`) aborts the pass: remaining items are not
  * sent this flush and the writeback cannot resurrect items a
- * concurrent clearSession already wiped.
+ * concurrent clearSession already wiped. A failed writeback
+ * `setItem` rejects with `QueueStorageError` (slice 6) instead of
+ * returning a report whose `remaining` storage does not back — the
+ * pre-writeback items stay stored and re-send next flush.
  */
 export async function flushAnswers(sender: AnswerSender, options: FlushOptions = {}): Promise<FlushReport> {
   if (flushInFlight) return flushInFlight;

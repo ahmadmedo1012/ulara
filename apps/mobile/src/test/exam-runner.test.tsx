@@ -21,6 +21,7 @@ import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { render, screen } from "@testing-library/react-native";
 import {
   ExamCountdown,
+  applyEnqueueOutcome,
   deriveNavigatorCells,
   deriveSaveChip,
   failedQidsAfterFlush,
@@ -28,15 +29,18 @@ import {
   planAnswerSave,
   savedQidsAfterFlush,
   unansweredNoteAr,
+  type EnqueueOutcome,
 } from "../../app/student/online-exams/[templateId]";
 import { examStatusChip, fmtUntilAr } from "../../app/student/online-exams";
 import { resultsShareText } from "../../app/student/results";
 import {
+  QueueStorageError,
   clearAnswerQueue,
   enqueueAnswer,
   flushAnswers,
   sendAnswerViaExamsApi,
 } from "@/lib/resilience/queue";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { ExamTemplateRow } from "@/api/exams";
 
 const HOUR = 3_600_000;
@@ -334,5 +338,83 @@ describe("exam answer queue wiring (the runner's offline path)", () => {
       JSON.parse(init?.body ?? "{}") as { choiceIndex: number },
     );
     expect(bodies).toEqual([{ questionId: "q-1", choiceIndex: 3 }]);
+  });
+});
+
+describe("non-durable enqueue → failed chip, never queued (slice 6, gap 5)", () => {
+  beforeEach(async () => {
+    await clearAnswerQueue();
+  });
+
+  it("applyEnqueueOutcome table: failed → failed set only; queued → queued set only; saved always loses", () => {
+    const qid = "q-1";
+    const failedOutcome: EnqueueOutcome = "failed";
+    expect(applyEnqueueOutcome(new Set<string>(), qid, "failed", failedOutcome).has(qid)).toBe(true);
+    expect(applyEnqueueOutcome(new Set([qid]), qid, "queued", failedOutcome).has(qid)).toBe(false);
+    expect(applyEnqueueOutcome(new Set([qid]), qid, "saved", failedOutcome).has(qid)).toBe(false);
+
+    const queuedOutcome: EnqueueOutcome = "queued";
+    expect(applyEnqueueOutcome(new Set([qid]), qid, "failed", queuedOutcome).has(qid)).toBe(false);
+    expect(applyEnqueueOutcome(new Set<string>(), qid, "queued", queuedOutcome).has(qid)).toBe(true);
+    expect(applyEnqueueOutcome(new Set([qid]), qid, "saved", queuedOutcome).has(qid)).toBe(false);
+  });
+
+  it("setItem rejects on enqueue: enqueueAnswer rejects QueueStorageError and the screen's settled sets derive FAILED, not queued", async () => {
+    const setItem = AsyncStorage.setItem as jest.MockedFunction<typeof AsyncStorage.setItem>;
+    setItem.mockRejectedValueOnce(new Error("quota exceeded"));
+    let caught: unknown;
+    // The runner's settle wiring (runAnswerSave): resolved → "queued",
+    // rejected → "failed", then applyEnqueueOutcome per set.
+    const outcome: EnqueueOutcome = await enqueueAnswer({
+      attemptId: "att-1",
+      questionId: "q-1",
+      choiceIndex: 2,
+    }).then(
+      () => "queued" as const,
+      (e: unknown) => {
+        caught = e;
+        return "failed" as const;
+      },
+    );
+    expect(caught).toBeInstanceOf(QueueStorageError);
+    expect(outcome).toBe("failed");
+
+    // Stale prior state: q-1 previously queued + saved. A non-durable
+    // re-tap must clear both stale seats so the chip cannot read
+    // queued/saved — it derives FAILED.
+    const queued = applyEnqueueOutcome(new Set(["q-1"]), "q-1", "queued", outcome);
+    const failed = applyEnqueueOutcome(new Set<string>(), "q-1", "failed", outcome);
+    const saved = applyEnqueueOutcome(new Set(["q-1"]), "q-1", "saved", outcome);
+    const chip = deriveSaveChip({
+      failed: failed.has("q-1"),
+      saving: false,
+      queued: queued.has("q-1"),
+      saved: saved.has("q-1"),
+    });
+    expect(chip).toBe("failed");
+    expect(chip).not.toBe("queued");
+  });
+
+  it("durable enqueue settles queued: sets derive the queued chip (happy path unchanged)", async () => {
+    const outcome: EnqueueOutcome = await enqueueAnswer({
+      attemptId: "att-1",
+      questionId: "q-2",
+      choiceIndex: 1,
+    }).then(
+      () => "queued" as const,
+      () => "failed" as const,
+    );
+    expect(outcome).toBe("queued");
+    const queued = applyEnqueueOutcome(new Set<string>(), "q-2", "queued", outcome);
+    const failed = applyEnqueueOutcome(new Set(["q-2"]), "q-2", "failed", outcome);
+    const saved = applyEnqueueOutcome(new Set<string>(), "q-2", "saved", outcome);
+    expect(
+      deriveSaveChip({
+        failed: failed.has("q-2"),
+        saving: false,
+        queued: queued.has("q-2"),
+        saved: saved.has("q-2"),
+      }),
+    ).toBe("queued");
   });
 });

@@ -26,6 +26,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSession } from "./session";
 import { ApiError } from "@/api/client";
 import {
+  ANSWER_QUEUE_DEADLETTER_STORAGE_KEY,
   ANSWER_QUEUE_STORAGE_KEY,
   clearAnswerQueue,
   enqueueAnswer,
@@ -177,6 +178,18 @@ describe("session boundaries — the exam-answer queue dies with its session", (
     expect(useSession.getState().user).toBeNull();
     expect(report).toMatchObject({ sent: 0, failed: 1, dropped: 0, remaining: 0 });
     expect(await peekAnswers()).toEqual([]); // no resurrection after the aborted flush
+  });
+
+  it("the quarantined dead-letter blob (answer payloads) also dies at clearSession", async () => {
+    useSession.setState({ user: makeUser("u-1") });
+    await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, "{oops");
+    expect(await peekAnswers()).toEqual([]);
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBe("{oops");
+
+    await useSession.getState().clearSession("user_initiated");
+
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_STORAGE_KEY)).toBeNull();
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBeNull();
   });
 
   it("queue-clear storage failure never blocks teardown: clearSession still resolves and ends the session", async () => {

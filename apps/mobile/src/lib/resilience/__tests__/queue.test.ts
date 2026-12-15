@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiError } from "@/api/client";
 import {
+  ANSWER_QUEUE_DEADLETTER_STORAGE_KEY,
   ANSWER_QUEUE_STORAGE_KEY,
+  QueueStorageError,
   clearAnswerQueue,
   enqueueAnswer,
   flushAnswers,
@@ -18,6 +20,7 @@ import {
   sendAnswerViaExamsApi,
   type QueuedAnswer,
 } from "../queue";
+import { getSessionDiagnostics, resetSessionDiagnostics } from "@/lib/sessionDiagnostics";
 
 beforeEach(async () => {
   await clearAnswerQueue();
@@ -507,5 +510,123 @@ describe("storage honesty", () => {
     const parsed = JSON.parse(raw as string) as QueuedAnswer[];
     expect(parsed).toHaveLength(1);
     expect(parsed[0].id).toBe("a1:q1");
+  });
+});
+
+describe("corruption quarantine + durability honesty (slice 6, gaps 4+5)", () => {
+  const queueDiagnostics = () => getSessionDiagnostics().filter((e) => e.outcome === "queue");
+
+  beforeEach(() => {
+    resetSessionDiagnostics();
+  });
+
+  it("(a) storage seeded '{oops': readAll [] + dead-letter holds the raw blob + diagnostic recorded; reads never wipe the main key", async () => {
+    await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, "{oops");
+    await expect(peekAnswers()).resolves.toEqual([]);
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBe("{oops");
+    expect(queueDiagnostics()).toHaveLength(1);
+    expect(queueDiagnostics()[0]).toMatchObject({
+      outcome: "queue",
+      reason: "queue_corrupt_quarantined",
+      source: "queue",
+    });
+    // Repeated reads of the same corrupt bytes: deduped (no ring spam),
+    // main key left untouched until a legitimate write.
+    await peekAnswers();
+    await pendingAnswerCount();
+    expect(queueDiagnostics()).toHaveLength(1);
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_STORAGE_KEY)).toBe("{oops");
+    // The next legitimate write overwrites the main key only AFTER the
+    // quarantine copy exists — the dead-letter copy survives it.
+    await enqueueAnswer(mcq("q1", 1));
+    expect((await peekAnswers()).map((q) => q.id)).toEqual(["a1:q1"]);
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBe("{oops");
+  });
+
+  it("non-array JSON blob gets the same quarantine contract (valid JSON, wrong shape)", async () => {
+    await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, "{\"x\":1}");
+    await expect(peekAnswers()).resolves.toEqual([]);
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBe("{\"x\":1}");
+    expect(queueDiagnostics()).toMatchObject([{ reason: "queue_corrupt_quarantined" }]);
+  });
+
+  it("(b) [{valid},{bad}]: valid survives byte-identical, ONE diagnostic names the invalid count, no dead-letter", async () => {
+    const valid: QueuedAnswer = {
+      id: "a1:q1",
+      attemptId: "a1",
+      questionId: "q1",
+      choiceIndex: 2,
+      enqueuedAt: 10,
+      attempts: 0,
+    };
+    await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, JSON.stringify([valid, { id: 123 }]));
+    expect(await peekAnswers()).toEqual([valid]);
+    const diags = queueDiagnostics();
+    expect(diags).toHaveLength(1);
+    expect(diags[0]).toMatchObject({
+      outcome: "queue",
+      reason: "queue_invalid_items_dropped",
+      source: "queue",
+      count: 1,
+    });
+    // Parseable array ≠ corruption: nothing is quarantined.
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBeNull();
+    // Repeated peek of the same blob does not re-diagnose.
+    await peekAnswers();
+    expect(queueDiagnostics()).toHaveLength(1);
+  });
+
+  it("clearAnswerQueue also wipes the dead-letter slot (it holds payloads)", async () => {
+    await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, "{oops");
+    await peekAnswers();
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBe("{oops");
+    await clearAnswerQueue();
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_STORAGE_KEY)).toBeNull();
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBeNull();
+  });
+
+  it("(c) setItem rejects on enqueue: caller sees QueueStorageError (typed, cause kept), nothing durable, next enqueue recovers", async () => {
+    const setItem = AsyncStorage.setItem as jest.MockedFunction<typeof AsyncStorage.setItem>;
+    setItem.mockRejectedValueOnce(new Error("quota exceeded"));
+    let caught: unknown;
+    try {
+      await enqueueAnswer(mcq("q1", 1));
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).toBeInstanceOf(QueueStorageError);
+    expect((caught as QueueStorageError).code).toBe("QUEUE_STORAGE_WRITE_FAILED");
+    expect((caught as QueueStorageError).cause).toBeInstanceOf(Error);
+    expect(queueDiagnostics()).toMatchObject([{ reason: "queue_write_failed", source: "queue" }]);
+    // Nothing was persisted — the tap exists nowhere, which is exactly
+    // why the screen maps this rejection to FAILED, never «queued».
+    expect(await peekAnswers()).toEqual([]);
+    // The failure does not poison later writes.
+    await enqueueAnswer(mcq("q1", 1));
+    expect(await pendingAnswerCount()).toBe(1);
+  });
+
+  it("flush writeback setItem failure surfaces as QueueStorageError; stored items survive to re-send next flush", async () => {
+    await enqueueAnswer(mcq("q1", 1));
+    const setItem = AsyncStorage.setItem as jest.MockedFunction<typeof AsyncStorage.setItem>;
+    setItem.mockRejectedValueOnce(new Error("quota exceeded"));
+    let sends = 0;
+    await expect(
+      flushAnswers(async () => {
+        sends += 1;
+      }),
+    ).rejects.toBeInstanceOf(QueueStorageError);
+    expect(sends).toBe(1); // the send happened; only the removal writeback failed
+    // Storage truth: the item is still stored (attempts unbumped) — the
+    // next flush re-sends it harmlessly instead of losing it silently.
+    const stored = await peekAnswers();
+    expect(stored).toHaveLength(1);
+    expect(stored[0].attempts).toBe(0);
+    const report = await flushAnswers(async () => {
+      sends += 1;
+    });
+    expect(report).toMatchObject({ sent: 1, remaining: 0 });
+    expect(sends).toBe(2);
+    expect(await peekAnswers()).toEqual([]);
   });
 });
