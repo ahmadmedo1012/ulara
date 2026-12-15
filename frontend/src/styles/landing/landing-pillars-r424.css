@@ -11,6 +11,7 @@
    static snap cards (A4 owns the phone rebuild).
    ══════════════════════════════════════════════════════════════════ */
 @media (min-width: 961px) {
+
   .w2-pillars.r5-pillars {
     background:
       radial-gradient(52% 38% at 50% -4%,
@@ -118,7 +119,10 @@
     max-inline-size: 56ch;
   }
   .w2-pillars.r5-pillars .r5-card-link { color: var(--w-amber); }
-  .w2-pillars.r5-pillars .r5-card-link:hover { color: var(--w-amber-bright); }
+    @media (hover: hover) and (pointer: fine) {
+.w2-pillars.r5-pillars .r5-card-link:hover { color: var(--w-amber-bright); }
+}
+
 
   .w2-pillars.r5-pillars .r5-type-strip { color: color-mix(in srgb, var(--w-cream) 85%, transparent); }
   .w2-pillars.r5-pillars .r5-type-word { color: var(--w-cream); }

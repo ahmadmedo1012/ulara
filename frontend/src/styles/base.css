@@ -325,9 +325,13 @@
   /* ╔═══════════════════════════════════════════════════════════════╗
      ║  TAP HIGHLIGHT — disable the default mobile tap halo           ║
      ║  Our own focus rings already handle the feedback.              ║
+     ║  r436 (C3): the same interactive seats take touch-action:      ║
+     ║  manipulation — no 300 ms tap delay, no double-tap zoom on     ║
+     ║  controls (pan + pinch stay native for the page around them).  ║
      ╚═══════════════════════════════════════════════════════════════╝ */
   a, button, [role="button"], .nav-item, .bottom-nav-item, .pill, .tab {
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 
   /* ╔═══════════════════════════════════════════════════════════════╗

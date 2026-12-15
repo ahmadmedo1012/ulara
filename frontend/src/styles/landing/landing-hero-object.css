@@ -55,6 +55,7 @@
   padding-inline-start: var(--w-s3);
 }
 @media (max-width: 900px) {
+
   .w2-object-head { flex-direction: column; align-items: flex-start; gap: var(--w-s3); }
   .w2-object-meta { padding-block-end: 0; }
 }
@@ -119,10 +120,13 @@
 .w2-window-tab-tone[data-tone='sun']   { --tone: var(--w-shape-sun); }
 .w2-window-tab-tone[data-tone='peach'] { --tone: var(--w-shape-peach); }
 .w2-window-tab-tone[data-tone='mint']  { --tone: var(--w-shape-mint); }
+  @media (hover: hover) and (pointer: fine) {
 .w2-object-chapter .w2-window-tab:hover {
   color: var(--w-paper);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--w-paper) 45%, transparent) inset;
 }
+}
+
 .w2-object-chapter .w2-window-tab[aria-selected='true'] {
   background: var(--w-paper);
   color: var(--w-ink);
@@ -183,6 +187,7 @@
 .w2-object-chapter .w2-win-panel > .w2-scr > *:nth-child(4) { animation-delay: 210ms; }
 .w2-object-chapter .w2-win-panel > .w2-scr > *:nth-child(5) { animation-delay: 280ms; }
 @media (prefers-reduced-motion: reduce) {
+
   .w2-object-chapter .w2-win-panel > .w2-scr > * { animation: none; }
 }
 
@@ -191,6 +196,7 @@
    child, which is now the panel) — without this the screen collapses
    to its content width. */
 @media (min-width: 961px) {
+
   .w2-object-chapter .w2-win-panel:not([data-on]) { display: none; }
   .w2-object-chapter .w2-win-panel {
     display: flex;
@@ -231,10 +237,13 @@
   color: color-mix(in srgb, var(--w-ink) 78%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--w-ink) 22%, transparent) inset;
 }
+  @media (hover: hover) and (pointer: fine) {
 :root[data-theme='dark'] .w2-object-chapter .w2-window-tab:hover {
   color: var(--w-ink);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--w-ink) 45%, transparent) inset;
 }
+}
+
 :root[data-theme='dark'] .w2-object-chapter .w2-window-tab[aria-selected='true'] {
   background: var(--w-ink);
   color: var(--w-paper);
@@ -244,6 +253,7 @@
 
 /* ── 7 · phones: the object stays monumental but fits the thumb ──── */
 @media (max-width: 960px) {
+
   .w2-object-chapter .w2-window-frame3d { border-radius: var(--w-r-lg); }
   .w2-object-chapter .w2-window-body {
     margin-inline: var(--w-s1);
@@ -263,6 +273,7 @@
    horizontal swipe never hijacks the page. The rail is one scrolling
    row of thumb-sized chips. ─────────────────────────────────────── */
 @media (max-width: 960px) {
+
   .w2-object-chapter .w2-window-body {
     display: flex;
     overflow-x: auto;

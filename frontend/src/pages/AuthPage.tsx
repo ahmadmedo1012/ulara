@@ -482,6 +482,8 @@ export default function AuthPage() {
                     className="input auth-input"
                     placeholder="البريد الإلكتروني أو الرقم الجامعي"
                     autoComplete="username"
+                    inputMode="email"
+                    enterKeyHint="next"
                     aria-invalid={!!loginForm.formState.errors.email}
                     aria-describedby={loginForm.formState.errors.email ? 'auth-email-error' : undefined}
                     {...loginForm.register('email')}
@@ -517,6 +519,7 @@ export default function AuthPage() {
                       className="input auth-input"
                       placeholder="••••••••"
                       autoComplete="current-password"
+                      enterKeyHint="go"
                       aria-invalid={!!loginForm.formState.errors.password}
                       aria-describedby={loginForm.formState.errors.password ? 'auth-password-error' : undefined}
                       {...loginForm.register('password')}

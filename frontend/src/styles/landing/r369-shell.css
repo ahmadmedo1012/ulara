@@ -100,9 +100,12 @@
   white-space: nowrap;
   transition: var(--t-clean);
 }
+  @media (hover: hover) and (pointer: fine) {
 .has-shell .topbar-xp:hover {
   background: color-mix(in srgb, var(--gold) 18%, transparent);
 }
+}
+
 .has-shell .topbar-xp svg { color: inherit; flex: none; }
 .has-shell .topbar-xp-loading {
   color: var(--text-secondary);
@@ -110,6 +113,7 @@
   background: transparent;
 }
 @media (max-width: 920px) {
+
   .has-shell .topbar-xp { display: none; }
 }
 
@@ -190,6 +194,7 @@
    earns here is the world's sheet corner on its free edge (inline-end
    = the edge the sheet does NOT anchor to, RTL-safe). */
 @media (max-width: 920px) {
+
   .has-shell .sidebar {
     border-start-end-radius: var(--r-xl);
     border-end-end-radius: var(--r-xl);

@@ -142,6 +142,7 @@
 
 /* ── 2 · pillars: pinned horizontal gallery (desktop) ───────────── */
 @media (min-width: 961px) {
+
   .w2-pillars.r5-pillars .r5-pillars-grid {
     display: flex;
     gap: var(--w-s6);
@@ -155,6 +156,7 @@
 
 /* ── 3 · pillars: snap-swipe gallery (phones/tablets) ───────────── */
 @media (max-width: 960px) {
+
   .w2-pillars.r5-pillars {
     overflow-x: clip;
   }
@@ -178,6 +180,7 @@
 
 /* ── 4 · reduced motion: chapters at rest, fully lit ────────────── */
 @media (prefers-reduced-motion: reduce) {
+
   .stage-progress { display: none; }
   .ink-line { opacity: 1; }
 }
@@ -191,6 +194,7 @@
   animation: stage-panel-in var(--w-dur-slow) var(--w-ease-out) both;
 }
 @media (prefers-reduced-motion: reduce) {
+
   .w2-window-body > * { animation: none; }
 }
 
@@ -215,10 +219,13 @@
   background: var(--w-amber);
   margin-block-end: var(--w-s3);
 }
+  @media (hover: hover) and (pointer: fine) {
 .w2-page .w2-principles-list li:hover {
   transform: translateY(-3px);
   box-shadow: var(--w-shadow-2);
 }
+}
+
 
 /* ── 7 · pin-fit: the ProductWindows chapter must FIT the viewport
  * while pinned (measured 1280×800: section 907px, window bottom
@@ -276,6 +283,7 @@
   opacity: 0.75;
 }
 @media (max-width: 900px) {
+
   .w2-principles .w2-principles-art { align-items: center; gap: var(--w-s4); }
   /* phone: the poster column becomes a compact chapter mark — the
      stack would push every principle below the first screen */

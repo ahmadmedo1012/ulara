@@ -127,9 +127,11 @@ html:has(.exp-root) { font-size: 16px; }
     background: var(--surface);
     color: var(--text);
   }
-  .exp-btn-ghost:hover {
-    border-color: var(--accent);
-    color: var(--accent-ink);
+  @media (hover: hover) and (pointer: fine) {
+    .exp-btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
   }
 
   .exp-btn-primary {
@@ -137,9 +139,11 @@ html:has(.exp-root) { font-size: 16px; }
     background: var(--accent);
     color: var(--accent-fg);
   }
-  .exp-btn-primary:hover {
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .exp-btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
   }
   .exp-btn-lg {
     padding-inline: var(--sp-7);
@@ -1523,6 +1527,7 @@ body.w369-exp-open .w369 {
   max-inline-size: none;
 }
 @media (max-width: 900px) {
+
   .exp-act,
   .exp-root[data-tier="T0"] .exp-act,
   .exp-root[data-tier="T0"] .exp-chapter-beat[data-twin="T0"] {
@@ -1639,6 +1644,7 @@ body.w369-exp-open .w369 {
    the menu pill + the primary CTA centred on row 2 — and the menu pill
    keeps its label on one line. */
 @media (max-width: 640px) {
+
   .exp-header {
     flex-wrap: wrap;
     gap: var(--sp-1);
@@ -1971,6 +1977,7 @@ body.w369-exp-open .w369 {
 }
 
 @media (max-width: 900px) {
+
   .exp-spread,
   .exp-spread[data-variant='wide'],
   .exp-spread[data-variant='tall'],

@@ -169,7 +169,10 @@
   inset-inline-end: var(--sp-6);
   color: var(--text-muted);
 }
+  @media (hover: hover) and (pointer: fine) {
 .p369-door:hover .p369-door-go { color: var(--gold-ink); }
+}
+
 
 /* ── ArticleBody (T1) ─────────────────────────────────────────────── */
 
@@ -287,6 +290,7 @@
    Stack below 480 so the label reads one line and the fingerprint
    gets the row's full width; ≥481 keeps the side-by-side. */
 @media (max-width: 480px) {
+
   .p369-rail-row { flex-direction: column; align-items: stretch; }
 }
 .p369-rail-value {
@@ -308,6 +312,7 @@
   align-items: start;
 }
 @media (max-width: 900px) {
+
   .p369-t3-grid { grid-template-columns: 1fr; }
 }
 
@@ -366,6 +371,7 @@
   to { background-position: -200% 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+
   .p369-shimmer-row { animation: none; }
 }
 
@@ -414,9 +420,12 @@
   overflow: clip;
   transition: box-shadow var(--t-fast) var(--ease-out);
 }
+  @media (hover: hover) and (pointer: fine) {
 .p369-faq-item:hover {
   box-shadow: var(--shadow-card-h);
 }
+}
+
 
 .p369-faq-q {
   display: flex;
@@ -498,6 +507,7 @@
   opacity: var(--pattern-opacity-paper);
 }
 @media (forced-colors: active) {
+
   .lg.p369-t1::before,
   .lg.p369-t1::after { background: none; }
   .lg.p369-t1 .lg-colophon { border-block-start: 1px solid; }
@@ -523,12 +533,14 @@
   display: none;
 }
 @media (max-width: 560px) {
+
   .lg-bar-br {
     display: inline;
   }
 }
 
 @media (min-width: 900px) {
+
   /* one short card sits under each bar, so on desktop the bar steps down
      from the landing's 85px scene head to the card-title rung (36px
      @1440): at 85px the head outweighed the lines under it. Phones keep
@@ -627,6 +639,7 @@
   inset-block: calc(var(--sp-3) * -1) calc(var(--sp-1) * -1);
 }
 @media (forced-colors: active) {
+
   .p369-t5.p369-t5-err::before,
   .p369-t5.p369-t5-err::after {
     background: none;
@@ -745,6 +758,7 @@
   background-repeat: no-repeat;
 }
 @media (forced-colors: active) {
+
   .p369-t4::before,
   .p369-t4::after { background: none; }
   .p369-t4 .p369-captures-foot { border-block-start: 1px solid; }
@@ -838,6 +852,7 @@
   transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
+
   .w369.p369 .p369-article-sec[data-reveal],
   .w369.p369 .p369-doors[data-reveal],
   .w369.p369 .p369-band [data-reveal] {
@@ -869,7 +884,10 @@
   .p369 .auth-flowbar .auth-back-home:hover { box-shadow: var(--shadow-card); transform: translateY(-1px); }
 }
 .p369 .auth-flowbar-quiet { color: var(--text-secondary); font-size: var(--fs-sm); text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) {
 .p369 .auth-flowbar-quiet:hover { color: var(--text); text-decoration: underline; }
+}
+
 
 .p369 .auth-center {
   display: grid; justify-items: center;
@@ -902,6 +920,7 @@
   opacity: var(--pattern-opacity-soft);
 }
 @media (forced-colors: active) {
+
   .p369 .auth-center::before,
   .p369 .auth-center::after { background: none; }
 }
@@ -967,7 +986,10 @@
   background: none; border: 0; border-radius: var(--r-md);
   color: var(--text-secondary); cursor: pointer;
 }
+  @media (hover: hover) and (pointer: fine) {
 .p369 .auth-input-toggle:hover { color: var(--text); background: var(--accent-soft); }
+}
+
 
 .p369 .auth-field-error { color: var(--coral-ink); font-family: inherit; font-size: var(--fs-sm); }
 .p369 .auth-error {
@@ -1010,7 +1032,10 @@
 
 .p369 .auth-forgot-row { display: flex; justify-content: flex-end; }
 .p369 .auth-forgot { color: var(--accent-ink); font-size: var(--fs-sm); text-decoration: none; } /* r390 — links ride royal (identity), not the amber signal */
+  @media (hover: hover) and (pointer: fine) {
 .p369 .auth-forgot:hover { text-decoration: underline; }
+}
+
 
 .p369 .auth-demo-hint {
   /* r390 — un-boxed panel: the lavender tint groups it; the credential
@@ -1062,7 +1087,10 @@
   background: transparent; color: var(--text); cursor: pointer;
   padding: 6px 12px; font: inherit; font-size: var(--fs-chrome); line-height: var(--lh-normal); font-weight: var(--fw-semibold);
 }
+  @media (hover: hover) and (pointer: fine) {
 .p369 .auth-demo-fill:hover { background: var(--accent); color: var(--accent-fg); }
+}
+
 .p369 .auth-demo-row .auth-demo-fill { grid-column: 2; grid-row: 1 / span 2; margin-inline-start: 0; }
 
 .p369 .auth-register-prompt { text-align: center; color: var(--text-secondary); font-size: var(--fs-body); margin: 0; }
@@ -1080,7 +1108,10 @@
   font: inherit; cursor: pointer;
   transition: var(--t-clean);
 }
+  @media (hover: hover) and (pointer: fine) {
 .p369 .role-card:hover { background: color-mix(in srgb, var(--text) 6%, transparent); transform: translateY(-1px); }
+}
+
 .p369 .role-card-index { color: var(--gold-ink); font-size: var(--fs-chrome); line-height: var(--lh-normal); }
 
 .p369 .auth-steps { display: flex; gap: var(--sp-2); justify-content: center; }

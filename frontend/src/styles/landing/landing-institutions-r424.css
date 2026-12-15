@@ -19,11 +19,14 @@
     0 1px 0 color-mix(in srgb, var(--w-white) 60%, transparent) inset,
     var(--w-shadow-1);
 }
+  @media (hover: hover) and (pointer: fine) {
 .w2-institutions .w2-inst-card:hover {
   box-shadow:
     0 1px 0 color-mix(in srgb, var(--w-white) 60%, transparent) inset,
     0 18px 40px -18px color-mix(in srgb, var(--w-ink) 28%, transparent);
 }
+}
+
 .w2-institutions .w2-inst-mark {
   inline-size: 64px;
   block-size: 64px;
@@ -105,6 +108,7 @@
   gap: var(--w-s4);
 }
 @media (max-width: 720px) {
+
   .w2-institutions .w2-inst-card { min-block-size: 0; }
   .w2-institutions .w2-inst-cta { flex-direction: column; align-items: flex-start; }
 }
