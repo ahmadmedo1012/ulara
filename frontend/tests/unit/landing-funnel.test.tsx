@@ -176,6 +176,23 @@ describe('landing funnel — source contract (r164b → world/2)', () => {
     );
   });
 
+  it('r431 slice 8 (#7): the header wordmark is the Arabic product name — never an invented Latin marque', () => {
+    /* Inventory #7 cited a `landingLite` BRAND default of 'Wamar' at
+       WorldPublicHeader ~:16-20. At d35e011c those lines are
+       PUBLIC_SECTIONS, the signature (:26) takes only `progress`, and
+       there is no BRAND/`landingLite` seat or API-name prop to default:
+       the wordmark is the real Arabic marque (:133-135), mirrored by
+       PublicShell/HeaderMenu/WorldPublicFooter. Pin the law so the
+       invented fallback can never land: no Latin brand default. */
+    const header = stripComments(read('src/components/landing/world/WorldPublicHeader.tsx'));
+    expect(header).not.toContain('Wamar');
+    expect(header).not.toContain('landingLite');
+    expect(header).not.toMatch(/\bbrand\s*=/i);
+    expect(header).not.toMatch(/\bBRAND\b/);
+    expect(header).toContain('aria-label="أُلارا. الصفحة الرئيسية"');
+    expect(header).toContain('أُلارا<i>.</i>');
+  });
+
   it('the idle warm-up warms BOTH auth boundaries (r162 /auth + r164b /auth/register)', () => {
     const warmAt = landing.indexOf('const warm = () => {');
     expect(warmAt).toBeGreaterThanOrEqual(0);
@@ -198,6 +215,16 @@ describe('landing funnel — rendered guest DOM (r164b → world/2)', () => {
     expect(login?.getAttribute('href')).toBe('/auth');
     expect(primary?.textContent).toContain('ابدأ');
     expect(primary?.getAttribute('href')).toBe('/auth/register');
+  });
+
+  it('r431 slice 8 (#7): the rendered wordmark is «أُلارا.» and never the invented Latin marque', async () => {
+    const { container } = await renderLandingFull();
+    const wordmark = container.querySelector<HTMLAnchorElement>('.w2-wordmark');
+    expect(wordmark).not.toBeNull();
+    expect(wordmark?.textContent).toBe('أُلارا.');
+    expect(wordmark?.getAttribute('href')).toBe('/');
+    expect(wordmark?.getAttribute('aria-label')).toBe('أُلارا. الصفحة الرئيسية');
+    expect(container.querySelector('.w2-header')?.textContent).not.toContain('Wamar');
   });
 
   it('the hero primary carries the start promise: «أنشئ حسابك» → /auth/register, quiet → /auth', async () => {
