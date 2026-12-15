@@ -6,8 +6,8 @@
  * art hash and the generator-equality pin in
  * `experience-art-characters.test.ts`).
  */
-import { buildCharacterArt, type CharacterArt, type FaceArt } from './engraver';
+import { buildCharacterArt, type CharacterArt } from './engraver';
 
-export type { CharacterArt, FaceArt };
+export type { CharacterArt };
 
 export const CHARACTER_ART: readonly CharacterArt[] = buildCharacterArt();
