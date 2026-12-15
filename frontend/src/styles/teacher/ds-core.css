@@ -1407,6 +1407,17 @@
   padding-block-start: var(--sp-3);
   border-block-start: 1px solid var(--rule);
 }
+/* r431 slice 9 (#8) — the four authoring/grading modals' close seats:
+   .icon-btn's only recipe (world controls.css) floors at 40px, and the
+   r170e (pointer: coarse) 44px floor in components.css loses to it in
+   the same @layer components — so on touch the close target underfilled
+   the 44px law. Pin the floor here (unscoped, like the modal section
+   above; --w-touch carries the 44px token, cf. .att-toggle). min-* only
+   grows the hit box; the header row (sp-5 padding) absorbs it. */
+.exa-close-btn {
+  min-block-size: var(--w-touch);
+  min-inline-size: var(--w-touch);
+}
 .exa-choice-list {
   display: flex;
   flex-direction: column;

@@ -24,6 +24,9 @@
  *    id gating.
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -1211,5 +1214,44 @@ describe('GradeAttemptModal — verdicts → payload → finalize', () => {
       { answers: [{ answerId: 'a1', isCorrect: true, feedback: 'جيدة' }] },
     );
     expect(invalidatedKeys()).toContainEqual(['exams']);
+  });
+});
+
+/* ── 7. r431 slice 9 (#8) — the 44px touch floor on the modal close seats ──
+   Inventory #8 cited ExamAuthorPage.tsx:294 / :358-384; at 594e78f5 those
+   lines are the edit-draft validators and the lifecycle rail — the seat
+   enumeration over the whole file found every control already ≥44px on
+   touch EXCEPT the four modals' bare .icon-btn close buttons: world
+   controls.css floors .icon-btn at 40px in @layer components, where it
+   beats the r170e (pointer: coarse) 44px floor (same layer, later
+   import). The fix pins min-* on the --w-touch token at the unscoped
+   modal section of ds-core.css (pages layer > components) — the house
+   scoped-pin pattern (cf. .exa-section-actions .btn). jsdom cannot
+   resolve the cascade, so the pins are source/token assertions (the
+   r170e/G-final idiom) + one rendered class pin. */
+const pinRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const pinRead = (p: string) => readFileSync(path.join(pinRoot, p), 'utf8');
+const pinStrip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+describe('r431 slice 9 (#8) — exam modal close seats meet the 44px touch floor', () => {
+  it('ds-core.css pins .exa-close-btn to the --w-touch token on both axes', () => {
+    const css = pinStrip(pinRead('src/styles/teacher/ds-core.css'));
+    expect(css).toMatch(/\.exa-close-btn\s*\{\s*min-block-size: var\(--w-touch\);\s*min-inline-size: var\(--w-touch\);\s*\}/);
+  });
+
+  it('the --w-touch token itself is the 44px floor (world-contract.css)', () => {
+    const css = pinStrip(pinRead('src/styles/tokens/world-contract.css'));
+    expect(css).toContain('--w-touch: 44px;');
+  });
+
+  it('all four authoring modals carry the pin class — no bare .icon-btn close left', () => {
+    const src = pinStrip(pinRead('src/pages/teacher/ExamAuthorPages.tsx'));
+    expect(src.match(/className="icon-btn exa-close-btn"/g)).toHaveLength(4);
+    expect(src).not.toContain('className="icon-btn"');
+  });
+
+  it('the rendered create-question close seat wears the pin class', async () => {
+    const dialog = await openCreateQuestionModal();
+    expect(within(dialog).getByRole('button', { name: 'إغلاق' })).toHaveClass('icon-btn', 'exa-close-btn');
   });
 });
