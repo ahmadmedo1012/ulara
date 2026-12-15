@@ -24,6 +24,13 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { MemoryRouter } from 'react-router-dom';
 
+// r424-F7 CountIn seeds at 0 and sweeps up; jsdom reads before the rAF
+// settles. These tests assert value-wiring, which the reduced-motion path
+// proves deterministically (CountIn seeds at the settled value there).
+vi.mock('../../src/components/motion/useReducedMotion', () => ({
+  useReducedMotion: () => true,
+}));
+
 import StudentCoursesPage from '../../src/pages/student/CoursesPage';
 import { stubReducedMotion } from './reduced-motion-stub';
 
