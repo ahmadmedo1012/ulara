@@ -15,7 +15,6 @@ import { T } from "@/components/ui/text";
 import { Field, SecretField, SelectField } from "@/components/ui/fields";
 import { Logo } from "@/brand";
 import { humanizeError } from "@/lib/errors";
-import { safeContinueParam } from "@/components/ui/boot";
 import { pickerLoadError } from "@/features/onboarding/pickerState";
 import { haptics } from "@/haptics";
 import { pressFeedback } from "@/motion";
@@ -144,10 +143,7 @@ export default function Register() {
         inviteCode: inviteCode.trim() || undefined,
       });
       haptics.notify("success");
-      // r430 B2: the shared safe reader — a malformed/external continue
-      // can no longer throw AFTER the account exists (it read as a
-      // registration failure) or open-redirect the fresh session.
-      const cont = safeContinueParam(params.continue);
+      const cont = params.continue ? decodeURIComponent(params.continue) : null;
       router.replace(
         (user.currentInstitution ? cont ?? ROLE_HOME[user.role] ?? "/student/dashboard" : "/select-institution") as never,
       );
@@ -173,9 +169,7 @@ export default function Register() {
           footer={
             <Pressable
               accessibilityRole="link"
-              // r430 B1: cold deep-link lands here with no back stack —
-              // رجوع must still reach the Welcome.
-              onPress={() => (router.canGoBack() ? router.back() : router.replace("/auth"))}
+              onPress={() => router.back()}
               style={({ pressed }) => [{ alignItems: "center", paddingVertical: sp[8], minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
             >
               <T variant="sm" color="muted">رجوع</T>

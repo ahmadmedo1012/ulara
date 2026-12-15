@@ -111,17 +111,9 @@ router.get('/', validate(listQuerySchema, 'query'), async (req, res, next) => {
  * `status: 'active'` enrollment constraint first; audit 15-i TOP-10).
  * Pinned DB-free by tests/modules/visibility-logic.test.ts.
  */
-export function offeringVisibilityFilter(
-  role: Role,
-  userId: string,
-  institutionId?: string | null,
-): Prisma.CourseOfferingWhereInput {
+export function offeringVisibilityFilter(role: Role, userId: string): Prisma.CourseOfferingWhereInput {
   if (role === Role.TEACHER) return { teacherId: userId };
   if (role === Role.STUDENT) return { enrollments: { some: { studentId: userId, status: 'active' } } };
-  if (role === Role.OWNER) return {};
-  if (institutionId !== undefined) {
-    return institutionId ? { course: { institutionId } } : { id: { in: [] } };
-  }
   return {};
 }
 
@@ -131,19 +123,16 @@ router.get('/:id', async (req, res, next) => {
     // authenticated user — the list route ships the same data. The
     // offering roster, however (teacher identity, schedule, room), is
     // gated exactly like GET /offerings/:id (assertOfferingAccess) via
-    // the shared offeringVisibilityFilter above, pinned for ADMIN/QUALITY
-    // to their DB-verified institution context.
-    const callerInstitution =
-      req.user!.role === Role.ADMIN || req.user!.role === Role.QUALITY
-        ? await resolveCallerInstitutionScope(req.user!.id, req.user!.institutionId)
-        : undefined;
+    // the shared offeringVisibilityFilter above. Un-enrolled students
+    // must not be able to enumerate offerings the rest of the API
+    // carefully gates.
     const course = await prisma.course.findUnique({
       where: { id: req.params.id! },
       include: {
         department: { include: { faculty: true } },
         institution: { select: courseInstitutionSelect },
         offerings: {
-          where: offeringVisibilityFilter(req.user!.role, req.user!.id, callerInstitution),
+          where: offeringVisibilityFilter(req.user!.role, req.user!.id),
           include: {
             teacher: { select: { id: true, firstName: true, lastName: true } },
             schedule: true,

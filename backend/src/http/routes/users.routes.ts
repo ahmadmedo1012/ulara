@@ -32,7 +32,6 @@ import { resolveCallerInstitutionScope, institutionContextRequiredError } from '
 import { demoCohortStats, removeDemoCohort } from '../../modules/users/demo-cohort.js';
 // r359 A4 — request idempotency (bulk-import commit is side-effectful).
 import { idempotencyMiddleware } from '../middleware/idempotency.js';
-import { resolveTrustedAppOrigin } from '../../lib/sanctioned-url.js';
 
 const router = Router();
 router.use(authMiddleware);
@@ -45,16 +44,9 @@ router.use(authMiddleware);
 router.get(
   '/demo-cohort',
   requireRole(Role.ADMIN, Role.OWNER),
-  async (req, res, next) => {
+  async (_req, res, next) => {
     try {
-      const callerInstitution =
-        req.user!.role === Role.OWNER
-          ? null
-          : await resolveCallerInstitutionScope(req.user!.id, req.user!.institutionId);
-      if (req.user!.role !== Role.OWNER && !callerInstitution) {
-        throw institutionContextRequiredError();
-      }
-      res.json({ data: await demoCohortStats(prisma, callerInstitution) });
+      res.json({ data: await demoCohortStats(prisma) });
     } catch (e) { next(e); }
   },
 );
@@ -63,16 +55,9 @@ router.delete(
   '/demo-cohort',
   requireRole(Role.ADMIN, Role.OWNER),
   createRouteLimiter({ windowMs: 60_000, max: 3 }),
-  async (req, res, next) => {
+  async (_req, res, next) => {
     try {
-      const callerInstitution =
-        req.user!.role === Role.OWNER
-          ? null
-          : await resolveCallerInstitutionScope(req.user!.id, req.user!.institutionId);
-      if (req.user!.role !== Role.OWNER && !callerInstitution) {
-        throw institutionContextRequiredError();
-      }
-      const deleted = await removeDemoCohort(prisma, callerInstitution);
+      const deleted = await removeDemoCohort(prisma);
       res.json({ data: { deleted } });
     } catch (e) { next(e); }
   },
@@ -781,51 +766,13 @@ router.post(
   createRouteLimiter({ windowMs: 60_000, max: 10 }),
   async (req, res, next) => {
     try {
-      const actor = req.user!;
-      const targetId = req.params.id!;
-      const callerInstitution =
-        actor.role === Role.OWNER
-          ? null
-          : await resolveCallerInstitutionScope(actor.id, actor.institutionId);
-      if (actor.role !== Role.OWNER && !callerInstitution) {
-        throw institutionContextRequiredError();
-      }
-
-      const target = await loadGovernanceTarget(targetId, callerInstitution);
-      if (!target) throw AppError.notFound('المستخدم غير موجود');
-
-      // An institutional ADMIN must never mint a reset link for a platform OWNER.
-      if (target.role === Role.OWNER && actor.role !== Role.OWNER) {
-        throw AppError.forbidden('لا يمكن إعادة تعيين كلمة مرور مالك المنصة');
-      }
-
-      // Non-OWNER ADMINs may only reset active members of their own verified institution
-      // and within their faculty scope (mirrors PATCH /users/:id governance boundaries).
-      if (callerInstitution) {
-        const targetMembership = await prisma.membership.findFirst({
-          where: {
-            userId: targetId,
-            institutionId: callerInstitution,
-            isActive: true,
-            institution: { status: 'ACTIVE' },
-          },
-          select: { id: true },
-        });
-        if (!targetMembership) {
-          throw AppError.forbidden('هذا المستخدم ليس عضواً في مؤسستك');
-        }
-        const scopeFacultyId = await getGovernanceScope(actor.id);
-        assertWithinScope(scopeFacultyId, target);
-      }
-
       const { mintResetTokenForUser } = await import('../../modules/auth/password-reset.service.js');
-      const token = await mintResetTokenForUser(targetId, actor.id);
-      const trustedOrigin = resolveTrustedAppOrigin(req.headers.origin, {
-        allowedOrigins: env.corsOrigins,
-        appOrigin: env.APP_ORIGIN,
-        isProduction: env.NODE_ENV === 'production',
-      });
-      const url = `${trustedOrigin}/auth/reset-password?token=${encodeURIComponent(token)}`;
+      const token = await mintResetTokenForUser(req.params.id!, req.user!.id);
+      const rawOrigin =
+        (typeof req.headers.origin === 'string' && /^https?:\/\/[^/]+/.test(req.headers.origin)
+          ? req.headers.origin
+          : (env.APP_ORIGIN ?? 'http://localhost:5173'));
+      const url = `${rawOrigin.replace(/\/+$/, '')}/auth/reset-password?token=${encodeURIComponent(token)}`;
       res.status(201).json({
         data: {
           url,

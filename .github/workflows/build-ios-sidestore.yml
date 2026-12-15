@@ -17,16 +17,6 @@ on:
       - "apps/mobile/**"
       - "shared/**"
       - ".github/workflows/build-ios-sidestore.yml"
-  # r430 B3: a PR gets a real unsigned-IPA build (artifact + summary)
-  # so the branch lane is provable before merge. Publishing stays
-  # main-gated below (`github.ref == 'refs/heads/main'` — a PR ref is
-  # refs/pull/N/merge, and a branch dispatch is its own ref), so a PR
-  # or branch build can never overwrite the sidestore-latest release.
-  pull_request:
-    paths:
-      - "apps/mobile/**"
-      - "shared/**"
-      - ".github/workflows/build-ios-sidestore.yml"
   workflow_dispatch:
     inputs:
       ref:
@@ -47,10 +37,7 @@ concurrency:
   group: sidestore-ipa-${{ github.ref }}
   # A newer push to main supersedes an older in-flight build of the same ref.
   # Manual runs do not cancel an in-flight build.
-  # r430 B3: a newer PR synchronize likewise supersedes its own queued/
-  # running PR build (a superseded macOS IPA build is pure waste) —
-  # main-push publishing keeps its no-cancel guarantee.
-  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 env:
   CI: "1"
@@ -426,11 +413,6 @@ jobs:
           echo "OK: no _CodeSignature, no provisioning profile, codesign reports unsigned"
           cat build/codesign-check.log || true
 
-          # r430 B3: the build-info commit is the CHECKED-OUT HEAD, not
-          # $GITHUB_SHA — on a cross-ref dispatch (dispatched from main,
-          # building a branch via the ref input) GITHUB_SHA is the
-          # dispatch branch's head and the record lied about its source.
-          CHECKED_OUT_SHA=$(git rev-parse HEAD)
           SIZE_BYTES=$(stat -f%z "$IPA_PATH")
           SHA256=$(shasum -a 256 "$IPA_PATH" | awk '{print $1}')
           XCODE_VERSION=$(xcodebuild -version | awk 'NR == 1 { print $2 }')
@@ -452,7 +434,7 @@ jobs:
             --arg executable "$EXECUTABLE" \
             --arg archs "$ARCHS" \
             --arg platform "iPhoneOS" \
-            --arg commit "$CHECKED_OUT_SHA" \
+            --arg commit "$GITHUB_SHA" \
             --arg ref "$GITHUB_REF" \
             --arg run_id "$GITHUB_RUN_ID" \
             --arg run_number "$GITHUB_RUN_NUMBER" \
@@ -653,7 +635,6 @@ jobs:
           BUILD_NUMBER=$(jq -r '.build_number // "unknown"' "$BUILD_INFO" 2>/dev/null || echo unknown)
           SIZE_BYTES=$(jq -r '.size_bytes // "unknown"' "$BUILD_INFO" 2>/dev/null || echo unknown)
           SHA256=$(jq -r '.sha256 // "unknown"' "$BUILD_INFO" 2>/dev/null || echo unknown)
-          COMMIT=$(jq -r '.commit // "unknown"' "$BUILD_INFO" 2>/dev/null || echo unknown)
           {
             echo "## Unsigned IPA built for SideStore"
             echo ""
@@ -664,7 +645,7 @@ jobs:
             echo "| Version | $VERSION ($BUILD_NUMBER) |"
             echo "| Size | $SIZE_BYTES bytes |"
             echo "| SHA-256 | \`$SHA256\` |"
-            echo "| Commit | \`$COMMIT\` |"
+            echo "| Commit | \`$GITHUB_SHA\` |"
             echo "| Platform | iPhoneOS / arm64 (not Simulator) |"
             echo "| Signed | No — ready for SideStore re-signing |"
             echo "| Artifact | \`Ulara-unsigned-ipa\` |"

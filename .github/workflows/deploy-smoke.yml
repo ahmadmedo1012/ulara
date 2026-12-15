@@ -60,13 +60,10 @@ jobs:
     steps:
       - name: Poll /status until buildId matches the pushed commit
         id: wait
-        env:
-          TARGET_SHA: ${{ github.sha }}
         run: |
-          SHORT=$(printf '%s' "$TARGET_SHA" | cut -c1-12)
+          SHORT=$(echo "${{ github.sha }}" | cut -c1-12)
           for i in $(seq 1 60); do
-            STATUS_JSON=$(curl -sf --max-time 20 "$BASE/status" 2>/dev/null || echo "")
-            BID=$(printf '%s' "$STATUS_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["buildId"])' 2>/dev/null || echo "unreachable")
+            BID=$(curl -sf --max-time 20 "$BASE/status" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["buildId"])' 2>/dev/null || echo "unreachable")
             echo "attempt $i: buildId=$BID (want $SHORT)"
             if [ "$BID" = "$SHORT" ]; then
               echo "deployed=true" >> "$GITHUB_OUTPUT"
@@ -84,8 +81,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - name: Health
         run: curl -sf --max-time 30 "$BASE/health" | tee /dev/stderr | grep -q '"ok":true'
       - name: The PUBLIC schema-drift probe (the r352 P2022 signal)
@@ -174,8 +169,6 @@ jobs:
       ISO_PORT: "4100"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
@@ -239,10 +232,10 @@ jobs:
           PW=$(node -e "import('./backend/dist/modules/auth/test-accounts.data.js').then(m=>process.stdout.write(m.TEST_PASSWORD))")
           [ -n "$PW" ] || { echo "could not read the demo table"; exit 1; }
           for who in student student2 teacher teacher2 head dean vicedean registrar admin2 faculty quality owner; do
-            RESP=$(curl -sf --max-time 60 -X POST "http://127.0.0.1:$ISO_PORT/api/v1/auth/login" \
+            TOK=$(curl -sf --max-time 60 -X POST "http://127.0.0.1:$ISO_PORT/api/v1/auth/login" \
               -H 'Content-Type: application/json' \
-              -d "{\"email\":\"$who@test.ly\",\"password\":\"$PW\"}")
-            TOK=$(printf '%s' "$RESP" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["accessToken"])')
+              -d "{\"email\":\"$who@test.ly\",\"password\":\"$PW\"}" \
+              | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["accessToken"])')
             [ -n "$TOK" ] || { echo "login failed for $who@test.ly"; exit 1; }
             echo "login ok: $who@test.ly"
           done
@@ -253,10 +246,10 @@ jobs:
         # works end-to-end for the fixture.
         run: |
           PW=$(node -e "import('./backend/dist/modules/auth/test-accounts.data.js').then(m=>process.stdout.write(m.TEST_PASSWORD))")
-          RESP=$(curl -sf --max-time 60 -X POST "http://127.0.0.1:$ISO_PORT/api/v1/auth/login" \
+          TOK=$(curl -sf --max-time 60 -X POST "http://127.0.0.1:$ISO_PORT/api/v1/auth/login" \
             -H 'Content-Type: application/json' \
-            -d "{\"email\":\"owner@test.ly\",\"password\":\"$PW\"}")
-          TOK=$(printf '%s' "$RESP" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["accessToken"])')
+            -d "{\"email\":\"owner@test.ly\",\"password\":\"$PW\"}" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["accessToken"])')
           [ -n "$TOK" ] || { echo "owner login failed"; exit 1; }
           echo "login ok: owner@test.ly"
           CODE=$(curl -s -o /tmp/owner-stats.json -w '%{http_code}' --max-time 30 \
@@ -291,9 +284,9 @@ jobs:
           INST=$(echo "$RESP" | python3 -c 'import json,sys; u=json.load(sys.stdin)["data"]["user"]; m=[x for x in (u.get("memberships") or []) if x.get("isActive", True)]; print(u.get("institutionId") or (m[0]["institutionId"] if m else ""))')
           [ -n "$INST" ] || { echo "no ACTIVE membership — cannot walk the chooser"; exit 1; }
           echo "select-institution: $INST"
-          SEL_RESP=$(curl -sf --max-time 30 -X POST -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' \
-            "http://127.0.0.1:$ISO_PORT/api/v1/auth/select-institution" -d "{\"institutionId\":\"$INST\"}")
-          TOK2=$(printf '%s' "$SEL_RESP" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["accessToken"])')
+          TOK2=$(curl -sf --max-time 30 -X POST -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' \
+            "http://127.0.0.1:$ISO_PORT/api/v1/auth/select-institution" -d "{\"institutionId\":\"$INST\"}" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["accessToken"])')
           [ -n "$TOK2" ] || { echo "select-institution failed"; exit 1; }
           CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
             -H "Authorization: Bearer $TOK2" "http://127.0.0.1:$ISO_PORT/api/v1/me/dashboard")
@@ -308,9 +301,9 @@ jobs:
         # the org-unit mirror read.
         run: |
           PW=$(node -e "import('./backend/dist/modules/auth/test-accounts.data.js').then(m=>process.stdout.write(m.TEST_PASSWORD))")
-          LOGIN_RESP=$(curl -sf --max-time 60 -X POST "http://127.0.0.1:$ISO_PORT/api/v1/auth/login" -H 'Content-Type: application/json' \
-            -d "{\"email\":\"admin2@test.ly\",\"password\":\"$PW\"}")
-          TOK=$(printf '%s' "$LOGIN_RESP" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["accessToken"])')
+          TOK=$(curl -sf --max-time 60 -X POST "http://127.0.0.1:$ISO_PORT/api/v1/auth/login" -H 'Content-Type: application/json' \
+            -d "{\"email\":\"admin2@test.ly\",\"password\":\"$PW\"}" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["accessToken"])')
           [ -n "$TOK" ] || { echo "login failed"; exit 1; }
           echo "login ok: admin2@test.ly"
           for path in auth/me me/permissions catalog/institution-types catalog/credential-types catalog/regulatory-authorities catalog/position-templates catalog/accreditation-criteria-sets; do
@@ -324,11 +317,13 @@ jobs:
           assert isinstance(d.get("data"), list) and len(d["data"]) > 0, d
           print(f"accreditation-criteria-sets seeded: {len(d['data'])} rows")
           EOF
-          INST=$(printf '%s' "$LOGIN_RESP" | python3 -c 'import json,sys; u=json.load(sys.stdin)["data"]["user"]; m=[x for x in (u.get("memberships") or []) if x.get("isActive", True)]; print(m[0]["institutionId"] if m else "")')
+          INST=$(curl -sf --max-time 60 -X POST "http://127.0.0.1:$ISO_PORT/api/v1/auth/login" -H 'Content-Type: application/json' \
+            -d "{\"email\":\"admin2@test.ly\",\"password\":\"$PW\"}" \
+            | python3 -c 'import json,sys; u=json.load(sys.stdin)["data"]["user"]; m=[x for x in (u.get("memberships") or []) if x.get("isActive", True)]; print(m[0]["institutionId"] if m else "")')
           [ -n "$INST" ] || { echo "admin2 has no ACTIVE membership — cannot select an institution"; exit 1; }
-          SEL_RESP=$(curl -sf --max-time 30 -X POST -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' \
-            "http://127.0.0.1:$ISO_PORT/api/v1/auth/select-institution" -d "{\"institutionId\":\"$INST\"}")
-          TOK2=$(printf '%s' "$SEL_RESP" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["accessToken"])')
+          TOK2=$(curl -sf --max-time 30 -X POST -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' \
+            "http://127.0.0.1:$ISO_PORT/api/v1/auth/select-institution" -d "{\"institutionId\":\"$INST\"}" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["accessToken"])')
           [ -n "$TOK2" ] || { echo "select-institution failed"; exit 1; }
           CODE=$(curl -s -o /tmp/orgunits.json -w '%{http_code}' --max-time 30 -H "Authorization: Bearer $TOK2" "http://127.0.0.1:$ISO_PORT/api/v1/institutional/org-units")
           echo "GET /institutional/org-units → $CODE"

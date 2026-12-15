@@ -28,6 +28,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
+import { Flip } from 'gsap/Flip';
 import { useGSAP } from '@gsap/react';
 import { getLenis } from './sheetLenis';
 import { getMotionEase } from './tokens';
@@ -38,8 +39,10 @@ let registered = false;
 export function registerStage(): void {
   if (registered) return;
   registered = true;
-  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, useGSAP);
+  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, Flip, useGSAP);
 }
+
+export { Flip };
 
 /** Parse «cubic-bezier(a, b, c, d)» (computed token value) → CustomEase arg. */
 function bezierArg(tokenValue: string): string | null {

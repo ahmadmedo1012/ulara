@@ -77,11 +77,6 @@ on:
       # queues an hour-long Gradle build (the r342 lane contract holds).
       - 'r369/**'
       - 'r37*/**'
-      # r430 B3: this round's working branches validate on their own
-      # pushes too (same lane contract as above — fingerprint-miss on a
-      # push queues the native build for THIS ref instead of a
-      # permanent smoke BLOCKED; JS-only pushes never queue Gradle).
-      - 'r430/**'
     paths:
       - 'apps/mobile/**'
       - 'shared/**'

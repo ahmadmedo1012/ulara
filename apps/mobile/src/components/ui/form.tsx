@@ -18,7 +18,6 @@ import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import CircleCheck from "lucide-react-native/icons/circle-check";
 import { z } from "zod";
 import { usePalette, useStatusTones } from "@/design/theme";
-import { contentColumn, CONTENT_MAX_WIDTH } from "@/design/layout";
 import { ds, sp } from "@/design/tokens";
 import { FormFieldsContext, type FormFieldsApi } from "./fields";
 import { T } from "./text";
@@ -260,11 +259,6 @@ export function FormScreen({
               paddingBottom: stickyAction && hasAction ? ACTION_RESERVE : sp[24],
             },
             padded && { paddingHorizontal: sp[24] },
-            // r430 B1 (web/tablet capture): FormScreen was the one
-            // scroll shell WITHOUT the shared reading column — fields
-            // stretched edge-to-edge at 1280dp while Screen capped at
-            // 640. Inert on phones; caller style still wins last.
-            contentColumn,
             contentContainerStyle,
           ]}
         >
@@ -292,11 +286,6 @@ export function FormScreen({
                 borderTopColor: p.rule,
                 paddingHorizontal: padded ? sp[24] : 0,
                 paddingTop: sp[12],
-                // r430 B1: the sticky action caps with the fields
-                // (width 100% + maxWidth 640, centred) — inert on phones.
-                width: "100%",
-                maxWidth: CONTENT_MAX_WIDTH,
-                alignSelf: "center",
               }}
             >
               {actionBar}

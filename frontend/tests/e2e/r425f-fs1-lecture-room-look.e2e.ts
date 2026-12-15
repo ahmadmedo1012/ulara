@@ -9,14 +9,8 @@ const SHOTS = process.env.R425_SHOTS ?? process.env.R424_SHOTS ?? '/tmp/r425-sho
 test.use({ e2eRole: 'STUDENT', themeSeed: 'light' });
 
 test('fs1 lecture room look — tabbed panel + keys sheet', async ({ page }) => {
-  // r431: never green in CI since d6d24a94 — every assertion passes, but
-  // the sleep+screenshot stack (~9s nominal, 7 shots) exceeds the 90s
-  // test budget on the 2-core CI runner (11.5s on a fast machine).
-  // test.slow() doubles the budget to 180s; all assertions unchanged.
-  test.slow();
   await page.goto('/student/lectures/lec_e2e_greedy', { waitUntil: 'domcontentloaded' });
-  // (was waitForTimeout(2200) — the heading expect below already gates
-  // readiness with its own 15s timeout; the blind sleep was pure waste.)
+  await page.waitForTimeout(2200);
   await expect(page.getByRole('heading').first()).toBeVisible({ timeout: 15000 });
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(1600);

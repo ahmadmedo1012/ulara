@@ -82,29 +82,6 @@ async function resolveExplicitInstitutionSlug(req: {
   return institution.id;
 }
 
-/**
- * Enforce institution isolation on exam templates that are attached to an
- * offering or faculty. Unscoped legacy/system templates (`institutionId === null`)
- * stay unaffected here so system/unscoped authoring contracts remain intact.
- */
-async function assertTemplateInCallerInstitution(
-  template: {
-    offering?: { course?: { institutionId: string } | null } | null;
-    faculty?: { institutionId: string } | null;
-  },
-  user: { id: string; role: Role; institutionId: string | null },
-): Promise<void> {
-  if (user.role === Role.OWNER) return;
-  const templateInstitutionId =
-    template.offering?.course?.institutionId ?? template.faculty?.institutionId ?? null;
-  if (!templateInstitutionId) return;
-  const callerInstitution = await resolveCallerInstitutionScope(user.id, user.institutionId);
-  if (!callerInstitution) throw institutionContextRequiredError();
-  if (callerInstitution !== templateInstitutionId) {
-    throw AppError.notFound('قالب الاختبار غير موجود');
-  }
-}
-
 const router = Router();
 router.use(authMiddleware);
 
@@ -278,36 +255,8 @@ router.post(
   validate(moderateSchema),
   async (req, res, next) => {
     try {
-      const existing = await prisma.question.findUnique({
-        where: { id: req.params.id },
-        select: {
-          id: true,
-          category: {
-            select: {
-              faculty: { select: { institutionId: true } },
-              department: { select: { faculty: { select: { institutionId: true } } } },
-            },
-          },
-        },
-      });
-      if (!existing) throw AppError.notFound('السؤال غير موجود');
-      const questionInstitutionId =
-        existing.category.faculty?.institutionId ??
-        existing.category.department?.faculty?.institutionId ??
-        null;
-      if (req.user!.role !== Role.OWNER) {
-        const callerInstitution = await resolveCallerInstitutionScope(req.user!.id, req.user!.institutionId);
-        if (!callerInstitution) throw institutionContextRequiredError();
-        if (questionInstitutionId !== null && questionInstitutionId !== callerInstitution) {
-          throw AppError.notFound('السؤال غير موجود');
-        }
-        if (questionInstitutionId === null) {
-          throw AppError.forbidden('اعتماد أسئلة البنك المشترك متاح لمالك المنصة فقط');
-        }
-      }
-
       const updated = await prisma.question.update({
-        where: { id: existing.id },
+        where: { id: req.params.id },
         data: {
           isApproved: req.body.approve,
           moderatedById: req.user!.id,
@@ -517,8 +466,8 @@ router.get('/exams/templates/:id', async (req, res, next) => {
     const template = await prisma.examTemplate.findUnique({
       where: { id: req.params.id },
       include: {
-        offering: { select: { id: true, teacherId: true, course: { select: { name: true, code: true, institutionId: true } } } },
-        faculty: { select: { name: true, institutionId: true } },
+        offering: { select: { id: true, teacherId: true, course: { select: { name: true, code: true } } } },
+        faculty: { select: { name: true } },
         author: { select: { firstName: true, lastName: true } },
         moderatedBy: { select: { firstName: true, lastName: true } },
         questions: {
@@ -529,8 +478,6 @@ router.get('/exams/templates/:id', async (req, res, next) => {
       },
     });
     if (!template) throw AppError.notFound('قالب الاختبار غير موجود');
-
-    await assertTemplateInCallerInstitution(template, req.user!);
 
     // Authorization: students can only see PUBLISHED templates
     if (req.user!.role === 'STUDENT' && template.status !== 'PUBLISHED') {
@@ -575,7 +522,7 @@ router.get('/exams/templates/:id', async (req, res, next) => {
       req.user!.role === Role.ADMIN ||
       req.user!.role === Role.OWNER ||
       (req.user!.role === Role.TEACHER && template.authorId === req.user!.id) ||
-      (req.user!.role === Role.QUALITY && (await getEffectiveCapabilities(req.user!.id, req.user!.role, req.user!.institutionId)).has('EXAMS_MODERATE'));
+      (req.user!.role === Role.QUALITY && (await getEffectiveCapabilities(req.user!.id, req.user!.role)).has('EXAMS_MODERATE'));
 
     res.json({
       data: {
@@ -599,20 +546,9 @@ router.post(
   validate(moderateSchema),
   async (req, res, next) => {
     try {
-      const existing = await prisma.examTemplate.findUnique({
-        where: { id: req.params.id },
-        select: {
-          id: true,
-          offering: { select: { course: { select: { institutionId: true } } } },
-          faculty: { select: { institutionId: true } },
-        },
-      });
-      if (!existing) throw AppError.notFound('قالب الاختبار غير موجود');
-      await assertTemplateInCallerInstitution(existing, req.user!);
-
       const status = req.body.approve ? 'APPROVED' : 'REJECTED';
       const updated = await prisma.examTemplate.update({
-        where: { id: existing.id },
+        where: { id: req.params.id },
         data: {
           status,
           moderatedById: req.user!.id,
@@ -692,15 +628,8 @@ router.patch(
   async (req, res, next) => {
     try {
       const body = req.body as z.infer<typeof updateTemplateSchema>;
-      const template = await prisma.examTemplate.findUnique({
-        where: { id: req.params.id },
-        include: {
-          offering: { select: { course: { select: { institutionId: true } } } },
-          faculty: { select: { institutionId: true } },
-        },
-      });
+      const template = await prisma.examTemplate.findUnique({ where: { id: req.params.id } });
       if (!template) throw AppError.notFound('قالب الاختبار غير موجود');
-      await assertTemplateInCallerInstitution(template, req.user!);
 
       const isAuthor = template.authorId === req.user!.id;
       const isOversight = req.user!.role === Role.ADMIN || req.user!.role === Role.OWNER;
@@ -791,8 +720,6 @@ router.post('/exams/templates/:id/clone', requireCapability('EXAMS_AUTHOR'), asy
     const template = await prisma.examTemplate.findUnique({
       where: { id: req.params.id },
       include: {
-        offering: { select: { course: { select: { institutionId: true } } } },
-        faculty: { select: { institutionId: true } },
         questions: {
           orderBy: { order: 'asc' },
           select: { questionId: true, order: true, pointsOverride: true },
@@ -800,9 +727,8 @@ router.post('/exams/templates/:id/clone', requireCapability('EXAMS_AUTHOR'), asy
       },
     });
     if (!template) throw AppError.notFound('قالب الاختبار غير موجود');
-    await assertTemplateInCallerInstitution(template, req.user!);
 
-    const caps = await getEffectiveCapabilities(req.user!.id, req.user!.role, req.user!.institutionId);
+    const caps = await getEffectiveCapabilities(req.user!.id, req.user!.role);
     if (
       !decideTemplateCloneAccess(
         { id: req.user!.id, role: req.user!.role },
@@ -1781,16 +1707,9 @@ router.post(
 );
 
 /** Quality moderation queue — pending review templates */
-router.get('/exams/moderation-queue', requireCapability('EXAMS_MODERATE'), async (req, res, next) => {
+router.get('/exams/moderation-queue', requireCapability('EXAMS_MODERATE'), async (_req, res, next) => {
   try {
-    const oversightInstitution =
-      req.user!.role === Role.OWNER
-        ? null
-        : await resolveCallerInstitutionScope(req.user!.id, req.user!.institutionId);
-    if (req.user!.role !== Role.OWNER && !oversightInstitution) {
-      throw institutionContextRequiredError();
-    }
-    const queue = await prisma.examTemplate.findMany(moderationQueueArgs(oversightInstitution));
+    const queue = await prisma.examTemplate.findMany(moderationQueueArgs());
     res.json({ data: queue });
   } catch (e) { next(e); }
 });

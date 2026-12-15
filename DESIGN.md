@@ -7,16 +7,6 @@
 > four world lanes). This section supersedes every era section below it
 > (r305…r398); they remain as history.
 
-> **File-reference key (r430 tidy):** era sections below cite
-> historical evidence paths (`docs/redesign/r3xx/**`, `audits/evidence/**`,
-> `scripts/rNNN/**`, `tests/unit/r306-landing-sheet.test.*`,
-> `components/landing/{MediaFrame,VideoCard,ProductFrame}.tsx`,
-> `src/data/university-media.ts`). Those files were removed in the
-> a0b9def0 docs fold / R331 hygiene; citations are kept as provenance
-> only — follow the live canon above (world-contract.css + AGENTS.md)
-> for anything you build today. Live-path shorthand was re-pointed to
-> its `frontend/src/...` home in the same pass.
-
 ## The canon (contract v1)
 
 - **Palette** — warm paper `#FBF6EC` ground (dark: `#141126`), ink
@@ -85,7 +75,7 @@ entry chain: layers.css → fonts.css → tokens.generated.css → tokens.css
 >
 > **The single active authority (r397).** One visual system across the whole product — The Ulara Experience (`/`), the public & auth surfaces, the authenticated shell, every role page family, transactional email, PWA/OG assets, and `apps/mobile`.
 >
-> **Palette (WCAG AA verified in `docs/redesign/stage2-product/` (contrast evidence archived)):**
+> **Palette (WCAG AA verified in `docs/redesign/r397/CONTRAST.md`):**
 > - **Light ("Paper"):** ground `#F3F1E9` over white cards, engraved ink `#121212` (16.6:1, AAA), secondary `#5E5649` (6.40:1), hairline `#D8D1C2`, structural `#C6BCA8`, ONE imperial **crimson** signal `#C82924` (5.53:1 on white / 4.89:1 on paper — AA as text and as a fill with white labels), engraved **gold** `#AE9C74` (ornament/icon tier; text-safe achievement gold `#7A5600`), learning tracks sky `#135D94` / mint `#116938` / institution `#7A5600` as the only other text-safe hues.
 > - **Dark ("Night"):** ink ground `#121212`, surfaces `#1D1D1D` → `#2C2C2E`, paper ink `#F3F1E9` (16.6:1), muted `#A9A29A` (7.42:1), crimson lifts to `#E54842` (the fill; `#121212` labels are the only legal night pair, 4.76:1) with hover `#F06B65` (dark labels, 6.24:1); the mark's star rides `#EA564F`.
 >
@@ -105,7 +95,7 @@ entry chain: layers.css → fonts.css → tokens.generated.css → tokens.css
 ## The craft laws (as they now ship)
 
 - **Colour law** — every token pair the UI renders is measured LIVE in
-  the browser (in `docs/redesign/stage2-product/` — contrast evidence archived from the retired test function): text ≥4.5:1, UI ≥3:1,
+  the browser (docs/redesign/r393/CONTRAST.md): text ≥4.5:1, UI ≥3:1,
   zero failing pairs; the two documented exemptions are the identity
   amber (`--gold`, always label-paired) and the decorative hairline
   (`--border`). `--gold-ink` re-keyed #A8620A→#9F5A00 (4.41→4.90);
@@ -205,7 +195,7 @@ readiness, the heading outline, and the numeral census.
 
 **The app's own chrome is not an obstruction.** The topbar and the mobile
 bottom dock are the frame; every page reserves their band at the end
-(`frontend/src/styles/base.css` 78px + safe-area). A toast, consent banner or dialog over a
+(`base.css` 78px + safe-area). A toast, consent banner or dialog over a
 control is a P0; a navigation dock is not.
 
 ## Links: 44px is for CONTROLS, not words in a sentence
@@ -361,7 +351,7 @@ ground: a funnel, a card stack, concentric rings, a dot constellation,
 painted from the tint tokens with no raster and no motion of their own.
 
 **No mascot on the landing.** The r369 «نجّوم» star character
-(`components/landing/r369/Mascot.tsx` (retired reference — file does not exist) — the file does
+(`components/landing/r369/Mascot.tsx`) is **not shipped** — the file does
 not exist in the tree and no band renders a character. The landing speaks
 through the product's own screens; empty and error states are the only
 places a supporting illustration is allowed (§7).
@@ -445,7 +435,7 @@ It does **not** supersede the hard contracts: accessibility, honest copy, CSP, t
 funnel pins, and the no-proprietary-assets rule stand exactly as before. Measured
 basis: `audits/evidence/r313/` (live reference census + production baseline; 3 match /
 55 mismatch at base). The complete per-item ledger with commits and evidence:
-[`docs/redesign/`](docs/redesign/) (era evidence archived).
+[`docs/redesign/r313/OVERRIDE-LEDGER.md`](docs/redesign/r313/OVERRIDE-LEDGER.md).
 
 **The override ledger** (old → new, one line per item):
 
@@ -481,7 +471,7 @@ basis: `audits/evidence/r313/` (live reference census + production baseline; 3 m
 - **D14** footer → **3 columns + inspection lens** (r 99.09 / pulse 104.04).
 - **D15** cookie banner — **intentionally omitted** (Ulara sets no tracking
   cookies; a consent banner would be dishonest copy — see
-  [`docs/redesign/`](docs/redesign/)).
+  [`docs/redesign/r313/NOTES-D15.md`](docs/redesign/r313/NOTES-D15.md)).
 - **D16** all authenticated app surfaces re-skinned to the ds grammar (square
   chips/controls, hairline row rules `#E0E0DA`, structural seams `#B3B3AF`, flat
   tiles, mono headers).
@@ -582,7 +572,7 @@ are not (the pinned split-integrity contract lives in `tests/unit/r308-interacti
 Imperative scroll chrome writes CSS vars/`classList` on rAF — zero React re-renders per
 tick. `prefers-reduced-motion` collapses every duration to 0 (motion.css + base.css belts)
 and the content stands complete static. No scrolljacking.
-**R308 amendment — the interaction layer** (`docs/redesign/stage2-product/`): the
+**R308 amendment — the interaction layer** (`docs/redesign/r308/parity-matrix.md`): the
 landing sheet carries the reference's connected instrument system — the once-per-session
 entrance loader (honest progress, session-gated, skipped under RM), the canvas pointer
 instrument (9px signal square, velocity trail, press reticle — fine pointers only, never
@@ -592,7 +582,7 @@ still no JS pinning), the ink-mask drawing→photo reveal, the capabilities tick
 footer inspection lens, and the landing-exit sweep. All of it rides ONE shared clock
 (`lib/motion/sheetConductor.ts`) that unsubscribes when idle — an idle page holds zero
 awake frames — and every continuous instrument is a whitelisted `@keyframes` that the
-RM belt collapses (`tests/unit/` pins the whitelist). The
+RM belt collapses (`tests/unit/r306-landing-sheet.test.ts` pins the whitelist). The
 authenticated app keeps the native cursor and no transitions on task routes.
 
 ## 5. The landing sheet — «لوحة أُلارا» (r306 → r307)
@@ -650,20 +640,20 @@ needed, scoped horizontal scroll on phones. `--gold` = achievements ONLY.
 
 ### 6a. MediaFrame — the documentary photo seat (r307)
 
-`components/landing/MediaFrame.tsx` — retired, never shipped; `.mf-*` live in `frontend/src/styles/landing/landing.css`: a flat hairline frame
+`components/landing/MediaFrame.tsx` + `.mf-*` in `landing.css`: a flat hairline frame
 (radius 0→2, zero elevation) around a Commons-licensed university photograph. The
 caption bar carries the Arabic institution + name, the mono credit row (author ·
 licence deed link). Engineering: explicit intrinsic dimensions (CLS 0 by construction),
 responsive srcset from the manifest derivative widths, deliberate `object-position`
 per photo, lazy by default — the hero lead is the ONE eager seat (fetchpriority high).
 Provenance: `frontend/public/media/manifest.json` (machine-readable rights + verification
-per asset); the display registry mirrors it in `frontend/src/data/` (the registry was consolidated); the
+per asset); the display registry mirrors it in `src/data/university-media.ts`; the
 derivative pipeline: `scripts/media/build-media-derivatives.mjs` (ffmpeg + libwebp,
 zero repo dependencies).
 
 ### 6b. VideoCard — the official-channel documentary seat (r307)
 
-`components/landing/VideoCard.tsx` — retired, never shipped: a designed 16:9 facade (drafting marks,
+`components/landing/VideoCard.tsx` + `.vc-*`: a designed 16:9 facade (drafting marks,
 pure CSS — no thumbnails, no third-party bytes) that mounts the youtube-nocookie iframe
 ONLY after an explicit click; Escape/close returns focus to the trigger. The kind label
 («فيديو توثيقي من القناة الرسمية للجامعة») tells the truth: a university documentary is
@@ -672,7 +662,7 @@ never presented as a product demo. CSP: `frame-src` admits exactly the two embed
 
 ### 6c. ProductFrame — the real-capture seat (r307)
 
-`components/landing/ProductFrame.tsx` — retired, never shipped: a flat frame around an authentic
+`components/landing/ProductFrame.tsx` + `.prf-*`: a flat frame around an authentic
 capture of the running application (seeded demo environment — fully synthetic «جامعة
 أُلارا التجريبية» data). Every frame carries the mono `real-ui` tag + the demo-data
 disclosure; the CTA scrolls to the conversion row (never an extra funnel link — the
@@ -700,7 +690,7 @@ contract is enforced by `r170*`/`r305a7-a11y` test belts + axe in dev.
 
 ## 8. Rules for evolving the system
 
--1. **No raw values** — colors/motion/spacing/radii ride `frontend/src/styles/tokens/tokens.css`/`frontend/src/styles/motion.css` (CI
+1. **No raw values** — colors/motion/spacing/radii ride `tokens.css`/`motion.css` (CI
    gates: `check-colors` / `check-motion-tokens` / `check-raw-css` — strict).
 2. **No new namespaces** — a `--poster-*`-style divergence layer is exactly the failure
    mode R306 removed; extend the canonical tokens instead (the parity gate's FORBIDDEN
@@ -768,7 +758,7 @@ R305 copy), `CHANGELOG.md`, the release reports in `docs/releases/`.
 > is rewritten — this section
 > documents OVERRIDES that later packages apply: the grid, the spacing scale,
 > the ONE display type scale, and the confirmed material. The tokens land
-> ADDITIVELY in `frontend/src/styles/tokens/tokens.css` (`--fs-d1/d2/d3` + `--fs-st` · `--space-*` ·
+> ADDITIVELY in `tokens.css` (`--fs-d1/d2/d3` + `--fs-st` · `--space-*` ·
 > `--grid-*`); the type rungs are FINAL (re-pinned by the 1-d migration off
 > the reference extraction's own ladder) and the landing display seats consume
 > them now. Measured basis: `audits/evidence/r322/dsys/`
@@ -854,7 +844,7 @@ paper `#F5F1E8` (`--bg`/`--neutral-50`) · ink `#1A1713` (`--text`/
 `--neutral-900` — the 2026 approved ink) · royal `#2540D9` (`--accent`) ·
 hairline `#B3B3AF` (`--rule`/`--neutral-300`) · guides `#E0E0DA`
 (`--border`/`--neutral-200`) · radius 0 · no shadows · grain · dashed inner
-frame — every value verified against `frontend/src/styles/tokens/tokens.css` live (light theme; the dark
+frame — every value verified against `tokens.css` live (light theme; the dark
 pair swaps paper↔ink, the accent re-keys to `#8AA0FF`). **Drift notes found (documentation, not tokens):** (1) the §2 table
 above still prints the pre-R313 light ground `#F6F8FA` — §0/D1 is the
 authority (`#F6F6EE`); (2) the TYPE had drifted (census: 5–6 display sizes,
@@ -899,7 +889,7 @@ density** — paper, ink, hairlines, radius 0, no elevation, the ONE
 signal (the era's «orange» — `--accent`, today the royal) — plus the drafting voice the landing already speaks
 (`[NN]` indices, mono micro-labels, ruled fields). The section pins the
 registers; the consumable seats land ADDITIVELY in
-`frontend/src/styles/shared/app-grammar.css` (`--app-*` + the `.pat-*` state
+`frontend/src/styles/r325-app.css` (`--app-*` + the `.pat-*` state
 primitives — nothing upstream re-keyed, the R322 precedent). P2.2
 (gallery: every component × state × 390/768/1440 × Paper/Ink) and P2.3
 (shell) consume these names. **Ink parity is structural:** every
@@ -1105,13 +1095,13 @@ drawn.
 
 ### §R325.n Consumption + gates
 
-`frontend/src/styles/shared/app-grammar.css` is imported ONLY by `AppShell.tsx` (right after
-`frontend/src/styles/shared/r319-shell.css` — the r305 house contract: unlayered, shell-owned, no
+`r325-app.css` is imported ONLY by `AppShell.tsx` (right after
+`r319-shell.css` — the r305 house contract: unlayered, shell-owned, no
 `!important`). The sheet is gate-clean by construction (colors → §2
 vars, type/radius → var()/0, spacing → the ladders, durations → the
 token seats); `check-raw-css --strict` / `check-colors` /
 `check-motion-tokens` verified at P2.1. The smoke contract
-(`tests/unit/r325-app-css-contract.test.ts`) pins the §R325 values so a drift
+(`r325-app-css-contract.test.ts`) pins the §R325 values so a drift
 fails `npm test`, and P2.2's gallery mounts every state primitive at
 390/768/1440 × Paper/Ink before any page consumes them.
 

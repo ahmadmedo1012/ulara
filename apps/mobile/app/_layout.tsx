@@ -126,12 +126,7 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const [loaded, fontError] = useFonts(fontMap as unknown as Record<string, number>);
-  // r430 B2: a font-load FAILURE must not wedge the splash forever —
-  // `loaded` stays false on error, and the gate below returned null
-  // with the splash held (preventAutoHide + never hideAsync). The
-  // honest degrade is the platform font stack, not a frozen splash.
-  const fontsReady = loaded || !!fontError;
+  const [loaded] = useFonts(fontMap as unknown as Record<string, number>);
   const hydrate = useSession((s) => s.hydrate);
   // R326 M1.3(e): one controlled reload if the native RTL direction hasn't
   // been applied yet (first-ever launch). While the check runs we keep the
@@ -168,20 +163,12 @@ export default function RootLayout() {
 
   useEffect(() => {
     let cancelled = false;
-    void ensureRTL().then(
-      (reloading) => {
-        if (!cancelled && !reloading) {
-          crumb(bootMs("rtl ready"));
-          setRtlReady(true);
-        }
-      },
-      // Belt: ensureRTL never rejects by design, but a future edit must
-      // not be able to re-wedge the splash gate with an unhandled
-      // rejection — RTL-ready is the safe degrade.
-      () => {
-        if (!cancelled) setRtlReady(true);
-      },
-    );
+    void ensureRTL().then((reloading) => {
+      if (!cancelled && !reloading) {
+        crumb(bootMs("rtl ready"));
+        setRtlReady(true);
+      }
+    });
     return () => {
       cancelled = true;
     };
@@ -194,13 +181,13 @@ export default function RootLayout() {
   useSessionRecovery();
 
   useEffect(() => {
-    if (fontsReady && rtlReady && themeHydrated) {
+    if (loaded && rtlReady && themeHydrated) {
       crumb(bootMs("fonts+rtl+theme ready — splash handoff (first frame)"));
       void SplashScreen.hideAsync().catch(() => undefined);
     }
-  }, [fontsReady, rtlReady, themeHydrated]);
+  }, [loaded, rtlReady, themeHydrated]);
 
-  if (!fontsReady || !rtlReady || !themeHydrated) {
+  if (!loaded || !rtlReady || !themeHydrated) {
     return null;
   }
 
