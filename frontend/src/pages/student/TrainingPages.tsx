@@ -1083,4 +1083,4 @@ function BadgeGridSkeleton({ count = 8 }: { count?: number }) {
 }
 
 // Re-export for direct page imports
-export { TrainingTrackPage as TrainingTrack };
+

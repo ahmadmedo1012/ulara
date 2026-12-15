@@ -64,7 +64,7 @@ export function useLectureVtTitle(lectureId: string | undefined): RefObject<HTML
 /** Run `navigate(to)` inside the LECTURE view transition (the vt-course
  *  twin — only the <html> arming class differs, so the pair's pacing
  *  CSS can live beside the course's). */
-export function useLectureVtNavigate(): (to: string) => void {
+function useLectureVtNavigate(): (to: string) => void {
   const navigate = useNavigate();
   return (to: string) => {
     if (typeof document === 'undefined' || !supportsSharedTransitions() || reducedMotion()) {

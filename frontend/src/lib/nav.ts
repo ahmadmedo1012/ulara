@@ -20,7 +20,7 @@ import { ROLE_LABELS } from './roleLabels';
 
 export { ROLE_LABELS };
 
-export interface NavItem {
+interface NavItem {
   to: string;
   icon: LucideIcon;
   label: string;

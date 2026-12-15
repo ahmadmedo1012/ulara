@@ -16,7 +16,7 @@
  */
 
 /** One renderable block of an assistant reply. */
-export type ReplyBlock =
+type ReplyBlock =
   | { kind: 'text'; lines: string[] }
   | { kind: 'list'; items: string[] };
 

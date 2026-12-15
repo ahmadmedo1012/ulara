@@ -73,14 +73,14 @@ import { INTRO_SEEN_KEY, INTRO_SKIP_KEY } from './motion/introGate';
 /* ── Public types ─────────────────────────────────────────────────── */
 
 /** The app's boot maturity — one-way: boot → hydrating → ready. */
-export type LoaderPhase = 'boot' | 'hydrating' | 'ready';
+type LoaderPhase = 'boot' | 'hydrating' | 'ready';
 
 /**
  * The full-screen layers the orchestrator arbitrates. At most ONE is
  * active at any instant (the seat); `FullscreenSeat` adds null.
  */
 type FullscreenLayer = 'splash' | 'sheet-loader' | 'slow-server';
-export type FullscreenSeat = FullscreenLayer | null;
+type FullscreenSeat = FullscreenLayer | null;
 
 /** Immutable snapshot for useSyncExternalStore consumers. */
 export interface LoaderSnapshot {

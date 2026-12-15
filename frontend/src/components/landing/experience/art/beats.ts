@@ -17,7 +17,7 @@
  */
 import type { CharacterKind } from '../engine/geometry';
 
-export type BeatArchetype = 'opening' | 'threshold' | 'desk' | 'field' | 'thread' | 'map' | 'plate' | 'board' | 'door';
+type BeatArchetype = 'opening' | 'threshold' | 'desk' | 'field' | 'thread' | 'map' | 'plate' | 'board' | 'door';
 export type BeatTone = 'paper' | 'ink' | 'crimson' | 'gold' | 'split';
 export type BeatFigure = CharacterKind | 'none';
 /**
@@ -28,7 +28,7 @@ export type BeatFigure = CharacterKind | 'none';
 export type BeatPose = 'upright' | 'bowed' | 'weary' | 'lean' | 'reach' | 'raise' | 'mark' | 'open' | 'study' | 'stride' | 'summit' | 'arrive' | 'gather';
 const POSES: readonly BeatPose[] = ['upright', 'bowed', 'weary', 'lean', 'reach', 'raise', 'mark', 'open', 'study', 'stride', 'summit', 'arrive', 'gather'];
 /** the act-IV spread this beat prints (the collection page's structure) */
-export type BeatLayout = 'wide' | 'tall' | 'strip';
+type BeatLayout = 'wide' | 'tall' | 'strip';
 
 export interface BeatArt {
   readonly index: number;

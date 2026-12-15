@@ -45,7 +45,7 @@ export type TrainingCategory =
   | 'ONBOARDING' | 'ACADEMIC' | 'FLIPPED' | 'STUDY_SKILLS' | 'RESEARCH'
   | 'CAREER' | 'COMMUNICATION' | 'ENGLISH' | 'PROGRAMMING' | 'PRODUCTIVITY' | 'VISION';
 
-export type TrainingLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+type TrainingLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 export type BadgeRarity = 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
 export type Tier = 'BRONZE' | 'SILVER' | 'GOLD' | 'PLATINUM';
 

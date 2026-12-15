@@ -48,7 +48,7 @@ import { useBottomStackLayer } from '../../hooks/useBottomStackLayer';
 
 // r147: canonical home is lib/toast.ts (broke the repo's only cycle);
 // re-exported so existing `from './Toast'` type imports keep working.
-export type { ToastVariant };
+
 
 interface ToastProps {
   open: boolean;

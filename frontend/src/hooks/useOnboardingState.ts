@@ -28,7 +28,7 @@ import { api, unwrap } from '../lib/api';
 import { useMe } from './useAuth';
 import { useOnboardingStore, type OnboardingFrame } from '../stores/onboarding.store';
 
-export type { OnboardingFrame };
+
 
 interface OnboardingState {
   /** True when the server says this user has never completed onboarding. */

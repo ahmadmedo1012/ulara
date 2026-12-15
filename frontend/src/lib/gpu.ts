@@ -21,7 +21,7 @@
 
 const SOFTWARE_GL = /swiftshader|llvmpipe|softpipe|software|basic render|bluestacks/i;
 
-export type GlQuality = 'hardware' | 'software' | 'unknown';
+type GlQuality = 'hardware' | 'software' | 'unknown';
 
 let cached: GlQuality | null = null;
 
@@ -46,7 +46,7 @@ function probe(): GlQuality {
 /** 'hardware' = a real GPU answers; 'software' = CPU rasterizer — skip
  *  animated GL canvases; 'unknown' = renderer string hidden — treat as
  *  software at the call sites that promise continuous animation. */
-export function glQuality(): GlQuality {
+function glQuality(): GlQuality {
   if (cached === null) cached = probe();
   return cached;
 }

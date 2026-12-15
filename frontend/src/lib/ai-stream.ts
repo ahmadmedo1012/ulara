@@ -64,7 +64,7 @@ export interface AiStreamDone {
 /** The `error` frame — a typed failure AFTER the SSE headers shipped
  * (provider outage mid-stream, plumbing failure). `retryable` mirrors
  * the backend's failure classification. */
-export interface AiStreamErrorPayload {
+interface AiStreamErrorPayload {
   code: string;
   message: string;
   retryable: boolean;

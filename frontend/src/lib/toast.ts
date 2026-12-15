@@ -24,7 +24,7 @@ import { playSound } from './sound';
 // the toast contract; the component re-exports for compatibility.
 export type ToastVariant = 'info' | 'success' | 'warning' | 'error';
 
-export interface ToastAction {
+interface ToastAction {
   /** Action-named Arabic label for the inline action button. */
   label: string;
   onClick: () => void;

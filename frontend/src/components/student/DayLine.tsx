@@ -46,7 +46,7 @@ export interface DaySlot {
   to?: string;
 }
 
-export interface DayBlock {
+interface DayBlock {
   slot: DaySlot;
   startMin: number;
   endMin: number;
@@ -57,9 +57,9 @@ export interface DayBlock {
   index: number;
 }
 
-export type DayBlockState = 'done' | 'current' | 'upcoming';
+type DayBlockState = 'done' | 'current' | 'upcoming';
 
-export interface DayLineModel {
+interface DayLineModel {
   windowStart: number;
   windowEnd: number;
   blocks: DayBlock[];
@@ -85,7 +85,7 @@ export interface DayLineModel {
 const DAY_MIN = 24 * 60;
 const LANES = 2;
 
-export function toMinutes(value: string): number | null {
+function toMinutes(value: string): number | null {
   const m = /^(\d{1,2}):(\d{2})/.exec(value.trim());
   if (!m) return null;
   const h = Number(m[1]);
@@ -95,11 +95,11 @@ export function toMinutes(value: string): number | null {
   return Math.min(DAY_MIN, h * 60 + min);
 }
 
-export function clockMinutes(date: Date): number {
+function clockMinutes(date: Date): number {
   return date.getHours() * 60 + date.getMinutes();
 }
 
-export function hhmm(minutes: number): string {
+function hhmm(minutes: number): string {
   const m = Math.max(0, Math.min(DAY_MIN, Math.round(minutes)));
   const h = Math.floor(m / 60);
   return `${h}:${String(m % 60).padStart(2, '0')}`;
@@ -214,7 +214,7 @@ export function blockStateAt(block: DayBlock, atMin: number): DayBlockState {
   return 'upcoming';
 }
 
-export interface DayFocus {
+interface DayFocus {
   block: DayBlock;
   state: DayBlockState;
 }

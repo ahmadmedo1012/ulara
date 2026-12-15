@@ -204,7 +204,7 @@ function propPaths(kind: string, s: CharacterState, rand: () => number): string[
   return paths;
 }
 
-export interface FaceArt {
+interface FaceArt {
   readonly brows: string;
   readonly eyes: string;
   readonly mouth: string;

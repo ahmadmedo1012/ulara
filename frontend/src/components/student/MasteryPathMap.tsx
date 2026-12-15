@@ -30,7 +30,7 @@ const H = 400;
 const COL_W = W / COLS;
 const ROW_H = H / ROWS;
 
-export function stationPos(s: number): { x: number; y: number; row: number; col: number } {
+function stationPos(s: number): { x: number; y: number; row: number; col: number } {
   const idx = s - 1;
   const row = Math.floor(idx / COLS); // 0..3
   const i = idx % COLS; // 0..4 within the row

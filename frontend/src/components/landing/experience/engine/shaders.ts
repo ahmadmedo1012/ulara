@@ -19,7 +19,7 @@
  *   · the hatch mask is a texture, not a sine, so the strokes read as ink.
  */
 
-export type ShaderGroup =
+type ShaderGroup =
   | 'staticCharacterBase'
   | 'floatingFrame'
   | 'border'

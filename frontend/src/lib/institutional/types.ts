@@ -16,7 +16,7 @@
 /* ── shared shapes ──────────────────────────────────────────────── */
 
 /** The paginated-list envelope meta (contract header). */
-export interface PagedMeta {
+interface PagedMeta {
   page: number;
   limit: number;
   total: number;
@@ -93,7 +93,7 @@ export interface PositionTemplateRow {
   institutionId?: ID | null;
 }
 
-export interface CriteriaItemRow {
+interface CriteriaItemRow {
   id: ID;
   code: string;
   titleAr: string;
@@ -246,7 +246,7 @@ export interface PersonDetail {
 
 /* ── §5 appointments ────────────────────────────────────────────── */
 
-export type PositionCategory =
+type PositionCategory =
   | 'UNIVERSITY_LEADERSHIP' | 'FACULTY_LEADERSHIP' | 'DEPARTMENT_LEADERSHIP'
   | 'INSTITUTE_LEADERSHIP' | 'CENTER_LEADERSHIP' | 'ADMINISTRATIVE_LEADERSHIP'
   | 'TRAINING_LEADERSHIP' | 'BOARD_OFFICE' | 'OTHER';
@@ -363,7 +363,7 @@ export interface CouncilMeeting {
 
 export type AgendaItemStatus = 'OPEN' | 'DISCUSSED' | 'DEFERRED' | 'CLOSED';
 
-export interface AgendaItem {
+interface AgendaItem {
   id: ID;
   meetingId: ID;
   orderNo: number;
@@ -374,7 +374,7 @@ export interface AgendaItem {
 
 export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'EXCUSED' | 'LATE';
 
-export interface AttendanceRecord {
+interface AttendanceRecord {
   id: ID;
   meetingId: ID;
   personId: ID;
@@ -388,7 +388,7 @@ export interface AttendanceRecord {
 export type ResolutionKind = 'RESOLUTION' | 'RECOMMENDATION' | 'FOLLOW_UP_ACTION';
 export type ResolutionStatus = 'DRAFT' | 'APPROVED' | 'REJECTED' | 'IMPLEMENTED' | 'ARCHIVED';
 
-export interface CouncilResolution {
+interface CouncilResolution {
   id: ID;
   meetingId: ID;
   agendaItemId?: ID | null;
@@ -405,7 +405,7 @@ export interface CouncilResolution {
 
 export type MinutesStatus = 'DRAFT' | 'APPROVED' | 'SIGNED';
 
-export interface MeetingMinutes {
+interface MeetingMinutes {
   id: ID;
   meetingId: ID;
   versionNo: number;
@@ -613,7 +613,7 @@ export interface AwardedCredential {
 /* ── §9 compliance ──────────────────────────────────────────────── */
 
 export type AccreditationType = 'INSTITUTIONAL' | 'PROGRAM';
-export type AccreditationScopeType = 'INSTITUTION' | 'ORGANIZATIONAL_UNIT' | 'PROGRAM';
+type AccreditationScopeType = 'INSTITUTION' | 'ORGANIZATIONAL_UNIT' | 'PROGRAM';
 export type AccreditationStatus =
   'PENDING' | 'IN_REVIEW' | 'GRANTED' | 'CONDITIONAL' | 'RENEWED'
   | 'SUSPENDED' | 'REVOKED' | 'EXPIRED' | 'WITHDRAWN';
@@ -711,7 +711,7 @@ export interface CorrectiveAction {
   verificationRef?: string | null;
 }
 
-export type SelfAssessmentStatus = 'DRAFT' | 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'ARCHIVED';
+type SelfAssessmentStatus = 'DRAFT' | 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'ARCHIVED';
 
 export interface InternalSelfAssessment {
   id: ID;
@@ -881,7 +881,7 @@ export interface ResearchProject {
   orgUnit?: { id: ID; nameAr: string } | null;
 }
 
-export interface ResearchProjectMember {
+interface ResearchProjectMember {
   id: ID;
   projectId: ID;
   personId: ID;

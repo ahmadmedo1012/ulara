@@ -108,7 +108,7 @@ export function useStudentDashboard() {
  * and no startable lecture) — consumers render NOTHING, not an empty
  * state; the dashboard keeps its metrics-first layout. Non-students
  * also get null. */
-export interface ResumeState {
+interface ResumeState {
   mode: 'continue' | 'start';
   progressPct: number;
   watchedSec: number;
@@ -233,7 +233,7 @@ export function useMyEnrollments() {
 }
 
 // ── Educational Matrix ─────────────────────────────────────────
-export interface MatrixCourse {
+interface MatrixCourse {
   courseId: string;
   courseCode: string;
   courseName: string;
@@ -249,7 +249,7 @@ export function useMatrix() {
   });
 }
 
-export interface Gap {
+interface Gap {
   conceptId: string;
   conceptName: string;
   courseId: string;
@@ -317,13 +317,13 @@ export interface CatalogCourseRow {
   department?: { id: string; name: string } | null;
   institution?: { id: string; name: string; nameEn?: string | null; slug: string } | null;
 }
-export interface CoursesCatalogMeta {
+interface CoursesCatalogMeta {
   page: number;
   limit: number;
   total: number;
   totalPages: number;
 }
-export interface CoursesCatalogPage {
+interface CoursesCatalogPage {
   data: CatalogCourseRow[];
   meta: CoursesCatalogMeta;
 }
@@ -369,7 +369,7 @@ export function useCoursesCatalog(
 }
 
 // ── My profile (real student/teacher data) ────────────────────
-export interface MyProfile {
+interface MyProfile {
   id: string;
   email: string;
   firstName: string;

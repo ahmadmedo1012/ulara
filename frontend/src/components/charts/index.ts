@@ -15,4 +15,4 @@ export { ULChart } from './ULChart';
 export { ULLineChart } from './ULLineChart';
 export { ULDonut } from './ULDonut';
 export { ChartState } from './ChartState';
-export { DrawnRing } from './DrawnRing';
+

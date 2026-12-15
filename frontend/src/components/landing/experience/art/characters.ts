@@ -24,7 +24,7 @@ import { CHARACTERS } from '../engine/characters';
 import type { CharacterKind } from '../engine/geometry';
 
 export const LINE_WEIGHTS = [1, 2, 3] as const;
-export type LineWeight = (typeof LINE_WEIGHTS)[number];
+type LineWeight = (typeof LINE_WEIGHTS)[number];
 
 export interface FaceParams {
   readonly browAngleDeg: number;
@@ -35,7 +35,7 @@ export interface FaceParams {
   readonly headTiltDeg: number;
 }
 
-export interface PropParams {
+interface PropParams {
   /** escaping-paper particles around the satchel (student) */
   readonly paperCount: number;
   /** ledger weight: 1 heavy … 0 light (professor) */

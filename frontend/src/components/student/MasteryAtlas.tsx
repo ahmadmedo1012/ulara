@@ -19,7 +19,7 @@
 import { formatInt } from '../../utils/numbers';
 import '../../styles/student/mastery-atlas.css';
 
-export interface AtlasCourse {
+interface AtlasCourse {
   courseId: string;
   courseName: string;
   concepts: ReadonlyArray<{ level: number; attempts: number }>;

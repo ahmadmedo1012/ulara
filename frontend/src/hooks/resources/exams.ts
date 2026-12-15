@@ -39,7 +39,7 @@ export function useQuestionBank(filter?: { categoryId?: string; difficulty?: Dif
   });
 }
 
-export interface QuestionCategoryRow {
+interface QuestionCategoryRow {
   id: string;
   slug: string;
   title: string;
@@ -226,7 +226,7 @@ export function useModerateQuestion() {
   });
 }
 
-export interface ModerationQueueItem {
+interface ModerationQueueItem {
   id: string;
   title: string;
   kind: ExamKindFE;
@@ -306,7 +306,7 @@ export function useExamAttempts(templateId: string | undefined) {
  *  manualGradeSchema: every pending answer exactly once (isCorrect +
  *  optional feedback ≤ 2000), finalize SUBMITTED → GRADED with the
  *  machine score + the teacher's verdicts. */
-export interface ManualExamGradeInput {
+interface ManualExamGradeInput {
   attemptId: string;
   answers: Array<{ answerId: string; isCorrect: boolean; feedback?: string }>;
 }
@@ -370,7 +370,7 @@ export interface StartedAttempt {
    title. `value` is the raw saved input — the choice index for MCQ /
    TRUE_FALSE, the answer text otherwise (null when nothing was
    saved); the object form is accepted defensively. */
-export interface SavedAnswerValue {
+interface SavedAnswerValue {
   choiceIndex?: number | null;
   answerText?: string | null;
 }
@@ -398,7 +398,7 @@ export type StartExamResponse =
  *  what the backend sends: a start-OK shape (fresh, or resume with the
  *  saved answers) or the terminal no-questions shape. No `type` field
  *  exists on the wire; the union is discriminated structurally. */
-export type StartExamWire =
+type StartExamWire =
   | (StartedAttempt & { resumed?: boolean; attempt?: ResumedAttempt })
   | { attemptId: string; status: string; alreadyAttempted: true };
 
@@ -493,7 +493,7 @@ export interface AttemptReviewQuestion {
   feedback: string | null;
   correctAnswer: string | number | null;
 }
-export interface AttemptReview {
+interface AttemptReview {
   attemptId: string;
   templateTitle: string;
   score: number | null;
