@@ -13,7 +13,6 @@ import Flag from "lucide-react-native/icons/flag";
 import Hourglass from "lucide-react-native/icons/hourglass";
 import LayoutGrid from "lucide-react-native/icons/layout-grid";
 import { examsApi, type ReviewPayload, type StartExamPayload, type SubmitExamResult } from "@/api/exams";
-import { ApiError } from "@/api/client";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { sp, radius, touchFloor, type } from "@/design/tokens";
@@ -31,7 +30,7 @@ import { toast } from "@/components/ui/toast";
 import { PressableScale } from "@/motion";
 import { humanizeError } from "@/lib/errors";
 import { useNetworkStatus } from "@/lib/resilience/network";
-import { enqueueAnswer, flushAnswers, peekAnswers, sendAnswerViaExamsApi } from "@/lib/resilience/queue";
+import { enqueueAnswer, flushAnswers, isPermanentAnswerError, peekAnswers, sendAnswerViaExamsApi } from "@/lib/resilience/queue";
 import { dateTime, latn } from "@/lib/format";
 import {
   AR_CHOICE_LETTERS,
@@ -434,7 +433,7 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
         before.filter((q) => q.attemptId === attemptId).map((q) => q.questionId),
       );
       const report = await flushAnswers(sendAnswerViaExamsApi, {
-        shouldDrop: (e) => e instanceof ApiError && e.status === 404,
+        shouldDrop: isPermanentAnswerError,
       });
       const after = await peekAnswers();
       const stillQueued = new Set(after.filter((q) => q.attemptId === attemptId).map((q) => q.questionId));

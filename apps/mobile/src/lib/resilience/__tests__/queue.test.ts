@@ -5,11 +5,13 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ApiError } from "@/api/client";
 import {
   ANSWER_QUEUE_STORAGE_KEY,
   clearAnswerQueue,
   enqueueAnswer,
   flushAnswers,
+  isPermanentAnswerError,
   peekAnswers,
   pendingAnswerCount,
   removeAnswer,
@@ -161,6 +163,108 @@ describe("the shipped sender", () => {
     expect(String(url)).toContain("/exams/attempts/a1/answer");
     expect(init?.method).toBe("POST");
     expect(JSON.parse(init?.body ?? "{}")).toEqual({ questionId: "q1", choiceIndex: 3 });
+  });
+});
+
+describe("shipped drop predicate (isPermanentAnswerError) — gap 1", () => {
+  it("403 FORBIDDEN drops permanently: 2 seeded items dropped, second flush sends nothing", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 2), now: 20 });
+    let calls = 0;
+    const forbiddenSender = async () => {
+      calls += 1;
+      // Backend answers 403 FORBIDDEN for a closed/graded/expired
+      // attempt (and for a wrong-role/demoted user via requireRole):
+      // re-sending can never succeed, so the item must drop.
+      throw new ApiError("FORBIDDEN", "انتهت هذه المحاولة", 403);
+    };
+    const report = await flushAnswers(forbiddenSender, { shouldDrop: isPermanentAnswerError });
+    expect(report).toMatchObject({ sent: 0, failed: 0, dropped: 2, remaining: 0 });
+    expect(await peekAnswers()).toEqual([]);
+
+    const report2 = await flushAnswers(forbiddenSender, { shouldDrop: isPermanentAnswerError });
+    expect(calls).toBe(2); // second flush performs zero sends
+    expect(report2).toMatchObject({ sent: 0, failed: 0, dropped: 0, remaining: 0 });
+  });
+
+  it("404 NOT_FOUND still drops (attempt gone server-side)", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 2), now: 20 });
+    const report = await flushAnswers(
+      async () => {
+        throw new ApiError("NOT_FOUND", "المحاولة غير موجودة", 404);
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(report).toMatchObject({ sent: 0, failed: 0, dropped: 2, remaining: 0 });
+    expect(await peekAnswers()).toEqual([]);
+  });
+
+  it("SESSION_UNVERIFIED (transient 401) never drops — items re-queue with attempts recorded", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 2), now: 20 });
+    const report = await flushAnswers(
+      async () => {
+        // Exactly what the client throws for a transient refresh
+        // failure (src/api/client.ts): session kept, retry later.
+        throw new ApiError("SESSION_UNVERIFIED", "تعذّر تجديد الجلسة مؤقتاً", 0);
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(report).toMatchObject({ sent: 0, failed: 2, dropped: 0, remaining: 2 });
+    const items = await peekAnswers();
+    expect(items).toHaveLength(2);
+    expect(items.every((q) => q.attempts === 1)).toBe(true);
+  });
+
+  it("400 does NOT drop — pinned policy: re-queues so re-answering (newest-wins) can fix a bad choiceIndex", async () => {
+    await enqueueAnswer({ ...mcq("q1", 99), now: 10 });
+    const badRequest = await flushAnswers(
+      async () => {
+        // choiceIndex outside the question's choices → backend 400.
+        throw new ApiError("BAD_REQUEST", "رقم الخيار المرسل غير صالح لهذا السؤال", 400);
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(badRequest).toMatchObject({ sent: 0, failed: 1, dropped: 0, remaining: 1 });
+
+    // The fix path the policy exists for: re-answering replaces the
+    // queued item (newest-wins), and the next flush sends the
+    // corrected choice instead of having dropped the answer.
+    await enqueueAnswer({ ...mcq("q1", 1), now: 20 });
+    const sentItems: QueuedAnswer[] = [];
+    const fixed = await flushAnswers(
+      async (item) => {
+        sentItems.push(item);
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(fixed).toMatchObject({ sent: 1, failed: 0, dropped: 0, remaining: 0 });
+    expect(sentItems).toHaveLength(1);
+    expect(sentItems[0]).toMatchObject({ questionId: "q1", choiceIndex: 1 });
+  });
+
+  it("predicate table: only 403/404 ApiErrors drop; 401 / offline / 5xx / 429 / abort / 400 never do", () => {
+    expect(isPermanentAnswerError(new ApiError("FORBIDDEN", "انتهت هذه المحاولة", 403))).toBe(true);
+    expect(isPermanentAnswerError(new ApiError("NOT_FOUND", "المحاولة غير موجودة", 404))).toBe(true);
+    const neverDrop: unknown[] = [
+      new ApiError("SESSION_UNVERIFIED", "تعذّر تجديد الجلسة مؤقتاً", 0),
+      new ApiError("UNAUTHENTICATED", "انتهت صلاحية الجلسة", 401),
+      new ApiError("TOKEN_EXPIRED", "انتهت الجلسة", 401),
+      new ApiError("NETWORK", "تعذّر الاتصال", 0),
+      new ApiError("TIMEOUT", "انتهت مهلة الطلب", 0),
+      new ApiError("TOO_MANY_REQUESTS", "طلبات كثيرة", 429),
+      new ApiError("INTERNAL", "حدث خطأ غير متوقع", 500),
+      new ApiError("BAD_REQUEST", "طلب غير صالح", 400),
+      new ApiError("VALIDATION_ERROR", "بيانات غير صالحة", 400),
+      new Error("offline"),
+      "FORBIDDEN",
+      null,
+      undefined,
+    ];
+    for (const err of neverDrop) {
+      expect(isPermanentAnswerError(err)).toBe(false);
+    }
   });
 });
 

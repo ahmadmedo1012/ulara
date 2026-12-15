@@ -18,11 +18,19 @@
  *   · ORDER: FIFO by `enqueuedAt`.
  *   · FAILURES: a failed send stays queued with `attempts`/`lastError`
  *     recorded (surfaced honestly by the exam screen), except when the
- *     caller's `shouldDrop` marks the error permanent (e.g. the attempt
- *     was closed server-side) — dropped items are reported, never lost
- *     silently.
+ *     caller's `shouldDrop` marks the error permanent — dropped items
+ *     are reported, never lost silently. The shipped predicate
+ *     (`isPermanentAnswerError` below) drops ONLY ApiError 403
+ *     FORBIDDEN (attempt closed/graded/expired, wrong owner, or
+ *     wrong/demoted role server-side) and 404 NOT_FOUND (attempt
+ *     gone): re-sending those can never succeed. Transient failures
+ *     (401 / SESSION_UNVERIFIED, offline, 5xx, 429, abort) NEVER drop.
+ *     A 400 deliberately re-queues: a bad `choiceIndex` is fixable by
+ *     re-answering (newest-wins replaces the queued item), so the item
+ *     must survive until the student corrects it.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ApiError } from "@/api/client";
 import { examsApi } from "@/api/exams";
 
 /** Storage key for the offline exam-answer queue — the ONLY spelling
@@ -226,11 +234,33 @@ export async function flushAnswers(sender: AnswerSender, options: FlushOptions =
 /* ── the shipped sender (integration point) ──────────────────────────── */
 
 /**
+ * The shipped permanent-drop predicate for `flushAnswers` — the ONE
+ * implementation the exam screen passes as `shouldDrop`, pinned by
+ * the queue tests. Drops ONLY:
+ *   · 404 NOT_FOUND — the attempt no longer exists server-side.
+ *   · 403 FORBIDDEN — the attempt is closed/graded/expired, belongs
+ *     to another student, or the signed-in user no longer holds the
+ *     STUDENT role (backend `requireRole` / membership binding).
+ *     Re-sending the same answer can never succeed, so the item is
+ *     dropped (and counted in `FlushReport.dropped`) instead of
+ *     re-sending forever on every reconnect.
+ * NEVER drops transient failures: 401s (incl. SESSION_UNVERIFIED,
+ * status 0), offline/NETWORK, timeouts/aborts, 429, and 5xx all
+ * re-queue for the next flush. A 400 also re-queues — PINNED POLICY:
+ * a bad `choiceIndex` is fixable by re-answering, and re-answering
+ * replaces the queued item (newest-wins), so dropping it would lose
+ * an answer the student can still correct.
+ */
+export function isPermanentAnswerError(error: unknown): boolean {
+  return error instanceof ApiError && (error.status === 404 || error.status === 403);
+}
+
+/**
  * THE integration with src/api/exams.ts: maps a queued answer onto
  * `examsApi.answer`. Injected into `flushAnswers` by the exam screen:
  *
  *   await flushAnswers(sendAnswerViaExamsApi, {
- *     shouldDrop: (err) => err instanceof ApiError && err.status === 404,
+ *     shouldDrop: isPermanentAnswerError,
  *   });
  */
 export const sendAnswerViaExamsApi: AnswerSender = async (item) => {
