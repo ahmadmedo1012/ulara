@@ -58,6 +58,11 @@ for (const d of DASHBOARDS) {
     test('ring visible and never obscured under the sticky bar', async ({ page }) => {
       await page.goto(d.path);
       await page.waitForLoadState('networkidle');
+      // r431: networkidle resolves while the boot Splash still holds its
+      // beat under the mock transport — the walk then samples zero
+      // focusables (proven flake on 98f7275a attempt 1, screenshot-verified).
+      // Gate on the topbar the walk actually reads.
+      await page.locator(d.topbar).first().waitFor({ state: 'visible' });
       const steps = await walkFocus(page, d.topbar);
       const stepped = steps.filter((s) => s.outlined > 0 || s.obscured);
       expect(steps.length).toBeGreaterThan(0);
@@ -75,6 +80,7 @@ test.describe('r393 forced-colors sweep', () => {
     await page.emulateMedia({ forcedColors: 'active' });
     await page.goto('/student/dashboard');
     await page.waitForLoadState('networkidle');
+    await page.locator('button').first().waitFor({ state: 'visible' });
     const report = await page.evaluate(() => {
       const missing: string[] = [];
       const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).filter(
