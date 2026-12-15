@@ -16,7 +16,7 @@ import {
   useOwnerFeatureFlags, useToggleFeatureFlag, useOwnerSettings, useUpdateSetting, useOwnerSystem,
 } from '../../hooks/useOwner';
 import type { FeatureFlag } from '../../hooks/useOwner';
-import { SEVERITY_LABELS, SEVERITY_COLORS, CATEGORY_LABELS } from '../../lib/ownerLabels';
+import { SEVERITY_LABELS, SEVERITY_COLORS, CATEGORY_LABELS, operationalAlertTitleLabel, operationalAlertMessageLabel } from '../../lib/ownerLabels';
 import { formatDateTimeAr, formatRelativeArShort } from '../../lib/format';
 import { toast } from '../../lib/toast';
 import { formatNum } from '../../utils/numbers';
@@ -486,12 +486,15 @@ export function OwnerSystemPage() {
                   onClick={() => setExpandedAlert(expandedAlert === alert.id ? null : alert.id)}
                 >
                   <span className="timestamp ulara-break">{formatDateTimeAr(alert.createdAt)}</span>
-                  <span className="message ulara-lc-3 ulara-break">
+                  {/* r431 slice 18: backend title=code — render the Arabic
+                      label; the raw code rides data-support-code on this
+                      seat (the metadata JSON below stays untouched). */}
+                  <span className="message ulara-lc-3 ulara-break" data-support-code={alert.title || undefined}>
                     <Badge color={SEVERITY_COLORS[alert.severity] ?? 'amber'}>
                       {SEVERITY_LABELS[alert.severity] ?? <bdi className="ulara-break">{alert.severity}</bdi>}
                     </Badge>
                     {' · '}
-                    {alert.title}
+                    {operationalAlertTitleLabel(alert.title)}
                   </span>
                   <Icon icon={ChevronDown} size={16} className="owner-detail-chevron" aria-hidden />
                 </button>
@@ -500,7 +503,7 @@ export function OwnerSystemPage() {
                     <div className="owner-stack-field ulara-break">
                       <strong>الفئة:</strong> {CATEGORY_LABELS[alert.category] ?? <bdi className="ulara-break">{alert.category}</bdi>}
                     </div>
-                    <div>{alert.message}</div>
+                    <div>{operationalAlertMessageLabel(alert.title, alert.message)}</div>
                     {alert.metadata !== null && (
                       <pre>
                         {JSON.stringify(alert.metadata, null, 2)}

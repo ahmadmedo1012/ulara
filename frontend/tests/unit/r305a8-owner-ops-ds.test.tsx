@@ -115,16 +115,20 @@ const AI_METRICS_EMPTY = {
   byFeature: [], trend: [],
 };
 
+/* r431 slice 18: fixtures now carry the REAL backend payload shape —
+ * title IS the machine code (operational-alerts.ts:70 title=code;
+ * errorHandler.ts:93/:125) with the writers' fixed English messages.
+ * The Arabic sentences these rows used to carry never exist in prod. */
 const ALERTS_TWO_ROWS = [
   {
     id: 'a1', severity: 'critical', category: 'db',
-    title: 'فشل الاتصال بقاعدة البيانات', message: 'connection timeout',
+    title: 'DB_TIMEOUT', message: 'Database operation timed out — pool saturated or database slow',
     metadata: null, resolvedAt: null, resolvedBy: null,
     createdAt: '2026-09-26T08:00:00.000Z',
   },
   {
     id: 'a2', severity: 'warning', category: 'http',
-    title: 'بطء في الاستجابة', message: 'p95 above threshold',
+    title: 'HTTP_500', message: 'Unhandled server error — check backend logs for the stack trace',
     metadata: null, resolvedAt: null, resolvedBy: null,
     createdAt: '2026-09-26T09:00:00.000Z',
   },
@@ -260,7 +264,7 @@ describe('r305-A8 — the .r305ao marker rides the owner-ops page roots', () => 
 
   it('OwnerAlertsPage: settled and error states keep the root marker', async () => {
     const { container } = renderPage(<OwnerAlertsPage />);
-    await screen.findByText('فشل الاتصال بقاعدة البيانات'); // severity card settled
+    await screen.findByText('مهلة قاعدة البيانات'); // severity card settled (r431 slice 18 Arabic title)
     expect(rootHasMarker(container)).toBe(true);
 
     cleanup();
@@ -420,5 +424,116 @@ describe('r431 slice 6 — OwnerAiPage failure kind + token formatting', () => {
     const { container } = renderPage(<OwnerAiPage />);
     expect(await screen.findByText('1M')).toBeInTheDocument();
     expect(container.textContent).not.toContain('1.0M');
+  });
+});
+
+/* ════════════════════════════════════════════════════════════════
+   5. r431 slice 18 (inventory-2 #4, frontend half) — operational
+   alert titles/messages speak Arabic. Payload verdict: rows carry
+   NO separate code/status field — raiseOperationalAlert writes
+   title=code (operational-alerts.ts:70); GET /owner/system selects
+   title+message, GET /owner/alerts returns the full row. The title
+   IS the code field, so lib/ownerLabels maps it (and keys the fixed
+   English DB_TIMEOUT/HTTP_500 messages off it). APP_* messages are
+   Arabic free-text at HEAD and pass through verbatim. Raw codes
+   ride data-support-code on the title seat, never visible copy.
+   The system page's metadata JSON seat stays untouched (lead call).
+   ════════════════════════════════════════════════════════════════ */
+
+describe('r431 slice 18 — OwnerAlertsPage alert codes speak Arabic', () => {
+  it('known codes render Arabic titles + Arabic messages — raw codes and English only off visible copy (attribute carries them)', async () => {
+    const { container } = renderPage(<OwnerAlertsPage />);
+    expect(await screen.findByText('مهلة قاعدة البيانات')).toBeInTheDocument();
+    expect(screen.getByText('خطأ غير معالَج في الخادم')).toBeInTheDocument();
+    // The fixed English writer messages become Arabic equivalents.
+    expect(screen.getByText('انتهت مهلة عملية قاعدة البيانات — قاعدة البيانات بطيئة أو تجمّع الاتصالات مُشبَع')).toBeInTheDocument();
+    expect(screen.getByText('خطأ غير متوقّع في الخادم — تفاصيله في سجلّات الخادم')).toBeInTheDocument();
+    // Raw machine codes never appear as visible copy…
+    expect(container.textContent).not.toContain('DB_TIMEOUT');
+    expect(container.textContent).not.toContain('HTTP_500');
+    expect(container.textContent).not.toContain('Database operation timed out');
+    expect(container.textContent).not.toContain('Unhandled server error');
+    // …they ride data-support-code on the title seats instead.
+    expect(document.querySelector('[data-support-code="DB_TIMEOUT"]')?.textContent).toBe('مهلة قاعدة البيانات');
+    expect(document.querySelector('[data-support-code="HTTP_500"]')?.textContent).toBe('خطأ غير معالَج في الخادم');
+    // The DB_TIMEOUT badge speaks Arabic too (category 'db', slice 18).
+    expect(screen.queryByText('db')).toBeNull();
+  });
+
+  it('an unknown/future code renders the generic Arabic title — raw code only in the attribute, writer message preserved', async () => {
+    BODIES['/owner/alerts'] = {
+      data: [{
+        id: 'a-future', severity: 'warning', category: 'sync',
+        title: 'SOME_FUTURE_CODE', message: 'تفاصيل تشخيصية من الكاتب.',
+        metadata: null, resolvedAt: null, resolvedBy: null,
+        createdAt: '2026-09-26T10:00:00.000Z',
+      }],
+      meta: { total: 1, critical: 0, warning: 1 },
+    };
+    const { container } = renderPage(<OwnerAlertsPage />);
+    expect(await screen.findByText('تنبيه تشغيلي')).toBeInTheDocument();
+    expect(screen.getByText('تفاصيل تشخيصية من الكاتب.')).toBeInTheDocument();
+    expect(container.textContent).not.toContain('SOME_FUTURE_CODE');
+    expect(document.querySelector('[data-support-code="SOME_FUTURE_CODE"]')?.textContent).toBe('تنبيه تشغيلي');
+  });
+
+  it('APP_INTERNAL maps its title and keeps the Arabic free-text message verbatim (payload-shape verdict)', async () => {
+    BODIES['/owner/alerts'] = {
+      data: [{
+        id: 'a-app', severity: 'error', category: 'app',
+        title: 'APP_INTERNAL', message: 'تعذّر حفظ الملف — حاول مرة أخرى',
+        metadata: null, resolvedAt: null, resolvedBy: null,
+        createdAt: '2026-09-26T11:00:00.000Z',
+      }],
+      meta: { total: 1, critical: 1, warning: 0 },
+    };
+    const { container } = renderPage(<OwnerAlertsPage />);
+    expect(await screen.findByText('خطأ داخلي في التطبيق')).toBeInTheDocument();
+    expect(screen.getByText('تعذّر حفظ الملف — حاول مرة أخرى')).toBeInTheDocument();
+    expect(container.textContent).not.toContain('APP_INTERNAL');
+    expect(document.querySelector('[data-support-code="APP_INTERNAL"]')?.textContent).toBe('خطأ داخلي في التطبيق');
+  });
+});
+
+describe('r431 slice 18 — OwnerSystemPage alert feed speaks Arabic (metadata seat untouched)', () => {
+  it('known + unknown codes render Arabic titles; the expanded DB_TIMEOUT message is Arabic; metadata JSON still renders untouched', async () => {
+    BODIES['/owner/system'] = {
+      data: {
+        ...SYSTEM_BASE,
+        alerts: {
+          open: [
+            {
+              id: 's1', severity: 'warning', category: 'db',
+              title: 'DB_TIMEOUT', message: 'Database operation timed out — pool saturated or database slow',
+              metadata: null, createdAt: '2026-09-26T08:00:00.000Z',
+            },
+            {
+              id: 's2', severity: 'error', category: 'sync',
+              title: 'SYNC_FUTURE_DRIFT', message: 'تفاصيل المزامنة من الكاتب.',
+              metadata: { probe: 'x1' }, createdAt: '2026-09-26T09:00:00.000Z',
+            },
+          ],
+          openCount: 2, criticalCount: 1,
+        },
+      },
+    };
+    const { container } = renderPage(<OwnerSystemPage />);
+    expect(await screen.findByText(/مهلة قاعدة البيانات/)).toBeInTheDocument();
+    expect(screen.getByText(/تنبيه تشغيلي/)).toBeInTheDocument();
+    expect(container.textContent).not.toContain('DB_TIMEOUT');
+    expect(container.textContent).not.toContain('SYNC_FUTURE_DRIFT');
+    expect(document.querySelector('[data-support-code="DB_TIMEOUT"]')?.textContent).toContain('مهلة قاعدة البيانات');
+    expect(document.querySelector('[data-support-code="SYNC_FUTURE_DRIFT"]')?.textContent).toContain('تنبيه تشغيلي');
+
+    // Expand the DB_TIMEOUT row: Arabic message, no English leak.
+    fireEvent.click(screen.getByRole('button', { name: /مهلة قاعدة البيانات/ }));
+    expect(await screen.findByText('انتهت مهلة عملية قاعدة البيانات — قاعدة البيانات بطيئة أو تجمّع الاتصالات مُشبَع')).toBeInTheDocument();
+    expect(container.textContent).not.toContain('Database operation timed out');
+
+    // Metadata JSON seat untouched (lead call): still rendered raw
+    // inside the expanded stack for the SYNC row.
+    fireEvent.click(screen.getByRole('button', { name: /تنبيه تشغيلي/ }));
+    expect(await screen.findByText(/"probe": "x1"/)).toBeInTheDocument();
+    expect(screen.getByText('تفاصيل المزامنة من الكاتب.')).toBeInTheDocument();
   });
 });
