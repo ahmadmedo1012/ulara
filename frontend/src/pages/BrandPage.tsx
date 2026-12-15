@@ -171,21 +171,17 @@ export default function BrandPage(): React.JSX.Element {
         <div className="r323b-world-grid">
           <figure className="r323b-plate">
             <div className="r323b-lockups">
-              {/* r430 A2 — explicit dimensions (the files carry only
-                  viewBoxes, so the imgs collapsed to a sliver until
-                  decode — measured on /__brand): the lockup ratio is
-                  its 131.51×64 viewBox, the stacked its 220×272. */}
-              <img src="/brand/lockup.svg" alt="شعار أُلارا الأفقي" width={262} height={128} loading="lazy" />
-              <img src="/brand/lockup-stacked.svg" alt="شعار أُلارا المكدّس" width={220} height={272} loading="lazy" />
+              <img src="/brand/lockup.svg" alt="شعار أُلارا الأفقي" loading="lazy" />
+              <img src="/brand/lockup-stacked.svg" alt="شعار أُلارا المكدّس" loading="lazy" />
             </div>
             <figcaption>الشعارات المرخّصة: أفقي ومكدّس، ملفات SVG أصلية في
               <span className="r323b-mono" dir="ltr"> public/brand/</span>.</figcaption>
           </figure>
           <figure className="r323b-plate">
             <div className="r323b-lockups r323b-lockups-icons">
-              <img src="/brand/icon-192.png" alt="أيقونة التطبيق 192" width={192} height={192} loading="lazy" />
-              <img src="/brand/icon-512.png" alt="أيقونة التطبيق 512" width={512} height={512} loading="lazy" />
-              <img src="/brand/icon-192-maskable.png" alt="أيقونة قابلة للإخفاء 192" width={192} height={192} loading="lazy" />
+              <img src="/brand/icon-192.png" alt="أيقونة التطبيق 192" loading="lazy" />
+              <img src="/brand/icon-512.png" alt="أيقونة التطبيق 512" loading="lazy" />
+              <img src="/brand/icon-192-maskable.png" alt="أيقونة قابلة للإخفاء 192" loading="lazy" />
             </div>
             <figcaption>أيقونات التطبيق والمساحة الآمنة (maskable): مصادر PNG من نفس الشبكة.</figcaption>
           </figure>
@@ -193,7 +189,7 @@ export default function BrandPage(): React.JSX.Element {
         <div className="r323b-world-og">
           {['ulara-og-world', 'ulara-og-product', 'ulara-og-campus', 'ulara-og-auth', 'ulara-og-colleges', 'ulara-og-legal'].map((n) => (
             <figure className="r323b-og-item" key={n}>
-              <img src={`/og/${n}-1200x630.png`} alt={`صورة مشاركة: ${n}`} width={1200} height={630} loading="lazy" />
+              <img src={`/og/${n}-1200x630.png`} alt={`صورة مشاركة: ${n}`} loading="lazy" />
               <figcaption dir="ltr" className="r323b-mono">{n}</figcaption>
             </figure>
           ))}

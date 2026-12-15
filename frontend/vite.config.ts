@@ -1,13 +1,13 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { pdfWorkerBackport } from './pdf-worker-backport.ts';
+import { pdfWorkerBackport } from './pdf-worker-backport';
 import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 /* r378 WP2 (D02): the /app sheet's release facts (APK size, sha256,
    version) baked in at build time from the release assets. */
-import { apkRelease } from './apk-release-plugin.ts';
-import { routePreloadHtml } from './route-preload-html.ts';
+import { apkRelease } from './apk-release-plugin';
+import { routePreloadHtml } from './route-preload-html';
 
 // r360 F1 — the async stylesheet seat. The landing's boot plate is the
 // designed parse-time first frame (an opaque fixed cover with its own
@@ -81,8 +81,8 @@ export default defineConfig(({ command }) => ({
   resolve: {
     alias: [
       ...(command === 'build' ? routerProductionAlias : []),
-      { find: '@', replacement: path.resolve(import.meta.dirname, 'src') },
-      { find: '@shared', replacement: path.resolve(import.meta.dirname, '..', 'shared') },
+      { find: '@', replacement: path.resolve(__dirname, 'src') },
+      { find: '@shared', replacement: path.resolve(__dirname, '..', 'shared') },
     ],
   },
   server: {

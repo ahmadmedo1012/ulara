@@ -50,19 +50,9 @@ export function answerTextForGrader(ans: {
  *  as the older ones are reviewed. */
 export const MODERATION_QUEUE_LIMIT = 500;
 
-export function moderationQueueArgs(institutionId?: string | null) {
+export function moderationQueueArgs() {
   return {
-    where: {
-      status: 'PENDING_REVIEW' as const,
-      ...(institutionId
-        ? {
-            OR: [
-              { offering: { course: { institutionId } } },
-              { faculty: { institutionId } },
-            ],
-          }
-        : {}),
-    },
+    where: { status: 'PENDING_REVIEW' as const },
     include: {
       offering: { select: { course: { select: { name: true } } } },
       author: { select: { firstName: true, lastName: true } },

@@ -1040,7 +1040,7 @@ router.post('/research/:id/scan', createRouteLimiter({ max: 10 }), async (req, r
     } else if (req.user!.role === Role.TEACHER) {
       // Teachers may only scan papers tied to offerings they teach — the
       // same per-row ownership rule the grade and publish steps enforce.
-      await assertOwnsResearchPaper(id, req.user!.id, req.user!.role, req.user!.institutionId);
+      await assertOwnsResearchPaper(id, req.user!.id, req.user!.role);
     } else if (req.user!.role !== Role.ADMIN && req.user!.role !== Role.OWNER) {
       throw AppError.forbidden();
     }
@@ -1089,30 +1089,19 @@ export const gradePaperSchema = z.object({
 
 
 
-async function assertPaperInCallerInstitution(
-  req: { user?: { id: string; role: Role; institutionId: string | null } },
-  paperInstitutionId: string | null | undefined,
-): Promise<void> {
-  if (req.user!.role === Role.OWNER) return;
-  const callerInstitution = await resolveCallerInstitutionScope(req.user!.id, req.user!.institutionId);
-  if (!callerInstitution) throw institutionContextRequiredError();
-  if (paperInstitutionId !== callerInstitution) {
-    throw AppError.notFound('الورقة البحثية غير موجودة');
-  }
-}
-
 router.post('/research/:id/grade', requireCapability('RESEARCH_GRADE_OWN', 'RESEARCH_GRADE_ANY'), validate(gradePaperSchema), async (req, res, next) => {
   try {
     const id = req.params.id!;
-    // Status precondition + tenant check first: the RESEARCH_GRADE_ANY bypass
-    // (ADMIN/QUALITY) must never cross institution boundaries.
+    // Per-row ownership: teacher must own the offering the paper belongs to,
+    // unless they hold RESEARCH_GRADE_ANY.
+    await assertOwnsResearchPaper(id, req.user!.id, req.user!.role);
+    // Status precondition (fast path): the scan step cannot be skipped,
+    // and a published paper is final.
     const paper = await prisma.researchPaper.findUnique({
       where: { id },
-      select: { status: true, institutionId: true },
+      select: { status: true },
     });
     if (!paper) throw AppError.notFound();
-    await assertPaperInCallerInstitution(req, paper.institutionId);
-    await assertOwnsResearchPaper(id, req.user!.id, req.user!.role, req.user!.institutionId);
     if (!isPaperGradeable(paper.status)) {
       throw AppError.conflict(
         paper.status === 'PUBLISHED'
@@ -1231,16 +1220,17 @@ router.get('/research/queue', requireRole(Role.TEACHER, Role.ADMIN, Role.OWNER),
 router.post('/research/:id/publish', requireRole(Role.TEACHER, Role.ADMIN, Role.OWNER), async (req, res, next) => {
   try {
     const id = req.params.id!;
-    // Narrow select + institution fence BEFORE ownership bypass.
-    const paper = await prisma.researchPaper.findUnique({
-      where: { id },
-      select: { status: true, institutionId: true },
-    });
-    if (!paper) throw AppError.notFound();
-    await assertPaperInCallerInstitution(req, paper.institutionId);
     // Per-row ownership check: a teacher may publish only papers tied to
     // offerings they teach. ADMIN/OWNER bypass via assertOwnsResearchPaper.
-    await assertOwnsResearchPaper(id, req.user!.id, req.user!.role, req.user!.institutionId);
+    await assertOwnsResearchPaper(id, req.user!.id, req.user!.role);
+    // Fast-path precondition; the conditional claim below is the
+    // race-safe backstop. Narrow select — status is all this handler
+    // needs; never hydrate extractedText.
+    const paper = await prisma.researchPaper.findUnique({
+      where: { id },
+      select: { status: true },
+    });
+    if (!paper) throw AppError.notFound();
     if (!isPaperPublishable(paper.status)) throw AppError.conflict('يجب تصحيح الورقة قبل نشرها');
     // Conditional claim (audit 15-b P1-3): the publish only lands while
     // the paper is still GRADED — a paper that left GRADED between the
@@ -1487,10 +1477,9 @@ router.get('/research/:id/annotations', async (req, res, next) => {
   try {
     const paper = await prisma.researchPaper.findUnique({
       where: { id: req.params.id! },
-      select: { studentId: true, reviewerId: true, institutionId: true, offering: { select: { teacherId: true } } },
+      select: { studentId: true, reviewerId: true, offering: { select: { teacherId: true } } },
     });
     if (!paper) throw AppError.notFound();
-    await assertPaperInCallerInstitution(req, paper.institutionId);
     const role = req.user!.role;
     const uid = req.user!.id;
     if (
@@ -1520,10 +1509,9 @@ router.post('/research/:id/annotations', requireRole(Role.TEACHER, Role.ADMIN, R
   try {
     const paper = await prisma.researchPaper.findUnique({
       where: { id: req.params.id! },
-      select: { id: true, reviewerId: true, institutionId: true, offering: { select: { teacherId: true } } },
+      select: { id: true, reviewerId: true, offering: { select: { teacherId: true } } },
     });
     if (!paper) throw AppError.notFound();
-    await assertPaperInCallerInstitution(req, paper.institutionId);
     // r169a: the offering teacher may annotate while reviewing — before
     // grading assigns reviewerId (the old gate only allowed the already
     // assigned reviewer, so the review modal's annotation thread was
@@ -1557,12 +1545,8 @@ router.post('/research/:id/annotations', requireRole(Role.TEACHER, Role.ADMIN, R
 
 router.delete('/research/annotations/:id', async (req, res, next) => {
   try {
-    const note = await prisma.paperAnnotation.findUnique({
-      where: { id: req.params.id! },
-      include: { paper: { select: { institutionId: true } } },
-    });
+    const note = await prisma.paperAnnotation.findUnique({ where: { id: req.params.id! } });
     if (!note) throw AppError.notFound();
-    await assertPaperInCallerInstitution(req, note.paper.institutionId);
     if (note.authorId !== req.user!.id && req.user!.role !== Role.ADMIN && req.user!.role !== Role.OWNER) {
       throw AppError.forbidden('لا يمكنك حذف إلا ملاحظاتك الخاصة');
     }

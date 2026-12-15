@@ -10,12 +10,12 @@ import { usePalette } from "@/design/theme";
 import { sp, touchFloor } from "@/design/tokens";
 import { AppStatusBar } from "@/design/statusbar";
 import { FormScreen } from "@/components/ui/form";
+import { safeContinueParam } from "@/components/ui/boot";
 import { SectionBar } from "@/components/ui/screen";
 import { T } from "@/components/ui/text";
 import { Field, SecretField, SelectField } from "@/components/ui/fields";
 import { Logo } from "@/brand";
 import { humanizeError } from "@/lib/errors";
-import { safeContinueParam } from "@/components/ui/boot";
 import { pickerLoadError } from "@/features/onboarding/pickerState";
 import { haptics } from "@/haptics";
 import { pressFeedback } from "@/motion";
@@ -173,9 +173,7 @@ export default function Register() {
           footer={
             <Pressable
               accessibilityRole="link"
-              // r430 B1: cold deep-link lands here with no back stack —
-              // رجوع must still reach the Welcome.
-              onPress={() => (router.canGoBack() ? router.back() : router.replace("/auth"))}
+              onPress={() => router.back()}
               style={({ pressed }) => [{ alignItems: "center", paddingVertical: sp[8], minHeight: touchFloor, justifyContent: "center" }, pressed && { opacity: pressFeedback.linkOpacity }]}
             >
               <T variant="sm" color="muted">رجوع</T>

@@ -1,4 +1,16 @@
 // numbers.ts
+
+/**
+ * The audience calendar for every user-visible date and time — Libya is
+ * UTC+2 year-round (no DST), and the backend (`backend/src/lib/dates.ts`
+ * AUDIENCE_TZ), the mobile app and `lib/calendar.ts` all pin it. The web
+ * formatters used to pin `Asia/Amman` (UTC+3), which printed every
+ * timestamp one hour ahead and shifted the civil DAY for instants between
+ * 21:00 and 21:59 UTC (a 21:30Z lecture showed «غداً»). One token now: a
+ * date is a Libyan date in this product, everywhere.
+ */
+export const AUDIENCE_TZ = 'Africa/Tripoli';
+
 export function toWestern(str: string | number): string {
   if (str === undefined || str === null) return '';
   return String(str).replace(/[٠-٩]/g, (d) =>
@@ -200,7 +212,7 @@ export function formatDate(
   // r410: -u-nu-latn is now PINNED (formatTime always did) — CLDR's default
   // numbering system for ar-LY is latn today, but the pin makes the Latin
   // digits law load-bearing at the ICU level, not an ICU-version accident.
-  return new Intl.DateTimeFormat('ar-LY-u-nu-latn', { timeZone: 'Asia/Amman', ...options }).format(d);
+  return new Intl.DateTimeFormat('ar-LY-u-nu-latn', { timeZone: AUDIENCE_TZ, ...options }).format(d);
 }
 
 export function formatTime(
@@ -209,5 +221,5 @@ export function formatTime(
 ): string {
   const d = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
   if (!d || isNaN(d.getTime())) return '';
-  return new Intl.DateTimeFormat('ar-LY-u-nu-latn', { timeZone: 'Asia/Amman', ...options }).format(d);
+  return new Intl.DateTimeFormat('ar-LY-u-nu-latn', { timeZone: AUDIENCE_TZ, ...options }).format(d);
 }

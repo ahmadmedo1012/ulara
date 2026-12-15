@@ -43,36 +43,13 @@ const ROUTES: Array<{
   chunkPrefix: string;
   /** keep the Jomhuria preload (only the landing's h1 paints it) */
   keepJomhuria: boolean;
-  /* r430 LD5 — the route's own head values, mirrored from the runtime
-     useLegalMeta seats (PublicPages.tsx AboutPage/HelpPage) so a
-     non-JS scraper (social cards, link previews) reads THIS route's
-     title/canonical/share card instead of the landing's. Absent on
-     `/` — the landing document keeps the index.html head verbatim.
-     Keep in lockstep with useLegalMeta's opts when they change. */
-  head?: { tabTitle: string; ogTitle: string; description: string; ogImage: string };
 }> = [
   { route: '/', file: 'landing.html', chunkPrefix: 'LandingPage', keepJomhuria: true },
   /* /about and /help share the PublicPages chunk (App.tsx lazy-imports
      both doors from ./pages/PublicPages) — one document per route, the
      same chunk preloaded in each. */
-  {
-    route: '/help', file: 'help.html', chunkPrefix: 'PublicPages', keepJomhuria: false,
-    head: {
-      tabTitle: 'المساعدة والأسئلة الشائعة · أُلارا',
-      ogTitle: 'المساعدة والأسئلة الشائعة',
-      description: 'إجابات قصيرة وصادقة عن أسئلة زوّار أُلارا، كل جواب يشير إلى سطح حقيقي في المنصّة، لا إلى وعود.',
-      ogImage: 'https://ulara.vercel.app/og/ulara-og-product-1200x630.png',
-    },
-  },
-  {
-    route: '/about', file: 'about.html', chunkPrefix: 'PublicPages', keepJomhuria: false,
-    head: {
-      tabTitle: 'عن أُلارا · أُلارا',
-      ogTitle: 'عن أُلارا',
-      description: 'بيان منصّة أُلارا المستقلّة كما هو، وما يعمل فيها اليوم، وروابط سياساتها.',
-      ogImage: 'https://ulara.vercel.app/og/ulara-og-product-1200x630.png',
-    },
-  },
+  { route: '/help', file: 'help.html', chunkPrefix: 'PublicPages', keepJomhuria: false },
+  { route: '/about', file: 'about.html', chunkPrefix: 'PublicPages', keepJomhuria: false },
 ];
 
 export function routePreloadHtml(): Plugin {
@@ -101,19 +78,6 @@ export function routePreloadHtml(): Plugin {
           continue;
         }
         let html = indexHtml;
-        if (spec.head) {
-          const canonical = `https://ulara.vercel.app${spec.route}`;
-          const swap = (re: RegExp, value: string) => { html = html.replace(re, `$1${value}$2`); };
-          swap(/(<title>)[^<]*(<\/title>)/, spec.head.tabTitle);
-          swap(/(<meta name="description" content=")[^"]*(")/, spec.head.description);
-          swap(/(<link rel="canonical" href=")[^"]*(")/, canonical);
-          swap(/(<meta property="og:title" content=")[^"]*(")/, spec.head.ogTitle);
-          swap(/(<meta property="og:url" content=")[^"]*(")/, canonical);
-          swap(/(<meta property="og:image" content=")[^"]*(")/, spec.head.ogImage);
-          swap(/(<meta name="twitter:title" content=")[^"]*(")/, spec.head.ogTitle);
-          swap(/(<meta name="twitter:description" content=")[^"]*(")/, spec.head.description);
-          swap(/(<meta name="twitter:image" content=")[^"]*(")/, spec.head.ogImage);
-        }
         if (!spec.keepJomhuria) {
           html = html.replace(
             /\s*<link rel="preload" href="\/fonts\/jomhuria-arabic-400-normal\.woff2"[^>]*\/>/,

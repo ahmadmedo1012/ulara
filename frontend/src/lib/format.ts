@@ -1,4 +1,4 @@
-import { formatDate, formatTime, formatNum } from '../utils/numbers';
+import { formatDate, formatTime, formatNum, AUDIENCE_TZ } from '../utils/numbers';
 
 /**
  * Shared Arabic formatting helpers (wave 9-a; extended in 13-15 per
@@ -119,7 +119,7 @@ export function timeAgoAr(iso: string): string {
   if (h < 24) return `منذ ${arUnit(h, 'ساعة', 'ساعتين', 'ساعات')}`;
   const d = Math.round(h / 24);
   if (d < 7) return `منذ ${arUnit(d, 'يوم', 'يومين', 'أيام')}`;
-  return new Date(iso).toLocaleDateString('ar-LY-u-nu-latn', { day: 'numeric', month: 'short', timeZone: 'Asia/Amman' });  // r410: pin the Latin digits law; F1: pin Asia/Amman
+  return new Date(iso).toLocaleDateString('ar-LY-u-nu-latn', { day: 'numeric', month: 'short', timeZone: AUDIENCE_TZ });  // r410: pin the Latin digits law; r431-F4: one audience zone (Africa/Tripoli)
 }
 
 /**
@@ -128,22 +128,38 @@ export function timeAgoAr(iso: string): string {
  */
 export function formatDateAr(iso?: string | null): string {
   if (!iso) return '—';
-  return formatDate(new Date(iso), { day: 'numeric', month: 'short', timeZone: 'Asia/Amman' });
+  return formatDate(new Date(iso), { day: 'numeric', month: 'short', timeZone: AUDIENCE_TZ });
+}
+
+/* r431-F4 — the 'YYYY-MM-DD' civil-day key of an instant in the audience
+   zone (Africa/Tripoli), via the en-CA formatting trick so the key is a
+   plain lexicographic/sortable day with no offset arithmetic. */
+const civilDayKeyFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: AUDIENCE_TZ,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+function civilDayNumber(d: Date): number {
+  const [y, m, day] = civilDayKeyFormatter.format(d).split('-').map(Number);
+  return Date.UTC(y!, m! - 1, day!);
 }
 
 /* r424-F7 — the day-group label for inbox-style lists (the
    notifications drawer): same calendar day → «اليوم»; yesterday →
    «أمس»; everything older → the short date. Pure and clock-free:
-   `nowIso` is explicit so tests pin the boundaries exactly. */
+   `nowIso` is explicit so tests pin the boundaries exactly.
+
+   r431-F4 — grouping follows the AUDIENCE civil day (Africa/Tripoli),
+   not the device clock: a notification at 23:59Z is 01:59 the same
+   morning in Tripoli, and a student on a laptop set to another zone
+   must still see «اليوم» for today's Libyan mail. */
 export function dayGroupLabelAr(iso: string, nowIso?: string): string {
   const d = new Date(iso);
   const now = nowIso ? new Date(nowIso) : new Date();
-  const start = (x: Date) => {
-    const c = new Date(x);
-    c.setHours(0, 0, 0, 0);
-    return c.getTime();
-  };
-  const diffDays = Math.round((start(now) - start(d)) / 86_400_000);
+  if (isNaN(d.getTime())) return '—';
+  const diffDays = Math.round((civilDayNumber(now) - civilDayNumber(d)) / 86_400_000);
   if (diffDays === 0) return 'اليوم';
   if (diffDays === 1) return 'أمس';
   return formatDateAr(iso);
@@ -155,7 +171,7 @@ export function dayGroupLabelAr(iso: string, nowIso?: string): string {
  */
 export function formatDateWithYearAr(iso?: string | null): string {
   if (!iso) return '—';
-  return formatDate(new Date(iso), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Amman' });
+  return formatDate(new Date(iso), { day: 'numeric', month: 'short', year: 'numeric', timeZone: AUDIENCE_TZ });
 }
 
 /**
@@ -167,7 +183,7 @@ export function formatDateTimeAr(iso: string): string {
   const d = new Date(iso);
   // r197: composed from the ONE formatter path (utils/numbers) — the
   // combined Intl call rendered the same medium date + short time.
-  return `${formatDate(d, { dateStyle: 'medium', timeZone: 'Asia/Amman' })}، ${formatTime(d, { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman' })}`;
+  return `${formatDate(d, { dateStyle: 'medium', timeZone: AUDIENCE_TZ })}، ${formatTime(d, { hour: 'numeric', minute: '2-digit', timeZone: AUDIENCE_TZ })}`;
 }
 
 /**
@@ -218,7 +234,15 @@ export function apiErrorCode(error: unknown): string | null {
     response?: { data?: { error?: { code?: unknown } } };
   };
   const code = e?.response?.data?.error?.code ?? e?.code;
-  return typeof code === 'string' && code.length > 0 && code.length < 64 ? code : null;
+  if (typeof code !== 'string' || code.length === 0 || code.length >= 64) return null;
+  /* r431 — an axios TRANSPORT code is not a contract code. lib/api.ts tags
+     every 4xx ApiError with axios's own 'ERR_BAD_REQUEST', so r430's
+     `?? e.code` fallback fed that straight to the support chip: measured
+     `(ERR_BAD_REQUEST)` under five error cards and in 7 of 48 pixel cells.
+     The chip exists so support can grep the backend's envelope code; it
+     must never show the transport. */
+  if (/^ERR_[A-Z_]+$/.test(code)) return null;
+  return code;
 }
 
 /**

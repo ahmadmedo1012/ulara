@@ -435,14 +435,9 @@ export async function assertCapabilityIn(
  * sporadic 403s for the platform owner browsing the same pages a teacher
  * or admin can browse without issue.
  */
-export async function assertOwnsResearchPaper(
-  paperId: string,
-  userId: string,
-  role: Role,
-  institutionId?: string | null,
-): Promise<void> {
+export async function assertOwnsResearchPaper(paperId: string, userId: string, role: Role): Promise<void> {
   if (role === Role.OWNER) return;
-  const caps = await getEffectiveCapabilities(userId, role, institutionId);
+  const caps = await getEffectiveCapabilities(userId, role);
   if (caps.has('RESEARCH_GRADE_ANY')) return;
   if (!caps.has('RESEARCH_GRADE_OWN')) throw AppError.forbidden('لا تملك صلاحية تصحيح الأوراق البحثية');
 
@@ -461,14 +456,9 @@ export async function assertOwnsResearchPaper(
   }
 }
 
-export async function assertOwnsOffering(
-  offeringId: string,
-  userId: string,
-  role: Role,
-  institutionId?: string | null,
-): Promise<void> {
+export async function assertOwnsOffering(offeringId: string, userId: string, role: Role): Promise<void> {
   if (role === Role.OWNER) return;
-  const caps = await getEffectiveCapabilities(userId, role, institutionId);
+  const caps = await getEffectiveCapabilities(userId, role);
   if (caps.has('CURRICULUM_EDIT_ANY')) return;
   if (!caps.has('CURRICULUM_EDIT_OWN')) throw AppError.forbidden('لا تملك صلاحية تعديل المحتوى التعليمي');
   const offering = await prisma.courseOffering.findUnique({

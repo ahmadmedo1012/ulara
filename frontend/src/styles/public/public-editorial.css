@@ -429,13 +429,6 @@
 }
 /* r424-a · A12 — the field's end cluster: the Ctrl+K hint (Latin
    keys, dir=ltr) while empty, the explicit 44px clear once typed. */
-/* r430 A2 — no physical Ctrl+K on touch-primary devices: the hint
-   only advertises a shortcut a phone keyboard rarely sends, and at
-   320–390px its cluster crowded the placeholder. The clear button
-   (typed state) is untouched. */
-@media (pointer: coarse) {
-  .w369 .r405-help-kbd { display: none; }
-}
 .w369 .r405-help-kbd {
   position: absolute;
   /* r424-a · A12: z-index over the input — measured live

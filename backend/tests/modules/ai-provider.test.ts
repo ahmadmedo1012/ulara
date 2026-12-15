@@ -974,7 +974,7 @@ describe('ai.routes.ts — the P4 mode switch', () => {
 describe('env.ts — the openai fail-closed superRefine', () => {
   it('names the missing AI vars at boot (skipped in test mode, like the s3 ruling)', () => {
     expect(envSource).toContain("AI_PROVIDER: z.enum(['local', 'openai']).default('local')");
-    expect(envSource).toContain("cfg.AI_PROVIDER === 'openai' && !testMode");
+    expect(envSource).toContain("cfg.AI_PROVIDER === 'openai' && !isTest");
     expect(envSource).toContain("aiMissing.push('AI_API_KEY')");
     expect(envSource).toContain("aiMissing.push('AI_MODEL')");
     expect(envSource).toContain('AI_PROVIDER=openai requires: ');

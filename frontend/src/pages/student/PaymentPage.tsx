@@ -167,7 +167,7 @@ export default function PaymentPage() {
             <ContactRow icon={Building2} label="العنوان" value="مساحة عمل أُلارا التجريبية · بيانات عرض" />
           </div>
           <div>
-            <span className="sg-label">WORK HOURS</span>
+            <span className="sg-label">ساعات العمل</span>
             <div className="flex-col gap-2" style={{ marginBlockStart: 'var(--sp-2)' }}>
               <div className="list-row">
                 <div className="list-row-body">

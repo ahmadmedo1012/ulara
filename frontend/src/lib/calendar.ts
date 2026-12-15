@@ -17,8 +17,9 @@
  */
 
 /** Audience timezone for calendar-day display labels (Libya) — mirrors
- *  backend/src/lib/dates.ts AUDIENCE_TZ. */
-const AUDIENCE_TZ = 'Africa/Tripoli';
+ *  backend/src/lib/dates.ts AUDIENCE_TZ. One token for the whole client
+ *  since r431-F4 (utils/numbers re-exports it as the date-format anchor). */
+import { AUDIENCE_TZ } from '../utils/numbers';
 
 const tripoliKeyFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: AUDIENCE_TZ,

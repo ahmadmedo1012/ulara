@@ -36,6 +36,7 @@ import {
   formatDateAr,
   formatDateWithYearAr,
   formatDateTimeAr,
+  formatDinarAr,
   formatMmSs,
   formatRelativeAr,
   formatRelativeArShort,
@@ -168,8 +169,25 @@ describe('formatDateTimeAr (folded from CollegePages, twin of OwnerSystemPage’
   it('renders ar-LY medium date + short time with the exact option set', () => {
     const iso = '2026-03-12T19:30:00Z';
     expect(formatDateTimeAr(iso)).toBe(
-      new Date(iso).toLocaleString('ar-LY-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman' }),
+      new Date(iso).toLocaleString('ar-LY-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Tripoli' }),
     );
+  });
+});
+
+describe('the audience calendar (r431-F4 — Africa/Tripoli, not Asia/Amman)', () => {
+  /* The web formatters pinned Asia/Amman (UTC+3) while the backend, the
+     mobile app and lib/calendar.ts all pin Africa/Tripoli (UTC+2). Every
+     timestamp rendered one hour late, and the civil DAY moved for instants
+     between 21:00 and 21:59 UTC: a 21:30Z event was «غداً» in the web UI. */
+
+  it('renders the Libyan day for an instant Amman would push to tomorrow', () => {
+    // 21:30 UTC → 23:30 Tripoli (same day), 00:30 Amman (next day).
+    expect(formatDateAr('2026-03-12T21:30:00Z')).toBe('12 مارس');
+  });
+
+  it('renders the Libyan wall clock, one hour behind Amman', () => {
+    // 21:30 UTC → 23:30 Tripoli, 00:30 Amman.
+    expect(formatDateTimeAr('2026-03-12T21:30:00Z')).toContain('11:30 م');
   });
 });
 
@@ -197,8 +215,17 @@ describe('dayGroupLabelAr (r424-F7 — the inbox day groups)', () => {
   it('labels the same calendar day «اليوم» and yesterday «أمس»', () => {
     expect(dayGroupLabelAr(ago(2 * 3600), nowIso)).toBe('اليوم');
     expect(dayGroupLabelAr('2026-03-15T01:00:00Z', nowIso)).toBe('اليوم');
-    expect(dayGroupLabelAr('2026-03-14T23:59:59Z', nowIso)).toBe('أمس');
+    expect(dayGroupLabelAr('2026-03-14T20:00:00Z', nowIso)).toBe('أمس');
     expect(dayGroupLabelAr('2026-03-14T12:00:00Z', nowIso)).toBe('أمس');
+  });
+
+  it('groups by the Libyan civil day, not the device clock (r431-F4)', () => {
+    // 23:59:59Z on the 14th is 01:59:59 on the 15th in Tripoli — today
+    // for the audience, even though a UTC device calls it yesterday.
+    expect(dayGroupLabelAr('2026-03-14T23:59:59Z', nowIso)).toBe('اليوم');
+    // 21:30Z on the 14th is 23:30 on the 14th in Tripoli — yesterday.
+    // (Under the retired Asia/Amman pin it read 00:30 on the 15th: today.)
+    expect(dayGroupLabelAr('2026-03-14T21:30:00Z', nowIso)).toBe('أمس');
   });
 
   it('falls back to the short date for anything older', () => {
@@ -272,5 +299,31 @@ describe('apiError* — Arabic-first guard (15-j P0-1, 16-E10)', () => {
     expect(apiErrorCode(apiError('Validation failed'))).toBe('VALIDATION_ERROR');
     expect(apiErrorCode(apiError('Too many requests', 'TOO_MANY_REQUESTS'))).toBe('TOO_MANY_REQUESTS');
     expect(apiErrorCode(new Error('Network Error'))).toBeNull();
+  });
+
+  it('formatDinarAr renders Libyan dinar the one sanctioned way', () => {
+    /* F4: ONE currency formatter — three decimals (1000 dirhams), Latin
+       digits, Western separators, the «د.ل» suffix after the amount. */
+    const s = formatDinarAr(1234.5);
+    expect(s.endsWith(' د.ل')).toBe(true);
+    expect(/[\u0660-\u0669]/.test(s)).toBe(false);
+    expect(s).toMatch(/1[,٬]?234\.500/);
+    expect(formatDinarAr('12.5')).toContain('.500');
+    expect(formatDinarAr(null)).toBe('');
+    expect(formatDinarAr(undefined)).toBe('');
+    expect(formatDinarAr('not a number')).toBe('');
+    expect(formatDinarAr(0)).toContain('0.000');
+  });
+
+  it('apiErrorCode never returns an axios transport code', () => {
+    /* lib/api.ts tags every 4xx ApiError with axios's 'ERR_BAD_REQUEST'.
+       That is the transport, not the refusal: the support chip would show
+       it (measured in 7 of 48 pixel cells). */
+    expect(apiErrorCode({ code: 'ERR_BAD_REQUEST', response: { data: {} } })).toBeNull();
+    expect(apiErrorCode({ code: 'ERR_NETWORK' })).toBeNull();
+    expect(apiErrorCode({ code: 'ERR_CANCELED' })).toBeNull();
+    /* the envelope's own code still wins over a transport tag */
+    expect(apiErrorCode({ code: 'ERR_BAD_REQUEST', response: { data: { error: { code: 'INSTITUTION_CONTEXT_REQUIRED' } } } }))
+      .toBe('INSTITUTION_CONTEXT_REQUIRED');
   });
 });

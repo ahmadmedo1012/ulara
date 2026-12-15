@@ -233,11 +233,7 @@
   border-radius: var(--w-r-md);
   border: 1px solid var(--w-line);
 }
-/* r430 A2 — the lockup SVGs declare viewBoxes only (no intrinsic
-   width), so max-inline-size alone left them at the tiny default
-   raster size (measured on /__brand). The width/height attributes
-   in BrandPage now carry the ratio; this gives the used size. */
-.r323b-lockups img { inline-size: min(220px, 100%); block-size: auto; }
+.r323b-lockups img { max-inline-size: 220px; block-size: auto; }
 .r323b-lockups-icons img { inline-size: 72px; block-size: 72px; border-radius: 14px; }
 .r323b-world-og {
   display: grid;

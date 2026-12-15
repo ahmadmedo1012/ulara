@@ -428,8 +428,7 @@ router.post(
         },
       });
       if (!lecture) throw AppError.notFound('المحاضرة غير موجودة');
-      await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role, req.user!.institutionId);
-      await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'write');
+      await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role);
       // r179 (phase-5): the ADMIN ownership bypass is institution-pinned.
       await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'write');
 
@@ -540,8 +539,7 @@ router.post(
         select: { offeringId: true },
       });
       if (!lecture) throw AppError.notFound('المحاضرة غير موجودة');
-      await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role, req.user!.institutionId);
-      await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'write');
+      await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role);
       // r179 (phase-5): the ADMIN ownership bypass is institution-pinned.
       await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'write');
 
@@ -623,8 +621,7 @@ router.post(
         },
       });
       if (!lecture) throw AppError.notFound('المحاضرة غير موجودة');
-      await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role, req.user!.institutionId);
-      await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'write');
+      await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role);
       // r179 (phase-5): the ADMIN ownership bypass is institution-pinned.
       await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'write');
 
@@ -771,8 +768,7 @@ router.post(
         select: { id: true, offeringId: true, videoUrl: true, transcriptStatus: true },
       });
       if (!lecture) throw AppError.notFound('المحاضرة غير موجودة');
-      await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role, req.user!.institutionId);
-      await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'write');
+      await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role);
 
       if (!isSttConfigured(env)) {
         throw AppError.conflict(
@@ -819,18 +815,10 @@ router.get(
     try {
       const lecture = await prisma.lecture.findUnique({
         where: { id: req.params.id! },
-        select: { offeringId: true, transcriptStatus: true, transcriptError: true, transcriptUrl: true },
+        select: { transcriptStatus: true, transcriptError: true, transcriptUrl: true },
       });
       if (!lecture) throw AppError.notFound('المحاضرة غير موجودة');
-      await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role, req.user!.institutionId);
-      await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'read');
-      res.json({
-        data: {
-          transcriptStatus: lecture.transcriptStatus,
-          transcriptError: lecture.transcriptError,
-          transcriptUrl: lecture.transcriptUrl,
-        },
-      });
+      res.json({ data: lecture });
     } catch (e) { next(e); }
   },
 );
@@ -904,8 +892,7 @@ router.put(
         select: { id: true, offeringId: true },
       });
       if (!lecture) throw AppError.notFound('المحاضرة غير موجودة');
-      await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role, req.user!.institutionId);
-      await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'write');
+      await assertOwnsOffering(lecture.offeringId, req.user!.id, req.user!.role);
       await assertOfferingInCallerInstitution(lecture.offeringId, req.user!, 'write');
 
       const format = detectTranscriptFormat(content);

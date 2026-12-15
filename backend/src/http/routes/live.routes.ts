@@ -8,11 +8,7 @@ import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../validate.js';
 import { getEffectiveCapabilities, assertOfferingAccess, assertOwnsOffering } from '../../lib/permissions.js';
-import {
-  assertOfferingInCallerInstitution,
-  institutionContextRequiredError,
-  resolveCallerInstitutionScope,
-} from '../../lib/profile-scoping.js';
+import { assertOfferingInCallerInstitution } from '../../lib/profile-scoping.js';
 import { HTTPS_URL_PATTERN } from '../../lib/sanctioned-url.js';
 import { utcDayStart } from '../../lib/dates.js';
 // r323 B3.3 — a scheduled session tells its roster (degraded fire: the
@@ -115,32 +111,26 @@ function serialize(s: {
  * ownership bypass, and the institution pin keeps that bypass inside the
  * caller's own institution (r179 phase-5). */
 async function assertOffersOwnership(offeringId: string, req: { user?: { id: string; role: Role; institutionId: string | null } }) {
-  await assertOwnsOffering(offeringId, req.user!.id, req.user!.role, req.user!.institutionId);
+  await assertOwnsOffering(offeringId, req.user!.id, req.user!.role);
   await assertOfferingInCallerInstitution(offeringId, req.user!, 'write');
 }
 
 /** The caller-scoped where: students → their ACTIVE enrollments;
- * teachers → their own offerings; CURRICULUM_EDIT_ANY → caller's verified
- * institution (or all for platform OWNER). */
-async function callerSessionWhere(userId: string, role: Role, institutionId: string | null) {
+ * teachers → their own offerings; the CURRICULUM_EDIT_ANY bypass → all. */
+async function callerSessionWhere(userId: string, role: Role) {
   if (role === Role.STUDENT) {
     return {
       offering: { enrollments: { some: { studentId: userId, status: 'active' as const } } },
     } as const;
   }
-  const caps = await getEffectiveCapabilities(userId, role, institutionId);
-  if (caps.has('CURRICULUM_EDIT_ANY')) {
-    if (role === Role.OWNER) return {} as const;
-    const callerInstitution = await resolveCallerInstitutionScope(userId, institutionId);
-    if (!callerInstitution) throw institutionContextRequiredError();
-    return { offering: { course: { institutionId: callerInstitution } } } as const;
-  }
+  const caps = await getEffectiveCapabilities(userId, role);
+  if (caps.has('CURRICULUM_EDIT_ANY')) return {} as const;
   return { teacherId: userId } as const;
 }
 
 router.get('/live/sessions', authMiddleware, async (req, res, next) => {
   try {
-    const where = await callerSessionWhere(req.user!.id, req.user!.role, req.user!.institutionId);
+    const where = await callerSessionWhere(req.user!.id, req.user!.role);
     // Two buckets, LIVE first. One `take: 100, orderBy scheduledAt desc`
     // query could hide a running session behind 100 newer scheduled rows;
     // the bucket is separate and merged ahead of the recency window.
@@ -170,7 +160,7 @@ router.post(
   async (req, res, next) => {
     try {
       const body = req.body as z.infer<typeof createSessionBody>;
-      await assertOwnsOffering(body.offeringId, req.user!.id, req.user!.role, req.user!.institutionId);
+      await assertOwnsOffering(body.offeringId, req.user!.id, req.user!.role);
       // The ADMIN/QUALITY ownership bypass is institution-pinned: a
       // foreign institution's offering must never accept this write.
       await assertOfferingInCallerInstitution(body.offeringId, req.user!, 'write');
@@ -266,7 +256,6 @@ router.post('/live/sessions/:id/join', authMiddleware, async (req, res, next) =>
     const session = await prisma.liveSession.findUnique({ where: { id } });
     if (!session) throw AppError.notFound('الحصة المباشرة غير موجودة');
     await assertOfferingAccess(session.offeringId, req.user!.id, req.user!.role);
-    await assertOfferingInCallerInstitution(session.offeringId, req.user!, 'read');
 
     const verdict = canJoin(session.status as LiveStatus, session.scheduledAt);
     if (!verdict.ok) throw AppError.conflict(verdict.reason!);

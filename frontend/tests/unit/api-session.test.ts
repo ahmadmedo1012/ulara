@@ -182,6 +182,91 @@ describe('single-flight refresh', () => {
   });
 });
 
+describe('institution-context 403 (r431-F4 — the active-membership binding)', () => {
+  /** An auth payload that re-resolves to a live institution context. */
+  const extras = {
+    memberships: [
+      { institutionId: 'inst-1', name: 'الجامعة التجريبية', slug: 'demo', role: 'STUDENT' as const, isActive: true },
+    ],
+    currentInstitution: { id: 'inst-1', name: 'الجامعة التجريبية', slug: 'demo' },
+    membershipRole: 'STUDENT' as const,
+  };
+  const withContext = (user: AuthUser) => ({ ...user, ...extras });
+
+  it('re-resolves the context and retries the request with the fresh token', async () => {
+    let refreshCalls = 0;
+    const authHeaders: string[] = [];
+    installAdapter((config) => {
+      if ((config.url ?? '').includes('/auth/refresh')) {
+        refreshCalls += 1;
+        return respond(config, 200, { data: { accessToken: 'fresh-token', user: withContext(USER_A) } });
+      }
+      authHeaders.push(authHeaderOf(config));
+      if (authHeaderOf(config) === 'Bearer stale-ctx') {
+        rejectWith(config, 403, { error: { code: 'INSTITUTION_CONTEXT_INVALID' } });
+      }
+      return respond(config, 200, { data: { ok: true } });
+    });
+
+    useAuthStore.getState().setSession(USER_A, 'stale-ctx');
+    useAuthStore.getState().applySessionExtras(withContext(USER_A));
+
+    const body = await unwrap<{ ok: boolean }>(api.get('/me/dashboard'));
+    expect(body.ok).toBe(true);
+    expect(refreshCalls).toBe(1);
+    expect(authHeaders).toEqual(['Bearer stale-ctx', 'Bearer fresh-token']);
+    // The retry ran on a restorable context — the session survives.
+    expect(useAuthStore.getState().accessToken).toBe('fresh-token');
+  });
+
+  it('ends the session at the sign-in boundary when the context cannot be restored', async () => {
+    let refreshCalls = 0;
+    installAdapter((config) => {
+      if ((config.url ?? '').includes('/auth/refresh')) {
+        refreshCalls += 1;
+        // The membership was revoked: the refresh answers with no context.
+        return respond(config, 200, { data: { accessToken: 'fresh-token', user: USER_A } });
+      }
+      rejectWith(config, 403, { error: { code: 'INSTITUTION_CONTEXT_REQUIRED' } });
+    });
+
+    useAuthStore.getState().setSession(USER_A, 'stale-ctx');
+    useAuthStore.getState().applySessionExtras(withContext(USER_A));
+    queryClient.setQueryData(['me', 'dashboard'], { grade: 97 });
+
+    // The caller still sees the server's own 403 (nothing is swallowed).
+    await expect(unwrap(api.get('/me/dashboard'))).rejects.toMatchObject({
+      response: { status: 403, data: { error: { code: 'INSTITUTION_CONTEXT_REQUIRED' } } },
+    });
+
+    expect(refreshCalls).toBe(1);
+    // Clean sign-in route: no user, no token, no stale cache from the
+    // account whose context just died.
+    expect(useAuthStore.getState().user).toBeNull();
+    expect(useAuthStore.getState().accessToken).toBeNull();
+    expect(queryClient.getQueryData(['me', 'dashboard'])).toBeUndefined();
+  });
+
+  it('leaves an ordinary permission refusal alone (no refresh, no sign-out)', async () => {
+    let refreshCalls = 0;
+    installAdapter((config) => {
+      if ((config.url ?? '').includes('/auth/refresh')) refreshCalls += 1;
+      rejectWith(config, 403, { error: { code: 'FORBIDDEN' } });
+    });
+
+    useAuthStore.getState().setSession(USER_A, 'good-token');
+
+    await expect(unwrap(api.get('/owner/users'))).rejects.toMatchObject({
+      response: { status: 403 },
+    });
+    // A per-resource refusal is the server's final word on that request —
+    // the page renders its permission-denied state and the session stays.
+    expect(refreshCalls).toBe(0);
+    expect(useAuthStore.getState().accessToken).toBe('good-token');
+    expect(useAuthStore.getState().user?.id).toBe('u1');
+  });
+});
+
 describe('refresh request hardening (15-d P2-6)', () => {
   it('sends the refresh POST with an explicit 15s timeout', async () => {
     let refreshTimeout: number | undefined;

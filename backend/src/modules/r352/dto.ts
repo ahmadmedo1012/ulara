@@ -8,15 +8,6 @@
  */
 import { z } from 'zod';
 import { paginationSchema } from '../../lib/pagination.js';
-import { isSanctionedExternalWebsiteUrl, isSanctionedMediaUrl } from '../../lib/sanctioned-url.js';
-
-const sanctionedGovernanceFileUrl = z
-  .string()
-  .trim()
-  .max(1000)
-  .refine((s) => isSanctionedMediaUrl(s) || isSanctionedExternalWebsiteUrl(s), {
-    message: 'fileUrl must use https://, http://, or a safe internal file path',
-  });
 
 // ─── shared primitives ─────────────────────────────────────────────
 const id = z.string().cuid();
@@ -305,7 +296,7 @@ export const councilDocumentCreateSchema = z
     // r352 hardening §9 — the real storage link (governance namespace).
     binaryObjectId: z.string().trim().max(200).optional(),
     // DEPRECATED external reference — never trusted as an upload.
-    fileUrl: sanctionedGovernanceFileUrl.optional(),
+    fileUrl: z.string().trim().max(1000).optional(),
     kind: z.string().trim().max(64).optional(),
     meetingId: optionalId,
     notes: z.string().trim().max(2000).optional(),
@@ -805,7 +796,7 @@ export const evidenceCreateSchema = z
     // tenant-bound key); fileUrl stays a deprecated external reference.
     binaryObjectId: z.string().trim().max(200).optional(),
     documentRef: z.string().trim().max(300).optional(),
-    fileUrl: sanctionedGovernanceFileUrl.optional(),
+    fileUrl: z.string().trim().max(1000).optional(),
     description: z.string().trim().max(2000).optional(),
   })
   .strict();

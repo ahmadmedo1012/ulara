@@ -40,13 +40,6 @@ export function RoleGate({ allow, children }: { allow: AppRole[]; children: Reac
   const activeInstitutionId = useSession((s) => s.activeInstitutionId);
   const selectInstitution = useSession((s) => s.selectInstitution);
   const restoringRef = useRef<string | null>(null);
-  // r430 B2: every layout passes an inline array literal
-  // (`allow={["STUDENT"]}`) — a fresh identity per render put `allow`
-  // in the effect deps, re-firing the gate (and re-toasting) on any
-  // layout re-render. Depend on the joined key instead; the bounce
-  // toast itself fires ONCE per session-epoch+user+role.
-  const allowKey = allow.join(",");
-  const bouncedRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -54,12 +47,8 @@ export function RoleGate({ allow, children }: { allow: AppRole[]; children: Reac
       router.replace("/auth");
       return;
     }
-    if (!allowKey.split(",").includes(user.role)) {
-      const bounceKey = `${sessionEpoch}:${user.id}:${user.role}`;
-      if (bouncedRef.current !== bounceKey) {
-        bouncedRef.current = bounceKey;
-        toast.error("هذه الصفحة غير متاحة لدور حسابك — أُعيدك إلى لوحتك.");
-      }
+    if (!allow.includes(user.role)) {
+      toast.error("هذه الصفحة غير متاحة لدور حسابك — أُعيدك إلى لوحتك.");
       router.replace((ROLE_HOME[user.role] ?? "/student/dashboard") as never);
       return;
     }
@@ -92,7 +81,7 @@ export function RoleGate({ allow, children }: { allow: AppRole[]; children: Reac
         router.replace("/select-institution");
       }
     }
-  }, [isHydrated, user, allowKey, sessionEpoch, activeInstitutionId, selectInstitution]);
+  }, [isHydrated, user, allow, sessionEpoch, activeInstitutionId, selectInstitution]);
 
   if (!isHydrated) {
     return <LoadingScreen label="جارٍ تهيئة الجلسة…" />;

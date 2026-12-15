@@ -5,6 +5,7 @@ import type {
   SessionInstitutionExtras,
 } from '../stores/auth.store';
 import { queryClient } from './queryClient';
+import { apiErrorCode } from './format';
 import { wakeRequestStart, wakeRequestSettle } from './serverWake';
 import { z } from 'zod';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
@@ -19,6 +20,8 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
  * the payload shape (Zod). Validation is opt-in for payloads (backward
  * compatible: no schema = no payload check) so existing callers keep
  * working, but the envelope is always checked. */
+/* r431: used only by this module's unwrap — exporting it made a public
+   surface with no importer (knip.unusedExports). */
 const ApiEnvelopeSchema = z.object({ data: z.unknown() });
 
 export type ApiSchema<T> = z.ZodType<T>;
@@ -463,12 +466,14 @@ async function request(config: ApiRequestConfig): Promise<ApiResponse<unknown>> 
     if (existing) return existing;
     const p = executeRequest(config);
     inFlightMutations.set(dedupeKey, p);
-    /* `.then(cleanup, cleanup)` not `.finally(...)`: finally's derived
-       promise REJECTS with p and nobody observes it (unhandled
-       rejection — vitest Errors + real console noise on every failed
-       deduped mutation). The two-arg then always resolves. */
-    const cleanup = () => { inFlightMutations.delete(dedupeKey); };
-    void p.then(cleanup, cleanup);
+    /* r431-F4: `p.finally(cleanup)` returns a NEW promise. The caller only
+     * ever holds `p`, so that derived promise had no rejection handler and
+     * EVERY failed mutation (a 400 on save, a 401 on login, a 409 on
+     * double-submit) was reported as an unhandled rejection — console
+     * noise in the browser, a process-level warning under Node with
+     * --unhandled-rejections=strict. Clean up on both paths instead. */
+    const cleanup = () => inFlightMutations.delete(dedupeKey);
+    p.then(cleanup, cleanup);
     return p;
   }
   return executeRequest(config);
@@ -540,6 +545,37 @@ async function executeRequest(config: ApiRequestConfig): Promise<ApiResponse<unk
       if (fresh) {
         cfg.headers = { ...cfg.headers, Authorization: `Bearer ${fresh}` };
         return request(cfg); // full re-entry: fresh wake id, own guard
+      }
+    }
+
+    /* r431-F4 — the institution-context 403 (the active-membership role
+     * binding the backend enforces). These two codes are NOT a per-resource
+     * refusal: the SESSION's own context is gone (membership revoked or
+     * suspended, or the token's `inst` claim no longer resolves to an
+     * active membership). Before this, every institution-scoped query on
+     * the page just kept rendering its generic error state and the user had
+     * no way out short of hunting the sign-out button.
+     *
+     * One single-shot refresh re-resolves the context server-side (the
+     * refresh path re-reads memberships: a single active membership
+     * auto-selects again, and a revocation resolves to null). If the fresh
+     * session carries a context, the request retries with the new token.
+     * If it does not, the session ends at the sign-in boundary — the
+     * established, honest route (ProtectedRoute redirects and the deep
+     * link resumes after login, where the chooser can run again). */
+    if (status === 403 && !url.includes('/auth/') && !cfg.__retried) {
+      const code = apiErrorCode(err);
+      if (code === 'INSTITUTION_CONTEXT_REQUIRED' || code === 'INSTITUTION_CONTEXT_INVALID') {
+        cfg.__retried = true;
+        const fresh = await tryRefresh();
+        if (fresh && useAuthStore.getState().currentInstitution) {
+          cfg.headers = { ...cfg.headers, Authorization: `Bearer ${fresh}` };
+          return request(cfg);
+        }
+        if (useAuthStore.getState().accessToken) {
+          useAuthStore.getState().clear();
+          queryClient.clear();
+        }
       }
     }
     throw err;
