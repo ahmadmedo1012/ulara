@@ -46,6 +46,7 @@ import {
 import { T, wrapLineLimit } from "./text";
 import { OptionSheet } from "./surfaces";
 import { InlineBusy } from "./boot";
+import { slotDeltaFromRects, withMeasuredRect } from "./measured-anchor";
 
 /**
  * Form fields — hairline inputs on paper, 44px floors, Arabic labels,
@@ -570,34 +571,25 @@ export function SearchBar({
 /**
  * The slab geometry for a segment, from Yoga-measured rects.
  *
- * r424-r2 B4 — measured, NOT direction-flagged. The old seat keyed the
- * slab's translate sign on `I18nManager.isRTL`, but on the capture
- * emulator the JS flag disagrees with Yoga's direction (the r383
- * onboarding note): the row laid out RTL while the flag said LTR, so
- * slots ≥ 1 translated the slab off-container and the selected label
- * (primaryFg white) sat on bare surface — «النظام» white-on-white in
- * light theme (tour frame 15).
- *
- * The anchor contract (emulator-measured, Pixel_7_API_36): the slab
- * keeps the logical `start: 2` anchor, so at translateX 0 it sits under
- * the FIRST segment (options[0]) in either direction — right edge in
- * RTL, left in LTR. `onLayout` rects are physical (options[0] reads
- * x≈226 in RTL), so the target is simply the selected rect relative to
- * options[0]'s rect: `rects[slot].x - rects[0].x` (negative toward the
- * physical left in RTL, positive in LTR) — correct under either flag
- * and either direction, with no flag consulted at all. (A physical
- * `left: 0` anchor was tried first: Yoga/RN resolve absolute `left`
- * against the start edge in RTL containers, which re-broke slot 0.)
- * Returns null until both rects are measured (no guessed slab).
+ * r424-r2 B4 — measured, NOT direction-flagged: the old seat keyed
+ * the slab's translate sign on `I18nManager.isRTL`, but on the
+ * capture emulator the JS flag disagrees with Yoga's direction
+ * (the r383 onboarding note), so slots ≥ 1 sent the slab
+ * off-container and the selected label (primaryFg white) sat on
+ * bare surface — «النظام» white-on-white in light theme (tour
+ * frame 15). The shared grammar now lives in ./measured-anchor
+ * (slotDeltaFromRects — the r424-r3 B7 extraction, reused by the
+ * TabBar dot): logical `start` anchor under options[0] at offset
+ * 0, spring to the physical rect delta. This wrapper keeps the
+ * slab's 2dp inset. Returns null until both rects are measured
+ * (no guessed slab).
  */
 export function segmentedSlabGeometry(
   rects: ReadonlyArray<{ x: number; width: number } | undefined>,
   slot: number,
 ): { offset: number; width: number } | null {
-  const rect = rects[slot];
-  const first = rects[0];
-  if (!rect || !first || rect.width <= 4) return null;
-  return { offset: rect.x - first.x, width: rect.width - 4 };
+  const delta = slotDeltaFromRects(rects, slot);
+  return delta ? { offset: delta.offset, width: delta.width - 4 } : null;
 }
 
 /**
@@ -700,13 +692,7 @@ export function Segmented({
             accessibilityState={{ selected: active }}
             onLayout={(e) => {
               const { x, width } = e.nativeEvent.layout;
-              setRects((prev) => {
-                const cur = prev[i];
-                if (cur && cur.x === x && cur.width === width) return prev;
-                const next = [...prev];
-                next[i] = { x, width };
-                return next;
-              });
+              setRects((prev) => withMeasuredRect(prev, i, { x, width }));
             }}
             onPress={() => onSelect(o.id)}
             style={({ pressed }) => [{
