@@ -66,14 +66,28 @@ for (const theme of THEMES) {
                same page paint webfont or fallback depending on arrival
                timing (the 36k-pixel landing text delta). For the capture
                only, promote every face to `block`: text waits for the
-               (already preloaded) font instead of racing its deadline. */
-            if (type === 'stylesheet') {
+               (already preloaded) font instead of racing its deadline.
+               r435 — the promotion previously reached only `stylesheet`
+               responses, but under the Vite dev server a CSS file
+               imported from TS ships as a JS MODULE (text/javascript
+               with the sheet embedded in a string), so fonts.css's
+               @font-face rules kept their `optional` and the race
+               survived: the login cell painted Jomhuria on one pass and
+               the fallback on the next (961px, pinned-renderer
+               determinism check 1, run 49622958477). Rewrite EVERY
+               .css URL whatever envelope it rides in, keeping the
+               response's own content-type so JS modules still execute. */
+            if (type === 'stylesheet' || (type !== 'document' && /\.css($|\?)/.test(request.url()))) {
               const response = await route.fetch();
               const raw = await response.text();
               const body = raw.replace(/font-display:\s*optional/g, 'font-display: block');
               /* text() is already decoded: drop the original encoding /
-                 length or the browser truncates the rewritten sheet. */
-              const headers: Record<string, string> = { ...response.headers(), 'content-type': 'text/css; charset=utf-8' };
+                 length or the browser truncates the rewritten sheet.
+                 The stylesheet branch forces text/css; a .css JS module
+                 keeps its own text/javascript so Vite's style injector
+                 still runs. */
+              const headers: Record<string, string> = { ...response.headers() };
+              if (type === 'stylesheet') headers['content-type'] = 'text/css; charset=utf-8';
               delete headers['content-encoding'];
               delete headers['content-length'];
               return route.fulfill({ status: response.status(), headers, body });
