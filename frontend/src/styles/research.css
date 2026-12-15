@@ -45,6 +45,17 @@
   .rs-search:hover input { border-color: var(--border-strong); }
 }
 .rs-search:focus-within input { border-color: var(--accent); outline: none; }
+/* r431 slice 15 (#7): the house ring rides the input, not the wrapper —
+   .rs-search above is only a positioning context (icon/clear are
+   absolute), while the input owns the border, ground and radius, so
+   the admin wrapper recipe (admin.css .admin-students-search:focus-
+   within) transplants here as the same --w-ring token on the well
+   itself, under :focus-visible (cf. world/theme.css capstone and
+   world/controls.css .input:focus-visible). Keyboard focus gains the
+   ring; the accent border cue is unchanged, and tabbing to the clear
+   button correctly releases the input ring. Box-shadow only — no
+   layout shift, no size change. */
+.rs-search input:focus-visible { box-shadow: var(--w-ring); }
 .rs-search-clear {
   position: absolute; inset-inline-end: var(--sp-2); inset-block: 0;
   margin-block: auto; inline-size: 36px; block-size: 36px;
