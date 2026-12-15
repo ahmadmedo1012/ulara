@@ -79,6 +79,7 @@ describe('PaymentPage honesty (r382 L3)', () => {
     renderPage();
     expect(screen.queryByText(/تعذّر تحميل بياناتك الدراسية/)).toBeNull();
     expect(screen.queryByRole('button', { name: /إعادة المحاولة/ })).toBeNull();
+    expect(document.querySelector('[role="alert"]')).toBeNull();
   });
 
   it('load error renders retry and the retry refetches', () => {
@@ -88,6 +89,28 @@ describe('PaymentPage honesty (r382 L3)', () => {
     expect(screen.getByText(/تعذّر تحميل بياناتك الدراسية من الخادم/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /إعادة المحاولة/ }));
     expect(mocks.profile.refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('load-error seat announces as role="alert" (house error register), never polite status', () => {
+    mocks.profile.isPending = false;
+    mocks.profile.isError = true;
+    const { container } = renderPage();
+    const seats = container.querySelectorAll('.fact-error');
+    expect(seats).toHaveLength(1);
+    const seat = seats[0]!;
+    expect(seat.getAttribute('role')).toBe('alert');
+    // copy + retry action byte-intact (display/semantics-only change)
+    expect(seat.textContent).toContain('تعذّر تحميل بياناتك الدراسية من الخادم.');
+    expect(seat.querySelector('button')?.textContent).toContain('إعادة المحاولة');
+    // no duplicate live-region nesting: no ancestor in the mount tree
+    // (SheetSection/PageFrame) already carries a live role
+    let node: HTMLElement | null = seat.parentElement;
+    while (node && node !== container) {
+      expect(node.getAttribute('role')).not.toBe('alert');
+      expect(node.getAttribute('role')).not.toBe('status');
+      expect(node.getAttribute('aria-live')).toBeNull();
+      node = node.parentElement;
+    }
   });
 
   it('loaded identity shows the student name and university id', () => {
