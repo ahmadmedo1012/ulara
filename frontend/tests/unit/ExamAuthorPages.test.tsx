@@ -1284,3 +1284,52 @@ describe('r431 slice 10 (#9) — ExamAuthorPages carries no magic-number height'
     expect(src).not.toMatch(/height\s*=\s*\{\s*44\s*\}/);
   });
 });
+
+/* ── 9. r431 slice 11 (#10) — the index keys are forced: choices carry no id ──
+   Inventory #10 cited key={i} on a service list at ExamAuthorPages
+   ~:2754. At b40bdce7 :2754 is the AttemptsSection student cell
+   (the pendingReview span) and the word service appears nowhere in
+   the file — the citation has drifted. The file's only index keys
+   are the two choices lists: the read-only bank panel
+   (key={i}, :1137) and the draft editor (key={index}, :1513). Both
+   iterate string[] with no id field to key by — QuestionRow.choices
+   is string[] | null (hooks/resources/exams.ts:24) and
+   QuestionDraftState.choices is string[] (:440), initialised to
+   ['', ''] and grown with '' appends, so the choice text itself
+   collides as a key from the first mount; validation (:463-467)
+   checks emptiness/length, never uniqueness. Position IS the wire
+   identity here: the answer key is an index into choices (the rows
+   render i+1, correctIndex/removeChoice operate by index). Every
+   id-bearing sibling list in the file already keys by its stable
+   field (t.id, c.id, question.id, item.id, eq.id, p.answerId);
+   inventing parallel ids for the choices would fabricate state the
+   wire shape does not carry — refused. Pin the forced seats and
+   the house pattern around them. */
+describe('r431 slice 11 (#10) — index keys only where choices carry no id', () => {
+  it('exactly two index keys exist, both on the choices lists', () => {
+    const src = pinStrip(pinRead('src/pages/teacher/ExamAuthorPages.tsx'));
+    expect(src.match(/key=\{(?:i|index)\}/g)).toHaveLength(2);
+    expect(src).toContain('question.choices.map((choice, i) => (');
+    expect(src).toContain('<li key={i} className="exa-choice">');
+    expect(src).toContain('draft.choices.map((choice, index) => (');
+    expect(src).toContain('<div key={index} className="exa-choice-row">');
+  });
+
+  it('choices carry no id field on either surface (string[], dup/empty at mount)', () => {
+    const src = pinStrip(pinRead('src/pages/teacher/ExamAuthorPages.tsx'));
+    const exams = pinStrip(pinRead('src/hooks/resources/exams.ts'));
+    expect(exams).toContain('choices: string[] | null;');
+    expect(src).toContain('choices: string[];');
+    expect(src).toContain("choices: ['', ''],");
+  });
+
+  it('every id-bearing sibling list keys by its stable field (house pattern)', () => {
+    const src = pinStrip(pinRead('src/pages/teacher/ExamAuthorPages.tsx'));
+    expect(src).toContain('key={t.id}');
+    expect(src).toContain('key={c.id}');
+    expect(src).toContain('key={question.id}');
+    expect(src).toContain('key={item.id}');
+    expect(src).toContain('key={eq.id}');
+    expect(src).toContain('key={p.answerId}');
+  });
+});
