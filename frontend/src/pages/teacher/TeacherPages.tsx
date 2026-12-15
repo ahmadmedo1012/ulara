@@ -1005,7 +1005,7 @@ function SemesterGradeEntry({
      save («تراجع» restores the exact drafts and re-sends nothing). */
   const inputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
 
-  const students = studentsQ.data ?? [];
+  const students = useMemo(() => studentsQ.data ?? [], [studentsQ.data]);
   const pending = upsert.isPending;
 
   const existingByKind = useMemo(() => {

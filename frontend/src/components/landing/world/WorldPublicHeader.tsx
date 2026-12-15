@@ -94,6 +94,9 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
   useEffect(() => {
     if (!menuOpen) return undefined;
     acquireScrollLock('w2-menu');
+    /* capture the burger node up front: the header is persistent chrome,
+       so the node is stable — this satisfies the ref-in-cleanup contract */
+    const menuBtn = menuBtnRef.current;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
     document.addEventListener('keydown', onKey);
     firstMenuLinkRef.current?.focus();
@@ -113,7 +116,7 @@ export default function WorldPublicHeader({ progress = true }: { progress?: bool
         el.focus({ preventScroll: true });
         return;
       }
-      if (menuBtnRef.current?.isConnected) menuBtnRef.current.focus();
+      if (menuBtn?.isConnected) menuBtn.focus();
     };
   }, [menuOpen]);
 

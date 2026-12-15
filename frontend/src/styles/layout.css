@@ -474,10 +474,17 @@
     z-index: calc(var(--z-sheet) - 1);
   }
   [data-theme="dark"] .sidebar-backdrop {
-    /* R319 (c1-A · B1b): dark scrim — the paper twin at 92% (the
-       reference's own night menu veil: the sheet reads as paper over
-       paper, not a black hole). */
-    background: rgba(246,248,250,0.92); /* color-gate: allow — R319 (c1-A · B1b): drawer scrim, dark theme — paper twin #F6F8FA (var(--text) dark) at 92%, the reference's night menu veil */
+    /* r435 — the R319 near-white veil (rgba(246,248,250,0.92)) predates
+       the world canon and fought it: in dark mode it washed the page
+       behind the drawer to a COOL gray (229,231,233 measured) sitting
+       beside the WARM cream drawer panel (--w-ink = #F5EFE2 in dark) —
+       two conflicting light surfaces, the reported «sidebar theme»
+       clash. The night veil now rides the theme's own paper token
+       (dark ground #141126): the page dims INTO the dark ground and
+       the inverted cream panel reads as the one bright sheet, the
+       same grammar the light theme already uses (ink veil / ink
+       panel). Probe-verified at 390px in both themes. */
+    background: color-mix(in srgb, var(--w-paper) 78%, transparent);
   }
 
   /* ═══ أُلارا night shell (r211 Superlist re-skin) ═══
