@@ -7,7 +7,6 @@
  */
 import { buildFrames, buildRosettes, buildSeals, type StationSealArt } from './engraver';
 
-export type { StationSealArt };
 
 export const STATION_SEALS: readonly StationSealArt[] = buildSeals();
 

@@ -6,7 +6,7 @@ export interface InkFigureSpec {
   readonly scale: number;
 }
 
-export interface InkPlateSpec {
+interface InkPlateSpec {
   readonly id: string;
   readonly label: string;
   readonly scene: string;
@@ -14,7 +14,7 @@ export interface InkPlateSpec {
   readonly seed: number;
 }
 
-export interface InkFaceParams {
+interface InkFaceParams {
   readonly browAngleDeg: number;
   readonly browLift: number;
   readonly eyeOpen: number;
