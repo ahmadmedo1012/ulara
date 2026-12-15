@@ -402,6 +402,103 @@ describe("definitive auth death — flush abort + resurrection guard (gap 8)", (
   });
 });
 
+describe("concurrency — enqueue/flush serialization (slice 5, gap 3)", () => {
+  const definitive401 = () =>
+    new ApiError("UNAUTHENTICATED", "انتهت صلاحية الجلسة — سجّل الدخول من جديد", 401);
+
+  it("answer enqueued DURING a flush (slow sender) survives the writeback; sent items are gone", async () => {
+    await enqueueAnswer({ ...mcq("q1", 2), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 1), now: 20 });
+    const attempted: string[] = [];
+    const report = await flushAnswers(async (item) => {
+      attempted.push(item.id);
+      if (item.questionId === "q1") {
+        // The student taps q3 while q1's POST is in flight — the flush
+        // window is N × up-to-20s sends, the tap lands in storage long
+        // before the flush's final writeback.
+        await enqueueAnswer({ ...mcq("q3", 3), now: 30 });
+      }
+    });
+    expect(attempted).toEqual(["a1:q1", "a1:q2"]); // q3 not in the snapshot: not attempted this flush
+    expect(report).toMatchObject({ sent: 2, failed: 0, dropped: 0, remaining: 1 });
+    const items = await peekAnswers();
+    expect(items.map((q) => q.id)).toEqual(["a1:q3"]); // B survived, sent items gone
+    expect(items[0]).toMatchObject({ choiceIndex: 3, attempts: 0 });
+  });
+
+  it("Promise.all concurrent enqueues on different questions lose neither", async () => {
+    await Promise.all([
+      enqueueAnswer({ ...mcq("q1", 1), now: 10 }),
+      enqueueAnswer({ ...mcq("q2", 2), now: 20 }),
+      enqueueAnswer({ ...mcq("q3", 3), now: 30 }),
+    ]);
+    expect((await peekAnswers()).map((q) => q.id)).toEqual(["a1:q1", "a1:q2", "a1:q3"]);
+  });
+
+  it("concurrent enqueues on the SAME question still collapse newest-wins (lock is FIFO)", async () => {
+    await Promise.all([
+      enqueueAnswer({ ...mcq("q1", 1), now: 100 }),
+      enqueueAnswer({ ...mcq("q1", 3), now: 200 }),
+    ]);
+    const items = await peekAnswers();
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ choiceIndex: 3, enqueuedAt: 200 });
+  });
+
+  it("re-answering a question mid-flush: the stored newest copy survives even though the snapshot copy was sent", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 2), now: 20 });
+    const report = await flushAnswers(async (item) => {
+      if (item.questionId === "q1") {
+        // Re-tap q1 while its snapshot copy is in flight: storage holds
+        // the newest copy; the flush must not clobber it with "sent".
+        await enqueueAnswer({ ...mcq("q1", 3), now: 99 });
+      }
+    });
+    expect(report).toMatchObject({ sent: 2, failed: 0, dropped: 0, remaining: 1 });
+    const items = await peekAnswers();
+    expect(items.map((q) => q.id)).toEqual(["a1:q1"]);
+    expect(items[0]).toMatchObject({ choiceIndex: 3, enqueuedAt: 99, attempts: 0 });
+  });
+
+  it("enqueue during an ABORT-path flush (no wipe): carried-over survivors + mid-flush B survive, nothing resurrected", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 2), now: 20 });
+    await enqueueAnswer({ ...mcq("q3", 3), now: 30 });
+    const attempted: string[] = [];
+    const report = await flushAnswers(
+      async (item) => {
+        attempted.push(item.id);
+        // Tap q4 mid-flush, then the definitive 401 lands (injected
+        // sender: no session clear behind it).
+        await enqueueAnswer({ ...mcq("q4", 0), now: 40 });
+        throw definitive401();
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(attempted).toEqual(["a1:q1"]);
+    expect(report).toMatchObject({ sent: 0, failed: 1, dropped: 0, remaining: 4 });
+    const items = await peekAnswers();
+    expect(items.map((q) => q.id)).toEqual(["a1:q1", "a1:q2", "a1:q3", "a1:q4"]);
+    expect(items.map((q) => q.attempts)).toEqual([1, 0, 0, 0]);
+  });
+
+  it("enqueue then session wipe during an ABORT-path flush: storage stays empty (B dies with the session, no resurrection)", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 2), now: 20 });
+    const report = await flushAnswers(
+      async () => {
+        await enqueueAnswer({ ...mcq("q3", 3), now: 30 });
+        await clearAnswerQueue(); // the session-boundary wipe lands after B
+        throw definitive401();
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(report).toMatchObject({ sent: 0, failed: 1, dropped: 0, remaining: 0 });
+    expect(await peekAnswers()).toEqual([]);
+  });
+});
+
 describe("storage honesty", () => {
   it("persists under the documented key as JSON", async () => {
     await enqueueAnswer(mcq("q1", 1));

@@ -44,6 +44,18 @@
  *   · SESSION BOUNDARY: clearSession wipes this queue (session.ts
  *     purge), so one user's queued payloads never sit on-device for
  *     the next account.
+ *   · CONCURRENCY (slice 5): the whole queue is one JSON array under
+ *     one AsyncStorage key, so every read-modify-write is serialized
+ *     on a module-level promise-chain mutex (`withMutationLock`):
+ *     enqueue's read+write, removeAnswer, clearAnswerQueue, and the
+ *     flush's final writeback. The flush's snapshot-read and its
+ *     per-item sends stay UNLOCKED (a tap must never wait up to 20s
+ *     behind a POST); instead the writeback re-reads storage UNDER
+ *     the lock and merges (see `mergeFlushWriteback`), so an answer
+ *     enqueued mid-flush — a window of N × up-to-20s sends — survives
+ *     instead of being clobbered by writeAll(survivors). The slice-4
+ *     abort re-read is subsumed by that same merge: iterating the
+ *     re-read storage is exactly "keep only ids still stored".
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiError } from "@/api/client";
@@ -144,6 +156,31 @@ async function writeAll(items: QueuedAnswer[]): Promise<void> {
   }
 }
 
+/* ── mutation lock (slice 5) ───────────────────────────────────────────
+ * Promise-chain mutex around every read-modify-write of the queue
+ * blob. Jobs run FIFO in call order; a rejected job never poisons
+ * the chain. IDLE FAST PATH: when nothing is in flight the job starts
+ * SYNCHRONOUSLY (its first AsyncStorage call is issued before
+ * `withMutationLock` returns) — slice 4's session boundary depends on
+ * `clearAnswerQueue()` ISSUING its removeItem synchronously, before
+ * the purge's first await (session.ts), so a contended-only chain
+ * would silently defer the wipe behind a microtask and could lose
+ * the race against a concurrent flush re-read. Sections must call
+ * only the raw readAll/writeAll/removeItem primitives — never the
+ * public locked APIs (that would deadlock) and never the sender. */
+let mutationChain: Promise<void> | null = null;
+
+function withMutationLock<T>(run: () => Promise<T>): Promise<T> {
+  const result = mutationChain === null ? run() : mutationChain.then(run);
+  const holder: { tail?: Promise<void> } = {};
+  const settle = (): void => {
+    if (mutationChain === holder.tail) mutationChain = null;
+  };
+  holder.tail = result.then(settle, settle);
+  mutationChain = holder.tail;
+  return result;
+}
+
 /* ── public API ──────────────────────────────────────────────────────── */
 
 /**
@@ -167,15 +204,21 @@ export async function enqueueAnswer(input: AnswerInput): Promise<QueuedAnswer> {
     enqueuedAt: now ?? Date.now(),
     attempts: 0,
   };
-  const items = await readAll();
-  const at = items.findIndex((q) => q.id === item.id);
-  if (at === -1) {
-    items.push(item);
-  } else {
-    items[at] = item;
-  }
-  await writeAll(items);
-  return item;
+  // Read-modify-write INSIDE the mutation lock: two rapid concurrent
+  // enqueues previously both read the same array and the second
+  // writeAll clobbered the first (lost tap). Validation + item
+  // construction stay outside the lock — invalid input never queues.
+  return withMutationLock(async () => {
+    const items = await readAll();
+    const at = items.findIndex((q) => q.id === item.id);
+    if (at === -1) {
+      items.push(item);
+    } else {
+      items[at] = item;
+    }
+    await writeAll(items);
+    return item;
+  });
 }
 
 /** Read-only snapshot, FIFO by enqueuedAt (for UI + tests). */
@@ -190,13 +233,21 @@ export async function pendingAnswerCount(): Promise<number> {
 
 /** Remove one queued answer by id (manual discard / test hook). */
 export async function removeAnswer(id: string): Promise<void> {
-  const items = (await readAll()).filter((q) => q.id !== id);
-  await writeAll(items);
+  await withMutationLock(async () => {
+    const items = (await readAll()).filter((q) => q.id !== id);
+    await writeAll(items);
+  });
 }
 
 /** Clear the whole queue (logout hygiene / tests). */
 export async function clearAnswerQueue(): Promise<void> {
-  await AsyncStorage.removeItem(ANSWER_QUEUE_STORAGE_KEY).catch(() => undefined);
+  // Under the same lock so a wipe can never land between a flush's
+  // writeback re-read and its write (resurrection), nor be clobbered
+  // by one. Idle fast path in `withMutationLock` keeps the slice-4
+  // synchronous-issue ordering the session purge relies on.
+  await withMutationLock(async () => {
+    await AsyncStorage.removeItem(ANSWER_QUEUE_STORAGE_KEY).catch(() => undefined);
+  });
 }
 
 export interface FlushOptions {
@@ -222,6 +273,65 @@ const isDefinitiveAuthDeath = (error: unknown): boolean =>
 
 let flushInFlight: Promise<FlushReport> | null = null;
 
+/** Field-exact equality of two stored copies of the same queue id
+ * (both sides come from `readAll`, so absent-vs-undefined is already
+ * normalized by the JSON round-trip). */
+const isSameStoredCopy = (a: QueuedAnswer, b: QueuedAnswer): boolean =>
+  a.attemptId === b.attemptId &&
+  a.questionId === b.questionId &&
+  a.answerText === b.answerText &&
+  a.choiceIndex === b.choiceIndex &&
+  a.enqueuedAt === b.enqueuedAt &&
+  a.attempts === b.attempts &&
+  a.lastTriedAt === b.lastTriedAt &&
+  a.lastError === b.lastError;
+
+/**
+ * The flush writeback merge (slice 5), computed against a FRESH
+ * `readAll()` taken under the mutation lock at writeback time:
+ *
+ *   · stored id NOT in the flush snapshot — enqueued mid-flush, never
+ *     attempted this pass: survives untouched (no loss). On the abort
+ *     path this also covers an enqueue that landed after a wipe:
+ *     it is a current storage entry, not a survivor.
+ *   · stored copy DIFFERS from its snapshot copy — re-answered
+ *     mid-flush (newest-wins replaced it in storage): the stored
+ *     newest copy survives, even if this flush already sent, dropped,
+ *     or failed the snapshot copy. It re-sends next flush; the server
+ *     keeps the latest per question, so no corruption.
+ *   · stored copy IDENTICAL to snapshot and id in `survivors` —
+ *     transient failure / unattempted tail: the survivor copy wins
+ *     (it carries attempts+1/lastError). On the definitive-abort
+ *     path this is slice 4's resurrection guard, unified: iterating
+ *     `stored` means a survivor whose id a concurrent clearSession
+ *     wipe removed never reaches this branch and is not written back.
+ *   · stored copy identical and id NOT in `survivors` — sent or
+ *     dropped this flush: gone for good.
+ *
+ * With no mid-flush mutation, `stored` equals the snapshot and the
+ * result is exactly `survivors` in snapshot order — the pre-slice-5
+ * writeback, byte-for-byte.
+ */
+function mergeFlushWriteback(
+  snapshot: QueuedAnswer[],
+  survivors: QueuedAnswer[],
+  stored: QueuedAnswer[],
+): QueuedAnswer[] {
+  const snapshotById = new Map(snapshot.map((q) => [q.id, q]));
+  const survivorById = new Map(survivors.map((q) => [q.id, q]));
+  const merged: QueuedAnswer[] = [];
+  for (const storedItem of stored) {
+    const snap = snapshotById.get(storedItem.id);
+    if (!snap || !isSameStoredCopy(storedItem, snap)) {
+      merged.push(storedItem);
+      continue;
+    }
+    const survivor = survivorById.get(storedItem.id);
+    if (survivor) merged.push(survivor);
+  }
+  return merged;
+}
+
 /**
  * Flush the queue FIFO through the injected sender. Concurrent calls
  * share one run (single-flight). Failures re-queue with attempts/lastError
@@ -240,7 +350,6 @@ export async function flushAnswers(sender: AnswerSender, options: FlushOptions =
     // item is attempted once per flush.
     const queue = await readAll();
     const survivors: QueuedAnswer[] = [];
-    let authDeath = false;
     for (let idx = 0; idx < queue.length; idx += 1) {
       const item = queue[idx];
       try {
@@ -268,31 +377,29 @@ export async function flushAnswers(sender: AnswerSender, options: FlushOptions =
           // (one clearSession/sessionEpoch bump per item). Remaining
           // items are carried over UNATTEMPTED (no attempts bump) so a
           // sender that throws definitive WITHOUT a session clear
-          // behind it loses nothing; the writeback below decides what
-          // actually survives.
-          authDeath = true;
+          // behind it loses nothing; the writeback merge below decides
+          // what actually survives.
           survivors.push(...queue.slice(idx + 1));
           break;
         }
       }
     }
-    let remainingItems = survivors;
-    if (authDeath) {
-      // Resurrection guard (abort path only — normal/transient flushes
-      // keep the historical writeback untouched): clearSession, fired
-      // by the bridge BEFORE the sender threw, wipes this queue
-      // mid-flush, so writing the stale survivor snapshot back would
-      // resurrect the dead session's payloads on-device (replayable
-      // under the NEXT account). Re-read storage and keep only ids
-      // still stored: if the clear landed, nothing is written back;
-      // if no clear landed (injected sender only), every carried-over
-      // item survives intact. The re-read is issued after the
-      // sender threw, i.e. after clearSession already issued its
-      // removeItem, so the read observes the wipe.
-      const storedIds = new Set((await readAll()).map((q) => q.id));
-      remainingItems = survivors.filter((q) => storedIds.has(q.id));
-    }
-    await writeAll(remainingItems);
+    // Final writeback INSIDE the mutation lock (slice 5): re-read
+    // storage and merge (`mergeFlushWriteback`) instead of blindly
+    // writing `survivors`, so answers enqueued mid-flush survive.
+    // This subsumes slice 4's abort-path resurrection guard — the
+    // guard's re-read was issued after the sender threw, i.e. after
+    // clearSession already issued its removeItem, so it observed the
+    // wipe; the locked re-read here observes the same state (and a
+    // wipe queued behind this section still lands after it, via the
+    // same lock). Normal/transient flushes with no mid-flush mutation
+    // merge to exactly `survivors` — historical writeback unchanged.
+    const remainingItems = await withMutationLock(async () => {
+      const stored = await readAll();
+      const merged = mergeFlushWriteback(queue, survivors, stored);
+      await writeAll(merged);
+      return merged;
+    });
     report.remaining = remainingItems.length;
     return report;
   })();
