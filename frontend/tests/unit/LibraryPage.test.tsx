@@ -9,6 +9,9 @@
  *    else is escaped).
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { sanitizeSnippetHtml, default as LibraryPage } from '../../src/pages/student/LibraryPage';
@@ -274,5 +277,60 @@ describe('LibraryPage mobile category-filter Sheet (23-a / 21-b hand-off)', () =
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(lastBooksCategory()).toBeUndefined();
+  });
+});
+
+/* ── r431 slice 15 (#7) — research search focus carries the house ring ──
+   Inventory-2 #7: `.rs-search:focus-within input` showed only an accent
+   border (outline: none, no ring token) — a thin cue beside the house
+   ring everywhere else (motion.css universal :focus-visible ring,
+   world/theme.css --w-ring capstone, world/controls.css
+   .input:focus-visible royal ring). The admin mirror
+   (.admin-students-search:focus-within, admin.css) paints --w-ring on
+   its WRAPPER because there the wrapper is the pill (border/ground/
+   radius) and the input inside is bare. This seat's DOM is the inverse:
+   .rs-search is only `position: relative` (icon + clear are absolute
+   inside it) and the INPUT owns the border/ground/radius — a wrapper
+   shadow would be a square frame detached from the input's corners.
+   So the same token transplants onto the well itself under
+   :focus-visible, leaving the focus-within accent border untouched.
+   jsdom cannot resolve the cascade, so (slice 8/9 idiom) the pins are
+   source/token assertions + one rendered seat pin. */
+const pinRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const pinRead = (p: string) => readFileSync(path.join(pinRoot, p), 'utf8');
+const pinStrip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+describe('r431 slice 15 (#7) — research search focus carries the house ring token', () => {
+  it('the input carries --w-ring under :focus-visible; the accent focus-within border is preserved', () => {
+    const css = pinStrip(pinRead('src/styles/research.css'));
+    expect(css).toMatch(/\.rs-search input:focus-visible\s*\{\s*box-shadow: var\(--w-ring\);\s*\}/);
+    expect(css).toMatch(/\.rs-search:focus-within input\s*\{\s*border-color: var\(--accent\);\s*outline: none;\s*\}/);
+  });
+
+  it('the --w-ring token is the paper-gap + royal ring in both themes (world-contract.css)', () => {
+    const css = pinStrip(pinRead('src/styles/tokens/world-contract.css'));
+    expect(css.match(/--w-ring: 0 0 0 3px var\(--w-paper\), 0 0 0 5px var\(--w-royal\);/g)).toHaveLength(2);
+  });
+
+  it('the wrapper owns no box (position only) — the input is the well the ring must ride', () => {
+    const css = pinStrip(pinRead('src/styles/research.css'));
+    expect(css).toMatch(/\.rs-search\s*\{\s*position: relative;\s*\}/);
+    expect(css).not.toMatch(/\.rs-search\s*\{[^}]*box-shadow/);
+    expect(css).toMatch(/\.rs-search input\s*\{[^}]*border: 1px solid var\(--border\);[^}]*border-radius: var\(--r-sm\);/);
+  });
+
+  it('the rendered search input sits in .rs-search beside its icon (the seat the selector targets)', () => {
+    setNarrowViewport(false);
+    render(
+      <MemoryRouter>
+        <LibraryPage />
+      </MemoryRouter>,
+    );
+
+    const input = screen.getByPlaceholderText('ابحث عن كتاب أو مؤلف…');
+    const well = input.closest('.rs-search');
+    expect(well).not.toBeNull();
+    expect(well?.querySelector('.rs-search-icon')).not.toBeNull();
+    expect(well?.contains(input)).toBe(true);
   });
 });

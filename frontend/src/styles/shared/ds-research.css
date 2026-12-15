@@ -492,17 +492,9 @@
     color: var(--text-secondary);
   }
 
-  /* The backend support-code chip (D17-3: English UPPER_SNAKE code,
-     Arabic message beside it). */
-  .r305rp .r305rp-rev-err-code,
-  body:has(.r305rp) .r305rp-rev-err-code {
-    flex: none;
-    font-size: var(--fs-xxs);
-    color: var(--danger-ink);
-    border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
-    border-radius: var(--r-sm);
-    padding: var(--sp-0-5) var(--sp-1-5);
-  }
+  /* r431 slice 13: the .r305rp-rev-err-code chip rules retired with the
+     visible support-code chip — the code now rides as data-support-code
+     on the failure row, never visible. */
 
   /* Technical empty states inside the workspace (title + honest sub). */
   .r305rp .r305rp-rev-empty-title,

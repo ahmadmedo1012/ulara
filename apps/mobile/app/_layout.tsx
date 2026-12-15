@@ -1,7 +1,7 @@
 import "@/global.css";
 import { I18nManager } from "react-native";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Stack } from "expo-router";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -52,6 +52,10 @@ import { useSessionRecovery } from "@/hooks/useSessionRecovery";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { installGlobalErrorHandlers, crumb } from "@/lib/telemetry";
 import { ensureRTL } from "@/lib/rtl";
+// r431 slice 12 (G4) — the boot-gate predicate + splash watchdog,
+// extracted pure to src/lib/bootGate.ts (the render nets skip every
+// _layout file, so the gate contract is pinned there, not here).
+import { isBootGateOpen, scheduleSplashWatchdog, type BootGateInputs } from "@/lib/bootGate";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { stackAnimation } from "@/motion";
 import { BlockingUpdateGate, useAppUpdates, useVersionGate } from "@/lib/updates";
@@ -126,7 +130,12 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts(fontMap as unknown as Record<string, number>);
+  const [loaded, fontError] = useFonts(fontMap as unknown as Record<string, number>);
+  // r430 B2: a font-load FAILURE must not wedge the splash forever —
+  // `loaded` stays false on error, and the gate below returned null
+  // with the splash held (preventAutoHide + never hideAsync). The
+  // honest degrade is the platform font stack, not a frozen splash.
+  const fontsReady = loaded || !!fontError;
   const hydrate = useSession((s) => s.hydrate);
   // R326 M1.3(e): one controlled reload if the native RTL direction hasn't
   // been applied yet (first-ever launch). While the check runs we keep the
@@ -138,6 +147,17 @@ export default function RootLayout() {
   // moment the eye watches the handoff). The store flips the flag on
   // rehydrate success AND storage failure, so the gate can never wedge.
   const themeHydrated = useThemeHydrated();
+  // r431 slice 12 (G4) — last-resort splash watchdog release: flipped
+  // by the watchdog effect below if the gate is STILL closed after
+  // SPLASH_WATCHDOG_MS, so a hang outside the bounded inputs (the
+  // font loader itself, a future input) opens the gate with defaults
+  // instead of freezing the splash forever.
+  const [watchdogReleased, setWatchdogReleased] = useState(false);
+  const gateOpen = watchdogReleased || isBootGateOpen({ fontsReady, rtlReady, themeHydrated });
+  const gateInputsRef = useRef<BootGateInputs>({ fontsReady: false, rtlReady: false, themeHydrated: false });
+  useEffect(() => {
+    gateInputsRef.current = { fontsReady, rtlReady, themeHydrated };
+  });
   // R326 M0.7 — the server-issued minimum-version floor: below it, the
   // blocking gate replaces the app (nothing runs under the floor).
   const gate = useVersionGate();
@@ -163,12 +183,20 @@ export default function RootLayout() {
 
   useEffect(() => {
     let cancelled = false;
-    void ensureRTL().then((reloading) => {
-      if (!cancelled && !reloading) {
-        crumb(bootMs("rtl ready"));
-        setRtlReady(true);
-      }
-    });
+    void ensureRTL().then(
+      (reloading) => {
+        if (!cancelled && !reloading) {
+          crumb(bootMs("rtl ready"));
+          setRtlReady(true);
+        }
+      },
+      // Belt: ensureRTL never rejects by design, but a future edit must
+      // not be able to re-wedge the splash gate with an unhandled
+      // rejection — RTL-ready is the safe degrade.
+      () => {
+        if (!cancelled) setRtlReady(true);
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -181,13 +209,34 @@ export default function RootLayout() {
   useSessionRecovery();
 
   useEffect(() => {
-    if (loaded && rtlReady && themeHydrated) {
+    if (isBootGateOpen({ fontsReady, rtlReady, themeHydrated })) {
       crumb(bootMs("fonts+rtl+theme ready — splash handoff (first frame)"));
       void SplashScreen.hideAsync().catch(() => undefined);
     }
-  }, [loaded, rtlReady, themeHydrated]);
+  }, [fontsReady, rtlReady, themeHydrated]);
 
-  if (!loaded || !rtlReady || !themeHydrated) {
+  // r431 slice 12 (G4) — the splash watchdog: ONE timer armed while
+  // the gate is closed (gateOpen flips false→true exactly once, so
+  // input progress never re-arms it). Gate-open — or unmount — runs
+  // the cleanup, which disarms it: it can never fire after a normal
+  // handoff or setState on an unmounted root. If it fires, every
+  // bounded input has already had its chance (8s > the 5s per-input
+  // bound in bootGate.ts), so this is a hang OUTSIDE those bounds:
+  // crumb it on the boot timeline, force-release the gate with
+  // defaults, and take the same hideAsync path as the handoff.
+  useEffect(() => {
+    if (gateOpen) return undefined;
+    return scheduleSplashWatchdog({
+      getInputs: () => gateInputsRef.current,
+      onFire: () => {
+        crumb(bootMs("splash watchdog fired — gate still closed, force-releasing splash"));
+        setWatchdogReleased(true);
+        void SplashScreen.hideAsync().catch(() => undefined);
+      },
+    });
+  }, [gateOpen]);
+
+  if (!gateOpen) {
     return null;
   }
 

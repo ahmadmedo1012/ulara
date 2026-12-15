@@ -24,6 +24,9 @@
  *    id gating.
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -1211,5 +1214,122 @@ describe('GradeAttemptModal — verdicts → payload → finalize', () => {
       { answers: [{ answerId: 'a1', isCorrect: true, feedback: 'جيدة' }] },
     );
     expect(invalidatedKeys()).toContainEqual(['exams']);
+  });
+});
+
+/* ── 7. r431 slice 9 (#8) — the 44px touch floor on the modal close seats ──
+   Inventory #8 cited ExamAuthorPage.tsx:294 / :358-384; at 594e78f5 those
+   lines are the edit-draft validators and the lifecycle rail — the seat
+   enumeration over the whole file found every control already ≥44px on
+   touch EXCEPT the four modals' bare .icon-btn close buttons: world
+   controls.css floors .icon-btn at 40px in @layer components, where it
+   beats the r170e (pointer: coarse) 44px floor (same layer, later
+   import). The fix pins min-* on the --w-touch token at the unscoped
+   modal section of ds-core.css (pages layer > components) — the house
+   scoped-pin pattern (cf. .exa-section-actions .btn). jsdom cannot
+   resolve the cascade, so the pins are source/token assertions (the
+   r170e/G-final idiom) + one rendered class pin. */
+const pinRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const pinRead = (p: string) => readFileSync(path.join(pinRoot, p), 'utf8');
+const pinStrip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+describe('r431 slice 9 (#8) — exam modal close seats meet the 44px touch floor', () => {
+  it('ds-core.css pins .exa-close-btn to the --w-touch token on both axes', () => {
+    const css = pinStrip(pinRead('src/styles/teacher/ds-core.css'));
+    expect(css).toMatch(/\.exa-close-btn\s*\{\s*min-block-size: var\(--w-touch\);\s*min-inline-size: var\(--w-touch\);\s*\}/);
+  });
+
+  it('the --w-touch token itself is the 44px floor (world-contract.css)', () => {
+    const css = pinStrip(pinRead('src/styles/tokens/world-contract.css'));
+    expect(css).toContain('--w-touch: 44px;');
+  });
+
+  it('all four authoring modals carry the pin class — no bare .icon-btn close left', () => {
+    const src = pinStrip(pinRead('src/pages/teacher/ExamAuthorPages.tsx'));
+    expect(src.match(/className="icon-btn exa-close-btn"/g)).toHaveLength(4);
+    expect(src).not.toContain('className="icon-btn"');
+  });
+
+  it('the rendered create-question close seat wears the pin class', async () => {
+    const dialog = await openCreateQuestionModal();
+    expect(within(dialog).getByRole('button', { name: 'إغلاق' })).toHaveClass('icon-btn', 'exa-close-btn');
+  });
+});
+
+/* ── 8. r431 slice 10 (#9) — no magic-number height: the 44px token or none ──
+   Inventory #9 cited inline `style={{height:44}}` at ExamAuthorPages
+   ~:432/:498 with TabRow.tsx:125 as the token house reference. At
+   b40bdce7 both citations have drifted completely: :432 is the closing
+   brace of normalizeTags and :498 is the choices trim in
+   buildCreateQuestionInput; there is no TabRow.tsx anywhere in
+   frontend/src (the nearest Tabs primitive lives in
+   primitives/index.tsx and carries no inline height), and a grep for
+   `height` over the whole file returns zero hits — the only style
+   objects are marginBlockEnd on var(--sp-3) (×2) and a minWidth:140
+   (a different dimension/value, reported and left untouched). The
+   token the citation meant is verified at the seat:
+   world-contract.css:97 defines --w-touch as exactly 44px, so any
+   future 44px seat must ride var(--w-touch) (pixel-identical by
+   construction) — pin that no numeric height can land in this file. */
+describe('r431 slice 10 (#9) — ExamAuthorPages carries no magic-number height', () => {
+  it('the --w-touch token is the 44px value a height would ride (world-contract.css)', () => {
+    const css = pinStrip(pinRead('src/styles/tokens/world-contract.css'));
+    expect(css).toContain('--w-touch: 44px;');
+  });
+
+  it('no numeric height literal exists in ExamAuthorPages.tsx', () => {
+    const src = pinStrip(pinRead('src/pages/teacher/ExamAuthorPages.tsx'));
+    expect(src).not.toMatch(/height\s*:\s*44\b/);
+    expect(src).not.toMatch(/height\s*:\s*\d/);
+    expect(src).not.toMatch(/height\s*=\s*\{\s*44\s*\}/);
+  });
+});
+
+/* ── 9. r431 slice 11 (#10) — the index keys are forced: choices carry no id ──
+   Inventory #10 cited key={i} on a service list at ExamAuthorPages
+   ~:2754. At b40bdce7 :2754 is the AttemptsSection student cell
+   (the pendingReview span) and the word service appears nowhere in
+   the file — the citation has drifted. The file's only index keys
+   are the two choices lists: the read-only bank panel
+   (key={i}, :1137) and the draft editor (key={index}, :1513). Both
+   iterate string[] with no id field to key by — QuestionRow.choices
+   is string[] | null (hooks/resources/exams.ts:24) and
+   QuestionDraftState.choices is string[] (:440), initialised to
+   ['', ''] and grown with '' appends, so the choice text itself
+   collides as a key from the first mount; validation (:463-467)
+   checks emptiness/length, never uniqueness. Position IS the wire
+   identity here: the answer key is an index into choices (the rows
+   render i+1, correctIndex/removeChoice operate by index). Every
+   id-bearing sibling list in the file already keys by its stable
+   field (t.id, c.id, question.id, item.id, eq.id, p.answerId);
+   inventing parallel ids for the choices would fabricate state the
+   wire shape does not carry — refused. Pin the forced seats and
+   the house pattern around them. */
+describe('r431 slice 11 (#10) — index keys only where choices carry no id', () => {
+  it('exactly two index keys exist, both on the choices lists', () => {
+    const src = pinStrip(pinRead('src/pages/teacher/ExamAuthorPages.tsx'));
+    expect(src.match(/key=\{(?:i|index)\}/g)).toHaveLength(2);
+    expect(src).toContain('question.choices.map((choice, i) => (');
+    expect(src).toContain('<li key={i} className="exa-choice">');
+    expect(src).toContain('draft.choices.map((choice, index) => (');
+    expect(src).toContain('<div key={index} className="exa-choice-row">');
+  });
+
+  it('choices carry no id field on either surface (string[], dup/empty at mount)', () => {
+    const src = pinStrip(pinRead('src/pages/teacher/ExamAuthorPages.tsx'));
+    const exams = pinStrip(pinRead('src/hooks/resources/exams.ts'));
+    expect(exams).toContain('choices: string[] | null;');
+    expect(src).toContain('choices: string[];');
+    expect(src).toContain("choices: ['', ''],");
+  });
+
+  it('every id-bearing sibling list keys by its stable field (house pattern)', () => {
+    const src = pinStrip(pinRead('src/pages/teacher/ExamAuthorPages.tsx'));
+    expect(src).toContain('key={t.id}');
+    expect(src).toContain('key={c.id}');
+    expect(src).toContain('key={question.id}');
+    expect(src).toContain('key={item.id}');
+    expect(src).toContain('key={eq.id}');
+    expect(src).toContain('key={p.answerId}');
   });
 });

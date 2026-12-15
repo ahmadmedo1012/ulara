@@ -27,11 +27,21 @@ import { StatStripSkeleton } from '../../components/owner/StripSkeletons';
 import { ChartFrame } from '../../components/charts/ChartFrame';
 import { cartesianOptions, radialOptions, chartColors, useChartThemeKey } from '../../lib/chartTheme';
 import { useOwnerGovernance, useOwnerLoginAnalytics } from '../../hooks/useOwner';
-import { countAr } from '../../lib/format';
+import { countAr, formatDateAr } from '../../lib/format';
+import { loginFailureReasonLabel } from '../../lib/ownerLabels';
 import { useReducedMotion } from '../../components/motion';
 import { formatNum } from '../../utils/numbers';
 
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, ArcElement, Filler, Tooltip, Legend);
+
+/* The backend's weeklyGrowth.week is to_char(date_trunc('week', …),
+ * 'YYYY-MM-DD') — a single Monday date (owner.routes.ts GET
+ * /governance), not a range/week key — so formatDateAr fits the chart
+ * labels and the ChartFrame table verbatim. formatDateAr returns ''
+ * for an unparseable key (formatDate's guard); `|| '—'` keeps the
+ * house missing-date convention and guarantees no raw ISO key is
+ * ever visible. */
+const weekLabelAr = (week: string) => formatDateAr(week) || '—';
 
 /** The StatStrip's shape-matched pending placeholder (R190 D4 —
  *  three cells, one per governance fact) — r299: consumed from the
@@ -64,7 +74,7 @@ export function OwnerGovernancePage() {
     if (!govData) return null;
     const weeklyGrowth = govData.weeklyGrowth ?? [];
     return {
-      labels: weeklyGrowth.map((w) => w.week),
+      labels: weeklyGrowth.map((w) => weekLabelAr(w.week)),
       datasets: [
         {
           label: 'مستخدمون جدد',
@@ -161,15 +171,23 @@ export function OwnerGovernancePage() {
     ? `مخطط خطّي لنموّ المستخدمين. مستخدمون جدد أسبوعياً على مدى ${growthWindow}`
     : 'مخطط خطّي لنموّ المستخدمين. مستخدمون جدد أسبوعياً';
 
-  /* R359 (W2-e) — the daily/reason register columns: mono dates and
-   * reasons (bidi-isolated Latin runs), numeric counts. */
+  /* R359 (W2-e) registers, r431 slice 14: the mono register now
+   * governs only the daily date's numerals — the date itself speaks
+   * Arabic via formatDateAr (the backend ships raw SQL `YYYY-MM-DD`,
+   * owner.routes.ts login-analytics). The reason column drops mono:
+   * the login-failure code is a machine diagnostic, never visible
+   * copy (lead call — voice law wins for machine codes; slice-1/12/13
+   * precedent), so the cell shows the Arabic label from
+   * lib/ownerLabels and the raw code rides `data-support-code`.
+   * DataSheet owns its <td>/<tr> with no cell-attribute prop, so the
+   * wrapping <span> inside the cell is the smallest honest seat. */
   const dailyColumns: DataSheetColumn<{ date: string; success: number; failure: number }>[] = [
-    { key: 'date', label: 'التاريخ', mono: true, render: (d) => <bdi>{d.date}</bdi> },
+    { key: 'date', label: 'التاريخ', mono: true, render: (d) => <bdi>{formatDateAr(d.date)}</bdi> },
     { key: 'success', label: 'ناجحة', numeric: true, render: (d) => formatNum(d.success) },
     { key: 'failure', label: 'فاشلة', numeric: true, render: (d) => formatNum(d.failure) },
   ];
   const reasonColumns: DataSheetColumn<{ reason: string; count: number }>[] = [
-    { key: 'reason', label: 'السبب', mono: true, render: (r) => <bdi>{r.reason}</bdi> },
+    { key: 'reason', label: 'السبب', render: (r) => <span data-support-code={r.reason || undefined}>{loginFailureReasonLabel(r.reason)}</span> },
     { key: 'count', label: 'العدد', numeric: true, render: (r) => formatNum(r.count) },
   ];
 
@@ -262,7 +280,7 @@ export function OwnerGovernancePage() {
               table={{
                 caption: 'نموّ المستخدمين الأسبوعي',
                 columns: ['الأسبوع', 'مستخدمون جدد'],
-                rows: (govData.weeklyGrowth ?? []).map((w) => [w.week, w.count]),
+                rows: (govData.weeklyGrowth ?? []).map((w) => [weekLabelAr(w.week), w.count]),
               }}
             >
               <Line key={themeKey} data={growthChartData!} options={growthOptions} />

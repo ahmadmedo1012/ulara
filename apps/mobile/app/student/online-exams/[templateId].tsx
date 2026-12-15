@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { AppState, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,8 +12,8 @@ import Clock from "lucide-react-native/icons/clock";
 import Flag from "lucide-react-native/icons/flag";
 import Hourglass from "lucide-react-native/icons/hourglass";
 import LayoutGrid from "lucide-react-native/icons/layout-grid";
+import { isSessionUnverified, subscribeSessionUnverified } from "@/api/client";
 import { examsApi, type ReviewPayload, type StartExamPayload, type SubmitExamResult } from "@/api/exams";
-import { ApiError } from "@/api/client";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useStatusTones } from "@/design/theme";
 import { sp, radius, touchFloor, type } from "@/design/tokens";
@@ -31,7 +31,7 @@ import { toast } from "@/components/ui/toast";
 import { PressableScale } from "@/motion";
 import { humanizeError } from "@/lib/errors";
 import { useNetworkStatus } from "@/lib/resilience/network";
-import { enqueueAnswer, flushAnswers, peekAnswers, sendAnswerViaExamsApi } from "@/lib/resilience/queue";
+import { enqueueAnswer, flushAnswers, isPermanentAnswerError, peekAnswers, QueueStorageError, sendAnswerViaExamsApi, type FlushReport } from "@/lib/resilience/queue";
 import { dateTime, latn } from "@/lib/format";
 import {
   AR_CHOICE_LETTERS,
@@ -90,9 +90,86 @@ export function deriveSaveChip(o: {
   return null;
 }
 
+/** Question ids in `queueIds` (stable `${attemptId}:${questionId}`)
+ * belonging to `attemptId` — prefix-exact, so another attempt's item
+ * never touches this attempt's chips even for the same question. */
+function qidsForAttempt(queueIds: readonly string[], attemptId: string): string[] {
+  const prefix = `${attemptId}:`;
+  return queueIds.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length));
+}
+
+/**
+ * Saved-set reconciliation after a queue flush — dropped ≠ saved.
+ * ONLY ids the flush actually SENT enter the saved set; ids it
+ * DROPPED (permanent 403/404) leave it, so a dropped-but-previously-
+ * saved question stops showing «saved» (deriveSaveChip's failed-first
+ * ladder covers the chip, this keeps the set itself honest).
+ * Transient survivors appear in neither report list and are left
+ * untouched here — they stay queued via `queuedQids`.
+ */
+export function savedQidsAfterFlush(
+  prevSaved: ReadonlySet<string>,
+  report: Pick<FlushReport, "sentQueueIds" | "droppedQueueIds" | "exhaustedQueueIds">,
+  attemptId: string,
+): ReadonlySet<string> {
+  let next = prevSaved;
+  for (const qid of qidsForAttempt(report.sentQueueIds, attemptId)) next = withQid(next, qid, true);
+  for (const qid of qidsForAttempt(report.droppedQueueIds, attemptId)) next = withQid(next, qid, false);
+  // Slice 7: an exhausted (retry-horizon) id is NOT saved either — it
+  // left the live queue without ever reaching the server.
+  for (const qid of qidsForAttempt(report.exhaustedQueueIds, attemptId)) next = withQid(next, qid, false);
+  return next;
+}
+
+/** Failed-set mirror of `savedQidsAfterFlush`: sent ids clear any
+ * prior failure; dropped ids enter it (the server refused the latest
+ * answer — «تعذّر الحفظ», never «saved»). */
+export function failedQidsAfterFlush(
+  prevFailed: ReadonlySet<string>,
+  report: Pick<FlushReport, "sentQueueIds" | "droppedQueueIds" | "exhaustedQueueIds">,
+  attemptId: string,
+): ReadonlySet<string> {
+  let next = prevFailed;
+  for (const qid of qidsForAttempt(report.sentQueueIds, attemptId)) next = withQid(next, qid, false);
+  for (const qid of qidsForAttempt(report.droppedQueueIds, attemptId)) next = withQid(next, qid, true);
+  // Slice 7: exhausted ids enter failed exactly like dropped — the
+  // answer is terminally unsent, so «تعذّر الحفظ», never a silent
+  // chip-less disappearance (the peek below already cleared queued).
+  for (const qid of qidsForAttempt(report.exhaustedQueueIds, attemptId)) next = withQid(next, qid, true);
+  return next;
+}
+
 /** Where an answer save goes: the durable queue whenever we're offline. */
 export function planAnswerSave(isOnline: boolean): "direct" | "queue" {
   return isOnline ? "direct" : "queue";
+}
+
+export type EnqueueOutcome = "queued" | "failed";
+
+export type SaveChipSets = "failed" | "queued" | "saved";
+
+/**
+ * Per-set truth after an enqueue settles (slice 6, durability honesty):
+ * a DURABLE enqueue puts the qid in `queued` only; a NON-durable one
+ * (QueueStorageError — the tap exists nowhere) puts it in `failed`
+ * only. `saved` always loses: neither outcome is a server save.
+ * Applied inside each set's functional updater by runAnswerSave for
+ * BOTH enqueue sites (offline plan + direct-send-failure fallback),
+ * so a failed durability can never leave a stale «queued» behind —
+ * deriveSaveChip's failed-first ladder then renders «failed».
+ */
+const ENQUEUE_OUTCOME_PRESENT: Record<EnqueueOutcome, Record<SaveChipSets, boolean>> = {
+  queued: { failed: false, queued: true, saved: false },
+  failed: { failed: true, queued: false, saved: false },
+};
+
+export function applyEnqueueOutcome(
+  prev: ReadonlySet<string>,
+  qid: string,
+  set: SaveChipSets,
+  outcome: EnqueueOutcome,
+): ReadonlySet<string> {
+  return withQid(prev, qid, ENQUEUE_OUTCOME_PRESENT[outcome][set]);
 }
 
 /** «لديك سؤالان بدون إجابة.» — the confirm-sheet warning (web grammar). */
@@ -420,39 +497,43 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
   /** Flush the durable queue (single-flight) and reconcile the chips. */
   const flushQueue = useCallback(
     async (attemptId: string, announce: boolean) => {
-      const before = await peekAnswers();
-      const mineBefore = new Set(
-        before.filter((q) => q.attemptId === attemptId).map((q) => q.questionId),
-      );
-      const report = await flushAnswers(sendAnswerViaExamsApi, {
-        shouldDrop: (e) => e instanceof ApiError && e.status === 404,
-      });
+      let report: FlushReport;
+      try {
+        report = await flushAnswers(sendAnswerViaExamsApi, {
+          shouldDrop: isPermanentAnswerError,
+        });
+      } catch (error) {
+        if (!(error instanceof QueueStorageError)) throw error;
+        // Writeback not durable (slice 6): storage still holds the
+        // pre-flush items, so they re-send next flush — never claim
+        // them sent/saved. Fall through with an empty report: the
+        // peek below reconciles `queued` from storage truth and the
+        // saved/failed helpers leave both sets untouched, and no
+        // «synced» toast fires. Resolving (vs rejecting into
+        // ExamNetGate's void onFlush / submit's race) keeps submit
+        // itself honest: it proceeds on the server truth, queued
+        // copies remain for the next flush.
+        report = {
+          sent: 0,
+          failed: 0,
+          dropped: 0,
+          remaining: 0,
+          sentQueueIds: [],
+          droppedQueueIds: [],
+          exhausted: 0,
+          exhaustedQueueIds: [],
+        };
+      }
       const after = await peekAnswers();
       const stillQueued = new Set(after.filter((q) => q.attemptId === attemptId).map((q) => q.questionId));
       setQueuedQids(stillQueued);
-      const gone = [...mineBefore].filter((qid) => !stillQueued.has(qid));
-      if (gone.length > 0) {
-        setSavedQids((prev) => {
-          const next = new Set(prev);
-          let changed = false;
-          for (const qid of gone)
-            if (!next.has(qid)) {
-              next.add(qid);
-              changed = true;
-            }
-          return changed ? next : prev;
-        });
-        setFailedQids((prev) => {
-          const next = new Set(prev);
-          let changed = false;
-          for (const qid of gone)
-            if (next.has(qid)) {
-              next.delete(qid);
-              changed = true;
-            }
-          return changed ? next : prev;
-        });
-      }
+      // Dropped ≠ saved: ONLY ids the flush actually sent enter the
+      // saved set. Ids it dropped (permanent 403/404) enter the failed
+      // set and leave saved — a refused answer must never show the
+      // «saved» chip. Transient survivors are in neither report list:
+      // they stay queued (stillQueued above), chip ladder unchanged.
+      setSavedQids((prev) => savedQidsAfterFlush(prev, report, attemptId));
+      setFailedQids((prev) => failedQidsAfterFlush(prev, report, attemptId));
       if (announce && report.sent > 0) {
         toast.success("تمت مزامنة إجاباتك المحفوظة.", "عاد الاتصال");
       }
@@ -462,8 +543,9 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
   );
 
   /* flush on reconnect + once per attempt while online (relaunch with a
-     resumed attempt may still hold queued answers from last session) —
-     both live inside ExamNetGate, mounted only while the attempt runs. */
+     resumed attempt may still hold queued answers from last session) +
+     on session recovery (slice 8: unverified→verified while online) —
+     all live inside ExamNetGate, mounted only while the attempt runs. */
 
   /* ── per-question autosave (chained online, durable offline) ─────── */
 
@@ -476,13 +558,23 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
       }
       const attemptId = attempt.attemptId;
 
+      // One settle path for both enqueue sites: durable → queued only,
+      // non-durable (QueueStorageError) → failed only (slice 6). A tap
+      // that did not persist must never show «queued».
+      const settleEnqueue = (outcome: EnqueueOutcome): void => {
+        setFailedQids((prev) => applyEnqueueOutcome(prev, qid, "failed", outcome));
+        setQueuedQids((prev) => applyEnqueueOutcome(prev, qid, "queued", outcome));
+        setSavedQids((prev) => applyEnqueueOutcome(prev, qid, "saved", outcome));
+      };
+
       if (planAnswerSave(isOnlineRef.current) === "queue") {
         // Offline: durable enqueue — flushAnswers picks it up on reconnect.
         setSavingQids((prev) => withQid(prev, qid, false));
         setSavedQids((prev) => withQid(prev, qid, false));
-        void enqueueAnswer({ attemptId, questionId: qid, ...payload })
-          .then(() => setQueuedQids((prev) => withQid(prev, qid, true)))
-          .catch(() => setFailedQids((prev) => withQid(prev, qid, true)));
+        void enqueueAnswer({ attemptId, questionId: qid, ...payload }).then(
+          () => settleEnqueue("queued"),
+          () => settleEnqueue("failed"),
+        );
         return;
       }
 
@@ -501,10 +593,11 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
             setSavedQids((prev) => withQid(prev, qid, false));
             try {
               await enqueueAnswer({ attemptId, questionId: qid, ...payload });
-              setQueuedQids((prev) => withQid(prev, qid, true));
-              setFailedQids((prev) => withQid(prev, qid, false));
+              settleEnqueue("queued");
             } catch {
-              setFailedQids((prev) => withQid(prev, qid, true));
+              // Fallback park was NOT durable either — failed chip,
+              // never queued (slice 6).
+              settleEnqueue("failed");
             }
           }
         })
@@ -1217,11 +1310,13 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
  * fail. The gate mounts exactly while an attempt is live (when
  * connectivity actually matters), keeps the runner's `isOnlineRef`
  * current for the queue-vs-direct save plan, drives the reconnect flush
- * (durable queue → server) + the once-per-attempt flush, and renders the
- * honest offline line. Production behavior is identical to the hook at
- * the top; the render net simply never reaches this branch.
+ * (durable queue → server) + the once-per-attempt flush + the
+ * session-recovery flush (slice 8), and renders the honest offline
+ * line. Production behavior is identical to the hook at the top; the
+ * render net simply never reaches this branch. Exported by name for
+ * the recovery suite (the route-helper pattern above).
  */
-function ExamNetGate({
+export function ExamNetGate({
   attemptId,
   isOnlineRef,
   onFlush,
@@ -1232,7 +1327,15 @@ function ExamNetGate({
 }) {
   const tones = useStatusTones();
   const { isOnline } = useNetworkStatus();
+  // Slice 8 — the session-recovery line: a transient refresh failure
+  // keeps the session unverified (client.ts), and the ladder /
+  // foreground / regain retry flips it back from inside the client
+  // with NO NetInfo change for this gate to re-render on. Subscribing
+  // to the flip is the only honest trigger; polling isSessionUnverified
+  // on renders would miss a recovery on a steady online line.
+  const sessionUnverified = useSyncExternalStore(subscribeSessionUnverified, isSessionUnverified);
   const wasOnlineRef = useRef(isOnline);
+  const wasUnverifiedRef = useRef(sessionUnverified);
   const flushedRef = useRef(false);
 
   useEffect(() => {
@@ -1240,16 +1343,28 @@ function ExamNetGate({
   }, [isOnline, isOnlineRef]);
 
   useEffect(() => {
-    const reconnected = wasOnlineRef.current === false;
+    const wasOnline = wasOnlineRef.current;
     wasOnlineRef.current = isOnline;
-    if (!isOnline) return;
+    const wasUnverified = wasUnverifiedRef.current;
+    wasUnverifiedRef.current = sessionUnverified;
+    const reconnected = wasOnline === false && isOnline;
+    const recovered = wasUnverified && !sessionUnverified;
+    // Flush ONLY on verified + online: never while unverified (the
+    // sends would burn attempts against a token the server has not
+    // re-minted) and never while offline. A recovery that lands while
+    // offline is not lost — the later reconnect flushes then.
+    if (!isOnline || sessionUnverified) return;
     // flush on reconnect (announce) + once per attempt while online —
     // a relaunch with a resumed attempt may still hold queued answers
-    // from the previous session.
-    if (!reconnected && flushedRef.current) return;
+    // from the previous session — + on the unverified→verified
+    // transition (slice 8). Recovery does not announce: connectivity
+    // did not necessarily return (the ladder can succeed on a steady
+    // online line), and the reconnect flush already owns that toast.
+    // Double-flushes need no new guard: flushAnswers is single-flight.
+    if (!reconnected && !recovered && flushedRef.current) return;
     flushedRef.current = true;
     void onFlush(attemptId, reconnected);
-  }, [isOnline, attemptId, onFlush]);
+  }, [isOnline, sessionUnverified, attemptId, onFlush]);
 
   if (isOnline) return null;
   return (

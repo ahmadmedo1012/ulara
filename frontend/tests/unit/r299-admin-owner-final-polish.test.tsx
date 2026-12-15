@@ -156,12 +156,15 @@ describe('AdminCoursesPage — modal close contract (r299)', () => {
 
 /* ═══ 2. OwnerAlertsPage — error severity reads urgent ═══════════ */
 
+/* r431 slice 18: title is the backend machine code (APP_INTERNAL,
+ * errorHandler.ts:35); the Arabic diagnostic sentence rides the
+ * message seat, where APP_* free-text passes through verbatim. */
 const ALERT_ERROR = {
   id: 'alert-err-1',
-  title: 'تعذّر الوصول إلى مخزن الملفات',
+  title: 'APP_INTERNAL',
   message: 'آخر فحص لم يتلقَّ ردًّا من المخزن.',
   severity: 'error',
-  category: 'system',
+  category: 'app',
   createdAt: '2026-10-01T10:00:00.000Z',
   resolvedAt: null,
   resolvedBy: null,
@@ -183,7 +186,7 @@ describe('OwnerAlertsPage — error-severity cards read urgent (r299)', () => {
 
   it('the card carries the error class and owner.css gives it the danger edge', async () => {
     renderWithProviders(<OwnerAlertsPage />);
-    await screen.findByText('تعذّر الوصول إلى مخزن الملفات');
+    await screen.findByText('خطأ داخلي في التطبيق');
 
     const card = document.querySelector('.owner-alert-card.error');
     expect(card).not.toBeNull();
@@ -198,7 +201,7 @@ describe('OwnerAlertsPage — error-severity cards read urgent (r299)', () => {
 
   it('r424-F7: the stamp reads relative, the absolute timestamp rides the title', async () => {
     renderWithProviders(<OwnerAlertsPage />);
-    await screen.findByText('تعذّر الوصول إلى مخزن الملفات');
+    await screen.findByText('خطأ داخلي في التطبيق');
     const zone = () => screen.queryByText(/منذ/);
     const stamp = await vi.waitFor(() => {
       const el = zone();

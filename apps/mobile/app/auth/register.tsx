@@ -10,6 +10,7 @@ import { usePalette } from "@/design/theme";
 import { sp, touchFloor } from "@/design/tokens";
 import { AppStatusBar } from "@/design/statusbar";
 import { FormScreen } from "@/components/ui/form";
+import { safeContinueParam } from "@/components/ui/boot";
 import { SectionBar } from "@/components/ui/screen";
 import { T } from "@/components/ui/text";
 import { Field, SecretField, SelectField } from "@/components/ui/fields";
@@ -40,7 +41,7 @@ const RANKS = [
  */
 export default function Register() {
   const p = usePalette();
-  const params = useLocalSearchParams<{ continue?: string }>();
+  const params = useLocalSearchParams<{ continue?: string | string[] }>();
   const register = useSession((s) => s.register);
   const [step, setStep] = useState<0 | 1>(0);
   const [role, setRole] = useState<"STUDENT" | "TEACHER">("STUDENT");
@@ -143,7 +144,10 @@ export default function Register() {
         inviteCode: inviteCode.trim() || undefined,
       });
       haptics.notify("success");
-      const cont = params.continue ? decodeURIComponent(params.continue) : null;
+      // r430 B2: the shared safe reader — a malformed/external continue
+      // can no longer throw AFTER the account exists (it read as a
+      // registration failure) or open-redirect the fresh session.
+      const cont = safeContinueParam(params.continue);
       router.replace(
         (user.currentInstitution ? cont ?? ROLE_HOME[user.role] ?? "/student/dashboard" : "/select-institution") as never,
       );

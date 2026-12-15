@@ -19,7 +19,7 @@ import { ConfirmDialog } from '../../components/owner/ConfirmDialog';
 import { api } from '../../lib/api';
 import { apiErrorMessage } from '../../hooks/useResources';
 import { useResolveAlert, type OperationalAlert } from '../../hooks/useOwner';
-import { SEVERITY_LABELS, SEVERITY_COLORS, CATEGORY_LABELS, isCriticalAlert } from '../../lib/ownerLabels';
+import { SEVERITY_LABELS, SEVERITY_COLORS, CATEGORY_LABELS, isCriticalAlert, operationalAlertTitleLabel, operationalAlertMessageLabel } from '../../lib/ownerLabels';
 import { toast } from '../../lib/toast';
 import { formatDate, formatNum, formatTime } from '../../utils/numbers';
 /* r424-F7: the card's far-edge stamp reads RELATIVE («منذ 3 ساعات») —
@@ -240,10 +240,14 @@ export function OwnerAlertsPage() {
                     {/* A static category label — Badge (a span), not a
                         Pill (a button the user can't actually press). */}
                     <Badge>{CATEGORY_LABELS[alert.category] ?? <bdi className="ulara-break">{alert.category}</bdi>}</Badge>
-                    <span className="title ulara-lc-2 ulara-break">{alert.title}</span>
+                    {/* r431 slice 18: the backend writes the machine code
+                        as the title (operational-alerts title=code) — the
+                        card shows the Arabic label, the raw code rides
+                        data-support-code on this seat (slice-1/14 pattern). */}
+                    <span className="title ulara-lc-2 ulara-break" data-support-code={alert.title || undefined}>{operationalAlertTitleLabel(alert.title)}</span>
                     <span className="time ulara-break" title={formatTimestamp(alert.createdAt)}>{formatRelativeArShort(alert.createdAt)}</span>
                   </div>
-                  <div className="message ulara-lc-3 ulara-break">{alert.message}</div>
+                  <div className="message ulara-lc-3 ulara-break">{operationalAlertMessageLabel(alert.title, alert.message)}</div>
                   <div className="actions">
                     <button
                       type="button"
@@ -288,7 +292,7 @@ export function OwnerAlertsPage() {
         confirmLabel="حلّ التنبيه"
         danger
         message={resolveTarget
-          ? `سيُغلَق التنبيه «${resolveTarget.title}» نهائيًّا ويُسجَّل الحل باسمك. إن استمر سببه يُرفع تنبيه جديد.`
+          ? `سيُغلَق التنبيه «${operationalAlertTitleLabel(resolveTarget.title)}» نهائيًّا ويُسجَّل الحل باسمك. إن استمر سببه يُرفع تنبيه جديد.`
           : ''}
         onConfirm={() => (resolveTarget ? confirmResolve(resolveTarget) : Promise.resolve())}
         onCancel={() => setResolveTarget(null)}

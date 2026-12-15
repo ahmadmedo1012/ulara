@@ -102,7 +102,8 @@ function decisionRecord(paper: ResearchPaper): Array<{ label: string; value: str
 }
 
 /** The backend's UPPER_SNAKE support code (D17-3: codes stay English
- * for the FE support-code chip; messages are Arabic). */
+ * and ride as `data-support-code`, never visible copy; messages are
+ * Arabic). */
 function errorCodeOf(err: unknown): string | null {
   const code = (err as { response?: { data?: { error?: { code?: unknown } } } })
     ?.response?.data?.error?.code;
@@ -183,7 +184,8 @@ export default function ResearchReviewPage() {
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
   const [gradeError, setGradeError] = useState<string | null>(null);
   const [publishError, setPublishError] = useState<string | null>(null);
-  // The backend's support codes for the two write paths (D17-3 chip).
+  // The backend's support codes for the two write paths (D17-3:
+  // rides `data-support-code` on the failure row, never visible).
   const [gradeErrorCode, setGradeErrorCode] = useState<string | null>(null);
   const [publishErrorCode, setPublishErrorCode] = useState<string | null>(null);
 
@@ -831,12 +833,21 @@ function ReviewWorkspace({
           </div>
 
           {(gradeError || publishError) && (
-            <div className="form-feedback fail" role="alert">
+            /* r431 slice 13 (inventory-2 #2) — the envelope machine code is
+               support/diagnostic data, never visible user copy: the same
+               Arabic-first voice law that took the code out of States'
+               ErrorState (slice 1) and AiMessage (slice 12) — no bare
+               UPPER_SNAKE chip inside the Arabic alert, and screen readers
+               never read it aloud. The code rides as `data-support-code`
+               on the failure row instead of a rendered chip (absent when
+               codeless); the Arabic failure copy is unchanged. */
+            <div
+              className="form-feedback fail"
+              role="alert"
+              data-support-code={gradeErrorCode ?? publishErrorCode ?? undefined}
+            >
               <Icon icon={X} size={16} />
               <span className="flex-1">{gradeError ?? publishError}</span>
-              {(gradeErrorCode ?? publishErrorCode) && (
-                <bdi className="font-mono r305rp-rev-err-code">{gradeErrorCode ?? publishErrorCode}</bdi>
-              )}
             </div>
           )}
         </section>

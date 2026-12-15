@@ -4,6 +4,7 @@ import type { AppNotification, Paginated } from "@/api/types";
 import { clearPushBadge } from "@/lib/push";
 import { toast } from "@/components/ui/toast";
 import { humanizeError } from "@/lib/errors";
+import { safeContinueParam } from "@/components/ui/boot";
 
 /**
  * Notifications & messages — the real in-app inbox of record. Remote push
@@ -60,9 +61,19 @@ export function useMarkAllRead() {
   });
 }
 
-/** Deep links from a notification: only in-app paths are honored (web parity). */
-export function safeDeepLink(link: string | null | undefined): string | null {
-  if (!link) return null;
-  if (!link.startsWith("/") || link.startsWith("//")) return null;
-  return link;
+/**
+ * Deep links from a notification: only in-app paths are honored (web parity).
+ *
+ * r431 slice 14 (boot gap G7): delegates to the ONE shared safe-internal-
+ * path reader (`safeContinueParam`/`safeInternalPath` in
+ * `src/components/ui/boot.tsx`) instead of its own divergent copy — so a
+ * push/inbox payload now gets the same decode guard, backslash/control/
+ * whitespace and non-string rejection, and trap-set vetting (`/auth/login`
+ * & friends read as no-link) as a boot `?continue=`. Returns null on any
+ * reject; both consumers (`src/lib/push.tsx` tap handler,
+ * `NotificationsScreen`) treat null as «skip navigation», never push it.
+ * The parameter is `unknown`: push payloads are untrusted at runtime.
+ */
+export function safeDeepLink(link: unknown): string | null {
+  return safeContinueParam(link);
 }

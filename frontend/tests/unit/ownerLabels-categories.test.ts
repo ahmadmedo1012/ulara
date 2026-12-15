@@ -8,6 +8,8 @@
  *
  *   errorHandler  → APP_*   → 'app'   (5xx AppError paths)
  *   errorHandler  → HTTP_500 → 'http' (unhandled errors)
+ *   errorHandler  → DB_TIMEOUT → 'db' (r380 pool timeout — added
+ *    r431 slice 18; the r151a enumeration missed this writer)
  *   (r342 t13: the zu-sync stale-run reaper's SYNC_* writer retired
  *    with the zu-sync system, dropped upstream — 'sync' is no longer a
  *    live writer category, but the label stays pinned below so the
@@ -29,7 +31,7 @@ import { describe, expect, it } from 'vitest';
 import { CATEGORY_LABELS, SEVERITY_LABELS } from '../../src/lib/ownerLabels';
 
 /** Categories the production writers emit today (code prefixes). */
-const WRITER_CATEGORIES = ['app', 'http'] as const;
+const WRITER_CATEGORIES = ['app', 'http', 'db'] as const;
 
 describe('ownerLabels — operational-alert category vocabulary (r151a)', () => {
   it.each(WRITER_CATEGORIES)(

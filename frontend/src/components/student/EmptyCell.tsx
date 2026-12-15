@@ -29,11 +29,16 @@ export function EmptyCell({
    * failed): the same dashed reserved seat, a different quiet
    * composition, the honest label + the ONE action (retry where
    * transient). Both ride `--w-shape-*` only — never a status color.
+   * The alert seat announces (`role="alert"`, the house ErrorState
+   * register); the neutral shapes seat carries no live role.
    */
   mark?: 'shapes' | 'alert';
 }) {
   return (
-    <div className={`r319s-empty${mark === 'alert' ? ' r319s-empty--alert' : ''}`}>
+    <div
+      className={`r319s-empty${mark === 'alert' ? ' r319s-empty--alert' : ''}`}
+      role={mark === 'alert' ? 'alert' : undefined}
+    >
       <span className="r319s-empty-hatch" aria-hidden="true" />
       <div className="r319s-empty-body">
         <span className="r319s-empty-label">{label}</span>

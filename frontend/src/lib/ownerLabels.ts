@@ -72,4 +72,115 @@ export const CATEGORY_LABELS: Record<string, string> = {
   app: 'التطبيق',
   http: 'الخادم',
   sync: 'المزامنة',
+  // r431 slice 18: 'db' is the DB_TIMEOUT writer's category (r380 pool
+  // timeout, code prefix 'DB') — missed by the r151a enumeration, so
+  // every DB_TIMEOUT badge leaked a raw Latin «db» run.
+  db: 'قاعدة البيانات',
 };
+
+/**
+ * Login-failure reason codes → Arabic label (owner governance
+ * «أسباب تعذّر تسجيل الدخول» register).
+ *
+ * The backend's full writer set is the five `writeLoginEvent` reasons
+ * in auth.service.ts (REG_NUMBER_AMBIGUOUS :470, USER_NOT_FOUND :485,
+ * ACCOUNT_LOCKED :497, INVALID_PASSWORD :550, ACCOUNT_DISABLED :561);
+ * GET /owner/login-analytics group-bys exactly that column
+ * (owner.routes.ts:1012-1030), so these are the only codes the
+ * frontend can receive. INVALID_CREDENTIALS is deliberately NOT
+ * here: it is the API error code (lib/errors.ts), never written as a
+ * LoginEvent.reason.
+ *
+ * Unlike the severity/category maps above, unknown codes are handled
+ * HERE, not by the caller: the raw code is a machine diagnostic, so
+ * it must never be visible copy (lead call, r431 slice 14 — the mono
+ * register may govern numerals/dates presentation, never raw reason
+ * codes). The caller renders this Arabic label and rides the raw
+ * code as `data-support-code` (the slice-1/12/13 seat).
+ */
+const LOGIN_FAILURE_REASON_LABELS: Record<string, string> = {
+  INVALID_PASSWORD: 'كلمة مرور غير صحيحة',
+  USER_NOT_FOUND: 'المستخدم غير موجود',
+  ACCOUNT_LOCKED: 'الحساب مقفل مؤقتاً',
+  ACCOUNT_DISABLED: 'الحساب معطّل',
+  REG_NUMBER_AMBIGUOUS: 'الرقم الجامعي مسجّل في أكثر من مؤسسة',
+};
+
+/** Generic Arabic failure copy for any reason code this build does not map. */
+const LOGIN_FAILURE_REASON_FALLBACK = 'تعذّر تسجيل الدخول';
+
+export function loginFailureReasonLabel(reason: string): string {
+  return LOGIN_FAILURE_REASON_LABELS[reason] ?? LOGIN_FAILURE_REASON_FALLBACK;
+}
+
+/**
+ * Operational-alert title codes → Arabic label (owner alerts board +
+ * the system page's open-alerts feed).
+ *
+ * Payload verdict (r431 slice 18): OperationalAlert rows carry NO
+ * separate code/status field — raiseOperationalAlert writes
+ * `title: input.code` (backend operational-alerts.ts:70), so the
+ * title IS the machine code. The writer set at HEAD has exactly one
+ * caller (http/middleware/errorHandler.ts) and three shapes:
+ *  - `HTTP_500` (:125) — unhandled error, fixed English message.
+ *  - `DB_TIMEOUT` (:93, r380) — Prisma P2024/P1008 pool timeout,
+ *    fixed English message.
+ *  - `APP_${err.code}` (:35) — 5xx AppError. The pattern is OPEN
+ *    (`APP_` + the closed ErrorCode union, lib/errors.ts), but at
+ *    HEAD only `INTERNAL` ever carries a 5xx status (`AppError.
+ *    internal` 500; explicit 503 at files.routes.ts:747 and
+ *    r352-councils.routes.ts:1129 — every other ErrorCode
+ *    construction is 4xx), so `APP_INTERNAL` is the only live
+ *    member; the prefix branch below covers the pattern honestly.
+ * Historical `SYNC_*` rows (zu-sync reaper retired r342) have no
+ * live writer and fall through to the generic label.
+ *
+ * Like the login-reason map above, unknown codes genericize HERE:
+ * the raw code is a machine diagnostic, never visible copy — the
+ * caller rides it as `data-support-code` on the title seat. Both
+ * maps stay file-internal (slice-17 deadcode lesson); only the two
+ * label functions are the exported contract.
+ */
+const OPERATIONAL_ALERT_TITLE_LABELS: Record<string, string> = {
+  HTTP_500: 'خطأ غير معالَج في الخادم',
+  DB_TIMEOUT: 'مهلة قاعدة البيانات',
+  APP_INTERNAL: 'خطأ داخلي في التطبيق',
+};
+
+/** Generic Arabic title for any alert code this build does not map. */
+const OPERATIONAL_ALERT_TITLE_FALLBACK = 'تنبيه تشغيلي';
+
+export function operationalAlertTitleLabel(title: string): string {
+  const known = OPERATIONAL_ALERT_TITLE_LABELS[title];
+  if (known) return known;
+  // Open pattern: `APP_<ErrorCode>` is by construction a 5xx AppError
+  // server fault (errorHandler.ts:35) — the INTERNAL label is honest
+  // for any member, named or future.
+  if (title.startsWith('APP_')) return OPERATIONAL_ALERT_TITLE_LABELS.APP_INTERNAL!;
+  return OPERATIONAL_ALERT_TITLE_FALLBACK;
+}
+
+/**
+ * Operational-alert message seat, keyed by the SAME title code (the
+ * payload's only code field — see the title map above).
+ *
+ * The HTTP_500 / DB_TIMEOUT writers pass FIXED English messages
+ * (errorHandler.ts:94,126 — the message lines), so their Arabic equivalents key cleanly
+ * on the code — no per-message translation is invented. APP_*
+ * messages are caller free-text: every HEAD writer is Arabic and
+ * client-safe (errors.ts internal default, PRESIGN_UNSUPPORTED_
+ * MESSAGE, providerFailureMessage, files/offerings/password-reset/
+ * onboarding internals), so they pass through verbatim as the
+ * diagnostic detail they are. Unknown/future codes likewise keep
+ * the writer's human-readable message (the operational-alerts.ts
+ * contract: `message` is a description, Arabic preferred) while
+ * their TITLE genericizes above.
+ */
+const OPERATIONAL_ALERT_MESSAGE_LABELS: Record<string, string> = {
+  HTTP_500: 'خطأ غير متوقّع في الخادم — تفاصيله في سجلّات الخادم',
+  DB_TIMEOUT: 'انتهت مهلة عملية قاعدة البيانات — قاعدة البيانات بطيئة أو تجمّع الاتصالات مُشبَع',
+};
+
+export function operationalAlertMessageLabel(title: string, message: string): string {
+  return OPERATIONAL_ALERT_MESSAGE_LABELS[title] ?? message;
+}

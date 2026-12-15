@@ -70,7 +70,12 @@ export function LoadingState({
   }
   return (
     <div className={`state state-loading state-${variant}`} role="status" aria-live="polite">
-      <BrandLoader label={label} size={32} />
+      {/* r431: this outer region is the single announcement and the
+          visible desc below is its one text — BrandLoader rides
+          decorative (r280 mode, as in ServerWakePill) so its own
+          default role="status"/aria-label does not announce the same
+          phrase a second time. Standalone BrandLoader is unchanged. */}
+      <BrandLoader label={label} size={32} decorative />
       <div className="state-desc" style={{ marginTop: 'var(--sp-2)' }}>{label}</div>
     </div>
   );
@@ -185,11 +190,14 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   const apiDetail = extractErrorDetail(error);
-  // 15-j P0-1 — an API refusal whose message isn't Arabic never renders
-  // raw: the detail becomes the generic Arabic refusal and the machine
-  // code rides along in a mono <bdi> for support. A network fault (no
-  // response at all) keeps the connection-advice default — checking
-  // the connection is the actual fix there.
+  // 15-j P0-1 + r431 — an API refusal whose message isn't Arabic never
+  // renders raw: the detail becomes the generic Arabic refusal. The
+  // machine code is support/diagnostic data, never visible user copy
+  // (Arabic-first voice law: no ERR_* codes in Arabic copy) — it rides
+  // as a `data-support-code` attribute on the desc element instead of
+  // rendered text. A network fault (no response at all) keeps the
+  // connection-advice default — checking the connection is the actual
+  // fix there.
   const apiAnswered = !!(error as { response?: unknown } | undefined)?.response;
   const supportCode = apiAnswered && !apiDetail ? apiErrorCode(error) : null;
   const detail = apiDetail
@@ -244,11 +252,8 @@ export function ErrorState({
         <StateIllustrationBlock name={apiAnswered ? 'art-error' : 'art-offline'} />
       )}
       <h3 className="state-title">{message}</h3>
-      <div className="state-desc">
+      <div className="state-desc" data-support-code={supportCode ?? undefined}>
         {detail}
-        {supportCode && (
-          <>{' '}(<bdi className="font-mono">{supportCode}</bdi>)</>
-        )}
       </div>
       {onRetry && (
         <div style={{ marginTop: 'var(--sp-3)' }}>

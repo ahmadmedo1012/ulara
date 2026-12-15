@@ -39,6 +39,24 @@ function useArmOnOpen(open: boolean): boolean {
   return armed || open;
 }
 /**
+ * Authenticated file path for the document surface (G6 boot gap): both
+ * segments are percent-encoded so a crafted route param can never aim the
+ * session-carrying request outside `/api/v1/files/<ns>/` — fetch/URL
+ * normalization collapses raw `..` segments, but an encoded `..%2F..`
+ * segment is inert (not a dot-segment). `ns` is encoded too: at HEAD it is
+ * not enum-only (`params.ns ?? "papers"` passes an arbitrary string
+ * through). encodeURIComponent leaves `.` unescaped, so normal names
+ * (`report.pdf`) pass through byte-identical. Non-string/empty segments
+ * (array params arrive at runtime despite the typed params) yield null —
+ * the screen then attempts no aimed request and lands on the same honest
+ * error state a rejected download produces.
+ */
+export function buildDocumentRemotePath(ns: unknown, filename: unknown): string | null {
+  if (typeof ns !== "string" || typeof filename !== "string" || !ns || !filename) return null;
+  return `/api/v1/files/${encodeURIComponent(ns)}/${encodeURIComponent(filename)}`;
+}
+
+/**
  * /document/[filename] — authenticated PDF surface (papers / materials).
  * Native: downloads with Bearer auth to the app cache, then opens the real
  * system viewer (File.preview / share). When a paper id is supplied, the
@@ -63,7 +81,7 @@ export default function DocumentViewer() {
   const p = usePalette();
   const ns = params.ns === "materials" ? "materials" : params.paper ? "papers" : params.ns ?? "papers";
   const title = typeof params.title === "string" ? params.title : params.filename ?? "مستند";
-  const remotePath = `/api/v1/files/${ns}/${params.filename}`;
+  const remotePath = buildDocumentRemotePath(ns, params.filename) ?? "";
 
   /* One attempt per path: every setState happens after an await (the
    * sync resets at effect-start were the set-state-in-effect class —

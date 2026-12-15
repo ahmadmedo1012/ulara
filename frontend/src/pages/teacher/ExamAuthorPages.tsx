@@ -1256,7 +1256,7 @@ function CreateQuestionModal({ onClose }: { onClose: () => void }) {
     >
       <div className="modal-header">
         <div className="modal-title">سؤال جديد</div>
-        <button type="button" className="icon-btn" onClick={requestClose} aria-label="إغلاق" disabled={create.isPending}>
+        <button type="button" className="icon-btn exa-close-btn" onClick={requestClose} aria-label="إغلاق" disabled={create.isPending}>
           <Icon icon={X} size={16} />
         </button>
       </div>
@@ -1651,7 +1651,7 @@ function TemplateBuilderModal({ onClose, canModerate }: { onClose: () => void; c
     >
       <div className="modal-header">
         <div className="modal-title">قالب اختبار جديد</div>
-        <button type="button" className="icon-btn" onClick={requestClose} aria-label="إغلاق" disabled={create.isPending}>
+        <button type="button" className="icon-btn exa-close-btn" onClick={requestClose} aria-label="إغلاق" disabled={create.isPending}>
           <Icon icon={X} size={16} />
         </button>
       </div>
@@ -2534,7 +2534,7 @@ function EditTemplateModal({ template, onClose }: { template: ExamTemplateDetail
     >
       <div className="modal-header">
         <div className="modal-title">تعديل القالب</div>
-        <button type="button" className="icon-btn" onClick={requestClose} aria-label="إغلاق" disabled={update.isPending}>
+        <button type="button" className="icon-btn exa-close-btn" onClick={requestClose} aria-label="إغلاق" disabled={update.isPending}>
           <Icon icon={X} size={16} />
         </button>
       </div>
@@ -3025,7 +3025,7 @@ function GradeAttemptModal({
     >
       <div className="modal-header">
         <div className="modal-title">تصحيح محاولة: {attempt.studentName}</div>
-        <button type="button" className="icon-btn" onClick={requestClose} aria-label="إغلاق" disabled={grade.isPending}>
+        <button type="button" className="icon-btn exa-close-btn" onClick={requestClose} aria-label="إغلاق" disabled={grade.isPending}>
           <Icon icon={X} size={16} />
         </button>
       </div>

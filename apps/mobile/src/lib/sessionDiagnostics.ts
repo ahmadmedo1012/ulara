@@ -37,8 +37,12 @@ const KEY_DIAGNOSTICS = "ula-mobile-session-diagnostics";
 /** Bounded ring: the export stays small and the privacy surface stays closed. */
 const DIAGNOSTICS_MAX = 100;
 
-/** The four outcomes the session layer can report. */
-export type SessionOutcome = "logout" | "logout_prevented" | "hydrate" | "refresh";
+/** The outcomes the session layer can report — plus "queue" (the
+ * offline exam-answer queue shares this ring + persisted export:
+ * its corruption/durability failures are device-local facts the
+ * owner's device pass must be able to see, and the closed taxonomy
+ * below is what keeps them secret-free). */
+export type SessionOutcome = "logout" | "logout_prevented" | "hydrate" | "refresh" | "queue";
 
 /**
  * The closed reason-code taxonomy (one code per logout/kept/hydrate
@@ -68,7 +72,11 @@ export type SessionReason =
   | "hydrate_cookie_recovered"
   | "hydrate_cookie_missing"
   | "refresh_verified"
-  | "refresh_ladder_step";
+  | "refresh_ladder_step"
+  | "queue_corrupt_quarantined"
+  | "queue_invalid_items_dropped"
+  | "queue_write_failed"
+  | "queue_exhausted";
 
 const ALLOWED_REASONS: ReadonlySet<string> = new Set<string>([
   "user_initiated",
@@ -93,6 +101,10 @@ const ALLOWED_REASONS: ReadonlySet<string> = new Set<string>([
   "hydrate_cookie_missing",
   "refresh_verified",
   "refresh_ladder_step",
+  "queue_corrupt_quarantined",
+  "queue_invalid_items_dropped",
+  "queue_write_failed",
+  "queue_exhausted",
 ]);
 
 /** One sanitised diagnostic event. No secrets, no ids, no free text. */
@@ -107,6 +119,9 @@ export interface SessionDiagnosticEvent {
   source?: string;
   /** Bounded retry-ladder step (0-based) when applicable. */
   retryStep?: number;
+  /** Bounded counter (queue invalid-item drops / exhausted item's
+   * final attempt count) — never a payload. */
+  count?: number;
   /** Storage-presence booleans at the event (never values). */
   hasProfile?: boolean;
   hasAccess?: boolean;
@@ -117,6 +132,7 @@ export interface SessionDiagnosticContext {
   status?: number;
   source?: string;
   retryStep?: number;
+  count?: number;
   hasProfile?: boolean;
   hasAccess?: boolean;
   hasCookie?: boolean;
@@ -165,7 +181,7 @@ function persistDiagnostics(): void {
               (e): e is SessionDiagnosticEvent =>
                 typeof e === "object" &&
                 e !== null &&
-                ["logout", "logout_prevented", "hydrate", "refresh"].includes(
+                ["logout", "logout_prevented", "hydrate", "refresh", "queue"].includes(
                   (e as SessionDiagnosticEvent).outcome,
                 ) &&
                 ALLOWED_REASONS.has((e as SessionDiagnosticEvent).reason),
@@ -175,7 +191,7 @@ function persistDiagnostics(): void {
         const seen = new Set<string>();
         const merged: SessionDiagnosticEvent[] = [];
         for (const e of [...persisted, ...events]) {
-          const key = `${e.t}|${e.outcome}|${e.reason}|${e.source ?? ""}|${e.status ?? ""}`;
+          const key = `${e.t}|${e.outcome}|${e.reason}|${e.source ?? ""}|${e.status ?? ""}|${e.count ?? ""}`;
           if (seen.has(key)) continue;
           seen.add(key);
           merged.push(e);
@@ -235,6 +251,9 @@ export function recordSessionDiagnostic(
       ...(typeof context.retryStep === "number" && Number.isFinite(context.retryStep)
         ? { retryStep: Math.max(0, Math.min(20, Math.trunc(context.retryStep))) }
         : {}),
+      ...(typeof context.count === "number" && Number.isFinite(context.count)
+        ? { count: Math.max(0, Math.min(100_000, Math.trunc(context.count))) }
+        : {}),
       ...(typeof context.hasProfile === "boolean" ? { hasProfile: context.hasProfile } : {}),
       ...(typeof context.hasAccess === "boolean" ? { hasAccess: context.hasAccess } : {}),
       ...(typeof context.hasCookie === "boolean" ? { hasCookie: context.hasCookie } : {}),
@@ -248,20 +267,35 @@ export function recordSessionDiagnostic(
     if (source) crumb(`session:source:${source}`);
 
     // Telemetry firehose: logouts + kept sessions + hydrate anomalies
-    // only (refresh chatter is crumb-only). The message is structured
+    // + queue-corruption/exhaustion seats only (refresh chatter and
+    // queue write failures are crumb-only — a dead quota could
+    // otherwise fire per tap; an exhaustion is a rare terminal per
+    // item, bounded by the retry horizon). The message is structured
     // and secret-free — the OWNER inbox filters on this prefix.
     const shouldReport =
       event.outcome === "logout" ||
       event.outcome === "logout_prevented" ||
       (event.outcome === "hydrate" &&
-        (event.reason === "hydrate_storage_hang" || event.reason === "hydrate_cookie_missing"));
+        (event.reason === "hydrate_storage_hang" || event.reason === "hydrate_cookie_missing")) ||
+      (event.outcome === "queue" &&
+        (event.reason === "queue_corrupt_quarantined" ||
+          event.reason === "queue_invalid_items_dropped" ||
+          event.reason === "queue_exhausted"));
     if (shouldReport) {
-      const tag = event.outcome === "logout" ? "SESSION_LOGOUT" : event.outcome === "logout_prevented" ? "SESSION_KEPT" : "SESSION_HYDRATE";
+      const tag =
+        event.outcome === "logout"
+          ? "SESSION_LOGOUT"
+          : event.outcome === "logout_prevented"
+            ? "SESSION_KEPT"
+            : event.outcome === "queue"
+              ? "QUEUE_DIAGNOSTIC"
+              : "SESSION_HYDRATE";
       const statusBit = event.status !== undefined ? ` status=${event.status}` : "";
+      const countBit = event.count !== undefined ? ` count=${event.count}` : "";
       const sourceBit = event.source !== undefined ? ` source=${event.source}` : "";
       void reportClientError({
         kind: "api_error",
-        message: `${tag} reason=${event.reason}${statusBit}${sourceBit}`,
+        message: `${tag} reason=${event.reason}${statusBit}${countBit}${sourceBit}`,
         route: undefined,
       });
     }
@@ -297,7 +331,7 @@ export async function exportSessionDiagnosticsJson(): Promise<string> {
             (e): e is SessionDiagnosticEvent =>
               typeof e === "object" &&
               e !== null &&
-              ["logout", "logout_prevented", "hydrate", "refresh"].includes(
+              ["logout", "logout_prevented", "hydrate", "refresh", "queue"].includes(
                 (e as SessionDiagnosticEvent).outcome,
               ) &&
               ALLOWED_REASONS.has((e as SessionDiagnosticEvent).reason),
@@ -311,7 +345,7 @@ export async function exportSessionDiagnosticsJson(): Promise<string> {
     const seen = new Set<string>();
     const merged: SessionDiagnosticEvent[] = [];
     for (const e of [...persisted, ...events]) {
-      const key = `${e.t}|${e.outcome}|${e.reason}|${e.source ?? ""}|${e.status ?? ""}`;
+      const key = `${e.t}|${e.outcome}|${e.reason}|${e.source ?? ""}|${e.status ?? ""}|${e.count ?? ""}`;
       if (seen.has(key)) continue;
       seen.add(key);
       merged.push(e);

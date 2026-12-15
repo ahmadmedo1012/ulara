@@ -201,4 +201,38 @@ describe('R319 · EmptyCell — the hatched empty state', () => {
       .toBe('لم تُسجَّل في مقرّرات هذا الفصل بعد.');
     expect(empty?.querySelectorAll('.r319s-empty-action a')).toHaveLength(1);
   });
+
+  it('mark="alert" (a degraded seat) announces with role="alert" — classes and copy unchanged', () => {
+    const { container } = render(
+      <EmptyCell
+        mark="alert"
+        label="تعذّر تحميل فجواتك"
+        note="انقطع الاتصال أثناء جلب فجوات الإتقان من الخادم."
+        action={<button type="button">إعادة المحاولة</button>}
+      />,
+    );
+    const empty = container.querySelector('.r319s-empty.r319s-empty--alert');
+    expect(empty).not.toBeNull();
+    expect(empty?.getAttribute('role')).toBe('alert');
+    expect(container.querySelector('[role="alert"]')).toBe(empty);
+    expect(empty?.querySelector('.r319s-empty-label')?.textContent).toBe('تعذّر تحميل فجواتك');
+    expect(empty?.querySelector('.r319s-empty-note')?.textContent)
+      .toBe('انقطع الاتصال أثناء جلب فجوات الإتقان من الخادم.');
+    expect(empty?.querySelectorAll('.r319s-empty-action button')).toHaveLength(1);
+    expect(empty?.querySelector('.r319s-empty-hatch')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('the default / shapes mark carries NO alert (or status) role — no live-region creep', () => {
+    for (const mark of [undefined, 'shapes'] as const) {
+      const { container, unmount } = render(
+        <EmptyCell label="لا مقرّرات بعد" {...(mark === undefined ? {} : { mark })} />,
+      );
+      const empty = container.querySelector('.r319s-empty');
+      expect(empty).not.toBeNull();
+      expect(empty?.className).toBe('r319s-empty');
+      expect(empty?.getAttribute('role')).toBeNull();
+      expect(container.querySelector('[role="alert"], [role="status"]')).toBeNull();
+      unmount();
+    }
+  });
 });

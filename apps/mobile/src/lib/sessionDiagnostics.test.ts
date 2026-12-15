@@ -182,6 +182,64 @@ describe("sessionDiagnostics — bounded ring + export", () => {
     expect(json).not.toMatch(/SECRET-TOKEN/);
   });
 
+  it("queue outcomes ride the same ring: corrupt/invalid fire QUEUE_DIAGNOSTIC telemetry, count is bounded, write_failed stays crumb-only", async () => {
+    recordSessionDiagnostic("queue", "queue_corrupt_quarantined", { source: "queue" });
+    recordSessionDiagnostic("queue", "queue_invalid_items_dropped", { source: "queue", count: 3 });
+    recordSessionDiagnostic("queue", "queue_write_failed", { source: "queue" });
+    const events = getSessionDiagnostics().filter((e) => e.outcome === "queue");
+    expect(events).toHaveLength(3);
+    expect(events[0]).toMatchObject({ outcome: "queue", reason: "queue_corrupt_quarantined", source: "queue" });
+    expect(events[1]).toMatchObject({ reason: "queue_invalid_items_dropped", count: 3 });
+    expect(events[2]).toMatchObject({ reason: "queue_write_failed" });
+    // Corrupt + invalid fire the telemetry firehose; write_failed does not.
+    expect(mockReport).toHaveBeenCalledTimes(2);
+    expect(mockReport.mock.calls[0]?.[0]?.message).toContain("QUEUE_DIAGNOSTIC reason=queue_corrupt_quarantined");
+    expect(mockReport.mock.calls[1]?.[0]?.message).toContain(
+      "QUEUE_DIAGNOSTIC reason=queue_invalid_items_dropped count=3 source=queue",
+    );
+    // The closed taxonomy now admits the queue reasons (never sanitised
+    // to the session_expired_unknown fallback, which would lie).
+    expect(sanitizeSessionReason("queue_corrupt_quarantined")).toBe("queue_corrupt_quarantined");
+    expect(sanitizeSessionReason("queue_invalid_items_dropped")).toBe("queue_invalid_items_dropped");
+    expect(sanitizeSessionReason("queue_write_failed")).toBe("queue_write_failed");
+  });
+
+  it("queue_exhausted (slice 7) rides the ring, fires QUEUE_DIAGNOSTIC telemetry with its attempts count, and is admitted by the closed taxonomy", async () => {
+    recordSessionDiagnostic("queue", "queue_exhausted", { source: "queue", count: 10 });
+    const events = getSessionDiagnostics().filter((e) => e.outcome === "queue");
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ outcome: "queue", reason: "queue_exhausted", source: "queue", count: 10 });
+    // A retry-horizon exhaustion is a rare terminal per item — it
+    // fires the firehose like corruption (unlike per-tap write_failed).
+    expect(mockReport).toHaveBeenCalledTimes(1);
+    expect(mockReport.mock.calls[0]?.[0]?.message).toContain(
+      "QUEUE_DIAGNOSTIC reason=queue_exhausted count=10 source=queue",
+    );
+    expect(sanitizeSessionReason("queue_exhausted")).toBe("queue_exhausted");
+  });
+
+  it("persisted queue events survive the export filter (outcome list includes queue)", async () => {
+    await AsyncStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        {
+          t: "2026-11-30T02:00:00.000Z",
+          outcome: "queue",
+          reason: "queue_invalid_items_dropped",
+          source: "queue",
+          count: 2,
+        },
+      ]),
+    );
+    recordSessionDiagnostic("hydrate", "hydrate_restored", { source: "hydrate" });
+    const json = await exportSessionDiagnosticsJson();
+    const parsed = JSON.parse(json) as { count: number; events: { outcome: string; reason: string; count?: number }[] };
+    expect(parsed.count).toBe(2);
+    expect(parsed.events).toContainEqual(
+      expect.objectContaining({ outcome: "queue", reason: "queue_invalid_items_dropped", count: 2 }),
+    );
+  });
+
   it("export is empty-but-honest when nothing was recorded", async () => {
     const json = await exportSessionDiagnosticsJson();
     expect(JSON.parse(json).count).toBe(0);

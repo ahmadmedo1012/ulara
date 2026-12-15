@@ -84,6 +84,7 @@ const mocks = vi.hoisted(() => ({
   markAllRead: { mutate: vi.fn(), isPending: false },
   // profile
   profile: null as Record<string, unknown> | null,
+  profileIsError: false,
   enrollments: [] as unknown[],
   achievements: [] as unknown[],
   research: [] as unknown[],
@@ -117,7 +118,7 @@ vi.mock('../../src/hooks/useResources', async (importOriginal) => {
     useMarkNotifRead: () => mocks.markRead,
     useMarkAllNotifsRead: () => mocks.markAllRead,
     // profile
-    useMyProfile: () => q(mocks.profile),
+    useMyProfile: () => ({ ...q(mocks.profile), isError: mocks.profileIsError }),
     useMyEnrollments: () => q(mocks.enrollments),
     useMyAchievements: () => q(mocks.achievements),
     useMyResearch: () => q(mocks.research),
@@ -181,6 +182,7 @@ beforeEach(() => {
   // settled numerals jsdom can assert on.
   stubReducedMotion();
   mocks.profile = { emailVerifiedAt: new Date().toISOString() };
+  mocks.profileIsError = false;
   mocks.enrollments = [];
   mocks.achievements = [];
   mocks.research = [];
@@ -260,6 +262,28 @@ describe('R305 profile — the identity hero is the page’s ONE deep band', () 
     mocks.profile = {};
     renderPage(<ProfilePage />);
     expect(screen.getByText('البريد غير موثَّق')).toBeInTheDocument();
+  });
+
+  it('r431 slice 7: the academic load-failure seat announces role="alert", not polite status', () => {
+    useAuthStore.setState({ user: STUDENT });
+    mocks.profile = null;
+    mocks.profileIsError = true;
+    const { container } = renderPage(<ProfilePage />);
+    const seats = container.querySelectorAll('.fact-error');
+    expect(seats).toHaveLength(1);
+    const seat = seats[0]!;
+    expect(seat.getAttribute('role')).toBe('alert');
+    expect(seat.textContent).toContain('تعذّر تحميل بياناتك الدراسية من الخادم');
+    expect(seat.querySelector('button')?.textContent).toContain('إعادة المحاولة');
+    // no duplicate live-region nesting: no ancestor in the mount tree
+    // (SheetSection/PageFrame) already carries a live role
+    let node: HTMLElement | null = seat.parentElement;
+    while (node && node !== container) {
+      expect(node.getAttribute('role')).not.toBe('alert');
+      expect(node.getAttribute('role')).not.toBe('status');
+      expect(node.getAttribute('aria-live')).toBeNull();
+      node = node.parentElement;
+    }
   });
 });
 

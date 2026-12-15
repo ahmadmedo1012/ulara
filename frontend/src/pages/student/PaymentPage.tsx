@@ -95,7 +95,7 @@ export default function PaymentPage() {
           <FactRow label="الكلّيّة" value={facultyName} pending={profile.isPending} />
         </div>
         {profile.isError && (
-          <div className="fact-error" role="status">
+          <div className="fact-error" role="alert">
             <Icon icon={Info} size={16} />
             <span>تعذّر تحميل بياناتك الدراسية من الخادم.</span>
             <button type="button" className="btn ghost sm" onClick={() => profile.refetch()}>
