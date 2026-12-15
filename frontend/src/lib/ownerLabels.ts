@@ -94,7 +94,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
  * codes). The caller renders this Arabic label and rides the raw
  * code as `data-support-code` (the slice-1/12/13 seat).
  */
-export const LOGIN_FAILURE_REASON_LABELS: Record<string, string> = {
+const LOGIN_FAILURE_REASON_LABELS: Record<string, string> = {
   INVALID_PASSWORD: 'كلمة مرور غير صحيحة',
   USER_NOT_FOUND: 'المستخدم غير موجود',
   ACCOUNT_LOCKED: 'الحساب مقفل مؤقتاً',
@@ -103,7 +103,7 @@ export const LOGIN_FAILURE_REASON_LABELS: Record<string, string> = {
 };
 
 /** Generic Arabic failure copy for any reason code this build does not map. */
-export const LOGIN_FAILURE_REASON_FALLBACK = 'تعذّر تسجيل الدخول';
+const LOGIN_FAILURE_REASON_FALLBACK = 'تعذّر تسجيل الدخول';
 
 export function loginFailureReasonLabel(reason: string): string {
   return LOGIN_FAILURE_REASON_LABELS[reason] ?? LOGIN_FAILURE_REASON_FALLBACK;
