@@ -3,7 +3,12 @@
  * (`resolveEntryDestination`): the ONE rule `/` (cold start with a cached
  * session) and `/auth/login` (fresh login) share.
  */
-import { resolveEntryDestination, safeContinueParam, type EntryUserLike } from "./boot";
+import {
+  resolveEntryDestination,
+  safeContinueParam,
+  safeInternalPath,
+  type EntryUserLike,
+} from "./boot";
 
 const ROLE_HOME: Record<string, string> = {
   STUDENT: "/student/dashboard",
@@ -229,5 +234,43 @@ describe("resolveEntryDestination — the boot/login handoff rule", () => {
     expect(
       resolveEntryDestination(user("TEACHER"), "/teacher/exams/template-3?tab=grades", ROLE_HOME),
     ).toBe("/teacher/exams/template-3?tab=grades");
+  });
+
+  // ── r431 slice 14 (boot gap G7): ONE shared safe-internal-path reader ──
+  // The SAME hostile/benign table is pinned for `safeDeepLink`
+  // (useNotifications.test.tsx) — both readers must agree, always.
+  test("shared hostile table: external, malformed, control and non-string inputs read as no intent", () => {
+    const hostile: unknown[] = [
+      "//evil.com",
+      "https://evil.com",
+      "/\\evil",
+      "/path with space",
+      "/student/co\nurses",
+      "/a\tb",
+      "/\u0001x",
+      "/a\u007fb",
+      "%E0%A4%A",
+      ["/a", "/b"],
+      42,
+      null,
+      "",
+      "/auth/login",
+    ];
+    for (const h of hostile) expect(safeContinueParam(h)).toBeNull();
+    expect(() => safeContinueParam("%E0%A4%A")).not.toThrow();
+  });
+
+  test("shared benign table: legitimate internal paths pass unchanged", () => {
+    expect(safeContinueParam("/student/courses/c1")).toBe("/student/courses/c1");
+    expect(safeContinueParam("/teacher/exams/t3?tab=grades")).toBe("/teacher/exams/t3?tab=grades");
+    expect(safeContinueParam("/about")).toBe("/about");
+  });
+
+  test("safeInternalPath is the same reader (alias, not a second implementation)", () => {
+    expect(safeInternalPath).toBe(safeContinueParam);
+    expect(safeInternalPath("/student/courses/c1")).toBe("/student/courses/c1");
+    expect(safeInternalPath("//evil.com")).toBeNull();
+    expect(safeInternalPath("/auth/login")).toBeNull();
+    expect(safeInternalPath(42)).toBeNull();
   });
 });

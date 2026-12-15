@@ -354,6 +354,19 @@ export function safeContinueParam(raw: unknown): string | null {
   return cont;
 }
 
+/**
+ * safeInternalPath — r431 slice 14 (boot gap G7): the canonical name for
+ * the ONE shared «safe internal path» reader above. `safeContinueParam`
+ * keeps its boot-specific name for its existing callers (the entry
+ * handoff + `app/auth/register.tsx`); `safeDeepLink`
+ * (`src/hooks/useNotifications.ts`) delegates here too, so the boot
+ * `?continue=` reader and the notification/push deep-link reader can
+ * never diverge again (decode guard, traps, shape + non-string
+ * rejection now apply identically to server-composed push payloads).
+ * Alias, not a second implementation — one function, two names.
+ */
+export const safeInternalPath = safeContinueParam;
+
 export function resolveEntryDestination(
   user: EntryUserLike,
   continueParam: unknown,
