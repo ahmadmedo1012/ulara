@@ -1059,6 +1059,13 @@ jobs:
             # five-role journey below never sees it again).
             "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/shots-onboarding.yaml -e EMAIL=student@test.ly -e PASSWORD=12345678 || { echo "::error::onboarding shots failed — see maestro-debug in the artifacts"; touch fail.flag; }
             for entry in student@test.ly:STUDENT teacher@test.ly:TEACHER registrar@test.ly:ADMIN quality@test.ly:QUALITY owner@test.ly:OWNER; do EMAIL="${entry%%:*}"; ROLE="${entry##*:}"; echo "── android-smoke: $EMAIL ($ROLE)"; "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/smoke-role.yaml -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" || { echo "::error::maestro journey failed for $EMAIL ($ROLE) — see logcat in the artifacts"; touch fail.flag; }; done
+            # ── r431 slice 10 (G1+G2): the deep-link guard, immediately
+            # after the five-role journey in the SAME emulator session.
+            # Arrival sentinels first (vision not-found + dev-gallery —
+            # link-only screens), then the logged-out role-route +
+            # malformed ?continue= legs. No env params: the flow is
+            # self-contained (appId in-file), like shots-size.yaml below.
+            "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/deep-link-guard.yaml || { echo "::error::deep-link guard failed — see maestro-debug in the artifacts"; touch fail.flag; }
             # ── r359 A4 (C8/M5): the ROLE-HOME shots at the native
             # pixel_6 size (411dp) — every role, one capture each.
             for entry in student@test.ly:STUDENT teacher@test.ly:TEACHER registrar@test.ly:ADMIN quality@test.ly:QUALITY owner@test.ly:OWNER; do EMAIL="${entry%%:*}"; ROLE="${entry##*:}"; "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/shots-role.yaml -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" -e SHOT="$ROLE" || touch fail.flag; done
