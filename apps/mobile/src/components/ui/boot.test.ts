@@ -137,4 +137,97 @@ describe("resolveEntryDestination — the boot/login handoff rule", () => {
     expect(safeContinueParam(undefined)).toBeNull();
     expect(safeContinueParam("/student/my courses")).toBeNull();
   });
+
+  // ── r431 slice 13 (boot gap G5): the continue TARGET is vetted too ──
+  // Every route below exists in the tree at HEAD (apps/mobile/app/**):
+  // index.tsx `/`, auth/index.tsx `/auth`, auth/{login,register,
+  // forgot-password,reset-password}.tsx, onboarding.tsx,
+  // select-institution.tsx, dev-gallery.tsx (developer-only specimen
+  // sheet — renders «غير متاح» in production: a soft trap, never a
+  // legitimate post-auth destination, trapped with the rest).
+  const TRAP_PATHS = [
+    "/",
+    "/auth",
+    "/auth/login",
+    "/auth/register",
+    "/auth/forgot-password",
+    "/auth/reset-password",
+    "/onboarding",
+    "/select-institution",
+    "/dev-gallery",
+  ];
+
+  test("every trap target reads as no intent and resolve falls back to the role home", () => {
+    for (const trap of TRAP_PATHS) {
+      expect(safeContinueParam(trap)).toBeNull();
+      expect(resolveEntryDestination(user("STUDENT"), trap, ROLE_HOME)).toBe(
+        "/student/dashboard",
+      );
+    }
+    // OWNER (platform-level, no institution) traps identically
+    expect(
+      resolveEntryDestination(
+        { role: "OWNER", currentInstitution: null },
+        "/auth/login",
+        ROLE_HOME,
+      ),
+    ).toBe("/owner/dashboard");
+  });
+
+  test("trap matching: pathname-only, trailing-slash normalized, exact + case-sensitive", () => {
+    // trailing slash / query / fragment / encoded / repeated-slash variants all trap
+    expect(safeContinueParam("/auth/login/")).toBeNull();
+    expect(safeContinueParam("/auth/login?x=1")).toBeNull();
+    expect(safeContinueParam("/onboarding/?x=1")).toBeNull();
+    expect(safeContinueParam("/?x=1")).toBeNull();
+    expect(safeContinueParam("/auth/login#frag")).toBeNull();
+    expect(safeContinueParam("/auth//login")).toBeNull();
+    expect(safeContinueParam("%2Fauth%2Flogin")).toBeNull();
+    expect(
+      resolveEntryDestination(user("STUDENT"), "/auth/login?next=/student/library", ROLE_HOME),
+    ).toBe("/student/dashboard");
+    // exact + case-sensitive (expo-router routes are case-sensitive):
+    // a different-case or longer pathname is NOT a trap match
+    expect(safeContinueParam("/AUTH/LOGIN")).toBe("/AUTH/LOGIN");
+    expect(safeContinueParam("/auth/login-history")).toBe("/auth/login-history");
+  });
+
+  test("a trapped continue still falls through the tour / institution gates", () => {
+    expect(
+      resolveEntryDestination(user("STUDENT", null), "/auth/login", ROLE_HOME),
+    ).toBe("/select-institution");
+    expect(
+      resolveEntryDestination(
+        { ...user("STUDENT"), onboardingCompletedAt: null },
+        "/auth/login",
+        ROLE_HOME,
+      ),
+    ).toBe("/onboarding");
+  });
+
+  test("non-string continues (repeated ?continue= → string[]) read as no intent", () => {
+    expect(safeContinueParam(["/student/library"])).toBeNull();
+    expect(safeContinueParam(["/a", "/b"])).toBeNull();
+    expect(safeContinueParam({})).toBeNull();
+    expect(safeContinueParam(42)).toBeNull();
+    expect(resolveEntryDestination(user("STUDENT"), ["/a", "/b"], ROLE_HOME)).toBe(
+      "/student/dashboard",
+    );
+  });
+
+  test("legitimate deep continues keep working unchanged (incl. query)", () => {
+    expect(safeContinueParam("/student/courses/course-1")).toBe("/student/courses/course-1");
+    expect(safeContinueParam("/student/online-exams/template-9")).toBe(
+      "/student/online-exams/template-9",
+    );
+    expect(safeContinueParam("/teacher/exams/template-3?tab=grades")).toBe(
+      "/teacher/exams/template-3?tab=grades",
+    );
+    expect(
+      resolveEntryDestination(user("STUDENT"), "/student/courses/course-1", ROLE_HOME),
+    ).toBe("/student/courses/course-1");
+    expect(
+      resolveEntryDestination(user("TEACHER"), "/teacher/exams/template-3?tab=grades", ROLE_HOME),
+    ).toBe("/teacher/exams/template-3?tab=grades");
+  });
 });

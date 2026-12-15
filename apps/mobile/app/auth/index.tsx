@@ -36,7 +36,7 @@ import { HeroWash } from "@/components/ui/hero-wash";
  */
 export default function Welcome() {
   const { bg, text } = usePalette();
-  const params = useLocalSearchParams<{ continue?: string }>();
+  const params = useLocalSearchParams<{ continue?: string | string[] }>();
   const enter = useStaggerEntrance({ base: 120, step: 90 });
 
   const withContinue = (pathname: string) =>

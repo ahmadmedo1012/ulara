@@ -33,7 +33,7 @@ const schema = z.object({
  * the email field.
  */
 export default function SignIn() {
-  const params = useLocalSearchParams<{ continue?: string }>();
+  const params = useLocalSearchParams<{ continue?: string | string[] }>();
   const login = useSession((s) => s.login);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

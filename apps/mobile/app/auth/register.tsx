@@ -41,7 +41,7 @@ const RANKS = [
  */
 export default function Register() {
   const p = usePalette();
-  const params = useLocalSearchParams<{ continue?: string }>();
+  const params = useLocalSearchParams<{ continue?: string | string[] }>();
   const register = useSession((s) => s.register);
   const [step, setStep] = useState<0 | 1>(0);
   const [role, setRole] = useState<"STUDENT" | "TEACHER">("STUDENT");
