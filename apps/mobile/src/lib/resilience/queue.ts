@@ -31,6 +31,19 @@
  *     A 400 deliberately re-queues: a bad `choiceIndex` is fixable by
  *     re-answering (newest-wins replaces the queued item), so the item
  *     must survive until the student corrects it.
+ *   · DEFINITIVE AUTH DEATH ABORTS THE FLUSH: when the sender throws
+ *     `ApiError(UNAUTHENTICATED, …, 401)` — the exact error
+ *     src/api/client.ts throws AFTER `onSessionExpired` fires
+ *     clearSession on a refused refresh — the flush stops iterating
+ *     (remaining items are carried over unattempted) instead of
+ *     re-attempting every item against a dead session (one
+ *     clearSession/sessionEpoch bump per remaining item). The
+ *     writeback is then resurrection-guarded (see flushAnswers).
+ *     Transient SESSION_UNVERIFIED (status 0, session kept) never
+ *     aborts — existing requeue behavior for the whole queue.
+ *   · SESSION BOUNDARY: clearSession wipes this queue (session.ts
+ *     purge), so one user's queued payloads never sit on-device for
+ *     the next account.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiError } from "@/api/client";
@@ -196,12 +209,27 @@ export interface FlushOptions {
   now?: number;
 }
 
+/**
+ * Definitive auth death, exactly as the shipped client throws it:
+ * `onSessionExpired` fires first (→ clearSession → queue wipe +
+ * sessionEpoch bump), then `ApiError("UNAUTHENTICATED", …, 401)`
+ * propagates to the sender (src/api/client.ts). The transient twin
+ * — SESSION_UNVERIFIED with status 0, session KEPT — is deliberately
+ * NOT matched here: it must requeue, never abort the flush.
+ */
+const isDefinitiveAuthDeath = (error: unknown): boolean =>
+  error instanceof ApiError && error.code === "UNAUTHENTICATED" && error.status === 401;
+
 let flushInFlight: Promise<FlushReport> | null = null;
 
 /**
  * Flush the queue FIFO through the injected sender. Concurrent calls
  * share one run (single-flight). Failures re-queue with attempts/lastError
- * recorded; `shouldDrop` failures are dropped and reported.
+ * recorded; `shouldDrop` failures are dropped and reported. A
+ * definitive auth death (UNAUTHENTICATED 401 — see
+ * `isDefinitiveAuthDeath`) aborts the pass: remaining items are not
+ * sent this flush and the writeback cannot resurrect items a
+ * concurrent clearSession already wiped.
  */
 export async function flushAnswers(sender: AnswerSender, options: FlushOptions = {}): Promise<FlushReport> {
   if (flushInFlight) return flushInFlight;
@@ -212,7 +240,9 @@ export async function flushAnswers(sender: AnswerSender, options: FlushOptions =
     // item is attempted once per flush.
     const queue = await readAll();
     const survivors: QueuedAnswer[] = [];
-    for (const item of queue) {
+    let authDeath = false;
+    for (let idx = 0; idx < queue.length; idx += 1) {
+      const item = queue[idx];
       try {
         await sender(item);
         report.sent += 1;
@@ -231,10 +261,39 @@ export async function flushAnswers(sender: AnswerSender, options: FlushOptions =
           lastError: message,
         });
         report.failed += 1;
+        if (isDefinitiveAuthDeath(error)) {
+          // STOP iterating: the session is dead and the client's bridge
+          // has already fired clearSession once. Continuing would
+          // re-attempt every remaining item against the dead session
+          // (one clearSession/sessionEpoch bump per item). Remaining
+          // items are carried over UNATTEMPTED (no attempts bump) so a
+          // sender that throws definitive WITHOUT a session clear
+          // behind it loses nothing; the writeback below decides what
+          // actually survives.
+          authDeath = true;
+          survivors.push(...queue.slice(idx + 1));
+          break;
+        }
       }
     }
-    await writeAll(survivors);
-    report.remaining = survivors.length;
+    let remainingItems = survivors;
+    if (authDeath) {
+      // Resurrection guard (abort path only — normal/transient flushes
+      // keep the historical writeback untouched): clearSession, fired
+      // by the bridge BEFORE the sender threw, wipes this queue
+      // mid-flush, so writing the stale survivor snapshot back would
+      // resurrect the dead session's payloads on-device (replayable
+      // under the NEXT account). Re-read storage and keep only ids
+      // still stored: if the clear landed, nothing is written back;
+      // if no clear landed (injected sender only), every carried-over
+      // item survives intact. The re-read is issued after the
+      // sender threw, i.e. after clearSession already issued its
+      // removeItem, so the read observes the wipe.
+      const storedIds = new Set((await readAll()).map((q) => q.id));
+      remainingItems = survivors.filter((q) => storedIds.has(q.id));
+    }
+    await writeAll(remainingItems);
+    report.remaining = remainingItems.length;
     return report;
   })();
   try {

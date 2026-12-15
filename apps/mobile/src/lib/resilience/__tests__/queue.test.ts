@@ -303,6 +303,105 @@ describe("FlushReport per-item ids (dropped ≠ saved)", () => {
   });
 });
 
+describe("definitive auth death — flush abort + resurrection guard (gap 8)", () => {
+  // Exactly what the shipped client throws after a refused refresh
+  // (src/api/client.ts: onSessionExpired fires, THEN this throws).
+  const definitive401 = () =>
+    new ApiError("UNAUTHENTICATED", "انتهت صلاحية الجلسة — سجّل الدخول من جديد", 401);
+
+  it("item1 definitive-401 aborts: items 2-3 NOT sent, bridge fired exactly once, unattempted items survive intact", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 2), now: 20 });
+    await enqueueAnswer({ ...mcq("q3", 3), now: 30 });
+    // Sender mimics the shipped client sequence: the onSessionExpired
+    // bridge fires FIRST, then UNAUTHENTICATED/401 throws.
+    let bridgeCalls = 0;
+    const attempted: string[] = [];
+    const report = await flushAnswers(
+      async (item) => {
+        attempted.push(item.id);
+        bridgeCalls += 1;
+        throw definitive401();
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(attempted).toEqual(["a1:q1"]); // items 2-3 never attempted
+    expect(bridgeCalls).toBe(1);
+    expect(report).toMatchObject({ sent: 0, failed: 1, dropped: 0, remaining: 3 });
+    expect(report.sentQueueIds).toEqual([]);
+    expect(report.droppedQueueIds).toEqual([]);
+    const items = await peekAnswers();
+    expect(items.map((q) => q.id)).toEqual(["a1:q1", "a1:q2", "a1:q3"]);
+    expect(items[0].attempts).toBe(1); // attempted item recorded its failure
+    expect(items[1].attempts).toBe(0); // carried over unattempted
+    expect(items[2].attempts).toBe(0);
+  });
+
+  it("resurrection pin: the session-boundary queue wipe lands mid-flush → storage stays empty after the aborted flush settles", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 2), now: 20 });
+    await enqueueAnswer({ ...mcq("q3", 3), now: 30 });
+    let calls = 0;
+    const report = await flushAnswers(
+      async () => {
+        calls += 1;
+        // clearSession's queue wipe (bridge, fired before the throw)
+        // has landed in storage by the time the flush sees the error.
+        await clearAnswerQueue();
+        throw definitive401();
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(calls).toBe(1);
+    expect(report).toMatchObject({ sent: 0, failed: 1, dropped: 0, remaining: 0 });
+    // The stale survivor snapshot must NOT be written back over the wipe.
+    expect(await peekAnswers()).toEqual([]);
+    expect(await pendingAnswerCount()).toBe(0);
+  });
+
+  it("SESSION_UNVERIFIED (transient, session kept) does NOT abort — later items still send in the same flush", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 2), now: 20 });
+    await enqueueAnswer({ ...mcq("q3", 3), now: 30 });
+    const attempted: string[] = [];
+    const report = await flushAnswers(
+      async (item) => {
+        attempted.push(item.id);
+        if (item.questionId === "q1") {
+          throw new ApiError("SESSION_UNVERIFIED", "تعذّر تجديد الجلسة مؤقتاً", 0);
+        }
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(attempted).toEqual(["a1:q1", "a1:q2", "a1:q3"]);
+    expect(report).toMatchObject({ sent: 2, failed: 1, dropped: 0, remaining: 1 });
+    const items = await peekAnswers();
+    expect(items.map((q) => q.id)).toEqual(["a1:q1"]);
+    expect(items[0].attempts).toBe(1);
+  });
+
+  it("definitive-401 on a later item: earlier sends stay sent, tail carried over unattempted", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 2), now: 20 });
+    await enqueueAnswer({ ...mcq("q3", 3), now: 30 });
+    const attempted: string[] = [];
+    const report = await flushAnswers(
+      async (item) => {
+        attempted.push(item.id);
+        if (item.questionId === "q2") throw definitive401();
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(attempted).toEqual(["a1:q1", "a1:q2"]);
+    expect(report).toMatchObject({ sent: 1, failed: 1, dropped: 0, remaining: 2 });
+    expect(report.sentQueueIds).toEqual(["a1:q1"]);
+    const items = await peekAnswers();
+    expect(items.map((q) => q.id)).toEqual(["a1:q2", "a1:q3"]);
+    expect(items[0].attempts).toBe(1);
+    expect(items[1].attempts).toBe(0);
+  });
+});
+
 describe("storage honesty", () => {
   it("persists under the documented key as JSON", async () => {
     await enqueueAnswer(mcq("q1", 1));
