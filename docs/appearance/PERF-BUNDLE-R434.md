@@ -4,7 +4,7 @@
 
 | metric | before (r433 HEAD) | after (r434) | delta |
 |---|---|---|---|
-| total gz (all chunks) | 966.9 KB | 958.5 KB | **−8.4 KB** |
+| total gz (all chunks) | 966.9 KB | 958.3 KB | **−8.6 KB** |
 | JS chunks | 171 | 170 | −1 |
 | entry chunk gz | 33.3 KB | 33.3 KB | 0 |
 | pdf worker gz | 93.3 KB | 93.3 KB | 0 |
@@ -12,7 +12,7 @@
 | heaviest: LandingPage | 76.5 KB | 75.9 KB | −0.6 KB |
 | heaviest: charts | 68.2 KB | 68.1 KB | −0.1 KB |
 
-Target was ≤ 900 KB. Best-effort result is 958.5 KB; the gap to 900 KB is blocked by heavy dependencies (see blockers below).
+Target was ≤ 900 KB. Best-effort result is 958.3 KB; the gap to 900 KB is blocked by heavy dependencies (see blockers below).
 
 ## What changed
 
