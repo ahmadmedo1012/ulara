@@ -13,7 +13,7 @@
  * so this file is the page's unit home for the date seat.
  *
  * The fixed input is the committed generated stamp
- * («2026-12-14T20:27:03.016Z» in apk-release.generated.ts — the
+ * («2026-12-15T13:44:12.356Z» in apk-release.generated.ts — the
  * plugin keeps it while the release facts are unchanged, r405
  * hygiene), which formatDateAr renders as «14 ديسمبر» in every
  * runner timezone (Asia/Amman is pinned inside the formatter).
@@ -46,9 +46,9 @@ afterEach(() => {
 
 describe('r431 slice 16 — the /app stamp date speaks Arabic', () => {
   it('fixed input: the committed generatedAt formats to «14 ديسمبر», never its raw ISO slice', () => {
-    expect(APK_RELEASE_META.generatedAt).toBe('2026-12-14T20:27:03.016Z');
-    expect(APK_RELEASE_META.generatedAt.slice(0, 10)).toBe('2026-12-14');
-    expect(formatDateAr(APK_RELEASE_META.generatedAt)).toBe('14 ديسمبر');
+    expect(APK_RELEASE_META.generatedAt).toBe('2026-12-15T13:44:12.356Z');
+    expect(APK_RELEASE_META.generatedAt.slice(0, 10)).toBe('2026-12-15');
+    expect(formatDateAr(APK_RELEASE_META.generatedAt)).toBe('15 ديسمبر');
   });
 
   it('renders the Arabic stamp date and no raw ISO anywhere on the sheet', () => {
@@ -60,10 +60,10 @@ describe('r431 slice 16 — the /app stamp date speaks Arabic', () => {
     const stamp = container.querySelector('.lg-colophon-stamp');
     expect(stamp).toBeTruthy();
     expect(stamp!.textContent).toContain('آخر تحديث:');
-    expect(stamp!.textContent).toContain('14 ديسمبر');
-    expect(stamp!.textContent).not.toContain('2026-12-14');
+    expect(stamp!.textContent).toContain('15 ديسمبر');
+    expect(stamp!.textContent).not.toContain('2026-12-15');
     const body = document.body.textContent ?? '';
-    expect(body).not.toContain('2026-12-14');
+    expect(body).not.toContain('2026-12-15');
     expect(body).not.toContain(APK_RELEASE_META.generatedAt);
   });
 
