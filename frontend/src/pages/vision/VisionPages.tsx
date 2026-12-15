@@ -151,7 +151,7 @@ export function VisionGalleryPage() {
               {/* baseline alignment keeps the counted-noun note on the
                   heading's rhythm (.vision-group-head). */}
               <header className="vision-group-head">
-                <h2 id="vision-group-live" className="vision-h2"><KineticHeading text="جرّبها الآن" /></h2>
+                <h2 id="vision-group-live" className="vision-h2 ulara-lc-2 ulara-break"><KineticHeading text="جرّبها الآن" /></h2>
                 <span className="text-xs text-subtle">
                   {countAr(grouped.beta.length, ['ابتكار متاح للتجربة', 'ابتكاران متاحان للتجربة', 'ابتكارات متاحة للتجربة', 'ابتكاراً متاحاً للتجربة'])}
                 </span>
@@ -166,7 +166,7 @@ export function VisionGalleryPage() {
           {[...grouped.prototype, ...grouped.planning, ...grouped.research].length > 0 && (
             <Reveal as="section" aria-labelledby="vision-group-dev" className="vision-group">
               <header className="vision-group-head">
-                <h2 id="vision-group-dev" className="vision-h2"><KineticHeading text="قيد التطوير" /></h2>
+                <h2 id="vision-group-dev" className="vision-h2 ulara-lc-2 ulara-break"><KineticHeading text="قيد التطوير" /></h2>
                 <span className="text-xs text-subtle">
                   {countAr(
                     grouped.prototype.length + grouped.planning.length + grouped.research.length,
@@ -253,7 +253,7 @@ export function VisionDetailPage() {
             {STATUS_LABEL[concept.status]}
           </Badge>
         </div>
-        <h1 className="vision-hero-title"><KineticHeading text={concept.title} /></h1>
+        <h1 className="vision-hero-title ulara-lc-2 ulara-break"><KineticHeading text={concept.title} /></h1>
         <p className="page-subtitle">{concept.subtitle}</p>
       </div>
 
@@ -262,7 +262,7 @@ export function VisionDetailPage() {
           13px muted spec-line inside full-width Card chrome. No TOC: the
           articles run ~200 words (taste: a TOC buys nothing under 600),
           the h2 sections below carry the structure. */}
-      <p className="vision-article">{concept.description}</p>
+      <p className="vision-article ulara-break">{concept.description}</p>
 
       {/* Metrics — honest design facts (A8 P1-1: every invented
           precision number was removed from this data; what remains are
@@ -284,7 +284,7 @@ export function VisionDetailPage() {
         {/* Features — a real h2 (the page had zero heading levels under
             the h1; P2-7's reading-craft fix). */}
         <Card>
-          <h2 className="vision-h2"><KineticHeading text="المميزات" /></h2>
+          <h2 className="vision-h2 ulara-lc-2 ulara-break"><KineticHeading text="المميزات" /></h2>
           <div className="flex-col gap-2">
             {concept.features.map((f, i) => (
               <div key={i} className="list-row">
@@ -302,7 +302,7 @@ export function VisionDetailPage() {
         {/* How it works — numbered steps on gated tokens (was white-on-
             concept-gradient text, ungated). */}
         <Card>
-          <h2 className="vision-h2"><KineticHeading text="كيف تعمل" /></h2>
+          <h2 className="vision-h2 ulara-lc-2 ulara-break"><KineticHeading text="كيف تعمل" /></h2>
           <div className="flex-col gap-3">
             {concept.steps.map((s, i) => (
               <div key={i} className="flex gap-3 vision-step">
@@ -310,8 +310,8 @@ export function VisionDetailPage() {
                   {i + 1}
                 </span>
                 <div>
-                  <div className="text-sm font-semibold vision-step-title">{s.title}</div>
-                  <div className="text-xs text-muted vision-step-desc">{s.desc}</div>
+                  <div className="text-sm font-semibold vision-step-title ulara-lc-2 ulara-break">{s.title}</div>
+                  <div className="text-xs text-muted vision-step-desc ulara-break">{s.desc}</div>
                 </div>
               </div>
             ))}
@@ -321,7 +321,7 @@ export function VisionDetailPage() {
 
       {/* Use cases */}
       <Card>
-        <h2 className="vision-h2"><KineticHeading text="الاستخدامات المحتملة" /></h2>
+        <h2 className="vision-h2 ulara-lc-2 ulara-break"><KineticHeading text="الاستخدامات المحتملة" /></h2>
         <div className="flex flex-wrap gap-2">
           {concept.useCases.map((u) => (
             <Badge key={u}>{u}</Badge>
@@ -343,10 +343,10 @@ export function VisionDetailPage() {
             <Icon icon={Bell} size={16} />
           </span>
           <div className="flex-1 vision-notify-body">
-            <div className="text-md font-semibold vision-notify-title">
+            <div className="text-md font-semibold vision-notify-title ulara-lc-2 ulara-break">
               نبّهني عند إطلاق هذه الميزة
             </div>
-            <div className="text-xs text-subtle vision-notify-hint" id="vision-notify-reason">
+            <div className="text-xs text-subtle vision-notify-hint ulara-break" id="vision-notify-reason">
               خدمة التنبيه على البريد قيد التطوير. تابع صفحة الرؤية: حالة كل ابتكار تُحدَّث هنا فور تغيّرها.
             </div>
           </div>

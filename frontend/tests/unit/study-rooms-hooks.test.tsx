@@ -74,7 +74,7 @@ describe('useStudyRooms — the institution-scoped list query (r180)', () => {
     const { wrapper } = makeClient();
     const { result } = renderHook(() => useStudyRooms(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(get).toHaveBeenCalledWith('/study-rooms');
+    expect(get).toHaveBeenCalledWith('/study-rooms', { signal: expect.anything() });
     expect(result.current.data).toEqual(rows);
   });
 });

@@ -585,6 +585,7 @@ function InviteCodeField({ index, error, hint, register }: {
         dir="ltr"
         placeholder="مثال: M7K2PQ9X"
         autoComplete="off"
+        spellCheck={false} autoCapitalize="off" autoCorrect="off"
         {...register}
       />
       {/* r424-a · A6: the hint seat ALWAYS mounts (empty = reserved
@@ -646,7 +647,7 @@ function StudentForm({ form, error, isPending, succeeded, faculties, institution
       </Field>
 
       <Field index="[03]" label="البريد الإلكتروني" error={form.formState.errors.email?.message} micro="EMAIL · 48PX">
-        <input className="input auth-input" type="email" dir="ltr" placeholder="بريدك الإلكتروني" autoComplete="email" {...form.register('email')} />
+        <input className="input auth-input" type="email" dir="ltr" placeholder="بريدك الإلكتروني" autoComplete="email" spellCheck={false} autoCapitalize="off" autoCorrect="off" {...form.register('email')} />
       </Field>
 
       <Field index="[04]" label="كلمة المرور (12 حرفًا على الأقل)" hasToggle error={form.formState.errors.password?.message} micro="PASS · 48PX">
@@ -654,7 +655,7 @@ function StudentForm({ form, error, isPending, succeeded, faculties, institution
             and masked glyphs must not bidi-flip in RTL. The 12-dot
             placeholder carries the length floor (and marks the field
             "filled" for the input border ladder once the visitor types). */}
-        <input className="input auth-input" type={showPassword ? 'text' : 'password'} dir="ltr" placeholder="••••••••••••" autoComplete="new-password" {...form.register('password')} />
+        <input className="input auth-input" type={showPassword ? 'text' : 'password'} dir="ltr" placeholder="••••••••••••" autoComplete="new-password" spellCheck={false} autoCapitalize="off" autoCorrect="off" {...form.register('password')} />
         <button
           type="button"
           className="auth-input-toggle"
@@ -678,7 +679,7 @@ function StudentForm({ form, error, isPending, succeeded, faculties, institution
         {/* r405 · W3 — explicit autocomplete="off": a university
             registration number is never a browser-autofill concept;
             the explicit token prevents false offers. */}
-        <input className="input auth-input" type="text" placeholder="مثلاً 2024-CS-1234" dir="ltr" autoComplete="off" {...form.register('universityId')} />
+        <input className="input auth-input" type="text" placeholder="مثلاً 2024-CS-1234" dir="ltr" autoComplete="off" spellCheck={false} autoCapitalize="off" autoCorrect="off" {...form.register('universityId')} />
       </Field>
 
       {/* r178: institution step — BEFORE the faculty select (the
@@ -843,7 +844,7 @@ function TeacherForm({ form, error, isPending, succeeded, faculties, institution
       </Field>
 
       <Field index="[03]" label="البريد الجامعي" error={form.formState.errors.email?.message} micro="EMAIL · 48PX">
-        <input className="input auth-input" type="email" dir="ltr" placeholder="بريدك الإلكتروني" autoComplete="email" {...form.register('email')} />
+        <input className="input auth-input" type="email" dir="ltr" placeholder="بريدك الإلكتروني" autoComplete="email" spellCheck={false} autoCapitalize="off" autoCorrect="off" {...form.register('email')} />
       </Field>
 
       <Field index="[04]" label="كلمة المرور (12 حرفًا على الأقل)" hasToggle error={form.formState.errors.password?.message} micro="PASS · 48PX">
@@ -851,7 +852,7 @@ function TeacherForm({ form, error, isPending, succeeded, faculties, institution
             and masked glyphs must not bidi-flip in RTL. The 12-dot
             placeholder carries the length floor (and marks the field
             "filled" for the input border ladder once the visitor types). */}
-        <input className="input auth-input" type={showPassword ? 'text' : 'password'} dir="ltr" placeholder="•••••••••••" autoComplete="new-password" {...form.register('password')} />
+        <input className="input auth-input" type={showPassword ? 'text' : 'password'} dir="ltr" placeholder="•••••••••••" autoComplete="new-password" spellCheck={false} autoCapitalize="off" autoCorrect="off" {...form.register('password')} />
         <button
           type="button"
           className="auth-input-toggle"

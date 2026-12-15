@@ -94,7 +94,10 @@ export default function NotFoundPage() {
           <div className="r405-help-search">
             <span className="r405-help-search-icon" aria-hidden="true"><Glyph name="search" size={17} /></span>
             <input
+              id="nf-page-search"
               type="search"
+              name="q"
+              spellCheck={false}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="ابحث عن الصفحة التي تقصدها"

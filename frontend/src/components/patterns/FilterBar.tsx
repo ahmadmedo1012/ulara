@@ -46,6 +46,9 @@ export function FilterBar({
           </span>
           <input
             type="search"
+            name="q"
+            autoComplete="off"
+            spellCheck={false}
             value={search.value}
             onChange={(e) => search.onChange(e.target.value)}
             placeholder={search.placeholder ?? 'بحث…'}

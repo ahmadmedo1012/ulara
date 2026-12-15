@@ -279,12 +279,12 @@ export function useMyMessages(page: number = 1, limit: number = 30) {
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['me', 'messages', page, limit], inst),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       // r157 / 6A9: the meta carries `unread` (incoming, readAt null) —
       // the same contract as /notifications; the teacher inbox consumes
       // it for the unread subtitle + mark-all-read affordance.
       const res = await api.get<{ data: MessageRow[]; meta: { total: number; page: number; limit: number; totalPages: number; unread: number } }>(
-        '/messages', { params: { page, limit } });
+        '/messages', { params: { page, limit }, signal });
       return res.data;
     },
     staleTime: 30_000,
@@ -348,7 +348,7 @@ export function useCoursesCatalog(
   const inst = useInstitutionScope();
   return useQuery({
     queryKey: withInstitutionScope(['courses', 'catalog', { q: q || null, page, limit }], inst),
-    queryFn: async (): Promise<CoursesCatalogPage> => {
+    queryFn: async ({ signal }): Promise<CoursesCatalogPage> => {
       const res = await api.get<{ data: CatalogCourseRow[]; meta: CoursesCatalogMeta }>('/courses', {
         params: {
           institutionSlug: institutionSlug ?? undefined,
@@ -356,6 +356,7 @@ export function useCoursesCatalog(
           limit,
           ...(q ? { q } : {}),
         },
+        signal,
       });
       return { data: res.data.data, meta: res.data.meta };
     },

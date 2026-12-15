@@ -142,7 +142,7 @@ export function InstitutionTrainingPage() {
       head: 'إجراءات', mobileHidden: true,
       cell: (p) => canManage ? (
         <button type="button" className="btn ghost sm" onClick={() => setEvaluateTarget(p)}>تقييم</button>
-      ) : <span className="inst-na">—</span>,
+      ) : <span className="inst-na ulara-break">—</span>,
     },
   ];
 

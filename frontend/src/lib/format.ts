@@ -1,4 +1,4 @@
-import { formatDate, formatTime } from '../utils/numbers';
+import { formatDate, formatTime, formatNum } from '../utils/numbers';
 
 /**
  * Shared Arabic formatting helpers (wave 9-a; extended in 13-15 per
@@ -119,7 +119,7 @@ export function timeAgoAr(iso: string): string {
   if (h < 24) return `منذ ${arUnit(h, 'ساعة', 'ساعتين', 'ساعات')}`;
   const d = Math.round(h / 24);
   if (d < 7) return `منذ ${arUnit(d, 'يوم', 'يومين', 'أيام')}`;
-  return new Date(iso).toLocaleDateString('ar-LY-u-nu-latn', { day: 'numeric', month: 'short' });  // r410: pin the Latin digits law (was raw 'ar-LY')
+  return new Date(iso).toLocaleDateString('ar-LY-u-nu-latn', { day: 'numeric', month: 'short', timeZone: 'Asia/Amman' });  // r410: pin the Latin digits law; F1: pin Asia/Amman
 }
 
 /**
@@ -128,7 +128,7 @@ export function timeAgoAr(iso: string): string {
  */
 export function formatDateAr(iso?: string | null): string {
   if (!iso) return '—';
-  return formatDate(new Date(iso), { day: 'numeric', month: 'short' });
+  return formatDate(new Date(iso), { day: 'numeric', month: 'short', timeZone: 'Asia/Amman' });
 }
 
 /* r424-F7 — the day-group label for inbox-style lists (the
@@ -155,7 +155,7 @@ export function dayGroupLabelAr(iso: string, nowIso?: string): string {
  */
 export function formatDateWithYearAr(iso?: string | null): string {
   if (!iso) return '—';
-  return formatDate(new Date(iso), { day: 'numeric', month: 'short', year: 'numeric' });
+  return formatDate(new Date(iso), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Amman' });
 }
 
 /**
@@ -167,7 +167,7 @@ export function formatDateTimeAr(iso: string): string {
   const d = new Date(iso);
   // r197: composed from the ONE formatter path (utils/numbers) — the
   // combined Intl call rendered the same medium date + short time.
-  return `${formatDate(d, { dateStyle: 'medium' })}، ${formatTime(d, { hour: 'numeric', minute: '2-digit' })}`;
+  return `${formatDate(d, { dateStyle: 'medium', timeZone: 'Asia/Amman' })}، ${formatTime(d, { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman' })}`;
 }
 
 /**
@@ -214,9 +214,10 @@ export function isArabicText(text: string): boolean {
  */
 export function apiErrorCode(error: unknown): string | null {
   const e = error as {
+    code?: unknown;
     response?: { data?: { error?: { code?: unknown } } };
   };
-  const code = e?.response?.data?.error?.code;
+  const code = e?.response?.data?.error?.code ?? e?.code;
   return typeof code === 'string' && code.length > 0 && code.length < 64 ? code : null;
 }
 
@@ -260,4 +261,18 @@ export function apiErrorDetail(error: unknown): string | null {
  */
 export function apiErrorMessage(error: unknown, fallback: string): string {
   return apiErrorDetail(error) ?? fallback;
+}
+
+/**
+ * F1: Libyan-dinar formatter (ONE currency utility).
+ *
+ * Libyan dinar has 3 decimal places (1000 dirhams). Latin digits, Western
+ * separators via formatNum; the dinar symbol rides after the amount (RTL).
+ * Use this everywhere money is rendered so the product never drifts.
+ */
+export function formatDinarAr(amount: number | string | null | undefined): string {
+  if (amount == null) return '';
+  const clean = typeof amount === 'string' ? parseFloat(amount) : amount;
+  if (!Number.isFinite(clean)) return '';
+  return `${formatNum(clean, { minimumFractionDigits: 3, maximumFractionDigits: 3 })} د.ل`;
 }

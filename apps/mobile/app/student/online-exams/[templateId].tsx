@@ -182,6 +182,14 @@ export const ExamCountdown = memo(function ExamCountdown({
   const p = usePalette();
   const tones = useStatusTones();
   const secondsLeft = useSharedValue(initialSeconds);
+  // r430 B1: the ACCESSIBILITY label must tick with the clock — it was
+  // frozen at `initialSeconds`, so TalkBack announced the opening
+  // allowance («الوقت المتبقي 45:00») minutes after the real deadline
+  // had shrunk. The visual digits stay on the UI thread (animatedProps,
+  // zero re-renders); this 1 Hz state re-renders only THIS leaf (the
+  // ExamTimeBar sibling already ticks the same way) so the announced
+  // name is always the live remaining time.
+  const [labelSeconds, setLabelSeconds] = useState(initialSeconds);
 
   const onExpireRef = useRef(onExpire);
   useEffect(() => {
@@ -196,7 +204,8 @@ export const ExamCountdown = memo(function ExamCountdown({
     let expired = false;
     const id = setInterval(() => {
       const s = Math.max(0, Math.round((expiresAtMs - Date.now()) / 1000));
-      secondsLeft.value = s; // UI-thread write — no setState, no re-render
+      secondsLeft.value = s; // UI-thread write for the visual clock
+      setLabelSeconds(s); // …and the JS-thread twin for the a11y label
       if (s <= 0 && !expired) {
         expired = true;
         clearInterval(id);
@@ -227,7 +236,7 @@ export const ExamCountdown = memo(function ExamCountdown({
         pointerEvents="none"
         defaultValue={fmtClock(initialSeconds)}
         animatedProps={animatedProps}
-        accessibilityLabel={`الوقت المتبقي ${fmtClock(initialSeconds)}`}
+        accessibilityLabel={`الوقت المتبقي ${fmtClock(labelSeconds)}`}
         // M8 — the clock rides the bodyLg rung from the app tokens (raw
         // 15/24/700 → type.bodyLg + the bold family), not ad-hoc numbers.
         style={[{ fontSize: type.bodyLg, lineHeight: 24, fontFamily: fonts.bodyBold }, timeStyle]}

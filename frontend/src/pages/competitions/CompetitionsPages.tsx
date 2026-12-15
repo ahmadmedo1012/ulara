@@ -387,8 +387,8 @@ export function CompetitionDetailPage() {
       <header className="comp-hero">
         <div className="comp-hero-emoji" aria-hidden><EmojiIcon emoji={c.iconEmoji ?? '🏆'} size={36} /></div>
         <div className="comp-hero-body">
-          <div className="comp-hero-meta">
-            <span className="comp-hero-category">{c.category}</span>
+          <div className="comp-hero-meta ulara-break">
+            <span className="comp-hero-category ulara-break">{c.category}</span>
             {/* P2-3: the badge carries the DERIVED state — «مفتوحة» only
                 while submissions are actually possible. */}
             {submissionEnded ? (
@@ -397,8 +397,8 @@ export function CompetitionDetailPage() {
               <Badge color={STATUS_COLOR[c.status]}>{STATUS_LABEL[c.status]}</Badge>
             )}
           </div>
-          <h1 className="comp-hero-title">{c.title}</h1>
-          <p className="comp-hero-desc">{c.description}</p>
+          <h1 className="comp-hero-title ulara-lc-2 ulara-break">{c.title}</h1>
+          <p className="comp-hero-desc ulara-lc-3 ulara-break">{c.description}</p>
           <div className="comp-hero-stats">
             <div><Icon icon={Calendar} size={16} /> {formatDeadline(c.deadline)}</div>
             {/* A8 §7.7: «0 مشترك» on a fresh contest reads dead — invite
@@ -524,16 +524,16 @@ export function CompetitionDetailPage() {
                   size={36}
                 />
                 <div className="comp-entry-body">
-                  <div className="comp-entry-title">{e.title}</div>
-                  <div className="comp-entry-meta">
+                  <div className="comp-entry-title ulara-lc-2 ulara-break">{e.title}</div>
+                  <div className="comp-entry-meta ulara-break">
                     {e.user.firstName} {e.user.lastName} · {formatRelativeArShort(e.submittedAt)}
                     {e.score !== null && c.status !== 'OPEN' && <> · النتيجة: <bdi>{e.score}/100</bdi></>}
                   </div>
                   {isOrganizer && e.body && (
-                    <div className="comp-entry-text">{e.body}</div>
+                    <div className="comp-entry-text ulara-lc-3 ulara-break">{e.body}</div>
                   )}
                   {e.fileUrl && isOrganizer && (
-                    <a href={e.fileUrl} target="_blank" rel="noreferrer" className="comp-entry-file">
+                    <a href={e.fileUrl} target="_blank" rel="noreferrer noopener" className="comp-entry-file ulara-break">
                       <Icon icon={FileText} size={16} /> ملف مُرفَق
                     </a>
                   )}

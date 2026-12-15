@@ -286,12 +286,12 @@ export function OwnerSystemPage() {
                 the r164-i truthfulness pin owns it («لا تُصرّح عن حالة
                 تخزين» — why «غير متوفر», never a guess). */}
             {!sys.isError && (
-              <p className="text-xs text-subtle" style={{ marginBlockStart: 'var(--sp-2)' }}>
+              <p className="text-xs text-subtle ulara-break" style={{ marginBlockStart: 'var(--sp-2)' }}>
                 نسخة الخادم الحاليّة لا تُصرّح عن حالة تخزين الرفعات بعد.
               </p>
             )}
             {sys.isError && (
-              <p className="text-xs text-subtle" style={{ marginBlockStart: 'var(--sp-2)' }}>
+              <p className="text-xs text-subtle ulara-break" style={{ marginBlockStart: 'var(--sp-2)' }}>
                 تعذّر جلب حالة النظام — أعد المحاولة من «تحديث».
               </p>
             )}
@@ -314,7 +314,7 @@ export function OwnerSystemPage() {
               <span className="owner-health-value">{storageValue}</span>
             </div>
             {sysData.storage.driver === 's3' && sysData.storage.reachable === true && (
-              <p className="text-xs text-subtle" style={{ marginBlockStart: 'var(--sp-2)' }}>
+              <p className="text-xs text-subtle ulara-break" style={{ marginBlockStart: 'var(--sp-2)' }}>
                 {/* The connected note carries WHEN it was verified — a
                     probe answer, not a permanent promise. */}
                 المخزن متاح — آخر تحقّق: {formatRelative(sysData.storage.checkedAt ?? null)}
@@ -324,7 +324,7 @@ export function OwnerSystemPage() {
                 r167 reachability pin owns it (the amber unknown state
                 carries its explaining note, never a guessed green). */}
             {sysData.storage.driver === 's3' && sysData.storage.reachable === undefined && (
-              <p className="text-xs text-subtle" style={{ marginBlockStart: 'var(--sp-2)' }}>
+              <p className="text-xs text-subtle ulara-break" style={{ marginBlockStart: 'var(--sp-2)' }}>
                 لم يتحقّق الخادم من اتصال المخزن بعد — تظهر الحالة هنا بعد أوّل فحص.
               </p>
             )}
@@ -412,7 +412,7 @@ export function OwnerSystemPage() {
               ))}
               {toggleFlag.isError && (
                 <div className="form-error" role="alert">
-                  <span className="form-error-msg">
+                  <span className="form-error-msg ulara-break">
                     {`تعذّر تحديث العلم «${toggleFlag.variables?.slug ?? ''}». القيمة المعروضة هي آخر حالة محفوظة.`}
                   </span>
                   <button type="button" className="btn ghost sm" onClick={retryFlagToggle}>
@@ -427,7 +427,7 @@ export function OwnerSystemPage() {
             the audit trail) — nothing else. Repo-wide, no route,
             middleware, or scheduler reads FeatureFlag at runtime, so
             the card must not imply an immediate behavioral effect. */}
-        <p className="text-xs text-subtle" style={{ marginBlockStart: 'var(--sp-2)' }}>
+        <p className="text-xs text-subtle ulara-break" style={{ marginBlockStart: 'var(--sp-2)' }}>
           تُحفَظ حالة كل علم في قاعدة البيانات وتُوثَّق في سجلّ النشاط — لا تستهلكها
           أيّ بوابة تشغيل بعد، فلا يتغيّر سلوك المنصّة بتغييرها.
         </p>
@@ -485,10 +485,10 @@ export function OwnerSystemPage() {
                   aria-expanded={expandedAlert === alert.id}
                   onClick={() => setExpandedAlert(expandedAlert === alert.id ? null : alert.id)}
                 >
-                  <span className="timestamp">{formatDateTimeAr(alert.createdAt)}</span>
-                  <span className="message">
+                  <span className="timestamp ulara-break">{formatDateTimeAr(alert.createdAt)}</span>
+                  <span className="message ulara-lc-3 ulara-break">
                     <Badge color={SEVERITY_COLORS[alert.severity] ?? 'amber'}>
-                      {SEVERITY_LABELS[alert.severity] ?? <bdi>{alert.severity}</bdi>}
+                      {SEVERITY_LABELS[alert.severity] ?? <bdi className="ulara-break">{alert.severity}</bdi>}
                     </Badge>
                     {' · '}
                     {alert.title}
@@ -497,8 +497,8 @@ export function OwnerSystemPage() {
                 </button>
                 {expandedAlert === alert.id && (
                   <div className="owner-error-entry-stack">
-                    <div className="owner-stack-field">
-                      <strong>الفئة:</strong> {CATEGORY_LABELS[alert.category] ?? <bdi>{alert.category}</bdi>}
+                    <div className="owner-stack-field ulara-break">
+                      <strong>الفئة:</strong> {CATEGORY_LABELS[alert.category] ?? <bdi className="ulara-break">{alert.category}</bdi>}
                     </div>
                     <div>{alert.message}</div>
                     {alert.metadata !== null && (
@@ -541,7 +541,7 @@ export function OwnerSystemPage() {
             <>
               {settings.map((setting) => (
                 <div key={setting.key} className="owner-kv-row">
-                  <code>{setting.key}</code>
+                  <code className="ulara-break">{setting.key}</code>
                   {/* r299 (a11y): the editor's inputs never carried an
                       accessible name — a screen reader announced a bare
                       text box; the row's code label IS the input's name. */}
@@ -571,7 +571,7 @@ export function OwnerSystemPage() {
         {/* r165g: same honest caveat as the flags card — saving here
             writes the registry row, it does not change platform
             behavior. */}
-        <p className="text-xs text-subtle" style={{ marginBlockStart: 'var(--sp-2)' }}>
+        <p className="text-xs text-subtle ulara-break" style={{ marginBlockStart: 'var(--sp-2)' }}>
           تُحفَظ القيمة في قاعدة البيانات وتُوثَّق في سجلّ النشاط — لا يستهلكها
           مسار تشغيل بعد؛ سلوك المنصّة يبقى بقيمه المضمّنة في الشيفرة.
         </p>

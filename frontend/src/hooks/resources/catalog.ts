@@ -78,7 +78,7 @@ export function useBooks(
   const limit = opts.limit ?? 24;
   return useQuery({
     queryKey: ['books', { category: opts.category ?? null, q: opts.q ?? null, page, limit }],
-    queryFn: async (): Promise<BooksPage> => {
+    queryFn: async ({ signal }): Promise<BooksPage> => {
       const res = await api.get<{ data: Book[]; meta: BooksMeta }>('/library/books', {
         params: {
           page,
@@ -86,6 +86,7 @@ export function useBooks(
           category: opts.category,
           ...(opts.q ? { q: opts.q } : {}),
         },
+        signal,
       });
       return { data: res.data.data, meta: res.data.meta };
     },
@@ -111,7 +112,7 @@ export interface MyLoan {
 export function useMyLoans() {
   return useQuery({
     queryKey: ['me', 'loans'],
-    queryFn: () => unwrap<MyLoan[]>(api.get('/me/loans')),
+    queryFn: ({ signal }) => unwrap<MyLoan[]>(api.get('/me/loans', { signal })),
     staleTime: 60_000,
   });
 }
@@ -181,7 +182,7 @@ interface MyLabStats {
 export function useMyLabSessions() {
   return useQuery({
     queryKey: ['me', 'lab-sessions'],
-    queryFn: () => unwrap<MyLabStats>(api.get('/me/lab-sessions')),
+    queryFn: ({ signal }) => unwrap<MyLabStats>(api.get('/me/lab-sessions', { signal })),
     staleTime: 60_000,
   });
 }
@@ -225,8 +226,8 @@ export function useMoocs() {
      * unreachable with no disclosure. The page now reads the true
      * total and discloses the cap (the r184 books contract, which
      * pinned this exact defect class for the library). */
-    queryFn: async (): Promise<{ data: MoocCourse[]; meta: { page: number; limit: number; total: number; totalPages: number } }> => {
-      const res = await api.get<{ data: MoocCourse[]; meta: { page: number; limit: number; total: number; totalPages: number } }>('/mooc?limit=50');
+    queryFn: async ({ signal }): Promise<{ data: MoocCourse[]; meta: { page: number; limit: number; total: number; totalPages: number } }> => {
+      const res = await api.get<{ data: MoocCourse[]; meta: { page: number; limit: number; total: number; totalPages: number } }>('/mooc?limit=50', { signal });
       return res.data;
     },
   });
@@ -260,8 +261,8 @@ export function useJobs() {
     // The whole body is the query result — `unwrap` would drop
     // appliedJobIds (18-G's shape note: the honest «تمّ التقديم» state
     // was client-local fiction before, lost on every remount).
-    queryFn: async (): Promise<JobsPayload> => {
-      const res = await api.get<JobsPayload>('/jobs?limit=50');
+    queryFn: async ({ signal }): Promise<JobsPayload> => {
+      const res = await api.get<JobsPayload>('/jobs?limit=50', { signal });
       return res.data;
     },
   });
@@ -295,7 +296,7 @@ export interface VirtualLab {
   themeColor?: string | null;
 }
 export function useLabs() {
-  return useQuery({ queryKey: ['labs'], queryFn: () => unwrap<VirtualLab[]>(api.get('/labs')) });
+  return useQuery({ queryKey: ['labs'], queryFn: ({ signal }) => unwrap<VirtualLab[]>(api.get('/labs', { signal })) });
 }
 interface ArExperience {
   id: string;
@@ -309,7 +310,7 @@ interface ArExperience {
 export function useArExperiences() {
   return useQuery({
     queryKey: ['ar-experiences'],
-    queryFn: () => unwrap<ArExperience[]>(api.get('/ar-experiences')),
+    queryFn: ({ signal }) => unwrap<ArExperience[]>(api.get('/ar-experiences', { signal }))
   });
 }
 
@@ -341,10 +342,11 @@ export function useFaculties(
 ) {
   return useQuery({
     queryKey: institutionSlug ? ['faculties', 'institution', institutionSlug] : ['faculties'],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       unwrap<Faculty[]>(
         api.get('/faculties', {
           params: institutionSlug ? { institutionSlug } : undefined,
+          signal,
         }),
       ),
     enabled: opts?.enabled ?? true,

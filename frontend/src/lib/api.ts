@@ -6,6 +6,22 @@ import type {
 } from '../stores/auth.store';
 import { queryClient } from './queryClient';
 import { wakeRequestStart, wakeRequestSettle } from './serverWake';
+import { z } from 'zod';
+import type { QueryClient, QueryKey } from '@tanstack/react-query';
+
+/* ── F1: Zod validation at the API edge ────────────────────────────
+ *
+ * The wire envelope the backend ships is `{ data: T }` (unwrapped via
+ * `unwrap`). Validating it here — once, at the transport boundary —
+ * means a malformed payload fails loudly with a typed error instead of
+ * crashing a component deep in the tree. The envelope check is the
+ * baseline; callers may additionally pass `config.schema` to validate
+ * the payload shape (Zod). Validation is opt-in for payloads (backward
+ * compatible: no schema = no payload check) so existing callers keep
+ * working, but the envelope is always checked. */
+const ApiEnvelopeSchema = z.object({ data: z.unknown() });
+
+export type ApiSchema<T> = z.ZodType<T>;
 
 /* ── r178: institution domain (multi-institution foundation) ────────
  *
@@ -287,6 +303,11 @@ export interface ApiRequestConfig {
   /** R359 final · D-6 — 'blob' returns the raw binary body (the
    * governance PDF stream); default keeps the JSON/text contract. */
   responseType?: 'json' | 'blob';
+  /** F1: optional Zod schema validating the parsed response body (or
+   *  the envelope's `data` when combined with `unwrap`). When set, a
+   *  parse failure rejects with a typed ApiError (code VALIDATION_ERROR)
+   *  instead of letting bad data reach the UI. */
+  schema?: ApiSchema<unknown>;
 }
 
 /** What every `api.*` method resolves — the axios response shape, so
@@ -328,6 +349,46 @@ type ApiTransport = (config: ApiRequestConfig) => Promise<ApiResponse<unknown>>;
 type InternalConfig = ApiRequestConfig & { __retried?: boolean };
 
 let transportOverride: ApiTransport | null = null;
+
+/* ── F1: optimistic update with rollback helper ─────────────────────
+ *
+ * Centralises the cancel → snapshot → apply → rollback → invalidate
+ * pattern so mutations can be optimistic without re-implementing the
+ * boilerplate (and getting the rollback wrong). Returns the React Query
+ * lifecycle handlers; spread them onto a useMutation config:
+ *
+ *   useMutation({
+ *     mutationFn: ..., ...createOptimisticUpdate(qc, key, (prev, vars) => next),
+ *   })
+ */
+export function createOptimisticUpdate<TData, TVariables>(
+  qc: QueryClient,
+  queryKey: QueryKey,
+  apply: (prev: TData, vars: TVariables) => TData,
+): {
+  onMutate: (vars: TVariables) => Promise<{ prev: TData | undefined }>;
+  onError: (
+    _e: unknown,
+    _vars: TVariables,
+    ctx: { prev: TData | undefined } | undefined,
+  ) => void;
+  onSettled: () => void;
+} {
+  return {
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey });
+      const prev = qc.getQueryData<TData>(queryKey);
+      if (prev !== undefined) qc.setQueryData(queryKey, apply(prev, vars));
+      return { prev };
+    },
+    onError: (_e, _vars, ctx) => {
+      if (ctx?.prev !== undefined) qc.setQueryData(queryKey, ctx.prev);
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey });
+    },
+  };
+}
 
 export const api = {
   defaults: {
@@ -391,7 +452,41 @@ const QUERY_PARAM_MAX_LENGTH = 120;
 // request — exactly the truth the user sees.
 let wakeSeq = 0;
 
+/* F1: in-flight mutation dedup (double-submit guard). While a POST/PUT/PATCH/DELETE
+ * with the same method+url+body is already in flight, a second identical call
+ * reuses the first promise instead of issuing a duplicate request. */
 async function request(config: ApiRequestConfig): Promise<ApiResponse<unknown>> {
+  const cfg: InternalConfig = { ...config };
+  const dedupeKey = mutationDedupeKey(cfg);
+  if (dedupeKey) {
+    const existing = inFlightMutations.get(dedupeKey);
+    if (existing) return existing;
+    const p = executeRequest(config);
+    inFlightMutations.set(dedupeKey, p);
+    /* `.then(cleanup, cleanup)` not `.finally(...)`: finally's derived
+       promise REJECTS with p and nobody observes it (unhandled
+       rejection — vitest Errors + real console noise on every failed
+       deduped mutation). The two-arg then always resolves. */
+    const cleanup = () => { inFlightMutations.delete(dedupeKey); };
+    void p.then(cleanup, cleanup);
+    return p;
+  }
+  return executeRequest(config);
+}
+
+const inFlightMutations = new Map<string, Promise<ApiResponse<unknown>>>();
+
+function mutationDedupeKey(cfg: InternalConfig): string | null {
+  const method = (cfg.method ?? 'get').toLowerCase();
+  if (method === 'get' || method === 'head') return null;
+  if (cfg.__retried) return null;
+  const url = typeof cfg.url === 'string' ? cfg.url : '';
+  let body: string;
+  try { body = JSON.stringify(cfg.data ?? null); } catch { body = String(cfg.data); }
+  return `${method}|${url}|${body}`;
+}
+
+async function executeRequest(config: ApiRequestConfig): Promise<ApiResponse<unknown>> {
   const cfg: InternalConfig = { ...config };
   const url = typeof cfg.url === 'string' ? cfg.url : '';
 
@@ -414,6 +509,14 @@ async function request(config: ApiRequestConfig): Promise<ApiResponse<unknown>> 
   wakeRequestStart(wakeId);
   try {
     const res = await rawRequest(cfg);
+    // F1: optional payload schema validation at the edge.
+    if (cfg.schema) {
+      const result = cfg.schema.safeParse(res.data);
+      if (!result.success) {
+        wakeRequestSettle(wakeId, false);
+        throw new ApiError('Invalid API response', cfg, 'VALIDATION_ERROR', res);
+      }
+    }
     wakeRequestSettle(wakeId);
     return res;
   } catch (error) {
@@ -673,7 +776,12 @@ function responseHeadersOf(xhr: XMLHttpRequest): Record<string, string> {
 // Helper to unwrap our `{ data }` envelope
 export async function unwrap<T>(promise: Promise<ApiResponse<{ data: T }>>): Promise<T> {
   const res = await promise;
-  return res.data.data;
+  // F1: validate the wire envelope at the edge.
+  const parsed = ApiEnvelopeSchema.safeParse(res.data);
+  if (!parsed.success) {
+    throw new ApiError('Invalid API envelope', res.config, 'VALIDATION_ERROR', res);
+  }
+  return (res.data as { data: T }).data;
 }
 
 /** Splits an r178 auth payload into the bare user + the institution

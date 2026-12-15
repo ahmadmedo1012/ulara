@@ -235,15 +235,15 @@ export function OwnerAlertsPage() {
                 >
                   <div className="owner-alert-card-header">
                     <Badge color={SEVERITY_COLORS[alert.severity] ?? 'brand'}>
-                      {SEVERITY_LABELS[alert.severity] ?? <bdi>{alert.severity}</bdi>}
+                      {SEVERITY_LABELS[alert.severity] ?? <bdi className="ulara-break">{alert.severity}</bdi>}
                     </Badge>
                     {/* A static category label — Badge (a span), not a
                         Pill (a button the user can't actually press). */}
-                    <Badge>{CATEGORY_LABELS[alert.category] ?? <bdi>{alert.category}</bdi>}</Badge>
-                    <span className="title">{alert.title}</span>
-                    <span className="time" title={formatTimestamp(alert.createdAt)}>{formatRelativeArShort(alert.createdAt)}</span>
+                    <Badge>{CATEGORY_LABELS[alert.category] ?? <bdi className="ulara-break">{alert.category}</bdi>}</Badge>
+                    <span className="title ulara-lc-2 ulara-break">{alert.title}</span>
+                    <span className="time ulara-break" title={formatTimestamp(alert.createdAt)}>{formatRelativeArShort(alert.createdAt)}</span>
                   </div>
-                  <div className="message">{alert.message}</div>
+                  <div className="message ulara-lc-3 ulara-break">{alert.message}</div>
                   <div className="actions">
                     <button
                       type="button"
@@ -257,7 +257,7 @@ export function OwnerAlertsPage() {
                   </div>
                   {failed && (
                     <div className="inline-retry" role="alert">
-                      <span className="owner-alert-error">
+                      <span className="owner-alert-error ulara-break">
                         {apiErrorMessage(resolveAlert.error, 'تعذّر حلّ التنبيه.')}
                       </span>
                       <button

@@ -307,14 +307,14 @@ export function OwnerActivityPage() {
                     <Icon icon={event.config.icon} size={16} />
                   </div>
                   <div className="owner-timeline-body">
-                    <div className="owner-timeline-title">{event.actionLabel}</div>
+                    <div className="owner-timeline-title ulara-lc-2 ulara-break">{event.actionLabel}</div>
                     <div className="owner-timeline-meta">
                       {event.user ? `${event.user.firstName} ${event.user.lastName}` : 'النظام'}
                       {event.user && (
-                        <> &middot; <bdi className="owner-timeline-email">{event.user.email}</bdi></>
+                        <> &middot; <bdi className="owner-timeline-email ulara-break">{event.user.email}</bdi></>
                       )}
                       {event.resourceType && (
-                        <> &middot; {RESOURCE_LABELS[event.resourceType] ?? <bdi>{event.resourceType}</bdi>}</>
+                        <> &middot; {RESOURCE_LABELS[event.resourceType] ?? <bdi className="ulara-break">{event.resourceType}</bdi>}</>
                       )}
                       {/* r251: the affected row's ID finally renders — the
                        * ONE place the timeline uses Plex Mono, per the 1A

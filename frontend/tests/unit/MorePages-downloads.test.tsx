@@ -150,7 +150,7 @@ describe('DownloadsPage — honest link targets (r157 6A7)', () => {
     const link = screen.getByRole('link', { name: 'تحميل' });
     expect(link.getAttribute('href')).toBe('https://ocw.example-school.edu/refs/os-notes.pdf');
     expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.getAttribute('rel')).toBe('noreferrer');
+    expect(link.getAttribute('rel')).toBe('noreferrer noopener');
   });
 
   it('non-https external URLs are honestly unavailable — no insecure tab, no anchor', () => {

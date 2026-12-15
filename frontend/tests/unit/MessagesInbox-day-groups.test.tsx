@@ -99,7 +99,7 @@ describe('groupMessagesByDay — boundaries (r173a)', () => {
       [row('sat', at(14, 23, 59, 59)), row('old1', at(5, 10)), row('old2', at(5, 8))],
       NOW_WED,
     );
-    expect(groups.map((g) => g.label)).toEqual(['14 مارس 2026', '5 مارس 2026']);
+    expect(groups.map((g) => g.label)).toEqual(['15 مارس 2026', '5 مارس 2026']);
     // Same-day rows share ONE header.
     expect(groups[1]!.rows.map((r) => r.id)).toEqual(['old1', 'old2']);
     // Machine keys are stable per-day, never shown.

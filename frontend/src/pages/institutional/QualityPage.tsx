@@ -255,7 +255,7 @@ export function InstitutionQualityPage() {
             </button>
           ))}
         </span>
-      ) : <span className="inst-na">—</span>,
+      ) : <span className="inst-na ulara-break">—</span>,
     },
   ];
 
@@ -275,7 +275,7 @@ export function InstitutionQualityPage() {
             </button>
           ))}
         </span>
-      ) : <span className="inst-na">—</span>,
+      ) : <span className="inst-na ulara-break">—</span>,
     },
   ];
 
@@ -416,7 +416,7 @@ export function InstitutionQualityPage() {
         >
           {(criteriaSetsQuery.data ?? []).map((set) => (
             <div key={set.id} className="inst-catalog-group">
-              <h3 className="inst-catalog-group-title">{set.nameAr} — إصدار {set.version}</h3>
+              <h3 className="inst-catalog-group-title ulara-break">{set.nameAr} — إصدار {set.version}</h3>
               <DetailList
                 items={[
                   { label: 'ينطبق على', value: set.appliesTo === 'INSTITUTIONAL' ? 'المؤسسة' : 'البرامج' },
@@ -424,7 +424,7 @@ export function InstitutionQualityPage() {
                   {
                     label: 'المعايير',
                     value: (
-                      <ol className="inst-minutes-body" style={{ margin: 0, paddingInlineStart: 'var(--sp-5)' }}>
+                      <ol className="inst-minutes-body ulara-break" style={{ margin: 0, paddingInlineStart: 'var(--sp-5)' }}>
                         {set.items.map((it) => <li key={it.id}>{it.titleAr}</li>)}
                       </ol>
                     ),
@@ -458,8 +458,8 @@ export function InstitutionQualityPage() {
               value: (
                 <span className="inst-actions">
                   <EnumChip value="DRAFT" labels={{ DRAFT: EVIDENCE_OWNER_LABELS[ev.ownerType] ?? ev.ownerType }} />
-                  {ev.documentRef && <span className="inst-tree-kind">مرجع {ev.documentRef}</span>}
-                  <span className="inst-tree-kind">{formatDate(ev.createdAt)}</span>
+                  {ev.documentRef && <span className="inst-tree-kind ulara-break">مرجع {ev.documentRef}</span>}
+                  <span className="inst-tree-kind ulara-break">{formatDate(ev.createdAt)}</span>
                 </span>
               ),
             }))}

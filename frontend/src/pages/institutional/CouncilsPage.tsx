@@ -169,7 +169,7 @@ export function InstitutionCouncilsPage() {
             ))}
           </span>
         ) : (
-          <span className="inst-na">—</span>
+          <span className="inst-na ulara-break">—</span>
         );
       },
     },

@@ -123,6 +123,7 @@ export default function ForgotPasswordPage() {
                     placeholder="بريدك الإلكتروني"
                     inputMode="email"
                     autoComplete="email"
+                    spellCheck={false} autoCapitalize="off" autoCorrect="off"
                     aria-invalid={!!form.formState.errors.email}
                     aria-describedby={form.formState.errors.email ? 'forgot-email-error' : undefined}
                     {...form.register('email')}

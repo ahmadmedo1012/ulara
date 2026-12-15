@@ -146,7 +146,7 @@ function OwnerFacultyCard({
       </span>
       <div className="admin-faculty-body">
         <div className="admin-faculty-titles">
-          <span className="admin-faculty-name">{faculty.name}</span>
+          <span className="admin-faculty-name ulara-lc-2 ulara-break">{faculty.name}</span>
           {duplicateCount > 1 && (
             <span
               title={`${duplicateCount} سجلات متطابقة بلا محتوى في قاعدة البيانات. تُعرض هنا مجمّعةً في بطاقة واحدة، والسجلات كما هي`}
@@ -155,7 +155,7 @@ function OwnerFacultyCard({
             </span>
           )}
           {faculty.nameEn && (
-            <span className="admin-faculty-name-en font-mono text-xs text-subtle">
+            <span className="admin-faculty-name-en font-mono text-xs text-subtle ulara-break">
               · <bdi>{faculty.nameEn}</bdi>
             </span>
           )}
@@ -217,7 +217,7 @@ function OwnerFacultyCard({
         <div className="admin-faculty-depts" id={`owner-inst-depts-${faculty.id}`}>
           {faculty.departments.map((d) => (
             <div key={d.id} className="admin-faculty-dept">
-              <span className="admin-faculty-dept-name">{d.name}</span>
+              <span className="admin-faculty-dept-name ulara-break">{d.name}</span>
               <span className="admin-faculty-dept-meta">
                 {countAr(d.courses, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])} · {countAr(d.teachers, ['مدرّس واحد', 'مدرّسان', 'مدرّسون', 'مدرّساً'])}
               </span>
@@ -467,7 +467,7 @@ export function OwnerInstitutionDetailPage() {
     {
       key: 'name',
       label: 'اسم المقرّر',
-      render: (c) => <span className="sg-cell-title">{c.name}</span>,
+      render: (c) => <span className="sg-cell-title ulara-lc-2 ulara-break">{c.name}</span>,
     },
     {
       key: 'faculty',
@@ -475,7 +475,7 @@ export function OwnerInstitutionDetailPage() {
       render: (c) => (
         <span className="sg-cell-stack">
           <span>{c.faculty ?? '—'}</span>
-          {c.department && <span className="sg-cell-sub">{c.department}</span>}
+          {c.department && <span className="sg-cell-sub ulara-break">{c.department}</span>}
         </span>
       ),
     },
@@ -551,15 +551,15 @@ export function OwnerInstitutionDetailPage() {
               page renders it (a bare RTL-embedded Latin run can
               jump separators at shaping time). */
           institution.nameEn
-            ? <><bdi dir="ltr">{institution.nameEn}</bdi> · <span className="font-mono" dir="ltr">{institution.slug}</span></>
-            : <span className="font-mono" dir="ltr">{institution.slug}</span>
+            ? <><bdi dir="ltr" className="ulara-break">{institution.nameEn}</bdi> · <span className="font-mono ulara-break" dir="ltr">{institution.slug}</span></>
+            : <span className="font-mono ulara-break" dir="ltr">{institution.slug}</span>
         }
         breadcrumbs={[
           { label: 'كل المؤسسات', to: '/owner/institutions' },
           { label: institution.name },
         ]}
         meta={
-          <span className="owner-detail-scope">
+          <span className="owner-detail-scope ulara-break">
             <Badge color={institution.status === 'ACTIVE' ? 'green' : 'red'}>
               {STATUS_LABELS[institution.status]}
             </Badge>
@@ -609,7 +609,7 @@ export function OwnerInstitutionDetailPage() {
         title="البنية الأكاديمية"
         aside={(
           <>
-            <span className="text-sm text-muted">
+            <span className="text-sm text-muted ulara-break">
               {`${countAr(faculties.length, ['كلّيّة واحدة', 'كلّيّتان', 'كلّيّات', 'كلّيّة'])} · ${countAr(totalDepartments, ['قسم واحد', 'قسمان', 'أقسام', 'قسماً'])}${foldedRows > 0 ? ` · ${foldedRows} سجلّ بذر مكرّر مُجمَّع` : ''}`}
             </span>
             {/* r180/R304: the section's create action rides the section
@@ -671,7 +671,7 @@ export function OwnerInstitutionDetailPage() {
                   <div className="owner-empty-rollup-body" id="owner-empty-faculties">
                     {emptyCensus.map((entry) => (
                       <div key={entry.faculty.id} className="owner-empty-rollup-row">
-                        <span className="owner-empty-rollup-name">{entry.faculty.name}</span>
+                        <span className="owner-empty-rollup-name ulara-lc-2 ulara-break">{entry.faculty.name}</span>
                         <span className="owner-empty-rollup-meta">
                           {entry.faculty.city.trim() || '—'}
                           {entry.duplicateCount > 1 && (
@@ -719,7 +719,7 @@ export function OwnerInstitutionDetailPage() {
         aside={(
           <>
             {coursesMeta && (
-              <span className="text-sm text-muted">
+              <span className="text-sm text-muted ulara-break">
                 {countAr(coursesMeta.total, ['مقرّر واحد', 'مقرّران', 'مقرّرات', 'مقرّراً'])}
               </span>
             )}
@@ -806,7 +806,7 @@ export function OwnerInstitutionDetailPage() {
           </button>
         </div>
         <div className="modal-body" style={{ maxWidth: 480 }}>
-          <p className="text-sm text-muted" style={{ marginBlockEnd: 'var(--sp-3)' }}>
+          <p className="text-sm text-muted ulara-break" style={{ marginBlockEnd: 'var(--sp-3)' }}>
             ستُضاف الكلّيّة إلى «{institution.name}».
           </p>
           <FormField label="اسم الكلّيّة" id="owner-faculty-name">
@@ -882,7 +882,7 @@ export function OwnerInstitutionDetailPage() {
         </div>
         <div className="modal-body" style={{ maxWidth: 480 }}>
           {deptTarget && (
-            <p className="text-sm text-muted" style={{ marginBlockEnd: 'var(--sp-3)' }}>
+            <p className="text-sm text-muted ulara-break" style={{ marginBlockEnd: 'var(--sp-3)' }}>
               سيُضاف القسم إلى «{deptTarget.name}» في «{institution.name}».
             </p>
           )}
@@ -935,7 +935,7 @@ export function OwnerInstitutionDetailPage() {
           </button>
         </div>
         <div className="modal-body" style={{ maxWidth: 480 }}>
-          <p className="text-sm text-muted" style={{ marginBlockEnd: 'var(--sp-3)' }}>
+          <p className="text-sm text-muted ulara-break" style={{ marginBlockEnd: 'var(--sp-3)' }}>
             سيُضاف المقرّر إلى «{institution.name}».
           </p>
           <FormField label="كود المقرّر" id="owner-course-code" hint="مثال: CS101. يظهر بخط أحادي في السجلّ">
@@ -1033,7 +1033,7 @@ export function OwnerInstitutionDetailPage() {
         </div>
         <div className="modal-body" style={{ maxWidth: 480 }}>
           {offeringCourse && (
-            <p className="text-sm text-muted" style={{ marginBlockEnd: 'var(--sp-3)' }}>
+            <p className="text-sm text-muted ulara-break" style={{ marginBlockEnd: 'var(--sp-3)' }}>
               سيُدرَّس مقرّر «{offeringCourse.name}» (<bdi>{offeringCourse.code}</bdi>) في الشعبة الجديدة داخل «{institution.name}».
             </p>
           )}

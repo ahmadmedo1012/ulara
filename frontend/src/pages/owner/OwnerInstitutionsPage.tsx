@@ -339,7 +339,7 @@ function ProvisionAdminModal({
       >
         <div className="modal-body">
           {institution && (
-            <p className="owner-confirm-message" style={{ marginBlockEnd: 'var(--sp-4)' }}>
+            <p className="owner-confirm-message ulara-break" style={{ marginBlockEnd: 'var(--sp-4)' }}>
               {institution.name}{existingAccount
                 ? ' — حفظ العضوية لا يغيّر دور الحساب على المنصّة ولا يضمن الوصول إلى أدوات المسجل.'
                 : ' — يُمنح الدور داخل هذه المؤسسة فقط.'}
@@ -595,11 +595,11 @@ export function OwnerInstitutionsPage() {
       label: 'المؤسسة',
       render: (institution) => (
         <span className="sg-cell-stack">
-          <span className="owner-inst-name sg-cell-title">{institution.name}</span>
+          <span className="owner-inst-name sg-cell-title ulara-lc-2 ulara-break">{institution.name}</span>
           {institution.nameEn && (
-            <bdi className="sg-cell-sub" dir="ltr">{institution.nameEn}</bdi>
+            <bdi className="sg-cell-sub ulara-break" dir="ltr">{institution.nameEn}</bdi>
           )}
-          <bdi className="sg-cell-sub font-mono" dir="ltr">{institution.slug}</bdi>
+          <bdi className="sg-cell-sub font-mono ulara-break" dir="ltr">{institution.slug}</bdi>
         </span>
       ),
     },
@@ -629,16 +629,16 @@ export function OwnerInstitutionsPage() {
       label: 'إدارة المؤسسة',
       render: (institution) =>
         institution.admins.length === 0 ? (
-          <span className="text-xs text-subtle">لا أعضاء إدارة بعد</span>
+          <span className="text-xs text-subtle ulara-break">لا أعضاء إدارة بعد</span>
         ) : (
           <ul className="owner-inst-admins">
             {institution.admins.map((admin) => (
               <li key={admin.membershipId}>
                 <span className="owner-inst-admin-name">
-                  {admin.firstName} {admin.lastName}
+                  <span className="ulara-break">{admin.firstName} {admin.lastName}</span>
                   {admin.isActive ? '' : ' · معطّلة'}
                 </span>
-                <bdi className="owner-inst-admin-email" dir="ltr">{admin.email}</bdi>
+                <bdi className="owner-inst-admin-email ulara-break" dir="ltr">{admin.email}</bdi>
                 <button
                   type="button"
                   /* R305-A8 danger hierarchy: revoking a live admin's

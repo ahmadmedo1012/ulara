@@ -313,7 +313,7 @@ export function LectureAuthoringList({
               <a
                 href={lecture.videoUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noreferrer noopener"
                 className="btn ghost sm"
                 aria-label={`فتح فيديو ${lecture.title}`}
                 title="فتح الفيديو"

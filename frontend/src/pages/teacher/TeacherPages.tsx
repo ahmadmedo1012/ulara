@@ -1084,6 +1084,36 @@ function SemesterGradeEntry({
     return d !== undefined && (d.score.trim() !== '' || d.feedback.trim() !== '');
   });
 
+  /* r430-F3 — paste-from-spreadsheet: a pasted TSV/CSV block
+     (score[, feedback] per line) fills the roster starting at the
+     cursor row. Tab-separated and comma-separated both parse; empty
+     cells keep the existing draft so a partial paste never wipes. */
+  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const text = e.clipboardData?.getData('text/plain') ?? '';
+    if (!text.trim()) return;
+    const lines = text.trim().split(/\r?\n/);
+    const rows = lines.map((line) => line.split(/\t|,/).map((c) => c.trim()));
+    if (rows.length === 0 || rows.every((r) => r.every((c) => c === ''))) return;
+    e.preventDefault();
+    const startRow = cursor[0] ?? 0;
+    setDrafts((prev) => {
+      const next = { ...prev };
+      rows.forEach((cols, i) => {
+        const student = students[startRow + i];
+        if (!student) return;
+        const key = draftKey(kind, student.studentId);
+        const score = cols[0] ?? '';
+        const feedback = cols[1] ?? '';
+        const existing = next[key];
+        next[key] = {
+          score: score !== '' ? score : (existing?.score ?? ''),
+          feedback: feedback !== '' ? feedback : (existing?.feedback ?? ''),
+        };
+      });
+      return next;
+    });
+  };
+
   const maxVal = Number(maxScore);
   const weightVal = Number(weight);
   const maxInvalid = maxScore.trim() === '' || Number.isNaN(maxVal)
@@ -1267,7 +1297,7 @@ function SemesterGradeEntry({
               header row while the roster scrolls (the shared opt-in).
               The table keeps the shared .tbl-stack DOM: desktop rows,
               mobile row-cards off the same data-label attributes. */
-          <div className="table-wrap sticky">
+          <div className="table-wrap sticky" onPaste={handlePaste}>
             <table className="table tbl-stack tpg-grade-table">
               <thead>
                 <tr>
@@ -1759,7 +1789,7 @@ export function MaterialsPage() {
         const TypeIcon = MATERIAL_TYPE_ICON[m.type] ?? FileText;
         return (
           <span className="sg-cell-stack">
-            <a href={m.url} target="_blank" rel="noreferrer" className="text-link sg-cell-title">
+            <a href={m.url} target="_blank" rel="noreferrer noopener" className="text-link sg-cell-title">
               <Icon icon={TypeIcon} size={16} className="text-subtle" /> <bdi>{m.name}</bdi>
             </a>
             <span className="sg-cell-sub">{m.course.name}</span>
@@ -2921,7 +2951,7 @@ function SubmissionFileLink({ fileUrl, assignmentTitle }: { fileUrl: string; ass
     );
   }
   return (
-    <a href={fileUrl} target="_blank" rel="noreferrer" className="btn outline sm">
+    <a href={fileUrl} target="_blank" rel="noreferrer noopener" className="btn outline sm">
       <Icon icon={ExternalLink} size={16} />
       فتح الملف الخارجي
     </a>
