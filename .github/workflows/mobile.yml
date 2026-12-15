@@ -719,6 +719,16 @@ jobs:
             adb install -r prebuilt/dev-client.apk || touch fail.flag
             "$HOME/.maestro/bin/maestro" --version || touch fail.flag
             for entry in student@test.ly:STUDENT teacher@test.ly:TEACHER registrar@test.ly:ADMIN quality@test.ly:QUALITY owner@test.ly:OWNER; do EMAIL="${entry%%:*}"; ROLE="${entry##*:}"; echo "── android-smoke-prebuilt: $EMAIL ($ROLE)"; "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/smoke-role.yaml -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" || { echo "::error::maestro journey failed for $EMAIL ($ROLE) — see logcat + metro.log in the artifacts"; touch fail.flag; }; done
+            # ── r431 slice 11: the deep-link guard, immediately after the
+            # five-role journey in the SAME emulator session (mirrors the
+            # Lane D android-smoke wiring, slice 10). Trigger map at HEAD:
+            # this job runs on push (lane=push — the default smoke) and on
+            # smoke-prebuilt dispatch ONLY; pull_request normalizes to
+            # lane=fast (r370 safe-branch: a PR never queues an emulator,
+            # see the pull_request trigger comment above), so the guard
+            # gates by default on push, not on PRs. Lane D (full dispatch)
+            # keeps its own guard line on the release variant.
+            "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/deep-link-guard.yaml || { echo "::error::deep-link guard failed — see maestro-debug in the artifacts"; touch fail.flag; }
             "$ANDROID_HOME/platform-tools/adb" devices > adb-devices.txt 2>&1 || true
             timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > logcat.txt 2>&1; [ -s logcat.txt ] || echo "(logcat capture failed — adb device state follows:)" >> logcat.txt
             cat adb-devices.txt >> logcat.txt 2>/dev/null || true
