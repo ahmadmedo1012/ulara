@@ -204,6 +204,20 @@ describe("sessionDiagnostics — bounded ring + export", () => {
     expect(sanitizeSessionReason("queue_write_failed")).toBe("queue_write_failed");
   });
 
+  it("queue_exhausted (slice 7) rides the ring, fires QUEUE_DIAGNOSTIC telemetry with its attempts count, and is admitted by the closed taxonomy", async () => {
+    recordSessionDiagnostic("queue", "queue_exhausted", { source: "queue", count: 10 });
+    const events = getSessionDiagnostics().filter((e) => e.outcome === "queue");
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ outcome: "queue", reason: "queue_exhausted", source: "queue", count: 10 });
+    // A retry-horizon exhaustion is a rare terminal per item — it
+    // fires the firehose like corruption (unlike per-tap write_failed).
+    expect(mockReport).toHaveBeenCalledTimes(1);
+    expect(mockReport.mock.calls[0]?.[0]?.message).toContain(
+      "QUEUE_DIAGNOSTIC reason=queue_exhausted count=10 source=queue",
+    );
+    expect(sanitizeSessionReason("queue_exhausted")).toBe("queue_exhausted");
+  });
+
   it("persisted queue events survive the export filter (outcome list includes queue)", async () => {
     await AsyncStorage.setItem(
       STORAGE_KEY,

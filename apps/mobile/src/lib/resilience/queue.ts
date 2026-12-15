@@ -31,6 +31,29 @@
  *     A 400 deliberately re-queues: a bad `choiceIndex` is fixable by
  *     re-answering (newest-wins replaces the queued item), so the item
  *     must survive until the student corrects it.
+ *   · RETRY HORIZON (slice 7): `attempts` is READ, not just recorded.
+ *     A transient failure that brings attempts+1 to MAX_ATTEMPTS (10 —
+ *     flush triggers are user/network events: reconnect, submit race,
+ *     attempt mount; never timers, so no tight loop can burn the
+ *     budget, and 10 distinct failed flushes is ample for a transient
+ *     outage while bounding a permanently-failing endpoint/question)
+ *     is TERMINAL for that copy: it leaves the live queue into the
+ *     failed-quarantine slot (`${ANSWER_QUEUE_STORAGE_KEY}:failed`,
+ *     structured JSON of the final item, ONE slot — a newer exhaustion
+ *     overwrites the older quarantined item, the dead-letter policy:
+ *     bounded storage wins; every exhaustion is still counted in the
+ *     FlushReport and recorded as a `queue_exhausted` diagnostic).
+ *     The horizon governs TRANSIENT failures only, with strict
+ *     precedence permanent-drop > definitive-abort > horizon:
+ *     a permanent error (403/404) drops immediately at any attempt
+ *     count, and a definitive auth death (below) never exhausts —
+ *     the aborting attempt is recorded on the survivor and the
+ *     flush stops; the session boundary wipes the queue anyway, so
+ *     quarantining against a dying session would be moot theatre.
+ *     Re-answering deliberately RE-ARMS: enqueueAnswer always builds
+ *     a fresh item (attempts 0), whether it replaces a live copy or
+ *     the question sits in failed-quarantine (the quarantined copy is
+ *     left untouched as the forensic record of the last exhaustion).
  *   · DEFINITIVE AUTH DEATH ABORTS THE FLUSH: when the sender throws
  *     `ApiError(UNAUTHENTICATED, …, 401)` — the exact error
  *     src/api/client.ts throws AFTER `onSessionExpired` fires
@@ -102,6 +125,26 @@ export const ANSWER_QUEUE_STORAGE_KEY = "ula-mobile-exam-answer-queue";
  * (it holds answer payloads). */
 export const ANSWER_QUEUE_DEADLETTER_STORAGE_KEY = `${ANSWER_QUEUE_STORAGE_KEY}:deadletter`;
 
+/** Retry horizon (slice 7): a transiently-failing item is attempted at
+ * most this many times before it leaves the live queue for the
+ * failed-quarantine slot. 10 is the round-6 suggestion, adopted:
+ * flushes fire on connectivity/submit/mount events (never timers),
+ * so reaching 10 means ten separate user/network moments failed —
+ * far beyond a transient outage, well within one exam session. */
+export const MAX_ATTEMPTS = 10;
+
+/** Failed-quarantine slot (slice 7): structured JSON of the LAST item
+ * exhausted by the retry horizon (final attempts/lastError included).
+ * Exactly ONE slot — a newer exhaustion overwrites the previous
+ * quarantined item (the dead-letter policy: bounded on-device
+ * storage over an archive; the FlushReport count + the
+ * `queue_exhausted` diagnostic record EVERY exhaustion). NOT an
+ * auto-replay source: exhausted items re-enter the live queue only
+ * via a deliberate re-answer (`enqueueAnswer`, attempts reset to 0).
+ * `clearAnswerQueue` wipes it with the queue at the session boundary
+ * (it holds answer payloads, exactly like the dead-letter slot). */
+export const ANSWER_QUEUE_FAILED_STORAGE_KEY = `${ANSWER_QUEUE_STORAGE_KEY}:failed`;
+
 /** A queue storage write failed — the items are NOT durable. Thrown by
  * `writeAll` (and therefore by `enqueueAnswer`/`removeAnswer` and the
  * `flushAnswers` writeback) instead of the previous silent swallow:
@@ -162,6 +205,17 @@ export interface FlushReport {
    * Dropped is NOT saved: consumers must surface these as failed,
    * never as saved. Transient survivors appear in neither list. */
   droppedQueueIds: string[];
+  /** Exhausted the retry horizon this flush (slice 7): transient
+   * failures whose attempts+1 reached MAX_ATTEMPTS. Removed from
+   * the live queue into the failed-quarantine slot — terminal until
+   * re-answered. Counted DISTINCTLY: not in `failed` (which means
+   * re-queued survivors), not in `dropped` (permanent predicate),
+   * not in `remaining` (no longer live). */
+  exhausted: number;
+  /** Stable queue ids exhausted this flush, FIFO. Exhausted is NOT
+   * saved and NOT dropped: consumers must surface these as failed
+   * (like dropped), never as saved. */
+  exhaustedQueueIds: string[];
 }
 
 /* ── storage (private) ───────────────────────────────────────────────── */
@@ -275,6 +329,27 @@ async function writeAll(items: QueuedAnswer[]): Promise<void> {
   }
 }
 
+/** Persist ONE exhausted item into the failed-quarantine slot
+ * (slice 7; single-slot overwrite — see the key's docblock).
+ * Durability ordering mirrors slice 6's corruption doctrine: the
+ * quarantine copy must exist BEFORE the live writeback can remove
+ * the item, so a rejected setItem records `queue_write_failed` and
+ * THROWS `QueueStorageError` — the flush rejects, the live item
+ * stays queued with its pre-flush attempts, and the next flush
+ * retries it rather than the removal being lied about. */
+async function writeFailedQuarantine(item: QueuedAnswer): Promise<void> {
+  try {
+    await AsyncStorage.setItem(ANSWER_QUEUE_FAILED_STORAGE_KEY, JSON.stringify(item));
+  } catch (error) {
+    recordSessionDiagnostic("queue", "queue_write_failed", { source: "queue" });
+    throw new QueueStorageError(
+      "QUEUE_STORAGE_WRITE_FAILED",
+      "answer queue failed-quarantine write failed — item stays in the live queue",
+      error,
+    );
+  }
+}
+
 /* ── mutation lock (slice 5) ───────────────────────────────────────────
  * Promise-chain mutex around every read-modify-write of the queue
  * blob. Jobs run FIFO in call order; a rejected job never poisons
@@ -305,6 +380,10 @@ function withMutationLock<T>(run: () => Promise<T>): Promise<T> {
 /**
  * Enqueue (or replace) an answer. Idempotent per (attemptId, questionId):
  * the newest answer for a question replaces any still-pending older one.
+ * The replacement is always built FRESH (attempts 0, no lastError) —
+ * a deliberate re-answer re-arms the retry horizon (slice 7), whether
+ * it replaces a live copy or the question currently sits in the
+ * failed-quarantine slot (that forensic copy is left untouched).
  * REJECTS with `QueueStorageError` when the write is not durable
  * (slice 6) — a resolved promise means the tap IS in storage; callers
  * must never show «queued» for a rejection.
@@ -373,6 +452,9 @@ export async function clearAnswerQueue(): Promise<void> {
     // The dead-letter blob holds answer payloads too — it dies with
     // the session exactly like the live queue (slice 6).
     await AsyncStorage.removeItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY).catch(() => undefined);
+    // The failed-quarantine item holds an answer payload too — same
+    // session-boundary rule (slice 7).
+    await AsyncStorage.removeItem(ANSWER_QUEUE_FAILED_STORAGE_KEY).catch(() => undefined);
   });
 }
 
@@ -469,16 +551,41 @@ function mergeFlushWriteback(
  * `setItem` rejects with `QueueStorageError` (slice 6) instead of
  * returning a report whose `remaining` storage does not back — the
  * pre-writeback items stay stored and re-send next flush.
+ *
+ * Retry horizon (slice 7): failure precedence per item is
+ * permanent-drop (`shouldDrop`) > definitive-auth abort > horizon
+ * (attempts+1 >= MAX_ATTEMPTS → failed-quarantine, counted in
+ * `exhausted`, never re-queued) > plain re-queue. The definitive
+ * abort deliberately does NOT burn the item's last attempt into
+ * quarantine: that attempt failed because the SESSION died, not
+ * because the item is undeliverable, and the boundary wipe that
+ * follows removes the queue anyway — the recorded survivor attempt
+ * is the honest residue if no clearSession backs the throw.
  */
 export async function flushAnswers(sender: AnswerSender, options: FlushOptions = {}): Promise<FlushReport> {
   if (flushInFlight) return flushInFlight;
   flushInFlight = (async (): Promise<FlushReport> => {
     const now = () => options.now ?? Date.now();
-    const report: FlushReport = { sent: 0, failed: 0, dropped: 0, remaining: 0, sentQueueIds: [], droppedQueueIds: [] };
+    const report: FlushReport = {
+      sent: 0,
+      failed: 0,
+      dropped: 0,
+      remaining: 0,
+      sentQueueIds: [],
+      droppedQueueIds: [],
+      exhausted: 0,
+      exhaustedQueueIds: [],
+    };
     // Loop until a clean pass: each pass re-reads (tests may mutate), each
     // item is attempted once per flush.
     const queue = await readAll();
     const survivors: QueuedAnswer[] = [];
+    // Horizon-exhausted snapshot copies + their final (attempts-bumped)
+    // forms. Neither enters `survivors`, so the writeback merge removes
+    // the identical stored copy exactly like a dropped item; the
+    // quarantine write + diagnostic happen under the lock (below) only
+    // for copies the merge actually departs.
+    const exhausted: { snapshot: QueuedAnswer; final: QueuedAnswer }[] = [];
     for (let idx = 0; idx < queue.length; idx += 1) {
       const item = queue[idx];
       try {
@@ -492,13 +599,12 @@ export async function flushAnswers(sender: AnswerSender, options: FlushOptions =
           report.droppedQueueIds.push(item.id);
           continue;
         }
-        survivors.push({
+        const failedCopy: QueuedAnswer = {
           ...item,
           attempts: item.attempts + 1,
           lastTriedAt: now(),
           lastError: message,
-        });
-        report.failed += 1;
+        };
         if (isDefinitiveAuthDeath(error)) {
           // STOP iterating: the session is dead and the client's bridge
           // has already fired clearSession once. Continuing would
@@ -507,10 +613,28 @@ export async function flushAnswers(sender: AnswerSender, options: FlushOptions =
           // items are carried over UNATTEMPTED (no attempts bump) so a
           // sender that throws definitive WITHOUT a session clear
           // behind it loses nothing; the writeback merge below decides
-          // what actually survives.
-          survivors.push(...queue.slice(idx + 1));
+          // what actually survives. The horizon is NOT consulted here
+          // (slice 7 pin): the aborting item keeps its recorded failed
+          // attempt as a live survivor — definitive death is a session
+          // fact, not evidence the item is undeliverable, and the
+          // boundary wipe removes the queue behind it anyway.
+          survivors.push(failedCopy, ...queue.slice(idx + 1));
+          report.failed += 1;
           break;
         }
+        if (failedCopy.attempts >= MAX_ATTEMPTS) {
+          // Retry horizon (slice 7): this transient failure reaches
+          // the bound — the item leaves the live queue for the
+          // failed-quarantine slot under the writeback lock below.
+          // Counted `exhausted`, distinctly from `failed` (re-queued
+          // survivors) and `dropped` (permanent predicate above).
+          exhausted.push({ snapshot: item, final: failedCopy });
+          report.exhausted += 1;
+          report.exhaustedQueueIds.push(item.id);
+          continue;
+        }
+        survivors.push(failedCopy);
+        report.failed += 1;
       }
     }
     // Final writeback INSIDE the mutation lock (slice 5): re-read
@@ -526,7 +650,32 @@ export async function flushAnswers(sender: AnswerSender, options: FlushOptions =
     const remainingItems = await withMutationLock(async () => {
       const stored = await readAll();
       const merged = mergeFlushWriteback(queue, survivors, stored);
+      // Failed-quarantine (slice 7) BEFORE the live writeback removes
+      // the items (slice-6 ordering doctrine), but only for exhausted
+      // copies the merge actually departs: a stored copy identical to
+      // the snapshot. A differing stored copy is a mid-flush
+      // re-answer (fresh attempts-0 item) that stays live — the stale
+      // snapshot copy must not be quarantined over it; a missing copy
+      // was already removed/wiped by its owner. Each departing item
+      // overwrites the single slot (last one wins — documented
+      // policy); the diagnostic fires only after BOTH writes land, so
+      // a rejected live writeback (QueueStorageError) never reports
+      // an exhaustion that storage did not record.
+      const storedById = new Map(stored.map((q) => [q.id, q]));
+      const departing = exhausted.filter(({ snapshot }) => {
+        const current = storedById.get(snapshot.id);
+        return current !== undefined && isSameStoredCopy(current, snapshot);
+      });
+      for (const { final } of departing) {
+        await writeFailedQuarantine(final);
+      }
       await writeAll(merged);
+      for (const { final } of departing) {
+        recordSessionDiagnostic("queue", "queue_exhausted", {
+          source: "queue",
+          count: final.attempts,
+        });
+      }
       return merged;
     });
     report.remaining = remainingItems.length;

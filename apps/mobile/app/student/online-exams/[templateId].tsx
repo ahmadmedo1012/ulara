@@ -108,12 +108,15 @@ function qidsForAttempt(queueIds: readonly string[], attemptId: string): string[
  */
 export function savedQidsAfterFlush(
   prevSaved: ReadonlySet<string>,
-  report: Pick<FlushReport, "sentQueueIds" | "droppedQueueIds">,
+  report: Pick<FlushReport, "sentQueueIds" | "droppedQueueIds" | "exhaustedQueueIds">,
   attemptId: string,
 ): ReadonlySet<string> {
   let next = prevSaved;
   for (const qid of qidsForAttempt(report.sentQueueIds, attemptId)) next = withQid(next, qid, true);
   for (const qid of qidsForAttempt(report.droppedQueueIds, attemptId)) next = withQid(next, qid, false);
+  // Slice 7: an exhausted (retry-horizon) id is NOT saved either — it
+  // left the live queue without ever reaching the server.
+  for (const qid of qidsForAttempt(report.exhaustedQueueIds, attemptId)) next = withQid(next, qid, false);
   return next;
 }
 
@@ -122,12 +125,16 @@ export function savedQidsAfterFlush(
  * answer — «تعذّر الحفظ», never «saved»). */
 export function failedQidsAfterFlush(
   prevFailed: ReadonlySet<string>,
-  report: Pick<FlushReport, "sentQueueIds" | "droppedQueueIds">,
+  report: Pick<FlushReport, "sentQueueIds" | "droppedQueueIds" | "exhaustedQueueIds">,
   attemptId: string,
 ): ReadonlySet<string> {
   let next = prevFailed;
   for (const qid of qidsForAttempt(report.sentQueueIds, attemptId)) next = withQid(next, qid, false);
   for (const qid of qidsForAttempt(report.droppedQueueIds, attemptId)) next = withQid(next, qid, true);
+  // Slice 7: exhausted ids enter failed exactly like dropped — the
+  // answer is terminally unsent, so «تعذّر الحفظ», never a silent
+  // chip-less disappearance (the peek below already cleared queued).
+  for (const qid of qidsForAttempt(report.exhaustedQueueIds, attemptId)) next = withQid(next, qid, true);
   return next;
 }
 
@@ -514,7 +521,16 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
         // ExamNetGate's void onFlush / submit's race) keeps submit
         // itself honest: it proceeds on the server truth, queued
         // copies remain for the next flush.
-        report = { sent: 0, failed: 0, dropped: 0, remaining: 0, sentQueueIds: [], droppedQueueIds: [] };
+        report = {
+          sent: 0,
+          failed: 0,
+          dropped: 0,
+          remaining: 0,
+          sentQueueIds: [],
+          droppedQueueIds: [],
+          exhausted: 0,
+          exhaustedQueueIds: [],
+        };
       }
       const after = await peekAnswers();
       const stillQueued = new Set(after.filter((q) => q.attemptId === attemptId).map((q) => q.questionId));

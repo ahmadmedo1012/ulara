@@ -75,7 +75,8 @@ export type SessionReason =
   | "refresh_ladder_step"
   | "queue_corrupt_quarantined"
   | "queue_invalid_items_dropped"
-  | "queue_write_failed";
+  | "queue_write_failed"
+  | "queue_exhausted";
 
 const ALLOWED_REASONS: ReadonlySet<string> = new Set<string>([
   "user_initiated",
@@ -103,6 +104,7 @@ const ALLOWED_REASONS: ReadonlySet<string> = new Set<string>([
   "queue_corrupt_quarantined",
   "queue_invalid_items_dropped",
   "queue_write_failed",
+  "queue_exhausted",
 ]);
 
 /** One sanitised diagnostic event. No secrets, no ids, no free text. */
@@ -117,7 +119,8 @@ export interface SessionDiagnosticEvent {
   source?: string;
   /** Bounded retry-ladder step (0-based) when applicable. */
   retryStep?: number;
-  /** Bounded counter (queue invalid-item drops) — never a payload. */
+  /** Bounded counter (queue invalid-item drops / exhausted item's
+   * final attempt count) — never a payload. */
   count?: number;
   /** Storage-presence booleans at the event (never values). */
   hasProfile?: boolean;
@@ -264,17 +267,20 @@ export function recordSessionDiagnostic(
     if (source) crumb(`session:source:${source}`);
 
     // Telemetry firehose: logouts + kept sessions + hydrate anomalies
-    // + queue-corruption seats only (refresh chatter and queue write
-    // failures are crumb-only — a dead quota could otherwise fire per
-    // tap). The message is structured and secret-free — the OWNER
-    // inbox filters on this prefix.
+    // + queue-corruption/exhaustion seats only (refresh chatter and
+    // queue write failures are crumb-only — a dead quota could
+    // otherwise fire per tap; an exhaustion is a rare terminal per
+    // item, bounded by the retry horizon). The message is structured
+    // and secret-free — the OWNER inbox filters on this prefix.
     const shouldReport =
       event.outcome === "logout" ||
       event.outcome === "logout_prevented" ||
       (event.outcome === "hydrate" &&
         (event.reason === "hydrate_storage_hang" || event.reason === "hydrate_cookie_missing")) ||
       (event.outcome === "queue" &&
-        (event.reason === "queue_corrupt_quarantined" || event.reason === "queue_invalid_items_dropped"));
+        (event.reason === "queue_corrupt_quarantined" ||
+          event.reason === "queue_invalid_items_dropped" ||
+          event.reason === "queue_exhausted"));
     if (shouldReport) {
       const tag =
         event.outcome === "logout"

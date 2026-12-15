@@ -8,7 +8,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiError } from "@/api/client";
 import {
   ANSWER_QUEUE_DEADLETTER_STORAGE_KEY,
+  ANSWER_QUEUE_FAILED_STORAGE_KEY,
   ANSWER_QUEUE_STORAGE_KEY,
+  MAX_ATTEMPTS,
   QueueStorageError,
   clearAnswerQueue,
   enqueueAnswer,
@@ -628,5 +630,205 @@ describe("corruption quarantine + durability honesty (slice 6, gaps 4+5)", () =>
     expect(report).toMatchObject({ sent: 1, remaining: 0 });
     expect(sends).toBe(2);
     expect(await peekAnswers()).toEqual([]);
+  });
+});
+
+describe("retry horizon — MAX_ATTEMPTS terminal quarantine (slice 7, gap 6)", () => {
+  const queueDiagnostics = () => getSessionDiagnostics().filter((e) => e.outcome === "queue");
+  // An endpoint that 500s forever for one question: transient, never
+  // permanent, never definitive — the only exit is the horizon.
+  const always500 = async () => {
+    throw new ApiError("INTERNAL", "حدث خطأ غير متوقع", 500);
+  };
+  const flush500 = (shouldDrop = isPermanentAnswerError) =>
+    flushAnswers(always500, { shouldDrop });
+  const quarantined = async (): Promise<QueuedAnswer | null> => {
+    const raw = await AsyncStorage.getItem(ANSWER_QUEUE_FAILED_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as QueuedAnswer) : null;
+  };
+
+  beforeEach(() => {
+    resetSessionDiagnostics();
+  });
+
+  it(`MAX_ATTEMPTS-1 transient failures → still live (attempts recorded, no quarantine, no diagnostic)`, async () => {
+    await enqueueAnswer({ ...mcq("q1", 2), now: 10 });
+    for (let i = 0; i < MAX_ATTEMPTS - 1; i += 1) {
+      const report = await flush500();
+      expect(report).toMatchObject({ sent: 0, failed: 1, dropped: 0, exhausted: 0, remaining: 1 });
+      expect(report.exhaustedQueueIds).toEqual([]);
+    }
+    const items = await peekAnswers();
+    expect(items).toHaveLength(1);
+    expect(items[0].attempts).toBe(MAX_ATTEMPTS - 1);
+    expect(items[0].lastError).toBeTruthy();
+    expect(await quarantined()).toBeNull();
+    expect(queueDiagnostics().filter((e) => e.reason === "queue_exhausted")).toEqual([]);
+  });
+
+  it("the MAX_ATTEMPTS-th transient failure is terminal: live queue empty, quarantine holds the final item, queue_exhausted diagnostic, distinct report count", async () => {
+    await enqueueAnswer({ ...mcq("q1", 2), now: 10 });
+    let calls = 0;
+    const counting500 = async () => {
+      calls += 1;
+      throw new ApiError("INTERNAL", "حدث خطأ غير متوقع", 500);
+    };
+    let report;
+    for (let i = 0; i < MAX_ATTEMPTS; i += 1) {
+      report = await flushAnswers(counting500, { shouldDrop: isPermanentAnswerError });
+    }
+    expect(calls).toBe(MAX_ATTEMPTS);
+    // Distinctly counted: NOT failed (re-queued), NOT dropped
+    // (permanent), NOT remaining (no longer live).
+    expect(report).toMatchObject({ sent: 0, failed: 0, dropped: 0, exhausted: 1, remaining: 0 });
+    expect(report?.exhaustedQueueIds).toEqual(["a1:q1"]);
+    expect(report?.sentQueueIds).toEqual([]);
+    expect(report?.droppedQueueIds).toEqual([]);
+    expect(await peekAnswers()).toEqual([]);
+    const held = await quarantined();
+    expect(held).toMatchObject({
+      id: "a1:q1",
+      attemptId: "a1",
+      questionId: "q1",
+      choiceIndex: 2,
+      attempts: MAX_ATTEMPTS,
+    });
+    expect(held?.lastError).toBeTruthy();
+    expect(typeof held?.lastTriedAt).toBe("number");
+    const diags = queueDiagnostics().filter((e) => e.reason === "queue_exhausted");
+    expect(diags).toHaveLength(1);
+    expect(diags[0]).toMatchObject({ outcome: "queue", source: "queue", count: MAX_ATTEMPTS });
+    // Terminal: further flushes send nothing for that item.
+    const after = await flushAnswers(counting500, { shouldDrop: isPermanentAnswerError });
+    expect(calls).toBe(MAX_ATTEMPTS);
+    expect(after).toMatchObject({ sent: 0, failed: 0, dropped: 0, exhausted: 0, remaining: 0 });
+  });
+
+  it("re-answering a LIVE item re-arms it deliberately: newest copy replaces with attempts reset to 0", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    for (let i = 0; i < 3; i += 1) await flush500();
+    expect((await peekAnswers())[0].attempts).toBe(3);
+    await enqueueAnswer({ ...mcq("q1", 3), now: 99 });
+    const items = await peekAnswers();
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ choiceIndex: 3, enqueuedAt: 99, attempts: 0 });
+    expect(items[0].lastError).toBeUndefined();
+    expect(items[0].lastTriedAt).toBeUndefined();
+  });
+
+  it("re-answering a qid in failed-quarantine creates a FRESH live item (attempts 0) that sends; the quarantined copy stays as the forensic record", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    for (let i = 0; i < MAX_ATTEMPTS; i += 1) await flush500();
+    expect(await peekAnswers()).toEqual([]);
+    expect(await quarantined()).toMatchObject({ choiceIndex: 1, attempts: MAX_ATTEMPTS });
+
+    await enqueueAnswer({ ...mcq("q1", 0), now: 500 });
+    const live = await peekAnswers();
+    expect(live).toHaveLength(1);
+    expect(live[0]).toMatchObject({ choiceIndex: 0, attempts: 0 });
+    // Enqueue does not clear or rewrite the quarantine slot.
+    expect(await quarantined()).toMatchObject({ choiceIndex: 1, attempts: MAX_ATTEMPTS });
+
+    const sentItems: QueuedAnswer[] = [];
+    const report = await flushAnswers(async (item) => {
+      sentItems.push(item);
+    });
+    expect(report).toMatchObject({ sent: 1, exhausted: 0, remaining: 0 });
+    expect(sentItems).toHaveLength(1);
+    expect(sentItems[0]).toMatchObject({ questionId: "q1", choiceIndex: 0, attempts: 0 });
+    expect(await peekAnswers()).toEqual([]);
+  });
+
+  it("precedence: permanent 403 on attempt 1 drops immediately — dropped, never quarantine-exhausted", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    const report = await flushAnswers(
+      async () => {
+        throw new ApiError("FORBIDDEN", "انتهت هذه المحاولة", 403);
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(report).toMatchObject({ sent: 0, failed: 0, dropped: 1, exhausted: 0, remaining: 0 });
+    expect(report.droppedQueueIds).toEqual(["a1:q1"]);
+    expect(report.exhaustedQueueIds).toEqual([]);
+    expect(await peekAnswers()).toEqual([]);
+    expect(await quarantined()).toBeNull();
+    expect(queueDiagnostics().filter((e) => e.reason === "queue_exhausted")).toEqual([]);
+  });
+
+  it("precedence at the horizon edge: permanent 403 as the MAX-th attempt still drops (horizon never outranks the permanent predicate)", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    for (let i = 0; i < MAX_ATTEMPTS - 1; i += 1) await flush500();
+    expect((await peekAnswers())[0].attempts).toBe(MAX_ATTEMPTS - 1);
+    const report = await flushAnswers(
+      async () => {
+        throw new ApiError("FORBIDDEN", "انتهت هذه المحاولة", 403);
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(report).toMatchObject({ sent: 0, failed: 0, dropped: 1, exhausted: 0, remaining: 0 });
+    expect(await peekAnswers()).toEqual([]);
+    expect(await quarantined()).toBeNull();
+    expect(queueDiagnostics().filter((e) => e.reason === "queue_exhausted")).toEqual([]);
+  });
+
+  it("pin: definitive-401 on the would-be MAX-th attempt does NOT exhaust — the attempt is recorded live, no quarantine (session death ≠ item death)", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    for (let i = 0; i < MAX_ATTEMPTS - 1; i += 1) await flush500();
+    const report = await flushAnswers(
+      async () => {
+        throw new ApiError("UNAUTHENTICATED", "انتهت صلاحية الجلسة — سجّل الدخول من جديد", 401);
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(report).toMatchObject({ sent: 0, failed: 1, dropped: 0, exhausted: 0, remaining: 1 });
+    expect(report.exhaustedQueueIds).toEqual([]);
+    const items = await peekAnswers();
+    expect(items).toHaveLength(1);
+    expect(items[0].attempts).toBe(MAX_ATTEMPTS); // the one definitive attempt IS recorded…
+    expect(await quarantined()).toBeNull(); // …but never quarantined by it
+    expect(queueDiagnostics().filter((e) => e.reason === "queue_exhausted")).toEqual([]);
+  });
+
+  it("two items exhausting in one flush: both counted/listed FIFO, the single quarantine slot holds the LAST (documented overwrite)", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    await enqueueAnswer({ ...mcq("q2", 2), now: 20 });
+    for (let i = 0; i < MAX_ATTEMPTS - 1; i += 1) await flush500();
+    const report = await flush500();
+    expect(report).toMatchObject({ sent: 0, failed: 0, dropped: 0, exhausted: 2, remaining: 0 });
+    expect(report.exhaustedQueueIds).toEqual(["a1:q1", "a1:q2"]);
+    expect(report.exhaustedQueueIds).toHaveLength(report.exhausted);
+    expect(await peekAnswers()).toEqual([]);
+    expect(await quarantined()).toMatchObject({ id: "a1:q2", choiceIndex: 2, attempts: MAX_ATTEMPTS });
+    // …but BOTH exhaustions are diagnosed (the slot overwrites, the ring remembers).
+    expect(queueDiagnostics().filter((e) => e.reason === "queue_exhausted")).toHaveLength(2);
+  });
+
+  it("clearAnswerQueue also wipes the failed-quarantine slot (it holds payloads)", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    for (let i = 0; i < MAX_ATTEMPTS; i += 1) await flush500();
+    expect(await quarantined()).not.toBeNull();
+    await clearAnswerQueue();
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_FAILED_STORAGE_KEY)).toBeNull();
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_STORAGE_KEY)).toBeNull();
+    expect(await peekAnswers()).toEqual([]);
+  });
+
+  it("failed-quarantine write failure: flush rejects QueueStorageError, the item stays LIVE with pre-flush attempts, no exhausted diagnostic; next flush recovers", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    for (let i = 0; i < MAX_ATTEMPTS - 1; i += 1) await flush500();
+    const setItem = AsyncStorage.setItem as jest.MockedFunction<typeof AsyncStorage.setItem>;
+    setItem.mockRejectedValueOnce(new Error("quota exceeded"));
+    await expect(flush500()).rejects.toBeInstanceOf(QueueStorageError);
+    // Storage truth: nothing was removed or quarantined — the item is
+    // still live at MAX-1 attempts and retries on the next flush.
+    const stored = await peekAnswers();
+    expect(stored).toHaveLength(1);
+    expect(stored[0].attempts).toBe(MAX_ATTEMPTS - 1);
+    expect(await quarantined()).toBeNull();
+    expect(queueDiagnostics().filter((e) => e.reason === "queue_exhausted")).toEqual([]);
+    expect(queueDiagnostics().filter((e) => e.reason === "queue_write_failed")).toHaveLength(1);
+    const report = await flush500();
+    expect(report).toMatchObject({ failed: 0, exhausted: 1, remaining: 0 });
+    expect(await quarantined()).toMatchObject({ id: "a1:q1", attempts: MAX_ATTEMPTS });
   });
 });

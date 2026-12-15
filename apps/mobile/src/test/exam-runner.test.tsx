@@ -97,6 +97,7 @@ describe("flush outcome reconciliation (dropped ≠ saved)", () => {
     const report = {
       sentQueueIds: ["att-1:q-sent"],
       droppedQueueIds: ["att-1:q-drop"],
+      exhaustedQueueIds: [] as string[],
     };
     const saved = savedQidsAfterFlush(prevSaved, report, "att-1");
     const failed = failedQidsAfterFlush(prevFailed, report, "att-1");
@@ -117,6 +118,7 @@ describe("flush outcome reconciliation (dropped ≠ saved)", () => {
     const report = {
       sentQueueIds: ["att-2:q2"],
       droppedQueueIds: ["att-2:q1"],
+      exhaustedQueueIds: ["att-2:q3"],
     };
     const saved = savedQidsAfterFlush(prevSaved, report, "att-1");
     const failed = failedQidsAfterFlush(prevFailed, report, "att-1");
@@ -129,13 +131,35 @@ describe("flush outcome reconciliation (dropped ≠ saved)", () => {
   it("transient survivor (in neither list, still queued) leaves both sets untouched — chip stays queued", () => {
     const prevSaved = new Set<string>();
     const prevFailed = new Set<string>();
-    const report = { sentQueueIds: [] as string[], droppedQueueIds: [] as string[] };
+    const report = {
+      sentQueueIds: [] as string[],
+      droppedQueueIds: [] as string[],
+      exhaustedQueueIds: [] as string[],
+    };
     const saved = savedQidsAfterFlush(prevSaved, report, "att-1");
     const failed = failedQidsAfterFlush(prevFailed, report, "att-1");
     expect(saved).toBe(prevSaved);
     expect(failed).toBe(prevFailed);
     // Still queued after the flush (peekAnswers in flushQueue) → queued chip.
     expect(chipFor("q-offline", saved, failed, true)).toBe("queued");
+  });
+
+  it("exhausted qid (slice 7 retry horizon) → failed chip and leaves the saved set, exactly like dropped; cross-attempt exhausted ids are ignored", () => {
+    const prevSaved = new Set(["q-exh", "q-other"]);
+    const prevFailed = new Set<string>();
+    const report = {
+      sentQueueIds: [] as string[],
+      droppedQueueIds: [] as string[],
+      exhaustedQueueIds: ["att-1:q-exh", "att-2:q-other"],
+    };
+    const saved = savedQidsAfterFlush(prevSaved, report, "att-1");
+    const failed = failedQidsAfterFlush(prevFailed, report, "att-1");
+    expect(saved.has("q-exh")).toBe(false);
+    expect(failed.has("q-exh")).toBe(true);
+    expect(chipFor("q-exh", saved, failed)).toBe("failed");
+    // Another attempt's exhausted id never touches this attempt's sets.
+    expect(saved.has("q-other")).toBe(true);
+    expect(failed.has("q-other")).toBe(false);
   });
 });
 

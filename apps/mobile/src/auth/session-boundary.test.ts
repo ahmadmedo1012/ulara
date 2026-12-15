@@ -27,7 +27,9 @@ import { useSession } from "./session";
 import { ApiError } from "@/api/client";
 import {
   ANSWER_QUEUE_DEADLETTER_STORAGE_KEY,
+  ANSWER_QUEUE_FAILED_STORAGE_KEY,
   ANSWER_QUEUE_STORAGE_KEY,
+  MAX_ATTEMPTS,
   clearAnswerQueue,
   enqueueAnswer,
   flushAnswers,
@@ -190,6 +192,30 @@ describe("session boundaries — the exam-answer queue dies with its session", (
 
     expect(await AsyncStorage.getItem(ANSWER_QUEUE_STORAGE_KEY)).toBeNull();
     expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBeNull();
+  });
+
+  it("the failed-quarantine item (retry horizon, slice 7) also dies at clearSession", async () => {
+    useSession.setState({ user: makeUser("u-1") });
+    await enqueueAnswer({ attemptId: "att-a", questionId: "q1", choiceIndex: 2, now: 10 });
+    // Exhaust the horizon with a permanently-transient sender: the
+    // item leaves the live queue into the failed-quarantine slot.
+    for (let i = 0; i < MAX_ATTEMPTS; i += 1) {
+      await flushAnswers(
+        async () => {
+          throw new ApiError("INTERNAL", "حدث خطأ غير متوقع", 500);
+        },
+        { shouldDrop: isPermanentAnswerError },
+      );
+    }
+    expect(await peekAnswers()).toEqual([]);
+    const raw = await AsyncStorage.getItem(ANSWER_QUEUE_FAILED_STORAGE_KEY);
+    expect(raw).toBeTruthy();
+    expect(JSON.parse(raw as string)).toMatchObject({ id: "att-a:q1", attempts: MAX_ATTEMPTS });
+
+    await useSession.getState().clearSession("user_initiated");
+
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_STORAGE_KEY)).toBeNull();
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_FAILED_STORAGE_KEY)).toBeNull();
   });
 
   it("queue-clear storage failure never blocks teardown: clearSession still resolves and ends the session", async () => {
