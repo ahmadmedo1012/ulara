@@ -82,6 +82,9 @@ on:
       # push queues the native build for THIS ref instead of a
       # permanent smoke BLOCKED; JS-only pushes never queue Gradle).
       - 'r430/**'
+      # r431: Phase-2 lanes (deepai-lead/a/b) validate on their own pushes
+      # under the same lane contract (B round-7 audit G1).
+      - 'r431/**'
     paths:
       - 'apps/mobile/**'
       - 'shared/**'
