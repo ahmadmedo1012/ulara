@@ -357,3 +357,68 @@ describe('r305-A8 — OwnerAiPage still renders the REAL provider state', () => 
     expect(screen.queryByText(/llama/i)).toBeNull();
   });
 });
+
+/* ════════════════════════════════════════════════════════════════
+   4. r431 slice 6 (inventory #5) — the last-failure kind speaks
+   Arabic; the token total rides house number formatting.
+   Backend kinds are AiFailureKind (backend/src/lib/ai.ts) as parsed
+   by GET /ai/status (ai.routes.ts): timeout / rate_limited /
+   provider_rejected / provider_error / transport / invalid_response.
+   The raw [a-z_]+ kind is diagnostic data — it must never appear in
+   the visible copy, exactly like the ERR_* codes slice 1 removed
+   from ErrorState. Tokens: formatNum at the M scale (the
+   AppDownloadPage formatApkSize mirror) — grouping on, ≤1 decimal,
+   no forced trailing zero; the magnitude never changes.
+   ════════════════════════════════════════════════════════════════ */
+
+describe('r431 slice 6 — OwnerAiPage failure kind + token formatting', () => {
+  const statusWithKind = (kind: string) => ({
+    data: {
+      provider: 'openai',
+      model: 'm',
+      keyPresent: true,
+      lastError: { kind, at: '2026-12-15T00:00:00.000Z' },
+      todayTokens: 0,
+      local: false,
+    },
+  });
+
+  it('every known backend kind renders its Arabic label — the raw kind never appears in visible text', async () => {
+    const cases: Array<[string, string]> = [
+      ['timeout', 'انتهاء مهلة النموذج'],
+      ['rate_limited', 'تجاوز حدّ الاستخدام'],
+      ['provider_rejected', 'رفض المزوّد الطلب'],
+      ['provider_error', 'خطأ من جانب المزوّد'],
+      ['transport', 'تعذّر الوصول إلى المزوّد'],
+      ['invalid_response', 'ردّ غير صالح من النموذج'],
+    ];
+    for (const [kind, label] of cases) {
+      BODIES['/ai/status'] = statusWithKind(kind);
+      const { container } = renderPage(<OwnerAiPage />);
+      expect(await screen.findByText(label), `kind ${kind}`).toBeInTheDocument();
+      expect(container.textContent).not.toContain(kind);
+      cleanup();
+    }
+  });
+
+  it('an unknown/future kind renders the generic Arabic failure — raw kind absent, no invented specifics', async () => {
+    BODIES['/ai/status'] = statusWithKind('mystery_kind');
+    const { container } = renderPage(<OwnerAiPage />);
+    expect(await screen.findByText('فشل غير مصنّف')).toBeInTheDocument();
+    expect(container.textContent).not.toContain('mystery_kind');
+  });
+
+  it('tokens ≥1M ride the house formatter with grouping — 1,234,500,000 → «1,234.5M», never the raw toFixed spelling', async () => {
+    BODIES['/owner/ai-metrics'] = { data: { ...AI_METRICS_EMPTY, totalTokens: 1_234_500_000 } };
+    const { container } = renderPage(<OwnerAiPage />);
+    expect(await screen.findByText('1,234.5M')).toBeInTheDocument();
+    expect(container.textContent).not.toContain('1234.5M');
+  });
+
+  it('a whole-million token total drops the forced trailing zero — 1,000,000 → «1M», never «1.0M»', async () => {
+    BODIES['/owner/ai-metrics'] = { data: { ...AI_METRICS_EMPTY, totalTokens: 1_000_000 } };
+    const { container } = renderPage(<OwnerAiPage />);
+    expect(await screen.findByText('1M')).toBeInTheDocument();
+    expect(container.textContent).not.toContain('1.0M');
+  });
+});

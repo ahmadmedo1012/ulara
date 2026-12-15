@@ -48,6 +48,34 @@ function featureLabel(feature: string) {
   return FEATURE_LABELS[feature] ?? <bdi>{feature}</bdi>;
 }
 
+/* r431 slice 6 (inventory #5) — the backend provider-failure kind
+ * (AiFailureKind in backend/src/lib/ai.ts; GET /ai/status parses the
+ * leading [a-z_]+ token out of the last failure's telemetry line in
+ * ai.routes.ts) is machine diagnostic data, never visible copy — the
+ * same Arabic-first voice law that took the ERR_* codes out of
+ * ErrorState in slice 1. Each label tracks providerFailureMessage's
+ * Arabic meaning for that kind, shortened to this cell («آخر فشل»).
+ * An unknown/future kind falls back to the generic Arabic failure
+ * text — never the raw kind, never invented specifics. The seat
+ * carries no data-attribute, so no support-code plumbing is added
+ * (smallest honest option). */
+const FAILURE_KIND_LABELS: Record<string, string> = {
+  timeout: 'انتهاء مهلة النموذج',
+  rate_limited: 'تجاوز حدّ الاستخدام',
+  provider_rejected: 'رفض المزوّد الطلب',
+  provider_error: 'خطأ من جانب المزوّد',
+  transport: 'تعذّر الوصول إلى المزوّد',
+  invalid_response: 'ردّ غير صالح من النموذج',
+};
+
+const GENERIC_FAILURE_LABEL = 'فشل غير مصنّف';
+
+/** Arabic label for a backend failure kind — the raw kind never renders. */
+function failureKindLabel(kind: string | null | undefined) {
+  if (!kind) return '—';
+  return FAILURE_KIND_LABELS[kind] ?? GENERIC_FAILURE_LABEL;
+}
+
 /* ── R359 (W2-e): the feature-detail register — the DataSheet with
    the share meters (each meter keeps its authored staggered fill,
    owner.css §6-b, now inside the sheet's cell). A typed local sheet:
@@ -236,7 +264,7 @@ export function OwnerAiPage() {
             </div>
             <div>
               <span className="text-xs text-muted">آخر فشل</span>
-              <p className="ulara-break">{serviceStatus.data.lastError ? <bdi className="ulara-break">{serviceStatus.data.lastError.kind ?? '—'}</bdi> : 'لا شيء'}</p>
+              <p className="ulara-break">{serviceStatus.data.lastError ? failureKindLabel(serviceStatus.data.lastError.kind) : 'لا شيء'}</p>
             </div>
             <div className="owner-ai-provider-check">
               <button
@@ -300,8 +328,13 @@ export function OwnerAiPage() {
                 index: '02',
                 caption: 'TOKENS',
                 label: 'إجمالي التوكنات',
+                /* r431 slice 6: the M-scale value rides the house
+                   formatter (mirrors AppDownloadPage's formatApkSize —
+                   formatNum at /1_000_000 with ≤1 fraction digit) so
+                   grouping/decimals follow the one number law instead
+                   of a raw toFixed(1) spelling. Magnitude unchanged. */
                 value: data.totalTokens >= 1_000_000
-                  ? `${(data.totalTokens / 1_000_000).toFixed(1)}M`
+                  ? `${formatNum(data.totalTokens / 1_000_000, { maximumFractionDigits: 1 })}M`
                   : data.totalTokens,
                 delta: 'مقيسة من المزوّد',
               },
