@@ -73,3 +73,38 @@ export const CATEGORY_LABELS: Record<string, string> = {
   http: 'الخادم',
   sync: 'المزامنة',
 };
+
+/**
+ * Login-failure reason codes → Arabic label (owner governance
+ * «أسباب تعذّر تسجيل الدخول» register).
+ *
+ * The backend's full writer set is the five `writeLoginEvent` reasons
+ * in auth.service.ts (REG_NUMBER_AMBIGUOUS :470, USER_NOT_FOUND :485,
+ * ACCOUNT_LOCKED :497, INVALID_PASSWORD :550, ACCOUNT_DISABLED :561);
+ * GET /owner/login-analytics group-bys exactly that column
+ * (owner.routes.ts:1012-1030), so these are the only codes the
+ * frontend can receive. INVALID_CREDENTIALS is deliberately NOT
+ * here: it is the API error code (lib/errors.ts), never written as a
+ * LoginEvent.reason.
+ *
+ * Unlike the severity/category maps above, unknown codes are handled
+ * HERE, not by the caller: the raw code is a machine diagnostic, so
+ * it must never be visible copy (lead call, r431 slice 14 — the mono
+ * register may govern numerals/dates presentation, never raw reason
+ * codes). The caller renders this Arabic label and rides the raw
+ * code as `data-support-code` (the slice-1/12/13 seat).
+ */
+export const LOGIN_FAILURE_REASON_LABELS: Record<string, string> = {
+  INVALID_PASSWORD: 'كلمة مرور غير صحيحة',
+  USER_NOT_FOUND: 'المستخدم غير موجود',
+  ACCOUNT_LOCKED: 'الحساب مقفل مؤقتاً',
+  ACCOUNT_DISABLED: 'الحساب معطّل',
+  REG_NUMBER_AMBIGUOUS: 'الرقم الجامعي مسجّل في أكثر من مؤسسة',
+};
+
+/** Generic Arabic failure copy for any reason code this build does not map. */
+export const LOGIN_FAILURE_REASON_FALLBACK = 'تعذّر تسجيل الدخول';
+
+export function loginFailureReasonLabel(reason: string): string {
+  return LOGIN_FAILURE_REASON_LABELS[reason] ?? LOGIN_FAILURE_REASON_FALLBACK;
+}

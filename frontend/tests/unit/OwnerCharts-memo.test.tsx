@@ -318,6 +318,24 @@ describe('OwnerGovernancePage — two independent queries, two charts', () => {
   });
 });
 
+describe('OwnerGovernancePage — chart week labels speak Arabic (r431 slice 14)', () => {
+  it('passes formatDateAr labels (never the raw ISO week) to the growth Line', async () => {
+    // Real backend shape: weeklyGrowth.week is a Monday `YYYY-MM-DD`.
+    FIXTURES['/owner/governance'] = {
+      ...GOVERNANCE,
+      weeklyGrowth: [
+        { week: '2025-02-03', count: 3 },
+        { week: '2025-02-10', count: 5 },
+      ],
+    };
+    renderPage(<OwnerGovernancePage />);
+    await screen.findByTestId('chart-line');
+
+    const labels = (last(chartProps.line).data as { labels: string[] }).labels;
+    expect(labels).toEqual(['3 فبراير', '10 فبراير']);
+  });
+});
+
 describe('OwnerAiPage — memoized Bar + Line props', () => {
   it('passes the same data/options objects across unrelated re-renders', async () => {
     const { rerender } = renderPage(<OwnerAiPage />);
