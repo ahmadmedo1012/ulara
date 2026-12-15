@@ -30,7 +30,7 @@ import { toast } from "@/components/ui/toast";
 import { PressableScale } from "@/motion";
 import { humanizeError } from "@/lib/errors";
 import { useNetworkStatus } from "@/lib/resilience/network";
-import { enqueueAnswer, flushAnswers, isPermanentAnswerError, peekAnswers, sendAnswerViaExamsApi } from "@/lib/resilience/queue";
+import { enqueueAnswer, flushAnswers, isPermanentAnswerError, peekAnswers, sendAnswerViaExamsApi, type FlushReport } from "@/lib/resilience/queue";
 import { dateTime, latn } from "@/lib/format";
 import {
   AR_CHOICE_LETTERS,
@@ -87,6 +87,48 @@ export function deriveSaveChip(o: {
   if (o.queued) return "queued";
   if (o.saved) return "saved";
   return null;
+}
+
+/** Question ids in `queueIds` (stable `${attemptId}:${questionId}`)
+ * belonging to `attemptId` — prefix-exact, so another attempt's item
+ * never touches this attempt's chips even for the same question. */
+function qidsForAttempt(queueIds: readonly string[], attemptId: string): string[] {
+  const prefix = `${attemptId}:`;
+  return queueIds.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length));
+}
+
+/**
+ * Saved-set reconciliation after a queue flush — dropped ≠ saved.
+ * ONLY ids the flush actually SENT enter the saved set; ids it
+ * DROPPED (permanent 403/404) leave it, so a dropped-but-previously-
+ * saved question stops showing «saved» (deriveSaveChip's failed-first
+ * ladder covers the chip, this keeps the set itself honest).
+ * Transient survivors appear in neither report list and are left
+ * untouched here — they stay queued via `queuedQids`.
+ */
+export function savedQidsAfterFlush(
+  prevSaved: ReadonlySet<string>,
+  report: Pick<FlushReport, "sentQueueIds" | "droppedQueueIds">,
+  attemptId: string,
+): ReadonlySet<string> {
+  let next = prevSaved;
+  for (const qid of qidsForAttempt(report.sentQueueIds, attemptId)) next = withQid(next, qid, true);
+  for (const qid of qidsForAttempt(report.droppedQueueIds, attemptId)) next = withQid(next, qid, false);
+  return next;
+}
+
+/** Failed-set mirror of `savedQidsAfterFlush`: sent ids clear any
+ * prior failure; dropped ids enter it (the server refused the latest
+ * answer — «تعذّر الحفظ», never «saved»). */
+export function failedQidsAfterFlush(
+  prevFailed: ReadonlySet<string>,
+  report: Pick<FlushReport, "sentQueueIds" | "droppedQueueIds">,
+  attemptId: string,
+): ReadonlySet<string> {
+  let next = prevFailed;
+  for (const qid of qidsForAttempt(report.sentQueueIds, attemptId)) next = withQid(next, qid, false);
+  for (const qid of qidsForAttempt(report.droppedQueueIds, attemptId)) next = withQid(next, qid, true);
+  return next;
 }
 
 /** Where an answer save goes: the durable queue whenever we're offline. */
@@ -428,39 +470,19 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
   /** Flush the durable queue (single-flight) and reconcile the chips. */
   const flushQueue = useCallback(
     async (attemptId: string, announce: boolean) => {
-      const before = await peekAnswers();
-      const mineBefore = new Set(
-        before.filter((q) => q.attemptId === attemptId).map((q) => q.questionId),
-      );
       const report = await flushAnswers(sendAnswerViaExamsApi, {
         shouldDrop: isPermanentAnswerError,
       });
       const after = await peekAnswers();
       const stillQueued = new Set(after.filter((q) => q.attemptId === attemptId).map((q) => q.questionId));
       setQueuedQids(stillQueued);
-      const gone = [...mineBefore].filter((qid) => !stillQueued.has(qid));
-      if (gone.length > 0) {
-        setSavedQids((prev) => {
-          const next = new Set(prev);
-          let changed = false;
-          for (const qid of gone)
-            if (!next.has(qid)) {
-              next.add(qid);
-              changed = true;
-            }
-          return changed ? next : prev;
-        });
-        setFailedQids((prev) => {
-          const next = new Set(prev);
-          let changed = false;
-          for (const qid of gone)
-            if (next.has(qid)) {
-              next.delete(qid);
-              changed = true;
-            }
-          return changed ? next : prev;
-        });
-      }
+      // Dropped ≠ saved: ONLY ids the flush actually sent enter the
+      // saved set. Ids it dropped (permanent 403/404) enter the failed
+      // set and leave saved — a refused answer must never show the
+      // «saved» chip. Transient survivors are in neither report list:
+      // they stay queued (stillQueued above), chip ladder unchanged.
+      setSavedQids((prev) => savedQidsAfterFlush(prev, report, attemptId));
+      setFailedQids((prev) => failedQidsAfterFlush(prev, report, attemptId));
       if (announce && report.sent > 0) {
         toast.success("تمت مزامنة إجاباتك المحفوظة.", "عاد الاتصال");
       }

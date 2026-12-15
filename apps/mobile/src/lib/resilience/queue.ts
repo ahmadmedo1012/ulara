@@ -19,7 +19,10 @@
  *   · FAILURES: a failed send stays queued with `attempts`/`lastError`
  *     recorded (surfaced honestly by the exam screen), except when the
  *     caller's `shouldDrop` marks the error permanent — dropped items
- *     are reported, never lost silently. The shipped predicate
+ *     are reported, never lost silently. The report also carries the
+ *     per-item `sentQueueIds`/`droppedQueueIds` so the exam screen can
+ *     mark sent answers saved WITHOUT treating dropped ones as saved
+ *     (dropped ≠ saved). The shipped predicate
  *     (`isPermanentAnswerError` below) drops ONLY ApiError 403
  *     FORBIDDEN (attempt closed/graded/expired, wrong owner, or
  *     wrong/demoted role server-side) and 404 NOT_FOUND (attempt
@@ -74,6 +77,14 @@ export interface FlushReport {
   dropped: number;
   /** Items still pending after this flush. */
   remaining: number;
+  /** Stable queue ids (`${attemptId}:${questionId}`) sent this flush,
+   * FIFO. Per-item detail so consumers can tell sent from dropped —
+   * the exam screen marks ONLY these as saved. */
+  sentQueueIds: string[];
+  /** Stable queue ids dropped this flush per `shouldDrop`, FIFO.
+   * Dropped is NOT saved: consumers must surface these as failed,
+   * never as saved. Transient survivors appear in neither list. */
+  droppedQueueIds: string[];
 }
 
 /* ── storage (private) ───────────────────────────────────────────────── */
@@ -196,7 +207,7 @@ export async function flushAnswers(sender: AnswerSender, options: FlushOptions =
   if (flushInFlight) return flushInFlight;
   flushInFlight = (async (): Promise<FlushReport> => {
     const now = () => options.now ?? Date.now();
-    const report: FlushReport = { sent: 0, failed: 0, dropped: 0, remaining: 0 };
+    const report: FlushReport = { sent: 0, failed: 0, dropped: 0, remaining: 0, sentQueueIds: [], droppedQueueIds: [] };
     // Loop until a clean pass: each pass re-reads (tests may mutate), each
     // item is attempted once per flush.
     const queue = await readAll();
@@ -205,10 +216,12 @@ export async function flushAnswers(sender: AnswerSender, options: FlushOptions =
       try {
         await sender(item);
         report.sent += 1;
+        report.sentQueueIds.push(item.id);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         if (options.shouldDrop?.(error, item)) {
           report.dropped += 1;
+          report.droppedQueueIds.push(item.id);
           continue;
         }
         survivors.push({

@@ -268,6 +268,41 @@ describe("shipped drop predicate (isPermanentAnswerError) — gap 1", () => {
   });
 });
 
+describe("FlushReport per-item ids (dropped ≠ saved)", () => {
+  it("mixed flush: sent/dropped ids listed FIFO, transient survivor in neither list and still queued", async () => {
+    const a1 = "att-1";
+    await enqueueAnswer({ ...mcq("q-sent", 1, a1), now: 10 });
+    await enqueueAnswer({ ...mcq("q-forbidden", 2, a1), now: 20 });
+    await enqueueAnswer({ ...mcq("q-offline", 3, a1), now: 30 });
+    await enqueueAnswer({ ...mcq("q-gone", 0, a1), now: 40 });
+    const report = await flushAnswers(
+      async (item) => {
+        if (item.questionId === "q-forbidden") throw new ApiError("FORBIDDEN", "انتهت هذه المحاولة", 403);
+        if (item.questionId === "q-gone") throw new ApiError("NOT_FOUND", "المحاولة غير موجودة", 404);
+        if (item.questionId === "q-offline") throw new Error("NETWORK: تعذّر الاتصال");
+      },
+      { shouldDrop: isPermanentAnswerError },
+    );
+    expect(report).toMatchObject({ sent: 1, failed: 1, dropped: 2, remaining: 1 });
+    expect(report.sentQueueIds).toEqual(["att-1:q-sent"]);
+    expect(report.droppedQueueIds).toEqual(["att-1:q-forbidden", "att-1:q-gone"]);
+    expect(report.sentQueueIds).toHaveLength(report.sent);
+    expect(report.droppedQueueIds).toHaveLength(report.dropped);
+    // The transient failure is in NEITHER per-item list and stays queued
+    // with its attempt recorded — the screen leaves its chip queued.
+    const survivors = await peekAnswers();
+    expect(survivors.map((q) => q.id)).toEqual(["att-1:q-offline"]);
+    expect(survivors[0].attempts).toBe(1);
+  });
+
+  it("empty flush reports empty per-item lists alongside the zero counts", async () => {
+    const report = await flushAnswers(async () => undefined, { shouldDrop: isPermanentAnswerError });
+    expect(report).toMatchObject({ sent: 0, failed: 0, dropped: 0, remaining: 0 });
+    expect(report.sentQueueIds).toEqual([]);
+    expect(report.droppedQueueIds).toEqual([]);
+  });
+});
+
 describe("storage honesty", () => {
   it("persists under the documented key as JSON", async () => {
     await enqueueAnswer(mcq("q1", 1));

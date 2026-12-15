@@ -23,8 +23,10 @@ import {
   ExamCountdown,
   deriveNavigatorCells,
   deriveSaveChip,
+  failedQidsAfterFlush,
   navCellA11y,
   planAnswerSave,
+  savedQidsAfterFlush,
   unansweredNoteAr,
 } from "../../app/student/online-exams/[templateId]";
 import { examStatusChip, fmtUntilAr } from "../../app/student/online-exams";
@@ -77,6 +79,59 @@ describe("deriveSaveChip", () => {
     expect(deriveSaveChip({ failed: false, saving: false, queued: true, saved: true })).toBe("queued");
     expect(deriveSaveChip({ failed: false, saving: false, queued: false, saved: true })).toBe("saved");
     expect(deriveSaveChip({ failed: false, saving: false, queued: false, saved: false })).toBeNull();
+  });
+});
+
+describe("flush outcome reconciliation (dropped ≠ saved)", () => {
+  const chipFor = (qid: string, saved: ReadonlySet<string>, failed: ReadonlySet<string>, queued = false) =>
+    deriveSaveChip({ failed: failed.has(qid), saving: false, queued, saved: saved.has(qid) });
+
+  it("sent qid → saved chip; dropped qid → failed chip and leaves the saved set (even if previously saved)", () => {
+    // q-drop was saved earlier (a prior answer), q-sent had failed earlier.
+    const prevSaved = new Set(["q-sent", "q-drop"]);
+    const prevFailed = new Set(["q-sent"]);
+    const report = {
+      sentQueueIds: ["att-1:q-sent"],
+      droppedQueueIds: ["att-1:q-drop"],
+    };
+    const saved = savedQidsAfterFlush(prevSaved, report, "att-1");
+    const failed = failedQidsAfterFlush(prevFailed, report, "att-1");
+    expect(saved.has("q-sent")).toBe(true);
+    expect(saved.has("q-drop")).toBe(false);
+    expect(failed.has("q-sent")).toBe(false);
+    expect(failed.has("q-drop")).toBe(true);
+    expect(chipFor("q-sent", saved, failed)).toBe("saved");
+    expect(chipFor("q-drop", saved, failed)).toBe("failed");
+    // deriveSaveChip's failed-first ladder is the second line of defence:
+    // a dropped qid still carrying a stale saved flag shows failed, never saved.
+    expect(deriveSaveChip({ failed: true, saving: false, queued: false, saved: true })).toBe("failed");
+  });
+
+  it("ids belonging to another attempt never touch this attempt's saved/failed sets", () => {
+    const prevSaved = new Set(["q1"]);
+    const prevFailed = new Set<string>();
+    const report = {
+      sentQueueIds: ["att-2:q2"],
+      droppedQueueIds: ["att-2:q1"],
+    };
+    const saved = savedQidsAfterFlush(prevSaved, report, "att-1");
+    const failed = failedQidsAfterFlush(prevFailed, report, "att-1");
+    expect(saved).toBe(prevSaved);
+    expect(failed).toBe(prevFailed);
+    expect(chipFor("q1", saved, failed)).toBe("saved");
+    expect(chipFor("q2", saved, failed)).toBeNull();
+  });
+
+  it("transient survivor (in neither list, still queued) leaves both sets untouched — chip stays queued", () => {
+    const prevSaved = new Set<string>();
+    const prevFailed = new Set<string>();
+    const report = { sentQueueIds: [] as string[], droppedQueueIds: [] as string[] };
+    const saved = savedQidsAfterFlush(prevSaved, report, "att-1");
+    const failed = failedQidsAfterFlush(prevFailed, report, "att-1");
+    expect(saved).toBe(prevSaved);
+    expect(failed).toBe(prevFailed);
+    // Still queued after the flush (peekAnswers in flushQueue) → queued chip.
+    expect(chipFor("q-offline", saved, failed, true)).toBe("queued");
   });
 });
 
