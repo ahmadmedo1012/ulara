@@ -148,8 +148,8 @@ describe('useMe — institution context sync (r178)', () => {
       memberships: [
         {
           institutionId: 'inst-ulara-demo-2',
-          name: 'مساحة عمل تجريبية ثانية',
-          nameEn: 'A Second Experimental Workspace',
+          name: 'مساحة عمل ثانية',
+          nameEn: 'A Second Workspace',
           slug: 'ulara-demo-2',
           role: 'ADMIN',
           isActive: true,
@@ -157,8 +157,8 @@ describe('useMe — institution context sync (r178)', () => {
       ],
       currentInstitution: {
         id: 'inst-ulara-demo-2',
-        name: 'مساحة عمل تجريبية ثانية',
-        nameEn: 'A Second Experimental Workspace',
+        name: 'مساحة عمل ثانية',
+        nameEn: 'A Second Workspace',
         slug: 'ulara-demo-2',
       },
       membershipRole: 'ADMIN',
@@ -184,8 +184,8 @@ describe('useMe — institution context sync (r178)', () => {
       memberships: [
         {
           institutionId: 'inst-ulara-showcase',
-          name: 'مساحة عمل أُلارا التجريبية',
-          nameEn: 'Ulara Experimental Workspace',
+          name: 'مساحة عمل أُلارا',
+          nameEn: 'Ulara Workspace',
           slug: 'ulara-showcase',
           role: 'STUDENT',
           isActive: true,
@@ -193,8 +193,8 @@ describe('useMe — institution context sync (r178)', () => {
       ],
       currentInstitution: {
         id: 'inst-ulara-showcase',
-        name: 'مساحة عمل أُلارا التجريبية',
-        nameEn: 'Ulara Experimental Workspace',
+        name: 'مساحة عمل أُلارا',
+        nameEn: 'Ulara Workspace',
         slug: 'ulara-showcase',
       },
       membershipRole: 'STUDENT',

@@ -613,7 +613,7 @@ export function AdminDigitalPage() {
               ? [
                 { component: 'الاختبار الإلكترونيّ', label: 'اختبارات منشورة', value: q.data.onlineExams },
                 { component: 'الاختبار الإلكترونيّ', label: 'محاولات أداء', value: q.data.examAttempts },
-                { component: 'التعلّم النشط', label: 'جلسات معامل افتراضيّة', value: q.data.labSessions },
+                { component: 'التعلّم النشط', label: 'جلسات المعامل', value: q.data.labSessions },
                 { component: 'التعلّم النشط', label: 'جلسات بثّ مباشر', value: q.data.liveSessions },
                 { component: 'التعلّم الذاتيّ', label: 'تسجيلات MOOC', value: q.data.moocEnrollments },
                 { component: 'البحث العلميّ', label: 'أوراق علميّة في النظام', value: q.data.researchPapers },
@@ -713,7 +713,7 @@ export function AdminSettingsPage() {
           </div>
           <div className="settings-row">
             <div>
-              <div className="settings-label">اللغة الافتراضيّة</div>
+              <div className="settings-label">لغة الواجهة</div>
               <div className="settings-value">العربيّة (RTL)</div>
             </div>
           </div>

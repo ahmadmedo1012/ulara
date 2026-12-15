@@ -5,7 +5,7 @@
      finish+update) — one idea per plate, the step sentences verbatim.
    · the phone mock (AppFlowDemo) gains its hardware constants —
      a camera pill and a home indicator — and wears its data honesty
-     ON the frame: a «بيانات تجريبية» chip, so the label survives any
+     ON the frame: a «عيّنة» chip, so the label survives any
      crop of the screenshot.
    · the iOS facts rail wraps its long SHA like the Android one.
    Tokens only; no motion beyond the demo's own (reduced-motion safe
@@ -88,7 +88,7 @@
   position: relative;
 }
 .app-sheet .w2-flow::after {
-  content: 'بيانات تجريبية';
+  content: 'عيّنة';
   position: absolute;
   inset-block-start: calc(-1 * var(--w-s3));
   inset-inline-start: var(--w-s3);

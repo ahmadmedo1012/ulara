@@ -30,7 +30,7 @@ vi.mock('../../src/hooks/useAuth', () => {
       lastName: 'البوسيفي',
       role: 'TEACHER',
       themePreference: 'SYSTEM',
-      currentInstitution: { id: 'inst-1', name: 'مساحة عمل أُلارا التجريبية' },
+      currentInstitution: { id: 'inst-1', name: 'مساحة عمل أُلارا' },
     },
     isPending: false,
   };
@@ -200,7 +200,7 @@ describe('R320 cycle-3 — SettingsPage (any-authed)', () => {
     expect(screen.getByText('سالم البوسيفي')).toBeInTheDocument();
     expect(screen.getByText('teacher@test.ly')).toBeInTheDocument();
     expect(screen.getByText('أستاذ')).toBeInTheDocument(); // roleLabel(TEACHER)
-    expect(screen.getByText('مساحة عمل أُلارا التجريبية')).toBeInTheDocument();
+    expect(screen.getByText('مساحة عمل أُلارا')).toBeInTheDocument();
     /* r360 F4 — the verification seat is REAL now: this meState
      * carries no emailVerifiedAt → the honest unverified banner (no
      * fake verified badge, no invented date). */

@@ -122,7 +122,7 @@ function StudentXpChip() {
 }
 
 /** r178 (multi-institution): the institution context chip — the
- *  current institution («مساحة عمل أُلارا التجريبية») rendered in the topbar so the
+ *  current institution («مساحة عمل أُلارا») rendered in the topbar so the
  *  visitor always knows which institution's context the token carries.
  *  Single-membership users get the passive `.topbar-scope` pill (the
  *  same class the student faculty chip and admin scope chip already

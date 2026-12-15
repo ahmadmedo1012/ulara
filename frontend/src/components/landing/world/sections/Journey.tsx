@@ -386,7 +386,7 @@ export default function Journey() {
                   writes, so the resolution is legible at a glance and
                   the narrative reads without touching the tabs. */}
               <span className="w2-story-after" aria-hidden="true">بعد أُلارا</span>
-              <span className="w2-story-flag">بيانات تجريبية</span>
+              <span className="w2-story-flag">عيّنة</span>
             </div>
           </div>
         </div>

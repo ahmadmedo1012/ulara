@@ -152,7 +152,7 @@ export const ADMIN_USER: FixtureUser = {
      fixtures carry. Without it /me returns no memberships and every
      /institution/* page lands on the honest no-membership sheet in
      every audit. */
-  memberships: [{ institution: { id: 'ins_e2e_1', name: 'مساحة عمل أُلارا التجريبية', slug: 'ulara-demo', status: 'ACTIVE' as const } }],
+  memberships: [{ institution: { id: 'ins_e2e_1', name: 'مساحة عمل أُلارا', slug: 'ulara-demo', status: 'ACTIVE' as const } }],
 };
 
 export const QUALITY_USER: FixtureUser = {
@@ -2264,7 +2264,7 @@ export const QUALITY_CURRICULUM = [
 export const OWNER_INSTITUTIONS = [
   {
     id: 'ins_e2e_1',
-    name: 'مساحة عمل أُلارا التجريبية',
+    name: 'مساحة عمل أُلارا',
     nameEn: 'Ulara Demo Workspace',
     slug: 'ulara-demo',
     status: 'ACTIVE' as const,
@@ -2279,9 +2279,9 @@ export const OWNER_INSTITUTIONS = [
 /** GET /owner/users — OwnerUsersPage (paginated, 3 rows). */
 export const OWNER_USERS_PAGE = {
   data: [
-    { id: 'usr_e2e_student', email: 'student@zu.edu.ly', firstName: 'أحمد', lastName: 'الزاوي', role: 'STUDENT', avatarColor: '#3b82f6', avatarInitials: 'أز', isActive: true, createdAt: iso(-24 * 90), memberships: [{ institution: { id: 'ins_e2e_1', name: 'مساحة عمل أُلارا التجريبية', slug: 'ulara-demo', status: 'ACTIVE' as const } }] },
-    { id: 'usr_e2e_teacher', email: 'teacher@zu.edu.ly', firstName: 'ليلى', lastName: 'الفيتوري', role: 'TEACHER', avatarColor: '#8b5cf6', avatarInitials: 'لف', isActive: true, createdAt: iso(-24 * 400), memberships: [{ institution: { id: 'ins_e2e_1', name: 'مساحة عمل أُلارا التجريبية', slug: 'ulara-demo', status: 'ACTIVE' as const } }] },
-    { id: 'usr_e2e_quality', email: 'quality@zu.edu.ly', firstName: 'عائشة', lastName: 'الباروني', role: 'QUALITY', avatarColor: '#D4A537', avatarInitials: 'عب', isActive: true, createdAt: iso(-24 * 200), memberships: [{ institution: { id: 'ins_e2e_1', name: 'مساحة عمل أُلارا التجريبية', slug: 'ulara-demo', status: 'ACTIVE' as const } }] },
+    { id: 'usr_e2e_student', email: 'student@zu.edu.ly', firstName: 'أحمد', lastName: 'الزاوي', role: 'STUDENT', avatarColor: '#3b82f6', avatarInitials: 'أز', isActive: true, createdAt: iso(-24 * 90), memberships: [{ institution: { id: 'ins_e2e_1', name: 'مساحة عمل أُلارا', slug: 'ulara-demo', status: 'ACTIVE' as const } }] },
+    { id: 'usr_e2e_teacher', email: 'teacher@zu.edu.ly', firstName: 'ليلى', lastName: 'الفيتوري', role: 'TEACHER', avatarColor: '#8b5cf6', avatarInitials: 'لف', isActive: true, createdAt: iso(-24 * 400), memberships: [{ institution: { id: 'ins_e2e_1', name: 'مساحة عمل أُلارا', slug: 'ulara-demo', status: 'ACTIVE' as const } }] },
+    { id: 'usr_e2e_quality', email: 'quality@zu.edu.ly', firstName: 'عائشة', lastName: 'الباروني', role: 'QUALITY', avatarColor: '#D4A537', avatarInitials: 'عب', isActive: true, createdAt: iso(-24 * 200), memberships: [{ institution: { id: 'ins_e2e_1', name: 'مساحة عمل أُلارا', slug: 'ulara-demo', status: 'ACTIVE' as const } }] },
   ],
   meta: { page: 1, limit: 20, total: 3, totalPages: 1 },
 };

@@ -1264,7 +1264,7 @@ export function AdminReportsPage() {
     },
     {
       key: 'plagiarism',
-      label: 'الاقتباس (محاكاة)',
+      label: 'الاقتباس (تجريبي)',
       numeric: true,
       render: (p) => (
         /* r148 (VLM-C VC-1): تنسيق دفاعي — عشري JS الخام (4.1999…)

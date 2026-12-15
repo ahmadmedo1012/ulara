@@ -669,7 +669,7 @@ export function TeacherOfferingDetailPage() {
 
       {tab === 'curriculum' && (
         <SheetSection
-          title="اقتراح هيكل منهج (محاكاة قالبية)"
+          title="اقتراح هيكل منهج (نسخة أولى)"
           aside={
             /* R305: the tab's one primary action rides the ember-flavored
              * .hr-cta emphasis cap (never a re-painted .btn). */
@@ -697,7 +697,7 @@ export function TeacherOfferingDetailPage() {
             <EmptyState
               icon={Lightbulb}
               title="ابدأ باقتراح ذكي"
-              description="اقتراح قالبيّ لهيكل منهج بمطابقة اسم المقرّر. لا تحليل ذكيّ للمحتوى (محاكاة حتى نموذج حقيقي)."
+              description="اقتراح قالبيّ لهيكل منهج بمطابقة اسم المقرّر؛ التحليل الذكيّ للمحتوى قادم لاحقًا."
             />
           )}
           {suggest.data && (

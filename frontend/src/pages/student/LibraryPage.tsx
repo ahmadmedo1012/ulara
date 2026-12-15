@@ -1090,7 +1090,7 @@ function ResearchHitRow({ paper, hit }: {
             <span>ذكاء اصطناعي: <bdi className="font-mono">{formatPctValue(paper.aiContentPct)}</bdi></span>
           )}
           {(paper.plagiarismPct != null || paper.aiContentPct != null) && (
-            <span>محاكاة</span>
+            <span>تجريبي</span>
           )}
           <span style={{ marginInlineStart: 'auto', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
             <Icon icon={ShieldCheck} size={16} strokeWidth={2} />

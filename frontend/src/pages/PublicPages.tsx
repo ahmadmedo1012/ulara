@@ -95,7 +95,7 @@ export function AboutPage() {
                     discipline holds here). LEGAL-TODO row 14: nothing may be
                     added about who builds أُلارا until the owner states it. */}
                 <p className="lg-p lg-p-statement">
-                  منصّة تعليمية تقنية مستقلّة. لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها؛ وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا التجريبية»: مساحة اصطناعية بالكامل لأغراض العرض، لا تحاكي أي جامعة.
+                  منصّة تعليمية تقنية مستقلّة. لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها؛ وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا» — عيّنات توضيحية اصطناعية بالكامل، لا تحاكي أي جامعة.
                 </p>
               </LegalCell>
             </div>
@@ -115,7 +115,7 @@ export function AboutPage() {
               ))}
             </ol>
             <p className="p369-cap-foot">
-              <bdi dir="ltr">[{String(LIVE_COUNT).padStart(2, '0')}]</bdi> قدرات تعمل الآن. السجلّ الكامل، بما هو محاكاة وقيد التطوير، في
+              <bdi dir="ltr">[{String(LIVE_COUNT).padStart(2, '0')}]</bdi> قدرات تعمل الآن. السجلّ الكامل، بما هو تجريبي وقيد التطوير، في
               {' '}<Link to="/capabilities" className="lg-link">صفحة السجلّ</Link>.
             </p>
           </LegalCell>
@@ -222,7 +222,7 @@ const faqs = (showPilotAccounts: boolean): ReadonlyArray<{ q: string; cat: strin
     a: showPilotAccounts ? (
       <>
         بحسابات الاختبار الموزّعة على المختبرين: بريد ينتهي بـ <bdi className="lg-code lg-mono" dir="ltr">@test.ly</bdi> وكلمة المرور <bdi className="lg-code lg-mono" dir="ltr">12345678</bdi>؛
-        حساب واحد لكل دور، معروضة في لوحة «حسابات تجريبية» على صفحة الدخول في بيئة التطوير (زر «تعبئة»
+        حساب واحد لكل دور، معروضة في لوحة «حسابات للتجربة» على صفحة الدخول (زر «تعبئة»
         يملأ الحقول ثم «دخول» يدخل بها).
       </>
     ) : (
@@ -253,10 +253,10 @@ const faqs = (showPilotAccounts: boolean): ReadonlyArray<{ q: string; cat: strin
         إذا لم تصلك الرسالة، فتحقّق من مجلد البريد غير المرغوب فيه أو استخدم
         {' '}<Link to="/contact" className="lg-link">قناة التواصل</Link>.
         {' '}{showPilotAccounts ? (
-          <>لحسابات <bdi className="lg-code lg-mono" dir="ltr">@test.ly</bdi> التجريبية، استخدم كلمة المرور
+          <>لحسابات <bdi className="lg-code lg-mono" dir="ltr">@test.ly</bdi>، استخدم كلمة المرور
             {' '}<bdi className="lg-code lg-mono" dir="ltr">12345678</bdi> من <Link to="/auth" className="lg-link">صفحة الدخول</Link>.</>
         ) : (
-          <>لحساب تجريبي، استخدم بيانات الحساب الذي وصلك من فريق التجربة في
+          <>لحساب المختبرين، استخدم بيانات الحساب الذي وصلك من فريق التجربة في
             {' '}<Link to="/auth" className="lg-link">صفحة الدخول</Link>.</>
         )}
       </>
@@ -304,12 +304,12 @@ const faqs = (showPilotAccounts: boolean): ReadonlyArray<{ q: string; cat: strin
     ),
   },
   {
-    q: 'ما الذي يعمل فعلًا وما الذي محاكاة؟',
+    q: 'ما الذي يعمل فعلًا وما الذي تجريبي؟',
     cat: 'المنصّة والبيانات',
     a: (
       <>
         سجلّ القدرات يفصل بصدق: <Link to="/capabilities" className="lg-link">«ما يعمل اليوم»</Link>؛ كل
-        سطر فيه حقيقة نظام يمكن التحقق منها، وما هو محاكاة أو قيد التطوير موسوم كذلك.
+        سطر موسوم بما هو: يعمل الآن، أو تجريبي، أو قيد التطوير.
       </>
     ),
   },

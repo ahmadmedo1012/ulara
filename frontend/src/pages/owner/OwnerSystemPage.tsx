@@ -538,7 +538,7 @@ export function OwnerSystemPage() {
             <EmptyState illustration="empty-list"
               title="لا توجد إعدادات مُعرَّفة"
               /* r351 A2 (Q3): trimmed to the honest operative fact. */
-              description="القيم الافتراضية تعمل."
+              description="تعمل المنصّة بقيمها المبدئية."
             />
           ) : (
             <>

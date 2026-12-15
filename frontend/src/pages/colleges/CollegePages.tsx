@@ -595,7 +595,7 @@ export function CollegeDetailPage() {
       <SectionAccent kind="scene-paint" as="header" className="college-hero page-header">
         <div className="college-hero-emoji" aria-hidden><EmojiIcon emoji={c.iconEmoji ?? '🏛️'} size={36} /></div>
         <div className="college-hero-titles">
-          <div className="college-hero-eyebrow">مساحة عمل أُلارا التجريبية · بيانات موسومة للعرض</div>
+          <div className="college-hero-eyebrow">مساحة عمل أُلارا · عيّنة</div>
           <h1 className="page-title college-hero-name">{c.name}</h1>
           {c.nameEn && <div className="college-hero-sub">{c.nameEn}</div>}
         </div>

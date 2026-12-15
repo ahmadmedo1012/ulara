@@ -40,7 +40,7 @@ export default function Institutions() {
             </p>
             <div className="w2-inst-chips">
               <span className="w2-chip">{inst.note}</span>
-              <span className="w2-chip">بيانات تجريبية</span>
+              <span className="w2-chip">عيّنة</span>
             </div>
             {/* r415: the route-string seat (lib/routes.ts) — the literal
                 rode the template while ROUTES.colleges existed beside

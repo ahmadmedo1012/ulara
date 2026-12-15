@@ -69,15 +69,15 @@ export default function PaymentPage() {
         description="حالة رسومك الجامعيّة وكيفيّة سدادها."
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6): the
-           university-services family's honest siblings — «الجامعة
-           التجريبية» (the registrar facts) and «دليل الحرم
+           university-services family's siblings — «دليل الجامعة»
+           (the registrar facts) and «دليل الحرم
            الجامعيّ» (where to find the office). The in-section
            «المجتمع الجامعيّ» link keeps its seat in §05. */
         actions={(
           <>
             <Link to="/student/university" className="btn primary sm">
               <Icon icon={Building2} size={16} />
-              الجامعة التجريبية
+              دليل الجامعة
             </Link>
             <Link to="/student/map" className="btn ghost sm">
               <Icon icon={MapPin} size={16} />
@@ -164,7 +164,7 @@ export default function PaymentPage() {
             <ContactRow icon={Phone} label="الهاتف" value="+218 23 762659" mono />
             <ContactRow icon={Phone} label="هاتف بديل" value="+218 23 762882" mono />
             <ContactRow icon={Mail} label="البريد الإلكترونيّ" value="info@demo.ulara.ly" mono />
-            <ContactRow icon={Building2} label="العنوان" value="مساحة عمل أُلارا التجريبية · بيانات عرض" />
+            <ContactRow icon={Building2} label="العنوان" value="مساحة عمل أُلارا · عيّنة" />
           </div>
           <div>
             <span className="sg-label">ساعات العمل</span>

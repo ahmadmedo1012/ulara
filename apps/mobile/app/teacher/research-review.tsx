@@ -177,7 +177,7 @@ export default function ResearchReview() {
           {passed.length === 0 ? (
             <EmptyState
               title="لا بحوث في الانتظار"
-              message="ستظهر هنا بحوث الطلاب فور اجتيازها الفحص التجريبي (محاكاة) للانتحال والمحتوى الآلي."
+              message="ستظهر هنا بحوث الطلاب بعد اجتيازها الفحص الآلي للانتحال والمحتوى الآلي."
             />
           ) : (
             <RowList>
@@ -189,7 +189,7 @@ export default function ResearchReview() {
 
           {failed.length > 0 ? (
             <>
-              <SectionBar index={2} title="رفضها الفحص التجريبي (محاكاة)" />
+              <SectionBar index={2} title="رفضها الفحص الآلي" />
               <RowList>
                 {failed.map((p) => (
                   <QueueRow key={p.id} paper={p} />
@@ -245,7 +245,7 @@ export default function ResearchReview() {
                 {selected.aiContentPct != null ? `${latn(Math.round(selected.aiContentPct))}%` : "—"}
               </T>
               <T variant="xs" color="muted">
-                قيم الفحص تجريبية معلنة — ليست قياساً فعلياً حتى تفعيل كشف حقيقي.
+                قيم الفحص عيّنة توضيحية — ليست قياساً فعلياً حتى تفعيل الكشف الفعلي.
               </T>
             </Card>
 

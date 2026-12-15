@@ -23,7 +23,7 @@ import { KineticHeading } from '../../components/kinetic/KineticHeading';
  *     their contradictory figures are gone: every bar and its number
  *     derive from ONE 0..1 fraction by construction);
  *   · every seat carries the labeled demo-workspace disclosure
- *     («مساحة عمل أُلارا التجريبية») — demo data, clearly marked;
+ *     («مساحة عمل أُلارا») — demo data, clearly marked;
  *   · the honest statement that every institution's environment is
  *     built from its own data after onboarding.
  * r369: the sheet rides PublicShell + the kit (T4 showcase). The
@@ -83,8 +83,8 @@ export function CampusLifePage() {
           </div>
           <Callout icon="info" title="هذه لقطات من المنصّة نفسها">
             <p>
-              كل مقعد هنا مرسوم من مكوّنات المنصّة ببيانات مساحة العرض التجريبية الموسومة بوضوح
-              («مساحة عمل أُلارا التجريبية»). لا جامعة في هذه الواجهات ولا انتماء: أُلارا مستقلّة،
+              كل مقعد هنا مرسوم من مكوّنات المنصّة ببيانات «مساحة عمل أُلارا» الموسومة «عيّنة».
+              لا جامعة في هذه الواجهات ولا انتماء: أُلارا مستقلّة،
               وبيئة كل مؤسسة تُبنى من بياناتها.
             </p>
           </Callout>

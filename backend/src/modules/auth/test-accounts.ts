@@ -218,21 +218,21 @@ const ACCOUNT_PROFILES: Record<string, AccountProfileData> = {
 async function ensureSkeleton(prisma: PrismaClient) {
   const primary = await prisma.institution.upsert({
     where: { slug: 'ulara-demo' },
-    update: { name: 'مساحة عمل أُلارا التجريبية', nameEn: 'Ulara Experimental Workspace', status: 'ACTIVE' },
+    update: { name: 'مساحة عمل أُلارا', nameEn: 'Ulara Workspace', status: 'ACTIVE' },
     create: {
       id: 'inst-ulara-showcase',
-      name: 'مساحة عمل أُلارا التجريبية',
-      nameEn: 'Ulara Experimental Workspace',
+      name: 'مساحة عمل أُلارا',
+      nameEn: 'Ulara Workspace',
       slug: 'ulara-demo',
       status: 'ACTIVE',
     },
   });
   const secondary = await prisma.institution.upsert({
     where: { slug: 'ulara-demo-2' },
-    update: { name: 'مساحة عمل تجريبية ثانية', nameEn: 'A Second Experimental Workspace', status: 'ACTIVE' },
+    update: { name: 'مساحة عمل ثانية', nameEn: 'A Second Workspace', status: 'ACTIVE' },
     create: {
-      name: 'مساحة عمل تجريبية ثانية',
-      nameEn: 'A Second Experimental Workspace',
+      name: 'مساحة عمل ثانية',
+      nameEn: 'A Second Workspace',
       slug: 'ulara-demo-2',
       status: 'ACTIVE',
     },

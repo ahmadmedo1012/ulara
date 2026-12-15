@@ -2263,7 +2263,7 @@ export function UniversityInfoPage() {
           تجريبية throughout. */}
       <PatternPageHeader
         eyebrow="خدمات المؤسّسة"
-        title="مساحة عمل أُلارا التجريبية"
+        title="مساحة عمل أُلارا"
         description="مساحة عرض تجريبية · بيانات اصطناعية لا تحاكي أي جامعة." /* r351 A2 (Q3): the ONE disclosure; the eight per-row repeats below shrank to their data word. */
         /* R342-08 — the [01] numeral + eyebrow seat this page on the
            family grammar (map/live's header precedent), and the CTA
@@ -2290,17 +2290,9 @@ export function UniversityInfoPage() {
       <KpiBand
         items={[
           {
-            label: 'عدد الكليّات (افتراضية)',
+            label: 'عدد الكليّات',
             value: facCount,
             empty: facs.isPending,
-          },
-          {
-            label: 'طابع البيانات (مولَّدة لأغراض العرض)',
-            value: 'تجريبية',
-          },
-          {
-            label: 'النطاق (عرض فقط)',
-            value: 'اصطناعية',
           },
         ]}
       />
@@ -2316,12 +2308,8 @@ export function UniversityInfoPage() {
           sits before VISION & MISSION's [02]. */}
       <SheetSection title="بطاقة تعريف">
         <div className="r305u-facts">
-          <FactRow deep label="الاسم الرسميّ" value="مساحة عمل أُلارا التجريبية" />
-          <FactRow deep label="النطاق" value="اصطناعية" />
-          <FactRow deep label="النوع" value="تجريبية" />
+          <FactRow deep label="الاسم الرسميّ" value="مساحة عمل أُلارا" />
           <FactRow deep label="بريد العرض" value="demo.ulara.ly" mono />
-          <FactRow deep label="الموقع" value="افتراضية" />
-          <FactRow deep label="طابع البيانات" value="عرض فقط" />
         </div>
       </SheetSection>
 
@@ -2406,7 +2394,7 @@ export function UniversityInfoPage() {
           <div className="r305u-row">
             <span className="text-sm r305u-row-main">لا عضويّات</span>
             {/* R359: the classification rides the flat hairline flag. */}
-            <span className="sg-flag">بيانات تجريبية</span>
+            <span className="sg-flag">عيّنة</span>
           </div>
         </div>
         {/* 5-A6 P2-7 — the honest ownership note (student.css .uni-accredit

@@ -194,7 +194,7 @@ export default function CampusMapPage() {
         <div className="campus-map-note">
           <Icon icon={Info} size={16} style={{ flexShrink: 0, marginBlockStart: 'var(--sp-0-5)' }} />
           <span>
-            بيانات التواصل أعلاه بيانات عرض تجريبية بادية الصناعة — كل مؤسسة تحمل بياناتها الحقيقية
+            بيانات التواصل أعلاه عيّنة توضيحية — كل مؤسسة تحمل بياناتها الحقيقية
             بعد انضمامها.
           </span>
         </div>

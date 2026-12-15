@@ -173,7 +173,7 @@ export default function WorldPublicFooter() {
 
       <div className="w2-footer-fine">
         <p>© <span dir="ltr">2026</span> أُلارا. جميع الحقوق محفوظة.</p>
-        <p>البيانات الظاهرة في نُسخ العرض على هذه الصفحة بيانات تجريبية لبيئة العرض.</p>
+        <p>الأرقام في العروض على هذه الصفحة عيّنات توضيحية.</p>
         <div className="r4-footer-tools">
           <button
             type="button"

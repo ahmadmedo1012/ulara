@@ -89,8 +89,8 @@ const NO_IDLE_EDUCATION = {
 
 const PRIMARY = {
   id: 'inst-ulara-showcase',
-  name: 'مساحة عمل أُلارا التجريبية',
-  nameEn: 'Ulara Experimental Workspace',
+  name: 'مساحة عمل أُلارا',
+  nameEn: 'Ulara Workspace',
   slug: 'ulara-showcase',
   status: 'ACTIVE',
   createdAt: '2026-10-01T00:00:00.000Z',
@@ -111,8 +111,8 @@ const PRIMARY = {
 
 const SECONDARY = {
   id: 'inst-ulara-demo-2',
-  name: 'مساحة عمل تجريبية ثانية',
-  nameEn: 'A Second Experimental Workspace',
+  name: 'مساحة عمل ثانية',
+  nameEn: 'A Second Workspace',
   slug: 'ulara-demo-2',
   status: 'SUSPENDED',
   createdAt: '2026-10-02T00:00:00.000Z',
@@ -362,7 +362,7 @@ describe('OwnerInstitutionDetailPage — the .r305ao marker (R305-A8)', () => {
     const root = expectOneMarkerRoot();
     expect(root.className).toBe('page r305ao');
     expect(
-      within(root as HTMLElement).getByRole('heading', { level: 1, name: 'مساحة عمل أُلارا التجريبية' }),
+      within(root as HTMLElement).getByRole('heading', { level: 1, name: 'مساحة عمل أُلارا' }),
     ).toBeInTheDocument();
 
     /* R305-A8 deviation tripwire — this page's writes are ALL
@@ -411,7 +411,7 @@ describe('OwnerInstitutionsPage — the destructive verbs ride .r305ao-btn-dange
 
     fireEvent.click(screen.getByRole('button', { name: 'تعليق' }));
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/هل تريد تعليق «مساحة عمل أُلارا التجريبية»/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/هل تريد تعليق «مساحة عمل أُلارا»/)).toBeInTheDocument();
   });
 });
 

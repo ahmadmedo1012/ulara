@@ -21,7 +21,7 @@ import { flowPage, flowShot, runTag } from './fixtures/live';
 
 const CSV_HEADER = 'الاسم الأول,اسم العائلة,البريد الإلكتروني,الرقم الجامعي,الكلية,القسم,السنة';
 // Names the preview resolves against the REAL seeded institution
-// (مساحة عمل أُلارا التجريبية — كلية علوم الحاسوب, verified
+// (مساحة عمل أُلارا — كلية علوم الحاسوب, verified
 // against POST /users/bulk-import/preview).
 const FACULTY = 'كلية تقنية المعلومات';
 const DEPARTMENT = 'علوم الحاسوب';

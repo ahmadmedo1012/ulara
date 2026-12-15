@@ -337,7 +337,7 @@ describe('404 way-back (r164b → r188)', () => {
 
     const t5 = container.querySelector('.p369-t5') as HTMLElement;
     const home = within(t5).getByRole('link', { name: /العودة إلى الرئيسية/ });
-    const colleges = within(t5).getByRole('link', { name: /تصفح الكليات التجريبية/ });
+    const colleges = within(t5).getByRole('link', { name: /تصفح الكليات/ });
     const login = within(t5).getByRole('link', { name: 'تسجيل الدخول' });
     expect(home.getAttribute('href')).toBe('/');
     expect(colleges.getAttribute('href')).toBe('/colleges');

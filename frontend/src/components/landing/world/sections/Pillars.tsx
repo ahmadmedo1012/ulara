@@ -13,7 +13,7 @@
  *   lecture rail, the day schedule rows, the faculty stat block.
  *   No orphaned tiles, no empty cells, three DISTINCT compositions.
  * · a closing type strip carries the «عربية أولًا» statement and the
- *   band's one honest disclosure (بيانات تجريبية من بيئة العرض).
+ *   band's one quiet disclosure («عيّنة»).
  * · the hover grammar is unchanged: fine pointers get the amber
  *   spotlight + 4px lift (r404 sheets), coarse pointers and reduced
  *   motion get the still composition; the links are real routes.
@@ -95,14 +95,14 @@ const PILLARS: readonly Pillar[] = [
   },
 ] as const;
 
-/* ── the three live demos (fixture data, labelled) ───────────────── */
+/* ── the three live demos (fixture data, one quiet «عيّنة» flag each) ── */
 
 /** the mastery rail: the ring + the lecture stations of one course */
 function DemoMastery() {
   const c = PREVIEW_COURSE;
   return (
     <div className="r5-demo" aria-hidden="true">
-      <span className="r5-demo-flag">بيانات تجريبية</span>
+      <span className="r5-demo-flag">عيّنة</span>
       <div className="r5-demo-ring">
         <svg viewBox="0 0 72 72" className="r5-demo-ring-svg">
           <circle className="r5-demo-ring-track" cx="36" cy="36" r="30" />
@@ -133,7 +133,7 @@ function DemoDay() {
   const s = PREVIEW_STUDENT;
   return (
     <div className="r5-demo" aria-hidden="true">
-      <span className="r5-demo-flag">بيانات تجريبية</span>
+      <span className="r5-demo-flag">عيّنة</span>
       <div className="r5-demo-rows">
         {s.today.map((c) => (
           <div className="r5-demo-row" key={c.code}>
@@ -160,7 +160,7 @@ function DemoDay() {
 function DemoFaculty() {
   return (
     <div className="r5-demo r5-demo--stats" aria-hidden="true">
-      <span className="r5-demo-flag">بيانات تجريبية</span>
+      <span className="r5-demo-flag">عيّنة</span>
       <div className="r5-demo-nums">
         {PREVIEW_ADMIN.stats.slice(0, 3).map((s) => (
           <span key={s.label}>
@@ -186,7 +186,7 @@ function DemoDocs() {
   const c = PREVIEW_COURSE;
   return (
     <div className="r5-demo r5-demo--docs" aria-hidden="true">
-      <span className="r5-demo-flag">بيانات تجريبية</span>
+      <span className="r5-demo-flag">عيّنة</span>
       <div className="r5-docs-top">
         <b>{c.title}</b>
         <span>المحاضرة {arDigits(3)} · ملف المحاضرة</span>
@@ -216,7 +216,7 @@ function DemoExam() {
   const q = ex.question;
   return (
     <div className="r5-demo r5-demo--exam" aria-hidden="true">
-      <span className="r5-demo-flag">بيانات تجريبية</span>
+      <span className="r5-demo-flag">عيّنة</span>
       <div className="r5-exam-top">
         <b>{ex.title}</b>
         <span className="r5-exam-timer">مؤقّت · <bdi>45:12</bdi></span>

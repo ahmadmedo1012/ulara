@@ -138,12 +138,14 @@ const THEME_BOOTSTRAP_SHA256 = '6M7X/uw56z1ew1bfu4yntetw76vcQJlEbTaxnAb1P/Q='; /
 /* r188: pin refreshed — the JSON-LD block now describes the INDEPENDENT
  * platform alone (WebSite node; the retired pre-ULARA university
  * `about` node is gone — the only demo-data story is the labeled neutral
- * workspace «مساحة عمل أُلارا التجريبية», clearly marked as demo data,
+ * workspace «مساحة عمل أُلارا», clearly marked as demo data,
  * never as affiliation). Verified by check-csp-hash.sh. */
 // Phase Ω: pin refreshed — the JSON-LD description now names the demo
-// WORKSPACE (مساحة عمل أُلارا التجريبية) instead of the retired
+// WORKSPACE (مساحة عمل أُلارا) instead of the retired
 // fictional-university tenant.
-const JSON_LD_SHA256 = 'zPiD2b4OyHpW8exHEX6QW42kwaI5EHDEyvUMpMyTN7Q=';
+// r436: pin refreshed — the description carries the one quiet «عيّنة»
+// wording (owner C1 copy round).
+const JSON_LD_SHA256 = 'A2zES8a+fkfPcUFptiSkitbnce8yjkkqvmFQOzuMIEA=';
 
 /** r370 — does THIS request need its raw bytes kept?
  *

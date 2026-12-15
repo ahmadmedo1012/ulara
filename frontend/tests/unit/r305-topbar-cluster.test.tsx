@@ -111,8 +111,8 @@ const membership = (over: Partial<MembershipInfo>): MembershipInfo => ({
   ...over,
 });
 
-const INST_A = membership({ institutionId: 'inst-a', name: 'مساحة عمل أُلارا التجريبية', nameEn: 'Ulara Experimental Workspace', slug: 'primary' });
-const INST_B = membership({ institutionId: 'inst-b', name: 'مساحة عمل تجريبية ثانية', nameEn: 'Second Experimental Workspace', slug: 'secondary', role: 'ADMIN' });
+const INST_A = membership({ institutionId: 'inst-a', name: 'مساحة عمل أُلارا', nameEn: 'Ulara Workspace', slug: 'primary' });
+const INST_B = membership({ institutionId: 'inst-b', name: 'مساحة عمل ثانية', nameEn: 'Second Workspace', slug: 'secondary', role: 'ADMIN' });
 
 const contextFor = (inst: MembershipInfo) => ({
   id: inst.institutionId,
@@ -164,7 +164,7 @@ describe('InstitutionChip — passive pill vs switcher', () => {
     });
     renderShell(<Topbar />);
 
-    const pill = screen.getByText('مساحة عمل أُلارا التجريبية');
+    const pill = screen.getByText('مساحة عمل أُلارا');
     expect(pill).toHaveClass('topbar-scope');
     expect(screen.queryByRole('button', { name: 'المؤسسة الحالية' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'اختيار المؤسسة' })).toBeNull();
@@ -189,7 +189,7 @@ describe('InstitutionChip — passive pill vs switcher', () => {
     expect(items).toHaveLength(2);
     // The current institution's row is disabled — honest selected state.
     expect(items[0]).toHaveAttribute('aria-disabled', 'true');
-    expect(items[0]!.textContent).toContain('مساحة عمل أُلارا التجريبية');
+    expect(items[0]!.textContent).toContain('مساحة عمل أُلارا');
     // The role label rides the trailing edge (topbar-inst-role).
     expect(items[1]!.textContent).toContain('إدارة المؤسسة'); // r352 §D7: «المسجل العام» → «إدارة المؤسسة» (the ADMIN access category)
   });
@@ -215,7 +215,7 @@ describe('InstitutionChip — passive pill vs switcher', () => {
     const { onSuccess } = state.selectMutate.mock.calls[0]![1] as { onSuccess: () => void };
     act(() => onSuccess());
     expect(state.toastSuccess).toHaveBeenCalledWith(
-      'أنت الآن ضمن «مساحة عمل تجريبية ثانية».',
+      'أنت الآن ضمن «مساحة عمل ثانية».',
       { title: 'تمّ تبديل المؤسسة' },
     );
   });

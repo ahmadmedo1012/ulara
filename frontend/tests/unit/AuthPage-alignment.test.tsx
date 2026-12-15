@@ -254,28 +254,28 @@ describe('AuthPage — journey alignment (imm-5)', () => {
     });
 
     // The panel is dismissible (and the quiet reopen chip returns).
-    fireEvent.click(screen.getByRole('button', { name: 'إخفاء لوحة الحسابات التجريبية' }));
+    fireEvent.click(screen.getByRole('button', { name: 'إخفاء لوحة الحسابات' }));
     await waitFor(() => {
-      expect(screen.queryByText('حسابات تجريبية للتجربة السريعة')).toBeNull();
+      expect(screen.queryByText('حسابات جاهزة للتجربة السريعة')).toBeNull();
     });
-    expect(screen.getByRole('button', { name: 'الحسابات التجريبية' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'حسابات للتجربة' })).toBeInTheDocument();
   });
 
   it('the demo hint panel starts OPEN in every build (owner rule 2026-11-12 — dismiss → reopen chip)', () => {
     renderPage();
 
     // All 12 jobs visible on load — in EVERY build (dev AND production).
-    expect(screen.getByText('حسابات تجريبية للتجربة السريعة')).toBeInTheDocument();
+    expect(screen.getByText('حسابات جاهزة للتجربة السريعة')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /^دخول سريع بحساب / })).toHaveLength(12);
 
     // Dismissible — the quiet reopen chip returns after a dismiss.
-    fireEvent.click(screen.getByRole('button', { name: 'إخفاء لوحة الحسابات التجريبية' }));
-    const reopen = screen.getByRole('button', { name: 'الحسابات التجريبية' });
+    fireEvent.click(screen.getByRole('button', { name: 'إخفاء لوحة الحسابات' }));
+    const reopen = screen.getByRole('button', { name: 'حسابات للتجربة' });
     expect(reopen).toHaveClass('auth-demo-hint-reopen');
 
     // One honest click brings it back.
     fireEvent.click(reopen);
-    expect(screen.getByText('حسابات تجريبية للتجربة السريعة')).toBeInTheDocument();
+    expect(screen.getByText('حسابات جاهزة للتجربة السريعة')).toBeInTheDocument();
   });
 
   it('a pending login disables the submit button and says so honestly', () => {

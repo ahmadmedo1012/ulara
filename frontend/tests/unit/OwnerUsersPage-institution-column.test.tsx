@@ -19,8 +19,8 @@ import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { OwnerUsersPage } from '../../src/pages/owner/OwnerUsersPage';
 
-const PRIMARY = { id: 'inst-primary', name: 'مساحة عمل أُلارا التجريبية', slug: 'ulara-showcase', status: 'ACTIVE' };
-const SECONDARY = { id: 'inst-secondary', name: 'مساحة عمل تجريبية ثانية', slug: 'ulara-demo-2', status: 'SUSPENDED' };
+const PRIMARY = { id: 'inst-primary', name: 'مساحة عمل أُلارا', slug: 'ulara-showcase', status: 'ACTIVE' };
+const SECONDARY = { id: 'inst-secondary', name: 'مساحة عمل ثانية', slug: 'ulara-demo-2', status: 'SUSPENDED' };
 
 const mocks = vi.hoisted(() => ({
   stats: { data: null, isPending: false, isError: false },
@@ -96,9 +96,9 @@ describe('OwnerUsersPage — the المؤسسات scope (r183-B5, A9 P2 · r252 
 
     // r252: the memberships ride the row's meta line (the column died
     // with the table) — same chips, same suspended annotation.
-    expect(screen.getByText('مساحة عمل أُلارا التجريبية')).toBeInTheDocument();
+    expect(screen.getByText('مساحة عمل أُلارا')).toBeInTheDocument();
     // The suspended institution stays visible — annotated, never dropped.
-    expect(screen.getByText(/مساحة عمل تجريبية ثانية · معلّقة/)).toBeInTheDocument();
+    expect(screen.getByText(/مساحة عمل ثانية · معلّقة/)).toBeInTheDocument();
   });
 
   it('a membership-less row renders the honest «بلا مؤسسة» — never a fabricated chip', () => {
@@ -109,7 +109,7 @@ describe('OwnerUsersPage — the المؤسسات scope (r183-B5, A9 P2 · r252 
     renderPage();
 
     expect(screen.getByText('بلا مؤسسة')).toBeInTheDocument();
-    expect(screen.queryByText('مساحة عمل أُلارا التجريبية')).toBeNull();
+    expect(screen.queryByText('مساحة عمل أُلارا')).toBeNull();
   });
 
   it('the role-change confirm names the active institutions (scope at the decision point)', async () => {
@@ -130,7 +130,7 @@ describe('OwnerUsersPage — the المؤسسات scope (r183-B5, A9 P2 · r252 
     fireEvent.change(select, { target: { value: 'ADMIN' } });
 
     await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
-    expect(screen.getByText(/عضويته النشطة: مساحة عمل أُلارا التجريبية\./)).toBeInTheDocument();
+    expect(screen.getByText(/عضويته النشطة: مساحة عمل أُلارا\./)).toBeInTheDocument();
   });
 
   it('the confirm says the honest no-membership line for a membership-less user', async () => {

@@ -129,11 +129,11 @@ export function ScanResults({
           live={scanning}
         />
       </div>
-      {/* The honesty tag is its own element so the «محاكاة» label stays
+      {/* The honesty tag is its own element so the «تجريبي» label stays
           machine-pinnable everywhere the cells render (r164f). */}
       <p className="rs-scan-sim" role="note">
         <Icon icon={Info} size={16} strokeWidth={2} />
-        <strong className="rs-scan-sim-tag">محاكاة</strong>
+        <strong className="rs-scan-sim-tag">تجريبي</strong>
         <span>{note}</span>
       </p>
     </div>

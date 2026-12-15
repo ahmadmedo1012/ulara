@@ -176,7 +176,7 @@ export function CollectionUI() {
             أربعة مسارات،<br /><span className="w369-em">ودخولٌ لكل دور</span>
           </h2>
           <p className="w369-body">
-            جرّب مساحة عمل أُلارا التجريبية من أي دور: البيانات اصطناعية بالكامل
+            جرّب مساحة عمل أُلارا من أي دور: البيانات اصطناعية بالكامل
             لأغراض العرض.
           </p>
         </div>
@@ -188,7 +188,7 @@ export function CollectionUI() {
             <h3 className="w369-h3">{t.title}</h3>
             <p className="w369-body">{t.body}</p>
             <Link to={`/auth?role=${t.id}`} className="w369-track-demo">
-              مساحة عمل أُلارا التجريبية
+              مساحة عمل أُلارا
             </Link>
             <code className="w369-track-code" dir="ltr">/auth?role={t.id}</code>
           </li>

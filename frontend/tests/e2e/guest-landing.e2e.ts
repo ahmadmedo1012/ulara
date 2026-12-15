@@ -34,8 +34,8 @@ test.describe('الصفحة العامة للزوار', () => {
     const footer = page.locator('footer.w2-footer');
     await footer.scrollIntoViewIfNeeded();
     await expect(footer.getByText('منصّة عربية للجامعات ومؤسسات التعليم العالي')).toBeVisible();
-    /* دفتر الصدق: التذييل يفصح أن ما يُعرض بيانات تجريبية */
-    await expect(footer.getByText('بيانات تجريبية لبيئة العرض')).toBeVisible();
+    /* دفتر الصدق: التذييل يقول في سطر واحد أن الأرقام عيّنة */
+    await expect(footer.getByText('الأرقام في العروض على هذه الصفحة عيّنات توضيحية.')).toBeVisible();
     /* خريطة الموقع الحقيقية: عمود «المنصّة» يربط بالمزايا */
     await expect(footer.getByRole('navigation', { name: 'المنصّة' }).getByRole('link', { name: 'المزايا' })).toBeVisible();
     await expect(footer.getByText('جميع الحقوق محفوظة')).toBeVisible();

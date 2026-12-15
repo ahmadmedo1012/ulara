@@ -16,7 +16,7 @@
  *     "measured experiment results"; the labs card no longer promises
  *     running AR/VR experiments; the two CTA landmarks are
  *     distinguishable (axe landmark-unique).
- *  3. RESEARCH: the scan simulation is labeled «محاكاة» on the page
+ *  3. RESEARCH: the scan's beta status is labeled «نسخة تجريبية» on the page
  *     header AND the process explainer step 2 (the results area has
  *     carried the note since r154b); the upload modal's required title
  *     is marked and the disabled submit announces its reason.
@@ -92,7 +92,7 @@ describe('r168b — landing copy claims only what ships', () => {
     // the ledger's own words: it is «ما يعمل اليوم», and the demo data is
     // labelled a synthetic workspace — nothing is claimed as live in prod.
     expect(ledger).toContain('ما يعمل اليوم');
-    expect(ledger).toContain('مساحة عمل أُلارا التجريبية');
+    expect(ledger).toContain('مساحة عمل أُلارا');
   });
 
   it('r188 — the section landmarks carry distinct aria-labels', () => {
@@ -120,9 +120,9 @@ describe('r168b — landing copy claims only what ships', () => {
 describe('r168b — research scan honesty + modal validation', () => {
   it('the page subtitle and explainer step 2 label the simulation', () => {
     const page = stripJsx(read('src/pages/student/ResearchPage.tsx'));
-    expect(page).toContain('محاكاة حتى تفعيل كشف حقيقي');
+    expect(page).toContain('نسخة تجريبية');
     const step2 = page.match(/n: 2, title: 'فحص أوتوماتيكي', desc: '[^']*'/)?.[0] ?? '';
-    expect(step2).toContain('محاكاة');
+    expect(step2).toContain('تجريبية');
     expect(page).not.toContain('أربع مراحل أوتوماتيكية بالكامل');
   });
 

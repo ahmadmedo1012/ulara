@@ -8,14 +8,14 @@
  * and the semantic document) and carry the route they resolve to.
  *
  * Copy law: calm, empathetic, dignified. No invented numbers, no scores,
- * no testimonials. Every demo beat is labelled «نموذج توضيحي».
+ * no testimonials. Every demo beat is labelled «عيّنة».
  * Characters resolve to named states in art/characters.ts.
  */
 import type { CharacterKind } from './engine/geometry';
 import type { ExperienceRole } from './engine/types';
 import { MANTRA_SENTENCE } from './copy';
 
-export const STORY_DEMO_LABEL = 'نموذج توضيحي';
+export const STORY_DEMO_LABEL = 'عيّنة';
 
 
 export type HardshipId = 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' | 'T1' | 'T2' | 'T3' | 'D1';
@@ -78,7 +78,7 @@ export const STORY_BEATS: readonly StoryBeat[] = [
   beat(12, 3, 'student', null, 'student', 'focused', 'التمكّن', 'التطبيق، ثم التحليل، ثم المقارنة، ثم الاستدلال، ثم البرهان.', 'الفهم يعمق.', 'الخريطة نفسها؛ تمتد علامات الحبر عبر المحطات العشر الأولى.', 'مسار الإتقان', '/student/matrix', true),
   beat(13, 3, 'student', null, 'student', 'focused', 'التوسّع', 'التركيب، ثم النقد، ثم البحث، ثم التوثيق، ثم العرض.', 'الأفق يكبر.', 'الخريطة نفسها؛ يواصل الخيط عبر خمس محطات جديدة.', 'مسار الإتقان', '/student/matrix', true),
   beat(14, 3, 'student', null, 'student', 'proud', 'الإتقان', 'الإشراف، ثم التدريس، ثم المساهمة، ثم الاعتماد، ثم التخرج.', 'وصلت.', 'الخريطة مكتملة؛ تختم المحطات الأخيرة بأختام ذهبية.', 'مسار الإتقان', '/student/matrix', true),
-  beat(15, 3, 'teacher', null, 'professor', 'satisfied', 'الخيط على الطاولة', 'يصل خيط الطالبة إلى طاولة الأستاذ، وتتفتح منه مصفوفة حقيقية ببيانات للعرض.', 'مسارها ظاهر أمامي.', 'تصل الخريطة إلى مصفوفة الأستاذ؛ يظهر المسار فوق نقاط الإتقان.', 'مصفوفة الإتقان', '/student/matrix', true),
+  beat(15, 3, 'teacher', null, 'professor', 'satisfied', 'الخيط على الطاولة', 'يصل خيط الطالبة إلى طاولة الأستاذ، وتتفتح منه مصفوفة عيّنة.', 'مسارها ظاهر أمامي.', 'تصل الخريطة إلى مصفوفة الأستاذ؛ يظهر المسار فوق نقاط الإتقان.', 'مصفوفة الإتقان', '/student/matrix', true),
   // ── Act IV · المجموعة ─────────────────────────────────────────────
   beat(16, 4, 'student', 'H3', 'student', 'focused', 'مصفوفة الإتقان', 'نقاط الإتقان على كل مقرر وهدف تعليمي، في صفحة واحدة.', 'أرى أين أقف.', 'مصفوفة مطبوعة تجمع نقاط المقررات، ويعبرها خيط التقدّم.', 'مصفوفة الإتقان', '/student/matrix', true),
   beat(17, 4, 'student', 'H1', 'student', 'relieved', 'مسار الإتقان', 'عشرون محطة في أربع مراحل، وانتظام أسبوعي يذكّر بلطف.', 'الطريق أمامي.', 'مسار مطبوع من عشرين محطة، مقسّم إلى أربع مراحل.', 'مسار الإتقان', '/student/matrix', true),

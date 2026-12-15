@@ -10,7 +10,7 @@
  *     shipped a blank landing while every gate was green.
  *  2. The demo-accounts panel never clips its rows, and its default
  *     state is viewport-aware: open on desktop, closed behind its
- *     «الحسابات التجريبية» button at 390 (r403 A2 — an open 388px panel
+ *     «حسابات للتجربة» button at 390 (r403 A2 — an open 388px panel
  *     was always sliced mid-row by the 844px fold).
  *  3. /auth honours the 820px card contract at 1440×900 (r403 A2 — the
  *     pair used to compute 680 because panel + gap + padding ate the

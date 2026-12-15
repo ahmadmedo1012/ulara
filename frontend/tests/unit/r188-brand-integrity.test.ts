@@ -3,7 +3,7 @@
  *
  * The R188 brand reset removed the retired real-university identity
  * from every ACTIVE product surface, replacing it with the explicitly
- * labeled demonstration workspace (مساحة عمل أُلارا التجريبية). This gate
+ * labeled demonstration workspace (مساحة عمل أُلارا). This gate
  * fails loudly if that identity — or any real-university imagery or
  * claim — re-appears where users can see it.
  *
@@ -114,7 +114,7 @@ describe('r188 — brand-integrity gate (active surfaces stay university-identit
     // positive pins: the new identity exists where users see it.
     const seed = readFileSync(path.join(root, 'backend/prisma/seed.ts'), 'utf8');
     expect(seed).toContain("slug: 'ulara-demo'");
-    expect(seed).toContain("name: 'مساحة عمل أُلارا التجريبية'");
+    expect(seed).toContain("name: 'مساحة عمل أُلارا'");
     /* P2-0 (r335 split): the demo-tenant copy rides the guest surface
      * (LandingPage + the nine section bands) — the pin reads all of it. */
     const landing = [
@@ -122,7 +122,7 @@ describe('r188 — brand-integrity gate (active surfaces stay university-identit
       'frontend/src/components/landing/r369/index.tsx',
       'frontend/src/pages/LandingPage.tsx',
     ].map((p) => readFileSync(path.join(root, p), 'utf8')).join('\n');
-    expect(landing).toContain('مساحة عمل أُلارا التجريبية');
+    expect(landing).toContain('مساحة عمل أُلارا');
     expect(landing).toContain('اصطناعية بالكامل');
   });
 

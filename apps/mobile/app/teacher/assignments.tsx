@@ -394,7 +394,7 @@ export default function Assignments() {
             label="الوقت (اختياري HH:MM)"
             value={dueTime}
             onChangeText={setDueTime}
-            hint="افتراضيًا 23:59"
+            hint="23:59 إن لم تُغيّره"
             accessibilityLabel="وقت التسليم"
           />
           <Field

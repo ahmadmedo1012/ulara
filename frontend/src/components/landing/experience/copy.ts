@@ -98,7 +98,7 @@ export const EXPERIENCE_COPY = {
     title: 'ارسم طريقك إلى الإتقان',
     caption: 'اسحب القلم من «الآن» إلى «التخرّج» ليختم الحبر المحطات العشرين.',
     keyboardHint: 'لوحة المفاتيح: الأسهم للتنقّل، Enter للختم، Backspace للتراجع.',
-    demoLabel: 'نموذج توضيحي',
+    demoLabel: 'عيّنة',
     startLabel: 'الآن',
     endLabel: 'التخرّج',
   },

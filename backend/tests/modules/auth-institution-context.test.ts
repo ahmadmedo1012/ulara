@@ -114,8 +114,8 @@ const makeMembership = (overrides: {
     updatedAt: new Date(),
     institution: {
       id: overrides.institutionId,
-      name: 'مساحة عمل أُلارا التجريبية',
-      nameEn: 'Ulara Experimental Workspace',
+      name: 'مساحة عمل أُلارا',
+      nameEn: 'Ulara Workspace',
       slug: 'ulara-showcase',
       status: 'ACTIVE',
     },
@@ -148,8 +148,8 @@ describe('loginUser — session institution context', () => {
     expect(user.memberships).toEqual([
       {
         institutionId: 'inst-ulara-showcase',
-        name: 'مساحة عمل أُلارا التجريبية',
-        nameEn: 'Ulara Experimental Workspace',
+        name: 'مساحة عمل أُلارا',
+        nameEn: 'Ulara Workspace',
         slug: 'ulara-showcase',
         role: 'STUDENT',
         isActive: true,
@@ -310,8 +310,8 @@ describe('registerUser — institution chain consistency', () => {
     vi.mocked(prisma.user.findUnique).mockResolvedValue(null);
     vi.mocked(prisma.institution.findUnique).mockResolvedValue({
       id: 'inst-ulara-showcase',
-      name: 'مساحة عمل أُلارا التجريبية',
-      nameEn: 'Ulara Experimental Workspace',
+      name: 'مساحة عمل أُلارا',
+      nameEn: 'Ulara Workspace',
       slug: 'ulara-showcase',
       status: 'ACTIVE',
     } as never);
@@ -507,7 +507,7 @@ describe('requireInstitution middleware', () => {
   });
 
   it('attaches req.membership / req.institution / membership-scoped profiles when confirmed', async () => {
-    const institution = { id: 'inst-ulara-showcase', name: 'مساحة عمل أُلارا التجريبية', status: 'ACTIVE' };
+    const institution = { id: 'inst-ulara-showcase', name: 'مساحة عمل أُلارا', status: 'ACTIVE' };
     const studentProfile = { id: 'sp-1', universityId: 'UZ-2024-00001' };
     vi.mocked(prisma.membership.findFirst).mockResolvedValue({
       id: 'mem-1',

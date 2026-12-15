@@ -104,7 +104,7 @@ function ConstructionPlate(): React.JSX.Element {
 
 const VARIANT_ROWS: ReadonlyArray<readonly [string, React.JSX.Element, string]> = [
   [
-    'lockup: الافتراضي',
+    'lockup: الأساسي',
     <Logo key="lockup" variant="lockup" size={32} />,
     'alt: <Logo /> · horizontal RTL — mark RIGHT, wordmark LEFT',
   ],

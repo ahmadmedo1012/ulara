@@ -66,7 +66,7 @@ describe('GET /api/v1/faculties — public catalog (audit 4-A13 P0-1)', () => {
         iconEmoji: '📚',
         city: 'افتراضي',
         // r178: every public faculty row carries its institution basics.
-        institution: { id: 'inst-1', name: 'مساحة عمل أُلارا التجريبية', nameEn: 'Ulara Experimental Workspace', slug: 'ulara-showcase' },
+        institution: { id: 'inst-1', name: 'مساحة عمل أُلارا', nameEn: 'Ulara Workspace', slug: 'ulara-showcase' },
         departments: [
           { id: 'dep-1', name: 'قسم اللغة العربية' },
           { id: 'dep-2', name: 'قسم التاريخ' },
@@ -94,7 +94,7 @@ describe('GET /api/v1/faculties — public catalog (audit 4-A13 P0-1)', () => {
       city: 'افتراضي',
       // r178: institution basics on every row (the register funnel
       // groups/labels faculties by institution).
-      institution: { id: 'inst-1', name: 'مساحة عمل أُلارا التجريبية', nameEn: 'Ulara Experimental Workspace', slug: 'ulara-showcase' },
+      institution: { id: 'inst-1', name: 'مساحة عمل أُلارا', nameEn: 'Ulara Workspace', slug: 'ulara-showcase' },
       departments: [
         { id: 'dep-1', name: 'قسم اللغة العربية' },
         { id: 'dep-2', name: 'قسم التاريخ' },

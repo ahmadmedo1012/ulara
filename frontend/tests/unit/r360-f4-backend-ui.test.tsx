@@ -83,7 +83,7 @@ function withProviders(node: React.ReactNode) {
 const ME_PROFILE = {
   ...STUDENT,
   id: 'u1',
-  currentInstitution: { id: 'inst-1', name: 'مساحة عمل أُلارا التجريبية', slug: 'ulara-demo' },
+  currentInstitution: { id: 'inst-1', name: 'مساحة عمل أُلارا', slug: 'ulara-demo' },
 };
 
 const PREFS = {

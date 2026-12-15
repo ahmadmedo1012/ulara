@@ -67,7 +67,7 @@ export default function CollegeDetail() {
   if (!id || q.isPending || q.isError) {
     return (
       <Screen scroll>
-        <StackHeader title="كلّيّة" kicker="مساحة عمل أُلارا التجريبية" onBack={goBack} />
+        <StackHeader title="كلّيّة" kicker="مساحة عمل أُلارا" onBack={goBack} />
         {!id || notFound ? (
           <EmptyState
             title={id ? "الكلّيّة غير متاحة" : "رابط الكلّيّة غير مكتمل"}
@@ -96,7 +96,7 @@ export default function CollegeDetail() {
 
   return (
     <Screen scroll>
-      <StackHeader title={c.name} kicker={c.city ?? "مساحة عمل أُلارا التجريبية"} onBack={goBack} />
+      <StackHeader title={c.name} kicker={c.city ?? "مساحة عمل أُلارا"} onBack={goBack} />
 
       {/* Identity band — the honest eyebrow (web parity). */}
       <View style={{ gap: sp[4], paddingBottom: sp[8] }}>
@@ -109,7 +109,7 @@ export default function CollegeDetail() {
           </T>
         ) : null}
         <T variant="xs" color="faint">
-          {`مساحة عمل أُلارا التجريبية${c.city ? ` · ${c.city}` : ""} · بيانات تجريبية`}
+          {`مساحة عمل أُلارا${c.city ? ` · ${c.city}` : ""} · بيانات تجريبية`}
         </T>
       </View>
 

@@ -166,7 +166,7 @@ export default function ForgotPasswordPage() {
                     <p className="fp-dev-inbox-head">
                       وضع الاختبار: رابط الاستعادة <span dir="ltr">(test mode)</span>
                     </p>
-                    <p className="fp-dev-inbox-note">الرابط معروض هنا لأن البيئة في وضع الاختبار والحساب تجريبي.</p>
+                    <p className="fp-dev-inbox-note">الرابط معروض هنا لأن وضع الاختبار مفعّل والحساب حساب اختبار.</p>
                     <div className="fp-dev-inbox-link-row">
                       <a
                         className="fp-dev-inbox-link"

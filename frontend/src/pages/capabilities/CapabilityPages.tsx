@@ -20,7 +20,7 @@ import { KineticHeading } from '../../components/kinetic/KineticHeading';
  *     bracketed count in the footer line;
  *   · إلى أين — the honest status pairs: live / simulated /
  *     in-development, exactly as the system is today;
- *   · مساحة العمل التجريبية — the demo-workspace summary: the honest
+ *   · مساحة العمل — the demo-workspace summary: the honest
  *     three-faculty set + the demo-data disclosure, linking to
  *     /colleges (Phase Ω: the platform has no university registry —
  *     institutions build their own).
@@ -42,7 +42,7 @@ export function CapabilitiesPage() {
     title: 'سجلّ القدرات: ما يعمل اليوم',
     path: '/capabilities',
     description:
-      'سجلّ صادق لقدرات أُلارا: ما يعمل اليوم، وما هو محاكاة، وما هو قيد التطوير. بلا تجميل ولا وعود.',
+      'سجلّ صادق لقدرات أُلارا: ما يعمل اليوم، وما هو تجريبي، وما هو قيد التطوير. بلا تجميل ولا وعود.',
   });
   /* the count of non-live statuses is derived from the same table the
      section renders — no invented numbers */
@@ -53,8 +53,8 @@ export function CapabilitiesPage() {
         label="محتويات الصفحة"
         items={[
           { id: 'cap-live', label: 'ما يعمل اليوم' },
-          { id: 'cap-next', label: 'محاكاة وقيد التطوير' },
-          { id: 'cap-demo', label: 'مساحة العمل التجريبية' },
+          { id: 'cap-next', label: 'تجريبي وقيد التطوير' },
+          { id: 'cap-demo', label: 'مساحة العمل' },
         ]}
       />
       <div className="lg p369-t1">
@@ -65,7 +65,7 @@ export function CapabilitiesPage() {
           n="05"
           icon="check"
           kicker="سجلّ القدرات"
-          title={<KineticHeading>ما يعمل <Em>اليوم،</Em> وما هو محاكاة</KineticHeading>}
+          title={<KineticHeading>ما يعمل <Em>اليوم،</Em> وما هو تجريبي</KineticHeading>}
           lead="كل رقم يُحسب من حالة الميزات في النظام: يتغيّر مع التحديثات، لا مع الحملات."
           actions={(
             <>
@@ -77,7 +77,7 @@ export function CapabilitiesPage() {
         <FactRow
           facts={[
             { n: String(LIVE_COUNT).padStart(2, '0'), label: 'قدرات تعمل الآن', icon: 'check' },
-            { n: String(notLive).padStart(2, '0'), label: 'محاكاة أو قيد التطوير', icon: 'clock' },
+            { n: String(notLive).padStart(2, '0'), label: 'تجريبي أو قيد التطوير', icon: 'clock' },
           ]}
         />
         {/* r420e · A — the wireframe ledger plate is retired from
@@ -100,9 +100,9 @@ export function CapabilitiesPage() {
           <p className="p369-cap-foot"><bdi dir="ltr">[{String(LIVE_COUNT).padStart(2, '0')}]</bdi> قدرات تعمل الآن · المصدر: حالة الميزات في النظام</p>
         </ArticleSection>
 
-        <ArticleSection n="02" title="محاكاة وقيد التطوير" id="cap-next">
+        <ArticleSection n="02" title="تجريبي وقيد التطوير" id="cap-next">
           <p>
-            الحالات أدناه من النظام كما هو اليوم: ما يعمل، وما هو محاكاة موسومة بوضوح، وما هو قيد
+            الحالات أدناه من النظام كما هو اليوم: ما يعمل، وما هو تجريبي، وما هو قيد
             التطوير.
           </p>
           <ul className="p369-status">
@@ -113,19 +113,19 @@ export function CapabilitiesPage() {
                 </span>
                 <span className="p369-status-v ulara-break">{s.v}</span>
                 <span className="p369-status-tag ulara-break" data-live={s.live || undefined}>
-                  {s.live ? 'يعمل الآن' : 'محاكاة/قيد التطوير'}
+                  {s.live ? 'يعمل الآن' : 'تجريبي/قيد التطوير'}
                 </span>
               </li>
             ))}
           </ul>
         </ArticleSection>
 
-        <ArticleSection n="03" title={<KineticHeading>مساحة العمل التجريبية، <Em>وكلياتك</Em> تُبنى بعد انضمامك</KineticHeading>} id="cap-demo">
-          <p>بياناتها موسومة بوضوح ولا تشبه جامعة؛ والبنية الكاملة تُبنى من بيانات مؤسستك.</p>
+        <ArticleSection n="03" title={<KineticHeading>مساحة العمل، <Em>وكلياتك</Em> تُبنى بعد انضمامك</KineticHeading>} id="cap-demo">
+          <p>بياناتها عيّنة ولا تشبه جامعة؛ والبنية الكاملة تُبنى من بيانات مؤسستك.</p>
           <dl className="p369-rail" aria-label="بيانات السجلّ">
             <div className="p369-rail-row">
               <dt className="p369-rail-label ulara-break">السجلّ</dt>
-              <dd className="p369-rail-value ulara-break">مساحة عمل أُلارا التجريبية</dd>
+              <dd className="p369-rail-value ulara-break">مساحة عمل أُلارا</dd>
             </div>
             <div className="p369-rail-row">
               <dt className="p369-rail-label ulara-break">الكليات</dt>
@@ -135,12 +135,12 @@ export function CapabilitiesPage() {
             </div>
             <div className="p369-rail-row">
               <dt className="p369-rail-label ulara-break">الحالة</dt>
-              <dd className="p369-rail-value ulara-break">بيانات موسومة بوضوح لأغراض العرض</dd>
+              <dd className="p369-rail-value ulara-break">عيّنة</dd>
             </div>
           </dl>
           <Callout icon="info" title="بيانات للعرض، لا أكثر">
             <p>
-              بيانات العرض تخصّ «مساحة عمل أُلارا التجريبية»، وهي مساحة موسومة لأغراض العرض، لا جامعة
+              بيانات العرض تخصّ «مساحة عمل أُلارا» — عيّنات توضيحية اصطناعية بالكامل، لا جامعة
               ولا انتماء. أُلارا منصّة مستقلّة متعددة المستأجرين لا تنتمي إلى أيّ مؤسّسة تعليمية ولا
               تمثّلها.
             </p>

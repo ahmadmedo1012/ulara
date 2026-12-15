@@ -98,7 +98,7 @@ describe('r177 — public metadata is platform-neutral (index.html)', () => {
     // r188: the retired real-university `about` node is GONE — the only
     // demo-data mention is the fictional tenant, inside the description.
     expect(data['about']).toBeUndefined();
-    expect(data['description']).toContain('مساحة عمل أُلارا التجريبية');
+    expect(data['description']).toContain('مساحة عمل أُلارا');
     expect(data['description']).toContain('اصطناعية');
   });
 
@@ -128,7 +128,7 @@ describe('r177 — landing/auth copy is affiliation-free', () => {
     // Phase Ω: the only sample-data story is the LABELED demo
     // workspace, stated in the independence manifesto with its
     // synthetic label (a workspace, never a university).
-    expect(landing).toContain('مساحة عمل أُلارا التجريبية');
+    expect(landing).toContain('مساحة عمل أُلارا');
     expect(landing).toContain('اصطناعية بالكامل');
     expect(landing).not.toContain(RETIRED_UNI_AR);
     // brand subtitle is a product descriptor, not a university
@@ -205,7 +205,7 @@ describe('r182 — the docs center intro stays affiliation-free', () => {
     // Phase Ω: the demo tenant is the labeled «مساحة عمل أُلارا
     // التجريبية» — synthetic data, never a university.
     /* workstream D seat — docs/README.md intro */
-    takeoverSeat(docsIndex, 'مساحة عمل أُلارا التجريبية', '', 'docs/README.md demo tenant');
+    takeoverSeat(docsIndex, 'مساحة عمل أُلارا', '', 'docs/README.md demo tenant');
     expect(docsIndex).toContain('اصطناعية');
     expect(docsIndex).not.toContain('مؤسّسة العرض المرجعية');
     expect(docsIndex).not.toContain(['منصة التعلم الذكية\nل', RETIRED_UNI_AR].join(''));

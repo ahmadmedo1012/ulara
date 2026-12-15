@@ -269,7 +269,7 @@ export function useReveal<T extends HTMLElement>() {
  * Seven small screens that actually say something — each is a labelled
  * demonstration built from the same primitives as the page, so a reader
  * can tell the student dashboard from the quality console at a glance.
- * Every one is marked «نموذج توضيحي»; none of them shows invented data
+ * Every one is marked «عيّنة»; none of them shows invented data
  * beyond the fixed demo numbers the rest of the page uses.
  */
 
@@ -346,7 +346,7 @@ export function Footer({ year }: { year: number }) {
           </Link>
           {/* the honest identity statement — the SAME sentence /about and
               /legal render (one text, three seats; tests pin the equality). */}
-          <p className="w369-footer-note">منصّة تعليمية تقنية مستقلّة. لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها؛ وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا التجريبية»: مساحة اصطناعية بالكامل لأغراض العرض، لا تحاكي أي جامعة.</p>
+          <p className="w369-footer-note">منصّة تعليمية تقنية مستقلّة. لا تنتمي إلى أيّ مؤسّسة تعليمية ولا تمثّلها؛ وبيانات العرض داخلها تخصّ «مساحة عمل أُلارا» — عيّنات توضيحية اصطناعية بالكامل، لا تحاكي أي جامعة.</p>
           <div className="w369-footer-cta">
             <Link to={ROUTES.authRegister} className="w369-btn w369-btn-primary">أنشئ حسابك</Link>
             <Link to={ROUTES.auth} className="w369-btn w369-btn-ghost">تسجيل الدخول</Link>

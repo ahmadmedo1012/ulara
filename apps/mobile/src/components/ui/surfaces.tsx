@@ -150,10 +150,10 @@ export function Badge({
   );
 }
 
-/** «محاكاة» honesty tag — contractual disclosure for simulated features. */
+/** «تجريبي» honesty tag — contractual disclosure for simulated features. */
 export function SimulatedBadge({ note }: { note?: string }) {
   return (
-    <Badge label={note ? `محاكاة · ${note}` : "محاكاة"} tone="yellow" />
+    <Badge label={note ? `تجريبي · ${note}` : "تجريبي"} tone="yellow" />
   );
 }
 

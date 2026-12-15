@@ -190,7 +190,7 @@ export default function JobsPage() {
       <PageHeader icon={Briefcase}
         eyebrow="طلاب الجامعة"
         title="فرص العمل"
-        description="وظائف وفرص تدريب تجريبية مفتوحة لطلاب وخرّيجي الجامعة (بيانات عرض)."
+        description="وظائف وفرص تدريب مفتوحة لطلاب وخرّيجي الجامعة · عيّنة."
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6):
            «مهاراتي» is the growth surface an application rides on,

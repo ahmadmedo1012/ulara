@@ -9,7 +9,7 @@
  *     /\br\d{3}\b|probe|APP_INTERNAL|SYNC_|test/i   → must NOT match
  *
  * What it seeds (all upsert/guarded-create → re-runs are no-ops):
- *   - reuses the labeled demo workspace مساحة عمل أُلارا التجريبية
+ *   - reuses the labeled demo workspace مساحة عمل أُلارا
  *     (slug ulara-demo — the same row seed.ts maintains; the fixed
  *     legacy id 'inst-ulara-showcase' is only on the fresh-create
  *     branch so migrated and fresh databases agree on the reference id)
@@ -382,8 +382,8 @@ export async function seedDemoR330(prisma: PrismaClient): Promise<DemoSummary> {
     update: {},
     create: {
       id: 'inst-ulara-showcase',
-      name: 'مساحة عمل أُلارا التجريبية',
-      nameEn: 'Ulara Experimental Workspace',
+      name: 'مساحة عمل أُلارا',
+      nameEn: 'Ulara Workspace',
       slug: INSTITUTION_SLUG,
       status: 'ACTIVE',
     },
@@ -770,7 +770,7 @@ async function main(): Promise<void> {
   try {
     const s = await seedDemoR330(prisma);
     console.log(
-      `🌱 بذرة العرض النظيفة: «مساحة عمل أُلارا التجريبية» — ${s.courses} مقررات، ${s.lectures} محاضرات، ` +
+      `🌱 بذرة العرض النظيفة: «مساحة عمل أُلارا» — ${s.courses} مقررات، ${s.lectures} محاضرات، ` +
         `${s.teachers} أساتذة، ${s.students} طلبة، ${s.enrollments} تسجيل، ${s.grades} درجة، ` +
         `${s.examTemplates} نماذج امتحان، ${s.messages} رسائل، ${s.notifications} إشعارات — كل النصوص المعروضة نظيفة (بلا سلاسل فنية).`,
     );

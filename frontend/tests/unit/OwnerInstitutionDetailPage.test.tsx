@@ -23,8 +23,8 @@ import { OwnerInstitutionDetailPage } from '../../src/pages/owner/OwnerInstituti
 
 const PRIMARY = {
   id: 'inst-ulara-showcase',
-  name: 'مساحة عمل أُلارا التجريبية',
-  nameEn: 'Ulara Experimental Workspace',
+  name: 'مساحة عمل أُلارا',
+  nameEn: 'Ulara Workspace',
   slug: 'ulara-showcase',
   status: 'ACTIVE',
   createdAt: '2026-10-01T00:00:00.000Z',
@@ -37,7 +37,7 @@ const PRIMARY = {
 const SECONDARY = {
   ...PRIMARY,
   id: 'inst-ulara-demo-2',
-  name: 'مساحة عمل تجريبية ثانية',
+  name: 'مساحة عمل ثانية',
   nameEn: 'Second Experimental Workspace',
   slug: 'ulara-demo-2',
   status: 'SUSPENDED',
@@ -199,7 +199,7 @@ describe('OwnerInstitutionDetailPage — header + honest states (r181)', () => {
     };
     renderAt('ulara-showcase');
 
-    expect(screen.getByRole('heading', { level: 1, name: 'مساحة عمل أُلارا التجريبية' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'مساحة عمل أُلارا' })).toBeInTheDocument();
     expect(screen.getByText('ulara-showcase')).toBeInTheDocument();
     expect(screen.getByText('نشطة')).toBeInTheDocument();
     // The back link — the console's context never disappears.
@@ -283,7 +283,7 @@ describe('OwnerInstitutionDetailPage — faculty create flow (r181)', () => {
     const dialog = screen.getByRole('dialog');
     // The modal names the target institution — an owner write must
     // always say WHERE it lands.
-    expect(within(dialog).getByText(/ستُضاف الكلّيّة إلى «مساحة عمل أُلارا التجريبية»/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/ستُضاف الكلّيّة إلى «مساحة عمل أُلارا»/)).toBeInTheDocument();
 
     fireEvent.change(within(dialog).getByLabelText(/اسم الكلّيّة/), { target: { value: 'كلية الهندسة' } });
     fireEvent.change(within(dialog).getByLabelText(/المدينة/), { target: { value: 'افتراضي' } });
@@ -306,7 +306,7 @@ describe('OwnerInstitutionDetailPage — department create flow (r181)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'إضافة قسم' }));
 
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/سيُضاف القسم إلى «كلية العلوم» في «مساحة عمل أُلارا التجريبية»/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/سيُضاف القسم إلى «كلية العلوم» في «مساحة عمل أُلارا»/)).toBeInTheDocument();
 
     fireEvent.change(within(dialog).getByLabelText(/اسم القسم/), { target: { value: 'قسم الفيزياء' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'إضافة القسم' }));
@@ -328,7 +328,7 @@ describe('OwnerInstitutionDetailPage — course create flow (r181)', () => {
     fireEvent.click(screen.getByRole('button', { name: /إضافة مقرّر/ }));
 
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/سيُضاف المقرّر إلى «مساحة عمل أُلارا التجريبية»/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/سيُضاف المقرّر إلى «مساحة عمل أُلارا»/)).toBeInTheDocument();
 
     fireEvent.change(within(dialog).getByLabelText(/كود المقرّر/), { target: { value: 'CS210' } });
     fireEvent.change(within(dialog).getByLabelText(/اسم المقرّر/), { target: { value: 'هياكل البيانات' } });
@@ -358,7 +358,7 @@ describe('OwnerInstitutionDetailPage — offering create flow (r181)', () => {
 
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText(/سيُدرَّس مقرّر «مقدمة في علوم الحاسب»/)).toBeInTheDocument();
-    expect(within(dialog).getByText(/داخل «مساحة عمل أُلارا التجريبية»/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/داخل «مساحة عمل أُلارا»/)).toBeInTheDocument();
 
     fireEvent.change(within(dialog).getByLabelText(/الفصل الدراسي/), { target: { value: '2027-SPRING' } });
     const teacherSelect = within(dialog).getByLabelText(/الأستاذ/) as HTMLSelectElement;

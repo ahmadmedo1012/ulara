@@ -869,7 +869,7 @@ function ScopeAssignmentCard({
         <strong className="text-sm">نطاق صلاحيّة {roleLabel}</strong>
       </div>
       <p className="gov-scope-note">
-        النطاق الافتراضيّ على مستوى الجامعة. يمكن قَصره على كلّيّة واحدة فقط للحدّ من نطاق الإشراف.
+        النطاق الأساسي على مستوى الجامعة. يمكن قَصره على كلّيّة واحدة فقط للحدّ من نطاق الإشراف.
       </p>
       <div className="grid-2" style={{ gap: 'var(--sp-2)' }}>
         <FormField label="النطاق" id={`scope-${userId}`}>
@@ -1080,7 +1080,7 @@ export function AdminPermissionsPage() {
         setPulse({ cap: capability, ok: grant !== false });
         setAnnouncement(
           grant === null
-            ? `أُعيدت صلاحية «${CAP_LABEL[capability]}» إلى قيمة الدور الافتراضية`
+            ? `أُعيدت صلاحية «${CAP_LABEL[capability]}» إلى قيمة الدور الأساسية`
             : grant
               ? `مُنحت صلاحية «${CAP_LABEL[capability]}»`
               : `سُحبت صلاحية «${CAP_LABEL[capability]}»`,
@@ -1106,7 +1106,7 @@ export function AdminPermissionsPage() {
         setPulse({ cap: capability, ok: grant !== false });
         setAnnouncement(
           grant === null
-            ? `أُعيدت صلاحية «${CAP_LABEL[capability]}» إلى قيمة الدور الافتراضية`
+            ? `أُعيدت صلاحية «${CAP_LABEL[capability]}» إلى قيمة الدور الأساسية`
             : grant
               ? `مُنحت صلاحية «${CAP_LABEL[capability]}»`
               : `سُحبت صلاحية «${CAP_LABEL[capability]}»`,
@@ -1132,7 +1132,7 @@ export function AdminPermissionsPage() {
       <PatternsPageHeader icon={UserRound}
         eyebrow="إدارة المؤسسة"
         title={`${data.user.firstName} ${data.user.lastName}`}
-        description="إدارة صلاحيات هذا المستخدم: الدور الافتراضي، والاستثناءات اليدوية، والنطاق."
+        description="إدارة صلاحيات هذا المستخدم: صلاحيات الدور الأساسية، والاستثناءات اليدوية، والنطاق."
         meta={<>{roleLabel} · <bdi>{data.user.email}</bdi></>}
       />
 
@@ -1171,7 +1171,7 @@ export function AdminPermissionsPage() {
         )}
 
         <div className="text-xxs text-subtle" style={{ marginBottom: 'var(--sp-2)' }}>
-          الصلاحيات الافتراضية مرتبطة بالدور ({roleLabel}). يمكنك منح صلاحية إضافية أو سحب صلاحية افتراضية لهذا المستخدم تحديداً.
+          صلاحيات الدور الأساسية مرتبطة بالدور ({roleLabel}). يمكنك منح صلاحية إضافية أو سحب صلاحية أساسية لهذا المستخدم تحديداً.
         </div>
 
         {isSelf && (
@@ -1289,7 +1289,7 @@ export function AdminPermissionsPage() {
                                * (no confirm gate on this verb) — the one
                                * destructive direction in the matrix gets
                                * the danger fill; منح stays the accent
-                               * primary, إعادة للافتراضي stays quiet. */
+                               * primary, إعادة للأساس stays quiet. */
                               className="btn sm r305ao-btn-danger"
                               disabled={setCap.isPending || isSelf}
                               onClick={() => applyCap(cap, false)}
@@ -1304,7 +1304,7 @@ export function AdminPermissionsPage() {
                               disabled={setCap.isPending || isSelf}
                               onClick={() => applyCap(cap, null)}
                             >
-                              إعادة للافتراضي
+                              إعادة للأساس
                             </button>
                           )}
                         </div>

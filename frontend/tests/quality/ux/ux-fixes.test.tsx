@@ -142,41 +142,41 @@ function renderAuthPage() {
 describe('FIX-2 AuthPage — demo panel dismissal + landmark semantics (audit F-2)', () => {
   it('the open panel is a NAMED region in the accessibility tree', () => {
     renderAuthPage();
-    const region = screen.getByRole('region', { name: 'حسابات تجريبية للتجربة السريعة' });
+    const region = screen.getByRole('region', { name: 'حسابات جاهزة للتجربة السريعة' });
     expect(region).toHaveClass('auth-demo-hint');
   });
 
   it('Esc collapses the panel and returns focus to the reopen chip', async () => {
     renderAuthPage();
-    expect(screen.getByRole('region', { name: 'حسابات تجريبية للتجربة السريعة' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'حسابات جاهزة للتجربة السريعة' })).toBeTruthy();
 
     fireEvent.keyDown(document, { key: 'Escape' });
 
     await waitFor(() => {
-      expect(screen.queryByRole('region', { name: 'حسابات تجريبية للتجربة السريعة' })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'حسابات جاهزة للتجربة السريعة' })).toBeNull();
     });
-    const chip = screen.getByRole('button', { name: 'الحسابات التجريبية' });
+    const chip = screen.getByRole('button', { name: 'حسابات للتجربة' });
     expect(document.activeElement).toBe(chip);
   });
 
   it('the close button ALSO returns focus to the reopen chip (dismiss → keyboard home)', async () => {
     renderAuthPage();
-    fireEvent.click(screen.getByRole('button', { name: 'إخفاء لوحة الحسابات التجريبية' }));
+    fireEvent.click(screen.getByRole('button', { name: 'إخفاء لوحة الحسابات' }));
     await waitFor(() => {
-      const chip = screen.getByRole('button', { name: 'الحسابات التجريبية' });
+      const chip = screen.getByRole('button', { name: 'حسابات للتجربة' });
       expect(document.activeElement).toBe(chip);
     });
   });
 
   it('Esc does nothing while the panel is closed (no global Esc hijack)', async () => {
     renderAuthPage();
-    fireEvent.click(screen.getByRole('button', { name: 'إخفاء لوحة الحسابات التجريبية' }));
+    fireEvent.click(screen.getByRole('button', { name: 'إخفاء لوحة الحسابات' }));
     await waitFor(() => {
-      expect(screen.queryByRole('region', { name: 'حسابات تجريبية للتجربة السريعة' })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'حسابات جاهزة للتجربة السريعة' })).toBeNull();
     });
     fireEvent.keyDown(document, { key: 'Escape' });
     // The panel stays closed; the form is untouched.
-    expect(screen.queryByRole('region', { name: 'حسابات تجريبية للتجربة السريعة' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'حسابات جاهزة للتجربة السريعة' })).toBeNull();
     expect(screen.getByRole('button', { name: 'تسجيل الدخول' })).toBeTruthy();
   });
 });

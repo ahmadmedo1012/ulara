@@ -112,7 +112,7 @@ export function VisionGalleryPage() {
     { label: 'قيد البحث', value: formatNum(grouped.research.length) },
   ];
   if (grouped.beta.length > 0) {
-    statusItems.unshift({ label: 'إصدار تجريبي', value: formatNum(grouped.beta.length), tone: 'positive' });
+    statusItems.unshift({ label: 'قيد التجربة', value: formatNum(grouped.beta.length), tone: 'positive' });
   }
 
   return (

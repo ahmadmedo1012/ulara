@@ -88,9 +88,9 @@ describe('PageHeader — the page-opening header primitive (r164-a)', () => {
 
   it('accepts node content for both title and subtitle', () => {
     const { container } = render(
-      <PageHeader title={<span>مساحة عمل أُلارا التجريبية</span>} subtitle={<span>مؤسّسة تعليميّة</span>} />,
+      <PageHeader title={<span>مساحة عمل أُلارا</span>} subtitle={<span>مؤسّسة تعليميّة</span>} />,
     );
-    expect(screen.getByRole('heading', { level: 1, name: 'مساحة عمل أُلارا التجريبية' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'مساحة عمل أُلارا' })).toBeInTheDocument();
     expect(container.querySelector('.page-subtitle')?.textContent).toBe('مؤسّسة تعليميّة');
   });
 });

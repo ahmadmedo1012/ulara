@@ -57,7 +57,7 @@ export const VISION_STATUS_LABEL: Record<VisionStatus, string> = {
   research: "بحث",
   planning: "تخطيط",
   prototype: "نموذج",
-  beta: "تجريبي",
+  beta: "قيد التجربة",
 };
 
 /** ds status tones per the task mapping (grey/sky/yellow/mint). */

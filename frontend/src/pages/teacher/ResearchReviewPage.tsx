@@ -401,7 +401,7 @@ export default function ResearchReviewPage() {
                       title="بانتظار تقييمك"
                       /* r351 A2 (Q3): trimmed — the honest simulated-check
                        * qualifier + the queue's sort order stay. */
-                      description="فحص تجريبي (محاكاة) · الأقدم أولاً"
+                      description="فحص الانتحال التجريبي · الأقدم أولاً"
                       as="h2"
                     />
                     {passed.length === 0 ? (
@@ -424,7 +424,7 @@ export default function ResearchReviewPage() {
                   {failed.length > 0 && (
                     <section className="flex-col gap-2" aria-label="بحوث رفضها الفحص">
                       <SectionHeader
-                        title="رفضها الفحص التجريبي (محاكاة)"
+                        title="رفضها الفحص الآلي"
                         /* r351 A2 (Q3): description retired — the title
                          * states the verdict; no action exists here. */
                         as="h2"
@@ -708,7 +708,7 @@ function ReviewWorkspace({
           <ScanResults
             plagiarismPct={paper.plagiarismPct}
             aiContentPct={paper.aiContentPct}
-            note="قيم الفحص تجريبية معلنة. ليست قياساً فعلياً حتى تفعيل كشف حقيقي."
+            note="قيم الفحص عيّنة توضيحية حتى تفعيل الكشف الفعلي."
           />
         </section>
 

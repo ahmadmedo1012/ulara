@@ -69,7 +69,7 @@ export default function MasteryPath() {
         ))}
       </div>
 
-      <span className="r4-path-flag">نموذج توضيحي</span>
+      <span className="r4-path-flag">عيّنة</span>
     </div>
   );
 }

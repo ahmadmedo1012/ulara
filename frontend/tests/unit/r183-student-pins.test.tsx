@@ -202,14 +202,14 @@ const STUDENT = {
 const WORKSPACE: InstitutionSummary = {
   // Phase Ω: the demonstration workspace — labeled, synthetic, legacy id kept.
   id: 'inst-ulara-showcase',
-  name: 'مساحة عمل أُلارا التجريبية',
-  nameEn: 'Ulara Experimental Workspace',
+  name: 'مساحة عمل أُلارا',
+  nameEn: 'Ulara Workspace',
   slug: 'ulara-demo',
 };
 
 const WORKSPACE2: InstitutionSummary = {
   id: 'inst-ulara-demo-2',
-  name: 'مساحة عمل تجريبية ثانية',
+  name: 'مساحة عمل ثانية',
   nameEn: null,
   slug: 'ulara-demo-2',
 };
@@ -254,7 +254,7 @@ describe('r183-B3 → Ω — /student/university derives its identity from the s
   it('ulara-demo session: the workspace facts stay, labeled as the demonstration workspace', () => {
     const { container } = renderUniversity(WORKSPACE, WORKSPACE_FACULTIES);
 
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('مساحة عمل أُلارا التجريبية');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('مساحة عمل أُلارا');
     // r188: the real-university facts (1988/decree/memberships) are GONE —
     // the demo workspace's synthetic profile is the only fact story.
     expect(screen.queryByText('1988')).toBeNull();
@@ -272,7 +272,7 @@ describe('r183-B3 → Ω — /student/university derives its identity from the s
   it("ulara-demo-2 session: the page carries the institution's OWN name — no showcase facts anywhere", () => {
     renderUniversity(WORKSPACE2, WORKSPACE2_FACULTIES);
 
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('مساحة عمل تجريبية ثانية');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('مساحة عمل ثانية');
     expect(screen.getByText(/مؤسّستك على منصّة أُلارا/)).toBeInTheDocument();
 
     // The showcase-specific facts are dropped, never re-attributed.

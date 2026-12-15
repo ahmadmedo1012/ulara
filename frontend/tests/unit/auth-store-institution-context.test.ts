@@ -32,16 +32,16 @@ const USER_A: AuthUser = {
 const MEMBERSHIPS: MembershipInfo[] = [
   {
     institutionId: 'inst-ulara-showcase',
-    name: 'مساحة عمل أُلارا التجريبية',
-    nameEn: 'Ulara Experimental Workspace',
+    name: 'مساحة عمل أُلارا',
+    nameEn: 'Ulara Workspace',
     slug: 'ulara-showcase',
     role: 'STUDENT',
     isActive: true,
   },
   {
     institutionId: 'inst-ulara-demo-2',
-    name: 'مساحة عمل تجريبية ثانية',
-    nameEn: 'A Second Experimental Workspace',
+    name: 'مساحة عمل ثانية',
+    nameEn: 'A Second Workspace',
     slug: 'ulara-demo-2',
     role: 'ADMIN',
     isActive: true,
@@ -50,8 +50,8 @@ const MEMBERSHIPS: MembershipInfo[] = [
 
 const PRIMARY = {
   id: 'inst-ulara-showcase',
-  name: 'مساحة عمل أُلارا التجريبية',
-  nameEn: 'Ulara Experimental Workspace',
+  name: 'مساحة عمل أُلارا',
+  nameEn: 'Ulara Workspace',
   slug: 'ulara-showcase',
 } as const;
 

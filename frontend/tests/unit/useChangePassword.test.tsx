@@ -60,7 +60,7 @@ const SESSION_USER = {
   memberships: [],
   currentInstitution: {
     id: 'inst-ulara-showcase',
-    name: 'مساحة عمل أُلارا التجريبية',
+    name: 'مساحة عمل أُلارا',
     slug: 'ulara-showcase',
   },
   membershipRole: 'STUDENT' as const,

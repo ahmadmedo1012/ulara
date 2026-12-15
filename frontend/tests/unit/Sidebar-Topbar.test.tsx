@@ -454,8 +454,8 @@ describe('Topbar — institution context chip (r178)', () => {
         memberships: [
           {
             institutionId: 'inst-ulara-showcase',
-            name: 'مساحة عمل أُلارا التجريبية',
-            nameEn: 'Ulara Experimental Workspace',
+            name: 'مساحة عمل أُلارا',
+            nameEn: 'Ulara Workspace',
             slug: 'ulara-showcase',
             role: 'STUDENT',
             isActive: true,
@@ -463,8 +463,8 @@ describe('Topbar — institution context chip (r178)', () => {
         ],
         currentInstitution: {
           id: 'inst-ulara-showcase',
-          name: 'مساحة عمل أُلارا التجريبية',
-          nameEn: 'Ulara Experimental Workspace',
+          name: 'مساحة عمل أُلارا',
+          nameEn: 'Ulara Workspace',
           slug: 'ulara-showcase',
         },
         membershipRole: 'STUDENT',
@@ -473,7 +473,7 @@ describe('Topbar — institution context chip (r178)', () => {
     renderTopbar();
 
     // Passive pill (the .topbar-scope vocabulary) — no switcher.
-    const chip = screen.getByText('مساحة عمل أُلارا التجريبية');
+    const chip = screen.getByText('مساحة عمل أُلارا');
     expect(chip).toHaveClass('topbar-scope');
     expect(screen.queryByRole('button', { name: 'المؤسسة الحالية' })).toBeNull();
   });
@@ -485,15 +485,15 @@ describe('Topbar — institution context chip (r178)', () => {
         memberships: [
           {
             institutionId: 'inst-ulara-showcase',
-            name: 'مساحة عمل أُلارا التجريبية',
-            nameEn: 'Ulara Experimental Workspace',
+            name: 'مساحة عمل أُلارا',
+            nameEn: 'Ulara Workspace',
             slug: 'ulara-showcase',
             role: 'STUDENT',
             isActive: true,
           },
           {
             institutionId: 'inst-ulara-demo-2',
-            name: 'مساحة عمل تجريبية ثانية',
+            name: 'مساحة عمل ثانية',
             nameEn: 'Second Experimental Workspace',
             slug: 'ulara-demo-2',
             role: 'ADMIN',
@@ -502,8 +502,8 @@ describe('Topbar — institution context chip (r178)', () => {
         ],
         currentInstitution: {
           id: 'inst-ulara-showcase',
-          name: 'مساحة عمل أُلارا التجريبية',
-          nameEn: 'Ulara Experimental Workspace',
+          name: 'مساحة عمل أُلارا',
+          nameEn: 'Ulara Workspace',
           slug: 'ulara-showcase',
         },
         membershipRole: 'STUDENT',
@@ -515,7 +515,7 @@ describe('Topbar — institution context chip (r178)', () => {
     expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
     fireEvent.click(trigger);
     const menu = screen.getByRole('menu', { name: 'تبديل المؤسسة' });
-    expect(menu.textContent).toContain('مساحة عمل تجريبية ثانية');
+    expect(menu.textContent).toContain('مساحة عمل ثانية');
   });
 
   it('offers selection when a multi-membership session lost its context (refresh re-resolution)', () => {
@@ -525,15 +525,15 @@ describe('Topbar — institution context chip (r178)', () => {
         memberships: [
           {
             institutionId: 'inst-ulara-showcase',
-            name: 'مساحة عمل أُلارا التجريبية',
-            nameEn: 'Ulara Experimental Workspace',
+            name: 'مساحة عمل أُلارا',
+            nameEn: 'Ulara Workspace',
             slug: 'ulara-showcase',
             role: 'STUDENT',
             isActive: true,
           },
           {
             institutionId: 'inst-ulara-demo-2',
-            name: 'مساحة عمل تجريبية ثانية',
+            name: 'مساحة عمل ثانية',
             nameEn: 'Second Experimental Workspace',
             slug: 'ulara-demo-2',
             role: 'ADMIN',

@@ -64,8 +64,8 @@ vi.mock('../../src/hooks/useInstitutions', () => ({
     data: [
       {
         id: 'inst-primary',
-        name: 'مساحة عمل أُلارا التجريبية',
-        nameEn: 'Ulara Experimental Workspace',
+        name: 'مساحة عمل أُلارا',
+        nameEn: 'Ulara Workspace',
         slug: 'ulara-showcase',
       },
     ],

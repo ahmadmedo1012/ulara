@@ -82,7 +82,7 @@ export default function NotFoundPage() {
                 العودة إلى الرئيسية
                 <Glyph name="arrowLeft" size={16} />
               </Link>
-              <Link to="/colleges" className="w369-btn w369-btn-ghost">تصفح الكليات التجريبية</Link>
+              <Link to="/colleges" className="w369-btn w369-btn-ghost">تصفح الكليات</Link>
               <Link to="/auth" className="w369-btn w369-btn-ghost">تسجيل الدخول</Link>
             </>
           )}

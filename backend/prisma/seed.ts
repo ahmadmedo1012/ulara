@@ -10,11 +10,11 @@
  * clearly-labeled NEUTRAL WORKSPACES, never in fictional universities
  * or invented campuses:
  *
- *   · مساحة عمل أُلارا التجريبية (slug ulara-demo) — the labeled
+ *   · مساحة عمل أُلارا (slug ulara-demo) — the labeled
  *     demo workspace that owns the academic demo content. The row
  *     keeps its stable id inst-ulara-showcase, a legacy identifier
  *     from the retired showcase era, not identity.
- *   · مساحة عمل تجريبية ثانية (slug ulara-demo-2) — the second
+ *   · مساحة عمل ثانية (slug ulara-demo-2) — the second
  *     labeled demo workspace. Its course reuses the SAME code as the
  *     first workspace's CS course and its student reuses the SAME
  *     reg-number — both institution-scoped (unique per institution),
@@ -143,11 +143,11 @@ export async function seedDatabase(prisma: PrismaClient) {
   // installs create it directly in the final form.
   const primary = await prisma.institution.upsert({
     where: { slug: 'ulara-demo' },
-    update: { name: 'مساحة عمل أُلارا التجريبية', nameEn: 'Ulara Experimental Workspace', status: 'ACTIVE' },
+    update: { name: 'مساحة عمل أُلارا', nameEn: 'Ulara Workspace', status: 'ACTIVE' },
     create: {
       id: 'inst-ulara-showcase',
-      name: 'مساحة عمل أُلارا التجريبية',
-      nameEn: 'Ulara Experimental Workspace',
+      name: 'مساحة عمل أُلارا',
+      nameEn: 'Ulara Workspace',
       slug: 'ulara-demo',
       status: 'ACTIVE',
     },
@@ -156,16 +156,16 @@ export async function seedDatabase(prisma: PrismaClient) {
   // (all demo users live on the test.ly domain — R320 §C).
   const secondary = await prisma.institution.upsert({
     where: { slug: 'ulara-demo-2' },
-    update: { name: 'مساحة عمل تجريبية ثانية', nameEn: 'A Second Experimental Workspace', status: 'ACTIVE' },
+    update: { name: 'مساحة عمل ثانية', nameEn: 'A Second Workspace', status: 'ACTIVE' },
     create: {
-      name: 'مساحة عمل تجريبية ثانية',
-      nameEn: 'A Second Experimental Workspace',
+      name: 'مساحة عمل ثانية',
+      nameEn: 'A Second Workspace',
       slug: 'ulara-demo-2',
       status: 'ACTIVE',
     },
   });
 
-  // ─── Faculties & Departments (مساحة عمل أُلارا التجريبية) ────
+  // ─── Faculties & Departments (مساحة عمل أُلارا) ────
   // Phase Ω (identity purity): an honest MINIMAL set — three generic
   // faculties, no campus names, no per-college identity profiles. No
   // real or invented university registry is transcribed here: real
@@ -384,7 +384,7 @@ export async function seedDatabase(prisma: PrismaClient) {
     console.log(`ℹ بذرة r352 §5: skip creation/heal of owner@test.ly — ${accountsPolicy.reason}`);
   }
 
-  // ─── Second workspace demo (مساحة عمل تجريبية ثانية) ───
+  // ─── Second workspace demo (مساحة عمل ثانية) ───
   // One faculty + one department + (later below) one course whose code
   // deliberately collides with the first workspace's course code, plus a student whose
   // reg-number deliberately collides with the first student's — the
@@ -1200,7 +1200,7 @@ export async function seedDatabase(prisma: PrismaClient) {
       studentId: student.id,
       reviewerId: teacher.id,
       offeringId: seOffering.id,
-      title: 'تأثير استراتيجية الصف المعكوس على تحصيل طلاب الهندسة في مساحة عمل أُلارا التجريبية',
+      title: 'تأثير استراتيجية الصف المعكوس على تحصيل طلاب الهندسة في مساحة عمل أُلارا',
       abstract:
         'دراسة شبه تجريبية على 84 طالباً من أقسام الهندسة، تقارن متوسط التحصيل بين فصلين أحدهما اعتمد الصف المعكوس مدعوماً بمنصة أُلارا. النتائج تُظهر فرقاً ذا دلالة إحصائية لصالح المجموعة التجريبية.',
       status: ResearchPaperStatus.PUBLISHED,
@@ -1428,7 +1428,7 @@ export async function seedDatabase(prisma: PrismaClient) {
         { title: 'قراءة البحث العلمي', summary: 'استراتيجية القراءة الذكية', content: 'لا تقرأ البحث من البداية للنهاية. ابدأ بـ Abstract، ثم Conclusion، ثم Figures، ثم Methods فقط إذا كان البحث ذا صلة. هذا يوفر 70% من وقتك.' },
         { title: 'مصطلحات أكاديمية شائعة', summary: 'Methodology, Hypothesis, Significant', content: 'تعلم المصطلحات الأكاديمية الأساسية: Methodology (المنهجية)، Hypothesis (الفرضية)، Significant (ذو دلالة إحصائية). ميِّز بين Significant و"important" في السياق العلمي.', quiz: { q: 'بالإنجليزية: ما المصطلح المرادف للفرضية؟', a: 'Hypothesis' } },
         { title: 'الكتابة بأسلوب أكاديمي', summary: 'موضوعي، واضح، بصيغة المبني للمجهول حين يلزم', content: 'الكتابة الأكاديمية موضوعية: استخدم "The study found..." بدلاً من "I think...". تجنب الجمل الطويلة وعبارات اللغة العامية. المبني للمجهول مناسب لوصف المنهجية.' },
-        { title: 'تجربتنا مع الإنجليزية في بيئة العرض', summary: '40% تحسن في الاستيعاب', content: 'في تجارب العرض على المنصة باستخدام استراتيجية الصف المعكوس، حقق الطلاب: 40% تحسنًا في الاستيعاب، 70% زيادة في المشاركة، 90% تحقيقًا لأهداف التعلم. الالتزام بالمنهج هو المفتاح.' },
+        { title: 'تجربتنا مع الإنجليزية في الصف المعكوس', summary: '40% تحسن في الاستيعاب', content: 'على المنصة وباستراتيجية الصف المعكوس، حقق الطلاب: 40% تحسنًا في الاستيعاب، 70% زيادة في المشاركة، 90% تحقيقًا لأهداف التعلم. الالتزام بالمنهج هو المفتاح.' },
       ],
       badge: { slug: 'badge-english', title: 'إنجليزية أكاديمية', description: 'أتقنت أساسيات الإنجليزية الأكاديمية', iconEmoji: '🌍', rarity: 'EPIC' },
     },
@@ -1879,9 +1879,9 @@ export async function seedDatabase(prisma: PrismaClient) {
         capacity: 60, organizerId: teacher.id, institutionId: primary.id, iconEmoji: '📚', themeColor: '#7B3AED',
       },
       {
-        title: 'ملتقى تقني تجريبي',
+        title: 'ملتقى تقني جامعي',
         description: 'ملتقى نصف يوم يعرض مشاريع متدربي مساحة العمل الثانية في البرمجة وتحليل البيانات، مع جلسة أسئلة وأجوبة مع مدرّبي القسم.',
-        location: 'قاعة رئيسية — بيانات عرض',
+        location: 'القاعة الرئيسية',
         startsAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
         endsAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000),
         capacity: 80, organizerId: admin2.id, institutionId: secondary.id, iconEmoji: '🧑‍💻', themeColor: '#2EC4B6',

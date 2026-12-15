@@ -141,7 +141,7 @@ export function InstitutionAccessPage() {
             {
               index: '02',
               caption: 'ROLE DEFAULTS',
-              label: 'افتراضيات الدور',
+              label: 'أساسيات الدور',
               value: caps ? defaults.size : 0,
               empty: caps == null,
             },
@@ -181,7 +181,7 @@ export function InstitutionAccessPage() {
           index="02"
           caption="EFFECTIVE CAPABILITIES"
           title="القدرات الفعّالة"
-          description="الدمج الذي يعيده الخادم: افتراضيات الدور ∪ منح النطاق ∪ المنح الصريحة − أي نقض. أي نقض ينقض المنح."
+          description="الدمج الذي يعيده الخادم: أساسيات الدور ∪ منح النطاق ∪ المنح الصريحة − أي نقض. أي نقض ينقض المنح."
         >
           <div className="inst-filters">
             {(Object.keys(CAPABILITY_LABELS) as InstCapability[]).map((cap) => (
@@ -190,7 +190,7 @@ export function InstitutionAccessPage() {
                 className="inst-chip"
                 data-tone={effective.has(cap) ? 'ok' : 'muted'}
                 title={effective.has(cap)
-                  ? (defaults.has(cap) ? 'من افتراضيات دورك' : 'من منح صريحة أو نطاق')
+                  ? (defaults.has(cap) ? 'من أساسيات دورك' : 'من منح صريحة أو نطاق')
                   : 'ليست ضمن قدراتك الفعّالة'}
               >
                 {CAPABILITY_LABELS[cap] ?? cap}

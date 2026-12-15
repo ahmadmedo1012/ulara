@@ -120,7 +120,7 @@ vi.mock('../../src/hooks/useAuth', () => ({
 
 vi.mock('../../src/hooks/useInstitutions', () => ({
   useInstitutions: () => ({
-    data: [{ id: 'inst-primary', name: 'مساحة عمل أُلارا التجريبية', nameEn: 'Ulara Experimental Workspace', slug: 'primary' }],
+    data: [{ id: 'inst-primary', name: 'مساحة عمل أُلارا', nameEn: 'Ulara Workspace', slug: 'primary' }],
     isPending: false,
     isError: false,
   }),

@@ -18,14 +18,14 @@ const mocks = vi.hoisted(() => ({
     data: [
       {
         id: 'inst-ulara-showcase',
-        name: 'مساحة عمل أُلارا التجريبية',
-        nameEn: 'Ulara Experimental Workspace',
+        name: 'مساحة عمل أُلارا',
+        nameEn: 'Ulara Workspace',
         slug: 'ulara-showcase',
       },
       {
         id: 'inst-ulara-demo-2',
-        name: 'مساحة عمل تجريبية ثانية',
-        nameEn: 'A Second Experimental Workspace',
+        name: 'مساحة عمل ثانية',
+        nameEn: 'A Second Workspace',
         slug: 'ulara-demo-2',
       },
     ] as Array<{ id: string; name: string; nameEn?: string | null; slug: string }>,
@@ -102,14 +102,14 @@ afterEach(() => {
   mocks.institutions.data = [
     {
       id: 'inst-ulara-showcase',
-      name: 'مساحة عمل أُلارا التجريبية',
-      nameEn: 'Ulara Experimental Workspace',
+      name: 'مساحة عمل أُلارا',
+      nameEn: 'Ulara Workspace',
       slug: 'ulara-showcase',
     },
     {
       id: 'inst-ulara-demo-2',
-      name: 'مساحة عمل تجريبية ثانية',
-      nameEn: 'A Second Experimental Workspace',
+      name: 'مساحة عمل ثانية',
+      nameEn: 'A Second Workspace',
       slug: 'ulara-demo-2',
     },
   ];
@@ -121,7 +121,7 @@ describe('RegisterPage — institution step (r178)', () => {
     chooseStudent();
 
     const options = Array.from(institutionSelect().options).map((o) => o.textContent);
-    expect(options).toEqual(['اختر…', 'مساحة عمل أُلارا التجريبية', 'مساحة عمل تجريبية ثانية']);
+    expect(options).toEqual(['اختر…', 'مساحة عمل أُلارا', 'مساحة عمل ثانية']);
 
     // The institution is the FIRST link of the academic chain — its
     // control must precede the faculty select in the DOM (RTL reading
@@ -162,8 +162,8 @@ describe('RegisterPage — institution step (r178)', () => {
     mocks.institutions.data = [
       {
         id: 'inst-ulara-demo-2',
-        name: 'مساحة عمل تجريبية ثانية',
-        nameEn: 'A Second Experimental Workspace',
+        name: 'مساحة عمل ثانية',
+        nameEn: 'A Second Workspace',
         slug: 'ulara-demo-2',
       },
     ];

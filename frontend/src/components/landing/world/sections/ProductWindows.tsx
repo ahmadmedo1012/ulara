@@ -223,7 +223,7 @@ export default function ProductWindows() {
         <div className="w2-object-head-copy">
           <h2 className="w2-section-title" id="w2-windows-title">أُلارا من الداخل</h2>
           <p className="w2-section-lede">
-            خمس شاشات حقيقية من بيئة العرض، داخل نافذة واحدة تتحوّل بين أدوار الجامعة.
+            خمس شاشات من المنصّة، داخل نافذة واحدة تتحوّل بين أدوار الجامعة.
           </p>
         </div>
         <p className="w2-object-meta" aria-hidden="true">
@@ -238,7 +238,7 @@ export default function ProductWindows() {
           <div className="w2-window-chrome" aria-hidden="true">
             <span className="w2-window-dots"><i /><i /><i /></span>
             <span className="w2-window-address">ulara.app</span>
-            <span className="w2-window-sample-tag">بيانات تجريبية</span>
+            <span className="w2-window-sample-tag">عيّنة</span>
           </div>
           <div
             className="w2-window-rail"
@@ -566,7 +566,7 @@ function AdminView({ active }: { active: boolean }) {
         <span className="w2-toast-dot" />
         <span>نُشرت درجة «{PREVIEW_EXAM.title}» للشعبة</span>
       </div>
-      <p className="w2-scr-note">مؤشرات بيئة العرض: أرقام تجريبية لغرض الاستعراض.</p>
+      <p className="w2-scr-note">الأرقام عيّنة توضيحية.</p>
     </div>
   );
 }

@@ -58,7 +58,7 @@ export default function ResearchScreen() {
   return (
     <PushFrame title="بحوثي" kicker="البحوث العلمية">
       <SectionNote>
-        ارفع بحوثك، اعرضها على فحص الانتحال وكشف الذكاء الاصطناعي (محاكاة حتى تفعيل كشف حقيقي)، ثم أرسلها لأستاذك للتقييم والنشر في مكتبة الجامعة.
+        ارفع بحوثك، اعرضها على فحص الانتحال وكشف الذكاء الاصطناعي (نسخة تجريبية)، ثم أرسلها لأستاذك للتقييم والنشر في مكتبة الجامعة.
       </SectionNote>
       <Button
         label="رفع بحث جديد"
@@ -177,7 +177,7 @@ function DetailSheet({
               {scanLine(paper.plagiarismPct, paper.aiContentPct)}
             </T>
             <T variant="xs" color="muted">
-              فحص محاكاة — قيم استرشادية حتى تفعيل كشف حقيقي.
+              فحص تجريبي — قيم عيّنة حتى تفعيل الكشف الفعلي.
             </T>
           </Card>
         ) : paper.status === "SCANNING" ? (
@@ -188,7 +188,7 @@ function DetailSheet({
 
         {paper.status === "CHECKS_FAILED" ? (
           <T variant="sm" color="danger">
-            تجاوز البحث الحدود التجريبية المسموح بها (محاكاة) — ارفع نسخة معدّلة.
+            تجاوز البحث حدود الفحص المسموحة (نسخة تجريبية) — ارفع نسخة معدّلة.
           </T>
         ) : null}
 
@@ -435,7 +435,7 @@ function UploadSheet({ open, onClose, onDone }: { open: boolean; onClose: () => 
         <View style={{ flexDirection: "row", alignItems: "center", gap: sp[6] }}>
           <SimulatedBadge note="فحص النزاهة" />
           <T variant="xs" color="faint">
-            يبدأ فحص النزاهة تلقائياً بعد الرفع (محاكاة).
+            يبدأ فحص النزاهة تلقائياً بعد الرفع (نسخة تجريبية).
           </T>
         </View>
       </View>

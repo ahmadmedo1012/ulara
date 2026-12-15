@@ -181,7 +181,7 @@ export default function StudentResearchPage() {
           /* r168b: the scan is a deterministic simulation until a real
               detection provider is activated — the results area carries
               the note since r154b; the header keeps matching it. */
-          'ارفع بحوثك، اعرضها على فحص الانتحال وكشف الذكاء الاصطناعي (محاكاة حتى تفعيل كشف حقيقي)، ثم أرسلها لأستاذك للتقييم والنشر في مكتبة الجامعة.'
+          'ارفع بحوثك، اعرضها على فحص الانتحال وكشف الذكاء الاصطناعي (نسخة تجريبية)، ثم أرسلها لأستاذك للتقييم والنشر في مكتبة الجامعة.'
         }
         /* R342-08 — the header CTA pair (the D11/D8 measured seat;
            the phone band hides the topbar «اسأل AI» ≤920, D6):
@@ -508,7 +508,7 @@ function PaperRow({
           <div className="rs-row-alert" role="alert">
             <div className="rs-row-alert-title">
               <Icon icon={AlertCircle} size={16} />
-              تجاوز البحث الحدود التجريبية المسموح بها (محاكاة)
+              تجاوز البحث حدود الفحص المسموحة (نسخة تجريبية)
             </div>
           </div>
         )}
@@ -537,7 +537,7 @@ function PaperRow({
 function ProcessExplainer() {
   const STEPS: Array<{ n: number; title: string; desc: string; icon: LucideIcon }> = [
     { n: 1, title: 'ارفع بحثك', desc: 'العنوان، الملخّص، والمقرّر المرتبط.', icon: Upload },
-    { n: 2, title: 'فحص أوتوماتيكي', desc: 'كشف الانتحال + كشف توليد الذكاء الاصطناعي في غضون دقيقة (محاكاة حتى تفعيل كشف حقيقي).', icon: ScanSearch },
+    { n: 2, title: 'فحص أوتوماتيكي', desc: 'كشف الانتحال + كشف توليد الذكاء الاصطناعي في غضون دقيقة (نسخة تجريبية).', icon: ScanSearch },
     { n: 3, title: 'تقييم الأستاذ', desc: 'بعد اجتياز الفحص، يُقيِّم الأستاذ البحث من 20.', icon: FileText },
     { n: 4, title: 'النشر في المكتبة', desc: 'البحوث المتميزة تُضاف إلى مكتبة الجامعة.', icon: BookMarked },
   ];

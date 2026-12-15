@@ -149,7 +149,7 @@ const showTestAccounts = () => import.meta.env.VITE_SHOW_TEST_ACCOUNTS !== '0';
  *  2026-11-12 rule — see showTestAccounts above). */
 /** r403 A2 — the demo panel opens by default only where it has room.
  *  At ≤920 (the phone/portrait sheet) it starts CLOSED behind the
- *  «الحسابات التجريبية» button directly under the submit: the panel is
+ *  «حسابات للتجربة» button directly under the submit: the panel is
  *  388px tall, so an open one was always sliced mid-row by the 844px
  *  fold, with a credentials line cut in half. Closed, the first screen
  *  ends with the form's own end; opened, the panel renders whole. */
@@ -689,20 +689,20 @@ export default function AuthPage() {
                 onClick={() => setDemoHintOpen(true)}
               >
                 <Icon icon={FlaskConical} size={16} />
-                <span>الحسابات التجريبية</span>
+                <span>حسابات للتجربة</span>
               </button>
             )}
 
             {SHOW_TEST_ACCOUNTS && demoHintOpen && (
-              <div className="auth-demo-hint" role="region" aria-label="حسابات تجريبية للتجربة السريعة">
+              <div className="auth-demo-hint" role="region" aria-label="حسابات جاهزة للتجربة السريعة">
                 <div className="auth-demo-hint-head">
                   <Icon icon={FlaskConical} size={16} />
-                  <span>حسابات تجريبية للتجربة السريعة</span>
+                  <span>حسابات جاهزة للتجربة السريعة</span>
                   <button
                     type="button"
                     className="auth-demo-hint-close"
                     onClick={closeDemoHint}
-                    aria-label="إخفاء لوحة الحسابات التجريبية"
+                    aria-label="إخفاء لوحة الحسابات"
                   >
                     <Icon icon={X} size={16} />
                   </button>

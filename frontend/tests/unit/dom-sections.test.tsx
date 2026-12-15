@@ -131,7 +131,7 @@ describe('plan §5 DOM funnel — the five named surfaces', () => {
 
     for (const card of cards) {
       const demo = card.querySelector<HTMLAnchorElement>('.w369-track-demo');
-      expect(demo?.textContent).toBe('مساحة عمل أُلارا التجريبية');
+      expect(demo?.textContent).toBe('مساحة عمل أُلارا');
       const role = card.getAttribute('data-track');
       expect(demo?.getAttribute('href')).toBe(`/auth?role=${role}`);
       expect(card.querySelector('.w369-track-code')?.textContent).toBe(`/auth?role=${role}`);

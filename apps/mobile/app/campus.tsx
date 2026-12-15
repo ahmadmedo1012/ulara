@@ -21,7 +21,7 @@ import { StackHeader } from "@/components/shell/AppTopBar";
  * university affiliation to imply. What lives here instead is the
  * platform's OWN environment, honestly:
  *   · real product captures of the running surfaces (the labeled demo
- *     workspace «مساحة عمل أُلارا التجريبية» — every frame carries the
+ *     workspace «مساحة عمل أُلارا» — every frame carries the
  *     demo-data disclosure);
  *   · the honest statement that every institution's environment is built
  *     from its own data after onboarding.
@@ -154,7 +154,7 @@ export default function Campus() {
       </RowList>
 
       <T variant="sm" color="muted">
-        كل الإطارات لقطات حقيقية لأسطح المنصّة من «مساحة عمل أُلارا التجريبية» — بيانات عرض موسومة بوضوح، لا تنتمي لأي مؤسسة تعليمية.
+        كل الإطارات لقطات حقيقية لأسطح المنصّة من «مساحة عمل أُلارا» — بيانات عرض موسومة بوضوح، لا تنتمي لأي مؤسسة تعليمية.
       </T>
 
       {/* [02] مؤسستك — the multi-tenant honest statement */}

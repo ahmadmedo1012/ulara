@@ -299,7 +299,7 @@ describe('ReviewWorkspace — error language (15-j P0-1)', () => {
  * rides the queue invisibly, no state renders without its action:
  *   · CHECKS_PASSED → «بانتظار تقييمك» + amber «بانتظار التقييم» + the
  *     selectable row that surfaces the grading workspace;
- *   · CHECKS_FAILED → the honest «رفضها الفحص التجريبي (محاكاة)»
+ *   · CHECKS_FAILED → the «رفضها الفحص الآلي»
  *     section (simulation label intact) + a selectable row (annotations
  *     stay reachable even for a failed paper);
  *   · GRADED → the r157 publish section (pinned above).
@@ -317,7 +317,7 @@ describe('ResearchReviewPage — queue state coherence (r164f)', () => {
     // The three sections, one per state… (the section title selector —
     // the same words also label the KPI cell above)
     expect(screen.getByText('بانتظار تقييمك', { selector: '.pf-section-title' })).toBeInTheDocument();
-    expect(screen.getByText('رفضها الفحص التجريبي (محاكاة)')).toBeInTheDocument();
+    expect(screen.getByText('رفضها الفحص الآلي')).toBeInTheDocument();
     expect(screen.getByText('مُقيَّمة. جاهزة للنشر')).toBeInTheDocument();
 
     // …the pending row's warning status chip with the shared label
@@ -348,7 +348,7 @@ describe('ResearchReviewPage — queue state coherence (r164f)', () => {
     await selectPaper(PAPER.title, 'بانتظار التقييم');
 
     // «محاكاة» rides the workspace's scan cells next to the percentages.
-    expect(screen.getByText('محاكاة')).toBeInTheDocument();
+    expect(screen.getByText('تجريبي')).toBeInTheDocument();
   });
 });
 

@@ -268,7 +268,7 @@ describe('R320 §D — the real facts (every sentence from real code)', () => {
     expect(text).toContain('72');
     expect(text).toContain('@test.ly');
     expect(text).toContain('كما هي');
-    expect(text).toContain('مساحة عمل أُلارا التجريبية');
+    expect(text).toContain('مساحة عمل أُلارا');
   });
 
   it('cookies: the ONE cookie with its REAL attributes (httpOnly · strict · path · 7d)', () => {
@@ -392,7 +392,7 @@ describe('R320 §D — the real facts (every sentence from real code)', () => {
     const m = landing.match(/منصّة تعليمية تقنية مستقلّة\.[^<]+/);
     expect(m).toBeTruthy();
     const paragraph = m![0].trim();
-    expect(paragraph).toContain('اصطناعية بالكامل لأغراض العرض');
+    expect(paragraph).toContain('اصطناعية بالكامل');
     renderPage(AboutPage);
     /* r369: the shell footer (w369-footer-note) carries the same identity
      * paragraph, so pin the about statement cell specifically. */

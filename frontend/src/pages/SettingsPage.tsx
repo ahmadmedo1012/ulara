@@ -227,7 +227,7 @@ function NotificationSettingsSection() {
           />
           <PreferenceToggleRow
             label="الملخّص الأسبوعي بالبريد"
-            note="رسالة واحدة كل أسبوع تلخّص ما فاتك. معطّل افتراضيًا"
+            note="رسالة واحدة كل أسبوع تلخّص ما فاتك. معطّل حتى تفعّله"
             caption="EMAIL DIGEST"
             field="emailDigest"
             value={prefs.data?.emailDigest}
@@ -263,7 +263,7 @@ function SoundToggleRow() {
         <div>
           <div className="set-row-title ulara-lc-2 ulara-break">أصوات الواجهة</div>
           <div className="set-row-note ulara-break">
-            متوقفة افتراضيًا — وتلتزم دائمًا بإعداد «تقليل الحركة» ووضع توفير البيانات.
+            متوقفة حتى تفعّلها — وتلتزم دائمًا بإعداد «تقليل الحركة» ووضع توفير البيانات.
           </div>
         </div>
       </div>
@@ -453,7 +453,7 @@ export default function SettingsPage() {
         index="02"
         caption="SOUND"
         title="الصوت"
-        desc="أصوات الواجهة. نقرة وتأكيد وإنجاز. متوقفة افتراضيًا وتُحفظ على هذا الجهاز."
+        desc="أصوات الواجهة. نقرة وتأكيد وإنجاز. متوقفة حتى تفعّلها وتُحفظ على هذا الجهاز."
       >
         <Card>
           <SoundToggleRow />

@@ -6,7 +6,7 @@
  * ENROLLMENTS, MY_EXAMS, TEACHER_*, ADMIN_STATS, PUBLIC_INSTITUTIONS_*),
  * so the landing's "real ULARA screens" show exactly what the
  * DB-less demo environment shows: never invented, never drifted.
- * The UI marks the whole preview «بيانات تجريبية» (sample data).
+ * The UI marks the whole preview «عيّنة» (one quiet label).
  */
 
 interface PreviewClass {

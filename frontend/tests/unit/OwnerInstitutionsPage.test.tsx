@@ -23,8 +23,8 @@ import { OwnerInstitutionsPage } from '../../src/pages/owner/OwnerInstitutionsPa
 
 const PRIMARY = {
   id: 'inst-ulara-showcase',
-  name: 'مساحة عمل أُلارا التجريبية',
-  nameEn: 'Ulara Experimental Workspace',
+  name: 'مساحة عمل أُلارا',
+  nameEn: 'Ulara Workspace',
   slug: 'ulara-showcase',
   status: 'ACTIVE',
   createdAt: '2026-10-01T00:00:00.000Z',
@@ -45,8 +45,8 @@ const PRIMARY = {
 
 const SECONDARY = {
   id: 'inst-ulara-demo-2',
-  name: 'مساحة عمل تجريبية ثانية',
-  nameEn: 'A Second Experimental Workspace',
+  name: 'مساحة عمل ثانية',
+  nameEn: 'A Second Workspace',
   slug: 'ulara-demo-2',
   status: 'SUSPENDED',
   createdAt: '2026-10-02T00:00:00.000Z',
@@ -152,10 +152,10 @@ describe('OwnerInstitutionsPage — listing (r178)', () => {
      * «إدارة المؤسسات التعليمية على المنصّة» retired (pure copy pin). */
 
     // Identity: Arabic name + Latin nameEn + slug per institution.
-    expect(screen.getByText('مساحة عمل أُلارا التجريبية')).toBeInTheDocument();
-    expect(screen.getByText('Ulara Experimental Workspace')).toBeInTheDocument();
+    expect(screen.getByText('مساحة عمل أُلارا')).toBeInTheDocument();
+    expect(screen.getByText('Ulara Workspace')).toBeInTheDocument();
     expect(screen.getByText('ulara-showcase')).toBeInTheDocument();
-    expect(screen.getByText('مساحة عمل تجريبية ثانية')).toBeInTheDocument();
+    expect(screen.getByText('مساحة عمل ثانية')).toBeInTheDocument();
 
     // Status badges — the Arabic status vocabulary, not raw enum values.
     expect(screen.getByText('نشطة')).toBeInTheDocument();
@@ -216,7 +216,7 @@ describe('OwnerInstitutionsPage — provision admin modal (r178)', () => {
     // The modal names the target institution — the OWNER must always
     // know which institution the grant lands in.
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/مساحة عمل أُلارا التجريبية/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/مساحة عمل أُلارا/)).toBeInTheDocument();
     const modeSelect = within(dialog).getByLabelText('نوع المستخدم') as HTMLSelectElement;
     expect(modeSelect.value).toBe('new');
     expect(within(dialog).getByLabelText(/البريد الإلكتروني/)).toBeInTheDocument();
@@ -234,7 +234,7 @@ describe('OwnerInstitutionsPage — status toggle (r178)', () => {
 
     // The confirm dialog names the institution before the danger lands.
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/هل تريد تعليق «مساحة عمل أُلارا التجريبية»/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/هل تريد تعليق «مساحة عمل أُلارا»/)).toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'تعليق المؤسسة' }));
 

@@ -203,7 +203,7 @@ export default function Hero() {
 
         {/* ── the product window: a real dashboard slice, layered ── */}
         <div className="r4-stage-wrap">
-          <div className="r4-window" data-cursor-label="نموذج توضيحي" aria-hidden="true">
+          <div className="r4-window" data-cursor-label="عيّنة" aria-hidden="true">
             <div className="r4-win-bar">
               <span className="r4-win-title">لوحة الطالب</span>
               <span className="r4-win-dots"><i /><i /><i /></span>
@@ -254,7 +254,7 @@ export default function Hero() {
             <span className="w2-hero-stat-label">{s.label}</span>
           </span>
         ))}
-        <span className="w2-hero-sample">بيانات تجريبية من بيئة العرض</span>
+        <span className="w2-hero-sample">عيّنة</span>
       </div>
 
       <a href="#product" className="w2-hero-more" data-w2-reveal data-w2-delay="4">

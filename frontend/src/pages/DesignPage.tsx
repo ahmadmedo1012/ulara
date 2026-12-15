@@ -100,7 +100,7 @@ import '../styles/shell/r397-identity.css';
 import { GLYPH_NAMES, Glyph } from '../components/icons';
 
 const BTN_VARIANTS: Array<{ v: Parameters<typeof Button>[0]['variant']; label: string }> = [
-  { v: 'default', label: 'افتراضي' },
+  { v: 'default', label: 'عادي' },
   { v: 'primary', label: 'أساسي' },
   { v: 'accent', label: 'لون التمييز' },
   { v: 'gold', label: 'ذهبي' },
@@ -292,7 +292,7 @@ export default function DesignPage(): React.JSX.Element {
         </div>
         <p className="r323d-sub">
           عيّنة النظام الحيّة على قواعد ‎§R325 — كل قسم يجسّد المكوّنات
-          الفعلية بحالاتها (افتراضي · تحويم · ضغط · تركيز · معطّل · محدّد)
+          الفعلية بحالاتها (عادي · تحويم · ضغط · تركيز · معطّل · محدّد)
           في الورقي والفحمي. بوابة تباين الحالات تفحص هذه الصفحة آليًا عند
           ‎1440/390 في الثيمين.
         </p>
@@ -362,7 +362,7 @@ export default function DesignPage(): React.JSX.Element {
 
         <Section index="02" title="الحقول" note="Input · FormField. التسمية فوق، 16px، الخطأ إشارة لا وردي">
           <div className="r323d-grid r323d-grid-2">
-            <Cell label="Input. افتراضي · placeholder">
+            <Cell label="Input. عادي · placeholder">
               <Input placeholder="ابحث في المقررات…" aria-label="بحث" />
             </Cell>
             <Cell label="FormField. تلميح 13px">
@@ -1052,7 +1052,7 @@ export default function DesignPage(): React.JSX.Element {
             </Cell>
             <Cell label="Input. ساكن · معطّل · خطأ تحقق">
               <div className="r323d-stack">
-                <Input placeholder="ابحث…" aria-label="بحث تجريبي" />
+                <Input placeholder="ابحث…" aria-label="بحث للعرض" />
                 <Input defaultValue="رقم ثابت" disabled aria-label="معطّل" />
                 <Input defaultValue="1234" aria-invalid="true" aria-label="غير صالح" />
               </div>
