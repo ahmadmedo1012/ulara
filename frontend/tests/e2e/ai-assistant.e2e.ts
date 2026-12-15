@@ -240,9 +240,13 @@ test.describe('المساعد الذكيّ — التدفّق والتحكّم (
     await page.goto('/student/ai');
     await page.getByLabel('اكتب سؤالك للمساعد').fill('سؤال متعثّر');
     await page.getByRole('button', { name: 'إرسال' }).click();
-    // The honest recoverable row + the envelope's own code.
+    // The honest recoverable row — Arabic copy only.
     await expect(page.locator('.chat-error', { hasText: 'تعذَّر الوصول' })).toBeVisible();
-    await expect(page.locator('.r305ai-err-code', { hasText: 'PROVIDER_FAILURE' })).toBeVisible();
+    // r431 slice 12: the envelope code is support data, never visible
+    // copy — it rides as data-support-code on the row (the same seat
+    // as States' ErrorState since slice 1).
+    await expect(page.locator('.chat-error')).toHaveAttribute('data-support-code', 'PROVIDER_FAILURE');
+    await expect(page.locator('.chat-error')).not.toContainText('PROVIDER_FAILURE');
     // Retry in place — the same question, one new wire call.
     await page.getByRole('button', { name: 'أعد الإرسال' }).click();
     await expect(page.locator('.chat-msg.bot .chat-bubble', { hasText: 'نجحت المحاولة' })).toBeVisible();

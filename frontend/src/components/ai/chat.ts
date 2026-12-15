@@ -90,7 +90,8 @@ export function transcriptFromRows(rows: readonly AiMessageRow[], greeting: stri
 
 /**
  * The backend error envelope's own support code, verbatim — the code
- * is UPPER_SNAKE and MEANT for a support chip; absent → null.
+ * is UPPER_SNAKE support data, never visible copy (r431: it rides as
+ * `data-support-code` on the error row); absent → null.
  */
 export function apiErrorCode(error: unknown): string | null {
   const code = (error as { response?: { data?: { error?: { code?: unknown } } } })
