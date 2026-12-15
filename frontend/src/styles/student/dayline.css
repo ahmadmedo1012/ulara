@@ -194,9 +194,13 @@
 }
 /* block registers at the DISPLAYED minute (the scrubber's minute, or
    now): done rests quiet (ink desaturated), current takes the ink edge,
-   upcoming keeps its tint at full rest. State = ink + edge, never hue. */
+   upcoming keeps its tint at full rest. State = ink + edge, never hue.
+   r435: 0.62 composited the 13px meta line to 3.06:1 light / 3.83:1
+   dark — the sweep's axe detector measured it in every cell (12 P1s).
+   0.8 is the quietest fade that still clears 4.5:1 in both themes
+   (4.84 light / 5.35 dark, measured on the sweep's own surfaces). */
 .dline-block[data-state='done'] {
-  opacity: 0.62;
+  opacity: 0.8;
 }
 .dline-block[data-state='current'] {
   border-color: var(--w-ink);

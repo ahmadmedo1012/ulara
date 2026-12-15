@@ -16,8 +16,10 @@
  *     ≥4.5:1 against its effective background in every probed state.
  *  2. B1b — the drawer IS the sheet: opaque paper, 100dvh, hairline
  *     rows (radius 0, ≥44px), mono [01] gutter indexes, aligned
- *     start gutters, plain-paper brand cell, ink scrim (58% light /
- *     92% paper dark), 44px square close, tour label visible, ALL
+ *     start gutters, plain-paper brand cell, ink scrim (58% ink light /
+ *     78% paper dark — the r435 night-veil cure: the veil rides the
+ *     theme's own --w-paper so the dark page dims INTO the dark ground
+ *     instead of washing to a cool gray beside the warm cream panel), 44px square close, tour label visible, ALL
  *     groups reachable (the scroller contains them — «المصفوفة
  *     التعليمية» never clipped).
  *  3. B1b — the bottom dock: opaque paper (alpha 1), 1px structural
@@ -475,15 +477,24 @@ for (const theme of THEMES) {
       // the tour trigger carries its label in the drawer (no orphan icon)
       expect(sheet.tourLabel).toContain('عرض الجولة');
 
-      // the scrim: ink 58% over paper (light) / paper 92% (dark)
+      // the scrim: ink 58% over paper (light) / paper 78% (dark) —
+      // r435: the dark veil rides the theme's own --w-paper token
+      // (color-mix), so the page dims into the dark ground and the
+      // inverted cream panel reads as the one bright sheet. The old
+      // R319 near-white veil (246,248,250 @ 92%) washed the dark page
+      // to a cool gray beside the warm cream drawer — two conflicting
+      // light surfaces (the reported mobile-sidebar theme clash).
       const scrimAlpha = sheet.scrimBg.match(/([\d.]+)\)$/)?.[1];
       expect(scrimAlpha, `scrim ${sheet.scrimBg}`).toBeTruthy();
       if (theme === 'light') {
         expect(sheet.scrimBg).toContain('40, 40, 40');
         expect(parseFloat(scrimAlpha!)).toBeCloseTo(0.58, 2);
       } else {
-        expect(sheet.scrimBg).toContain('246, 248, 250');
-        expect(parseFloat(scrimAlpha!)).toBeCloseTo(0.92, 2);
+        /* color-mix resolves --w-paper (#141126 dark) → the srgb form
+           color(srgb 0.0784314 0.0666667 0.14902 / 0.78) — the dark
+           ground at 78% (chromium prints color-mix in the srgb space). */
+        expect(sheet.scrimBg).toContain('color(srgb 0.0784314 0.0666667 0.14902');
+        expect(parseFloat(scrimAlpha!)).toBeCloseTo(0.78, 2);
       }
 
       // start-gutter rhythm — r401 re-pin to the measured world shell
