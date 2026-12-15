@@ -292,6 +292,20 @@ jobs:
         # Measure the real per-platform chunks; FAIL when a platform
         # exports none (layout changed again) so the gate can never go
         # vacuous silently.
+        # r431 tripwire (zod locales stub, metro.config.js): FAIL if a
+        # non-ar/en locale marker survives in the exported chunks — i.e.
+        # the locales barrel regrew the bundle behind the stub's back.
+        # Marker choice (measured pre-stub at ce6e6a79, both platforms):
+        # ASCII-only strings from the fr/de/es locale dictionaries are
+        # present VERBATIM (count 1 each) in BOTH forms — the .hbc Hermes
+        # string table stores ASCII as plain bytes, and the minified
+        # --no-bytecode JS keeps ASCII literals raw. Non-ASCII markers
+        # are unreliable in both forms (Hermes stores them UTF-16LE in
+        # .hbc; the JS minifier escapes them as \xNN/\uNNNN), so a raw
+        # grep for e.g. the French/Arabic dictionary text would
+        # false-negative pre-stub. Hence ASCII markers grepped directly
+        # on the already-exported .hbc — no second --no-bytecode export.
+        # ar/en markers are deliberately NOT used: the stub keeps ar+en.
         run: |
           for p in android ios; do
             SIZE=$(du -sb dist-export-$p/_expo/static/js/$p/* 2>/dev/null | awk '{s+=$1} END {print s+0}')
@@ -306,6 +320,17 @@ jobs:
               echo "::error::$p JS bundle ${MB} MB exceeds the 8 MB budget"
               exit 1
             fi
+            # r431 zod-locales tripwire: any hit = a non-ar/en locale
+            # shipped — the barrel is back (check metro.config.js resolver
+            # + any new z.locales/toJSONSchema/fromJSONSchema use; ESLint
+            # and the design-law scan ban the code, this bans the bytes).
+            for marker in "adresse e-mail" "E-Mail-Adresse" "fecha y hora ISO"; do
+              if grep -a -q -F -- "$marker" dist-export-$p/_expo/static/js/$p/*; then
+                echo "::error::$p bundle contains zod locale marker '$marker' — the locales barrel regrew (r431 stub bypassed; see metro.config.js + metro/zod-locales-stub.js)"
+                exit 1
+              fi
+            done
+            echo "$p zod-locales tripwire: clean (no fr/de/es locale markers)"
           done
 
 
