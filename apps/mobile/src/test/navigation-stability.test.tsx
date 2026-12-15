@@ -29,7 +29,7 @@ import React from "react";
 import { StyleSheet } from "react-native";
 import { render, fireEvent } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { RoleTabBar, indicatorOffset } from "@/components/shell/TabBar";
+import { RoleTabBar, indicatorGeometry } from "@/components/shell/TabBar";
 import { ROLE_TABS } from "@/components/shell/roleTabs";
 import { isImmersiveRoute, isComposerRoute } from "@/components/shell/immersive";
 
@@ -249,8 +249,18 @@ describe("RoleTabBar — one persistent bar per role", () => {
 /* ── 3b. R334 3-a — the selection indicator (sliding orange dot) ────── */
 
 describe("selection indicator — ONE transform-only dot per bar", () => {
-  test("exactly one dot renders, hidden from a11y and untouchable", async () => {
+  test("exactly one dot renders once rects are measured — none before (no guessed dot)", async () => {
     const bar = await mountBar("STUDENT", 0);
+    // r424-r3 B7: the dot is measured-anchor seated (Segmented grammar) —
+    // before Yoga reports slot rects there is NO dot, never a guessed one.
+    expect(bar.queryAllByTestId("tab-indicator-dot", { hidden: true })).toHaveLength(0);
+    // Simulate Yoga: five 60dp slots across a 300dp row (LTR rects).
+    // (fireEvent is async in this RNTL build — await each layout fire.)
+    for (const [i, tab] of ROLE_TABS.STUDENT.entries()) {
+      await fireEvent(bar.getByRole("tab", { name: tab.label }), "layout", {
+        nativeEvent: { layout: { x: i * 60, y: 0, width: 60, height: 54 } },
+      });
+    }
     // The dot is decorative (accessibilityElementsHidden) — queries must opt
     // into hidden elements or RNTL filters it out by design.
     expect(bar.queryAllByTestId("tab-indicator-dot", { hidden: true })).toHaveLength(1);
@@ -258,22 +268,33 @@ describe("selection indicator — ONE transform-only dot per bar", () => {
     // decorative: the tab's own label/state carry the semantics
     expect(dot.props.accessibilityElementsHidden).toBe(true);
     expect(dot.props.pointerEvents).toBe("none");
+    // anchored under slot 0's centre: 60/2 − 3 = 27 from the start edge
+    expect(JSON.stringify(dot.props.style)).toContain('"start":27');
     await bar.unmount();
   });
 
-  test("slot math centers the dot in each slot; RTL flips the sign (not the slot)", () => {
-    // 5 slots over a 300dp row → 60dp per slot; the 6dp dot centers at
-    // slot*60 + 30 - 3 from the START edge.
-    expect(indicatorOffset(300, 0, 5, false)).toBe(27);
-    expect(indicatorOffset(300, 4, 5, false)).toBe(267);
-    // RTL anchors `start` at the RIGHT edge → mirrored translate reaches
-    // the same VISUAL slot (slot 0 is still the first/leading tab).
-    expect(indicatorOffset(300, 0, 5, true)).toBe(-27);
-    expect(indicatorOffset(300, 4, 5, true)).toBe(-267);
-    // guards: un-measured bar / no active slot → stay put (no first-frame jump)
-    expect(indicatorOffset(0, 2, 5, false)).toBe(0);
-    expect(indicatorOffset(300, -1, 5, false)).toBe(0);
-    expect(indicatorOffset(300, 2, 0, false)).toBe(0);
+  test("slot math centres the dot from MEASURED rects — RTL and LTR, no flag (r424-r3 B7)", () => {
+    // 5 slots × 60dp. RTL row (slot 0 = physical right, x=240): the
+    // start-anchored dot sits under slot 0 at offset 0 and springs
+    // NEGATIVE (physical left) to later slots; startInset 27 (=60/2−3)
+    // centres the 6dp dot under slot 0 in either direction.
+    const rtlRects = [
+      { x: 240, width: 60 },
+      { x: 180, width: 60 },
+      { x: 120, width: 60 },
+      { x: 60, width: 60 },
+      { x: 0, width: 60 },
+    ];
+    expect(indicatorGeometry(rtlRects, 0)).toEqual({ offset: 0, startInset: 27 });
+    expect(indicatorGeometry(rtlRects, 4)).toEqual({ offset: -240, startInset: 27 });
+    // LTR row: mirrored rects, positive offsets — same helper, no flag.
+    const ltrRects = [...rtlRects].reverse();
+    expect(indicatorGeometry(ltrRects, 0)).toEqual({ offset: 0, startInset: 27 });
+    expect(indicatorGeometry(ltrRects, 4)).toEqual({ offset: 240, startInset: 27 });
+    // guards: un-measured / out-of-range slot → null (no dot, no jump)
+    expect(indicatorGeometry([], 0)).toBeNull();
+    expect(indicatorGeometry(rtlRects, -1)).toBeNull();
+    expect(indicatorGeometry(rtlRects, 9)).toBeNull();
   });
 
   test("the indicator never mutates a LAYOUT property (source contract)", () => {
@@ -284,6 +305,10 @@ describe("selection indicator — ONE transform-only dot per bar", () => {
     expect(src).not.toContain("borderBottomWidth: active ?");
     // the dot's animated style is transform-only (UI thread, no layout pass)
     expect(src).toContain("transform: [{ translateX: dotX.value }]");
+    // r424-r3 B7: the dot geometry is measured-anchor only — the JS
+    // direction flag must never seat it again (it disagrees with Yoga
+    // on the capture emulator and sent the dot off-bar on every slot)
+    expect(src).not.toContain("I18nManager");
   });
 });
 

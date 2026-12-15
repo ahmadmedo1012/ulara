@@ -40,6 +40,12 @@ export function RoleGate({ allow, children }: { allow: AppRole[]; children: Reac
   const activeInstitutionId = useSession((s) => s.activeInstitutionId);
   const selectInstitution = useSession((s) => s.selectInstitution);
   const restoringRef = useRef<string | null>(null);
+  const bouncedRef = useRef<string | null>(null);
+  /* r431 G3: stabilise the `allow` array identity so a fresh literal per
+   * render (every _layout passes `allow={["STUDENT"]}`) cannot retrigger
+   * the effect — the bounce/toast must fire exactly once. */
+  const allowKey = allow.join(",");
+  const bounceKey = `${sessionEpoch}:${user?.id ?? ""}:${user?.role ?? ""}`;
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -48,6 +54,8 @@ export function RoleGate({ allow, children }: { allow: AppRole[]; children: Reac
       return;
     }
     if (!allow.includes(user.role)) {
+      if (bouncedRef.current === bounceKey) return;
+      bouncedRef.current = bounceKey;
       toast.error("هذه الصفحة غير متاحة لدور حسابك — أُعيدك إلى لوحتك.");
       router.replace((ROLE_HOME[user.role] ?? "/student/dashboard") as never);
       return;
@@ -81,7 +89,7 @@ export function RoleGate({ allow, children }: { allow: AppRole[]; children: Reac
         router.replace("/select-institution");
       }
     }
-  }, [isHydrated, user, allow, sessionEpoch, activeInstitutionId, selectInstitution]);
+  }, [isHydrated, user, allowKey, sessionEpoch, activeInstitutionId, selectInstitution, bounceKey]);
 
   if (!isHydrated) {
     return <LoadingScreen label="جارٍ تهيئة الجلسة…" />;

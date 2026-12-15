@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
-  I18nManager,
   Platform,
   Pressable,
   StyleSheet,
@@ -17,9 +16,15 @@ import { haptics } from "@/haptics";
 import { usePalette, useTheme } from "@/design/theme";
 import { T } from "@/components/ui/text";
 import { CONTENT_MAX_WIDTH } from "@/design/layout";
+import { sp } from "@/design/tokens";
 import { useUnreadCount } from "@/hooks/useNotifications";
 import { latn } from "@/lib/format";
 import { ROLE_TABS } from "./roleTabs";
+import {
+  slotDeltaFromRects,
+  withMeasuredRect,
+  type MeasuredRect,
+} from "@/components/ui/measured-anchor";
 import type { AppRole } from "@/api/types";
 import type { RoleTab } from "./roleTabs";
 
@@ -54,22 +59,34 @@ const DOT_SIZE = 6;
 const BAR_HEIGHT_FALLBACK = 84;
 
 /**
- * The dot's physical X translate for a slot (pure — unit-tested).
+ * The dot geometry for a slot, from Yoga-measured rects (pure —
+ * unit-tested).
  *
- * The dot is anchored at the row's START edge; under RTL `start` means the
- * RIGHT edge, so the physical translate flips sign to reach the same visual
- * slot. Guards keep the un-measured first frame at 0 (no jump on layout).
+ * r424-r3 B7 — measured, NOT direction-flagged. The retired
+ * `indicatorOffset(barWidth, slot, count, isRTL)` keyed the
+ * translate sign on the JS RTL flag, but on the capture
+ * emulator (Pixel_7_API_36) the JS flag disagrees with Yoga's
+ * layout direction — the same mismatch that broke Segmented
+ * (B4) and SwipeRow (B5). Audit on device, all five student tabs
+ * tapped in turn: the row lays out RTL (الرئيسية rightmost) while
+ * the flag reads false, so every slot translated the
+ * start-anchored dot rightward off the bar — zero dot pixels on
+ * any slot. The dot now reuses the shared measured-anchor
+ * grammar (see @/components/ui/measured-anchor): anchored at
+ * logical `start` measured from slot 0's centre, so translateX 0
+ * centres it under the FIRST tab in either direction, and the
+ * spring target is the physical delta to the selected slot's
+ * rect. `startInset` is that anchor; `offset` the spring target.
+ * Returns null until both rects are measured (no guessed dot).
  */
-export function indicatorOffset(
-  barWidth: number,
+export function indicatorGeometry(
+  rects: ReadonlyArray<{ x: number; width: number } | undefined>,
   slot: number,
-  slotCount: number,
-  isRTL: boolean,
-): number {
-  if (barWidth <= 0 || slot < 0 || slotCount <= 0) return 0;
-  const slotWidth = barWidth / slotCount;
-  const fromStart = (slot + 0.5) * slotWidth - DOT_SIZE / 2;
-  return isRTL ? -fromStart : fromStart;
+  dotSize: number = DOT_SIZE,
+): { offset: number; startInset: number } | null {
+  const delta = slotDeltaFromRects(rects, slot);
+  if (!delta) return null;
+  return { offset: delta.offset, startInset: delta.firstWidth / 2 - dotSize / 2 };
 }
 
 /* ── r420 P6 — the glass backdrop: iOS 26 Liquid Glass where the OS
@@ -226,8 +243,10 @@ function TabBarBackdrop({
  *    spring; the bar leaves layout flow only while hidden (the same
  *    position-flip the stock UIKit bar uses), and NEVER unmounts.
  *
- * The row mirrors automatically under I18nManager.forceRTL; the dot's
- * physical translate is direction-aware (start-anchored, mirrored sign).
+ * The row mirrors automatically under forced RTL; the dot
+ * follows the shared measured-anchor grammar (Yoga rects + logical
+ * `start` anchor under the first tab — see indicatorGeometry), so
+ * it seats correctly in RTL/LTR regardless of the JS direction flag.
  */
 export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false }: RoleTabBarProps) {
   const p = usePalette();
@@ -273,15 +292,23 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
 
   /* ── the sliding selection dot (UI thread, transform only) ────────── */
 
-  const [barWidth, setBarWidth] = useState(0);
+  const [rects, setRects] = useState<ReadonlyArray<MeasuredRect | undefined>>([]);
+  const dotGeom = activeSlot >= 0 ? indicatorGeometry(rects, activeSlot) : null;
   const dotX = useSharedValue(0);
-  const isRTL = I18nManager.isRTL;
+  const dotPlaced = useRef(false);
 
   useEffect(() => {
-    if (barWidth <= 0 || activeSlot < 0) return;
-    const target = indicatorOffset(barWidth, activeSlot, entries.length, isRTL);
+    if (!dotGeom) return;
+    const target = dotGeom.offset;
+    /* First measured frame: place instantly — springing from x=0 would
+     * sweep the dot across the bar on every mount (Segmented grammar). */
+    if (!dotPlaced.current) {
+      dotPlaced.current = true;
+      dotX.value = target;
+      return;
+    }
     dotX.value = reduced ? target : withSpring(target, springs.snappy);
-  }, [barWidth, activeSlot, entries.length, isRTL, reduced, dotX]);
+  }, [dotGeom, reduced, dotX]);
 
   const dotStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: dotX.value }],
@@ -327,7 +354,7 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
       {/* r383 tablet: cap the tab row at the same 640 content column the
           screens use, centered — a full-bleed row on a 768+ tablet spreads
           the slots thumb-hostile wide. Inert on phones (100% < cap). The
-          dot measures THIS row's width, so slot math stays exact. */}
+          dot measures THIS row's slot rects, so its math stays exact. */}
       <View
         style={{
           flexDirection: "row",
@@ -340,15 +367,24 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
           maxWidth: CONTENT_MAX_WIDTH,
           alignSelf: "center",
           width: "100%",
+          /* r424-r3 B7 — the dot's own band: 8dp below the tabs so the
+             centred dot (bottom:3) sits CLEAR of the Arabic label
+             descenders instead of hanging off the glyphs (pre-B7 the
+             dot was off-bar entirely, so the collision never showed).
+             Pressable minHeight 54dp is untouched — this grows the
+             bar, never shrinks a touch target. */
+          paddingBottom: sp[8],
         }}
-        onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
       >
-        {entries.map(({ route, tab, index }) => (
+        {entries.map(({ route, tab, index }, slotIdx) => (
           <TabButton
             key={route.key}
             tab={tab}
             active={index === state.index}
             badge={tab.inbox ? unread : 0}
+            onLayoutRect={(rect) =>
+              setRects((prev) => withMeasuredRect(prev, slotIdx, rect))
+            }
             onPress={() => {
               if (index === state.index) return; // already here — no-op, no haptic
               haptics.selection(); // gated + throttled (src/haptics)
@@ -356,26 +392,32 @@ export function RoleTabBar({ state, navigateToTab, insets, role, hidden = false 
             }}
           />
         ))}
-        {/* The single amber signal dot — start-anchored, springs between slots.
-            Exactly ONE instance (test-pinned); a11y-hidden + untouchable. */}
-        <Animated.View
-          testID="tab-indicator-dot"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-          style={[
-            {
-              position: "absolute",
-              bottom: 3,
-              start: 0,
-              width: DOT_SIZE,
-              height: DOT_SIZE,
-              borderRadius: DOT_SIZE / 2,
-              backgroundColor: p.accentStrong,
-            },
-            dotStyle,
-          ]}
-        />
+        {/* The single amber signal dot — logical-start anchored under
+            the FIRST tab's centre (startInset from its measured
+            width), springs between slots (r424-r3 B7 measured-anchor
+            grammar). Renders only once rects are measured — exactly
+            ONE instance when measured (test-pinned); a11y-hidden +
+            untouchable. */}
+        {dotGeom ? (
+          <Animated.View
+            testID="tab-indicator-dot"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            pointerEvents="none"
+            style={[
+              {
+                position: "absolute",
+                bottom: 3,
+                start: dotGeom.startInset,
+                width: DOT_SIZE,
+                height: DOT_SIZE,
+                borderRadius: DOT_SIZE / 2,
+                backgroundColor: p.accentStrong,
+              },
+              dotStyle,
+            ]}
+          />
+        ) : null}
       </View>
     </Animated.View>
   );
@@ -387,11 +429,14 @@ function TabButton({
   active,
   badge,
   onPress,
+  onLayoutRect,
 }: {
   tab: RoleTab;
   active: boolean;
   badge: number;
   onPress: () => void;
+  /** Reports this tab's Yoga-measured rect (the dot's slot geometry). */
+  onLayoutRect?: (rect: MeasuredRect) => void;
 }) {
   const p = usePalette();
   const reduced = useReduceMotion();
@@ -423,6 +468,9 @@ function TabButton({
       accessibilityLabel={tab.label}
       aria-selected={active}
       onPress={onPress}
+      onLayout={(e) => {
+        onLayoutRect?.({ x: e.nativeEvent.layout.x, width: e.nativeEvent.layout.width });
+      }}
       style={({ pressed }) => [{
         flex: 1,
         alignItems: "center",
