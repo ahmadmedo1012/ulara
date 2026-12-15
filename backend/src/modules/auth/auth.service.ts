@@ -877,11 +877,15 @@ const issueTokens = (
   institutionId: string | null,
   memberships: readonly ActiveMembership[] = [],
 ) => {
-  const accessToken = signAccessToken(user.id, user.role, institutionId);
-  const refreshToken = signRefreshToken(user.id, user.tokenVersion);
   const current = institutionId
     ? (memberships.find((m) => m.institutionId === institutionId) ?? null)
     : null;
+  // Security (V2): an access token scoped to a specific institution must
+  // carry the caller's role INSIDE that membership (never elevate into
+  // Inst B using User.role earned in Inst A). Platform OWNER stays OWNER.
+  const effectiveRole = user.role === Role.OWNER ? Role.OWNER : (current?.role ?? user.role);
+  const accessToken = signAccessToken(user.id, effectiveRole, institutionId);
+  const refreshToken = signRefreshToken(user.id, user.tokenVersion);
   return {
     user: {
       ...sanitizeUser(user),

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { Role } from '@prisma/client';
+import { Role } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { normalizeArabicSearch, matchesNormalizedQuery } from '../../modules/search/normalize.js';
@@ -146,22 +146,14 @@ router.get('/search/global', async (req, res, next) => {
 
     const ic = (s: string) => ({ contains: s, mode: 'insensitive' as const });
 
-    // Scope: which offerings is this user related to? The shared
-    // offering-visibility filter (courses.routes.ts) — the same role
-    // matrix as assertOfferingAccess; only status 'active' enrollments
-    // count (lib/permissions.ts).
-    const offeringFilter = offeringVisibilityFilter(role, userId);
-
-    /* r342 t14 (security sweep — cross-institution PII): paper hits
-     * are institution-scoped to the caller's VERIFIED context. The
-     * pre-fix scan listed every tenant's published papers (student
-     * names ride the subtitle) while the bytes gate 404s foreign
-     * files — the archive's own law (learning.routes r342 t14).
-     * Fail-closed: no verified context → NO paper rows at all (the
-     * courses/lectures/tracks sections are context-free and stay). */
-    // r359 A4: the VERIFIED institution context — shared fence for the
-    // papers (r342 t14) and the new institutional groups.
+    // r359 A4: resolve verified institution context first so oversight roles
+    // (ADMIN/QUALITY) are fenced to their institution across offerings/lectures too.
     const instScope = await resolveCallerInstitutionScope(userId, req.user!.institutionId);
+    const offeringFilter = offeringVisibilityFilter(
+      role,
+      userId,
+      role === Role.OWNER ? undefined : instScope,
+    );
     // r359 A4: the caller's effective capabilities in that context gate
     // the new groups (one resolution, reused three times). Fail-soft: a
     // permissions-layer error degrades to "no institutional rows" — the

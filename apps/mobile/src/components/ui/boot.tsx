@@ -266,12 +266,48 @@ export interface EntryUserLike {
  * /select-institution if active memberships exist, which is the same
  * destination without a dead-end when they don't.
  */
+/**
+ * safeContinueParam — the ONE reader of the `?continue=` deep-link
+ * intent (r430 B2). The raw param arrives percent-encoded, hand-written,
+ * or hostile:
+ *   · a malformed escape (`%E0%A4%A`) makes `decodeURIComponent` THROW —
+ *     unguarded, that throw landed inside the login/register submit
+ *     (register: AFTER the account was created, surfacing as a fake
+ *     registration failure) or inside the boot effect (crash fallback
+ *     instead of the role home);
+ *   · an absolute or protocol-relative URL (`https://…`, `//host/…`)
+ *     must never be handed to `router.replace` as an open redirect.
+ * Only a decoded INTERNAL absolute path survives (single leading `/`,
+ * no backslash, no whitespace/control characters); everything else
+ * reads as «no intent» and the caller falls back to its role home.
+ */
+export function safeContinueParam(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  const cont = decoded.trim();
+  if (!cont) return null;
+  if (
+    !cont.startsWith("/") ||
+    cont.startsWith("//") ||
+    cont.includes("\\") ||
+    /[\s\u0000-\u001f\u007f]/.test(cont)
+  ) {
+    return null;
+  }
+  return cont;
+}
+
 export function resolveEntryDestination(
   user: EntryUserLike,
   continueParam: string | null | undefined,
   roleHome: Record<string, string>,
 ): string {
-  const cont = continueParam ? decodeURIComponent(continueParam) : null;
+  const cont = safeContinueParam(continueParam);
   if (cont && (user.currentInstitution || user.role === "OWNER")) return cont;
   // r359 A4: EXPLICIT null only (undefined = older cached session = done).
   if (user.onboardingCompletedAt === null) return "/onboarding";

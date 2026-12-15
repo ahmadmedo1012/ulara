@@ -62,7 +62,9 @@ export default function ForgotPassword() {
             <T
               variant="sm"
               color="secondary"
-              onPress={() => router.back()}
+              // r430 B1: cold deep-link lands here with no back stack —
+              // رجوع must still reach تسجيل الدخول.
+              onPress={() => (router.canGoBack() ? router.back() : router.replace("/auth/login"))}
               accessibilityRole="link"
               style={{ paddingVertical: sp[8], minHeight: touchFloor }}
             >

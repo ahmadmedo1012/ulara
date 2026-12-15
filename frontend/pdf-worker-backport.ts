@@ -23,7 +23,7 @@ export function pdfWorkerBackport(): Plugin {
       }
       const fixed = source.replace('function onFailure(e){ensureNotTerminated();',
         'function onFailure(e){if(a)return;');
-      const cache = path.resolve(__dirname, 'node_modules/.vite-pdf');
+      const cache = path.resolve(import.meta.dirname, 'node_modules/.vite-pdf');
       mkdirSync(cache, { recursive: true });
       const file = path.join(cache, 'pdf.worker.min.mjs');
       writeFileSync(file, fixed);

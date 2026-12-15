@@ -11,7 +11,7 @@
  * register form IS the channel today, stated plainly.
  */
 import { Link } from 'react-router-dom';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Children, isValidElement, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Glyph } from '../components/icons';
 import { normalizeArabicSearch } from '../lib/search';
 import { LIVE_CAPABILITIES, LIVE_COUNT } from '../data/landing-ledger';
@@ -349,15 +349,33 @@ export function HelpPage() {
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState('الكل');
   const cats = useMemo(() => ['الكل', ...new Set(faqList.map((f) => f.cat))], [faqList]);
+  /* r430 A2 — the search folds the ANSWER bodies too. Every answer
+     is a ReactNode tree (links, <bdi> runs), so the old
+     `typeof f.a === 'string' ? f.a : ''` read gave up on all nine:
+     answer-only words (الطباعة, الجافاسكربت…) returned zero results
+     while the field promised a search over the answers. The fold
+     walks the same tree the reader sees — one source, no copy. */
+  const answerTextOf = (node: ReactNode): string =>
+    Children.toArray(node)
+      .map((child) =>
+        typeof child === 'string' || typeof child === 'number'
+          ? String(child)
+          : isValidElement(child)
+            ? answerTextOf((child.props as { children?: ReactNode }).children)
+            : '',
+      )
+      .join(' ');
   const visible = useMemo(() => {
     const q = normalizeArabicSearch(query);
     const norm = (t: string) => normalizeArabicSearch(t);
     return faqList.filter((f) => {
       if (cat !== 'الكل' && f.cat !== cat) return false;
       if (!q) return true;
-      const answerText = typeof f.a === 'string' ? f.a : '';
-      return norm(f.q).includes(q) || norm(f.cat).includes(q) || norm(answerText).includes(q);
+      return norm(f.q).includes(q) || norm(f.cat).includes(q) || norm(answerTextOf(f.a)).includes(q);
     });
+    // answerTextOf is a pure fold over the static faqList (module
+    // table) — faqList identity is the honest dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [faqList, query, cat]);
   const searchId = 'p369-faq-search';
 
@@ -460,6 +478,8 @@ export function HelpPage() {
             <input
               id={searchId}
               type="search"
+              name="q"
+              spellCheck={false}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="ابحث في الأسئلة"
@@ -471,7 +491,13 @@ export function HelpPage() {
                 replaces it then (the native webkit × is suppressed in
                 CSS so one clear affordance exists in every engine). */}
             {!query && (
-              <span className="r405-help-kbd" aria-hidden="true" dir="ltr">
+              /* r430 A2 — NO dir="ltr" on this cluster: it flipped the
+                 logical inset (inset-inline-end resolved to the
+                 inline-START edge on this element's own direction),
+                 parking Ctrl+K over the placeholder at the field's
+                 start instead of the reserved end seat. The Latin
+                 key names still render as isolated bidi runs. */
+              <span className="r405-help-kbd" aria-hidden="true">
                 <kbd>Ctrl</kbd><kbd>K</kbd>
               </span>
             )}

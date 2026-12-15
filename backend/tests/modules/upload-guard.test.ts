@@ -417,7 +417,8 @@ describe('GET /files/papers/:filename wiring (institution-bound gate, new source
 describe('env fail-closed wiring (s3 requires its credentials)', () => {
   it('keeps the superRefine that names the missing s3 vars (skipped in test mode)', () => {
     expect(envSource).toContain('.superRefine((cfg, ctx) => {');
-    expect(envSource).toContain("if (cfg.STORAGE_DRIVER !== 's3' || isTest) return;");
+    expect(envSource).toContain('if (testMode) return;');
+    expect(envSource).toContain("if (cfg.STORAGE_DRIVER === 's3') {");
     expect(envSource).toContain('missing.push(\'S3_ENDPOINT\')');
     expect(envSource).toContain('missing.push(\'S3_BUCKET\')');
     expect(envSource).toContain('missing.push(\'S3_ACCESS_KEY_ID\')');

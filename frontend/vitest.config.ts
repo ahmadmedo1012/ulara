@@ -6,10 +6,10 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, 'src'),
+      '@': path.resolve(import.meta.dirname, 'src'),
       // R320 §C — mirrored from vite.config.ts (the two runners MUST
       // agree): the repo-root shared/ directory.
-      '@shared': path.resolve(__dirname, '..', 'shared'),
+      '@shared': path.resolve(import.meta.dirname, '..', 'shared'),
     },
   },
   test: {

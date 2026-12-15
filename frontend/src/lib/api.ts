@@ -20,8 +20,6 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
  * the payload shape (Zod). Validation is opt-in for payloads (backward
  * compatible: no schema = no payload check) so existing callers keep
  * working, but the envelope is always checked. */
-/* r431: used only by this module's unwrap — exporting it made a public
-   surface with no importer (knip.unusedExports). */
 const ApiEnvelopeSchema = z.object({ data: z.unknown() });
 
 export type ApiSchema<T> = z.ZodType<T>;
@@ -466,14 +464,12 @@ async function request(config: ApiRequestConfig): Promise<ApiResponse<unknown>> 
     if (existing) return existing;
     const p = executeRequest(config);
     inFlightMutations.set(dedupeKey, p);
-    /* r431-F4: `p.finally(cleanup)` returns a NEW promise. The caller only
-     * ever holds `p`, so that derived promise had no rejection handler and
-     * EVERY failed mutation (a 400 on save, a 401 on login, a 409 on
-     * double-submit) was reported as an unhandled rejection — console
-     * noise in the browser, a process-level warning under Node with
-     * --unhandled-rejections=strict. Clean up on both paths instead. */
-    const cleanup = () => inFlightMutations.delete(dedupeKey);
-    p.then(cleanup, cleanup);
+    /* `.then(cleanup, cleanup)` not `.finally(...)`: finally's derived
+       promise REJECTS with p and nobody observes it (unhandled
+       rejection — vitest Errors + real console noise on every failed
+       deduped mutation). The two-arg then always resolves. */
+    const cleanup = () => { inFlightMutations.delete(dedupeKey); };
+    void p.then(cleanup, cleanup);
     return p;
   }
   return executeRequest(config);
