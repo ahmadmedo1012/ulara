@@ -192,7 +192,7 @@ describe('R305-A7 — the conversation ledger', () => {
 
 // ─── 4 · honesty regressions ──────────────────────────────────────
 
-describe('R305-A7 — error panels disclose the envelope support code', () => {
+describe('R305-A7 — error panels keep the envelope support code off visible copy (r431 slice 12)', () => {
   it('apiErrorCode (pure): the envelope code passes verbatim; junk stays null', () => {
     const envelope = { response: { data: { error: { code: 'TOO_MANY_REQUESTS', message: 'طلبات كثيرة' } } } };
     expect(apiErrorCode(envelope)).toBe('TOO_MANY_REQUESTS');
@@ -201,29 +201,34 @@ describe('R305-A7 — error panels disclose the envelope support code', () => {
     expect(apiErrorCode(undefined)).toBeNull();
   });
 
-  it('a rate-limited turn renders the Arabic message AND the real code chip', async () => {
+  it('a rate-limited turn renders the Arabic message alone — the code rides data-support-code, never visible copy (r431)', async () => {
     mocks.chat.mutateAsync.mockRejectedValueOnce({
       response: { data: { error: { code: 'TOO_MANY_REQUESTS', message: 'طلبات كثيرة — انتظر قليلاً ثم أعد المحاولة' } } },
     });
-    renderPage();
+    const { container } = renderPage();
     fireEvent.change(screen.getByLabelText('اكتب سؤالك للمساعد'), { target: { value: 'سؤالي' } });
     fireEvent.click(screen.getByRole('button', { name: 'إرسال' }));
     expect(await screen.findByText('طلبات كثيرة — انتظر قليلاً ثم أعد المحاولة')).toBeInTheDocument();
-    // The support code is the envelope's OWN code, rendered verbatim.
-    const code = screen.getByText('TOO_MANY_REQUESTS');
-    expect(code.className).toContain('r305ai-err-code');
-    expect(code.closest('.chat-error')).not.toBeNull();
+    // The envelope's OWN code stays reachable for support as a DOM
+    // attribute (the States/ErrorState seat from slice 1) — it never
+    // renders as visible Latin text inside the Arabic error row.
+    const row = container.querySelector('.chat-error');
+    expect(row).not.toBeNull();
+    expect(row).toHaveAttribute('data-support-code', 'TOO_MANY_REQUESTS');
+    expect(container.textContent).not.toContain('TOO_MANY_REQUESTS');
+    expect(container.querySelector('.r305ai-err-code')).toBeNull();
     // And the real retry affordance is still there.
     expect(screen.getByRole('button', { name: 'أعد الإرسال' })).toBeInTheDocument();
   });
 
-  it('a codeless failure renders NO code chip (nothing is invented)', async () => {
+  it('a codeless failure renders NO support code at all (nothing is invented)', async () => {
     mocks.chat.mutateAsync.mockRejectedValueOnce(new Error('Network Error'));
     const { container } = renderPage();
     fireEvent.change(screen.getByLabelText('اكتب سؤالك للمساعد'), { target: { value: 'سؤال شبكة' } });
     fireEvent.click(screen.getByRole('button', { name: 'إرسال' }));
     expect(await screen.findByText('تعذَّر الاتصال بالمساعد الآن.')).toBeInTheDocument();
     expect(container.querySelector('.r305ai-err-code')).toBeNull();
+    expect(container.querySelector('.chat-error')).not.toHaveAttribute('data-support-code');
   });
 });
 

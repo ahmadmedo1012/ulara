@@ -1362,7 +1362,7 @@ function SemesterGradeEntry({
                           })}
                         />
                         {livePct !== null && (
-                          <span className="tpg-live-share" data-band={gradeBand(livePct).color} dir="ltr">{livePct}%</span>
+                          <span className="tpg-live-share" data-band={gradeBand(livePct).color} dir="ltr">{formatPctValue(livePct, 0)}</span>
                         )}
                         {err && (
                           <p id={errId} className="form-field-error" role="alert" style={{ marginBlockStart: 'var(--sp-1)' }}>

@@ -338,7 +338,7 @@ export default function ProfilePage() {
             />
           </div>
           {profile.isError && (
-            <div className="fact-error" role="status">
+            <div className="fact-error" role="alert">
               <Icon icon={AlertCircle} size={16} />
               <span>تعذّر تحميل بياناتك الدراسية من الخادم — الحقول أعلاه تُعرض “—” حتّى يعود الاتصال.</span>
               <button type="button" className="btn ghost sm" onClick={() => profile.refetch()}>

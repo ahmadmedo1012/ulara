@@ -91,16 +91,19 @@ const AI_METRICS_EMPTY = {
   byFeature: [], trend: [],
 };
 
+/* r431 slice 18: real backend shape — title is the machine code
+ * (operational-alerts.ts:70 title=code), message is the writer's
+ * fixed English text (errorHandler.ts:94/:126). */
 const ALERTS_TWO_ROWS = [
   {
     id: 'a1', severity: 'critical', category: 'db',
-    title: 'فشل الاتصال بقاعدة البيانات', message: 'connection timeout',
+    title: 'DB_TIMEOUT', message: 'Database operation timed out — pool saturated or database slow',
     metadata: null, resolvedAt: null, resolvedBy: null,
     createdAt: '2026-09-26T08:00:00.000Z',
   },
   {
     id: 'a2', severity: 'warning', category: 'http',
-    title: 'بطء في الاستجابة', message: 'p95 above threshold',
+    title: 'HTTP_500', message: 'Unhandled server error — check backend logs for the stack trace',
     metadata: null, resolvedAt: null, resolvedBy: null,
     createdAt: '2026-09-26T09:00:00.000Z',
   },
@@ -223,8 +226,8 @@ describe('OwnerAlertsPage — KPI reads meta, not the capped list (r165g)', () =
     renderPage(<OwnerAlertsPage />);
     // The settled list (two cards) proves the fetch resolved — the KPI
     // strip renders while pending with '…'.
-    await screen.findByText('فشل الاتصال بقاعدة البيانات');
-    expect(screen.getByText('بطء في الاستجابة')).toBeInTheDocument();
+    await screen.findByText('مهلة قاعدة البيانات');
+    expect(screen.getByText('خطأ غير معالَج في الخادم')).toBeInTheDocument();
 
     expect(tileValue('تنبيهات مفتوحة')).toBe('63');
     // The same truth for the severity tiles — server counts, not the
@@ -245,7 +248,7 @@ describe('OwnerAlertsPage — KPI reads meta, not the capped list (r165g)', () =
   it('degrades to the visible rows for an OLD payload (no meta block) — no crash, no guess', async () => {
     BODIES['/owner/alerts'] = { data: ALERTS_TWO_ROWS };
     renderPage(<OwnerAlertsPage />);
-    await screen.findByText('فشل الاتصال بقاعدة البيانات');
+    await screen.findByText('مهلة قاعدة البيانات');
     expect(tileValue('تنبيهات مفتوحة')).toBe('2');
     expect(tileValue('تنبيهات حرجة')).toBe('1');
     expect(tileValue('تحذيرات')).toBe('1');

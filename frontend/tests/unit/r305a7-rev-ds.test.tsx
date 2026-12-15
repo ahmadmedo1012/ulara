@@ -26,8 +26,9 @@
  *     disabled + aria-busy on the real request — no fake success.
  *  5. A non-numeric score entry clamps to the honest floor (0) instead
  *     of posting NaN to a z.number() backend.
- *  6. A failed save surfaces the backend's Arabic message AND its
- *     UPPER_SNAKE support code (the D17-3 support-code chip).
+ *  6. A failed save surfaces the backend's Arabic message alone —
+ *     its UPPER_SNAKE support code rides `data-support-code` on the
+ *     failure row, never visible copy (r431 slice 13).
  *
  * Data hooks are mocked at the useResources boundary (the same pattern
  * as ResearchReviewPage.test.tsx); apiErrorMessage stays the REAL
@@ -172,12 +173,16 @@ describe('R305-A7 — the scoped the reference sheet wiring', () => {
 
     // The workspace rides the mobile Sheet PORTAL (body-mounted): each
     // workspace family carries its body:has(.r305rp) mirror.
-    for (const family of ['masthead', 'record', 'decision', 'err-code', 'empty-sub']) {
+    for (const family of ['masthead', 'record', 'decision', 'empty-sub']) {
       expect(
         sectionB.includes(`body:has(.r305rp) .r305rp-rev-${family}`),
         `missing portal mirror for .r305rp-rev-${family}`,
       ).toBe(true);
     }
+    // r431 slice 13: the .r305rp-rev-err-code chip rules retired with the
+    // visible support-code chip (the code rides data-support-code).
+    expect(sectionB).not.toContain('.r305rp-rev-err-code,');
+    expect(sectionB).not.toContain('body:has(.r305rp) .r305rp-rev-err-code');
   });
 });
 
@@ -357,10 +362,10 @@ describe('R305-A7 — the score field never posts NaN (D9)', () => {
   });
 });
 
-/* ── 8. The support-code chip (message + code) ──────────────────── */
+/* ── 8. The support code rides data-support-code (never visible) ── */
 
-describe('R305-A7 — errors carry the Arabic message AND the backend code', () => {
-  it('a failed save shows the Arabic message plus the UPPER_SNAKE support-code chip', async () => {
+describe('R305-A7 — error codes ride data-support-code, never visible copy (r431 slice 13)', () => {
+  it('a failed save shows the Arabic message alone — the code rides data-support-code on the failure row', async () => {
     mocks.queue.data = [PAPER];
     mocks.grade.mutateAsync.mockRejectedValueOnce({
       response: { status: 409, data: { error: { code: 'CONFLICT', message: 'يجب فحص الورقة قبل تصحيحها' } } },
@@ -372,11 +377,29 @@ describe('R305-A7 — errors carry the Arabic message AND the backend code', () 
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('يجب فحص الورقة قبل تصحيحها');
-    const code = alert.querySelector('.r305rp-rev-err-code');
-    expect(code).not.toBeNull();
-    expect(code!.textContent).toBe('CONFLICT');
+    // The envelope's OWN code stays reachable for support as a DOM
+    // attribute (the States/ErrorState seat from slice 1, AiMessage
+    // from slice 12) — it never renders as a bare UPPER_SNAKE chip
+    // inside the Arabic alert, so screen readers never read it aloud.
+    expect(alert).toHaveAttribute('data-support-code', 'CONFLICT');
+    expect(alert.textContent).not.toContain('CONFLICT');
+    expect(alert.querySelector('.r305rp-rev-err-code')).toBeNull();
     // The draft survives the failure — the failure is never silent.
     expect(screen.getByRole('heading', { name: PAPER.title })).toBeInTheDocument();
+  });
+
+  it('a codeless failure shows the Arabic fallback alone, with no data-support-code (nothing is invented)', async () => {
+    mocks.queue.data = [PAPER];
+    mocks.grade.mutateAsync.mockRejectedValueOnce(new Error('Network Error'));
+    renderPage();
+    await selectPaper(PAPER.title, 'بانتظار التقييم');
+
+    fireEvent.click(screen.getByRole('button', { name: 'تأكيد التقييم' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('تعذَّر حفظ التقييم. تحقّق من اتصالك ثم أعد المحاولة.');
+    expect(alert).not.toHaveAttribute('data-support-code');
+    expect(alert.querySelector('.r305rp-rev-err-code')).toBeNull();
   });
 });
 

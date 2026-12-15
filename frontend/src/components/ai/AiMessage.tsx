@@ -132,14 +132,16 @@ export function AiMessage({
     <div className={`chat-msg ${m.role}`}>
       <RoleLabel who={m.role} />
       {m.error ? (
-        <div className="chat-error" role="alert">
+        /* r431 slice 12 (inventory-2 #1) — the envelope machine code is
+           support/diagnostic data, never visible user copy: the same
+           Arabic-first voice law that took the code out of States'
+           ErrorState in slice 1 (no UPPER_SNAKE runs inside Arabic
+           copy, and screen readers never read it aloud). The code
+           rides as `data-support-code` on the alert row instead of a
+           rendered chip, so support can still read it from the DOM;
+           the Arabic message and the retry verb are unchanged. */
+        <div className="chat-error" role="alert" data-support-code={m.code || undefined}>
           <span>{m.text}</span>
-          {m.code && (
-            <span className="r305ai-err-meta">
-              <span>رمز الدعم:</span>
-              <span className="r305ai-err-code">{m.code}</span>
-            </span>
-          )}
           {m.retryText && !busy && (
             <button type="button" className="chat-retry" onClick={() => onRetry(i)}>
               <Icon icon={RefreshCw} size={16} />

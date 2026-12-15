@@ -25,7 +25,7 @@ import { useAuthStore, type AuthUser } from '../../src/stores/auth.store';
 const mocks = vi.hoisted(() => ({
   chat: { isPending: false, isError: false, error: null as unknown, mutateAsync: vi.fn() },
   config: { data: undefined as undefined | { provider: 'local' | 'openai'; model: string | null }, isPending: true, isError: false },
-  gaps: { data: [], isPending: false, isError: false, refetch: () => undefined },
+  gaps: { data: [] as Array<{ conceptId: string; conceptName: string; courseName: string; level: number }>, isPending: false, isError: false, error: null as unknown, refetch: () => undefined },
   // r164g: the conversations surface the page now consumes (all mocked
   // at the useResources boundary so jsdom never needs a QueryClient).
   conversations: {
@@ -63,7 +63,7 @@ beforeEach(() => {
   // shaping only what jsdom lacks).
   window.HTMLElement.prototype.scrollTo = () => undefined;
   mocks.chat = { isPending: false, isError: false, error: null as unknown, mutateAsync: vi.fn() };
-  mocks.gaps = { data: [], isPending: false, isError: false, refetch: () => undefined };
+  mocks.gaps = { data: [], isPending: false, isError: false, error: null, refetch: () => undefined };
   mocks.conversations = { data: [], isPending: false, isError: false, refetch: () => undefined };
   mocks.delConversation = { isPending: false, isError: false, error: null as unknown, mutateAsync: vi.fn() };
   mocks.fetchMessages = vi.fn(async () => []);
@@ -149,6 +149,30 @@ describe('AiAssistantPage — the honest-surface config (P4)', () => {
     // local one it rendered with (no retroactive rewrite).
     expect(screen.getByText('سؤالي')).toBeInTheDocument();
     expect(screen.getByText(/أحلّل إتقانك محليًّا/)).toBeInTheDocument();
+  });
+
+  it('r431 A-lane #1: a failed gaps fetch fails LOUDLY in its seat — alert copy + retry, never the old silent null', () => {
+    const refetch = vi.fn(() => undefined);
+    mocks.config = { data: { provider: 'local', model: null }, isPending: false, isError: false };
+    mocks.gaps = {
+      data: [],
+      isPending: false,
+      isError: true,
+      error: new Error('Network Error'),
+      refetch,
+    };
+    renderPage();
+
+    // The degraded strip announces and names the failure in Arabic
+    // (the raw Latin transport message never renders), and the chat
+    // surface itself still renders — the failure is regional, not a
+    // blanked page.
+    expect(screen.getByRole('alert')).toHaveTextContent('تعذّر تحميل فجوات إتقانك');
+    expect(screen.queryByText('Network Error')).toBeNull();
+    expect(screen.getByText(/أحلّل إتقانك محليًّا/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'إعادة المحاولة' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
   });
 
   it('a non-student gets the non-student greeting in BOTH modes (no mastery data either way)', () => {

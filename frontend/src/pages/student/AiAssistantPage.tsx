@@ -469,10 +469,33 @@ export default function AiAssistantPage() {
       />
 
       {/* The mastery-gaps context strip (students only) — the source
-       * context above the surface; absence is honest absence. */}
+       * context above the surface; absence is honest absence. A failed
+       * fetch is NOT honest absence (r431 A-lane #1): the skeleton used
+       * to vanish into silence with no word and no retry, so the strip
+       * now fails loudly in its own seat — the shared AlertRow register
+       * the conversation-error block below rides (role=alert + the
+       * retry verb), inside the same .ai-gaps seat the skeleton and the
+       * strip occupy so the surface never pops. */}
       {gaps.isPending ? (
         <AiGapsSkeleton />
-      ) : gaps.isError ? null : gaps.data && gaps.data.length > 0 ? (
+      ) : gaps.isError ? (
+        <div className="ai-gaps" role="alert">
+          <AlertRow
+            color="red"
+            icon={AlertCircle}
+            title="تعذّر تحميل فجوات إتقانك"
+            actions={(
+              <button
+                type="button"
+                className="chat-retry"
+                onClick={() => void gaps.refetch()}
+              >
+                إعادة المحاولة
+              </button>
+            )}
+          />
+        </div>
+      ) : gaps.data && gaps.data.length > 0 ? (
         <AiGaps gaps={gaps.data} busy={busy} onAsk={askAboutGap} />
       ) : null}
 

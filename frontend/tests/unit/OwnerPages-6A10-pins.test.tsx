@@ -226,6 +226,59 @@ describe('OwnerGovernancePage — growth window from weeklyGrowth.length (6A10-8
   });
 });
 
+describe('OwnerGovernancePage — login reasons + dates speak Arabic (r431 slice 14)', () => {
+  it('known reason codes render Arabic, raw codes only in data-support-code; daily + week dates format through formatDateAr', async () => {
+    FIXTURES['/owner/login-analytics'] = {
+      total: 11, successCount: 1, failureCount: 10,
+      daily: [{ date: '2025-03-12', success: 5, failure: 8 }],
+      topReasons: [
+        { reason: 'INVALID_PASSWORD', count: 8 },
+        { reason: 'ACCOUNT_LOCKED', count: 2 },
+      ],
+    };
+    // Real backend shape: weeklyGrowth.week is a Monday `YYYY-MM-DD`
+    // (owner.routes.ts to_char(date_trunc('week', …))).
+    FIXTURES['/owner/governance'] = {
+      permissionChanges: 2, roleChanges: 1, newUsersThisMonth: 3,
+      weeklyGrowth: [{ week: '2025-02-03', count: 3 }],
+    };
+    renderPage(<OwnerGovernancePage />);
+
+    expect(await screen.findByText('كلمة مرور غير صحيحة')).toBeInTheDocument();
+    expect(screen.getByText('الحساب مقفل مؤقتاً')).toBeInTheDocument();
+    // Raw machine codes are never visible copy…
+    expect(document.body.textContent).not.toContain('INVALID_PASSWORD');
+    expect(document.body.textContent).not.toContain('ACCOUNT_LOCKED');
+    // …they ride data-support-code on the cell's wrapping span instead.
+    expect(document.querySelector('[data-support-code="INVALID_PASSWORD"]')?.textContent)
+      .toBe('كلمة مرور غير صحيحة');
+    expect(document.querySelector('[data-support-code="ACCOUNT_LOCKED"]')?.textContent)
+      .toBe('الحساب مقفل مؤقتاً');
+
+    // Dates: daily register + chart week (ChartFrame table cell) speak
+    // formatDateAr Arabic («12 مارس» / «3 فبراير» for the inputs above);
+    // the raw SQL keys never appear as copy.
+    expect(screen.getByText('12 مارس')).toBeInTheDocument();
+    expect(screen.getByText('3 فبراير')).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('2025-03-12');
+    expect(document.body.textContent).not.toContain('2025-02-03');
+  });
+
+  it('an unknown reason code renders the generic Arabic failure, raw code only in the attribute', async () => {
+    FIXTURES['/owner/login-analytics'] = {
+      total: 4, successCount: 0, failureCount: 4,
+      daily: [{ date: '2025-03-12', success: 0, failure: 4 }],
+      topReasons: [{ reason: 'SOME_FUTURE_REASON', count: 4 }],
+    };
+    renderPage(<OwnerGovernancePage />);
+
+    expect(await screen.findByText('تعذّر تسجيل الدخول')).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('SOME_FUTURE_REASON');
+    expect(document.querySelector('[data-support-code="SOME_FUTURE_REASON"]')?.textContent)
+      .toBe('تعذّر تسجيل الدخول');
+  });
+});
+
 /* ════════════════════════════════════════════════════════════════
    Consolidated coverage re-landed from the crashed session's lost
    dedicated pin files (see the file header)

@@ -13,6 +13,7 @@ import '../styles/public/public-editorial.css';
 import '../styles/public/app-download-r424.css';
 import { LegalCell, LegalSectionBar } from './legal/LegalSheet';
 import { formatNum } from '../utils/numbers';
+import { formatDateAr } from '../lib/format';
 import { APK_RELEASE_META } from '../data/apk-release.generated';
 /* r369 slice B — the distribution sheet rides the warm world:
  * PublicShell chrome, the kit's PageHead, circled-number section bars
@@ -424,8 +425,17 @@ export function AppDownloadPage() {
           <p className="lg-colophon-line">منصّة مستقلّة · بيانات العرض اصطناعية بالكامل</p>
           <p className="lg-colophon-stamp">
             {/* r405 · W5 — the real build stamp (generated with the
-                release facts), not a hardcoded date that goes stale. */}
-            آخر تحديث: <span className="lg-mono" dir="ltr">{APK_RELEASE_META.generatedAt.slice(0, 10)}</span>
+                release facts), not a hardcoded date that goes stale.
+                r431 slice 16 — the stamp speaks Arabic through
+                formatDateAr (lib/format.ts: day+month, ar-LY,
+                Asia/Amman), never a raw ISO slice; `|| '—'` keeps
+                the absent convention for an unparseable value
+                (formatDate returns '' there — the slice-14 guard).
+                dir=ltr is dropped with the ISO: the Arabic month
+                word is not a Latin run, and an LTR island would
+                reverse the day→month reading order. lg-mono stays
+                for the stamp's tabular digits + xs sizing. */}
+            آخر تحديث: <span className="lg-mono">{formatDateAr(APK_RELEASE_META.generatedAt) || '—'}</span>
           </p>
         </footer>
       </div>
