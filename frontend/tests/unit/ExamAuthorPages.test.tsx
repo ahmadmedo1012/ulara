@@ -1255,3 +1255,32 @@ describe('r431 slice 9 (#8) — exam modal close seats meet the 44px touch floor
     expect(within(dialog).getByRole('button', { name: 'إغلاق' })).toHaveClass('icon-btn', 'exa-close-btn');
   });
 });
+
+/* ── 8. r431 slice 10 (#9) — no magic-number height: the 44px token or none ──
+   Inventory #9 cited inline `style={{height:44}}` at ExamAuthorPages
+   ~:432/:498 with TabRow.tsx:125 as the token house reference. At
+   b40bdce7 both citations have drifted completely: :432 is the closing
+   brace of normalizeTags and :498 is the choices trim in
+   buildCreateQuestionInput; there is no TabRow.tsx anywhere in
+   frontend/src (the nearest Tabs primitive lives in
+   primitives/index.tsx and carries no inline height), and a grep for
+   `height` over the whole file returns zero hits — the only style
+   objects are marginBlockEnd on var(--sp-3) (×2) and a minWidth:140
+   (a different dimension/value, reported and left untouched). The
+   token the citation meant is verified at the seat:
+   world-contract.css:97 defines --w-touch as exactly 44px, so any
+   future 44px seat must ride var(--w-touch) (pixel-identical by
+   construction) — pin that no numeric height can land in this file. */
+describe('r431 slice 10 (#9) — ExamAuthorPages carries no magic-number height', () => {
+  it('the --w-touch token is the 44px value a height would ride (world-contract.css)', () => {
+    const css = pinStrip(pinRead('src/styles/tokens/world-contract.css'));
+    expect(css).toContain('--w-touch: 44px;');
+  });
+
+  it('no numeric height literal exists in ExamAuthorPages.tsx', () => {
+    const src = pinStrip(pinRead('src/pages/teacher/ExamAuthorPages.tsx'));
+    expect(src).not.toMatch(/height\s*:\s*44\b/);
+    expect(src).not.toMatch(/height\s*:\s*\d/);
+    expect(src).not.toMatch(/height\s*=\s*\{\s*44\s*\}/);
+  });
+});
