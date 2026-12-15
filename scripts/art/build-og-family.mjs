@@ -1,7 +1,28 @@
-/* og-family.mjs — per-page-family OG images (P6 completion): five
+/* og-family.mjs — per-page-family OG images (P6 completion): six
  * original Arabic light compositions in the world palette, one per
- * public page family, rendered with Chromium at 1200×630. */
-import { chromium } from '/home/z/my-project/ulara/node_modules/playwright/index.mjs';
+ * public page family, rendered with Chromium at 1200×630.
+ *
+ * r424-a · A13 (regeneration): the shipped renders were clipped at
+ * the right edge (brand/title/lede/chip all bleeding off-canvas —
+ * measured on every family asset). Root cause: the original render
+ * waited a flat 250ms with NO webfont loaded (system fallback metrics
+ * pushed the RTL text block past the edge). This pass loads the real
+ * IBM Plex Sans Arabic / Reem Kufi faces from frontend/public/fonts,
+ * waits for document.fonts.ready, and ASSERTS the text wrap fits the
+ * 1200px canvas before capture. The world family joins the set with
+ * the copy its defective asset carried (reconstructed from the
+ * clipped original + the gallery alt text). */
+import { chromium } from 'playwright';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+import { writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const FONT_DIR = join(ROOT, 'frontend', 'public', 'fonts');
+const OUT_DIR = join(ROOT, 'frontend', 'public', 'og');
+const fontFace = (family, file, weight) =>
+  `@font-face{font-family:'${family}';src:url('${pathToFileURL(join(FONT_DIR, file)).href}') format('woff2');font-weight:${weight};font-style:normal;}`;
 
 const FAMILIES = [
   {
@@ -39,9 +60,27 @@ const FAMILIES = [
     lede: 'سياسات واضحة مكتوبة بلغة بشرية: الخصوصية، الشروط، الأمان.',
     chip: 'وثائق كاملة على الموقع',
   },
+  {
+    /* r424-a · A13 — the world plate: copy read off the clipped
+       original asset (title/lede/chip «ulara.app» partially legible,
+       accents mint disc + yellow arc as rendered). */
+    file: 'ulara-og-world',
+    accent: '#A3DBC6', accent2: '#F7D774',
+    title: 'جامعتك كلّها <em>في مسار واحد.</em>',
+    lede: 'منصة أكاديمية متكاملة، عربية أولًا — من أول محاضرة إلى الشهادة.',
+    chip: 'ulara.app',
+  },
 ];
 
 const html = (f) => `<!doctype html><html><head><meta charset="utf-8"><style>
+  ${fontFace('IBM Plex Sans Arabic', 'ibm-plex-sans-arabic-arabic-400-normal.woff2', 400)}
+  ${fontFace('IBM Plex Sans Arabic', 'ibm-plex-sans-arabic-latin-400-normal.woff2', 400)}
+  ${fontFace('IBM Plex Sans Arabic', 'ibm-plex-sans-arabic-arabic-600-normal.woff2', 600)}
+  ${fontFace('IBM Plex Sans Arabic', 'ibm-plex-sans-arabic-latin-600-normal.woff2', 600)}
+  ${fontFace('Reem Kufi', 'reem-kufi-arabic-600-normal.woff2', 600)}
+  ${fontFace('Reem Kufi', 'reem-kufi-latin-600-normal.woff2', 600)}
+  ${fontFace('Reem Kufi', 'reem-kufi-arabic-700-normal.woff2', 700)}
+  ${fontFace('Reem Kufi', 'reem-kufi-latin-700-normal.woff2', 700)}
   * { margin:0; box-sizing:border-box; }
   body { width:1200px; height:630px; overflow:hidden; direction:rtl;
     font-family:'IBM Plex Sans Arabic', sans-serif;
@@ -73,13 +112,39 @@ const html = (f) => `<!doctype html><html><head><meta charset="utf-8"><style>
   </div>
 </body></html>`;
 
-const browser = await chromium.launch({ executablePath: '/home/z/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome' });
+const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 for (const f of FAMILIES) {
-  await page.setContent(html(f), { waitUntil: 'networkidle' });
-  await page.waitForTimeout(250);
-  await page.screenshot({ path: `/home/z/my-project/ulara/frontend/public/og/${f.file}-1200x630.png` });
-  console.log('wrote', f.file);
+  /* r424-a · A13: render from a real file:// document — setContent's
+     about:blank origin BLOCKS file:// @font-face (measured status:
+     error), silently falling back to system metrics. */
+  const tmpHtml = join(tmpdir(), `${f.file}-og.html`);
+  writeFileSync(tmpHtml, html(f));
+  await page.goto(pathToFileURL(tmpHtml).href, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(150);
+  const fit = await page.evaluate(() => {
+    const span = (sel) => {
+      const e = document.querySelector(sel);
+      const range = document.createRange();
+      range.selectNodeContents(e);
+      const rr = range.getBoundingClientRect();
+      return [Math.round(rr.x), Math.round(rr.right)];
+    };
+    const r = document.querySelector('.wrap').getBoundingClientRect();
+    return {
+      wrap: [Math.round(r.left), Math.round(r.right), Math.round(r.bottom)],
+      brand: span('.brand'), h1: span('h1'), lede: span('p'), chip: span('.chip'),
+      fonts: [...document.fonts].filter((x) => x.status === 'loaded').length,
+    };
+  });
+  const over = Object.entries(fit).filter(([k, v]) => Array.isArray(v) && (v[0] < 0 || v[1] > 1200));
+  if (fit.wrap[0] < 0 || fit.wrap[1] > 1200 || fit.wrap[2] > 630 || over.length) {
+    throw new Error(`${f.file} does not fit canvas: ${JSON.stringify({ fit, over })}`);
+  }
+  await page.screenshot({ path: join(OUT_DIR, `${f.file}-1200x630.png`) });
+  rmSync(tmpHtml, { force: true });
+  console.log('wrote', f.file, JSON.stringify(fit));
 }
 await browser.close();
 console.log('OG family set complete');
