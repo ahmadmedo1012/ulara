@@ -280,9 +280,60 @@ export interface EntryUserLike {
  * Only a decoded INTERNAL absolute path survives (single leading `/`,
  * no backslash, no whitespace/control characters); everything else
  * reads as «no intent» and the caller falls back to its role home.
+ *
+ * r431 slice 13 (boot gap G5): shape is not enough — the TARGET is
+ * vetted too. A signed-in user parked on a guest/boot screen by a
+ * crafted `?continue=` (`ulara://?continue=/auth/login`) has no
+ * already-signed-in redirect away from it (the auth screens never
+ * check the session), so the trap set below reads as «no intent»
+ * exactly like a malformed value. The set is every routed screen a
+ * signed-in user can never legitimately continue INTO:
+ *   · `/` — the boot handoff itself: continuing there re-runs the
+ *     boot rule and can loop;
+ *   · `/auth`, `/auth/login`, `/auth/register`,
+ *     `/auth/forgot-password`, `/auth/reset-password` — the guest
+ *     stack (`app/auth/*`);
+ *   · `/onboarding` — the first-run tour gate owns this path; a
+ *     continue must never manufacture or skip it;
+ *   · `/select-institution` — the institution gate owns this path;
+ *   · `/dev-gallery` — the developer-only specimen sheet (renders
+ *     «غير متاح في هذه النسخة» in production): a soft trap, never a
+ *     legitimate post-auth destination, so it is trapped too.
+ * Matching is EXACT and case-sensitive (expo-router routes are
+ * case-sensitive) on the pathname part only: the query/fragment is
+ * stripped before comparing, trailing slashes are normalized away
+ * (except the root), and repeated slashes collapse — so
+ * `/auth/login`, `/auth/login/`, `/auth/login?x=1` and
+ * `/auth//login` all trap, while `/auth/login-history` does not.
+ *
+ * Non-strings read as «no intent» too: a repeated `?continue=` param
+ * arrives as `string[]` at runtime (expo-router), and coercing it via
+ * `decodeURIComponent` used to stringify it into a bogus "path"
+ * (`/a,/b`) that passed shape validation.
  */
-export function safeContinueParam(raw: string | null | undefined): string | null {
-  if (!raw) return null;
+const CONTINUE_TRAP_PATHS = new Set([
+  "/",
+  "/auth",
+  "/auth/login",
+  "/auth/register",
+  "/auth/forgot-password",
+  "/auth/reset-password",
+  "/onboarding",
+  "/select-institution",
+  "/dev-gallery",
+]);
+
+/** Pathname-only trap check: query/fragment stripped, trailing and repeated slashes normalized. */
+function isTrapContinuePath(cont: string): boolean {
+  const pathname = cont.split(/[?#]/)[0];
+  const collapsed = pathname.replace(/\/{2,}/g, "/");
+  const normalized =
+    collapsed.length > 1 ? collapsed.replace(/\/+$/, "") : collapsed;
+  return CONTINUE_TRAP_PATHS.has(normalized);
+}
+
+export function safeContinueParam(raw: unknown): string | null {
+  if (typeof raw !== "string" || !raw) return null;
   let decoded: string;
   try {
     decoded = decodeURIComponent(raw);
@@ -299,12 +350,26 @@ export function safeContinueParam(raw: string | null | undefined): string | null
   ) {
     return null;
   }
+  if (isTrapContinuePath(cont)) return null;
   return cont;
 }
 
+/**
+ * safeInternalPath — r431 slice 14 (boot gap G7): the canonical name for
+ * the ONE shared «safe internal path» reader above. `safeContinueParam`
+ * keeps its boot-specific name for its existing callers (the entry
+ * handoff + `app/auth/register.tsx`); `safeDeepLink`
+ * (`src/hooks/useNotifications.ts`) delegates here too, so the boot
+ * `?continue=` reader and the notification/push deep-link reader can
+ * never diverge again (decode guard, traps, shape + non-string
+ * rejection now apply identically to server-composed push payloads).
+ * Alias, not a second implementation — one function, two names.
+ */
+export const safeInternalPath = safeContinueParam;
+
 export function resolveEntryDestination(
   user: EntryUserLike,
-  continueParam: string | null | undefined,
+  continueParam: unknown,
   roleHome: Record<string, string>,
 ): string {
   const cont = safeContinueParam(continueParam);

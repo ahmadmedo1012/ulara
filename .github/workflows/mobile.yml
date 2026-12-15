@@ -292,6 +292,20 @@ jobs:
         # Measure the real per-platform chunks; FAIL when a platform
         # exports none (layout changed again) so the gate can never go
         # vacuous silently.
+        # r431 tripwire (zod locales stub, metro.config.js): FAIL if a
+        # non-ar/en locale marker survives in the exported chunks — i.e.
+        # the locales barrel regrew the bundle behind the stub's back.
+        # Marker choice (measured pre-stub at ce6e6a79, both platforms):
+        # ASCII-only strings from the fr/de/es locale dictionaries are
+        # present VERBATIM (count 1 each) in BOTH forms — the .hbc Hermes
+        # string table stores ASCII as plain bytes, and the minified
+        # --no-bytecode JS keeps ASCII literals raw. Non-ASCII markers
+        # are unreliable in both forms (Hermes stores them UTF-16LE in
+        # .hbc; the JS minifier escapes them as \xNN/\uNNNN), so a raw
+        # grep for e.g. the French/Arabic dictionary text would
+        # false-negative pre-stub. Hence ASCII markers grepped directly
+        # on the already-exported .hbc — no second --no-bytecode export.
+        # ar/en markers are deliberately NOT used: the stub keeps ar+en.
         run: |
           for p in android ios; do
             SIZE=$(du -sb dist-export-$p/_expo/static/js/$p/* 2>/dev/null | awk '{s+=$1} END {print s+0}')
@@ -306,6 +320,17 @@ jobs:
               echo "::error::$p JS bundle ${MB} MB exceeds the 8 MB budget"
               exit 1
             fi
+            # r431 zod-locales tripwire: any hit = a non-ar/en locale
+            # shipped — the barrel is back (check metro.config.js resolver
+            # + any new z.locales/toJSONSchema/fromJSONSchema use; ESLint
+            # and the design-law scan ban the code, this bans the bytes).
+            for marker in "adresse e-mail" "E-Mail-Adresse" "fecha y hora ISO"; do
+              if grep -a -q -F -- "$marker" dist-export-$p/_expo/static/js/$p/*; then
+                echo "::error::$p bundle contains zod locale marker '$marker' — the locales barrel regrew (r431 stub bypassed; see metro.config.js + metro/zod-locales-stub.js)"
+                exit 1
+              fi
+            done
+            echo "$p zod-locales tripwire: clean (no fr/de/es locale markers)"
           done
 
 
@@ -694,6 +719,16 @@ jobs:
             adb install -r prebuilt/dev-client.apk || touch fail.flag
             "$HOME/.maestro/bin/maestro" --version || touch fail.flag
             for entry in student@test.ly:STUDENT teacher@test.ly:TEACHER registrar@test.ly:ADMIN quality@test.ly:QUALITY owner@test.ly:OWNER; do EMAIL="${entry%%:*}"; ROLE="${entry##*:}"; echo "── android-smoke-prebuilt: $EMAIL ($ROLE)"; "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/smoke-role.yaml -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" || { echo "::error::maestro journey failed for $EMAIL ($ROLE) — see logcat + metro.log in the artifacts"; touch fail.flag; }; done
+            # ── r431 slice 11: the deep-link guard, immediately after the
+            # five-role journey in the SAME emulator session (mirrors the
+            # Lane D android-smoke wiring, slice 10). Trigger map at HEAD:
+            # this job runs on push (lane=push — the default smoke) and on
+            # smoke-prebuilt dispatch ONLY; pull_request normalizes to
+            # lane=fast (r370 safe-branch: a PR never queues an emulator,
+            # see the pull_request trigger comment above), so the guard
+            # gates by default on push, not on PRs. Lane D (full dispatch)
+            # keeps its own guard line on the release variant.
+            "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/deep-link-guard.yaml || { echo "::error::deep-link guard failed — see maestro-debug in the artifacts"; touch fail.flag; }
             "$ANDROID_HOME/platform-tools/adb" devices > adb-devices.txt 2>&1 || true
             timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > logcat.txt 2>&1; [ -s logcat.txt ] || echo "(logcat capture failed — adb device state follows:)" >> logcat.txt
             cat adb-devices.txt >> logcat.txt 2>/dev/null || true
@@ -1034,6 +1069,13 @@ jobs:
             # five-role journey below never sees it again).
             "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/shots-onboarding.yaml -e EMAIL=student@test.ly -e PASSWORD=12345678 || { echo "::error::onboarding shots failed — see maestro-debug in the artifacts"; touch fail.flag; }
             for entry in student@test.ly:STUDENT teacher@test.ly:TEACHER registrar@test.ly:ADMIN quality@test.ly:QUALITY owner@test.ly:OWNER; do EMAIL="${entry%%:*}"; ROLE="${entry##*:}"; echo "── android-smoke: $EMAIL ($ROLE)"; "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/smoke-role.yaml -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" || { echo "::error::maestro journey failed for $EMAIL ($ROLE) — see logcat in the artifacts"; touch fail.flag; }; done
+            # ── r431 slice 10 (G1+G2): the deep-link guard, immediately
+            # after the five-role journey in the SAME emulator session.
+            # Arrival sentinels first (vision not-found + dev-gallery —
+            # link-only screens), then the logged-out role-route +
+            # malformed ?continue= legs. No env params: the flow is
+            # self-contained (appId in-file), like shots-size.yaml below.
+            "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/deep-link-guard.yaml || { echo "::error::deep-link guard failed — see maestro-debug in the artifacts"; touch fail.flag; }
             # ── r359 A4 (C8/M5): the ROLE-HOME shots at the native
             # pixel_6 size (411dp) — every role, one capture each.
             for entry in student@test.ly:STUDENT teacher@test.ly:TEACHER registrar@test.ly:ADMIN quality@test.ly:QUALITY owner@test.ly:OWNER; do EMAIL="${entry%%:*}"; ROLE="${entry##*:}"; "$HOME/.maestro/bin/maestro" test apps/mobile/.maestro/shots-role.yaml -e EMAIL="$EMAIL" -e PASSWORD=12345678 -e ROLE="$ROLE" -e SHOT="$ROLE" || touch fail.flag; done

@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ds, statusTones, type DsPalette, type StatusTone, type StatusToneName, type ThemeName } from "./tokens";
 import { semanticThemeFor, type SemanticTheme } from "./semantic";
+import { boundBootInput } from "../lib/bootGate";
 
 export type ThemePreference = "light" | "dark" | "system";
 
@@ -22,7 +23,23 @@ interface ThemeState {
   hasHydrated: boolean;
 }
 
-const useThemeStore = create(
+/** r431 slice 12 (G4) — the boot bound for the rehydrate read. The
+ *  persist layer's `onRehydrateStorage` only fires once
+ *  `AsyncStorage.getItem` SETTLES; a hung read left `hasHydrated`
+ *  false forever and the splash gate never opened. Bounding the
+ *  read itself (the session.ts hydrate pattern, same 5s value)
+ *  makes a hang resolve as "no stored preference": the flag flips
+ *  with the system default, exactly the ready-with-defaults
+ *  degrade the error path already had. A late-settling read is
+ *  ignored by the race; rejections still propagate to persist,
+ *  which flips the flag (with its warning) via the error callback. */
+const themeStorage = {
+  getItem: (name: string) => boundBootInput(AsyncStorage.getItem(name), null),
+  setItem: (name: string, value: string) => AsyncStorage.setItem(name, value),
+  removeItem: (name: string) => AsyncStorage.removeItem(name),
+};
+
+export const useThemeStore = create(
   persist<ThemeState>(
     (set) => ({
       // A fresh install follows the device (benchmark norm: system). A stored
@@ -35,7 +52,7 @@ const useThemeStore = create(
       // The ula-mobile-theme key is the ONLY spelling (the retired
       // pre-ULARA fallback was removed — dev-phase installs re-choose once).
       name: "ula-mobile-theme",
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => themeStorage),
       onRehydrateStorage: () => (state, error) => {
         // Fires after the rehydration attempt regardless of outcome; the
         // partial state may be undefined on a cold store — flip the flag

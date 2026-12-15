@@ -34,6 +34,10 @@ import { apiWithCookieCapture, post, registerAuthBridge, get as apiGet } from "@
 import { recordSessionDiagnostic } from "@/lib/sessionDiagnostics";
 import { queryClient } from "@/lib/queryClient";
 import { queryCachePersister } from "@/lib/resilience/persistence";
+// Import direction: session → queue is safe (queue imports only
+// AsyncStorage + @/api/client + @/api/exams; exams imports only the
+// client — nothing in that chain imports this module, so no cycle).
+import { clearAnswerQueue } from "@/lib/resilience/queue";
 import type { AuthUser, SessionResponse } from "@/api/types";
 
 const KEY_USER = "ula-mobile-user";
@@ -142,10 +146,25 @@ function persistTokens(accessToken: string | null, refreshCookie: string | null)
  * boundaries. Failure to clear storage is non-fatal (the in-memory
  * clear already happened — a stale persisted blob is then discarded
  * by the buster/maxAge guards on next restore).
+ *
+ * The offline exam-answer queue dies here too: queued answer payloads
+ * are the ending session's private data and must never survive into
+ * the next account on the same device (they previously sat in
+ * AsyncStorage across logout — replayable under user B, where the
+ * server 403s them; the payloads themselves still had to die).
+ * `clearAnswerQueue` is ISSUED synchronously, before the first
+ * await, so even the fire-and-forget purge (setSession's sync
+ * different-user path) lands its removeItem before any concurrent
+ * flush can re-read storage — the flush's resurrection guard then
+ * observes the wipe. This purge never rejects: every leg is caught,
+ * so awaiting it in clearSession can never block session teardown
+ * on a storage failure.
  */
 async function purgeCachedServerState(): Promise<void> {
   queryClient.clear();
-  await queryCachePersister.removeClient().catch(() => undefined);
+  const queueCleared = clearAnswerQueue().catch(() => undefined);
+  const cacheCleared = queryCachePersister.removeClient().catch(() => undefined);
+  await Promise.all([cacheCleared, queueCleared]);
 }
 
 export const useSession = create<SessionState>((set, get) => ({
@@ -287,9 +306,14 @@ export const useSession = create<SessionState>((set, get) => ({
     });
     sessionWriteVersion++;
     // §5: logout/expiry is a session boundary — cached server state
-    // (memory + persisted) dies with the session.
-    void purgeCachedServerState();
-    await persistSession(null, null, null, null);
+    // (memory + persisted) AND the exam-answer queue die with the
+    // session. clearSession is async (it already awaits
+    // persistSession), so the purge is awaited in parallel rather
+    // than fire-and-forget: a resolved logout guarantees the ending
+    // session's queue payloads are off-device before the next login
+    // can begin. The purge never rejects (every leg caught), so a
+    // queue/cache storage failure can never block teardown.
+    await Promise.all([purgeCachedServerState(), persistSession(null, null, null, null)]);
     set((s) => ({
       user: null,
       accessToken: null,

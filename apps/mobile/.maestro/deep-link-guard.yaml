@@ -1,4 +1,27 @@
 # deep-link-guard — r430 B2: navigation guards + deep links on device.
+#
+# r431 slice 10 (G2) — ARRIVAL SENTINELS run FIRST, before the guard legs.
+# The guard legs alone were both-blind: they assert the Welcome copy
+# («رحلة تعلم واحدة» + «ابدأ الآن»), but a DROPPED link boots `/` → guest
+# → `/auth` and lands on the identical Welcome — so both legs passed even
+# when the link never arrived (the expo-router initial-URL race, ~150ms,
+# is exactly that failure). The sentinels close the blind spot with two
+# guest-reachable, link-only screens whose copy never appears on the
+# boot/Welcome path:
+#   - ulara://vision/definitely-not-a-slug → «المفهوم غير موجود»
+#     (app/vision/[slug].tsx unknown-slug EmptyState title).
+#   - ulara://dev-gallery → «معرض المكوّنات» (app/dev-gallery.tsx
+#     StackHeader title). The header is shared by both branches of that
+#     screen — the release notice («غير متاح في هذه النسخة») and the dev
+#     gallery — so asserting it proves arrival in either build flavour,
+# whereas the notice title exists only in release builds.
+# Sentinel green ⇒ the link arrived; sentinel red ⇒ link lost OR the
+# guard/flow is broken — never both-blind again.
+#
+# r431 slice 17 (Lane B fix): after Leg 1's clearState launch, a
+# dev-client reconnect block (copied from smoke-role.yaml r373) — see
+# the annotated block below for the run-49459580868 forensics.
+#
 # Leg 1: a cold deep link straight into a role route while logged OUT
 # must land on the Welcome (boot/RoleGate guard), never on the gated
 # dashboard and never on the crash fallback.
@@ -9,9 +32,64 @@
 appId: ly.ulara.app
 name: "r430 — deep link guard (role route logged-out + malformed continue)"
 ---
+# ── Arrival sentinels (r431 G2) — link-only screens, guest-reachable.
+# extendedWaitUntil rides out the cold-boot paint (assertVisible does not
+# scroll, and the first openLink may be the app's cold start), then
+# assertVisible is the proof step — the same wait+assert idiom the guard
+# legs below use with scrollUntilVisible.
+- openLink: "ulara://vision/definitely-not-a-slug"
+- extendedWaitUntil:
+    visible: "المفهوم غير موجود"
+    timeout: 60000
+- assertVisible: "المفهوم غير موجود"
+- openLink: "ulara://dev-gallery"
+- extendedWaitUntil:
+    visible: "معرض المكوّنات"
+    timeout: 60000
+- assertVisible: "معرض المكوّنات"
+# ── Original guard legs (r430 B2), unchanged order and semantics.
 - launchApp:
     appId: ly.ulara.app
     clearState: true
+# ── r431 slice 17: dev-client reconnect after clearState (Lane B).
+# Run 49459580868 forensics (android-smoke-prebuilt-forensics): the
+# sentinels above PASS on the dev-client (openLink works while the
+# Metro-loaded app is warm — commands seq 2–7 COMPLETED), but
+# `launchApp clearState` (= pm clear) wipes the dev client's stored
+# Metro URL, so the relaunch lands on the Expo «Development Build»
+# launcher (DevLauncherActivity in logcat; step-011 hierarchy +
+# screenshot) and the JS never reloads — leg 1 then swipes the
+# launcher for 60s waiting for «ابدأ الآن». NOT a deep-link
+# interception. Fix = the r373 reconnect block smoke-role.yaml proves
+# ×5 per Lane-B run: when the launcher is up, open the
+# expo-development-client link to host Metro (adb reverse maps
+# tcp:8081), ride out the bundle fetch, dismiss the dev-menu intro
+# («Continue») and tools sheet («Go home» → «Close») if they appear.
+# Release builds have no launcher, so the `when` skips it untouched.
+- runFlow:
+    when:
+      visible: "Development Build"
+    commands:
+      - openLink: "ulara://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"
+      - extendedWaitUntil:
+          visible: "ابدأ الآن|Continue|Go home"
+          timeout: 300000
+      - runFlow:
+          when:
+            visible: "Continue"
+          commands:
+            - tapOn: "Continue"
+      - extendedWaitUntil:
+          visible: "ابدأ الآن|Go home"
+          timeout: 60000
+      - runFlow:
+          when:
+            visible: "Go home"
+          commands:
+            - tapOn: "Close"
+      - extendedWaitUntil:
+          visible: "ابدأ الآن"
+          timeout: 120000
 - openLink: "ulara://student/dashboard"
 - scrollUntilVisible:
     element:

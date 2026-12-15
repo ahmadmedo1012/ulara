@@ -32,7 +32,7 @@ export default function BootScreen() {
   const user = useSession((s) => s.user);
   const isHydrated = useSession((s) => s.isHydrated);
   const hydrate = useSession((s) => s.hydrate);
-  const params = useLocalSearchParams<{ continue?: string }>();
+  const params = useLocalSearchParams<{ continue?: string | string[] }>();
 
   // Background refresh of /auth/me (60s stale window). The cached user
   // routes the handoff immediately; when me resolves fresher the effect

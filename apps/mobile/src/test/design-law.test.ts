@@ -12,7 +12,10 @@
  *   · an ad-hoc `shadow*` (ONE surface owns the shadow),
  *   · a gradient outside the skeleton shimmer,
  *   · a `console.*` left behind,
- *   · a second reading-column number (the cap lives in src/design/layout).
+ *   · a second reading-column number (the cap lives in src/design/layout),
+ *   · a zod locales / JSON-schema surface (Metro stubs the locales barrel
+ *     to ar+en — r431; jest keeps real zod, so only this scan + ESLint
+ *     keep a test-only locale habit out of the bundle).
  *
  * WHY A STATIC SCAN when there is also a render net: the render net proves
  * a screen MOUNTS; it cannot see a style the law forbids. These were the
@@ -176,6 +179,20 @@ const RULES: Rule[] = [
   {
     name: "a second reading-column number",
     pattern: /maxWidth:\s*640\b/g,
+    allow: {},
+  },
+  {
+    // r431 — pin the jest/Metro divergence: jest.resolver.js keeps REAL
+    // zod (all 64 locales in Node) while Metro redirects the locales
+    // barrel to ar+en (metro.config.js → metro/zod-locales-stub.js).
+    // Any `.locales` / `toJSONSchema` / `fromJSONSchema` use in bundled
+    // source would pass jest and break (undefined) or regrow the bundle
+    // on device. ESLint bans the same surfaces at error; this scan is
+    // the jest-side pin so the invariant holds even if lint is skipped.
+    // The scan excludes *.test.* files (see sourceFiles) — the ESLint
+    // guard covers those.
+    name: "a zod locales / JSON-schema surface (z.locales / toJSONSchema / fromJSONSchema — Metro stubs locales to ar+en, r431)",
+    pattern: /\.\s*locales\b|\b(?:toJSONSchema|fromJSONSchema)\b/g,
     allow: {},
   },
 ];

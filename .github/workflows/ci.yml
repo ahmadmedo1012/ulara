@@ -65,6 +65,15 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Contract-check (consumed endpoints vs backend source)
         run: node apps/mobile/scripts/contract-check.mjs
+      # r431 slice 11 — Maestro coverage ratchet (dependency-free, static
+      # like contract-check): every apps/mobile/.maestro/*.yaml must be
+      # referenced by a workflow/script or allowlisted inline in the gate.
+      # Seat here, not mobile.yml: the gate's inputs span scripts/** +
+      # .github/workflows/**, which mobile.yml's path filters miss — this
+      # job runs on every push/PR (ci.yml is unfiltered), so a .maestro/**
+      # or gate-script change always runs it.
+      - name: Maestro coverage (no orphaned .maestro flows)
+        run: node scripts/gates/maestro-coverage.mjs
       - name: API types drift (openapi.json to schema.generated.ts)
         run: |
           npx --yes openapi-typescript@7.13.0 docs/api/openapi.json --output apps/mobile/src/api/schema.generated.ts

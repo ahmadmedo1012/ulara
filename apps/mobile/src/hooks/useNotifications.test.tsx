@@ -48,6 +48,41 @@ describe("safeDeepLink", () => {
     expect(safeDeepLink("https://evil.example")).toBeNull();
     expect(safeDeepLink(null)).toBeNull();
   });
+
+  // ── r431 slice 14 (boot gap G7): safeDeepLink delegates to the ONE ──
+  // shared safe-internal-path reader (boot.tsx `safeContinueParam`).
+  // The SAME hostile/benign table is pinned in boot.test.ts — both
+  // readers must agree, always. Trap targets (`/auth/login`) now read
+  // as no-link here too (intended behavior change for the push reader:
+  // consumers treat null as «skip navigation»).
+  it("shared hostile table: external, malformed, control and non-string links read as no-link", () => {
+    const hostile: unknown[] = [
+      "//evil.com",
+      "https://evil.com",
+      "/\\evil",
+      "/path with space",
+      "/student/co\nurses",
+      "/a\tb",
+      "/\u0001x",
+      "/a\u007fb",
+      "%E0%A4%A",
+      ["/a", "/b"],
+      42,
+      null,
+      "",
+      "/auth/login",
+    ];
+    for (const h of hostile) expect(safeDeepLink(h)).toBeNull();
+    expect(() => safeDeepLink("%E0%A4%A")).not.toThrow();
+  });
+
+  it("shared benign table: legitimate push/inbox paths pass unchanged", () => {
+    expect(safeDeepLink("/student/courses/c1")).toBe("/student/courses/c1");
+    expect(safeDeepLink("/teacher/exams/t3?tab=grades")).toBe("/teacher/exams/t3?tab=grades");
+    expect(safeDeepLink("/about")).toBe("/about");
+    expect(safeDeepLink("/student/courses")).toBe("/student/courses");
+    expect(safeDeepLink("/student/dashboard")).toBe("/student/dashboard");
+  });
 });
 
 describe("module surface", () => {
