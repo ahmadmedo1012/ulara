@@ -83,6 +83,17 @@
  *     the next legitimate writeAll overwrites it only AFTER the
  *     quarantine copy exists, and the unlocked snapshot-read stays a
  *     read (no removeItem race with a concurrent enqueue).
+ *   · FORMAT VERSION (slice 18, gap 9): the main key holds an
+ *     envelope `{ v: 1, items: [...] }` — a bare JSON array is
+ *     written by NO current code path. Reads shape-sniff: a bare
+ *     array is the legacy v0 blob (validated per-item exactly as
+ *     before; the first `writeAll` after an update migrates it in
+ *     place to v1 under the SAME key, so the session wipe needs no
+ *     second key); a `{ v: 1, items }` object reads its items; ANY
+ *     other JSON shape — a future `v > 1` envelope included — takes
+ *     the slice-6 corruption path verbatim (whole raw blob to the
+ *     dead-letter slot + one `queue_corrupt_quarantined`
+ *     diagnostic + []). Never a crash, never silent.
  *   · DURABILITY HONESTY (slice 6): `writeAll` no longer swallows a
  *     failed `setItem` — it records `queue_write_failed` and throws
  *     `QueueStorageError`. `enqueueAnswer` therefore REJECTS when the
@@ -93,8 +104,8 @@
  *     (sent items stay in storage and re-send harmlessly next flush
  *     rather than the removal being lied about); the screen's
  *     flushQueue catches it and reconciles chips from a fresh peek.
- *   · CONCURRENCY (slice 5): the whole queue is one JSON array under
- *     one AsyncStorage key, so every read-modify-write is serialized
+ *   · CONCURRENCY (slice 5): the whole queue is one versioned envelope
+ *     under one AsyncStorage key, so every read-modify-write is serialized
  *     on a module-level promise-chain mutex (`withMutationLock`):
  *     enqueue's read+write, removeAnswer, clearAnswerQueue, and the
  *     flush's final writeback. The flush's snapshot-read and its
@@ -115,6 +126,27 @@ import { recordSessionDiagnostic } from "@/lib/sessionDiagnostics";
  * (the retired pre-ULARA fallback was removed; a queued-but-unsent
  * answer from a dev-phase install re-sends from the exam screen). */
 export const ANSWER_QUEUE_STORAGE_KEY = "ula-mobile-exam-answer-queue";
+
+/** On-disk format version of the main queue blob (slice 18, gap 9):
+ * `{ v: 1, items: [...] }` under `ANSWER_QUEUE_STORAGE_KEY`.
+ * Format 0 is the legacy bare JSON array every pre-envelope build
+ * wrote — still READ (per-item validation identical), never written
+ * again; the first `writeAll` migrates it in place under the same
+ * key. Bump ONLY with a `readAll` branch that keeps reading every
+ * older shape; a blob from a newer format is quarantined whole
+ * (dead-letter + diagnostic + []), never crashed on, never silently
+ * discarded. Contrast `QUERY_CACHE_BUSTER` in persistence.ts — the
+ * query cache discards a mismatched blob outright (its 24h maxAge
+ * re-fetch makes that safe), but queued answers are user taps with
+ * no re-fetch, so an unreadable queue blob is preserved as
+ * forensic evidence instead. */
+export const ANSWER_QUEUE_FORMAT_VERSION = 1;
+
+/** The serialized main-queue envelope persisted under the key. */
+export interface AnswerQueueEnvelope {
+  v: typeof ANSWER_QUEUE_FORMAT_VERSION;
+  items: QueuedAnswer[];
+}
 
 /** Dead-letter slot for a corrupt queue blob (slice 6): the raw bytes
  * of the LAST unparseable/non-array blob, verbatim. Exactly ONE slot —
@@ -290,14 +322,29 @@ async function readAll(): Promise<QueuedAnswer[]> {
     await quarantineCorruptBlob(raw);
     return [];
   }
-  if (!Array.isArray(parsed)) {
-    // Valid JSON, wrong shape: same corruption contract as above —
-    // there are no valid entries to keep, so nothing is silently lost.
+  // Format sniff (slice 18, gap 9): a bare array is the legacy v0
+  // blob; a v1 envelope reads its items; every other JSON shape —
+  // a future `v > 1` envelope, a v1 envelope whose `items` is not an
+  // array, or any non-array JSON — takes the slice-6 corruption
+  // path verbatim (dead-letter + diagnostic + []): there are no
+  // readable entries to keep, so nothing is silently lost.
+  let rawItems: unknown[] | null = null;
+  if (Array.isArray(parsed)) {
+    rawItems = parsed;
+  } else if (
+    parsed !== null &&
+    typeof parsed === "object" &&
+    (parsed as { v?: unknown }).v === ANSWER_QUEUE_FORMAT_VERSION &&
+    Array.isArray((parsed as { items?: unknown }).items)
+  ) {
+    rawItems = (parsed as { items: unknown[] }).items;
+  }
+  if (rawItems === null) {
     await quarantineCorruptBlob(raw);
     return [];
   }
-  const valid = parsed.filter(isQueuedAnswer);
-  const invalidCount = parsed.length - valid.length;
+  const valid = rawItems.filter(isQueuedAnswer);
+  const invalidCount = rawItems.length - valid.length;
   if (invalidCount > 0) {
     // Keep the valid entries (byte-identical path for them); the
     // invalid ones are dropped LOUDLY (one diagnostic, counted) —
@@ -313,7 +360,10 @@ async function readAll(): Promise<QueuedAnswer[]> {
 
 async function writeAll(items: QueuedAnswer[]): Promise<void> {
   try {
-    await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, JSON.stringify(items));
+    // Envelope write (slice 18, gap 9): every write is format v1,
+    // which also migrates a legacy v0 bare array in place.
+    const envelope: AnswerQueueEnvelope = { v: ANSWER_QUEUE_FORMAT_VERSION, items };
+    await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, JSON.stringify(envelope));
   } catch (error) {
     // Durability honesty (slice 6): a rejected setItem (quota/transient
     // native failure) means these items are NOT durable. Record it and

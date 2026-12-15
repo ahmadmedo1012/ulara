@@ -9,6 +9,7 @@ import { ApiError } from "@/api/client";
 import {
   ANSWER_QUEUE_DEADLETTER_STORAGE_KEY,
   ANSWER_QUEUE_FAILED_STORAGE_KEY,
+  ANSWER_QUEUE_FORMAT_VERSION,
   ANSWER_QUEUE_STORAGE_KEY,
   MAX_ATTEMPTS,
   QueueStorageError,
@@ -505,13 +506,101 @@ describe("concurrency — enqueue/flush serialization (slice 5, gap 3)", () => {
 });
 
 describe("storage honesty", () => {
-  it("persists under the documented key as JSON", async () => {
+  it("persists under the documented key as a v1 envelope", async () => {
     await enqueueAnswer(mcq("q1", 1));
     const raw = await AsyncStorage.getItem(ANSWER_QUEUE_STORAGE_KEY);
     expect(raw).toBeTruthy();
-    const parsed = JSON.parse(raw as string) as QueuedAnswer[];
-    expect(parsed).toHaveLength(1);
-    expect(parsed[0].id).toBe("a1:q1");
+    const parsed = JSON.parse(raw as string) as { v: number; items: QueuedAnswer[] };
+    expect(parsed.v).toBe(ANSWER_QUEUE_FORMAT_VERSION);
+    expect(parsed.items).toHaveLength(1);
+    expect(parsed.items[0].id).toBe("a1:q1");
+  });
+});
+
+describe("storage envelope version (slice 18, gap 9)", () => {
+  const queueDiagnostics = () => getSessionDiagnostics().filter((e) => e.outcome === "queue");
+  const validItem = (questionId: string, enqueuedAt: number): QueuedAnswer => ({
+    id: `a1:${questionId}`,
+    attemptId: "a1",
+    questionId,
+    choiceIndex: 2,
+    enqueuedAt,
+    attempts: 0,
+  });
+
+  beforeEach(() => {
+    resetSessionDiagnostics();
+  });
+
+  it("legacy bare-array blob (v0) loads with per-item validation; the next write migrates it to the v1 envelope in place", async () => {
+    await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, JSON.stringify([validItem("q2", 20), validItem("q1", 10)]));
+    expect((await peekAnswers()).map((q) => q.id)).toEqual(["a1:q1", "a1:q2"]);
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBeNull();
+    expect(queueDiagnostics()).toEqual([]);
+    await enqueueAnswer({ ...mcq("q3", 1), now: 30 });
+    const parsed = JSON.parse((await AsyncStorage.getItem(ANSWER_QUEUE_STORAGE_KEY)) as string) as {
+      v: number;
+      items: QueuedAnswer[];
+    };
+    expect(parsed.v).toBe(1);
+    expect(parsed.items.map((q) => q.id)).toEqual(["a1:q1", "a1:q2", "a1:q3"]);
+  });
+
+  it("v1 roundtrip: envelope survives enqueue→peek→flush; an emptied queue persists as v1 with no items", async () => {
+    await enqueueAnswer({ ...mcq("q1", 1), now: 10 });
+    expect((await peekAnswers()).map((q) => q.id)).toEqual(["a1:q1"]);
+    const report = await flushAnswers(async () => undefined);
+    expect(report).toMatchObject({ sent: 1, remaining: 0 });
+    expect(JSON.parse((await AsyncStorage.getItem(ANSWER_QUEUE_STORAGE_KEY)) as string)).toEqual({ v: 1, items: [] });
+    expect(await peekAnswers()).toEqual([]);
+  });
+
+  it("v1 envelope with an invalid item keeps the valid entries + ONE counted diagnostic, no dead-letter", async () => {
+    const valid = validItem("q1", 10);
+    await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, JSON.stringify({ v: 1, items: [valid, { id: 123 }] }));
+    expect(await peekAnswers()).toEqual([valid]);
+    expect(queueDiagnostics()).toMatchObject([
+      { reason: "queue_invalid_items_dropped", source: "queue", count: 1 },
+    ]);
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBeNull();
+  });
+
+  it("future v2 blob: quarantined whole to dead-letter + diagnostic + [], never crashes, main key untouched by reads, flush sends nothing", async () => {
+    const blob = JSON.stringify({ v: 2, items: [validItem("q1", 10)] });
+    await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, blob);
+    await expect(peekAnswers()).resolves.toEqual([]);
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBe(blob);
+    expect(queueDiagnostics()).toMatchObject([{ reason: "queue_corrupt_quarantined", source: "queue" }]);
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_STORAGE_KEY)).toBe(blob);
+    // Repeated peeks of the same future blob stay deduped (no ring spam).
+    await peekAnswers();
+    expect(queueDiagnostics()).toHaveLength(1);
+    let sends = 0;
+    const report = await flushAnswers(async () => {
+      sends += 1;
+    });
+    expect(sends).toBe(0);
+    expect(report).toMatchObject({ sent: 0, failed: 0, dropped: 0, exhausted: 0, remaining: 0 });
+    expect(await peekAnswers()).toEqual([]);
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBe(blob);
+  });
+
+  it("malformed v1 envelope (items not an array) takes the same quarantine path as any wrong shape", async () => {
+    const blob = JSON.stringify({ v: 1, items: "nope" });
+    await AsyncStorage.setItem(ANSWER_QUEUE_STORAGE_KEY, blob);
+    await expect(peekAnswers()).resolves.toEqual([]);
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBe(blob);
+    expect(queueDiagnostics()).toMatchObject([{ reason: "queue_corrupt_quarantined", source: "queue" }]);
+  });
+
+  it("wipe (clearAnswerQueue) clears the envelope key and both quarantine slots", async () => {
+    await enqueueAnswer(mcq("q1", 1));
+    await AsyncStorage.setItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY, "{oops");
+    await AsyncStorage.setItem(ANSWER_QUEUE_FAILED_STORAGE_KEY, JSON.stringify(validItem("q9", 1)));
+    await clearAnswerQueue();
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_STORAGE_KEY)).toBeNull();
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_DEADLETTER_STORAGE_KEY)).toBeNull();
+    expect(await AsyncStorage.getItem(ANSWER_QUEUE_FAILED_STORAGE_KEY)).toBeNull();
   });
 });
 
