@@ -147,7 +147,7 @@ describe('ErrorState — Arabic-first error detail (15-j P0-1, 16-E10)', () => {
     expect(screen.getByText('الصفحة خارج نطاق المستند')).toBeInTheDocument();
   });
 
-  it('never renders a Latin-only API message — generic Arabic refusal + the machine code for support', () => {
+  it('never renders a Latin-only API message — generic Arabic refusal only, machine code stays off visible copy (r431)', () => {
     const error = {
       response: {
         status: 400,
@@ -156,19 +156,26 @@ describe('ErrorState — Arabic-first error detail (15-j P0-1, 16-E10)', () => {
     };
     render(<ErrorState error={error} />);
     expect(screen.queryByText('Validation failed')).toBeNull();
-    // The generic refusal + the code share the desc line — grab the
-    // line via the code and assert both, bidi-isolated mono for the
-    // Latin run.
-    const desc = screen.getByText('VALIDATION_ERROR').closest('.state-desc')!;
+    expect(screen.queryByText('VALIDATION_ERROR')).toBeNull();
+    // Visible copy is honest Arabic only — no machine code (ERR_* or
+    // otherwise) in textContent. The code stays reachable for
+    // support/diagnostics as a data attribute, not rendered text.
+    const desc = screen.getByText('تعذَّر إتمام الطلب، حاول مرة أخرى.').closest('.state-desc')!;
     expect(desc).not.toBeNull();
-    expect(desc).toHaveTextContent('تعذَّر إتمام الطلب، حاول مرة أخرى.');
-    expect(desc.querySelector('bdi.font-mono')).toHaveTextContent('VALIDATION_ERROR');
+    expect(desc.textContent).toBe('تعذَّر إتمام الطلب، حاول مرة أخرى.');
+    expect(desc.textContent).not.toContain('VALIDATION_ERROR');
+    expect(desc.textContent).not.toContain('ERR_');
+    expect(desc.querySelector('bdi.font-mono')).toBeNull();
+    expect(desc).toHaveAttribute('data-support-code', 'VALIDATION_ERROR');
   });
 
-  it('an API refusal without a code shows the generic refusal alone', () => {
+  it('an API refusal without a code shows the generic refusal alone, with no data-support-code', () => {
     const error = { response: { status: 500, data: { error: { message: 'Internal server error' } } } };
     render(<ErrorState error={error} />);
-    expect(screen.getByText('تعذَّر إتمام الطلب، حاول مرة أخرى.')).toBeInTheDocument();
+    const desc = screen.getByText('تعذَّر إتمام الطلب، حاول مرة أخرى.').closest('.state-desc')!;
+    expect(desc).toBeInTheDocument();
+    expect(desc.textContent).not.toContain('ERR_');
+    expect(desc).not.toHaveAttribute('data-support-code');
   });
 
   it('keeps the connection-advice default for network faults (no response at all)', () => {
