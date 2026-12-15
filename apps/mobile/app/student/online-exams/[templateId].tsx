@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { AppState, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,6 +12,7 @@ import Clock from "lucide-react-native/icons/clock";
 import Flag from "lucide-react-native/icons/flag";
 import Hourglass from "lucide-react-native/icons/hourglass";
 import LayoutGrid from "lucide-react-native/icons/layout-grid";
+import { isSessionUnverified, subscribeSessionUnverified } from "@/api/client";
 import { examsApi, type ReviewPayload, type StartExamPayload, type SubmitExamResult } from "@/api/exams";
 import { useInstitutionScope } from "@/hooks/useInstitutionScope";
 import { usePalette, useStatusTones } from "@/design/theme";
@@ -551,8 +552,9 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
   );
 
   /* flush on reconnect + once per attempt while online (relaunch with a
-     resumed attempt may still hold queued answers from last session) —
-     both live inside ExamNetGate, mounted only while the attempt runs. */
+     resumed attempt may still hold queued answers from last session) +
+     on session recovery (slice 8: unverified→verified while online) —
+     all live inside ExamNetGate, mounted only while the attempt runs. */
 
   /* ── per-question autosave (chained online, durable offline) ─────── */
 
@@ -1317,11 +1319,13 @@ function ExamAttemptScreen({ templateId }: { templateId: string }) {
  * fail. The gate mounts exactly while an attempt is live (when
  * connectivity actually matters), keeps the runner's `isOnlineRef`
  * current for the queue-vs-direct save plan, drives the reconnect flush
- * (durable queue → server) + the once-per-attempt flush, and renders the
- * honest offline line. Production behavior is identical to the hook at
- * the top; the render net simply never reaches this branch.
+ * (durable queue → server) + the once-per-attempt flush + the
+ * session-recovery flush (slice 8), and renders the honest offline
+ * line. Production behavior is identical to the hook at the top; the
+ * render net simply never reaches this branch. Exported by name for
+ * the recovery suite (the route-helper pattern above).
  */
-function ExamNetGate({
+export function ExamNetGate({
   attemptId,
   isOnlineRef,
   onFlush,
@@ -1332,7 +1336,15 @@ function ExamNetGate({
 }) {
   const tones = useStatusTones();
   const { isOnline } = useNetworkStatus();
+  // Slice 8 — the session-recovery line: a transient refresh failure
+  // keeps the session unverified (client.ts), and the ladder /
+  // foreground / regain retry flips it back from inside the client
+  // with NO NetInfo change for this gate to re-render on. Subscribing
+  // to the flip is the only honest trigger; polling isSessionUnverified
+  // on renders would miss a recovery on a steady online line.
+  const sessionUnverified = useSyncExternalStore(subscribeSessionUnverified, isSessionUnverified);
   const wasOnlineRef = useRef(isOnline);
+  const wasUnverifiedRef = useRef(sessionUnverified);
   const flushedRef = useRef(false);
 
   useEffect(() => {
@@ -1340,16 +1352,28 @@ function ExamNetGate({
   }, [isOnline, isOnlineRef]);
 
   useEffect(() => {
-    const reconnected = wasOnlineRef.current === false;
+    const wasOnline = wasOnlineRef.current;
     wasOnlineRef.current = isOnline;
-    if (!isOnline) return;
+    const wasUnverified = wasUnverifiedRef.current;
+    wasUnverifiedRef.current = sessionUnverified;
+    const reconnected = wasOnline === false && isOnline;
+    const recovered = wasUnverified && !sessionUnverified;
+    // Flush ONLY on verified + online: never while unverified (the
+    // sends would burn attempts against a token the server has not
+    // re-minted) and never while offline. A recovery that lands while
+    // offline is not lost — the later reconnect flushes then.
+    if (!isOnline || sessionUnverified) return;
     // flush on reconnect (announce) + once per attempt while online —
     // a relaunch with a resumed attempt may still hold queued answers
-    // from the previous session.
-    if (!reconnected && flushedRef.current) return;
+    // from the previous session — + on the unverified→verified
+    // transition (slice 8). Recovery does not announce: connectivity
+    // did not necessarily return (the ladder can succeed on a steady
+    // online line), and the reconnect flush already owns that toast.
+    // Double-flushes need no new guard: flushAnswers is single-flight.
+    if (!reconnected && !recovered && flushedRef.current) return;
     flushedRef.current = true;
     void onFlush(attemptId, reconnected);
-  }, [isOnline, attemptId, onFlush]);
+  }, [isOnline, sessionUnverified, attemptId, onFlush]);
 
   if (isOnline) return null;
   return (

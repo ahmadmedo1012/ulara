@@ -205,6 +205,34 @@ function isDefinitiveRefreshRefusal(status: number): boolean {
  */
 let sessionUnverified = false;
 
+/** Flips of `sessionUnverified` (slice 8) — the ladder, api()'s own
+ * 401 recovery and retrySessionRefresh() all settle the flag from
+ * inside this module, so a consumer that must REACT to a recovery
+ * (the exam screen's queue flush) cannot poll a steady-state render
+ * line: it subscribes here, exactly like serverLine's bus. Listeners
+ * take no argument — read the flag via isSessionUnverified().
+ * Notification is NOT every assignment: entering unverified and a
+ * VERIFIED recovery notify; a definitive refusal settles the flag
+ * silently — it is not a recovery (a flush trigger must never read
+ * it as one), and the expiry it precedes unmounts consumers anyway. */
+const sessionUnverifiedListeners = new Set<() => void>();
+
+export function subscribeSessionUnverified(listener: () => void): () => void {
+  sessionUnverifiedListeners.add(listener);
+  return () => {
+    sessionUnverifiedListeners.delete(listener);
+  };
+}
+
+function setSessionUnverified(next: boolean, verifiedRecovery = false): void {
+  if (sessionUnverified === next) return;
+  sessionUnverified = next;
+  // Notify on entering unverified and on a verified recovery;
+  // a definitive settle (next=false, not a recovery) stays silent.
+  if (!next && !verifiedRecovery) return;
+  sessionUnverifiedListeners.forEach((listener) => listener());
+}
+
 async function tryRefresh(source?: string): Promise<RefreshOutcome> {
   const bridge = authBridge;
   if (!bridge) return { ok: false, definitive: false, reason: "refresh_transient_other" };
@@ -295,12 +323,12 @@ function scheduleSessionRefreshRetry(): void {
     recordSessionDiagnostic("refresh", "refresh_ladder_step", { source: "ladder", retryStep });
     const outcome = await tryRefresh("ladder");
     if (outcome.ok) {
-      sessionUnverified = false;
+      setSessionUnverified(false, true);
       retryStep = 0;
       return;
     }
     if (outcome.definitive) {
-      sessionUnverified = false;
+      setSessionUnverified(false);
       retryStep = 0;
       authBridge?.onSessionExpired("refresh_ladder_definitive");
       return;
@@ -324,11 +352,11 @@ export async function retrySessionRefresh(source?: string): Promise<boolean> {
   clearSessionRefreshRetry();
   const outcome = await tryRefresh(source ?? "recovery");
   if (outcome.ok) {
-    sessionUnverified = false;
+    setSessionUnverified(false, true);
     return true;
   }
   if (outcome.definitive) {
-    sessionUnverified = false;
+    setSessionUnverified(false);
     bridge.onSessionExpired("refresh_recovery_definitive");
     return false;
   }
@@ -367,7 +395,7 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
     if (res.status === 401 && !_isRetry && !path.startsWith("/auth/")) {
       const outcome = await tryRefresh("api_401");
       if (outcome.ok) {
-        sessionUnverified = false;
+        setSessionUnverified(false, true);
         clearSessionRefreshRetry();
         return api<T>(path, { ...opts, _isRetry: true });
       }
@@ -375,7 +403,7 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
         // The server refused the credential — the session is really over.
         // r379 D01 — the reason reaches the session layer so exactly one
         // SESSION_LOGOUT event (with this code) is recorded at clear.
-        sessionUnverified = false;
+        setSessionUnverified(false);
         clearSessionRefreshRetry();
         authBridge?.onSessionExpired(outcome.reason);
         throw new ApiError("UNAUTHENTICATED", "انتهت صلاحية الجلسة — سجّل الدخول من جديد", 401);
@@ -386,7 +414,7 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
       // NetInfo regain) re-attempt the refresh without user action.
       // r379 D01 — the kept session is itself evidence (SESSION_KEPT
       // telemetry → OWNER inbox): the device pass proves survival.
-      sessionUnverified = true;
+      setSessionUnverified(true);
       recordSessionDiagnostic("logout_prevented", outcome.reason, {
         status: outcome.status,
         source: "api_401",
@@ -512,6 +540,7 @@ export const __clientInternals = {
     clearSessionRefreshRetry();
     authBridge = null;
     refreshInFlight = null;
+    sessionUnverifiedListeners.clear();
     sessionUnverified = false;
     retryLadder = [1_500, 4_000, 10_000];
   },
