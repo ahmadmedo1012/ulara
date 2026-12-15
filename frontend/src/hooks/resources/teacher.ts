@@ -112,7 +112,7 @@ export function useTeacherStudents(offeringId: string | undefined) {
   });
 }
 
-export interface OfferingAnalytics {
+interface OfferingAnalytics {
   enrolled: number;
   totalSessions: number;
   overallAttendance: number;
@@ -130,7 +130,7 @@ export function useOfferingAnalytics(offeringId: string | undefined) {
   });
 }
 
-export interface RecordAttendanceInput {
+interface RecordAttendanceInput {
   offeringId: string;
   date: string; // ISO
   topic?: string;
@@ -263,7 +263,7 @@ export function useMarkAllMessagesRead() {
  * page key (prefix match — the same grammar as
  * useMarkAllMessagesRead above) so the sent row + the unread meta
  * refetch together. ──────────────────────────────────────────── */
-export interface SendMessageInput {
+interface SendMessageInput {
   toUserId: string;
   body: string;
 }
@@ -286,7 +286,7 @@ export function useSendMessage() {
  * could never run create → submit → grade. Both mutations invalidate
  * the same read models the pages render. ──────────────────────── */
 
-export interface CreateAssignmentInput {
+interface CreateAssignmentInput {
   offeringId: string;
   title: string;
   description?: string;
@@ -314,7 +314,7 @@ export function useCreateAssignment() {
   });
 }
 
-export interface CreateMaterialInput {
+interface CreateMaterialInput {
   offeringId: string;
   name: string;
   description?: string;
@@ -350,7 +350,7 @@ export function useCreateMaterial() {
  * The timeout widens from the instance's 20s to 120s: a 20MiB PDF at
  * a typical uplink outruns 20s easily — the upload would abort
  * mid-transfer no matter how honest the progress bar is. */
-export interface UploadMaterialFileInput {
+interface UploadMaterialFileInput {
   offeringId: string;
   name: string;
   description?: string;
@@ -403,7 +403,7 @@ export function useTeacherRisks() {
 }
 
 // ── Curriculum AI ──────────────────────────────────────────────
-export interface CurriculumSuggestion {
+interface CurriculumSuggestion {
   courseName: string;
   currentLectureCount: number;
   suggestedTotalLectures: number;
@@ -419,7 +419,7 @@ export function useCurriculumSuggest() {
 }
 
 // ── Teacher profile + live sessions ──────────────────────────
-export interface TeacherFullProfile {
+interface TeacherFullProfile {
   userId: string;
   name: string;
   firstName: string;
@@ -467,7 +467,7 @@ export function useMyTeacherProfile() {
   });
 }
 
-export interface UpdateTeacherProfilePayload {
+interface UpdateTeacherProfilePayload {
   bio?: string | null;
   officeLocation?: string | null;
   officeHours?: string | null;
@@ -499,7 +499,7 @@ export function useUpdateTeacherProfile() {
 export type GradeKindFE = 'HOMEWORK' | 'QUIZ_1' | 'QUIZ_2' | 'MIDTERM' | 'PROJECT' | 'FINAL';
 
 /** One row of the grades upsert body (zod gradeItemSchema). */
-export interface OfferingGradeItem {
+interface OfferingGradeItem {
   studentId: string;
   kind: GradeKindFE;
   /** 0..100, and must fit within maxScore (the P2-15 cross-field guard). */
@@ -513,7 +513,7 @@ export interface OfferingGradeItem {
 }
 
 /** The POST /offerings/:id/grades body. */
-export interface UpsertOfferingGradesInput {
+interface UpsertOfferingGradesInput {
   grades: OfferingGradeItem[];
 }
 
@@ -554,7 +554,7 @@ export interface OfferingGradeRow {
 }
 
 /** The wire shape before the Decimal normalization (see above). */
-export interface OfferingGradeWireRow extends Omit<OfferingGradeRow, 'score'> {
+interface OfferingGradeWireRow extends Omit<OfferingGradeRow, 'score'> {
   score: string | number;
 }
 

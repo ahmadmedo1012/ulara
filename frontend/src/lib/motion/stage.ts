@@ -36,13 +36,13 @@ import { getMotionEase } from './tokens';
 let registered = false;
 
 /** Register every plugin exactly once (idempotent, module-level). */
-export function registerStage(): void {
+function registerStage(): void {
   if (registered) return;
   registered = true;
   gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, Flip, useGSAP);
 }
 
-export { Flip };
+
 
 /** Parse «cubic-bezier(a, b, c, d)» (computed token value) → CustomEase arg. */
 function bezierArg(tokenValue: string): string | null {
@@ -164,7 +164,7 @@ export function splitStageWords(target: Element): SplitText {
   });
 }
 
-export { gsap, ScrollTrigger, SplitText, useGSAP };
+export { gsap, ScrollTrigger, useGSAP };
 
 /* Register on import: scenes create ScrollTrigger tweens as their
    first GSAP act, before any helper runs — registration must already

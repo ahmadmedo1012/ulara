@@ -13,7 +13,7 @@ export { CompletionTick } from './CompletionTick';
  * (the named view-transition pair + its VT-armed navigation). */
 export { CourseVtLink, courseVtName, useCourseVtNavigate, useCourseVtTitle } from './CourseVt';
 /* r405 W2 — the lecture twin of the shared-element pair. */
-export { LectureVtLink, lectureVtName, useLectureVtNavigate, useLectureVtTitle } from './CourseVt';
+export { LectureVtLink, lectureVtName, useLectureVtTitle } from './CourseVt';
 /* R319 (c2-G1): StudentSheet was retired pre-wire — the shared shell
  * (C2-G2's SheetFrame + SheetGrain + PageHeader ambient sheet code)
  * now owns the frame/grain/SHEET S-01 register on every authenticated

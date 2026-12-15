@@ -36,7 +36,7 @@ function dayFloor(d: Date): number {
   return x.getTime();
 }
 
-export interface SemesterWeeks {
+interface SemesterWeeks {
   /** 1-based current week index, clamped into [1, totalWeeks]. */
   week: number;
   /** Whole weeks the term spans (≥1). */

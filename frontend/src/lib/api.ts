@@ -24,7 +24,7 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
    surface with no importer (knip.unusedExports). */
 const ApiEnvelopeSchema = z.object({ data: z.unknown() });
 
-export type ApiSchema<T> = z.ZodType<T>;
+type ApiSchema<T> = z.ZodType<T>;
 
 /* ── r178: institution domain (multi-institution foundation) ────────
  *
@@ -287,7 +287,7 @@ const DEFAULT_TIMEOUT_MS = 20_000;
 
 /** The slice of the old axios progress event the two upload hooks
  *  read (`e.loaded`, `e.total`). */
-export interface ApiProgressEvent {
+interface ApiProgressEvent {
   loaded: number;
   total?: number;
 }
