@@ -551,6 +551,12 @@ a.sg-row-link {
 .sg-flag[data-tone='signal'] { color: var(--accent-ink); border-color: var(--accent); } /* r397 F-010: text seat --accent-ink (4.28:1 → 5.02:1 dark); the border stays the fill seat */
 .sg-flag[data-tone='positive'] { color: var(--success-ink); border-color: color-mix(in srgb, var(--success) 55%, var(--rule)); }
 .sg-flag[data-tone='danger'] { color: var(--danger-ink); border-color: color-mix(in srgb, var(--danger) 55%, var(--rule)); }
+
+/* r441: world-contract text tones for the shared signal/positive flags. */
+@layer pages {
+  .sg-flag[data-tone='signal'] { color: var(--w-amber-text) !important; }
+  .sg-flag[data-tone='positive'] { color: var(--w-ok-text) !important; }
+}
 .sg-flag[data-tone='quiet'] { color: var(--text-faint); }
 
 /* ═══ 5 · THE COORDINATE READOUT ════════════════════════════════════

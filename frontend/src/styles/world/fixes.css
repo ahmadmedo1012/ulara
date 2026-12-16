@@ -517,10 +517,6 @@ label:has(> input:is([type='checkbox'], [type='radio'])) > input:is([type='check
 
 @layer pages {
 
-  /* status flags — signal + positive text seats */
-  .sg-flag[data-tone='signal'] { color: var(--w-amber-text) !important; }
-  .sg-flag[data-tone='positive'] { color: var(--w-ok-text) !important; }
-
   /* SettingsPage's section chip: the Latin mono INBOX register retired
      for the Arabic pill (lane-3 request (f)) — Arabic never tracks or
      uppercases; the chip rides the tactile pill register */
