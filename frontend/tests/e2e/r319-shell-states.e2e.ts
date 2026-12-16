@@ -50,14 +50,17 @@ const BASE_URL = process.env.ULARA_E2E_BASE_URL ?? 'http://localhost:5173';
 /* Evidence frames — the R319 board's owner-screenshot re-shoot mandate. */
 const EVIDENCE_DIR = path.resolve(process.cwd(), '..', 'audits', 'evidence', 'r319-shell');
 const THEMES = ['light', 'dark'] as const;
-/* r404 §6b/§11b re-pin: the phone frame is the theme-INVERTED ink
-   panel — the drawer sheet AND the bottom dock both paint --w-ink
-   (light #1E1A3C / dark #F5EFE2). Same assertion strength — exact
-   opaque rgb equality. (The paper-era sheet/dock grounds are retired;
-   the ios suite asserts the same INK seats and passes 8/8.) */
+/* r438 re-pin (wave 1's C2 re-key, completed here): the phone frame
+   ground is the r436 C2 rail — the drawer sheet AND the bottom dock
+   both paint --w-paper-2 (light #F4ECDC / dark #1B1733). The r404
+   theme-inverted ink frame (light #1E1A3C / dark #F5EFE2) retired with
+   the r436 C2 ruling (one warm paper family, both themes). Same
+   assertion strength — exact opaque rgb equality. (The ios suite's
+   contracts re-keyed the identical seats in 648f4a70 and pass 8/8;
+   measured exact at 390, both themes, drawer open + dock live.) */
 const INK: Record<(typeof THEMES)[number], string> = {
-  light: 'rgb(30, 26, 60)',
-  dark: 'rgb(245, 239, 226)',
+  light: 'rgb(244, 236, 220)',
+  dark: 'rgb(27, 23, 51)',
 };
 
 /* ─── WCAG contrast math (real in-page functions, computed values) ─── */
@@ -427,9 +430,10 @@ for (const theme of THEMES) {
         };
       });
 
-      // the sheet: opaque ink — the r404 §6b phone frame, alpha 1
-      // (never the 0.86 chrome glass, never a tint)
-      expect(sheet.drawerBg, 'the drawer IS the opaque ink sheet (r404 §6b)').toBe(INK[theme]);
+      // the sheet: the opaque C2 rail — --w-paper-2, alpha 1 (r436 C2,
+      // re-keyed from the retired r404 §6b ink frame; never the 0.86
+      // chrome glass, never a tint)
+      expect(sheet.drawerBg, 'the drawer paints the opaque rail sheet (--w-paper-2)').toBe(INK[theme]);
 
       // dynamic viewport height, not the tall layout viewport
       expect(parseFloat(sheet.drawerH)).toBeLessThanOrEqual(sheet.viewportH + 0.5);
@@ -579,13 +583,13 @@ for (const theme of THEMES) {
         };
       });
 
-      // OPAQUE ink — alpha 1 (the translucent glass is dead; the r404
-      // §11b dock ground rules supersede §11's paper dock at same specificity)
+      // OPAQUE rail — alpha 1 (the translucent glass is dead; the r436 C2
+      // rail ground re-keys the r404 §11b ink dock at same specificity)
       const m = dock.bg.match(/rgba?\(([^)]+)\)/)!;
       const parts = m[1]!.split(',').map((x) => parseFloat(x));
       const alpha = parts.length > 3 ? parts[3]! : 1;
       expect(alpha, `dock bg ${dock.bg} must be alpha 1`).toBe(1);
-      expect(dock.bg, 'the dock paints the opaque ink (r404 §11b)').toBe(INK[theme]);
+      expect(dock.bg, 'the dock paints the opaque rail (--w-paper-2)').toBe(INK[theme]);
       expect(dock.backdrop).toBe('none');
 
       // 1px structural top hairline
