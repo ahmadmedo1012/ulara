@@ -21,6 +21,20 @@
  *     monumental-face preload is STRIPPED — those documents stop
  *     donating their first ~270ms of pipe to a face they never paint
  *     (the landing document keeps it: the h1 IS Jomhuria).
+ *   · r438 wave 5: routes whose LCP element is the kh hero (the auth
+ *     funnel) seat the kh rise's OWN face — Reem Kufi Arabic 700 (9KB).
+ *     MEASURED (slow-4G+4×CPU, h2): the kh hero paints Reem Kufi 700
+ *     (the .auth-form-title display seat), and that face rode no
+ *     preload — it was discovered only when the kinetic heading
+ *     mounted (~3.07s), gating the rise; the LCP read 3.64–3.80s.
+ *     Seated, the face rides the entry wave, the @font-face resolves
+ *     from cache at mount, and the r437 fonts.ready gate releases the
+ *     rise ~1.5s earlier. The r427 "auth paints the monumental face"
+ *     premise retires with the measurement: NO visible login seat
+ *     paints Jomhuria — computed families at 390 read Reem Kufi
+ *     600/700 (brand + hero) + IBM Plex 400/600/700 (everything
+ *     else) — so the 43KB Jomhuria preload strips from the auth
+ *     documents too.
  *
  * No inline scripts → the CSP script hashes are untouched
  * (check:csp-hash stays green). Vercel serves the documents through
@@ -46,6 +60,10 @@ const ROUTES: Array<{
   chunkPrefix: string;
   /** keep the Jomhuria preload (only the landing's h1 paints it) */
   keepJomhuria: boolean;
+  /** r438 wave 5 — extra font-face preloads this route's LCP paints
+   *  (the kh rise waits document.fonts.ready — every face it paints
+   *  must ride the entry wave, never a post-paint discovery hop) */
+  preloadFonts?: string[];
 }> = [
   { route: '/', file: 'landing.html', chunkPrefix: 'LandingPage', keepJomhuria: true },
   /* /about and /help share the PublicPages chunk (App.tsx lazy-imports
@@ -55,11 +73,16 @@ const ROUTES: Array<{
   { route: '/about', file: 'about.html', chunkPrefix: 'PublicPages', keepJomhuria: false },
   /* r437 — the auth funnel joins: the login cell's LCP measured 3.66s
      (kh-word painted at 3.66s; its chunk wave started at 2.25s), and
-     the document head start is the source fix. The auth sheets DO
-     paint the monumental face — the Jomhuria preload stays. */
-  { route: '/login', file: 'login.html', chunkPrefix: 'AuthPage', keepJomhuria: true },
-  { route: '/register', file: 'register.html', chunkPrefix: 'RegisterPage', keepJomhuria: true },
-  { route: '/forgot-password', file: 'forgot-password.html', chunkPrefix: 'ForgotPasswordPage', keepJomhuria: true },
+     the document head start is the source fix. r438 wave 5 re-measure:
+     the kh hero paints Reem Kufi 700 — that face is the seat — and NO
+     visible auth seat paints Jomhuria (the r427 keep retires), so the
+     monumental preload strips and the kh face seats. */
+  { route: '/login', file: 'login.html', chunkPrefix: 'AuthPage', keepJomhuria: false,
+    preloadFonts: ['/fonts/reem-kufi-arabic-700-normal.woff2'] },
+  { route: '/register', file: 'register.html', chunkPrefix: 'RegisterPage', keepJomhuria: false,
+    preloadFonts: ['/fonts/reem-kufi-arabic-700-normal.woff2'] },
+  { route: '/forgot-password', file: 'forgot-password.html', chunkPrefix: 'ForgotPasswordPage', keepJomhuria: false,
+    preloadFonts: ['/fonts/reem-kufi-arabic-700-normal.woff2'] },
 ];
 
 export function routePreloadHtml(): Plugin {
@@ -137,8 +160,11 @@ export function routePreloadHtml(): Plugin {
         const preloads = [
           ...files.map((f) => `<link rel="modulepreload" href="/${f}" fetchpriority="low" />`),
           ...css.map((f) => `<link rel="preload" href="/${f}" as="style" fetchpriority="low" />`),
+          ...(spec.preloadFonts ?? [])
+            .filter((f) => !seated.has(f.replace(/^\//, '')))
+            .map((f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin />`),
         ].join('\n    ');
-        html = html.replace('</head>', `    <!-- r427 D2 / r437 — the route's own chunk + its static import closure preload in PARALLEL with the entry (the sequential SPA hop measured 2.25s of second wave on /login slow-4G) -->\n    ${preloads}\n  </head>`);
+        html = html.replace('</head>', `    <!-- r427 D2 / r437 / r438 — the route's own chunk + its static import closure preload in PARALLEL with the entry (the sequential SPA hop measured 2.25s of second wave on /login slow-4G); the kh face rides the same wave (r438 wave 5: post-paint discovery of Reem Kufi 700 gated the LCP at 3.64s) -->\n    ${preloads}\n  </head>`);
         writeFileSync(join(dist, spec.file), html);
       }
     },
