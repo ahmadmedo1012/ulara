@@ -105,7 +105,8 @@
   font-family: var(--font-mono);
   font-size: var(--fs-body);
   font-weight: var(--fw-bold);
-  color: var(--gold-ink);
+  /* r438 census: gold-ink (amber-deep) 4.11:1 — the text rung. */
+  color: var(--accent-strong);
   font-variant-numeric: tabular-nums;
 }
 

@@ -51,8 +51,11 @@ a.w369-btn, .w369-btn {
 .sidebar-nav a, .sidebar-item, .nav-item { color: var(--w-ink-2); }
 .sidebar-brand-sub { color: var(--w-ink-2); }
 
-/* 4 — muted grey near-misses lifted: body-size muted text keeps AA. */
-dd.stat-trend, .pf-page-meta, .card-subtitle, .w-list-sub,
+/* 4 — muted grey near-misses lifted: body-size muted text keeps AA.
+   (r438: the dash masthead's meta is :not()-ed here too — it rides the
+   band's own pair; two stacked paper-muted forces otherwise strand dark
+   tones on the ink band.) */
+dd.stat-trend, .pf-page-meta:not(.r404-dash .pf-page-meta), .card-subtitle, .w-list-sub,
 .chart-subtitle, .metric-label {
   color: color-mix(in srgb, var(--w-ink-3) 62%, var(--w-ink)) !important;
 }
@@ -163,10 +166,15 @@ dd.stat-trend, .pf-page-meta, .card-subtitle, .w-list-sub,
    for the wider family (last sheet wins). */
 
 /* muted near-misses (4.26–4.48) */
-small, .pf-page-meta, dd.stat-trend, .card-subtitle, .w-list-sub,
+small, .pf-page-meta:not(.r404-dash .pf-page-meta), dd.stat-trend, .card-subtitle, .w-list-sub,
 .chart-subtitle, .metric-label, .alert-desc, th, .visually-hidden {
   color: color-mix(in srgb, var(--w-ink-3) 55%, var(--w-ink-2)) !important;
 }
+/* r438 census exception: the dash masthead's meta rides the BAND's own
+   pair (s422-dash re-derives it per theme) — the paper-muted rung above
+   stranded its dark tone on the light theme's ink band and read
+   2.38:1 («الأربعاء، ١٦ ديسمبر», axe-class miss). The band's pair clears
+   7.4:1 light / 6.9:1 dark. */
 span.nav-label { color: var(--w-ink-2); }
 
 /* r401 A (the «لوحة التحكم» 1.89:1/1.42:1 a11y bug): the drawer ACTIVE

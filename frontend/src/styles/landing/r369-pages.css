@@ -1089,7 +1089,8 @@
 .p369 .auth-demo-row .auth-demo-fill { grid-column: 2; grid-row: 1 / span 2; margin-inline-start: 0; }
 
 .p369 .auth-register-prompt { text-align: center; color: var(--text-secondary); font-size: var(--fs-body); margin: 0; }
-.p369 .auth-register-link { color: var(--accent-ink); font-weight: var(--fw-semibold); }
+/* r438 census: amber-deep 4.11:1 at 16px text — the AA text rung. */
+.p369 .auth-register-link { color: var(--accent-strong); font-weight: var(--fw-semibold); }
 
 /* the register sheet's chooser cards (institution + role steps) */
 .p369 .role-card-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }

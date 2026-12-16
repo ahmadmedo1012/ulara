@@ -128,6 +128,22 @@ for (const theme of THEMES) {
           });
           await page.reload();
           await page.waitForLoadState('networkidle');
+          /* r438 determinism (route-chunk FOUC): networkidle bounds the
+             NETWORK, not the application of an already-fetched sheet —
+             the re-pin for the contrast fixes caught the dashboard chunk's
+             stylesheet one tick before it applied, and the masthead band
+             froze out of the baselines (the live DOM paints it: bandBg
+             rgb(30,26,60) measured in the very context). Wait, bounded,
+             until every stylesheet link has actually attached (link.sheet
+             != null) — the same family of setup waits as the plate and
+             fsm-trigger gates above; assertions untouched. */
+          await page
+            .waitForFunction(
+              () => [...document.querySelectorAll('link[rel="stylesheet"]')].every((l) => (l as HTMLLinkElement).sheet != null),
+              undefined,
+              { timeout: 15_000 },
+            )
+            .catch(() => undefined);
           await page.evaluate(() => document.fonts.ready);
           // determinism (late section data, capture setup only —
           // assertions and ratios untouched): under CI load a section

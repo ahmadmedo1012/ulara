@@ -69,7 +69,8 @@
   user-select: none;
 }
 .r4-footer-giant-word i {
-  color: var(--w-amber);
+  /* r438 census: the 180px wordmark dot rides the deep amber (3:1 floor). */
+  color: var(--w-amber-deep);
   opacity: 1;
   font-style: normal;
 }

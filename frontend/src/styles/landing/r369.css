@@ -161,9 +161,10 @@
   gap: var(--sp-2);
   font-size: var(--fs-chrome); line-height: var(--lh-normal);
   font-weight: var(--fw-semibold);
-  /* 88% gold-ink toward the ink: the tinted bands (#showcase, #roles) read
-     the plain gold-ink at 4.41:1 (axe serious at 390); this clears 4.5 */
-  color: color-mix(in srgb, var(--gold-ink) 88%, var(--text));
+  /* r438 census: the 88% gold-ink mix read 4.21:1 on paper-2 (campus
+     band) — the seat rides the amber TEXT rung now, which clears 5.64:1
+     on paper-2 AND stays ≥6:1 on the tinted bands it was tuned for. */
+  color: var(--accent-strong);
   margin: 0 0 var(--sp-4);
 }
 

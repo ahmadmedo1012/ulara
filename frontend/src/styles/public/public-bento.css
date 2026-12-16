@@ -189,7 +189,8 @@
   line-height: 1.1;
   color: var(--w-ink);
 }
-.r4-tile-word i { color: var(--w-amber); font-style: normal; }
+/* r438 census: the wordmark dot rides the deep amber (3:1 glyph floor). */
+.r4-tile-word i { color: var(--w-amber-deep); font-style: normal; }
 
 /* ── responsive ───────────────────────────────────────────────────── */
 @media (max-width: 960px) {

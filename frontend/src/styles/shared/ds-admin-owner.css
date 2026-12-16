@@ -349,7 +349,9 @@
 .r305ao .table-pagination-actions button.active,
 .r305ao .table-pagination-actions button[aria-current='page'] {
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-  color: var(--accent-ink);
+  /* r438 census: amber-deep 4.11:1 on the 13px active page number —
+     the text rung. */
+  color: var(--accent-strong);
   font-weight: var(--fw-semibold);
 }
 

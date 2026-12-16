@@ -76,7 +76,9 @@
   .set-toggle[aria-pressed='true'] {
     background: color-mix(in srgb, var(--accent) 10%, transparent);
     border-color: color-mix(in srgb, var(--accent) 34%, transparent);
-    color: var(--accent-ink);
+    /* r438 census: the pressed label is 13px/600 text — the AA amber
+       text rung, not the fill-deep tone. */
+    color: var(--accent-strong);
   }
   .set-toggle-state {
     font-weight: 600;

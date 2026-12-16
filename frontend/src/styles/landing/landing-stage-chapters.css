@@ -272,8 +272,10 @@
   line-height: 1;
   color: var(--w-ink);
 }
+/* r438 census: the wordmark dot rides the deep amber — 2.07:1 plain
+   amber missed the 3:1 large-glyph floor on paper (3.88:1 deep). */
 .w2-principles-word i {
-  color: var(--w-amber);
+  color: var(--w-amber-deep);
   font-style: normal;
 }
 .w2-principles .w2-principles-art svg {

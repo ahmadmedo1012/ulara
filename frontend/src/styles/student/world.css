@@ -516,7 +516,8 @@ body {
   background: var(--w-amber-soft);
   color: var(--w-amber-deep);
 }
-.r319s-chip--due { background: var(--w-amber-soft); color: var(--w-amber-deep); }
+/* r438 census: amber-deep on amber-soft 3.49:1 — the text rung (5.52:1). */
+.r319s-chip--due { background: var(--w-amber-soft); color: var(--w-amber-text); }
 .r319s-chip--new { background: var(--w-royal-soft); color: var(--w-royal); }
 .r319s-chip--done { background: var(--w-ok-soft); color: var(--w-ok); }
 .r319s-chip--quiet { background: var(--w-paper-3); /* r416 a11y: --w-ink-3 measured 4.43:1 on paper-3 (sub-AA at 9.8pt) — the deeper ink-2 rung reads 6.69:1 light / 10.77:1 dark */ color: var(--w-ink-2); }
@@ -1750,7 +1751,8 @@ body > .modal-overlay .comp-icon-picker {
   display: inline-flex;
   align-items: center;
   background: var(--w-amber-soft);
-  color: var(--w-amber-deep);
+  /* r438 census: amber-deep on amber-soft 3.49:1 — the text rung (5.52:1). */
+  color: var(--w-amber-text);
 }
 .content-inner .badge-tile.locked .badge-tile-rarity {
   background: var(--w-paper-3);
@@ -1853,8 +1855,17 @@ body > [class*='celebrate'] {
   box-shadow: var(--w-ring);
 }
 .content-inner .set-toggle-state {
-  color: var(--w-ink-3);
+  /* r438 census: ink-3 read 4.45:1 on the paper-3 off-track — ink-2 is
+     the muted text rung (6.69:1 light / 10.77:1 dark, the r416 note). */
+  color: var(--w-ink-2);
   font-size: var(--w-fs-caption);
+}
+/* the pressed track paints --w-ink: its label flips to the paper family
+   (r438 census: ink-3 on the ink plate read 2.85:1 light / 2.04:1 dark —
+   the worst measured miss on /settings). */
+.content-inner .set-toggle[aria-pressed='true'] .set-toggle-state,
+.content-inner .set-toggle[aria-checked='true'] .set-toggle-state {
+  color: var(--w-paper);
 }
 
 /* ════════════════════════════════════════════════════════════════════

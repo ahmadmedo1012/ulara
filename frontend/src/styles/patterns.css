@@ -1646,7 +1646,10 @@ a.pf-row-link {
   }
   .auth-register-prompt a,
   .auth-register-prompt .auth-register-link {
-    color: var(--accent-ink);
+    /* r438 census: --accent-ink (amber-deep 4.11:1) is sub-AA for this
+       16px text seat — the text rung --accent-strong clears 6.51:1 light
+       / 7.74:1 dark on the auth cards (fixes-round3 convention). */
+    color: var(--accent-strong);
     font-weight: var(--fw-bold);
     text-decoration: none;
     /* Hit-area floor: inline prose link grows to ≈44px tall without
@@ -1656,7 +1659,7 @@ a.pf-row-link {
     margin-block: calc(-1 * var(--sp-3));
   }
   @media (hover: hover) and (pointer: fine) {
-    .auth-register-prompt a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 3px; }
+    .auth-register-prompt a:hover { color: var(--w-amber-hover); text-decoration: underline; text-underline-offset: 3px; }
   }
 
   /* R341/D1 — the hover-alive door seat (r329: no unguarded hovers):
@@ -1692,7 +1695,8 @@ a.pf-row-link {
     margin-block-start: var(--sp-2);
   }
   .auth-consent .auth-consent-link {
-    color: var(--accent-ink);
+    /* r438 census: amber-deep 3.88:1 at 13px — rides the text rung. */
+    color: var(--accent-strong);
     font-weight: var(--fw-semibold);
     /* r420 A6 — the hairline rides text-decoration now, not a
        border: the inline-block hit-area box below (46px tall)

@@ -44,7 +44,8 @@
   line-height: 1;
   color: var(--w-ink);
 }
-.r5-type-word i { color: var(--w-amber); font-style: normal; }
+/* r438 census: the wordmark dot rides the deep amber (3:1 glyph floor). */
+.r5-type-word i { color: var(--w-amber-deep); font-style: normal; }
 .r5-type-cap {
   color: var(--w2-ink-2, var(--w-ink));
   font-size: clamp(15px, 1.3vw, 19px);

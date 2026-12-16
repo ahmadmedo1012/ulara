@@ -381,7 +381,9 @@
   inline-size: 224px;
   block-size: 400px;
   border: 2.5px solid var(--w-ink);
-  border-radius: 28px;
+  /* r438 census: the raw 28px snapped to the world ladder's nearest rung
+     (the r437 institutions-card precedent). */
+  border-radius: var(--w-r-xl);
   background: var(--w-paper);
   overflow: hidden;
   box-shadow: var(--w-shadow-2);

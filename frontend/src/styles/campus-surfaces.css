@@ -53,7 +53,8 @@
 .cs-head-link {
   margin-inline-start: auto;
   font-size: var(--fs-xs);
-  color: var(--accent-ink);
+  /* r438 census: amber-deep 4.11:1 at 13px text — the AA rung. */
+  color: var(--accent-strong);
   border-block-end: 1px solid var(--rule-strong);
   min-block-size: 44px;
   min-inline-size: 44px;

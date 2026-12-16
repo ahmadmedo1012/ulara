@@ -31,7 +31,11 @@
      about/app/help pair (§G): --fs-sm, the literal 600 — the D5
      document-sheet finding, kept verbatim. */
   .lg-link {
-    color: var(--accent-ink);
+    /* r438 census: --accent-ink (amber-deep) reads 4.11:1 on the paper —
+       sub-AA at this 13px/600 seat. The text rung (--accent-strong,
+       6.51:1 light / 7.74:1 dark) takes over; the inline r376 R1 seat
+       itself (no 44px pad) stays as ruled. */
+    color: var(--accent-strong);
     font-size: var(--fs-sm);
     font-weight: 600;
     text-decoration: none;

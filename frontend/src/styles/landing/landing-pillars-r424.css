@@ -125,6 +125,8 @@
 
   .w2-pillars.r5-pillars .r5-type-strip { color: color-mix(in srgb, var(--w-cream) 85%, transparent); }
   .w2-pillars.r5-pillars .r5-type-word { color: var(--w-cream); }
-  .w2-pillars.r5-pillars .r5-type-word i { color: var(--w-amber); }
+  /* r438 census: the deep amber keeps the dot ≥3:1 on the band AND on
+     the paper strip it also paints (4.41 light / 5.79 dark). */
+  .w2-pillars.r5-pillars .r5-type-word i { color: var(--w-amber-deep); }
   .w2-pillars.r5-pillars .r5-type-cap { color: color-mix(in srgb, var(--w-cream) 66%, transparent); }
 }

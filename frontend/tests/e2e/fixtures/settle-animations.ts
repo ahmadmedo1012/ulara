@@ -34,7 +34,7 @@ export async function settleAnimations(page: Page, timeoutMs = 12000): Promise<v
         const t = a.effect?.getComputedTiming();
         if (!t || t.iterations === Infinity) return false; // ambient band
         if (a.playState === 'finished' || a.playState === 'idle') return false;
-        const target = a.effect?.target;
+        const target = a.effect instanceof KeyframeEffect ? a.effect.target : null;
         if (!(target instanceof Element)) return false;
         if (target.closest('[aria-hidden="true"]')) return false;
         return hasScoredText(target);
