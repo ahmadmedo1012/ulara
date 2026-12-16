@@ -518,10 +518,6 @@ label:has(> input:is([type='checkbox'], [type='radio'])) > input:is([type='check
 
 @layer pages {
 
-  /* teacher/ai — the gap cards' percentage readouts (amber-deep text) */
-  .ai-gap-head .ai-gap-pct,
-  .ai-gap-pct { color: var(--w-amber-text) !important; }
-
   /* exam analytics rows — the top row's amber meta */
   .hr-scope .exa-row.exa-row-top .exa-order,
   .hr-scope .exa-row.exa-row-top .exa-meta { color: var(--w-ink-2); }

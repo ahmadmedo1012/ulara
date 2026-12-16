@@ -735,7 +735,10 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-size: var(--fs-sm);
-    color: var(--warning-ink);
+    /* r441: owner-seat move from world/fixes.css. Its active selector
+       .ai-gap-head .ai-gap-pct ties this owner selector at (0,2,0); keep
+       important priority so the page-layer move preserves the AA tone. */
+    color: var(--w-amber-text) !important;
   }
   .r305rp .ai-gap-name {
     font-size: var(--fs-body);
