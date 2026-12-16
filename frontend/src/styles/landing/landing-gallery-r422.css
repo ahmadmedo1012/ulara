@@ -230,7 +230,7 @@
 .r5-exam-nav i {
   inline-size: 22px;
   block-size: 22px;
-  border-radius: 7px;
+  border-radius: var(--w-r-xs);
   background: color-mix(in srgb, var(--w-ink) 8%, transparent);
 }
 .r5-exam-nav i[data-state='done'] { background: color-mix(in srgb, var(--w-ok) 38%, transparent); }
