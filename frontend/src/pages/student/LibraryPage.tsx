@@ -678,6 +678,10 @@ export default function LibraryPage() {
               ? 'ابحث في عنوان البحث، الملخص، أو محتوى البحث الكامل…'
               : 'ابحث عن كتاب أو مؤلف…'}
             aria-label={isResearchTab ? 'ابحث في البحوث المنشورة' : 'ابحث في الكتب'}
+            /* r438 C3 touch matrix: the search keyboard, no autofill ghost. */
+            inputMode="search"
+            enterKeyHint="search"
+            autoComplete="off"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />

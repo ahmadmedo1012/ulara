@@ -100,6 +100,9 @@ export default function NotFoundPage() {
               placeholder="ابحث عن الصفحة التي تقصدها"
               aria-label="ابحث عن صفحة في أُلارا"
               autoComplete="off"
+              /* r438 C3 touch matrix: the magnifier key on the mobile keyboard. */
+              inputMode="search"
+              enterKeyHint="search"
             />
           </div>
           {results.length > 0 && (

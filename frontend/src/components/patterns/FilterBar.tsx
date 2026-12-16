@@ -50,6 +50,12 @@ export function FilterBar({
             onChange={(e) => search.onChange(e.target.value)}
             placeholder={search.placeholder ?? 'بحث…'}
             aria-label={search.placeholder ?? 'بحث'}
+            /* r438 C3 touch matrix: the search keyboard — the mobile
+               keyboard shows the magnifier key and skips the password
+               autofill ghost (all FilterBar surfaces share this input). */
+            inputMode="search"
+            enterKeyHint="search"
+            autoComplete="off"
           />
         </form>
       )}
