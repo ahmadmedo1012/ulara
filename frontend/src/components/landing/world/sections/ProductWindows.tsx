@@ -16,7 +16,7 @@
  * keeps its own scroll area with `overscroll-behavior: contain` so a
  * swipe never hijacks the page.
  */
-import { useEffect, useId, useRef, useState } from 'react';
+import { memo, useEffect, useId, useRef, useState } from 'react';
 import { gsap, ScrollTrigger, stageEase, stageFinePointer, stageMatchMedia, stageReducedMotion } from '../../../../lib/motion/stage';
 import '../../../../styles/landing/landing-stage-chapters.css';
 import { SeamArt } from '../worldArt';
@@ -283,12 +283,13 @@ export default function ProductWindows() {
                 className="w2-win-panel"
                 data-on={active === t.id || undefined}
                 aria-hidden={active === t.id ? undefined : 'true'}
+                tabIndex={active === t.id ? 0 : -1}
               >
-                {t.id === 'student' && <StudentView active={active === t.id} />}
-                {t.id === 'course' && <CourseView active={active === t.id} />}
-                {t.id === 'exam' && <ExamView active={active === t.id} />}
-                {t.id === 'grading' && <GradingView active={active === t.id} />}
-                {t.id === 'admin' && <AdminView active={active === t.id} />}
+                {t.id === 'student' && <StudentView />}
+                {t.id === 'course' && <CourseView />}
+                {t.id === 'exam' && <ExamView />}
+                {t.id === 'grading' && <GradingView />}
+                {t.id === 'admin' && <AdminView />}
               </div>
             ))}
           </div>
@@ -312,10 +313,16 @@ function CountKpi({ to, format, label }: { to: number; format: (n: number) => st
   );
 }
 
-function StudentView({ active }: { active: boolean }) {
+/* r439 — the five views are STATIC screens: their former `active` prop
+   drove only a tabIndex that now rides the panel wrapper, so each view
+   renders ONCE and React.memo makes the scroll-driven tab morph a
+   five-attribute flip instead of re-committing five fixture screens
+   mid-glide (the measured scroll long-task driver: React mutation
+   effects ≈30% of scroll CPU + GSAP re-init against re-rendered nodes). */
+const StudentView = memo(function StudentView() {
   const s = PREVIEW_STUDENT;
   return (
-    <div className="w2-scr w2-scr--student" tabIndex={active ? 0 : -1} role="group" aria-label="لوحة الطالب">
+    <div className="w2-scr w2-scr--student" role="group" aria-label="لوحة الطالب">
       <header className="w2-scr-head">
         <span className="w2-avatar" aria-hidden="true">{s.initials}</span>
         <div>
@@ -367,13 +374,13 @@ function StudentView({ active }: { active: boolean }) {
       </div>
     </div>
   );
-}
+});
 
-function CourseView({ active }: { active: boolean }) {
+const CourseView = memo(function CourseView() {
   const c = PREVIEW_COURSE;
   const nextSession = PREVIEW_STUDENT.today.find((cl) => cl.code === c.code);
   return (
-    <div className="w2-scr w2-scr--course" tabIndex={active ? 0 : -1} role="group" aria-label="المقرر">
+    <div className="w2-scr w2-scr--course" role="group" aria-label="المقرر">
       <header className="w2-scr-head">
         <span className="w2-chip">{c.code}</span>
         <div>
@@ -416,13 +423,13 @@ function CourseView({ active }: { active: boolean }) {
       </div>
     </div>
   );
-}
+});
 
-function ExamView({ active }: { active: boolean }) {
+const ExamView = memo(function ExamView() {
   const ex = PREVIEW_EXAM;
   const q = ex.question;
   return (
-    <div className="w2-scr w2-scr--exam" tabIndex={active ? 0 : -1} role="group" aria-label="الاختبار">
+    <div className="w2-scr w2-scr--exam" role="group" aria-label="الاختبار">
       <header className="w2-scr-head">
         <div>
           <b className="w2-scr-title">{ex.title}</b>
@@ -465,12 +472,12 @@ function ExamView({ active }: { active: boolean }) {
       <p className="w2-scr-note">عرض توضيحي لبيئة الاختبار المؤقّت، لا يُحتسب ضمن أي نتيجة.</p>
     </div>
   );
-}
+});
 
-function GradingView({ active }: { active: boolean }) {
+const GradingView = memo(function GradingView() {
   const g = PREVIEW_GRADING;
   return (
-    <div className="w2-scr w2-scr--grading" tabIndex={active ? 0 : -1} role="group" aria-label="تصحيح المدرّس">
+    <div className="w2-scr w2-scr--grading" role="group" aria-label="تصحيح المدرّس">
       <header className="w2-scr-head">
         <span className="w2-avatar" aria-hidden="true">ل.ف</span>
         <div>
@@ -503,7 +510,7 @@ function GradingView({ active }: { active: boolean }) {
       </div>
     </div>
   );
-}
+});
 
 /** The pending grade counts up to its fixture value when seen — the
  *  "grade arriving" moment of the demo. */
@@ -514,10 +521,10 @@ function PendingGrade({ grade, of: _of }: { grade: number; of: number }) {
   );
 }
 
-function AdminView({ active }: { active: boolean }) {
+const AdminView = memo(function AdminView() {
   const a = PREVIEW_ADMIN;
   return (
-    <div className="w2-scr w2-scr--admin" tabIndex={active ? 0 : -1} role="group" aria-label="لوحة الإدارة">
+    <div className="w2-scr w2-scr--admin" role="group" aria-label="لوحة الإدارة">
       <header className="w2-scr-head">
         <div>
           <b className="w2-scr-title">نظرة عامة</b>
@@ -569,4 +576,4 @@ function AdminView({ active }: { active: boolean }) {
       <p className="w2-scr-note">الأرقام عيّنة توضيحية.</p>
     </div>
   );
-}
+});

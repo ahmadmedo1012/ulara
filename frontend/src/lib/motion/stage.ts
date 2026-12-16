@@ -97,8 +97,46 @@ export function stageFinePointer(): boolean {
  * Wire the house guest Lenis to ScrollTrigger + the gsap ticker.
  * Returns a cleanup fn. No-op without a live Lenis (reduced-motion,
  * coarse pointers, tests) — ScrollTrigger then rides native scroll.
- */
+ *
+ * r439 — the pump SLEEPS with the glide (the conductor's wake/sleep
+ * contract, mirrored): the previous pump held `lenis.raf` on the
+ * gsap.ticker for the page's whole lifetime, which kept the ticker
+ * (and its per-frame tick) awake on an IDLE landing — the measured
+ * idle page held ~2 awake chains forever (gsap._tick + ScrollTrigger's
+ * _rafBugFix), against the doctrine's «an idle page holds zero awake
+ * frames». The pump now attaches on Lenis scroll (the glide) and
+ * detaches the first frame Lenis reports idle — exactly the
+ * sheetLenis driver's discipline. ScrollTrigger-bound scrubs stay
+ * frame-locked: ScrollTrigger.update() rides the Lenis scroll event,
+ * which fires per driven frame; scrub tweens with a smoothing duration
+ * wake the gsap ticker themselves while they play. GSAP's own
+ * _rafBugFix chain (an empty keep-alive rAF, shared with every other
+ * chain in the same frame batch) remains — an internal GSAP seat whose
+ * removal (ScrollTrigger.disable) would force a full refresh on wake. */
 let stageSynced = false;
+let tickerPump: ((time: number) => void) | null = null;
+
+function pumpLenis(time: number): void {
+  const lenis = getLenis();
+  if (!lenis) {
+    sleepTickerPump();
+    return;
+  }
+  lenis.raf(time * 1000);
+  if (!lenis.isScrolling) sleepTickerPump();
+}
+
+function wakeTickerPump(): void {
+  if (tickerPump) return;
+  tickerPump = pumpLenis;
+  gsap.ticker.add(pumpLenis);
+}
+
+function sleepTickerPump(): void {
+  if (!tickerPump) return;
+  gsap.ticker.remove(tickerPump);
+  tickerPump = null;
+}
 
 export function syncStageScroll(): () => void {
   registerStage();
@@ -108,15 +146,18 @@ export function syncStageScroll(): () => void {
   const lenis = getLenis();
   if (!lenis) return () => undefined;
   stageSynced = true;
-  const onScroll = () => ScrollTrigger.update();
+  const onScroll = () => {
+    ScrollTrigger.update();
+    wakeTickerPump();
+  };
   lenis.on('scroll', onScroll);
-  const raf = (time: number) => lenis.raf(time * 1000);
-  gsap.ticker.add(raf);
+  /* start ASLEEP — the conductor's driver pumps Lenis during the glide;
+     this pump only needs to exist while that glide is live. */
   ScrollTrigger.refresh();
   return () => {
     stageSynced = false;
     lenis.off('scroll', onScroll);
-    gsap.ticker.remove(raf);
+    sleepTickerPump();
   };
 }
 
