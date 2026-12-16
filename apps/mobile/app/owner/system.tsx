@@ -235,7 +235,7 @@ export default function OwnerSystem() {
             />
           ) : settingRows.length === 0 ? (
             <T variant="body" color="muted">
-              لا توجد إعدادات مُعرَّفة بعد — القيم الافتراضية تعمل.
+              لا توجد إعدادات مُعرَّفة بعد — تعمل المنصّة بقيمها المبدئية.
             </T>
           ) : (
             <RowList>

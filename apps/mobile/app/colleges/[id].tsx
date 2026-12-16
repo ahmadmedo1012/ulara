@@ -109,7 +109,7 @@ export default function CollegeDetail() {
           </T>
         ) : null}
         <T variant="xs" color="faint">
-          {`مساحة عمل أُلارا${c.city ? ` · ${c.city}` : ""} · بيانات تجريبية`}
+          {`مساحة عمل أُلارا${c.city ? ` · ${c.city}` : ""} · عيّنة`}
         </T>
       </View>
 

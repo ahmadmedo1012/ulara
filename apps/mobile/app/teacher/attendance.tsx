@@ -222,7 +222,7 @@ export default function Attendance() {
                 setDate(v);
                 setDateError(null);
               }}
-              hint="بصيغة YYYY-MM-DD — افتراضيًا اليوم"
+              hint="بصيغة YYYY-MM-DD — اليوم إن تركته فارغًا"
               error={dateError}
               accessibilityLabel="تاريخ الجلسة"
             />
