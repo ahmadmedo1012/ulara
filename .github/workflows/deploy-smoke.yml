@@ -154,7 +154,9 @@ jobs:
     # HERE and only here. Nothing outlives the runner.
     services:
       postgres:
-        image: postgres:16
+        # r442 — public.ecr.aws mirror: Docker Hub anonymous pulls from
+        # runner IPs flaked toomanyrequests/unauthorized (2× on 2026-12-16).
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports:

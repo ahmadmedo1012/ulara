@@ -249,7 +249,12 @@ jobs:
     needs: typecheck
     services:
       postgres:
-        image: postgres:16
+        # r442 — the AWS public ECR mirror of the official Docker Library
+        # image: Docker Hub's anonymous pulls from GitHub runner IPs hit
+        # toomanyrequests/unauthorized flake (deploy smoke failed twice on
+        # 2026-12-16 pulling postgres:16) — the ECR mirror has no such
+        # anonymous limit. Same official image, same digest chain.
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports:
