@@ -1364,6 +1364,8 @@
   color: var(--text-secondary);
   white-space: nowrap;
 }
+.hr-scope .exa-row.exa-row-top .exa-order,
+.hr-scope .exa-row.exa-row-top .exa-meta { color: var(--w-ink-2); }
 .hr-scope .exa-key {
   display: flex;
   align-items: center;
@@ -1759,6 +1761,7 @@
   background: var(--w-ok-soft);
   color: var(--w-ok-text);
 }
+.att-toggle.on[data-tone='success'] { color: var(--w-ok-text) !important; }
 .tpg-att-toggles .att-toggle[aria-pressed='true'][data-tone='warning'] {
   background: var(--w-amber-soft);
   color: var(--w-amber-text);
