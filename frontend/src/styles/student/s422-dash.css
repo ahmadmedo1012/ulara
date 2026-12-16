@@ -22,11 +22,17 @@
 
 /* the ONE amber light: a quiet radial glow from the inline-start
    shoulder — decoration only (pseudo-element, never under text at a
-   density that hurts reading; the band's own AA pairs hold). */
+   density that hurts reading; the band's own AA pairs hold).
+   r437: the -40% lift crossed the card's overflow clip, so the ellipse
+   painted a straight cut along the card's top edge (visible banding on
+   the dark ground — glow-on/off crop diff bbox starts exactly at the
+   card line). The orb now sits at -14% with the fade completing at 82%
+   of closest-side: reach = centre − 0.82·ry ≈ +2px inside the box on
+   the worst axis, so the clip never sees paint. */
 .r404-dash .pf-page-header::before {
   content: '';
   position: absolute;
-  inset-block-start: -40%;
+  inset-block-start: -14%;
   inset-inline-start: 8%;
   inline-size: 60%;
   aspect-ratio: 2.2;
@@ -35,7 +41,7 @@
     closest-side,
     color-mix(in srgb, var(--accent) 26%, transparent) 0%,
     color-mix(in srgb, var(--accent) 10%, transparent) 52%,
-    transparent 78%
+    transparent 82%
   );
   pointer-events: none;
 }
