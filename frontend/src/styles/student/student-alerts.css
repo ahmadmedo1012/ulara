@@ -98,7 +98,7 @@
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
     color: var(--text-muted);
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
   }
   .r405-ai-welcome-card {
     /* the quiet card register: hairline frame, surface ground, one

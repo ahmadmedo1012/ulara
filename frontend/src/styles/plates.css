@@ -310,7 +310,7 @@
 .artlib-title {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   direction: ltr;
   color: var(--neutral-900);
 }

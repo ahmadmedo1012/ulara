@@ -116,7 +116,7 @@
   font-size: var(--fs-mono-xs);
   font-weight: 400;
   color: var(--text-secondary);
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   text-transform: uppercase;
   margin-block-end: var(--sp-1);
   white-space: nowrap;
@@ -331,7 +331,7 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
   font-family: var(--font-mono);
   font-size: var(--fs-mono-xs);
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   text-transform: uppercase;
   text-align: start;
   color: var(--text-secondary);
@@ -636,6 +636,24 @@ a.sg-row-link {
   text-transform: uppercase;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
+}
+
+@layer pages {
+  /* SettingsPage's Arabic chip: retire the Latin mono INBOX register for the tactile pill. */
+  .sg-label {
+    font-family: var(--w-font, var(--font-sans, inherit));
+    font-size: var(--w-fs-caption);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    min-block-size: 32px;
+    display: inline-flex;
+    align-items: center;
+    padding-inline: var(--w-s3);
+    border-radius: var(--w-r-pill);
+    background: var(--w-amber-soft);
+    color: var(--w-amber-text);
+  }
 }
 
 /* ═══ 8 · SECTION REVEAL (the settle) ═══════════════════════════════

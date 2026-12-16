@@ -50,7 +50,7 @@
     border-block-end-color: color-mix(in srgb, var(--w-white) 10%, transparent);
     color: color-mix(in srgb, var(--w-cream) 82%, transparent);
     font-size: 13px;
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
     padding: var(--w-s4) var(--w-s5);
   }
   /* the paper app screen, inset inside the dark frame */
