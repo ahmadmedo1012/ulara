@@ -64,11 +64,14 @@
    rows no matter the stop. Flat ink is the panel's ground now; the
    brand medallion's own peach disc + amber orbit (§2) remain the
    panel's one ornament. */
-/* the panel's own chrome reads ink-on-rail (r436 ladder) */
+/* the panel's own chrome reads ink-on-rail (r436 ladder) — r438: the
+   muted rung on paper-2 is --w-ink-2 (measured 5.4:1 light / ~10:1 dark;
+   the 62% ink-mix was tuned for --w-paper and read 4.2:1 on the darker
+   rail step — the axe AA red on /student/ai) */
 .has-shell .sidebar .sidebar-collapse-btn,
 .has-shell .sidebar .sidebar-mobile-close,
 .has-shell .sidebar .sidebar-tour-trigger {
-  color: color-mix(in srgb, var(--w-ink) 62%, var(--w-paper));
+  color: var(--w-ink-2);
 }
 /* the two icon seats keep a quiet wash + hairline on the rail */
 .has-shell .sidebar .sidebar-collapse-btn,
@@ -86,7 +89,7 @@
   }
 }
 .has-shell .sidebar .sidebar-role-code {
-  color: color-mix(in srgb, var(--w-ink) 62%, var(--w-paper));
+  color: var(--w-ink-2);
 }
 /* The Settings and navigation pickers expose three explicit segments. */
 .has-shell .theme-toggle {
@@ -314,9 +317,11 @@
   background-image: none;
   transform: translateY(var(--w-press-travel, 1px));
 }
-/* The legacy fill sat in front of the travelling key and hid its contrast.
-   The pill is the only painted ground of the selected row. */
-.has-shell .nav-item .nav-fill { display: none; }
+/* (r438: the `display: none` kill above retires WITH the element — the
+   .nav-fill child is gone from Sidebar.tsx. Its residual computed paint
+   (transform none + var(--app-ink) bg on a display:none seat) misread as
+   a landed ground in the contrast audits; the pill is the only painted
+   ground of the selected row.) */
 
 /* ── §5 · RAIL (collapsed) — the key becomes an edge slab ─────── */
 html[data-sidebar-collapsed] .has-shell .sb-pill {
@@ -665,10 +670,10 @@ html[data-sidebar-collapsed] .has-shell .nav-section-label::before { display: no
     -webkit-backdrop-filter: none;
   }
   .has-shell .bottom-nav-item {
-    color: color-mix(in srgb, var(--w-ink) 62%, var(--w-paper));
+    color: var(--w-ink-2);
   }
   .has-shell .bottom-nav-item .bottom-nav-label {
-    color: color-mix(in srgb, var(--w-ink) 62%, var(--w-paper));
+    color: var(--w-ink-2);
   }
   .has-shell .bottom-nav-item[aria-current='page'] .bottom-nav-label,
   .has-shell .bottom-nav-item.active .bottom-nav-label {

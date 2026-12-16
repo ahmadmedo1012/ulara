@@ -1,0 +1,61 @@
+/**
+ * settle-animations — the axe-contrast precondition, shared.
+ *
+ * axe reads computed colors; an entry reveal mid-fade (opacity 0→1 with
+ * staggered delays) composites the ink toward the ground and reads as a
+ * contrast miss that no user ever sees (r438 CI reds: owner/content,
+ * owner/education, owner/institutions at 768 light, and the AI page —
+ * measured fg #ede8e3→#79758a racing to the final ink as the reveal ran).
+ *
+ * The settle waits for every FINITE animation/transition whose target
+ * carries text to reach its finished state — re-polling so animations
+ * that START during the wait are awaited too. Ambient-band loops
+ * (iterations: Infinity — the LIFE doctrine's 9–26s decorations) and
+ * aria-hidden/icon seats are excluded: they never carry scored text.
+ * A timeout resolve keeps the audit honest (axe still runs; a real miss
+ * still fails) — the wait only removes the mid-flight race.
+ */
+import type { Page } from '@playwright/test';
+
+export async function settleAnimations(page: Page, timeoutMs = 12000): Promise<void> {
+  await page.evaluate(async (limit) => {
+    const hasScoredText = (root: Element): boolean => {
+      if (root.closest('[aria-hidden="true"], [data-axe-ignored]')) return false;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node) {
+        if ((node.textContent ?? '').trim()) return true;
+        node = walker.nextNode();
+      }
+      return false;
+    };
+    const pending = (): Animation[] =>
+      [...document.getAnimations()].filter((a) => {
+        const t = a.effect?.getComputedTiming();
+        if (!t || t.iterations === Infinity) return false; // ambient band
+        if (a.playState === 'finished' || a.playState === 'idle') return false;
+        const target = a.effect?.target;
+        if (!(target instanceof Element)) return false;
+        if (target.closest('[aria-hidden="true"]')) return false;
+        return hasScoredText(target);
+      });
+
+    const t0 = performance.now();
+    for (;;) {
+      const list = pending();
+      if (list.length === 0) {
+        // double-rAF stable gate: an animation whose trigger (reveal IO,
+        // font-swap class flip) fires one tick later must not escape the
+        // settle — return only after two frames still report zero pending.
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (pending().length === 0) return;
+        continue;
+      }
+      if (performance.now() - t0 > limit) return; // honest timeout — axe judges what it sees
+      await Promise.race([
+        Promise.all(list.map((a) => a.finished.catch(() => undefined))),
+        new Promise((r) => setTimeout(r, 150)),
+      ]);
+    }
+  }, timeoutMs);
+}

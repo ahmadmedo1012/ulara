@@ -32,7 +32,7 @@
 }
 .has-shell .nav-item.on::before,
 .has-shell .nav-item[aria-current='page']::before { content: none; }
-.has-shell .nav-item.on .nav-fill { transform: scaleX(0); }
+/* (r438: the .nav-fill scaleX(0) kill retires with the element itself.) */
 .has-shell .nav-item.on::after { content: none; }
 .has-shell .nav-item.on .nav-icon,
 .has-shell .nav-item[aria-current='page'] .nav-icon { color: var(--gold-ink); }

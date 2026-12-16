@@ -11,6 +11,7 @@
  * إبطال React Query الحقيقي، والشكل على السلك حرفيّ { message } فقط.
  */
 import { test, expect } from './fixtures/e2e';
+import { settleAnimations } from './fixtures/settle-animations';
 import { FIXED_NOW_ISO } from './fixtures/api-fixtures';
 import { installStatefulApi, statefulOk } from './fixtures/mock-transport';
 /* r351 A3 debt-pay: the SSE/JSON wire bodies come from the corpus's
@@ -330,16 +331,12 @@ test.describe('المساعد الذكيّ — الوصول (r351 AI-5)', () => 
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto('/student/ai');
       await expect(page.locator('h1.pf-page-title')).toBeVisible();
-      // axe reads computed colors: let every finite transition/animation settle
-      // first, so a mid-fade theme swap is never scored as a contrast failure.
-      await page.evaluate(() =>
-        Promise.all(
-          document
-            .getAnimations()
-            .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-            .map((a) => a.finished.catch(() => undefined)),
-        ),
-      );
+      // axe reads computed colors: let every finite text-bearing
+      // animation settle first (r438 shared settle — the inline snapshot
+      // raced animations that START during the wait; this one re-polls
+      // until stable), so a mid-fade reveal is never scored as a
+      // contrast failure.
+      await settleAnimations(page);
       await page.evaluate(axeSource);
       const result = await page.evaluate(async () => {
         const run = await (window as unknown as { axe: { run: (ctx: unknown) => Promise<{ violations: Array<{ impact: string; id: string }> }> } }).axe.run(document);

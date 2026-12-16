@@ -48,15 +48,16 @@ export const IPHONE_PROJECTS: ReadonlySet<string> = new Set(['webkit-iphone', 'c
 /** The owner's exact ghost row («مقرّراتي الدراسية») from the B1 screenshot. */
 export const GHOST_ROW_TEXT = 'مقرّراتي الدراسية';
 
-/** The INK panel ground (r404 §6b/§11b — the deliberate phone frame):
- *  the phone drawer AND the dock both paint --w-ink (light #1E1A3C /
- *  dark #F5EFE2 — world-contract.css), the ink frame that wraps the
- *  page between paper content. The paper-era PAPER / DRAWER_PAPER seats
- *  are retired with the ink frame; the drawer- and dock-assertions read
- *  this ink ground (measured exact at 390, both themes). */
+/** The shell ground (r436 C2 — the ONE warm paper family, both themes):
+ *  the phone drawer AND the dock both paint --w-paper-2 (light #F4ECDC =
+ *  rgb(244,236,220) / dark #1B1733 = rgb(27,23,51) — world-contract.css),
+ *  the r436 rail-step the ≤920 chrome joined. The r404 ink-frame seats
+ *  (INK light #1E1A3C / dark #F5EFE2) retired with the C2 ruling; the
+ *  drawer- and dock-assertions read this ground (measured exact at 390,
+ *  both themes, drawer open + dock live). */
 export const INK: Record<'light' | 'dark', string> = {
-  light: 'rgb(30, 26, 60)',
-  dark: 'rgb(245, 239, 226)',
+  light: 'rgb(244, 236, 220)',
+  dark: 'rgb(27, 23, 51)',
 };
 
 /** Runtime artifacts (gitignored) — plain screenshots, never pinned. */
@@ -282,10 +283,12 @@ export async function drawerRowContracts(page: Page): Promise<IosRowContract[]> 
         if (bg === 'rgba(0, 0, 0, 0)') {
           const fill = el.querySelector('.nav-fill');
           const fillBg = fill ? getComputedStyle(fill).backgroundColor : '';
-          if (fill && fillBg !== 'rgba(0, 0, 0, 0)') {
+          if (fill && fillBg !== 'rgba(0, 0, 0, 0)' && getComputedStyle(fill).display !== 'none') {
             // Only when the wipe has actually landed (scaleX ≥ 0.5 — the
             // 200ms transition may be mid-flight on a just-activated route;
-            // scaleX(0) is the at-rest invisible rail).
+            // scaleX(0) is the at-rest invisible rail). A display:none seat
+            // (r404's retired fill, r438's removed element) computes
+            // transform 'none' — never read it as a landed paint.
             const t = getComputedStyle(fill).transform;
             const m = /matrix\(([\d.eE+-]+),/.exec(t);
             const sx = m ? Math.abs(parseFloat(m[1]!)) : t === 'none' ? 1 : 0;
@@ -321,7 +324,7 @@ export async function navRowPair(
       const label = el.querySelector('.nav-label')!;
       let fill: string | null = null;
       const fillEl = el.querySelector('.nav-fill');
-      if (fillEl) {
+      if (fillEl && getComputedStyle(fillEl).display !== 'none') {
         const fb = getComputedStyle(fillEl).backgroundColor;
         const t = getComputedStyle(fillEl).transform;
         const m = /matrix\(([\d.eE+-]+),/.exec(t);
@@ -360,8 +363,8 @@ export async function navRowPair(
 }
 
 /** The label's effective ground: the row's own paint, else the amber
- * traveling pill behind an ACTIVE row (R412), else the retired fill-wipe
- * slab, else the ink drawer sheet (R326 fill-aware contract). */
+ * traveling pill behind an ACTIVE row (R412), else a landed fill-wipe
+ * slab (visible only), else the shell ground sheet (r436 C2: --w-paper-2). */
 export function effectiveGround(pair: {
   bg: string;
   fill: string | null;

@@ -57,7 +57,7 @@
    Restating any rule here would be drift — this section pins the audit.
    ═════════════════════════════════════════════════════════════════════ */
 
-/* ═══ §2 — THE ACTIVE NAV: signal tick + ink fill-wipe (§R325) ════════
+/* ═══ §2 — THE ACTIVE NAV: signal tick (§R325) ════════════════════════
    The active row is the ONE spent signal (§R325.c: «the signal is
    spent on active state, not browsing»):
      · the TICK — the square 2px inset-inline-start bar (layout.css's
@@ -65,60 +65,23 @@
        pair, the grammar's name) and retimed to the app hover register
        (--app-t-hover 120ms — the 400ms medium-duration pop predates
        the §R325.k register);
-     · the FILL-WIPE — on activation the row inverts: a solid
-       var(--app-ink) slab sweeps in via scaleX from the seam edge
-       (200ms --t-fast — the dialogs/entrance rung), the label + icon
-       flip to var(--app-bg) in lockstep (the house .btn::before
-       fill-wipe recipe — components.css R313 WP-D · D4: label and
-       layer travel together so ink never sits on ink mid-flight).
-   The layer is a DEDICATED CHILD (.nav-fill, Sidebar.tsx), not a
-   pseudo-element: r305-shell.css §3's .nav-item.on::after stand-down
-   (the one-active-marker contract) stays untouched and still pinned by
-   r305-shell-css-contract.test.ts.
-   DEACTIVATION wipes out symmetrically (scaleX 1 → 0). RM: the global
-   0.01ms belt collapses the sweep to an instant state — the fill is
-   simply there, the same-sheet kill below retires the transition
-   explicitly. */
+     · r438 — the FILL-WIPE RETIRES ENTIRELY. The dedicated child
+       (.nav-fill, Sidebar.tsx) was already dead in r404 (app-shell.css
+       `display: none`), but its residual computed paint (transform
+       none + var(--app-ink) background on a display:none seat) misread
+       as a landed ground inside the contrast audits — the B1 contract
+       measured ink-on-ink 1.97:1 light / 1.61:1 dark from a slab
+       nothing renders. Element + paint block retired; the travelling
+       amber .sb-pill is the row's only painted ground (r404 §4). */
 .nav-item {
-  /* The r305 outline-sweep containment: the -1 fill layer paints above
-     the row's own ground, below the in-flow label — inside the row. */
+  /* the r305 outline-sweep containment stays: the row keeps its own
+     stacking scope now that the -1 fill layer is gone. */
   isolation: isolate;
-}
-.nav-item .nav-fill {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--app-ink);
-  transform: scaleX(0);
-  /* The sweep grows from the SEAM edge — inline-start, where the tick
-     sits; the [dir] twin below mirrors it for the RTL rail. */
-  transform-origin: 0 50%;
-  transition: transform var(--t-fast) var(--ease);
-  pointer-events: none;
-}
-[dir="rtl"] .nav-item .nav-fill {
-  transform-origin: 100% 50%;
-}
-/* The active pair flips WITH the wipe (lockstep — the .btn recipe).
-   Unlayered, so the layered hover/press twins can never out-rank the
-   active state's inversion on an active row. */
-.nav-item.on {
-  --_fg: var(--app-bg);
-  --_icon-fg: var(--app-bg);
-}
-.nav-item.on .nav-fill {
-  transform: scaleX(1);
 }
 /* The tick: grammar name + the app register's activation timing. */
 .nav-item.on::before {
   background: var(--app-signal);
   animation-duration: var(--app-t-hover);
-}
-/* The app register's RM belt for §2 — instant, not merely slower. */
-@media (prefers-reduced-motion: reduce) {
-  .nav-item .nav-fill {
-    transition: none;
-  }
 }
 
 /* ═══ §3 — NAV GROUP HEADERS: the mono micro-label rung (§R325.d) ═════

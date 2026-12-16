@@ -8,6 +8,7 @@
  * The scan asserts zero critical/serious WCAG 2 A/AA violations. A role the
  * guard redirects away from /owner is skipped (no owner UI to judge). */
 import { test, expect } from './fixtures/e2e';
+import { settleAnimations } from './fixtures/settle-animations';
 
 const OWNER_ROUTES = [
   '/owner/dashboard',
@@ -60,7 +61,12 @@ for (const theme of THEMES) {
       for (const route of OWNER_ROUTES) {
         test(route, async ({ page }) => {
           await page.goto(route, { waitUntil: 'domcontentloaded' });
-          await page.waitForTimeout(1200);
+          // r438: the mount reveal (opacity rises with staggered delays)
+          // composites the ink toward the ground while it runs — axe must
+          // score the SETTLED surface, never a mid-fade frame (the CI reds
+          // on /owner/content|education|institutions at 768 light were the
+          // reveal racing the 1200ms wait). The assertions are unchanged.
+          await settleAnimations(page);
           const serious = await scanSerious(page);
           if (serious.length) {
             console.log(
@@ -85,7 +91,7 @@ for (const role of FOREIGN_ROLES) {
     for (const route of OWNER_ROUTES) {
       test(route, async ({ page }) => {
         await page.goto(route, { waitUntil: 'domcontentloaded' });
-        await page.waitForTimeout(1000);
+        await settleAnimations(page);
         if (!page.url().includes('/owner')) test.skip(true, 'guard redirected away from /owner');
         const serious = await scanSerious(page);
         if (serious.length) {

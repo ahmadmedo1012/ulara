@@ -10,10 +10,10 @@
  *     --sidebar-w-collapsed / --topbar-h alias the --app-* seats (the
  *     256/64/60 literals retired); shell/chrome.css re-declares no
  *     dimension of its own;
- *  2. the ACTIVE NAV grammar — the ink fill-wipe layer (.nav-fill:
- *     scaleX 0→1 at --t-fast, --app-ink ground, .on pair flipping the
- *     label to --app-bg in lockstep) and the orange tick re-keyed to
- *     --app-signal at the --app-t-hover register;
+ *  2. the ACTIVE NAV grammar — r438: the ink fill-wipe layer RETIRES
+ *     (element + paint gone; the travelling amber .sb-pill is the row's
+ *     only painted ground, app-shell.css §4) and the tick stays re-keyed
+ *     to --app-signal at the --app-t-hover register;
  *  3. the §R325.m role identity seat — all seven --app-role-pat-*
  *     patterns consumed, one [data-role] rule each;
  *  4. the §R325.b 44px target floor on the top bar cluster + the
@@ -24,8 +24,7 @@
  *     --app-t-page (320ms ≤ 350), the drawer z-run at
  *     --z-menu-drawer;
  *  7. token gates mirrored from the sibling contracts (zero raw
- *     colors / durations / raw font sizes, logical properties only)
- *     + the RM kill for the fill-wipe transition;
+ *     colors / durations / raw font sizes, logical properties only);
  *  8. layer hygiene: unlayered, no !important (the house contract).
  */
 import { describe, expect, it } from 'vitest';
@@ -48,6 +47,7 @@ const shell = strip(read('shell/chrome.css'));
 const shellRaw = read('shell/chrome.css');
 const shellLines = shell.split('\n');
 const rawShellLines = shellRaw.split('\n');
+const appShell = strip(read('shell/app-shell.css'));
 const tokens = strip(read('tokens/tokens.css'));
 
 // ── 1. the §R325.a trio migration ───────────────────────────────────
@@ -70,23 +70,27 @@ describe('r325 shell CSS contract — the §R325.a trio migration (tokens.css)',
 });
 
 // ── 2. the active nav grammar ───────────────────────────────────────
-describe('r325 shell CSS contract — the active nav (tick + ink fill-wipe)', () => {
-  it('the fill layer sweeps via scaleX at the dialogs rung, ink ground, seam origin', () => {
-    expect(shell).toMatch(/\.nav-item \.nav-fill\s*\{[^}]*position:\s*absolute/);
-    expect(shell).toMatch(/\.nav-item \.nav-fill\s*\{[^}]*z-index:\s*-1/);
-    expect(shell).toMatch(/\.nav-item \.nav-fill\s*\{[^}]*background:\s*var\(--app-ink\)/);
-    expect(shell).toMatch(/\.nav-item \.nav-fill\s*\{[^}]*transform:\s*scaleX\(0\)/);
-    expect(shell).toMatch(
-      /\.nav-item \.nav-fill\s*\{[^}]*transition:\s*transform var\(--t-fast\) var\(--ease\)/,
+describe('r325 shell CSS contract — the active nav (tick + the one travelling pill)', () => {
+  it('r438: the fill-wipe layer RETIRES — no .nav-fill rule paints, no child renders', () => {
+    // The slab was already dead in r404 (app-shell.css `display: none` —
+    // the travelling amber pill is the row's only painted ground, §4);
+    // its residual computed paint (transform none + var(--app-ink) bg on
+    // a display:none seat) misread as a landed ground inside the contrast
+    // audits (B1 measured ink-on-ink 1.97:1 light / 1.61:1 dark from a
+    // slab nothing renders). r438 retires the remnant entirely.
+    expect(shell).not.toMatch(/\.nav-fill/);
+    const sidebar = readFileSync(
+      path.join(STYLES, '..', 'components', 'layout', 'Sidebar.tsx'),
+      'utf-8',
     );
-    expect(shell).toMatch(/\.nav-item\.on \.nav-fill\s*\{[^}]*transform:\s*scaleX\(1\)/);
-    // The containment that keeps the -1 layer inside the row.
+    expect(sidebar).not.toMatch(/className="nav-fill"/);
+    // The containment stays for the row's own stacking scope.
     expect(shell).toMatch(/\.nav-item\s*\{[^}]*isolation:\s*isolate/);
-  });
-
-  it('the active pair flips the label/icon to the app-bg ground in lockstep', () => {
-    expect(shell).toMatch(/\.nav-item\.on\s*\{[^}]*--_fg:\s*var\(--app-bg\)/);
-    expect(shell).toMatch(/\.nav-item\.on\s*\{[^}]*--_icon-fg:\s*var\(--app-bg\)/);
+    // The one painted ground of the active row (app-shell.css §4).
+    expect(appShell).toMatch(/\.has-shell \.sb-pill\s*\{[^}]*background:/);
+    expect(appShell).toMatch(
+      /\.has-shell \.nav-item\.on \.nav-label[^{]*\{[^}]*color:\s*var\(--w-ink-on-amber\)/,
+    );
   });
 
   it('the tick is the --app-signal at the --app-t-hover register', () => {
@@ -96,14 +100,6 @@ describe('r325 shell CSS contract — the active nav (tick + ink fill-wipe)', ()
     expect(shell).toMatch(
       /\.nav-item\.on::before\s*\{[^}]*animation-duration:\s*var\(--app-t-hover\)/,
     );
-  });
-
-  it('the fill wipe dies under reduced motion (instant state)', () => {
-    const rm = /@media[^{]*prefers-reduced-motion\s*:\s*reduce[^{]*\{/;
-    const at = rm.exec(shell);
-    expect(at, 'RM block present').toBeTruthy();
-    const body = shell.slice(at!.index + at![0].length);
-    expect(body).toMatch(/\.nav-item \.nav-fill\s*\{[^}]*transition:\s*none/);
   });
 });
 

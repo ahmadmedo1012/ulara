@@ -489,13 +489,14 @@ export function Sidebar() {
                        restores the name exactly when the text is hidden. */
                     aria-label={sidebarCollapsed ? item.label : undefined}
                   >
-                    {/* R325 (P2.3): the ink fill-wipe layer — a solid
-                        var(--app-ink) slab under the row's content that
-                        sweeps in via scaleX (200ms, --t-fast) when the
-                        route activates; r325-shell.css owns the recipe
-                        (the r305 ::after stand-down is untouched — this
-                        is a dedicated child, not a pseudo-element). */}
-                    <span className="nav-fill" aria-hidden />
+                    {/* r438: the R325 ink fill-wipe child (.nav-fill) is
+                        retired — r404's `display: none` made it a dead
+                        seat, and its residual computed paint (transform
+                        none + var(--app-ink) background) misread as a
+                        landed ground inside the contrast audits (B1 measured
+                        ink-on-ink 1.97:1 light / 1.61:1 dark from a slab
+                        nothing renders). The travelling amber .sb-pill is
+                        the row's only painted ground (r404 §4). */}
                     <span className="nav-icon">
                       <Icon icon={item.icon} size={16} />
                     </span>

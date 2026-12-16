@@ -56,10 +56,9 @@
   background: transparent;
   color: var(--app-bg);
 }
-.has-shell .nav-item.on .nav-fill,
-.has-shell .nav-item[aria-current='page'] .nav-fill {
-  transform: scaleX(1);
-}
+/* (r438: the .nav-fill scaleX(1) pair RETIRES with the element — the
+   fill-wipe child is gone from Sidebar.tsx; the travelling amber pill
+   carries the active ground.) */
 .has-shell .nav-item.on::before,
 .has-shell .nav-item[aria-current='page']::before {
   content: ''; /* the §R325 crimson tick returns (geometry: layout.css) */

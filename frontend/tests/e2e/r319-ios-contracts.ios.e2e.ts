@@ -161,7 +161,8 @@ for (const theme of THEMES) {
       });
 
       // at-rest: EVERY row label clears AA against its effective ground
-      // (own paint if painted, else the drawer sheet)
+      // (own paint if painted, else the amber pill behind an active row,
+      // else the shell ground — r436 C2 paper-2)
       const rows = await drawerRowContracts(page);
       expect(rows.length, 'the student drawer renders its nav rows').toBeGreaterThan(8);
       for (const r of rows) {
@@ -173,7 +174,9 @@ for (const theme of THEMES) {
 
       // the owner's exact row, at rest, before any gesture
       const rest = await navRowPair(page, GHOST_ROW_TEXT);
-      expect(rest.drawerBg, 'the drawer IS the opaque ink panel (r404 §6b)').toBe(INK[theme]);
+      expect(rest.drawerBg, 'the drawer rides the r436 C2 rail ground (--w-paper-2, opaque)').toBe(
+        INK[theme],
+      );
       expect(rest.bg, 'at-rest row paints NO wash (transparent ground)').toBe(
         'rgba(0, 0, 0, 0)',
       );
@@ -246,10 +249,12 @@ for (const theme of THEMES) {
       await openStudentDashboard(page);
 
       const before = await bottomBarMetrics(page);
-      // OPAQUE ink — alpha 1, the phone frame's own ground: page text never
+      // OPAQUE ground — alpha 1, the r436 C2 rail dock: page text never
       // reads through the dock (the owner's second screenshot defect)
       expect(before.alpha, `dock bg ${before.bg} — alpha must be 1`).toBe(1);
-      expect(before.bg, 'the dock paints the opaque ink (r404 §11b)').toBe(INK[theme]);
+      expect(before.bg, 'the dock paints the opaque r436 rail ground (--w-paper-2, §11b)').toBe(
+        INK[theme],
+      );
       // the content column reserves the dock height + breathing room
       expect(
         before.contentPadBottom,
