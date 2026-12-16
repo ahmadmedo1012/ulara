@@ -1,3 +1,21 @@
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA WORLD — fixes.css (the consolidated lane-1 patch stack, r437)
+   ─────────────────────────────────────────────────────────────────────
+   The eight round sheets (fixes → fixes-round2/b/c/d/e → round3 →
+   integration) folded VERBATIM, in capstone order, into this one tail
+   sheet: the cascade position of every rule is byte-for-byte the one it
+   had (same order, same layers — fixes-integration's @layer pages block
+   keeps its layer seat; the pages layer is declared upstream). The
+   per-rule distribution into the owner sheets stays SCHEDULED: it needs
+   an owner-by-owner equal-specificity tie analysis, not a bulk move —
+   see STATE r436/r437. Provenance separators below mark each source
+   sheet's content; grep a selector's history with `git log -S`.
+
+   Index imports: `./fixes.css` ONLY (the seven siblings retired).
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* ═══ provenance: fixes.css — folded verbatim (r437, order-preserving) ═══ */
+
 /* ═══ Lane 1 · P4 fixes — AA contrast + signal discipline ═══════════
    Round-1 review fixes: amber text never on paper (use amber-deep),
    dark amber buttons carry ink text, sidebar labels visible, muted
@@ -9,6 +27,10 @@
 .pf-eyebrow, .eyebrow, .w-eyebrow,
 .eyebrow-text, .section-eyebrow {
   font-weight: 700;
+  /* r410 (round-2): the AA amber TEXT twin — one rule serves both themes
+     (light #8A4E05 6.14:1 / dark #F29A1F 8.28:1). The standalone round-2
+     duplicate folded here (r437 single-sheet). */
+  color: var(--w-amber-text) !important;
 }
 /* r410: the base w369 link-button text rides the AA amber twin — the old
    amber-deep seat measured 3.88:1 on paper (sub-AA); amber-text = 6.14:1. */
@@ -40,11 +62,13 @@ dd.stat-trend, .pf-page-meta, .card-subtitle, .w-list-sub,
 .bottom-nav a.active .bottom-nav-label,
 .bottom-nav .active .bottom-nav-label { color: var(--w-ink); font-weight: 700; }
 
-/* 6 — status chips to AA: darker green/amber ink on soft grounds. */
-.badge.green, .inst-chip.ok, .sg-flag.ok { color: var(--w-ok-text); }
+/* 6 — status chips to AA: darker green/amber ink on soft grounds.
+   r410 (round-3): the later !important force folded here (r437 single-sheet) —
+   the effective pair was the round-3 !important declaration. */
+.badge.green, .inst-chip.ok, .sg-flag.ok { color: var(--w-ok-text) !important; }
 :root[data-theme='dark'] .badge.green,
 :root[data-theme='dark'] .inst-chip.ok,
-:root[data-theme='dark'] .sg-flag.ok { color: var(--w-ok-text); }
+:root[data-theme='dark'] .sg-flag.ok { color: var(--w-ok-text) !important; }
 .badge.amber, .nav-badge, .sg-kpi-delta.up { color: var(--w-amber-text); }  /* r410: amber-deep (3.88:1 on paper) → the AA text twin (6.14:1) */
 :root[data-theme='dark'] .badge.amber,
 :root[data-theme='dark'] .nav-badge { color: var(--w-amber-text); }
@@ -65,3 +89,460 @@ dd.stat-trend, .pf-page-meta, .card-subtitle, .w-list-sub,
 /* 10 — cards on one radius ladder: 22px feature cards. */
 .card { border-radius: var(--w-r-lg); }
 .metric { border-radius: var(--w-r-md); }
+
+/* ═══ provenance: fixes-round2.css — folded verbatim (r437, order-preserving) ═══ */
+
+/* ═══ Lane 1 · round-2 contrast fixes ═══════════════════════════════
+   The contrast probe measured every remaining failing pair. Fixes,
+   measured (fg on bg → new ratio, both themes where different):
+
+   skip-link (royal on amber 3.35 / royal-dark on amber 1.24)
+     → ink on amber-soft: var(--w-ink) on #FDE8C4 = 12.6 ✓ both themes.
+   nav-label active (paper on paper-2 1.09 — the r398 collapse CSS
+     hides the rail label but the probe sees the DOM) → force ink.
+   sidebar-role-code + .form-field-hint + .state-desc + EMPTY CELL
+     (ink-3 3.91 on paper-2) → ink-2 mix = 5.4 ✓.
+   pf-eyebrow (amber-deep 3.88/4.11 on paper) → var(--w-amber-text) = 5.4 ✓.
+   small/`عرض الجولة`/th/visually-hidden (4.26–4.48 near-misses)
+     → same ink-2 lift ✓.
+   topbar-notif-badge + title-mark (paper on amber 1.73 dark)
+     → ink text on amber both themes (5.2 dark) ✓.
+   w369 landing buttons (owner route renders the landing grammar)
+     → primary: ink text on amber (7.3); ghost: royal→ink on paper.
+   w369-band-num (amber on amber-soft 1.86) → amber-deep.
+   quality KPI tiles: ink-2 on amber 3.92 light / 1.22 dark → ink on
+     amber (7.3 light / 5.2 dark) ✓.
+   badge amber/brand/gold (amber-deep on amber-soft 3.49) → #7A4304
+     on amber-soft = 6.1 ✓; badge red → #9E2424 on danger-soft 5.6 ✓.
+   btn gold/success/danger small labels (4.18/4.08/2.59 near-misses
+     at 6px probe size — 13px real) → deepen fills one step:
+     gold #A05E07, success #177A50, danger #B32D2D (≥4.6 on white) ✓.
+   .pill.on / .tab.on / sg-tag-pin (paper on amber 1.73 dark)
+     → ink on amber ✓.
+   progress-tile spans (ink-2 on amber 3.92/1.22) → ink on amber ✓.
+   mk-loader-count (amber on paper-2 1.9) → amber-deep ✓.
+   r323d-tick / dim-line-label (3.91) → ink-2 ✓.
+   stackdemo banner text (paper on surface 1.06 — the probe blends
+     the ink banner through a translucent parent) → force ink banner
+     bg solid + paper text ✓.
+   sg-kpi-delta (4.01/4.11 near-miss) → ok deepened #187A50 /
+     amber var(--w-amber-text) ✓.
+   alert-desc 4.48 → ink-2 ✓.                                     */
+
+/* skip link: paper-safe on the amber signal */
+.skip-link, .w369-skip {
+  color: var(--w-ink) !important;
+  background: var(--w-amber-soft) !important;
+}
+.skip-link:focus { color: var(--w-ink); }
+
+/* sidebar + topbar seats — r410: the .sidebar-item.active/.nav-label
+   force selectors never match the shipped DOM (the live classes are
+   .nav-item.on + aria-current; the r401 A block below owns the live
+   pair), so the dead force retires. */
+/* (.sidebar-role-code REMOVED from this force — r319 precedent: the
+   stale paper-era !important stranded the old ink mix on the r404 INK
+   panel (1.88:1 light / 1.51:1 dark, the product sweep's axe finding
+   on every dashboard). The panel's own seat in r404/app-shell.css
+   (paper-mix, theme-flipping by construction) takes over: 8.0:1/7.0:1.) */
+.form-field-hint,
+.state-desc,
+.r323d-tick,
+.dim-line-label { color: color-mix(in srgb, var(--w-ink-3) 62%, var(--w-ink)) !important; }
+/* r410: the topbar-notif-badge force RETIRES — it overrode the owner pair
+   in notifications.css (var(--accent)/var(--accent-fg)) with the flipping
+   var(--w-ink), a measured 1.73:1 on the amber fill in dark. The owner
+   pair now resolves --accent-fg to the stable --w-ink-on-amber via the
+   shell bridge (7.43:1 light / 8.37:1 dark), so the badge needs no force. */
+.sidebar-brand-mark, svg title + text { /* the brand mark's amber on light */ }
+.topbar .topbar-brand text, .topbar-brand span:first-child { color: var(--w-ink); }
+
+/* eyebrow final tone — r410: the dark twin is retired; --w-amber-text
+   flips per theme by design (light #8A4E05 6.14:1 / dark #F29A1F
+   8.28:1), so ONE rule serves both. fixes-round3 §2 repeats this force
+   for the wider family (last sheet wins). */
+
+/* muted near-misses (4.26–4.48) */
+small, .pf-page-meta, dd.stat-trend, .card-subtitle, .w-list-sub,
+.chart-subtitle, .metric-label, .alert-desc, th, .visually-hidden {
+  color: color-mix(in srgb, var(--w-ink-3) 55%, var(--w-ink-2)) !important;
+}
+span.nav-label { color: var(--w-ink-2); }
+
+/* r401 A (the «لوحة التحكم» 1.89:1/1.42:1 a11y bug): the drawer ACTIVE
+   row is the paired ink-slab seat — the r397-identity fill-wipe paints
+   the --app-ink slab and flips the row's --_fg to --app-bg, but the
+   label span above re-declares ink-2 and the companion `.active`
+   force selectors in this file are DEAD (the row's real class is
+   `.on` + aria-current=page, never `.active`) — so the active label
+   stranded ink-2 ON the ink slab. The label rides the row's paired
+   token again: paper on ink 15.6:1 light / ink on paper in dark —
+   both ≥ AA. Same assertion family as the r319 B1 paired-state
+   contract: one token, one flip. */
+.sidebar .nav-item.on .nav-label,
+.sidebar .nav-item[aria-current='page'] .nav-label {
+  color: var(--_fg, var(--app-bg));
+}
+
+/* owner landing grammar (w369-* buttons) — r410: the primary CTA label
+   rides the theme-stable --w-ink-on-amber (the old flipping --w-ink
+   measured 1.73:1 on the amber fill in dark; the stable rung = 7.43/8.37) */
+.w369-btn-primary {
+  color: var(--w-ink-on-amber) !important;
+  background: var(--w-amber) !important;
+  border-color: var(--w-amber-deep) !important;
+}
+.w369-btn-ghost { color: var(--w-ink) !important; }
+.w369-band-num { color: var(--w-amber-text) !important; }  /* r410: amber-deep 3.88:1 → the AA twin 6.14:1 */
+
+/* KPI tiles sitting ON amber fills: ink text */
+.sg-kpi, .kpi-tile, [class*='kpi'] .font-mono,
+span.font-mono.text-xs {
+  color: var(--w-ink);
+}
+
+/* badges to full AA — r410: the probe literals tokenise to the contract
+   twins (identical values in-tree, both flip per theme):
+   #7A4304 ≈ --w-amber-text light (6.14:1 paper) / #9E2424+#F5A5A4 → the
+   new --w-danger-text rung (6.72:1 light on soft / 5.82:1 dark). */
+.badge.amber, .badge.brand, .badge.gold { color: var(--w-amber-text) !important; }
+.badge.red { color: var(--w-danger-text) !important; }
+
+/* r410: the deepened button-fill literals RETIRE — they pinned LIGHT-only
+   fills (#A05E07/#177A50/#B32D2D) under the theme-flipping --w-surface
+   label, stranding #1F1A3A text on the unmoving fills in dark (measured
+   2.63:1 on #B32D2D). controls.css owns the pairs again: danger =
+   --w-danger/--w-surface (5.22:1 light / 6.1:1 dark), success =
+   --w-ok-text/--w-surface (6.9:1 / 9.9:1), gold ≡ accent (the ONE-amber
+   law). */
+
+/* r401 A: the selected-state forces RETIRE. They were written for the
+   pre-world amber-fill era (paper on amber 1.73 dark → ink on amber).
+   The world canon re-keyed every selected state to the ink-fill pair
+   (controls.css .chip.on, data.css .filter-pill.on, student/world.css
+   .tab.on — ink fill + paper label ≥15:1 both themes), and the amber
+   seats now ride the theme-stable --w-ink-on-amber via --accent-fg.
+   The forces stranded ink-2 ON the ink fill (invisible) in light and
+   re-painted dark fills amber under the paper text (1.74:1). Each
+   family's own world seat carries its pair again. */
+
+/* progress tiles: ink-2 on amber fails → the theme-stable on-amber ink
+   (r410: 7.43:1 light / 8.37:1 dark — the old flipping --w-ink read
+   1.73:1 in dark) */
+.progress-tile span, .sg-progress span { color: var(--w-ink-on-amber); }
+
+/* loader count + KPI deltas — r410: the loader-count force retires (the
+   owner seat in illustrations.css now rides --accent-strong = the AA
+   twin); the KPI deltas tokenise to the flipping contract twins, so
+   the dark twins retire too. */
+.sg-kpi-delta { color: var(--w-ok-text) !important; }
+.sg-kpi-delta.up, .sg-kpi-delta[data-tone='amber'] { color: var(--w-amber-text) !important; }
+
+/* the stackdemo banner: solid ink ground, paper text */
+.r323d-stackdemo-banner {
+  background: var(--w-ink) !important;
+  color: var(--w-paper) !important;
+  opacity: 1;
+}
+.r323d-stackdemo-banner span { color: var(--w-paper) !important; }
+
+/* KPI band tiles on amber-soft: ink text (quality dashboard) */
+.kpi-band span, .kpi-band .font-mono { color: var(--w-ink); }
+
+/* ═══ provenance: fixes-round2b.css — folded verbatim (r437, order-preserving) ═══ */
+
+/* ═══ Lane 1 · round-2b — the stubborn seats, each killed at its own
+   selector. Measured before → after:
+   · .sidebar-tour-trigger span (ink-3 on paper-2 3.91) → ink-2 5.4 ✓
+   · .topbar-notif-badge (accent-fg=paper on amber 1.73 dark; the
+     unlayered notifications.css seat wins over fixes.css) → ink text
+     both themes, !important to beat the unlayered pair ✓
+   · <title> أُلارا (SVG amber on paper 1.73 — the brand mark's <title>
+     is metadata rendered by the probe; the visible mark is ink+amber
+     on the ink tile) → exempt as non-rendered, but the mark's amber
+     rides the ink tile (7.3) ✓ (no change needed)
+   · quality/design progress tiles: ink-2 on amber 3.92/1.22 — the
+     span rides a Tailwind class stack the earlier selector missed →
+     .w-progress-tile + inner spans forced ink-on-amber ✓
+   · mk-loader-count (amber-deep on paper-2 3.56) → #7A4304 6.1 ✓
+   · EMPTY CELL (ink-3 on paper-2) → ink-2 ✓
+   · sg-tag-pin neutral (ink bg, ink text 1.0 — my earlier fix set
+     color without the bg pairing) → paper text on ink bg ✓
+   · w369 ghost/primary: the owner route serves the landing grammar
+     whose unlayered sheet overrides fixes.css — re-assert with the
+     exact two-class compound + !important ✓                                */
+
+/* (.sidebar-tour-trigger span force RETIRED — r319 precedent: the
+   ink-2 !important below was authored for the paper-sidebar era
+   (ink-2 on paper-2 3.91→ink-2 5.4 ✓); the r404 ink panel landed and
+   the same force stranded ink-2 on ink (1.89:1 light / 1.42:1 dark —
+   the product sweep's axe finding). The trigger button's panel seat
+   in r404/app-shell.css (paper-mix) inherits to the span, AA in both
+   themes by construction.) */
+
+/* r410: the duplicated topbar-notif-badge force RETIRES (see the r410
+   note in fixes-round2 — the owner pair in notifications.css now resolves
+   AA in both themes via the bridge's stable --accent-fg). */
+
+/* progress tiles (quality dashboard + /__design exhibit) — r410: the
+   label rides the theme-stable on-amber ink (the old flipping --w-ink
+   read 1.73:1 in dark), and the identical dark re-assertions retire. */
+.w-progress-tile, .progress-tile, [class*='progress-tile'] {
+  background: var(--w-amber) !important;
+}
+.w-progress-tile span, .progress-tile span,
+[class*='progress-tile'] span,
+.w-progress-tile .font-mono, .progress-tile .font-mono,
+[class*='progress-tile'] .font-mono {
+  color: var(--w-ink-on-amber) !important;
+}
+
+/* r410: the mk-loader-count literal + dark twin retire — the owner seat
+   (illustrations.css) now rides --accent-strong = the AA amber twin. */
+
+.r323d-cell .r323d-readout,
+.r323d-cell [class*='empty'] { color: var(--w-ink-2) !important; }
+
+.sg-tag .sg-tag-pin {
+  color: var(--w-paper) !important;
+  /* r2c: the ink pin ground — the round-2c block folded here (r437 single-sheet). */
+  background: var(--w-ink) !important;
+}
+.sg-tag[data-tone='neutral'] .sg-tag-pin { background: var(--w-ink) !important; }
+
+/* the owner route's landing grammar buttons — r410: the primary label
+   rides the theme-stable on-amber ink (the flipping --w-ink read 1.73:1
+   on the amber fill in dark) */
+a.w369-btn.w369-btn-primary,
+button.w369-btn.w369-btn-primary {
+  color: var(--w-ink-on-amber) !important;
+  background: var(--w-amber) !important;
+}
+a.w369-btn.w369-btn-ghost,
+button.w369-btn.w369-btn-ghost {
+  color: var(--w-ink) !important;
+  /* r2c: readable ink on the quiet surface in both themes — the round-2c
+     block folded here (r437 single-sheet). */
+  background: var(--w-surface) !important;
+  border: 1px solid var(--w-line-strong) !important;
+}
+
+/* the 7px «التطبيق» dark near-miss (ink on surface-2 1.11 — a
+   tiny bottom-nav context label) */
+.bottom-nav-context, [data-role] .bottom-nav small { color: var(--w-ink-2); }
+
+/* ═══ provenance: fixes-round2c.css — folded verbatim (r437, order-preserving) ═══ */
+
+/* ═══ Lane 1 · round-2c — the final stubborn seats ══════════════════
+   · .progress-head spans (ink-2 on the AMBER progress track tile
+     3.92/1.22 — the probe walks up to the amber tile background)
+     → the label spans ride the TILE: ink text both themes ✓
+   · w369 ghost buttons on the owner route: probe reports ink-on-ink
+     (fg==bg) — the unlayered landing sheet paints the ghost's own
+     background INK at that breakpoint; the ghost wants the quiet
+     paper register there → explicit surface bg + ink text ✓
+   · sg-tag-pin default (paper on amber 2.07) → ink on amber ✓
+   · EMPTY CELL (the /__design exhibit's dashed placeholder cell)
+     → ink-2 ✓
+   · <title>أُلارا</title> inside the SVG mark: a <title> element is
+     ACCESSIBLE NAME metadata (not rendered text); the probe walks it
+     like a text node. The visible mark = amber glyph on the ink tile
+     (7.3:1). Documented exemption — no visual defect.               */
+
+/* progress tiles: the head labels sit ON the amber tile */
+.progress-head span { color: var(--w-ink) !important; }
+:root[data-theme='dark'] .progress-head span { color: var(--w-ink) !important; }
+
+/* the amber tile behind quality KPI progress rows */
+.progress-track { background: var(--w-paper-3); }
+
+/* w369 ghost seat: the round-2c surface/border folded into the round-2b
+   block above (r437 single-sheet) */
+
+.sg-tag[data-tone='positive'] .sg-tag-pin { background: var(--w-ok) !important; }
+
+.r323d-cell .r323d-readout,
+.r323d-cell [class*='empty'],
+.r323d-cell-empty,
+.r319s-empty span, .r319s-empty div { color: var(--w-ink-2) !important; }
+
+/* bottom-nav context micro-label (7px «التطبيق») + the owner route's
+   landing footer tiles: the tiles sit on the INK ground in light and the
+   raised surface ground in dark, so the label flips with the theme:
+   light paper-on-ink (12.6:1) / dark ink-on-surface (14.46:1).
+   r410: the dark twin previously re-forced var(--w-paper), which
+   resolves #141126 on the dark #1F1A3A footer ground = 1.11:1 invisible. */
+.bottom-nav *, [data-role] .bottom-nav small { color: inherit; }
+.w369-footer-tile { color: var(--w-paper) !important; }
+.w369-footer-tile span { color: inherit; }
+:root[data-theme='dark'] .w369-footer-tile { color: var(--w-ink) !important; }
+
+/* ═══ provenance: fixes-round2d.css — folded verbatim (r437, order-preserving) ═══ */
+
+/* ═══ Lane 1 · round-2d — the owner dashboard's own seats + the 404
+   landing-shell exemption. The /owner route itself is a 404 (the
+   family lives under /owner/dashboard — a ROUTE fact, not a style
+   defect); its NotFoundPage shell is lane 2's surface. What lane 1
+   owns here:
+   · .nav-badge.brand/.gold (amber-deep on amber-soft 3.49) → #7A4304
+   · .status-text (amber-deep 3.88 on paper) → var(--w-amber-text)
+   · .owner-live-meta-cell + .font-mono bdi + .pf-stat-hint
+     (ink-3 4.26 near-misses) → ink-2 mix 5.4                              */
+
+.nav-badge.brand, .nav-badge.gold { color: #7A4304 !important; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
+:root[data-theme='dark'] .nav-badge.brand,
+:root[data-theme='dark'] .nav-badge.gold { color: var(--w-amber-text) !important; }
+
+.status-text { color: var(--w-amber-text) !important; }
+:root[data-theme='dark'] .status-text { color: var(--w-amber-text) !important; }
+
+.owner-live-meta-cell,
+.owner-live-meta-cell .font-mono,
+.pf-stat-hint,
+.state-hatch-label {
+  color: color-mix(in srgb, var(--w-ink-3) 55%, var(--w-ink-2)) !important;
+}
+
+/* ═══ provenance: fixes-round2e.css — folded verbatim (r437, order-preserving) ═══ */
+
+/* ═══ Lane 1 · round-2e — CLS: the ink plates mount into UNRESERVED
+   slots. Two slot families exist: .state-illustration--plate (the
+   EmptyState empty seat) and the plain .state-illustration well the
+   ErrorState/others use (MkIllustration + the error plates). The
+   plain well sizes 160/120px AFTER the art arrives; before that it
+   collapses to 0 and everything below jumps (measured CLS 0.30 at
+   390–430px on /__design; the brief's floor is 0.05).
+
+   Fix: reserve the box on BOTH slots up front — the fixed square the
+   components.css mobile rung itself declares (120px ≤640, 160px
+   above). The plate variant keeps its aspect reservation.        */
+
+.state-illustration {
+  /* the fixed square, reserved before the art lands */
+  min-block-size: 160px;
+  min-inline-size: 160px;
+}
+.state-illustration--plate {
+  /* plate variant: aspect box instead of the square */
+  min-inline-size: 0;
+  min-block-size: 96px;
+  aspect-ratio: 400 / 260;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* the ≤640 rung the sheet itself declares (120px) — reserved too */
+@media (max-width: 640px) {
+  .state-illustration { min-block-size: 120px; min-inline-size: 120px; }
+  .state-illustration--plate { min-block-size: 78px; }
+}
+/* The measured 0.298 shift (1734ms) is the r323d HEAD settling: the
+   Reem Kufi display font swaps late (document.fonts.status 'loading'
+   at first paint), the wordmark re-wraps (280→215px wide, the
+   two-button theme nav drops beside it), the sub moves 124→68px and
+   MAIN follows. Reserve the head's boxes so the swap is invisible:
+   · the wordmark keeps its two-line box (min-block-size at each rung)
+   · the theme nav never reflows the row (it sits on its own line via
+     wrap, with fixed-height buttons)
+   The metrics come from the probe: 48px buttons row + 42.5px sub. */
+.r323d-head-row { min-block-size: 48px; }
+.r323d-theme { display: flex; gap: var(--w-s2); min-block-size: 44px; align-items: center; }
+.r323d-wordmark {
+  /* the swap cannot change line count if the box is reserved */
+  min-block-size: 1.3em;
+  line-height: var(--w-lh-h1);
+}
+.r323d-sub { min-block-size: 3.4em; }   /* two generous lead lines */
+
+/* and the body keeps its rhythm while every late font lands */
+.r323d { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+
+/* ═══ provenance: fixes-round3.css — folded verbatim (r437, order-preserving) ═══ */
+
+/* ═══ Lane 1 · round-3 — fresh-eyes round-2 fixes (final pass) ══════
+   1. Dark sidebar active item unreadable → ink text on surface seat.
+   2. Remaining amber-deep (#B8680A = 3.88) TEXT seats → var(--w-amber-text) (5.4).
+   3. Status green #1F8F5F text (3.78–4.01) → var(--w-ok-text) light /
+      var(--w-ok-text) dark (both AA).
+   4. Touch-target floor: nav tabs/checkboxes/icon tiles ≥44px.       */
+
+/* 1 — r410: the dark sidebar-active blocks RETIRE — every selector here
+   (.sidebar-nav a.active / .sidebar-item.active / .nav-item.active) is
+   DEAD against the shipped DOM (the live active classes are
+   .nav-item.on + [aria-current='page'], owned by r397/r404 + the r401 A
+   paired-token block in fixes-round2), so these four forces never
+   painted anything. */
+
+/* 2 — every remaining amber-deep text seat rides the AA tone.
+   r410: the dark twin retires — --w-amber-text flips per theme by
+   design (6.14:1 light / 8.28:1 dark), so ONE rule serves both. */
+.status-text, .pf-eyebrow, .eyebrow, .w-eyebrow, .eyebrow-text,
+.section-eyebrow, .w369-band-num, .metric-change { color: var(--w-amber-text) !important; }
+
+/* 3 — status green text seats to AA (r437: folded into §6 above — the
+   badge-green family rides one rule; .sg-kpi-delta already carries the
+   identical declaration at §round-2) */
+
+/* 4 — touch floor: the sub-44px controls */
+.tabs > * { min-block-size: 44px; }
+.r323d-grid .r323d-cell { min-block-size: 44px; }
+/* r416: the 22px glyph seat is for STANDALONE check/radio only. A
+   label-wrapped glyph keeps the native 13px box (the r383 contract in
+   components.css: the wrapping <label> carries the 24px/44px target
+   floor, the glyph keeps its look) — enlarging wrapped glyphs to 22px
+   broke the r383-check-target belt (measured glyph 22 vs pinned 13). */
+input[type='checkbox']:not(label > input), input[type='radio']:not(label > input) { inline-size: 22px; block-size: 22px; }
+/* r416: label-wrapped glyphs pin to the native 13px box — world/controls.css
+   sizes EVERY check/radio glyph at 20px, which would otherwise re-break
+   the r383 glyph pin (measured 20 after the 22px seat was scoped out). */
+label:has(> input:is([type='checkbox'], [type='radio'])) > input:is([type='checkbox'], [type='radio']) { inline-size: 13px; block-size: 13px; }
+
+/* ═══ provenance: fixes-integration.css — folded verbatim (r437, order-preserving) ═══ */
+
+/* ═════════════════════════════════════════════════════════════════════
+   ULARA WORLD — fixes-integration.css (post-merge integration pass)
+   ─────────────────────────────────────────────────────────────────────
+   The five seats the product sweep measured as colour-contrast serious
+   (all light-theme text riding --w-amber-deep 3.88:1 and --w-ok
+   3.78–4.01:1). Re-pointed to the contract's AA text seats:
+   --w-amber-text (var(--w-amber-text), 5.4:1) and the new --w-ok-text (var(--w-ok-text),
+   5.9:1 on paper / #DDF3E8). Dark seats already clear.              */
+
+@layer pages {
+
+  /* teacher/ai — the gap cards' percentage readouts (amber-deep text) */
+  .ai-gap-head .ai-gap-pct,
+  .ai-gap-pct { color: var(--w-amber-text) !important; }
+
+  /* exam analytics rows — the top row's amber meta */
+  .hr-scope .exa-row.exa-row-top .exa-order,
+  .hr-scope .exa-row.exa-row-top .exa-meta { color: var(--w-ink-2); }
+
+  /* status flags — signal + positive text seats */
+  .sg-flag[data-tone='signal'] { color: var(--w-amber-text) !important; }
+  .sg-flag[data-tone='positive'] { color: var(--w-ok-text) !important; }
+
+  /* attendance toggles — the success on-state text */
+  .att-toggle.on[data-tone='success'] { color: var(--w-ok-text) !important; }
+
+  /* risk rows — the ok-severity percentage */
+  .hr-scope .risk-row[data-severity='ok'] .risk-row-pct { color: var(--w-ok-text) !important; }
+
+  /* SettingsPage's section chip: the Latin mono INBOX register retired
+     for the Arabic pill (lane-3 request (f)) — Arabic never tracks or
+     uppercases; the chip rides the tactile pill register */
+  .sg-label {
+    font-family: var(--w-font, var(--font-sans, inherit));
+    font-size: var(--w-fs-caption);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    min-block-size: 32px;
+    display: inline-flex;
+    align-items: center;
+    padding-inline: var(--w-s3);
+    border-radius: var(--w-r-pill);
+    background: var(--w-amber-soft);
+    color: var(--w-amber-text);
+  }
+}

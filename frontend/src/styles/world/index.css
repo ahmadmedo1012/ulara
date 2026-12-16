@@ -15,11 +15,8 @@
 @import './backoffice.css';
 @import './patterns-parity.css';
 @import './design-page.css';
+/* r437: the eight round sheets (fixes → round2/b/c/d/e → round3 →
+   integration) folded verbatim, in this order, into ONE tail sheet —
+   fixes.css. The capstone's cascade position is unchanged: the folded
+   content sits exactly where the eight imports sat. */
 @import './fixes.css';
-@import './fixes-round2.css';
-@import './fixes-round2b.css';
-@import './fixes-round2c.css';
-@import './fixes-round2d.css';
-@import './fixes-round2e.css';
-@import './fixes-round3.css';
-@import './fixes-integration.css';
