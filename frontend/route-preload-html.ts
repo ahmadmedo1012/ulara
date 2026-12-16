@@ -8,8 +8,11 @@
  * at 3.3–3.4s against the 3.0s budget and /help + /about at ~3.46s —
  * every one of them gated by the same sequential hop. Each generated
  * document is index.html plus:
- *   · `<link rel="modulepreload">` for the route's JS chunk (the
- *     browser fetches+parses it while index.js still evaluates),
+ *   · `<link rel="modulepreload">` for the route's JS chunk AND its
+ *     whole STATIC import closure (r437: on /login the chunk wave
+ *     itself started at 2.25s on slow-4G — the chunk's own deps were
+ *     discovered only after it evaluated; the closure now rides the
+ *     entry's wave in parallel),
  *   · `<link rel="stylesheet" media="print" onload=…>`? — no: the
  *     route CSS rides the chunk import and the sheets are render-affecting;
  *     it is preloaded with `as="style"` only (the chunk import still
@@ -50,19 +53,29 @@ const ROUTES: Array<{
      same chunk preloaded in each. */
   { route: '/help', file: 'help.html', chunkPrefix: 'PublicPages', keepJomhuria: false },
   { route: '/about', file: 'about.html', chunkPrefix: 'PublicPages', keepJomhuria: false },
+  /* r437 — the auth funnel joins: the login cell's LCP measured 3.66s
+     (kh-word painted at 3.66s; its chunk wave started at 2.25s), and
+     the document head start is the source fix. The auth sheets DO
+     paint the monumental face — the Jomhuria preload stays. */
+  { route: '/login', file: 'login.html', chunkPrefix: 'AuthPage', keepJomhuria: true },
+  { route: '/register', file: 'register.html', chunkPrefix: 'RegisterPage', keepJomhuria: true },
+  { route: '/forgot-password', file: 'forgot-password.html', chunkPrefix: 'ForgotPasswordPage', keepJomhuria: true },
 ];
 
 export function routePreloadHtml(): Plugin {
   let chunkByModulePrefix = new Map<string, RenderedChunk>();
+  let chunkByFile = new Map<string, RenderedChunk>();
   return {
     name: 'ulara-route-preload-html',
     apply: 'build',
     generateBundle(_options, bundle) {
       chunkByModulePrefix = new Map();
+      chunkByFile = new Map();
       for (const fileName of Object.keys(bundle)) {
         const item = bundle[fileName];
         if (item.type !== 'chunk') continue;
         chunkByModulePrefix.set(item.name, item);
+        chunkByFile.set(fileName, item);
       }
     },
     closeBundle() {
@@ -84,11 +97,48 @@ export function routePreloadHtml(): Plugin {
             '\n    <!-- r427 D2: no Jomhuria preload here — this route never paints the monumental face; the @font-face still fetches it if a seat ever renders. -->',
           );
         }
+        /* The route chunk plus its whole STATIC import closure, breadth-
+           first (deps discovered only after the chunk evaluated — the
+           second wave measured 2.25s on /login slow-4G). Dynamic
+           imports stay lazy by design; fetch-preload the route's
+           render-affecting CSS as=style (the chunk import still
+           applies it, the preload only moves the fetch earlier).
+
+           r437 honing, measured twice on slow-4G+4xCPU (h2, gz):
+           the closure rides ONE wave with the entry, but at DEFAULT
+           priority it starves the fonts + main sheet (the plate's
+           handoff then re-lays-out, CLS ×6). So the whole closure
+           carries fetchpriority="low" — parallel with the entry wave,
+           weighted behind the head's own seats — and every file the
+           head ALREADY seats (the main sheet twin, the font preloads)
+           is skipped, never double-fetched. */
+        const seated = new Set(
+          [...indexHtml.matchAll(/<link[^>]+href="([^"]+)"/g)].map((m) => m[1]!.replace(/^\//, '')),
+        );
+        const files: string[] = [];
+        const seen = new Set<string>([chunk.fileName]);
+        let frontier = [chunk.fileName];
+        while (frontier.length) {
+          const next: string[] = [];
+          for (const f of frontier) {
+            if (!seated.has(f)) files.push(f);
+            for (const dep of chunkByFile.get(f)?.imports ?? []) {
+              if (!seen.has(dep)) {
+                seen.add(dep);
+                next.push(dep);
+              }
+            }
+          }
+          frontier = next;
+        }
+        const css = [
+          ...new Set(files.flatMap((f) => [...(chunkByFile.get(f)?.viteMetadata?.importedCss ?? [])])),
+        ].filter((f) => !seated.has(f));
         const preloads = [
-          /* chunk.fileName is dist-relative ('assets/LandingPage-HASH.js') */
-          `<link rel="modulepreload" href="/${chunk.fileName}" />`,
+          ...files.map((f) => `<link rel="modulepreload" href="/${f}" fetchpriority="low" />`),
+          ...css.map((f) => `<link rel="preload" href="/${f}" as="style" fetchpriority="low" />`),
         ].join('\n    ');
-        html = html.replace('</head>', `    <!-- r427 D2 — the route's own chunk preloads in PARALLEL with the entry (the sequential SPA hop measured 200-500ms on slow-4G) -->\n    ${preloads}\n  </head>`);
+        html = html.replace('</head>', `    <!-- r427 D2 / r437 — the route's own chunk + its static import closure preload in PARALLEL with the entry (the sequential SPA hop measured 2.25s of second wave on /login slow-4G) -->\n    ${preloads}\n  </head>`);
         writeFileSync(join(dist, spec.file), html);
       }
     },

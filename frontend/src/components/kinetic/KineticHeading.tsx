@@ -118,10 +118,27 @@ export function KineticHeading({ text, children, className }: KineticHeadingProp
     }
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        /* r437 — the rise must play in the FINAL face, never swap
+           mid-rise: the reveal waits for the pending font loads
+           (raced with a cap, so a stalled face can never freeze the
+           heading hidden). On the fast paths (fonts settled before
+           hydration, reduced motion, no Fonts API) this resolves on
+           the spot and the IO timing is unchanged. */
+        const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+        if (!fonts || fonts.status === 'loaded') {
           setInView(true);
-          io.disconnect();
+          return;
         }
+        let settled = false;
+        const go = () => {
+          if (settled) return;
+          settled = true;
+          setInView(true);
+        };
+        fonts.ready.then(go, go);
+        window.setTimeout(go, 1500);
       },
       /* r424-a · A3 — pre-trigger: the rise begins as the heading's
          foot crosses the viewport's lower fifth, so the word-rise

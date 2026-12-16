@@ -30,6 +30,18 @@
       "destination": "/about.html"
     },
     {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/register.html"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/forgot-password.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
