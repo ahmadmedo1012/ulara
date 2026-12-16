@@ -57,18 +57,22 @@
   white-space: nowrap;
   font-family: var(--font-mono);
   /* r420a8 (shell sweep, measured @1440/390): at the full mono-xs rung
-     (16px) the datum «83.2» + ٪ ran ~48px wide against the seat's
-     ~39px clear inner diameter (52px seat, r20/stroke4 in a 48 box) —
-     the digits crossed the arc stroke on both themes. 0.62× seats the
-     worst datum («100.0٪») inside the chord with margin. */
-  font-size: calc(var(--fs-mono-xs) * 0.62);
+     the datum «83.2» + ٪ ran ~48px wide against the seat's ~39px clear
+     inner diameter (52px seat, r20/stroke4 in a 48 box) — the digits
+     crossed the arc stroke on both themes. r438 re-seat: the 0.62×
+     fraction silently shrank the datum to 6.8px when --fs-mono-xs
+     drifted 16px→11px (the atom bench's tinyText register caught it) —
+     a fraction of a drifting token is a hidden rescale. The seat now
+     owns its measured rung: 10px mono 700 seats «100.0٪» (the worst
+     datum, ~35px) inside the chord with margin, and stays legible. */
+  font-size: 10px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 
 .td-hero-ring-unit {
-  font-size: calc(var(--fs-mono-xs) * 0.52);
+  font-size: 9px;
 }
 
 .td-hero-ring-label {
