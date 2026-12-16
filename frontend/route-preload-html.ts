@@ -83,6 +83,28 @@ const ROUTES: Array<{
     preloadFonts: ['/fonts/reem-kufi-arabic-700-normal.woff2'] },
   { route: '/forgot-password', file: 'forgot-password.html', chunkPrefix: 'ForgotPasswordPage', keepJomhuria: false,
     preloadFonts: ['/fonts/reem-kufi-arabic-700-normal.woff2'] },
+  /* r442 — the remaining public SEO surfaces join the document set
+     (sitemap's chrome-less sheet): guests get a chrome-less container
+     (App.tsx: CollegesLayout renders the shell ONLY for signed-in
+     users), so the monumental preload they inherited from index.html
+     was 43KB of pure waste on the cold path — the same argument the
+     r437 fold applied to /about and /help. The kh faces stay the
+     default head preloads (Plex 400 + Reem 600) — these sheets paint
+     body + heading text only. Canonical/og:url re-key per route (the
+     inherited `https://ulara.vercel.app/` self-reference told crawlers
+     every sheet was a duplicate of /). /colleges/:id stays on the SPA
+     hop — a static document per dynamic id is unbounded. */
+  { route: '/colleges', file: 'colleges.html', chunkPrefix: 'CollegePages', keepJomhuria: false },
+  { route: '/colleges/leaderboard', file: 'colleges-leaderboard.html', chunkPrefix: 'CollegePages', keepJomhuria: false },
+  { route: '/campus', file: 'campus.html', chunkPrefix: 'CampusPages', keepJomhuria: false },
+  { route: '/capabilities', file: 'capabilities.html', chunkPrefix: 'CapabilityPages', keepJomhuria: false },
+  { route: '/contact', file: 'contact.html', chunkPrefix: 'PublicPages', keepJomhuria: false },
+  { route: '/legal/privacy', file: 'legal-privacy.html', chunkPrefix: 'LegalPages', keepJomhuria: false },
+  { route: '/legal/terms', file: 'legal-terms.html', chunkPrefix: 'LegalPages', keepJomhuria: false },
+  { route: '/legal/cookies', file: 'legal-cookies.html', chunkPrefix: 'LegalPages', keepJomhuria: false },
+  { route: '/legal/accessibility', file: 'legal-accessibility.html', chunkPrefix: 'LegalPages', keepJomhuria: false },
+  { route: '/legal/security', file: 'legal-security.html', chunkPrefix: 'LegalPages', keepJomhuria: false },
+  { route: '/legal/data', file: 'legal-data.html', chunkPrefix: 'LegalPages', keepJomhuria: false },
 ];
 
 export function routePreloadHtml(): Plugin {
@@ -165,6 +187,16 @@ export function routePreloadHtml(): Plugin {
             .map((f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin />`),
         ].join('\n    ');
         html = html.replace('</head>', `    <!-- r427 D2 / r437 / r438 — the route's own chunk + its static import closure preload in PARALLEL with the entry (the sequential SPA hop measured 2.25s of second wave on /login slow-4G); the kh face rides the same wave (r438 wave 5: post-paint discovery of Reem Kufi 700 gated the LCP at 3.64s) -->\n    ${preloads}\n  </head>`);
+        /* r442 — the document's identity re-keys to its own route: the
+           inherited canonical/og:url self-referenced `/`, telling crawlers
+           every sheet (including /about and /help, r437's set) was a
+           duplicate of the landing. The root document keeps its `/`. */
+        if (spec.route !== '/') {
+          const routeUrl = `https://ulara.vercel.app${spec.route}`;
+          html = html
+            .replace('rel="canonical" href="https://ulara.vercel.app/"', `rel="canonical" href="${routeUrl}"`)
+            .replace('property="og:url" content="https://ulara.vercel.app/"', `property="og:url" content="${routeUrl}"`);
+        }
         writeFileSync(join(dist, spec.file), html);
       }
     },

@@ -42,6 +42,50 @@
       "destination": "/forgot-password.html"
     },
     {
+      "source": "/colleges",
+      "destination": "/colleges.html"
+    },
+    {
+      "source": "/colleges/leaderboard",
+      "destination": "/colleges-leaderboard.html"
+    },
+    {
+      "source": "/campus",
+      "destination": "/campus.html"
+    },
+    {
+      "source": "/capabilities",
+      "destination": "/capabilities.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/legal/privacy",
+      "destination": "/legal-privacy.html"
+    },
+    {
+      "source": "/legal/terms",
+      "destination": "/legal-terms.html"
+    },
+    {
+      "source": "/legal/cookies",
+      "destination": "/legal-cookies.html"
+    },
+    {
+      "source": "/legal/accessibility",
+      "destination": "/legal-accessibility.html"
+    },
+    {
+      "source": "/legal/security",
+      "destination": "/legal-security.html"
+    },
+    {
+      "source": "/legal/data",
+      "destination": "/legal-data.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
