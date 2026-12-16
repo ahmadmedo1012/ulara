@@ -1,6 +1,6 @@
 # LICENSE-AUDIT: ownership, exposure and third-party licenses
 
-Measured 2026-12-05 on `main`. Owner and copyright holder as recorded in the repo: Ahmad Medo (ahmadmedo1012).
+Measured 2026-12-05 on `main`. Owner and copyright holder as recorded in the repo: Ahmed Radwan (ahmadmedo1012).
 
 ## 1. What was put in place
 

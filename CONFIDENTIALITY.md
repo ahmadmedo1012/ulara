@@ -1,6 +1,6 @@
 # Confidentiality and trade-secret notice
 
-Copyright (c) 2026 Ahmad Medo (ahmadmedo1012). All rights reserved.
+Copyright (c) 2026 Ahmed Radwan (ahmadmedo1012). All rights reserved.
 
 ## What is protected
 
