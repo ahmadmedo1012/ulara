@@ -86,7 +86,10 @@
   border-color: color-mix(in srgb, var(--w-danger) 70%, transparent);
   color: var(--w-danger);
 }
+@media (hover: hover) and (pointer: fine) {
 .oex-qmap-dot:hover { transform: translateY(-1px); }
+}
+
 
 /* ── §3 · THE AUTOSAVE CHIP — the saved moment arrives ───────────── */
 .oex-q-foot .sg-flag[data-tone='positive'] {

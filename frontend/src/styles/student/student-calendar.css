@@ -257,7 +257,10 @@
   text-decoration: none;
   transition: border-color var(--dur-fast) var(--ease-out);
 }
+@media (hover: hover) and (pointer: fine) {
 .cal-next-strip:hover { border-color: var(--text-secondary); }
+}
+
 .cal-next-strip:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;

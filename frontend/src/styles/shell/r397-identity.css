@@ -191,14 +191,17 @@
 .has-shell .card:not(.flush)::after {
   content: none; /* polish's gradient border-glow — the R359 law retires it */
 }
+@media (hover: hover) and (pointer: fine) {
 .has-shell .card:hover,
 .has-shell .stat-card:hover,
 .has-shell .metric-card:hover,
 .has-shell .tile:hover {
   transform: none;
   box-shadow: none;
-  border-color: var(--rule-strong); /* the crisp hairline answers the hand */
+  border-color: var(--rule-strong);                                          
 }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .has-shell .btn:hover:not(:disabled):not([aria-disabled='true']) {
     box-shadow: none;

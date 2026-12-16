@@ -245,7 +245,10 @@
     border-radius: var(--w-r-xs);
     transition: background-color var(--w-dur-fast) var(--w-ease-out);
   }
-  .toast-action:hover { background: var(--w-royal-soft); }
+  @media (hover: hover) and (pointer: fine) {
+.toast-action:hover { background: var(--w-royal-soft); }
+}
+
   .toast-close { color: var(--w-ink-3); }
 
   /* ═══ MODAL / DIALOG / SHEET ═══════════════════════════════════ */
@@ -314,7 +317,10 @@
     transition: background-color var(--w-dur-fast) var(--w-ease-out);
   }
   details > summary::-webkit-details-marker { display: none; }
-  details > summary:hover { background: var(--w-paper-2); }
+  @media (hover: hover) and (pointer: fine) {
+details > summary:hover { background: var(--w-paper-2); }
+}
+
   details[open] > summary { border-block-end: 1px solid var(--w-line); }
 
   /* ═══ PROGRESS ═════════════════════════════════════════════════ */
@@ -370,7 +376,10 @@
       color var(--w-dur-fast) var(--w-ease-out),
       box-shadow var(--w-dur-fast) var(--w-ease-out);
   }
-  .pagination > *:hover:not(:disabled) { background: var(--w-paper-2); color: var(--w-ink); }
+  @media (hover: hover) and (pointer: fine) {
+.pagination > *:hover:not(:disabled) { background: var(--w-paper-2); color: var(--w-ink); }
+}
+
   .pagination > *[aria-current='page'],
   .pagination > .on {
     background: var(--w-ink);

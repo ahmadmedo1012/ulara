@@ -24,7 +24,10 @@
   .pf-page-header { gap: var(--w-s3); }
   .pf-breadcrumbs li { font-size: var(--w-fs-caption); color: var(--w-ink-3); }
   .pf-breadcrumbs a { color: var(--w-ink-3); border-radius: var(--w-r-xs); }
-  .pf-breadcrumbs a:hover { color: var(--w-ink); }
+  @media (hover: hover) and (pointer: fine) {
+.pf-breadcrumbs a:hover { color: var(--w-ink); }
+}
+
   .pf-title {
     font-size: var(--w-fs-h3);
     font-weight: 800;
@@ -89,7 +92,10 @@
   }
   .pf-datasheet-row { border-block-end: 1px solid var(--w-line); }
   .pf-datasheet-row:last-child { border-block-end: none; }
-  .pf-datasheet-row:hover { background: var(--w-paper-2); }
+  @media (hover: hover) and (pointer: fine) {
+.pf-datasheet-row:hover { background: var(--w-paper-2); }
+}
+
 
   /* SectionBar (the §B2 kit) */
   .section-bar {

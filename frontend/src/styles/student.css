@@ -327,7 +327,10 @@
     color: var(--text);
     text-decoration: none;
   }
-  .cal-event-row:hover { background: var(--surface-2); }
+  @media (hover: hover) and (pointer: fine) {
+.cal-event-row:hover { background: var(--surface-2); }
+}
+
   .cal-event-icon {
     display: inline-flex;
     flex: none;

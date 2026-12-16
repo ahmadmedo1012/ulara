@@ -99,10 +99,13 @@
   stroke-dashoffset: 0;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .ui-glyph-draw:hover path,
 :is(a, button):hover > .ui-glyph-draw path {
   animation: ui-glyph-draw var(--motion-duration-medium) var(--ease-out) 1;
 }
+}
+
 
 @keyframes ui-glyph-draw {
   from { stroke-dashoffset: 28; }

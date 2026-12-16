@@ -103,11 +103,14 @@
   text-decoration: none;
   transition: border-color var(--r4-t-foot) var(--w-ease-out), color var(--r4-t-foot) var(--w-ease-out);
 }
+@media (hover: hover) and (pointer: fine) {
 .r4-footer-theme:hover,
 .r4-footer-top:hover {
   border-color: var(--w-amber);
   color: var(--w-ink);
 }
+}
+
 .r4-footer-theme svg,
 .r4-footer-top svg {
   inline-size: 18px;

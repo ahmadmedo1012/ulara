@@ -175,10 +175,13 @@
   transition: transform var(--motion-duration-fast) var(--motion-ease-out),
     box-shadow var(--motion-duration-fast) var(--motion-ease-out);
 }
+@media (hover: hover) and (pointer: fine) {
 .w369 .r405-linkrow:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-raised, var(--shadow-card));
 }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .w369 .r405-linkrow { transition: none; }
   .w369 .r405-linkrow:hover { transform: none; }
@@ -468,7 +471,10 @@
   cursor: pointer;
   transition: color var(--t-fast) var(--ease-out);
 }
+@media (hover: hover) and (pointer: fine) {
 .w369 .r405-help-clear:hover { color: var(--text); }
+}
+
 .w369 .r405-help-clear:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 32%, transparent);

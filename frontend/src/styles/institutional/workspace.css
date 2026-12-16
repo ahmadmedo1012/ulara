@@ -84,10 +84,13 @@
   transition: var(--t-clean);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .inst-rail a:hover {
   background: var(--surface-2);
   color: var(--text-strong);
 }
+}
+
 
 .inst-rail a[aria-current='page'] {
   position: relative;
@@ -366,7 +369,10 @@
 }
 
 .inst-row-click { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
 .inst-row-click:hover { background: var(--surface-2); }
+}
+
 .inst-row-click:focus-visible {
   outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
   outline-offset: calc(-1 * var(--state-focus-ring-offset));
@@ -417,7 +423,10 @@
   transition: var(--t-clean);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .inst-tree-node:hover { background: var(--surface-2); }
+}
+
 
 .inst-tree-node:focus-visible {
   outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
@@ -538,7 +547,10 @@
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .inst-dialog-close:hover { background: var(--surface-2); color: var(--text-strong); }
+}
+
 .inst-dialog-close:focus-visible {
   outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
   outline-offset: var(--state-focus-ring-offset);
@@ -658,7 +670,10 @@
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .inst-tab:hover { color: var(--text-strong); }
+}
+
 
 .inst-tab:focus-visible {
   outline: var(--state-focus-ring-width) solid var(--state-focus-ring-color);
@@ -824,7 +839,10 @@
 }
 
 .inst-crumb a { color: var(--accent-ink); }
+@media (hover: hover) and (pointer: fine) {
 .inst-crumb a:hover { text-decoration: underline; }
+}
+
 
 /* horizontal guard: nothing in the workspace may force overflow at
    360px — tables scroll in their own .table-wrap, chips wrap. */

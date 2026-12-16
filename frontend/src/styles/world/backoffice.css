@@ -72,7 +72,10 @@
     transition: background-color var(--w-dur-fast) var(--w-ease-out);
   }
   .w-list > :last-child { border-block-end: none; }
-  .w-list > :hover { background: var(--w-paper-2); }
+  @media (hover: hover) and (pointer: fine) {
+.w-list > :hover { background: var(--w-paper-2); }
+}
+
   .w-list-main { flex: 1 1 auto; min-inline-size: 0; }
   .w-list-title { font-weight: 600; color: var(--w-ink); overflow: hidden; text-overflow: ellipsis; }
   .w-list-sub { font-size: var(--w-fs-caption); color: var(--w-ink-3); }

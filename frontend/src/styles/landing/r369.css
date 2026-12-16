@@ -1682,7 +1682,10 @@ html:not([data-theme='dark']) .w369-footer {
   justify-content: center;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .w369-legal-links a:hover { color: var(--text); }
+}
+
 
 @media (max-width: 900px) {
 
@@ -2524,7 +2527,10 @@ html:not([data-theme='dark']) .w369-footer {
   color: var(--text);
   box-shadow: inset 0 0 0 1.5px var(--border);
 }
+@media (hover: hover) and (pointer: fine) {
 .w369-btn-small:hover { background: var(--accent-soft); }
+}
+
 
 .w369-btn:disabled { cursor: default; opacity: 0.7; }
 
@@ -2650,7 +2656,10 @@ html:not([data-theme='dark']) .w369-footer {
   cursor: pointer;
   transition: var(--t-clean);
 }
+@media (hover: hover) and (pointer: fine) {
 .w369-task:hover { background: color-mix(in srgb, var(--text) 5%, transparent); transform: translateY(-1px); }
+}
+
 .w369-task:active { transform: scale(var(--state-card-pressed-scale)); }
 .w369-task[data-done='true'] {
   background: color-mix(in srgb, var(--gold) 10%, transparent);
@@ -3144,7 +3153,10 @@ html:not([data-theme='dark']) .w369-footer {
   cursor: pointer;
   transition: var(--t-clean);
 }
+@media (hover: hover) and (pointer: fine) {
 .w369-arrow:hover { background: var(--accent-soft); }
+}
+
 .w369-arrow:active { transform: scale(var(--state-card-pressed-scale)); }
 
 .w369-dots { list-style: none; display: flex; gap: 0; margin: var(--sp-4) 0 0; padding: 0; /* r389A: wrap — 7 × 44px touch targets were a 308px min-content floor
@@ -3405,7 +3417,10 @@ html:not([data-theme='dark']) .w369-footer {
 }
 
 /* the marquee slows and holds on hover: it must never outrun reading */
+@media (hover: hover) and (pointer: fine) {
 .w369-marquee:hover .w369-marquee-track { animation-play-state: paused; }
+}
+
 
 /* the stage pill settles rather than jumps */
 
