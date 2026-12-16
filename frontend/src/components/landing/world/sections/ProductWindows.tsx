@@ -322,7 +322,7 @@ function CountKpi({ to, format, label }: { to: number; format: (n: number) => st
 const StudentView = memo(function StudentView() {
   const s = PREVIEW_STUDENT;
   return (
-    <div className="w2-scr w2-scr--student" role="group" aria-label="لوحة الطالب">
+    <div className="w2-scr w2-scr--student" role="group" aria-label="لوحة الطالب" tabIndex={0}>
       <header className="w2-scr-head">
         <span className="w2-avatar" aria-hidden="true">{s.initials}</span>
         <div>
@@ -380,7 +380,7 @@ const CourseView = memo(function CourseView() {
   const c = PREVIEW_COURSE;
   const nextSession = PREVIEW_STUDENT.today.find((cl) => cl.code === c.code);
   return (
-    <div className="w2-scr w2-scr--course" role="group" aria-label="المقرر">
+    <div className="w2-scr w2-scr--course" role="group" aria-label="المقرر" tabIndex={0}>
       <header className="w2-scr-head">
         <span className="w2-chip">{c.code}</span>
         <div>
@@ -429,7 +429,7 @@ const ExamView = memo(function ExamView() {
   const ex = PREVIEW_EXAM;
   const q = ex.question;
   return (
-    <div className="w2-scr w2-scr--exam" role="group" aria-label="الاختبار">
+    <div className="w2-scr w2-scr--exam" role="group" aria-label="الاختبار" tabIndex={0}>
       <header className="w2-scr-head">
         <div>
           <b className="w2-scr-title">{ex.title}</b>
@@ -477,7 +477,7 @@ const ExamView = memo(function ExamView() {
 const GradingView = memo(function GradingView() {
   const g = PREVIEW_GRADING;
   return (
-    <div className="w2-scr w2-scr--grading" role="group" aria-label="تصحيح المدرّس">
+    <div className="w2-scr w2-scr--grading" role="group" aria-label="تصحيح المدرّس" tabIndex={0}>
       <header className="w2-scr-head">
         <span className="w2-avatar" aria-hidden="true">ل.ف</span>
         <div>
@@ -524,7 +524,7 @@ function PendingGrade({ grade, of: _of }: { grade: number; of: number }) {
 const AdminView = memo(function AdminView() {
   const a = PREVIEW_ADMIN;
   return (
-    <div className="w2-scr w2-scr--admin" role="group" aria-label="لوحة الإدارة">
+    <div className="w2-scr w2-scr--admin" role="group" aria-label="لوحة الإدارة" tabIndex={0}>
       <header className="w2-scr-head">
         <div>
           <b className="w2-scr-title">نظرة عامة</b>
