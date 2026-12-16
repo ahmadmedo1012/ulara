@@ -73,7 +73,7 @@
   }
   .w-list > :last-child { border-block-end: none; }
   @media (hover: hover) and (pointer: fine) {
-.w-list > :hover { background: var(--w-paper-2); }
+  .w-list > :hover { background: var(--w-paper-2); }
 }
 
   .w-list-main { flex: 1 1 auto; min-inline-size: 0; }

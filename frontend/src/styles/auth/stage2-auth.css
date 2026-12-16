@@ -53,9 +53,9 @@
   border-radius: var(--w-r-md);
 }
 @media (hover: hover) and (pointer: fine) {
-.p369 .role-card:hover {
-  border-color: var(--w-line-strong);
-}
+  .p369 .role-card:hover {
+    border-color: var(--w-line-strong);
+  }
 }
 
 .p369 .role-card-index {

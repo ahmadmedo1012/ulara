@@ -258,7 +258,7 @@
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-.cal-next-strip:hover { border-color: var(--text-secondary); }
+  .cal-next-strip:hover { border-color: var(--text-secondary); }
 }
 
 .cal-next-strip:focus-visible {

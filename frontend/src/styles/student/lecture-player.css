@@ -342,10 +342,10 @@
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-.lecture-tab:hover {
-  color: var(--text-primary);
-  background: var(--surface-hover);
-}
+  .lecture-tab:hover {
+    color: var(--text-primary);
+    background: var(--surface-hover);
+  }
 }
 
 .lecture-tab:focus-visible {
@@ -436,7 +436,7 @@
   color: var(--text-primary);
 }
 @media (hover: hover) and (pointer: fine) {
-.note-seek:hover { background: var(--surface-hover); }
+  .note-seek:hover { background: var(--surface-hover); }
 }
 
 .note-text {
@@ -448,9 +448,8 @@
   color: var(--text-secondary);
 }
 @media (hover: hover) and (pointer: fine) {
-.note-del:hover { color: var(--danger-ink); }
+  .note-del:hover { color: var(--danger-ink); }
 }
-
 
 /* Live transcript cue: the cue under the playhead carries the
    room's one calm emphasis (raised surface + inline-start rule),

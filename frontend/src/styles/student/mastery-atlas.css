@@ -95,10 +95,10 @@
   transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-.atlas-row:hover {
-  background: var(--surface-2);
-  border-color: var(--line);
-}
+  .atlas-row:hover {
+    background: var(--surface-2);
+    border-color: var(--line);
+  }
 }
 
 /* the ring is outline-only (r394 law: focus never mutates geometry) */

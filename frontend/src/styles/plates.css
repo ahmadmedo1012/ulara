@@ -246,7 +246,6 @@
   box-shadow: none;
 }
 
-
 /* R344 C-sheet re-review: the plate renders the printed specimen — the
  * StatLine tone families (positive/warning/danger/signal) recolor the
  * VALUE digits in the live app, but the plate voice is the reference mono
@@ -397,7 +396,6 @@
   );
 }
 
-
 /* ════════════════════════════════════════════════════════════════════
    WORLD GALLERY (w2-gallery) — the world system exhibit, above the
    legacy capture stage. Contract tokens only. */
@@ -432,7 +430,7 @@
 .w2-gallery-index-item { display: inline-flex; align-items: center; gap: var(--w-s2); }
 .w2-gallery-index a { color: var(--w-royal); text-decoration: none; }
 @media (hover: hover) and (pointer: fine) {
-.w2-gallery-index a:hover { text-decoration: underline; }
+  .w2-gallery-index a:hover { text-decoration: underline; }
 }
 
 .w2-gallery-index-sep { color: var(--w-amber-deep); }

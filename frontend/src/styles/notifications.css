@@ -282,9 +282,9 @@
   transition: background var(--t-fast) var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
-.notif-panel-viewall:hover {
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
-}
+  .notif-panel-viewall:hover {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
 }
 
 /* RTL: chevron direction natural via inline-flex; the icon itself
@@ -871,7 +871,6 @@
     row-gap: var(--sp-2);
   }
 }
-
 
 /* r387 · V3-O1 (lane H): paired with the container allowance in polish.css —
    at ≤430px the 2px cell cheeks are the difference between the 76px

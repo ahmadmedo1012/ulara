@@ -120,9 +120,8 @@
   }
   .w2-pillars.r5-pillars .r5-card-link { color: var(--w-amber); }
     @media (hover: hover) and (pointer: fine) {
-.w2-pillars.r5-pillars .r5-card-link:hover { color: var(--w-amber-bright); }
+  .w2-pillars.r5-pillars .r5-card-link:hover { color: var(--w-amber-bright); }
 }
-
 
   .w2-pillars.r5-pillars .r5-type-strip { color: color-mix(in srgb, var(--w-cream) 85%, transparent); }
   .w2-pillars.r5-pillars .r5-type-word { color: var(--w-cream); }

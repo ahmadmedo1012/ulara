@@ -328,7 +328,7 @@
     text-decoration: none;
   }
   @media (hover: hover) and (pointer: fine) {
-.cal-event-row:hover { background: var(--surface-2); }
+  .cal-event-row:hover { background: var(--surface-2); }
 }
 
   .cal-event-icon {

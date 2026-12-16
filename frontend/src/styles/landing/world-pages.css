@@ -67,7 +67,7 @@
     color var(--w-dur-fast) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-.w369 .w369-btn:hover { transform: translateY(-1px); }
+  .w369 .w369-btn:hover { transform: translateY(-1px); }
 }
 
 .w369 .w369-btn:active {
@@ -86,11 +86,11 @@
   box-shadow: var(--w-press-primary);
 }
 @media (hover: hover) and (pointer: fine) {
-.w369 .w369-btn-primary:hover {
-  background: var(--w-ink);
-  color: var(--w-paper);
-  filter: brightness(1.08);
-}
+  .w369 .w369-btn-primary:hover {
+    background: var(--w-ink);
+    color: var(--w-paper);
+    filter: brightness(1.08);
+  }
 }
 
 .w369 .w369-btn-primary:active { box-shadow: var(--w-press-down); }
@@ -101,7 +101,7 @@
   box-shadow: var(--w-press-quiet);
 }
 @media (hover: hover) and (pointer: fine) {
-.w369 .w369-btn-ghost:hover { background: var(--w-surface-2); }
+  .w369 .w369-btn-ghost:hover { background: var(--w-surface-2); }
 }
 
 .w369 .w369-btn-ghost:active {
@@ -141,9 +141,8 @@
   border: 1px solid var(--w-line);
 }
 @media (hover: hover) and (pointer: fine) {
-.w369 :is(.p369-card, .cs-card):hover { box-shadow: var(--w-shadow-2); }
+  .w369 :is(.p369-card, .cs-card):hover { box-shadow: var(--w-shadow-2); }
 }
-
 
 /* the numbered section marks — world chips instead of gold rules */
 .w369 .p369-num,
@@ -297,7 +296,6 @@
   color: var(--w-ink);
 }
 
-
 /* ── P4 · the auth side panel — desktop split, mobile-free ─────── */
 .w369 .w2-auth-panel {
   display: none;
@@ -356,7 +354,6 @@
   .w369 .w2-auth-panel-list span { color: var(--w-ink-2); font-size: var(--fs-caption, 0.8125rem); line-height: 1.7; }
 }
 
-
 /* ── P7 · edge-page action rhythm — one control grammar ─────────── */
 .w369 .p369-t5 :is(.w369-btn, .nf-actions a, .err-actions a) {
   min-block-size: 48px;
@@ -366,11 +363,9 @@
 .w369 .p369-t5 .nf-actions,
 .w369 .p369-t5 .cs-actions { display: flex; flex-wrap: wrap; gap: var(--w-s3); align-items: center; }
 
-
 /* P7: the auth display title breathes — tall Reem Kufi ligatures need
    the extra leading; the census flagged glyph collisions at lh-tight. */
 .w369 .auth-form-title { font-weight: 600; line-height: 1.5; }
-
 
 /* r420e · A — the P7 pastel-shapes "seam ornament" is RETIRED.
    At display sizes it read as stray confetti clip-art floating over
@@ -381,7 +376,6 @@
    underline are the head's whole composition now — a clean
    type-only head on every inner page, campus included. */
 .w369 .p369-head { position: relative; }
-
 
 /* P7 fix: the demo credentials NEVER stack letter-by-letter — the
    email line always takes its own full-width row (break-word as the
@@ -406,7 +400,6 @@
 .w369 .p369-t2,
 .w369 .p369-t3,
 .w369 .p369-t4 { overflow: visible; }
-
 
 /* P7 final fix (auth desktop): the demo hint is a REAL second column —
    the card widens, the hint column gets its share, and the test-account

@@ -128,7 +128,7 @@ html:has(.w2-root) { font-size: 16px; }
   box-shadow: var(--w-press-primary);
 }
 @media (hover: hover) and (pointer: fine) {
-.w2-btn--primary:hover { translate: 0 -1px; }
+  .w2-btn--primary:hover { translate: 0 -1px; }
 }
 
 .w2-btn--primary:active {
@@ -147,7 +147,7 @@ html:has(.w2-root) { font-size: 16px; }
 }
 :root[data-theme='dark'] .w2-btn--accent { color: #231807; }  /* color-gate: allow — measured AA deep tone of the world canon (probe-verified) */
 @media (hover: hover) and (pointer: fine) {
-.w2-btn--accent:hover { translate: 0 -1px; }
+  .w2-btn--accent:hover { translate: 0 -1px; }
 }
 
 .w2-btn--accent:active {
@@ -163,7 +163,7 @@ html:has(.w2-root) { font-size: 16px; }
   box-shadow: var(--w-press-quiet);
 }
 @media (hover: hover) and (pointer: fine) {
-.w2-btn--quiet:hover { translate: 0 -1px; }
+  .w2-btn--quiet:hover { translate: 0 -1px; }
 }
 
 .w2-btn--quiet:active {
@@ -202,9 +202,8 @@ html:has(.w2-root) { font-size: 16px; }
   transition: color var(--w-dur-fast) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-.w2-quiet-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .w2-quiet-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
-
 
 /* chips — the pill labels */
 .w2-chip {
@@ -768,7 +767,7 @@ html:has(.w2-root) { font-size: 16px; }
   transition: transform var(--w-dur-fast) var(--w-ease-out), box-shadow var(--w-dur-fast) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-.w2-row:hover { transform: translateY(-1px); box-shadow: var(--w-shadow-2); }
+  .w2-row:hover { transform: translateY(-1px); box-shadow: var(--w-shadow-2); }
 }
 
 .w2-row[data-current='true'] { outline: 2px solid var(--w-amber); outline-offset: -2px; }
@@ -895,7 +894,7 @@ html:has(.w2-root) { font-size: 16px; }
   transition: transform var(--w-dur-base) var(--w-ease-out), box-shadow var(--w-dur-base) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-.w2-pillar:hover { transform: translateY(-3px); box-shadow: var(--w-shadow-2); }
+  .w2-pillar:hover { transform: translateY(-3px); box-shadow: var(--w-shadow-2); }
 }
 
 .w2-pillar-art { margin-block-end: var(--w-s2); }
@@ -946,7 +945,7 @@ html:has(.w2-root) { font-size: 16px; }
   transition: transform var(--w-dur-base) var(--w-ease-out), box-shadow var(--w-dur-base) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-.w2-inst-card:hover { transform: translateY(-3px); box-shadow: var(--w-shadow-2); }
+  .w2-inst-card:hover { transform: translateY(-3px); box-shadow: var(--w-shadow-2); }
 }
 
 .w2-inst-mark {
@@ -980,9 +979,8 @@ html:has(.w2-root) { font-size: 16px; }
    the padding grows the seat, the text never moves. */
 .w2-inst-fine a { color: var(--w-royal); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-block-size: var(--w-touch, 44px); padding-block: var(--w-s1); border-radius: var(--w-r-xs); }
 @media (hover: hover) and (pointer: fine) {
-.w2-inst-fine a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .w2-inst-fine a:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
-
 
 /* ── 9 · principles ────────────────────────────────────────────── */
 
@@ -1056,7 +1054,7 @@ html:has(.w2-root) { font-size: 16px; }
   transition: background-color var(--w-dur-fast) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-.w2-faq-q:hover { background: var(--w-surface-2); }
+  .w2-faq-q:hover { background: var(--w-surface-2); }
 }
 
 .w2-faq-q span:first-child { flex: 1; }
@@ -1109,9 +1107,8 @@ html:has(.w2-root) { font-size: 16px; }
 }
 .w2-faq-more a { color: var(--w-royal); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-block-size: var(--w-touch, 44px); padding-block: var(--w-s1); border-radius: var(--w-r-xs); }
 @media (hover: hover) and (pointer: fine) {
-.w2-faq-more a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .w2-faq-more a:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
-
 
 /* ── 11 · footer ───────────────────────────────────────────────── */
 
@@ -1178,9 +1175,8 @@ html:has(.w2-root) { font-size: 16px; }
   transition: opacity var(--w-dur-fast) var(--w-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-.w2-footer-col a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+  .w2-footer-col a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
 }
-
 
 .w2-footer-fine {
   max-inline-size: 1200px;

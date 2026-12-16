@@ -34,10 +34,10 @@
 /* the scene art leans toward the way-home CTA on hover (empty-state
    lean, direction-aware) */
 @media (hover: hover) and (pointer: fine) {
-.nf-scene:hover .nf-illustration svg {
-  transform: rotate(-2deg) translateY(-3px);
-  transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
-}
+  .nf-scene:hover .nf-illustration svg {
+    transform: rotate(-2deg) translateY(-3px);
+    transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
+  }
 }
 
 [dir='ltr'] .nf-scene:hover .nf-illustration svg {

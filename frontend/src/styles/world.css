@@ -45,14 +45,13 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-.card:hover,
-  .stat-card:hover,
-  .metric-card:hover,
-  .tile:hover {
-    box-shadow: var(--shadow-card-h);
-  }
+  .card:hover,
+    .stat-card:hover,
+    .metric-card:hover,
+    .tile:hover {
+      box-shadow: var(--shadow-card-h);
+    }
 }
-
 
   /* The feature/hero surface rung — the biggest radius for the pieces
      that carry the story (the landing frames, the auth door, the
@@ -84,12 +83,11 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-.btn:hover:not(:disabled):not([aria-disabled='true']) {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-card-h);
-  }
+  .btn:hover:not(:disabled):not([aria-disabled='true']) {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-card-h);
+    }
 }
-
 
   .btn:active:not(:disabled):not([aria-disabled='true']) {
     transform: translateY(0) scale(var(--state-card-pressed-scale));
@@ -114,14 +112,13 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-.btn.secondary:hover:not(:disabled),
-  .btn.ghost:hover:not(:disabled),
-  .btn.outline:hover:not(:disabled) {
-    box-shadow: inset 0 0 0 1.5px var(--accent);
-    background: var(--accent-soft);
-  }
+  .btn.secondary:hover:not(:disabled),
+    .btn.ghost:hover:not(:disabled),
+    .btn.outline:hover:not(:disabled) {
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+      background: var(--accent-soft);
+    }
 }
-
 
   /* The destructive row action pairs .btn.ghost with .r305ao-btn-danger
      (the admin and owner lists). The ghost fill above is in this later
@@ -137,12 +134,11 @@
     --_btn-wipe-fg: var(--danger-fg);
   }
   @media (hover: hover) and (pointer: fine) {
-.btn.r305ao-btn-danger:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--danger) 86%, var(--neutral-0));
-    box-shadow: none;
-  }
+  .btn.r305ao-btn-danger:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--danger) 86%, var(--neutral-0));
+      box-shadow: none;
+    }
 }
-
 
   /* Icon-only actions stay perfectly round — the pill rung is already
      circular at a square box size, this just keeps the box square. */

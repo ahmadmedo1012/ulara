@@ -170,9 +170,8 @@
   color: var(--text-muted);
 }
   @media (hover: hover) and (pointer: fine) {
-.p369-door:hover .p369-door-go { color: var(--gold-ink); }
+  .p369-door:hover .p369-door-go { color: var(--gold-ink); }
 }
-
 
 /* ── ArticleBody (T1) ─────────────────────────────────────────────── */
 
@@ -421,11 +420,10 @@
   transition: box-shadow var(--t-fast) var(--ease-out);
 }
   @media (hover: hover) and (pointer: fine) {
-.p369-faq-item:hover {
-  box-shadow: var(--shadow-card-h);
+  .p369-faq-item:hover {
+    box-shadow: var(--shadow-card-h);
+  }
 }
-}
-
 
 .p369-faq-q {
   display: flex;
@@ -885,9 +883,8 @@
 }
 .p369 .auth-flowbar-quiet { color: var(--text-secondary); font-size: var(--fs-sm); text-decoration: none; }
   @media (hover: hover) and (pointer: fine) {
-.p369 .auth-flowbar-quiet:hover { color: var(--text); text-decoration: underline; }
+  .p369 .auth-flowbar-quiet:hover { color: var(--text); text-decoration: underline; }
 }
-
 
 .p369 .auth-center {
   display: grid; justify-items: center;
@@ -987,9 +984,8 @@
   color: var(--text-secondary); cursor: pointer;
 }
   @media (hover: hover) and (pointer: fine) {
-.p369 .auth-input-toggle:hover { color: var(--text); background: var(--accent-soft); }
+  .p369 .auth-input-toggle:hover { color: var(--text); background: var(--accent-soft); }
 }
-
 
 .p369 .auth-field-error { color: var(--coral-ink); font-family: inherit; font-size: var(--fs-sm); }
 .p369 .auth-error {
@@ -1033,9 +1029,8 @@
 .p369 .auth-forgot-row { display: flex; justify-content: flex-end; }
 .p369 .auth-forgot { color: var(--accent-ink); font-size: var(--fs-sm); text-decoration: none; } /* r390 — links ride royal (identity), not the amber signal */
   @media (hover: hover) and (pointer: fine) {
-.p369 .auth-forgot:hover { text-decoration: underline; }
+  .p369 .auth-forgot:hover { text-decoration: underline; }
 }
-
 
 .p369 .auth-demo-hint {
   /* r390 — un-boxed panel: the lavender tint groups it; the credential
@@ -1088,7 +1083,7 @@
   padding: 6px 12px; font: inherit; font-size: var(--fs-chrome); line-height: var(--lh-normal); font-weight: var(--fw-semibold);
 }
   @media (hover: hover) and (pointer: fine) {
-.p369 .auth-demo-fill:hover { background: var(--accent); color: var(--accent-fg); }
+  .p369 .auth-demo-fill:hover { background: var(--accent); color: var(--accent-fg); }
 }
 
 .p369 .auth-demo-row .auth-demo-fill { grid-column: 2; grid-row: 1 / span 2; margin-inline-start: 0; }
@@ -1109,7 +1104,7 @@
   transition: var(--t-clean);
 }
   @media (hover: hover) and (pointer: fine) {
-.p369 .role-card:hover { background: color-mix(in srgb, var(--text) 6%, transparent); transform: translateY(-1px); }
+  .p369 .role-card:hover { background: color-mix(in srgb, var(--text) 6%, transparent); transform: translateY(-1px); }
 }
 
 .p369 .role-card-index { color: var(--gold-ink); font-size: var(--fs-chrome); line-height: var(--lh-normal); }

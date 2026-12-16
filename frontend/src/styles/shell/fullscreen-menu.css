@@ -57,9 +57,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-.fsm-close:hover { background: var(--surface-2); }
+  .fsm-close:hover { background: var(--surface-2); }
 }
-
 
 .fsm-body {
   flex: 1;
@@ -104,9 +103,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-.fsm-link:hover { background: var(--surface-2); }
+  .fsm-link:hover { background: var(--surface-2); }
 }
-
 
 .fsm-link.is-active {
   background: var(--surface-2);
@@ -151,9 +149,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-.fsm-search:hover { background: var(--surface-2); }
+  .fsm-search:hover { background: var(--surface-2); }
 }
-
 
 /* Topbar trigger seat: a quiet ghost button beside the actions —
    the visible word folds away on the phone band (the burger and

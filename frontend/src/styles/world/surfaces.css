@@ -246,7 +246,7 @@
     transition: background-color var(--w-dur-fast) var(--w-ease-out);
   }
   @media (hover: hover) and (pointer: fine) {
-.toast-action:hover { background: var(--w-royal-soft); }
+  .toast-action:hover { background: var(--w-royal-soft); }
 }
 
   .toast-close { color: var(--w-ink-3); }
@@ -318,7 +318,7 @@
   }
   details > summary::-webkit-details-marker { display: none; }
   @media (hover: hover) and (pointer: fine) {
-details > summary:hover { background: var(--w-paper-2); }
+  details > summary:hover { background: var(--w-paper-2); }
 }
 
   details[open] > summary { border-block-end: 1px solid var(--w-line); }
@@ -377,7 +377,7 @@ details > summary:hover { background: var(--w-paper-2); }
       box-shadow var(--w-dur-fast) var(--w-ease-out);
   }
   @media (hover: hover) and (pointer: fine) {
-.pagination > *:hover:not(:disabled) { background: var(--w-paper-2); color: var(--w-ink); }
+  .pagination > *:hover:not(:disabled) { background: var(--w-paper-2); color: var(--w-ink); }
 }
 
   .pagination > *[aria-current='page'],

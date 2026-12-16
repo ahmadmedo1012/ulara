@@ -37,7 +37,7 @@
   transition: transform var(--life-spring-snappy-dur) var(--life-spring-snappy);
 }
 @media (hover: hover) and (pointer: fine) {
-.ll-control:hover { transform: translateY(-1px); }
+  .ll-control:hover { transform: translateY(-1px); }
 }
 
 .ll-control[aria-pressed='true'] { background: var(--w-amber-soft); border-color: var(--w-amber); }

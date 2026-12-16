@@ -178,9 +178,8 @@
   min-block-size: 44px;
 }
   @media (hover: hover) and (pointer: fine) {
-.w369-link:hover { text-decoration: underline; }
+  .w369-link:hover { text-decoration: underline; }
 }
-
 
 /* ── actions ──────────────────────────────────────────────────────── */
 
@@ -233,12 +232,11 @@
 }
 
   @media (hover: hover) and (pointer: fine) {
-.w369-btn-ghost:hover {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  .w369-btn-ghost:hover {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
 }
-}
-
 
 .w369-btn:active { transform: translateY(0) scale(var(--state-card-pressed-scale)); }
 
@@ -316,9 +314,8 @@
 }
 
   @media (hover: hover) and (pointer: fine) {
-.w369-nav-link:hover { color: var(--text); }
+  .w369-nav-link:hover { color: var(--text); }
 }
-
 
 .w369-nav-actions {
   display: flex;
@@ -389,7 +386,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 }
 
   @media (hover: hover) and (pointer: fine) {
-.w369-mobile-link:hover { background: var(--surface-2); }
+  .w369-mobile-link:hover { background: var(--surface-2); }
 }
 
 .w369-mobile-cta { display: flex; gap: var(--sp-2); margin-block-start: var(--sp-4); }
@@ -611,7 +608,6 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   color: var(--text-muted);
 }
 
-
 .w369-phone-avatar {
   display: grid;
   place-items: center;
@@ -803,7 +799,7 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   cursor: pointer;
 }
   @media (hover: hover) and (pointer: fine) {
-.w369-marquee-pause:hover { background: color-mix(in srgb, var(--gold) 12%, var(--surface)); }
+  .w369-marquee-pause:hover { background: color-mix(in srgb, var(--gold) 12%, var(--surface)); }
 }
 
 .w369-marquee[data-paused='true'] .w369-marquee-track { animation-play-state: paused; }
@@ -1170,12 +1166,11 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
 }
 
   @media (hover: hover) and (pointer: fine) {
-.w369-reward:hover {
-  /* r390 — un-boxed item: hover reads as tint, not a floating box. */
-  background: color-mix(in srgb, var(--text) 5%, transparent);
+  .w369-reward:hover {
+    /* r390 — un-boxed item: hover reads as tint, not a floating box. */
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
 }
-}
-
 
 .w369-reward-ico {
   display: grid;
@@ -1506,9 +1501,8 @@ html:has(.w369-nav) body.ula-scroll-locked { overflow: visible; }
   transition: var(--t-clean);
 }
   @media (hover: hover) and (pointer: fine) {
-.w369-faq-q:hover { color: var(--accent); }
+  .w369-faq-q:hover { color: var(--accent); }
 }
-
 
 .w369-faq-q::-webkit-details-marker { display: none; }
 
@@ -1648,9 +1642,8 @@ html:not([data-theme='dark']) .w369-footer {
 }
 
   @media (hover: hover) and (pointer: fine) {
-.w369-footer-link:hover { color: var(--text); }
+  .w369-footer-link:hover { color: var(--text); }
 }
-
 
 .w369-footer-legal {
   display: flex;
@@ -1683,9 +1676,8 @@ html:not([data-theme='dark']) .w369-footer {
 }
 
 @media (hover: hover) and (pointer: fine) {
-.w369-legal-links a:hover { color: var(--text); }
+  .w369-legal-links a:hover { color: var(--text); }
 }
-
 
 @media (max-width: 900px) {
 
@@ -1979,7 +1971,6 @@ html:not([data-theme='dark']) .w369-footer {
   background: var(--border-strong);
 }
 
-
 /* ── the scroll rail (rides the sticky nav) ──────────────────────── */
 
 .w369-rail {
@@ -2240,7 +2231,6 @@ html:not([data-theme='dark']) .w369-footer {
  * special block retired. The band's scroll-driven scrub reads the
  * BAND's box (index.tsx geo), which the join does not move. */
 
-
 /* ── anchors land under the sticky bar, never beneath it ─────────── */
 
 .w369-band[id],
@@ -2252,7 +2242,6 @@ html:not([data-theme='dark']) .w369-footer {
 
   .w369-rail-fill { transition: none; }
 }
-
 
 /* ── r369 §S4 — every control clears the 44px thumb floor ────────── */
 
@@ -2271,7 +2260,6 @@ html:not([data-theme='dark']) .w369-footer {
   min-inline-size: 44px;
   min-block-size: 44px;
 }
-
 
 /* ── the stage navigator (top bar) ────────────────────────────────── */
 
@@ -2340,7 +2328,6 @@ html:not([data-theme='dark']) .w369-footer {
 
   .w369-stage-pill { transition: none; }
 }
-
 
 /* ── hero: the tertiary tour button + the scroll cue ──────────────── */
 
@@ -2528,12 +2515,10 @@ html:not([data-theme='dark']) .w369-footer {
   box-shadow: inset 0 0 0 1.5px var(--border);
 }
 @media (hover: hover) and (pointer: fine) {
-.w369-btn-small:hover { background: var(--accent-soft); }
+  .w369-btn-small:hover { background: var(--accent-soft); }
 }
 
-
 .w369-btn:disabled { cursor: default; opacity: 0.7; }
-
 
 /* ── 02 · the today list ──────────────────────────────────────────── */
 
@@ -2657,7 +2642,7 @@ html:not([data-theme='dark']) .w369-footer {
   transition: var(--t-clean);
 }
 @media (hover: hover) and (pointer: fine) {
-.w369-task:hover { background: color-mix(in srgb, var(--text) 5%, transparent); transform: translateY(-1px); }
+  .w369-task:hover { background: color-mix(in srgb, var(--text) 5%, transparent); transform: translateY(-1px); }
 }
 
 .w369-task:active { transform: scale(var(--state-card-pressed-scale)); }
@@ -3154,7 +3139,7 @@ html:not([data-theme='dark']) .w369-footer {
   transition: var(--t-clean);
 }
 @media (hover: hover) and (pointer: fine) {
-.w369-arrow:hover { background: var(--accent-soft); }
+  .w369-arrow:hover { background: var(--accent-soft); }
 }
 
 .w369-arrow:active { transform: scale(var(--state-card-pressed-scale)); }
@@ -3342,7 +3327,6 @@ html:not([data-theme='dark']) .w369-footer {
   .w369-task-stars { margin-inline-start: 0; }
 }
 
-
 /* ═════════════════════════════════════════════════════════════════════
    r369-mat — the finish layer
    What makes the surface read as designed rather than assembled: depth
@@ -3387,18 +3371,17 @@ html:not([data-theme='dark']) .w369-footer {
   transition: var(--t-clean);
 }
   @media (hover: hover) and (pointer: fine) {
-.w369-principle:hover,
-.w369-audience:hover,
-.w369-step:hover,
-.w369-reward:hover,
-.w369-role:hover,
-.w369-source:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--gfx-shadow-2);
-  border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
+  .w369-principle:hover,
+  .w369-audience:hover,
+  .w369-step:hover,
+  .w369-reward:hover,
+  .w369-role:hover,
+  .w369-source:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--gfx-shadow-2);
+    border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
+  }
 }
-}
-
 
 /* reveals that arrive in order: the grid's children take the beat after
    the band is in view, capped at six so a long list never crawls */
@@ -3418,9 +3401,8 @@ html:not([data-theme='dark']) .w369-footer {
 
 /* the marquee slows and holds on hover: it must never outrun reading */
 @media (hover: hover) and (pointer: fine) {
-.w369-marquee:hover .w369-marquee-track { animation-play-state: paused; }
+  .w369-marquee:hover .w369-marquee-track { animation-play-state: paused; }
 }
-
 
 /* the stage pill settles rather than jumps */
 
@@ -3439,7 +3421,6 @@ html:not([data-theme='dark']) .w369-footer {
   .w369-role:hover,
   .w369-source:hover { transform: none; }
 }
-
 
 /* the finale's weight: a hairline frame and one large ghost mark instead
    of a character — institutional, still warm. */
@@ -3465,7 +3446,6 @@ html:not([data-theme='dark']) .w369-footer {
   pointer-events: none;
 }
 .w369-cta-inner > * { position: relative; }
-
 
 /* ═════════════════════════════════════════════════════════════════════
    r369-mat — the fine detail pass
@@ -3611,7 +3591,6 @@ html:not([data-theme='dark']) .w369-footer {
   to { opacity: 1; transform: translateY(0); }
 }
 
-
 /* ── typographic detail: no orphan lines in running text ────────── */
 .w369-body,
 .w369-lead,
@@ -3633,7 +3612,6 @@ html:not([data-theme='dark']) .w369-footer {
   .w369-matrix-bar i { transition: none; }
 }
 
-
 /* the streak's rules: three lines that keep it honest (05) */
 .w369-rules {
   list-style: none;
@@ -3652,13 +3630,11 @@ html:not([data-theme='dark']) .w369-footer {
 }
 .w369-rules svg { color: var(--accent); flex: none; }
 
-
 /* every anchor target clears the sticky bar (and the rail under it):
  * without this a deep link parks the heading under the glass. */
 .w369 [id],
 .w369 section[id],
 .w369 [data-stage] { scroll-margin-block-start: 96px; }
-
 
 /* numerals are LTR runs even inside an RTL page: a two-cell odometer in
  * an RTL box rendered "41" for 14, and every split-counter readout had
@@ -4047,7 +4023,6 @@ html:not([data-theme='dark']) .w369-footer {
   }
 }
 
-
 @media (min-width: 1200px) and (min-height: 880px) and (prefers-reduced-motion: no-preference) {
 
   #levels.w369-band {
@@ -4079,7 +4054,6 @@ html:not([data-theme='dark']) .w369-footer {
     inset-block-start: calc(var(--sp-11) + var(--sp-1));
   }
 }
-
 
 /* ── the hand-off split: the headline stays seated while the subject flows ──
  * 07 holds a steps list and two phones, too tall to pin. So the headline
@@ -4253,7 +4227,6 @@ html:not([data-theme='dark']) .w369-footer {
       outline-offset var(--motion-duration-control) var(--motion-ease-control);
   }
 }
-
 
 /* ── drawn backdrop shapes (the reference's per-band object staging) ──
  * Behind each pinned subject a large drawn shape sits on the band's own

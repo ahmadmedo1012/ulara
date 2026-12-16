@@ -20,11 +20,11 @@
     var(--w-shadow-1);
 }
   @media (hover: hover) and (pointer: fine) {
-.w2-institutions .w2-inst-card:hover {
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--w-white) 60%, transparent) inset,
-    0 18px 40px -18px color-mix(in srgb, var(--w-ink) 28%, transparent);
-}
+  .w2-institutions .w2-inst-card:hover {
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--w-white) 60%, transparent) inset,
+      0 18px 40px -18px color-mix(in srgb, var(--w-ink) 28%, transparent);
+  }
 }
 
 .w2-institutions .w2-inst-mark {

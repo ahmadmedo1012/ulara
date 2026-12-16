@@ -87,9 +87,8 @@
   color: var(--w-danger);
 }
 @media (hover: hover) and (pointer: fine) {
-.oex-qmap-dot:hover { transform: translateY(-1px); }
+  .oex-qmap-dot:hover { transform: translateY(-1px); }
 }
-
 
 /* ── §3 · THE AUTOSAVE CHIP — the saved moment arrives ───────────── */
 .oex-q-foot .sg-flag[data-tone='positive'] {

@@ -101,9 +101,9 @@
   transition: var(--t-clean);
 }
   @media (hover: hover) and (pointer: fine) {
-.has-shell .topbar-xp:hover {
-  background: color-mix(in srgb, var(--gold) 18%, transparent);
-}
+  .has-shell .topbar-xp:hover {
+    background: color-mix(in srgb, var(--gold) 18%, transparent);
+  }
 }
 
 .has-shell .topbar-xp svg { color: inherit; flex: none; }

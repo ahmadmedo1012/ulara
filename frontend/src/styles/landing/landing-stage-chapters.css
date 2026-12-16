@@ -220,12 +220,11 @@
   margin-block-end: var(--w-s3);
 }
   @media (hover: hover) and (pointer: fine) {
-.w2-page .w2-principles-list li:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--w-shadow-2);
+  .w2-page .w2-principles-list li:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--w-shadow-2);
+  }
 }
-}
-
 
 /* ── 7 · pin-fit: the ProductWindows chapter must FIT the viewport
  * while pinned (measured 1280×800: section 907px, window bottom

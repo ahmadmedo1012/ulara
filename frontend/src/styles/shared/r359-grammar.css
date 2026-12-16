@@ -376,7 +376,7 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
   padding-block: var(--sp-2-5);
 }
 @media (hover: hover) and (pointer: fine) {
-.sg-table tbody tr:hover { background: var(--surface-2); }
+  .sg-table tbody tr:hover { background: var(--surface-2); }
 }
 
 .sg-table tbody tr[data-clickable='true'] { cursor: pointer; }
@@ -747,7 +747,7 @@ html[lang='ar'] .pf-eyebrow { letter-spacing: 0; }  /* r410: Arabic joining is s
   unicode-bidi: isolate;
 }
 @media (hover: hover) and (pointer: fine) {
-a.pf-stat:hover { background: var(--surface-2); }
+  a.pf-stat:hover { background: var(--surface-2); }
 }
 
 .pf-stat-hint {
@@ -767,9 +767,8 @@ a.pf-stat:hover { background: var(--surface-2); }
   transition: background-color var(--t-micro) var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
-.pf-row:hover { background: var(--surface-2); }
+  .pf-row:hover { background: var(--surface-2); }
 }
-
 
 /* ═══ 12 · SECTION TITLE SCALE (SectionHeader) ══════════════════════
    In-page section headings ride the app h2 (44.44 @1440) when they
@@ -969,7 +968,6 @@ a.pf-stat:hover { background: var(--surface-2); }
     min-block-size: var(--touch-floor, 44px);
   }
 }
-
 
 /* Dashboard readouts stay subordinate to the next action. */
 /* r420d: at --fs-body the display face (Reem Kufi) collides strokes

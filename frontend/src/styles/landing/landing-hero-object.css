@@ -121,10 +121,10 @@
 .w2-window-tab-tone[data-tone='peach'] { --tone: var(--w-shape-peach); }
 .w2-window-tab-tone[data-tone='mint']  { --tone: var(--w-shape-mint); }
   @media (hover: hover) and (pointer: fine) {
-.w2-object-chapter .w2-window-tab:hover {
-  color: var(--w-paper);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--w-paper) 45%, transparent) inset;
-}
+  .w2-object-chapter .w2-window-tab:hover {
+    color: var(--w-paper);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--w-paper) 45%, transparent) inset;
+  }
 }
 
 .w2-object-chapter .w2-window-tab[aria-selected='true'] {
@@ -238,10 +238,10 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--w-ink) 22%, transparent) inset;
 }
   @media (hover: hover) and (pointer: fine) {
-:root[data-theme='dark'] .w2-object-chapter .w2-window-tab:hover {
-  color: var(--w-ink);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--w-ink) 45%, transparent) inset;
-}
+  :root[data-theme='dark'] .w2-object-chapter .w2-window-tab:hover {
+    color: var(--w-ink);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--w-ink) 45%, transparent) inset;
+  }
 }
 
 :root[data-theme='dark'] .w2-object-chapter .w2-window-tab[aria-selected='true'] {
