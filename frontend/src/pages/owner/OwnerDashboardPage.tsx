@@ -389,13 +389,21 @@ export function OwnerDashboardPage() {
 
   const events = activity.data?.data ?? [];
   const lastEventAt = events[0]?.createdAt ?? null;
-  const lastActivityLabel = activity.isPending
-    ? '…'
-    : activity.isError
-      ? 'تعذّر الجلب'
-      : lastEventAt
-        ? formatRelativeAr(lastEventAt)
-        : '—';
+  /* r437 (bidi): ICU's ar medium date embeds U+200F marks (strong RTL
+     chars) — inside the mono isolate they re-order the digit runs even
+     after the `bdi.font-mono` LTR base pin (components.css), painting
+     «15/03/2026» as «152026/03/». This band's register is Latin (the
+     owner numeral ruling), so the marks are stripped before the isolate:
+     the pure digit run paints day/month/year in its authored order. */
+  const lastActivityLabel = (
+    activity.isPending
+      ? '…'
+      : activity.isError
+        ? 'تعذّر الجلب'
+        : lastEventAt
+          ? formatRelativeAr(lastEventAt)
+          : '—'
+  ).replace(/[\u200E\u200F\u061C\u2066-\u2069]/g, '');
 
   const topSegment = segments.reduce((a, b) => (b.value > a.value ? b : a), segments[0] ?? { label: '', value: 0 });
   const chartSummary = data.totalUsers === 0

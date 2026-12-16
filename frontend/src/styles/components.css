@@ -1766,6 +1766,15 @@
   .flex-wrap { flex-wrap: wrap; }
   .items-start { align-items: flex-start; }
   .font-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  /* r437 (bidi contract for the mono isolate): every <bdi class="font-mono">
+     carries a Latin register — course codes, «8 / 20» scores, ICU ar-LY
+     dates, tokens. An isolate's base direction resolves first-strong, and
+     a digits-only run has NO strong Latin char, so it falls back to the
+     RTL paragraph: the neutrals between the number runs flip them
+     («8 / 20» paints «20 / 8»; «15/03/2026» scrambles to «152026/03/»).
+     Pinning the isolate's base to LTR keeps each run's internal order
+     canonical; surrounding Arabic text still flows RTL untouched. */
+  bdi.font-mono { direction: ltr; unicode-bidi: isolate; }
   /* Tabular numerals — apply to KPIs, table number columns, counters,
      percentages, dates with shifting digits. Lining figures keep
      numerals on the same baseline as caps. */
