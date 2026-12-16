@@ -22,7 +22,7 @@ const { STUDENT_USER, TEACHER_USER, ADMIN_USER, QUALITY_USER, OWNER_USER } = awa
 
 const arg = (n, f) => { const i = process.argv.indexOf(`--${n}`); return i === -1 ? f : process.argv[i + 1] ?? f; };
 const BASE = arg('base', 'http://127.0.0.1:5173').replace(/\/+$/, '');
-const OUT = resolve(REPO, '.work/r437-shots');
+const OUT = resolve(REPO, arg('out', '.work/r437-shots'));
 mkdirSync(OUT, { recursive: true });
 
 const USERS = { STUDENT: STUDENT_USER, TEACHER: TEACHER_USER, ADMIN: ADMIN_USER, QUALITY: QUALITY_USER, OWNER: OWNER_USER };
