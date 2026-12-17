@@ -288,6 +288,24 @@ export function apiErrorMessage(error: unknown, fallback: string): string {
 }
 
 /**
+ * r442 — is this failure a DATA-SOURCE outage rather than an answer?
+ *
+ * Public content sheets (the /colleges family) render a designed
+ * «unavailable» state with retry when the API cannot be reached at all:
+ * no HTTP response (network drop, CORS, timeout) or a gateway/server
+ * fault (5xx, 408, 429). A 4xx is the server's own answer about the
+ * request (404 gone, 403 denied, 400 bad id) and keeps the ErrorState /
+ * not-found branches so the copy stays truthful. Pure so it is testable
+ * without React.
+ */
+export function isDataUnavailableError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return true;
+  const status = (error as { response?: { status?: unknown } }).response?.status;
+  if (typeof status !== 'number') return true; // never answered
+  return status >= 500 || status === 408 || status === 429;
+}
+
+/**
  * F1: Libyan-dinar formatter (ONE currency utility).
  *
  * Libyan dinar has 3 decimal places (1000 dirhams). Latin digits, Western

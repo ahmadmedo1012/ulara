@@ -1672,6 +1672,15 @@
      the previous div's rhythm exactly. */
   .state-title { margin: 0; font-family: var(--font-display); font-size: var(--type-headline-size-sm); color: var(--text); font-weight: var(--type-headline-weight); }
   .state-desc  { font-size: var(--type-label-size); color: var(--text-muted); max-inline-size: 42ch; }
+  /* r442 — the action row of a state seat: retry + onward links wrap
+     cleanly on phones (no overflow) and stay centred like the state. */
+  .state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+  }
   /* R319 (C2-G2 · §C3): the HATCHED CELL — EmptyState's opt-in
      variant="hatch" register. The drawing sheet marks an unfilled
      region with a 45° hairline hatch inside a framed square (the

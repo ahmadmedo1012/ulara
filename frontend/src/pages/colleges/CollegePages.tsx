@@ -15,7 +15,7 @@ import { EmojiIcon } from '../../components/EmojiIcon';
 import { UserAvatar } from '../../components/primitives';
 import { Card } from '../../components/primitives';
 import { StatStrip } from '../../components/primitives/Ledger';
-import { EmptyState, ErrorState, DetailSkeleton, TableSkeleton } from '../../components/primitives/States';
+import { EmptyState, ErrorState, DataUnavailable, DetailSkeleton, TableSkeleton } from '../../components/primitives/States';
 import { Reveal, Skeleton } from '../../components/motion';
 import { SectionAccent } from '../../components/motion/SectionAccent';
 /* r264 (4E — اتجاه Superlist): ترويسة وترحيب patterns هادئة بدل المسرح
@@ -23,7 +23,7 @@ import { SectionAccent } from '../../components/motion/SectionAccent';
    بطاقات (التفصيل على الصف، الشارات في الطرف). */
 import { PageFrame, PageHeader, RowList, RowItem, FilterBar } from '../../components/patterns';
 import { api, unwrap } from '../../lib/api';
-import { formatDateTimeAr, countAr } from '../../lib/format';
+import { formatDateTimeAr, countAr, isDataUnavailableError } from '../../lib/format';
 import { formatNum } from '../../utils/numbers';
 import { filterColleges } from './filter-colleges';
 import { useUrlQueryState } from '../../hooks/useUrlQueryState';
@@ -157,6 +157,14 @@ const POSITION_LABEL: Record<AcademicPosition, string> = {
   DEPARTMENT_HEAD: 'رئيس قسم',
 };
 
+/* r442 — the public colleges sheets read a content endpoint the guest
+ * does not control. A cold/absent server must fail FAST and HONESTLY:
+ * 10s (not the 20s transport default) so the designed «unavailable»
+ * seat + retry arrive in seconds, and the query's own one transient
+ * retry still covers a dropped packet. When the endpoint answers, the
+ * same query swaps the data in with no other change. */
+const PUBLIC_QUERY_TIMEOUT_MS = 10_000;
+
 /** Counted noun with ar-LY digit grouping for large counts (leaderboard
  *  meta line) — countAr's plain template doesn't group thousands. */
 function countedGroupedAr(n: number, one: string, two: string, few: string, many: string): string {
@@ -284,7 +292,7 @@ export function CollegesIndexPage() {
   const inst = useInstitutionScope(); // r180: scoped key
   const q = useQuery({
     queryKey: withInstitutionScope(['colleges'], inst),
-    queryFn: () => unwrap<CollegeListItem[]>(api.get('/colleges')),
+    queryFn: () => unwrap<CollegeListItem[]>(api.get('/colleges', { timeout: PUBLIC_QUERY_TIMEOUT_MS })),
     staleTime: 5 * 60_000,
   });
 
@@ -319,8 +327,11 @@ export function CollegesIndexPage() {
 
         {/* r364 art v2 — the registry sheet's hero: the campus site's
             thick-wall plan (the buildings the faculties live in) under
-            its title bar, with the honest dark card. */}
-        <EditorialHowPlate />
+            its title bar, with the honest dark card. r442: when the data
+            source is unreachable the designed unavailable seat takes this
+            seat (right under the page title, in the first viewport) and
+            the decorative plan returns with the data. */}
+        {!(q.isError && isDataUnavailableError(q.error)) && <EditorialHowPlate />}
       </div>
 
       {q.isLoading && (
@@ -347,7 +358,23 @@ export function CollegesIndexPage() {
           ))}
         </div>
       )}
-      {q.isError && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
+      {q.isError && (isDataUnavailableError(q.error) ? (
+        /* r442 — the API could not be reached (no backend in preview, a
+           gateway 5xx, a timeout): a designed, honest unavailable seat
+           with retry + onward paths, never a raw refusal card. The
+           static «كيف تُبنى» story below stays readable either way. */
+        <DataUnavailable
+          title="دليل الكلّيّات غير متاح الآن"
+          description="لا يستجيب مصدر البيانات في هذه اللحظة. تظهر القائمة تلقائياً فور عودته، ويمكنك متابعة التعرّف على المنصّة."
+          onRetry={() => q.refetch()}
+          retrying={q.isFetching}
+        >
+          <Link to="/" className="btn ghost">الرئيسية</Link>
+          <Link to="/capabilities" className="btn ghost">قدرات المنصّة</Link>
+        </DataUnavailable>
+      ) : (
+        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+      ))}
       {q.data && q.data.length === 0 && (
         /* r351 A2 (Q3): trimmed to the honest where-creation-happens fact. */
         <EmptyState
@@ -452,10 +479,15 @@ export function CollegesIndexPage() {
             </Reveal>
           )}
 
-          {/* Phase Ω — the multi-tenancy how: the admin faculties
-              workflow, honestly named (no invented registry).
-              r405 · W1: the three steps graduate from stacked rows to a
-              numbered card track — the same content, a wider read. */}
+        </>
+      )}
+
+      {/* Phase Ω — the multi-tenancy how: the admin faculties
+          workflow, honestly named (no invented registry).
+          r405 · W1: the three steps graduate from stacked rows to a
+          numbered card track — the same content, a wider read.
+          r442: rides OUTSIDE the data conditional — it is static page
+          truth, so an unavailable/empty API never leaves a dead page. */}
           <Reveal as="section" className="college-city-section" distance="medium">
             <header className="college-city-header">
               <h2 className="college-city-name">كيف تُبنى كليات مؤسستك</h2>
@@ -483,14 +515,12 @@ export function CollegesIndexPage() {
             </div>
           </Reveal>
 
-          <div className="leaderboard-cta">
-            <Link to="/colleges/leaderboard" className="btn primary">
-              <Icon icon={Medal} size={16} />
-              منافسة الكلّيّات
-            </Link>
-          </div>
-        </>
-      )}
+      <div className="leaderboard-cta">
+        <Link to="/colleges/leaderboard" className="btn primary">
+          <Icon icon={Medal} size={16} />
+          منافسة الكلّيّات
+        </Link>
+      </div>
     </PageFrame>
     </div>
   );
@@ -515,7 +545,8 @@ export function CollegeDetailPage() {
   const inst = useInstitutionScope(); // r180: scoped key
   const q = useQuery({
     queryKey: withInstitutionScope(['colleges', id], inst),
-    queryFn: () => unwrap<CollegeDetail>(api.get(`/colleges/${id}`)),
+    queryFn: () =>
+      unwrap<CollegeDetail>(api.get(`/colleges/${id}`, { timeout: PUBLIC_QUERY_TIMEOUT_MS })),
     enabled: !!id,
     staleTime: 60_000,
   });
@@ -529,6 +560,23 @@ export function CollegeDetailPage() {
   if (q.isError || !q.data) {
     /* the guest fail-grace branch keeps the warm shell too — the chrome
      * is part of the page, not of the data. */
+    if (q.isError && isDataUnavailableError(q.error)) {
+      /* r442 — data source unreachable (no response / 5xx / timeout):
+         the designed unavailable seat + retry + the way back to the
+         gallery. A real 404/403/400 keeps ErrorState's truthful answer. */
+      return (
+        <div className="page college-page">
+          <DataUnavailable
+            title="بيانات الكلّيّة غير متاحة الآن"
+            description="لا يستجيب مصدر البيانات في هذه اللحظة. يمكنك إعادة المحاولة، أو العودة إلى دليل الكلّيّات."
+            onRetry={() => q.refetch()}
+            retrying={q.isFetching}
+          >
+            <Link to="/colleges" className="btn ghost">العودة إلى الكليات</Link>
+          </DataUnavailable>
+        </div>
+      );
+    }
     return (
       <div className="page college-page">
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
@@ -932,7 +980,8 @@ export function CollegesLeaderboardPage() {
   const inst = useInstitutionScope(); // r180: scoped key
   const q = useQuery({
     queryKey: withInstitutionScope(['colleges', 'leaderboard'], inst),
-    queryFn: () => unwrap<LeaderboardData>(api.get('/colleges/leaderboard')),
+    queryFn: () =>
+      unwrap<LeaderboardData>(api.get('/colleges/leaderboard', { timeout: PUBLIC_QUERY_TIMEOUT_MS })),
     staleTime: 5 * 60_000,
   });
 
@@ -999,7 +1048,18 @@ export function CollegesLeaderboardPage() {
           <TableSkeleton rows={8} cols={7} />
         </Card>
       )}
-      {q.isError && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
+      {q.isError && (isDataUnavailableError(q.error) ? (
+        <DataUnavailable
+          title="لوحة منافسة الكلّيّات غير متاحة الآن"
+          description="لا يستجيب مصدر البيانات في هذه اللحظة. يمكنك إعادة المحاولة، أو تصفّح دليل الكلّيّات."
+          onRetry={() => q.refetch()}
+          retrying={q.isFetching}
+        >
+          <Link to="/colleges" className="btn ghost">تصفّح الكلّيّات</Link>
+        </DataUnavailable>
+      ) : (
+        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+      ))}
       {q.data && q.data.colleges.length === 0 && (
         /* r351 A2 (Q3): trimmed to the honest scoring source. */
         <EmptyState

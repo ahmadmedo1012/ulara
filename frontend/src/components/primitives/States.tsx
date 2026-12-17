@@ -268,6 +268,62 @@ export function ErrorState({
 }
 
 /**
+ * r442 — Data-source unavailable state for PUBLIC content sheets.
+ *
+ * When the API cannot be reached at all (no backend in preview, a
+ * gateway 502 on the hosting rewrite, a dropped connection or a
+ * timeout), a public page must not end in a raw «request failed» card
+ * or a dead end. This is the designed, honest seat: the same house
+ * empty-state illustration/title/description grammar, one clear retry,
+ * and any onward links the page still owns (passed as children). No
+ * technical detail (status codes, English messages) ever reaches the
+ * copy — the failure is stated in plain Arabic and nothing is faked.
+ * The retry button reports its in-flight state and disables itself so
+ * a second press cannot stack requests; the query's own refetch result
+ * swaps the page to real data (or keeps this seat) automatically.
+ */
+export function DataUnavailable({
+  title = 'البيانات غير متاحة الآن',
+  description = 'لا يستجيب مصدر البيانات في هذه اللحظة. يمكنك إعادة المحاولة، أو متابعة تصفّح الصفحة.',
+  onRetry,
+  retrying = false,
+  children,
+}: {
+  title?: string;
+  description?: string;
+  onRetry?: () => void;
+  /** True while the retry request is in flight (q.isFetching). */
+  retrying?: boolean;
+  /** Onward actions beside the retry (e.g. a link back to the gallery). */
+  children?: React.ReactNode;
+}) {
+  return (
+    <EmptyState
+      illustration="art-offline"
+      title={title}
+      description={description}
+      action={
+        <div className="state-actions">
+          {onRetry && (
+            <button
+              type="button"
+              className="btn primary"
+              onClick={onRetry}
+              disabled={retrying}
+              aria-busy={retrying || undefined}
+            >
+              <Icon icon={RefreshCw} size={16} />
+              {retrying ? 'جارٍ إعادة المحاولة…' : 'إعادة المحاولة'}
+            </button>
+          )}
+          {children}
+        </div>
+      }
+    />
+  );
+}
+
+/**
  * Permission-denied state — shown when the API returns 403.
  *
  * Distinct from generic ErrorState because the fix isn't "retry" —
