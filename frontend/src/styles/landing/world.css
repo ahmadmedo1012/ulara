@@ -16,7 +16,7 @@
    WorldLanding toggles on <html> (r440: not :has(), which made every
    Lenis class flip on <html> re-evaluate the whole document's style),
    so app pages keep their own ladder untouched. */
-html.w2-world { font-size: 16px; }
+html:has(.w2-root) { font-size: 16px; }
 
 /* r420 A7 (lazy-chunk audit) — the w2 alias rung at :root. The
    tactile controls below (.w2-btn--primary and kin) are GLOBAL
