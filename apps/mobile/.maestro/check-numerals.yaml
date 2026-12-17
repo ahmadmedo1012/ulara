@@ -104,14 +104,19 @@ name: "r372 — numerals: الأرقام → ١٢٣"
     visible:
       text: "المعلومات الأكاديمية"
     timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 4000
-- scrollUntilVisible:
-    element:
+# r441: settings via the app's OWN deep link — the STUDENT profile has NO
+# «الإعدادات» row to scroll to (run 50053612398 forensics: the profile's
+# quick-nav grid carries no settings entry; the scrollUntilVisible burned
+# 6 swipes + 15s finding nothing on the dark flow's identical path).
+# smoke-role.yaml reaches the same screen this way for every role; we are
+# LOGGED IN here — the r372 cold-start race that motivated the old UI path
+# does not apply post-login.
+- openLink:
+    link: "ulara://settings"
+- extendedWaitUntil:
+    visible:
       text: "الإعدادات"
-    direction: DOWN
-    timeout: 30000
-- tapOn: "الإعدادات"
+    timeout: 20000
 - extendedWaitUntil:
     visible:
       text: "الأرقام"

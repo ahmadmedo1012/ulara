@@ -100,12 +100,20 @@ name: "r372 — dark: login → settings → داكن → dashboard"
     visible:
       text: "المعلومات الأكاديمية"
     timeout: 30000
-- scrollUntilVisible:
-    element:
+# r441: settings via the app's OWN deep link — the STUDENT profile has NO
+# «الإعدادات» row to scroll to (run 50053612398 forensics: the profile's
+# quick-nav grid — الندوات/المعامل/الواقع الافتراضي/المجتمع… — carries no
+# settings entry; the scrollUntilVisible burned 6 swipes + 15s finding
+# nothing). smoke-role.yaml reaches the same screen this way for every
+# role (its step 7, the r420-hardened path); we are LOGGED IN here (the
+# session persists) — the r372 cold-start race that motivated the old UI
+# path does not apply post-login.
+- openLink:
+    link: "ulara://settings"
+- extendedWaitUntil:
+    visible:
       text: "الإعدادات"
-    direction: DOWN
-    timeout: 15000
-- tapOn: "الإعدادات"
+    timeout: 20000
 - extendedWaitUntil:
     visible:
       text: "المظهر"
