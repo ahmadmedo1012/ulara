@@ -138,7 +138,14 @@ python3 - "$WORK/ui-ar.xml" <<'PY' || exit 1
 import sys, re
 from xml.etree import ElementTree as ET
 xml = open(sys.argv[1], encoding='utf-8', errors='replace').read()
-root = ET.fromstring(xml[xml.index('<'):]) if '<hierarchy' in xml else ET.fromstring(xml)
+# r441: the same "junk after document element" cure the digit-ink guard
+# got in ddb8a5ed — uiautomator's /dev/tty dump appends junk after the
+# root element, and this guard died on it exactly the same way (run
+# 50062098082 stage [3]: the flow itself COMPLETED — tap + screenshot —
+# then the parse killed the stage). Parse ONLY the first complete
+# <hierarchy> document; a truly absent tree still raises (honest).
+m = re.search(r'<hierarchy.*</hierarchy>', xml, re.S)
+root = ET.fromstring(m.group(0)) if m else ET.fromstring(xml[xml.index('<'):]) if '<' in xml else ET.fromstring(xml)
 found = []
 def walk(n):
     t = (n.get('text') or '')
