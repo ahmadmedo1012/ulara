@@ -671,13 +671,25 @@
   }
 }
 
+/* r441 (TD-12's completion) — the scroll-lock rule. It used to be
+   injected at runtime by src/lib/scrollLock.ts as a <style> element
+   (one of the four style-src 'unsafe-inline' seats); it is static
+   policy, so it ships here and the module toggles only the class.
+   R313-int: the lock must hold the WINDOW scroller — body-only
+   overflow does not propagate when html owns an overflow value, and
+   Lenis writes window.scrollTo programmatically (immune to both).
+   The class is toggled on html AND body; sheetLenis watches it. */
+body.ula-scroll-locked { overflow: hidden; }
+html.ula-scroll-locked { overflow: hidden; }
+
 /* R323 §A2 — loader orchestration surfaces (append-only · task 1-b)
    ───────────────────────────────────────────────────────────────────
    Splash (.mdk-splash) · RouteProgress (.mdk-route-progress) ·
    SlowServerCard (.mdk-slow-server) — the three components of the ONE
-   loading surface. (The R323 brand mark styles itself inside
-   frontend/src/brand/Logo.tsx — class .ula-logo + inline keyframes —
-   so no sheet CSS is spent on it here.)
+   loading surface. (The R323 brand mark's keyframes ship in the
+   component-local static sheet frontend/src/brand/logo.css — class
+   .ula-logo — since r441's CSP hardening; the construction frames
+   were previously injected per-instance from Logo.tsx.)
 
    Grammar: paper grounds, hairline rules, ink text, the ONE orange
    signal. Radius 0 · no shadows · no gradients · transform-only

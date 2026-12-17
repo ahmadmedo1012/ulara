@@ -1,0 +1,95 @@
+/* logo.css — the <Logo> construction animation's static sheet.
+ *
+ * r441 (TD-12's completion slice): these frames used to ship as a
+ * per-instance <style> element with useId-random keyframe names
+ * (several Logos per page needed non-colliding names) — unhashable by
+ * CSP, so style-src carried 'unsafe-inline'. The frames were always
+ * constant per animation family; they now live here as static
+ * keyframes, and the element seats became classes:
+ *   · the root svg carries .ula-logo + the state classes
+ *     (.is-anim = play the construction once, .is-live = the loading
+ *     loop), the animated seats carry .ula-logo-vessel /
+ *     .ula-logo-star / .ula-logo-word.
+ * The rendering is unchanged — same frames, same token durations and
+ * easings, same delay slots (the star pops 650ms after the draw begins;
+ * the wordmark follows at 250ms).
+ *
+ * Reduced motion: the sheet ships its own belt — `animation: none` for
+ * the logo family (NOT the global 0.01ms clamp: the live loop's fill
+ * frame would land on opacity 0 — the mark would vanish instead of
+ * sitting complete). With no animation the seats render at base state:
+ * the mark simply is, complete and filled.
+ *
+ * Durations/easings are tokens (check-motion-tokens.sh); the delays
+ * (650ms / 250ms) are choreography offsets — the gate's documented
+ * delay exemption. Lives at src/brand/ next to Logo.tsx, the
+ * component-local sheet convention (ink/ink-plate.css, motion/
+ * cursor.css).
+ */
+
+@keyframes ula-logo-vessel-draw {
+  0% { stroke-dashoffset: 1.07; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes ula-logo-vessel-live {
+  0% { stroke-dashoffset: 1.07; opacity: 1; }
+  38% { stroke-dashoffset: 0; opacity: 1; }
+  82% { stroke-dashoffset: 0; opacity: 1; }
+  94% { stroke-dashoffset: 0; opacity: 0; }
+  100% { stroke-dashoffset: 1.07; opacity: 0; }
+}
+
+@keyframes ula-logo-star-pop {
+  0% { opacity: 0; transform: scale(0) rotate(-120deg); }
+  60% { opacity: 1; transform: scale(1.18) rotate(8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes ula-logo-star-live {
+  0%, 30% { opacity: 0; transform: scale(0.2) rotate(-120deg); }
+  41% { opacity: 1; transform: scale(1.18) rotate(8deg); }
+  47% { opacity: 1; transform: scale(1) rotate(0); }
+  60% { transform: scale(1.1) rotate(6deg); }
+  74% { transform: scale(1) rotate(0); }
+  84% { opacity: 1; transform: scale(1) rotate(0); }
+  94% { opacity: 0; transform: scale(0.6) rotate(0); }
+  100% { opacity: 0; transform: scale(0.2) rotate(-120deg); }
+}
+
+@keyframes ula-logo-word-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* the construction (once): the U draws, the star pops LAST (650ms), the
+   wordmark follows at 250ms */
+.ula-logo.is-anim .ula-logo-vessel {
+  stroke-dasharray: 1;
+  animation: ula-logo-vessel-draw var(--motion-duration-brand-draw-mark) var(--brand-draw-ease) both;
+}
+
+.ula-logo.is-anim .ula-logo-star {
+  transform-origin: 0 0;
+  animation: ula-logo-star-pop var(--motion-duration-brand-pop) var(--ease-linear) 650ms both;
+}
+
+.ula-logo.is-anim:not(.is-live) .ula-logo-word {
+  animation: ula-logo-word-in var(--motion-duration-brand-draw-word) var(--brand-draw-ease) 250ms both;
+}
+
+/* the loading mark (live): the same construction on a loop — the star
+   pops in and breathes while the mark holds, then both ease out */
+.ula-logo.is-live .ula-logo-vessel {
+  stroke-dasharray: 1;
+  animation: ula-logo-vessel-live var(--motion-duration-brand-loop) var(--brand-draw-ease) infinite both;
+}
+
+.ula-logo.is-live .ula-logo-star {
+  transform-origin: 0 0;
+  animation: ula-logo-star-live var(--motion-duration-brand-loop) var(--brand-draw-ease) infinite both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ula-logo * { animation: none !important; }
+}

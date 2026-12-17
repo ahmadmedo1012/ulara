@@ -14,12 +14,15 @@
  *     double-acquire can't leak, StrictMode's mount→cleanup→mount
  *     effect cycle nets out, and a crashed release can't over-release
  *     someone else's lock.
- *   - The lock manifests as ONE body class; the matching CSS rule is
- *     injected once (this module's only DOM write besides the class
- *     itself). A class — not an inline style — on purpose: inline
- *     writes from legacy writers (the Sidebar drawer until it migrates)
- *     compose safely with a class (they clobber only their own inline
- *     value) but would clobber a coordinated inline writer.
+ *   - The lock manifests as ONE body class. The matching CSS rule ships
+ *     in the static sheet frontend/src/styles/base.css (r441, TD-12's
+ *     completion: the rule used to be injected here as a <style> element
+ *     — one of the four style-src 'unsafe-inline' seats; it is static
+ *     policy, so it lives in the sheet and CSP pins nothing for it).
+ *     A class — not an inline style — on purpose: inline writes from
+ *     legacy writers (the Sidebar drawer until it migrates) compose
+ *     safely with a class (they clobber only their own inline value)
+ *     but would clobber a coordinated inline writer.
  *   - `body.style.overflow` is never touched here.
  *
  * Migration hand-off (Sidebar drawer, layout/Sidebar.tsx):
@@ -37,9 +40,6 @@
 
 /** The single body class that carries the lock. */
 export const SCROLL_LOCK_BODY_CLASS = 'ula-scroll-locked';
-
-/** Id of the injected one-rule stylesheet (installed once, kept inert). */
-const STYLE_RULE_ID = 'ula-scroll-lock-rule';
 
 /** Currently-holding keys. Never exported. */
 const holders = new Set<string>();
@@ -61,20 +61,6 @@ function restoreScrollY(): void {
   window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
 }
 
-function ensureLockRule(): void {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(STYLE_RULE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_RULE_ID;
-  // The lock's entire CSS surface — one rule, one class.
-  /* R313-int: the lock must hold the WINDOW scroller — body-only
-     overflow does not propagate when html owns an overflow value, and
-     Lenis writes window.scrollTo programmatically (immune to both).
-     The class is toggled on html AND body; sheetLenis watches it. */
-  style.textContent = `body.${SCROLL_LOCK_BODY_CLASS}{overflow:hidden;}html.${SCROLL_LOCK_BODY_CLASS}{overflow:hidden;}`;
-  document.head?.appendChild(style);
-}
-
 function syncBodyClass(): void {
   if (typeof document === 'undefined') return;
   const locked = holders.size > 0;
@@ -91,7 +77,6 @@ export function acquireScrollLock(holder: string): void {
   holders.add(holder);
   if (!isNew) return;
   if (holders.size === 1 && typeof window !== 'undefined') savedScrollY = window.scrollY;
-  ensureLockRule();
   syncBodyClass();
 }
 

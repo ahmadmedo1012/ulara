@@ -1,7 +1,10 @@
 /**
  * scrollLock unit tests (wave 12-14, audit 11-e P2-12) — the
  * ref-counted single writer:
- *   - acquire applies ONE body class and injects the rule once
+ *   - acquire applies ONE body class (the lock rule ships in the
+ *     static base.css sheet — r441, TD-12 completion: the runtime
+ *     <style> injection retired with style-src 'unsafe-inline';
+ *     the rule is pinned here against the shipped sheet)
  *   - acquire is idempotent per holder (double-acquire cannot leak)
  *   - the class survives while any holder remains, drops with the last
  *   - release of an unknown holder is a no-op
@@ -9,6 +12,9 @@
  *     Sidebar drawer until it migrates — compose safely with a class)
  */
 import { afterEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   SCROLL_LOCK_BODY_CLASS,
   acquireScrollLock,
@@ -16,7 +22,7 @@ import {
   releaseScrollLock,
 } from '../../src/lib/scrollLock';
 
-const RULE_ID = 'ula-scroll-lock-rule';
+const FRONTEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('scrollLock', () => {
   const holders: string[] = [];
@@ -37,18 +43,25 @@ describe('scrollLock', () => {
     expect(document.body.classList.contains(SCROLL_LOCK_BODY_CLASS)).toBe(true);
   });
 
-  it('injects the one-rule stylesheet exactly once', () => {
+  it('the lock rule ships in the static base.css sheet (once, exact)', () => {
+    /* r441 (TD-12 completion): the rule used to be injected at runtime
+     * as a <style> element (a style-src 'unsafe-inline' seat); it is
+     * static policy, so it ships in base.css and the module toggles
+     * only the class. The runtime must never create the element again,
+     * and the shipped rule must lock BOTH seats. */
     hold('modal-a');
     hold('modal-b');
-    const rules = document.querySelectorAll(`#${RULE_ID}`);
-    expect(rules).toHaveLength(1);
+    expect(document.querySelector('style')).toBeNull();
+    expect(document.querySelector('#ula-scroll-lock-rule')).toBeNull();
+    const base = readFileSync(path.join(FRONTEND, 'src', 'styles', 'base.css'), 'utf8');
     /* R313 override (D11-int): the rule now locks html TOO (body-only
      * overflow does not propagate when html owns an overflow value) and
      * sheetLenis pauses the engine off the html class (owner decision —
      * the menu/drawer lock must hold against the smooth engine). */
-    expect(rules[0]!.textContent).toBe(
-      `body.${SCROLL_LOCK_BODY_CLASS}{overflow:hidden;}html.${SCROLL_LOCK_BODY_CLASS}{overflow:hidden;}`,
-    );
+    expect(base).toContain(`body.${SCROLL_LOCK_BODY_CLASS} { overflow: hidden; }`);
+    expect(base).toContain(`html.${SCROLL_LOCK_BODY_CLASS} { overflow: hidden; }`);
+    /* exactly one rule pair — a second copy would be dead weight */
+    expect(base.split(SCROLL_LOCK_BODY_CLASS).length - 1).toBe(2);
   });
 
   it('acquire is idempotent per holder — double-acquire cannot leak', () => {

@@ -228,7 +228,10 @@ describe('theme-color metas match the real canvas tokens', () => {
       const paper = color.neutral[mode]['50'];
       expect(html).toContain(`<meta name="theme-color" content="${paper}" media="(prefers-color-scheme: ${mode})"`);
       expect(html).toContain(`'${paper}'`);
-      expect(html).toContain(`background: ${paper}`);
+      /* r441 (TD-12): the boot-plate block ships MINIFIED (the CSP
+         style-src-elem pin hashes the build's served bytes) — the ground
+         assertion matches the minified form, case-tolerant. */
+      expect(html.toLowerCase()).toContain(`background:${paper.toLowerCase()}`);
     }
     expect(html.match(/#F6F8FA/g)?.length ?? 0).toBe(0);
     expect(html).not.toContain('#070B16');

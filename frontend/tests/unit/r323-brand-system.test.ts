@@ -392,28 +392,52 @@ describe('R323 contract — <Logo> (frontend/src/brand)', () => {
   });
 
   it('animated: the U draws, the star pops LAST (650ms), reduced motion opts out', () => {
+    /* r441 (TD-12 completion): the frames moved from the per-instance
+     * <style> element (useId-random names — unhashable under CSP) to
+     * the STATIC sheet src/brand/logo.css; the seats are classes. The
+     * belt reads the sheet from disk (same pattern as the CSS contracts
+     * above) and asserts the wiring, not a rendering of it. */
     const still = render(React.createElement(Logo, { variant: 'mark' })).container;
     expect(still.querySelector('style')).toBeNull();
+    const stillSvg = still.querySelector('svg.ula-logo');
+    expect(stillSvg?.getAttribute('class')).toBe('ula-logo');
+
+    const sheet = readFileSync(path.join(FRONTEND, 'src', 'brand', 'logo.css'), 'utf8');
+    expect(sheet).toContain('@keyframes');
+    expect(sheet).toContain('stroke-dashoffset');
+    /* the logo family ships its own reduced-motion belt — `animation:
+     * none` (NOT the global 0.01ms clamp: the live loop's fill frame
+     * would land on opacity 0 and the mark would vanish). */
+    expect(sheet).toContain('prefers-reduced-motion');
 
     const moving = render(React.createElement(Logo, { variant: 'mark', animated: true })).container;
-    const style = moving.querySelector('style')?.textContent ?? '';
-    expect(style).toContain('@keyframes');
-    expect(style).toContain('prefers-reduced-motion');
-    expect(style).toContain('stroke-dashoffset');
+    const movingSvg = moving.querySelector('svg.ula-logo');
+    expect(movingSvg?.getAttribute('class')).toBe('ula-logo is-anim');
     const vessel = moving.querySelector(`path[d="${MARK_VESSEL_PATH}"]`);
-    expect(vessel?.getAttribute('style') ?? '').toContain('animation');
+    expect(vessel?.getAttribute('class')).toBe('ula-logo-vessel');
     /* the star's wrapper carries the delayed pop; the vessel draws at 0ms */
-    const starWrap = moving.querySelector('g[style*="animation"]');
+    const starWrap = moving.querySelector('g.ula-logo-star');
     expect(starWrap).not.toBeNull();
-    expect(starWrap?.getAttribute('style') ?? '').toContain('650ms');
-    /* not live: no breathing loop */
-    expect(style).not.toContain('infinite');
+    /* the draw seats: the vessel draws once (650ms star delay pinned
+     * in the sheet, not inline), the wordmark follows at 250ms */
+    expect(sheet).toMatch(/\.ula-logo\.is-anim \S*\.ula-logo-vessel\s*{[^}]*ula-logo-vessel-draw var\(--motion-duration-brand-draw-mark\)/);
+    expect(sheet).toMatch(/\.ula-logo\.is-anim \S*\.ula-logo-star\s*{[^}]*ula-logo-star-pop var\(--motion-duration-brand-pop\) var\(--ease-linear\) 650ms/);
+    expect(sheet).toMatch(/\.ula-logo\.is-anim:not\(\.is-live\) \S*\.ula-logo-word\s*{[^}]*250ms/);
+    /* not live: the draw seats never wire the infinite loop */
+    expect(sheet).not.toMatch(/\.ula-logo\.is-anim \S*\.ula-logo-(vessel|star)\s*{[^}]*infinite/);
   });
 
   it('live: the star keeps breathing after the draw (loading screens)', () => {
     const live = render(React.createElement(Logo, { variant: 'mark', live: true })).container;
-    const starWrap = live.querySelector('g[style*="animation"]');
-    expect(starWrap?.getAttribute('style') ?? '').toContain('infinite');
-    expect(live.querySelector('style')?.textContent ?? '').toContain('prefers-reduced-motion');
+    const liveSvg = live.querySelector('svg.ula-logo');
+    /* live implies animated: both state classes ride the root */
+    expect(liveSvg?.getAttribute('class')).toBe('ula-logo is-anim is-live');
+    expect(live.querySelector('g.ula-logo-star')).not.toBeNull();
+    expect(live.querySelector('path.ula-logo-vessel')).not.toBeNull();
+    /* the live seats wire the loop keyframes, infinite, on the loop token */
+    const sheet = readFileSync(path.join(FRONTEND, 'src', 'brand', 'logo.css'), 'utf8');
+    expect(sheet).toMatch(/\.ula-logo\.is-live \S*\.ula-logo-vessel\s*{[^}]*ula-logo-vessel-live var\(--motion-duration-brand-loop\)[^}]*infinite/);
+    expect(sheet).toMatch(/\.ula-logo\.is-live \S*\.ula-logo-star\s*{[^}]*ula-logo-star-live var\(--motion-duration-brand-loop\)[^}]*infinite/);
+    expect(sheet).toContain('prefers-reduced-motion');
   });
 });

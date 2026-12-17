@@ -158,6 +158,35 @@ const JSON_LD_SHA256 = 'A2zES8a+fkfPcUFptiSkitbnce8yjkkqvmFQOzuMIEA=';
  * bootstrap in check-csp-hash.sh's slot logic. */
 const ZOD_PRESEED_SHA256 = 'Lg147uA4k+8xczO7T8+lSR4XCfnGx68rwvBDnA55vig=';
 
+/* r441 (TD-12's completion) — style-src 'unsafe-inline' RETIRED. The
+ * directive splits into its CSP3 seats:
+ *   · style-src-elem 'self' + the sha256 pins of the TWO static
+ *     <style> blocks in frontend/index.html (the min-height rule and
+ *     the boot-plate/noscript block — every route doc and spa.html
+ *     carry them byte-identical, so one pin set covers the fleet);
+ *   · style-src-attr 'none' — the r441 walk measured every style=
+ *     prop going through CSSOM (React writes never hit the attribute
+ *     gate), and the noscript card's inline attribute moved into the
+ *     hashed block as a class.
+ * The other two 'unsafe-inline' seats retired in the same change:
+ * Logo.tsx's per-instance <style> (useId-random keyframes — unhash-
+ * able) moved to the static sheet frontend/src/brand/logo.css, and
+ * scrollLock's injected one-rule element moved to base.css.
+ * check-csp-hash.sh recomputes and verifies both style pins below
+ * exactly like the script pins (edit a block → refresh the pin). */
+const STYLE_MIN_HEIGHT_SHA256 = 'm7XuwwyLQQDxRFWcI/oNLBvZg/d9X3SfwO6O3yp34Js=';
+const STYLE_BOOT_PLATE_SHA256 = '0ozuxoUjoI3HJY6qCNKFebv6mLh48Sr0ZmRNVZP09aU=';
+/* The standalone offline plate (frontend/public/offline.html) ships its
+ * own self-contained <style> (the sheet must survive when the app
+ * stylesheet, JS and network are all gone) and its own retry <script>
+ * (r424-a: the onclick form never ran under CSP). Both blocks ride the
+ * pins — the script pin existed in vercel.json only; r441 mirrors it
+ * here so the backend-served copy works too, and the style pin joins
+ * the same change that retired 'unsafe-inline' (the offline plate's
+ * entire look rode it until now). */
+const STYLE_OFFLINE_PLATE_SHA256 = 'goeyNeYOzSgZqUL9WhqT5ktnFHAzIwp8QlaoJn8kJTI=';
+const OFFLINE_RETRY_SHA256 = 'V/CZZviT/YLo6Cbm0kLTKCh9OOiSmzAk2LJlqhyPGNg=';
+
 /** r370 — does THIS request need its raw bytes kept?
  *
  * Only the HMAC-verified provider webhooks compute a signature over the
@@ -203,8 +232,19 @@ export function createApp() {
             `'sha256-${THEME_BOOTSTRAP_SHA256}'`,
             `'sha256-${JSON_LD_SHA256}'`,
             `'sha256-${ZOD_PRESEED_SHA256}'`,
+            `'sha256-${OFFLINE_RETRY_SHA256}'`,
           ],
-          'style-src': ["'self'", "'unsafe-inline'"],
+          /* r441 (TD-12's completion): 'unsafe-inline' is gone from the
+             style axis — elements are sheet-served or hash-pinned, the
+             attribute seat is closed (CSSOM-only writes). See the pin
+             comments above for the full map. */
+          'style-src-elem': [
+            "'self'",
+            `'sha256-${STYLE_MIN_HEIGHT_SHA256}'`,
+            `'sha256-${STYLE_BOOT_PLATE_SHA256}'`,
+            `'sha256-${STYLE_OFFLINE_PLATE_SHA256}'`,
+          ],
+          'style-src-attr': ["'none'"],
           'img-src': ["'self'", 'data:', 'blob:'],
           'font-src': ["'self'"],
           'connect-src': ["'self'"],

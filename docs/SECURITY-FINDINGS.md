@@ -27,9 +27,14 @@
    it via AsyncStorage (`lib/tokenStorage.ts`). Mitigations already in place: short TTL,
    refresh rotation, strict CSP. Residual: an XSS could read the token. Upgrading to
    httpOnly cookies changes auth semantics — owner decision, not a safe static fix.
-2. **CSP `style-src 'unsafe-inline'`.** Required by the Vite/inline-style pipeline;
-   weakens the CSS-injection defense. Tightening means hashing or externalizing inline
-   styles — a build change, deferred.
+2. **CSP `style-src 'unsafe-inline'` — RESOLVED r441 (TD-12's completion).**
+   The style axis is fully tightened in one change: the two static `<style>`
+   blocks in index.html are sha256-pinned via `style-src-elem`, the attribute
+   seat is closed (`style-src-attr 'none'` — every React style write rides
+   CSSOM, measured by the r441 walk), Logo.tsx's per-instance `<style>`
+   moved to the static sheet `src/brand/logo.css`, scrollLock's injected
+   rule moved to base.css, and `check-csp-hash.sh` verifies the two style
+   pins in app.ts + vercel.json like the script pins.
 3. **IP-keyed rate limiters are in-memory per instance.** `rateLimit.ts` documents the
    Render topology (probe-verified). On Vercel serverless each invocation starts fresh,
    so the global/auth IP limiters may never fire across invocations. The per-USER
