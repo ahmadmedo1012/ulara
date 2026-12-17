@@ -59,18 +59,25 @@ name: "r372 — dark: login → settings → داكن → dashboard"
     timeout: 20000
 - tapOn:
     id: "login-email"
+- assertVisible:
+    id: "login-email"
 - inputText: "${EMAIL}"
-# r383: focus the password field through the form's OWN return-key chain
-# («التالي» → FormFieldsContext.focusNext). A direct tap on login-password
-# can silently keep focus in the email field (capture run 46589277363's
-# step-019 hierarchy: login-email held email+password, login-password
-# stayed empty, «هذا الحقل مطلوب» — and the leg's backend recorded zero
-# logins). The IME is freshly open here, inside the r372 comment's own
-# safe window for Enter.
+# r441: the login sequence re-keys to smoke-role.yaml's PROVEN chain (the
+# five-role journey passes run after run on this lane): Enter in the email
+# field fires the form's own focusNext into login-password, then the
+# sticky «دخول» is tapped WITH the IME open (R336-E: hideKeyboard + tap
+# races the IME-dismiss animation — the swallowed tap left the login
+# unsubmitted and the «حسابي» wait timed out at 45s on run 50044225268,
+# 84s total — the exact measured failure signature).
 - pressKey: Enter
 - inputText: "${PASSWORD}"
-- hideKeyboard
+- extendedWaitUntil:
+    visible: "دخول"
+    timeout: 8000
 - tapOn: "دخول"
+- tapOn:
+    text: "دخول"
+    optional: true
 # r441: the STUDENT fixture holds two memberships (the r436 multi-
 # institution seed) → the login lands on /select-institution, not the
 # role home, so the «حسابي» wait below can never pass without picking

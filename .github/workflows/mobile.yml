@@ -755,7 +755,11 @@ jobs:
             # died AFTER collection on run 50020554159, making every failed
             # leg's evidence unreachable. Sanitize the COPY (':' → '-'),
             # never the source.
-            find maestro-debug -depth -name '*:*' 2>/dev/null | while IFS= read -r p; do d="${p%/*}"; b="${p##*/}"; mv -- "$p" "$d/${b//:/-}"; done || true
+            # r441b: POSIX-safe rename — this job's steps run under /usr/bin/sh
+            # (run 50044225268: `${b//:/-}` is bash-only and died with
+            # "Bad substitution", so the colon kept riding and the artifact
+            # upload still failed). tr is POSIX everywhere.
+            find maestro-debug -depth -name '*:*' 2>/dev/null | while IFS= read -r p; do d="${p%/*}"; b="${p##*/}"; nb=$(printf '%s' "$b" | tr ':' '-'); mv -- "$p" "$d/$nb"; done || true
             grep -c . metro.log >> metro-summary.txt 2>/dev/null || echo "(metro.log empty — did the device ever request the bundle?)" > metro-summary.txt
             if [ -f fail.flag ]; then echo "::error::android-smoke-prebuilt stages failed — forensics are in the artifact"; exit 1; fi
       - name: Crash gate (logcat forensics — fails the job on signatures)
@@ -1151,7 +1155,11 @@ jobs:
             # died AFTER collection on run 50020554159, making every failed
             # leg's evidence unreachable. Sanitize the COPY (':' → '-'),
             # never the source.
-            find maestro-debug -depth -name '*:*' 2>/dev/null | while IFS= read -r p; do d="${p%/*}"; b="${p##*/}"; mv -- "$p" "$d/${b//:/-}"; done || true
+            # r441b: POSIX-safe rename — this job's steps run under /usr/bin/sh
+            # (run 50044225268: `${b//:/-}` is bash-only and died with
+            # "Bad substitution", so the colon kept riding and the artifact
+            # upload still failed). tr is POSIX everywhere.
+            find maestro-debug -depth -name '*:*' 2>/dev/null | while IFS= read -r p; do d="${p%/*}"; b="${p##*/}"; nb=$(printf '%s' "$b" | tr ':' '-'); mv -- "$p" "$d/$nb"; done || true
             if [ -f fail.flag ]; then echo "::error::android-smoke stages failed — forensics are in the artifact"; exit 1; fi
       - name: Crash gate (logcat forensics — fails the job on signatures)
         # Deliberately OUTSIDE the emulator-runner script so it always

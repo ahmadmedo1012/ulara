@@ -57,12 +57,25 @@ name: "r373 CI visual smoke — student: boot → login → dashboard"
     timeout: 20000
 - tapOn:
     id: "login-email"
+- assertVisible:
+    id: "login-email"
 - inputText: "${EMAIL}"
-- tapOn:
-    id: "login-password"
+# r441: the login sequence re-keys to smoke-role.yaml's PROVEN chain (the
+# five-role journey passes run after run on this lane — this flow's own
+# direct-password-tap + hideKeyboard submit PASSED run 50044225268's
+# stage [1] only by luck: the R336-E forensics show the same sequence
+# swallowing the tap when the IME races). Enter fires the form's own
+# focusNext into login-password; the sticky «دخول» is tapped WITH the
+# IME open, with the optional settled retry.
+- pressKey: Enter
 - inputText: "${PASSWORD}"
-- hideKeyboard
+- extendedWaitUntil:
+    visible: "دخول"
+    timeout: 8000
 - tapOn: "دخول"
+- tapOn:
+    text: "دخول"
+    optional: true
 # r441: the STUDENT fixture holds two memberships (ulara-demo + the
 # secondary workspace) — the login lands on /select-institution, so the
 # primary row must be picked before the dashboard assert can ever pass

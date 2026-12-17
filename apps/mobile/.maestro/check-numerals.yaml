@@ -57,12 +57,25 @@ name: "r372 — numerals: الأرقام → ١٢٣"
     timeout: 20000
 - tapOn:
     id: "login-email"
+- assertVisible:
+    id: "login-email"
 - inputText: "${EMAIL}"
-- tapOn:
-    id: "login-password"
+# r441: the login sequence re-keys to smoke-role.yaml's PROVEN chain (the
+# five-role journey passes run after run on this lane): Enter in the email
+# field fires the form's own focusNext into login-password, then the
+# sticky «دخول» is tapped WITH the IME open (R336-E: hideKeyboard + tap
+# races the IME-dismiss animation — the swallowed tap leaves the login
+# unsubmitted). The old direct-password-tap + hideKeyboard sequence was
+# the pre-r405 pattern.
+- pressKey: Enter
 - inputText: "${PASSWORD}"
-- hideKeyboard
+- extendedWaitUntil:
+    visible: "دخول"
+    timeout: 8000
 - tapOn: "دخول"
+- tapOn:
+    text: "دخول"
+    optional: true
 # r441: the STUDENT fixture holds two memberships (the r436 multi-
 # institution seed) → the login lands on /select-institution, not the
 # role home, so the «حسابي» wait below can never pass without picking
