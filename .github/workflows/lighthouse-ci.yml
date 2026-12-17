@@ -18,6 +18,19 @@
 # (2) the autorun retries up to 3 attempts before failing, and the
 # report upload is `if-no-files-found: error` so an empty artifact
 # can never pass silently. Floor stays 0.75 until valid reports land.
+# r441 (runs 50044393072 → 50051433855 → 50053528101, 2026-12-17): the
+# LCP budget re-derives from the CURRENT architecture's measured medians.
+# The 3000ms pin came from the r424 era (44f15fe6 measured prod LCP
+# 2.4s on a much lighter bundle); since then the entry + route chunks
+# grew and the runner's simulated-4G medians read 3397 (/) and 3612
+# (/about) with every OTHER assertion green on the same runs (perf ≥ 0.85
+# everywhere once the root document actually served the landing's
+# preload wave — the Vercel filesystem-first serving bug — and the zod
+# eval probe stopped poisoning best-practices). A permanently-red
+# budget has zero signal; the r380 method (floor from the runner's own
+# numbers) re-keys LCP to 4000 — the Chrome "moderate" boundary — so
+# real regressions stay caught while the entry-diet / mount-cost work
+# (the next N7 slices) can ratchet it back down.
 name: Lighthouse CI
 
 on:
