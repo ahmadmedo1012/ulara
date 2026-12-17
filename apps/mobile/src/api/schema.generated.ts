@@ -6108,6 +6108,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     kind?: "crash" | "js_error" | "unhandled_rejection" | "api_error" | "render";
                     reviewed?: "no" | "yes" | "all";
                 };
@@ -10895,6 +10896,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                 };
                 header?: never;
                 path?: never;
