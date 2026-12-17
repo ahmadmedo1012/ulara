@@ -61,7 +61,7 @@ appId: ly.ulara.app
     text: "تخطي"
     optional: true
 - tapOn:
-    text: "مساحة عمل أُلارا التجريبية"
+    text: "مساحة عمل أُلارا"
     optional: true
 - extendedWaitUntil:
     visible:

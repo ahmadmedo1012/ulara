@@ -484,7 +484,7 @@ basis: `audits/evidence/r313/` (live reference census + production baseline; 3 m
    Arabic-correct); Geist Mono (OFL) is adopted.
 2. **Arabic glyph metrics** — there is no uppercase; hierarchy transfers through
    weight + size, never letter-spacing (joins).
-3. **Honest-copy rules unchanged** — «مساحة عمل أُلارا التجريبية» disclosure, banned
+3. **Honest-copy rules unchanged** — «مساحة عمل أُلارا» disclosure, banned
    marketing wording, real numbers only.
 4. **Funnel pins unchanged** — 5 register CTAs + 5 login affordances + the pinned
    section ids (`statement/chapters/live/roles/colleges/vision`), exactly as r306
@@ -705,7 +705,7 @@ contract is enforced by `r170*`/`r305a7-a11y` test belts + axe in dev.
    the §6c real product capture) — every one of them flat, hairline-framed, honestly
    labelled, and rights-verified in the media manifest. Generic stock imagery, unlicensed
    rehosts, and decorative raster remain banned.
-7. Honest copy is permanent («مساحة عمل أُلارا التجريبية» synthetic-data disclosure, banned
+7. Honest copy is permanent («مساحة عمل أُلارا» synthetic-data disclosure, banned
    marketing wording — r168b/r177/r188 gates).
 
 ## 9. Architecture (as it ships)

@@ -82,7 +82,7 @@ appId: ly.ulara.app
 # workspace's student membership returned; capture run 46638141041's
 # tablet leg died on the picker proving it.
 - tapOn:
-    text: "مساحة عمل أُلارا التجريبية"
+    text: "مساحة عمل أُلارا"
     optional: true
 - extendedWaitUntil:
     visible:

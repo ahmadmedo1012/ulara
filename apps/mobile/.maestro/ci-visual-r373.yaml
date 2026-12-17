@@ -32,6 +32,14 @@ name: "r373 CI visual smoke — student: boot → login → dashboard"
 - inputText: "${PASSWORD}"
 - hideKeyboard
 - tapOn: "دخول"
+# r441: the STUDENT fixture holds two memberships (ulara-demo + the
+# secondary workspace) — the login lands on /select-institution, so the
+# primary row must be picked before the dashboard assert can ever pass
+# (the same miss red this flow's five-role sibling since r436's tenant
+# rename). Optional: single-membership accounts never see the screen.
+- tapOn:
+    text: "مساحة عمل أُلارا"
+    optional: true
 # the fresh-boot IME bounce (r372 item 08): a second launch re-forges the
 # task — the persisted session hydrates onto the role home.
 - launchApp:

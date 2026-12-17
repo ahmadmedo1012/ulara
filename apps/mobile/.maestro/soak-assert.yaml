@@ -38,7 +38,7 @@ appId: ly.ulara.app
     text: "إلغاء عن مشكلة"
     optional: true
 - tapOn:
-    text: "مساحة عمل أُلارا التجريبية"
+    text: "مساحة عمل أُلارا"
     optional: true
 # THE contract: still authenticated, still on the student dashboard.
 - extendedWaitUntil:

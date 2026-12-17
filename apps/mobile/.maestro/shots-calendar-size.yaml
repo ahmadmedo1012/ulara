@@ -37,11 +37,11 @@ appId: ly.ulara.app
     commands:
       - scrollUntilVisible:
           element:
-            text: "مساحة عمل أُلارا التجريبية"
+            text: "مساحة عمل أُلارا"
           direction: DOWN
           timeout: 15000
       - tapOn:
-          text: "مساحة عمل أُلارا التجريبية"
+          text: "مساحة عمل أُلارا"
 - extendedWaitUntil:
     visible:
       text: "الرئيسية"

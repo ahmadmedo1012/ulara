@@ -190,8 +190,13 @@ appId: ly.ulara.app
 #       secondary workspace), so the login does NOT auto-select and the
 #       boot rule routes to /select-institution. Pick the primary
 #       workspace; optional: single-membership roles never see it.
+#       r441: the row's text re-keyed to the r436 tenant rename — the
+#       seeded name is «مساحة عمل أُلارا» (Ulara Workspace, seed.ts) and
+#       this selector kept the pre-rename «…التجريبية» suffix, so the
+#       optional tap no-opped and every STUDENT leg since r436 died on
+#       the selection screen (Mobile runs b0dec31e…0412d6d1 forensics).
 - tapOn:
-    text: "مساحة عمل أُلارا التجريبية"   # app/select-institution.tsx — the primary row
+    text: "مساحة عمل أُلارا"   # app/select-institution.tsx — the primary row
     optional: true
 
 # 3 ── the role's dashboard landed (always-rendered heading per role:

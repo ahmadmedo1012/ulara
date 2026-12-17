@@ -20,7 +20,7 @@ is the English mirror for international readers and tooling.
 institution exists — the platform is multi-institution: every
 institution that joins builds its own faculties and courses from its own
 data, and the demo data currently shown belongs to the labeled neutral
-demo workspace («مساحة عمل أُلارا التجريبية») — clearly-marked synthetic
+demo workspace («مساحة عمل أُلارا») — clearly-marked synthetic
 data modeling no university.
 
 ## What it is

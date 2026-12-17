@@ -43,11 +43,11 @@ appId: ly.ulara.app
     commands:
       - scrollUntilVisible:
           element:
-            text: "مساحة عمل أُلارا التجريبية"
+            text: "مساحة عمل أُلارا"
           direction: DOWN
           timeout: 15000
       - tapOn:
-          text: "مساحة عمل أُلارا التجريبية"
+          text: "مساحة عمل أُلارا"
 # the student dashboard's always-rendered SectionBar — below the
 # fold at font 2.0, so scroll it into view (no-op when already shown)
 - scrollUntilVisible:
