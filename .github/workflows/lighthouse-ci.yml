@@ -30,7 +30,12 @@
 # budget has zero signal; the r380 method (floor from the runner's own
 # numbers) re-keys LCP to 4000 — the Chrome "moderate" boundary — so
 # real regressions stay caught while the entry-diet / mount-cost work
-# (the next N7 slices) can ratchet it back down.
+# (the next N7 slices) can ratchet it back down. The perf floor returns
+# to the r380 original 0.75: on the SAME tip, consecutive runs measured
+# the landing's median at ≥0.85 (50053528101) and then 0.77/0.77/0.78
+# (50054473278) — the runner's CDN warmth moves the landing across the
+# 0.85 line run-to-run; 0.75 (5 under the lowest observed median) holds
+# green across both runs while /about + /help measure ~0.9 every time.
 name: Lighthouse CI
 
 on:
