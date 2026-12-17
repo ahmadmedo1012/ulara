@@ -3,6 +3,7 @@
     "collect": {
       "url": [
         "https://ulara.vercel.app/",
+        "https://ulara.vercel.app/login",
         "https://ulara.vercel.app/about",
         "https://ulara.vercel.app/help"
       ],
