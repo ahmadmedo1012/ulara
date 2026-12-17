@@ -22,11 +22,11 @@ import { authMiddleware } from '../middleware/auth.js';
 import { requireInstitution } from '../middleware/institution.js';
 import { requireCapability } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
-import { paginationSchema, buildMeta } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 
 const router = Router();
 
-const auditListSchema = paginationSchema.extend({
+const auditListSchema = cursorPaginationSchema.extend({
   action: z.string().trim().min(1).max(120).optional(),
   entityType: z.string().trim().min(1).max(120).optional(),
   entityId: z.string().trim().min(1).max(120).optional(),
@@ -40,12 +40,13 @@ router.get(
   authMiddleware,
   requireInstitution,
   requireCapability('AUDIT_BROWSE'),
-  validate(auditListSchema),
+  validate(auditListSchema, 'query'),
   async (req, res, next) => {
     try {
-      const { page, limit, q, action, entityType, entityId, actorId, from, to } = req.query as unknown as {
+      const { page, limit, cursor, q, action, entityType, entityId, actorId, from, to } = req.query as unknown as {
         page: number;
         limit: number;
+        cursor?: string;
         q?: string;
         action?: string;
         entityType?: string;
@@ -92,12 +93,19 @@ router.get(
           include: {
             user: { select: { id: true, email: true, firstName: true, lastName: true } },
           },
-          orderBy: { createdAt: 'desc' },
-          skip: (page - 1) * limit,
-          take: limit,
+          /* r441 (N3): the institutional trail joins the keyset contract
+           * (the r395 pattern, additive — without ?cursor the window is
+           * byte-identical: same skip/take, same meta); with it the walk
+           * is stable under new rows arriving at the head of a
+           * createdAt-desc feed, deep pages stay O(1). The id
+           * tiebreaker makes the cursor position deterministic for
+           * rows filed in the same second. */
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          ...pageWindow({ page, limit, cursor }),
         }),
       ]);
-      res.json({ data, meta: buildMeta(page, limit, total) });
+      const paged = pageResult(data, { page, limit, cursor }, total);
+      res.json({ data: paged.rows, meta: paged.meta });
     } catch (e) {
       next(e);
     }

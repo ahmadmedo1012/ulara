@@ -13893,16 +13893,23 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    page?: number;
+                    limit?: number;
+                    q?: string;
+                    cursor?: string;
+                    action?: string;
+                    entityType?: string;
+                    entityId?: string;
+                    actorId?: string;
+                    from?: unknown;
+                    to?: unknown;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["r352AuditauditListSchema"];
-                };
-            };
+            requestBody?: never;
             responses: {
                 /** @description Success envelope `{ data }` */
                 200: {
@@ -30163,19 +30170,6 @@ export interface components {
         r352AppointmentsappointmentEndSchema: {
             endDate: unknown;
             notes?: string;
-        };
-        r352AuditauditListSchema: {
-            /** @default 1 */
-            page: number;
-            /** @default 20 */
-            limit: number;
-            q?: string;
-            action?: string;
-            entityType?: string;
-            entityId?: string;
-            actorId?: string;
-            from?: unknown;
-            to?: unknown;
         };
         r352OrgUnitsorgUnitCreateSchema: {
             nameAr: string;
