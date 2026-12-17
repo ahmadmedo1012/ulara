@@ -12,9 +12,11 @@
 
 /* ROOT RE-ANCHOR — the WORLD CONTRACT's rem ladder assumes the standard
    16px root; the app's fluid rem root (0.5787vw desktop) belongs to the
-   in-app surfaces. Scoped by :has() to the pages that mount the w2
-   world root, so app pages keep their own ladder untouched. */
-html:has(.w2-root) { font-size: 16px; }
+   in-app surfaces. Scoped by the explicit .w2-world class that
+   WorldLanding toggles on <html> (r440: not :has(), which made every
+   Lenis class flip on <html> re-evaluate the whole document's style),
+   so app pages keep their own ladder untouched. */
+html.w2-world { font-size: 16px; }
 
 /* r420 A7 (lazy-chunk audit) — the w2 alias rung at :root. The
    tactile controls below (.w2-btn--primary and kin) are GLOBAL
@@ -1299,4 +1301,28 @@ html:has(.w2-root) { font-size: 16px; }
 @media (max-width: 560px) {
   .w2-hero-actions { flex-direction: column; }
   .w2-hero-actions .w2-btn { inline-size: 100%; }
+}
+
+/* ── r440 · phone text floor (≤767px) ────────────────────────────────
+   The home page's mini demo screens and story labels carried 11–12.5px
+   text at phone widths (r440 audit: 64 nodes at 390px). Every text seat
+   on the landing now stays at or above the 13px caption floor
+   (--fs-xs). Scoped to the landing world root so app surfaces keep
+   their own ladder; desktop sizes are untouched. ──────────────────── */
+@media (max-width: 767px) {
+  .w2-root .r4-path-flag,
+  .w2-root .r5-demo-flag,
+  .w2-root .r5-demo-lects li em,
+  .w2-root .r5-demo-row span,
+  .w2-root .r5-demo-nums span,
+  .w2-root .w2-story-clutter-cap,
+  .w2-root .w2-story-mess,
+  .w2-root .w2-story-doc,
+  .w2-root .w2-story-after,
+  .w2-root .w2-story-flag,
+  .w2-root .w2-skin-min,
+  .w2-root .w2-skin-chip,
+  .w2-root .w2-skin-bar span {
+    font-size: 13px;
+  }
 }

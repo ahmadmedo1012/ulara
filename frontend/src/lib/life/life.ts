@@ -69,6 +69,55 @@ export function staggerIn(items: Element[], spring: SpringName = 'gentle'): Prom
   );
 }
 
+/* ── r440 · one shared scroll-sweep clock for every revealOnce group ──
+   Each armed group used to attach its OWN document scroll listener that
+   scheduled its own rAF sweep; the landing mounts ~9 groups, so a single
+   wheel pass produced 810 rAF registrations + 9× getBoundingClientRect
+   sweeps per frame (the measured #1 consumer of rAF callbacks in the
+   landing scroll under 4× CPU throttle). The groups now share ONE
+   listener and ONE rAF; the sweep batches every rect read across groups
+   before any `see()` callback writes to the DOM. Per-group semantics are
+   identical: a group reveals any pending element whose top has passed
+   the viewport's top edge. */
+type RevealSweep = { pending: Set<Element>; see: (els: Element[]) => void };
+const revealSweeps = new Set<RevealSweep>();
+let revealSweepRaf = 0;
+let revealSweepListening = false;
+const runRevealSweeps = () => {
+  revealSweepRaf = 0;
+  const passes: [RevealSweep, Element[]][] = [];
+  for (const g of Array.from(revealSweeps)) {
+    if (!g.pending.size) continue;
+    const passed: Element[] = [];
+    for (const t of g.pending) {
+      if (t.getBoundingClientRect().top <= 0) passed.push(t);
+    }
+    if (passed.length) passes.push([g, passed]);
+  }
+  for (const [g, passed] of passes) g.see(passed);
+};
+const scheduleRevealSweep = () => {
+  if (!revealSweepRaf) revealSweepRaf = requestAnimationFrame(runRevealSweeps);
+};
+const watchRevealSweep = (g: RevealSweep) => {
+  revealSweeps.add(g);
+  if (!revealSweepListening) {
+    document.addEventListener('scroll', scheduleRevealSweep, { passive: true, capture: true });
+    revealSweepListening = true;
+  }
+};
+const unwatchRevealSweep = (g: RevealSweep) => {
+  revealSweeps.delete(g);
+  if (!revealSweeps.size && revealSweepListening) {
+    document.removeEventListener('scroll', scheduleRevealSweep, { capture: true });
+    revealSweepListening = false;
+    if (revealSweepRaf) {
+      cancelAnimationFrame(revealSweepRaf);
+      revealSweepRaf = 0;
+    }
+  }
+};
+
 /**
  * Reveal once when an element enters the viewport. Never waits for scrolling to stop, never hides an
  * element again after it was seen. Elements already in view on load reveal immediately.
@@ -134,27 +183,15 @@ export function revealOnce(
      The sweep rides scroll (rAF-throttled) and reveals any armed group
      the viewport has passed over — its top rides above the viewport's
      top edge. Seen means seen, from either direction; never re-hidden. */
-  let raf = 0;
-  const sweep = () => {
-    raf = 0;
-    const passed: Element[] = [];
-    pending.forEach((t) => {
-      if (t.getBoundingClientRect().top <= 0) passed.push(t);
-    });
-    if (passed.length) see(passed);
-  };
-  const onScroll = () => {
-    if (!raf) raf = requestAnimationFrame(sweep);
-  };
   /* The authenticated shell scrolls INSIDE .content (overflow-y: auto),
-     not the window — and scroll events don't bubble. A capture-phase
-     document listener receives every scroll in the tree (window scrolls
-     included), so the sweep rides both scroll origins. */
-  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+     not the window — and scroll events don't bubble. The shared capture-
+     phase document listener receives every scroll in the tree (window
+     scrolls included), so the sweep rides both scroll origins. */
+  const sweep: RevealSweep = { pending, see };
+  watchRevealSweep(sweep);
   return () => {
     io.disconnect();
-    document.removeEventListener('scroll', onScroll, { capture: true });
-    if (raf) cancelAnimationFrame(raf);
+    unwatchRevealSweep(sweep);
     for (const timer of timers.values()) clearTimeout(timer);
     timers.clear();
   };
@@ -171,16 +208,25 @@ export function countTo(
     el.textContent = format(to);
     return () => undefined;
   }
-  let raf = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const t0 = performance.now();
-  const tick = (now: number) => {
-    const p = Math.min(1, (now - t0) / duration);
+  /* r440 — the counter is a 20 fps timer, not a per-frame rAF loop:
+     its text write is a layout mutation (~340 text reflows per wheel
+     pass on the landing under 4× CPU throttle), and 8 live counters
+     meant 8 rAF callbacks per frame. 20 fps is visually indistinguishable
+     for a ticking number and the final tick always lands on the exact
+     value. */
+  const step = () => {
+    timer = undefined;
+    const p = Math.min(1, (performance.now() - t0) / duration);
     const e = 1 - Math.pow(1 - p, 4);
     el.textContent = format(from + (to - from) * e);
-    if (p < 1) raf = requestAnimationFrame(tick);
+    if (p < 1) timer = setTimeout(step, 50);
   };
-  raf = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(raf);
+  timer = setTimeout(step, 0);
+  return () => {
+    if (timer !== undefined) clearTimeout(timer);
+  };
 }
 
 /**

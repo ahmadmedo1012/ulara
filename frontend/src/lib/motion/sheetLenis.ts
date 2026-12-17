@@ -286,6 +286,15 @@ export function initGuestLenis(): boolean {
    * (its scroll-kick listeners fire under Lenis's own scroll events) —
    * no second engine, no sync seam. */
   lenis = new Lenis({ ...DS_LENIS_PARAMS });
+  /* r440 — Lenis's class churn on <html> (lenis / lenis-scrolling /
+     lenis-smooth) has NO CSS consumer in this app (the engine contract
+     rides the data-lenis-on attribute below), yet every class flip
+     invalidated <html> against the global html:has(...) rules and
+     re-evaluated the document's style (measured under 4× CPU throttle:
+     ~290 style-invalidation events and ~630ms UpdateLayoutTree in one
+     wheel pass). Keep the scroll state on the instance; do not mutate
+     <html> classes while scrolling. */
+  (lenis as unknown as { updateClassName: () => void }).updateClassName = () => {};
   document.documentElement.setAttribute('data-lenis-on', '');
   /* R328 (H7) — the e2e/screenshot introspection seam: a read-only
    * handle so probes can seat the scroll EXACTLY (lenis.scrollTo

@@ -251,6 +251,7 @@ async function checkPins(page, selectors) {
           selector: sel,
           position,
           stickTop,
+          docHeight: document.documentElement.scrollHeight,
           samples: 0,
           stuckSamples: 0,
           scan: [],

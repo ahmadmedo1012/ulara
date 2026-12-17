@@ -13,7 +13,7 @@
  * Reveals are transform/opacity, IntersectionObserver-driven, never
  * scroll-stop-gated. A sticky mobile CTA respects safe areas.
  */
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../lib/routes';
 import '../../../styles/landing.css';
@@ -39,6 +39,17 @@ const WorldPublicFooter = lazy(() => import('./WorldPublicFooter'));
 
 export default function WorldLanding() {
   const rootRef = useRef<HTMLDivElement>(null);
+
+  /* r440 — the root re-anchor rides an explicit <html> class instead of
+     `html:has(.w2-root)`: Lenis toggles classes on <html> every scroll
+     start/stop, and a :has() rule on <html> re-evaluated the whole
+     document's style on each flip (measured: 307 invalidation events
+     during one wheel pass under 4× CPU throttle). */
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    html.classList.add('w2-world');
+    return () => html.classList.remove('w2-world');
+  }, []);
 
   /* the reveal engine — scoped to this page's root */
   useEffect(() => initWorldReveal(rootRef.current), []);

@@ -1,5 +1,5 @@
 /* r410: the experience spreads mount OUTSIDE the 16px worlds — the
-   .exp-root has no re-anchor (unlike html:has(.w2-root), world.css:17),
+   .exp-root has no re-anchor (unlike html.w2-world, world.css:17),
    so every rem-bound clamp below rode the app's fluid root and the
    spread micro-type read 4–7px on phones («مطبوعة» = 5.5px @390 /
    3.9px @280 — far under the 13px Arabic floor). The same 16px

@@ -270,25 +270,53 @@ export default function Journey() {
       return undefined;
     }
     let raf = 0;
+    /* r440: the track's document band + height are cached and re-measured
+       on resize / content-height change — the per-frame scroll calc reads
+       only window.scrollY. Calling getBoundingClientRect() once per scroll
+       frame forced a layout read every frame (measured: the top native
+       cost of the landing scroll under 4× CPU throttle). */
+    const geom = { top: 0, height: 0, vh: window.innerHeight || 1 };
+    const measure = () => {
+      const r = track.getBoundingClientRect();
+      geom.top = r.top + window.scrollY;
+      geom.height = r.height;
+      geom.vh = window.innerHeight || 1;
+    };
+    /* the scroll position is cached in the scroll event, not read in rAF:
+       the first window.scrollY read after Lenis's programmatic scrollTo was
+       the hot line of the scroll frame (measured by position ticks, r440) */
+    let lastY = window.scrollY;
     const calc = () => {
       raf = 0;
-      const r = track.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const travel = r.height - vh;
-      const p = travel > 60 ? Math.max(0, Math.min(1, -r.top / travel)) : 1;
+      const vh = geom.vh || 1;
+      const travel = geom.height - vh;
+      const p = travel > 60 ? Math.max(0, Math.min(1, -(geom.top - lastY) / travel)) : 1;
       stage.style.setProperty('--p', p.toFixed(3));
       /* r405: the skin EXISTS (visibility, not just opacity) from the
          first sixth of the scrub — a ghost-faint text layer at rest is
          a contrast lie, and the straightened notes carry the mid-scrub */
-      stage.dataset.p = p > 0.15 ? 'live' : 'rest';
+      const mode = p > 0.15 ? 'live' : 'rest';
+      if (stage.dataset.p !== mode) stage.dataset.p = mode;
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
-    window.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
+    const onScroll = () => { lastY = window.scrollY; on(); };
+    const onResize = () => { measure(); lastY = window.scrollY; on(); };
+    measure();
     calc();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    window.addEventListener('load', onResize);
+    let ro: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined' && document.body) {
+      ro = new ResizeObserver(onResize);
+      ro.observe(document.body);
+    }
+    document.fonts?.ready.then(onResize).catch(() => {});
     return () => {
-      window.removeEventListener('scroll', on);
-      window.removeEventListener('resize', on);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('load', onResize);
+      ro?.disconnect();
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
