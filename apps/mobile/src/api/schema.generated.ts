@@ -22555,6 +22555,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     action?: string;
                     entityType?: string;
                     entityId?: string;

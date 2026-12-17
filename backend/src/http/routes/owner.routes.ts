@@ -6,7 +6,7 @@ import { env } from '../../env.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../validate.js';
-import { paginationSchema, buildMeta } from '../../lib/pagination.js';
+import { paginationSchema, buildMeta, cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import { getStorageReachability, type StorageReachability } from '../../lib/storage.js';
 import { resolveProvisionInstitution } from '../../lib/governance.js';
@@ -177,10 +177,29 @@ router.get(
 // The OWNER cross-tenant trail. r359 A4 adds the same composable filter
 // set the institutional browse carries (action/entityType/entityId/
 // actorId/from/to/q) — pagination convention unchanged.
+/*
+ * r441 (N3): the audit trail joins the keyset contract (the r395
+ * pattern, additive — feedback/me/catalog/courses/client-errors already
+ * ride it): without `?cursor=` the window is byte-identical (same
+ * skip/take, same meta); with it, the walk is stable under NEW rows
+ * arriving at the head of a createdAt-desc feed — an offset window
+ * would skip/dup rows between pages exactly then. The id tiebreaker in
+ * the orderBy makes the cursor position deterministic for rows filed
+ * in the same second.
+ *
+ * r441 (N5) — the filter seats repaired: the A4 grammar documents
+ * entityType/entityId, and the institutional twin (/institutional/
+ * audit-logs) maps them onto the model's resourceType/resourceId — this
+ * route passed the two keys STRAIGHT to prisma (unknown field → 500 on
+ * ANY use of the documented filters), and `q` searched `entityType`
+ * likewise. They now map onto resourceType/resourceId (and q searches
+ * action+resourceType) — the documented contract works for the first
+ * time.
+ */
 router.get(
   '/activity',
   validate(
-    paginationSchema.extend({
+    cursorPaginationSchema.extend({
       action: z.string().trim().min(1).max(120).optional(),
       entityType: z.string().trim().min(1).max(120).optional(),
       entityId: z.string().trim().min(1).max(120).optional(),
@@ -192,10 +211,11 @@ router.get(
   ),
   async (req, res, next) => {
     try {
-      const { page, limit, q, action, entityType, entityId, actorId, from, to } = req
+      const { page, limit, cursor, q, action, entityType, entityId, actorId, from, to } = req
         .query as unknown as {
         page: number;
         limit: number;
+        cursor?: string;
         q?: string;
         action?: string;
         entityType?: string;
@@ -206,8 +226,8 @@ router.get(
       };
       const where = {
         ...(action ? { action } : {}),
-        ...(entityType ? { entityType } : {}),
-        ...(entityId ? { entityId } : {}),
+        ...(entityType ? { resourceType: entityType } : {}),
+        ...(entityId ? { resourceId: entityId } : {}),
         ...(actorId ? { userId: actorId } : {}),
         ...(from || to
           ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } }
@@ -216,7 +236,7 @@ router.get(
           ? {
               OR: [
                 { action: { contains: q, mode: 'insensitive' as const } },
-                { entityType: { contains: q, mode: 'insensitive' as const } },
+                { resourceType: { contains: q, mode: 'insensitive' as const } },
               ],
             }
           : {}),
@@ -224,16 +244,16 @@ router.get(
       const [data, total] = await Promise.all([
         prisma.auditLog.findMany({
           where,
-          skip: (page - 1) * limit,
-          take: limit,
-          orderBy: { createdAt: 'desc' },
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          ...pageWindow({ page, limit, cursor }),
           include: {
             user: { select: { firstName: true, lastName: true, email: true } },
           },
         }),
         prisma.auditLog.count({ where }),
       ]);
-      res.json({ data, meta: buildMeta(page, limit, total) });
+      const paged = pageResult(data, { page, limit, cursor }, total);
+      res.json({ data: paged.rows, meta: paged.meta });
     } catch (e) {
       next(e);
     }
