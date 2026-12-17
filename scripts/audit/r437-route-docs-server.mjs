@@ -23,7 +23,13 @@ const DIST = process.argv[3] ?? new URL('../../frontend/dist', `file://${process
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 
 /* vercel.json rewrites (exact, ahead of the catch-all) */
-const DOCS = { '/': 'landing.html', '/help': 'help.html', '/about': 'about.html', '/login': 'login.html', '/register': 'register.html', '/forgot-password': 'forgot-password.html', '/colleges': 'colleges.html', '/colleges/leaderboard': 'colleges-leaderboard.html', '/campus': 'campus.html', '/capabilities': 'capabilities.html', '/contact': 'contact.html', '/legal/privacy': 'legal-privacy.html', '/legal/terms': 'legal-terms.html', '/legal/cookies': 'legal-cookies.html', '/legal/accessibility': 'legal-accessibility.html', '/legal/security': 'legal-security.html', '/legal/data': 'legal-data.html', '/student/courses': 'student-courses.html', '/student/dashboard': 'student-dashboard.html' };
+/* r441 — `/` maps to index.html because Vercel serves the filesystem
+ * default document for `/` BEFORE consulting rewrites (measured on the
+ * 0412d6d1/97d896f7 deploy URLs: the old `/` → landing.html rewrite
+ * never fired; the plain index.html served). The root route doc patches
+ * index.html in place; spa.html (the pristine document) is the catch-all
+ * destination — mirroring vercel.json's actual routing. */
+const DOCS = { '/': 'index.html', '/help': 'help.html', '/about': 'about.html', '/login': 'login.html', '/register': 'register.html', '/forgot-password': 'forgot-password.html', '/colleges': 'colleges.html', '/colleges/leaderboard': 'colleges-leaderboard.html', '/campus': 'campus.html', '/capabilities': 'capabilities.html', '/contact': 'contact.html', '/legal/privacy': 'legal-privacy.html', '/legal/terms': 'legal-terms.html', '/legal/cookies': 'legal-cookies.html', '/legal/accessibility': 'legal-accessibility.html', '/legal/security': 'legal-security.html', '/legal/data': 'legal-data.html', '/student/courses': 'student-courses.html', '/student/dashboard': 'student-dashboard.html' };
 
 async function serve(pathname) {
   /* /api mirrors Vercel's function contract: JSON error, never HTML */
@@ -38,7 +44,7 @@ async function serve(pathname) {
       if (s.isFile()) file = candidate;
       else if (s.isDirectory()) file = join(candidate, 'index.html');
     } catch { /* fall through */ }
-    if (!file && !extname(pathname)) file = join(DIST, 'index.html'); // SPA catch-all
+    if (!file && !extname(pathname)) file = join(DIST, 'spa.html'); // SPA catch-all (r441: the pristine doc — vercel.json's destination)
   }
   if (!file) return { code: 404, type: 'text/plain', body: Buffer.from('not found') };
   let body = await readFile(file);

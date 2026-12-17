@@ -18,10 +18,6 @@
       "destination": "/api"
     },
     {
-      "source": "/",
-      "destination": "/landing.html"
-    },
-    {
       "source": "/help",
       "destination": "/help.html"
     },
@@ -95,7 +91,7 @@
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/spa.html"
     }
   ],
   "headers": [
@@ -120,7 +116,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=(), clipboard-write=(self), fullscreen=(self), picture-in-picture=(self)"
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=(), clipboard-write=(self), fullscreen=(self), picture-in-picture=(self)"
         },
         {
           "key": "Referrer-Policy",

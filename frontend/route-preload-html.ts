@@ -74,7 +74,18 @@ const ROUTES: Array<{
    *  closures in the entry wave collapses the discovery hops. */
   shellPrefix?: string;
 }> = [
-  { route: '/', file: 'landing.html', chunkPrefix: 'LandingPage', keepJomhuria: true },
+  /* r441 — the root document's serving TRUTH: Vercel serves the
+   * filesystem default document (index.html) for `/` BEFORE consulting
+   * rewrites — the `/` → /landing.html rewrite NEVER fired on any
+   * deployment (measured on the 0412d6d1 and 97d896f7 deploy URLs: `/`
+   * served the plain index.html while /landing.html sat un-served at
+   * 200 + wave; the LCP red it caused is the r441 N7 slice). The root
+   * spec therefore patches index.html IN PLACE — the document that
+   * actually serves — and the pristine SPA document moves to spa.html
+   * as the catch-all destination so deep links keep the plain doc. The
+   * never-served landing.html retires; the dead `/` rewrite goes from
+   * vercel.json in the same change. */
+  { route: '/', file: 'index.html', chunkPrefix: 'LandingPage', keepJomhuria: true },
   /* /about and /help share the PublicPages chunk (App.tsx lazy-imports
      both doors from ./pages/PublicPages) — one document per route, the
      same chunk preloaded in each. */
@@ -145,6 +156,16 @@ export function routePreloadHtml(): Plugin {
     closeBundle() {
       const dist = resolve(here, 'dist');
       const indexHtml = readFileSync(join(dist, 'index.html'), 'utf8');
+      /* r441 — the SPA fallback document: the catch-all rewrite's
+       * destination moves from /index.html to /spa.html (vercel.json,
+       * same change) because the ROOT spec now patches index.html in
+       * place — the document Vercel actually serves for `/`. Snapshot
+       * the pristine document BEFORE the loop so deep links (and every
+       * route without its own doc) keep exactly today's plain SPA
+       * document: no wave, no double-fetch, byte-identical behaviour.
+       * The write precedes the loop so it always captures the pristine
+       * bytes even if a future spec were to target index.html again. */
+      writeFileSync(join(dist, 'spa.html'), indexHtml);
       for (const spec of ROUTES) {
         // the route chunk: the lazy module's chunk (name == the module's
         // declared name, e.g. LandingPage). Its deps ride the entry graph.
