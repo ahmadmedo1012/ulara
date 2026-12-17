@@ -43,7 +43,7 @@
  * Deterministic for a given build: the emitted bytes depend only on
  * the bundle's hashed names.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin, RenderedChunk } from 'vite';
@@ -179,9 +179,19 @@ export function routePreloadHtml(): Plugin {
         const css = [
           ...new Set(files.flatMap((f) => [...(chunkByFile.get(f)?.viteMetadata?.importedCss ?? [])])),
         ].filter((f) => !seated.has(f));
+        /* r441 — phantom-facade guard: rolldown keeps CSS-wrapper facade
+           chunks (public-sheets-r424.js & co) in the generateBundle map
+           while emitting only their .css sidecar to disk — a modulepreload
+           link to such a name is a guaranteed 404 (measured: exactly one
+           console error per cell on /capabilities, /colleges, /campus in
+           the p4 sweep, P1 ×42). The closure walk still traverses them
+           (their viteMetadata.importedCss is how the route's sheets are
+           collected) — only the emitted links are guarded by disk
+           existence, so a link can never name a file the build dropped. */
+        const emitted = (f: string) => existsSync(join(dist, f));
         const preloads = [
-          ...files.map((f) => `<link rel="modulepreload" href="/${f}" fetchpriority="low" />`),
-          ...css.map((f) => `<link rel="preload" href="/${f}" as="style" fetchpriority="low" />`),
+          ...files.filter(emitted).map((f) => `<link rel="modulepreload" href="/${f}" fetchpriority="low" />`),
+          ...css.filter(emitted).map((f) => `<link rel="preload" href="/${f}" as="style" fetchpriority="low" />`),
           ...(spec.preloadFonts ?? [])
             .filter((f) => !seated.has(f.replace(/^\//, '')))
             .map((f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin />`),

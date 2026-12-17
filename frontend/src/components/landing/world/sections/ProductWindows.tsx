@@ -276,7 +276,11 @@ export default function ProductWindows() {
             {/* r422 W1e — all five screens stay mounted: desktop shows the
                 active one (CSS), phones snap-swipe through them as panels
                 with one idea per screen. Inactive panels are aria-hidden;
-                the rail remains the keyboard/AT path. */}
+                the rail remains the keyboard/AT path. r441: hidden panels
+                are also inert — their inner .w2-scr tabIndex=0 (r442 W4,
+                scrollable-region) otherwise stays tabbable behind
+                aria-hidden (axe aria-hidden-focus ×4, both CI axe gates
+                red), and inert keeps the r439 prop-less memo intact. */}
             {TABS.map((t) => (
               <div
                 key={t.id}
@@ -284,6 +288,7 @@ export default function ProductWindows() {
                 data-on={active === t.id || undefined}
                 aria-hidden={active === t.id ? undefined : 'true'}
                 tabIndex={active === t.id ? 0 : -1}
+                {...(active === t.id ? {} : { inert: '' })}
               >
                 {t.id === 'student' && <StudentView />}
                 {t.id === 'course' && <CourseView />}
