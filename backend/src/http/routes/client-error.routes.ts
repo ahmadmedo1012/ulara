@@ -22,7 +22,7 @@ import { authMiddleware, optionalAuthMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../validate.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
-import { paginationSchema, buildMeta } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 
 const router = Router();
 
@@ -80,7 +80,7 @@ router.post(
   },
 );
 
-const listQuery = paginationSchema.extend({
+const listQuery = cursorPaginationSchema.extend({
   kind: z.enum(['crash', 'js_error', 'unhandled_rejection', 'api_error', 'render']).optional(),
   reviewed: z.enum(['no', 'yes', 'all']).default('no'),
 });
@@ -92,23 +92,34 @@ router.get(
   validate(listQuery, 'query'),
   async (req, res, next) => {
     try {
-      const { page, limit, kind, reviewed } = req.query as unknown as z.infer<typeof listQuery>;
+      const { page, limit, cursor, kind, reviewed } = req.query as unknown as {
+        page: number; limit: number; cursor?: string; kind?: 'crash' | 'js_error' | 'unhandled_rejection' | 'api_error' | 'render'; reviewed: 'no' | 'yes' | 'all';
+      };
       const where = {
         ...(kind ? { kind } : {}),
         ...(reviewed === 'no' ? { reviewedAt: null } : reviewed === 'yes' ? { NOT: { reviewedAt: null } } : {}),
       };
+      /* r441 (N3): the OWNER inbox joins the keyset contract (the r395
+       * pattern, additive — feedback/me/catalog/courses already ride it):
+       * without `?cursor=` the window is byte-identical (same skip/take,
+       * same meta); with it, the walk is stable under NEW rows arriving
+       * at the head of a createdAt-desc feed — an offset window would
+       * skip/dup rows between pages exactly then. The id tiebreaker in
+       * the orderBy makes the cursor position deterministic for rows
+       * filed in the same second. This table is the one admin log that
+       * grows monotonically with traffic — the walk keeps deep pages O(1). */
       const [data, total, unreviewed] = await Promise.all([
         prisma.clientError.findMany({
           where,
-          skip: (page - 1) * limit,
-          take: limit,
-          orderBy: { createdAt: 'desc' },
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          ...pageWindow({ page, limit, cursor }),
           include: { user: { select: { id: true, firstName: true, lastName: true, email: true } } },
         }),
         prisma.clientError.count({ where }),
         prisma.clientError.count({ where: { reviewedAt: null } }),
       ]);
-      res.json({ data, meta: { ...buildMeta(page, limit, total), unreviewed } });
+      const paged = pageResult(data, { page, limit, cursor }, total);
+      res.json({ data: paged.rows, meta: { ...paged.meta, unreviewed } });
     } catch (e) {
       next(e);
     }
