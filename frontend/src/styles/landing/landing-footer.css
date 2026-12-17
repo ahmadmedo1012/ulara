@@ -15,17 +15,9 @@
 .w2-footer.r4-footer .r4-footer-giant {
   margin-block-start: var(--w-s5);
 }
+/* r442 — the two ambient blobs were still read as flat translucent slabs
+   flanking the wordmark on the navy footer (hard clipped edges at the
+   giant's bounds). The footer closes on the mark alone. */
 .w2-footer.r4-footer .r4-footer-halo {
-  inline-size: 26%;
-  opacity: 0.07; /* r420-live: at .16/38% the halos read as solid slabs flanking the wordmark (live audit) */
-  /* blur(2px) from the base sheet leaves a hard disc edge the eye
-   * reads as a slab even at .07 (dark audit: two blue-grey balloons).
-   * A 48px feather turns the discs into glows with no boundary. */
-  filter: blur(48px);
-}
-:root[data-theme='dark'] .w2-footer.r4-footer .r4-footer-halo {
-  opacity: 0.05;
-}
-@media (max-width: 560px) {
-  .w2-footer.r4-footer .r4-footer-halo { inline-size: 58%; }
+  display: none;
 }

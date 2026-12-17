@@ -229,6 +229,14 @@
 }
 .stage-cursor[data-state='label'] .stage-cursor-label { opacity: 1; scale: 1; }
 
+/* r442 — below ~1280 the hero window sits closer to the viewport edge,
+   so the −84px overhang of the mastery card ran off-screen; tuck it in */
+@media (max-width: 1280px) {
+  .w2-hero.r4-hero.r420-hero .r4-path {
+    inset-inline-end: 0;
+  }
+}
+
 /* ── 4 · tablet/phone: same poster, stacked, chips in flow ──────── */
 @media (max-width: 980px) {
   .w2-hero.r4-hero.r420-hero .r4-path {

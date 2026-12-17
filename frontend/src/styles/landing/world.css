@@ -247,7 +247,7 @@ html:has(.w2-root) { font-size: 16px; }
     box-shadow var(--w-dur-base) var(--w-ease-out);
 }
 .w2-header[data-scrolled='true'] {
-  background: color-mix(in srgb, var(--w-paper) 92%, transparent);
+  background: color-mix(in srgb, var(--w-paper) 94%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--w-shadow-1);
@@ -257,7 +257,7 @@ html:has(.w2-root) { font-size: 16px; }
    + cream ink while a deep band (pillars stage, and in the light theme
    the ink stage and footer) sits under the bar — never a grey slab. */
 .w2-header[data-tone='dark'][data-scrolled='true'] {
-  background: color-mix(in srgb, var(--w-deep-2) 90%, transparent);
+  background: color-mix(in srgb, var(--w-deep-2) 95%, transparent);
   border-block-end-color: color-mix(in srgb, var(--w-cream) 16%, transparent);
   box-shadow: 0 10px 30px -22px color-mix(in srgb, var(--w-void) 70%, transparent);
 }
