@@ -5,7 +5,7 @@ import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireCapability } from '../middleware/requireCapability.js';
 import { validate } from '../validate.js';
-import { paginationSchema, buildMeta } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { AppError } from '../../lib/errors.js';
 import {
   assertNotLastActiveOwner,
@@ -72,7 +72,7 @@ router.get('/me/permissions', async (req, res, next) => {
  * matches that old cap so the current governance UI, which sends no
  * query params and filters client-side, keeps seeing the same window.
  */
-const adminUsersListSchema = paginationSchema.extend({
+const adminUsersListSchema = cursorPaginationSchema.extend({
   role: z.nativeEnum(Role).optional(),
   limit: z.coerce.number().int().positive().max(200).default(200),
 });
@@ -83,9 +83,10 @@ router.get(
   validate(adminUsersListSchema, 'query'),
   async (req, res, next) => {
     try {
-      const { page, limit, q, role } = req.query as unknown as {
+      const { page, limit, cursor, q, role } = req.query as unknown as {
         page: number;
         limit: number;
+        cursor?: string;
         q?: string;
         role?: Role;
       };
@@ -118,9 +119,14 @@ router.get(
       const [data, total] = await Promise.all([
         prisma.user.findMany({
           where,
-          skip: (page - 1) * limit,
-          take: limit,
-          orderBy: { createdAt: 'desc' },
+          /* r441 (N3): the governance roster joins the keyset contract
+           * (the r395 pattern, additive — without ?cursor the window is
+           * byte-identical: same skip/take, same meta); with it the walk
+           * is stable under new users arriving at the head of a
+           * createdAt-desc feed. The id tiebreaker makes the cursor
+           * position deterministic for same-second signups. */
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          ...pageWindow({ page, limit, cursor }),
           select: {
             id: true, email: true, role: true, firstName: true, lastName: true,
             avatarColor: true, avatarInitials: true, isActive: true, createdAt: true,
@@ -128,7 +134,8 @@ router.get(
         }),
         prisma.user.count({ where }),
       ]);
-      res.json({ data, meta: buildMeta(page, limit, total) });
+      const paged = pageResult(data, { page, limit, cursor }, total);
+      res.json({ data: paged.rows, meta: paged.meta });
     } catch (e) { next(e); }
   },
 );

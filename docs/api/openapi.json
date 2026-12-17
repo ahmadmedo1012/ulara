@@ -3416,6 +3416,15 @@
             }
           },
           {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
             "name": "role",
             "in": "query",
             "required": false,
@@ -35185,7 +35194,7 @@
   },
   "x-generator": {
     "tool": "backend/scripts/generate-openapi.ts (hand-rolled: express-stack walk + zod-v3 walker)",
-    "generatedAt": "2026-12-17T22:05:37.361Z",
+    "generatedAt": "2026-12-17T22:22:52.801Z",
     "operationCount": 391,
     "pathCount": 318,
     "contractSnapshotCovered": 13,
