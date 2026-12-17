@@ -55,7 +55,7 @@ env:
 
 jobs:
   lighthouse:
-    name: Lighthouse budgets (/, /about, /help)
+    name: Lighthouse budgets (/, /login, /about, /help)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
