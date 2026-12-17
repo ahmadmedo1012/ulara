@@ -367,13 +367,17 @@ a.sg-kpi:focus-visible::after { transform: scaleY(1); }
   white-space: nowrap;
 }
 .sg-table tbody tr { transition: background-color var(--t-micro) var(--ease); }
-/* D09 (r379): a clickable row (rowTo/onRowClick) IS the target — the
-   whole row is a 44px floor (measured 42px: td padding sp-2 + one
-   line of text). Only clickable rows grow (+4px); plain rows keep
-   the dense register. */
+/* D09 (r379, hardened r441): a clickable row (rowTo/onRowClick) IS the
+   target — the whole row carries a 44px floor WITH headroom. r441 probe
+   (rendered in-app, register injected on the live sg-table): sp-2-5
+   measured EXACTLY 44px on a single-line row at 390 (10+10+24 line box)
+   — a knife edge with no margin for sub-pixel rounding, and a row whose
+   tallest cell is a mono-num cell (12px/18px) sat at 38px. sp-3 =
+   12+12+24 = 48px on the single-line body cell — 4px headroom; plain
+   rows keep the dense register untouched. */
 .sg-table tbody tr[data-clickable] td,
 .sg-table tbody tr[data-clickable] th {
-  padding-block: var(--sp-2-5);
+  padding-block: var(--sp-3);
 }
 @media (hover: hover) and (pointer: fine) {
   .sg-table tbody tr:hover { background: var(--surface-2); }
