@@ -19,7 +19,14 @@
 # and the backend reachable at 10.0.2.2:4000, python3 with Pillow.
 # ═══════════════════════════════════════════════════════════════════════════
 set -uo pipefail
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+# r441: REPO now derives from git like fast-lane.sh. The old
+# `$(dirname "$0")/../..` assumed the script lived at <repo>/scripts/ —
+# it has lived at <repo>/apps/mobile/scripts/ since 54fb9939, so the
+# derivation resolved to <repo>/apps and every flow path doubled
+# ("apps/apps/mobile/…", Flow path does not exist — the r373 visual
+# legs have failed on this since d77788b9, behind the journey reds).
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(git -C "$HERE" rev-parse --show-toplevel)" || exit 1
 MAESTRO="${MAESTRO:-$HOME/.maestro/bin/maestro}"
 WORK="$(mktemp -d)"
 FAIL=0
@@ -40,7 +47,13 @@ from PIL import Image
 
 ui_path, shot_path = sys.argv[1], sys.argv[2]
 xml = open(ui_path, encoding='utf-8', errors='replace').read()
-root = ET.fromstring(xml[xml.index('<'):]) if '<hierarchy' in xml else ET.fromstring(xml)
+# r441: uiautomator's /dev/tty dump can append junk after the document
+# (a second fragment / prompt noise — "junk after document element"
+# killed this guard on both Dec-16 and Dec-17 runs). Parse ONLY the
+# first complete <hierarchy> document; a truly absent tree still
+# raises, which is the honest infra failure it should be.
+m = re.search(r'<hierarchy.*</hierarchy>', xml, re.S)
+root = ET.fromstring(m.group(0)) if m else ET.fromstring(xml[xml.index('<'):]) if '<' in xml else ET.fromstring(xml)
 
 nodes = []
 def walk(n):
