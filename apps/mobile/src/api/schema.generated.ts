@@ -2159,6 +2159,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     status?: "UPLOADED" | "SCANNING" | "CHECKS_PASSED" | "CHECKS_FAILED" | "GRADED" | "PUBLISHED";
                 };
                 header?: never;
@@ -2389,6 +2390,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     q?: string;
+                    cursor?: string;
                     facultyId?: string;
                 };
                 header?: never;

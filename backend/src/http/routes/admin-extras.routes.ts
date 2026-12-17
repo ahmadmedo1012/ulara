@@ -5,7 +5,7 @@ import { prisma } from '../../db.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../validate.js';
-import { buildMeta, paginationSchema } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { buildScopedUserWhere, getGovernanceScope } from '../../lib/governance.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
 // Decimal→Number serializer for ResearchPaper rows — exported by the
@@ -35,7 +35,7 @@ router.use(requireRole(Role.ADMIN, Role.OWNER));
  * `limit` keeps this surface's 50-row cap (default 20); `facultyId`
  * must be a well-formed cuid.
  */
-export const studentsQuerySchema = paginationSchema.extend({
+export const studentsQuerySchema = cursorPaginationSchema.extend({
   limit: z.coerce.number().int().positive().max(50).default(20),
   facultyId: z.string().cuid().optional(),
 });
@@ -46,9 +46,10 @@ export const studentsQuerySchema = paginationSchema.extend({
  */
 router.get('/students', validate(studentsQuerySchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, q, facultyId } = req.query as unknown as {
+    const { page, limit, cursor, q, facultyId } = req.query as unknown as {
       page: number;
       limit: number;
+      cursor?: string;
       q?: string;
       facultyId?: string;
     };
@@ -90,9 +91,15 @@ router.get('/students', validate(studentsQuerySchema, 'query'), async (req, res,
     const [rows, total] = await Promise.all([
       prisma.user.findMany({
         where,
-        skip: (page - 1) * limit,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
+        /* r441 (N3): the student roster joins the keyset contract (the
+         * r395 pattern, additive — without ?cursor the window is
+         * byte-identical: same skip/take, same meta); with it the walk
+         * is stable under NEW students arriving at the head of a
+         * createdAt-desc feed — an offset window would skip/dup rows
+         * between pages exactly then. The id tiebreaker makes the
+         * cursor position deterministic for same-second signups. */
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageWindow({ page, limit, cursor }),
         select: {
           id: true, email: true, firstName: true, lastName: true,
           isActive: true, avatarColor: true, avatarInitials: true,
@@ -123,7 +130,8 @@ router.get('/students', validate(studentsQuerySchema, 'query'), async (req, res,
       studentProfile: u.studentProfiles[0] ?? null,
     }));
 
-    res.json({ data, meta: buildMeta(page, limit, total) });
+    const paged = pageResult(data, { page, limit, cursor }, total);
+    res.json({ data: paged.rows, meta: paged.meta });
   } catch (e) { next(e); }
 });
 
@@ -133,7 +141,7 @@ router.get('/students', validate(studentsQuerySchema, 'query'), async (req, res,
  * (page/limit/q) plus the contract's `status` filter over the
  * ResearchPaperStatus lifecycle. Exported for unit tests.
  */
-export const papersQuerySchema = paginationSchema.extend({
+export const papersQuerySchema = cursorPaginationSchema.extend({
   status: z.nativeEnum(ResearchPaperStatus).optional(),
 });
 
@@ -150,9 +158,10 @@ export const papersQuerySchema = paginationSchema.extend({
  */
 router.get('/papers', validate(papersQuerySchema, 'query'), async (req, res, next) => {
   try {
-    const { page, limit, q, status } = req.query as unknown as {
+    const { page, limit, cursor, q, status } = req.query as unknown as {
       page: number;
       limit: number;
+      cursor?: string;
       q?: string;
       status?: ResearchPaperStatus;
     };
@@ -207,13 +216,19 @@ router.get('/papers', validate(papersQuerySchema, 'query'), async (req, res, nex
           reviewer: { select: { id: true, firstName: true, lastName: true } },
           offering: { include: { course: { select: { name: true, code: true } } } },
         },
-        orderBy: { uploadedAt: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      prisma.researchPaper.count({ where }),
-    ]);
-    res.json({ data: decToNum(data), meta: buildMeta(page, limit, total) });
+          orderBy: [{ uploadedAt: 'desc' }, { id: 'asc' }],
+          /* r441 (N3): the paper archive joins the keyset contract
+           * (additive — same r395 pattern: without ?cursor the window
+           * is byte-identical; with it the walk is stable under new
+           * submissions landing at the head of an uploadedAt-desc
+           * feed; the id tiebreaker keeps the position deterministic
+           * for same-second uploads). */
+          ...pageWindow({ page, limit, cursor }),
+        }),
+        prisma.researchPaper.count({ where }),
+      ]);
+      const paged = pageResult(data, { page, limit, cursor }, total);
+      res.json({ data: decToNum(paged.rows), meta: paged.meta });
   } catch (e) { next(e); }
 });
 
