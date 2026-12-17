@@ -9,7 +9,7 @@ import { requireRole } from '../middleware/requireRole.js';
 import { validate } from '../validate.js';
 import { createRouteLimiter } from '../middleware/rateLimit.js';
 import { canTransitionStatus, screenshotOk, type FeedbackStatus } from '../../modules/feedback/core.js';
-import { paginationSchema, buildMeta } from '../../lib/pagination.js';
+import { cursorPaginationSchema, pageWindow, pageResult } from '../../lib/pagination.js';
 import { resolveCallerInstitutionScope, institutionContextRequiredError } from '../../lib/profile-scoping.js';
 
 /**
@@ -95,11 +95,13 @@ router.get(
   '/feedback',
   authMiddleware,
   requireRole(Role.ADMIN, Role.QUALITY, Role.OWNER),
-  validate(paginationSchema, 'query'),
+  validate(cursorPaginationSchema, 'query'),
   async (req, res, next) => {
     try {
-      const page = Number(req.query.page ?? 1);
-      const limit = Math.min(Number(req.query.limit ?? 20), 50);
+      const { page, limit: limitArg, cursor } = req.query as unknown as { page: number; limit: number; cursor?: string };
+      // the inbox's own cap stays 50 (the pre-keyset behavior; zod's 100
+      // is the platform-wide ceiling, this route always served less).
+      const limit = Math.min(limitArg, 50);
       const status = typeof req.query.status === 'string' ? req.query.status : null;
       // r352 hardening #3 (r342 t14): the institutional inbox is scoped —
       // an ADMIN/QUALITY caller MUST hold a DB-verified institution
@@ -117,19 +119,26 @@ router.get(
         ...(status && ['open', 'triage', 'fixed', 'dismissed'].includes(status) ? { status } : {}),
         ...(callerInstitution ? { institutionId: callerInstitution } : {}),
       };
+      /* r441 (N3): the inbox joins the keyset contract (the r395 pattern,
+       * additive — me/catalog/courses already ride it): without `?cursor=`
+       * the window is byte-identical (same skip/take, same meta); with it,
+       * the walk is stable under NEW rows arriving at the head of a
+       * createdAt-desc feed — an offset window would skip/dup rows between
+       * pages exactly then. The id tiebreaker in the orderBy makes the
+       * cursor position deterministic for rows filed in the same second. */
       const [rows, total] = await Promise.all([
         prisma.pilotFeedback.findMany({
           where,
-          orderBy: { createdAt: 'desc' },
-          skip: (page - 1) * limit,
-          take: limit,
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          ...pageWindow({ page, limit, cursor }),
           include: {
             user: { select: { id: true, firstName: true, lastName: true, role: true } },
           },
         }),
         prisma.pilotFeedback.count({ where }),
       ]);
-      res.json({ data: rows, meta: buildMeta(page, limit, total) });
+      const paged = pageResult(rows, { page, limit, cursor }, total);
+      res.json({ data: paged.rows, meta: paged.meta });
     } catch (e) { next(e); }
   },
 );

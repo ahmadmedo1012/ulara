@@ -103,6 +103,57 @@ describe('r352 hardening #3 — the feedback institution scope', () => {
     expect(res.body.meta.total).toBe(3);
   });
 
+  it('r441 — the inbox walks by keyset: the walk is stable under a NEW row filed between pages, and page mode is byte-identical', async () => {
+    const w = globalThis.__fb as any;
+    // page mode (no ?cursor=): the meta carries no nextCursor key at all
+    const paged = await api('GET', '/api/v1/feedback?page=1&limit=2', undefined, w.ownerAuth);
+    expect(paged.status).toBe(200);
+    expect(paged.body.data).toHaveLength(2);
+    expect(paged.body.meta).not.toHaveProperty('nextCursor');
+
+    // cursor start: '' — the first window + the key to continue
+    const first = await api('GET', '/api/v1/feedback?cursor=&limit=2', undefined, w.ownerAuth);
+    expect(first.status).toBe(200);
+    expect(first.body.data).toHaveLength(2);
+    const firstIds = (first.body.data as Array<{ id: string }>).map((r) => r.id);
+    expect(typeof first.body.meta.nextCursor).toBe('string');
+
+    // a NEW row is filed between pages (it lands at the HEAD of the
+    // createdAt-desc feed — the exact churn that skips/dups under offset)
+    const student = w.A.student as { id: string };
+    const filed = await api(
+      'POST',
+      '/api/v1/feedback',
+      { kind: 'BUG', note: 'a churn row filed mid-walk' },
+      bearer(student.id, Role.STUDENT, w.A.institution.id),
+    );
+    expect(filed.status).toBe(201);
+
+    // the walk continues from the cursor: the OLD third row follows —
+    // the new head does NOT displace it (the keyset's whole point)
+    const second = await api(
+      'GET',
+      `/api/v1/feedback?cursor=${encodeURIComponent(first.body.meta.nextCursor as string)}&limit=2`,
+      undefined,
+      w.ownerAuth,
+    );
+    expect(second.status).toBe(200);
+    expect(second.body.data).toHaveLength(1);
+    const walked = [...firstIds, ...(second.body.data as Array<{ id: string }>).map((r) => r.id)];
+    // the walk covered exactly the original three rows, no dup, no skip
+    expect(new Set(walked).size).toBe(3);
+    const all = await db().pilotFeedback.findMany({ select: { id: true } });
+    const preChurnIds = all.map((r) => r.id).filter((id) => id !== (filed.body.data as { id: string }).id);
+    expect(walked.sort()).toEqual(preChurnIds.sort());
+    // the last page closes the walk
+    expect(second.body.meta.nextCursor).toBeNull();
+
+    // and a FRESH walk starts at the new head (the churn row is served)
+    const fresh = await api('GET', '/api/v1/feedback?cursor=&limit=1', undefined, w.ownerAuth);
+    expect(fresh.status).toBe(200);
+    expect((fresh.body.data[0] as { id: string }).id).toBe((filed.body.data as { id: string }).id);
+  });
+
   it('PATCH refuses a foreign institution row with a closed 404; own row transitions', async () => {
     const w = globalThis.__fb as any;
     const bRow = (await db().pilotFeedback.findFirstOrThrow({
